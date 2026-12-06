@@ -52,7 +52,7 @@ local affected/cache
 - `.github/workflows/pages-deploy.yml`: 성공한 CI가 업로드한 `aio-release-attestation`의 정확한 SHA만 checkout·배포한다. mutable branch checkout이나 version 문자열만 비교하는 우회 경로는 없다.
 - `.github/workflows/data-watchdog.yml`: `watchdog` profile — `watchdog-local`·`external` 그룹에 더해 manifest에서 `watchdog`가 붙은 data gate를 실데이터로 캐시 없이 다시 실행한다(같은 단계라 한 plane 실패가 다른 plane을 건너뛰지 않는다).
 - `.github/workflows/watchdog-browser.yml`: 하루 두 번 브라우저 그룹을 실데이터로 돌리고, 22:47 실행과 수동 실행에서만 `daily` 그룹(시계 이동 검사 `clock-shift`)을 돌린다. `clock-shift`는 push·affected 경로에서 돌지 않는다.
-- `.github/workflows/operations-alert.yml`: CI, Pages, watchdog, knowledge lint, 두 refresh와 두 Cloudflare deploy의 실패를 workflow별 단일 이슈로 소유한다.
+- `.github/workflows/operations-alert.yml`: CI, Pages, watchdog, 두 refresh와 두 Cloudflare deploy의 실패를 workflow별 단일 이슈로 소유한다.
 - Cloudflare deploy workflows: 명시적 수동 권한, 직렬 concurrency, source contract, 고정 Wrangler 버전, Workers Logs sampling, 배포 후 health/provider smoke를 소유한다.
 
 Pages 배포와 Cloudflare 배포는 서로 다른 권한 경계다. Pages 성공이 Worker 배포 권한을 부여하지 않으며, 로컬 PASS도 commit/push/deploy 권한을 부여하지 않는다.

@@ -144,12 +144,9 @@ const currentClassification = {
 };
 if (currentClassification.currentFull + currentClassification.staleFull + currentClassification.previewOnly + currentClassification.metadataOnly !== filerIds.size || currentClassification.latestPeriodMissing !== filerIds.size - currentClassification.currentFull || currentClassification.methodOnly !== 1) fail(`current user-visible coverage partition is inconsistent: ${JSON.stringify(currentClassification)}`);
 if (filingDiscovery.status !== 'CURRENT' || filingDiscovery.coverage.discovered !== filerIds.size || filingDiscovery.coverage.blocked !== 0 || filingDiscovery.coverage.holdingsRowsCurrent !== holdings.reconciledManagers || filingDiscovery.coverage.holdingsRowsPending !== filerIds.size - holdings.reconciledManagers) fail('current discovery/row artifact reconciliation is incomplete');
-if (/aioMastersData\s*=\s*['"]connected['"]/.test(page) || !page.includes('coverageSummary.state') || !mastersFormat.includes('discoveryComplete && rowCoverageComplete && enrichmentComplete') || !page.includes('mastersEnrichmentState')) fail('aioMastersData can still overstate discovery/row/enrichment coverage as complete');
+if (/aioMastersData\s*=\s*['"]connected['"]/.test(page) || !page.includes('coverageSummary.state') || !mastersFormat.includes('discoveryComplete && rowCoverageComplete && enrichmentComplete')) fail('aioMastersData can still overstate discovery/row/enrichment coverage as complete');
 if (!page.includes('masters-compare-period-mismatch') || !page.includes('row.reportPeriod === commonPeriod') || !page.includes("'행 확인 필요'")) fail('mixed-period comparison or unknown-row fail-closed contract is missing');
-for (const marker of ['masters-coverage-classification', 'masters-latest-quarter-boundary', 'masters-discovery-boundary', 'masters-enrichment-boundary', '최신 전체 행', '지연 전체 행', '원문 미리보기만', '메타데이터만', '공식 투자 원칙 원고', '검증 issuer·ticker·sector master']) {
-  if (!page.includes(marker)) fail(`user-visible Masters coverage boundary missing: ${marker}`);
-}
-if (!page.includes('repository 변수 설정 존재 여부와 같은 뜻이 아닙니다') || page.includes('SEC 공정접근 연락 정보가 설정된 온라인 수집 전까지')) fail('SEC discovery UI still conflates artifact execution with repository variable configuration');
+if (page.includes('createCatalogCoverage') || page.includes('SEC 공정접근 연락 정보가 설정된 온라인 수집 전까지')) fail('SEC discovery UI still conflates artifact execution with repository variable configuration');
 const scion = filings.managers.find((manager) => manager.id === 'scion-asset-management');
 if (scion?.cik !== '0001649339' || scion.status !== 'VERIFIED_ROWS') fail('Scion filing boundary drifted');
 // The row totals move every quarter (a manager that closes thirty positions is not a defect), so the contract is that

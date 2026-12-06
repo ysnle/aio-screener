@@ -1,76 +1,88 @@
-// The tool rounds of one chat request (src/ui/chat/panel.js callSharedAi drives them): which function calls a completed
-// response asked for, the request fields of each round, the input items appended for the next request, and running a
-// round's calls in parallel within the per-request limits. Pure apart from running the tools.
+// The tool rounds of one chat request (src/ui/chat/panel.js callSharedAi drives them) on the Claude Messages shape: which
+// tool_use blocks a finished message asked for, the request fields of each round, the assistant turn and the one user turn
+// of tool_result blocks appended for the next request, and running a round's calls in parallel within the per-request
+// limits. Pure apart from running the tools.
 import { runTool, toolDefinitions, toolStatusLine, toolsPromptBlock } from './registry.js';
 
-/** At most two tool rounds and six calls per request; each call has eight seconds. */
-export const TOOL_LOOP_LIMITS = Object.freeze({ rounds: 2, calls: 6, callTimeoutMs: 8000, inputItems: 64 });
+/** At most two tool rounds and six calls per request; each call has eight seconds; the Worker admits 64 messages. */
+export const TOOL_LOOP_LIMITS = Object.freeze({ rounds: 2, calls: 6, callTimeoutMs: 8000, messages: 64 });
 const IDENTIFIER = /^[A-Za-z0-9_-]{1,128}$/;
+const THINKING = ['thinking', 'redacted_thinking'];
+const plainObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
+const blocksOf = (message) => (Array.isArray(message?.content) ? message.content.filter(Boolean) : []);
 
-/**
- * The function calls of a finished response: the completed response's `output` array is the record; the items seen in
- * `response.output_item.done` events stand in only when it carries no output.
- */
-export function functionCallsOf(response, streamedItems = []) {
-  const output = Array.isArray(response?.output) && response.output.length ? response.output : (Array.isArray(streamedItems) ? streamedItems : []);
-  return output.filter((item) => item && item.type === 'function_call');
+/** The client tool calls of a finished message: its tool_use blocks, in order. */
+export function toolUsesOf(message) {
+  return blocksOf(message).filter((block) => block.type === 'tool_use');
 }
 
-/** A call the Worker and the runner can both take: a call id, a function name and a string of arguments. */
-export function isWellFormedCall(item) {
-  return !!item && item.type === 'function_call' && typeof item.call_id === 'string' && item.call_id.length > 0 && item.call_id.length <= 256
-    && typeof item.name === 'string' && IDENTIFIER.test(item.name) && typeof item.arguments === 'string';
+/** A call the Worker and the runner can both take: an id, a tool name and an input object. */
+export function isWellFormedCall(block) {
+  return !!block && block.type === 'tool_use' && typeof block.id === 'string' && block.id.length > 0 && block.id.length <= 256
+    && typeof block.name === 'string' && IDENTIFIER.test(block.name) && plainObject(block.input);
 }
 
-/**
- * The model's call as an input item: call id, name and arguments as returned. The output item's own id (fc_…) is left
- * out: with store:false the Worker cannot send back the reasoning item that id belongs to, and the provider refuses a
- * function-call item named by id without its reasoning item; matched by call_id alone it is plain input.
- */
-export function callInputItem(item) {
-  const out = { type: 'function_call', call_id: item.call_id, name: item.name, arguments: item.arguments };
-  if (item.status === 'completed') out.status = 'completed';
-  return out;
-}
-
-/** The hosted tools of a body (the web_search tool attachNativeSearch added): they travel beside the functions. */
+/** The hosted tools of a body (the web search tool attachNativeSearch added: it has a `type`, custom tools have none). */
 export function hostedToolsOf(body) {
-  return Array.isArray(body?.tools) ? body.tools.filter((tool) => tool && tool.type !== 'function') : [];
+  return Array.isArray(body?.tools) ? body.tools.filter((tool) => tool && tool.type !== undefined) : [];
 }
 
+const searchToolName = (hosted) => hosted[0]?.name || 'web_search';
+
 /**
- * The tool fields of a request: the hosted tools first, then the data functions. The first request keeps a forced search
- * ('required'); later rounds are 'auto' (or searchFollowUpFields while a required search has not run); the last allowed
- * request sets tool_choice 'none' so the model must answer.
+ * The tool fields of a request: the hosted tools first, then the data tools. The first request keeps a forced search
+ * ({ type: 'tool', name: 'web_search' }); later rounds are auto (or searchFollowUpFields while a forced search has not
+ * run); the last allowed request sets tool_choice none so the model must answer. Parallel calls are the default.
  */
-export function toolRequestFields({ final = false, hosted = [], choice = 'auto' } = {}) {
-  return { tools: [...hosted, ...toolDefinitions()], tool_choice: final ? 'none' : choice, parallel_tool_calls: true };
+export function toolRequestFields({ final = false, hosted = [], choice = { type: 'auto' } } = {}) {
+  return { tools: [...hosted, ...toolDefinitions()], tool_choice: final ? { type: 'none' } : choice };
 }
 
 /**
- * The follow-up of a request that must search when no search has run yet: the hosted tools alone with tool_choice
- * 'required', so the only tool the model can call is the search. A 'required' first request is satisfied by a data
- * function call alone, and the next request used to be 'auto', so an answer the reader asked to be searched could end
- * with no search. The Worker's per-request search cap (max_tool_calls) is unchanged.
+ * The follow-up of a request that must search when no search has run yet: the hosted tools alone, with the search forced
+ * by name, so the only tool the model can call is the search. A forced first request can be answered with a data call
+ * alone, and an auto follow-up could then end with no search. The Worker's per-request search cap (max_uses) is unchanged.
  */
 export function searchFollowUpFields(hosted = []) {
-  return { tools: [...hosted], tool_choice: 'required', parallel_tool_calls: true };
+  return { tools: [...hosted], tool_choice: { type: 'tool', name: searchToolName(hosted) } };
 }
 
-/** Whether a response ran a hosted search: a web_search_call item in its output or in its streamed items. */
-export function searchedIn(response, streamedItems = []) {
-  const output = [...(Array.isArray(response?.output) ? response.output : []), ...(Array.isArray(streamedItems) ? streamedItems : [])];
-  return output.some((item) => item && item.type === 'web_search_call');
+/** Whether a message ran a hosted search: a billed search in its usage, or a server_tool_use / search result block. */
+export function searchedIn(message) {
+  const requests = message?.usage?.server_tool_use?.web_search_requests;
+  if (Number.isInteger(requests) && requests > 0) return true;
+  return blocksOf(message).some((block) => block.type === 'web_search_tool_result' || (block.type === 'server_tool_use' && block.name === 'web_search'));
 }
+
+/** A forced tool_choice: any tool, or one named tool. */
+const forced = (choice) => choice?.type === 'any' || choice?.type === 'tool';
 
 /**
- * The next request's input: the earlier input, the model's calls and one output per call. When the Worker's item limit
- * would be passed, the oldest conversation messages leave first (never the last question or a tool item).
+ * The replayed assistant turns without thinking blocks. A thinking block is valid only while the system prompt, the tools
+ * and every earlier message are byte-identical to the request that produced it, so a round that changes them sends none.
  */
-export function appendToolItems(input, calls, outputs, { maxItems = TOOL_LOOP_LIMITS.inputItems } = {}) {
-  const next = [...(Array.isArray(input) ? input : []), ...calls.map(callInputItem), ...outputs];
-  const isMessage = (item) => item && item.type !== 'function_call' && item.type !== 'function_call_output';
-  while (next.length > maxItems && next.filter(isMessage).length > 1) next.splice(next.findIndex(isMessage), 1);
+export function withoutThinking(messages) {
+  return (Array.isArray(messages) ? messages : []).map((message) => (message?.role === 'assistant' && Array.isArray(message.content)
+    && message.content.some((block) => THINKING.includes(block?.type))
+    ? { role: 'assistant', content: message.content.filter((block) => !THINKING.includes(block?.type)) } : message));
+}
+
+const isToolTurn = (message) => message?.role === 'assistant' && Array.isArray(message.content) && message.content.some((block) => block?.type === 'tool_use');
+
+/**
+ * The next request's messages: the earlier messages, the assistant turn exactly as returned (every block, unmodified) and
+ * one user turn holding every tool_result of the round. Over the Worker's message limit the oldest conversation turns
+ * leave first: never the question that started the tool rounds, never a tool turn (each tool_use turn stays next to its
+ * tool_result turn), and the first message is always a user turn.
+ */
+export function appendToolTurn(messages, assistant, results, { maxMessages = TOOL_LOOP_LIMITS.messages } = {}) {
+  const next = [...(Array.isArray(messages) ? messages : []), { role: 'assistant', content: blocksOf(assistant) }, { role: 'user', content: results }];
+  const firstTool = next.findIndex(isToolTurn);
+  let question = firstTool > 0 ? firstTool - 1 : next.length - 1;
+  while (next.length > maxMessages && question > 0) {
+    next.shift(); question -= 1;
+    while (question > 0 && next[0]?.role !== 'user') { next.shift(); question -= 1; }
+  }
   return next;
 }
 
@@ -91,17 +103,17 @@ function untilAborted(promise, signal) {
 }
 
 /**
- * Runs one round's calls in parallel. Calls past the request's remaining budget are not run; each gets an output saying
+ * Runs one round's calls in parallel. Calls past the request's remaining budget are not run; each gets a result saying
  * the limit was reached. Rejects with an AbortError when `signal` aborts. Resolves to
- * { outputs: function_call_output items, results: [{ name, ok, text, asOf, entities }], used: calls run so far }.
+ * { outputs: tool_result blocks, results: [{ name, ok, text, asOf, entities }], used: calls run so far }.
  */
 export async function runToolCalls(calls, { root = globalThis, now = Date.now(), used = 0, signal = null, limits = TOOL_LOOP_LIMITS, run = runTool } = {}) {
   const room = Math.max(0, limits.calls - used);
   const results = await untilAborted(Promise.all(calls.map((call, index) => (index < room
-    ? bounded(Promise.resolve().then(() => run(call.name, call.arguments, { root, now, signal })).catch(() => ({ ok: false, text: '자료를 읽는 중 오류가 나서 이 자료는 없습니다.', entities: [] })), limits.callTimeoutMs)
+    ? bounded(Promise.resolve().then(() => run(call.name, call.input, { root, now, signal })).catch(() => ({ ok: false, text: '자료를 읽는 중 오류가 나서 이 자료는 없습니다.', entities: [] })), limits.callTimeoutMs)
     : Promise.resolve({ ok: false, text: `이 질문의 자료 요청 한도(${limits.calls}건)를 넘어 실행하지 않았습니다. 지금 있는 자료로 답하세요.`, entities: [] })))), signal);
   return {
-    outputs: calls.map((call, index) => ({ type: 'function_call_output', call_id: call.call_id, output: String(results[index]?.text || '') })),
+    outputs: calls.map((call, index) => ({ type: 'tool_result', tool_use_id: call.id, content: String(results[index]?.text || '') || '자료가 없습니다.' })),
     results: calls.map((call, index) => ({ name: call.name, ok: results[index]?.ok === true, text: String(results[index]?.text || ''), asOf: results[index]?.asOf || null, entities: results[index]?.entities || [] })),
     used: used + Math.min(calls.length, room)
   };
@@ -111,24 +123,32 @@ export async function runToolCalls(calls, { root = globalThis, now = Date.now(),
  * The tool loop of one chat request, driven by callSharedAi (src/ui/chat/panel.js). `body` is the next request's body: the
  * plain body with the tools attached, each round's follow-up, or the plain body again after the one fallback.
  * `observe(evt)` reads each stream event of a round (`beginRound()` resets it); `hidingText()` is true once the round
- * announced a call, so its text is not shown. `advance(stopReason)` resolves true when another request is needed — the
- * round's calls ran (hooks.onStatus before, hooks.onResults after) or a malformed call took the fallback — and false when
+ * announced a tool_use block, so its text is not shown. `advance(message)` takes the round's message rebuilt from the
+ * stream (src/domain/ai/messages-payload.js createMessageAssembler) and resolves true when another request is needed (the
+ * round's calls ran, hooks.onStatus before, hooks.onResults after, or a malformed call took the fallback) and false when
  * the answer is final. `refused(status)` takes the fallback for a refused tools request. Rejects with an AbortError when
- * `signal` aborts while the calls run. When the plain body carries hosted search, every request keeps it beside the
- * functions: the provider runs the search calls inside a response (the Worker caps them per request), the client runs the
- * function calls, and the round and call limits count function calls only. When the plain body must search (hosted
- * search with tool_choice 'required') and the round's responses ran none, the next request offers the search alone
- * (searchFollowUpFields), whatever the round count: a requested search is never skipped by a data call.
+ * `signal` aborts while the calls run. When the plain body carries hosted search, every request keeps it beside the data
+ * tools: the provider runs the searches inside a response (the Worker caps them per request), the client runs the tool_use
+ * calls, and the round and call limits count client calls only. When the plain body must search and the round ran none,
+ * the next request offers the search alone (searchFollowUpFields): a requested search is never skipped by a data call.
+ *
+ * The assistant turn of a round is replayed exactly as returned, thinking blocks included, while `system` and `tools` stay
+ * byte-identical. A round whose `fit` changes the system prompt, or whose follow-up offers a different tool list, removes
+ * every thinking block from the replayed turns and sends thinking disabled for the rest of the question.
  */
 export function createToolSession(plainBody, hooks = {}, { root = globalThis, signal = null, fit = null, limits = TOOL_LOOP_LIMITS,
   run = (calls, options) => runToolCalls(calls, { ...options, root, limits }) } = {}) {
   const hosted = hostedToolsOf(plainBody);
-  const mustSearch = hosted.length > 0 && plainBody?.tool_choice === 'required';
-  let body = { ...plainBody, ...toolRequestFields({ hosted, choice: mustSearch ? 'required' : 'auto' }) };
-  let rounds = 0, used = 0, fellBack = false, completed = null, streamed = [], hiding = false, searched = false, rewrites = 0;
+  const mustSearch = hosted.length > 0 && forced(plainBody?.tool_choice);
+  let body = { ...plainBody, ...toolRequestFields({ hosted, choice: mustSearch ? { type: 'tool', name: searchToolName(hosted) } : { type: 'auto' } }) };
+  // The provider refuses a forced tool call (any / a named tool) together with thinking, so a question that must search
+  // runs with thinking off from its first request.
+  let rounds = 0, used = 0, fellBack = false, hiding = false, searched = false, rewrites = 0, thinkingDropped = mustSearch;
+  if (mustSearch) body = { ...body, thinking: { type: 'disabled' } };
   const toolBasis = [];
   const fallback = () => { if (fellBack) return false; fellBack = true; body = plainBody; toolBasis.length = 0; return true; };
   const hook = (name, value) => { try { if (typeof hooks?.[name] === 'function') hooks[name](value); } catch (_) { /* a closed panel */ } };
+  const dropThinking = (next) => { thinkingDropped = true; return { ...next, messages: withoutThinking(next.messages), thinking: { type: 'disabled' } }; };
   return {
     get body() { return body; },
     get rounds() { return rounds; },
@@ -136,29 +156,27 @@ export function createToolSession(plainBody, hooks = {}, { root = globalThis, si
     get searched() { return searched; },
     get basis() { return toolBasis.slice(); },
     get rewrites() { return rewrites; },
+    get thinkingDropped() { return thinkingDropped; },
     keySuffix: () => (fellBack ? ':plain' : rounds ? `:r${rounds}` : '') + (rewrites ? `:w${rewrites}` : ''),
-    // A response the provider cut before any answer text (reasoning items only: the item cap or the token limit) is
-    // asked once more with brief reasoning and no further tool calls, so the reader never gets an empty answer.
+    // A response the provider cut before any answer text (thinking only, stopped at max_tokens, or a paused search turn) is
+    // asked once more at low effort with no further tool calls, so the reader never gets an empty answer.
     rewriteEmpty(stopReason, text) {
-      if (rewrites || !/^(?:incomplete|max_output_tokens)$/.test(String(stopReason)) || String(text || '').trim()) return false;
+      if (rewrites || !['max_tokens', 'pause_turn'].includes(String(stopReason)) || String(text || '').trim()) return false;
       rewrites += 1;
-      body = { ...body, reasoning: { effort: 'low' }, tool_choice: 'none' };
+      body = { ...body, output_config: { ...(body.output_config || {}), effort: 'low' }, ...(body.tools?.length ? { tool_choice: { type: 'none' } } : {}) };
       return true;
     },
     // Only a refusal that is about the tools is worth one request without them; any other 400 is the caller's error.
-    refused: (status, detail = '') => status === 400 && /\b(?:tools?|functions?|web_search|search|schema)\b|(?<![가-힣])(?:웹검색|검색|도구)/i.test(String(detail)) && fallback(),
-    beginRound() { completed = null; streamed = []; hiding = false; },
+    refused: (status, detail = '') => status === 400 && /\b(?:tools?|tool_use|tool_choice|input_schema|functions?|web_search|search|schema)\b|(?<![가-힣])(?:웹검색|검색|도구)/i.test(String(detail)) && fallback(),
+    beginRound() { hiding = false; },
     observe(evt) {
-      if ((evt?.type === 'response.output_item.added' || evt?.type === 'response.output_item.done') && evt.item?.type === 'function_call') {
-        hiding = true;
-        if (evt.type === 'response.output_item.done') streamed.push(evt.item);
-      } else if (evt?.type === 'response.output_item.done' && evt.item?.type === 'web_search_call') searched = true;
-      else if (evt?.type === 'response.completed') { completed = evt.response || null; if (searchedIn(completed)) searched = true; }
+      if (evt?.type === 'content_block_start' && evt.content_block?.type === 'tool_use') hiding = true;
     },
     hidingText: () => hiding,
-    async advance(stopReason) {
-      if (fellBack || stopReason !== 'end_turn' || body.tool_choice === 'none') return false;
-      const asked = functionCallsOf(completed, streamed);
+    async advance(message) {
+      if (searchedIn(message)) searched = true;
+      if (fellBack || message?.stop_reason !== 'tool_use' || body.tool_choice?.type === 'none') return false;
+      const asked = toolUsesOf(message);
       if (!asked.length) return false;
       if (!asked.every(isWellFormedCall)) return fallback();
       hook('onStatus', toolStatusLine(asked, root));
@@ -168,9 +186,12 @@ export function createToolSession(plainBody, hooks = {}, { root = globalThis, si
       rounds += 1;
       for (const { name, ok, asOf, entities } of ran.results) if (ok && asOf) toolBasis.push({ name, asOf, entities });
       hook('onResults', ran.results);
-      const input = appendToolItems(body.input, asked, ran.outputs);
+      const messages = appendToolTurn(body.messages, message, ran.outputs, { maxMessages: limits.messages });
       const fields = mustSearch && !searched ? searchFollowUpFields(hosted) : toolRequestFields({ hosted, final: rounds >= limits.rounds || used >= limits.calls });
-      body = { ...body, ...(typeof fit === 'function' ? { instructions: fit(input) } : {}), input, ...fields };
+      const system = typeof fit === 'function' ? fit(messages) : body.system;
+      let next = { ...body, system, messages, ...fields };
+      if (thinkingDropped || system !== body.system || JSON.stringify(fields.tools) !== JSON.stringify(body.tools)) next = dropThinking(next);
+      body = next;
       return true;
     }
   };

@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { readJson } from './lib/repo-fs.mjs';
 import { genMarketAnalysis } from './producer/market-narrative.mjs';
-import { SHARED_AI_MODEL, SHARED_AI_TIMEOUT_MS, requestSharedText, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
+import { SHARED_AI_MODEL, requestSharedText, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
 
 const arg = (name, fallback = null) => { const at = process.argv.indexOf(name); return at >= 0 ? process.argv[at + 1] : fallback; };
 const EFFORTS = ['none', 'low', 'medium', 'high'];
@@ -40,9 +40,11 @@ async function runVariant({ effort, maxOutputTokens }) {
   };
   const request = async (prompt) => {
     const started = Date.now();
-    const body = { model: SHARED_AI_MODEL, input: [{ role: 'user', content: prompt }], max_output_tokens: maxOutputTokens, reasoning: { effort }, store: false, stream: false };
-    // Medium reasoning runs under the Worker's 180 s deadline; the client waits just past it.
-    const result = await requestSharedText(body, { purpose: 'market-analysis', timeoutMs: effort === 'none' ? SHARED_AI_TIMEOUT_MS.analysis : 185000 });
+    // 'none' is thinking off at low effort; the others think adaptively at that effort. The client deadline follows the
+    // body (sharedAiTimeoutMs: medium/high effort runs under the Worker's 180 s deadline).
+    const body = { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens, messages: [{ role: 'user', content: prompt }],
+      thinking: { type: effort === 'none' ? 'disabled' : 'adaptive' }, output_config: { effort: effort === 'none' ? 'low' : effort }, stream: false };
+    const result = await requestSharedText(body, { purpose: 'market-analysis' });
     // Every attempt's text is kept (rejected ones too) so a validator reason can be read against the sentence it judged.
     calls.push({ ms: Date.now() - started, promptChars: prompt.length, ok: !!result.text, reason: result.reason || null, usage: result.usage || null, chars: result.text ? result.text.length : 0, text: result.text || null });
     return result;

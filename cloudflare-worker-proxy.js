@@ -1,13 +1,13 @@
-import { OPENAI_MODEL, AI_MONTHLY_MAX_MICRO_USD, AI_MAX_OUTPUT_TOKENS_LIMIT, paidWebSearchEnabled, quotaInteger, aiMonthlyBudgetMicroUsd, prepareOpenAiBudget, verifiedOpenAiCharge } from './worker/openai-budget.mjs';
-import { createOpenAiReceiptObserver } from './worker/openai-usage.mjs';
-import { AI_HEADERS, AI_REQUEST_MAX_BYTES } from './src/domain/ai/worker-contract.js'; // S5: one browser–Worker contract
-export { aiMonthlyBudgetMicroUsd, prepareOpenAiBudget } from './worker/openai-budget.mjs';
+import { AI_MONTHLY_MAX_MICRO_USD, AI_MAX_OUTPUT_TOKENS_LIMIT, WEB_SEARCH_TOOL_TYPE, paidWebSearchEnabled, quotaInteger, aiMonthlyBudgetMicroUsd, prepareAiBudget, verifiedAiCharge } from './worker/ai-budget.mjs';
+import { createAiReceiptObserver } from './worker/ai-usage.mjs';
+import { AI_HEADERS, AI_REQUEST_MAX_BYTES, AI_PROVIDER, AI_MODEL, AI_ROUTE_PATH, AI_UPSTREAM_URL, AI_API_VERSION } from './src/domain/ai/worker-contract.js'; // S5: one browser–Worker contract
+export { aiMonthlyBudgetMicroUsd, prepareAiBudget } from './worker/ai-budget.mjs';
 /**
- * AIO Screener CORS/data relay and shared GPT-6 Luna gateway.
- * Browser chat/translation and Actions analysis POST /openai through the same
- * atomic Durable Object. OPENAI_API_KEY stays in a Worker secret; no client key
+ * AIO Screener CORS/data relay and shared Claude gateway.
+ * Browser chat/translation and Actions analysis POST /ai through the same
+ * atomic Durable Object. ANTHROPIC_API_KEY stays in a Worker secret; no client key
  * route or direct Actions provider call belongs to the shared AI budget.
- * Required: OPENAI_API_KEY, AIO_QUOTA_DO. Actions additionally requires the
+ * Required: ANTHROPIC_API_KEY, AIO_QUOTA_DO. Actions additionally requires the
  * same 32+ character AIO_AUTOMATION_TOKEN in GitHub and Worker secrets.
  * AI_MONTHLY_BUDGET_USD defaults to $20 and accepts only $0-$20; AI_MONTHLY_BUDGET_MODE=target makes it a
  * target that is reported and alerted on but never refuses (v59.27, owner 2026-10-27). AI_DAILY_CAP
@@ -20,7 +20,7 @@ export { aiMonthlyBudgetMicroUsd, prepareOpenAiBudget } from './worker/openai-bu
  * images/files/audio, previous-response IDs, fast/long-context inputs fail closed.
  * Successful verified usage settles conservatively (v57.62: searched answers too, at usage tokens plus
  * one fee per web_search_call item); missing/failed/cancelled receipts retain the full reserve. This ledger is not an account invoice: use
- * a dedicated OpenAI project/key exclusively through the shared Worker.
+ * a dedicated Claude Console workspace/key exclusively through the shared Worker.
  * Browser Origin/app token is an abuse speed bump, not user authentication.
  * Missing Origin requires the private automation token and never bypasses quota.
  * The data proxy forwards only to the allowlisted hosts below. v60.39: the BOK/KOSIS /relay
@@ -192,8 +192,8 @@ function looksLikeHtml(text) {
 const rateLimitMap = new Map();
 const RATE_LIMIT = 300; // 요청/분 — 데이터 프록시(GET)
 
-const openAiRateLimitMap = new Map();
-const OPENAI_RATE_LIMIT = 20; // 요청/분 — AI 호출은 데이터 프록시보다 훨씬 비쌈
+const aiRateLimitMap = new Map();
+const AI_RATE_LIMIT = 20; // 요청/분 — AI 호출은 데이터 프록시보다 훨씬 비쌈
 
 // P1759: /health has its own lighter bucket. Sharing the data proxy's 300/min bucket meant a page's
 // readiness polls and its market-data GETs competed, so a shared IP (office/mobile NAT) reached 429 on
@@ -295,7 +295,7 @@ function errorResponse(message, status = 400, origin = '', aiContext = null, env
   else if (status >= 500 || /upstream|kv|일시|중단/i.test(lower)) { reason = 'upstream_unavailable'; retryable = true; }
   const aioAiError = aiContext ? {
     code: 'AIO_AI_' + reason.toUpperCase(), kind: reason, status,
-    source: aiContext.source || 'worker-openai', reason,
+    source: aiContext.source || 'worker-ai', reason,
     rawMessage: raw.slice(0, 240), retryable, referenceOnly: true,
     userMessage: reason === 'rate_limit' ? 'AI 사용 한도에 도달했습니다.' : reason === 'timeout' ? 'AI 응답이 시간 초과되었습니다.' : reason === 'auth_or_origin' ? 'AI 인증 또는 허용 출처 확인이 필요합니다.' : reason === 'regional_forbidden' ? '현재 네트워크 지역에서 AI 요청이 거부되었습니다.' : 'AI 서버가 일시적으로 사용할 수 없습니다.',
     nextAction: /monthly|월.*예산|과거.*비용/i.test(raw) ? 'UTC 월 예산 상태와 공급자 Console 한도를 확인하세요. 반복 재시도로 예산이 복구되지 않습니다.' : reason === 'rate_limit' ? '1분 후 다시 시도하세요.' : reason === 'auth_or_origin' ? 'API 키·Worker URL·Origin 설정을 확인하세요.' : '잠시 후 다시 시도하세요.'
@@ -316,7 +316,7 @@ function errorResponse(message, status = 400, origin = '', aiContext = null, env
   );
 }
 
-// P1421: shared OpenAI Responses gateway. SSE bytes are forwarded unchanged.
+// Shared Claude Messages gateway. SSE bytes are forwarded unchanged.
 // DO admission and settlement are atomic across browser/automation concurrency.
 // Public readiness is metadata-only: it reveals whether the Worker can serve
 // AI traffic, never the secret itself or its value.
@@ -342,7 +342,7 @@ async function readAuthorityHealth(env) {
 }
 
 // P1759: coarse budget state plus the caller's own remaining daily questions. Memoized per (binding,
-// client key) for 20 s; the fresh count also arrives on every /openai response header. Bounded memory.
+// client key) for 20 s; the fresh count also arrives on every /ai response header. Bounded memory.
 const CLIENT_BUDGET_MEMO_MS = 20000;
 const CLIENT_BUDGET_MEMO_MAX = 512;
 const clientBudgetMemo = new WeakMap();
@@ -369,7 +369,7 @@ async function readClientBudgetStatus(env, clientIp) {
 }
 
 async function healthResponse(origin, env, method = 'GET', appToken = '', clientIp = 'unknown') {
-  const configured = !!(env && env.OPENAI_API_KEY);
+  const configured = !!(env && env.ANTHROPIC_API_KEY);
   const quotaConfigured = hasAtomicQuotaBinding(env);
   const killSwitch = !!(env && env.AI_KILL_SWITCH === '1');
   let configurationValid = false;
@@ -392,7 +392,7 @@ async function healthResponse(origin, env, method = 'GET', appToken = '', client
     service: 'aio-screener-worker',
     revision: env && env.AIO_APP_REVISION ? String(env.AIO_APP_REVISION) : null,
     sourceSha: env && env.AIO_SOURCE_SHA ? String(env.AIO_SOURCE_SHA) : null,
-    ai: { configured, quotaConfigured, authorityReady, authorityJurisdiction: authority?.jurisdiction || null, configurationValid, killSwitch, ready, maxTokens: parseInt((env && env.AI_MAX_OUTPUT_TOKENS) || '4000', 10), provider: 'openai', model: OPENAI_MODEL,
+    ai: { configured, quotaConfigured, authorityReady, authorityJurisdiction: authority?.jurisdiction || null, configurationValid, killSwitch, ready, maxTokens: parseInt((env && env.AI_MAX_OUTPUT_TOKENS) || '4000', 10), provider: AI_PROVIDER, model: AI_MODEL,
       automationConfigured: typeof env?.AIO_AUTOMATION_TOKEN === 'string' && env.AIO_AUTOMATION_TOKEN.length >= 32,
       appTokenRequired: !!env?.AIO_APP_TOKEN,
       appTokenAccepted,
@@ -539,7 +539,7 @@ async function handleOperatorFeedback(request, env, origin) {
 async function handleOperatorAiUsage(request, env) {
   const configuredToken = env?.AIO_OPERATOR_TOKEN;
   const suppliedToken = request.headers.get(AI_HEADERS.operatorToken);
-  // v59.27: the automation token (already able to spend through /openai) may read these counters too, so the
+  // v59.27: the automation token (already able to spend through /ai) may read these counters too, so the
   // weekly review needs no separate AIO_OPERATOR_TOKEN repository secret to see the month.
   const automationReader = !suppliedToken && await matchesOperatorToken(env?.AIO_AUTOMATION_TOKEN, request.headers.get(AI_HEADERS.automationToken));
   if (!automationReader && !await matchesOperatorToken(configuredToken, suppliedToken)) return privateOperatorResponse(null, 404);
@@ -560,8 +560,8 @@ async function handleOperatorAiUsage(request, env) {
       usageDayUtc,
       requestCount: usage.requestCount,
       aiDailyCap: cap,
-      provider: 'openai',
-      model: OPENAI_MODEL,
+      provider: AI_PROVIDER,
+      model: AI_MODEL,
       usageMonthUtc: usage.usageMonthUtc,
       monthlyReservedMicroUsd: usage.monthlyReservedMicroUsd,
       monthlyBudgetMicroUsd: monthlyCapMicroUsd,
@@ -633,7 +633,7 @@ function normalizeClientAddress(value) {
 }
 
 export async function deriveClientKey(env, address, day) {
-  const secret = String(env?.AI_CLIENT_KEY_SALT || env?.OPENAI_API_KEY || '').trim();
+  const secret = String(env?.AI_CLIENT_KEY_SALT || env?.ANTHROPIC_API_KEY || '').trim();
   const subtle = globalThis.crypto?.subtle;
   if (!secret || !subtle || !/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return null;
   const encoder = new TextEncoder();
@@ -648,7 +648,7 @@ function nextUtcDayStartMs(now = Date.now()) {
 }
 
 // v59.27 (owner 2026-10-27): "$20 and the daily caps are targets to keep, not hard stops — I top up the
-// OpenAI balance when more is needed." AI_MONTHLY_BUDGET_MODE=target keeps the same ledger and budget
+// provider balance when more is needed." AI_MONTHLY_BUDGET_MODE=target keeps the same ledger and budget
 // state but never refuses, removes web search or splits the month per connection because of it; the
 // weekly operations review raises the over-target alert. Unset (or 'hard') keeps the fail-closed bound.
 const aiBudgetIsTarget = env => String(env?.AI_MONTHLY_BUDGET_MODE || '').trim().toLowerCase() === 'target';
@@ -662,16 +662,16 @@ function aiBudgetState(reservedMicroUsd, capMicroUsd, legacyUnknown) {
 // The same request without hosted search: used only when the ledger says the month is low, decided inside
 // the admission transaction (reserve), so the reservation and the dispatched body always agree.
 // Only web_search carries a per-call fee and the repeated searched turns; the app's data functions stay (each is
-// still reserved at 4096 input tokens by prepareOpenAiBudget), so the answer keeps the data the prompt describes.
-// A forced choice ('required') was there to force the search, so it leaves with it; a named function stays.
+// still reserved at 4096 input tokens by prepareAiBudget), so the answer keeps the data the prompt describes.
+// A forced choice ('any', or the search by name) was there to force the search, so it leaves with it; a named data tool stays.
 function budgetSaverVariant(budget, env) {
   if (!(budget?.searchReserveMicroUsd > 0)) return null;
-  const { tools, max_tool_calls: _maxToolCalls, tool_choice: toolChoice, parallel_tool_calls: parallel, ...rest } = budget.body;
-  const functions = (tools || []).filter(tool => tool?.type === 'function');
-  const keep = functions.length ? { tools: functions, ...(parallel !== undefined ? { parallel_tool_calls: parallel } : {}),
-    ...(toolChoice === 'auto' || toolChoice === 'none' || (toolChoice?.type === 'function' && functions.some(tool => tool.name === toolChoice.name)) ? { tool_choice: toolChoice } : {}) } : {};
+  const { tools, tool_choice: toolChoice, ...rest } = budget.body;
+  const functions = (tools || []).filter(tool => tool?.type !== WEB_SEARCH_TOOL_TYPE);
+  const keep = functions.length ? { tools: functions,
+    ...(toolChoice?.type === 'auto' || toolChoice?.type === 'none' || (toolChoice?.type === 'tool' && functions.some(tool => tool.name === toolChoice.name)) ? { tool_choice: toolChoice } : {}) } : {};
   const note = '\n[예산 절약 모드] 이번 답변은 웹 검색 없이 제공된 자료와 앱 자료 도구만으로 작성하세요. 최신 사실이 필요한데 자료에 없으면 확인되지 않았다고 밝히세요.';
-  return prepareOpenAiBudget({ ...rest, ...keep, instructions: (typeof rest.instructions === 'string' ? rest.instructions : '') + note }, env);
+  return prepareAiBudget({ ...rest, ...keep, system: (typeof rest.system === 'string' ? rest.system : '') + note }, env);
 }
 
 function aiAdmissionHeaders(reservation) {
@@ -702,16 +702,16 @@ function withAiMetaHeaders(response, extra) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-// A hosted-search request or a long (> 4000-token, reasoning-inclusive) answer routinely needs more than a
+// A hosted-search request or a long (> 4000-token, thinking-inclusive) answer routinely needs more than a
 // minute; cutting it at 60 s retained the whole reservation for an answer the caller never received. The
 // Actions search client (scripts/lib/ai-shared-analysis.mjs) waits 125 s, just past this 120 s bound, so the Worker deadline answers first.
-const OPENAI_DEADLINE_MS = 60000;
-const OPENAI_LONG_DEADLINE_MS = 120000;
-// v57.61: medium reasoning or a >8192-token answer (search included) needs more wall time than 120 s.
-const OPENAI_DEEP_DEADLINE_MS = 180000;
-function openAiDeadlineMs(budget) {
-  if (budget?.body?.reasoning?.effort === 'medium' || Number(budget?.body?.max_output_tokens) > 8192) return OPENAI_DEEP_DEADLINE_MS;
-  return (budget?.searchReserveMicroUsd > 0 || Number(budget?.body?.max_output_tokens) > 4000) ? OPENAI_LONG_DEADLINE_MS : OPENAI_DEADLINE_MS;
+const AI_DEADLINE_MS = 60000;
+const AI_LONG_DEADLINE_MS = 120000;
+// Medium or high effort, or a >8192-token answer (search included) needs more wall time than 120 s.
+const AI_DEEP_DEADLINE_MS = 180000;
+function aiDeadlineMs(budget) {
+  if (['medium', 'high'].includes(budget?.body?.output_config?.effort) || Number(budget?.body?.max_tokens) > 8192) return AI_DEEP_DEADLINE_MS;
+  return (budget?.searchReserveMicroUsd > 0 || Number(budget?.body?.max_tokens) > 4000) ? AI_LONG_DEADLINE_MS : AI_DEADLINE_MS;
 }
 
 // Keep the established quota schema and DO identity across the provider migration.
@@ -721,7 +721,7 @@ const MONTH_RETENTION_MS = 70 * 24 * 60 * 60 * 1000;
 
 // Keep the deadline and caller cancellation alive until the body is consumed.
 // Fetch resolving only means headers arrived; an SSE body may still stall.
-async function fetchOpenAiWithDeadline(apiKey, budget, callerSignal, settle) {
+async function fetchAiWithDeadline(apiKey, budget, callerSignal, settle) {
   const body = budget.body;
   const controller = new AbortController();
   let reader;
@@ -741,36 +741,35 @@ async function fetchOpenAiWithDeadline(apiKey, budget, callerSignal, settle) {
     cleanup();
   };
   const cancelFromCaller = () => abort(new DOMException('AI request cancelled', 'AbortError'));
-  timeout = setTimeout(() => abort(new DOMException('OpenAI timeout', 'AbortError')), openAiDeadlineMs(budget));
+  timeout = setTimeout(() => abort(new DOMException('AI timeout', 'AbortError')), aiDeadlineMs(budget));
   callerSignal?.addEventListener('abort', cancelFromCaller, { once: true });
   if (callerSignal?.aborted) cancelFromCaller();
   try {
     if (controller.signal.aborted) throw controller.signal.reason;
-    const upstream = await fetch('https://api.openai.com/v1/responses', {
+    const upstream = await fetch(AI_UPSTREAM_URL, {
       // P1433: Cloudflare Workers reject redirect: 'error' with a TypeError before any request leaves
-      // (live 2026-10-04: every /openai call failed in under 0.5 s). 'manual' plus refusing any 3xx keeps
+      // (live 2026-10-04: every AI call failed in under 0.5 s). 'manual' plus refusing any 3xx keeps
       // the same "never follow a redirect with the key" guarantee.
       method: 'POST', redirect: 'manual',
-      headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + apiKey },
+      headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': AI_API_VERSION },
       body: JSON.stringify(body), signal: controller.signal,
     });
     if (upstream.status >= 300 && upstream.status < 400) {
       void upstream.body?.cancel().catch(() => {});
-      throw new TypeError('OpenAI redirect refused');
+      throw new TypeError('AI upstream redirect refused');
     }
     if (controller.signal.aborted) {
       void upstream.body?.cancel().catch(() => {});
       throw controller.signal.reason;
     }
     if (!upstream.body) { finished = true; cleanup(); return upstream; }
-    // v58.82: an OpenAI error body (401 names the masked key's last characters, quota text names the organization) is
-    // read within the same deadline and returned with key-shaped and org-shaped tokens removed.
+    // A provider error body is read within the same deadline and returned with key-shaped and organization-shaped tokens removed.
     if (!upstream.ok) {
-      const text = (await upstream.text()).slice(0, 8192).replace(/\bsk-[A-Za-z0-9_*-]{2,}/g, 'sk-***').replace(/\borg-[A-Za-z0-9]{6,}/g, 'org-***');
+      const text = (await upstream.text()).slice(0, 8192).replace(/\bsk-[A-Za-z0-9_*-]{2,}/g, 'sk-***').replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, 'org-***');
       finished = true; cleanup();
       return new Response(text, { status: upstream.status, headers: { 'content-type': upstream.headers.get('content-type') || 'application/json' } });
     }
-    const receipt = upstream.status === 200 ? createOpenAiReceiptObserver(upstream.headers.get('content-type')) : null;
+    const receipt = upstream.status === 200 ? createAiReceiptObserver(upstream.headers.get('content-type')) : null;
     reader = upstream.body.getReader();
     const streamedBody = new ReadableStream({
       start(value) { streamController = value; },
@@ -780,7 +779,7 @@ async function fetchOpenAiWithDeadline(apiKey, budget, callerSignal, settle) {
           if (finished) return;
           if (chunk.done) {
             finished = true; cleanup();
-            const amount = receipt ? verifiedOpenAiCharge(receipt.finish(), budget) : null;
+            const amount = receipt ? verifiedAiCharge(receipt.finish(), budget) : null;
             if (amount !== null) {
               try { await settle(amount); } catch (_) { /* Retain the safe reservation if settlement storage is unavailable. */ }
             }
@@ -1154,9 +1153,9 @@ export class AIOQuotaDurableObject {
     if (operation === 'health') {
       return Response.json({
         schemaVersion: 'aio-ai-authority-health.v1',
-        ready: jurisdiction === 'us' && !!this.env?.OPENAI_API_KEY,
+        ready: jurisdiction === 'us' && !!this.env?.ANTHROPIC_API_KEY,
         jurisdiction,
-        configured: !!this.env?.OPENAI_API_KEY,
+        configured: !!this.env?.ANTHROPIC_API_KEY,
       }, { status: 200 });
     }
     const body = await request.json();
@@ -1171,7 +1170,7 @@ export class AIOQuotaDurableObject {
       }
       let budget, cap, clientCap;
       try {
-        budget = prepareOpenAiBudget(body.responseBody, this.env);
+        budget = prepareAiBudget(body.messageBody, this.env);
         cap = quotaInteger(this.env.AI_DAILY_CAP, 300);
         clientCap = perClientDailyCap(this.env);
       } catch (error) {
@@ -1182,7 +1181,7 @@ export class AIOQuotaDurableObject {
       const payload = { dayKey: 'claude:' + new Date().toISOString().slice(0, 10), cap, requestId: body.requestId,
         reservationMicroUsd: budget.reservationMicroUsd, monthlyCapMicroUsd: budget.monthlyCapMicroUsd,
         ...(clientKey ? { clientKey, clientCap } : {}) };
-      const upstream = await dispatchOpenAi(this.env, budget, payload, request.signal, (operation, value) => this.mutateQuota(operation, value));
+      const upstream = await dispatchAi(this.env, budget, payload, request.signal, (operation, value) => this.mutateQuota(operation, value));
       return new Response(upstream.body, { status: upstream.status, headers: { 'Content-Type': upstream.headers.get('content-type') || 'application/json', 'X-AIO-Upstream-Authority': 'durable-object-us', ...copyAiMetaHeaders(upstream.headers) } });
     }
     const result = await this.mutateQuota(operation, body);
@@ -1190,7 +1189,7 @@ export class AIOQuotaDurableObject {
   }
 }
 
-async function fetchOpenAiThroughDurableObject(env, payload, signal) {
+async function fetchAiThroughDurableObject(env, payload, signal) {
   const stub = aiAuthorityDurableObjectStub(env);
   return stub.fetch('https://aio-quota.internal/proxy', {
     method: 'POST',
@@ -1200,7 +1199,7 @@ async function fetchOpenAiThroughDurableObject(env, payload, signal) {
   });
 }
 
-async function dispatchOpenAi(env, budget, payload, signal, rpc) {
+async function dispatchAi(env, budget, payload, signal, rpc) {
   // P1759: a searched request also offers its no-search price; the ledger picks one inside the admission
   // transaction (low/exhausted month -> no search) so the reservation always matches the dispatched body.
   let saver = null;
@@ -1219,7 +1218,7 @@ async function dispatchOpenAi(env, budget, payload, signal, rpc) {
       : reason === 'client-daily-cap' && reservation?.clientSpendLimited === true ? '이 연결의 오늘 AI 사용 금액 상한(월 예산의 1/20)에 도달했습니다. 진행 중인 답변이 끝나면 남은 예약분이 돌아오니 잠시 뒤 다시 시도하세요.'
       : reason === 'client-daily-cap' ? `이 연결의 오늘 AI 질문 한도(${Number.isSafeInteger(reservation?.clientLimit) ? reservation.clientLimit + '회' : '일일 한도'})를 모두 사용했습니다. UTC 자정(한국 시간 오전 9시)에 다시 사용할 수 있습니다.`
       : 'daily AI quota exceeded';
-    logDenial('/openai', reason);
+    logDenial('/ai', reason);
     return Response.json({ error: { type: 'rate_limit_error', code: reason, message, quotaReason: reason,
       ...(daily ? { retryAfterSeconds, resetAt: new Date(resetMs).toISOString() } : {}) } },
     { status: 429, headers: { ...aiAdmissionHeaders(reservation), ...(daily ? { 'Retry-After': String(retryAfterSeconds) } : spendLimited ? { 'Retry-After': '60' } : {}) } });
@@ -1235,11 +1234,11 @@ async function dispatchOpenAi(env, budget, payload, signal, rpc) {
   catch (error) { await rpc('release', payload); throw error; }
   // P1433: a secret pasted with a trailing newline/space makes the Authorization header invalid and fetch
   // throws before any request leaves (live 2026-10-04: every call 502 in under 0.5 s). Trim it here.
-  try { return withAiMetaHeaders(await fetchOpenAiWithDeadline(String(env.OPENAI_API_KEY).trim(), budget, signal,
+  try { return withAiMetaHeaders(await fetchAiWithDeadline(String(env.ANTHROPIC_API_KEY).trim(), budget, signal,
     chargeMicroUsd => rpc('settle', { ...payload, chargeMicroUsd })), meta); }
   catch (error) {
     // The error class only (no message, no key material) so an operator can tell a local throw from a network failure.
-    return Response.json({ error: { type: error.name === 'AbortError' ? 'timeout' : 'upstream_error', message: 'OpenAI upstream unavailable; monthly reservation retained', errorClass: String(error?.name || 'Error').slice(0, 40) } }, { status: 502, headers: meta });
+    return Response.json({ error: { type: error.name === 'AbortError' ? 'timeout' : 'upstream_error', message: 'AI upstream unavailable; monthly reservation retained', errorClass: String(error?.name || 'Error').slice(0, 40) } }, { status: 502, headers: meta });
   }
 }
 
@@ -1272,22 +1271,22 @@ async function readBoundedAiRequestBody(request, maximumBytes) {
   } finally { reader.releaseLock(); }
 }
 
-/** Canonical, atomic /openai production handler. */
-async function handleOpenAi(request, env, origin) {
+/** Canonical, atomic /ai production handler. */
+async function handleAi(request, env, origin) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(origin, env) });
-  const aiError = { source: 'worker-openai' };
-  if (request.method !== 'POST') return errorResponse('POST required for /openai', 405, origin, aiError, env);
+  const aiError = { source: 'worker-ai' };
+  if (request.method !== 'POST') return errorResponse('POST required for /ai', 405, origin, aiError, env);
   if (env?.AI_KILL_SWITCH === '1') return errorResponse('server AI mode disabled by kill switch', 503, origin, aiError, env);
-  if (!env?.OPENAI_API_KEY) return errorResponse('server OpenAI key is not configured', 503, origin, aiError, env);
+  if (!env?.ANTHROPIC_API_KEY) return errorResponse('server AI key is not configured', 503, origin, aiError, env);
   if (origin) {
     if (!resolveAllowedOrigin(origin, env)) return errorResponse('Origin not allowed', 403, origin, aiError, env);
     if (env.AIO_APP_TOKEN && !await constantTimeTokenEquals(env.AIO_APP_TOKEN, request.headers.get(AI_HEADERS.appToken))) return errorResponse('Forbidden', 403, origin, aiError, env);
   } else if (!await matchesOperatorToken(env.AIO_AUTOMATION_TOKEN, request.headers.get(AI_HEADERS.automationToken))) {
     return errorResponse('Authorized automation token required', 403, origin, aiError, env);
   }
-  cleanupRateLimitMap(openAiRateLimitMap);
+  cleanupRateLimitMap(aiRateLimitMap);
   const clientIp = request.headers.get('cf-connecting-ip') || 'unknown';
-  if (!await enforceRateLimit(env, 'RATE_LIMIT_OPENAI', openAiRateLimitMap, OPENAI_RATE_LIMIT, clientIp)) { logDenial('/openai', 'rate-limit'); return errorResponse('Too many AI requests', 429, origin, aiError, env); }
+  if (!await enforceRateLimit(env, 'RATE_LIMIT_AI', aiRateLimitMap, AI_RATE_LIMIT, clientIp)) { logDenial('/ai', 'rate-limit'); return errorResponse('Too many AI requests', 429, origin, aiError, env); }
   if (!hasAtomicQuotaBinding(env)) return errorResponse('atomic AI quota is not configured', 503, origin, aiError, env);
   const maxBodyBytes = AI_REQUEST_MAX_BYTES;
   let bodyText;
@@ -1300,23 +1299,23 @@ async function handleOpenAi(request, env, origin) {
   try {
     cap = quotaInteger(env.AI_DAILY_CAP, 300);
     clientCap = perClientDailyCap(env);
-    budget = prepareOpenAiBudget(body, env);
+    budget = prepareAiBudget(body, env);
     body = budget.body;
   } catch (error) { return errorResponse(error.message, /configuration|monthly AI budget/.test(error.message) ? 503 : 400, origin, aiError, env); }
   const dayKey = 'claude:' + new Date().toISOString().slice(0, 10);
   const requestId = await deriveRequestId(request, bodyText);
-  const maxTokens = body.max_output_tokens;
+  const maxTokens = body.max_tokens;
   // P1759: browser (Origin) requests carry a per-connection HMAC key; authenticated automation does not.
   const clientKey = origin ? await deriveClientKey(env, clientIp, dayKey.slice(7)) : null;
   const clientFields = clientKey ? { clientKey, clientCap } : {};
   const exposeAiMeta = { 'Access-Control-Expose-Headers': [AI_HEADERS.maxTokens, ...AI_META_HEADERS].join(', ') };
   if (hasDurableObjectNamespace(env)) {
     try {
-      const upstream = await fetchOpenAiThroughDurableObject(env, { dayKey, cap, requestId, responseBody: body, ...clientFields }, request.signal);
+      const upstream = await fetchAiThroughDurableObject(env, { dayKey, cap, requestId, messageBody: body, ...clientFields }, request.signal);
       return new Response(upstream.body, { status: upstream.status, headers: {
         'Content-Type': upstream.headers.get('content-type') || 'application/json',
         ...getCorsHeaders(origin, env), ...SECURITY_HEADERS, ...exposeAiMeta, ...copyAiMetaHeaders(upstream.headers),
-        'X-AIO-Proxy': 'cloudflare-worker-openai', [AI_HEADERS.maxTokens]: String(maxTokens),
+        'X-AIO-Proxy': 'cloudflare-worker-ai', [AI_HEADERS.maxTokens]: String(maxTokens),
         'X-AIO-Upstream-Authority': upstream.headers.get('X-AIO-Upstream-Authority') || 'durable-object',
       }});
     } catch (error) {
@@ -1326,12 +1325,12 @@ async function handleOpenAi(request, env, origin) {
     }
   }
   try {
-    const upstream = await dispatchOpenAi(env, budget, { dayKey, cap, requestId,
+    const upstream = await dispatchAi(env, budget, { dayKey, cap, requestId,
       reservationMicroUsd: budget.reservationMicroUsd, monthlyCapMicroUsd: budget.monthlyCapMicroUsd, ...clientFields }, request.signal, (operation, payload) => quotaRpc(env, operation, payload));
     return new Response(upstream.body, { status: upstream.status, headers: {
       'Content-Type': upstream.headers.get('content-type') || 'application/json',
       ...getCorsHeaders(origin, env), ...SECURITY_HEADERS, ...exposeAiMeta, ...copyAiMetaHeaders(upstream.headers),
-      'X-AIO-Proxy': 'cloudflare-worker-openai', [AI_HEADERS.maxTokens]: String(maxTokens),
+      'X-AIO-Proxy': 'cloudflare-worker-ai', [AI_HEADERS.maxTokens]: String(maxTokens),
     }});
   } catch (error) {
     return errorResponse('AI quota unavailable', 503, origin, aiError, env);
@@ -1339,11 +1338,11 @@ async function handleOpenAi(request, env, origin) {
 }
 
 // 2026-10-14 (owner: use Workers AI where it fits): headline translation runs on the account's Workers AI allowance
-// (free daily neurons) instead of the shared OpenAI budget. Automation token only — browsers never reach it, so it
+// (free daily neurons) instead of the shared AI budget. Automation token only — browsers never reach it, so it
 // cannot be spent from outside. Any failure (no binding, model error, unparsable output) returns 503 and the caller
-// falls back to the shared OpenAI path; the response carries translations only, never a judgement.
+// falls back to the shared AI path; the response carries translations only, never a judgement.
 // v57.63: the account answered 5018 "not allowed to access @cf/google/gemma-3-12b-it", so every free translation fell
-// back to paid OpenAI. Models are tried in order and only an access/availability error moves to the next one.
+// back to the paid shared model. Models are tried in order and only an access/availability error moves to the next one.
 export const WORKERS_AI_TRANSLATE_MODELS = Object.freeze(['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast', '@cf/google/gemma-3-12b-it']);
 export const WORKERS_AI_TRANSLATE_MODEL = WORKERS_AI_TRANSLATE_MODELS[0];
 const workersAiModelUnavailable = (error) => /\b(5018|5007)\b|not allowed to access|no such model|model not found/i.test(String(error?.message || error));
@@ -1351,7 +1350,7 @@ const workersAiModelUnavailable = (error) => /\b(5018|5007)\b|not allowed to acc
 // surface as a count mismatch carrying model text. Error bodies carry short codes only — they are written to
 // Actions logs by scripts/lib/ai-shared-analysis.mjs, so no model output and no exception message.
 export const WORKERS_AI_TRANSLATE_MAX_TITLES = 20;
-// Codex audit F18 (2026-10-15): Workers AI is billed outside the OpenAI reservation ledger (10,000 free neurons a day,
+// Codex audit F18 (2026-10-15): Workers AI is billed outside the shared AI reservation ledger (10,000 free neurons a day,
 // overage on a paid plan), so it obeys the same operator stop and has its own per-minute ceiling: AI_KILL_SWITCH=1
 // stops every AI path, and a runaway caller (a loop in a workflow) is cut at WORKERS_AI_TRANSLATE_PER_MINUTE calls.
 export const WORKERS_AI_TRANSLATE_PER_MINUTE = 30;
@@ -1437,9 +1436,9 @@ export default {
     }
 
     // P1421: AI provider route branches before the independent data proxy.
-    if (_u.pathname === '/openai') return handleOpenAi(request, env, requestOrigin);
+    if (_u.pathname === AI_ROUTE_PATH) return handleAi(request, env, requestOrigin);
     // Retired route never sends an Anthropic request or spends outside the shared ledger.
-    if (_u.pathname === '/anthropic' || _u.searchParams.get('anthropic') === '1') return errorResponse('AI provider migrated; use /openai', 410, requestOrigin, null, env);
+    if (_u.pathname === '/openai' || _u.pathname === '/anthropic' || _u.searchParams.get('anthropic') === '1') return errorResponse('AI route moved; use /ai', 410, requestOrigin, null, env);
 
     // OPTIONS 프리플라이트
     if (request.method === 'OPTIONS') {
@@ -1453,7 +1452,7 @@ export default {
 
     // v56: 이 라우트에서 Origin 허용목록은 지금까지 403을 내지 않았다 — 어떤 ACAO 값을 돌려줄지
     // 고르는 데만 쓰였으므로, 비브라우저 클라이언트는 ALLOWED_DOMAINS 전체로 가는
-    // 익명 릴레이로 이 Worker를 쓸 수 있었다. /openai와 동일하게 게이트로 강제한다.
+    // 익명 릴레이로 이 Worker를 쓸 수 있었다. /ai와 동일하게 게이트로 강제한다.
     // (비브라우저 클라이언트는 Origin을 위조할 수 있으므로 이것은 인증이 아니라 최소 방어선이며,
     //  isolate 독립적인 실효 상한은 헤더에 적힌 Cloudflare WAF 레이트리밋 규칙뿐이다.)
     if (!resolveAllowedOrigin(requestOrigin, env)) {

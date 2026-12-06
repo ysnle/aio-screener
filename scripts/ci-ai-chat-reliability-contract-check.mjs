@@ -55,7 +55,7 @@ const bootRouteContract = publicRoutePublished
   ? core.includes(`workerUrl: '${configWorkerUrl}'`) && core.includes("serverMode: 'shared-worker-only'")
   : core.includes('workerUrl: workerUrl || null') && core.includes('loadPublicConfig');
 check('P1421 boot fallback follows the generated shared policy without storing a provider secret', bootRouteContract && !/(?:ANTHROPIC|OPENAI)_API_KEY/.test(read('public-config.json')));
-check('P1421: AI target is exclusively the published Worker', chat.includes("publicWorker + '/openai'") && !chat.includes('api.anthropic.com') && !chat.includes("source: 'personal-key'") && !chat.includes("source: 'local-config'"));
+check('P1421: AI target is exclusively the published Worker', chat.includes('publicWorker + routePath') && !chat.includes('api.anthropic.com') && !chat.includes("source: 'personal-key'") && !chat.includes("source: 'local-config'"));
 check('v57.62 the chat surface uses the expanded evidence registry', chat.includes('function _aioCollectAIClaimEvidence') && chat.includes('evidence: _uniClaimEvidence')); // per-page copy retired
 check('invalid or unbound AnswerPlan claims degrade claim scope instead of erasing the answer', chat.includes('answer-plan-claim-degraded') && chat.includes('droppedClaims') && !chat.includes("blocked: true,\n      text: 'AI 베타 안전 모드\\n\\n현재성 수치의 AnswerPlan claim"));
 // A partial stream renders the filtered body written so far (the fixed waiting line is gone); only a finished
@@ -73,7 +73,7 @@ check('Worker token cap and stop reason are consumed by the client', chat.includ
   check('server market prose requires typed evidence before client publish', untyped.analysis === null && untyped.meta.reason === 'metric-evidence-required' && typed.analysis?.status === 'verified');
 }
 check('Worker exposes health readiness', worker.includes("_u.pathname === '/health'") && worker.includes("schemaVersion: 'aio-worker-health.v1'") && worker.includes('ai: { configured'));
-check('Worker CORS allows every browser chat header', /'Access-Control-Allow-Headers': \[[^\]]*AI_HEADERS\.appToken[^\]]*AI_HEADERS\.idempotencyKey/.test(worker)); // Names from the shared contract; worker/openai-contract.test.mjs checks the live preflight
+check('Worker CORS allows every browser chat header', /'Access-Control-Allow-Headers': \[[^\]]*AI_HEADERS\.appToken[^\]]*AI_HEADERS\.idempotencyKey/.test(worker)); // Names from the shared contract; worker/ai-contract.test.mjs checks the live preflight
 // The shared releaseQuota helper left with /relay. The AI path releases its own reservation
 // when the request is cancelled or fails to start, before any upstream dispatch.
 check('v60.39 Worker releases an AI reservation that never reached dispatch', /if \(signal\?\.aborted\) \{\s*await rpc\('release', payload\);/.test(worker) && /catch \(error\) \{ await rpc\('release', payload\); throw error; \}/.test(worker));
@@ -123,13 +123,24 @@ assert(start >= 0 && end > start);
 const storeStart = source.indexOf('var _AIO_AI_REQUEST_STREAM_LIMIT');
 const storeEnd = source.indexOf('function _aioEvaluateAIResearchGate(', storeStart);
 assert(storeStart >= 0 && storeEnd > storeStart);
+const { AI_WORKER_CONTRACT } = await import('../src/domain/ai/worker-contract.js');
+const messagesPayload = await import('../src/domain/ai/messages-payload.js');
+const { prepareAiBudget } = await import('../worker/ai-budget.mjs');
 const encode = value => new TextEncoder().encode(value);
-const event = value => 'data: ' + JSON.stringify(value) + '\n\n';
-const text = event({ type: 'response.output_text.delta', delta: 'verified' });
-const terminal = 'data: ' + JSON.stringify({ type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 12, input_tokens_details: { cached_tokens: 4 }, output_tokens: 8 } } });
+// Messages SSE frames: an event line, then the json that carries the same type.
+const event = value => 'event: ' + value.type + '\ndata: ' + JSON.stringify(value) + '\n\n';
+const opening = event({ type: 'message_start', message: { id: 'msg_fixture', type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, content: [], stop_reason: null, usage: { input_tokens: 12, output_tokens: 1 } } })
+  + event({ type: 'ping' }) + event({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+const text = opening + event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'veri' } }) + event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'fied' } });
+const stopWith = (reason) => event({ type: 'content_block_stop', index: 0 }) + event({ type: 'message_delta', delta: { stop_reason: reason, stop_sequence: null }, usage: { output_tokens: 8 } }) + 'event: message_stop\ndata: ' + JSON.stringify({ type: 'message_stop' });
+const terminal = stopWith('end_turn');
+const cite = (url, title) => event({ type: 'content_block_delta', index: 0, delta: { type: 'citations_delta', citation: { type: 'web_search_result_location', url, title, cited_text: 'fixture', encrypted_index: 'x' } } });
+const searchFailed = event({ type: 'content_block_start', index: 1, content_block: { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: {} } })
+  + event({ type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"query":"NVDA"}' } }) + event({ type: 'content_block_stop', index: 1 })
+  + event({ type: 'content_block_start', index: 2, content_block: { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: { type: 'web_search_tool_result_error', error_code: 'too_many_requests' } } }) + event({ type: 'content_block_stop', index: 2 });
 let assertions = 0;
 for (const serverKey of [true]) {
-  for (const kind of ['complete', 'provider-error', 'premature-eof', 'invalid-event', 'incomplete', 'filtered', 'response-failed', 'citations', 'error-body-timeout', 'caller-abort']) {
+  for (const kind of ['complete', 'provider-error', 'premature-eof', 'invalid-event', 'max-tokens', 'paused', 'refusal', 'citations', 'search-error', 'error-body-timeout', 'caller-abort']) {
     const deadlines = new Map();
     const result = { done: [], errors: [], cancelled: 0 };
     const caller = new AbortController();
@@ -138,7 +149,7 @@ for (const serverKey of [true]) {
       setTimeout(callback, delay) { const id = {}; deadlines.set(id, { callback, delay }); return id; },
       clearTimeout(id) { deadlines.delete(id); },
       getApiKey: () => 'fixture-only',
-      getModelConfig: () => ({ id: 'gpt-6-luna', label: 'fixture', reasoningEffort: 'none' }),
+      getModelConfig: () => ({ label: 'fixture', reasoningEffort: 'none' }),
       _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://fixture.invalid', serverKey } }),
       _aioThrowIfChatAborted(signal) { if (signal?.aborted) throw signal.reason; },
       _aioLinkChatAbortSignal(signal, controller) { const cancel = () => controller.abort(); signal.addEventListener('abort', cancel); return () => signal.removeEventListener('abort', cancel); },
@@ -146,9 +157,12 @@ for (const serverKey of [true]) {
       _aioAppToken: () => '',
       _aioFetchClaudeWithRetry: async (_url, options) => {
         const bodyJson = JSON.parse(options.body);
-        assert.equal(bodyJson.model, 'gpt-6-luna'); assert.equal(bodyJson.store, false);
-        assert.equal(bodyJson.reasoning.effort, 'none'); assert.equal(bodyJson.max_output_tokens, 4000);
-        assert.equal(bodyJson.input[0].role, 'user'); assert.equal(bodyJson.instructions, 'fixture');
+        // A Messages body: system + messages, thinking off at low effort for effort 'none', no Responses keys.
+        assert.equal(bodyJson.model, AI_WORKER_CONTRACT.model); assert.equal(bodyJson.stream, true);
+        assert.deepEqual(bodyJson.thinking, { type: 'disabled' }); assert.deepEqual(bodyJson.output_config, { effort: 'low' }); assert.equal(bodyJson.max_tokens, 4000);
+        assert.deepEqual(bodyJson.messages, [{ role: 'user', content: 'test' }]); assert.equal(bodyJson.system, 'fixture');
+        for (const retired of ['instructions', 'input', 'max_output_tokens', 'reasoning', 'store']) assert(!(retired in bodyJson), `no ${retired} in a Messages body`);
+        assert.equal(prepareAiBudget(bodyJson).body.max_tokens, 4000, 'the Worker admits the chat body');
         assert.equal(options.headers['X-AIO-Idempotency-Key'], 'fixture-stream-' + kind);
         assert(!bodyJson.tools); assert(!options.headers['x-api-key']); assert(!options.headers.Authorization);
         if (kind === 'error-body-timeout' || kind === 'caller-abort') {
@@ -162,11 +176,12 @@ for (const serverKey of [true]) {
           };
         }
         const body = kind === 'complete' ? text + terminal
-          : kind === 'citations' ? text + event({ type: 'response.output_text.annotation.added', annotation: { type: 'url_citation', url: 'https://sec.gov/fixture', title: 'SEC' } }) + event({ type: 'response.output_text.annotation.added', annotation: { type: 'url_citation', url: 'javascript:alert(1)' } }) + terminal
-          : kind === 'response-failed' ? text + event({ type: 'response.failed', response: { error: { message: 'provider failed' } } })
-          : kind === 'filtered' ? text + event({ type: 'response.incomplete', response: { status: 'incomplete', incomplete_details: { reason: 'content_filter' } } })
-          : kind === 'incomplete' ? text + event({ type: 'response.incomplete', response: { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } } })
-          : kind === 'provider-error' ? text + event({ type: 'error', error: { message: 'fixture overloaded' } })
+          : kind === 'citations' ? text + cite('https://sec.gov/fixture', 'SEC') + cite('javascript:alert(1)', 'x') + terminal
+          : kind === 'search-error' ? text + searchFailed + terminal
+          : kind === 'refusal' ? text + stopWith('refusal')
+          : kind === 'paused' ? text + stopWith('pause_turn')
+          : kind === 'max-tokens' ? text + stopWith('max_tokens')
+          : kind === 'provider-error' ? text + event({ type: 'error', error: { type: 'overloaded_error', message: 'fixture overloaded' } })
           : kind === 'invalid-event' ? text + 'data: {broken}\n\n' : text;
         return new Response(new ReadableStream({ start(controller) {
           // Deliberately split the payload and leave the terminal line without LF.
@@ -177,27 +192,34 @@ for (const serverKey of [true]) {
       },
     };
     context.window = context;
-    context.AI_WORKER_CONTRACT = (await import('../src/domain/ai/worker-contract.js')).AI_WORKER_CONTRACT; context.AIO = {}; // Installed by chat-globals beside the chat
+    context.AI_WORKER_CONTRACT = AI_WORKER_CONTRACT; context.AIO = {}; // Installed by chat-globals beside the chat
+    Object.assign(context, messagesPayload); // panel.js imports the Messages reader
     context._lastClaudeUsage = { input_tokens: 99999 };
     vm.createContext(context);
     vm.runInContext(source.slice(storeStart, storeEnd) + '\n' + source.slice(start, end), context);
     await context.callSharedAi('fixture', [{ role: 'user', content: 'test' }], () => {},
       (...args) => result.done.push(args), error => result.errors.push(error),
       { signal: caller.signal, requestId: 'fixture-stream-' + kind, onCancel() { result.cancelled++; } });
-    if (kind === 'complete' || kind === 'citations') {
+    if (kind === 'complete' || kind === 'citations' || kind === 'search-error') {
       assert.equal(result.done.length, 1);
-      assert.equal(result.done[0][0], 'verified');
-      assert.equal(context._lastClaudeUsage.input_tokens, 12, 'prior request usage must not leak');
-      assert.equal(context._lastClaudeUsage.output_tokens, 8);
+      assert.equal(result.done[0][0], 'verified', 'the text deltas of the text block are the answer');
+      assert.equal(context._lastClaudeUsage.input_tokens, 12, 'prior request usage must not leak (message_start usage)');
+      assert.equal(context._lastClaudeUsage.output_tokens, 8, 'message_delta usage is merged');
       assert.equal(result.errors.length, 0);
+      assert.equal(result.done[0][1].stopReason, 'end_turn');
       if (kind === 'citations') {
         const citations = context._aioAIRequestStream('fixture-stream-' + kind).citations;
         assert.equal(citations.length, 1); assert.equal(citations[0].url, 'https://sec.gov/fixture');
         assert.equal(citations[0].requestId, 'fixture-stream-citations');
       }
-    } else if (kind === 'incomplete' || kind === 'filtered') {
+      if (kind === 'search-error') assert.match(String(context._aioAIRequestStream('fixture-stream-' + kind).researchError), /too_many_requests/, 'a failed search (an error object for its result) is the request\'s research error, not a stream failure');
+    } else if (kind === 'max-tokens' || kind === 'paused') {
       assert.equal(result.done.length, 1); assert.equal(result.done[0][1].truncated, true);
-      assert.equal(result.done[0][1].stopReason, kind === 'filtered' ? 'incomplete' : 'max_output_tokens'); assert.equal(result.errors.length, 0);
+      assert.equal(result.done[0][1].stopReason, kind === 'paused' ? 'pause_turn' : 'max_tokens'); assert.equal(result.errors.length, 0);
+    } else if (kind === 'refusal') {
+      assert.equal(result.done.length, 0, 'a refusal is no answer'); assert.equal(result.errors.length, 1, 'a refusal reports one failure');
+      assert.match(result.errors[0], /답하지 않았습니다/, 'the refusal notice is plain Korean');
+      assert(!/시간 초과|timeout|네트워크|AbortError|500|502|503|529|overloaded/i.test(result.errors[0]), 'the refusal notice is not one the panel retries');
     } else if (kind === 'caller-abort') {
       assert.equal(result.cancelled, 1);
       assert.equal(result.errors.length, 0);
@@ -206,17 +228,14 @@ for (const serverKey of [true]) {
       assert.equal(result.done.length, 0, kind + ' cannot complete successfully');
       assert.equal(result.errors.length, 1, kind + ' must report failure');
       assert.equal(result.cancelled, 0, 'timeout is not user cancellation');
-      // A Responses failure must remain attached to its owning request.
-      if (kind === 'provider-error' || kind === 'response-failed') {
-        assert.equal(context._aioAIRequestStream('fixture-stream-' + kind).researchError,
-          kind === 'provider-error' ? 'fixture overloaded' : 'provider failed');
-      }
+      // A stream error event must remain attached to its owning request.
+      if (kind === 'provider-error') assert.equal(context._aioAIRequestStream('fixture-stream-' + kind).researchError, 'fixture overloaded');
     }
     assert.equal(deadlines.size, 0, kind + ' must clean timers');
     assertions++;
   }
 }
-console.log('AI provider stream check OK: ' + assertions + ' isolated Responses Worker transport scenarios.');
+console.log('AI provider stream check OK: ' + assertions + ' isolated Messages Worker transport scenarios.');
 }, 'code'],
 // ── section tool-loop: the data-tool rounds of callSharedAi against a scripted Worker stream ──
 ['tool-loop', async () => {
@@ -224,21 +243,38 @@ const { readFileSync } = await import('node:fs');
 const { default: vm } = await import('node:vm');
 const { default: assert } = await import('node:assert/strict');
 const loop = await import('../src/ai/tools/loop.js');
+const messagesPayload = await import('../src/domain/ai/messages-payload.js');
+const { attachNativeSearch, searchStatusText } = await import('../src/ai/research/native-search.js');
 const { createRunProgress, progressHook } = await import('../src/ai/session/run-progress.js');
 const { AI_WORKER_CONTRACT } = await import('../src/domain/ai/worker-contract.js');
-const { prepareOpenAiBudget } = await import('../worker/openai-budget.mjs');
+const { prepareAiBudget } = await import('../worker/ai-budget.mjs');
 const source = readFileSync(new URL('../src/ui/chat/panel.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/ai/response/request-pipeline.js', import.meta.url), 'utf8');
 const start = source.indexOf('async function callSharedAi('), end = source.indexOf('function _aioResolveChatTickers(', start);
 const storeStart = source.indexOf('var _AIO_AI_REQUEST_STREAM_LIMIT'), storeEnd = source.indexOf('function _aioEvaluateAIResearchGate(', storeStart);
 assert(start >= 0 && end > start && storeStart >= 0 && storeEnd > storeStart);
 const encode = (value) => new TextEncoder().encode(value);
-const sse = (events) => events.map((value) => 'data: ' + JSON.stringify(value) + '\n\n').join('');
-const usage = { input_tokens: 10, output_tokens: 5 };
-const answer = (text) => sse([{ type: 'response.output_text.delta', delta: text }, { type: 'response.completed', response: { status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }], usage } }]);
-// Each call is announced, a hidden text delta follows (a round that asks for data shows none of its text), then the call is done.
-const asks = (calls) => sse([...calls.flatMap((call) => [{ type: 'response.output_item.added', item: { ...call, arguments: '', status: 'in_progress' } }, { type: 'response.output_text.delta', delta: '숨김' }, { type: 'response.output_item.done', item: call }]),
-  { type: 'response.completed', response: { status: 'completed', output: calls, usage } }]);
-const call = (name, args, id) => ({ type: 'function_call', id: `fc_${id}`, call_id: `call_${id}`, name, arguments: JSON.stringify(args), status: 'completed' });
+// A scripted Worker stream in the Messages SSE shape: message_start, blocks (start, deltas, stop), message_delta, message_stop.
+const sse = (events) => events.map((value) => 'event: ' + value.type + '\ndata: ' + JSON.stringify(value) + '\n\n').join('');
+const opening = () => ({ type: 'message_start', message: { id: 'msg_fixture', type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, content: [], stop_reason: null, usage: { input_tokens: 10, output_tokens: 1 } } });
+const closing = (reason, usage = {}) => [{ type: 'message_delta', delta: { stop_reason: reason, stop_sequence: null }, usage: { output_tokens: 5, ...usage } }, { type: 'message_stop' }];
+const textBlock = (index, text, citations = []) => [{ type: 'content_block_start', index, content_block: { type: 'text', text: '' } },
+  ...citations.map((citation) => ({ type: 'content_block_delta', index, delta: { type: 'citations_delta', citation } })),
+  { type: 'content_block_delta', index, delta: { type: 'text_delta', text } }, { type: 'content_block_stop', index }];
+const thinkingBlock = (index) => [{ type: 'content_block_start', index, content_block: { type: 'thinking', thinking: '', signature: '' } },
+  { type: 'content_block_delta', index, delta: { type: 'thinking_delta', thinking: '자료가 더 필요하다' } }, { type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: `sig-${index}` } }, { type: 'content_block_stop', index }];
+// A tool_use block: its input arrives as input_json_delta pieces, parsed at the block's stop.
+const toolUseBlock = (index, call) => { const json = JSON.stringify(call.input); return [{ type: 'content_block_start', index, content_block: { type: 'tool_use', id: call.id, name: call.name, input: {} } },
+  { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: json.slice(0, 4) } }, { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: json.slice(4) } }, { type: 'content_block_stop', index }]; };
+const searchBlocks = (index, url) => [{ type: 'content_block_start', index, content_block: { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: {} } },
+  { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: '{"query":"NVDA guidance"}' } }, { type: 'content_block_stop', index },
+  { type: 'content_block_start', index: index + 1, content_block: { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: [{ type: 'web_search_result', url, title: 'fixture source', encrypted_content: 'enc', page_age: null }] } },
+  { type: 'content_block_stop', index: index + 1 }];
+const answer = (text) => sse([opening(), { type: 'ping' }, ...textBlock(0, text), ...closing('end_turn')]);
+// Thinking, the calls, then a text block after the first announced call (a round that asks for data shows none of its text).
+const asks = (calls) => sse([opening(), ...thinkingBlock(0), ...calls.flatMap((call, i) => toolUseBlock(i + 1, call)), ...textBlock(calls.length + 1, '숨김'), ...closing('tool_use')]);
+const call = (name, input, id) => ({ id: `toolu_${id}`, name, input });
+// The assistant turn exactly as the stream built it: every block, in index order.
+const turnOf = (calls) => [{ type: 'thinking', thinking: '자료가 더 필요하다', signature: 'sig-0' }, ...calls.map((c) => ({ type: 'tool_use', id: c.id, name: c.name, input: c.input })), { type: 'text', text: '숨김' }];
 const DAY = 86400000, nowMs = Date.now();
 const session = new Date(nowMs - DAY).toISOString().slice(0, 10);
 const toolRoot = {
@@ -246,7 +282,8 @@ const toolRoot = {
   _aioGetCanonicalScreenerRows: () => [{ sym: 'NVDA', name: 'NVIDIA', ret5d: -3.2, ret1m: -6.5, ret3m: 4.1, rsi: 28, pctFrom52wHigh: -12, pctFrom52wLow: 60, factorSessionDate: session }],
   _aioScreenBasisEvidence: () => [{ metric: 'close.vix', value: 17.2, unit: 'index', asOf: session, source: 'close-basis', evidenceId: 'ev-vix' }]
 };
-async function scenario({ responses, tools = true, kit = loop.chatToolKit(toolRoot), webSearch = false, mustSearch, cancelDuringTools = false, progress = null, searchChoice = null, effort = 'low' }) {
+const searchHealth = { ai: { paidWebSearchEnabled: true, maxTokens: 16000 } };
+async function scenario({ responses, tools = true, kit = loop.chatToolKit(toolRoot), webSearch = false, mustSearch, cancelDuringTools = false, progress = null, effort = 'low', history = [] }) {
   const deadlines = new Map();
   const caller = new AbortController();
   const out = { requests: [], keys: [], chunks: [], done: [], errors: [], cancelled: 0, status: [], results: [] };
@@ -254,8 +291,8 @@ async function scenario({ responses, tools = true, kit = loop.chatToolKit(toolRo
     console: { log() {}, warn() {} }, AbortController, TextDecoder, TextEncoder, performance,
     setTimeout(callback, delay) { const id = {}; deadlines.set(id, { callback, delay }); return id; },
     clearTimeout(id) { deadlines.delete(id); },
-    getApiKey: () => 'fixture-only', getModelConfig: () => ({ id: 'gpt-6-luna', label: 'fixture', reasoningEffort: effort }),
-    _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://fixture.invalid', serverKey: true } }),
+    getApiKey: () => 'fixture-only', getModelConfig: () => ({ label: 'fixture', reasoningEffort: effort }),
+    _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://fixture.invalid', serverKey: true }, health: searchHealth }),
     _aioThrowIfChatAborted(signal) { if (signal?.aborted) throw signal.reason; },
     _aioLinkChatAbortSignal(signal, controller) { const cancel = () => controller.abort(); signal.addEventListener('abort', cancel); return () => signal.removeEventListener('abort', cancel); },
     _aioChatError: (error) => ({ displayMessage: error.message }), _aioAppToken: () => '',
@@ -264,92 +301,107 @@ async function scenario({ responses, tools = true, kit = loop.chatToolKit(toolRo
       out.requests.push(body); out.keys.push(options.headers['X-AIO-Idempotency-Key']);
       const next = responses[out.requests.length - 1];
       assert(next, `v60.02 tool loop: unexpected request ${out.requests.length}`);
-      if (next.status) return { ok: false, status: next.status, text: async () => JSON.stringify({ error: { message: next.message } }) };
+      if (next.status) return { ok: false, status: next.status, text: async () => JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: next.message } }) };
       return new Response(new ReadableStream({ start(controller) { controller.enqueue(encode(next.slice(0, 23))); controller.enqueue(encode(next.slice(23))); controller.close(); } }));
     }
   };
   context.window = context;
+  Object.assign(context, messagesPayload);
   context.AI_WORKER_CONTRACT = AI_WORKER_CONTRACT; context.AIO = { chatTools: kit };
-  if (webSearch) context.AIO.attachNativeSearch = (body, { enabled, mustSearch: forced }) => (enabled ? { ...body, tools: [{ type: 'web_search', search_context_size: 'low', return_token_budget: 'default' }], tool_choice: searchChoice || (forced === true ? 'required' : 'auto'), max_tool_calls: 2 } : body);
+  if (webSearch) context.AIO.attachNativeSearch = attachNativeSearch;
   out.context = context;
   vm.createContext(context);
   vm.runInContext(source.slice(storeStart, storeEnd) + '\n' + source.slice(start, end), context);
   // With `progress`, the panel's three call sites as chatSendUnified wires them: the stage hook, the streamed length, the tools line.
   const toolOpts = { onStatus: (line) => { out.status.push(line); progress?.stage('tools', line); if (cancelDuringTools) caller.abort(); }, onResults: (results) => out.results.push(...results) };
-  await context.callSharedAi('fixture instructions', [{ role: 'user', content: '엔비디아는 지금 어때?' }], (text) => { out.chunks.push(text); progress?.chars(text.length); },
+  await context.callSharedAi('fixture instructions', [...history, { role: 'user', content: '엔비디아는 지금 어때?' }], (text) => { out.chunks.push(text); progress?.chars(text.length); },
     (...args) => out.done.push(args), (error) => out.errors.push(error),
     { signal: caller.signal, requestId: 'fixture-tools', webSearch, mustSearch, tools: tools ? toolOpts : undefined, onCancel() { out.cancelled++; }, onStage: progress ? progressHook(progress) : undefined });
   assert.equal(deadlines.size, 0, 'v60.02 tool loop scenario must clean its connection timers');
   return out;
 }
-const budgetOf = (body) => prepareOpenAiBudget(body);
+const searchOn = { AI_WEB_SEARCH_ENABLED: 'true' };
+const budgetOf = (body, env = {}) => prepareAiBudget(body, env);
+const names = (body) => body.tools.map((tool) => tool.type || tool.name);
 // (1) No tool call: one request, the answer as today, tools offered with tool_choice auto.
 {
   const r = await scenario({ responses: [answer('바로 답합니다')] });
   assert.equal(r.requests.length, 1, 'v60.02 a response without tool calls is one request');
   assert.equal(r.done.length, 1, 'v60.02 tool loop'); assert.equal(r.done[0][0], '바로 답합니다', 'v60.02 tool loop');
-  assert.equal(r.requests[0].tool_choice, 'auto', 'v60.02 tool loop'); assert.equal(r.requests[0].parallel_tool_calls, true, 'v60.02 tool loop');
+  assert.deepEqual(r.requests[0].tool_choice, { type: 'auto' }, 'v60.02 tool loop'); assert(!('parallel_tool_calls' in r.requests[0]), 'parallel calls are the Messages default');
   assert.deepEqual(r.requests[0].tools.map((tool) => tool.name), loop.toolRequestFields().tools.map((tool) => tool.name), 'v60.02 tool loop');
+  assert(r.requests[0].tools.every((tool) => !('type' in tool) && tool.input_schema?.type === 'object'), 'a custom tool is { name, description, input_schema, strict } with no type');
+  assert.deepEqual(r.requests[0].thinking, { type: 'adaptive' }, 'effort low thinks adaptively'); assert.equal(r.requests[0].output_config.effort, 'low');
   assert.equal(r.done[0][1].toolRounds, 0, 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 0, 'v60.02 tool loop');
   assert.equal(r.keys[0], 'fixture-tools', 'v60.02 tool loop'); budgetOf(r.requests[0]);
   const plain = await scenario({ responses: [answer('도구 없음')], tools: false });
   assert(!plain.requests[0].tools && !('tool_choice' in plain.requests[0]), 'v60.02 a caller that does not ask for tools sends none');
   assert.equal(plain.done[0][1].toolRounds, null, 'v60.02 tool loop');
 }
-// (2) One round with two parallel calls: the second request carries both outputs; the answer is the second response's.
+// (2) One round with two parallel calls: the second request replays the assistant turn exactly (thinking with its
+// signature, the tool_use blocks with their parsed input, the text) and sends both results in ONE user turn.
 let sequence = null;
 {
   const calls = [call('trend', { symbol: 'NVDA' }, 1), call('macro', { topic: 'macro' }, 2)];
   const r = await scenario({ responses: [asks(calls), answer('추세와 VIX를 함께 봅니다')] });
   sequence = r.requests;
   assert.equal(r.requests.length, 2, 'v60.02 one tool round is two requests');
-  const input = r.requests[1].input;
-  assert.deepEqual(input.slice(0, 3).map((item) => item.type || item.role), ['user', 'function_call', 'function_call'], 'v60.02 tool loop');
-  assert.deepEqual(input.slice(1, 3), calls.map(({ id, ...rest }) => rest), 'v60.02 the model\'s calls go back as returned, without the output item id');
-  const outputs = input.filter((item) => item.type === 'function_call_output');
-  assert.deepEqual(outputs.map((item) => item.call_id), ['call_1', 'call_2'], 'v60.02 tool loop');
-  assert(/\[주가 추이\] NVDA/.test(outputs[0].output) && /VIX 17\.2/.test(outputs[1].output) && outputs.every((item) => /\(기준: [^)]*\d{4}-\d{2}-\d{2}/.test(item.output)), 'v60.02 each output is the tool text with its date');
-  assert.equal(r.requests[1].tool_choice, 'auto', 'v60.02 tool loop');
+  const messages = r.requests[1].messages;
+  assert.deepEqual(messages.map((message) => message.role), ['user', 'assistant', 'user'], 'the follow-up is question, assistant turn, one tool_result turn');
+  assert.deepEqual(messages[1].content, turnOf(calls), 'the assistant turn is replayed exactly as the stream returned it');
+  const outputs = messages[2].content;
+  assert(outputs.every((block) => block.type === 'tool_result'), 'the user turn holds only tool results');
+  assert.deepEqual(outputs.map((block) => block.tool_use_id), ['toolu_1', 'toolu_2'], 'v60.02 tool loop');
+  assert(/\[주가 추이\] NVDA/.test(outputs[0].content) && /VIX 17\.2/.test(outputs[1].content) && outputs.every((block) => /\(기준: [^)]*\d{4}-\d{2}-\d{2}/.test(block.content)), 'v60.02 each result is the tool text with its date');
+  assert.deepEqual(r.requests[1].tool_choice, { type: 'auto' }, 'v60.02 tool loop');
+  assert.equal(r.requests[1].system, r.requests[0].system, 'an unchanged system prompt is sent byte for byte');
+  assert.deepEqual(r.requests[1].tools, r.requests[0].tools, 'an unchanged tool list is sent byte for byte');
+  assert.deepEqual(r.requests[1].thinking, { type: 'adaptive' }, 'thinking stays on while system and tools are unchanged');
   assert.equal(r.done.length, 1, 'v60.02 tool loop'); assert.equal(r.done[0][0], '추세와 VIX를 함께 봅니다', 'v60.02 tool loop');
   assert(!r.chunks.some((text) => text.includes('숨김')), 'v60.02 the text of a round that asks for data is not shown');
   assert.deepEqual(r.keys, ['fixture-tools', 'fixture-tools:r1'], 'v60.02 each round has its own idempotency key');
   assert.equal(r.status.length, 1, 'v60.02 tool loop'); assert(/^자료를 더 찾는 중: /.test(r.status[0]) && !/trend|macro|\{/.test(r.status[0]), `v60.02 the pending line is plain Korean (${r.status[0]})`);
   assert.equal(r.results.length, 2, 'v60.02 tool loop'); assert(r.results.every((result) => result.ok));
   assert.equal(r.done[0][1].toolRounds, 1, 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 2, 'v60.02 tool loop');
-  r.requests.forEach(budgetOf);
+  r.requests.forEach((body) => budgetOf(body));
 }
 // (3) The model keeps calling: two rounds, then the third request has tool_choice none.
 {
   const r = await scenario({ responses: [asks([call('trend', { symbol: 'NVDA' }, 1)]), asks([call('macro', { topic: 'macro' }, 2)]), answer('두 번 찾고 답합니다')] });
   assert.equal(r.requests.length, 3, 'v60.02 tool loop');
-  assert.deepEqual(r.requests.map((body) => body.tool_choice), ['auto', 'auto', 'none'], 'v60.02 the last allowed request makes the model answer');
+  assert.deepEqual(r.requests.map((body) => body.tool_choice.type), ['auto', 'auto', 'none'], 'v60.02 the last allowed request makes the model answer');
+  assert.deepEqual(r.requests[2].messages.map((message) => message.role), ['user', 'assistant', 'user', 'assistant', 'user'], 'each round appends one assistant and one user turn');
+  assert.deepEqual(r.requests[2].thinking, { type: 'adaptive' }, 'changing tool_choice keeps thinking on');
   assert.equal(r.done[0][0], '두 번 찾고 답합니다', 'v60.02 tool loop'); assert.equal(r.done[0][1].toolRounds, 2, 'v60.02 tool loop');
   assert.deepEqual(r.keys, ['fixture-tools', 'fixture-tools:r1', 'fixture-tools:r2'], 'v60.02 tool loop');
-  r.requests.forEach(budgetOf);
+  r.requests.forEach((body) => budgetOf(body));
 }
-// (4) More than six calls: the extra calls get a 한도 output and the next request must answer.
+// (4) More than six calls: the extra calls get a 한도 result and the next request must answer.
 {
   const calls = Array.from({ length: 7 }, (_, i) => call('trend', { symbol: 'NVDA' }, i + 1));
   const r = await scenario({ responses: [asks(calls), answer('한도 안에서 답합니다')] });
-  const outputs = r.requests[1].input.filter((item) => item.type === 'function_call_output');
+  const outputs = r.requests[1].messages.at(-1).content;
   assert.equal(outputs.length, 7, 'v60.02 tool loop');
-  assert(outputs.slice(0, 6).every((item) => /\[주가 추이\]/.test(item.output)) && /한도/.test(outputs[6].output) && !/\[주가 추이\]/.test(outputs[6].output), 'v60.02 calls past six are not run and say 한도');
-  assert.equal(r.requests[1].tool_choice, 'none', 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 6, 'v60.02 tool loop');
+  assert(outputs.slice(0, 6).every((block) => /\[주가 추이\]/.test(block.content)) && /한도/.test(outputs[6].content) && !/\[주가 추이\]/.test(outputs[6].content), 'v60.02 calls past six are not run and say 한도');
+  assert.equal(r.requests[1].tool_choice.type, 'none', 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 6, 'v60.02 tool loop');
 }
-// (5) A 400 on the first tools request: one more request without tools, from the original input.
+// (5) A 400 on the first tools request: one more request without tools, from the original messages.
 {
-  const r = await scenario({ responses: [{ status: 400, message: 'invalid custom function' }, answer('도구 없이 답합니다')] });
+  const r = await scenario({ responses: [{ status: 400, message: 'invalid custom tool' }, answer('도구 없이 답합니다')] });
   assert.equal(r.requests.length, 2, 'v60.02 tool loop');
-  assert(r.requests[0].tools && !r.requests[1].tools && !('tool_choice' in r.requests[1]) && !('parallel_tool_calls' in r.requests[1]), 'v60.02 the fallback request carries no tools');
-  assert.deepEqual(r.requests[1].input, r.requests[0].input, 'v60.02 tool loop');
+  assert(r.requests[0].tools && !r.requests[1].tools && !('tool_choice' in r.requests[1]), 'v60.02 the fallback request carries no tools');
+  assert.deepEqual(r.requests[1].messages, r.requests[0].messages, 'v60.02 tool loop');
   assert.equal(r.done[0][0], '도구 없이 답합니다', 'v60.02 tool loop'); assert.equal(r.errors.length, 0, 'v60.02 tool loop');
   assert.deepEqual(r.keys, ['fixture-tools', 'fixture-tools:plain'], 'v60.02 tool loop');
   const twice = await scenario({ responses: [{ status: 400, message: 'unsupported paid tool' }, { status: 400, message: 'bad again' }] });
   assert.equal(twice.requests.length, 2, 'v60.02 the fallback without tools happens once'); assert.equal(twice.errors.length, 1, 'v60.02 tool loop');
   const unrelated = await scenario({ responses: [{ status: 400, message: '요청을 처리하지 못했습니다' }] });
   assert.equal(unrelated.requests.length, 1, 'v60.03 a 400 that is not about the tools is not retried'); assert.equal(unrelated.errors.length, 1, 'v60.03 tool loop');
-  const malformed = await scenario({ responses: [asks([{ type: 'function_call', id: 'fc_x', name: 'trend', arguments: '{}', status: 'completed' }]), answer('형식 오류 뒤 답합니다')] });
-  assert.equal(malformed.requests.length, 2, 'v60.02 tool loop'); assert(!malformed.requests[1].tools, 'v60.02 a malformed call falls back to the request without tools');
+  const credit = await scenario({ responses: [{ status: 400, message: 'Your credit balance is too low to access the Anthropic API.' }] });
+  assert.equal(credit.requests.length, 1, 'a used-up balance is not a tools refusal: no request without tools');
+  const malformed = await scenario({ responses: [sse([opening(), { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 'toolu_x', name: 'trend', input: {} } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"symbol":' } }, { type: 'content_block_stop', index: 0 }, ...closing('tool_use')]), answer('형식 오류 뒤 답합니다')] });
+  assert.equal(malformed.requests.length, 2, 'v60.02 tool loop'); assert(!malformed.requests[1].tools, 'v60.02 a call whose input does not parse falls back to the request without tools');
   assert.equal(malformed.done[0][0], '형식 오류 뒤 답합니다', 'v60.02 tool loop');
 }
 // (6) Cancel while the tools run: no further request, the cancel is reported once.
@@ -361,87 +413,116 @@ let sequence = null;
   assert.equal(r.cancelled, 1, 'v60.02 tool loop'); assert.equal(r.done.length, 0, 'v60.02 tool loop'); assert.equal(r.errors.length, 0, 'v60.02 tool loop');
 }
 // (7) v60.02 (plan 049, owner 2026-11-13 "웹 검색도 적절히 효율적으로 알아서 사용할 수 있도록"): hosted search travels
-// beside the function tools. A round may hold provider-run search calls and client-run function calls; the citations of
-// every round stay for the sources list, and the status says what happened.
+// beside the data tools. A round may hold provider-run searches and client-run tool calls; the citations of every round
+// stay for the sources list, and the status says what happened.
 {
-  const { searchStatusText } = await import('../src/ai/research/native-search.js');
-  const searchOn = { AI_WEB_SEARCH_ENABLED: 'true' };
-  const cite = (url, title) => ({ type: 'url_citation', url, title });
-  const searched = (calls, text, url) => {
-    const message = { type: 'message', role: 'assistant', content: [{ type: 'output_text', text, annotations: [cite(url, 'fixture source')] }] };
-    const ws = { type: 'web_search_call', id: 'ws_1', status: 'completed', action: { type: 'search', query: 'NVDA guidance' } };
-    return sse([{ type: 'response.output_item.added', item: { ...ws, status: 'in_progress' } }, { type: 'response.output_item.done', item: ws },
-      { type: 'response.output_text.delta', delta: text }, { type: 'response.output_text.annotation.added', annotation: cite(url, 'fixture source') },
-      ...calls.flatMap((c) => [{ type: 'response.output_item.added', item: { ...c, arguments: '', status: 'in_progress' } }, { type: 'response.output_item.done', item: c }]),
-      { type: 'response.completed', response: { status: 'completed', output: [ws, message, ...calls], usage } }]);
-  };
-  const citedAnswer = (text, url) => sse([{ type: 'response.output_text.delta', delta: text }, { type: 'response.completed', response: { status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text, annotations: [cite(url, 'second source')] }] }], usage } }]);
+  const citation = (url, title) => ({ type: 'web_search_result_location', url, title, cited_text: 'fixture', encrypted_index: 'x' });
+  const searched = (calls, text, url) => sse([opening(), ...searchBlocks(0, url), ...textBlock(2, text, [citation(url, 'fixture source')]),
+    ...calls.flatMap((c, i) => toolUseBlock(3 + i, c)), ...closing(calls.length ? 'tool_use' : 'end_turn', { server_tool_use: { web_search_requests: 1 } })]);
+  const citedAnswer = (text, url) => sse([opening(), ...textBlock(0, text, [citation(url, 'second source')]), ...closing('end_turn')]);
   const calls = [call('trend', { symbol: 'NVDA' }, 1), call('macro', { topic: 'macro' }, 2)];
   const r = await scenario({ responses: [searched(calls, '검색 뒤 자료를 더 봅니다', 'https://example.com/guidance'), citedAnswer('검색과 자료로 답합니다', 'https://example.com/filing')], webSearch: true });
-  assert.equal(r.requests.length, 2, 'v60.02 a mixed round (one search, two function calls) is two requests');
-  assert.deepEqual(r.requests[0].tools.map((tool) => tool.type), ['web_search', ...loop.toolRequestFields().tools.map(() => 'function')], 'v60.02 hosted search travels beside the function tools');
-  assert.deepEqual(r.requests[1].tools.map((tool) => tool.type), r.requests[0].tools.map((tool) => tool.type), 'v60.02 the next round keeps the search beside the functions');
-  assert.equal(r.requests[0].tool_choice, 'auto', 'v60.02 an unforced mixed request lets the model choose'); assert.equal(r.requests[0].max_tool_calls, 2, 'v60.02 the mixed request keeps the two-search cap');
-  const input = r.requests[1].input;
-  assert.deepEqual(input.filter((item) => item.type === 'function_call').map((item) => item.call_id), ['call_1', 'call_2'], 'v60.02 the function calls go back in the next request');
-  assert.deepEqual(input.filter((item) => item.type === 'function_call_output').map((item) => item.call_id), ['call_1', 'call_2'], 'v60.02 the function outputs are sent in the next request');
-  assert(!input.some((item) => item.type === 'web_search_call'), 'v60.02 the provider-run search call is not sent back as input');
-  r.requests.forEach((body) => assert(prepareOpenAiBudget(body, searchOn).searchReserveMicroUsd > 0, 'v60.02 every mixed request passes the Worker admission'));
+  assert.equal(r.requests.length, 2, 'v60.02 a mixed round (one search, two tool calls) is two requests');
+  assert.deepEqual(names(r.requests[0]), ['web_search_20250305', ...loop.toolRequestFields().tools.map((tool) => tool.name)], 'v60.02 hosted search travels beside the data tools');
+  assert.deepEqual(r.requests[1].tools, r.requests[0].tools, 'v60.02 the next round keeps the search beside the tools, byte for byte');
+  assert.deepEqual(r.requests[0].tool_choice, { type: 'auto' }, 'v60.02 an unforced mixed request lets the model choose'); assert.equal(r.requests[0].tools[0].max_uses, 2, 'v60.02 the mixed request keeps the two-search cap');
+  assert(/학습 이후 바뀌었을 수 있는 사실/.test(r.requests[0].system), 'a searched request says which facts to search for');
+  const replayed = r.requests[1].messages[1].content;
+  assert.deepEqual(replayed.map((block) => block.type), ['server_tool_use', 'web_search_tool_result', 'text', 'tool_use', 'tool_use'], 'v60.02 the provider-run search goes back inside the replayed assistant turn');
+  assert.equal(replayed[1].content[0].encrypted_content, 'enc', 'a search result keeps its encrypted content'); assert.equal(replayed[2].citations[0].url, 'https://example.com/guidance', 'text keeps its citations');
+  assert.deepEqual(replayed[0].input, { query: 'NVDA guidance' }, 'server_tool_use input is parsed from its deltas');
+  assert.deepEqual(r.requests[1].messages[2].content.map((block) => block.tool_use_id), ['toolu_1', 'toolu_2'], 'v60.02 the tool results are sent in the next request');
+  r.requests.forEach((body) => assert(budgetOf(body, searchOn).searchReserveMicroUsd > 0, 'v60.02 every mixed request passes the Worker admission'));
   assert.equal(r.done[0][0], '검색과 자료로 답합니다', 'v60.02 the answer is the final round\'s text');
-  // Text streamed before the round's first function call is shown until the next round replaces it (the loop hides a
-  // round's text from its first announced call on); the panel ends on the final answer.
   assert.equal(r.chunks.at(-1), '검색과 자료로 답합니다', 'v60.02 the panel ends on the final round\'s answer');
-  assert.equal(r.done[0][1].toolRounds, 1, 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 2, 'v60.02 the call limit counts function calls only');
-  assert.equal(r.done[0][1].searchCalls, 1, 'v60.02 the completed responses\' web_search_call items are counted');
+  assert.equal(r.done[0][1].toolRounds, 1, 'v60.02 tool loop'); assert.equal(r.done[0][1].toolCalls, 2, 'v60.02 the call limit counts client calls only');
+  assert.equal(r.done[0][1].searchCalls, 1, 'v60.02 the billed searches (usage.server_tool_use.web_search_requests) are counted');
   const citations = Array.from(r.context._aioAIRequestCitations('fixture-tools'), (item) => item.url);
   assert.deepEqual(citations, ['https://example.com/guidance', 'https://example.com/filing'], 'v60.02 the citations of every round are kept for the sources list');
   assert(/웹검색으로 보강해/.test(searchStatusText({ attached: true, citationCount: citations.length, searchCalls: r.done[0][1].searchCalls })), 'v60.02 the status says the answer searched and cited its sources');
   const quiet = await scenario({ responses: [answer('앱 자료로 답합니다')], webSearch: true });
   assert.equal(quiet.requests.length, 1, 'v60.02 an answer without calls is one request'); assert.equal(quiet.done[0][1].searchCalls, 0, 'v60.02 an attached search the model did not run counts zero calls');
   assert.equal(searchStatusText({ attached: true, citationCount: 0, searchCalls: quiet.done[0][1].searchCalls }), '웹검색 없이 앱 자료와 일반 지식으로 답했습니다.', 'v60.02 an answer that neither searched nor called says not searched');
-  // v60.42 (live eval): one answer in ten ended with reasoning items only (incomplete, no text) and was published empty.
-  const cutEmpty = sse([{ type: 'response.incomplete', response: { status: 'incomplete', incomplete_details: { reason: 'max_messages' }, output: [{ type: 'reasoning' }], usage } }]);
+  // v60.42 (live eval): one answer in ten ended with reasoning only (cut, no text) and was published empty.
+  const cutEmpty = sse([opening(), ...thinkingBlock(0), ...closing('max_tokens')]);
   const rewritten = await scenario({ responses: [asks([call('trend', { symbol: 'NVDA' }, 1)]), cutEmpty, answer('다시 쓴 답입니다')] });
   assert.equal(rewritten.requests.length, 3, 'v60.42 a response cut before any text is asked once more');
-  assert.deepEqual([rewritten.requests[2].reasoning.effort, rewritten.requests[2].tool_choice], ['low', 'none'], 'v60.42 the rewrite reasons briefly and calls no tool');
+  assert.deepEqual([rewritten.requests[2].output_config.effort, rewritten.requests[2].tool_choice.type], ['low', 'none'], 'v60.42 the rewrite runs at low effort and calls no tool');
+  assert.deepEqual(rewritten.requests[2].messages, rewritten.requests[1].messages, 'the cut message is not replayed');
   assert.equal(rewritten.done[0][0], '다시 쓴 답입니다', 'v60.42 the rewrite is the published answer');
   assert.notEqual(rewritten.done[0][1].truncated, true, 'v60.42 a completed rewrite is not marked cut');
+  const pausedEmpty = await scenario({ responses: [sse([opening(), ...searchBlocks(0, 'https://example.com/p'), ...closing('pause_turn')]), answer('멈춘 검색 뒤 답합니다')], webSearch: true });
+  assert.equal(pausedEmpty.requests.length, 2, 'a paused search turn with no text is asked once more');
   const forced = await scenario({ responses: [asks([call('trend', { symbol: 'NVDA' }, 1)]), answer('강제 검색 뒤 답합니다')], webSearch: true, mustSearch: true });
   // v60.19 (external audit): a forced search satisfied by a data call alone kept the search owed; the follow-up was
-  // 'auto' and the answer ended with no search. The follow-up now offers the search alone, still required.
-  assert.deepEqual(forced.requests.map((body) => body.tool_choice), ['required', 'required'], 'v60.19 a forced search not yet run stays required on the follow-up');
-  assert.deepEqual(forced.requests[1].tools.map((tool) => tool.type), ['web_search'], 'v60.19 the follow-up of a forced search that has not run offers the search alone');
-  forced.requests.forEach((body) => assert(prepareOpenAiBudget(body, searchOn).searchReserveMicroUsd > 0, 'v60.19 both forced-search requests pass the Worker admission'));
+  // auto and the answer ended with no search. The follow-up now offers the search alone, still forced.
+  assert.deepEqual(forced.requests.map((body) => body.tool_choice), [{ type: 'tool', name: 'web_search' }, { type: 'tool', name: 'web_search' }], 'v60.19 a forced search not yet run stays forced on the follow-up');
+  assert.deepEqual(names(forced.requests[1]), ['web_search_20250305'], 'v60.19 the follow-up of a forced search that has not run offers the search alone');
+  // The follow-up changes the tool list, so the replayed turn loses its thinking blocks and thinking is off for the rest.
+  assert(!forced.requests[1].messages[1].content.some((block) => block.type === 'thinking'), 'a changed tool list strips the replayed thinking blocks');
+  assert.deepEqual(forced.requests[1].thinking, { type: 'disabled' }, 'a changed tool list sends thinking disabled');
+  forced.requests.forEach((body) => assert(budgetOf(body, searchOn).searchReserveMicroUsd > 0, 'v60.19 both forced-search requests pass the Worker admission'));
   const forcedSearched = await scenario({ responses: [searched([call('trend', { symbol: 'NVDA' }, 1)], '검색과 자료 요청', 'https://example.com/a'), answer('검색 뒤 답합니다')], webSearch: true, mustSearch: true });
-  assert.deepEqual(forcedSearched.requests.map((body) => body.tool_choice), ['required', 'auto'], 'v60.19 once the forced search ran, the next round is auto with the functions');
+  assert.deepEqual(forcedSearched.requests.map((body) => body.tool_choice.type), ['tool', 'auto'], 'v60.19 once the forced search ran, the next round is auto with the tools');
   const plain = await scenario({ responses: [answer('검색 없이 답합니다')], webSearch: false });
-  assert(plain.requests[0].tools.every((tool) => tool.type === 'function') && plain.done[0][1].searchCalls === null, 'v60.02 without search the functions still go and no search count is reported');
-  const refused = await scenario({ responses: [{ status: 400, message: 'hosted search cannot mix with custom functions' }, answer('검색만으로 답합니다')], webSearch: true });
-  assert.deepEqual(refused.requests[1].tools.map((tool) => tool.type), ['web_search'], 'v60.02 a Worker that refuses the mix gets the search-only request once');
+  assert(plain.requests[0].tools.every((tool) => !('type' in tool)) && plain.done[0][1].searchCalls === null, 'v60.02 without search the tools still go and no search count is reported');
+  const refused = await scenario({ responses: [{ status: 400, message: 'hosted search admits at most 12 custom tools' }, answer('검색만으로 답합니다')], webSearch: true });
+  assert.deepEqual(names(refused.requests[1]), ['web_search_20250305'], 'v60.02 a Worker that refuses the mix gets the search-only request once');
   assert.deepEqual(refused.keys, ['fixture-tools', 'fixture-tools:plain'], 'v60.02 the search-only fallback has its own idempotency key');
 }
-// (7b) v60.21 (live 2026-11-16): a searched answer was published with a span missing between a word and a citation's host
-// ("조금씩 다dia.com](…))"). The completed response's own text is the answer; the deltas only show progress.
+// (7b) A cited span is its own text block in the middle of a sentence: the blocks join with '' into one sentence.
 {
-  const whole = '조금씩 다릅니다. 매출 컨센서스는 549억 달러입니다 ([investor.nvidia.com](https://investor.nvidia.com/x?utm_source=openai))';
-  const gapped = '조금씩 다dia.com](https://investor.nvidia.com/x?utm_source=openai))';
-  const r = await scenario({ responses: [sse([{ type: 'response.output_text.delta', delta: gapped }, { type: 'response.completed', response: { status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: whole }] }], usage } }])], tools: false, webSearch: true });
-  assert.equal(r.done[0][0], whole, 'v60.21 the completed response text is the answer, not the concatenated deltas');
-  const noCopy = await scenario({ responses: [sse([{ type: 'response.output_text.delta', delta: '델타만 옵니다' }, { type: 'response.completed', response: { status: 'completed', output: [], usage } }])], tools: false });
-  assert.equal(noCopy.done[0][0], '델타만 옵니다', 'v60.21 a completed event without message text keeps the streamed text');
+  const cited = { type: 'web_search_result_location', url: 'https://investor.nvidia.com/x', title: 'NVIDIA', cited_text: 'x', encrypted_index: 'x' };
+  const r = await scenario({ responses: [sse([opening(), ...textBlock(0, '매출 컨센서스는 '), ...textBlock(1, '549억 달러', [cited]), ...textBlock(2, '입니다.'), ...closing('end_turn')])], tools: false });
+  assert.equal(r.done[0][0], '매출 컨센서스는 549억 달러입니다.', 'text blocks join with \'\' (never a line break) into the answer');
+}
+// (7c) The preserved-thinking rule in the session itself: a round whose fit changes the system prompt strips thinking
+// from every replayed turn and sends thinking disabled for the rest of the question.
+{
+  const kitRoot = toolRoot;
+  const body = { model: AI_WORKER_CONTRACT.model, system: 'S', messages: [{ role: 'user', content: 'q' }], max_tokens: 4000, thinking: { type: 'adaptive' }, output_config: { effort: 'low' }, stream: true };
+  const replies = [];
+  const run = async (calls, { used }) => ({ outputs: calls.map((c) => ({ type: 'tool_result', tool_use_id: c.id, content: 'ok' })), results: calls.map((c) => ({ name: c.name, ok: true, text: 'ok', asOf: session, entities: [] })), used: used + calls.length });
+  let cut = 0;
+  const fitted = loop.createToolSession(body, {}, { root: kitRoot, run, fit: () => (cut++ ? 'S2' : 'S') });
+  const message = (id) => ({ type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, stop_reason: 'tool_use', content: [{ type: 'thinking', thinking: '', signature: `sig-${id}` }, { type: 'redacted_thinking', data: 'r' }, { type: 'tool_use', id: `toolu_${id}`, name: 'trend', input: { symbol: 'NVDA' } }] });
+  assert.equal(await fitted.advance(message(1)), true); replies.push(fitted.body);
+  assert.equal(replies[0].system, 'S'); assert.deepEqual(replies[0].messages[1].content.map((b) => b.type), ['thinking', 'redacted_thinking', 'tool_use'], 'an unchanged system keeps every replayed block, empty thinking text and signature included');
+  assert.equal(replies[0].messages[1].content[0].signature, 'sig-1');
+  assert.equal(await fitted.advance(message(2)), true); replies.push(fitted.body);
+  assert.equal(replies[1].system, 'S2'); assert.deepEqual(replies[1].thinking, { type: 'disabled' }, 'a re-fitted system prompt turns thinking off');
+  assert(replies[1].messages.filter((m) => m.role === 'assistant').every((m) => m.content.every((b) => b.type === 'tool_use')), 'a re-fitted system prompt strips thinking from every replayed assistant turn');
+  assert(fitted.thinkingDropped, 'the session reports the dropped thinking');
+}
+// (7d) Over the Worker's 64 messages the oldest conversation turns leave first: the first message stays a user turn and
+// each tool_use turn stays next to its tool_result turn.
+{
+  const history = Array.from({ length: 62 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+  const messages = [...history, { role: 'user', content: 'q' }];
+  const turn = { content: [{ type: 'tool_use', id: 'toolu_1', name: 'trend', input: {} }] };
+  const once = loop.appendToolTurn(messages, turn, [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'ok' }]);
+  const twice = loop.appendToolTurn(once, { content: [{ type: 'tool_use', id: 'toolu_2', name: 'macro', input: {} }] }, [{ type: 'tool_result', tool_use_id: 'toolu_2', content: 'ok' }]);
+  for (const grown of [once, twice]) {
+    assert(grown.length <= 64, `at most 64 messages (${grown.length})`); assert.equal(grown[0].role, 'user', 'the first message is a user turn');
+    assert(grown.some((m) => m.content === 'q'), 'the question that started the tool rounds stays');
+    grown.forEach((m, i) => { if (Array.isArray(m.content) && m.content.some((b) => b.type === 'tool_use')) assert(grown[i + 1]?.content?.every?.((b) => b.type === 'tool_result'), 'a tool_use turn is followed by its tool_result turn'); });
+  }
+  const r = await scenario({ responses: [asks([call('trend', { symbol: 'NVDA' }, 1)]), answer('긴 대화 뒤 답합니다')], history: history.slice(0, 62) });
+  assert(r.requests[1].messages.length <= 64 && r.requests[1].messages[0].role === 'user', 'the panel\'s follow-up stays within the Worker\'s message limit');
+  budgetOf(r.requests[1]);
 }
 // (8) v60.02 (plan 050): the waiting line's stages follow the real stream — (a) a plain answer, (b) a searched answer
 // the request must search for, (c) one tool round. The clock is fixed; only the order of stages is read.
 {
   const stagesOf = async (options) => { const progress = createRunProgress({ now: () => 0 }); const r = await scenario({ ...options, progress }); assert.equal(r.done.length, 1, 'v60.02 each staged scenario completes once'); return progress.stages().join('>'); };
   assert.equal(await stagesOf({ responses: [answer('바로 답합니다')], tools: false }), 'preparing>thinking>writing>checking', 'v60.02 a plain answer: preparing, thinking, writing, checking');
-  assert.equal(await stagesOf({ responses: [answer('검색으로 답합니다')], webSearch: true, searchChoice: 'required' }), 'preparing>searching>writing>checking', 'v60.02 a required search shows searching before the text');
+  assert.equal(await stagesOf({ responses: [answer('검색으로 답합니다')], webSearch: true, mustSearch: true }), 'preparing>searching>writing>checking', 'v60.02 a forced search shows searching before the text');
   assert.equal(await stagesOf({ responses: [answer('검색 선택')], webSearch: true }), 'preparing>thinking>writing>checking', 'v60.02 an optional search is not announced as searching (no search-progress event is read)');
   assert.equal(await stagesOf({ responses: [asks([call('trend', { symbol: 'NVDA' }, 1)]), answer('찾고 답합니다')] }), 'preparing>thinking>tools>thinking>writing>checking', 'v60.02 a tool round: thinking, tools, thinking again, then the text');
-  assert.equal(await stagesOf({ responses: [answer('추론 없음')], tools: false, effort: 'none' }), 'preparing>writing>checking', 'v60.02 a request without reasoning goes from preparing to writing');
+  assert.equal(await stagesOf({ responses: [answer('추론 없음')], tools: false, effort: 'none' }), 'preparing>writing>checking', 'v60.02 a request without thinking goes from preparing to writing');
 }
 if (process.env.AIO_TOOL_LOOP_SEQUENCE) console.log(JSON.stringify(sequence, null, 1));
-console.log('Tool loop OK: no-call, parallel round, round cap, call cap, refused-tools fallback, cancel during tools, search beside functions, waiting-line stages.');
+console.log('Tool loop OK: no-call, parallel round replayed exactly, round cap, call cap, refused-tools fallback, cancel during tools, search beside tools, preserved thinking, message cap, waiting-line stages.');
 }, 'code'],
 // ── section chat-resilience (was ci-chat-resilience-check.mjs) ──
 ['chat-resilience', async () => {
@@ -654,10 +735,10 @@ assert(!/_wrapUnifiedExternal\('(?:TECHNICAL_ENRICHMENT|DEEP_COMPARISON|TICKER_E
   assert(kept.system.lastIndexOf(marker) < reference.length, 'v59.97 trimming shortens the reference data before the contract');
   // A prompt without the marker is cut exactly as before (shortened from its end).
   const oldTrim = (system, messages) => {
-    const bytes = (sys, msgs) => new TextEncoder().encode(JSON.stringify({ instructions: sys || '', input: msgs })).length;
+    const bytes = (sys, msgs) => new TextEncoder().encode(JSON.stringify({ system: sys || '', messages: msgs })).length;
     let msgs = messages.map((m, i) => { const c = String(m.content || ''); return m.role === 'assistant' && i < messages.length - 1 && c.length > 6000 ? { role: m.role, content: c.slice(0, 6000) + '\n…(이전 답변 뒷부분 생략)' } : m; });
     const cut = (floor) => { for (let n = 0; n < 8 && bytes(system, msgs) > target; n++) { const s = String(system || ''); if (s.length <= floor) return; const over = bytes(system, msgs) - target; system = s.slice(0, Math.max(floor, s.length - Math.ceil(over / 3) - 500)) + '\n…(참고 자료 일부 생략)'; } };
-    cut(30000); while (msgs.length > 1 && bytes(system, msgs) > target) msgs.shift(); cut(8000);
+    cut(30000); while (msgs.length > 1 && bytes(system, msgs) > target) msgs.shift(); while (msgs.length > 1 && msgs[0].role !== 'user') msgs.shift(); cut(8000);
     return { system, turns: msgs.length };
   };
   const plainPrompt = ko(47000) + '\n[ANSWER RULES] '.repeat(50);

@@ -23,7 +23,7 @@ import { strategySection } from './stock-chart-strategies.js';
 import { chartReadCards, chartStructureRows } from '../../domain/technical/chart-read.js';
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
-import { isIndexSymbol } from '../../domain/technical/overextension.js';
+import { chartSubjectOf, subjectReads } from '../../domain/technical/chart-subject.js';
 import { signedText } from '../../domain/shared/number.js';
 import { setupOf } from '../../domain/technical/setup-board.js';
 import { bufferedTrend } from '../../domain/technical/bands.js';
@@ -346,10 +346,11 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   installChartControls(doc);
   clearChartControls(doc);
   clearChartLayers(doc);
-  // The slot lives on 기술적 분석; a company's own screen is one step away, an index fund has none.
+  // The slot lives on 기술적 분석; a company's own screen is one step away, an index, rate, currency, commodity or coin has none.
+  const subject = chartSubjectOf(sym);
   const title = doc.getElementById('stock-chart-title');
   doc.getElementById('stock-chart-context')?.remove();
-  if (title && !isIndexSymbol(sym)) {
+  if (title && subjectReads(subject).setup) {
     const toStock = el(doc, 'button', `${sym} 종목 개요`, 'aio-btn-table stock-chart-context');
     toStock.id = 'stock-chart-context';
     toStock.type = 'button';
@@ -394,7 +395,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const kr = /\.(KS|KQ)$/.test(sym);
   const benchmarkField = benchmarkFieldFor(sym);
   const benchmark = benchmarkField ? buildCloseSeries(root._aioHistory || [], benchmarkField) : [];
-  const analysis = analyzeChart(bars, { benchmark, benchmarkLabel: kr ? (/\.KQ$/.test(sym) ? 'KOSDAQ' : 'KOSPI') : 'S&P 500', subject: isIndexSymbol(sym) ? 'index' : 'stock' });
+  const analysis = analyzeChart(bars, { benchmark, benchmarkLabel: kr ? (/\.KQ$/.test(sym) ? 'KOSDAQ' : 'KOSPI') : 'S&P 500', subject });
   if (!analysis.available) {
     set('stock-chart-status', '');
     // Say which failure it is — no connection, an unknown ticker, or too little history.
@@ -407,7 +408,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const state = payload == null
       // With the quote server down the slot was empty while the index cards draw the published closes; an
       // index fund points at them.
-      ? emptyState(doc, { title: `${sym} 시세를 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.', next: `${heldText}${isIndexSymbol(sym) ? '발행된 종가로 그린 지수 카드는 시장 지수 보기에 있습니다.' : ''}`.trim(), action: retry })
+      ? emptyState(doc, { title: `${sym} 시세를 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버가 응답하지 않았습니다.', next: `${heldText}${subject === 'index' ? '발행된 종가로 그린 지수 카드는 시장 지수 보기에 있습니다.' : ''}`.trim(), action: retry })
       : bars.length === 0
         ? emptyState(doc, { title: `${sym}의 일봉이 없습니다`, reason: '시세 제공처에 이 코드의 일봉 기록이 없습니다. 한국 종목은 6자리 코드(예: 005930)로 찾습니다.' })
         : emptyState(doc, { title: `${sym}의 일봉이 ${bars.length}개뿐입니다`, reason: '추세·셋업 분석에는 최소 60거래일이 필요합니다.', next: '상장 직후 종목은 기록이 쌓인 뒤 분석됩니다.' });
@@ -528,7 +529,9 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     dots.append(li);
   }
   template.append(dots);
-  visuals.append(template);
+  // An index, rate, currency, commodity or coin has no trend template, setup reading, breakout styles or stock-only notes.
+  const series = !subjectReads(analysis.subject).setup;
+  if (!series) visuals.append(template);
   const list = el(doc, 'dl', null, 'regime-evidence');
   // Short 5 > 10 > 20, mid/long 20 > 50 > 200 — the same alignment the chart's layer line states.
   const structureRows = chartStructureRows(chartLayers.alignment);
@@ -541,7 +544,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const learn = el(doc, 'div', null, 'xr-explore chart-learn');
   learn.setAttribute('role', 'group');
   learn.setAttribute('aria-label', '차트 표시 배우기'); // v60.75: the links name the marks; the label is the group name
-  learn.append(...CHART_NOTES.map((note) => {
+  learn.append(...CHART_NOTES.filter((note) => !(series && note.stock)).map((note) => {
     const button = el(doc, 'button', `${note.mark} →`, 'flow-next-link');
     button.type = 'button';
     button.title = note.title;
@@ -556,7 +559,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   body.append(aiHost, visuals, learn);
   // Questions that start from this chart, sent to the shared AI panel.
   const ask = askRow(doc, [
-    ['셋업 점검', `${sym} 일봉 차트의 지금 셋업(추세 템플릿, 피벗, 변동성 수축)을 읽고 돌파와 실패 조건을 설명해줘`],
+    series ? null : ['셋업 점검', `${sym} 일봉 차트의 지금 셋업(추세 템플릿, 피벗, 변동성 수축)을 읽고 돌파와 실패 조건을 설명해줘`],
     ['손절과 목표가', `${sym} 차트의 지지·저항 레벨로 손절가와 목표가를 정하는 원칙을 설명해줘`],
     ['지금 들어가도 되나', `${sym} 지금 가격에서 살 때와 기다릴 때의 근거를 차트와 시장 상태로 비교해줘`]
   ], 'chart-ask');
@@ -564,7 +567,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   panel.replaceChildren(body, sections);
   if (readCards) sections.append(readCards);
   if (stageVisual.childElementCount) sections.append(stageVisual);
-  if (tools) sections.append(coach.setupCoachSection(doc, root, sym, analysis, regime, tools, levels.available));
+  if (tools && !series) sections.append(coach.setupCoachSection(doc, root, sym, analysis, regime, tools, levels.available));
   const forward = buildChartScenarios(analysis, { currency: kr ? 'KRW' : payload?.meta?.currency || null });
   if (forward.available) {
     const section = el(doc, 'section', null, 'chart-scenarios');
@@ -578,7 +581,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     sections.append(section);
   }
   import('./subject-reading.js').then(({ mountSubjectReading }) => mountSubjectReading({ documentRef: doc, root, hostId: aiHost.id, kind: 'chart', input: { symbol: sym, analysis, scenarios: forward } })).catch(() => {});
-  const styles = strategySection(doc, analysis, levels, wilderRsi(analysis.bars.map((bar) => bar.close)));
+  const styles = series ? null : strategySection(doc, analysis, levels, wilderRsi(analysis.bars.map((bar) => bar.close)));
   if (styles) sections.append(styles);
   if (levels.available) {
     const currency = kr ? 'KRW' : payload?.meta?.currency || null;

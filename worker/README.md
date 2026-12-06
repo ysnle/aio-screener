@@ -2,31 +2,31 @@
 
 This directory holds both Worker deployments. Only the fast quote plane is described
 below; the `aio-proxy` Worker (source: `../cloudflare-worker-proxy.js`, config:
-`wrangler.proxy.toml`) serves the CORS data proxy, the shared `/openai`
-server-key route, `/feedback` and `/workers-ai/translate`. The BOK/KOSIS `/relay` route was
-removed in v60.39 (no client after v60.38; the producers call ECOS/KOSIS from Actions). AI generation uses
-`gpt-6-luna` and the operator's `OPENAI_API_KEY` Worker secret. Browser chat,
+`wrangler.proxy.toml`) serves the CORS data proxy, the shared `POST /ai`
+server-key route (`/openai` and `/anthropic` answer 410), `/feedback` and `/workers-ai/translate`. The BOK/KOSIS `/relay` route was
+removed in v60.39 (no client after v60.38; the producers call ECOS/KOSIS from Actions). AI generation uses the
+Anthropic Claude API (Messages API, model `claude-haiku-5-5`, `anthropic-version: 2026-10-21`) with the operator's `ANTHROPIC_API_KEY` Worker secret. Price snapshot checked 2026-12-06: $0.10 input / $0.50 output per 1M tokens for prompts up to 100k tokens, $0.50 / $2.50 above; web search $10 per 1,000 searches. Callers send the Messages body natively (`system`, `messages`, `max_tokens`, adaptive or disabled `thinking`, `output_config.effort` low/medium); the Worker validates it, fills the effort, reserves, forwards the bytes unchanged and settles from `usage`. Browser chat,
 translation and Actions analysis share one atomic UTC-month reservation ledger
 against a $20 month target (owner approval 2026-10-11). With `AI_MONTHLY_BUDGET_MODE = "target"`
 (`wrangler.proxy.toml`) the target is reported and alerted on but never refuses a request; the per-day
-request caps remain the hard backstop. Unset or `hard`, the same budget fails closed. Conditional OpenAI web search is enabled with at most two built-in calls per request; no per-user search allowance is imposed. Search requests reserve their text and per-call search allowance up front; a completed searched answer settles at its usage tokens plus one fee per `web_search_call` item (v57.62), while a missing, failed or cancelled receipt keeps the full reserve. The ledger is not a provider invoice or guaranteed billing bound. The provider key never enters the
+request caps remain the hard backstop. Unset or `hard`, the same budget fails closed. Conditional Claude web search (`web_search_20250305`) is enabled with at most two searches per request (`max_uses`); no per-user search allowance is imposed. Search requests reserve their text and per-call search allowance up front; a completed searched answer settles at its usage tokens plus one fee per `usage.server_tool_use.web_search_requests`, while a missing, failed or cancelled receipt keeps the full reserve. The ledger is not a provider invoice or guaranteed billing bound. The provider key never enters the
 browser or Actions; Actions authenticates with a separate `AIO_AUTOMATION_TOKEN`.
 See [_context/OPERATOR-RUNBOOK.md](../_context/OPERATOR-RUNBOOK.md) for provisioning.
 
 ## `/workers-ai/translate` — headline translation (v57.61, v57.83)
 
 Actions-only (automation token; any other caller sees 404). It runs on the account's Workers AI
-allowance — **outside** the OpenAI reservation ledger above (Cloudflare: 10,000 free neurons a day;
+allowance — **outside** the shared AI reservation ledger above (Cloudflare: 10,000 free neurons a day;
 overage is charged on a paid Workers plan). Bounds: at most 20 titles per call, `AI_KILL_SWITCH=1`
 stops it like every AI path, and 30 calls a minute (`RATE_LIMIT_WORKERS_AI` binding, else the
 isolate map) cuts a runaway caller (codex audit F18). Whether the account is on the free plan
 (hard stop) or paid (overage) is an operator fact to confirm in the Cloudflare dashboard; this code
-does not count neurons. Any failure returns 503 and the caller falls back to the shared OpenAI path.
+does not count neurons. Any failure returns 503 and the caller falls back to the shared Claude path.
 
 ### What these gates are, and are not (v56, P1156)
 
-Browser requests on this Worker — the `?url=` data proxy, `/openai`, `/feedback` — refuse an
-Origin outside the allowlist. Only `/openai` also accepts origin-less Actions requests
+Browser requests on this Worker — the `?url=` data proxy, `/ai`, `/feedback` — refuse an
+Origin outside the allowlist. Only `/ai` also accepts origin-less Actions requests
 authenticated with a private automation token. The browser Origin check is a *minimum* barrier, not
 authentication: `Origin` is a request header that any non-browser client can set freely, and
 `AIO_APP_TOKEN` (checked only when configured, and exported as a constant by the public
@@ -36,17 +36,17 @@ isolate-local `Map`s, so its real ceiling is `limit × distinct IPs × live isol
 The bounds that are *not* per-isolate:
 
 - the **Workers Rate Limiting bindings** declared in `wrangler.proxy.toml`
-  (`RATE_LIMIT_PROXY` 300/min, `RATE_LIMIT_OPENAI` 20/min,
+  (`RATE_LIMIT_PROXY` 300/min, `RATE_LIMIT_AI` 20/min,
   `RATE_LIMIT_FEEDBACK` 5/min per IP, `RATE_LIMIT_WORKERS_AI` 30/min, `period = 60`). These share counters across every isolate **within one Cloudflare location**,
   which is why they replaced the old advice to create a WAF rate limiting rule: `workers.dev`
   has no zone, so that rule was never available to this deployment. They are not global and are
   eventually consistent by design, and they are invisible in the dashboard — observe them as 429s
   in Workers Logs. A missing or throwing binding falls back to the in-isolate `Map`.
 - the atomic Durable Object daily cap (`AI_DAILY_CAP`) — **volume,
-  not identity**, and only on `/openai`; the generic `?url=` proxy has none.
+  not identity**, and only on `/ai`; the generic `?url=` proxy has none.
 - P1759: a per-connection AI day cap (`AI_PER_CLIENT_DAILY_CAP`: code default 150, bounded 1-1000 and clamped to `AI_DAILY_CAP`; deployed `wrangler.proxy.toml` value 1000, a third of the deployed `AI_DAILY_CAP` 3000 — a runaway backstop, not a household limit) checked in the same
   DO admission transaction. The key is an HMAC of the UTC day and the caller IP (IPv6 by /64;
-  key material `AI_CLIENT_KEY_SALT` or, if unset, `OPENAI_API_KEY`); raw IPs are never stored.
+  key material `AI_CLIENT_KEY_SALT` or, if unset, `ANTHROPIC_API_KEY`); raw IPs are never stored.
   Exceeding it returns 429 `client-daily-cap` with `Retry-After` to the next UTC midnight.
   v58.20: in the fail-closed budget mode the same connection's reserved micro-USD per UTC day is also
   capped at 1/20 of the month (`AI_PER_CLIENT_MONTH_SHARE`; settlement returns the unused part, and the

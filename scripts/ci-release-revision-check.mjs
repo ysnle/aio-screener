@@ -15,6 +15,7 @@ const { createHash } = await import('node:crypto');
 const { existsSync, readFileSync } = await import('node:fs');
 const { join, dirname } = await import('node:path');
 const { fileURLToPath } = await import('node:url');
+const { AI_PROVIDER, AI_MODEL } = await import('../src/domain/ai/worker-contract.js');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = file => join(root, file);
@@ -83,8 +84,8 @@ if (!errors.length) {
     && routeDecided
     && publicConfig.ai?.serverMode === 'shared-worker-only'
     && publicConfig.ai?.chatPolicy === 'shared-worker-only'
-    && publicConfig.ai?.provider === 'openai'
-    && publicConfig.ai?.model === 'gpt-6-luna'
+    && publicConfig.ai?.provider === AI_PROVIDER
+    && publicConfig.ai?.model === AI_MODEL
     && !/(?:ANTHROPIC|OPENAI)_API_KEY/.test(text('public-config.json')));
   const publicRuntimeScripts = ['js/aio-core.js', 'js/aio-data.js', 'js/aio-ui.js', 'js/aio-glossary.js']; // the AI panel ships inside src/**/*.js
   check('Pages allowlist includes only runtime/data artifacts', Array.isArray(allowlist.publicRootAllowlist)

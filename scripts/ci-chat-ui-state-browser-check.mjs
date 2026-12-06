@@ -135,7 +135,7 @@ try {
     window.run = startRun('엔비디아는 지금 어때?');
     window.firstNode = statusNodes()[0];
     const first = firstNode.textContent;
-    run.status.hook('sent', { body: { reasoning: { effort: 'medium' } }, quietMs: 90_000 });
+    run.status.hook('sent', { body: { thinking: { type: 'adaptive' }, output_config: { effort: 'medium' } }, quietMs: 90_000 });
     const thinking = firstNode.textContent;
     run.status.chars(240);
     clock.t += 12_000;

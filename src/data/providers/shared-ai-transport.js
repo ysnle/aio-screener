@@ -57,21 +57,25 @@ export function installSharedRoute(window = globalThis) {
     return function() { if (typeof source.removeEventListener === 'function') source.removeEventListener('abort', onAbort); };
   }
 
-  // Responses streaming uses the published shared Worker route and budget.
+  // Messages streaming uses the published shared Worker route and budget.
   // Legacy function names remain the compatibility boundary; personal AI keys are inactive.
+  // The route path is the contract's (src/domain/ai/worker-contract.js AI_ROUTE_PATH, installed as AIO.aiWorkerContract
+  // with the chat); before the chat loads, this literal stands in, and scripts/ci-esm-core-unit-check.mjs compares the two.
+  var AI_ROUTE_PATH_FALLBACK = '/ai';
   function _aioClaudeTarget() {
     try {
       var publicCfg = window.AIO && typeof window.AIO.getPublicConfig === 'function' ? window.AIO.getPublicConfig() : null;
       if (publicCfg && publicCfg.ai && publicCfg.ai.routeStatus === 'DISABLED') return null; // A held route is not a generation entitlement.
       var publicWorker = publicCfg && publicCfg.ai && typeof publicCfg.ai.workerUrl === 'string' ? publicCfg.ai.workerUrl.trim().replace(/\/+$/, '') : '';
       var healthPath = (publicCfg && publicCfg.ai && publicCfg.ai.healthPath) || '/health';
-      if (publicWorker) return { url: publicWorker + '/openai', healthUrl: publicWorker + healthPath, workerUrl: publicWorker, serverKey: true, source: 'public-config' };
+      var routePath = (window.AIO && window.AIO.aiWorkerContract && window.AIO.aiWorkerContract.routePath) || AI_ROUTE_PATH_FALLBACK;
+      if (publicWorker) return { url: publicWorker + routePath, healthUrl: publicWorker + healthPath, workerUrl: publicWorker, serverKey: true, source: 'public-config' };
     } catch(_) {}
     return null;
   }
   window._aioClaudeTarget = _aioClaudeTarget;
 
-  // WO-1B: Worker /anthropic 라우트에 실어보내는 공유 앱 토큰. 공개 클라이언트 JS에
+  // WO-1B: Worker AI 라우트(/ai)에 실어보내는 공유 앱 토큰. 공개 클라이언트 JS에
   // 그대로 노출되므로 진짜 비밀이 아니다 — Worker(cloudflare-worker-proxy.js)가 이 값과 동일한
   // env.AIO_APP_TOKEN을 설정했을 때만 "URL만 아는" curl/스크립트 남용을 거르는 최소 방어선으로
   // 쓰인다(운영자가 설정 안 하면 Worker가 이 헤더를 아예 검사하지 않음 — 하위호환).

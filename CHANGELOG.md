@@ -1,5 +1,27 @@
 > v60.19 이하 릴리스는 헤딩과 한 줄 요약(주요 항목·인용 P/R id)만 남겼다. 전문은 git 히스토리: `git show d0bbbcae3:CHANGELOG.md`.
 
+## v60.88 (2026-12-06)
+- **규칙 원장 정리:** 검사 이름이 없던 규칙 380건을 코드에 대어 분류하고(대상 소멸 47, 이미 검사됨 147, 검사 가능 114, 판단 72), 확인된 137건의 본문을 지웠다. 번호는 원칙마다 `본문 삭제 번호(...)` 줄에 남고 `scripts/lib/rule-ids.mjs`가 그 줄을 정의된 번호로 읽는다. RULES.md 225,727 → 203,195 B. 분류표는 `_artifacts/doc-audit-20261206/rules-without-gate-classification.tsv`.
+- **글에서 검사로 옮긴 규칙 5건:** R260 한 런타임 스크립트 안 중복 함수 선언(`ci-structural-check`), R52 외부 스크립트의 integrity·crossorigin(`ci-csp-meta-check`), R168·R47 접두사 속성 짝·자기 참조 변수·인라인 hover(`ci-design-token-ratchet-check`), R15 변동률을 `|| 0`으로 채우는 읽기(`ci-shared-primitive-ratchet-check`의 changeOrZero, 기준 0).
+- **한국 줄 방향 판정:** S&P 500 변동이 없을 때 0으로 채워 코스피 보합을 '미국과 같은 방향'으로 읽던 비교를 값이 있을 때만 하도록 고쳤다. AI 공급망 막대 눈금도 없는 한 달 수익률을 0으로 채우지 않는다.
+- **뉴스 제목 번역 (P2940):** 무료 번역 묶음의 통과율이 80%에 못 미치면 통과한 제목까지 버리고 공용 모델에 전부 맡기던 것을, 통과한 제목은 남기고 나머지만 공용 모델에 보내도록 고쳤다. 공용 모델 크레딧이 소진된 12/6 갱신에서 번역이 0건으로 나간 원인이다.
+- **차트 대상 구분 (P2941):** 환율·원자재·코인·금리 차트가 종목용 셋업·템플릿·피벗·S&P 500 상대강도 읽기를 받지 않는다. 대상 종류는 `chart-subject.js` 한 곳이 상품 표에서 정하고 화면과 채팅이 함께 쓴다.
+- **채팅 포트폴리오 점검 (P2942):** 채팅이 포트폴리오 화면을 그린 뒤에만 점검 결과를 알던 것을, 저장된 보유 종목과 발행 데이터로 화면과 같은 함수(`readPortfolioSurface`)에서 계산하도록 옮겼다.
+- **캐시 수명 대조:** 서비스 워커·프록시·데이터 플레인의 캐시 수명을 한 표에 두고 층마다 대조하는 절을 `ci-service-worker-cache-policy-check`에 더했다. 측정 결과 같은 자원 종류의 불일치는 없었다.
+- **13F 화면 죽은 코드:** 화면에 붙지 않던 데이터 범위 패널 빌더(createCatalogCoverage)와 그 문구를 글자로 고정하던 검사 단언을 걷어냈다.
+- **QA 열린 행 정리:** 발행 데이터로 확인한 7행을 닫고 대체된 3행을 표시했다(124 → 114행).
+- **공용 AI를 Claude API로 이전(소유자 결정 2026-12-06):** Worker AI 경로가 OpenAI Responses(gpt-6-luna)에서 Claude Messages(`claude-haiku-5-5`)로 바뀌었다. 경로는 `POST /ai`(`/openai`·`/anthropic`은 410), Worker 비밀은 `ANTHROPIC_API_KEY`, 속도 제한 바인딩은 `RATE_LIMIT_AI`. 브라우저 채팅·화면 읽기·생산자(시장 해석·시장 조사·일정 브리프·출처 확인)가 Messages 본문을 그대로 보내고 Worker는 검증·예약·그대로 전달·정산만 한다(변환 층·SDK 없음). 예약과 정산은 Haiku 요금표(입력 $0.10·출력 $0.50/MTok, 프롬프트 10만 토큰 초과 시 $0.50·$2.50, 웹검색 건당 $0.01)로 계산한다. `worker/openai-budget.mjs`→`worker/ai-budget.mjs`, `worker/openai-usage.mjs`→`worker/ai-usage.mjs`, `src/domain/ai/responses-payload.js`→`messages-payload.js`.
+- **Claude 이전의 운영 절차:** `deploy-ai-proxy.yml`을 수동 실행해야 `ANTHROPIC_API_KEY`가 Worker에 들어간다. 자동 실행은 배포된 Worker의 공급자가 다르면 operator_required로 멈춘다. 옛 `OPENAI_API_KEY` Worker 비밀은 확인 뒤 운영자가 지운다.
+- **채팅 도구 루프(Messages):** 도구를 요청한 assistant 턴을 받은 그대로 다시 보내고, system이나 도구 목록이 바뀌는 라운드와 검색을 강제하는 질문은 생각 블록을 빼고 thinking을 끈다. 거절(refusal)·검색 오류·잘린 응답을 따로 다룬다.
+- **지수 차트 대상 구분:** 지수 차트도 종목용 셋업·템플릿·피벗 읽기를 받지 않는다. `chart-subject.js`의 `subjectReads(subject)`가 셋업·상대강도 읽기 여부를 한 곳에서 정한다.
+- **채팅 보유 종목 줄:** `portfolioAiRows`가 `readPortfolioSurface`에서 줄을 만들어, 포트폴리오 화면을 열기 전에도 비중·수익률이 채팅에 간다. 부팅 묶음 gzip 470 B 감소.
+- **브라우저 검사 정리:** 제품 코드를 부르지 않거나 다른 검사가 같은 것을 보는 브라우저 단언 102건과 감사 3건을 지웠다(헤드리스 602건 93그룹 통과). 목록은 `_artifacts/doc-audit-20261206/test-debt-inventory.tsv`.
+- **규칙 원장 재확인:** 불확실로 남겼던 규칙을 코드에 대어 다시 보고 9건의 본문을 지웠다(검사가 대신함 R227·R98·R591, 대상 소멸 R337·R269·R71·R70·R66·R655). 본문이 있는 규칙 603건, 번호만 남은 규칙 146건. 결과표는 `rules-uncertain-verified.tsv`.
+- **용어·종목 이름:** 한국어 종목 이름을 `src/domain/instruments/korean-names.js` 한 곳에서 읽고, 용어집에 T2108 항목을 더했다.
+- **워크플로 정리:** `knowledge-lint.yml`·`knowledge-build-candidate.yml`을 지웠다(메타 게이트는 push CI에서 계속 막는다). operations-status의 appRevision은 읽는 쪽에서 더 요구하지 않는다(1단계).
+- **QA 행 바로잡기:** 배포 뒤 확인이 남은 QA-HEADLINE-FREE-KEEP-01·QA-CHART-SUBJECT-LIVE-01이 완료로 적혀 있던 것을 열린 행으로 되돌렸다.
+- R1 7곳 v60.88
+
 ## v60.87 (2026-12-06)
 - **시장 상태 › 한국 (P2938):** 첫 화면이 머리말·수급·지수 카드 순서가 되고, 고점 대비 문장은 코스피 카드로, 미국장과의 순서와 시나리오 연결은 카드 아래 블록으로 옮겼습니다. 수급 합계는 한 단위로, 차트 눈금은 둥근 값으로 나옵니다.
 - **AI 질문 기간 (P2939):** 일요일에 '이번 주 뭘 봐야 해?'를 물으면 다가오는 주의 일정으로 답합니다.

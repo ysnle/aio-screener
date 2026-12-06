@@ -1,5 +1,4 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
-import { listingCompletedClose } from '../../domain/market/session/listing-close.js';
 import { heroBasisText, portfolioDayMoves, portfolioHeroTotals } from '../../domain/portfolio/hero-totals.js';
 import { claim, say } from '../../domain/shared/claim.js';
 import { otherCloseLabel, pendingClose, pendingCloseText } from '../../domain/market/session/page-close.js';
@@ -9,12 +8,12 @@ import { MACRO_HISTORY, MARKET_DAY, EVENT_BRIEFS, EARNINGS_CALENDAR } from '../.
 import { selectPortfolioState } from '../../state/selectors/portfolio.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { derivePortfolioSurface } from '../../domain/portfolio/surface.js';
-import { appUsdKrwClose } from '../../domain/portfolio/cash.js';
 import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD, portfolioRiskLine } from '../../domain/portfolio/checks.js';
 import { HOLDING_BAND_BASIS } from '../../domain/portfolio/concentration-bands.js';
-import { renderPortfolioRead, renderPortfolioLens, portfolioReadInput, loadedSp500Weights } from '../components/portfolio-read.js';
+import { renderPortfolioRead, renderPortfolioLens } from '../components/portfolio-read.js';
+import { readPortfolioSurface, screenerRowsBySymbol, screenerCloseOf, screenerSectorOf } from '../../data/selectors/portfolio-surface.js';
 import { renderPortfolioCriteria, renderThesisCheck } from '../components/portfolio-checklist.js';
-import { portfolioRowsForAI, portfolioSectorLabel, buildPortfolioRead } from '../../domain/portfolio/portfolio-read.js';
+import { portfolioSectorLabel } from '../../domain/portfolio/portfolio-read.js';
 import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { renderTradeJournal, installTradeJournal, readJournal } from '../panels/portfolio-trade-journal.js';
@@ -282,66 +281,8 @@ function setSurfaceText(documentRef, id, text, value, surface, color = null) {
 // The sector of a holding comes from the same screener row the 포트폴리오 해석 reads.
 // The latest completed close per symbol (canonical screener row), so holdings without a live quote
 // are still valued — and the status line says which date that close is.
-// Review (B4-F5) + v59.54: a Korean holding is stored as its six digits while quotes, charts and screener rows key it
-// with the exchange suffix (105560 -> 105560.KS). The portfolio reader resolves that listing symbol once and the surface rows
-// carry it, so this page looks every row up by row.listingSymbol instead of resolving the code again.
-// Perf: one symbol map per render, shared by the close and sector lookups (each built its own from a fresh
-// bridge read). A non-empty native store set is read in place; an empty one defers to the bridge, which owns the
-// pre-publication fallback (screener-row-policy, same rule as scenario-outlook), then the bundled DB as before.
-// First-users run 4: every row source is read and a row with a close wins (an edit fell back to a close-less source).
-const closeField = (row) => finite(row?._valuationPrice ?? row?._valuationPePrice ?? row?._valuationPbPrice ?? row?.valuationPrice ?? row?.pePrice);
-function screenerRowsBySymbol(root, store) {
-  const sources = [];
-  try { sources.push(store?.getState?.()?.screener?.rows); } catch (_) { /* unreadable store */ }
-  try { sources.push(typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() : null); } catch (_) { /* legacy reader failed */ }
-  sources.push(root?.SCREENER_DB);
-  const map = new Map();
-  for (const rows of sources) {
-    if (!Array.isArray(rows)) continue;
-    for (const row of rows) {
-      const key = String(row?.sym || '').toUpperCase();
-      if (!key) continue;
-      const held = map.get(key);
-      if (!held || (!(closeField(held) > 0) && closeField(row) > 0)) map.set(key, row);
-    }
-  }
-  return map;
-}
-// A holding that is a US listing outside the screener universe is read on demand (session cache, the reader's
-// two-at-a-time cap, at most eight new requests per render) and joins the symbol map with its own row; missing inputs
-// stay missing (the listing carries no sector, so none is invented). The record's arrival re-renders ('aio:onDemandSymbol').
-const ON_DEMAND_HOLDING_REQUESTS = 8;
-function withOnDemandHoldings(root, bySymbol, holdings) {
-  const records = new Map();
-  if (typeof root?._aioOnDemandSymbol !== 'function') return records;
-  let requested = 0;
-  for (const holding of Array.isArray(holdings) ? holdings : []) {
-    const symbol = String(holding?.symbol || holding?.ticker || '').trim().toUpperCase();
-    if (!symbol || records.has(symbol) || bySymbol.has(symbol) || /^(?:\d{6}|.*\.K[SQ])$/.test(symbol)) continue;
-    const record = root._aioOnDemandSymbol(symbol);
-    if (record?.status === 'ready' && record.row) { records.set(symbol, record); bySymbol.set(symbol, record.row); }
-    else if (!record && requested < ON_DEMAND_HOLDING_REQUESTS && typeof root._aioRequestOnDemandSymbol === 'function') {
-      requested += 1;
-      Promise.resolve(root._aioRequestOnDemandSymbol(symbol)).catch(() => {});
-    }
-  }
-  return records;
-}
-function screenerCloseOf(root, bySymbol, onDemand = new Map()) {
-  return (symbol) => {
-    const id = String(symbol || '').toUpperCase();
-    const row = bySymbol.get(id);
-    // v58.63 (SCR03): the canonical valuation close first, as every other close reader does.
-    const price = closeField(row);
-    const own = onDemand.get(id)?.lastClose;
-    if ((price == null || price <= 0) && own) return { price: own.price, date: own.date };
-    if (price != null && price > 0) return { price, date: row?.factorSessionDate || null, changePct: finite(row?.ret1d) };
-    // Round 11 (C3): any other completed close the page holds — an ETF's close in the market history, a KRX close held as
-    // a quote (the daily-bar fallback) — through the one listing-close reader the 종목 hero uses.
-    const close = listingCompletedClose({ symbol: id, row, history: root?._aioHistory || [], quote: root?._liveData?.[id] || null });
-    return close ? { price: close.value, date: close.date } : null;
-  };
-}
+// The symbol map, the on-demand rows, the close and sector lookups and the surface itself are the data layer's
+// (data/selectors/portfolio-surface.js), which the chat's holdings checks read too.
 // Holdings outside the ~30 market symbols never asked for a quote, so P&L stayed "—" (the screener
 // already asks for its visible rows the same way). Throttled per symbol set; the close fallback covers the wait.
 let holdingQuoteSignature = '';
@@ -410,10 +351,6 @@ const closeNote = (surface) => {
   const all = n > 0 && n === surface?.holdingCount;
   return `${n ? (all ? `, 모두 ${md}종가 기준` : `, ${n}종목은 실시간 시세 대신 ${md}종가 기준`) : ''}${stale ? `, 이 중 ${stale}종목은 일주일 넘은 ${oldMd}종가` : ''}${delayed ? `, ${delayed}종목은 지연 시세(참고) 기준` : ''}`;
 };
-
-function screenerSectorOf(bySymbol) {
-  return (symbol) => bySymbol.get(String(symbol || '').toUpperCase())?.sector || null;
-}
 
 // Cash is one balance per currency. Each box shows its own currency's amount; the hero shows the total in the
 // unit the surface converted to (with the rate basis below the boxes), or each balance when no rate exists.
@@ -842,13 +779,9 @@ function render({ root, documentRef, store }) {
     page.dataset.aioArchitectureStatus = state?.status || 'unavailable';
     page.dataset.aioArchitectureRenderer = 'native';
   }
-  const liveData = root?._liveData || {};
-  const bySymbol = screenerRowsBySymbol(root, store);
-  // Cash balances in other currencies convert with the app's own published USD/KRW close (date in the label).
-  const cashFx = appUsdKrwClose(root?._aioHistory || globalThis._aioHistory || []);
-  const onDemand = withOnDemandHoldings(root, bySymbol, state?.holdings);
-  if (root) root._aioPortfolioOnDemandRows = [...onDemand.values()].map((record) => record.row); // 포트폴리오 해석 rows
-  const surface = derivePortfolioSurface({ state, liveData, vix: liveData?.['^VIX'] || null, sectorOf: screenerSectorOf(bySymbol), closeOf: screenerCloseOf(root, bySymbol, onDemand), cashFx });
+  // The stored holdings valued once (data/selectors/portfolio-surface.js); the chat's holdings checks read the same.
+  const { surface, bySymbol, onDemand, onDemandRows, cashFx, liveData } = readPortfolioSurface({ root, store, request: true });
+  if (root) root._aioPortfolioOnDemandRows = onDemandRows; // 포트폴리오 해석 rows
   // v58.75 (persona review): an empty portfolio offers 종목 추가 · 가져오기 · 예시로 미리 보기 only. The preview is a memory-only
   // state rendered through the same surface (never written to the store, storage or the root hand-offs the AI and legacy
   // panels read), with no cost basis, so it shows weights and links but no invented P&L.
@@ -871,7 +804,7 @@ function render({ root, documentRef, store }) {
     const shownChecks = renderPortfolioChecks(documentRef, root, shown);
     renderRiskLine(documentRef, root, shown, shownChecks);
     renderPortfolioLens({ documentRef, root, surface: shown, checks: shownChecks, sectorLabel: portfolioSectorLabel });
-    renderPortfolioRead({ documentRef, root, surface: shown });
+    renderPortfolioRead({ documentRef, root, surface: shown, withAi: false });
     renderFirstScreen(documentRef, root, shown, bySymbol);
     renderPortfolioCriteria({ documentRef, root, surface: shown, checks: shownChecks, sectorLabel: portfolioSectorLabel });
     renderThesisCheck({ documentRef, root, surface: shown, holdings: shownState.holdings, bySymbol });
@@ -881,11 +814,6 @@ function render({ root, documentRef, store }) {
   requestHoldingQuotes(root, surface.rows);
   if (root) root._aioPortfolioSurface = surface; // Legacy exposure/stress panels share these base-currency values
   if (root) root._aioPortfolioSectorLabel = portfolioSectorLabel; // R1: one sector vocabulary for the legacy exposure panel
-  // #12: the legacy AI workbench sends these rows (ticker·sector·weight·return in the base currency, with the date).
-  if (root) root._aioPortfolioAiRows = () => portfolioRowsForAI(root._aioPortfolioSurface, { sectorOf: (symbol) => (Array.isArray(root.SCREENER_DB) ? root.SCREENER_DB : []).find((row) => String(row?.sym || '').toUpperCase() === symbol)?.sector || null });
-  // The chat's holdings facts (src/ai/context/portfolio-check-lines.js) recompute 점검 from this surface and read the
-  // 내 포트폴리오와 시장 read built from this screen's own inputs; the example preview never reaches it.
-  if (root) root._aioPortfolioScreenFacts = () => ({ surface: root._aioPortfolioSurface || null, sp500: loadedSp500Weights(), read: buildPortfolioRead(portfolioReadInput({ root, surface: root._aioPortfolioSurface || null })) });
   renderPortfolioSurface(documentRef, page, surface);
   renderPortfolioHero(documentRef, surface);
   renderPortfolioDay(documentRef, surface, root?._aioHistory, root);

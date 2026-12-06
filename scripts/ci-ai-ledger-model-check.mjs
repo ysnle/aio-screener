@@ -1,5 +1,5 @@
 // v59.59 (owner 2026-11-02, formal verification of the AI budget ledger): bounded exhaustive model check of the shared
-// AI month ledger in the Worker's Durable Object. The unit cases in worker/openai-contract.test.mjs each test one
+// AI month ledger in the Worker's Durable Object. The unit cases in worker/ai-contract.test.mjs each test one
 // scene; this check drives the real AIOQuotaDurableObject.mutateQuota (cloudflare-worker-proxy.js) through every
 // sequence of up to DEPTH events and compares the persisted ledger after each event with an independent bookkeeping
 // of what each request owes. No separate spec of the code: the class under test is the one the Worker deploys.
@@ -33,8 +33,8 @@
 // L2 is part of L1's bookkeeping (a started release keeps its amount); it is listed so a reader sees the promise.
 //
 // Out of scope: the :retry1/:retry2 waiver and its per-connection-day bound, the other continuation suffixes (one
-// key stands for the closed set; the suffix parse is unit-tested in worker/openai-contract.test.mjs), the saver (no-search) variant, legacy-month migration, the daily request cap (300) and per-client cap,
-// the HTTP layer and the OpenAI call itself (dispatchOpenAi's order is reserve -> start -> settle or release; this
+// key stands for the closed set; the suffix parse is unit-tested in worker/ai-contract.test.mjs), the saver (no-search) variant, legacy-month migration, the daily request cap (300) and per-client cap,
+// the HTTP layer and the provider call itself (dispatchAi's order is reserve -> start -> settle or release; this
 // check allows every order of those calls, which is wider).
 //
 // Self-check (pstack create/maintain-formal-verification): the covered methods are fingerprinted in

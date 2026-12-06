@@ -15,14 +15,14 @@ auto_refresh: false
 | 화면 숫자가 오래됨(지연 표시) | 열린 `[Operations] Refresh market data` 이슈의 "Failed jobs/gates" | 실패한 단계 이름을 Claude에게 그대로 전달한다. 화면은 마지막 값과 날짜를 계속 보여 주므로 급하지 않다. |
 | 워치독 `pages-repository-revision`가 "data overlay on code …"를 적음 (v59.78) | `deployment.json`의 `releaseMode`·`codeSha`, main 최신 코드 커밋의 CI | 데이터는 정상 갱신 중이다(마지막 green 코드 위에 데이터만 올려 배포). 새 코드의 push CI 실패 원인을 고쳐 push하면 다음 갱신부터 직접 릴리스로 돌아온다. |
 | 사이트가 안 열리거나 깨짐 | Actions → Deploy GitHub Pages 최근 실행 | 직전 변경이 원인이면 §5a대로 `git revert` 후 push. 과거 SHA 재배포는 쓰지 않는다. |
-| AI가 답하지 않음 | `https://aio-proxy.zmfhd007.workers.dev/health` | `ai.ready`가 false면 `ai.configured`(OpenAI 키)와 `ai.killSwitch`를 본다. 월 $20은 목표라 넘어도 거절하지 않는다(소유자 2026-10-27, `AI_MONTHLY_BUDGET_MODE=target`). 모든 요청이 거절되면 공급자 계정(선불 잔액 소진 HTTP 429 `credit_balance_exhausted`, 키 폐기·결제)을 먼저 본다 — 2026-11-10에 11시간 멈춘 원인이다. |
+| AI가 답하지 않음 | `https://aio-proxy.zmfhd007.workers.dev/health` | `ai.ready`가 false면 `ai.configured`(`ANTHROPIC_API_KEY`)와 `ai.killSwitch`를 본다. 월 $20은 목표라 넘어도 거절하지 않는다(소유자 2026-10-27, `AI_MONTHLY_BUDGET_MODE=target`). 모든 요청이 거절되면 공급자 계정(선불 크레딧 소진: Claude API는 HTTP 400 `invalid_request_error`로 크레딧 잔액 부족을 알린다, 키 폐기·결제)을 먼저 본다 — 2026-11-10에 11시간 멈춘 원인(당시 OpenAI 429)이다. |
 | 주간 점검에 토큰 만료 | 이슈 표의 안내 | 토큰을 재발급해 같은 이름의 저장소 Secret을 교체한다. 디스패치 토큰은 교체 후 `deploy-data-plane.yml`을 수동 실행해야 Worker에 반영된다. |
-| 주간 점검에 AI 월 예산 80% | OpenAI 대시보드 Usage·Billing | 실제 청구액과 선불 잔액을 확인한다. 잔액이 바닥나면 공급자가 요청을 거절하므로 자동 충전(월 상한 포함)을 켜 두거나 미리 충전한다. 원장은 경고만 하고 막지 않는다. |
+| 주간 점검에 AI 월 예산 80% | Claude Console Usage·Billing | 실제 청구액과 선불 잔액을 확인한다. 잔액이 바닥나면 공급자가 요청을 거절하므로 자동 충전(월 상한 포함)을 켜 두거나 미리 충전한다. 원장은 경고만 하고 막지 않는다. |
 | 주간 점검에 저장소 크기 | 이슈 표의 크기 | 900 MB 경고, 2 GB 조치. 큰 데이터 파일을 git 밖(Release 첨부 등)으로 옮기는 결정을 Claude와 논의한다. 이력 재작성은 되돌릴 수 없으므로 승인 없이 하지 않는다. |
 
 ## 일반 사용자 입력과 운영자 토큰의 구분 (P1607)
 
-일반 사용자는 공용 AI·정기 수집 자료를 이용하기 위해 운영 토큰을 입력하지 않는다. Cloudflare 배포 토큰과 OpenAI 키를 브라우저 개인 데이터 연결에 넣지 않는다. `AIO_APP_TOKEN`은 공개 앱 억제용 값이며 계정 인증 토큰이 아니다.
+일반 사용자는 공용 AI·정기 수집 자료를 이용하기 위해 운영 토큰을 입력하지 않는다. Cloudflare 배포 토큰과 Claude API 키를 브라우저 개인 데이터 연결에 넣지 않는다. `AIO_APP_TOKEN`은 공개 앱 억제용 값이며 계정 인증 토큰이 아니다.
 
 예약 보강을 위한 `AIO_REFRESH_DISPATCH_TOKEN`은 운영자가 발급하는 별도 GitHub fine-grained PAT이다. GitHub 개인 Settings → Developer settings → Personal access tokens → Fine-grained tokens에서 **ysnle/aio-screener만** 선택하고 **Actions: Read and write** 권한을 설정한다. 만료일을 정하고 저장소 Settings → Secrets and variables → Actions의 **New repository secret**에 위 이름으로 저장한다. 토큰 값을 채팅·코드·브라우저 입력란에 붙여 넣지 않는다. 이후 명시적으로 승인된 데이터 평면 배포가 Worker의 `GITHUB_DISPATCH_TOKEN`으로 전달한다.
 
@@ -43,7 +43,7 @@ Settings → Secrets and variables → Actions → **Secrets**에 등록한다.
 | 이름 | 사용하는 워크플로 | 없을 때 결과 |
 |---|---|---|
 | `FRED_API_KEY` | `refresh-data.yml`, `macro-calendar-review.yml`, `deploy-ai-proxy.yml`의 운영자 smoke | 정기 수집 실패 시 매크로는 LKG와 실패 상태를 유지한다. 사용자 개인 실시간 조회에는 대신 사용하지 않는다. 배포 후 운영자 자신의 FRED smoke에만 사용한다. |
-| `OPENAI_API_KEY` | `deploy-ai-proxy.yml`의 명시적 수동 Secret sync만 | GPT-6 Luna 전용 OpenAI 프로젝트 키. 공유 Worker에만 게시하며 `refresh-data`나 브라우저에 전달하지 않는다. 미설정이면 Worker AI가 503으로 거부한다. |
+| `ANTHROPIC_API_KEY` | `deploy-ai-proxy.yml`의 명시적 수동 Secret sync만 | Claude API(Anthropic) 전용 Console 작업공간 키. 공유 Worker에만 게시하며 `refresh-data`나 브라우저에 전달하지 않는다. 미설정이면 Worker AI가 503으로 거부한다. 공급자를 바꾼 첫 배포는 이 키를 수동 dispatch로 게시해야 하며, 자동 배포는 공급자가 다른 라이브 Worker를 바꾸지 않고 멈춘다. |
 | `AIO_AUTOMATION_TOKEN` | `refresh-data.yml`, `deploy-ai-proxy.yml` | 32자 이상의 무작위 비밀값. Worker와 Actions에 같은 값을 설정한다. Origin 없는 Actions 요청을 인증하며, 없으면 시장 AI 서술은 검증된 관측치만 표시하는 보류 상태다. 사용자 브라우저에 전달하지 않는다. |
 | `TWELVE_DATA_API_KEY` | `refresh-data.yml` | Yahoo 실패 시 2차 시세 폴백이 사라져 `CORE_QUOTE_COVERAGE_FAILED` 위험이 커진다. |
 | `FINNHUB_API_KEY` | `refresh-screener.yml` | 실적/IPO 캘린더가 이전 파일을 유지한 채 갱신되지 않는다. |
@@ -74,7 +74,7 @@ Settings → Secrets and variables → Actions → **Secrets**에 등록한다.
 
 **공유(운영자 소유)** — 저장소/Worker 시크릿으로 두고 사용자는 아무것도 입력하지 않는다.
 
-- OpenAI 서버 키: `OPENAI_API_KEY` → `aio-proxy`의 `POST /openai` → OpenAI Responses API, 요청 모델은 `gpt-6-luna`만 허용한다. 채팅·번역·Actions 시장 서술은 모두 이 Worker를 경유하며 같은 월 예산 원장을 사용한다. 개인 AI 키나 다른 공급자 직접 호출 폴백은 사용하지 않는다.
+- Claude 서버 키: `ANTHROPIC_API_KEY` → `aio-proxy`의 `POST /ai` → Claude Messages API(`anthropic-version: 2026-10-21`), 요청 모델은 `claude-haiku-5-5`만 허용한다. `/openai`와 `/anthropic`은 410이다. 채팅·번역·Actions 시장 서술은 모두 이 Worker를 경유하며 같은 월 예산 원장을 사용한다. 개인 AI 키나 다른 공급자 직접 호출 폴백은 사용하지 않는다.
 - 자동화 인증: Actions는 `X-AIO-Automation-Token`으로 인증한다. 운영자 제공 HTTPS `AI_PROXY_URL`만 호출하고 리다이렉트를 거부한다. 실패·429·미완료 응답에는 제공자 직접 호출 재시도가 없다.
 - 시장 데이터: Worker에는 BOK/KOSIS `/relay`가 없다(브라우저 호출 v60.38, Worker 라우트 v60.39 제거). FRED 공식 [API 키 지침](https://fred.stlouisfed.org/docs/api/api_key.html)은 애플리케이션 사용자별 키를 요구한다. 정기 수집 결과를 읽는 것과 개인 실시간 API 조회는 구분한다. 개인 FRED 조회는 본인 키로만 수행하며 공용 Worker 중계는 사용자 opt-in이 있어야 한다. 업스트림 host는 고정이고 키는 응답·로그·캐시에 남기지 않는다.
 
@@ -86,22 +86,22 @@ Settings → Secrets and variables → Actions → **Secrets**에 등록한다.
 
 다음 항목은 코드로 표현되지 않으며 운영자가 대시보드에서 직접 만들어야 한다.
 
-- **레이트리밋 (v56부터 코드에 포함, 대시보드 작업 불필요)** — `worker/wrangler.proxy.toml`이 Workers **Rate Limiting binding** 4개를 선언한다: `RATE_LIMIT_PROXY`(300/분), `RATE_LIMIT_OPENAI`(20/분), `RATE_LIMIT_FEEDBACK`(5/분), `RATE_LIMIT_WORKERS_AI`(30/분). 모두 `period = 60`이다. v60.39에 `RATE_LIMIT_RELAY`(namespace 1003)는 빠졌다.
+- **레이트리밋 (v56부터 코드에 포함, 대시보드 작업 불필요)** — `worker/wrangler.proxy.toml`이 Workers **Rate Limiting binding** 4개를 선언한다: `RATE_LIMIT_PROXY`(300/분), `RATE_LIMIT_AI`(20/분), `RATE_LIMIT_FEEDBACK`(5/분), `RATE_LIMIT_WORKERS_AI`(30/분). 모두 `period = 60`이다. v60.39에 `RATE_LIMIT_RELAY`(namespace 1003)는 빠졌다.
   - **존 단위 WAF 규칙은 이 배포에 쓸 수 없다.** 워커가 `aio-proxy.zmfhd007.workers.dev`(Cloudflare 공유 존)에만 있고 커스텀 도메인이 없어 규칙을 붙일 존이 없다. v56 이전의 "WAF 규칙이 실효 상한" 안내는 그 전제가 성립하지 않는 잘못된 안내였다(P1157).
   - **남는 한계는 정직하게 둘**: 바인딩은 Cloudflare **로케이션별**이라 전역 상한이 아니고, 설계상 eventually consistent다. 전역 권위는 여전히 DO 일일 캡(`AI_DAILY_CAP`)이다. 일반 `?url=` 프록시에는 일일 캡이 없다.
   - **바인딩은 대시보드에 보이지 않는다.** 429는 Workers Logs / Observability에서 확인한다(계정 화면의 Observability 지표).
-  - 브라우저 경로(`?url=` 프록시, `/openai`, `/feedback`)는 **호출자를 인증하지 않는다** — Origin 허용목록은 비브라우저 클라이언트가 헤더를 위조하면 통과하고, `AIO_APP_TOKEN`은 공개 클라이언트 JS에 상수가 있으며 미설정이면 검사 자체가 없다(`/health`의 `ai.appTokenRequired`로 확인). Origin 없는 Actions AI 요청은 별도로 비밀 `AIO_AUTOMATION_TOKEN`을 요구한다.
-  - 커스텀 도메인을 워커에 붙이면 그때는 존 WAF rate limiting rule을 **추가** 방어층으로 쓸 수 있다(예: `http.request.uri.path eq "/openai"` → 20/분 → Block). 필수는 아니다.
+  - 브라우저 경로(`?url=` 프록시, `/ai`, `/feedback`)는 **호출자를 인증하지 않는다** — Origin 허용목록은 비브라우저 클라이언트가 헤더를 위조하면 통과하고, `AIO_APP_TOKEN`은 공개 클라이언트 JS에 상수가 있으며 미설정이면 검사 자체가 없다(`/health`의 `ai.appTokenRequired`로 확인). Origin 없는 Actions AI 요청은 별도로 비밀 `AIO_AUTOMATION_TOKEN`을 요구한다.
+  - 커스텀 도메인을 워커에 붙이면 그때는 존 WAF rate limiting rule을 **추가** 방어층으로 쓸 수 있다(예: `http.request.uri.path eq "/ai"` → 20/분 → Block). 필수는 아니다.
   - 배포가 `[[ratelimits]]` 바인딩에서 실패하면(계정 미지원) 그 블록들을 제거하면 된다 — 코드는 바인딩이 없으면 isolate 로컬 Map으로 폴백한다.
 - **KV 네임스페이스** `aio-quotes-prod` — 바인딩 id를 `AIO_QUOTES_KV_ID`로 저장소에 전달한다.
-- **Durable Object** `AIOQuotaDurableObject` (`AIO_QUOTA_DO` 바인딩) — 없으면 `/openai`가 503 fail-closed로 거부한다. `/feedback`도 같은 바인딩에 글을 남기므로, 없으면 503이다.
+- **Durable Object** `AIOQuotaDurableObject` (`AIO_QUOTA_DO` 바인딩) — 없으면 `/ai`가 503 fail-closed로 거부한다. `/feedback`도 같은 바인딩에 글을 남기므로, 없으면 503이다.
 - **가족 코드는 없다 (v59.10, 소유자 결정 2026-10-26: "다 믿을만한 사용자")** — v58.82에서 넣었던 `AIO_FAMILY_CODES` 관문은 사용자 불편 때문에 뺐다. 브라우저 공용 AI는 허용 Origin + 앱 토큰 + 연결별 하루 몫 + 월 $20 원장으로만 보호된다. Worker에 `AIO_FAMILY_CODES` 비밀이 남아 있어도 읽지 않으므로 무해하며, 정리하려면 `wrangler secret delete AIO_FAMILY_CODES --config worker/wrangler.proxy.toml`.
 - **가족 피드백 (v58.82, 로드맵 12)** — 각 화면 맨 아래 `이상해요` 버튼으로 가족이 짧은 글을 보낸다. 글에는 화면 이름과 앱 버전만 붙고, 공개 저장소·Actions 로그가 아니라 Worker(Durable Object)에 최근 300건까지 비공개로 남는다. 코드 없이 보내며, 연결(IP)마다 UTC 하루 10건·분당 5건까지다. 소유자는 앱의 연결 상태 카드 → `가족 피드백 보기`에 `AIO_OPERATOR_TOKEN`을 넣어 읽는다(토큰은 저장하지 않음). 같은 내용은 `curl -H "X-AIO-Operator-Token: …" https://<worker>/_ops/feedback`으로도 읽힌다. `보낸 사람`은 그날 연결의 HMAC 8자리 표시이며 IP 자체는 저장하지 않는다.
-- **선택 Worker 설정** `AIO_CRON_SECRET`(수동 `/admin/run`만), `AIO_APP_TOKEN`(공개 클라이언트 억제용), `AIO_DEV_ORIGINS`(개발 origin 추가). 자동 cron과 일반 사용자에게는 입력이 필요 없다. `deploy-ai-proxy.yml`의 명시적 수동 dispatch가 `OPENAI_API_KEY`·`AIO_AUTOMATION_TOKEN`을 게시한다. FRED 운영자 키는 Actions 수집/운영자 자신의 smoke용이며 사용자 대신 Worker에 게시하지 않는다.
+- **선택 Worker 설정** `AIO_CRON_SECRET`(수동 `/admin/run`만), `AIO_APP_TOKEN`(공개 클라이언트 억제용), `AIO_DEV_ORIGINS`(개발 origin 추가). 자동 cron과 일반 사용자에게는 입력이 필요 없다. `deploy-ai-proxy.yml`의 명시적 수동 dispatch가 `ANTHROPIC_API_KEY`·`AIO_AUTOMATION_TOKEN`을 게시한다. FRED 운영자 키는 Actions 수집/운영자 자신의 smoke용이며 사용자 대신 Worker에 게시하지 않는다.
 - **비공개 AI 사용량 관측(선택)** — `AIO_OPERATOR_TOKEN`을 `aio-proxy` Cloudflare Worker secret으로 설정하면 `GET /_ops/ai-usage`에서 현재 UTC 날짜의 공유 AI Durable Object 요청 수와 `AI_DAILY_CAP`을 확인할 수 있다. 최소 32자 무작위 값으로 발급하고 Cloudflare에 직접 `wrangler secret put AIO_OPERATOR_TOKEN --config worker/wrangler.proxy.toml`로 설정한다. 이 명령은 저장소의 정본 config를 사용하며, `.deploy.toml`은 CI runner 안에서만 생성된다. 저장소·워크플로 로그·공개 이슈에 값이나 응답을 복사하지 않는다. 미설정 또는 인증 실패는 404이며 `/health`에는 사용량·AI cap이 추가되지 않는다. 코드 배포 후 A5에서 secret 설정과 인증된 200 응답을 운영자가 확인해야 한다.
-- **월 AI 예산** — `AI_MONTHLY_BUDGET_USD=20`이며 코드에서 $20보다 큰 설정은 허용하지 않는다(소유자 승인 2026-10-11). 채팅·번역·Actions·배포 smoke가 같은 원장에 호출 최대 비용을 먼저 원자적으로 예약한다. 소유자 결정(2026-10-27)으로 $20은 목표다: `AI_MONTHLY_BUDGET_MODE=target`(worker/wrangler.proxy.toml)에서는 넘어도 요청을 거절하지 않고, 주간 운영 점검이 80%와 초과 때 경고한다. 설정을 지우거나 `hard`로 두면 예전처럼 상한에서 거절한다. `AI_WEB_SEARCH_ENABLED=true`로 내부/무료 근거가 부족할 때 OpenAI 검색을 보강한다. 사용자별 검색 할당량은 없다. 요청당 도구 호출 최대 2회, 검색 호출당 $0.10의 정책 예약을 유지한다. 검색의 누적 청구 토큰 상한은 공개되지 않아 이 예약은 청구액 보장이나 실측 사용액이 아니다. 다른 앱에서 같은 프로젝트 키를 사용하면 Worker 원장 밖에서 청구되므로 AIO 전용 프로젝트와 키를 사용한다.
-- **OpenAI 쪽 설정** — 앱의 원장은 경고만 하므로, 청구가 실제로 멈추는 곳은 공급자다. 선불 잔액이 바닥나면 모든 AI 요청이 HTTP 429로 거절된다(2026-11-10, 11시간). 자동 충전을 켜고 월 충전 상한을 정해 두는 것이 소유자 조치다. 프로젝트 월 한도(`Enforce a hard limit`)를 걸면 그 한도에서 AI가 멈춘다는 뜻이므로, 걸려면 $20보다 넉넉하게 둔다. 공식 안내: [OpenAI spend limits](https://developers.openai.com/api/docs/guides/spend-limits). 세금·환전과 다른 프로젝트 사용은 Worker의 USD API 원장 범위 밖이다.
-- **최초 전환 순서** — 운영자는 전용 프로젝트 키와 자동화 토큰을 Secret으로 등록한 후 성공한 main CI run id를 지정해 `deploy-ai-proxy.yml`을 명시적으로 실행한다. 공유 Worker `/health`의 provider/model/automationConfigured와 실제 upstream smoke 통과 후 Actions를 확인한다. 자동 코드 배포는 기존 Cloudflare Secret을 유지한다. 이 문서는 설정 절차이며 현재 Secret 등록·배포 완료를 뜻하지 않는다.
+- **월 AI 예산** — `AI_MONTHLY_BUDGET_USD=20`이며 코드에서 $20보다 큰 설정은 허용하지 않는다(소유자 승인 2026-10-11). 채팅·번역·Actions·배포 smoke가 같은 원장에 호출 최대 비용을 먼저 원자적으로 예약한다. 소유자 결정(2026-10-27)으로 $20은 목표다: `AI_MONTHLY_BUDGET_MODE=target`(worker/wrangler.proxy.toml)에서는 넘어도 요청을 거절하지 않고, 주간 운영 점검이 80%와 초과 때 경고한다. 설정을 지우거나 `hard`로 두면 예전처럼 상한에서 거절한다. `AI_WEB_SEARCH_ENABLED=true`로 내부/무료 근거가 부족할 때 Claude 웹 검색(`web_search_20250305`)을 보강한다. 사용자별 검색 할당량은 없다. 요청당 검색 최대 2회(`max_uses`), 검색당 $0.01 수수료($10/1,000회)와 검색당 결과 32,000토큰의 정책 예약을 유지한다. 단가(2026-12-06 확인): `claude-haiku-5-5` 입력 $0.10·출력 $0.50/1M 토큰(프롬프트 10만 토큰 이하), 그 이상 $0.50·$2.50. 검색 결과 토큰에는 공개 상한이 없어 이 예약은 청구액 보장이나 실측 사용액이 아니다. 다른 앱에서 같은 키를 사용하면 Worker 원장 밖에서 청구되므로 AIO 전용 Console 작업공간과 키를 사용한다.
+- **Claude Console 쪽 설정** — 앱의 원장은 경고만 하므로, 청구가 실제로 멈추는 곳은 공급자다. 선불 크레딧이 바닥나면 모든 AI 요청이 HTTP 400(`invalid_request_error`, 크레딧 잔액 부족)으로 거절된다(OpenAI 시절 2026-11-10 사례는 429였고 11시간 멈췄다). 자동 충전을 켜고 충전 상한을 정해 두는 것이 소유자 조치다. 작업공간 지출 한도를 걸면 그 한도에서 AI가 멈춘다는 뜻이므로, 걸려면 $20보다 넉넉하게 둔다. 세금·환전과 다른 작업공간 사용은 Worker의 USD API 원장 범위 밖이다.
+- **최초 전환 순서** — 운영자는 전용 Console 작업공간 키(`ANTHROPIC_API_KEY`)와 자동화 토큰을 Secret으로 등록한 후 성공한 main CI run id를 지정해 `deploy-ai-proxy.yml`을 명시적으로 실행한다. 공유 Worker `/health`의 provider/model/automationConfigured와 실제 upstream smoke 통과 후 Actions를 확인한다. 자동 코드 배포는 기존 Cloudflare Secret을 유지한다. 이 문서는 설정 절차이며 현재 Secret 등록·배포 완료를 뜻하지 않는다.
 - **패스트 플레인 승격 플래그** — `architecture/worker-endpoints.json`의 `fastQuotes.rightsReviewed`(권리 검토 완료 시 `true`)와 `soakRequiredDays`. 승격은 운영자가 코드 커밋으로 `public-config.json`의 `marketData.fastQuotes.enabled`(와 `certification`)를 바꾸는 것이다(v60.50부터 데이터 갱신은 이 파일을 쓰지 않는다). `scripts/ci-fast-plane-consumer-gate.mjs`가 권리 검토 플래그·같은 주소·soak 규칙을 요구한다. 승격된 플레인이 멈추거나 오래되면 브라우저가 요청마다 확인해 durable 스냅샷으로 내려간다.
 - **AI 경로 닫기** — 운영자가 `public-config.json`의 `ai.routeStatus`를 `DISABLED`로, `ai.routeReason`에 사유를 넣어 커밋한다. 다시 열 때는 `PUBLISHED`·`null`. Worker 준비 여부는 브라우저가 `/health`로 매번 확인하므로 데이터 갱신이 이 값을 바꾸지 않는다.
 

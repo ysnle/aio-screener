@@ -114,13 +114,13 @@ export async function genMarketInvestigation({ data = null, history = [], previo
     artifacts: artifacts !== undefined ? artifacts : investigationArtifacts(readPublic) });
   const linked = linkedHeadlines(ledgerDay, selection.leads);
   const message = buildLeadMessage({ session, leads: selection.leads, linked, sequence, clusters: headlineClusterLines(ledgerDay.facts, { max: INVESTIGATION_CLUSTERS }) });
-  const run = await runInvestigation({ request, runTool: runner, message, corpus: [message] });
+  const run = await runInvestigation({ request, runTool: runner, message, corpus: [message], nowMs });
   const usage = { ...run.usage };
   let requests = run.requests;
   let verdict = run.answer ? validateInvestigation(run.answer, { corpus: run.corpus, session, cited: run.cited, nowMs }) : null;
   let repaired = false;
   if (verdict?.issues.length && requests < LIMIT.maxRequests) {
-    const fix = await repairInvestigation({ request, input: run.input, rawText: run.rawText, issues: verdict.issues, cited: run.cited });
+    const fix = await repairInvestigation({ request, messages: run.messages, system: run.system, rawText: run.rawText, issues: verdict.issues, cited: run.cited });
     requests += 1; repaired = true;
     usage.inputTokens += fix.usage.inputTokens; usage.outputTokens += fix.usage.outputTokens; usage.searchCalls += fix.usage.searchCalls;
     if (fix.answer) verdict = validateInvestigation(fix.answer, { corpus: run.corpus, session, cited: run.cited, nowMs });

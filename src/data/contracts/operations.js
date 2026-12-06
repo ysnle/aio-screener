@@ -79,7 +79,9 @@ export function validateOperationsStatus(status) {
   const errors = [];
   if (!status || typeof status !== 'object') errors.push('status_not_object');
   if (!status?.generatedAt || Number.isNaN(Date.parse(status.generatedAt))) errors.push('generatedAt_missing_or_invalid');
-  for (const field of ['appRevision', 'dataRevision', 'evidenceRevision']) if (!status?.[field] || status[field] === 'unknown') errors.push(`${field}_missing`);
+  // appRevision is not required: the app version is code state, and the producer stops writing it once the code that
+  // tolerates its absence is the last green push CI (a data overlay validates new data with that older contract).
+  for (const field of ['dataRevision', 'evidenceRevision']) if (!status?.[field] || status[field] === 'unknown') errors.push(`${field}_missing`);
   if (!OPERATIONS_STATUS.includes(status?.overall)) errors.push('overall_invalid');
   if (!status?.planes?.durable?.status) errors.push('durable_plane_missing');
   if (!status?.planes?.fast?.status) errors.push('fast_plane_missing');

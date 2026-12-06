@@ -328,7 +328,7 @@ function confirmations({ moves, rates, credit, history, asOf, sessions, nowMs })
     const parts = [`코스피${legUntil(moves.kospi.toDate, asOf)} ${pctText(moves.kospi.pct)}`, moves.kosdaq ? `코스닥${legUntil(moves.kosdaq.toDate, asOf)} ${pctText(moves.kosdaq.pct)}` : null, krw ? `원/달러${legUntil(krw.toDate, asOf)} ${pctText(krw.pct)}` : null].filter(Boolean);
     let read = '미국과 다른 길을 갔습니다. 한국 쪽 요인을 따로 봐야 합니다.';
     if (Number.isFinite(soxx) && Math.abs(moves.kospi.pct - soxx) < STORY_RULE.koreaSemisPct && Math.abs(soxx) >= STORY_RULE.koreaSemisPct) read = `${windowLabel(MARKET_WINDOWS.week)}로는 SOXX(${pctText(soxx)})와 비슷한 폭이라, 이 기간 한국은 미국 반도체와 같이 움직였습니다.`;
-    else if (Math.sign(moves.kospi.pct) === Math.sign(moves.spx?.pct || 0)) read = '미국과 같은 방향으로 움직였습니다.';
+    else if (Number.isFinite(moves.spx?.pct) && Math.sign(moves.kospi.pct) === Math.sign(moves.spx.pct)) read = '미국과 같은 방향으로 움직였습니다.';
     if (krw && Math.abs(krw.pct) < 1.5) read += ' 원화는 안정적입니다.';
     else if (krw && krw.pct >= 1.5) read += ' 원화 약세가 함께 와 외국인 이탈 여부를 봐야 합니다.';
     rows.push({ id: 'korea', label: '한국', value: parts.join(' · '), read });

@@ -43,6 +43,20 @@ function styleFiles() {
   return ['index.html', ...css].sort();
 }
 
+// R168/R47: three rules with no tolerated count. A vendor-prefixed property is declared with its standard one (the four
+// listed have no standard form), a custom property never reads itself, and no inline style carries a :hover.
+const PREFIX_ONLY = new Set(['-webkit-overflow-scrolling', '-webkit-tap-highlight-color', '-webkit-font-smoothing', '-webkit-box-orient']);
+export function cssRuleFailures(file, text) {
+  const failures = [];
+  for (const [, body] of text.matchAll(/\{([^{}]*)\}/g)) {
+    const props = [...body.matchAll(/(?:^|;)\s*([-\w]+)\s*:/g)].map((match) => match[1]);
+    for (const prop of props) if (prop.startsWith('-webkit-') && !PREFIX_ONLY.has(prop) && !props.includes(prop.slice(8))) failures.push(`${file}: ${prop} without ${prop.slice(8)}`);
+  }
+  for (const [, name] of text.matchAll(/(--[\w-]+)\s*:\s*[^;{}]*var\(\s*\1\s*[,)]/g)) failures.push(`${file}: ${name} reads itself`);
+  if (/style="[^"]*:hover/.test(text)) failures.push(`${file}: inline style with :hover`);
+  return failures;
+}
+
 function measure() {
   const counts = {};
   for (const file of styleFiles()) {
@@ -87,6 +101,13 @@ if (isMain) {
   ];
   if (selfTest.includes(false)) {
     console.error(`FAIL design-token ratchet self-test: ${JSON.stringify({ probe, selfTest })}`);
+    process.exit(1);
+  }
+  const cssSelfTest = cssRuleFailures('t', '.a{-webkit-user-select:none}.b{-webkit-user-select:none;user-select:none}.c{--x:var(--x)}').length === 2;
+  const cssFailures = styleFiles().flatMap((file) => cssRuleFailures(file, readFileSync(join(root, file), 'utf8')));
+  if (!cssSelfTest || cssFailures.length) {
+    for (const line of cssFailures) console.error(`FAIL ${line}`);
+    if (!cssSelfTest) console.error('FAIL css rule self-test');
     process.exit(1);
   }
   const counts = measure();

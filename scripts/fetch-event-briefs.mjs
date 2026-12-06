@@ -12,7 +12,7 @@
 //   Item 2.02 Ex.99.1 on EDGAR (a foreign issuer's results 6-K exhibit, once it reads like quarterly results); Korean issuers from the DART 연결재무제표기준영업(잠정)실적 공정공시,
 //   whose table is parsed directly. The call is summarised from the issuer's pages and wires (basis 'news-report').
 //
-// The shared Worker AI (gpt-6-luna) writes the Korean summary as structured items, each with the source sentence it
+// The shared Worker AI writes the Korean summary as structured items, each with the source sentence it
 // came from. An item whose quote is not in the fetched source, or whose figure is not in its quote, is dropped; a call
 // or press-conference point whose figure is not in the fetched source is dropped. Each brief records its AI usage and
 // estimated cost on the Worker rate card; a brief costs about $0.003 without search and $0.015-0.02 with one search.
@@ -678,7 +678,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     // The wait after which a calendar-only brief stops saying "정리 중" (the artifact gate reads it).
     provisionalWaitMs: PROVISIONAL_SUMMARY_WAIT_MS,
     costLedger: { month, requests: monthEntries.length, estimatedUsd: Math.round(monthEntries.reduce((sum, entry) => sum + (entry.estimatedUsd || 0), 0) * 1e4) / 1e4,
-      rateCard: AI_RATE_CARD, perBriefEstimateUsd: { withoutSearch: 0.003, withOneSearch: 0.018 } },
+      rateCard: AI_RATE_CARD, perBriefEstimateUsd: { withoutSearch: 0.0015, withOneSearch: 0.013 } },
     skippedFilings: [...skipped].slice(-200),
     reportWatch: Object.fromEntries(Object.entries(watch).filter(([sym]) => extended.some((mover) => mover.sym === sym))),
     // The release text stays only while a call summary is still to be checked against it.

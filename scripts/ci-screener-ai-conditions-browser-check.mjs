@@ -11,6 +11,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closeAll, freePort, startLocalServer, servedDataPath } from './lib/browser-gate.mjs';
 import { answerEnvelopeText } from './lib/answer-envelope-fixture.mjs';
+import { messagesSse, messagesJson } from './lib/messages-sse-fixture.mjs';
+import { AI_PROVIDER, AI_MODEL, AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = (Number(process.env.CI_SCREENER_AI_CONDITIONS_PORT) || await freePort());
@@ -28,7 +30,7 @@ if (!Number.isFinite(DATA_CLOCK.getTime())) { console.error('screener-ai-conditi
 
 function answerStream(text) {
   const plan = answerEnvelopeText({ summary: '조건 화면 제안입니다.', claims: [], sections: [{ title: '조건', body: text }], citations: [], followUps: [] });
-  return [`data: ${JSON.stringify({ type: 'response.output_text.delta', delta: plan })}\n\n`, `data: ${JSON.stringify({ type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 12, output_tokens: 80 } } })}\n\n`].join('');
+  return messagesSse(plan);
 }
 
 const CASES = [
@@ -58,17 +60,17 @@ try {
       const url = request.url();
       if (url.startsWith(localBase) && new URL(url).pathname === '/public-config.json') {
         const config = JSON.parse(readFileSync(resolve(root, 'public-config.json'), 'utf8'));
-        config.ai = { ...config.ai, workerUrl: workerBase, provider: 'openai', model: 'gpt-6-luna', serverMode: 'shared-worker-only', chatPolicy: 'shared-worker-only', routeStatus: 'PUBLISHED' };
+        config.ai = { ...config.ai, workerUrl: workerBase, provider: AI_PROVIDER, model: AI_MODEL, serverMode: 'shared-worker-only', chatPolicy: 'shared-worker-only', routeStatus: 'PUBLISHED' };
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(config) });
       }
       if (url.startsWith(localBase)) return route.continue();
       if (request.method() === 'OPTIONS' && url.startsWith(workerBase)) return route.fulfill({ status: 204, headers: cors });
       if (url === `${workerBase}/health`) {
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ schemaVersion: 'aio-worker-health.v1', ok: true, revision: 'fixture', ai: { configured: true, quotaConfigured: true, authorityReady: true, authorityJurisdiction: 'us', ready: true, provider: 'openai', model: 'gpt-6-luna', maxTokens: 1500 } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ schemaVersion: 'aio-worker-health.v1', ok: true, revision: 'fixture', ai: { configured: true, quotaConfigured: true, authorityReady: true, authorityJurisdiction: 'us', ready: true, provider: AI_PROVIDER, model: AI_MODEL, maxTokens: 1500 } }) });
       }
-      if (url === `${workerBase}/openai`) {
+      if (url === `${workerBase}${AI_ROUTE_PATH}`) {
         const body = JSON.parse(request.postData() || '{}');
-        if (body.stream === false) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: '[]' }] }], usage: { input_tokens: 1, output_tokens: 1 } }) });
+        if (body.stream === false) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(messagesJson('[]', { input_tokens: 1, output_tokens: 1 })) });
         paid += 1;
         if (testCase.answer == null) return route.fulfill({ status: 400, contentType: 'application/json', headers: cors, body: JSON.stringify({ error: { message: '요청을 처리하지 못했습니다' } }) });
         return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream', 'x-aio-max-tokens': '1500' }, body: answerStream(testCase.answer) });

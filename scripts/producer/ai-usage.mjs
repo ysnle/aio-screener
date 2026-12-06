@@ -3,7 +3,7 @@
 // fallback) and the six-hour slot summary — and each step published only its own outcome field, so a run's request
 // count and why a step called, reused or skipped were not visible in one place. Every requester the producer hands to
 // those steps is wrapped here; meta.aiUsage publishes counts and short reason codes only (never prompt or model text).
-import { SHARED_AI_TIMEOUT_MS, postSharedAi, requestSharedAnalysis, requestWorkersAiTranslation, resolveSharedAiConfig, sharedAiUsage } from '../lib/ai-shared-analysis.mjs';
+import { postSharedAi, requestSharedAnalysis, requestWorkersAiTranslation, resolveSharedAiConfig, sharedAiUsage } from '../lib/ai-shared-analysis.mjs';
 
 export const AI_USAGE_SCHEMA = 'aio-pipeline-ai-usage.v1';
 const REASON = /^[a-z0-9:-]{1,64}$/;
@@ -16,7 +16,7 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
     const row = step(purpose);
     row.requests += 1;
     // Token counts per step (the provider's usage block; counts only). Input tokens per request is the cost
-    // metric the AI-context work is judged by (OpenAI usage baseline 2026-10-26: ~2.5k -> ~11.7k per request).
+    // metric the AI-context work is judged by (usage baseline 2026-10-26: ~2.5k -> ~11.7k per request).
     if (usage) {
       row.inputTokens = (row.inputTokens || 0) + (Number(usage.inputTokens) || 0);
       row.outputTokens = (row.outputTokens || 0) + (Number(usage.outputTokens) || 0);
@@ -30,9 +30,9 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
     count(purpose, !!result?.text, result?.reason, result?.usage || null);
     return result;
   } : null);
-  // A whole Responses payload (the investigation's tool rounds read function calls and citations from it).
+  // A whole Messages response (the investigation's tool rounds read tool calls and citations from it).
   const sharedResponse = (purpose) => (configured ? async (body) => {
-    const result = await postSharedAi(body, { env, purpose, timeoutMs: SHARED_AI_TIMEOUT_MS.search, ...(fetchImpl ? { fetchImpl } : {}) });
+    const result = await postSharedAi(body, { env, purpose, ...(fetchImpl ? { fetchImpl } : {}) });
     const usage = result.payload ? sharedAiUsage(result.payload) : null;
     count(purpose, !!result.payload, result.reason, usage);
     return { ...result, usage };

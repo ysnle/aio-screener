@@ -18,7 +18,9 @@ const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 
 export const REQUIRED_UI_TERMS = Object.freeze([
   '칼만', '추세 속도', '혁신', '후속 확인', '포켓 피벗', '일드갭', '주식위험프리미엄', 'ERP', '발생액 비율', 'CVaR',
-  '거래량 배수', 'RVOL', '종합 순위', '전체 순위', '베이스', '앵커 VWAP'
+  '거래량 배수', 'RVOL', '종합 순위', '전체 순위', '베이스', '앵커 VWAP',
+  // 매크로's 10-year split and Taylor tile (macro-board.js), 시장 폭's 데이터 출처 (page-sources.js).
+  'BEI', 'r*', 'T2108'
 ]);
 // Column label → the glossary entry that defines it (the label is a short form of that entry).
 export const COLUMN_TERMS = Object.freeze({

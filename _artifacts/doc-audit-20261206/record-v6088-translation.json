@@ -1,0 +1,23 @@
+{
+  "version": "v60.88",
+  "date": "2026-12-06",
+  "p": {
+    "title": "공용 모델 크레딧이 없는 날 뉴스 제목 번역이 0건으로 발행됨",
+    "symptom": "2026-12-06 01:21Z 갱신에서 headlineTranslation이 translated 0, failed 114였고 뉴스 96건 중 85건이 번역 실패 표시였다.",
+    "root_cause": "translateHeadlineBatch가 무료 Workers AI 묶음의 통과율이 80% 미만이면 판정을 통과한 제목까지 모두 지우고 공용 모델에 전체를 다시 맡겼다. 공용 모델이 크레딧 소진(429)으로 거절한 날에는 남는 번역이 없었다.",
+    "fix": "제목마다 judgeKoreanTitle을 통과한 무료 번역은 통과율과 무관하게 남기고, 한국어 제목이 아직 없는 것만 공용 모델에 보낸다. 공용 모델이 실패해도 무료로 얻은 건수를 그대로 보고한다.",
+    "violated_rule": "C13",
+    "prevention": "ci-data-pipeline-contract-check에 통과율 40% 무료 묶음 + 공용 모델 429 사례를 넣어, 통과한 두 제목이 남고 나머지 3건만 요청되는지 단언한다.",
+    "verification": "node scripts/ci-data-pipeline-contract-check.mjs; node scripts/ci-headline-translation-check.mjs. 실제 건수는 push 뒤 첫 refresh-data의 meta.headlineTranslation에서 본다.",
+    "files": ["scripts/producer/market-narrative.mjs", "scripts/ci-data-pipeline-contract-check.mjs"]
+  },
+  "r": null,
+  "qa": [
+    { "id": "QA-HEADLINE-FREE-KEEP-01", "text": "v60.88 push 뒤 첫 refresh-data에서 meta.headlineTranslation.translated가 0보다 크다(공용 모델 크레딧이 없어도 무료 경로가 통과시킨 제목은 발행된다).", "verify_by": "node scripts/ci-headline-translation-check.mjs" }
+  ],
+  "qa_section": "v60.88 무료 번역 유지",
+  "changelog": [
+    "**뉴스 제목 번역 ({P}):** 무료 번역 묶음의 통과율이 80%에 못 미치면 통과한 제목까지 버리고 공용 모델에 전부 맡기던 것을, 통과한 제목은 남기고 나머지만 공용 모델에 보내도록 고쳤다. 공용 모델 크레딧이 소진된 12/6 갱신에서 번역이 0건으로 나간 원인이다."
+  ],
+  "note": "무료 번역 유지, 차트 대상 구분, 채팅 포트폴리오 점검, 규칙 원장 정리"
+}

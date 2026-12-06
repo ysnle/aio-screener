@@ -7572,8 +7572,64 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     // listener, and a dropped data.json is { ok: false, reason }.
     {
       const { requestSharedReading } = await load('src/data/providers/shared-reading-request.js');
-      const host = { _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://worker.test/openai' }, health: { ai: { budgetState: 'ok' } } }), _aioAppToken: () => 'token' };
+      const host = { _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://worker.test/ai' }, health: { ai: { budgetState: 'ok' } } }), _aioAppToken: () => 'token' };
       let calls = 0; const fetchImpl = async () => { calls += 1; return { ok: true, status: 200, json: async () => ({}) }; };
+      // The reading is one Messages body the Worker admits, and its reply is read as a Messages message.
+      {
+        const { AI_WORKER_CONTRACT } = await load('src/domain/ai/worker-contract.js');
+        const { prepareAiBudget } = await load('worker/ai-budget.mjs');
+        const message = (fields) => ({ id: 'msg_1', type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: '읽기 ' }, { type: 'text', text: '한 줄' }], usage: { input_tokens: 30, output_tokens: 9 }, ...fields });
+        const replyWith = (status, payload) => { const seen = []; return { seen, fetchImpl: async (url, init) => { seen.push({ url, body: JSON.parse(init.body) }); return { ok: status < 400, status, json: async () => payload, text: async () => JSON.stringify(payload) }; } }; };
+        const good = replyWith(200, message());
+        const read = await requestSharedReading(host, '짧게 읽어 줘', { fetchImpl: good.fetchImpl });
+        const sentBody = good.seen[0]?.body || {};
+        if (read.text !== '읽기 한 줄' || read.usage?.inputTokens !== 30 || read.usage?.searchCalls !== 0) fail(`the reading reads the text blocks of a Messages reply in order: ${JSON.stringify(read)}`);
+        if (sentBody.max_tokens !== 1500 || sentBody.messages?.[0]?.content !== '짧게 읽어 줘' || sentBody.thinking?.type !== 'disabled' || sentBody.output_config?.effort !== 'low' || ['instructions', 'input', 'reasoning', 'store', 'max_output_tokens'].some((key) => key in sentBody)) fail(`the reading sends a Messages body: ${JSON.stringify(sentBody)}`);
+        try { prepareAiBudget(sentBody); } catch (error) { fail(`the Worker admits the reading body: ${error.message}`); }
+        for (const [label, payload, reason] of [['cut at max_tokens', message({ stop_reason: 'max_tokens' }), 'provider-response-incomplete'], ['a paused search turn', message({ stop_reason: 'pause_turn' }), 'provider-response-incomplete'], ['a refusal', message({ stop_reason: 'refusal', content: [] }), 'provider-refusal'], ['another model', message({ model: 'claude-other-1' }), 'provider-response-incomplete']]) {
+          const answer = await requestSharedReading(host, 'p', { fetchImpl: replyWith(200, payload).fetchImpl });
+          if (answer.text !== null || answer.reason !== reason) fail(`a reading ${label} has no text (${reason}): ${JSON.stringify(answer)}`);
+        }
+        const broke = await requestSharedReading(host, 'p', { fetchImpl: replyWith(400, { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }).fetchImpl });
+        const refused = await requestSharedReading(host, 'p', { fetchImpl: replyWith(400, { type: 'error', error: { type: 'invalid_request_error', message: 'messages: field required' } }).fetchImpl });
+        if (broke.reason !== 'rate-limit' || refused.reason !== 'provider-http-400') fail(`a used-up balance (400) reads as the rate limit like the old 429; another 400 stays a 400: ${JSON.stringify({ broke, refused })}`);
+        const { messageText, sharedAiUsage, createMessageAssembler } = await load('src/domain/ai/messages-payload.js');
+        if (sharedAiUsage(message({ usage: { input_tokens: 5, cache_read_input_tokens: 2, output_tokens: 1, server_tool_use: { web_search_requests: 2 } } })).searchCalls !== 2
+          || sharedAiUsage(message({ usage: { input_tokens: 5, cache_read_input_tokens: 2, output_tokens: 1 } })).inputTokens !== 7) fail('sharedAiUsage counts billed searches and every input token');
+        const assembler = createMessageAssembler();
+        for (const evt of [{ type: 'message_start', message: { id: 'msg_s', model: AI_WORKER_CONTRACT.model, usage: { input_tokens: 4 } } }, { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 'toolu_1', name: 'trend', input: {} } },
+          { type: 'content_block_stop', index: 0 }, { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'toolu_2', name: 'trend', input: {} } }, { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '[1]' } },
+          { type: 'content_block_stop', index: 1 }, { type: 'ping' }, { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 3 } }]) assembler.observe(evt);
+        const built = assembler.message();
+        if (JSON.stringify(built.content[0].input) !== '{}' || built.content[1].input !== null || built.stop_reason !== 'tool_use' || built.usage.input_tokens !== 4 || built.usage.output_tokens !== 3 || messageText(built) !== '') fail(`the stream assembler: empty input json is {}, a non-object input is null, usage merges: ${JSON.stringify(built)}`);
+      }
+      // The shared route posts to the contract's path; the boot transport's stand-in literal matches it.
+      {
+        const { installSharedRoute } = await load('src/data/providers/shared-ai-transport.js');
+        const { AI_ROUTE_PATH } = await load('src/domain/ai/worker-contract.js');
+        const bare = { AIO: { getPublicConfig: () => ({ ai: { workerUrl: 'https://w.example/', routeStatus: 'PUBLISHED' } }) } };
+        installSharedRoute(bare);
+        const installed = { AIO: { getPublicConfig: bare.AIO.getPublicConfig, aiWorkerContract: { routePath: AI_ROUTE_PATH } } };
+        installSharedRoute(installed);
+        if (bare._aioClaudeTarget()?.url !== 'https://w.example' + AI_ROUTE_PATH || installed._aioClaudeTarget()?.url !== 'https://w.example' + AI_ROUTE_PATH) fail(`the AI route is the contract's path before and after the chat loads: ${JSON.stringify([bare._aioClaudeTarget(), installed._aioClaudeTarget()])}`);
+      }
+      // A used-up provider balance (400) shows the notice the old 429 credit exhaustion did.
+      {
+        const { installAIErrorContract } = await load('src/ai/response/error-contract.js');
+        const errorRoot = {}; installAIErrorContract(errorRoot);
+        const broke = errorRoot.AIO.normalizeAiError({ message: 'API 오류 (400): Your credit balance is too low to access the Anthropic API.', status: 400 });
+        const old = errorRoot.AIO.normalizeAiError({ message: 'API 오류 (429): insufficient_quota', status: 429 });
+        const other = errorRoot.AIO.normalizeAiError({ message: 'API 오류 (400): messages: field required', status: 400 });
+        if (broke.kind !== 'rate_limit' || broke.userMessage !== old.userMessage || other.kind === 'rate_limit') fail(`credit 400 maps to the rate-limit notice: ${JSON.stringify({ broke: broke.kind, other: other.kind })}`);
+      }
+      // The waiting line's first stage reads the Messages body: a forced search is searching, adaptive thinking is thinking.
+      {
+        const { stageForRequest } = await load('src/ai/session/run-progress.js');
+        const search = { type: 'web_search_20250305', name: 'web_search', max_uses: 2 };
+        const stages = [stageForRequest({ tools: [search], tool_choice: { type: 'tool', name: 'web_search' } }), stageForRequest({ tools: [search], tool_choice: { type: 'any' } }),
+          stageForRequest({ tools: [search], tool_choice: { type: 'auto' }, thinking: { type: 'adaptive' } }), stageForRequest({ thinking: { type: 'disabled' } }), stageForRequest({ tools: [{ name: 'trend', input_schema: {} }], tool_choice: { type: 'tool', name: 'trend' } })];
+        if (stages.join() !== 'searching,searching,thinking,,') fail(`stageForRequest on Messages bodies: ${JSON.stringify(stages)}`);
+      }
       const gone = new AbortController(); gone.abort();
       const skipped = await requestSharedReading(host, 'prompt', { fetchImpl, signal: gone.signal });
       if (calls !== 0 || skipped.reason !== 'aborted') fail(`v60.73 an already-aborted reading sends no request: ${JSON.stringify({ calls, skipped })}`);
@@ -8931,7 +8987,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   if (shortBb.ranges.some((range) => ['bbOas', 'bOas'].includes(range.id)) || fullBb.ranges.map((range) => range.id).join() !== 'igOas,hyOas,bbOas,bOas,cccOas') fail(`v59.75 BB/B enter the credit ranges only on the same record: ${JSON.stringify({ short: shortBb.ranges.map((r) => r.id), full: fullBb.ranges.map((r) => r.id) })}`);
   // v59.10 (owner 2026-10-26: family codes removed): a health payload with a left-over family field is still ready.
   const { describeSharedConnection } = await load('src/domain/ai/shared-connection.js');
-  const ai = { ready: true, provider: 'openai', model: 'gpt-6-luna' };
+  const ai = { ready: true, provider: 'anthropic', model: 'claude-haiku-5-5' };
   const leftOver = describeSharedConnection({ schemaVersion: 'aio-worker-health.v1', ai: { ...ai, familyCodeRequired: true, familyCodeAccepted: false } });
   if (!leftOver.ok || leftOver.reason !== 'SHARED_WORKER') fail(`v59.10 no family-code step remains: ${JSON.stringify(leftOver)}`);
   // v58.82 (roadmap 12) / v59.10: the feedback note sends only the text, a route id and the version, with no family code header.

@@ -1,0 +1,27 @@
+{
+  "version": "v60.88",
+  "date": "2026-12-06",
+  "p": {
+    "title": "포트폴리오 화면을 열기 전에는 채팅이 보유 종목 점검을 계산하지 못함",
+    "symptom": "보유 종목이 저장돼 있어도 포트폴리오 화면을 한 번 그리기 전에 채팅에 물으면 '화면이 아직 계산되지 않아' 점검이 없다고 답했다.",
+    "root_cause": "portfolioCheckModel(src/ai/context/portfolio-check-lines.js)이 화면 render()가 심는 root._aioPortfolioScreenFacts에서만 표면·S&P 500 비중·시장 대비 읽기를 받았다. 표면을 만드는 코드와 비중 로더가 화면 쪽(src/ui)에만 있었다.",
+    "fix": "src/data/selectors/portfolio-surface.js의 readPortfolioSurface가 저장된 보유 종목과 발행 데이터로 표면을 만들고, 화면과 채팅이 같은 함수를 부른다. portfolioReadInput과 S&P 500 비중 로더도 그 모듈로 옮겼고 _aioPortfolioScreenFacts 전달은 없앴다. 보유 종목 자체를 읽지 못할 때만(잠김·불러오는 중) 그렇게 말한다.",
+    "violated_rule": "C4",
+    "prevention": "scripts/unit-cases/portfolio-chat-checks.mjs가 화면을 그리지 않은 상태의 NVDA 75%/MSFT 25% 장부에서 화면과 같은 단일 종목 점검 줄이 채팅 블록에 있는지, 잠긴 장부는 읽지 못한다고 말하는지, portfolio.js가 표면을 직접 만들지 않는지 단언한다.",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs; 로컬 #portfolio 예시 미리 보기(6종목)가 새 표면으로 그려짐.",
+    "files": ["src/data/selectors/portfolio-surface.js", "src/ui/pages/portfolio.js", "src/ui/components/portfolio-read.js", "src/ai/context/portfolio-check-lines.js", "src/app/chat-globals.js"]
+  },
+  "r": null,
+  "qa": [
+    { "id": "QA-PF-CHAT-ROWS-01", "text": "채팅의 보유 종목 줄(portfolioRowsLine)은 아직 화면이 심는 _aioPortfolioAiRows를 우선해, 화면을 열기 전에는 비중·수익률 없이 티커만 간다. readPortfolioSurface에서 만들도록 옮긴다(portfolio-rows.js는 부팅 묶음이라 예산 확인 필요).", "verify_by": "node scripts/ci-esm-core-unit-check.mjs" },
+    { "id": "QA-CRED-16", "text": "캐시 수명은 층마다 따로 선언되지만 같은 자원 종류에서 어긋나지 않는다(2026-12-06 측정: 뉴스 1,800초 일치, 서비스 워커는 프록시 응답과 빠른 시세를 저장하지 않음, 옛 FRED 1시간 층과 /relay는 없어짐). 층별 값은 ci-service-worker-cache-policy-check의 cache-lifetimes 절 표와 대조된다.", "verify_by": "node scripts/ci-service-worker-cache-policy-check.mjs", "done": true, "update": true }
+  ],
+  "qa_section": "v60.88 채팅 포트폴리오 점검",
+  "changelog": [
+    "**채팅 포트폴리오 점검 ({P}):** 채팅이 포트폴리오 화면을 그린 뒤에만 점검 결과를 알던 것을, 저장된 보유 종목과 발행 데이터로 화면과 같은 함수(`readPortfolioSurface`)에서 계산하도록 옮겼다.",
+    "**캐시 수명 대조:** 서비스 워커·프록시·데이터 플레인의 캐시 수명을 한 표에 두고 층마다 대조하는 절을 `ci-service-worker-cache-policy-check`에 더했다. 측정 결과 같은 자원 종류의 불일치는 없었다.",
+    "**13F 화면 죽은 코드:** 화면에 붙지 않던 데이터 범위 패널 빌더(createCatalogCoverage)와 그 문구를 글자로 고정하던 검사 단언을 걷어냈다.",
+    "**QA 열린 행 정리:** 발행 데이터로 확인한 7행을 닫고 대체된 3행을 표시했다(124 → 114행)."
+  ],
+  "note": "무료 번역 유지, 차트 대상 구분, 채팅 포트폴리오 점검, 규칙 원장 정리"
+}

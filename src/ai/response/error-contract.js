@@ -17,7 +17,8 @@ export function installAIErrorContract(window = globalThis) {
     var retryable = false;
     if ((HTTP_SUCCESS.test(String(status)) || status === 0) &&/success|ok/i.test(raw) && !/error|fail/i.test(raw)) reason = 'success';
     else if (/aborterror|timeout|timed out|시간 초과|연결 시간 초과|chunk_timeout/i.test(lower)) { reason = 'timeout'; retryable = true; }
-    else if (status === 429 || /rate.?limit|too many|일일.*한도|호출.*한도/i.test(lower)) { reason = 'rate_limit'; retryable = true; }
+    // A used-up provider balance is a 400 saying the credit balance is too low (a 429 before the Claude API): the same notice.
+    else if (status === 429 || (status === 400 && /credit balance is too low/.test(lower)) || /rate.?limit|too many|일일.*한도|호출.*한도/i.test(lower)) { reason = 'rate_limit'; retryable = true; }
     else if (status === 403 && /region|location|country|territor/i.test(lower) && !/origin|token|auth/i.test(lower)) { reason = 'regional_forbidden'; retryable = true; } // A bare 'forbidden' is not a regional block
     else if (status === 401 || (status === 403 && /origin|token|key|auth|unauthor/i.test(lower))) { reason = 'auth_or_origin'; }
     else if (status === 503 || status === 502 || status === 500 || status === 529 || /upstream|temporarily unavailable|kv|서버.*일시|서비스.*중단/i.test(lower)) { reason = 'upstream_unavailable'; retryable = true; }

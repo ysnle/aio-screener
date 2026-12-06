@@ -1,10 +1,10 @@
 {
   "schemaVersion": "ai-public-config.v1",
-  "appRevision": "v60.87",
+  "appRevision": "v60.88",
   "ai": {
     "chatPolicy": "shared-worker-only",
-    "provider": "openai",
-    "model": "gpt-6-luna",
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
     "workerUrl": "https://aio-proxy.zmfhd007.workers.dev",
     "serverMode": "shared-worker-only",
     "healthPath": "/health",

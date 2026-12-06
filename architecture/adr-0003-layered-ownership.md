@@ -65,7 +65,7 @@ js/*.js       호환 셸: 새 기능 금지, 지우는 방향으로만 수정
 | 포맷·escape | 수치 표기는 `domain/shared/number.js`(별도 `ui/format.js`는 만들지 않음) + escape는 `src/ui/html.js`, 정규식 escape는 `domain/shared/regexp.js` | `fmt*` 로컬 헬퍼, `esc` 사본 7곳(legacy `escHtml`은 이 모듈을 노출) |
 | 상태 배지·빈 상태 | `ui/components/freshness-badge.js`, `empty-state.js` + 상태 문구표 1개 | legacy `renderDataQualityBadge`, 페이지별 empty 함수 |
 | 티커 해석 | `domain/instruments/resolve-name.js` + `domain/instruments/ticker-symbol.js` | AI 5경로는 QuestionPlan → resolver 하나로 |
-| AI–Worker 계약 | `src/domain/ai/worker-contract.js`(모델 id, 본문 한도, 헤더 이름) | `js/aio-chat.js`, `js/aio-core.js`, `cloudflare-worker-proxy.js`, `openai-budget.mjs` 하드코딩 |
+| AI–Worker 계약 | `src/domain/ai/worker-contract.js`(모델 id, 본문 한도, 헤더 이름) | `js/aio-chat.js`, `js/aio-core.js`, `cloudflare-worker-proxy.js`, `worker/ai-budget.mjs` 하드코딩 |
 | 포트폴리오 표 | `ui/pages/portfolio.js` | `js/aio-workspace.js` `renderPortfolio`의 tbody 분기 |
 
 ## 4. 실행 순서 (동작 보존, 단계마다 QA·CI 녹색)

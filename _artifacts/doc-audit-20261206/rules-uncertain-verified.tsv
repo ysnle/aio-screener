@@ -1,0 +1,62 @@
+R542	KEEP	scripts/ci-qa-runner-behavior-check.mjs:424 binds qa-runner evidence to file digests; boot/soak/live-parity artifacts not shown revision-bound.
+R3	KEEP	Process rule (record-fix flow, when to write P); judgment, no assertion on the choice.
+R337	CONFIRMED-DEAD	git grep -nE "(^|[^_])_aioScreenerLoadState" -- js src index.html cloudflare-worker-proxy.js worker: only a comment at src/data/page-completeness.js:3 ("instead of the _aioScreenerLoadState global"); the .status fixture object is gone (bootstrap sets string root.__aioScreenerLoadState only).
+R269	CONFIRMED-DEAD	git grep -niE "known.?fail|expected.?fail|skip.?list|failing.?tests|quarantin(ed)?_?tests" -- scripts .github js/aio-tests.js: no known-failing test whitelist; KNOWN_SHADOW_ALLOWLIST (ci-structural-check.mjs:61) is an empty shadow list, continue-on-error steps are data/deploy steps, not test lists.
+R227	CONFIRMED-ENFORCED	scripts/ci-chat-screen-tool-check.mjs:217-218 "buildScreenerAiContext('종목 추천해줘', [], input)" then "broad.result?.mode === 'diversified-recommendation'"; also ci-esm-core-unit-check.mjs:6951-6952.
+R118	KEEP	Registry live; coveragePct-vs-count split only in QA-only assertTickerRegistryCompleteness, unasserted.
+R559	KEEP	Release-date half checked (ci-data-refresh-audit.mjs:134); sink/alias same-change closure unchecked.
+R98	CONFIRMED-ENFORCED	scripts/ci-syntax-check.mjs:61,69 runs node --check on every js/src/worker file: "spawn(process.execPath, ['--check', file]" -> failures.push; same-function var+let/const is a SyntaxError.
+R675	KEEP	ci-structural-check.mjs:113 declaration-only check covers classic-script functions only, not ESM initializers.
+R161	KEEP	Quota rollback tested (ci-portfolio-vault-e2e.mjs:1041); user toast not asserted.
+R71	CONFIRMED-DEAD	git grep -n getPagePurposeRatioAudit -- js src index.html (excl. aio-tests.js, aio-qa-audits.js): no hits; defined only js/aio-qa-audits.js:1531.
+R70	CONFIRMED-DEAD	git grep -n "PAGE_PURPOSE\|pagePurpose" -- js src index.html (excl. QA files): only a leak-detector regex literal at js/aio-core.js:7920; no definition or use.
+R9	KEEP	Prose describes retired init/pageShown/guard trio; gate checks ownership metadata, not dead render.
+R7	KEEP	ci-responsive-browser-check.mjs:85 catches horizontal clipping; Korean word-break/vertical overflow unchecked.
+R115	KEEP	Copy lint bans undefined/NaN/empty paren; no single standard placeholder asserted.
+R66	CONFIRMED-DEAD	git grep -n getDuplicateContentAudit -- js src index.html (excl. QA files): no hits; defined only js/aio-qa-audits.js:1778, T211 checks structure.
+R518	KEEP	Partial values stay null (ci-esm-core-unit-check.mjs:3565); zero/negative placeholder override untested.
+R324	KEEP	evaluateAICoverageBias QA-only; product coverage/exposure reporting neither confirmed nor ruled out.
+R424	KEEP	Only news cycle trust tested; all-routes single server cut not asserted.
+R308	KEEP	T686 passes when QA audit finds no drift; audit and test both QA-side, tautological.
+R205	KEEP	Calendar registration tested; official vs source-dependent topic split not asserted.
+R197	KEEP	ci-critical10-human-surface-check audits viewport/keyboard/names, not visible-surface freshness.
+R77	KEEP	T249 checks NFP/CPI registration; automatic stale marking not asserted.
+R683	KEEP	valueBasis fixtures exist; label derivation from calculation window not fully asserted.
+R182	KEEP	T348 checks cells > 0; value accuracy and dynamic text references unasserted.
+R94	KEEP	T205 checks registryLabels > 0 only; inline table vs registry mismatch unasserted.
+R63	KEEP	getThresholdLabelAudit QA-only (string ref in aio-core.js:4938 router); violations not asserted.
+R30	KEEP	ci-domain-parity-check.mjs:380-386 covers VIX/F&G parity only, not global.
+R201	KEEP	T745/T896 check evidence rows exist; decision logic gating on evidence unasserted.
+R198	KEEP	Audit asserts legacy 10 pages; regime comparison vs 9 routes not enforced.
+R591	CONFIRMED-ENFORCED	scripts/ci-ai-intelligence-contract-check.mjs:203-204 "company IR domain requires verified issuer registry" / "!query.sourcePolicy.primary.domains.includes('ir.evil.example')".
+R251	KEEP	XBRL period/class fixtures exist; freshest-tag choice and refresh-handler source half unconfirmed.
+R165	KEEP	Semantic accuracy and Korean alias consistency are judgment; no assertion.
+R103	KEEP	T397 requires only 30% alias coverage; new-theme registration not enforced.
+R101	KEEP	T347 checks callable+structure; zero DOM ticker gaps not asserted.
+R85	KEEP	Registry used in fixtures; single-source (no second name map) not asserted.
+R581	KEEP	futureObservedAt quarantine fixture only; full cycle-tuple current rule unasserted.
+R549	KEEP	Abort-not-cached and maxBytes key asserted; non-2xx/malformed/empty results not tested uncached.
+R235	KEEP	Field-level checks exist; producer-consumer-artifact-gate co-closure not asserted.
+R217	KEEP	ci-data-lineage-audit covers artifact policy/freshness; consume half of loop unasserted.
+R687	KEEP	company_story shares screen function (2569); general same-snapshot rule unasserted.
+R404	KEEP	Citation queryId binding asserted (:363); QuestionPlan-in-envelope, no-global half unchecked.
+R403	KEEP	Plan validators asserted; same-gate-for-every-surface not asserted.
+R390	KEEP	Route contract parity checked; fail-closed readiness/quota UI not asserted.
+R320	KEEP	Quarantine fixture exists (:1774); lifecycle metadata requirement unasserted.
+R317	KEEP	CHAT_CONTEXTS entry per tab only; required/forbidden fields prose stale, unchecked.
+R193	KEEP	Typed claim gates exist; intent-varied structure is judgment.
+R191	KEEP	Preflight asserted (ci-ai-evidence-contract-check.mjs:446); answer citing only those blocks unasserted.
+R154	KEEP	Failure transport tested; user-facing reason/self-diagnosis copy not asserted.
+R151	KEEP	decideQuoteBasis blocks (:420); answer stripping price figures on block unasserted.
+R132	KEEP	T542 asserts no assumed profile; profile memory itself untested.
+R82	KEEP	Blocked basis asserted; answer-side price hard guard not asserted.
+R29	KEEP	Cited fixture "R29" is a symbol name, false match; no verification-tag assertion found.
+R489	KEEP	CI/watchdog browser install checked; live-user-journey, pages-deploy Playwright jobs unchecked.
+R450	KEEP	Sink ratchet exists; local-vs-live certification split and _headers claim unchecked.
+R380	KEEP	Bootstrap vs failure logic lives in deploy-data-plane.yml:263; no gate asserts it.
+R218	KEEP	Runtime contract cases exist; share-readiness half unconfirmed.
+R31	KEEP	htmlSinks count ratchet only; not a full innerHTML XSS audit.
+R16	KEEP	Live: src/ui/pages/news.js:281 calls root.getDisplayTickers -> js/aio-data.js:3150 suppress set; no gate asserts suppression (earnings symbols bypass it at news.js:282).
+R17	KEEP	Live path via extractTickers (compat-globals.js:127); runtime filter article-tickers.js:88 drops <=2-char ASCII names; no gate on keyword length.
+R515	KEEP	26 listeners (10 addEventListener + 17 _aioPageBus.register, refresh-scheduler counted once); filter by detail inline, no declared route set, no gate.
+R739	KEEP	ci-clock-shift-check sweeps clock-reading contract gates (+35d ladder, Sunday, NYSE holiday) and fails on verdict flips; Date.now-relative but weekday-invariant fixtures pass; browser, liveData, NOT_SWEPT (data-pipeline, qa-runner-behavior, knowledge-generated-parity) and *-model gates excluded. Covers the failure class, not the rule's form.

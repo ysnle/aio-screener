@@ -158,39 +158,6 @@
       ]
     },
     {
-      "workflow": ".github/workflows/knowledge-build-candidate.yml",
-      "mode": "direct",
-      "requiredScripts": [
-        "scripts/ci-knowledge-generated-parity-check.mjs"
-      ],
-      "requiredTokens": [
-        "pull_request:",
-        "workflow_dispatch: {}",
-        "contents: read",
-        "ref: ${{ github.sha }}",
-        "persist-credentials: false",
-        "AIO_SOURCE_SHA: ${{ github.sha }}",
-        "--candidate-dir \"$CANDIDATE_DIR\"",
-        "actions/upload-artifact@",
-        "retention-days: 30"
-      ]
-    },
-    {
-      "workflow": ".github/workflows/knowledge-lint.yml",
-      "mode": "direct",
-      "requiredScripts": [
-        "scripts/ci-ledger-integrity-check.mjs",
-        "scripts/ci-six-doc-coverage-check.mjs",
-        "scripts/ci-workspace-contract-check.mjs",
-        "scripts/ci-knowledge-lint-check.mjs"
-      ],
-      "requiredTokens": [
-        "cron: '13 4 * * 1'",
-        "contents: read",
-        "persist-credentials: false"
-      ]
-    },
-    {
       "workflow": ".github/workflows/exchange-calendar-review.yml",
       "mode": "direct",
       "requiredScripts": [
@@ -820,7 +787,10 @@
             "src/ui/knowledge/reference-curriculum.js",
             "src/ui/pages/principles.js",
             "src/ui/chat/panel.js",
-            "js/aio-glossary.js"
+            "js/aio-glossary.js",
+            "cloudflare-worker-proxy.js",
+            "worker/data-plane.js",
+            "public-config.json"
           ]
         },
         {
@@ -1372,7 +1342,7 @@
             "public-data/**",
             "architecture/**",
             "scripts/**",
-            "worker/openai-budget.mjs",
+            "worker/ai-budget.mjs",
             ".github/workflows/refresh-data.yml"
           ]
         },
@@ -1984,7 +1954,6 @@
         "src/ui/behaviors/**",
         "content/research/**",
         "scripts/**",
-        ".github/workflows/knowledge-build-candidate.yml",
         "_context/**",
         "public-data/company-profiles/index.json",
         "src/domain/instruments/listing-market.js",
@@ -2050,7 +2019,6 @@
             "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
-            ".github/workflows/knowledge-build-candidate.yml",
             "_context/**",
             "src/ai/retrieval/knowledge.js",
             "js/aio-glossary.js",
@@ -2080,7 +2048,6 @@
             "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
-            ".github/workflows/knowledge-build-candidate.yml",
             "_context/**",
             "src/ui/navigation/route-hubs.js",
             "src/domain/research/supplied-materials.js",
@@ -2112,7 +2079,6 @@
             "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
-            ".github/workflows/knowledge-build-candidate.yml",
             "_context/**",
             "index.html",
             "src/app/routes.js",
@@ -2143,7 +2109,6 @@
             "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
-            ".github/workflows/knowledge-build-candidate.yml",
             "_context/**",
             "index.html",
             "js/aio-core.js",
@@ -2377,7 +2342,7 @@
         "scripts/worker-deploy-impact.mjs",
         "src/data/contracts/market-snapshot.js",
         "src/data/contracts/source-kind.js",
-        "scripts/ci-worker-openai-contract-check.mjs",
+        "scripts/ci-worker-ai-contract-check.mjs",
         "scripts/ci-ai-budget-scope-check.mjs",
         "scripts/lib/ai-shared-analysis.mjs",
         "scripts/build-operations-status.mjs",
@@ -2403,9 +2368,9 @@
           ]
         },
         {
-          "id": "worker-openai-contract",
+          "id": "worker-ai-contract",
           "inputClass": "code",
-          "script": "scripts/ci-worker-openai-contract-check.mjs"
+          "script": "scripts/ci-worker-ai-contract-check.mjs"
         },
         {
           "id": "extension-api-runtime",
@@ -2483,7 +2448,7 @@
             "scripts/worker-deploy-impact.mjs",
             "src/data/contracts/market-snapshot.js",
             "src/data/contracts/source-kind.js",
-            "scripts/ci-worker-openai-contract-check.mjs",
+            "scripts/ci-worker-ai-contract-check.mjs",
             "scripts/ci-ai-budget-scope-check.mjs",
             "scripts/lib/ai-shared-analysis.mjs",
             "scripts/build-operations-status.mjs",
@@ -3735,8 +3700,7 @@
         "src/ui/navigation/route-hubs.js",
         "src/data/stock-subject-store.js",
         "src/domain/market/indices/history-meta.js",
-        "src/domain/macro/fed-target-range.js",
-        ".github/workflows/knowledge-build-candidate.yml"
+        "src/domain/macro/fed-target-range.js"
       ],
       "groups": [
         "core",
@@ -3863,7 +3827,7 @@
     },
     {
       "patterns": [
-        "worker/openai-budget.mjs"
+        "worker/ai-budget.mjs"
       ],
       "groups": [],
       "gates": [

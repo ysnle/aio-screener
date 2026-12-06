@@ -65,12 +65,15 @@ const INDICATOR_RE = /^\s*(?:export\s+)?(?:function\s+(?:rsi|sma|ema)(?:[A-Z]\w*
 const PUBLIC_DATA_RE = /['"`]\.\/public-data\//g;
 const VERDICT_LITERAL_RE = /(?<!(?:length|size|[wW]idth|[hH]eight|[cC]ount|[iI]ndex)\)?\s*)(?<![=<>!])[<>]=?\s*-?(?:\d*\.\d+|[2-9]|\d{2,})(?![\w.])/g;
 const SESSION_BRANCH_RE = /latestCompletedKrSession\([^()]*(?:\([^()]*\))?[^()]*\)(?:\?\.date)?\s*:\s*(?:market\s*===\s*'US'\s*\?\s*)?latestCompletedUsSession\(/g;
+// R15: `x.pct || 0` shows a missing change as a real 0% move.
+const CHANGE_OR_ZERO_RE = /\.(?:pct|chg|change|changePct|ret\d\w*|returns?\w*)\s*\|\|\s*0\b/g;
 const REGISTRY_OWNER = 'src/data/artifact-registry.js';
 const SESSION_OWNER = 'src/domain/market/session/market-calendar.js';
-const METRICS = ['localFinite', 'dateRegex', 'rawRowRead', 'nullAsZero', 'localEscape', 'localIndicator', 'publicDataPath', 'dataPathLiteral', 'sessionBranch', 'verdictLiteral'];
+const METRICS = ['localFinite', 'dateRegex', 'rawRowRead', 'nullAsZero', 'localEscape', 'localIndicator', 'publicDataPath', 'dataPathLiteral', 'sessionBranch', 'verdictLiteral', 'changeOrZero'];
 const VERDICT_SCOPES = ['src/ui/', 'src/ai/'];
-const METRIC_WORDS = { localEscape: 'local HTML escape copies', localIndicator: 'local SMA/EMA/RSI copies', publicDataPath: "'./public-data/' literals", dataPathLiteral: "'./public-data/' literals outside the artifact registry", sessionBranch: 'KR/US latest-session branches', verdictLiteral: 'threshold comparisons against numeric literals' };
+const METRIC_WORDS = { localEscape: 'local HTML escape copies', localIndicator: 'local SMA/EMA/RSI copies', publicDataPath: "'./public-data/' literals", dataPathLiteral: "'./public-data/' literals outside the artifact registry", sessionBranch: 'KR/US latest-session branches', changeOrZero: 'change fields defaulted with || 0', verdictLiteral: 'threshold comparisons against numeric literals' };
 const METRIC_REMEDY = {
+  changeOrZero: 'read it with readNumber/finiteNumber (src/domain/shared/number.js) and leave a missing change missing',
   localEscape: 'import the shared escape (src/ui/html.js; legacy escHtml until it lands) instead of defining esc',
   localIndicator: 'import smaSeries/emaSeries/rsiWilder from src/domain/technical/definitions.js',
   publicDataPath: 'request the artifact through src/data (loader descriptor owned there), not by path',
@@ -98,6 +101,7 @@ export function countCopies(source, { rowReads = true, layered = rowReads, src =
     dataPathLiteral: dataLayer ? n(PUBLIC_DATA_RE) : 0,
     sessionBranch: src && !sessionOwner ? n(SESSION_BRANCH_RE) : 0,
     verdictLiteral: verdictScope ? n(VERDICT_LITERAL_RE) : 0,
+    changeOrZero: src ? n(CHANGE_OR_ZERO_RE) : 0,
   };
 }
 

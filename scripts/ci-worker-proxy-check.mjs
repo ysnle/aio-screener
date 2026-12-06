@@ -2,7 +2,7 @@
 // Cloudflare rate-limit bindings, /workers-ai/translate and the public /health payload.
 // This gate was scripts/ci-worker-relay-check.mjs. The BOK/KOSIS /relay route left the Worker
 // (its browser client left in v60.38), so its assertions were removed and the shared ones (transport,
-// rate limiting, dev-origin errors) now run on the generic proxy. /openai lives in worker/openai-contract.test.mjs.
+// rate limiting, dev-origin errors) now run on the generic proxy. /ai lives in worker/ai-contract.test.mjs.
 import worker from '../cloudflare-worker-proxy.js';
 import { readFileSync } from 'node:fs';
 // All upstreams in this contract use deterministic fixtures, including early auth checks.
@@ -85,7 +85,7 @@ async function main() {
   // These bindings are the strongest bound it can carry, and a missing/throwing binding must
   // degrade to the in-isolate Map rather than admitting or rejecting blindly.
   const proxyToml = readFileSync(new URL('../worker/wrangler.proxy.toml', import.meta.url), 'utf8');
-  for (const name of ['RATE_LIMIT_PROXY', 'RATE_LIMIT_OPENAI', 'RATE_LIMIT_FEEDBACK', 'RATE_LIMIT_WORKERS_AI']) {
+  for (const name of ['RATE_LIMIT_PROXY', 'RATE_LIMIT_AI', 'RATE_LIMIT_FEEDBACK', 'RATE_LIMIT_WORKERS_AI']) {
     check(`P1157 the proxy config declares the ${name} binding`, new RegExp(`name\\s*=\\s*"${name}"`).test(proxyToml));
   }
   check('P1157 every declared rate limit period is 10 or 60', [...proxyToml.matchAll(/period\s*=\s*(\d+)/g)].every((match) => ['10', '60'].includes(match[1])));

@@ -1,0 +1,23 @@
+{
+  "version": "v60.88",
+  "date": "2026-12-06",
+  "p": {
+    "title": "환율·원자재·코인 차트가 종목용 셋업 문장과 S&P 500 상대강도로 읽힘",
+    "symptom": "원/달러(KRW=X) 차트 머리가 '200일선 아래 — 셋업 해당 없음', 근거가 '미너비니 템플릿 1/8, 6개월 수익률이 S&P 500보다 14.1%p 낮음'으로 나왔고 'KRW=X 종목 개요' 버튼이 붙었다.",
+    "root_cause": "isIndexSymbol(overextension.js)이 ^ 지수와 지수 펀드 5개만 알아 KRW=X, CL=F, GC=F, BTC-USD, DX-Y.NYB를 종목으로 분류했고, benchmarkFieldFor가 이들에 spx를 주었다. 채팅은 상품 표를 썼지만 모두 지수로 취급해 대상 규칙이 두 벌이었다.",
+    "fix": "src/domain/technical/chart-subject.js의 chartSubjectOf가 상품 표(MARKET_INSTRUMENTS)에서 종목·지수·금리·환율·원자재·코인을 정한다. 가격 계열은 수축·피벗·템플릿·상대강도 읽기를 건너뛰고 추세·이동평균·거리·범위만 남긴다. 화면(stock-chart.js)과 채팅(technical-lines.js)이 같은 함수를 쓰고 isIndexSymbol은 삭제했다. ^TNX는 금리, DX-Y.NYB는 환율로 읽는다.",
+    "violated_rule": "C4",
+    "prevention": "scripts/unit-cases/technical.mjs 9b절이 KRW=X·CL=F·GC=F·BTC-USD에 패턴·상대강도·템플릿 행과 셋업 어휘가 없고, 종목과 지수는 그대로인지 단언한다.",
+    "verification": "node scripts/unit-cases/technical.mjs; node scripts/ci-esm-core-unit-check.mjs. 실제 화면은 로컬에서 시세가 막혀 배포 뒤 #charts?sym=KRW=X로 확인한다.",
+    "files": ["src/domain/technical/chart-subject.js", "src/domain/technical/chart-analysis.js", "src/domain/technical/overextension.js", "src/ui/components/stock-chart.js", "src/ai/context/technical-lines.js", "src/ai/reading/subject-reading.js", "src/domain/knowledge/theme-research-links.js"]
+  },
+  "r": null,
+  "qa": [
+    { "id": "QA-CHART-SUBJECT-LIVE-01", "text": "v60.88 배포 뒤 #charts?sym=KRW=X와 CL=F 차트에 셋업·템플릿·피벗·S&P 대비 행과 '종목 개요' 버튼이 없고, 추세·이동평균·거리 행은 남는다.", "verify_by": "배포 사이트에서 #charts?sym=KRW=X 화면 확인" }
+  ],
+  "qa_section": "v60.88 차트 대상 구분",
+  "changelog": [
+    "**차트 대상 구분 ({P}):** 환율·원자재·코인·금리 차트가 종목용 셋업·템플릿·피벗·S&P 500 상대강도 읽기를 받지 않는다. 대상 종류는 `chart-subject.js` 한 곳이 상품 표에서 정하고 화면과 채팅이 함께 쓴다."
+  ],
+  "note": "무료 번역 유지, 차트 대상 구분, 채팅 포트폴리오 점검, 규칙 원장 정리"
+}

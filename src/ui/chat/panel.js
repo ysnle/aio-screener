@@ -5,6 +5,7 @@
 import { installChatGlobals } from '../../app/chat-globals.js';
 import * as questionCues from '../../ai/intent/question-cues.js';
 import { AI_WORKER_CONTRACT } from '../../domain/ai/worker-contract.js'; // model id, body limit, header names
+import { createMessageAssembler, messageCitations, messageSearchErrors, sharedAiUsage } from '../../domain/ai/messages-payload.js'; // the streamed Messages reply
 import { signedText } from '../../domain/shared/number.js';
 import { registerActions } from '../actions/registry.js';
 import { renderMarkdownLight } from './answer-markdown.js';
@@ -650,11 +651,11 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
     _aioLog('warn', 'fetch', '프롬프트 자동 트리밍: ' + messages.length + '→' + _trimmedMessages.length + '턴, ' + Math.round(_totalChars/1000) + 'K자');
   }
   // v59.44 (owner 2026-10-30, "두 번째 질문부터 막힘"): the Worker refuses a body over 200 KiB of UTF-8 JSON
-  // (worker/openai-budget.mjs), and Korean is three bytes a character, so the 90K-character trim above let a stock
+  // (worker/ai-budget.mjs), and Korean is three bytes a character, so the 90K-character trim above let a stock
   // question with one long earlier answer through at ~250 KB, and every later question failed the same way.
   // Earlier answers go back shortened, the oldest turns drop first, and the system prompt is cut last.
   var _bodyBytes = function(sys, msgs) {
-    var text = JSON.stringify({ instructions: sys || '', input: msgs });
+    var text = JSON.stringify({ system: sys || '', messages: msgs });
     try { return new TextEncoder().encode(text).length; } catch (_) { return text.length * 3; }
   };
   // S5 (ADR-0003): the target and the Worker's limit are one contract (src/domain/ai/worker-contract.js).
@@ -671,7 +672,7 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
   // _aioPublicAIActionPolicyPrompt(). Only the reference data before it is shortened; the floor applies to that part.
   // A prompt without the marker is shortened from its end.
   var _AI_PROMPT_TAIL_MARKER = '\n\n[AIO EXTERNAL EVIDENCE CONTRACT]';
-  var _cutSystem = function(floor, input) { // input: a tool round's grown request input
+  var _cutSystem = function(floor, input) { // input: a tool round's grown request messages
     var _input = input || _trimmedMessages;
     for (var _cut = 0; _cut < 8 && _bodyBytes(system, _input) > _AI_BODY_BYTES; _cut++) {
       var _sys = String(system || '');
@@ -685,6 +686,7 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
   };
   _cutSystem(30000);
   while (_trimmedMessages.length > 1 && _bodyBytes(system, _trimmedMessages) > _AI_BODY_BYTES) _trimmedMessages.shift();
+  while (_trimmedMessages.length > 1 && _trimmedMessages[0].role !== 'user') _trimmedMessages.shift(); // a Messages request starts with a user turn
   _cutSystem(8000);
   console.log('[AIO] callSharedAi: system=' + Math.round(_sysLen/1000) + 'K + msgs=' + Math.round((_totalChars-_sysLen)/1000) + 'K = ' + Math.round(_totalChars/1000) + 'K자 (' + modelCfg.label + ')');
 
@@ -699,20 +701,24 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
   var requestedMaxTokens = opts.maxTokens || 4000;
   var workerMaxTokens = Number(routeState && routeState.health && routeState.health.ai && routeState.health.ai.maxTokens);
   var effectiveMaxTokens = isFinite(workerMaxTokens) && workerMaxTokens > 0 ? Math.min(requestedMaxTokens, workerMaxTokens) : requestedMaxTokens;
+  // Effort 'none' is thinking off at low effort; 'low' and 'medium' think adaptively at that effort (Messages API).
   var useExtendedThinking = modelCfg.reasoningEffort === 'low' || modelCfg.reasoningEffort === 'medium';
   var reqBody = {
-    model: _aiContract.model, instructions: system || '',
-    input: _trimmedMessages.map(function(message) { return { role: message.role, content: String(message.content || '') }; }),
-    max_output_tokens: effectiveMaxTokens, reasoning: { effort: modelCfg.reasoningEffort || 'none' }, store: false, stream: true
+    model: _aiContract.model, system: system || '',
+    messages: _trimmedMessages.map(function(message) { return { role: message.role, content: String(message.content || '') }; }),
+    max_tokens: effectiveMaxTokens, thinking: { type: useExtendedThinking ? 'adaptive' : 'disabled' },
+    output_config: { effort: useExtendedThinking ? modelCfg.reasoningEffort : 'low' }, stream: true
   };
-  // Reuse the metered route; old Workers receive a text request.
   var searchEnabledNow = opts.webSearch === true;
-  if (window.AIO?.attachNativeSearch) reqBody = window.AIO.attachNativeSearch(reqBody, { enabled: searchEnabledNow, health: routeState.health, mustSearch: opts.mustSearch, context: opts.searchContext });
+  if (window.AIO?.attachNativeSearch) reqBody = window.AIO.attachNativeSearch(reqBody, { enabled: searchEnabledNow, health: routeState.health, mustSearch: opts.mustSearch });
   if (reqBody.tools && window._aioAIBudgetPolicy) window._aioAIBudgetPolicy.preparePaidWebSearch({ serverKey: true, health: routeState.health, state: window });
-  var _searchCalls = reqBody.tools ? 0 : null; // web_search_call items of the completed responses, when search is attached
+  var _searchCalls = reqBody.tools ? 0 : null; // billed searches of the request's messages, when search is attached
+  // The search lines attachNativeSearch appended stay at the end of every round's system prompt: a round whose system
+  // prompt is unchanged keeps its replayed thinking blocks valid (src/ai/tools/loop.js).
+  var _systemTail = String(reqBody.system || '').slice(String(system || '').length);
   // The data-tool loop (src/ai/tools/loop.js createToolSession), beside an attached hosted search.
   var _tools = opts.tools && window.AIO && window.AIO.chatTools
-    ? window.AIO.chatTools.session(reqBody, opts.tools, { signal: _chatSignal, fit: function(input) { _cutSystem(8000, input); return system || ''; } }) : null;
+    ? window.AIO.chatTools.session(reqBody, opts.tools, { signal: _chatSignal, fit: function(input) { _cutSystem(8000, input); return (system || '') + _systemTail; } }) : null;
   var _armConnect = function() { connectionTimedOut = false; connectTimer = setTimeout(function() { connectionTimedOut = true; ctrl.abort(); }, timeoutMs); };
   var _claudeHeaders = { 'Content-Type': 'application/json' };
   _claudeHeaders[_aiContract.headers.appToken] = _aioAppToken();
@@ -747,8 +753,8 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
     var reader = res.body.getReader();
     var decoder = new TextDecoder();
     var buffer = '';
-    var fullText = '';
-    var completedText = null; // the completed response's own output text; the deltas are for progress only
+    var fullText = ''; // the text_delta pieces in order: the answer (text blocks joined with '')
+    var assembled = createMessageAssembler(); // the round's message rebuilt block by block, for the tool loop and the receipt
     var stopReason = null;
     var sawMessageStop = false;
     var responseUsage = null;
@@ -797,51 +803,53 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
           if (data === '[DONE]') continue;
           var evt;
           try { evt = JSON.parse(data); } catch (invalidEvent) { throw new Error('Invalid AI stream event'); }
+          // Messages SSE (each frame's json carries its own type): ping is ignored, error ends the stream, every other
+          // event rebuilds the round's message; text deltas stream to the panel, citations join the sources as they come.
+          if (evt.type === 'ping') continue;
+          assembled.observe(evt);
           if (_tools) _tools.observe(evt);
-          if (evt.type === 'error' || evt.type === 'response.failed') {
-            var providerError = evt.error || evt.response && evt.response.error || {};
+          if (evt.type === 'error') {
+            var providerError = evt.error || {};
             if (_streamState) _streamState.researchError = providerError.message || 'AI provider stream error';
             throw new Error(providerError.message || 'AI provider stream error');
           }
-          if (evt.type === 'response.output_text.delta' && typeof evt.delta === 'string') {
-            fullText += evt.delta;
+          var delta = evt.type === 'content_block_delta' && evt.delta ? evt.delta : null;
+          if (delta && delta.type === 'text_delta' && typeof delta.text === 'string') {
+            fullText += delta.text;
             if (fullText.length > 50000) {
               fullText = fullText.slice(0, 50000) + '\n\n[응답이 50,000자를 초과하여 잘렸습니다]';
               stopReason = 'client_output_limit'; onChunk(fullText);
               void reader.cancel().catch(function() {}); break;
             }
             if (!(_tools && _tools.hidingText())) onChunk(fullText); // a round that asks for data shows none of its text
-          } else if (evt.type === 'response.output_text.annotation.added' && evt.annotation) {
-            if (evt.annotation.type === 'url_citation') _pushWebCite(evt.annotation.url, evt.annotation.title);
-          } else if (evt.type === 'response.completed' || evt.type === 'response.incomplete') {
-            var completed = evt.response || {};
+          } else if (delta && delta.type === 'citations_delta' && delta.citation) {
+            _pushWebCite(delta.citation.url, delta.citation.title);
+          } else if (evt.type === 'message_stop') {
             sawMessageStop = true;
-            stopReason = evt.type === 'response.incomplete' ? (completed.incomplete_details && completed.incomplete_details.reason === 'max_output_tokens' ? 'max_output_tokens' : 'incomplete') : 'end_turn';
-            if (completed.usage) {
-              responseUsage = Object.assign({}, completed.usage);
-              window._lastClaudeUsage = responseUsage;
-            }
-            (completed.output || []).forEach(function(output) {
-              if (output && output.type === 'web_search_call') _searchCalls++;
-              (output.content || []).forEach(function(content) {
-                (content.annotations || []).forEach(function(annotation) { if (annotation.type === 'url_citation') _pushWebCite(annotation.url, annotation.title); });
-                if (output.type === 'message' && content && content.type === 'output_text' && typeof content.text === 'string') completedText = (completedText || '') + content.text;
-              });
-            });
           }
-
         }
         if (result.done || stopReason === 'client_output_limit') break;
       }
       if (!sawMessageStop && stopReason !== 'client_output_limit') throw new Error('AI stream ended before response completion');
+      var message = assembled.message();
+      if (stopReason !== 'client_output_limit') stopReason = message.stop_reason || null;
+      messageCitations(message).forEach(function(citation) { _pushWebCite(citation.url, citation.title); });
+      // A failed search is HTTP 200 with an error object for its result; with no search result at all it is this request's research error.
+      var _searchErrors = messageSearchErrors(message);
+      if (_streamState && _searchErrors.length && !message.content.some(function(block) { return block.type === 'web_search_tool_result' && Array.isArray(block.content); })) _streamState.researchError = 'web search failed: ' + _searchErrors.join(', ');
+      if (_searchCalls !== null) _searchCalls += sharedAiUsage(message).searchCalls;
+      if (message.usage) {
+        responseUsage = Object.assign({}, message.usage);
+        window._lastClaudeUsage = responseUsage;
+      }
       // Usage 기반 실제 쿼터 정산 + cache hit rate 로그
       if (responseUsage) {
         var _u = responseUsage;
         var _inp = _u.input_tokens || 0;
         var _out = _u.output_tokens || 0;
-        var _cacheR = _u.input_tokens_details && _u.input_tokens_details.cached_tokens || 0;
-        var _cacheC = 0;
-        var _totalInput = _inp;
+        var _cacheR = _u.cache_read_input_tokens || 0;
+        var _cacheC = _u.cache_creation_input_tokens || 0;
+        var _totalInput = _inp + _cacheR + _cacheC;
         var _hitRate = _totalInput > 0 ? Math.round(_cacheR / _totalInput * 100) : 0;
         console.log('[AIO] usage: input=' + _inp + ' / cache_read=' + _cacheR + ' / cache_create=' + _cacheC + ' / output=' + _out + ' / cache-hit=' + _hitRate + '%');
         // 누적 비용 추적 (AIO.getApiUsage() 조회 가능)
@@ -851,7 +859,13 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
           }
         } catch(_) {}
       }
-      if (_tools && (await _tools.advance(stopReason) || _tools.rewriteEmpty(stopReason, completedText || fullText))) { _armConnect(); continue; } // the round asked for data, or was cut before any text: ask again
+      // A classifier refusal is no answer and has no server fallback: say so plainly, without retrying the same question.
+      if (stopReason === 'refusal') {
+        onError('AI가 이 질문에는 답하지 않았습니다. 질문을 바꿔 다시 물어 보세요.');
+        _unlinkChatAbort();
+        return;
+      }
+      if (_tools && (await _tools.advance(message) || _tools.rewriteEmpty(stopReason, fullText))) { _armConnect(); continue; } // the round asked for data, or was cut before any text: ask again
       if (window.AIO && typeof window.AIO.recordAISLOSample === 'function') {
         var _aiEndedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
         var _sloUsage = responseUsage || {};
@@ -859,17 +873,17 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
           requestId: _streamRequestId,
           entrypoint: opts.entrypoint || 'chat',
           model: (modelCfg && modelCfg.key) || opts.modelKey || 'unknown',
-          status: stopReason === 'max_tokens' || stopReason === 'max_output_tokens' || stopReason === 'incomplete' || stopReason === 'client_output_limit' ? 'degraded' : 'success', latencyMs: Math.round(_aiEndedAt - _aiStartedAt),
+          status: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit' ? 'degraded' : 'success', latencyMs: Math.round(_aiEndedAt - _aiStartedAt),
           inputTokens: _sloUsage.input_tokens || 0,
           outputTokens: _sloUsage.output_tokens || 0
         });
       }
       await _stage('ended'); // the checking line paints before the filters run
-      // The completed response's text is the answer whenever the provider sends it: a searched answer was published with a
-      // span missing between a word and a citation's host ("조금씩 다dia.com](…))"), which no filter here removes.
-      onDone(completedText || fullText, {
+      // The answer is every text block in order, joined with '' (a cited span is its own block, mid-sentence). A paused
+      // search turn (pause_turn) is an unfinished answer like one cut at max_tokens.
+      onDone(fullText, {
         stopReason: stopReason || 'end_turn',
-        truncated: stopReason === 'max_tokens' || stopReason === 'max_output_tokens' || stopReason === 'incomplete' || stopReason === 'client_output_limit',
+        truncated: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit',
         requestedMaxTokens: requestedMaxTokens,
         effectiveMaxTokens: effectiveMaxTokens,
         workerMaxTokens: isFinite(workerMaxTokens) && workerMaxTokens > 0 ? workerMaxTokens : null,
@@ -2139,15 +2153,15 @@ async function chatSendUnified(_aioDispatchOptions) {
   if (window.AIO && typeof window.AIO.buildAnswerPrinciples === 'function') sysPrompt += window.AIO.buildAnswerPrinciples({ today: _todayStr, hasTickers: detectedTickers.length > 0, liveStatus: _liveStatus, webSearch: _uniUseClaudeWebSearch, snapAgeHours: _pSnapAge, teachBlock: _aioChoosing ? _aioChoosing.teachForTurn({ ctxId: ctxId, query: q, tickers: detectedTickers, mode: _uniMode, prompt: sysPrompt }) : '' });
 
   // 7. 모델 자동 선택 (질문 복잡도 기반)
-  var selectedModelKey = 'luna';
-  try { selectedModelKey = typeof _detectQueryComplexity === 'function' ? _detectQueryComplexity(q, ctxId) : 'luna'; } catch(e) {}
+  var selectedModelKey = 'haiku';
+  try { selectedModelKey = typeof _detectQueryComplexity === 'function' ? _detectQueryComplexity(q, ctxId) : 'haiku'; } catch(e) {}
   // analysis/decision/comparison answers reason before writing; a quick fact or definition stays on the fast model.
-  if (/^(analysis|decision|comparison|outlook)$/.test(_uniMode)) selectedModelKey = 'luna-medium'; // Medium reasoning for multi-step answers (+~$0.002 each)
-  else if (_uniMode === 'explain') selectedModelKey = 'luna-low'; // a concept explanation (감마 스퀴즈, 듀레이션) reasons briefly before writing the mechanism
+  if (/^(analysis|decision|comparison|outlook)$/.test(_uniMode)) selectedModelKey = 'haiku-medium'; // Medium reasoning for multi-step answers (+~$0.002 each)
+  else if (_uniMode === 'explain') selectedModelKey = 'haiku-low'; // a concept explanation (감마 스퀴즈, 듀레이션) reasons briefly before writing the mechanism
   var selectedModelCfg = typeof getModelConfig === 'function' ? getModelConfig(selectedModelKey) : { label: selectedModelKey };
   // What the answer's figures are checked against: the injected data blocks, without the earlier-conversation and
   // reader-note blocks (their numbers are as of another day) and without the instruction tail.
-  var _uniReferenceText = window.AIO && typeof window.AIO.answerReferenceText === 'function' ? window.AIO.answerReferenceText(sysPrompt) : '';  var modelOpts = { modelKey: selectedModelKey, maxTokens: _uniMode === 'quick' ? 4000 : selectedModelKey === 'luna-medium' ? 12000 : 8000 }; // Reasoning tokens share this cap
+  var _uniReferenceText = window.AIO && typeof window.AIO.answerReferenceText === 'function' ? window.AIO.answerReferenceText(sysPrompt) : '';  var modelOpts = { modelKey: selectedModelKey, maxTokens: _uniMode === 'quick' ? 4000 : selectedModelKey === 'haiku-medium' ? 12000 : 8000 }; // Reasoning tokens share this cap
   // With an answer shape its "답의 구성" block (in the question reading) lays the answer out; the mode guide is kept only for
   // the decision and outlook modes, which carry the decision frame.
   if (!_uniShape || /^(decision|outlook)$/.test(_uniMode)) sysPrompt += window.AIO && typeof window.AIO.answerModeGuide === 'function' ? window.AIO.answerModeGuide(_uniMode) : '';
@@ -2269,7 +2283,7 @@ async function chatSendUnified(_aioDispatchOptions) {
     var _bubbleParent = (aiBubble ? aiBubble.parentNode : null) || (streamEl ? streamEl.querySelector('.ai-msg-content') : null);
     if (_bubbleParent) {
       var badgeEl = document.createElement('div');
-      badgeEl.className = 'lch-model-badge' + (selectedModelKey === 'luna-low' ? ' is-primary' : '');
+      badgeEl.className = 'lch-model-badge' + (selectedModelKey === 'haiku-low' ? ' is-primary' : '');
       badgeEl.textContent = selectedModelCfg.label || selectedModelKey;
       _bubbleParent.appendChild(badgeEl);
       if (typeof _aioAppendAIPublicDisclosure === 'function') {
@@ -2353,7 +2367,7 @@ async function chatSendUnified(_aioDispatchOptions) {
     _uniPreviewText = '';
     var _retryable = /시간 초과|timeout|네트워크|AbortError|500|502|503|529|overloaded/i.test(errMsg);
     var _retried = state._retryCount || 0;
-    var _fallbackOrder = ['luna-medium','luna-low','luna'];
+    var _fallbackOrder = ['haiku-medium','haiku-low','haiku'];
     var _currentIdx = _fallbackOrder.indexOf(selectedModelKey);
 
     if (_retryable && _retried < 2) {

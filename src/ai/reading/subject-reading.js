@@ -97,7 +97,7 @@ export const SUBJECT_READINGS = Object.freeze({
       if (!basis) return null;
       return {
         subject: String(symbol).toUpperCase(), basis,
-        lines: [`기준일: ${md(basis)} 종가`, `종목: ${String(symbol).toUpperCase()}`, analysis.stateLabel ? `추세 상태어(규칙으로 정함): ${analysis.stateLabel}` : '',
+        lines: [`기준일: ${md(basis)} 종가`, `대상: ${String(symbol).toUpperCase()}`, analysis.stateLabel ? `추세 상태어(규칙으로 정함): ${analysis.stateLabel}` : '',
           pairs(analysis.evidence) ? `근거: ${pairs(analysis.evidence)}` : '', analysis.flip ? `상태가 바뀌는 조건: ${text(analysis.flip, 240)}` : '',
           analysis.weinstein?.text ? `단계: ${text(analysis.weinstein.text, 160)}` : '',
           finite(analysis.templatePass) != null ? `추세 템플릿 충족: ${analysis.templatePass}/8` : '',

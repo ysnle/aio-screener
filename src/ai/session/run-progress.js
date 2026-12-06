@@ -21,14 +21,16 @@ const MINUTE_SEC = 60;
 const elapsedText = (sec) => (sec >= MINUTE_SEC ? `${Math.floor(sec / MINUTE_SEC)}분 ${sec % MINUTE_SEC}초` : `${sec}초`);
 
 /**
- * The stage a request starts in once it is sent: a hosted search the request must run (tool_choice 'required') is
- * `searching`; a request that reasons first (effort low or medium) is `thinking`; otherwise null (the stage stays).
- * The stream parser reads no search-progress event, so a search the model may skip (tool_choice 'auto') shows `thinking`.
+ * The stage a request starts in once it is sent: a hosted search the request must run (tool_choice any, or the search
+ * tool by name) is `searching`; a request that thinks first (thinking adaptive) is `thinking`; otherwise null (the stage
+ * stays). The stream parser reads no search-progress event, so a search the model may skip (tool_choice auto) shows
+ * `thinking`.
  */
 export function stageForRequest(body) {
-  const searches = Array.isArray(body?.tools) && body.tools.some((tool) => tool?.type === 'web_search');
-  if (searches && body.tool_choice === 'required') return 'searching';
-  return ['low', 'medium'].includes(body?.reasoning?.effort) ? 'thinking' : null;
+  const search = Array.isArray(body?.tools) ? body.tools.find((tool) => tool?.type !== undefined && tool.name === 'web_search') : null;
+  const choice = body?.tool_choice;
+  if (search && (choice?.type === 'any' || (choice?.type === 'tool' && choice.name === search.name))) return 'searching';
+  return body?.thinking?.type === 'adaptive' ? 'thinking' : null;
 }
 
 /**

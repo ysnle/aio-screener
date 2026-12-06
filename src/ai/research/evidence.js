@@ -207,7 +207,7 @@ export function normalizeNativeResearchCitations(citations = []) {
       publisher: publisherFromUrl(url),
       contentDepth: 'EXCERPT',
       rights: 'PUBLIC_REFERENCE',
-      sourceType: 'openai-native-web-search',
+      sourceType: 'anthropic-native-web-search',
       requestId: typeof item === 'string' ? null : item.requestId,
       queryId: typeof item === 'string' ? null : item.queryId,
       entity: typeof item === 'string' ? null : item.entity,
@@ -417,6 +417,6 @@ export function evaluateResearchEvidenceFloor(input = {}) {
     freshnessVerified,
     freshnessStatus,
     currentClaimsAllowed: ready && freshnessVerified,
-    source: externalReady ? 'external-research' : nativeReady ? 'openai-native' : 'none'
+    source: externalReady ? 'external-research' : nativeReady ? 'anthropic-native' : 'none'
   });
 }

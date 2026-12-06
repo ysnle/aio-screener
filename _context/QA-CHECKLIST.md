@@ -6,6 +6,13 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v60.88 v60.88 무료 번역 유지 (2026-12-06)
+
+- [ ] QA-HEADLINE-FREE-KEEP-01: v60.88 push 뒤 첫 refresh-data에서 meta.headlineTranslation.translated가 0보다 크다(공용 모델 크레딧이 없어도 무료 경로가 통과시킨 제목은 발행된다). verify_by: node scripts/ci-headline-translation-check.mjs
+- [ ] QA-CHART-SUBJECT-LIVE-01: v60.88 배포 뒤 #charts?sym=KRW=X와 CL=F, 지수(^GSPC) 차트에 셋업·템플릿·피벗·S&P 대비 행과 '종목 개요' 버튼이 없고, 추세·이동평균·거리 행은 남는다. verify_by: 배포 사이트에서 #charts?sym=KRW=X 화면 확인
+- [x] QA-PF-CHAT-ROWS-01: 채팅의 보유 종목 줄(portfolioRowsLine)은 화면을 열지 않아도 readPortfolioSurface에서 비중·수익률과 함께 만들어진다(_aioPortfolioAiRows 전달 제거). verify_by: node scripts/ci-esm-core-unit-check.mjs
+- [ ] QA-AI-CLAUDE-LIVE-01: Claude 이전 뒤 배포 사이트에서 채팅(도구 호출 한 번 이상, 웹검색 한 번), 시장 해석, 뉴스 읽기, 일정 브리프가 실제 응답으로 채워지고 /_ops/ai-usage의 provider가 anthropic이며 정산 금액이 예약 금액 이하인지 본다. 실제 키로만 확인되는 것: strict 도구 스키마 수용, 구조화 출력 스키마 수용, 생각 블록 재전송, 크레딧 소진 400 문구, 검색 오류·인용 모양, 요청당 실제 토큰과 지연. verify_by: Deploy AI proxy 수동 실행 뒤 배포 사이트 채팅과 node scripts/build-operations-status.mjs 결과 확인
+
 ## v60.87 v60.87 한국 탭 첫 화면 (2026-12-06)
 
 - [x] QA-KR-FACE-01: 한국 탭에서 나란히 읽는 수급 합계는 한 단위로 쓰고, 연결 문장은 시나리오 이름을 말한다 (P2938) verify_by: node scripts/ci-market-story-check.mjs; node scripts/ci-esm-core-unit-check.mjs
@@ -261,10 +268,10 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 
 - [x] QA-NEWS-WEAK-6065-01: v60.65 중앙은행 결정과 성장 전망은 매크로, 은행·보험 기사는 금융으로 분류된다(은행이 전망의 발신자일 때는 아님). 'outlook'·'to upgrade'만으로 실적·애널리스트가 되지 않는다. 은행 검색 피드는 제목으로 분류하는 일반 피드다. verify_by: node scripts/ci-news-ranking-check.mjs
 - [x] QA-NEWS-WEAK-6065-02: v60.65 한 주제(유가·금·관세 등)는 묶음 전체에서 8건, 미국 밖 중앙은행(ECB·일본은행)은 4건까지다. 한국 차선은 자기 상한만 쓴다. 개인 재테크 칼럼·금리 표·사설·인터뷰는 기사가 아니고, 물음표가 든 제목은 감점, 중개사 홍보 데스크는 저품질 원천이다. verify_by: node scripts/ci-news-ranking-check.mjs
-- [ ] QA-NEWS-WEAK-6065-03: v60.65 연합뉴스 시장 피드와 조선비즈 증권 피드를 100건 이상 읽어, 저녁에도 닫힌 08:00 주기의 한국 기사가 후보에 남는다. push 뒤 첫 실행에서 한국 차선 채움과 두 피드의 kept를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs
+- [x] QA-NEWS-WEAK-6065-03: v60.65 연합뉴스 시장 피드와 조선비즈 증권 피드를 100건 이상 읽어, 저녁에도 닫힌 08:00 주기의 한국 기사가 후보에 남는다. push 뒤 첫 실행에서 한국 차선 채움과 두 피드의 kept를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs (확인 2026-12-06: 발행 data.json 뉴스에 연합·조선 기사 8건)
 - [x] QA-NEWS-WEAK-6065-04: v60.65 제목이 가격 자산(금·유가·금리·환율·지수)의 움직임을 전하면 뉴스 카드가 그 자산의 원장 움직임을 잇는다: 원장이 값을 매긴 세션의 기사만, 방향이 어긋나면 잇지 않고, 보합(±0.05 미만)과 거래소 표기는 제외. 세션이 다른 두 움직임은 각각 날짜를 단다. verify_by: node scripts/ci-day-cause-check.mjs; node scripts/ci-news-ranking-check.mjs
 - [ ] QA-NEWS-WEAK-6065-05: v60.65 08:00 이후 장중 속보 칸은 30건이다(매체당 최대 5건, 주제 상한 유지). 화면 적재기는 건수를 따로 자르지 않고, 피드 제목의 숫자 문자 참조(&#x2019; 등)는 풀어서 싣는다. push 뒤 저녁 실행에서 속보 건수와 시장 해설 응답을 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs
-- [ ] QA-NEWS-WEAK-6065-06: v60.65 같은 사건을 보도한 다른 매체는 그 사건의 자리를 가진 행의 also에 남는다(매체당 한 건, 최대 5건, 낮은 등급 매체 제외, 같은 인물의 다른 기사처럼 느슨한 일치는 붙이지 않음). 이월 행은 also의 매체를 다시 후보로 올린다. 카드는 '다른 매체 N곳도 보도' 접힘으로 각 매체 제목을 원문 링크로 보인다. push 뒤 첫 실행에서 묶인 건수와 잘못 묶인 사례를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs
+- [x] QA-NEWS-WEAK-6065-06: v60.65 같은 사건을 보도한 다른 매체는 그 사건의 자리를 가진 행의 also에 남는다(매체당 한 건, 최대 5건, 낮은 등급 매체 제외, 같은 인물의 다른 기사처럼 느슨한 일치는 붙이지 않음). 이월 행은 also의 매체를 다시 후보로 올린다. 카드는 '다른 매체 N곳도 보도' 접힘으로 각 매체 제목을 원문 링크로 보인다. push 뒤 첫 실행에서 묶인 건수와 잘못 묶인 사례를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs (확인 2026-12-06: 발행 뉴스 5건이 also를 가짐)
 - [ ] QA-NEWS-WEAK-6065-07: v60.65 뉴스 화면 AI 읽기: 닫힌 24시간 묶음의 주제 상위 네 묶음 제목 세 건씩과 시장 원장의 가격 움직임 여덟 건이 사실 묶음이고, 컷 날짜가 기준일이다. 한 컷은 한 번만 읽는다(같은 컷의 뒤 실행은 호출 없이 유지). 화면은 검증된 읽기가 지금 컷의 것일 때만 '08:00까지 24시간 보도 기준'으로 보이고, 아니면 자리를 비운다. push 뒤 첫 실행의 글과 검증 결과를 확인한다. verify_by: node scripts/ci-screen-reading-check.mjs
 
 ## v60.64 v60.64 뉴스 차선 리뷰 반영 (2026-11-27)
@@ -284,7 +291,7 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 
 - [x] QA-NEWS-LANES-6062-01: v60.62 08:00 뉴스 묶음은 차선 표(NEWS_LANES, 10개 차선 152석)로 고른다. 모든 피드가 차선 하나에서 경쟁하고, 통신사·주요 매체는 차선마다 좌석의 4분의 1까지, 그 밖의 매체는 묶음 전체에서 3석, 3등급은 차선 좌석의 30%까지다. 빈 좌석은 다른 차선으로 넘기지 않고, 발행 행은 차선(lane)을 적는다. verify_by: node scripts/ci-news-ranking-check.mjs; node scripts/ci-codex-structure-regression-fixture.mjs
 - [x] QA-NEWS-LANES-6062-02: v60.62 기업 실적·실적 반응·은행/금융 피드가 있고 각자 차선에 속한다. 화면 주제 칩 '업종'과 주제 이름표가 financials(은행·금융)를 안다. 로컬 화면에 새 묶음을 넣어 기사 80건·주제 칩 분포를 확인. verify_by: node scripts/ci-news-ranking-check.mjs
-- [ ] QA-NEWS-LANES-6062-03: v60.62 수집 실행마다 차선별 후보 수·채운 좌석·탈락 사유 집계(newsLaneHealth)가 실행 메타에 남는다. push 뒤 첫 refresh-data 실행에서 발행 건수와 차선별 집계를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs
+- [x] QA-NEWS-LANES-6062-03: v60.62 수집 실행마다 차선별 후보 수·채운 좌석·탈락 사유 집계(newsLaneHealth)가 실행 메타에 남는다. push 뒤 첫 refresh-data 실행에서 발행 건수와 차선별 집계를 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs (확인 2026-12-06: data.json meta.newsLaneHealth 발행됨)
 
 ## v60.61 v60.61 뉴스 사실 줄 (2026-11-27)
 
@@ -320,8 +327,8 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 - [x] QA-CARRYOVER-01: v60.59 포트폴리오: 보유 종목이 원장(market-day.json)의 기준 세션 종목 움직임에 있고 그 움직임에 대한 보도가 있으면(종목 머리와 같은 규칙, move-news.js) 행 아래 '움직인 이유' 한 줄(날짜·등락·보도 시각·제목). 보도가 없거나 보유 종목이 없으면 그리지 않고, 보유 내역은 어디에도 기록·저장되지 않는다. verify_by: node scripts/ci-day-cause-check.mjs
 - [x] QA-CARRYOVER-02: v60.59 종목 재무 한눈에: company-aliases가 이름으로 잇는 대만 회사(TSM→TSMC, ASX→ASE)는 tw-monthly-revenue.json의 최신 월·매출(억 대만달러)·전월 대비·1년 전 대비를 한 줄로, 없는 값은 빼고 쓴다. 이름이 이어지지 않는 종목은 줄이 없다. verify_by: node scripts/ci-tw-monthly-revenue-fixture.mjs
 - [x] QA-CARRYOVER-03: v60.59 blockedBy가 걸린 산출물(kr-fundamentals)은 신선도 원장에 생산된 사본(producedAt)이 없으면 요청하지 않고, 원장에 사본이 생기면 그대로 읽는다. verify_by: node scripts/ci-artifact-refresh-path-check.mjs
-- [ ] QA-CARRYOVER-04: v60.59 market-snapshot 시세의 전일값: 시간봉 대체 종가(previousCloseApproximate)는 전일값·등락률로 쓰지 않고, history가 기록하는 지수(코스피·코스닥·S&P 500·나스닥·나스닥100·다우·러셀2000)는 그 거래소 달력의 직전 세션 확정 종가로 채운다. 기록이 없는 지수(닛케이 등)는 비워 둔다. verify_by: node scripts/ci-market-snapshot-contract-check.mjs
-- [ ] QA-CARRYOVER-05: v60.59 providerCrossChecks.fx.latestProviderDate는 그 값이 관측된 날(sessionDate, 없으면 관측 시각의 날짜)이고 그 값을 이어 받은 행의 날짜가 아니다. verify_by: node scripts/ci-history-field-time-contract-check.mjs
+- [x] QA-CARRYOVER-04: v60.59 market-snapshot 시세의 전일값: 시간봉 대체 종가(previousCloseApproximate)는 전일값·등락률로 쓰지 않고, history가 기록하는 지수(코스피·코스닥·S&P 500·나스닥·나스닥100·다우·러셀2000)는 그 거래소 달력의 직전 세션 확정 종가로 채운다. 기록이 없는 지수(닛케이 등)는 비워 둔다. verify_by: node scripts/ci-market-snapshot-contract-check.mjs (확인 2026-12-06: ci-market-snapshot-contract-check의 previousCloseApproximate 사례 통과)
+- [x] QA-CARRYOVER-05: v60.59 providerCrossChecks.fx.latestProviderDate는 그 값이 관측된 날(sessionDate, 없으면 관측 시각의 날짜)이고 그 값을 이어 받은 행의 날짜가 아니다. verify_by: node scripts/ci-history-field-time-contract-check.mjs (확인 2026-12-06: ci-history-field-time-contract-check의 latestProviderDate 사례 통과)
 - [x] QA-CARRYOVER-06: v60.59 AI 시황·화면 읽기의 '…에 따르면'·'(CNBC)' 출처 귀속에서 발행사 이름을 빼고 'publisher-named' 경고만 남긴다. 읽기를 막지 않는다. verify_by: node scripts/ci-screen-reading-check.mjs
 - [x] QA-DAY-EXPLAIN-01: v60.59 오늘·시장 상태 이야기 면의 세션 줄 바로 아래 '촉매' 줄: 원장(market-day.json)이 그 세션 움직임에 링크로 잇고 자체 등급 major 이상이며 한국어 제목이 있는 헤드라인을 원장 materiality 순으로 최대 3개, 날짜와 함께 인용한다. 해당 없으면 줄이 없다. AI 사실 줄에도 같은 줄이 '촉매(…원인 단정 아님)'로 들어간다. verify_by: node scripts/ci-market-story-check.mjs
 - [x] QA-DAY-EXPLAIN-02: v60.59 엇갈림 규칙 4개(뜨거운 물가 발표+10년 -3bp 이하, S&P 500 -1% 이하+하이일드 +1bp 이하, 달러 -0.3% 이하+금 -1% 이하, WTI +2% 이상+에너지 업종 -0.5% 이하)는 두 수치가 같은 세션 날짜에 있을 때만 '엇갈림' AI 사실 줄을 낸다. 이유는 쓰지 않고 면에는 그리지 않는다. verify_by: node scripts/ci-market-story-check.mjs
@@ -334,7 +341,7 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 - [ ] QA-NEWS-FEED-02: v60.59 칩·토글은 aria-pressed 버튼이고 줄마다 이름 붙은 group이라 화살표 키로 이동한다(src/ui/behaviors/roving.js). 누른 칩은 다시 그려도 초점을 잃지 않는다. 휴대폰(480px 미만)에서 세 줄을 넘는 칩 줄은 옆으로 넘긴다. verify_by: manual browser review
 - [x] QA-NEWS-FEED-03: v60.59 카드의 사실 한 줄은 이미 추출된 사실과의 연결에서만 나온다: 같은 회사 발표 요약(event-briefs, 36시간 안, 수치 있으면 수치·없으면 보도) → 실적 달력 예상·실제 줄 → 시장 하루 원장의 종목·묶음 움직임(수치) → 다음 10거래일 안 실적 발표(일정). 연결이 없으면 줄이 없다(제목에서 만들지 않음). verify_by: node scripts/ci-news-ranking-check.mjs
 - [ ] QA-NEWS-FEED-04: v60.59 재무 공시에서 넘어온 종목은 그 종목 칩을 눌린 상태로 연다. 다음 일반 방문은 넘겨받아 눌린 칩만 푼다. 매크로·시장 상태의 '뉴스, 에너지/지정학/한국' 연결은 해당 주제·지역 칩을 눌린 상태로 연다. verify_by: manual browser review
-- [ ] QA-NEWS-FEED-05: v60.59 서버 뉴스 묶음은 80건(3등급 매체 최대 24건)이다. 첫 수집 뒤 data.json 크기(현재 약 330KB, news 약 66KB)와 번역 상한(회당 30건) 아래 titleKo 비율을 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs
+- [x] QA-NEWS-FEED-05: v60.59 서버 뉴스 묶음은 80건(3등급 매체 최대 24건)이다. 첫 수집 뒤 data.json 크기(현재 약 330KB, news 약 66KB)와 번역 상한(회당 30건) 아래 titleKo 비율을 확인한다. verify_by: node scripts/ci-news-ranking-check.mjs (대체됨 2026-12-06: 80건 묶음은 v60.63 주제 차선으로 바뀜)
 - [x] QA-PROVISIONAL-01: v60.59 history.json: 방금 끝난 미국 세션 D의 17:00 ET가 지났고 D의 정산 읽기가 아직 없으면 달러지수·WTI·브렌트·금·은은 16:00 ET 시간봉 종가를 D의 잠정 종가(observationRelation·valueBasis 'provisional-session-close', sessionDate D, 관측 17:00 ET)로 기록한다. 17:00 ET 전·정산이 이미 있는 경우·주말·휴장일 자기 날짜에는 쓰지 않고, 다섯 필드 밖은 손대지 않는다. verify_by: node scripts/ci-history-field-time-contract-check.mjs
 - [x] QA-PROVISIONAL-02: v60.59 잠정 종가는 첫 정산 읽기(전일 종가·일봉 백필)가 값과 관계를 함께 대체하고 잠정 값은 revisions에 남는다. 잠정 읽기는 확정 값을 고치지 않고, 다음 세션으로 이어지지 않으며, 정산이 기록된 뒤 오래된 전일 종가 읽기가 잠정 값을 되살리지 않는다(history-session 모형 H5·P1~P4, 변형 6개). verify_by: node scripts/ci-history-session-model-check.mjs
 - [x] QA-PROVISIONAL-03: v60.59 시장 원장 가격 사실: 마지막 종가가 잠정이면 provisional: true, 등급은 major 아래, 브리핑 가격 이야기는 수치 옆에 '(잠정)'. verify_by: node scripts/ci-esm-core-unit-check.mjs
@@ -526,7 +533,7 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 - [x] QA-NAV-BACK-SEARCH-01: 검색 창을 연 채 뒤로 가면 창이 닫히고 포커스가 새 화면 제목에 있다. verify_by: node scripts/ci-esm-core-unit-check.mjs
 - [x] QA-CHART-LAYER-RESET-01: 봉 데이터를 받지 못한 주기에서 이전 차트의 레이어 칩과 읽기 줄이 남지 않는다. verify_by: node scripts/ci-esm-core-unit-check.mjs
 - [x] QA-SHELF-OPENED-01: 서가는 연 글을 "열어 봄"으로 세고 "읽음"이라고 쓰지 않는다. verify_by: node scripts/ci-esm-core-unit-check.mjs
-- [ ] QA-SEARCH-IME-ESCAPE-01: 검색 칸에서 한글 조합 중 Escape는 조합 중인 글자만 취소하고 확정한 글자와 결과는 남는다(명령 검색, 스크리너 표에서 찾기). verify_by: node scripts/ci-esm-core-unit-check.mjs
+- [x] QA-SEARCH-IME-ESCAPE-01: 검색 칸에서 한글 조합 중 Escape는 조합 중인 글자만 취소하고 확정한 글자와 결과는 남는다(명령 검색, 스크리너 표에서 찾기). verify_by: node scripts/ci-esm-core-unit-check.mjs (확인 2026-12-06: ci-esm-core-unit-check의 조합 중 Escape 사례 통과)
 - [x] QA-PF-REFUSAL-FOCUS-01: 보유 종목 추가의 모든 거부(빈 티커, 수량, 단가, 모르는 티커, 원가 통화, 목표가)가 그 칸에 표시하고 포커스를 옮긴다. verify_by: node scripts/ci-esm-core-unit-check.mjs
 - [x] QA-DATA-RUN-CODE-GATES-01: architecture/qa-pipeline.json의 모든 게이트는 inputClass(data·code)를 선언한다(v60.50에 mixed 폐지). 데이터 실행(생산자의 push 전 검사 data-commit·--data-run, 데이터 전용 커밋의 축소 범위 CI)은 data 게이트만 돌리고 그 안의 code 섹션을 건너뛴다. 코드 push CI는 모든 게이트를 돌린다. 클래스 없이 등록된 게이트는 ci-qa-pipeline-contract-check가 거부한다. verify_by: node scripts/ci-qa-runner-behavior-check.mjs && node scripts/ci-qa-pipeline-contract-check.mjs
 - [x] QA-OPS-STATUS-NO-CODE-COPY-01: public-data/operations-status.json은 라우트 소유 목록(routes, reconciliation.routeCount)을 싣지 않는다. 발행 계약이 그 필드를 버린다. verify_by: node scripts/ci-operations-status-check.mjs
@@ -661,17 +668,17 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 
 ## v60.19 AI 수치 근거 대조 (2026-11-15)
 - 완료 18건: QA-AI-FIG-01, QA-AI-SEARCH-01, QA-AI-SEARCH-LIVE-01, QA-AI-RETRY-01, QA-AI-RETRY-LIVE-01, QA-CONS-OOQ-01, QA-SEC-1STANNUAL-01, QA-SHADOW-ID-01, QA-PF-FXLEG-01, QA-FED-RANGE-01, QA-CPI-DERIVED-01, QA-TIMELINE-WINDOW-01, QA-SIZE-WORD-01, QA-MATERIALITY-EXPLAINS-01, QA-OPS-DOC-01, QA-MOVE-SIZE-01, QA-VIX-RISK-01, QA-LEAN-01
-- [ ] QA-VIX-RISK-02: v60.19 다음 주간 stress-outcomes 갱신 뒤 public-data/stress-outcomes.json이 새 지문(stress-outcomes:aa7e90509d8d94d0)과 밴드별 risk를 싣고, 시장 상태 카드와 VIX 낙폭 줄이 기록 없음 대신 숫자를 보인다. verify_by: node scripts/ci-market-lean-validation-check.mjs (갱신된 산출물로)
+- [x] QA-VIX-RISK-02: v60.19 다음 주간 stress-outcomes 갱신 뒤 public-data/stress-outcomes.json이 새 지문(stress-outcomes:aa7e90509d8d94d0)과 밴드별 risk를 싣고, 시장 상태 카드와 VIX 낙폭 줄이 기록 없음 대신 숫자를 보인다. verify_by: node scripts/ci-market-lean-validation-check.mjs (갱신된 산출물로) (확인 2026-12-06: stress-outcomes.json에 fingerprint와 구간별 risk)
 - [ ] QA-LEAN-02: v60.19 research-backtest.yml을 실행한 뒤 market-lean-backtest 산출물과 validation-gates의 marketLean 판정을 검토하고, 승격할 때 public-data/market-lean-backtest.json과 model-validation-status.json을 같은 검토 변경으로 올린다. verify_by: node scripts/build-validation-gates.mjs --check
 
 ## v60.18 매크로 판정 다리 (v60.18) (2026-11-15)
 - 완료 15건: QA-MACRO-LEG-01, QA-LIVE-CHG-01, QA-MACRO-HELD-01, QA-HOME-STRIP-01, QA-THEME-BENCH-01, QA-THEME-BREAKWORD-01, QA-OUTCOME-STAMP-01, QA-GATES-OUTDIR-01, QA-EVIDENCE-STRENGTH-01, QA-VERDICT-DIR-01, QA-VERDICT-DIR-02, QA-VERDICT-VIX-01, QA-VERDICT-MODEL-01, QA-MARKETDAY-CUM-01, QA-VERDICT-WEEK-01
 - [ ] QA-LIVE-CHG-LIVE-01: v60.18 배포 뒤 첫 주말 배포본 홈 교차자산 줄 달러 지수 등락이 브리핑·market-snapshot.json 값과 같다. verify_by: 배포본 홈 #home-cross-assets [data-live-chg="DX-Y.NYB"]와 public-data/market-snapshot.json changePct 대조
 - [ ] QA-THEME-BENCH-LIVE-01: v60.18 push 뒤 첫 22:5xZ refresh-data 실행의 scenario-state.json: 미국 테마 행이 held(benchmark-lag)로 직전 단계를 유지하고, 23:2xZ 실행의 transitions에 그날 테마 단계 되돌림이 없다. verify_by: git show <22:5xZ·23:2xZ 커밋>:public-data/scenario-state.json 의 themes[].held 와 transitions 확인
-- [ ] QA-OUTCOME-STAMP-LIVE-01: v60.18 push 뒤 첫 refresh-data 일일 레인 실행이 scenario-outcomes.json(fingerprints, 테마 행 fingerprint, outcome 'excess')과 stress-outcomes.json(fingerprint)을 다시 쓰고, 테마 화면 과거 기록과 VIX 구간 표가 다시 보인다. verify_by: git log -1 -- public-data/scenario-outcomes.json public-data/stress-outcomes.json 와 두 파일의 fingerprint 필드 확인
+- [x] QA-OUTCOME-STAMP-LIVE-01: v60.18 push 뒤 첫 refresh-data 일일 레인 실행이 scenario-outcomes.json(fingerprints, 테마 행 fingerprint, outcome 'excess')과 stress-outcomes.json(fingerprint)을 다시 쓰고, 테마 화면 과거 기록과 VIX 구간 표가 다시 보인다. verify_by: git log -1 -- public-data/scenario-outcomes.json public-data/stress-outcomes.json 와 두 파일의 fingerprint 필드 확인 (확인 2026-12-06: scenario-outcomes.json에 fingerprints·excess)
 - [ ] QA-VERDICT-DIR-LIVE-01: v60.18 push 뒤 첫 refresh-data의 today-verdict.json heroLine이 그날 SOXX·S&P 500의 50일선 위치와 마지막 구간 방향(반등 중/재하락 중/멈춤)을 같은 단어로 쓴다. verify_by: git show <첫 refresh 커밋>:public-data/today-verdict.json 과 history.json SOXX·S&P 500 대조
-- [ ] QA-VERDICT-MODEL-LIVE-01: v60.18 push 뒤 첫 refresh-data의 today-verdict.json에 model이 있고 ci-metric-consistency-check가 STALE-MODEL 없이 통과한다. verify_by: git pull 뒤 node scripts/ci-metric-consistency-check.mjs
-- [ ] QA-MARKETDAY-CUM-LIVE-01: v60.18 push 뒤 첫 refresh-data의 market-day.json 가격 사실에 zWeek·weekCounts·sizedBy가 있고 rules 문구가 5거래일 다리를 말한다. verify_by: git show <첫 refresh 커밋>:public-data/market-day.json
+- [x] QA-VERDICT-MODEL-LIVE-01: v60.18 push 뒤 첫 refresh-data의 today-verdict.json에 model이 있고 ci-metric-consistency-check가 STALE-MODEL 없이 통과한다. verify_by: git pull 뒤 node scripts/ci-metric-consistency-check.mjs (확인 2026-12-06: 발행 today-verdict.json에 model, ci-metric-consistency-check 통과)
+- [x] QA-MARKETDAY-CUM-LIVE-01: v60.18 push 뒤 첫 refresh-data의 market-day.json 가격 사실에 zWeek·weekCounts·sizedBy가 있고 rules 문구가 5거래일 다리를 말한다. verify_by: git show <첫 refresh 커밋>:public-data/market-day.json (확인 2026-12-06: market-day.json에 zWeek·weekCounts·sizedBy)
 - [ ] QA-TEMP-BASIS-01: v60.18 push 뒤 도쿄 오전(00:00~06:00Z) refresh-data의 market-temperature.json 닛케이 asOf가 직전 산출물보다 과거가 아니다(그때는 retained에 nikkei). verify_by: git log -p public-data/market-temperature.json 의 markets.nikkei.asOf 연속 확인
 
 ## v60.06 레이어 스택 검토 수정 (2026-11-14)
@@ -768,13 +775,13 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 ## v59.45 파이프라인 의미 검토 통합 (2026-10-31)
 - 완료 1건: QA-PIPE-SEM-01
 - [ ] QA-OPS-ALERT-RECOVERY-01: push 뒤 Worker 배포 workflow가 실패 후 smoke 단계를 통과한 성공 두 번에만 운영 이슈를 닫고, jobs API 실패 실행은 이슈를 닫지 않는다. verify_by: GitHub Actions operations-alert 실행 로그와 열린 operations 이슈 상태 확인
-- [ ] QA-KR-WEIGHTS-RETAIN-01: push 뒤 event-briefs 실행에서 kr-index-weights.json이 KOSPI·KOSDAQ 두 시장을 모두 유지하고, 덜 읽힌 시장은 retained 표시와 함께 이전 값을 유지한다. verify_by: node -e "const j=require('./public-data/kr-index-weights.json');console.log(Object.keys(j.markets||{}))"
+- [x] QA-KR-WEIGHTS-RETAIN-01: push 뒤 event-briefs 실행에서 kr-index-weights.json이 KOSPI·KOSDAQ 두 시장을 모두 유지하고, 덜 읽힌 시장은 retained 표시와 함께 이전 값을 유지한다. verify_by: node -e "const j=require('./public-data/kr-index-weights.json');console.log(Object.keys(j.markets||{}))" (확인 2026-12-06: kr-index-weights.json markets에 KOSPI·KOSDAQ)
 - [ ] QA-EVENT-BRIEF-AMOUNT-01: push 뒤 첫 event-briefs 실행에서 매출 '예상 대비' -99%보다 낮은 비교가 하나도 남지 않는다(10/31 기준 DLR·ENTG·COHU·GEV·STX·V 등 8건). verify_by: node -e "const j=require('./public-data/event-briefs.json');console.log(JSON.stringify(j).match(/-99\.9|-100/g)?.length||0)"
 
 ## v59.42 뉴스 키워드 규칙 단일화 (2026-10-28)
 - [ ] QA-NEWS-RULE-01: 다음 refresh-data 뒤 라이브에서 브라우저 RSS 기사가 섞였을 때 오늘·브리핑·시장 뉴스 선별이 expect 스위트와 같은 규칙으로 움직이는지(복수형·한국어 조사 기사 포함, taxi·Surgery 같은 오탐 없음) 확인. verify_by: push 뒤 라이브 시장 뉴스 화면에서 window._allNewsItems의 RSS 기사(_serverBackstop 아님)를 window.scoreItem·classifyTopic으로 다시 매겨 expect 스위트 규칙과 비교, node scripts/ci-expect-output-check.mjs
 - [ ] QA-NEWS-LABEL-01: 뉴스 화면 출처 표시가 기사가 있을 때 '스냅샷'이 아니라 계약 상한(DELAYED, 지연)으로 나오는지. verify_by: 로컬/라이브 시장 뉴스 화면에서 window.AIO.getNewsSelectionAudit().marketNewsEligible > 0과 페이지 sourceKind DELAYED 확인
-- [ ] QA-NEWS-COV-01: push 뒤 첫 refresh-data에서 새 피드 5개가 healthy이고 묶음에 에너지·암호화폐·헬스케어·일본/중국/유럽 기사가 실리며 3등급이 12건 이하인지. verify_by: public-data/data.json meta.newsFeedHealth의 새 피드 status/kept/selected와 news[].tier·topic 집계
+- [x] QA-NEWS-COV-01: push 뒤 첫 refresh-data에서 새 피드 5개가 healthy이고 묶음에 에너지·암호화폐·헬스케어·일본/중국/유럽 기사가 실리며 3등급이 12건 이하인지. verify_by: public-data/data.json meta.newsFeedHealth의 새 피드 status/kept/selected와 news[].tier·topic 집계 (대체됨 2026-12-06: 3등급 12건 상한은 v60.59에서 24건으로 바뀜)
 - [ ] QA-VERIFY-62: event-briefs.yml의 첫 Actions 실행이 10/18 이후 무버 실적(META 10/21, MSFT·GOOGL 10/28, SK하이닉스·삼성전자 DART 잠정 실적)과 10/28 FOMC 성명·기자회견(녹취록이 있으면 녹취록(예비), 없으면 보도 기준)을 채우고, 글마다 costLedger에 비용이 남으며, 오늘 '주요 발표 요약'과 종목 화면에 보인다. verify_by: push 후 event-briefs.yml 실행 로그 + public-data/event-briefs.json의 briefs·costLedger·skippedFilings 확인 + node scripts/ci-event-briefs-check.mjs
 - [ ] QA-VERIFY-63: kr-index-weights.json이 한국장 마감 뒤(16:10 KST 이후) 채워지고, 세션 브리지 한국 고유 요인 줄과 직전 미국장 줄이 지수를 끈 종목과 같은 날 뉴스·텔레그램을 붙이며, 실적 달력의 미확정 대형주는 SEC 8-K 2.02로 이미 발표했는지 이유를 단다. verify_by: push 후 event-briefs.yml·refresh-screener.yml 실행 + public-data/kr-index-weights.json, public-data/earnings-calendar.json largeCapCoverage.recentlyReported·unconfirmedReasons 확인
 
@@ -817,7 +824,7 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 
 ## v58.79 v58.79 섹션 틀, 보조 문구 상한 게이트, 오늘·테마와 섹터 문구 정리 (2026-10-25) (2026-10-25)
 - 완료 18건: QA-FRAME-BUDGET-01, QA-FRAME-UNIT-01, QA-HOME-FRAME-01, QA-THEMES-FRAME-01, QA-BREADTH-SP500-01, QA-THEME-SPLIT-01, QA-MARKET-FRAME-01, QA-OTHER-FRAME-01, QA-RESEARCH-GRID-01, QA-THEME-BACKFILL-01, QA-THEME-BACKFILL-LIVE-01, QA-RESEARCH-LINKS-01, QA-CHART-DRAW-01, QA-CHART-DRAW-02, QA-CHART-REVIEW-01, QA-CHART-REVIEW-02, QA-CHART-REVIEW-03, QA-CHART-REVIEW-04
-- [ ] QA-BREADTH-SP500-LIVE-01: v58.79 push 뒤 첫 refresh-screener 실행에서 public-data/screener-breadth-history.json 최근 행의 fieldMeta.breadth50.universeScope가 sp500-members-not-official-index-breadth, eligible 480 이상이고, 시장 폭 화면 분모가 "S&P 500 N개 종목"으로 바뀌었는지 확인한다. verify_by: 라이브 확인(push 뒤 refresh-screener)
+- [x] QA-BREADTH-SP500-LIVE-01: v58.79 push 뒤 첫 refresh-screener 실행에서 public-data/screener-breadth-history.json 최근 행의 fieldMeta.breadth50.universeScope가 sp500-members-not-official-index-breadth, eligible 480 이상이고, 시장 폭 화면 분모가 "S&P 500 N개 종목"으로 바뀌었는지 확인한다. verify_by: 라이브 확인(push 뒤 refresh-screener) (대체됨 2026-12-06: screener-breadth-history.json은 없어지고 screener.breadthHistory·history.json이 대신함)
 
 ## v58.78 v58.78 오늘 지수 띠, S&P 500 지도 색, 사이드바 검색 제거, 거시 머리 (2026-10-25) (2026-10-25)
 - 완료 6건: QA-SECTOR-MAP-SHADE-01, QA-HOME-INDEX-STRIP-01, QA-RRG-LABELS-01, QA-THEME-TABLE-02, QA-THEME-RANK-02, QA-THEME-2W-LIVE-01
@@ -1223,7 +1230,7 @@ v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목
 - 완료 22건: QA-CRED-01, QA-CRED-02, QA-CRED-03, QA-CRED-04, QA-CRED-05, QA-CRED-08, QA-CRED-18, QA-CRED-19, QA-CRED-21, QA-CRED-20, QA-CRED-30, QA-CRED-31, QA-CRED-33, QA-CRED-32, QA-CRED-22, QA-CRED-23, QA-CRED-25, QA-CRED-26, QA-CRED-27, QA-CRED-29, QA-CRED-15, QA-CRED-07, QA-VERIFY-28, QA-CRED-14, QA-DATA-29
 - [ ] QA-CRED-14: **`/relay`와 데이터 프록시의 실효 방어는 라이브에서 아직 검증되지 않았고, 위조 클라이언트 위험은 남아 있다.** Origin 강제는 비브라우저 클라이언트가 헤더를 위조하면 통과하고, `AIO_APP_TOKEN` 값은 공개 클라이언트 JS에 상수가 있으며(`_aioAppToken`), 레이트리밋 바인딩은 **로케이션별**이라 전역 상한이 아니다. 따라서 위조 클라이언트는 `/relay`로 운영자 FRED/BOK/KOSIS 쿼터를 하루 `RELAY_DAILY_CAP`(기본 2000)까지 소진시킬 수 있고, 일반 프록시에는 일일 캡이 아예 없다. 또한 대시보드 스크린샷 기준으로 라이브 `aio-proxy`는 **커밋 `6ef2561d`(2026-08-29)** 를 실행 중이고 `AIO_APP_TOKEN`·`RELAY_DAILY_CAP`·relay 키가 아직 없으며, 배포된 코드에 `/relay` 자체가 없다. verify_by: `deploy-ai-proxy.yml` 재배포 후 (a) `/health`가 `relay.appTokenRequired===true`·`relay.configured.fred===true`를 보고하고 `AIO_APP_REVISION`이 v56인지, (b) 위조 Origin + 무토큰 요청이 403/429로 막히는지, (c) `RELAY_RATE_LIMITER` 계열 429가 Workers Logs에 실제로 나타나는지
 - [ ] QA-CRED-24: **`provider === 'POST'/'POSTPOST'` 경로에 같은 계열의 불일치가 남아 있다.** 이 분기는 스케줄을 보지 않고 무조건 `AFTER_HOURS`를 반환하는데, 품질 매퍼가 그 라벨을 24h로 제한한다. 실측된 실패 경로는 아니었으므로 관측 없이 바꾸지 않았다. verify_by: 이 분기를 타는 실제 피드가 관측되면(스냅샷 status의 `errors`에 `AFTER_HOURS`가 등장) 세션 스케줄과 정합화하고 `ci-market-snapshot-contract-check.mjs`에 힌트 `POST` 케이스를 추가
-- [ ] QA-CRED-16: **같은 데이터의 캐시 TTL이 세 곳에서 독립적으로 선언돼 있다.** `sw.js` 데이터 900s(FRED 포함), `cloudflare-worker-proxy.js` 일반 프록시 FRED 3600s, `/relay` 제공자별 3600s, `worker/data-plane.js` `/quotes` 30s+SWR120 — 서로를 교차 검증하는 코드가 없어 같은 시리즈가 SW에서 15분, 엣지에서 1시간까지 다르게 노후될 수 있다. 또한 `/relay` 응답은 `Cache-Control: public, max-age=3600`이므로 **운영자 키를 교체해도 엣지/브라우저 캐시가 최대 1시간 옛 페이로드를 계속 준다**. verify_by: 캐시 TTL 단일 선언 원천 도입 시 `ci-service-worker-cache-policy-check.mjs` + `ci-worker-relay-check.mjs`, 또는 런북에 "키 교체 후 1시간 대기 또는 URL 파라미터 변경" 절차 명시
+- [x] QA-CRED-16: 캐시 수명은 층마다 따로 선언되지만 같은 자원 종류에서 어긋나지 않는다(2026-12-06 측정: 뉴스 1,800초 일치, 서비스 워커는 프록시 응답과 빠른 시세를 저장하지 않음, 옛 FRED 1시간 층과 /relay는 없어짐). 층별 값은 ci-service-worker-cache-policy-check의 cache-lifetimes 절 표와 대조된다. verify_by: node scripts/ci-service-worker-cache-policy-check.mjs
 - [ ] QA-CRED-17: **알림 공백과 죽었을 가능성이 있는 감사.** (a) `operations-alert.yml`은 `workflow_run` 이벤트로 동작하는데 `ensure-live-convergence.mjs`가 기본 `GITHUB_TOKEN`으로 디스패치한 CI/Pages 실행은 `workflow_run`을 발생시키지 않으므로, **봇이 스스로 만든 실행의 실패는 아무에게도 알려지지 않는다**. (b) `AIO.getShellAssetIntegrityAudit`(`js/aio-core.js:10576`)이 `sw.js`에서 `/SHELL_ASSETS\s*=\s*\[/`로 배열을 찾는데 이는 `CRITICAL_SHELL_ASSETS`의 **부분 문자열 우연**으로만 일치한다 — 이름을 바꾸면 감사가 조용히 `SHELL_ASSETS 패턴 미발견`이 되고, 게다가 이 함수를 호출하는 곳을 찾지 못했다(dead code 가능성). verify_by: (a) `ci-workflow-compaction-check.mjs` + 알림 경로에 디스패치 실행 포함 여부 확인, (b) `js/aio-core.js`의 호출부 존재 여부와 정규식이 실제 식별자를 요구하도록 고친 뒤 `ci-runtime-contract-check.mjs`
 - [ ] QA-CRED-06: operator CI secrets `TWELVE_DATA_API_KEY`·`FINNHUB_API_KEY` (used only by producers in Actions: `refresh-data.yml` 2차 시세 폴백, `refresh-screener.yml` 어닝 캘린더) must exist; the personal-key UI is retired, so these secrets are the only key path. 없으면 두 레인이 조용히 비므로 존재를 확인한다. verify_by: `ci-operator-secrets-contract-check.mjs` + 운영자 시크릿 목록 대조(`_context/OPERATOR-RUNBOOK.md` §1)
 

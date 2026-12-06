@@ -293,8 +293,8 @@ export function estimateSeenBeforeReport(estimate, publishedAt) {
   return preReportSeenAt({ estimateLastSeenAt: estimate?.seenBeforeReportAt }, publishedAt);
 }
 // ---- cost ------------------------------------------------------------------------------------------------------------
-// The shared Worker's rate card (worker/openai-budget.mjs): input $0.1375/M, output $0.55/M, $0.011 per search call.
-export const AI_RATE_CARD = Object.freeze({ inputUsdPerToken: 0.1375e-6, outputUsdPerToken: 0.55e-6, searchUsdPerCall: 0.011 });
+// The shared Worker's rate card (worker/ai-budget.mjs, Claude Haiku 5.5): input $0.10/M, output $0.50/M, $0.01 per search call.
+export const AI_RATE_CARD = Object.freeze({ inputUsdPerToken: 0.1e-6, outputUsdPerToken: 0.5e-6, searchUsdPerCall: 0.01 });
 export function estimateAiCostUsd({ inputTokens = 0, outputTokens = 0, searchCalls = 0 } = {}) {
   const usd = inputTokens * AI_RATE_CARD.inputUsdPerToken + outputTokens * AI_RATE_CARD.outputUsdPerToken + searchCalls * AI_RATE_CARD.searchUsdPerCall;
   return Math.round(usd * 1e5) / 1e5;

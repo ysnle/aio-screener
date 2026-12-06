@@ -3,12 +3,13 @@
 // the chat states is the one the screen draws for the same bars. Pure functions, no DOM.
 import { buildPriceLevels } from './price-levels.js';
 import { rangeExtremesOf } from './definitions.js';
+import { subjectReads } from './chart-subject.js';
 import { setupFacts, setupLifecycle, breakoutChecklist, timeframeAlignment, pastBreakouts, pastBreakoutsText } from './setup-coach.js';
 
 /** The level map with the chart's own pivot and contraction low, so the table and the drawn pivot agree. */
 export function chartLevelMap(analysis) {
   if (!analysis?.available) return { available: false, reason: 'no-analysis' };
-  return buildPriceLevels(analysis.bars, { pivot: analysis.pivot, contractionLow: analysis.vcp?.contractions?.at(-1)?.low ?? null });
+  return buildPriceLevels(analysis.bars, { pivot: analysis.pivot, contractionLow: analysis.vcp?.contractions?.at(-1)?.low ?? null, pattern: subjectReads(analysis.subject).setup });
 }
 
 /** The level map as plain data for a reader that is not the chart (null when the map is unavailable). */

@@ -3,12 +3,12 @@
 // every check line carries exactly the state word and figure derivePortfolioChecks returns, the 실질 분산 line the
 // criterion portfolioSpread returns, and the top-3 line the exposure panel's model; without consent nothing is sent. A
 // formatter that recomputes the single-holding tier with >= (the 25% line read as over it) must fail the property.
+import { readFileSync } from 'node:fs';
 import { forAll, gen, report } from '../lib/property.mjs';
-import { derivePortfolioSurface } from '../../src/domain/portfolio/surface.js';
+import { readPortfolioSurface, portfolioAiRows } from '../../src/data/selectors/portfolio-surface.js';
 import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD } from '../../src/domain/portfolio/checks.js';
 import { portfolioSpread, criterionStateWord } from '../../src/domain/portfolio/spread.js';
 import { baseValueRows, deriveExposurePanel, exposurePanelInput } from '../../src/domain/portfolio/exposure-panel.js';
-import { portfolioRowsForAI } from '../../src/domain/portfolio/portfolio-read.js';
 import { portfolioCheckLines, portfolioCheckModel, portfolioCheckBlock, PORTFOLIO_CHECK_MAX_CHARS } from '../../src/ai/context/portfolio-check-lines.js';
 import { personalTurn } from '../../src/ai/context/personal-turn.js';
 import { portfolioRowsLine } from '../../src/ai/context/portfolio-rows.js';
@@ -36,16 +36,19 @@ const portfolio = (r, size = 1) => {
   return { kind, base: r.pick(['USD', 'KRW']), fx, positions, sp500: kind === 'tracker' && r.next() < 0.7 ? SP500 : null };
 };
 
+// D3 (v60.88): the page holds only what the app holds before the 포트폴리오 screen renders: the stored holdings in the
+// portfolio slice (AIO_ARCH), the screener rows and the market history with its USD/KRW close. No screen hand-off.
 function screen(p, { consented = true } = {}) {
   const state = { readState: 'ready', baseCurrency: p.base, cashKnown: true, holdings: p.positions.map((x) => ({ ...x })), cashBalances: [] };
-  const surface = derivePortfolioSurface({ state, now: NOW, cashFx: p.fx });
+  const history = p.fx ? [{ date: '2026-11-26', spx: 6000, usdkrw: p.fx.rate }, { date: p.fx.date, spx: 6010, usdkrw: p.fx.rate }] : [];
   const root = {
-    SCREENER_DB: SCREENER, _aioGetCanonicalScreenerRows: () => SCREENER,
+    SCREENER_DB: SCREENER, _aioGetCanonicalScreenerRows: () => SCREENER, _aioHistory: history,
+    AIO_ARCH: { getState: (path) => (path === 'portfolio' ? state : null) },
     getPortfolioData: () => p.positions.map((x) => ({ ticker: x.symbol })),
-    _aioPortfolioAiRows: () => portfolioRowsForAI(surface, {}),
-    _aioPortfolioScreenFacts: () => ({ surface, sp500: p.sp500, read: null }),
     AIO: { hasPortfolioAIConsent: () => consented, portfolioRowsLine: (r) => portfolioRowsLine(r) }
   };
+  // The surface the 포트폴리오 screen renders from (its render calls readPortfolioSurface with its store).
+  const surface = readPortfolioSurface({ root, now: NOW }).surface;
   return { surface, root };
 }
 
@@ -61,7 +64,7 @@ function expected(p) {
 
 const linesMatchScreen = (format) => (p) => {
   const want = expected(p);
-  const lines = format(portfolioCheckModel(want.root));
+  const lines = format(portfolioCheckModel(want.root, { now: NOW, sp500: p.sp500 }));
   const text = lines.join('\n');
   if (/undefined|NaN|Infinity|null/.test(text)) return `prints a missing value: ${text.slice(0, 200)}`;
   if (want.checks.status !== 'current') {
@@ -112,9 +115,33 @@ export default async function run({ fail }) {
     forAll('holdings facts go only with consent; the empty note names the checks', portfolio, consentOnly, { runs: 200 })
   ];
   if (!forAll('[variant tier recomputed with >=]', portfolio, linesMatchScreen(brokenTier), { runs: 300 })) results.push('variant brokenTier (tier recomputed with >=) not caught');
-  // A reader with holdings whose 포트폴리오 screen has not computed yet is told so, not given the rows alone as checks.
-  const bare = screen({ positions: [{ symbol: 'NVDA', sector: 'Technology', shares: 1, price: 100 }], base: 'USD', fx: null }).root;
-  delete bare._aioPortfolioScreenFacts;
-  if (portfolioCheckModel(bare) !== null || !portfolioCheckBlock(bare).includes('포트폴리오 화면이 아직 계산되지 않아')) results.push('v60.79 a missing screen computation is not said');
+  // D3 (v60.88): stored holdings and a 포트폴리오 screen that never rendered this session — the chat still has the checks,
+  // the same ones the screen's 점검 card computes. (v60.79 answered "포트폴리오 화면이 아직 계산되지 않아" here.)
+  const book = { positions: [{ symbol: 'NVDA', sector: 'Technology', shares: 30, price: 100 }, { symbol: 'MSFT', sector: 'Technology', shares: 10, price: 100 }], base: 'USD', fx: null, sp500: null };
+  const cold = screen(book).root;
+  const coldBlock = portfolioCheckBlock(cold, { now: NOW });
+  const coldChecks = derivePortfolioChecks({ surface: readPortfolioSurface({ root: cold, now: NOW }).surface, ...checkLookups(SCREENER, () => null) });
+  const single = coldChecks.checks?.find((check) => check.id === 'single-holding');
+  if (coldChecks.status !== 'current' || !single || !coldBlock.includes(`- ${single.label}: ${CHECK_STATE_WORD[single.status]}`) || /아직 계산되지 않아|읽지 못해/.test(coldBlock)) {
+    results.push(`D3 stored holdings before the 포트폴리오 screen renders give no checks: ${coldBlock.slice(0, 240)}`);
+  }
+  // QA-PF-CHAT-ROWS-01: the holdings line beside the checks, with the screen never rendered, carries every holding's weight
+  // and return — the rows the screen's AI reading sends from the same surface (portfolioAiRows). It used to wait for a
+  // screen hand-off and send bare tickers until then.
+  const costed = { ...book, positions: [{ symbol: 'NVDA', shares: 30, price: 100, avgCost: 80 }, { symbol: 'MSFT', shares: 10, price: 100, avgCost: 125 }, { symbol: '005930.KS', shares: 5, price: 70000, avgCost: 56000 }], base: 'USD', fx: { rate: 1400, date: '2026-11-27' } };
+  const coldRows = screen(costed).root;
+  const rowsLine = portfolioRowsLine(coldRows, { now: NOW });
+  const wantRows = portfolioAiRows(coldRows, readPortfolioSurface({ root: coldRows, now: NOW }).surface);
+  const missingRow = wantRows.rows.length !== costed.positions.length ? 'surface rows' : wantRows.rows.find((row) => row.allocationPct == null || row.returnPct == null
+    || !rowsLine.includes(`${row.ticker}(${row.sector}, 비중 ${row.allocationPct}%, 수익률 ${row.returnPct >= 0 ? '+' : ''}${row.returnPct}%)`))?.ticker;
+  if (!wantRows.available || missingRow || !rowsLine.includes(`[기준 통화 ${wantRows.baseCurrency}, 평가 기준일 ${wantRows.asOf || '미확인'}, 비중은 현금 포함 총자산 대비`)) results.push(`QA-PF-CHAT-ROWS-01 holdings line before the screen renders lacks weight/return (${missingRow || 'basis'}): ${rowsLine.slice(0, 240)}`);
+  // Holdings that are not readable yet (locked vault, slice still loading) are said so, never checked from nothing.
+  const locked = screen(book).root;
+  locked.AIO_ARCH = { getState: () => ({ readState: 'locked', holdings: [] }) };
+  if (portfolioCheckModel(locked, { now: NOW }) !== null || !portfolioCheckBlock(locked, { now: NOW }).includes('읽지 못해')) results.push('D3 unreadable holdings are not said');
+  // One owner: the screen renders from the data-layer surface and leaves no hand-off for the chat to wait on.
+  const page = readFileSync(new URL('../../src/ui/pages/portfolio.js', import.meta.url), 'utf8');
+  if (!/readPortfolioSurface\(\{ root, store, request: true \}\)/.test(page) || /_aioPortfolioScreenFacts|function screenerRowsBySymbol|function screenerCloseOf/.test(page)) results.push('D3 the 포트폴리오 screen builds its surface outside data/selectors/portfolio-surface.js');
+  if (/_aioPortfolioAiRows/.test(page + readFileSync(new URL('../../src/ui/components/portfolio-read.js', import.meta.url), 'utf8'))) results.push('QA-PF-CHAT-ROWS-01 the screen still hands its AI rows over on the window');
   report(fail, results);
 }

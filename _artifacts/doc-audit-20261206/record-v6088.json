@@ -1,0 +1,10 @@
+{
+  "version": "v60.88",
+  "date": "2026-12-06",
+  "changelog": [
+    "**규칙 원장 정리:** 검사 이름이 없던 규칙 380건을 코드에 대어 분류하고(대상 소멸 47, 이미 검사됨 147, 검사 가능 114, 판단 72), 확인된 137건의 본문을 지웠다. 번호는 원칙마다 `본문 삭제 번호(...)` 줄에 남고 `scripts/lib/rule-ids.mjs`가 그 줄을 정의된 번호로 읽는다. RULES.md 225,727 → 203,195 B. 분류표는 `_artifacts/doc-audit-20261206/rules-without-gate-classification.tsv`.",
+    "**글에서 검사로 옮긴 규칙 5건:** R260 한 런타임 스크립트 안 중복 함수 선언(`ci-structural-check`), R52 외부 스크립트의 integrity·crossorigin(`ci-csp-meta-check`), R168·R47 접두사 속성 짝·자기 참조 변수·인라인 hover(`ci-design-token-ratchet-check`), R15 변동률을 `|| 0`으로 채우는 읽기(`ci-shared-primitive-ratchet-check`의 changeOrZero, 기준 0).",
+    "**한국 줄 방향 판정:** S&P 500 변동이 없을 때 0으로 채워 코스피 보합을 '미국과 같은 방향'으로 읽던 비교를 값이 있을 때만 하도록 고쳤다. AI 공급망 막대 눈금도 없는 한 달 수익률을 0으로 채우지 않는다."
+  ],
+  "note": "규칙 원장에서 검사가 대신하거나 대상이 사라진 본문 137건 삭제, 규칙 5건을 검사로 전환"
+}

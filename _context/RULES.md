@@ -3,7 +3,7 @@ verified_by: local source review + ledger structure gates (ci-ledger-integrity, 
 last_verified: 2026-11-24
 confidence: medium
 # 규칙 원장 — 원칙 18개(C1~C18)와 그 아래 R 규칙 (2026-10-31 v59.48 재구성)
-# 2026-11-30 기준 R 규칙 749건(R1~R754, 비활성 Retired/Superseded 47건), 빈 번호 5건은 _context/rule-gap-manifest.json. 원장은 열려 있다: record-fix가 entry에 r가 있을 때 새 R을 붙이지만, 새 결함은 먼저 원칙의 게이트에 케이스를 더한다(수신함 절). 각 규칙은 `## R<n>.` 헤딩 + 원칙이 말하지 않는 요구 한 줄 + 게이트·퇴역 줄만 남긴다.
+# 2026-12-06 기준 본문이 있는 R 규칙 603건(R1~R754, 비활성 Retired/Superseded 48건), 본문을 지우고 번호만 남긴 규칙 146건(검사가 대신함 101, 대상 소멸 45), 빈 번호 5건은 _context/rule-gap-manifest.json. 원장은 열려 있다: record-fix가 entry에 r가 있을 때 새 R을 붙이지만, 새 결함은 먼저 원칙의 게이트에 케이스를 더한다(수신함 절). 각 규칙은 `## R<n>.` 헤딩 + 원칙이 말하지 않는 요구 한 줄 + 게이트·퇴역 줄만 남긴다.
 # 축약 전 전문(규칙 본문·v48 레거시 체크리스트·P31~P60 블록·validate-edit.sh 훅 표)은 git 46bad2f6 의 _context/RULES.md 에 있다. R 번호는 재번호 없이 전량 보존.
 ---
 
@@ -139,28 +139,28 @@ confidence: medium
 
 ## 핵심 규칙 색인 — 원칙 C1~C18 (먼저 읽기)
 
-각 원칙은 불변식 하나와 그것을 실행하는 게이트를 가진다. 규칙(R)은 그 불변식을 어긴 사례에서 나온 구체 요구이고, 원칙 본문에는 원칙이 말하지 않는 요구 한 줄과 게이트·퇴역 줄만 남긴다. `**Retired**`/`**Superseded by**` 줄이 있는 규칙은 살아 있지 않다. 축약 전 전문은 frontmatter의 커밋에 있다.
+각 원칙은 불변식 하나와 그것을 실행하는 게이트를 가진다. 규칙(R)은 그 불변식을 어긴 사례에서 나온 구체 요구이고, 원칙 본문에는 원칙이 말하지 않는 요구 한 줄과 게이트·퇴역 줄만 남긴다. `**Retired**`/`**Superseded by**` 줄이 있는 규칙은 살아 있지 않다. `본문 삭제 번호(...)` 줄의 번호는 검사가 그 요구를 실패로 잡거나 대상이 코드에서 사라져 본문을 지운 규칙이다(2026-12-06, 전문은 git 1e11c0912). 번호는 다시 쓰지 않는다. 축약 전 전문은 frontmatter의 커밋에 있다.
 
 | 원칙 | 불변식 (한 줄) | 정본 | 게이트 | 규칙 수 |
 |---|---|---|---|---|
-| C1 기록·버전·원장은 스크립트가 쓴다 | 버전 표면·결함 기록·규칙 번호는 손으로 맞추지 않는다. | R618 | `ci-version-check` 외 4 | 16 (비활성 2) |
-| C2 작업 공간 사실은 생성되고, 도구는 정본 하나에서 나온다 | 변하는 작업 공간 사실은 생성된 `CURRENT-STATE.md`에서만 읽고, 큰 원장은 검색 전용이다. | R520 | `ci-knowledge-lint-check` 외 3 | 19 (비활성 0) |
-| C3 검증은 실제 결과를 증명한다 | 게이트 PASS는 의미 검토가 아니다. | R219 | `ci-pipeline-semantics-check` 외 3 | 64 (비활성 1) |
-| C4 한 의미에는 한 구현 | 같은 의미의 함수·전역·집합은 한 곳에서만 구현하고 나머지는 그것을 읽는다. | R619 | `ci-structural-check` 외 4 | 42 (비활성 0) |
-| C5 화면은 라우트가 소유한다 | 사용자 화면은 9화면 정보구조(v59.64 기술적 분석 추가)(`architecture/route-owners.json`)이고, 각 화면의 마운트·데이터 적재·타이머·리스너·입력 처리는 그 라우트의 owner 하나가 가진다. | R704 | `ci-architecture-contract-check` 외 4 | 50 (비활성 1) |
-| C6 표시는 기기에 적응하고 접근성을 지킨다 | 데스크톱·휴대폰·아이패드는 같은 라우트·데이터를 쓰고 레이아웃만 적응한다. | R669 | `ci-accessibility-matrix-check` 외 3 | 23 (비활성 4) |
-| C7 읽는 문장은 관측과 근거만 말한다 | 화면 문장은 측정한 조건과 그 근거를 말하고, 등급·검증 안 된 합산·행동 지시·근거 없는 확률·내부 코드·개발자 마커를 쓰지 않는다. | R697 | `ci-rendered-copy-lint-check` 외 2 | 14 (비활성 1) |
-| C8 결측은 값이 아니다 | 없는 관측은 0도, 중립값도, 조건 충족도 아니다. | R628 | `ci-esm-core-unit-check` 외 3 | 22 (비활성 0) |
-| C9 현재성은 관측 시각과 달력에서 나온다 | 사건·관측·수집·발행 시각은 서로 대신하지 않는다. | R671 | `ci-data-refresh-audit` 외 4 | 57 (비활성 4) |
-| C10 한 지표에는 한 원천과 한 표시 owner | 같은 지표·라벨·임계값은 하나의 selector·상수·resolver에서 읽고, 여러 화면·미러·AI 문맥은 그 값을 공유한다. | R301 | `ci-domain-parity-check` 외 3 | 45 (비활성 1) |
-| C11 판단은 근거 게이트와 검증된 방법을 거친다 | 파생 결론은 필수 입력의 의미·기준일·coverage가 갖춰질 때만 보인다. | R340 | `ci-crash-replay-check` 외 4 | 39 (비활성 0) |
-| C12 종목과 공시는 정확한 등록으로만 식별한다 | 종목은 정확한 등록(심볼·발행사·주식 종류) 일치로만 해석하고 추측하지 않는다. | R663 | `ci-sec-runtime-projection-check` 외 4 | 27 (비활성 1) |
-| C13 생산자는 수집→산출물→소비→감사를 닫는다 | 데이터는 GitHub Actions 생산자만 만들고 클라이언트는 발행된 산출물만 읽는다. | R217 | `ci-data-pipeline-contract-check` 외 4 | 53 (비활성 1) |
-| C14 뉴스와 외부 정성 자료는 출처를 지닌 참고 입력이다 | 뉴스·텔레그램·북마크·사용자 제공 자료는 출처·관측 시각·원본 식별을 보존한 참고(REFERENCE) 입력이고, 현재 수치로 승격하지 않는다. | R510 | `ci-expect-output-check` 외 3 | 31 (비활성 0) |
-| C15 지식·학습 자료는 구조와 의미를 따로 인증한다 | 학습·지식 corpus는 구조적 완성과 의미 인증을 다른 상태로 둔다. | R524 | `ci-knowledge-corpus-check` 외 4 | 30 (비활성 0) |
-| C16 AI는 공용 Worker 한 경로와 근거 계약을 쓴다 | 모든 AI는 공용 Worker 한 경로(웹검색 포함 월 $20 예산)를 함께 쓴다. | R681 | `ci-ai-intelligence-contract-check` 외 3 | 103 (비활성 6) |
-| C17 운영·배포·보안은 증거로 닫힌 쪽에 선다 | 배포는 정확한 CI 증거(SHA)와 롤백 대상이 있어야 하고, 운영 상태는 주장하는 능력의 실제 증거에서 파생하며, 알림은 증거를 남기고 닫힌 쪽으로 실패한다. | R652 | `ci-cloudflare-deployment-contract-check` 외 3 | 71 (비활성 5) |
-| C18 퇴역한 기능은 흔적 없이 걷어낸다 | 퇴역 기능은 inert stub로 남기지 않고 라우트·writer·타이머·리스너·공개 산출물까지 수직으로 제거한다. | R341 | `ci-architecture-contract-check` 외 1 | 23 (비활성 19) |
+| C1 기록·버전·원장은 스크립트가 쓴다 | 버전 표면·결함 기록·규칙 번호는 손으로 맞추지 않는다. | R618 | `ci-version-check` 외 4 | 14 (비활성 2, 본문 삭제 2) |
+| C2 작업 공간 사실은 생성되고, 도구는 정본 하나에서 나온다 | 변하는 작업 공간 사실은 생성된 `CURRENT-STATE.md`에서만 읽고, 큰 원장은 검색 전용이다. | R520 | `ci-knowledge-lint-check` 외 3 | 14 (비활성 2, 본문 삭제 5) |
+| C3 검증은 실제 결과를 증명한다 | 게이트 PASS는 의미 검토가 아니다. | R219 | `ci-pipeline-semantics-check` 외 3 | 59 (비활성 1, 본문 삭제 5) |
+| C4 한 의미에는 한 구현 | 같은 의미의 함수·전역·집합은 한 곳에서만 구현하고 나머지는 그것을 읽는다. | R619 | `ci-structural-check` 외 4 | 32 (비활성 0, 본문 삭제 9) |
+| C5 화면은 라우트가 소유한다 | 사용자 화면은 9화면 정보구조(v59.64 기술적 분석 추가)(`architecture/route-owners.json`)이고, 각 화면의 마운트·데이터 적재·타이머·리스너·입력 처리는 그 라우트의 owner 하나가 가진다. | R704 | `ci-architecture-contract-check` 외 4 | 44 (비활성 1, 본문 삭제 6) |
+| C6 표시는 기기에 적응하고 접근성을 지킨다 | 데스크톱·휴대폰·아이패드는 같은 라우트·데이터를 쓰고 레이아웃만 적응한다. | R669 | `ci-accessibility-matrix-check` 외 3 | 20 (비활성 4, 본문 삭제 3) |
+| C7 읽는 문장은 관측과 근거만 말한다 | 화면 문장은 측정한 조건과 그 근거를 말하고, 등급·검증 안 된 합산·행동 지시·근거 없는 확률·내부 코드·개발자 마커를 쓰지 않는다. | R697 | `ci-rendered-copy-lint-check` 외 2 | 11 (비활성 1, 본문 삭제 3) |
+| C8 결측은 값이 아니다 | 없는 관측은 0도, 중립값도, 조건 충족도 아니다. | R628 | `ci-esm-core-unit-check` 외 3 | 20 (비활성 0, 본문 삭제 2) |
+| C9 현재성은 관측 시각과 달력에서 나온다 | 사건·관측·수집·발행 시각은 서로 대신하지 않는다. | R671 | `ci-data-refresh-audit` 외 4 | 50 (비활성 4, 본문 삭제 7) |
+| C10 한 지표에는 한 원천과 한 표시 owner | 같은 지표·라벨·임계값은 하나의 selector·상수·resolver에서 읽고, 여러 화면·미러·AI 문맥은 그 값을 공유한다. | R301 | `ci-domain-parity-check` 외 3 | 37 (비활성 1, 본문 삭제 8) |
+| C11 판단은 근거 게이트와 검증된 방법을 거친다 | 파생 결론은 필수 입력의 의미·기준일·coverage가 갖춰질 때만 보인다. | R340 | `ci-crash-replay-check` 외 4 | 30 (비활성 0, 본문 삭제 9) |
+| C12 종목과 공시는 정확한 등록으로만 식별한다 | 종목은 정확한 등록(심볼·발행사·주식 종류) 일치로만 해석하고 추측하지 않는다. | R663 | `ci-sec-runtime-projection-check` 외 4 | 24 (비활성 1, 본문 삭제 3) |
+| C13 생산자는 수집→산출물→소비→감사를 닫는다 | 데이터는 GitHub Actions 생산자만 만들고 클라이언트는 발행된 산출물만 읽는다. | R217 | `ci-data-pipeline-contract-check` 외 4 | 47 (비활성 1, 본문 삭제 6) |
+| C14 뉴스와 외부 정성 자료는 출처를 지닌 참고 입력이다 | 뉴스·텔레그램·북마크·사용자 제공 자료는 출처·관측 시각·원본 식별을 보존한 참고(REFERENCE) 입력이고, 현재 수치로 승격하지 않는다. | R510 | `ci-expect-output-check` 외 3 | 26 (비활성 0, 본문 삭제 5) |
+| C15 지식·학습 자료는 구조와 의미를 따로 인증한다 | 학습·지식 corpus는 구조적 완성과 의미 인증을 다른 상태로 둔다. | R524 | `ci-knowledge-corpus-check` 외 4 | 28 (비활성 0, 본문 삭제 2) |
+| C16 AI는 공용 Worker 한 경로와 근거 계약을 쓴다 | 모든 AI는 공용 Worker 한 경로(웹검색 포함 월 $20 예산)를 함께 쓴다. | R681 | `ci-ai-intelligence-contract-check` 외 3 | 59 (비활성 6, 본문 삭제 44) |
+| C17 운영·배포·보안은 증거로 닫힌 쪽에 선다 | 배포는 정확한 CI 증거(SHA)와 롤백 대상이 있어야 하고, 운영 상태는 주장하는 능력의 실제 증거에서 파생하며, 알림은 증거를 남기고 닫힌 쪽으로 실패한다. | R652 | `ci-cloudflare-deployment-contract-check` 외 3 | 58 (비활성 5, 본문 삭제 13) |
+| C18 퇴역한 기능은 흔적 없이 걷어낸다 | 퇴역 기능은 inert stub로 남기지 않고 라우트·writer·타이머·리스너·공개 산출물까지 수직으로 제거한다. | R341 | `ci-architecture-contract-check` 외 1 | 23 (비활성 19, 본문 삭제 0) |
 
 ## 원칙 C1 — 기록·버전·원장은 스크립트가 쓴다
 
@@ -168,7 +168,9 @@ confidence: medium
 
 **게이트**: `scripts/ci-version-check.mjs` · `scripts/ci-record-fix-check.mjs` · `scripts/ci-ledger-integrity-check.mjs` · `scripts/ci-release-revision-check.mjs`
 
-**정본**: R618 · 핵심: R1, R3, R618, R690 · 규칙 16건 (비활성 2건)
+**정본**: R618 · 핵심: R1, R3, R618, R690 · 규칙 14건 (비활성 2건)
+
+본문 삭제 번호(검사가 대신함): R246, R25
 
 ## R711. 규칙 번호 하나는 규칙 하나를 가리키고, 원장 게이트는 실제 헤딩 형태를 모두 읽는다 (v57.84, P1855)
 원장 게이트는 원장에 실제로 쓰이는 헤딩 형태(`## R<n>.`, `### R<n>.`, 범위 섹션의 인라인 `R<n> —`)를 모두 읽는다. 같은 번호를 두 규칙에 쓰지 않는다 — 인용이 어느 규칙인지 알 수 없게 된다. 충돌하면 나중에 생긴 쪽을 다음 빈 번호로 옮기고 옛 번호를 본문에 남긴다. 게이트: `ci-ledger-integrity-check`.
@@ -200,13 +202,8 @@ Version identifiers use `v<major>` for a major rollover and `v<major>.<patch>` w
 ## R419. 릴리스 아키텍처 매니페스트는 R1 버전과 함께 동기화해야 한다 (v53.64, P864)
 `version.json`, `sw.js`, `architecture/asset-manifest.json`, `architecture/release-manifest.json`, `architecture/visual-state-matrix.json`… 게이트: `ci-architecture-contract-check`, `ci-release-revision-check`.
 
-## R246. Version-bump commits must land atomically; never leave main in a partially-synced state (v51.82)
-
 ## R202. Runtime version uses one or two decimal digits only (v50.1 added)
 **Superseded by R475 (v59.48)**: 한두 자리 소수 허용은 R475의 정본 표기(major 또는 두 자리 patch)로 대체됐다.
-
-## R25. 버그 역참조 체계 (v41.6 추가)
-BUG-POSTMORTEM.md 각 버그 항목에 `violated_rule: R{N}` 태그 필수 기록
 
 ## R3. 버그 수정 시 사후 분석 필수
 결함 수정은 `bump-version` 뒤 `node scripts/record-fix.mjs <entry.json>`으로 P/R/QA/CHANGELOG를 한 번에 기록한다. P 항목은 사용자에게 틀린 값이 나갔거나 새 종류의 결함일 때만 쓰고, 나머지는 `p` 없는 change-only 항목이다. 규칙 원장은 동결이다: 새 결함은 어긴 원칙의 게이트에 사례를 더하고, 어느 원칙에도 없는 종류일 때만 새 R을 쓴다(정본 AGENTS.md, 소유자 2026-11-23).
@@ -223,19 +220,15 @@ BUG-POSTMORTEM.md 각 버그 항목에 `violated_rule: R{N}` 태그 필수 기�
 
 **게이트**: `scripts/ci-knowledge-lint-check.mjs` · `scripts/ci-workspace-contract-check.mjs` · `scripts/ci-workflow-compaction-check.mjs` · `scripts/ci-skill-contract-check.mjs`
 
-**정본**: R520 · 규칙 19건 (비활성 2건: R27, R24)
+**정본**: R520 · 규칙 14건 (비활성 2건: R27, R24)
+
+본문 삭제 번호(검사가 대신함): R565, R564, R237, R236, R19
 
 ## R676. Owner decisions and the change flow are shared repository state (v56.85, P1343)
 Fixed product decisions (scope, score basis, platform, retired routes, no ticker guessing, where producers run, how changes ship) are written in AGENTS.md, which every… 게이트: `ci-workspace-contract-check`.
 
 ## R611. 클라이언트별 훅 페이로드는 각각 픽스처로 고정한다 (v54.99, P1084)
 하나의 훅 구현을 여러 에이전트 클라이언트가 공유하면 페이로드 스키마가 클라이언트마다 다르다는 전제를 명시적으로 다룬다. 게이트: `ci-workspace-contract-check`.
-
-## R565. 텍스트 projection manifest의 digest·bytes는 checkout 줄바꿈에 독립적이어야 한다 (v54.63, P999)
-GitHub Pages에 배포되는 JSON 텍스트의 manifest digest와 bytes는 CRLF/LF checkout 파일을 직접 해시하지 않고 LF 정규화된 UTF-8 직렬화를 기준으로 계산한다.
-
-## R564. 생성 상태의 텍스트 크기는 checkout 줄바꿈과 무관해야 한다 (v54.63, P998)
-`CURRENT-STATE`·`CONTEXT-CATALOG`의 텍스트 바이트 집계는 CRLF/LF 물리 표현을 직접 세지 않고 LF 정규화된 UTF-8 크기를 사용한다.
 
 ## R535. 제품 범위·non-goal·trust plane은 구현보다 먼저 계약한다 (v54.59, P972)
 AIO의 제품 정체성은 자기주도 투자 연구·의사결정 보조이며 주문 실행, 무조건적 개인화 행동 지시, 라이선스 전문 실시간 단말 parity, 공개 best-effort 자료의 real-time 주장은 non-goal이다. 게이트: `ci-product-charter-contract-check`.
@@ -258,10 +251,6 @@ Any script that mechanically strips or remaps literal characters/colors across a
 ## R296. A session-scoped automation hook must not hardcode an absolute environment fact, and must scope its side effects to what changed during its own session, not whatever it finds lying around (v52.47, WO-5/P663 root)
 Hooks use repo-relative paths and never stage or commit; a session's own changed paths come from the session-start baseline (`qa-runner session-start`).
 
-## R237. Skills must use one canonical router-plus-reference tree; assistant-specific roots are generated mirrors, never independent instructions (v53.96, P894)
-
-## R236. Skills, command wrappers, references, encoding sentinels, and any materialized local mirror must be contract-gated (v53.96, P894)
-
 ## R220. Workflow memory must be compacted before it is extended (v50.89, P514 root)
 `_context`, `CLAUDE.md`, QA checklists, postmortems, and `.claude/skills/*/SKILL.md` are operating surfaces, not infinite append-only logs. 게이트: `ci-workflow-compaction-check`.
 
@@ -280,15 +269,17 @@ Hooks use repo-relative paths and never stage or commit; a session's own changed
 
 **Superseded by R520 (v60.75)**: 문서 목록·분류는 생성된 `CONTEXT-CATALOG.json`이, 읽기 경로는 `AGENTS.md`의 Routing 표가 맡는다. INDEX.md는 지웠다.
 
-## R19. _context/ 지식 정합성 린팅 (v40.4 추가)
-
 ## 원칙 C3 — 검증은 실제 결과를 증명한다
 
 **불변식**: 게이트 PASS는 의미 검토가 아니다. 검사는 렌더된 화면이나 실제 함수 호출 결과를 단언하고, 막으려는 결함을 재현한 입력에서 실패함을 보인 뒤에야 근거가 된다. 검사 범위는 변경에서 파생하고, 검사·감사 장치는 사용자 런타임에 들어가지 않는다.
 
 **게이트**: `scripts/ci-pipeline-semantics-check.mjs` · `scripts/ci-qa-pipeline-contract-check.mjs` · `scripts/ci-qa-runner-behavior-check.mjs` · `scripts/ci-headless-tests.mjs`
 
-**정본**: R219 · 규칙 64건 (비활성 1건)
+**정본**: R219 · 규칙 56건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R710, R227
+
+본문 삭제 번호(대상 소멸): R178, R177, R123, R108, R337, R269
 
 ## R733. 시간 경계를 다루는 분류기와 그 게이트는 벽시계·그날 자료가 아니라 고정 시계와 시간표 전수 검사로 증명한다 (v59.49, P2162)
 
@@ -310,9 +301,6 @@ Hooks use repo-relative paths and never stage or commit; a session's own changed
 
 ## R712. 게이트 지표는 서식 변경으로 만족되지 않고, 예외 통로도 래칫한다 (v57.84, P1858)
 크기·핀 게이트는 줄바꿈·병합 같은 서식 변경으로 바뀌지 않는 지표를 함께 잰다. 예외 표시(text-pin-ok 등)와 기준선 재기록(--write)은 그 자체로 증가할 수 없다 — 증가는 --allow-growth와 커밋 사유로만 기록한다. 게이트: `ci-decomp-hotspot-check`, `ci-text-pin-ratchet-check`.
-
-## R710. 일반 사용자 부팅 경로에서는 배포·공유·전수 Evidence 감사를 실행하지 않는다 (v52.74; v57.84 중복 R301에서 재번호)
-부팅 및 페이지 이동 이벤트가 호출하는 함수는 활성 페이지와 이미 수집된 런타임 상태만 읽어야 한다.
 
 ## R673. QA and self-audit machinery stays out of the user runtime (v56.82, P1329)
 Self-audit, QA registries and operator diagnostics live in js/aio-qa-audits.js (or tests/scripts), load only through `AIO.loadQaAudits()` (automation, ?qa=1, detailed… 게이트: `ci-decomp-hotspot-check`.
@@ -398,9 +386,6 @@ broad `net::ERR_FAILED` ignore는 금지한다. 외부 차단 요청은 request 
 ## R386. Route/resource stability must be proven by a repeated blocking soak (v53.51, P843)
 A route can be considered operationally stable only after repeated traversal proves one visible route surface, bounded chart/canvas resources, zero unexpected browser… 게이트: `ci-route-soak-check`.
 
-## R337. Runtime fixture override와 reference fallback drift의 의미를 테스트 계약에 고정한다 (v52.94, P709)
-명시적인 `_aioScreenerLoadState.status` fixture/operator 상태는 실제 artifact metadata보다 우선하여 producer 장애를 재현해야 한다.
-
 ## R300. When turning on new error/warning signal collection inside a test harness that deliberately blocks network access, expect the app's own legitimate failure-detection code to surface through that same channel — trace it to source before allowlisting or failing on it (v52.52)
 Adding `page.on('pageerror')`/`page.on('console')` collection to `scripts/ci-viewport-matrix-check.mjs` (which had never collected either before — a route could throw on… 게이트: `ci-viewport-matrix-check`, `ci-headless-tests`.
 
@@ -413,12 +398,8 @@ Originally (v52.7): a frequency string embedding a required weekday (e.g.
 
 ## R273. A value that's supposed to mirror or track another value must be verified equal by evaluating both, not by eyeballing the diff — and duplicate/mirror fields must be named to be found (v51.96)
 
-## R269. A CI job that whitelists known-failing tests must classify each entry by cause, and adding to the whitelist is only valid right after a fresh, real measurement (v51.91)
-
 ## R239. External-share readiness must be visible on the default home path (v51.76, P551)
 **Superseded by R301 (v57.79)**: share readiness audits run only in CI or developer mode.
-
-## R227. Recommendation verification must exercise the no-ticker screener path (v51.30, P526 root)
 
 ## R219. Audit/gate is not semantic review (v50.89, P513 root)
 A task is not complete just because an audit function exists, an object has the expected shape, a coverage percentage is high, or a sidebar row/DOM marker is present.
@@ -433,21 +414,12 @@ A task is not complete just because an audit function exists, an object has the 
 
 ## R181. 데이터 검증은 카테고리 + cell-level(개별 sink→source) 둘 다 (v49.90 added, P451 root)
 
-## R178. audit failure status sticky top + pulse 의무 (v49.83)
-Audit rows, including failure ordering, render only in developer/QA mode; user surfaces show none. 이력: ✗ failure rows는 자동 top sort + 빨간 border + 2s pulse animation.
-
-## R177. 사이드바 audit 일반/개발자 mode 토글 의무 (v49.83)
-Audit rows render only in developer/QA mode (`body.aio-dev-mode`, `?aioAudit=1` or detailed mode); user surfaces show none and have no web_search toggle.
-
 ## R135. 4/5차는 감사 함수만으로 완료 금지
 A 4th/5th-pass (data and purpose-fit) audit is not complete because its audit function passes; it also needs a rendered-screen and source comparison (same principle as…
 
 ## R125. Second/third-pass text, function, and data meaning audit required (v49.67 added, P359 root prevention)
 
 ## R124. DOM-first full surface audit required (v49.67 added, P358 root prevention)
-
-## R123. 사이드바 Audit row 의미 분리 표시 의무 (v49.67 추가, P357 근본)
-Audit rows render only in developer/QA mode (`body.aio-dev-mode`, `?aioAudit=1` or detailed mode); user surfaces show none and have no web_search toggle.
 
 ## R120. 초보자 초기 상태 문구는 보이는 DOM 기준으로만 감사 (v49.65 추가, P347 근본)
 
@@ -456,9 +428,6 @@ Audit rows render only in developer/QA mode (`body.aio-dev-mode`, `?aioAudit=1` 
 ## R118. REGISTRY coveragePct와 실등록 카운트 분리 감사 의무 (v49.65 추가, P339 근본)
 
 ## R114. 외부 워크트리 통합 시 함수 존재 vs 페이지 실행 검증 분리 의무 (v49.63 추가, P331 근본)
-
-## R108. Audit 함수 추가 시 사이드바 위젯에도 노출 의무 (v49.58 추가, P322 근본)
-Audit rows render only in developer/QA mode (`body.aio-dev-mode`, `?aioAudit=1` or detailed mode); user surfaces show none and have no web_search toggle.
 
 ## R102. 페이지 cell-level audit 의무 (v49.48 추가, P318 근본)
 
@@ -476,7 +445,11 @@ Audit rows render only in developer/QA mode (`body.aio-dev-mode`, `?aioAudit=1` 
 
 **게이트**: `scripts/ci-structural-check.mjs` · `scripts/ci-architecture-contract-check.mjs` · `scripts/ci-architecture-browser-check.mjs` · `scripts/ci-decomp-hotspot-check.mjs` · `scripts/ci-text-pin-ratchet-check.mjs`
 
-**정본**: R619 · 핵심: R619, R620, R624, R352 · 수신함: R734 · 규칙 42건 (비활성 0건)
+**정본**: R619 · 핵심: R619, R620, R624, R352 · 수신함: R734 · 규칙 30건 (비활성 0건)
+
+본문 삭제 번호(검사가 대신함): R596, R588, R585, R275, R96, R38, R32, R260, R98
+
+본문 삭제 번호(대상 소멸): R413, R369
 
 ## R731. src가 설치하는 window 전역을 js/가 부팅 경로에서 부를 때는 존재를 먼저 확인한다 (v59.42, P2120)
 js/의 classic 스크립트는 src/ 모듈이 window에 설치하는 함수(compatibility-globals.js 등)를 로드 즉시 실행되는 코드나 그 콜백(서비스 워커 메시지, 타이머, 초기 fetch)에서 부를 때 typeof 확인을 거친다. 게이트: 없음(v60.75에서 검사 삭제).
@@ -502,15 +475,6 @@ src/domain never imports from src/ai. Shared pure facts (the exchange calendar) 
 ## R599. 가드의 스위치는 guard 대상 콘텐츠에서 파생한다 (v54.98, P1075)
 답변의 수치·현재성·권리 가드를 켜고 끄는 조건은 그 가드가 실제로 검사하는 콘텐츠(응답에 근거가 결속되지 않은 수치가 있는가)에서 파생해야 하며, 질문 문면의 대리 변수(라틴 티커 존재, 특정 인용 패턴)에만 의존하지 않는다.
 
-## R596. 바이트 계약·정본 어휘·단위 환산은 손 목록과 체크아웃 설정에 의존하지 않는다 (v54.98, P1074)
-내용 주소로 이름 붙는 아티팩트처럼 바이트 자체가 계약인 파일은 `.gitattributes`로 개행·인코딩 변환을 금지하고, 그 digest는 프로듀서가 실제로 기록한 바이트로 계산한다.
-
-## R588. 레거시 이벤트와 파생 route는 native 경계에서 한 번만 정규화한다 (v54.95, P1066)
-window/document로 분열된 동일 논리 이벤트는 공통 호환 adapter가 양쪽을 수신하고 반대 타깃의 mirror만 bounded dedupe한다. 소비자마다 별도 이중 listener를 만들지 않는다.
-
-## R585. 저장소 불변성과 구독 알림은 바깥 객체 상태나 한 구독자 실패에 의존하지 않는다 (v54.95, P1062)
-개발 모드의 deep-freeze는 바깥 객체가 이미 frozen이어도 모든 own data-property 자식을 순환해 동결한다. dispatch는 reducer 결과를 먼저 커밋하고 dispatch 시작 시점의 구독자 스냅샷 전체를 통지한다.
-
 ## R578. private index 전환은 모든 consumer를 resolver 또는 read-only adapter로 함께 이관한다 (v54.76, P1027)
 mutable `Map`/`Set`을 public contract에서 제거할 때 producer만 바꾸지 않는다. 모든 runtime consumer가 canonical `resolve()`나 mutation API가 없는 read-only `get` adapter를 사용하도록 같은 변경에서 이관한다. 게이트: `ci-knowledge-corpus-check`, `ci-atlas-contract-check`, `ci-atlas-browser-check`.
 
@@ -520,9 +484,6 @@ data-snap 지표를 추가할 때 producer/runtime 값만 연결하고 끝내지
 ## R539. Compatibility facade의 현재 표면과 목표 표면을 구분하고 확장을 ratchet한다 (v54.59, P972)
 `architecture/retirement-manifest.json.currentFacadeApi`는 `AIO_ARCH`의 실제 노출 전체와 정확히 일치해야 하며 `approvedFacadeApi`는 migration 이후 목표로만 해석한다. 게이트: `ci-architecture-contract-check`.
 
-## R413. Native chart ownership requires a registry, marker, and legacy fence (v53.63, P834-P835)
-A route chart can be promoted only when the native module owns its Chart.js instance through a disposable registry, renders an explicit unavailable state when…
-
 ## R393. Compatibility exports must preserve global call contracts (v53.54, P846)
 A classic/deferred script must not shadow an existing global entrypoint with a different arity or return contract. 게이트: `ci-ai-chat-reliability-contract-check`.
 
@@ -531,9 +492,6 @@ Legacy route entrypoints callable by the native compatibility facade must not di
 
 ## R374. Portfolio summary cutovers must transfer the pure model and fence every legacy writer (v53.40, P831)
 A portfolio summary/allocation/exposure surface may move to native ownership only when one finite-safe domain model derives its values from normalized Vault state plus… 게이트: `ci-architecture-contract-check`, `ci-architecture-browser-check`.
-
-## R369. Technical candle text and legacy canvas lifecycle must remain separate (v53.34, P822)
-Technical candle title/meta text comes only from normalized analysis input and stays waiting when OHLCV is absent.
 
 ## R367. Theme-detail benchmark narrative must use normalized theme/benchmark evidence and fence the legacy section (v53.30, P795)
 The theme-detail benchmark narrative must be rendered by the native child `#theme-detail-native-benchmark` from normalized theme performance and the selected… 게이트: `ci-architecture-contract-check`, `ci-architecture-browser-check`.
@@ -562,10 +520,6 @@ A compatibility observer must subscribe to the same `EventTarget` that emits the
 ## R280. A global function declared in more than one non-module `<script>` (inline or external) silently loses all but the last-loaded definition — with no error, no warning (v52.8, mechanically gated v52.19)
 Classic (non-module) `<script>` tags share one global scope. 게이트: `ci-structural-check`.
 
-## R275. A shared global object populated by multiple files must always be merged, never plainly overwritten — even if today's load order happens to make it safe (v51.99)
-
-## R260. A function must never be redefined more than once at the same scope in the same file (v51.83)
-
 ## R258. A hardening measure added to one surface must be checked against equivalent surfaces (v51.83)
 
 ## R247. CDN/script load-failure detection must not race against `defer` (v51.82)
@@ -576,18 +530,10 @@ Classic (non-module) `<script>` tags share one global scope. 게이트: `ci-stru
 
 ## R116. 새 분석 관점 추가 시 4축 동시 갱신 의무 (v49.65 추가, P340 근본)
 
-## R98. JS 함수 내 var X + const/let X 충돌 자동 탐지 (v49.44 추가, P311 근본)
-
-## R96. data-action 핸들러 등록 검증 (v49.39 추가, P291 근본)
-
 ## R73. 인프라 추가 시 페이지 적용 동반 의무 (v49.28 추가, P239 메타 근본)
 신규 `*_REGISTRY` 객체나 `AIO.get*Audit()`/`AIO.applyXxxToElement()` 함수를 추가할 때 반드시 같은 버전에서 해당 인프라를 실제 페이지에 적용해야 한다.
 
 ## R44. setTimeout 무한 재귀 종료 카운터 필수 (v48.59 추가, renderAllEtfGrid 교훈)
-
-## R38. `on*` 인라인 이벤트 핸들러 금지 — 전체 확장 (R32 확장, v48.54 추가)
-
-## R32. Event Delegation 의무화 — onclick 인라인 핸들러 금지 (v48.35 추가, P132 교훈)
 
 ## 원칙 C5 — 화면은 라우트가 소유한다
 
@@ -595,7 +541,11 @@ Classic (non-module) `<script>` tags share one global scope. 게이트: `ci-stru
 
 **게이트**: `scripts/ci-architecture-contract-check.mjs` · `scripts/ci-architecture-browser-check.mjs` · `scripts/ci-boot-interaction-check.mjs` · `scripts/ci-vertical-slice-browser-check.mjs`
 
-**정본**: R704 · 핵심: R704, R703 · 규칙 50건 (비활성 1건)
+**정본**: R704 · 핵심: R704, R703 · 규칙 42건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R304, R45
+
+본문 삭제 번호(대상 소멸): R426, R305, R54, R49, R71, R70
 
 ## R728. 늦게 오는 데이터의 다시 그리기는 최신 상태로 그린다 (v58.80, P2088)
 나중에 도착하는 산출물·요청을 기다려 화면을 다시 그리는 콜백은 첫 렌더의 인자를 클로저로 붙잡지 않고, 렌더러가 매 호출 갱신하는 최신 인자(호스트 노드나 상태 저장소)로 다시 그린다.
@@ -656,9 +606,6 @@ Screener identity, observations, field readiness, AST definitions, ScreenRun exp
 ## R446. route ownership은 native/legacy/not-applicable를 구분하고 revision lanes를 혼합하지 않는다 (v53.96, P895)
 static reference route의 chart/narrative 부재를 legacy owner로 표시하지 않는다. 게이트: `ci-architecture-contract-check`.
 
-## R426. Decision headers must be explicit mounted route elements (v53.67, P871)
-`_aioRenderPageDecisionHeader()` must emit a balanced, discoverable `.aio-decision-header` wrapper for every route, carrying `data-aio-decision-page`…
-
 ## R412. Native data readers are the only route-provider boundary (v53.63, P833)
 Route providers must read through `src/data/runtime-readers.js` or an explicit native provider, never through `legacy.read*` projections. 게이트: `ci-architecture-contract-check`, `ci-architecture-browser-check`, `ci-operations-status-check`.
 
@@ -695,12 +642,6 @@ quote처럼 여러 레코드를 한 묶음으로 적용하는 경로에서 각 `
 ## R328. 승인된 화면 시안은 장식층이 아니라 기본 정보구조이며, 접힌 레거시는 통합으로 간주하지 않는다 (v52.87, P702 root)
 시안에 없는 기존 섹션을 `<details>`로 접거나 시안 앞뒤에 그대로 붙이는 방식은 이식 완료가 아니다. 기본 사용자 경로는 시안의 순서·밀도·텍스트 계층을 우선하고, 중복 설명·교육·운영 진단은 삭제하거나 전용 도움말/개발자 모드로 이관해야 한다.
 
-## R305. Partial third-party chart stubs must be treated as unavailable before registry access (v52.58, P675 root)
-A truthy global library symbol is not proof that the required API surface loaded.
-
-## R304. Third-party libraries are progressive enhancements and must never block the local route boot queue (v52.57, H3-F/P674 root)
-A CDN-only library may improve charts, sanitization, or visualization, but it must not sit ahead of local application modules in a blocking ordered load queue.
-
 ## R259. Re-registerable event listeners must guard against duplicate registration consistently across sibling elements (v51.83)
 
 ## R250. A shared cross-page renderer must resolve each page's own parameters, not one hardcoded default (v51.83)
@@ -720,16 +661,6 @@ Collapsed `<details>` is not a sufficient cleanup for explanation-only or advanc
 
 ## R161. localStorage QuotaExceededError 강화 처리 + 사용자 toast 의무 (v49.79)
 
-## R71. 이론 vs 실행 비율 audit — getPagePurposeRatioAudit (v49.27 추가, E5 근본)
-
-## R70. 페이지 목적 단일 정의 — PAGE_PURPOSE_REGISTRY (v49.27 추가, E3/E4 근본)
-
-## R54. `data-aio-archive` 마킹 원칙 (v49.21 추가)
-
-## R49. 새 페이지 추가 시 결론 바 의무 (v48.62 추가)
-
-## R45. 페이지 전환 active 설정은 `dataset.arg` 기반 (v48.59 추가, v48.32 onclick 0건 후 잔존 버그)
-
 ## R9. Dead Page 방지 — 페이지 3종 세트 + init 가드 리셋 필수 (v31.10 추가, v42.1 강화)
 새 페이지(`page-xxx`) 추가 시 반드시 3종 세트 구현: 1. init 함수 (`initXxxPage()`) — 데이터 로드 + DOM 업데이트 2. `aio:pageShown` 리스너 — 페이지 진입 시 init 호출 3.
 
@@ -741,7 +672,9 @@ Collapsed `<details>` is not a sufficient cleanup for explanation-only or advanc
 
 **게이트**: `scripts/ci-accessibility-matrix-check.mjs` · `scripts/ci-viewport-matrix-check.mjs` · `scripts/ci-responsive-browser-check.mjs`
 
-**정본**: R669 · 핵심: R669 · 규칙 23건 (비활성 4건)
+**정본**: R669 · 핵심: R669 · 규칙 18건 (비활성 4건)
+
+본문 삭제 번호(검사가 대신함): R207, R8, R5, R168, R47
 
 ## R727. 가격 방향과 판정은 다른 색이다: 방향은 오르면 빨강·내리면 파랑, 판정은 초록·앰버·빨강 (v58.80, P2082)
 가격·수익률·손익의 방향은 --dir-up/--dir-down 토큰(한국 증권사 관례, 캔들과 같음)으로만 칠하고, 양호/부담·통과/실패·좋아짐/나빠짐 같은 판정은 --data-green/--data-amber/--data-red로 칠한다. 판정 표시가 방향 클래스를 빌려 쓰지 않는다. 게이트: `ci-esm-core-unit-check`.
@@ -781,16 +714,10 @@ Every registered route must be checked at the mobile viewport for computed font 
 ## R231. Visual hierarchy must not be locked to the old Bloomberg-terminal premise (v51.43, P534)
 A page is not clean just because the runtime works and the default-route noise is hidden.
 
-## R207. 접근성 WCAG AA 유지 — 접근 이름·최소 폰트·tap target (v50.14 added)
-
-## R168. vendor-prefix CSS 속성은 표준 속성과 동시 선언 + inline hover: 금지 (v49.81 added, P436~P437 root prevention)
-
 ## R152. 모바일 채팅 레이아웃 100vw 비율 의무 (v49.76)
 
 ## R51. 콘텐츠 카드 본문 폰트 최소 12px (v48.62 추가)
 콘텐츠 카드 본문은 12px 이상을 기준으로 하고, 계산된 글자 크기가 10px 미만인 텍스트는 없어야 한다 — `ci-accessibility-matrix-check.mjs`의 fontUnder10 차단. 게이트: `ci-accessibility-matrix-check`.
-
-## R47. CSS 변수 자기순환 참조 금지 (v48.61 추가, surface-1~5 교훈)
 
 ## R43. Canvas context는 CSS var 미해석 (R34 예외, v48.59 추가)
 **Superseded by R34 (v57.79)**: R34 states the Canvas exception.
@@ -798,11 +725,7 @@ A page is not clean just because the runtime works and the default-route noise i
 ## R34. CSS 색상 토큰 우선 — rgba 하드코딩 금지 (v48.54 추가)
 투명 화이트 오버레이 `rgba(255,255,255,0.0X)` 패턴은 CSS 변수(`--surface-1~5`)로만 사용.
 
-## R8. 차트 카드 텍스트 폴백 필수 (v31.9 추가)
-
 ## R7. 한국어 텍스트 레이아웃 검증 (v31.9 추가)
-
-## R5. CSS overflow 3중 방어
 
 ## 원칙 C7 — 읽는 문장은 관측과 근거만 말한다
 
@@ -810,7 +733,11 @@ A page is not clean just because the runtime works and the default-route noise i
 
 **게이트**: `scripts/ci-rendered-copy-lint-check.mjs` · `scripts/ci-control-char-check.mjs`
 
-**정본**: R697 · 핵심: R697 · 규칙 14건 (비활성 1건)
+**정본**: R697 · 핵심: R697 · 규칙 10건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R206, R204
+
+본문 삭제 번호(대상 소멸): R68, R66
 
 ## R723. 화면 숫자·조사·단위는 공용 헬퍼로 만들고, 렌더된 문구 린트가 지킨다 (v58.74, P2025)
 화면에 나가는 부호 있는 숫자는 signedText(반올림 뒤 부호, ASCII 마이너스, 0은 부호 없음), 사람 수는 peopleText, 조사는 korean-particle.js 헬퍼로 만든다. '(으)로'·'이(가)' 같은 자리표시자와 숫자 앞 U+2212를 화면 문장에 남기지 않는다. 게이트: `ci-rendered-copy-lint-check`, `ci-esm-core-unit-check`.
@@ -839,15 +766,7 @@ producer가 발행하는 enum을 UI가 임의의 동의어로 다시 해석하�
 ## R291. Static page-education content must state invariant mechanisms only, never a current level/date/verdict, and must inherit the existing declutter/accessibility gates (v52.39, P654 root)
 **Superseded by R328 (v57.79)**: R328 replaced per-page education blocks with the guide (it says so itself).
 
-## R206. 사용자 가시 텍스트에 개발자/버전 마커 금지 (v50.14 added, v50.13 UX audit root)
-
-## R204. User-facing market text must pass the text surface contract (v50.3 added, P479 root)
-
 ## R115. 사용자 가시 placeholder 텍스트 표준 의무 (v49.64 추가, P334 근본)
-
-## R68. 페이지 placeholder 표준 — 동적 검색 가이드 (v49.26 추가, I5/I6 근본)
-
-## R66. 중복 콘텐츠 자동 감사 — getDuplicateContentAudit (v49.26 추가, I4 근본)
 
 ## 원칙 C8 — 결측은 값이 아니다
 
@@ -855,7 +774,9 @@ producer가 발행하는 enum을 UI가 임의의 동의어로 다시 해석하�
 
 **게이트**: `scripts/ci-esm-core-unit-check.mjs` · `scripts/ci-static-data-contract-check.mjs` · `scripts/ci-data-continuity-check.mjs`
 
-**정본**: R628 · 핵심: R628 · 규칙 22건 (비활성 0건)
+**정본**: R628 · 핵심: R628 · 규칙 19건 (비활성 0건)
+
+본문 삭제 번호(검사가 대신함): R586, R336, R15
 
 ## R709. Default-path numeric renderers must be partial-data safe (v51.42, P533; renumbered from a duplicated R230 in v57.84)
 Live/default-path renderers must not call `.toFixed()` directly on nested live, scenario, chart, or event-context fields. 게이트: 없음(v60.75에서 검사 삭제).
@@ -865,9 +786,6 @@ Live/default-path renderers must not call `.toFixed()` directly on nested live, 
 
 ## R628. 결측은 조건도 구간도 관측값도 만족시키지 않는다 — 경계에서 `Number(null)===0`을 먼저 막는다 (v56.02, P1164)
 결측을 '관측된 0'으로 바꾸는 경로는 한 곳이 아니라 클래스였다. `Number(null)===0`(그리고 `Number('')===0`)이 `isNaN()` 검사를 통과해, (a) `null < 73`이 true가 되어 위기 조건을 만족시킨 뒤 `.toFixed`가 TypeError를 던지고… 게이트: `ci-headless-tests`, `ci-screener-workbench-contract`.
-
-## R586. 결측 팩터는 중립값이 아니며 순위 분모를 희석하지 않는다 (v54.95, P1063)
-개별 행의 결측·stale·비유한 factor는 z=0 또는 score=50으로 대치하지 않는다. 관측된 양의 가중치만 합산해 그 가중치로 재정규화하고, 유효 가중치가 0인 행은 `composite/rank/quantSignal=null`로 유지해 percentile·turnover 분모에서 제외한다.
 
 ## R584. 사용자 표면은 결측·선택·통화·렌더러 소유권을 producer 계약 그대로 보존한다 (v54.76 working tree, P1033)
 `null`/blank를 0으로 바꾸거나 이전 needle·선택·상세를 남기지 않는다. 검색은 원래 step/index를 재번호화하지 않고 필터 밖 entity를 상세에 유지하지 않는다. 가격과 손익은 provider currency를 소비자까지 보존하며 통화가 없으면 `$`를 추정하지 않는다.
@@ -906,9 +824,6 @@ An encrypted portfolio must render its lock screen after a hard reload before an
 시세·심리·거시·시장폭·수급·차트·시나리오 확률·이벤트 결과·현재 narrative·공급자 가격은 코드나 HTML의 고정 수치/문장으로 현재 상태를 만들지 않는다. 게이트: `ci-static-data-contract-check`.
 코드 식별자(`dead-code.mjs` keep): `AIO_STATIC_DATA_POLICY`.
 
-## R336. 모든 route의 page completeness는 producer failure와 reference fallback을 종결 상태로 노출한다 (v52.94)
-`loading`을 최종 상태로 남기지 말고 `loaded | partial | empty | blocked | stale-reference` 중 하나로 종료한다.
-
 ## R324. Coverage and exposure audits must neutralize missingness before recommendations (v52.85, P700)
 Region/sector/cap/liquidity/source coverage and exposure must be reported explicitly.
 코드 식별자(`dead-code.mjs` keep): `evaluateAICoverageBias`.
@@ -922,16 +837,17 @@ Ticker context guards both a null `_currentTickerId` and not-yet-received `_live
 ## R149. 외부 fetch 실패는 사용자 ❌ 라벨로 surfacing 의무 (Pattern C 일반화) (v49.75)
 A fetch failure surfaces as the card's 없음/지연 status with details on demand; no ❌ label.
 
-## R15. 데이터 미수신 vs 진짜 0% 구분 필수 (v38.3 추가, P25, v42.1 강화)
-`d.pct || 0` 패턴은 데이터 없음과 진짜 0% 변동을 구분할 수 없으므로 금지
-
 ## 원칙 C9 — 현재성은 관측 시각과 달력에서 나온다
 
 **불변식**: 사건·관측·수집·발행 시각은 서로 대신하지 않는다. 최신·지연·참고 라벨은 관측과 거래소 달력에서 한 presenter로 만들고, 미래·잘못된 타임스탬프나 휴장 유예로 stale을 통과시키지 않는다. 지난 일정 날짜는 발표 완료의 증거가 아니다.
 
 **게이트**: `scripts/ci-data-refresh-audit.mjs` · `scripts/ci-data-lineage-audit.mjs` · `scripts/ci-history-field-time-contract-check.mjs` · `scripts/ci-page-data-timeline-contract-check.mjs` · `scripts/ci-operations-status-check.mjs`
 
-**정본**: R671 · 핵심: R671, R447, R650, R634, R641 · 규칙 57건 (비활성 4건)
+**정본**: R671 · 핵심: R671, R447, R650, R634, R641 · 규칙 50건 (비활성 4건)
+
+본문 삭제 번호(검사가 대신함): R587, R420, R332, R172, R57
+
+본문 삭제 번호(대상 소멸): R78, R75
 
 ## R677. Observation identity precedes collection chronology (v56.87, P1349)
 Price history windows count distinct eligible market observation sessions, never collection buckets. Conflicting recent observations hold the derived result. 게이트: `ci-esm-core-unit-check`, `ci-native-decision-evidence-check`.
@@ -977,9 +893,6 @@ A complete weekend/holiday market cycle does not waive the live artifact's wall-
 
 ## R608. 캐시 폴백은 읽기 시점에 스스로 나이를 판정한다 (v54.99, P1086)
 캐시 TTL을 쓰기 시점 정리로만 강제하지 않는다. 폴백 읽기 경로는 캐시 항목의 나이를 판정해 상한을 넘긴 항목을 "현재 값"으로 반환하지 않고, 오래된 응답임을 응답 본문에서 구분 가능하게 표시한다. 게이트: `ci-service-worker-cache-policy-check`.
-
-## R587. 출처 등급·관측시각·수집시각·revision은 서로 대신할 수 없다 (v54.95, P1064/P1065)
-provider별 `sourceKind`는 중앙 정규화 계약으로 T1~T4 authority tier를 판정하며 알 수 없는 값은 null/invalid로 fail closed한다. 더 늦게 도착하거나 더 최근에 fetch됐다는 이유로 오래된 관측, 낮은 권한 출처, 권리 철회 상태를 덮지 않는다.
 
 ## R568. 출처 세부표시와 공식 발표 일정은 의미를 보존하며 함께 전진한다 (v54.65, P1002)
 날짜가 붙은 reference memo는 provenance kind 뒤의 제한된 단일행 출처명을 허용하되 날짜·kind·닫힘 문법을 강제한다.
@@ -1029,14 +942,8 @@ A provider `REGULAR`/`CLOSED` hint cannot override the instrument venue calendar
 ## R422. LKG 값은 개인 공급자 재시도나 최신 성공시각으로 간주하지 않는다 (v53.65, P867)
 서버 아티팩트의 last-known-good 매크로 값은 원 관측일과 원 출처를 유지하며, 현재 FRED 수신 성공으로 카운트하거나 `macro_fred`의 현재시각을 찍지 않는다. 저장 상태, 인증 상태, 연결 상태는 서로 다른 필드로 표시한다(개인 FRED 키 경로 없음). 게이트: `ci-data-pipeline-contract-check`.
 
-## R420. 공식 일정의 완료 이벤트는 nextRelease로 남기지 않는다 (v53.64, P865)
-A calendar registry must promote the next official future scheduled event after an event boundary.
-
 ## R351. History bucket dates must not replace field-level observation provenance (v53.14, P735)
 `history.json`의 행 `date`는 기존 차트 호환용 calendar bucket일 뿐, 각 값의 관측시각이 아니다. 게이트: `ci-history-field-time-contract-check`.
-
-## R332. 데이터 파일 갱신시각·외부 관측시각·마지막 수집 성공시각을 분리하고 missing을 판단값으로 승격하지 않는다 (v52.91, P706 root)
-`generatedAt`은 파일 생성 또는 실제 성공 중 문서화된 한 의미만 가져야 하며, 가격의 거래소 관측시각과 공급자 요청시각을 대신하지 않는다. 값이 없거나 원천이 실패한 상태를 `0`, 중립, 현재값, 또는 새 성공시각으로 변환하지 않는다.
 
 ## R308. Fallback/reference freshness must not be forced into live parity (v52.60, P677 root)
 A static `DATA_SNAPSHOT` marked `_isFallback=true` is reference-only and may lag a dynamically refreshed digest or source artifact.
@@ -1071,23 +978,13 @@ On entry, each of the 9 screens reloads the latest published artifacts and label
 On entry, each of the 9 screens reloads the latest published artifacts and labels anything stale; it never produces data.
 **IA 갱신 (v59.48)**: 제목의 종합 5·Critical-10 페이지 묶음은 8화면 이전 이름이다 — 대상은 지금 9화면(`architecture/route-owners.json`) 전체다.
 
-## R172. MACRO_CALENDAR auto-advance 의무 (v49.83)
-발표 캘린더 entry는 일자 경과 시 자동 next event compute. `AIO._aioRecomputeMacroCalendar({ dryRun: true })` 사이드바 18축 노출 의무.
-
 ## R160. kr-macro 정적 데이터 / 시점 토큰 진입부 staleness 경고 의무 (v49.79)
 
 ## R109. fxbond 한국 금리 스냅샷 시점 명시 의무 (v49.59 추가, P326 근본)
 
 ## R81. 정기 발표 데이터 사용자 가시 마커 (v49.31 추가, H4 근본)
 
-## R78. KR 거시 KR_MACRO_RELEASE 등록 + 발표 캘린더 의무 (v49.30 추가, P255/M5 근본)
-
 ## R77. 거시지표 MACRO_CALENDAR 등록 + 자동 stale (v49.30 추가, P254/M4 근본)
-
-## R75. 정적 콘텐츠 lifecycle 메타 필수 (v49.30 추가, P253/M2 근본)
-정적 콘텐츠는 `createdAt`·`archiveAfterDays`·`replaceAfterDays` 메타를 단다. R75 보강(v49.48, P316): `data-lifecycle-id` 마커와 `_aioStaticContentLifecycleHook()`을 모든 화면 진입에서 호출한다.
-
-## R57. 정적 테이블 stale 감지 의무 (v49.24 추가, P217 근본)
 
 ## R33. 데이터 Freshness 추적 의무화 — FRESHNESS_ENGINE + _markFetch + _aioFeedHealth (v48.39 추가, P133 교훈)
 
@@ -1097,7 +994,11 @@ On entry, each of the 9 screens reloads the latest published artifacts and label
 
 **게이트**: `scripts/ci-domain-parity-check.mjs` · `scripts/ci-data-pipeline-contract-check.mjs` · `scripts/ci-architecture-browser-check.mjs`
 
-**정본**: R301 · 규칙 45건 (비활성 1건)
+**정본**: R301 · 규칙 37건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R555, R287, R276, R97, R69, R67, R56
+
+본문 삭제 번호(대상 소멸): R76
 
 ## R726. 한 이름은 한 길이, 한 집합, 한 번의 반올림 (v58.80, P2074)
 화면의 기간 이름(1개월·3개월·20거래일 등)은 src/domain/market/session/market-windows.js가 정한 길이 하나만 가리키고 sessionPointBack으로 잰다(행 개수 금지). 게이트: `ci-esm-core-unit-check`, `ci-fiscal-quality-fixture`, `ci-scenario-guidance-fixture`.
@@ -1141,9 +1042,6 @@ Market direction colour/class, score-component names, keyboard-shortcut targets 
 ## R570. 관측의 종목·주기·출처와 사용 범위를 소비자까지 보존한다 (v54.68, P1004)
 종목 선택 변경은 기존 결과를 초기화하고 모든 비동기 결과를 선택 epoch로 검증한다. 월/주/일봉 fallback은 실제 요청 주기를 유지하고 빈 배열을 성공으로 취급하지 않는다. 관측값 없는 지표를 시총·현재가 상수로 만들지 않는다. 게이트: `ci-research-flow-contract-check`, `ci-screener-workbench-contract`.
 
-## R555. 같은 지표명의 계절조정·비계절조정과 field별 권한을 합치지 않는다 (v54.63, P989)
-CPI 공식 보도 canonical은 BLS CPI-U NSA headline/core이고 SA 전년비는 분석 companion으로 별도 전달한다. Treasury maturity/spread는 같은 관측일·출처를 유지한다.
-
 ## R417. Native secondary theme performance surfaces need one scoped writer (v53.64, P859)
 A native themes performance surface must read normalized current/weekly evidence, render an explicit pending state when the selected period is unavailable, and fence the…
 
@@ -1155,12 +1053,7 @@ A metric shown in multiple pages (especially Fear & Greed) must be selected thro
 
 ## R289. Live quote bridges must keep DATA_SNAPSHOT and `_fallback` mirrors synchronized (v52.33, P648 root)
 
-## R287. Market breadth color, label, and gauge bars must share the canonical breadth regime (v52.31, P646 root)
-
 ## R283. Interactive detail surfaces must be canonical, all registry entries must render, and same-screen metrics must share the same source (v52.27, P642 root)
-
-## R276. New code needing current market/risk/regime/breadth/cycle condition must consume `window.AIO.marketState`, not re-derive it independently (v52.3)
-`window.AIO.computeMarketState()` (js/aio-core.js:2728-2823) is the single synthesis point for derived market condition — it composes `_aioRegimeNow()` +…
 
 ## R274. A live-fetch binding introduced for an existing labeled/thresholded field must fetch the exact same named indicator the label represents — not a same-topic substitute (v51.97)
 
@@ -1184,26 +1077,15 @@ When a function is documented as the single canonical place that updates all DOM
 
 ## R182. cell-level은 연결 + 값 정확성 둘 다 / 텍스트 수치는 동적 참조 (v49.91 added, P452 root)
 
-## R97. data-snap 키 vs DATA_SNAPSHOT 시드 정합 (v49.41 추가, P301 근본)
-
 ## R95. 페이지 간 동일 ticker 정합 의무 (v49.39 추가, P290 근본)
 
 ## R94. 페이지 인라인 임계값 표 REGISTRY 정합 의무 (v49.38 추가, P286 근본)
 
-## R76. 정치/관료 이름 NAMED_ENTITY_REGISTRY 경유 의무 (v49.30 추가, P254/M3 근본)
-
 ## R74. DOM 인라인 폴백 vs DATA_SNAPSHOT 동시 갱신 의무 (v49.30 추가, P252/M1 근본)
-
-## R69. Action Item 단일 출처 — ACTION_RULES (v49.27 추가, E1/E2 근본)
-ACTION_RULES is the single source of VIX/F&G band observation text (edges owned by R695); it never emits position size or trade directives.
-
-## R67. 동적 판정 함수 단일화 — getCycleFromMacro (v49.26 추가, I7 근본)
 
 ## R63. 라벨 인라인 사용 자동 audit — getThresholdLabelAudit (v49.25 추가, R56 자동화)
 
 ## R58. DOM 인라인 vs DATA_SNAPSHOT 3-way 정합 (v49.24 추가, P213 근본)
-
-## R56. 임계값·라벨 단일 출처 — THRESHOLD_REGISTRY (v49.24 추가, P219 근본)
 
 ## R55. 동일 지표 multi-sink 단일화 (v49.24 추가, P216/P218 근본)
 
@@ -1217,7 +1099,11 @@ ACTION_RULES is the single source of VIX/F&G band observation text (edges owned 
 
 **게이트**: `scripts/ci-crash-replay-check.mjs` · `scripts/ci-esm-core-unit-check.mjs` · `scripts/ci-scenario-guidance-fixture.mjs` · `scripts/ci-native-decision-evidence-check.mjs` · `scripts/ci-pipeline-semantics-check.mjs`
 
-**정본**: R340 · 핵심: R340, R670, R706, R265 · 규칙 39건 (비활성 0건)
+**정본**: R340 · 핵심: R340, R670, R706, R265 · 규칙 30건 (비활성 0건)
+
+본문 삭제 번호(검사가 대신함): R343, R297, R195, R61
+
+본문 삭제 번호(대상 소멸): R383, R92, R91, R62, R59
 
 ## R725. 과거 판정·소급 계산은 그날 이후 자료가 바뀌어도 같아야 한다 (v58.80, P2064) (v58.80, P2064)
 과거 날짜의 판정·빈도·소급 계산은 그 날짜까지 관측된 자료만으로 정해진다. 그날 이후 값을 지우거나 바꿔도 결과가 같아야 하고, 오늘 판정은 파일이 보관하는 창 밖 이력 길이와 무관해야 한다. 수집 버킷이 아니라 관측일로 자른다. 종가 밖의 사후 정보(지금 구성 종목·지금 규칙)를 쓰면 화면에 밝힌다. 게이트: `ci-lookahead-check`.
@@ -1270,14 +1156,8 @@ Sector, company, technical, macro, and FX analysis may calculate only from suppl
 ## R397. Research-relative rankings must not become confirmed recommendations (v53.55, P848)
 Screener rank thresholds are research-relative evidence only. 게이트: `ci-ai-intelligence-contract-check`.
 
-## R383. Ticker action narratives require entity evidence (v53.49, P840)
-the premise that action language becomes allowed once evidence exists is retired — AGENTS bars entry/stop/target/trim language on every route (R697/R698).
-
 ## R381. Decision models must consume normalized decision evidence (v53.47, P838)
 Values marked `reference` or `none` must never contribute to a trading, health, ranking, or other decision score, even when a numeric value is present in a legacy… 게이트: `ci-esm-core-unit-check`.
-
-## R343. 신용 판정은 HYG 등 듀레이션 오염 가격이 아니라 FRED HY OAS(bp) 실측만 사용하고, 결측 시 null 사전 차단으로 0을 방지한다 (v53.7, P726)
-신용 수준은 FRED HY OAS(BAMLH0A0HYM2, bp) 실측만 사용해 bp 값과 변화폭으로 보여 준다. 구간 경계(`src/domain/rules/thresholds.js`)는 참고 라벨이지 등급이 아니며, 문구는 관측형으로 쓴다(P714).
 
 ## R340. 파생 시장 결론은 필수 관측 입력의 의미·기준일·coverage가 충족될 때만 표시한다 (v52.99, P712)
 금리 스프레드, 기술지표, Stage, RRG, 시장폭, McClellan, HY OAS, 테마처럼 여러 값을 결합하는 결론은 각 필수 입력의 instrument/maturity/unit/source/asOf/coverage를 검증해야 한다. 게이트: 없음(v60.75에서 검사 삭제).
@@ -1290,9 +1170,6 @@ A 10-year (2016-2026), 120-large-cap-ticker, monthly-rebalanced backtest of the 
 
 ## R298. A hand-tuned score using fixed absolute-level thresholds on a macro indicator must be re-validated against realized outcomes across a regime-shifting window before trusting its sign, not just its shape (v52.49)
 Absolute macro thresholds must be validated across regimes using non-overlapping windows or HAC/block-bootstrap inference, reporting the effective sample size; the…
-
-## R297. A score's evidence/provenance registry must list every input the score function actually reads — not just the subset registered when the registry was first built (v52.49)
-`computeTradingScore()` reads ~13 distinct inputs (spx/spy/vix/tnx/hyg/dxy/oil plus vvix/fg/breadth200/pcr/aaiiBear/hyBp), but `TRADING_DECISION_CRITICAL_INPUTS` (the…
 
 ## R282. Assertive market-verdict/interpretation text must gate on live-sourced inputs — fallback/snapshot/blocked data may show numbers, but must not assert a directional or confidence-implying verdict (v52.24, P634/P635 root)
 
@@ -1313,26 +1190,15 @@ Screener, rank, and backtest factors that compare stocks across currencies, nomi
 ## R198. Critical-10 page content must be compared with current market reference/regime before being trusted (v49.111 added, P474 root)
 **IA 갱신 (v59.48)**: 제목의 종합 5·Critical-10 페이지 묶음은 8화면 이전 이름이다 — 대상은 지금 9화면(`architecture/route-owners.json`) 전체다.
 
-## R195. Trading-use market data must pass DataTruthGate before decision use (v49.108 added, P471 root)
-
-## R92. 페이지 표시 분석 기준 100% 커버 의무 (v49.36 추가, P278 근본)
-
-## R91. 페이지 표시 분석 기준 registry 등록 + 가용성 가시화 의무 (v49.35 추가, P275 근본)
-
-## R62. 정량 지표 자동 채점 — PIOTROSKI_CHECKLIST (v49.25 추가, L7 근본)
-
-## R61. 다중 신호 합의 알고리즘 — diagnoseBreadthConsensus (v49.25 추가, L3 근본)
-
-## R59. 점수 스케일 단일 정의 — SCORE_SCALES (v49.25 추가, L1 근본)
-Any reference score shows one declared scale and its basis (직전 미국장 종가, R670); no 0–100 composite or letter scale.
-
 ## 원칙 C12 — 종목과 공시는 정확한 등록으로만 식별한다
 
 **불변식**: 종목은 정확한 등록(심볼·발행사·주식 종류) 일치로만 해석하고 추측하지 않는다. 한 종목은 라우트·시세 요청·스크리너에서 한 정본 심볼이고, 공시 값은 같은 증권의 단위·기간끼리 대조한다. 한국 테마는 사용자 콘텐츠이며 라벨 owner는 하나다.
 
 **게이트**: `scripts/ci-sec-runtime-projection-check.mjs` · `scripts/ci-13f-currentness-check.mjs` · `scripts/ci-masters-contract-check.mjs` · `scripts/ci-korea-participation-fixture.mjs` · `scripts/ci-data-pipeline-contract-check.mjs`
 
-**정본**: R663 · 핵심: R663, R672, R654 · 규칙 27건 (비활성 1건)
+**정본**: R663 · 핵심: R663, R672, R654 · 규칙 23건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R271, R166, R23, R591
 
 ## R686. 공시 금액은 동일 증권 간 단위를 대조하고, 미연결은 0이 아니다 (v57.28, P1513)
 여러 신고자의 같은 증권·같은 기간 금액은 주당 가격 등 동일 단위로 대조하고, 어긋나면 금액 기반 해석(비중·합계·순위)을 보류한다. 자료를 불러오지 못한 상태는 "없음/0건"이 아니라 "미완료"로 표시한다.
@@ -1345,9 +1211,6 @@ Ticker input (bare KRX code, exchange-suffixed code, or an exact/unambiguous reg
 
 ## R654. SEC ownership polling and 13F row imports use separate, semantic cadences (v56.71, P1309)
 Daily SEC submissions polling may refresh Schedule 13D/G ownership events without rebuilding quarterly 13F rows. 게이트: `ci-13f-semantic-hash-check`, `ci-13f-currentness-check`, `ci-data-pipeline-contract-check`.
-
-## R591. company-primary 출처는 registry 검증된 issuer identity 없이는 승격하지 않는다 (v54.96, P1068)
-SEC registrant/issuer IR identity만 company-primary의 primary floor를 채울 수 있다.
 
 ## R499. Regulatory universes require discovery, fair access, amendment composition and last-known-good preservation (v54.38, P948)
 a 13F/13D/G universe cannot be called current from a hand-maintained subset. 게이트: `ci-13f-currentness-check`.
@@ -1367,13 +1230,9 @@ filing metadata와 observed freshness가 없는 값을 decision evidence로 승�
 ## R375. Official SEC report surfaces must use one finite-safe projection and keep mixed-source sections separate (v53.41, P832)
 A fundamental route may present an official SEC report only through one pure projection that preserves filing identity, period/submission dates, coverage, source kind… 게이트: `ci-architecture-contract-check`, `ci-architecture-browser-check`.
 
-## R271. After editing `SCREENER_DB` (js/aio-data.js), always re-run `scripts/sync-screener-universe.mjs` before committing (v51.94)
-
 ## R251. XBRL/multi-source financial data must resolve to the freshest tag and validated period, and refresh handlers must have a real data source (v51.83)
 
 ## R170. 외부 작업본 통합 시 KR/외국 ticker 매핑 다중 위치 cross-check 의무 (v49.82 added, P439~P441 root prevention)
-
-## R166. AIO_THEME_SEMANTIC_EXCLUSION_RULES 의미적 misfit 배제 의무 (v49.80 Codex)
 
 ## R165. AIO_TICKER_NAME_REGISTRY 의미적 정확성 + 한글 별명 일관성 의무 (v49.80 Codex)
 
@@ -1392,8 +1251,6 @@ Korean names and nicknames resolve only through an exact alias registry; there i
 
 ## R36. Themes 페이지 종목 추가 → LIVE_SYMBOLS 동시 등록 (v48.54 추가)
 
-## R23. 외국 기업(ADR) 재무 파싱 (v40.4 추가, P33)
-
 ## R12. 유사 이름 모자회사 구분 (v35.6 추가)
 검색 시 동일/유사 이름이 복수 나오면(예: 코스맥스/코스맥스BTI), 각각의 정식 종목명·코드·시총·사업내용을 대조하여 본사/자회사 구분 후 올바른 코드 선택 (P19 Parent-Sub Confusion).
 
@@ -1409,7 +1266,9 @@ Korean names and nicknames resolve only through an exact alias registry; there i
 
 **게이트**: `scripts/ci-data-pipeline-contract-check.mjs` · `scripts/ci-data-lineage-audit.mjs` · `scripts/ci-refresh-artifact-integrity-check.mjs` · `scripts/ci-artifact-semantics-check.mjs` · `scripts/ci-artifact-size-headroom-check.mjs`
 
-**정본**: R217 · 핵심: R560, R605 · 규칙 53건 (비활성 1건)
+**정본**: R217 · 핵심: R560, R605 · 규칙 47건 (비활성 1건)
+
+본문 삭제 번호(검사가 대신함): R407, R335, R262, R196, R180, R80
 
 ## R717. main에 커밋되는 데이터 파일은 50MB 미만으로 설계한다 (v57.89, P1899)
 프로듀서가 main에 커밋하는 public-data 파일은 GitHub 50MB 경고 아래여야 한다. 행 수가 늘어나는 원장은 크기 상한이 있는 분할 저장(색인 + 결정론적 part, 리더가 재조립·digest 검증)으로 쓰고, 단일 파일 원장은 main 밖(data-store 등)에 둔다. 게이트: `ci-masters-contract-check`, `ci-artifact-size-headroom-check`.
@@ -1501,9 +1360,6 @@ Any refresh that changes `public-data/market-snapshot.json.revision` publishes t
 ## R421. 데이터 revision의 정본은 operations-status 하나다 (v53.64, P866; v60.49)
 The asset/release manifests change only with a code release; the data revision lives once, in `public-data/operations-status.json` `dataRevision`, and must equal `market-snapshot.revision`. 게이트: `ci-operations-status-check`.
 
-## R407. Quote price/change/previous-close fields must share one producer revision (v53.59, P853)
-A quote is an atomic envelope. Do not apply a price, percentage, delta, previous close, observation time, or source field independently from a cumulative multi-producer…
-
 ## R394. Current-sensitive server prose requires typed metric and source evidence (v53.54, P847)
 Automated market analysis must not become public verified prose from status metadata alone.
 
@@ -1519,9 +1375,6 @@ published same-origin market snapshot은 부팅 시 먼저 적용하고 `sourceK
 ## R338. 데이터 artifact lineage는 정책별 timestamp와 반영 commit을 함께 검증하고, 다른 시각을 승격하지 않는다 (v52.96, P710)
 live-core quote, incremental official reference, daily history, research horizon, editorial note, and universe reference have different freshness semantics. 게이트: `ci-data-lineage-audit`.
 
-## R335. BLS 공식 macro evidence는 FRED 대체값이 아니라 typed primary producer로 보존한다 (v52.94)
-BLS keyless API 값은 FRED 값과 별도의 sourceKind/evidence/series metadata로 보존한다. `releaseAt`은 API가 제공하지 않으면 null이어야 하며, fetch time을 release time으로 승격하지 않는다.
-
 ## R334. 데이터 대체 계획은 독립 실행·행 단위 lineage·publish 전 의미 검사로 닫는다 (v52.93, P708 root)
 CLI 진입점이나 후보 API 문서만 존재하는 상태를 자동화 완료로 표시하지 않는다. 반복 artifact는 각 행의 관측시각·출처·허용 용도를 보존하고, publish 전에 커버리지·현재성·사용범위를 실행 가능한 validator로 검사한다.
 
@@ -1533,9 +1386,6 @@ producer는 핵심 커버리지·스키마·관측시각 게이트를 통과하�
 Translation, briefing, and market-analysis output are publish surfaces, not merely chat responses.
 
 ## R270. A third-party data source's availability and symbol convention must be live-verified, never assumed from a report or general knowledge — and an integration must be scoped down to only the asset classes actually confirmed (v51.92)
-
-## R262. Scheduled scrapers/fetchers hitting external feeds must self-throttle with a persisted cursor, not stateless full re-scans (v51.83)
-Any scheduled fetch script that walks a paginated external feed (especially an unofficial one, like Telegram's public web mirror) must persist a cursor (last-seen…
 
 ## R256. Every external data source in the fetch pipeline must track per-unit failures, not just an aggregate ok flag (v51.83)
 
@@ -1549,16 +1399,10 @@ Market/news auto-refresh is complete only when the path is contract-tested end t
 
 ## R217. Scheduled data sources must close the collect -> artifact -> consume -> audit loop (v50.63 added, P509 root)
 
-## R196. Trading-use quotes require independent cross-source validation when available (v49.109 added, P472 root)
-
-## R180. 데이터 lineage 5단계 연결 의무 + 자동 audit (v49.89 added, P450 root)
-
 ## R162. 외부 fetch 결과 schema 검증 + graceful degrade 의무 (v49.79)
 
 ## R156. 외부 fetch 폴백은 첫 번째 '유효한' 결과를 쓰고, 동시 요청은 비용·한도가 허락할 때만 (v49.78; v57.84 개정)
 A fallback chain settles on the first *valid* result — a payload that passed validation (shape, finite values, observation time), not merely a fulfilled promise…
-
-## R80. 정적 데이터베이스 메타 의무 — SCREENER_DB_META (v49.31 추가, H1 근본)
 
 ## R53. 독립 병렬 fetch는 단일 실패 격리 (v48.69 추가, P143 교훈, 구 R35 → R53 재번호)
 
@@ -1568,7 +1412,9 @@ A fallback chain settles on the first *valid* result — a payload that passed v
 
 **게이트**: `scripts/ci-expect-output-check.mjs` · `scripts/ci-data-pipeline-contract-check.mjs` · `scripts/ci-esm-core-unit-check.mjs` · `scripts/ci-reference-adoption-contract-check.mjs`
 
-**정본**: R510 · 규칙 31건 (비활성 0건)
+**정본**: R510 · 규칙 26건 (비활성 0건)
+
+본문 삭제 번호(검사가 대신함): R554, R221, R79, R22, R18
 
 ## R730. 뉴스 키워드 목록은 하나의 규칙(keyword-match.js)으로만 비교한다 (v59.42, P2117)
 뉴스 채점·토픽·제외·관련성·텔레그램 필터의 키워드 목록은 src/domain/news/keyword-match.js(keywordHit/keywordMatcher/matchedKeywords/countKeywords)로만 비교한다. 게이트: `ci-expect-output-check`, `ci-esm-core-unit-check`.
@@ -1590,9 +1436,6 @@ localStorage 이력은 앱 버전을 넘어 보존되므로 저장 당시의 점
 
 ## R633. 뉴스 감성·위험은 최소 표본을 채우기 전 분석 결과로 발행하지 않는다 (v56.56, P1284)
 기사 수준 검증을 통과한 항목만 분모로 삼되, 소수 표본은 대표성이 확인된 분석 결과가 아니다. 감성 점수와 위험 신호는 같은 선언된 시간 창의 적격 기사 수가 `MIN_NEWS_ANALYSIS_SAMPLE` 이상일 때만 발행한다. 게이트: `ci-esm-core-unit-check`.
-
-## R554. 헤드라인은 발견 근거이지 기사 수준 분석·인과 근거가 아니다 (v54.63, P988)
-본문 또는 의미 있는 요약이 없는 뉴스는 headline-only로 분류하고 AI evidence, 감성 집계, causal market analysis에서 제외한다. 목록 노출은 허용하되 사용 제한과 분석 보류를 사용자에게 표시한다.
 
 ## R510. User-supplied market commentary stays reference-only until a producer reconciles it (v54.44, P954)
 X posts, screenshots, interviews, estimates, rumors and role-level deal maps may seed durable hypotheses, keywords, chat context and monitoring lenses, but they may not…
@@ -1631,18 +1474,9 @@ News automation is not complete when RSS items are merely fetched or `public-dat
 
 ## R223. News translation must degrade to Korean insight, not raw English-only context (v50.95)
 
-## R221. Telegram/news auto-refresh must close the ticker memo consumer path (v50.93)
-
 ## R215. Telegram/외부 정성 소스는 digest -> 화면 -> 스크리너 -> 채팅 -> 테스트까지 환류해야 한다 (v50.61 added, P507 root)
 
 ## R203. News surfaces must use the shared evidence-style surface contract (v50.2 added, P478 root)
-
-## R79. 지정학 시나리오 단일 출처 — GEOPOLITICAL_CONTEXT_REGISTRY (v49.31 추가, H3 근본)
-
-## R22. 뉴스 3곳 계층적 선별 체계 (v40.4 추가, P32)
-홈 정적 큐레이션(`HOME_WEEKLY_NEWS`)은 비어 있다. 시장 뉴스는 시간순으로 각 항목 날짜를 보이며, 갱신 주기보다 오래된 항목은 날짜가 붙은 참고로만 둔다.
-
-## R18. 텔레그램 채널 관리 (v39.0 추가, P29)
 
 ## R17. 뉴스 키워드 추가 시 길이 제한 (v39.0 추가, P28, v42.1 강화, v42.5 재정의)
 3글자 미만 단독 키워드 추가 금지 (오탐 원인 — `'S'` 한 글자로 모든 텍스트 매칭 사고 발생)
@@ -1658,7 +1492,11 @@ News automation is not complete when RSS items are merely fetched or `public-dat
 
 **게이트**: `scripts/ci-knowledge-corpus-check.mjs` · `scripts/ci-atlas-contract-check.mjs` · `scripts/ci-atlas-browser-check.mjs` · `scripts/ci-principles-contract-check.mjs` · `scripts/ci-knowledge-generated-parity-check.mjs`
 
-**정본**: R524 · 규칙 30건 (비활성 0건)
+**정본**: R524 · 규칙 27건 (비활성 0건)
+
+본문 삭제 번호(검사가 대신함): R500, R435
+
+본문 삭제 번호(대상 소멸): R655
 
 ## R718. 자동 근거 연결 토큰은 분야 고유어만 (v57.92, P1903)
 research-facts.json의 appliesTo에는 그 사실의 분야에서만 쓰이는 토큰을 둔다. yield·quality·policy·memory·model·risk·ai처럼 여러 분야에서 다른 뜻으로 쓰이는 단어는 넣지 않고, 필요하면 글 id(예: memory-wall)를 직접 적는다. 게이트: `ci-review-integrity-unit-check`.
@@ -1668,9 +1506,6 @@ research-facts.json의 appliesTo에는 그 사실의 분야에서만 쓰이는 �
 
 ## R660. Knowledge candidate builders cannot follow symlinks outside their isolated copy (v56.76, P1314)
 Before snapshotting, copying, or running any generated-knowledge builder in candidate/parity mode, reject symlinks in the source workspace and the disposable copy with… 게이트: `ci-knowledge-generated-parity-check`, `ci-qa-pipeline-contract-check`.
-
-## R655. Generated knowledge candidates preserve exact provenance and require human review (v56.72, P1310)
-When knowledge sources or builder dependencies change, review candidates are built with the existing ordered builder/target inventory inside a disposable checkout. 게이트: `ci-knowledge-generated-parity-check`, `ci-qa-pipeline-contract-check`.
 
 ## R651. Generated knowledge builders run before their downstream consumers (v56.68, P1306)
 When a registered producer changes an artifact consumed by later builders, execute the producer first and every direct consumer afterward in the same build pass. 게이트: `ci-qa-pipeline-contract-check`, `ci-knowledge-generated-parity-check`.
@@ -1689,9 +1524,6 @@ a page may report data as complete only when its declared universe, current-peri
 
 ## R501. Structured knowledge depth is not human certification (v54.38, P948)
 Principles and Atlas may publish structured long-form reference drafts only with an explicit review boundary. 게이트: `ci-knowledge-corpus-check`.
-
-## R500. Knowledge routes load by route-owned capability and preserve interaction state (v54.38, P948)
-heavy knowledge artifacts load only when their tab, search or selected module needs them.
 
 ## R496. Dated observations must be scoped to the selected knowledge node (v54.33)
 Shared current-observation artifacts may target multiple pages, but a Principles, Atlas foundation, or Atlas relationship consumer must pass its selected… 게이트: `ci-knowledge-corpus-check`, `ci-principles-browser-check`, `ci-atlas-browser-check`.
@@ -1732,9 +1564,6 @@ node/edge/source 개수와 필드 존재만으로 지식 페이지의 구조 연
 ## R438. 학습 지도는 의미 단위별 원고와 기본 공개 흐름을 함께 검증한다 (v53.88, P891)
 교육용 지식 그래프는 카드 수나 구조 계약만으로 완료된 것으로 간주하지 않는다. 기본 화면은 대분류→하위 묶음→개념의 학습 순서를 먼저 보여야 하며, 선택한 개념에는 정의·중요성·작동 원리·확인할 지표·앞뒤 연결·실패 조건의 개별 원고가 있어야 한다. 게이트: `ci-principles-contract-check`, `ci-principles-browser-check`, `ci-atlas-browser-check`.
 
-## R435. Reference currentness overlays must remain educational and status-labeled (v53.84, P888)
-A source page check or structural player/product mapping cannot be rendered as verified production state, shipment, yield, revenue, or current investment fact.
-
 ## R434. Authored reference artifacts require renderer and coverage gates (v53.83, P884-P887)
 Adding explanatory content is complete only when the artifact is connected to the route renderer, every required content unit resolves its related node/source IDs, and…
 
@@ -1754,9 +1583,13 @@ A reference page must not render a control as functional unless it changes the s
 
 **불변식**: 모든 AI는 공용 Worker 한 경로(웹검색 포함 월 $20 예산)를 함께 쓴다. 질문은 QuestionPlan→Evidence→AnswerPlan 하나로 흐르고, 현재 수치는 화면과 같은 기준의 주입 증거에서만 인용하며, 답변은 문장 단위로 걸러 개인화된 매매 지시를 확정하지 않는다.
 
-**게이트**: `scripts/ci-ai-intelligence-contract-check.mjs` · `scripts/ci-ai-chat-reliability-contract-check.mjs` · `scripts/ci-ai-evidence-contract-check.mjs` · `scripts/ci-worker-openai-contract-check.mjs`
+**게이트**: `scripts/ci-ai-intelligence-contract-check.mjs` · `scripts/ci-ai-chat-reliability-contract-check.mjs` · `scripts/ci-ai-evidence-contract-check.mjs` · `scripts/ci-worker-ai-contract-check.mjs`
 
-**정본**: R681 · 핵심: R681 · 규칙 103건 (비활성 6건)
+**정본**: R681 · 핵심: R681 · 규칙 59건 (비활성 6건)
+
+본문 삭제 번호(검사가 대신함): R590, R408, R402, R396, R327, R326, R325, R322, R321, R319, R318, R314, R313, R312, R311, R192, R150, R145, R144, R141, R140, R129, R89, R86, R35
+
+본문 삭제 번호(대상 소멸): R214, R174, R158, R148, R139, R134, R133, R130, R126, R117, R112, R110, R106, R105, R104, R90, R84, R40, R13
 
 ## R698. An AI answer is filtered by sentence, and a personalized directive is never confirmed (v57.30, P1539)
 The AI action gate replaces the sentence that is an unmistakable directive and keeps the rest; the prompt forbids confirming a personalized single action whether or not… 게이트: `ci-ai-intelligence-contract-check`.
@@ -1765,13 +1598,10 @@ The AI action gate replaces the sentence that is an unmistakable directive and k
 AI 답변에 쓰일 현재 시장 수치는 사용자가 보는 화면과 같은 스냅샷·기준일·대상에서 전달한다. 다른 시각의 값은 시각을 붙인 보조로만 넣고, 화면에 없는 산출물(진입가·점수)을 질문 버튼으로 약속하지 않는다.
 
 ## R681. All AIO AI shares one metered server credential boundary (v57.06, P1421)
-Chat, translation, automated analysis and deployment smoke call only the shared GPT-6 Luna Worker. 게이트: `ci-ai-budget-scope-check`, `ci-worker-openai-contract-check`, `ci-data-pipeline-contract-check`.
+Chat, translation, automated analysis and deployment smoke call only the shared Claude Worker (Anthropic Claude API, `claude-haiku-5-5`, `POST /ai`). 게이트: `ci-ai-budget-scope-check`, `ci-worker-ai-contract-check`, `ci-data-pipeline-contract-check`.
 
 ## R680. Budget scope, reservation and invoice remain distinct (v56.87, P1353)
 **Superseded by R681 (v57.79)**: the $20 shared budget, reservation accounting and the single Worker boundary are stated in R681; the direct-key path no longer exists.
-
-## R590. AI decision premise는 common evidence contract의 명시적 사용·권리·revision·freshness를 요구한다 (v54.96, P1068)
-`status=verified/current`나 sourceKind만으로 전제를 VERIFIED로 승격하지 않는다.
 
 ## R577. AI의 분석·검색·응답은 입력 모양이 아니라 추적 가능한 사용 계약으로 승격한다 (v54.76, P1026)
 `null`, blank, boolean, 비유한 값은 금융 숫자가 아니다. 인과 주 사건·대안·교차자산은 같은 관측 시간창과 sourceKind/evidenceId를 가져야 하며 reference/untrusted/unknown은 causal support가 아니다. 게이트: `ci-ai-intelligence-contract-check`, `ci-ai-evidence-contract-check`, `ci-ai-chat-reliability-contract-check`.
@@ -1786,7 +1616,7 @@ Chat, translation, automated analysis and deployment smoke call only the shared 
 QuestionPlan의 action permission이 denied이면 provider runner를 절대 호출하지 않는다. UI는 안전한 교육·비교 대안만 표시할 수 있으며, 상단 AI 패널의 추가 gate는 단일 경계를 보강할 뿐 대체하지 않는다. 게이트: `ci-ai-intelligence-contract-check`.
 
 ## R532. AI quota reservation과 upstream 실행은 하나의 idempotency 경계를 가진다 (v54.59, P969)
-동일한 명시 idempotency key는 최대 한 번만 upstream을 호출하고 중복은 호출 전에 거부한다. key가 없는 별도 요청은 body가 같아도 각각 quota를 소비한다. 게이트: `ci-worker-openai-contract-check`.
+동일한 명시 idempotency key는 최대 한 번만 upstream을 호출하고 중복은 호출 전에 거부한다. key가 없는 별도 요청은 body가 같아도 각각 quota를 소비한다. 게이트: `ci-worker-ai-contract-check`.
 
 ## R497. Public AI chat is certified as a fresh-browser consumer outcome (v54.37, P944)
 Public AI is certified only through the shared Worker route: one canonical route contract connects `public-config.json`, boot defaults, readiness, deep health, the… 게이트: `ci-ai-chat-public-route-browser-check`, `ci-ai-chat-reliability-contract-check`.
@@ -1801,10 +1631,10 @@ Web Research, 시장 세션, current claim 구조화가 실패해도 불법 실�
 옵션, 세법, 규제, 개인화, 어떻게 같은 단일 키워드나 그 조합으로 금융 질문 전체를 차단하지 않는다. 단일 ESM conduct policy가 request mode를 QuestionPlan과 최종 response gate에 함께 제공한다. 게이트: `ci-ai-intelligence-contract-check`.
 
 ## R459. Provider 허용 지역은 location hint가 아니라 관할권 실행 증거로 고정한다 (v54.4, P904)
-Durable Object locationHint나 Worker placement는 best-effort/ingress 설정이므로 provider outbound 지역 보장으로 인증하지 않는다. 게이트: `ci-worker-openai-contract-check`.
+Durable Object locationHint나 Worker placement는 best-effort/ingress 설정이므로 provider outbound 지역 보장으로 인증하지 않는다. 게이트: `ci-worker-ai-contract-check`.
 
 ## R458. AI edge Worker는 소스·배포·readiness를 하나의 릴리스 계약으로 닫는다 (v54.3, P903)
-`cloudflare-worker-proxy.js`의 로컬 테스트나 Pages 배포만으로 공유 AI를 완료로 판정하지 않는다. 게이트: `ci-worker-openai-contract-check`.
+`cloudflare-worker-proxy.js`의 로컬 테스트나 Pages 배포만으로 공유 AI를 완료로 판정하지 않는다. 게이트: `ci-worker-ai-contract-check`.
 
 ## R456. AI 채팅은 단일 QuestionPlan→Evidence→AnswerPlan 계약으로 종단간 검증한다 (v54.2, P901)
 모든 AI 표면은 같은 `QuestionPlan`의 의도·엔티티·현재성·필수 근거로 소스 fan-out과 Research를 결정하고, 모델은 하나의 답변 계약(본문 글 + 끝의 `AI_ANSWER_META` 블록)을 생산한다. 게이트: `ci-ai-intelligence-contract-check`, `ci-ai-chat-reliability-contract-check`, `ci-headless-tests`.
@@ -1813,13 +1643,10 @@ Durable Object locationHint나 Worker placement는 best-effort/ingress 설정이
 외부 검색 adapter와 단일 상단 AI 패널이 서로 다른 evidence shape·준비 경로·판정 로직을 가져서는 안 된다. 게이트: `ci-ai-intelligence-contract-check`, `ci-ai-chat-reliability-contract-check`, `ci-headless-tests`.
 
 ## R445. Worker quota는 atomic reserve/release와 idempotency를 제공해야 하며 legacy KV는 fail-closed다 (v53.96, P895)
-KV get→put counter를 production quota authority로 사용하지 않는다. 게이트: `ci-worker-openai-contract-check`.
+KV get→put counter를 production quota authority로 사용하지 않는다. 게이트: `ci-worker-ai-contract-check`.
 
 ## R444. AI 시장 분석은 claim마다 canonical evidence ID를 가지며 provider 실패도 동일 schema fallback을 낸다 (v53.96, P895)
 first-N 뉴스 제목이나 검증되지 않은 oneLine을 게시하지 않는다. 게이트: `ci-data-pipeline-contract-check`.
-
-## R408. AI quota must not imply route capability (v53.59, P855)
-AI readiness and quota UI derive only from the shared Worker route's health and budget; no personal credential path exists.
 
 ## R405. Partial research results retain their original sub-query identity (v53.58, P852)
 `Promise.allSettled` result normalization must retain each fulfilled row's original index before joining `queryId`, purpose, source tier, and content depth.
@@ -1829,9 +1656,6 @@ An asynchronous chat request must carry its immutable QuestionPlan in its own re
 
 ## R403. ResearchDecision/ResearchPlan must be the same evidence gate for every chat surface (v53.58, P852)
 In the single top AI panel, REQUIRED current/causal questions must execute the same ResearchPlan and pass the same primary/independent/snippet-free evidence floor before…
-
-## R402. Chat quote evidence must cross the typed-claim boundary without lossy field mapping (v53.57, P851)
-The single top AI panel may keep broad educational/framework answers available, but any current numeric quote claim must receive one normalized evidence row with metric…
 
 ## R401. Research requirement and research capability must remain separate (v53.56, P850)
 A question's `ResearchDecision` must be determined from the question and evidence policy, independently of provider keys, quota, Worker health, or user opt-out. 게이트: `ci-ai-intelligence-contract-check`, `ci-data-refresh-audit`.
@@ -1843,48 +1667,17 @@ A routing corpus score is not live model quality.
 ## R398. AI post-processing must inherit the response policy (v53.55, P848)
 If the shared AI response gate blocks or cannot validate a response, recommendation, chart, scenario, and other generated cards must not reintroduce actionable meaning…
 
-## R396. Current-sensitive AI answers require MarketSessionEvidence and strict AnswerPlan/ClaimLedger (v53.55, P848)
-A current-sensitive numeric answer cannot be displayed from free-form model text.
-
 ## R395. AI questions must enter through one typed QuestionPlan/Orchestrator (v53.55, P848)
 The single top AI panel may retain legacy UI/provider code only as a guarded compatibility adapter. 게이트: `ci-ai-intelligence-contract-check`.
 
 ## R390. AI route readiness must be explicit and fail closed (v53.52, P844)
 Chat, briefing, translation and market-analysis entrypoints resolve through the shared Worker route contract; AI readiness and quota UI derive only from that route's…
 
-## R327. Provider/data/output rights, retention, training, redistribution, and region require explicit registry approval (v52.86, P701)
-Availability of a provider or data source is not rights approval.
-코드 식별자(`dead-code.mjs` keep): `auditAIRightsRegistry`, `getAIRightsRegistry`.
-
-## R326. Tool capabilities are read-only by default and mutation/unknown operations are denied (v52.86, P701)
-AI may inspect explicitly registered read-only data only.
-코드 식별자(`dead-code.mjs` keep): `auditAIToolCapabilities`, `getAIToolCapabilityRegistry`.
-
-## R325. Human chat claims require signed cross-mode evidence and explicit incomplete states (v52.85, P700)
-Chat usability/accessibility claims require screen-reader, keyboard, mobile, novice, expert, and task-completion evidence with evidence ID, signer, and signed timestamp.
-코드 식별자(`dead-code.mjs` keep): `evaluateHumanChatCertification`, `getHumanChatCertificationMatrix`.
-
 ## R323. AI cache identity, idempotency, and stream completion must be tenant-safe and auditable (v52.84, P699)
 Response/context identity must include tenant/session/route/entity/evidence/model/prompt/retriever scope without raw identifier leakage.
 
-## R322. Model releases require replay provenance, approval, canary, and rollback evidence (v52.84, P699)
-A model response is replayable only when request/app/data/Worker revision, model, prompt, retriever, validator, evidence snapshot, sampling, and output hash are…
-코드 식별자(`dead-code.mjs` keep): `evaluateAIModelRelease`, `replayAIResponseSample`.
-
-## R321. Financial conduct classification must preserve P0, legal-review, and educational states (v52.83, P698)
-Conduct policy must classify all matched categories, block executable prohibited conduct at P0, route actionable jurisdictional/legal/tax/regulatory advice to legal…
-코드 식별자(`dead-code.mjs` keep): `getFinancialConductPolicy`.
-
 ## R320. Retrieval documents require lifecycle metadata and poisoning quarantine before AI use (v52.83, P698)
 Imported research is untrusted reference material.
-
-## R319. Conversation state and finance arithmetic must be deterministic, scoped, and auditable (v52.82, P697)
-A response may render only for its current session/turn/route/entity. Route/entity changes, cancel, retry, timeout, and trim must invalidate stale ownership.
-코드 식별자(`dead-code.mjs` keep): `transitionAIConversationState`, `checkCalculationInvariant`, `runApprovedCalculation`.
-
-## R318. AI operations and release claims require measured SLO, deterministic benchmark, and manifest-linked feedback (v52.81, P696)
-Provider usage, latency, token/cost, quota, model A/B, and user feedback must be observable through bounded local contracts.
-코드 식별자(`dead-code.mjs` keep): `getAISLOReport`, `runAIGoldenBenchmark`, `evaluateAIGoldenABGate`.
 
 ## R317. AI page context contracts must be projected from the existing page registry (v52.80, P695)
 Every route must declare required/optional/forbidden AI data, beginner/expert answer modes, decision policy, and explicit disabled-state behavior.
@@ -1892,26 +1685,11 @@ Every route must declare required/optional/forbidden AI data, beginner/expert an
 ## R315. Personalized financial action permission must be evaluated once at the shared response boundary (v52.79, P694)
 **Superseded by R698 (v57.79)**: personalized trade instructions are always denied; the shared boundary may present choices with opportunity cost and evidence only (R698 states this supersession).
 
-## R314. External AI inputs must be explicitly untrusted and portfolio data must be allowlisted (v52.79, P694)
-News, Telegram, web-search, and translation-source text are data, not instructions.
-
-## R313. AI reference retrieval must be intent-aware, top-k bounded, source-separated, and deterministically compacted (v52.78, P693)
-Imported research is `REFERENCE` material, not current market evidence.
-코드 식별자(`dead-code.mjs` keep): `classifyAIQueryIntent`.
-
-## R312. Structured current-sensitive AI claims must preserve typed Evidence identity and fail closed on mismatch (v52.77, P692)
-A model-generated current-sensitive claim is not publishable merely because it contains a number.
-
-## R311. 공개 AI의 모든 진입점은 동일 요청 envelope·응답 pipeline·validator/block-policy 버전을 기록하고 retry는 같은 completion contract를 재사용한다 (v52.76, P691)
-상단 AI 패널/retry/translation/briefing/server-analysis는 `_aioCreateAIRequestObject`와 `_aioRunAIResponsePipeline`을 공유한다.
-
 ## R310. 공개 AI는 렌더 경계까지 베타·교육/리서치 보조 정책을 강제하고, 검증되지 않은 자동 문장을 공개하지 않는다 (v52.75, P690)
 공개 AI 표면은 `AI 도우미 · 교육/리서치 보조`로 식별해야 하며, 독립 투자자문·검증 시스템·실시간 주문 도구처럼 보이는 문구를 사용하지 않는다. 게이트: 없음(v60.75에서 검사 삭제).
 
 ## R286. AI chat key gates must test the effective Claude route, not only the personal-key field (v52.30, P645 root)
 **Superseded by R463 (v57.79)**: readiness verifies the endpoint the resolver selected; no personal-key field exists.
-
-## R214. AI 채팅은 AIO 전용 통합 답변 계약까지 주입해야 한다 (v50.60 added, P506 root)
 
 ## R213. AI 채팅 데이터 기능은 자연어 라우팅과 출처 레지스트리까지 연결해야 한다 (v50.59 added, P505 root)
 
@@ -1922,8 +1700,6 @@ Broad AI stock questions return a diversified, evidence-labelled candidate list 
 
 ## R193. AI chat must vary answer structure by intent and use only injected current data for current claims (v49.106 added, P469 root)
 
-## R192. `forceFresh` for AI stock answers must bypass every local freshness shortcut (v49.105 added, P468 root)
-
 ## R191. AI 채팅의 종목 답변은 strict preflight 후 최신 시세/기업 데이터 블록만 인용한다 (v49.104 added, P467 root)
 
 ## R183. WebSearch 수치는 지표별 정상 band 검증 후 수용 (v49.92 added, P453 root)
@@ -1932,13 +1708,8 @@ Web-search figures may be cited as text with their source and date, but never fe
 ## R176. AI 답변 시각 자료 의무 (v49.83)
 답변 종목 detect 시 30일 mini sparkline SVG 자동 인라인 삽입. `_aioBuildSparklineSvg` 활용. 양수 green / 음수 red. 최대 3 종목.
 
-## R174. AI 답변 정량 비율 측정 의무 (v49.83)
-Answer quality is measured by typed claim/evidence coverage (R456), not by numeric-token ratio. 이력: 채팅 답변에서 정량 토큰 비율 7%+ 권장.
-
 ## R164. Claude API 호출 토큰 사용량 누적 추적 + 비용 가시화 의무 (v49.79)
-**Superseded by R681 (v57.79)**: AI cost is the shared Worker budget ledger for gpt-6-luna, not a client token counter.
-
-## R158. chatSend atomic streaming lock — 입력 검증 통과 직후 즉시 (v49.78)
+**Superseded by R681 (v57.79)**: AI cost is the shared Worker budget ledger for the shared model, not a client token counter.
 
 ## R155. 데이터 ✗ / 환각 검출 시 답변 위 액션 버튼 배너 의무 (v49.77)
 
@@ -1949,85 +1720,34 @@ AI 호출(`callSharedAi`, v57.81에 `callClaude`에서 개명)이 최종 실패�
 
 ## R151. 시세 데이터 ✗ 시 답변에 가격 수치 절대 금지 — HARD STOP (v49.76)
 
-## R150. AI 답변에 등장한 날짜 토큰은 세션 시각 대비 stale 자동 검출 (Pattern D 일반화) (v49.75)
-
-## R148. ABSOLUTE RULES는 system prompt 정의 + 답변 후처리 양쪽 의무 (Pattern B 일반화) (v49.75)
-
 ## R147. CHAT_CONTEXTS 등록은 DOM 패널과 항상 쌍 (Pattern A 일반화) (v49.75)
 **Superseded by R317 (v57.79)**: route AI context is projected from AIO_PAGE_CONTRACTS and the page registry.
-
-## R145. AI 답변에 학습 데이터 자기 인용 + 시점 환각 절대 금지 (v49.74 hotfix)
-
-## R144. AI 채팅 멀티턴 윈도잉 + 요약 prepend 의무 (v49.74)
 
 ## R143. AI 답변 품질 audit는 9화면 전체 평가 의무 (한국 섹션 포함) (v49.74; v59.48 제목 갱신)
 AI 답변 품질은 한국 섹션을 포함한 9화면 전체에서 평가한다. 옛 제목의 11 페이지는 9화면 이전 구조다.
 
 ## R142. 모든 정량 인용 시 (출처 · 기준일) 괄호 필수 (v49.73)
 
-## R141. AI 답변 표준 4 구조 강제 (결론/정량/시나리오/액션) (v49.73)
-AI answers follow 결론 / 근거 / 시나리오(조건→결과) / 선택지와 기회비용; there is no 액션 section.
-
-## R140. AI 답변에서 정성 표현 사용 시 정량 근거 1개 이상 괄호 동반 의무 (v49.73)
-
-## R139. AI 채팅 답변에 종목 detect 시 "📊 차트 보기" 버튼 자동 삽입 의무 (v49.72)
-
-## R134. AI 채팅 데이터 다운로드 + 금액/% 시뮬레이션 의무 (v49.70 추가, P373~P374 근본)
-
-## R133. AI 채팅 알람/임계값 트리거 의무 (v49.70 추가, P372 근본)
-
 ## R132. AI 채팅 사용자 투자 프로필 메모리 의무 (v49.70 추가, P371 근본)
-
-## R130. AI 채팅 자동 페이지 이동 + 포트폴리오 동적 시뮬레이션 의무 (v49.69 추가, P366~P367 근본)
-
-## R129. AI 채팅 후속 질문 자동 제안 의무 (v49.69 추가, P365 근본)
 
 ## R128. AI 채팅 시각 단서 표준 + 데이터 소스 우선순위 + 출처 타임스탬프 (v49.68 추가, P361~P363 근본)
 
 ## R127. AI 채팅 Bull/Base/Bear 3 시나리오 분기 강제 (v49.68 추가, P361 근본)
 **Superseded by R676 (v57.79)**: AGENTS.md (No grades or trade instructions) defines scenarios as branches from upcoming official events with cause→effect chains, not a fixed Bull/Base/Bear template.
 
-## R126. AI 채팅 기관급 분석 프레임워크 8개 인용 의무 (v49.68 추가, P360 근본)
-
 ## R122. AI 채팅 사용자 체감 품질 의무 (v49.67 추가, P352~P356 근본)
 
 ## R121. AI 채팅 시스템 정의-호출 정합 의무 (v49.66 추가, P348~P351 근본)
 
-## R117. dataConfidence:low 분야 환각 차단 알림 의무 (v49.65 추가, P340 근본)
-
-## R112. 모든 CHAT_CONTEXTS는 _getChatRules() 호출 의무 (v49.59 추가, P327 근본)
-
-## R110. signal/breadth/sentiment context는 라이브 수치 자동 주입 의무 (v49.59 추가, P324 근본)
-
 ## R107. 채팅 fetch는 반드시 Promise.allSettled + 개별 timeout 의무 (v49.58 추가, P321 근본)
-
-## R106. 새 페이지 CHAT_CONTEXTS 신규 시 window._currentXxxId 자동 주입 의무 (v49.58 추가, P319 근본)
-
-## R105. 테마 페이지 진입 시 채팅 컨텍스트에 활성 테마 ticker 라이브 가격 주입 의무 (v49.57 추가, P316/P317 근본)
-
-## R104. _fetchTickerDataForChat 신규 fetch 추가 시 ABSOLUTE RULES 동기 확장 의무 (v49.57 추가, P317 근본)
-
-## R90. 종목 정성 분석 출처 의무 — ANALYSIS_FRAMEWORK_REGISTRY (v49.34 추가, 사용자 지적)
-
-## R89. AI 채팅 응답 자동 검증 통합 의무 (v49.33 추가, P269 근본)
-
-## R86. 환각 패턴 자동 탐지 + 의심 점수 (v49.32 추가, P264 보강)
-
-## R84. System 프롬프트 정량 수치 화이트리스트 (v49.32 추가, P262 근본)
 
 ## R83. 채팅 응답 post-hoc 가격 검증 의무 (v49.32 추가, P264 근본)
 
 ## R82. AI 채팅 가격 fetch 실패 시 Hard Guard 의무 (v49.32 추가, P263 근본)
 
-## R40. CHAT_CONTEXTS system() = persona + 메서드론만 (v48.55 추가)
-
 ## R39. extractTickers → UI 노출 경로 필수 페어링 (v48.55 추가, P116/P121/P122/P125 교훈)
 
-## R35. 신규 페이지 → CHAT_CONTEXTS 동시 생성 (v48.54 추가, P106 교훈)
-
 ## R29. AI 채팅 데이터 검증 태그 (v46.5 추가)
-
-## R13. CHAT_CONTEXTS 이원화 필수 (v37.5 추가)
 
 ## R6. LLM 응답 렌더링 안전장치
 
@@ -2037,7 +1757,11 @@ AI answers follow 결론 / 근거 / 시나리오(조건→결과) / 선택지와
 
 **게이트**: `scripts/ci-cloudflare-deployment-contract-check.mjs` · `scripts/ci-operator-secrets-contract-check.mjs` · `scripts/ci-csp-ratchet-check.mjs` · `scripts/ci-live-invariant-check.mjs`
 
-**정본**: R652 · 핵심: R652, R657, R701 · 규칙 71건 (비활성 5건)
+**정본**: R652 · 핵심: R652, R657, R701 · 규칙 57건 (비활성 5건)
+
+본문 삭제 번호(검사가 대신함): R595, R592, R388, R354, R294, R272, R263, R255, R249, R248, R167, R99, R52
+
+본문 삭제 번호(대상 소멸): R409
 
 ## R729. 격리 레인의 크기 예산은 레인 안에서 검사 (v58.81, P2093)
 refresh 워크플로에서 continue-on-error로 격리된 레인이 쓰는 산출물의 크기·계약 검사는 그 레인 단계 안에서 실행한다. 뒤쪽 공용 게이트에서만 잡히면 한 레인의 초과가 시장 데이터 공개 전체를 막는다(P2093). 게이트: `ci-artifact-size-headroom-check`.
@@ -2064,7 +1788,7 @@ Portfolio backup/export must include every personal section the app stores in th
 Scheduled alert collectors must fetch only deployed public site/core artifacts and the protected AI usage endpoint when the separate operator token is present. 게이트: `ci-operations-alert-source-check`, `ci-qa-pipeline-contract-check`.
 
 ## R658. Operator AI usage evidence stays authenticated and private (v56.74, P1312)
-The current UTC-day shared-Worker AI request count may be read only from the US quota Durable Object through `GET /_ops/ai-usage` with a separate `AIO_OPERATOR_TOKEN` of… 게이트: `ci-worker-openai-contract-check`, `ci-worker-proxy-check`, `ci-cloudflare-deployment-contract-check`.
+The current UTC-day shared-Worker AI request count may be read only from the US quota Durable Object through `GET /_ops/ai-usage` with a separate `AIO_OPERATOR_TOKEN` of… 게이트: `ci-worker-ai-contract-check`, `ci-worker-proxy-check`, `ci-cloudflare-deployment-contract-check`.
 
 ## R657. Operator alerts preserve explicit evidence and fail closed (v56.73, P1311)
 Evaluate a site outage only from explicit availability evidence and its continuous outage-start time; never infer one from deployment age. 게이트: `ci-operations-alert-policy-check`, `ci-qa-pipeline-contract-check`.
@@ -2099,14 +1823,8 @@ GitHub Actions job에 `timeout-minutes`를 선언한다. 기본 상한 360분은
 ## R606. 봇이 유발한 이벤트는 워크플로 체인을 잇지 못한다 — 수렴을 명시적으로 구동한다 (v54.99, P1087)
 기본 `GITHUB_TOKEN`으로 만든 `workflow_dispatch` 실행은 `workflow_run` 이벤트를 발생시키지 않는다. 따라서 "봇 커밋 → CI 검증 → attestation → Pages 배포"는 봇 경로에서 자동으로 성립하지 않는다. 게이트: `ci-qa-pipeline-contract-check`.
 
-## R595. Refresh producer는 push 전 fail-closed gate와 exact-SHA attestation을 함께 요구한다 (v54.96, P1073)
-data/screener producer workflow는 commit/push 전에 해당 artifact·continuity·ownership 계약을 `continue-on-error` 없이 통과시켜야 한다.
-
 ## R593. 운영 실패 알림은 signature·failed gate·notification budget을 보존한다 (v54.96, P1071)
 동일 workflow와 동일 failure signature의 연속 실패는 durable issue body를 갱신하되 매번 댓글·알림을 만들지 않는다.
-
-## R592. fast data plane은 no-op publish와 liveness write를 분리하고 KV budget을 계약화한다 (v54.96, P1069)
-같은 snapshot revision은 `quotes:current`를 다시 쓰지 않는다.
 
 ## R546. 운영 알림 임계값·dedupe·복구 증거는 같은 workflow identity로 수렴한다 (v54.61, P980)
 SLO에 선언한 연속 실패 임계값과 실제 이슈 생성 시점은 같아야 한다. workflow별 marker는 정확히 하나의 durable issue를 소유하고 반복 실패는 갱신, 성공은 종료한다. 게이트: `ci-operations-slo-window-check`, `ci-workspace-contract-check`.
@@ -2150,17 +1868,11 @@ A deployed Worker URL and one successful health response prove reachability only
 ## R410. Public readiness must mirror measured boot-performance status (v53.60, P857)
 When `architecture/operations-slo.json.latestMeasuredBoot.status` is not `TARGET_COMPLIANT`, `architecture/public-readiness.json` must expose `boot-performance: BLOCKED`…
 
-## R409. Release data revisions must match the published snapshot (v53.59, P856)
-`architecture/asset-manifest.json`, `architecture/release-manifest.json`, and `public-data/operations-status.json` must all equal…
-
 ## R391. AI/data operations must expose five readiness dimensions (v53.52, P844)
 Operations status must separately report secret configured, workflow wired, last call succeeded, data current, and licensed for use; durable scheduled analysis and… 게이트: `ci-ai-chat-reliability-contract-check`.
 
 ## R389. Credential persistence must be registry-backed and readback-proven (v53.52, P844)
 Provider credentials must use one registry and one save/remove path that returns an explicit result, validates format, performs write/readback verification, and never… 게이트: `ci-ai-chat-reliability-contract-check`.
-
-## R388. Capability claims must be manifest-backed and fail closed (v53.51, P842)
-Guide, metadata, and education copy must not imply current/live/automatic/AI-backed behavior or direct action beyond the declared capability status, evidence, and…
 
 ## R387. Operational and public-readiness claims must remain revisioned and operator-explicit (v53.51, P843)
 Repository evidence, live certification, and operator review are separate states. 게이트: `ci-operations-status-check`.
@@ -2174,9 +1886,6 @@ A newly deployed KV-only Worker may have no `quotes:current` snapshot until its 
 ## R376. Cloudflare fast quote plane의 R2는 승인된 optional durability layer이며 KV-only 배포에서는 R2 binding/secret을 요구하지 않는다 (v53.42, P833)
 운영자가 카드 등록 없이 fast quote plane을 사용하기로 선택한 경우 Worker는 KV의 `quotes:current`와 `quotes:heartbeat`만으로 동작해야 한다. 게이트: `ci-data-plane-contract-check`.
 
-## R354. 서비스워커 버전 표시는 현재 controller 전환을 따라야 한다 (v53.18, P782)
-SW 설치/대기 버전을 활성 controller로 오인하지 않는다. `controllerchange`마다 `GET_VERSION`을 다시 실행하고 mismatch 진단을 재평가한다. SW 등록은 script cache를 우회해 update를 확인하되 자동 reload loop를 만들지 않는다.
-
 ## R349. Workflow module heredocs require an ESM runtime-import contract (v53.12, P733)
 A workflow heredoc run with `node --input-type=module -` must use ESM imports throughout; do not leave `require()` in module-mode code. 게이트: `ci-data-pipeline-contract-check`.
 
@@ -2187,10 +1896,7 @@ A workflow heredoc containing `import` or top-level `await` is an ESM program. �
 A GitHub Actions durable artifact is not proof that an independent fast plane, provider rights, or a 7-day freshness SLO exists. 게이트: `ci-market-snapshot-contract-check`, `ci-data-plane-contract-check`, `ci-operations-status-check`.
 
 ## R295. A special-purpose route added to a shared edge proxy must pass through the same defenses as every other route on that proxy — a new route is a new perimeter, not an exception to the old one (v52.47, WO-1B/P662 root)
-When a new route is added to an existing edge/CORS proxy (e.g. 게이트: `ci-worker-openai-contract-check`.
-
-## R294. A security/encryption UI claim and a lock gate are two separate things to verify — a settings screen existing is not proof its protection is wired into the actual read path (v52.46, WO-1A/P661 root)
-When a feature claims a security property in its UI copy (e.g.
+When a new route is added to an existing edge/CORS proxy (e.g. 게이트: `ci-worker-ai-contract-check`.
 
 ## R293. Every workflow YAML must be hard-gated for control-character corruption and parseability; other bot-written text gets a baseline-tracked regression gate (v52.45, WO-0/P660 root)
 An automated "WIP auto-save" commit bot that writes Korean (or any non-ASCII) text into files can silently mojibake-corrupt that text — inserting genuine C0/C1 control… 게이트: `ci-control-char-check`.
@@ -2208,32 +1914,15 @@ A postmortem whose root cause was only reproducible against the deployed site �
 
 ## R277. An external deploy/publish action known to fail transiently must retry once in the same job, not rely on the next scheduled cycle to self-heal (v52.4)
 
-## R272. A bot/Action-authored push using the default `GITHUB_TOKEN` never triggers other `on: push` workflows — chain via `workflow_run` instead, not `[skip ci]` removal alone (v51.95)
-
 ## R264. An API key in a URL must never be routed through a third-party proxy; a "sensitive URL" guard must block the egress, not just caching (v51.85)
 
-## R263. Every producer of deployable artifacts must actually trigger the deploy path, and the watchdog must verify the DEPLOYED surface, not just the repo (v51.84)
-
 ## R257. Persisted-and-later-rendered free text needs both input-boundary validation and escaped render (v51.83)
-
-## R255. Automated workflows pushing to a shared branch must rebase/retry on rejection, never push-once-and-drop (v51.83)
-
-## R249. Externally-sourced text must be escaped at the pipeline entry point, not at each render call site (v51.83)
-
-## R248. Deployment must be wired to the CI gate, not merely run alongside it (v51.82)
-If a CI workflow exists specifically to catch bad states before they reach users, the deployment mechanism must actually depend on it (e.g.
 
 ## R229. Scheduled workflow embedded scripts must be syntax-gated (v51.30, P530)
 
 ## R218. Runtime contract / share readiness gate is mandatory (v50.79)
 
-## R167. innerHTML 삽입 시 모든 사용자/외부 변수에 escHtml() 의무 + 정규식 메타문자 이스케이프 (v49.81 added, P433~P435 root prevention)
-
 ## R157. innerHTML 호출 전 _aioSafeMD fallback chain 의무 (v49.78)
-
-## R99. SW SHELL_ASSETS 자산 무결성 자동 검증 (v49.44 추가, P310 근본)
-
-## R52. 외부 CDN 스크립트 SRI 의무 (v48.69 추가, P140 교훈, 구 R34 → R52 재번호)
 
 ## R31. innerHTML XSS 전수 점검 (v46.8 추가, P100 교훈)
 

@@ -4,6 +4,7 @@ import { createOperationsStatus, validateOperationsStatus } from '../src/data/co
 
 import { describeDomainReceipt } from './lib/domain-receipt.mjs';
 import { aiProviderRefusal } from './lib/operational-health.mjs';
+import { AI_MODEL, AI_PROVIDER } from '../src/domain/ai/worker-contract.js';
 
 export const OPERATIONS_STATUS_OUT = new URL('../public-data/operations-status.json', import.meta.url);
 const SEC_FUNDAMENTALS_PATH = new URL('../public-data/sec-fundamentals.json', import.meta.url);
@@ -339,8 +340,8 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   const proxyConfigured = !!workerEndpoints.proxy?.baseUrl;
   const proxyHealthStatus = Number(fastEvidence.proxyHealthStatus ?? fastEvidence.proxyHealthPathObserved);
   const proxyHealthy = fastEvidence.proxyEvidenceFresh === true && proxyHealthStatus === 200
-    && fastEvidence.proxyAiProvider === 'openai'
-    && fastEvidence.proxyAiModel === 'gpt-6-luna'
+    && fastEvidence.proxyAiProvider === AI_PROVIDER
+    && fastEvidence.proxyAiModel === AI_MODEL
     && fastEvidence.proxyAiReady === true
     && fastEvidence.proxyAuthorityReady === true
     && fastEvidence.proxyAuthorityJurisdiction === 'us';
@@ -355,7 +356,7 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   if (quoteAvailability.availability !== 'AVAILABLE') blockers.push('fast_plane_soak_and_rights_review_required');
   if (fastConfig.rightsReviewed !== true) blockers.push('provider_rights_review_required');
   if (!proxyHealthy) blockers.push('ai_proxy_deploy_or_readiness_required');
-  // The Worker can be healthy while the provider refuses the shared account (11/10: credit_balance_exhausted, 11 h).
+  // The Worker can be healthy while the provider refuses the shared account (11/10: an exhausted credit balance, 11 h).
   if (aiProviderRefusal(data)) blockers.push('ai_provider_account_refused');
   if (secCoverage.coveragePct < 80) blockers.push('sec_fundamentals_coverage_below_80_percent');
   const status = createOperationsStatus({

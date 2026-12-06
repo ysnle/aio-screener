@@ -424,38 +424,43 @@ async function translateHeadlineBatch(items, { previous = [], request = null, tr
     if (known.has(item.title)) { item.titleKo = known.get(item.title); reused += 1; }
   }
   const pending = list.filter((item) => !hasHangul(item.title) && !item.titleKo).slice(0, HEADLINE_TRANSLATION_MAX);
-  const accept = (strings) => {
+  const accept = (strings, targets = pending) => {
     let count = 0;
-    pending.forEach((item, index) => {
+    targets.forEach((item, index) => {
       const ko = headlineStyle(typeof strings[index] === 'string' ? strings[index].replace(/\s+/g, ' ').trim() : '');
       if (isFaithfulKoreanTitle(item.title, ko) && ko.length <= 200) { item.titleKo = ko; count += 1; }
     });
     return count;
   };
-  // Workers AI first (free daily allowance on the Worker); a refusal or a short answer falls to the shared model.
+  // Workers AI first (free daily allowance on the Worker). Every title is judged on its own, so the ones that pass are
+  // kept whatever the batch's yield; only the titles still without a Korean title go to the shared model. (The whole
+  // free batch used to be dropped under 80%, so a day with no shared-model credit published no translation at all.)
   let freeReason = null;
+  let freeKept = 0;
   if (pending.length && typeof translate === 'function') {
     let free = null;
     try { free = await translate(pending.map((item) => headlineForTranslation(item.title))); } catch (_) { free = null; }
     if (Array.isArray(free?.translations) && free.translations.length === pending.length) {
       const translated = accept(free.translations);
       if (translated >= Math.ceil(pending.length * 0.8)) return { reused, translated, pending: pending.length, provider: 'workers-ai', model: free.model || null, reason: null };
-      pending.forEach((item) => { delete item.titleKo; });
+      freeKept = translated;
       freeReason = 'workers-ai-low-yield';
     } else freeReason = free?.reason || 'workers-ai-unavailable';
   }
-  if (!pending.length || typeof request !== 'function') return { reused, translated: 0, pending: pending.length, reason: pending.length ? 'no-request' : null, ...(freeReason ? { freeReason } : {}) };
+  const rest = pending.filter((item) => !item.titleKo);
+  const kept = freeKept ? { provider: 'workers-ai' } : {};
+  if (!rest.length || typeof request !== 'function') return { reused, translated: freeKept, pending: pending.length, ...kept, reason: rest.length ? 'no-request' : null, ...(freeReason ? { freeReason } : {}) };
   const prompt = ['다음 영어 금융 뉴스 헤드라인을 자연스러운 한국어 기사 제목으로 옮겨라. 고유명사·티커·숫자는 그대로 두고, 뜻을 더하거나 빼지 마라.',
     `시장 용어는 다음처럼 옮긴다: ${HEADLINE_GLOSSARY}.`,
-    `출력은 JSON 문자열 배열 하나만, 입력과 같은 순서로 정확히 ${pending.length}개.`,
-    JSON.stringify(pending.map((item) => headlineForTranslation(item.title)))].join('\n');
+    `출력은 JSON 문자열 배열 하나만, 입력과 같은 순서로 정확히 ${rest.length}개.`,
+    JSON.stringify(rest.map((item) => headlineForTranslation(item.title)))].join('\n');
   let result = null;
   try { result = await request(prompt); } catch (_) { result = null; }
   const text = String(result?.text || '');
   let parsed = null;
   try { parsed = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1)); } catch (_) { parsed = null; }
-  if (!Array.isArray(parsed) || parsed.length !== pending.length) return { reused, translated: 0, pending: pending.length, reason: result?.reason || 'unparsed', ...(freeReason ? { freeReason } : {}) };
-  return { reused, translated: accept(parsed), pending: pending.length, provider: 'shared-openai', reason: null, ...(freeReason ? { freeReason } : {}) };
+  if (!Array.isArray(parsed) || parsed.length !== rest.length) return { reused, translated: freeKept, pending: pending.length, ...kept, reason: result?.reason || 'unparsed', ...(freeReason ? { freeReason } : {}) };
+  return { reused, translated: freeKept + accept(parsed, rest), pending: pending.length, provider: 'shared-ai', reason: null, ...(freeReason ? { freeReason } : {}) };
 }
 
 function readEarningsCalendar() {

@@ -1,106 +1,15 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { cpSync, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { runSections } from './lib/gate-sections.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const args = process.argv.slice(2);
-let candidateDirectory = null;
-if (args.length) {
-  if (args.length !== 2 || args[0] !== '--candidate-dir' || !args[1]) {
-    throw new Error('Usage: node scripts/ci-knowledge-generated-parity-check.mjs [--candidate-dir <external-directory>]');
-  }
-  candidateDirectory = resolve(args[1]);
-  const parent = dirname(candidateDirectory);
-  if (!existsSync(parent) || !statSync(parent).isDirectory()) {
-    throw new Error(`Knowledge candidate parent directory must already exist: ${parent}`);
-  }
-  if (existsSync(candidateDirectory)) {
-    throw new Error(`Knowledge candidate directory must be new and empty of pre-existing paths: ${candidateDirectory}`);
-  }
-  const canonicalRoot = realpathSync(root);
-  const canonicalCandidate = resolve(realpathSync(parent), relative(parent, candidateDirectory));
-  const relativeCandidate = relative(canonicalRoot, canonicalCandidate);
-  const candidateIsInsideWorkspace = relativeCandidate === '' || (!isAbsolute(relativeCandidate) && relativeCandidate !== '..' && !relativeCandidate.startsWith(`..${sep}`));
-  if (candidateIsInsideWorkspace) {
-    throw new Error('Knowledge candidate directory must resolve outside the repository workspace.');
-  }
-}
-
-function gitHeadSha() {
-  const result = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: 'pipe' });
-  const sha = String(result.stdout || '').trim();
-  if (result.status !== 0 || !/^[0-9a-f]{40}$/.test(sha)) {
-    throw new Error('Knowledge candidate mode requires a Git checkout with a full HEAD SHA.');
-  }
-  return sha;
-}
-
-function candidateIdentity() {
-  const status = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8', stdio: 'pipe' });
-  if (status.status !== 0 || String(status.stdout || '').trim()) {
-    throw new Error('Knowledge candidate mode requires a clean checkout so the manifest SHA identifies the exact source.');
-  }
-  const checkoutSha = gitHeadSha();
-  const declaredSourceSha = process.env.AIO_SOURCE_SHA || checkoutSha;
-  if (!/^[0-9a-f]{40}$/.test(declaredSourceSha) || declaredSourceSha !== checkoutSha) {
-    throw new Error(`AIO_SOURCE_SHA must equal the checked-out HEAD SHA (${checkoutSha}).`);
-  }
-  const pullRequestHeadSha = process.env.AIO_PR_HEAD_SHA || null;
-  if (pullRequestHeadSha && !/^[0-9a-f]{40}$/.test(pullRequestHeadSha)) {
-    throw new Error('AIO_PR_HEAD_SHA must be a full 40-character lowercase commit SHA when provided.');
-  }
-  return { checkoutSha, pullRequestHeadSha };
-}
-
-function writeCandidateArtifact({ changed, before, after, isolatedRoot, identity }) {
-  mkdirSync(candidateDirectory);
-  const changedFiles = changed.map((path) => {
-    const beforeSha256 = before.get(path) || null;
-    const candidateSha256 = after.get(path) || null;
-    const candidatePath = join(isolatedRoot, path);
-    let bytes = null;
-    let candidateArtifactSha256 = null;
-    if (candidateSha256) {
-      const outputPath = join(candidateDirectory, path);
-      mkdirSync(dirname(outputPath), { recursive: true });
-      copyFileSync(candidatePath, outputPath);
-      bytes = statSync(outputPath).size;
-      candidateArtifactSha256 = createHash('sha256').update(readFileSync(outputPath)).digest('hex');
-    }
-    return {
-      path,
-      change: candidateSha256 === null ? 'deleted' : beforeSha256 === null ? 'added' : 'updated',
-      beforeSnapshotSha256: beforeSha256,
-      candidateSnapshotSha256: candidateSha256,
-      candidateArtifactSha256,
-      bytes
-    };
-  });
-  const manifest = {
-    schemaVersion: 'aio-knowledge-build-candidate.v1',
-    status: changedFiles.length ? 'READY_FOR_HUMAN_REVIEW' : 'NO_GENERATED_CHANGES',
-    testedCheckoutSha: identity.checkoutSha,
-    pullRequestHeadSha: identity.pullRequestHeadSha,
-    builderCount: builders.length,
-    snapshotHashNormalization: 'Snapshot SHA-256 values normalize CRLF to LF; candidateArtifactSha256 hashes the exact exported bytes.',
-    changedFiles,
-    humanReviewRequired: true,
-    releaseArtifact: false,
-    canonicalWorkspaceModified: false,
-    note: 'Generated in a disposable workspace from the tested checkout. These files are review candidates only; this workflow does not update canonical sources or publish a release.'
-  };
-  writeFileSync(join(candidateDirectory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-  console.log(`Knowledge build candidate written outside the repository: ${candidateDirectory}`);
-  console.log(`Candidate status: ${manifest.status}; ${changedFiles.length} generated target(s); tested SHA ${identity.checkoutSha}.`);
-}
-
 // The knowledge builders turn code-owned sources into code-owned outputs (a code section). The 13F issuer
 // aggregates are derived from the holdings a producer publishes, so their parity is a data section that also runs in a
-// data run. Candidate mode (knowledge-build-candidate.yml) runs both lists as one build.
+// data run.
 const knowledgeBuilders = [
   // Each source producer must precede its generated-artifact consumers.
   ['scripts/build-principles-lessons.mjs'],
@@ -281,7 +190,6 @@ function snapshot(baseRoot, targets) {
 function runParity(builders, targetList, copyPaths = null) {
   assertSymlinkFreeTree(root);
   const before = snapshot(root, targetList);
-  const identity = candidateDirectory ? candidateIdentity() : null;
   const isolatedRoot = mkdtempSync(join(tmpdir(), 'aio-knowledge-parity-'));
   const copyFilter = (source) => {
     const basename = source.slice(Math.max(source.lastIndexOf('\\'), source.lastIndexOf('/')) + 1);
@@ -307,9 +215,7 @@ function runParity(builders, targetList, copyPaths = null) {
     const after = snapshot(isolatedRoot, targetList);
     const paths = [...new Set([...before.keys(), ...after.keys()])].sort();
     const changed = paths.filter((path) => before.get(path) !== after.get(path));
-    if (candidateDirectory) {
-      writeCandidateArtifact({ changed, before, after, isolatedRoot, identity });
-    } else if (changed.length) {
+    if (changed.length) {
       console.error('Knowledge generated parity failed: builders changed generated outputs. Review the regenerated files, then rerun.');
       changed.slice(0, 50).forEach((path) => console.error(` - ${path}`));
       if (changed.length > 50) console.error(` - ... ${changed.length - 50} more`);
@@ -322,16 +228,11 @@ function runParity(builders, targetList, copyPaths = null) {
   }
 }
 
-if (candidateDirectory) {
-  builderSourceChecks();
-  runParity(builders, [...knowledgeTargets, ...mastersTargets]);
-} else {
-  await runSections('knowledge-generated-parity', [
-    ['knowledge-builders', () => {
-      builderSourceChecks();
-      check('P1314/R660/QA-DATA-54 accepts an ordinary tree and rejects a linked generated-output directory', symlinkGuardFixturePasses());
-      runParity(knowledgeBuilders, knowledgeTargets);
-    }, 'code'],
-    ['13f-issuer-aggregates', () => runParity(mastersBuilders, mastersTargets, mastersCopyPaths), 'data'],
-  ]);
-}
+await runSections('knowledge-generated-parity', [
+  ['knowledge-builders', () => {
+    builderSourceChecks();
+    check('P1314/R660/QA-DATA-54 accepts an ordinary tree and rejects a linked generated-output directory', symlinkGuardFixturePasses());
+    runParity(knowledgeBuilders, knowledgeTargets);
+  }, 'code'],
+  ['13f-issuer-aggregates', () => runParity(mastersBuilders, mastersTargets, mastersCopyPaths), 'data'],
+]);

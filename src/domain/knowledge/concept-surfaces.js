@@ -58,7 +58,7 @@ export const SCREEN_TERMS = Object.freeze({
   macd: Object.freeze(['MACD']),
   'moving-average': Object.freeze(['이동평균', '이동평균선', '이동평균 위계', '50일선', '200일선', '골든크로스', '데드크로스']),
   'stage-analysis': Object.freeze(['Weinstein Stage Analysis', '와인스타인 스테이지']),
-  breadth: Object.freeze(['시장 폭', '시장폭', 'Breadth', 'Advance-Decline', 'Advance-Decline Line', '등락주선', 'McClellan', 'McClellan Oscillator']),
+  breadth: Object.freeze(['시장 폭', '시장폭', 'Breadth', 'Advance-Decline', 'Advance-Decline Line', '등락주선', 'McClellan', 'McClellan Oscillator', 'T2108']),
   'yield-curve': Object.freeze(['수익률 곡선', 'Yield Curve', '장단기 금리차', 'Term Spread']),
   'real-rate': Object.freeze(['실질금리', 'TIPS', 'BEI', '기대인플레이션']),
   'net-liquidity': Object.freeze(['순유동성', '연준 대차대조표', '역RP', 'Reverse Repo', 'TGA']),

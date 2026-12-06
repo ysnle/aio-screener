@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 
 const read = (path) => readFileSync(path, 'utf8');
 const proxyToml = read('worker/wrangler.proxy.toml');
@@ -34,6 +35,8 @@ check('P1312/R658/QA-OPS-02 private AI usage route and Durable Object query are 
   const sameSet = (a, b) => a.size === b.size && [...a].every((item) => b.has(item));
   const proxyHandler = worker.slice(worker.indexOf('export default {'));
   const proxyCodeRoutes = new Set([...proxyHandler.matchAll(/_u\.pathname === '([^']+)'/g)].map((m) => m[1]));
+  // The AI route is named once in the browser–Worker contract and compared by constant.
+  if (/_u\.pathname === AI_ROUTE_PATH\b/.test(proxyHandler)) proxyCodeRoutes.add(AI_ROUTE_PATH);
   const proxyRegistry = workerEndpoints.proxy?.routes || [];
   const proxyRegistryRoutes = new Set(proxyRegistry.filter((route) => route.path !== '*').map((route) => route.path));
   check('v57.61 proxy fetch-handler routes and architecture/worker-endpoints.json proxy.routes match both ways', proxyCodeRoutes.size > 0 && sameSet(proxyCodeRoutes, proxyRegistryRoutes));
@@ -56,7 +59,7 @@ check('P1312/R658/QA-OPS-02 private AI usage route and Durable Object query are 
   check('v57.61 proxyOptional names every optional proxy secret, var and binding the code reads',
     ['AIO_DEV_ORIGINS', 'AIO_APP_TOKEN', 'AIO_OPERATOR_TOKEN', 'AI_CLIENT_KEY_SALT', 'AI_KILL_SWITCH', 'WORKERS_AI_TRANSLATE_MODEL', 'AI'].every((name) => optionalNames.has(name))
     && /env\.AI\b/.test(worker) && /AI_CLIENT_KEY_SALT/.test(worker) && /AI_KILL_SWITCH/.test(worker) && /WORKERS_AI_TRANSLATE_MODEL/.test(worker));
-  const deployStep = proxyWorkflow.slice(proxyWorkflow.indexOf('- name: Deploy canonical Worker'), proxyWorkflow.indexOf('- name: Publish OpenAI'));
+  const deployStep = proxyWorkflow.slice(proxyWorkflow.indexOf('- name: Deploy canonical Worker'), proxyWorkflow.indexOf('- name: Publish provider'));
   check('v57.61 the AI-proxy deploy drops the [ai] binding only on a captured Workers AI permission error',
     /2>&1 \| tee "\$deploy_log"/.test(deployStep)
     && deployStep.indexOf('grep -Eqi') > 0 && deployStep.indexOf('grep -Eqi') < deployStep.indexOf("sed -i '/^\\[ai\\]")

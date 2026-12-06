@@ -34,6 +34,10 @@ export const TERM_MARKS = Object.freeze([
   ['OAS', '하이일드 스프레드 (HY 스프레드 · OAS)'],
   ['HY', '하이일드 스프레드 (HY 스프레드 · OAS)'],
   ['TIPS', 'TIPS (물가연동국채)'],
+  // 매크로's 10-year split and Taylor tile print BEI and r*; a Latin-led mark needs no letter on either side, so r* is
+  // not read inside a word.
+  ['BEI', 'BEI (기대인플레이션)'],
+  ['r*', '중립금리(r*)'],
   ['TGA', 'TGA (재무부 일반계정)'],
   ['JOLTS', 'JOLTS (구인·이직 조사)'],
   ['PCE', 'PCE (개인소비지출 · PCE 물가지수)'],

@@ -15,7 +15,7 @@ import { entryTiming } from '../../domain/screener/entry-timing.js';
 import { deriveScreenerSetupProfile } from '../../domain/screener/setup-profile.js';
 import { rsiWilder } from '../../domain/technical/definitions.js';
 import { PATTERN_LEVEL_KINDS } from '../../domain/technical/price-levels.js';
-import { isIndexSymbol } from '../../domain/technical/overextension.js';
+import { chartSubjectOf, subjectReads } from '../../domain/technical/chart-subject.js';
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
 import { marketInstrument, priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { signedText, readNumber } from '../../domain/shared/number.js';
@@ -74,10 +74,11 @@ function dayChangeText({ symbol, analysis, krDayChange }) {
  */
 export function symbolChartRead({ symbol, bars, history = [] }) {
   // The chart's comparison index (S&P 500, KOSPI or KOSDAQ closes from the app's history), so relative strength matches.
-  // An index, rate, currency, commodity or coin is not measured against a stock index.
-  const instrument = !!marketInstrument(symbol);
-  const field = instrument ? null : benchmarkFieldFor(symbol);
-  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500', subject: instrument || isIndexSymbol(symbol) ? 'index' : 'stock' });
+  // The same comparison as the screen's (benchmarkFieldFor): none for a rate, currency, commodity, coin or the S&P 500
+  // itself, the S&P 500 for another index. The subject is the chart's own (chart-subject.js), so the chat and the screen
+  // read one kind for a symbol.
+  const field = benchmarkFieldFor(symbol);
+  const analysis = analyzeChart(bars || [], { benchmark: field ? buildCloseSeries(history || [], field) : [], benchmarkLabel: field === 'kosdaq' ? 'KOSDAQ' : field === 'kospi' ? 'KOSPI' : 'S&P 500', subject: chartSubjectOf(symbol) });
   if (!analysis.available) return { analysis };
   const levels = chartLevelMap(analysis);
   return { analysis, layers: buildChartLayers(analysis.bars), levels, view: levelMapView(symbol, levels), range: rangeWithDates(analysis) };
@@ -195,7 +196,8 @@ export function technicalBlock({ symbol, bars, droppedLive = false, payload = nu
   // A company's block leads with its breakout-pattern reading (template, contraction, pivot, strength against its index).
   // An instrument has no such pattern: its block states the trend from the same averages and leaves the pattern rows out
   // (2026-12-01 live: 원/달러 read "VCP 셋업 조건이 성립하지 않습니다 … 6개월 수익률이 S&P 500보다 낮음").
-  const instrument = !!marketInstrument(symbol);
+  // An index fund (SPY, QQQ) is read as its index, as on the screen.
+  const instrument = !subjectReads(chartSubjectOf(symbol)).setup;
   if (basis) lines.push(`• ${closeBasisLine(basis)}`);
   if (instrument) {
     const rows = new Map(sheet.evidence);
@@ -210,7 +212,7 @@ export function technicalBlock({ symbol, bars, droppedLive = false, payload = nu
   const ma = layers.available ? BASE_MA.map((period) => [period, readNumber(layers.ma[period]?.at(-1))]).filter(([, value]) => value != null) : [];
   if (ma.length && !short) lines.push(`• 이동평균: ${ma.map(([period, value]) => `${period}일 ${price(value)}`).join(', ')} — ${sheet.structure.map(([label, value]) => `${label} ${value}`).join(', ')}`);
   lines.push(...levelLines({ read, price, short, instrument }));
-  if (setup) lines.push(...setupLines({ symbol, read, row, regime, earnings, short }));
+  if (setup && !instrument) lines.push(...setupLines({ symbol, read, row, regime, earnings, short }));
   if (typeof lensFor === 'function') {
     let lens = null;
     try { lens = lensFor(read.view); } catch (_) { lens = null; }
@@ -296,7 +298,7 @@ export async function chatTechnicalBlock(symbols, { root = globalThis, signal = 
     if (!data?.bars?.length) return heldBlock(symbol);
     // The 차트 screen's checklist reads the same earnings schedule (stock-chart-coach.js checklistBlock); none for a KRX listing.
     // An index, currency, commodity or coin has no earnings date, setup checklist or stock lens: its block is levels and trend only.
-    const company = reads && !marketInstrument(symbol);
+    const company = reads && subjectReads(chartSubjectOf(symbol)).setup;
     const earnings = company && !isKrSymbol(symbol) ? buildEarningsSchedule({ symbol, calendar: root?.[EARNINGS_CALENDAR.key] || null, calendarState: sharedArtifactState(root, EARNINGS_CALENDAR.key),
       reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, symbol) }) : null;
     const lensFor = company ? (view) => stockLensReading(root, symbol, { fundamentals: funds?.[symbol] || null, levels: view }) : null;

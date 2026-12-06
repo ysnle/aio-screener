@@ -76,6 +76,10 @@ function run() {
   for (const [url] of html.matchAll(/https?:\/\/[^'"\s<>()]+\.js(?=["'?#])/g)) {
     if (!SCRIPT_HOSTS.some((host) => url.startsWith(host))) failures.push(`external script ${url} is not in the CSP script sources`);
   }
+  // R52: a script loaded from another origin is pinned to its bytes.
+  for (const [tag] of html.matchAll(/<script\b[^>]*\bsrc=["'](?:https?:)?\/\/[^>]*>/gi)) {
+    if (!/\bintegrity=["']sha(?:256|384|512)-/.test(tag) || !/\bcrossorigin\b/.test(tag)) failures.push(`external script tag has no integrity and crossorigin: ${tag.slice(0, 120)}`);
+  }
   if (!headers.includes(`Content-Security-Policy: ${headerPolicy}`)) failures.push('_headers CSP differs from the index.html policy');
   if (failures.length) {
     console.error(`CSP meta check failed:\n - ${failures.join('\n - ')}\nRun: node scripts/ci-csp-meta-check.mjs --write`);

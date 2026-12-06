@@ -1,0 +1,380 @@
+R739	ENFORCEABLE	Gate deleted v60.75; scan scripts/ci-* fixtures for Date.now() feeding currentness functions.
+R598	JUDGMENT	Handoff discipline across agents; no mechanical signal.
+R542	ENFORCED?	scripts/ci-qa-runner-behavior-check.mjs:414 binds QA evidence to file digests of the verified tree.
+R246	ENFORCED	scripts/ci-version-check.mjs fails on any mismatch between version.json and every version surface.
+R25	ENFORCED	scripts/ci-record-fix-check.mjs:131 requires violated_rule field in record-fix postmortem order.
+R3	ENFORCED?	scripts/ci-record-fix-check.mjs covers record-fix output; when-to-write-P choice stays judgment.
+R565	ENFORCED	scripts/ci-sec-runtime-projection-check.mjs:26 asserts LF/CRLF give same sha256 and bytes.
+R564	ENFORCED	scripts/ci-workspace-contract-check.mjs:28 asserts canonicalTextBytes is checkout-newline invariant.
+R309	JUDGMENT	Caution before bulk find-replace scripts; no check.
+R237	ENFORCED	scripts/ci-skill-contract-check.mjs:103,112 rejects .agents/skills as canonical and checks mirror.
+R236	ENFORCED	scripts/ci-skill-contract-check.mjs (skill-contract sections incl. mirror sync script existence :51).
+R46	JUDGMENT	Advice on sed replacement scope; working method only.
+R26	JUDGMENT	Accumulate insights in KNOWLEDGE-BASE.md; editorial habit.
+R19	ENFORCED	scripts/ci-knowledge-lint-check.mjs is the _context lint gate.
+R710	ENFORCED	scripts/ci-qa-surface-boundary-check.mjs:1-6 keeps audits out of boot scripts; QA bundle loads on demand only.
+R601	JUDGMENT	How to write gates (rendered node not source string); review rule.
+R600	JUDGMENT	Audit design principle; not mechanically detectable.
+R594	JUDGMENT	PASS is not semantic review; working method.
+R589	ENFORCEABLE	Trace each cacheable gate's fs reads, fail if outside its manifest inputs.
+R337	DEAD?	_aioScreenerLoadState object gone; only string root.__aioScreenerLoadState (src/app/bootstrap.js:667), page-completeness uses native slice.
+R284	JUDGMENT	Broad typing principle across proxy/slots/matrices; no single checkable property.
+R281	JUDGMENT	QA coverage scope choice.
+R279	JUDGMENT	How to write regression assertions.
+R273	JUDGMENT	Verify mirrors by evaluating both; review method.
+R269	DEAD?	No known-failing test whitelist found (grep knownFail/KNOWN_FAIL/whitelist empty); KNOWN_SHADOW_ALLOWLIST is empty.
+R227	ENFORCED?	scripts/unit-cases/chat-answer-shapes.mjs:197 checks no-ticker questions route to the right shape.
+R219	JUDGMENT	Gate PASS is not semantic review.
+R199	ENFORCEABLE	Critical-10 name is old; per-route content evidence matrix over route-owners.json not asserted.
+R194	ENFORCEABLE	After refresh, assert each route's data-bound DOM slots filled; no such gate found.
+R185	JUDGMENT	Audit surfacing philosophy; no concrete artifact.
+R181	JUDGMENT	Validate category and cell level; method.
+R178	DEAD	No sidebar audit rows (grep audit-row/sidebar-audit empty); audits only in lazy js/aio-qa-audits.js.
+R177	DEAD	Sidebar audit toggle gone; aio-dev-mode now only screener developer drawer (index.html:4167).
+R135	JUDGMENT	Audit completion criterion; method.
+R125	JUDGMENT	Multi-pass meaning audit; method.
+R124	JUDGMENT	DOM-first surface audit; method.
+R123	DEAD	Sidebar audit row widget absent (grep empty).
+R120	JUDGMENT	Audit against visible DOM; method.
+R119	JUDGMENT	Alignment audit; method.
+R118	DEAD?	REGISTRY coveragePct audit lives only in QA-only js/aio-qa-audits.js:772,5590.
+R114	JUDGMENT	Worktree integration verification method.
+R108	DEAD	Sidebar audit widget absent; audits in on-demand QA bundle.
+R102	JUDGMENT	Cell-level page audit; method.
+R93	JUDGMENT	Sequential page audit; method.
+R42	JUDGMENT	Cross-check agent results; method.
+R28	JUDGMENT	Real click testing; method.
+R20	JUDGMENT	Agent output verification state; method.
+R599	ENFORCEABLE?	Unit case: figure-bearing answer without Latin ticker still trips numeric guard.
+R596	ENFORCED	.gitattributes public-data/objects/** -text; scripts/ci-masters-contract-check.mjs:211 checks digest/bytes.
+R588	ENFORCED	scripts/ci-esm-core-unit-check.mjs:295 exercises createCompatibilityEventAdapter window/document dedupe.
+R585	ENFORCED	scripts/ci-esm-core-unit-check.mjs:592 devMode store with pre-frozen outer object.
+R559	ENFORCED?	scripts/ci-data-refresh-audit.mjs:134 checks lastRelease/nextRelease vs policy; alias half unconfirmed.
+R413	DEAD	Chart.js removed v59.55 (index.html:4583-4589); no new Chart( in repo.
+R392	ENFORCEABLE	Call every compatibility-facade entrypoint before classic scripts finish; expect no TDZ error.
+R369	DEAD	Local canvas renderer and Chart.js left (index.html:4589); no candle canvas lifecycle.
+R275	ENFORCED	scripts/ci-structural-check.mjs:151 global-ownership baseline fails new dual owners.
+R260	ENFORCEABLE	ci-structural-check dedupes names per file (Set); count same-file top-level duplicates.
+R258	JUDGMENT	Check sibling surfaces for a hardening; review habit.
+R247	ENFORCEABLE?	Chart lib now on-demand; fixture aborting CDN must resolve null, not hang.
+R210	JUDGMENT	Joint verification principle; method.
+R169	ENFORCEABLE	Collision part is SyntaxError; add "no var in src/" lint.
+R116	JUDGMENT?	Four-axis update on new analysis view; axes not machine-identifiable.
+R98	ENFORCED?	Same-scope var+let is a SyntaxError; boot/browser gates fail to load the script.
+R96	ENFORCED	scripts/ci-action-registry-check.mjs:1-5 every data-action name resolves through action registry.
+R73	JUDGMENT	Apply new infra to pages in same version; review habit.
+R44	ENFORCEABLE	renderAllEtfGrid gone; static scan for self-rescheduling setTimeout without counter.
+R38	ENFORCED	scripts/ci-csp-meta-check.mjs:74 forbids unsafe-inline, so inline on* handlers cannot run.
+R32	ENFORCED	scripts/ci-csp-meta-check.mjs:74 no unsafe-inline in script-src; delegation via ci-action-registry-check.
+R728	JUDGMENT	Late redraw reads latest state; closure capture hard to detect.
+R675	ENFORCED?	scripts/ci-structural-check.mjs:73 fails named functions referenced only at declaration (classic scripts only).
+R582	ENFORCEABLE?	Fixture: late CDN/primary response after fallback commit must not replace runtime.
+R553	ENFORCEABLE	Browser gate: route entry and card select make zero provider/search requests.
+R552	JUDGMENT	Test-design split for lazy mount; method.
+R550	JUDGMENT	Selection state handoff principle; partly design review.
+R543	JUDGMENT	Prove ownership/lazy/retention independently; method.
+R516	ENFORCEABLE	Open direct entity route without selection; assert no seeded symbol or breadcrumb.
+R515	ENFORCEABLE	Scan pageShown listeners in src/js; require declared owning route set.
+R426	DEAD	scripts/ci-page-decision-reference-check.mjs:27 asserts decision header renderer stays deleted (v59.70).
+R331	JUDGMENT	Comp state-convergence contract; design review.
+R329	JUDGMENT	Comp applies to final runtime screen; review.
+R328	JUDGMENT	Comp is primary IA; design review.
+R305	DEAD?	Chart.js registry gone; ci-boot-interaction-check.mjs:72 checks LWC createChart is a function.
+R304	ENFORCED	scripts/ci-boot-interaction-check.mjs:75 requires zero chart CDN requests at boot.
+R259	ENFORCEABLE	Re-run page init twice; assert listener counts on sibling elements unchanged.
+R250	JUDGMENT	Shared renderer per-page params; review.
+R243	JUDGMENT	Portfolio product loop goal (journal in src/ui/pages/portfolio.js); product judgment.
+R234	JUDGMENT	Default-hidden until verified; release judgment.
+R228	JUDGMENT	Default-route noise removal; design review.
+R200	JUDGMENT	Four broad v50 principles; umbrella.
+R186	ENFORCEABLE	#aio-boot-loader exists (index.html:2433) but no gate references it; assert it clears.
+R163	ENFORCEABLE	storage listeners exist (src/ui/pages/portfolio.js:377); no gate dispatches a storage event.
+R161	ENFORCED?	scripts/ci-portfolio-vault-e2e.mjs:1041 quota rollback tested; user toast not asserted.
+R71	DEAD?	getPagePurposeRatioAudit only in QA-only js/aio-qa-audits.js:1531; tested by aio-tests T218.
+R70	DEAD?	AIO_PAGE_PURPOSE_REGISTRY only in QA bundle (js/aio-qa-audits.js:1513), 12 old pages vs 9 screens.
+R54	DEAD	No markup sets data-aio-archive; only leftover selectors in js/aio-core.js, aio-qa-audits.js.
+R49	DEAD	js/aio-pages.js:122 says #home-conclusion-bar retired; only orphan .page-conclusion-bar CSS in index.html:702; no caller
+R45	ENFORCED	scripts/unit-cases/navigation.mjs replays scripts/fixtures/navigation scenarios (nav-item dataset.arg, .nav-item.active) against expected.json
+R9	ENFORCED	? route lifecycle ownership: ci-architecture-contract-check.mjs:197 hasCompleteOwnership; navigation unit covers page-shown event; legacy init-guard trio replaced
+R4	JUDGMENT	generic caution about dynamic DOM insertion; no concrete invariant to check
+R288	ENFORCEABLE	? ci-responsive-browser-check:85 checks page clipping only; add topbar clip + SVG text bbox-in-viewBox check
+R231	JUDGMENT	design-direction premise (not Bloomberg terminal); no mechanical criterion
+R207	ENFORCED	scripts/ci-accessibility-matrix-check.mjs:58-103 nameless controls, fontUnder10, smallTargets under 24px fail routes
+R168	ENFORCEABLE	no ci grep for -webkit-; lint CSS: each -webkit-X has standard X; ban inline hover:
+R152	ENFORCEABLE	? no width-ratio assertion found; phone viewport check: AI panel width ~= 100vw
+R47	ENFORCEABLE	no self-reference check found; parse CSS custom properties, fail on var(--x) cycles
+R34	ENFORCEABLE	only radix-colors.css holds rgba(255,255,255,0.0x); ratchet count of white-overlay rgba outside token files
+R8	ENFORCED	scripts/ci-chart-scale-browser-check.mjs:203-204 card without bars must show date + '값 없음' text, never empty chart
+R7	ENFORCED	? ci-responsive-browser-check.mjs:85 fails content clipped outside local scroll per viewport/route (Korean text included)
+R5	ENFORCED	scripts/ci-responsive-browser-check.mjs:84-85 page overflow <=2px and no clipped content per viewport/route
+R689	JUDGMENT	sentence-level separation of observation and interpretation needs reading; rendered-copy-lint covers only fragments
+R206	ENFORCED	js/aio-tests.js:3264 T776 visible dev/version marker count 0 (run by ci-headless-tests.mjs); aio-qa-audits.js:1840
+R204	ENFORCED	js/aio-tests.js T756 getTextSurfaceAudit leaked internal markers =0; ci-rendered-copy-lint-check COPY_RULES raw-token/empty-value
+R115	ENFORCED	? ci-rendered-copy-lint-check.mjs COPY_RULES placeholder-particle, empty-value (undefined/NaN), empty-paren on every route
+R68	DEAD	? no code for page placeholder search guide (grep 검색 가이드/I5/I6 empty); how-to prose banned by rendered-copy how-to-read
+R66	ENFORCED	? js/aio-tests.js:2826 T211 calls getDuplicateContentAudit and checks structure; zero-duplicate not clearly asserted
+R586	ENFORCED	scripts/ci-esm-core-unit-check.mjs:2659-2733 missing factor excluded and renormalized, not z=0
+R584	ENFORCEABLE	? no P1033 case found; unit cases: null stays null, no '$' without currency, search keeps index
+R518	ENFORCED	? ci-esm-core-unit-check.mjs:3565 partial portfolio values stay null; strict-positive quote override not confirmed
+R511	ENFORCEABLE	? no assertion found that issuance/dealer variables stay blocked; unit case on macro lens inputs
+R336	ENFORCED	js/aio-tests.js:5136 page completeness audit over 20 routes with terminal states; ci-architecture-browser-check.mjs:734
+R324	ENFORCED	? js/aio-tests.js:5387 calls evaluateAICoverageBias; strength of assertion not confirmed
+R303	ENFORCEABLE	no P673/intrinsic-width check found; browser check: canvas width <= grid parent width
+R159	ENFORCEABLE	? no null-guard assertion found; unit case calling ticker context with null id and empty _liveData
+R149	ENFORCEABLE	? no check found that fetch failure renders 없음/지연; stub failing fetch, assert card status text
+R15	ENFORCEABLE	ci-shared-primitive-ratchet-check counts only Number.isFinite(Number(x)); add ratchet on numeric `|| 0` defaults
+R587	ENFORCED	scripts/ci-source-registry-contract-check.mjs:44 sourceKind must map to canonical tier; ci-screener-workbench-contract.mjs:165
+R568	ENFORCEABLE	? no P1002 case found; unit check on memo provenance line grammar (date, kind, one-line name)
+R551	ENFORCEABLE	? no P985 check; browser check: investment numbers have visible asOf near value, not only data-attr
+R517	ENFORCEABLE	? no P961 case; unit case: reference snapshot never overwrites newer runtime observation
+R424	ENFORCED	? ci-architecture-browser-check.mjs:261 drives routes with server newsCycleStart/End; ci-data-pipeline-contract-check references newsCycleStart
+R420	ENFORCED	js/aio-tests.js:3121-3122 refreshMacroCalendarFromOfficialSchedule advances us-nfp nextRelease after date
+R332	ENFORCED	scripts/ci-ai-evidence-contract-check.mjs:369 fetchedAt/generatedAt/sourceTs cannot become quote observation asOf
+R308	ENFORCED	? js/aio-tests.js:2166 T686 separates current snapshot from dated reference mirror (R308)
+R302	ENFORCEABLE	? T751 checks expired weekly news only; add derived-regime missing-input quorum unit case
+R267	ENFORCEABLE	? no anchor check found; unit case: rolling 'current' window ends at newest observation, not clock
+R241	ENFORCEABLE	? no check found; assert readiness output has per-page source and asOf
+R238	ENFORCEABLE	? no check found; unit case: page currentness = min of source asOf before decisions show
+R224	JUDGMENT	? broad duty; overlaps R551/R517; consumer-surface visibility needs screen reading
+R216	ENFORCEABLE	? no check found; refresh audit reporting collection freshness and consumption coverage as separate fields
+R205	ENFORCED	? MACRO_CALENDAR official schedule tested js/aio-tests.js:2085 T658, 2729 T249; topic split not confirmed
+R197	ENFORCED	? scripts/ci-critical10-human-surface-check.mjs real Chromium per-route surface audit; title's Critical-10 name is stale
+R190	ENFORCEABLE	? no auto-enrolment check found; audit registry must list every visible data-snap/chart node
+R189	JUDGMENT	? body restated as 'reload published artifacts on entry'; duplicate of R187; overlap with C13 producer rule
+R188	ENFORCEABLE	? src/app/refresh-scheduler.js:43 window.AIO.refreshState exists; no check that progress UI reads only it
+R187	ENFORCEABLE	? no entry-reload assertion found; browser check: stale artifact on route entry triggers refetch + stale label
+R172	ENFORCED	js/aio-tests.js:2086 T658 and 3122 auto-advance; 'sidebar 18축' part is DEAD (no sidebar widget)
+R160	ENFORCEABLE	? no kr-macro staleness entry check found; assert stale token shows warning on route entry
+R109	ENFORCEABLE	? fxbond route exists; no check found on KR rate snapshot date label
+R81	ENFORCEABLE	? no check found; assert periodic-release values carry visible release-date marker
+R78	DEAD	git grep KR_MACRO in js/ src/ returns nothing
+R77	ENFORCED	? js/aio-tests.js:2729 T249 AIO_MACRO_CALENDAR registers NFP/CPI; auto-stale not confirmed
+R75	DEAD	archiveAfterDays, data-lifecycle-id, _aioStaticContentLifecycleHook: zero hits in js/src/index.html/scripts
+R57	ENFORCED	js/aio-tests.js:2910 T198 getTableStaleAudit callable and 90-day+ tables = 0
+R33	ENFORCEABLE	? src/data/quality/freshness-engine.js, _markFetch exist; no ci script imports freshness-engine
+R685	ENFORCEABLE	no check found; browser check: result count == table rows == next-link set
+R683	ENFORCED	? valueBasis asserted in ci-entity-summary-fixture.mjs:32 and ci-codex-structure-regression-fixture.mjs:375; label derivation not fully confirmed
+R602	JUDGMENT	finding same label with two definitions needs semantic review; partial pins exist (RSI in data-pipeline-contract:2290)
+R597	JUDGMENT	ownership transfer verification is a review procedure; no R597 reference in code
+R555	ENFORCED	scripts/ci-data-pipeline-contract-check.mjs:590 cpiProjection NSA/SA definition gate
+R417	ENFORCEABLE	? no themes pending-state check found; unit case: unavailable period renders explicit pending, one writer
+R289	ENFORCEABLE	? no mirror-sync assertion found; unit case: live quote bridge updates DATA_SNAPSHOT and _fallback together
+R287	ENFORCED	js/aio-tests.js:2021 T866 breadth regime contract; 4457 T873 canonical getBreadthRegime
+R283	JUDGMENT	? three-part broad duty; registry-render part could be checked; mostly review
+R276	ENFORCED	scripts/ci-domain-parity-check.mjs:341 computeMarketState reuses band indexes; js/aio-tests.js:3591 T815
+R274	JUDGMENT	choosing exact indicator vs substitute is a review decision
+R266	JUDGMENT	? preference of measurement over proxy needs case knowledge
+R261	ENFORCEABLE	? no check found; list DOM sinks per metric and require one updater writes all
+R253	ENFORCEABLE	? no check found; grep metric bindings for independent fallback chains, require shared resolver
+R252	ENFORCEABLE	? no curated-vs-live contradiction check found; unit case asserting flag on mismatch
+R244	ENFORCEABLE	duplicate of R253/R55; structural one-writer check per metric
+R209	ENFORCEABLE	? no check found; parity check: counts/timezones derived from one source
+R208	JUDGMENT	? broad 'derive from evidence' duty
+R182	ENFORCED	? js/aio-tests.js:1088 T348 getCellLevelDataAudit fxbond cells > 0; value accuracy not confirmed
+R97	ENFORCED	js/aio-tests.js:999 T327 R97 getStaticSeedFallbackAudit issueCount
+R95	ENFORCEABLE	no check found; browser check: same ticker shows same price across routes
+R94	ENFORCED	? js/aio-tests.js:2870 T205 getThresholdLabelAudit registryLabels > 0
+R76	DEAD	NAMED_ENTITY_REGISTRY: zero hits in js/src/index.html/scripts
+R74	ENFORCEABLE	? no check found; unit check DOM inline fallback equals DATA_SNAPSHOT seed
+R69	ENFORCED	scripts/ci-domain-parity-check.mjs:380-386 AIO_ACTION_RULES edges and labels pinned to RULES
+R67	ENFORCED	scripts/ci-esm-core-unit-check.mjs:240-243 extracts and tests getCycleFromMacro
+R63	ENFORCED	? js/aio-tests.js:2870 T205 getThresholdLabelAudit callable; violation count not asserted
+R58	ENFORCEABLE	duplicate of R74; same DOM-vs-snapshot parity check
+R56	ENFORCED	scripts/ci-domain-parity-check.mjs references THRESHOLD_REGISTRY; edges pinned against RULES (380-386)
+R55	ENFORCEABLE	? duplicate of R253/R244; one-writer-per-metric structural check
+R37	ENFORCEABLE	? no check found; assert every data-snap key has a renderer binding
+R30	ENFORCED	? ci-domain-parity-check.mjs:380-386 label/threshold parity for VIX/F&G; not global
+R556	ENFORCEABLE	? no check found; unit case factor below coverage excluded and confidence label shown
+R399	ENFORCEABLE	? determinism unit case: same typed inputs give same output, no clock/network
+R383	DEAD	body says premise retired; superseded by R697/R698
+R343	ENFORCED	scripts/ci-data-continuity-check.mjs:272-273 blank HY OAS -> null; ci-data-pipeline-contract-check.mjs:652 FRED BAMLH0A0HYM2
+R306	ENFORCEABLE	? actionStrength lives in src/ai/policy/evidence-use.js, no ci hit; unit: each evidence state maps to distinct action strength.
+R299	JUDGMENT	Backtest interpretation method (match sample before comparing to literature).
+R298	JUDGMENT	Validation method for hand-tuned macro thresholds (regime windows, HAC inference).
+R297	ENFORCED	js/aio-tests.js T896 asserts getTradingDecisionInputEvidence tracks all 12 inputs (run by ci-headless-tests.mjs).
+R282	ENFORCEABLE	? unit: fallback/snapshot-sourced inputs yield no directional verdict text.
+R268	JUDGMENT	Modelling method (normalize sub-signals before combining).
+R265	JUDGMENT	Parity claims verified by recomputation against named source; per-feature research.
+R242	ENFORCEABLE	? fixture: portfolio backtest output carries assumptions, drawdown recovery, active-risk fields.
+R233	ENFORCEABLE	? Minervini engine referenced js/aio-core.js:2409; check ticker TA renders price/MA/volume section first.
+R201	ENFORCED	? js/aio-tests.js:3017 and T896 read getTradingDecisionInputEvidence; evidence gate coverage not fully confirmed.
+R198	ENFORCED	? T170/T173 getCritical10PageFreshnessAudit (aio-qa-audits.js:2115) still asserts 10 legacy pages; rule name/audit stale vs 9 routes.
+R195	ENFORCED	js/aio-tests.js:2281 T718 calls getDataTruthAudit (aio-qa-audits.js:4722); DataTruthGate name itself only in an issue string.
+R92	DEAD	? no page analysis-criteria registry identifier found in js/src/scripts.
+R91	DEAD	? same: no analysis-criteria registry (ANALYSIS_CRITERIA/analysisCriteria) found.
+R62	DEAD	PIOTROSKI_CHECKLIST: no hit in js/src/index.html; only a glossary word list in aio-tests.js:3271.
+R61	ENFORCED	js/aio-tests.js:2863 T203 diagnoseBreadthConsensus reports conflict on contradictory signals.
+R59	DEAD	AIO_SCORE_SCALES has no definition; appears only in developer-marker regex js/aio-core.js:7920.
+R686	ENFORCEABLE	fixture: two filers, same security, mismatched per-share price -> amount interpretations withheld; unloaded shows 미완료.
+R591	ENFORCED	? ci-ai-intelligence-contract-check.mjs:179 company-primary policy separates official primary from aggregators; identity floor unconfirmed.
+R448	ENFORCEABLE	? quarantinedMetrics in src/domain/fundamental/sec-report.js, no ci hit; unit: negative metric quarantined, decisionEligible=false.
+R271	ENFORCED	ci-data-pipeline-contract-check.mjs:2555 runs sync-screener-universe.mjs --check against SCREENER_DB.
+R251	ENFORCED	? ci-data-pipeline-contract-check.mjs:348 XBRL context fixtures and 1714 period/basis fixtures.
+R170	JUDGMENT	Integration review step (cross-check KR/foreign mappings when merging external work).
+R166	ENFORCED	js/aio-tests.js:2032 T646 known theme misfits stay out of baskets.
+R165	ENFORCED	? registry referenced by ci-news-ticker-seed-model-check and ci-ai-intelligence; semantic accuracy itself is judgment.
+R131	ENFORCEABLE	? check: no similarity/fuzzy matcher in src/ai/entity; aliases resolve only via exact registry.
+R103	ENFORCED	? js/aio-tests.js:1311 T397 assertTickerRegistryCompleteness only requires 30% alias coverage.
+R101	ENFORCED	? js/aio-tests.js:1084 T347 getLiveSymbolsCoverageAudit asserts callable+structure only, not zero gaps.
+R88	DEAD	? no "Fundamental 15" source mapping identifier found.
+R87	DEAD	? no per-ticker integrity audit identifier found.
+R85	ENFORCED	? TICKER_NAME_REGISTRY asserted in ci-news-ticker-seed-model-check / ci-ai-intelligence-contract-check (not opened in detail).
+R36	ENFORCEABLE	check every THEME_MAP ticker appears in LIVE_SYMBOLS (assert zero gaps).
+R23	ENFORCED	ci-data-pipeline-contract-check.mjs:1714-1727 20-F / IFRS ADS share-basis fixtures.
+R12	JUDGMENT	Manual identity check of similarly named parent/subsidiary when adding a code.
+R10	JUDGMENT	Manual three-way verification (Yahoo name etc.) before entering a ticker code.
+R603	ENFORCEABLE	? check generated CURRENT-STATE excludes values data-refresh commits change.
+R581	ENFORCED	? ci-market-snapshot-contract-check.mjs:152 futureObservedAt fixture; full cycle-tuple rule unconfirmed.
+R563	JUDGMENT	Merge procedure (take main for public-data conflicts, regenerate state last).
+R562	JUDGMENT	Change-scoping rule for producer promotion/demotion.
+R561	JUDGMENT	Source choice policy (official adapter over operator-captured numbers).
+R560	ENFORCED	ci-architecture-contract-check.mjs:166-173 bans hand-written temp+rename outside scripts/lib/atomic-write.mjs.
+R549	ENFORCED	? ci-artifact-cache-check.mjs:112 abort cleanup; ci-ai-chat-reliability:42 short failure cache.
+R407	ENFORCED	js/aio-tests.js:3889 T853 atomic quote envelope same-producer price/change/previous-close.
+R394	ENFORCEABLE	? unit: server prose without typed metric+source evidence is not published as verified.
+R379	ENFORCEABLE	unit: SEC refresh queue picks never-tried symbols before retrying known failures.
+R355	ENFORCEABLE	unit: REFERENCE/fb-static snapshot rows not counted in live count or current badge.
+R335	ENFORCED	ci-data-pipeline-contract-check.mjs:643,698 asserts BLS releaseAt null and separate series metadata.
+R334	JUDGMENT	Completion criteria for data replacement plans.
+R333	ENFORCEABLE	? fixture: producer failing coverage gate leaves previous artifact bytes unchanged.
+R316	ENFORCEABLE	? check automated briefing/translation output passes publish audit with fallback source label.
+R270	JUDGMENT	Live-verify third-party source availability before integrating.
+R262	ENFORCED	ci-data-pipeline-contract-check.mjs:3394 asserts fetch-telegram-digest previousLastPostId cursor handling.
+R256	ENFORCEABLE	? check each external fetcher records per-symbol failures, not one ok flag.
+R245	ENFORCEABLE	unit: boosted/prioritized news picks all carry required enrichment fields.
+R235	ENFORCED	? calcTechnicalSnapshot asserted in ci-domain-parity-check and ci-esm-core-unit-check (not opened in detail).
+R217	ENFORCED	? C13 canonical; scripts/ci-data-lineage-audit.mjs audits every tracked public-data artifact.
+R196	ENFORCED	js/aio-tests.js:2287-2302 recordCrossSourceQuote/getCrossSourceQuoteValidation cases.
+R180	ENFORCED	scripts/ci-data-lineage-audit.mjs: lineage/freshness audit for every tracked public-data artifact.
+R162	ENFORCEABLE	? fixture: malformed external payload rejected and surface degrades.
+R156	ENFORCEABLE	unit: fallback chain skips fulfilled-but-invalid payload and settles on first valid.
+R80	ENFORCED	js/aio-tests.js:2687 T253 SCREENER_DB_META with lastBulkUpdate.
+R53	ENFORCEABLE	? fixture: one rejected parallel fetch leaves sibling results applied.
+R684	ENFORCEABLE	fixture: feed topic name, source or domain alone produces no tag.
+R554	ENFORCED	js/aio-tests.js:3049-3069 headline-only item gets eligibleForAi=false.
+R510	ENFORCEABLE	? check user-supplied material entries carry sourceKind REFERENCE, never current figures.
+R415	ENFORCEABLE	? unit: news models drop items with future or non-finite publication time.
+R378	JUDGMENT	Integration completeness for reference market material (chart/behaviour protocols).
+R254	ENFORCEABLE	? fixture: external tag without keyword support in text is dropped.
+R240	ENFORCEABLE	? check trader-framework entries are REFERENCE, not live levels.
+R226	ENFORCEABLE	? unit: server news backstop orders by impact score, not arrival.
+R225	ENFORCEABLE	? check news surface shows Korean rewrite, not raw translation-only headline.
+R223	ENFORCEABLE	? unit: translation failure degrades to Korean insight, not English-only.
+R221	ENFORCED	ci-data-pipeline-contract-check.mjs:2435 P1709 ticker memo keeps only issuer-naming headlines.
+R215	JUDGMENT	End-to-end integration expectation across digest, screens, screener, chat, tests.
+R203	DEAD	? no shared evidence-style surface contract identifier found.
+R79	ENFORCED	js/aio-tests.js:2676 T251 geopolitical registry carries no embedded current claims.
+R22	ENFORCED	js/aio-tests.js:741-749 T141/T142 HOME_WEEKLY_NEWS fallback empty and stale items filtered.
+R18	ENFORCED	scripts/ci-telegram-channels-check.mjs holds channel set (cited in aio-tests.js:781 T145b).
+R17	ENFORCEABLE	check news keyword lists reject single keywords shorter than 3 chars.
+R16	ENFORCEABLE	unit: rows in _AIO_NEWS_TICKER_SUPPRESS_TOPICS (js/aio-data.js:3141) render no ticker badge.
+R14	JUDGMENT	Periodic keyword upkeep.
+R688	ENFORCEABLE	? check lesson/glossary/help thresholds read one shared constant, not literals.
+R500	ENFORCED	ci-atlas-contract-check.mjs:75 capability-level knowledge artifact loading.
+R469	JUDGMENT	Certification policy for encyclopedia corpus vs web research.
+R435	ENFORCED	ci-knowledge-corpus-check.mjs:156 educational claim cannot be CURRENT.
+R434	ENFORCEABLE	? check every authored content unit resolves node/source IDs and is renderer-connected.
+R687	ENFORCED	? ci-ai-intelligence-contract-check.mjs:2569 company_story uses same function as screen; general rule unconfirmed.
+R590	ENFORCED	ci-ai-evidence-contract-check.mjs:123-124 premise VERIFIED/UNVERIFIED depends on evidence, not status.
+R408	ENFORCED	ci-ai-budget-scope-check.mjs:40 no personal-key fallback; ci-ai-chat-reliability-contract-check.mjs:41.
+R405	ENFORCEABLE	? unit: rejected middle sub-query keeps later rows' queryId alignment.
+R404	ENFORCED	? ci-ai-intelligence-contract-check.mjs:361-363 queryId-bound docs vs other request.
+R403	ENFORCED	? ci-ai-intelligence-contract-check.mjs:175-181 validateResearchDecision/validateResearchPlan contracts.
+R402	ENFORCED	ci-ai-evidence-contract-check.mjs:238-273 quote evidence row and quoteEnvelope fields preserved.
+R398	ENFORCEABLE	? unit: blocked response produces no recommendation/scenario cards.
+R396	ENFORCED	ci-ai-intelligence-contract-check.mjs:93-94,331 MarketSessionEvidence and ClaimLedger validation.
+R390	ENFORCED	? scripts/ci-ai-chat-reliability-contract-check.mjs:54-57 boot route contract follows generated shared policy; fail-closed UI not confirmed
+R327	ENFORCED	js/aio-tests.js:5462 auditAIRightsRegistry, run by scripts/ci-headless-tests.mjs
+R326	ENFORCED	js/aio-tests.js:5463 auditAIToolCapabilities, run by scripts/ci-headless-tests.mjs
+R325	ENFORCED	js/aio-tests.js:5402-5410 evaluateHumanChatCertification split/unsigned cases (ci-headless-tests)
+R323	ENFORCEABLE	? only idempotency header asserted (ci-ai-chat-reliability:152); add unit case: cache key carries session/route/entity scope, no raw ids
+R322	ENFORCED	js/aio-tests.js:5334-5335 evaluateAIModelRelease pass/rollback cases (ci-headless-tests)
+R321	ENFORCED	js/aio-tests.js:5243 getFinancialConductPolicy; ci-ai-intelligence-contract-check.mjs:18 classifyAIConduct
+R320	ENFORCED	? ci-ai-intelligence-contract-check.mjs:1774 quarantined untrusted block fixture; lifecycle metadata not confirmed
+R319	ENFORCED	js/aio-tests.js:5187 transitionAIConversationState ROUTE_CHANGE/stale; checkCalculationInvariant, runApprovedCalculation no longer exist
+R318	ENFORCED	js/aio-tests.js:5146 getAISLOReport, 5161 runAIGoldenBenchmark (ci-headless-tests)
+R317	ENFORCED	? ci-ai-chat-reliability-contract-check.mjs:612 every screen tab has a CHAT_CONTEXTS entry; contexts are title-only now (required/forbidden fields gone)
+R314	ENFORCED	ci-ai-evidence-contract-check.mjs:606 untrusted boundary; ci-esm-core-unit-check.mjs:261 redactPortfolioForAI allowlist
+R313	ENFORCED	ci-ai-intelligence-contract-check.mjs:326 retrieveAIKnowledge topK; js/aio-tests.js:4950 classifyAIQueryIntent
+R312	ENFORCED	js/aio-tests.js:4906 typed-claim-test pipeline case; typed evidence in ci-ai-evidence-contract-check.mjs
+R311	ENFORCED	ci-ai-intelligence-contract-check.mjs:593 _aioRunAIResponsePipeline fixture; js/aio-tests.js:4804 _aioCreateAIRequestObject
+R214	DEAD	ci-chat-screen-tool-check.mjs:186 asserts chatSendUnified pre-injects nothing (_buildAioIntegratedAnswerContext forbidden); v60.42 tool loop
+R213	ENFORCEABLE	? tool loop replaced NL routing; check: every chat tool declares a source-registry entry
+R212	JUDGMENT	intent-scoped guards must not suppress answers; a quality judgement, not a mechanical property
+R211	ENFORCEABLE	diversif logic in src/ai/context/screener-query.js, no check; fixture: broad question yields multi-sector list, repeat anchors penalized
+R193	ENFORCED	? typed claim/evidence gates in ci-ai-evidence-contract-check.mjs; 'vary structure by intent' half is judgement
+R192	ENFORCED	ci-ai-evidence-contract-check.mjs:444-446 forceFresh passed through ensureFreshChatAnswerData to refresh
+R191	ENFORCED	? ci-ai-evidence-contract-check.mjs:446 ensureFreshChatAnswerData preflight fixture
+R183	ENFORCEABLE	no band check found; unit case: web-search figures never reach score/table/chart inputs
+R176	ENFORCEABLE	js/aio-tests.js:2102 only asserts _aioBuildSparklineSvg defined; fixture: ticker answer renders <=3 sparklines
+R174	DEAD	rule body itself says superseded by R456 typed coverage; numeric-ratio audit lives only in js/aio-qa-audits.js
+R158	DEAD	? per-page chatSend retired (ci-ai-chat-reliability-contract-check.mjs:43); no lock identifier found in src/js
+R155	ENFORCEABLE	? no banner identifier confirmed; fixture: missing-data answer shows action banner above text
+R154	ENFORCED	? ci-ai-chat-reliability-contract-check.mjs:116-184 drives callSharedAi failure fixture; friendly copy not confirmed
+R153	ENFORCEABLE	check: every early return in chatSendUnified writes a visible status line
+R151	ENFORCED	? ci-ai-evidence-contract-check.mjs:420 decideQuoteBasis returns blocked on integrity blockers
+R150	ENFORCED	js/aio-tests.js T593 hallucination_pattern_d detects stale-md-date (ci-headless-tests)
+R148	DEAD	? 'ABSOLUTE RULES' only in js/aio-qa-audits.js and a fixture; v60.42 short lean prompt replaced it
+R145	ENFORCED	js/aio-tests.js T593 detects self-confess/training-data self-citation pattern
+R144	ENFORCED	js/aio-tests.js T582 _chatMultiTurnStats trimEvents/summaryInsertions (weak: existence only)
+R143	JUDGMENT	audit scope for evaluating answer quality across all screens; a review method
+R142	ENFORCEABLE	? only text in scripts/fixtures/answer-subject-blocks.mjs:19; fixture: every answer figure carries basis date; conflicts with sources-off-screen?
+R141	ENFORCED	ci-chat-screen-tool-check.mjs:188 lean prompt must include 시나리오 and 기회비용
+R140	ENFORCED	js/aio-tests.js:1806 T591 qualitative-without-quantitative raises R140 violation
+R139	DEAD	'차트 보기' appears only in a js/aio-tests.js comment; no button in src/js (emoji also banned)
+R134	DEAD	no chat download/simulation identifiers in src/js; aio-tests block is a version stub
+R133	DEAD	no chat alarm/threshold identifiers found in src/js
+R132	ENFORCED	? js/aio-tests.js T542 _buildUserProfileContext (asserts no assumed risk profile, not memory)
+R130	DEAD	no auto-navigate identifiers in src/js; aio-tests block is a version stub
+R129	ENFORCED	js/aio-tests.js T539 follow-up returns 3-question array (ci-headless-tests)
+R128	ENFORCEABLE	? aio-tests block is version stub only; check: answer header shows source priority and timestamp
+R126	DEAD	? no 8-framework citation code found; js/aio-tests.js:1652 block is a version stub
+R122	JUDGMENT	user-perceived quality bundle; tests left are version stubs (js/aio-tests.js:1637)
+R121	ENFORCEABLE	? check: chat functions defined are called (dead-code scan over src/ui/chat)
+R117	DEAD	dataConfidence: zero hits in js/src/worker
+R112	DEAD	_getChatRules: zero hits; CHAT_CONTEXTS are title-only (ci-ai-chat-reliability:607)
+R110	DEAD	CHAT_CONTEXTS are title-only; per-context live injection removed (ci-chat-screen-tool-check:186)
+R107	ENFORCEABLE	? tool loop now; check: chat tool fan-out uses allSettled with per-call timeout
+R106	DEAD	? CHAT_CONTEXTS title-only; context injection removed in v60.42
+R105	DEAD	ci-chat-screen-tool-check.mjs:186 forbids pre-injecting ticker/theme data in chatSendUnified
+R104	DEAD	_fetchTickerDataForChat absent from src/js; ci-chat-screen-tool-check.mjs:186 forbids it
+R90	DEAD	ANALYSIS_FRAMEWORK_REGISTRY: zero hits
+R89	ENFORCED	ci-ai-intelligence-contract-check.mjs:593 response pipeline with validator fixture
+R86	ENFORCED	js/aio-tests.js T593 hallucination patterns detected (ci-headless-tests)
+R84	DEAD	? system-prompt number whitelist not found; lean prompt plus tools replaced it
+R83	ENFORCEABLE	? figure filter exists (properties-claims); check: chat answer price differing from quote is flagged
+R82	ENFORCED	? ci-ai-evidence-contract-check.mjs:420 quote basis blocked when price evidence fails
+R40	DEAD	CHAT_CONTEXTS entries are { title } only (ci-ai-chat-reliability-contract-check.mjs:607)
+R39	ENFORCEABLE	? check: every extractTickers consumer renders through getDisplayTickers
+R35	ENFORCED	ci-ai-chat-reliability-contract-check.mjs:612-613 screen tabs without AI panel context fail
+R29	ENFORCED	? scripts/fixtures/pipeline-semantics/ai.mjs cites R29; assertion not read
+R13	DEAD	CHAT_CONTEXTS title-only; dual-structure no longer exists
+R6	ENFORCEABLE	? _aioSafeMD only excluded in unit-cases/runtime-modules.mjs:24; check: LLM HTML output sanitized fixture
+R595	ENFORCED	ci-qa-pipeline-contract-check.mjs:771 no continue-on-error between pre-push and publish
+R593	ENFORCEABLE	signature in operations-alert.yml:167-195, no check; fixture: repeat signature edits body, no new comment
+R592	ENFORCED	ci-data-plane-contract-check.mjs:160 unchanged snapshot must not rewrite quotes:current
+R540	ENFORCEABLE	? Korean fixture: redactor removes 원/주 tokens without relying on \b
+R489	ENFORCED	? ci-browser-data-fixture-check.mjs:163 CI and watchdog use setup-browser-gates; other jobs unchecked
+R450	ENFORCED	? ci-decomp-hotspot-check.mjs ratchet; ci-architecture-contract-check.mjs:251 htmlSinks count
+R410	ENFORCEABLE	latestMeasuredBoot read by no script; check readiness BLOCKED unless TARGET_COMPLIANT
+R409	DEAD	ci-release-revision-check.mjs:140 manifests are code-only and must carry no data revision
+R388	ENFORCED	scripts/unit-cases/capability-claims.mjs:4 auditCapabilityClaims over CAPABILITY_MANIFEST
+R380	ENFORCED	? ci-data-plane-contract-check.mjs:64 kv-only bootstrap fixture
+R354	ENFORCED	scripts/ci-sa-03-sw-controller-fixture.mjs:57 fires controllerchange listeners
+R294	ENFORCED	scripts/ci-portfolio-vault-e2e.mjs Chromium E2E for Vault boundary
+R285	JUDGMENT	health labels using accumulated evidence; design judgement across feeds
+R277	ENFORCEABLE	retry exists in deploy-ai-proxy.yml:230; check: each deploy step retries once in-job
+R272	ENFORCED	ci-cloudflare-deployment-contract-check.mjs:77 workflow_run on CI; ci-data-pipeline-contract-check.mjs:81
+R264	ENFORCEABLE	? ci-proxy-continuity-check.mjs:122 bans third-party proxies in one path; check keyed URLs never use proxy
+R263	ENFORCED	ci-live-invariant-check.mjs:70 live cachebusters must match deployed surface
+R257	ENFORCEABLE	check: persisted free-text fields validated on write and escaped on render
+R255	ENFORCED	ci-data-continuity-check.mjs:147 push collision reruns cycle (P564/R255)
+R249	ENFORCED	ci-architecture-browser-check.mjs:196-234 news XSS payload must not execute
+R248	ENFORCED	ci-cloudflare-deployment-contract-check.mjs:77 deploy triggered by workflow_run of CI
+R229	ENFORCEABLE	? check: extract workflow inline scripts and node --check them
+R218	ENFORCED	? scripts/unit-cases/runtime-modules.mjs:5 runtime contract cases (moved from ci-runtime-contract-check); share readiness unconfirmed
+R167	ENFORCED	js/aio-tests.js T648 xssCoveragePct >= 80 (weak threshold)
+R157	ENFORCEABLE	? check: every chat innerHTML write passes through _aioSafeMD
+R99	ENFORCED	ci-service-worker-cache-policy-check.mjs:14-22 CRITICAL_SHELL_ASSETS installed atomically
+R52	ENFORCEABLE	index.html has integrity=, no check found; assert every external script has integrity+crossorigin
+R31	ENFORCED	? ci-architecture-contract-check.mjs:251 htmlSinks count; js/aio-tests.js T648 XSS coverage

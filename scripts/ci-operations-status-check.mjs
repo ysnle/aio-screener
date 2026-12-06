@@ -160,6 +160,11 @@ const withReceipts = createOperationsStatus({
 const receiptValidation = validateOperationsStatus(withReceipts);
 if (!receiptValidation.ok) throw new Error(`[operations-status] domain receipt surface failed contract validation: ${receiptValidation.errors.join(',')}`);
 if (!withReceipts.domainReceipts['market-quotes'] || withReceipts.domainReceipts['market-quotes'].publicationStatus !== 'NO_REFRESH_RETAINED') throw new Error('[operations-status] the domain receipt surface must survive contract normalization');
+// The app version is code state. A data overlay validates new data with the last green code's contract, so this contract
+// must accept an artifact without appRevision before the producer stops writing it (HANDOFF 2026-12-01 F3 step 2).
+const { appRevision: _droppedAppRevision, ...withoutAppRevision } = withReceipts;
+const withoutAppRevisionValidation = validateOperationsStatus(withoutAppRevision);
+if (!withoutAppRevisionValidation.ok) throw new Error(`[operations-status] an artifact without appRevision must validate: ${withoutAppRevisionValidation.errors.join(',')}`);
 
 console.log(JSON.stringify({ ok: true, overall: status.overall, durable: status.planes.durable.status, fast: status.planes.fast.status, blockers: status.blockers, domainReceiptFixtures: 4 }));
 }, 'data'],

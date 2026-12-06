@@ -58,8 +58,8 @@ Skills are references invoked by name, not a trigger chain (R618). Old audits an
 - **Honesty:** one status per card (최신/지연/참고/없음); a stale value shows its date; a designed source that failed stays visible as 없음; widgets without a designed source are removed. New features state producer and cadence.
 - **No ticker guessing:** names resolve only by exact registry match.
 - **Slow data is static:** 13F, knowledge, principles and glossary are versioned static JSON; figures with no machine source are hand-researched weekly into `research-reference.json`, dated, never scored.
-- **Sources:** existing artifacts and free official sources first (FRED, Treasury, BLS, BEA, SEC, ECOS, KOSIS, KRX); cited OpenAI web search when they cannot answer. Search never feeds numbers to scores, tables or charts.
-- **AI:** OpenAI `gpt-6-luna` through the shared Worker (key in Worker Secrets); translation tries Workers AI first. Chat, translation, Actions analysis and search share one atomic UTC-month ledger; nothing bypasses it. Always on, one top panel, at most 2 hosted searches per response.
+- **Sources:** existing artifacts and free official sources first (FRED, Treasury, BLS, BEA, SEC, ECOS, KOSIS, KRX); cited Claude web search when they cannot answer. Search never feeds numbers to scores, tables or charts.
+- **AI:** Anthropic Claude API, model `claude-haiku-5-5`, through the shared Worker (`POST /ai`; key `ANTHROPIC_API_KEY` in Worker Secrets); translation tries Workers AI first. Chat, translation, Actions analysis and search share one atomic UTC-month ledger; nothing bypasses it. Always on, one top panel, at most 2 hosted searches per response.
 - **Producers** (fetch-*, data build-*/refresh-*, sync-screener-universe) run only in GitHub Actions; workspace generators run locally. **Markets:** US first; Korean content is labelled '한국' and secondary.
 
 ## Boundaries

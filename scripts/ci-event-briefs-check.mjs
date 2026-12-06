@@ -480,8 +480,10 @@ check('v59.44 the AI chain by group: US members, median, weakest first', () => {
   same(flow.groups.map((group) => [group.name, group.ret1d, group.ret1m]), [['네오클라우드', -5, -27], ['메모리', -5, -12]]);
   like(flow.reading, /2개 묶음이 지난 거래일과 한 달 모두 내렸습니다/); // Every group down on both windows reads as one clause
 });
-sources.manifest.ai['reasons-MSFT'] = { status: 'completed', model: 'gpt-6-luna', usage: { input_tokens: 3000, output_tokens: 200 }, output: [{ type: 'web_search_call', status: 'completed' }, { type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify({ reasons: [
-  { text: 'Azure 성장이 기대에 못 미쳤다는 보도', url: 'https://www.cnbc.com/msft-q1' }, { text: '설비투자 $150 billion 전망', url: 'https://www.cnbc.com/msft-capex' }, { text: '블로그 추측', url: 'https://example.com/x' }] }) }] }] };
+sources.manifest.ai['reasons-MSFT'] = { id: 'msg_reasons_msft', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: { input_tokens: 3000, output_tokens: 200, server_tool_use: { web_search_requests: 1 } },
+  content: [{ type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: { query: 'Microsoft earnings stock reaction' } }, { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: [{ type: 'web_search_result', url: 'https://www.cnbc.com/msft-q1', title: 'x', encrypted_content: 'enc' }] },
+    { type: 'text', text: JSON.stringify({ reasons: [
+  { text: 'Azure 성장이 기대에 못 미쳤다는 보도', url: 'https://www.cnbc.com/msft-q1' }, { text: '설비투자 $150 billion 전망', url: 'https://www.cnbc.com/msft-capex' }, { text: '블로그 추측', url: 'https://example.com/x' }] }) }] };
 sources.manifest.prices = { MSFT: { bars: [{ date: '2026-10-27', close: 500 }, { date: '2026-10-28', close: 510 }], extended: { price: 525.3, atMs: Date.parse('2026-10-28T21:30:00Z') } } };
 const withPrices = await buildEventBriefs({ ...base, previous: first, nowMs: nowMs + 3600000 });
 check('v59.44 the producer records the price after the report', () => {
@@ -737,6 +739,7 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
 // every prompt carries the shared writing rules (합니다체, Korean names, no value repeated in the text).
 {
   const { SHARED_AI_PROFILES, sharedAiPurpose, requestSharedJson } = await import('./lib/ai-shared-analysis.mjs');
+  const { prepareAiBudget } = await import('../worker/ai-budget.mjs');
   const { FORMAL_ENDING, PROMPT_RULES } = await import('./lib/ai-prompt-rules.mjs');
   const recorded = await fixtureSources(fixtureDir);
   const bodies = [];
@@ -751,17 +754,26 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
       const entry = sharedAiPurpose(`event-brief-${purpose}`);
       ok(entry, `unregistered purpose event-brief-${purpose}`);
       const profile = SHARED_AI_PROFILES[entry.profile];
-      eq(body.reasoning.effort, profile.effort, purpose);
-      eq(body.store, false, purpose);
+      eq(body.output_config.effort, profile.effort, purpose);
+      eq(body.thinking.type, 'adaptive', purpose);
+      eq(body.stream, false, purpose);
       eq(Boolean(body.tools), entry.profile === 'search', purpose);
-      if (entry.profile === 'structured') eq(body.max_output_tokens, profile.maxOutputTokens, purpose);
-      else ok(body.max_tool_calls >= 1 && body.max_tool_calls <= 2 && body.max_output_tokens <= 1500, purpose);
-      ok(body.text?.format?.type === 'json_schema' && body.text.format.strict === true, `${purpose}: strict JSON schema`);
+      if (entry.profile === 'structured') eq(body.max_tokens, profile.maxOutputTokens, purpose);
+      else {
+        const [search] = body.tools;
+        ok(body.tools.length === 1 && search.type === 'web_search_20250305' && search.max_uses >= 1 && search.max_uses <= 2 && search.allowed_domains.length >= 1 && body.max_tokens <= 1500, purpose);
+        // A searched request names today's date and the facts to look up; no forced tool call (it cannot combine with thinking).
+        ok(/^오늘은 \d{4}-\d{2}-\d{2}\(KST\)이다\. /.test(body.system) && !body.tool_choice, `${purpose}: date and facts in the system prompt`);
+      }
+      ok(body.output_config.format?.type === 'json_schema' && body.output_config.format.schema?.additionalProperties === false, `${purpose}: JSON schema format`);
+      let admitted = null;
+      try { admitted = prepareAiBudget(body, { AI_MAX_OUTPUT_TOKENS: '16000', AI_WEB_SEARCH_ENABLED: 'true' }); } catch (error) { admitted = error.message; }
+      ok(typeof admitted === 'object', `${purpose}: the Worker admits the body (${admitted})`);
     }
   });
   check('v59.59 brief prompts state the sentence ending, the no-trade rule, and (structured) Korean names and no repeated value', () => {
     for (const { purpose, body } of bodies) {
-      const prompt = body.input[0].content;
+      const prompt = body.messages[0].content;
       ok(prompt.includes(FORMAL_ENDING), `${purpose}: ending rule`);
       ok(prompt.includes(PROMPT_RULES.noTradeInstruction), `${purpose}: no-trade rule`);
       if (!body.tools) {
@@ -772,8 +784,8 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
   });
   const sent = [];
   const env = { AIO_AUTOMATION_TOKEN: 'x'.repeat(40), AI_PROXY_URL: 'https://fixture.workers.dev', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '2' };
-  const payload = { status: 'completed', model: 'gpt-6-luna', usage: { input_tokens: 900, output_tokens: 120 },
-    output: [{ type: 'web_search_call' }, { type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: '{"reasons":[]}' }] }] };
+  const payload = { id: 'msg_x', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: { input_tokens: 900, output_tokens: 120, server_tool_use: { web_search_requests: 1 } },
+    content: [{ type: 'server_tool_use', id: 'srvtoolu_x', name: 'web_search', input: { query: 'x' } }, { type: 'text', text: '{"reasons":[]}' }] };
   const answer = await requestSharedJson(bodies[0].body, { env, purpose: 'event-brief-reasons-NVT', fetchImpl: async (url, init) => { sent.push(init); return new Response(JSON.stringify(payload), { status: 200 }); } });
   const failed = await requestSharedJson(bodies[0].body, { env, purpose: 'event-brief-reasons-NVT', fetchImpl: async () => new Response('{}', { status: 503 }) });
   check('v59.59 the event-brief transport keys each request by lane, run and attempt, and returns the usage counts', () => {

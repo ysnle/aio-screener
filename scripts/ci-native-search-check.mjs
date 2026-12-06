@@ -1,9 +1,11 @@
 // Execute source-first selection, recency boundaries and the actual
-// legacy Responses adapter. No network, provider key or paid API is used.
+// Messages adapter. No network, provider key or paid API is used.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchMustRun, nativeSearchOptions } from '../src/ai/research/native-search.js';
+import { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchMustRun, nativeSearchOptions, WEB_SEARCH_TOOL } from '../src/ai/research/native-search.js';
+import { prepareAiBudget, WEB_SEARCH_TOOL_TYPE, WEB_SEARCH_MAX_CALLS } from '../worker/ai-budget.mjs';
+import * as messagesPayload from '../src/domain/ai/messages-payload.js';
 import { evaluateResearchEvidenceFloor } from '../src/ai/research/evidence.js';
 import { buildQuestionDomainContext } from '../src/ai/context/market-content.js';
 const now = Date.parse('2026-10-11T06:00:00Z');
@@ -30,18 +32,26 @@ assert.equal(select({ decision: { requirement: 'OPTIONAL', requestedByUser: true
 for (const overrides of [{ optedOut: true }, { preparation: { cancelled: true } }, { preparation: { externalEvidenceReady: true } }, { health: { ai: { paidWebSearchEnabled: false } } }, { health: { ai: { paidWebSearchEnabled: true, webSearchAvailable: false } } }, { health: undefined }, { decision: { requirement: 'FORBIDDEN' } }])
   assert.equal(select(overrides), false, 'v60.02 opt-out/cancel/external evidence/disabled or budget-low Worker/unknown health/forbidden avoids paid search');
 {
-  const options = (decision, mode, internalEvidenceReady = false) => nativeSearchOptions({ decision, mode, internalEvidenceReady });
-  assert.deepEqual(options({ requirement: 'NOT_NEEDED', currentSensitive: false }, 'explain'), { mustSearch: false, searchContext: 'low' }, 'v60.02 a concept question: search offered, auto, low context');
-  assert.deepEqual(options({ requirement: 'OPTIONAL', currentSensitive: false, requestedByUser: true }, 'analysis'), { mustSearch: true, searchContext: 'low' }, 'v60.02 "검색해서 알려줘" forces the search');
-  assert.deepEqual(options({ requirement: 'REQUIRED', currentSensitive: true, causalSensitive: true }, 'analysis'), { mustSearch: true, searchContext: 'medium' }, 'v60.02 an uncovered current analysis question: required, medium context');
-  assert.deepEqual(options({ requirement: 'REQUIRED', currentSensitive: false, causalSensitive: true }, 'explain'), { mustSearch: false, searchContext: 'low' }, 'v60.02 a causal question that is not current: auto, low context outside the deep modes');
+  const options = (decision, internalEvidenceReady = false) => nativeSearchOptions({ decision, internalEvidenceReady });
+  assert.deepEqual(options({ requirement: 'NOT_NEEDED', currentSensitive: false }), { mustSearch: false }, 'v60.02 a concept question: search offered, auto');
+  assert.deepEqual(options({ requirement: 'OPTIONAL', currentSensitive: false, requestedByUser: true }), { mustSearch: true }, 'v60.02 "검색해서 알려줘" forces the search');
+  assert.deepEqual(options({ requirement: 'REQUIRED', currentSensitive: true, causalSensitive: true }), { mustSearch: true }, 'v60.02 an uncovered current question: forced');
+  assert.deepEqual(options({ requirement: 'REQUIRED', currentSensitive: false, causalSensitive: true }), { mustSearch: false }, 'v60.02 a causal question that is not current: auto');
   const deepHealth = { ai: { paidWebSearchEnabled: true, maxTokens: 16384 } };
-  const body = { input: 'q', reasoning: { effort: 'medium' } };
-  assert.equal(attachNativeSearch(body, { enabled: true, health: deepHealth, context: 'medium', mustSearch: true }).tools[0].search_context_size, 'medium', 'v60.02 medium context when asked on a medium-effort answer');
-  assert.equal(attachNativeSearch(body, { enabled: true, health: deepHealth }).tools[0].search_context_size, 'low', 'v60.02 low context by default, even at medium effort');
-  assert.equal(attachNativeSearch(body, { enabled: true, health: deepHealth }).tool_choice, 'auto', 'v60.02 a caller that does not force the search lets the model choose');
-  assert.equal(attachNativeSearch(body, { enabled: true, health: deepHealth, mustSearch: true }).tool_choice, 'required', 'v60.02 a forced search is required');
+  const body = { model: 'claude-haiku-5-5', system: 'S', messages: [{ role: 'user', content: 'q' }], max_tokens: 4000, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, stream: true };
+  const attached = attachNativeSearch(body, { enabled: true, health: deepHealth });
+  assert.deepEqual(attached.tools, [{ type: WEB_SEARCH_TOOL_TYPE, name: 'web_search', max_uses: WEB_SEARCH_MAX_CALLS }], 'the hosted search is the Messages web search tool with the Worker\'s two-search cap');
+  assert.equal(WEB_SEARCH_TOOL.type, WEB_SEARCH_TOOL_TYPE, 'the browser and the Worker name one search tool type');
+  assert.equal(attached.output_config.effort, 'medium', 'a medium-effort analysis keeps medium on a Worker that admits it');
+  assert.equal(attachNativeSearch({ ...body, output_config: { effort: 'low' }, thinking: { type: 'disabled' } }, { enabled: true, health: deepHealth }).thinking.type, 'adaptive', 'a searched request thinks (effort none becomes adaptive at low effort)');
+  assert.equal(attachNativeSearch(body, { enabled: true, health: { ai: { paidWebSearchEnabled: true, maxTokens: 8192 } } }).output_config.effort, 'low', 'an older Worker gets low effort with search');
+  assert.deepEqual(attached.tool_choice, { type: 'auto' }, 'v60.02 a caller that does not force the search lets the model choose');
+  assert.deepEqual(attachNativeSearch(body, { enabled: true, health: deepHealth, mustSearch: true }).tool_choice, { type: 'tool', name: 'web_search' }, 'v60.02 a forced search names the search tool');
+  assert(attached.system.startsWith('S\n') && /학습 이후 바뀌었을 수 있는 사실/.test(attached.system), 'the search lines join the system prompt and say which facts to search for');
+  assert.deepEqual(attachNativeSearch(body, { enabled: true, health: deepHealth, allowedDomains: ['SEC.gov', 'https://bad.example/x', 'investor.nvidia.com'] }).tools[0].allowed_domains, ['sec.gov', 'investor.nvidia.com'], 'a domain filter keeps bare domains only');
   assert.equal(attachNativeSearch(body, { enabled: true, health: { ai: { paidWebSearchEnabled: false } } }), body, 'v60.02 search disabled in health attaches nothing');
+  for (const searched of [attached, attachNativeSearch(body, { enabled: true, health: deepHealth, mustSearch: true, allowedDomains: ['sec.gov'] })])
+    assert(prepareAiBudget(searched, { AI_WEB_SEARCH_ENABLED: 'true' }).searchReserveMicroUsd > 0, 'the Worker admits the searched body');
 }
 assert.equal(hasInternalCurrentEvidence({ freshness: { status: 'ok', after: { quoteRows: [row] } }, tickers: ['AMD'], questionPlan: plan, now }), false, 'P1608 another ticker is not coverage');
 assert.equal(hasInternalCurrentEvidence({ freshness: { status: 'ok', after: { quoteRows: [row] } }, tickers: ['NVDA'], questionPlan: { ...plan, query: 'NVDA 현재 사업 구조' }, now }), false, 'P1608 a quote is not business evidence');
@@ -54,14 +64,14 @@ assert.equal(undated.ready, true, 'P1608 datedness does not erase reference cita
 assert.equal(undated.currentClaimsAllowed, false, 'P1608 undated URL never certifies current claims');
 assert.equal(undated.freshnessStatus, 'UNDATED', 'P1608 missing publication time stays explicit');
 assert.equal(undated.evidenceDocuments[0].requestId, 'test-query', 'P1608 normalized native evidence preserves request binding');
-assert.equal(undated.evidenceDocuments[0].sourceType, 'openai-native-web-search', 'P1608 actual provider identity is preserved');
+assert.equal(undated.evidenceDocuments[0].sourceType, 'anthropic-native-web-search', 'P1608 actual provider identity is preserved');
 assert.equal(floor({ ...cite, publishedAt: '2017-01-01', fetchedAt: new Date(now).toISOString() }).freshnessStatus, 'STALE', 'P1608 collection time cannot replace publication time');
 assert.equal(floor({ ...cite, publishedAt: '2026-10-11T05:00:00Z' }).currentClaimsAllowed, true, 'P1608 in-window bound official evidence can certify recency');
 assert.equal(floor({ ...cite, publishedAt: '2026-10-12' }).currentClaimsAllowed, false, 'P1608 future evidence cannot certify recency');
 assert.equal(floor({ ...cite, requestId: 'other' }).ready, false, 'P1608 another request cannot supply citations');
 const externalResult = { citations: [cite], researchEvidence: { currentClaimsAllowed: true, evidenceDocuments: [{ canonicalUrl: cite.url, title: cite.title, contentDepth: 'EXCERPT', rights: 'PUBLIC_REFERENCE', requestId: cite.requestId }] } };
 assert.equal(select({ externalResult }), false, 'P1608 sufficient optional external evidence avoids duplicate paid search');
-assert.equal(attachNativeSearch({ input: 'test' }, { enabled: true, health: { ai: {} } }).tools, undefined, 'P1608 old Worker gets no unsupported tool');
+assert.equal(attachNativeSearch({ messages: [{ role: 'user', content: 'test' }] }, { enabled: true, health: { ai: {} } }).tools, undefined, 'P1608 old Worker gets no unsupported tool');
 
 const chat = readFileSync(new URL('../src/ui/chat/panel.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/ai/response/request-pipeline.js', import.meta.url), 'utf8');
 const optional = { requirement: 'OPTIONAL', currentSensitive: false };
@@ -72,25 +82,38 @@ const end = chat.indexOf('function _aioResolveChatTickers(', start);
 assert.ok(start >= 0 && end > start, 'P1608 production adapter extraction exists');
 let sent, done, error;
 const stream = { citations: [], researchError: null };
-const output = { id: 'resp_mock', status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: '참고 설명', annotations: [{ type: 'url_citation', url: cite.url, title: cite.title }] }] }] };
-const events = [{ type: 'response.output_text.delta', delta: '참고 설명' }, { type: 'response.completed', response: output }];
 const { AI_WORKER_CONTRACT } = await import('../src/domain/ai/worker-contract.js'); // chat-globals installs it beside the chat
-const context = vm.createContext({ AI_WORKER_CONTRACT, window: { AIO: { attachNativeSearch } }, console: { log() {} }, AbortController, TextDecoder, setTimeout, clearTimeout,
+// A searched Messages stream: the server search, its results, then a text block whose citation streams as citations_delta.
+const events = [
+  { type: 'message_start', message: { id: 'msg_mock', type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, content: [], stop_reason: null, usage: { input_tokens: 20, output_tokens: 1 } } },
+  { type: 'content_block_start', index: 0, content_block: { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: {} } },
+  { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"query":"공시"}' } }, { type: 'content_block_stop', index: 0 },
+  { type: 'content_block_start', index: 1, content_block: { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: [{ type: 'web_search_result', url: cite.url, title: cite.title, encrypted_content: 'enc', page_age: null }] } }, { type: 'content_block_stop', index: 1 },
+  { type: 'ping' },
+  { type: 'content_block_start', index: 2, content_block: { type: 'text', text: '' } },
+  { type: 'content_block_delta', index: 2, delta: { type: 'citations_delta', citation: { type: 'web_search_result_location', url: cite.url, title: cite.title, cited_text: '공시', encrypted_index: 'x' } } },
+  { type: 'content_block_delta', index: 2, delta: { type: 'text_delta', text: '참고 설명' } }, { type: 'content_block_stop', index: 2 },
+  { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 9, server_tool_use: { web_search_requests: 1 } } }, { type: 'message_stop' }];
+const context = vm.createContext({ AI_WORKER_CONTRACT, ...messagesPayload, window: { AIO: { attachNativeSearch } }, console: { log() {} }, AbortController, TextDecoder, setTimeout, clearTimeout,
   getApiKey: () => '', getModelConfig: () => ({ reasoningEffort: 'none', label: 'fixture' }),
   _aioAIRequestStream: () => stream, _aioThrowIfChatAborted: signal => { if (signal?.aborted) throw new DOMException('aborted', 'AbortError'); },
-  _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://worker.test/openai' }, health }),
+  _aioEnsureClaudeRoute: async () => ({ ok: true, target: { url: 'https://worker.test' + AI_WORKER_CONTRACT.routePath }, health }),
   _aioLinkChatAbortSignal: () => () => {}, _aioAppToken: () => '',
-  _aioFetchClaudeWithRetry: async (_url, init) => { sent = JSON.parse(init.body); return new Response(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join(''), { headers: { 'Content-Type': 'text/event-stream' } }); },
+  _aioFetchClaudeWithRetry: async (_url, init) => { sent = JSON.parse(init.body); return new Response(events.map(event => 'event: ' + event.type + '\ndata: ' + JSON.stringify(event) + '\n\n').join(''), { headers: { 'Content-Type': 'text/event-stream' } }); },
   _aioChatError: value => ({ displayMessage: value.message }) });
+let doneMeta;
 vm.runInContext(chat.slice(start, end), context);
-await context.callSharedAi('public context', [{ role: 'user', content: '최근 공시를 확인해줘' }], () => {}, text => { done = text; }, text => { error = text; }, { webSearch: true, requestId: 'test-query' });
+await context.callSharedAi('public context', [{ role: 'user', content: '최근 공시를 확인해줘' }], () => {}, (text, meta) => { done = text; doneMeta = meta; }, text => { error = text; }, { webSearch: true, requestId: 'test-query' });
 assert.equal(error, undefined, 'P1608 actual adapter completes offline search fixture');
 assert.equal(done, '참고 설명', 'P1608 source-based reference answer remains visible');
-assert.equal(sent.tools[0].type, 'web_search', 'P1608 actual common transport attaches hosted search');
-assert.equal(sent.max_tool_calls, 2, 'P1608 actual transport limits repeated tool work');
-assert.equal(stream.citations[0].requestId, 'test-query', 'P1608 streamed annotation belongs to this request');
-assert.equal(stream.citations[0].url, cite.url, 'P1608 actual provider annotation reaches citation output');
-console.log('PASS: P1608 conditional native search selection, recency and actual Responses stream (offline).');
+assert.equal(sent.tools[0].type, WEB_SEARCH_TOOL_TYPE, 'P1608 actual common transport attaches hosted search');
+assert.equal(sent.tools[0].max_uses, 2, 'P1608 actual transport limits repeated tool work');
+assert.equal(doneMeta.searchCalls, 1, 'the billed search count comes from usage.server_tool_use');
+assert.equal(stream.citations.length, 1, 'a citation seen in the stream and in the rebuilt message is listed once');
+assert.equal(stream.citations[0].requestId, 'test-query', 'P1608 streamed citation belongs to this request');
+assert.equal(stream.citations[0].url, cite.url, 'P1608 actual provider citation reaches citation output');
+assert(prepareAiBudget(sent, { AI_WEB_SEARCH_ENABLED: 'true' }).searchReserveMicroUsd > 0, 'the Worker admits the searched chat body');
+console.log('PASS: P1608 conditional native search selection, recency and actual Messages stream (offline).');
 // Execute both production caller selection blocks, not just the pure helper.
 context.window.AIO.selectNativeSearch = selectNativeSearch;
 context.window.AIO.hasInternalCurrentEvidence = args => hasInternalCurrentEvidence({ ...args, now });

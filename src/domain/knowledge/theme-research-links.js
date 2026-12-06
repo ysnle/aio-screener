@@ -33,11 +33,12 @@ export const NOTE_TITLES = Object.freeze({
   consumer: '소비·유통', agri: '농업·식품', elasticity: '가격과 판매량', energy: '에너지·화학·소재', transport: '운송·물류', 'fx-exporters': '환율과 수출 기업'
 });
 
-// What the stock chart draws, and the 차트·셋업 읽기 note that teaches it (opened on 개념·분석).
+// What the stock chart draws, and the 차트·셋업 읽기 note that teaches it (opened on 개념·분석). `stock`: a mark a rate,
+// currency, commodity or coin chart does not draw (chart-subject.js).
 export const CHART_NOTES = Object.freeze([
-  { mark: '피벗·돌파', id: 'breakout-follow-through', title: '돌파는 사건, 판단은 후속 움직임' },
+  { mark: '피벗·돌파', id: 'breakout-follow-through', title: '돌파는 사건, 판단은 후속 움직임', stock: true },
   { mark: '단계', id: 'price-cycle-stages', title: '가격 순환의 단계(Oliver Kell)' },
-  { mark: 'RS선', id: 'relative-resilience', title: '지수가 빠지는 날 버티는 종목' },
+  { mark: 'RS선', id: 'relative-resilience', title: '지수가 빠지는 날 버티는 종목', stock: true },
   { mark: '50일선 거리', id: 'climax-extension', title: '과열 확장과 클라이맥스 징후' }
 ]);
 

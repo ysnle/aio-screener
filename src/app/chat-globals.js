@@ -21,6 +21,8 @@ import { chatToolKit } from '../ai/tools/loop.js';
 import { toolsPromptWithoutSearch } from '../ai/tools/registry.js';
 import { createChatRunKit } from '../ui/components/chat-run-status.js';
 import { personalGate, personalTurn, PERSONAL_CONSENT_CARD } from '../ai/context/personal-turn.js';
+import { loadPortfolioCheckInputs } from '../ai/context/portfolio-check-lines.js';
+import { portfolioRowsLine } from '../ai/context/portfolio-rows.js';
 import { readWatchlistSymbols } from '../data/watchlist-store.js';
 import { showConsentChoices } from '../ui/components/chat-consent-choices.js';
 import { companyMatcher } from '../domain/briefing/news-picks.js';
@@ -73,8 +75,10 @@ export function installChatGlobals(root = globalThis) {
   root.AIO.decideQuoteBasis = decideQuoteBasis;
   root.AIO.quoteBasisLine = quoteBasisLine;
   // Holdings and watchlist questions (personal-turn.js); the watchlist is read here, the consent buttons are drawn by the UI.
+  // The holdings line is read by personal-turn.js and by the workbench prompt (js/aio-workspace.js), whose chips exist
+  // only once the panel has loaded (src/ui/components/chat-sessions.js installs after it).
   const watchlist = () => { try { return readWatchlistSymbols(root.localStorage); } catch (_) { return []; } };
-  Object.assign(root.AIO, { personalGate, personalTurn: (turn) => personalTurn({ ...turn, watchlist: watchlist() }), personalConsentCard: PERSONAL_CONSENT_CARD,
+  Object.assign(root.AIO, { portfolioRowsLine, personalGate, personalTurn: (turn) => personalTurn({ ...turn, watchlist: watchlist() }), personalConsentCard: PERSONAL_CONSENT_CARD,
     showHoldingsConsentChoices: () => showConsentChoices(root.document, PERSONAL_CONSENT_CARD, '_aioHoldingsConsentAnswer') });
   // The opening read the 오늘 and 시장 상태 faces lead with, and the day's investigation 오늘 shows, join the screen basis,
   // so the chat tells the same story.
@@ -84,8 +88,10 @@ export function installChatGlobals(root = globalThis) {
   let weekInputs = null;
   // The theme stages and the consensus rows join them: the trend tool's 연결 block (stock-connections.js) reads them and
   // downloads nothing itself.
-  root.AIO.loadChatInputs = () => Promise.race([weekInputs ||= Promise.all([loadWeekInputs(root), refreshSharedArtifact(root, SCENARIO_STATE), requestConsensusEstimates(root)]).catch(() => null),
-    new Promise((resolve) => setTimeout(resolve, 2500))]);
+  // The holdings checks' S&P 500 weights (a consented book with an index tracker) load through the screen's own loader.
+  root.AIO.loadChatInputs = () => Promise.race([Promise.all([weekInputs ||= Promise.all([loadWeekInputs(root), refreshSharedArtifact(root, SCENARIO_STATE), requestConsensusEstimates(root)]).catch(() => null),
+    loadPortfolioCheckInputs(root).catch(() => null)]),
+  new Promise((resolve) => setTimeout(resolve, 2500))]);
   // The day's verified market reading joins them too (daily-readings.js): what the app wrote about today reaches the chat on every refresh.
   // A turn that carries its question gets the question reading after the rows (questionFrameBlock below).
   root.AIO.composeLeanPrompt = (turn) => {

@@ -12,10 +12,12 @@ export const TOOL_TEXT_HARD_CAP = 6000;
 export const CHAT_TOOLS = Object.freeze([...STOCK_TOOLS, ...MARKET_TOOLS].map((tool) => Object.freeze({ ...tool })));
 const byName = new Map(CHAT_TOOLS.map((tool) => [tool.name, tool]));
 
-/** The function definitions sent to the model (the Worker admits type/name/description/parameters/strict). */
+/** The custom tool definitions sent to the model (the Worker admits name/description/input_schema/strict; no `type`). */
 export function toolDefinitions() {
-  return CHAT_TOOLS.map((tool) => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true }));
+  return CHAT_TOOLS.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.parameters, strict: true }));
 }
+// A call's input: the object of a tool_use block, or a JSON string (the checks and older callers).
+const callArgs = (input) => (input && typeof input === 'object' ? input : JSON.parse(typeof input === 'string' && input.trim() ? input : '{}'));
 
 const failed = (text) => ({ ok: false, text, entities: [] });
 // A missing value stays missing: a reader's stray placeholder never reaches the model as a value.
@@ -35,7 +37,7 @@ export async function runTool(name, argsJson, { root = globalThis, now = Date.no
   const tool = byName.get(String(name || ''));
   if (!tool) return failed('없는 자료 요청입니다.');
   let args;
-  try { args = JSON.parse(typeof argsJson === 'string' && argsJson.trim() ? argsJson : '{}'); } catch (_) { return failed('요청 형식을 읽지 못했습니다.'); }
+  try { args = callArgs(argsJson); } catch (_) { return failed('요청 형식을 읽지 못했습니다.'); }
   if (!args || typeof args !== 'object' || Array.isArray(args)) return failed('요청 형식을 읽지 못했습니다.');
   let out;
   try { await confirmListedSymbols(root, args); } catch (_) { /* an unconfirmed symbol stays unknown */ }
@@ -54,7 +56,7 @@ export function toolStatusLine(calls, root = globalThis) {
   for (const call of Array.isArray(calls) ? calls : []) {
     const tool = byName.get(String(call?.name || ''));
     let args = {};
-    try { args = JSON.parse(call?.arguments || '{}') || {}; } catch (_) { args = {}; }
+    try { args = callArgs(call?.input ?? call?.arguments) || {}; } catch (_) { args = {}; }
     let label = '추가 자료';
     try { if (tool?.label) label = String(tool.label(args, root) || label); } catch (_) { label = '추가 자료'; }
     if (!labels.includes(label)) labels.push(label);

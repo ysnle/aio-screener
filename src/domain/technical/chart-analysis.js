@@ -11,6 +11,7 @@ import { trendTemplateChecks } from './trend-template.js';
 // definitions module the screener producer and the summary also use.
 import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, fromYearHigh, extensionMultiple, weeklyCloses, weinsteinStage, detectContractions, isBreakoutDay, priorVolumeAverage } from './definitions.js';
 import { overextension } from './overextension.js';
+import { chartSubjectOf, subjectReads, SUBJECT_WORDS } from './chart-subject.js';
 import { maOrder, MA_ORDER_WORD } from './ma-order.js';
 import { signedText, readNumber as finite } from '../shared/number.js';
 import { INDEX_READ_RULES } from './index-read.js';
@@ -66,7 +67,7 @@ const VCP_LABEL = '변동성 수축 (VCP)', PIVOT_LABEL = '기준 고점(피벗,
 export const STOCK_PATTERN_EVIDENCE = Object.freeze([TEMPLATE_LABEL, VCP_LABEL, PIVOT_LABEL, CONTRACTION_LOW_LABEL, PAST_SIGNAL_LABEL]);
 // The note beside the 50-day multiple (overextension.js): 과열 at the subject's line, else the band past 4×.
 const extensionNote = (over) => (!over ? ''
-  : over.hot ? `, ${over.word}(${over.subject === 'index' ? '지수' : '종목'} ${over.hotAt}배 이상)`
+  : over.hot ? `, ${over.word}(${SUBJECT_WORDS[over.subject] || SUBJECT_WORDS.stock} ${over.hotAt}배 이상)`
     : over.state === 'extended' || over.state === 'stretched' ? `, 50일선에서 ${over.word}된 구간(${TECH.extension[over.state]}배 이상)`
       : over.multiple <= -TECH.nearLineAdr ? ', 50일선 아래(부근 범위 밖)' : '');
 
@@ -74,6 +75,10 @@ const STATE_LABELS = Object.freeze({
   breakout: '돌파 — 기준 고점(피벗) 위, 거래량 동반', failed: '돌파 실패 — 기준 고점 아래로 복귀', setup: '패턴 형성 중 — 변동폭 축소',
   extended: '기준 고점에서 많이 오른 상태', downtrend: '200일선 아래 — 셋업 해당 없음', none: '뚜렷한 패턴 없음'
 });
+// A subject with no setup (an index, rate, currency, commodity or coin): its state word is the long trend (chartConclusion's words).
+const SERIES_LABELS = Object.freeze({ downtrend: '200일선 아래 하락 추세', up: '장기 상승 추세', none: '장기 추세 뚜렷하지 않음' });
+// The relative-strength line row: a stock against its stock index, an index against the S&P 500.
+const RS_LABEL = '상대강도선 (종목 ÷ 지수)';
 
 /**
  * @param {Array<{time:string,open:number,high:number,low:number,close:number,volume:number}>} input
@@ -81,9 +86,10 @@ const STATE_LABELS = Object.freeze({
  */
 // The comparison index for a chart, or null for an index or a fund that tracks it (SPY read
 // "S&P 500보다 0.0%p 높음").
+// A rate, currency, commodity or coin is not measured against a stock index either, nor is VIX.
 export function benchmarkFieldFor(symbol) {
   const sym = String(symbol || '').toUpperCase();
-  if (/^(\^GSPC|SPY|VOO|IVV|SPLG|\^KS11|\^KQ11)$/.test(sym)) return null;
+  if (/^(\^GSPC|SPY|VOO|IVV|SPLG|\^KS11|\^KQ11|\^VIX)$/.test(sym) || !subjectReads(chartSubjectOf(sym)).relative) return null;
   return /\.KQ$/.test(sym) ? 'kosdaq' : /\.KS$/.test(sym) ? 'kospi' : 'spx';
 }
 
@@ -103,7 +109,11 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const n = bars.length - 1;
   const last = bars[n];
   const prev = bars[n - 1];
-  const vcp = detectContractions(bars);
+  // Only a stock has a breakout pattern (chart-subject.js): an index, rate, currency, commodity or coin reads no
+  // contractions, no pivot (its state is only the 200-day side) and no trend template.
+  const reads = subjectReads(subject);
+  const noSetup = !reads.setup;
+  const vcp = noSetup ?{ contractions: [], valid: false, pivot: null } : detectContractions(bars);
   // Fewer than 252 sessions is not a 52-week range; the label says how long it is.
   const range = rangeExtremesOf(bars.map((bar) => bar.high), bars.map((bar) => bar.low));
   if (!range) return { available: false, reason: 'range-unavailable', bars }; // No positive high/low — not a TypeError
@@ -197,8 +207,10 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   // The trend template is the one shared definition (trend-template.js), as [label, ok] pairs for this file's readers.
   // Its relative-strength check is today's, like the screener's (price-factors.js): a comparison that ends on an earlier
   // common close is shown with its date above, and leaves the check unknown.
-  const templateChecks = trendTemplateChecks({ close: last.close, sma50: sma50[n], sma150: sma150[n], sma200: sma200[n], sma200Then: sma200[n - 21], low52, high52, fullYear, rs: rsEnd === n ? rs : null }, { benchmarkLabel })
+  const templateChecks = noSetup ?[] : trendTemplateChecks({ close: last.close, sma50: sma50[n], sma150: sma150[n], sma200: sma200[n], sma200Then: sma200[n - 21], low52, high52, fullYear, rs: rsEnd === n ? rs : null }, { benchmarkLabel })
     .map(({ label, ok }) => [label, ok]);
+  // The long uptrend of a subject with no template: close over the 50-day line over a rising 200-day line (the template's own first checks).
+  const longTrendUp = sma200[n] != null && sma200[n - 21] != null ? last.close > sma50[n] && sma50[n] > sma200[n] && sma200[n] > sma200[n - 21] : null;
   // The relative-strength line (close ÷ benchmark on the same date). A line at its own high
   // while price is still under its high is the classic leadership tell (O'Neil/Minervini: RS leads price).
   const rsLine = benchRows.length ? bars.map((bar, i) => { const b = i <= lineEnd ? benchAt(bar.time) : null; return b ? bar.close / b : null; }) : [];
@@ -217,7 +229,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     if (trailing.length + 1 >= TECH.fullYearSessions && rsLine[i] >= Math.max(...trailing)) rsNewHighs.push(i);
   }
   const signals = signalHistory({ events, closes, rsLine });
-  const templatePass = templateChecks.filter(([, ok]) => ok === true).length;
+  const templatePass = noSetup ?null : templateChecks.filter(([, ok]) => ok === true).length;
   const lastContraction = vcp.contractions[vcp.contractions.length - 1] || null;
   // State.
   let state = 'none';
@@ -262,12 +274,13 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const fiveAbove = ema5[n] != null && ema20[n] != null ? ema5[n] > ema20[n] : null;
   const fmt = (value, digits = 2) => value == null ? '—' : value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const signed = (value, digits = 1, unit = '%') => value == null ? '—' : signedText(value, digits, unit);
-  const evidence = [
+  const rsLabel = reads.setup ? RS_LABEL : `상대강도선 (${SUBJECT_WORDS[subject] || SUBJECT_WORDS.index} ÷ ${benchmarkLabel})`;
+  const rows = [
     ['일봉 이동평균', closeEma21Sma50Sma200Up ? '정배열 (종가 > 21일 EMA > 50일 > 200일)' : ema21[n] && sma50[n] ? `혼조 (종가 ${last.close > sma50[n] ? '50일선 위' : '50일선 아래'})` : '기록 부족'],
     ['주봉 추세 (10·30주)', weeklyTrend || '기록 부족'],
     ['Weinstein 단계 (30주선)', weinstein ? `${weinstein.stage}단계${weinstein.pullback ? '(30주선 아래 눌림)' : ''}, 30주선 4주 ${signedText(weinstein.slope, 1)}%` : '기록 부족'],
-    [`${benchmarkLabel} 대비 6개월`, rs == null ? '—' : `${signed(rs)}p (종목 ${signed(rsRet6)}${rsThrough(rsAsOf, last.time)})`],
-    ['상대강도선 (종목 ÷ 지수)', rsFromHigh == null ? '—' : rsAtHigh ? (rsLeadsPrice ? `신고가 — 가격(장중 고점 대비 ${signed(fromHigh)})보다 먼저` : '신고가 (가격도 고점권)') : `자체 고점 대비 ${signed(rsFromHigh)} (${rsWindow.length >= TECH.fullYearSessions ? '1년' : `${rsWindow.length}거래일`} 기준)`],
+    [`${benchmarkLabel} 대비 6개월`, rs == null ? '—' : `${signed(rs)}p (${SUBJECT_WORDS[subject] || SUBJECT_WORDS.stock} ${signed(rsRet6)}${rsThrough(rsAsOf, last.time)})`],
+    [rsLabel, rsFromHigh == null ? '—' : rsAtHigh ? (rsLeadsPrice ? `신고가 — 가격(장중 고점 대비 ${signed(fromHigh)})보다 먼저` : '신고가 (가격도 고점권)') : `자체 고점 대비 ${signed(rsFromHigh)} (${rsWindow.length >= TECH.fullYearSessions ? '1년' : `${rsWindow.length}거래일`} 기준)`],
     ['추세 강도 ADX', strength ? `${fmt(strength.adx, 0)} ${strength.adx >= 25 ? '(추세 뚜렷)' : strength.adx < 20 ? '(추세 약함)' : '(보통)'}` : '—'],
     ['거래량 (직전 50일 평균 대비)', volRatio == null ? '—' : `${fmt(volRatio * 100, 0)}%${dryUp != null ? `, 10일 평균 ${fmt(dryUp * 100, 0)}%${dryUp < 0.8 ? ' (거래 감소)' : ''}` : ''}`],
     [`${rangeLabel} 장중 고점 대비`, signed(fromHigh)],
@@ -285,6 +298,9 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     ['전일 고가 / 저가', `${fmt(prev.high)} / ${fmt(prev.low)}`],
     [PAST_SIGNAL_LABEL, signalHistoryText(signals, benchmarkLabel)]
   ];
+  // A subject with no setup leaves out the pattern rows, and the strength rows unless it is measured against an index.
+  const relative = reads.setup || (reads.relative && benchRows.length > 0);
+  const evidence = noSetup ?rows.filter(([label]) => !STOCK_PATTERN_EVIDENCE.includes(label) && (relative || (label !== rsLabel && label !== `${benchmarkLabel} 대비 6개월`))) : rows;
   return {
     available: true,
     asOf: last.time,
@@ -328,8 +344,9 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
     pivot,
     high52,
     state,
-    stateLabel: STATE_LABELS[state],
+    stateLabel: noSetup ?SERIES_LABELS[state === 'downtrend' ? 'downtrend' : longTrendUp ? 'up' : 'none'] : STATE_LABELS[state],
     subject,
+    longTrendUp,
     evidence,
     flip: state === 'setup' ? `피벗 ${fmt(pivot)} 위(+${TECH.breakout.maxAbovePct}% 이내)로 직전 ${TECH.breakout.volumeSessions}일 평균의 ${TECH.breakout.volumeMultiple}배 이상 거래량과 함께 상승 마감하면 돌파` : state === 'breakout' ? `피벗 ${fmt(pivot)} 아래로 다시 마감하면 돌파 실패` : state === 'downtrend' ? `200일선 ${fmt(sma200[n])} 회복과 50일선 ${fmt(sma50[n])} 상향 여부 확인` : state === 'failed' ? `피벗 ${fmt(pivot)} 재돌파와 그 위 마감 여부 확인` : null
   };
@@ -343,8 +360,17 @@ export function chartReading(analysis, regime = null) {
   const parts = [];
   const w = analysis.weinstein;
   if (w) parts.push(`주봉으로는 Weinstein ${w.stage}단계(${w.text.split(' — ')[0]})`);
+  const relative = analysis.rs != null ? `6개월 수익률이 ${analysis.benchmarkLabel || 'S&P 500'}보다 ${Math.abs(analysis.rs).toFixed(1)}%p ${analysis.rs >= 0 ? '높음' : '낮음'}${rsThrough(analysis.rsAsOf, analysis.asOf)}` : null;
+  // A subject with no setup has no setup sentence: the head is its trend, the why its weekly stage, daily line order and,
+  // for an index measured against the S&P 500, the six-month gap.
+  if (!subjectReads(analysis.subject).setup) {
+    const daily = analysis.evidence.find(([label]) => label === '일봉 이동평균')?.[1];
+    if (daily && daily !== '기록 부족') parts.push(`일봉 이동평균 ${daily}`);
+    if (relative) parts.push(relative);
+    return { headline: chartConclusion(analysis), state: null, why: parts.join(', '), market: regime?.available ? `시장 상태: ${regime.overall}` : null, flip: analysis.flip };
+  }
   parts.push(`${TEMPLATE_LABEL} ${analysis.templatePass}/8`);
-  if (analysis.rs != null) parts.push(`6개월 수익률이 ${analysis.benchmarkLabel || 'S&P 500'}보다 ${Math.abs(analysis.rs).toFixed(1)}%p ${analysis.rs >= 0 ? '높음' : '낮음'}${rsThrough(analysis.rsAsOf, analysis.asOf)}`);
+  if (relative) parts.push(relative);
   if (analysis.rsLeadsPrice) parts.push('상대강도선이 가격보다 먼저 신고가');
   const why = parts.join(', ');
   const vcp = analysis.vcp?.contractions?.length ? `변동성 수축 ${analysis.vcp.contractions.map((row) => `-${row.depth.toFixed(0)}%`).join('→')}${analysis.dryUp != null && analysis.dryUp < 0.8 ? ', 거래량도 줄어드는 중' : ''}` : null;
@@ -386,11 +412,13 @@ const STATE_NEXT = Object.freeze({
 export function chartConclusion(analysis) {
   if (!analysis?.available) return '';
   const down = analysis.state === 'downtrend';
-  const up = !down && analysis.templatePass >= 6;
+  // A subject with no setup reads its long trend off the line order (it has no trend template); a stock off the template.
+  const setup = subjectReads(analysis.subject).setup;
+  const up = !down && (setup ? analysis.templatePass >= 6 : analysis.longTrendUp === true);
   const trend = down ? '200일선 아래의 하락 추세' : up ? '장기 상승 추세' : '장기 추세가 뚜렷하지 않은 자리';
   const weekly = analysis.timeframeConflict ? ' 주봉으로는 상위 시간대 방향이 이와 어긋납니다.' : '';
-  // An index has no setup: its head is the trend and what would turn it, without the stock's pattern words.
-  if (analysis.subject === 'index') {
+  // An index, rate, currency, commodity or coin: the head is the trend and what would turn it, without the stock's pattern words.
+  if (!setup) {
     return `지금은 ${trend}입니다. ${down ? '200일선을 되찾기 전까지는 추세가 돌아섰다고 보기 어렵습니다' : up ? '50일선을 지키는 동안 추세가 이어지는 쪽입니다' : '50일선과 200일선 가운데 어느 쪽을 먼저 넘는지 볼 자리입니다'}.${weekly}`;
   }
   const rs = Number.isFinite(analysis.rs) ? analysis.rs : null;

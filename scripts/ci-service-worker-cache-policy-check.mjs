@@ -492,4 +492,100 @@ if (errors.length) {
 }
 console.log(JSON.stringify({ ok: true, stages: artifact.stages.length, lessons: lessons.length, sources: sources.size, routes: new Set(lessons.map((lesson) => lesson.routeTarget.routeId)).size, publication: artifact.publication }));
 }, 'code'],
+
+// ── section cache-lifetimes (QA-CRED-16) ──
+// Every layer that caches published data or proxied quotes declares its own lifetime: the service worker (sw.js), the
+// proxy Worker (cloudflare-worker-proxy.js), the data-plane Worker (worker/data-plane.js) and the proxy transport's
+// last-good localStorage store. This table is the one place the lifetimes are written down per resource class; each
+// layer's literal is read back and compared, so a lifetime changed in one layer without this table (and without the
+// layers it must agree with) fails here. The cross-layer rules below hold the classes apart: the service worker must
+// never store a proxied (`?url=`) answer or the fast-plane origin, so a proxy or data-plane lifetime is never doubled
+// by a second, independently aged copy in the browser.
+['cache-lifetimes', async () => {
+const { default: fs } = await import('node:fs');
+const fail = (message) => { throw new Error(`[cache-lifetimes] ${message}`); };
+const LIFETIMES = Object.freeze({
+  // Upstream quote/chart/API read through the proxy `?url=` route: edge and browser share one TTL; the SW never stores it.
+  proxiedQuote: { proxyEdgeSeconds: 120, proxyBrowserMaxAgeSeconds: 120, serviceWorker: 'not-stored', clientLastGoodSeconds: 21600 },
+  // RSS/news read through the proxy, and the same feeds fetched directly (the only news the SW can store): one TTL.
+  proxiedNews: { proxyEdgeSeconds: 1800, proxyBrowserMaxAgeSeconds: 1800, serviceWorkerSeconds: 1800, clientLastGoodSeconds: 21600 },
+  // Market snapshot: fast plane /quotes (data-plane) first, durable public-data/market-snapshot.json second. The loader
+  // asks both with cache:'no-store'; the SW keeps only the durable file as a network-first offline copy.
+  marketSnapshot: { dataPlaneMaxAgeSeconds: 30, dataPlaneStaleWhileRevalidateSeconds: 120, dataPlaneKvReadCacheTtlSeconds: 30, serviceWorkerDurableSeconds: 900, loaderCache: 'no-store' },
+  // Core model-input artifacts (data/history/screener/...) and reference artifacts: only the SW caches them.
+  coreArtifact: { serviceWorkerSeconds: 3600 },
+  referenceArtifact: { serviceWorkerSeconds: 86400, serviceWorkerOfflineMaxDays: 7 },
+  // The SW serves an age-bounded offline copy up to TTL x this multiplier for data/news/core (sw.js cachedWithinMaxAge).
+  serviceWorkerOfflineMultiplier: 4,
+});
+
+const sw = fs.readFileSync('sw.js', 'utf8');
+const proxy = fs.readFileSync('cloudflare-worker-proxy.js', 'utf8');
+const dataPlane = fs.readFileSync('worker/data-plane.js', 'utf8');
+const loader = fs.readFileSync('src/data/market-snapshot-loader.js', 'utf8');
+const transport = fs.readFileSync('src/data/providers/proxy-transport.js', 'utf8');
+const config = JSON.parse(fs.readFileSync('public-config.json', 'utf8'));
+const num = (text, re, label) => {
+  const match = text.match(re);
+  if (!match) fail(`${label}: declaration not found (${re})`);
+  return Number(match[1]);
+};
+const mismatches = [];
+const expect = (label, actual, expected) => { if (actual !== expected) mismatches.push(`${label} = ${actual}, table says ${expected}`); };
+
+// Service worker.
+expect('sw.js DATA_CACHE_TTL (market-snapshot.json)', num(sw, /const DATA_CACHE_TTL = (\d+);/, 'sw DATA_CACHE_TTL'), LIFETIMES.marketSnapshot.serviceWorkerDurableSeconds);
+expect('sw.js NEWS_CACHE_TTL', num(sw, /const NEWS_CACHE_TTL = (\d+);/, 'sw NEWS_CACHE_TTL'), LIFETIMES.proxiedNews.serviceWorkerSeconds);
+expect('sw.js CORE_DATA_CACHE_TTL', num(sw, /const CORE_DATA_CACHE_TTL = (\d+);/, 'sw CORE_DATA_CACHE_TTL'), LIFETIMES.coreArtifact.serviceWorkerSeconds);
+expect('sw.js REFERENCE_CACHE_TTL', num(sw, /const REFERENCE_CACHE_TTL = (\d+);/, 'sw REFERENCE_CACHE_TTL'), LIFETIMES.referenceArtifact.serviceWorkerSeconds);
+expect('sw.js STALE_MAX_AGE_MULTIPLIER', num(sw, /const STALE_MAX_AGE_MULTIPLIER = (\d+);/, 'sw STALE_MAX_AGE_MULTIPLIER'), LIFETIMES.serviceWorkerOfflineMultiplier);
+expect('sw.js REFERENCE_MAX_AGE_MS (days)', num(sw, /const REFERENCE_MAX_AGE_MS = (\d+) \* 24 \* 3600 \* 1000;/, 'sw REFERENCE_MAX_AGE_MS'), LIFETIMES.referenceArtifact.serviceWorkerOfflineMaxDays);
+
+// Proxy Worker: one `_cacheTtl` drives both the edge cache and the browser max-age.
+const proxyTtl = proxy.match(/const _cacheTtl = _isNews \? (\d+) : (\d+);/);
+if (!proxyTtl) fail('proxy `_cacheTtl` news/quote declaration not found');
+expect('cloudflare-worker-proxy.js news _cacheTtl', Number(proxyTtl[1]), LIFETIMES.proxiedNews.proxyEdgeSeconds);
+expect('cloudflare-worker-proxy.js quote _cacheTtl', Number(proxyTtl[2]), LIFETIMES.proxiedQuote.proxyEdgeSeconds);
+if (!/'Cache-Control': response\.ok && !hollow \? `public, max-age=\$\{_cacheTtl\}` : 'no-store'/.test(proxy)) fail('proxy browser max-age no longer uses `_cacheTtl` (edge and browser lifetimes would drift apart)');
+if (LIFETIMES.proxiedQuote.proxyEdgeSeconds !== LIFETIMES.proxiedQuote.proxyBrowserMaxAgeSeconds || LIFETIMES.proxiedNews.proxyEdgeSeconds !== LIFETIMES.proxiedNews.proxyBrowserMaxAgeSeconds) fail('table: proxy edge and browser lifetimes must be equal (one variable feeds both)');
+
+// Data-plane Worker.
+const dpHeader = dataPlane.match(/'Cache-Control': status === 200 \? 'public, max-age=(\d+), stale-while-revalidate=(\d+)' : 'no-store'/);
+if (!dpHeader) fail('data-plane /quotes Cache-Control declaration not found');
+expect('worker/data-plane.js /quotes max-age', Number(dpHeader[1]), LIFETIMES.marketSnapshot.dataPlaneMaxAgeSeconds);
+expect('worker/data-plane.js /quotes stale-while-revalidate', Number(dpHeader[2]), LIFETIMES.marketSnapshot.dataPlaneStaleWhileRevalidateSeconds);
+expect('worker/data-plane.js PUBLIC_READ_CACHE_TTL_SECONDS', num(dataPlane, /const PUBLIC_READ_CACHE_TTL_SECONDS = (\d+);/, 'data-plane KV read cacheTtl'), LIFETIMES.marketSnapshot.dataPlaneKvReadCacheTtlSeconds);
+
+// Browser loader and proxy transport.
+expect('src/data/providers/proxy-transport.js last-good age (s)', num(transport, /age >= 0 && age <= (\d+) &&/, 'proxy transport last-good age') / 1000, LIFETIMES.proxiedQuote.clientLastGoodSeconds);
+
+// Cross-layer rules. News: the SW and the proxy must agree; the data-plane's browser lifetime must not outlast its KV read age by
+// more than its own stale window; and the SW must not store a proxied answer or the fast-plane origin at all.
+if (LIFETIMES.proxiedNews.serviceWorkerSeconds !== LIFETIMES.proxiedNews.proxyEdgeSeconds) fail('table: news lifetime differs between the service worker and the proxy');
+if (LIFETIMES.marketSnapshot.dataPlaneMaxAgeSeconds !== LIFETIMES.marketSnapshot.dataPlaneKvReadCacheTtlSeconds) fail('table: data-plane /quotes max-age differs from its KV read cacheTtl');
+const arrayLiteral = (name) => {
+  const start = sw.indexOf(`const ${name} = [`);
+  if (start < 0) fail(`sw.js ${name} not found`);
+  const end = sw.indexOf('\n];', start);
+  return new Function(`return ${sw.slice(start + `const ${name} = `.length, end + 2)}`)();
+};
+const swTables = ['DATA_URL_PATTERNS', 'CORE_DATA_URL_PATTERNS', 'REFERENCE_URL_PATTERNS', 'NEWS_URL_PATTERNS'].map(arrayLiteral).flat();
+const sensitiveSource = sw.match(/const SENSITIVE_QUERY_RE = (\/.+\/[a-z]*);/)?.[1];
+if (!sensitiveSource) fail('sw.js SENSITIVE_QUERY_RE not found');
+const sensitive = new Function(`return ${sensitiveSource}`)();
+const swStores = (url) => swTables.some((re) => re.test(url)) && !sensitive.test(url);
+const proxyBase = String(config?.marketData?.workerUrl || '').replace(/\/$/, '');
+if (!proxyBase) fail('public-config.json marketData.workerUrl not found');
+const fastBase = String(config?.marketData?.fastQuotes?.baseUrl || '').replace(/\/$/, '');
+if (!fastBase) fail('public-config.json marketData.fastQuotes.baseUrl not found');
+for (const target of ['https://query1.finance.yahoo.com/v8/finance/chart/SPY?interval=5m', 'https://www.cnbc.com/id/100003114/device/rss/rss.html', 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin']) {
+  const proxied = `${proxyBase}/?url=${encodeURIComponent(target)}`;
+  if (swStores(proxied)) fail(`the service worker would store a proxied answer (${proxied}) on its own TTL next to the proxy's`);
+}
+const fastQuotes = `${fastBase}${config.marketData.fastQuotes.quotesPath || '/quotes'}`;
+if (swStores(fastQuotes)) fail(`the service worker would store the fast plane (${fastQuotes}) on its own TTL next to the data-plane's`);
+if (!swStores('https://ysnle.github.io/aio-screener/public-data/market-snapshot.json')) fail('the durable market snapshot left the service worker data table (its offline copy has no declared lifetime)');
+if (mismatches.length) fail(`a layer's cache lifetime differs from the declared table (change the table and every layer of that class together):\n  - ${mismatches.join('\n  - ')}`);
+console.log(`[cache-lifetimes] OK: ${Object.keys(LIFETIMES).length - 1} resource classes agree across sw.js, the proxy Worker, the data-plane Worker and the proxy transport`);
+}, 'code'],
 ]);

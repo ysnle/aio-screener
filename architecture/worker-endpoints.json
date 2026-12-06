@@ -24,10 +24,12 @@
     "baseUrl": "https://aio-proxy.zmfhd007.workers.dev",
     "healthPath": "/health",
     "operatorAiUsagePath": "/_ops/ai-usage",
-    "role": "cors-proxy-and-shared-openai-route",
-    "aiPath": "/openai",
-    "aiProvider": "openai",
-    "aiModel": "gpt-6-luna",
+    "role": "cors-proxy-and-shared-claude-route",
+    "aiPath": "/ai",
+    "aiProvider": "anthropic",
+    "aiModel": "claude-haiku-5-5",
+    "aiUpstream": "https://api.anthropic.com/v1/messages",
+    "aiApiVersion": "2026-10-21",
     "readiness": "verify-at-runtime",
     "translatePath": "/workers-ai/translate",
     "routes": [
@@ -35,8 +37,9 @@
       { "path": "/_ops/ai-usage", "methods": ["GET"], "access": "X-AIO-Operator-Token (AIO_OPERATOR_TOKEN) or X-AIO-Automation-Token (AIO_AUTOMATION_TOKEN); anonymous callers get 404 for every method; no CORS; no-store" },
       { "path": "/feedback", "methods": ["POST", "OPTIONS"], "access": "allowed Origin (+ app token); 10 notes per connection per UTC day, 5 per minute; newest 300 kept in the AIO_QUOTA_DO Durable Object", "maxBodyBytes": 8192, "maxChars": 1000 },
       { "path": "/_ops/feedback", "methods": ["GET", "OPTIONS"], "access": "X-AIO-Operator-Token (AIO_OPERATOR_TOKEN); anonymous callers get 404; CORS only for allowed origins (the owner's in-app reader); no-store" },
-      { "path": "/workers-ai/translate", "methods": ["POST"], "access": "X-AIO-Automation-Token (AIO_AUTOMATION_TOKEN); anonymous callers get 404 for every method; no CORS; no-store", "binding": "AI", "maxTitles": 20, "maxTitleLength": 300, "maxBodyBytes": 32768, "errors": "short codes only (titles-invalid 400, body-too-large 413, workers-ai-unbound / workers-ai-unparsed:* / workers-ai-failed 503); never model output", "budget": "Workers AI account allowance, not the shared OpenAI ledger" },
-      { "path": "/openai", "methods": ["POST", "OPTIONS"], "access": "allowed Origin (+ AIO_APP_TOKEN when set) or origin-less X-AIO-Automation-Token" },
+      { "path": "/workers-ai/translate", "methods": ["POST"], "access": "X-AIO-Automation-Token (AIO_AUTOMATION_TOKEN); anonymous callers get 404 for every method; no CORS; no-store", "binding": "AI", "maxTitles": 20, "maxTitleLength": 300, "maxBodyBytes": 32768, "errors": "short codes only (titles-invalid 400, body-too-large 413, workers-ai-unbound / workers-ai-unparsed:* / workers-ai-failed 503); never model output", "budget": "Workers AI account allowance, not the shared AI ledger" },
+      { "path": "/ai", "methods": ["POST", "OPTIONS"], "access": "allowed Origin (+ AIO_APP_TOKEN when set) or origin-less X-AIO-Automation-Token", "notes": "Claude Messages API body (claude-haiku-5-5); validated, reserved and forwarded unchanged; SSE bytes unchanged; rate limit binding RATE_LIMIT_AI" },
+      { "path": "/openai", "methods": ["*"], "access": "public", "status": 410, "notes": "retired tombstone of the OpenAI Responses route; never calls a provider" },
       { "path": "/anthropic", "methods": ["*"], "access": "public", "status": 410, "notes": "retired tombstone (also any path with ?anthropic=1); never calls a provider" },
       { "path": "*", "query": "url", "methods": ["GET", "OPTIONS"], "access": "allowed Origin (+ bot UA refusal)", "notes": "generic CORS proxy for ALLOWED_DOMAINS only; private hosts and redirects off the allowlist refused; 5 MB / 10 s bounds" }
     ]
@@ -50,11 +53,11 @@
     ],
     "fastPlaneOptional": ["AIO_CRON_SECRET", "AIO_REFRESH_DISPATCH_TOKEN"],
     "proxyRequires": [
-      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
       "AIO_QUOTA_DO"
     ],
     "proxyOptional": ["AIO_DEV_ORIGINS", "AIO_APP_TOKEN", "AIO_OPERATOR_TOKEN", "AI_CLIENT_KEY_SALT", "AI_KILL_SWITCH", "WORKERS_AI_TRANSLATE_MODEL", "AI"],
-    "proxyOptionalNotes": "AI is the Workers AI binding ([ai] in wrangler.proxy.toml; deploy drops it only on a Workers AI permission error); AI_KILL_SWITCH='1' disables /openai; AI_CLIENT_KEY_SALT separates the per-client HMAC from OPENAI_API_KEY; WORKERS_AI_TRANSLATE_MODEL overrides the translation model",
+    "proxyOptionalNotes": "AI is the Workers AI binding ([ai] in wrangler.proxy.toml; deploy drops it only on a Workers AI permission error); AI_KILL_SWITCH='1' disables /ai; AI_CLIENT_KEY_SALT separates the per-client HMAC from ANTHROPIC_API_KEY; WORKERS_AI_TRANSLATE_MODEL overrides the translation model",
     "operatorObservationRequires": ["AIO_OPERATOR_TOKEN"],
     "automationAiRequires": ["AIO_AUTOMATION_TOKEN"],
     "proxyQuotaContract": {
@@ -64,7 +67,7 @@
       "durableObjectRoutes": ["health", "proxy"],
       "operatorUsage": "GET /_ops/ai-usage; separate AIO_OPERATOR_TOKEN; no CORS; no-store; never add counts or AI cap to public /health",
       "budgetScope": "browser chat, translation and Actions analysis and conditional cited web search share one UTC-month $20 reservation ledger (owner 2026-10-11)",
-      "automationAuthentication": "origin-less POST /openai requires X-AIO-Automation-Token; not a public browser credential",
+      "automationAuthentication": "origin-less POST /ai requires X-AIO-Automation-Token; not a public browser credential",
       "idempotency": "X-AIO-Idempotency-Key (or X-AIO-Request-Id) matching [A-Za-z0-9._:-]{8,160}; otherwise a random UUID per attempt, so identical bodies are separate billable attempts (SHA-256 of time+random only when randomUUID is missing)",
       "legacyKv": "unsupported-fail-closed",
       "productionOrigins": ["https://ysnle.github.io"],

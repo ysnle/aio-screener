@@ -501,7 +501,7 @@ export async function refreshReference(id, previous, { now, env, fetchImpl = fet
   let resolved = [];
   if (def.resolveHints) { try { resolved = await def.resolveHints({ fetchImpl, cache }); } catch { resolved = []; } }
   const result = await requestImpl(buildSearchPrompt(id, now, resolved), { env, fetchImpl, purpose: `official-ref-${id}`,
-    allowedDomains: [...def.allowedDomains], schemaName: `aio_official_${id}`, schema: def.schema, maxToolCalls: def.maxToolCalls });
+    allowedDomains: [...def.allowedDomains], schema: def.schema, maxUses: def.maxToolCalls, now, searchFor: `${def.source}의 가장 최근 공표 값과 그 날짜` });
   if (!result?.text) return { item: failedReference(id, previous, result?.reason || 'provider-response-incomplete', attemptAt), reason: result?.reason };
   let candidate;
   try { candidate = JSON.parse(result.text); } catch { return { item: failedReference(id, previous, 'model-json-invalid', attemptAt), reason: 'model-json-invalid' }; }

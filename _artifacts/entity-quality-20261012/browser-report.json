@@ -6,13 +6,13 @@
     "P1626",
     "P1627"
   ],
-  "version": "v60.87",
+  "version": "v60.88",
   "sourceHashes": {
-    "index.html": "c18cb1ecd69a7640433454b7018f2e3dbe324be35dc8a8ea71e84ab8c9d5ff12",
+    "index.html": "2a96fc4a9c0e9805249b928e7921f3216141c09eca8de26e07c06c34cb9b89e2",
     "src/ui/pages/entity.js": "43f883a8dce290efae48eb7c83493c9cc85e910554ff68e5f0aa1e8ed83c28d2",
     "src/ui/pages/screener.js": "5b7c2f0abd7023d3a6ca1dd65542c5928e35b6ae93232fb4677dee893fe3377c",
     "src/ui/pages/analysis.js": "586d880e11f1c929cecffe23c60519a0a12acd216c7ec243b867492b25402a3c",
-    "src/ui/components/stock-chart.js": "9713b48e687d056b8e4345b143599c5208bd1d96aefe5a5838a827da46b3f0e6",
+    "src/ui/components/stock-chart.js": "be4ec64681549f20ebe6dd3d3ccdca149444eaec79a5620ad31ad332272b4c9d",
     "src/ui/components/company-overview.js": "79b216313c61a602d96bd5382628a835634bc8fee7a37e2049b024a6e48b5840",
     "src/ui/components/fiscal-read.js": "dec1c3a5cf55256f3de94b23cf94ed36980a44dac8a49b2904830b27e427a45f",
     "src/data/entity-summary.js": "9373b2ca171f01db9472e13dc445b50623d3d8f8e5b7203759e879aff731914c",
@@ -78,7 +78,7 @@
         "chart": false,
         "active": "page-ticker"
       },
-      "fixtureRequests": 1
+      "fixtureRequests": 2
     },
     {
       "label": "phone-light/summary",
@@ -104,7 +104,7 @@
         "chart": false,
         "active": "page-ticker"
       },
-      "fixtureRequests": 2
+      "fixtureRequests": 1
     },
     {
       "label": "tablet-light/summary",
@@ -115,14 +115,14 @@
       }
     },
     {
-      "label": "phone-light",
+      "label": "tablet-light",
       "companyFoldRerender": {
         "open": true,
         "focus": true
       }
     },
     {
-      "label": "tablet-light",
+      "label": "phone-light",
       "companyFoldRerender": {
         "open": true,
         "focus": true
@@ -162,73 +162,6 @@
       }
     },
     {
-      "label": "tablet-light",
-      "market": "US",
-      "listing": [
-        {
-          "symbol": "SN",
-          "price": "$262.7112/4 종가",
-          "ret3m": 51.5
-        },
-        {
-          "symbol": "EPAM",
-          "price": "$165.5212/4 종가",
-          "ret3m": 41.4
-        },
-        {
-          "symbol": "PANW",
-          "price": "$466.6112/4 종가",
-          "ret3m": 40
-        },
-        {
-          "symbol": "PTC",
-          "price": "$196.5012/4 종가",
-          "ret3m": 39.3
-        },
-        {
-          "symbol": "ACN",
-          "price": "$256.6312/4 종가",
-          "ret3m": 38.5
-        },
-        {
-          "symbol": "BIIB",
-          "price": "$301.5412/4 종가",
-          "ret3m": 36.5
-        },
-        {
-          "symbol": "OKTA",
-          "price": "$228.4112/4 종가",
-          "ret3m": 33.9
-        },
-        {
-          "symbol": "MAR",
-          "price": "$423.0312/4 종가",
-          "ret3m": 25.9
-        },
-        {
-          "symbol": "CRWD",
-          "price": "$267.3112/4 종가",
-          "ret3m": 25.4
-        },
-        {
-          "symbol": "VLTO",
-          "price": "$120.3312/4 종가",
-          "ret3m": 25.1
-        },
-        {
-          "symbol": "RCL",
-          "price": "$329.6212/4 종가",
-          "ret3m": 25
-        },
-        {
-          "symbol": "CBOE",
-          "price": "$371.2512/4 종가",
-          "ret3m": 24.7
-        }
-      ],
-      "note": "미국 순위 계산 818종목(기본 종목 범위), 표시 331개"
-    },
-    {
       "label": "phone-light",
       "market": "US",
       "listing": [
@@ -297,87 +230,70 @@
     },
     {
       "label": "tablet-light",
-      "market": "KR",
+      "market": "US",
       "listing": [
         {
-          "symbol": "180640.KS",
-          "price": "—",
-          "ret3m": 60.7
-        },
-        {
-          "symbol": "028050.KS",
-          "price": "—",
+          "symbol": "SN",
+          "price": "$262.7112/4 종가",
           "ret3m": 51.5
         },
         {
-          "symbol": "032500.KQ",
-          "price": "—",
-          "ret3m": 51.5
+          "symbol": "EPAM",
+          "price": "$165.5212/4 종가",
+          "ret3m": 41.4
         },
         {
-          "symbol": "218410.KQ",
-          "price": "—",
-          "ret3m": 38.1
+          "symbol": "PANW",
+          "price": "$466.6112/4 종가",
+          "ret3m": 40
         },
         {
-          "symbol": "000500.KS",
-          "price": "—",
+          "symbol": "PTC",
+          "price": "$196.5012/4 종가",
+          "ret3m": 39.3
+        },
+        {
+          "symbol": "ACN",
+          "price": "$256.6312/4 종가",
+          "ret3m": 38.5
+        },
+        {
+          "symbol": "BIIB",
+          "price": "$301.5412/4 종가",
+          "ret3m": 36.5
+        },
+        {
+          "symbol": "OKTA",
+          "price": "$228.4112/4 종가",
+          "ret3m": 33.9
+        },
+        {
+          "symbol": "MAR",
+          "price": "$423.0312/4 종가",
+          "ret3m": 25.9
+        },
+        {
+          "symbol": "CRWD",
+          "price": "$267.3112/4 종가",
           "ret3m": 25.4
         },
         {
-          "symbol": "122870.KQ",
-          "price": "—",
-          "ret3m": 21
+          "symbol": "VLTO",
+          "price": "$120.3312/4 종가",
+          "ret3m": 25.1
         },
         {
-          "symbol": "277810.KQ",
-          "price": "—",
-          "ret3m": 17.3
+          "symbol": "RCL",
+          "price": "$329.6212/4 종가",
+          "ret3m": 25
         },
         {
-          "symbol": "068270.KS",
-          "price": "—",
-          "ret3m": 17
-        },
-        {
-          "symbol": "145720.KS",
-          "price": "—",
-          "ret3m": 16.8
-        },
-        {
-          "symbol": "049950.KQ",
-          "price": "—",
-          "ret3m": 16.1
-        },
-        {
-          "symbol": "192820.KS",
-          "price": "—",
-          "ret3m": 15.8
-        },
-        {
-          "symbol": "031980.KQ",
-          "price": "—",
-          "ret3m": 15.4
+          "symbol": "CBOE",
+          "price": "$371.2512/4 종가",
+          "ret3m": 24.7
         }
       ],
-      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
-    },
-    {
-      "label": "tablet-light",
-      "currencyFormat": {
-        "usd": "$84.64",
-        "krw": "₩73,000",
-        "missing": "—"
-      },
-      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
-    },
-    {
-      "label": "tablet-light/screener",
-      "layout": {
-        "route": "page-screener",
-        "overflow": 0,
-        "clipped": []
-      }
+      "note": "미국 순위 계산 818종목(기본 종목 범위), 표시 331개"
     },
     {
       "label": "phone-light",
@@ -589,6 +505,90 @@
       "label": "phone-light/fiscal",
       "layout": {
         "route": "page-fundamental",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "tablet-light",
+      "market": "KR",
+      "listing": [
+        {
+          "symbol": "180640.KS",
+          "price": "—",
+          "ret3m": 60.7
+        },
+        {
+          "symbol": "028050.KS",
+          "price": "—",
+          "ret3m": 51.5
+        },
+        {
+          "symbol": "032500.KQ",
+          "price": "—",
+          "ret3m": 51.5
+        },
+        {
+          "symbol": "218410.KQ",
+          "price": "—",
+          "ret3m": 38.1
+        },
+        {
+          "symbol": "000500.KS",
+          "price": "—",
+          "ret3m": 25.4
+        },
+        {
+          "symbol": "122870.KQ",
+          "price": "—",
+          "ret3m": 21
+        },
+        {
+          "symbol": "277810.KQ",
+          "price": "—",
+          "ret3m": 17.3
+        },
+        {
+          "symbol": "068270.KS",
+          "price": "—",
+          "ret3m": 17
+        },
+        {
+          "symbol": "145720.KS",
+          "price": "—",
+          "ret3m": 16.8
+        },
+        {
+          "symbol": "049950.KQ",
+          "price": "—",
+          "ret3m": 16.1
+        },
+        {
+          "symbol": "192820.KS",
+          "price": "—",
+          "ret3m": 15.8
+        },
+        {
+          "symbol": "031980.KQ",
+          "price": "—",
+          "ret3m": 15.4
+        }
+      ],
+      "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
+    },
+    {
+      "label": "tablet-light",
+      "currencyFormat": {
+        "usd": "$84.64",
+        "krw": "₩73,000",
+        "missing": "—"
+      },
+      "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
+    },
+    {
+      "label": "tablet-light/screener",
+      "layout": {
+        "route": "page-screener",
         "overflow": 0,
         "clipped": []
       }
@@ -909,7 +909,7 @@
         "chart": false,
         "active": "page-ticker"
       },
-      "fixtureRequests": 1
+      "fixtureRequests": 2
     },
     {
       "label": "desktop-light/summary",
@@ -917,13 +917,6 @@
         "route": "page-ticker",
         "overflow": 0,
         "clipped": []
-      }
-    },
-    {
-      "label": "desktop-light",
-      "companyFoldRerender": {
-        "open": true,
-        "focus": true
       }
     },
     {
@@ -994,6 +987,13 @@
     },
     {
       "label": "desktop-light",
+      "companyFoldRerender": {
+        "open": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "desktop-light",
       "market": "US",
       "listing": [
         {
@@ -1194,7 +1194,7 @@
       "note": "미국 순위 계산 818종목(기본 종목 범위), 표시 331개"
     },
     {
-      "label": "desktop-light",
+      "label": "tablet-dark",
       "market": "KR",
       "listing": [
         {
@@ -1261,7 +1261,7 @@
       "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
     },
     {
-      "label": "desktop-light",
+      "label": "tablet-dark",
       "currencyFormat": {
         "usd": "$84.64",
         "krw": "₩73,000",
@@ -1270,7 +1270,15 @@
       "priceBoundary": "Unreceived public quotes remain unavailable; no published price is promoted into a current quote."
     },
     {
-      "label": "tablet-dark",
+      "label": "tablet-dark/screener",
+      "layout": {
+        "route": "page-screener",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "desktop-light",
       "market": "KR",
       "listing": [
         {
@@ -1337,7 +1345,7 @@
       "note": "한국 순위 계산 239종목(기본 종목 범위), 표시 97개"
     },
     {
-      "label": "tablet-dark",
+      "label": "desktop-light",
       "currencyFormat": {
         "usd": "$84.64",
         "krw": "₩73,000",
@@ -1354,14 +1362,6 @@
       }
     },
     {
-      "label": "tablet-dark/screener",
-      "layout": {
-        "route": "page-screener",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
       "label": "tablet-dark",
       "fiscal": {
         "rows": 19,
@@ -1414,77 +1414,6 @@
         ],
         "tableText": "연간 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다회계연도 말매출순이익영업현금흐름설비투자잉여현금흐름자기자본(기말)장기부채주식 수2021-05-311,660만 달러-203만 달러-270만 달러23만 달러-293만 달러1,145만 달러168만 달러24.2M주2022-05-315,083만 달러945만 달러151만 달러42만 달러109만 달러5,099만 달러자료 없음27.3M주2023-05-316,496만 달러1,456만 달러1,001만 달러136만 달러865만 달러7,560만 달러자료 없음28.8M주2024-05-316,622만 달러3,316만 달러176만 달러75만 달러101만 달러1.1억 달러자료 없음29.0M주2025-05-305,897만 달러-391만 달러-740만 달러499만 달러-1,239만 달러1.2억 달러자료 없음29.9M주2026-05-295,000만 달러-713만 달러-331만 달러207만 달러-538만 달러2.2억 달러자료 없음32.6M주",
         "basis": "최근 4개 분기(2026-09 분기까지) 매출 7,204만 달러(1년 전 대비 +26.8%). 순이익 214만 달러. 순이익률 3.0%. (4분기 하나는 연간에서 1~3분기를 뺀 값)"
-      }
-    },
-    {
-      "label": "tablet-dark/fiscal",
-      "layout": {
-        "route": "page-fundamental",
-        "overflow": 0,
-        "clipped": []
-      }
-    },
-    {
-      "label": "desktop-light",
-      "fiscal": {
-        "rows": 19,
-        "captions": [
-          "지표, 이 기업의 값과 방향, 미확인은 공시 수집본에 없는 항목",
-          "연간 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다",
-          "분기 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다"
-        ],
-        "loss": [
-          {
-            "top": 90.284,
-            "height": 2.764,
-            "zero": 90.284
-          },
-          {
-            "top": 90.284,
-            "height": 5.331,
-            "zero": 90.284
-          },
-          {
-            "top": 90.284,
-            "height": 9.716,
-            "zero": 90.284
-          },
-          {
-            "top": 91.086,
-            "height": 2.837,
-            "zero": 91.086
-          },
-          {
-            "top": 91.086,
-            "height": 1.774,
-            "zero": 91.086
-          },
-          {
-            "top": 91.086,
-            "height": 5.751,
-            "zero": 91.086
-          },
-          {
-            "top": 91.086,
-            "height": 8.914,
-            "zero": 91.086
-          },
-          {
-            "top": 91.086,
-            "height": 8.839,
-            "zero": 91.086
-          }
-        ],
-        "tableText": "연간 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다회계연도 말매출순이익영업현금흐름설비투자잉여현금흐름자기자본(기말)장기부채주식 수2021-05-311,660만 달러-203만 달러-270만 달러23만 달러-293만 달러1,145만 달러168만 달러24.2M주2022-05-315,083만 달러945만 달러151만 달러42만 달러109만 달러5,099만 달러자료 없음27.3M주2023-05-316,496만 달러1,456만 달러1,001만 달러136만 달러865만 달러7,560만 달러자료 없음28.8M주2024-05-316,622만 달러3,316만 달러176만 달러75만 달러101만 달러1.1억 달러자료 없음29.0M주2025-05-305,897만 달러-391만 달러-740만 달러499만 달러-1,239만 달러1.2억 달러자료 없음29.9M주2026-05-295,000만 달러-713만 달러-331만 달러207만 달러-538만 달러2.2억 달러자료 없음32.6M주",
-        "basis": "최근 4개 분기(2026-09 분기까지) 매출 7,204만 달러(1년 전 대비 +26.8%). 순이익 214만 달러. 순이익률 3.0%. (4분기 하나는 연간에서 1~3분기를 뺀 값)"
-      }
-    },
-    {
-      "label": "desktop-light/fiscal",
-      "layout": {
-        "route": "page-fundamental",
-        "overflow": 0,
-        "clipped": []
       }
     },
     {
@@ -1567,6 +1496,77 @@
       "label": "desktop-dark/screener",
       "layout": {
         "route": "page-screener",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "tablet-dark/fiscal",
+      "layout": {
+        "route": "page-fundamental",
+        "overflow": 0,
+        "clipped": []
+      }
+    },
+    {
+      "label": "desktop-light",
+      "fiscal": {
+        "rows": 19,
+        "captions": [
+          "지표, 이 기업의 값과 방향, 미확인은 공시 수집본에 없는 항목",
+          "연간 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다",
+          "분기 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다"
+        ],
+        "loss": [
+          {
+            "top": 90.284,
+            "height": 2.764,
+            "zero": 90.284
+          },
+          {
+            "top": 90.284,
+            "height": 5.331,
+            "zero": 90.284
+          },
+          {
+            "top": 90.284,
+            "height": 9.716,
+            "zero": 90.284
+          },
+          {
+            "top": 91.086,
+            "height": 2.837,
+            "zero": 91.086
+          },
+          {
+            "top": 91.086,
+            "height": 1.774,
+            "zero": 91.086
+          },
+          {
+            "top": 91.086,
+            "height": 5.751,
+            "zero": 91.086
+          },
+          {
+            "top": 91.086,
+            "height": 8.914,
+            "zero": 91.086
+          },
+          {
+            "top": 91.086,
+            "height": 8.839,
+            "zero": 91.086
+          }
+        ],
+        "tableText": "연간 금액, USD(B=10억·T=1조, 정확한 금액은 칸 위에 마우스), 자료 없음은 0이 아닙니다회계연도 말매출순이익영업현금흐름설비투자잉여현금흐름자기자본(기말)장기부채주식 수2021-05-311,660만 달러-203만 달러-270만 달러23만 달러-293만 달러1,145만 달러168만 달러24.2M주2022-05-315,083만 달러945만 달러151만 달러42만 달러109만 달러5,099만 달러자료 없음27.3M주2023-05-316,496만 달러1,456만 달러1,001만 달러136만 달러865만 달러7,560만 달러자료 없음28.8M주2024-05-316,622만 달러3,316만 달러176만 달러75만 달러101만 달러1.1억 달러자료 없음29.0M주2025-05-305,897만 달러-391만 달러-740만 달러499만 달러-1,239만 달러1.2억 달러자료 없음29.9M주2026-05-295,000만 달러-713만 달러-331만 달러207만 달러-538만 달러2.2억 달러자료 없음32.6M주",
+        "basis": "최근 4개 분기(2026-09 분기까지) 매출 7,204만 달러(1년 전 대비 +26.8%). 순이익 214만 달러. 순이익률 3.0%. (4분기 하나는 연간에서 1~3분기를 뺀 값)"
+      }
+    },
+    {
+      "label": "desktop-light/fiscal",
+      "layout": {
+        "route": "page-fundamental",
         "overflow": 0,
         "clipped": []
       }

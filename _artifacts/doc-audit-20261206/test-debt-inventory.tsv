@@ -1,0 +1,96 @@
+id_or_name	file:line (pre-edit)	class	evidence	bytes_removed
+T99	js/aio-tests.js:573-585	DEAD	chartReady timer of retired Chart.js loader; dup-count over Object.keys is always <=1; registry existence only	942
+T151	js/aio-tests.js:791-792	STUB	asserts only that a function exists (typeof === function)	195
+T313,T314	js/aio-tests.js:902-915	STUB	asserts only result shape/presence of keys, no value	930
+T317,T318,T319	js/aio-tests.js:929-946	STUB	auditStatus is 'partial' or any object; autoOps key presence	1344
+T327,T328	js/aio-tests.js:998-1009	STUB	asserts only result shape/presence of keys, no value	752
+T338	js/aio-tests.js:1046-1052	STUB	asserts a constant of AIO_STATIC_DATA_POLICY, defined only in js/aio-qa-audits.js and read by no product code	805
+T339	js/aio-tests.js:1046	STUB	asserts only result shape/presence of keys, no value	0
+T345	js/aio-tests.js:1074-1077	STUB	audit-registry version string >= v49.47	232
+T347,T348	js/aio-tests.js:1082-1093	STUB	callable + structure; totalCells > 0	892
+T354	js/aio-tests.js:1104-1109	STUB	asserts only result shape/presence of keys, no value	330
+T362	js/aio-tests.js:1148-1152	STUB	audit-registry version string >= v49.58	359
+T367	js/aio-tests.js:1164-1164	STUB	asserts only that a function exists (typeof === function)	120
+T385	js/aio-tests.js:1241-1244	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T387)	216
+T389	js/aio-tests.js:1260-1263	STUB	asserts only that a function exists (typeof === function)	197
+T411	js/aio-tests.js:1346-1350	STUB	asserts only APP_VERSION >= an old floor (always true)	366
+T416	js/aio-tests.js:1375-1378	STUB	asserts only that a function exists (typeof === function)	217
+T424	js/aio-tests.js:1390-1394	STUB	asserts only APP_VERSION >= an old floor (always true)	276
+G _testV4963CodexFullIntegration (T457,T460,T462)	js/aio-tests.js:1397-1415	STUB	asserts only that a function exists (typeof === function); asserts only APP_VERSION >= an old floor (always true)	1107
+T466	js/aio-tests.js:1441-1450	DEAD	sidebar perpetual-loading check: counter hard-coded to 0 then asserted === 0 (sidebar retired)	465
+T486,T488,T489	js/aio-tests.js:1513-1527	STUB	asserts only result shape/presence of keys, no value (values covered by T491)	996
+T508	js/aio-tests.js:1538-1541	STUB	asserts only result shape/presence of keys, no value (values covered by T509/T512/T514)	345
+T511	js/aio-tests.js:1546-1550	STUB	asserts only result shape/presence of keys, no value	377
+T513	js/aio-tests.js:1555-1559	STUB	asserts only result shape/presence of keys, no value	378
+T515	js/aio-tests.js:1565-1568	STUB	asserts only result shape/presence of keys, no value (values covered by T516)	375
+T518,T519,T520	js/aio-tests.js:1573-1586	STUB	asserts only result shape/presence of keys, no value	1024
+T551	js/aio-tests.js:1588-1591	STUB	asserts only result shape/presence of keys, no value (values covered by T552/T553)	407
+T555,T556,T557	js/aio-tests.js:1600-1609	STUB	asserts only result shape/presence of keys, no value; asserts a constant of AIO_STATIC_DATA_POLICY, defined only in js/aio-qa-audits.js and read by no product code	938
+G _testV4966ChatCompleteness (T497)	js/aio-tests.js:1629-1636	STUB	asserts only APP_VERSION >= an old floor (always true)	474
+G _testV4967UxQuality (T501,T504)	js/aio-tests.js:1637-1651	STUB	asserts only result shape/presence of keys, no value; asserts only APP_VERSION >= an old floor (always true)	1125
+G _testV4968InstitutionalQuality (T530)	js/aio-tests.js:1652-1659	STUB	asserts only APP_VERSION >= an old floor (always true)	539
+T540	js/aio-tests.js:1709-1713	STUB	asserts only APP_VERSION >= an old floor (always true)	308
+T550	js/aio-tests.js:1721-1725	STUB	asserts only APP_VERSION >= an old floor (always true)	309
+T560	js/aio-tests.js:1742-1745	STUB	asserts only APP_VERSION >= an old floor (always true)	328
+G _testV4972FinancialCharts (T570)	js/aio-tests.js:1748-1757	STUB	asserts only APP_VERSION >= an old floor (always true)	862
+G _testV4973AnswerQuality (T580)	js/aio-tests.js:1758-1767	STUB	asserts only APP_VERSION >= an old floor (always true)	877
+T582	js/aio-tests.js:1772-1775	STUB	asserts only result shape/presence of keys, no value	374
+T587	js/aio-tests.js:1781-1784	STUB	asserts only APP_VERSION >= an old floor (always true)	314
+T589	js/aio-tests.js:1792-1796	STUB	asserts only result shape/presence of keys, no value	603
+T590,T591	js/aio-tests.js:1797-1808	DEAD	exercise assertChatAnswerStructureAudit, a QA audit of the retired ABSOLUTE RULES answer structure (R140-R142/R145); no product caller	1336
+T596	js/aio-tests.js:1814-1819	STUB	asserts only APP_VERSION >= an old floor (always true)	446
+G _testV4976UserFrustrationFix (T600,T602)	js/aio-tests.js:1822-1838	STUB	asserts only that a function exists (typeof === function); asserts only APP_VERSION >= an old floor (always true)	1408
+T610	js/aio-tests.js:1848-1851	STUB	asserts only APP_VERSION >= an old floor (always true)	314
+T612	js/aio-tests.js:1856-1856	STUB	asserts only that a function exists (typeof === function)	238
+T616	js/aio-tests.js:1864-1866	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T617/T618)	300
+G _testV4978CodeAuditFixes (T628,T629)	js/aio-tests.js:1883-1900	STUB	asserts only that a function exists (typeof === function); asserts only APP_VERSION >= an old floor (always true)	1442
+T637,T638,T640	js/aio-tests.js:1910-1922	STUB	asserts only that a function exists (typeof === function); asserts only APP_VERSION >= an old floor (always true)	828
+T647	js/aio-tests.js:2039-2042	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T648/T653)	305
+T649	js/aio-tests.js:2048-2051	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T650)	297
+T657	js/aio-tests.js:2077-2080	STUB	asserts only APP_VERSION >= an old floor (always true)	378
+T658	js/aio-tests.js:2085-2088	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T659)	306
+T662	js/aio-tests.js:2093-2096	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T663)	302
+T665,T672	js/aio-tests.js:2101-2108	STUB	asserts only that a function exists (typeof === function) (sparkline output covered by T810); asserts only APP_VERSION >= an old floor (always true)	687
+T674	js/aio-tests.js:2120-2123	STUB	asserts only APP_VERSION >= an old floor (always true)	365
+T675	js/aio-tests.js:2128-2131	STUB	asserts only that a function exists (typeof === function) (behaviour covered by T676/T677)	271
+T679	js/aio-tests.js:2143-2146	STUB	asserts only APP_VERSION >= an old floor (always true)	365
+T681,T682	js/aio-tests.js:2153-2156	STUB	asserts a constant of AIO_STATIC_DATA_POLICY, defined only in js/aio-qa-audits.js and read by no product code; NARRATIVE_ENGINE existence	643
+T685	js/aio-tests.js:2164-2165	STUB	asserts a constant of AIO_STATIC_DATA_POLICY, defined only in js/aio-qa-audits.js and read by no product code	293
+T689	js/aio-tests.js:2187-2188	STUB	asserts a constant of AIO_STATIC_DATA_POLICY, defined only in js/aio-qa-audits.js and read by no product code	283
+T700,T702	js/aio-tests.js:2223-2230	STUB	asserts only that a function exists (typeof === function)	672
+T454	js/aio-tests.js:2448-2455	STUB	asserts only that a function exists (typeof === function)	643
+T309	js/aio-tests.js:2485-2491	STUB	asserts only result shape/presence of keys, no value	457
+T312	js/aio-tests.js:2503-2508	STUB	asserts only result shape/presence of keys, no value	354
+T301	js/aio-tests.js:2527-2532	STUB	asserts only result shape/presence of keys, no value (done counts covered by T453)	370
+T273	js/aio-tests.js:2567-2576	STUB	asserts only that a function exists (typeof === function)	676
+T261	js/aio-tests.js:2595-2599	STUB	asserts only that a function exists (typeof === function)	251
+T267,T268,T269	js/aio-tests.js:2639-2660	STUB	asserts only result shape/presence of keys, no value; T269 ignores the result and asserts only typeof	1069
+T252	js/aio-tests.js:2678-2684	STUB	asserts only result shape/presence of keys, no value	459
+T257	js/aio-tests.js:2697-2702	STUB	asserts only result shape/presence of keys, no value	377
+T240	js/aio-tests.js:2759-2764	STUB	asserts three globals are truthy (label claims listeners)	364
+T217,T218	js/aio-tests.js:2784-2797	DEAD	AIO_PAGE_PURPOSE_REGISTRY / getPagePurposeRatioAudit: defined only in js/aio-qa-audits.js (12 retired page ids)	858
+T222	js/aio-tests.js:2804-2809	DEAD	AIO_PAGE_PURPOSE_REGISTRY briefing.sectionOrder (top-5-watch section retired)	335
+T211	js/aio-tests.js:2826-2832	STUB	asserts only result shape/presence of keys, no value	455
+T205	js/aio-tests.js:2869-2875	STUB	getThresholdLabelAudit registryLabels > 0 (callable + non-empty)	480
+T197	js/aio-tests.js:2903-2909	STUB	asserts only result shape/presence of keys, no value	489
+T797	js/aio-tests.js:3392-3402	STUB	loadTests exists (tautology while the suite runs)	835
+T1047	js/aio-tests.js:5655-5658	STUB	asserts only that a function exists (typeof === function)	344
+AIO_PAGE_PURPOSE_REGISTRY + AIO.getPagePurposeRatioAudit	js/aio-qa-audits.js:1509-1561	DEAD	registry of 11 retired page ids/sections (top-5-watch, piotroski-card, rrg...); only callers were T217/T218/T222; no ref in js/ src/ scripts/ index.html	3831
+AIO.getDuplicateContentAudit	js/aio-qa-audits.js:1773-1808	DEAD	only caller was STUB T211; no ref in js/ src/ scripts/ index.html; relies on data-aio-archive which no page carries	1778
+AIO.assertChatAnswerStructureAudit	js/aio-qa-audits.js:3938-3998	DEAD	checks answers against the retired ABSOLUTE RULES 4-part structure (R140-R142/R145); only callers were T590/T591; only other mention is a comment in js/aio-core.js:1810	4395
+T170,T173 (getCritical10PageFreshnessAudit)	js/aio-tests.js (_testKrPageFreshness region, ~L846)	REAL-KEPT	critical10 grouping is still live: AIO_CRITICAL_10_PAGE_IDS set in js/aio-core.js:7710 and read by src/app/refresh-scheduler.js:362,582,610 and src/ui/components/live-quote-sinks.js:236; refresh-scheduler.js:601 calls getCritical10PageFreshnessAudit	0
+AIO.getCritical10PageFreshnessAudit	js/aio-qa-audits.js:~2060	REAL-KEPT	live caller src/app/refresh-scheduler.js:601	0
+AIO.getThresholdLabelAudit	js/aio-qa-audits.js	REAL-KEPT	STUB test T205 removed, but the audit is named in the page deep-audit list js/aio-core.js:4938	0
+AIO.assertChatPanelDomAudit	js/aio-qa-audits.js	REAL-KEPT	STUB test T589 removed, but the audit aggregator in js/aio-qa-audits.js (report.chatPanelDom) still calls it	0
+T403,T1024,T79	js/aio-tests.js	REAL-KEPT	existence asserts that guard a following behaviour block (removing them would let the block skip silently)	0
+T98 (state_prevPage initial type)	js/aio-tests.js	REAL-KEPT	shape precondition of the setter-sync behaviour assert in the same block	0
+T241,T187,T365,T683	js/aio-tests.js	REAL-KEPT	weak (value null or finite number) but assert a real DATA_SNAPSHOT value, not a constant	0
+T1038,T1040	js/aio-tests.js	REAL-KEPT	read AIO_STATIC_DATA_POLICY but also assert real render state (SKEW/MOVE unavailable)	0
+T315,T316,T320,T330-T344,T350,T351,T359-T361,T299,T300,T310,T311,T451-T453	js/aio-tests.js	REAL-KEPT	pin AIO_PAGE_SEQUENTIAL_AUDIT_REGISTRY subSection counts/findings against current screens (values, not shape)	0
+data-aio-archive filters (12 refs)	js/aio-qa-audits.js	KEPT-NOTE	no page carries data-aio-archive any more (exclusion clauses are no-ops) but they sit inside live audits and js/aio-core.js:4882,7216,7883 (outside this task) uses the same selector	0
+home-conclusion-bar	js/aio-qa-audits.js:~3230	KEPT-NOTE	only a comment saying the section is retired; no assertion	0
+.aio-audit-widget selector	js/aio-qa-audits.js:~4970	KEPT-NOTE	one selector inside a live developer-surface visibility check; harmless	0
+AIO_SCORE_SCALES, PAGE_PURPOSE_REGISTRY tokens in T-test regex	js/aio-tests.js:~2540	REAL-KEPT	negative assertion that developer tokens never appear in visible text (mirrors js/aio-core.js:7920)	0
+PIOTROSKI in glossary test T779	js/aio-tests.js	REAL-KEPT	glossary still has the term; PIOTROSKI_CHECKLIST itself has zero occurrences anywhere	0
+CHAT_CONTEXTS tests T412,T584	js/aio-tests.js	REAL-KEPT	already reduced to title-only contexts; assert the current contract	0
+AIO.getExternalDependencyAudit	js/aio-qa-audits.js	PRE-EXISTING-ORPHAN	no caller in js/ src/ scripts/ index.html before or after this change (dead-code.mjs marks it RULES-NAMED keep); out of scope	0

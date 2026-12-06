@@ -1,22 +1,18 @@
 // 포트폴리오's lead block — value share by trend state (one stacked bar), sector weights coloured
 // by rotation quadrant, and the reading that ties the book to the market.
 import { buildPortfolioRead } from '../../domain/portfolio/portfolio-read.js';
-import { readRowNumber } from '../../data/contracts/screener.js';
 import { renderNextSteps } from './page-flow.js';
-import { benchmarkRowFor, indexReturns } from '../../domain/market/indices/benchmarks.js';
-import { currentRotationItems } from '../../domain/themes/produced-rotation.js';
-import { buildCloseSeries, koreaMoveRecord } from '../../domain/briefing/market-read.js';
 import { el } from './dom.js';
 import { askRow } from './ask-row.js';
 import { signedBar, signedScale } from './signed-bar.js';
-import { loadArtifact } from '../../data/artifact-registry.js';
+import { portfolioReadInput, portfolioAiRows, loadedSp500Weights, loadSp500Weights } from '../../data/selectors/portfolio-surface.js';
 import { estimateBookSensitivities, bookWeights, STRESS_MIN_WEEKS } from '../../domain/portfolio/stress-sensitivity.js';
 import { bondCushion, assetClassOf, BOND_ETF_MAP, BOND_KIND_LABEL } from '../../domain/portfolio/asset-class.js';
 import { signedText } from '../../domain/shared/number.js';
 import { sectorBand, SECTOR_BAND_NOTE } from '../../domain/portfolio/concentration-bands.js';
 import { lookThroughSentence } from '../../domain/portfolio/look-through.js';
 import { portfolioSpread } from '../../domain/portfolio/spread.js';
-import { marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
+import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { BRANCHES } from '../../domain/scenarios/macro-crossroads.js';
 import { scenarioLead } from '../../domain/market/regime/scenario-lead.js';
 import { US_THEME_PROFILES, windFor } from '../../domain/scenarios/exposures.js';
@@ -123,38 +119,11 @@ function scenarioExposureBoxes(doc, root, surface) {
   return [...lead.items.map((model) => scenarioExposureBox(doc, model)), note];
 }
 
-/** buildPortfolioRead's input as this screen assembles it; the chat's holdings facts build the same read from it. */
-export function portfolioReadInput({ root, surface, onRegime = () => {} }) {
-  let rows = [];
-  try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
-  // Holdings outside the screener universe read with their on-demand rows (same normalization, own date).
-  if (Array.isArray(root?._aioPortfolioOnDemandRows) && root._aioPortfolioOnDemandRows.length) rows = [...rows, ...root._aioPortfolioOnDemandRows];
-  const history = root?._aioHistory || [];
-  const spy = rows.find((row) => row?.sym === 'SPY') || null;
-  const spyReturn = readRowNumber(spy, 'ret3m', 'calculation');
-  // US holdings are measured against SPY's adjusted return (dividends included, the same basis
-  // as the stocks' and sector ETFs' returns); KRX holdings against the KOSPI/KOSDAQ price index.
-  const marketReturnFor = (symbol) => {
-    const bench = benchmarkRowFor(symbol, history);
-    if (bench.market === 'US' && spyReturn != null) {
-      // E02: null is missing, not 0% return. X01: this return once sat inside the comment, so SPY was never used.
-      return { ret3m: spyReturn, label: 'S&P 500(SPY, 배당 포함)', asOf: spy.factorSessionDate || null };
-    }
-    // v59.71 (quant review): a stock's 3-month return is on adjusted closes (dividends in), an index here is a price index,
-    // so dividends land in 종목 선택; the label says so rather than reading as a like-for-like comparison.
-    return bench && bench.label ? { ...bench, label: `${bench.label}(가격 지수, 배당 제외)` } : bench;
-  };
-  // #22: the USD/KRW 3-month return ends on the series' last close; that date travels with it so a holding whose
-  // close is on another day has its FX effect held instead of mixing two windows.
-  const usdkrwAsOf = buildCloseSeries(history, 'usdkrw').at(-1)?.date || null;
-  return { surface, rows, benchmarkFor: (symbol) => benchmarkRowFor(symbol, history), marketReturnFor, usdkrwReturnPct: indexReturns(history, 'usdkrw').ret3m, usdkrwAsOf, rotation: currentRotationItems(root?._serverDataMeta?.rotationHistory, Date.now()), krRecord: koreaMoveRecord(history, { now: Date.now() }), themeMap: Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [], regime: readMarketRegime(root, onRegime) };
-}
-
-export function renderPortfolioRead({ documentRef: doc, root, surface }) {
+export function renderPortfolioRead({ documentRef: doc, root, surface, withAi = true }) {
   const host = doc?.getElementById('pf-read');
   if (!host) return null;
   host.dataset.aioPortfolioReadRenderer = 'native';
-  const read = buildPortfolioRead(portfolioReadInput({ root, surface, onRegime: () => renderPortfolioRead({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface }) }));
+  const read = buildPortfolioRead(portfolioReadInput({ root, surface, onRegime: () => renderPortfolioRead({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface, withAi }) }));
   const next = doc.getElementById('pf-next');
   if (!read.available) {
     // A hold is not an absence — the reason (currency mix without declared rates) is
@@ -219,9 +188,10 @@ export function renderPortfolioRead({ documentRef: doc, root, surface }) {
     more.append(list, detail);
     host.append(more);
   }
-  // The AI analysis of the holdings: written only from its button, with ticker · sector · weight · return leaving the browser.
+  // The AI analysis of the holdings: written only from its button, with ticker · sector · weight · return leaving the
+  // browser — the rows the chat's holdings line sends too. The example preview sends nothing.
   let aiRows = null;
-  try { aiRows = typeof root?._aioPortfolioAiRows === 'function' ? root._aioPortfolioAiRows() : null; } catch (_) { aiRows = null; }
+  try { aiRows = withAi ? portfolioAiRows(root, surface) : null; } catch (_) { aiRows = null; }
   if (aiRows?.available) import('./subject-reading.js').then(({ mountSubjectReading }) => mountSubjectReading({ documentRef: doc, root, hostId: 'pf-ai-reading', kind: 'portfolio', input: { rows: aiRows, read } })).catch(() => {});
   // Questions that start from the holdings, sent to the shared AI panel.
   const ask = askRow(doc, [
@@ -238,18 +208,14 @@ export function renderPortfolioRead({ documentRef: doc, root, surface }) {
 // from the stored holdings (surface rows in the base currency), the book's own weekly regression on its home index
 // (stress-sensitivity.js, inputs handed over by the legacy stress panel) and the published S&P 500 weights
 // (public-data/sp500-weights.json, IVV holdings). No holdings → nothing renders; a missing input says 없음.
-let sp500Weights = null;
+// The weights load through the data layer (data/selectors/portfolio-surface.js), which the chat's holdings checks share;
+// the 점검 criteria expand index trackers with the same file. Only the first render registers the repaint.
 let sp500Requested = false;
-/** The S&P 500 weights once loaded (null before); the 점검 criteria expand index trackers with the same file. */
-export const loadedSp500Weights = () => sp500Weights;
+export { loadedSp500Weights };
 function requestSp500Weights(root, onReady) {
   if (sp500Requested) return;
   sp500Requested = true;
-  const fetchFn = root?.fetch || globalThis.fetch;
-  if (typeof fetchFn !== 'function') return;
-  loadArtifact(root || globalThis, 'sp500-weights.json')
-    .then((data) => { if (data && Array.isArray(data.rows)) { sp500Weights = data; onReady?.(); } })
-    .catch(() => {});
+  loadSp500Weights(root, onReady);
 }
 
 export function portfolioLens({ surface, stressInput = null, history = [], sp500 = null, sectorLabel = (name) => name } = {}) {
@@ -376,7 +342,7 @@ export function renderPortfolioLens({ documentRef: doc, root, surface, checks = 
   const fold = doc?.querySelector?.('#pf-checks .pf-checks-fold');
   fold?.querySelector(':scope > .pf-reading')?.remove();
   requestSp500Weights(root, () => renderPortfolioLens({ documentRef: doc, root, surface: root?._aioPortfolioSurface || surface, checks, sectorLabel }));
-  const lens = portfolioLens({ surface, stressInput: root?._aioPortfolioStressInput || null, history: root?._aioHistory || [], sp500: sp500Weights, sectorLabel });
+  const lens = portfolioLens({ surface, stressInput: root?._aioPortfolioStressInput || null, history: root?._aioHistory || [], sp500: loadedSp500Weights(), sectorLabel });
   if (!lens.available || !fold) return lens;
   const look = lens.lookThrough;
   const card = (title, value, tone, text) => {

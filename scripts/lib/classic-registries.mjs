@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { repoRoot } from './repo-fs.mjs';
+import { koreanNames } from '../../src/domain/instruments/korean-names.js';
 
 /** Table name -> the repo file that assigns it. Moving a table to a data file changes this map and its reader. */
 export const CLASSIC_TABLE_FILES = Object.freeze({
@@ -105,7 +106,5 @@ export function readTickerNameRegistry(options) {
   return registry;
 }
 
-/** Ticker -> Korean name from the registry entries that carry one, without the app's placeholders (`*_dup`, `_skip`). */
-export const koreanTickerNames = (registry) => Object.fromEntries(Object.entries(registry?.entries || {})
-  .filter(([ticker, entry]) => typeof entry?.kr === 'string' && entry.kr && !/_dup$/i.test(ticker) && entry.kr !== '_skip' && entry.en !== '_skip')
-  .map(([ticker, entry]) => [ticker, entry.kr]));
+/** Ticker -> Korean name from the registry entries that carry one (src/domain/instruments/korean-names.js, the page's rule). */
+export const koreanTickerNames = (registry) => koreanNames(registry?.entries);

@@ -292,7 +292,7 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     var bindingIds = new Set(bindingEvidence.filter(_aioEvidenceCanPublish).map(_aioAIClaimEvidenceId));
     // The data blocks the model was given: a figure the answer repeats from them stays in its sentence.
     var referenceText = typeof meta.referenceText === 'string' ? meta.referenceText : '';
-    // This request's web sources (url_citation annotations): a figure whose sentence cites one is a searched figure.
+    // This request's web sources (the citations of its text blocks): a figure whose sentence cites one is a searched figure.
     var searchCitations = Array.isArray(meta.searchCitations) ? meta.searchCitations : [];
     var toolBasis = Array.isArray(meta.completion?.toolBasis) ? meta.completion.toolBasis : null;
     var publishablePlan = _aioBuildPublishableAnswerPlan(answerPlanAudit.plan, bindingEvidence, currentSensitive, { referenceText: referenceText, entities: meta.entities, nameEntries: window.AIO_TICKER_NAME_REGISTRY && window.AIO_TICKER_NAME_REGISTRY.entries, searchCitations: searchCitations, toolBasis: toolBasis });
@@ -519,7 +519,7 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
         sentencesTotal: countOf(filterCounts && filterCounts.sentencesTotal),
         toolRounds: countOf(completion.toolRounds), // the data-tool rounds and calls of the request (callSharedAi)
         toolCalls: countOf(completion.toolCalls),
-        searchCalls: countOf(completion.searchCalls) // web_search_call items the provider ran (null when search was not attached)
+        searchCalls: countOf(completion.searchCalls) // billed web searches the provider ran (null when search was not attached)
       };
       if (meta.record !== false && window.AIO && typeof window.AIO.recordAnswerQuality === 'function') window.AIO.recordAnswerQuality(result.answerQuality);
     }

@@ -672,7 +672,7 @@ check('research-capability-is-separate', /getAIResearchCapability/.test(bootstra
 // Both surfaces live in src/ui/chat/panel.js now, so "shared" is asserted by occurrence count, not by file.
 check('research-capability-drives-shared-preparation', (chat.match(/_aioPrepareAIResearch/g) || []).length >= 2 && /nativeFallbackRequired: required && !decision\.userOptOut/.test(chat));
 check('P1655 browser-side search providers are removed', !/_aiWebSearch|_googleSearch|_perplexitySearch|_aiResearchPlanSearch|googleapis\.com\/customsearch/.test(chat) && !/google-query/.test(bootstrap));
-check('P1421: Responses stream failures remain request-bound and cannot certify research', /evt\.type === 'error' \|\| evt\.type === 'response\.failed'/.test(chat) && /_streamState\.researchError = providerError\.message/.test(chat) && /throw new Error\(providerError\.message/.test(chat) && /_aioAIRequestResearchError/.test(chat) && !/window\._aioLastClaudeResearchError/.test(chat));
+check('P1421: Messages stream errors remain request-bound and cannot certify research', /if \(evt\.type === 'error'\)/.test(chat) && /_streamState\.researchError = providerError\.message/.test(chat) && /throw new Error\(providerError\.message/.test(chat) && /_aioAIRequestResearchError/.test(chat) && !/window\._aioLastClaudeResearchError/.test(chat));
 check('deep-search-has-no-fixed-year', !/(latest news earnings|policy outlook|geopolitical risk latest|investment trend latest) 2026/.test(chat));
 check('research-gate-shared-by-both-surfaces', /evaluateAIResearchEvidenceFloor/.test(chat) && /_aioEvaluateAIResearchGate/.test(chat) && /_aioPrepareAIResearch/.test(chat));
 check('request-plan-is-explicit-not-global', !chat.includes('_aioActiveQuestionPlan') && !read('index.html').includes('_aioActiveQuestionPlan') && chat.includes('questionPlan: questionPlan') && chat.includes('questionPlan: _uniQuestionPlan'));
@@ -1118,11 +1118,11 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const concept = promptKit.assemble('감마 스퀴즈는 왜 생겨?', 'home');
   check(`v59.99 a concept question with search attached lets the model choose (${concept.webSearch}/${concept.toolChoice})`, concept.webSearch === true && concept.questionPlan.researchDecision.currentSensitive === false && concept.toolChoice === 'auto');
   const asked = promptKit.assemble('What is a bond yield? search the web', 'home');
-  check(`v59.99 an explicit search request still searches (${asked.toolChoice})`, asked.webSearch === true && asked.toolChoice === 'required');
+  check(`v59.99 an explicit search request still searches (${asked.toolChoice})`, asked.webSearch === true && asked.toolChoice === 'forced');
   const current = promptKit.assemble('엔비디아 오늘 왜 떨어졌어?', 'home');
-  check(`v59.99 "엔비디아 오늘 왜 떨어졌어?" must search (${current.toolChoice})`, current.webSearch === true && current.toolChoice === 'required');
-  const unsaid = promptKit.nativeSearch.attachNativeSearch({ reasoning: { effort: 'none' } }, { enabled: true, health: { ai: { paidWebSearchEnabled: true } } });
-  check('v60.02 a caller that does not force the search lets the model choose (tool_choice auto)', unsaid.tool_choice === 'auto');
+  check(`v59.99 "엔비디아 오늘 왜 떨어졌어?" must search (${current.toolChoice})`, current.webSearch === true && current.toolChoice === 'forced');
+  const unsaid = promptKit.nativeSearch.attachNativeSearch({ thinking: { type: 'disabled' }, output_config: { effort: 'low' } }, { enabled: true, health: { ai: { paidWebSearchEnabled: true } } });
+  check('v60.02 a caller that does not force the search lets the model choose (tool_choice auto)', unsaid.tool_choice?.type === 'auto');
   const status = promptKit.nativeSearch.searchStatusText;
   check('v59.99 an answer with no citations is not reported as a searched answer',
     !/웹검색으로 보강해/.test(status({ attached: true, citationCount: 0 })) && /웹검색으로 보강해/.test(status({ attached: true, citationCount: 2 })) && /늦어/.test(status({ attached: false })));
@@ -1795,7 +1795,8 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
 {
   const registry = await import('../src/ai/tools/registry.js');
   const loop = await import('../src/ai/tools/loop.js');
-  const { prepareOpenAiBudget } = await import('../worker/openai-budget.mjs');
+  const { prepareAiBudget } = await import('../worker/ai-budget.mjs');
+  const { AI_WORKER_CONTRACT } = await import('../src/domain/ai/worker-contract.js');
   const { normalizeTickerInput } = await import('../src/domain/instruments/ticker-symbol.js');
   const { resolveRegisteredName, isKnownSymbol } = await import('../src/domain/instruments/resolve-name.js');
   const { SCENARIO_OUTCOMES, RESEARCH_REFERENCE, BIGTECH_CASHFLOW, MACRO_HISTORY } = await import('../src/data/artifact-registry.js');
@@ -1836,18 +1837,25 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   };
   const definitions = registry.toolDefinitions();
   const screenSpec = { market: 'US', sizes: [], sector: null, theme: null, index: null, conditions: [{ id: 'rsi-max', value: 30, strict: false }], sort: 'marketCap', order: 'desc', limit: 12 };
-  const call = (name, args, id) => ({ type: 'function_call', id: `fc_${id}`, call_id: `call_${id}`, name, arguments: JSON.stringify(args), status: 'completed' });
+  // A tool call is a tool_use block { id, name, input } of an assistant turn (the Messages shape).
+  const call = (name, args, id) => ({ type: 'tool_use', id: `toolu_${id}`, name, input: args });
+  const assistantTurn = (calls) => ({ type: 'message', role: 'assistant', model: AI_WORKER_CONTRACT.model, stop_reason: 'tool_use', content: calls });
   let budget = null, budgetError = '';
   try {
-    budget = prepareOpenAiBudget({ model: 'gpt-6-luna', instructions: 'fixture', max_output_tokens: 4000, stream: true, store: false, reasoning: { effort: 'low' },
-      input: [{ role: 'user', content: '엔비디아 재무는?' }, call('fundamentals', { symbol: 'NVDA' }, 1), { type: 'function_call_output', call_id: 'call_1', output: '매출: 130497000000 (USD)\n(기준: SEC 공시)' }],
-      tools: definitions, tool_choice: 'auto', parallel_tool_calls: true });
+    budget = prepareAiBudget({ model: AI_WORKER_CONTRACT.model, system: 'fixture', max_tokens: 4000, stream: true, thinking: { type: 'adaptive' }, output_config: { effort: 'low' },
+      messages: [{ role: 'user', content: '엔비디아 재무는?' }, { role: 'assistant', content: [call('fundamentals', { symbol: 'NVDA' }, 1)] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: '매출: 130497000000 (USD)\n(기준: SEC 공시)' }] }],
+      tools: definitions, tool_choice: { type: 'auto' } });
   } catch (error) { budgetError = error.message; }
-  check(`v60.02 the Worker admits the tool definitions with a function call round (${budgetError})`, !!budget && budget.body.tools.length === registry.CHAT_TOOLS.length && budget.body.tool_choice === 'auto');
-  check('v60.02 every tool definition is a strict function with a closed object schema', definitions.every((d) => d.type === 'function' && d.strict === true && /^[A-Za-z0-9_-]{1,64}$/.test(d.name)
-    && d.parameters.type === 'object' && d.parameters.additionalProperties === false && JSON.stringify(Object.keys(d.parameters.properties).sort()) === JSON.stringify([...d.parameters.required].sort())));
+  check(`v60.02 the Worker admits the tool definitions with a tool round (${budgetError})`, !!budget && budget.body.tools.length === registry.CHAT_TOOLS.length && budget.body.tool_choice.type === 'auto');
+  check('v60.02 every tool definition is a strict custom tool with a closed object schema', definitions.every((d) => !('type' in d) && d.strict === true && /^[A-Za-z0-9_-]{1,64}$/.test(d.name)
+    && d.input_schema.type === 'object' && d.input_schema.additionalProperties === false && JSON.stringify(Object.keys(d.input_schema.properties).sort()) === JSON.stringify([...d.input_schema.required].sort())));
+  // A strict tool schema may not carry the keywords the Messages API refuses (numeric and length bounds, maxItems, minItems above 1).
+  const refusedKeywords = [];
+  const walkSchema = (node, at) => { if (!node || typeof node !== 'object') return; for (const [key, value] of Object.entries(node)) { if (['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'maxItems'].includes(key) || (key === 'minItems' && value > 1)) refusedKeywords.push(`${at}.${key}`); if (key !== 'enum' && key !== 'required') walkSchema(value, `${at}.${key}`); } };
+  definitions.forEach((d) => walkSchema(d.input_schema, d.name));
+  check(`every strict tool schema stays inside the Messages API's JSON schema subset (${refusedKeywords.join(', ')})`, refusedKeywords.length === 0);
   let finalError = '';
-  try { prepareOpenAiBudget({ input: 'q', ...loop.toolRequestFields({ final: true }) }); } catch (error) { finalError = error.message || 'refused'; }
+  try { prepareAiBudget({ messages: [{ role: 'user', content: 'q' }], ...loop.toolRequestFields({ final: true }) }); } catch (error) { finalError = error.message || 'refused'; }
   check(`v60.02 the Worker admits the last round's tool_choice none (${finalError})`, finalError === '');
   const root = fixtureRoot();
   const run = (name, args) => registry.runTool(name, JSON.stringify(args), { root, now: nowMs });
@@ -2030,13 +2038,13 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   check('v60.42 the tools travel with every turn: no per-mode offer gate remains', typeof registry.offerTools === 'undefined');
   const names = registry.CHAT_TOOLS.map((t) => t.name).join(' ');
   check('v60.02 no tool reads the portfolio, the reader notes or saved conversations', !/portfolio|note|session|conversation|holding/i.test(names));
-  check('v60.02 the completed response output is the record of function calls; streamed items stand in only without it',
-    loop.functionCallsOf({ output: [{ type: 'message' }, call('trend', { symbol: 'NVDA' }, 1)] }, [call('macro', { topic: 'macro' }, 2)]).map((c) => c.name).join() === 'trend'
-      && loop.functionCallsOf({ output: [] }, [call('macro', { topic: 'macro' }, 2)]).map((c) => c.name).join() === 'macro');
-  const grown = loop.appendToolItems(Array.from({ length: 62 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` })), [call('trend', { symbol: 'NVDA' }, 1), call('macro', { topic: 'macro' }, 2)], [{ type: 'function_call_output', call_id: 'call_1', output: 'a' }, { type: 'function_call_output', call_id: 'call_2', output: 'b' }]);
-  check('v60.02 appended tool items keep the Worker item limit by dropping the oldest messages', grown.length === 64 && grown[0].content === 'm2' && grown.at(-1).type === 'function_call_output');
+  check('v60.02 the tool_use blocks of a finished message are its calls, read by type (thinking and text skipped)',
+    loop.toolUsesOf(assistantTurn([{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: 'x' }, call('trend', { symbol: 'NVDA' }, 1)])).map((c) => c.name).join() === 'trend'
+      && loop.toolUsesOf(assistantTurn([])).length === 0 && loop.isWellFormedCall(call('trend', {}, 1)) && !loop.isWellFormedCall({ ...call('trend', {}, 1), input: null }));
+  const grown = loop.appendToolTurn([...Array.from({ length: 62 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` })), { role: 'user', content: 'q' }], assistantTurn([call('trend', { symbol: 'NVDA' }, 1), call('macro', { topic: 'macro' }, 2)]), [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'a' }, { type: 'tool_result', tool_use_id: 'toolu_2', content: 'b' }]);
+  check(`v60.02 an appended tool round keeps the Worker message limit by dropping the oldest turns, first turn a user turn (${grown.length}, ${grown[0].content})`, grown.length <= 64 && grown[0].role === 'user' && grown[0].content === 'm2' && grown.at(-2).content.length === 2 && grown.at(-1).content.every((b) => b.type === 'tool_result'));
   const ran = await loop.runToolCalls(Array.from({ length: 4 }, (_, i) => call('trend', { symbol: 'NVDA' }, i)), { root, now: nowMs, used: 4 });
-  check('v60.02 calls past the per-request budget are not run and say 한도', ran.used === 6 && ran.results.slice(0, 2).every((r) => r.ok) && ran.results.slice(2).every((r) => !r.ok && /한도/.test(r.text)) && ran.outputs.every((o, i) => o.call_id === `call_${i}`));
+  check('v60.02 calls past the per-request budget are not run and say 한도', ran.used === 6 && ran.results.slice(0, 2).every((r) => r.ok) && ran.results.slice(2).every((r) => !r.ok && /한도/.test(r.text)) && ran.outputs.every((o, i) => o.type === 'tool_result' && o.tool_use_id === `toolu_${i}`));
   const slow = await loop.runToolCalls([call('trend', { symbol: 'NVDA' }, 9)], { root, now: nowMs, limits: { ...loop.TOOL_LOOP_LIMITS, callTimeoutMs: 20 }, run: () => new Promise(() => {}) });
   check('v60.02 a tool that does not answer in time gives an output saying so', slow.results[0].ok === false && /시간/.test(slow.results[0].text));
   // The assembled unified prompt (chatSendUnified's own statements): the tools block leads it when tools are offered.
@@ -2075,12 +2083,12 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   // travel together; one block tells the model where to look (injected data, the tools, then the web).
   const both = registry.toolsPromptBlock({ functions: true, webSearch: true });
   check(`v60.02 a searched question also gets the tools, under one combined block (${searchedAsk.webSearch}/${searchedAsk.toolChoice}/${searchedAsk.tools})`,
-    searchedAsk.webSearch === true && searchedAsk.tools === true && searchedAsk.toolChoice === 'required' && searchedAsk.prompt.startsWith(both) && searchedAsk.prompt.split('【추가 자료 요청').length === 2);
+    searchedAsk.webSearch === true && searchedAsk.tools === true && searchedAsk.toolChoice === 'forced' && searchedAsk.prompt.startsWith(both) && searchedAsk.prompt.split('【추가 자료 요청').length === 2);
   check('v60.02 the combined block orders injected data, then tools, then the web, and carries no figure', /주입된 자료를 먼저/.test(both) && /자료 도구/.test(both) && /웹에서 검색/.test(both) && !/\d/.test(both));
   const conceptAsk = promptKit.assemble('감마 스퀴즈는 왜 생겨?', 'home');
   check(`v60.02 a concept question is offered search (auto) beside the tools (${conceptAsk.mode}/${conceptAsk.webSearch}/${conceptAsk.toolChoice}/${conceptAsk.tools})`, conceptAsk.webSearch === true && conceptAsk.toolChoice === 'auto' && conceptAsk.tools === true);
   const searchAsk = promptKit.assemble('엔비디아 실적을 검색해서 알려줘', 'home');
-  check(`v60.02 "검색해서 알려줘" forces the search (${searchAsk.mode}/${searchAsk.toolChoice})`, searchAsk.webSearch === true && searchAsk.toolChoice === 'required');
+  check(`v60.02 "검색해서 알려줘" forces the search (${searchAsk.mode}/${searchAsk.toolChoice})`, searchAsk.webSearch === true && searchAsk.toolChoice === 'forced');
   const quickSearched = promptKit.assemble('테슬라 PER 얼마야?', 'home');
   check(`v60.42 a quick question gets the tools but no search (${quickSearched.mode}/${quickSearched.webSearch}/${quickSearched.tools})`, quickSearched.mode === 'quick' && quickSearched.webSearch === false && quickSearched.tools === true && !/【웹검색】/.test(quickSearched.prompt) && quickSearched.toolChoice === null);
   check(`v60.02 search disabled in health: no search, the tools still offered (${offered.webSearch}/${offered.tools}/${offered.toolChoice})`, offered.webSearch === false && offered.tools === true && offered.toolChoice === null);
@@ -2088,48 +2096,51 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
     registry.toolsPromptWithoutSearch(both + 'rest') === block + 'rest' && registry.toolsPromptWithoutSearch(registry.toolsPromptBlock({ functions: false, webSearch: true }) + 'rest') === 'rest');
   {
     // The body callSharedAi sends for a searched analysis question: attachNativeSearch, then the tool session's first request.
-    const attached = promptKit.nativeSearch.attachNativeSearch({ model: 'gpt-6-luna', instructions: searchedAsk.prompt, input: [{ role: 'user', content: '엔비디아 오늘 왜 떨어졌어?' }], max_output_tokens: 12000, reasoning: { effort: 'medium' }, store: false, stream: true },
-      { enabled: true, health: { ai: { paidWebSearchEnabled: true, maxTokens: 16384 } }, mustSearch: true, context: searchedAsk.searchContext });
+    const attached = promptKit.nativeSearch.attachNativeSearch({ model: AI_WORKER_CONTRACT.model, system: searchedAsk.prompt, messages: [{ role: 'user', content: '엔비디아 오늘 왜 떨어졌어?' }], max_tokens: 12000, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, stream: true },
+      { enabled: true, health: { ai: { paidWebSearchEnabled: true, maxTokens: 16384 } }, mustSearch: true });
     const first = loop.createToolSession(attached, {}).body;
+    const searchEnv = { AI_WEB_SEARCH_ENABLED: 'true', AI_MAX_OUTPUT_TOKENS: '16384' };
+    const isSearch = (tool) => tool.type === 'web_search_20250305';
     let mixedBudget = null, mixedError = '';
-    try { mixedBudget = prepareOpenAiBudget(first, { AI_WEB_SEARCH_ENABLED: 'true', AI_MAX_OUTPUT_TOKENS: '16384' }); } catch (error) { mixedError = error.message; }
-    check(`v60.02 the mixed first request (search + ${first.tools.length - 1} functions, ${first.tool_choice}) passes prepareOpenAiBudget ${mixedError}`,
-      mixedBudget !== null && first.tools[0].type === 'web_search' && first.tools.slice(1).every((tool) => tool.type === 'function') && first.tool_choice === 'required' && mixedBudget.searchReserveMicroUsd > 0);
-    // v60.19 (external audit, AI 도구·복구): 'required' was satisfied by a data function call alone and the next request
-    // was 'auto', so an answer the reader asked to be searched ended with no search. While a required search has not run,
-    // the follow-up offers the search alone (tool_choice 'required'); once one ran, the rounds go on as before.
-    const fakeRun = async (calls, { used }) => ({ outputs: calls.map((call) => ({ type: 'function_call_output', call_id: call.call_id, output: 'AAPL 종가 자료' })), results: [], used: used + calls.length });
-    const functionOnly = { type: 'response.completed', response: { output: [{ type: 'function_call', call_id: 'c1', name: 'trend', arguments: '{"symbol":"AAPL"}' }] } };
+    try { mixedBudget = prepareAiBudget(first, searchEnv); } catch (error) { mixedError = error.message; }
+    check(`v60.02 the mixed first request (search + ${first.tools.length - 1} tools, ${JSON.stringify(first.tool_choice)}) passes prepareAiBudget ${mixedError}`,
+      mixedBudget !== null && isSearch(first.tools[0]) && first.tools.slice(1).every((tool) => !('type' in tool)) && first.tool_choice.type === 'tool' && first.tool_choice.name === 'web_search' && mixedBudget.searchReserveMicroUsd > 0);
+    // v60.19 (external audit, AI 도구·복구): a forced search was satisfied by a data call alone and the next request was
+    // auto, so an answer the reader asked to be searched ended with no search. While a forced search has not run, the
+    // follow-up offers the search alone (still forced); once one ran, the rounds go on as before.
+    const fakeRun = async (calls, { used }) => ({ outputs: calls.map((c) => ({ type: 'tool_result', tool_use_id: c.id, content: 'AAPL 종가 자료' })), results: [], used: used + calls.length });
+    const functionOnly = assistantTurn([{ type: 'thinking', thinking: '', signature: 'sig' }, call('trend', { symbol: 'AAPL' }, 'c1')]);
+    const searchedTurn = (extra = [], stop = 'tool_use') => ({ ...assistantTurn([{ type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: { query: 'AAPL' } }, { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: [] }, ...extra]), stop_reason: stop, usage: { input_tokens: 1, output_tokens: 1, server_tool_use: { web_search_requests: 1 } } });
     const owed = loop.createToolSession(attached, {}, { run: fakeRun });
-    owed.beginRound(); owed.observe(functionOnly);
-    const owedAgain = await owed.advance('end_turn');
+    const owedAgain = await owed.advance(functionOnly);
     let owedBudget = null, owedError = '';
-    try { owedBudget = prepareOpenAiBudget(owed.body, { AI_WEB_SEARCH_ENABLED: 'true', AI_MAX_OUTPUT_TOKENS: '16384' }); } catch (error) { owedError = error.message; }
-    check(`v60.19 a required search not yet run makes the follow-up search-only and required (${owed.body.tool_choice}, ${owed.body.tools.map((tool) => tool.type).join('+')}) ${owedError}`,
-      owedAgain === true && owed.body.tool_choice === 'required' && owed.body.tools.length === 1 && owed.body.tools[0].type === 'web_search' && owed.body.max_tool_calls === 2
-        && owedBudget !== null && owedBudget.searchReserveMicroUsd > 0 && owed.body.input.some((item) => item.type === 'function_call_output'));
-    owed.beginRound(); owed.observe({ type: 'response.output_item.done', item: { type: 'web_search_call', status: 'completed' } });
-    owed.observe({ type: 'response.completed', response: { output: [{ type: 'web_search_call' }, { type: 'message' }] } });
-    check('v60.19 the search-only follow-up is the last request once its search ran', (await owed.advance('end_turn')) === false && owed.searched === true);
+    try { owedBudget = prepareAiBudget(owed.body, searchEnv); } catch (error) { owedError = error.message; }
+    check(`v60.19 a forced search not yet run makes the follow-up search-only and forced (${JSON.stringify(owed.body.tool_choice)}, ${owed.body.tools.map((tool) => tool.type || tool.name).join('+')}) ${owedError}`,
+      owedAgain === true && owed.body.tool_choice.type === 'tool' && owed.body.tools.length === 1 && isSearch(owed.body.tools[0]) && owed.body.tools[0].max_uses === 2
+        && owedBudget !== null && owedBudget.searchReserveMicroUsd > 0 && owed.body.messages.at(-1).content.some((block) => block.type === 'tool_result'));
+    check('the search-only follow-up changes the tool list, so it replays no thinking and turns thinking off',
+      owed.body.thinking.type === 'disabled' && !owed.body.messages.some((m) => m.role === 'assistant' && Array.isArray(m.content) && m.content.some((b) => b.type === 'thinking')));
+    check('v60.19 the search-only follow-up is the last request once its search ran', (await owed.advance(searchedTurn([{ type: 'text', text: '답' }], 'end_turn'))) === false && owed.searched === true);
     const searchedFirst = loop.createToolSession(attached, {}, { run: fakeRun });
-    searchedFirst.beginRound();
-    searchedFirst.observe({ type: 'response.completed', response: { output: [{ type: 'web_search_call' }, ...functionOnly.response.output] } });
-    await searchedFirst.advance('end_turn');
-    check('v60.19 a first response that searched and called a function continues with search and the functions (auto)',
-      searchedFirst.body.tool_choice === 'auto' && searchedFirst.body.tools[0].type === 'web_search' && searchedFirst.body.tools.slice(1).length > 0 && searchedFirst.body.tools.slice(1).every((tool) => tool.type === 'function'));
-    const optional = loop.createToolSession({ ...attached, tool_choice: 'auto' }, {}, { run: fakeRun });
-    optional.beginRound(); optional.observe(functionOnly);
-    await optional.advance('end_turn');
-    check('v60.19 an optional search (auto) is never forced', optional.body.tool_choice === 'auto' && optional.body.tools.some((tool) => tool.type === 'function'));
-    const cut = loop.createToolSession({ ...attached, tool_choice: 'auto', reasoning: { effort: 'medium' } }, {}, { run: fakeRun });
-    check('v60.42 a response cut before any text is asked once more with brief reasoning and no tool calls',
-      cut.rewriteEmpty('end_turn', '') === false && cut.rewriteEmpty('incomplete', '본문') === false && cut.rewriteEmpty('incomplete', '') === true
-      && cut.body.reasoning.effort === 'low' && cut.body.tool_choice === 'none' && cut.keySuffix() === ':w1' && cut.rewriteEmpty('incomplete', '') === false);
+    await searchedFirst.advance(searchedTurn([call('trend', { symbol: 'AAPL' }, 'c1')]));
+    check('v60.19 a first response that searched and called a tool continues with search and the tools (auto)',
+      searchedFirst.body.tool_choice.type === 'auto' && isSearch(searchedFirst.body.tools[0]) && searchedFirst.body.tools.slice(1).length > 0 && searchedFirst.body.tools.slice(1).every((tool) => !('type' in tool))
+        && searchedFirst.body.thinking.type === 'disabled');
+    check('a forced search never rides with thinking: the first request and the plain fallback both send thinking disabled',
+      loop.createToolSession(attached, {}, { run: fakeRun }).body.thinking.type === 'disabled' && attached.thinking.type === 'disabled'
+        && loop.createToolSession({ ...attached, tool_choice: { type: 'auto' }, thinking: { type: 'adaptive' } }, {}, { run: fakeRun }).body.thinking.type === 'adaptive');
+    const optional = loop.createToolSession({ ...attached, tool_choice: { type: 'auto' } }, {}, { run: fakeRun });
+    await optional.advance(functionOnly);
+    check('v60.19 an optional search (auto) is never forced', optional.body.tool_choice.type === 'auto' && optional.body.tools.some((tool) => !('type' in tool)));
+    const cut = loop.createToolSession({ ...attached, tool_choice: { type: 'auto' }, output_config: { effort: 'medium' } }, {}, { run: fakeRun });
+    check('v60.42 a response cut before any text is asked once more at low effort and no tool calls',
+      cut.rewriteEmpty('end_turn', '') === false && cut.rewriteEmpty('max_tokens', '본문') === false && cut.rewriteEmpty('max_tokens', '') === true
+      && cut.body.output_config.effort === 'low' && cut.body.tool_choice.type === 'none' && cut.keySuffix() === ':w1' && cut.rewriteEmpty('pause_turn', '') === false);
     if (process.env.AIO_BUDGET_NUMBERS && mixedBudget) {
-      const searchOnly = prepareOpenAiBudget(attached, { AI_WEB_SEARCH_ENABLED: 'true', AI_MAX_OUTPUT_TOKENS: '16384' });
-      const { tools: _t, max_tool_calls: _m, ...plain } = first;
-      const functionsOnly = prepareOpenAiBudget({ ...plain, tools: first.tools.slice(1), tool_choice: 'auto' }, { AI_MAX_OUTPUT_TOKENS: '16384' });
-      console.log(JSON.stringify({ promptChars: searchedAsk.prompt.length, context: searchedAsk.searchContext, searchOnly: searchOnly.reservationMicroUsd, functionsOnly: functionsOnly.reservationMicroUsd, mixed: mixedBudget.reservationMicroUsd, mixedInputUpperBound: mixedBudget.inputTokenUpperBound, mixedBilledInput: mixedBudget.billedInputTokenUpperBound, longContext: mixedBudget.longContextPricing }));
+      const searchOnly = prepareAiBudget(attached, searchEnv);
+      const { tools: _t, ...plain } = first;
+      const functionsOnly = prepareAiBudget({ ...plain, tools: first.tools.slice(1), tool_choice: { type: 'auto' } }, { AI_MAX_OUTPUT_TOKENS: '16384' });
+      console.log(JSON.stringify({ promptChars: searchedAsk.prompt.length, searchOnly: searchOnly.reservationMicroUsd, functionsOnly: functionsOnly.reservationMicroUsd, mixed: mixedBudget.reservationMicroUsd, mixedInputUpperBound: mixedBudget.inputTokenUpperBound, mixedBilledInput: mixedBudget.billedInputTokenUpperBound, longContext: mixedBudget.longContextPricing }));
     }
   }
 }
@@ -2144,9 +2155,10 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   check('v60.02 no elapsed time before 5 s', p.snapshot().label === '질문에 맞는 자료를 고르는 중');
   t += 7100;
   check(`v60.02 elapsed time joins the line after 5 s (${p.snapshot().label})`, p.snapshot().label === '질문에 맞는 자료를 고르는 중 · 12초' && p.snapshot().slow === false && p.snapshot().note === '');
-  check('v60.02 a medium-effort request is thinking, a required search is searching, an optional search with no reasoning keeps the stage',
-    rp.stageForRequest({ reasoning: { effort: 'medium' } }) === 'thinking' && rp.stageForRequest({ reasoning: { effort: 'low' }, tools: [{ type: 'web_search' }], tool_choice: 'required' }) === 'searching'
-    && rp.stageForRequest({ reasoning: { effort: 'low' }, tools: [{ type: 'web_search' }], tool_choice: 'auto' }) === 'thinking' && rp.stageForRequest({ reasoning: { effort: 'none' } }) === null);
+  const webSearchTool = { type: 'web_search_20250305', name: 'web_search', max_uses: 2 };
+  check('v60.02 a thinking request is thinking, a forced search is searching, a request without thinking keeps the stage',
+    rp.stageForRequest({ thinking: { type: 'adaptive' }, output_config: { effort: 'medium' } }) === 'thinking' && rp.stageForRequest({ thinking: { type: 'adaptive' }, tools: [webSearchTool], tool_choice: { type: 'tool', name: 'web_search' } }) === 'searching'
+    && rp.stageForRequest({ thinking: { type: 'adaptive' }, tools: [webSearchTool], tool_choice: { type: 'auto' } }) === 'thinking' && rp.stageForRequest({ thinking: { type: 'disabled' } }) === null);
   p.stage('tools', '자료를 더 찾는 중: NVDA 주가 추이, VIX');
   check(`v60.02 the tools stage shows the tool loop's labels (${p.snapshot().base})`, p.snapshot().base === '자료를 더 찾는 중: NVDA 주가 추이, VIX');
   p.stage('tools', 'NVDA 재무');
@@ -2164,7 +2176,7 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   check(`v60.02 elapsed past a minute reads in minutes (${p.snapshot().label})`, p.snapshot().label.endsWith('· 1분 5초'));
   const q = rp.createRunProgress({ now: () => t });
   const hook = rp.progressHook(q, { settle: () => 'painted' });
-  hook('sent', { body: { reasoning: { effort: 'medium' } }, quietMs: 90_000 });
+  hook('sent', { body: { thinking: { type: 'adaptive' }, output_config: { effort: 'medium' } }, quietMs: 90_000 });
   t += 53_999;
   check('v60.02 no stall note before 60 % of the chunk timeout', q.snapshot().stalled === false);
   t += 1;

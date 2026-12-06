@@ -21,10 +21,11 @@ import { CliArgsError, parseCliArgs } from './lib/cli-args.mjs';
 import { closeAll, freePort, startLocalServer } from './lib/browser-gate.mjs';
 import { REPORT_SCHEMA, SET_PATH, coverage, loadEvalData, resolveQuestions, scoreAnswer, validateSet } from './lib/ai-chat-eval.mjs';
 import { latestCompletedUsSession } from '../src/domain/market/session/market-calendar.js';
+import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const USAGE = 'usage: node scripts/ai-chat-eval.mjs [--base <url> | --port <n>] [--dry] [--ids a,b] [--task 1-5|id] [--situation id] [--limit n] [--gap s] [--out dir] [--headed] | --shapes [--live answers.json]';
-const WORKER_LIMIT_PER_MIN = 20; // OPENAI_RATE_LIMIT in cloudflare-worker-proxy.js
+const WORKER_LIMIT_PER_MIN = 20; // AI_RATE_LIMIT in cloudflare-worker-proxy.js
 const REQUESTS_PER_QUESTION = 3;
 const POLL_MS = 250;
 
@@ -188,11 +189,11 @@ async function askItem(browser, q, state) {
   let modelRequests = 0;
   context.on('request', (req) => {
     const url = new URL(req.url());
-    if (url.host === workerHost && /\/openai\b/.test(url.pathname) && req.method() === 'POST') { modelRequests += 1; state.requestTimes.push(Date.now()); }
+    if (url.host === workerHost && url.pathname.endsWith(AI_ROUTE_PATH) && req.method() === 'POST') { modelRequests += 1; state.requestTimes.push(Date.now()); }
   });
   context.on('response', (res) => {
     const url = new URL(res.url());
-    if (url.host === workerHost && /\/openai\b/.test(url.pathname) && res.status() === 429) state.rateLimited = true;
+    if (url.host === workerHost && url.pathname.endsWith(AI_ROUTE_PATH) && res.status() === 429) state.rateLimited = true;
   });
   context.on('weberror', (e) => pageErrors.push(String(e.error()?.message || e.error()).slice(0, 300)));
   try {

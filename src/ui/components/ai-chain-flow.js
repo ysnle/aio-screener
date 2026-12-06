@@ -81,7 +81,7 @@ function column(doc, title, nodes) {
 }
 
 function layerBars(doc, flow, session) {
-  const scale = Math.max(...flow.groups.map((group) => Math.abs(group.ret1m || 0)), 1);
+  const scale = Math.max(...flow.groups.map((group) => Number.isFinite(group.ret1m) ? Math.abs(group.ret1m) : 0), 1);
   const chart = el(doc, 'ul', null, 'ai-chain__bars');
   chart.setAttribute('aria-label', `층별 한 달 중앙값, ${monthDay(session)} 종가 기준`);
   // The two number columns are named above them: the month the bar draws, then the session's own day.

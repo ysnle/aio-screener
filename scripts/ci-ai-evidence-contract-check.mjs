@@ -42,8 +42,8 @@ const fx = buildChatMacroLines({ ctxId: 'fxbond', root: { _liveData: { 'DX-Y.NYB
 assert.ok(fx.some((l) => l.includes('99.50') && l.includes('스냅샷 참고')) && !fx.some((l) => l.includes('120')), `v59.87 DXY fallback is the labelled snapshot, not the raw live quote: ${fx.join()}`);
 // One browser–Worker contract: the Worker's model and the chat's trim target come from it; the published config agrees.
 const contract = await import('../src/domain/ai/worker-contract.js');
-const budget = await import('../worker/openai-budget.mjs');
-assert.equal(budget.OPENAI_MODEL, contract.AI_MODEL, 'v59.87 the Worker serves the contract model');
+const budget = await import('../worker/ai-budget.mjs');
+assert.ok(budget.isApprovedAiModel(contract.AI_MODEL) && !budget.isApprovedAiModel('gpt-6-luna'), 'v59.87 the Worker serves the contract model');
 assert.ok(contract.AI_CLIENT_BODY_TARGET_BYTES < contract.AI_REQUEST_MAX_BYTES, 'v59.87 the chat trims under the Worker limit');
 assert.equal(JSON.parse(read('public-config.json')).ai?.model, contract.AI_MODEL, 'v59.87 public-config.json names the contract model');
 // One AI policy folder; the retriever has no fetch of its own even when a global fetch exists.
@@ -636,7 +636,8 @@ assert.equal(formatSecResearchEvidence({...facts,filedAt:null}),'','P1607 missin
 assert.equal(formatSecResearchEvidence({...facts,availableAt:'invalid'}),'','P1607 invalid availability cannot fall back to a valid filing');
 assert.equal(formatSecResearchEvidence({...facts,acceptedAt:'2099-01-01'}),'','P1607 future acceptance is held despite a past filing');
 assert.match(formatSecResearchEvidence(facts),/매출: 123 \(USD\)/,'P1607 SEC USD amounts retain their actual unit');
-const connection = {schemaVersion:'aio-worker-health.v1',ai:{ready:true,provider:'openai',model:'gpt-6-luna',appTokenRequired:true,appTokenAccepted:false}};
+const { AI_PROVIDER, AI_MODEL } = await import('../src/domain/ai/worker-contract.js');
+const connection = {schemaVersion:'aio-worker-health.v1',ai:{ready:true,provider:AI_PROVIDER,model:AI_MODEL,appTokenRequired:true,appTokenAccepted:false}};
 assert.equal(describeSharedConnection(connection).ok,false,'P1607 ready server with denied caller must hold');
 assert.equal(describeSharedConnection({...connection,ai:{...connection.ai,appTokenAccepted:true}}).ok,true,'P1607 accepted caller can use a ready server');
 assert.equal(describeSharedConnection({ai:{ready:true}}).ok,false,'P1607 malformed health cannot certify a route');

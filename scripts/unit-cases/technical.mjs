@@ -118,13 +118,14 @@ export default async function run({ load, fail }) {
 
   // 9. One overextension rule (definitions.js overextension): 과열 at 4× for a stock and 6× for an index (source
   // 1996636957129281701), a band under the line that is not 기준선 부근, and every surface reading the same object.
-  const { overextension, isIndexSymbol } = await load('src/domain/technical/overextension.js');
+  const { overextension } = await load('src/domain/technical/overextension.js');
+  const { chartSubjectOf } = await load('src/domain/technical/chart-subject.js');
   const { extensionBand } = await load('src/domain/technical/bands.js');
   ok(overextension(4, { subject: 'stock' }).hot && !overextension(3.9).hot && overextension(4).word === '과열', 'v60.72 a stock is 과열 from 4× its daily range over the 50-day line');
   ok(!overextension(5, { subject: 'index' }).hot && overextension(5, { subject: 'index' }).word === '확장' && overextension(6, { subject: 'index' }).hot, 'v60.72 an index is 과열 from 6×; at 5× it is only 확장');
   ok(overextension(-3).state === 'below' && overextension(-3).word === '50일선 아래' && extensionBand(-3) === 'below' && overextension(null) === null,
     'v60.72 a close three ranges under the line is 50일선 아래, not 기준선 부근 (the index card said 부근)');
-  ok(isIndexSymbol('SPY') && isIndexSymbol('^GSPC') && !isIndexSymbol('NVDA'), 'v60.72 the index funds and ^ tickers read the index line');
+  ok(chartSubjectOf('SPY') === 'index' && chartSubjectOf('^GSPC') === 'index' && chartSubjectOf('NVDA') === 'stock', 'v60.72 the index funds and ^ tickers read the index line');
   const hotBars = Array.from({ length: 260 }, (_, i) => {
     const close = i < 230 ? 100 : 100 * 1.012 ** (i - 229);
     return { time: new Date(Date.parse('2025-06-02T12:00:00Z') + i * 86400000).toISOString().slice(0, 10), open: close * 0.997, high: close * 1.004, low: close * 0.996, close, volume: 1e6 };
@@ -139,6 +140,80 @@ export default async function run({ load, fail }) {
   ok(hotFacts.extension.extended === hotChart.overextension.hot && breakoutChecklist(hotChart, { facts: hotFacts }).items.find((item) => item.id === 'extension').met === false, 'v60.72 the checklist reads the same 과열');
   const hotCard = barsChartReading({ bars: hotBars, field: 'spx', label: 'S&P 500', symbol: 'SPY', history: [] });
   ok(hotCard.overextension?.subject === 'index' && rowOf(hotCard, 'place', '50일선 대비 변동폭 배수')?.includes(hotCard.overextension.word), `v60.72 the index card's 자리 note is the same word: ${rowOf(hotCard, 'place', '50일선 대비 변동폭 배수')}`);
+
+  // 9b. The chart subject comes from the instrument table (chart-subject.js): a currency, commodity or coin is not a stock,
+  // reads no setup, template, pivot or relative strength, and keeps the readings any price series has. Old code read
+  // KRW=X, CL=F, GC=F and BTC-USD as stocks (isIndexSymbol knew only ^ tickers and five funds) and measured them
+  // against the S&P 500.
+  const { benchmarkFieldFor, chartReading, chartConclusion, STOCK_PATTERN_EVIDENCE } = await load('src/domain/technical/chart-analysis.js');
+  const kinds = { 'KRW=X': 'fx', 'CL=F': 'commodity', 'GC=F': 'commodity', 'BTC-USD': 'crypto', '^TNX': 'rate', '^VIX': 'index', '^GSPC': 'index', NVDA: 'stock', GOLD: 'stock', WTI: 'stock' };
+  const wrongKinds = Object.entries(kinds).filter(([sym, kind]) => chartSubjectOf(sym) !== kind).map(([sym]) => `${sym}=${chartSubjectOf(sym)}`);
+  ok(!wrongKinds.length, `B1 the chart subject is the instrument table's kind by symbol (GOLD, WTI stay listed companies): ${wrongKinds}`);
+  ok(['KRW=X', 'CL=F', 'GC=F', 'BTC-USD'].every((sym) => benchmarkFieldFor(sym) === null) && benchmarkFieldFor('NVDA') === 'spx' && benchmarkFieldFor('^IXIC') === 'spx',
+    'B1 a currency, commodity or coin is not measured against the S&P 500; a stock and an index still are');
+  const stockWords = /셋업|피벗|템플릿|돌파|종목|변동성 수축|상대강도/;
+  for (const sym of ['KRW=X', 'CL=F', 'GC=F', 'BTC-USD']) {
+    const read = analyzeChart(bars, { subject: chartSubjectOf(sym) });
+    const reading = chartReading(read);
+    const said = [read.stateLabel, reading.headline, reading.state, reading.why, reading.flip].filter(Boolean).join(' / ');
+    const leaked = read.evidence.filter(([label]) => STOCK_PATTERN_EVIDENCE.includes(label) || /상대강도|대비 6개월/.test(label)).map(([label]) => label);
+    ok(read.available && !leaked.length && !read.templateChecks.length && read.templatePass === null && read.pivot == null && ['downtrend', 'none'].includes(read.state),
+      `B1 ${sym} reads no setup, template, pivot or relative strength: ${read.state} ${leaked}`);
+    ok(!stockWords.test(said) && /추세/.test(read.stateLabel) && /^지금은 /.test(reading.headline), `B1 ${sym}'s reading has no stock words: ${said}`);
+    ok(['일봉 이동평균', '주봉 추세 (10·30주)', '50일선 대비 일평균 변동폭 배수', `${read.rangeLabel} 장중 고점 대비`].every((label) => read.evidence.some(([name]) => name === label)),
+      `B1 ${sym} keeps the trend, moving-average, distance and range rows`);
+  }
+  ok(overextension(6, { subject: 'fx' }).hot && !overextension(5, { subject: 'commodity' }).hot && overextension(6, { subject: 'crypto' }).hotAt === 6,
+    'B1 a currency, commodity or coin reads the index 과열 line (6×), not the stock line (4×)');
+  const fxHot = analyzeChart(hotBars, { subject: 'fx' });
+  ok(!fxHot.evidence.some(([, value]) => /종목 \d배 이상/.test(value)), `B1 a currency's 과열 note names no 종목: ${fxHot.evidence.find(([label]) => label.startsWith('50일선 대비'))?.[1]}`);
+  // B2. An index is not a stock either (subjectReads): no template, contractions, pivot, setup state or past-signal row;
+  // it keeps trend, averages, distance, range and stage. Strength against the S&P 500 stays for another index (^IXIC)
+  // and is gone for the S&P 500 itself (^GSPC, SPY), where it compared the index with itself. Old code read ^GSPC, ^IXIC
+  // and SPY with the stock's template, VCP, pivot and setup words on the chart screen while the chat dropped them.
+  const { subjectReads } = await load('src/domain/technical/chart-subject.js');
+  const { chartLevelMap } = await load('src/domain/technical/chart-coach-read.js');
+  const { PATTERN_LEVEL_KINDS } = await load('src/domain/technical/price-levels.js');
+  const { technicalBlock } = await load('src/ai/context/technical-lines.js');
+  const benchHistory = bars.map((bar, i) => ({ date: bar.time, spx: 100 + i * 0.1 }));
+  const benchFor = (sym) => (benchmarkFieldFor(sym) ? benchHistory.map((row) => ({ date: row.date, value: row.spx })) : []);
+  const readOf = (sym) => analyzeChart(bars, { subject: chartSubjectOf(sym), benchmark: benchFor(sym), benchmarkLabel: 'S&P 500' });
+  const stockRead = readOf('NVDA');
+  ok(subjectReads('stock').setup && !subjectReads('index').setup && subjectReads('index').relative && !subjectReads('fx').relative, 'B2 one predicate: only a stock takes the setup readings; an index keeps relative strength, a price series does not');
+  ok(['^GSPC', 'SPY', '^VIX', '^KS11'].every((sym) => benchmarkFieldFor(sym) === null) && benchmarkFieldFor('^IXIC') === 'spx' && benchmarkFieldFor('QQQ') === 'spx', 'B2 the S&P 500 and its fund are not measured against themselves; the Nasdaq is');
+  const indexWords = /셋업|피벗|템플릿|돌파|종목|변동성 수축|VCP/;
+  for (const sym of ['^GSPC', '^IXIC', 'SPY']) {
+    const read = readOf(sym);
+    const reading = chartReading(read);
+    const said = [read.stateLabel, reading.headline, reading.state, reading.why, reading.flip].filter(Boolean).join(' / ');
+    const rows = read.evidence.map(([label]) => label);
+    const leaked = rows.filter((label) => STOCK_PATTERN_EVIDENCE.includes(label));
+    const levelKinds = chartLevelMap(read).above.concat(chartLevelMap(read).below).flatMap((level) => level.kinds).filter((kind) => PATTERN_LEVEL_KINDS.includes(kind));
+    ok(read.subject === 'index' && read.available && !leaked.length && !read.templateChecks.length && read.templatePass === null && read.pivot == null && !read.vcp.contractions.length && ['downtrend', 'none'].includes(read.state) && !levelKinds.length,
+      `B2 ${sym} reads no template, contractions, pivot or pattern level: ${read.state} ${leaked} ${levelKinds}`);
+    ok(!indexWords.test(said) && /추세/.test(read.stateLabel) && /^지금은 /.test(reading.headline) && reading.state === null, `B2 ${sym}'s reading has no stock words: ${said}`);
+    ok(['일봉 이동평균', '주봉 추세 (10·30주)', 'Weinstein 단계 (30주선)', '50일선 대비 일평균 변동폭 배수', `${read.rangeLabel} 장중 고점 대비`].every((label) => rows.includes(label)),
+      `B2 ${sym} keeps the trend, moving-average, stage, distance and range rows`);
+    const flippedUp = chartConclusion({ ...read, state: 'none', longTrendUp: true }), flippedFlat = chartConclusion({ ...read, state: 'none', longTrendUp: false });
+    ok(flippedUp !== flippedFlat && chartConclusion({ ...read, state: 'none', longTrendUp: true, templatePass: 0 }) === flippedUp, `B2 ${sym}'s trend head reads the line order, not a template count`);
+    const strength = rows.filter((label) => /상대강도|대비 6개월/.test(label));
+    if (sym === '^IXIC') {
+      ok(strength.join() === 'S&P 500 대비 6개월,상대강도선 (지수 ÷ S&P 500)' && read.rs != null && /S&P 500보다/.test(reading.why) && /\(지수 /.test(read.evidence.find(([label]) => label === 'S&P 500 대비 6개월')[1]),
+        `B2 the Nasdaq keeps its six-month gap and strength line against the S&P 500, named as an index: ${strength} / ${reading.why}`);
+    } else ok(!strength.length && read.rs == null && !/S&P 500보다/.test(reading.why), `B2 ${sym} is not measured against itself: ${strength}`);
+  }
+  // The chat says the same: an index fund is read like the index (trend, no setup lines), the Nasdaq carries the same
+  // strength rows the screen shows.
+  const spyChat = technicalBlock({ symbol: 'SPY', bars, history: benchHistory, setup: true });
+  const ixicChat = technicalBlock({ symbol: '^IXIC', bars, history: benchHistory, setup: false });
+  ok(spyChat.includes('추세 읽기') && !/셋업 읽기|돌파 전 점검표|미너비니|변동성 수축|피벗|S&P 500 대비 6개월/.test(spyChat), `B2 the chat reads SPY as an index: ${spyChat.split('\n').slice(1, 4).join(' / ')}`);
+  ok(ixicChat.includes('S&P 500 대비 6개월') && ixicChat.includes('상대강도선 (지수 ÷ S&P 500)') && !/미너비니|변동성 수축|피벗/.test(ixicChat), 'B2 the chat carries the Nasdaq strength rows the screen shows');
+  // Control: a stock is unchanged.
+  ok(stockRead.subject === 'stock' && stockRead.templateChecks.length === 8 && stockRead.templatePass != null && STOCK_PATTERN_EVIDENCE.filter((label) => label !== '마지막 수축 저점' || stockRead.vcp.contractions.length).every((label) => stockRead.evidence.some(([name]) => name === label))
+    && stockRead.evidence.some(([label]) => label === '상대강도선 (종목 ÷ 지수)') && /\(종목 /.test(stockRead.evidence.find(([label]) => label === 'S&P 500 대비 6개월')[1]) && !/추세$/.test(stockRead.stateLabel),
+    `B2 a stock keeps its template, pattern rows, strength rows and setup state word: ${stockRead.stateLabel}`);
+  const stockFlip = (patch) => chartConclusion({ ...stockRead, state: 'none', ...patch });
+  ok(stockFlip({ templatePass: 0 }) !== stockFlip({ templatePass: 8 }) && stockFlip({ templatePass: 8, longTrendUp: false }) === stockFlip({ templatePass: 8, longTrendUp: true }), 'B2 a stock\'s trend head still reads the template');
 
   // 10. Weekly and monthly chart bars: the open period is drawn, not read (P2777's class beyond weeklyCloses).
   const { completedPeriodBars } = await load('src/data/chart-period-bars.js');

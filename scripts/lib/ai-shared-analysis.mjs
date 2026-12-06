@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { HEADLINE_GLOSSARY_PAIRS } from '../../src/domain/briefing/headline-terms.js';
-import { extractCompletedResponseText, sharedAiUsage } from '../../src/domain/ai/responses-payload.js'; // one reading for the producers and the browser
+import { AI_MODEL, AI_ROUTE_PATH } from '../../src/domain/ai/worker-contract.js';
+import { extractMessageText, sharedAiUsage } from '../../src/domain/ai/messages-payload.js'; // one reading for the producers and the browser
 
 // The free Workers AI path gets the same market glossary as the shared-model prompt.
 const HEADLINE_TRANSLATE_GLOSSARY = HEADLINE_GLOSSARY_PAIRS.map(([en, ko]) => `${en} → ${ko}`).join(', ');
 
-export const SHARED_AI_MODEL = 'gpt-6-luna';
+export const SHARED_AI_MODEL = AI_MODEL;
 
 // Actions carries only a Worker credential. The provider key never leaves the Worker.
 export function resolveSharedAiConfig(env = process.env) {
@@ -14,32 +15,34 @@ export function resolveSharedAiConfig(env = process.env) {
   try {
     const url = new URL(env.AI_PROXY_URL || '');
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
-    url.pathname = url.pathname.replace(/\/$/, '') + '/openai';
-    return { url: url.href, token };
+    const base = url.pathname.replace(/\/$/, '');
+    url.pathname = base + AI_ROUTE_PATH;
+    const translateUrl = new URL(url.href);
+    translateUrl.pathname = `${base}/workers-ai/translate`;
+    return { url: url.href, translateUrl: translateUrl.href, token };
   } catch { return null; }
 }
 
-export { extractCompletedResponseText, sharedAiUsage };
+export { extractMessageText, sharedAiUsage };
 
 // ---- request profiles ---------------------------------------------------------------------------------------------
-// v59.59 (AI lane refactor): every producer request to the shared Worker is one of three shapes. The token ceilings and
-// reasoning effort used to be literals at each call site (requestSharedAnalysis, the event-brief jsonBody, the search
-// builder), so the cost bound of a lane could only be read by opening its file. They live here once; a lane names
-// its profile and the purpose its request is logged under.
+// Every producer request to the shared Worker is one of four shapes (Claude Messages API through the Worker's /ai route;
+// admission: worker/ai-budget.mjs). The token ceiling and the effort of a lane live here once; a lane names its profile
+// and the purpose its request is logged under. Thinking is adaptive on every lane and its tokens count inside max_tokens,
+// so each ceiling leaves room for it beside the answer.
 export const SHARED_AI_PROFILES = Object.freeze({
   // Plain Korean prose checked by a deterministic validator afterwards (market reading, translation fallback, slot summary).
-  // Low reasoning and room for it (reasoning tokens count inside the ceiling): replays of 27 production inputs
-  // (ai-effort-experiment, 2026-11-11/12) passed the validator 16 of 19 times at low against 13 of 19 with reasoning
-  // off, for about 230 more output tokens and one more second per call; medium added errors and minutes, no passes.
+  // Low effort with room to think: replays of 27 production inputs (ai-effort-experiment, 2026-11-11/12) passed the
+  // validator more often with brief reasoning than without, and medium added errors and minutes, no passes.
   analysis: Object.freeze({ maxOutputTokens: 4000, effort: 'low' }),
   // A JSON-schema answer over a fetched primary source (earnings release, FOMC statement, press-conference transcript).
   structured: Object.freeze({ maxOutputTokens: 2500, effort: 'low' }),
-  // One bounded hosted search on an official/report domain list (Worker admission: worker/openai-budget.mjs).
-  search: Object.freeze({ maxOutputTokens: 1200, effort: 'low', maxToolCalls: 1 }),
-  // One round of a bounded tool loop: hosted search beside data functions, a JSON-schema answer when the model stops
-  // calling. Each round is its own reserved request (worker/openai-budget.mjs admits one web_search tool, at most 12
-  // functions and function_call/function_call_output input items); the round, call and request caps are the caller's.
-  investigation: Object.freeze({ maxOutputTokens: 4000, effort: 'low', maxToolCalls: 2 })
+  // One bounded hosted search on an official/report domain list.
+  search: Object.freeze({ maxOutputTokens: 1200, effort: 'low', maxUses: 1 }),
+  // One round of a bounded tool loop: hosted search beside data tools, a JSON-schema answer when the model stops
+  // calling. Each round is its own reserved request (the Worker admits one web_search tool and at most 12 custom tools);
+  // the round, call and request caps are the caller's.
+  investigation: Object.freeze({ maxOutputTokens: 4000, effort: 'low', maxUses: 2 })
 });
 
 // Every purpose prefix a producer logs (the X-AIO-Idempotency-Key label and meta.aiUsage / brief.ai rows), with its
@@ -48,9 +51,8 @@ export const SHARED_AI_PURPOSES = Object.freeze({
   'market-analysis': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs' },
   'headline-translation': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs' },
   'slot-summary': { profile: 'analysis', owner: 'scripts/lib/market-timeline.mjs' },
-  // One 130–230 character paragraph per screen. The ceiling keeps the analysis profile's low reasoning room
-  // (about 230 more output tokens than reasoning off, ai-effort-experiment) over a ~300-token answer, and lowers the
-  // Worker's per-request reservation (max_output_tokens x output price) to match.
+  // One 130–230 character paragraph per screen. The ceiling keeps the analysis profile's room to think over a
+  // ~300-token answer, and lowers the Worker's per-request reservation (max_tokens x output price) to match.
   'screen-reading': { profile: 'analysis', owner: 'scripts/producer/screen-readings.mjs', maxOutputTokens: 1500 },
   'market-investigation': { profile: 'investigation', owner: 'scripts/producer/market-investigation.mjs' },
   'event-brief-earnings': { profile: 'structured', owner: 'scripts/fetch-event-briefs.mjs' },
@@ -67,68 +69,123 @@ export function sharedAiPurpose(purpose) {
   return key ? { key, ...SHARED_AI_PURPOSES[key] } : null;
 }
 
-const jsonSchemaFormat = (schemaName, schema) => {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(schemaName || '')) || !schema || typeof schema !== 'object') throw new Error('json schema required');
-  return { format: { type: 'json_schema', name: schemaName, schema, strict: true } };
+// ---- the schema that is sent ----------------------------------------------------------------------------------------
+// The Claude API refuses an output schema (or a strict tool's input schema) that uses keywords it cannot enforce, and
+// requires additionalProperties:false on every object. The producer's schema stays the reference its validator reads;
+// this is the copy that is sent. `dropped` names every keyword taken out (path:keyword) so a check can require that
+// whatever was dropped is still validated in code after parsing; `added` names each object that was closed here.
+const NUMBER_LIMITS = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'];
+const STRING_LIMITS = ['minLength', 'maxLength', 'pattern', 'format'];
+const ARRAY_LIMITS = ['maxItems', 'uniqueItems'];
+// The string formats the API enforces; any other format is dropped.
+const SUPPORTED_FORMATS = new Set(['date-time', 'time', 'date', 'duration', 'email', 'hostname', 'uri', 'ipv4', 'ipv6', 'uuid']);
+export function sanitizeOutputSchema(schema) {
+  const dropped = [];
+  const added = [];
+  const walk = (node, path) => {
+    if (Array.isArray(node)) return node.map((item, index) => walk(item, `${path}[${index}]`));
+    if (!node || typeof node !== 'object') return node;
+    const out = {};
+    for (const [key, value] of Object.entries(node)) {
+      if (NUMBER_LIMITS.includes(key) || ARRAY_LIMITS.includes(key) || (key === 'minItems' && !(value === 0 || value === 1))
+        || (STRING_LIMITS.includes(key) && !(key === 'format' && SUPPORTED_FORMATS.has(value)))) { dropped.push(`${path}:${key}`); continue; }
+      if (key === 'properties' && value && typeof value === 'object') out.properties = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, walk(child, `${path}.${name}`)]));
+      else if (key === 'enum' || key === 'const' || key === 'required' || key === 'description' || key === 'default') out[key] = value;
+      else out[key] = walk(value, `${path}.${key}`);
+    }
+    const types = Array.isArray(out.type) ? out.type : [out.type];
+    if (types.includes('object') && out.additionalProperties !== false) { out.additionalProperties = false; added.push(path); }
+    // A nullable type written as a list becomes anyOf, the form the structured-output grammar documents. Same meaning.
+    if (Array.isArray(out.type)) {
+      const { type, description, enum: values, ...rest } = out;
+      const variant = (name) => name === 'null' ? { type: 'null' } : { type: name, ...rest, ...(values ? { enum: values.filter((value) => value !== null) } : {}) };
+      return { ...(description !== undefined ? { description } : {}), anyOf: type.map(variant) };
+    }
+    return out;
+  };
+  return { schema: walk(schema, '$'), dropped, added };
+}
+const outputFormat = (schema) => {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) throw new Error('json schema required');
+  return { type: 'json_schema', schema: sanitizeOutputSchema(schema).schema };
 };
 
-/** A text (or, with schemaName/schema, a JSON-schema) request body without tools. */
-export function buildSharedTextBody(prompt, { profile = 'analysis', maxOutputTokens, schemaName, schema } = {}) {
+// ---- request bodies -------------------------------------------------------------------------------------------------
+const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+const optionalSystem = (system) => (typeof system === 'string' && system.trim() ? { system } : {});
+
+/** A text (or, with `schema`, a JSON-schema) request body without tools. */
+export function buildSharedTextBody(prompt, { profile = 'analysis', maxOutputTokens, schema, system } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('prompt required');
   const base = SHARED_AI_PROFILES[profile];
-  if (!base || profile === 'search') throw new Error(`text profile required: ${profile}`);
-  return { model: SHARED_AI_MODEL, input: [{ role: 'user', content: prompt }],
-    max_output_tokens: maxOutputTokens || base.maxOutputTokens, reasoning: { effort: base.effort }, store: false, stream: false,
-    ...(schemaName || schema ? { text: jsonSchemaFormat(schemaName, schema) } : {}) };
+  if (!base || profile === 'search' || profile === 'investigation') throw new Error(`text profile required: ${profile}`);
+  return { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens || base.maxOutputTokens, ...optionalSystem(system), messages: [{ role: 'user', content: prompt }],
+    thinking: { type: 'adaptive' }, output_config: { effort: base.effort, ...(schema ? { format: outputFormat(schema) } : {}) }, stream: false };
 }
 
-// One bounded hosted-search request for the official-reference lane. The body mirrors the Worker
-// admission contract (worker/openai-budget.mjs): exactly one web_search tool, search_context_size 'low',
-// return_token_budget 'default', an explicit official allowed_domains filter, and at most two tool calls.
-// The answer is only a candidate; scripts/lib/web-reference-verify.mjs publishes nothing it cannot find on
-// the official page itself.
+// The system line of a searched request: today's date and which facts the search is for (Claude Haiku 5.5 does not know
+// what changed after its training, and at low effort it searches more reliably when told what to look up). No blanket
+// "always search" rule: the caller names the facts of this request.
+export function searchSystemPrompt(searchFor, { now = Date.now() } = {}) {
+  const facts = String(searchFor || '').trim();
+  return [`오늘은 ${kstDay(now)}(KST)이다.`, facts ? `다음은 학습 이후에 나왔거나 바뀌었을 수 있는 사실이라 허용된 도메인을 웹검색해 확인한다: ${facts}.` : '',
+    '검색 결과에서 확인하지 못한 내용은 지어내지 않는다.'].filter(Boolean).join(' ');
+}
+
 const SEARCH_DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/;
-export function buildSharedWebSearchBody(prompt, { allowedDomains, schemaName, schema, maxToolCalls = SHARED_AI_PROFILES.search.maxToolCalls, maxOutputTokens = SHARED_AI_PROFILES.search.maxOutputTokens } = {}) {
+const searchTool = (allowedDomains, maxUses) => ({ type: 'web_search_20250305', name: 'web_search', max_uses: maxUses, allowed_domains: [...allowedDomains] });
+
+// One bounded hosted-search request (official-reference lane, event-brief searches). The body mirrors the Worker
+// admission contract (worker/ai-budget.mjs): exactly one web_search tool with an explicit allowed_domains filter and at
+// most two searches. The model decides to search (tool_choice stays auto: a forced tool call cannot be combined with
+// thinking); the system line names today's date and the facts to look up. The answer is only a candidate:
+// scripts/lib/web-reference-verify.mjs publishes nothing it cannot find on the official page itself.
+export function buildSharedWebSearchBody(prompt, { allowedDomains, schema, searchFor, now = Date.now(), maxUses = SHARED_AI_PROFILES.search.maxUses, maxOutputTokens = SHARED_AI_PROFILES.search.maxOutputTokens } = {}) {
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('search prompt required');
   if (!Array.isArray(allowedDomains) || !allowedDomains.length || allowedDomains.length > 10
     || allowedDomains.some(domain => typeof domain !== 'string' || !SEARCH_DOMAIN.test(domain))) throw new Error('official allowed_domains required');
-  const text = jsonSchemaFormat(schemaName, schema);
-  if (![1, 2].includes(maxToolCalls)) throw new Error('max_tool_calls must be 1 or 2');
-  return { model: SHARED_AI_MODEL, input: [{ role: 'user', content: prompt }],
-    tools: [{ type: 'web_search', search_context_size: 'low', return_token_budget: 'default', filters: { allowed_domains: [...allowedDomains] } }],
-    tool_choice: 'required', max_tool_calls: maxToolCalls, max_output_tokens: maxOutputTokens,
-    reasoning: { effort: SHARED_AI_PROFILES.search.effort }, store: false, stream: false, text };
+  if (![1, 2].includes(maxUses)) throw new Error('max_uses must be 1 or 2');
+  return { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens, system: searchSystemPrompt(searchFor, { now }), messages: [{ role: 'user', content: prompt }],
+    tools: [searchTool(allowedDomains, maxUses)], thinking: { type: 'adaptive' },
+    output_config: { effort: SHARED_AI_PROFILES.search.effort, format: outputFormat(schema) }, stream: false };
 }
 
 /**
- * One round of the investigation loop: the conversation so far (`input`: messages, function calls and their outputs), the
- * data functions, one web_search tool on the report/official domain list and a JSON-schema answer. `final` turns the
- * tools off (tool_choice 'none') so the model must answer; search stays offered on every other round.
+ * One round of the investigation loop: the conversation so far (`messages`: user turns, the assistant turns replayed as
+ * returned and the tool results), the data tools, one web_search tool on the report/official domain list and a
+ * JSON-schema answer. `final` sets tool_choice none so the model must answer. `system` and the tool list must stay the
+ * same on every round of one investigation (a replayed thinking block is valid only then), so the round, the final round
+ * and the repair all use the same tools and change only tool_choice. Thinking stays adaptive: with a JSON format and the
+ * caller's own tools, thinking off may skip a needed tool call.
  */
-export function buildSharedInvestigationBody({ instructions, input, functions = [], allowedDomains, schemaName, schema, final = false, search = true } = {}) {
-  if (typeof instructions !== 'string' || !instructions.trim()) throw new Error('instructions required');
-  if (!Array.isArray(input) || !input.length || input.length > 64) throw new Error('bounded input required');
-  if (!Array.isArray(functions) || functions.length > 12) throw new Error('at most 12 functions with hosted search');
+export function buildSharedInvestigationBody({ system, messages, functions = [], allowedDomains, schema, final = false, search = true } = {}) {
+  if (typeof system !== 'string' || !system.trim()) throw new Error('system prompt required');
+  if (!Array.isArray(messages) || !messages.length || messages.length > 64) throw new Error('bounded messages required');
+  if (!Array.isArray(functions) || functions.length > 12) throw new Error('at most 12 tools with hosted search');
   if (search && (!Array.isArray(allowedDomains) || !allowedDomains.length || allowedDomains.length > 20
     || allowedDomains.some((domain) => typeof domain !== 'string' || !SEARCH_DOMAIN.test(domain)))) throw new Error('report allowed_domains required');
   const profile = SHARED_AI_PROFILES.investigation;
-  const tools = [...(search ? [{ type: 'web_search', search_context_size: 'low', return_token_budget: 'default', filters: { allowed_domains: [...allowedDomains] } }] : []),
-    ...functions.map((tool) => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true }))];
-  return { model: SHARED_AI_MODEL, instructions, input, ...(tools.length ? { tools, tool_choice: final ? 'none' : 'auto', parallel_tool_calls: true } : {}),
-    ...(search && tools.length ? { max_tool_calls: profile.maxToolCalls } : {}), max_output_tokens: profile.maxOutputTokens,
-    reasoning: { effort: profile.effort }, store: false, stream: false, text: jsonSchemaFormat(schemaName, schema) };
+  const tools = [...(search ? [searchTool(allowedDomains, profile.maxUses)] : []),
+    ...functions.map((tool) => ({ name: tool.name, description: tool.description, input_schema: sanitizeOutputSchema(tool.parameters).schema, strict: true }))];
+  return { model: SHARED_AI_MODEL, max_tokens: profile.maxOutputTokens, system, messages, ...(tools.length ? { tools, tool_choice: { type: final ? 'none' : 'auto' } } : {}),
+    thinking: { type: 'adaptive' }, output_config: { effort: profile.effort, format: outputFormat(schema) }, stream: false };
 }
 
-/** Token and search counts of one Responses payload (counts only; never model text). */
 // ---- transport -------------------------------------------------------------------------------------------------------
-// The one POST to the Worker's /openai route. requestSharedAnalysis, requestSharedWebSearch and the event-brief
-// producer each carried their own copy (headers, abort timer, idempotency key, error mapping); the event-brief copy keyed
-// requests by Date.now() and no run attempt. `purpose` labels the idempotency key so the Worker's request log tells the
+// The one POST to the Worker's /ai route. `purpose` labels the idempotency key so the Worker's request log tells the
 // lanes apart, and a fresh UUID per actual request prevents replaying a spent reservation.
-// Each client timeout waits a few seconds past the Worker's deadline for that kind of request (cloudflare-worker-proxy.js
-// openAiDeadlineMs: 60 s non-search, 120 s hosted search), so the Worker answers first; a slow answer is never abandoned
-// by the client while the Worker still holds its budget reservation for a response OpenAI may complete and bill.
-export const SHARED_AI_TIMEOUT_MS = Object.freeze({ analysis: 65000, search: 125000 });
+// The client waits a few seconds past the Worker's deadline for that kind of request (cloudflare-worker-proxy.js
+// aiDeadlineMs: 60 s; 120 s with hosted search or more than 4000 tokens; 180 s at medium/high effort or more than 8192
+// tokens), so the Worker answers first: a slow answer is never abandoned while the Worker still holds its reservation
+// for a response the provider may complete and bill.
+export const SHARED_AI_TIMEOUT_MS = Object.freeze({ analysis: 65000, search: 125000, deep: 185000 });
+export function sharedAiTimeoutMs(body) {
+  const effort = body?.output_config?.effort;
+  const maxTokens = Number(body?.max_tokens) || 0;
+  if (effort === 'medium' || effort === 'high' || maxTokens > 8192) return SHARED_AI_TIMEOUT_MS.deep;
+  const searched = Array.isArray(body?.tools) && body.tools.some((tool) => tool?.type === 'web_search_20250305');
+  return searched || maxTokens > 4000 ? SHARED_AI_TIMEOUT_MS.search : SHARED_AI_TIMEOUT_MS.analysis;
+}
 const keyPart = (value, fallback, pattern, max) => String(value || '').replace(pattern, '').slice(0, max) || fallback;
 export function sharedAiIdempotencyKey(purpose, env = process.env) {
   const label = keyPart(purpose, 'shared-ai', /[^a-zA-Z0-9-]/g, 40);
@@ -137,35 +194,52 @@ export function sharedAiIdempotencyKey(purpose, env = process.env) {
   return `${label}-${run}-${attempt}-${randomUUID()}`;
 }
 
-// v60.85 (12/3): every run from 10:20Z logged only "provider-http-429" for the translation and the market reading, so no
-// one could tell the Worker's per-minute rate limit (it passes in a minute) from its daily or monthly caps (they do not).
-// The Worker's short code rides on the reason ("provider-http-429-client-daily-cap"), and a 429 that names a wait of at
-// most SHARED_AI_RETRY_WAIT_MAX_MS (the rate limit, a spend share freeing up) is asked once more after that wait. A cap
-// without a Retry-After is final for the run, as before (P1421: no retry around the ledger).
+// A failed response's reason is "provider-http-<status>[-<code>]". The code is the Worker's own short code
+// ('client-daily-cap', 'rate-limit', …) or, for an error the provider returned through the Worker
+// ({type:'error', error:{type, message}}), a fixed name for the provider's error type. A used-up account balance is a 400
+// invalid_request_error whose message says the credit balance is too low: it keeps the published code
+// 'credit-balance-exhausted' (scripts/lib/operational-health.mjs aiProviderRefusal raises it to the operator).
+// A 429 that names a wait of at most SHARED_AI_RETRY_WAIT_MAX_MS (the Worker's per-minute limit, a spend share freeing
+// up, the provider's rate limit) and a 529 (provider overloaded) are asked once more after that wait. A cap without a
+// Retry-After is final for the run (no retry around the ledger).
 export const SHARED_AI_RETRY_WAIT_MAX_MS = 60000;
-const WORKER_RATE_LIMIT_WAIT_MS = 60000; // the Worker's per-minute window (cloudflare-worker-proxy.js OPENAI_RATE_LIMIT)
-/** The Worker's short error code of a failed response ('client-daily-cap', 'rate-limit', …) or '', never message text. */
+const WORKER_RATE_LIMIT_WAIT_MS = 60000; // the Worker's per-minute window (cloudflare-worker-proxy.js RATE_LIMIT_AI)
+const OVERLOADED_WAIT_MS = 15000;
+const PROVIDER_ERROR_CODES = Object.freeze({
+  invalid_request_error: 'invalid-request', authentication_error: 'authentication', permission_error: 'permission', not_found_error: 'not-found',
+  request_too_large: 'request-too-large', rate_limit_error: 'provider-rate-limit', api_error: 'api-error', overloaded_error: 'overloaded'
+});
+const CREDIT_BALANCE = /credit balance/i;
+/** The short error code of a failed response ('client-daily-cap', 'credit-balance-exhausted', …) or '', never message text. */
 export function sharedAiErrorCode(payload) {
   const error = payload?.error;
+  if (payload?.type === 'error' && error && typeof error === 'object') {
+    if (error.type === 'invalid_request_error' && CREDIT_BALANCE.test(String(error.message || ''))) return 'credit-balance-exhausted';
+    return PROVIDER_ERROR_CODES[error.type] || '';
+  }
   const raw = (error && typeof error === 'object' ? error.code || error.quotaReason : null) || payload?.aioAiError?.kind || '';
   const code = String(raw).toLowerCase().replace(/_/g, '-');
   return /^[a-z0-9-]{1,40}$/.test(code) ? code : '';
 }
 /** How long to wait before the one retry of a failed response, or null for none. */
 export function sharedAiRetryWaitMs(status, code, retryAfter) {
-  if (status !== 429) return null;
+  if (status !== 429 && status !== 529) return null;
   const seconds = Number(retryAfter);
-  const wait = retryAfter != null && retryAfter !== '' && Number.isFinite(seconds) ? seconds * 1000 : code === 'rate-limit' ? WORKER_RATE_LIMIT_WAIT_MS : null;
+  const fallback = status === 529 ? OVERLOADED_WAIT_MS : code === 'rate-limit' ? WORKER_RATE_LIMIT_WAIT_MS : null;
+  const wait = retryAfter != null && retryAfter !== '' && Number.isFinite(seconds) ? seconds * 1000 : fallback;
   return wait != null && wait >= 0 && wait <= SHARED_AI_RETRY_WAIT_MAX_MS ? wait : null;
 }
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Posts one budgeted body. Returns { payload } or { payload: null, reason } with a short reason code. */
-export async function postSharedAi(body, { env = process.env, fetchImpl = fetch, timeoutMs = SHARED_AI_TIMEOUT_MS.analysis, purpose = 'shared-ai', sleep = sleepMs, retry = true } = {}) {
+/**
+ * Posts one budgeted body. Returns { payload } or { payload: null, reason } with a short reason code. The timeout is never
+ * shorter than the Worker's deadline for this body (sharedAiTimeoutMs); a caller may only lengthen it.
+ */
+export async function postSharedAi(body, { env = process.env, fetchImpl = fetch, timeoutMs = 0, purpose = 'shared-ai', sleep = sleepMs, retry = true } = {}) {
   const config = resolveSharedAiConfig(env);
   if (!config) return { payload: null, reason: 'shared-ai-not-configured' };
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const timeout = setTimeout(() => controller.abort(), Math.max(Number(timeoutMs) || 0, sharedAiTimeoutMs(body)));
   let again = null;
   try {
     const response = await fetchImpl(config.url, {
@@ -193,31 +267,31 @@ export async function postSharedAi(body, { env = process.env, fetchImpl = fetch,
 export async function requestSharedText(body, options = {}) {
   const { payload, reason } = await postSharedAi(body, options);
   if (!payload) return { text: null, reason };
-  const text = extractCompletedResponseText(payload);
+  const text = extractMessageText(payload);
   return { text, reason: text ? null : 'provider-response-incomplete', usage: sharedAiUsage(payload) };
 }
 
 /** Parses a JSON-schema answer: { json, usage } or { reason, usage }. */
 export function parseSharedJsonPayload(payload) {
-  const text = extractCompletedResponseText(payload);
+  const text = extractMessageText(payload);
   const usage = sharedAiUsage(payload);
   if (!text) return { reason: 'provider-response-incomplete', usage };
   try { return { json: JSON.parse(text), usage }; } catch { return { reason: 'provider-json-invalid', usage }; }
 }
 
-export async function requestSharedJson(body, { timeoutMs = body?.tools ? SHARED_AI_TIMEOUT_MS.search : SHARED_AI_TIMEOUT_MS.analysis, ...options } = {}) {
-  const { payload, reason } = await postSharedAi(body, { timeoutMs, ...options });
+export async function requestSharedJson(body, options = {}) {
+  const { payload, reason } = await postSharedAi(body, options);
   return payload ? parseSharedJsonPayload(payload) : { reason };
 }
 
-export async function requestSharedAnalysis(prompt, { purpose = 'market-analysis', timeoutMs = SHARED_AI_TIMEOUT_MS.analysis, ...options } = {}) {
+export async function requestSharedAnalysis(prompt, { purpose = 'market-analysis', ...options } = {}) {
   let body;
   // A purpose may lower its profile's output ceiling (SHARED_AI_PURPOSES maxOutputTokens).
   try { body = buildSharedTextBody(prompt, { profile: 'analysis', maxOutputTokens: sharedAiPurpose(purpose)?.maxOutputTokens }); } catch { return { text: null, reason: 'analysis-request-invalid' }; }
-  return requestSharedText(body, { purpose, timeoutMs, ...options });
+  return requestSharedText(body, { purpose, ...options });
 }
 
-export async function requestSharedWebSearch(prompt, { env = process.env, fetchImpl = fetch, timeoutMs = SHARED_AI_TIMEOUT_MS.search, purpose = 'official-ref', ...options } = {}) {
+export async function requestSharedWebSearch(prompt, { env = process.env, fetchImpl = fetch, timeoutMs, purpose = 'official-ref', ...options } = {}) {
   if (!resolveSharedAiConfig(env)) return { text: null, reason: 'shared-ai-not-configured' };
   let body;
   try { body = buildSharedWebSearchBody(prompt, options); } catch { return { text: null, reason: 'search-request-invalid' }; }
@@ -225,7 +299,7 @@ export async function requestSharedWebSearch(prompt, { env = process.env, fetchI
 }
 
 // Headline translation on the Worker's Workers AI binding (free daily allowance). Returns the translated
-// strings, or null with a reason — the caller then uses the shared OpenAI path, so a missing binding costs nothing.
+// strings, or null with a reason — the caller then uses the shared model, so a missing binding costs nothing.
 // The Worker accepts at most 20 titles per call (WORKERS_AI_TRANSLATE_MAX_TITLES), so larger lists go in
 // sequential chunks; any failed chunk fails the whole list (the caller then uses one shared-model request). The
 // reason carries the Worker's short error code only — never model output — because it lands in Actions logs.
@@ -241,7 +315,7 @@ export async function requestWorkersAiTranslation(titles, { env = process.env, f
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetchImpl(config.url.replace(/\/openai$/, '/workers-ai/translate'), {
+      const response = await fetchImpl(config.translateUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-AIO-Automation-Token': config.token },
         body: JSON.stringify({ titles: chunk, glossary: HEADLINE_TRANSLATE_GLOSSARY }),

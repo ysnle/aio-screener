@@ -60,6 +60,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2942 - v60.88 - 포트폴리오 화면을 열기 전에는 채팅이 보유 종목 점검을 계산하지 못함 (2026-12-06)
+
+- symptom/reproduction: 보유 종목이 저장돼 있어도 포트폴리오 화면을 한 번 그리기 전에 채팅에 물으면 '화면이 아직 계산되지 않아' 점검이 없다고 답했다.
+- root_cause: portfolioCheckModel(src/ai/context/portfolio-check-lines.js)이 화면 render()가 심는 root._aioPortfolioScreenFacts에서만 표면·S&P 500 비중·시장 대비 읽기를 받았다. 표면을 만드는 코드와 비중 로더가 화면 쪽(src/ui)에만 있었다.
+- fix: src/data/selectors/portfolio-surface.js의 readPortfolioSurface가 저장된 보유 종목과 발행 데이터로 표면을 만들고, 화면과 채팅이 같은 함수를 부른다. portfolioReadInput과 S&P 500 비중 로더도 그 모듈로 옮겼고 _aioPortfolioScreenFacts 전달은 없앴다. 보유 종목 자체를 읽지 못할 때만(잠김·불러오는 중) 그렇게 말한다.
+- violated_rule: C4
+- prevention: scripts/unit-cases/portfolio-chat-checks.mjs가 화면을 그리지 않은 상태의 NVDA 75%/MSFT 25% 장부에서 화면과 같은 단일 종목 점검 줄이 채팅 블록에 있는지, 잠긴 장부는 읽지 못한다고 말하는지, portfolio.js가 표면을 직접 만들지 않는지 단언한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; 로컬 #portfolio 예시 미리 보기(6종목)가 새 표면으로 그려짐.
+- files: src/data/selectors/portfolio-surface.js, src/ui/pages/portfolio.js, src/ui/components/portfolio-read.js, src/ai/context/portfolio-check-lines.js, src/app/chat-globals.js
+
+## P2941 - v60.88 - 환율·원자재·코인 차트가 종목용 셋업 문장과 S&P 500 상대강도로 읽힘 (2026-12-06)
+
+- symptom/reproduction: 원/달러(KRW=X) 차트 머리가 '200일선 아래 — 셋업 해당 없음', 근거가 '미너비니 템플릿 1/8, 6개월 수익률이 S&P 500보다 14.1%p 낮음'으로 나왔고 'KRW=X 종목 개요' 버튼이 붙었다.
+- root_cause: isIndexSymbol(overextension.js)이 ^ 지수와 지수 펀드 5개만 알아 KRW=X, CL=F, GC=F, BTC-USD, DX-Y.NYB를 종목으로 분류했고, benchmarkFieldFor가 이들에 spx를 주었다. 채팅은 상품 표를 썼지만 모두 지수로 취급해 대상 규칙이 두 벌이었다.
+- fix: src/domain/technical/chart-subject.js의 chartSubjectOf가 상품 표(MARKET_INSTRUMENTS)에서 종목·지수·금리·환율·원자재·코인을 정한다. 가격 계열은 수축·피벗·템플릿·상대강도 읽기를 건너뛰고 추세·이동평균·거리·범위만 남긴다. 화면(stock-chart.js)과 채팅(technical-lines.js)이 같은 함수를 쓰고 isIndexSymbol은 삭제했다. ^TNX는 금리, DX-Y.NYB는 환율로 읽는다.
+- violated_rule: C4
+- prevention: scripts/unit-cases/technical.mjs 9b절이 KRW=X·CL=F·GC=F·BTC-USD에 패턴·상대강도·템플릿 행과 셋업 어휘가 없고, 종목과 지수는 그대로인지 단언한다.
+- verification/residual: node scripts/unit-cases/technical.mjs; node scripts/ci-esm-core-unit-check.mjs. 실제 화면은 로컬에서 시세가 막혀 배포 뒤 #charts?sym=KRW=X로 확인한다.
+- files: src/domain/technical/chart-subject.js, src/domain/technical/chart-analysis.js, src/domain/technical/overextension.js, src/ui/components/stock-chart.js, src/ai/context/technical-lines.js, src/ai/reading/subject-reading.js, src/domain/knowledge/theme-research-links.js
+
+## P2940 - v60.88 - 공용 모델 크레딧이 없는 날 뉴스 제목 번역이 0건으로 발행됨 (2026-12-06)
+
+- symptom/reproduction: 2026-12-06 01:21Z 갱신에서 headlineTranslation이 translated 0, failed 114였고 뉴스 96건 중 85건이 번역 실패 표시였다.
+- root_cause: translateHeadlineBatch가 무료 Workers AI 묶음의 통과율이 80% 미만이면 판정을 통과한 제목까지 모두 지우고 공용 모델에 전체를 다시 맡겼다. 공용 모델이 크레딧 소진(429)으로 거절한 날에는 남는 번역이 없었다.
+- fix: 제목마다 judgeKoreanTitle을 통과한 무료 번역은 통과율과 무관하게 남기고, 한국어 제목이 아직 없는 것만 공용 모델에 보낸다. 공용 모델이 실패해도 무료로 얻은 건수를 그대로 보고한다.
+- violated_rule: C13
+- prevention: ci-data-pipeline-contract-check에 통과율 40% 무료 묶음 + 공용 모델 429 사례를 넣어, 통과한 두 제목이 남고 나머지 3건만 요청되는지 단언한다.
+- verification/residual: node scripts/ci-data-pipeline-contract-check.mjs; node scripts/ci-headline-translation-check.mjs. 실제 건수는 push 뒤 첫 refresh-data의 meta.headlineTranslation에서 본다.
+- files: scripts/producer/market-narrative.mjs, scripts/ci-data-pipeline-contract-check.mjs
+
 ## P2939 - v60.87 - 일요일(KST)에 '이번 주 뭘 봐야 해?'가 일정이 아니라 지난 장 요약으로 답해짐 (2026-12-06)
 
 - symptom/reproduction: 일요일에 AI에게 이번 주에 볼 것이나 이번 주 일정을 물으면 앞으로의 일정 대신 지난 거래일 시장 요약 형식으로 답했다. 같은 질문이 월~토에는 일정으로 답해졌다.

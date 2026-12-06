@@ -14,7 +14,7 @@ export default {
     ['추천 칩 표시', (p) => expectCount(p, '#ai-panel-chips .ai-chip', 1, 8000)],
     ['질문 입력 + Enter 전송', async (p, { baseUrl, sendAi, context }) => {
       const paid = [];
-      context.on('request', (r) => { if (/\/openai\b/.test(r.url())) paid.push(r.url()); });
+      context.on('request', (r) => { if (/\/ai(?:[?#]|$)/.test(r.url())) paid.push(r.url()); });
       const before = await p.$$eval('#ai-panel-msgs .ai-msg', (n) => n.length);
       await p.fill('#ai-panel-inp', 'PER이 뭐야?');
       await p.press('#ai-panel-inp', 'Enter');

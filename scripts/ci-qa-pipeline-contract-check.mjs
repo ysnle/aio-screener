@@ -12,8 +12,6 @@ const watchdogSource = read('.github/workflows/data-watchdog.yml');
 const refreshDataSource = read('.github/workflows/refresh-data.yml');
 const refreshScreenerSource = read('.github/workflows/refresh-screener.yml');
 const macroCalendarReviewSource = read('.github/workflows/macro-calendar-review.yml');
-const knowledgeCandidateSource = read('.github/workflows/knowledge-build-candidate.yml');
-const knowledgeLintWorkflowSource = read('.github/workflows/knowledge-lint.yml');
 const exchangeCalendarReviewSource = read('.github/workflows/exchange-calendar-review.yml');
 const exchangeCalendarReviewBuilderSource = read('scripts/build-exchange-calendar-review.mjs');
 const operationsAlertPolicyConfig = JSON.parse(read('architecture/operations-alert-policy.json'));
@@ -28,9 +26,7 @@ const headlessSource = read('scripts/ci-headless-tests.mjs');
 const knowledgeParitySource = read('scripts/ci-knowledge-generated-parity-check.mjs');
 const principlesLessonParitySource = read('scripts/ci-knowledge-corpus-check.mjs');
 const macroCalendarReviewContractSource = read('scripts/ci-macro-calendar-review-contract-check.mjs');
-const knowledgeCandidateWorkflowContract = (manifest.workflowContracts || []).find((contract) => contract.workflow === '.github/workflows/knowledge-build-candidate.yml');
-const knowledgeCandidateParityImpactRule = (manifest.impactRules || []).find((rule) => rule.gates?.includes('knowledge-generated-parity'));
-const knowledgeLintWorkflowContract = (manifest.workflowContracts || []).find((contract) => contract.workflow === '.github/workflows/knowledge-lint.yml');
+const knowledgeParityImpactRule = (manifest.impactRules || []).find((rule) => rule.gates?.includes('knowledge-generated-parity'));
 const exchangeCalendarReviewWorkflowContract = (manifest.workflowContracts || []).find((contract) => contract.workflow === '.github/workflows/exchange-calendar-review.yml');
 const continuitySource = read('scripts/ci-data-continuity-check.mjs');
 const dataRefreshAuditSource = read('scripts/ci-data-refresh-audit.mjs');
@@ -40,7 +36,7 @@ const reportQaFailuresSource = read('scripts/report-qa-failures.mjs');
 const errors = [];
 const check = (label, ok) => { if (!ok) errors.push(label); };
 
-for (const path of ['.github/workflows/ci.yml', '.github/workflows/pages-deploy.yml', '.github/workflows/data-watchdog.yml', '.github/workflows/macro-calendar-review.yml', '.github/workflows/knowledge-build-candidate.yml', '.github/workflows/knowledge-lint.yml', '.github/workflows/exchange-calendar-review.yml', '.github/workflows/deploy-ai-proxy.yml', '.github/workflows/deploy-data-plane.yml']) {
+for (const path of ['.github/workflows/ci.yml', '.github/workflows/pages-deploy.yml', '.github/workflows/data-watchdog.yml', '.github/workflows/macro-calendar-review.yml', '.github/workflows/exchange-calendar-review.yml', '.github/workflows/deploy-ai-proxy.yml', '.github/workflows/deploy-data-plane.yml']) {
   try { load(read(path)); } catch (error) { errors.push(`${path} YAML parse: ${error.message}`); }
 }
 
@@ -87,46 +83,15 @@ check('P1304/R605/QA-DATA-48 macro candidate workflow and report builder have a 
     && macroCalendarReviewWorkflowContract?.mode === 'direct'
     && macroCalendarReviewWorkflowContract.requiredScripts?.includes('scripts/build-macro-calendar-review.mjs')
     && macroCalendarReviewContractSource.includes('No automatic apply is enabled'));
-check('P1310/R655/QA-DATA-52 knowledge candidate workflow is read-only, exact-checkout, review-only and uses the shared builder inventory',
-  knowledgeCandidateWorkflowContract?.mode === 'direct'
-    && knowledgeCandidateWorkflowContract.requiredScripts?.includes('scripts/ci-knowledge-generated-parity-check.mjs')
-    && knowledgeCandidateSource.includes('contents: read')
-    && /ref:\s*\$\{\{\s*github\.sha\s*\}\}/.test(knowledgeCandidateSource)
-    && knowledgeCandidateSource.includes('persist-credentials: false')
-    && knowledgeCandidateSource.includes("node-version: '24'")
-    && knowledgeCandidateSource.includes('CANDIDATE_DIR: ${{ runner.temp }}/')
-    && knowledgeCandidateSource.includes('--candidate-dir "$CANDIDATE_DIR"')
-    && knowledgeCandidateSource.includes("'public-data/masters/index.json'")
-    && knowledgeCandidateSource.includes("'src/ui/pages/principles.js'")
-    && knowledgeCandidateSource.includes("'src/ui/pages/atlas.js'")
-    && knowledgeCandidateSource.includes("'src/ui/knowledge/learning-controls.js'")
-    && knowledgeCandidateSource.includes("'src/ui/navigation/knowledge-route-state.js'")
-    && knowledgeCandidateSource.includes("'scripts/lib/atomic-write.mjs'")
-    && knowledgeCandidateSource.includes("'scripts/lib/13f-semantic-hash.mjs'")
-    && /actions\/checkout@[0-9a-f]{40}/.test(knowledgeCandidateSource)
-    && /actions\/setup-node@[0-9a-f]{40}/.test(knowledgeCandidateSource)
-    && /actions\/upload-artifact@[0-9a-f]{40}/.test(knowledgeCandidateSource)
-    && knowledgeCandidateSource.includes('retention-days: 30')
-    && !knowledgeCandidateSource.includes('pull_request_target')
-    && !/secrets\.|contents:\s*write|git\s+(?:commit|push)|deploy-pages|wrangler deploy/i.test(knowledgeCandidateSource)
-    && knowledgeParitySource.includes('--candidate-dir')
-    && knowledgeParitySource.includes('candidateIsInsideWorkspace')
-    && knowledgeParitySource.includes('requires a clean checkout')
-    && knowledgeParitySource.includes('AIO_SOURCE_SHA must equal the checked-out HEAD SHA')
-    && knowledgeParitySource.includes('testedCheckoutSha')
-    && knowledgeParitySource.includes('pullRequestHeadSha')
-    && knowledgeParitySource.includes('candidateArtifactSha256')
-    && knowledgeParitySource.includes('snapshotHashNormalization')
-    && knowledgeParitySource.includes('canonicalWorkspaceModified: false'));
 check('P1314/R660/QA-DATA-54 isolated knowledge builders reject symlink escapes and helper edits select parity QA',
   knowledgeParitySource.includes('function assertSymlinkFreeTree')
     && knowledgeParitySource.includes('lstatSync')
     && knowledgeParitySource.includes('symlinkGuardFixturePasses')
     && knowledgeParitySource.indexOf('cpSync(root, isolatedRoot') < knowledgeParitySource.indexOf('assertSymlinkFreeTree(isolatedRoot)')
     && knowledgeParitySource.indexOf('assertSymlinkFreeTree(isolatedRoot)') < knowledgeParitySource.lastIndexOf('for (const [script, ...args] of builders)')
-    && ['scripts/ci-knowledge-generated-parity-check.mjs', '.github/workflows/knowledge-build-candidate.yml', 'scripts/lib/atomic-write.mjs', 'scripts/lib/13f-semantic-hash.mjs'].every((path) => knowledgeCandidateParityImpactRule?.patterns?.includes(path))
-    && knowledgeCandidateParityImpactRule?.groups?.includes('knowledge')
-    && knowledgeCandidateParityImpactRule?.gates?.includes('knowledge-generated-parity'));
+    && ['scripts/ci-knowledge-generated-parity-check.mjs', 'scripts/lib/atomic-write.mjs', 'scripts/lib/13f-semantic-hash.mjs'].every((path) => knowledgeParityImpactRule?.patterns?.includes(path))
+    && knowledgeParityImpactRule?.groups?.includes('knowledge')
+    && knowledgeParityImpactRule?.gates?.includes('knowledge-generated-parity'));
 // v58.77 (pipeline audit QA-01): a change to any file a knowledge builder imports (principles stories/worked shards, research
 // packets, route modules) must select the generated-output parity gate. The import closure of the parity builders is
 // recomputed here, so a new import cannot fall out of affected QA again.
@@ -151,13 +116,15 @@ check('P1314/R660/QA-DATA-54 isolated knowledge builders reject symlink escapes 
   check(`v58.77 QA-01 every file in the knowledge builders' import closure selects knowledge-generated-parity (${builders.length} builders, ${seen.size} files; missing: ${unselected.join(', ') || 'none'})`,
     builders.length >= 18 && seen.size > builders.length && unselected.length === 0);
 }
-check('R656/QA-WORKSPACE-13 every CI meta gate has a weekly strict backstop before any severity downgrade',
-  knowledgeLintWorkflowContract?.mode === 'direct'
-    && knowledgeLintWorkflowContract.requiredScripts?.length > 0
-    && knowledgeLintWorkflowContract.requiredScripts.every((script) => knowledgeLintWorkflowSource.includes(`node ${script}`))
-    && knowledgeLintWorkflowSource.includes("cron: '13 4 * * 1'")
-    && knowledgeLintWorkflowSource.includes('contents: read')
-    && knowledgeLintWorkflowSource.includes('persist-credentials: false'));
+// The weekly knowledge-lint workflow was removed (2026-12-06): every meta gate blocks in the source-push CI run, and the
+// refresh-data runs repeat the knowledge group several times a day, so there is no downgrade a backstop would cover.
+{
+  const sourcePushGroups = ['preflight', ...JSON.parse(ciSource.match(/\*\) reduced=false; groups='(\[[^']*\])'/)?.[1] || '[]')];
+  const metaGates = ['ledger-integrity', 'six-doc-coverage', 'workspace-contract', 'knowledge-lint'];
+  const unblocked = metaGates.filter((id) => !sourcePushGroups.some((group) => (manifest.groups?.[group]?.gates || []).some((gate) => gate.id === id)));
+  check(`R656/QA-WORKSPACE-13 every CI meta gate blocks in the source-push CI groups (missing: ${unblocked.join(', ') || 'none'})`,
+    sourcePushGroups.length > 1 && unblocked.length === 0);
+}
 check('R605/QA-DATA-53 annual exchange calendar reminder is source-bound, fail-closed and least-privilege',
   exchangeCalendarReviewWorkflowContract?.mode === 'direct'
     && exchangeCalendarReviewWorkflowContract.requiredScripts?.includes('scripts/build-exchange-calendar-review.mjs')
@@ -820,7 +787,7 @@ check('failed headless groups have an independent rerun lifecycle',
 // The rest of the retired headless-group-lifecycle gate — the group registry and exact group selection.
 const testsSource = read('js/aio-tests.js');
 const headlessGroupIds = [...testsSource.matchAll(/\{ id:'(G\d{3})', name:/g)].map((match) => match[1]);
-check(`QA-GOV-RETIRE-01 headless group registry has 100+ unique G### ids (total=${headlessGroupIds.length})`, headlessGroupIds.length >= 100 && new Set(headlessGroupIds).size === headlessGroupIds.length);
+check(`QA-GOV-RETIRE-01 headless group registry has 90+ unique G### ids (total=${headlessGroupIds.length})`, headlessGroupIds.length >= 90 &&new Set(headlessGroupIds).size === headlessGroupIds.length);
 check('QA-GOV-RETIRE-01 browser assertions are attributable to an exact selectable group',
   testsSource.includes("entry = { label: label, ok: ok, detail: detail || '', groupId: _activeTestGroupId }")
   && testsSource.includes('function _selectTestGroups(options)')

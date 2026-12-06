@@ -78,7 +78,7 @@ export async function loadChatPromptKit({ root = DEFAULT_ROOT } = {}) {
   const unified = slice(chat, 'async function chatSendUnified(', '\n}\n', 'chatSendUnified');
   // Statements of chatSendUnified that write prompt text or route the request, run as written.
   const statement = (start, end, label) => slice(unified, start, end, label);
-  const modelRoute = statement("var selectedModelKey = 'luna';", 'var selectedModelCfg', 'model route');
+  const modelRoute = statement("var selectedModelKey = 'haiku';", 'var selectedModelCfg', 'model route');
   const maxTokensExpr = statement('var modelOpts = {', ';', 'model opts') + ';';
   const evidenceTail = statement("sysPrompt += '\\n\\n[AIO EXTERNAL EVIDENCE CONTRACT]\\n'", ';\n', 'evidence tail') + ';';
   // The data tools and hosted search: the one block that leads every prompt (the chat-globals kit).
@@ -147,12 +147,14 @@ export async function loadChatPromptKit({ root = DEFAULT_ROOT } = {}) {
     if (toolsBlock) blocks.unshift({ name: 'tools', text: toolsBlock });
     add('evidence-tail', context.__evidenceTail());
     add('policy', window._aioPublicAIActionPolicyPrompt());
-    let body ={ model: 'fixture', instructions: blocks.map((b) => b.text).join(''), reasoning: { effort: r.reasoningEffort } };
+    const thinks = r.reasoningEffort === 'low' || r.reasoningEffort === 'medium'; // callSharedAi's Messages body
+    let body = { model: 'fixture', system: blocks.map((b) => b.text).join(''), thinking: { type: thinks ? 'adaptive' : 'disabled' }, output_config: { effort: thinks ? r.reasoningEffort : 'low' } };
     // chatSendUnified's search options (no injected quote rows in the fixture, so a current question is not covered).
-    const searchOptions = nativeSearch.nativeSearchOptions({ decision: questionPlan.researchDecision || {}, mode, internalEvidenceReady: false });
-    body = nativeSearch.attachNativeSearch(body, { enabled: webSearch, health, mustSearch: searchOptions.mustSearch, context: searchOptions.searchContext });
+    const searchOptions = nativeSearch.nativeSearchOptions({ decision: questionPlan.researchDecision || {}, internalEvidenceReady: false });
+    body = nativeSearch.attachNativeSearch(body, { enabled: webSearch, health, mustSearch: searchOptions.mustSearch });
     const functions = /^【추가 자료 요청 \(도구/.test(toolsBlock || '');
-    return { ...r, webSearch, blocks, prompt: blocks.map((b) => b.text).join(''), toolChoice: body.tool_choice || null, searchContext: body.tools ? body.tools[0].search_context_size : null, entities: mem.entities, tools: functions };
+    return { ...r, webSearch, blocks, prompt: blocks.map((b) => b.text).join(''), // The search choice: 'auto', or 'forced' (the search tool by name, or any tool).
+      toolChoice: body.tool_choice ? (['tool', 'any'].includes(body.tool_choice.type) ? 'forced' : body.tool_choice.type) : null, entities: mem.entities, tools: functions };
   }
 
   return { window, context, plan, route, assemble, newsBlock, longNewsItems, modes, principles, nativeSearch, budget };

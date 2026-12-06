@@ -1,12 +1,16 @@
 // The 포트폴리오 screen's own checks of the reader's holdings, as chat fact lines. Every state word and figure comes from
 // the function the screen calls with the screen's inputs (점검 card: derivePortfolioChecks; 점검 기준 실질 분산 and the ETF
 // look-through card: portfolioSpread; 익스포저·집중도 panel: deriveExposurePanel; 내 포트폴리오와 시장: buildPortfolioRead
-// through the page's reader), so a holdings answer cannot contradict the card beside it. This file only formats.
+// over portfolioReadInput), so a holdings answer cannot contradict the card beside it. The surface and the read's input
+// come from the data layer the screen renders from (data/selectors/portfolio-surface.js), so the checks do not wait for
+// the screen to render. This file only formats.
 import { derivePortfolioChecks, checkLookups, checksHoldText, CHECK_STATE_WORD } from '../../domain/portfolio/checks.js';
 import { baseValueRows, deriveExposurePanel, exposurePanelInput } from '../../domain/portfolio/exposure-panel.js';
 import { portfolioSpread, criterionStateWord } from '../../domain/portfolio/spread.js';
 import { lookThroughSentence, SP500_TRACKERS } from '../../domain/portfolio/look-through.js';
+import { buildPortfolioRead, portfolioSectorLabel } from '../../domain/portfolio/portfolio-read.js';
 import { RULES } from '../../domain/rules/thresholds.js';
+import { readPortfolioSurface, portfolioReadInput, loadedSp500Weights, loadSp500Weights } from '../../data/selectors/portfolio-surface.js';
 
 export const PORTFOLIO_CHECK_MAX_CHARS = 2400;
 // Checks whose detail is a fixed reference sentence: the value carries the reading.
@@ -73,28 +77,46 @@ function capLines(lines, max) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-/** The screen's inputs read from the page and the shared rows, then the same functions the screen calls. */
-export function portfolioCheckModel(root = globalThis) {
-  let facts = null;
-  try { facts = typeof root?._aioPortfolioScreenFacts === 'function' ? root._aioPortfolioScreenFacts() : null; } catch (_) { facts = null; }
-  const surface = facts?.surface || null;
-  if (!surface) return null;
+/**
+ * The stored holdings valued by the data layer the screen renders from (readPortfolioSurface), then the same functions
+ * the screen calls — so the checks exist whether or not the 포트폴리오 screen has rendered in this session.
+ * Null only when the holdings themselves are not readable (the portfolio slice is not ready: locked, loading, failed).
+ */
+export function portfolioCheckModel(root = globalThis, { now = Date.now(), sp500 = loadedSp500Weights() } = {}) {
+  let read = null;
+  try { read = readPortfolioSurface({ root, now }); } catch (_) { read = null; }
+  const surface = read?.surface || null;
+  if (!surface || surface.readState !== 'ready') return null;
   const checks = derivePortfolioChecks({ surface, ...checkLookups(root?.SCREENER_DB, (symbol) => root?._aioOnDemandSymbol?.(symbol)) });
-  const spread = portfolioSpread({ surface, sp500: facts.sp500 || null, checks });
+  const spread = portfolioSpread({ surface, sp500, checks });
   let exposure = null;
   try {
     const positions = typeof root?.getPortfolioData === 'function' ? root.getPortfolioData() || [] : [];
     const screenerRows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : [];
     const input = exposurePanelInput({ surface, base: baseValueRows(surface, positions), screenerRows });
-    if (!input.blocked && input.total > 0) exposure = { input, model: deriveExposurePanel({ rows: input.rows, total: input.total, posSum: input.posSum, sectorLabel: typeof root?._aioPortfolioSectorLabel === 'function' ? root._aioPortfolioSectorLabel : (s) => s }) };
+    if (!input.blocked && input.total > 0) exposure = { input, model: deriveExposurePanel({ rows: input.rows, total: input.total, posSum: input.posSum, sectorLabel: portfolioSectorLabel }) };
   } catch (_) { exposure = null; }
-  return { checks, surface, spread, exposure, read: facts.read || null, sp500Loaded: !!facts.sp500 };
+  let marketRead = null;
+  try { marketRead = buildPortfolioRead(portfolioReadInput({ root, surface, onDemandRows: read.onDemandRows })); } catch (_) { marketRead = null; }
+  return { checks, surface, spread, exposure, read: marketRead, sp500Loaded: !!sp500 };
+}
+
+/**
+ * What the checks need that the page loads only on demand: the S&P 500 weights, for a book holding an index tracker.
+ * The chat awaits it before a turn (src/app/chat-globals.js loadChatInputs), through the loader the screen uses.
+ */
+export function loadPortfolioCheckInputs(root = globalThis) {
+  if (root?.AIO?.hasPortfolioAIConsent?.() !== true) return Promise.resolve(null); // the checks go only with consent
+  let positions = [];
+  try { positions = typeof root?.getPortfolioData === 'function' ? root.getPortfolioData() || [] : []; } catch (_) { positions = []; }
+  const tracked = positions.some((row) => SP500_TRACKERS.includes(String(row?.ticker || row?.symbol || '').toUpperCase()));
+  return tracked ? loadSp500Weights(root) : Promise.resolve(null);
 }
 
 /** The holdings-check block for a consented reader with holdings. */
-export function portfolioCheckBlock(root = globalThis, { max = PORTFOLIO_CHECK_MAX_CHARS } = {}) {
-  const model = portfolioCheckModel(root);
+export function portfolioCheckBlock(root = globalThis, { max = PORTFOLIO_CHECK_MAX_CHARS, ...inputs } = {}) {
+  const model = portfolioCheckModel(root, inputs);
   const head = '포트폴리오 점검(포트폴리오 화면과 같은 계산 — 상태어·숫자를 바꾸거나 새 판정을 만들지 말 것):';
-  if (!model) return `${head}\n- 이번 세션에서 포트폴리오 화면이 아직 계산되지 않아 점검·집중도·시장 연결 결과가 없다. 위험한 곳을 물으면 위 보유 목록만으로 판정하지 말고, 포트폴리오 화면을 한 번 열면 같은 점검으로 답할 수 있다고 알린다.`;
+  if (!model) return `${head}\n- 저장된 보유 종목을 아직 읽지 못해(잠김·불러오는 중) 점검·집중도·시장 연결 결과가 없다. 위험한 곳을 물으면 위 보유 목록만으로 판정하지 말고, 포트폴리오 잠금을 풀거나 불러온 뒤 같은 점검으로 답할 수 있다고 알린다.`;
   return `${head}\n${capLines(portfolioCheckLines(model), max - head.length - 1)}`;
 }

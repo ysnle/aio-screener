@@ -81,7 +81,8 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
   const range = rangeExtremesOf(bars.map((bar) => bar.high), bars.map((bar) => bar.low));
   const rangeLabel = range?.fullYear ? '52주' : `최근 ${range?.sessions || bars.length}거래일`;
   if (range) { add(range.high, `${rangeLabel} 고점`); add(range.low, `${rangeLabel} 저점`); }
-  const vcp = detectContractions(bars);
+  // `pattern: false` (an index, rate, currency, commodity or coin) reads no contraction pattern: no pivot, no base.
+  const vcp = extra.pattern === false ? { contractions: [], valid: false, pivot: null } : detectContractions(bars);
   const pivot = finite(extra.pivot) ?? (vcp.valid ? vcp.pivot : null);
   const contractionLow = finite(extra.contractionLow) ?? (vcp.valid ? finite(vcp.contractions.at(-1)?.low) : null);
   add(pivot, PATTERN_LEVEL_KINDS[0]); add(contractionLow, PATTERN_LEVEL_KINDS[1]);

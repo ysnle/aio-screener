@@ -224,11 +224,15 @@ check('push/PR CI runs workspace contract', qaScripts.includes('scripts/ci-works
 check('push/PR CI runs knowledge lint', qaScripts.includes('scripts/ci-knowledge-lint-check.mjs'));
 check('push/PR CI runs skill eval fixtures', qaScripts.includes('scripts/ci-skill-contract-check.mjs'));
 check('push/PR CI runs reference curriculum boundary contract', qaScripts.includes('scripts/ci-service-worker-cache-policy-check.mjs') && read('scripts/ci-service-worker-cache-policy-check.mjs').includes("['reference-curriculum'"));
-const weekly = read('.github/workflows/knowledge-lint.yml');
-check('scheduled knowledge lint also checks workspace contract', /ci-workspace-contract-check\.mjs/.test(weekly));
 check('failure escalation workflow exists', exists('.github/workflows/operations-alert.yml'));
 const operationsAlert = read('.github/workflows/operations-alert.yml');
-check('operations alert monitors each required workflow', ['CI', 'Data freshness watchdog', 'Knowledge base lint'].every((name) => operationsAlert.includes(`'${name}'`)));
+check('operations alert monitors each required workflow', ['CI', 'Data freshness watchdog'].every((name) => operationsAlert.includes(`'${name}'`)));
+// workflow_run matches by name, so a monitored name with no workflow behind it (a deleted or renamed file) is silently dead.
+const workflowNames = new Set(readdirSync(join(root, '.github/workflows')).filter((file) => /\.ya?ml$/.test(file))
+  .map((file) => read(`.github/workflows/${file}`).match(/^name:\s*['"]?(.+?)['"]?\s*$/m)?.[1]).filter(Boolean));
+const monitoredNames = [...(operationsAlert.match(/^\s+workflows:\s*\[([^\]]*)\]/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const deadMonitored = monitoredNames.filter((name) => !workflowNames.has(name));
+check(`operations alert monitors only workflows that exist (${monitoredNames.length} monitored; dead: ${deadMonitored.join(', ') || 'none'})`, monitoredNames.length > 0 && deadMonitored.length === 0);
 check('v57.92 W04 operations alert serializes per workflow, not in one global pending slot', /group: aio-operations-alert-\$\{\{ github\.event\.workflow\.name \|\| github\.event\.workflow_run\.name \}\}/.test(operationsAlert));
 // Keyed by the workflow, not the run-name, so a dispatched 'Refresh market data · scheduler' run closes the same issue.
 check('v59.78 operations alert keys issues by workflow name, not run-name', /const workflow = context\.payload\.workflow\?\.name \|\| run\.name;/.test(operationsAlert));

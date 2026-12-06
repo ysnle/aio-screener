@@ -10,7 +10,7 @@ import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bri
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { MASTER_REGISTRY, buildManagerRegistry, managerListView, deriveCoverageSummary, formatReportedValue, formatCompactUsd, formatScale, formatPercent, summarizeLatestChange, formatQuarterLabel } from '../../domain/masters/holdings-format.js';
 export { displayActionOf, isPartialAmendmentPeriod } from '../../domain/masters/holdings-format.js'; // Same page exports as before
-import { VIEW_LABELS, viewOf, element, button, createMetric, ensureMastersExtraStyle, createSecurityLookup, PLAIN_LOOKUP, tickerChip, createChangeSummary, createOwnershipEvents, fullManagersLabel, createTopHoldingTable, createChangeLedger, createFullHoldingsView, createRowPreviewView, createSectorView, createReferenceSectorView, createQuarterView, createIssuerAggregateView, createFilingArtifact, createPrinciplesView, createInvestorCompareView, createTopWeightBars } from './masters-views.js';
+import { VIEW_LABELS, viewOf, element, button, createMetric, ensureMastersExtraStyle, createSecurityLookup, PLAIN_LOOKUP, tickerChip, createChangeSummary, createOwnershipEvents, createTopHoldingTable, createChangeLedger, createFullHoldingsView, createRowPreviewView, createSectorView, createReferenceSectorView, createQuarterView, createIssuerAggregateView, createFilingArtifact, createPrinciplesView, createInvestorCompareView, createTopWeightBars } from './masters-views.js';
 export { createSecurityLookup, shareClassTag } from './masters-views.js'; // Moved with the view builders
 
 const REVIEWED_AT = '2026-08-16';
@@ -224,49 +224,6 @@ function createMastersArrivalContext(documentRef, context, onReturn) {
     block.appendChild(back);
   }
   return block;
-}
-
-function createCatalogCoverage(documentRef, catalog, registry, holdings, previews, discovery, principlesArtifact, securityMaster) {
-  if (!catalog) return null;
-  const summary = deriveCoverageSummary(registry, catalog, holdings, previews, discovery, principlesArtifact, securityMaster);
-  const section = element(documentRef, 'details', 'masters-catalog-coverage');
-  section.dataset.mastersCatalogState = summary.catalogStatus;
-  section.dataset.mastersCoverageState = summary.state;
-  section.dataset.mastersDiscoveryState = summary.discoveryState;
-  section.dataset.mastersRowCoverageState = summary.rowCoverageState;
-  section.dataset.mastersEnrichmentState = summary.enrichmentState;
-  section.dataset.mastersCurrentFull = String(summary.currentFull);
-  section.dataset.mastersStaleFull = String(summary.staleFull);
-  section.dataset.mastersPreviewOnly = String(summary.previewOnly);
-  section.dataset.mastersMetadataOnly = String(summary.metadataOnly);
-  section.dataset.mastersMethodOnly = String(summary.methodOnly);
-  section.dataset.mastersOfficialPrinciples = String(summary.officialPrinciples);
-  section.dataset.mastersVerifiedSecurityRecords = String(summary.verifiedSecurityRecords);
-  const coverage = catalog.coverage || {};
-  const discoveryAsOf = String(discovery?.reviewedAt || discovery?.generatedAt || '기준일 확인 필요').slice(0, 10);
-  section.append(
-    element(documentRef, 'summary', 'masters-catalog-title', `데이터 범위와 검증 상태 보기, SEC 발견 ${summary.discoveryState === 'complete' ? '전체' : '부분'}, 13F 행 ${summary.rowCoverageState === 'complete' ? '전체' : '부분'}, 보강 ${summary.enrichmentState === 'complete' ? '전체' : '부분'}`),
-    element(documentRef, 'p', 'masters-catalog-copy masters-coverage-classification', `현재 분류 ${summary.profiles}개: 최신 전체 행 ${summary.currentFull}, 지연 전체 행 ${summary.staleFull}, 원문 미리보기만 ${summary.previewOnly}, 메타데이터만 ${summary.metadataOnly}, 방법론 전용 ${summary.methodOnly}`),
-    element(documentRef, 'p', 'masters-catalog-boundary masters-latest-quarter-boundary', `${summary.latestPeriod || '최신분기 확인 필요'} 기준 13F 신고주체 ${summary.filers}개 중 ${summary.latestPeriodMissing}개는 최신분기 전체 행이 연결되지 않았습니다. 프로필·CIK·과거 공시 링크가 있어도 최신 보유 데이터 완성을 뜻하지 않습니다.`),
-    element(documentRef, 'p', 'masters-catalog-boundary masters-discovery-boundary', `SEC 발견 artifact 기준일 ${discoveryAsOf}: 제출주체 ${summary.discovered}/${summary.filers}, 차단/미완료 ${summary.blocked}. 이 artifact 상태는 수집 실행 결과이며 repository 변수 설정 존재 여부와 같은 뜻이 아닙니다. 최신 온라인 조회 시각은 별도로 표시되지 않습니다.`),
-    element(documentRef, 'p', 'masters-catalog-boundary masters-shard-integrity-boundary', `브라우저 전체 행 원장 무결성 ${summary.shardIntegrityVerified ? '검증 완료' : '검증 미완료'}. 신고 메타데이터의 행 수와 실제 선택 로드 shard 길이가 일치할 때만 전체 행 연결로 분류합니다.`),
-    element(documentRef, 'p', 'masters-catalog-boundary masters-enrichment-boundary', `공식 투자 원칙 원고 ${summary.officialPrinciples}/${summary.profiles}, 검증 issuer·ticker·sector master ${summary.verifiedSecurityRecords}개. 나머지 원칙은 catalog 전략 분류이며, 참고 섹터 분류는 검증 master로 승격하지 않습니다.`),
-    element(documentRef, 'p', 'masters-catalog-copy', `SEC 메타데이터 상태 ${coverage.secMetadataVerified || 0}개, 전체 행 대사 ${fullManagersLabel(summary)}, 원문 행 미리보기 ${coverage.rowPreviewManagers || 0}개/${coverage.previewRows || 0}행`),
-    element(documentRef, 'p', 'masters-catalog-boundary masters-history-boundary', `12분기 심화 이력은 우선순위 ${holdings?.historySummary?.connectedManagers || 0}/${summary.filers}개 기관에 연결되어 있습니다. 나머지 기관은 최신·직전 분기 비교까지만 제공하며 장기 이력이 있는 것처럼 확대 표시하지 않습니다.`),
-    element(documentRef, 'p', 'masters-catalog-copy', '13F 신고 주체와 실제 투자 책임자는 다를 수 있습니다.'),
-    element(documentRef, 'p', 'masters-catalog-boundary', `텔레그램 발견 단서 ${coverage.telegramDiscoveryLeads || coverage.discoveryLeads || 0}개는 검증 포트폴리오에 합산하지 않습니다. X 13F 검색은 ${coverage.xSearchStatus === 'UNREADABLE_BY_BROWSER_TOOL' ? '본문을 읽지 못해 소비하지 않음' : '별도 검증 필요'} 상태입니다.`)
-  );
-  const links = element(documentRef, 'div', 'masters-filing-links');
-  const addLink = (label, url) => {
-    if (!url) return;
-    const link = element(documentRef, 'a', 'masters-source-link', label);
-    applySafeExternalLink(link, url);
-    links.appendChild(link);
-  };
-  addLink('SEC 13F 데이터셋', 'https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets');
-  addLink('텔레그램 발견 원문', 'https://t.me/insidertracking');
-  section.appendChild(links);
-  return section;
 }
 
 function createDetail(documentRef, manager, onRoute, filingMeta, ownershipDiscovery, holdingMeta, compactRows, fullRows, comparisonRows, previewMeta, previewRows, state, securityMaster, referenceMaster, historyManager, historyRowsArtifact, issuerAggregates, principlesArtifact, registry, holdingManagers, rowsByManager) {
@@ -643,7 +600,6 @@ export function createMastersPage({ root = globalThis, documentRef = root.docume
          if (state.discoveryError) loadNotices.push(element(documentRef, 'div', 'masters-empty-state', 'SEC 최신 제출 확인 자료를 불러오지 못했습니다. 저장된 제출일은 표시하되 최신이라고 단정하지 않습니다.'));
          const discoveryState = state.discovery || state.holdings?.filingDiscoverySummary;
          const coverageSummary = deriveCoverageSummary(registry, state.catalog, state.holdings, state.previews, discoveryState, state.principles, state.securityMaster);
-         const coverage = createCatalogCoverage(documentRef, state.catalog, registry, state.holdings, state.previews, discoveryState, state.principles, state.securityMaster);
          const coreArtifactsConnected = !!(state.holdings && state.catalog);
          page.dataset.aioMastersData = coreArtifactsConnected ? coverageSummary.state : 'fallback';
          page.dataset.aioMastersCoverageState = coverageSummary.state;
@@ -671,8 +627,7 @@ export function createMastersPage({ root = globalThis, documentRef = root.docume
           // explanation are secondary and follow. The toolbar carries a jump link to the lookup.
           // 2026-10-05 리서치 라이브러리 redesign: the manager list moves into the contents column (grouped by
           // style); the detail card is the document; style, peers and the ticker lookup form the 연결 column.
-          // The catalog coverage panel and filter tabs are no longer shown on screen.
-          void toolbar; void coverage;
+          void toolbar;
           const detailNode = layout.children[1] || null;
           const shell = renderManagersPage(documentRef, {
             root,

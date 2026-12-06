@@ -34,13 +34,14 @@ export function marketAnalysisDiagnostic(data) {
   return String(analysis?.reason || data?.meta?.marketAnalysisReason || analysis?.semanticIssues?.join(',') || 'analysis-unavailable').slice(0, 600);
 }
 
-// The AI provider refused the shared account (HTTP 401/402/403/429: exhausted credit, revoked key, billing). The
-// analysis lane cannot heal that itself, so the watchdog raises it as an operator error with the real cause; a validator
-// block or a salvaged reading is not a refusal. A retained reading records why the new call failed.
+// The AI provider refused the shared account (HTTP 401/402/403/429: revoked key, billing, caps; or a used-up credit
+// balance, which the Claude API answers as a 400 the client names "credit-balance-exhausted"). The analysis lane cannot
+// heal that itself, so the watchdog raises it as an operator error with the real cause; a validator block or a salvaged
+// reading is not a refusal. A retained reading records why the new call failed.
 export function aiProviderRefusal(data) {
   const retained = data?.meta?.marketAnalysisRetained || data?.marketAnalysis?.retained;
   const reason = retained?.reason || marketAnalysisDiagnostic(data);
-  return /^provider-http-(401|402|403|429)\b/.test(reason) ? reason : null;
+  return /^provider-http-(?:(?:401|402|403|429)\b|\d{3}-credit-balance-exhausted\b)/.test(reason) ? reason : null;
 }
 
 export function operationalSummary(result) {

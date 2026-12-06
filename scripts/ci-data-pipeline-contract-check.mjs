@@ -12,7 +12,8 @@ import { FOMC_RECHECK_MS, buildIsmRuleEvents, deriveFedPolicyRate, parseFomcCale
 import { factorScopesByMarket, marketOfSymbol, sessionDateInMarket, timeZoneForMarket } from '../src/domain/market/session/session-time.js';
 import { FACTOR_FRESHNESS_MS } from '../src/domain/screener/factor-ranks.js';
 import { percentileRank01, spearman } from './lib/rank-statistics.mjs';
-import { SHARED_AI_MODEL, SHARED_AI_PROFILES as ANALYSIS_PROFILES, extractCompletedResponseText, requestSharedAnalysis, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
+import { SHARED_AI_MODEL, SHARED_AI_PROFILES as ANALYSIS_PROFILES, extractMessageText, requestSharedAnalysis, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
+import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 import { marketAnalysisDiagnostic, aiProviderRefusal, summarizeOperationalChecks, workflowCadence, operationalSummary, WATCHDOG_THRESHOLDS } from './lib/operational-health.mjs';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Core row encoding
 import { parseHoldings } from './fetch-sp500-weights.mjs';
@@ -451,20 +452,19 @@ check('refresh workflow has write permission and no cancel-in-progress', /conten
 check('P1421 refresh workflow fetches market data with official optional secrets and shared AI budget', /node scripts\/fetch-data\.mjs/.test(refresh) && /FRED_API_KEY/.test(refresh) && !/FMP_API_KEY/.test(refresh) && /AIO_AUTOMATION_TOKEN/.test(refresh) && /AI_PROXY_URL/.test(refresh) && !/OPENAI_API_KEY|ANTHROPIC_API_KEY/.test(refresh));
 {
   const env = { AI_PROXY_URL: 'https://fixture.workers.dev', AIO_AUTOMATION_TOKEN: 'fixture-only-automation-token-32-characters', GITHUB_RUN_ID: '42' };
-  const complete = { model: SHARED_AI_MODEL, status: 'completed', output: [
-    { type: 'reasoning', summary: [] },
-    { type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: '검증된 시장 요약' }] },
-  ] };
+  // A Claude Messages response: a thinking block (empty text by default) before the answer's text block.
+  const complete = { id: 'msg_fixture', type: 'message', role: 'assistant', model: SHARED_AI_MODEL, stop_reason: 'end_turn',
+    content: [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'text', text: '검증된 시장 요약' }], usage: { input_tokens: 10, output_tokens: 5 } };
   check('P1421 Actions rejects missing automation credentials and unsafe Worker URLs',
     !resolveSharedAiConfig({ ...env, AIO_AUTOMATION_TOKEN: 'short' })
     && !resolveSharedAiConfig({ ...env, AI_PROXY_URL: 'http://fixture.workers.dev' })
     && !resolveSharedAiConfig({ ...env, AI_PROXY_URL: 'https://token@fixture.workers.dev' }));
-  check('P1421 Responses extraction accepts completed Luna alias and snapshot text, rejects incomplete and refusal',
-    extractCompletedResponseText(complete) === '검증된 시장 요약'
-    && extractCompletedResponseText({ ...complete, model: 'gpt-6-luna-2026-09-22' }) === '검증된 시장 요약'
-    && !extractCompletedResponseText({ ...complete, status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } })
-    && !extractCompletedResponseText({ ...complete, model: 'other-provider' })
-    && !extractCompletedResponseText({ ...complete, output: [{ type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'refusal', refusal: '拒否' }] }] }));
+  check('P1421 the message reader takes the answer text by block type and refuses a refusal, a paused or cut turn and another model',
+    extractMessageText(complete) === '검증된 시장 요약'
+    && !extractMessageText({ ...complete, stop_reason: 'refusal' })
+    && !extractMessageText({ ...complete, stop_reason: 'max_tokens' })
+    && !extractMessageText({ ...complete, stop_reason: 'pause_turn' })
+    && !extractMessageText({ ...complete, model: 'gpt-6-luna' }));
   const requests = [];
   const fetchImpl = async (url, options) => { requests.push({ url, options }); return new Response(JSON.stringify(complete), { status: 200 }); };
   const first = await requestSharedAnalysis('fixture', { env, fetchImpl });
@@ -472,14 +472,40 @@ check('P1421 refresh workflow fetches market data with official optional secrets
   const requestBody = JSON.parse(requests[0].options.body);
   check('P1421 Actions AI always uses shared budget and fresh reservations without provider key or paid tools',
     first.text === '검증된 시장 요약' && second.text === first.text
-    && requests.every(row => row.url === 'https://fixture.workers.dev/openai' && row.options.redirect === 'error'
+    && requests.every(row => row.url === `https://fixture.workers.dev${AI_ROUTE_PATH}` && row.options.redirect === 'error'
       && row.options.headers['X-AIO-Automation-Token'] === env.AIO_AUTOMATION_TOKEN && !row.options.headers.Origin)
     && requests[0].options.headers['X-AIO-Idempotency-Key'] !== requests[1].options.headers['X-AIO-Idempotency-Key']
-    && requestBody.model === SHARED_AI_MODEL && requestBody.max_output_tokens === ANALYSIS_PROFILES.analysis.maxOutputTokens
-    && requestBody.store === false && requestBody.reasoning.effort === ANALYSIS_PROFILES.analysis.effort && !requestBody.tools
+    && requestBody.model === SHARED_AI_MODEL && requestBody.max_tokens === ANALYSIS_PROFILES.analysis.maxOutputTokens
+    && requestBody.output_config.effort === ANALYSIS_PROFILES.analysis.effort && requestBody.thinking.type === 'adaptive' && !requestBody.tools
+    && requestBody.messages.length === 1 && requestBody.messages[0].role === 'user' && requestBody.stream === false
     && !/api\.anthropic\.com|api\.openai\.com|ANTHROPIC_API_KEY|OPENAI_API_KEY/.test(fetchData));
+  // The Worker admits the producer bodies unchanged (worker/ai-budget.mjs): a text body, a schema body and a searched body.
+  {
+    const { prepareAiBudget } = await import('../worker/ai-budget.mjs');
+    const { buildSharedTextBody, buildSharedWebSearchBody } = await import('./lib/ai-shared-analysis.mjs');
+    const schema = { type: 'object', additionalProperties: false, required: ['a'], properties: { a: { type: 'string' } } };
+    const admitted = [requestBody, buildSharedTextBody('x', { profile: 'structured', schema }), buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schema, searchFor: '기준금리' })]
+      .map((body) => { try { return prepareAiBudget(body, { AI_MAX_OUTPUT_TOKENS: '16000', AI_WEB_SEARCH_ENABLED: 'true' }).body; } catch (error) { return error.message; } });
+    check('P1421 the Worker admits every producer body shape unchanged (text, JSON schema, hosted search)', admitted.every((body) => typeof body === 'object'), JSON.stringify(admitted).slice(0, 400));
+  }
   const limited = await requestSharedAnalysis('fixture', { env, fetchImpl: async () => new Response('{}', { status: 429 }) });
   check('P1421 monthly quota exhaustion fails closed without direct provider retry', limited.text === null && limited.reason === 'provider-http-429');
+  // The provider's own errors (forwarded by the Worker as {type:'error', error:{type, message}}) keep the published reason
+  // vocabulary: a used-up balance is a 400 named credit-balance-exhausted, which the watchdog raises to the operator.
+  {
+    const providerError = (status, type, message, headers = {}) => new Response(JSON.stringify({ type: 'error', error: { type, message } }), { status, headers });
+    const run = async (responses) => { let calls = 0; const result = await requestSharedAnalysis('fixture', { env, sleep: async () => {}, fetchImpl: async () => { calls += 1; return responses.shift(); } }); return { ...result, calls }; };
+    const credit = await run([providerError(400, 'invalid_request_error', 'Your credit balance is too low to access the Claude API.')]);
+    const invalid = await run([providerError(400, 'invalid_request_error', 'messages: field required')]);
+    const rate = await run([providerError(429, 'rate_limit_error', 'rate limited', { 'retry-after': '3' }), new Response(JSON.stringify(complete), { status: 200 })]);
+    const overloaded = await run([providerError(529, 'overloaded_error', 'Overloaded'), providerError(529, 'overloaded_error', 'Overloaded')]);
+    check('P1421 provider errors map onto the published reasons: credit balance, invalid request, rate limit retried once, overload retried once',
+      credit.reason === 'provider-http-400-credit-balance-exhausted' && credit.calls === 1
+      && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: credit.reason } }) === credit.reason
+      && invalid.reason === 'provider-http-400-invalid-request' && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: invalid.reason } }) === null
+      && rate.calls === 2 && rate.text === '검증된 시장 요약'
+      && overloaded.calls === 2 && overloaded.reason === 'provider-http-529-overloaded', JSON.stringify({ credit, invalid, rate, overloaded }));
+  }
   // v59.59 (AI lane refactor): one transport and one profile table; the run receipt carries token counts per step.
   const { SHARED_AI_PROFILES, sharedAiPurpose } = await import('./lib/ai-shared-analysis.mjs');
   const { createAiUsage } = await import('./producer/ai-usage.mjs');
@@ -496,13 +522,38 @@ check('P1421 refresh workflow fetches market data with official optional secrets
     ['market-analysis', 'headline-translation', 'slot-summary', 'event-brief-earnings-NVT', 'event-brief-reasons-005930.KS', 'official-ref-kr-cpi']
       .every((purpose) => SHARED_AI_PROFILES[sharedAiPurpose(purpose)?.profile])
       && sharedAiPurpose('event-brief-fomc-presser')?.profile === 'search' && sharedAiPurpose('unregistered') === null
-      && requestBody.max_output_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && requestBody.reasoning.effort === SHARED_AI_PROFILES.analysis.effort
+      && requestBody.max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && requestBody.output_config.effort === SHARED_AI_PROFILES.analysis.effort
       && /^market-analysis-42-1-[0-9a-f-]{36}$/.test(requests[0].options.headers['X-AIO-Idempotency-Key']));
-  // Invariant: the client outwaits the Worker deadline for its kind of request (60 s non-search, 120 s search), so the
-  // Worker answers first and a slow answer is not abandoned while its budget reservation stays held.
-  const { SHARED_AI_TIMEOUT_MS } = await import('./lib/ai-shared-analysis.mjs');
-  check('v59.97 the shared-AI client timeouts outlast the Worker deadlines (analysis > 60 s, search > 120 s)',
-    SHARED_AI_TIMEOUT_MS.analysis > 60000 && SHARED_AI_TIMEOUT_MS.search > 120000);
+  // Invariant: the client outwaits the Worker deadline for its kind of request (60 s; 120 s searched or > 4000 tokens; 180 s
+  // at medium/high effort or > 8192 tokens), so the Worker answers first and a slow answer is not abandoned while its
+  // budget reservation stays held.
+  const { sharedAiTimeoutMs, buildSharedTextBody, buildSharedWebSearchBody } = await import('./lib/ai-shared-analysis.mjs');
+  const searched = buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schema: { type: 'object', additionalProperties: false, properties: {}, required: [] } });
+  check('v59.97 the shared-AI client timeouts outlast the Worker deadline of each body (60 s, 120 s, 180 s)',
+    sharedAiTimeoutMs(requestBody) > 60000 && sharedAiTimeoutMs(requestBody) < 120000 && sharedAiTimeoutMs(searched) > 120000 && sharedAiTimeoutMs(searched) < 180000
+    && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 6000 })) > 120000
+    && sharedAiTimeoutMs({ ...requestBody, output_config: { effort: 'medium' } }) > 180000 && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 9000 })) > 180000);
+  // The schema that is sent drops the keywords the Claude API refuses and closes every object. Every producer schema is
+  // sent as written (nothing dropped or added), so no constraint moves from the API to code unnoticed: a schema that
+  // starts using one of those keywords fails here until its validator checks it after parsing.
+  {
+    const { sanitizeOutputSchema } = await import('./lib/ai-shared-analysis.mjs');
+    const briefs = await import('./lib/event-brief-prompts.mjs');
+    const { OFFICIAL_REFERENCE_ITEMS } = await import('./lib/web-reference-verify.mjs');
+    const { INVESTIGATION_ANSWER_SCHEMA } = await import('./lib/market-investigation.mjs');
+    const { INVESTIGATION_FUNCTIONS } = await import('./lib/investigation-tools.mjs');
+    const producerSchemas = { EARNINGS: briefs.EARNINGS_SCHEMA, FOMC: briefs.FOMC_SCHEMA, POINTS: briefs.POINTS_SCHEMA, TRANSCRIPT: briefs.TRANSCRIPT_SCHEMA, REASONS: briefs.REASONS_SCHEMA,
+      INVESTIGATION: INVESTIGATION_ANSWER_SCHEMA, ...Object.fromEntries(Object.entries(OFFICIAL_REFERENCE_ITEMS).map(([id, item]) => [`official-${id}`, item.schema])),
+      ...Object.fromEntries(INVESTIGATION_FUNCTIONS.map((tool) => [`tool-${tool.name}`, tool.parameters])) };
+    const changed = Object.entries(producerSchemas).map(([name, schema]) => [name, sanitizeOutputSchema(schema)]).filter(([, out]) => out.dropped.length || out.added.length);
+    const sample = sanitizeOutputSchema({ type: 'object', properties: { n: { type: 'integer', minimum: 0, maximum: 9 }, s: { type: 'string', maxLength: 5, pattern: '^a', format: 'date' },
+      list: { type: 'array', minItems: 2, maxItems: 4, items: { type: 'object', properties: { minimum: { type: 'string' } } } } } });
+    check('P1421 producer schemas are sent unchanged; the sanitizer drops refused keywords and closes objects',
+      !changed.length && sample.dropped.join(',') === '$.n:minimum,$.n:maximum,$.s:maxLength,$.s:pattern,$.list:minItems,$.list:maxItems'
+        && sample.schema.properties.s.format === 'date' && sample.schema.additionalProperties === false && sample.schema.properties.list.items.additionalProperties === false
+        && sample.schema.properties.list.items.properties.minimum.type === 'string' && sample.added.length === 2,
+      JSON.stringify({ changed, sample }));
+  }
 }
 {
   // The market-reading prompt is worded by scripts/lib/market-analysis-prompt.mjs from the packet the generator
@@ -1047,6 +1098,21 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
     isCleanKoreanTitle('CPI 발표 후 증시 하락') && !isCleanKoreanTitle('반도체주 株價 하락') && !isCleanKoreanTitle('유가 ราคา 상승') && !isCleanKoreanTitle('Nvidia 가')
       && result.reused === 0 && items[0].titleKo === 'CPI 발표 후 증시 하락' && !items[1].titleKo && items[2].titleKo === '유가 상승',
     JSON.stringify({ result, items }));
+  // v60.88 (2026-12-06 refresh: shared-model credit exhausted, free batch under 80%, 0 of 114 titles published).
+  // The shared model's refusal comes in either shape: a used-up balance (Claude API: 400, credit-balance-exhausted) or a
+  // rate limit (429). Both keep the free titles that passed and name the shared model's reason.
+  for (const providerReason of ['provider-http-400-credit-balance-exhausted', 'provider-http-429-provider-rate-limit']) {
+    const lowYield = [{ title: 'Stocks slide after CPI' }, { title: 'Chip stocks fall' }, { title: 'Oil climbs' }, { title: 'Yields rise' }, { title: 'Dollar firms' }];
+    const lowAsked = [];
+    const lowResult = await translateHeadlines(lowYield, {
+      translate: async (titles) => ({ translations: titles.map((title) => ({ 'Stocks slide after CPI': 'CPI 발표 후 증시 하락', 'Dollar firms': '달러 강세' })[title] || title), model: 'fixture' }),
+      request: async (prompt) => { lowAsked.push(prompt); return { text: '', reason: providerReason }; }
+    });
+    check(`v60.88 a low-yield free batch keeps each title that passes the judge and asks the shared model only for the rest (${providerReason})`,
+      lowYield[0].titleKo === 'CPI 발표 후 증시 하락' && lowYield[4].titleKo === '달러 강세' && !lowYield[1].titleKo && lowResult.translated === 2
+        && lowResult.freeReason === 'workers-ai-low-yield' && lowResult.reason === providerReason && lowAsked.length >= 1 && lowAsked.every((prompt) => /정확히 3개/.test(prompt) && !/Stocks slide/.test(prompt)),
+      JSON.stringify({ lowResult, lowYield }));
+  }
   const { isFaithfulKoreanTitle } = await import('./producer/market-narrative.mjs');
   check('v58.52 (screen audit 2026-10-20) a headline translation keeps the company name and does not scale billions up',
     !isFaithfulKoreanTitle('Anthropic and Nscale in talks for second multibillion-dollar deal', '인간형 AI와 Nscale, 2번째 수천억 달러 규모 거래 협상 중')

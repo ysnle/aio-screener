@@ -51,7 +51,7 @@ Change the model in the header and the bookkeeping together, keep or replace eac
 
 ## Not covered
 
-Ledger: retry waivers, saver variant, legacy-month migration, daily caps, the HTTP layer and the OpenAI call. Narrative: the earnings-reaction reuse key and the big-tech cash-flow context are pinned empty. Market session: FX/futures (weekday sweep in `ci-market-snapshot-contract-check`), ^VIX/^TNX/^IRX extended hours, Tokyo/Hong Kong, PRE/POST hints, `quoteQuality`. Scheduler: page on-enter refresh, jitter values, task timeouts. Artifact cache: integrity/byte budget, stall and timeout paths, eviction, consumer abort. All: bounded depth (a pass covers the bound), stubbed clock, network and model calls. Static evidence only; live claims need the `post-edit-qa` external tier.
+Ledger: retry waivers, saver variant, legacy-month migration, daily caps, the HTTP layer and the provider (Claude API) call. Narrative: the earnings-reaction reuse key and the big-tech cash-flow context are pinned empty. Market session: FX/futures (weekday sweep in `ci-market-snapshot-contract-check`), ^VIX/^TNX/^IRX extended hours, Tokyo/Hong Kong, PRE/POST hints, `quoteQuality`. Scheduler: page on-enter refresh, jitter values, task timeouts. Artifact cache: integrity/byte budget, stall and timeout paths, eviction, consumer abort. All: bounded depth (a pass covers the bound), stubbed clock, network and model calls. Static evidence only; live claims need the `post-edit-qa` external tier.
 
 ## Upkeep
 

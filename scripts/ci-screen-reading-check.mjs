@@ -19,8 +19,8 @@ import { renderScreenReading } from '../src/ui/components/screen-reading.js';
 import { SUBJECT_READING_KINDS, buildSubjectPacket, buildSubjectPrompt, validateSubjectReading } from '../src/ai/reading/subject-reading.js';
 import { writeSubjectReading } from '../src/ui/components/subject-reading.js';
 import { cachedSubjectReading, rememberSubjectReading } from '../src/storage/subject-readings.js';
-import { extractCompletedResponseText } from '../src/domain/ai/responses-payload.js';
-import { extractCompletedResponseText as producerExtract } from './lib/ai-shared-analysis.mjs';
+import { extractMessageText } from '../src/domain/ai/messages-payload.js';
+import { extractMessageText as producerExtract, SHARED_AI_MODEL } from './lib/ai-shared-analysis.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -244,7 +244,7 @@ await section('wiring', async () => {
   let body = null;
   const env = { AIO_AUTOMATION_TOKEN: 'x'.repeat(40), AI_PROXY_URL: 'https://worker.invalid/' };
   await requestSharedAnalysis('fixture', { env, purpose: 'screen-reading', fetchImpl: async (url, options) => { body = JSON.parse(options.body); return new Response('{}', { status: 500 }); } });
-  check('v60.31 the screen-reading request body asks for 1500 output tokens (the market reading keeps its profile ceiling)', body?.max_output_tokens === 1500, JSON.stringify(body));
+  check('v60.31 the screen-reading request body asks for 1500 output tokens (the market reading keeps its profile ceiling)', body?.max_tokens === 1500, JSON.stringify(body));
   const block = { schemaVersion: SCREEN_READING_SCHEMA, readings: { signal: { status: 'verified', text: GOOD, basis: '2026-11-18' }, breadth: { status: 'blocked', text: null, basis: '2026-11-18' }, macro: { status: 'verified', text: '짧다', basis: '2026-11-18' } } };
   check('v60.31 the screen admits a verified reading only (blocked, too short, missing or another schema → none)',
     serverScreenReading({ _aioScreenReadings: block }, 'signal')?.text === GOOD && serverScreenReading({ _aioScreenReadings: block }, 'breadth') === null
@@ -428,7 +428,7 @@ await section('lane B: per-subject readings', async () => {
   rememberSubjectReading(browser, book, { text: STOCK_GOOD, basis: book.basis });
   check('v60.54 a 종목 reading is kept per subject per close in this browser; a portfolio reading stays in memory and never reaches storage',
     cachedSubjectReading(browser, mega)?.text === STOCK_GOOD && String(store.get('aio_subject_readings_v1') || '').includes('stock:MEGA:2026-11-18:') && cachedSubjectReading(browser, book)?.text === STOCK_GOOD && !String(store.get('aio_subject_readings_v1') || '').includes('portfolio:'), [...store.keys()].join(','));
-  check('v60.54 the browser and the producers read a completed Worker response with one function', extractCompletedResponseText === producerExtract && extractCompletedResponseText({ status: 'completed', model: 'gpt-6-luna', output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: '읽기' }] }] }) === '읽기');
+  check('v60.54 the browser and the producers read a completed Worker response with one function', extractMessageText === producerExtract && extractMessageText({ id: 'msg_x', type: 'message', role: 'assistant', model: SHARED_AI_MODEL, stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: '읽기' }] }) === '읽기');
 });
 
 await section('repository data', async () => {

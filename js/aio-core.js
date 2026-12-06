@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.87';
+const APP_VERSION = 'v60.88';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1807,7 +1807,7 @@ window.AIO = window.AIO || {};
 // shipped to users; it loads on demand for automated browsers, ?qa=1 / detailed audit mode, the
 // operator self-diagnosis widget and AIO.loadTests().
 // test/QA-only callables with no production caller (getApiUsage, getAutonomousLoopAudit, evaluateAIRetrievalQuality,
-// getWebSearchAudit, getChatHallucinationAudit, getInlineThresholdTableAudit, assertChatAnswerStructureAudit,
+// getWebSearchAudit, getChatHallucinationAudit, getInlineThresholdTableAudit,
 // _aioBuildSparklineSvg, getCurrentMarketRegime, runEvidenceDeploymentGate) live in js/aio-qa-audits.js and exist only after loadQaAudits().
 window.AIO.loadQaAudits = function() {
   if (window.__aioQaAuditsLoaded) return Promise.resolve(true);
@@ -5324,7 +5324,7 @@ if (!window.AIO_PUBLIC_CONFIG) {
   _aioSetPublicConfig({
     schemaVersion: 'ai-public-config.v1',
     appRevision: window.APP_VERSION || null,
-    ai: { chatPolicy: 'shared-worker-only', provider: 'openai', model: 'gpt-6-luna', workerUrl: 'https://aio-proxy.zmfhd007.workers.dev', serverMode: 'shared-worker-only', healthPath: '/health', maxTokens: 'worker-advertised' },
+    ai: { chatPolicy: 'shared-worker-only', provider: 'anthropic', model: 'claude-haiku-5-5', workerUrl: 'https://aio-proxy.zmfhd007.workers.dev', serverMode: 'shared-worker-only', healthPath: '/health', maxTokens: 'worker-advertised' },
     marketData: { workerUrl: 'https://aio-proxy.zmfhd007.workers.dev', routeStatus: 'CONFIGURED', availability: 'verify-per-request' },
     privacy: { clientKeysStayBrowserLocal: true, networkTransmission: 'provider-or-public-worker' }
   });
@@ -5347,7 +5347,7 @@ async function _aioFetchPublicConfig() {
     if (!cfg || cfg.schemaVersion !== 'ai-public-config.v1') throw new Error('public_config_schema');
     var workerUrl = cfg.ai && typeof cfg.ai.workerUrl === 'string' ? cfg.ai.workerUrl.trim().replace(/\/+$/, '') : '';
     if (workerUrl && !/^https:\/\/[^\s]+$/i.test(workerUrl)) workerUrl = '';
-    cfg.ai = Object.assign({ healthPath: '/health', maxTokens: 'worker-advertised' }, cfg.ai || {}, { workerUrl: workerUrl || null, chatPolicy: 'shared-worker-only', serverMode: 'shared-worker-only', provider: 'openai', model: 'gpt-6-luna' });
+    cfg.ai = Object.assign({ healthPath: '/health', maxTokens: 'worker-advertised' }, cfg.ai || {}, { workerUrl: workerUrl || null, chatPolicy: 'shared-worker-only', serverMode: 'shared-worker-only', provider: 'anthropic', model: 'claude-haiku-5-5' });
     cfg._loaded = true;
     _aioSetPublicConfig(cfg);
     try { window.dispatchEvent(new CustomEvent('aio:publicConfig', { detail: cfg })); } catch(_) {}

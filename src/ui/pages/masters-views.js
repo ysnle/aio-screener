@@ -204,10 +204,6 @@ export function createOwnershipEvents(documentRef, manager, discovery) {
   return section;
 }
 
-export function fullManagersLabel(summary) {
-  return `${summary.currentFull + summary.staleFull}/${summary.filers}개 (최신 ${summary.currentFull}, 지연 ${summary.staleFull})`;
-}
-
 function createTable(documentRef, headers, rows, rowBuilder, className = 'masters-holdings-table') {
   const table = element(documentRef, 'table', className);
   const head = element(documentRef, 'thead', '');

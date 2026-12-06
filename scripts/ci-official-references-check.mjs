@@ -8,11 +8,12 @@ import { workflowPublishes } from './lib/data-publish-sets.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  OFFICIAL_REFERENCES_SCHEMA, LANE_POLICY, refreshOfficialReferences, validateOfficialReferences, dueDecision,
+  OFFICIAL_REFERENCES_SCHEMA, OFFICIAL_REFERENCE_ITEMS, LANE_POLICY, refreshOfficialReferences, validateOfficialReferences, dueDecision,
   numberRegExps, dateRegExps, pageText, CUSTOMS_PRESS_BOARD, customsReleaseLinks, fetchOfficialPage,
 } from './lib/web-reference-verify.mjs';
 import { SHARED_AI_PROFILES, buildSharedWebSearchBody, requestSharedAnalysis } from './lib/ai-shared-analysis.mjs';
-import { prepareOpenAiBudget } from '../worker/openai-budget.mjs';
+import { prepareAiBudget } from '../worker/ai-budget.mjs';
+import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 import { load as loadYaml } from 'js-yaml';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -22,7 +23,9 @@ const check = (label, passed, detail = '') => { if (!passed) failures.push(`${la
 
 const TOKEN = 'fixture-automation-token-0123456789abcdef';
 const ENV = { AIO_AUTOMATION_TOKEN: TOKEN, AI_PROXY_URL: 'https://worker.example' };
-const WORKER = 'https://worker.example/openai';
+const WORKER = `https://worker.example${AI_ROUTE_PATH}`;
+// The item a search request is for, read from its official domain filter (the request carries no schema name).
+const nameOf = (body) => `aio_official_${Object.entries(OFFICIAL_REFERENCE_ITEMS).find(([, item]) => JSON.stringify(item.allowedDomains) === JSON.stringify(body?.tools?.[0]?.allowed_domains))?.[0] || 'unknown'}`;
 const URLS = {
   bokRate: 'https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643',
   bokSchedule: 'https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755',
@@ -56,8 +59,8 @@ function pageResponse(html, { url, type = 'text/html; charset=UTF-8', status = 2
   return { ok: status >= 200 && status < 300, status, url, headers, arrayBuffer: async () => { onRead?.(); return bytes.buffer.slice(0); } };
 }
 function modelResponse(candidate) {
-  const payload = { status: 'completed', model: 'gpt-6-luna', output: [{ type: 'web_search_call', status: 'completed' },
-    { type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify(candidate) }] }] };
+  const payload = { id: 'msg_fixture', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: { input_tokens: 100, output_tokens: 20, server_tool_use: { web_search_requests: 1 } },
+    content: [{ type: 'server_tool_use', id: 'srvtoolu_0', name: 'web_search', input: { query: 'x' } }, { type: 'text', text: JSON.stringify(candidate) }] };
   return { ok: true, status: 200, json: async () => payload };
 }
 function harness(candidates, { pages = PAGES, redirects = {}, oversized = {} } = {}) {
@@ -68,7 +71,7 @@ function harness(candidates, { pages = PAGES, redirects = {}, oversized = {} } =
     const body = init.body ? JSON.parse(init.body) : null;
     log.push({ href, init, body });
     if (href === WORKER) {
-      const id = String(body?.text?.format?.name || '').replace('aio_official_', '');
+      const id = nameOf(body).replace('aio_official_', '');
       return modelResponse(candidates[id] ?? { found: false, value: null, date: null, sourceUrl: null, quote: null });
     }
     if (href in redirects) return pageResponse('', { url: href, status: 302, location: redirects[href] });
@@ -86,28 +89,29 @@ const DAY = 86400000;
   const { artifact } = await refreshOfficialReferences({ previous: null, now: NOW, env: ENV, fetchImpl: h.fetchImpl });
   const calls = h.workerCalls();
   check('P1734 one Worker search per due item on the first run (retired NAAIM never called)', calls.length === 3
-    && !calls.some((call) => call.body?.text?.format?.name === 'aio_official_naaim'), String(calls.length));
+    && !calls.some((call) => nameOf(call.body) === 'aio_official_naaim'), String(calls.length));
   for (const call of calls) {
     const { body, init } = call;
     const tool = body.tools?.[0];
     let budget = null;
-    try { budget = prepareOpenAiBudget(body, { AI_WEB_SEARCH_ENABLED: 'true' }); } catch (error) { budget = { error: error.message }; }
-    check(`P1734 ${body.text?.format?.name} passes the Worker web_search admission contract`, budget && !budget.error, budget?.error);
-    check(`P1734 ${body.text?.format?.name} uses one low/default web_search with official allowed_domains`, body.tools.length === 1 && tool.type === 'web_search'
-      && tool.search_context_size === 'low' && tool.return_token_budget === 'default' && Array.isArray(tool.filters?.allowed_domains)
-      && tool.filters.allowed_domains.every((domain) => ['bok.or.kr', 'mods.go.kr', 'kostat.go.kr', 'korea.kr', 'customs.go.kr', 'motir.go.kr', 'motie.go.kr', 'naaim.org'].includes(domain)));
-    check(`P1734 ${body.text?.format?.name} asks for strict json_schema output with bounded tool calls`, body.text?.format?.type === 'json_schema' && body.text.format.strict === true
-      && body.max_tool_calls >= 1 && body.max_tool_calls <= 2 && body.store === false && body.stream === false);
-    check(`P1734 ${body.text?.format?.name} authenticates as automation without a provider key`, init.headers['X-AIO-Automation-Token'] === TOKEN && !('Authorization' in init.headers)
+    try { budget = prepareAiBudget(body, { AI_WEB_SEARCH_ENABLED: 'true' }); } catch (error) { budget = { error: error.message }; }
+    check(`P1734 ${nameOf(body)} passes the Worker web_search admission contract`, budget && !budget.error, budget?.error);
+    check(`P1734 ${nameOf(body)} uses one web_search with official allowed_domains`, body.tools.length === 1 && tool.type === 'web_search_20250305' && tool.name === 'web_search'
+      && Array.isArray(tool.allowed_domains)
+      && tool.allowed_domains.every((domain) => ['bok.or.kr', 'mods.go.kr', 'kostat.go.kr', 'korea.kr', 'customs.go.kr', 'motir.go.kr', 'motie.go.kr', 'naaim.org'].includes(domain)));
+    check(`P1734 ${nameOf(body)} asks for json_schema output with bounded searches, today's date and the facts to search`, body.output_config?.format?.type === 'json_schema'
+      && body.output_config.format.schema?.additionalProperties === false && tool.max_uses >= 1 && tool.max_uses <= 2 && body.stream === false
+      && body.system?.startsWith('오늘은 2026-10-13(KST)이다.') && body.system.includes(OFFICIAL_REFERENCE_ITEMS[nameOf(body).replace('aio_official_', '')]?.source) && !body.tool_choice);
+    check(`P1734 ${nameOf(body)} authenticates as automation without a provider key`, init.headers['X-AIO-Automation-Token'] === TOKEN && !('Authorization' in init.headers)
       && /^official-ref-[A-Za-z]+-local-fixture-1-/.test(init.headers['X-AIO-Idempotency-Key']) && init.redirect === 'error');
-    if (budget && !budget.error) console.log(`[P1734] ${body.text.format.name}: max_tool_calls=${body.max_tool_calls} reservation=$${(budget.reservationMicroUsd / 1e6).toFixed(4)} per call`);
+    if (budget && !budget.error) console.log(`[P1734] ${nameOf(body)}: max_uses=${tool.max_uses} reservation=$${(budget.reservationMicroUsd / 1e6).toFixed(4)} per call`);
   }
   let disabled = null;
-  try { prepareOpenAiBudget(calls[0].body, { AI_WEB_SEARCH_ENABLED: 'false' }); } catch (error) { disabled = error.message; }
+  try { prepareAiBudget(calls[0].body, { AI_WEB_SEARCH_ENABLED: 'false' }); } catch (error) { disabled = error.message; }
   check('P1734 the Worker still refuses hosted search when AI_WEB_SEARCH_ENABLED is off', !!disabled);
   let wide = null;
-  try { buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schemaName: 'x', schema: {}, maxToolCalls: 3 }); } catch (error) { wide = error.message; }
-  check('P1734 the search builder refuses more than two tool calls', !!wide);
+  try { buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schema: {}, maxUses: 3 }); } catch (error) { wide = error.message; }
+  check('P1734 the search builder refuses more than two searches', !!wide);
 
   // 2. Happy path: page-confirmed values only.
   const { bokBaseRate: bok, krCpi: cpi, krExports: exp, naaim } = artifact.items;
@@ -123,8 +127,8 @@ const DAY = 86400000;
     && naaim.reason === 'retired-unverifiable' && naaim.sourceUrl === null && naaim.checkedAt === null, JSON.stringify(naaim));
   const forged = { ...artifact, items: { ...artifact.items, naaim: { ...naaim, status: 'verified' } } };
   check('P1734 the contract refuses a published retired item', validateOfficialReferences(forged, { now: NOW }).includes('naaim:retired-item-published'));
-  check('P1734 the CPI search admits the renamed agency domain', calls.some((call) => call.body?.text?.format?.name === 'aio_official_krCpi'
-    && call.body.tools[0].filters.allowed_domains.includes('mods.go.kr')));
+  check('P1734 the CPI search admits the renamed agency domain', calls.some((call) => nameOf(call.body) === 'aio_official_krCpi'
+    && call.body.tools[0].allowed_domains.includes('mods.go.kr')));
   check('P1734 a model value the page did not confirm is never published', !JSON.stringify(artifact).includes('82.95') && !JSON.stringify(artifact).includes('model summary only'));
   check('P1734 verifiedQuote is page text (<=200 chars), not the model quote', [bok, cpi, exp].every((item) => typeof item.verifiedQuote === 'string'
     && item.verifiedQuote.length > 0 && item.verifiedQuote.length <= 200) && bok.verifiedQuote.includes('3.00') && exp.verifiedQuote.includes('21.4'));
@@ -232,14 +236,14 @@ async function single(id, candidate, options = {}) {
   const links = customsReleaseLinks(board);
   check('v57.81 the newest [잠정치] post resolves to its GET detail URL (확정치 is skipped)', links.length === 2 && links[0].url === detail, JSON.stringify(links));
   const resolved = await single('krExports', { ...GOOD.krExports, sourceUrl: detail }, { pages });
-  const exportsCall = resolved.log.find((row) => row.href === WORKER && row.body?.text?.format?.name === 'aio_official_krExports');
-  const prompt = exportsCall?.body?.input?.[0]?.content || '';
+  const exportsCall = resolved.log.find((row) => row.href === WORKER && nameOf(row.body) === 'aio_official_krExports');
+  const prompt = exportsCall?.body?.messages?.[0]?.content || '';
   check('v57.81 the krExports prompt carries the resolved detail URL and its release title', prompt.includes(detail) && prompt.includes('10월 1일 ~ 10월 10일 수출입 현황 [잠정치]'), prompt.slice(0, 200));
-  check('v57.81 krExports may search then open (2 tool calls) inside customs/MOTIE domains only', exportsCall?.body?.max_tool_calls === 2
-    && JSON.stringify(exportsCall.body.tools[0].filters.allowed_domains) === JSON.stringify(['customs.go.kr', 'motir.go.kr', 'motie.go.kr']), JSON.stringify(exportsCall?.body?.tools));
+  check('v57.81 krExports may search twice inside customs/MOTIE domains only', exportsCall?.body?.tools?.[0]?.max_uses === 2
+    && JSON.stringify(exportsCall.body.tools[0].allowed_domains) === JSON.stringify(['customs.go.kr', 'motir.go.kr', 'motie.go.kr']), JSON.stringify(exportsCall?.body?.tools));
   check('v57.81 the page check still decides: the resolved release verifies only from its own page text', resolved.item.status === 'verified' && resolved.item.sourceUrl === detail, resolved.item.reason);
   const noBoard = await single('krExports', GOOD.krExports);
-  const plainPrompt = noBoard.log.find((row) => row.href === WORKER && row.body?.text?.format?.name === 'aio_official_krExports')?.body?.input?.[0]?.content || '';
+  const plainPrompt = noBoard.log.find((row) => row.href === WORKER && nameOf(row.body) === 'aio_official_krExports')?.body?.messages?.[0]?.content || '';
   check('v57.81 an unreachable board falls back to the static hints without a resolved URL', !plainPrompt.includes('nttSnUrl=') && noBoard.item.status === 'verified', noBoard.item.reason);
 }
 
@@ -288,7 +292,7 @@ async function single(id, candidate, options = {}) {
   check('P1734 schedule: a failed item backs off for 3 days', dueDecision('krCpi', failedCpi, NOW + 2 * DAY).due === false && dueDecision('krCpi', failedCpi, NOW + 4 * DAY).due === true);
   const monthLater = harness(GOOD);
   await refreshOfficialReferences({ previous: seeded.artifact, now: NOW + 40 * DAY, env: ENV, fetchImpl: monthLater.fetchImpl });
-  check('P1734 retired NAAIM stays uncalled on later runs', !monthLater.workerCalls().some((call) => call.body?.text?.format?.name === 'aio_official_naaim'));
+  check('P1734 retired NAAIM stays uncalled on later runs', !monthLater.workerCalls().some((call) => nameOf(call.body) === 'aio_official_naaim'));
 }
 
 // 7. Spelling variants the verifier accepts (and the near-misses it must not).
@@ -306,7 +310,7 @@ async function single(id, candidate, options = {}) {
 {
   let sent = null;
   await requestSharedAnalysis('fixture', { env: ENV, fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return modelResponse({ ok: true }); } });
-  check('P1734 requestSharedAnalysis keeps its search-free body at the analysis profile', sent && !('tools' in sent) && sent.max_output_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && sent.reasoning?.effort === SHARED_AI_PROFILES.analysis.effort);
+  check('P1734 requestSharedAnalysis keeps its search-free body at the analysis profile', sent && !('tools' in sent) && sent.max_tokens === SHARED_AI_PROFILES.analysis.maxOutputTokens && sent.output_config?.effort === SHARED_AI_PROFILES.analysis.effort);
 }
 
 // 9. Workflow, lineage and producer wiring.

@@ -1,6 +1,8 @@
 import { chromium } from 'playwright';
 import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
 import { answerEnvelopeText } from './lib/answer-envelope-fixture.mjs';
+import { messagesSse, messagesJson } from './lib/messages-sse-fixture.mjs';
+import { AI_PROVIDER, AI_MODEL, AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +39,7 @@ try {
     if (url.startsWith(localBase) && new URL(url).pathname === '/public-config.json') {
       const config = JSON.parse(readFileSync(resolve(root, 'public-config.json'), 'utf8'));
       // Fixture readiness is independent of the held deployment state.
-      config.ai = { ...config.ai, workerUrl: workerBase, provider: 'openai', model: 'gpt-6-luna', serverMode: 'shared-worker-only', chatPolicy: 'shared-worker-only', routeStatus: 'PUBLISHED' };
+      config.ai = { ...config.ai, workerUrl: workerBase, provider: AI_PROVIDER, model: AI_MODEL, serverMode: 'shared-worker-only', chatPolicy: 'shared-worker-only', routeStatus: 'PUBLISHED' };
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(config) });
     }
     if (url.startsWith(localBase)) return route.continue();
@@ -46,17 +48,17 @@ try {
         status: 200,
         contentType: 'application/json',
         headers: { 'access-control-allow-origin': localBase },
-        body: JSON.stringify({ schemaVersion: 'aio-worker-health.v1', ok: true, revision: 'fixture', ai: { configured: true, quotaConfigured: true, authorityReady: true, authorityJurisdiction: 'us', ready: true, provider: 'openai', model: 'gpt-6-luna', maxTokens: 1500 } })
+        body: JSON.stringify({ schemaVersion: 'aio-worker-health.v1', ok: true, revision: 'fixture', ai: { configured: true, quotaConfigured: true, authorityReady: true, authorityJurisdiction: 'us', ready: true, provider: AI_PROVIDER, model: AI_MODEL, maxTokens: 1500 } })
       });
     }
-    if (url === `${workerBase}/openai`) {
+    if (url === `${workerBase}${AI_ROUTE_PATH}`) {
       const requestBody = JSON.parse(request.postData() || '{}');
       observedRequests.push({ headers: request.headers(), body: requestBody });
       if (requestBody.stream === false) {
         // Answer every [n] in the batch (on-screen headlines can share a batch with the fixture item).
-        const prompt = JSON.stringify(requestBody.input || '');
+        const prompt = JSON.stringify(requestBody.messages || '');
         const translated = JSON.stringify([...prompt.matchAll(/\[(\d+)\] Title: ([^\\]*)/g)].filter(([, , title]) => !title.startsWith('Omit item')).map(([, n, title]) => ({ idx: Number(n), title: title.includes('Luna transport fixture') ? '공용 번역 연결 확인' : '화면 기사 번역 ' + n, desc: '수집된 자료의 번역입니다.', summary: '번역 응답을 확인했습니다.', tickers: [] })));
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'completed', model: 'gpt-6-luna', output: [{ type: 'message', content: [{ type: 'output_text', text: translated }] }], usage: { input_tokens: 10, output_tokens: 20 } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(messagesJson(translated)) });
       }
       const plan = answerEnvelopeText({
         summary: '공용 경로의 완결된 응답입니다.',
@@ -67,11 +69,7 @@ try {
       });
       // The text-first envelope streams in pieces, the META block split across two deltas.
       const cut = plan.indexOf('[AI_ANSWER_META]') + 8;
-      const body = [
-        `data: ${JSON.stringify({ type: 'response.output_text.delta', delta: plan.slice(0, cut) })}\n\n`,
-        `data: ${JSON.stringify({ type: 'response.output_text.delta', delta: plan.slice(cut) })}\n\n`,
-        `data: ${JSON.stringify({ type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 12, output_tokens: 80 } } })}\n\n`
-      ].join('');
+      const body = messagesSse([plan.slice(0, cut), plan.slice(cut)]);
       return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream', 'access-control-allow-origin': localBase, 'x-aio-max-tokens': '1500' }, body });
     }
     return route.abort();
@@ -115,7 +113,7 @@ try {
     const streamed = routeDisabled ? null : await new Promise((resolveStream, rejectStream) => {
       window.callSharedAi('Answer briefly.', [{ role: 'user', content: '공용 경로 확인' }], () => {}, (raw, completion) => {
         resolveStream({ raw, completion, published: window._aioRunAIResponsePipeline(raw, { entrypoint: 'public-route-browser-fixture', streamPhase: 'complete', completion, record: false }) });
-      }, rejectStream, { modelKey: 'luna' }).catch((error) => rejectStream(new Error('callSharedAi threw: ' + (error && error.stack || error))));
+      }, rejectStream, { modelKey: 'haiku' }).catch((error) => rejectStream(new Error('callSharedAi threw: ' + (error && error.stack || error))));
     });
     window.__aioGateStage = 'pipeline-fixtures';
     const questionPlan = { currentSensitive: true, sessionEvidence: { verified: true, observedAt: '2026-08-18T13:00:00Z', status: 'open' }, researchDecision: { requirement: 'OPTIONAL' } };
@@ -168,7 +166,7 @@ try {
   const lazyAfter = await lazyPage.evaluate(() => ({ sessions: !!window.__aioChatSessions, expanded: document.getElementById('topbar-ai-btn')?.getAttribute('aria-expanded') }));
   await lazyPage.waitForFunction(() => /공용 경로의 완결된 응답/.test(document.getElementById('ai-panel-msgs')?.textContent || ''), { timeout: 30000 }).catch(() => {});
   const lazyAnswered = await lazyPage.evaluate(() => /공용 경로의 완결된 응답/.test(document.getElementById('ai-panel-msgs')?.textContent || ''));
-  const lazySent = observedRequests.some((candidate) => JSON.stringify(candidate.body?.input || '').includes('지연 로드 경로 확인'));
+  const lazySent = observedRequests.some((candidate) => JSON.stringify(candidate.body?.messages || '').includes('지연 로드 경로 확인'));
   // A second reader page, so the ask above still runs before anything has loaded the chat.
   const hoverPage = await lazyContext.newPage();
   hoverPage.on('pageerror', (error) => errors.push('hover: ' + String(error)));
@@ -187,8 +185,8 @@ try {
   if (!(lazyAfter.sessions === true && lazyAfter.expanded === 'true')) failures.push('v59.16 an ask before the chat loads opens the panel with saved-conversation glue');
   if (!(lazySent && lazyAnswered)) failures.push('P2105 the queued send keeps the filled question, reaches the Worker and publishes the answer');
   assert('v59.70 D6: no browser news translation function is defined', browserTranslation.length === 0);
-  const publicRequest = observedRequests.find((candidate) => JSON.stringify(candidate.body?.input || '').includes('공용 경로 확인'))
-    || observedRequests.find((candidate) => candidate.body?.max_output_tokens === 1500)
+  const publicRequest = observedRequests.find((candidate) => JSON.stringify(candidate.body?.messages || '').includes('공용 경로 확인'))
+    || observedRequests.find((candidate) => candidate.body?.max_tokens === 1500)
     || observedRequests[0]
     || null;
   if (result.routeDisabled) {
@@ -202,7 +200,7 @@ try {
     assert('fresh config publishes Worker', result.config?.ai?.workerUrl === workerBase && result.config?.ai?.serverMode === 'shared-worker-only');
     assert('fresh browser selects ready public Worker', result.routeState?.ok === true && result.routeState?.target?.source === 'public-config');
     assert('P1421: browser has no personal AI entry', !await page.locator('#sidebar-api-key').count() && !await page.locator('#aio_perplexity_key_input').count());
-    assert('public request uses Worker cap', publicRequest?.body?.max_output_tokens === 1500 && !publicRequest?.headers?.['x-api-key']);
+    assert('public request uses Worker cap', publicRequest?.body?.max_tokens === 1500 && !('max_output_tokens' in (publicRequest?.body || {})) && !publicRequest?.headers?.['x-api-key']);
     assert('complete stream publishes useful answer', result.streamed?.published?.blocked === false && /공용 경로의 완결된 응답/.test(result.streamed.published.text) && result.streamed?.completion?.stopReason === 'end_turn');
     assert('v60.41 a streamed text-first answer publishes its sections and follow-ups, never the META block', /검증/.test(result.streamed.published.text) && !/AI_ANSWER|followUps/.test(result.streamed.published.text) && result.streamed.published.followUps?.length === 1);
   }
@@ -216,7 +214,7 @@ try {
   assert('v59.70 a reply published before the orchestrator loads is the safe fallback, not a thrown null parse', !result.nullParse?.threw && typeof result.nullParse?.text === 'string' && !/999|AI_ANSWER/.test(result.nullParse.text));
   assert('no browser runtime errors', errors.length === 0);
   if (failures.length) throw new Error(`${failures.join(' | ')}\n${JSON.stringify({ result, publicRequest, observedRequests, errors }, null, 2)}`);
-  console.log(JSON.stringify({ ok: true, route: result.routeDisabled ? 'disabled' : result.routeState.target.source, worker: result.config.ai.workerUrl, maxTokens: publicRequest?.body?.max_output_tokens || null, workerRequestCount: observedRequests.length, partialClaimDegradation: true, truncatedRecovery: true, errors }));
+  console.log(JSON.stringify({ ok: true, route: result.routeDisabled ? 'disabled' : result.routeState.target.source, worker: result.config.ai.workerUrl, maxTokens: publicRequest?.body?.max_tokens || null, workerRequestCount: observedRequests.length, partialClaimDegradation: true, truncatedRecovery: true, errors }));
 } catch (error) {
   console.error(JSON.stringify({ ok: false, errors: [...errors, String(error?.stack || error)] }));
   process.exitCode = 1;

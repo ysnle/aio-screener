@@ -1507,59 +1507,6 @@ window.AIO.assertSnapshotInlineMatch = function(opts) {
 };
 
 // ─────────────────────────────────────────────────────────────────
-// E3/E4 근본 수정: PAGE_PURPOSE_REGISTRY — 페이지별 목적 단일 정의
-// signal/home 역할 혼동 해소 + briefing 우선순위 명시화.
-// ─────────────────────────────────────────────────────────────────
-window.AIO_PAGE_PURPOSE_REGISTRY = {
-  version: 'v49.27',
-  home:     { purpose: '오늘 매매 판단 — Primary',          mainCards: ['trading-score', 'quality-score', 'market-regime'], cta: '매매신호 + 시장 국면 한눈에' },
-  signal:   { purpose: '시그널 상세 + 매매 전략 학습 — Secondary', mainCards: ['institutional-brief', 'lockout-rally', 'pyramid'], cta: '셋업 점수 + 위험관리 룰' },
-  breadth:  { purpose: '시장 참여 폭 진단', mainCards: ['sma-bars', 'consensus'], cta: '강세/약세 합의도 확인' },
-  sentiment:{ purpose: '심리 지표 종합', mainCards: ['fg-score', 'vix', 'aaii'], cta: '극단 공포/탐욕 역발상 진입' },
-  briefing: { purpose: '오늘 시장 브리핑 + Action Items',
-              sectionOrder: ['top-5-watch', 'macro-calendar', 'earnings-calendar', 'interviews', 'ipo-pipeline', 'strategy'],
-              cta: '5대 관전 포인트 우선' },
-  charts:   { purpose: '기술적 분석 — 시장 지수·대표 종목, 분석 자리', mainCards: ['chart-cards', 'stock-chart', 'setups'], cta: '카드 판정 + 분석 자리' },
-  macro:    { purpose: '거시·금리 분석',  mainCards: ['cross-asset', 'fomc-calendar', 'cycle'], cta: '경기 단계 + 정책 모니터' },
-  fxbond:   { purpose: '외환·채권·원자재', mainCards: ['dxy-table', 'yield-curve', 'commodities'], cta: '글로벌 흐름' },
-  fundamental:{ purpose: '기업 펀더멘털 검색', mainCards: ['search', 'piotroski-card', 'earnings'], cta: '종목별 심층 분석' },
-  themes:   { purpose: '섹터·테마 로테이션', mainCards: ['rrg', 'sector-grid', 'cycle-position'], cta: 'RRG + 사이클 위치' },
-  portfolio:{ purpose: '내 포트폴리오 관리', mainCards: ['holdings', 'risk-metrics', 'rebalance'], cta: 'Sharpe + Drift' }
-};
-
-// 페이지별 이론 텍스트 대비 동적 콘텐츠 비율 audit (E5 portfolio 패턴)
-window.AIO.getPagePurposeRatioAudit = function() {
-  var issues = [];
-  var reports = [];
-  try {
-    var registry = window.AIO_PAGE_PURPOSE_REGISTRY || {};
-    Object.keys(registry).forEach(function(pageKey) {
-      var page = document.getElementById('page-' + pageKey);
-      if (!page) return;
-      // 정적 텍스트 글자수 vs 동적 sink 개수 비율
-      var clone = page.cloneNode(true);
-      clone.querySelectorAll('[data-aio-archive="true"]').forEach(function(el) { el.remove(); });
-      var textLen = (clone.textContent || '').length;
-      var sinkCount = page.querySelectorAll('[data-snap], [data-live-price], [data-live-chg]').length;
-      // E5 패턴: 정적 텍스트 길이가 매우 길고 sink가 적음 (예: portfolio 이론 풍부 vs UI 부족)
-      if (textLen > 3000 && sinkCount < 5) {
-        issues.push('page-' + pageKey + ': 정적 텍스트 ' + textLen + 'chars vs sink ' + sinkCount + ' (이론 vs 실행 비대칭)');
-      }
-      reports.push({ pageId: 'page-' + pageKey, textLen: textLen, sinkCount: sinkCount, purpose: registry[pageKey].purpose });
-    });
-  } catch (e) {
-    issues.push({ type: 'audit-error', message: e && e.message });
-  }
-  return {
-    status: issues.length ? 'warn' : 'ok',
-    issueCount: issues.length,
-    issues: issues,
-    reports: reports,
-    generatedAt: new Date().toISOString()
-  };
-};
-
-// ─────────────────────────────────────────────────────────────────
 // 근본 회귀 방지: 날짜 박힌 이벤트 런웨이/타임라인 stale 자동 감지 (self-validating)
 // AIO_EVENT_RISK_CONTEXT 등 정적 이벤트 타임라인이 조용히 과거가 되는 것을 방지.
 // 수동 createdAt에 의존하지 않고 실제 timeline[].date / asOf를 읽어 검증 → 한 단계 위 stale 함정 회피.
@@ -1767,42 +1714,6 @@ window.AIO.getTableStaleAudit = function(opts) {
     staleTables: staleTables,
     thresholdDays: staleDaysThreshold,
     generatedAt: new Date(nowTs).toISOString()
-  };
-};
-
-// ─────────────────────────────────────────────────────────────────
-// I4 근본 수정: getDuplicateContentAudit
-// TradingView 차트 + OHLC 폴백 정보 같은 중복 콘텐츠를 자동 탐지.
-// 동일 지표가 동일 페이지 내 ≥3회 표시되면 중복 보고.
-// ─────────────────────────────────────────────────────────────────
-window.AIO.getDuplicateContentAudit = function() {
-  var dupes = [];
-  try {
-    var pages = document.querySelectorAll('[id^="page-"]');
-    pages.forEach(function(page) {
-      var counts = {};
-      page.querySelectorAll('[data-snap], [data-live-price]').forEach(function(el) {
-        var key = el.getAttribute('data-snap') || el.getAttribute('data-live-price');
-        if (!key) return;
-        // archive 섹션은 합법적 중복으로 제외
-        if (el.closest('[data-aio-archive="true"]')) return;
-        counts[key] = (counts[key] || 0) + 1;
-      });
-      Object.keys(counts).forEach(function(key) {
-        if (counts[key] >= 3) {
-          dupes.push({ pageId: page.id, indicator: key, count: counts[key], threshold: 3 });
-        }
-      });
-    });
-  } catch (e) {
-    return { status: 'error', message: e && e.message, issueCount: 0, duplicates: [] };
-  }
-  return {
-    status: dupes.length ? 'warn' : 'ok',
-    issueCount: dupes.length,
-    duplicates: dupes,
-    note: '동일 지표가 한 페이지에 3회 이상 표시 → I4 패턴. 중복 합법 시 archive 마킹 또는 의도 명시.',
-    generatedAt: new Date().toISOString()
   };
 };
 
@@ -3931,67 +3842,6 @@ window.AIO.getInlineThresholdTableAudit = function() {
     issues: issues,
     inlineTables: inlineTables,
     note: 'data-threshold-table="VIX" 등 마커가 있는 인라인 표는 REGISTRY와 자동 정합 검증',
-    generatedAt: new Date().toISOString()
-  };
-};
-
-// ─────────────────────────────────────────────────────────────────
-// assertChatAnswerStructureAudit — R140~R142 답변 후처리 검증
-// 사용자 정직 발견 — R140 (정성→정량) / R141 (표준 4 구조) / R142 (출처 괄호)
-// 시스템 프롬프트에만 정의되고 실제 답변 적용 여부 검증 부재.
-// Pattern B 일반화: 답변 텍스트 분석 → 4 rule 위반 자동 검출.
-// ─────────────────────────────────────────────────────────────────
-window.AIO.assertChatAnswerStructureAudit = function(responseText) {
-  if (!responseText || typeof responseText !== 'string') {
-    return { status: 'na', violations: [], reason: '응답 텍스트 부재' };
-  }
-  var violations = [];
-  var passes = [];
-  // R140 정성→정량 동반 검증
-  // 정성 표현 패턴 (높은/낮은/강한/약한/안정/불안/과열/공포/탐욕)
-  var qualitativeWords = ['높은', '낮은', '강한', '약한', '안정적', '불안정', '과열', '공포', '탐욕', '신중', '낙관', '비관'];
-  var qualHits = qualitativeWords.filter(function(w){ return responseText.indexOf(w) >= 0; });
-  // 정량 패턴 ($, %, 숫자+점수/배/주)
-  var hasQuant = /(\$\d|\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*(배|점|주))/.test(responseText);
-  if (qualHits.length >= 3 && !hasQuant) {
-    violations.push({ rule: 'R140', issue: '정성 표현 ' + qualHits.length + '개 사용하나 정량 근거 0개', severity: 'high' });
-  } else if (qualHits.length > 0 && hasQuant) {
-    passes.push('R140 정성+정량 동반');
-  }
-  // R141 표준 4 구조 검증 (결론/정량/시나리오/액션)
-  var hasConclusion = /(\【결론\】|결론\s*:|요약\s*:|한\s*줄\s*요약)/.test(responseText);
-  var hasScenario = /(Bull|Bear|Base|낙관|비관|중립).{0,30}(\d+%|확신도)/.test(responseText) || /시나리오/.test(responseText);
-  var hasAction = /(액션|진입|이탈|관망|손절|목표가|포지션)/.test(responseText);
-  var structureScore = (hasConclusion ? 1 : 0) + (hasScenario ? 1 : 0) + (hasAction ? 1 : 0);
-  if (responseText.length > 500 && structureScore < 2) {
-    violations.push({ rule: 'R141', issue: '답변 길이 ' + responseText.length + '자이나 표준 4구조 ' + structureScore + '/3 적용', severity: 'medium', detail: { hasConclusion: hasConclusion, hasScenario: hasScenario, hasAction: hasAction } });
-  } else if (structureScore >= 2) {
-    passes.push('R141 표준 구조 ' + structureScore + '/3');
-  }
-  // R142 출처 괄호 검증 — 정량 인용 + (출처) 매칭
-  var priceMatches = responseText.match(/\$\d+(?:[,\.]\d+)*/g) || [];
-  var citedPrices = (responseText.match(/\$\d+[\d,\.]*\s*\([^)]*(?:Yahoo|FMP|Finnhub|Naver|SEC|CNN|fetched|KST|\d{4}-\d{2}-\d{2})/g) || []).length;
-  var uncitedPrices = priceMatches.length - citedPrices;
-  if (priceMatches.length >= 2 && citedPrices === 0) {
-    violations.push({ rule: 'R142', issue: '가격 ' + priceMatches.length + '회 인용하나 (출처·기준일) 0건', severity: 'high' });
-  } else if (priceMatches.length > 0 && citedPrices > 0) {
-    passes.push('R142 출처 ' + citedPrices + '/' + priceMatches.length);
-  }
-  // R145 자기 환각 자백 (이미 getChatHallucinationAudit에서 검출, 여기서 cross-reference)
-  if (/(학습\s*데이터\s*기준|기억\s*속|내가\s*알기로)/.test(responseText)) {
-    violations.push({ rule: 'R145', issue: 'AI 자기 환각 자백 표현 사용', severity: 'critical' });
-  }
-  var overallVerdict = violations.some(function(v){ return v.severity === 'critical'; }) ? 'critical' :
-                       violations.some(function(v){ return v.severity === 'high'; }) ? 'fail' :
-                       violations.length > 0 ? 'warn' : 'ok';
-  return {
-    status: overallVerdict,
-    violations: violations,
-    violationCount: violations.length,
-    passes: passes,
-    passCount: passes.length,
-    responseLength: responseText.length,
-    note: 'v49.75 R148: R140 정성→정량 / R141 표준 4 구조 / R142 출처 괄호 / R145 자기 환각 자백 4 ABSOLUTE RULES 답변 후처리 검증. Pattern B 일반화.',
     generatedAt: new Date().toISOString()
   };
 };

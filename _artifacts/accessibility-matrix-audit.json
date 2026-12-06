@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-accessibility-evidence.v2",
-  "observedAt": "2026-12-06T02:53:40.754Z",
-  "appRevision": "v60.87",
-  "gitHead": "ddf6367ea60c3cc81590d9860fc0dfba93b62e04",
+  "observedAt": "2026-12-06T05:40:32.197Z",
+  "appRevision": "v60.88",
+  "gitHead": "1e11c091266cfb965e9f7cb4b0982bec34820d98",
   "scope": "desktop-and-responsive",
   "viewport": {
     "name": "desktop1440",
@@ -95,8 +95,23 @@
       "fontUnder10": [],
       "smallTargetViolationCount": 0,
       "smallTargetViolations": [],
-      "smallTargetExceptionCount": 0,
-      "smallTargetExceptions": [],
+      "smallTargetExceptionCount": 2,
+      "smallTargetExceptions": [
+        {
+          "id": "",
+          "text": "SEC",
+          "width": 23,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "EPS",
+          "width": 22,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        }
+      ],
       "skipLink": true,
       "modalContracts": []
     },
@@ -131,8 +146,30 @@
       "fontUnder10": [],
       "smallTargetViolationCount": 0,
       "smallTargetViolations": [],
-      "smallTargetExceptionCount": 0,
-      "smallTargetExceptions": [],
+      "smallTargetExceptionCount": 3,
+      "smallTargetExceptions": [
+        {
+          "id": "",
+          "text": "PCE",
+          "width": 24,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "CPI",
+          "width": 20,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "EPS",
+          "width": 22,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        }
+      ],
       "skipLink": true,
       "modalContracts": []
     },
@@ -185,6 +222,24 @@
       "fontUnder10": [],
       "smallTargetViolationCount": 0,
       "smallTargetViolations": [],
+      "smallTargetExceptionCount": 0,
+      "smallTargetExceptions": [],
+      "skipLink": true,
+      "modalContracts": []
+    },
+    {
+      "routeId": "theme-detail",
+      "active": true,
+      "nameless": [],
+      "selectCount": 0,
+      "selectsWithoutName": [],
+      "positiveTabindex": [],
+      "canvasCount": 0,
+      "unnamedCanvas": [],
+      "fontUnder10Count": 0,
+      "fontUnder10": [],
+      "smallTargetViolationCount": 0,
+      "smallTargetViolations": [],
       "smallTargetExceptionCount": 2,
       "smallTargetExceptions": [
         {
@@ -202,24 +257,6 @@
           "exception": "wcag-inline-text"
         }
       ],
-      "skipLink": true,
-      "modalContracts": []
-    },
-    {
-      "routeId": "theme-detail",
-      "active": true,
-      "nameless": [],
-      "selectCount": 0,
-      "selectsWithoutName": [],
-      "positiveTabindex": [],
-      "canvasCount": 0,
-      "unnamedCanvas": [],
-      "fontUnder10Count": 0,
-      "fontUnder10": [],
-      "smallTargetViolationCount": 0,
-      "smallTargetViolations": [],
-      "smallTargetExceptionCount": 0,
-      "smallTargetExceptions": [],
       "skipLink": true,
       "modalContracts": []
     },
@@ -254,8 +291,30 @@
       "fontUnder10": [],
       "smallTargetViolationCount": 0,
       "smallTargetViolations": [],
-      "smallTargetExceptionCount": 0,
-      "smallTargetExceptions": [],
+      "smallTargetExceptionCount": 3,
+      "smallTargetExceptions": [
+        {
+          "id": "",
+          "text": "PER",
+          "width": 21,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "SEC",
+          "width": 23,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "EPS",
+          "width": 22,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        }
+      ],
       "skipLink": true,
       "modalContracts": []
     },
@@ -385,8 +444,30 @@
       "fontUnder10": [],
       "smallTargetViolationCount": 0,
       "smallTargetViolations": [],
-      "smallTargetExceptionCount": 0,
-      "smallTargetExceptions": [],
+      "smallTargetExceptionCount": 3,
+      "smallTargetExceptions": [
+        {
+          "id": "",
+          "text": "PER",
+          "width": 21,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "SEC",
+          "width": 23,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        },
+        {
+          "id": "",
+          "text": "EPS",
+          "width": 22,
+          "height": 28,
+          "exception": "wcag-inline-text"
+        }
+      ],
       "skipLink": true,
       "modalContracts": []
     },

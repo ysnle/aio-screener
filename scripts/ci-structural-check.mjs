@@ -61,9 +61,11 @@ const TOP_LEVEL_FN_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
 const KNOWN_SHADOW_ALLOWLIST = new Set([]);
 
 const fnOwners = new Map();
+// R260: inside one classic script the later declaration silently replaces the earlier one (a module would refuse to parse).
+const redeclaredInFile = [];
 for (const [file, src] of Object.entries(RUNTIME_SCRIPT_FILES)) {
   const namesInFile = new Set();
-  for (const m of src.matchAll(TOP_LEVEL_FN_RE)) namesInFile.add(m[1]);
+  for (const m of src.matchAll(TOP_LEVEL_FN_RE)) { if (namesInFile.has(m[1])) redeclaredInFile.push(`${file}: ${m[1]}`); namesInFile.add(m[1]); }
   for (const name of namesInFile) {
     if (!fnOwners.has(name)) fnOwners.set(name, []);
     fnOwners.get(name).push(file);
@@ -103,6 +105,10 @@ check(
   'no top-level function name may be declared in more than one runtime <script> file (R280)'
     + (shadowed.length ? ': ' + shadowed.map(([name, files]) => `${name} in [${files.join(', ')}]`).join('; ') : ''),
   shadowed.length === 0
+);
+check(
+  `R260 no top-level function is declared twice in one runtime script${redeclaredInFile.length ? ': ' + redeclaredInFile.join('; ') : ''}`,
+  redeclaredInFile.length === 0
 );
 check(
   'R280 allowlist must only contain names that are actually still shadowed',
