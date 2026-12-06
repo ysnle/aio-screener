@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-06T20:22:15.285Z",
-  "attemptedAt": "2026-12-06T20:22:15.285Z",
-  "lastSuccessfulAt": "2026-12-06T20:22:15.285Z",
+  "generatedAt": "2026-12-06T21:22:01.868Z",
+  "attemptedAt": "2026-12-06T21:22:01.868Z",
+  "lastSuccessfulAt": "2026-12-06T21:22:01.868Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T20:22:11.485Z",
-  "until": "2026-12-06T20:22:11.485Z",
+  "since": "2026-11-22T21:21:56.975Z",
+  "until": "2026-12-06T21:21:56.975Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1048,
-      "freshCount": 20,
-      "eligibleTextCount": 1014,
-      "selectedCount": 120,
+      "count": 1058,
+      "freshCount": 36,
+      "eligibleTextCount": 1024,
+      "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71071
+      "lastPostId": 71085
     },
     {
       "channel": "bornlupin",
@@ -137,40 +137,40 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2075,
-  "retainedItemCount": 397,
+  "count": 2085,
+  "retainedItemCount": 412,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2075,
-    "eligibleTextCount": 2037,
+    "observedCount": 2085,
+    "eligibleTextCount": 2047,
     "mediaOnlyCount": 38,
-    "mediaAttachedCount": 800,
-    "photoPostCount": 717,
+    "mediaAttachedCount": 806,
+    "photoPostCount": 722,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
-    "highSignalCount": 379,
-    "broadSignalCount": 882,
-    "selectedRawCount": 368,
-    "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.1,
+    "highSignalCount": 382,
+    "broadSignalCount": 886,
+    "selectedRawCount": 369,
+    "selectedEligibleCount": 369,
+    "selectedRawCoveragePct": 18,
     "selectedOfObservedPct": 17.7,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 614,
+    "market-note": 783,
+    "geo": 209,
+    "power": 216,
+    "earnings": 215,
+    "healthcare": 71,
+    "macro": 342,
+    "semi": 617,
+    "ai-policy": 158,
     "kr-market": 102,
-    "macro": 337,
-    "market-note": 780,
-    "geo": 205,
     "media-only": 38,
-    "power": 215,
-    "ai-policy": 157,
     "equity": 91,
-    "earnings": 212,
-    "healthcare": 70,
     "japan": 54,
     "optical": 23,
     "credit": 82,
@@ -179,7 +179,10 @@
     "insider": 11
   },
   "tickerCounts": {
-    "NVDA": 344,
+    "AVGO": 13,
+    "ADBE": 7,
+    "GOOG": 49,
+    "NVDA": 346,
     "000660.KS": 33,
     "TSLA": 48,
     "AMZN": 54,
@@ -188,7 +191,6 @@
     "NET": 3,
     "AMD": 21,
     "MSFT": 25,
-    "GOOG": 48,
     "MU": 35,
     "TSM": 58,
     "ASX": 2,
@@ -196,7 +198,6 @@
     "005930.KS": 32,
     "000990.KS": 1,
     "AAPL": 10,
-    "AVGO": 12,
     "QCOM": 2,
     "MS": 1,
     "SNDK": 7,
@@ -205,7 +206,6 @@
     "LLY": 1,
     "PFE": 1,
     "NVO": 1,
-    "ADBE": 6,
     "AMAT": 1,
     "066570.KS": 1,
     "005940.KS": 1,
@@ -275,20 +275,20 @@
     "APLD": 1
   },
   "themes": [
-    "Market Notes (780 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
-    "Semiconductors/Memory (614 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
-    "Macro/Rates (337 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표....",
-    "AI Power/Grid (215 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "Earnings/Corporate (212 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
-    "Geopolitics (205 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
-    "AI Policy/Export Controls (157 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
+    "Market Notes (783 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
+    "Semiconductors/Memory (617 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
+    "Macro/Rates (342 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를...",
+    "AI Power/Grid (216 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "Earnings/Corporate (215 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
+    "Geopolitics (209 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
+    "AI Policy/Export Controls (158 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (102 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 344,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
+      "count": 346,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를..."
     },
     {
       "key": "TSM",
@@ -301,12 +301,12 @@
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
     },
     {
-      "key": "TSLA",
-      "count": 48,
+      "key": "GOOG",
+      "count": 49,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의..."
     },
     {
-      "key": "GOOG",
+      "key": "TSLA",
       "count": 48,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의..."
     },
@@ -342,7 +342,7 @@
     },
     {
       "key": "AVGO",
-      "count": 12,
+      "count": 13,
       "text": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     }
   ],
@@ -353,8 +353,8 @@
       "topics": [
         "macro"
       ],
-      "count": 337,
-      "focus": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
+      "count": 342,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를..."
     },
     {
       "id": "geo",
@@ -362,7 +362,7 @@
       "topics": [
         "geo"
       ],
-      "count": 205,
+      "count": 209,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
@@ -380,7 +380,7 @@
       "topics": [
         "semi"
       ],
-      "count": 614,
+      "count": 617,
       "focus": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND..."
     },
     {
@@ -398,7 +398,7 @@
       "topics": [
         "power"
       ],
-      "count": 215,
+      "count": 216,
       "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
     },
     {
@@ -407,7 +407,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 157,
+      "count": 158,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
@@ -443,7 +443,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 212,
+      "count": 215,
       "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
@@ -452,7 +452,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 70,
+      "count": 71,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Ascendis Pharma · AtriCure · Bausch Health..."
     },
     {
@@ -488,7 +488,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 780,
+      "count": 783,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     }
   ],
@@ -741,6 +741,25 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/71072",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71072",
+      "datetime": "2026-12-06T21:02:45.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션..."
+    },
     {
       "id": "HANAchina/73436",
       "channel": "HANAchina",
@@ -1300,29 +1319,6 @@
       ]
     },
     {
-      "id": "insidertracking/70739",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70739",
-      "datetime": "2026-12-02T04:10:41.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •...",
-      "tickers": [
-        "NVDA",
-        "AMZN"
-      ]
-    },
-    {
       "id": "bornlupin/21378",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21378",
@@ -1698,6 +1694,91 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/71079",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71079",
+      "datetime": "2026-12-06T21:16:16.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "geo",
+        "power",
+        "earnings",
+        "healthcare"
+      ],
+      "score": 58,
+      "hasText": true,
+      "media": {
+        "kind": "video",
+        "photoCount": 0,
+        "videoCount": 1,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "이스라엘 야권 지도자 가디 아이젠코트는 새 정부 구성을 완료했으며, 네타냐후 총리를 교체하기 위해 이번 주 의회 신임투표를 추진할 것이라고 발표 가디 아이젠코트 성명: > 저는 정부 구성 권한을 부여받은 바로..."
+    },
+    {
+      "id": "insidertracking/71076",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71076",
+      "datetime": "2026-12-06T21:12:14.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "semi",
+        "earnings"
+      ],
+      "score": 72,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "AVGO",
+        "ADBE"
+      ],
+      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 7일(월) ~ 12월 11일(금) 1. 이번 주 핵심 이벤트 • FOMC 기준금리 결정 및 경제전망(SEP) 공개 • 연준 점도표 공개 및 FOMC..."
+    },
+    {
+      "id": "insidertracking/71073",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71073",
+      "datetime": "2026-12-06T21:04:30.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 78,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 7일 트럼프 금리 인하 압박 · 트럼프, 미국의 금리가 지나치게 높다며 연준 비판 · 트럼프, 미국의 무역 지원 없이는 파산할 국가들보다 높은 금리를..."
+    },
+    {
+      "id": "insidertracking/71072",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71072",
+      "datetime": "2026-12-06T21:02:45.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션..."
+    },
     {
       "id": "HANAchina/73457",
       "channel": "HANAchina",
@@ -2304,8 +2385,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미 육군이 텍사스주 포트후드에서 전 육군 소령 니달 하산에 대한 총살형을 집행했다고 공식 발표. 하산은 미국 중부표준시 기준 오후 1시 17분 사망 판정을 받았으며, 피해자와 유가족 등 55명이 사형 집행을...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미 육군이 텍사스주 포트후드에서 전 육군 소령 니달 하산에 대한 총살형을 집행했다고 공식 발표. 하산은 미국 중부표준시 기준 오후 1시 17분 사망 판정을 받았으며, 피해자와 유가족 등 55명이 사형 집행을..."
     },
     {
       "id": "insidertracking/71043",
@@ -7065,84 +7146,6 @@
       ]
     },
     {
-      "id": "insidertracking/70743",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70743",
-      "datetime": "2026-12-02T04:51:51.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "macro"
-      ],
-      "score": 62,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "관세 덕분에 미국 역사상 그 어느 때보다 많은 자금이 미국으로 유입되고 있다. 외국 기업과 국가들이 내가 부과한 관세를 내고 싶어 하지 않기 때문에 공장, 산업시설, 기업들이 기록적인 규모와 속도로 들어서고...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/70742",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70742",
-      "datetime": "2026-12-02T04:41:29.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 버크셔 해서웨이는 워런 버핏 명예회장이 향년 96세로 별세했다고 공식 발표. 버핏은 1965년 버크셔...",
-      "tickers": [
-        "NVDA",
-        "AMZN"
-      ]
-    },
-    {
-      "id": "insidertracking/70741",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70741",
-      "datetime": "2026-12-02T04:30:11.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 66,
-      "hasText": true,
-      "summary": "미 하원의 젠슨 황 엔비디아 CEO 대상 질의가 약 12시간 만에 끝났습니다. 질의에 참여한 의원들이 전한 주요 내용은 다음과 같습니다. 1. 로 카나 의원에 따르면, 황 CEO는 블랙웰(Blackwell)...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/70739",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70739",
-      "datetime": "2026-12-02T04:10:41.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 2일 (수요일) 1. 미국 증시 선물 현황 • 다우: 50,907.30 (-0.06%) • S&P500: 7,382.10 (-0.31%) •...",
-      "tickers": [
-        "NVDA",
-        "AMZN"
-      ]
-    },
-    {
       "id": "bornlupin/21389",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21389",
@@ -9540,7 +9543,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 91
+    "event": 92
   },
   "signals": [
     {
@@ -10090,6 +10093,19 @@
       "surprise": -12000,
       "date": "2026-11-25",
       "post": "insidertracking/70211"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|-|2026-12-07",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-07",
+      "at": "2026-12-06T21:02:45.000Z",
+      "post": "insidertracking/71072"
     },
     {
       "kind": "event",
