@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-06T08:12:21.575Z",
+  "generatedAt": "2026-12-06T08:27:45.948Z",
   "appRevision": "v60.88",
   "dataRevision": "market-snapshot:2026-12-06T08:10:53.716Z:fe0fe964",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
@@ -189,9 +189,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-06T08:10:53.716Z",
-        "ageHours": 0.02,
+        "ageHours": 0.28,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-06T08:12:21.575Z",
+        "evaluatedAt": "2026-12-06T08:27:45.948Z",
         "reason": null
       },
       "readiness": {
@@ -214,11 +214,11 @@
         "revision": "fast-quotes:32302361",
         "sourceSha": "aed06a95af053cd3bb1335de2d9291f63a21a3f9",
         "observedAt": "2026-12-06T08:12:21.575Z",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-06T08:12:21.575Z"
+        "evidenceEvaluatedAt": "2026-12-06T08:27:45.948Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -282,11 +282,11 @@
         "providerSmokeBoundary": "blocking-deployment-workflow-only",
         "ready": true,
         "note": "Periodic live health observed; provider smoke remains a blocking deployment-workflow gate.",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-06T08:12:21.575Z"
+        "evidenceEvaluatedAt": "2026-12-06T08:27:45.948Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
