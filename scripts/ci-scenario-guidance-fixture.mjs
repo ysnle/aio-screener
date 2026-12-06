@@ -1470,8 +1470,11 @@ assert.equal(calls, 1, 'v60.02 a probability claim is not salvaged: only the fir
 // reading of the 10/21 02:21Z fixture; the run publishes the reading without that line, marked salvaged, after two requests.
 const fx = JSON.parse(readFileSync(new URL('./fixtures/market-analysis-20261021.json', import.meta.url), 'utf8'));
 const bad = '신용은 안정적이다.';
-// The regime context is built from today's published files, which may say no flow or scenario leads; the reply
-// carries that verdict (noLeadIssues) so the credit contradiction stays the only reason it is blocked.
+// Of the published files the run reads only macro-history.json (a dated series: its rows through 10/21 do not change, and
+// the credit axis needs its HY spread); today's scenario state, calendar and screener are withheld. Without a screener no
+// flow leads, and the reply carries that verdict (noLeadIssues) so the credit contradiction is the only block.
+const { readPublished } = await import('./producer/market-narrative.mjs');
+const datedOnly = (name) => (name === 'macro-history.json' ? readPublished(name) : null);
 const text = ['코스피는 10/20 종가 -3.73%(5거래일 -8.00%, 중심 흐름은 아직 정하기 이릅니다)로 밀렸고, WTI는 10/20 종가 -1.80%였지만 5거래일로는 +8.13% 올라 있었다[regime-context].',
   '10/20 블룸버그 보도에 따르면 코어위브 채권 급락이 AI 인프라 자금 조달 우려로 번졌다 — 반도체·대형 기술주에 부담이 몰린 배경으로 거론됐다.',
   '지금은 코스피 장중 11:01 KST 기준 +4.48%로 반대 방향이며, 10/21 연합뉴스 속보(잠정)에 따르면 매수 사이드카가 발동됐다.',
@@ -1485,7 +1488,7 @@ const logs = [];
 const warn = console.warn; const log = console.log;
 console.warn = (...parts) => logs.push(parts.join(' ')); console.log = (...parts) => logs.push(parts.join(' '));
 let run;
-try { run = await genMarketAnalysis(fx.data, fx.snapshot, { previous: null, request, nowMs: Date.parse(fx.nowMs), history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, recordRejections: null }); }
+try { run = await genMarketAnalysis(fx.data, fx.snapshot, { previous: null, request, nowMs: Date.parse(fx.nowMs), history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, published: datedOnly, recordRejections: null }); }
 finally { console.warn = warn; console.log = log; }
 const blockedLogs = logs.filter((line) => /marketAnalysis attempt-\d blocked: axis-state-contradiction:credit ::/.test(line));
 assert.ok(blockedLogs.length === 2, `v60.02 both attempts were blocked on the credit contradiction alone: ${logs.map((line) => line.slice(0, 120)).join(' | ')}`);

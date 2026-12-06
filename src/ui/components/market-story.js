@@ -415,19 +415,31 @@ export function renderSignalOpening({ documentRef: doc, root, interpretation, on
   if (board && opening?.korea?.text) {
     // Under the run head (#regime-kr-summary): one sentence placing the close in the drawdown; the full read with the
     // day, the record comparison and the SOX leg is the block's raw fold.
-    let line = doc.getElementById('regime-opening-kr');
-    if (!line) { line = el(doc, 'p', null, 'opening-line mk-opening-kr'); line.id = 'regime-opening-kr'; board.before(line); }
-    line.textContent = koreaPlaceSaid(opening).text || '';
-    line.hidden = !line.textContent;
-    let tie = doc.getElementById('regime-kr-bridges');
-    if (!tie) { tie = el(doc, 'div', null, 'mk-opening-kr__bridges'); tie.id = 'regime-kr-bridges'; line.after(tie); }
-    tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal-korea', signalBridgeInput(root, interpretation, opening))));
-    tie.hidden = !tie.childElementCount;
-    let raw = doc.getElementById('regime-kr-raw');
-    if (!raw) { raw = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table'), 'raw-table'); raw.id = 'regime-kr-raw'; board.after(raw); }
-    const open = raw.open;
-    raw.replaceChildren(foldSummary(doc, 'raw-table', '코스피 위치와 기록 비교'), el(doc, 'p', opening.korea.text, 'mk-story__read'));
-    raw.open = open;
+    // The KOSPI card owns where its close stands: the drawdown sentence under its value and the record comparison as its
+    // raw fold. The board rebuilds its cards on every render, so both are placed again each time.
+    const card = board.querySelector('section[data-axis="kospi"]');
+    const wasOpen = doc.getElementById('regime-kr-raw')?.open === true;
+    doc.getElementById('regime-opening-kr')?.remove();
+    doc.getElementById('regime-kr-raw')?.remove();
+    const place = koreaPlaceSaid(opening).text || '';
+    if (card && place) {
+      const line = el(doc, 'p', place, 'regime-read');
+      line.id = 'regime-opening-kr';
+      (card.querySelector('.regime-axis-history') || card.lastElementChild).before(line);
+    }
+    if (card) {
+      const raw = markFold(el(doc, 'details', null, 'ind-fold ind-fold--raw-table'), 'raw-table');
+      raw.id = 'regime-kr-raw';
+      raw.append(foldSummary(doc, 'raw-table', '코스피 위치와 기록 비교'), el(doc, 'p', opening.korea.text, 'mk-story__read'));
+      raw.open = wasOpen;
+      card.append(raw);
+    }
+    // The lead scenario's Korean leg is read in the 미국에서 한국으로 block (index.html), after the order of the sessions.
+    const tie = doc.getElementById('regime-kr-bridges');
+    if (tie) {
+      tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal-korea', signalBridgeInput(root, interpretation, opening))));
+      tie.hidden = !tie.childElementCount;
+    }
   }
 }
 

@@ -36,8 +36,7 @@ import { afterHoursContextLines, afterHoursSignature } from './after-hours.mjs';
 import { earningsContextLines, earningsContextSignature, readEventBriefs, cashflowContextLines, readBigtechCashflow, usableBigtechCashflow } from './earnings-context.mjs';
 import { marketReadingFundingLines } from '../../src/domain/themes/ai-funding-chain.js';
 import { softenReaderDuty, salvageMarketAnalysis, inflationEasingContradicts, inflationReaccelContradicts, EVIDENCE_TIER_METRIC_IDS, KOREA_MOVE_MENTION_PCT, MARKET_ANALYSIS_CLOSED_SESSIONS, snapshotEvidenceRows, buildCompletedCloseBasis, marketAnalysisReversal, marketAnalysisLargeMove, marketAnalysisLargeMoveDirection, marketSentenceDay, marketSentenceRejectReason, dailyMarketSentence, MARKET_SENTENCE_LABEL, splitMarketSentence, buildMarketAnalysisEvidence, buildMarketAnalysisHeadlineContext, buildMarketAnalysisNewsEvidence, buildStructuredMarketAnalysis, describeMarketAnalysisIssues, marketAnalysisBlockCause, retainVerifiedMarketAnalysis, reusableMarketAnalysis, validateMarketAnalysisText, lastVerifiedMarketAnalysis, plainMarketFallbackSummary, MARKET_DRIVER_SLOTS } from '../lib/market-analysis-validate.mjs';
-import { HIST, SCENARIO_STATE_OUT, SCENARIO_OUTCOMES_OUT, EARNINGS_CALENDAR_OUT, REPO_ROOT } from './paths.mjs';
-const SCREENER_OUT = `${REPO_ROOT}/public-data/screener.json`;
+import { HIST, EARNINGS_CALENDAR_OUT, REPO_ROOT } from './paths.mjs';
 // The rejected attempts of this run (scripts/lib/market-analysis-rejections.mjs) go outside the repository: in CI to
 // $RUNNER_TEMP, which refresh-data.yml uploads as a short-retention Actions artifact. Rejected AI text stays out of
 // every published artifact and out of the repository. A missing log starts afresh; a failed write never fails the reading.
@@ -53,7 +52,6 @@ export function appendMarketAnalysisRejections(attempts, run, path = marketAnaly
   try { previous = JSON.parse(readFileSync(path, 'utf8')); } catch { /* first log */ }
   try { writeFileSync(path, `${JSON.stringify(nextRejectionLog(previous, attempts, run), null, 1)}\n`); } catch (error) { console.warn(`[fetch-data] marketAnalysis rejection log not written: ${error?.message || error}`); }
 }
-import { MACRO_HISTORY_OUT, MACRO_CALENDAR_OUT } from './macro-history.mjs';
 import { coreInflationRead } from '../../src/domain/macro/macro-read.js';
 import { readNumber } from '../../src/domain/shared/number.js';
 import { leaderEarningsFactLines } from '../../src/domain/briefing/leader-earnings.js';
@@ -77,9 +75,7 @@ function buildMarketAnalysisFallback(data, reason, metricEvidence = buildMarketA
 // closes in history.json), and is asked to connect change -> meaning -> path -> what to check.
 // The screen's credit axis reads the 20-session HY change from macro-history; the narrative must get
 // the same series or it calls credit 'favorable' while the screen says 'neutral'.
-function readPublishedMacroHistory() {
-  try { return JSON.parse(readFileSync(MACRO_HISTORY_OUT, 'utf8')); } catch (_) { return null; }
-}
+function readPublishedMacroHistory() { return readPublished('macro-history.json'); }
 
 // v59.85 (macro/AI review): the INFLATION_DIRECTION line states the screen's core-inflation direction (macro-read coreInflationRead:
 // core PCE and core CPI 3-month pace against year-over-year — the quadrant, 물가 axis and chapter read the same flag), not a cpiDelta guess.
@@ -105,24 +101,29 @@ function readJsonOnce(file, load = () => JSON.parse(readFileSync(file, 'utf8')))
   FILE_MEMO.set(file, { version, value });
   return value;
 }
+/**
+ * The published artifacts the market reading reads beside `data` and `history`, by public-data file name. The one
+ * reader is a parameter of the functions below: a dated fixture check passes its own (or `() => null`), so a 10/21
+ * fixture never reads today's scenario state, calendar or screener (two such checks broke on 12/4's files).
+ */
+export function readPublished(name) { return readJsonOnce(`${REPO_ROOT}/public-data/${name}`); }
 
 // One shared interpretation (scripts/lib/market-interpretation-inputs.mjs), the same stages the screens
 // and scenario-state.json read. v59.70 (R8): the same screener (S&P 500 breadth, index weights, theme stages) and consensus
 // inputs as the screens. v60.31: shared by the market reading's regime context and the per-screen readings
 // (scripts/producer/screen-readings.mjs), so both read the one interpretation the screens draw.
-export function publishedMarketInterpretation(data, history = []) {
-  const input = marketAnalysisRegimeInput(data, history);
-  const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (_) { return null; } };
-  const state = readJson(SCENARIO_STATE_OUT);
-  const interpretation = interpretationFromArtifacts({ data, history, macroHistory: input.macroHistory, calendar: readJson(MACRO_CALENDAR_OUT), outcomes: readJson(SCENARIO_OUTCOMES_OUT), previous: state,
-    screener: readJsonOnce(SCREENER_OUT), themeMaps: readJsonOnce(`${REPO_ROOT}/js/aio-pages.js`, () => loadThemeMaps(REPO_ROOT)),
-    consensus: readJsonOnce(`${REPO_ROOT}/public-data/consensus-estimates.json`), nowMs: input.now });
+export function publishedMarketInterpretation(data, history = [], published = readPublished) {
+  const input = marketAnalysisRegimeInput(data, history, published('macro-history.json'));
+  const state = published('scenario-state.json');
+  const interpretation = interpretationFromArtifacts({ data, history, macroHistory: input.macroHistory, calendar: published('macro-calendar.json'), outcomes: published('scenario-outcomes.json'), previous: state,
+    screener: published('screener.json'), themeMaps: readJsonOnce(`${REPO_ROOT}/js/aio-pages.js`, () => loadThemeMaps(REPO_ROOT)),
+    consensus: published('consensus-estimates.json'), nowMs: input.now });
   return { input, state, interpretation };
 }
 
-export function buildMarketAnalysisRegimeContext(data, history = []) {
+export function buildMarketAnalysisRegimeContext(data, history = [], { published = readPublished } = {}) {
   try {
-    const { input, state, interpretation } = publishedMarketInterpretation(data, history);
+    const { input, state, interpretation } = publishedMarketInterpretation(data, history, published);
     const { regime, scenarios, outlook } = interpretation;
     if (!regime?.available) return '';
     // The axes carry no sentence — title, state label and their evidence rows (판정 사유 among them). The line keeps
@@ -147,14 +148,12 @@ export function buildMarketAnalysisRegimeContext(data, history = []) {
     const sessions = krDate && regime.asOf && krDate !== regime.asOf ? `세션 기준일: 미국 ${regime.asOf.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} · 한국 ${krDate.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} — 두 시장을 한 문장에서 함께 말하면 두 날짜(M/D)를 모두 적을 것.` : '';
     // The opening read the screens lead with (주도주 · 시장 전체 · 진단, market-story.js), as typed
     // lines ahead of the tally, so the reading tells the same story in the same order.
-    let longrun = null;
-    try { longrun = JSON.parse(readFileSync(`${REPO_ROOT}/public-data/index-longrun.json`, 'utf8')); } catch (_) { longrun = null; }
+    const longrun = published('index-longrun.json');
     // The latest session's ledger, filing summaries and after-close prints as published (each is used only on its own session).
-    const published = (file) => { try { return JSON.parse(readFileSync(`${REPO_ROOT}/public-data/${file}`, 'utf8')); } catch (_) { return null; } };
     const opening = buildMarketOpening({ history: input.history, macroHistory: input.macroHistory || null, longrun, through: regime.asOf,
       day: published('market-day.json'), briefs: published('event-briefs.json'), afterHours: published('data.json')?.afterHours || null, flows: buildKrInvestorFlowView(published('kr-investor-flows.json'), { loadState: 'ok' }), regime, events: interpretation.events || [], earnings: interpretation.indexEarnings || null });
     const story = [...openingFactLines(opening), ...leaderEarningsFactLines(published('earnings-calendar.json'), { nowMs: Date.parse(`${regime.asOf}T21:00:00Z`) })].map((line) => `시장 이야기 ${line}`);
-    return [...story, `종합: ${regime.overall} (양호 ${regime.counts?.favorable ?? '-'} · 부담 ${regime.counts?.burden ?? '-'})`, sessions, priorSessionMoveLines(input.history), trendLine, leadershipLine, semisLine, marketFlowContext(data, input.history, input.now), conflicts, axes,
+    return [...story, `종합: ${regime.overall} (양호 ${regime.counts?.favorable ?? '-'} · 부담 ${regime.counts?.burden ?? '-'})`, sessions, priorSessionMoveLines(input.history), trendLine, leadershipLine, semisLine, marketFlowContext(data, input.history, input.now, { screener: published('screener.json') }), conflicts, axes,
       renderMarketScenarioModel(scenarios), renderScenarioOutlookContext(outlook), marketAnalysisCrossroadsContext(interpretation, state)].filter(Boolean).join('\n');
   } catch (error) {
     return '';
@@ -164,10 +163,10 @@ export function buildMarketAnalysisRegimeContext(data, history = []) {
 // "the screens show the surface" — the packet carried the indices and the semiconductor drop
 // but not where the money went. The same money-flow reading 오늘 and 시장 상태 draw (domain/market/regime/market-flow.js): sector
 // ETFs, the 10-year yield, fear, the strongest and weakest sub-themes and the sectors whose sub-themes split.
-export function marketFlowContext(data, history = [], nowMs = Date.now(), { screener = null, themes = null } = {}) {
+export function marketFlowContext(data, history = [], nowMs = Date.now(), { screener = undefined, themes = null } = {}) {
   try {
-    const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (_) { return null; } };
-    const scr = screener || readJson(SCREENER_OUT);
+    // `screener`: undefined reads the published file; null is "none" (a fixture's empty published set).
+    const scr = screener === undefined ? readPublished('screener.json') : screener;
     const rows = scr ? Object.entries(expandScreenerArtifact(scr)?.data || {}).map(([sym, row]) => ({ sym, ...row })) : null;
     const flow = buildMarketFlow({ rotationHistory: data?.rotationHistory || null, macro: data?.macro || null, history, themes: themes || loadThemeMaps().usThemes, rows, nowMs });
     if (!flow?.available) return '';
@@ -463,7 +462,7 @@ function readEarningsCalendar() {
   try { return JSON.parse(readFileSync(EARNINGS_CALENDAR_OUT, 'utf8')); } catch (_) { return null; }
 }
 
-export async function genMarketAnalysis(data, snapshot = null, { previous = null, request = null, nowMs = Date.now(), history = null, narrative = null, earnings = undefined, eventBriefs = undefined, bigtechCashflow = undefined, fundingInputs = undefined, recordRejections = appendMarketAnalysisRejections, validator = validateMarketAnalysisText } = {}) {
+export async function genMarketAnalysis(data, snapshot = null, { previous = null, request = null, nowMs = Date.now(), history = null, narrative = null, earnings = undefined, eventBriefs = undefined, bigtechCashflow = undefined, fundingInputs = undefined, published = readPublished, recordRejections = appendMarketAnalysisRejections, validator = validateMarketAnalysisText } = {}) {
   const metricEvidence = buildMarketAnalysisEvidence(data, { snapshot });
   const newsEvidence = buildMarketAnalysisNewsEvidence(data);
   const keep = { previous, nowMs }; // Every fallback carries the last verified reading forward
@@ -538,17 +537,17 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
       .map((row) => `- ${row.evidenceId} ${row.label}=${row.value} ${row.unit}${changeText(row)} 장중 ${kstTime(row.observedAt)} KST 기준(지연 값) session=${row.session}`).join('\n');
     // The same completed closes feed REGIME_CONTEXT and the validator's completed-close basis for in-session rows.
     const historyRows = historyEarly; // `history` is a fixture seam (a dated test must not read rows published after it)
-    const regimeContext = buildMarketAnalysisRegimeContext(data, historyRows);
+    const regimeContext = buildMarketAnalysisRegimeContext(data, historyRows, { published });
     // The after-hours lines are part of the packet the validator checks numbers against.
     const afterHoursLines = afterHoursContextLines(data?.afterHours);
     const earningsLines = earningsContextLines(briefsInput, earningsCloseDate);
     // SEC quarterly cash flow (hyperscaler total + the night's big-tech reporters); `bigtechCashflow` is a fixture seam.
     const cashflowLines = cashflowContextLines(bigtechCashflow === undefined ? readBigtechCashflow() : bigtechCashflow, briefsInput, earningsCloseDate, { nowMs });
-    const inflationDirection = marketAnalysisInflationDirection(data); // The screen's core-inflation direction, one read for prompt and gates
+    const inflationDirection = marketAnalysisInflationDirection(data, published('macro-history.json')); // The screen's core-inflation direction, one read for prompt and gates
     // The AI funding chain (automated links + researched rows, each dated) and the other researched rows, given beside the
     // session schedule; the validator sees the same lines so a quoted CDS or yield is a known figure.
     // fundingInputs: undefined reads the published files; null pins the lane empty (fixtures and the model check).
-    const funding = fundingInputs === undefined ? { macroHistory: readPublishedMacroHistory(), research: readJsonOnce(`${REPO_ROOT}/public-data/research-reference.json`) } : fundingInputs;
+    const funding = fundingInputs === undefined ? { macroHistory: published('macro-history.json'), research: published('research-reference.json') } : fundingInputs;
     const fundingLines = funding ? marketReadingFundingLines({ cashflow: usableBigtechCashflow(bigtechCashflow === undefined ? readBigtechCashflow() : bigtechCashflow, { nowMs }),
       macroHistory: funding.macroHistory || null, research: funding.research || null, nowMs }).join(' / ') : '';
     const validate = (body) => validator(body, data, snapshot, { context: [regimeContext, afterHoursLines, earningsLines, cashflowLines, fundingLines, ...investigationLines].filter(Boolean).join('\n'), history: historyRows, inflationDirection });

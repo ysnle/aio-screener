@@ -20,6 +20,11 @@ const span = (fromMs, toMs, label) => ({ from: iso(fromMs), to: iso(toMs), label
 const monthSpan = (year, month, label) => span(utc(year, month, 1), utc(year, month + 1, 0), label);
 const mondayOf = (t) => t.ms - ((t.weekday + 6) % 7) * DAY_MS;
 
+// "이번 주" on a Sunday (KST) with a forward ask ("이번 주 뭘 봐야 해?", "이번 주 일정") is the week that opens the next
+// morning: nothing of the Monday-to-Sunday week is left to watch, and the answer became the past week's market day.
+const AHEAD_ASK_RE = /봐야|볼\s*(?:것|게|만)|일정|예정|앞둔|다가오는|주목|체크|발표/;
+const thisWeek = (t, ahead) => (t.weekday === 0 && ahead ? span(t.ms + DAY_MS, t.ms + 7 * DAY_MS, '이번 주(내일부터)') : span(mondayOf(t), mondayOf(t) + 6 * DAY_MS, '이번 주'));
+
 // Whole phrases, longest first, each with the period it names.
 const PHRASES = Object.freeze([
   ['재작년', (t) => span(utc(t.year - 2, 0, 1), utc(t.year - 2, 11, 31), '재작년')],
@@ -39,8 +44,8 @@ const PHRASES = Object.freeze([
   ['다음달', (t) => monthSpan(t.year, t.month + 1, '다음 달')],
   ['지난주', (t) => span(mondayOf(t) - 7 * DAY_MS, mondayOf(t) - DAY_MS, '지난주')],
   ['지난 주', (t) => span(mondayOf(t) - 7 * DAY_MS, mondayOf(t) - DAY_MS, '지난주')],
-  ['이번 주', (t) => span(mondayOf(t), mondayOf(t) + 6 * DAY_MS, '이번 주')],
-  ['이번주', (t) => span(mondayOf(t), mondayOf(t) + 6 * DAY_MS, '이번 주')],
+  ['이번 주', (t, ahead) => thisWeek(t, ahead)],
+  ['이번주', (t, ahead) => thisWeek(t, ahead)],
   ['다음 주', (t) => span(mondayOf(t) + 7 * DAY_MS, mondayOf(t) + 13 * DAY_MS, '다음 주')],
   ['다음주', (t) => span(mondayOf(t) + 7 * DAY_MS, mondayOf(t) + 13 * DAY_MS, '다음 주')],
   ['그저께', (t) => span(t.ms - 2 * DAY_MS, t.ms - 2 * DAY_MS, '그저께')],
@@ -117,7 +122,7 @@ export function questionSpan(query, now = Date.now()) {
   if (!found.length) for (const [phrase, build] of PHRASES) {
     const at = text.indexOf(phrase);
     if (at < 0) continue;
-    const one = build(t);
+    const one = build(t, AHEAD_ASK_RE.test(text));
     // "작년 10월" was read above; a bare "작년 이후" runs to today.
     found.push({ at, ...one, ...(since(at, phrase.length) ? { to: iso(t.ms), label: `${one.label} 이후` } : {}) });
     break;

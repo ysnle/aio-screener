@@ -57,7 +57,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .opening-line[data-part="lede"] { font-size: 14px; font-weight: 600; line-height: 1.5; }
 .opening-line[data-part="session"] ~ .opening-line[data-part="lede"] { margin-top: 4px; }
 .opening-line[data-part="records"] { font-size: 12px; color: var(--color-text-secondary); }
-.mk-opening-kr { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 /* 시장 상태 › 한국: the run sentence is the block head (지금's verdict size, one step down for a sentence), the date label under it. */
 .mk-kr-head { margin: 4px 0 2px; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; color: var(--color-text-primary); text-wrap: pretty; }
 .mk-kr-head:empty { display: none; }
@@ -223,6 +222,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 #page-signal .regime-kr-participation { margin-top: 16px; }
 .mk-kr-link { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .mk-kr-link__title { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.mk-kr-order { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 #regime-kr-fold > .session-bridge { margin: 0 0 16px; }
 
 

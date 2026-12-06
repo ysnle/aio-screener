@@ -1282,7 +1282,7 @@ await runSections('market-story', [
     assert.match(text, /^11\/19 코스피 외국인 순매매는 -5,000억/, 'v60.57 korea-link: the flow line states 11/19');
     assert.ok(text.endsWith(W.meaning['sell-up']), 'v60.57 korea-link: read against KOSPI 11/19 (up), not 11/20 (down)');
     const gap = koreaSessionLink({ history: linkHistory({ krMoves: [1, -2] }).map(({ kospi, ...row }) => (row.date === '2026-11-18' ? row : { ...row, kospi })), flows: flowsOf('2026-11-19', -5000, -9000, -40000) });
-    assert.equal(lineOf(gap, 'korea-flows').text, '11/19 코스피 외국인 순매매는 -5,000억입니다. 한 주 합은 -9,000억, 한 달 합은 -4.0조입니다.', 'v60.57 korea-link: no KOSPI move that day, no sign-dependent meaning');
+    assert.equal(lineOf(gap, 'korea-flows').text, '11/19 코스피 외국인 순매매는 -5,000억입니다. 한 주 합은 -0.9조, 한 달 합은 -4.0조입니다.', 'v60.57 korea-link: no KOSPI move that day, no sign-dependent meaning');
   });
   check('v60.57 korea-link: without flows (missing, loading, or no current foreign value) only the session lines remain', () => {
     for (const flows of [null, { state: 'loading' }, flowsOf('2026-11-20', null, null, null)]) {

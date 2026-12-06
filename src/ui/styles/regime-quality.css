@@ -505,6 +505,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .ai-chain__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
 .ai-chain__month, .ai-chain__day { text-align: right; min-width: 3.6em; }
 .ai-chain__month { font-weight: 600; }
+.ai-chain__row--head > span { font-size: 12px; font-weight: 400; color: var(--color-text-secondary); white-space: nowrap; }
 .ai-chain__month[data-direction="down"], .ai-chain__day[data-direction="down"] { color: var(--color-data-down); }
 .ai-chain__month[data-direction="up"], .ai-chain__day[data-direction="up"] { color: var(--color-data-up); }
 .ai-chain__member-list { margin: 0 0 4px; font-size: 12px; font-variant-numeric: tabular-nums; }

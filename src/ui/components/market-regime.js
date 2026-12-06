@@ -535,9 +535,10 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
         const date = el(doc, 'p', live ? `${live.when} 관측 · ${shortDate(item.asOf)} 종가 ${level}` : `${shortDate(item.asOf)} ${fx ? '종가' : '마감'}${item.stale ? ', 지연' : ''}`, 'regime-chart-caption');
         const clause = fx ? (item.change == null ? '' : `20거래일 ${signedText(item.change, 1, '%')}`) : krIndexUnusualClause(record);
         section.append(el(doc, 'h3', item.title, 'regime-axis-title'), value, date, ...(clause ? [el(doc, 'p', clause, 'regime-read')] : []));
-        // The y-axis fits the data (a 0-based KOSPI axis drew the last six months flat).
-        if (item.series.length > 1) { const values = item.series.map((p) => p.value); const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo) * 0.08 || hi * 0.02;
-          const chart = chartPanel(doc, [{ id: item.id, title: item.title, unit: item.unit, series: item.series, domain: [lo - pad, hi + pad], format: value => value.toLocaleString('en-US', { maximumFractionDigits: 0 }) }], [item.series[0].date, item.series.at(-1).date]); if (chart) section.append(chart); }
+        // The y-axis is the chart's own (trend-chart.js axisDomain: round ticks around the data). A padded domain passed
+        // from here printed its edge as a tick (9,468 above a 9,114.55 closing high).
+        if (item.series.length > 1) {
+          const chart = chartPanel(doc, [{ id: item.id, title: item.title, unit: item.unit, series: item.series, format: value => value.toLocaleString('en-US', { maximumFractionDigits: 0 }) }], [item.series[0].date, item.series.at(-1).date]); if (chart) section.append(chart); }
         // The card's 'observe' line ("…다음 한국 종가에서 확인합니다") is a what-to-watch note the AI scenario facts read; on the
         // face it repeated under both index cards (12/3 replay), so it stays off the face (DESIGN §1.10, no how-to prose).
         // Keep the existing yen/carry reference available while separating

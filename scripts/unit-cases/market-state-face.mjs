@@ -36,7 +36,7 @@ export default async function run({ load, fail }) {
   const korea = bridgesFor('signal-korea', input).find((row) => row.id === 'dollar-korea');
   const story = bridgesFor('signal-story', input).find((row) => row.id === 'dollar-korea');
   // The 한국 head line (koreaHeadWhy) states both windows; the bridge under it does not repeat them (12/3 replay: twice).
-  ok(/외국인 5거래일 순매수로, 이 시나리오의 한국 쪽 고리/.test(korea?.said || '') && !/20거래일/.test(korea.said) && !korea.link, 'v60.86 한국 owns the dollar-against-Korea sentence, without repeating the head\'s windows', korea);
+  ok(/외국인 5거래일 순매수로, 달러 급등 시나리오의 한국 쪽 고리/.test(korea?.said || '') && !/20거래일/.test(korea.said) && !korea.link, 'v60.86 한국 owns the dollar-against-Korea sentence, without repeating the head\'s windows', korea);
   ok(story && story.said !== korea.said && story.link?.route === 'signal' && story.link.view === 'korea' && /^한국: 외국인 5일 순매수·20일 순매도 →$/.test(story.link.label), 'v60.86 시나리오 says its own clause and links to 한국', story);
   const breadth = bridgesFor('breadth', { shapeKey: 'split-up', advanceRatio: 0.6 })[0];
   const home = bridgesFor('home', { shapeKey: 'split-up', advanceRatio: 0.6 }).find((row) => row.id === 'leaders-breadth');

@@ -1,10 +1,15 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.87 v60.87 한국 탭 첫 화면 (2026-12-06)
+
+- [x] QA-KR-FACE-01: 한국 탭에서 나란히 읽는 수급 합계는 한 단위로 쓰고, 연결 문장은 시나리오 이름을 말한다 (P2938) verify_by: node scripts/ci-market-story-check.mjs; node scripts/ci-esm-core-unit-check.mjs
+- [x] QA-CHAT-SPAN-01: 일요일에 앞을 묻는 '이번 주'는 다가오는 주, 돌아보는 '이번 주'는 지난 주로 읽는다 (P2939) verify_by: node scripts/ci-esm-core-unit-check.mjs
 
 ## v60.86 v60.86 통합 마감 (2026-12-05)
 

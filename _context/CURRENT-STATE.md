@@ -1,8 +1,8 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-05T23:29:00+09:00
+generated_from_build: 2026-12-06T11:23:00+09:00
 auto_refresh: true
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 ---
 
 # AIO Current State
@@ -11,14 +11,14 @@ last_verified: 2026-12-05
 
 ## Application
 
-- Version: `v60.86`
+- Version: `v60.87`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,778 lines / 370,227 bytes
+- App shell: 4,778 lines / 370,346 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,778 | 370,227 |
+| `index.html` | 4,778 | 370,346 |
 | `js/aio-core.js` | 8,964 | 554,312 |
 | `js/aio-data.js` | 4,041 | 279,221 |
 | `js/aio-ui.js` | 1,052 | 58,961 |
@@ -31,7 +31,7 @@ last_verified: 2026-12-05
 - Context documents: 31; preflight reads current state once; the AGENTS.md routing table names the rest.
 - Skills: 8; command wrappers: 8; agent profiles: 4.
 - Workflows: 20; CI scripts: 225.
-- Ledgers: latest rule R754; latest postmortem P2937; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
+- Ledgers: latest rule R754; latest postmortem P2939; open QA 124 unique IDs (124 rows, 1 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

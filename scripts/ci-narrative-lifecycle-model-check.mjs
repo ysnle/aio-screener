@@ -15,6 +15,8 @@
 // The AI funding-chain lines (macro-history, research-reference) are pinned empty through `fundingInputs: null`, the
 // same way: they add prompt and validator-context text only — no outcome, status or reuse key. The Korea investor-flow
 // view feeds the opening story's facts, which this model's data does not carry.
+// v60.87: the published files the regime context reads arrive through one reader (`published`, readPublished by
+// default); it is a fixture seam like the ones above and adds no outcome, status or reuse path.
 //
 // Invariants:
 //   N1 verified   — a published reading marked verified passed the semantic gate and is at most 12 h old.

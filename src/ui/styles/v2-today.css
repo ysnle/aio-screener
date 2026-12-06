@@ -21,7 +21,7 @@
 .next-row__name { font-weight: 600; }
 .next-row__state { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .next-row__state:empty { display: none; }
-#page-home .home-hero-tag { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.06); font-size: 12px; }
+#page-home .home-hero-tag { border: 0; color: inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.06); font-size: 12px; }
 #page-home .home-hero-tag .home-hero-verdict { font-size: 12px; letter-spacing: 0; line-height: 1.4; }
 #page-home .home-hero-counts { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-home .home-hero-counts:empty { display: none; }

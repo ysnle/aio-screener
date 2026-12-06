@@ -189,6 +189,9 @@ function whyRow(doc, row) {
     if (reported) what.append(news);
     li.append(name, what);
   } else li.append(name);
+  // The report link belongs to the reason before it; the count after it is the company's other events ("외 6건 보도"
+  // read as six reports when the link followed the count).
+  if (news && !reported) li.append(news);
   if (row.more && row.sym && row.listed !== false) {
     // The company's other events of the session: its 종목 screen tells them all.
     const more = el(doc, 'button', `외 ${row.more}건`, 'home-why__more');
@@ -198,7 +201,6 @@ function whyRow(doc, row) {
     more.title = row.others.join(', ');
     li.append(more);
   }
-  if (news && !reported) li.append(news);
   // One grammar for every row (why-rows.js): the number right-aligned, its basis under it when it is not the session's
   // close-to-close change (a report's 장전 reaction, a 24-hour asset's "12/2 종가 대비 · 22:40").
   if (row.move) {

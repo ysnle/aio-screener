@@ -16,6 +16,7 @@ import { brentWtiCheck } from './liquidity-growth.js';
 import { inflationDirection, oilDivergence, policyCycle, MACRO_SIGNAL_RULES } from './macro-signals.js';
 import { peopleText, signedText, thresholdText, readNumber as finite } from '../shared/number.js';
 import { fedTargetRange } from './fed-target-range.js';
+import { shortDate } from '../content/date-labels.js';
 import { AXIS_LABELS, STATE_LABELS, axisNames } from '../shared/market-vocabulary.js';
 
 const G = RULES.growth;
@@ -444,9 +445,11 @@ function policyAxis({ macro, inflationState, growthState = null, neutralReal = P
   const stance = realPolicy != null && realPolicy < neutralReal && corePce != null && corePce > I.targetPct
     ? ['policy.realBelowNeutral', `${realPolicy.toFixed(1)}%`, `중립 약 ${fmtNeutral(neutralReal)}%`] : null;
   const pricingSigned = pricing == null ? null : signed(pricing, 2, '%p');
+  // The 2-year yield is a daily series that can sit a session behind the page's close (12/4: a 12/3 value); it carries its day.
+  const twoYearDay = macro._asOf_dgs2 ? `(${shortDate(macro._asOf_dgs2)})` : '';
   const reason = state === 'unknown' ? reasonRow(['missing'])
     : state === 'burden' ? (pricing != null && pricing >= P.pricedMovePp
-      ? reasonRow(['policy.twoYearAbove', pricingSigned, `2년물 ${twoYear.toFixed(2)}%, 중간값 ${mid.toFixed(2)}%`], stance)
+      ? reasonRow(['policy.twoYearAbove', pricingSigned, `2년물 ${twoYear.toFixed(2)}%${twoYearDay}, 중간값 ${mid.toFixed(2)}%`], stance)
       : reasonRow(['policy.realTight', `${realPolicy.toFixed(1)}%`, `기준 ${P.restrictiveRealPct}%`, `중립 약 ${fmtNeutral(neutralReal)}%`]))
       : state === 'favorable' ? reasonRow(['policy.twoYearBelow', pricingSigned])
         : recessionCut ? reasonRow(['policy.recessionCut', pricingSigned])

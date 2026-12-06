@@ -1,8 +1,9 @@
 // The one Korean-session reading (DESIGN §6.1-1): 시장 상태 › 한국's head and lede, 테마와 섹터 › 한국's lines and 오늘's
 // 한국장 line all read it, so no screen tells the KRX day another way. Built on korea-session-link.js's pieces:
 //   head  — what the KOSPI did, sized against its own recent sessions (koreaSessionHead);
-//   lede  — that day's foreign and institutional net purchases first, then the five- and twenty-session sums and what the
-//           day means against them (koreaSessionLink 'korea-flows': a net-selling day is never read as foreigners holding
+//   lede  — that day's foreign and institutional net purchases first and what the day means against the five- and
+//           twenty-session sums; the sums themselves are the flow line's and the flow block's (koreaSessionLink
+//           'korea-flows': a net-selling day is never read as foreigners holding
 //           the market up), then the cause the data supports: the stocks that pulled the index (day/korea-pull.js) and
 //           the day ledger's linked cause when there is one — without one it says none is linked, not "several factors";
 //   order — the US session the KRX day followed ('korea-pair') and the US session that ran after its close, with the KRX
@@ -38,12 +39,13 @@ export function koreaSessionRead({ history = [], flows = null, pull = null, caus
   const kr = link.kr;
   const head = koreaSessionHead(history);
   const flow = line('korea-flows');
+  const flowDay = link.lines.find((row) => row.id === 'korea-flows')?.day || NOTHING;
   // A large move gets its cause line; a quiet session's lede is its flow alone.
   const causeLine = causeSaid(pull?.sessionDate === kr.date ? pull : null, kr, cause);
   return {
     date: kr.date, move: kr.move, state: link.state,
     head: head?.date === kr.date ? head.said : NOTHING,
-    flow, cause: causeLine, lede: sayJoin([flow, causeLine], ' '),
+    flow, cause: causeLine, lede: sayJoin([flowDay, causeLine], ' '),
     // Chronological: the US session it followed, then the one it has not reflected yet.
     order: sayJoin([line('korea-pair'), line('korea-pending')], ' '),
     pending: line('korea-pending'),

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2939 - v60.87 - 일요일(KST)에 '이번 주 뭘 봐야 해?'가 일정이 아니라 지난 장 요약으로 답해짐 (2026-12-06)
+
+- symptom/reproduction: 일요일에 AI에게 이번 주에 볼 것이나 이번 주 일정을 물으면 앞으로의 일정 대신 지난 거래일 시장 요약 형식으로 답했다. 같은 질문이 월~토에는 일정으로 답해졌다.
+- root_cause: '이번 주'를 월~일로만 읽어, 일요일에는 기간의 끝이 오늘이라 '지난 기간'으로 분류됐다. 질문이 앞을 묻는지는 보지 않았다. 형식 검사는 게시된 실적 일정의 생성 시각을 시계로 써서 일요일 자료에서만 실패했다.
+- fix: 일요일에 앞을 묻는 말(봐야, 일정, 예정, 발표 등)과 함께 온 '이번 주'는 내일 여는 주(월~일)로 읽는다. 돌아보는 질문('이번 주 시장 어땠어?')은 그대로 지난 주다.
+- violated_rule: 질문 구조(의도 × 대상 × 기간)로 답 형식을 정한다
+- prevention: unit-cases/question-shapes에 일요일 시계의 앞·뒤 질문 두 사례를 고정했다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs 통과(일요일 시계에서 sch-this-week, chip-market-news-3 일정으로 분류).
+- files: src/ai/time/question-span.js, scripts/unit-cases/question-shapes.mjs
+
+## P2938 - v60.87 - 시장 상태 › 한국 휴대폰 첫 화면이 글 14줄뿐이고, 수급 합계 단위가 섞이고, 차트 축에 없는 값이 찍힘 (2026-12-06)
+
+- symptom/reproduction: 12/4 마감 화면에서 한국 탭 첫 화면이 머리말과 문단 네 개로 차 지수 카드와 차트가 보이지 않았다. '한 주 합 +4.6조, 한 달 합 +2,792억'처럼 나란히 읽는 두 합계의 단위가 달랐고, 코스피 차트 맨 위 눈금이 종가 고점 9,114.55보다 높은 9,468이었다. '이 시나리오의 한국 쪽 고리' 문장은 어느 시나리오인지 말하지 않았다.
+- root_cause: 미국장과의 순서, 고점 대비 위치, 시나리오 연결 문단이 모두 머리말 아래에 쌓이도록 각 렌더러가 따로 끼워 넣었다. 억원 표기는 값마다 단위를 골랐다. 한국 카드만 여백을 더한 축 범위를 직접 넘겨 그 끝값이 눈금으로 찍혔다.
+- fix: 첫 화면은 머리말, 그날 수급과 뜻, 끌어내린 종목까지만 두고 바로 지수 카드가 온다. 고점 대비 문장과 기록 비교는 코스피 카드가, 미국장과의 순서와 달러 급등 시나리오 연결은 카드 아래 '미국에서 한국으로' 블록이 갖는다. 나란히 읽는 합계는 한 단위(조)로 쓴다(eokSharesJo, 문장과 수급 블록 공용). 한국 카드는 공용 축 규칙(axisDomain)을 쓴다. 시나리오 이름을 문장에 넣었다.
+- violated_rule: PRODUCT 화면은 두 층(첫 화면이 답 한 문장, 그림 하나, 이유 몇 줄)
+- prevention: ci-market-story-check korea-link가 두 합계의 한 단위 표기를 고정하고, unit-cases/market-state-face가 시나리오 이름이 든 연결 문장을 확인한다.
+- verification/residual: 로컬 12/4 자료 화면을 휴대폰(375px)과 데스크톱에서 직접 확인: 첫 화면에 코스피 카드와 차트, 눈금 6,000·8,000, 합계 +4.6조·+0.3조.
+- files: src/ui/components/market-story.js, src/ui/components/korea-participation.js, src/ui/components/market-regime.js, src/domain/market/korea/korea-session-link.js, src/domain/market/korea/korea-session-read.js, src/domain/market/story/bridges.js, src/domain/shared/number.js, src/domain/shared/claim.js, index.html, src/ui/styles/v2-market.css
 
 ## P2937 - v60.86 - 테마 화면 접힘 제목이 종류 없이 얼굴처럼 열렸고, 동행 테마 문장이 테마마다 같았고, 휴대폰 AI 공급망 표가 카드 더미였음 (2026-12-05)
 

@@ -91,6 +91,23 @@ export function eokText(input) {
   return whole >= 1e4 ? `${sign}${(abs / 1e4).toFixed(whole >= 1e5 ? 0 : 1)}조` : `${sign}${whole.toLocaleString('en-US')}억`;
 }
 
+/** 억원 printed in 조 whatever its size ("+0.3조"), for an amount read beside a larger one. */
+export function eokAsJoText(input) {
+  const value = readNumber(input);
+  if (value == null) return '—';
+  // eokText's own digits: one decimal under 10조, none from there.
+  const size = Math.abs(value), body = (size / 1e4).toFixed(size >= 99999.5 ? 0 : 1);
+  return `${+body ? (value > 0 ? '+' : '-') : ''}${body}조`;
+}
+/**
+ * Amounts read against each other share a unit: 조 once one of them reaches it and the smallest still prints a digit
+ * (12/4: "한 주 합 +4.6조, 한 달 합 +2,792억" read at a glance as a month smaller than its week by a unit, not by size).
+ */
+export const eokSharesJo = (values) => {
+  const sizes = (Array.isArray(values) ? values : []).map(readNumber).filter((value) => value != null).map(Math.abs);
+  return sizes.length > 1 && Math.max(...sizes) >= 1e4 && Math.min(...sizes) >= 500;
+};
+
 const USD_FORMATS = [];
 export function usdKoreanText(value, { precise = false } = {}) {
   const number = readNumber(value);

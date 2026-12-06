@@ -15,10 +15,10 @@ function dollarSaid(x) {
 }
 function foreignKoreaSaid(x) {
   const f = x.foreign;
-  if (!f?.clause) return x.foreignBuy === true ? '외국인은 사고 있어, 이 시나리오의 한국 쪽 고리(외국인 자금 유출)는 아직 나타나지 않았습니다.' : '';
-  if (f.dayAgainst && f.daySide === '매도') return '외국인은 5거래일로는 순매수지만 마지막 거래일 하루는 순매도라, 이 시나리오의 한국 쪽 고리(외국인 자금 유출)가 다시 나타나는지가 다음 확인입니다.';
-  return f.side5 === '매수' ? '외국인 5거래일 순매수로, 이 시나리오의 한국 쪽 고리(외국인 자금 유출)는 최근에는 멈춰 있습니다.'
-    : '외국인 순매도가 이어져, 이 시나리오의 한국 쪽 고리(외국인 자금 유출)는 이어지고 있습니다.';
+  if (!f?.clause) return x.foreignBuy === true ? '외국인은 사고 있어, 달러 급등 시나리오의 한국 쪽 고리(외국인 자금 유출)는 아직 나타나지 않았습니다.' : '';
+  if (f.dayAgainst && f.daySide === '매도') return '외국인은 5거래일로는 순매수지만 마지막 거래일 하루는 순매도라, 달러 급등 시나리오의 한국 쪽 고리(외국인 자금 유출)가 다시 나타나는지가 다음 확인입니다.';
+  return f.side5 === '매수' ? '외국인 5거래일 순매수로, 달러 급등 시나리오의 한국 쪽 고리(외국인 자금 유출)는 최근에는 멈춰 있습니다.'
+    : '외국인 순매도가 이어져, 달러 급등 시나리오의 한국 쪽 고리(외국인 자금 유출)는 이어지고 있습니다.';
 }
 const burdenNames = (regime) => (Array.isArray(regime?.axes) ? regime.axes : []).filter((row) => row?.id !== 'korea' && row.state === 'burden' && row.title).map((row) => row.title);
 
@@ -45,7 +45,7 @@ export const CONFLICT_PAIRS = Object.freeze([
     // The dollar is the scenario's 20-session state; the day's DXY move (dollarDay, %) is said beside it, so a -0.1% day
     // never reads "달러가 올랐습니다" (12/4). A foreign selling day inside a buying week is said as such (dayAgainst).
     said: (x) => `${dollarSaid(x)}${x.wonStrong === true ? ' 원화는 5거래일 강세입니다.' : ''} ${foreignKoreaSaid(x)}`.trim(),
-    owner: 'signal-korea', clause: (x) => `이 시나리오의 한국 쪽 고리(외국인 자금 유출)는 ${x.foreign?.dayAgainst && x.foreign.daySide === '매도' ? '5거래일 순매수 속 하루 매도로 다시 보였습니다' : x.foreign?.side5 === '매도' ? '이어지고 있습니다' : '최근에는 멈춰 있습니다'}.`,
+    owner: 'signal-korea', clause: (x) => `달러 급등 시나리오의 한국 쪽 고리(외국인 자금 유출)는 ${x.foreign?.dayAgainst && x.foreign.daySide === '매도' ? '5거래일 순매수 속 하루 매도로 다시 보였습니다' : x.foreign?.side5 === '매도' ? '이어지고 있습니다' : '최근에는 멈춰 있습니다'}.`,
     link: (x) => ({ route: 'signal', view: 'korea', label: `한국: ${x.foreign?.short || (x.wonStrong ? '원화 강세' : '외국인 순매수')} →` }) }),
   Object.freeze({ id: 'breadth-structure', a: '약화 신호 없음', b: "시장 구조 '동반 약세 전환 확인 중'", screens: Object.freeze(['breadth']),
     when: (x) => x.breadthSignalsOn === 0 && /동반 약세/.test(String(x.structureLead || '')),

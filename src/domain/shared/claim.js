@@ -7,7 +7,7 @@
 // session on disk instead of by a reader on the screen.
 //
 // Only this file ships: the vocabulary, the claim constructor and the composer. Nothing here judges a claim.
-import { signedText, usdKoreanText, usdPerShareText, eokText } from './number.js';
+import { signedText, usdKoreanText, usdPerShareText, eokText, eokAsJoText } from './number.js';
 import { shortDate } from '../content/date-labels.js';
 import { isIsoDay, hasLeadingIsoDay } from './session-date.js';
 
@@ -82,6 +82,8 @@ const UNITS = Object.freeze({
   // A signed dollar amount: a flow into or out of something, or a change of a dollar level ("+592억 달러").
   usdChange: { digits: 0, text: (value) => { const body = usdKoreanText(value); return `${value > 0 && body !== '0달러' ? '+' : ''}${body}`; } },
   eok: { digits: 0, text: eokText },
+  // 억원 printed in 조 whatever its size, for amounts read side by side ("한 주 합 +4.6조, 한 달 합 +0.3조").
+  eokAsJo: { digits: 1, text: eokAsJoText },
   perShare: { digits: 2, text: (value, digits) => usdPerShareText(value, digits) },
   ratio: { digits: 2, text: (value, digits) => (Number(value.toFixed(digits)) === 0 ? 0 : value).toFixed(digits) },
   pp: { digits: 1, text: (value, digits) => `${Math.abs(value).toFixed(digits)}%p` },

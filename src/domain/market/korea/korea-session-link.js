@@ -12,6 +12,7 @@ import { BRIDGE_RULES } from '../session/session-bridge.js';
 import { resolveMarketCalendarSession } from '../session/market-calendar.js';
 import { claim, say, sayJoin, NOTHING, printedValue } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
+import { eokSharesJo } from '../../shared/number.js';
 import { KOREA_LINK_WORDS as W } from '../../content/korea-link-words.js';
 
 const SEMIS = 'sox';
@@ -49,11 +50,13 @@ function flowsSaid(flows, kospi) {
   const market = flows?.state === 'ok' ? flows.markets.find((item) => item.id === 'kospi') : null;
   const row = market?.rows.find((item) => item.id === 'foreign');
   const trend = market?.trends.find((item) => item.id === 'foreign');
-  if (!row || !Number.isFinite(row.value)) return NOTHING;
-  const at = (value, label) => claim({ subject: 'kr-flows:kospi:foreign', measure: label, asOf: market.date, figures: [{ value, unit: 'eok', basis: 'netPurchase', label }] });
+  if (!row || !Number.isFinite(row.value)) return { said: NOTHING, day: NOTHING };
+  const at = (value, label, unit = 'eok') => claim({ subject: 'kr-flows:kospi:foreign', measure: label, asOf: market.date, figures: [{ value, unit, basis: 'netPurchase', label }] });
   const v = at(row.value, '외국인');
+  // The two sums are read against each other, so they share a unit (number.js eokSharesJo).
+  const sumUnit = eokSharesJo([trend?.sum5, trend?.sum20]) ? 'eokAsJo' : 'eok';
   const sums = [[trend?.sum5, '5거래일 합', W.sum5], [trend?.sum20, '20거래일 합', W.sum20]]
-    .map(([value, label, words]) => (Number.isFinite(value) ? say(words, { s: at(value, label) }) : NOTHING));
+    .map(([value, label, words]) => (Number.isFinite(value) ? say(words, { s: at(value, label, sumUnit) }) : NOTHING));
   const sumParts = sayJoin(sums, ', ');
   // The institutions' net of the same day beside it when the source publishes it (12/4: 외국인 -9,958억, 기관 +4,635억).
   const inst = market.rows.find((item) => item.id === 'institution');
@@ -66,7 +69,9 @@ function flowsSaid(flows, kospi) {
   const kospiSign = kospiMove ? printedSign(moveClaim(KOSPI, '코스피', kospiMove)) : null;
   const printed = (value) => (Number.isFinite(value) ? Math.round(value) : null);
   const meaning = flowMeaning(printed(row.value), printed(trend?.sum5), printed(trend?.sum20), kospiSign);
-  return meaning ? sayJoin([figure, say(W.meaning[meaning])], ' ') : figure;
+  const meant = meaning ? say(W.meaning[meaning]) : NOTHING;
+  // `day`: the session's own figure and what it means against the sums, without the sums (the 한국 lede; the flow block draws them).
+  return { said: sayJoin([figure, meant], ' '), day: sayJoin([daySaid, meant], ' ') };
 }
 
 const WEEKDAY = '일월화수목금토';
@@ -214,10 +219,11 @@ export function koreaSessionLink({ history = [], flows = null } = {}) {
   const usSign = state === 'pending' ? printedSign(moveClaim(SEMIS, '반도체(SOX)', usLast)) : 0;
   const nextSaid = next && usSign ? say(ndxMove ? W.pendingNextWith : W.pendingNext, { nd: krDayName(next), way: usSign < 0 ? '하락' : '상승', ...(ndxMove ? { n: moveClaim('ndx', '나스닥 100', ndxMove) } : {}) }) : NOTHING;
   const pending = state === 'pending' ? sayJoin([say(W.pending, { usDay: shortDate(usLast.date), m: moveClaim(SEMIS, '반도체(SOX)', usLast) }), nextSaid], ' ') : NOTHING;
+  const flowLine = flowsSaid(flows, kospi);
   const lines = [
     { id: 'korea-pending', label: W.label.session, said: pending },
     { id: 'korea-pair', label: W.label.session, said: usBefore ? pairSaid(usBefore, krLast) : NOTHING },
-    { id: 'korea-flows', label: W.label.flows, said: flowsSaid(flows, kospi) }
+    { id: 'korea-flows', label: W.label.flows, said: flowLine.said, day: flowLine.day }
   ].filter((line) => line.said.text);
   const factLines = lines.map((line) => `${line.label}: ${line.said.text}`);
   return { state, us: { date: usLast.date, move: usLast.move }, kr: { date: krLast.date, move: krLast.move }, lines, factLines };

@@ -84,6 +84,11 @@ function layerBars(doc, flow, session) {
   const scale = Math.max(...flow.groups.map((group) => Math.abs(group.ret1m || 0)), 1);
   const chart = el(doc, 'ul', null, 'ai-chain__bars');
   chart.setAttribute('aria-label', `층별 한 달 중앙값, ${monthDay(session)} 종가 기준`);
+  // The two number columns are named above them: the month the bar draws, then the session's own day.
+  const heads = el(doc, 'li', null, 'ai-chain__row ai-chain__row--head');
+  heads.setAttribute('aria-hidden', 'true');
+  heads.append(el(doc, 'span', ''), el(doc, 'span', ''), el(doc, 'span', '한 달', 'ai-chain__month'), el(doc, 'span', `${monthDay(session)} 하루`, 'ai-chain__day'));
+  chart.append(heads);
   for (const group of flow.groups) {
     const li = el(doc, 'li', null, 'ai-chain__row');
     const name = el(doc, 'span', group.name, 'ai-chain__name');
@@ -243,7 +248,8 @@ export function paintThemesAiChain(doc, root) {
     const dayMove = aiDayMove(root?.[MARKET_DAY.key] || null, session, causeTopicOf);
     const own = dayFallOwnCause(kind, dayMove);
     const word = own ? `${withDirectionParticle(dayMove.cause.word)} 하락` : kind.kind === 'funding' ? fundingTag(kind.tight) : FACE_KIND[kind.kind] || kind.word;
-    verdict.append(tag(doc, word, own ? 'demand' : kind.kind));
+    // The state chip sits in the card's head row beside the title, not glued to the sentence's first word.
+    head.append(tag(doc, word, own ? 'demand' : kind.kind));
     const count = (value, label) => claim({ subject: 'group:ai-chain-layers', measure: 'layerCount', asOf: session, figures: [{ value, unit: 'level', digits: 0, basis: 'layerCount', label }] });
     const n = count(flow.groups.length, '분야'), d = count(flow.down1m, '하락 분야');
     // Orders are the head (HEAD_MAX_CHARS with the tag); the price count is the sentence after it.
@@ -257,9 +263,9 @@ export function paintThemesAiChain(doc, root) {
   // Each column opens with its reading (what the numbers under it add up to), then the figures.
   const sorted = [...flow.groups].filter((group) => Number.isFinite(group.ret1m)).sort((a, b) => a.ret1m - b.ret1m);
   const risers = sorted.filter((group) => group.ret1m > 0).reverse();
-  const priceRead = sorted.length >= 3 ? `${sorted.slice(0, 2).map((group) => group.name).join('·')} 쪽이 가장 많이 내렸고${risers.length ? `, ${risers.slice(0, 2).map((group) => group.name).join('·')}만 올랐습니다` : ', 오른 분야는 없습니다'}. 막대는 한 달, 숫자는 지난 거래일입니다.` : '막대는 한 달, 숫자는 지난 거래일입니다.';
+  const priceRead = sorted.length >= 3 ? `${sorted.slice(0, 2).map((group) => group.name).join('·')} 쪽이 가장 많이 내렸고${risers.length ? `, ${risers.slice(0, 2).map((group) => group.name).join('·')}만 올랐습니다` : ', 오른 분야는 없습니다'}.` : '';
   const price = column(doc, '가격', [
-    el(doc, 'p', priceRead, 'ai-chain__reading'), layerBars(doc, flow, session)]);
+    priceRead ? el(doc, 'p', priceRead, 'ai-chain__reading') : null, layerBars(doc, flow, session)]);
   const orderRows = aiOrderRows({ tw, pace });
   const orderRead = !kind ? null : kind.side === 'ordersTurn' ? '주문 쪽 숫자 가운데 1년 전보다 줄어든 것이 있습니다 — 하락의 원인이 수요 쪽일 수 있습니다.'
     : kind.side === 'together' ? '주문 쪽 숫자가 1년 전보다 늘었고, 주가도 같은 쪽으로 움직였습니다.'

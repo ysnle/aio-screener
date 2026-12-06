@@ -2,7 +2,7 @@ import { buildKoreaParticipation, participationLead } from '../../domain/market/
 import { koreaMoveRecord } from '../../domain/briefing/market-read.js';
 import { heavyweightLine } from '../../domain/themes/group-strength.js';
 import { el } from './dom.js';
-import { signedText, directionOf } from '../../domain/shared/number.js';
+import { signedText, directionOf, eokAsJoText, eokSharesJo } from '../../domain/shared/number.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { formatEok } from '../../domain/market/korea/kr-investor-flows.js';
 import { shortDate } from '../../domain/content/date-labels.js';
@@ -47,16 +47,15 @@ function paintKoreaWhy(doc,root,store){
   line.className='head-lede mk-kr-why';
   line.textContent=read?.lede.text||'';
   line.hidden=!line.textContent;
-  let order=doc.getElementById('regime-kr-order');
-  if(!order){order=el(doc,'p',null,'mk-kr-order');order.id='regime-kr-order';line.after(order);}
-  order.textContent=read?.order.text||'';
-  order.hidden=!order.textContent;
+  // The order against the US sessions leads the 미국에서 한국으로 block under the index cards (index.html).
+  const order=doc.getElementById('regime-kr-order');
+  if(order){order.textContent=read?.order.text||'';order.hidden=!order.textContent;}
 }
 
 export function renderKoreaParticipation({documentRef:doc,root,store=null}) {
   const board=doc.getElementById('regime-board-kr');if(!board)return;
   let host=doc.getElementById('regime-kr-participation');
-  if(!host){host=el(doc,'section');host.id='regime-kr-participation';host.className='regime-kr-participation';board.after(host);}
+  if(!host){host=el(doc,'section');host.id='regime-kr-participation';host.className='regime-kr-participation';(doc.getElementById('regime-kr-link')||board).after(host);}
   renderKrInvestorFlows({documentRef:doc,root,before:host}); // 개편 v2 (5n)
   const rows=participationRows(root,store);
   // The KOSPI 1-/5-session change (same KRX close record as 시장 상태) goes beside the sample's own medians.
@@ -147,7 +146,8 @@ function flowMarket(doc, market) {
       cols.append(col);
     }
     const sums = el(doc, 'p', null, 'kr-flow-sums');
-    const part = (label, value) => { const span = el(doc, 'span', `${label} ${value == null ? '—' : formatEok(value)}`, tone(value)); return span; };
+    const inJo = eokSharesJo([trend.sum5, trend.sum20]);
+    const part = (label, value) => { const span = el(doc, 'span', `${label} ${value == null ? '—' : inJo ? eokAsJoText(value) : formatEok(value)}`, tone(value)); return span; };
     sums.append(part('5거래일 합계', trend.sum5), el(doc, 'span', ', '), part(`${trend.sessions}거래일 합계`, trend.sum20));
     wrap.append(cols, sums);
     box.append(wrap);

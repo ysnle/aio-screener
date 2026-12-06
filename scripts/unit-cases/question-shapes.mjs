@@ -50,6 +50,11 @@ export default async function run({ load, fail }) {
   const noSpan = ['200일선 위야?', '52주 고점 근처야?', '한일 관계 전망', 'PER 20배', '5일선 지지', '국내 일정', '50일 이동평균', '3년물 금리', '엔비디아 어때'];
   for (const query of noSpan) ok(questionSpan(query, now).kind === 'none', `"${query}" names no period (${JSON.stringify(questionSpan(query, now))})`);
   ok(questionSpan('이번 주 뭘 봐야 해', now).ahead === '2026-12-06', 'a running week keeps its own end');
+  // Sunday (KST): a forward ask of "이번 주" is the week that opens tomorrow; a look back stays the week that just ended.
+  const sunday = Date.parse('2026-12-06T00:26:00Z');
+  const ahead = questionSpan('이번 주 뭘 봐야 해?', sunday), back = questionSpan('이번 주 시장 어땠어?', sunday);
+  ok(ahead.kind === 'future' && ahead.from === '2026-12-07' && ahead.to === '2026-12-13', `v60.87 Sunday forward ask of this week → the coming week, got ${JSON.stringify(ahead)}`);
+  ok(back.kind === 'past' && back.from === '2026-11-30' && back.to === '2026-12-06', `v60.87 Sunday look back keeps the ended week, got ${JSON.stringify(back)}`);
   // A month still ahead on the calendar is last year's; the same month named as upcoming is next year's.
   ok(questionSpan('1월 흐름', Date.parse('2026-02-10T03:00:00Z')).from === '2026-01-01' && questionSpan('11월 흐름', Date.parse('2026-02-10T03:00:00Z')).from === '2025-11-01', 'a bare month is the latest one that has begun');
 

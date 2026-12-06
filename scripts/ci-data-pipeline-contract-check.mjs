@@ -1356,7 +1356,7 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
   // The producer reads the published history (KOSPI 10/15 vs S&P 500 10/14), so the comparing sentence names both
   // sessions; the undated 06:52 wording is checked against a two-session history below.
   const dated0652 = recorded0652.replace('완료 종가에서 코스피 -7.56%', '완료 종가에서 코스피(10/15) -7.56%').replace('미국 주가지수 -1.11%', '미국 주가지수(10/14) -1.11%')
-    // The live context says no flow qualifies yet; the reply carries that verdict (noLeadIssues).
+    // The run reads no published file (published: () => null), so no flow leads; the reply carries that verdict (noLeadIssues).
     .replace('완료 종가에서 코스피(10/15) -7.56%', '완료 종가에서 코스피(10/15) -7.56%(중심 흐름은 아직 정하기 이릅니다)');
   // The producer is handed the history as it stood at 06:52 (rows through 10/15, whose US fields repeat the 10/14
   // closes) — reading today's published file broke this dated check once a 10/16 row with that day's KOSPI close landed.
@@ -1369,7 +1369,7 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
   }
   const r14 = published.find((row) => row.date === '2026-10-14'), r15 = published.find((row) => row.date === '2026-10-15');
   const at0652 = r14 && r15 ? [...published.filter((row) => row.date < '2026-10-15'), { ...r14, date: '2026-10-15', cycleEnd: '2026-10-14T23:00:00.000Z', kospi: r15.kospi, kosdaq: r15.kosdaq, fieldMeta: { ...(r14.fieldMeta || {}), kospi: r15.fieldMeta?.kospi, kosdaq: r15.fieldMeta?.kosdaq } }] : null;
-  try { promptRun = await genMarketAnalysis(data, closedSnapshot, { request: stub([dated0652]), nowMs: Date.parse('2026-10-15T06:52:00.000Z'), history: at0652, recordRejections: null }); } finally { console.warn = warn; }
+  try { promptRun = await genMarketAnalysis(data, closedSnapshot, { request: stub([dated0652]), nowMs: Date.parse('2026-10-15T06:52:00.000Z'), history: at0652, published: () => null, recordRejections: null }); } finally { console.warn = warn; }
   check('v57.81 VIX change is judged on the basis the prompt gave: the prompt\'s closed-row change is the validator\'s, and an in-session row also accepts its last completed close (duplicate history session ignored)',
     Math.abs((basis?.changePct ?? 0) - 10.478) < 0.01 && basis?.value === 16.87 && !sameBasis.length
       && noHistory.some((issue) => /market\.vix/.test(issue)) && intradayAsClose.includes('session-wording-mismatch:market.vix')
@@ -3208,7 +3208,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   const previous = { status: 'blocked', sentence: fx.data.marketAnalysis.sentence };
   const warn = console.warn; const log = console.log; console.warn = () => {}; console.log = () => {};
   let run;
-  try { run = await genMarketAnalysis(fx.data, fx.snapshot, { previous, request: stub, nowMs, history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
+  try { run = await genMarketAnalysis(fx.data, fx.snapshot, { previous, request: stub, nowMs, history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, published: () => null, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
   const published = applyMarketAnalysis({ ...fx.data, meta: { ...fx.data.meta } }, run, { previous, nowMs });
   check('v58.59 a blocked day still opens with its own sentence when the candidate passes the sentence gate (was no-new-candidate all morning)',
     run?.status !== 'verified' && published.marketAnalysis.sentence?.day === '2026-10-21' && published.marketAnalysis.sentence?.text === sentence && published.meta.marketSentenceReject === null,
@@ -3267,7 +3267,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   const stub = async (prompt) => { prompts.push(prompt); return { text: `${reading}\n${va.MARKET_SENTENCE_LABEL} 오늘의 반등은 AI 투자 기대의 복귀와 하락 뒤 숨 고르기 사이에 있다.` }; };
   const warn = console.warn; const log = console.log; console.warn = () => {}; console.log = () => {};
   let run;
-  try { run = await genMarketAnalysis(fx.data, snapshot, { previous: null, request: stub, nowMs, history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
+  try { run = await genMarketAnalysis(fx.data, snapshot, { previous: null, request: stub, nowMs, history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, published: () => null, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
   const prompt = prompts[0] || '';
   // The run builds its own REGIME_CONTEXT from the history tail, so its other verdict checks differ from the fixture
   // context; only the evidence tier's own issues are asserted absent here.
@@ -3304,10 +3304,10 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
       && ivIssues('코스피 10/20 하락의 원인은 아직 확인되지 않았습니다.', open).length === 0);
   const promptOf = async (investigation) => {
     const prompts = [];
-    const stub = async (prompt) => { prompts.push(prompt); return { text: `${attributed.replace('-3.73%로', '-3.73%(중심 흐름은 아직 정하기 이릅니다)로')}\n${va.MARKET_SENTENCE_LABEL} 오늘의 반등은 AI 투자 기대의 복귀와 하락 뒤 숨 고르기 사이에 있다.` }; };
+    const stub = async (prompt) => { prompts.push(prompt); return { text: `${attributed}\n${va.MARKET_SENTENCE_LABEL} 오늘의 반등은 AI 투자 기대의 복귀와 하락 뒤 숨 고르기 사이에 있다.` }; };
     const warn = console.warn; const log = console.log; console.warn = () => {}; console.log = () => {};
     let run;
-    try { run = await genMarketAnalysis({ ...fx.data, marketInvestigation: investigation }, fx.snapshot, { previous: null, request: stub, nowMs: Date.parse(fx.nowMs), history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
+    try { run = await genMarketAnalysis({ ...fx.data, marketInvestigation: investigation }, fx.snapshot, { previous: null, request: stub, nowMs: Date.parse(fx.nowMs), history: fx.history, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: fx.earnings, published: () => null, recordRejections: null }); } finally { console.warn = warn; console.log = log; }
     return { prompt: prompts[0] || '', run };
   };
   const withIv = await promptOf(found);
