@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2943 - v60.89 - Claude 이전 뒤 첫 갱신에서 시장 해석과 화면 읽기가 모두 출력 한도에서 잘려 발행되지 않음 (2026-12-06)
+
+- symptom/reproduction: 2026-12-06 08:10Z 갱신에서 market-analysis 1건(출력 4,000토큰)과 screen-reading 5건(각 1,500토큰)이 provider-response-incomplete로 막혔다. 제목 번역(20건)과 일정 브리프는 통과했다.
+- root_cause: Claude Messages의 max_tokens는 생각(thinking) 토큰을 포함한다. 이전하면서 출력 한도를 옛 값 그대로 두었고, Haiku가 low 강도에서도 한도 전부를 답이 끝나기 전에 썼다. 로컬 검사는 녹화된 응답만 쓰므로 실제 생각 분량을 볼 수 없었다.
+- fix: scripts/lib/ai-shared-analysis.mjs의 한도를 답 길이의 몇 배로 올렸다(analysis 4000→12000, screen-reading 1500→6000, structured 2500→8000, search 1200→4000, investigation 4000→12000). 일정 브리프 검색 요청도 4000. 청구는 쓴 토큰만큼이다.
+- violated_rule: C16
+- prevention: ci-screen-reading-check가 화면 읽기 요청의 max_tokens를 6000으로, ci-event-briefs-check가 검색 요청 한도를 프로필 값으로, ci-data-pipeline-contract-check가 한도별 클라이언트 시간 제한이 Worker 기한보다 긴지를 단언한다. 실제 생각 분량은 QA-AI-CLAUDE-CEILING-01로 다음 갱신에서 본다.
+- verification/residual: node scripts/ci-screen-reading-check.mjs; node scripts/ci-event-briefs-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs
+- files: scripts/lib/ai-shared-analysis.mjs, scripts/lib/event-brief-prompts.mjs, scripts/ci-screen-reading-check.mjs, scripts/ci-event-briefs-check.mjs, scripts/ci-data-pipeline-contract-check.mjs
+
 ## P2942 - v60.88 - 포트폴리오 화면을 열기 전에는 채팅이 보유 종목 점검을 계산하지 못함 (2026-12-06)
 
 - symptom/reproduction: 보유 종목이 저장돼 있어도 포트폴리오 화면을 한 번 그리기 전에 채팅에 물으면 '화면이 아직 계산되지 않아' 점검이 없다고 답했다.

@@ -240,11 +240,11 @@ await section('producer', async () => {
 
 await section('wiring', async () => {
   check('v60.31 screen-reading is a registered shared-AI purpose on the analysis profile with a lower output ceiling',
-    SHARED_AI_PURPOSES['screen-reading']?.profile === 'analysis' && sharedAiPurpose('screen-reading')?.maxOutputTokens === 1500 && SHARED_AI_PURPOSES['screen-reading'].owner === 'scripts/producer/screen-readings.mjs');
+    SHARED_AI_PURPOSES['screen-reading']?.profile === 'analysis' && sharedAiPurpose('screen-reading')?.maxOutputTokens === 6000 && SHARED_AI_PURPOSES['screen-reading'].owner === 'scripts/producer/screen-readings.mjs');
   let body = null;
   const env = { AIO_AUTOMATION_TOKEN: 'x'.repeat(40), AI_PROXY_URL: 'https://worker.invalid/' };
   await requestSharedAnalysis('fixture', { env, purpose: 'screen-reading', fetchImpl: async (url, options) => { body = JSON.parse(options.body); return new Response('{}', { status: 500 }); } });
-  check('v60.31 the screen-reading request body asks for 1500 output tokens (the market reading keeps its profile ceiling)', body?.max_tokens === 1500, JSON.stringify(body));
+  check('v60.31 the screen-reading request body asks for 6000 output tokens (the market reading keeps its profile ceiling)', body?.max_tokens === 6000, JSON.stringify(body));
   const block = { schemaVersion: SCREEN_READING_SCHEMA, readings: { signal: { status: 'verified', text: GOOD, basis: '2026-11-18' }, breadth: { status: 'blocked', text: null, basis: '2026-11-18' }, macro: { status: 'verified', text: '짧다', basis: '2026-11-18' } } };
   check('v60.31 the screen admits a verified reading only (blocked, too short, missing or another schema → none)',
     serverScreenReading({ _aioScreenReadings: block }, 'signal')?.text === GOOD && serverScreenReading({ _aioScreenReadings: block }, 'breadth') === null

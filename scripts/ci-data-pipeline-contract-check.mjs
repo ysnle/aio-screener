@@ -530,7 +530,8 @@ check('P1421 refresh workflow fetches market data with official optional secrets
   const { sharedAiTimeoutMs, buildSharedTextBody, buildSharedWebSearchBody } = await import('./lib/ai-shared-analysis.mjs');
   const searched = buildSharedWebSearchBody('x', { allowedDomains: ['bok.or.kr'], schema: { type: 'object', additionalProperties: false, properties: {}, required: [] } });
   check('v59.97 the shared-AI client timeouts outlast the Worker deadline of each body (60 s, 120 s, 180 s)',
-    sharedAiTimeoutMs(requestBody) > 60000 && sharedAiTimeoutMs(requestBody) < 120000 && sharedAiTimeoutMs(searched) > 120000 && sharedAiTimeoutMs(searched) < 180000
+    sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 3000 })) > 60000 && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 3000 })) < 120000
+    && sharedAiTimeoutMs(searched) > 120000 && sharedAiTimeoutMs(searched) < 180000 && sharedAiTimeoutMs(requestBody) > 180000
     && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 6000 })) > 120000
     && sharedAiTimeoutMs({ ...requestBody, output_config: { effort: 'medium' } }) > 180000 && sharedAiTimeoutMs(buildSharedTextBody('x', { maxOutputTokens: 9000 })) > 180000);
   // The schema that is sent drops the keywords the Claude API refuses and closes every object. Every producer schema is

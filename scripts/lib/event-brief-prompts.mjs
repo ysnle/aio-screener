@@ -114,9 +114,9 @@ export const earningsReleaseBody = (mover, source) => buildSharedTextBody(earnin
 // Search points are written at length (3-6 lines with urls), so they get 1500 output tokens; the reasons (2-4 lines) keep
 // the profile's 1200 and two searches (the first often lands on the issuer's own release). `searchFor` names the facts
 // the system line tells the model to look up (with today's date).
-export const presserSearchBody = (date, domains, { now } = {}) => buildSharedWebSearchBody(presserPrompt(date), { allowedDomains: domains, schema: POINTS_SCHEMA, maxUses: 1, maxOutputTokens: 1500, now,
+export const presserSearchBody = (date, domains, { now } = {}) => buildSharedWebSearchBody(presserPrompt(date), { allowedDomains: domains, schema: POINTS_SCHEMA, maxUses: 1, maxOutputTokens: 4000, now,
   searchFor: `${date} FOMC 기자회견에서 연준 의장이 한 발언과 그 보도` });
-export const callSearchBody = (mover, eventDate, domains, { now } = {}) => buildSharedWebSearchBody(callPrompt(mover, eventDate), { allowedDomains: domains, schema: POINTS_SCHEMA, maxUses: 1, maxOutputTokens: 1500, now,
+export const callSearchBody = (mover, eventDate, domains, { now } = {}) => buildSharedWebSearchBody(callPrompt(mover, eventDate), { allowedDomains: domains, schema: POINTS_SCHEMA, maxUses: 1, maxOutputTokens: 4000, now,
   searchFor: `${mover.sym}의 ${eventDate} 실적 발표 컨퍼런스콜에서 경영진이 한 발언` });
-export const reasonsSearchBody = (brief, domains, { now } = {}) => buildSharedWebSearchBody(reasonsPrompt(brief), { allowedDomains: domains, schema: REASONS_SCHEMA, maxUses: 2, maxOutputTokens: 1200, now,
+export const reasonsSearchBody = (brief, domains, { now } = {}) => buildSharedWebSearchBody(reasonsPrompt(brief), { allowedDomains: domains, schema: REASONS_SCHEMA, maxUses: 2, maxOutputTokens: 4000, now,
   searchFor: `${brief.symbol}의 ${brief.eventDate} 실적 발표 뒤 주가 움직임의 이유를 다룬 보도` });

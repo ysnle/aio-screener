@@ -761,7 +761,7 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
       if (entry.profile === 'structured') eq(body.max_tokens, profile.maxOutputTokens, purpose);
       else {
         const [search] = body.tools;
-        ok(body.tools.length === 1 && search.type === 'web_search_20250305' && search.max_uses >= 1 && search.max_uses <= 2 && search.allowed_domains.length >= 1 && body.max_tokens <= 1500, purpose);
+        ok(body.tools.length === 1 && search.type === 'web_search_20250305' && search.max_uses >= 1 && search.max_uses <= 2 && search.allowed_domains.length >= 1 && body.max_tokens <= profile.maxOutputTokens, purpose);
         // A searched request names today's date and the facts to look up; no forced tool call (it cannot combine with thinking).
         ok(/^오늘은 \d{4}-\d{2}-\d{2}\(KST\)이다\. /.test(body.system) && !body.tool_choice, `${purpose}: date and facts in the system prompt`);
       }

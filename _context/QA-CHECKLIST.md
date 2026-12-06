@@ -6,12 +6,16 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v60.89 v60.89 Claude 출력 한도 (2026-12-06)
+
+- [ ] QA-AI-CLAUDE-CEILING-01: v60.89 push 뒤 첫 refresh-data에서 meta.aiUsage.purposes의 market-analysis와 screen-reading이 ok이고, 출력 토큰이 한도(12000·6000)보다 뚜렷이 작다. 한도에 닿으면 생각을 끄거나 강도를 다시 본다. verify_by: 발행된 public-data/data.json의 meta.aiUsage 확인
+
 ## v60.88 v60.88 무료 번역 유지 (2026-12-06)
 
 - [ ] QA-HEADLINE-FREE-KEEP-01: v60.88 push 뒤 첫 refresh-data에서 meta.headlineTranslation.translated가 0보다 크다(공용 모델 크레딧이 없어도 무료 경로가 통과시킨 제목은 발행된다). verify_by: node scripts/ci-headline-translation-check.mjs
 - [ ] QA-CHART-SUBJECT-LIVE-01: v60.88 배포 뒤 #charts?sym=KRW=X와 CL=F, 지수(^GSPC) 차트에 셋업·템플릿·피벗·S&P 대비 행과 '종목 개요' 버튼이 없고, 추세·이동평균·거리 행은 남는다. verify_by: 배포 사이트에서 #charts?sym=KRW=X 화면 확인
 - [x] QA-PF-CHAT-ROWS-01: 채팅의 보유 종목 줄(portfolioRowsLine)은 화면을 열지 않아도 readPortfolioSurface에서 비중·수익률과 함께 만들어진다(_aioPortfolioAiRows 전달 제거). verify_by: node scripts/ci-esm-core-unit-check.mjs
-- [ ] QA-AI-CLAUDE-LIVE-01: Claude 이전 뒤 배포 사이트에서 채팅(도구 호출 한 번 이상, 웹검색 한 번), 시장 해석, 뉴스 읽기, 일정 브리프가 실제 응답으로 채워지고 /_ops/ai-usage의 provider가 anthropic이며 정산 금액이 예약 금액 이하인지 본다. 실제 키로만 확인되는 것: strict 도구 스키마 수용, 구조화 출력 스키마 수용, 생각 블록 재전송, 크레딧 소진 400 문구, 검색 오류·인용 모양, 요청당 실제 토큰과 지연. verify_by: Deploy AI proxy 수동 실행 뒤 배포 사이트 채팅과 node scripts/build-operations-status.mjs 결과 확인
+- [ ] QA-AI-CLAUDE-LIVE-01: Claude 이전 뒤 배포 사이트 확인. 2026-12-06 확인됨: Worker /health가 anthropic·claude-haiku-5-5, 채팅이 앱 자료로 답함, 제목 번역 20건 발행. 남음: 채팅 웹검색 한 번, 시장 해석·화면 읽기 발행(QA-AI-CLAUDE-CEILING-01), 정산 금액이 예약 금액 이하인지. verify_by: 배포 사이트 채팅과 발행된 public-data/data.json 확인
 
 ## v60.87 v60.87 한국 탭 첫 화면 (2026-12-06)
 

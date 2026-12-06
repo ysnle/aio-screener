@@ -1,0 +1,25 @@
+{
+  "version": "v60.89",
+  "date": "2026-12-06",
+  "p": {
+    "title": "Claude 이전 뒤 첫 갱신에서 시장 해석과 화면 읽기가 모두 출력 한도에서 잘려 발행되지 않음",
+    "symptom": "2026-12-06 08:10Z 갱신에서 market-analysis 1건(출력 4,000토큰)과 screen-reading 5건(각 1,500토큰)이 provider-response-incomplete로 막혔다. 제목 번역(20건)과 일정 브리프는 통과했다.",
+    "root_cause": "Claude Messages의 max_tokens는 생각(thinking) 토큰을 포함한다. 이전하면서 출력 한도를 옛 값 그대로 두었고, Haiku가 low 강도에서도 한도 전부를 답이 끝나기 전에 썼다. 로컬 검사는 녹화된 응답만 쓰므로 실제 생각 분량을 볼 수 없었다.",
+    "fix": "scripts/lib/ai-shared-analysis.mjs의 한도를 답 길이의 몇 배로 올렸다(analysis 4000→12000, screen-reading 1500→6000, structured 2500→8000, search 1200→4000, investigation 4000→12000). 일정 브리프 검색 요청도 4000. 청구는 쓴 토큰만큼이다.",
+    "violated_rule": "C16",
+    "prevention": "ci-screen-reading-check가 화면 읽기 요청의 max_tokens를 6000으로, ci-event-briefs-check가 검색 요청 한도를 프로필 값으로, ci-data-pipeline-contract-check가 한도별 클라이언트 시간 제한이 Worker 기한보다 긴지를 단언한다. 실제 생각 분량은 QA-AI-CLAUDE-CEILING-01로 다음 갱신에서 본다.",
+    "verification": "node scripts/ci-screen-reading-check.mjs; node scripts/ci-event-briefs-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs",
+    "files": ["scripts/lib/ai-shared-analysis.mjs", "scripts/lib/event-brief-prompts.mjs", "scripts/ci-screen-reading-check.mjs", "scripts/ci-event-briefs-check.mjs", "scripts/ci-data-pipeline-contract-check.mjs"]
+  },
+  "r": null,
+  "qa": [
+    { "id": "QA-AI-CLAUDE-CEILING-01", "text": "v60.89 push 뒤 첫 refresh-data에서 meta.aiUsage.purposes의 market-analysis와 screen-reading이 ok이고, 출력 토큰이 한도(12000·6000)보다 뚜렷이 작다. 한도에 닿으면 생각을 끄거나 강도를 다시 본다.", "verify_by": "발행된 public-data/data.json의 meta.aiUsage 확인", "done": false },
+    { "id": "QA-AI-CLAUDE-LIVE-01", "text": "Claude 이전 뒤 배포 사이트 확인. 2026-12-06 확인됨: Worker /health가 anthropic·claude-haiku-5-5, 채팅이 앱 자료로 답함, 제목 번역 20건 발행. 남음: 채팅 웹검색 한 번, 시장 해석·화면 읽기 발행(QA-AI-CLAUDE-CEILING-01), 정산 금액이 예약 금액 이하인지.", "verify_by": "배포 사이트 채팅과 발행된 public-data/data.json 확인", "done": false, "update": true }
+  ],
+  "qa_section": "v60.89 Claude 출력 한도",
+  "changelog": [
+    "**Claude 출력 한도 ({P}):** 이전 뒤 첫 갱신에서 시장 해석과 화면 읽기가 출력 한도에서 잘렸다. Claude는 생각 토큰이 max_tokens에 포함되므로 생산자 한도를 답 길이의 몇 배로 올렸다.",
+    "**Deploy AI proxy 확인 요청 재시도:** 배포 직후 예산 원장 객체가 옛 코드로 새 요청을 거부하는 동안(budget_validation_error) 롤백하지 않고 최대 2분 기다린다. 2026-12-06 수동 배포에서 첫 시도 거부 뒤 통과를 확인했다."
+  ],
+  "note": "Claude 생산자 출력 한도 상향"
+}

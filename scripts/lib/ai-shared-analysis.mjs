@@ -29,20 +29,22 @@ export { extractMessageText, sharedAiUsage };
 // Every producer request to the shared Worker is one of four shapes (Claude Messages API through the Worker's /ai route;
 // admission: worker/ai-budget.mjs). The token ceiling and the effort of a lane live here once; a lane names its profile
 // and the purpose its request is logged under. Thinking is adaptive on every lane and its tokens count inside max_tokens,
-// so each ceiling leaves room for it beside the answer.
+// so each ceiling leaves room for it beside the answer. The first production run on Claude (2026-12-06) spent the whole
+// ceiling on every market reading (4000) and screen reading (1500) before the answer ended, so the ceilings are several
+// times the answer; only used tokens are billed.
 export const SHARED_AI_PROFILES = Object.freeze({
   // Plain Korean prose checked by a deterministic validator afterwards (market reading, translation fallback, slot summary).
   // Low effort with room to think: replays of 27 production inputs (ai-effort-experiment, 2026-11-11/12) passed the
   // validator more often with brief reasoning than without, and medium added errors and minutes, no passes.
-  analysis: Object.freeze({ maxOutputTokens: 4000, effort: 'low' }),
+  analysis: Object.freeze({ maxOutputTokens: 12000, effort: 'low' }),
   // A JSON-schema answer over a fetched primary source (earnings release, FOMC statement, press-conference transcript).
-  structured: Object.freeze({ maxOutputTokens: 2500, effort: 'low' }),
+  structured: Object.freeze({ maxOutputTokens: 8000, effort: 'low' }),
   // One bounded hosted search on an official/report domain list.
-  search: Object.freeze({ maxOutputTokens: 1200, effort: 'low', maxUses: 1 }),
+  search: Object.freeze({ maxOutputTokens: 4000, effort: 'low', maxUses: 1 }),
   // One round of a bounded tool loop: hosted search beside data tools, a JSON-schema answer when the model stops
   // calling. Each round is its own reserved request (the Worker admits one web_search tool and at most 12 custom tools);
   // the round, call and request caps are the caller's.
-  investigation: Object.freeze({ maxOutputTokens: 4000, effort: 'low', maxUses: 2 })
+  investigation: Object.freeze({ maxOutputTokens: 12000, effort: 'low', maxUses: 2 })
 });
 
 // Every purpose prefix a producer logs (the X-AIO-Idempotency-Key label and meta.aiUsage / brief.ai rows), with its
@@ -53,7 +55,7 @@ export const SHARED_AI_PURPOSES = Object.freeze({
   'slot-summary': { profile: 'analysis', owner: 'scripts/lib/market-timeline.mjs' },
   // One 130–230 character paragraph per screen. The ceiling keeps the analysis profile's room to think over a
   // ~300-token answer, and lowers the Worker's per-request reservation (max_tokens x output price) to match.
-  'screen-reading': { profile: 'analysis', owner: 'scripts/producer/screen-readings.mjs', maxOutputTokens: 1500 },
+  'screen-reading': { profile: 'analysis', owner: 'scripts/producer/screen-readings.mjs', maxOutputTokens: 6000 },
   'market-investigation': { profile: 'investigation', owner: 'scripts/producer/market-investigation.mjs' },
   'event-brief-earnings': { profile: 'structured', owner: 'scripts/fetch-event-briefs.mjs' },
   'event-brief-fomc-statement': { profile: 'structured', owner: 'scripts/fetch-event-briefs.mjs' },

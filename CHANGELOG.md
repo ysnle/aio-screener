@@ -1,5 +1,10 @@
 > v60.19 이하 릴리스는 헤딩과 한 줄 요약(주요 항목·인용 P/R id)만 남겼다. 전문은 git 히스토리: `git show d0bbbcae3:CHANGELOG.md`.
 
+## v60.89 (2026-12-06)
+- **Claude 출력 한도 (P2943):** 이전 뒤 첫 갱신에서 시장 해석과 화면 읽기가 출력 한도에서 잘렸다. Claude는 생각 토큰이 max_tokens에 포함되므로 생산자 한도를 답 길이의 몇 배로 올렸다.
+- **Deploy AI proxy 확인 요청 재시도:** 배포 직후 예산 원장 객체가 옛 코드로 새 요청을 거부하는 동안(budget_validation_error) 롤백하지 않고 최대 2분 기다린다. 2026-12-06 수동 배포에서 첫 시도 거부 뒤 통과를 확인했다.
+- R1 7곳 v60.89
+
 ## v60.88 (2026-12-06)
 - **규칙 원장 정리:** 검사 이름이 없던 규칙 380건을 코드에 대어 분류하고(대상 소멸 47, 이미 검사됨 147, 검사 가능 114, 판단 72), 확인된 137건의 본문을 지웠다. 번호는 원칙마다 `본문 삭제 번호(...)` 줄에 남고 `scripts/lib/rule-ids.mjs`가 그 줄을 정의된 번호로 읽는다. RULES.md 225,727 → 203,195 B. 분류표는 `_artifacts/doc-audit-20261206/rules-without-gate-classification.tsv`.
 - **글에서 검사로 옮긴 규칙 5건:** R260 한 런타임 스크립트 안 중복 함수 선언(`ci-structural-check`), R52 외부 스크립트의 integrity·crossorigin(`ci-csp-meta-check`), R168·R47 접두사 속성 짝·자기 참조 변수·인라인 hover(`ci-design-token-ratchet-check`), R15 변동률을 `|| 0`으로 채우는 읽기(`ci-shared-primitive-ratchet-check`의 changeOrZero, 기준 0).
