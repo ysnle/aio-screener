@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-06T22:22:05.831Z",
-  "attemptedAt": "2026-12-06T22:22:05.831Z",
-  "lastSuccessfulAt": "2026-12-06T22:22:05.831Z",
+  "generatedAt": "2026-12-06T22:51:42.014Z",
+  "attemptedAt": "2026-12-06T22:51:42.014Z",
+  "lastSuccessfulAt": "2026-12-06T22:51:42.014Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T22:22:00.461Z",
-  "until": "2026-12-06T22:22:00.461Z",
+  "since": "2026-11-22T22:51:36.031Z",
+  "until": "2026-12-06T22:51:36.031Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -86,38 +86,38 @@
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 1041,
-      "freshCount": 37,
-      "eligibleTextCount": 1012,
+      "freshCount": 36,
+      "eligibleTextCount": 1011,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71096
+      "lastPostId": 71097
     },
     {
       "channel": "bornlupin",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 213,
+      "count": 212,
       "freshCount": 40,
-      "eligibleTextCount": 212,
-      "selectedCount": 123,
+      "eligibleTextCount": 211,
+      "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21454
+      "lastPostId": 21455
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 811,
-      "freshCount": 37,
-      "eligibleTextCount": 808,
+      "count": 815,
+      "freshCount": 38,
+      "eligibleTextCount": 812,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73461
+      "lastPostId": 73465
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,67 +137,69 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2065,
-  "retainedItemCount": 430,
+  "count": 2068,
+  "retainedItemCount": 423,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2065,
-    "eligibleTextCount": 2032,
-    "mediaOnlyCount": 33,
-    "mediaAttachedCount": 803,
-    "photoPostCount": 717,
+    "observedCount": 2068,
+    "eligibleTextCount": 2034,
+    "mediaOnlyCount": 34,
+    "mediaAttachedCount": 805,
+    "photoPostCount": 719,
     "documentPostCount": 2,
-    "imageOnlyCount": 9,
+    "imageOnlyCount": 10,
     "highSignalCount": 382,
-    "broadSignalCount": 883,
-    "selectedRawCount": 369,
-    "selectedEligibleCount": 369,
-    "selectedRawCoveragePct": 18.2,
-    "selectedOfObservedPct": 17.9,
+    "broadSignalCount": 884,
+    "selectedRawCount": 368,
+    "selectedEligibleCount": 368,
+    "selectedRawCoveragePct": 18.1,
+    "selectedOfObservedPct": 17.8,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
     "semi": 615,
-    "market-note": 774,
-    "credit": 82,
+    "equity": 91,
+    "optical": 24,
+    "power": 216,
     "macro": 338,
-    "japan": 55,
+    "media-only": 34,
     "geo": 205,
+    "market-note": 774,
+    "credit": 81,
+    "japan": 55,
     "kr-market": 103,
     "flows": 70,
-    "power": 215,
-    "earnings": 212,
+    "earnings": 211,
     "healthcare": 71,
     "ai-policy": 158,
-    "media-only": 33,
-    "equity": 90,
-    "optical": 23,
     "crypto": 3,
     "insider": 11
   },
   "tickerCounts": {
-    "NVDA": 345,
-    "TSM": 59,
-    "AVGO": 13,
+    "NVDA": 346,
+    "AAPL": 11,
+    "AVGO": 14,
+    "TSM": 60,
+    "C": 1,
+    "BABA": 4,
     "ADBE": 7,
     "GOOG": 49,
-    "000660.KS": 33,
+    "000660.KS": 32,
     "TSLA": 48,
     "AMZN": 54,
     "PANW": 1,
     "CRWD": 1,
     "NET": 3,
-    "AMD": 21,
+    "AMD": 20,
     "MSFT": 25,
-    "MU": 35,
+    "MU": 34,
     "ASX": 2,
     "CRWV": 5,
     "005930.KS": 32,
     "000990.KS": 1,
-    "AAPL": 10,
     "QCOM": 2,
     "MS": 1,
     "SNDK": 7,
@@ -220,7 +222,6 @@
     "SNOW": 1,
     "META": 6,
     "BLK": 2,
-    "BABA": 3,
     "KO": 3,
     "BAC": 1,
     "GS": 2,
@@ -278,8 +279,8 @@
     "Market Notes (774 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
     "Semiconductors/Memory (615 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
     "Macro/Rates (338 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를...",
-    "AI Power/Grid (215 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "Earnings/Corporate (212 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
+    "AI Power/Grid (216 posts in 14-day research window): >>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을 가능성이 커지고 있음. 미국은 11월 19일부터 인도네시아 등 동남아 4개국으로 향하는 첨단 반도체에 사전...",
+    "Earnings/Corporate (211 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
     "Geopolitics (205 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
     "AI Policy/Export Controls (158 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (103 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
@@ -287,13 +288,13 @@
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 345,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 7일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 기준금리가 지나치게 높다며 연준에 대폭적인 금리 인하를 촉구. 현재 미국 경제는 인플레이션이 아닌 디플레이션 상황이라고 주장하며 높은 금리로 주택시장이 침체되고 다른 산업으로도 피해가 확산될 수 있다고 경고. 금리 인하를..."
+      "count": 346,
+      "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신 조직 구축에 나섬. 업계에서는 Apple의 진출이 CPO 시장의 빠른 성장을 촉진할 것으로 예상, Apple..."
     },
     {
       "key": "TSM",
-      "count": 59,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
+      "count": 60,
+      "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신 조직 구축에 나섬. 업계에서는 Apple의 진출이 CPO 시장의 빠른 성장을 촉진할 것으로 예상, Apple..."
     },
     {
       "key": "AMZN",
@@ -312,12 +313,12 @@
     },
     {
       "key": "MU",
-      "count": 35,
+      "count": 34,
       "text": "마이크론( $MU ) UBS 글로벌 테크놀로지·AI 컨퍼런스 (12/1) 메모리 수급 및 가격 전망 메모리 수요는 여전히 강력하며 공급 부족 지속 2027년과 2028년 공급 부족은 2026년보다 더욱 심화될..."
     },
     {
       "key": "000660.KS",
-      "count": 33,
+      "count": 32,
       "text": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND..."
     },
     {
@@ -332,7 +333,7 @@
     },
     {
       "key": "AMD",
-      "count": 21,
+      "count": 20,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 · AI 인프라 • 엔비디아 (NVDA) — 디인포메이션에 따르면 오픈AI가 SB에너지의 미국 오하이오주 남부 데이터센터 단지에서 수 GW..."
     },
     {
@@ -342,8 +343,8 @@
     },
     {
       "key": "AVGO",
-      "count": 13,
-      "text": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
+      "count": 14,
+      "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신 조직 구축에 나섬. 업계에서는 Apple의 진출이 CPO 시장의 빠른 성장을 촉진할 것으로 예상, Apple..."
     }
   ],
   "categories": [
@@ -371,7 +372,7 @@
       "topics": [
         "credit"
       ],
-      "count": 82,
+      "count": 81,
       "focus": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은 사례입니다. 당사의 43억 달러 규모의 인출유예부 기간대출(DDTL)은 투자자들로부터 폭발적인 수요를..."
     },
     {
@@ -389,8 +390,8 @@
       "topics": [
         "optical"
       ],
-      "count": 23,
-      "focus": "No retained full-text sample; 23 observed posts in the 14-day research window."
+      "count": 24,
+      "focus": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신 조직 구축에 나섬. 업계에서는 Apple의 진출이 CPO 시장의 빠른 성장을 촉진할 것으로 예상, Apple..."
     },
     {
       "id": "power",
@@ -398,8 +399,8 @@
       "topics": [
         "power"
       ],
-      "count": 215,
-      "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
+      "count": 216,
+      "focus": ">>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을 가능성이 커지고 있음. 미국은 11월 19일부터 인도네시아 등 동남아 4개국으로 향하는 첨단 반도체에 사전..."
     },
     {
       "id": "ai-policy",
@@ -425,7 +426,7 @@
       "topics": [
         "equity"
       ],
-      "count": 90,
+      "count": 91,
       "focus": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):..."
     },
     {
@@ -443,7 +444,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 212,
+      "count": 211,
       "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는..."
     },
     {
@@ -741,6 +742,50 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/73464",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73464",
+      "datetime": "2026-12-06T22:42:29.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "optical",
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AAPL",
+        "AVGO",
+        "TSM"
+      ],
+      "summary": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
+    },
+    {
+      "id": "HANAchina/73462",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73462",
+      "datetime": "2026-12-06T22:24:51.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "C",
+        "BABA"
+      ],
+      "summary": ">>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을..."
+    },
     {
       "id": "insidertracking/71072",
       "channel": "insidertracking",
@@ -1520,23 +1565,6 @@
       ]
     },
     {
-      "id": "bornlupin/21237",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21237",
-      "datetime": "2026-11-22T22:46:22.000Z",
-      "localDateKst": "2026-11-23",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "베센트 미 재무장관, CBS 인터뷰 1. 엔비디아(NVDA)와 AI 산업 전망 - 엔비디아는 미국의 위대한 기업 중 하나이며, 현재 CFO가 경영을 맡고 있다고 언급. - 엔비디아는 여전히 막대한 수익을...",
-      "tickers": [
-        "NVDA",
-        "AMD"
-      ]
-    },
-    {
       "id": "HANAchina/73356",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73356",
@@ -1683,23 +1711,90 @@
         "CRWV"
       ],
       "summary": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은..."
-    },
-    {
-      "id": "HANAchina/73348",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73348",
-      "datetime": "2026-12-04T05:02:54.000Z",
-      "localDateKst": "2026-12-04",
-      "tags": [
-        "market-note"
-      ],
-      "score": 95,
-      "hasText": true,
-      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한...",
-      "tickers": []
     }
   ],
   "broadItems": [
+    {
+      "id": "bornlupin/21455",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21455",
+      "datetime": "2026-12-06T22:49:52.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "일론 머스크 “결백이 입증됐다(Vindication).” (3일 전만 해도 미국 의회에서는 젠슨 황을 감옥에 보내야 한다는 목소리가 나왔지만, 오늘 미국 법무부 장관은 미국의 대표적인 시사 프로그램에 출연해..."
+    },
+    {
+      "id": "HANAchina/73464",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73464",
+      "datetime": "2026-12-06T22:42:29.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "optical",
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AAPL",
+        "AVGO",
+        "TSM"
+      ],
+      "summary": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
+    },
+    {
+      "id": "HANAchina/73463",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73463",
+      "datetime": "2026-12-06T22:35:40.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>ECB 관계자 물랭: 12월 금리 인상이 “필요할 수 있어” •유럽중앙은행 정책위원이자 프랑스 중앙은행 총재인 에마뉘엘 물랭은 ECB가 12월 회의에서 정책금리를 인상할 필요가 있을 수 있지만, 빠르게..."
+    },
+    {
+      "id": "HANAchina/73462",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73462",
+      "datetime": "2026-12-06T22:24:51.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "C",
+        "BABA"
+      ],
+      "summary": ">>칼럼 : 미중 AI 패권 경쟁의 희생양이 된 동남아 데이터센터 산업 (대만경제일보) •트럼프 행정부가 AI 반도체 수출과 해외 컴퓨팅 자원 임대 규제를 강화하면서 동남아시아 데이터센터 산업이 타격을 받을..."
+    },
     {
       "id": "insidertracking/71096",
       "channel": "insidertracking",
@@ -7140,23 +7235,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73204",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73204",
-      "datetime": "2026-12-02T06:54:59.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 61,
-      "hasText": true,
-      "summary": ">>중국 국산 AI 컴퓨팅의 돌파구: 국산 컴퓨팅·메모리 지속적인 고도화? 연산 능력은 어떻게 돌파구를 맞이할 것인가? •11월 하순, 세 가지 소식이 나왔음. Huawei의 논문 4편이 ISSCC 2027...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21391",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21391",
@@ -7170,45 +7248,6 @@
       "summary": "메타 뮤즈, 이달 韓 상륙 …국내 AI 에이전트 시장 지각변동 예고 메타의 인공지능(AI) 에이전트 서비스 '뮤즈'가 이르면 이달 한국에서 서비스를 시작한다. 몇몇 국내 기업과 서비스 제휴 등을 논의하고 있는...",
       "tickers": [
         "017670.KS"
-      ]
-    },
-    {
-      "id": "HANAchina/73202",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73202",
-      "datetime": "2026-12-02T05:38:13.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi",
-        "optical"
-      ],
-      "score": 60,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "•중국 과창50지수 +3.15%, 상승폭 확대 •GPU, CPO, PCB, MLCC 동반 강세 •CXMT +2%, 컴퓨팅 인프라 매수세 유입",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73201",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73201",
-      "datetime": "2026-12-02T05:02:12.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": ">>젠슨 황의 12시간 마라톤 청문회: Alice Huang과 여러 차례 성관계를 인정했지만 정보 유출은 부인, “기억나지 않는다”를 반복하며 “고의적 외면” 지적 (중국언론) •NVIDIA CEO 젠슨 황은...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
       ]
     },
     {
@@ -8496,29 +8535,6 @@
       },
       "summary": "UBS: 당사는 최근의 강한 월간 상승세에 대해 시장의 다른 시각보다 덜 우려하고 있습니다 최근 고객들과의 논의에 따르면, 헤드라인(전체) 및 근원(Core) CPI가 3개월 연속 시장 예상치(컨센서스)를...",
       "tickers": []
-    },
-    {
-      "id": "bornlupin/21282",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21282",
-      "datetime": "2026-11-25T22:17:19.000Z",
-      "localDateKst": "2026-11-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "일론 머스크가 젠슨 황의 엔비디아(NVIDIA) CEO 복귀를 추진하는 데 핵심적인 역할을 했으며, 젠슨 황의 복귀에 앞서 트럼프 대통령과 대화를 나눴습니다. ​머스크는 또한 엔비디아에서 젠슨 황이 차지하는...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
     }
   ],
   "current24hItems": [
@@ -9598,7 +9614,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 94
+    "event": 96
   },
   "signals": [
     {
@@ -10180,7 +10196,8 @@
       "post": "insidertracking/71093",
       "posts": [
         "insidertracking/71093",
-        "bornlupin/21454"
+        "bornlupin/21454",
+        "HANAchina/73462"
       ]
     },
     {
@@ -10194,7 +10211,36 @@
       "unconfirmed": true,
       "date": "2026-12-07",
       "at": "2026-12-06T21:33:01.000Z",
-      "post": "bornlupin/21454"
+      "post": "bornlupin/21454",
+      "posts": [
+        "bornlupin/21454"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|China|2026-12-07",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": "China",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-07",
+      "at": "2026-12-06T22:24:51.000Z",
+      "post": "HANAchina/73462"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|AAPL|2026-12-07",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": "AAPL",
+      "topic": "inference",
+      "unconfirmed": true,
+      "date": "2026-12-07",
+      "at": "2026-12-06T22:42:29.000Z",
+      "post": "HANAchina/73464"
     },
     {
       "kind": "event",
