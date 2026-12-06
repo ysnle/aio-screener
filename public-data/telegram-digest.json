@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-06T14:21:35.196Z",
-  "attemptedAt": "2026-12-06T14:21:35.196Z",
-  "lastSuccessfulAt": "2026-12-06T14:21:35.196Z",
+  "generatedAt": "2026-12-06T15:21:38.491Z",
+  "attemptedAt": "2026-12-06T15:21:38.491Z",
+  "lastSuccessfulAt": "2026-12-06T15:21:38.491Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T14:21:30.741Z",
-  "until": "2026-12-06T14:21:30.741Z",
+  "since": "2026-11-22T15:21:34.390Z",
+  "until": "2026-12-06T15:21:34.390Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 814,
-      "freshCount": 18,
-      "eligibleTextCount": 811,
+      "count": 815,
+      "freshCount": 37,
+      "eligibleTextCount": 812,
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73456
+      "lastPostId": 73457
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2074,
-  "retainedItemCount": 398,
+  "count": 2075,
+  "retainedItemCount": 412,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2074,
-    "eligibleTextCount": 2036,
+    "observedCount": 2075,
+    "eligibleTextCount": 2037,
     "mediaOnlyCount": 38,
     "mediaAttachedCount": 800,
     "photoPostCount": 717,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
-    "highSignalCount": 378,
-    "broadSignalCount": 881,
+    "highSignalCount": 379,
+    "broadSignalCount": 882,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.1,
@@ -160,7 +160,7 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 613,
+    "semi": 614,
     "kr-market": 102,
     "macro": 337,
     "market-note": 780,
@@ -179,6 +179,7 @@
     "insider": 11
   },
   "tickerCounts": {
+    "NVDA": 344,
     "000660.KS": 33,
     "TSLA": 48,
     "AMZN": 54,
@@ -190,7 +191,6 @@
     "GOOG": 48,
     "MU": 35,
     "TSM": 58,
-    "NVDA": 343,
     "ASX": 2,
     "CRWV": 5,
     "005930.KS": 32,
@@ -276,8 +276,8 @@
   },
   "themes": [
     "Market Notes (780 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
-    "Semiconductors/Memory (613 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
-    "Macro/Rates (337 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표....",
+    "Semiconductors/Memory (614 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
+    "Macro/Rates (337 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년...",
     "AI Power/Grid (215 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
     "Earnings/Corporate (212 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는...",
     "Geopolitics (205 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
@@ -287,7 +287,7 @@
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 343,
+      "count": 344,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     },
     {
@@ -354,7 +354,7 @@
         "macro"
       ],
       "count": 337,
-      "focus": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
+      "focus": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년..."
     },
     {
       "id": "geo",
@@ -380,7 +380,7 @@
       "topics": [
         "semi"
       ],
-      "count": 613,
+      "count": 614,
       "focus": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND..."
     },
     {
@@ -748,12 +748,14 @@
       "datetime": "2026-12-06T04:11:50.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "macro"
+        "macro",
+        "geo",
+        "semi",
+        "equity"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표....",
-      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -767,7 +769,8 @@
         "LULU",
         "AZO",
         "BIDU"
-      ]
+      ],
+      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
     },
     {
       "id": "insidertracking/71036",
@@ -1699,6 +1702,23 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73457",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73457",
+      "datetime": "2026-12-06T14:38:03.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 71,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>미국 법무장관: NVIDIA 또는 젠슨 황의 범죄 혐의를 입증할 증거 없어 •블랜치 법무장관은 법무부가 NVIDIA 또는 젠슨 황이 범죄를 저질렀다는 증거를 확보하지 못했다고 밝힘. 그는 법무부가 “미국..."
+    },
+    {
       "id": "HANAchina/73456",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73456",
@@ -2039,12 +2059,14 @@
       "datetime": "2026-12-06T04:11:50.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "macro"
+        "macro",
+        "geo",
+        "semi",
+        "equity"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표....",
-      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2058,7 +2080,8 @@
         "LULU",
         "AZO",
         "BIDU"
-      ]
+      ],
+      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
     },
     {
       "id": "HANAchina/73435",
@@ -2067,8 +2090,10 @@
       "datetime": "2026-12-06T04:08:59.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "semi"
+        "semi",
+        "equity"
       ],
+      "lead": 1,
       "score": 76,
       "hasText": true,
       "media": {
@@ -2077,11 +2102,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>엔비디아 최상위 GPU 가격 첫 전월비 하락, 수요 붕괴인가? 머스크 “컴퓨팅 시장은 현재 두 개로 분화” •SemiAnalysis, 엔비디아 최상위 칩인 B300과 GB300의 임대 가격이 11월...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>엔비디아 최상위 GPU 가격 첫 전월비 하락, 수요 붕괴인가? 머스크 “컴퓨팅 시장은 현재 두 개로 분화” •SemiAnalysis, 엔비디아 최상위 칩인 B300과 GB300의 임대 가격이 11월..."
     },
     {
       "id": "bornlupin/21446",
@@ -2123,8 +2147,11 @@
       "localDateKst": "2026-12-06",
       "tags": [
         "macro",
-        "kr-market"
+        "kr-market",
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 2,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2133,9 +2160,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>“모든 것이 AI 트레이딩에 달렸다” 골드만삭스, 주식·채권·환율·연준까지 모두 AI의 파생변수 •골드만삭스는 글로벌 자산시장이 하나의 거대한 ‘AI 트레이딩’으로 진화했다고 분석함. 미국 11월 비농업...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>“모든 것이 AI 트레이딩에 달렸다” 골드만삭스, 주식·채권·환율·연준까지 모두 AI의 파생변수 •골드만삭스는 글로벌 자산시장이 하나의 거대한 ‘AI 트레이딩’으로 진화했다고 분석함. 미국 11월 비농업..."
     },
     {
       "id": "bornlupin/21444",
@@ -2230,12 +2256,13 @@
       "datetime": "2026-12-06T00:00:39.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "semi"
+        "semi",
+        "equity",
+        "earnings"
       ],
+      "lead": 1,
       "score": 92,
       "hasText": true,
-      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을...",
-      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2247,7 +2274,8 @@
         "AMZN",
         "TSM",
         "QCOM"
-      ]
+      ],
+      "summary": ">>(상세)AMD·Broadcom·Qualcomm CEO, TSMC에 생산능력 확대 요구… AI 주문 수요 강세 부각 (대만경제일보) •TSMC가 4일 미국 애리조나주 Fab21 P5 신규 공장 착공식을..."
     },
     {
       "id": "HANAchina/73425",
@@ -2256,19 +2284,21 @@
       "datetime": "2026-12-05T23:57:34.000Z",
       "localDateKst": "2026-12-06",
       "tags": [
-        "semi"
+        "semi",
+        "kr-market",
+        "flows"
       ],
+      "lead": 1,
       "score": 80,
       "hasText": true,
-      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이...",
-      "lead": 1,
       "tickers": [
         "AMD",
         "AAPL",
         "AVGO",
         "TSM",
         "QCOM"
-      ]
+      ],
+      "summary": ">>(요약) TSMC 미국 신규 공장 착공, 트럼프 투자 규모 4,000억 달러까지 확대 언급 (대만경제일보) •TSMC 애리조나 공장이 현지시간 4일 착공식을 개최. 웨이저자 TSMC 회장은 피닉스 공장이..."
     },
     {
       "id": "insidertracking/71049",
@@ -7142,23 +7172,6 @@
       ]
     },
     {
-      "id": "HANAchina/73197",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73197",
-      "datetime": "2026-12-02T02:52:33.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 61,
-      "hasText": true,
-      "summary": ">>미 의원 엔비디아 젠슨황 코멘트 •브라이언 마스트(플로리다주 공화당 하원의원·하원 외교위원장) : 황이 CEO로서 직무를 수행하는 과정에서 ‘의도적으로 눈감아주는’ 일이 있었다고 지적. 젠슨 황은...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21387",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21387",
@@ -9540,7 +9553,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 90
+    "event": 91
   },
   "signals": [
     {
@@ -10339,6 +10352,19 @@
       "posts": [
         "HANAchina/73456"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|export|2026-12-06",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": "export",
+      "unconfirmed": true,
+      "date": "2026-12-06",
+      "at": "2026-12-06T14:38:03.000Z",
+      "post": "HANAchina/73457"
     },
     {
       "kind": "event",
