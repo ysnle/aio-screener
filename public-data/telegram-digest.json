@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-06T03:21:52.036Z",
-  "attemptedAt": "2026-12-06T03:21:52.036Z",
-  "lastSuccessfulAt": "2026-12-06T03:21:52.036Z",
+  "generatedAt": "2026-12-06T04:21:42.149Z",
+  "attemptedAt": "2026-12-06T04:21:42.149Z",
+  "lastSuccessfulAt": "2026-12-06T04:21:42.149Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-22T03:21:46.862Z",
-  "until": "2026-12-06T03:21:46.862Z",
+  "since": "2026-11-22T04:21:36.517Z",
+  "until": "2026-12-06T04:21:36.517Z",
   "current24hWindow": {
     "start": "2026-12-04T23:00:00.000Z",
     "end": "2026-12-05T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1046,
-      "freshCount": 40,
-      "eligibleTextCount": 1013,
+      "count": 1043,
+      "freshCount": 20,
+      "eligibleTextCount": 1010,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,26 +98,26 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 214,
+      "count": 216,
       "freshCount": 39,
-      "eligibleTextCount": 213,
+      "eligibleTextCount": 215,
       "selectedCount": 123,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21445
+      "lastPostId": 21447
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 814,
+      "count": 816,
       "freshCount": 39,
-      "eligibleTextCount": 811,
+      "eligibleTextCount": 813,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73434
+      "lastPostId": 73436
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2074,
-  "retainedItemCount": 426,
+  "count": 2075,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2074,
-    "eligibleTextCount": 2037,
+    "observedCount": 2075,
+    "eligibleTextCount": 2038,
     "mediaOnlyCount": 37,
-    "mediaAttachedCount": 791,
-    "photoPostCount": 710,
+    "mediaAttachedCount": 793,
+    "photoPostCount": 712,
     "documentPostCount": 2,
     "imageOnlyCount": 8,
-    "highSignalCount": 372,
-    "broadSignalCount": 879,
+    "highSignalCount": 375,
+    "broadSignalCount": 881,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 18.1,
@@ -160,25 +160,29 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "ai-policy": 153,
-    "market-note": 780,
     "macro": 341,
+    "geo": 205,
+    "semi": 614,
+    "equity": 93,
+    "earnings": 213,
+    "market-note": 780,
+    "ai-policy": 153,
     "kr-market": 103,
-    "earnings": 212,
     "credit": 84,
-    "semi": 612,
     "power": 208,
-    "equity": 91,
     "flows": 72,
-    "geo": 204,
     "japan": 53,
     "media-only": 37,
-    "healthcare": 70,
+    "healthcare": 69,
     "optical": 23,
     "insider": 11,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 349,
+    "MSFT": 24,
+    "GOOG": 47,
+    "AMZN": 50,
     "CRWV": 6,
     "TSM": 57,
     "005930.KS": 32,
@@ -188,10 +192,6 @@
     "AVGO": 12,
     "QCOM": 2,
     "MU": 33,
-    "NVDA": 348,
-    "MSFT": 22,
-    "GOOG": 46,
-    "AMZN": 49,
     "MS": 1,
     "SNDK": 7,
     "285A.T": 6,
@@ -274,34 +274,34 @@
     "APO": 1
   },
   "themes": [
-    "Market Notes (780 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:...",
-    "Semiconductors/Memory (612 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은...",
-    "Macro/Rates (341 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로 발견했다고 발표. 관련 연구 결과를 미국 정부에 즉시 전달하고 긴밀하게 협력 중이라고 밝혀. • 오픈AI와...",
-    "Earnings/Corporate (212 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아...",
+    "Market Notes (780 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
+    "Semiconductors/Memory (614 posts in 14-day research window): >>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은...",
+    "Macro/Rates (341 posts in 14-day research window): >>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년...",
+    "Earnings/Corporate (213 posts in 14-day research window): >>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아...",
     "AI Power/Grid (208 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-    "Geopolitics (204 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
+    "Geopolitics (205 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고...",
     "AI Policy/Export Controls (153 posts in 14-day research window): >>ChatGPT 출시 4주년, 44조달러의 시가총액 증가와 1.3조달러의 청구서 •BofA 보고서에 따르면, ChatGPT 출시 이후 4년간 글로벌 주식시장 시가총액은 44조달러 증가했으며, MSCI 글로벌...",
     "Korea Market (103 posts in 14-day research window): [하나증권 유통/화장품 박종대] 화장품(Overweight): 바닥 잡기 3선(26.11.25) 환율 영향 제거하면 매우 준수한 실적 - 에이피알, 환율 영향 제거시 준수한 실적, 유럽 매출..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 348,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년 1월 1일부터 공식 업무를 시작할 예정이며 후임 유엔 대사는 추후 발표할 계획이라고 밝혀. • 트럼프..."
+      "count": 349,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     },
     {
       "key": "TSM",
       "count": 57,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년 1월 1일부터 공식 업무를 시작할 예정이며 후임 유엔 대사는 추후 발표할 계획이라고 밝혀. • 트럼프..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     },
     {
       "key": "AMZN",
-      "count": 49,
+      "count": 50,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
     },
     {
       "key": "GOOG",
-      "count": 46,
+      "count": 47,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 4일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 테더는 9월 말 기준 미국 단기 국채를 1,228억 달러 보유한 것으로 집계. 이는 해외 중앙은행과 정부의..."
     },
     {
@@ -326,7 +326,7 @@
     },
     {
       "key": "MSFT",
-      "count": 22,
+      "count": 24,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
     },
     {
@@ -353,7 +353,7 @@
         "macro"
       ],
       "count": 341,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로 발견했다고 발표. 관련 연구 결과를 미국 정부에 즉시 전달하고 긴밀하게 협력 중이라고 밝혀. • 오픈AI와..."
+      "focus": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표. 현재 기준금리는 3.75~4.00%이며, 시장에서는 25bp 금리 인상을 폭넓게 예상. 핵심은 2027년..."
     },
     {
       "id": "geo",
@@ -361,7 +361,7 @@
       "topics": [
         "geo"
       ],
-      "count": 204,
+      "count": 205,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 4일 🇺🇸 아메리카 • 트럼프 대통령은 헤그세스 국방장관 교체설을 부인하며 그의 업무 수행에 만족한다고 밝혀. 또한 이란과의 전쟁을 매우 빠르게 끝낼 수 있다고..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 612,
+      "count": 614,
       "focus": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND 플래시 메모리 비트 출하량이 전년비 약 50% 증가했다고 밝힘. 이는 글로벌 6대 업체 중 가장 높은..."
     },
     {
@@ -424,7 +424,7 @@
       "topics": [
         "equity"
       ],
-      "count": 91,
+      "count": 93,
       "focus": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):..."
     },
     {
@@ -442,7 +442,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 212,
+      "count": 213,
       "focus": ">>미국 증시 전망: 필라델피아 반도체지수 6.4% 급락, NVIDIA 젠슨 황 복귀 이후 상승분 반납… 다음 주 Broadcom 실적이 AI 투자심리 시험대 (대만경제일보) •미국 증시 급락 : 다우지수는 396.08포인트 하락했고, S&P500과 나스닥종합지수는 각각 1.5%, 2.4% 하락. 필라델피아..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 70,
+      "count": 69,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Ascendis Pharma · AtriCure · Bausch Health..."
     },
     {
@@ -461,7 +461,7 @@
         "japan"
       ],
       "count": 53,
-      "focus": "일본 스시자로 원정 구매와 관련한 12월 최신 상황을 영상으로 정리했습니다."
+      "focus": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
     },
     {
       "id": "flows",
@@ -488,7 +488,7 @@
         "market-note"
       ],
       "count": 780,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 5일 (토요일) 1. 미국 증시 마감 현황 다우 30: 50,760.79 (-0.77%) S&P 500: 7,297.07 (-1.47%) 나스닥:..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     }
   ],
   "pageMap": {
@@ -741,6 +741,37 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "HANAchina/73436",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73436",
+      "datetime": "2026-12-06T04:11:50.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "TSLA",
+        "AVGO",
+        "TSM",
+        "ADBE",
+        "COST",
+        "SNPS",
+        "CIEN",
+        "LULU",
+        "AZO",
+        "BIDU"
+      ],
+      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
+    },
+    {
       "id": "insidertracking/71036",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71036",
@@ -764,18 +795,15 @@
       "datetime": "2026-12-05T09:35:18.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
+      ]
     },
     {
       "id": "HANAchina/73399",
@@ -1679,33 +1707,82 @@
       "hasText": true,
       "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 ‘보릿고개’ 넘기기 : 재정-반내권, 6대 네트워크, 화웨이 자료: • 중국이 직면한...",
       "tickers": []
-    },
-    {
-      "id": "bornlupin/21326",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21326",
-      "datetime": "2026-11-28T02:55:08.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "semi"
-      ],
-      "score": 95,
-      "hasText": true,
-      "summary": "Situational Awareness 2026년 3분기 투자자 서한 (레오폴드 아셴브레너 ) – 메모리 관련 1. SK하이닉스 - 강화학습(RL) 시대의 엔비디아 SALP는 2025년 1월 첫 투자자...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "MU",
-        "005930.KS",
-        "000660.KS"
-      ],
-      "relatedTickers": [
-        "AVGO",
-        "AMZN"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73436",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73436",
+      "datetime": "2026-12-06T04:11:50.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "listTickers": [
+        "NVDA",
+        "TSLA",
+        "AVGO",
+        "TSM",
+        "ADBE",
+        "COST",
+        "SNPS",
+        "CIEN",
+        "LULU",
+        "AZO",
+        "BIDU"
+      ],
+      "summary": ">>주간 글로벌 이벤트 - FOMC 금리 결정·미국 정부 셧다운 시한·중국 CPI 및 수출입 지표 주목 •미국 통화정책 : 12월 10일 오전 3시(한국시간) 미국 연준(Fed) 금리 결정 및 경제전망 발표...."
+    },
+    {
+      "id": "HANAchina/73435",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73435",
+      "datetime": "2026-12-06T04:08:59.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "semi",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 76,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>엔비디아 최상위 GPU 가격 첫 전월비 하락, 수요 붕괴인가? 머스크 “컴퓨팅 시장은 현재 두 개로 분화” •SemiAnalysis, 엔비디아 최상위 칩인 B300과 GB300의 임대 가격이 11월..."
+    },
+    {
+      "id": "bornlupin/21446",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21446",
+      "datetime": "2026-12-06T03:50:19.000Z",
+      "localDateKst": "2026-12-06",
+      "tags": [
+        "market-note"
+      ],
+      "score": 72,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "GOOG",
+        "AMZN"
+      ],
+      "summary": "마이크로소프트 커머셜 비즈니스 CEO 저드슨 알토프(Judson Althoff) 지난 일주일 동안 고객들과의 대화에서 암호학이 지속적으로 주요 화두가 된 것은 놀라운 일이 아닙니다. 양자컴퓨팅과 AI는 우리의..."
+    },
     {
       "id": "insidertracking/71052",
       "channel": "insidertracking",
@@ -2001,16 +2078,16 @@
       "datetime": "2026-12-05T13:05:09.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함....",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함...."
+      ]
     },
     {
       "id": "insidertracking/71031",
@@ -2019,16 +2096,16 @@
       "datetime": "2026-12-05T13:05:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "MU"
-      ],
-      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는..."
+      ]
     },
     {
       "id": "insidertracking/71027",
@@ -2040,13 +2117,13 @@
         "semi",
         "power"
       ],
-      "lead": 2,
       "score": 59,
       "hasText": true,
+      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상..."
+      ]
     },
     {
       "id": "HANAchina/73413",
@@ -2146,12 +2223,12 @@
       "datetime": "2026-12-05T11:28:13.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "power"
+        "market-note"
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드..."
+      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71022",
@@ -2160,8 +2237,7 @@
       "datetime": "2026-12-05T11:09:30.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
-        "power"
+        "market-note"
       ],
       "score": 65,
       "hasText": true,
@@ -2171,8 +2247,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지..."
+      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21439",
@@ -2257,10 +2333,9 @@
       "datetime": "2026-12-05T10:04:53.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
+        "japan",
         "kr-market",
-        "flows",
-        "healthcare"
+        "flows"
       ],
       "score": 60,
       "hasText": true,
@@ -2270,8 +2345,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
+      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/73403",
@@ -2297,18 +2373,15 @@
       "datetime": "2026-12-05T09:35:18.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
+      ]
     },
     {
       "id": "HANAchina/73402",
@@ -2351,7 +2424,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2360,10 +2432,11 @@
         "videoCount": 1,
         "documents": []
       },
+      "summary": "트럼프: “엔비디아는 젠슨 황이 전부다. 모든 것이 그에게 달려 있다. 그가 없다면 엔비디아는 존재하지 않을 것이라고 생각한다.” “젠슨 황이 없다면 엔비디아는 몇 년 안에 사라질 수도 있다.”",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프: “엔비디아는 젠슨 황이 전부다. 모든 것이 그에게 달려 있다. 그가 없다면 엔비디아는 존재하지 않을 것이라고 생각한다.” “젠슨 황이 없다면 엔비디아는 몇 년 안에 사라질 수도 있다.”"
+      ]
     },
     {
       "id": "HANAchina/73399",
@@ -2530,8 +2603,8 @@
       ],
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주..."
+      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73393",
@@ -2544,6 +2617,7 @@
       ],
       "score": 67,
       "hasText": true,
+      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -2552,8 +2626,7 @@
         "AVGO",
         "TSM",
         "QCOM"
-      ],
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의..."
+      ]
     },
     {
       "id": "bornlupin/21434",
@@ -5357,17 +5430,15 @@
       "datetime": "2026-12-03T03:02:03.000Z",
       "localDateKst": "2026-12-03",
       "tags": [
-        "earnings",
         "semi",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 2,
       "score": 66,
       "hasText": true,
+      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아, 중국 기업들로부터 RTX Pro 5500 1,000만 개 이상 주문 확보…660억 달러 매출 잠재력 - The Information • 바이트댄스를 비롯한 중국 AI 기업들은 엔비디아의 데스크톱용..."
+      ]
     },
     {
       "id": "bornlupin/21405",
@@ -7107,34 +7178,6 @@
       ]
     },
     {
-      "id": "HANAchina/73171",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73171",
-      "datetime": "2026-12-01T23:08:57.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": "• 대만 입법원 재정위원회가 2000년 제정 이후 5,000억 대만달러로 고정되어 온 국안기금의 증액안을 심의할 예정. 민진당은 1조 대만달러로 늘리고 차입 한도 제한을 없애는 안을, 국민당은 2조...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73167",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73167",
-      "datetime": "2026-12-01T22:37:56.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "market-note"
-      ],
-      "score": 64,
-      "hasText": true,
-      "summary": ">>Token 가격 급락으로 신형 클라우드 서비스 업체 계속 압박 •Token 가격이 6월부터 급락하면서 신형 클라우드 서비스 업체들이 지속적으로 압박을 받고 있음. 데이터에 따르면 CoreWeave의 5년물...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21373",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21373",
@@ -8449,22 +8492,6 @@
       "tickers": [
         "MU"
       ]
-    },
-    {
-      "id": "bornlupin/21274",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21274",
-      "datetime": "2026-11-24T23:58:57.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "Ambarella CEO 이전에도 경고했던 전례 없는 메모리 가격 상승과 공급 부족이 한층 심화 고객사들이 메모리를 확보하지 못해 컨슈머 IoT 중심으로 주문 취소(cancellations)와 납기...",
-      "tickers": [
-        "AMBA"
-      ]
     }
   ],
   "current24hItems": [
@@ -8507,16 +8534,16 @@
       "datetime": "2026-12-05T13:05:09.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함....",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "다우존스 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 -0.03% 시스코 시스템즈, IBM, 캐터필러가 주간 상승률 상위권을 기록한 반면, 소프트웨어 관련주가 하락률 상위권에 다수 포함...."
+      ]
     },
     {
       "id": "insidertracking/71031",
@@ -8525,16 +8552,16 @@
       "datetime": "2026-12-05T13:05:08.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "MU"
-      ],
-      "summary": "나스닥 100 주간 상승·하락 상위 종목 (11월 30일~12월 4일) | 지수 +0.63% 포티넷, 팔로알토 네트웍스, 크라우드스트라이크가 주간 상승률 상위권을 기록한 반면, 스트래티지, 덱스컴, 코파트는..."
+      ]
     },
     {
       "id": "insidertracking/71027",
@@ -8546,13 +8573,13 @@
         "semi",
         "power"
       ],
-      "lead": 2,
       "score": 59,
       "hasText": true,
+      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론이 수익성이 높은 AI 데이터센터용 스토리지 사업에 집중하기 위해 스마트폰용 낸드(NAND) 시장에서 사실상 철수. • 산제이 메흐로트라 CEO는 마이크론이 스마트폰용 낸드 스토리지 칩 생산에서 사실상..."
+      ]
     },
     {
       "id": "HANAchina/73413",
@@ -8652,12 +8679,12 @@
       "datetime": "2026-12-05T11:28:13.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "power"
+        "market-note"
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드..."
+      "summary": "영국 정부가 대규모 양자컴퓨팅 기술 개발을 위한 프로큐어(ProQure) 프로그램을 통해 리게티, 아이온큐, IQM 퀀텀 컴퓨터스에 총 3,540만 파운드 규모의 계약을 발주. 리게티는 최대 850만 파운드...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71022",
@@ -8666,8 +8693,7 @@
       "datetime": "2026-12-05T11:09:30.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
-        "power"
+        "market-note"
       ],
       "score": 65,
       "hasText": true,
@@ -8677,8 +8703,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지..."
+      "summary": "코인셰어즈의 2027 전망: 비트코인은 6만~9만 달러 박스권 Source / Source 크립토 운용사 코인셰어즈가 2027 전망을 공개. 부제는 '채택에서 수익으로' . 이제 누가 실제로 돈을 버는지...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21439",
@@ -8763,10 +8789,9 @@
       "datetime": "2026-12-05T10:04:53.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
+        "japan",
         "kr-market",
-        "flows",
-        "healthcare"
+        "flows"
       ],
       "score": 60,
       "hasText": true,
@@ -8776,8 +8801,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,..."
+      "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/73403",
@@ -8803,18 +8829,15 @@
       "datetime": "2026-12-05T09:35:18.000Z",
       "localDateKst": "2026-12-05",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
+      ]
     },
     {
       "id": "HANAchina/73402",
@@ -8857,7 +8880,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8866,10 +8888,11 @@
         "videoCount": 1,
         "documents": []
       },
+      "summary": "트럼프: “엔비디아는 젠슨 황이 전부다. 모든 것이 그에게 달려 있다. 그가 없다면 엔비디아는 존재하지 않을 것이라고 생각한다.” “젠슨 황이 없다면 엔비디아는 몇 년 안에 사라질 수도 있다.”",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프: “엔비디아는 젠슨 황이 전부다. 모든 것이 그에게 달려 있다. 그가 없다면 엔비디아는 존재하지 않을 것이라고 생각한다.” “젠슨 황이 없다면 엔비디아는 몇 년 안에 사라질 수도 있다.”"
+      ]
     },
     {
       "id": "HANAchina/73399",
@@ -9036,8 +9059,8 @@
       ],
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주..."
+      "summary": ">>AI 개발 속도 조절 촉구! 빌 게이츠 경고: 향후 몇 년간 매주 대형 사이버 공격 발생할 수도 •빌 게이츠는 사이버 및 생물학 분야의 AI 모델이 이미 위험 임계점을 넘어섰으며, 향후 몇 년간 거의 매주...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73393",
@@ -9050,6 +9073,7 @@
       ],
       "score": 67,
       "hasText": true,
+      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -9058,8 +9082,7 @@
         "AVGO",
         "TSM",
         "QCOM"
-      ],
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의..."
+      ]
     },
     {
       "id": "bornlupin/21434",
@@ -9564,7 +9587,7 @@
     "pt": 27,
     "earnings": 12,
     "macro": 2,
-    "event": 81
+    "event": 84
   },
   "signals": [
     {
@@ -10213,7 +10236,50 @@
       "unconfirmed": true,
       "date": "2026-12-06",
       "at": "2026-12-06T02:52:49.000Z",
-      "post": "insidertracking/71052"
+      "post": "insidertracking/71052",
+      "posts": [
+        "insidertracking/71052",
+        "HANAchina/73436"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MSFT|statement|GOOG|2026-12-06",
+      "ticker": "MSFT",
+      "event": "statement",
+      "counterparty": "GOOG",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-06",
+      "at": "2026-12-06T03:50:19.000Z",
+      "post": "bornlupin/21446"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|SPCX|2026-12-06",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "SPCX",
+      "topic": "ai-chip",
+      "unconfirmed": false,
+      "date": "2026-12-06",
+      "at": "2026-12-06T04:08:59.000Z",
+      "post": "HANAchina/73435"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSLA|capital|AVGO|2026-12-06",
+      "ticker": "TSLA",
+      "event": "capital",
+      "counterparty": "AVGO",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-06",
+      "at": "2026-12-06T04:11:50.000Z",
+      "post": "HANAchina/73436"
     },
     {
       "kind": "event",
