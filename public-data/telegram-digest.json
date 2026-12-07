@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-07T13:29:44.568Z",
-  "attemptedAt": "2026-12-07T13:29:44.568Z",
-  "lastSuccessfulAt": "2026-12-07T13:29:44.568Z",
+  "generatedAt": "2026-12-07T13:51:43.483Z",
+  "attemptedAt": "2026-12-07T13:51:43.483Z",
+  "lastSuccessfulAt": "2026-12-07T13:51:43.483Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-23T13:29:39.349Z",
-  "until": "2026-12-07T13:29:39.349Z",
+  "since": "2026-11-23T13:51:38.256Z",
+  "until": "2026-12-07T13:51:38.256Z",
   "current24hWindow": {
     "start": "2026-12-05T23:00:00.000Z",
     "end": "2026-12-06T23:00:00.000Z",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 829,
-      "freshCount": 38,
-      "eligibleTextCount": 826,
+      "count": 830,
+      "freshCount": 39,
+      "eligibleTextCount": 827,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73537
+      "lastPostId": 73538
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2104,
-  "retainedItemCount": 399,
+  "count": 2105,
+  "retainedItemCount": 400,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2104,
-    "eligibleTextCount": 2071,
+    "observedCount": 2105,
+    "eligibleTextCount": 2072,
     "mediaOnlyCount": 33,
     "mediaAttachedCount": 797,
     "photoPostCount": 709,
     "documentPostCount": 2,
     "imageOnlyCount": 10,
-    "highSignalCount": 399,
-    "broadSignalCount": 916,
+    "highSignalCount": 400,
+    "broadSignalCount": 917,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 17.8,
@@ -160,9 +160,10 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "credit": 84,
+    "earnings": 222,
     "macro": 348,
     "market-note": 786,
-    "earnings": 221,
     "semi": 627,
     "flows": 64,
     "kr-market": 100,
@@ -171,7 +172,6 @@
     "ai-policy": 164,
     "equity": 95,
     "geo": 206,
-    "credit": 83,
     "healthcare": 73,
     "japan": 61,
     "media-only": 33,
@@ -179,6 +179,7 @@
     "insider": 9
   },
   "tickerCounts": {
+    "CRWV": 7,
     "NVDA": 347,
     "000660.KS": 33,
     "AVGO": 14,
@@ -192,7 +193,6 @@
     "MU": 37,
     "MSFT": 26,
     "META": 7,
-    "CRWV": 6,
     "NBIS": 1,
     "TSM": 58,
     "AAPL": 11,
@@ -288,7 +288,7 @@
     "Semiconductors/Memory (627 posts in 14-day research window): 번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석....",
     "Macro/Rates (348 posts in 14-day research window): 미국 기업 애널리스트 평가 정리 (12월 7일) 반도체 · AI 인프라 마이크론 테크놀로지 (MU) — 번스타인 • 투자의견: 아웃퍼폼 → 시장수익률 하향 • 목표주가: $1,300 → $760 하향 • 현재 주가: $703.96 • 상승 여력: +8.0% • 중국 클라우드 기업의 메모리 주문 감소와 현물가격...",
     "AI Power/Grid (223 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드 업체들이 데이터센터 자금 조달, 인허가 및 건설 과정에서 어려움을 겪으면서 2030년까지 자본지출 전망이...",
-    "Earnings/Corporate (221 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS...",
+    "Earnings/Corporate (222 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS...",
     "Geopolitics (206 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (164 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (100 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
@@ -380,7 +380,7 @@
       "topics": [
         "credit"
       ],
-      "count": 83,
+      "count": 84,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 인텔 (INTC) — SK하이닉스와 미국 오하이오주에 DRAM 반도체 생산시설 건설을 추진 중인 것으로 전해짐. 트럼프 대통령은 미국 내 생산시설을 건설하지 않는 기업에 최대 300%의 관세 부과 가능성을 언급. AI · 클라우드 · 소프트웨어 •..."
     },
     {
@@ -452,7 +452,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 221,
+      "count": 222,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS..."
     },
     {
@@ -1733,6 +1733,23 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73538",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73538",
+      "datetime": "2026-12-07T13:45:51.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "credit",
+        "earnings"
+      ],
+      "score": 66,
+      "hasText": true,
+      "tickers": [
+        "CRWV"
+      ],
+      "summary": ">>CoreWeave, Jane Street로부터 30억 달러 추가 투자 유치…내년 말까지 수주 잔고 이행 자금 확보 •Jane Street Group이 AI 클라우드 서비스 업체 CoreWeave에 30억..."
+    },
     {
       "id": "bornlupin/21475",
       "channel": "bornlupin",
@@ -6937,26 +6954,6 @@
       "score": 57,
       "hasText": true,
       "summary": "비트코인 급락이유 비트코인이 순식간에 5만 7천 달러선까지 깨지면서 30분 만에 1억 달러(약 1,400억 원) 롱 포지션이 강제 청산됐음 1시간 동안 터진 전체 청산액 2억 2천만 달러 중 98%가 상승...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73287",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73287",
-      "datetime": "2026-12-03T08:39:24.000Z",
-      "localDateKst": "2026-12-03",
-      "tags": [
-        "market-note"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>주가수익비율 30% 하락 후, 소시에테제네랄 “미국 증시의 사상 최대 밸류에이션 조정 마무리 단계” •소시에테제네랄은 가을철 12% 조정 자체는 이례적이지 않지만, PER이 23.5배에서 16.5배로...",
       "tickers": []
     },
     {
