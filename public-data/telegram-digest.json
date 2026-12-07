@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-07T09:22:01.067Z",
-  "attemptedAt": "2026-12-07T09:22:01.067Z",
-  "lastSuccessfulAt": "2026-12-07T09:22:01.067Z",
+  "generatedAt": "2026-12-07T09:52:15.078Z",
+  "attemptedAt": "2026-12-07T09:52:15.078Z",
+  "lastSuccessfulAt": "2026-12-07T09:52:15.078Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-23T09:21:55.914Z",
-  "until": "2026-12-07T09:21:55.914Z",
+  "since": "2026-11-23T09:52:11.142Z",
+  "until": "2026-12-07T09:52:11.142Z",
   "current24hWindow": {
     "start": "2026-12-05T23:00:00.000Z",
     "end": "2026-12-06T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1045,
+      "count": 1046,
       "freshCount": 40,
-      "eligibleTextCount": 1016,
+      "eligibleTextCount": 1017,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71137
+      "lastPostId": 71138
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 222,
+      "count": 221,
       "freshCount": 20,
-      "eligibleTextCount": 221,
+      "eligibleTextCount": 220,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 817,
-      "freshCount": 20,
-      "eligibleTextCount": 814,
+      "count": 819,
+      "freshCount": 38,
+      "eligibleTextCount": 816,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73517
+      "lastPostId": 73519
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2084,
-  "retainedItemCount": 407,
+  "count": 2086,
+  "retainedItemCount": 421,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2084,
-    "eligibleTextCount": 2051,
+    "observedCount": 2086,
+    "eligibleTextCount": 2053,
     "mediaOnlyCount": 33,
     "mediaAttachedCount": 795,
     "photoPostCount": 707,
     "documentPostCount": 2,
     "imageOnlyCount": 10,
-    "highSignalCount": 392,
-    "broadSignalCount": 901,
+    "highSignalCount": 394,
+    "broadSignalCount": 903,
     "selectedRawCount": 371,
     "selectedEligibleCount": 371,
     "selectedRawCoveragePct": 18.1,
@@ -160,18 +160,18 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 776,
     "semi": 620,
+    "macro": 342,
+    "power": 221,
+    "ai-policy": 164,
+    "equity": 91,
     "kr-market": 99,
-    "market-note": 775,
     "flows": 63,
-    "macro": 341,
     "japan": 60,
     "earnings": 223,
     "optical": 25,
     "geo": 206,
-    "power": 220,
-    "ai-policy": 163,
-    "equity": 90,
     "credit": 83,
     "healthcare": 74,
     "media-only": 33,
@@ -179,11 +179,16 @@
     "insider": 10
   },
   "tickerCounts": {
-    "MU": 36,
+    "MU": 37,
+    "005930.KS": 33,
+    "000660.KS": 32,
+    "MSFT": 26,
+    "META": 7,
+    "AMZN": 58,
+    "CRWV": 6,
+    "NBIS": 1,
     "NVDA": 346,
-    "TSM": 61,
-    "005930.KS": 32,
-    "META": 6,
+    "TSM": 60,
     "AAPL": 12,
     "GOOG": 52,
     "ADBE": 8,
@@ -195,10 +200,7 @@
     "AMAT": 2,
     "373220.KS": 2,
     "TSLA": 47,
-    "AMZN": 57,
-    "000660.KS": 31,
     "SMCI": 2,
-    "MSFT": 25,
     "ORCL": 5,
     "ACMR": 1,
     "BE": 16,
@@ -212,7 +214,6 @@
     "CRWD": 1,
     "NET": 3,
     "ASX": 2,
-    "CRWV": 5,
     "000990.KS": 1,
     "QCOM": 2,
     "MS": 1,
@@ -283,13 +284,13 @@
     "APLD": 1
   },
   "themes": [
-    "Market Notes (775 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
-    "Semiconductors/Memory (620 posts in 14-day research window): 삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라 최대 병목으로 꼽히는 메모리 공급 부족이 여전한 것으로 확인됐다. 일부 AI 성장 둔화 우려에도 반도체 산업...",
-    "Macro/Rates (341 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 7일 (월요일) 1. 미국 증시 선물 현황 • 다우: 50,587.00 (-0.34%) • S&P500: 7,274.40 (-0.31%) • 나스닥100: 26,772.10 (-0.46%) • 러셀2000: 2,759.60 (-0.48%) • VIX:...",
+    "Market Notes (776 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년...",
+    "Semiconductors/Memory (620 posts in 14-day research window): 번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석....",
+    "Macro/Rates (342 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 7일 (월요일) 1. 미국 증시 선물 현황 • 다우: 50,587.00 (-0.34%) • S&P500: 7,274.40 (-0.31%) • 나스닥100: 26,772.10 (-0.46%) • 러셀2000: 2,759.60 (-0.48%) • VIX:...",
     "Earnings/Corporate (223 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS...",
-    "AI Power/Grid (220 posts in 14-day research window): 델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
+    "AI Power/Grid (221 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드 업체들이 데이터센터 자금 조달, 인허가 및 건설 과정에서 어려움을 겪으면서 2030년까지 자본지출 전망이...",
     "Geopolitics (206 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
-    "AI Policy/Export Controls (163 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
+    "AI Policy/Export Controls (164 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (99 posts in 14-day research window): >>한국 코스피, 11월 저점 대비 20% 상승…AI 불안 완화와 외국인 복귀 (중국언론) •한국 코스피지수는 장중 2.4% 상승했으며, 11월 25일 저점 대비 누적 상승률은 20%를 상회. 상승세가..."
   ],
   "catalysts": [
@@ -300,13 +301,13 @@
     },
     {
       "key": "TSM",
-      "count": 61,
+      "count": 60,
       "text": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상 (노무라증권): 최신 산업 조사 결과, TSMC는 고객사들과 2027년 중반 발효를 목표로 두 번째 파운드리 가격 인상..."
     },
     {
       "key": "AMZN",
-      "count": 57,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
+      "count": 58,
+      "text": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드 업체들이 데이터센터 자금 조달, 인허가 및 건설 과정에서 어려움을 겪으면서 2030년까지 자본지출 전망이..."
     },
     {
       "key": "GOOG",
@@ -320,23 +321,23 @@
     },
     {
       "key": "MU",
-      "count": 36,
-      "text": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS..."
+      "count": 37,
+      "text": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석...."
     },
     {
       "key": "005930.KS",
-      "count": 32,
-      "text": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라 최대 병목으로 꼽히는 메모리 공급 부족이 여전한 것으로 확인됐다. 일부 AI 성장 둔화 우려에도 반도체 산업..."
+      "count": 33,
+      "text": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석...."
     },
     {
       "key": "000660.KS",
-      "count": 31,
-      "text": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS..."
+      "count": 32,
+      "text": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석...."
     },
     {
       "key": "MSFT",
-      "count": 25,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 3일 > 오후 2시~오후 9시 30분 기준 🇺🇸 아메리카 • 미국 NSA·CISA 등 사이버보안 기관은 최근 AI 발전에 따른 암호기술 보안 위험을 경고하며..."
+      "count": 26,
+      "text": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드 업체들이 데이터센터 자금 조달, 인허가 및 건설 과정에서 어려움을 겪으면서 2030년까지 자본지출 전망이..."
     },
     {
       "key": "AMD",
@@ -361,7 +362,7 @@
       "topics": [
         "macro"
       ],
-      "count": 341,
+      "count": 342,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 7일 (월요일) 1. 미국 증시 선물 현황 • 다우: 50,587.00 (-0.34%) • S&P500: 7,274.40 (-0.31%) • 나스닥100: 26,772.10 (-0.46%) • 러셀2000: 2,759.60 (-0.48%) • VIX:..."
     },
     {
@@ -389,7 +390,7 @@
         "semi"
       ],
       "count": 620,
-      "focus": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라 최대 병목으로 꼽히는 메모리 공급 부족이 여전한 것으로 확인됐다. 일부 AI 성장 둔화 우려에도 반도체 산업..."
+      "focus": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로, 지금까지는 이러한 사업 구조가 긍정적으로 작용했으나 향후에는 오히려 불리하게 작용할 수 있다고 분석...."
     },
     {
       "id": "optical",
@@ -406,8 +407,8 @@
       "topics": [
         "power"
       ],
-      "count": 220,
-      "focus": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는..."
+      "count": 221,
+      "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드 업체들이 데이터센터 자금 조달, 인허가 및 건설 과정에서 어려움을 겪으면서 2030년까지 자본지출 전망이..."
     },
     {
       "id": "ai-policy",
@@ -415,7 +416,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 163,
+      "count": 164,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
@@ -433,7 +434,7 @@
       "topics": [
         "equity"
       ],
-      "count": 90,
+      "count": 91,
       "focus": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):..."
     },
     {
@@ -496,7 +497,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 775,
+      "count": 776,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 5일 > 오전 8시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 마이클 왈츠 유엔 주재 미국 대사를 신임 백악관 대변인으로 임명한다고 발표. 2027년..."
     }
   ],
@@ -749,6 +750,49 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/71138",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71138",
+      "datetime": "2026-12-07T09:42:53.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "semi",
+        "macro"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MU",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로,..."
+    },
+    {
+      "id": "HANAchina/73518",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73518",
+      "datetime": "2026-12-07T09:41:48.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "ai-policy",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "META",
+        "AMZN",
+        "CRWV",
+        "NBIS"
+      ],
+      "summary": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
+    },
     {
       "id": "bornlupin/21471",
       "channel": "bornlupin",
@@ -1401,23 +1445,6 @@
       ]
     },
     {
-      "id": "insidertracking/70765",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70765",
-      "datetime": "2026-12-02T11:10:34.000Z",
-      "localDateKst": "2026-12-02",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 2일 > 오후 2시~오후 8시 기준 🇺🇸 아메리카 • 엔비디아 젠슨 황 CEO는 미국 하원의 비공개 의회 증언에서 자사 AI 반도체 일부가 중국으로 우회 유입된...",
-      "tickers": [
-        "NVDA",
-        "GFI"
-      ]
-    },
-    {
       "id": "HANAchina/73209",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73209",
@@ -1701,28 +1728,66 @@
         "MRVL",
         "CRM"
       ]
+    }
+  ],
+  "broadItems": [
+    {
+      "id": "HANAchina/73519",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73519",
+      "datetime": "2026-12-07T09:47:47.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "market-note"
+      ],
+      "score": 50,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>65세 이상 고령층이 자동차 구매의 주력층으로 부상! BofA: 고령화가 Robotaxi의 차세대 성장 동력이 될 것 •BofA 데이터에 따르면 65세 이상 소비자가 미국 신차 구매량의 27%를 차지하고..."
     },
     {
-      "id": "HANAchina/73502",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73502",
-      "datetime": "2026-12-07T03:36:21.000Z",
+      "id": "insidertracking/71138",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71138",
+      "datetime": "2026-12-07T09:42:53.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
         "semi",
-        "kr-market"
+        "macro"
       ],
-      "score": 97,
+      "lead": 1,
+      "score": 100,
       "hasText": true,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
       ],
-      "summary": ">>CXMT, HBM3E 양산 시작…초기 수율 40% (대만공상시보) •모건스탠리에 따르면 CXMT는 11월부터 HBM3E 양산을 시작했으며, 초기 수율은 약 40%로 시장 예상치인 2030%를 웃돌았음...."
-    }
-  ],
-  "broadItems": [
+      "summary": "번스타인이 마이크론의 투자의견을 시장수익률(Market Perform)로 하향 조정하고, 목표주가를 기존 1,300달러에서 760달러로 대폭 하향. 마이크론은 경쟁사 대비 범용 D램 의존도가 높은 구조로,..."
+    },
+    {
+      "id": "HANAchina/73518",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73518",
+      "datetime": "2026-12-07T09:41:48.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "ai-policy",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "META",
+        "AMZN",
+        "CRWV",
+        "NBIS"
+      ],
+      "summary": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
+    },
     {
       "id": "HANAchina/73517",
       "channel": "HANAchina",
@@ -2264,13 +2329,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 61,
       "hasText": true,
-      "summary": ">>6개 장비업체 수주가 끝없이 증가, 중국 반도체 산업은 메모리로 빠르게 전환 중인가? (중국언론) •지난 몇 년간 중국 반도체 장비 산업의 성장 스토리는 국산화 대체. 해외 장비 공급이 제한되면서 중국 내...",
-      "lead": 1,
       "tickers": [
         "ACMR"
-      ]
+      ],
+      "summary": ">>6개 장비업체 수주가 끝없이 증가, 중국 반도체 산업은 메모리로 빠르게 전환 중인가? (중국언론) •지난 몇 년간 중국 반도체 장비 산업의 성장 스토리는 국산화 대체. 해외 장비 공급이 제한되면서 중국 내..."
     },
     {
       "id": "HANAchina/73488",
@@ -2281,13 +2346,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": ">>트럼프 직설적 발언: “엔비디아는 전적으로 젠슨 황에게 달려 있으며, 그가 없으면 버티기 어려울 것” (중국언론) •트럼프는 엔비디아의 모든 것이 젠슨 황과 떼려야 뗄 수 없다고 직설. “칩은 세계에서...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>트럼프 직설적 발언: “엔비디아는 전적으로 젠슨 황에게 달려 있으며, 그가 없으면 버티기 어려울 것” (중국언론) •트럼프는 엔비디아의 모든 것이 젠슨 황과 떼려야 뗄 수 없다고 직설. “칩은 세계에서..."
     },
     {
       "id": "insidertracking/71112",
@@ -2316,14 +2381,14 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>삼성전자·SK하이닉스, 범용 DRAM 패키지 기판 구매가격 추가 인상 (중국언론 인용) •한국 양대 메모리 업체가 올해 상반기에 이어 최근 범용 DRAM 패키지 기판 구매가격을 추가 인상하기 시작. 업계...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": ">>삼성전자·SK하이닉스, 범용 DRAM 패키지 기판 구매가격 추가 인상 (중국언론 인용) •한국 양대 메모리 업체가 올해 상반기에 이어 최근 범용 DRAM 패키지 기판 구매가격을 추가 인상하기 시작. 업계..."
     },
     {
       "id": "HANAchina/73485",
@@ -2332,15 +2397,16 @@
       "datetime": "2026-12-07T01:53:51.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "earnings",
         "ai-policy",
+        "credit",
+        "earnings",
         "japan"
       ],
+      "lead": 1,
       "score": 92,
       "hasText": true,
-      "summary": ">>OpenAI 여파로 소프트뱅크 신용위험, 2009년 이후 최고치 기록 •OpenAI의 매출 성장세 둔화로 일본 기술투자 대기업 소프트뱅크 그룹이 인공지능 분야에 투입한 막대한 투자금을 회수할 수 있을지에...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>OpenAI 여파로 소프트뱅크 신용위험, 2009년 이후 최고치 기록 •OpenAI의 매출 성장세 둔화로 일본 기술투자 대기업 소프트뱅크 그룹이 인공지능 분야에 투입한 막대한 투자금을 회수할 수 있을지에..."
     },
     {
       "id": "insidertracking/71108",
@@ -6801,21 +6867,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73268",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73268",
-      "datetime": "2026-12-03T03:45:45.000Z",
-      "localDateKst": "2026-12-03",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "•중국 30년 국채금리 2% 하회 •2025년 8월 이후 최저",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/70830",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/70830",
@@ -6912,21 +6963,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "HANAchina/73266",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73266",
-      "datetime": "2026-12-03T01:38:12.000Z",
-      "localDateKst": "2026-12-03",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>OpenAI, 전면적인 비용 통제 모드에 돌입했나? GPT-6.2 사용 한도 소진 가속화, 모델의 ‘생각 줄이기’, 그리고 배후의 자금 조달 난항 •GPT-6.2의 ‘버그 수정’은 사실상 우회적인 가격...",
-      "lead": 1,
-      "tickers": []
     },
     {
       "id": "bornlupin/21404",
@@ -7303,30 +7339,6 @@
         "AMZN",
         "ORCL",
         "SNDK"
-      ]
-    },
-    {
-      "id": "insidertracking/70789",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70789",
-      "datetime": "2026-12-02T21:16:17.000Z",
-      "localDateKst": "2026-12-03",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 3일 (목요일) 1. 미국 증시 마감 현황 다우 30: 51,257.32 (+0.63%) S&P 500: 7,401.26 (-0.04%) 나스닥:...",
-      "tickers": [
-        "NVDA",
-        "GOOG",
-        "META"
       ]
     },
     {
@@ -9413,10 +9425,10 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 30,
+    "pt": 31,
     "earnings": 12,
     "macro": 2,
-    "event": 110
+    "event": 111
   },
   "signals": [
     {
@@ -9460,6 +9472,20 @@
       "ratingAction": null,
       "date": "2026-12-07",
       "post": "bornlupin/21470"
+    },
+    {
+      "kind": "pt",
+      "key": "pt|MU|Bernstein|2026-12-07",
+      "ticker": "MU",
+      "broker": "Bernstein",
+      "ptFrom": 1300,
+      "ptTo": 760,
+      "currency": "USD",
+      "direction": "cut",
+      "rating": "hold",
+      "ratingAction": null,
+      "date": "2026-12-07",
+      "post": "insidertracking/71138"
     },
     {
       "kind": "pt",
@@ -10322,6 +10348,19 @@
       "posts": [
         "HANAchina/73512"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MSFT|capital|META|2026-12-07",
+      "ticker": "MSFT",
+      "event": "capital",
+      "counterparty": "META",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-07",
+      "at": "2026-12-07T09:41:48.000Z",
+      "post": "HANAchina/73518"
     },
     {
       "kind": "event",
