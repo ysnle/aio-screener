@@ -1,10 +1,14 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-06
+last_verified: 2026-12-07
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.93 v60.93 차트 배치·지수 카드 정합성 (2026-12-07)
+
+- [ ] QA-VISUAL-GEOMETRY-GATE-01: 이번에 임시 스크립트로 돌린 전 화면 넘침·잘림·겹침 측정(차트가 카드 밖, SVG 글자가 그림 밖, 글자끼리 겹침, 가로 넘침)을 상시 브라우저 게이트로 만든다. 화면 낭독용 숨김 요소는 제외한다. verify_by: 새 게이트가 v60.92 홈 화면(차트 39px 넘침)에서 실패하고 현재 화면에서 통과하는지 확인
 
 ## v60.92 v60.92 발행 자료 완결성·화면 간 모순 (2026-12-06)
 

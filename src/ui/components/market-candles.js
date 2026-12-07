@@ -1,7 +1,8 @@
 // 기술적 분석's chart cards (owner 2026-11-19: "시장 지수와 대표 종목/대장주들을 분석해서 하나하나 보여줘야"). One card part for
-// both views: 시장 지수 passes the six indexes, 대표 종목 the stocks of one group. A card with a symbol draws its daily candles
-// with the base layers the stock chart carries; an index card whose bars did not arrive (or a Korean index, which has no
-// fund) draws the published closes as a line; a stock card without bars says so in one line and draws nothing. Whatever the
+// both views: 시장 지수 passes the six indexes, 대표 종목 the stocks of one group. A card with a chart source draws its daily
+// candles with the base layers the stock chart carries: a fund's bars for a US index, the index's own bars for a Korean
+// one (it has no fund to open, so the card has no open button). An index card whose bars did not arrive draws the
+// published closes as a line; a stock card without bars says so in one line and draws nothing. Whatever the
 // card draws is what it reads: its verdict, facts and raw table come from market-charts.js barsChartReading over those same
 // bars, the function and classifier the analysis slot uses when the card is opened there.
 import { drawChart, ensureChartLibrary } from './stock-chart.js';
@@ -17,13 +18,21 @@ import { signedText, directionOf } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 
+// The stock grids keep the compact card; the six index cards are the page's main read and get the taller plot.
 const CARD_PRICE_PX = 260;
+export const INDEX_CARD_PRICE_PX = 380;
+const CLOSES_SESSIONS = 130;
+// A Korean index has no fund on the page; its own daily bars draw the card, so it reads like the fund cards beside it
+// (a 14-month closes line with one y tick did not).
+const INDEX_BARS = Object.freeze({ kospi: '^KS11', kosdaq: '^KQ11' });
 const whole = (value) => Math.round(value).toLocaleString('en-US');
 const isKorean = (symbol) => /\.K[SQ]$/i.test(String(symbol || ''));
-const priceOf = (symbol) => (isKorean(symbol) ? (value) => `₩${whole(value)}` : (value) => `$${value.toFixed(2)}`);
+const priceOf = (symbol) => (isKorean(symbol) ? (value) => `₩${whole(value)}` : (value) => `${value.toFixed(2)}`);
+// An index drawn from its own bars is read in index points; a fund or a stock in its currency.
+const moneyOf = (spec) => (spec.chart && !spec.symbol ? whole : priceOf(spec.symbol));
 
 /** The 시장 지수 cards: [field, label, fund] → card specs; `closes` names the history field a card can fall back to. */
-export const INDEX_CARD_SPECS = Object.freeze(CHART_INDEXES.map(([field, label, symbol]) => Object.freeze({ key: field, label, symbol, closes: field })));
+export const INDEX_CARD_SPECS = Object.freeze(CHART_INDEXES.map(([field, label, symbol]) => Object.freeze({ key: field, label, symbol, chart: symbol || INDEX_BARS[field] || null, closes: field })));
 
 // Daily bars for every card on the page go through one queue: at most four requests in flight, whichever view asked.
 const MAX_LOADS = 4;
@@ -39,7 +48,7 @@ function queued(task) {
   });
 }
 
-function shell(doc, spec) {
+function shell(doc, spec, pricePx) {
   const card = el(doc, 'section', null, 'charts-card charts-index-card');
   if (spec.closes) card.dataset.index = spec.key; else card.dataset.stock = spec.key;
   if (spec.symbol) card.dataset.symbol = spec.symbol;
@@ -56,7 +65,7 @@ function shell(doc, spec) {
   const volume = el(doc, 'div', null, 'charts-card-volume');
   const chips = el(doc, 'div', null, 'stock-chart-layer-read charts-candle-chips');
   const chart = el(doc, 'div', null, 'charts-index-chart');
-  chart.style.minHeight = `${CARD_PRICE_PX}px`;
+  chart.style.minHeight = `${pricePx}px`;
   const fold = kindFold(doc, 'raw-table', '확인 지표와 이 카드의 수치', []);
   // Every card keeps its seven children (the row's shared tracks, chart-quality.css subgrid); a Korean index card's open
   // slot is an empty placeholder, since its index has no fund to open.
@@ -75,8 +84,9 @@ function shell(doc, spec) {
  * settled readings in card order and the close date the cards were marked against. `basisOf(readings)`, when given,
  * dates the grid from its own settled readings and the `asOf` passed to update is ignored.
  */
-export function createChartCards({ documentRef: doc, root, host, specs = INDEX_CARD_SPECS, lazy = false, onOpen = () => {}, onReadings = () => {}, basisOf = null }) {
+export function createChartCards({ documentRef: doc, root, host, specs = INDEX_CARD_SPECS, lazy = false, onOpen = () => {}, onReadings = () => {}, basisOf = null, pricePx = CARD_PRICE_PX }) {
   if (!host) return { update: () => {}, setSpecs: () => {}, dispose: () => {} };
+  const chartOf = (spec) => spec.chart || spec.symbol || null;
   let alive = true;
   let history = [];
   let context = {};
@@ -99,7 +109,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     const { key, label, symbol, closes } = card.spec;
     const breadth = closes === 'spx' ? latestBreadth(history) : null;
     const leaders = closes === 'ndx' ? context.leaders || null : null;
-    if (card.state === 'bars') return barsChartReading({ bars: card.bars, field: closes || key, label, symbol, positionOnly: false, history: closes ? history : [], breadth, leaders, money: priceOf(symbol) });
+    if (card.state === 'bars') return barsChartReading({ bars: card.bars, field: closes || key, label, symbol, positionOnly: false, history: closes ? history : [], breadth, leaders, money: moneyOf(card.spec) });
     if (card.state === 'closes') return indexChartReading(history, closes, label, { breadth, leaders });
     return null;
   };
@@ -126,8 +136,13 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     if (!reading) { chart.replaceChildren(el(doc, 'p', '종가 기록을 불러오는 중입니다.', 'briefing-empty')); return; }
     const refs = [reading.support?.value ?? reading.doubleTop?.neck?.value].filter(Number.isFinite);
     const levelName = Number.isFinite(reading.support?.value) ? '지지' : '목선';
-    const svg = createTrendChart(doc, { series: reading.series, refLines: refs, format: whole, refLabel: (value) => `${levelName} ${whole(value)}`, label: `${reading.label} 종가`, guide: { series: reading.ma50Series, label: '50일선' }, longGuide: { series: reading.ma200Series, label: '200일선' } });
+    // The fallback line covers the span the candle cards show (it drew the whole 14-month history beside 90-session cards).
+    const recent = (series) => (Array.isArray(series) ? series.slice(-CLOSES_SESSIONS) : series);
+    const from = recent(reading.series)?.[0]?.date || '';
+    const since = (series) => (Array.isArray(series) ? series.filter((point) => point.date >= from) : series);
+    const svg = createTrendChart(doc, { series: recent(reading.series), refLines: refs, format: whole, refLabel: (value) => `${levelName} ${whole(value)}`, label: `${reading.label} 종가`, guide: { series: since(reading.ma50Series), label: '50일선' }, longGuide: { series: since(reading.ma200Series), label: '200일선' } });
     chart.style.minHeight = ''; // the candle canvas's reserved height; the closes line takes its own
+    card.parts.card.classList.remove('charts-candle-card');
     chart.replaceChildren(svg);
   };
 
@@ -137,7 +152,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     card.reading = reading;
     parts.card.classList.toggle('charts-candle-card', card.state === 'bars');
     parts.card.dataset.source = card.state;
-    parts.source.textContent = card.state === 'bars' ? `${spec.symbol} 일봉` : card.state === 'closes' ? '종가' : spec.closes ? '' : spec.symbol;
+    parts.source.textContent = card.state === 'bars' ? (spec.symbol ? `${spec.symbol} 일봉` : '일봉') : card.state === 'closes' ? '종가' : spec.closes ? '' : spec.symbol;
     // The head word is the 자리 line's (the boundary state, else the trend word); the line under it carries its notes.
     const place = reading?.lines?.find((line) => line.key === 'place') || null;
     parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
@@ -147,7 +162,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     // a stock card reads its 50-day side for the index (a weight) or for its own trend (a mover).
     const stockVs50 = Number.isFinite(reading?.s50) ? reading.s50 : context?.vs50?.[spec.key];
     const line = spec.closes
-      ? cardReadLine(reading, { swing: context?.swingRows?.[spec.key] || null, money: card.state === 'bars' ? priceOf(spec.symbol) : whole })
+      ? cardReadLine(reading, { swing: context?.swingRows?.[spec.key] || null, money: card.state === 'bars' ? moneyOf(spec) : whole })
       : stockCardLine(stockVs50, spec.group);
     // A card on another session already dates itself in its head (the close chip), so the line carries no date. A stock
     // card's line ends on the way to that stock's screen, which owns its read (the head's reason and next check).
@@ -164,7 +179,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     if (card.state === 'bars') {
       const last = card.bars.at(-1), prev = card.bars.at(-2);
       const change = (last.close / prev.close - 1) * 100;
-      parts.close.textContent = `${last.time.slice(5).replace('-', '/')} ${priceOf(spec.symbol)(last.close)} ${signedText(change, 2, '%')}`;
+      parts.close.textContent = `${last.time.slice(5).replace('-', '/')} ${moneyOf(spec)(last.close)} ${signedText(change, 2, '%')}`;
       const direction = directionOf(change, 2);
       parts.close.className = `charts-candle-close${direction ? ` is-${direction === 'up' ? 'up' : 'down'}` : ''}`;
     } else {
@@ -208,27 +223,30 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     const { chart, chips } = card.parts;
     const canvas = el(doc, 'div', null, 'charts-candle-canvas');
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', `${card.spec.symbol} 일봉 캔들과 거래량, 이동평균, 매물대, 추세 구간`);
-    canvas.style.height = `${CARD_PRICE_PX}px`;
-    chart.replaceChildren(canvas);
+    canvas.setAttribute('aria-label', `${card.spec.symbol || card.spec.label} 일봉 캔들과 거래량, 이동평균, 매물대, 추세 구간`);
+    canvas.style.height = `${pricePx}px`;
+    const legend = el(doc, 'div', null, 'stock-chart-legend charts-card-legend');
+    chart.replaceChildren(canvas, legend);
     if (!LWC) return false;
     const instance = drawChart(root, canvas, { bars: card.bars }, null, false);
     if (!instance) return false;
     // The library's logo sat over the card's bottom-left candles; the page's 데이터 출처 fold carries the attribution.
     instance.chart.applyOptions({ handleScroll: false, handleScale: false, layout: { attributionLogo: false }, timeScale: { barSpacing: 4, minBarSpacing: 2, rightOffset: 2 } });
+    // An index drawn from its own bars reads in whole points on the axis (it read "8000.00").
+    if (!card.spec.symbol) instance.chart.applyOptions({ localization: { priceFormatter: whole } });
     // About 90 sessions at 2 px or more on a ~240 px plot; a longer span was clamped by minBarSpacing from the left.
     const range = () => instance.chart.timeScale().setVisibleLogicalRange(recentLogicalRange(card.bars.length, 90));
     range();
     (root.requestAnimationFrame || setTimeout)(range);
     card.instance = instance;
     canvas.__aioChart = instance; // the chart-scale gate reads the drawn geometry (layers.geometry) from the card
-    attachChartLayers({ doc, root, instance, layers: buildChartLayers(card.bars), compact: true, readHost: chips, pricePx: CARD_PRICE_PX, price: priceOf(card.spec.symbol) });
+    attachChartLayers({ doc, root, instance, layers: buildChartLayers(card.bars), compact: true, readHost: chips, legendHost: legend, pricePx, price: moneyOf(card.spec) });
     return true;
   };
 
   const fallback = (card) => (card.spec.closes ? 'closes' : 'missing');
   const load = async (card) => {
-    const sym = card.spec.symbol;
+    const sym = chartOf(card.spec);
     const [payload, LWC] = await Promise.all([queued(() => root._aioFetchYahooChartData?.(sym, '2y', '1d')).catch(() => null), ensureChartLibrary(root)]);
     if (!alive || card.gone) return;
     const { bars } = completedSettledBars(root, sym, payload);
@@ -258,7 +276,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     cards = next.map((spec) => {
       const old = kept.get(spec.key);
       if (old) { kept.delete(spec.key); return old; }
-      return { spec, parts: shell(doc, spec), state: spec.symbol ? 'waiting' : fallback({ spec }), bars: null, instance: null };
+      return { spec, parts: shell(doc, spec, pricePx), state: chartOf(spec) ? 'waiting' : fallback({ spec }), bars: null, instance: null };
     });
     kept.forEach(disposeCard);
     host.replaceChildren(...cards.map((card) => card.parts.card));

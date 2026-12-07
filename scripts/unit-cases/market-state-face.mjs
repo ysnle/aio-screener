@@ -63,6 +63,8 @@ export default async function run({ load, fail }) {
   const flow = (label, value) => ({ label, asOf: '2026-11-18', value: { claims: [{ figures: [{ value }] }] } });
   const flows = fundFlowRead([flow('글로벌 주식형 펀드 주간 자금', 592), flow('글로벌 머니마켓펀드 주간 자금', -139), flow('채권형 펀드 주간 자금', -32)]);
   ok(flows === '11/18까지 한 주, 들어온 곳은 글로벌 주식형, 빠진 곳은 글로벌 머니마켓·채권형입니다. 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.', 'v60.86 the fund flows say where money went', flows);
+  const old = fundFlowRead([flow('글로벌 주식형 펀드 주간 자금', 592), flow('글로벌 머니마켓펀드 주간 자금', -139)].map((row) => ({ ...row, stale: true })));
+  ok(old === '11/18까지 한 주, 들어온 곳은 글로벌 주식형, 빠진 곳은 글로벌 머니마켓이었습니다. 이후 주간 자료는 아직 없습니다.', 'v60.93 a week past its refresh window is told as that week', old);
   const { sentimentVerdictLink } = await load('src/domain/market/sentiment/sentiment-link.js');
   // The count is the verdict's tally (6), not the axes list (12/3 replay printed "요인 7개" beside "판정 요인 6개").
   const link = sentimentVerdictLink({ available: true, overall: '부담 우세', counts: { favorable: 1, neutral: 2, burden: 3 }, axes: [{ id: 'breadth', state: 'favorable', verdictLabel: '양호 · 빠르게 개선' }, {}, {}, {}, {}, {}, {}] }, { stateLabel: '중립' });

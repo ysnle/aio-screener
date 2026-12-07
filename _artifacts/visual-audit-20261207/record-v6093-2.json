@@ -1,0 +1,24 @@
+{
+  "version": "v60.93",
+  "date": "2026-12-07",
+  "r": null,
+  "qa_section": "v60.93 차트 배치·지수 카드 정합성",
+  "note": "갱신 기한이 지난 펀드 자금 주간 자료를 그 주의 일로 말함",
+  "p": {
+    "title": "18일 지난 펀드 자금 주간 자료를 현재형으로 말함",
+    "symptom": "투자 심리 › 자금 흐름과 포지션이 12/6에 \"11/18까지 한 주 … 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.\"라고 썼다. 그 사이 11/20과 12/4 급락이 있었고 자료는 그 뒤를 담지 않는다.",
+    "root_cause": "행마다 갱신 기한(10일)이 지나면 날짜 옆에 '갱신 전'을 붙이지만, 위의 요약 문장(fundFlowRead)은 그 표시를 보지 않고 항상 현재형으로 썼다.",
+    "fix": "fund-flow-read.js: 행 가운데 갱신 전인 것이 있으면 \"…이었습니다.\"로 쓰고, 지금의 방향을 말하는 문장은 빼고 \"이후 주간 자료는 아직 없습니다.\"를 붙인다.",
+    "violated_rule": "C16",
+    "prevention": "scripts/unit-cases/market-state-face.mjs 'v60.93 a week past its refresh window is told as that week' 단언.",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs",
+    "files": [
+      "src/domain/market/sentiment/fund-flow-read.js",
+      "scripts/unit-cases/market-state-face.mjs"
+    ]
+  },
+  "qa": [],
+  "changelog": [
+    "**지난 자료의 시제 ({P}):** 갱신 기한이 지난 펀드 자금 주간 자료는 지금의 흐름이 아니라 그 주의 일로 말하고, 그 뒤 자료가 아직 없다는 점을 함께 적는다."
+  ]
+}

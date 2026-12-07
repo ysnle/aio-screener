@@ -62,8 +62,8 @@ export function clearChartLayers(doc) {
   doc.querySelector('#stock-chart-section .stock-chart-layer-read')?.remove();
 }
 
-// `compact` (the market strip): base layers only, no toggle row or legend, the read written into `readHost`.
-export function attachChartLayers({ doc, root, instance, layers, analysis = null, rs = null, price = (v) => String(v), compact = false, readHost = null, pricePx = PRICE_PX_DEFAULT }) {
+// `compact` (the market strip): base layers only, no toggle row, the read written into `readHost` and the legend into `legendHost`.
+export function attachChartLayers({ doc, root, instance, layers, analysis = null, rs = null, price = (v) => String(v), compact = false, readHost = null, legendHost = null, pricePx = PRICE_PX_DEFAULT }) {
   if (!compact) clearChartLayers(doc);
   if (!instance?.chart || !instance.candles || !layers?.available) return null;
   const { chart, candles, volume, palette, host } = instance;
@@ -392,8 +392,9 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
     read.hidden = !chips.length;
   }
   function syncLegend() {
-    if (compact) return;
-    const legend = doc.querySelector?.('#stock-chart-section .stock-chart-legend');
+    // A compact card names its lines in the host the card gives it: four averages, a dotted line and two shaded
+    // bands on an index card need their names beside them.
+    const legend = compact ? legendHost : doc.querySelector?.('#stock-chart-section .stock-chart-legend');
     if (!legend) return;
     const items = [];
     const item = (glyph, color, text, title = '') => {

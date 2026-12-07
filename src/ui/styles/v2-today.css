@@ -53,7 +53,8 @@
 :is(#page-home, #page-signal) .market-lean[open] > summary::after, :is(#page-briefing, #page-market-news) details[open] > summary.market-slot-head::after { content: ''; transform: translateY(2px) rotate(-135deg); }
 
 /* ═══ 3. One quote row (v59.51: the KPI tiles, the "지금 시세" heading, gold and BTC left) ═══════════ */
-#page-home #home-cross-assets.home-cross-assets { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0 0 16px; padding: 4px 0; border-block: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+/* v60.93: a wrapped second line (the 시장 상태 pill under the live figures) sat flush against the first with no row gap. */
+#page-home #home-cross-assets.home-cross-assets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 16px; padding: 6px 0; border-block: 0.5px solid rgba(var(--ink-rgb), 0.12); }
 #page-home #home-cross-assets > span[hidden] { display: none; }
 #page-home #home-cross-assets > span:not([hidden]) {
   display: inline-flex; align-items: baseline; gap: 6px; min-height: 32px; padding: 6px 16px 6px 0; box-sizing: border-box;
@@ -284,13 +285,14 @@
 #page-home .home-index-change { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-text-secondary); }
 #page-home .home-index-change.is-up, #page-home .home-index-last.is-up { color: var(--color-data-up); }
 #page-home .home-index-change.is-down, #page-home .home-index-last.is-down { color: var(--color-data-down); }
-#page-home .home-index-plot { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; height: 96px; }
+/* v60.93: the row is pinned to the plot height. An auto row took the SVG own 300:120 ratio (95 px at 239 px wide), so the 56 px hero plot spilled 39 px over the live strip below it. */
+#page-home .home-index-plot { display: grid; grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: minmax(0, 1fr); gap: 6px; height: 96px; }
 #page-home .home-index-plot.is-empty { display: block; border-radius: var(--radius-element); background: var(--sx-ink-a03, transparent); }
 #page-home .home-index-fallback { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 10px; font-size: 12px; color: var(--sx-ink-2, inherit); }
 #page-home .home-index-fallback strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 #page-home .home-index-plot.home-index-fallback { display: flex; height: auto; min-height: 64px; } /* v58.80: .is-empty (block) outranked the column layout, so price, caption and note ran together */
-#page-home .home-index-chart { display: block; width: 100%; height: 100%; overflow: visible; }
-#page-home .home-index-canvas { position: relative; min-width: 0; height: 100%; }
+#page-home .home-index-chart { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
+#page-home .home-index-canvas { position: relative; min-width: 0; min-height: 0; height: 100%; }
 #page-home .home-index-prev-tag { position: absolute; left: 0; transform: translateY(-50%); padding: 1px 3px; border-radius: 3px; background: var(--color-background-card); font-size: 12px; line-height: 1; color: var(--color-text-secondary); pointer-events: none; }
 #page-home .home-index-prev { stroke: var(--color-text-secondary); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
 #page-home .home-index-wick { stroke-width: 1; }

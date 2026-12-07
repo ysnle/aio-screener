@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-06
+last_verified: 2026-12-07
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2956 - v60.93 - 홈 장중 차트가 카드 밖으로 넘치고, 기술적 분석 지수 차트가 작고 한국 지수만 다른 그림으로 그려짐 (2026-12-07)
+
+- symptom/reproduction: 오늘 화면 머리 카드의 지수 4개 장중 차트가 카드 아래로 39px 넘쳐 실시간 수치 줄과 '시장 상태' 칩 위에 겹쳤다. 실시간 줄이 두 줄로 넘어가면 칩이 윗줄에 붙었다. 기술적 분석의 지수 차트는 한 줄 4개(차트 폭 약 260px)라 읽기 어려웠고, 코스피·코스닥 카드만 14개월 종가 선에 세로 눈금 1개, 떠 있는 이동평균 이름표(하나는 잘림), 현재가 표시 없음으로 그려져 미국 카드(최근 90거래일 캔들)와 기간·형식이 달랐다. 모든 지수 카드에 이동평균 6개와 추세 면·매물대가 이름 없이 그려졌다.
+- root_cause: 홈 차트 칸은 높이 56px 그리드인데 행 높이를 정하지 않아 자동 행이 SVG의 고유 비율(300:120, 폭 239px에서 95px)을 따랐고 SVG가 overflow: visible이었다. 기본 높이 96px에서는 우연히 비율과 맞아 드러나지 않았다. 실시간 줄은 행 간격이 0이었다. 지수 카드는 펀드 기호가 있는 카드만 일봉을 받았고, 한국 지수는 기호가 없어 종가 기록 전체를 다른 부품(선 차트)으로 그렸다. 카드형 차트는 범례를 건너뛰게 돼 있었다.
+- fix: v2-today.css: 차트 칸에 grid-template-rows: minmax(0, 1fr), SVG는 칸에 절대 배치하고 넘침을 자른다. 실시간 줄에 행 간격 6px. market-candles.js: 카드 명세에 차트 원천(chart)을 따로 두어 코스피·코스닥은 지수 자체 일봉(^KS11, ^KQ11)으로 같은 캔들 카드를 그리고 축은 정수 포인트로 읽는다(열기 버튼은 없음). 지수 카드 그리드는 2열, 차트 높이 380px(INDEX_CARD_PRICE_PX), 대표 종목 카드는 260px 유지. 일봉이 오지 않을 때의 종가 선도 최근 130거래일만 그린다. stock-chart-layers.js: 카드형 차트도 legendHost에 범례를 쓴다(이동평균 5·10·20·50·100·200, 상승·하락 추세, 매물대·POC, 거래량 평균). macro-board.js: 사분면 세로축 글자가 2px 잘리던 위치를 안으로 옮김.
+- violated_rule: C16
+- prevention: ci-chart-scale-browser-check: 홈 지수 카드마다 장중 차트가 카드 밖으로 나가면 실패(spill ≤ 0), 지수 캔들 카드 6개(한국 지수 일봉 포함), 카드마다 범례 항목 3개 이상, 지수 차트 높이 360px 이상·넓은 화면 폭 440px 이상. 6개 화면 폭·테마 조합에서 통과.
+- verification/residual: node scripts/ci-chart-scale-browser-check.mjs; 라이브 시세 응답을 연결한 로컬 화면을 1440·820·390 폭에서 캡처해 직접 확인(홈 카드 차트 56px 안, 지수 카드 516x380, 코스피·코스닥 캔들). 14개 화면 × 3개 폭의 넘침·잘림·겹침 자동 측정에서 남은 실제 결함 없음.
+- files: src/ui/styles/v2-today.css, src/ui/styles/chart-quality.css, src/ui/components/market-candles.js, src/ui/components/stock-chart-layers.js, src/ui/components/macro-board.js, src/ui/pages/charts.js, scripts/ci-chart-scale-browser-check.mjs
+
+## P2955 - v60.93 - 18일 지난 펀드 자금 주간 자료를 현재형으로 말함 (2026-12-07)
+
+- symptom/reproduction: 투자 심리 › 자금 흐름과 포지션이 12/6에 "11/18까지 한 주 … 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다."라고 썼다. 그 사이 11/20과 12/4 급락이 있었고 자료는 그 뒤를 담지 않는다.
+- root_cause: 행마다 갱신 기한(10일)이 지나면 날짜 옆에 '갱신 전'을 붙이지만, 위의 요약 문장(fundFlowRead)은 그 표시를 보지 않고 항상 현재형으로 썼다.
+- fix: fund-flow-read.js: 행 가운데 갱신 전인 것이 있으면 "…이었습니다."로 쓰고, 지금의 방향을 말하는 문장은 빼고 "이후 주간 자료는 아직 없습니다."를 붙인다.
+- violated_rule: C16
+- prevention: scripts/unit-cases/market-state-face.mjs 'v60.93 a week past its refresh window is told as that week' 단언.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/sentiment/fund-flow-read.js, scripts/unit-cases/market-state-face.mjs
 
 ## P2954 - v60.92 - 같은 세션을 두고 화면 문장이 서로 반대로 읽힘 (금리 부담, 테마 선두, 오늘의 이유, 매크로 부담 목록) (2026-12-06)
 

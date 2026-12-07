@@ -59,11 +59,13 @@ const FIXTURES = {
   'QQQ 5m': intradayFixture('QQQ', 659), 'SOXX 5m': intradayFixture('SOXX', 141), 'IWM 5m': intradayFixture('IWM', 270),
   'QQQ 1d': dailyFixture('QQQ', 520, 23), 'SPY 1d': dailyFixture('SPY', 600, 9), 'SOXX 1d': dailyFixture('SOXX', 140, 13), 'IWM 1d': dailyFixture('IWM', 230, 31), 'NVDA 1d': dailyFixture('NVDA', 120, 17),
   // 대표 종목: two stocks with bars; every other stock's daily request answers 404, so its card shows the no-value line.
-  'AAPL 1d': dailyFixture('AAPL', 210, 11), 'MSFT 1d': dailyFixture('MSFT', 420, 19)
+  'AAPL 1d': dailyFixture('AAPL', 210, 11), 'MSFT 1d': dailyFixture('MSFT', 420, 19),
+  // v60.93: a Korean index card draws its own daily bars like the fund cards.
+  '^KS11 1d': dailyFixture('^KS11', 5200, 15), '^KQ11 1d': dailyFixture('^KQ11', 710, 21)
 };
 // The index funds and the slot's symbols; any other two-year daily request is a 대표 종목 card's (counted for the lazy-load
 // check). The page's quote refresh asks the same endpoint for a short range, so only range=2y counts.
-const NOT_STOCK_CARDS = new Set(['SPY', 'QQQ', 'SOXX', 'IWM', 'NVDA']);
+const NOT_STOCK_CARDS = new Set(['SPY', 'QQQ', 'SOXX', 'IWM', 'NVDA', '^KS11', '^KQ11']);
 const dailySymbol = (url) => { const target = decode(url); return /[?&]range=2y\b/.test(target) ? target.match(/query[12]\.finance\.yahoo\.com\/v8\/finance\/chart\/([^?&#]+)\?[^#]*?interval=1d/i)?.[1] || null : null; };
 const decode = (url) => { let text = url; for (let i = 0; i < 3; i++) { try { text = decodeURIComponent(text); } catch (_) { break; } } return text; };
 function fixtureFor(url) {
@@ -134,8 +136,13 @@ try {
         const svg = card.querySelector('svg.home-index-chart');
         const width = Number(svg?.viewBox?.baseVal?.width) || 0;
         const xs = [...(svg?.querySelectorAll('rect') || [])].map((rect) => Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2);
-        return { sym: card.dataset.sym, width, bars: xs.length, firstX: xs[0], lastX: xs.at(-1), secondLastX: xs.at(-2) };
+        const box = card.getBoundingClientRect(), drawn = svg?.getBoundingClientRect();
+        return { sym: card.dataset.sym, width, bars: xs.length, firstX: xs[0], lastX: xs.at(-1), secondLastX: xs.at(-2),
+          spill: drawn ? Math.round(Math.max(drawn.bottom - box.bottom, box.top - drawn.top, drawn.right - box.right, box.left - drawn.left)) : null };
       }));
+      // v60.93: on 12/7 the hero's 56 px plot drew its SVG 95 px tall (an auto grid row took the SVG's own ratio) and the
+      // candles ran 39 px over the live figures under the cards.
+      for (const card of strip) check(card.spill != null && card.spill <= 0, `${label}: ${card.sym} intraday chart is drawn outside its card by ${card.spill}px`, card);
       const spy = strip.find((card) => card.sym === 'SPY');
       check(spy && spy.bars === 15, `${label}: SPY card should draw the 15 priced bars of the fixture`, spy);
       // 79 slots; the 16:00 bar is slot 78 (centre 98.7% of the width), the 10:35 bar slot 13 (17.1%).
@@ -146,7 +153,7 @@ try {
 
       // 기술적 분석 일봉 cards.
       await page.evaluate(() => window.showPage('charts'));
-      await page.waitForFunction(() => document.querySelectorAll('#charts-index-grid .charts-candle-card .tv-lightweight-charts').length === 4, null, { timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('#charts-index-grid .charts-candle-card .tv-lightweight-charts').length === 6, null, { timeout: 30000 });
       await page.waitForTimeout(600); // autoSize lays the charts out after a frame
       const cards = await page.evaluate(() => [...document.querySelectorAll('#charts-index-grid .charts-candle-card')].map((card) => {
         const box = card.querySelector('.charts-candle-canvas');
@@ -154,13 +161,15 @@ try {
         const canvases = [...lwc.querySelectorAll('table tr:first-child canvas')].map((canvas) => canvas.getBoundingClientRect());
         const plot = Math.max(...canvases.map((rect) => rect.width));
         const rect = lwc.getBoundingClientRect();
-        return { sym: card.dataset.symbol, cardTop: Math.round(card.getBoundingClientRect().top), boxW: box.clientWidth, lwcW: Math.round(rect.width), lwcH: Math.round(rect.height), top: Math.round(rect.top), left: Math.round(rect.left),
+        return { sym: card.dataset.symbol || card.dataset.index, legend: card.querySelectorAll('.charts-card-legend .lg-item').length, cardTop: Math.round(card.getBoundingClientRect().top), boxW: box.clientWidth, lwcW: Math.round(rect.width), lwcH: Math.round(rect.height), top: Math.round(rect.top), left: Math.round(rect.left),
           plot: Math.round(plot), axis: Math.round(rect.width - plot), logo: !!card.querySelector('a[href*="tradingview"], #tv-attr-logo'),
           geometry: box.__aioChart?.layers?.geometry?.() || null, lastValueVisible: box.__aioChart?.candles?.options?.().lastValueVisible };
       }));
       for (const card of cards) {
         check(card.lwcW >= card.boxW * 0.95, `${label}: ${card.sym} chart must fill its card (≥95% of the card's chart box)`, card);
         check(card.axis <= 60, `${label}: ${card.sym} card reserves a ${card.axis}px price axis; a card without study panes keeps its axis to its labels (chart-scale v60.31)`, card);
+        check(card.legend >= 3, `${label}: ${card.sym} card draws its averages and bands without naming them (v60.93)`, card);
+        check(card.lwcH >= 360 && (width < 1280 || card.lwcW >= 440), `${label}: ${card.sym} index chart is ${card.lwcW}x${card.lwcH}; the six index cards keep the large plot (v60.93)`, card);
         check(!card.logo, `${label}: ${card.sym} card draws the library logo over its candles`, card);
         labelChecks(label, card.sym, card.geometry, card.lastValueVisible);
       }

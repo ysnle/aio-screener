@@ -17,7 +17,7 @@ import { sessionChipText } from '../components/session-lag.js';
 import { levelText, signedText } from '../../domain/shared/number.js';
 import { installStockChart, showChartSubject } from '../components/stock-chart.js';
 import { hasChartRequest, takeChartRequest } from '../components/chart-request.js';
-import { createChartCards } from '../components/market-candles.js';
+import { createChartCards, INDEX_CARD_PRICE_PX } from '../components/market-candles.js';
 import { el } from '../components/dom.js';
 import { kindFold } from '../components/indicator-face.js';
 import { renderIndexStandings, renderReboundLink } from '../components/market-story.js';
@@ -243,7 +243,7 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
         basis = asOf;
         if (ready && !rendering) renderNow();
       };
-      const cards = createChartCards({ documentRef, root, host: documentRef.getElementById('charts-index-grid'), onOpen: open, onReadings: onIndexReadings,
+      const cards = createChartCards({ documentRef, root, host: documentRef.getElementById('charts-index-grid'), pricePx: INDEX_CARD_PRICE_PX, onOpen: open, onReadings: onIndexReadings,
         basisOf: (list) => chartsHeaderBasis(list, root?._aioHistory) });
       bag.add(() => cards.dispose());
       // 대표 종목: the same card part, one grid per group; its bars load once its view is shown (a hidden view's never do).

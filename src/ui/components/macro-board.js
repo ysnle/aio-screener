@@ -626,7 +626,7 @@ function quadrantChart(doc, regime) {
     add('text', { x: cx + 11, y: cy + 4, class: 'macro-quadrant-now' }, '지금(경계선)');
   }
   add('text', { x: pad.left + cw, y: H - 6, 'text-anchor': 'middle', class: 'macro-quadrant-axis' }, '← 성장 둔화, 성장 견조 →');
-  add('text', { x: 10, y: pad.top + ch, 'text-anchor': 'middle', transform: `rotate(-90 10 ${pad.top + ch})`, class: 'macro-quadrant-axis' }, '← 물가 속도 둔화, 물가 속도 상승 →');
+  add('text', { x: 14, y: pad.top + ch, 'text-anchor': 'middle', transform: `rotate(-90 14 ${pad.top + ch})`, class: 'macro-quadrant-axis' }, '← 물가 속도 둔화, 물가 속도 상승 →');
   svg.setAttribute('aria-label', current ? `매크로 국면: ${regime.label}` : '매크로 국면 판정 보류');
   return svg;
 }

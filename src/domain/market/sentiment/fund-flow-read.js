@@ -21,6 +21,11 @@ export function fundFlowRead(rows) {
   const equityOut = signed.some((row) => EQUITY.test(row.label) && /글로벌/.test(row.label) && valueOf(row) < 0);
   const safeOut = signed.some((row) => SAFE.test(row.label) && valueOf(row) < 0);
   const safeIn = signed.some((row) => SAFE.test(row.label) && valueOf(row) > 0);
-  const lean = equityIn && safeOut && !safeIn ? ' 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.' : equityOut && safeIn && !safeOut ? ' 주식에서 현금성·채권으로 물러나는 쪽입니다.' : '';
-  return `${asOf ? `${shortDate(asOf)}까지 한 주, ` : ''}${sides[0]}, ${sides[1]}${out.length ? '입니다.' : '.'}${lean}`;
+  // A week past the refresh window (reference.js row.stale) is told as that week, not as now: on 12/6 the 11/18 week read
+  // "주식으로 옮겨 가는 쪽입니다" after two sell-offs the figures never saw.
+  const stale = signed.some((row) => row.stale);
+  // The direction sentence reads the flows as now, so a stale week leaves it out and says the later weeks are missing.
+  const lean = stale ? '' : equityIn && safeOut && !safeIn ? ' 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.' : equityOut && safeIn && !safeOut ? ' 주식에서 현금성·채권으로 물러나는 쪽입니다.' : '';
+  const later = stale ? ' 이후 주간 자료는 아직 없습니다.' : '';
+  return `${asOf ? `${shortDate(asOf)}까지 한 주, ` : ''}${sides[0]}, ${sides[1]}${out.length ? (stale ? '이었습니다.' : '입니다.') : '.'}${lean}${later}`;
 }

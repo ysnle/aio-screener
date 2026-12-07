@@ -1,8 +1,8 @@
 {
   "schemaVersion": "aio-boot-performance-evidence.v1",
-  "observedAt": "2026-12-06T12:20:49.191Z",
-  "appRevision": "v60.91",
-  "gitHead": "687e691e88a45880546ff94ddd8051874824ae8b",
+  "observedAt": "2026-12-07T02:07:03.519Z",
+  "appRevision": "v60.93",
+  "gitHead": "20cb5aabac62d9807fee3aad62dab2d0f609863d",
   "gitClean": false,
   "environment": {
     "browser": "chromium",
@@ -19,15 +19,15 @@
     "decoded same-origin JS 2.31MB > 1.5MB"
   ],
   "metrics": {
-    "fcpMs": 1508,
-    "dclMs": 274,
-    "loadMs": 353,
-    "maxLongTaskMs": 135,
-    "totalLongTaskMs": 834,
-    "longTaskCount": 10,
+    "fcpMs": 1556,
+    "dclMs": 282,
+    "loadMs": 349,
+    "maxLongTaskMs": 146,
+    "totalLongTaskMs": 750,
+    "longTaskCount": 9,
     "longTaskObservationWindowMs": 2000,
-    "domNodes": 3748,
-    "activeRouteDomNodes": 1596,
+    "domNodes": 3773,
+    "activeRouteDomNodes": 1614,
     "scenarioDepthDeferred": true,
     "scenarioStateLoaded": true,
     "activePage": "page-signal",
@@ -37,28 +37,37 @@
     "crossOriginScripts": 1,
     "resourceEntries": 274,
     "longFramesSupported": true,
-    "longFrameCount": 5,
-    "longFrameTotalMs": 1972,
-    "longFrameBlockingMs": 408,
+    "longFrameCount": 4,
+    "longFrameTotalMs": 1904,
+    "longFrameBlockingMs": 339,
     "longFrameWindowMs": 2000,
     "topLongFrames": [
       {
         "startTime": 25,
-        "duration": 1468,
-        "blockingDuration": 240,
-        "scriptCount": 58,
+        "duration": 1520,
+        "blockingDuration": 247,
+        "scriptCount": 60,
         "scripts": [
           {
             "sourceURL": "js/aio-data.js",
             "invoker": "Response.json.then",
             "invokerType": "resolve-promise",
-            "duration": 135
+            "duration": 147
           },
           {
             "sourceURL": "src/chunks/chunk-VUMEO45Z.js",
             "invoker": "Scheduler.yield.then",
             "invokerType": "resolve-promise",
-            "duration": 123,
+            "duration": 114,
+            "inputs": [
+              "src/platform/lifecycle.js"
+            ]
+          },
+          {
+            "sourceURL": "src/chunks/chunk-VUMEO45Z.js",
+            "invoker": "Scheduler.yield.then",
+            "invokerType": "resolve-promise",
+            "duration": 59,
             "inputs": [
               "src/platform/lifecycle.js"
             ]
@@ -67,26 +76,17 @@
             "sourceURL": "src/chunks/chunk-2VFLICKL.js",
             "invoker": "ReadableStreamDefaultReader.read.then",
             "invokerType": "resolve-promise",
-            "duration": 57,
+            "duration": 56,
             "inputs": [
               "src/data/artifact-cache.js",
               "src/platform/http.js"
             ]
           },
           {
-            "sourceURL": "src/chunks/chunk-VUMEO45Z.js",
-            "invoker": "Scheduler.yield.then",
-            "invokerType": "resolve-promise",
-            "duration": 56,
-            "inputs": [
-              "src/platform/lifecycle.js"
-            ]
-          },
-          {
             "sourceURL": "src/chunks/chunk-2VFLICKL.js",
             "invoker": "ReadableStreamDefaultReader.read.then",
             "invokerType": "resolve-promise",
-            "duration": 50,
+            "duration": 56,
             "inputs": [
               "src/data/artifact-cache.js",
               "src/platform/http.js"
@@ -94,9 +94,9 @@
           },
           {
             "sourceURL": "src/app/bootstrap.js",
-            "invoker": "http://127.0.0.1:55489/src/app/bootstrap.js",
+            "invoker": "http://127.0.0.1:56252/src/app/bootstrap.js",
             "invokerType": "module-script",
-            "duration": 40,
+            "duration": 41,
             "inputs": [
               "src/ai/context-builder.js",
               "src/ai/context/close-basis-evidence.js",
@@ -108,110 +108,7 @@
             "sourceURL": "src/chunks/chunk-2VFLICKL.js",
             "invoker": "ReadableStreamDefaultReader.read.then",
             "invokerType": "resolve-promise",
-            "duration": 32,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          },
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 22,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          }
-        ]
-      },
-      {
-        "startTime": 1625,
-        "duration": 131,
-        "blockingDuration": 11,
-        "scriptCount": 3,
-        "scripts": [
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 54,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          },
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 46,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          },
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 23,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          }
-        ]
-      },
-      {
-        "startTime": 1971,
-        "duration": 130,
-        "blockingDuration": 79,
-        "scriptCount": 2,
-        "scripts": [
-          {
-            "sourceURL": "src/chunks/analysis-74BRCDNK.js",
-            "invoker": "import.then",
-            "invokerType": "resolve-promise",
-            "duration": 92,
-            "inputs": [
-              "src/state/selectors/analysis.js",
-              "src/ui/pages/analysis.js"
-            ]
-          },
-          {
-            "sourceURL": "src/chunks/chunk-COEKXWQI.js",
-            "invoker": "FrameRequestCallback",
-            "invokerType": "user-callback",
             "duration": 30,
-            "inputs": [
-              "src/ui/components/trend-chart.js"
-            ]
-          }
-        ]
-      },
-      {
-        "startTime": 1757,
-        "duration": 128,
-        "blockingDuration": 17,
-        "scriptCount": 3,
-        "scripts": [
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 61,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
-          },
-          {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 35,
             "inputs": [
               "src/data/artifact-cache.js",
               "src/platform/http.js"
@@ -230,16 +127,92 @@
         ]
       },
       {
-        "startTime": 1494,
-        "duration": 115,
+        "startTime": 1675,
+        "duration": 136,
+        "blockingDuration": 13,
+        "scriptCount": 3,
+        "scripts": [
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 57,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          },
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 48,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          },
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 24,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          }
+        ]
+      },
+      {
+        "startTime": 1813,
+        "duration": 132,
+        "blockingDuration": 18,
+        "scriptCount": 3,
+        "scripts": [
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 61,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          },
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 36,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          },
+          {
+            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
+            "invoker": "ReadableStreamDefaultReader.read.then",
+            "invokerType": "resolve-promise",
+            "duration": 28,
+            "inputs": [
+              "src/data/artifact-cache.js",
+              "src/platform/http.js"
+            ]
+          }
+        ]
+      },
+      {
+        "startTime": 1546,
+        "duration": 116,
         "blockingDuration": 61,
         "scriptCount": 1,
         "scripts": [
           {
-            "sourceURL": "src/chunks/chunk-PRCR3YZC.js",
+            "sourceURL": "src/chunks/chunk-MCKSKKTV.js",
             "invoker": "import.then",
             "invokerType": "resolve-promise",
-            "duration": 92,
+            "duration": 91,
             "inputs": [
               "src/domain/briefing/daily-diff.js",
               "src/ui/components/home-regime.js"
@@ -251,17 +224,17 @@
     "jsonResources": [
       {
         "name": "public-data/data.json",
-        "decodedBodySize": 462864,
-        "transferSize": 463164,
+        "decodedBodySize": 492897,
+        "transferSize": 493197,
         "startTime": 26,
         "responseEnd": 44
       },
       {
         "name": "public-data/history.json",
-        "decodedBodySize": 4352210,
-        "transferSize": 4352510,
+        "decodedBodySize": 4364595,
+        "transferSize": 4364895,
         "startTime": 26,
-        "responseEnd": 541
+        "responseEnd": 508
       },
       {
         "name": "public-data/today-verdict.json",
@@ -274,192 +247,192 @@
         "name": "public-config.json",
         "decodedBodySize": 1078,
         "transferSize": 1378,
-        "startTime": 262,
-        "responseEnd": 282
+        "startTime": 270,
+        "responseEnd": 290
       },
       {
         "name": "public-data/macro-calendar.json",
         "decodedBodySize": 7337,
         "transferSize": 7637,
-        "startTime": 267,
-        "responseEnd": 284
+        "startTime": 275,
+        "responseEnd": 292
       },
       {
         "name": "public-data/reconciliation-status.json",
-        "decodedBodySize": 65145,
-        "transferSize": 65445,
-        "startTime": 346,
-        "responseEnd": 350
+        "decodedBodySize": 65240,
+        "transferSize": 65540,
+        "startTime": 351,
+        "responseEnd": 356
       },
       {
         "name": "public-data/rotation-detail.json",
         "decodedBodySize": 266731,
         "transferSize": 267031,
         "startTime": 366,
-        "responseEnd": 384
+        "responseEnd": 388
       },
       {
         "name": "public-data/market-snapshot.json",
-        "decodedBodySize": 18303,
-        "transferSize": 18603,
-        "startTime": 373,
-        "responseEnd": 384
+        "decodedBodySize": 18353,
+        "transferSize": 18653,
+        "startTime": 381,
+        "responseEnd": 389
+      },
+      {
+        "name": "public-data/official-references.json",
+        "decodedBodySize": 4313,
+        "transferSize": 4613,
+        "startTime": 399,
+        "responseEnd": 451
+      },
+      {
+        "name": "public-data/telegram-digest.json",
+        "decodedBodySize": 375194,
+        "transferSize": 375494,
+        "startTime": 403,
+        "responseEnd": 452
       },
       {
         "name": "public-data/macro-history.json",
         "decodedBodySize": 331704,
         "transferSize": 332004,
-        "startTime": 398,
-        "responseEnd": 403
-      },
-      {
-        "name": "public-data/official-references.json",
-        "decodedBodySize": 4326,
-        "transferSize": 4626,
-        "startTime": 422,
-        "responseEnd": 463
-      },
-      {
-        "name": "public-data/telegram-digest.json",
-        "decodedBodySize": 371638,
-        "transferSize": 371938,
-        "startTime": 428,
-        "responseEnd": 464
+        "startTime": 438,
+        "responseEnd": 454
       },
       {
         "name": "public-data/operator-note.json",
         "decodedBodySize": 328,
         "transferSize": 628,
-        "startTime": 457,
-        "responseEnd": 464
+        "startTime": 445,
+        "responseEnd": 453
       },
       {
         "name": "public-data/freshness/refresh-data.json",
         "decodedBodySize": 7171,
         "transferSize": 7471,
-        "startTime": 473,
-        "responseEnd": 478
+        "startTime": 463,
+        "responseEnd": 469
       },
       {
         "name": "public-data/freshness/refresh-screener.json",
-        "decodedBodySize": 5648,
-        "transferSize": 5948,
-        "startTime": 473,
-        "responseEnd": 478
+        "decodedBodySize": 5650,
+        "transferSize": 5950,
+        "startTime": 463,
+        "responseEnd": 469
       },
       {
         "name": "public-data/screener.json",
-        "decodedBodySize": 2406160,
-        "transferSize": 2406460,
-        "startTime": 708,
-        "responseEnd": 739
+        "decodedBodySize": 2408507,
+        "transferSize": 2408807,
+        "startTime": 715,
+        "responseEnd": 747
       },
       {
         "name": "public-data/screener-universe.json",
         "decodedBodySize": 134907,
         "transferSize": 135207,
-        "startTime": 708,
-        "responseEnd": 720
+        "startTime": 715,
+        "responseEnd": 729
       },
       {
         "name": "public-data/model-validation-status.json",
         "decodedBodySize": 5264,
         "transferSize": 5564,
-        "startTime": 708,
-        "responseEnd": 721
+        "startTime": 715,
+        "responseEnd": 729
       },
       {
         "name": "public-data/model-validation-status.json",
         "decodedBodySize": 5264,
         "transferSize": 5564,
-        "startTime": 714,
-        "responseEnd": 721
+        "startTime": 741,
+        "responseEnd": 745
       },
       {
         "name": "public-data/index-longrun.json",
         "decodedBodySize": 80898,
         "transferSize": 81198,
-        "startTime": 1589,
-        "responseEnd": 1598
+        "startTime": 1643,
+        "responseEnd": 1653
       },
       {
         "name": "public-data/market-day.json",
-        "decodedBodySize": 216050,
-        "transferSize": 216350,
-        "startTime": 1589,
-        "responseEnd": 1600
+        "decodedBodySize": 248960,
+        "transferSize": 249260,
+        "startTime": 1643,
+        "responseEnd": 1654
       },
       {
         "name": "public-data/event-briefs.json",
-        "decodedBodySize": 658694,
-        "transferSize": 658994,
-        "startTime": 1589,
-        "responseEnd": 1600
+        "decodedBodySize": 658563,
+        "transferSize": 658863,
+        "startTime": 1643,
+        "responseEnd": 1656
       },
       {
         "name": "public-data/consensus-estimates.json",
         "decodedBodySize": 263534,
         "transferSize": 263834,
-        "startTime": 1589,
-        "responseEnd": 1600
+        "startTime": 1643,
+        "responseEnd": 1655
       },
       {
         "name": "public-data/kr-investor-flows.json",
         "decodedBodySize": 10567,
         "transferSize": 10867,
-        "startTime": 1589,
-        "responseEnd": 1600
+        "startTime": 1643,
+        "responseEnd": 1653
       },
       {
         "name": "public-data/earnings-calendar.json",
-        "decodedBodySize": 49793,
-        "transferSize": 50093,
-        "startTime": 1589,
-        "responseEnd": 1602
+        "decodedBodySize": 49792,
+        "transferSize": 50092,
+        "startTime": 1643,
+        "responseEnd": 1657
       },
       {
         "name": "public-data/stress-outcomes.json",
         "decodedBodySize": 3618,
         "transferSize": 3918,
-        "startTime": 2063,
-        "responseEnd": 2073
+        "startTime": 2187,
+        "responseEnd": 2201
       },
       {
         "name": "public-data/scenario-outcomes.json",
-        "decodedBodySize": 45924,
-        "transferSize": 46224,
-        "startTime": 2063,
-        "responseEnd": 2073
+        "decodedBodySize": 45946,
+        "transferSize": 46246,
+        "startTime": 2187,
+        "responseEnd": 2202
       },
       {
         "name": "public-data/scenario-state.json",
         "decodedBodySize": 213338,
         "transferSize": 213638,
-        "startTime": 2063,
-        "responseEnd": 2074
+        "startTime": 2187,
+        "responseEnd": 2202
       },
       {
         "name": "public-data/market-temperature.json",
         "decodedBodySize": 76912,
         "transferSize": 77212,
-        "startTime": 2105,
-        "responseEnd": 2112
+        "startTime": 2312,
+        "responseEnd": 2318
       },
       {
         "name": "public-data/kr-index-weights.json",
         "decodedBodySize": 7705,
         "transferSize": 8005,
-        "startTime": 2105,
-        "responseEnd": 2112
+        "startTime": 2312,
+        "responseEnd": 2318
       }
     ],
     "cssResources": [
       {
-        "name": "src/chunks/responsive-QE2FXMBX.css",
-        "decodedBodySize": 528662,
-        "transferSize": 528962,
+        "name": "src/chunks/responsive-JD33KYKH.css",
+        "decodedBodySize": 529149,
+        "transferSize": 529449,
         "startTime": 25,
-        "responseEnd": 45
+        "responseEnd": 44
       }
     ],
     "jsByKind": {
@@ -473,42 +446,42 @@
       {
         "path": "src/chunks/chunk-2ORT7YUX.js",
         "bytes": 85996,
-        "startMs": 736
+        "startMs": 750
       },
       {
-        "path": "src/chunks/market-regime-Y3R3MBEU.js",
+        "path": "src/chunks/market-regime-2HP7U756.js",
         "bytes": 45738,
-        "startMs": 1955
+        "startMs": 2039
       },
       {
-        "path": "src/chunks/chunk-MOLQJ6JZ.js",
+        "path": "src/chunks/chunk-EP6X2AGJ.js",
         "bytes": 26808,
-        "startMs": 736
+        "startMs": 750
       },
       {
         "path": "src/chunks/session-lean-JB5AUC4Q.js",
         "bytes": 21718,
-        "startMs": 397
+        "startMs": 479
       },
       {
-        "path": "src/chunks/home-face-7GTHXKH2.js",
+        "path": "src/chunks/home-face-4GUJ7DA7.js",
         "bytes": 18601,
-        "startMs": 698
+        "startMs": 703
       },
       {
-        "path": "src/chunks/chunk-CXGBX5FA.js",
+        "path": "src/chunks/chunk-BYGUNW6F.js",
         "bytes": 16223,
-        "startMs": 736
+        "startMs": 750
       },
       {
         "path": "src/chunks/chunk-XSMAPLBZ.js",
         "bytes": 15904,
-        "startMs": 538
+        "startMs": 572
       },
       {
         "path": "src/chunks/chunk-VA2CGPDR.js",
         "bytes": 14167,
-        "startMs": 737
+        "startMs": 751
       }
     ],
     "measuredBundle": "deploy",
@@ -521,8 +494,8 @@
     "glossaryBeforeUse": false,
     "termMarksBeforeGlossary": 21,
     "glossaryOnTermHover": true,
-    "routeMs": 39,
-    "wallMs": 9102,
+    "routeMs": 56,
+    "wallMs": 9170,
     "totalExternalRequests": 35,
     "quoteRequests": 24,
     "initialExternalRequests": 9,
@@ -572,66 +545,46 @@
     "hasTouch": true,
     "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
     "cpuThrottlingRate": 4,
-    "fcpMs": 468,
-    "dclMs": 1075,
-    "loadMs": 2127,
-    "maxLongTaskMs": 495,
-    "totalLongTaskMs": 2451,
+    "fcpMs": 404,
+    "dclMs": 1255,
+    "loadMs": 2661,
+    "maxLongTaskMs": 544,
+    "totalLongTaskMs": 2677,
     "longTaskCount": 19,
     "longTaskObservationWindowMs": 6000,
     "activePage": "page-signal",
-    "routeMs": 412,
+    "routeMs": 436,
     "longFramesSupported": true,
-    "longFrameCount": 23,
-    "longFrameTotalMs": 3380,
-    "longFrameBlockingMs": 1902,
+    "longFrameCount": 26,
+    "longFrameTotalMs": 3876,
+    "longFrameBlockingMs": 2175,
     "longFrameWindowMs": 6000,
     "topLongFrames": [
       {
-        "startTime": 2727,
-        "duration": 511,
-        "blockingDuration": 452,
-        "scriptCount": 2,
-        "scripts": [
-          {
-            "sourceURL": "js/aio-core.js",
-            "invoker": "TimerHandler:setTimeout",
-            "invokerType": "user-callback",
-            "duration": 495
-          },
-          {
-            "sourceURL": "js/aio-core.js",
-            "invoker": "TimerHandler:setTimeout",
-            "invokerType": "user-callback",
-            "duration": 7
-          }
-        ]
-      },
-      {
-        "startTime": 114,
-        "duration": 341,
-        "blockingDuration": 291,
+        "startTime": 3029,
+        "duration": 552,
+        "blockingDuration": 502,
         "scriptCount": 1,
         "scripts": [
           {
-            "sourceURL": "index.html",
-            "invoker": "http://127.0.0.1:55489/index.html",
-            "invokerType": "classic-script",
-            "duration": 42
+            "sourceURL": "js/aio-core.js",
+            "invoker": "TimerHandler:setTimeout",
+            "invokerType": "user-callback",
+            "duration": 545
           }
         ]
       },
       {
-        "startTime": 818,
-        "duration": 295,
-        "blockingDuration": 244,
+        "startTime": 978,
+        "duration": 319,
+        "blockingDuration": 268,
         "scriptCount": 4,
         "scripts": [
           {
             "sourceURL": "src/app/bootstrap.js",
-            "invoker": "http://127.0.0.1:55489/src/app/bootstrap.js",
+            "invoker": "http://127.0.0.1:56252/src/app/bootstrap.js",
             "invokerType": "module-script",
-            "duration": 220,
+            "duration": 235,
             "inputs": [
               "src/ai/context-builder.js",
               "src/ai/context/close-basis-evidence.js",
@@ -643,13 +596,13 @@
             "sourceURL": "js/aio-ui.js",
             "invoker": "#document.onDOMContentLoaded",
             "invokerType": "event-listener",
-            "duration": 20
+            "duration": 22
           },
           {
             "sourceURL": "js/aio-core.js",
             "invoker": "#document.onDOMContentLoaded",
             "invokerType": "event-listener",
-            "duration": 6
+            "duration": 7
           },
           {
             "sourceURL": "js/aio-ui.js",
@@ -660,16 +613,16 @@
         ]
       },
       {
-        "startTime": 1558,
-        "duration": 268,
-        "blockingDuration": 217,
+        "startTime": 1767,
+        "duration": 303,
+        "blockingDuration": 252,
         "scriptCount": 1,
         "scripts": [
           {
             "sourceURL": "src/chunks/chunk-2VFLICKL.js",
             "invoker": "ReadableStreamDefaultReader.read.then",
             "invokerType": "resolve-promise",
-            "duration": 257,
+            "duration": 289,
             "inputs": [
               "src/data/artifact-cache.js",
               "src/platform/http.js"
@@ -678,36 +631,23 @@
         ]
       },
       {
-        "startTime": 2510,
-        "duration": 215,
-        "blockingDuration": 138,
-        "scriptCount": 2,
-        "scripts": [
-          {
-            "sourceURL": "js/aio-data.js",
-            "invoker": "Response.json.then",
-            "invokerType": "resolve-promise",
-            "duration": 182
-          },
-          {
-            "sourceURL": "js/aio-data.js",
-            "invoker": "Response.json.then",
-            "invokerType": "resolve-promise",
-            "duration": 16
-          }
-        ]
+        "startTime": 123,
+        "duration": 272,
+        "blockingDuration": 219,
+        "scriptCount": 0,
+        "scripts": []
       },
       {
-        "startTime": 3496,
-        "duration": 199,
-        "blockingDuration": 149,
+        "startTime": 3842,
+        "duration": 231,
+        "blockingDuration": 170,
         "scriptCount": 1,
         "scripts": [
           {
             "sourceURL": "src/chunks/chunk-2VFLICKL.js",
             "invoker": "ReadableStreamDefaultReader.read.then",
             "invokerType": "resolve-promise",
-            "duration": 198,
+            "duration": 214,
             "inputs": [
               "src/data/artifact-cache.js",
               "src/platform/http.js"
@@ -716,48 +656,67 @@
         ]
       },
       {
-        "startTime": 3245,
-        "duration": 142,
-        "blockingDuration": 34,
-        "scriptCount": 2,
+        "startTime": 2813,
+        "duration": 206,
+        "blockingDuration": 152,
+        "scriptCount": 1,
         "scripts": [
           {
-            "sourceURL": "src/chunks/chunk-VUMEO45Z.js",
-            "invoker": "TimerHandler:setTimeout",
-            "invokerType": "user-callback",
-            "duration": 65,
-            "inputs": [
-              "src/platform/lifecycle.js"
-            ]
-          },
+            "sourceURL": "js/aio-data.js",
+            "invoker": "Response.json.then",
+            "invokerType": "resolve-promise",
+            "duration": 197
+          }
+        ]
+      },
+      {
+        "startTime": 2342,
+        "duration": 175,
+        "blockingDuration": 66,
+        "scriptCount": 3,
+        "scripts": [
           {
             "sourceURL": "src/chunks/chunk-E52JV62X.js",
             "invoker": "TimerHandler:setTimeout",
             "invokerType": "user-callback",
-            "duration": 63,
+            "duration": 110,
             "inputs": [
               "src/domain/screener/setup-profile.js",
               "src/ui/components/popover.js",
               "src/ui/components/term-marks.js"
             ]
+          },
+          {
+            "sourceURL": "src/app/bootstrap.js",
+            "invoker": "TimerHandler:setTimeout",
+            "invokerType": "user-callback",
+            "duration": 35,
+            "inputs": [
+              "src/ai/context-builder.js",
+              "src/ai/context/close-basis-evidence.js",
+              "src/ai/context/manifest.js",
+              "src/ai/inference.js"
+            ]
+          },
+          {
+            "sourceURL": "js/aio-ui.js",
+            "invoker": "TimerHandler:setTimeout",
+            "invokerType": "user-callback",
+            "duration": 12
           }
         ]
       },
       {
-        "startTime": 1924,
-        "duration": 138,
-        "blockingDuration": 88,
+        "startTime": 399,
+        "duration": 154,
+        "blockingDuration": 102,
         "scriptCount": 1,
         "scripts": [
           {
-            "sourceURL": "src/chunks/chunk-2VFLICKL.js",
-            "invoker": "ReadableStreamDefaultReader.read.then",
-            "invokerType": "resolve-promise",
-            "duration": 132,
-            "inputs": [
-              "src/data/artifact-cache.js",
-              "src/platform/http.js"
-            ]
+            "sourceURL": "index.html",
+            "invoker": "http://127.0.0.1:56252/index.html",
+            "invokerType": "classic-script",
+            "duration": 52
           }
         ]
       }
@@ -765,159 +724,138 @@
     "jsonResources": [
       {
         "name": "public-data/data.json",
-        "decodedBodySize": 462864,
-        "transferSize": 463164,
+        "decodedBodySize": 492897,
+        "transferSize": 493197,
         "startTime": 33,
-        "responseEnd": 62
+        "responseEnd": 67
       },
       {
         "name": "public-data/history.json",
-        "decodedBodySize": 4352210,
-        "transferSize": 4352510,
-        "startTime": 33,
-        "responseEnd": 2365
+        "decodedBodySize": 4364595,
+        "transferSize": 4364895,
+        "startTime": 34,
+        "responseEnd": 2645
       },
       {
         "name": "public-data/today-verdict.json",
         "decodedBodySize": 1084,
         "transferSize": 1384,
-        "startTime": 37,
-        "responseEnd": 61
+        "startTime": 39,
+        "responseEnd": 64
       },
       {
         "name": "public-config.json",
         "decodedBodySize": 1078,
         "transferSize": 1378,
-        "startTime": 1006,
-        "responseEnd": 1056
+        "startTime": 1180,
+        "responseEnd": 1235
       },
       {
         "name": "public-data/macro-calendar.json",
         "decodedBodySize": 7337,
         "transferSize": 7637,
-        "startTime": 1037,
-        "responseEnd": 1057
+        "startTime": 1213,
+        "responseEnd": 1237
       },
       {
         "name": "public-data/reconciliation-status.json",
-        "decodedBodySize": 65145,
-        "transferSize": 65445,
-        "startTime": 1142,
-        "responseEnd": 1145
+        "decodedBodySize": 65240,
+        "transferSize": 65540,
+        "startTime": 1330,
+        "responseEnd": 1334
       },
       {
         "name": "public-data/market-snapshot.json",
-        "decodedBodySize": 18303,
-        "transferSize": 18603,
-        "startTime": 1233,
-        "responseEnd": 1236
+        "decodedBodySize": 18353,
+        "transferSize": 18653,
+        "startTime": 1424,
+        "responseEnd": 1428
       },
       {
         "name": "public-data/rotation-detail.json",
         "decodedBodySize": 266731,
         "transferSize": 267031,
-        "startTime": 1256,
-        "responseEnd": 1260
+        "startTime": 1457,
+        "responseEnd": 1461
       },
       {
         "name": "public-data/macro-history.json",
         "decodedBodySize": 331704,
         "transferSize": 332004,
-        "startTime": 1373,
-        "responseEnd": 1378
+        "startTime": 1587,
+        "responseEnd": 1601
       },
       {
         "name": "public-data/official-references.json",
-        "decodedBodySize": 4326,
-        "transferSize": 4626,
-        "startTime": 1622,
-        "responseEnd": 1820
+        "decodedBodySize": 4313,
+        "transferSize": 4613,
+        "startTime": 1838,
+        "responseEnd": 2060
       },
       {
         "name": "public-data/telegram-digest.json",
-        "decodedBodySize": 371638,
-        "transferSize": 371938,
-        "startTime": 1657,
-        "responseEnd": 1821
+        "decodedBodySize": 375194,
+        "transferSize": 375494,
+        "startTime": 1879,
+        "responseEnd": 2062
       },
       {
         "name": "public-data/operator-note.json",
         "decodedBodySize": 328,
         "transferSize": 628,
-        "startTime": 1815,
-        "responseEnd": 1820
+        "startTime": 2055,
+        "responseEnd": 2061
       },
       {
         "name": "public-data/freshness/refresh-data.json",
         "decodedBodySize": 7171,
         "transferSize": 7471,
-        "startTime": 1922,
-        "responseEnd": 1928
+        "startTime": 2164,
+        "responseEnd": 2170
       },
       {
         "name": "public-data/freshness/refresh-screener.json",
-        "decodedBodySize": 5648,
-        "transferSize": 5948,
-        "startTime": 1923,
-        "responseEnd": 1927
+        "decodedBodySize": 5650,
+        "transferSize": 5950,
+        "startTime": 2165,
+        "responseEnd": 2171
       },
       {
         "name": "public-data/model-validation-status.json",
         "decodedBodySize": 5264,
         "transferSize": 5564,
-        "startTime": 2427,
-        "responseEnd": 2430
+        "startTime": 2701,
+        "responseEnd": 2705
       },
       {
         "name": "public-data/screener.json",
-        "decodedBodySize": 2406160,
-        "transferSize": 2406460,
-        "startTime": 2693,
-        "responseEnd": 3434
+        "decodedBodySize": 2408507,
+        "transferSize": 2408807,
+        "startTime": 2984,
+        "responseEnd": 3792
       },
       {
         "name": "public-data/screener-universe.json",
         "decodedBodySize": 134907,
         "transferSize": 135207,
-        "startTime": 2694,
-        "responseEnd": 2725
+        "startTime": 2984,
+        "responseEnd": 3020
       },
       {
         "name": "public-data/model-validation-status.json",
         "decodedBodySize": 5264,
         "transferSize": 5564,
-        "startTime": 2694,
-        "responseEnd": 2725
-      },
-      {
-        "name": "public-data/stress-outcomes.json",
-        "decodedBodySize": 3618,
-        "transferSize": 3918,
-        "startTime": 7818,
-        "responseEnd": 7827
-      },
-      {
-        "name": "public-data/scenario-outcomes.json",
-        "decodedBodySize": 45924,
-        "transferSize": 46224,
-        "startTime": 7818,
-        "responseEnd": 7827
-      },
-      {
-        "name": "public-data/scenario-state.json",
-        "decodedBodySize": 213338,
-        "transferSize": 213638,
-        "startTime": 7819,
-        "responseEnd": 7827
+        "startTime": 2985,
+        "responseEnd": 3019
       }
     ],
     "cssResources": [
       {
-        "name": "src/chunks/responsive-QE2FXMBX.css",
-        "decodedBodySize": 528662,
-        "transferSize": 528962,
+        "name": "src/chunks/responsive-JD33KYKH.css",
+        "decodedBodySize": 529149,
+        "transferSize": 529449,
         "startTime": 30,
-        "responseEnd": 63
+        "responseEnd": 67
       }
     ]
   }
