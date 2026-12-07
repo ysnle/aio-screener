@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-07T07:32:44.814Z",
+ "generatedAt": "2026-12-07T22:33:23.005Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,7 +8,7 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3860,
  "stored": 3487,
- "attempted": 13,
+ "attempted": 0,
  "updated": 0,
  "failures": [
   {
@@ -4741,18 +4741,18 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:47771690525",
-  "attemptedAt": "2026-12-07T07:32:33.219Z",
+  "runId": "gha:47933932924",
+  "attemptedAt": "2026-12-07T22:33:13.039Z",
   "sourceRevision": "sec-company-tickers:a64333df6113dceaa173695b7efae3bf1c19701838c2eb19f4e941f0789d9b5a",
   "inputWatermarks": {
-   "universe": "2026-12-07T07:32:31.677Z",
-   "screener": "2026-12-07T07:31:38.795Z",
-   "previousArtifact": "2026-12-06T02:57:04.380Z"
+   "universe": "2026-12-07T22:33:11.476Z",
+   "screener": "2026-12-07T22:32:32.509Z",
+   "previousArtifact": "2026-12-07T07:32:44.814Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3860,
-   "attempted": 13,
+   "attempted": 0,
    "updated": 0,
    "retained": 3487,
    "pendingEligible": 373
@@ -4760,8 +4760,8 @@
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 379,
@@ -4771,8 +4771,8 @@
   },
   "lastSuccessfulObservation": "2026-12-06T02:56:43.640Z",
   "publication": {
-   "status": "NO_REFRESH_RETAINED",
-   "reason": "every attempted target failed; previously stored rows stay published",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -332046,7 +332046,7 @@
  "issuerSicCoverage": {
   "classified": 3815,
   "eligible": 3860,
-  "passAttempted": 42,
+  "passAttempted": 46,
   "passUpdated": 1,
   "passFailed": 0
  },
@@ -350109,7 +350109,7 @@
    "sic": "2836",
    "description": "Biological Products, (No Diagnostic Substances)",
    "cik": "0001838716",
-   "observedAt": "2026-11-07T07:33:40.259Z"
+   "observedAt": "2026-12-07T22:33:13.039Z"
   },
   "SAFE": {
    "sic": "6798",
