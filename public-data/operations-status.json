@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-07T22:32:36.564Z",
+  "generatedAt": "2026-12-08T02:44:33.344Z",
   "dataRevision": "market-snapshot:2026-12-07T20:58:32.214Z:0e5d1ba5",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
@@ -73,7 +73,7 @@
     },
     "screener-extended": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-07T07:37:38.860Z",
+      "asOf": "2026-12-07T22:38:18.679Z",
       "missingReason": null,
       "sources": [
         "durable"
@@ -188,9 +188,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-07T20:58:32.214Z",
-        "ageHours": 1.57,
+        "ageHours": 5.77,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-07T22:32:36.564Z",
+        "evaluatedAt": "2026-12-08T02:44:33.344Z",
         "reason": null
       },
       "readiness": {
@@ -217,7 +217,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-07T22:32:36.564Z"
+        "evidenceEvaluatedAt": "2026-12-08T02:44:33.344Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -285,7 +285,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-07T22:32:36.564Z"
+        "evidenceEvaluatedAt": "2026-12-08T02:44:33.344Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -328,8 +328,8 @@
     "categoryCount": 22,
     "overall": "PARTIAL",
     "counts": {
-      "PARTIAL": 13,
-      "MATCH": 5,
+      "PARTIAL": 15,
+      "MATCH": 3,
       "BLOCKED": 4
     },
     "closure": {
@@ -343,6 +343,7 @@
         "us-breadth",
         "kr-breadth",
         "breadth-history",
+        "treasury-curve",
         "hy-oas",
         "cpi-pce",
         "retail-housing-ism",
@@ -351,6 +352,7 @@
         "news",
         "commodities-fx",
         "global-indices",
+        "crypto",
         "kr-macro-vkospi-supply"
       ],
       "partialCategories": [
@@ -359,6 +361,7 @@
         "us-breadth",
         "kr-breadth",
         "breadth-history",
+        "treasury-curve",
         "hy-oas",
         "cpi-pce",
         "retail-housing-ism",
@@ -366,7 +369,8 @@
         "macro-calendar",
         "news",
         "commodities-fx",
-        "global-indices"
+        "global-indices",
+        "crypto"
       ],
       "operatorRequiredCategories": [
         "put-call",
