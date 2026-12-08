@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T23:26:09.183Z",
-  "attemptedAt": "2026-12-08T23:26:09.183Z",
-  "lastSuccessfulAt": "2026-12-08T23:26:09.183Z",
+  "generatedAt": "2026-12-08T23:53:07.957Z",
+  "attemptedAt": "2026-12-08T23:53:07.957Z",
+  "lastSuccessfulAt": "2026-12-08T23:53:07.957Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-24T23:26:02.779Z",
-  "until": "2026-12-08T23:26:02.779Z",
+  "since": "2026-11-24T23:53:02.042Z",
+  "until": "2026-12-08T23:53:02.042Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -91,33 +91,33 @@
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71265
+      "lastPostId": 71267
     },
     {
       "channel": "bornlupin",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 220,
+      "count": 222,
       "freshCount": 39,
-      "eligibleTextCount": 219,
-      "selectedCount": 121,
+      "eligibleTextCount": 221,
+      "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21498
+      "lastPostId": 21501
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 828,
+      "count": 827,
       "freshCount": 33,
-      "eligibleTextCount": 826,
+      "eligibleTextCount": 825,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73635
+      "lastPostId": 73636
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,50 +137,53 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2090,
-  "retainedItemCount": 416,
+  "count": 2091,
+  "retainedItemCount": 414,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2090,
-    "eligibleTextCount": 2062,
+    "observedCount": 2091,
+    "eligibleTextCount": 2063,
     "mediaOnlyCount": 28,
     "mediaAttachedCount": 794,
     "photoPostCount": 707,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 421,
-    "broadSignalCount": 926,
-    "selectedRawCount": 368,
-    "selectedEligibleCount": 368,
+    "broadSignalCount": 925,
+    "selectedRawCount": 367,
+    "selectedEligibleCount": 367,
     "selectedRawCoveragePct": 17.8,
     "selectedOfObservedPct": 17.6,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "power": 236,
+    "ai-policy": 156,
+    "market-note": 787,
+    "earnings": 225,
     "geo": 211,
     "macro": 355,
-    "ai-policy": 155,
-    "market-note": 784,
-    "semi": 615,
+    "semi": 611,
     "healthcare": 77,
-    "earnings": 226,
-    "power": 236,
     "kr-market": 100,
-    "flows": 62,
-    "equity": 99,
-    "credit": 92,
+    "flows": 61,
+    "equity": 98,
+    "credit": 91,
     "crypto": 4,
     "japan": 61,
     "media-only": 28,
     "optical": 22,
-    "insider": 8
+    "insider": 7
   },
   "tickerCounts": {
-    "MSFT": 40,
-    "NVDA": 315,
+    "MSFT": 42,
+    "GOOG": 56,
+    "AMZN": 69,
+    "PLTR": 10,
+    "NVDA": 312,
     "AVGO": 15,
     "ADBE": 9,
     "AVAV": 1,
@@ -189,14 +192,12 @@
     "META": 8,
     "MU": 40,
     "ORCL": 9,
-    "AMZN": 68,
     "SMCI": 3,
     "005930.KS": 33,
     "TSM": 54,
     "000660.KS": 34,
     "TSLA": 55,
     "OKTA": 7,
-    "GOOG": 55,
     "INTC": 2,
     "016360.KS": 1,
     "AAPL": 12,
@@ -252,7 +253,6 @@
     "BAC": 1,
     "AXP": 1,
     "GFI": 1,
-    "PLTR": 9,
     "LITE": 4,
     "CRDO": 1,
     "MDB": 1,
@@ -286,35 +286,35 @@
     "AMBA": 1
   },
   "themes": [
-    "Market Notes (784 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 08일 (화요일) 1. 미국 증시 선물 현황 • 다우: 50,454.50 (+0.07%) • S&P500: 7,240.80 (+0.25%) •...",
-    "Semiconductors/Memory (615 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클...",
+    "Market Notes (787 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 08일 (화요일) 1. 미국 증시 선물 현황 • 다우: 50,454.50 (+0.07%) • S&P500: 7,240.80 (+0.25%) •...",
+    "Semiconductors/Memory (611 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클...",
     "Macro/Rates (355 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해...",
     "AI Power/Grid (236 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (226 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS...",
+    "Earnings/Corporate (225 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS...",
     "Geopolitics (211 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
-    "AI Policy/Export Controls (155 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
+    "AI Policy/Export Controls (156 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (100 posts in 14-day research window): >>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향 조정과는 대조적인 움직임 •Mixo Das 등 전략가들은 보고서에서 2027년 한국 대표 주가지수인..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 315,
+      "count": 312,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
     },
     {
       "key": "AMZN",
-      "count": 68,
+      "count": 69,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
+    },
+    {
+      "key": "GOOG",
+      "count": 56,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면 수요일 하원 규칙위원회에 상정될 예정. 다만 일정이 목요일로 연기될 가능성도 제기. • 미국..."
     },
     {
       "key": "TSLA",
       "count": 55,
       "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,..."
-    },
-    {
-      "key": "GOOG",
-      "count": 55,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면 수요일 하원 규칙위원회에 상정될 예정. 다만 일정이 목요일로 연기될 가능성도 제기. • 미국..."
     },
     {
       "key": "TSM",
@@ -323,7 +323,7 @@
     },
     {
       "key": "MSFT",
-      "count": 40,
+      "count": 42,
       "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
     },
     {
@@ -382,7 +382,7 @@
       "topics": [
         "credit"
       ],
-      "count": 92,
+      "count": 91,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
     },
     {
@@ -391,7 +391,7 @@
       "topics": [
         "semi"
       ],
-      "count": 615,
+      "count": 611,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
     },
     {
@@ -418,7 +418,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 155,
+      "count": 156,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로..."
     },
     {
@@ -436,7 +436,7 @@
       "topics": [
         "equity"
       ],
-      "count": 99,
+      "count": 98,
       "focus": "미국 기업 애널리스트 평가 정리 (12월 8일) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 뱅크오브아메리카, 매수(Buy) 유지. 목표주가 $240 유지. 클라우드 인프라(IaaS) 성장..."
     },
     {
@@ -454,7 +454,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 226,
+      "count": 225,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억 달러(+15% QoQ), EPS $38.37로 컨센서스에 부합할 전망 2월 분기 예상 매출 700억 달러, EPS..."
     },
     {
@@ -481,7 +481,7 @@
       "topics": [
         "flows"
       ],
-      "count": 62,
+      "count": 61,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X..."
     },
     {
@@ -490,8 +490,8 @@
       "topics": [
         "insider"
       ],
-      "count": 8,
-      "focus": "No retained full-text sample; 8 observed posts in the 14-day research window."
+      "count": 7,
+      "focus": "No retained full-text sample; 7 observed posts in the 14-day research window."
     },
     {
       "id": "market-note",
@@ -499,7 +499,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 784,
+      "count": 787,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 08일 (화요일) 1. 미국 증시 선물 현황 • 다우: 50,454.50 (+0.07%) • S&P500: 7,240.80 (+0.25%) •..."
     }
   ],
@@ -969,9 +969,7 @@
       "datetime": "2026-12-08T07:04:24.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "kr-market"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -981,12 +979,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:..."
+      ]
     },
     {
       "id": "insidertracking/71202",
@@ -1698,23 +1696,6 @@
       ]
     },
     {
-      "id": "bornlupin/21273",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21273",
-      "datetime": "2026-11-24T23:37:37.000Z",
-      "localDateKst": "2026-11-25",
-      "tags": [
-        "power"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "델( $DELL ) FY27 3Q 어닝콜 – AI 수요 지속성, 데이터센터 지연 및 파이낸싱 우려 관련 1. AI 수요 둔화 징후 전혀 없다 • AI 수요는 지속 가능하다. 인텔리전스(지능)에 대한 수요는...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "HANAchina/73562",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73562",
@@ -1727,9 +1708,85 @@
       "hasText": true,
       "summary": ">>중신증권 : 중국 기술주 반등 기회 포착…국산 공급망과 피지컬 AI 주목 •중신증권(CITIC)은 12월 기술주 투자전략에서 2026년 6월 이후 이어진 큰 폭의 조정으로 비관적 심리가 집중적으로 해소,...",
       "tickers": []
+    },
+    {
+      "id": "bornlupin/21490",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21490",
+      "datetime": "2026-12-08T05:49:44.000Z",
+      "localDateKst": "2026-12-08",
+      "tags": [
+        "credit",
+        "geo",
+        "semi",
+        "earnings"
+      ],
+      "score": 97,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "WFC"
+      ],
+      "summary": "웰스파고 TMT Summit 2026: 오픈AI 핵심 내용 AI 수요 둔화 조짐은 없다 (No Signs of Slowing AI Demand) Wells Fargo Equity Research 웰스파고 종합..."
     }
   ],
   "broadItems": [
+    {
+      "id": "bornlupin/21501",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21501",
+      "datetime": "2026-12-08T23:48:39.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "power",
+        "ai-policy"
+      ],
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "GOOG",
+        "AMZN",
+        "PLTR"
+      ],
+      "summary": "모건스탠리 \"기업 AI 도입 확대 지속…소프트웨어·사이버 보안 수혜\" 모건스탠리는 인공지능(AI) 투자에 대한 시장의 우려에도 기업들의 AI 도입이 지속적으로 확대될 것이라며 인프라 소프트웨어, 사이버보안,..."
+    },
+    {
+      "id": "bornlupin/21500",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21500",
+      "datetime": "2026-12-08T23:30:47.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "earnings"
+      ],
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": "씨티, 앱러빈(APP) 매수 의견, 목표주가 500달러 앱러빈의 아시아·태평양 및 미국 내 스토어 수 급증이 중국 소재 사기성 업체들에 의해 주도됐다는 컬퍼 리서치의 부정적인 보고서 발표 이후에도 매수..."
+    },
+    {
+      "id": "bornlupin/21499",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21499",
+      "datetime": "2026-12-08T23:26:26.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "ai-policy"
+      ],
+      "score": 54,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "MSFT"
+      ],
+      "summary": "브래드 스미스 마이크로소프트(MS) 부회장 겸 사장 AI를 더욱 강력하게 만들기 위한 경쟁은 전속력으로 진행되고 있지만 , AI의 안전성을 확보하는 우리의 역량은 그 속도를 따라가지 못하고 있습니다. 악의적인..."
+    },
     {
       "id": "HANAchina/73635",
       "channel": "HANAchina",
@@ -2472,16 +2529,14 @@
       "datetime": "2026-12-08T11:37:26.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": "Stifel) 마이크론 목표가 $1000으로 하향(기존 $1500) NAND 현물 가격이 지난 한 달여 동안 점점 더 큰 압박을 받으면서 계약 가격도 하락 전환할 수 있다는 우려가 생기고 있다고 언급했습니다....",
       "tickers": [
         "MU"
-      ],
-      "summary": "Stifel) 마이크론 목표가 $1000으로 하향(기존 $1500) NAND 현물 가격이 지난 한 달여 동안 점점 더 큰 압박을 받으면서 계약 가격도 하락 전환할 수 있다는 우려가 생기고 있다고 언급했습니다...."
+      ]
     },
     {
       "id": "insidertracking/71224",
@@ -2727,9 +2782,7 @@
       "datetime": "2026-12-08T07:04:24.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "kr-market"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -2739,12 +2792,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:..."
+      ]
     },
     {
       "id": "HANAchina/73594",
@@ -5232,16 +5285,15 @@
       "datetime": "2026-12-07T00:02:31.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 62,
       "hasText": true,
+      "summary": "사티아 나델라 MS CEO: 지능의 두 가지 프런티어(The Two Frontiers of Intelligence) AI 산업이 추구해야 할 두 가지 프런티어가 있다. 하나는 지능 자체를 구축하는 것이고,...",
       "tickers": [],
       "relatedTickers": [
         "MSFT"
-      ],
-      "summary": "사티아 나델라 MS CEO: 지능의 두 가지 프런티어(The Two Frontiers of Intelligence) AI 산업이 추구해야 할 두 가지 프런티어가 있다. 하나는 지능 자체를 구축하는 것이고,..."
+      ]
     },
     {
       "id": "bornlupin/21458",
@@ -8458,69 +8510,6 @@
       "relatedTickers": [
         "AVGO"
       ]
-    },
-    {
-      "id": "bornlupin/21333",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21333",
-      "datetime": "2026-11-28T13:33:20.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "macro",
-        "geo"
-      ],
-      "score": 67,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "켄 피셔 \"호르무즈 공포는 사라지고 국제유가는 급락할 것\" ( 11월 22일 조선일보 WEEKLY BIZ에 실린 켄 피셔(Ken Fisher) 피셔인베스트먼트 회장의 칼럼) 이란 전쟁이 완전히 끝나지 않더라도...",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21330",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21330",
-      "datetime": "2026-11-28T07:13:08.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "earnings"
-      ],
-      "score": 53,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "앤스로픽 매출 성장 전망 - SALP 2025년 초 ARR: 10억 달러 2026년 10월 ARR: 810억 달러 22개월 만에 약 80배 성장 2025년 약 10배 성장 2026년에도 약 10배 성장 예상...",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21329",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21329",
-      "datetime": "2026-11-28T07:05:33.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "market-note"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "일론 머스크 누가 더 많이 구매할지는 확실하지 않지만, 구글은 우리로부터 더 많은 컴퓨팅 자원을 임대하는 데 관심을 표명했습니다. 고대역폭 AI 학습을 위해 구성된 대규모 통합 컴퓨팅 클러스터의 임대 가격은...",
-      "tickers": [
-        "GOOG"
-      ]
     }
   ],
   "current24hItems": [
@@ -9176,16 +9165,14 @@
       "datetime": "2026-12-08T11:37:26.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": "Stifel) 마이크론 목표가 $1000으로 하향(기존 $1500) NAND 현물 가격이 지난 한 달여 동안 점점 더 큰 압박을 받으면서 계약 가격도 하락 전환할 수 있다는 우려가 생기고 있다고 언급했습니다....",
       "tickers": [
         "MU"
-      ],
-      "summary": "Stifel) 마이크론 목표가 $1000으로 하향(기존 $1500) NAND 현물 가격이 지난 한 달여 동안 점점 더 큰 압박을 받으면서 계약 가격도 하락 전환할 수 있다는 우려가 생기고 있다고 언급했습니다...."
+      ]
     },
     {
       "id": "insidertracking/71224",
@@ -9431,9 +9418,7 @@
       "datetime": "2026-12-08T07:04:24.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "kr-market"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -9443,12 +9428,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:..."
+      ]
     },
     {
       "id": "HANAchina/73594",
@@ -10297,7 +10282,7 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 59,
+    "pt": 60,
     "earnings": 13,
     "macro": 2,
     "event": 160
@@ -10400,6 +10385,20 @@
       "ratingAction": null,
       "date": "2026-12-09",
       "post": "insidertracking/71239"
+    },
+    {
+      "kind": "pt",
+      "key": "pt|APP|Citi|2026-12-09",
+      "ticker": "APP",
+      "broker": "Citi",
+      "ptFrom": null,
+      "ptTo": 500,
+      "currency": "USD",
+      "direction": "set",
+      "rating": "buy",
+      "ratingAction": null,
+      "date": "2026-12-09",
+      "post": "bornlupin/21500"
     },
     {
       "kind": "pt",
@@ -11468,7 +11467,10 @@
       "unconfirmed": false,
       "date": "2026-12-09",
       "at": "2026-12-08T23:15:37.000Z",
-      "post": "bornlupin/21497"
+      "post": "bornlupin/21497",
+      "posts": [
+        "bornlupin/21497"
+      ]
     },
     {
       "kind": "event",
