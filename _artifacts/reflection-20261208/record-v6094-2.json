@@ -1,0 +1,33 @@
+{
+  "version": "v60.94",
+  "date": "2026-12-08",
+  "r": null,
+  "qa_section": "v60.94 갱신 멈춤·지수 카드 문장",
+  "note": "지수 카드가 넘지 않은 가격을 넘었다고 말함, 미국 카드 가격의 달러 표시 누락",
+  "p": {
+    "title": "지수 카드가 넘지 않은 직전 고점을 '넘어'라고 말하고, 미국 카드 가격에서 $가 빠짐",
+    "symptom": "12/7 종가 QQQ 644.16 카드가 \"직전 고점(672.16)을 넘어 반등이 추세로 바뀌는 자리입니다\"라고 썼다. 같은 화면 머리글은 \"어느 지수도 직전 고점을 넘지 못해\"와 \"나스닥 100·S&P 500·러셀 2000은 직전 고점 위에 자리 잡았습니다\"를 나란히 썼다. v60.93 이후 미국 지수 카드의 종가·약화 가격에서 $가 빠졌다.",
+    "root_cause": "카드의 상태(돌파 수용)는 종가가 최근 넘은 선(더 낮은 앞선 고점)에 대한 것인데, 문장은 다른 값인 현재 유효한 직전 고점(reading.resistance)을 그 자리에 넣었다. 머리글도 두 가지 다른 고점을 같은 말 '직전 고점'으로 불렀다. $ 누락은 v60.93 편집 스크립트의 String.replace가 치환 문자열의 '$$'를 '$' 하나로 바꾼 것이다.",
+    "fix": "market-charts.js cardReadLine: 일봉 카드는 넘은 선 자체를 말한다(\"11/13 고점($640.1) 위로 올라와 지키고 있습니다. 추세가 돌아서려면 직전 고점($672.16)도 넘어야 합니다\"). 이탈도 깨진 선을 말한다. 머리글의 경계 표현은 '앞선 고점·저점'으로 바꿔 확인 문장의 '직전 고점'과 구분했다. market-candles.js priceOf에 $를 되돌렸다.",
+    "violated_rule": "C16",
+    "prevention": "ci-esm-core-unit-check 'v60.94 a bars card states its boundary against the line it crossed', 'v60.94 a lost line is the one the close crossed'; ci-chart-scale-browser-check는 펀드 카드 가격에 $가 있고 포인트 지수 카드에는 없는지 본다.",
+    "verification": "node scripts/ci-esm-core-unit-check.mjs && node scripts/ci-chart-scale-browser-check.mjs",
+    "files": [
+      "src/domain/technical/market-charts.js",
+      "src/ui/components/market-candles.js",
+      "scripts/ci-esm-core-unit-check.mjs",
+      "scripts/ci-chart-scale-browser-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-NEWS-READING-STALE-PRICES-01",
+      "text": "12/8 뉴스 AI 읽기가 12/7 세션 보도를 두고 12/4 가격(엔비디아 -7.8%, SOXX -6.6%)을 근거로 썼다. 읽기에 넘기는 가격 묶음이 최신 세션인지, 읽기의 기준일이 세션과 다르면 다시 쓰는지 확인한다.",
+      "verify_by": "screen-readings.json news 항목의 basis와 market-day 세션 대조",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**지수 카드 문장 ({P}):** 지수 카드가 실제로 넘은 선을 말하도록 고쳐, 넘지 않은 직전 고점을 넘었다고 읽히던 문장을 없앴다. 미국 지수 카드 가격의 $ 표시를 되돌렸다."
+  ]
+}

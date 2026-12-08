@@ -35,6 +35,8 @@ export const FAST_PLANE_WRITE_POLICY = Object.freeze({
 // cron), so one failing producer cycle left data stale for half a day. This worker's reliable
 // 5-minute cron dispatches the workflow at :20 and :50. Without GITHUB_DISPATCH_TOKEN (a
 // fine-grained PAT with Actions: read/write on this repository only) it does nothing.
+// Longer than the longest job limit of the dispatched workflows (45 minutes) with room for a slow runner pickup.
+export const ACTIVE_RUN_MAX_MS = 120 * 60000;
 export const REFRESH_DISPATCH_POLICY = Object.freeze({ workflow: 'refresh-data.yml', ref: 'main', slotMinutes: [20, 50], trigger: 'scheduler' });
 // The screener workflow's GitHub crons (00:53/06:53/12:53/18:53Z, plus 21:53Z after the US close) are best-effort too,
 // so the same 5-minute cron backs up the two that follow a close (06:53Z after KR, 21:53Z after US) 32 minutes later
@@ -121,8 +123,14 @@ async function dispatchWorkflow(policy, { env, scheduledTime = Date.now(), fetch
     const recent = await client.requestJson(`${base}/runs?branch=main&per_page=20`, { headers, redirect: 'manual' });
     if (!recent.ok || !Array.isArray(recent.data?.workflow_runs)) return finish({ dispatched: false, reason: 'workflow-observation-failed', status: recent.status });
     const runs = recent.data.workflow_runs.filter(run => run.head_branch === policy.ref);
-    const active = runs.find(run => ['queued', 'in_progress', 'waiting', 'requested', 'pending'].includes(run.status));
+    // A run that has sat unfinished past any job's time limit is not running: on 2026-12-07 one dispatch stayed 'queued'
+    // with no jobs (GitHub refused to cancel it) and every slot for 17 hours answered workflow-active. A run with no
+    // readable start time still counts as active.
+    const unfinished = runs.filter(run => ['queued', 'in_progress', 'waiting', 'requested', 'pending'].includes(run.status));
+    const ageOf = run => at.getTime() - Date.parse(run.run_started_at || run.created_at || '');
+    const active = unfinished.find(run => !(ageOf(run) > ACTIVE_RUN_MAX_MS));
     if (active) return finish({ dispatched: false, reason: 'workflow-active', runId: active.id });
+    const abandoned = unfinished.find(run => ageOf(run) > ACTIVE_RUN_MAX_MS);
     // Where the GitHub cron is only this dispatcher's fallback (scripts/cron-fallback-guard.mjs), a cron run that stood down
     // still ends 'success' without producing anything, so it must not count as the recent success that skips this slot.
     // A fallback cron that did produce is ignored too; the cost is at most one extra cycle after a missed slot.
@@ -139,7 +147,7 @@ async function dispatchWorkflow(policy, { env, scheduledTime = Date.now(), fetch
       method: 'POST', headers, redirect: 'manual',
       body: JSON.stringify(policy.body())
     });
-    return finish({ dispatched: response.status === 204, reason: response.status === 204 ? 'accepted' : 'dispatch-failed', status: response.status });
+    return finish({ dispatched: response.status === 204, reason: response.status === 204 ? 'accepted' : 'dispatch-failed', status: response.status, ...(abandoned ? { abandonedRunId: abandoned.id } : {}) });
   } catch { return finish({ dispatched: false, reason: 'dispatch-error' }); }
 }
 

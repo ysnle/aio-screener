@@ -27,7 +27,7 @@ const CLOSES_SESSIONS = 130;
 const INDEX_BARS = Object.freeze({ kospi: '^KS11', kosdaq: '^KQ11' });
 const whole = (value) => Math.round(value).toLocaleString('en-US');
 const isKorean = (symbol) => /\.K[SQ]$/i.test(String(symbol || ''));
-const priceOf = (symbol) => (isKorean(symbol) ? (value) => `₩${whole(value)}` : (value) => `${value.toFixed(2)}`);
+const priceOf = (symbol) => (isKorean(symbol) ? (value) => `₩${whole(value)}` : (value) => `$${value.toFixed(2)}`);
 // An index drawn from its own bars is read in index points; a fund or a stock in its currency.
 const moneyOf = (spec) => (spec.chart && !spec.symbol ? whole : priceOf(spec.symbol));
 

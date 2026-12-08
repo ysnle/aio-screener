@@ -385,6 +385,15 @@ export function cardReadLine(reading, { swing = null, money = num } = {}) {
   const over = own ? !!swing.aboveHigh : reading.boundary?.state === 'accepted';
   const s50 = Number.isFinite(reading.s50) ? reading.s50 : null;
   const ma = s50 == null ? '' : `50일선 ${s50 < 0 ? '아래' : '위'}(${signed(s50)})`;
+  // A card drawn from bars states its boundary against the line that boundary crossed. The standing swing high and low
+  // (reading.resistance, reading.support) are other prices: on 12/7 QQQ at 644.16 read "직전 고점(672.16)을 넘어", the
+  // crossed line being a lower, earlier high.
+  const crossed = !own && Number.isFinite(reading.boundary?.line) ? reading.boundary : null;
+  if (crossed && lost) return `${md(crossed.lineDate)} 저점(${money(crossed.line)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
+  if (crossed && over) {
+    const next = high && Number.isFinite(reading.close) && high.value > reading.close && high.value > crossed.line ? high : null;
+    return `${md(crossed.lineDate)} 고점(${money(crossed.line)}) 위로 올라와 지키고 있습니다${next ? `. 추세가 돌아서려면 직전 고점(${money(next.value)})도 넘어야 합니다` : ' — 반등이 추세로 바뀌는 자리입니다'}${s50 != null && s50 < 0 ? `. 아직 ${ma}입니다` : ''}.`;
+  }
   if (lost && low) return `${md(low.date)} 직전 저점(${money(low.value)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
   if (over && high) return `직전 고점(${money(high.value)})을 넘어 반등이 추세로 바뀌는 자리입니다${s50 != null && s50 < 0 ? `. 다만 아직 ${ma}입니다` : ''}.`;
   const first = s50 == null ? (low ? `${md(low.date)} 직전 저점을 지키고 있지만` : '')
@@ -418,8 +427,8 @@ export function chartsConclusion(readings) {
 
 // The boundary states in plain words for the lead sentence (the card heads keep INDEX_READ_WORDS; their definitions are
 // the method fold's).
-const LEAD_BOUNDARY = Object.freeze({ 'false-break': '한때 깨졌던 직전 저점을 되찾았습니다', attempt: '직전 고점을 넘보고 있습니다', accepted: '직전 고점 위에 자리 잡았습니다',
-  failed: '직전 고점을 넘다 밀려났습니다', breakdown: '직전 저점 아래로 내려갔습니다', flipped: '깨진 직전 저점 아래에 머물러 있습니다' });
+const LEAD_BOUNDARY = Object.freeze({ 'false-break': '한때 깨졌던 직전 저점을 되찾았습니다', attempt: '앞선 고점을 넘보고 있습니다', accepted: '앞선 고점 하나를 넘어 지키고 있습니다',
+  failed: '앞선 고점을 넘다 밀려났습니다', breakdown: '앞선 저점 아래로 내려갔습니다', flipped: '깨진 앞선 저점 아래에 머물러 있습니다' });
 const LEAD_CONFIRM = Object.freeze({ up: '지수들이 함께 직전 고점을 넘어 상승이 확인됐습니다.', down: '지수들이 함께 직전 저점을 깨 하락이 확인됐습니다.',
   split: '지수끼리 방향이 갈려 추세는 아직 확인 전입니다.', inside: '어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다.' });
 // The market verdict (시장 상태's overall label) and what would change it, read from the charts' side.

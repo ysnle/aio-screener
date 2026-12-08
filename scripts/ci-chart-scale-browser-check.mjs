@@ -161,13 +161,14 @@ try {
         const canvases = [...lwc.querySelectorAll('table tr:first-child canvas')].map((canvas) => canvas.getBoundingClientRect());
         const plot = Math.max(...canvases.map((rect) => rect.width));
         const rect = lwc.getBoundingClientRect();
-        return { sym: card.dataset.symbol || card.dataset.index, legend: card.querySelectorAll('.charts-card-legend .lg-item').length, cardTop: Math.round(card.getBoundingClientRect().top), boxW: box.clientWidth, lwcW: Math.round(rect.width), lwcH: Math.round(rect.height), top: Math.round(rect.top), left: Math.round(rect.left),
+        return { sym: card.dataset.symbol || card.dataset.index, legend: card.querySelectorAll('.charts-card-legend .lg-item').length, fund: !!card.dataset.symbol, closeText: card.querySelector('.charts-candle-close')?.textContent || '', cardTop: Math.round(card.getBoundingClientRect().top), boxW: box.clientWidth, lwcW: Math.round(rect.width), lwcH: Math.round(rect.height), top: Math.round(rect.top), left: Math.round(rect.left),
           plot: Math.round(plot), axis: Math.round(rect.width - plot), logo: !!card.querySelector('a[href*="tradingview"], #tv-attr-logo'),
           geometry: box.__aioChart?.layers?.geometry?.() || null, lastValueVisible: box.__aioChart?.candles?.options?.().lastValueVisible };
       }));
       for (const card of cards) {
         check(card.lwcW >= card.boxW * 0.95, `${label}: ${card.sym} chart must fill its card (≥95% of the card's chart box)`, card);
         check(card.axis <= 60, `${label}: ${card.sym} card reserves a ${card.axis}px price axis; a card without study panes keeps its axis to its labels (chart-scale v60.31)`, card);
+        check(card.fund ? card.closeText.includes(String.fromCharCode(36)) : !card.closeText.includes(String.fromCharCode(36)), `${label}: ${card.sym} card price must carry the dollar sign on a fund and none on an index in points (${card.closeText})`, card);
         check(card.legend >= 3, `${label}: ${card.sym} card draws its averages and bands without naming them (v60.93)`, card);
         check(card.lwcH >= 360 && (width < 1280 || card.lwcW >= 440), `${label}: ${card.sym} index chart is ${card.lwcW}x${card.lwcH}; the six index cards keep the large plot (v60.93)`, card);
         check(!card.logo, `${label}: ${card.sym} card draws the library logo over its candles`, card);

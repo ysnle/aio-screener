@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2958 - v60.94 - 지수 카드가 넘지 않은 직전 고점을 '넘어'라고 말하고, 미국 카드 가격에서 $가 빠짐 (2026-12-08)
+
+- symptom/reproduction: 12/7 종가 QQQ 644.16 카드가 "직전 고점(672.16)을 넘어 반등이 추세로 바뀌는 자리입니다"라고 썼다. 같은 화면 머리글은 "어느 지수도 직전 고점을 넘지 못해"와 "나스닥 100·S&P 500·러셀 2000은 직전 고점 위에 자리 잡았습니다"를 나란히 썼다. v60.93 이후 미국 지수 카드의 종가·약화 가격에서 $가 빠졌다.
+- root_cause: 카드의 상태(돌파 수용)는 종가가 최근 넘은 선(더 낮은 앞선 고점)에 대한 것인데, 문장은 다른 값인 현재 유효한 직전 고점(reading.resistance)을 그 자리에 넣었다. 머리글도 두 가지 다른 고점을 같은 말 '직전 고점'으로 불렀다. $ 누락은 v60.93 편집 스크립트의 String.replace가 치환 문자열의 '$$'를 '$' 하나로 바꾼 것이다.
+- fix: market-charts.js cardReadLine: 일봉 카드는 넘은 선 자체를 말한다("11/13 고점($640.1) 위로 올라와 지키고 있습니다. 추세가 돌아서려면 직전 고점($672.16)도 넘어야 합니다"). 이탈도 깨진 선을 말한다. 머리글의 경계 표현은 '앞선 고점·저점'으로 바꿔 확인 문장의 '직전 고점'과 구분했다. market-candles.js priceOf에 $를 되돌렸다.
+- violated_rule: C16
+- prevention: ci-esm-core-unit-check 'v60.94 a bars card states its boundary against the line it crossed', 'v60.94 a lost line is the one the close crossed'; ci-chart-scale-browser-check는 펀드 카드 가격에 $가 있고 포인트 지수 카드에는 없는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs && node scripts/ci-chart-scale-browser-check.mjs
+- files: src/domain/technical/market-charts.js, src/ui/components/market-candles.js, scripts/ci-esm-core-unit-check.mjs, scripts/ci-chart-scale-browser-check.mjs
+
+## P2957 - v60.94 - 대기 상태로 남은 실행 하나가 시장·뉴스 갱신을 17시간 막음 (2026-12-08)
+
+- symptom/reproduction: 12/7 19:20 UTC에 걸린 refresh-data 실행이 작업 없이 'queued'로 남았다(GitHub가 취소도 거부). 그 뒤 30분마다의 스케줄러 호출이 모두 workflow-active로 건너뛰어, 갱신은 GitHub 자체 예약 2회(12/7 20:57, 12/8 03:11 UTC)뿐이었다. 12/8 12:16 KST 이후 한국장 마감과 뉴스가 9시간 40분 동안 발행되지 않았고, 홈 한국장 문장은 12/7 기준으로 남았다.
+- root_cause: worker/data-plane.js의 dispatch는 끝나지 않은 실행이 하나라도 있으면 나이와 무관하게 실행 중으로 보았다. 작업 제한 시간(45분)을 한참 넘긴 실행도 영원히 슬롯을 막았다.
+- fix: 끝나지 않은 실행이라도 시작 뒤 120분(ACTIVE_RUN_MAX_MS)을 넘으면 실행 중으로 세지 않고 dispatch하며, 영수증에 abandonedRunId를 남긴다. 시작 시각을 읽을 수 없는 실행은 그대로 실행 중으로 본다. 당일 조치로 수동 갱신을 한 번 걸었다.
+- violated_rule: C4
+- prevention: ci-data-plane-contract-check 'v60.94 a run queued past the job time limit…', '…a live run beside an abandoned one still holds the slot' 두 단언.
+- verification/residual: node scripts/ci-data-plane-contract-check.mjs
+- files: worker/data-plane.js, scripts/ci-data-plane-contract-check.mjs
 
 ## P2956 - v60.93 - 홈 장중 차트가 카드 밖으로 넘치고, 기술적 분석 지수 차트가 작고 한국 지수만 다른 그림으로 그려짐 (2026-12-07)
 

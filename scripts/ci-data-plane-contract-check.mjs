@@ -322,6 +322,14 @@ try {
   const stillRunning = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-11-10T09:50:00Z'), fetchImpl: runsFetch([
     run(4, 'workflow_dispatch', '2026-11-10T09:20:00Z', '2026-11-10T09:49:00Z', { status: 'in_progress', conclusion: null })]) });
   if (stillRunning.dispatched || stillRunning.reason !== 'workflow-active') fail(`v59.94 an in-progress refresh-data run must stay workflow-active: ${JSON.stringify(stillRunning)}`);
+  // A run left 'queued' for 17 hours (2026-12-07 19:20Z, no jobs, not cancellable) is not running: the slot dispatches
+  // and the receipt names it; a newer run in progress beside it still holds the slot.
+  const ghost = run(5, 'workflow_dispatch', '2026-11-09T16:20:00Z', '2026-11-09T16:20:00Z', { status: 'queued', conclusion: null });
+  const pastGhost = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-11-10T09:50:00Z'), fetchImpl: runsFetch([ghost]) });
+  if (!pastGhost.dispatched || pastGhost.abandonedRunId !== 5) fail(`v60.94 a run queued past the job time limit must not hold every later slot: ${JSON.stringify(pastGhost)}`);
+  const ghostAndLive = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-11-10T09:50:00Z'), fetchImpl: runsFetch([
+    run(6, 'workflow_dispatch', '2026-11-10T09:20:00Z', '2026-11-10T09:49:00Z', { status: 'in_progress', conclusion: null }), ghost]) });
+  if (ghostAndLive.dispatched || ghostAndLive.runId !== 6) fail(`v60.94 a live run beside an abandoned one still holds the slot: ${JSON.stringify(ghostAndLive)}`);
 }
 {
   const { dispatchRefreshScreener, dispatchEventBriefs } = await import('../worker/data-plane.js');

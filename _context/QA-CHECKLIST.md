@@ -1,10 +1,16 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.94 v60.94 갱신 멈춤·지수 카드 문장 (2026-12-08)
+
+- [ ] QA-STALE-REFRESH-DETECT-LATENCY-01: 신선도 감시는 갱신이 멈춘 지 6시간 뒤(09:35 UTC)에야 실패로 잡았다. 장중·한국장 마감 직후에는 더 짧은 기한으로 잡는지, 알림이 실제로 갔는지 확인한다. verify_by: 감시 기한 표와 12/8 실행 기록 대조, 알림 수신 확인
+- [ ] QA-GHOST-RUN-47900128293-01: refresh-data 실행 47900128293이 여전히 queued로 남아 있다(취소·강제 취소 모두 거부). 스케줄러는 이제 무시하지만 목록에서 지울지 결정한다. verify_by: gh api repos/ysnle/aio-screener/actions/runs/47900128293 상태 확인
+- [ ] QA-NEWS-READING-STALE-PRICES-01: 12/8 뉴스 AI 읽기가 12/7 세션 보도를 두고 12/4 가격(엔비디아 -7.8%, SOXX -6.6%)을 근거로 썼다. 읽기에 넘기는 가격 묶음이 최신 세션인지, 읽기의 기준일이 세션과 다르면 다시 쓰는지 확인한다. verify_by: screen-readings.json news 항목의 basis와 market-day 세션 대조
 
 ## v60.93 v60.93 차트 배치·지수 카드 정합성 (2026-12-07)
 
