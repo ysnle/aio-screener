@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-08T16:22:07.150Z",
-  "attemptedAt": "2026-12-08T16:22:07.150Z",
-  "lastSuccessfulAt": "2026-12-08T16:22:07.150Z",
+  "generatedAt": "2026-12-08T16:51:47.019Z",
+  "attemptedAt": "2026-12-08T16:51:47.019Z",
+  "lastSuccessfulAt": "2026-12-08T16:51:47.019Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-24T16:22:02.787Z",
-  "until": "2026-12-08T16:22:02.787Z",
+  "since": "2026-11-24T16:51:42.353Z",
+  "until": "2026-12-08T16:51:42.353Z",
   "current24hWindow": {
     "start": "2026-12-06T23:00:00.000Z",
     "end": "2026-12-07T23:00:00.000Z",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 826,
-      "freshCount": 33,
-      "eligibleTextCount": 824,
-      "selectedCount": 127,
+      "count": 833,
+      "freshCount": 35,
+      "eligibleTextCount": 831,
+      "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73622
+      "lastPostId": 73629
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,49 +137,51 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2085,
-  "retainedItemCount": 395,
+  "count": 2092,
+  "retainedItemCount": 399,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2085,
-    "eligibleTextCount": 2057,
+    "observedCount": 2092,
+    "eligibleTextCount": 2064,
     "mediaOnlyCount": 28,
     "mediaAttachedCount": 789,
     "photoPostCount": 705,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
-    "highSignalCount": 413,
-    "broadSignalCount": 926,
-    "selectedRawCount": 368,
-    "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 17.9,
-    "selectedOfObservedPct": 17.6,
+    "highSignalCount": 416,
+    "broadSignalCount": 930,
+    "selectedRawCount": 367,
+    "selectedEligibleCount": 367,
+    "selectedRawCoveragePct": 17.8,
+    "selectedOfObservedPct": 17.5,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 616,
+    "credit": 91,
+    "macro": 353,
+    "semi": 619,
+    "power": 239,
+    "equity": 98,
+    "crypto": 4,
+    "healthcare": 77,
+    "geo": 212,
+    "japan": 61,
+    "kr-market": 100,
+    "flows": 62,
     "market-note": 778,
     "ai-policy": 154,
-    "healthcare": 76,
-    "macro": 351,
-    "power": 238,
-    "japan": 60,
     "earnings": 227,
-    "equity": 97,
-    "credit": 89,
-    "geo": 211,
-    "kr-market": 99,
-    "flows": 61,
     "media-only": 28,
     "optical": 25,
-    "crypto": 3,
     "insider": 8
   },
   "tickerCounts": {
-    "NVDA": 318,
+    "TSM": 55,
+    "000660.KS": 34,
+    "NVDA": 319,
     "AVGO": 14,
     "MU": 40,
     "MSFT": 37,
@@ -189,7 +191,6 @@
     "AMZN": 66,
     "OKTA": 7,
     "GOOG": 57,
-    "TSM": 54,
     "INTC": 2,
     "016360.KS": 1,
     "005930.KS": 32,
@@ -197,7 +198,6 @@
     "AMD": 20,
     "WFC": 1,
     "FTNT": 2,
-    "000660.KS": 33,
     "CRWD": 2,
     "NET": 4,
     "DB": 3,
@@ -285,18 +285,18 @@
   },
   "themes": [
     "Market Notes (778 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 08일 (화요일) 1. 미국 증시 선물 현황 • 다우: 50,454.50 (+0.07%) • S&P500: 7,240.80 (+0.25%) •...",
-    "Semiconductors/Memory (616 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약 공급 용량 대비 고객 수요가 10배에 달한다고 밝힘. 수주잔고는 1,325억 달러, 확보한 전력 용량은...",
-    "Macro/Rates (351 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,...",
-    "AI Power/Grid (238 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Semiconductors/Memory (619 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약 공급 용량 대비 고객 수요가 10배에 달한다고 밝힘. 수주잔고는 1,325억 달러, 확보한 전력 용량은...",
+    "Macro/Rates (353 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,...",
+    "AI Power/Grid (239 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
     "Earnings/Corporate (227 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
-    "Geopolitics (211 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
+    "Geopolitics (212 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (154 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-    "Korea Market (99 posts in 14-day research window): >>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향 조정과는 대조적인 움직임 •Mixo Das 등 전략가들은 보고서에서 2027년 한국 대표 주가지수인..."
+    "Korea Market (100 posts in 14-day research window): >>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향 조정과는 대조적인 움직임 •Mixo Das 등 전략가들은 보고서에서 2027년 한국 대표 주가지수인..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 318,
+      "count": 319,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약 공급 용량 대비 고객 수요가 10배에 달한다고 밝힘. 수주잔고는 1,325억 달러, 확보한 전력 용량은..."
     },
     {
@@ -310,14 +310,14 @@
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면 수요일 하원 규칙위원회에 상정될 예정. 다만 일정이 목요일로 연기될 가능성도 제기. • 미국..."
     },
     {
+      "key": "TSM",
+      "count": 55,
+      "text": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix, ASML 등 소수 기업 집중. AI 생태계 지도는 450개 이상의 핵심 노드와 4,000개 이상의 기업 및..."
+    },
+    {
       "key": "TSLA",
       "count": 55,
       "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,..."
-    },
-    {
-      "key": "TSM",
-      "count": 54,
-      "text": "노무라: “TSMC 파운드리 단가, 2027년 두 차례 인상 유력” TSMC, 자체 가치 입증하며 AI 강세장 견인 1. 2027년 상·하반기 연쇄 단가 인상 전망 2027년 중반 2차 인상 협상..."
     },
     {
       "key": "MU",
@@ -331,8 +331,8 @@
     },
     {
       "key": "000660.KS",
-      "count": 33,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
+      "count": 34,
+      "text": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix, ASML 등 소수 기업 집중. AI 생태계 지도는 450개 이상의 핵심 노드와 4,000개 이상의 기업 및..."
     },
     {
       "key": "005930.KS",
@@ -362,7 +362,7 @@
       "topics": [
         "macro"
       ],
-      "count": 351,
+      "count": 353,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,..."
     },
     {
@@ -371,7 +371,7 @@
       "topics": [
         "geo"
       ],
-      "count": 211,
+      "count": 212,
       "focus": "골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한..."
     },
     {
@@ -380,8 +380,8 @@
       "topics": [
         "credit"
       ],
-      "count": 89,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면 수요일 하원 규칙위원회에 상정될 예정. 다만 일정이 목요일로 연기될 가능성도 제기. • 미국..."
+      "count": 91,
+      "focus": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix, ASML 등 소수 기업 집중. AI 생태계 지도는 450개 이상의 핵심 노드와 4,000개 이상의 기업 및..."
     },
     {
       "id": "semi",
@@ -389,7 +389,7 @@
       "topics": [
         "semi"
       ],
-      "count": 616,
+      "count": 619,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약 공급 용량 대비 고객 수요가 10배에 달한다고 밝힘. 수주잔고는 1,325억 달러, 확보한 전력 용량은..."
     },
     {
@@ -407,7 +407,7 @@
       "topics": [
         "power"
       ],
-      "count": 238,
+      "count": 239,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -425,7 +425,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 99,
+      "count": 100,
       "focus": ">>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향 조정과는 대조적인 움직임 •Mixo Das 등 전략가들은 보고서에서 2027년 한국 대표 주가지수인..."
     },
     {
@@ -434,7 +434,7 @@
       "topics": [
         "equity"
       ],
-      "count": 97,
+      "count": 98,
       "focus": "미국 기업 애널리스트 평가 정리 (12월 8일) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 뱅크오브아메리카, 매수(Buy) 유지. 목표주가 $240 유지. 클라우드 인프라(IaaS) 성장..."
     },
     {
@@ -443,8 +443,8 @@
       "topics": [
         "crypto"
       ],
-      "count": 3,
-      "focus": "No retained full-text sample; 3 observed posts in the 14-day research window."
+      "count": 4,
+      "focus": ">>AI가 암호 보안을 위협…은행과 Bitcoin 중 누가 더 잘 견딜 수 있을까? •글로벌 은행업계가 암호화 체계를 업그레이드하는 데 필요한 비용은 250억 달러를 상회할 전망. AI가 사이버 공격을 가속화하고, 양자컴퓨팅도 RSA와 타원곡선 암호화에 잠재적인 위협이 되면서 은행과 Bitcoin 모두 기반 보안..."
     },
     {
       "id": "earnings",
@@ -461,7 +461,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 76,
+      "count": 77,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Ascendis Pharma · AtriCure · Bausch Health..."
     },
     {
@@ -470,7 +470,7 @@
       "topics": [
         "japan"
       ],
-      "count": 60,
+      "count": 61,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
     },
     {
@@ -479,7 +479,7 @@
       "topics": [
         "flows"
       ],
-      "count": 61,
+      "count": 62,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X..."
     },
     {
@@ -750,6 +750,26 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/73629",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73629",
+      "datetime": "2026-12-08T16:35:45.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "credit",
+        "macro",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "TSM",
+        "000660.KS"
+      ],
+      "summary": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix,..."
+    },
     {
       "id": "insidertracking/71230",
       "channel": "insidertracking",
@@ -1667,34 +1687,79 @@
       "hasText": true,
       "summary": ">>중신증권 : 중국 기술주 반등 기회 포착…국산 공급망과 피지컬 AI 주목 •중신증권(CITIC)은 12월 기술주 투자전략에서 2026년 6월 이후 이어진 큰 폭의 조정으로 비관적 심리가 집중적으로 해소,...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73356",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73356",
-      "datetime": "2026-12-04T08:18:12.000Z",
-      "localDateKst": "2026-12-04",
-      "tags": [
-        "macro",
-        "earnings",
-        "ai-policy"
-      ],
-      "score": 99,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "중화권 마감 시황 (26.12.04, 금) 🇨🇳 중국 본토 증시는 장 초반 상승 출발 후 OpenAI의 매출 성장 정체 보도와 금일 밤 미 11월 비농업고용 발표를 앞둔 경계감이 겹치며 급락 마감. 특히...",
-      "lead": 3,
-      "tickers": [
-        "TSM"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73629",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73629",
+      "datetime": "2026-12-08T16:35:45.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "credit",
+        "macro",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "TSM",
+        "000660.KS"
+      ],
+      "summary": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix,..."
+    },
+    {
+      "id": "HANAchina/73628",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73628",
+      "datetime": "2026-12-08T16:31:12.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "semi",
+        "credit"
+      ],
+      "lead": 1,
+      "score": 69,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>Citadel의 경고: ‘페트로달러’에서 ‘DRAM 달러’로, 글로벌 자산이 AI 사이클에 전면적으로 레버리지 연계 •Citadel Securities의 매크로 전략 책임자 프랭크 플라이트는 AI 거래에..."
+    },
+    {
+      "id": "HANAchina/73627",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73627",
+      "datetime": "2026-12-08T16:28:56.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>미국 개인투자자, ‘하락 시 매수’ 전략에서 이탈…11월 대규모 주식 순매도 •Vanda Research에 따르면 11월 미국 개인투자자들은 미국 주식을 약 15억 달러 순매도했음. 이는 집계 이후 세..."
+    },
+    {
+      "id": "HANAchina/73623",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73623",
+      "datetime": "2026-12-08T16:22:07.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "japan",
+        "macro",
+        "kr-market",
+        "flows"
+      ],
+      "lead": 1,
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>BofA: 2027년 엔화 강세 전망…달러/엔 147엔 예상 •BofA는 외국인의 일본 투자 확대, 엔화 자산 수요 증가, 일본 금리 상승을 바탕으로 2027년 엔화가 주요 통화 대비 강세를 보일 것으로..."
+    },
     {
       "id": "HANAchina/73622",
       "channel": "HANAchina",
@@ -2385,7 +2450,6 @@
         "semi",
         "flows"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2394,8 +2458,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "•中 반도체, 로봇, 항공우주 상승폭 확대 •과창50 +4% 급등 •전일 정치국회의 증시 부양 기대, 기술자립 진전, 후방 테크 기업 가격 부담 완화 기대감 등이 단기 수급에 호재로 작용"
+      "summary": "•中 반도체, 로봇, 항공우주 상승폭 확대 •과창50 +4% 급등 •전일 정치국회의 증시 부양 기대, 기술자립 진전, 후방 테크 기업 가격 부담 완화 기대감 등이 단기 수급에 호재로 작용",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "bornlupin/21487",
@@ -2450,14 +2515,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": ">>미국의 반도체 규제 강화로 TSMC·삼성전자, 일부 중국 고객사의 첨단 차량용 반도체 프로젝트 중단 (중국언론) •자동차 공급망 관계자들에 따르면 TSMC와 삼성전자는 최근 일부 중국 고객사의 첨단 공정...",
+      "lead": 1,
       "tickers": [
         "TSM",
         "005930.KS"
-      ],
-      "summary": ">>미국의 반도체 규제 강화로 TSMC·삼성전자, 일부 중국 고객사의 첨단 차량용 반도체 프로젝트 중단 (중국언론) •자동차 공급망 관계자들에 따르면 TSMC와 삼성전자는 최근 일부 중국 고객사의 첨단 공정..."
+      ]
     },
     {
       "id": "insidertracking/71202",
@@ -2509,7 +2574,6 @@
       "tags": [
         "credit"
       ],
-      "lead": 1,
       "score": 86,
       "hasText": true,
       "media": {
@@ -2518,10 +2582,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">> 고점 매도 확산? Oracle 회사채 스프레드 하루 만에 30bp 확대, 10년물 신용스프레드는 정크본드 수준 근접 •Oracle 회사채 스프레드가 지난 금요일 하루 만에 30bp 확대됐으며, 10년물...",
+      "lead": 1,
       "tickers": [
         "ORCL"
-      ],
-      "summary": ">> 고점 매도 확산? Oracle 회사채 스프레드 하루 만에 30bp 확대, 10년물 신용스프레드는 정크본드 수준 근접 •Oracle 회사채 스프레드가 지난 금요일 하루 만에 30bp 확대됐으며, 10년물..."
+      ]
     },
     {
       "id": "HANAchina/73581",
@@ -6264,28 +6329,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73393",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73393",
-      "datetime": "2026-12-05T04:30:53.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 67,
-      "hasText": true,
-      "summary": ">>웨이퍼를 구할 수 없나? TSMC 웨이저자 회장: 모두 반도체 장비업체 탓! •Apple, AMD, Broadcom, Qualcomm 경영진이 일제히 TSMC에 웨이퍼 공급 확대를 요구했으며, AMD의...",
-      "tickers": [],
-      "listTickers": [
-        "AMD",
-        "AMAT",
-        "AAPL",
-        "AVGO",
-        "TSM",
-        "QCOM"
-      ]
-    },
-    {
       "id": "bornlupin/21434",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21434",
@@ -6299,43 +6342,6 @@
       "summary": "\"남은 웨이퍼 없다!\" 웨이저자, 3대 장비사 지목… 고객사엔 \"TSMC 압박 말라\" 고객사 향한 메시지: 웨이저자 회장 겸 CEO는 배정할 여유 웨이퍼가 더 이상 없다며, TSMC를 압박하지 말고 장비...",
       "tickers": [
         "TSM"
-      ]
-    },
-    {
-      "id": "HANAchina/73389",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73389",
-      "datetime": "2026-12-05T02:45:36.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "earnings",
-        "power",
-        "ai-policy",
-        "equity"
-      ],
-      "score": 78,
-      "hasText": true,
-      "summary": ">>매출 예상치를 밑돌자 다급해진 OpenAI: 상장 직전 ‘신규 고객 유치’를 포기하고 매출 확대에 전력 •2027년 IPO를 준비하는 가운데 OpenAI는 직원들에게 주간 활성 사용자 수와 같은 ‘대리...",
-      "lead": 4,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73388",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73388",
-      "datetime": "2026-12-05T02:42:37.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 79,
-      "hasText": true,
-      "summary": ">>지붕 새는 집에 폭우까지 : 엔비디아 CUDA, GitHub에서 오픈소스로 공개 (중국언론) •엔비디아가 여론의 비판에 직면한 가운데 GitHub에 EwokOS 프로젝트가 등장함. 한 중국 개발자가 8년간...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "AVGO",
-        "QCOM"
       ]
     },
     {
@@ -6405,23 +6411,6 @@
       "score": 96,
       "hasText": true,
       "summary": "엔비디아(NVDA), 10-Q 제출 지연 공시 2026년 12월 4일 미국시간 / 12월 5일 한국시간 엔비디아는 2026년 10월 25일 종료된 FY2027 3분기 분기보고서(10-Q)를 법정 기한 내...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73385",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73385",
-      "datetime": "2026-12-05T01:19:30.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "•Nvidia CEO 젠슨 황의 비공개 증언 기록에 따르면, 증언 과정에서 “기억나지 않는다”고 총 138회, “모르겠다”고 122회 답했음",
-      "lead": 1,
       "tickers": [
         "NVDA"
       ]
