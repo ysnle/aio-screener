@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-09T00:23:08.800Z",
-  "attemptedAt": "2026-12-09T00:23:08.800Z",
-  "lastSuccessfulAt": "2026-12-09T00:23:08.800Z",
+  "generatedAt": "2026-12-09T00:52:12.830Z",
+  "attemptedAt": "2026-12-09T00:52:12.830Z",
+  "lastSuccessfulAt": "2026-12-09T00:52:12.830Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-25T00:23:03.124Z",
-  "until": "2026-12-09T00:23:03.124Z",
+  "since": "2026-11-25T00:52:07.298Z",
+  "until": "2026-12-09T00:52:07.298Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1042,
+      "count": 1043,
       "freshCount": 39,
-      "eligibleTextCount": 1017,
+      "eligibleTextCount": 1018,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71270
+      "lastPostId": 71272
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 223,
-      "freshCount": 39,
-      "eligibleTextCount": 222,
+      "count": 222,
+      "freshCount": 20,
+      "eligibleTextCount": 221,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 829,
+      "count": 831,
       "freshCount": 34,
-      "eligibleTextCount": 827,
+      "eligibleTextCount": 829,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73641
+      "lastPostId": 73646
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,67 +137,68 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2094,
-  "retainedItemCount": 418,
+  "count": 2096,
+  "retainedItemCount": 413,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2094,
-    "eligibleTextCount": 2066,
+    "observedCount": 2096,
+    "eligibleTextCount": 2068,
     "mediaOnlyCount": 28,
-    "mediaAttachedCount": 797,
-    "photoPostCount": 710,
+    "mediaAttachedCount": 798,
+    "photoPostCount": 711,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 421,
-    "broadSignalCount": 926,
+    "broadSignalCount": 927,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
-    "selectedRawCoveragePct": 17.9,
+    "selectedRawCoveragePct": 17.8,
     "selectedOfObservedPct": 17.6,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 791,
+    "macro": 357,
+    "market-note": 792,
+    "equity": 99,
+    "semi": 609,
     "ai-policy": 156,
-    "equity": 98,
     "kr-market": 101,
     "geo": 212,
-    "semi": 610,
-    "power": 235,
-    "earnings": 224,
-    "macro": 355,
+    "power": 234,
+    "earnings": 223,
     "healthcare": 75,
     "flows": 60,
     "credit": 91,
     "crypto": 4,
-    "japan": 60,
+    "japan": 59,
     "media-only": 28,
     "optical": 22,
     "insider": 7
   },
   "tickerCounts": {
+    "RIO": 1,
+    "TSLA": 56,
+    "AVGO": 16,
     "MSFT": 43,
     "NET": 5,
     "GOOG": 56,
     "AMZN": 69,
     "PLTR": 10,
     "NVDA": 311,
-    "AVGO": 15,
     "ADBE": 9,
     "AVAV": 1,
     "LULU": 1,
     "SNPS": 1,
     "META": 8,
-    "MU": 40,
+    "MU": 38,
     "ORCL": 9,
     "SMCI": 3,
     "005930.KS": 33,
     "TSM": 54,
     "000660.KS": 34,
-    "TSLA": 55,
     "OKTA": 7,
     "INTC": 2,
     "016360.KS": 1,
@@ -285,11 +286,11 @@
     "214150.KQ": 1
   },
   "themes": [
-    "Market Notes (791 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면...",
-    "Semiconductors/Memory (610 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클...",
-    "Macro/Rates (355 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해...",
-    "AI Power/Grid (235 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (224 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Market Notes (792 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •...",
+    "Semiconductors/Memory (609 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클...",
+    "Macro/Rates (357 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해...",
+    "AI Power/Grid (234 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (223 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
     "Geopolitics (212 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (156 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Korea Market (101 posts in 14-day research window): >>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트 목표보다 낮은 수준으로, 내년 이후 이익 성장에 대한 ‘불확실성이 확대되고 있다’는 점을 하향 조정의 이유로..."
@@ -306,14 +307,14 @@
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
     },
     {
+      "key": "TSLA",
+      "count": 56,
+      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
+    },
+    {
       "key": "GOOG",
       "count": 56,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면..."
-    },
-    {
-      "key": "TSLA",
-      "count": 55,
-      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. • 코어위브 (CRWV) — BofA, 매수(Buy) 유지 및 목표주가 140달러 유지. 자금 조달 환경 개선,..."
     },
     {
       "key": "TSM",
@@ -327,7 +328,7 @@
     },
     {
       "key": "MU",
-      "count": 40,
+      "count": 38,
       "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
     },
     {
@@ -347,7 +348,7 @@
     },
     {
       "key": "AVGO",
-      "count": 15,
+      "count": 16,
       "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
     },
     {
@@ -363,7 +364,7 @@
       "topics": [
         "macro"
       ],
-      "count": 355,
+      "count": 357,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해..."
     },
     {
@@ -390,7 +391,7 @@
       "topics": [
         "semi"
       ],
-      "count": 610,
+      "count": 609,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
     },
     {
@@ -408,7 +409,7 @@
       "topics": [
         "power"
       ],
-      "count": 235,
+      "count": 234,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -435,7 +436,7 @@
       "topics": [
         "equity"
       ],
-      "count": 98,
+      "count": 99,
       "focus": "미국 기업 애널리스트 평가 정리 (12월 8일) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 뱅크오브아메리카, 매수(Buy) 유지. 목표주가 $240 유지. 클라우드 인프라(IaaS) 성장..."
     },
     {
@@ -453,7 +454,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 224,
+      "count": 223,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -471,7 +472,7 @@
       "topics": [
         "japan"
       ],
-      "count": 60,
+      "count": 59,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
     },
     {
@@ -498,8 +499,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 791,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 하원은 2027년 3월 19일까지 연방정부 운영 예산을 지원하는 임시예산안 처리를 추진 중이며 이르면..."
+      "count": 792,
+      "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
     }
   ],
   "pageMap": {
@@ -901,19 +902,16 @@
       "datetime": "2026-12-08T12:10:07.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "equity",
-        "earnings"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •...",
       "tickers": [
         "TSLA",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
+      ]
     },
     {
       "id": "insidertracking/71229",
@@ -1304,19 +1302,16 @@
       "datetime": "2026-12-07T07:54:29.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi",
-        "geo",
-        "power",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS"
-      ],
-      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라..."
+      ]
     },
     {
       "id": "bornlupin/21463",
@@ -1722,6 +1717,59 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73646",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73646",
+      "datetime": "2026-12-09T00:49:20.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>워시와 ‘시장 구제’ •월스트리트저널의 유명 중앙은행 전문 기자 그레그 입은 워시가 내일 기준금리를 25bp 인상할 것이라고 분석했음. 워시는 과거 연준의 ‘시장 부양’을 비판해 왔으며, ’워시 풋’의..."
+    },
+    {
+      "id": "HANAchina/73644",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73644",
+      "datetime": "2026-12-09T00:45:09.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "equity",
+        "semi"
+      ],
+      "lead": 1,
+      "score": 90,
+      "hasText": true,
+      "tickers": [
+        "TSLA",
+        "AVGO"
+      ],
+      "summary": ">>SpaceX와의 합병 무산, 월가에서 일제히 Tesla에 부정적 전망! BNP파리바, 주가 추가 26% 하락 가능성 시사 •Tesla와 SpaceX의 합병 협상이 결렬된 이후 주가는 이틀간 누적 14%..."
+    },
+    {
+      "id": "insidertracking/71271",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71271",
+      "datetime": "2026-12-09T00:27:55.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "macro"
+      ],
+      "score": 57,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "연방준비제도(Fed) 이사회 위원들에게: 지금의 수치는 미국이 도저히 감당할 수 없는 수준이다! 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 만들어준 나라가 바로 미국이다. 이 얼마나..."
+    },
     {
       "id": "bornlupin/21503",
       "channel": "bornlupin",
@@ -2466,19 +2514,16 @@
       "datetime": "2026-12-08T12:10:07.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "equity",
-        "earnings"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •...",
       "tickers": [
         "TSLA",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
+      ]
     },
     {
       "id": "insidertracking/71229",
@@ -2654,11 +2699,11 @@
       "tags": [
         "kr-market"
       ],
-      "lead": 1,
       "score": 63,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향..."
+      "summary": ">>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71213",
@@ -3303,12 +3348,12 @@
       ],
       "score": 52,
       "hasText": true,
+      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감...",
       "tickers": [
         "CRWD",
         "FTNT",
         "NET"
-      ],
-      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감..."
+      ]
     },
     {
       "id": "bornlupin/21482",
@@ -3319,14 +3364,13 @@
       "tags": [
         "power"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
+      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의...",
       "tickers": [
         "GOOG",
         "AMZN"
-      ],
-      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의..."
+      ]
     },
     {
       "id": "HANAchina/73572",
@@ -3407,14 +3451,14 @@
       "datetime": "2026-12-08T01:32:22.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 56,
       "hasText": true,
+      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억...",
       "tickers": [
         "TSM"
-      ],
-      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억..."
+      ]
     },
     {
       "id": "HANAchina/73564",
@@ -3449,10 +3493,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다.",
+      "lead": 1,
       "tickers": [
         "AMZN"
-      ],
-      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다."
+      ]
     },
     {
       "id": "HANAchina/73563",
@@ -3627,14 +3672,13 @@
       "datetime": "2026-12-08T00:12:09.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
         "earnings",
         "healthcare"
       ],
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성..."
+      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71185",
@@ -4150,15 +4194,13 @@
       "datetime": "2026-12-07T12:30:04.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "earnings",
         "semi",
-        "flows"
+        "earnings"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월..."
+      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73533",
@@ -4388,10 +4430,10 @@
       ],
       "score": 59,
       "hasText": true,
+      "summary": "테슬라와 스페이스X, 합병 논의 종료 미국 증권거래위원회(SEC) 공시에 따르면, 테슬라와 스페이스X가 잠재적 사업 결합에 관한 논의를 종료했습니다. 양사의 특별위원회는 기업가치 평가를 포함한 주요 조건에...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라와 스페이스X, 합병 논의 종료 미국 증권거래위원회(SEC) 공시에 따르면, 테슬라와 스페이스X가 잠재적 사업 결합에 관한 논의를 종료했습니다. 양사의 특별위원회는 기업가치 평가를 포함한 주요 조건에..."
+      ]
     },
     {
       "id": "insidertracking/71147",
@@ -4663,19 +4705,16 @@
       "datetime": "2026-12-07T07:54:29.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi",
-        "geo",
-        "power",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS"
-      ],
-      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라..."
+      ]
     },
     {
       "id": "insidertracking/71132",
@@ -4759,16 +4798,14 @@
       "datetime": "2026-12-07T06:34:57.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "equity",
-        "earnings"
+        "equity"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": "모건스탠리, 메타(META) 비중확대(Overweight), 목표주가 720달러 시장은 메타의 핵심 광고 사업 성장과 Muse를 포함한 추가 성장 잠재력을 과소평가 우리는 2027년을 앞두고 메타에 대한...",
       "tickers": [
         "META"
-      ],
-      "summary": "모건스탠리, 메타(META) 비중확대(Overweight), 목표주가 720달러 시장은 메타의 핵심 광고 사업 성장과 Muse를 포함한 추가 성장 잠재력을 과소평가 우리는 2027년을 앞두고 메타에 대한..."
+      ]
     },
     {
       "id": "HANAchina/73509",
@@ -4831,13 +4868,12 @@
       "datetime": "2026-12-07T05:40:51.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "ai-policy"
       ],
       "score": 70,
       "hasText": true,
-      "tickers": [],
-      "summary": "앤트로픽 CEO 다리오 아모데이 앤트로픽이 지지하는 5가지 AI 규제 방안 AI 모델에 대한 내부 위험 평가 의무적인 안전성 테스트 및 감사 직원 수준의 접근 권한을 가진 상주 평가자 배치 재귀적 자기..."
+      "summary": "앤트로픽 CEO 다리오 아모데이 앤트로픽이 지지하는 5가지 AI 규제 방안 AI 모델에 대한 내부 위험 평가 의무적인 안전성 테스트 및 감사 직원 수준의 접근 권한을 가진 상주 평가자 배치 재귀적 자기...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73507",
@@ -4938,8 +4974,7 @@
       "datetime": "2026-12-07T04:06:32.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi",
-        "earnings"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -4949,8 +4984,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "다리오 아모데이(Dario Amodei) 앤트로픽 CEO AI 개발 속도 조절에 관한 두 차례의 공개서한에서 밝힌 제 견해를 다시 한번 강조하겠습니다. 앤트로픽이 일방적으로 AI 개발을 중단해서는 안 되며,..."
+      "summary": "다리오 아모데이(Dario Amodei) 앤트로픽 CEO AI 개발 속도 조절에 관한 두 차례의 공개서한에서 밝힌 제 견해를 다시 한번 강조하겠습니다. 앤트로픽이 일방적으로 AI 개발을 중단해서는 안 되며,...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73503",
@@ -5062,11 +5097,10 @@
       "datetime": "2026-12-07T02:55:06.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
+        "earnings",
         "semi",
-        "equity",
-        "earnings"
+        "equity"
       ],
-      "lead": 2,
       "score": 77,
       "hasText": true,
       "media": {
@@ -5075,14 +5109,15 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 AI 서버, SpaceXAI가 최대 구매처로 부상 TSMC·폭스콘 등 대만 공급망, 내년 실적 성장 동력 확보 1. 2026년 말 AI 시장을 둘러싼 일부 잡음이 있었지만, 시장은 2027년에도 AI...",
+      "lead": 3,
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "TSM",
         "ORCL"
-      ],
-      "summary": "엔비디아 AI 서버, SpaceXAI가 최대 구매처로 부상 TSMC·폭스콘 등 대만 공급망, 내년 실적 성장 동력 확보 1. 2026년 말 AI 시장을 둘러싼 일부 잡음이 있었지만, 시장은 2027년에도 AI..."
+      ]
     },
     {
       "id": "bornlupin/21465",
@@ -5091,14 +5126,13 @@
       "datetime": "2026-12-07T02:53:09.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "샤오미 루웨이빙 총재: “메모리 가격 상승은 아직 끝나지 않았다. 스마트폰 가격도 계속 오를 것” 샤오미 그룹 파트너 겸 총재인 루웨이빙(William Lu)은 SNS를 통해 샤오미18 기본 모델을 12월..."
+      "summary": "샤오미 루웨이빙 총재: “메모리 가격 상승은 아직 끝나지 않았다. 스마트폰 가격도 계속 오를 것” 샤오미 그룹 파트너 겸 총재인 루웨이빙(William Lu)은 SNS를 통해 샤오미18 기본 모델을 12월...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73493",
@@ -6676,37 +6710,6 @@
       ]
     },
     {
-      "id": "HANAchina/73402",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73402",
-      "datetime": "2026-12-05T09:03:11.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>‘무어의 장벽’을 넘어라 - 골드만삭스: 2028년 이후 반도체의 ‘황금 투자 분야’는 이러한 기술적 병목 (중국언론) •골드만삭스는 단일 칩의 미세화가 물리적 한계에 근접하면서 반도체 산업이 시스템...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73400",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73400",
-      "datetime": "2026-12-05T08:53:54.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "market-note"
-      ],
-      "score": 54,
-      "hasText": true,
-      "summary": ">>(요약) Morgan Stanley, CATL 목표주가 12% 하향…가격 인하로 공급과잉 해소, 2027년은 이익 저점 •Morgan Stanley는 CATL이 수요 약화 때문이 아니라 ESS 부문의 과잉...",
-      "tickers": [
-        "MS"
-      ]
-    },
-    {
       "id": "insidertracking/71014",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71014",
@@ -7381,23 +7384,6 @@
       },
       "summary": "경제 지표 발표 미국 평균 시간당 임금 (Average Hourly Earnings MoM, 11월) ㆍ실제치(Actual): +0.2% ㆍ예상치(Forecast): +0.3% ㆍ이전치(Previous):...",
       "tickers": []
-    },
-    {
-      "id": "insidertracking/70959",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/70959",
-      "datetime": "2026-12-04T13:10:32.000Z",
-      "localDateKst": "2026-12-04",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "복수의 관계자에 따르면 SK하이닉스의 미국 자회사 솔리다임이 뉴욕주 북부에 낸드(NAND) 플래시 메모리 생산공장을 건설하려던 계획을 철회했다고 금요일 레피니티브에 밝힘. 캐시 호컬 뉴욕주지사 대변인은 해당...",
-      "lead": 1,
-      "tickers": [
-        "000660.KS"
-      ]
     },
     {
       "id": "bornlupin/21426",
@@ -9034,19 +9020,16 @@
       "datetime": "2026-12-08T12:10:07.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
-        "semi",
-        "equity",
-        "earnings"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •...",
       "tickers": [
         "TSLA",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
+      ]
     },
     {
       "id": "insidertracking/71229",
@@ -9222,11 +9205,11 @@
       "tags": [
         "kr-market"
       ],
-      "lead": 1,
       "score": 63,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향..."
+      "summary": ">>JPMorgan, AI 투자 심리 악화로 한국 KOSPI 목표치 42% 대폭 하향 •투자자의 AI에 대한 신뢰가 약화, JPMorgan이 한국 증시 목표치를 42% 하향 조정. 올해 초 잇따른 목표치 상향...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71213",
@@ -9871,12 +9854,12 @@
       ],
       "score": 52,
       "hasText": true,
+      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감...",
       "tickers": [
         "CRWD",
         "FTNT",
         "NET"
-      ],
-      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감..."
+      ]
     },
     {
       "id": "bornlupin/21482",
@@ -9887,14 +9870,13 @@
       "tags": [
         "power"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
+      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의...",
       "tickers": [
         "GOOG",
         "AMZN"
-      ],
-      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의..."
+      ]
     },
     {
       "id": "HANAchina/73572",
@@ -9975,14 +9957,14 @@
       "datetime": "2026-12-08T01:32:22.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 56,
       "hasText": true,
+      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억...",
       "tickers": [
         "TSM"
-      ],
-      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억..."
+      ]
     },
     {
       "id": "HANAchina/73564",
@@ -10017,10 +9999,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다.",
+      "lead": 1,
       "tickers": [
         "AMZN"
-      ],
-      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다."
+      ]
     },
     {
       "id": "HANAchina/73563",
@@ -10195,14 +10178,13 @@
       "datetime": "2026-12-08T00:12:09.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "macro",
         "earnings",
         "healthcare"
       ],
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성..."
+      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71185",
@@ -11449,7 +11431,36 @@
       "unconfirmed": false,
       "date": "2026-12-09",
       "at": "2026-12-08T23:53:52.000Z",
-      "post": "bornlupin/21502"
+      "post": "bornlupin/21502",
+      "posts": [
+        "bornlupin/21502"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSLA|deal|SpaceX|2026-12-09",
+      "ticker": "TSLA",
+      "event": "deal",
+      "counterparty": "SpaceX",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-09",
+      "at": "2026-12-09T00:45:09.000Z",
+      "post": "HANAchina/73644"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSLA|capital|-|2026-12-09",
+      "ticker": "TSLA",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-09",
+      "at": "2026-12-09T00:45:09.000Z",
+      "post": "HANAchina/73644"
     },
     {
       "kind": "event",
@@ -13860,39 +13871,6 @@
       "post": "bornlupin/21395",
       "posts": [
         "bornlupin/21395"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|META|deal|ai-chip|2026-12-03",
-      "ticker": "META",
-      "event": "deal",
-      "counterparty": null,
-      "topic": "ai-chip",
-      "unconfirmed": false,
-      "date": "2026-12-03",
-      "at": "2026-12-02T22:23:20.000Z",
-      "post": "bornlupin/21395",
-      "posts": [
-        "bornlupin/21395"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@Anthropic|product|-|2026-12-03",
-      "ticker": null,
-      "entity": "@Anthropic",
-      "event": "product",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-03",
-      "at": "2026-12-02T23:18:34.000Z",
-      "post": "bornlupin/21396",
-      "posts": [
-        "bornlupin/21396"
       ]
     }
   ]
