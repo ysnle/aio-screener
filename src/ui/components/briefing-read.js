@@ -348,7 +348,10 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
     // Tonight first (DESIGN §4 브리핑 6): the schedule's items of the next twelve hours, then the next release's fork, then
     // the tape's own checks. The dated rows below stay the raw table.
     const tonight = tonightRows(schedule, nowMs).filter((row) => !(split && xr?.nextEvent?.id && String(row.id).includes(xr.nextEvent.id)));
-    const lines = [...tonight.map((row) => el(doc, 'li', `오늘 밤 ${row.when.replace(/^\d+\/\d+\([^)]*\)\s*/, '')} ${row.label}`, 'briefing-check-tonight')),
+    // A row past midnight in Korea is tomorrow's small hours, not tonight ("오늘 밤 04:00", the FOMC decision).
+    const kstDay = (ms) => Math.floor((ms + 9 * 3600000) / 86400000);
+    const tonightWord = (row) => (kstDay(row.atMs) > kstDay(nowMs) ? '내일' : '오늘 밤');
+    const lines = [...tonight.map((row) => el(doc, 'li', `${tonightWord(row)} ${row.when.replace(/^\d+\/\d+\([^)]*\)\s*/, '')} ${row.label}`, 'briefing-check-tonight')),
       ...(split ? [forkNode(doc, split)] : []), ...items.slice(0, BRIEFING_CHECKS).map((text) => el(doc, 'li', text))];
     checks.replaceChildren(...(lines.length ? lines : [el(doc, 'li', '특별히 확인할 변화가 없습니다.')]));
     // v60.85 (14-1 follow-up): the branch lists of the next events and the themes each path favours are 시장 상태 ›

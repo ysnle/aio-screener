@@ -692,6 +692,7 @@ export const assertsInflationReaccel = (text) => String(text || '').split(/(?<=[
   .some(reaccelAssertedUnconditionally);
 export const INFLATION_REACCEL_ASSERTION = /(?:물가|인플레이션)(?:가|는|이|은)?\s?(?:다시\s?)?(?:재가속|가속|빨라지)(?:되고|하고|고)\s?있|(?:물가|인플레이션)\s?재가속\s?(?:경로|흐름|추세|국면|신호)|(?:물가|인플레이션)(?:가|는|이|은)?\s?(?:다시\s?)?재가속(?:됐|했|되었|하였)/;
 
+export const EVIDENCE_TAG_AS_NOUN = /\[[^\]\n]*\](?:의|과|와|에서|에|으로|로|은|는|이|가|을|를)(?=[\s,.])/;
 export function validateMarketAnalysisText(text, data, snapshot = null, { context = '', history = [], inflationDirection = null } = {}) {
   const issues = [];
   // `warnings` never withholds the analysis; it names what the reader must treat
@@ -702,6 +703,8 @@ export function validateMarketAnalysisText(text, data, snapshot = null, { contex
   const metricEvidence = buildMarketAnalysisEvidence(data, { snapshot });
   if (!body) issues.push('empty');
   if (PROMPT_SECTION_LABEL.test(body)) issues.push('prompt-label-leak');
+  // A citation tag used as a noun leaves a bare particle once the tag is stripped ("이 움직임은 [regime-context]의 …" → "이 움직임은의", 12/9).
+  if (EVIDENCE_TAG_AS_NOUN.test(body)) issues.push('evidence-tag-as-noun');
   if (metricEvidence.length < 2) issues.push('metric-evidence-insufficient');
   const changes = new Map(snapshotEvidenceRows(snapshot).filter(row => row?.evidenceId && readNumber(row.changePct) != null) /* v59.49: null is missing, not 0 */.map(row => [row.evidenceId, Number(row.changePct)]));
   const closedBasis = buildCompletedCloseBasis(metricEvidence, history);
@@ -1238,7 +1241,8 @@ const MARKET_ANALYSIS_ISSUE_HELP = Object.freeze({
   'investigation-cause-contradicted': 'INVESTIGATION confirmed the cause from a report; do not write that the cause was not found — cite the confirmed cause with its outlet and date',
   'prior-session-move-omitted':'REGIME_CONTEXT lists the completed-close moves by size (직전 완료 세션의 큰 움직임); open the reading with the first one — its name, close date (M/D) and change in one of the first two lines, separately from any in-session move',
   'direction-sign-contradiction': 'a direction word contradicts the sign of the move it describes; a positive change is a rise (상승·반등), a negative one a fall (하락·약세) — and do not open a sentence with a slot name such as 압력',
-  'prompt-label-leak': 'a prompt section or slot name (METRIC_EVIDENCE, MARKET_DRIVERS, CLOSE_MOVE, LIVE_MOVE, NEXT_CHECK …) was left in the text; write the content without the label',
+  'evidence-tag-as-noun': 'an evidence tag in square brackets was used as a word of the sentence (a particle follows it directly); name the thing in words and put the tag after the sentence',
+  'prompt-label-leak':'a prompt section or slot name (METRIC_EVIDENCE, MARKET_DRIVERS, CLOSE_MOVE, LIVE_MOVE, NEXT_CHECK …) was left in the text; write the content without the label',
   'published-text-malformed': 'citations are deleted before publication and the remaining text was broken (empty brackets, a word fused to 입니다, a dangling 이며/지만); put [id; id] only after a sentence period, ids only, never inside a sentence or inside ( )',
   'axis-state-contradiction': 'a state word (양호/안정/부담) contradicts the axis state in REGIME_CONTEXT; use the packet state for that axis',
   'cross-market-session-dates-missing': 'KOSPI and the US index closed on different sessions; name both dates (M/D) in the sentence that compares them',

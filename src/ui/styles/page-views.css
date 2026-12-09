@@ -33,6 +33,10 @@
 #page-market-news:is([data-view="main"], [data-view="releases"], [data-view="timeline"]) > #news-feed-panel,
 #page-market-news:is([data-view="releases"], [data-view="timeline"]) #market-news-count,
 #page-market-news[data-view="releases"][data-releases-head] > #news-story,
+#page-market-news:not([data-view="timeline"]) > #news-timeline-head,
+#page-market-news:not([data-view="feed"]) > #news-feed-head,
+#page-market-news[data-view="timeline"][data-timeline-head] > #news-story,
+#page-market-news[data-view="feed"][data-feed-head] > #news-story,
 /* 기술적 분석: 시장 지수 / 대표 종목 / 종목 분석 (the search shows in every view; a pick opens 종목 분석) */
 #page-charts:not([data-view="indexes"], [data-view="all"]) > #charts-indexes,
 #page-charts:not([data-view="stocks"], [data-view="all"]) > #charts-stocks,

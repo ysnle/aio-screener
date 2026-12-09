@@ -3,8 +3,8 @@
 export const KOREA_LINK_WORDS = Object.freeze({
   pending: '{usDay} 미국 반도체(SOX) {m}는 아직 한국 장에 반영되지 않았습니다.',
   // The KRX session that first trades on the pending US session (12/4 → 12/7(월)), with the Nasdaq 100 of that session.
-  pendingNext: '{nd} 한국장 개장이 이 {way}을 처음 반영합니다.',
-  pendingNextWith: '{nd} 한국장 개장이 이 {way}을 처음 반영합니다(같은 미국장 나스닥 100 {n}).',
+  pendingNext: '{nd} 한국장이 이 {way} 뒤 처음 열립니다.',
+  pendingNextWith: '{nd} 한국장이 이 {way} 뒤 처음 열립니다(같은 미국장 나스닥 100 {n}).',
   pair: Object.freeze({
     // Two sentences of two figures each (a date and a move), not one of four.
     same: '{usDay} 미국 반도체(SOX)는 {m}였습니다. 뒤이은 {krDay} 코스피도 {k}로 같은 방향이었습니다.',
@@ -19,13 +19,14 @@ export const KOREA_LINK_WORDS = Object.freeze({
   // The windows in words (한 주 = 5거래일, 한 달 = 20거래일).
   sum5: '한 주 합은 {s}',
   sum20: '한 달 합은 {s}',
+  // Every meaning ends on what to check next (DESIGN §6.2 C5: the 한국 view's first screen carries its next check).
   meaning: Object.freeze({
     'buy-early': '하루 순매수로는 한 달 이어진 매도 흐름이 바뀌었다고 보기 이릅니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
     'buy-turning': '한 주 합이 순매수로 돌아서, 한 달 이어진 매도가 멈추는지 확인되는 중입니다.',
-    'sell-up': '코스피는 올랐지만 외국인이 받친 상승은 아닙니다.',
-    'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중입니다.',
-    'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다.',
-    'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다.'
+    'sell-up': '코스피는 올랐지만 외국인이 받친 상승은 아닙니다. 외국인 매도가 멈추는지가 다음 확인할 것입니다.',
+    'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중이라, 그 매도가 멈추는지가 다음 확인할 것입니다.',
+    'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다. 한 주 합이 순매수를 지키는지가 다음 확인할 것입니다.',
+    'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음 확인할 것입니다.'
   }),
   label: Object.freeze({ session: '미국장과 한국장', flows: '외국인 수급' }),
   // A large KOSPI session's one sentence beside the index line (koreaBigMoveSaid): what the data has around it, each

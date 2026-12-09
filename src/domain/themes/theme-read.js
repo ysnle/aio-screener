@@ -1,26 +1,28 @@
 // 테마 읽기: the sentences the 테마와 섹터 screen says about a theme and about the day's money, each built from typed claims
 // by one rule, so the summary, the scenario view, the theme detail and the chat print the same sentence and the screen still
 // says what happened and why with the AI reading empty.
-// - themeReadSaid: one theme in one sentence from four inputs — price direction (the members' one-month median, the theme's
-//   one face figure), estimate revisions (members leaning up and down over four weeks, group-revisions.js's member rule
-//   through theme-criteria.js revisionCounts), the representative stock's event of the session and
-//   the rate state (the 10-year's 20-session move against the theme's rate-sensitive exposure). The revisions clause always
-//   reads the price direction: rising estimates under a falling price say what presses the price, not "the price move has
-//   rising estimates with it".
-// - themeFlowSaid: the session's money — the group it left and the group it went to — and whether the longer windows agree.
+// - themeReadSaid: one theme in one sentence from three inputs, all over the same month — price direction (the members'
+//   one-month median, the theme's one face figure), estimate revisions (members leaning up and down over four weeks,
+//   group-revisions.js's member rule through theme-criteria.js revisionCounts) and the rate state (the 10-year's
+//   20-session move against the theme's rate-sensitive exposure). The revisions clause always reads the price direction:
+//   rising estimates under a falling price say what presses the price, not "the price move has rising estimates with it".
+//   A session's event explains only that session (themeDayOwnMove), never the month.
+// - themeFlowSaid: the session's money — the group it left and the group it went to, only when they stood apart from the
+//   all-theme reference — and whether the longer windows agree.
 // - themeScenarioSaid (theme-scenario-said.js, re-exported): the lead macro scenario, the themes it burdens and favours, and
 //   whether the month's returns agreed — its own module because the boot playbook prints it.
 // Pure; no figure is printed except from a claim.
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
-import { finiteNumber as finite } from '../shared/number.js';
+import { finiteNumber as finite, median } from '../shared/number.js';
 import { shortDate } from '../content/date-labels.js';
 import { stampDay } from '../shared/session-date.js';
-import { withDirectionParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
-import { ROTATION_GROUPS } from '../market/rotation/rotation-read.js';
+import { withAndParticle, withDirectionParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
+import { ROTATION_GROUPS, ROTATION_RULES } from '../market/rotation/rotation-read.js';
 import { groupReason } from '../market/day/move-reason.js';
 import { monthWindowName, themeMedianName } from '../content/display-names.js';
 import { RULES } from '../rules/thresholds.js';
 import { firstOfSessionsEndingAt } from '../market/session/market-calendar.js';
+import { fitsHead } from '../content/head-sentence.js';
 
 export { themeScenarioSaid } from './theme-scenario-said.js';
 
@@ -103,33 +105,33 @@ export function themeEventCause(rows = [], { members = [], leaders = [], dir = 0
 }
 
 /**
- * The claims one theme's sentence is built from: { price, revisions, event, rates }, each null when absent.
+ * The claims one theme's sentence is built from: { price, revisions, rates }, each null when absent.
  * @param {{ subject: string, ret1m?: number|null, asOf?: string|null, revisions?: {up:number, down:number}|null,
- *   event?: {name:string, move:number|null, results?:boolean}|null, rates?: {dir:'up'|'down', name:string}|null }} input
+ *   rates?: {dir:'up'|'down', name:string}|null }} input
  */
-export function themeReadClaims({ subject, ret1m = null, asOf = null, revisions = null, event = null, rates = null } = {}) {
+export function themeReadClaims({ subject, ret1m = null, asOf = null, revisions = null, rates = null } = {}) {
   const price = finite(ret1m) == null ? null : { dir: direction(ret1m), claim: claim({ subject, measure: 'memberMedian1m', asOf, figures: [{ value: ret1m, unit: 'pct', basis: 'memberMedian1m', label: '한 달' }] }) };
   const rev = revisions && finite(revisions.up) != null && finite(revisions.down) != null
     ? { dir: revisions.dir || (revisions.up > revisions.down ? 'up' : revisions.down > revisions.up ? 'down' : 'even'),
       claim: claim({ subject, measure: 'membersRevising4w', asOf, figures: [{ value: revisions.up, unit: 'level', digits: 0, basis: 'membersUp4w', label: '상향 우위 종목' }, { value: revisions.down, unit: 'level', digits: 0, basis: 'membersDown4w', label: '하향 우위 종목' }] }) }
     : null;
-  const moved = event?.name ? { name: event.name, results: !!event.results, dir: finite(event.move) == null ? null : event.move > 0 ? 'up' : event.move < 0 ? 'down' : null } : null;
-  return { price, revisions: rev, event: moved, rates: rates || null };
+  return { price, revisions: rev, rates: rates || null };
 }
 
 /**
  * One theme in one sentence (at most three figures: the month and the two revision counts). NOTHING without the price.
- * The causes named are only those pushing the same way as the price: the rate state on a rate-sensitive theme and the
- * representative stock's event of the session whose move went that way. A report reaction is never named in the clause
- * that sets earnings aside ("실적보다 …").
+ * The only cause named is one measured over the same month and pushing the same way as the price: the rate state (the
+ * 10-year's 20-session move) on a rate-sensitive theme. A session's member event never explains the month (12/8: "11/9~12/8
+ * 한 달 -2.6% — 실적보다 마이크론 AI 칩 자금 조달·자본이 누르는 쪽" named one stock's unconfirmed report of one day as
+ * twenty sessions' reason); the day's event is the 왜 block's day line (themeDayOwnMove). Without a same-month cause the
+ * sentence says only what the revisions rule out and leaves the reason open.
  */
 export function themeReadSaid(input) {
-  const { price, revisions, event, rates } = themeReadClaims(input);
+  const { price, revisions, rates } = themeReadClaims(input);
   if (!price) return NOTHING;
-  const sameWay = (dir) => [rates && (dir === 'down' ? rates.dir === 'up' : rates.dir === 'down') ? rates : null, event?.dir === dir ? event : null].filter(Boolean);
+  const sameWay = (dir) => [rates && (dir === 'down' ? rates.dir === 'up' : rates.dir === 'down') ? rates : null].filter(Boolean);
   const pushing = price.dir === 'flat' ? [] : sameWay(price.dir);
   const cause = pushing.map((one) => one.name).join('·');
-  const reported = pushing.some((one) => one.results);
   const rev = revisions ? say('상향 {r}종목·하향 {r.1}종목', { r: revisions.claim }) : null;
   const m = price.claim;
   // The month names its sessions' dates the way the session tiles name theirs ("12/4 하루" beside "11/5~12/4 한 달",
@@ -148,7 +150,7 @@ export function themeReadSaid(input) {
     return say('{s} {m}로 거의 그대로이고, 이익 전망은 {w}({rev}).', { s: span, m, rev, w: revisions.dir === 'up' ? '상향이 더 많습니다' : revisions.dir === 'down' ? '하향이 더 많습니다' : '오르내림이 비슷합니다' });
   }
   if (price.dir === 'down') {
-    if (revisions.dir === 'up') return say('이익 전망은 오르는데({rev}) {s} {m}입니다 — {tail}.', { s: span, rev, m, tail: !cause ? '실적 밖의 요인이 누르는 쪽입니다' : reported ? `${withSubjectParticle(cause)} 누르는 쪽입니다` : `실적보다 ${withSubjectParticle(cause)} 누르는 쪽입니다` });
+    if (revisions.dir === 'up') return say('이익 전망은 오르는데({rev}) {s} {m}입니다 — {tail}.', { s: span, rev, m, tail: !cause ? '이익 전망으로는 설명되지 않는 하락입니다' : `실적보다 ${withSubjectParticle(cause)} 누르는 쪽입니다` });
     if (revisions.dir === 'down') return say('{s} {m}이고 이익 전망도 내려갑니다({rev}) — 실적이 꺾이는 하락입니다.', { s: span, m, rev });
     return say('{s} {m}이고 이익 전망은 오르내림이 비슷합니다({rev}){tail}.', { s: span, m, rev, tail: cause ? ` — ${withSubjectParticle(cause)} 누르는 쪽입니다` : '' });
   }
@@ -169,14 +171,43 @@ export function themeRevisionRead(counts, event = null) {
   return `4주 동안 이익 전망을 올린 종목이 ${up}개, 내린 종목이 ${down}개입니다 — ${tail}.`;
 }
 
+// The one-session band: a group or a theme stands apart from its session only past the rotation read's one-session lead
+// line against the all-theme reference (ROTATION_RULES d1 leadPp, 1.5%p — the line that makes 요약's 앞선 곳/뒤처진 곳).
+// Inside it the session is the market's, not the group's: no money left it and no cause of its own is said.
+export const DAY_BAND_PP = ROTATION_RULES.windows.find((win) => win.id === 'd1').leadPp;
+
+/**
+ * The all-theme reference of one US session: the median one-session return of every non-Korean member the ledger
+ * carries (rotation-read.js cells.market on the one-session window). null without the session on the ledger's dates.
+ */
+export function universeDayMedian(recent, session) {
+  const at = Array.isArray(recent?.dates?.US) ? recent.dates.US.indexOf(session) : -1;
+  if (at < 0 || !recent?.rows) return null;
+  const values = Object.entries(recent.rows).filter(([sym]) => !/\.K[SQ]$/.test(sym))
+    .map(([, rets]) => (Array.isArray(rets) ? finite(rets[at]) : null)).filter((value) => value != null);
+  return values.length >= ROTATION_RULES.minMembers ? median(values) : null;
+}
+
+/**
+ * Whether a theme's session move is its own, so a session cause may be said of it: at least DAY_BAND_PP from the
+ * reference and the same way as the move (without a reference, from zero). 12/8: 반도체 -0.2% against -0.0% is not.
+ */
+export function themeDayOwnMove(move, reference = null) {
+  if (finite(move) == null || move === 0) return false;
+  const gap = finite(reference) == null ? move : move - reference;
+  return Math.sign(gap) === Math.sign(move) && Math.abs(gap) >= DAY_BAND_PP;
+}
+
 const groupClaim = (read, win, id) => claim({ subject: `rotation:${id}`, measure: 'groupMedian1d', asOf: read.asOf,
   figures: [{ value: win.cells[id].median, unit: 'pct', basis: 'groupMedian1d', label: read.labelOf(id) }] });
 
 /**
  * 테마와 섹터 › 요약's head: where the session's money left and where it went (the groups furthest behind and ahead of the
  * all-theme reference, two figures), then whether five sessions tell the same story (no figure). NOTHING without the
- * one-session read. `causeOf(groupId, dir)` names the session's member event of a group (themeEventCause's name, or
- * null); the group the money left is then said with it, so the head carries its why without another figure.
+ * one-session read. Money "left" a group only past the one-session line (DAY_BAND_PP behind the reference) and "went" to
+ * one only past it the other way; otherwise the head says who moved (withinBandHead).
+ * `causeOf(groupId, dir)` names the session's member event of a group (themeEventCause's name, or null); the group the
+ * money left is then said with it, so the head carries its why without another figure.
  */
 export function themeFlowSaid(read, { causeOf = null } = {}) {
   const day = read?.windows?.find((win) => win.id === 'd1');
@@ -188,19 +219,125 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
     return say(day.state === 'together-up' ? '{d} 묶음이 모두 함께 올라 돈이 한쪽으로 몰리지 않았습니다.' : '{d} 묶음이 모두 함께 내려 한쪽에서 다른 쪽으로 옮겨 간 날은 아닙니다.', { d });
   }
   const top = ids[0], bottom = ids.at(-1);
+  // The weakest group stood apart only when it is behind the reference past the one-session line (behind(): the line
+  // rotation-read.js draws its laggards with). 12/8: 반도체 -0.2% against 테마 종목 전체 -0.0% was said as "반도체에서
+  // 돈이 빠졌습니다" and given 마이크론's report as its why; inside the line the head leads with the groups that moved and
+  // names no cause.
+  if (!behind(day, bottom)) return sayJoin([withinBandHead(read, day, { d, ids, bottom }), withinBandTail(read, day, top)].filter(Boolean), ' ');
   const way = Math.sign(day.cells[bottom]?.median ?? 0) || -1;
   const found = typeof causeOf === 'function' ? causeOf(bottom, way) : null;
   // A group's cause names the group's move; a cause only one member had is said as that company's, after the head.
   const member = found && typeof found === 'object' && found.member && found.who && found.word ? found : null;
   const cause = member ? null : (typeof found === 'object' && found ? found.name : found) || null;
-  const head = say(`{d} ${cause ? '{c} 영향으로 ' : ''}{from}에서 돈이 빠지고({a}) {to} 갔습니다({b}).`, { d, ...(cause ? { c: cause } : {}), from: read.labelOf(bottom), a: groupClaim(read, day, bottom), to: withDirectionParticle(read.labelOf(top)), b: groupClaim(read, day, top) });
+  const head = flowHead(read, day, { d, top, bottom, cause });
   const own = member ? say(`{w} ${/(보도|반응)$/.test(member.word) ? member.word : `${member.word} 소식`}에 ${way < 0 ? '내렸습니다' : '올랐습니다'}.`, { w: withTopicParticle(member.who) }) : null;
+  // Without a cause of the group the money left, another falling group's own cause (the ledger's group move, never one
+  // member's) says why the day fell, if the ledger has one.
+  const other = !cause && !member && typeof causeOf === 'function' ? otherGroupCause(read, day, ids, { top, bottom, causeOf }) : null;
   const week = read.windows.find((win) => win.id === 's5');
   const month = read.windows.find((win) => win.id === 's20');
   const name = read.labelOf(bottom);
   const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
     : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음 확인할 것입니다.', { g: withTopicParticle(name) })
       : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
-  return sayJoin(own ? [head, own, tail] : [head, tail], ' ');
+  return sayJoin([head, own, other, tail].filter(Boolean), ' ');
+}
+
+// A group ahead of / behind the all-theme reference past the one-session line (the d1 window's leaders and laggards).
+const ahead = (day, id) => Number.isFinite(day.rel?.[id]) && day.rel[id] >= DAY_BAND_PP;
+const behind = (day, id) => Number.isFinite(day.rel?.[id]) && day.rel[id] <= -DAY_BAND_PP;
+const firstFitting = (variants) => variants.find((v) => fitsHead(say(v[0], v[1]).text)) || variants.at(-1);
+const pickHead = (variants) => { const [head, slots, rest] = firstFitting(variants); return sayJoin([say(head, slots), ...(rest ? [say(rest[0], rest[1])] : [])], ' '); };
+// The particle a label takes, for a figure set between the label and its particle ("사이버보안(+4.9%)이").
+const particleOf = (fn, word) => fn(word).slice(word.length);
+
+/**
+ * The head when no group fell behind the reference past the one-session line: the groups ahead of it past the line
+ * (at most two, furthest first) lead the sentence and the weakest group is said as close to the reference — no from→to
+ * transfer and no cause. Without a group ahead the groups stayed together. `ids`: the groups, furthest ahead first.
+ */
+function withinBandHead(read, day, { d, ids, bottom }) {
+  const lead = ids.filter((id) => id !== bottom && ahead(day, id));
+  if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작아, 돈이 한쪽으로 옮겨 간 날은 아닙니다.', { d });
+  const top = lead[0];
+  const to = read.labelOf(top), from = read.labelOf(bottom);
+  const b = groupClaim(read, day, top), a = groupClaim(read, day, bottom);
+  const up = (day.cells[top]?.median ?? 0) > 0;
+  const second = up ? lead.slice(1).find((id) => (day.cells[id]?.median ?? 0) > 0) : null;
+  // The weakest group inside the line is close to the reference; past it (every group ahead) it is ahead too.
+  const weakest = `가장 약한 {from}도 {a}로 테마 종목 전체${ahead(day, bottom) ? '보다 앞섰습니다' : '와 차이가 작았습니다'}.`;
+  const flat = [weakest, { from, a }];
+  if (!up) return pickHead([['{d} {to} 가장 덜 내렸습니다({b}).', { d, to: withSubjectParticle(to), b }, flat]]);
+  if (!second) return pickHead([['{d} {to}만 앞서 올랐습니다({b}).', { d, to, b }, flat]]);
+  const next = read.labelOf(second), c = groupClaim(read, day, second);
+  return pickHead([
+    ['{d} {to}({b}){p} {next}({c}){q} 앞서 올랐습니다.', { d, to, b, p: particleOf(withAndParticle, to), next, c, q: particleOf(withSubjectParticle, next) }, flat],
+    ['{d} {to} 가장 크게 올랐습니다({b}).', { d, to: withSubjectParticle(to), b }, [`{next}도 {c}로 뒤를 이었고, ${weakest}`, { next, c, from, a }]]
+  ]);
+}
+
+/** What to check next after a within-band head: whether the group ahead also leads over five sessions. */
+function withinBandTail(read, day, top) {
+  if (!ahead(day, top)) return null;
+  const week = read.windows.find((win) => win.id === 's5');
+  return week?.leaders?.includes(top) ? say('{g} 5거래일로도 테마 종목 전체보다 앞서 있어, 이 쏠림이 이어지는지가 다음 확인할 것입니다.', { g: withTopicParticle(read.labelOf(top)) })
+    : say('하루짜리 쏠림인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
+}
+
+/**
+ * The head of themeFlowSaid when the weakest group fell behind the reference past the line, by the signs of the two
+ * ends: money left one group for another only when the receiving group rose and stood ahead past the same line; when it
+ * fell too it fell less (12/7: "사이버보안에서 돈이 빠지고(-6.7%) 엔터프라이즈 SaaS로 갔습니다(-1.3%)"), and when every
+ * group rose the weakest rose less. The first sentence fits HEAD_MAX_CHARS for any label and date; what does not fit
+ * (the cause, the second group) opens the next sentence.
+ */
+function flowHead(read, day, { d, top, bottom, cause }) {
+  const from = read.labelOf(bottom), to = read.labelOf(top);
+  const a = groupClaim(read, day, bottom), b = groupClaim(read, day, top);
+  const topUp = (day.cells[top]?.median ?? 0) > 0 && ahead(day, top);
+  const bottomDown = (day.cells[bottom]?.median ?? 0) < 0;
+  const c = cause ? { c: cause } : {};
+  const pick = pickHead;
+  if (bottomDown && !topUp && (day.cells[top]?.median ?? 0) > 0) {
+    // The money left, and no group stood out as where it went.
+    return pick([
+      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from}에서 돈이 빠졌습니다({a}).`, { d, ...c, from, a }],
+      ['{d} {from}에서 돈이 빠졌습니다({a}).', { d, from, a }, cause ? ['{g} {c} 영향으로 내렸습니다.', { g: withTopicParticle(from), c: cause }] : null]
+    ]);
+  }
+  if (bottomDown && topUp) {
+    return pick([
+      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from}에서 돈이 빠지고({a}) {to} 갔습니다({b}).`, { d, ...c, from, a, to: withDirectionParticle(to), b }],
+      ['{d} {from}에서 돈이 빠지고({a}) {to} 갔습니다({b}).', { d, from, a, to: withDirectionParticle(to), b }, cause ? ['{g} {c} 영향으로 내렸습니다.', { g: withTopicParticle(from), c: cause }] : null],
+      ['{d} {from}에서 돈이 빠졌습니다({a}).', { d, from, a }, cause ? ['{g} {c} 영향으로 내렸고, 빠진 돈은 {to} 갔습니다({b}).', { g: withTopicParticle(from), c: cause, to: withDirectionParticle(to), b }]
+        : ['빠진 돈은 {to} 갔습니다({b}).', { to: withDirectionParticle(to), b }]]
+    ]);
+  }
+  if (bottomDown) {
+    const less = ['{to} {b}로 가장 덜 내려, 상대적으로 버틴 쪽입니다.', { to: withTopicParticle(to), b }];
+    return pick([
+      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from} 가장 크게 내렸고({a}) {to} 덜 내렸습니다({b}).`, { d, ...c, from: withSubjectParticle(from), a, to: withTopicParticle(to), b }],
+      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from} 가장 크게 내렸습니다({a}).`, { d, ...c, from: withSubjectParticle(from), a }, less],
+      ['{d} {from} 가장 크게 내렸습니다({a}).', { d, from: withSubjectParticle(from), a }, cause ? ['{g} {c} 영향으로 내렸고, {to} {b}로 가장 덜 내려 상대적으로 버틴 쪽입니다.', { g: withTopicParticle(from), c: cause, to: withTopicParticle(to), b }] : less]
+    ]);
+  }
+  return pick([
+    ['{d} {to} 가장 크게 올랐고({b}) {from} 덜 올랐습니다({a}).', { d, to: withSubjectParticle(to), b, from: withTopicParticle(from), a }],
+    ['{d} {to} 가장 크게 올랐습니다({b}).', { d, to: withSubjectParticle(to), b }, ['{from} {a}로 가장 덜 올랐습니다.', { from: withTopicParticle(from), a }]]
+  ]);
+}
+
+/**
+ * The first falling group behind the reference past the one-session line (furthest behind first, the two ends excluded)
+ * whose session move the ledger gives a cause; a group inside the line has no move of its own to explain.
+ */
+function otherGroupCause(read, day, ids, { top, bottom, causeOf }) {
+  for (const id of [...ids].reverse()) {
+    if (id === top || id === bottom || !((day.cells[id]?.median ?? 0) < 0) || !behind(day, id)) continue;
+    const found = causeOf(id, -1);
+    const name = found && typeof found === 'object' ? (found.member ? null : found.name) : found;
+    if (name) return say('{g} {c} 영향으로 내렸습니다.', { g: withTopicParticle(read.labelOf(id)), c: name });
+  }
+  return null;
 }
 

@@ -20,7 +20,7 @@ import { buildChartScenarios } from './chart-scenarios.js';
 import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, standingSwings, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
 import { stampDay } from '../shared/session-date.js';
 import { closeSessionMarket } from '../market/session/close-series.js';
-import { shortDate, shortDate as md } from '../content/date-labels.js';
+import { shortDate, shortDate as md, shortDateAgainst } from '../content/date-labels.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { MOVER_BY_SYMBOL } from '../briefing/market-movers.js';
 
@@ -389,10 +389,13 @@ export function cardReadLine(reading, { swing = null, money = num } = {}) {
   // (reading.resistance, reading.support) are other prices: on 12/7 QQQ at 644.16 read "직전 고점(672.16)을 넘어", the
   // crossed line being a lower, earlier high.
   const crossed = !own && Number.isFinite(reading.boundary?.line) ? reading.boundary : null;
-  if (crossed && lost) return `${md(crossed.lineDate)} 저점(${money(crossed.line)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
+  // A line set in another year carries its year ("2025/12/24 고점"): the crossed high can be a year old.
+  const lineRef = reading.asOf || crossed?.date || '';
+  const lineDay = !crossed ? '' : lineRef ? shortDateAgainst(crossed.lineDate, lineRef) : md(crossed.lineDate);
+  if (crossed && lost) return `${lineDay} 저점(${money(crossed.line)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
   if (crossed && over) {
     const next = high && Number.isFinite(reading.close) && high.value > reading.close && high.value > crossed.line ? high : null;
-    return `${md(crossed.lineDate)} 고점(${money(crossed.line)}) 위로 올라와 지키고 있습니다${next ? `. 추세가 돌아서려면 직전 고점(${money(next.value)})도 넘어야 합니다` : ' — 반등이 추세로 바뀌는 자리입니다'}${s50 != null && s50 < 0 ? `. 아직 ${ma}입니다` : ''}.`;
+    return `${lineDay} 고점(${money(crossed.line)}) 위로 올라와 지키고 있습니다${next ? `. 추세가 돌아서려면 직전 고점(${money(next.value)})도 넘어야 합니다` : ' — 반등이 추세로 바뀌는 자리입니다'}${s50 != null && s50 < 0 ? `. 아직 ${ma}입니다` : ''}.`;
   }
   if (lost && low) return `${md(low.date)} 직전 저점(${money(low.value)}) 아래로 내려가 하락 쪽에 있습니다 — 이 가격을 되찾아야 판정이 나아집니다.`;
   if (over && high) return `직전 고점(${money(high.value)})을 넘어 반등이 추세로 바뀌는 자리입니다${s50 != null && s50 < 0 ? `. 다만 아직 ${ma}입니다` : ''}.`;

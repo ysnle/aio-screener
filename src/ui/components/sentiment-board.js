@@ -130,12 +130,13 @@ function paintCounter(doc, counter) {
   node.hidden = false;
 }
 
-// The line under the hero that ties 심리 to the verdict and 시장 폭 (sentiment-link.js), with a button to 시장 폭.
+// The hero's last line: it ties 심리 to the verdict and 시장 폭 (sentiment-link.js), with a button to 시장 폭. It stands
+// inside the hero, so the screen keeps its seven blocks.
 function paintVerdictLink(doc, text) {
-  const hero = doc.getElementById('sentiment-hero');
+  const hero = doc.querySelector('#sentiment-hero .mk-senti-hero__main');
   let node = doc.getElementById('sentiment-verdict-link');
   if (!text || !hero) { node?.remove(); return; }
-  if (!node) { node = el(doc, 'p', null, 'regime-read sentiment-verdict-link'); node.id = 'sentiment-verdict-link'; hero.insertAdjacentElement('afterend', node); }
+  if (!node) { node = el(doc, 'p', null, 'regime-read sentiment-verdict-link'); node.id = 'sentiment-verdict-link'; hero.append(node); }
   const button = el(doc, 'button', '시장 폭 →', 'flow-next-link story-tie__link');
   button.type = 'button';
   button.dataset.action = 'showPage';

@@ -4,7 +4,7 @@ import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { renderBriefingRead } from '../components/briefing-read.js';
 import { renderScreenReading } from '../components/screen-reading.js';
-import { crossroadsForRoot } from '../components/scenario-nav.js';
+import { crossroadsForRoot, openCrossroadsBranch } from '../components/scenario-nav.js';
 import { closeBasis } from '../../domain/briefing/market-read.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { selectNewsItems, selectNewsStatus } from '../../state/selectors/news.js';
@@ -18,7 +18,7 @@ import { krIndexCloseNote } from '../../domain/news/kr-close-note.js';
 import { leadLinkedNews, newsSubjectOf, pickImportantNews, rollingNewsPool, weightedSubjectNews } from '../../domain/briefing/news-picks.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
 import { getNewsSurfaceControls, resetNewsFeedFilter, setNewsFeedFilter } from '../components/news-controls.js';
-import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
+import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, feedHeadText, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
 import { articleFactReader } from '../../domain/news/article-facts.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
 import { nextOf } from '../../domain/market/story/day-narrative.js';
@@ -31,6 +31,8 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { newsImpactChain } from '../../domain/briefing/event-guide.js';
 import { fixKoreanTerms } from '../../domain/briefing/headline-terms.js';
 import { renderMarketTimeline } from '../components/market-timeline.js';
+import { timelineHeadText } from '../../domain/market/story/market-timeline.js';
+import { faceUnits } from '../../domain/content/face-terms.js';
 import { symbolNames } from '../components/move-news.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
 import { channelLineFor } from '../../domain/news/channel-lines.js';
@@ -477,15 +479,21 @@ function createNewsCard(documentRef, root, item, index, readArticle) {
     closeNode.textContent = closeNote;
     body.appendChild(closeNode);
   }
-  // The face is never folded: the scenario chain — axis → branch → burdened/helped exposures →
-  // what to check — is one line on the face; how the link is made is its hover.
+  // The scenario a headline bears on is 시장 상태's reading, and every card on one axis carried the same chain sentence
+  // (12/8: one line on 주요 and 전체 뉴스 alike). The card quotes it as a labelled link line — axis and branch — that opens
+  // the branch; the exposures and the check are its hover.
   const chain = liveScenarioFor(root, item, title);
   const chainNote = '헤드라인의 주제가 지금 선두·대안 시나리오가 보는 축과 맞을 때만 잇고, 영향은 시나리오의 노출 분류이며 예측이 아닙니다.';
   if (chain) {
-    const chainNode = documentRef.createElement('div');
-    chainNode.className = 'news-item-chain';
-    chainNode.textContent = `시나리오 연결, ${chain.text}.`;
-    chainNode.title = chainNote;
+    const chainNode = documentRef.createElement('button');
+    chainNode.type = 'button';
+    chainNode.className = 'flow-next-link news-item-chain';
+    chainNode.textContent = `시나리오 ${chain.head} →`;
+    chainNode.title = `${chain.text}. ${chainNote}`;
+    chainNode.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openCrossroadsBranch(documentRef, root, chain.branchId);
+    });
     body.appendChild(chainNode);
   }
   // A story with earlier versions keeps them as its one fold, a sources list (the originals in publication order).
@@ -969,6 +977,28 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
   return rows;
 }
 
+// 뉴스 › 시황 and 전체 뉴스 head with their own lists (DESIGN §6.1-1): the page's day line is 주요's head, and printing it
+// on every view made one sentence the head of three views. A view with a head of its own stands the day line down
+// (page-views.css data-<view>-head); the box holds the head and the lede head-rank.js splits off it.
+function paintViewHead(documentRef, view, text) {
+  const page = documentRef?.getElementById('page-market-news');
+  const strip = documentRef?.getElementById('news-status-strip');
+  if (!page || !strip) return;
+  let box = documentRef.getElementById(`news-${view}-head`);
+  if (!text) { box?.remove(); page.removeAttribute(`data-${view}-head`); return; }
+  if (!box) {
+    box = documentRef.createElement('div');
+    box.id = `news-${view}-head`;
+    box.className = 'story-tie news-view-head';
+    strip.insertAdjacentElement('beforebegin', box);
+  }
+  const line = box.querySelector('[data-headline]') || box.appendChild(documentRef.createElement('p'));
+  line.className = 'opening-line';
+  line.dataset.headline = '';
+  if (line.textContent !== text) line.textContent = text;
+  page.setAttribute(`data-${view}-head`, '');
+}
+
 function render({ documentRef, root, store, route }) {
   const state = store?.getState?.() || {};
   const items = selectNewsItems(state);
@@ -983,7 +1013,7 @@ function render({ documentRef, root, store, route }) {
   if (route === 'market-news') {
     const cut = Date.parse(root?._serverDataMeta?.newsCycleEnd || '');
     const reading = { documentRef, root, screen: 'news', shownBasis: Number.isFinite(cut) ? new Date(cut + 9 * 3600000).toISOString().slice(0, 10) : null, basisLabel: '08:00까지 24시간 보도 기준' };
-    // The screen's own line is the head sentence of every news view, AI reading or not (DESIGN §6.1-1); without a reading the
+    // The screen's own line is the head sentence of 주요 (and of a view without its own head), AI reading or not (DESIGN §6.1-1); without a reading the
     // day narrative's news clauses (why, the topics the wires ran on) stand in its place. The story module is a lazy chunk here.
     const read = renderScreenReading(reading);
     import('../components/story-tie.js').then(({ renderStoryTie }) => {
@@ -1084,7 +1114,9 @@ function render({ documentRef, root, store, route }) {
     }).catch(() => {});
   }
   appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, new Set(important.map(newsKey)), readArticle);
-  renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)
+  const timeline = renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)
+  paintViewHead(documentRef, 'timeline', timeline?.available ? faceUnits(timelineHeadText(timeline)) : '');
+  paintViewHead(documentRef, 'feed', feedHeadText(rows));
   renderNextSteps(documentRef, documentRef.getElementById('news-next'), newsFlow({ countryFilter: controls.countryFilter }).next); // v57.77
   container.dataset.aioNewsRenderer = 'native';
 }

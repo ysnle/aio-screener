@@ -51,7 +51,7 @@ import { shortDate as monthDay } from '../../domain/content/date-labels.js';
 
 // The face words of this card: the fall's kind (ai-demand-read.js DRAWDOWN_WORDS) as a plain tag and the clause that
 // says what it means, the funding links and their states in ordinary words, and the per-layer tags of the table.
-const FACE_KIND = Object.freeze({ demand: '수요가 꺾인 하락', funding: '금리·빚 부담으로 하락', price: '가격만 내린 하락', together: '주문·주가 같은 방향' });
+const FACE_KIND = Object.freeze({ demand: '수요가 꺾인 하락', funding: '금리·빚 부담으로 하락', price: '가격만 내린 하락', split: '주문은 늘고 주가는 엇갈림', together: '주문·주가 같은 방향' });
 // The funding kind names only the links that tightened (12/4: credit tighter, rates not — "금리와 빚 부담" named both).
 const FUNDING_BURDEN = Object.freeze({ credit: '빚', rates: '금리' });
 const fundingWords = (tight = []) => { const words = ['rates', 'credit'].filter((id) => tight.includes(id)).map((id) => FUNDING_BURDEN[id]); return words.length ? words : ['금리', '빚']; };
@@ -63,7 +63,9 @@ const HEAD_MEANING = Object.freeze({
   demand: '주문이 줄어드는, 수요가 꺾이는 하락이라 다음 분기 주문이 다시 느는지가 갈림길입니다.',
   funding: '주문은 늘었는데 주가가 내린 것은 금리와 빚 부담이 커진 탓이라, 그 부담이 덜어지는지가 다음 갈림길입니다.',
   price: '주문과 자금 쪽에 뚜렷한 부담은 없어 가격만 내린 하락이고, 주문이 이 속도를 지키는지가 다음 확인할 것입니다.',
-  together: '주문과 주가가 같은 쪽으로 움직이고 있어, 다음 분기 주문이 방향을 이어 가는지가 갈림길입니다.'
+  split: '주문만으로는 주가 방향이 설명되지 않아, 내린 분야가 주문을 따라 돌아서는지가 다음 갈림길입니다.',
+  // The why is the orders themselves: rising orders are what holds the prices up (the side is 'together').
+  together: '늘어나는 주문이 주가를 받치고 있어, 다음 분기 주문이 이 방향을 이어 가는지가 갈림길입니다.'
 });
 const LINK_PLAIN = Object.freeze({ capex: '투자', cash: '현금', funding: '빚 조달', credit: '회사채 가격', lending: '대출 여건', hardware: '장비 가격', rates: '금리와 유동성' });
 const LINK_STATE = Object.freeze({ tighter: '부담이 커졌습니다.', flat: '변화가 없습니다.', easier: '부담이 줄었습니다.', mixed: '신호가 엇갈립니다.' });
@@ -202,7 +204,7 @@ function profitShareBaseline(doc) {
 function methodFold(doc) {
   const p = (text) => el(doc, 'p', text, 'ai-chain__member-list');
   return kindFold(doc, 'method', '하락 판정, 층별 판정, 이익 몫 기준선', [
-    p(`어떤 하락인가: 대만 월매출과 빅테크 설비투자(최근 4분기)가 모두 1년 전보다 늘고 층의 절반 넘게 한 달 새 내렸는데 자금 사슬의 ${W.links.credit}·${W.links.rates} 고리 중 하나라도 ${W.states.tighter}이면 ${DRAWDOWN_WORDS.funding}, 둘 다 아니면 ${DRAWDOWN_WORDS.price}. 주문 숫자 하나라도 1년 전보다 줄면 자금과 관계없이 ${DRAWDOWN_WORDS.demand}.`),
+    p(`어떤 하락인가: 대만 월매출과 빅테크 설비투자(최근 4분기)가 모두 1년 전보다 늘고 층의 절반 넘게 한 달 새 내렸는데 자금 사슬의 ${W.links.credit}·${W.links.rates} 고리 중 하나라도 ${W.states.tighter}이면 ${DRAWDOWN_WORDS.funding}, 둘 다 아니면 ${DRAWDOWN_WORDS.price}. 주문이 늘 때 내린 층이 3분의 1 이하이고 층 한 달 중앙값이 플러스면 ${DRAWDOWN_WORDS.together}, 그 사이는 ${DRAWDOWN_WORDS.split}. 주문 숫자 하나라도 1년 전보다 줄면 자금과 관계없이 ${DRAWDOWN_WORDS.demand}.`),
     p('GPU 임대료는 조사값이라 이 판정에 넣지 않고 자금 사슬 장비 가격 고리에 날짜와 함께 둡니다.'),
     p(`주가 대 추정치: 종목마다 4주 상향 − 하향 건수가 ${CONSENSUS_NET_REVISION_FLOOR}건 이상이면 그 방향으로 세고, 층의 한 달 중앙값이 -${CONSENSUS_PRICE_MOVE_PCT}% 이하일 때 상향 종목이 많으면 ${AI_LAYER_WORDS.compression}, 하향 종목이 많으면 ${AI_LAYER_WORDS.damage}. 측정 종목이 ${AI_LAYER_RULES.minMeasured}개 미만이면 판정하지 않습니다.`),
     p(`실적 대 기대: 최근 분기(층에서 가장 늦은 분기 끝과 ${AI_LAYER_RULES.sameCycleMonths}개월 안) 실적이 추정을 넘은 종목이 ${AI_LAYER_RULES.beatMajorityPct}%를 넘으면 ${AI_LAYER_WORDS.confirmed}, 넘지 못했는데 추정치 상향 종목이 많으면 ${AI_LAYER_WORDS.expected}. 그 분기를 아직 발표하지 않은 종목은 분모에서 뺍니다.`),
@@ -255,8 +257,11 @@ export function paintThemesAiChain(doc, root) {
     const count = (value, label) => claim({ subject: 'group:ai-chain-layers', measure: 'layerCount', asOf: session, figures: [{ value, unit: 'level', digits: 0, basis: 'layerCount', label }] });
     const n = count(flow.groups.length, '분야'), d = count(flow.down1m, '하락 분야');
     // Orders are the head (HEAD_MAX_CHARS with the tag); the price count is the sentence after it.
+    // One computed price state (ai-demand-read.js aiPriceState) words the head, the tag and the 주문 reading alike.
     const said = kind.side === 'ordersTurn' ? say('AI 주문 숫자가 작년 같은 때보다 줄었습니다. 분야 {n}개 중 {d}개 주가가 한 달 새 내렸습니다.', { n, d })
-      : say('AI 주문은 작년 같은 때보다 늘고 있습니다. 그래도 분야 {n}개 중 {d}개 주가가 한 달 새 내렸습니다.', { n, d });
+      : kind.side === 'together' ? say('AI 주문은 작년 같은 때보다 늘고 있습니다. 분야 {n}개 중 {d}개만 주가가 한 달 새 내렸습니다.', { n, d })
+        : kind.side === 'split' ? say('AI 주문은 작년 같은 때보다 늘고 있습니다. 주가는 분야 {n}개 중 {d}개가 한 달 새 내려 엇갈렸습니다.', { n, d })
+          : say('AI 주문은 작년 같은 때보다 늘고 있습니다. 그래도 분야 {n}개 중 {d}개 주가가 한 달 새 내렸습니다.', { n, d });
     const dayPct = own ? claim({ subject: 'index:SOXX', measure: 'change1d', asOf: dayMove.date, figures: [{ value: dayMove.change, unit: 'pct', basis: 'change1d', label: '하루' }] }) : null;
     const meaning = own ? say('{d.date} 반도체 {d} 하락은 {c} 함께 나왔습니다. 이날 하락에 연결된 소식은 금리나 빚이 아니라 이 보도입니다. 다음 분기 주문 숫자가 이 소식을 따라 꺾이는지가 다음 갈림길입니다.', { d: dayPct, c: withAndParticle(dayMove.cause.plainKo) }).text
       : kind.kind === 'funding' ? fundingMeaning(kind.tight) : HEAD_MEANING[kind.kind] || '';
@@ -271,6 +276,7 @@ export function paintThemesAiChain(doc, root) {
   const orderRows = aiOrderRows({ tw, pace });
   const orderRead = !kind ? null : kind.side === 'ordersTurn' ? '주문 쪽 숫자 가운데 1년 전보다 줄어든 것이 있습니다 — 하락의 원인이 수요 쪽일 수 있습니다.'
     : kind.side === 'together' ? '주문 쪽 숫자가 1년 전보다 늘었고, 주가도 같은 쪽으로 움직였습니다.'
+      : kind.side === 'split' ? '주문 쪽 숫자는 1년 전보다 늘었지만, 주가는 분야마다 갈렸습니다.'
       : '주문 쪽 숫자는 모두 1년 전보다 늘었습니다 — 주가가 내린 이유는 수요 밖에 있습니다.';
   const orders = column(doc, '주문', orderRows.length ? [orderRead ? el(doc, 'p', orderRead, 'ai-chain__reading') : null, (() => { const ul = el(doc, 'ul', null, 'funding-chain__rows'); ul.append(...orderRows.map((row) => chainRowNode(doc, row))); return ul; })(),
     el(doc, 'p', `빅테크 설비투자 최근 4분기 합계는 ${W.title} 1번 고리`, 'ai-chain__scale')] : [el(doc, 'p', W.none, 'funding-chain__none')]);

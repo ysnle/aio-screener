@@ -14,7 +14,28 @@ const pct = (subject, measure, asOf, value, label) => claim({ subject, measure, 
 const monthLabel = (month) => `${Number(String(month).slice(5, 7))}월`;
 
 /**
- * { side, said } or null without an order figure.
+ * The price side's bands over the layers' one-month medians: 'down' when more than half the layers fell; 'up' (the same
+ * way as rising orders) only when at most a third fell and the layers' median month rose; 'split' between. 12/8: 8 of 16
+ * layers fell (-16.3%, -6.7%, -6.7% the largest), median -0.2%; the old rule (down only past half, else "같은 방향")
+ * called that "주문·주가 같은 방향" beside "그래도 분야 16개 중 8개 주가가 한 달 새 내렸습니다".
+ */
+export const AI_PRICE_BANDS = Object.freeze({ upMaxDownShare: 1 / 3, downMinDownShare: 1 / 2 });
+
+/** 'up' | 'split' | 'down' for the price side of aiChainFlow() (null without groups). */
+export function aiPriceState(flow) {
+  const groups = flow?.groups || [];
+  if (!groups.length) return null;
+  const share = (Number(flow.down1m) || 0) / groups.length;
+  if (share > AI_PRICE_BANDS.downMinDownShare) return 'down';
+  const months = groups.map((group) => group?.ret1m).filter(Number.isFinite).sort((a, b) => a - b);
+  // The layers' median month (aiChainFlow's groups); a flow carrying only counts is read by its counts.
+  const mid = months.length ? (months.length % 2 ? months[(months.length - 1) / 2] : (months[months.length / 2 - 1] + months[months.length / 2]) / 2) : null;
+  return share <= AI_PRICE_BANDS.upMaxDownShare && (mid == null || mid > 0) ? 'up' : 'split';
+}
+
+/**
+ * { side, said } or null without an order figure. side: 'together' (orders up, prices up), 'split' (orders up, prices
+ * split), 'priceOnly' (orders up, prices down), 'ordersTurn' (an order figure down).
  * @param {object} input
  * @param {{groups: object[], down1m: number}} input.flow aiChainFlow() — the price side
  * @param {object} [input.tw]    buildTwRevenueView() in state 'ok'
@@ -31,14 +52,15 @@ export function aiDemandRead({ flow = null, tw = null, capex = null, session = n
     spend ? say('빅테크 {n}개사 설비투자 1년 전보다 {y}', { n: String(spend.members.length), y: pct('hyperscalers', 'capexYoy', spend.endRange?.[1] || null, spend.capexYoyPct, '설비투자') }) : NOTHING
   ], ', ');
   const ordersUp = [revenue?.totalYoy, spend?.capexYoyPct].filter(Number.isFinite).every((value) => value > 0);
-  const pricesDown = flow.down1m > groups.length / 2;
-  const side = ordersUp ? (pricesDown ? 'priceOnly' : 'together') : 'ordersTurn';
+  const prices = aiPriceState(flow);
+  const side = ordersUp ? ({ down: 'priceOnly', split: 'split', up: 'together' })[prices] : 'ordersTurn';
   // The block's first sentence already counts the groups; all of them falling is said without the count twice.
   const price = flow.down1m === groups.length ? say('주가는 묶음 모두 한 달 새 내렸습니다') : say('주가는 {t}개 묶음 중 {d}개가 한 달 새 내렸습니다', {
     t: claim({ subject: 'ai-chain', measure: 'groups', asOf: session, figures: [{ value: groups.length, unit: 'level', digits: 0, basis: 'groups', label: '묶음' }] }),
     d: claim({ subject: 'ai-chain', measure: 'groupsDown1m', asOf: session, figures: [{ value: flow.down1m, unit: 'level', digits: 0, basis: 'down1m', label: '한 달 하락 묶음' }] }) });
   const meaning = {
     priceOnly: '주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다.',
+    split: '주문은 늘었는데 주가는 분야마다 갈렸습니다.',
     together: '주문과 주가가 같은 방향입니다.',
     ordersTurn: '주문 쪽 숫자가 줄기 시작해, 주가 하락을 값만의 문제로 보기 어렵습니다.'
   }[side];
@@ -62,7 +84,7 @@ export const aiDemandFactLine = (read) => (read ? `AI 공급망 주문 대 주�
 // price only (2111762752565920178). GPU rental prices, the post's own demand test, are researched rows: they reach the AI
 // reading as dated facts and never this rule (ai-funding-chain.js: researched figures decide no state).
 export const DRAWDOWN_FUNDING_LINKS = Object.freeze(['credit', 'rates']);
-export const DRAWDOWN_WORDS = Object.freeze({ demand: '수요 주도 하락', funding: '조달·할인율 주도 하락', price: '가격만 하락', together: '주문·주가 같은 방향' });
+export const DRAWDOWN_WORDS = Object.freeze({ demand: '수요 주도 하락', funding: '조달·할인율 주도 하락', price: '가격만 하락', split: '주문 늘고 주가 엇갈림', together: '주문·주가 같은 방향' });
 
 /** { kind, word, side, tight: [link ids], judged: [link ids] } or null without the order side. */
 export function drawdownKind({ demand = null, chain = null } = {}) {
@@ -70,7 +92,7 @@ export function drawdownKind({ demand = null, chain = null } = {}) {
   const state = (id) => chain?.links?.find((link) => link.id === id)?.state ?? null;
   const judged = DRAWDOWN_FUNDING_LINKS.filter((id) => state(id) != null);
   const tight = judged.filter((id) => state(id) === 'tighter');
-  const kind = demand.side === 'ordersTurn' ? 'demand' : demand.side === 'together' ? 'together' : tight.length ? 'funding' : 'price';
+  const kind = demand.side === 'ordersTurn' ? 'demand' : demand.side === 'together' || demand.side === 'split' ? demand.side : tight.length ? 'funding' : 'price';
   return { kind, word: DRAWDOWN_WORDS[kind], side: demand.side, tight, judged };
 }
 

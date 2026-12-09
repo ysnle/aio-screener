@@ -47,6 +47,21 @@ function slotView(slot, nowMs) {
   };
 }
 
+/**
+ * 뉴스 › 시황's head (DESIGN §6.1-1): the newest sealed slot in one sentence, its moved metrics as the lede. The page's
+ * day line is 주요's head; this view reads its own slots. Moves are listed, not ranked (the producer's order is not a
+ * size order). No sealed slot, ''. Pure.
+ */
+export function timelineHeadText(view) {
+  const slot = view?.groups?.[0]?.slots?.[0];
+  if (!slot) return '';
+  const at = `${monthDay(slot.kstDate)} ${slot.endLabel} 회차에는`;
+  if (slot.marksMissing) return `${at} 지표 기록이 없습니다.`;
+  if (!slot.moves.length) return `${at} 직전 회차보다 움직인 지표가 없었습니다.`;
+  const shown = slot.moves.slice(0, 3).map((move) => `${move.label} ${move.text}`).join(', ');
+  return `${at} 지표 ${slot.moves.length}개가 직전 회차보다 움직였습니다. 움직인 지표는 ${shown}${slot.moves.length > 3 ? ' 등' : ''}입니다.`;
+}
+
 export function buildMarketTimelineView(timeline, nowMs = Date.now()) {
   if (!timeline || timeline.schemaVersion !== 'market-timeline.v1' || !Array.isArray(timeline.slots)) return { available: false, groups: [], current: null };
   const slots = timeline.slots.map((slot) => slotView(slot, nowMs)).filter((slot) => slot && slot.endMs <= nowMs + 15 * 60000)

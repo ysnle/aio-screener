@@ -1,0 +1,43 @@
+{
+  "version": "v60.95",
+  "date": "2026-12-08",
+  "r": null,
+  "qa_section": "v60.95 감시 기한·판정 로직 대조·라이브 화면 문장",
+  "note": "라이브 데이터에서 화면 문장 게이트 46건 실패",
+  "p": {
+    "title": "라이브 데이터 화면 감시가 12/1부터 실패(머리 문장 길이·중복·빠진 요소)",
+    "symptom": "라이브 데이터로 돌리면 face-words 46건, screen-structure 15건이 실패했다: 머리 문장 45자 초과, 한 문장이 여러 보기에 반복, 첫 화면에 이유·다음 확인 없음, 브리핑·포트폴리오에 머리 문장 없음, 풀이 없는 용어, 내린 묶음으로 돈이 갔다는 테마 문장, 투자 심리 블록 8개.",
+    "root_cause": "문장 만드는 곳이 고정 자료의 값 길이에 맞춰져 있었고, 뉴스 세 보기가 한 머리를 같이 썼으며, 순환 문장은 받는 쪽의 부호를 보지 않았다. 게이트는 어떤 문장이 걸렸는지 출력하지 않았다.",
+    "fix": "화면별 머리를 두 문장으로 나누고 길이 대비책을 넣음, 뉴스 시황·전체 뉴스에 자기 머리, 브리핑 머리를 AI 문단 위로, 여러 통화 포트폴리오는 한 통화로 읽음, 받는 묶음도 내렸으면 덜 내렸다고 말함, 심리 연결 줄을 판정 카드 안으로, 게이트가 걸린 문장을 출력.",
+    "violated_rule": "C1",
+    "prevention": "watchdog-browser.yml의 라이브 게이트, ci-screen-structure-check 실패 메시지의 문장 출력.",
+    "verification": "node scripts/ci-screen-structure-check.mjs --face-words --live-data",
+    "files": [
+      "src/domain/content/screen-tie-words.js",
+      "src/domain/themes/theme-read.js",
+      "src/domain/market/story/day-narrative.js",
+      "src/ui/pages/news.js",
+      "src/ui/components/sentiment-board.js",
+      "src/domain/portfolio/hero-totals.js",
+      "index.html",
+      "scripts/ci-screen-structure-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-LIVE-FACE-GATES-FULL-RERUN-01",
+      "text": "마지막 두 수정 뒤 라이브 전체 face-words와 screen-structure를 다시 돌리지 않았다. 다음 Browser live-data watchdog 실행 결과로 확인한다.",
+      "verify_by": "gh run list --workflow watchdog-browser.yml",
+      "done": false
+    },
+    {
+      "id": "QA-BRIEFING-HEAD-ABOVE-AI-01",
+      "text": "브리핑 머리 문장이 AI 문단 위에 항상 보이도록 바뀌었고(이전 결정과 다름), 여러 통화 포트폴리오의 오늘 등락은 한 통화만 읽는다. 소유자 확인이 필요하다.",
+      "verify_by": "브리핑·포트폴리오 화면 확인",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**화면 문장 ({P}):** 실제 데이터에서 머리 문장이 길어지거나 여러 화면에 반복되던 것, 내린 테마로 돈이 갔다고 말하던 것을 고쳤다."
+  ]
+}

@@ -47,6 +47,7 @@ import { aiDemandRead, aiDemandFactLine, drawdownKind } from '../../src/domain/b
 import { buildTwRevenueView } from '../../src/domain/briefing/tw-monthly-revenue.js';
 import { buildKrInvestorFlowView } from '../../src/domain/market/korea/kr-investor-flows.js';
 import { investigationCauseIssues, investigationFactLines } from './investigation-conclusion.mjs';
+import { countNumbers, LIMITS } from './screen-structure.mjs';
 import {
   READING_CONDITIONAL, READING_MAX_CHARS, READING_MIN_CHARS, READING_RULES, READING_SECTIONS, buildReadingPrompt, buildReadingRetryPrompt,
   coreReadingIssues, coreReadingWarnings, normalizeReading, packetFigures, unsupportedFigures
@@ -99,7 +100,7 @@ const byRet1m = (list) => [...list].filter((theme) => finite(theme.ret1m) != nul
 // each behind the channel-claim tag (src/domain/news/channel-claims.js), never post text.
 const CHANNEL_RELEASE_DAYS = 7;
 // 뉴스: the four busiest topic groups, their three highest-scored headlines each, and the eight most material priced moves.
-const NEWS_READING = Object.freeze({ minRows: 20, groups: 4, perGroup: 3, moves: 8, moveKinds: Object.freeze(['price', 'stock-move', 'group-move']) });
+const NEWS_READING = Object.freeze({ minRows: 20, groups: 4, perGroup: 3, moves: 8, moveWindowMs: 30 * 3600000, moveKinds: Object.freeze(['price', 'stock-move', 'group-move']) });
 const daysBefore = (isoDay, days) => new Date(Date.parse(`${isoDay}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
 
 // ---- the market story every screen reads beside its own facts ------------------------------------------------------------
@@ -178,7 +179,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
   macro: Object.freeze({
     name: '매크로',
     story: SCREEN_STORY.macro,
-    storyGuide: '- "시장 이야기" 줄이 있으면 시장이 금리 경로를 어디에 두고 있는지(인상 반영·동결 부근·인하 반영)와 다음 물가 발표가 그것을 어느 쪽으로 바꿀 수 있는지를 주식과 이어서 씁니다.',
+    storyGuide: '- "시장 이야기" 줄이 있으면 시장이 금리 경로를 어디에 두고 있는지(인상 반영·동결 부근·인하 반영)와 다음 금리 결정·물가 발표가 그것을 어느 쪽으로 바꿀 수 있는지를 주식과 이어서 씁니다(묶음에 금리 결정이 물가 발표보다 먼저 있으면 그 순서대로).',
     guide: '- 성장·물가 국면이 증시에 어느 쪽으로 작용하는지로 엽니다. 발표 기준월이 종가보다 오래된 지표는 그 시차를 짧게 밝히고, 다음 발표가 무엇을 바꿀 수 있는지로 맺습니다. "주제 판정" 줄이 있으면 그 상태어(둔화 단계, 등급별 번짐, 자금 배관 상태)는 묶음의 것만 쓰고, 요인 판정과 같은 쪽인지 엇갈리는지를 한 문장으로 짚습니다.',
     facts(interpretation, { telegram = null } = {}) {
       const regime = interpretation?.regime;
@@ -364,9 +365,12 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const said = (row) => `${row.titleKo || row.title}${row.also?.length ? ` (다른 매체 ${row.also.length}곳도 보도)` : ''}`;
       const moves = (Array.isArray(context.day?.facts) ? context.day.facts : [])
         .filter((fact) => NEWS_READING.moveKinds.includes(fact?.kind) && fact.label && isIsoDay(fact.date) && finite(fact.change) != null)
+        // Prices of a session that closed inside the bundle's window only. The run that first sees a bundle can still hold
+        // the previous ledger: on 12/8 the reading of the 12/7 reports quoted 12/4 prices as "앞선 날짜".
+        .filter((fact) => { const close = Date.parse(`${fact.date}T21:00:00Z`); return close <= cycleEnd && close > cycleEnd - NEWS_READING.moveWindowMs; })
         .sort((a, b) => (Number(b.materiality) || 0) - (Number(a.materiality) || 0)).slice(0, NEWS_READING.moves);
       return {
-        basis, axes: [],
+        basis, axes: [], session: moves.map((fact) => fact.date).sort().at(-1) || null,
         lines: [`기준: ${md(basis)} 08:00(한국시간)까지 24시간 보도`, `보도가 많은 주제 순: ${groups.map((group) => group.label).join(', ')}`,
           ...groups.flatMap((group) => group.rows.slice(0, NEWS_READING.perGroup).map((row) => `보도 [${group.label}] ${said(row)}`)),
           ...moves.map((fact) => `가격 ${md(fact.date)} ${say('{label} {change}', { label: fact.label, change: changeClaim(fact) }).text}`)]
@@ -400,7 +404,7 @@ export function buildScreenPacket(screen, interpretation, context = {}) {
   const demand = screen === 'themes' ? demandLines(interpretation, context, facts.basis) : [];
   const lines = [...facts.lines, ...storyLinesOf(spec, interpretation, context), ...demand, ...catalysts].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
   const key = createHash('sha1').update(lines.join('\n')).digest('hex').slice(0, 16);
-  return { screen, basis: facts.basis, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null };
+  return { screen, basis: facts.basis, session: facts.session || null, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null };
 }
 
 // ---- prompt ----------------------------------------------------------------------------------------------------------------
@@ -444,6 +448,7 @@ function titledStateIssues(text, axes = []) {
 }
 
 // ---- the validator ---------------------------------------------------------------------------------------------------------
+const NEWLINES = String.fromCharCode(10);
 const SENTENCES = (body) => body.split(/(?<=[.?!。])\s+/);
 
 /**
@@ -478,7 +483,11 @@ export function validateScreenReading(text, packet) {
   const reboundOthers = Object.values(REBOUND_WORDS).filter((word) => word !== packet?.rebound);
   if ((packet?.screen === 'signal' || packet?.screen === 'charts') && SENTENCES(body).some((sentence) => !READING_CONDITIONAL.test(sentence) && reboundOthers.some((word) => sentence.includes(word)))) warnings.push('rebound-word');
   if (/^[^.。]*(?:판정|시장 상태)[^.。]*(?:부담 우세|양호 우세|혼조|판정 보류)/.test(body)) warnings.push('tally-opening');
-  return { issues: [...new Set(issues)], warnings: [...new Set(warnings)], text: body };
+  // The face's limit of three figures a sentence (the counter the screen gate uses): style, so it asks for one rewrite
+  // and never blocks.
+  const dense = SENTENCES(body.split(NEWLINES).join(' ')).map((sentence) => countNumbers(sentence)).filter((count) => count > LIMITS.sentenceNumbers);
+  const style = dense.length ? [`sentence-numbers:${Math.max(...dense)}`] : [];
+  return { issues: [...new Set(issues)], warnings: [...new Set([...warnings, ...style.map((code) => code.split(':')[0])])], style, text: body };
 }
 
 /** The model's answer as at most two blocks (reading-core.js normalizeReading). */

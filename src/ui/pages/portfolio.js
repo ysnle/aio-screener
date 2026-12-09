@@ -178,13 +178,13 @@ function renderPortfolioHero(documentRef, surface) {
 }
 
 // 오늘 변화 (DESIGN §4): one sentence — the day move and the holding that moved it most — and one bar per holding of its
-// contribution in percentage points (hero-totals.js portfolioDayMoves). Not drawn while the book mixes units.
+// contribution in percentage points (hero-totals.js portfolioDayMoves). A book that mixes units is read on one of them.
 function renderPortfolioDay(documentRef, surface, history = null, root = null) {
   const host = documentRef?.getElementById('pf-day');
   if (!host) return;
   const day = surface?.readState === 'ready' ? portfolioDayMoves(surface) : null;
   host.hidden = !day;
-  // The hero is 오늘 변화 when the day can be read in one unit; a mixed book shows its totals only.
+  // The hero is 오늘 변화 when the day can be read; a book with no moving holding shows its totals only.
   const title = documentRef.getElementById('pf-hero-title');
   if (title) title.textContent = day ? '오늘 변화' : '합계';
   if (!day) { host.replaceChildren(); return; }
@@ -194,8 +194,9 @@ function renderPortfolioDay(documentRef, surface, history = null, root = null) {
   const top = claim({ subject: `portfolio:${day.top.symbol}`, measure: 'dayContribution', asOf, figures: [{ value: day.top.points, unit: 'pp', digits: 1 }] });
   // A day read over part of the book (another unit, or a holding with no quote) says what it covers.
   const partial = day.rows.length < (surface.holdingCount || 0) || surface.valuationState === 'mixed-currency';
-  // The scope opens the lede so the head stays the move alone (head-sentence.js HEAD_MAX_CHARS).
-  const scope = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목 기준이고, ` : '';
+  // The head names what moved (the book, or the unit's holdings it was read on): "오늘 +1.0%입니다." alone was a figure,
+  // not a sentence (12/8, a mixed book with no S&P 500 basis).
+  const subject = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목은` : '포트폴리오는';
   // A book read on one completed close is that session's move, dated, never "오늘"; the header is the dated-label owner's
   // (otherCloseLabel: empty when the topbar's close is this one, else the date and any close still arriving).
   const basis = asOf ? otherCloseLabel(asOf, '종가 기준', undefined, history) : '';
@@ -205,7 +206,7 @@ function renderPortfolioDay(documentRef, surface, history = null, root = null) {
   const versus = spx ? `로 ${stem.startsWith('와') ? `${withAndParticle(SPX_INDEX.label)}${stem.slice(1)}` : `${SPX_INDEX.label}${stem}`}습니다.` : '입니다.';
   // The book's move is the head's one sentence (head-rank.js keeps one sentence at head rank); the holding that moved it
   // and the dated basis follow as the lede.
-  const said = say(`${asOf ? '{pct.date} 하루' : '오늘'} {pct}${versus} ${scope}가장 크게 ${day.top.points >= 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.`, { pct, sym: day.top.symbol, top });
+  const said = say(`${asOf ? '{pct.date} 하루' : '오늘'} ${subject} {pct}${versus} 가장 크게 ${day.top.points >= 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.`, { pct, sym: day.top.symbol, top });
   // Why that holding moved, in 종목 머리's words (stock-read-lead.js topHoldingWhy): the head's second sentence.
   const why = topHoldingWhy(root, day.top.symbol, asOf);
   const lead = documentRef.createElement('p');

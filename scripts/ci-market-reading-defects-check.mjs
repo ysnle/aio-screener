@@ -191,6 +191,15 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const withStory = faceOf(story), alone = faceOf(null);
   check('v60.52 rebound terms: the follow-through count never says 반등 시도', rally && !/반등 시도/.test(`${rally.state} ${rally.plain} ${rally.rule}`) && !/반등 시도/.test(alone), `${rally?.state} / ${alone}`);
   check('v60.52 rebound terms: label names the signal and the index', alone.startsWith('반등 확인 신호(FTD) · 나스닥 종합') && words.FOLLOW_THROUGH_WORDS?.label === '반등 확인 신호(FTD) · 나스닥 종합', alone);
+  // A confirmed signal whose gain was given back: the close under the close of the session before the signal, low intact.
+  {
+    const row = (date, nasdaq, rallyPhase, rallyDay, followThroughDay = 0) => ({ date, nasdaq, rallyPhase, rallyDay, followThroughDay });
+    const base = [row('2026-11-20', 22617.73, 1, 0), row('2026-11-23', 24089.56, 1, 1), row('2026-11-24', 23733.53, 1, 2), row('2026-11-25', 23585.8, 1, 3), row('2026-11-27', 24129.5, 1, 4),
+      row('2026-11-30', 24479.21, 2, 5, 1), row('2026-12-01', 24800.05, 2, 6), row('2026-12-04', 24186.78, 2, 9)];
+    const held = rallyAttemptRead(base), gave = rallyAttemptRead([...base, row('2026-12-07', 23826.03, 2, 10)]);
+    check('v60.95 a signal whose gain was given back says so beside 확인', held?.eroded === false && held.state === '확인(11/30, +1.45%)' && gave?.eroded === true && gave.erodedOn === '2026-12-07'
+      && gave.state === '확인(11/30, +1.45%) · 상승분 반납' && /12\/7 종가\(23,826\.03\)가 신호 전날 종가\(24,129\.5\) 아래라 신호 뒤 오른 폭을 모두 내줬습니다\. 저점 종가는 아직 지키고 있습니다\./.test(gave.plain), `${held?.state} / ${gave?.state} / ${gave?.plain}`);
+  }
   check('v60.52 rebound terms: 11/23 state counts from the session after the low', rally?.state === '저점(11/20) 뒤 1일째, 확인 전', rally?.state);
   check('v60.52 rebound terms: the face states the base low and the rule in one line',
     /저점 11\/20\(종가 22,617\.73\) 다음 거래일을 1일째로 세어 4일째부터 하루 \+1\.25% 이상·거래량 전일보다 많으면 확인/.test(alone), alone);

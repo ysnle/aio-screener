@@ -27,35 +27,39 @@ export const SCREEN_TIE_QUIET = Object.freeze({ fxbond: 'flat' });
 // unusual session leads (DESIGN §4).
 export const SCREEN_TIE_LEADS = Object.freeze({ fxbond: Object.freeze(['day']) });
 
-/** screen → `${shapeClass}:${state}` → the sentence. */
+/**
+ * screen → `${shapeClass}:${state}` → the sentence. 시장 폭, 투자 심리 and 금리 print theirs as the view's head: the
+ * first sentence is the plain conclusion within HEAD_MAX_CHARS at any figure width (content/head-sentence.js), the
+ * figures its next sentence (12/8: "주가는 내렸지만 10년 금리는 20거래일 +0.14%p로 중립이라, …" ran 61 characters).
+ */
 export const SCREEN_TIE_WORDS = Object.freeze({
   // State: the 시장 폭 axis (favorable · neutral · burden), `narrow-` when fewer than half of the members moved with the
   // session (session-shape.js). {b}: the share above the 50-day line; {a}: the share of members that rose that session.
   breadth: Object.freeze({
-    'down:favorable': '오른 종목이 {a}에 그친 하락이었지만, 종목 {b}는 아직 50일선 위에 남아 있습니다.',
-    'down:neutral': '종목 절반 이상이 함께 내렸고(오른 종목 {a}), 50일선 위 종목은 {b}로 절반 안팎입니다.',
-    'down:burden': '하락이 종목 전반에 걸쳤고(오른 종목 {a}) 50일선 위 종목도 {b}로 적어, 약세가 넓게 퍼졌습니다.',
-    'down:narrow-favorable': '오른 종목이 {a}로 하락은 일부에 몰렸고, 종목 {b}가 50일선 위에 있습니다.',
-    'down:narrow-neutral': '하락은 일부 종목에 몰렸고(오른 종목 {a}), 50일선 위 종목은 {b}로 절반 안팎입니다.',
-    'down:narrow-burden': '오른 종목이 {a}였지만 50일선 위 종목은 {b}에 그쳐, 지수를 받칠 종목이 적습니다.',
-    'up:favorable': '종목 {a}가 오른 날이고 {b}가 50일선 위라, 상승을 받치는 종목이 넓습니다.',
-    'up:neutral': '종목 {a}가 함께 올랐지만 50일선 위 종목은 {b}로, 추세 회복은 아직 절반쯤입니다.',
-    'up:burden': '종목 {a}가 올랐어도 50일선 위는 {b}에 머물러, 하루 반등이 추세 회복까지 가진 않았습니다.',
-    'up:narrow-favorable': '50일선 위 종목은 {b}로 많지만 그날 오른 종목은 {a}라, 상승이 일부에 몰렸습니다.',
-    'up:narrow-neutral': '오른 종목이 {a}로 상승은 일부에 몰렸고, 50일선 위 종목은 {b}로 반쯤입니다.',
-    'up:narrow-burden': '오른 종목이 {a}이고 50일선 위 종목도 {b}로 적어, 상승이 소수에 쏠렸습니다.'
+    'down:favorable': '오른 종목이 {a}에 그친 하락이었습니다. 그래도 종목 {b}가 아직 50일선 위에 남아 있습니다.',
+    'down:neutral': '종목 절반 이상이 함께 내린 날입니다(오른 종목 {a}). 50일선 위 종목은 {b}로 절반 안팎입니다.',
+    'down:burden': '하락이 종목 전반에 퍼졌습니다(오른 종목 {a}). 50일선 위 종목도 {b}로 적어 약세가 넓습니다.',
+    'down:narrow-favorable': '하락은 일부 종목에 몰렸습니다(오른 종목 {a}). 종목 {b}가 50일선 위에 있어 바탕은 버팁니다.',
+    'down:narrow-neutral': '하락은 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 절반 안팎입니다.',
+    'down:narrow-burden': '오른 종목이 {a}로 하락은 일부에 몰렸습니다. 다만 50일선 위 종목이 {b}뿐이라 지수를 받칠 종목이 적습니다.',
+    'up:favorable': '상승을 받치는 종목이 넓은 날입니다. 종목 {a}가 올랐고 {b}가 50일선 위에 있습니다.',
+    'up:neutral': '종목 {a}가 함께 올랐습니다. 다만 50일선 위 종목은 {b}로, 추세 회복은 아직 절반쯤입니다.',
+    'up:burden': '종목 {a}가 올랐어도 추세 회복까지는 멀었습니다. 50일선 위 종목은 {b}에 머뭅니다.',
+    'up:narrow-favorable': '상승이 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 많습니다.',
+    'up:narrow-neutral': '상승은 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 반쯤입니다.',
+    'up:narrow-burden': '상승이 소수에 쏠렸습니다(오른 종목 {a}). 50일선 위 종목도 {b}로 적습니다.'
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
-    'leadDown:fear': '하락은 주도주에 몰렸는데 심리 지표 {n} 중 {f}가 1년 하위권이라, 가격보다 공포가 앞서 있습니다.',
-    'leadDown:even': '주도주가 크게 내렸어도 심리 지표 {n} 중 공포 쪽은 {f}라, 공포에 쫓긴 매도는 아직 넓지 않습니다.',
-    'leadDown:greed': '주도주가 내린 날에도 심리 지표 {n} 중 {g}가 과열 쪽이라, 낙관이 아직 꺾이지 않았습니다.',
-    'broadDown:fear': '시장 전체가 함께 내렸고 심리 지표 {n} 중 {f}가 1년 하위권이라, 공포가 가격 하락과 나란히 갑니다.',
+    'leadDown:fear': '가격보다 공포가 앞서 있습니다. 하락은 주도주에 몰렸는데 심리 지표 {n} 중 {f}가 1년 하위권입니다.',
+    'leadDown:even': '공포에 쫓긴 매도는 아직 넓지 않습니다. 주도주가 크게 내렸어도 심리 지표 {n} 중 공포 쪽은 {f}입니다.',
+    'leadDown:greed': '주도주가 내린 날에도 낙관이 꺾이지 않았습니다. 심리 지표 {n} 중 {g}가 과열 쪽입니다.',
+    'broadDown:fear': '공포가 가격 하락과 나란히 갑니다. 시장 전체가 함께 내렸고 심리 지표 {n} 중 {f}가 1년 하위권입니다.',
     'broadDown:even': '고르게 내린 날인데도 심리 지표 {n} 중 공포 쪽은 {f}에 그칩니다.',
     'broadDown:greed': '시장 전체가 내렸는데 심리 지표 {n} 중 {g}가 여전히 과열 쪽입니다.',
-    'up:fear': '지수가 올랐어도 심리 지표 {n} 중 {f}가 1년 하위권이라, 공포는 아직 풀리지 않았습니다.',
-    'up:even': '오른 날이고 심리 지표 {n} 중 공포 쪽은 {f}라, 심리도 한쪽으로 기울지 않은 상태입니다.',
-    'up:greed': '오른 날 심리 지표 {n} 중 {g}가 과열 쪽까지 올라, 들뜬 쪽으로 기울었습니다.'
+    'up:fear': '지수가 올랐어도 공포는 아직 풀리지 않았습니다. 심리 지표 {n} 중 {f}가 아직 1년 하위권에 있습니다.',
+    'up:even': '오른 날이고 심리도 한쪽으로 기울지 않았습니다. 심리 지표 {n} 중 공포 쪽은 {f}에 머뭅니다.',
+    'up:greed': '오른 날 심리가 들뜬 쪽으로 기울었습니다. 심리 지표 {n} 중 {g}가 과열 쪽까지 올랐습니다.'
   }),
   // State: how the 2-year's gap to the policy midpoint moved over about a month (down · flat · up). {d}: that change.
   macro: Object.freeze({
@@ -72,20 +76,20 @@ export const SCREEN_TIE_WORDS = Object.freeze({
   fxbond: Object.freeze({
     'day:favorable': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 내려와 부담을 덜었습니다.',
     'day:neutral': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 중립입니다.',
-    'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였고, 20거래일로는 내렸는데도 주가는 약합니다.',
+    'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 내렸는데도 주가는 약합니다.',
     'day:burden': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 부담 구간입니다.',
-    'flat:favorable': '{r.date}까지 10년 금리는 20거래일 {r}로 내려와 할인율 부담이 줄었습니다.',
-    'flat:neutral': '{r.date}까지 10년 금리는 20거래일 {r}로 중립이라 주가에 보태거나 덜지 않습니다.',
-    'flat:growthScare': '{r.date}까지 10년 금리는 20거래일 {r} 내렸는데 주가가 약해 성장 걱정 쪽입니다.',
-    'flat:burden': '{r.date}까지 10년 금리는 20거래일 {r}로, 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다.',
-    'down:favorable': '주가가 내린 날, 10년 금리는 20거래일 {r}로 내려와 할인율 쪽 부담은 덜었습니다.',
-    'down:neutral': '주가는 내렸지만 10년 금리는 20거래일 {r}로 중립이라, 장기 금리 쪽에서 더해진 부담은 없습니다.',
-    'down:growthScare': '10년 금리가 20거래일 {r} 내렸는데도 주가가 빠져, 성장 걱정이 금리 안도를 앞섭니다.',
-    'down:burden': '10년 금리가 부담 구간(20거래일 {r})인 채로 주가가 내려, 금리 부담과 하락이 겹쳤습니다.',
-    'up:favorable': '10년 금리가 20거래일 {r}로 내려온 가운데 주가가 올라, 금리가 상승을 받칩니다.',
-    'up:neutral': '주가가 올랐고 10년 금리는 20거래일 {r}로 중립이라, 금리가 보태거나 덜지 않았습니다.',
-    'up:growthScare': '주가가 오른 날이지만 20거래일로는 10년 금리 {r} 하락에 주가 약세가 겹쳐, 성장 걱정이 남아 있습니다.',
-    'up:burden': '주가는 올랐지만 10년 금리가 부담 구간(20거래일 {r})이라, 상승이 금리 부담을 이고 갑니다.'
+    'flat:favorable': '10년 금리가 내려와 할인율 부담이 줄었습니다. {r.date}까지 20거래일 {r}입니다.',
+    'flat:neutral': '10년 금리는 중립이라 주가에 보태거나 덜지 않습니다. {r.date}까지 20거래일 {r}입니다.',
+    'flat:growthScare': '10년 금리가 내렸는데 주가가 약해 성장 걱정 쪽입니다. {r.date}까지 20거래일 {r} 움직였습니다.',
+    'flat:burden': '10년 금리가 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다. {r.date}까지 20거래일 {r}로 부담이 이어집니다.',
+    'down:favorable': '주가는 내렸지만 할인율 쪽 부담은 덜었습니다. 10년 금리는 20거래일 {r}로 내려왔습니다.',
+    'down:neutral': '주가는 내렸지만 장기 금리가 더한 부담은 없습니다. 10년 금리는 20거래일 {r}로 중립입니다.',
+    'down:growthScare': '금리가 내렸는데도 주가가 빠져, 성장 걱정이 앞섭니다. 10년 금리 20거래일 변화는 {r}였습니다.',
+    'down:burden': '금리 부담과 주가 하락이 겹쳤습니다. 10년 금리는 부담 구간입니다(20거래일 {r}).',
+    'up:favorable': '금리가 내려와 주가 상승을 받칩니다. 10년 금리는 20거래일 {r}로 내려왔습니다.',
+    'up:neutral': '주가가 올랐고 금리는 보태거나 덜지 않았습니다. 10년 금리는 20거래일 {r}로 중립 구간입니다.',
+    'up:growthScare': '오른 날이지만 성장 걱정은 남아 있습니다. 20거래일로는 10년 금리가 {r} 내렸고 주가도 약했습니다.',
+    'up:burden': '주가는 올랐지만 상승이 금리 부담을 이고 갑니다. 10년 금리는 부담 구간입니다(20거래일 {r}).'
   }),
   // State: the US theme stages (lead: some theme in 선도 · none). {t}: US themes staged; {n}: themes in 선도.
   themes: Object.freeze({

@@ -23,7 +23,7 @@ on:
       max_age_minutes:
         description: 'Maximum live artifact age in minutes.'
         required: false
-        default: '360'
+        default: '150'
       # v60.19: the data-plane Worker's :35 dispatch sets scheduler; the run title carries it so the SLO window counts that
       # dispatch as the designed scheduler (scripts/build-operations-slo-window.mjs isAutomatedDispatch).
       trigger:
@@ -62,7 +62,7 @@ jobs:
         id: qa
         continue-on-error: true
         env:
-          AIO_LIVE_MAX_AGE_MIN: ${{ github.event.inputs.max_age_minutes || '360' }}
+          AIO_LIVE_MAX_AGE_MIN: ${{ github.event.inputs.max_age_minutes || '150' }}
           LIVE_HEADER_POLICY: operator-required
           AIO_QA_CACHE_DIR: ${{ runner.temp }}/aio-qa
         run: |

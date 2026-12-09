@@ -60,7 +60,7 @@ const FIXTURE = {
     ]
   }
 };
-const GOOD = '11/18 종가 기준 시장 상태는 부담 우세입니다. 추세와 변동성이 부담으로, S&P 500은 50일선보다 -4.25% 아래이고 VIX는 24.56으로 5일 +40% 올랐습니다. 반면 신용과 금리는 중립에 머물러 하이일드 스프레드 343bp가 아직 350bp 아래입니다. S&P 500이 50일선(7,649) 위로 마감하면 추세부터 읽기가 달라집니다.';
+const GOOD = '11/18 종가 기준 시장 상태는 부담 우세입니다. 추세와 변동성이 부담으로, S&P 500은 50일선보다 -4.25% 아래입니다. VIX는 24.56으로 5일 +40% 올랐습니다. 반면 신용과 금리는 중립에 머물러 하이일드 스프레드 343bp가 아직 350bp 아래입니다. S&P 500이 50일선(7,649) 위로 마감하면 추세부터 읽기가 달라집니다.';
 const answer = (text, usage = { inputTokens: 1800, outputTokens: 420 }) => ({ text, reason: text ? null : 'provider-timeout', usage });
 const stub = (answers) => {
   const prompts = [];
@@ -127,7 +127,7 @@ await section('validator', async () => {
   const thin = validateScreenReading(GOOD.replace('읽기가 달라집니다.', '반등 가능성이 더 높아 보입니다.'), packet);
   check('v60.31 ④ an interpretation without a named ground passes with a warning only (owner 2026-11-17)', thin.issues.length === 0 && thin.warnings.includes('likelihood-qualitative'), JSON.stringify(thin));
   check('v60.31 the face size, Korean, prompt labels and emoji are blocking',
-    validateScreenReading(GOOD.repeat(4), packet).issues.includes('too-long') && validateScreenReading('The market is weak today because volatility rose and credit spreads widened across the board.', packet).issues.includes('language-not-korean')
+    validateScreenReading(GOOD.repeat(4), packet).issues.some((issue) => issue.startsWith('too-long:')) && validateScreenReading('The market is weak today because volatility rose and credit spreads widened across the board.', packet).issues.includes('language-not-korean')
       && validateScreenReading(`[사실 묶음] ${GOOD}`, packet).issues.includes('prompt-label-leak') && validateScreenReading(`${GOOD} 📉`, packet).issues.includes('emoji'));
   const retry = buildScreenReadingRetryPrompt(buildScreenReadingPrompt(packet), wrong);
   check('v60.31 the retry carries the blocking reasons and the offending figures, never the rejected paragraph',
@@ -185,6 +185,19 @@ await section('producer', async () => {
   const held = stub([answer(GOOD)]);
   const heldRun = await run({ request: held.request, previous: blocked.result });
   check('v60.31 ⑥ a key the validator blocked is not asked again', held.prompts.length === 0 && heldRun.result.readings.signal.status === 'blocked' && heldRun.outcomes.signal === 'blocked-key-held');
+  const laterAsk = stub([answer(GOOD)]);
+  const laterRun = await run({ request: laterAsk.request, previous: blocked.result, nowMs: Date.parse('2026-11-19T00:30:00Z') + SCREEN_READING_PROVIDER_HOLD_MS });
+  check('v60.95 a key the validator blocked is asked again once the hold has passed', laterAsk.prompts.length === 1 && laterRun.result.readings.signal.status === 'verified');
+  // Four figures in one sentence: style. One rewrite is asked for; the reading is published either way.
+  const DENSE = GOOD.replace('-4.25% 아래입니다. VIX는', '-4.25% 아래이고 VIX는');
+  const denseVerdict = validateScreenReading(DENSE, buildScreenPacket('signal', FIXTURE));
+  check('v60.95 a sentence with more than three figures is a style reason, not a blocking issue', DENSE !== GOOD && !denseVerdict.issues.length && denseVerdict.style[0]?.startsWith('sentence-numbers:') && denseVerdict.warnings.includes('sentence-numbers') && !validateScreenReading(GOOD, buildScreenPacket('signal', FIXTURE)).style.length, JSON.stringify(denseVerdict));
+  const rewrite = stub([answer(DENSE), answer(GOOD)]);
+  const rewritten = await run({ request: rewrite.request });
+  check('v60.95 a dense reading is rewritten once and the rewrite is published', rewrite.prompts.length === 2 && /한 문장에는 수치를 3개까지/.test(rewrite.prompts[1]) && rewritten.result.readings.signal.text === GOOD && !rewritten.result.readings.signal.warnings.includes('sentence-numbers'));
+  const worse = stub([answer(DENSE), answer(`${GOOD} 지금은 분할 매수하세요.`)]);
+  const kept = await run({ request: worse.request });
+  check('v60.95 a rewrite that comes back blocked leaves the first, publishable reading in place', kept.result.readings.signal.status === 'verified' && kept.result.readings.signal.text === DENSE && kept.result.readings.signal.warnings.includes('sentence-numbers'));
   const down = stub([answer(null)]);
   let state = (await run({ request: down.request })).result;
   check('v60.31 a provider failure is blocked with its reason and an attempt count (no retry inside the run)', state.readings.signal.reason === 'provider-timeout' && state.readings.signal.attempts === 1 && down.prompts.length === 1);
@@ -235,7 +248,18 @@ await section('producer', async () => {
   const readNews = await genScreenReadings({ ...newsOptions, data: { news: newsRows }, request: firstNews.request });
   const laterNews = stub([answer(NEWS_GOOD)]);
   const sameCut = await genScreenReadings({ ...newsOptions, data: { news: [...newsRows].reverse().map((row, i) => ({ ...row, score: i })) }, previous: readNews.result, request: laterNews.request });
-  const nextCut = await genScreenReadings({ ...newsOptions, data: { news: newsRows.map((row) => ({ ...row, newsCycleEnd: '2026-11-27T23:00:00.000Z' })) }, previous: readNews.result, request: laterNews.request });
+  // The next cut carries the prices of the session that closed inside it.
+  const nextDay = { facts: ledgerDay.facts.map((fact) => ({ ...fact, date: '2026-11-27' })) };
+  const nextNews = stub([answer(NEWS_GOOD.replaceAll('11/25', '11/27'))]);
+  const nextCut = await genScreenReadings({ ...newsOptions, day: nextDay, data: { news: newsRows.map((row) => ({ ...row, newsCycleEnd: '2026-11-27T23:00:00.000Z' })) }, previous: readNews.result, request: nextNews.request });
+  // 12/8: the run that first saw the 12/8 bundle still held the 12/4 ledger, and the reading quoted 12/4 prices all day.
+  const stalePacket = buildScreenPacket('news', null, { data: { news: newsRows.map((row) => ({ ...row, newsCycleEnd: '2026-11-27T23:00:00.000Z' })) }, day: ledgerDay });
+  check('v60.95 the 뉴스 packet carries no prices of a session that closed before its bundle window', stalePacket && stalePacket.session === null && !stalePacket.lines.some((line) => line.startsWith('가격 ')) && newsPacket.session === '2026-11-25', JSON.stringify(stalePacket?.lines?.slice(-3)));
+  const noPrices = stub([answer('지난 24시간 보도는 매크로와 반도체에 몰렸습니다. 매크로에서는 연준 인사가 인내를 시사했다는 보도가 여러 매체에서 이어졌고, 반도체에서는 출하가 늘었다는 보도가 나왔습니다.')]);
+  const early = await genScreenReadings({ ...newsOptions, day: { facts: [] }, data: { news: newsRows }, request: noPrices.request });
+  const caughtUp = stub([answer(NEWS_GOOD)]);
+  const reread = await genScreenReadings({ ...newsOptions, data: { news: newsRows }, previous: early.result, request: caughtUp.request });
+  check('v60.95 a 뉴스 reading written before the ledger had the session is read again once the prices arrive', early.outcomes.news === 'verified' && reread.outcomes.news === 'verified' && caughtUp.prompts.length === 1 && reread.result.readings.news.session === '2026-11-25', JSON.stringify([early.outcomes, reread.outcomes]));
   check('v60.65 a closed bundle is read once: a later run of the same cut that reorders its rows keeps the verified reading without a call; the next cut is read again',
     readNews.result.readings.news?.status === 'verified' && readNews.result.readings.news.basis === '2026-11-27' && sameCut.requests === 0 && sameCut.outcomes.news === 'reused'
       && sameCut.result.readings.news === readNews.result.readings.news && nextCut.requests === 1 && nextCut.result.readings.news.basis === '2026-11-28',
@@ -327,7 +351,7 @@ await section('lane A: the other screens', async () => {
   const THREE = `${TWO}\n\n${GOOD}`;
   check('v60.55 시장 상태 alone takes a third block within its 760 characters; a fourth block or a longer reading is blocked, and every other check still runs on it',
     validateScreenReading(THREE, packet).issues.length === 0 && THREE.replace(/\n\s*\n/g, ' ').length > 520
-      && validateScreenReading(`${THREE}\n\n${GOOD}`, packet).issues.includes('too-many-blocks') && validateScreenReading(`${THREE} ${GOOD}`, packet).issues.includes('too-long')
+      && validateScreenReading(`${THREE}\n\n${GOOD}`, packet).issues.includes('too-many-blocks') && validateScreenReading(`${THREE} ${GOOD}`, packet).issues.some((issue) => issue.startsWith('too-long:'))
       && validateScreenReading(THREE.replace('24.56', '26.1'), packet).issues.some((issue) => issue.startsWith('figure-unsupported')) && validateScreenReading(`${THREE} 지금은 분할 매수하세요.`, packet).issues.includes('trade-instruction'),
     JSON.stringify(validateScreenReading(THREE, packet)));
   check('v60.55 the producer validator and the screen gate read one limits table (reading-limits.js): 시장 상태 3 blocks, every other screen 2',

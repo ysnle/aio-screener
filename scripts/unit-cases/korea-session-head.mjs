@@ -23,7 +23,7 @@ export default async function run({ load, fail }) {
   ok(text === '12/4 코스피가 크게 내렸고, 코스닥은 더 크게 내렸습니다.', `v60.86 a session with no run reads the KOSPI and KOSDAQ way in words (${text})`);
   ok(sentencesOf(text).length === 1 && countNumbers(text) <= 2 && fitsHead(text) && !/마감,/.test(text), `v60.86 the no-run head is one short sentence without the figure strip (${text})`);
   const apart = koreaSessionHead(history([1, -1, 1], [1, 1, -0.8]))?.said?.text || '';
-  ok(apart === '12/4 코스피는 올랐고, 코스닥은 내렸습니다.', `v60.86 KOSPI and KOSDAQ apart are both named (${apart})`);
+  ok(apart === '12/4 코스피는 올랐고, 코스닥은 소폭 내렸습니다.', `v60.86 KOSPI and KOSDAQ apart are both named, each sized (${apart})`);
   const kospiOnly = koreaSessionHead(history([1, -1, 1]))?.said?.text || '';
   ok(kospiOnly === '12/4 코스피가 올랐습니다.', `v60.86 without KOSDAQ the head names KOSPI alone (${kospiOnly})`);
   // v60.86 (Friday replay): the size word is computed against the KOSPI's own sd — a move inside its usual range is 소폭,
@@ -39,4 +39,21 @@ export default async function run({ load, fail }) {
   ok(ordinary === '12/4 코스피가 내렸습니다.', `v60.86 -2.5% on a 3% sd carries no size word (${ordinary})`);
   const ran = koreaSessionHead(history([1, 1, 1], [1, 1, 1]))?.said?.text || '';
   ok(/3거래일 연속 올랐습니다/.test(ran), `v60.86 a run still leads the head (${ran})`);
+  // v60.95 (12/9 live): KOSPI -1.27% and KOSDAQ -0.67% on a 3.2% sd read "코스피가 소폭 내렸고, 코스닥도 내렸습니다" — the
+  // bigger move had the smaller word. A move inside the US session read's 1% line is 소폭, one past it never is, and the
+  // smaller of the two never carries the larger word.
+  const two = (kospi, kosdaq) => { const a = wide(kospi), b = wide(kosdaq); return dates.map((date, i) => ({ date, kospi: a[i], kosdaq: b[i] })); };
+  const dec9 = koreaSessionHead(two([-1, 1, -1.27], [-1, 1, -0.67]))?.said?.text || '';
+  ok(dec9 === '12/4 코스피가 내렸고, 코스닥도 소폭 내렸습니다.', `v60.95 -1.27% past the 1% line has no 소폭, -0.67% inside it has (${dec9})`);
+  const kosdaqMore = koreaSessionHead(two([-1, 1, -0.67], [-1, 1, -1.5]))?.said?.text || '';
+  ok(kosdaqMore === '12/4 코스피가 소폭 내렸고, 코스닥은 더 크게 내렸습니다.', `v60.95 the larger KOSDAQ move takes the comparative (${kosdaqMore})`);
+  // The smaller move is capped at the larger one's word: KOSDAQ -2.9% on a calm 1% sd would be 크게 alone, beside KOSPI -3.0% on a 3% sd it is not.
+  const calmQ = series([1, -1, -2.9]);
+  const capped = koreaSessionHead(dates.map((date, i) => ({ date, kospi: wide([-1, 1, -3])[i], kosdaq: calmQ[i] })))?.said?.text || '';
+  ok(capped === '12/4 코스피가 내렸고, 코스닥도 내렸습니다.', `v60.95 the smaller move never carries the larger word (${capped})`);
+  const { koreaSizeTier } = await load('src/domain/market/korea/korea-session-link.js');
+  const calm = series([1, -1, -1]).map((value, i) => ({ date: dates[i], value }));
+  const tiers = [0.2, 0.6, 0.99, 1, 1.27, 2.5, 4, 6, 9].map((move) => koreaSizeTier(calm, -move));
+  ok(tiers.every((tier, i) => !i || tier >= tiers[i - 1]) && tiers.slice(0, 3).every((tier) => tier === 0) && tiers.slice(3).every((tier) => tier > 0),
+    `v60.95 the size tier never falls as the move grows and is 소폭 only inside 1% (${tiers.join(',')})`);
 }

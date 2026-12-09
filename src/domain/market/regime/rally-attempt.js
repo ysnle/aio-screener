@@ -149,14 +149,20 @@ export function rallyAttemptRead(history = [], { through = null, rules = RULES.r
   const prevClose = ftd ? readNumber(rows[start + ftdIndex - 1]?.nasdaq) : null;
   const ftdClose = ftd ? readNumber(ftd.nasdaq) : null;
   const gain = prevClose && ftdClose ? (ftdClose / prevClose - 1) * 100 : null;
+  // The signal's gain given back: the latest close under the close of the session before the signal, while the low
+  // holds. 11/30 confirmed from 24,129.50; 12/4 closed under the signal day's close and 12/7 at 23,826.03, and the read
+  // still said 확인 with nothing beside it. Between 확인 and 실패 the reader is told the signal has lost its gain.
+  const lastClose = readNumber(last.nasdaq);
+  const eroded = !!ftd && prevClose != null && lastClose != null && last.date > ftd.date && lastClose < prevClose;
+  const erodedSaid = eroded ? ` 다만 ${md(last.date)} 종가(${fmt(lastClose)})가 신호 전날 종가(${fmt(prevClose)}) 아래라 신호 뒤 오른 폭을 모두 내줬습니다. 저점 종가는 아직 지키고 있습니다.` : '';
   const highs = (row) => (row ? readNumber(row.breadthNewHighs) : null);
   const atFtd = highs(ftd), now = highs(last);
   const leaders = atFtd != null && now != null ? ` S&P 500 52주 신고가 종목은 그날 ${atFtd}개, 지금 ${now}개입니다.` : '';
   const window = since != null && since <= rules.leaderWindowSessions
     ? ` ${W.confirmed} 뒤 며칠에서 3주 안에 주도주가 신고가로 따라 나오는지가 다음 확인점입니다(${since}거래일 지남).`
     : '';
-  return { phase: 'confirmed', day, lowDate, lowClose, ftdDate: ftd?.date || null, since, shortSession: ftd ? shortAt(start + ftdIndex) : null,
-    state: ftd ? `${W.confirmed}(${md(ftd.date)}${gain != null ? `, +${gain.toFixed(2)}%` : ''})` : W.confirmed,
+  return { phase: 'confirmed', day, lowDate, lowClose, ftdDate: ftd?.date || null, since, eroded, erodedOn: eroded ? last.date : null, shortSession: ftd ? shortAt(start + ftdIndex) : null,
+    state: ftd ? `${W.confirmed}(${md(ftd.date)}${gain != null ? `, +${gain.toFixed(2)}%` : ''})${eroded ? ` · ${W.eroded}` : ''}` : W.confirmed,
     rule: `${test} · 저점 종가 아래 마감이면 ${W.failed}`,
-    plain: `${ftd ? `저점 뒤 ${Number(ftd.rallyDay)}일째에 ` : ''}${W.index}이 거래량을 늘리며 크게 올랐습니다.${leaders}${window}` };
+    plain: `${ftd ? `저점 뒤 ${Number(ftd.rallyDay)}일째에 ` : ''}${W.index}이 거래량을 늘리며 크게 올랐습니다.${erodedSaid}${leaders}${window}` };
 }

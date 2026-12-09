@@ -838,6 +838,7 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
     same(cells['예상']?.lines, ['EPS -$0.07']);
     like(cells['발표']?.lines?.[0] || '', /^EPS -\$0\.12 \(.*조정 -\$0\.11 기준\)$/);
     eq(koreanReleaseText('희석 EPS $(0.12)'), '희석 EPS -$0.12');
+    eq(koreanReleaseText('$2,825 - $2,875 (단위: 백만 달러)'), '28.3억~28.8억 달러'); // v60.95: a table range with a unit note
   });
   // v60.85 (CRM 12/2 "Slightly above 12%" on a Korean face): a guided value keeps the release's notation, so the qualifier
   // around its number is the reader's to say in Korean; a qualifier on a non-amount ("100 net new employees") stays.

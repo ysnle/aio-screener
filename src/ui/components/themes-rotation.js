@@ -61,6 +61,10 @@ export function renderThemesRotation({ documentRef: doc, root }) {
   // Block 1: where the session's money left and went (theme-read.js themeFlowSaid) is the screen's headline.
   const day = themeFlowSaid(read, { causeOf: groupCauseOf(root) });
   if (day.text) {
+    // The head's lede (head-rank.js) sat between the head and the old bars; the new bars go right after the head, so a kept
+    // lede was stranded under them and a second one was split off (12/8: the 5-session sentence twice). Only a repaint of
+    // the head drops it: without a day read the head and its lede are sectors.js's and stay.
+    card.querySelectorAll(':scope > [data-head-lede]').forEach((node) => node.remove());
     hero.textContent = day.text;
     hero.dataset.headline = '';
     hero.dataset.rotationDay = ''; // the ~50-session reading (themes/sectors.js) then stays under the bars, not in the head
@@ -98,8 +102,14 @@ export function rotationWindowsLine(read) {
   const names = (ids) => ids.map((id) => read.labelOf(id)).join('·');
   const behind = groups.filter((id) => read.windows.every((item) => !item.cells?.[id] || item.laggards?.includes(id)) && read.windows.some((item) => item.cells?.[id]));
   const parts = [];
-  if (top5 && lead20.length && !lead20.includes(top5)) parts.push(`5거래일로는 ${withDirectionParticle(read.labelOf(top5))} 돈이 몰렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 반등과 긴 흐름을 이끄는 쪽이 다릅니다.`);
-  else if (top5 && lead20.includes(top5)) parts.push(`5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 앞서, 돈이 한쪽으로 이어서 몰리고 있습니다.`);
+  // Ahead of the reference is not up: a leader that fell over the window fell less, and no money "went" there.
+  const rose = (w, id) => Number.isFinite(w.cells?.[id]?.median) && w.cells[id].median > 0;
+  if (top5 && lead20.length && !lead20.includes(top5)) parts.push(rose(s5, top5)
+    ? `5거래일로는 ${withDirectionParticle(read.labelOf(top5))} 돈이 몰렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 반등과 긴 흐름을 이끄는 쪽이 다릅니다.`
+    : `5거래일로는 ${withSubjectParticle(read.labelOf(top5))} 가장 덜 내렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 흐름과 긴 흐름의 버팀목이 다릅니다.`);
+  else if (top5 && lead20.includes(top5)) parts.push(rose(s5, top5) && rose(s20, top5)
+    ? `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 앞서, 돈이 한쪽으로 이어서 몰리고 있습니다.`
+    : `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 테마 종목 전체보다 앞서, 상대적으로 버틴 쪽입니다.`);
   else if (lead20.length) parts.push(`20거래일로 앞선 곳은 ${names(lead20)}입니다.`);
   if (behind.length) parts.push(`${withTopicParticle(names(behind))} 모든 기간에서 테마 종목 전체보다 뒤처졌습니다.`);
   return parts.join(' ');

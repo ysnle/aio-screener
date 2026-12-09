@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,56 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2963 - v60.95 - 12/9 전 화면 대조에서 나온 수치와 어긋나는 문장 묶음 (2026-12-09)
+
+- symptom/reproduction: 오늘 '나스닥 100은 1일 연속 올랐지만 이동평균선은 모두 아래이고, 20일선·50일선·200일선은 아직 아래입니다', '앤트로픽 자금 조달·실적·자금 조달이 이유', 확인 상승일 뒤 오른 폭을 모두 내줬는데 '반등이 한 단계 올라섰고', 변동성이 커졌는데 '변동은 평소보다 낮습니다', '극단 공포까지 -5', 200일선 위 59.8%를 60%로 찍고 옆에 '60% 이상이면 양호', 러셀 2000 카드 '돌파 수용' 아래 '직전 고점을 넘어야', 실적 전망 '$2,825 - $2,875 (단위: 백만 달러)', 04:00 발표를 '오늘 밤', 브리핑 AI 글 '이 움직임은의', 코스피 -1.27%를 '소폭', 주문·주가 '같은 방향'인데 분야 절반 하락, -0.2%를 '돈이 빠졌습니다'.
+- root_cause: 문장 규칙이 하루 연속·선 전부 아래·같은 종류 이유 중복·신호 뒤 반납·반올림이 기준선을 넘는 경우·조용한 날을 따로 다루지 않았고, AI 글 검증은 근거 꼬리표를 명사로 쓴 문장을 막지 않았다.
+- fix: 경우별 문장 규칙을 고침(home-face ladderSaid, rebound-track, day-narrative kindsSaid, fall-rebound-said, bridges cooling-range, sentiment-model, market-read breadthDigits, market-candles 머리 단어, brief-read 단위 표기, briefing-read 내일 새벽), market-analysis-validate에 evidence-tag-as-noun 차단, 한국 크기 단어·테마 자금 문장·AI 공급망 방향 판정 수정.
+- violated_rule: C1
+- prevention: ci-event-briefs-check의 단위 범위 단언, 한국·테마 단위 사례, market-analysis-validate의 꼬리표 검사.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs && node scripts/ci-market-story-check.mjs && node scripts/ci-event-briefs-check.mjs
+- files: src/ui/components/home-face.js, src/domain/market/story/rebound-track.js, src/domain/market/story/day-narrative.js, src/domain/market/story/fall-rebound-said.js, src/domain/market/story/bridges.js, src/domain/market/sentiment/sentiment-model.js, src/domain/briefing/market-read.js, src/domain/briefing/brief-read.js, src/ui/components/briefing-read.js, src/ui/components/market-candles.js, scripts/lib/market-analysis-validate.mjs
+
+## P2962 - v60.95 - 라이브 데이터 화면 감시가 12/1부터 실패(머리 문장 길이·중복·빠진 요소) (2026-12-08)
+
+- symptom/reproduction: 라이브 데이터로 돌리면 face-words 46건, screen-structure 15건이 실패했다: 머리 문장 45자 초과, 한 문장이 여러 보기에 반복, 첫 화면에 이유·다음 확인 없음, 브리핑·포트폴리오에 머리 문장 없음, 풀이 없는 용어, 내린 묶음으로 돈이 갔다는 테마 문장, 투자 심리 블록 8개.
+- root_cause: 문장 만드는 곳이 고정 자료의 값 길이에 맞춰져 있었고, 뉴스 세 보기가 한 머리를 같이 썼으며, 순환 문장은 받는 쪽의 부호를 보지 않았다. 게이트는 어떤 문장이 걸렸는지 출력하지 않았다.
+- fix: 화면별 머리를 두 문장으로 나누고 길이 대비책을 넣음, 뉴스 시황·전체 뉴스에 자기 머리, 브리핑 머리를 AI 문단 위로, 여러 통화 포트폴리오는 한 통화로 읽음, 받는 묶음도 내렸으면 덜 내렸다고 말함, 심리 연결 줄을 판정 카드 안으로, 게이트가 걸린 문장을 출력.
+- violated_rule: C1
+- prevention: watchdog-browser.yml의 라이브 게이트, ci-screen-structure-check 실패 메시지의 문장 출력.
+- verification/residual: node scripts/ci-screen-structure-check.mjs --face-words --live-data
+- files: src/domain/content/screen-tie-words.js, src/domain/themes/theme-read.js, src/domain/market/story/day-narrative.js, src/ui/pages/news.js, src/ui/components/sentiment-board.js, src/domain/portfolio/hero-totals.js, index.html, scripts/ci-screen-structure-check.mjs
+
+## P2961 - v60.95 - AI 읽기가 지난 세션 가격을 인용하고, 문장당 수치가 넘치고, 한 번 막히면 계속 비어 있음 (2026-12-08)
+
+- symptom/reproduction: 뉴스 읽기가 12/7 마감 뒤에도 12/4 가격을 썼다. 시장 폭·금리·차트·테마 읽기에 수치 4개 이상인 문장이 있어 라이브 화면 감시가 실패했다. 매크로 읽기는 길이 초과로 10시간 비어 있었다.
+- root_cause: 뉴스 묶음은 기간 밖 세션의 움직임도 받았고 묶음당 한 번만 읽었다. 프롬프트에 문장당 수치 한도가 없었다. 검증에 막힌 키는 사실이 바뀔 때까지 다시 묻지 않았다.
+- fix: 뉴스 사실은 묶음 기간 30시간 안에 마감한 세션만, 세션이 바뀌면 다시 읽음. 문장당 수치 3개 초과는 style 사유로 한 번 다시 쓰게 하고 게시는 막지 않음. 검증 차단 키는 3시간 뒤 재시도. 길이 초과 안내에 현재/한도 글자 수.
+- violated_rule: C1
+- prevention: ci-screen-reading-check v60.95 6건.
+- verification/residual: node scripts/ci-screen-reading-check.mjs
+- files: scripts/lib/screen-reading.mjs, scripts/producer/screen-readings.mjs, src/ai/reading/reading-core.js, scripts/ci-screen-reading-check.mjs
+
+## P2960 - v60.95 - 반등 확인 신호·다른 시장 확인·다음 확인·세션 문장이 실제 흐름을 놓침 (2026-12-08)
+
+- symptom/reproduction: 12/7 종가가 11/30 확인 신호 전날 종가 아래인데 화면은 단서 없이 확인이라 했다. 비트코인은 저점 뒤 -19%인데 자료 없음으로 빠져 3/5로 셌다. 다음 확인은 12/10 CPI만 말하고 그 전 FOMC 결정이 없었다. 12/4 주도주 하락이 12/7 시장 전체로 번진 것을 잇는 문장이 없었고, 진단 문장(고점 대비 격차)을 AI 읽기가 그날 움직임으로 읽어 세션 문장과 반대로 썼다. 한국장 문장은 다음 한국장이 하락을 반영한다고 단정했다(12/8 코스피 +2.0%).
+- root_cause: 확인 신호는 저점을 깨기 전까지 한 상태뿐이었다. 비트코인은 진행 중인 날이 늘 직전 종가를 이어 받아 매번 자료 없음이 됐다. 금리 경로의 다음 확인은 물가 발표만 골랐다. 세션 모양은 직전 세션과 비교하지 않았고, 진단 문장은 기준(고점 대비)을 말하지 않았다.
+- fix: rally-attempt에 eroded(상승분 반납) 상태와 문장, rebound-quality는 이미 저점 아래면 미확인 유지, nextInflationRelease는 그 전 금리 결정을 함께 말함, session-read는 주도주 세션 뒤 넓은 세션에 번짐 문장, 진단 문장에 고점 대비로, 한국장 대기 문장을 중립으로, 지수 카드의 넘은 선 날짜에 연도.
+- violated_rule: C1
+- prevention: ci-market-story-check v60.95 3건, ci-market-reading-defects-check v60.95 1건, ci-esm-core-unit-check 카드 날짜 단언.
+- verification/residual: node scripts/ci-market-story-check.mjs && node scripts/ci-market-reading-defects-check.mjs
+- files: src/domain/market/regime/rally-attempt.js, src/domain/market/story/rebound-quality.js, src/domain/market/story/cross-market.js, src/domain/market/story/session-read.js, src/domain/market/story/market-story.js, src/domain/content/rebound-words.js, src/domain/content/korea-link-words.js, src/domain/technical/market-charts.js
+
+## P2959 - v60.95 - 감시가 갱신 멈춤을 6시간 뒤에야 잡고, 멈춘 실행 때문에 건너뛴 슬롯은 통과로 봄 (2026-12-08)
+
+- symptom/reproduction: 12/7 미국장 마감이 6시간 늦게 반영됐는데 감시는 데이터 나이 360분을 넘긴 12/8 09:35 UTC에야 실패했다. 스케줄러가 workflow-active로 17시간 건너뛰는 동안 dispatch 관측 검사는 통과였다.
+- root_cause: 신선도 기한 360분은 갱신이 4~6시간 간격이던 때의 값이었다(지금은 30분, 커밋 간격 95%가 60분 이내). 마감한 세션이 원장에 있는지 보는 검사가 없었고, workflow-active는 데이터 나이와 무관하게 정상으로 셌다.
+- fix: 기한을 150분으로 줄이고(채널 파일은 360분 유지), published-completeness에 미국·한국 최신 마감 세션이 150분 뒤에도 원장에 없으면 실패하는 검사를, 외부 감시에 workflow-active인데 데이터가 90분 넘게 낡으면 실패하는 검사를 넣었다.
+- violated_rule: C4
+- prevention: ci-day-cause-check의 ledgerAt 단언 4건, ci-data-pipeline-contract-check의 150분 단언.
+- verification/residual: node scripts/ci-day-cause-check.mjs && node scripts/ci-data-pipeline-contract-check.mjs
+- files: scripts/lib/published-completeness.mjs, scripts/ci-external-pipeline-check.mjs, .github/workflows/data-watchdog.yml, scripts/ci-data-pipeline-contract-check.mjs, scripts/ci-day-cause-check.mjs
 
 ## P2958 - v60.94 - 지수 카드가 넘지 않은 직전 고점을 '넘어'라고 말하고, 미국 카드 가격에서 $가 빠짐 (2026-12-08)
 

@@ -1,10 +1,20 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.95 v60.95 감시 기한·판정 로직 대조·라이브 화면 문장 (2026-12-08)
+
+- [ ] QA-WATCHDOG-150MIN-FALSE-ALARM-01: 150분 기한과 마감 반영 검사가 주말·휴장·정상 지연에서 오경보를 내지 않는지 일주일 실행 기록으로 확인한다. verify_by: gh run list --workflow data-watchdog.yml 7일 결과
+- [ ] QA-NFP-NEXT-DATE-MISSING-01: 일정 원천에 다음 고용보고서 날짜가 없다(12/4까지). BLS 일정 페이지는 자동 수집을 403으로 막는다. 원천에 1월 날짜가 올라오는지 확인한다. verify_by: public-data/macro-calendar.json schedules.us-nfp
+- [ ] QA-READING-REWRITE-LIVE-01: 배포 뒤 첫 갱신에서 매크로·한국 읽기가 게시되는지, 문장당 수치 경고가 줄었는지 data.json screenReadings로 확인한다. verify_by: public-data/data.json screenReadings.readings 상태·warnings
+- [ ] QA-LIVE-FACE-GATES-FULL-RERUN-01: 마지막 두 수정 뒤 라이브 전체 face-words와 screen-structure를 다시 돌리지 않았다. 다음 Browser live-data watchdog 실행 결과로 확인한다. verify_by: gh run list --workflow watchdog-browser.yml
+- [ ] QA-BRIEFING-HEAD-ABOVE-AI-01: 브리핑 머리 문장이 AI 문단 위에 항상 보이도록 바뀌었고(이전 결정과 다름), 여러 통화 포트폴리오의 오늘 등락은 한 통화만 읽는다. 소유자 확인이 필요하다. verify_by: 브리핑·포트폴리오 화면 확인
+- [ ] QA-QUIET-DAY-HEADS-01: 지수가 1% 안에서 움직인 날(12/8)에는 시장 폭 화면에 머리 문장이 없고, 오늘(폰)·뉴스·시나리오 첫 화면에 이유나 판정 단어가 빠진다(라이브 face-words 13건 실패). screen-tie-words의 시장 폭에 조용한 날 문장을 넣고 오늘 머리에 지수끼리 갈린 내용을 더해야 한다. verify_by: node scripts/ci-screen-structure-check.mjs --face-words --live-data
+- [ ] QA-MOVE-CAUSE-COVERAGE-01: 12/8 순위에 든 움직임 2건(마이크로소프트, 소프트웨어/클라우드)에 원인이 붙지 않았다. 완결성 검사는 3건부터 실패로 본다. verify_by: public-data/market-day.json의 12/9 세션 ranked move cause
 
 ## v60.94 v60.94 갱신 멈춤·지수 카드 문장 (2026-12-08)
 

@@ -279,7 +279,8 @@ export function macroNode(doc, release, { reading: withReading = true } = {}) {
   const next = owned?.next || (release.next ? { when: releaseWhen(release.id, release.next), date: release.next } : null);
   // After the published schedule runs out the card says so (release-reading.js nextReleaseOf), never a derived date.
   if (next?.when || next?.date) box.append(el(doc, 'p', `다음 발표 ${next.when || shortDay(next.date)}`, 'event-brief__when'));
-  else if (next?.said) box.append(el(doc, 'p', `${next.said}.`, 'event-brief__when'));
+  // The expiry sentence is the reading's (매크로 › 발표); a card without the reading (뉴스) keeps a label, not its sentence.
+  else if (next?.said) box.append(el(doc, 'p', withReading ? `${next.said}.` : '다음 발표일 미정', 'event-brief__when'));
   // The target gaps macroReleaseCards took off the figure line (`raw`: [label, text]) sit in the card's raw-table fold.
   if (release.raw?.length) box.append(kindFold(doc, 'raw-table', '목표 대비', [rawTable(doc, release.raw, `${release.title} 목표 대비`)]));
   // A figure's note (the CPI's missing year-ago month) is the method fold's line, not face text.

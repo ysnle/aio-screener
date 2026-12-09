@@ -351,7 +351,8 @@ export const BRANCHES = Object.freeze([
     chain: ['미국 금리 우위, 안전자산 선호', '달러 강세', '신흥국·한국에서 외국인 자금 유출', '원자재 가격 하락 압력, 해외 매출 환산 감소', '수출 기업은 환율 이익, 내수·수입 기업은 부담'],
     firmer: [], weaker: ['liquidity', 'energy'], mixed: ['dollar'],
     triggers: [['us-fed-rate', '기준금리 인상', (a) => a.upperDelta > 0], ['us-cpi', '근원 CPI 전월 대비 0.4% 이상', (a) => a.coreMoM >= 0.4]],
-    pricing: leanPricing('hike'), pricingInConditions: true, chainNeeds: { 2: 1 },
+    // The flow link is checked by the won's condition, not by investor flows (not an input here): the note names the won.
+    pricing: leanPricing('hike'), pricingInConditions: true, chainNeeds: { 2: { condition: 1, shows: '원화 약세' } },
     choices: { wait: '달러가 오르는 동안 원화 자산을 서둘러 늘릴 이유가 작습니다. 달러 현금성 자산은 환율 이익도 줍니다.', stage: '분할 접근의 득실은 환율 상승이 멈추는 신호 전후로 갈립니다.', hold: '수출 비중이 큰 보유 종목은 환율 이익이 일부 상쇄합니다. 내수·수입 의존 종목을 점검합니다.', defend: '달러 자산과 수출 기업 비중이 원화 약세의 충격을 덜어 줍니다.' },
     favored: ['wait', 'hold'], favoredWhy: '달러 급등기에는 외국인 수급이 약해지기 쉬워 서두를 이유가 작고, 수출 기업 보유는 환율로 일부 상쇄됩니다.',
     costly: ['stage'],
@@ -488,8 +489,13 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
     if (cashText) choices.wait = choices.wait.replace('현금성 자산의 이자', cashText);
     const mixed = (branch.mixed || []).map((tag) => EXPOSURE_TAGS[tag]).join(', ');
     const past = pastFor(branch.id, { history, outcomes });
-    // A chain link whose own condition is unmet this time (외국인 자금 유출 while the won is not weak) says so.
-    const chain = branch.chain.map((text, index) => (branch.chainNeeds?.[index] != null && conditions[branch.chainNeeds[index]]?.[1] === false ? `${text} (이번엔 나타나지 않음)` : text));
+    // A chain link whose checking condition is unmet this time says so, naming what that condition measures: 12/9 read
+    // "외국인 자금 유출 (이번엔 나타나지 않음)" from the won's 20-session condition while foreigners had sold KOSPI -2.9조
+    // over 5 and 20 sessions — the note spoke of flows it never read.
+    const chain = branch.chain.map((text, index) => {
+      const need = branch.chainNeeds?.[index];
+      return need && conditions[need.condition]?.[1] === false ? `${text} (${need.shows}${lastBatchim(need.shows) ? '은' : '는'} 이번엔 나타나지 않음)` : text;
+    });
     return { id: branch.id, shape: branch.shape || null, axes: branch.axes || [], title: branch.title, chain, conditions, pricingInConditions: !!branch.pricingInConditions, choices, favored: branch.favored, favoredWhy: branch.favoredWhy, costly: branch.costly || [],
       firmer: branch.firmer, weaker: branch.weaker, mixed: branch.mixed || [],
       // A branch with only a split exposure (달러: 수출은 이익, 수입은 부담) is not "no beneficiary" — the split is named.

@@ -357,7 +357,9 @@ function themeCard(doc, root, row, screenerSector = null, { days = [], change = 
   const heldWhy = !row.state ? String(row.stateLabel || '').split(' — ')[1] || '' : '';
   if (row.state) lead.append(el(doc, 'b', `${withTopicParticle(name)} '${stageName(row.state)}' 단계입니다`), doc.createTextNode(plain ? ` — ${plain}.` : '.'));
   else lead.append(el(doc, 'b', heldWhy ? `${withTopicParticle(name)} 단계를 매기지 않았습니다` : `${withTopicParticle(name)} 한 달 새 ${pct(ret1m)}입니다`), doc.createTextNode(heldWhy ? ` — ${heldWhy}.` : '.'));
-  if (sideReason && frameText?.tag) lead.append(doc.createTextNode(` ${sideReason}.`));
+  // The reason is the stage's rule text, the same for every theme in that stage: said as this theme's, so two cards (시나리오
+  // and 한국) never print one sentence as their own reading.
+  if (sideReason && frameText?.tag) lead.append(doc.createTextNode(` ${withTopicParticle(name)} ${sideReason}.`));
   const conflict = rrgStageConflict(root, row);
   lead.title = [row.stateLabel || '', conflict ? rrgConflictText(conflict, row) : '', recomputedNote(days)].filter(Boolean).join('\n');
   card.append(lead, returnSpark(doc, days.slice(-SPARK_DAYS), 'div'));

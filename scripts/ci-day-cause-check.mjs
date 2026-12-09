@@ -396,7 +396,7 @@ check('v60.59 briefing-report: one centred column; the AI paragraph and the rule
   const css = source('src/ui/styles/briefing-report.css');
   const html = source('index.html');
   assert.match(css, /#page-briefing \.briefing-report \{ max-width: 720px; margin: 0 auto;/, 'v60.59 briefing-report one centred column');
-  assert.match(css, /\.br-prose:has\(> \.br-prose__ai:not\(\[hidden\]\)\) > \.br-prose__rule \{ display: none; \}/, 'v60.59 briefing-report not both stacked');
+  assert.match(css, /\.br-prose:has\(> \.br-prose__ai:not\(\[hidden\]\)\) > \.br-prose__rule > :not\(#briefing-read-headline\) \{ display: none; \}/, 'v60.59 briefing-report not both stacked (v60.95: the head sentence stays over the AI paragraph)');
   assert.match(source('src/ui/styles/responsive.css'), /@import url\('\.\/briefing-report\.css'\)/, 'v60.59 briefing-report stylesheet loaded');
   for (const id of ['briefing-read', 'briefing-read-headline', 'briefing-ai-analysis', 'briefing-day', 'briefing-day-stories', 'briefing-sector-moves', 'briefing-drivers', 'briefing-driver-rows', 'briefing-check-list', 'briefing-schedule', 'briefing-schedule-rows', 'briefing-next']) {
     assert.ok(html.includes(`id="${id}"`), `v60.59 briefing-report keeps #${id}`);
@@ -709,6 +709,12 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   const saturday = publishedCompleteness({ now, macroCalendar: { schedules: { 'us-ism-svc': ['2026-12-03'] } }, data: { news: [{ title: 'ISM services PMI rises to 53.1 in November' }] }, day: { sessions: { us: '2026-12-04' },
     facts: [...prices, move('NVDA', -7.8, { cause: { word: '오픈AI 매출 부진' } }), move('AVGO', -7.8), move('ORCL', -9.4, { cause: { word: '신용 위험 확대' } })] } });
   assert.deepEqual([saturday.failures, saturday.warnings], [[], []]);
+  // The latest closed session against the ledger's: the 12/7 US close (21:00Z) reached the ledger six hours late.
+  const ledgerAt = (sessions, at) => publishedCompleteness({ now: Date.parse(at), day: { sessions, facts: [...prices, move('NVDA', -7.8, { cause: { word: '실적' } })] } }).failures;
+  assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-07' }, '2026-12-07T23:00:00Z'), [], 'two hours after the close is inside the grace');
+  assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-07' }, '2026-12-08T00:00:00Z'), ['US session 2026-12-07 closed 180 minutes ago and the ledger still stands at 2026-12-04']);
+  assert.deepEqual(ledgerAt({ us: '2026-12-07', kr: '2026-12-07' }, '2026-12-08T09:30:00Z'), ['KR session 2026-12-08 closed 180 minutes ago and the ledger still stands at 2026-12-07']);
+  assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-04' }, '2026-12-06T11:30:00Z'), [], 'a weekend has no newer session to reflect');
   assert.deepEqual(saturday.counts, { assets: ASSETS.length, missingAssets: 0, rankedMoves: 3, causedMoves: 2, unexplainedLarge: 0, pastReleases: 1 });
 });
 

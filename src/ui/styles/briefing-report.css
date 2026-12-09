@@ -38,8 +38,10 @@
 /* 해설: the reading's lead lines, the rest in one fold; then the standing line that links to 시장 상태. */
 #page-briefing .br-prose { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 #page-briefing .br-prose__ai { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
-/* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the place. */
-#page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule { display: none; }
+/* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the reading's place. The head
+   sentence stays above it, as every screen's rule head stands over its AI reading (DESIGN §6.1-1); hiding it left the
+   briefing with no head whenever the AI paragraph was in. */
+#page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule > :not(#briefing-read-headline) { display: none; }
 #page-briefing .br-prose__text { margin: 0; }
 /* The head: the page's first block, no hairline above it; its sentence is the report's lead line. */
 #page-briefing .br-section.br-head { margin: 0 0 18px; padding: 0; border-top: 0; }

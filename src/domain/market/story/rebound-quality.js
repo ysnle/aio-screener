@@ -79,7 +79,9 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
   const [btcLow, btcNow] = at('btc');
   // A 24-hour market keeps trading after `through`. When a later row only carries its value forward (the producer had no
   // newer print), the check is not marked from the older close: 12/3 bitcoin fell 11–15% intraday while the 12/2 close
-  // still read 확인 on the rebound's row. The row says which day has no value; the mark is 자료 없음.
+  // still read 확인 on the rebound's row. The row says which day has no value; a 확인 from the older close is withheld
+  // (자료 없음). A close already under the low's stays 미확인: the day in progress always carries the close forward until a
+  // large move is observed, and marking that 자료 없음 dropped bitcoin's -19% from the tally (12/8: 58,799 → 47,402).
   // The market-day ledger's live observation (facts.js liveObservations, measured from this `through` close) is the
   // check's latest end when it exists: the row says the move since the close and its Korean-time stamp.
   const btcLive = liveFactOf(day, 'btc', through);
@@ -103,7 +105,7 @@ export function reboundQualityOf(rebound, { history = [], macroHistory = null, t
     checkOf('breadth', both(b50Up, rspUp), sayJoin([pairSaid('breadth50', '50일선 위 종목', 'share', 0, b50Low, b50Now), rspSaid], ', ')),
     // A rebound the other risk market shares (2125168540881920145: bitcoin giving the gain back is the short-cover case).
     btcLive ? checkOf('crypto', higher(btcLow, { date: btcLive.date, value: btcLive.value }), liveSaid(btcLow, btcLive))
-      : checkOf('crypto', btcGap ? null : higher(btcLow, btcNow), btcGap ? sayJoin([pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow), say('{d} 값 없음', { d: shortDate(btcGap) })], ', ')
+      : checkOf('crypto', btcGap && higher(btcLow, btcNow) !== false ? null : higher(btcLow, btcNow), btcGap ? sayJoin([pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow), say('{d} 값 없음', { d: shortDate(btcGap) })], ', ')
         : pairSaid('btc', '비트코인', 'level', 0, btcLow, btcNow)),
     // The shock unwinding in the other assets: oil and the 10-year both under their level on the low's session
     // (2044229731869237544; direction only, the post gives no size).

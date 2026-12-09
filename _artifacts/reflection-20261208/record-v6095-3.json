@@ -1,0 +1,33 @@
+{
+  "version": "v60.95",
+  "date": "2026-12-08",
+  "r": null,
+  "qa_section": "v60.95 감시 기한·판정 로직 대조·라이브 화면 문장",
+  "note": "AI 읽기 기준 혼용·수치 과밀·차단 유지",
+  "p": {
+    "title": "AI 읽기가 지난 세션 가격을 인용하고, 문장당 수치가 넘치고, 한 번 막히면 계속 비어 있음",
+    "symptom": "뉴스 읽기가 12/7 마감 뒤에도 12/4 가격을 썼다. 시장 폭·금리·차트·테마 읽기에 수치 4개 이상인 문장이 있어 라이브 화면 감시가 실패했다. 매크로 읽기는 길이 초과로 10시간 비어 있었다.",
+    "root_cause": "뉴스 묶음은 기간 밖 세션의 움직임도 받았고 묶음당 한 번만 읽었다. 프롬프트에 문장당 수치 한도가 없었다. 검증에 막힌 키는 사실이 바뀔 때까지 다시 묻지 않았다.",
+    "fix": "뉴스 사실은 묶음 기간 30시간 안에 마감한 세션만, 세션이 바뀌면 다시 읽음. 문장당 수치 3개 초과는 style 사유로 한 번 다시 쓰게 하고 게시는 막지 않음. 검증 차단 키는 3시간 뒤 재시도. 길이 초과 안내에 현재/한도 글자 수.",
+    "violated_rule": "C1",
+    "prevention": "ci-screen-reading-check v60.95 6건.",
+    "verification": "node scripts/ci-screen-reading-check.mjs",
+    "files": [
+      "scripts/lib/screen-reading.mjs",
+      "scripts/producer/screen-readings.mjs",
+      "src/ai/reading/reading-core.js",
+      "scripts/ci-screen-reading-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-READING-REWRITE-LIVE-01",
+      "text": "배포 뒤 첫 갱신에서 매크로·한국 읽기가 게시되는지, 문장당 수치 경고가 줄었는지 data.json screenReadings로 확인한다.",
+      "verify_by": "public-data/data.json screenReadings.readings 상태·warnings",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**AI 읽기 ({P}):** 뉴스 읽기가 지난 세션 가격을 쓰지 않고, 수치가 몰린 문장은 다시 쓰게 하며, 막힌 읽기는 3시간 뒤 다시 시도한다."
+  ]
+}

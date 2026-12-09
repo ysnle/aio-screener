@@ -821,7 +821,11 @@ function reboundLedeSaid(leaders, { spx, ndx }, rebound, ladder = null) {
  */
 function followThroughSaid(rebound, history, asOf) {
   const rally = rebound.state === 'failed' ? null : rallyAttemptRead(history, { through: asOf });
-  return rally?.phase === 'confirmed' && rally.ftdDate >= rebound.low.date ? say(`{d} ${FOLLOW_THROUGH_WORDS.index} ${FOLLOW_THROUGH_WORDS.name}가 나왔습니다.`, { d: shortDate(rally.ftdDate) }) : NOTHING;
+  if (rally?.phase !== 'confirmed' || !(rally.ftdDate >= rebound.low.date)) return NOTHING;
+  // A signal whose gain has been given back is said with that, not as a standing confirmation (rally-attempt.js `eroded`).
+  return rally.eroded
+    ? say(`{d} ${FOLLOW_THROUGH_WORDS.index} ${FOLLOW_THROUGH_WORDS.name}가 나왔지만, {on} 종가가 신호 전날 종가 아래로 내려와 그 뒤 오른 폭을 모두 내줬습니다.`, { d: shortDate(rally.ftdDate), on: shortDate(rally.erodedOn) })
+    : say(`{d} ${FOLLOW_THROUGH_WORDS.index} ${FOLLOW_THROUGH_WORDS.name}가 나왔습니다.`, { d: shortDate(rally.ftdDate) });
 }
 
 /**
@@ -878,7 +882,7 @@ function riseFrequencySaid(longrun, ndx) {
 
 // ---- the diagnosis line --------------------------------------------------------------------------------------------------
 /**
- * "나스닥 100이 동일가중보다 12.7%p 더 내렸고 신용 스프레드는 352bp(11/19), 5거래일 +32bp로 빠르게 확대 중. 450bp를 넘으면
+ * "나스닥 100이 고점 대비로 동일가중보다 12.7%p 더 내렸고 신용 스프레드는 352bp(11/19), 5거래일 +32bp로 빠르게 확대 중. 450bp를 넘으면
  * 금융 불안형." — the state word is the line's label; one reason, the spread (its speed only when it widened the credit
  * axis's five-session line), and one flip condition.
  */
@@ -894,7 +898,7 @@ function diagnosisLineSaid(d, { ndx, asOf, breadth = null }) {
   const spread = hy ? say('{hy.label}는 {hy}{at}{fast}', slots) : NOTHING;
   if (d.state === 'stress') return say('{hy.label}가 {hy}{at}로 금융 불안 기준({hy.threshold}) 위{fast}. {hy.threshold} 아래로 돌아오면 다시 판단.', slots);
   if (d.state === 'unwind') {
-    const why = hy ? say('{lab}이 동일가중보다 {gap} 더 내렸고 {spread}.', { ...slots, spread }) : say('{lab}이 동일가중보다 {gap} 더 내렸습니다.', slots);
+    const why = hy ? say('{lab}이 고점 대비로 동일가중보다 {gap} 더 내렸고 {spread}.', { ...slots, spread }) : say('{lab}이 고점 대비로 동일가중보다 {gap} 더 내렸습니다.', slots);
     return sayJoin([why, hy ? say('{hy.threshold}를 넘으면 금융 불안형.', slots) : say('격차가 {gap.threshold} 아래로 줄면 다시 판단.', slots)], ' ');
   }
   if (d.state === 'recession') {
@@ -1024,8 +1028,9 @@ function openingAt({ history = [], macroHistory = null, longrun = null, through 
   const quality = rebound?.quality || null;
   const cross = crossMarketRows({ history, macroHistory, regime, events, asOf, quality });
   const ftd = rebound ? followThroughSaid(rebound, history, asOf) : NOTHING;
+  const ftdEroded = !!rebound && rebound.state !== 'failed' && !!rallyAttemptRead(history, { through: asOf })?.eroded;
   // The rebound followed session by session since its low (시장 상태 prints it; 기술적 분석 and 오늘 link there with its head).
-  const track = reboundTrackOf({ history, rows, rebound, asOf, ftd, indexes: trackSpecs, ladder });
+  const track = reboundTrackOf({ history, rows, rebound, asOf, ftd, ftdEroded, indexes: trackSpecs, ladder });
   // Under the diagnosis: whether the earnings the price rests on moved (the interpretation's index-earnings stage).
   // The headlines the ledger linked to this session's moves, under the session line; the divergences go to the AI facts.
   const catalysts = sessionCatalysts(day, asOf);

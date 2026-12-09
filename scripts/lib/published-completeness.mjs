@@ -3,6 +3,7 @@
 // session, no bitcoin price fact, Oracle -9.4% without a reason and no result for the 12/1 and 12/3 ISM releases, and
 // nothing reported it. Pure: the watchdog (ci-external-pipeline-check.mjs) feeds it the fetched artifacts.
 import { ASSETS } from '../../src/domain/market/day/facts.js';
+import { latestCompletedKrSession, latestCompletedUsSession } from '../../src/domain/market/session/market-calendar.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -22,6 +23,10 @@ export const RELEASE_RESULT_WINDOW_MS = 4 * DAY;
 // A session's causes are expected once this many ranked moves exist and this long has passed since the ledger's session date began.
 export const CAUSE_MIN_MOVES = 3;
 export const UNEXPLAINED_LARGE_PCT = 8;
+// A closed session is on the ledger this long after its close. Refreshes run every 30 minutes (95% of the gaps between
+// two data commits are within 60 minutes); on 2026-12-07 the US close reached the ledger six hours late and the only
+// alarm was the 360-minute age of the whole file, three hours after that.
+export const SESSION_REFLECT_GRACE_MS = 150 * 60000;
 
 const textOf = (fact) => `${fact?.id || ''} ${fact?.label || ''} ${fact?.title || ''} ${fact?.titleKo || ''}`;
 
@@ -36,6 +41,14 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
   const facts = Array.isArray(day?.facts) ? day.facts : [];
   const session = day?.sessions?.us || null;
   if (!facts.length || !session) return { failures: ['market-day.json has no facts or no US session'], warnings, counts: {} };
+
+  // 0. The ledger stands at the latest closed session of each market (holidays and weekends by the exchange calendar).
+  const closed = { us: latestCompletedUsSession(now, { requirePrevious: false }), kr: latestCompletedKrSession(now) };
+  for (const [market, last] of Object.entries(closed)) {
+    const held = day?.sessions?.[market];
+    if (!last || !held || now - last.closeMs <= SESSION_REFLECT_GRACE_MS || held >= last.date) continue;
+    failures.push(`${market.toUpperCase()} session ${last.date} closed ${Math.round((now - last.closeMs) / 60000)} minutes ago and the ledger still stands at ${held}`);
+  }
 
   // 1. Every ledger asset has a price fact (a 24-hour instrument included, on a weekend too).
   const priced = new Set(facts.filter((fact) => fact.kind === 'price').map((fact) => fact.asset));

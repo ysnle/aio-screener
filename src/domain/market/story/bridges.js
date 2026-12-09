@@ -56,7 +56,7 @@ export const CONFLICT_PAIRS = Object.freeze([
     said: () => '공포·탐욕 지수는 공포 쪽이지만 심리 판정은 중립입니다. 다른 심리 지표가 그만큼 겁먹지 않았습니다.' }),
   Object.freeze({ id: 'cooling-range', a: TEMPERATURE_STATE_WORDS.cold, b: '52주 범위 위쪽', screens: Object.freeze(['sentiment']),
     when: (x) => x.temperature === 'cold' && Number.isFinite(x.rangePosition) && x.rangePosition >= 50,
-    said: () => '가격은 1년 범위 위쪽인데 오름 속도와 변동은 평소보다 낮습니다. 주가는 버티고 속도만 식었습니다.' }),
+    said: () => '가격은 1년 범위 위쪽인데 오름 속도는 평소보다 낮습니다. 주가는 버티고 속도만 식었습니다.' }),
   // The 12/4 jobs report: a release whose headline components read against each other (payrolls '급랭', unemployment
   // below forecast). The reading is 매크로 › 발표's (release-reading.js); 오늘 gets its 20-character clause and the link.
   // Input `release`: leadReleaseReading(releaseInputsOf(root)) from src/domain/macro/release-reading.js.

@@ -12,6 +12,7 @@ import { kindFold } from './indicator-face.js';
 import { onRouteInputs } from '../route-inputs.js';
 import { koreaSessionRead } from '../../domain/market/korea/korea-session-read.js';
 import { koreaPull } from '../../domain/market/day/korea-pull.js';
+import { selectNewsItems } from '../../state/selectors/news.js';
 import { EVENT_BRIEFS, KR_INDEX_WEIGHTS, MARKET_DAY } from '../../data/artifact-registry.js';
 import { refreshSharedArtifact, sharedArtifactIsStale } from '../../data/shared-artifacts.js';
 // Perf: an optional `store` supplies the native screener rows in place (same rule as scenario-outlook: a
@@ -37,7 +38,14 @@ function koreaReadOf(root,store){
   const last=koreaMoveRecord(history,{now:Date.now()});
   const pull=last?.date?koreaPull({rows,krWeights:root[KR_INDEX_WEIGHTS.key]||null,sessionDate:last.date,indexChange:last.d1??null,sessionCloseMs:Date.parse(`${last.date}T15:30:00+09:00`),briefs:root[EVENT_BRIEFS.key]?.briefs||[]}):null;
   const fact=(root[MARKET_DAY.key]?.facts||[]).find(row=>row?.kind==='price'&&row.asset==='kospi'&&row.date===last?.date);
-  return koreaSessionRead({history,flows:krInvestorFlowView(root),pull,cause:fact?.cause?.word||null});
+  return koreaSessionRead({history,flows:krInvestorFlowView(root),pull,cause:fact?.cause?.word||null,news:sessionNews(root,store)});
+}
+// Every news row the page holds (the news store, the intraday feed, the six-hour slots): the lede reads the session's
+// closing wrap report among them (index-wrap-report.js), the one the news screen's "관련 움직임" chip ties to the index.
+function sessionNews(root,store){
+  const timeline=root?._serverMarketTimeline||{};
+  return [...selectNewsItems(store?.getState?.()||{}),...(Array.isArray(root?._serverNewsIntraday)?root._serverNewsIntraday:[]),
+    ...(timeline.current?.headlines||[]),...(Array.isArray(timeline.slots)?timeline.slots:[]).flatMap(slot=>slot?.headlines||[])];
 }
 function paintKoreaWhy(doc,root,store){
   const head=doc.getElementById('regime-kr-summary');if(!head)return;
@@ -64,7 +72,7 @@ export function renderKoreaParticipation({documentRef:doc,root,store=null}) {
   const model=buildKoreaParticipation({rows,themes:root.KR_THEME_MAP||{},index:kr?{date:kr.date,d1:kr.d1,d5:kr.d5}:null});root.__aioKoreaParticipation=model;
   paintKoreaWhy(doc,root,store);
   // The lede reads the flows, the KOSPI weights and the day ledger, which can land after this render.
-  onRouteInputs(root,'signal',['_aioKrInvestorFlows','_aioHistory','screenerRows',KR_INDEX_WEIGHTS.key,MARKET_DAY.key,EVENT_BRIEFS.key],()=>paintKoreaWhy(doc,root,store),'korea-session-lede');
+  onRouteInputs(root,'signal',['_aioKrInvestorFlows','_aioHistory','screenerRows','serverData',KR_INDEX_WEIGHTS.key,MARKET_DAY.key,EVENT_BRIEFS.key],()=>paintKoreaWhy(doc,root,store),'korea-session-lede');
   // The list is ranked by 3-month return, some of it negative and falling over the month — it is named by its window
   // (3개월 수익률 상위), with the 1-month return beside each theme, never as 강한 테마.
   // The sample's participation is 한국's; which Korean themes lead is 테마와 섹터 › 한국's, so the ranked list is this block's raw table.

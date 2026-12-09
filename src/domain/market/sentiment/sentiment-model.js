@@ -36,7 +36,7 @@ export function fearGreedEdges() {
 }
 const FG_LABELS = Object.freeze(['극단 공포', '공포', '중립', '탐욕', '극단 탐욕']);
 
-/** The nearer neighbouring band of the shown F&G whole number and how far it is ("극단 공포까지 -1"). */
+/** The nearer neighbouring band of the shown F&G whole number and how far it is ("극단 공포까지 1"). */
 export function fearGreedDistance(value) {
   if (!Number.isFinite(value)) return '';
   const shown = Math.round(value);
@@ -46,7 +46,8 @@ export function fearGreedDistance(value) {
   const down = at > 0 ? { label: FG_LABELS[at - 1], gap: edges[at] - 1 - shown } : null;
   const up = at < FG_LABELS.length - 1 ? { label: FG_LABELS[at + 1], gap: edges[at + 1] - shown } : null;
   const near = [down, up].filter(Boolean).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0];
-  return near ? `${near.label}까지 ${signedText(near.gap, 0)}` : '';
+  // The distance is a size; its direction is the band's name ("극단 공포까지 -5" read as a negative remainder).
+  return near ? `${near.label}까지 ${Math.abs(near.gap)}` : '';
 }
 
 /**

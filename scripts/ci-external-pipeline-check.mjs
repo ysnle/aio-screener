@@ -15,7 +15,10 @@ const endpoints = JSON.parse(readFileSync(join(root, 'architecture', 'worker-end
 const proxyToml = readFileSync(join(root, 'worker', 'wrangler.proxy.toml'), 'utf8');
 const proxyExpectedRevision = proxyToml.match(/^AIO_APP_REVISION\s*=\s*"([^"]+)"/m)?.[1] || null;
 const pagesBase = String(process.env.AIO_LIVE_BASE || 'https://ysnle.github.io/aio-screener').replace(/\/$/, '');
-const maxAgeMinutes = Number(process.env.AIO_LIVE_MAX_AGE_MIN || 360);
+// data.json is rewritten every 30 minutes (95% of the gaps between two data commits are within 60 minutes), so 150
+// minutes is two missed slots plus a deploy. The channel file keeps the longer limit: a quiet stretch is not an outage.
+const maxAgeMinutes = Number(process.env.AIO_LIVE_MAX_AGE_MIN || 150);
+const telegramMaxAgeMinutes = Math.max(maxAgeMinutes, 360);
 const attempts = mode === 'release' ? 12 : 1;
 const delayMs = Number(process.env.AIO_EXTERNAL_RETRY_MS || 5000);
 const reportPath = join(root, '.cache', 'aio-qa', 'external-pipeline-status.json');
@@ -133,6 +136,7 @@ async function observeOnce() {
     const dataAge = ageMinutes(data?.meta?.generatedAt);
     const screenerAge = ageMinutes(screener?.asOf);
     const telegramAge = ageMinutes(telegram?.generatedAt);
+    result.dataAgeMinutes = dataAge;
     result.pages = { version: version?.version || null, sourceSha: deployment?.sourceSha || null, attestationRunId: deployment?.attestationRunId || null, deploymentRunId: deployment?.deploymentRunId || null, configRevision: config?.appRevision || null, dataAgeMinutes: dataAge, screenerAgeMinutes: screenerAge, telegramAgeMinutes: telegramAge, snapshotRevision: snapshot?.revision || null, releaseMode: deployment?.releaseMode || 'direct', codeSha: deployment?.codeSha || null };
     check('pages-deployment-identity', deployment?.schemaVersion === 'aio-deployment.v1' && /^[0-9a-f]{40}$/.test(deployment?.sourceSha || '') && deployment?.appRevision === version?.version && Number.isInteger(deployment?.attestationRunId) && Number.isInteger(deployment?.deploymentRunId), JSON.stringify(result.pages));
     if (mode === 'release') check('pages-exact-expected-sha', !!process.env.AIO_EXPECTED_SHA && deployment?.sourceSha === process.env.AIO_EXPECTED_SHA, `live=${deployment?.sourceSha || 'missing'} expected=${process.env.AIO_EXPECTED_SHA || 'missing'}`);
@@ -149,7 +153,7 @@ async function observeOnce() {
       check('pages-data-freshness', Number.isFinite(dataAge) && dataAge <= maxAgeMinutes, `age=${dataAge}m max=${maxAgeMinutes}m`, dataPlaneSeverity);
       check('pages-data-quality', Number(data?.meta?.symbolsOk) >= WATCHDOG_THRESHOLDS.minSymbolsOk && data?.meta?.newsOk === true && Number(data?.meta?.newsCount) >= WATCHDOG_THRESHOLDS.minNewsCount, `symbols=${data?.meta?.symbolsOk || 0} news=${data?.meta?.newsCount || 0}`);
       check('pages-screener-freshness', Number.isFinite(screenerAge) && screenerAge <= WATCHDOG_THRESHOLDS.screenerMaxAgeMinutes && Number(screener?.ok) > 0 && Number(screener?.universe) >= Number(screener?.ok), `age=${screenerAge}m ok=${screener?.ok || 0}/${screener?.universe || 0}`, dataPlaneSeverity);
-      check('pages-telegram-freshness', Number.isFinite(telegramAge) && telegramAge <= maxAgeMinutes, `age=${telegramAge}m max=${maxAgeMinutes}m`, dataPlaneSeverity);
+      check('pages-telegram-freshness', Number.isFinite(telegramAge) && telegramAge <= telegramMaxAgeMinutes, `age=${telegramAge}m max=${telegramMaxAgeMinutes}m`, dataPlaneSeverity);
       check('pages-market-snapshot', snapshot?.status === 'published' && snapshot?.coverage?.tier0Required === 16 && snapshot?.coverage?.tier0Observed === 16, `status=${snapshot?.status} coverage=${snapshot?.coverage?.tier0Observed}/${snapshot?.coverage?.tier0Required}`);
       check('pages-operations', !!operations?.generatedAt && !!operations?.planes?.durable?.status && operations?.reconciliation?.categoryCount === 22, `overall=${operations?.overall || 'missing'}`);
       check('pages-reconciliation', reconciliation?.categories?.length === 22 && !!reconciliation?.revision, `categories=${reconciliation?.categories?.length || 0}`);
@@ -218,6 +222,10 @@ async function observeOnce() {
         const receiptAge = ageMinutes(receipt?.observedAt);
         check('fast-plane-refresh-dispatch-observation (P1595)', Number.isFinite(receiptAge) && receiptAge >= 0 && receiptAge <= 65
           && ['accepted', 'workflow-active', 'recent-success'].includes(receipt?.reason), `reason=${receipt?.reason || 'not-observed'} age=${receiptAge}m; acceptance is not execution`, 'warning');
+        // The dispatcher skipping slots for an 'active' run while the published data ages is a stuck run, not a busy one
+        // (2026-12-07: a run queued with no job held every slot for 17 hours and this check passed throughout).
+        const stuck = receipt?.reason === 'workflow-active' && Number(result.dataAgeMinutes) > 90;
+        check('fast-plane-refresh-dispatch-not-blocked', !stuck, stuck ? `the dispatcher skipped its slot for run ${receipt?.runId || 'unknown'} while the published data is ${result.dataAgeMinutes}m old` : `reason=${receipt?.reason || 'not-observed'} dataAge=${result.dataAgeMinutes ?? 'unknown'}m${receipt?.abandonedRunId ? ` (ignored abandoned run ${receipt.abandonedRunId})` : ''}`);
       }
     } else check('fast-plane-fetch', false, fast.reason?.message || String(fast.reason));
 

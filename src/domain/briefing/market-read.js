@@ -57,6 +57,9 @@ const closeClaim = (subject, stat, measure, value, unit, label, { word = null, c
   figures: [{ value, unit, basis: measure, label, ...(strictLine(compare) ? { digits: digitsApart(value, compare.threshold, figureDigits({ unit })) } : {}) }] });
 /** " (M/D 종가 대비)": the close a 20-session change is measured from. */
 const sinceClose = (subject, stat) => (stat?.d20Date ? say(' ({base.date} 종가 대비)', { base: claim({ subject, measure: 'base20d', asOf: stat.d20Date }) }) : NOTHING);
+// A share whose whole-number rounding lands on the other side of a verdict line keeps one decimal: 59.8% printed "60%"
+// beside "60% 이상이면 양호" while the verdict stayed 중립 (12/8).
+const breadthDigits = (value) => ([RULES.breadth.weakBelow, RULES.breadth.broadAtLeast].some((line) => (value < line) !== (Math.round(value) < line)) ? 1 : 0);
 const fmt = (value, digits = 2) => value == null ? '—' : value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 // P1633 (owner 2026-10-12): short-term trend = price > 5 > 10 > 20-day averages, long-term trend =
@@ -1324,8 +1327,8 @@ export function buildMarketRegime(input = {}) {
           : `50일선·200일선 위 종목 비율이 모두 ${RULES.breadth.broadAtLeast}% 이상이면 양호, 하나라도 ${RULES.breadth.weakBelow}% 아래면 부담`;
     axes.push(axis('breadth', state, [
       ['20일선 위 종목 (단기)', b20 == null ? null : `${fmt(b20, 0)}%`],
-      ['50일선 위 종목 (중기)', b50 == null ? null : `${fmt(b50, 0)}%${recordText(rec50)}`],
-      ['200일선 위 종목 (장기)', b200 == null ? null : `${fmt(b200, 0)}%${recordText(rec200)}`],
+      ['50일선 위 종목 (중기)', b50 == null ? null : `${fmt(b50, breadthDigits(b50))}%${recordText(rec50)}`],
+      ['200일선 위 종목 (장기)', b200 == null ? null : `${fmt(b200, breadthDigits(b200))}%${recordText(rec200)}`],
       ['마감일 상승 종목 비율(보합 제외)', advPct == null ? null : `${fmt(advPct, 0)}%`],
       // P1416: leadership evidence beside the moving-average ratios (the state rule is unchanged).
       ['40일선 위 종목', s.breadth40 ? `${fmt(s.breadth40.value, 0)}%` : null],

@@ -155,8 +155,14 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     parts.source.textContent = card.state === 'bars' ? (spec.symbol ? `${spec.symbol} 일봉` : '일봉') : card.state === 'closes' ? '종가' : spec.closes ? '' : spec.symbol;
     // The head word is the 자리 line's (the boundary state, else the trend word); the line under it carries its notes.
     const place = reading?.lines?.find((line) => line.key === 'place') || null;
-    parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
-    parts.verdict.className = `charts-trend${reading ? ` is-tone-${place?.tone || reading.tone}` : ''}`;
+    // An index card's sentence reads the standing swing high (cardReadLine `own`). A crossing of an older, lower line
+    // ("돌파 수용", "돌파 시도") over a close still under that high read against the sentence below it (러셀 2000, 12/8:
+    // "돌파 수용" over "직전 고점(2,859)을 넘어야 추세가 돌아섭니다"), so the head falls back to the trend word.
+    const ownSwing = reading?.source === 'closes' ? context?.swingRows?.[spec.key] || null : null;
+    const headAgainstLine = !!ownSwing && !ownSwing.aboveHigh && ['accepted', 'attempt'].includes(reading?.boundary?.state);
+    if (headAgainstLine) { parts.verdict.textContent = reading.trendWord; parts.verdict.className = `charts-trend is-tone-${reading.tone}`; }
+    else parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
+    if (!headAgainstLine) parts.verdict.className = `charts-trend${reading ? ` is-tone-${place?.tone || reading.tone}` : ''}`;
     parts.card.dataset.trend = reading?.trend || '';
     // An index card reads its level against the prior high and low (context.swingRows, charts.js from crossConfirmation);
     // a stock card reads its 50-day side for the index (a weight) or for its own trend (a mover).

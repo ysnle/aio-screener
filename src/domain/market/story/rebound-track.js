@@ -91,7 +91,8 @@ export function ladderLinesSaid(lines) {
 /** "3일 연속 상승(저점 뒤 6일 중 5일 상승)", or the latest session's fall when the streak is 0. */
 function streakSaid({ streak, upDays, sessions }, asOf) {
   const since = sessions ? say('저점 뒤 {s}일 중 {u}일 상승', { s: String(sessions), u: String(upDays) }) : NOTHING;
-  const head = streak ? say('{k}일 {w}', { k: String(streak), w: REBOUND_TRACK_WORDS.streak }) : say('{d} 하락 마감', { d: shortDate(asOf) });
+  // One up session is that session's close, not a run ("1일 연속 상승").
+  const head = streak > 1 ? say('{k}일 {w}', { k: String(streak), w: REBOUND_TRACK_WORDS.streak }) : say(streak ? '{d} 상승 마감' : '{d} 하락 마감', { d: shortDate(asOf) });
   return since.text ? say('{h}({s})', { h: head, s: since }) : head;
 }
 
@@ -134,7 +135,7 @@ export function reboundLadderOf({ history = [], rows = {}, low = null, asOf = nu
  *   `rows`: the last RULES.reboundTrack.sessionsMax sessions after the low, oldest first; `said`: the whole as one line;
  *   `ladder`: reboundLadderOf's lines and streaks (passed in when the caller already read it).
  */
-export function reboundTrackOf({ history = [], rows = {}, rebound = null, asOf = null, indexes = [], ftd = NOTHING, ladder = undefined } = {}) {
+export function reboundTrackOf({ history = [], rows = {}, rebound = null, asOf = null, indexes = [], ftd = NOTHING, ftdEroded = false, ladder = undefined } = {}) {
   if (!rebound?.low?.date || !asOf || !rows.ndx) return null;
   const low = rebound.low;
   const closes = Object.fromEntries(indexes.map((spec) => [spec.id, closesOf(history, spec.id, asOf)]));
@@ -155,7 +156,7 @@ export function reboundTrackOf({ history = [], rows = {}, rebound = null, asOf =
   });
   const head = say('{d} 저점 뒤 {n}일째', { d: shortDate(low.date), n: String(sessions.length) });
   const failed = rebound.state === 'failed';
-  const confirm = failed ? null : ftd?.text ? { met: true, said: ftd } : { met: false, said: pendingSaid(asOf) };
+  const confirm = failed ? null : ftd?.text ? { met: true, eroded: !!ftdEroded, said: ftd } : { met: false, said: pendingSaid(asOf) };
   const fail = failed
     ? { met: true, said: say('{lab}이 {d} 종가 {low} 아래로 마감해 반등 실패', { lab: rows.ndx.label, d: shortDate(low.date),
       low: claim({ subject: 'ndx', measure: 'reboundFrom', asOf, figures: [{ value: low.value, unit: 'level', digits: 0, basis: 'reboundFrom', label: rows.ndx.label }] }) }) }

@@ -51,7 +51,8 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
   const rows = by ? [...ROWS.filter((id) => id !== 'market').sort((a, b) => (by.rel[b] ?? -Infinity) - (by.rel[a] ?? -Infinity)), 'market'] : ROWS;
   const table = el(doc, 'table', null, 'rotation-heat');
   table.dataset.sectionVisual = 'rotation-heat';
-  const caption = el(doc, 'caption', `묶음 중앙값과 ${ROTATION_REFERENCE_LABEL}(${rotation.marketCount}종목) 대비 차이, ${shortDate(rotation.asOf)} 종가`, 'rotation-heat__caption');
+  // The face word for the median is 중간값 (face-terms.js median.plain); 중앙값 stood here without a gloss.
+  const caption = el(doc, 'caption', `묶음 중간값과 ${ROTATION_REFERENCE_LABEL}(${rotation.marketCount}종목) 대비 차이, ${shortDate(rotation.asOf)} 종가`, 'rotation-heat__caption');
   const head = el(doc, 'tr');
   // The head names the period only; each window's state word is the sentence above the table's (it wrapped a phone
   // column to three lines), kept on the header's hover.

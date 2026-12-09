@@ -220,6 +220,11 @@ export function koreanReleaseText(text) {
     .replace(/\bbetween\s+(?=[$\d])/gi, '')
     .replace(/\b(?:approximately|approx\.|about|roughly|around)\s+(?=[$\d])/gi, '약 ')
     .replace(/(^|[\s(])~\s*(?=[$\d])/g, '$1약 ')
+    // A table's range with its unit in a trailing note: '$2,825 - $2,875 (단위: 백만 달러)' (Synopsys, 12/8).
+    .replace(new RegExp(String.raw`\$\s*${NUM}${SEP}\$\s*${NUM}\s*\(\s*단위\s*:\s*(천|백만|십억)\s*달러\s*\)`, 'g'), (m, a, b, unit) => {
+      const scale = { 천: 1e3, 백만: 1e6, 십억: 1e9 }[unit];
+      return `${scalePair(num(a) * scale, num(b) * scale)} 달러`;
+    })
     // Money ranges: '$2.684 and $2.72 billion', '$91 to $92 billion', '$220 million to $225 million'.
     .replace(new RegExp(String.raw`\$\s*${NUM}\s*${UNIT}?${SEP}\$\s*${NUM}\s*${UNIT}\b(\s*달러)?`, 'gi'), (m, a, ua, b, ub) => {
       const scale = USD_WORD_SCALE[(ua || ub).toLowerCase()], scaleB = USD_WORD_SCALE[ub.toLowerCase()];

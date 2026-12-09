@@ -16,7 +16,8 @@ import { softenReaderDuty } from '../lib/market-analysis-validate.mjs';
 import { SCREEN_READING_IDS, SCREEN_READING_SCHEMA, SCREEN_READING_SCREENS, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, normalizeScreenReading, validateScreenReading } from '../lib/screen-reading.mjs';
 
 export const SCREEN_READING_PROVIDER_ATTEMPTS = 3;
-// A key the provider failed on is left alone for this long after its last attempt, then asked again. Held for good, the
+// A key the provider failed on, or whose answer the validator blocked, is left alone for this long after its last attempt,
+// then asked again (a blocked answer is one draw of the model: 매크로 stayed blocked as too long for ten hours). Held for good, the
 // screens blocked during the 2026-12-03..06 provider outage stayed blocked through the weekend after the provider
 // recovered, because the weekend's inputs (and so the key) did not change.
 export const SCREEN_READING_PROVIDER_HOLD_MS = 3 * 3600000;
@@ -88,9 +89,10 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     const blockedSince = prior?.status === 'blocked' ? prior.blockedSince || prior.generatedAt || generatedAt : generatedAt;
     if (!packet) { readings[screen] = { status: 'blocked', reason: 'packet-unavailable', text: null, basis: null, key: null, generatedAt, blockedSince }; outcomes[screen] = 'packet-unavailable'; continue; }
     // A screen read once per basis (뉴스: one closed bundle) keeps its verified reading while the basis stands.
-    const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis);
+    // …unless the prices beside it moved to another session (the ledger caught up after the reading was written).
+    const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null));
     if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
-    if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || ((Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS && nowMs - Date.parse(prior.generatedAt) < SCREEN_READING_PROVIDER_HOLD_MS))) {
+    if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < SCREEN_READING_PROVIDER_HOLD_MS) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
     }
     if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt, blockedSince }; outcomes[screen] = 'run-request-cap'; continue; }
@@ -101,15 +103,19 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     add(answer.usage);
     let verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
     let retried = false;
-    if (answer.text && verdict.issues.length && requests < maxRequests) {
+    // One rewrite on a blocking issue or on a style reason. A rewrite of a publishable reading that comes back blocked or
+    // empty is dropped for the first answer.
+    if (answer.text && (verdict.issues.length || verdict.style?.length) && requests < maxRequests) {
       retried = true;
-      answer = await ask(buildScreenReadingRetryPrompt(prompt, verdict));
+      const first = verdict.issues.length ? null : { answer, verdict };
+      answer = await ask(buildScreenReadingRetryPrompt(prompt, { issues: [...verdict.issues, ...(verdict.style || [])] }));
       add(answer.usage);
       verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
+      if (first && (!answer.text || verdict.issues.length)) ({ answer, verdict } = first);
     }
     const estimatedUsd = estimateAiCostUsd(usage);
     if (answer.text && verdict && !verdict.issues.length) {
-      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, key: packet.key, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd };
+      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, ...(packet.session ? { session: packet.session } : {}), key: packet.key, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd };
       outcomes[screen] = retried ? 'verified-after-retry' : 'verified';
       continue;
     }

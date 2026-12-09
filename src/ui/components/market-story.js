@@ -380,7 +380,10 @@ function paintHeadRead(doc, root, interpretation, opening, history) {
     // Without a shape the line is a basis header: an older close than the latest completed one names the close still
     // coming in (page-close.js otherCloseLabel), the topbar's own close keeps its date.
     const basis = otherCloseLabel(asOf, '종가 기준', undefined, history) || `${shortDate(asOf)} 종가 기준`;
-    const text = [shape || `${basis}.`, stage].filter(Boolean).join(' ');
+    // The stage ladder keeps a confirmation day once it prints; when the close fell back under the signal's base the
+    // line says so beside it (rebound-track.js confirm.eroded).
+    const eroded = stage && opening.track?.confirm?.eroded ? '확인 상승일 뒤 오른 폭은 모두 내줬습니다.' : '';
+    const text = [shape || `${basis}.`, stage, eroded].filter(Boolean).join(' ');
     node.textContent = text;
     node.hidden = !shape && !stage;
   }).catch(() => { headStages = null; });
@@ -506,7 +509,19 @@ export function storyWeekHead(story) {
   // Two sentences: the US indexes are the head (head-rank keeps one sentence of at most 45 characters), the row that
   // moved most is its lede.
   const tail = top && !us.includes(top) ? ` 가장 크게 움직인 것은 ${top.label}${top.asOf && top.asOf !== story.asOf ? `(${shortDate(top.asOf)}까지)` : ''}의 ${topWay}입니다.` : '';
-  return `최근 ${story.sessions}거래일 ${usText}습니다.${tail}`;
+  return `최근 ${story.sessions}거래일 ${usText}습니다.${weekCause(story, by)}${tail}`;
+}
+
+// The week's why, from the rule's own concentration verdict (market-story.js concentrationOf: the Nasdaq-100 far from the
+// equal weight): a move the largest names carried says who carried it, semiconductors first when they moved further.
+// A broad or flat week names no carrier.
+function weekCause(story, by) {
+  const kind = story?.concentration?.kind;
+  if (kind !== 'narrow-down' && kind !== 'narrow-up') return '';
+  const down = kind === 'narrow-down';
+  const ndx = by('ndx')?.pct, soxx = by('soxx')?.pct;
+  const semis = Number.isFinite(ndx) && Number.isFinite(soxx) && (down ? soxx < ndx : soxx > ndx);
+  return ` ${down ? '하락' : '상승'}은 ${semis ? '반도체와 대형 기술주' : '대형 기술주'}가 이끌었고, 동일가중은 그만큼 ${down ? '내리지' : '오르지'} 않았습니다.`;
 }
 
 export function renderMarketStory({ documentRef: doc, root, interpretation }) {

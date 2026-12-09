@@ -635,7 +635,7 @@ checkNodeHeredocSyntax('refresh-data workflow', refresh);
 check('watchdog runs the aggregate local+external profile', /qa-runner\.mjs watchdog --no-cache/.test(watchdog) && ['watchdog-local', 'external'].every((group) => qaPipeline.profiles?.watchdog?.includes(group)));
 check('watchdog checks data and Telegram freshness', /pages-data-freshness/.test(externalPipeline) && /pages-telegram-freshness/.test(externalPipeline));
 check('watchdog checks live Telegram channel coverage', /pages-telegram-coverage/.test(externalPipeline) && /lastPostId/.test(externalPipeline));
-check('watchdog freshness threshold tolerates transient Actions lag', /default:\s*'360'/.test(watchdog) && /AIO_LIVE_MAX_AGE_MIN:/.test(watchdog));
+check('watchdog freshness threshold covers two missed 30-minute slots and a deploy, not six hours', /default:\s*'150'/.test(watchdog) && /max_age_minutes \|\| '150'/.test(watchdog) && /AIO_LIVE_MAX_AGE_MIN \|\| 150\)/.test(read('scripts/ci-external-pipeline-check.mjs')) &&/AIO_LIVE_MAX_AGE_MIN:/.test(watchdog));
 // The floors live in WATCHDOG_THRESHOLDS; pin their values and that the observer reads them.
 check('watchdog has core quality floors for public data', WATCHDOG_THRESHOLDS.minSymbolsOk === 70 && WATCHDOG_THRESHOLDS.minNewsCount === 10 && WATCHDOG_THRESHOLDS.minTelegramCount === 100 && WATCHDOG_THRESHOLDS.maxFailingTelegramChannels === 1
   && ['minSymbolsOk', 'minNewsCount', 'minTelegramCount', 'maxFailingTelegramChannels'].every((key) => externalPipeline.includes(`WATCHDOG_THRESHOLDS.${key}`)));

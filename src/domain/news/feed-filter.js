@@ -181,3 +181,23 @@ export function feedFacets(rows, filter, { entityLimit = FEED_ENTITY_LIMIT } = {
   };
 }
 
+/**
+ * 뉴스 › 전체 뉴스's head (DESIGN §6.1-1): what the whole list ran on, from the chips' own counts with every chip at 전체
+ * (the reader's filter narrows the list, not its head). The topic most articles fall under is the head; the entity named
+ * most often is the lede. No article, ''. Pure.
+ */
+export function feedHeadText(rows) {
+  const facets = feedFacets(rows, {});
+  const total = facets.topic[0]?.count || 0;
+  if (!total) return '';
+  const topics = facets.topic.slice(1).sort((a, b) => b.count - a.count);
+  const [top, second] = topics;
+  // Two topics level at the top are named together; "가장 많습니다" would pick one of them at random.
+  const who = !top ? '' : second?.count === top.count ? `${top.label}·${second.label} 기사가 ${top.count}건씩으로` : `${top.label} 기사가 ${top.count}건으로`;
+  const head = who ? `기사 ${total}건 중 ${who} 가장 많습니다.` : `지금 목록의 기사는 ${total}건입니다.`;
+  const [entity, next] = facets.entity.slice(1);
+  if (!(entity?.count > 1)) return head;
+  const named = next?.count === entity.count ? `${entity.label}·${next.label}(각 ${entity.count}건)` : `${entity.label}(${entity.count}건)`;
+  return `${head} 가장 자주 나온 종목·키워드는 ${named}입니다.`;
+}
+

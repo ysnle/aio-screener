@@ -81,7 +81,9 @@ function whySaid(rows) {
  */
 export function kindsSaid(rows) {
   const clusters = causeClusters(rows);
-  const kinds = [...new Set(clusters.map((cluster) => cluster.reason.split('·')[0].trim()).filter(Boolean))].slice(0, WHY_MAX);
+  // A kind another kind already ends with is the same kind named twice ("앤트로픽 자금 조달·실적·자금 조달", 12/8).
+  const named = [...new Set(clusters.map((cluster) => cluster.reason.split('·')[0].trim()).filter(Boolean))];
+  const kinds = named.filter((kind) => !named.some((other) => other !== kind && other.endsWith(` ${kind}`))).slice(0, WHY_MAX);
   if (!kinds.length) return NOTHING;
   // The sentence heads the rows under it: when most of them carry no reason ("뚜렷한 개별 소식 없이"), the kinds explain
   // only some of the moves (12/6: "전망 상향·실적이 그날 큰 움직임의 이유였습니다" over four rows, three without a reason).
@@ -131,7 +133,8 @@ export function tiltSaid(rows) {
   const word = down === 1 || down === 0 ? '모두' : moved.length >= 3 ? '대부분' : null;
   if (word && down >= TILT_SHARE) return say(`큰 움직임은 ${word} 하락 쪽이라, 소식이 주가에 부담이 된 날입니다.`);
   if (word && 1 - down >= TILT_SHARE) return say(`큰 움직임은 ${word} 상승 쪽이라, 소식이 주가에 유리하게 작용한 날입니다.`);
-  return say('큰 움직임은 오른 쪽과 내린 쪽이 섞여, 소식이 시장 전체에 한쪽으로 부담을 주지는 않았습니다.');
+  // Each tilt fits HEAD_MAX: it is 뉴스 › 주요's head when the day has no lead theme.
+  return say('큰 움직임은 오른 쪽과 내린 쪽이 섞여, 한쪽으로 부담이 쏠리지 않았습니다.');
 }
 
 // Topics of the market rather than of one company's report.
@@ -160,11 +163,16 @@ export function whereOf(opening, day) {
     : split.filter((row) => row.change >= SECTOR_UP_PCT).sort((a, b) => b.change - a.change).slice(0, 2).map((row) => sectorLabel(row.sector));
   const price = (asset) => (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'price' && fact.asset === asset && fact.date === asOf && Number.isFinite(fact.change)) || null;
   const rut = price('rut'), spx = price('spx');
-  if (rut && spx && rut.change >= SMALL_CAP_PCT && rut.change > spx.change && went.length < 3) went.push('소형주');
-  return { left, went };
+  // The rotation's leaders are ahead of the others, not necessarily up: when every one of them fell too, nothing "went"
+  // there — they fell less (12/7: 엔터프라이즈 SaaS -1.3% read as where the money went).
+  const wentMedians = win?.leaders?.length ? win.leaders.slice(0, 2).map((id) => win.cells?.[id]?.median) : [];
+  const wentFell = wentMedians.length > 0 && wentMedians.every((value) => Number.isFinite(value) && value <= 0);
+  if (!wentFell && rut && spx && rut.change >= SMALL_CAP_PCT && rut.change > spx.change && went.length < 3) went.push('소형주');
+  return { left, went, wentFell };
 }
 function whereSaid(where) {
   const left = where.left.join('·'), went = where.went.join('·');
+  if (left && went && where.wentFell) return say(`${left}에서 가장 크게 빠졌고, ${withTopicParticle(went)} 덜 내렸습니다.`);
   if (left && went) return say(`돈은 ${left}에서 빠져 ${withDirectionParticle(went)} 옮겨 갔습니다.`);
   if (left) return say(`${left}에서 돈이 빠졌습니다.`);
   if (went) return say(`돈은 ${withDirectionParticle(went)} 몰렸습니다.`);

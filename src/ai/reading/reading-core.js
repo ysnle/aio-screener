@@ -21,7 +21,7 @@ export const READING_RULES = [
   '- 첫 문장은 판단입니다: 이 화면의 사실이 지금 말하는 것을 한 문장으로 씁니다.',
   '- 이어서 한 줄기로 잇습니다: 무슨 일이 있었나 → 왜 중요한가 → 지금 가격(또는 지표)이 이미 무엇을 반영하고 있나 → 무엇이 확인되면 이 판단이 굳어지고 무엇이 나오면 바뀌나.',
   '- 이 흐름에 맞지 않는 사실이 묶음에 있으면 하나를 골라 "다만"으로 짚습니다. 엇갈림을 숨기지 않습니다.',
-  '- 수치는 판단을 받치는 것만 고릅니다(블록마다 2~4개). 묶음의 줄을 차례로 옮겨 적지 않습니다.',
+  '- 수치는 판단을 받치는 것만 고릅니다(블록마다 2~4개, 한 문장에는 3개까지). 묶음의 줄을 차례로 옮겨 적지 않습니다.',
   '- 사실이 받쳐 주면 조건을 단 안내를 씁니다("…가 확인될 때마다 나눠 접근하는 쪽이 맞습니다", "…전까지는 서두를 이유가 적습니다"). 매수·매도 지시, 목표가, % 확률은 쓰지 않습니다. 가능성은 말로만 씁니다.',
   '- 형식: 블록 1~2개, 블록마다 3~5문장 130~230자. 두 블록이면 빈 줄 하나로 나누고 둘째 블록은 조건과 엇갈림을 맡습니다. 제목·목록·괄호 속 출처 없이 이어지는 글로 씁니다.',
   '- 수치와 날짜는 사실 묶음에 있는 것만 그대로 옮깁니다. 새 수치를 계산하지 않습니다(차이·합계·평균·비율 모두). 날짜는 M/D로 씁니다.',
@@ -118,7 +118,7 @@ export function coreReadingIssues(text, packet) {
   const prose = body.replace(/\n\s*\n/g, ' ');
   // A screen packet names its screen (the 시장 상태 reading takes a third block); a subject packet takes the shared limits.
   const limits = readingLimitsOf(packet?.screen);
-  if (prose.length > limits.chars) issues.push('too-long');
+  if (prose.length > limits.chars) issues.push(`too-long:${prose.length}/${limits.chars}`);
   if (prose.length < READING_MIN_CHARS) issues.push('too-short');
   if (readingBlocks(body).length > limits.blocks) issues.push('too-many-blocks');
   if (PROMPT_LABEL.test(body) || /사실\s?묶음/.test(body)) issues.push('prompt-label-leak');
@@ -154,7 +154,9 @@ const ISSUE_TEXT = Object.freeze({
   'state-contradiction': (detail) => `지표의 상태를 묶음과 다르게 썼습니다${detail ? `(${detail})` : ''}. 묶음의 상태 낱말을 쓰세요.`,
   'trade-instruction': () => '매수·매도 지시가 있습니다. 조건을 단 설명으로 바꾸세요.',
   'probability-claim': () => '% 확률을 썼습니다. 확률 수치 없이 쓰세요.',
-  'too-long': () => '너무 깁니다. 블록마다 230자 안으로, 이 화면의 블록 수 안에서 줄이세요.',
+  'too-long': (detail) => `너무 깁니다${String(detail || '').includes('/') ? `(지금 ${detail.split('/')[0]}자, 한도 ${detail.split('/')[1]}자)` : ''}. 블록마다 230자 안으로, 이 화면의 블록 수 안에서 줄이세요. 수치와 곁가지 사실을 덜어 내면 됩니다.`,
+  // A style reason (the producer asks for one rewrite on it and publishes either way): three figures a sentence at most.
+  'sentence-numbers': (detail) => `한 문장에 수치가 네 개 이상입니다${detail ? `(${detail}개)` : ''}. 한 문장에는 수치를 3개까지만 쓰고, 나머지는 빼거나 문장을 나누세요.`,
   'too-short': () => '너무 짧습니다. 3~5문장으로 쓰세요.',
   'too-many-blocks': () => '블록이 이 화면에 허용된 수보다 많습니다. 안내에 적힌 블록 수로 쓰세요.',
   'language-not-korean': () => '한국어로 쓰세요.',

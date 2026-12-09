@@ -359,7 +359,11 @@ for (const st of states) {
     if (ratchetOn) for (const w of ratchetWorse(before, now)) worse.push({ key: st.key, vp, ...w });
     const rows = hardLimits(now, vp);
     limitRows.push({ key: st.key, vp, rows });
-    if (rebuilt.has(st.key)) for (const r of rows.filter((x) => !x.met)) failures.push(`hard limit (rebuilt state): ${st.key} ${vp} — ${r.limit}, measured ${r.value}`);
+    // The sentences and blocks behind a count: a failure on live data is fixed from the sentence, not from the number.
+    const detail = results[st.key]?.[vp]?.detail;
+    const behind = (r) => /sentences with/.test(r.limit) ? (detail?.long || []).map((x) => ` | ${x.n}: ${x.text.slice(0, 140)}`).join('')
+      : /top-level blocks/.test(r.limit) ? ` | ${(detail?.blocks || []).join(', ')}` : '';
+    if (rebuilt.has(st.key)) for (const r of rows.filter((x) => !x.met)) failures.push(`hard limit (rebuilt state): ${st.key} ${vp} — ${r.limit}, measured ${r.value}${behind(r)}`);
   }
 }
 for (const w of worse) failures.push(`ratchet: ${w.key} ${w.vp} ${w.measure} ${w.base} → ${w.now}`);

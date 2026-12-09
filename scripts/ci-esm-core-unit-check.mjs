@@ -10001,8 +10001,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       boundary: { state: 'accepted', line: 640.1, lineDate: '2026-11-13' } }, { money: (v) => `$${v}` });
     if (crossedLine !== '11/13 고점($640.1) 위로 올라와 지키고 있습니다. 추세가 돌아서려면 직전 고점($672.16)도 넘어야 합니다. 아직 50일선 아래(-7.5%)입니다.') fail(`v60.94 a bars card states its boundary against the line it crossed: ${crossedLine}`);
     const lostLine = mc.cardReadLine({ source: 'bars', close: 590, s50: -9, resistance: { value: 672.16, date: '2026-12-03' }, support: { value: 560, date: '2026-09-02' },
-      boundary: { state: 'breakdown', line: 606.23, lineDate: '2026-11-20' } }, { money: (v) => `$${v}` });
-    if (!lostLine.startsWith('11/20 저점($606.23) 아래로 내려가')) fail(`v60.94 a lost line is the one the close crossed: ${lostLine}`);
+      asOf: '2026-12-07', boundary: { state: 'breakdown', line: 606.23, lineDate: '2025-11-20' } }, { money: (v) => `$${v}` });
+    if (!lostLine.startsWith('2025/11/20 저점($606.23) 아래로 내려가')) fail(`v60.94 a lost line is the one the close crossed: ${lostLine}`);
     // The card line carries no figure (the distance is the raw table's) and says what the side means for the stock's read.
     if (mc.stockCardLine(-23.4, 'weight') !== '50일선 아래라 지수를 끄는 쪽이고, 50일선을 되찾기 전까지 이 종목의 추세는 약한 쪽입니다.' || mc.stockCardLine(null) !== '') fail('v60.86 stock card line');
     if (/\d/.test((mc.stockCardLine(1.9, 'weight') + mc.stockCardLine(-4, 'mover')).replace(/50일선/g, ''))) fail('v60.86 stock card line has no figure');

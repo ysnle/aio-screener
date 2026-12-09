@@ -5,12 +5,13 @@ import { renderThemeDetailPlaybook, themeTeachFor, scenarioSplitText } from '../
 import { themePlaybookForRoot } from '../../components/theme-playbook.js';
 import { MEMBER_ROLES, revisionCounts, themeEarnings } from '../../../domain/scenarios/theme-criteria.js';
 import { THEME_STATES } from '../../../domain/scenarios/analogs.js';
-import { stagePlainModifier, stageConditionPlain } from '../../../domain/content/theme-stage-words.js';
+import { stagePlainModifier, stagePlainClause, stageConditionPlain } from '../../../domain/content/theme-stage-words.js';
+import { fitsHead } from '../../../domain/content/head-sentence.js';
 import { withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { themeDetailFlow } from '../../../domain/market/story/page-flow.js';
 import { buildGroupStrength } from '../../../domain/themes/group-strength.js';
 import { selectProducedRotation } from '../../../domain/themes/produced-rotation.js';
-import { themeReadSaid, themeRateState, themeEventCause, themeRevisionRead } from '../../../domain/themes/theme-read.js';
+import { themeReadSaid, themeRateState, themeEventCause, themeRevisionRead, themeDayOwnMove, universeDayMedian, DAY_BAND_PP } from '../../../domain/themes/theme-read.js';
 import { whyRows } from '../../../domain/market/day/why-rows.js';
 import { benchmarkReturns, basisOf } from '../../components/theme-strength.js';
 import { renderNextSteps } from '../../components/page-flow.js';
@@ -57,15 +58,16 @@ const membersOf = (root, themeId) => {
 
 /**
  * The theme's '왜' in one sentence (src/domain/themes/theme-read.js): the members' one-month median, the four-week estimate
- * revisions, the representative member's event of the session (themeEventCause over the session's 왜 rows) and the
- * 시장 상태 rates verdict on a rate-sensitive theme. `event` is returned too, for the 왜 block's revisions reading.
+ * revisions and the 시장 상태 rates verdict on a rate-sensitive theme — no session event (that is the day line's).
+ * `event` (the representative member's event of the session, themeEventCause) is returned for the 왜 block's revisions
+ * reading only, which keeps a report reaction from being called "실적 밖의 일".
  */
 export function themeWhySaid(root, teach) {
   // The playbook's theme row (its members' one-month median), not a screener row.
   const { row: theme } = teach;
   const month = finite(theme.ret1m);
   const event = theme.market === 'US' ? themeEventCause(sessionWhyRows(root), { ...membersOf(root, theme.id), dir: Math.sign(month ?? 0), day: root?.[MARKET_DAY.key] || null, group: `theme:${theme.id}` }) : null;
-  const said = themeReadSaid({ subject: `theme:${theme.market}:${theme.id}`, name: String(theme.label || '').split('/')[0].trim(), count: theme.memberCount, ret1m: month, asOf: teach.after, event,
+  const said = themeReadSaid({ subject: `theme:${theme.market}:${theme.id}`, name: String(theme.label || '').split('/')[0].trim(), count: theme.memberCount, ret1m: month, asOf: teach.after,
     revisions: revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)),
     rates: themeRateState(teach.regime, theme.tags || []) });
   return { text: said.text, claims: said.claims, event };
@@ -111,7 +113,12 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
     // The stage name carries its plain gloss in the head sentence itself (stagePlainModifier), never a bare stage word.
     const plain = stagePlainModifier(row.state, row.market);
     const name = String(row.label || '').split('/')[0];
-    const stageLine = THEME_STATES[row.state] ? `${withTopicParticle(name)} ${plain ? `${plain} ` : ''}'${stageWord(row.state)}' 단계입니다.` : `${withTopicParticle(name)} 지금 단계를 매기지 않았습니다.`;
+    // A long name with its gloss runs past HEAD_MAX_CHARS ("하드웨어·기기는 6개월과 … '선도 지속' 단계입니다.", 46): the stage
+    // alone is the head and the gloss its own sentence after it.
+    const glossed = `${withTopicParticle(name)} ${plain ? `${plain} ` : ''}'${stageWord(row.state)}' 단계입니다.`;
+    const clause = stagePlainClause(row.state, row.market);
+    const stageLine = !THEME_STATES[row.state] ? `${withTopicParticle(name)} 지금 단계를 매기지 않았습니다.`
+      : fitsHead(glossed) || !clause ? glossed : `${withTopicParticle(name)} '${stageWord(row.state)}' 단계입니다. ${clause}.`;
     const whyLine = said.text ? said.text.replace(/\((상향|하향)[^)]*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1') : '';
     const lines = [[stageLine, whyLine].filter(Boolean).join(' ')];
     readingHost.replaceChildren(...lines.map((text) => make('li', text)));
@@ -129,7 +136,7 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
     const dayLine = themeDayCauseLine(root, store, themeId);
     why.replaceChildren(...[dayLine, revRead].filter(Boolean).map((text) => make('p', text, 'thp-detail-body thp-why-read')));
     // Which causes qualify is the block's hover, not a line under it.
-    why.title = '한 달 주가(구성 종목 중앙값), 4주 이익 전망 수정, 그날 대표 종목(비중 상위이거나 하루 5% 넘게 움직인 구성 종목)의 소식 가운데 한 달 흐름과 같은 쪽으로 움직인 것, 금리에 민감한 테마의 시장 상태 금리 판정만 원인으로 씁니다.';
+    why.title = `한 달 주가(구성 종목 중앙값)는 4주 이익 전망 수정과 금리에 민감한 테마의 시장 상태 금리 판정으로만 읽습니다. 그날 대표 종목(비중 상위이거나 하루 5% 넘게 움직인 구성 종목)의 소식은 그날 하루가 테마 종목 전체와 ${DAY_BAND_PP}%p 이상 갈렸을 때만 그날의 원인으로 씁니다.`;
     why.hidden = !revRead;
   }
   if (tableHost) {
@@ -357,7 +364,10 @@ export function themeDayCauseLine(root, store, themeId) {
   const detail = selectSelectedThemeDetail(store?.getState?.() || {});
   if (!detail || String(detail.id) !== String(themeId)) return '';
   const day = themeMedianDay(detail, screenerRowMap(store));
-  if (!day || !directionOf(day.median, 1)) return '';
+  // A cause explains the day only when the day was the theme's own: past the one-session line against the all-theme
+  // reference of that session (theme-read.js themeDayOwnMove, the line 요약 reads). 12/8: 반도체 -0.2% against -0.0%
+  // was given 마이크론's report (-1.9%) as its cause.
+  if (!day || !themeDayOwnMove(day.median, universeDayMedian(root?.[MARKET_DAY.key]?.recent, day.session))) return '';
   const cause = themeEventCause(sessionWhyRows(root), { ...membersOf(root, themeId), dir: Math.sign(day.median), day: root?.[MARKET_DAY.key] || null, group: `theme:${themeId}` });
   if (!cause) return '';
   // A group's cause (move-reason.js): the members moved together under it ("12/4 하루 -6.4%는 오픈AI 매출 부진 보도에 엔비디아

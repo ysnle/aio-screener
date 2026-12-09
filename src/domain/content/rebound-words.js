@@ -14,6 +14,8 @@ export const FOLLOW_THROUGH_WORDS = Object.freeze({
   label: '반등 확인 신호(FTD) · 나스닥 종합',
   pending: '확인 전',
   confirmed: '확인',
+  // The close fell back under the close the signal day rose from; the low still holds (rally-attempt.js `eroded`).
+  eroded: '상승분 반납',
   failed: '실패'
 });
 

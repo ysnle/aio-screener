@@ -58,8 +58,9 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {}, n
   // A screen with no line of its own (뉴스) heads with its first day clause; that clause then leaves the reading's stand-in.
   const clauses = narrativeFor(screen, narrative);
   const head = face?.line || (headAt && clauses.length ? { id: 'narrative', label: '', said: { text: clauses[0] } } : null);
-  // A view's head reads rate moves in %p, not bp (face-terms.js faceUnits); the claim keeps its bp figure for the AI.
-  const shownHead = head && (headAt || context.head) ? { ...head, said: { ...head.said, text: faceUnits(head.said.text) } } : head;
+  // The face reads rate moves in %p, not bp (face-terms.js faceUnits), head or not (매크로's tie printed "+29bp" with no
+  // gloss); the claim keeps its bp figure for the AI.
+  const shownHead = head ? { ...head, said: { ...head.said, text: faceUnits(head.said.text) } } : head;
   const faceNode = shownHead ? openingLine(doc, shownHead) : null;
   // `head`: the line is the view's head where the page places the block itself (금리와 환율 › 금리, market.js).
   const lines = [...(faceNode ? [faceNode] : []), ...bridges, ...(context.extra || []).map((line) => openingLine(doc, line))];

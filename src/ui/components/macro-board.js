@@ -46,6 +46,7 @@ import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { isPageClose, otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { pearson, peopleText, signedText } from '../../domain/shared/number.js';
 import { claim, say } from '../../domain/shared/claim.js';
+import { fitsHead } from '../../domain/content/head-sentence.js';
 import { buildCrossAssetRelations, crossAssetLegsText, earningsTiltOf, namedRelations, relationFactLines } from '../../domain/macro/cross-asset-breaks.js';
 import { correlationFlatBand, stockBondCorrelationWord } from '../../domain/market/regime/depth-readouts.js';
 import { dodgeSvgLabels } from './svg-label-dodge.js';
@@ -741,7 +742,10 @@ export function paintMacroHead(doc, root) {
   const releases = doc.getElementById('page-macro')?.dataset?.view === 'releases' ? root.__aioMacroReleaseHead : '';
   // The second sentence is the quadrant's so-what (macro-read.js regime.plain): what the state means for stocks.
   const tail = head.plain ? ` ${head.plain}` : '';
-  node.textContent = head.text || releases || (path || weigh ? `${path}${weigh || '요인 집계는 아직입니다.'}${tail}` : `국면은 '${head.verdict}'입니다.`);
+  // The release that decides the priced path is the next check (renderNextReleases sets it; the 다음 발표 block keeps the
+  // outcome reading).
+  const next = root.__aioMacroNext ? ` ${root.__aioMacroNext}` : '';
+  node.textContent = head.text || releases || (path || weigh ? `${path}${weigh || '요인 집계는 아직입니다.'}${tail}${next}` : `국면은 '${head.verdict}'입니다.`);
   if (!node.__aioViewWatch) {
     node.__aioViewWatch = true;
     doc.addEventListener?.('aio:pageViewChanged', (event) => { if (event?.detail?.page === 'page-macro' || event?.detail?.page === 'macro') paintMacroHead(doc, root); });
@@ -754,6 +758,23 @@ export function paintMacroHead(doc, root) {
 // The stakes of each release follow the path the 2-year prices (rate-direction.js releaseStakes): with a hike priced the
 // FOMC line asked "인하 속도" beside a head that said "금리 경로는 인상 쪽".
 const OUTCOME_RELEASES = new Set(['us-nfp', 'us-cpi', 'us-pce', 'us-fomc']);
+// The day part of a schedule `when` ("12/10(목) 04:00 KST" → "12/10(목)"); a `when` without one stays whole.
+const dayOf = (when) => String(when || '').match(/^\d{1,2}\/\d{1,2}\([^)]*\)/)?.[0] || String(when || '');
+/**
+ * 발표's head, at most HEAD_MAX_CHARS whatever the date and the release name: the full time and name, else the day only,
+ * else the name's first clause ("FOMC 금리 결정, 경제전망" → "FOMC 금리 결정"); a time the head dropped opens the next sentence.
+ */
+export function crossroadHead(when, name) {
+  const short = String(name || '').split(',')[0].trim();
+  const line = (at, what) => `${at ? `${at} ` : ''}${what} 발표가 다음 갈림길입니다.`;
+  for (const [at, what] of [[when, name], [dayOf(when), name], [dayOf(when), short], ['', short]]) {
+    if (!fitsHead(line(at, what))) continue;
+    if (at === when) return line(at, what);
+    const rest = at ? String(when).slice(at.length).trim() : String(when || '');
+    return rest && !/미정/.test(rest) ? `${line(at, what)} 발표 시각은 ${rest}입니다.` : line(at, what);
+  }
+  return `${line('', short)} 발표 시각은 ${when}입니다.`;
+}
 function renderNextReleases(doc, root) {
   const host = doc.getElementById('macro-next-releases');
   if (!host) return;
@@ -783,8 +804,9 @@ function renderNextReleases(doc, root) {
     const lead = rows.find((row) => OUTCOME_RELEASES.has(row.id.split(':')[1])) || null;
     // Dates on the face are Korean time with the weekday (the schedule row's own `when`, eventWhen).
     // The reading itself is the card's first line under it, so the head is the figures and the kind only.
-    root.__aioMacroReleaseHead = recent ? recent.head
-      : lead ? `${lead.when} ${releaseName(lead.label)} 발표가 다음 갈림길입니다. ${outcome(lead)}` : '';
+    root.__aioMacroReleaseHead = recent ? recent.head : lead ? `${crossroadHead(lead.when, releaseName(lead.label))} ${outcome(lead)}` : '';
+    // 요약's head ends on the same next check, one short clause (its first screen carries what to watch next).
+    root.__aioMacroNext = lead ? `다음 확인은 ${dayOf(lead.when)} ${releaseName(lead.label).split(',')[0]} 발표입니다.` : '';
     paintMacroHead(doc, root);
     const title = el(doc, 'h2', '다음 발표', 'briefing-h2');
     title.id = 'macro-next-releases-title';

@@ -1,0 +1,37 @@
+{
+  "version": "v60.95",
+  "date": "2026-12-08",
+  "r": null,
+  "qa_section": "v60.95 감시 기한·판정 로직 대조·라이브 화면 문장",
+  "note": "12/4·12/7 실제 흐름과 판정 문장 대조에서 나온 로직 수정",
+  "p": {
+    "title": "반등 확인 신호·다른 시장 확인·다음 확인·세션 문장이 실제 흐름을 놓침",
+    "symptom": "12/7 종가가 11/30 확인 신호 전날 종가 아래인데 화면은 단서 없이 확인이라 했다. 비트코인은 저점 뒤 -19%인데 자료 없음으로 빠져 3/5로 셌다. 다음 확인은 12/10 CPI만 말하고 그 전 FOMC 결정이 없었다. 12/4 주도주 하락이 12/7 시장 전체로 번진 것을 잇는 문장이 없었고, 진단 문장(고점 대비 격차)을 AI 읽기가 그날 움직임으로 읽어 세션 문장과 반대로 썼다. 한국장 문장은 다음 한국장이 하락을 반영한다고 단정했다(12/8 코스피 +2.0%).",
+    "root_cause": "확인 신호는 저점을 깨기 전까지 한 상태뿐이었다. 비트코인은 진행 중인 날이 늘 직전 종가를 이어 받아 매번 자료 없음이 됐다. 금리 경로의 다음 확인은 물가 발표만 골랐다. 세션 모양은 직전 세션과 비교하지 않았고, 진단 문장은 기준(고점 대비)을 말하지 않았다.",
+    "fix": "rally-attempt에 eroded(상승분 반납) 상태와 문장, rebound-quality는 이미 저점 아래면 미확인 유지, nextInflationRelease는 그 전 금리 결정을 함께 말함, session-read는 주도주 세션 뒤 넓은 세션에 번짐 문장, 진단 문장에 고점 대비로, 한국장 대기 문장을 중립으로, 지수 카드의 넘은 선 날짜에 연도.",
+    "violated_rule": "C1",
+    "prevention": "ci-market-story-check v60.95 3건, ci-market-reading-defects-check v60.95 1건, ci-esm-core-unit-check 카드 날짜 단언.",
+    "verification": "node scripts/ci-market-story-check.mjs && node scripts/ci-market-reading-defects-check.mjs",
+    "files": [
+      "src/domain/market/regime/rally-attempt.js",
+      "src/domain/market/story/rebound-quality.js",
+      "src/domain/market/story/cross-market.js",
+      "src/domain/market/story/session-read.js",
+      "src/domain/market/story/market-story.js",
+      "src/domain/content/rebound-words.js",
+      "src/domain/content/korea-link-words.js",
+      "src/domain/technical/market-charts.js"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-NFP-NEXT-DATE-MISSING-01",
+      "text": "일정 원천에 다음 고용보고서 날짜가 없다(12/4까지). BLS 일정 페이지는 자동 수집을 403으로 막는다. 원천에 1월 날짜가 올라오는지 확인한다.",
+      "verify_by": "public-data/macro-calendar.json schedules.us-nfp",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**판정 대조 ({P}):** 반등 확인 신호가 상승분을 모두 내주면 그렇게 말하고, 비트코인 하락을 다른 시장 확인에 세고, CPI 전에 있는 FOMC 결정을 다음 확인에 넣고, 하락이 주도주에서 시장 전체로 번진 날을 그렇게 말한다."
+  ]
+}

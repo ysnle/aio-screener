@@ -41,15 +41,21 @@ export default async function run({ load, fail }) {
     'v60.86 the 요약 head names the semis group\'s 12/2 event by the detail\'s rule');
   ok(tr.themeEventCause(sessionRows, { ...themeOf('semiconductor'), dir: 1 }) === null, 'v60.86 no member event points up with an up month: no cause, never one invented');
   const softSaid = tr.themeReadSaid({ subject: 'theme:US:software', ret1m: -5.4, revisions: { up: 18, down: 4, dir: 'up' }, event: soft, rates });
-  ok(/— 금리 부담·몽고DB 실적 반응이 누르는 쪽입니다\.$/.test(softSaid.text) && !/실적보다/.test(softSaid.text), 'v60.86 a report reaction is never named in the "실적보다" clause', softSaid.text);
+  // v60.95: a session's member event never explains the month (12/8: one day's 마이크론 report named as 11/9~12/8's reason).
+  ok(/— 실적보다 금리 부담이 누르는 쪽입니다\.$/.test(softSaid.text) && !/몽고DB/.test(softSaid.text), 'v60.95 the month names only a same-month cause, never a session event', softSaid.text);
   ok(tr.themeRevisionRead({ up: 18, down: 4 }, soft) === '4주 동안 이익 전망을 올린 종목이 18개, 내린 종목이 4개입니다 — 이익 전망은 받치고 있습니다.', 'v60.86 the 왜 block does not call a report reaction "실적 밖의 일"', tr.themeRevisionRead({ up: 18, down: 4 }, soft));
   const pressed = tr.themeReadSaid({ ...base, ret1m: -6.5, revisions: { up: 14, down: 3, dir: 'up' }, event, rates });
-  ok(/^이익 전망은 오르는데\(상향 14종목·하향 3종목\) 주가는 11\/3~12\/2 한 달 -6\.5%입니다 — 실적보다 금리 부담·엔비디아 의회 청문회가 누르는 쪽입니다\.$/.test(pressed.text), 'v60.86 down price × up revisions names what presses it', pressed.text);
+  ok(/^이익 전망은 오르는데\(상향 14종목·하향 3종목\) 주가는 11\/3~12\/2 한 달 -6\.5%입니다 — 실적보다 금리 부담이 누르는 쪽입니다\.$/.test(pressed.text), 'v60.86 down price × up revisions names what presses it', pressed.text);
+  const open = tr.themeReadSaid({ ...base, name: '반도체', count: 50, ret1m: -2.6, revisions: { up: 20, down: 5, dir: 'up' } });
+  ok(/— 이익 전망으로는 설명되지 않는 하락입니다\.$/.test(open.text), 'v60.95 without a same-month cause the month leaves the reason open', open.text);
+  // v60.95: a day cause only for a day past the one-session line against the all-theme reference.
+  ok(!tr.themeDayOwnMove(-0.18, -0.04) && tr.themeDayOwnMove(-2.1, 0.2) && !tr.themeDayOwnMove(-3, -2.5) && tr.themeDayOwnMove(-1.6) && tr.DAY_BAND_PP === 1.5, 'v60.95 12/8 semis -0.2% is no day of its own');
+  ok(tr.universeDayMedian({ dates: { US: ['2026-12-05', '2026-12-08'] }, rows: { A: [1, -1], B: [0, 0], C: [2, 1], D: [9, 9], 'X.KS': [0, -9] } }, '2026-12-08') === 0.5, 'v60.95 the reference is the non-Korean members\' median that session');
   ok(pressed.claims.length === 2 && most(pressed.text) === 3, 'v60.86 the theme sentence prints its three figures from two claims', { n: most(pressed.text), claims: pressed.claims.length });
   // int4: with the theme's name and member count the month says group, window and basis (themeMedianName), never a bare "한 달".
   const named = tr.themeReadSaid({ ...base, name: '반도체', count: 50, ret1m: -6.36 });
   ok(/^반도체 테마 11\/3~12\/2 한 달\(50종목 중앙값\)은 -6\.4%입니다\.$/.test(named.text), 'v60.86 int4 the theme month carries its group, window and basis', named.text);
-  const backed = tr.themeReadSaid({ ...base, ret1m: 4.2, revisions: { up: 9, down: 2, dir: 'up' }, event, rates });
+  const backed = tr.themeReadSaid({ ...base, ret1m: 4.2, revisions: { up: 9, down: 2, dir: 'up' }, rates });
   ok(/실적이 받치는 상승입니다\.$/.test(backed.text) && !/청문회|금리/.test(backed.text), 'v60.86 an up month names no cause that pushed down', backed.text);
   ok(/실적이 꺾이는 하락입니다\.$/.test(tr.themeReadSaid({ ...base, ret1m: -4, revisions: { up: 1, down: 6, dir: 'down' } }).text), 'v60.86 down price × down revisions');
   ok(/실적 근거가 약한 상승입니다\.$/.test(tr.themeReadSaid({ ...base, ret1m: 4, revisions: { up: 1, down: 6, dir: 'down' } }).text), 'v60.86 up price × down revisions');
@@ -60,7 +66,7 @@ export default async function run({ load, fail }) {
   const cells = (pairs) => Object.fromEntries(pairs.map(([id, median]) => [id, { median }]));
   const read = { asOf: '2026-12-02', labelOf: (id) => ({ semis: '반도체', saas: '소프트웨어', market: '전체' }[id] || id),
     windows: [
-      { id: 'd1', state: 'diverging', cells: cells([['semis', -2.1], ['saas', 1.4], ['market', 0.2]]), rel: { semis: -2.3, saas: 1.2 }, leaders: ['saas'], laggards: ['semis'] },
+      { id: 'd1', state: 'diverging', cells: cells([['semis', -2.1], ['saas', 1.4], ['market', -0.2]]), rel: { semis: -1.9, saas: 1.6 }, leaders: ['saas'], laggards: ['semis'] },
       { id: 's5', state: 'diverging', cells: cells([['semis', 3], ['saas', -1], ['market', 0.5]]), rel: { semis: 2.5, saas: -1.5 }, leaders: ['semis'], laggards: ['saas'] }
     ] };
   const { ROTATION_GROUPS } = await load('src/domain/market/rotation/rotation-read.js');
@@ -73,8 +79,17 @@ export default async function run({ load, fail }) {
     // The group the money left carries its session event (the detail's cause rule), without another figure.
     const seen = [];
     const caused = tr.themeFlowSaid(read, { causeOf: (id, dir) => { seen.push([id, dir]); return id === 'semis' ? '엔비디아 의회 청문회' : null; } });
-    ok(/^12\/2 엔비디아 의회 청문회 영향으로 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\./.test(caused.text) && seen[0]?.[1] === -1 && countNumbers(segmentsOf(caused.text)[0].text) <= 2,
+    ok(/^12\/2 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\. 반도체는 엔비디아 의회 청문회 영향으로 내렸습니다\./.test(caused.text) && seen[0]?.[1] === -1 && countNumbers(segmentsOf(caused.text)[0].text) <= 2,
       'v60.86 the 요약 head names the session event of the group the money left (its why), still two figures', caused.text);
+    // v60.95 12/8: 반도체 -0.2% against -0.0% (inside the 1.5%p line) is no outflow and gets no cause; the head leads
+    // with the groups ahead past the line.
+    const band = { asOf: '2026-12-08', labelOf: (id) => ({ semis: '반도체', appSoftware: '그 밖 응용 소프트웨어', security: '사이버보안', market: '전체' }[id] || id),
+      windows: [{ id: 'd1', state: 'none', cells: cells([['semis', -0.18], ['appSoftware', 4.98], ['security', 4.86], ['market', -0.04]]), rel: { semis: -0.14, appSoftware: 5.02, security: 4.9 } }] };
+    const inside = tr.themeFlowSaid(band, { causeOf: () => '마이크론 AI 칩 자금 조달·자본' });
+    ok(/^12\/8 그 밖 응용 소프트웨어가 가장 크게 올랐습니다\(\+5\.0%\)\. 사이버보안도 \+4\.9%로 뒤를 이었고, 가장 약한 반도체도 -0\.2%로 테마 종목 전체와 차이가 작았습니다\./.test(inside.text)
+      && !/돈이 빠|갔습니다|마이크론/.test(inside.text), 'v60.95 a weakest group inside the line is no outflow and has no cause', inside.text);
+    const notTo = tr.themeFlowSaid({ ...read, windows: [{ ...read.windows[0], rel: { semis: -1.9, saas: 1.2 } }] });
+    ok(/^12\/2 반도체에서 돈이 빠졌습니다\(-2\.1%\)\./.test(notTo.text) && !/갔습니다/.test(notTo.text), 'v60.95 money "went" only to a group ahead past the line', notTo.text);
     // Every tail ends on what to check next (C5), also when five and twenty sessions say nothing.
     const quiet = tr.themeFlowSaid({ ...read, windows: read.windows.filter((win) => win.id === 'd1') });
     ok(/다음 확인할 것입니다\.$/.test(quiet.text), 'v60.86 the 요약 head without a longer-window tail still says what to check next', quiet.text);

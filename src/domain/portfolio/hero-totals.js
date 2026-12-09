@@ -68,8 +68,8 @@ export function heroBasisText(basis = []) {
 
 /**
  * 오늘 변화 (DESIGN §4 포트폴리오): each priced holding's day P&L in its own unit and its contribution to the book's day
- * move, in percentage points of the book before the move. Null unless every moving row shares one unit (a book that
- * mixes units waits for the base currency; a converted row carries an FX move this does not split). Pure.
+ * move, in percentage points of the book before the move, read in one unit (a book that mixes units is read on one of
+ * them, the rest in `left`; a converted row carries an FX move this does not split). Null without a moving row. Pure.
  * @returns {{ unit: string, pnl: number, pct: number, rows: Array<{ symbol: string, pct: number, pnl: number, points: number }>,
  *   top: object, left: string[] }|null}
  */
@@ -88,12 +88,22 @@ export function portfolioDayMoves(surface) {
     moved.push({ symbol, unit, pct, pnl: row.value - row.value / (1 + pct / 100), before: row.value / (1 + pct / 100) });
   }
   const units = new Set(moved.map((row) => row.unit));
-  if (units.size !== 1) return null;
+  if (!units.size) return null;
+  // A book that mixes units is read on one of them (its rows add up only in one unit): the declared base currency when it
+  // moved, else the unit with the most moving holdings, dollars first on a tie. The other unit's holdings are `left`, so
+  // the head says what it covers (portfolio.js scope). A mixed book had no head at all (12/8, US and Korean holdings).
+  if (units.size > 1) {
+    const count = (unit) => moved.filter((row) => row.unit === unit).length;
+    const base = surface?.declaredBaseCurrency;
+    const unit = units.has(base) ? base : [...units].sort((a, b) => count(b) - count(a) || (b === 'USD') - (a === 'USD'))[0];
+    for (const row of moved.filter((item) => item.unit !== unit)) left.push(row.symbol);
+    moved.splice(0, moved.length, ...moved.filter((row) => row.unit === unit));
+  }
   const before = moved.reduce((sum, row) => sum + row.before, 0);
   if (!(before > 0)) return null;
   const pnl = moved.reduce((sum, row) => sum + row.pnl, 0);
   const rows = moved.map(({ symbol, pct, pnl: own }) => Object.freeze({ symbol, pct, pnl: own, points: (own / before) * 100 }))
     .sort((a, b) => b.points - a.points);
   const top = rows.reduce((best, row) => (Math.abs(row.points) > Math.abs(best.points) ? row : best), rows[0]);
-  return { unit: [...units][0], pnl, pct: (pnl / before) * 100, rows, top, left };
+  return { unit: moved[0].unit, pnl, pct: (pnl / before) * 100, rows, top, left };
 }

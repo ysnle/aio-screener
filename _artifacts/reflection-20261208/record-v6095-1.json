@@ -1,0 +1,34 @@
+{
+  "version": "v60.95",
+  "date": "2026-12-08",
+  "r": null,
+  "qa_section": "v60.95 감시 기한·판정 로직 대조·라이브 화면 문장",
+  "note": "갱신 멈춤을 6시간 뒤에야 잡던 감시",
+  "p": {
+    "title": "감시가 갱신 멈춤을 6시간 뒤에야 잡고, 멈춘 실행 때문에 건너뛴 슬롯은 통과로 봄",
+    "symptom": "12/7 미국장 마감이 6시간 늦게 반영됐는데 감시는 데이터 나이 360분을 넘긴 12/8 09:35 UTC에야 실패했다. 스케줄러가 workflow-active로 17시간 건너뛰는 동안 dispatch 관측 검사는 통과였다.",
+    "root_cause": "신선도 기한 360분은 갱신이 4~6시간 간격이던 때의 값이었다(지금은 30분, 커밋 간격 95%가 60분 이내). 마감한 세션이 원장에 있는지 보는 검사가 없었고, workflow-active는 데이터 나이와 무관하게 정상으로 셌다.",
+    "fix": "기한을 150분으로 줄이고(채널 파일은 360분 유지), published-completeness에 미국·한국 최신 마감 세션이 150분 뒤에도 원장에 없으면 실패하는 검사를, 외부 감시에 workflow-active인데 데이터가 90분 넘게 낡으면 실패하는 검사를 넣었다.",
+    "violated_rule": "C4",
+    "prevention": "ci-day-cause-check의 ledgerAt 단언 4건, ci-data-pipeline-contract-check의 150분 단언.",
+    "verification": "node scripts/ci-day-cause-check.mjs && node scripts/ci-data-pipeline-contract-check.mjs",
+    "files": [
+      "scripts/lib/published-completeness.mjs",
+      "scripts/ci-external-pipeline-check.mjs",
+      ".github/workflows/data-watchdog.yml",
+      "scripts/ci-data-pipeline-contract-check.mjs",
+      "scripts/ci-day-cause-check.mjs"
+    ]
+  },
+  "qa": [
+    {
+      "id": "QA-WATCHDOG-150MIN-FALSE-ALARM-01",
+      "text": "150분 기한과 마감 반영 검사가 주말·휴장·정상 지연에서 오경보를 내지 않는지 일주일 실행 기록으로 확인한다.",
+      "verify_by": "gh run list --workflow data-watchdog.yml 7일 결과",
+      "done": false
+    }
+  ],
+  "changelog": [
+    "**감시 기한 ({P}):** 갱신이 멈추면 6시간이 아니라 2시간 반 안에 잡고, 장이 마감했는데 원장이 이전 세션이면 실패로 잡는다."
+  ]
+}

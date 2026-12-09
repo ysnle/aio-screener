@@ -26,6 +26,11 @@ export default async function run({ root, load, fail }) {
   check(drawdownKind({ demand: priceOnly, chain: chain('tighter', 'easier') }).kind === 'funding', 'orders holding while credit tightens is a funding- and discount-rate-led fall');
   check(drawdownKind({ demand: priceOnly, chain: chain('flat', 'easier') }).kind === 'price', 'orders holding with no funding link tightening is a fall in price only');
   check(drawdownKind({ demand: priceOnly, chain: chain(null, null) }).judged.length === 0, 'a link without a rule-decided state (researched rows only) is not judged');
+  // v60.95 12/8: half the layers down (median -0.2%) is no "같은 방향" — orders up, prices split.
+  const months = [-16.3, -6.7, -6.7, -3.8, -3.7, -1.2, -1.1, -0.7, 0.3, 0.3, 0.4, 2.1, 3.2, 4, 4, 8.4];
+  const split = aiDemandRead({ flow: { groups: months.map((ret1m, i) => ({ name: `g${i}`, ret1m })), down1m: 8 }, tw: tw(62.3), capex: capex(93.5), session: SESSION });
+  check(split.side === 'split' && drawdownKind({ demand: split, chain: chain('flat', 'flat') }).kind === 'split', 'v60.95 8 of 16 layers down with orders up is split, not together', split.side);
+  check(aiDemandRead({ flow: { groups: months.map((m, i) => ({ name: `g${i}`, ret1m: i < 5 ? m : Math.abs(m) + 1 })), down1m: 5 }, tw: tw(62.3), capex: capex(93.5) }).side === 'together', 'v60.95 a third or fewer layers down with a rising median is together');
   const turned = aiDemandRead({ flow: flow(4), tw: tw(-3), capex: capex(20), session: SESSION });
   check(['tighter', 'flat', null].every((state) => drawdownKind({ demand: turned, chain: chain(state, state) }).kind === 'demand'), 'a falling order figure is a demand-led fall whatever the funding says');
 

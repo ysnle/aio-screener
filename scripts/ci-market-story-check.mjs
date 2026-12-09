@@ -231,8 +231,8 @@ await runSections('market-story', [
   const line = (opening) => opening.lines.find((item) => item.id === 'diagnosis');
   check('v60.50 the diagnosis line: the state word as its label, one reason, the spread (its speed only when fast) and one flip condition', () => {
     assert.equal(line(fast).label, '쏠림 되돌림', 'v60.50 diagnosis-words');
-    assert.match(line(fast).said.text, /^나스닥 100이 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 352bp, 5거래일\([\d/ →]+\) \+32bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
-    assert.match(line(calm).said.text, /^나스닥 100이 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 322bp\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
+    assert.match(line(fast).said.text, /^나스닥 100이 고점 대비로 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 352bp, 5거래일\([\d/ →]+\) \+32bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
+    assert.match(line(calm).said.text, /^나스닥 100이 고점 대비로 동일가중보다 [\d.]+%p 더 내렸고 신용 스프레드는 322bp\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 diagnosis-words');
     assert.equal(line(stress).label, '금융 불안형', 'v60.50 diagnosis-words');
     assert.match(line(stress).said.text, /^신용 스프레드가 490bp로 금융 불안 기준\(450bp\) 위, 5거래일\([\d/ →]+\) \+30bp로 빠르게 확대 중\. 450bp 아래로 돌아오면 다시 판단\.$/, 'v60.50 diagnosis-words');
     assert.equal(line(recession).label, '침체형', 'v60.50 diagnosis-words');
@@ -678,6 +678,19 @@ await runSections('market-story', [
     assert.equal(crypto.met, null, 'v60.85 rebound quality: a 24-hour market with no newer print is 자료 없음');
     assert.equal(crypto.said.text, '비트코인 자료 없음 — 비트코인 58,000(11/20) → 61,000(11/23), 11/24 값 없음', 'v60.85 rebound quality: the row names the day without a value');
   });
+  check('v60.95 rebound quality: a close already under the low stays 미확인 while the day in progress carries it forward', () => {
+    const { history, macroHistory, opening } = crossMarket({ ends: { ...CONFIRMING, btc: [58000, 47000] } });
+    const later = { date: '2026-11-24', btc: 47000, fieldMeta: { btc: { observationRelation: 'carried-forward', carriedFrom: NOW } } };
+    const crypto = reboundQualityOf(opening.rebound, { history: [...history, later], macroHistory, through: NOW }).checks.find((row) => row.id === 'crypto');
+    assert.equal(crypto.met, false, 'v60.95 only a 확인 from the older close is withheld');
+    assert.equal(crypto.said.text, '비트코인 미확인 — 비트코인 58,000(11/20) → 47,000(11/23), 11/24 값 없음', 'v60.95 the row still names the day without a value');
+  });
+  check('v60.95 the next check of the rate path names a rate decision that comes before the inflation release', async () => {
+    const { nextInflationRelease } = await import('../src/domain/market/story/cross-market.js');
+    const cpi = { id: 'us-cpi', name: 'CPI (소비자물가)', date: '2026-12-10' };
+    assert.equal(nextInflationRelease([{ id: 'us-fed-rate', name: 'FOMC 회의', date: '2026-12-09' }, cpi], '2026-12-07').said.text, '다음 물가 발표 12/10 CPI (소비자물가), 그 전에 12/9 FOMC 금리 결정(한국 시간 12/10 새벽)');
+    assert.equal(nextInflationRelease([{ id: 'us-fed-rate', name: 'FOMC 회의', date: '2026-12-16' }, cpi], '2026-12-07').said.text, '다음 물가 발표 12/10 CPI (소비자물가)', 'v60.95 a decision after the release is not this fork');
+  });
   check('v60.53 rebound quality: one of four confirms — 확인 부족, not 지수만 반등, and no short-covering note', () => {
     const { opening } = crossMarket({ ends: { dxy: [103, 104], vix: [35.89, 27], vix3m: [30.94, 26], breadth50: [43, 53], rsp: [186, 190] }, hy: [3.5, 3.76] });
     const q = qualityOf(opening);
@@ -741,7 +754,7 @@ await runSections('market-story', [
     assert.equal(said(opening, 'lede').text, '반도체(SOX)는 고점에서 43% 내린 약세장이고 나스닥 100은 약세장 문턱입니다. 시장 전체는 조정에 그쳐, 쏠림이 되돌려지는 하락입니다.', 'v60.50 crash-11-20');
     assert.equal(opening.diagnosis.state, 'unwind', 'v60.50 crash-11-20');
     // The credit figure is whatever the published series holds for that close (it arrives a session late and is not pinned here).
-    assert.match(said(opening, 'diagnosis').text, /^나스닥 100이 동일가중보다 12\.7%p 더 내렸고 신용 스프레드는 \d+bp(?:.\d+\/\d+.)?, 5거래일\([\d/ →]+\) \+\d+bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 crash-11-20');
+    assert.match(said(opening, 'diagnosis').text, /^나스닥 100이 고점 대비로 동일가중보다 12\.7%p 더 내렸고 신용 스프레드는 \d+bp(?:.\d+\/\d+.)?, 5거래일\([\d/ →]+\) \+\d+bp로 빠르게 확대 중\. 450bp를 넘으면 금융 불안형\.$/, 'v60.50 crash-11-20');
     assert.equal(opening.rebound, null, 'v60.51 crash-11-20: no rebound read on the crash close');
     assert.deepEqual(opening.lines.map((line) => line.id), ['session', 'lede', 'diagnosis', 'records'], 'v60.51 crash-11-20: the 11/20 face keeps its three lines');
     assert.deepEqual(opening.bars.bars.map((bar) => `${bar.label} ${bar.valueText}`), ['반도체(SOX) -42.5%', '나스닥 100 -19.8%', 'S&P 500 -11.6%', '다우 -11.4%', '동일가중 -7.1%'], 'v60.50 crash-11-20');
@@ -772,6 +785,16 @@ await runSections('market-story', [
   const briefs = { briefs: [{ symbol: 'DELL', nameKo: '델테크놀로지스', kind: 'earnings', eventDate: '2026-11-24', figures: [{ label: 'EPS' }, { label: '비GAAP EPS', metric: 'eps_diluted', value: '$2.10', estimate: { surprisePct: 40.1, value: 1.5, providerActual: 2.1015 } }] }] };
   const build = (history, more = {}) => buildMarketOpening({ history, macroHistory: credit(3.2), ...more });
   const gave = build(day2, { day: ledger('2026-11-24'), afterHours: prints('2026-11-24'), briefs, regularMoves: { DELL: -11.8 } });
+  check('v60.95 a broad session right after one the leaders carried says the move spread', () => {
+    // 11/24 is the leaders' fall above (-2.0% against +0.5%); 11/25 falls together (-1.6% against -0.9%).
+    const day3 = after(day2, '2026-11-25', { sox: 0.96, ndx: 0.984, spx: 0.99, rsp: 0.991, dow: 0.993 });
+    const spread = build(day3);
+    assert.equal(spread.session?.shape?.text, '직전 세션에는 주도주가 더 내렸는데, 이번에는 시장 전체가 함께 내렸습니다.', 'v60.95 the fall spread from the leaders');
+    assert.equal(spread.session?.shapeKey, 'broad-down', 'v60.95 the shape key is unchanged');
+    // A second broad session in a row is the plain sentence again.
+    const day4 = after(day3, '2026-11-27', { sox: 0.97, ndx: 0.985, spx: 0.988, rsp: 0.99, dow: 0.99 });
+    assert.equal(build(day4).session?.shape?.text, '시장 전체가 함께 내렸습니다.', 'v60.95 broad after broad');
+  });
   check('v60.55 the session leads: its moves, what the signs say together, and the share of the rebound given back', () => {
     assert.deepEqual(gave.lines.map((line) => line.id).slice(0, 5), ['session', 'gathered', 'split', 'after-hours', 'lede'], 'v60.55 session-read');
     assert.equal(said(gave, 'session').text, '11/24 반도체(SOX) -8.0%, 나스닥 100 -2.0%, S&P 500 -0.5%, 동일가중 +0.5%. 하락이 주도주에 몰린 날입니다. 11/20 저점 뒤 오른 폭 가운데 반도체(SOX) +14.0% 중 65%, 나스닥 100 +6.9% 중 31%를 되돌렸습니다.', 'v60.55 session-read');
@@ -1144,7 +1167,8 @@ await runSections('market-story', [
     assert.match(lead.said.text, /^\d+\/\d+ 10년 금리가 하루 \+13bp, 평소의 2\.3배 움직였습니다\. 20거래일로는 부담 구간입니다\.$/, 'v60.86 screen-tie fxbond 12/1 text: two figures, the 20-session read in words');
     const usual = screenTieOf('fxbond', { opening: openingOf(-0.6, 0.4), ...burden, day: tnxDay(3, 0.5) });
     assert.equal(usual.key, 'flat:burden', 'v60.85 screen-tie fxbond 12/2: an ordinary day leaves the 20-session read first');
-    assert.match(usual.said.text, /^\d+\/\d+까지 10년 금리는 20거래일 [+-]\d+bp로, 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다\.$/, 'v60.86 screen-tie fxbond 12/2: the quiet read names its close, not the level the curve prints');
+    // The head is the conclusion (HEAD_MAX_CHARS); the close and the 20-session change are the sentence after it.
+    assert.match(usual.said.text, /^10년 금리가 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다\. \d+\/\d+까지 20거래일 [+-]\d+bp로 부담이 이어집니다\.$/, 'v60.86 screen-tie fxbond 12/2: the quiet read names its close, not the level the curve prints');
     assert.equal(screenTieOf('fxbond', { opening: openingOf(-0.6, 0.4), ...burden, day: tnxDay(13, 2.3, SESSIONS.at(-2)) }).key, 'flat:burden', 'v60.85 screen-tie fxbond: a day fact of another session does not lead');
     assert.equal(screenTieOf('breadth', { opening: openingOf(-0.6, 0.4), ...INPUTS.breadth('neutral') }), null, 'v60.85 screen-tie: only 금리와 환율 keeps a sentence on a quiet session');
   });
@@ -1155,6 +1179,15 @@ await runSections('market-story', [
         assert.deepEqual(unclaimedFigures(said), [], `v60.56 screen-tie: ${screen} ${state}: ${said.text}`);
         assert.ok(said.text.length <= 70, `v60.56 screen-tie: ${screen} ${state} length ${said.text.length}: ${said.text}`);
         assert.doesNotMatch(said.text, /뜻합니다|읽습니다|자리/, `v60.56 screen-tie: ${screen} no lecture: ${said.text}`);
+      }
+      // The three screens whose tie is the view's head: every key's first sentence fits HEAD_MAX_CHARS at the widest
+      // figures (%p on the face, two-digit dates, 100%, two-digit counts).
+      if (['breadth', 'sentiment', 'fxbond'].includes(screen)) {
+        const WIDE = { a: '100%', b: '100%', n: '12개', f: '12개', g: '12개', d: '+0.29%p', r: '+0.14%p', 'd.date': '12/10', 'r.date': '12/10', x: '12.3배' };
+        for (const [key, text] of Object.entries(SCREEN_TIE_WORDS[screen])) {
+          const head = text.replace(/\{([\w.]+)\}/g, (_, slot) => WIDE[slot] ?? slot).match(/^.*?[.!?](?=\s|$)/)?.[0] || text;
+          assert.ok(head.length <= 45, `v60.95 screen-tie: ${screen} ${key} head runs ${head.length} > 45: ${head}`);
+        }
       }
       const ends = Object.values(SCREEN_TIE_WORDS[screen]).map((text) => text.trim().split(/\s+/).at(-1));
       for (const end of new Set(ends)) assert.ok(ends.filter((item) => item === end).length <= 2, `v60.56 screen-tie: ${screen} ends "${end}" more than twice`);
@@ -1209,7 +1242,7 @@ await runSections('market-story', [
       else assert.doesNotMatch(tie.said.text, /몰렸|쏠렸/, `v60.85 screen-tie: a broad ${shape} day: ${tie.said.text}`);
     }
     const dec1 = screenTieOf('breadth', { opening: openingOf(1.3, -0.3), regime: regimeOf([{ id: 'breadth', state: 'favorable' }]), history: tnxHistory(4, 4).map((row) => ({ ...row, breadth50: 63.5, advanceRatio: 0.3808 })) });
-    assert.equal(dec1?.said.text, '50일선 위 종목은 64%로 많지만 그날 오른 종목은 38%라, 상승이 일부에 몰렸습니다.', 'v60.85 screen-tie: the 12/1 breadth sentence');
+    assert.equal(dec1?.said.text, '상승이 일부 종목에 몰렸습니다(오른 종목 38%). 50일선 위 종목은 64%로 많습니다.', 'v60.85 screen-tie: the 12/1 breadth sentence');
   });
   report('screen-tie');
 }, 'code'],
@@ -1249,7 +1282,7 @@ await runSections('market-story', [
     assert.deepEqual(pending.lines.map((line) => line.id), ['korea-pending', 'korea-pair'], 'v60.57 korea-link: pending leads');
     // v60.86 (Friday replay): the pending line names the KRX session that first trades on it (a rise here; the fall case
     // and the Nasdaq 100 beside it are scripts/unit-cases/korea-session-read.mjs).
-    assert.equal(lineOf(pending, 'korea-pending').text, '11/20 미국 반도체(SOX) +2.0%는 아직 한국 장에 반영되지 않았습니다. 11/23(월) 한국장 개장이 이 상승을 처음 반영합니다.', 'v60.57 korea-link: the pending line');
+    assert.equal(lineOf(pending, 'korea-pending').text, '11/20 미국 반도체(SOX) +2.0%는 아직 한국 장에 반영되지 않았습니다. 11/23(월) 한국장이 이 상승 뒤 처음 열립니다.', 'v60.57 korea-link: the pending line');
     assert.match(lineOf(pending, 'korea-pair').text, /^11\/19 미국 반도체\(SOX\)는 -3\.0%였습니다\. 뒤이은 11\/20 코스피/, 'v60.57 korea-link: KOSPI 11/20 pairs with US 11/19, not 11/20');
     assert.deepEqual(unclaimed(pending), [], 'v60.57 korea-link: every figure printed from a claim');
     assert.equal(koreaSessionLink({ history: linkHistory().map(({ kospi, ...row }) => row) }), null, 'v60.57 korea-link: no KOSPI, no link');

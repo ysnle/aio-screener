@@ -124,6 +124,23 @@ export function koreaRunSaid(history = []) {
   return said.text ? { said, date: last.date, run, level: since ? level : null } : null;
 }
 
+// The size words of the head, by tier: 0 소폭, 1 none, 2 크게.
+const KOREA_SIZE_WORDS = Object.freeze(['소폭 ', '', '크게 ']);
+/**
+ * The size tier of one KRX index session. A move inside RULES.sessionRead.movePct is 소폭 — the line inside which the US
+ * session read calls the index day "뚜렷한 방향 없이 … 1% 안에서 움직인 날" — and a move at or past it never is. Past the
+ * line, the move against the index's own recent sessions on the day ledger's tiers (move-size.js): lead or major is 크게
+ * (12/4 -5.0% on a 3.2% sd), else no word (12/9 -1.27% on a 3.2% sd); without a measurable sd the fixed big-move line decides.
+ */
+export function koreaSizeTier(series, move) {
+  const size = Math.abs(move);
+  if (size < RULES.sessionRead.movePct) return 0;
+  const sd = spanStepSd(series, 1);
+  const rank = sd ? materialityRank(size / sd * RULES.moveMateriality.pointsPerSd) : null;
+  if (rank) return rank === 'lead' || rank === 'major' ? 2 : 1;
+  return size >= KOREA_BIG_MOVE_PCT ? 2 : 1;
+}
+
 /**
  * The 한국 view's head on a session with no run or level to tell (12/4: -5.0% after five days up): the session in plain
  * words — which way the KOSPI went, with KOSDAQ beside it and which of the two moved more — in one sentence without a
@@ -138,19 +155,22 @@ export function koreaQuietSaid(history = []) {
   const kq = kqLast >= 0 && kosdaq[kqLast].date === ks.date ? moveAt(kosdaq, kqLast, 'KR') : null;
   const sign = (move) => Math.sign(Number(move.toFixed(1)));
   const way = (move) => (sign(move) > 0 ? '올랐' : sign(move) < 0 ? '내렸' : '보합이었');
-  // The size word is the move against the KOSPI's own recent sessions on the day ledger's tiers (move-size.js): a lead or
-  // major move is 크게 (12/4 -5.0% on a 3.2% sd is major, the ledger's own rank), a context one 소폭; without a
-  // measurable sd the fixed big-move line decides.
-  const sd = spanStepSd(kospi, 1);
-  const rank = sd ? materialityRank(Math.abs(ks.move) / sd * RULES.moveMateriality.pointsPerSd) : null;
-  const size = !sign(ks.move) ? '' : rank ? (rank === 'lead' || rank === 'major' ? '크게 ' : rank === 'context' ? '소폭 ' : '') : Math.abs(ks.move) >= KOREA_BIG_MOVE_PCT ? '크게 ' : '';
-  const ksWord = `${size}${way(ks.move)}`;
+  // Each index is sized on one rule (koreaSizeTier) and the smaller move never carries the larger word: 12/9 read
+  // "코스피가 소폭 내렸고, 코스닥도 내렸습니다" for -1.27% and -0.67%.
+  let ksTier = koreaSizeTier(kospi, ks.move);
+  let kqTier = kq && Number.isFinite(kq.move) ? koreaSizeTier(kosdaq, kq.move) : 1;
+  if (kq && Number.isFinite(kq.move)) {
+    if (Math.abs(kq.move) <= Math.abs(ks.move)) kqTier = Math.min(kqTier, ksTier);
+    else ksTier = Math.min(ksTier, kqTier);
+  }
+  const sized = (move, tier) => `${sign(move) ? KOREA_SIZE_WORDS[tier] : ''}${way(move)}`;
+  const ksWord = sized(ks.move, ksTier);
   const d = shortDate(ks.date);
   let text;
   if (!kq || !Number.isFinite(kq.move)) text = `${d} 코스피가 ${ksWord}습니다.`;
   // A comparative takes 은 ("코스닥은 더 크게"); 도 only when the two moved alike (12/4 read "코스닥도 더 크게").
-  else if (sign(kq.move) === sign(ks.move) && sign(ks.move) !== 0) text = Math.abs(kq.move) > Math.abs(ks.move) ? `${d} 코스피가 ${ksWord}고, 코스닥은 더 크게 ${way(kq.move)}습니다.` : `${d} 코스피가 ${ksWord}고, 코스닥도 ${way(kq.move)}습니다.`;
-  else text = `${d} 코스피는 ${ksWord}고, 코스닥은 ${way(kq.move)}습니다.`;
+  else if (sign(kq.move) === sign(ks.move) && sign(ks.move) !== 0) text = Math.abs(kq.move) > Math.abs(ks.move) ? `${d} 코스피가 ${ksWord}고, 코스닥은 더 크게 ${way(kq.move)}습니다.` : `${d} 코스피가 ${ksWord}고, 코스닥도 ${sized(kq.move, kqTier)}습니다.`;
+  else text = `${d} 코스피는 ${ksWord}고, 코스닥은 ${sized(kq.move, kqTier)}습니다.`;
   return { said: say(text), date: ks.date };
 }
 

@@ -285,9 +285,10 @@ export function ladderSaid(ladder) {
   if (!row?.cells?.length) return '';
   const lines = (over) => row.cells.filter((cell) => cell.over === over).map((cell) => `${cell.n}일선`).join('·');
   const above = lines(true), below = lines(false);
-  const streak = Number.isFinite(row.streak) && row.streak > 0 ? say('{k}일 연속 올랐', { k: String(row.streak) }).text : '';
-  const held = above ? `${above} 위에서 ${streak ? `${streak}고` : '버티고 있고'}` : streak ? `${streak}지만 이동평균선은 모두 아래이고` : '';
-  if (!held) return '';
+  const streak = !(Number.isFinite(row.streak) && row.streak > 0) ? '' : row.streak === 1 ? '하루 올랐' : say('{k}일 연속 올랐', { k: String(row.streak) }).text;
+  // No line above: one clause names the lines once (12/8 read "이동평균선은 모두 아래이고, 20일선·50일선·200일선은 아직 아래입니다").
+  if (!above) return streak ? `${withTopicParticle(row.label)} ${streak}지만 ${below} 모두 아래입니다.` : '';
+  const held = `${above} 위에서 ${streak ? `${streak}고` : '버티고 있고'}`;
   return `${withTopicParticle(row.label)} ${held}, ${below ? `${withTopicParticle(below)} 아직 아래입니다.` : '확인한 선 모두 위입니다.'}`;
 }
 

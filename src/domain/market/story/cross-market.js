@@ -25,6 +25,7 @@ import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, POLICY_L
 const X = RULES.crossMarket;
 // The releases that move the rate path through prices (the week-ahead list's words read the same ids).
 const INFLATION_RELEASE = /\b(?:cpi|pce)\b/;
+const RATE_DECISION = /\b(?:fed-rate|fomc)\b/;
 
 const figure = (subject, measure, asOf, value, unit, label, digits) => claim({ subject, measure, asOf,
   figures: [{ value, unit, basis: measure, label, ...(Number.isInteger(digits) ? { digits } : {}) }] });
@@ -126,7 +127,17 @@ export function policyPathOf(macroHistory, asOf) {
 export function nextInflationRelease(events, asOf) {
   const next = (Array.isArray(events) ? events : []).filter((event) => event?.date && event.name && INFLATION_RELEASE.test(String(event.id)) && event.date > asOf)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
-  return next ? { id: next.id, date: next.date, said: say('다음 물가 발표 {d} {name}', { d: shortDate(next.date), name: next.name }) } : null;
+  if (!next) return null;
+  // A rate decision that comes before that release is the earlier fork of the same path. The week of 12/7 the read named
+  // the 12/10 CPI and never the 12/9 decision, with a rise priced in. The decision is at 14:00 New York time: the next
+  // morning in Korea.
+  const decision = events.filter((event) => event?.date && RATE_DECISION.test(String(event.id)) && event.date > asOf && event.date <= next.date)
+    .sort((x, y) => x.date.localeCompare(y.date))[0] || null;
+  const release = say('다음 물가 발표 {d} {name}', { d: shortDate(next.date), name: next.name });
+  if (!decision) return { id: next.id, date: next.date, said: release };
+  const morning = new Date(Date.parse(`${decision.date}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  return { id: next.id, date: next.date, decision: decision.date,
+    said: sayJoin([release, say('그 전에 {d} FOMC 금리 결정(한국 시간 {k} 새벽)', { d: shortDate(decision.date), k: shortDate(morning) })], ', ') };
 }
 
 /**

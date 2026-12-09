@@ -44,7 +44,7 @@ export const AI_BLOCK_NAME = 'AI 읽기';
 
 // A report's metric as the producer labels it ("희석 EPS, 비GAAP") → the face name: plain words first, the basis in brackets.
 const METRIC_FACE = Object.freeze([
-  [/^(?:희석\s?EPS,\s?비\s?GAAP|비\s?GAAP\s?희석\s?EPS|조정\s?EPS|희석\s?EPS,\s?조정)$/i, '주당순이익(일회성 항목 제외)'],
+  [/^(?:희석\s?EPS,\s?(?:비\s?|non-?)GAAP|(?:비\s?|non-?)GAAP\s?(?:희석\s?)?EPS|조정\s?EPS|희석\s?EPS,\s?조정)$/i, '주당순이익(일회성 항목 제외)'],
   [/^(?:희석\s?EPS,\s?GAAP|GAAP\s?희석\s?EPS)$/i, '주당순이익(회계 기준)'],
   [/^희석\s?EPS$/i, '주당순이익'],
   [/^고객 유지·확장$/, '기존 고객 매출 유지율(100% 넘으면 증액)'],
@@ -55,7 +55,10 @@ const METRIC_FACE = Object.freeze([
 export function metricFaceName(label) {
   const text = String(label ?? '').trim();
   const hit = METRIC_FACE.find(([re]) => re.test(text));
-  return hit ? hit[1] : label;
+  if (hit) return hit[1];
+  // Any other adjusted metric ("non-GAAP 영업이익률", "비GAAP 영업이익"): the metric, then the basis in plain words.
+  const adjusted = text.match(/^(?:non-?GAAP|비\s?GAAP)\s+(.+)$/i);
+  return adjusted ? `${adjusted[1]}(일회성 항목 제외)` : label;
 }
 
 const INDEX_WORDS = '반도체|필라델피아 반도체 지수|S&P ?500|나스닥 ?100|나스닥|다우|러셀 ?2000|동일가중';

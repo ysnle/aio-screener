@@ -37,7 +37,17 @@ function shapeOf(ndx, rsp, advanceRatio, sox = null, semisPending = false) {
   const side = lead < 0 ? 'down' : 'up';
   if (sessionParticipation(shape, advanceRatio) === 'narrow') return { key: `narrow-${side}`, said: say(`${lead < 0 ? '하락' : '상승'}이 주도주에 몰린 날입니다.`) };
   if (shape.startsWith('leaders-more-')) return { key: shape, said: say(lead < 0 ? '주도주가 시장 전체보다 더 내렸습니다.' : '주도주가 시장 전체보다 더 올랐습니다.') };
+  // A broad session right after one the leaders carried: the move spread, which is the thing a reader of the day before
+  // was told to watch for (12/4 leaders -2.6% against the equal weight -0.1%, 12/7 -1.6% against -0.9%).
+  if (previousShape(ndx, rsp)?.startsWith(`leaders-`) && previousShape(ndx, rsp).endsWith(side)) {
+    return { key: shape, said: say(lead < 0 ? '직전 세션에는 주도주가 더 내렸는데, 이번에는 시장 전체가 함께 내렸습니다.' : '직전 세션에는 주도주가 더 올랐는데, 이번에는 시장 전체가 함께 올랐습니다.') };
+  }
   return { key: shape, said: say(lead < 0 ? '시장 전체가 함께 내렸습니다.' : '시장 전체가 함께 올랐습니다.') };
+}
+// The shape of the session before, by the same rule: its one-session moves come out of the 1- and 2-session moves.
+function previousShape(ndx, rsp) {
+  const prior = (row) => { const one = row?.moves?.[1], two = row?.moves?.[2]; return Number.isFinite(one) && Number.isFinite(two) ? ((1 + two / 100) / (1 + one / 100) - 1) * 100 : null; };
+  return sessionShape(prior(ndx), prior(rsp));
 }
 const shapeSaid = (...args) => shapeOf(...args).said;
 
