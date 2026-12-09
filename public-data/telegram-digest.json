@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-09T21:25:56.043Z",
-  "attemptedAt": "2026-12-09T21:25:56.043Z",
-  "lastSuccessfulAt": "2026-12-09T21:25:56.043Z",
+  "generatedAt": "2026-12-09T21:54:33.165Z",
+  "attemptedAt": "2026-12-09T21:54:33.165Z",
+  "lastSuccessfulAt": "2026-12-09T21:54:33.165Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-25T21:25:52.651Z",
-  "until": "2026-12-09T21:25:52.651Z",
+  "since": "2026-11-25T21:54:28.720Z",
+  "until": "2026-12-09T21:54:28.720Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -85,26 +85,26 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1058,
+      "count": 1055,
       "freshCount": 40,
-      "eligibleTextCount": 1031,
+      "eligibleTextCount": 1029,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71343
+      "lastPostId": 71352
     },
     {
       "channel": "bornlupin",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 226,
+      "count": 228,
       "freshCount": 39,
-      "eligibleTextCount": 225,
+      "eligibleTextCount": 227,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21513
+      "lastPostId": 21515
     },
     {
       "channel": "HANAchina",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2119,
-  "retainedItemCount": 415,
+  "count": 2118,
+  "retainedItemCount": 406,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2119,
+    "observedCount": 2118,
     "eligibleTextCount": 2089,
-    "mediaOnlyCount": 30,
-    "mediaAttachedCount": 802,
-    "photoPostCount": 716,
+    "mediaOnlyCount": 29,
+    "mediaAttachedCount": 800,
+    "photoPostCount": 717,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
-    "highSignalCount": 438,
-    "broadSignalCount": 943,
+    "highSignalCount": 439,
+    "broadSignalCount": 949,
     "selectedRawCount": 370,
     "selectedEligibleCount": 370,
     "selectedRawCoveragePct": 17.7,
@@ -160,18 +160,18 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 804,
-    "earnings": 234,
-    "semi": 625,
-    "macro": 351,
+    "macro": 356,
+    "geo": 218,
+    "semi": 628,
+    "power": 244,
+    "market-note": 795,
+    "earnings": 235,
+    "healthcare": 79,
     "equity": 103,
-    "healthcare": 78,
     "optical": 23,
-    "power": 243,
     "ai-policy": 166,
-    "geo": 215,
     "kr-market": 96,
-    "media-only": 30,
+    "media-only": 29,
     "credit": 94,
     "flows": 60,
     "insider": 8,
@@ -179,8 +179,8 @@
     "crypto": 3
   },
   "tickerCounts": {
-    "AVGO": 20,
-    "NVDA": 315,
+    "NVDA": 318,
+    "AVGO": 21,
     "ADBE": 11,
     "MU": 40,
     "MSFT": 46,
@@ -278,20 +278,20 @@
     "028260.KS": 1
   },
   "themes": [
-    "Market Notes (804 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단...",
-    "Semiconductors/Memory (625 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 기업용 제미나이 AI 에이전트를 글로벌 출시하며 앤트로픽의 클로드 오퍼스 5.5와 소넷 5.5를 통합하고, 다음 주 오픈AI 모델도 프리뷰 형태로 제공할 예정. 업무별 AI 모델 자동 선택 기능과 전문 AI...",
-    "Macro/Rates (351 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,734.94 (-0.01%) • S&P 500: 7,258.05 (+0.01%) • 나스닥: 24,063.38 (+0.16%) • 러셀 2000: 2,722.04 (+0.20%) • VIX:...",
-    "AI Power/Grid (243 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (234 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
-    "Geopolitics (215 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
+    "Market Notes (795 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단...",
+    "Semiconductors/Memory (628 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 기업용 제미나이 AI 에이전트를 글로벌 출시하며 앤트로픽의 클로드 오퍼스 5.5와 소넷 5.5를 통합하고, 다음 주 오픈AI 모델도 프리뷰 형태로 제공할 예정. 업무별 AI 모델 자동 선택 기능과 전문 AI...",
+    "Macro/Rates (356 posts in 14-day research window): 엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련 최초 속보 철회 · 오전 6시 51분, 10-Q 세부 내용 및 제출 관련 후속 보도 · 엔비디아, 기존...",
+    "AI Power/Grid (244 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (235 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Geopolitics (218 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (166 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
     "Equity/Analyst (103 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 315,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,734.94 (-0.01%) • S&P 500: 7,258.05 (+0.01%) • 나스닥: 24,063.38 (+0.16%) • 러셀 2000: 2,722.04 (+0.20%) • VIX:..."
+      "count": 318,
+      "text": "엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련 최초 속보 철회 · 오전 6시 51분, 10-Q 세부 내용 및 제출 관련 후속 보도 · 엔비디아, 기존..."
     },
     {
       "key": "AMZN",
@@ -335,7 +335,7 @@
     },
     {
       "key": "AVGO",
-      "count": 20,
+      "count": 21,
       "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
@@ -356,8 +356,8 @@
       "topics": [
         "macro"
       ],
-      "count": 351,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,734.94 (-0.01%) • S&P 500: 7,258.05 (+0.01%) • 나스닥: 24,063.38 (+0.16%) • 러셀 2000: 2,722.04 (+0.20%) • VIX:..."
+      "count": 356,
+      "focus": "엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련 최초 속보 철회 · 오전 6시 51분, 10-Q 세부 내용 및 제출 관련 후속 보도 · 엔비디아, 기존..."
     },
     {
       "id": "geo",
@@ -365,7 +365,7 @@
       "topics": [
         "geo"
       ],
-      "count": 215,
+      "count": 218,
       "focus": "골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한..."
     },
     {
@@ -383,7 +383,7 @@
       "topics": [
         "semi"
       ],
-      "count": 625,
+      "count": 628,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 기업용 제미나이 AI 에이전트를 글로벌 출시하며 앤트로픽의 클로드 오퍼스 5.5와 소넷 5.5를 통합하고, 다음 주 오픈AI 모델도 프리뷰 형태로 제공할 예정. 업무별 AI 모델 자동 선택 기능과 전문 AI..."
     },
     {
@@ -401,7 +401,7 @@
       "topics": [
         "power"
       ],
-      "count": 243,
+      "count": 244,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -446,7 +446,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 234,
+      "count": 235,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -455,7 +455,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 78,
+      "count": 79,
       "focus": "52주 신고가 (시총 $1B 이상) 커뮤니케이션 서비스 · Atlanta Braves Holdings · Chunghwa Telecom · Liberty Latin America · Liberty Media · Live Nation Entertainment · Madison Square Garden Sports ·..."
     },
     {
@@ -491,7 +491,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 804,
+      "count": 795,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단..."
     }
   ],
@@ -744,6 +744,31 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/71350",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71350",
+      "datetime": "2026-12-09T21:52:38.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련..."
+    },
     {
       "id": "insidertracking/71333",
       "channel": "insidertracking",
@@ -1284,37 +1309,6 @@
       ]
     },
     {
-      "id": "insidertracking/71164",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71164",
-      "datetime": "2026-12-07T21:21:06.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 제인스트리트로부터 30억 달러의 추가 투자 유치. 주당 60달러에 보통주 700만 주와 선납형 워런트...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "MSFT",
-        "GOOG",
-        "META",
-        "TSM",
-        "ORCL",
-        "005930.KS",
-        "IONQ"
-      ]
-    },
-    {
       "id": "HANAchina/73518",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73518",
@@ -1708,6 +1702,129 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/71350",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71350",
+      "datetime": "2026-12-09T21:52:38.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련..."
+    },
+    {
+      "id": "bornlupin/21515",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21515",
+      "datetime": "2026-12-09T21:44:34.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아( $NVDA), 미국 증권거래위원회(SEC)에 분기보고서(10-Q)를 공식 제출."
+    },
+    {
+      "id": "insidertracking/71348",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71348",
+      "datetime": "2026-12-09T21:35:06.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "semi"
+      ],
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 10-Q 제출완료"
+    },
+    {
+      "id": "insidertracking/71347",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71347",
+      "datetime": "2026-12-09T21:32:59.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "> 연방준비제도(연준)가 미국 역사상 가장 위대한 경제가 될 수 있는 경제를 죽이기 위해 가능한 모든 짓을 다 하고 있다. 금리를 올릴 게 아니라 내려야 하며, 그로 인해 생기는 엄청난 규모의 자금 차액을..."
+    },
+    {
+      "id": "bornlupin/21514",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21514",
+      "datetime": "2026-12-09T21:28:43.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "도널드 J. 트럼프 연준(Fed)은 미국 역사상 가장 위대한 경제가 될 수 있는 우리 경제를 망치기 위해 할 수 있는 모든 일을 하고 있다. 연준은 금리를 인상할 것이 아니라 인하해야 한다. 금리 인하로..."
+    },
+    {
+      "id": "insidertracking/71346",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71346",
+      "datetime": "2026-12-09T21:28:15.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro",
+        "earnings"
+      ],
+      "lead": 2,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "AVGO"
+      ],
+      "summary": "FOMC → 브로드컴 실적 요약으로 만들어드리겠습니다. 잠시만요"
+    },
     {
       "id": "bornlupin/21513",
       "channel": "bornlupin",
@@ -5381,15 +5498,13 @@
       "datetime": "2026-12-07T12:30:04.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "earnings",
         "semi",
-        "flows"
+        "earnings"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월..."
+      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73533",
@@ -7171,72 +7286,6 @@
       ]
     },
     {
-      "id": "insidertracking/71041",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71041",
-      "datetime": "2026-12-05T23:06:11.000Z",
-      "localDateKst": "2026-12-06",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 70,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "최근 암호학 분야의 발전에 관한 앤트로픽과 오픈AI의 공동 성명 발표일: 2026년 12월 5일 최근 몇 달 동안 앤트로픽과 오픈AI의 연구진은 미공개 AI 모델을 테스트하는 과정에서 인터넷을 보호하는 일부...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71040",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71040",
-      "datetime": "2026-12-05T23:03:40.000Z",
-      "localDateKst": "2026-12-06",
-      "tags": [
-        "macro",
-        "kr-market",
-        "japan"
-      ],
-      "score": 76,
-      "hasText": true,
-      "summary": "2026년 12월 5일 주말 거래 현황 주요 지수 및 국제유가 • 나스닥 100: -1.58% • S&P 500: -1.30% • 닛케이 225: -1.07% • 코스피 200: -1.42% • 다우존스:...",
-      "tickers": [
-        "MU"
-      ]
-    },
-    {
-      "id": "insidertracking/71037",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71037",
-      "datetime": "2026-12-05T22:55:48.000Z",
-      "localDateKst": "2026-12-06",
-      "tags": [
-        "geo"
-      ],
-      "score": 60,
-      "hasText": true,
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 6일 트럼프 관련 · 트럼프의 직접적인 신규 발언 없음 미국·이란 외교 · 아라그치 이란 외무장관, 미국이 이란의 요구 조건을 수용하면 외교 협상...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71036",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71036",
-      "datetime": "2026-12-05T22:53:47.000Z",
-      "localDateKst": "2026-12-06",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21439",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21439",
@@ -8371,38 +8420,6 @@
       "summary": "UBS, 블룸에너지(BE) 매수 의견 및 목표주가 $350 유지 2026년 11월 증시 조정으로 대형 AI 하드웨어 기업들과 함께 전력 공급업체들의 주가도 급락했으나, 기업의 펀더멘털이 악화됐다는 뚜렷한...",
       "tickers": [
         "BE"
-      ]
-    },
-    {
-      "id": "bornlupin/21350",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21350",
-      "datetime": "2026-11-30T10:05:10.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "market-note"
-      ],
-      "score": 64,
-      "hasText": true,
-      "summary": "CLSA, 테슬라( $TSLA ) 투자의견 상향: 보유(Hold) → 시장수익률 상회(Outperform), 목표주가를 기존 400달러에서 520달러로 상향 리히터는 투자자들에게 보낸 리서치 노트에서...",
-      "tickers": [
-        "TSLA"
-      ]
-    },
-    {
-      "id": "bornlupin/21349",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21349",
-      "datetime": "2026-11-30T08:32:40.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "semi"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": "SK하이닉스, 美 오하이오 D램 팹 연내 착공 추진 합작아닌 단독 법인 운영 가닥...현실화 땐 韓기업 첫 美 D램 팹 SK하이닉스가 미국 오하이오주에 D램 생산공장(팹)을 연내 착공하기로 내부 계획을...",
-      "tickers": [
-        "000660.KS"
       ]
     }
   ],
@@ -11489,7 +11506,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-09T21:04:48.000Z",
-      "post": "insidertracking/71331"
+      "post": "insidertracking/71331",
+      "posts": [
+        "insidertracking/71331"
+      ]
     },
     {
       "kind": "event",
@@ -11502,7 +11522,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-09T21:06:23.000Z",
-      "post": "insidertracking/71333"
+      "post": "insidertracking/71333",
+      "posts": [
+        "insidertracking/71333"
+      ]
     },
     {
       "kind": "event",
@@ -11515,7 +11538,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-09T21:06:23.000Z",
-      "post": "insidertracking/71333"
+      "post": "insidertracking/71333",
+      "posts": [
+        "insidertracking/71333"
+      ]
     },
     {
       "kind": "event",
@@ -11528,7 +11554,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-09T21:06:23.000Z",
-      "post": "insidertracking/71333"
+      "post": "insidertracking/71333",
+      "posts": [
+        "insidertracking/71333"
+      ]
     },
     {
       "kind": "event",
@@ -11541,7 +11570,10 @@
       "unconfirmed": true,
       "date": "2026-12-10",
       "at": "2026-12-09T21:07:14.000Z",
-      "post": "insidertracking/71334"
+      "post": "insidertracking/71334",
+      "posts": [
+        "insidertracking/71334"
+      ]
     },
     {
       "kind": "event",
@@ -11554,7 +11586,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-09T21:07:14.000Z",
-      "post": "insidertracking/71334"
+      "post": "insidertracking/71334",
+      "posts": [
+        "insidertracking/71334"
+      ]
     },
     {
       "kind": "event",
@@ -11567,7 +11602,49 @@
       "unconfirmed": true,
       "date": "2026-12-10",
       "at": "2026-12-09T21:07:14.000Z",
-      "post": "insidertracking/71334"
+      "post": "insidertracking/71334",
+      "posts": [
+        "insidertracking/71334"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|-|2026-12-10",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-10",
+      "at": "2026-12-09T21:52:38.000Z",
+      "post": "insidertracking/71350"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|Commerce|2026-12-10",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "Commerce",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-10",
+      "at": "2026-12-09T21:52:38.000Z",
+      "post": "insidertracking/71350"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|export|2026-12-10",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-10",
+      "at": "2026-12-09T21:52:38.000Z",
+      "post": "insidertracking/71350"
     },
     {
       "kind": "event",
@@ -14012,55 +14089,6 @@
         "HANAchina/73344",
         "HANAchina/73310",
         "HANAchina/73350"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|-|2026-12-04",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-04",
-      "at": "2026-12-03T22:02:05.000Z",
-      "post": "insidertracking/70905",
-      "posts": [
-        "insidertracking/70905",
-        "HANAchina/73310"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|capital|-|2026-12-04",
-      "ticker": "NVDA",
-      "event": "capital",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-04",
-      "at": "2026-12-03T23:33:37.000Z",
-      "post": "bornlupin/21417",
-      "posts": [
-        "bornlupin/21417"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|CME|regulatory|-|2026-12-04",
-      "ticker": "CME",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-04",
-      "at": "2026-12-03T23:33:37.000Z",
-      "post": "bornlupin/21417",
-      "posts": [
-        "bornlupin/21417"
       ]
     }
   ]
