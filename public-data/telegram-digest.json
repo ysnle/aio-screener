@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-09T05:21:59.459Z",
-  "attemptedAt": "2026-12-09T05:21:59.459Z",
-  "lastSuccessfulAt": "2026-12-09T05:21:59.459Z",
+  "generatedAt": "2026-12-09T05:51:41.211Z",
+  "attemptedAt": "2026-12-09T05:51:41.211Z",
+  "lastSuccessfulAt": "2026-12-09T05:51:41.211Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-25T05:21:54.867Z",
-  "until": "2026-12-09T05:21:54.867Z",
+  "since": "2026-11-25T05:51:38.420Z",
+  "until": "2026-12-09T05:51:38.420Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1050,
-      "freshCount": 37,
-      "eligibleTextCount": 1024,
+      "count": 1049,
+      "freshCount": 19,
+      "eligibleTextCount": 1023,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,11 +108,11 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 832,
-      "freshCount": 30,
+      "freshCount": 13,
       "eligibleTextCount": 830,
       "selectedCount": 128,
       "error": null,
@@ -137,15 +137,15 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2103,
-  "retainedItemCount": 417,
+  "count": 2102,
+  "retainedItemCount": 391,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2103,
-    "eligibleTextCount": 2074,
+    "observedCount": 2102,
+    "eligibleTextCount": 2073,
     "mediaOnlyCount": 29,
     "mediaAttachedCount": 805,
     "photoPostCount": 719,
@@ -156,11 +156,11 @@
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 17.8,
-    "selectedOfObservedPct": 17.5,
+    "selectedOfObservedPct": 17.6,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 796,
+    "market-note": 795,
     "ai-policy": 157,
     "macro": 363,
     "geo": 214,
@@ -279,7 +279,7 @@
     "BMY": 1
   },
   "themes": [
-    "Market Notes (796 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
+    "Market Notes (795 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
     "Semiconductors/Memory (609 posts in 14-day research window): >>NVIDIA 신용등급 강등 가능성 부상… AI 업종의 새로운 위험 요인 (중국언론) •NVIDIA를 둘러싼 논란이 확산되면서 주가는 5거래일 연속 하락, 신용등급 강등 가능성도 새로운 위험 요인으로 부상했음. S&P Global Ratings는 11월 말 NVIDIA의 발행자 신용등급과 선순위 무담보채권...",
     "Macro/Rates (363 posts in 14-day research window): [2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
     "AI Power/Grid (233 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
@@ -421,7 +421,7 @@
         "kr-market"
       ],
       "count": 98,
-      "focus": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트 목표보다 낮은 수준으로, 내년 이후 이익 성장에 대한 ‘불확실성이 확대되고 있다’는 점을 하향 조정의 이유로..."
+      "focus": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트..."
     },
     {
       "id": "equity",
@@ -492,7 +492,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 796,
+      "count": 795,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국..."
     }
   ],
@@ -1989,7 +1989,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -1998,8 +1997,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "[중국 11월 물가: 시장 예상 부합] - 11월 CPI YoY +0.6% (예상 +0.6% / 10월 +0.7%) - 11월 PPI YoY +5.3% (예상 +5.2% / 10월 +5.7%)..."
+      "summary": "[중국 11월 물가: 시장 예상 부합] - 11월 CPI YoY +0.6% (예상 +0.6% / 10월 +0.7%) - 11월 PPI YoY +5.3% (예상 +5.2% / 10월 +5.7%)...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71274",
@@ -2018,10 +2017,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아, 앤트로픽 오버나잇",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아, 앤트로픽 오버나잇"
+      ]
     },
     {
       "id": "insidertracking/71273",
@@ -2030,8 +2029,6 @@
       "datetime": "2026-12-09T01:38:31.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
         "healthcare"
       ],
       "score": 55,
@@ -2042,8 +2039,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 (10:38) 자동차 대체로 양전 조선 대체로 양전 제약·바이오 대체로 양전 IT 서비스 양전 화학 대체로 양전 운송·창고 대체로 양전 음식료·담배 대체로 양전 2차전지 혼조 방산 혼조 기계·장비..."
+      "summary": "국장 히트맵 (10:38) 자동차 대체로 양전 조선 대체로 양전 제약·바이오 대체로 양전 IT 서비스 양전 화학 대체로 양전 운송·창고 대체로 양전 음식료·담배 대체로 양전 2차전지 혼조 방산 혼조 기계·장비...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73651",
@@ -2052,7 +2049,6 @@
       "datetime": "2026-12-09T01:23:11.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro",
         "semi",
         "power"
       ],
@@ -2064,8 +2060,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>대중의 동의 없이는 AI도 넘어설 수 없다? Citadel “유권자가 반도체·전력·자본보다 더 부족한 자원” •Shah는 여론조사를 인용해 미국 국민의 70% 이상이 규제 강화를 요구하고 있으며, 양당..."
+      "summary": ">>대중의 동의 없이는 AI도 넘어설 수 없다? Citadel “유권자가 반도체·전력·자본보다 더 부족한 자원” •Shah는 여론조사를 인용해 미국 국민의 70% 이상이 규제 강화를 요구하고 있으며, 양당...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73648",
@@ -2076,13 +2072,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": ">>Micron, 1,000억 달러 규모 자사주 매입 추진? 시장은 “아무도 믿지 않는다” •Micron이 미국 ‘CHIPS and Science Act’에 따른 자사주 매입 제한에서 수요일 해제....",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": ">>Micron, 1,000억 달러 규모 자사주 매입 추진? 시장은 “아무도 믿지 않는다” •Micron이 미국 ‘CHIPS and Science Act’에 따른 자사주 매입 제한에서 수요일 해제...."
+      ]
     },
     {
       "id": "HANAchina/73647",
@@ -2091,17 +2087,15 @@
       "datetime": "2026-12-09T01:13:13.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro",
-        "semi",
-        "power",
-        "healthcare"
+        "macro"
       ],
       "score": 96,
       "hasText": true,
+      "summary": ">>Gavin Baker: AI 속도 둔화는 좋은 일, 우리는 거품을 원하지 않음 •유명 기술 투자자 Gavin Baker는 미국 10년물 국채금리가 6%까지 상승한다면 부분적으로 AI 성장 속도가 둔화되는...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>Gavin Baker: AI 속도 둔화는 좋은 일, 우리는 거품을 원하지 않음 •유명 기술 투자자 Gavin Baker는 미국 10년물 국채금리가 6%까지 상승한다면 부분적으로 AI 성장 속도가 둔화되는..."
+      ]
     },
     {
       "id": "HANAchina/73646",
@@ -2114,8 +2108,9 @@
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>워시와 ‘시장 구제’ •월스트리트저널의 유명 중앙은행 전문 기자 그레그 입은 워시가 내일 기준금리를 25bp 인상할 것이라고 분석했음. 워시는 과거 연준의 ‘시장 부양’을 비판해 왔으며, ’워시 풋’의..."
+      "summary": ">>워시와 ‘시장 구제’ •월스트리트저널의 유명 중앙은행 전문 기자 그레그 입은 워시가 내일 기준금리를 25bp 인상할 것이라고 분석했음. 워시는 과거 연준의 ‘시장 부양’을 비판해 왔으며, ’워시 풋’의...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73644",
@@ -2124,17 +2119,16 @@
       "datetime": "2026-12-09T00:45:09.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "equity",
-        "semi"
+        "equity"
       ],
-      "lead": 1,
       "score": 90,
       "hasText": true,
+      "summary": ">>SpaceX와의 합병 무산, 월가에서 일제히 Tesla에 부정적 전망! BNP파리바, 주가 추가 26% 하락 가능성 시사 •Tesla와 SpaceX의 합병 협상이 결렬된 이후 주가는 이틀간 누적 14%...",
+      "lead": 1,
       "tickers": [
         "TSLA",
         "AVGO"
-      ],
-      "summary": ">>SpaceX와의 합병 무산, 월가에서 일제히 Tesla에 부정적 전망! BNP파리바, 주가 추가 26% 하락 가능성 시사 •Tesla와 SpaceX의 합병 협상이 결렬된 이후 주가는 이틀간 누적 14%..."
+      ]
     },
     {
       "id": "insidertracking/71271",
@@ -2153,8 +2147,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "연방준비제도(Fed) 이사회 위원들에게: 지금의 수치는 미국이 도저히 감당할 수 없는 수준이다! 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 만들어준 나라가 바로 미국이다. 이 얼마나..."
+      "summary": "연방준비제도(Fed) 이사회 위원들에게: 지금의 수치는 미국이 도저히 감당할 수 없는 수준이다! 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 만들어준 나라가 바로 미국이다. 이 얼마나...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21503",
@@ -2181,15 +2176,13 @@
       "datetime": "2026-12-09T00:01:12.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "kr-market",
-        "geo",
-        "semi"
+        "kr-market"
       ],
-      "lead": 1,
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트..."
+      "summary": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21502",
@@ -2271,11 +2264,11 @@
         "geo",
         "macro"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>글로벌 재고 재축적과 중동 생산능력 회복으로 미국 EIA 올해와 내년 유가 및 휘발유 가격 전망을 하향 조정 •미국 에너지정보청(EIA)은 최신 보고서에서 올해와 내년 브렌트유 가격 전망을 각각 배럴당..."
+      "summary": ">>글로벌 재고 재축적과 중동 생산능력 회복으로 미국 EIA 올해와 내년 유가 및 휘발유 가격 전망을 하향 조정 •미국 에너지정보청(EIA)은 최신 보고서에서 올해와 내년 브렌트유 가격 전망을 각각 배럴당...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "bornlupin/21498",
@@ -2359,16 +2352,12 @@
       "datetime": "2026-12-08T22:04:57.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "geo",
-        "power",
-        "kr-market",
-        "flows"
+        "geo"
       ],
-      "lead": 1,
       "score": 66,
       "hasText": true,
-      "tickers": [],
-      "summary": "이스라엘 차기 총리 가디 아이젠코트가 통합토라유대주의당(UTJ)과 연립정부 구성 합의에 근접한 가운데, 정치적 지지를 확보하는 대가로 초정통파 유대인의 병역 의무, 종교 문제 및 의회 권한과 관련해 상당한..."
+      "summary": "이스라엘 차기 총리 가디 아이젠코트가 통합토라유대주의당(UTJ)과 연립정부 구성 합의에 근접한 가운데, 정치적 지지를 확보하는 대가로 초정통파 유대인의 병역 의무, 종교 문제 및 의회 권한과 관련해 상당한...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71254",
@@ -8444,16 +8433,12 @@
       "datetime": "2026-12-08T22:04:57.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "geo",
-        "power",
-        "kr-market",
-        "flows"
+        "geo"
       ],
-      "lead": 1,
       "score": 66,
       "hasText": true,
-      "tickers": [],
-      "summary": "이스라엘 차기 총리 가디 아이젠코트가 통합토라유대주의당(UTJ)과 연립정부 구성 합의에 근접한 가운데, 정치적 지지를 확보하는 대가로 초정통파 유대인의 병역 의무, 종교 문제 및 의회 권한과 관련해 상당한..."
+      "summary": "이스라엘 차기 총리 가디 아이젠코트가 통합토라유대주의당(UTJ)과 연립정부 구성 합의에 근접한 가운데, 정치적 지지를 확보하는 대가로 초정통파 유대인의 병역 의무, 종교 문제 및 의회 권한과 관련해 상당한...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71254",
@@ -11587,7 +11572,10 @@
       "unconfirmed": false,
       "date": "2026-12-09",
       "at": "2026-12-09T04:54:18.000Z",
-      "post": "insidertracking/71293"
+      "post": "insidertracking/71293",
+      "posts": [
+        "insidertracking/71293"
+      ]
     },
     {
       "kind": "event",
@@ -11601,7 +11589,10 @@
       "unconfirmed": false,
       "date": "2026-12-09",
       "at": "2026-12-09T04:59:02.000Z",
-      "post": "HANAchina/73670"
+      "post": "HANAchina/73670",
+      "posts": [
+        "HANAchina/73670"
+      ]
     },
     {
       "kind": "event",
