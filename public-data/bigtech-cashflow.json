@@ -1,6 +1,6 @@
 {
  "schemaVersion": "bigtech-cashflow.v1",
- "generatedAt": "2026-11-26T07:27:04.835Z",
+ "generatedAt": "2026-12-09T22:26:51.089Z",
  "source": "SEC EDGAR companyfacts (10-Q/10-K, us-gaap)",
  "method": "분기 = 10-Q 누계(3·6·9개월)의 차이, 4분기 = 10-K 연간 − 9개월 누계. 설비투자는 현금흐름표의 유형자산 취득(총액), 잉여현금흐름 = 영업현금흐름 − 설비투자. 회사 자체 정의(매각 대금·리스 차감 등)와 다를 수 있음.",
  "unit": "USD",
@@ -10,7 +10,7 @@
    "cik": 789019,
    "nameKo": "마이크로소프트",
    "group": "hyperscaler",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -145,7 +145,7 @@
    "cik": 1652044,
    "nameKo": "알파벳",
    "group": "hyperscaler",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -280,7 +280,7 @@
    "cik": 1018724,
    "nameKo": "아마존",
    "group": "hyperscaler",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -415,7 +415,7 @@
    "cik": 1326801,
    "nameKo": "메타",
    "group": "hyperscaler",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -550,7 +550,7 @@
    "cik": 1341439,
    "nameKo": "오라클",
    "group": "hyperscaler",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -685,7 +685,7 @@
    "cik": 320193,
    "nameKo": "애플",
    "group": "other",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -820,23 +820,10 @@
    "cik": 1045810,
    "nameKo": "엔비디아",
    "group": "other",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
-    {
-     "start": "2024-07-29",
-     "end": "2024-10-27",
-     "ocf": 17627000000,
-     "capex": 813000000,
-     "fcf": 16814000000,
-     "basis": "ytd-difference",
-     "filed": "2025-11-19",
-     "concepts": {
-      "ocf": "NetCashProvidedByUsedInOperatingActivities",
-      "capex": "PaymentsToAcquireProductiveAssets"
-     }
-    },
     {
      "start": "2024-10-28",
      "end": "2025-01-26",
@@ -883,7 +870,7 @@
      "capex": 1636000000,
      "fcf": 22115000000,
      "basis": "ytd-difference",
-     "filed": "2026-08-26",
+     "filed": "2026-12-09",
      "concepts": {
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquireProductiveAssets"
@@ -896,7 +883,7 @@
      "capex": 1284000000,
      "fcf": 34904000000,
      "basis": "fy-minus-9m",
-     "filed": "2026-02-25",
+     "filed": "2026-12-09",
      "concepts": {
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquireProductiveAssets"
@@ -927,35 +914,48 @@
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquireProductiveAssets"
      }
+    },
+    {
+     "start": "2026-07-27",
+     "end": "2026-10-25",
+     "ocf": 48254000000,
+     "capex": 4422000000,
+     "fcf": 43832000000,
+     "basis": "ytd-difference",
+     "filed": "2026-12-09",
+     "concepts": {
+      "ocf": "NetCashProvidedByUsedInOperatingActivities",
+      "capex": "PaymentsToAcquireProductiveAssets"
+     }
     }
    ],
    "ttm": {
-    "start": "2025-07-28",
-    "end": "2026-07-26",
-    "ocf": 134360000000,
-    "capex": 7354000000,
-    "fcf": 127006000000,
-    "capexToOcfPct": 5.473355165227747,
-    "filed": "2026-08-26"
+    "start": "2025-10-27",
+    "end": "2026-10-25",
+    "ocf": 158863000000,
+    "capex": 10140000000,
+    "fcf": 148723000000,
+    "capexToOcfPct": 6.38285818598415,
+    "filed": "2026-12-09"
    },
    "ttmYearAgo": {
-    "start": "2024-07-29",
-    "end": "2025-07-27",
-    "ocf": 77035000000,
-    "capex": 5012000000,
-    "fcf": 72023000000,
-    "capexToOcfPct": 6.506133575647432,
-    "filed": "2026-08-26"
+    "start": "2024-10-28",
+    "end": "2025-10-26",
+    "ocf": 83159000000,
+    "capex": 5835000000,
+    "fcf": 77324000000,
+    "capexToOcfPct": 7.016678892242571,
+    "filed": "2026-12-09"
    },
-   "capexYoyPct": 46.7,
-   "latestQuarterCapexYoyPct": 41.3
+   "capexYoyPct": 73.8,
+   "latestQuarterCapexYoyPct": 170.3
   },
   {
    "symbol": "AVGO",
    "cik": 1730168,
    "nameKo": "브로드컴",
    "group": "other",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -1090,7 +1090,7 @@
    "cik": 1318605,
    "nameKo": "테슬라",
    "group": "other",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -1225,7 +1225,7 @@
    "cik": 1769628,
    "nameKo": "코어위브",
    "group": "neocloud",
-   "fetchedAt": "2026-11-26T07:27:04.835Z",
+   "fetchedAt": "2026-12-09T22:26:51.089Z",
    "carried": false,
    "status": "ok",
    "quarters": [
