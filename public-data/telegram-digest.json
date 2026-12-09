@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-09T12:52:23.236Z",
-  "attemptedAt": "2026-12-09T12:52:23.236Z",
-  "lastSuccessfulAt": "2026-12-09T12:52:23.236Z",
+  "generatedAt": "2026-12-09T13:22:37.390Z",
+  "attemptedAt": "2026-12-09T13:22:37.390Z",
+  "lastSuccessfulAt": "2026-12-09T13:22:37.390Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-25T12:52:19.324Z",
-  "until": "2026-12-09T12:52:19.324Z",
+  "since": "2026-11-25T13:22:30.855Z",
+  "until": "2026-12-09T13:22:30.855Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -85,9 +85,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1064,
+      "count": 1056,
       "freshCount": 20,
-      "eligibleTextCount": 1038,
+      "eligibleTextCount": 1030,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -95,29 +95,29 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 223,
-      "freshCount": 20,
-      "eligibleTextCount": 222,
+      "count": 224,
+      "freshCount": 39,
+      "eligibleTextCount": 223,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21507
+      "lastPostId": 21508
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 832,
+      "count": 836,
       "freshCount": 32,
-      "eligibleTextCount": 830,
-      "selectedCount": 129,
+      "eligibleTextCount": 834,
+      "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73695
+      "lastPostId": 73699
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,69 +137,70 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2119,
-  "retainedItemCount": 402,
+  "count": 2116,
+  "retainedItemCount": 407,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2119,
-    "eligibleTextCount": 2090,
+    "observedCount": 2116,
+    "eligibleTextCount": 2087,
     "mediaOnlyCount": 29,
     "mediaAttachedCount": 804,
     "photoPostCount": 718,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
-    "highSignalCount": 432,
-    "broadSignalCount": 941,
-    "selectedRawCount": 370,
-    "selectedEligibleCount": 370,
+    "highSignalCount": 433,
+    "broadSignalCount": 938,
+    "selectedRawCount": 369,
+    "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 17.7,
-    "selectedOfObservedPct": 17.5,
+    "selectedOfObservedPct": 17.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 803,
+    "market-note": 806,
+    "semi": 622,
+    "power": 238,
+    "earnings": 229,
+    "flows": 60,
     "credit": 95,
-    "semi": 621,
-    "power": 236,
-    "earnings": 227,
-    "equity": 102,
+    "equity": 101,
     "insider": 8,
-    "flows": 59,
-    "macro": 360,
+    "macro": 353,
     "ai-policy": 163,
     "geo": 214,
     "healthcare": 77,
-    "japan": 60,
+    "japan": 59,
     "kr-market": 98,
     "media-only": 29,
     "crypto": 3,
     "optical": 21
   },
   "tickerCounts": {
-    "GOOG": 59,
-    "AMZN": 68,
+    "WDC": 3,
+    "MS": 3,
+    "NVDA": 318,
     "AVGO": 18,
+    "MU": 40,
+    "PLTR": 11,
+    "GOOG": 58,
+    "AMZN": 68,
     "ORCL": 9,
     "IONQ": 3,
-    "NVDA": 318,
     "AAPL": 13,
     "TSM": 53,
     "CRWD": 3,
     "ADBE": 10,
     "MSFT": 44,
     "005930.KS": 33,
-    "MS": 2,
     "SPGI": 1,
     "CRWV": 8,
     "000660.KS": 34,
-    "MU": 39,
     "RIO": 1,
     "TSLA": 54,
     "NET": 5,
-    "PLTR": 10,
     "AVAV": 1,
     "LULU": 1,
     "SNPS": 1,
@@ -208,7 +209,7 @@
     "OKTA": 7,
     "INTC": 2,
     "016360.KS": 1,
-    "AMD": 18,
+    "AMD": 17,
     "WFC": 1,
     "FTNT": 2,
     "DB": 2,
@@ -246,7 +247,6 @@
     "VZ": 1,
     "2454.TW": 6,
     "ULTA": 1,
-    "WDC": 2,
     "STX": 3,
     "CRM": 2,
     "SNOW": 1,
@@ -278,20 +278,20 @@
     "028260.KS": 1
   },
   "themes": [
-    "Market Notes (803 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단...",
-    "Semiconductors/Memory (621 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%. • 오라클 (ORCL) — 트루이스트, 매수(Buy) 및 목표주가 150달러로 신규 커버리지 개시. 견조한...",
-    "Macro/Rates (360 posts in 14-day research window): [2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
-    "AI Power/Grid (236 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (227 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Market Notes (806 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단...",
+    "Semiconductors/Memory (622 posts in 14-day research window): UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주...",
+    "Macro/Rates (353 posts in 14-day research window): [2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
+    "AI Power/Grid (238 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (229 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
     "Geopolitics (214 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (163 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-    "Equity/Analyst (102 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
+    "Equity/Analyst (101 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
       "count": 318,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오후 2시~오후 9시 🇺🇸 아메리카 • 미국 연방준비제도(Fed)의 25bp 기준금리 인상이 유력한 가운데 시장에서는 매파적 금리 인상과 함께 2027년 점도표에 두 차례의 추가 금리 인상이 반영될 것으로 예상. 크리스토퍼 월러 연준 이사가 50bp 인상..."
+      "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
       "key": "AMZN",
@@ -300,7 +300,7 @@
     },
     {
       "key": "GOOG",
-      "count": 59,
+      "count": 58,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오후 2시~오후 9시 🇺🇸 아메리카 • 미국 연방준비제도(Fed)의 25bp 기준금리 인상이 유력한 가운데 시장에서는 매파적 금리 인상과 함께 2027년 점도표에 두 차례의 추가 금리 인상이 반영될 것으로 예상. 크리스토퍼 월러 연준 이사가 50bp 인상..."
     },
     {
@@ -311,7 +311,7 @@
     {
       "key": "TSM",
       "count": 53,
-      "text": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는 NVIDIA CEO 젠슨 황이 미국 의회 증언에서 중국 관련 국가안보 및 지정학적 문제에 대해 반복적으로 모른다고..."
+      "text": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
     },
     {
       "key": "MSFT",
@@ -320,8 +320,8 @@
     },
     {
       "key": "MU",
-      "count": 39,
-      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
+      "count": 40,
+      "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
       "key": "000660.KS",
@@ -336,11 +336,11 @@
     {
       "key": "AVGO",
       "count": 18,
-      "text": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
+      "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
       "key": "AMD",
-      "count": 18,
+      "count": 17,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 7일 (월요일) 1. 미국 증시 선물 현황 • 다우: 50,587.00 (-0.34%) • S&P500: 7,274.40 (-0.31%) •..."
     },
     {
@@ -356,7 +356,7 @@
       "topics": [
         "macro"
       ],
-      "count": 360,
+      "count": 353,
       "focus": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:..."
     },
     {
@@ -383,8 +383,8 @@
       "topics": [
         "semi"
       ],
-      "count": 621,
-      "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%. • 오라클 (ORCL) — 트루이스트, 매수(Buy) 및 목표주가 150달러로 신규 커버리지 개시. 견조한..."
+      "count": 622,
+      "focus": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
       "id": "optical",
@@ -401,7 +401,7 @@
       "topics": [
         "power"
       ],
-      "count": 236,
+      "count": 238,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "equity"
       ],
-      "count": 102,
+      "count": 101,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
     },
     {
@@ -446,7 +446,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 227,
+      "count": 229,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -464,7 +464,7 @@
       "topics": [
         "japan"
       ],
-      "count": 60,
+      "count": 59,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
     },
     {
@@ -473,7 +473,7 @@
       "topics": [
         "flows"
       ],
-      "count": 59,
+      "count": 60,
       "focus": ">>AI 컴퓨팅 수요 증가로 CCL 타이트한 수급 국면 지속 (대만공상시보) •AI 서버와 고속 스위치 수요 증가로 HVLP 수요가 빠르게 늘어나고 있음. Wind CCL 지수는 주간 상승률이 최고 10%를..."
     },
     {
@@ -491,7 +491,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 803,
+      "count": 806,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단..."
     }
   ],
@@ -745,6 +745,28 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "bornlupin/21508",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21508",
+      "datetime": "2026-12-09T13:12:30.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "semi",
+        "power",
+        "earnings",
+        "flows"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AVGO",
+        "MU",
+        "PLTR"
+      ],
+      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년..."
+    },
+    {
       "id": "insidertracking/71319",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71319",
@@ -856,19 +878,16 @@
       "datetime": "2026-12-09T02:23:03.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "geo",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
+      ]
     },
     {
       "id": "insidertracking/71239",
@@ -1313,16 +1332,19 @@
       "datetime": "2026-12-07T07:54:29.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi"
+        "semi",
+        "geo",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS"
-      ]
+      ],
+      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라..."
     },
     {
       "id": "bornlupin/21463",
@@ -1674,26 +1696,65 @@
       "tickers": [
         "TSM"
       ]
-    },
-    {
-      "id": "HANAchina/72921",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/72921",
-      "datetime": "2026-11-28T00:32:47.000Z",
-      "localDateKst": "2026-11-28",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>대만 전문가 : 젠슨 황 복귀에도 AI 2027년 ‘성장통’ 예상 (대만공상시보) •젠슨 황 복귀의 한계 : 젠슨 황의 복귀가 AI 성장동력의 완전한 회복을 의미하지는 않음. 11일간의 공백 동안...",
-      "tickers": [
-        "NVDA",
-        "CRWV"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73699",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73699",
+      "datetime": "2026-12-09T13:17:32.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "market-note"
+      ],
+      "score": 58,
+      "hasText": true,
+      "tickers": [
+        "WDC",
+        "MS"
+      ],
+      "summary": ">>수요 악화 조짐 없어…Morgan Stanley: Western Digital 고객 재고 1주일치에 불과, HDD 가격 상승 가속 •Western Digital 고객사의 재고는 약 1주일치에 불과하며,..."
+    },
+    {
+      "id": "bornlupin/21508",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21508",
+      "datetime": "2026-12-09T13:12:30.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "semi",
+        "power",
+        "earnings",
+        "flows"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AVGO",
+        "MU",
+        "PLTR"
+      ],
+      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년..."
+    },
+    {
+      "id": "HANAchina/73696",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73696",
+      "datetime": "2026-12-09T12:54:21.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "earnings",
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>대만 Delta Electronics 11월 매출 719.59억 대만달러, 역대 두 번째…내년 1분기도 비수기 영향 제한적 (대만공상시보) •전원 공급장치 업체 Delta Electronics(2308)의..."
+    },
     {
       "id": "HANAchina/73695",
       "channel": "HANAchina",
@@ -2259,12 +2320,12 @@
       "datetime": "2026-12-09T02:40:46.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>AI가 중국 무역흑자를 확대… 3조 달러 돌파 가능성, 전문가 경고: 세계가 용인하지 않을 것 (대만공상시보) •AI 열풍은 중국과 미국이 세계 경제를 주도하는 데 기여할 수 있지만, 이미 무역 갈등을..."
+      "summary": ">>AI가 중국 무역흑자를 확대… 3조 달러 돌파 가능성, 전문가 경고: 세계가 용인하지 않을 것 (대만공상시보) •AI 열풍은 중국과 미국이 세계 경제를 주도하는 데 기여할 수 있지만, 이미 무역 갈등을...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71286",
@@ -2303,19 +2364,16 @@
       "datetime": "2026-12-09T02:23:03.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "geo",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
+      ]
     },
     {
       "id": "insidertracking/71281",
@@ -3800,8 +3858,10 @@
       "datetime": "2026-12-08T05:03:18.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -3810,10 +3870,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "GF Securities– 반도체: 긴급한 사이버보안 수요 사이버보안 수요의 긴급성 확대 - 앤트로픽의 암호학 관련 논문, 미국 국가안보국(NSA)의 대응 촉구, 클라우드플레어의 양자내성암호(PQC) 전면...",
       "tickers": [
         "FTNT"
-      ]
+      ],
+      "summary": "GF Securities– 반도체: 긴급한 사이버보안 수요 사이버보안 수요의 긴급성 확대 - 앤트로픽의 암호학 관련 논문, 미국 국가안보국(NSA)의 대응 촉구, 클라우드플레어의 양자내성암호(PQC) 전면..."
     },
     {
       "id": "insidertracking/71203",
@@ -4026,15 +4086,15 @@
       "datetime": "2026-12-08T02:43:21.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "market-note"
+        "equity"
       ],
       "score": 68,
       "hasText": true,
-      "summary": "스티펠(Stifel), 아마존, 메타, 앱러빈, 스포티파이 최선호주(Top Picks) 투자은행 스티펠(Stifel)의 애널리스트 코리 카펜터(Cory Carpenter)가 하이퍼스케일러, 온라인 광고, 구독...",
       "tickers": [
         "META",
         "AMZN"
-      ]
+      ],
+      "summary": "스티펠(Stifel), 아마존, 메타, 앱러빈, 스포티파이 최선호주(Top Picks) 투자은행 스티펠(Stifel)의 애널리스트 코리 카펜터(Cory Carpenter)가 하이퍼스케일러, 온라인 광고, 구독..."
     },
     {
       "id": "bornlupin/21484",
@@ -4044,15 +4104,16 @@
       "localDateKst": "2026-12-08",
       "tags": [
         "earnings",
-        "semi"
+        "semi",
+        "healthcare"
       ],
+      "lead": 2,
       "score": 76,
       "hasText": true,
-      "summary": "엔비디아, 실적보고서 제출 시한 임박 엔비디아 재무팀은 현재 보고서 제출을 서두르고 있으며, 수요일(12월 9일) 최종 작성을 완료할 것으로 예상. 다만 상황은 유동적이며 최종 문서 작업이 진행 중. -...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아, 실적보고서 제출 시한 임박 엔비디아 재무팀은 현재 보고서 제출을 서두르고 있으며, 수요일(12월 9일) 최종 작성을 완료할 것으로 예상. 다만 상황은 유동적이며 최종 문서 작업이 진행 중. -..."
     },
     {
       "id": "insidertracking/71195",
@@ -4082,12 +4143,12 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감...",
       "tickers": [
         "CRWD",
         "FTNT",
         "NET"
-      ]
+      ],
+      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감..."
     },
     {
       "id": "bornlupin/21482",
@@ -4098,13 +4159,14 @@
       "tags": [
         "power"
       ],
+      "lead": 1,
       "score": 61,
       "hasText": true,
-      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의...",
       "tickers": [
         "GOOG",
         "AMZN"
-      ]
+      ],
+      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의..."
     },
     {
       "id": "HANAchina/73572",
@@ -4185,14 +4247,14 @@
       "datetime": "2026-12-08T01:32:22.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 56,
       "hasText": true,
-      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억...",
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억..."
     },
     {
       "id": "HANAchina/73564",
@@ -4227,11 +4289,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다.",
-      "lead": 1,
       "tickers": [
         "AMZN"
-      ]
+      ],
+      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다."
     },
     {
       "id": "HANAchina/73563",
@@ -4406,13 +4467,14 @@
       "datetime": "2026-12-08T00:12:09.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
+        "macro",
         "earnings",
         "healthcare"
       ],
       "score": 57,
       "hasText": true,
-      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성...",
-      "tickers": []
+      "tickers": [],
+      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성..."
     },
     {
       "id": "insidertracking/71185",
@@ -4928,13 +4990,15 @@
       "datetime": "2026-12-07T12:30:04.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
+        "earnings",
         "semi",
-        "earnings"
+        "flows"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월...",
-      "tickers": []
+      "tickers": [],
+      "summary": "에이데이타, 1~11월 누적 매출 전년 대비 217.7% 급증… 천리바이 회장 \"DRAM 괴담 너무 많아 11월 매출: 156억 8,700만 대만달러를 기록해 전년 동기 대비 180.24% 급증, 전월..."
     },
     {
       "id": "HANAchina/73533",
@@ -5164,10 +5228,10 @@
       ],
       "score": 59,
       "hasText": true,
-      "summary": "테슬라와 스페이스X, 합병 논의 종료 미국 증권거래위원회(SEC) 공시에 따르면, 테슬라와 스페이스X가 잠재적 사업 결합에 관한 논의를 종료했습니다. 양사의 특별위원회는 기업가치 평가를 포함한 주요 조건에...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "테슬라와 스페이스X, 합병 논의 종료 미국 증권거래위원회(SEC) 공시에 따르면, 테슬라와 스페이스X가 잠재적 사업 결합에 관한 논의를 종료했습니다. 양사의 특별위원회는 기업가치 평가를 포함한 주요 조건에..."
     },
     {
       "id": "insidertracking/71147",
@@ -5439,16 +5503,19 @@
       "datetime": "2026-12-07T07:54:29.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "semi"
+        "semi",
+        "geo",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS"
-      ]
+      ],
+      "summary": "삼성전자, 4분기에도 D램 가격 20% 올렸다…AI 인프라 투자 수요 견조 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 올렸다 . 지난 분기에 이어 또 한 차례 가격 인상으로, 인공지능(AI) 인프라..."
     },
     {
       "id": "insidertracking/71132",
@@ -5532,14 +5599,16 @@
       "datetime": "2026-12-07T06:34:57.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "equity"
+        "equity",
+        "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
-      "summary": "모건스탠리, 메타(META) 비중확대(Overweight), 목표주가 720달러 시장은 메타의 핵심 광고 사업 성장과 Muse를 포함한 추가 성장 잠재력을 과소평가 우리는 2027년을 앞두고 메타에 대한...",
       "tickers": [
         "META"
-      ]
+      ],
+      "summary": "모건스탠리, 메타(META) 비중확대(Overweight), 목표주가 720달러 시장은 메타의 핵심 광고 사업 성장과 Muse를 포함한 추가 성장 잠재력을 과소평가 우리는 2027년을 앞두고 메타에 대한..."
     },
     {
       "id": "HANAchina/73509",
@@ -5602,12 +5671,13 @@
       "datetime": "2026-12-07T05:40:51.000Z",
       "localDateKst": "2026-12-07",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
       "score": 70,
       "hasText": true,
-      "summary": "앤트로픽 CEO 다리오 아모데이 앤트로픽이 지지하는 5가지 AI 규제 방안 AI 모델에 대한 내부 위험 평가 의무적인 안전성 테스트 및 감사 직원 수준의 접근 권한을 가진 상주 평가자 배치 재귀적 자기...",
-      "tickers": []
+      "tickers": [],
+      "summary": "앤트로픽 CEO 다리오 아모데이 앤트로픽이 지지하는 5가지 AI 규제 방안 AI 모델에 대한 내부 위험 평가 의무적인 안전성 테스트 및 감사 직원 수준의 접근 권한을 가진 상주 평가자 배치 재귀적 자기..."
     },
     {
       "id": "HANAchina/73507",
@@ -6313,39 +6383,6 @@
       "summary": "뱅크오브아메리카(BofA) 마이클 하트넷: “채권이 버블을 터뜨립니다.” 미국 10년물 국채 실질금리가 2.9%에 도달. • 1990년: 실질금리 4%, 일본 자산 버블 붕괴. • 2000년: 실질금리 4%,...",
       "lead": 1,
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73459",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73459",
-      "datetime": "2026-12-06T21:56:52.000Z",
-      "localDateKst": "2026-12-07",
-      "tags": [
-        "semi"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": ">>NVIDIA 젠슨 황 CEO, 재차 사임할 것이라는 시장의 예상 확대…2027년 말까지 사임 확률 56% •예측시장 데이터에 따르면, 12월 4일 이후 젠슨 황이 NVIDIA CEO직에서 다시 물러날...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "HANAchina/73458",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73458",
-      "datetime": "2026-12-06T21:54:50.000Z",
-      "localDateKst": "2026-12-07",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": "~한국 주요 대기업, '연봉 상위 5위' CTO 적어 TSMC, 최상위 연봉 임원 10명이 기술 계통",
-      "tickers": [
-        "TSM"
-      ]
     },
     {
       "id": "insidertracking/71093",
@@ -8309,24 +8346,6 @@
       "tickers": [
         "MU"
       ]
-    },
-    {
-      "id": "bornlupin/21341",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21341",
-      "datetime": "2026-11-29T23:55:31.000Z",
-      "localDateKst": "2026-11-30",
-      "tags": [
-        "earnings",
-        "semi"
-      ],
-      "score": 79,
-      "hasText": true,
-      "summary": "BofA - 대만 리서치 총괄 차세대 AI 플랫폼의 기술 사양 업그레이드가 공급망의 평균판매단가(ASP)와 매출총이익률 상승을 이끌 전망 이다. 엔비디아 플랫폼의 경우 GB200·GB300에서 베라...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
     }
   ],
   "current24hItems": [
@@ -9403,8 +9422,10 @@
       "datetime": "2026-12-08T05:03:18.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -9413,10 +9434,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "GF Securities– 반도체: 긴급한 사이버보안 수요 사이버보안 수요의 긴급성 확대 - 앤트로픽의 암호학 관련 논문, 미국 국가안보국(NSA)의 대응 촉구, 클라우드플레어의 양자내성암호(PQC) 전면...",
       "tickers": [
         "FTNT"
-      ]
+      ],
+      "summary": "GF Securities– 반도체: 긴급한 사이버보안 수요 사이버보안 수요의 긴급성 확대 - 앤트로픽의 암호학 관련 논문, 미국 국가안보국(NSA)의 대응 촉구, 클라우드플레어의 양자내성암호(PQC) 전면..."
     },
     {
       "id": "insidertracking/71203",
@@ -9629,15 +9650,15 @@
       "datetime": "2026-12-08T02:43:21.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "market-note"
+        "equity"
       ],
       "score": 68,
       "hasText": true,
-      "summary": "스티펠(Stifel), 아마존, 메타, 앱러빈, 스포티파이 최선호주(Top Picks) 투자은행 스티펠(Stifel)의 애널리스트 코리 카펜터(Cory Carpenter)가 하이퍼스케일러, 온라인 광고, 구독...",
       "tickers": [
         "META",
         "AMZN"
-      ]
+      ],
+      "summary": "스티펠(Stifel), 아마존, 메타, 앱러빈, 스포티파이 최선호주(Top Picks) 투자은행 스티펠(Stifel)의 애널리스트 코리 카펜터(Cory Carpenter)가 하이퍼스케일러, 온라인 광고, 구독..."
     },
     {
       "id": "bornlupin/21484",
@@ -9647,15 +9668,16 @@
       "localDateKst": "2026-12-08",
       "tags": [
         "earnings",
-        "semi"
+        "semi",
+        "healthcare"
       ],
+      "lead": 2,
       "score": 76,
       "hasText": true,
-      "summary": "엔비디아, 실적보고서 제출 시한 임박 엔비디아 재무팀은 현재 보고서 제출을 서두르고 있으며, 수요일(12월 9일) 최종 작성을 완료할 것으로 예상. 다만 상황은 유동적이며 최종 문서 작업이 진행 중. -...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아, 실적보고서 제출 시한 임박 엔비디아 재무팀은 현재 보고서 제출을 서두르고 있으며, 수요일(12월 9일) 최종 작성을 완료할 것으로 예상. 다만 상황은 유동적이며 최종 문서 작업이 진행 중. -..."
     },
     {
       "id": "insidertracking/71195",
@@ -9685,12 +9707,12 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감...",
       "tickers": [
         "CRWD",
         "FTNT",
         "NET"
-      ]
+      ],
+      "summary": "미즈호 , 클라우드플레어·크라우드스트라이크·팔로알토 등 사이버보안주 목표주가 상향 미국 국가안보국(NSA)이 AI 위협에 대응해 기업들에 암호화 표준 업데이트를 촉구하면서, 기업의 IT 보안 지출 확대 기대감..."
     },
     {
       "id": "bornlupin/21482",
@@ -9701,13 +9723,14 @@
       "tags": [
         "power"
       ],
+      "lead": 1,
       "score": 61,
       "hasText": true,
-      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의...",
       "tickers": [
         "GOOG",
         "AMZN"
-      ]
+      ],
+      "summary": "아마존, 영국 최대 데이터센터 건설 유력 후보… 1.4GW 규모 ITV 뉴스는 정부 관계자를 인용해 아마존(AMZN)이 영국 북동부 티사이드(Teesside)의 옛 레드카 제철소 부지에 영국 최대 규모의..."
     },
     {
       "id": "HANAchina/73572",
@@ -9788,14 +9811,14 @@
       "datetime": "2026-12-08T01:32:22.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 56,
       "hasText": true,
-      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억...",
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": "대만 증시안정기금, 사상 최대 규모 자금 투입해 증시 방어 대만 증시안정기금이 11월 이후 사상 최대 규모의 자금을 투입해 증시 방어에 나선 것으로 전해졌습니다. 투입 규모: 11월 이후 약 2,000억..."
     },
     {
       "id": "HANAchina/73564",
@@ -9830,11 +9853,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다.",
-      "lead": 1,
       "tickers": [
         "AMZN"
-      ]
+      ],
+      "summary": "오픈AI, 웰스파고 콘퍼런스 발언 아마존 베드록(Amazon Bedrock)과의 협력이 사이버보안 사업 성장을 가속화 하고 있습니다. 베드록과의 협력을 통해 다수의 은행 및 금융기관과 계약을 체결했습니다."
     },
     {
       "id": "HANAchina/73563",
@@ -10009,13 +10031,14 @@
       "datetime": "2026-12-08T00:12:09.000Z",
       "localDateKst": "2026-12-08",
       "tags": [
+        "macro",
         "earnings",
         "healthcare"
       ],
       "score": 57,
       "hasText": true,
-      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성...",
-      "tickers": []
+      "tickers": [],
+      "summary": "일라이 릴리(LLY) 2026 Innovation Day 경영 성과 및 장기 성장 전망 매출: 2021년 280억 달러 → 2026년 가이던스 중간값 910억 달러 이상 세계 매출 1위 제약사 등극 수익성..."
     },
     {
       "id": "insidertracking/71185",
@@ -11868,7 +11891,36 @@
       "unconfirmed": false,
       "date": "2026-12-09",
       "at": "2026-12-09T12:51:12.000Z",
-      "post": "HANAchina/73695"
+      "post": "HANAchina/73695",
+      "posts": [
+        "HANAchina/73695"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|capital|AVGO|2026-12-09",
+      "ticker": "NVDA",
+      "event": "capital",
+      "counterparty": "AVGO",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-09",
+      "at": "2026-12-09T13:12:30.000Z",
+      "post": "bornlupin/21508"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|CRWV|deal|-|2026-12-09",
+      "ticker": "CRWV",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-09",
+      "at": "2026-12-09T13:12:30.000Z",
+      "post": "bornlupin/21508"
     },
     {
       "kind": "event",
@@ -13869,40 +13921,6 @@
       "post": "HANAchina/73336",
       "posts": [
         "HANAchina/73336"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|China|2026-12-04",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": "China",
-      "topic": "hearing",
-      "unconfirmed": false,
-      "date": "2026-12-04",
-      "at": "2026-12-04T02:35:06.000Z",
-      "post": "HANAchina/73339",
-      "posts": [
-        "HANAchina/73339",
-        "HANAchina/73350"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|TSLA|deal|SpaceX|2026-12-04",
-      "ticker": "TSLA",
-      "event": "deal",
-      "counterparty": "SpaceX",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-04",
-      "at": "2026-12-03T21:18:26.000Z",
-      "post": "HANAchina/73306",
-      "posts": [
-        "HANAchina/73306",
-        "insidertracking/70951"
       ]
     }
   ]
