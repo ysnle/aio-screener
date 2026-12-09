@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-09T00:52:12.830Z",
-  "attemptedAt": "2026-12-09T00:52:12.830Z",
-  "lastSuccessfulAt": "2026-12-09T00:52:12.830Z",
+  "generatedAt": "2026-12-09T01:23:15.813Z",
+  "attemptedAt": "2026-12-09T01:23:15.813Z",
+  "lastSuccessfulAt": "2026-12-09T01:23:15.813Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-25T00:52:07.298Z",
-  "until": "2026-12-09T00:52:07.298Z",
+  "since": "2026-11-25T01:23:10.653Z",
+  "until": "2026-12-09T01:23:10.653Z",
   "current24hWindow": {
     "start": "2026-12-07T23:00:00.000Z",
     "end": "2026-12-08T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1043,
-      "freshCount": 39,
-      "eligibleTextCount": 1018,
+      "count": 1040,
+      "freshCount": 19,
+      "eligibleTextCount": 1015,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 222,
+      "count": 220,
       "freshCount": 20,
-      "eligibleTextCount": 221,
+      "eligibleTextCount": 219,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 831,
-      "freshCount": 34,
-      "eligibleTextCount": 829,
+      "count": 830,
+      "freshCount": 35,
+      "eligibleTextCount": 828,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73646
+      "lastPostId": 73650
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,63 +137,63 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2096,
-  "retainedItemCount": 413,
+  "count": 2090,
+  "retainedItemCount": 404,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2096,
-    "eligibleTextCount": 2068,
+    "observedCount": 2090,
+    "eligibleTextCount": 2062,
     "mediaOnlyCount": 28,
     "mediaAttachedCount": 798,
     "photoPostCount": 711,
     "documentPostCount": 2,
     "imageOnlyCount": 9,
     "highSignalCount": 421,
-    "broadSignalCount": 927,
+    "broadSignalCount": 924,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
-    "selectedRawCoveragePct": 17.8,
-    "selectedOfObservedPct": 17.6,
+    "selectedRawCoveragePct": 17.9,
+    "selectedOfObservedPct": 17.7,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 357,
-    "market-note": 792,
-    "equity": 99,
-    "semi": 609,
-    "ai-policy": 156,
-    "kr-market": 101,
-    "geo": 212,
+    "market-note": 791,
+    "semi": 611,
+    "macro": 356,
     "power": 234,
-    "earnings": 223,
-    "healthcare": 75,
-    "flows": 60,
+    "healthcare": 76,
+    "equity": 98,
+    "ai-policy": 156,
+    "kr-market": 98,
+    "geo": 211,
+    "earnings": 219,
+    "flows": 58,
     "credit": 91,
     "crypto": 4,
-    "japan": 59,
+    "japan": 58,
     "media-only": 28,
     "optical": 22,
     "insider": 7
   },
   "tickerCounts": {
+    "MU": 39,
+    "NVDA": 312,
     "RIO": 1,
     "TSLA": 56,
     "AVGO": 16,
     "MSFT": 43,
     "NET": 5,
     "GOOG": 56,
-    "AMZN": 69,
+    "AMZN": 68,
     "PLTR": 10,
-    "NVDA": 311,
     "ADBE": 9,
     "AVAV": 1,
     "LULU": 1,
     "SNPS": 1,
     "META": 8,
-    "MU": 38,
     "ORCL": 9,
     "SMCI": 3,
     "005930.KS": 33,
@@ -275,36 +275,28 @@
     "DELL": 1,
     "TER": 1,
     "028260.KS": 1,
-    "BMY": 1,
-    "BCS": 1,
-    "192820.KS": 1,
-    "161890.KS": 1,
-    "257720.KQ": 1,
-    "241710.KQ": 1,
-    "COST": 1,
-    "RDDT": 1,
-    "214150.KQ": 1
+    "BMY": 1
   },
   "themes": [
-    "Market Notes (792 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •...",
-    "Semiconductors/Memory (609 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클...",
-    "Macro/Rates (357 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해...",
+    "Market Notes (791 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
+    "Semiconductors/Memory (611 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약...",
+    "Macro/Rates (356 posts in 14-day research window): [2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:...",
     "AI Power/Grid (234 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (223 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
-    "Geopolitics (212 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
+    "Earnings/Corporate (219 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Geopolitics (211 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (156 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 6일 🇺🇸 아메리카 • 오픈AI와 앤트로픽은 공동성명을 통해 양사의 미공개 AI 모델이 인터넷 보안에 사용되는 일부 암호체계에서 수학적 취약점을 독립적으로...",
-    "Korea Market (101 posts in 14-day research window): >>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트 목표보다 낮은 수준으로, 내년 이후 이익 성장에 대한 ‘불확실성이 확대되고 있다’는 점을 하향 조정의 이유로..."
+    "Equity/Analyst (98 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 311,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
+      "count": 312,
+      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:..."
     },
     {
       "key": "AMZN",
-      "count": 69,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
+      "count": 68,
+      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:..."
     },
     {
       "key": "TSLA",
@@ -324,12 +316,12 @@
     {
       "key": "MSFT",
       "count": 43,
-      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
+      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
     },
     {
       "key": "MU",
-      "count": 38,
-      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
+      "count": 39,
+      "text": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
     },
     {
       "key": "000660.KS",
@@ -339,7 +331,7 @@
     {
       "key": "005930.KS",
       "count": 33,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨 하원의장은 두 건의 연간 예산안을 첨부해 표결에 부칠 예정이라고 밝혀. 하원 세출위원회 민주당 측 핵심 인사도..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨..."
     },
     {
       "key": "AMD",
@@ -364,8 +356,8 @@
       "topics": [
         "macro"
       ],
-      "count": 357,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서 주요 현안에 대한 돌파구가 발표되기 어려울 것이라고 보도 · 로이터, 중국이 미국인 지진학자 유린 첸에 대해..."
+      "count": 356,
+      "focus": "[2027년 이벤트 캘린더] 하나증권 리서치센터 채널전략팀 자료 링크: [1분기] 1월: CES 2027, JP모건 헬스케어 컨퍼런스, 세계경제포럼(WEF), 한국 금융통화위원회, 미국 FOMC 2월:..."
     },
     {
       "id": "geo",
@@ -373,7 +365,7 @@
       "topics": [
         "geo"
       ],
-      "count": 212,
+      "count": 211,
       "focus": "골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한..."
     },
     {
@@ -383,7 +375,7 @@
         "credit"
       ],
       "count": 91,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥: 24,026.11 (+0.84%) 러셀 2000: 2,719.95 (-0.19%) VIX: 21.58..."
+      "focus": ">>골드만삭스: AI의 진정한 가격 결정권은 어디에 있는가…핵심 공급망 기업과 수익성의 괴리 •골드만삭스의 AI 생태계 분석에 따르면 글로벌 AI 경쟁의 핵심 기술과 생산 역량은 TSMC, SK hynix, ASML 등 소수 기업 집중. AI 생태계 지도는 450개 이상의 핵심 노드와 4,000개 이상의 기업 및..."
     },
     {
       "id": "semi",
@@ -391,8 +383,8 @@
       "topics": [
         "semi"
       ],
-      "count": 609,
-      "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI 생태계 확장과 AI 에이전트 수익화가 지속적인 성장 및 주주가치 확대를 견인할 것으로 평가. • 오라클..."
+      "count": 611,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 엔비디아의 구형 암페어·호퍼 GPU 이용 가격이 전분기 대비 30~50% 상승했으며, 2027년 미계약..."
     },
     {
       "id": "optical",
@@ -427,7 +419,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 101,
+      "count": 98,
       "focus": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트 목표보다 낮은 수준으로, 내년 이후 이익 성장에 대한 ‘불확실성이 확대되고 있다’는 점을 하향 조정의 이유로..."
     },
     {
@@ -436,8 +428,8 @@
       "topics": [
         "equity"
       ],
-      "count": 99,
-      "focus": "미국 기업 애널리스트 평가 정리 (12월 8일) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 뱅크오브아메리카, 매수(Buy) 유지. 목표주가 $240 유지. 클라우드 인프라(IaaS) 성장..."
+      "count": 98,
+      "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
     },
     {
       "id": "crypto",
@@ -454,7 +446,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 223,
+      "count": 219,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -463,7 +455,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 75,
+      "count": 76,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amgen · Amneal Pharmaceuticals · argenx · Ascendis Pharma · AtriCure · Bausch Health..."
     },
     {
@@ -472,7 +464,7 @@
       "topics": [
         "japan"
       ],
-      "count": 59,
+      "count": 58,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
     },
     {
@@ -481,7 +473,7 @@
       "topics": [
         "flows"
       ],
-      "count": 60,
+      "count": 58,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/04 (12월 누적) 1위: NVIDIA CORP (16.92%) 2위: DIREX DAI SEMI BE 3X..."
     },
     {
@@ -499,8 +491,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 792,
-      "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 씨티그룹, 목표주가 330달러 → 270달러 하향. 현재가 대비 상승 여력 약 180.7%. •..."
+      "count": 791,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국..."
     }
   ],
   "pageMap": {
@@ -759,20 +751,18 @@
       "datetime": "2026-12-08T21:07:15.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI...",
+      "lead": 1,
       "tickers": [
         "MSFT",
         "META",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
+      ]
     },
     {
       "id": "insidertracking/71238",
@@ -781,13 +771,11 @@
       "datetime": "2026-12-08T21:06:22.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -801,8 +789,7 @@
         "ALAB",
         "WDC",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국..."
+      ]
     },
     {
       "id": "insidertracking/71237",
@@ -811,10 +798,7 @@
       "datetime": "2026-12-08T21:04:47.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -824,13 +808,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "SMCI"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/71233",
@@ -839,19 +823,16 @@
       "datetime": "2026-12-08T21:00:00.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서..."
+      ]
     },
     {
       "id": "insidertracking/71232",
@@ -860,20 +841,17 @@
       "datetime": "2026-12-08T20:58:35.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨..."
+      ]
     },
     {
       "id": "HANAchina/73629",
@@ -1718,6 +1696,42 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73648",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73648",
+      "datetime": "2026-12-09T01:14:32.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 76,
+      "hasText": true,
+      "tickers": [
+        "MU"
+      ],
+      "summary": ">>Micron, 1,000억 달러 규모 자사주 매입 추진? 시장은 “아무도 믿지 않는다” •Micron이 미국 ‘CHIPS and Science Act’에 따른 자사주 매입 제한에서 수요일 해제...."
+    },
+    {
+      "id": "HANAchina/73647",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73647",
+      "datetime": "2026-12-09T01:13:13.000Z",
+      "localDateKst": "2026-12-09",
+      "tags": [
+        "macro",
+        "semi",
+        "power",
+        "healthcare"
+      ],
+      "score": 96,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>Gavin Baker: AI 속도 둔화는 좋은 일, 우리는 거품을 원하지 않음 •유명 기술 투자자 Gavin Baker는 미국 10년물 국채금리가 6%까지 상승한다면 부분적으로 AI 성장 속도가 둔화되는..."
+    },
+    {
       "id": "HANAchina/73646",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73646",
@@ -2007,8 +2021,7 @@
       "datetime": "2026-12-08T21:23:51.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 81,
       "hasText": true,
@@ -2018,10 +2031,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 법무부가 오늘 중국군과 연계된 중국 국적자 슈웨이 ‘샘’ 샤오에 대한 추가 기소장을 공개. 샤오는 앞서 기소된 슈퍼마이크로 공동창업자 이샨 ‘월리’ 랴오 및 대만 소재 슈퍼마이크로 전직 관리자와 공모해...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 법무부가 오늘 중국군과 연계된 중국 국적자 슈웨이 ‘샘’ 샤오에 대한 추가 기소장을 공개. 샤오는 앞서 기소된 슈퍼마이크로 공동창업자 이샨 ‘월리’ 랴오 및 대만 소재 슈퍼마이크로 전직 관리자와 공모해..."
+      ]
     },
     {
       "id": "insidertracking/71248",
@@ -2030,10 +2043,9 @@
       "datetime": "2026-12-08T21:19:38.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "earnings",
-        "semi"
+        "semi",
+        "earnings"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2042,11 +2054,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "금일 실적 발표 리스트 수요일 장전: 츄이(CHWY), 포토트로닉스(PLAB), 캠벨(CPB) 수요일 장후: 브로드컴(AVGO), 어도비(ADBE)",
       "tickers": [
         "AVGO",
         "ADBE"
-      ],
-      "summary": "금일 실적 발표 리스트 수요일 장전: 츄이(CHWY), 포토트로닉스(PLAB), 캠벨(CPB) 수요일 장후: 브로드컴(AVGO), 어도비(ADBE)"
+      ]
     },
     {
       "id": "insidertracking/71245",
@@ -2055,7 +2067,7 @@
       "datetime": "2026-12-08T21:18:59.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2065,8 +2077,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금일 & 익일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 9일 수요일 특이사항 없음 2026년 12월 10일 목요일 (익일) 00:00 – 기존주택판매 (11월) 00:30 – 원유재고..."
+      "summary": "금일 & 익일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 9일 수요일 특이사항 없음 2026년 12월 10일 목요일 (익일) 00:00 – 기존주택판매 (11월) 00:30 – 원유재고...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71244",
@@ -2077,7 +2089,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2086,10 +2097,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "AeroVironment (AVAV) 2027 회계연도 2분기 실적 요약 실적 • 매출 5.495억 달러, YoY +16%, 예상 5.1억 달러 상회 • 조정 EPS 0.89달러, YoY +102%, 예상...",
       "tickers": [
         "AVAV"
-      ],
-      "summary": "AeroVironment (AVAV) 2027 회계연도 2분기 실적 요약 실적 • 매출 5.495억 달러, YoY +16%, 예상 5.1억 달러 상회 • 조정 EPS 0.89달러, YoY +102%, 예상..."
+      ]
     },
     {
       "id": "insidertracking/71243",
@@ -2098,10 +2109,9 @@
       "datetime": "2026-12-08T21:14:27.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "earnings",
-        "macro"
+        "macro",
+        "earnings"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -2110,10 +2120,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Lululemon (LULU) 2026 회계연도 3분기 실적 요약 실적 • 매출 23.4억 달러, YoY -9%, 예상 23.1억 달러 상회 • GAAP EPS 1.74달러, YoY -32.8% • 관세 환급...",
       "tickers": [
         "LULU"
-      ],
-      "summary": "Lululemon (LULU) 2026 회계연도 3분기 실적 요약 실적 • 매출 23.4억 달러, YoY -9%, 예상 23.1억 달러 상회 • GAAP EPS 1.74달러, YoY -32.8% • 관세 환급..."
+      ]
     },
     {
       "id": "insidertracking/71242",
@@ -2124,7 +2134,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2133,10 +2142,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Synopsys (SNPS) 2026 회계연도 4분기 실적 요약 실적 • 매출 26.12억 달러, YoY +15.8%, 예상 25.59억 달러 대비 2.1% 상회 • 조정 EPS 4.42달러, YoY...",
       "tickers": [
         "SNPS"
-      ],
-      "summary": "Synopsys (SNPS) 2026 회계연도 4분기 실적 요약 실적 • 매출 26.12억 달러, YoY +15.8%, 예상 25.59억 달러 대비 2.1% 상회 • 조정 EPS 4.42달러, YoY..."
+      ]
     },
     {
       "id": "insidertracking/71241",
@@ -2155,10 +2164,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도는 엔비디아, 앤트로픽에 집중",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도는 엔비디아, 앤트로픽에 집중"
+      ]
     },
     {
       "id": "insidertracking/71239",
@@ -2167,20 +2176,18 @@
       "datetime": "2026-12-08T21:07:15.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI...",
+      "lead": 1,
       "tickers": [
         "MSFT",
         "META",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
+      ]
     },
     {
       "id": "insidertracking/71238",
@@ -2189,13 +2196,11 @@
       "datetime": "2026-12-08T21:06:22.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2209,8 +2214,7 @@
         "ALAB",
         "WDC",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국..."
+      ]
     },
     {
       "id": "insidertracking/71237",
@@ -2219,10 +2223,7 @@
       "datetime": "2026-12-08T21:04:47.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2232,13 +2233,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "SMCI"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/71234",
@@ -2247,7 +2248,7 @@
       "datetime": "2026-12-08T21:01:26.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2257,8 +2258,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 9일 미장 마감 S&P 500 - 7,256.92 +0.48% 다우 30 - 50,738.44 +0.63% 나스닥 - 24,026.11 +0.84% 러셀 2000 - 2,719.95..."
+      "summary": "2026년 12월 9일 미장 마감 S&P 500 - 7,256.92 +0.48% 다우 30 - 50,738.44 +0.63% 나스닥 - 24,026.11 +0.84% 러셀 2000 - 2,719.95...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71233",
@@ -2267,19 +2268,16 @@
       "datetime": "2026-12-08T21:00:00.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서..."
+      ]
     },
     {
       "id": "insidertracking/71232",
@@ -2288,20 +2286,17 @@
       "datetime": "2026-12-08T20:58:35.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨..."
+      ]
     },
     {
       "id": "HANAchina/73629",
@@ -6633,27 +6628,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73404",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73404",
-      "datetime": "2026-12-05T10:10:08.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>DeepSeek를 순환형 트랜스포머로 개조, GPU 4장으로 8회 반복 연산 구현 •캘리포니아대학교 샌디에이고 캠퍼스(UCSD), 칭화대, 난징대 등의 연구진이 DeepSeek V4.1-Flash를 순환형...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71020",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71020",
@@ -6674,22 +6648,6 @@
       },
       "summary": "일본 스시자로 원정 규제 12월 업데이트 결론부터 말하면 일본 정부가 '몇 월 며칠부터 외국인 처방을 법으로 전면 금지한다'고 특정 날짜를 공식 발표한 것은 아직 없음. 다만 11월 말부터 시작된 정부 경고,...",
       "lead": 3,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73403",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73403",
-      "datetime": "2026-12-05T09:58:35.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "macro",
-        "japan"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>노무라: BOJ의 명시적 금리인상 신호에도 엔화 약세 지속, 미국 재무부는 일본의 단독 외환시장 개입을 사실상 묵인했을 가능성 •우에다 가즈오 일본은행 총재의 이번 주 발언이 12월 금리인상을 예고한...",
-      "lead": 2,
       "tickers": []
     },
     {
@@ -8513,8 +8471,7 @@
       "datetime": "2026-12-08T21:23:51.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 81,
       "hasText": true,
@@ -8524,10 +8481,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 법무부가 오늘 중국군과 연계된 중국 국적자 슈웨이 ‘샘’ 샤오에 대한 추가 기소장을 공개. 샤오는 앞서 기소된 슈퍼마이크로 공동창업자 이샨 ‘월리’ 랴오 및 대만 소재 슈퍼마이크로 전직 관리자와 공모해...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 법무부가 오늘 중국군과 연계된 중국 국적자 슈웨이 ‘샘’ 샤오에 대한 추가 기소장을 공개. 샤오는 앞서 기소된 슈퍼마이크로 공동창업자 이샨 ‘월리’ 랴오 및 대만 소재 슈퍼마이크로 전직 관리자와 공모해..."
+      ]
     },
     {
       "id": "insidertracking/71248",
@@ -8536,10 +8493,9 @@
       "datetime": "2026-12-08T21:19:38.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "earnings",
-        "semi"
+        "semi",
+        "earnings"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -8548,11 +8504,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "금일 실적 발표 리스트 수요일 장전: 츄이(CHWY), 포토트로닉스(PLAB), 캠벨(CPB) 수요일 장후: 브로드컴(AVGO), 어도비(ADBE)",
       "tickers": [
         "AVGO",
         "ADBE"
-      ],
-      "summary": "금일 실적 발표 리스트 수요일 장전: 츄이(CHWY), 포토트로닉스(PLAB), 캠벨(CPB) 수요일 장후: 브로드컴(AVGO), 어도비(ADBE)"
+      ]
     },
     {
       "id": "insidertracking/71245",
@@ -8561,7 +8517,7 @@
       "datetime": "2026-12-08T21:18:59.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8571,8 +8527,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금일 & 익일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 9일 수요일 특이사항 없음 2026년 12월 10일 목요일 (익일) 00:00 – 기존주택판매 (11월) 00:30 – 원유재고..."
+      "summary": "금일 & 익일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 9일 수요일 특이사항 없음 2026년 12월 10일 목요일 (익일) 00:00 – 기존주택판매 (11월) 00:30 – 원유재고...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71244",
@@ -8583,7 +8539,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8592,10 +8547,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "AeroVironment (AVAV) 2027 회계연도 2분기 실적 요약 실적 • 매출 5.495억 달러, YoY +16%, 예상 5.1억 달러 상회 • 조정 EPS 0.89달러, YoY +102%, 예상...",
       "tickers": [
         "AVAV"
-      ],
-      "summary": "AeroVironment (AVAV) 2027 회계연도 2분기 실적 요약 실적 • 매출 5.495억 달러, YoY +16%, 예상 5.1억 달러 상회 • 조정 EPS 0.89달러, YoY +102%, 예상..."
+      ]
     },
     {
       "id": "insidertracking/71243",
@@ -8604,10 +8559,9 @@
       "datetime": "2026-12-08T21:14:27.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "earnings",
-        "macro"
+        "macro",
+        "earnings"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -8616,10 +8570,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Lululemon (LULU) 2026 회계연도 3분기 실적 요약 실적 • 매출 23.4억 달러, YoY -9%, 예상 23.1억 달러 상회 • GAAP EPS 1.74달러, YoY -32.8% • 관세 환급...",
       "tickers": [
         "LULU"
-      ],
-      "summary": "Lululemon (LULU) 2026 회계연도 3분기 실적 요약 실적 • 매출 23.4억 달러, YoY -9%, 예상 23.1억 달러 상회 • GAAP EPS 1.74달러, YoY -32.8% • 관세 환급..."
+      ]
     },
     {
       "id": "insidertracking/71242",
@@ -8630,7 +8584,6 @@
       "tags": [
         "earnings"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8639,10 +8592,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Synopsys (SNPS) 2026 회계연도 4분기 실적 요약 실적 • 매출 26.12억 달러, YoY +15.8%, 예상 25.59억 달러 대비 2.1% 상회 • 조정 EPS 4.42달러, YoY...",
       "tickers": [
         "SNPS"
-      ],
-      "summary": "Synopsys (SNPS) 2026 회계연도 4분기 실적 요약 실적 • 매출 26.12억 달러, YoY +15.8%, 예상 25.59억 달러 대비 2.1% 상회 • 조정 EPS 4.42달러, YoY..."
+      ]
     },
     {
       "id": "insidertracking/71241",
@@ -8661,10 +8614,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도는 엔비디아, 앤트로픽에 집중",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도는 엔비디아, 앤트로픽에 집중"
+      ]
     },
     {
       "id": "insidertracking/71239",
@@ -8673,20 +8626,18 @@
       "datetime": "2026-12-08T21:07:15.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI...",
+      "lead": 1,
       "tickers": [
         "MSFT",
         "META",
         "MU",
         "ORCL"
-      ],
-      "summary": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 타이그리스 파이낸셜, 매수(Buy) 유지 및 목표주가 690달러 → 710달러 상향. AI..."
+      ]
     },
     {
       "id": "insidertracking/71238",
@@ -8695,13 +8646,11 @@
       "datetime": "2026-12-08T21:06:22.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8715,8 +8664,7 @@
         "ALAB",
         "WDC",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국..."
+      ]
     },
     {
       "id": "insidertracking/71237",
@@ -8725,10 +8673,7 @@
       "datetime": "2026-12-08T21:04:47.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8738,13 +8683,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "SMCI"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 9일 (수요일) 1. 미국 증시 마감 현황 다우 30: 50,738.44 (+0.63%) S&P 500: 7,256.92 (+0.48%) 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/71234",
@@ -8753,7 +8698,7 @@
       "datetime": "2026-12-08T21:01:26.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8763,8 +8708,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 9일 미장 마감 S&P 500 - 7,256.92 +0.48% 다우 30 - 50,738.44 +0.63% 나스닥 - 24,026.11 +0.84% 러셀 2000 - 2,719.95..."
+      "summary": "2026년 12월 9일 미장 마감 S&P 500 - 7,256.92 +0.48% 다우 30 - 50,738.44 +0.63% 나스닥 - 24,026.11 +0.84% 러셀 2000 - 2,719.95...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71233",
@@ -8773,19 +8718,16 @@
       "datetime": "2026-12-08T21:00:00.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 9일 트럼프·시진핑 정상회담 · 트럼프와 시진핑, 다음 주 마이애미에서 정상회담 예정 · SCMP, 미중 양국의 긴장이 다시 고조되면서 정상회담에서..."
+      ]
     },
     {
       "id": "insidertracking/71232",
@@ -8794,20 +8736,17 @@
       "datetime": "2026-12-08T20:58:35.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨...",
       "tickers": [
         "NVDA",
         "MSFT",
         "AMZN",
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 9일 🇺🇸 아메리카 • 미국 하원 공화당은 연방정부 셧다운을 방지하기 위해 2027년 3월 19일까지 정부 운영 예산을 지원하는 임시예산안을 공개. 마이크 존슨..."
+      ]
     },
     {
       "id": "HANAchina/73629",
@@ -11383,7 +11322,8 @@
       "at": "2026-12-08T21:07:15.000Z",
       "post": "insidertracking/71239",
       "posts": [
-        "insidertracking/71239"
+        "insidertracking/71239",
+        "HANAchina/73648"
       ]
     },
     {
@@ -11447,7 +11387,10 @@
       "unconfirmed": true,
       "date": "2026-12-09",
       "at": "2026-12-09T00:45:09.000Z",
-      "post": "HANAchina/73644"
+      "post": "HANAchina/73644",
+      "posts": [
+        "HANAchina/73644"
+      ]
     },
     {
       "kind": "event",
@@ -11460,7 +11403,36 @@
       "unconfirmed": true,
       "date": "2026-12-09",
       "at": "2026-12-09T00:45:09.000Z",
-      "post": "HANAchina/73644"
+      "post": "HANAchina/73644",
+      "posts": [
+        "HANAchina/73644"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|-|2026-12-09",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-09",
+      "at": "2026-12-09T01:13:13.000Z",
+      "post": "HANAchina/73647"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MU|capital|-|2026-12-09",
+      "ticker": "MU",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-09",
+      "at": "2026-12-09T01:14:32.000Z",
+      "post": "HANAchina/73648"
     },
     {
       "kind": "event",
@@ -13839,38 +13811,6 @@
       "post": "bornlupin/21405",
       "posts": [
         "bornlupin/21405"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|MSFT|statement|GOOG|2026-12-03",
-      "ticker": "MSFT",
-      "event": "statement",
-      "counterparty": "GOOG",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-03",
-      "at": "2026-12-03T04:24:21.000Z",
-      "post": "bornlupin/21408",
-      "posts": [
-        "bornlupin/21408"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|deal|GOOGL|2026-12-03",
-      "ticker": "GOOG",
-      "event": "deal",
-      "counterparty": "GOOGL",
-      "topic": "ai-chip",
-      "unconfirmed": true,
-      "date": "2026-12-03",
-      "at": "2026-12-02T22:23:20.000Z",
-      "post": "bornlupin/21395",
-      "posts": [
-        "bornlupin/21395"
       ]
     }
   ]
