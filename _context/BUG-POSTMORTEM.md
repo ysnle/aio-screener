@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2966 - v60.98 - 모바일 시황 첫 화면의 지표 중복이 Pages 배포를 막음 (2026-12-10)
+
+- symptom/reproduction: v60.97 main CI의 browser-screen-structure에서 market-news-timeline phone의 charsAbove가 기준 426에서 467로 늘어 브라우저 검증과 Pages 배포가 중단됐다.
+- root_cause: 시황 첫 문단은 회차의 요약 뒤에 하단 회차 카드가 이미 표시하는 지표 이름과 등락 수치를 다시 열거했다.
+- fix: 첫 문단은 회차와 지표 움직임을 한 문장으로 요약하며, 개별 지표와 등락은 회차 카드에서 읽는다.
+- violated_rule: DESIGN §6.1-1 첫 화면 경중
+- prevention: 고정 데이터 전체 화면 구조 게이트에서 뉴스 시황의 모바일 첫 화면 분량을 기존 기준과 비교한다.
+- verification/residual: ci-screen-structure-check — 고정 데이터, market-news 데스크톱 및 모바일
+- files: src/domain/market/story/market-timeline.js, src/ui/pages/news.js
+
 ## P2965 - v60.97 - 캐시와 발표 예고가 새 시장 자료로 집계됨 (2026-12-10)
 
 - symptom/reproduction: 운영 상태는 캐시된 BLS 8개를 이번에 새로 수집했다고 기록했다. 발표 감시는 지난달 실적이나 발표 전 예고로 이번 발표 결과를 채웠다. 고용 일정에는 12월 4일 이후 날짜가 없었지만 일정 전체가 정상으로 기록됐다.

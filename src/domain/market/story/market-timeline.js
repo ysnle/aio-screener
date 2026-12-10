@@ -48,18 +48,15 @@ function slotView(slot, nowMs) {
 }
 
 /**
- * 뉴스 › 시황's head (DESIGN §6.1-1): the newest sealed slot in one sentence, its moved metrics as the lede. The page's
- * day line is 주요's head; this view reads its own slots. Moves are listed, not ranked (the producer's order is not a
- * size order). No sealed slot, ''. Pure.
+ * 뉴스 › 시황's head summarizes the latest sealed slot. The open slot shows the individual moves.
  */
 export function timelineHeadText(view) {
   const slot = view?.groups?.[0]?.slots?.[0];
   if (!slot) return '';
-  const at = `${monthDay(slot.kstDate)} ${slot.endLabel} 회차에는`;
+  const at = `${monthDay(slot.kstDate)} ${slot.endLabel} 회차`;
   if (slot.marksMissing) return `${at} 지표 기록이 없습니다.`;
-  if (!slot.moves.length) return `${at} 직전 회차보다 움직인 지표가 없었습니다.`;
-  const shown = slot.moves.slice(0, 3).map((move) => `${move.label} ${move.text}`).join(', ');
-  return `${at} 지표 ${slot.moves.length}개가 직전 회차보다 움직였습니다. 움직인 지표는 ${shown}${slot.moves.length > 3 ? ' 등' : ''}입니다.`;
+  if (!slot.moves.length) return `${at} 지표는 직전 회차와 같았습니다.`;
+  return `${at} 지표 ${slot.moves.length}개가 움직였습니다.`;
 }
 
 export function buildMarketTimelineView(timeline, nowMs = Date.now()) {

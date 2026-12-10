@@ -119,7 +119,7 @@ export function renderMarketTimeline({ documentRef: doc, root, nowMs = Date.now(
       first = false;
       const summary = el(doc, 'summary', null, 'market-slot-head');
       summary.append(el(doc, 'span', `${slot.endLabel} 회차`, 'market-slot-state'), el(doc, 'span', slot.label, 'market-slot-label'),
-        el(doc, 'span', [`헤드라인 ${slot.headlines.length}건`, slot.moves[0] ? `${slot.moves[0].label} ${slot.moves[0].text}` : null].filter(Boolean).join(', '), 'market-slot-meta'));
+        el(doc, 'span', `헤드라인 ${slot.headlines.length}건`, 'market-slot-meta'));
       details.append(summary, slotBody(doc, slot));
       nodes.push(details);
     }

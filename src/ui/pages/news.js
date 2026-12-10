@@ -32,7 +32,6 @@ import { newsImpactChain } from '../../domain/briefing/event-guide.js';
 import { fixKoreanTerms } from '../../domain/briefing/headline-terms.js';
 import { renderMarketTimeline } from '../components/market-timeline.js';
 import { timelineHeadText } from '../../domain/market/story/market-timeline.js';
-import { faceUnits } from '../../domain/content/face-terms.js';
 import { symbolNames } from '../components/move-news.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
 import { channelLineFor } from '../../domain/news/channel-lines.js';
@@ -1115,7 +1114,7 @@ function render({ documentRef, root, store, route }) {
   }
   appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, new Set(important.map(newsKey)), readArticle);
   const timeline = renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)
-  paintViewHead(documentRef, 'timeline', timeline?.available ? faceUnits(timelineHeadText(timeline)) : '');
+  paintViewHead(documentRef, 'timeline', timeline?.available ? timelineHeadText(timeline) : '');
   paintViewHead(documentRef, 'feed', feedHeadText(rows));
   renderNextSteps(documentRef, documentRef.getElementById('news-next'), newsFlow({ countryFilter: controls.countryFilter }).next); // v57.77
   container.dataset.aioNewsRenderer = 'native';
