@@ -1,14 +1,14 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-09T22:34:19.421Z",
+ "generatedAt": "2026-12-10T22:32:52.326Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3859,
- "stored": 3484,
- "attempted": 15,
+ "eligible": 3857,
+ "stored": 3481,
+ "attempted": 1,
  "updated": 0,
  "failures": [
   {
@@ -2675,6 +2675,17 @@
    "retryPolicy": "manual-or-explicit-SEC_RECHECK_UNSUPPORTED"
   },
   {
+   "symbol": "NACB",
+   "status": "TERMINAL_UNSUPPORTED",
+   "reasonCode": "required-us-gaap-annual-concepts-unavailable",
+   "reason": "no comparable annual US-GAAP revenue/net-income facts",
+   "conceptSetVersion": "sec-annual-concepts.v7",
+   "issuerTaxonomy": "US_GAAP",
+   "filingForms": [],
+   "attemptedAt": "2026-12-10T22:32:40.156Z",
+   "retryPolicy": "manual-or-explicit-SEC_RECHECK_UNSUPPORTED"
+  },
+  {
    "symbol": "NANO",
    "status": "TERMINAL_UNSUPPORTED",
    "reasonCode": "required-us-gaap-annual-concepts-unavailable",
@@ -4421,6 +4432,7 @@
   "BBCI",
   "BBTX",
   "BCCQ",
+  "BHAI",
   "BHAV",
   "BID",
   "BIP",
@@ -4700,6 +4712,7 @@
   "TLAC",
   "TLNC",
   "TLSA",
+  "TLWR",
   "TMCR",
   "TMTS",
   "TRAX",
@@ -4736,8 +4749,7 @@
   "YSS",
   "YSWY",
   "ZKP",
-  "BHAI",
-  "TLWR"
+  "NACB"
  ],
  "retryableFailures": [
   "AYA",
@@ -4754,40 +4766,40 @@
   "SCZM",
   "TRBG"
  ],
- "pointInTimeCoverage": 3484,
- "pointInTimeAcceptedCoverage": 3484,
+ "pointInTimeCoverage": 3481,
+ "pointInTimeAcceptedCoverage": 3481,
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
- "nextRefreshCandidates": 375,
+ "nextRefreshCandidates": 376,
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:48420090639",
-  "attemptedAt": "2026-12-09T22:34:02.472Z",
+  "runId": "gha:48662225962",
+  "attemptedAt": "2026-12-10T22:32:40.156Z",
   "sourceRevision": "sec-company-tickers:d32a0bdcf3627b78ad54445932ff5a2c8b680877a2414e3cf34dae57a2f357f1",
   "inputWatermarks": {
-   "universe": "2026-12-09T22:34:00.453Z",
-   "screener": "2026-12-09T22:33:04.160Z",
-   "previousArtifact": "2026-12-08T22:34:18.743Z"
+   "universe": "2026-12-10T22:32:37.965Z",
+   "screener": "2026-12-10T22:31:48.685Z",
+   "previousArtifact": "2026-12-09T22:34:19.421Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3859,
-   "attempted": 15,
+   "eligible": 3857,
+   "attempted": 1,
    "updated": 0,
-   "retained": 3484,
-   "pendingEligible": 375
+   "retained": 3481,
+   "pendingEligible": 376
   },
   "thisBatch": {
    "updated": 0,
-   "terminalUnsupported": 2,
-   "transientFailed": 13,
-   "recorded": 15
+   "terminalUnsupported": 1,
+   "transientFailed": 0,
+   "recorded": 1
   },
   "ledger": {
-   "total": 381,
-   "terminalUnsupported": 368,
+   "total": 382,
+   "terminalUnsupported": 369,
    "transientFailed": 13,
    "legacyUnknown": 0
   },
@@ -195434,100 +195446,6 @@
    },
    "quarterHistory": "2024-12-31::-31.358:d::;2025-03-31:0:-33.46:r::;2025-06-30:0:-25.424:r::;2025-09-30:0:-30.917:r::;2025-12-31::86.451:d:0:0;2026-03-31:9.893:56.06:r:0.183:6.746;2026-06-30:28.529:13.232:r:0.842:11.711;2026-09-30:35.934:-57.356:r:0.453:16.096"
   },
-  "OMEX": {
-   "symbol": "OMEX",
-   "cik": "0000798528",
-   "entityName": "ODYSSEY MARINE EXPLORATION INC",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-31",
-   "acceptedAt": "2026-03-31T20:13:57.000Z",
-   "availableAt": "2026-11-02T21:30:38.000Z",
-   "transportFetchedAt": "2026-11-30T07:41:41.006Z",
-   "reportAgeDays": 334,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001193125-26-134584",
-    "netIncome": "0001193125-26-134584",
-    "equity": "0001193125-26-134584",
-    "sharesOutstanding": "0001193125-26-443747"
-   },
-   "operandAvailability": {
-    "revenue": "2026-03-31T20:13:57.000Z",
-    "netIncome": "2026-03-31T20:13:57.000Z",
-    "equity": "2026-03-31T20:13:57.000Z",
-    "sharesOutstanding": "2026-11-02T21:30:38.000Z",
-    "priorRevenue": "2026-03-31T20:13:57.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-03-31T20:13:57.000Z",
-    "margin": "2026-03-31T20:13:57.000Z",
-    "roe": "2026-03-31T20:13:57.000Z",
-    "pe": "2026-11-02T21:30:38.000Z",
-    "pb": "2026-11-02T21:30:38.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-11-30T07:41:41.006Z",
-   "form": "10-K",
-   "accession": "0001193125-26-134584",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": 353719,
-   "netIncome": -43085185,
-   "equity": -37648703,
-   "equityBasis": "parent",
-   "sharesOutstanding": 2347568,
-   "sharesCheck": "consistent",
-   "sharesBasis": "dei-cover-post-split",
-   "sharesSplitRatio": 0.04,
-   "sharesObservedAt": "2026-10-29",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "RevenueFromContractWithCustomerIncludingAssessedTax",
-   "coverage": [
-    "revenue",
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "revGrowth",
-    "margin"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 422,
-    "acceptedTimeCount": 422,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": -54,
-   "margin": -12180.6,
-   "peEarnings": {
-    "basis": "ttm",
-    "concept": "common",
-    "value": -31011378,
-    "through": "2026-09-30",
-    "availableAt": "2026-11-02T21:30:38.000Z",
-    "derivedQuarter": true
-   },
-   "pbEquity": {
-    "value": -46207960,
-    "periodEnd": "2026-09-30"
-   },
-   "quarterHistory": "2024-12-31:0.136:-5.001:d::0.286;2025-03-31:0.135:2.242:r::0.067;2025-06-30:0.135:-14.848:r::0.067;2025-09-30:0.061:-13.073:r::0.067;2025-12-31:0.023:-17.406:d::0.067;2026-03-31:0.023:0.347:r::0.05;2026-06-30:0.078:-9.31:r::0.129;2026-09-30:0.109:-4.643:r::0.114"
-  },
   "OMSE": {
    "symbol": "OMSE",
    "cik": "0002012219",
@@ -228443,103 +228361,6 @@
    },
    "quarterHistory": "2024-12-31:216.261:2.172:d::;2025-03-31:210.253:2.105:r::;2025-06-30:214.193:8.338:r::;2025-09-30:217.96:9.809:r::;2025-12-31:217.388:3.129:d::;2026-03-31:209.691:1.13:r::;2026-06-30:210.883:6.073:r::;2026-09-30:212.404:3.511:r::"
   },
-  "RPID": {
-   "symbol": "RPID",
-   "cik": "0001380106",
-   "entityName": "RAPID MICRO BIOSYSTEMS, INC.",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-12",
-   "acceptedAt": "2026-03-12T20:53:11.000Z",
-   "availableAt": "2026-03-12T20:53:11.000Z",
-   "transportFetchedAt": "2026-11-30T07:38:38.094Z",
-   "reportAgeDays": 334,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001380106-26-000034",
-    "netIncome": "0001380106-26-000034",
-    "equity": "0001380106-26-000034",
-    "sharesOutstanding": "0001380106-26-000034"
-   },
-   "operandAvailability": {
-    "revenue": "2026-03-12T20:53:11.000Z",
-    "netIncome": "2026-03-12T20:53:11.000Z",
-    "equity": "2026-03-12T20:53:11.000Z",
-    "sharesOutstanding": "2026-03-12T20:53:11.000Z",
-    "priorRevenue": "2026-03-12T20:53:11.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-03-12T20:53:11.000Z",
-    "margin": "2026-03-12T20:53:11.000Z",
-    "roe": "2026-03-12T20:53:11.000Z",
-    "pe": "2026-03-12T20:53:11.000Z",
-    "pb": "2026-03-12T20:53:11.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-11-30T07:38:38.094Z",
-   "form": "10-K",
-   "accession": "0001380106-26-000034",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": 33587000,
-   "netIncome": -47123000,
-   "equity": 33206000,
-   "equityBasis": "parent",
-   "sharesOutstanding": 44679341,
-   "sharesCheck": "consistent",
-   "sharesBasis": "weighted-diluted",
-   "sharesObservedAt": "2025-12-31",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "RevenueFromContractWithCustomerExcludingAssessedTax",
-   "coverage": [
-    "revenue",
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "revGrowth",
-    "margin",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 235,
-    "acceptedTimeCount": 235,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": 19.7,
-   "margin": -140.3,
-   "roe": -86.8,
-   "peEarnings": {
-    "basis": "ttm",
-    "concept": "net-income",
-    "value": -50963000,
-    "through": "2026-09-30",
-    "availableAt": "2026-11-19T22:10:50.000Z",
-    "derivedQuarter": true
-   },
-   "roeBasis": "average-equity",
-   "equityPrior": 75352000,
-   "pbEquity": {
-    "value": 8810000,
-    "periodEnd": "2026-09-30"
-   },
-   "quarterHistory": "2024-12-31:8.218:-9.666:d:20.2:7.519;2025-03-31:7.205:-11.263:r:20.722:4.521;2025-06-30:7.262:-11.858:r:20.56:6.048;2025-09-30:7.838:-11.505:r:21.068:5.43;2025-12-31:11.282:-12.497:d:17.593:3.134;2026-03-31:8.002:-14.275:r:17.447:6.367;2026-06-30:8.054:-12.923:r:18.918:5.515;2026-09-30:9.528:-11.268:r:19.658:7.669"
-  },
   "RPRX": {
    "symbol": "RPRX",
    "cik": "0001802768",
@@ -258414,88 +258235,6 @@
     "periodEnd": "2026-09-30"
    },
    "quarterHistory": "2024-12-31::-72.698:r:51.381:65.046;2025-03-31::10.101:r:68.895:80.011;2025-06-30::1.731:r:66.648:79.105;2025-09-30::7.074:r:62.006:88.224;2025-12-31::14.57:d:64.962:82.122;2026-03-31::5.661:r:84.076:93.996;2026-06-30::6.017:r:88.081:97.746;2026-09-30::-2.821:r:78.016:97.15"
-  },
-  "TGHL": {
-   "symbol": "TGHL",
-   "cik": "0002024114",
-   "entityName": "GrowHub Ltd",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-05-15",
-   "acceptedAt": "2026-05-15T21:30:31.000Z",
-   "availableAt": "2026-05-15T21:30:31.000Z",
-   "transportFetchedAt": "2026-12-03T22:35:12.641Z",
-   "reportAgeDays": 338,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001493152-26-023959",
-    "netIncome": "0001493152-26-023959",
-    "equity": "0001493152-26-023959",
-    "sharesOutstanding": null
-   },
-   "operandAvailability": {
-    "revenue": "2026-05-15T21:30:31.000Z",
-    "netIncome": "2026-05-15T21:30:31.000Z",
-    "equity": "2026-05-15T21:30:31.000Z",
-    "sharesOutstanding": null,
-    "priorRevenue": "2026-05-15T21:30:31.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-05-15T21:30:31.000Z",
-    "margin": "2026-05-15T21:30:31.000Z",
-    "roe": "2026-05-15T21:30:31.000Z",
-    "pe": "2026-05-15T21:30:31.000Z",
-    "pb": "2026-05-15T21:30:31.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-12-03T22:35:12.641Z",
-   "form": "20-F",
-   "accession": "0001493152-26-023959",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "SGD",
-   "reportedAmounts": {
-    "currency": "SGD",
-    "revenue": 83032,
-    "netIncome": -17200587,
-    "equity": -2956318
-   },
-   "revenue": null,
-   "netIncome": null,
-   "equity": null,
-   "equityBasis": "parent",
-   "sharesOutstanding": null,
-   "sharesCheck": "reporting-currency-differs",
-   "sharesBasis": null,
-   "sharesObservedAt": null,
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "Revenues",
-   "coverage": [
-    "revGrowth",
-    "margin"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 40,
-    "acceptedTimeCount": 40,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": -65,
-   "margin": -20715.6
   },
   "TGLS": {
    "symbol": "TGLS",
@@ -331783,10 +331522,10 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3814,
-  "eligible": 3859,
-  "passAttempted": 42,
-  "passUpdated": 1,
+  "classified": 3812,
+  "eligible": 3857,
+  "passAttempted": 45,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
@@ -345662,6 +345401,12 @@
    "cik": "0001834488",
    "observedAt": "2026-12-01T22:34:33.686Z"
   },
+  "NACB": {
+   "sic": "6022",
+   "description": "State Commercial Banks",
+   "cik": "0001947463",
+   "observedAt": "2026-12-10T22:32:40.156Z"
+  },
   "NAGE": {
    "sic": "2833",
    "description": "Medicinal Chemicals & Botanical Products",
@@ -346999,12 +346744,6 @@
    "description": "Pharmaceutical Preparations",
    "cik": "0001285819",
    "observedAt": "2026-12-05T00:33:30.327Z"
-  },
-  "OMEX": {
-   "sic": "4400",
-   "description": "Water Transportation",
-   "cik": "0000798528",
-   "observedAt": "2026-11-30T07:37:35.265Z"
   },
   "OMSE": {
    "sic": "3533",
@@ -349592,12 +349331,6 @@
    "cik": "0001912884",
    "observedAt": "2026-11-16T07:33:42.799Z"
   },
-  "RPID": {
-   "sic": "3826",
-   "description": "Laboratory Analytical Instruments",
-   "cik": "0001380106",
-   "observedAt": "2026-11-30T07:37:35.265Z"
-  },
   "RPRX": {
    "sic": "2834",
    "description": "Pharmaceutical Preparations",
@@ -351859,12 +351592,6 @@
    "description": "Rolling Drawing & Extruding of  Nonferrous Metals",
    "cik": "0000850429",
    "observedAt": "2026-12-02T22:32:27.337Z"
-  },
-  "TGHL": {
-   "sic": "7374",
-   "description": "Services-Computer Processing & Data Preparation",
-   "cik": "0002024114",
-   "observedAt": "2026-12-03T22:34:10.113Z"
   },
   "TGLS": {
    "sic": "3211",
