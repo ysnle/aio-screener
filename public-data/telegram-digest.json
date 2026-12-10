@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-10T10:52:11.278Z",
-  "attemptedAt": "2026-12-10T10:52:11.278Z",
-  "lastSuccessfulAt": "2026-12-10T10:52:11.278Z",
+  "generatedAt": "2026-12-10T11:22:10.661Z",
+  "attemptedAt": "2026-12-10T11:22:10.661Z",
+  "lastSuccessfulAt": "2026-12-10T11:22:10.661Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-26T10:52:05.685Z",
-  "until": "2026-12-10T10:52:05.685Z",
+  "since": "2026-11-26T11:22:05.315Z",
+  "until": "2026-12-10T11:22:05.315Z",
   "current24hWindow": {
     "start": "2026-12-08T23:00:00.000Z",
     "end": "2026-12-09T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1071,
-      "freshCount": 38,
-      "eligibleTextCount": 1046,
+      "count": 1070,
+      "freshCount": 19,
+      "eligibleTextCount": 1045,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 834,
+      "count": 835,
       "freshCount": 35,
-      "eligibleTextCount": 832,
+      "eligibleTextCount": 833,
       "selectedCount": 131,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73767
+      "lastPostId": 73769
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2125,
-  "retainedItemCount": 414,
+  "retainedItemCount": 402,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -152,7 +152,7 @@
     "documentPostCount": 1,
     "imageOnlyCount": 9,
     "highSignalCount": 441,
-    "broadSignalCount": 953,
+    "broadSignalCount": 954,
     "selectedRawCount": 372,
     "selectedEligibleCount": 372,
     "selectedRawCoveragePct": 17.7,
@@ -160,13 +160,13 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "equity": 104,
+    "macro": 351,
+    "power": 250,
     "earnings": 249,
-    "macro": 350,
-    "equity": 103,
     "semi": 636,
-    "market-note": 799,
+    "market-note": 797,
     "geo": 217,
-    "power": 249,
     "kr-market": 94,
     "japan": 61,
     "ai-policy": 171,
@@ -277,20 +277,20 @@
     "TER": 1
   },
   "themes": [
-    "Market Notes (799 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 기업용 제미나이 AI 에이전트를 글로벌 출시하며 앤트로픽의 클로드 오퍼스 5.5와 소넷 5.5를...",
+    "Market Notes (797 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를...",
     "Semiconductors/Memory (636 posts in 14-day research window): 엔비디아 10-Q 관련 정리 - 2026년 12월 10일 10-Q 분기보고서 제출 · 엔비디아, 미국 증권거래위원회(SEC)에 지연된 10-Q 분기보고서 제출 보도 · 오전 6시 50분, 10-Q 제출 관련...",
-    "Macro/Rates (350 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를 위한 예산안 처리에 실패. 공화당의 연내 대규모 종합 법안 처리 계획에도 차질 발생. • 미국 하원은 대통령,...",
+    "Macro/Rates (351 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 10일 트럼프·연준 금리 인하 압박 · WSJ, 트럼프 대통령이 연준 이사들에게 이메일을 통해 사적으로 금리 인하를 압박했다고 보도 · 연준,...",
+    "AI Power/Grid (250 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
     "Earnings/Corporate (249 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
-    "AI Power/Grid (249 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
     "Geopolitics (217 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (171 posts in 14-day research window): 오펜하이머(Oppenheimer), 앤트로픽 $ANT , 투자의견 Outperform, 목표주가 $150 투자자 미팅과 연간 수천만 달러 중반 규모를 지출하는 고객사와의 전문가 인터뷰를 진행한 결과, 투자자들은 대체로 매출 전망치가 달성 가능한 수준이라고 평가. 2027년 예상 매출: 1,390억 달러 2028년...",
-    "Equity/Analyst (103 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
+    "Equity/Analyst (104 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
   ],
   "catalysts": [
     {
       "key": "NVDA",
       "count": 317,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를 위한 예산안 처리에 실패. 공화당의 연내 대규모 종합 법안 처리 계획에도 차질 발생. • 미국 하원은 대통령,..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를..."
     },
     {
       "key": "AMZN",
@@ -355,8 +355,8 @@
       "topics": [
         "macro"
       ],
-      "count": 350,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를 위한 예산안 처리에 실패. 공화당의 연내 대규모 종합 법안 처리 계획에도 차질 발생. • 미국 하원은 대통령,..."
+      "count": 351,
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 10일 트럼프·연준 금리 인하 압박 · WSJ, 트럼프 대통령이 연준 이사들에게 이메일을 통해 사적으로 금리 인하를 압박했다고 보도 · 연준,..."
     },
     {
       "id": "geo",
@@ -400,7 +400,7 @@
       "topics": [
         "power"
       ],
-      "count": 249,
+      "count": 250,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -427,7 +427,7 @@
       "topics": [
         "equity"
       ],
-      "count": 103,
+      "count": 104,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
     },
     {
@@ -490,8 +490,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 799,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 기업용 제미나이 AI 에이전트를 글로벌 출시하며 앤트로픽의 클로드 오퍼스 5.5와 소넷 5.5를..."
+      "count": 797,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를..."
     }
   ],
   "pageMap": {
@@ -750,17 +750,14 @@
       "datetime": "2026-12-10T05:08:53.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를..."
+      ]
     },
     {
       "id": "insidertracking/71350",
@@ -1671,6 +1668,22 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73768",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73768",
+      "datetime": "2026-12-10T11:01:40.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "macro",
+        "power"
+      ],
+      "lead": 1,
+      "score": 55,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>Timiraos: 워시, 내년 금리 인상과 금융시장 충격 사이에서 어려운 선택 직면 •AI 데이터센터 투자가 미국의 경제 수요를 지속적으로 뒷받침하고 있으며, 관세와 에너지 비용으로 인한 인플레이션 압력도..."
+    },
+    {
       "id": "HANAchina/73767",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73767",
@@ -1998,13 +2011,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 56,
       "hasText": true,
+      "summary": ">> TSMC 11월 매출 • 11월 매출 5,619.1억TWD YoY+63.5%, MoM-4.3%",
+      "lead": 2,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">> TSMC 11월 매출 • 11월 매출 5,619.1억TWD YoY+63.5%, MoM-4.3%"
+      ]
     },
     {
       "id": "bornlupin/21525",
@@ -2031,6 +2044,30 @@
       "summary": "TSMC 26년 11월 매출 5,619억 1,000만 대만달러 YoY +63.5%, MoM -4.3% 2026년 1~11월 누적 매출: 5조 475억 2,000만 대만달러 - 전년 동기 대비(YoY): +45.3%"
     },
     {
+      "id": "HANAchina/73748",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73748",
+      "datetime": "2026-12-10T05:33:20.000Z",
+      "localDateKst": "2026-12-10",
+      "tags": [
+        "earnings",
+        "semi"
+      ],
+      "lead": 2,
+      "score": 56,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "TSM"
+      ],
+      "summary": ">> TSMC 11월 매출 • 11월 매출 5,619.1억TWD YoY+63.5%, MoM-4.3%"
+    },
+    {
       "id": "bornlupin/21524",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21524",
@@ -2055,8 +2092,7 @@
       "localDateKst": "2026-12-10",
       "tags": [
         "semi",
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 55,
       "hasText": true,
@@ -2066,8 +2102,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 (14:10 기준) 반도체 양전 전기·전자 양전 2차전지 양전 전력기기 대체로 양전 자동차 양전 IT 서비스 양전 화학 대체로 양전 유통 대체로 양전 금속 대체로 양전 증권 양전 건설 대체로 양전..."
+      "summary": "국장 히트맵 (14:10 기준) 반도체 양전 전기·전자 양전 2차전지 양전 전력기기 대체로 양전 자동차 양전 IT 서비스 양전 화학 대체로 양전 유통 대체로 양전 금속 대체로 양전 증권 양전 건설 대체로 양전...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71385",
@@ -2076,9 +2112,7 @@
       "datetime": "2026-12-10T05:13:03.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "macro",
-        "geo",
-        "earnings"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
@@ -2088,8 +2122,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 선물 현황 다우: 50,405.10 (-0.65%) S&P500: 7,204.90 (-0.73%) 나스닥100:..."
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 선물 현황 다우: 50,405.10 (-0.65%) S&P500: 7,204.90 (-0.73%) 나스닥100:...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71384",
@@ -2098,17 +2132,14 @@
       "datetime": "2026-12-10T05:08:53.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를..."
+      ]
     },
     {
       "id": "HANAchina/73744",
@@ -2207,9 +2238,7 @@
       "datetime": "2026-12-10T02:57:34.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "ai-policy",
-        "healthcare"
+        "market-note"
       ],
       "score": 79,
       "hasText": true,
@@ -2219,12 +2248,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "JPM 2027, 1월 11일-14일 개최 AI 섹션은 독립적인 산업의 핵심 축으로 나누어 1월 13일 발표 Key note는 11일 Open AI, 연사 그렉 13일 microsoft ai, 연사는 술레이만...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "JPM 2027, 1월 11일-14일 개최 AI 섹션은 독립적인 산업의 핵심 축으로 나누어 1월 13일 발표 Key note는 11일 Open AI, 연사 그렉 13일 microsoft ai, 연사는 술레이만..."
+      ]
     },
     {
       "id": "HANAchina/73739",
@@ -2266,18 +2295,16 @@
       "datetime": "2026-12-10T02:14:35.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "power",
         "earnings",
-        "healthcare"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "브로드컴(AVGO) Q4 2026 어닝콜 요약 긍정 요인: • 폭발적인 실적 성장. 4분기 매출은 354억달러로 전년 대비 97% 증가하며 가이던스 348억달러 상회. 비GAAP EPS는 3.91달러로 2배...",
+      "lead": 2,
       "tickers": [
         "AVGO"
-      ],
-      "summary": "브로드컴(AVGO) Q4 2026 어닝콜 요약 긍정 요인: • 폭발적인 실적 성장. 4분기 매출은 354억달러로 전년 대비 97% 증가하며 가이던스 348억달러 상회. 비GAAP EPS는 3.91달러로 2배..."
+      ]
     },
     {
       "id": "HANAchina/73736",
@@ -2356,13 +2383,13 @@
         "semi",
         "kr-market"
       ],
-      "lead": 2,
       "score": 64,
       "hasText": true,
+      "summary": ">>SK hynix, 말레이시아에 대규모 후공정 생산기지 건설 추진 (중국언론 인용) •SK hynix가 최근 말레이시아에 신규 후공정 생산기지를 건설하기로 결정함. 범용 메모리 패키징, 테스트, 모듈 조립...",
+      "lead": 2,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": ">>SK hynix, 말레이시아에 대규모 후공정 생산기지 건설 추진 (중국언론 인용) •SK hynix가 최근 말레이시아에 신규 후공정 생산기지를 건설하기로 결정함. 범용 메모리 패키징, 테스트, 모듈 조립..."
+      ]
     },
     {
       "id": "HANAchina/73727",
@@ -2371,16 +2398,16 @@
       "datetime": "2026-12-10T01:25:33.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "earnings",
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 54,
       "hasText": true,
+      "summary": ">>브로드컴 CEO: 2027 회계연도 4개 프런티어 AI 모델 고객사에 서로 다른 XPU 대량 양산 버전 공급 예정 •브로드컴 CEO는 실적 발표에서 XPU 수요가 지속적으로 가속화되고 있으며, 각 프런티어...",
+      "lead": 2,
       "tickers": [
         "AVGO"
-      ],
-      "summary": ">>브로드컴 CEO: 2027 회계연도 4개 프런티어 AI 모델 고객사에 서로 다른 XPU 대량 양산 버전 공급 예정 •브로드컴 CEO는 실적 발표에서 XPU 수요가 지속적으로 가속화되고 있으며, 각 프런티어..."
+      ]
     },
     {
       "id": "HANAchina/73723",
@@ -2455,8 +2482,7 @@
       "localDateKst": "2026-12-10",
       "tags": [
         "semi",
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 55,
       "hasText": true,
@@ -2466,8 +2492,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 (09:15 기준) 반도체 양전 반도체 장비 양전 전기·전자 양전 2차전지 양전 전력기기 양전 자동차 양전 방산 대체로 양전 기계·장비 양전 화학 대체로 양전 IT 서비스 양전 유통 대체로 양전..."
+      "summary": "국장 히트맵 (09:15 기준) 반도체 양전 반도체 장비 양전 전기·전자 양전 2차전지 양전 전력기기 양전 자동차 양전 방산 대체로 양전 기계·장비 양전 화학 대체로 양전 IT 서비스 양전 유통 대체로 양전...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73714",
@@ -6500,38 +6526,6 @@
       "hasText": true,
       "summary": ">>중국 천연고무 가격 9년 만에 최고치…타이어 업체 가격 인상에도 원가 부담 지속, 합성고무 대체 수요 확대 가능성 (재련사) •천연고무 가격이 올해 들어 약 30% 상승하며 9년여 만에 최고치. 9월...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73529",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73529",
-      "datetime": "2026-12-07T12:14:33.000Z",
-      "localDateKst": "2026-12-07",
-      "tags": [
-        "equity"
-      ],
-      "score": 60,
-      "hasText": true,
-      "summary": ">>Meta, 개인용 AI 에이전트 Muse 글로벌 확대…이메일·캘린더 등 앱 연동해 업무 수행 •Meta는 개인용 AI 에이전트 Muse를 전 세계 더 많은 성인 사용자에게 확대 제공한다고 발표. Muse는...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73528",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73528",
-      "datetime": "2026-12-07T12:12:50.000Z",
-      "localDateKst": "2026-12-07",
-      "tags": [
-        "semi"
-      ],
-      "score": 86,
-      "hasText": true,
-      "summary": ">>Citi, NVIDIA 목표주가 240달러에서 190달러로 하향…매수 의견 유지 •Citi는 NVIDIA 목표주가를 기존 240달러에서 190달러로 하향 조정했으나, 투자의견은 매수를 유지. Citi...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
     },
     {
       "id": "insidertracking/71153",
