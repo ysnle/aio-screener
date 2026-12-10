@@ -23,8 +23,8 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-10T16:51:59.649Z",
-  "dataRevision": "market-snapshot:2026-12-10T16:51:09.864Z:1816d7c0",
+  "generatedAt": "2026-12-10T17:22:30.935Z",
+  "dataRevision": "market-snapshot:2026-12-10T17:21:07.722Z:58022497",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
   "overallBasis": {
@@ -41,7 +41,7 @@
   "featureAvailability": {
     "market-breadth": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-10T16:51:09.864Z",
+      "asOf": "2026-12-10T17:21:07.722Z",
       "missingReason": null,
       "sources": [
         "durable"
@@ -57,7 +57,7 @@
     },
     "quotes": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-10T16:51:59.649Z",
+      "asOf": "2026-12-10T17:22:30.935Z",
       "missingReason": null,
       "sources": [
         "fast"
@@ -65,7 +65,7 @@
     },
     "ai-chat": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-10T16:51:59.649Z",
+      "asOf": "2026-12-10T17:22:30.935Z",
       "missingReason": null,
       "sources": [
         "fast"
@@ -91,8 +91,8 @@
   "domainReceipts": {
     "market-quotes": {
       "publicationStatus": "SUCCESS",
-      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T16:51:09.864Z",
-      "lastSuccessfulObservation": "2026-12-10T16:51:09.864Z",
+      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T17:21:07.722Z",
+      "lastSuccessfulObservation": "2026-12-10T17:21:07.722Z",
       "counts": {
         "eligible": 82,
         "attempted": 82,
@@ -102,8 +102,8 @@
     },
     "news": {
       "publicationStatus": "PARTIAL",
-      "userCopy": "일부만 갱신 — 기존값 유지 중 · 마지막 성공 관측 2026-12-10T16:51:09.864Z",
-      "lastSuccessfulObservation": "2026-12-10T16:51:09.864Z",
+      "userCopy": "일부만 갱신 — 기존값 유지 중 · 마지막 성공 관측 2026-12-10T17:21:07.722Z",
+      "lastSuccessfulObservation": "2026-12-10T17:21:07.722Z",
       "counts": {
         "eligible": 44,
         "attempted": 44,
@@ -113,8 +113,8 @@
     },
     "macro-fred": {
       "publicationStatus": "SUCCESS",
-      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T16:51:09.864Z",
-      "lastSuccessfulObservation": "2026-12-10T16:51:09.864Z",
+      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T17:21:07.722Z",
+      "lastSuccessfulObservation": "2026-12-10T17:21:07.722Z",
       "counts": {
         "eligible": 23,
         "attempted": 19,
@@ -135,8 +135,8 @@
     },
     "macro-bea": {
       "publicationStatus": "SUCCESS",
-      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T16:51:10.007Z",
-      "lastSuccessfulObservation": "2026-12-10T16:51:10.007Z",
+      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T17:21:07.799Z",
+      "lastSuccessfulObservation": "2026-12-10T17:21:07.799Z",
       "counts": {
         "eligible": 1,
         "attempted": 1,
@@ -145,14 +145,14 @@
       }
     },
     "treasury-curve": {
-      "publicationStatus": "NOT_ATTEMPTED",
-      "userCopy": "이번 배치 미수집 · 마지막 성공 관측 2026-12-10T16:21:13.924Z",
-      "lastSuccessfulObservation": "2026-12-10T16:21:13.924Z",
+      "publicationStatus": "SUCCESS",
+      "userCopy": "새 수집 성공 · 마지막 성공 관측 2026-12-10T17:21:07.800Z",
+      "lastSuccessfulObservation": "2026-12-10T17:21:07.800Z",
       "counts": {
         "eligible": 1,
-        "attempted": 0,
-        "updated": 0,
-        "retained": 1
+        "attempted": 1,
+        "updated": 1,
+        "retained": 0
       }
     },
     "surveys-aaii": {
@@ -172,7 +172,7 @@
       "status": "CURRENT",
       "statusCode": "CONFIGURED_HEALTHY",
       "source": "github-actions",
-      "lastSuccessfulAt": "2026-12-10T16:51:09.864Z",
+      "lastSuccessfulAt": "2026-12-10T17:21:07.722Z",
       "coverage": {
         "required": 16,
         "observed": 16,
@@ -187,10 +187,10 @@
         "coverageComplete": true,
         "quoteQualityComplete": true,
         "blockedQuotes": [],
-        "generatedAt": "2026-12-10T16:51:09.864Z",
-        "ageHours": 0.01,
+        "generatedAt": "2026-12-10T17:21:07.722Z",
+        "ageHours": 0.02,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-10T16:51:59.649Z",
+        "evaluatedAt": "2026-12-10T17:22:30.935Z",
         "reason": null
       },
       "readiness": {
@@ -210,14 +210,14 @@
         "status": "CURRENT",
         "statusCode": 200,
         "coverage": "16/16",
-        "revision": "fast-quotes:0ac99fef",
+        "revision": "fast-quotes:efa661d2",
         "sourceSha": "65f817bab9c52ff1e2f523ae5544a115276651dc",
-        "observedAt": "2026-12-10T16:51:59.649Z",
+        "observedAt": "2026-12-10T17:22:30.935Z",
         "source": "periodic-live-health",
         "observationStatus": "SUCCESS",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-10T16:51:59.649Z"
+        "evidenceEvaluatedAt": "2026-12-10T17:22:30.935Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -250,14 +250,14 @@
   },
   "ai": {
     "scheduledAnalysis": {
-      "status": "BLOCKED",
-      "statusCode": "CONFIGURED_BROKEN",
+      "status": "CURRENT",
+      "statusCode": "CONFIGURED_HEALTHY",
       "source": "github-actions",
-      "lastCallSucceeded": "BLOCKED",
+      "lastCallSucceeded": "CURRENT",
       "evidence": {
-        "marketAnalysisOk": false,
+        "marketAnalysisOk": true,
         "retainedFrom": null,
-        "generatedAt": "2026-12-10T16:51:09.864Z"
+        "generatedAt": "2026-12-10T17:21:07.722Z"
       }
     },
     "publicChat": {
@@ -269,7 +269,7 @@
       "health": {
         "status": "CURRENT",
         "statusCode": 200,
-        "observedAt": "2026-12-10T16:51:59.649Z",
+        "observedAt": "2026-12-10T17:22:30.935Z",
         "revision": "v60.98",
         "sourceSha": "b6bdddb44e7b03a73a10921e8711a19f51ca728b",
         "configured": true,
@@ -285,7 +285,7 @@
         "observationStatus": "SUCCESS",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-10T16:51:59.649Z"
+        "evidenceEvaluatedAt": "2026-12-10T17:22:30.935Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -295,7 +295,7 @@
       "rights": "REVIEW_REQUIRED",
       "statusCode": "RIGHTS_REVIEW_REQUIRED",
       "use": "reference",
-      "lastFetchAt": "2026-12-10T16:51:09.864Z"
+      "lastFetchAt": "2026-12-10T17:21:07.722Z"
     },
     "fred": {
       "rights": "REVIEW_REQUIRED",
@@ -305,8 +305,8 @@
         "BAMLH0A0HYM2: ICE Data Indices — reproduction requires ICE prior written permission (FRED series notice)"
       ],
       "status": "CURRENT",
-      "lastAttemptAt": "2026-12-10T16:51:10.001Z",
-      "lastFetchAt": "2026-12-10T16:51:10.001Z"
+      "lastAttemptAt": "2026-12-10T17:21:07.793Z",
+      "lastFetchAt": "2026-12-10T17:21:07.793Z"
     },
     "sec": {
       "rights": "REVIEW_REQUIRED",
@@ -320,7 +320,7 @@
   "reconciliation": {
     "tier0": {
       "status": "MATCH",
-      "artifact": "market-snapshot:2026-12-10T16:51:09.864Z:1816d7c0",
+      "artifact": "market-snapshot:2026-12-10T17:21:07.722Z:58022497",
       "uiEvidence": "same-revision-contract",
       "observedAtComplete": true
     },
@@ -458,7 +458,7 @@
           }
         ]
       },
-      "sourceRevision": "market-snapshot:2026-12-10T16:51:09.864Z:1816d7c0",
+      "sourceRevision": "market-snapshot:2026-12-10T17:21:07.722Z:58022497",
       "sourceArtifacts": [
         "public-data/data.json",
         "public-data/market-snapshot.json",
