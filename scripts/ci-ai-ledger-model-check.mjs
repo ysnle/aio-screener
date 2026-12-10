@@ -13,7 +13,9 @@
 // storage, the next storage write fails, the clock moves 2 h (from 10/31 23:00Z across the UTC day and month), 4 days
 // (past the 3-day idempotency window) or 71 days (past month retention). Each mutateQuota call is one indivisible
 // step, as in production (blockConcurrencyWhile serializes every caller). The clock is Date.now; storage clones on
-// get and put, as Durable Object storage does. Both budget modes run: hard (the cap refuses) and target (live
+// get and put, as Durable Object storage does. v60.99: storage holds the counters value ('quota-counters') and one key
+// per reservation ('quota-row:<key>'), written in one transaction per save (the injected failure rolls it back), and
+// the invariants read the ledger rebuilt from those keys. Both budget modes run: hard (the cap refuses) and target (live
 // setting AI_MONTHLY_BUDGET_MODE=target: the cap warns, never refuses).
 //
 // Invariants (checked against what storage holds after every event):
@@ -33,7 +35,10 @@
 // L2 is part of L1's bookkeeping (a started release keeps its amount); it is listed so a reader sees the promise.
 //
 // Out of scope: the :retry1/:retry2 waiver and its per-connection-day bound, the other continuation suffixes (one
-// key stands for the closed set; the suffix parse is unit-tested in worker/ai-contract.test.mjs), the saver (no-search) variant, legacy-month migration, the daily request cap (300) and per-client cap,
+// key stands for the closed set; the suffix parse, the 4-per-attempt bound and the day continuation ceiling are
+// unit-tested in worker/ai-contract.test.mjs), the saver (no-search) variant, legacy-month migration and the move of
+// the single-value ledger to per-key rows, the automation day bucket, the daily dollar backstops (passed at their $500
+// maximum so they never bind), the daily request cap (300) and per-client cap,
 // the HTTP layer and the provider call itself (dispatchAi's order is reserve -> start -> settle or release; this
 // check allows every order of those calls, which is wider).
 //
@@ -84,7 +89,11 @@ const VARIANTS = [
     ['waiverKey = clientKey; clientKey = null; dayWaived = true; }', '}'],
   ] },
   { label: '면제 요청 해제 때 하루 질문 수 차감', expect: ['L5'], replacements: [
-    ['if (reservation?.dayWaived !== true) this.counts.days[dayKey]', 'this.counts.days[dayKey]'],
+    ['reservation?.dayWaived === true ? CONTINUATION_DAY_PREFIX + dayKey : dayCounterKey(reservation, dayKey)', 'dayCounterKey(reservation, dayKey)'],
+  ] },
+  // v60.99 per-key storage: a save that writes the counters but not the changed reservation rows.
+  { label: '바뀐 예약 행 저장 누락', expect: ['L4'], replacements: [
+    ['if (Object.hasOwn(reservations, key)) puts.push(', 'if (false) puts.push('],
   ] },
 ];
 
@@ -121,8 +130,17 @@ function expectedLedger(g) {
   return { months, days, today, clients, spend };
 }
 
+// The ledger as one object from the stored keys (counters + one key per reservation).
+function ledgerOf(stored) {
+  if (!stored) return null;
+  const rows = new Map(JSON.parse(stored));
+  const reservations = {};
+  for (const [name, value] of rows) if (name.startsWith('quota-row:')) reservations[name.slice('quota-row:'.length)] = value;
+  return { ...(rows.get('quota-counters') || {}), reservations };
+}
+
 function checkLedger(stored, g, hard, note) {
-  const counts = stored ? JSON.parse(stored) : { months: {}, days: {}, clients: {}, clientSpend: {} };
+  const counts = ledgerOf(stored) || { months: {}, days: {}, clients: {}, clientSpend: {} };
   const want = expectedLedger(g);
   const gotMonths = counts.months || {};
   for (const m of new Set([...Object.keys(gotMonths), ...Object.keys(want.months)])) {
@@ -145,15 +163,22 @@ function checkLedger(stored, g, hard, note) {
 }
 
 // --- one Durable Object step on a restored instance ---
+// v60.99: storage holds the counters value and one key per reservation; `stored` is every key, sorted, as JSON. A write is
+// one transaction (all keys or none); the injected failure throws on the first put inside it and rolls it back.
 function makeInstance(mod, state, env) {
-  const rows = new Map();
-  if (state.stored !== null) rows.set('quota-state', JSON.parse(state.stored));
+  const rows = new Map(state.stored !== null ? JSON.parse(state.stored) : []);
   const io = { failNext: state.failArmed, puts: 0, failed: false };
   const storage = {
     get: async (k) => structuredClone(rows.get(k)),
     put: async (k, v) => {
       if (io.failNext) { io.failNext = false; io.failed = true; throw new Error('injected storage failure'); }
-      rows.set(k, structuredClone(v)); io.puts++;
+      for (const [name, value] of typeof k === 'string' ? [[k, v]] : Object.entries(k)) rows.set(name, structuredClone(value));
+    },
+    delete: async (keys) => { for (const name of [].concat(keys)) rows.delete(name); },
+    list: async ({ prefix = '' } = {}) => new Map([...rows].filter(([name]) => name.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, value]) => [name, structuredClone(value)])),
+    transaction: async (fn) => {
+      const before = new Map([...rows].map(([name, value]) => [name, structuredClone(value)]));
+      try { const out = await fn(storage); io.puts++; return out; } catch (error) { rows.clear(); for (const [name, value] of before) rows.set(name, value); throw error; }
     },
   };
   const dobj = new mod.AIOQuotaDurableObject({ id: { jurisdiction: 'us' }, storage, blockConcurrencyWhile: (fn) => fn() }, env);
@@ -174,14 +199,15 @@ async function step(mod, state, env, event) {
   const rec = current(g, event.req);
   const dayKey = event.kind === 'reserve' ? dayKeyAt(state.clock) : rec.dayKey;
   const body = { dayKey, requestId: req.id };
-  if (event.kind === 'reserve') Object.assign(body, { cap: 300, reservationMicroUsd: req.amount, monthlyCapMicroUsd: CAP, clientKey: req.client, clientCap: 150 });
+  // The daily dollar backstops (v60.99) are set at their $500 maximum so they never bind here (out of scope, like the caps).
+  if (event.kind === 'reserve') Object.assign(body, { cap: 300, reservationMicroUsd: req.amount, monthlyCapMicroUsd: CAP, clientKey: req.client, clientCap: 150, dailyBackstopMicroUsd: 500000000, clientBackstopMicroUsd: 500000000 });
   if (event.kind === 'settle') body.chargeMicroUsd = event.small ? req.smallCharge : req.amount;
 
   let result = null, error = null;
   Date.now = () => state.clock;
   try { result = await dobj.mutateQuota(event.kind, body); } catch (e) { error = e; } finally { Date.now = realNow; }
 
-  next.stored = rows.has('quota-state') ? JSON.stringify(rows.get('quota-state')) : null;
+  next.stored = rows.size ? JSON.stringify([...rows].sort(([a], [b]) => (a < b ? -1 : 1))) : null;
   next.memory = dobj.loaded ? JSON.stringify(dobj.counts) : null;
   next.failArmed = io.failNext;
   const issues = [];
@@ -255,7 +281,7 @@ const CHART_NODES = {
 function chartPhase(stored, g) {
   const rec = current(g, 0);
   if (!rec) return 'none';
-  const counts = stored ? JSON.parse(stored) : null;
+  const counts = ledgerOf(stored);
   const row = counts?.reservations?.[`${rec.dayKey}:${REQUESTS[0].id}`];
   if (!row) return rec.phase === 'gone' || rec.phase === 'gone-unstarted' ? 'aged' : 'none';
   return row.settled ? 'settled' : row.started ? 'started' : 'reserved';
@@ -329,8 +355,9 @@ for (const variant of VARIANTS) {
 
 const sync = process.argv.includes('--sync');
 const proto = worker.AIOQuotaDurableObject.prototype;
-const drift = verifyCoverage(GATE, ['load', 'save', 'refundClientSpend', 'prune', 'mutateQuota'].map((name) => ({ module: MODULE, name: `AIOQuotaDurableObject.${name}`, fn: proto[name] })), { sync });
-if (drift.length) fail(`covered code changed — re-read the model in this file's header against it, update the model, then rerun with --sync:\n  ${drift.join('\n  ')}`);
+const drift = verifyCoverage(GATE, ['load', 'save', 'rowChanged', 'rowDropped', 'refundClientSpend', 'prune', 'mutateQuota'].map((name) => ({ module: MODULE, name: `AIOQuotaDurableObject.${name}`, fn: proto[name] })), { sync });
+// The exploration result is printed first, so a drift failure still shows whether the model and its variants passed.
+if (drift.length) fail(`covered code changed — re-read the model in this file's header against it, update the model, then rerun with --sync (exploration passed: ${JSON.stringify({ modes: real, variants: variantResults })}):\n  ${drift.join('\n  ')}`);
 
 const dir = chartDir();
 if (dir) {

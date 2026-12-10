@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.98';
+const APP_VERSION = 'v60.99';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -2117,7 +2117,32 @@ window.AIO_SOURCE_KIND = {
 
 window.AIO_EVENT_FRESHNESS_REGISTRY = {
   // 끝난 이벤트 결과만 등록. 관심 윈도우 ~60일, 만료 시 data-refresh에서 명시적 제거.
-  fomc: { eventDate: '2026-10-28', label: 'FOMC', result: '동결, 3.75-4.00% (10-2, Cook·Hammack 25bp 인상 소수의견)', policyRange: '3.75-4.00%', nextCheckpoint: '12/9 FOMC', maxClaimAgeDays: 42, source: 'Federal Reserve FOMC statement', sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm' }
+  // fomc: hand-kept dated fallback only (statement checked 2026-12-10 at the sourceUrl: "raise the target range ... to
+  // 4 to 4-1/4 percent", 12-0). The produced decision (data.json policyRates.fed) replaces it below once newer.
+  fomc: { eventDate: '2026-12-09', label: 'FOMC', result: '인상, 4.00-4.25% (12-0 만장일치)', policyRange: '4.00-4.25%', nextCheckpoint: '1/27 FOMC', maxClaimAgeDays: 49, source: 'Federal Reserve FOMC statement', sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm' }
+};
+// The hand entry above went stale after every meeting (10/28 entry still current on 12/10) because nothing read the
+// producer's decision into it: policyRates.fed (FOMC statement, else FRED target history) already carries the decision
+// word, range and date. The produced decision now fills the registry when it is newer than the hand entry; the hand
+// entry stays as the dated fallback (window.AIO_EVENT_FRESHNESS_MANUAL) when no produced decision exists.
+window.AIO_EVENT_FRESHNESS_MANUAL = { fomc: window.AIO_EVENT_FRESHNESS_REGISTRY.fomc };
+window.AIO.resolveProducedFomcEvent = function(fedPolicy, hand, schedule) {
+  var p = fedPolicy || null;
+  var date = p && typeof p.decisionDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.decisionDate) ? p.decisionDate : null;
+  var lower = p ? Number(p.lower) : NaN, upper = p ? Number(p.upper) : NaN;
+  if (!date || ['인상', '인하', '동결'].indexOf(p.decision) < 0 || !isFinite(lower) || !isFinite(upper) || upper <= lower || (hand && hand.eventDate && hand.eventDate > date)) return hand || null;
+  var range = lower.toFixed(2) + '-' + upper.toFixed(2) + '%';
+  var next = (Array.isArray(schedule) ? schedule : []).filter(function(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)) && d > date; }).sort()[0] || null;
+  // The claim window runs to the next decision (the hand entries used the meeting gap: 10/28 -> 12/9 = 42).
+  var maxAge = next ? Math.round((Date.parse(next + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / 86400000) : (hand && hand.maxClaimAgeDays) || 42;
+  return { eventDate: date, label: 'FOMC', result: p.decision + ', ' + range, policyRange: range,
+    nextCheckpoint: next ? Number(next.slice(5, 7)) + '/' + Number(next.slice(8, 10)) + ' FOMC' : null, maxClaimAgeDays: maxAge,
+    source: p.source || 'Federal Reserve FOMC statement', sourceUrl: p.sourceUrl || null, origin: 'produced' };
+};
+window.AIO.applyProducedFomcEvent = function() {
+  var hand = window.AIO_EVENT_FRESHNESS_MANUAL.fomc;
+  window.AIO_EVENT_FRESHNESS_REGISTRY.fomc = window.AIO.resolveProducedFomcEvent((window.AIO_PRODUCED_REFERENCES || {}).fedPolicy, hand, (window.AIO_MACRO_OFFICIAL_SCHEDULES || {})['us-fomc']) || hand;
+  return window.AIO_EVENT_FRESHNESS_REGISTRY.fomc;
 };
 
 // v52.55/H3-B: 사건 서사는 결과를 보존하되 현재 행동 주장으로 자동 승격하지 않는다.
@@ -4076,31 +4101,51 @@ window.AIO_MACRO_CALENDAR = {
     // P296/R77 보강: FOMC 회의 + fed-rate (signal 페이지 CP2 lastUpdated 메타용)
     // v52.42 (P657/EF-03, WebSearch 재확인): 6/17 회의는 이미 지나 결과가 나왔으므로(3.50-3.75% 동결
     // 유지, 확인됨) lastRelease로 승격. 7/28-29 회의도 종료되어 다음 결정일(9/16)로 이동.
-    'us-fomc':      { name: 'FOMC 금리 결정',   frequency: 'every-6-7-weeks',      lastRelease: '2026-10-28', nextRelease: '2026-12-09', dataField: 'fomc', sepMeeting: null, source: 'Federal Reserve official calendar', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
-    'us-fed-rate':  { name: 'Fed Funds Rate',  frequency: 'fomc-decision',        lastRelease: '2026-10-28', nextRelease: '2026-12-09', dataField: 'fedRate', source: 'FOMC 결정', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
+    'us-fomc':      { name: 'FOMC 금리 결정',   frequency: 'every-6-7-weeks',      lastRelease: '2026-12-09', nextRelease: '2027-01-27', dataField: 'fomc', sepMeeting: null, source: 'Federal Reserve official calendar', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
+    'us-fed-rate':  { name: 'Fed Funds Rate',  frequency: 'fomc-decision',        lastRelease: '2026-12-09', nextRelease: '2027-01-27', dataField: 'fedRate', source: 'FOMC 결정', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
     // 신규: 한국 BOK 금통위 (5/28 신현송 총재 첫 회의 → 다음 7/16)
     // 기존 nextRelease '2026-07-10'은 오류 — 실제 다음 회의는 7/16.
-    'kr-bok':       { name: 'BOK 금통위',      frequency: 'every-6-7-weeks',      lastRelease: '2026-10-22', nextRelease: '2026-11-26', dataField: 'bokRate', source: '한국은행 금통위', sourceUrl: 'https://www.bok.or.kr/eng/bbs/E0000627/view.do?menuNo=400022&nttId=10094301' }, // 8/27 공식 결정(2.75%→3.00%) 수신 후 10/22 공식 일정으로 이동; v58.74: 10/22 동결(3.00% 유지, 10/23 공식 추이표 확인) 후 11/26으로 이동
+    // 2026-12-10: 11/26 decision 3.00% -> 3.25% (bok.or.kr 기준금리 추이, checked 2026-12-10). BOK has not published the
+    // 2027 meeting schedule, so nextRelease stays null (일정 확인 필요) instead of a guessed date.
+    'kr-bok':       { name: 'BOK 금통위',      frequency: 'every-6-7-weeks',      lastRelease: '2026-11-26', nextRelease: null, dataField: 'bokRate', source: '한국은행 금통위', sourceUrl: 'https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755' },
     // 시장 핵심 이벤트 — 관심 윈도우 ~60일. 값은 넣지 않고 일정만 둔다.
     'conf-gtc-dc':  { name: 'NVIDIA GTC Washington DC', frequency: 'annual-december', lastRelease: null,    nextRelease: '2026-11-30', dataField: 'event', source: 'NVIDIA official (nvidia.com/gtc/dc)' }
   }
 };
 window.AIO_MACRO_OFFICIAL_SCHEDULES = {
-  'us-nfp': ['2026-07-02', '2026-08-07', '2026-09-04', '2026-10-02', '2026-11-06', '2026-12-04'], // BLS empsit schedule (verified 2026-10-02)
-  'us-cpi': ['2026-07-14', '2026-08-12', '2026-09-11', '2026-10-14', '2026-11-10', '2026-12-10'], // Nov/Dec verified at bls.gov/schedule/news_release/cpi.htm
-  'us-pce': ['2026-07-30', '2026-08-26', '2026-09-30', '2026-10-29', '2026-11-25', '2026-12-23'],
+  // The producer (public-data/macro-calendar.json) is the primary source; these rows are the fallback. FRED's
+  // release/dates (producer window -45/+400 days) only carried dates through 2026-12 for CPI/NFP/PCE/retail as of
+  // 2026-12-10, so the 2027 rows below come from the agencies' own pages, checked 2026-12-10.
+  // BLS empsit: https://www.bls.gov/schedule/news_release/empsit.htm (checked 2026-12-10, Dec 2026-Nov 2027 data months)
+  'us-nfp': ['2026-07-02', '2026-08-07', '2026-09-04', '2026-10-02', '2026-11-06', '2026-12-04', '2027-01-08', '2027-02-05', '2027-03-05', '2027-04-02', '2027-05-07', '2027-06-04', '2027-07-02', '2027-08-06', '2027-09-03', '2027-10-08', '2027-11-05', '2027-12-03'],
+  // BLS CPI: https://www.bls.gov/schedule/news_release/cpi.htm (checked 2026-12-10)
+  'us-cpi': ['2026-07-14', '2026-08-12', '2026-09-11', '2026-10-14', '2026-11-10', '2026-12-10', '2027-01-13', '2027-02-11', '2027-03-10', '2027-04-13', '2027-05-12', '2027-06-10', '2027-07-14', '2027-08-11', '2027-09-14', '2027-10-14', '2027-11-10', '2027-12-10'],
+  // BEA Personal Income and Outlays: https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics (BEA's
+  // machine-readable schedule, linked from bea.gov/news/schedule; checked 2026-12-10, through the November 2027 data month)
+  'us-pce': ['2026-07-30', '2026-08-26', '2026-09-30', '2026-10-29', '2026-11-25', '2026-12-23', '2027-01-28', '2027-02-25', '2027-03-31', '2027-04-29', '2027-05-27', '2027-06-25', '2027-07-29', '2027-08-25', '2027-09-30', '2027-10-28', '2027-11-24', '2027-12-22'],
+  // ISM: the official calendar is login-gated (checked 2026-12-10, redirects to a sign-in page), so no 2027 dates are
+  // hand-copied; the producer publishes the ISM rule dates (official-calendars.mjs buildIsmRuleEvents) through 2028-01.
   'us-ism-mfg': ['2026-07-01', '2026-08-03', '2026-09-01', '2026-10-01', '2026-11-02', '2026-12-01'], // Nov/Dec: ISM rule 1st business day (official calendar login-gated)
   'us-ism-svc': ['2026-07-06', '2026-08-05', '2026-09-03', '2026-10-05', '2026-11-04', '2026-12-03'], // Nov/Dec: ISM rule 3rd business day
-  'us-retail': ['2026-07-16', '2026-08-14', '2026-09-16', '2026-10-15', '2026-11-17', '2026-12-16'], // census.gov/retail/release_schedule.html (verified 2026-10-10; Dec-data release TBA)
-  'us-fomc': ['2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-12-08'],
-  'us-fed-rate': ['2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-12-08'],
+  // Census Advance Monthly Retail Trade: https://www.census.gov/retail/release_schedule.html (checked 2026-12-10;
+  // December 2027 data month "To be announced at a later date")
+  'us-retail': ['2026-07-16', '2026-08-14', '2026-09-16', '2026-10-15', '2026-11-17', '2026-12-16', '2027-01-15', '2027-02-17', '2027-03-16', '2027-04-16', '2027-05-14', '2027-06-16', '2027-07-16', '2027-08-16', '2027-09-16', '2027-10-15', '2027-11-16', '2027-12-15'],
+  // Fed: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (checked 2026-12-10). The 2027 panel lists
+  // Jan 26-27, Mar 16-17*, Apr 27-28, Jun 8-9*, Jul 27-28, Sep 14-15*, Oct 26-27, Nov 16-17* — the last 2027 meeting
+  // is November 16-17 (decision 11-17), not December; no 2028 panel yet. Decision day = second day.
+  'us-fomc': ['2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17'],
+  'us-fed-rate': ['2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17'],
+  // BOK 통화정책방향 결정회의: https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755
+  // (checked 2026-12-10: 2026 lists 1/15, 2/26, 4/10, 5/28, 7/16, 8/27, 10/22, 11/26; the 2027 page has no meetings
+  // yet, nor does bok.or.kr/eng/main/contents.do?menuNo=400020). No 2027 date until BOK publishes it: the row expires
+  // and the next meeting shows as 일정 확인 필요.
   'kr-bok': ['2026-07-16', '2026-08-27', '2026-10-22', '2026-11-26']
 };
 // The date each hand-kept schedule above was last checked against its official calendar (from the notes above
 // and the commit that last changed the row). The expiry registry pairs it with the last date the row covers.
 window.AIO_MACRO_OFFICIAL_SCHEDULES_ASOF = {
-  'us-nfp': '2026-10-02', 'us-cpi': '2026-10-10', 'us-pce': '2026-10-01', 'us-ism-mfg': '2026-10-02', 'us-ism-svc': '2026-10-02',
-  'us-retail': '2026-10-10', 'us-fomc': '2026-10-29', 'us-fed-rate': '2026-10-29', 'kr-bok': '2026-08-29'
+  'us-nfp': '2026-12-10', 'us-cpi': '2026-12-10', 'us-pce': '2026-12-10', 'us-ism-mfg': '2026-10-02', 'us-ism-svc': '2026-10-02',
+  'us-retail': '2026-12-10', 'us-fomc': '2026-12-10', 'us-fed-rate': '2026-12-10', 'kr-bok': '2026-12-10'
 };
 
 // The schedule arrays above are an official-calendar artifact, not a promise
@@ -6147,8 +6192,11 @@ window.AIO.getDataFreshnessAudit = function() {
 // The Korean CPI seed is removed too — official-references.json items.krCpi (mods.go.kr) is its only
 // source. The BOK policy rate stays here, with its expiry rule, until a producer publishes it as verified.
 const AIO_MANUAL_REFERENCE = Object.freeze({
+  // asOf = the latest decision meeting this value is confirmed for (a hold confirms the rate too), not the change date.
+  // 2026-11-26: 3.00% -> 3.25% (bok.or.kr 기준금리 추이, checked 2026-12-10). next is null: the 2027 meeting schedule
+  // is not published yet, so the value expires by age (expiry rule maxAgeDays) rather than at a guessed meeting.
   bokPolicy: Object.freeze({
-    value: 3.00, status: '동결', asOf: '2026-10-22', next: '2026-11-26',
+    value: 3.25, status: '인상', asOf: '2026-11-26', next: null,
     source: 'Bank of Korea', sourceKind: 'official-primary',
     sourceUrl: 'https://www.bok.or.kr/portal/singl/baseRate/list.do?menuNo=200643',
     operationalUse: 'reference-only'
@@ -6231,12 +6279,15 @@ window.AIO_MANUAL_REFERENCE = AIO_MANUAL_REFERENCE;
 // (scripts/ci-manual-reference-expiry-check.mjs evaluates this same block). A producer artifact whose status is
 // current/verified supersedes the manual value; otherwise the manual value stays on screen with its dates.
 var AIO_MANUAL_REFERENCE_EXPIRY_RULES = Object.freeze({
-  bokPolicy: Object.freeze({ label: '한국은행 기준금리', where: 'js/aio-core.js AIO_MANUAL_REFERENCE.bokPolicy', graceDays: 1, producer: 'public-data/official-references.json items.bokBaseRate', screen: '기준금리 값·결정 방향을 기한 지남으로 보류, 다음 회의일은 공식 일정에서 계속 표시' }),
-  fomcEvent: Object.freeze({ label: 'FOMC 결정 결과 서술', where: 'js/aio-core.js AIO_EVENT_FRESHNESS_REGISTRY.fomc', producer: null, screen: '결정 결과를 과거 참고로만 표시(현재 판단 문구 차단, getEventClaimState)' }),
+  // maxAgeDays applies only while the next meeting is unknown (BOK meetings are at most ~7 weeks apart).
+  bokPolicy: Object.freeze({ label: '한국은행 기준금리', where: 'js/aio-core.js AIO_MANUAL_REFERENCE.bokPolicy', graceDays: 1, maxAgeDays: 56, producer: 'public-data/official-references.json items.bokBaseRate', screen: '기준금리 값·결정 방향을 기한 지남으로 보류, 다음 회의일은 공식 일정에서 계속 표시' }),
+  fomcEvent: Object.freeze({ label: 'FOMC 결정 결과 서술', where: 'js/aio-core.js AIO_EVENT_FRESHNESS_REGISTRY.fomc', producer: 'public-data/data.json policyRates.fed (decision, decisionDate)', screen: '결정 결과를 과거 참고로만 표시(현재 판단 문구 차단, getEventClaimState)' }),
   krExports: Object.freeze({ label: '한국 수출 잠정치', where: 'public-data/data.json officialWebReferences.krExports', maxAgeDays: 15, producer: 'public-data/official-references.json items.krExports', screen: '수출 잠정치 문구를 기한 지남으로 보류' }),
   structuralResearch: Object.freeze({ label: '구조 데이터 원천 조사 기록', where: 'public-data/structural-data-research.json', maxAgeDays: 180, reviewLeadDays: 30, producer: null, screen: '화면 노출 없음(원천 경계 근거), 만료 시 날짜를 단 참고 기록으로 남고 발행은 계속됨' }),
   schedule: Object.freeze({ label: '공식 발표 일정표', where: 'js/aio-core.js AIO_MACRO_OFFICIAL_SCHEDULES', graceDays: 0, reviewLeadDays: 21, producer: 'public-data/macro-calendar.json', screen: '그 발표의 다음 일정을 일정 확인 필요로 보류' }),
-  holidays: Object.freeze({ label: '거래소 휴장일 표', where: 'src/domain/market/session/market-calendar.js', asOf: '2026-09-29', reviewLeadDays: 61, producer: null, screen: '미등록 연도는 거래일 판정을 unknown으로 보류' })
+  // Review lead per exchange: NYSE publishes three years ahead, so its table must cover today + 365 days; KRX publishes
+  // the next year's closures late in the year, so today + 180 days. A shorter coverage opens the review (status due).
+  holidays: Object.freeze({ label: '거래소 휴장일 표', where: 'src/domain/market/session/market-calendar.js', asOf: '2026-12-10', reviewLeadDays: 61, reviewLeadDaysByMarket: Object.freeze({ NYSE: 365, KRX: 180 }), producer: null, screen: '미등록 연도는 거래일 판정을 unknown으로 보류' })
 });
 function _aioRefDate(value) {
   var text = String(value == null ? '' : value).trim().slice(0, 10);
@@ -6265,7 +6316,8 @@ function _aioEvaluateManualReferences(input) {
     var maxAge = fields.maxAgeDays != null ? Number(fields.maxAgeDays) : (rule.maxAgeDays != null ? Number(rule.maxAgeDays) : null);
     if (!Number.isFinite(maxAge)) maxAge = null;
     var expiresAt = coverageEnd || (next ? _aioRefAddDays(next, Number(rule.graceDays) || 0) : (asOf && maxAge != null ? _aioRefAddDays(asOf, maxAge) : null));
-    var reviewFrom = expiresAt && rule.reviewLeadDays ? _aioRefAddDays(expiresAt, -Number(rule.reviewLeadDays)) : null;
+    var reviewLead = fields.reviewLeadDays != null ? fields.reviewLeadDays : rule.reviewLeadDays;
+    var reviewFrom = expiresAt && reviewLead ? _aioRefAddDays(expiresAt, -Number(reviewLead)) : null;
     var replacement = produced[id] || null;
     var superseded = !!(replacement && (replacement.status === 'current' || replacement.status === 'verified'));
     var status = superseded ? 'superseded' : (!asOf && fields.neverVerified) ? 'unverified' : (!asOf || !expiresAt) ? 'invalid' : today > expiresAt ? 'expired' : (reviewFrom && today >= reviewFrom) ? 'due' : 'current';
@@ -6292,7 +6344,7 @@ function _aioEvaluateManualReferences(input) {
   var years = input.calendarYears || {};
   ['KRX', 'NYSE'].forEach(function(market) {
     var list = (years[market] || []).map(Number).filter(Number.isFinite).sort();
-    if (list.length) add('holidays:' + market, R.holidays, { coverageEnd: list[list.length - 1] + '-12-31', label: (market === 'KRX' ? '한국' : '미국') + ' ' + R.holidays.label });
+    if (list.length) add('holidays:' + market, R.holidays, { coverageEnd: list[list.length - 1] + '-12-31', reviewLeadDays: (R.holidays.reviewLeadDaysByMarket || {})[market], label: (market === 'KRX' ? '한국' : '미국') + ' ' + R.holidays.label });
   });
   return {
     schemaVersion: 'manual-reference-expiry.v1', today: today, items: items,
@@ -6315,6 +6367,7 @@ function _aioNormalizeProducedReferences(previous, input) {
     var lower = _aioRefNumber(fed && fed.lower), upper = _aioRefNumber(fed && fed.upper);
     P.fedPolicy = fed && lower != null && upper != null && upper > lower
       ? { status: String(fed.status || 'unavailable'), value: lower.toFixed(2) + '-' + upper.toFixed(2), lower: lower, upper: upper, asOf: _aioRefDate(fed.asOf), reason: fed.reason || null, source: fed.source || null,
+          sourceUrl: typeof fed.sourceUrl === 'string' && /^https:\/\/www\.federalreserve\.gov\//.test(fed.sourceUrl) ? fed.sourceUrl : null,
           decision: typeof fed.decision === 'string' ? fed.decision : null, decisionDate: _aioRefDate(fed.decisionDate) }
       : null;
   }
@@ -6377,6 +6430,8 @@ window.AIO.applyManualReferenceState = function(now) {
   if (!S) return null;
   var M = AIO_MANUAL_REFERENCE;
   var P = window.AIO_PRODUCED_REFERENCES || {};
+  // The FOMC event registry takes the produced decision (policyRates.fed) when it is newer than the hand entry.
+  if (typeof window.AIO.applyProducedFomcEvent === 'function') window.AIO.applyProducedFomcEvent();
   var audit = window.AIO.getManualReferenceAudit(now);
   var state = {};
   audit.items.forEach(function(item) { state[item.id] = item; });

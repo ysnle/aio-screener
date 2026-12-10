@@ -28,6 +28,7 @@ import { koreanFaceTitle, ledgerEventTitle } from '../../domain/news/untranslate
 import { say } from '../../domain/shared/claim.js';
 import { directionOf } from '../../domain/shared/number.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 import { newsImpactChain } from '../../domain/briefing/event-guide.js';
 import { fixKoreanTerms } from '../../domain/briefing/headline-terms.js';
 import { renderMarketTimeline } from '../components/market-timeline.js';
@@ -135,15 +136,8 @@ export function newsWindowText(pool, { cycle = null, note = '', hours = 24 } = {
   return `${fmt(start)} ~ ${fmt(end)} KST 기사${note}`;
 }
 
-function safeUrl(value) {
-  try {
-    const url = new URL(String(value || ''), 'https://invalid.local');
-    if (url.origin === 'https://invalid.local' && !/^https?:/i.test(String(value || ''))) return '';
-    return /^https?:$/i.test(url.protocol) && !url.username && !url.password ? url.href : '';
-  } catch (_) {
-    return '';
-  }
-}
+// Every article link on this page goes through the one external-link rule (https, no credentials).
+const safeUrl = (value) => safeExternalHref(value) || '';
 
 // T17 (expert review 2026-10-13): the 긍정/부정/주의 badge counted bull/bear words in the headline — a grade with no
 // validated basis. Only the article's verification state is shown; an analysed article carries no badge.
@@ -882,7 +876,8 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
 // A headline the ledger tied to a company's move that does not tell the company's event is market-wide: it is the
 // 시장 row's (why-rows.js marketCause). Hidden while the ledger has none.
 export const NEWS_EVENTS = 5;
-function eventLink(documentRef, text, link, sym, label) {
+function eventLink(documentRef, text, rawLink, sym, label) {
+  const link = safeUrl(rawLink);
   if (link) {
     const a = documentRef.createElement('a');
     a.className = 'news-events__title';

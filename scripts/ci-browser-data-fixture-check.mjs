@@ -156,8 +156,18 @@ check('v59.70 the pin is installed before the gates run', /install --from "\$SNA
 const watchdog = loadYaml(readFileSync(join(root, '.github/workflows/watchdog-browser.yml'), 'utf8'));
 const crons = (watchdog.on?.schedule || []).map((entry) => entry.cron);
 const hours = crons.flatMap((cron) => String(cron.split(' ')[1]).split(','));
-// Only the live-data shards; the repin job that follows them pins the data they passed on purpose.
+// Only the live-data shards; the repin job pins main's data on purpose.
 const watchdogRuns = JSON.stringify(watchdog.jobs.browser);
+// 2026-12-10: the pin waited for every live-data shard to pass, so one red copy/structure gate froze it from 12-03
+// (19 red runs, 10 drifted artifacts) and CI tested code against a week-old data shape. The shards do not read the pin;
+// the pin follows the producers' data shape (`browser-data-fixture.mjs check`), never the screens' verdict.
+{
+  const repin = watchdog.jobs.repin || {};
+  const needs = [repin.needs || []].flat();
+  check('2026-12-10 the browser-data re-pin does not wait for the live-data screen verdict',
+    !needs.includes('browser') && !/success\(\)/.test(String(repin.if || '')) && (repin.steps || []).some((step) => /browser-data-fixture\.mjs check/.test(step.run || '')),
+    `needs=${JSON.stringify(needs)} if=${repin.if || ''}`);
+}
 check(`v59.70 watchdog-browser runs twice a day: ${crons.join(' ')}`, hours.length === 2);
 check('v59.70 watchdog-browser runs every CI browser group on live data', JSON.stringify(watchdog.jobs.browser.strategy.matrix.group) === JSON.stringify(ci.jobs.browser.strategy.matrix.group) && !/browser-data-fixture|AIO_BROWSER_CLOCK_AT|AIO_BROWSER_DATA_ROOT/.test(watchdogRuns));
 check('v59.70 CI and the watchdog install Chromium the same way', steps.some((step) => step.uses === './.github/actions/setup-browser-gates') && watchdog.jobs.browser.steps.some((step) => step.uses === './.github/actions/setup-browser-gates'));

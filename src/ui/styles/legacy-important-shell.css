@@ -72,7 +72,7 @@ canvas { max-width:100% !important; background:#fff !important; }
 #page-market-news .aio-page-advanced-toggle:not([data-user-fold]),
 #page-screener .aio-page-advanced-toggle:not([data-user-fold]) { display:none !important; }
 .page .aio-page-advanced-toggle[data-user-fold]:not([data-view-open]) { display:block !important; }
-body:not(.aio-dev-mode) #market-pulse-bar, body:not(.aio-dev-mode) #snapshot-stale-warning, body:not(.aio-dev-mode) #live-source-static-badge, body:not(.aio-dev-mode) #server-data-age, body:not(.aio-dev-mode) #llm-header-badge, body:not(.aio-dev-mode) #llm-quota, body:not(.aio-dev-mode) #topbar-refresh-btn, body:not(.aio-dev-mode) #fund-earnings-calendar, body:not(.aio-dev-mode) #page-signal > details:not(.page-sources, .ind-fold), body:not(.aio-dev-mode) .aio-operator-control, body:not(.aio-dev-mode) .page [id^="tg-feed-"]:not(#tg-feed-market-news) { display:none !important; }
+body:not(.aio-dev-mode) #market-pulse-bar, body:not(.aio-dev-mode) #snapshot-stale-warning:not([data-notice="published-lag"]), body:not(.aio-dev-mode) #live-source-static-badge, body:not(.aio-dev-mode) #server-data-age, body:not(.aio-dev-mode) #llm-header-badge, body:not(.aio-dev-mode) #llm-quota, body:not(.aio-dev-mode) #topbar-refresh-btn, body:not(.aio-dev-mode) #fund-earnings-calendar, body:not(.aio-dev-mode) #page-signal > details:not(.page-sources, .ind-fold), body:not(.aio-dev-mode) .aio-operator-control, body:not(.aio-dev-mode) .page [id^="tg-feed-"]:not(#tg-feed-market-news) { display:none !important; }
 body:not(.aio-dev-mode) #page-home > details.aio-card { padding-top:0 !important; }
 #pf-freshness-strip { display:none !important; }
 #scr-load-more-wrap[hidden] { display:none !important; }

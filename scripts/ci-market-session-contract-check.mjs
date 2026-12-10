@@ -12,7 +12,7 @@ import {
   latestCompletedKrSession,
   resolveMarketSessionSchedule
 } from '../src/ai/time/market-session.js';
-import { KRX_REGULAR_CALENDAR_2025, US_REGULAR_CALENDAR_2025 } from '../src/domain/market/session/market-calendar.js';
+import { KRX_REGULAR_CALENDAR_2025, US_REGULAR_CALENDAR_2025, US_REGULAR_CALENDAR_2028 } from '../src/domain/market/session/market-calendar.js';
 
 const errors = [];
 const check = (label, condition, detail) => { if (!condition) errors.push(label + (detail ? ': ' + JSON.stringify(detail) : '')); };
@@ -20,7 +20,7 @@ const check = (label, condition, detail) => { if (!condition) errors.push(label 
 for (const [market, year, calendar] of [
   ['KRX', 2025, KRX_REGULAR_CALENDAR_2025], ['US', 2025, US_REGULAR_CALENDAR_2025],
   ['KRX', 2026, KRX_REGULAR_CALENDAR_2026], ['KRX', 2027, KRX_REGULAR_CALENDAR_2027],
-  ['US', 2026, US_REGULAR_CALENDAR_2026], ['US', 2027, US_REGULAR_CALENDAR_2027]
+  ['US', 2026, US_REGULAR_CALENDAR_2026], ['US', 2027, US_REGULAR_CALENDAR_2027], ['US', 2028, US_REGULAR_CALENDAR_2028]
 ]) {
   const registryMarket = market === 'US' ? 'NYSE' : 'KRX';
   check(`P1302/R447/QA-DATA-46 ${market} ${year} exported calendar is the registered calendar`, MARKET_CALENDAR_REGISTRY[registryMarket]?.[String(year)] === calendar);
@@ -39,7 +39,7 @@ for (const [market, year, calendar] of [
     phases(krxSessionPhase, ['2027-05-03T02:00:00Z', '2026-11-19T00:30:00Z', '2026-11-19T01:00:00Z', '2026-11-19T07:15:00Z', '2026-11-19T07:40:00Z', '2026-07-15T23:30:00Z', '2026-07-17T02:00:00Z', '2026-07-16T06:35:00Z', '2026-07-16T06:40:00Z', '2026-07-16T07:00:00Z'])
       === 'closed,pre,open,open,after,pre,closed,closed,after,closed');
   check('v60.74 an unregistered weekday is unknown and a weekend stays closed in both clocks',
-    phases(usSessionPhase, ['2028-01-03T15:00:00Z', '2028-01-08T15:00:00Z']) === 'unknown,closed' && phases(krxSessionPhase, ['2028-01-03T02:00:00Z', '2028-01-08T02:00:00Z']) === 'unknown,closed');
+    phases(usSessionPhase, ['2029-01-03T15:00:00Z', '2029-01-06T15:00:00Z']) === 'unknown,closed' && phases(krxSessionPhase, ['2028-01-03T02:00:00Z', '2028-01-08T02:00:00Z']) === 'unknown,closed');
   check('v60.74 a Date and an epoch give the same phase, an invalid instant is unknown',
     usSessionPhase(new Date('2026-11-27T15:00:00Z')) === 'open' && krxSessionPhase(new Date('2026-11-27T01:00:00Z')) === 'open' && usSessionPhase(NaN) === 'unknown' && krxSessionPhase('x') === 'unknown');
   const { installMarketSessionGlobals } = await import('../src/app/market-session-globals.js');
@@ -51,8 +51,8 @@ for (const [market, year, calendar] of [
       && JSON.stringify(shell._aioMarketCalendarYears()) === JSON.stringify({ KRX: Object.keys(MARKET_CALENDAR_REGISTRY.KRX).map(Number), NYSE: Object.keys(MARKET_CALENDAR_REGISTRY.NYSE).map(Number) }));
   const { latestCompletedUsSession } = await import('../src/domain/market/session/market-calendar.js');
   const usLast = (iso) => latestCompletedUsSession(Date.parse(iso), { requirePrevious: false })?.date ?? null;
-  check('v60.74 the latest US session skips a holiday, waits for the 13:00 early close and is unknown in 2028',
-    usLast('2027-06-18T15:00:00Z') === '2027-06-17' && usLast('2027-11-26T17:30:00Z') === '2027-11-24' && usLast('2027-11-26T18:30:00Z') === '2027-11-26' && usLast('2028-01-03T15:00:00Z') === null);
+  check('v60.74 the latest US session skips a holiday, waits for the 13:00 early close, crosses into registered 2028 and is unknown in 2029',
+    usLast('2027-06-18T15:00:00Z') === '2027-06-17' && usLast('2027-11-26T17:30:00Z') === '2027-11-24' && usLast('2027-11-26T18:30:00Z') === '2027-11-26' && usLast('2028-01-03T15:00:00Z') === '2027-12-31' && usLast('2029-01-03T15:00:00Z') === null);
   check('v60.74 the latest KRX session skips a holiday and is unknown in 2028',
     latestCompletedKrSession(Date.parse('2027-05-03T05:00:00Z'))?.date === '2027-04-30' && latestCompletedKrSession(Date.parse('2028-01-03T05:00:00Z')) === null);
 }
@@ -80,6 +80,7 @@ const exactHolidayFixtures = [
   ['KRX 2025', 'KR', KRX_REGULAR_CALENDAR_2025, ['2025-01-01', '2025-01-27', '2025-01-28', '2025-01-29', '2025-01-30', '2025-03-03', '2025-05-01', '2025-05-05', '2025-05-06', '2025-06-03', '2025-06-06', '2025-08-15', '2025-10-03', '2025-10-06', '2025-10-07', '2025-10-08', '2025-10-09', '2025-12-25', '2025-12-31']],
   ['NYSE 2027', 'US', US_REGULAR_CALENDAR_2027, ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24']],
   ['KRX 2026', 'KR', KRX_REGULAR_CALENDAR_2026, ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-01', '2026-05-05', '2026-05-25', '2026-06-03', '2026-07-17', '2026-08-17', '2026-09-24', '2026-09-25', '2026-10-05', '2026-10-09', '2026-12-25', '2026-12-31']],
+  ['NYSE 2028', 'US', US_REGULAR_CALENDAR_2028, ['2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25']],
   ['KRX 2027', 'KR', KRX_REGULAR_CALENDAR_2027, ['2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27', '2027-12-31']]
 ];
 for (const [label, market, calendar, dates] of exactHolidayFixtures) {
@@ -92,8 +93,9 @@ for (const [label, market, calendar, dates] of exactHolidayFixtures) {
 check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 NYSE 2027 half-day closes at 13:00 ET', resolveMarketCalendarSession({ market: 'US', date: '2027-11-26' }).close === '13:00' && resolveMarketCalendarSession({ market: 'US', date: '2027-11-26' }).halfDay === true);
 check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 KRX calendars declare no unsupported half-days', Object.keys(KRX_REGULAR_CALENDAR_2026.halfDays).length === 0 && Object.keys(KRX_REGULAR_CALENDAR_2027.halfDays).length === 0);
 check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 mismatched registered year fails closed', resolveMarketCalendarSession({ market: 'US', date: '2027-01-04', calendar: US_REGULAR_CALENDAR_2026 }).status === 'unknown' && resolveMarketCalendarSession({ market: 'US', date: '2027-01-04', calendar: US_REGULAR_CALENDAR_2026 }).reason === 'calendar-year-mismatch');
-check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 missing 2028 calendar fails closed', resolveMarketCalendarSession({ market: 'US', date: '2028-01-03' }).status === 'unknown');
-check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 real-time resolver fails closed in unregistered 2028', resolveMarketSessionSchedule({ market: 'US', now: '2028-01-03T21:00:00.000Z', root: { _getUsSession: () => 'open' } }) === null);
+check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 missing 2029 NYSE / 2028 KRX calendar fails closed', resolveMarketCalendarSession({ market: 'US', date: '2029-01-03' }).status === 'unknown' && resolveMarketCalendarSession({ market: 'KR', date: '2028-01-03' }).status === 'unknown');
+check('NYSE 2028 (ICE 2026-2028 calendar): no New Year holiday observed (1/1 is a Saturday), 13:00 early closes on 7/3 and 11/24', resolveMarketCalendarSession({ market: 'US', date: '2027-12-31' }).status === 'open' && resolveMarketCalendarSession({ market: 'US', date: '2028-07-03' }).close === '13:00' && resolveMarketCalendarSession({ market: 'US', date: '2028-11-24' }).halfDay === true && resolveMarketCalendarSession({ market: 'US', date: '2028-12-22' }).halfDay === false);
+check('R447/P1045/P1302 QA-MARKET-CALENDAR/QA-DATA-46 real-time resolver fails closed in unregistered 2029', resolveMarketSessionSchedule({ market: 'US', now: '2029-01-03T21:00:00.000Z', root: { _getUsSession: () => 'open' } }) === null);
 const holidayInstant = '2026-07-03T14:00:00.000Z';
 const suppliedHolidayConflict = resolveMarketSessionSchedule({ market: 'US', now: holidayInstant, supplied: { status: 'open', session: 'regular' } });
 const rootHolidayConflict = resolveMarketSessionSchedule({ market: 'US', now: holidayInstant, root: { AIO: { marketSession: { status: 'open', session: 'regular' } } } });
@@ -101,7 +103,7 @@ check('P1302/R447/QA-DATA-46 registered holiday defeats contradictory supplied o
 check('P1302/R447/QA-DATA-46 registered holiday defeats contradictory root open session', rootHolidayConflict?.status === 'closed' && rootHolidayConflict.source === 'registered-market-calendar');
 const holidayConflictEvidence = createMarketSessionEvidence({ market: 'US', now: holidayInstant, schedule: { status: 'open', session: 'regular', source: 'stale-runtime' } });
 check('P1302/R447/QA-DATA-46 contradictory holiday schedule cannot become verified open evidence', holidayConflictEvidence.status === 'closed' && holidayConflictEvidence.verified === true && holidayConflictEvidence.source === 'registered-market-calendar');
-const unsupportedScheduleEvidence = createMarketSessionEvidence({ market: 'US', now: '2028-01-03T15:00:00.000Z', schedule: { status: 'open', session: 'regular' } });
+const unsupportedScheduleEvidence = createMarketSessionEvidence({ market: 'US', now: '2029-01-03T15:00:00.000Z', schedule: { status: 'open', session: 'regular' } });
 check('P1302/R447/QA-DATA-46 explicit open schedule remains unverified without a registered calendar', unsupportedScheduleEvidence.status === 'unknown' && unsupportedScheduleEvidence.verified === false);
 const temporal = createTemporalEvidence({ eventAt: '2026-08-10T13:30:00Z', observedAt: '2026-08-10T14:00:00Z', collectedAt: '2026-08-10T14:01:00Z', publishedAt: '2026-08-10T14:02:00Z' });
 check('temporal evidence separates event/observed/collected/published', temporal.eventAt && temporal.observedAt && temporal.collectedAt && temporal.publishedAt && temporal.eventAt !== temporal.collectedAt);
@@ -123,7 +125,7 @@ check('temporal evidence separates event/observed/collected/published', temporal
     check('P1533 a July 3 holiday is not a session between 7/1 and 7/6', count?.('2026-07-01', '2026-07-06') === 2, count?.('2026-07-01', '2026-07-06'));
     check('P1533 Labor Day is not a session between 9/4 and 9/7', count?.('2026-09-04', '2026-09-07') === 0);
     check('P1533 an ordinary Friday to Monday is one session', count?.('2026-10-02', '2026-10-05') === 1);
-    check('P1533 an unregistered year counts weekdays so stale data never reads as aligned', count?.('2028-01-03', '2028-01-07') === 4);
+    check('P1533 an unregistered year counts weekdays so stale data never reads as aligned', count?.('2029-01-01', '2029-01-05') === 4);
     check('P1533 a reversed or invalid range counts nothing', count?.('2026-10-05', '2026-10-02') === 0 && count?.('x', '2026-10-02') === 0);
     const { alignInput } = await import('../src/domain/briefing/market-read.js');
     const holidayLag = alignInput('2026-07-01', '2026-07-06');

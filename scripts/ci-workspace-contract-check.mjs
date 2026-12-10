@@ -9,8 +9,7 @@ await runSections('workspace-contract', [
 const { existsSync, readFileSync, readdirSync } = await import('node:fs');
 const { spawnSync } = await import('node:child_process');
 const { dirname, join } = await import('node:path');
-const { fileURLToPath } = await import('node:url');
-const { createRequire } = await import('node:module');
+const { fileURLToPath, pathToFileURL } = await import('node:url');
 const { buildWorkspaceState, canonicalTextBytes, renderCurrentState } = await import('./workspace-state-lib.mjs');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -233,75 +232,163 @@ const workflowNames = new Set(readdirSync(join(root, '.github/workflows')).filte
 const monitoredNames = [...(operationsAlert.match(/^\s+workflows:\s*\[([^\]]*)\]/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const deadMonitored = monitoredNames.filter((name) => !workflowNames.has(name));
 check(`operations alert monitors only workflows that exist (${monitoredNames.length} monitored; dead: ${deadMonitored.join(', ') || 'none'})`, monitoredNames.length > 0 && deadMonitored.length === 0);
-check('v57.92 W04 operations alert serializes per workflow, not in one global pending slot', /group: aio-operations-alert-\$\{\{ github\.event\.workflow\.name \|\| github\.event\.workflow_run\.name \}\}/.test(operationsAlert));
-// Keyed by the workflow, not the run-name, so a dispatched 'Refresh market data · scheduler' run closes the same issue.
-check('v59.78 operations alert keys issues by workflow name, not run-name', /const workflow = context\.payload\.workflow\?\.name \|\| run\.name;/.test(operationsAlert));
-check('operations alert deduplicates one issue by workflow marker', /aio-operations-alert:\$\{workflow\}/.test(operationsAlert) && /listForRepo/.test(operationsAlert) && /includes\(marker\)/.test(operationsAlert));
-check('operations alert threshold matches the two-consecutive-failure SLO', /consecutiveFailures\s*=\s*1/.test(operationsAlert) && /consecutiveFailures\s*<\s*2/.test(operationsAlert) && /candidate\.conclusion === 'success'/.test(operationsAlert));
-check('operations alert updates failures without duplicate-comment spam and closes matching recovery', /state:\s*'open'/.test(operationsAlert) && /listComments/.test(operationsAlert) && /failureSignature/.test(operationsAlert) && /sameSignatureSeen/.test(operationsAlert) && /reopened/.test(operationsAlert) && /signatureChanged/.test(operationsAlert) && !/Still failing:/.test(operationsAlert) && /state:\s*'closed'/.test(operationsAlert) && /if \(succeeded\)/.test(operationsAlert));
-check('operations alert body carries failed jobs/gates and a stable signature', /failedGateSummary/.test(operationsAlert) && /Failure signature:/.test(operationsAlert) && /aio-operations-alert-signature/.test(operationsAlert));
-// Execute the actual github-script with injected APIs; no GitHub issue is written.
+// 2026-12-10: the alert logic lives in scripts/operations-alert/reconcile.mjs; the workflow only wires events to it, so the
+// cases below call the module with an in-memory GitHub API (no issue is written).
+check('v57.92 W04 operations alert serializes per alert key (CI push runs on their own group), not in one global pending slot',
+  /group: aio-operations-alert-\$\{\{ github\.event\.workflow\.name \|\| github\.event\.workflow_run\.name \}\}\$\{\{ \(github\.event\.workflow\.name \|\| github\.event\.workflow_run\.name\) == 'CI' && github\.event\.workflow_run\.event == 'push' && '-push' \|\| '' \}\}/.test(operationsAlert));
+check('2026-12-10 operations alert runs the tested module, not inline logic',
+  /reconcileWorkflowRun\(\{ github, context, core \}\)/.test(operationsAlert) && /reconcilePipelineDown\(\{ github, context, core \}\)/.test(operationsAlert)
+  && /scripts\/operations-alert\/reconcile\.mjs/.test(operationsAlert) && !/listWorkflowRuns|createComment/.test(operationsAlert));
+check('2026-12-10 the PIPELINE-DOWN job has its own serialized group and a cron backstop for the dead-man check',
+  /group: aio-operations-alert-pipeline-down/.test(operationsAlert) && /schedule:\n\s+- cron: '[^']+'/.test(operationsAlert));
 {
-  const script = operationsAlert.split('          script: |\n')[1].split('\n').map(line => line.replace(/^            /, '')).join('\n');
-  const execute = new (Object.getPrototypeOf(async function () {}).constructor)('github', 'context', 'core', 'require', script);
-  const run = { id: 9, workflow_id: 1, name: 'CI', head_branch: 'main', event: 'push', conclusion: 'failure', updated_at: '2026-10-10T12:00:00Z', head_repository: { full_name: 'ysnle/aio-screener' } };
-  async function scenario(current, runs, stepName = 'first', jobsFor = null, existing = null, workflowName = null) {
+  const alerts = await import(pathToFileURL(join(root, 'scripts/operations-alert/reconcile.mjs')).href);
+  const upkeep = await import(pathToFileURL(join(root, 'scripts/operations-alert/upkeep.mjs')).href);
+  const REPO = { owner: 'ysnle', repo: 'aio-screener' };
+  const at = (hhmm) => `2026-10-10T${hhmm}:00Z`;
+  const runOf = (id, overrides = {}) => ({ id, workflow_id: 1, name: 'CI', head_branch: 'main', event: 'push', conclusion: 'failure', run_started_at: at('12:00'), updated_at: at('12:05'), html_url: `https://example.invalid/run/${id}`, head_sha: 'a'.repeat(40), head_repository: { full_name: 'ysnle/aio-screener' }, ...overrides });
+  const fakeGithub = ({ runs = [], watchdogRuns = [], refreshRuns = [], issues = [], jobsFor = null, stepName = 'first' } = {}) => {
     const mutations = [];
+    const queries = [];
     let jobReads = 0;
-    const github = { rest: { actions: {
-      listWorkflowRuns: async () => ({ data: { workflow_runs: runs } }),
-      listJobsForWorkflowRun: () => { jobReads++; return 'jobs'; }
-    }, issues: {
-      getLabel: async () => ({}), listForRepo: () => 'issues', listComments: () => 'comments',
-      create: async input => mutations.push(input), createComment: async input => mutations.push(input), update: async input => mutations.push(input)
-    } }, paginate: async (method, params) => {
-      if (method === github.rest.issues.listForRepo) return existing ? [existing] : [];
+    const github = { rest: {
+      actions: {
+        listWorkflowRuns: async (query) => { queries.push(query); return { data: { workflow_runs: query.workflow_id === 'data-watchdog.yml' ? watchdogRuns : query.workflow_id === 'refresh-data.yml' ? refreshRuns : runs } }; },
+        listJobsForWorkflowRun: () => 'jobs'
+      },
+      issues: {
+        getLabel: async () => ({}), listForRepo: () => 'issues', createLabel: async () => ({}),
+        create: async (input) => { mutations.push({ kind: 'create', ...input }); return { data: { number: 99 } }; },
+        createComment: async (input) => { mutations.push({ kind: 'comment', ...input }); },
+        update: async (input) => { mutations.push({ kind: 'update', ...input }); }
+      }
+    } };
+    github.paginate = async (method, params) => {
+      if (method === github.rest.issues.listForRepo) return issues;
       if (method !== github.rest.actions.listJobsForWorkflowRun) return [];
-      jobReads++;
+      jobReads += 1;
       if (jobsFor) return jobsFor(params.run_id);
       return [{ name: 'Shared long job prefix '.repeat(8), conclusion: 'failure', steps: [{ name: stepName, conclusion: 'failure' }] }];
-    } };
-    await execute(github, { payload: { workflow_run: current, ...(workflowName ? { workflow: { name: workflowName } } : {}) }, repo: { owner: 'ysnle', repo: 'aio-screener' } }, { info() {} }, createRequire(import.meta.url));
-    return { mutations, jobReads };
+    };
+    return { github, mutations, queries, jobReads: () => jobReads };
+  };
+  const core = { info() {}, warning() {} };
+  async function scenario(current, runs, { stepName = 'first', jobsFor = null, issues = [], workflowName = null } = {}) {
+    const fake = fakeGithub({ runs, issues, jobsFor, stepName });
+    const result = await alerts.reconcileWorkflowRun({ github: fake.github, context: { payload: { workflow_run: current, ...(workflowName ? { workflow: { name: workflowName } } : {}) }, repo: REPO }, core });
+    return { mutations: fake.mutations, queries: fake.queries, jobReads: fake.jobReads(), result };
   }
-  const history = [run, { ...run, id: 8, updated_at: '2026-10-10T11:00:00Z' }];
-  const first = await scenario(run, history, 'first');
-  const second = await scenario(run, history, 'second');
-  const signature = result => result.mutations[0]?.body?.match(/aio-operations-alert-signature:([a-f0-9]+)/)?.[1];
+  const run = runOf(9);
+  const history = [run, runOf(8, { run_started_at: at('11:00'), updated_at: at('11:05') })];
+  const first = await scenario(run, history, { stepName: 'first' });
+  const second = await scenario(run, history, { stepName: 'second' });
+  const signature = (result) => result.mutations[0]?.body?.match(/aio-operations-alert-signature:([a-f0-9]+)/)?.[1];
   check('P1598 failures after a shared prefix have distinct full-content signatures', signature(first)?.length === 64 && signature(first) !== signature(second));
-  const stale = await scenario({ ...run, id: 8 }, history);
+  const stale = await scenario(runOf(8, { run_started_at: at('11:00') }), history);
   const skipped = await scenario({ ...run, conclusion: 'skipped' }, history);
   const recovered = await scenario({ ...run, conclusion: 'success' }, [{ ...run, conclusion: 'success' }]);
   check('P1598 stale/skipped completions cannot mutate alerts and success skips failed-job reads', !stale.mutations.length && !skipped.mutations.length && !recovered.jobReads);
-  // Pipeline redesign: a refresh run whose cadence gate skipped every work job observed nothing — it neither closes the
-  // open alert as recovered nor breaks the failure streak (weekend red-CI stalls used to close their own alert).
-  const refresh = { ...run, name: 'Refresh market data' };
-  const marker = { number: 7, state: 'open', body: '<!-- aio-operations-alert:Refresh market data -->' };
+  // Pipeline redesign: a refresh run whose cadence gate skipped every work job observed nothing.
+  const refresh = runOf(9, { name: 'Refresh market data', event: 'schedule' });
+  const refreshIssue = { number: 7, state: 'open', title: 't', body: '<!-- aio-operations-alert:Refresh market data -->' };
   const skipJobs = () => [{ name: 'cadence', conclusion: 'success', steps: [] }, { name: 'refresh', conclusion: 'skipped', steps: [] }, { name: 'converge', conclusion: 'skipped', steps: [] }];
   const failJobs = () => [{ name: 'cadence', conclusion: 'success', steps: [] }, { name: 'refresh', conclusion: 'failure', steps: [{ name: 'converge', conclusion: 'failure' }] }];
-  const quiet = await scenario({ ...refresh, conclusion: 'success' }, [{ ...refresh, conclusion: 'success' }], 'first', skipJobs, marker);
+  const quiet = await scenario({ ...refresh, conclusion: 'success' }, [{ ...refresh, conclusion: 'success' }], { jobsFor: skipJobs, issues: [refreshIssue] });
   check('P1598 a refresh run that skipped every work job does not close the open alert', !quiet.mutations.length);
-  const worked = await scenario({ ...refresh, conclusion: 'success' }, [{ ...refresh, conclusion: 'success' }], 'first', failJobs, marker);
+  const worked = await scenario({ ...refresh, conclusion: 'success' }, [{ ...refresh, conclusion: 'success' }], { jobsFor: failJobs, issues: [refreshIssue] });
   check('P1598 a refresh run that did work still closes the alert as recovered', worked.mutations.some((m) => m.state === 'closed'));
   // Pipeline audit OPS-01: a Pages run that skipped the deploy (main moved on) keeps the alert; a verified deploy closes it.
-  const pages = { ...run, name: 'Deploy GitHub Pages' };
-  const pagesMarker = { number: 8, state: 'open', body: '<!-- aio-operations-alert:Deploy GitHub Pages -->' };
+  const pages = runOf(9, { name: 'Deploy GitHub Pages' });
+  const pagesIssue = { number: 8, state: 'open', title: 't', body: '<!-- aio-operations-alert:Deploy GitHub Pages -->' };
   const pagesJob = (verify) => () => [{ name: 'deploy', conclusion: 'success', steps: [{ name: 'Deploy to GitHub Pages', conclusion: verify }, { name: 'Verify released Pages and all external planes', conclusion: verify }] }];
-  const pagesSkip = await scenario({ ...pages, conclusion: 'success' }, [{ ...pages, conclusion: 'success' }], 'first', pagesJob('skipped'), pagesMarker);
-  const pagesDone = await scenario({ ...pages, conclusion: 'success' }, [{ ...pages, conclusion: 'success' }], 'first', pagesJob('success'), pagesMarker);
+  const pagesSkip = await scenario({ ...pages, conclusion: 'success' }, [{ ...pages, conclusion: 'success' }], { jobsFor: pagesJob('skipped'), issues: [pagesIssue] });
+  const pagesDone = await scenario({ ...pages, conclusion: 'success' }, [{ ...pages, conclusion: 'success' }], { jobsFor: pagesJob('success'), issues: [pagesIssue] });
   check('v58.77 OPS-01 a Pages success without a verified deploy keeps the alert; a verified deploy closes it', !pagesSkip.mutations.length && pagesDone.mutations.some((m) => m.state === 'closed'));
-  const ciMarker = { number: 4, state: 'open', body: '<!-- aio-operations-alert:CI -->' };
+  const pushIssue = { number: 4, state: 'open', title: 't', body: '<!-- aio-operations-alert:CI (push) -->' };
   const okRun = { ...run, conclusion: 'success' };
-  const lonePass = await scenario(okRun, [okRun, { ...run, id: 8, updated_at: '2026-10-10T11:00:00Z' }], 'first', null, ciMarker);
-  const secondPass = await scenario(okRun, [okRun, { ...okRun, id: 8, updated_at: '2026-10-10T11:00:00Z' }, { ...run, id: 7, updated_at: '2026-10-10T10:00:00Z' }], 'first', null, ciMarker);
+  const lonePass = await scenario(okRun, [okRun, runOf(8, { run_started_at: at('11:00') })], { issues: [pushIssue] });
+  const secondPass = await scenario(okRun, [okRun, runOf(8, { conclusion: 'success', run_started_at: at('11:00') }), runOf(7, { run_started_at: at('10:00') })], { issues: [pushIssue] });
   check('v58.84 a lone pass after a failure keeps the alert open and silent; a second consecutive pass closes it', !lonePass.mutations.length && secondPass.mutations.some((m) => m.state === 'closed'));
-  const streak = await scenario(refresh, [refresh, { ...refresh, id: 8, conclusion: 'success', updated_at: '2026-10-10T11:30:00Z' }, { ...refresh, id: 7, updated_at: '2026-10-10T11:00:00Z' }], 'first', (id) => (id === 8 ? skipJobs() : failJobs()));
+  const streak = await scenario(refresh, [refresh, runOf(8, { name: 'Refresh market data', event: 'schedule', conclusion: 'success', run_started_at: at('11:30') }), runOf(7, { name: 'Refresh market data', event: 'schedule', run_started_at: at('11:00') })], { jobsFor: (id) => (id === 8 ? skipJobs() : failJobs()) });
   check('P1598 a skip run between two refresh failures does not break the failure streak', streak.mutations.some((m) => /Consecutive failures observed in latest 100 main runs: \*\*2\*\*/.test(m.body || '')));
-  // The Worker's dispatches carry the run-name 'Refresh market data · scheduler' while the alert key is the workflow
-  // name; the streak filtered runs on that name, so two scheduler failures in a row counted as one and opened nothing.
-  const scheduled = { ...refresh, name: 'Refresh market data · scheduler', run_started_at: '2026-10-10T12:00:00Z' };
-  const schedulerStreak = await scenario(scheduled, [scheduled, { ...scheduled, id: 8, run_started_at: '2026-10-10T11:30:00Z', updated_at: '2026-10-10T11:37:00Z' }], 'first', failJobs, null, 'Refresh market data');
-  check('v60.18 two consecutive scheduler-dispatched refresh failures open the workflow alert', schedulerStreak.mutations.some((m) => /Consecutive failures observed in latest 100 main runs: \*\*2\*\*/.test(m.body || '') && /aio-operations-alert:Refresh market data -->/.test(m.body || '')), JSON.stringify(schedulerStreak.mutations.map((m) => (m.body || '').slice(0, 80))));
+  const scheduled = runOf(9, { name: 'Refresh market data · scheduler', event: 'workflow_dispatch' });
+  const schedulerStreak = await scenario(scheduled, [scheduled, runOf(8, { name: 'Refresh market data · scheduler', event: 'workflow_dispatch', run_started_at: at('11:30') })], { jobsFor: failJobs, workflowName: 'Refresh market data' });
+  check('v60.18 two consecutive scheduler-dispatched refresh failures open the workflow alert', schedulerStreak.mutations.some((m) => /Consecutive failures observed in latest 100 main runs: \*\*2\*\*/.test(m.body || '') && /aio-operations-alert:Refresh market data -->/.test(m.body || '')));
+
+  // Item 2 (2026-12-10): push-CI failures were stood down by the data-CI runs dispatched every 20 minutes (12-09 13:28Z,
+  // 13:58Z and 12-10 06:20Z failed; the CI issue was last touched 12-05). The old rule: newest run of the workflow owns it.
+  const pushFail = runOf(9, { run_started_at: at('12:00') });
+  const ciRuns = [pushFail, runOf(10, { event: 'workflow_dispatch', conclusion: 'success', run_started_at: at('12:20') }), runOf(11, { event: 'workflow_dispatch', conclusion: 'success', run_started_at: at('12:40') }), runOf(8, { run_started_at: at('11:00') })];
+  const pushAlert = await scenario(pushFail, ciRuns);
+  check('2026-12-10 two push-CI failures open the push alert even when dispatched data-CI runs started later',
+    pushAlert.mutations.some((m) => m.kind === 'create' && /aio-operations-alert:CI \(push\) -->/.test(m.body) && /\*\*2\*\*/.test(m.body)), JSON.stringify(pushAlert.result));
+  check('2026-12-10 the push-CI streak reads push runs only (the 100 newest CI runs are ~33 h of data-CI dispatches)',
+    pushAlert.queries[0]?.event === 'push', JSON.stringify(pushAlert.queries[0]));
+  const dispatchedPass = await scenario(ciRuns[2], ciRuns, { issues: [pushIssue] });
+  check('2026-12-10 a dispatched data-CI success neither closes nor touches the push-CI alert', !dispatchedPass.mutations.length);
+  // Comment economy: #4 collected 242 comments from reopen/recover pairs and signature-change comments. A failure
+  // episode is one issue: a new signature rewrites the body silently; a closed issue is never reopened.
+  const openEpisode = { number: 12, state: 'open', title: 'old', body: '<!-- aio-operations-alert:CI (push) -->\n<!-- aio-operations-alert-signature:0000 -->' };
+  const newSignature = await scenario(pushFail, ciRuns, { issues: [openEpisode] });
+  check('2026-12-10 a changed failure signature rewrites the open issue without a comment',
+    newSignature.mutations.length === 1 && newSignature.mutations[0].kind === 'update' && newSignature.mutations[0].issue_number === 12 && !newSignature.mutations[0].state, JSON.stringify(newSignature.mutations.map((m) => m.kind)));
+  const closedEpisode = { ...openEpisode, state: 'closed' };
+  const nextEpisode = await scenario(pushFail, ciRuns, { issues: [closedEpisode] });
+  check('2026-12-10 a new failure episode opens a new issue instead of reopening (and commenting on) the closed one',
+    nextEpisode.mutations.length === 1 && nextEpisode.mutations[0].kind === 'create', JSON.stringify(nextEpisode.mutations.map((m) => m.kind)));
+  const watchdogCompletion = await scenario(runOf(9, { name: 'Data freshness watchdog', event: 'workflow_dispatch' }), [runOf(9, { name: 'Data freshness watchdog' }), runOf(8, { name: 'Data freshness watchdog', run_started_at: at('11:00') })], { workflowName: 'Data freshness watchdog' });
+  check('2026-12-10 the watchdog has no per-workflow issue; PIPELINE-DOWN owns its verdict', !watchdogCompletion.mutations.length && watchdogCompletion.result.action === 'pipeline-down-owned');
+
+  // Items 1, 4, 5: PIPELINE-DOWN. Limits derive from the cadences (reconcile.mjs): 180 min for both.
+  const NOW = Date.parse('2026-12-10T12:00:00Z');
+  const ago = (min) => new Date(NOW - min * 60000).toISOString();
+  const watch = (id, conclusion, minAgo) => runOf(id, { name: 'Data freshness watchdog', event: 'workflow_dispatch', conclusion, run_started_at: ago(minAgo + 1), updated_at: ago(minAgo) });
+  const refreshOk = (minAgo) => runOf(500, { name: 'Refresh market data', event: 'workflow_dispatch', conclusion: 'success', run_started_at: ago(minAgo + 5), updated_at: ago(minAgo) });
+  const verdict = (watchdogRuns, refreshRuns) => alerts.evaluatePipelineDown({ watchdogRuns, refreshSuccesses: refreshRuns, repoFullName: 'ysnle/aio-screener', nowMs: NOW });
+  const healthy = [watch(3, 'success', 20), watch(2, 'success', 80), watch(1, 'failure', 140)];
+  check('2026-12-10 PIPELINE-DOWN stays clear while the watchdog is green and refresh succeeded inside 180 min', verdict(healthy, [refreshOk(100)]).status === 'OK');
+  check('2026-12-10 PIPELINE-DOWN opens when no refresh succeeded for over 180 min (dead-man)', verdict(healthy, [refreshOk(181)]).reasons.map((r) => r.id).join() === 'refresh-silent');
+  check('2026-12-10 PIPELINE-DOWN opens when the watchdog last ran over 180 min ago (dispatcher dead)', verdict([watch(3, 'success', 200), watch(2, 'success', 260)], [refreshOk(10)]).reasons.map((r) => r.id).join() === 'watchdog-silent');
+  check('2026-12-10 PIPELINE-DOWN opens on two red watchdog runs in a row, dated from the first', (() => { const v = verdict([watch(3, 'failure', 10), watch(2, 'failure', 70), watch(1, 'success', 130)], [refreshOk(10)]); return v.status === 'DOWN' && v.reasons[0].id === 'watchdog-red' && v.sinceMs === Date.parse(ago(71)); })());
+  check('2026-12-10 one green watchdog run after a red streak holds the PIPELINE-DOWN state', verdict([watch(3, 'success', 10), watch(2, 'failure', 70), watch(1, 'failure', 130)], [refreshOk(10)]).status === 'HOLD');
+  check('2026-12-10 cancelled watchdog runs (superseded) neither break a streak nor count as a run', verdict([runOf(4, { conclusion: 'cancelled', run_started_at: ago(5), updated_at: ago(4) }), watch(3, 'failure', 10), watch(2, 'failure', 70)], [refreshOk(10)]).reasons[0]?.id === 'watchdog-red');
+  // Weekend quiet window: skip slots end `success` (cadence job only), so the newest success stays young; no alert.
+  check('2026-12-10 a weekend skip-slot success counts as a live refresh dispatcher (no dead-man alert in a skip window)', verdict(healthy, [refreshOk(25), refreshOk(240)]).status === 'OK');
+  const pipeline = async ({ watchdogRuns, refreshRuns, issues = [] }) => {
+    const fake = fakeGithub({ watchdogRuns, refreshRuns, issues });
+    const result = await alerts.reconcilePipelineDown({ github: fake.github, context: { repo: REPO, payload: {} }, core, nowMs: NOW });
+    return { mutations: fake.mutations, result };
+  };
+  const down = await pipeline({ watchdogRuns: [watch(3, 'failure', 10), watch(2, 'failure', 70)], refreshRuns: [refreshOk(10)] });
+  const created = down.mutations.find((m) => m.kind === 'create');
+  check('2026-12-10 PIPELINE-DOWN is assigned to the repository owner from the event, titled in Korean with the outage start (KST)',
+    created && JSON.stringify(created.assignees) === '["ysnle"]' && /^\[사이트 멈춤\] 데이터 점검 실패 \(2026-12-10 19:49 KST부터\)$/.test(created.title) && created.body.includes(alerts.PIPELINE_DOWN_MARKER), JSON.stringify(created && { title: created.title, assignees: created.assignees }));
+  const openDown = { number: 30, state: 'open', title: created?.title, body: created?.body };
+  const stillDown = await pipeline({ watchdogRuns: [watch(4, 'failure', 5), watch(3, 'failure', 10), watch(2, 'failure', 70)], refreshRuns: [refreshOk(200)], issues: [openDown] });
+  check('2026-12-10 a continuing outage rewrites the PIPELINE-DOWN issue in place, keeps its start, adds no comment',
+    stillDown.mutations.length === 1 && stillDown.mutations[0].kind === 'update' && /19:49 KST부터/.test(stillDown.mutations[0].title) && /시장 데이터 갱신 중단/.test(stillDown.mutations[0].title), JSON.stringify(stillDown.mutations.map((m) => [m.kind, m.title])));
+  const back = await pipeline({ watchdogRuns: healthy, refreshRuns: [refreshOk(10)], issues: [openDown] });
+  check('2026-12-10 PIPELINE-DOWN closes with one comment after two green watchdog runs', back.mutations.map((m) => m.kind).join() === 'comment,update' && back.mutations[1].state === 'closed');
+
+  // Item 1: UPKEEP. Run 48547198973 (12-10 12:35Z) failed the watchdog on this row alone.
+  const strictAudit = '| B1 | AAII sentiment | 2026-12-09 | 1.53 | weekly | BLOCKED | BLOCKED: no complete current official public observation |\nD1-reference | FAIL | B1=BLOCKED — record the value (AAII weekly survey, FOMC result, policy rate); publication is not refused for it';
+  const warnAudit = '::warning::D1-reference | B1=BLOCKED, E3=STALE is published as-is and shown with its own date; the upkeep issue lists it until it is recorded';
+  const due = upkeep.parseReferenceDue(strictAudit);
+  check('2026-12-10 UPKEEP reads the reference rows the audit asks a person to record (both print forms)',
+    due.length === 1 && due[0].id === 'B1' && due[0].label === 'AAII sentiment' && upkeep.parseReferenceDue(warnAudit).map((row) => row.id).join() === 'B1,E3' && !upkeep.parseReferenceDue('D1-structural | yes').length);
+  const auditSource = read('scripts/ci-data-refresh-audit.mjs');
+  check('2026-12-10 the refresh audit still prints the two D1-reference forms the UPKEEP reader parses',
+    auditSource.includes('`D1-reference | FAIL | ${stale} — record the value') && auditSource.includes('`::warning::D1-reference | ${stale} is published'));
+  const upkeepIssue = upkeep.buildUpkeepIssue({ expiry: { today: '2026-12-10', items: [], digest: '' }, referenceDue: due });
+  const quietUpkeep = upkeep.buildUpkeepIssue({ expiry: { today: '2026-12-10', items: [], digest: '' }, referenceDue: [] });
+  check('2026-12-10 UPKEEP keeps one rolling issue (P1736 marker) that opens for a due reference value and clears when none is due',
+    upkeepIssue.alert && upkeepIssue.body.startsWith(upkeep.UPKEEP_MARKER) && /aio-manual-reference-expiry-digest:ref:B1=BLOCKED -->/.test(upkeepIssue.body) && !quietUpkeep.alert && /digest:none -->/.test(quietUpkeep.body));
+  const watchdogYaml = read('.github/workflows/data-watchdog.yml');
+  const upkeepJob = watchdogYaml.split('\n  upkeep:\n')[1] || '';
+  check('2026-12-10 the watchdog reads reference values in the UPKEEP job, which never fails the run and assigns nobody',
+    /^    continue-on-error: true$/m.test(upkeepJob) && /ci-data-refresh-audit\.mjs --reference-strict [^\n]*\|\| true/.test(upkeepJob) && /operations-alert\/upkeep\.mjs/.test(upkeepJob) && !/exit 1|--assignee/.test(upkeepJob));
+  const watchdogArgs = JSON.parse(read('architecture/qa-pipeline.json')).groups.data.gates.find((gate) => gate.id === 'data-refresh')?.watchdog?.args || [];
+  check('2026-12-10 the watchdog verdict (PIPELINE-DOWN) runs the refresh audit without --reference-strict', !watchdogArgs.includes('--reference-strict'), JSON.stringify(watchdogArgs));
 }
 check('operations alert does not mutate source or dispatch deployments', !/(contents:\s*write|git\s+(?:commit|push)|createWorkflowDispatch|deploy-pages)/i.test(operationsAlert));
 const liveInvariant = read('scripts/ci-live-invariant-check.mjs');

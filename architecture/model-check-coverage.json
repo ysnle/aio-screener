@@ -122,32 +122,42 @@
       ]
     },
     "ai-ledger-model": {
-      "syncedAt": "24cf9ca7b",
+      "syncedAt": "2c963aeab",
       "covers": [
         {
           "module": "cloudflare-worker-proxy.js",
           "name": "AIOQuotaDurableObject.load",
-          "fingerprint": "8d1012621a3ddd16"
+          "fingerprint": "64fe9627f52ddbbd"
         },
         {
           "module": "cloudflare-worker-proxy.js",
           "name": "AIOQuotaDurableObject.save",
-          "fingerprint": "dea4340bcd5d8df3"
+          "fingerprint": "009dd7cf4b6d7d14"
+        },
+        {
+          "module": "cloudflare-worker-proxy.js",
+          "name": "AIOQuotaDurableObject.rowChanged",
+          "fingerprint": "74ba11eb4ce27789"
+        },
+        {
+          "module": "cloudflare-worker-proxy.js",
+          "name": "AIOQuotaDurableObject.rowDropped",
+          "fingerprint": "1aa31ee6427f9204"
         },
         {
           "module": "cloudflare-worker-proxy.js",
           "name": "AIOQuotaDurableObject.refundClientSpend",
-          "fingerprint": "e2d7adadef6d07d6"
+          "fingerprint": "e6590ead7591fdca"
         },
         {
           "module": "cloudflare-worker-proxy.js",
           "name": "AIOQuotaDurableObject.prune",
-          "fingerprint": "c18e9c9cd6bca562"
+          "fingerprint": "52d439f1ab248257"
         },
         {
           "module": "cloudflare-worker-proxy.js",
           "name": "AIOQuotaDurableObject.mutateQuota",
-          "fingerprint": "8584452b7b071d3e"
+          "fingerprint": "cbf07baac747a4f4"
         }
       ]
     },
@@ -182,12 +192,12 @@
       ]
     },
     "refresh-scheduler-model": {
-      "syncedAt": "4e128e2dc",
+      "syncedAt": "2c963aeab",
       "covers": [
         {
           "module": "src/app/refresh-scheduler.js",
           "name": "installRefreshScheduler",
-          "fingerprint": "5740fbafa7cf5e21"
+          "fingerprint": "19b0cf339d080049"
         }
       ]
     },

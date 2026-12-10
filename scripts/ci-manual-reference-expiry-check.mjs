@@ -110,8 +110,11 @@ const verifiedLater = fixture({ now: kstNoon('2026-11-10'), produced: W.__normal
 check('P1737 fixture: verified BOK/exports supersede the manual or data.json copies',
   ['bokPolicy', 'krExports'].every((id) => byId(verifiedLater, id).status === 'superseded'), JSON.stringify(verifiedLater.items.map((item) => [item.id, item.status])));
 check('v59.70 S7/I10 no manual KR CPI item remains (the official-reference producer is its only source)', !('krInflation' in W.AIO_MANUAL_REFERENCE) && !verifiedLater.items.some((item) => item.id === 'krInflation'));
-// The clock follows the manual BOK meeting (past its grace) so a recorded decision does not move the fixture.
-const unverifiedLater = fixture({ now: kstNoon(dayAfter(W.AIO_MANUAL_REFERENCE.bokPolicy.next, 3)), produced: W.__normalize({}, refs('unverified')) });
+// The clock follows the manual BOK value's own expiry (its next meeting + grace, or asOf + maxAgeDays while BOK has not
+// published the next meeting) so a recorded decision does not move the fixture.
+const manualBokExpiry = byId(fixture({ produced: {} }), 'bokPolicy').expiresAt;
+check('P1736 the manual BOK value expires even with no published next meeting (age bound)', /^\d{4}-\d{2}-\d{2}$/.test(String(manualBokExpiry || '')), String(manualBokExpiry));
+const unverifiedLater = fixture({ now: kstNoon(dayAfter(manualBokExpiry || '2026-01-01', 3)), produced: W.__normalize({}, refs('unverified')) });
 check('P1737 fixture: unverified artifact values never supersede; the expired manual values are held (v58.74: clock past the manual BOK meeting)',
   byId(unverifiedLater, 'bokPolicy').held === true);
 const neverVerified = fixture({ serverMeta: {}, produced: W.__normalize({}, { officialReferences: { items: { krExports: { exportsBillionUsd: null, exportsYoyPct: null, publishedAt: null, status: 'unverified', reason: 'value-not-on-page' } } } }) });
@@ -121,8 +124,55 @@ const verifiedWithoutFigure = W.__normalize({}, { officialReferences: { items: {
 check('P1736 fixture: a verified label without a figure is not treated as verified', verifiedWithoutFigure.krExports?.status === 'unverified');
 check('P1736 fixture: an exhausted schedule row is held',
   byId(fixture({ now: kstNoon('2027-03-01'), schedules: { 'kr-bok': ['2026-11-26'] }, scheduleProducedAt: {} }), 'schedule:kr-bok').held === true);
-check('P1736 fixture: the holiday tables enter review 61 days before the last registered year ends',
-  byId(fixture({ now: kstNoon('2027-11-15') }), 'holidays:KRX').status === 'due' && byId(fixture({ now: kstNoon('2028-01-02') }), 'holidays:NYSE').held === true);
+// Injected registry years (not the live table) so adding a year never moves this fixture.
+const years2027 = { KRX: [2026, 2027], NYSE: [2026, 2027] };
+check('P1736 fixture: the holiday tables enter review before the last registered year ends (KRX 180 days, NYSE 365 days) and expire after it',
+  byId(fixture({ now: kstNoon('2027-07-05'), calendarYears: years2027 }), 'holidays:KRX').status === 'due' && byId(fixture({ now: kstNoon('2027-07-03'), calendarYears: years2027 }), 'holidays:KRX').status === 'current'
+    && byId(fixture({ now: kstNoon('2027-01-01'), calendarYears: years2027 }), 'holidays:NYSE').status === 'due'
+    && byId(fixture({ now: kstNoon('2028-01-02'), calendarYears: years2027 }), 'holidays:NYSE').held === true);
+// Coverage invariant over an injected clock (every 5 days, 2025-2031) against the registered years (this file's own
+// rows): whenever the table does not reach today + 365 days (NYSE) / today + 180 days (KRX), the expiry registry has
+// already opened the review (due, or held once expired) — so the watchdog issue names the deadline before coverage
+// ends. A deadline is reported as an issue, never a red gate on a date.
+{
+  const LEAD = { NYSE: 365, KRX: 180 };
+  const misses = [];
+  for (let ms = Date.parse('2025-01-03T03:00:00Z'); ms < Date.parse('2031-01-01T00:00:00Z'); ms += 5 * 86400000) {
+    const result = fixture({ now: ms });
+    const today = new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+    for (const market of ['NYSE', 'KRX']) {
+      const covered = Math.max(...calendarYears[market]);
+      const coverageEnd = `${covered}-12-31`;
+      const short = dayAfter(today, LEAD[market]) > coverageEnd;
+      const item = byId(result, `holidays:${market}`);
+      // The audit lists the registered years near today (getManualReferenceAudit keeps y-1..y+3); a clock past the
+      // last registered year still lists it so the expiry is visible.
+      if (short && !(item.status === 'due' || item.held === true)) { misses.push(`${market}@${today}:${item.status || 'missing'}`); break; }
+    }
+    if (misses.length) break;
+  }
+  check('exchange calendars cover today + 365 days (NYSE) / + 180 days (KRX), or the expiry registry has opened the review before coverage ends', misses.length === 0, misses.join(', '));
+}
+
+// The FOMC event registry reads the produced decision (data.json policyRates.fed) when it is newer than the hand
+// entry; the hand entry is only the dated fallback (the 10/28 hand entry was still the registry on 12/10).
+{
+  const resolverText = block('window.AIO.resolveProducedFomcEvent = function', '\n};');
+  const box = { window: { AIO: {} } };
+  try { runInNewContext(resolverText, box, { timeout: 1000 }); } catch (_) { /* reported below */ }
+  const resolve = box.window.AIO.resolveProducedFomcEvent;
+  const hand = { eventDate: '2026-10-28', label: 'FOMC', result: '동결, 3.75-4.00%', policyRange: '3.75-4.00%', maxClaimAgeDays: 42 };
+  const fed = { status: 'current', lower: 4, upper: 4.25, asOf: '2026-12-09', decision: '인상', decisionDate: '2026-12-09', source: 'Federal Reserve FOMC statement', sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm' };
+  const produced = typeof resolve === 'function' ? resolve(W.__normalize({}, { policyRates: { fed } }).fedPolicy, hand, ['2026-10-28', '2026-12-09', '2027-01-27']) : null;
+  const older = typeof resolve === 'function' ? resolve({ ...fed, decisionDate: '2026-09-16' }, hand, []) : null;
+  const none = typeof resolve === 'function' ? resolve(null, hand, []) : null;
+  const fomcItem = produced ? byId(fixture({ now: kstNoon('2026-12-10'), eventRegistry: { fomc: produced } }), 'fomcEvent') : {};
+  check('the FOMC event registry takes the produced decision when newer, keeps the hand entry as the dated fallback',
+    produced?.origin === 'produced' && produced.eventDate === '2026-12-09' && produced.result === '인상, 4.00-4.25%' && produced.result.includes(produced.policyRange)
+      && produced.maxClaimAgeDays === 49 && produced.nextCheckpoint === '1/27 FOMC' && /monetary20261209a\.htm$/.test(produced.sourceUrl || '')
+      && older === hand && none === hand && fomcItem.status === 'current',
+    JSON.stringify({ produced, olderIsHand: older === hand, fomcItem: fomcItem.status }));
+}
 
 // Produced calendars replace (not union) the hand-kept FOMC/ISM rows; a non-ok FOMC status keeps the manual dates.
 {

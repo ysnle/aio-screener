@@ -182,6 +182,53 @@ if (/javascript|index\.html|aio-core\.js|sw\.js/.test(coreTable)) fail('the core
   if (!/PURGE_INTERVAL_MS/.test(source) || !/maybePurgeExpiredData\(c\)/.test(source)) fail('v57.61 DATA_CACHE purge is no longer throttled');
 }
 
+// The purge deletes an entry only past the age the offline read path still serves it, and a core artifact is one
+// cache entry whatever its query (history.json is asked with `?g=<minute>`; each key was another 4.4 MB copy).
+{
+  const vm = await import('node:vm');
+  const origin = 'https://example.test';
+  const stores = new Map();
+  const keyOf = (input) => (typeof input === 'string' ? input : input.url);
+  const openStore = (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name);
+    return { put: async (req, res) => { store.set(keyOf(req), res.clone()); }, match: async (req) => store.get(keyOf(req))?.clone(), keys: async () => [...store.keys()].map((url) => new Request(url)), delete: async (req) => store.delete(keyOf(req)) };
+  };
+  const caches = { open: async (name) => openStore(name), async match(req) { for (const store of stores.values()) { const hit = store.get(keyOf(req)); if (hit) return hit.clone(); } return undefined; }, keys: async () => [...stores.keys()], delete: async (name) => stores.delete(name) };
+  const handlers = {}; let online = true;
+  const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, registration: { scope: `${origin}/aio/` }, location: { origin }, clients: { claim: async () => {} }, skipWaiting: async () => {} };
+  const fetchImpl = async () => { if (!online) throw new TypeError('offline'); return new Response('{"rows":[]}', { status: 200, headers: { 'content-type': 'application/json' } }); };
+  const context = { self, caches, fetch: fetchImpl, Request, Response, Headers, URL, console, setTimeout, Date };
+  vm.runInNewContext(source, context);
+  const dispatch = async (url) => {
+    let responded; const pending = [];
+    handlers.fetch({ request: new Request(url), respondWith: (p) => { responded = p; }, waitUntil: (p) => pending.push(p) });
+    const response = await responded; await Promise.all(pending);
+    return response;
+  };
+  await dispatch(`${origin}/aio/public-data/history.json?g=1001`);
+  await dispatch(`${origin}/aio/public-data/history.json?g=1002&t=5`);
+  const dataStore = [...stores.entries()].find(([name]) => name.startsWith('aio-data-'))?.[1] || new Map();
+  const historyKeys = [...dataStore.keys()].filter((key) => key.includes('history.json'));
+  if (historyKeys.length !== 1 || historyKeys[0] !== `${origin}/aio/public-data/history.json`) fail(`a core artifact is cached once per query instead of once by its path: ${historyKeys.join(', ')}`);
+  online = false;
+  if ((await dispatch(`${origin}/aio/public-data/history.json?g=1003`)).status !== 200) fail('a core artifact asked with a new ?g= has no offline copy');
+  online = true;
+
+  const now = Date.now();
+  const purgeStore = openStore('purge-fixture');
+  const entry = (url, ageMs, ttl) => purgeStore.put(new Request(url), new Response('{}', { headers: { 'x-cache-time': String(now - ageMs), 'x-cache-ttl': String(ttl) } }));
+  const hour = 3600 * 1000;
+  await entry(`${origin}/aio/public-data/data.json`, 2 * hour, 3600);           // inside the 4x offline window
+  await entry(`${origin}/aio/public-data/screener.json`, 5 * hour, 3600);       // past it
+  await entry(`${origin}/aio/public-data/knowledge/status-summary.json`, 2 * 24 * hour, 86400); // reference: 7-day window
+  await context.purgeExpiredData(purgeStore);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const left = [...stores.get('purge-fixture').keys()].map((key) => key.replace(`${origin}/aio/public-data/`, ''));
+  if (!left.includes('data.json') || !left.includes('knowledge/status-summary.json')) fail(`the purge deleted a copy the offline read path still serves: kept ${left.join(', ')}`);
+  if (left.includes('screener.json')) fail('the purge kept a copy past its offline maximum age');
+}
+
 // Behaviour of the shell branch. A classic script carrying THIS worker's ?v= is served
 // cache-first from this version's shell cache; any other ?v= and every unversioned shell asset go
 // to the network with HTTP revalidation ('no-cache', never 'no-store'); a version bump renames the
@@ -423,6 +470,26 @@ try {
   const kept = new Set(stores.get('aio-chunks')?.keys() || []);
   if (kept.has(oldSheet)) fail('activation kept the hashed stylesheet of an earlier build');
   if (!kept.has(sheetUrl) || !kept.has(lazyChunk)) fail('activation dropped the current stylesheet or a JS chunk');
+
+  const activate = async () => { let done; handlers.activate({ waitUntil: (p) => { done = p; } }); await done; };
+  const bootUrls = offlineBoot.chunks.map((rel) => new URL(rel, scope).href);
+  // No wipe-all cliff: past CHUNK_CACHE_MAX the oldest entries of other builds go, never this build's boot chunks.
+  const chunkMax = Number(worker.match(/const CHUNK_CACHE_MAX = (\d+);/)?.[1]);
+  for (let i = 0; i < chunkMax + 50; i += 1) await chunks.put(new Request(new URL(`./src/chunks/old-${i}.js`, scope).href), new Response('export {}'));
+  await activate();
+  const afterCliff = [...(stores.get('aio-chunks')?.keys() || [])];
+  if (bootUrls.some((url) => !afterCliff.includes(url))) fail(`activation past ${chunkMax} chunk entries dropped this build's boot chunks (${afterCliff.length} left)`);
+  if (afterCliff.length > chunkMax) fail(`activation left ${afterCliff.length} chunk entries, more than ${chunkMax}`);
+  // With the deployment manifest, activation keeps exactly the chunks this build names: boot and lazy ones.
+  const lazyCurrent = Object.keys(manifest.files).find((rel) => rel.startsWith('src/chunks/') && !offlineBoot.chunks.includes(rel));
+  if (!lazyCurrent) fail('the bundle has no lazy chunk to check activation against');
+  await chunks.put(new Request(new URL(lazyCurrent, scope).href), new Response(read(lazyCurrent)));
+  fs.writeFileSync(path.join(pages, 'deployment.json'), JSON.stringify({ appRevision: 'fixture', bundle: manifest }));
+  await activate();
+  const afterManifest = new Set(stores.get('aio-chunks')?.keys() || []);
+  if (bootUrls.some((url) => !afterManifest.has(url)) || !afterManifest.has(new URL(lazyCurrent, scope).href)) fail('activation with the deployment manifest dropped a chunk this build names');
+  const strays = [...afterManifest].filter((url) => !Object.hasOwn(manifest.files, url.slice(scope.length)));
+  if (strays.length) fail(`activation with the deployment manifest kept ${strays.length} chunks of earlier builds, e.g. ${strays[0]}`);
   console.log(`Hashed stylesheet OK: ${sheet} (${fs.statSync(path.join(pages, sheet)).size} bytes); index.html preload + link rewritten; cache-first, required for offline boot, earlier sheets evicted on activate.`);
 } finally {
   fs.rmSync(stage, { recursive: true, force: true });

@@ -61,6 +61,10 @@ Pages 배포와 Cloudflare 배포는 서로 다른 권한 경계다. Pages 성�
 
 시장 데이터와 screener refresh는 생성·검증·commit 후 자신이 실제 push한 SHA를 CI `workflow_dispatch` 입력으로 전달한다. 기본 `GITHUB_TOKEN` push가 후속 push workflow를 만들지 않는 GitHub 경계를 명시적 dispatch로 닫는다. CI는 market refresh에는 core/data/knowledge와 관련 browser shard, screener refresh에는 core/data와 관련 browser shard만 실행한 뒤 정확한 SHA attestation을 발행한다. Pages는 그 산출물만 배포하므로 동시 main 변경이나 같은 버전의 다른 내용이 섞이지 않는다.
 
+**발행을 막는 검사는 선언된 것뿐이다(2026-12-10).** 데이터 실행(생산자의 push 전 검사, 데이터 전용 커밋의 CI)에서는 `architecture/qa-pipeline.json`에 `publishGuard: true`로 선언한 데이터 gate만 커밋을 거부한다. 기준은 하나다: 후보 산출물 자체를 읽고, 실패하면 화면의 핵심 값(시세·종가·히스토리·스냅샷·스크리너 행·SEC 투영·배포 증명 파일)이 틀리거나 깨지는가. 그 밖의 데이터 gate는 같은 실행에서 돌되 실패가 ADVISORY로 보고되고, `AIO_QA_HELD_CHECKS_FILE` 목록을 거쳐 "게시된 데이터에서 실패 중인 검사" 이슈 하나로 올라가며, 데이터는 게시된다. 모든 데이터 gate는 `publishGuard`를 true나 false로 적어야 한다(미선언은 계약 검사가 거부). 의미 검사 안의 참고 값 검사(공식 일정, 정책금리, 설문, 심리지수, 텔레그램 집계)는 `reference` 차선으로 표시만 한다. 코드 push CI, 로컬, 감시 실행은 그대로 모든 gate가 막는다.
+
+**통과하지 못한 코드는 배포도 생산도 하지 않는다(2026-12-10).** 생산 workflow는 첫 단계에서 `scripts/use-certified-code.mjs`를 돈다. main의 최신 push CI가 실패로 끝났으면 작업 트리의 코드를 마지막으로 통과한 코드로 바꾸고(데이터와 커밋 대상은 main HEAD 그대로), 진행 중이거나 통과했으면 그대로 둔다. 데이터 CI와 Pages가 쓰는 오버레이 코드(`resolve-release-source.mjs`)와 같은 코드가 데이터를 만들게 되어, 새 코드가 쓴 형식을 옛 gate가 거부하는 일이 없다.
+
 ## External Evidence Boundary
 
 `architecture/worker-endpoints.json`은 endpoint와 보안 요구사항만 담는다. 과거 health 응답을 현재 사실처럼 저장하지 않는다. `scripts/build-operations-status.mjs`는 refresh 시 proxy와 fast plane health를 다시 관찰하고, provider smoke는 AI proxy 수동 배포 workflow의 blocking gate로 분리한다. 최신 관찰 시점의 전체 외부 보고서는 `.cache/aio-qa/external-pipeline-status.json`에 기록한다.

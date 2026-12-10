@@ -9,7 +9,7 @@ Anthropic Claude API (Messages API, model `claude-haiku-5-5`, `anthropic-version
 translation and Actions analysis share one atomic UTC-month reservation ledger
 against a $20 month target (owner approval 2026-10-11). With `AI_MONTHLY_BUDGET_MODE = "target"`
 (`wrangler.proxy.toml`) the target is reported and alerted on but never refuses a request; the per-day
-request caps remain the hard backstop. Unset or `hard`, the same budget fails closed. Conditional Claude web search (`web_search_20250305`) is enabled with at most two searches per request (`max_uses`); no per-user search allowance is imposed. Search requests reserve their text and per-call search allowance up front; a completed searched answer settles at its usage tokens plus one fee per `usage.server_tool_use.web_search_requests`, while a missing, failed or cancelled receipt keeps the full reserve. The ledger is not a provider invoice or guaranteed billing bound. The provider key never enters the
+request caps and (v60.99) the daily dollar backstops remain the runaway bound. Unset or `hard`, the same budget fails closed. Conditional Claude web search (`web_search_20250305`) is enabled with at most two searches per request (`max_uses`); no per-user search allowance is imposed. Search requests reserve their text and per-call search allowance up front; a completed searched answer settles at its usage tokens plus one fee per `usage.server_tool_use.web_search_requests`, while a missing, failed or cancelled receipt keeps the full reserve. The ledger is not a provider invoice or guaranteed billing bound. The provider key never enters the
 browser or Actions; Actions authenticates with a separate `AIO_AUTOMATION_TOKEN`.
 See [_context/OPERATOR-RUNBOOK.md](../_context/OPERATOR-RUNBOOK.md) for provisioning.
 
@@ -42,9 +42,16 @@ The bounds that are *not* per-isolate:
   has no zone, so that rule was never available to this deployment. They are not global and are
   eventually consistent by design, and they are invisible in the dashboard — observe them as 429s
   in Workers Logs. A missing or throwing binding falls back to the in-isolate `Map`.
-- the atomic Durable Object daily cap (`AI_DAILY_CAP`) — **volume,
-  not identity**, and only on `/ai`; the generic `?url=` proxy has none.
-- P1759: a per-connection AI day cap (`AI_PER_CLIENT_DAILY_CAP`: code default 150, bounded 1-1000 and clamped to `AI_DAILY_CAP`; deployed `wrangler.proxy.toml` value 1000, a third of the deployed `AI_DAILY_CAP` 3000 — a runaway backstop, not a household limit) checked in the same
+- the atomic Durable Object daily cap (`AI_DAILY_CAP`, deployed 600 browser questions) — **volume,
+  not identity**, and only on `/ai`; the generic `?url=` proxy has none. v60.99: authenticated Actions count in their
+  own day bucket (`AI_AUTOMATION_DAILY_CAP`, 1500), so browser traffic cannot stop the data refresh. Tool rounds,
+  the no-tools fallback and the empty-answer rewrite of a counted question are not questions, but at most 4 per
+  attempt and 4 x `AI_DAILY_CAP` per day are waived; past that they count as questions.
+- v60.99 daily dollar backstops, in target mode too: `AI_DAILY_BACKSTOP_USD` (browser day, $20),
+  `AI_PER_CLIENT_DAILY_BACKSTOP_USD` (one connection, $10) and `AI_AUTOMATION_DAILY_BACKSTOP_USD` (Actions, $10),
+  counted as reserved micro-USD per UTC day net of settlement refunds. Reaching one answers 429 `daily-cap` or
+  `client-daily-cap` with `Retry-After` to UTC midnight; `/_ops/ai-usage` shows the day's buckets.
+- P1759: a per-connection AI day cap (`AI_PER_CLIENT_DAILY_CAP`: code default 150, bounded 1-1000 and clamped to `AI_DAILY_CAP`; deployed `wrangler.proxy.toml` value 300, a whole family's heavy day twice over at one shared address — a runaway backstop, not a household limit) checked in the same
   DO admission transaction. The key is an HMAC of the UTC day and the caller IP (IPv6 by /64;
   key material `AI_CLIENT_KEY_SALT` or, if unset, `ANTHROPIC_API_KEY`); raw IPs are never stored.
   Exceeding it returns 429 `client-daily-cap` with `Retry-After` to the next UTC midnight.
@@ -54,8 +61,20 @@ The bounds that are *not* per-isolate:
   month inside its question count, and below 20% of the month (`budgetState: low`) the Worker removes
   hosted search from new requests. The deployed `AI_MONTHLY_BUDGET_MODE = "target"` (v59.27) turns both
   off: the month is a target that is reported and alerted on, never a refusal.
-  Authenticated Actions requests are exempt from the per-connection cap (the global day cap and the month ledger still apply). `/health` has its
-  own isolate-local bucket (120/min; optional `RATE_LIMIT_HEALTH` binding).
+  Authenticated Actions requests are exempt from the per-connection cap (their own day cap, backstop and the month ledger still apply). `/health` has its
+  own bucket (120/min; v60.99 `RATE_LIMIT_HEALTH` binding declared, isolate `Map` fallback); only a request from an
+  allowed Origin gets a per-connection budget lookup, and `ai.upstream` carries the time and class
+  (`ok`/`auth-failed`/`credit`/`rate`/`error`) of the last real provider answer.
+- v60.99 the ledger is stored as one small counters value plus one Durable Object key per reservation (written in one
+  transaction). The first write after deploy moves an existing single-value `quota-state` ledger and leaves the old
+  value untouched for 7 days, so a rollback to older code in that week reads the month as of the move (spend after the
+  move, and spend recorded by the older code during the rollback, is not carried across); after 7 days it is deleted and
+  a rollback past v60.99 would read an empty ledger.
+- The `?url=` proxy relays `rsshub.app` only for the listed Telegram channel feeds and never relays `api.rss2json.com`
+  (both fetch other URLs on the caller's behalf).
+
+Kill switch (v60.99): `wrangler secret put AI_KILL_SWITCH --config worker/wrangler.proxy.toml` with value `1` stops every AI path and survives deploys;
+`wrangler secret delete AI_KILL_SWITCH --config worker/wrangler.proxy.toml` turns AI back on (never set it under `[vars]`).
 
 The read surface of the fast plane is `GET`/`HEAD` only — a `POST /quotes` used to bypass the
 CDN cache and perform a KV read per request. `/admin/run` keeps its own `POST` +
@@ -69,11 +88,14 @@ or KRX session is open and every 30 minutes otherwise (the shared market clock i
 `src/app/refresh-session-policy.js`; the workflow dispatches keep every five-minute
 slot), validates the shared
 `src/data/contracts/market-snapshot.js` contract, and writes `quotes:current`
-only after QG-01 reaches 100% and the semantic revision changes. An unchanged
+only after QG-01 reaches 100% and the semantic revision changes. At least 12 of
+the 16 instruments must answer in that slot; a failed one keeps its previous quote,
+regraded by its own `observedAt`, and is named in `quality.retainedInstruments`. An unchanged
 snapshot is a successful observation but a KV no-op; the heartbeat is throttled
 to one liveness write per 15 minutes (or an immediate status change). The
 normal upper bound is 438 successful KV writes/day (384 quote/heartbeat + 54 scheduler receipts) and the status-flapping
-worst case is 630/day, below the 1,000/day free-tier limit; normal writes stay below its 500/day
+worst case is 774/day (adding at most 144 `scheduler:dispatch:auth` writes, one per dispatching invocation and only when
+a workflow's HTTP class or the token expiry changes), below the 1,000/day free-tier limit; normal writes stay below its 500/day
 warning target. Heartbeats distinguish `checkedAt` (the run observation),
 `publishedAt` (a changed `quotes:current` snapshot), and `writtenAt` (the last
 heartbeat KV write), so liveness cannot masquerade as a snapshot publication.

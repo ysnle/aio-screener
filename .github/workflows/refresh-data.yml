@@ -99,6 +99,8 @@ jobs:
       lane_failed_at: ${{ steps.daily-lane-alert.outputs.failed_at }}
       lane_polled_at: ${{ steps.daily-lane-alert.outputs.polled_at }}
       property_outcome: ${{ steps.code-properties.outcome }}
+      held_checks: ${{ steps.held-checks.outputs.held_checks }}
+      gates_outcome: ${{ steps.reconciliation-gate.outcome }}
     # Includes waiting for the dispatched CI run to produce its attestation
     # before handing the run id to Pages (see ensure-live-convergence.mjs).
     timeout-minutes: 45
@@ -110,6 +112,15 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
+
+      - name: Produce on code that passed push CI
+        # 2026-12-10: when the newest push CI on main settled red, the producers below run the newest code that passed
+        # (the same code the data CI and Pages ride the data on); the data and the commit stay on main HEAD. A running
+        # or passed push CI leaves the checkout alone, and a failure of this step does too (scripts/use-certified-code.mjs).
+        id: producer-code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/use-certified-code.mjs --github-output
 
       - name: Mark the run start for the freshness ledger (v59.70)
         # Files this run writes are newer than this mark; the ledger tells them from the checked-out copies by mtime.
@@ -209,6 +220,17 @@ jobs:
         env:
           TG_PAGE_LIMIT: 50
         run: node scripts/fetch-telegram-digest.mjs --days=14 --out=public-data/telegram-digest.json
+
+      - name: Keep the published Telegram digest after a failed Telegram lane
+        # 2026-12-10: the commit step required this lane's success, so one failed channel fetch kept quotes, history and
+        # the snapshot off the site. The digest goes back to the last publish (it carries its own generation time) and
+        # the rest of the refresh is committed, the way the 13F lane already recovers.
+        id: telegram-restore
+        if: ${{ !cancelled() && steps.fetch-telegram.outcome == 'failure' }}
+        run: |
+          set -euo pipefail
+          git checkout -- public-data/telegram-digest.json
+          echo "::warning::Telegram lane failed this cycle; the digest stays at the last publish."
 
       - name: Save Telegram lineage state
         if: ${{ !cancelled() && steps.fetch-telegram.outcome == 'success' }}
@@ -468,6 +490,10 @@ jobs:
       - name: Validate evidence-derived 22-category reconciliation
         id: reconciliation-gate
         if: ${{ !cancelled() }}
+        env:
+          # 2026-12-10 (publish guard): in these data runs only a gate declared publishGuard refuses the commit
+          # (scripts/lib/qa-live-data.mjs). Every other failing check is listed here, and the next step escalates it.
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
         run: |
           set -euo pipefail
           node scripts/verify-refresh-candidate.mjs --self-test
@@ -479,8 +505,21 @@ jobs:
           AIO_QA_CACHE_DIR="$RUNNER_TEMP/aio-qa" node scripts/qa-runner.mjs --group data --data-run --no-cache
           # v60.14: and the other groups ci.yml runs on a refresh-data commit (preflight, core, knowledge), so a data commit CI would reject never reaches main. About 3 minutes.
           AIO_QA_CACHE_DIR="$RUNNER_TEMP/aio-qa" node scripts/qa-runner.mjs data-commit --origin refresh-data --except data --no-cache
-          node scripts/ci-web-research-contract-check.mjs
+          # Not a publish guard: a failure is listed with the held checks instead of refusing the commit.
+          node scripts/ci-web-research-contract-check.mjs || echo '{"id":"web-research-contract","cause":"ci-web-research-contract-check.mjs failed; see the step log"}' >> "$AIO_QA_HELD_CHECKS_FILE"
           node scripts/verify-refresh-candidate.mjs --record "$RUNNER_TEMP/aio-refresh-data-candidate.json"
+
+      - name: Report the checks held back from blocking (never blocks the commit)
+        # 2026-12-10: from 12/03 to 12/10, 57 of 67 failed refresh runs stopped at the step above on checks that judge a
+        # sentence, a reference row or an upkeep date, while quotes, history and the snapshot were valid (22 hours on
+        # 12/04-05, 6 hours on 12/10). Those checks no longer refuse the commit; this step names them and the
+        # held-check-alert job keeps one issue open while any is failing.
+        id: held-checks
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
+        run: node scripts/report-held-checks.mjs --github-output
 
       - name: Report code properties over the candidate data (never blocks the commit)
         # 2026-12-03: from 12/02 21:22Z every run failed for 16 hours on the lookahead warm-up, a code property (as-of
@@ -563,7 +602,7 @@ jobs:
         # exact-SHA CI dispatch live in one tested publisher (scripts/publish-data-commit.mjs, set refresh-data in
         # scripts/lib/data-publish-sets.mjs) shared with refresh-screener and event-briefs. Data commits must run CI: the
         # message carries no [skip ci] (P572/R263), because the deploy job publishes them.
-        if: ${{ !cancelled() && steps.fetch-market.outcome == 'success' && steps.fetch-telegram.outcome == 'success' && (steps.masters.outcome == 'success' || steps.masters.outcome == 'skipped' || steps.masters-restore.outcome == 'success') && steps.degradation-gate.outcome == 'success' && steps.continuity-gate.outcome == 'success' && steps.reconciliation-gate.outcome == 'success' && steps.promotion-gate.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fetch-market.outcome == 'success' && (steps.fetch-telegram.outcome == 'success' || steps.telegram-restore.outcome == 'success') && (steps.masters.outcome == 'success' || steps.masters.outcome == 'skipped' || steps.masters-restore.outcome == 'success') && steps.degradation-gate.outcome == 'success' && steps.continuity-gate.outcome == 'success' && steps.reconciliation-gate.outcome == 'success' && steps.promotion-gate.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_RETRY: ${{ inputs.retry }}
@@ -675,6 +714,44 @@ jobs:
             if [ -z "$open_issue" ]; then gh issue create --title "$title" --body "$body"; else gh issue edit "$open_issue" --body "$body"; fi
           elif [ -n "$open_issue" ]; then
             gh issue close "$open_issue" --comment "Every code property passed on the refresh data (run ${RUN_URL})."
+          fi
+
+  # 2026-12-10 (publish guard): the checks a data run reported instead of refusing the commit. One open issue found by its
+  # body marker, rewritten when the failing set changes, closed by the next run whose gates ran and held nothing.
+  held-check-alert:
+    needs: refresh
+    if: ${{ !cancelled() && (needs.refresh.outputs.held_checks != '' || needs.refresh.outputs.gates_outcome == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true # an issue API failure must not turn the data cycle red
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the held-check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HELD: ${{ needs.refresh.outputs.held_checks }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          marker="<!-- aio-held-data-checks -->"
+          title="[AIO] 게시된 데이터에서 실패 중인 검사"
+          [[ "$HELD" =~ ^[a-z0-9,-]*$ ]] || { echo "::error::unexpected held-check list"; exit 1; }
+          open_issues="$(gh issue list --state open --limit 200 --json number,title,body,createdAt)"
+          open_issue="$(jq -r --arg m "$marker" '[.[] | select((.body // "") | contains($m))] | sort_by(.createdAt) | last | .number // empty' <<< "$open_issues")"
+          if [ -n "$HELD" ]; then
+            list="$(tr ',' '\n' <<< "$HELD" | sed 's/^/- `/; s/$/`/')"
+            body="$(printf '%s\n<!-- aio-held-data-checks-set:%s -->\n## 게시된 데이터에서 실패 중인 검사\n\n시세·히스토리·스냅샷 검사는 통과해 데이터는 계속 게시됩니다. 아래 검사는 게시를 막지 않고 여기에 보고됩니다. 원인은 실행 로그의 "Report the checks held back" 단계에 있습니다.\n\n%s\n\n- 가장 최근 실패 실행: %s\n- push CI와 감시 워크플로는 같은 검사에서 그대로 실패합니다.\n' "$marker" "$HELD" "$list" "$RUN_URL")"
+            if [ -z "$open_issue" ]; then
+              gh issue create --title "$title" --body "$body"
+            elif ! gh issue view "$open_issue" --json body --jq .body | grep -qF "aio-held-data-checks-set:${HELD} "; then
+              gh issue edit "$open_issue" --body "$body"
+            else
+              echo "held-check issue #${open_issue} already lists ${HELD}"
+            fi
+          elif [ -n "$open_issue" ]; then
+            gh issue close "$open_issue" --comment "모든 데이터 검사가 통과했습니다 (${RUN_URL})."
           fi
 
   converge:

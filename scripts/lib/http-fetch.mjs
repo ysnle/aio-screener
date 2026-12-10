@@ -10,11 +10,24 @@
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function httpStatusError(status, message = `HTTP ${status}`) {
+export function httpStatusError(status, message = `HTTP ${status}`, { retryAfterMs = null } = {}) {
   const error = new Error(message);
   error.status = status;
+  if (Number.isFinite(retryAfterMs)) error.retryAfterMs = retryAfterMs;
   return error;
 }
+
+/** A Retry-After header (delay seconds or an HTTP date) as milliseconds from `nowMs`; null when absent or unreadable. */
+export function retryAfterMs(value, nowMs = Date.now()) {
+  const text = String(value ?? '').trim();
+  if (!text) return null;
+  if (/^\d+$/.test(text)) return Number(text) * 1000;
+  const at = Date.parse(text);
+  return Number.isFinite(at) && /[A-Za-z]/.test(text) ? Math.max(0, at - nowMs) : null;
+}
+
+// Without a caller deadline, a provider's Retry-After is honoured up to this long; a longer ask ends the retries.
+export const RETRY_AFTER_MAX_MS = 30000;
 
 /** A 4xx other than 408 (timeout) and 429 (rate limit) will answer the same way on a retry. */
 export function isDefinitiveClientError(error) {
@@ -32,7 +45,10 @@ export async function fetchWithDeadline(url, { timeoutMs = 12000, init = {}, fet
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetchImpl(url, { signal: controller.signal, ...init });
-    if (!response.ok) throw httpStatusError(response.status, statusMessage ? statusMessage(response.status) : undefined);
+    if (!response.ok) {
+      const wait = response.status === 429 || response.status === 503 ? retryAfterMs(response.headers?.get?.('retry-after')) : null;
+      throw httpStatusError(response.status, statusMessage ? statusMessage(response.status) : undefined, { retryAfterMs: wait });
+    }
     return await read(response);
   } finally {
     clearTimeout(timer);
@@ -45,9 +61,12 @@ export const fetchTextWithDeadline = (url, options = {}) => fetchWithDeadline(ur
 /**
  * Run `task(attempt)` up to `tries` times. Waits `delayMs(attempt)` between tries and stops early when
  * `retryable(error)` says the next try cannot answer differently. The last error is rethrown.
- * `onRetry(error, attempt)` runs before each wait (a log line); `wait` lets fixtures replace the clock.
+ * `onRetry(error, attempt)` runs before each wait (a log line); `wait` and `now` let fixtures replace the clock.
+ * A 429/503 that carries Retry-After (error.retryAfterMs) waits at least that long. `deadlineAt` (epoch ms) is the
+ * caller's overall deadline: a wait that would end past it is not slept, the last error is thrown instead. Without one,
+ * a Retry-After over RETRY_AFTER_MAX_MS ends the retries the same way.
  */
-export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * (attempt + 1), retryable = (error) => !isDefinitiveClientError(error), onRetry = null, wait = sleep } = {}) {
+export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * (attempt + 1), retryable = (error) => !isDefinitiveClientError(error), onRetry = null, wait = sleep, deadlineAt = null, now = Date.now } = {}) {
   let lastError;
   for (let attempt = 0; attempt < tries; attempt += 1) {
     try {
@@ -55,8 +74,11 @@ export async function withRetry(task, { tries = 3, delayMs = (attempt) => 600 * 
     } catch (error) {
       lastError = error;
       if (!retryable(error) || attempt + 1 >= tries) break;
+      const asked = Number.isFinite(error?.retryAfterMs) ? error.retryAfterMs : null;
+      const delay = Math.max(delayMs(attempt), asked ?? 0);
+      if (Number.isFinite(deadlineAt) ? now() + delay >= deadlineAt : asked != null && asked > RETRY_AFTER_MAX_MS) break;
       if (onRetry) onRetry(error, attempt);
-      await wait(delayMs(attempt));
+      await wait(delay);
     }
   }
   throw lastError;

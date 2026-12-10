@@ -2,6 +2,9 @@ name = "aio-proxy"
 main = "../cloudflare-worker-proxy.js"
 compatibility_date = "2026-08-10"
 workers_dev = true
+# v60.99: a deploy keeps variables set in the dashboard that this file does not name (AI_KILL_SWITCH, AIO_DEV_ORIGINS),
+# so an operator stop is not wiped by the next automatic deploy. Variables named in [vars] below still win.
+keep_vars = true
 
 [observability]
 enabled = true
@@ -10,14 +13,33 @@ head_sampling_rate = 0.1
 [vars]
 # v59.27 (owner 2026-10-27): the daily counts are a runaway backstop for a stuck client, not a household limit;
 # a family day never reaches them. The 20/min RATE_LIMIT_AI binding below stays the abuse speed bump.
-AI_DAILY_CAP = "3000"
+# v60.99: browser questions only (GitHub Actions has its own bucket below). Sized from declared use, not abuse:
+# 5 users x a heavy 30 questions = 150 a day; 600 is 4x that. Tool rounds, the no-tools fallback and the empty-answer
+# rewrite of a counted question (<id>:r1|:r2|:plain|:w1) count against their own ceiling of 4 x this cap: 4 is the most
+# one attempt can send (src/ai/tools/loop.js TOOL_LOOP_LIMITS.rounds 2, one fallback, one rewrite), and the 5th
+# continuation of one attempt counts as a question.
+AI_DAILY_CAP = "600"
 # P1759: each browser connection (HMAC of UTC day + IP, IPv6 grouped by /64; raw IPs never stored) gets at
 # most this many AI requests per UTC day inside the same DO admission. Bounded 1-1000 and clamped to
 # AI_DAILY_CAP. Authenticated GitHub Actions requests are not per-client limited. Optional secret
 # AI_CLIENT_KEY_SALT separates the client-key HMAC from ANTHROPIC_API_KEY (the fallback key material).
-# 1000 is a third of AI_DAILY_CAP. Retries of one question do not count. Like the daily cap it is a runaway
-# backstop; the $20 month is a target that warns and never blocks (AI_MONTHLY_BUDGET_MODE below).
-AI_PER_CLIENT_DAILY_CAP = "1000"
+# v60.99: a household shares one address, so one connection may carry the whole family's heavy day (150) twice.
+# Retries of one question do not count. Like the daily cap it is a runaway backstop; the $20 month is a target that
+# warns and never blocks (AI_MONTHLY_BUDGET_MODE below).
+AI_PER_CLIENT_DAILY_CAP = "300"
+# v60.99: GitHub Actions AI (AIO_AUTOMATION_TOKEN) counts in its own UTC-day bucket, so browser traffic filling
+# AI_DAILY_CAP never stops the data refresh. refresh-data runs every 30 minutes (48 + the daily lane ~ 50 runs) and a run
+# sends at most ~26 shared requests (9 screen readings x 2, market analysis, investigation, slot summary, headline
+# fallback; measured 10): 50 x 26 = 1300, so 1500.
+AI_AUTOMATION_DAILY_CAP = "1500"
+# v60.99 runaway dollar backstops (USD reserved per UTC day, net of settlement refunds). They apply in target mode
+# too and answer with the existing daily-cap / client-daily-cap error, so the app's daily notice shows. A heavy family
+# day is ~$6 (375 requests at ~$0.01 plus 50 searched answers at ~$0.05) and the measured Actions day ~$1.35
+# (48 runs x 143k input + 28k output tokens = $0.028 a run). Browser day $20 (3x a heavy day), one connection $10
+# (the whole family at one address, 1.7x a heavy day), Actions $10 (7x the measured day). Worst runaway: $30 a day.
+AI_DAILY_BACKSTOP_USD = "20"
+AI_PER_CLIENT_DAILY_BACKSTOP_USD = "10"
+AI_AUTOMATION_DAILY_BACKSTOP_USD = "10"
 # P1421: all AIO browser + GitHub Actions AI shares one UTC-month authority.
 # Reserve worst input/output cost before dispatch, settle only verified usage.
 # Failed/cancelled/unknown usage retains its full reservation. Never an invoice.
@@ -37,7 +59,7 @@ AI_LEGACY_MONTH_ACK = "2026-10:0"
 # Medium-effort analysis spends thinking inside this cap; 16000 x $0.50/1M = $0.008 reserved per call (Claude Haiku 5.5).
 AI_MAX_OUTPUT_TOKENS = "16000"
 # Must equal version.json — enforced by ci-version-check.mjs and synchronized by bump-version.mjs.
-AIO_APP_REVISION = "v60.98"
+AIO_APP_REVISION = "v60.99"
 AIO_SOURCE_SHA = "__AIO_SOURCE_SHA__"
 
 # 2026-10-14: Workers AI for headline translation (/workers-ai/translate, automation token only).
@@ -98,11 +120,21 @@ namespace_id = "1005"
 limit = 30
 period = 60
 
+# v60.99: /health readiness polls per client IP (HEALTH_RATE_LIMIT); before this the isolate-local Map was the only bound.
+[[ratelimits]]
+name = "RATE_LIMIT_HEALTH"
+namespace_id = "1006"
+[ratelimits.simple]
+limit = 120
+period = 60
+
 # Secrets injected with `wrangler secret put` by deploy-ai-proxy.yml:
 #   ANTHROPIC_API_KEY   — shared Claude Haiku 5.5 route (/ai)
 #   AIO_AUTOMATION_TOKEN — 32+ chars; authenticated originless Actions requests
 # v60.39: the BOK/KOSIS /relay route was removed; BOK_API_KEY, KOSIS_API_KEY and FRED_API_KEY are
 # Actions-only secrets used by the producers, never Worker secrets.
 # AIO_APP_TOKEN and AIO_DEV_ORIGINS remain optional operator-managed settings.
+# AI_KILL_SWITCH: operator stop for every AI path. Set it as a secret (`wrangler secret put AI_KILL_SWITCH`, value 1;
+# remove with `wrangler secret delete AI_KILL_SWITCH`): secrets survive deploys. Never add it to [vars] above.
 # Optional private quota observation uses the Cloudflare Worker secret AIO_OPERATOR_TOKEN;
 # it is deliberately excluded from public /health and is not synchronized from repository secrets.

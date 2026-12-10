@@ -5,6 +5,7 @@ import { deriveMarketSession } from './build-market-snapshot.mjs';
 import { readProducerSource } from './lib/producer-source.mjs'; // fetch-data.mjs + the lib modules split out of it
 import { holdRepeatedSessions, continuousReopenPrint, mergeMacroLastKnownGood, normalizeHistoryRows, parseBeaPceHtml, validateMarketAnalysisText, HIST_FIELD_PLAUSIBILITY, histValueWithinPlausibility, parseFredDexkousCsv, compareUsdKrwCrossCheck } from './fetch-data.mjs';
 import { readHistoryRows, compactHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import * as macroSources from './lib/macro-sources.mjs';
 import { observationSessionDate } from '../src/domain/market/session/history-session.js';
 
 const readText = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -217,6 +218,24 @@ const beaYoyOnlyFixture = parseBeaPceHtml(`
 `, 'https://www.bea.gov/news/fixture-yoy-only', '2026-08-28T00:00:00Z');
 if (beaYoyOnlyFixture.values.pceMoM !== null || beaYoyOnlyFixture.values.corePceMoM !== null) {
   fail(`BEA PCE yoy-only fixture published a monthly figure it could not know: ${JSON.stringify(beaYoyOnlyFixture.values)}`);
+}
+// The current-releases page can list an earlier month's release first; the newest month's release is read, and a page
+// whose title month is not the link's month is refused (the fetch then keeps the previous value with its date).
+{
+  const { selectBeaPceRelease, assertBeaPceMonth } = macroSources;
+  if (typeof selectBeaPceRelease !== 'function' || typeof assertBeaPceMonth !== 'function') fail('BEA PCE release selection checks no month (selectBeaPceRelease/assertBeaPceMonth missing)');
+  const index = `<a href="/news/2026/personal-income-and-outlays-june-2026">June</a>
+    <a href="/news/2026/personal-income-and-outlays-july-2026-technical-note">note</a>
+    <a href="/news/2026/personal-income-and-outlays-july-2026">July</a>`;
+  const link = selectBeaPceRelease(index);
+  if (link.url !== 'https://www.bea.gov/news/2026/personal-income-and-outlays-july-2026' || link.month !== 6 || link.year !== 2026) fail(`BEA PCE link selection took ${JSON.stringify(link)}`);
+  if (assertBeaPceMonth(beaLongDetailFixture, link) !== beaLongDetailFixture) fail('BEA PCE July page refused for the July link');
+  let refused = null;
+  try { assertBeaPceMonth(beaFixture, link); } catch (error) { refused = error.message; }
+  if (!/^BEA_PCE_MONTH_MISMATCH/.test(refused || '')) fail(`BEA PCE June page accepted for the July link: ${refused}`);
+  let missing = null;
+  try { selectBeaPceRelease('<a href="/news/2026/personal-income-and-outlays">x</a>'); } catch (error) { missing = error.message; }
+  if (missing !== 'BEA_PCE_RELEASE_LINK_MISSING') fail(`BEA PCE link without a month accepted: ${missing}`);
 }
 // Rows written by the market lane and the screener lane must converge on
 // one column set, and a fieldMeta entry must never outlive its finite value.

@@ -1,4 +1,4 @@
-import { AI_MONTHLY_MAX_MICRO_USD, AI_MAX_OUTPUT_TOKENS_LIMIT, WEB_SEARCH_TOOL_TYPE, paidWebSearchEnabled, quotaInteger, aiMonthlyBudgetMicroUsd, prepareAiBudget, verifiedAiCharge } from './worker/ai-budget.mjs';
+import { AI_MONTHLY_MAX_MICRO_USD, AI_MAX_OUTPUT_TOKENS_LIMIT, AI_BACKSTOP_MAX_MICRO_USD, WEB_SEARCH_TOOL_TYPE, paidWebSearchEnabled, quotaInteger, aiMonthlyBudgetMicroUsd, aiDailyBackstops, prepareAiBudget, verifiedAiCharge } from './worker/ai-budget.mjs';
 import { createAiReceiptObserver } from './worker/ai-usage.mjs';
 import { AI_HEADERS, AI_REQUEST_MAX_BYTES, AI_PROVIDER, AI_MODEL, AI_ROUTE_PATH, AI_UPSTREAM_URL, AI_API_VERSION } from './src/domain/ai/worker-contract.js'; // S5: one browser–Worker contract
 export { aiMonthlyBudgetMicroUsd, prepareAiBudget } from './worker/ai-budget.mjs';
@@ -14,6 +14,9 @@ export { aiMonthlyBudgetMicroUsd, prepareAiBudget } from './worker/ai-budget.mjs
  * defaults to 300; AI_MAX_OUTPUT_TOKENS defaults to 4000 (up to 16384, v57.61).
  * P1759: AI_PER_CLIENT_DAILY_CAP (default 150, 1-1000, clamped to AI_DAILY_CAP) bounds each browser
  * connection per UTC day in the same DO admission; below 20% of the month hosted search is removed.
+ * v60.99: AI_DAILY_CAP counts browser questions only; authenticated Actions count in their own day bucket
+ * (AI_AUTOMATION_DAILY_CAP, default 1500). Daily dollar backstops (AI_DAILY_BACKSTOP_USD, AI_PER_CLIENT_DAILY_BACKSTOP_USD,
+ * AI_AUTOMATION_DAILY_BACKSTOP_USD; defaults $20/$10/$10) apply in target mode too. AI_KILL_SWITCH is a secret.
  * The stable anthropic-authority-v1 DO identity/claude: day keys intentionally
  * retain historical reservations. They identify the ledger, not the provider.
  * Text/function Responses and bounded opt-in web search share the ledger;
@@ -85,6 +88,27 @@ const ALLOWED_DOMAINS = [
   // 암호화폐 (simple/price: js/aio-data.js crypto quotes and cross-check)
   'api.coingecko.com',
 ];
+
+// v60.99: two allowlisted hosts fetch other URLs on the caller's behalf (rss2json's rss_url, rsshub's transform
+// routes), which made this Worker an open relay to any address through them. Their paths are pinned to what the
+// browser really sends here. api.rss2json.com is called only when no Worker is configured (js/aio-data.js
+// rss2json fallback runs `if (!_hasCfWorker)`, straight from the browser), so no rss2json URL is relayed; rsshub.app
+// serves only the Telegram channel feeds of js/aio-data.js's TG sources. The hosts stay listed because
+// src/data/providers/proxy-transport.js mirrors this list (scripts/ci-proxy-continuity-check.mjs).
+const RSSHUB_TELEGRAM_CHANNELS = Object.freeze(['insidertracking', 'bornlupin', 'HANAchina', 'walterbloomberg', 'firstsquawk', 'financialjuicechannel']);
+const RELAY_PATH_RULES = Object.freeze({
+  'api.rss2json.com': () => false,
+  'rsshub.app': (url) => !url.search && !url.hash && RSSHUB_TELEGRAM_CHANNELS.some((slug) => url.pathname === '/telegram/channel/' + slug),
+});
+// One policy for the first URL and every redirect hop: http(s), not private, an allowlisted host, and that host's path rule.
+function relayTargetAllowed(url) {
+  if (!['http:', 'https:'].includes(url.protocol) || isPrivateHost(url.hostname)) return false;
+  const host = url.hostname.toLowerCase();
+  const domain = ALLOWED_DOMAINS.find(d => host === d || host.endsWith('.' + d));
+  if (!domain) return false;
+  const rule = RELAY_PATH_RULES[domain];
+  return !rule || rule(url);
+}
 
 // ── 봇/스캐너 User-Agent 차단 ────────────────────────────────────
 const BOT_UA_RE = /sqlmap|nikto|nmap|masscan|zgrab|nuclei|dirbuster|hydra|curl\/[0-9]|python-requests|go-http-client|java\/|wget\//i;
@@ -197,10 +221,10 @@ const AI_RATE_LIMIT = 20; // 요청/분 — AI 호출은 데이터 프록시보�
 
 // P1759: /health has its own lighter bucket. Sharing the data proxy's 300/min bucket meant a page's
 // readiness polls and its market-data GETs competed, so a shared IP (office/mobile NAT) reached 429 on
-// data sooner. The answer is memoized (authority 60 s, client budget 20 s), so an isolate-local bucket is
-// enough; an operator may still bind RATE_LIMIT_HEALTH later without a code change.
+// data sooner. The answer is memoized (authority 60 s, client budget 20 s). v60.99: the RATE_LIMIT_HEALTH binding
+// is declared in worker/wrangler.proxy.toml with this limit; the isolate-local Map is the fallback.
 const healthRateLimitMap = new Map();
-const HEALTH_RATE_LIMIT = 120; // 요청/분 — /health 전용
+export const HEALTH_RATE_LIMIT = 120; // 요청/분 — /health 전용
 
 // v57.61: an isolate-local bucket map is bounded. Past this many keys (a scan rotating addresses) expired
 // entries are dropped first and, if that is not enough, the map is reset — a reset only forgets counts
@@ -343,6 +367,9 @@ async function readAuthorityHealth(env) {
 
 // P1759: coarse budget state plus the caller's own remaining daily questions. Memoized per (binding,
 // client key) for 20 s; the fresh count also arrives on every /ai response header. Bounded memory.
+// v60.99: only a request from an allowed Origin gets a per-connection lookup. Every other caller (the watchdog,
+// a scanner rotating addresses) shares the one memoized coarse answer, so unseen addresses cannot each force a
+// Durable Object call under its blockConcurrencyWhile lock.
 const CLIENT_BUDGET_MEMO_MS = 20000;
 const CLIENT_BUDGET_MEMO_MAX = 512;
 const clientBudgetMemo = new WeakMap();
@@ -350,7 +377,7 @@ async function readClientBudgetStatus(env, clientIp) {
   const binding = env && env.AIO_QUOTA_DO;
   const now = Date.now();
   const day = new Date(now).toISOString().slice(0, 10);
-  const clientKey = await deriveClientKey(env, clientIp, day);
+  const clientKey = clientIp === null ? null : await deriveClientKey(env, clientIp, day);
   const memoKey = clientKey || 'none';
   let memo = clientBudgetMemo.get(binding);
   if (!memo) { memo = new Map(); clientBudgetMemo.set(binding, memo); }
@@ -371,9 +398,9 @@ async function readClientBudgetStatus(env, clientIp) {
 async function healthResponse(origin, env, method = 'GET', appToken = '', clientIp = 'unknown') {
   const configured = !!(env && env.ANTHROPIC_API_KEY);
   const quotaConfigured = hasAtomicQuotaBinding(env);
-  const killSwitch = !!(env && env.AI_KILL_SWITCH === '1');
+  const killSwitch = aiKillSwitchOn(env);
   let configurationValid = false;
-  try { aiMonthlyBudgetMicroUsd(env); quotaInteger(env?.AI_DAILY_CAP, 300); quotaInteger(env?.AI_MAX_OUTPUT_TOKENS, 4000, AI_MAX_OUTPUT_TOKENS_LIMIT); perClientDailyCap(env); configurationValid = true; } catch (_) {}
+  try { aiMonthlyBudgetMicroUsd(env); quotaInteger(env?.AI_DAILY_CAP, 300); quotaInteger(env?.AI_MAX_OUTPUT_TOKENS, 4000, AI_MAX_OUTPUT_TOKENS_LIMIT); perClientDailyCap(env); automationDailyCap(env); aiDailyBackstops(env); configurationValid = true; } catch (_) {}
   const authority = hasDurableObjectNamespace(env)
     ? await readAuthorityHealth(env)
     : { ready: false, jurisdiction: null, reason: 'us-authority-unavailable' };
@@ -383,7 +410,8 @@ async function healthResponse(origin, env, method = 'GET', appToken = '', client
   const ready = configured && quotaConfigured && authorityReady && configurationValid && !killSwitch;
   // P1759: coarse budget visibility only (never spend, cap or reservation amounts).
   const budgetStatus = method !== 'HEAD' && configured && configurationValid && authorityReady && hasDurableObjectNamespace(env)
-    ? await readClientBudgetStatus(env, clientIp) : null;
+    ? await readClientBudgetStatus(env, resolveAllowedOrigin(origin, env) ? clientIp : null) : null;
+  const upstream = publicUpstreamOutcome(authority?.upstream);
   const budgetState = budgetStatus ? budgetStatus.budgetState : 'unknown';
   const budgetSaverActive = !aiBudgetIsTarget(env) && (budgetState === 'low' || budgetState === 'exhausted');
   const payload = {
@@ -403,6 +431,10 @@ async function healthResponse(origin, env, method = 'GET', appToken = '', client
       budgetSaver: { active: budgetSaverActive, webSearch: !budgetSaverActive, label: budgetSaverActive ? AI_BUDGET_SAVER_LABEL : null },
       webSearchAvailable: paidWebSearchEnabled(env) && (budgetState === 'ok' || (aiBudgetIsTarget(env) && budgetState !== 'unknown')),
       budgetMode: aiBudgetIsTarget(env) ? 'target' : 'hard',
+      // v60.99: presence of ANTHROPIC_API_KEY is not validity. The last real provider answer's time and class
+      // ('ok' | 'auth-failed' | 'credit' | 'rate' | 'error') lets the watchdog see a revoked key or an empty balance
+      // without a paid probe. null until the first call after a deploy of this field.
+      upstream,
       client: budgetStatus && Number.isSafeInteger(budgetStatus.clientLimit)
         ? { dailyLimit: budgetStatus.clientLimit, remainingToday: budgetStatus.clientRemaining, resetsAt: budgetStatus.resetsAt, basis: 'utc-day-per-connection' }
         : null },
@@ -566,6 +598,13 @@ async function handleOperatorAiUsage(request, env) {
       monthlyReservedMicroUsd: usage.monthlyReservedMicroUsd,
       monthlyBudgetMicroUsd: monthlyCapMicroUsd,
       monthlyPastSpendUnknown: usage.monthlyPastSpendUnknown === true,
+      // v60.99: the automation day bucket, the continuation count and the backstop buckets (micro-USD reserved today).
+      automationRequestCount: Number.isSafeInteger(usage.automationRequestCount) ? usage.automationRequestCount : 0,
+      automationDailyCap: automationDailyCap(env),
+      continuationCount: Number.isSafeInteger(usage.continuationCount) ? usage.continuationCount : 0,
+      dailyReservedMicroUsd: Number.isSafeInteger(usage.dailyReservedMicroUsd) ? usage.dailyReservedMicroUsd : 0,
+      automationDailyReservedMicroUsd: Number.isSafeInteger(usage.automationDailyReservedMicroUsd) ? usage.automationDailyReservedMicroUsd : 0,
+      dailyBackstops: aiDailyBackstops(env),
       accountingBasis: 'conservative-reservation-and-verified-usage-not-invoice',
       scope: 'all-AIO-browser-and-GitHub-Actions-through-shared-Worker'
     });
@@ -576,7 +615,10 @@ async function handleOperatorAiUsage(request, env) {
 
 async function deriveRequestId(request, bodyText) {
   const supplied = request.headers.get(AI_HEADERS.idempotencyKey) || request.headers.get(AI_HEADERS.requestId);
-  if (supplied && /^[A-Za-z0-9._:-]{8,160}$/.test(supplied)) return 'client:' + supplied;
+  // v60.99: 128 characters is the longest real key (Actions: 40-char purpose + 40-char run + attempt + UUID = 127;
+  // the browser's aio-ai-<ms>-<6> plus :retryN:plain:w1 stays under 50). A longer one is a fresh attempt id, so a
+  // ledger row key stays short.
+  if (supplied && /^[A-Za-z0-9._:-]{8,128}$/.test(supplied)) return 'client:' + supplied;
   // Identical prompts are separate billable attempts unless the caller opts
   // into an explicit idempotency key. Hashing the body under-counted repeated
   // upstream spend while the provider was still called for every duplicate.
@@ -617,6 +659,41 @@ const AI_META_HEADERS = ['Retry-After', 'X-AIO-Budget-State', 'X-AIO-Budget-Save
 
 function perClientDailyCap(env) {
   return Math.min(quotaInteger(env?.AI_PER_CLIENT_DAILY_CAP, AI_PER_CLIENT_DAILY_CAP_DEFAULT, AI_PER_CLIENT_DAILY_CAP_MAX), quotaInteger(env?.AI_DAILY_CAP, 300));
+}
+
+// v60.99: authenticated GitHub Actions requests count in their own UTC-day bucket ('auto:claude:<day>'), so browser
+// traffic that fills AI_DAILY_CAP cannot stop the data refresh until midnight, and the reverse.
+const AI_AUTOMATION_DAILY_CAP_DEFAULT = 1500;
+const AUTOMATION_DAY_PREFIX = 'auto:';
+function automationDailyCap(env) {
+  return quotaInteger(env?.AI_AUTOMATION_DAILY_CAP, AI_AUTOMATION_DAILY_CAP_DEFAULT, 100000);
+}
+// v60.99: a tool round, the no-tools fallback or the empty-answer rewrite of a counted question (<id>[:retryN] then
+// :r1|:r2|:plain and/or :w1) is not a new question, but it is a paid request. One attempt sends at most 4 of them
+// (src/ai/tools/loop.js: TOOL_LOOP_LIMITS.rounds = 2 gives :r1 and :r2, one fallback :plain, one rewrite :w1 on the
+// last of those), so the 5th continuation of one attempt counts as a question, and the day's continuations have their
+// own ceiling ('cont:claude:<day>') of AI_CONTINUATIONS_PER_ATTEMPT x AI_DAILY_CAP.
+const AI_CONTINUATIONS_PER_ATTEMPT = 4;
+const CONTINUATION_DAY_PREFIX = 'cont:';
+const CONTINUATION_TAILS = Object.freeze([':r1', ':r2', ':plain', ':w1', ':r1:w1', ':r2:w1', ':plain:w1']);
+const dayCounterKey = (reservation, dayKey) => (reservation?.lane === 'automation' ? AUTOMATION_DAY_PREFIX : '') + dayKey;
+
+// v60.99: AI_KILL_SWITCH is set as a Worker secret (it survives deploys); a value pasted with a newline still counts.
+const aiKillSwitchOn = (env) => String(env?.AI_KILL_SWITCH ?? '').trim() === '1';
+
+// v60.99: the class of the last real provider answer, for /health (never the body, status text or key).
+const UPSTREAM_OUTCOMES = ['ok', 'auth-failed', 'credit', 'rate', 'error'];
+const UPSTREAM_NOTE_REFRESH_MS = 10 * 60 * 1000;
+export function upstreamOutcomeClass(status, text = '') {
+  if (status >= 200 && status < 300) return 'ok';
+  if (status === 401 || status === 403) return 'auth-failed';
+  if ((status === 400 || status === 402) && /credit balance/i.test(String(text))) return 'credit';
+  if (status === 429 || status === 529) return 'rate';
+  return 'error';
+}
+function publicUpstreamOutcome(value) {
+  if (!value || typeof value !== 'object' || !UPSTREAM_OUTCOMES.includes(value.outcome) || !Number.isFinite(value.at)) return null;
+  return { lastCallAt: new Date(value.at).toISOString(), lastOutcome: value.outcome };
 }
 
 function normalizeClientAddress(value) {
@@ -718,10 +795,17 @@ function aiDeadlineMs(budget) {
 // The persisted month ledger includes all previously reserved Anthropic spend.
 const BUDGET_SCHEMA = 2;
 const MONTH_RETENTION_MS = 70 * 24 * 60 * 60 * 1000;
+// v60.99 storage layout (AIOQuotaDurableObject.load/save): small counters value + one key per reservation.
+const QUOTA_COUNTERS_KEY = 'quota-counters';
+const QUOTA_ROW_PREFIX = 'quota-row:';
+const LEGACY_QUOTA_KEY = 'quota-state';
+const UPSTREAM_LAST_KEY = 'upstream-last';
+const LEGACY_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Keep the deadline and caller cancellation alive until the body is consumed.
 // Fetch resolving only means headers arrived; an SSE body may still stall.
-async function fetchAiWithDeadline(apiKey, budget, callerSignal, settle) {
+async function fetchAiWithDeadline(apiKey, budget, callerSignal, settle, observeUpstream = null) {
+  const observe = async (status, text) => { if (observeUpstream) { try { await observeUpstream(upstreamOutcomeClass(status, text)); } catch (_) { /* observation never fails a request */ } } };
   const body = budget.body;
   const controller = new AbortController();
   let reader;
@@ -762,13 +846,19 @@ async function fetchAiWithDeadline(apiKey, budget, callerSignal, settle) {
       void upstream.body?.cancel().catch(() => {});
       throw controller.signal.reason;
     }
-    if (!upstream.body) { finished = true; cleanup(); return upstream; }
+    if (!upstream.body) { finished = true; cleanup(); await observe(upstream.status, ''); return upstream; }
     // A provider error body is read within the same deadline and returned with key-shaped and organization-shaped tokens removed.
+    // v60.99: the provider's Retry-After (delta seconds) is kept, so a caller backs off a provider 429/529 for as long as
+    // the provider asked (scripts/lib/ai-shared-analysis.mjs sharedAiRetryWaitMs reads it).
     if (!upstream.ok) {
       const text = (await upstream.text()).slice(0, 8192).replace(/\bsk-[A-Za-z0-9_*-]{2,}/g, 'sk-***').replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, 'org-***');
       finished = true; cleanup();
-      return new Response(text, { status: upstream.status, headers: { 'content-type': upstream.headers.get('content-type') || 'application/json' } });
+      await observe(upstream.status, text);
+      const retryAfter = String(upstream.headers.get('retry-after') || '').trim();
+      return new Response(text, { status: upstream.status, headers: { 'content-type': upstream.headers.get('content-type') || 'application/json',
+        ...(/^\d{1,6}$/.test(retryAfter) ? { 'Retry-After': retryAfter } : {}) } });
     }
+    await observe(upstream.status, '');
     const receipt = upstream.status === 200 ? createAiReceiptObserver(upstream.headers.get('content-type')) : null;
     reader = upstream.body.getReader();
     const streamedBody = new ReadableStream({
@@ -810,17 +900,42 @@ export class AIOQuotaDurableObject {
     this.state = state;
     this.storage = state.storage;
     this.env = env;
-    this.counts = { schemaVersion: BUDGET_SCHEMA, days: {}, months: {}, reservations: {}, legacyUnknownMonths: {}, clients: {}, clientSpend: {}, retryWaivers: {} };
+    this.counts = { schemaVersion: BUDGET_SCHEMA, days: {}, months: {}, reservations: {}, legacyUnknownMonths: {}, clients: {}, clientSpend: {}, retryWaivers: {}, daySpend: {} };
     // Validated state stays in memory for this object's lifetime (every caller runs under
     // blockConcurrencyWhile, so there is one writer); a failed save drops it so the next call re-reads storage.
     this.loaded = false;
+    this.dirtyRows = new Set();
+    this.droppedRows = new Set();
+    this.migrating = false;
+    this.upstreamLast = null;
   }
 
+  // v60.99 storage layout. The ledger used to be one value ('quota-state') rewritten whole on every reserve, start and
+  // settle; at the caps it approached the Durable Object value-size limit, and a failed write made every /ai request 503
+  // until rows aged out. Now the counters (days, months, per-connection maps) are one small value ('quota-counters',
+  // bounded by the per-day caps: at most AI_CLIENT_LEDGER_MAX_ENTRIES connections a day) and each reservation is its own
+  // key ('quota-row:<dayKey>:<requestId>', ids at most 128 characters). A write puts the counters plus the rows that
+  // changed and deletes the rows that left, in one storage transaction, so reserve/start/settle stay atomic as before.
+  // The rows are listed once per object activation into memory (bounded by the daily caps x the 3-day idempotency
+  // window); prune works from memory and deletes only expired keys. An existing 'quota-state' value is read as before
+  // and moved to this layout by the first write, so a deploy keeps the month; the old value is kept unchanged for 7 days
+  // (a rollback target) and then deleted (save).
   async load() {
     if (this.loaded) return;
-    const saved = await this.storage.get('quota-state');
-    if (saved === undefined) { this.loaded = true; return; }
+    this.dirtyRows = new Set(); this.droppedRows = new Set(); this.migrating = false;
     const record = value => value && typeof value === 'object' && !Array.isArray(value);
+    let saved = await this.storage.get(QUOTA_COUNTERS_KEY);
+    if (saved !== undefined) {
+      if (!record(saved)) throw new Error('corrupt quota state');
+      const rows = await this.storage.list({ prefix: QUOTA_ROW_PREFIX });
+      const reservations = {};
+      for (const [rowKey, row] of rows) reservations[rowKey.slice(QUOTA_ROW_PREFIX.length)] = row;
+      saved = { ...saved, reservations };
+    } else {
+      saved = await this.storage.get(LEGACY_QUOTA_KEY);
+      if (saved === undefined) { this.loaded = true; return; }
+      this.migrating = true;
+    }
     if (!record(saved) || !record(saved.days) || !record(saved.reservations)) throw new Error('corrupt quota state');
     this.counts = saved;
     if (saved.schemaVersion !== BUDGET_SCHEMA) {
@@ -840,6 +955,11 @@ export class AIOQuotaDurableObject {
     const spendValid = record(this.counts.clientSpend) && Object.entries(this.counts.clientSpend).every(([day, bucket]) => /^claude:\d{4}-\d{2}-\d{2}$/.test(day)
       && record(bucket) && Object.entries(bucket).every(([key, used]) => AI_CLIENT_KEY_RE.test(key) && Number.isSafeInteger(used) && used >= 0));
     if (!spendValid) this.counts.clientSpend = {};
+    // v60.99: the day's reserved dollars per bucket (browser 'claude:<day>', automation 'auto:claude:<day>') for the
+    // runaway backstop. Like the per-client maps a malformed value resets instead of bricking AI.
+    const daySpendValid = record(this.counts.daySpend) && Object.entries(this.counts.daySpend).every(([day, used]) => /^(?:auto:)?claude:\d{4}-\d{2}-\d{2}$/.test(day)
+      && Number.isSafeInteger(used) && used >= 0);
+    if (!daySpendValid) this.counts.daySpend = {};
     if (!record(this.counts.retryWaivers)) this.counts.retryWaivers = {}; // v57.61: bounded free retries per connection-day
     for (const count of Object.values(this.counts.days)) if (!Number.isSafeInteger(count) || count < 0) throw new Error('corrupt daily quota count');
     for (const [month, amount] of Object.entries(this.counts.months)) {
@@ -878,19 +998,49 @@ export class AIOQuotaDurableObject {
     this.loaded = true;
   }
 
+  rowChanged(key) { this.dirtyRows.add(key); this.droppedRows.delete(key); }
+  rowDropped(key) { this.droppedRows.add(key); this.dirtyRows.delete(key); }
+
   async save() {
-    try { await this.storage.put('quota-state', this.counts); }
+    const { reservations, ...counters } = this.counts;
+    const puts = [[QUOTA_COUNTERS_KEY, counters]];
+    for (const key of this.migrating ? Object.keys(reservations) : this.dirtyRows) {
+      if (Object.hasOwn(reservations, key)) puts.push([QUOTA_ROW_PREFIX + key, reservations[key]]);
+    }
+    const deletes = [...this.droppedRows].filter(key => !Object.hasOwn(reservations, key)).map(key => QUOTA_ROW_PREFIX + key);
+    // The moved single value stays untouched for LEGACY_KEEP_MS, so the deploy workflow's automatic rollback to the
+    // previous version reads the month as of the move instead of an empty ledger; the first write after that deletes it.
+    const now = Date.now();
+    if (this.migrating) counters.legacyKeptUntil = now + LEGACY_KEEP_MS;
+    else if (Number.isFinite(counters.legacyKeptUntil) && now >= counters.legacyKeptUntil) { deletes.push(LEGACY_QUOTA_KEY); delete counters.legacyKeptUntil; }
+    // At most 128 keys per put/delete call; the transaction makes the whole write one commit (all or nothing).
+    const write = async (txn) => {
+      for (let i = 0; i < deletes.length; i += 128) await txn.delete(deletes.slice(i, i + 128));
+      for (let i = 0; i < puts.length; i += 128) await txn.put(Object.fromEntries(puts.slice(i, i + 128)));
+    };
+    try {
+      await this.storage.transaction(write);
+      this.dirtyRows.clear(); this.droppedRows.clear(); this.migrating = false;
+      if (counters.legacyKeptUntil === undefined) delete this.counts.legacyKeptUntil; else this.counts.legacyKeptUntil = counters.legacyKeptUntil;
+    }
     catch (error) { this.loaded = false; throw error; }
   }
 
-  // The whole ledger is one storage value, so it must stay bounded. A started or settled AI reservation can
+  // The ledger must stay bounded (v60.99: rows are separate keys but stay in memory). A started or settled AI reservation can
   // never be released, and its amount already lives in months[monthKey]; past the 3-day idempotency window
   // it only answers duplicate request IDs, so it drops with the day counters. Dropping a row only lowers
   // the per-month reservation sums, so load()'s sums <= months check still holds. An un-started
   // reservation may still be released (its amount returned to the month), so it keeps the month-retention rule.
+  // Returns money to the connection's spend and (v60.99) to the day's backstop bucket, when those days still exist.
   refundClientSpend(reservation, amount) {
+    if (!(amount > 0) || typeof reservation !== 'object' || reservation === null) return;
+    const dayBucket = dayCounterKey(reservation, reservation.dayKey);
+    if (this.counts.daySpend?.[dayBucket] > 0) {
+      const dayLeft = this.counts.daySpend[dayBucket] - amount;
+      if (dayLeft > 0) this.counts.daySpend[dayBucket] = dayLeft; else delete this.counts.daySpend[dayBucket];
+    }
     const bucket = reservation?.spendKey ? this.counts.clientSpend?.[reservation.dayKey] : null;
-    if (!bucket || !(bucket[reservation.spendKey] > 0) || !(amount > 0)) return;
+    if (!bucket || !(bucket[reservation.spendKey] > 0)) return;
     const left = bucket[reservation.spendKey] - amount;
     if (left > 0) bucket[reservation.spendKey] = left; else delete bucket[reservation.spendKey];
   }
@@ -904,6 +1054,7 @@ export class AIOQuotaDurableObject {
       const expiresBefore = isAiRow && !reservation.started ? now - MONTH_RETENTION_MS : cutoff;
       if (Number(reservedAt) < expiresBefore) {
         delete this.counts.reservations[key];
+        this.rowDropped(key);
         changed = true;
       }
     }
@@ -924,6 +1075,9 @@ export class AIOQuotaDurableObject {
     }
     for (const day of Object.keys(this.counts.clientSpend || {})) {
       if (day !== currentClientDay) { delete this.counts.clientSpend[day]; changed = true; }
+    }
+    for (const bucket of Object.keys(this.counts.daySpend || {})) {
+      if (bucket !== currentClientDay && bucket !== AUTOMATION_DAY_PREFIX + currentClientDay) { delete this.counts.daySpend[bucket]; changed = true; }
     }
     for (const dayKey of Object.keys(this.counts.days || {})) {
       const match = dayKey.match(/(\d{4}-\d{2}-\d{2})$/);
@@ -972,7 +1126,11 @@ export class AIOQuotaDurableObject {
         const monthKey = day.slice(0, 7);
         result = { ok: true, requestCount, usageMonthUtc: monthKey,
           monthlyReservedMicroUsd: this.counts.months[monthKey] ?? 0,
-          monthlyPastSpendUnknown: this.counts.legacyUnknownMonths[monthKey] === true };
+          monthlyPastSpendUnknown: this.counts.legacyUnknownMonths[monthKey] === true,
+          automationRequestCount: this.counts.days[AUTOMATION_DAY_PREFIX + dayKey] ?? 0,
+          continuationCount: this.counts.days[CONTINUATION_DAY_PREFIX + dayKey] ?? 0,
+          dailyReservedMicroUsd: this.counts.daySpend?.[dayKey] ?? 0,
+          automationDailyReservedMicroUsd: this.counts.daySpend?.[AUTOMATION_DAY_PREFIX + dayKey] ?? 0 };
         return;
       }
       if (operation === 'status') {
@@ -1000,11 +1158,15 @@ export class AIOQuotaDurableObject {
           result = { ok: true, reserved: true, duplicate: true, count: this.counts.days[dayKey] || 0 };
           return;
         }
-        const count = this.counts.days[dayKey] || 0;
-        const cap = quotaInteger(body.cap, 300);
         const isAi = dayKey.startsWith('claude:');
+        // v60.99: authenticated Actions requests ('automation' lane, no client key) count in their own day bucket.
+        const automation = isAi && body.lane === 'automation' && (body.clientKey === undefined || body.clientKey === null);
+        const counter = automation ? AUTOMATION_DAY_PREFIX + dayKey : dayKey;
+        const count = this.counts.days[counter] || 0;
+        const cap = quotaInteger(body.cap, 300);
         const monthKey = dayKey.slice(7, 14);
         let amount = body.reservationMicroUsd, budgetState = null, budgetSaverApplied = false, clientKey = null, clientCap = null, clientUsed = 0, waiverKey = null, dayWaived = false;
+        let dayBackstop = 0, clientBackstop = 0;
         const budgetTarget = isAi && aiBudgetIsTarget(this.env);
         if (isAi) {
           const day = dayKey.slice(7);
@@ -1012,6 +1174,16 @@ export class AIOQuotaDurableObject {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(instant) || new Date(instant).toISOString().slice(0, 10) !== day
             || !Number.isSafeInteger(body.reservationMicroUsd) || body.reservationMicroUsd < 1
             || !Number.isSafeInteger(body.monthlyCapMicroUsd) || body.monthlyCapMicroUsd < 0 || body.monthlyCapMicroUsd > AI_MONTHLY_MAX_MICRO_USD) throw new Error('valid AI budget reservation required');
+          // v60.99: the daily dollar backstops travel with the request like the caps; a caller that omits them gets this
+          // object's configured values (aiDailyBackstops), never no backstop.
+          const configured = aiDailyBackstops(this.env);
+          const backstopOf = (value, fallback) => {
+            if (value === undefined || value === null) return fallback;
+            if (!Number.isSafeInteger(value) || value < 1 || value > AI_BACKSTOP_MAX_MICRO_USD) throw new Error('valid AI daily backstop required');
+            return value;
+          };
+          dayBackstop = backstopOf(body.dailyBackstopMicroUsd, automation ? configured.automation : configured.day);
+          clientBackstop = backstopOf(body.clientBackstopMicroUsd, configured.client);
           if (body.clientKey !== undefined && body.clientKey !== null) {
             if (typeof body.clientKey !== 'string' || !AI_CLIENT_KEY_RE.test(body.clientKey)) throw new Error('valid client key required');
             clientKey = body.clientKey;
@@ -1022,13 +1194,18 @@ export class AIOQuotaDurableObject {
             const retryBase = /^client:(.+):retry[12]$/.exec(String(requestId))?.[1];
             const waived = this.counts.retryWaivers?.[dayKey]?.[clientKey] || 0;
             if (retryBase && this.counts.reservations[dayKey + ':client:' + retryBase]?.clientKey === clientKey && waived < quotaInteger(this.env?.AI_FREE_RETRIES_PER_DAY, AI_FREE_RETRIES_PER_DAY, 100)) { waiverKey = clientKey; clientKey = null; }
-            // A question that uses tools continues in more requests of the same id (js/aio-chat.js + src/ai/tools/loop.js
+            // A question that uses tools continues in more requests of the same id (src/ui/chat/panel.js + src/ai/tools/loop.js
             // keySuffix): <id>[:retry1|:retry2] then a tool round (:r1, :r2) or the one fallback without tools (:plain),
             // then the one rewrite of an empty answer (:w1). When the same connection's counted original <id> exists
             // today, these reserve money and the connection's spend as usual but count neither the connection's daily
-            // questions nor the day's question count. The suffix set is closed (21 keys per id), so it cannot multiply the cap.
-            const continuation = /^client:(.+?)(?::retry[12])?((?::r[12]|:plain)?(?::w1)?)$/.exec(String(requestId));
-            if (clientKey && continuation?.[2] && this.counts.reservations[dayKey + ':client:' + continuation[1]]?.clientKey === clientKey) { waiverKey = clientKey; clientKey = null; dayWaived = true; }
+            // questions nor the day's question count. v60.99: they are bounded: at most AI_CONTINUATIONS_PER_ATTEMPT per
+            // attempt (<id>[:retryN]) and AI_CONTINUATIONS_PER_ATTEMPT x the day cap per day ('cont:' counter); past either
+            // the request counts as a question like any other id.
+            const continuation = /^client:(.+?)(:retry[12])?((?::r[12]|:plain)?(?::w1)?)$/.exec(String(requestId));
+            const attempt = continuation ? dayKey + ':client:' + continuation[1] + (continuation[2] || '') : '';
+            const attemptContinuations = continuation ? CONTINUATION_TAILS.filter(tail => this.counts.reservations[attempt + tail]?.dayWaived === true).length : 0;
+            if (clientKey && continuation?.[3] && this.counts.reservations[dayKey + ':client:' + continuation[1]]?.clientKey === clientKey
+              && attemptContinuations < AI_CONTINUATIONS_PER_ATTEMPT && (this.counts.days[CONTINUATION_DAY_PREFIX + dayKey] || 0) < cap * AI_CONTINUATIONS_PER_ATTEMPT) { waiverKey = clientKey; clientKey = null; dayWaived = true; }
           }
           const monthlyReservedMicroUsd = this.counts.months[monthKey] || 0;
           const legacyUnknown = this.counts.legacyUnknownMonths[monthKey] === true;
@@ -1073,17 +1250,31 @@ export class AIOQuotaDurableObject {
           result = { ok: false, reserved: false, duplicate: false, count, reason: 'client-daily-cap', budgetState, clientSpendLimited: true };
           return;
         }
-        if (!dayWaived) this.counts.days[dayKey] = count + 1;
+        // v60.99 runaway backstop, in hard and target mode alike: the day's reserved dollars of this bucket (browser or
+        // automation), and one connection's share of the browser day. Far above a family day (worker/wrangler.proxy.toml).
+        const daySpent = isAi ? this.counts.daySpend?.[counter] || 0 : 0;
+        if (isAi && daySpent + amount > dayBackstop) {
+          result = { ok: false, reserved: false, duplicate: false, count, reason: 'daily-cap', budgetState, dailyBackstop: true };
+          return;
+        }
+        if (isAi && spendKey && clientSpent + amount > clientBackstop) {
+          result = { ok: false, reserved: false, duplicate: false, count, reason: 'client-daily-cap', budgetState, clientBackstop: true };
+          return;
+        }
+        if (dayWaived) this.counts.days[CONTINUATION_DAY_PREFIX + dayKey] = (this.counts.days[CONTINUATION_DAY_PREFIX + dayKey] || 0) + 1;
+        else this.counts.days[counter] = count + 1;
         if (isAi) {
           this.counts.months[monthKey] = (this.counts.months[monthKey] || 0) + amount;
-          this.counts.reservations[key] = { createdAt: Date.now(), dayKey, monthKey, reservationMicroUsd: amount, started: false, ...(clientKey ? { clientKey } : {}), ...(spendKey ? { spendKey } : {}), ...(dayWaived ? { dayWaived: true } : {}) };
+          this.counts.reservations[key] = { createdAt: Date.now(), dayKey, monthKey, reservationMicroUsd: amount, started: false, ...(clientKey ? { clientKey } : {}), ...(spendKey ? { spendKey } : {}), ...(dayWaived ? { dayWaived: true } : {}), ...(automation ? { lane: 'automation' } : {}) };
           if (clientKey) (this.counts.clients[dayKey] ||= {})[clientKey] = clientUsed + 1;
           if (spendKey) ((this.counts.clientSpend ||= {})[dayKey] ||= {})[spendKey] = clientSpent + amount;
+          (this.counts.daySpend ||= {})[counter] = daySpent + amount;
           if (waiverKey && !dayWaived) { const waivers = ((this.counts.retryWaivers ||= {})[dayKey] ||= {}); waivers[waiverKey] = (waivers[waiverKey] || 0) + 1; }
           budgetState = aiBudgetState(this.counts.months[monthKey], body.monthlyCapMicroUsd, false);
         } else this.counts.reservations[key] = Date.now();
+        this.rowChanged(key);
         await this.save();
-        result = { ok: true, reserved: true, duplicate: false, count: this.counts.days[dayKey] || 0 };
+        result = { ok: true, reserved: true, duplicate: false, count: this.counts.days[counter] || 0 };
         if (isAi) {
           result.budgetState = budgetState;
           result.budgetSaverApplied = budgetSaverApplied;
@@ -1115,15 +1306,19 @@ export class AIOQuotaDurableObject {
           this.refundClientSpend(reservation, reservation.reservationMicroUsd);
         }
         delete this.counts.reservations[key];
-        if (reservation?.dayWaived !== true) this.counts.days[dayKey] = Math.max(0, Number(this.counts.days[dayKey] || 0) - 1);
+        this.rowDropped(key);
+        // A waived continuation returns its place under the day's continuation ceiling, never a question.
+        const counter = reservation?.dayWaived === true ? CONTINUATION_DAY_PREFIX + dayKey : dayCounterKey(reservation, dayKey);
+        this.counts.days[counter] = Math.max(0, Number(this.counts.days[counter] || 0) - 1);
         await this.save();
-        result = { ok: true, released: true, idempotent: false, count: this.counts.days[dayKey] || 0 };
+        result = { ok: true, released: true, idempotent: false, count: this.counts.days[dayCounterKey(reservation, dayKey)] || 0 };
         return;
       }
       if (operation === 'start') {
         const reservation = this.counts.reservations[key];
         if (!reservation || typeof reservation !== 'object') throw new Error('budgeted AI reservation required');
         reservation.started = true;
+        this.rowChanged(key);
         await this.save();
         result = { ok: true, started: true };
         return;
@@ -1138,6 +1333,7 @@ export class AIOQuotaDurableObject {
         reservation.originalReservationMicroUsd = reservation.reservationMicroUsd;
         reservation.reservationMicroUsd = body.chargeMicroUsd;
         reservation.settled = true;
+        this.rowChanged(key);
         await this.save();
         result = { ok: true, settled: true, chargeMicroUsd: body.chargeMicroUsd };
         return;
@@ -1151,11 +1347,14 @@ export class AIOQuotaDurableObject {
     const operation = new URL(request.url).pathname.split('/').pop();
     const jurisdiction = this.state?.id?.jurisdiction || null;
     if (operation === 'health') {
+      let upstream = this.upstreamLast;
+      if (!upstream) { try { upstream = (await this.storage.get(UPSTREAM_LAST_KEY)) || null; } catch (_) { upstream = null; } }
       return Response.json({
         schemaVersion: 'aio-ai-authority-health.v1',
         ready: jurisdiction === 'us' && !!this.env?.ANTHROPIC_API_KEY,
         jurisdiction,
         configured: !!this.env?.ANTHROPIC_API_KEY,
+        upstream,
       }, { status: 200 });
     }
     const body = await request.json();
@@ -1168,24 +1367,39 @@ export class AIOQuotaDurableObject {
       if (jurisdiction !== 'us') {
         return Response.json({ error: { type: 'authority_location_error', message: 'US AI authority required' } }, { status: 503 });
       }
-      let budget, cap, clientCap;
+      // P1759: the Worker sends only the HMAC client key (never the address); automation sends none.
+      const clientKey = typeof body.clientKey === 'string' && AI_CLIENT_KEY_RE.test(body.clientKey) ? body.clientKey : null;
+      const automation = !clientKey && body.lane === 'automation';
+      let budget, cap, clientCap, backstops;
       try {
         budget = prepareAiBudget(body.messageBody, this.env);
-        cap = quotaInteger(this.env.AI_DAILY_CAP, 300);
+        cap = automation ? automationDailyCap(this.env) : quotaInteger(this.env.AI_DAILY_CAP, 300);
         clientCap = perClientDailyCap(this.env);
+        backstops = aiDailyBackstops(this.env);
       } catch (error) {
         return Response.json({ error: { type: 'budget_validation_error', message: error.message } }, { status: 400 });
       }
-      // P1759: the Worker sends only the HMAC client key (never the address); automation sends none.
-      const clientKey = typeof body.clientKey === 'string' && AI_CLIENT_KEY_RE.test(body.clientKey) ? body.clientKey : null;
       const payload = { dayKey: 'claude:' + new Date().toISOString().slice(0, 10), cap, requestId: body.requestId,
         reservationMicroUsd: budget.reservationMicroUsd, monthlyCapMicroUsd: budget.monthlyCapMicroUsd,
-        ...(clientKey ? { clientKey, clientCap } : {}) };
-      const upstream = await dispatchAi(this.env, budget, payload, request.signal, (operation, value) => this.mutateQuota(operation, value));
+        dailyBackstopMicroUsd: automation ? backstops.automation : backstops.day,
+        ...(automation ? { lane: 'automation' } : {}),
+        ...(clientKey ? { clientKey, clientCap, clientBackstopMicroUsd: backstops.client } : {}) };
+      const upstream = await dispatchAi(this.env, budget, payload, request.signal, (operation, value) => this.mutateQuota(operation, value), (outcome) => this.noteUpstream(outcome));
       return new Response(upstream.body, { status: upstream.status, headers: { 'Content-Type': upstream.headers.get('content-type') || 'application/json', 'X-AIO-Upstream-Authority': 'durable-object-us', ...copyAiMetaHeaders(upstream.headers) } });
     }
     const result = await this.mutateQuota(operation, body);
     return Response.json(result || { ok: false }, { status: 200 });
+  }
+
+  // v60.99: the last real provider answer's time and class, for /health. Kept in its own small key, written when the
+  // class changes or at most every UPSTREAM_NOTE_REFRESH_MS, so a busy day adds few writes; never part of the ledger.
+  async noteUpstream(outcome) {
+    if (!UPSTREAM_OUTCOMES.includes(outcome)) return;
+    const now = Date.now();
+    const last = this.upstreamLast;
+    if (last && last.outcome === outcome && now - last.at < UPSTREAM_NOTE_REFRESH_MS) return;
+    this.upstreamLast = { at: now, outcome };
+    try { await this.storage.put(UPSTREAM_LAST_KEY, this.upstreamLast); } catch (_) { /* memory still answers /health */ }
   }
 }
 
@@ -1199,7 +1413,7 @@ async function fetchAiThroughDurableObject(env, payload, signal) {
   });
 }
 
-async function dispatchAi(env, budget, payload, signal, rpc) {
+async function dispatchAi(env, budget, payload, signal, rpc, observeUpstream = null) {
   // P1759: a searched request also offers its no-search price; the ledger picks one inside the admission
   // transaction (low/exhausted month -> no search) so the reservation always matches the dispatched body.
   let saver = null;
@@ -1216,6 +1430,9 @@ async function dispatchAi(env, budget, payload, signal, rpc) {
       ? '이번 UTC 월의 과거 AI 비용을 확인할 수 없어 서버 AI를 보호 차단했습니다. 공급자 Console의 월 한도를 확인하세요.'
       : reason === 'monthly-budget' ? '월 AI 예산의 보수적 예약 상한에 도달했습니다. 실제 청구액이 아니며 반복 재시도로 복구되지 않습니다.'
       : reason === 'client-daily-cap' && reservation?.clientSpendLimited === true ? '이 연결의 오늘 AI 사용 금액 상한(월 예산의 1/20)에 도달했습니다. 진행 중인 답변이 끝나면 남은 예약분이 돌아오니 잠시 뒤 다시 시도하세요.'
+      // v60.99 runaway backstops: the messages name the day ('일일'/'daily') so the app shows its existing daily notice.
+      : reason === 'client-daily-cap' && reservation?.clientBackstop === true ? '이 연결의 일일 AI 사용 금액 안전 상한에 도달했습니다. UTC 자정(한국 시간 오전 9시)에 다시 사용할 수 있습니다.'
+      : reason === 'daily-cap' && reservation?.dailyBackstop === true ? 'daily AI spend backstop reached'
       : reason === 'client-daily-cap' ? `이 연결의 오늘 AI 질문 한도(${Number.isSafeInteger(reservation?.clientLimit) ? reservation.clientLimit + '회' : '일일 한도'})를 모두 사용했습니다. UTC 자정(한국 시간 오전 9시)에 다시 사용할 수 있습니다.`
       : 'daily AI quota exceeded';
     logDenial('/ai', reason);
@@ -1235,7 +1452,7 @@ async function dispatchAi(env, budget, payload, signal, rpc) {
   // P1433: a secret pasted with a trailing newline/space makes the Authorization header invalid and fetch
   // throws before any request leaves (live 2026-10-04: every call 502 in under 0.5 s). Trim it here.
   try { return withAiMetaHeaders(await fetchAiWithDeadline(String(env.ANTHROPIC_API_KEY).trim(), budget, signal,
-    chargeMicroUsd => rpc('settle', { ...payload, chargeMicroUsd })), meta); }
+    chargeMicroUsd => rpc('settle', { ...payload, chargeMicroUsd }), observeUpstream), meta); }
   catch (error) {
     // The error class only (no message, no key material) so an operator can tell a local throw from a network failure.
     return Response.json({ error: { type: error.name === 'AbortError' ? 'timeout' : 'upstream_error', message: 'AI upstream unavailable; monthly reservation retained', errorClass: String(error?.name || 'Error').slice(0, 40) } }, { status: 502, headers: meta });
@@ -1276,7 +1493,7 @@ async function handleAi(request, env, origin) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(origin, env) });
   const aiError = { source: 'worker-ai' };
   if (request.method !== 'POST') return errorResponse('POST required for /ai', 405, origin, aiError, env);
-  if (env?.AI_KILL_SWITCH === '1') return errorResponse('server AI mode disabled by kill switch', 503, origin, aiError, env);
+  if (aiKillSwitchOn(env)) return errorResponse('server AI mode disabled by kill switch', 503, origin, aiError, env);
   if (!env?.ANTHROPIC_API_KEY) return errorResponse('server AI key is not configured', 503, origin, aiError, env);
   if (origin) {
     if (!resolveAllowedOrigin(origin, env)) return errorResponse('Origin not allowed', 403, origin, aiError, env);
@@ -1295,10 +1512,14 @@ async function handleAi(request, env, origin) {
   let body;
   try { body = JSON.parse(bodyText); } catch { return errorResponse('Invalid JSON body', 400, origin, aiError, env); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('JSON object required', 400, origin, aiError, env);
-  let cap, budget, clientCap;
+  // v60.99: an originless request reached here only with the automation token, so it is the automation lane with its
+  // own day bucket and backstop.
+  const automation = !origin;
+  let cap, budget, clientCap, backstops;
   try {
-    cap = quotaInteger(env.AI_DAILY_CAP, 300);
+    cap = automation ? automationDailyCap(env) : quotaInteger(env.AI_DAILY_CAP, 300);
     clientCap = perClientDailyCap(env);
+    backstops = aiDailyBackstops(env);
     budget = prepareAiBudget(body, env);
     body = budget.body;
   } catch (error) { return errorResponse(error.message, /configuration|monthly AI budget/.test(error.message) ? 503 : 400, origin, aiError, env); }
@@ -1307,7 +1528,7 @@ async function handleAi(request, env, origin) {
   const maxTokens = body.max_tokens;
   // P1759: browser (Origin) requests carry a per-connection HMAC key; authenticated automation does not.
   const clientKey = origin ? await deriveClientKey(env, clientIp, dayKey.slice(7)) : null;
-  const clientFields = clientKey ? { clientKey, clientCap } : {};
+  const clientFields = clientKey ? { clientKey, clientCap, clientBackstopMicroUsd: backstops.client } : automation ? { lane: 'automation' } : {};
   const exposeAiMeta = { 'Access-Control-Expose-Headers': [AI_HEADERS.maxTokens, ...AI_META_HEADERS].join(', ') };
   if (hasDurableObjectNamespace(env)) {
     try {
@@ -1326,7 +1547,8 @@ async function handleAi(request, env, origin) {
   }
   try {
     const upstream = await dispatchAi(env, budget, { dayKey, cap, requestId,
-      reservationMicroUsd: budget.reservationMicroUsd, monthlyCapMicroUsd: budget.monthlyCapMicroUsd, ...clientFields }, request.signal, (operation, payload) => quotaRpc(env, operation, payload));
+      reservationMicroUsd: budget.reservationMicroUsd, monthlyCapMicroUsd: budget.monthlyCapMicroUsd,
+      dailyBackstopMicroUsd: automation ? backstops.automation : backstops.day, ...clientFields }, request.signal, (operation, payload) => quotaRpc(env, operation, payload));
     return new Response(upstream.body, { status: upstream.status, headers: {
       'Content-Type': upstream.headers.get('content-type') || 'application/json',
       ...getCorsHeaders(origin, env), ...SECURITY_HEADERS, ...exposeAiMeta, ...copyAiMetaHeaders(upstream.headers),
@@ -1359,7 +1581,7 @@ async function handleWorkersAiTranslate(request, env) {
   // Token first: an anonymous caller sees 404 for every method, like /_ops/ai-usage.
   if (!await matchesOperatorToken(env?.AIO_AUTOMATION_TOKEN, request.headers.get(AI_HEADERS.automationToken))) return privateOperatorResponse(null, 404);
   if (request.method !== 'POST') return privateOperatorResponse({ error: 'post-required' }, 405);
-  if (env?.AI_KILL_SWITCH === '1') return privateOperatorResponse({ error: 'kill-switch' }, 503);
+  if (aiKillSwitchOn(env)) return privateOperatorResponse({ error: 'kill-switch' }, 503);
   if (!await enforceRateLimit(env, 'RATE_LIMIT_WORKERS_AI', workersAiRateLimitMap, WORKERS_AI_TRANSLATE_PER_MINUTE, 'automation')) return privateOperatorResponse({ error: 'rate-limit' }, 429);
   if (!env?.AI || typeof env.AI.run !== 'function') return privateOperatorResponse({ error: 'workers-ai-unbound' }, 503);
   let titles;
@@ -1502,6 +1724,9 @@ export default {
     if (!ALLOWED_DOMAINS.some(d => targetHost === d || targetHost.endsWith('.' + d))) {
       return errorResponse('Domain not allowed', 403, requestOrigin, null, env);
     }
+    if (!relayTargetAllowed(parsedUrl)) {
+      return errorResponse('Path not allowed', 403, requestOrigin, null, env);
+    }
 
     try {
       const controller = new AbortController();
@@ -1526,8 +1751,7 @@ export default {
 
       // P1413: every hop passes the same private-host and domain allowlist; the deadline and the 5MB
       // cap cover the streamed body.
-      const allowedHop = (next) => ['http:', 'https:'].includes(next.protocol) && !isPrivateHost(next.hostname)
-        && ALLOWED_DOMAINS.some(d => next.hostname.toLowerCase() === d || next.hostname.toLowerCase().endsWith('.' + d));
+      const allowedHop = relayTargetAllowed;
       let response;
       let data;
       let hollow = false;

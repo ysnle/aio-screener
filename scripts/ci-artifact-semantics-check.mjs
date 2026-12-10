@@ -33,7 +33,8 @@ const readIf = (path) => (existsSync(path) ? json(path) : null);
 
 const errors = [];
 // A check tagged with a degradable lane (scripts/lib/lane-quarantine.mjs) is reported per lane, and skipped while the
-// published data.meta.laneQuarantine declares that lane. Untagged checks always block.
+// published data.meta.laneQuarantine declares that lane. Untagged checks always block: they are the ones that prove the
+// quotes, history, snapshot and reconciliation a screen computes from.
 const laneFailures = [];
 let quarantinedLanes = new Map();
 const check = (label, ok, detail = '', lane = null) => {
@@ -43,6 +44,11 @@ const check = (label, ok, detail = '', lane = null) => {
   errors.push(text);
   if (lane) laneFailures.push({ lane, check: text });
 };
+
+// 2026-12-10: a check on a reference value (official schedules, the policy rate, surveys, the sentiment index, the
+// Telegram digest's own counts) is tagged with the `reference` lane: its failure flags the lane in data.meta.laneQuarantine
+// and the quotes, history and snapshot publish. On 12/10 an untagged policy-rate check (P1732) refused every refresh.
+const referenceCheck = (label, ok, detail = '') => check(label, ok, detail, 'reference');
 
 // A producer fix reaches the published artifact only on the next refresh cycle,
 // so the artifact assertions below are gated for one cycle. That gate must
@@ -205,10 +211,10 @@ if (data?.meta) {
   if (data.meta.marketSurveysWebResearchCheckedAt === undefined && inTransition('market survey check timestamps predate P1107')) {
     // bounded: assertions below run unconditionally after TRANSITION_DEADLINE
   } else {
-    check('the market survey check time is the automated check, not a carried constant',
+    referenceCheck('the market survey check time is the automated check, not a carried constant',
       Number.isFinite(checkedAt) && Number.isFinite(generatedAt) && Math.abs(generatedAt - checkedAt) <= 12 * 3600000,
       `marketSurveysCheckedAt=${data.meta.marketSurveysCheckedAt} generatedAt=${data.meta.generatedAt}`);
-    check('the carried web-research snapshot time keeps its own field',
+    referenceCheck('the carried web-research snapshot time keeps its own field',
       data.meta.marketSurveysWebResearchCheckedAt === (data.marketSurveys?.webResearchCheckedAt ?? null),
       `meta=${data.meta.marketSurveysWebResearchCheckedAt} surveys=${data.marketSurveys?.webResearchCheckedAt}`);
   }
@@ -381,7 +387,7 @@ if (data?.fearGreed?.history) {
   if (repeated.length && inTransition(`fear-greed history repeats ${repeated.length} calendar day(s)`)) {
     // bounded: assertions below run unconditionally after TRANSITION_DEADLINE
   } else {
-    check('fear-greed history carries at most one point per calendar day', repeated.length === 0, repeated.slice(0, 4).map(([day, count]) => `${day}x${count}`).join(', '));
+    referenceCheck('fear-greed history carries at most one point per calendar day', repeated.length === 0, repeated.slice(0, 4).map(([day, count]) => `${day}x${count}`).join(', '));
   }
   const last = points[points.length - 1];
   const lastDay = String(last?.observedAt || '').slice(0, 10);
@@ -391,7 +397,7 @@ if (data?.fearGreed?.history) {
   // headline is not later than the marker (it then has no newer reading to carry).
   const headlineLater = Date.parse(data.fearGreed.asOf || '') > Date.parse(last?.observedAt || '');
   if (last && lastDay && lastDay === headlineDay && !headlineLater) {
-    check('the fear-greed headline is the rounding of the latest daily point',
+    referenceCheck('the fear-greed headline is the rounding of the latest daily point',
       Math.round(Number(last.score)) === Number(data.fearGreed.score),
       `headline=${data.fearGreed.score} latest=${last.score}`);
   }
@@ -427,15 +433,15 @@ if (telegram?.coverage) {
   if (coverage.selectedEligibleCount === undefined && inTransition('telegram coverage funnel predates P1098')) {
     // bounded: assertions below run unconditionally after TRANSITION_DEADLINE
   } else {
-    check('selectedEligibleCount stays inside the eligible text window', selectedEligible <= eligible, `${selectedEligible} > ${eligible}`);
-    check('selectedRawCoveragePct cannot exceed 100', Number(coverage.selectedRawCoveragePct) <= 100, `${coverage.selectedRawCoveragePct}%`);
-    check('selectedOfObservedPct cannot exceed 100', Number(coverage.selectedOfObservedPct) <= 100, `${coverage.selectedOfObservedPct}%`);
+    referenceCheck('selectedEligibleCount stays inside the eligible text window', selectedEligible <= eligible, `${selectedEligible} > ${eligible}`);
+    referenceCheck('selectedRawCoveragePct cannot exceed 100', Number(coverage.selectedRawCoveragePct) <= 100, `${coverage.selectedRawCoveragePct}%`);
+    referenceCheck('selectedOfObservedPct cannot exceed 100', Number(coverage.selectedOfObservedPct) <= 100, `${coverage.selectedOfObservedPct}%`);
   }
-  check('the selected set is a subset of the observed window', selected <= observed, `${selected} > ${observed}`);
+  referenceCheck('the selected set is a subset of the observed window', selected <= observed, `${selected} > ${observed}`);
   const lineageRows = Array.isArray(telegram.observedItems) ? telegram.observedItems : readIf('public-data/telegram-observed.json')?.observedItems;
   // The lineage file is producer state (Actions cache, not on main); the count is compared where the rows exist.
   const lineageHere = Array.isArray(telegram.observedItems) || existsSync('public-data/telegram-observed.json');
-  check('v60.39 telegram observed lineage count matches the published payload where the lineage rows exist',
+  referenceCheck('v60.39 telegram observed lineage count matches the published payload where the lineage rows exist',
     !lineageHere || observed === (Array.isArray(lineageRows) ? lineageRows.length : -1),
     `coverage=${observed} items=${lineageRows?.length ?? 'missing'}`);
 }
@@ -448,7 +454,7 @@ if (Array.isArray(telegram?.signals)) {
   const emittedKinds = [...readFileSync('scripts/lib/telegram-signals.mjs', 'utf8').matchAll(/\bkind: '([a-z-]+)'/g)].map((match) => match[1]);
   check('v59.70 every telegram signal kind the producer emits has a SIGNAL_LIMITS entry', emittedKinds.length > 0 && emittedKinds.every((kind) => knownKinds.has(kind)), emittedKinds.filter((kind) => !knownKinds.has(kind)).join(' ') || 'no kind literal found');
   const bad = telegram.signals.filter((signal) => !knownKinds.has(signal?.kind) || !signal.key || longest(signal) > 160);
-  check('v58.71 telegram signals carry known kinds and no post text', bad.length === 0, bad.slice(0, 3).map((signal) => signal?.key || signal?.kind).join(' '));
+  referenceCheck('v58.71 telegram signals carry known kinds and no post text', bad.length === 0, bad.slice(0, 3).map((signal) => signal?.key || signal?.kind).join(' '));
 }
 
 // ── P1109 : published references must resolve, retired scopes must stay retired
@@ -499,10 +505,10 @@ if (guides?.guides) {
 // publisher is a defect in the publisher, not in the client.
 const earningsCalendar = readIf('public-data/earnings-calendar.json');
 const earningsStatuses = new Set(['current-reference', 'operator-key-required']);
-check('the keyless earnings snapshot is published under a declared status',
+referenceCheck('the keyless earnings snapshot is published under a declared status',
   !!earningsCalendar && earningsStatuses.has(earningsCalendar.status),
   earningsCalendar ? `status=${earningsCalendar.status}` : 'artifact missing');
-check('an unavailable earnings snapshot publishes no rows',
+referenceCheck('an unavailable earnings snapshot publishes no rows',
   !earningsCalendar || earningsCalendar.status !== 'operator-key-required'
   || ((earningsCalendar.earnings || []).length === 0 && (earningsCalendar.ipos || []).length === 0),
   `earnings=${earningsCalendar?.earnings?.length} ipos=${earningsCalendar?.ipos?.length}`);
@@ -524,28 +530,28 @@ for (const retired of ['public-data/knowledge/quantitative-labs.json', 'public-d
     const fomcEvents = macroCalendar.events.filter((event) => event?.calendarId === 'us-fomc');
     const ismEvents = macroCalendar.events.filter((event) => /^us-ism-(mfg|svc)$/.test(event?.calendarId || ''));
     const fomcDates = [...new Set(fomcEvents.map((event) => event.date))].sort().join();
-    check('P1731 FOMC events are official, carry a boolean SEP flag and match the published schedule',
+    referenceCheck('P1731 FOMC events are official, carry a boolean SEP flag and match the published schedule',
       fomcEvents.every((event) => event.source === 'fed-official' && (typeof event.sep === 'boolean' || event.sep === null) && event.startDate < event.date)
         && (fomcEvents.length === 0 || ((macroCalendar.schedules?.['us-fomc'] || []).join() === fomcDates && (macroCalendar.schedules?.['us-fed-rate'] || []).join() === fomcDates)),
       `events=${fomcEvents.length}`);
     const years = [...new Set(fomcEvents.map((event) => event.date.slice(0, 4)))];
     // A later year the Fed has dated but not yet marked carries sep null on every meeting.
     const sepUnknown = (year) => year !== years[0] && fomcEvents.filter((event) => event.date.startsWith(year)).every((event) => event.sep === null);
-    check('P1731 every published FOMC year has 8 meetings with 4 SEP meetings (v60.14: or none marked yet, after the first year)',
+    referenceCheck('P1731 every published FOMC year has 8 meetings with 4 SEP meetings (v60.14: or none marked yet, after the first year)',
       years.every((year) => fomcEvents.filter((event) => event.date.startsWith(year)).length === 8 && (sepUnknown(year) || fomcEvents.filter((event) => event.date.startsWith(year) && event.sep === true).length === 4)),
       years.join(','));
-    check('P1731 FOMC status is declared with its check time', ['ok', 'stale', 'unavailable'].includes(macroCalendar.meta?.fomcStatus)
+    referenceCheck('P1731 FOMC status is declared with its check time', ['ok', 'stale', 'unavailable'].includes(macroCalendar.meta?.fomcStatus)
       && (macroCalendar.meta?.fomcStatus === 'ok') === (macroCalendar.meta?.fomcReason == null), JSON.stringify(macroCalendar.meta));
-    check('P1733 ISM dates are labelled as rule-derived weekdays', ismEvents.every((event) => event.source === 'ism-rule' && ![0, 6].includes(new Date(`${event.date}T00:00:00Z`).getUTCDay())),
+    referenceCheck('P1733 ISM dates are labelled as rule-derived weekdays', ismEvents.every((event) => event.source === 'ism-rule' && ![0, 6].includes(new Date(`${event.date}T00:00:00Z`).getUTCDay())),
       `ism=${ismEvents.length}`);
   }
   const fedRate = data?.policyRates?.fed;
   if (fedRate) {
     const fromStatement = fedRate.source === 'Federal Reserve FOMC statement';
-    check('P1732 policyRates.fed declares source and status', (fromStatement || fedRate.source === 'FRED DFEDTARL/DFEDTARU') && ['current', 'stale'].includes(fedRate.status), JSON.stringify(fedRate));
+    referenceCheck('P1732 policyRates.fed declares source and status', (fromStatement || fedRate.source === 'FRED DFEDTARL/DFEDTARU') && ['current', 'stale'].includes(fedRate.status), JSON.stringify(fedRate));
     const { latestFedStatementRate } = await import('./lib/official-calendars.mjs');
     const statement = fromStatement ? latestFedStatementRate(readIf('public-data/event-briefs.json'), [fedRate.asOf], Date.parse(data.meta?.generatedAt)) : null;
-    check('P1732 a current policyRates.fed matches its cited source',
+    referenceCheck('P1732 a current policyRates.fed matches its cited source',
       fedRate.status !== 'current' || (fromStatement ? statement && statement.lower === fedRate.lower && statement.upper === fedRate.upper
         && statement.decision === fedRate.decision && statement.sourceUrl === fedRate.sourceUrl
         : fedRate.lower === data.macro?.fedTargetLower && fedRate.upper === data.macro?.fedTargetUpper

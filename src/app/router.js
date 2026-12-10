@@ -5,6 +5,7 @@ import { setStockSubject } from '../ui/navigation/route-hubs.js';
 import { legacyThemeDetailTarget, pendThemeDetail } from '../ui/navigation/theme-detail.js';
 import { requestChart } from '../ui/components/chart-request.js';
 import { splitRouteHash } from '../platform/route-hash.js';
+import { checkForNewDeployment, installDeployWatch } from './deploy-revision.js';
 
 function defaultPage(route) {
   return {
@@ -13,7 +14,7 @@ function defaultPage(route) {
   };
 }
 
-function setLazyModuleState({ documentRef, route, state, errorMessage } = {}) {
+function setLazyModuleState({ documentRef, route, state, errorMessage, staleBuild = false } = {}) {
   const page = documentRef?.getElementById?.(`page-${route}`);
   if (!page) return;
   page.dataset.aioRouteModuleState = state;
@@ -27,7 +28,15 @@ function setLazyModuleState({ documentRef, route, state, errorMessage } = {}) {
   status.dataset.aioRouteModuleError = route;
   status.className = 'info-box warning';
   status.setAttribute?.('role', 'alert');
-  status.textContent = errorMessage || '이 화면을 불러오지 못했습니다(세 번 시도). 잠시 뒤 다른 화면에 갔다가 다시 열거나 새로고침해 주세요.';
+  status.textContent = staleBuild ? '새 버전이 배포되었습니다. 새로고침하면 이 화면이 열립니다.'
+    : errorMessage || '이 화면을 불러오지 못했습니다(세 번 시도). 잠시 뒤 다른 화면에 갔다가 다시 열거나 새로고침해 주세요.';
+  const reload = staleBuild && documentRef?.createElement?.('button');
+  if (reload) {
+    reload.type = 'button';
+    reload.dataset.action = '_aioForceReload';
+    reload.textContent = '새로고침';
+    status.append?.(' ', reload);
+  }
   if (!marker) page.prepend?.(status);
 }
 
@@ -42,16 +51,21 @@ export function createLazyPage({ route, loader, factory, errorMessage, retryDela
   if (typeof factory !== 'function') throw new Error(`LAZY_ROUTE_FACTORY_INVALID:${route}`);
   let resolvedPage = null;
   let pendingPage = null;
+  let staleBuild = null;
 
-  function resolvePage() {
+  function resolvePage(context) {
     if (resolvedPage) return Promise.resolve(resolvedPage);
+    if (staleBuild) return Promise.reject(staleBuild);
     if (pendingPage) return pendingPage;
     // GitHub Pages answers bursts with 429, and one failed import left the screen empty
-    // until the reader navigated away and back. A failed load is retried twice with a growing pause first.
-    const loadWithRetry = (attempt = 0) => Promise.resolve().then(loader).catch((error) => {
-      if (attempt >= retryDelaysMs.length) throw error;
-      return new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt])).then(() => loadWithRetry(attempt + 1));
-    });
+    // until the reader navigated away and back. A failed load is retried twice with a growing pause first,
+    // unless a newer deploy removed this tab's build: then the same URL can never load and the reader is offered the reload.
+    const loadWithRetry = (attempt = 0) => Promise.resolve().then(loader).catch((error) =>
+      checkForNewDeployment({ root: context.runtimeRoot, documentRef: context.documentRef, failedUrl: String(error?.message || ''), force: true }).then((stale) => {
+        if (stale) throw (staleBuild = Object.assign(new Error(`LAZY_ROUTE_STALE_BUILD:${route}`), { aioStaleBuild: true }));
+        if (attempt >= retryDelaysMs.length) throw error;
+        return new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt])).then(() => loadWithRetry(attempt + 1));
+      }));
     pendingPage = loadWithRetry()
       .then((module) => factory(module))
       .then((page) => {
@@ -73,7 +87,7 @@ export function createLazyPage({ route, loader, factory, errorMessage, retryDela
       let disposed = false;
       let innerDispose = null;
       setLazyModuleState({ documentRef: context.documentRef, route, state: 'loading' });
-      void resolvePage()
+      void resolvePage(context)
         .then((page) => {
           if (disposed || context.scope?.disposed || context.scope?.isCurrent?.() === false) return;
           innerDispose = page.mount(context);
@@ -91,7 +105,7 @@ export function createLazyPage({ route, loader, factory, errorMessage, retryDela
           // A mount can register resources before throwing. Release them and
           // permit the same route to be retried without visiting another page.
           context.scope?.dispose?.();
-          setLazyModuleState({ documentRef: context.documentRef, route, state: 'failed', errorMessage });
+          setLazyModuleState({ documentRef: context.documentRef, route, state: 'failed', errorMessage, staleBuild: Boolean(error?.aioStaleBuild) });
           const EventConstructor = context.runtimeRoot?.CustomEvent || globalThis.CustomEvent;
           if (typeof EventConstructor === 'function') {
             context.runtimeRoot?.dispatchEvent?.(new EventConstructor('aio:routeModuleError', {
@@ -547,6 +561,7 @@ export function createLifecycleRouter({ root, registry, context = {} } = {}) {
     root.addEventListener('aio:pageShown', onPageShown);
     rootBag.add(() => root.removeEventListener('aio:pageShown', onPageShown));
     rootBag.add(installRouteDeepLinks({ runtimeRoot: context.runtimeRoot, documentRef: context.documentRef, activeRoute: () => activeRoute }));
+    rootBag.add(installDeployWatch({ root: context.runtimeRoot, documentRef: context.documentRef }));
     started = true;
     startedHandle = Object.freeze({ transition, active: () => activeRoute, activeScope: () => activeScope, activeViewState: () => activeViewState, dispose, claimNavigationAuthority, releaseNavigationAuthority });
     return startedHandle;

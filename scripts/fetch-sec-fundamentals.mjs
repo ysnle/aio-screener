@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
-import { createSecClient } from './lib/sec-edgar.mjs';
+import { createSecClient, requireSecUserAgent } from './lib/sec-edgar.mjs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { finiteFact, sameFiscalPeriod, isPriorAnnualPeriod, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from '../src/domain/fundamental/period.js';
@@ -52,7 +52,10 @@ const SEC_DAILY_INDEX_BASE = 'https://www.sec.gov/Archives/edgar/daily-index';
 const SEC_PERIODIC_FORMS = new Set(['10-Q', '10-K', '10-Q/A', '10-K/A', '20-F', '20-F/A', '40-F', '40-F/A', '10-KT', '10-QT']);
 export const SEC_FILING_LOOKBACK_DAYS = 7;
 const FAILURE_RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
-const USER_AGENT = process.env.SEC_USER_AGENT || '';
+// The one SEC contact guard (scripts/lib/sec-edgar.mjs requireSecUserAgent) the 13F, earnings-calendar and event-brief lanes
+// use: a missing, placeholder or email-less value is no User-Agent, and the run writes operator_configuration_required.
+export const secUserAgentOrEmpty = (env = process.env) => { try { return requireSecUserAgent(env); } catch { return ''; } };
+const USER_AGENT = secUserAgentOrEmpty();
 
 
 // Every SEC request of this producer goes through the one paced client (scripts/lib/sec-edgar.mjs) the 13F
@@ -313,7 +316,7 @@ export async function refreshSecFundamentals(priceHints = null, { scope = 'core'
   }
   const migration = migrateLegacyPointInTimeData(previous.data || {});
   previous = { ...previous, schemaVersion: '2.0', model: 'sec-fy-normalized-v2', data: migration.data };
-  if (!/\S+@\S+\.\S+/.test(USER_AGENT)) {
+  if (!USER_AGENT) {
     const skipped = {
       ...previous,
       schemaVersion: '2.0',

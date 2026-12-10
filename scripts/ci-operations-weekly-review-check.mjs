@@ -1,5 +1,6 @@
 // Weekly operator review — token expiry, repository size and AI month status, offline.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { collectWeeklyReview, WEEKLY_REVIEW_MARKER } from './build-operations-weekly-review.mjs';
 import { evaluateWeeklyReview, parseGithubTokenExpiration, renderWeeklyReviewMarkdown } from './lib/operations-weekly-review.mjs';
 
@@ -89,6 +90,30 @@ assert.equal(parseGithubTokenExpiration('next tuesday'), null, 'v58.84 unparseab
   const usageCall = seen.find(call => call.url.includes('/_ops/ai-usage'));
   assert.ok(usageCall?.headers['X-AIO-Automation-Token'] === 'auto' && !usageCall.headers['X-AIO-Operator-Token'], 'v59.27 the automation fallback uses its own header');
   assert.ok(seen.filter(call => !call.url.includes('/_ops/ai-usage')).every(call => !Object.values(call.headers || {}).includes('auto')), 'v59.27 the automation token goes only to the Worker');
+}
+
+{
+  // v60.96: one section that throws (a collector bug, an unexpected body) must not take the review or its issue down.
+  const fetchImpl = async (url) => {
+    if (String(url).includes('/_ops/ai-usage')) return Response.json({ monthlyReservedMicroUsd: 1_000_000, monthlyBudgetMicroUsd: 20_000_000 });
+    if (String(url).includes('api.cloudflare.com')) throw new TypeError('fixture collector bug');
+    return { ok: true, status: 200, headers: { get: () => { throw new Error('fixture header bug'); } }, json: async () => ({ size: 742_000 }) };
+  };
+  let review = null;
+  try {
+    review = await collectWeeklyReview({ fetchImpl, now: NOW, env: { GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 'gh', AIO_REFRESH_DISPATCH_TOKEN: 'pat', CLOUDFLARE_API_TOKEN: 'cf', AIO_OPERATOR_TOKEN: 'op' } });
+  } catch (error) { assert.fail(`v60.96 a throwing section must not abort the review: ${error.message}`); }
+  assert.equal(status(review, 'github-dispatch-token'), 'ALERT', 'v60.96 a dispatch-token section that throws is an ALERT');
+  assert.equal(status(review, 'repo-size'), 'CLEAR', 'v60.96 the other sections still report');
+  assert.equal(status(review, 'ai-monthly-budget'), 'CLEAR', 'v60.96 the AI section still reports');
+  assert.equal(review.needsAction, true, 'v60.96 a failed section opens the issue');
+  const thrown = evaluateWeeklyReview({ now: NOW, repoSizeKb: { collectorFailed: 'boom' } });
+  assert.equal(status(thrown, 'repo-size'), 'ALERT', 'v60.96 a failed collector is an ALERT');
+  const workflow = readFileSync(new URL('../.github/workflows/operations-weekly-review.yml', import.meta.url), 'utf8');
+  const issueStep = workflow.slice(workflow.indexOf('- name: Open, update or close the review issue'));
+  assert.ok(/continue-on-error: true/.test(workflow.slice(workflow.indexOf('- name: Build weekly review'), workflow.indexOf('- name: Open, update or close the review issue')))
+    && /^\s+if: always\(\)/m.test(issueStep.split('\n').slice(0, 3).join('\n')) && /BUILD_OUTCOME/.test(issueStep) && /needs_action=true/.test(issueStep),
+    'v60.96 the issue step runs after a failed build and reports the failure itself');
 }
 
 console.log('ci-operations-weekly-review-check: PASS');

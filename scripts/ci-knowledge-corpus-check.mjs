@@ -101,6 +101,35 @@ assert(Boolean(primaryResearchSource?.scope), 'Evidence view model must preserve
 assert(!('byId' in evidence), 'Evidence registry must not expose its mutable Map index');
 assert(safeExternalHref('https://www.sec.gov/Archives/test')?.startsWith('https://www.sec.gov/'), 'HTTPS source URL must be allowed');
 for (const unsafeUrl of ['javascript:alert(1)', 'data:text/html,test', 'http://example.com', 'not a url', '']) assert(safeExternalHref(unsafeUrl) === null, `Unsafe URL must be rejected: ${unsafeUrl}`);
+// v60.99: the screens that link data-supplied addresses (news rows, report causes, research and funding-chain sources,
+// event-brief articles) set every href from this one rule. An `x.href = <name>` passes only when <name> was produced by
+// safeExternalHref (or news.js's safeUrl, which is that rule) in the statements just before; a raw field
+// (`row.cause.link`, `source.url`) fails, as all eight sinks did before.
+{
+  const { readFileSync } = await import('node:fs');
+  const SINK_FILES = ['src/ui/components/home-face.js', 'src/ui/components/market-investigation.js', 'src/ui/components/research-reference.js',
+    'src/ui/components/ai-funding-chain.js', 'src/ui/components/event-briefs.js', 'src/ui/pages/news.js'];
+  const unchecked = [];
+  for (const file of SINK_FILES) {
+    const lines = readFileSync(`${root}/${file}`, 'utf8').split('\n');
+    lines.forEach((line, index) => {
+      for (const match of line.matchAll(/\.href\s*=\s*([^;]+);/g)) {
+        const value = match[1].trim();
+        const name = /^[A-Za-z_$][\w$]*$/.test(value) ? value : null;
+        // The enclosing top-level function, from its first line to the sink.
+        let start = index;
+        while (start > 0 && !/^(?:export\s+)?(?:async\s+)?function\b/.test(lines[start])) start -= 1;
+        const scope = lines.slice(start, index + 1).join('\n');
+        const produced = name && (new RegExp(`(?:const|let|var)\\s+${name}\\s*=[^;]*\\b(?:safeExternalHref|safeUrl)\\(`).test(scope)
+          || new RegExp(`safeExternalHref\\([^\\n]*\\.forEach\\(\\(${name}\\b`).test(scope));
+        if (!produced) unchecked.push(`${file}:${index + 1} ${match[0].trim()}`);
+      }
+    });
+  }
+  const newsSource = readFileSync(`${root}/src/ui/pages/news.js`, 'utf8');
+  assert(/const safeUrl = \(value\) => safeExternalHref\(value\) \|\| '';/.test(newsSource) && !/function safeUrl\(/.test(newsSource), 'news.js safeUrl must be the one external-link rule, not a copy');
+  assert(!unchecked.length, `data-supplied hrefs must pass safeExternalHref: ${unchecked.join(' | ')}`);
+}
 // A dated source (publishedAt, or a year in its id/title) must point at that release, not at a page that always
 // shows the latest one — WEB-BLS-CPI-2026-06 cited June 2026 CPI figures through cpi.htm?lv=true, which shows whatever
 // month is newest. Offline shape rule only; network liveness is scripts/report-knowledge-source-liveness.mjs (not a gate).

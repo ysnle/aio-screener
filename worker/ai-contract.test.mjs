@@ -5,6 +5,7 @@ import { verifiedAiCharge, isApprovedAiModel, WEB_SEARCH_TOOL_TYPE } from './ai-
 import { createAiReceiptObserver } from './ai-usage.mjs';
 import { AI_MODEL, AI_UPSTREAM_URL, AI_API_VERSION, AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 import { readFileSync } from 'node:fs';
+import { sharedAiErrorCode, sharedAiRetryWaitMs } from '../scripts/lib/ai-shared-analysis.mjs';
 const errors = []; let checks = 0;
 const check = (label, condition, detail) => { checks++; if (!condition) errors.push(label + (detail === undefined ? '' : ': ' + JSON.stringify(detail))); };
 const rejects = (label, fn) => { let rejected = false; try { fn(); } catch { rejected = true; } check('P1421 ' + label, rejected); };
@@ -39,14 +40,40 @@ const observe = (wire, contentType = 'text/event-stream') => { const o = createA
 function req(data = body, { origin = PROD, headers = {}, path = AI_ROUTE_PATH, method = 'POST', signal } = {}) {
   return new Request('https://worker.example' + path, { method, signal, headers: { ...(origin ? { Origin: origin } : {}), ...headers }, ...(method === 'POST' ? { body: JSON.stringify(data) } : {}) });
 }
+// Durable Object storage fake: get, put (one key or an object of up to 128), delete (one key or up to 128), list by prefix
+// (sorted, like the real one) and transaction (all or nothing).
+function fakeStorage(rows) {
+  const storage = {
+    get: async key => structuredClone(rows.get(key)),
+    put: async (key, value) => {
+      const entries = typeof key === 'string' ? [[key, value]] : Object.entries(key);
+      if (entries.length > 128) throw new Error('fixture: more than 128 keys in one put');
+      for (const [name, item] of entries) rows.set(name, structuredClone(item));
+    },
+    delete: async keys => { const list = [].concat(keys); if (list.length > 128) throw new Error('fixture: more than 128 keys in one delete'); for (const name of list) rows.delete(name); },
+    list: async ({ prefix = '' } = {}) => new Map([...rows].filter(([name]) => name.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, item]) => [name, structuredClone(item)])),
+    async transaction(fn) {
+      const before = new Map([...rows].map(([name, item]) => [name, structuredClone(item)]));
+      try { return await fn(storage); } catch (error) { rows.clear(); for (const [name, item] of before) rows.set(name, item); throw error; }
+    },
+  };
+  return storage;
+}
+// The ledger as one object, whichever layout storage holds: v60.99 counters + one key per reservation, or the legacy value.
+function ledgerOf(rows) {
+  if (!rows.has('quota-counters')) return rows.get('quota-state');
+  const reservations = {};
+  for (const [name, item] of rows) if (name.startsWith('quota-row:')) reservations[name.slice('quota-row:'.length)] = item;
+  return { ...rows.get('quota-counters'), reservations };
+}
 function harness(saved, extraEnv = {}) {
   const rows = new Map(saved ? [['quota-state', structuredClone(saved)]] : []);
   let queue = Promise.resolve(); let observedName;
-  const state = { id: { jurisdiction: 'us' }, storage: { get: async key => structuredClone(rows.get(key)), put: async (key, value) => rows.set(key, structuredClone(value)) }, blockConcurrencyWhile(fn) { const job = queue.then(fn, fn); queue = job.catch(() => {}); return job; } };
+  const state = { id: { jurisdiction: 'us' }, storage: fakeStorage(rows), blockConcurrencyWhile(fn) { const job = queue.then(fn, fn); queue = job.catch(() => {}); return job; } };
   const env = { ANTHROPIC_API_KEY: 'fake-not-a-live-key', AI_DAILY_CAP: '300', AI_MAX_OUTPUT_TOKENS: '4000', AI_MONTHLY_BUDGET_USD: '20', AI_WEB_SEARCH_ENABLED: 'true', AIO_AUTOMATION_TOKEN: TOKEN, AIO_DEV_ORIGINS: 'http://localhost:8891', ...extraEnv };
   const durable = new AIOQuotaDurableObject(state, env);
   env.AIO_QUOTA_DO = { jurisdiction(value) { if (value !== 'us') throw new Error('wrong jurisdiction'); return { getByName(name) { observedName = name; return { fetch(url, init) { return durable.fetch(new Request(url, init)); } }; } }; } };
-  return { env, durable, state, saved: () => rows.get('quota-state'), name: () => observedName };
+  return { env, durable, state, rows, saved: () => ledgerOf(rows), name: () => observedName };
 }
 const currentDay = new Date().toISOString().slice(0, 10), currentMonth = currentDay.slice(0, 7);
 const payload = (id, amount = 1000, cap = 10000000) => ({ dayKey: 'claude:' + currentDay, cap: 300, requestId: id, reservationMicroUsd: amount, monthlyCapMicroUsd: cap });
@@ -369,7 +396,9 @@ async function main() {
     check('the dispatched body is the admitted body (model, max_tokens, effort stated) and nothing else', JSON.stringify(sentBody) === JSON.stringify(budget.body) && sentBody.output_config.effort === 'low');
     check('P1421 verified JSON settles atomically', fixture.saved().months[currentMonth] === charge && Object.values(fixture.saved().reservations)[0].settled === true);
     const browser = await worker.fetch(req(), fixture.env); await browser.arrayBuffer();
-    check('P1421 browser and Actions share monthly/day ledger', fixture.saved().months[currentMonth] === charge * 2 && fixture.saved().days['claude:' + currentDay] === 2);
+    // v60.99: one month ledger, two day buckets (Actions no longer share the browser's question count).
+    check('P1421 v60.99 browser and Actions share the monthly ledger and count in separate day buckets', fixture.saved().months[currentMonth] === charge * 2
+      && fixture.saved().days['claude:' + currentDay] === 1 && fixture.saved().days['auto:claude:' + currentDay] === 1, fixture.saved().days);
     const searchRace = harness(undefined, { AI_MONTHLY_BUDGET_USD: (searchBudget.reservationMicroUsd * 2 / 1000000).toFixed(6) });
     const searchRaceResponses = await Promise.all(Array.from({ length: 6 }, (_, i) => worker.fetch(req(searchBody, { origin: i % 2 ? '' : PROD,
       headers: { ...(i % 2 ? { 'X-AIO-Automation-Token': TOKEN } : {}), 'X-AIO-Idempotency-Key': 'search-race-' + i, 'cf-connecting-ip': '198.18.0.' + i } }), searchRace.env)));
@@ -584,7 +613,7 @@ async function main() {
     const automationAfterCap = await worker.fetch(req(body, { origin: '', headers: ip('203.0.113.9', { 'X-AIO-Automation-Token': TOKEN }) }), clientCap.env); await automationAfterCap.arrayBuffer();
     check('P1759 one capped connection never blocks another connection or authenticated Actions (global cap stays the authority)',
       otherClient.status === 200 && otherClient.headers.get('X-AIO-Client-Remaining') === '2' && automationAfterCap.status === 200 && !automationAfterCap.headers.has('X-AIO-Client-Limit')
-      && clientCap.saved().days['claude:' + currentDay] === 5);
+      && clientCap.saved().days['claude:' + currentDay] === 4 && clientCap.saved().days['auto:claude:' + currentDay] === 1);
     const clientLedger = clientCap.saved().clients['claude:' + currentDay], clientLedgerText = JSON.stringify(clientCap.saved());
     check('P1759 ledger stores only HMAC client keys, never raw addresses', Object.keys(clientLedger).length === 2 && Object.keys(clientLedger).every(key => /^[0-9a-f]{32}$/.test(key))
       && Object.values(clientLedger).sort().join(',') === '1,3' && !clientLedgerText.includes('203.0.113'));
@@ -597,12 +626,25 @@ async function main() {
     check('v57.61 free retries are bounded per connection-day, so invented retry keys cannot multiply the per-client cap',
       waiverStatuses.every((status) => status === 200) && Object.values(waiverCap.saved().clients['claude:' + currentDay]).join(',') === '9' && Object.values(waiverCap.saved().retryWaivers['claude:' + currentDay]).join(',') === '3', waiverStatuses);
     const toolCap = harness(undefined, { AI_PER_CLIENT_DAILY_CAP: '1', AI_DAILY_CAP: '2' }), toolSend = async (key, address = '203.0.113.40') => { const response = await worker.fetch(req(body, { headers: ip(address, { 'X-AIO-Idempotency-Key': key }) }), toolCap.env); await response.arrayBuffer(); return response.status; };
-    const toolKeys = ['tool-question', 'tool-question:r1', 'tool-question:r2', 'tool-question:r2:w1', 'tool-question:plain', 'tool-question:plain:w1', 'tool-question:w1', 'tool-question:retry1:r1', 'tool-question:retry2:r2:w1'];
+    // Every tail of the closed set, at most 4 per attempt (the most one tool session sends: :r1, :r2, then :plain or a :w1).
+    const toolKeys = ['tool-question', 'tool-question:r1', 'tool-question:r2', 'tool-question:r2:w1', 'tool-question:plain:w1', 'tool-question:retry1:r1', 'tool-question:retry1:plain', 'tool-question:retry1:w1', 'tool-question:retry2:r2:w1'];
     const toolStatuses = []; for (const key of toolKeys) toolStatuses.push(await toolSend(key));
     const toolLedger = toolCap.saved(), toolDay = 'claude:' + currentDay, toolRows = toolKeys.slice(1).map((key) => toolLedger.reservations[`${toolDay}:client:${key}`]);
     check('v60.42 tool rounds, the fallback and the rewrite of one counted question count neither the connection nor the day question cap, but still reserve money and the connection spend',
       toolStatuses.every((status) => status === 200) && Object.values(toolLedger.clients[toolDay]).join(',') === '1' && toolLedger.days[toolDay] === 1
       && toolRows.every((row) => row?.dayWaived === true && !row.clientKey && /^[0-9a-f]{32}$/.test(row.spendKey || '') && row.reservationMicroUsd > 0), toolStatuses);
+    // v60.99: continuations are bounded. A 5th continuation of one attempt is not a real tool session, so it counts as a
+    // question (refused here by the connection's 1-question cap); the day's continuations have their own ceiling (4 x cap).
+    const fifthContinuation = await toolSend('tool-question:plain');
+    check('v60.99 a 5th continuation of one attempt counts as a question, and continuations count under their own day counter',
+      fifthContinuation === 429 && toolCap.saved().days['cont:' + toolDay] === 8 && toolCap.saved().days[toolDay] === 1, { fifthContinuation, days: toolCap.saved().days });
+    {
+      const ceiling = harness(undefined, { AI_PER_CLIENT_DAILY_CAP: '1', AI_DAILY_CAP: '1' });
+      const send = async (key) => { const response = await worker.fetch(req(body, { headers: ip('203.0.113.45', { 'X-AIO-Idempotency-Key': key }) }), ceiling.env); const json = response.status === 429 ? await response.json() : (await response.arrayBuffer(), null); return [response.status, json?.error?.code || '']; };
+      const statuses = []; for (const key of ['ceiling-q', 'ceiling-q:r1', 'ceiling-q:r2', 'ceiling-q:r2:w1', 'ceiling-q:plain:w1', 'ceiling-q:retry1:r1']) statuses.push(await send(key));
+      check('v60.99 the day continuation ceiling (4 x AI_DAILY_CAP) holds: past it a continuation counts as a question and meets the day cap',
+        statuses.slice(0, 5).every(([status]) => status === 200) && statuses[5][0] === 429 && statuses[5][1] === 'daily-cap' && ceiling.saved().days['cont:claude:' + currentDay] === 4, statuses);
+    }
     const inventedStatuses = []; for (const key of ['tool-question:r3', 'tool-question:w2', 'tool-question:w1:r1', 'tool-question:r1:r2', 'tool-question:tool']) inventedStatuses.push(await toolSend(key));
     const toolOtherConnection = await toolSend('tool-question:r1:w1', '203.0.113.41');
     check('v60.42 an invented continuation suffix or another connection reusing the id still counts as a question',
@@ -727,6 +769,136 @@ async function main() {
     const healthRefused = await worker.fetch(req(undefined, { path: '/health', method: 'GET' }), { ...fixture.env, RATE_LIMIT_HEALTH: { limit: async () => ({ success: false }) } });
     check('P1759 /health no longer spends the data-proxy bucket and has its own limiter', healthOwnBucket.status === 200 && healthRefused.status === 429);
     check('P1759 Worker source keeps per-client admission inside the reserve transaction', source.includes("reason: 'client-daily-cap'") && source.includes('AUTHORITY_HEALTH_FAILURE_MEMO_MS') && source.includes("'RATE_LIMIT_HEALTH', healthRateLimitMap"));
+
+    // ── v60.99 runaway backstops, automation bucket, storage layout, health, Retry-After, kill switch ──────────
+    upstream = async () => Response.json(usageResponse({ usage: undefined })); // unsettled: each answer keeps its full reservation
+    {
+      const reserve = budget.reservationMicroUsd, usd = (micro) => (micro / 1000000).toFixed(6);
+      // Target mode never refuses for the month, but the daily dollar backstop still holds, with the daily-cap error shape.
+      const dayStop = harness(undefined, { AI_MONTHLY_BUDGET_MODE: 'target', AI_DAILY_BACKSTOP_USD: usd(reserve * 2) });
+      const dayStatuses = []; let dayDenied = null;
+      for (let i = 0; i < 3; i += 1) { const response = await worker.fetch(req(body, { headers: ip('198.51.100.' + (90 + i)) }), dayStop.env); dayStatuses.push(response.status); if (response.status === 429) dayDenied = { json: await response.json(), retryAfter: response.headers.get('Retry-After') }; else await response.arrayBuffer(); }
+      check('v60.99 the browser day dollar backstop refuses in target mode with the daily-cap shape and a Retry-After to midnight',
+        dayStatuses.join() === '200,200,429' && dayDenied?.json?.error?.code === 'daily-cap' && /daily/.test(dayDenied.json.error.message) && Number(dayDenied.retryAfter) >= 1
+        && dayStop.saved().daySpend?.['claude:' + currentDay] === reserve * 2, { dayStatuses, dayDenied });
+      // One connection's share of the backstop: the same address is refused, another address is not.
+      const clientStop = harness(undefined, { AI_MONTHLY_BUDGET_MODE: 'target', AI_PER_CLIENT_DAILY_BACKSTOP_USD: usd(reserve) });
+      const sameA = await worker.fetch(req(body, { headers: ip('198.51.100.95') }), clientStop.env); await sameA.arrayBuffer();
+      const sameB = await worker.fetch(req(body, { headers: ip('198.51.100.95') }), clientStop.env), sameBJson = await sameB.json();
+      const other = await worker.fetch(req(body, { headers: ip('198.51.100.96') }), clientStop.env); await other.arrayBuffer();
+      check('v60.99 one connection\'s share of the daily backstop refuses that connection only, with the client-daily-cap shape and the daily notice wording',
+        sameA.status === 200 && sameB.status === 429 && sameBJson.error.code === 'client-daily-cap' && /일일/.test(sameBJson.error.message) && sameB.headers.has('Retry-After') && other.status === 200, sameBJson);
+      // Settlement returns the unused part to the backstop bucket, so verified small answers keep passing.
+      upstream = async () => Response.json(usageResponse());
+      const settledStop = harness(undefined, { AI_MONTHLY_BUDGET_MODE: 'target', AI_DAILY_BACKSTOP_USD: usd(reserve * 2) });
+      const settledStatuses = []; for (let i = 0; i < 4; i += 1) { const response = await worker.fetch(req(body, { headers: ip('198.51.100.' + (100 + i)) }), settledStop.env); await response.arrayBuffer(); settledStatuses.push(response.status); }
+      check('v60.99 settled answers return their unused reservation to the day backstop', settledStatuses.every((status) => status === 200) && settledStop.saved().daySpend?.['claude:' + currentDay] === charge * 4, settledStatuses);
+      upstream = async () => Response.json(usageResponse({ usage: undefined }));
+      // Automation: its own day bucket and backstop. A browser day at its cap does not stop Actions, and the reverse.
+      const lanes = harness(undefined, { AI_DAILY_CAP: '1', AI_AUTOMATION_DAILY_CAP: '2', AI_AUTOMATION_DAILY_BACKSTOP_USD: usd(reserve * 3) });
+      const browserOne = await worker.fetch(req(body, { headers: ip('198.51.100.110') }), lanes.env); await browserOne.arrayBuffer();
+      const browserTwo = await worker.fetch(req(body, { headers: ip('198.51.100.111') }), lanes.env); await browserTwo.arrayBuffer();
+      const auto = async () => { const response = await worker.fetch(req(body, { origin: '', headers: ip('192.0.2.200', { 'X-AIO-Automation-Token': TOKEN }) }), lanes.env); const json = response.status === 429 ? await response.json() : (await response.arrayBuffer(), null); return [response.status, json?.error?.code || '']; };
+      const autoStatuses = [await auto(), await auto(), await auto()];
+      check('v60.99 authenticated Actions have their own day bucket: a full browser day does not refuse them, their own cap does',
+        browserOne.status === 200 && browserTwo.status === 429 && autoStatuses[0][0] === 200 && autoStatuses[1][0] === 200 && autoStatuses[2][0] === 429 && autoStatuses[2][1] === 'daily-cap'
+        && lanes.saved().days['claude:' + currentDay] === 1 && lanes.saved().days['auto:claude:' + currentDay] === 2
+        && Object.values(lanes.saved().reservations).filter((row) => row.lane === 'automation').length === 2, { autoStatuses, days: lanes.saved().days });
+      const autoMoney = harness(undefined, { AI_AUTOMATION_DAILY_BACKSTOP_USD: usd(reserve) });
+      const moneyStatuses = []; for (let i = 0; i < 2; i += 1) { const response = await worker.fetch(req(body, { origin: '', headers: ip('192.0.2.201', { 'X-AIO-Automation-Token': TOKEN }) }), autoMoney.env); await response.arrayBuffer(); moneyStatuses.push(response.status); }
+      const browserAfter = await worker.fetch(req(body, { headers: ip('198.51.100.112') }), autoMoney.env); await browserAfter.arrayBuffer();
+      check('v60.99 the automation dollar backstop is separate from the browser day', moneyStatuses.join() === '200,429' && browserAfter.status === 200, { moneyStatuses, browser: browserAfter.status });
+      for (const value of ['0', '-1', 'x', '501']) {
+        const bad = harness(undefined, { AI_DAILY_BACKSTOP_USD: value }), badBefore = upstreamCalls;
+        const badResponse = await worker.fetch(req(body, { headers: ip('198.51.100.113') }), bad.env);
+        const badHealth = await (await worker.fetch(req(undefined, { path: '/health', method: 'GET' }), bad.env)).json();
+        check('v60.99 an invalid backstop fails closed and reports not ready ' + value, badResponse.status === 503 && upstreamCalls === badBefore && badHealth.ai.configurationValid === false);
+      }
+    }
+    {
+      // Storage layout: counters in one small value, one key per reservation, no whole-ledger value.
+      upstream = async () => Response.json(usageResponse());
+      const layout = harness();
+      for (let i = 0; i < 3; i += 1) { const response = await worker.fetch(req(body, { headers: ip('198.51.100.' + (120 + i)) }), layout.env); await response.arrayBuffer(); }
+      const names = [...layout.rows.keys()];
+      check('v60.99 the ledger is stored as counters plus one key per reservation, never one whole-ledger value',
+        names.includes('quota-counters') && !names.includes('quota-state') && names.filter((name) => name.startsWith('quota-row:claude:' + currentDay + ':attempt:')).length === 3
+        && layout.rows.get('quota-counters')?.reservations === undefined && layout.saved().months[currentMonth] === charge * 3, names);
+      // A reload reads the rows back (duplicate ids still 409) and the month total holds.
+      const reload = new AIOQuotaDurableObject({ id: { jurisdiction: 'us' }, storage: fakeStorage(layout.rows), blockConcurrencyWhile: (fn) => fn() }, layout.env);
+      const firstRow = String(names.find((name) => name.startsWith('quota-row:')) || '').slice('quota-row:'.length + ('claude:' + currentDay + ':').length);
+      const replay = firstRow ? await reload.mutateQuota('reserve', { ...payload(firstRow), clientKey: undefined }) : { duplicate: false };
+      const reloadUsage = await reload.mutateQuota('usage', { dayKey: 'claude:' + currentDay });
+      check('v60.99 a reloaded object reads the per-key rows: a replayed id is a duplicate and the month total holds', replay.duplicate === true && reloadUsage.monthlyReservedMicroUsd === charge * 3, { replay, reloadUsage });
+      // Migration: the pre-v60.99 single value is read, kept until the first write, then moved and deleted in one transaction.
+      const legacyLedger = { schemaVersion: 2, months: { [currentMonth]: 4321000 }, legacyUnknownMonths: {}, days: { ['claude:' + currentDay]: 7 }, clients: {}, clientSpend: {}, retryWaivers: {},
+        reservations: { ['claude:' + currentDay + ':client:legacy-row-1']: { createdAt: Date.now(), dayKey: 'claude:' + currentDay, monthKey: currentMonth, reservationMicroUsd: 1000, started: true } } };
+      const migrating = harness(legacyLedger);
+      const readOnly = await migrating.durable.mutateQuota('usage', { dayKey: 'claude:' + currentDay });
+      const stillLegacy = migrating.rows.has('quota-state') && !migrating.rows.has('quota-counters');
+      const migratedResponse = await worker.fetch(req(body, { headers: ip('198.51.100.125') }), migrating.env); await migratedResponse.arrayBuffer();
+      const migratedReplay = await migrating.durable.mutateQuota('reserve', payload('client:legacy-row-1'));
+      check('v60.99 a deploy keeps the existing single-value ledger: read as is, then moved to per-key rows by the first write without losing the month',
+        readOnly.monthlyReservedMicroUsd === 4321000 && readOnly.requestCount === 7 && stillLegacy && migratedResponse.status === 200
+        && JSON.stringify(migrating.rows.get('quota-state')) === JSON.stringify(legacyLedger) && migrating.rows.has('quota-counters') && migrating.rows.has('quota-row:claude:' + currentDay + ':client:legacy-row-1')
+        && migrating.saved().months[currentMonth] === 4321000 + charge && migrating.saved().days['claude:' + currentDay] === 8 && migratedReplay.duplicate === true, { readOnly, rows: [...migrating.rows.keys()] });
+      // The moved single value is kept unchanged as a rollback target for 7 days, then the first write deletes it.
+      const realClock = Date.now; let retired;
+      try { Date.now = () => realClock() + 8 * 24 * 60 * 60 * 1000; await migrating.durable.mutateQuota('reserve', payload('after-a-week')); retired = !migrating.rows.has('quota-state') && migrating.rows.get('quota-counters').legacyKeptUntil === undefined; }
+      finally { Date.now = realClock; }
+      check('v60.99 the old single value stays as a rollback target for 7 days and is deleted by the first write after that', retired === true);
+      // A write is one transaction. Moving a 300-row legacy ledger takes several put calls (128 keys each); a failure on the
+      // second leaves storage exactly as before (the legacy value, no half-written rows) and drops the memory copy.
+      const manyRows = {};
+      for (let i = 0; i < 300; i += 1) manyRows['claude:' + currentDay + ':client:many-' + i] = { createdAt: Date.now(), dayKey: 'claude:' + currentDay, monthKey: currentMonth, reservationMicroUsd: 10, started: true };
+      const atomic = harness({ schemaVersion: 2, months: { [currentMonth]: 3000 }, legacyUnknownMonths: {}, days: { ['claude:' + currentDay]: 3 }, reservations: manyRows });
+      const beforeFail = JSON.stringify([...atomic.rows]);
+      const realPut = atomic.state.storage.put; let putCalls = 0;
+      atomic.state.storage.put = async (...args) => { putCalls += 1; if (putCalls === 1) return realPut(...args); throw new Error('fixture storage failure'); };
+      let atomicThrew = false; try { await atomic.durable.mutateQuota('reserve', payload('atomic-two')); } catch { atomicThrew = true; }
+      check('v60.99 a ledger write is one transaction: a failure part-way leaves storage unchanged', atomicThrew && putCalls === 2 && JSON.stringify([...atomic.rows]) === beforeFail && atomic.durable.loaded === false, { putCalls, atomicThrew });
+      atomic.state.storage.put = realPut;
+      const afterRetry = await atomic.durable.mutateQuota('reserve', payload('atomic-three'));
+      check('v60.99 after a failed write the next call re-reads storage and moves the ledger whole', afterRetry.reserved === true && atomic.rows.has('quota-counters')
+        && [...atomic.rows.keys()].filter((name) => name.startsWith('quota-row:')).length === 301 && atomic.saved().months[currentMonth] === 4000, afterRetry);
+      // Ids are bounded: a supplied key over 128 characters becomes a fresh attempt id, so a row key stays short.
+      const longId = 'L'.repeat(150), longFixture = harness();
+      const longResponse = await worker.fetch(req(body, { headers: ip('198.51.100.126', { 'X-AIO-Idempotency-Key': longId }) }), longFixture.env); await longResponse.arrayBuffer();
+      const longRows = [...longFixture.rows.keys()].filter((name) => name.startsWith('quota-row:'));
+      check('v60.99 a request id over 128 characters never becomes a ledger key', longResponse.status === 200 && longRows.length === 1 && !longRows[0].includes(longId) && longRows.every((name) => name.length <= 'quota-row:claude:2026-12-10:client:'.length + 128), longRows);
+    }
+    {
+      // /health: a request without an allowed Origin never makes a per-connection Durable Object call.
+      const counting = harness(); const realNamespace = counting.env.AIO_QUOTA_DO; let statusCalls = 0;
+      counting.env.AIO_QUOTA_DO = { jurisdiction(value) { const ns = realNamespace.jurisdiction(value); return { getByName(name) { const stub = ns.getByName(name); return { fetch(url, init) { if (String(url).endsWith('/status')) statusCalls += 1; return stub.fetch(url, init); } }; } }; } };
+      for (let i = 0; i < 6; i += 1) { const response = await worker.fetch(req(undefined, { origin: '', path: '/health', method: 'GET', headers: ip('192.0.2.' + (10 + i)) }), counting.env); await response.arrayBuffer(); }
+      const originless = statusCalls;
+      for (let i = 0; i < 2; i += 1) { const response = await worker.fetch(req(undefined, { path: '/health', method: 'GET', headers: ip('192.0.2.' + (40 + i)) }), counting.env); await response.arrayBuffer(); }
+      check('v60.99 /health without an allowed Origin shares one memoized coarse lookup; only allowed-Origin callers get their own',
+        originless <= 1 && statusCalls - originless === 2, { originless, withOrigin: statusCalls - originless });
+      // The last real provider answer's class reaches /health, so a revoked key or an empty balance shows without a paid probe.
+      for (const [label, response, want] of [
+        ['revoked key', () => Response.json({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }, { status: 401 }), 'auth-failed'],
+        ['empty balance', () => Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }, { status: 400 }), 'credit'],
+        ['provider rate limit', () => Response.json({ type: 'error', error: { type: 'rate_limit_error', message: 'rate' } }, { status: 429, headers: { 'retry-after': '7' } }), 'rate'],
+        ['a good answer', () => Response.json(usageResponse()), 'ok']]) {
+        const watched = harness(); upstream = async () => response();
+        const sent = await worker.fetch(req(body, { headers: ip('192.0.2.60') }), watched.env); await sent.arrayBuffer();
+        const seen = await (await worker.fetch(req(undefined, { origin: '', path: '/health', method: 'GET' }), watched.env)).json();
+        check('v60.99 /health reports the last upstream outcome class after ' + label, seen.ai.upstream?.lastOutcome === want && !Number.isNaN(Date.parse(seen.ai.upstream.lastCallAt))
+          && !/x-api-key|credit balance|fake-not-a-live-key/.test(JSON.stringify(seen)), seen.ai.upstream);
+      }
+      // The provider's Retry-After passes through the Worker, and the Actions client waits that long before its one retry.
+      const throttled = harness(); upstream = async () => Response.json({ type: 'error', error: { type: 'rate_limit_error', message: 'Number of requests has exceeded your rate limit' } }, { status: 429, headers: { 'retry-after': '7' } });
+      const throttledResponse = await worker.fetch(req(body, { origin: '', headers: ip('192.0.2.202', { 'X-AIO-Automation-Token': TOKEN }) }), throttled.env), throttledJson = await throttledResponse.json();
+      const code = sharedAiErrorCode(throttledJson), wait = sharedAiRetryWaitMs(throttledResponse.status, code, throttledResponse.headers.get('retry-after'));
+      check('v60.99 a provider 429 keeps its Retry-After through the Worker and the Actions client backs off that long', throttledResponse.status === 429 && throttledResponse.headers.get('Retry-After') === '7' && code === 'provider-rate-limit' && wait === 7000, { code, wait, retryAfter: throttledResponse.headers.get('Retry-After') });
+      upstream = async () => Response.json(usageResponse());
+      // The kill switch is a secret now; a value saved with a trailing newline still stops AI.
+      const killed = harness(undefined, { AI_KILL_SWITCH: '1\n' }), killedBefore = upstreamCalls;
+      const killedResponse = await worker.fetch(req(body, { headers: ip('192.0.2.70') }), killed.env);
+      check('v60.99 AI_KILL_SWITCH saved as a secret with a trailing newline still stops /ai', killedResponse.status === 503 && upstreamCalls === killedBefore);
+    }
   } finally { globalThis.fetch = originalFetch; }
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; } else console.log(`PASS: shared Claude Worker (${checks} assertions; no live API requests)`);
 }

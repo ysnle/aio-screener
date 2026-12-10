@@ -9,6 +9,7 @@
 // only picks and lays out. Loaded by home-regime.js after first paint, never at boot.
 import { readMarketOpening, readMarketStory } from './market-story.js';
 import { el } from './dom.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 import { rotationChips } from './rotation-block.js';
 import { paintReboundStages } from './rebound-track.js';
 import { koreaIndexParts } from './home-regime.js';
@@ -174,9 +175,10 @@ function whyRow(doc, row) {
     if (row.view) name.dataset.view = row.view;
     name.title = row.sym ? `${row.label}(${row.sym}) 종목 화면` : `${row.label} 자산군 화면`;
   }
-  const news = row.cause?.link ? el(doc, 'a', '보도', 'home-why__news') : null;
+  const newsHref = safeExternalHref(row.cause?.link);
+  const news = newsHref ? el(doc, 'a', '보도', 'home-why__news') : null;
   if (news) {
-    news.href = row.cause.link;
+    news.href = newsHref;
     news.target = '_blank';
     news.rel = 'noopener noreferrer';
     news.title = row.cause.title;

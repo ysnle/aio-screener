@@ -49,6 +49,13 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Produce on code that passed push CI
+        # 2026-12-10: red code neither ships nor produces (scripts/use-certified-code.mjs; see refresh-data.yml).
+        id: producer-code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/use-certified-code.mjs --github-output
+
       - name: Mark the run start for the freshness ledger (v59.70)
         # Files this run writes are newer than this mark; the ledger tells them from the checked-out copies by mtime.
         run: sleep 1 && echo "AIO_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >> "$GITHUB_ENV"
@@ -190,20 +197,33 @@ jobs:
       # produced by refresh-data; running its web-research/data-cycle gates
       # here made a valid screener refresh fail on an unrelated stale lane.
       - name: Validate screener-owned reconciliation artifacts
+        env:
+          # 2026-12-10 (publish guard): only a gate declared publishGuard refuses this commit (scripts/lib/qa-live-data.mjs);
+          # the other failing checks are listed here and named by the next step.
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
         run: |
+          set -euo pipefail
+          held() { node "scripts/$1" || echo "{\"id\":\"$2\",\"cause\":\"$1 failed; see the step log\"}" >> "$AIO_QA_HELD_CHECKS_FILE"; }
           node scripts/build-reconciliation-status.mjs
           node scripts/build-operations-status.mjs
           node scripts/ci-reconciliation-contract-check.mjs
-          node scripts/ci-source-registry-contract-check.mjs
-           node scripts/ci-professional-data-gap-check.mjs
-          node scripts/ci-static-data-contract-check.mjs
-          node scripts/ci-operations-status-check.mjs
+          held ci-source-registry-contract-check.mjs source-registry
+          held ci-professional-data-gap-check.mjs professional-gap
+          held ci-static-data-contract-check.mjs static-data
+          held ci-operations-status-check.mjs operations-status
           # v60.14: the groups ci.yml runs on a refresh-screener commit (preflight, core; the data group
           # judges other lanes' freshness and stays with refresh-data). 11/12: a screener commit passed the list above and
           # failed CI's data-pipeline gate, which stopped Pages for 14.7 h.
           npm ci --no-audit --no-fund --ignore-scripts
           AIO_QA_CACHE_DIR="$RUNNER_TEMP/aio-qa" node scripts/qa-runner.mjs data-commit --origin refresh-screener --except data --no-cache
           node scripts/verify-refresh-candidate.mjs --record "$RUNNER_TEMP/aio-refresh-screener-candidate.json"
+
+      - name: Report the checks held back from blocking (never blocks the commit)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
+        run: node scripts/report-held-checks.mjs
 
       - name: Fail-closed promotion candidate gate before push
         # Screener/SEC artifacts are validated before the bot commit. The
@@ -251,6 +271,12 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Produce on code that passed push CI
+        # 2026-12-10: red code neither ships nor produces (scripts/use-certified-code.mjs; see refresh-data.yml).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/use-certified-code.mjs --github-output
+
       - name: Decide whether the extended shard is due
         id: due
         env:
@@ -292,7 +318,9 @@ jobs:
           set -euo pipefail
           node scripts/validate-screener-extended.mjs public-data/screener-extended.json
           node scripts/ci-screener-extended-contract-check.mjs
-          node scripts/ci-artifact-size-headroom-check.mjs
+          # Only this lane's own budgets: another lane's file (history.json, masters) growing must not stop the shard.
+          node scripts/ci-artifact-size-headroom-check.mjs --only screener-extended
+          node scripts/ci-artifact-size-headroom-check.mjs --only sec-fundamentals-extended
 
       - name: Commit only extended screener artifacts
         if: steps.due.outputs.due == 'true'

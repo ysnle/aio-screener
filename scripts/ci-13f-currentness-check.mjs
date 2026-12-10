@@ -36,7 +36,12 @@ if (selected.latestSubmission.form !== '13F-NT') fail('latest notice must outran
 if (selected.latestHoldings.form !== '13F-HR/A') fail('latest holdings amendment must be retained');
 if (selected.priorHoldings.periodOfReport !== '2025-09-30') fail('prior holdings must use the adjacent older report period');
 if (selected.latestPeriodSubmissions.length !== 3 || selected.priorPeriodSubmissions.length !== 1) fail('same-period original/amendment/notice groups are incomplete');
-if (!is13FFilingSeason('2026-02-14') || is13FFilingSeason('2026-02-15') || !is13FFilingSeason('2026-11-14')) fail('45-day quarterly 13F filing window is inconsistent');
+if (!is13FFilingSeason('2026-02-14') || is13FFilingSeason('2026-02-18') || !is13FFilingSeason('2026-11-14')) fail('45-day quarterly 13F filing window is inconsistent');
+// A deadline on a weekend/holiday rolls to the next business day (SEC Rule 0-3): the Monday imports after a Saturday or
+// Sunday deadline stay in season (2027-02-15 Presidents' Day rolls the Q4 deadline to 02-16; 05-15 and 08-14 are Saturdays).
+for (const [day, inSeason] of [['2026-02-17', true], ['2027-02-15', true], ['2027-02-16', true], ['2027-02-17', false], ['2027-05-17', true], ['2027-05-18', false], ['2027-08-16', true], ['2027-08-17', false], ['2027-11-15', true], ['2027-11-16', false]]) {
+  if (is13FFilingSeason(day) !== inSeason) fail(`13F season must run through the rolled business-day deadline: ${day} expected ${inSeason}`);
+}
 
 const restatementCover = '<table summary="Amendment Information"><tr><td class="FormText">Check here if Amendment</td><td class="CheckBox"><span class="FormData">X</span></td><td class="FormText">Amendment Number:</td><td>1</td></tr><tr><td>This Amendment</td><td class="CheckBox"><span>X</span></td><td class="FormText">is a restatement.</td></tr><tr><td></td><td class="CheckBox"></td><td class="FormText">adds new holdings entries.</td></tr></table>';
 const newHoldingsCover = '<table summary="Amendment Information"><tr><td class="FormText">Check here if Amendment</td><td class="CheckBox"><span>X</span></td><td class="FormText">Amendment Number:</td><td>2</td></tr><tr><td>This Amendment</td><td class="CheckBox"></td><td class="FormText">is a restatement.</td></tr><tr><td></td><td class="CheckBox"><span class="FormData">X</span></td><td class="FormText">adds new holdings entries.</td></tr></table>';

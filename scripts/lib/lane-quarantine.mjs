@@ -31,6 +31,17 @@ export const DEGRADABLE_LANES = Object.freeze({
     metaKeys: () => false,
     notice: '값은 게시하되 신선도 표시를 확인하지 못했습니다',
   }),
+  // 2026-12-10: reference values beside the market data — official release and meeting schedules, the policy rate,
+  // surveys, the sentiment index, the earnings calendar status, the Telegram digest's own counts. A failed check on one
+  // of them refused every refresh for 6 hours on 12/10 (a policy-rate source label) while quotes and history were valid.
+  // They live in several files and carry their own dates, so the lane is flagged, not restored.
+  reference: Object.freeze({
+    label: '참고 값',
+    remedy: 'flag',
+    keys: Object.freeze([]),
+    metaKeys: () => false,
+    notice: '일정·정책금리·설문 같은 참고 값 일부를 확인하지 못했습니다',
+  }),
 });
 
 const LANE_IDS = new Set(Object.keys(DEGRADABLE_LANES));

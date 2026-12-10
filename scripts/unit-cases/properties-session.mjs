@@ -67,12 +67,16 @@ const day = (market, date) => {
 };
 
 // Oracle: every open session of the registered years with its open/close instants, in order.
+// The oracle spans every registered year of either exchange (NYSE registers 2028 while KRX stops at 2027; a KRX day of
+// an unregistered year resolves unknown and is skipped), so adding a year never leaves the oracle short.
+const REGISTERED_YEARS = Object.values(MARKET_CALENDAR_REGISTRY).flatMap((years) => Object.keys(years).map(Number));
+const ORACLE_FIRST = `${Math.min(...REGISTERED_YEARS)}-01-01`, ORACLE_LAST = `${Math.max(...REGISTERED_YEARS)}-12-31`;
 const SESSIONS = {};
 const INDEX = {};
 for (const market of ['US', 'KR']) {
   SESSIONS[market] = [];
   INDEX[market] = new Map();
-  for (let date = '2025-01-01'; date <= '2027-12-31'; date = addDays(date, 1)) {
+  for (let date = ORACLE_FIRST; date <= ORACLE_LAST; date = addDays(date, 1)) {
     const s = day(market, date);
     if (s.status !== 'open') continue;
     INDEX[market].set(date, SESSIONS[market].length);
@@ -100,7 +104,7 @@ const oracleCount = (market, from, to) => {
 // one minute either side, the KRX 30-minute confirmation, US pre/after edges, midnight UTC/KST/ET, the DST hour).
 function sweepInstants() {
   const out = new Set();
-  for (let date = '2025-01-01'; date <= '2027-12-31'; date = addDays(date, 1)) {
+  for (let date = ORACLE_FIRST; date <= ORACLE_LAST; date = addDays(date, 1)) {
     for (const utc of [0, 360, 420, 720, 1439]) out.add(Date.parse(`${date}T00:00:00Z`) + utc * MIN);
     for (const market of ['US', 'KR']) {
       const s = day(market, date);
@@ -298,9 +302,11 @@ export default async function run({ fail }) {
   results.push(exhaust('half day is a session closing early', shortDays, halfDayProp(realBoth)));
 
   // 5. the registered range edge: an instant whose market date lies outside the registered years fails closed (null),
-  // even when the last registered session is one day back (2027-12-31 KRX is a holiday; 2028-01-01 is unregistered).
+  // even when the last registered session is one day back (2027-12-31 KRX is a holiday; KRX 2028 and NYSE 2029 are unregistered).
   const edgeInstants = [];
   for (let ms = Date.parse('2027-12-30T00:00:00Z'); ms < Date.parse('2028-01-05T00:00:00Z'); ms += 37 * MIN) edgeInstants.push(ms);
+  // NYSE registers 2028, so its edge is the 2028 -> 2029 turn.
+  for (let ms = Date.parse('2028-12-28T00:00:00Z'); ms < Date.parse('2029-01-04T00:00:00Z'); ms += 37 * MIN) edgeInstants.push(ms);
   for (let ms = Date.parse('2024-12-28T00:00:00Z'); ms < Date.parse('2025-01-03T12:00:00Z'); ms += 37 * MIN) edgeInstants.push(ms);
   results.push(exhaust('outside the registered years the latest session is null', edgeInstants, (ms) => {
     for (const market of ['US', 'KR']) {
@@ -309,7 +315,7 @@ export default async function run({ fail }) {
       if (got !== want) return `${market} ${new Date(ms).toISOString()}: ${got} vs ${want}`;
       if (!registered(market, local(market, ms).date) && got !== null) return `${market} named ${got} from an unregistered day`;
     }
-    return resolveMarketCalendarSession({ market: 'US', date: '2028-01-03' }).status === 'unknown' || '2028 resolved';
+    return (resolveMarketCalendarSession({ market: 'US', date: '2029-01-03' }).status === 'unknown' && resolveMarketCalendarSession({ market: 'KR', date: '2028-01-03' }).status === 'unknown') || 'an unregistered year resolved';
   }));
 
   // 6. session counting: the ordinal fast path equals the day-by-day walk and the oracle, adds up over a split point,

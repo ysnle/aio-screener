@@ -60,6 +60,66 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P2972 - v60.99 - 수동 일정이 2026년 말에 끝나고 생산자가 형식 변화를 빈 결과로 읽음 (2026-12-10)
+
+- symptom/reproduction: 수동 일정표가 2026-12에서 끝나 2027년 CPI·고용·PCE·소매판매 날짜가 없었고 FOMC 수동 항목은 12/9 결정 뒤에도 10/28 값이었다. 2027년 마지막 FOMC가 12/08로 적혀 있었다. DART 목록이나 네이버 지수 표의 형식이 바뀌면 생산자는 자료 없음으로 처리했다.
+- root_cause: FRED 발표 일정은 그해 말까지만 제공되는데 수동 표가 그 뒤를 받치지 않았고, FOMC 이벤트 등록부는 생산자가 만든 결정을 읽지 않았다. 한국은행 확인은 금리 변경이 있어야 성립해 동결이면 유예가 만료됐다. 스크레이핑 파서는 표식이 없을 때와 행이 없을 때를 구분하지 않았고 HTTP 재시도는 Retry-After를 무시했다.
+- fix: 2027년 일정을 각 기관 페이지에서 채우고 FOMC 마지막 회의를 11/17로 고쳤다. 생산된 Fed 결정이 수동 항목보다 새로우면 등록부를 대체한다. 한국은행은 회의 뒤 금리표를 읽은 것으로 동결도 확인한다. NYSE 2028년 달력을 추가했다. 수능일 KRX 종가 시각, 13F 마감 영업일 이월을 고쳤다. DART·Fed·네이버·BEA 파서는 형식 변화를 shape-changed로 기록하고, 재시도는 Retry-After를 따르며, 이벤트 브리프는 push 전에 게시본 검사를 돌리고 현재 FOMC 브리프를 지우지 않는다. history.json과 data.json에 크기 예산을 두었다.
+- violated_rule: P1736 수동 참조 기한
+- prevention: 수동 참조 기한 검사가 2025-2031년을 5일 간격으로 돌며 달력 공백을 보고하고, 파이프라인 의미 검사와 이벤트 브리프 검사가 형식 변화·Retry-After·브리프 보존 사례를 재생한다.
+- verification/residual: ci-manual-reference-expiry-check, ci-data-refresh-audit, ci-market-session-contract-check, ci-13f-currentness-check, ci-event-briefs-check, ci-pipeline-semantics-check, ci-day-cause-check, ci-artifact-size-headroom-check. 한국은행 2027년 일정과 KRX 2028년 휴장일은 미공표라 비워 두었고, 2027년 일정 행은 기관 페이지 재대조 없이 에이전트 확인값이다.
+- files: js/aio-core.js, scripts/lib/official-calendars.mjs, scripts/ci-data-refresh-audit.mjs, src/domain/market/session/market-calendar.js, src/domain/screener/price-factors.js, scripts/lib/13f-discovery.mjs, scripts/fetch-event-briefs.mjs, scripts/producer/kr-exchange.mjs, scripts/build-market-temperature.mjs, scripts/lib/http-fetch.mjs, scripts/lib/producer-http.mjs, scripts/lib/macro-sources.mjs, scripts/lib/data-publish-sets.mjs, scripts/lib/published-completeness.mjs, scripts/ci-artifact-size-headroom-check.mjs
+
+## P2971 - v60.99 - 배포 뒤 오래된 탭이 깨지고 데이터 정지가 화면에 보이지 않음 (2026-12-10)
+
+- symptom/reproduction: 새 배포 뒤 열려 있던 탭에서 지연 로드 화면이 열리지 않았고 같은 죽은 주소를 세 번 다시 불렀다. 서비스 워커 교체는 알림 없이 80ms 뒤 새로고침해 진행 중인 대화를 끊었다. 12/10 데이터가 약 8시간 멈춘 동안 화면은 배지 색만 바뀌었다.
+- root_cause: 배포판 확인은 운영자 저장소 설정이 있을 때만 돌았고 지연 로드 실패는 배포 교체와 일시 오류를 구분하지 않았다. 서비스 워커는 캐시를 TTL 1배에 지워 오프라인 4배 창을 무력화했고 history.json을 분 단위 쿼리마다 따로 저장했으며 청크 캐시를 한도 초과 시 통째로 지웠다. 지연 알림은 실시간 시세가 들어오면 숨겨졌다. 실패한 갱신은 간격을 늘리지 않았고 프록시 캐시에는 총량 한도가 없었다.
+- fix: src/app/deploy-revision.js가 deployment.json으로 배포판을 읽어 버전이나 코드 파일 집합이 다르면 새 버전 알림 하나를 띄우고, 지연 로드 실패가 배포 교체면 재시도 없이 새로고침을 안내한다. 서비스 워커 교체는 자동 새로고침 대신 같은 확인을 부른다. 서비스 워커는 읽기와 삭제가 같은 나이 한도를 쓰고 핵심 자료를 경로로 저장하며 현재 빌드 청크만 남긴다. 게시 데이터가 감시 기준과 같은 150분을 넘기면 홈 알림과 배지가 시각과 함께 갱신 중단을 말한다. 실패한 갱신은 8배까지 간격을 늘리고 프록시 캐시는 총량과 개수 한도를 둔다. 데이터가 준 링크는 모두 safeExternalHref를 거친다.
+- violated_rule: AG-DOM-WRITER, P1045
+- prevention: 단위 검사가 같은 빌드에서는 알림이 없고 죽은 청크는 한 번만 부르는지, 200분 지난 데이터에 알림과 배지가 뜨는지 확인하고, 스케줄러 모델 검사에 실패 이벤트와 백오프 불변식을 더했다.
+- verification/residual: ci-esm-core-unit-check, ci-service-worker-cache-policy-check, ci-sa-03-sw-controller-fixture, ci-proxy-continuity-check, ci-refresh-scheduler-model-check, ci-knowledge-corpus-check. 라이브 deployment.json 형식(파일 412개)과 대조했다. 실제 배포 전환은 push 뒤 확인 대상이다.
+- files: src/app/deploy-revision.js, src/app/router.js, sw.js, js/aio-data.js, js/aio-ui.js, src/ui/components/data-status-surface.js, src/ui/components/home-status-surface.js, src/app/refresh-scheduler.js, src/data/providers/proxy-transport.js
+
+## P2970 - v60.99 - 공유 AI 지출에 하루 상한이 없고 원장이 값 하나에 담김 (2026-12-10)
+
+- symptom/reproduction: target 모드에서는 월 목표를 넘어도 요청이 계속 나갔고, 도구 단계 연속 요청은 일일 횟수에서 면제돼 한 연결이 하루 지출을 제한 없이 늘릴 수 있었다. Actions 자동 요청과 브라우저 요청이 같은 일일 횟수를 나눠 써 한쪽이 다른 쪽을 멈출 수 있었다.
+- root_cause: 일일 한도는 요청 횟수뿐이었고 금액 기준이 없었다. 연속 요청 면제에 원 요청 확인과 개수 제한이 없었다. 원장은 Durable Object 값 하나를 매 예약마다 통째로 다시 썼다. Worker는 upstream의 Retry-After를 버렸고 /health는 Origin 없는 호출마다 연결별 조회를 했다.
+- fix: 하루 금액 상한(브라우저 20달러, 연결당 10달러, 자동 10달러)을 target 모드에도 적용한다. 연속 요청 면제는 같은 연결의 원 요청이 있을 때 시도당 4개까지다. 자동 요청은 전용 일일 버킷을 쓴다. 원장은 작은 카운터 값과 예약별 키로 나누고 한 트랜잭션으로 쓰며 옛 값은 7일 동안 남긴다. Retry-After를 전달하고 /health는 공통 답을 메모한다. rss2json 중계를 닫고 rsshub는 등록된 텔레그램 채널 경로만 허용한다. 일일 횟수 상한은 600과 연결당 300으로 다시 정했다.
+- violated_rule: P1353 금액 원장
+- prevention: Worker 계약 테스트가 하루 상한, 연속 요청 계산, 버킷 분리, 저장 구조 이관과 트랜잭션 원자성을 옛 코드로는 실패하는 사례로 재생하고, 원장 모델 검사에 예약 행 저장 누락 변형을 더했다.
+- verification/residual: node worker/ai-contract.test.mjs(339 assertions), ci-worker-proxy-check, ci-ai-ledger-model-check, ci-proxy-continuity-check, ci-cloudflare-deployment-contract-check. Worker 배포와 실제 지출 확인은 소유자 승인 뒤 대상이다.
+- files: cloudflare-worker-proxy.js, worker/ai-budget.mjs, worker/wrangler.proxy.toml, worker/ai-contract.test.mjs, scripts/ci-ai-ledger-model-check.mjs, scripts/ci-worker-proxy-check.mjs, worker/README.md
+
+## P2969 - v60.99 - 디스패치 토큰 만료와 Worker 정지가 조용히 지나감 (2026-12-10)
+
+- symptom/reproduction: 데이터 플레인 Worker의 디스패치 토큰이 2027-01-09에 만료되면 모든 생산 workflow가 멈추지만 감시는 경고만 냈다. 12/10 09:50 실행이 수렴 job으로 33분 50초 걸려 10:20 슬롯이 빠졌고, 종목 하나의 시세 실패가 16개 전체 스냅샷 게시를 막았다.
+- root_cause: 디스패치 영수증에 GitHub 응답의 HTTP 등급과 토큰 만료 시각이 없었고, 감시는 디스패처 상태를 warning으로만 다뤘다. 슬롯 판정은 생산 job이 끝난 수렴 중 실행도 진행 중으로 봤다. 빠른 시세는 전부 아니면 게시하지 않았고 /health는 호출마다 KV 4개를 읽으며 요청 제한이 없었다.
+- fix: 영수증에 httpClass, lastAcceptedAt, tokenExpiresAt을 싣고 dispatchAlertVerdict가 토큰 거부, 65분 무수락, 만료 21일 전을 감시 오류로 올린다. 배포 workflow는 토큰이 거부되면 다시 게시한다. 생산 job이 끝난 실행은 다음 슬롯을 막지 않는다. 빠른 시세는 16개 중 12개 이상 응답하면 나머지를 직전 값으로 채워 게시하고 자기 관측 시각으로 등급을 다시 매긴다. /health는 15초 메모와 IP당 분당 120회 제한을 둔다. 주간 점검은 수집기 하나가 실패해도 이슈를 남긴다.
+- violated_rule: P1578 디스패처 관측
+- prevention: 데이터 플레인 계약 검사가 수렴 중 슬롯, 일부 실패 게시, 요청 제한, 토큰 등급 판정을 옛 Worker로는 실패하는 사례로 재생한다.
+- verification/residual: ci-data-plane-contract-check, ci-cloudflare-deployment-contract-check, ci-operations-weekly-review-check, ci-operator-secrets-contract-check. Worker 배포와 배포 뒤 /health 확인은 소유자 승인 뒤 대상이다.
+- files: worker/data-plane.js, worker/wrangler.example.toml, scripts/ci-external-pipeline-check.mjs, .github/workflows/deploy-data-plane.yml, .github/workflows/operations-weekly-review.yml, scripts/build-operations-weekly-review.mjs, scripts/lib/operations-weekly-review.mjs, _context/OPERATOR-RUNBOOK.md
+
+## P2968 - v60.99 - 항상 빨간 감시와 덮이는 push CI 경보 (2026-12-10)
+
+- symptom/reproduction: 데이터 감시는 AAII 설문 같은 참고 행 하나로 계속 실패했고, 감시 이슈 #4는 댓글 242개가 쌓였다. 12/09 v60.95 push CI 실패는 18.5시간 동안 경보가 없었다.
+- root_cause: 감시가 사람이 기록할 참고 값과 파이프라인 정지를 한 판정으로 묶었다. 경보는 workflow별 최신 실행 하나만 봐서 20분마다 도는 데이터 CI가 push CI 실패를 덮었고, 실패와 복구마다 같은 이슈를 다시 열고 댓글을 달았다. 감시나 갱신이 아예 돌지 않는 경우를 보는 장치가 없었다.
+- fix: 경보 로직을 scripts/operations-alert/reconcile.mjs로 옮겼다. CI는 push와 dispatch를 다른 키로 보고, 닫힌 이슈는 다시 열지 않으며 상태가 바뀔 때만 댓글을 단다. PIPELINE-DOWN 이슈는 감시 2회 연속 실패, 감시 180분 중단, 갱신 성공 180분 부재에 열리고 저장소 소유자에게 배정된다. 참고 값과 수동 표 기한은 배정 없는 정기 관리 이슈 하나로 모은다. 감시가 다시 돌리는 데이터 게이트는 발행 가드만 판정을 빨갛게 만든다. 브라우저 감시의 고정 데이터 재고정은 감시 성공과 분리했다.
+- violated_rule: P1598 경보 계약
+- prevention: workspace 계약 검사가 옛 인라인 스크립트로는 실패하는 경보 사례(dispatch 뒤의 push 실패, 닫힌 이슈 재사용, 감시 판정 분리)를 재생한다.
+- verification/residual: ci-workspace-contract-check, ci-pipeline-semantics-check, ci-operations-slo-window-check, ci-browser-data-fixture-check, ci-rendered-copy-lint-check, ci-qa-runner-behavior-check. 실제 이슈 생성과 배정 메일은 push 뒤 확인 대상이다.
+- files: scripts/operations-alert/reconcile.mjs, scripts/operations-alert/upkeep.mjs, .github/workflows/operations-alert.yml, .github/workflows/data-watchdog.yml, .github/workflows/watchdog-browser.yml, scripts/build-operations-slo-window.mjs, scripts/ci-rendered-copy-lint-check.mjs
+
+## P2967 - v60.99 - 참고 검사 하나와 통과 못한 코드가 시세 발행 전체를 멈춤 (2026-12-10)
+
+- symptom/reproduction: 12/04 03:52-05:46Z와 12/09-12/10 약 8시간 동안 refresh-data 데이터 커밋이 모두 거부되거나 데이터 CI에서 실패해 라이브 데이터가 멈췄다. 12/10에는 한국은행 수동 일정 유예 만료 하나가 시세 발행을 막았고, 빨간 push CI 뒤에는 새 코드가 만든 자료를 옛 코드의 게이트가 거부했다.
+- root_cause: 데이터 실행의 데이터 게이트 55개가 모두 발행을 막았고, 그중 다수는 일정·문장·운영 상태처럼 시세와 무관한 검사였다. 생산 workflow는 main HEAD 코드를 그대로 실행했지만 데이터 CI와 Pages는 마지막으로 통과한 코드에 데이터를 얹어 검증해 생산 코드와 판정 코드가 달랐다. Telegram 수집 실패도 커밋 조건에 묶여 있었다.
+- fix: 데이터 게이트마다 publishGuard를 선언하고 데이터 실행과 감시 재실행에서는 가드 11개만 막는다. 나머지 실패는 ADVISORY로 보고되고 보류 목록을 거쳐 이슈 하나로 올라간다. 의미 검사의 참고 값 18개는 reference 차선으로 표시만 한다. 생산 workflow는 첫 단계에서 최신 push CI가 실패로 끝났으면 작업 트리 코드를 마지막 통과 코드로 바꾼다. Telegram 수집이 실패하면 직전 게시본을 유지하고 나머지를 커밋한다.
+- violated_rule: QA-PIPELINE-ARCHITECTURE Data Refresh Boundary
+- prevention: 계약 검사가 모든 데이터 게이트의 publishGuard 선언과 핵심 가드 7개 유지를 요구하고, 발행 경로 검사가 세 생산 job의 인증 코드 단계 위치를 요구한다.
+- verification/residual: ci-qa-runner-behavior-check(가드 아닌 실패는 데이터 실행·감시에서 exit 0과 보류 목록, 가드 실패는 exit 1), ci-publish-data-commit-check(임시 저장소에서 통과 코드로 교체 후 후보와 커밋이 데이터만 담음), ci-qa-pipeline-contract-check, ci-data-pipeline-contract-check. 실제 push CI 목록으로 12/10 06:30Z를 재현하면 65f817bab로 내려간다. 실제 Actions 실행은 push 뒤 확인 대상이다.
+- files: scripts/lib/qa-live-data.mjs, scripts/qa-runner.mjs, architecture/qa-pipeline.json, scripts/use-certified-code.mjs, scripts/report-held-checks.mjs, scripts/lib/lane-quarantine.mjs, scripts/ci-artifact-semantics-check.mjs, .github/workflows/refresh-data.yml, .github/workflows/refresh-screener.yml, .github/workflows/event-briefs.yml
+
 ## P2966 - v60.98 - 모바일 시황 첫 화면의 지표 중복이 Pages 배포를 막음 (2026-12-10)
 
 - symptom/reproduction: v60.97 main CI의 browser-screen-structure에서 market-news-timeline phone의 charsAbove가 기준 426에서 467로 늘어 브라우저 검증과 Pages 배포가 중단됐다.

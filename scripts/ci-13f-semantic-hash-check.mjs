@@ -55,13 +55,17 @@ function check(name, condition, details = '') {
 check('P1309/R654/QA-DATA-51 13f-filing-window-covers-quarter-end-through-day-45-only',
   is13FFilingSeason('2026-01-01')
   && is13FFilingSeason('2026-02-14')
-  && !is13FFilingSeason('2026-02-15')
+  // Day 45 on a weekend/holiday rolls to the next business day (SEC Rule 0-3): 2026-02-14 (Sat) -> Tue 02-17
+  // (02-16 Presidents' Day); 2026-11-14 (Sat) -> Mon 11-16.
+  && is13FFilingSeason('2026-02-15') && is13FFilingSeason('2026-02-17')
+  && !is13FFilingSeason('2026-02-18')
   && is13FFilingSeason('2026-05-15')
   && !is13FFilingSeason('2026-05-16')
   && is13FFilingSeason('2026-08-14')
   && !is13FFilingSeason('2026-08-15')
   && is13FFilingSeason('2026-11-14')
-  && !is13FFilingSeason('2026-11-15')
+  && is13FFilingSeason('2026-11-16')
+  && !is13FFilingSeason('2026-11-17')
   && !is13FFilingSeason('invalid-date'));
 
 const clockOnly = clone(base);

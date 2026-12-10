@@ -24,7 +24,7 @@ import { EVENT_WORDS } from '../../domain/market/day/company-events.js';
 import { earningsSummary, filledBrief } from '../../domain/briefing/earnings-summary.js';
 import { say } from '../../domain/shared/claim.js';
 import { metricFaceName } from '../../domain/content/display-names.js';
-import { safeUrl } from './move-news.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 import { headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 
 // The reports a page holds for a brief's gap line (earnings-summary.js reactionGap): the news store when the caller has it.
@@ -120,7 +120,7 @@ export function summaryNode(doc, summary, { resultShown = false, reactionShown =
     // `reactionShown` (종목 머리 already prints the reaction's number): the line keeps the verdict and the report only.
     const gap = el(doc, 'p', reactionShown ? '결과와 반대 방향의 반응입니다.' : (summary.parts.guidance?.text ? summary.gap.lead : summary.gap.said).text, 'event-brief__summary-line event-brief__gap');
     const hit = summary.gap.report;
-    const href = hit ? safeUrl(hit.kind === 'telegram' ? hit.row?.url : hit.row?.link || hit.row?.url) : '';
+    const href = hit ? safeExternalHref(hit.kind === 'telegram' ? hit.row?.url : hit.row?.link || hit.row?.url) : null;
     const root = doc?.defaultView || globalThis;
     // An untranslated headline is told as its event in Korean (the ledger's, else this report's); the original is the hover.
     const title = hit ? koreanFaceTitle(headlineText(root, hit), { day: root?.[MARKET_DAY.key] || null, item: hit.row, issuers: [summary.symbol], fallback: `${summary.name} ${EVENT_WORDS.results}` }) : '';
@@ -201,28 +201,31 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   section('다음 확인', (brief.watch || []).map(watchItem));
   const source = el(doc, 'p', null, 'event-brief__source');
   source.append(doc.createTextNode(sources ? `${brief.kind === 'fomc' ? 'FOMC 금리 결정' : `${brief.nameKo} 실적`}: ` : '데이터 출처: '));
-  if (brief.source?.url) {
+  const sourceHref = safeExternalHref(brief.source?.url);
+  if (sourceHref) {
     const link = el(doc, 'a', brief.source.title || '원문', null);
-    link.href = brief.source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.href = sourceHref; link.target = '_blank'; link.rel = 'noopener noreferrer';
     source.append(link);
   } else source.append(doc.createTextNode(brief.source?.title || '원문'));
   reasons.forEach((point, i) => {
-    if (!/^https:\/\//.test(point.url || '')) return;
+    const href = safeExternalHref(point.url);
+    if (!href) return;
     const link = el(doc, 'a', `반응 이유 기사 ${i + 1}`, null);
-    link.href = point.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
     source.append(doc.createTextNode(' · '), link);
   });
   // v59.45 (pipeline review P21-EVIDENCE-01): a report-based call summary links its articles too, like the reasons.
   if (points?.basis === 'news-report' && points.points?.length) {
-    [...new Set(points.points.map((point) => point.url).filter((url) => /^https:\/\//.test(url || '')))].forEach((url, i) => {
+    [...new Set(points.points.map((point) => safeExternalHref(point.url)).filter(Boolean))].forEach((href, i) => {
       const link = el(doc, 'a', `${brief.kind === 'fomc' ? '기자회견' : '콜'} 보도 기사 ${i + 1}`, null);
-      link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
       source.append(doc.createTextNode(' · '), link);
     });
   }
-  if (points?.transcriptUrl && points.basis !== 'transcript') {
+  const transcriptHref = points?.basis !== 'transcript' ? safeExternalHref(points?.transcriptUrl) : null;
+  if (transcriptHref) {
     const link = el(doc, 'a', '연준 녹취록', null);
-    link.href = points.transcriptUrl; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.href = transcriptHref; link.target = '_blank'; link.rel = 'noopener noreferrer';
     source.append(doc.createTextNode(' · '), link);
   }
   const dropped = (brief.dropped || []).length + (points?.dropped || []).length;

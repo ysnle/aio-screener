@@ -322,8 +322,9 @@ export function listingCurrencyOf(sym, providerMeta = null) {
   return market === 'KR' ? 'KRW' : market === 'US' ? 'USD' : null;
 }
 
-// The fixed close plus its settle buffer is the regular day; on a US or KRX early close (market-calendar halfDays) the
-// bar is complete the same buffer after that day's own close — 13:00 on 11/27, not 16:15.
+// The fixed close plus its settle buffer is the regular day; on any day whose registered close moves (a US or KRX early
+// close in halfDays, or a KRX specialSessions day such as 수능 10:00-16:30) the bar is complete the same buffer after that
+// day's own close — 13:15 on 11/27, 16:45 KST on 2026-11-19, not the fixed 16:15 / 15:45.
 const minutesOf = (hhmm) => { const [h, m] = String(hhmm || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
 function closeMinutesOn(date, segment, rule) {
   const market = segment === 'kr' ? 'KR' : segment === 'us' ? 'US' : null;
@@ -331,7 +332,7 @@ function closeMinutesOn(date, segment, rule) {
   const session = resolveMarketCalendarSession({ market, date });
   const close = session.status === 'open' ? minutesOf(session.close) : null;
   const regular = minutesOf(MARKET_CALENDAR_ADAPTERS[market === 'KR' ? 'KRX' : 'NYSE'].regularClose);
-  return close != null && regular != null && close < regular ? rule.closeMinutes - (regular - close) : rule.closeMinutes;
+  return close != null && regular != null ? rule.closeMinutes + (close - regular) : rule.closeMinutes;
 }
 
 export function isSessionComplete(date, segment, nowMs = Date.now()) {

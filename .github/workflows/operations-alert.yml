@@ -1,209 +1,73 @@
 name: Operations failure escalation
 
-# One durable issue per monitored workflow. This turns repeated red runs into an owned,
-# deduplicated recovery loop without editing source, dispatching work, or deploying.
+# One durable issue per failure episode of each monitored workflow, plus one PIPELINE-DOWN issue for the site's data
+# pipeline. This turns repeated red runs into an owned, deduplicated recovery loop without editing source, dispatching
+# work, or deploying. The logic lives in scripts/operations-alert/reconcile.mjs (tested by ci-workspace-contract-check
+# and the pipeline-semantics fixtures); this file only wires events to it.
 on:
   workflow_run:
     workflows: ['CI', 'Deploy GitHub Pages', 'Data freshness watchdog','Refresh market data', 'Refresh screener and SEC fundamentals', 'Deploy AI proxy', 'Deploy fast data plane', 'Browser live-data watchdog', 'Event briefs (FOMC and market-mover earnings)', 'Annual exchange calendar review reminder']
     types: [completed]
+  # Backstop for the dead-man's switch when every monitored workflow has stopped (GitHub's cron is best-effort).
+  schedule:
+    - cron: '41 */2 * * *'
 
 permissions:
   actions: read
+  contents: read
   issues: write
-
-# This job mutates GitHub Issues (create/update/comment) and fires on every monitored
-# workflow_run completion. Without a group, two completions close together can start two
-# reconcile runs that race on the same marker issue. Serialize them; never cancel, because
-# the second run carries the newer conclusion.
-# v57.92 (audit W04): one global group kept a single pending slot — A running, B pending, C arriving cancelled B, and a
-# failure of another workflow in B was never reconciled. Each workflow owns its own marker issue, so the group is per
-# workflow: runs racing on the same issue still serialize, and other workflows no longer evict each other.
-concurrency:
-  # v59.78: the workflow's name, not the run name — refresh-data.yml's run-name ('Refresh market data · scheduler') split
-  # one workflow into several alert keys, so dispatched runs never closed the scheduled run's issue (#5 stayed open).
-  group: aio-operations-alert-${{ github.event.workflow.name || github.event.workflow_run.name }}
-  cancel-in-progress: false
 
 jobs:
   reconcile:
-    # Skipped/cancelled/neutral completions are ignored by the script below (P1598) — filter them here so they
-    # never start a runner (every 30-minute refresh supersedes or skips runs).
-    if: github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && !contains(fromJSON('["skipped","cancelled","neutral"]'), github.event.workflow_run.conclusion)
+    # Skipped/cancelled/neutral completions are ignored by the script (P1598) — filter them here so they never start a
+    # runner (every 30-minute refresh supersedes or skips runs).
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && !contains(fromJSON('["skipped","cancelled","neutral"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Runs racing on the same issue serialize; never cancel, because the second run carries the newer conclusion.
+    # v57.92 (audit W04): one group per alert key, so other workflows never evict each other's pending slot. CI push runs
+    # have their own key (and group): a dispatched data-CI completion arriving every 20 minutes must not evict a pending
+    # push-CI completion.
+    # v59.78: the workflow's name, not the run name ('Refresh market data · scheduler').
+    concurrency:
+      group: aio-operations-alert-${{ github.event.workflow.name || github.event.workflow_run.name }}${{ (github.event.workflow.name || github.event.workflow_run.name) == 'CI' && github.event.workflow_run.event == 'push' && '-push' || '' }}
+      cancel-in-progress: false
     steps:
+      - name: Checkout the alert script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/operations-alert
       - name: Reconcile workflow failure issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const run = context.payload.workflow_run;
-            // v59.78: run.name is the run-name (refresh-data.yml: 'Refresh market data · scheduler'); the alert key, the
-            // gated-workflow list and the issue marker all mean the workflow itself.
-            const workflow = context.payload.workflow?.name || run.name;
-            const marker = `<!-- aio-operations-alert:${workflow} -->`;
-            const label = 'aio-operations-alert';
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            // P1598: planned skips/cancellations and stale completion events are not new failures.
-            if (['skipped', 'neutral', 'cancelled'].includes(run.conclusion)) return;
-            const recent = await github.rest.actions.listWorkflowRuns({
-              owner, repo, workflow_id: run.workflow_id, branch: 'main', status: 'completed', per_page: 100
-            });
-            const recentRuns = recent.data.workflow_runs
-              .filter(candidate => candidate.head_branch === 'main'
-                && candidate.head_repository?.full_name === `${owner}/${repo}`
-                && candidate.event !== 'pull_request'
-                && !['skipped', 'neutral', 'cancelled'].includes(candidate.conclusion))
-              // v60.14: ordered by when a run started, not when its record was last touched. updated_at moves after
-              // completion, so an older run usually looked newest and this job stood down: 60 of 60 alert runs logged
-              // the stale line while CI failed 12 times in a row (11/12) and no issue opened.
-              .sort((left, right) => new Date(right.run_started_at || right.created_at) - new Date(left.run_started_at || left.created_at));
-            if (recentRuns[0]?.id !== run.id) {
-              core.info('Ignoring stale or unobserved completion; latest workflow state owns the alert.');
-              return;
-            }
-            // 2026-10-19 pipeline redesign: a run whose gate job decided there was nothing to do (the refresh cadence's
-            // weekend "skip" slots) ends success with every work job skipped. It observed nothing, so it neither closes
-            // the issue as recovered nor breaks the failure streak; before, a red-CI stall on a weekend closed its own alert.
-            const gateJobs = ['cadence'];
-            const gatedWorkflows = ['Refresh market data'];
-            // v58.77 (pipeline audit OPS-01): Pages ends success when main moved on and the deploy step was skipped. Only a
-            // run whose released-Pages verification passed deployed and observed the live site, so only that run recovers.
-            // v59.45 (pipeline review P15-OPS-01): the two Worker deploys also end success when the live Worker already runs
-            // this code or main moved on, with deploy and smoke skipped; only a passed smoke check observed the Worker.
-            const workSteps = {
-              'Deploy GitHub Pages': 'Verify released Pages and all external planes',
-              'Deploy AI proxy': 'Verify health, readiness, CORS, and fail-closed origin',
-              'Deploy fast data plane': 'Smoke check fast plane',
-              // A cron slot the Worker dispatch already covers stands down and ends success with the build skipped.
-              'Event briefs (FOMC and market-mover earnings)': 'Build event briefs'
-            };
-            const observedWork = async (id) => {
-              if (!gatedWorkflows.includes(workflow) && !workSteps[workflow]) return true;
-              try {
-                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { owner, repo, run_id: id, per_page: 100 });
-                if (workSteps[workflow]) return jobs.some((job) => (job.steps || []).some((step) => step.name === workSteps[workflow] && step.conclusion === 'success'));
-                const work = jobs.filter((job) => !gateJobs.includes(job.name));
-                return !(jobs.length > work.length && work.length && work.every((job) => job.conclusion === 'skipped'));
-              } catch (error) {
-                // P15-OPS-01: a job list the API did not return is not evidence the run did its work. It neither closes the
-                // alert nor breaks a failure streak; the next readable run decides.
-                core.info(`Job observation unavailable for run ${id} (api:${error.status || 'error'}); not counted as observed work.`);
-                return false;
-              }
-            };
+            const { pathToFileURL } = require('node:url');
+            const { reconcileWorkflowRun } = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/operations-alert/reconcile.mjs`).href);
+            const result = await reconcileWorkflowRun({ github, context, core });
+            core.info(JSON.stringify(result));
 
-            try {
-              await github.rest.issues.getLabel({ owner, repo, name: label });
-            } catch (error) {
-              if (error.status !== 404) throw error;
-              await github.rest.issues.createLabel({ owner, repo, name: label, color: 'B60205', description: 'Automated AIO workflow recovery alert' });
-            }
-
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
-              owner,
-              repo,
-              state: 'all',
-              labels: label,
-              per_page: 100
-            });
-            const existing = issues.find((issue) => !issue.pull_request && String(issue.body || '').includes(marker));
-            const succeeded = run.conclusion === 'success';
-            const runUrl = run.html_url;
-            const sha = String(run.head_sha || '').slice(0, 12);
-            const timestamp = new Date(run.updated_at || Date.now()).toISOString();
-            if (succeeded && !(await observedWork(run.id))) {
-              core.info('Success without observed work (skipped, or its jobs were unreadable); the alert state is unchanged.');
-              return;
-            }
-            // v58.84 recovery hysteresis: a lane flapping fail/fail/pass/fail/fail closed and reopened its issue on every
-            // pass, two notifications per flap (issue #4 reached 184 comments). An open alert closes only when the previous
-            // observed run also succeeded; a lone pass between failures leaves it open and quiet.
-            // A deploy workflow runs only when its inputs change, so its second success can be days away; its success is a
-            // verified step (workSteps), which is the evidence the hysteresis asks a second run for.
-            // v60.19 (Codex audit): one rule for every scheduled lane. Event briefs has a work step too (so a stand-down slot
-            // is not a recovery) but runs every 20 minutes like the refresh lanes; it closed on one success, so it follows
-            // the two-success rule. Only the three deploy workflows close on one verified success.
-            const deployWorkflows = ['Deploy GitHub Pages', 'Deploy AI proxy', 'Deploy fast data plane'];
-            if (succeeded && existing && existing.state === 'open' && !deployWorkflows.includes(workflow)) {
-              for (const candidate of recentRuns.filter((item) => item.id !== run.id)) {
-                if (candidate.conclusion === 'success' && !(await observedWork(candidate.id))) continue;
-                if (candidate.conclusion !== 'success') {
-                  core.info('First success after a failure; the alert closes after a second consecutive success.');
-                  return;
-                }
-                break;
-              }
-            }
-            if (succeeded) {
-              if (existing && existing.state === 'open') {
-                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Recovered: [${workflow} run ${run.id}](${runUrl}) succeeded at ${timestamp}.` });
-                await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed', state_reason: 'completed' });
-              }
-              return;
-            }
-            let failedJobs = [];
-            try {
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-                owner, repo, run_id: run.id, per_page: 100
-              });
-              failedJobs = jobs
-                .filter((job) => job.conclusion && job.conclusion !== 'success' && job.conclusion !== 'skipped')
-                .map((job) => ({
-                  name: job.name,
-                  conclusion: job.conclusion,
-                  steps: (job.steps || [])
-                    .filter((step) => step.conclusion && step.conclusion !== 'success' && step.conclusion !== 'skipped')
-                    .map((step) => step.name)
-                }))
-                .sort((left, right) => left.name.localeCompare(right.name));
-            } catch (error) {
-              failedJobs = [{ name: 'job-observation-unavailable', conclusion: `api:${error.status || 'error'}`, steps: [] }];
-            }
-            const failedGateSummary = failedJobs.length
-              ? failedJobs.map((job) => `${job.name}${job.steps.length ? ` [${job.steps.join(', ')}]` : ''}`).join('; ')
-              : 'no failed job detail reported by Actions API';
-            // P1598: hashing the whole payload avoids collisions after a shared 72-byte prefix.
-            const failureSignature = require('node:crypto').createHash('sha256')
-              .update(JSON.stringify({ conclusion: run.conclusion || 'unknown', failedJobs })).digest('hex');
-            // v60.18: recentRuns already lists this workflow only (workflow_id). The name filter compared the run-name with
-            // the workflow name, so 'Refresh market data · scheduler' runs (the Worker's 30-minute cycle) never counted
-            // toward a streak and a scheduler-only failure streak stayed at 1; the order is the start time, as above.
-            const sameWorkflowRuns = recentRuns
-              .filter((candidate) => candidate.id !== run.id)
-              .sort((left, right) => new Date(right.run_started_at || right.created_at) - new Date(left.run_started_at || left.created_at));
-            let consecutiveFailures = 1;
-            for (const candidate of sameWorkflowRuns) {
-              if (candidate.conclusion === 'success') {
-                if (await observedWork(candidate.id)) break;
-                continue;
-              }
-              consecutiveFailures += 1;
-            }
-            if (consecutiveFailures < 2) return;
-
-            const title = `[Operations] ${workflow} is ${run.conclusion || 'not successful'}`;
-            const body = `${marker}\n<!-- aio-operations-alert-signature:${failureSignature} -->\n## Automated recovery alert\n\n- Workflow: **${workflow}**\n- Conclusion: **${run.conclusion || 'unknown'}**\n- Consecutive failures observed in latest 100 main runs: **${consecutiveFailures}**\n- Branch: \`${run.head_branch || 'unknown'}\`\n- Revision: \`${sha || 'unknown'}\`\n- Updated: ${timestamp}\n- Run: ${runUrl}\n- Failed jobs/gates: ${failedGateSummary}\n- Failure signature: \`${failureSignature}\`\n\nThis issue is updated/reopened on repeated failures and closes only when the same workflow succeeds. Repeated identical failures update this body without adding a notification comment. It does not authorize an automatic source change, commit, dispatch, or deployment.`;
-            if (existing) {
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                owner, repo, issue_number: existing.number, per_page: 100
-              });
-              // The current body is itself durable state. Include it in the
-              // comparison so a newly-created issue does not emit a delayed
-              // duplicate comment on the next identical run merely because
-              // the first run had no comment yet.
-              const signatureMarker = `aio-operations-alert-signature:${failureSignature}`;
-              const sameSignatureSeen = String(existing.body || '').includes(signatureMarker)
-                || comments.some((comment) => String(comment.body || '').includes(signatureMarker));
-              const reopened = existing.state !== 'open';
-              const signatureChanged = !sameSignatureSeen;
-              await github.rest.issues.update({ owner, repo, issue_number: existing.number, title, body, state: 'open' });
-              // v60.14: one comment per failure signature. The streak reaching 2 again after every break repeated the
-              // same comment each 30 minutes (issue #4: 100 comments).
-              if (reopened || signatureChanged) {
-                const reason = reopened ? 'reopened' : 'failure-signature-changed';
-                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `<!-- aio-operations-alert-signature:${failureSignature} -->\nOperations alert **${reason}**: [run ${run.id}](${runUrl}) concluded **${run.conclusion || 'unknown'}** at ${timestamp}. Failed jobs/gates: ${failedGateSummary}.` });
-              }
-            } else {
-              await github.rest.issues.create({ owner, repo, title, body, labels: [label] });
-            }
+  pipeline-down:
+    # Dead-man's switch and the watchdog's verdict: two run-list reads on every monitored completion (~180 a day).
+    # PIPELINE-DOWN opens when the data freshness watchdog failed twice in a row, ran last more than 180 minutes ago, or
+    # no Refresh market data run succeeded for 180 minutes (limits and derivation: scripts/operations-alert/reconcile.mjs).
+    if: github.event_name == 'schedule' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: aio-operations-alert-pipeline-down
+      cancel-in-progress: false
+    steps:
+      - name: Checkout the alert script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/operations-alert
+      - name: Reconcile the PIPELINE-DOWN issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { reconcilePipelineDown } = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/operations-alert/reconcile.mjs`).href);
+            const result = await reconcilePipelineDown({ github, context, core });
+            core.info(JSON.stringify({ action: result.action, issue: result.issue, status: result.verdict.status }));

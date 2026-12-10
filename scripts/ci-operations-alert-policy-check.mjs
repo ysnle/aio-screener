@@ -76,8 +76,8 @@ assert.equal(core('NYSE', 'invalid', '2026-11-04T21:00:00Z').status, 'UNKNOWN');
 assert.equal(core('NYSE', '2026-11-02T22:00:00Z', undefined).status, 'UNKNOWN', 'missing evaluation time cannot clear or alert');
 assert.equal(evaluateCoreArtifactStalenessAlert({ market: 'NYSE', generatedAt: '2026-11-02T22:00:00Z', now: '2026-11-04T21:00:00Z' }).status, 'UNKNOWN', 'attempt/status clocks cannot stand in for an explicit publication timestamp');
 assert.equal(core('NYSE', '2026-11-05T21:00:00Z', '2026-11-04T21:00:00Z').reason, 'artifact-published-at-in-future');
-const unknownYear = core('NYSE', '2027-12-31T22:00:00Z', '2028-01-04T22:00:00Z');
-assert.equal(unknownYear.status, 'UNKNOWN', 'an unregistered 2028 calendar year must remain unknown');
+const unknownYear = core('NYSE', '2028-12-29T22:00:00Z', '2029-01-04T22:00:00Z');
+assert.equal(unknownYear.status, 'UNKNOWN', 'an unregistered NYSE calendar year (2029) must remain unknown');
 assert.equal(unknownYear.reason, 'market-calendar-year-unknown');
 
 // KRX calendar dates count only after the registered 15:30 KST close; weekends and its registered 2026-10-05 holiday do not count.
@@ -87,7 +87,7 @@ assert.deepEqual(krxBeforeClose.staleSessionDates, ['2026-10-02']);
 const krxAtClose = core('KRX', '2026-10-02T06:29:59Z', '2026-10-06T06:30:00Z');
 assert.equal(krxAtClose.status, 'ALERT');
 assert.deepEqual(krxAtClose.staleSessionDates, ['2026-10-02', '2026-10-06']);
-assert.equal(core('KRX', '2027-12-31T06:30:00Z', '2028-01-03T06:30:00Z').status, 'UNKNOWN', 'an unregistered KRX calendar year must remain unknown');
+assert.equal(core('KRX', '2027-12-31T06:30:00Z', '2028-01-03T06:30:00Z').status, 'UNKNOWN', 'an unregistered 2028 calendar year must remain unknown (KRX)');
 
 // AI quota uses request counts divided by the actual daily request cap.
 const ai = (requestCount) => evaluateAiDailyUsageAlert({ requestCount, usageDayUtc: '2026-09-01', aiDailyCap: 100, now: '2026-09-01T12:00:00.000Z' });

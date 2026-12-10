@@ -103,6 +103,51 @@ export const cases = [
       assert.ok(seenSignal?.aborted && seenSignal.reason?.name === 'AbortError', 'the deadline aborts the request signal with an AbortError reason');
       assert.ok(Date.now() - started < 2000, 'the request ends near its deadline');
   } },
+  { id: 'HTTP-RETRY-AFTER', name: 'a 429 waits its Retry-After (seconds or HTTP date) and never sleeps past the caller deadline; caller headers keep the bot User-Agent', run: async ({ load }) => {
+      const { fetchJsonWithDeadline, withRetry, retryAfterMs } = await load('scripts/lib/http-fetch.mjs');
+      const { withBotHeaders, UA } = await load('scripts/lib/producer-http.mjs');
+      const t0 = Date.parse('2026-12-10T00:00:00Z');
+      assert.equal(retryAfterMs('7', t0), 7000);
+      assert.equal(retryAfterMs('Thu, 10 Dec 2026 00:00:05 GMT', t0), 5000);
+      assert.equal(retryAfterMs('', t0), null);
+      const limited = (after) => async () => ({ ok: false, status: 429, headers: { get: (name) => (name.toLowerCase() === 'retry-after' ? after : null) }, json: async () => ({}) });
+      let clock = t0;
+      const waits = [];
+      const wait = async (ms) => { waits.push(ms); clock += ms; };
+      await assert.rejects(withRetry(() => fetchJsonWithDeadline('x', { fetchImpl: limited('4') }), { tries: 3, wait, now: () => clock, deadlineAt: t0 + 60000 }), { message: 'HTTP 429' });
+      assert.deepEqual(waits, [4000, 4000], 'Retry-After 4 s replaces the 600/1200 ms backoff');
+      waits.length = 0; clock = t0;
+      await assert.rejects(withRetry(() => fetchJsonWithDeadline('x', { fetchImpl: limited('4') }), { tries: 3, wait, now: () => clock, deadlineAt: t0 + 6000 }), { message: 'HTTP 429' });
+      assert.deepEqual(waits, [4000], 'the second wait would end past the deadline: thrown instead of slept');
+      waits.length = 0; clock = t0;
+      await assert.rejects(withRetry(() => fetchJsonWithDeadline('x', { fetchImpl: limited('3600') }), { tries: 3, wait, now: () => clock }), { message: 'HTTP 429' });
+      assert.deepEqual(waits, [], 'without a deadline an hour-long Retry-After is not slept');
+      assert.equal(withBotHeaders({ headers: { accept: 'application/json' } }).headers['User-Agent'], UA['User-Agent'], 'an Accept header does not drop the bot UA');
+      assert.equal(withBotHeaders({ headers: { accept: 'application/json' } }).headers.accept, 'application/json');
+  } },
+  { id: 'KR-SERIES-COLUMNS', name: 'the KR exchange series is read by its header names; a disagreeing index close keeps the provider value marked unconfirmed', run: async ({ load }) => {
+      const { readKrDailySeries, parseKrDailySeries } = await load('scripts/producer/kr-exchange.mjs');
+      const { mergeSessions, KR_INDEX_CLOSE_TOLERANCE_PCT } = await load('scripts/build-market-temperature.mjs');
+      const body = `\n["20261209", 5241.31, 5309.76, 5227.81, 5260.88, 202342, 0.0],\n["20261210", 5424.23, 5445.97, 5292.49, 5351.09, 260332, 0.0]\n]`;
+      const live = ` [['날짜', '시가', '고가', '저가', '종가', '거래량', '외국인소진율'],${body}`;
+      assert.deepEqual(readKrDailySeries(live).rows.map((row) => [row.date, row.close]), [['2026-12-09', 5260.88], ['2026-12-10', 5351.09]]);
+      // Open and close swapped in the answer: positional reading published the open (5424.23, inside low..high) as the close.
+      const swapped = ` [['날짜', '종가', '고가', '저가', '시가', '거래량', '외국인소진율'],${body}`;
+      assert.deepEqual(parseKrDailySeries(swapped).map((row) => row.close), [5241.31, 5424.23], 'the column named 종가 is the close');
+      assert.equal(readKrDailySeries(` [['날짜', '시작', '고가', '저가', '마감', '거래량'],${body}`).shape, 'columns-changed');
+      assert.deepEqual(readKrDailySeries(body), { rows: [], shape: 'header-missing' }, 'rows without the header are a changed answer, not a series');
+      assert.equal(KR_INDEX_CLOSE_TOLERANCE_PCT, 0.1);
+      const now = Date.parse('2026-12-10T12:00:00Z');
+      const merged = mergeSessions([['2026-12-08', 5328.41], ['2026-12-09', 5260.88], ['2026-12-10', null]], [['2026-12-08', 5328.4101], ['2026-12-09', 5241.31], ['2026-12-10', 5351.09]], 'kospi', now);
+      assert.deepEqual(merged.rows, [['2026-12-08', 5328.4101], ['2026-12-09', 5260.88], ['2026-12-10', 5351.09]], 'agreeing close replaced, disagreeing close kept from the provider, empty session filled');
+      assert.deepEqual(merged.unconfirmed, [{ date: '2026-12-09', close: 5260.88, exchangeClose: 5241.31, deviationPct: 0.372 }]);
+  } },
+  { id: 'SEC-UA-GUARD', name: 'SEC fundamentals use the shared contact guard: a placeholder contact is no User-Agent', run: async ({ load }) => {
+      const { secUserAgentOrEmpty } = await load('scripts/fetch-sec-fundamentals.mjs');
+      assert.equal(secUserAgentOrEmpty({ SEC_USER_AGENT: 'AIO Screener contact@example.com' }), '', 'the old /\\S+@\\S+\\.\\S+/ test passed a placeholder');
+      assert.equal(secUserAgentOrEmpty({}), '');
+      assert.equal(secUserAgentOrEmpty({ SEC_USER_AGENT: 'AIO Screener ops@aio-screener.org' }), 'AIO Screener ops@aio-screener.org');
+  } },
   { id: 'v60.73', name: 'Yahoo chart session date: the IANA exchange zone (New York, Seoul, London), else gmtoffset (also for a zone abbreviation), else the UTC day', run: async ({ load }) => {
       const { chartSessionDate } = await load('scripts/lib/yahoo-chart.mjs');
       const at = (iso) => Date.parse(iso) / 1000;

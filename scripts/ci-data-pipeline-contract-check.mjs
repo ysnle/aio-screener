@@ -60,12 +60,13 @@ Ticker,Name,Type,Sector,Asset Class,Market Value,${weightHeader}
 check('v59.72 AI reading reader-duty endings become state endings', softenReaderDuty('조정 여부를 확인해야 합니다. CPI를 지켜봐야 합니다. 금리를 점검할 필요가 있습니다.') === '조정 여부를 확인할 대목입니다. CPI를 지켜볼 대목입니다. 금리를 점검할 대목입니다.');
 check('v59.72 the producer publishes the rewritten reading', /text: softenReaderDuty\(semantic\.text \|\| text\)/.test(read('scripts/producer/market-narrative.mjs')));
 
-// v59.80 (hosting review 2026-11-08): the browser data re-pins itself after the live-data browser watchdog passes;
+// v59.80 (hosting review 2026-11-08): the browser data re-pins itself from the live-data browser watchdog workflow;
 // CodeQL skips data-only commits; hashed chunks are served cache-first by the service worker.
+// 2026-12-10: the re-pin follows the producers' data shape, not the screens' verdict (ci-browser-data-fixture-check).
 {
   const watchdog = read('.github/workflows/watchdog-browser.yml');
   const repin = watchdog.slice(watchdog.indexOf('\n  repin:'));
-  check('v59.80 the live-data browser watchdog re-pins after every shard passed', /needs: browser\n\s+if: success\(\)/.test(repin)
+  check('v59.80 the live-data browser watchdog re-pins when the data shape moved', !/needs: browser/.test(repin) && /browser-data-fixture\.mjs check/.test(repin)
     && /browser-data-fixture\.mjs pin --sha "\$TESTED_SHA"/.test(repin) && /origin="browser-repin"/.test(repin)
     && /contents: write/.test(repin), repin.slice(0, 200));
   check('v59.80 a main re-pinned during the run is left alone', /main was re-pinned since/.test(repin));
@@ -78,7 +79,10 @@ check('v59.72 the producer publishes the rewritten reading', /text: softenReader
   check('v59.80 the service worker serves content-hashed chunks and the hashed stylesheet cache-first', /HASHED_CHUNK_RE = \/\\\/src\\\/chunks\\\/\[\^\/\?#\]\+-\[A-Z0-9\]\{8\}\\\.\(\?:js\|css\)\$\//.test(sw)
     && /HASHED_CHUNK_RE\.test\(reqUrl\.pathname\)\) \{\n\s+event\.respondWith\(\n\s+caches\.open\(CHUNK_CACHE\)/.test(sw)
     && sw.indexOf('HASHED_CHUNK_RE.test(reqUrl.pathname)') < sw.indexOf('const isVersionedShell'));
-  check('v59.80 the chunk cache is bounded', /entries\.length > CHUNK_CACHE_MAX\) return caches\.delete\(CHUNK_CACHE\)/.test(sw));
+  // The bound no longer wipes the whole cache (that dropped the current build's chunks too): activation prunes to the
+  // chunks this build names; ci-service-worker-cache-policy-check.mjs (hashed-stylesheet) runs it past the bound.
+  check('v59.80 the chunk cache is bounded without a wipe-all', /\.then\(pruneChunkCache\)/.test(sw) && /excess = entries\.length - drop\.length - CHUNK_CACHE_MAX/.test(sw)
+    && !/caches\.delete\(CHUNK_CACHE\)/.test(sw));
   check('v59.81 the freshness watchdog is not started twice per refresh', /workflow_run:\n\s+workflows: \['Deploy GitHub Pages', 'Deploy AI proxy'\]\n/.test(read('.github/workflows/data-watchdog.yml')));
   const runner = read('scripts/qa-runner.mjs');
   check('v59.81 qa-runner keeps only the newest runs and the failed batch it can rerun', /const KEEP_RUNS = 150;/.test(runner)
@@ -291,8 +295,33 @@ const fetchData = readProducerSource();
     const notices = laneQuarantineNotices(quarantined.meta.laneQuarantine);
     let unknownLaneRefused = false;
     try { applyLaneQuarantine(producedData, previousData, [{ lane: 'quotes', check: 'c' }]); } catch (_) { unknownLaneRefused = true; }
+    // 2026-12-10: a failed reference-value check (P1732 on 12/10) flags the `reference` lane and everything produced is
+    // kept as produced; before, it had no lane and refused the whole refresh.
+    let referenceFlagged = null;
+    try { referenceFlagged = applyLaneQuarantine(producedData, previousData, [{ lane: 'reference', check: 'P1732 a current policyRates.fed matches its cited source' }], { nowIso: '2026-12-10T00:21:00Z' }); } catch (_) { referenceFlagged = null; }
+    const referenceEntry = referenceFlagged && readLaneQuarantine(referenceFlagged.meta).lanes.get('reference');
+    const semanticsSource = readFileSync(new URL('./ci-artifact-semantics-check.mjs', import.meta.url), 'utf8');
+    check('2026-12-10 a failed reference-value check flags the reference lane and keeps the produced quotes, news and reading',
+      !!referenceEntry && referenceEntry.remedy === 'flag' && referenceFlagged.quotes[0] === 'new-q' && referenceFlagged.news === producedData.news
+        && referenceFlagged.marketAnalysis === producedData.marketAnalysis && laneQuarantineNotices(referenceFlagged.meta.laneQuarantine).length === 1,
+      JSON.stringify(referenceFlagged?.meta?.laneQuarantine || null));
+    check('2026-12-10 the policy-rate, official-schedule and survey checks of the semantic gate carry the reference lane',
+      ['P1731 FOMC events are official', 'P1732 policyRates.fed declares', 'P1732 a current policyRates.fed matches', 'the market survey check time is', 'the keyless earnings snapshot is published']
+        .every((label) => semanticsSource.includes(`referenceCheck('${label}`)));
     const refreshYaml = readFileSync(new URL('../.github/workflows/refresh-data.yml', import.meta.url), 'utf8');
     const stepAt = (name) => refreshYaml.indexOf(`- name: ${name}`);
+    // 2026-12-10 (publish guard): the pre-push gate step names the held-check file, the next step reports it, the alert
+    // job reads its output, and neither a failed Telegram lane nor a held check is a condition of the commit.
+    const commitIf = (refreshYaml.match(/- name: Commit refreshed public data if changed[\s\S]*?\n\s+if: (.*)\n/) || [])[1] || '';
+    check('2026-12-10 held checks are listed by the gate step, reported after it and escalated by their own job',
+      /id: reconciliation-gate[\s\S]{0,400}AIO_QA_HELD_CHECKS_FILE: \$\{\{ runner\.temp \}\}\/aio-held-checks\.jsonl/.test(refreshYaml)
+        && stepAt('Validate evidence-derived 22-category reconciliation') < stepAt('Report the checks held back from blocking (never blocks the commit)')
+        && /id: held-checks\n\s+if: \$\{\{ !cancelled\(\) \}\}\n\s+continue-on-error: true/.test(refreshYaml)
+        && /held_checks: \$\{\{ steps\.held-checks\.outputs\.held_checks \}\}/.test(refreshYaml) && /\n  held-check-alert:\n\s+needs: refresh\n/.test(refreshYaml)
+        && !/held-checks\.outcome/.test(commitIf));
+    check('2026-12-10 a failed Telegram lane keeps the published digest and does not stop the commit',
+      /id: telegram-restore\n\s+if: \$\{\{ !cancelled\(\) && steps\.fetch-telegram\.outcome == 'failure' \}\}[\s\S]{0,200}git checkout -- public-data\/telegram-digest\.json/.test(refreshYaml)
+        && commitIf.includes("(steps.fetch-telegram.outcome == 'success' || steps.telegram-restore.outcome == 'success')"), commitIf.slice(0, 200));
     // v58.71 (pipeline audit): the restored news keeps its own cycle label, and a reading the retention rule refuses is not republished.
     check('v58.70 a failing degradable lane is restored from the last publish and declared, the rest of the refresh stays new',
       quarantined.quotes[0] === 'new-q' && quarantined.news.length === 2 && quarantined.newsIntraday.length === 1 && quarantined.meta.newsIntradayCount === 1
@@ -2928,10 +2957,21 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
     const currentUnmarked = selectFomcMeetings(parseFomcCalendarHtml(panel(2026, plain(y2026))), now);
     const next = pending.events.filter((event) => event.date.startsWith('2027-'));
     const merged = mergeProducedMacroCalendar({}, { generatedAt: '2026-11-13T00:00:00Z', schedules: {}, events: pending.events, meta: { fomcStatus: 'ok', fomcFetchedAt: '2026-11-13T00:00:00Z' } });
-    check('v60.14 a next-year FOMC panel without projection marks publishes its dates with sep unknown; a partly marked panel and an unmarked current year still fail closed',
+    check('v60.14 a next-year FOMC panel without projection marks publishes its dates with sep unknown; a partly marked panel still fails closed',
       pending.ok && next.length === 8 && next.every((event) => event.sep === null) && pending.events.filter((event) => event.date.startsWith('2026-') && event.sep === true).length === 4
-        && !partial.ok && !currentUnmarked.ok
-        && merged.fomc.accepted && merged.schedules['us-fomc'].includes('2027-12-08') && !Object.keys(merged.fomc.sep).some((date) => date.startsWith('2027-')), JSON.stringify({ pending: pending.reason, partial: partial.reason, currentUnmarked: currentUnmarked.reason }));
+        && pending.sepState?.[2026] === 'marked' && pending.sepState?.[2027] === 'not-yet-marked'
+        && !partial.ok
+        && merged.fomc.accepted && merged.schedules['us-fomc'].includes('2027-12-08') && !Object.keys(merged.fomc.sep).some((date) => date.startsWith('2027-')), JSON.stringify({ pending: pending.reason, partial: partial.reason }));
+    // From 2027-01-01 the 2027 panel is the current year. If the Fed has not marked its projection meetings yet, the
+    // parse is accepted with sep unknown ('not-yet-marked') instead of rejected (a rejection froze the schedule on the
+    // previous parse); a partly marked current year is still an anomaly.
+    const january = Date.parse('2027-01-05T00:00:00Z');
+    const currentPending = selectFomcMeetings(parseFomcCalendarHtml(panel(2027, plain(y2027))), january);
+    const currentPartial = selectFomcMeetings(parseFomcCalendarHtml(panel(2027, [...plain(y2027).slice(0, 7), y2027[7]])), january);
+    check('an unmarked current FOMC year is accepted with SEP unknown (declared not-yet-marked), never a rejected parse',
+      currentUnmarked.ok && currentUnmarked.sepState?.[2026] === 'not-yet-marked' && currentUnmarked.events.length === 8 && currentUnmarked.events.every((event) => event.sep === null)
+        && currentPending.ok && currentPending.years.join() === '2027' && currentPending.events.every((event) => event.sep === null)
+        && !currentPartial.ok && /sep-count:1/.test(currentPartial.reason || ''), JSON.stringify({ currentUnmarked: currentUnmarked.reason, currentPending: currentPending.reason, currentPartial: currentPartial.reason }));
   }
   const memory = new Map();
   let fetches = 0;

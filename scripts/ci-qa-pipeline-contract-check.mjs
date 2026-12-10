@@ -358,6 +358,10 @@ for (const [groupName, group] of Object.entries(manifest.groups || {})) {
       check(`2026-12-03 ${groupName}/${gate.id} propertySections matches its property sections`, (gate.propertySections === true) === (gate.inputClass === 'data' && declaresProperty));
     }
     if ('propertySections' in gate) check(`2026-12-03 ${groupName}/${gate.id} propertySections only on a data gate`, gate.inputClass === 'data' && gate.propertySections === true);
+    // 2026-12-10 (publish guard): every data gate says whether its failure refuses a data commit. Undeclared is refused,
+    // so a new data gate cannot start (or stop) blocking publication without the choice being written down.
+    check(`2026-12-10 ${groupName}/${gate.id} declares publishGuard true or false, on a data gate only`,
+      gate.inputClass === 'data' ? typeof gate.publishGuard === 'boolean' : !('publishGuard' in gate), `inputClass=${gate.inputClass} publishGuard=${gate.publishGuard}`);
     // Optional `remedy`: a one-line next action printed by qa-runner on FAIL (never part of the fingerprint).
     if ('remedy' in gate) check(`R690 ${groupName}/${gate.id} remedy is a non-empty one-line string`, typeof gate.remedy === 'string' && gate.remedy.trim().length > 0 && !/[\r\n]/.test(gate.remedy));
     // Optional `weight`: pool budget units for heavy browser gates (default 1).
@@ -854,6 +858,12 @@ for (const group of Object.values(manifest.groups)) {
   try { dataSelection = JSON.parse(dataGroup.stdout); } catch (_) { /* reported below */ }
   laneSelections['data-group'] = dataSelection?.gates || [];
   check('v60.50 the producer data-group step selects only data gates', dataGroup.status === 0 && (dataSelection?.gates || []).length > 0 && dataSelection.gates.every((gate) => gate.inputClass === 'data'));
+  // 2026-12-10 (publish guard): the checks that prove quotes, history and the snapshot stay guards on the refresh-data
+  // path — the declaration can move a gate to the report side, but not these.
+  const CORE_PUBLISH_GUARDS = ['refresh-integrity', 'data-continuity', 'market-snapshot', 'history-time', 'history-access', 'artifact-semantics', 'data-refresh'];
+  const refreshGuards = new Set(laneSelections['refresh-data'].filter((gate) => allGates.get(gate.id)?.publishGuard === true).map((gate) => gate.id));
+  check('2026-12-10 the refresh-data data run keeps its core publish guards', CORE_PUBLISH_GUARDS.every((id) => refreshGuards.has(id)),
+    `missing=${CORE_PUBLISH_GUARDS.filter((id) => !refreshGuards.has(id)).join(',')}`);
   check('v60.50 every gate a data run selects resolves to a declared data gate in the manifest',
     Object.values(laneSelections).flat().every((gate) => allGates.get(gate.id)?.inputClass === 'data'));
 

@@ -30,6 +30,7 @@
 // `$CANDIDATE` in a command is replaced by the workflow's validated candidate file ($RUNNER_TEMP/aio-<id>-candidate.json).
 
 const CANDIDATE_COMMIT = 'node scripts/verify-refresh-candidate.mjs --expect-commit "$CANDIDATE"';
+export const EVENT_BRIEFS_STAGED_CHECK = 'AIO_QA_DATA_RUN=1 node scripts/ci-event-briefs-check.mjs';
 
 // A data commit touches public-data/ and nothing else. Code state (public-config.json, architecture/*) changes
 // only in code commits, so a data commit never needs merging with one. The publisher refuses a set path or a staged path
@@ -175,9 +176,13 @@ export const DATA_PUBLISH_SETS = Object.freeze({
         strip: (json) => ({ ...json, generatedAt: null, briefs: (Array.isArray(json?.briefs) ? json.briefs : []).map(({ reaction, ...brief }) => brief) }),
       },
     },
-    afterStage: [],
+    // The refresh-data gates read the published briefs (ci-event-briefs-check published-artifact, the FOMC policy-rate
+    // reference); a bad brief commit would fail every market refresh until the next brief run rewrote it. The staged
+    // file passes the same published-artifact section first (data run: the fixture section is code and is skipped).
+    afterStage: [EVENT_BRIEFS_STAGED_CHECK],
     beforeCommit: [],
-    // Only this workflow writes these files, so a rebase cannot change them; the publisher's own parse check suffices.
+    // Only this workflow writes these files, so a rebase cannot change them; the staged check above and the publisher's
+    // parse check suffice.
     verifyCommit: [],
     onRebaseFail: 'collision',
     collision: { workflow: 'event-briefs.yml', inputs: { trigger: 'scheduler' } }, // An automatic re-run, like the two above

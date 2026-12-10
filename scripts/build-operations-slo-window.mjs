@@ -143,7 +143,9 @@ async function fetchAlertIssues() {
     issues.push(...pageIssues);
     if (rawIssues.length < 100) { paginationComplete = true; break; }
   }
-  const markers = issues.map((issue) => String(issue.body || '').match(/<!-- aio-operations-alert:([^>]+) -->/)?.[1]).filter(Boolean);
+  // 2026-12-10: one issue per failure episode (scripts/operations-alert/reconcile.mjs), so closed episodes share a
+  // marker by design; a duplicate is two OPEN issues for one alert key.
+  const markers = issues.filter((issue) => issue.state === 'open').map((issue) => String(issue.body || '').match(/<!-- aio-operations-alert:([^>]+) -->/)?.[1]).filter(Boolean);
   const uniqueMarkers = new Set(markers);
   return {
     issueCount: issues.length,

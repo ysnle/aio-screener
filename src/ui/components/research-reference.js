@@ -7,6 +7,7 @@ import { foldSummary, markFold } from './indicator-face.js';
 import { RESEARCH_WORDS } from '../../domain/research/words.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { researchReferenceView } from '../../data/research-reference.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 
 function rowNode(doc, row) {
   const li = el(doc, 'li', null, 'research-ref__row');
@@ -34,10 +35,10 @@ function sourcesFold(doc, view) {
   const list = el(doc, 'ul', null, 'research-ref__source-list');
   for (const source of view.sources) {
     const li = el(doc, 'li');
-    const link = el(doc, 'a', source.name);
-    link.href = source.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    const href = safeExternalHref(source.url);
+    // A source whose address is not a plain https link keeps its name without a link.
+    const link = el(doc, href ? 'a' : 'span', source.name);
+    if (href) { link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
     li.append(link);
     list.append(li);
   }

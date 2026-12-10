@@ -3551,6 +3551,78 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   router.dispose();
 }
 
+// ── deploy-revision.js: a tab whose build a newer deploy removed ───────────────────────────────
+// Pages serves only the newest build, so the old build's lazy chunk can never load again: the router must not retry
+// it, must say a new version is out and offer the reload, and every reader's periodic check uses the same notice.
+{
+  const { checkForNewDeployment, installDeployWatch } = await load('src/app/deploy-revision.js');
+  const makeEl = () => {
+    const classes = new Set();
+    const el = { dataset: {}, textContent: '', children: [], classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
+      setAttribute() {}, append: (...nodes) => { el.children.push(...nodes); }, querySelector: (sel) => el.parts?.[sel] || null };
+    return el;
+  };
+  const banner = makeEl();
+  banner.parts = { '.banner-text': makeEl(), '.banner-sub': makeEl() };
+  const page = makeEl();
+  let marker = null;
+  page.querySelector = (sel) => (sel === '[data-aio-route-module-error]' ? marker : null);
+  page.prepend = (node) => { marker = node; };
+  const listeners = new Map();
+  const documentRef = {
+    visibilityState: 'visible',
+    getElementById: (id) => ({ 'update-banner': banner, 'page-breadth': page }[id] || null),
+    createElement: () => makeEl(),
+    querySelectorAll: () => [{ getAttribute: () => './src/chunks/chunk-BOOTAAAA.js' }],
+    addEventListener: (type, fn) => listeners.set(type, fn), removeEventListener: (type) => listeners.delete(type)
+  };
+  let deployment = { appRevision: 'v1.0', bundle: { files: { 'src/chunks/chunk-BOOTAAAA.js': 'a', 'src/chunks/breadth-OLDAAAAA.js': 'b' } } };
+  let versionJson = null;
+  const fetched = [];
+  const rootListeners = new Map();
+  const runtimeRoot = {
+    AIO: { version: 'v1.0' },
+    location: { href: 'https://example.test/aio/#breadth' },
+    fetch: async (url, init) => {
+      fetched.push({ url, cache: init?.cache });
+      const body = url.endsWith('/deployment.json') ? deployment : url.endsWith('/version.json') ? versionJson : null;
+      return { ok: !!body, json: async () => body };
+    },
+    setTimeout: () => 1, clearTimeout() {},
+    addEventListener: (type, fn) => rootListeners.set(type, fn), removeEventListener: (type) => rootListeners.delete(type),
+    dispatchEvent() {}
+  };
+  // Same build: no notice, every read bypasses the HTTP cache.
+  if (await checkForNewDeployment({ root: runtimeRoot, documentRef }) || banner.classList.contains('show')) fail('deploy-revision: the running build was reported as replaced');
+  if (fetched[0]?.url !== 'https://example.test/aio/deployment.json' || fetched.some((entry) => entry.cache !== 'no-store')) fail(`deploy-revision: the revision is not read same-origin with cache:'no-store': ${JSON.stringify(fetched)}`);
+  // A code deploy under the same version: the lazy chunk this tab names is gone. The router reads the revision once,
+  // does not retry the dead URL, and offers the reload.
+  deployment = { appRevision: 'v1.0', bundle: { files: { 'src/chunks/chunk-BOOTBBBB.js': 'c', 'src/chunks/breadth-NEWBBBBB.js': 'd' } } };
+  let loads = 0;
+  const lazy = createLazyPage({ route: 'breadth', loader: async () => { loads += 1; throw new TypeError('Failed to fetch dynamically imported module: https://example.test/aio/src/chunks/breadth-OLDAAAAA.js'); }, factory: (module) => module.page, retryDelaysMs: [1, 1] });
+  lazy.mount({ documentRef, runtimeRoot });
+  for (let waited = 0; waited < 2000 && page.dataset.aioRouteModuleState !== 'failed'; waited += 10) await new Promise((resolve) => setTimeout(resolve, 10));
+  if (loads !== 1) fail(`deploy-revision: the router retried a chunk the new deploy removed (${loads} loads)`);
+  if (page.dataset.aioRouteModuleState !== 'failed' || !/새 버전이 배포되었습니다/.test(marker?.textContent || '') || marker?.children.find((node) => node?.dataset?.action === '_aioForceReload')?.textContent !== '새로고침') fail(`deploy-revision: the stale screen does not say a new version is out with a reload button: ${marker?.textContent}`);
+  if (!banner.classList.contains('show') || banner.parts['.banner-text'].textContent !== '새 버전이 배포되었습니다') fail('deploy-revision: the new-version notice did not show');
+  lazy.mount({ documentRef, runtimeRoot });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  if (loads !== 1) fail('deploy-revision: re-entering a stale screen asked for the dead chunk again');
+  // A closed notice stays closed for that revision; the periodic watch (and a service-worker takeover's
+  // aio:deployCheck) shows it again for a newer one. version.json names the revision where no deploy file exists.
+  banner.classList.remove('show');
+  const stop = installDeployWatch({ root: runtimeRoot, documentRef });
+  rootListeners.get('aio:deployCheck')();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  if (banner.classList.contains('show')) fail('deploy-revision: a notice the reader closed reopened for the same revision');
+  deployment = null; versionJson = { version: 'v1.1' };
+  rootListeners.get('aio:deployCheck')();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  if (!banner.classList.contains('show')) fail('deploy-revision: a newer version (version.json) did not show the notice');
+  stop();
+  if (rootListeners.size || listeners.size) fail('deploy-revision: the watch left listeners behind');
+}
+
   const { derivePortfolioSurface } = await load('src/domain/portfolio/surface.js');
   const empty = derivePortfolioSurface({ state: { status: 'unavailable', holdings: [], cash: null }, liveData: {}, vix: null });
   if (empty.status !== 'unavailable' || empty.dailyChange !== null || 'exposureCap' in empty || empty.sectorBreakdown.length !== 0) fail(`portfolio-surface: empty input must remain unavailable, got ${JSON.stringify(empty)}`);
@@ -5386,7 +5458,9 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   }
   // v60.73: an early close (11/27, 13:00 ET) completes the same 15-minute buffer after that day's close, not at 16:15.
   if (!isSessionComplete('2026-11-27', 'us', Date.parse('2026-11-27T18:20:00Z')) || isSessionComplete('2026-11-27', 'us', Date.parse('2026-11-27T18:05:00Z')) || isSessionComplete('2026-11-25', 'us', Date.parse('2026-11-25T18:20:00Z'))) fail('v60.73 early-close completion: 13:15 ET on a half day, 16:15 on a regular day');
-  if (isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T13:52:00Z')) || !isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T20:30:00Z')) || !isSessionComplete('2026-09-30', 'us', Date.parse('2026-10-01T13:52:00Z'))) fail('P1399 an in-session bar must not count as a completed close');
+  // A KRX late-close day (수능 2026-11-19, 10:00-16:30) completes 15 minutes after its own 16:30 close, not at 15:45.
+  if (isSessionComplete('2026-11-19', 'kr', Date.parse('2026-11-19T07:00:00Z')) || isSessionComplete('2026-11-19', 'kr', Date.parse('2026-11-19T07:40:00Z')) || !isSessionComplete('2026-11-19', 'kr', Date.parse('2026-11-19T07:45:00Z')) || !isSessionComplete('2026-11-18', 'kr', Date.parse('2026-11-18T06:45:00Z')) || isSessionComplete('2026-11-18', 'kr', Date.parse('2026-11-18T06:40:00Z'))) fail('KRX special-session completion: 16:45 KST on the exam day, 15:45 on a regular day');
+  if (isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T13:52:00Z')) ||!isSessionComplete('2026-10-01', 'us', Date.parse('2026-10-01T20:30:00Z')) || !isSessionComplete('2026-09-30', 'us', Date.parse('2026-10-01T13:52:00Z'))) fail('P1399 an in-session bar must not count as a completed close');
   const nowMs = Date.parse('2026-10-02T01:00:00Z');
   const schedule = buildBriefingSchedule({ releases: { 'us-nfp': { nextRelease: '2026-10-02' }, 'us-cpi': { nextRelease: '2026-10-14' } }, snapshot: { nfp: 162, unemployment: 4.1 }, nowMs,
     earnings: [{ symbol: 'NKE', date: '2026-10-05', hour: 'amc', epsEstimate: 0.44 }, { symbol: 'TINY', date: '2026-10-05', hour: 'amc' }], names: { NKE: 'Nike' } });
@@ -8933,41 +9007,54 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   if (pennyRows[0]?.close !== 0.1845 || pennyRows[1]?.close !== 152.34) fail(`v60.13 default bar digits follow the price: ${JSON.stringify(pennyRows.map((row) => row.close))}`);
   if (fxRow4?.close !== 1.1544 || fxRow4.high !== 1.1599 || fxRow4.low !== 1.1501 || fxRow4.adjClose !== 1.1544 || !(fxRow4.high >= fxRow4.close && fxRow4.close >= fxRow4.low)
     || fxRow2?.close !== 1.15 || fxRow2.high !== 1.16 || fxRow2.low !== 1.15 || fxRow2.adjClose !== 1.15) fail(`v59.94 daily bar high/low/adjClose keep the close digits: ${JSON.stringify({ fxRow4, fxRow2 })}`);
-  // Repeated stale snapshot applies keep one waiting listener pair and one fallback timer for the stale banner.
+  // v60.99 (12/10: the producer was down about 8 hours and the screens looked normal): one staleness rule for the page
+  // notice and the topbar badge. Data 200 minutes old is past the watchdog's 150-minute limit: the notice
+  // shows the time in a plain statement and stays while live quotes arrive (they do not refresh news, readings or
+  // history); the badge says the data stopped instead of only changing colour; fresh data hides the notice; one or two
+  // missed cycles (100 minutes) are not late; a source-failure banner clearing does not hide the notice.
   {
-    const { installDataStatusSurface } = await load('src/ui/components/data-status-surface.js');
+    const { installDataStatusSurface, publishedDataLag } = await load('src/ui/components/data-status-surface.js');
+    const { installHomeStatusSurface } = await load('src/ui/components/home-status-surface.js');
+    const realNow = Date.now;
+    const thursday = Date.parse('2026-12-10T14:00:00Z');
     const listeners = new Map();
-    let added = 0;
-    let timers = 0;
-    const staleEl = { style: { display: '' }, textContent: '' };
+    const element = () => ({ style: { display: '' }, textContent: '', innerHTML: '', className: '', title: '', dataset: {}, setAttribute(name, value) { this[name] = value; } });
+    const staleEl = element();
+    const badge = element();
     const fakeWindow = {
-      AIO: {},
-      addEventListener(type, fn) { added += 1; if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
+      AIO: {}, _apiHealth: {},
+      addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
       removeEventListener(type, fn) { listeners.get(type)?.delete(fn); },
     };
-    const fakeDocument = { getElementById: (id) => (id === 'snapshot-stale-warning' ? staleEl : null) };
-    const realSetTimeout = globalThis.setTimeout;
-    const realClearTimeout = globalThis.clearTimeout;
-    globalThis.setTimeout = () => { timers += 1; return timers; };
-    globalThis.clearTimeout = () => {};
+    const fakeDocument = { getElementById: (id) => (id === 'snapshot-stale-warning' ? staleEl : id === 'server-data-age' ? badge : null) };
+    Date.now = () => thursday;
     try {
       installDataStatusSurface(fakeWindow, fakeDocument);
-      const stale = { _marketDataUpdated: new Date(Date.now() - 3 * 86400000).toISOString(), _marketDataDate: '2026-11-07' };
-      for (let i = 0; i < 3; i += 1) fakeWindow._aioApplySnapshotStaleWarning(stale);
-      const pending = () => [...listeners.values()].reduce((sum, set) => sum + set.size, 0);
-      const firstAdded = added;
-      const firstTimers = timers;
+      installHomeStatusSurface(fakeWindow, fakeDocument);
+      const at = new Date(thursday - 200 * 60000).toISOString(); // past the watchdog's 150-minute limit
+      fakeWindow._serverDataMeta = { generatedAt: at, marketCyclePublished: true, symbolsOk: 80 };
+      fakeWindow.DATA_SNAPSHOT = { _marketDataUpdated: at, _updated: at, _marketDataDate: '2026-12-10' };
+      fakeWindow._aioApplySnapshotStaleWarning(fakeWindow.DATA_SNAPSHOT);
+      const shownText = staleEl.textContent;
       const shown = staleEl.style.display;
-      const handler = [...(listeners.get('aio:liveQuotes') || [])][0];
-      if (handler) handler({ detail: {} });
-      const hidden = staleEl.style.display;
-      const afterLive = pending();
-      fakeWindow._aioApplySnapshotStaleWarning(stale);
-      if (firstAdded !== 2 || firstTimers !== 1 || shown !== 'block' || !handler || hidden !== 'none' || afterLive !== 0 || added !== 4 || pending() !== 2 || timers !== 2)
-        fail(`v59.94 stale banner keeps one pending listener set: ${JSON.stringify({ firstAdded, firstTimers, shown, hidden, afterLive, added, pending: pending(), timers })}`);
+      for (const set of listeners.values()) for (const fn of set) fn({ detail: {} });
+      fakeWindow.AIO.updateSnapshotStaleBanner?.();
+      fakeWindow._checkAllDeadBanner();
+      const afterLive = staleEl.style.display;
+      fakeWindow._aioRenderServerDataAge();
+      const badgeText = badge.textContent;
+      const badgeClass = badge.className;
+      fakeWindow._serverDataMeta = { generatedAt: new Date(thursday - 10 * 60000).toISOString(), marketCyclePublished: true };
+      fakeWindow.DATA_SNAPSHOT = { _marketDataUpdated: fakeWindow._serverDataMeta.generatedAt };
+      fakeWindow._aioRenderServerDataAge();
+      const fresh = staleEl.style.display;
+      const saturday = Date.parse('2026-12-12T14:00:00Z');
+      const weekend = publishedDataLag(new Date(saturday - 100 * 60000).toISOString(), saturday);
+      if (shown !== 'block' || !/^데이터가 12\/10 19:40 이후 갱신되지 않았습니다\. 뉴스·읽기·기록은 이 시각 기준입니다\.$/.test(shownText) || afterLive !== 'block'
+        || !/12-10 19:40 KST 이후 갱신 없음/.test(badgeText) || !/fb-stale/.test(badgeClass) || fresh !== 'none' || weekend?.late !== false)
+        fail(`v60.99 published data lag shows one notice and badge: ${JSON.stringify({ shown, shownText, afterLive, badgeText, badgeClass, fresh, weekend })}`);
     } finally {
-      globalThis.setTimeout = realSetTimeout;
-      globalThis.clearTimeout = realClearTimeout;
+      Date.now = realNow;
     }
   }
   // The US–Japan / US–Korea rate differential on one OECD monthly basis, read against the currency's move between the same month-ends.

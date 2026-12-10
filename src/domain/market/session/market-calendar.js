@@ -6,10 +6,11 @@ export const MARKET_TIME_VERSION = 'market-time-evidence.v1';
 
 // R447/P1045/P1302, QA-MARKET-CALENDAR/QA-DATA-46: only registered year
 // calendars can establish a regular session; unknown years fail closed.
-// NYSE source (2026-2028 holiday and early-close calendar):
+// NYSE source (2026-2028 holiday and early-close calendar; 2028 rows checked 2026-12-10, same dates on nyse.com):
 // https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/
-// KRX source (official holiday query; verified 2026 and 2027 weekday closures):
+// KRX source (official holiday query; verified 2026 and 2027 weekday closures; 2028 not confirmed as of 2026-12-10):
 // https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp
+// Cross-check page for NYSE: https://www.nyse.com/markets/hours-calendars (2026, 2027 and 2028 listed, checked 2026-12-10).
 // v58.82: specialSessions moves a whole day's hours ({ open, close }); halfDays only moves the close.
 const createRegularCalendar = (year, holidays, halfDays = {}, specialSessions = {}) => Object.freeze({
   year,
@@ -33,6 +34,13 @@ export const US_REGULAR_CALENDAR_2026 = createRegularCalendar(2026,
 export const US_REGULAR_CALENDAR_2027 = createRegularCalendar(2027,
   ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'],
   { '2027-11-26': '13:00' }
+);
+
+// 2028: New Year's Day falls on Saturday 2028-01-01 and is not observed (no Friday 2027-12-31 closure); early closes
+// 13:00 ET on 7/3 and 11/24 (ICE release footnotes); 12/24 is a Sunday, so no Christmas Eve early close.
+export const US_REGULAR_CALENDAR_2028 = createRegularCalendar(2028,
+  ['2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25'],
+  { '2028-07-03': '13:00', '2028-11-24': '13:00' }
 );
 
 // v58.82: KRX moves the whole session one hour later on the college entrance exam day (2027학년도 수능 2026-11-19,
@@ -73,7 +81,9 @@ export const MARKET_HOLIDAY_NAMES = Object.freeze({
     '2026-11-26': '추수감사절', '2026-12-25': '성탄절',
     '2027-01-01': '신정', '2027-01-18': '마틴 루서 킹 데이', '2027-02-15': '대통령의 날', '2027-03-26': '성금요일',
     '2027-05-31': '메모리얼 데이', '2027-06-18': '준틴스 대체휴일', '2027-07-05': '독립기념일 대체휴일', '2027-09-06': '노동절',
-    '2027-11-25': '추수감사절', '2027-12-24': '성탄절 대체휴일'
+    '2027-11-25': '추수감사절', '2027-12-24': '성탄절 대체휴일',
+    '2028-01-17': '마틴 루서 킹 데이', '2028-02-21': '대통령의 날', '2028-04-14': '성금요일', '2028-05-29': '메모리얼 데이',
+    '2028-06-19': '준틴스', '2028-07-04': '독립기념일', '2028-09-04': '노동절', '2028-11-23': '추수감사절', '2028-12-25': '성탄절'
   })
 });
 
@@ -81,7 +91,8 @@ export const MARKET_CALENDAR_REGISTRY = Object.freeze({
   NYSE: Object.freeze({
     2025: US_REGULAR_CALENDAR_2025,
     2026: US_REGULAR_CALENDAR_2026,
-    2027: US_REGULAR_CALENDAR_2027
+    2027: US_REGULAR_CALENDAR_2027,
+    2028: US_REGULAR_CALENDAR_2028
   }),
   KRX: Object.freeze({
     2025: KRX_REGULAR_CALENDAR_2025,
@@ -302,6 +313,22 @@ export function openSessionDatesBetween(fromDate, toDate, { market = 'US', inclu
   if (OPEN_SESSION_MEMO.size >= 5000) OPEN_SESSION_MEMO.clear();
   OPEN_SESSION_MEMO.set(memoKey, out.slice());
   return out;
+}
+
+// The first business day on or after `date` (a filing deadline that falls on a weekend or holiday rolls forward, SEC
+// Exchange Act Rule 0-3). A year the calendar does not register rolls over weekends only (unknownYear 'weekday'), so a
+// missing table never stalls the walk; null for a bad date.
+export function nextOpenSessionOnOrAfter(date, { market = 'US' } = {}) {
+  const start = dateOnly(date);
+  if (!start) return null;
+  let cursor = Date.parse(`${start}T12:00:00Z`);
+  for (let i = 0; i < 14; i += 1, cursor += 86400000) {
+    const day = new Date(cursor).toISOString().slice(0, 10);
+    const session = resolveMarketCalendarSession({ market, date: day });
+    const weekday = new Date(cursor).getUTCDay();
+    if (session.status === 'open' || (session.status === 'unknown' && weekday !== 0 && weekday !== 6)) return day;
+  }
+  return null;
 }
 
 // v57.91 (performance audit): sessionPointBack asks this for every earlier point of a series, so the walk above ran

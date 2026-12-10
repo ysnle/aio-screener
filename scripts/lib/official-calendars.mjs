@@ -101,27 +101,31 @@ function validateFomcYear(year, meetings, { sepPending = false } = {}) {
   return null;
 }
 
-// The current year must parse to exactly 8 meetings (4 with SEP); the next year is optional (the Fed posts it
-// mid-year) but, when its panel exists, must pass the same test. Any anomaly fails the whole parse closed.
-// The Fed posts next year's dates before it marks the projection meetings (2027 panel, 2026-11-12: eight
-// meetings, no mark). That panel is accepted with sep null (not yet known); rejecting it had also taken the valid
-// current year off the screen. One to three marks is still an anomaly.
+// The current year must parse to exactly 8 meetings; the next year is optional (the Fed posts it mid-year) but, when
+// its panel exists, must pass the same test. Any anomaly fails the whole parse closed.
+// The Fed posts a year's dates before it marks the projection meetings (2027 panel, 2026-11-12: eight meetings, no
+// mark). A year with no mark is accepted with sep null and sepState 'not-yet-marked' — for the next year and, since the
+// panel can still be unmarked when its year begins, for the current year too (rejecting it froze the whole schedule on
+// the last parse). Exactly 4 marks is 'marked'; one to three or more than four marks is still an anomaly.
+export const FOMC_SEP_STATES = Object.freeze({ MARKED: 'marked', NOT_YET_MARKED: 'not-yet-marked' });
 export function selectFomcMeetings(parsed, nowMs = Date.now()) {
   const currentYear = new Date(nowMs).getUTCFullYear();
   const years = parsed?.years || {};
-  const currentReason = validateFomcYear(currentYear, years[currentYear]);
-  if (currentReason) return { ok: false, reason: currentReason, events: [], years: [] };
+  const currentReason = validateFomcYear(currentYear, years[currentYear], { sepPending: true });
+  if (currentReason) return { ok: false, reason: currentReason, events: [], years: [], sepState: {} };
   const published = [currentYear];
   if (years[currentYear + 1] !== undefined) {
     const nextReason = validateFomcYear(currentYear + 1, years[currentYear + 1], { sepPending: true });
-    if (nextReason) return { ok: false, reason: nextReason, events: [], years: [] };
+    if (nextReason) return { ok: false, reason: nextReason, events: [], years: [], sepState: {} };
     published.push(currentYear + 1);
   }
+  const sepState = {};
   const events = published.flatMap((year) => {
     const sepKnown = years[year].some((meeting) => meeting.sep);
+    sepState[year] = sepKnown ? FOMC_SEP_STATES.MARKED : FOMC_SEP_STATES.NOT_YET_MARKED;
     return years[year].map((meeting) => ({ calendarId: 'us-fomc', date: meeting.date, startDate: meeting.startDate, source: 'fed-official', sep: sepKnown ? meeting.sep : null }));
   });
-  return { ok: true, reason: null, events, years: published };
+  return { ok: true, reason: null, events, years: published, sepState };
 }
 
 // 12-hour recheck gate + last-known-good retention. `fetchHtml(url)` is called only when the previous check is older

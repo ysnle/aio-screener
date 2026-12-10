@@ -45,6 +45,12 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Produce on code that passed push CI
+        # 2026-12-10: red code neither ships nor produces (scripts/use-certified-code.mjs; see refresh-data.yml).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/use-certified-code.mjs --github-output
+
       # v59.85: the :27 cron is the fallback for the Worker's :05/:25/:45 dispatch (v59.81); it stands down when
       # a dispatched run started inside 15 minutes is live or succeeded (GitHub mostly delivers the cron late). Fails open.
       - name: Stand down a cron slot the Worker dispatch already covers
@@ -78,6 +84,8 @@ jobs:
         # v59.85: the shared publisher (set event-briefs). A file whose only change is generatedAt goes back to HEAD in the
         # index and the worktree (event-briefs.json since v59.62, kr-index-weights.json now), so a re-check makes no commit
         # and a push retry's rebase is never refused over a leftover modified file (run 42480198913 lost its briefs so).
+        # The set's afterStage runs ci-event-briefs-check.mjs (published-artifact section) on the staged briefs; its module
+        # graph imports no npm package, so this job needs Node only (no npm ci).
         env:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_RETRY: ${{ inputs.retry }}

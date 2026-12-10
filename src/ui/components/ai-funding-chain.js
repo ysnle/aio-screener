@@ -8,6 +8,7 @@ import { aiFundingChain } from '../../domain/themes/ai-funding-chain.js';
 import { FUNDING_CHAIN_WORDS as W } from '../../domain/content/funding-chain-words.js';
 import { RESEARCH_WORDS } from '../../domain/research/words.js';
 import { fundingChainInputs, requestFundingChainInputs } from '../../data/funding-chain.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 
 const AUTO_SOURCES = Object.freeze([
   'SEC EDGAR 현금흐름표(10-Q·10-K): 설비투자, 영업현금흐름, 잉여현금흐름',
@@ -88,8 +89,9 @@ export function fundingChainBlock(doc, chain, { id = null } = {}) {
       chain.sources.length ? (() => {
         const ul = el(doc, 'ul', null, 'research-ref__source-list');
         for (const source of chain.sources) {
-          const a = el(doc, 'a', source.name);
-          a.href = source.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          const href = safeExternalHref(source.url);
+          const a = el(doc, href ? 'a' : 'span', source.name);
+          if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
           const li = el(doc, 'li'); li.append(a); ul.append(li);
         }
         return ul;

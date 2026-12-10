@@ -59,7 +59,7 @@ function repoSizeFinding(sizeKb) {
   return { id: 'repo-size', label, status: 'CLEAR', note: `${mb} MB.` };
 }
 
-function aiBudgetFinding(usage) {
+export function aiBudgetFinding(usage) {
   const label = '공용 AI 월 예산';
   if (!usage || usage.configured === false) {
     return { id: 'ai-monthly-budget', label, status: 'NOT_CONFIGURED', note: 'AIO_OPERATOR_TOKEN·AIO_AUTOMATION_TOKEN이 없어 확인하지 않았습니다.' };
@@ -84,13 +84,20 @@ function aiBudgetFinding(usage) {
 export function evaluateWeeklyReview({ now, githubDispatchToken, cloudflareToken, repoSizeKb, aiUsage } = {}) {
   const nowMs = Date.parse(now);
   if (!Number.isFinite(nowMs)) throw new Error('evaluateWeeklyReview: now must be an ISO timestamp');
+  // v60.96: each section is evaluated on its own; a collector or rule that throws is an ALERT naming the section, so the
+  // review still renders and opens its issue (it was the one reader of the AI month and its own failure was silent).
+  const section = (id, label, evidence, evaluate) => {
+    if (evidence?.collectorFailed) return { id, label, status: 'ALERT', note: `이 항목 점검이 실패했습니다(${evidence.collectorFailed}). 주간 점검 실행 로그를 확인하세요.` };
+    try { return evaluate(evidence); }
+    catch (error) { return { id, label, status: 'ALERT', note: `이 항목 판정이 실패했습니다(${String(error?.message || error).slice(0, 120)}). 주간 점검 실행 로그를 확인하세요.` }; }
+  };
   const findings = [
-    tokenFinding('github-dispatch-token', 'AIO_REFRESH_DISPATCH_TOKEN (GitHub)', githubDispatchToken, nowMs,
-      `GitHub Settings → Developer settings → Fine-grained tokens에서 재발급한 뒤 ${SECRET_ACTION}하고 데이터 평면 배포를 다시 실행`),
-    tokenFinding('cloudflare-token', 'CLOUDFLARE_API_TOKEN', cloudflareToken, nowMs,
-      `Cloudflare 대시보드 → My Profile → API Tokens에서 Roll한 뒤 ${SECRET_ACTION}`),
-    repoSizeFinding(repoSizeKb),
-    aiBudgetFinding(aiUsage)
+    section('github-dispatch-token', 'AIO_REFRESH_DISPATCH_TOKEN (GitHub)', githubDispatchToken, (evidence) => tokenFinding('github-dispatch-token', 'AIO_REFRESH_DISPATCH_TOKEN (GitHub)', evidence, nowMs,
+      `GitHub Settings → Developer settings → Fine-grained tokens에서 재발급한 뒤 ${SECRET_ACTION}하고 데이터 평면 배포를 다시 실행(OPERATOR-RUNBOOK 디스패치 토큰 갱신)`)),
+    section('cloudflare-token', 'CLOUDFLARE_API_TOKEN', cloudflareToken, (evidence) => tokenFinding('cloudflare-token', 'CLOUDFLARE_API_TOKEN', evidence, nowMs,
+      `Cloudflare 대시보드 → My Profile → API Tokens에서 Roll한 뒤 ${SECRET_ACTION}`)),
+    section('repo-size', '저장소 크기', repoSizeKb, repoSizeFinding),
+    section('ai-monthly-budget', '공용 AI 월 예산', aiUsage, aiBudgetFinding)
   ];
   const needsAction = findings.some((finding) => finding.status === 'ALERT' || finding.status === 'WARN');
   return { now: new Date(nowMs).toISOString(), needsAction, findings };

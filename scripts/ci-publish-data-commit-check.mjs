@@ -98,6 +98,47 @@ try {
     const code = inRepo(runner, { set: 'data' });
     check('v59.85 a run checked out on a feature branch is refused before staging', code === 1 && remoteLog().split('\n').length === 1 && ghCalls().length === 0);
   }
+  { // 2026-12-10: red code neither ships nor produces — the producer runs the newest code that passed push CI
+    const { decideProducerCode, applyCertifiedCode } = await import('./use-certified-code.mjs');
+    const G = 'a'.repeat(40), R = 'b'.repeat(40);
+    const decide = (runs) => decideProducerCode(runs);
+    check('2026-12-10 a red newest push CI moves the producer to the newest code that passed',
+      decide([{ head_sha: R, status: 'completed', conclusion: 'failure' }, { head_sha: 'c'.repeat(40), status: 'completed', conclusion: 'cancelled' }, { head_sha: G, status: 'completed', conclusion: 'success' }]).codeSha === G);
+    check('2026-12-10 a running or passed newest push CI, an empty listing and a red run with no passed run below leave the checkout alone',
+      [[{ head_sha: R, status: 'in_progress', conclusion: null }, { head_sha: G, status: 'completed', conclusion: 'success' }],
+        [{ head_sha: R, status: 'completed', conclusion: 'success' }], [], [{ head_sha: R, status: 'completed', conclusion: 'failure' }]].every((runs) => decide(runs).mode === 'head'));
+
+    const { runner, other } = fresh();
+    mkdirSync(join(runner, 'code'), { recursive: true });
+    writeFileSync(join(runner, 'notes.txt'), 'green\n');
+    writeFileSync(join(runner, 'code/old-only.txt'), 'only the passed code has this\n');
+    git(runner, 'add', '-A'); git(runner, 'commit', '-q', '-m', 'green code');
+    const green = git(runner, 'rev-parse', 'HEAD');
+    writeFileSync(join(runner, 'notes.txt'), 'red\n');
+    rmSync(join(runner, 'code/old-only.txt'));
+    writeFileSync(join(runner, 'code/new-only.txt'), 'only the red code has this\n');
+    git(runner, 'add', '-A'); git(runner, 'commit', '-q', '-m', 'red code'); git(runner, 'push', '-q', 'origin', 'HEAD:main');
+    git(other, 'pull', '-q');
+    const counts = applyCertifiedCode(runner, green, ['public-data/a.json', 'public-data/b.json']);
+    check('2026-12-10 the working tree holds the passed code, and git sees no change against HEAD',
+      counts.changed === 1 && counts.added === 1 && counts.removed === 1 && readFileSync(join(runner, 'notes.txt'), 'utf8') === 'green\n'
+        && existsSync(join(runner, 'code/old-only.txt')) && !existsSync(join(runner, 'code/new-only.txt'))
+        && git(runner, 'status', '--porcelain') === '' && git(runner, 'diff', '--name-only', 'HEAD') === '', JSON.stringify(counts));
+    // The producer writes data; the candidate names only that file, and a push race rebases with the hidden code in place.
+    writeFileSync(join(runner, 'public-data/a.json'), '{"v":9}\n');
+    // The candidate's file set, by the same two commands verify-refresh-candidate.mjs candidateFiles() runs.
+    const candidateSet = [...git(runner, 'diff', '--no-renames', '--name-only', 'HEAD').split('\n'), ...git(runner, 'ls-files', '--others', '--exclude-standard').split('\n')].filter(Boolean);
+    otherPush(other, 'public-data/b.json', '{"generatedAt":"2026-11-08T13:00:00Z","v":2}\n');
+    const code = inRepo(runner, { set: 'data' });
+    const remoteNotes = git(tmp, '--git-dir', remote, 'show', 'main:notes.txt');
+    check('2026-12-10 the candidate and the commit carry the data only, and main keeps its own code after a push race',
+      JSON.stringify(candidateSet) === JSON.stringify(['public-data/a.json']) && code === 0 && outputs().changed === 'true'
+        && remoteNotes === 'red' && git(tmp, '--git-dir', remote, 'show', 'main:public-data/a.json') === '{"v":9}'
+        && git(tmp, '--git-dir', remote, 'show', '--name-only', '--format=', 'main') === 'public-data/a.json'
+        && readFileSync(join(runner, 'notes.txt'), 'utf8') === 'green\n' && !midRebase(runner),
+      `files=${JSON.stringify(candidateSet)} code=${code} notes=${remoteNotes}`);
+    writeFileSync(outFile, '');
+  }
   { // timestamp-only rewrite goes back to HEAD in index and worktree
     const { runner } = fresh();
     writeFileSync(join(runner, 'public-data/b.json'), '{"generatedAt":"2026-11-08T14:00:00Z","v":1}\n');
@@ -232,6 +273,13 @@ for (const [id, set] of Object.entries(DATA_PUBLISH_SETS)) {
 for (const workflow of new Set(Object.values(DATA_PUBLISH_SETS).map((set) => set.workflow))) {
   const text = read(`.github/workflows/${workflow}`);
   check(`v59.85 ${workflow} keeps no hand-written push loop`, !/until git push|git push origin HEAD:main|stage_if_exists/.test(text));
+  // 2026-12-10: every job that publishes a set first moves to code that passed push CI, before any producer runs.
+  for (const job of text.split(/\n  (?=[a-z][a-z0-9-]*:\n)/).filter((part) => /publish-data-commit\.mjs --set /.test(part))) {
+    const certified = job.indexOf('run: node scripts/use-certified-code.mjs --github-output');
+    const firstProducer = job.search(/run: (?:\|\n\s+)?[^\n]*node scripts\/(?:fetch-|build-|refresh-|sync-)/);
+    check(`2026-12-10 ${workflow} job ${job.slice(0, job.indexOf(':'))} produces on code that passed push CI`,
+      certified > 0 && job.indexOf('uses: actions/setup-node@') < certified && (firstProducer < 0 || certified < firstProducer), `certified=${certified} firstProducer=${firstProducer}`);
+  }
 }
 // The publisher is the only way a workflow commits, so its public-data/ rule covers every data commit. The one
 // other commit is the browser test pin (architecture/browser-data-fixture.json), which watchdog-browser.yml re-pins.

@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { freemem } from 'node:os';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
+import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
@@ -11,7 +11,7 @@ import { atomicWriteJsonSync } from './lib/atomic-write.mjs';
 import { fileURLToPath } from 'node:url';
 import { validateBrowserEvidence, evidenceDigest } from './lib/browser-evidence.mjs';
 import { failureCauseLines } from './lib/qa-failure-cause.mjs';
-import { DATA_RUN_ENV, PROPERTY_RUN_ENV, WATCHDOG_PROFILE, failureBlocks, qaOrigin, runsInDataRun, runsInPropertyReport } from './lib/qa-live-data.mjs';
+import { DATA_RUN_ENV, HELD_CHECKS_ENV, PROPERTY_RUN_ENV, WATCHDOG_PROFILE, failureBlocks, qaOrigin, runsInDataRun, runsInPropertyReport } from './lib/qa-live-data.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifestPath = process.env.AIO_QA_MANIFEST_PATH ? resolve(process.env.AIO_QA_MANIFEST_PATH) : join(root, 'architecture', 'qa-pipeline.json');
@@ -448,6 +448,9 @@ if (profile === WATCHDOG_PROFILE) {
     phase: Number(home.phase || 0),
     kind: home.kind || 'static',
     cache: false,
+    // 2026-12-10: the watchdog's red verdict opens the assigned PIPELINE-DOWN issue ("사이트 멈춤"), so a re-run data
+    // gate turns it red only when it is a publish guard; the others are reported (ADVISORY + held-check list).
+    watched: true,
     args: Array.isArray(gate.watchdog?.args) ? gate.watchdog.args : (gate.args || []),
   }));
   selectedGates = [...selectedGates, ...watched];
@@ -855,7 +858,7 @@ function runGate(gate) {
           }
         }
 
-        const advisory = status === 'FAIL' && !failureBlocks(gate, origin);
+        const advisory = status === 'FAIL' && !failureBlocks(gate, origin, { dataRun: dataRun || gate.watched === true });
         const result = {
           id: gate.id,
           group: gate.group,
@@ -886,7 +889,7 @@ function runGate(gate) {
           writeJsonAtomic(cachePath, successCache);
           console.log(`[qa] PASS ${gate.id} (${durationMs}ms)`);
         } else {
-          console.error(`[qa] ${advisory ? 'ADVISORY' : 'FAIL'} ${gate.id} (${durationMs}ms${timedOut ? ', timeout' : ''})${advisory ? ' — live content in a CI contract shard; its watchdog twin keeps watching it' : ''}`);
+          console.error(`[qa] ${advisory ? 'ADVISORY' : 'FAIL'} ${gate.id} (${durationMs}ms${timedOut ? ', timeout' : ''})${advisory ? (gate.liveData === 'content' && origin === 'ci' ? ' — live content in a CI contract shard; its watchdog twin keeps watching it' : ' — not a publish guard: the data commit goes ahead and this check is escalated') : ''}`);
           // Job logs expire and their download host is not reachable from every agent session, but check-run
           // annotations stay readable through the API, so the quarterly gate cleanup can count failures per gate.
           const level = advisory ? 'warning' : 'error';
@@ -902,6 +905,12 @@ function runGate(gate) {
           // rows after its one FAIL row), which sent the reader into a 34KB failure file to find the cause.
           const causes = failureCauseLines(redactText([stdout, stderr].filter(Boolean).join('\n'), secrets));
           if (causes.length) console.error(`[qa] CAUSE ${gate.id}: ${causes.join(' | ')}`);
+          // A data-run check that is not a publish guard does not stop the commit; the workflow reads this list and
+          // escalates it (one JSON row per held check: scripts/lib/qa-live-data.mjs, report-held-checks.mjs).
+          if (advisory && (dataRun || gate.watched === true) && process.env[HELD_CHECKS_ENV]) {
+            const lastLine = redactText([stdout, stderr].filter(Boolean).join('\n'), secrets).split(/\r?\n/).filter((line) => line.trim()).pop();
+            appendFileSync(process.env[HELD_CHECKS_ENV], `${JSON.stringify({ id: gate.id, cause: (causes[0] || lastLine || 'failed without output').slice(0, 400) })}\n`);
+          }
           // On GitHub Actions the cause also becomes a check annotation — it shows on the run summary and through
           // the checks API, where the job log and artifacts are not always reachable (redacted, bounded, one line).
           if (process.env.GITHUB_ACTIONS === 'true') {

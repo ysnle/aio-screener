@@ -20,6 +20,15 @@ for (const [name, toml] of [['proxy', proxyToml], ['data-plane', dataToml]]) {
   check(`${name} declares a bounded sampling rate`, /head_sampling_rate\s*=\s*(?:0(?:\.\d+)?|1(?:\.0+)?)/.test(toml));
 }
 check('proxy health exposes its deployment revision', /AIO_APP_REVISION/.test(proxyToml) && /env\.AIO_APP_REVISION/.test(worker));
+// v60.96: ratelimit namespace_ids are account-wide and bindings that share one share counters. The data plane declares its
+// own (RATE_LIMIT_DATA_PLANE); it must not reuse any proxy id, nor the retired 1003 (RATE_LIMIT_RELAY, removed v60.39).
+{
+  const ids = (toml) => [...toml.matchAll(/namespace_id\s*=\s*"(\d+)"/g)].map((m) => m[1]);
+  const dataIds = ids(dataToml);
+  const taken = new Set([...ids(proxyToml), '1003']);
+  check(`v60.96 the data-plane rate-limit binding declares its own namespace_id (data ${dataIds.join(',') || 'none'}; proxy and retired ${[...taken].join(',')})`,
+    /name = "RATE_LIMIT_DATA_PLANE"/.test(dataToml) && dataIds.length > 0 && dataIds.every((id) => !taken.has(id)) && new Set(dataIds).size === dataIds.length);
+}
 check('P1312/R658/QA-OPS-02 private AI usage route and Durable Object query are explicit without changing public health requirements',
   workerEndpoints.proxy?.operatorAiUsagePath === '/_ops/ai-usage'
   && workerEndpoints.security?.operatorObservationRequires?.includes('AIO_OPERATOR_TOKEN')

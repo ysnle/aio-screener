@@ -730,6 +730,13 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   assert.deepEqual(ledgerAt({ us: '2026-12-07', kr: '2026-12-07' }, '2026-12-08T09:30:00Z'), ['KR session 2026-12-08 closed 180 minutes ago and the ledger still stands at 2026-12-07']);
   assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-04' }, '2026-12-06T11:30:00Z'), [], 'a weekend has no newer session to reflect');
   assert.deepEqual(saturday.counts, { assets: ASSETS.length, missingAssets: 0, rankedMoves: 3, causedMoves: 2, unexplainedLarge: 0, pastReleases: 1 });
+  // News providers lag the close: no cause on the 12/7 session one hour after its 21:00Z close is pending, not a failure;
+  // past the ledger's 150-minute grace (SESSION_REFLECT_GRACE_MS) it fails.
+  const uncaused = (at) => publishedCompleteness({ now: Date.parse(at), day: { sessions: { us: '2026-12-07', kr: '2026-12-07' },
+    facts: [...prices, ...['NVDA', 'AVGO', 'ORCL'].map((sym) => ({ ...move(sym, -3), date: '2026-12-07' }))] } });
+  const early = uncaused('2026-12-07T22:00:00Z');
+  assert.deepEqual([early.failures, early.pending], [[], ['none of the 3 ranked moves of 2026-12-07 carries a cause']], 'inside the grace the missing causes are pending');
+  assert.deepEqual(uncaused('2026-12-08T00:00:00Z').failures, ['none of the 3 ranked moves of 2026-12-07 carries a cause'], 'past the grace they fail');
 });
 
 await Promise.all(pending);

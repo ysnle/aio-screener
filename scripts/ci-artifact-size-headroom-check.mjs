@@ -54,7 +54,14 @@ const BUDGETS = [
   // the client reads at most 1 MiB (src/data/artifact-registry.js EVENT_BRIEFS).
   { id: 'event-briefs', bytes: size('public-data/event-briefs.json'), budget: 1_048_576 },
   // 50 top-name weight rows; the client reads at most 64 KiB (src/data/artifact-registry.js KR_INDEX_WEIGHTS).
-  { id: 'kr-index-weights', bytes: size('public-data/kr-index-weights.json'), budget: 65_536 }
+  { id: 'kr-index-weights', bytes: size('public-data/kr-index-weights.json'), budget: 65_536 },
+  // The two boot downloads (index.html prefetches both before any script; src/data/boot-prefetch.js) had no byte budget and no
+  // client cap. Budget = the committed size on 2026-12-10 + 25%, rounded up to 100 KB. history.json was 4,401,761 B at its
+  // 420-row cap, but per-row fieldMeta grew from ~4.8 KB (2025-10 rows) to ~16.5 KB (2026-12 rows), so the same 420 rows head
+  // to ~7 MB: each day adds ~11 KB net and the 90% warning comes in ~50 days. The fix is the format (field-profile table,
+  // ~44% smaller; scripts/producer/history.mjs, src/domain/market/indices/history-rows.js), not a larger budget.
+  { id: 'boot-history', bytes: size('public-data/history.json'), budget: 5_600_000 },
+  { id: 'boot-data', bytes: size('public-data/data.json'), budget: 800_000 }
 ];
 
 // v58.81 (refresh 10/26): `--only <prefix>` checks one lane's budgets (the 13F lane runs it for `masters-`), so an

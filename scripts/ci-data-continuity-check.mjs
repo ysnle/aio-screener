@@ -155,6 +155,13 @@ function runProducerChecks() {
     && screenerSet.afterStage.some((command) => command.includes('--expect-staged'))
     && screenerWorkflow.includes('scripts/publish-data-commit.mjs --set refresh-screener --candidate "$RUNNER_TEMP/aio-refresh-screener-candidate.json"'),
     JSON.stringify(screenerSet.afterStage));
+  // The refresh-data gates read public-data/event-briefs.json; a brief commit is checked by the same published-artifact
+  // section before it is committed, so a bad brief cannot fail every market refresh until the next brief run.
+  const briefsSet = DATA_PUBLISH_SETS['event-briefs'];
+  check('event-briefs set runs the published-artifact check on the staged briefs before commit',
+    briefsSet.afterStage.some((command) => /^AIO_QA_DATA_RUN=1 node scripts\/ci-event-briefs-check\.mjs$/.test(command))
+    && fs.readFileSync(path.join(ROOT, 'scripts', 'ci-event-briefs-check.mjs'), 'utf8').includes("['published-artifact', async () => {"),
+    JSON.stringify(briefsSet.afterStage));
   check('producer:market-snapshot-uses-atomic-writes', snapshot.includes("import { atomicWriteFile } from './lib/atomic-write.mjs';")
     && snapshot.includes('atomicWriteFile(MARKET_SNAPSHOT_STATUS_OUT')
     && snapshot.includes('atomicWriteFile(MARKET_SNAPSHOT_OUT'), 'market snapshot can be torn during replacement');

@@ -73,6 +73,29 @@ const normalized = await good.root.fetchViaProxy(url(),{parseJson:true,allowStal
 check(normalized.chart.result && !normalized.contents, 'cached wrapper is normalized identically to network response');
 for (let i=0;i<40;i++) good.root._aioProxyWriteCache({schema:2,url:`https://example.org/${i}`,body:'ok',collectedAt:Date.now(),provider:'fixture'});
 check([...good.store.keys()].filter(key=>key.startsWith('aio_proxy_v2_')).length<=32,'cache retention is bounded');
+// The store's total size is capped (the old 32 x 262,144 chars passed the origin's ~5 M quota), eviction keeps the newest
+// and never parses a stored payload, and a quota error evicts instead of throwing.
+{
+  const big = harness();
+  const body = 'x'.repeat(200000);
+  for (let i=0;i<6;i++) big.root._aioProxyWriteCache({schema:2,url:`https://example.org/big/${i}`,body,collectedAt:1000+i,provider:'fixture'});
+  const kept = [...big.store.entries()].filter(([key])=>key.startsWith('aio_proxy_v2_'));
+  const chars = kept.reduce((sum,[key,value])=>sum+key.length+value.length,0);
+  check(chars<=524288 && kept.length>=2 && big.store.has(big.root._aioProxyCacheKey('https://example.org/big/5')) && !big.store.has(big.root._aioProxyCacheKey('https://example.org/big/0')), `proxy cache keeps under 1 MB in total and evicts the oldest first (${kept.length} entries, ${chars} chars)`);
+  let parses = 0;
+  const realParse = JSON.parse;
+  big.root.JSON = { stringify: JSON.stringify, parse: (text, ...rest) => { if (String(text).length > 1000) parses += 1; return realParse(text, ...rest); } };
+  vm.runInContext('JSON = window.JSON', big.context);
+  for (let i=6;i<10;i++) big.root._aioProxyWriteCache({schema:2,url:`https://example.org/big/${i}`,body,collectedAt:1000+i,provider:'fixture'});
+  check(parses===0, `a cache write parses no stored payload to order eviction (${parses} payload parses)`);
+  const tight = harness();
+  const realSet = tight.root.localStorage.setItem;
+  tight.root.localStorage.setItem = (key,value) => { const used=[...tight.store.entries()].reduce((s,[k,v])=>s+(k===key?0:k.length+v.length),0); if (used+key.length+value.length>300000) { const e=new Error('QuotaExceededError'); e.name='QuotaExceededError'; throw e; } realSet(key,value); };
+  let threw = null;
+  try { for (let i=0;i<4;i++) tight.root._aioProxyWriteCache({schema:2,url:`https://example.org/q/${i}`,body:'y'.repeat(120000),collectedAt:2000+i,provider:'fixture'}); } catch (error) { threw = error; }
+  const index = JSON.parse(tight.store.get('aio_proxy_index_v2') || '{}');
+  check(!threw && tight.store.has(tight.root._aioProxyCacheKey('https://example.org/q/3')) && !tight.store.has(tight.root._aioProxyCacheKey('https://example.org/q/0')) && Object.keys(index).every((key)=>tight.store.has(key)), 'a quota error evicts the oldest entry and stores the newest without throwing; the index lists only stored entries');
+}
 const wrong = harness({fetcher:async()=>new Response(JSON.stringify(chart('SPY')))});
 await assert.rejects(wrong.root.fetchViaProxy(url('AAPL'),{parseJson:true}));
 check(wrong.store.size===0,'wrong-symbol upstream payload never enters cache');

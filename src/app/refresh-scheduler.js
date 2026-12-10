@@ -121,6 +121,7 @@ export function installRefreshScheduler(window = globalThis) {
         cfg._lastErr = resolved.error || resolved.reason || 'scheduler task returned no update';
         cfg._status = resolved.status || (resolved.skipped ? 'missing' : 'failed');
         cfg._failureReason = cfg._lastErr;
+        if (!resolved.skipped) cfg.retryCount = (cfg.retryCount || 0) + 1;
         return {
           key: key,
           ok: false,
@@ -144,6 +145,7 @@ export function installRefreshScheduler(window = globalThis) {
         cfg._lastErr = resolved.length ? 'every scheduled job failed' : 'no scheduled job ran';
         cfg._status = resolved.length ? 'failed' : 'missing';
         cfg._failureReason = cfg._lastErr;
+        if (resolved.length) cfg.retryCount = (cfg.retryCount || 0) + 1;
         return { key: key, ok: false, skipped: !resolved.length, updated: false, error: cfg._lastErr, result: resolved };
       }
       if (resolved && typeof resolved === 'object' && resolved.updated === false && resolved.skipped) {
@@ -249,9 +251,23 @@ export function installRefreshScheduler(window = globalThis) {
   _assignRefreshScheduleFunctions();
 
   // v21: ±15% jitter so concurrent readers do not call a provider at the same instant.
+  const JITTER = 0.15;
   function jitteredInterval(baseMs) {
-    const jitter = baseMs * 0.15;
+    const jitter = baseMs * JITTER;
     return baseMs + Math.floor(Math.random() * jitter * 2 - jitter);
+  }
+  // Consecutive failures (cfg.retryCount, reset by a success) double the wait before the next try, up to 8 intervals and
+  // never past an hour (an interval already longer than that stays as it is): a provider that is down is asked a few
+  // times an hour, not every 3 minutes for as long as the tab is open.
+  const BACKOFF_MAX_FACTOR = 8;
+  const BACKOFF_MAX_MS = 60 * 60 * 1000;
+  function _backoffMs(cfg, baseMs) {
+    const n = cfg.retryCount || 0;
+    return n > 0 ? Math.min(baseMs * Math.min(2 ** n, BACKOFF_MAX_FACTOR), Math.max(baseMs, BACKOFF_MAX_MS)) : baseMs;
+  }
+  // A failing task waits out its backoff from the end of the failed run, whoever started the next try.
+  function _backingOff(cfg, baseMs, share) {
+    return (cfg.retryCount || 0) > 0 && Date.now() - (cfg.lastRunEnd || 0) < _backoffMs(cfg, baseMs) * share;
   }
 
   // The session policy's question for a timed run. The last run is the later of a scheduled start and a recorded success
@@ -261,6 +277,7 @@ export function installRefreshScheduler(window = globalThis) {
   }
   // While the session is open the timer chain itself keeps the interval; a stretched interval is checked against the last run.
   function _timedRunDue(key, cfg) {
+    if (_backingOff(cfg, cfg.interval, 1 - JITTER)) return false;
     const due = _interval(key, cfg);
     return due === cfg.interval || Date.now() - Math.max(cfg.lastRunStart || 0, cfg._lastOk || 0) >= due;
   }
@@ -279,7 +296,7 @@ export function installRefreshScheduler(window = globalThis) {
         cfg.timer = null;
         if (!current()) return;
         if (_timedRunDue(key, cfg)) await _runScheduledTask(key, cfg, showError);
-        arm(jitteredInterval(cfg.interval));
+        arm(jitteredInterval(_backoffMs(cfg, cfg.interval)));
       }, delay);
     };
     arm(firstDelay);
@@ -440,6 +457,8 @@ export function installRefreshScheduler(window = globalThis) {
         // 연계점①: news 태스크이고 주간뉴스 만료 임박 — stale 기준 무시하고 강제 실행
         var forceRefresh = (key === 'news' && weeklyNewsExpiring);
         if (!forceRefresh && lastOk && (now - lastOk) < staleThreshold) return;
+        // A failing task is not retried on every page entry: it waits half its backoff, as a fresh one waits half its interval.
+        if (!forceRefresh && _backingOff(cfg, _interval(key, cfg, 600000), 0.5)) return;
         // per-task on-enter 최소 간격 30초 (페이지 빠른 전환 폭주 차단)
         if (_aioPageRefreshLast[key] && (now - _aioPageRefreshLast[key]) < 30000) return;
         _aioPageRefreshLast[key] = now;

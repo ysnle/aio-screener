@@ -70,9 +70,28 @@ export function watchdogGates(manifest) {
   return Object.entries(manifest?.groups || {}).flatMap(([name, group]) => (group.gates || []).filter((gate) => groups.includes(name) || gate.watchdog));
 }
 
+// 2026-12-10 (publish guard): the three rules above each took one kind of gate out of a data run after it had stopped the
+// live data (content 11/04, code 11/23, property 12/03), and every gate left in a data run still refused the whole
+// publication: from 12/03 to 12/10, 57 of 67 failed refresh runs stopped at the pre-push gates — 22 hours on a sentence
+// check (12/04-05) and 6 hours on a policy-meeting reference row (12/10) while quotes, history and the snapshot were valid.
+// The default is now the other way round. In a data run a gate refuses the commit only when it is declared a publish
+// guard: it reads the candidate artifacts themselves and its failure means a screen would show a wrong or broken core
+// value (quotes, closes, history, the snapshot, screener rows, the SEC projection, the files a deploy is attested on).
+// Every other data gate still runs there; its failure is reported (ADVISORY), written to the held-check list and
+// escalated in an issue, and the data publishes. Every data gate declares `publishGuard` true or false
+// (ci-qa-pipeline-contract-check.mjs), so a new gate cannot start blocking publication by default. Source runs — local,
+// push CI of a code commit, the watchdog — are unchanged: every gate blocks there.
+export const HELD_CHECKS_ENV = 'AIO_QA_HELD_CHECKS_FILE';
+
+/** true when this data gate refuses a data commit (a producer's pre-push run or the CI of a data-only commit). */
+export function guardsPublication(gate) {
+  return gate?.inputClass === 'data' && gate?.publishGuard === true;
+}
+
 /** true when a failure of this gate fails the run (false = reported as ADVISORY). */
-export function failureBlocks(gate, origin) {
-  return !(origin === CI_ORIGIN && gate?.liveData === 'content');
+export function failureBlocks(gate, origin, { dataRun = false } = {}) {
+  if (origin === CI_ORIGIN && gate?.liveData === 'content') return false;
+  return dataRun ? guardsPublication(gate) : true;
 }
 
 /** true when a wall-clock date judgement (document age) fails the run here; in a CI contract shard it is a warning. */

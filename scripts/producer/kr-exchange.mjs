@@ -26,23 +26,43 @@ const KR_EXCHANGE_FAILURE_LIMIT = 8;
 let _krExchangeFailures = 0;
 let _krExchangeSuccesses = 0;
 
-export function parseKrDailySeries(text) {
+// The series' own header row names its columns: [['날짜', '시가', '고가', '저가', '종가', '거래량', '외국인소진율'], ...].
+// Columns are read by these names, never by position, so a reordered or renamed column cannot publish a high or an open as a
+// close (low <= close <= high alone passes an open or a swapped high/low-bounded value).
+export const KR_DAILY_SERIES_COLUMNS = Object.freeze({ date: '날짜', open: '시가', high: '고가', low: '저가', close: '종가', volume: '거래량' });
+
+/**
+ * Pure: the portal's daily series text → { rows, shape }. `shape` is null when the header names every column read here;
+ * 'header-missing' or 'columns-changed' when the answer is not the series this parser reads (rows are then empty, and the
+ * caller reports a changed source instead of "no sessions").
+ */
+export function readKrDailySeries(text) {
+  const source = String(text || '');
+  const header = source.match(/\[\s*\[\s*((?:'[^']*'|"[^"]*")(?:\s*,\s*(?:'[^']*'|"[^"]*"))*)\s*\]/);
+  if (!header) return { rows: [], shape: source.trim() ? 'header-missing' : null };
+  const names = [...header[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => (m[1] ?? m[2]).trim());
+  const at = Object.fromEntries(Object.entries(KR_DAILY_SERIES_COLUMNS).map(([key, name]) => [key, names.indexOf(name)]));
+  if (Object.values(at).some((index) => index < 0)) return { rows: [], shape: 'columns-changed' };
   const rows = [];
   const seen = new Set();
-  const rx = /\["(\d{8})",\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+)/g;
-  let m;
-  while ((m = rx.exec(String(text || ''))) !== null) {
-    const d = m[1];
+  for (const m of source.slice(header.index + header[0].length).matchAll(/\[\s*("\d{8}"[^\[\]]*)\]/g)) {
+    let cells;
+    try { cells = JSON.parse(`[${m[1]}]`); } catch { continue; }
+    const d = String(cells[at.date]);
     const date = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
     const check = new Date(`${date}T12:00:00Z`);
-    if (!Number.isFinite(check.getTime()) || check.toISOString().slice(0, 10) !== date || seen.has(date)) continue;
-    const [open, high, low, close, volume] = m.slice(2, 7).map(Number);
+    if (!/^\d{8}$/.test(d) || !Number.isFinite(check.getTime()) || check.toISOString().slice(0, 10) !== date || seen.has(date)) continue;
+    const [open, high, low, close, volume] = ['open', 'high', 'low', 'close', 'volume'].map((key) => Number(cells[at[key]]));
     // An exchange bar must be internally consistent; anything else is not used to correct a provider bar.
     if (!(close > 0) || !(high > 0) || !(low > 0) || high < low || close > high || close < low) continue;
     seen.add(date);
     rows.push({ date, open, high, low, close, volume: Number.isFinite(volume) ? volume : null });
   }
-  return rows.sort((a, b) => a.date.localeCompare(b.date));
+  return { rows: rows.sort((a, b) => a.date.localeCompare(b.date)), shape: null };
+}
+
+export function parseKrDailySeries(text) {
+  return readKrDailySeries(text).rows;
 }
 
 export function reconcileKrExchangeCloses(rows, exchangeRows, { nullCloseDates = [], maxDeviation = KR_EXCHANGE_CLOSE_MAX_DEVIATION, fetchedAt = new Date().toISOString(), nowMs = Date.now() } = {}) {
@@ -150,9 +170,10 @@ export async function fetchKrExchangeDaily(sym, startDate, endDate = _krTodayDat
   const url = 'https://api.finance.naver.com/siseJson.naver?symbol=' + code + '&requestType=1&startTime='
     + String(startDate || '').replace(/-/g, '') + '&endTime=' + String(endDate || '').replace(/-/g, '') + '&timeframe=day';
   try {
-    const rows = parseKrDailySeries(await _fetchRss(url, 12000));
+    const { rows, shape } = readKrDailySeries(await _fetchRss(url, 12000));
     if (rows.length) _krExchangeSuccesses += 1; else _krExchangeFailures += 1;
-    return { rows, error: rows.length ? null : 'empty-series' };
+    // A changed answer (no header, renamed columns) is not an empty series.
+    return { rows, error: rows.length ? null : shape ? `shape-changed:${shape}` : 'empty-series' };
   } catch (e) {
     _krExchangeFailures += 1;
     return { rows: [], error: String((e && e.message) || e).slice(0, 80) };

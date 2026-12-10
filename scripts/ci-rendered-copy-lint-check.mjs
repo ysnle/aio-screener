@@ -44,7 +44,10 @@ export const COPY_RULES = Object.freeze([
   // window changes at one precision ('직전 거래일 종가 대비 0.00%, 20거래일 0.0%'). Whole-number rule thresholds
   // ('WTI 20일 -5% 이하') are not measured changes and do not count.
   ['zero-direction', /(?:^|[^\d.,])[+-]?0(?:\.0+)?(?:%p|%|bp|pt)?\s*\([^)]*(?:강세|약세|상승|하락|확대|축소|오름|내림)\)/],
-  ['mixed-precision', { test: (line) => new Set([...line.matchAll(/(?:대비|거래일|일|주|개월|년)\s+[+-]?\d+\.(\d+)%(?!p)/g)].map((m) => m[1].length)).size > 1 }]
+  // A bare 'N년' before an unsigned percentage is a bond tenor and its yield level ('금리는 10년 4.94%'), not a window
+  // change; a change over years is printed signed ('1년 +12.3%'). Live run 48529180867 (12-10) flagged the 10-year yield
+  // beside '20거래일 +2.4%' as two precisions of one change.
+  ['mixed-precision', { test: (line) => new Set([...line.matchAll(/(?:(?:대비|거래일|일|주|개월)\s+[+-]?|년\s+[+-])\d+\.(\d+)%(?!p)/g)].map((m) => m[1].length)).size > 1 }]
 ]);
 // Questions belong in long prose only; a short label, heading, chip or card line written as a question
 // ('연준이 더 올릴까, 멈출까', '왜 보는가', '오늘의 질문') reads as a quiz. It is read with news headlines hidden (their
@@ -136,7 +139,7 @@ if (isMain) {
       return text;
     });
     const seen = new Set([...lintLines(canaryText, 'canary'), ...questionLines(canaryText, 'canary')].map((hit) => hit.rule));
-    const clean = lintLines('코스피 10/23 +0.3%, 원/달러 -0.2%입니다. 2년물 − 기준금리 0.82%p\n직전 거래일 종가 대비 +0.12%, 20거래일 -1.30%(엔 강세)', 'canary');
+    const clean = lintLines('코스피 10/23 +0.3%, 원/달러 -0.2%입니다. 2년물 − 기준금리 0.82%p\n직전 거래일 종가 대비 +0.12%, 20거래일 -1.30%(엔 강세)\n달러는 104.65로 20거래일 +2.4% 강해졌고, 금리는 10년 4.94%로 중립입니다.', 'canary');
     const missing = [...COPY_RULES.map(([rule]) => rule), 'question-label'].filter((rule) => !seen.has(rule));
     if (missing.length || clean.length) failures.push({ message: 'rendered copy lint canary failed (v58.74)', detail: { missing, clean } });
     await page.evaluate(() => {

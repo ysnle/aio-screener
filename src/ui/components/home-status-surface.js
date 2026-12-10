@@ -3,6 +3,7 @@
 // the operator-note.json loader and its placeholder check went to src/data/operator-note.js (ui code does not fetch). Callers keep the same window globals; src/app/compatibility-globals.js
 // installs this before DOMContentLoaded, as data-status-surface.js is.
 import { installOperatorNote } from '../../data/operator-note.js';
+import { publishedDataLag } from './data-status-surface.js';
 
 export function installHomeStatusSurface(window = globalThis, document = globalThis.document) {
   // The loader runs at boot for the home card, so it stays in the boot set (a lazy chunk landed in the post-boot window).
@@ -56,7 +57,7 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
   window._aioRenderOperatorNote = _aioRenderOperatorNote;
 
   // v50.24/WO-4: 서버 데이터 나이를 topbar 배지로 표면화 — 사용자가 "지금 보는 데이터가 N분 전 것"을
-  // 항상 알 수 있게. 60분+ amber, 180분+ red. ageMin은 _serverDataMeta.generatedAt 기준으로 매번 재계산
+  // 항상 알 수 있게. 60분+ amber, 갱신 주기로 설명되지 않는 나이(publishedDataLag)면 '이후 갱신 없음'. ageMin은 _serverDataMeta.generatedAt 기준으로 매번 재계산
   // (배지 갱신 타이머가 1분마다 호출해도 나이가 정확히 카운트업되도록).
   function _aioRenderServerDataAge() {
     try {
@@ -72,18 +73,20 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
       var kst = (d.getUTCMonth()+1) + '-' + String(d.getUTCDate()).padStart(2,'0')
               + ' ' + String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0') + ' KST';
       var txt, cls, title;
-      if (meta.marketCyclePublished !== true) {
+      // One staleness rule with the page notice (data-status-surface.js publishedDataLag): past what the refresh cycle
+      // explains, the badge says the data stopped, not only a colour, at any age.
+      var lag = publishedDataLag(meta.generatedAt, Date.now());
+      if (typeof window._aioRenderStaleNotice === 'function') window._aioRenderStaleNotice();
+      if (lag && lag.late) {
+        txt = kst + ' 이후 갱신 없음'; cls = 'fb-stale';
+        title = '데이터가 ' + kst + ' 이후 갱신되지 않았습니다(' + age + '분 경과). 뉴스·읽기·기록은 이 시각 기준입니다.';
+      } else if (meta.marketCyclePublished !== true) {
         txt = '' + kst + ' 시도';
         cls = 'fb-static';
         title = '최근 서버 시도는 시장 스냅샷으로 발행되지 않았습니다. 현재 시세는 마지막 성공본(LKG) 참고자료일 수 있습니다.\n'
           + kst + ' | cycle=' + (meta.cycleStatus || 'unknown');
       } else if (age < 60)       { txt = '' + kst + ' 갱신'; cls = 'fb-live';   title = '서버(GitHub Actions)가 ' + age + '분 전 수집한 데이터 — 신선\n' + kst + ' | 시세 ' + (meta.symbolsOk||'?') + '개'; }
-      else if (age < 180) { txt = '' + kst + ' 갱신'; cls = 'fb-static'; title = '서버 데이터 ' + age + '분 경과 (자동 갱신 대기)\n' + kst + ' | 시세 ' + (meta.symbolsOk||'?') + '개'; }
-      else {
-        var h = Math.floor(age / 60);
-        txt = '' + kst + ' (' + h + 'h 전)'; cls = 'fb-stale';
-        title = '서버 데이터 ' + h + '시간 경과 — GitHub Actions cron이 지연/중단됐을 수 있음\n' + kst;
-      }
+      else { txt = '' + kst + ' 갱신'; cls = 'fb-static'; title = '서버 데이터 ' + age + '분 경과 (자동 갱신 대기)\n' + kst + ' | 시세 ' + (meta.symbolsOk||'?') + '개'; }
       el.textContent = txt;
       el.className = 'freshness-badge ' + cls;
       el.style.display = '';

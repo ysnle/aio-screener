@@ -1,16 +1,15 @@
 // scripts/fixtures/pipeline-semantics/operations.mjs — v59.45 pipeline review regressions (operations alert recovery, SLO recovery)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { reconcileWorkflowRun } from '../../operations-alert/reconcile.mjs';
 
-// The alert logic lives inline in the workflow; run its github-script body against an in-memory GitHub API.
-const require = createRequire(import.meta.url);
-const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+// The alert logic lives in scripts/operations-alert/reconcile.mjs (operations-alert.yml calls it); run it against an
+// in-memory GitHub API.
+const require = null;
 const alertScript = () => {
   const yaml = readFileSync(new URL('../../../.github/workflows/operations-alert.yml', import.meta.url), 'utf8');
-  const body = yaml.split('          script: |')[1];
-  assert.ok(body, 'operations-alert.yml keeps one github-script body');
-  return new AsyncFunction('context', 'github', 'core', 'require', body.split('\n').map((line) => line.replace(/^ {12}/, '')).join('\n'));
+  assert.ok(/reconcileWorkflowRun\(\{ github, context, core \}\)/.test(yaml), 'operations-alert.yml runs reconcileWorkflowRun');
+  return (context, github, core) => reconcileWorkflowRun({ github, context, core });
 };
 
 // runs: newest first, [{ conclusion, step }] where step is the work-step conclusion or 'error' for an unreadable job list.

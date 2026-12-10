@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { runSections } from './lib/gate-sections.mjs';
-import { buildEventBriefs, fixtureSources } from './fetch-event-briefs.mjs';
+import { buildEventBriefs, fixtureSources, parseDartList, sourceShapeError, nextSourceShape } from './fetch-event-briefs.mjs';
 import { deriveFedPolicyRate } from './lib/official-calendars.mjs';
 import { companyEventFacts, leaderEventRows } from '../src/domain/market/day/company-events.js';
 import { movedRows } from '../src/ui/components/briefing-day.js';
@@ -55,6 +55,32 @@ const providerOutage = await buildEventBriefs({ ...base, nowMs, sources: {
   }),
   ai: async () => ({ json: null, reason: 'provider-http-400-invalid-request' })
 } });
+
+// A DART page that changed shape is a failed source with the start of its streak, not "no filings today" (status 'ok', rows []).
+const dartRow = (rcpNo, title, date) => `<tr><td>1</td><td><a href="javascript:openCorpInfoNew('00164779', 'winCorpInfo', '/dsae001/selectPopup.ax');">SK하이닉스</a></td>`
+  + `<td><a href="/dsaf001/main.do?rcpNo=${rcpNo}" title="${title} 공시뷰어 새창">${title}</a></td><td>${date}</td></tr>`;
+const dartPage = (rows) => `<table class="tbList"><caption>공시서류검색 목록</caption><thead><tr><th>번호</th></tr></thead><tbody id="tbody">${rows}</tbody></table>`;
+const shapeSince = '2026-10-29T00:00:00.000Z';
+const shapeRun = await buildEventBriefs({ ...base, nowMs, previous: { ...sources.manifest.previous, sourceShape: { dart: { status: 'shape-changed', failingSince: shapeSince } } }, sources: { ...sources,
+  dartList: async () => { const { shapeError } = parseDartList('<html><body><div class="newList">rcpNo=20261028800036</div></body></html>'); throw sourceShapeError(`DART list ${shapeError}`); } } });
+const quietRun = await buildEventBriefs({ ...base, nowMs, previous: { ...sources.manifest.previous, sourceShape: { dart: { status: 'shape-changed', failingSince: shapeSince } } }, sources: { ...sources, dartList: async () => [] } });
+check('DART list: an empty tbody is no filings, a missing table or an unreadable filing row is a changed page', () => {
+  same(parseDartList(dartPage('')), { rows: [], shapeError: null });
+  same(parseDartList(dartPage(dartRow('20261028800036', '연결재무제표기준영업(잠정)실적(공정공시)', '2026.10.28'))).rows,
+    [{ rcpNo: '20261028800036', title: '연결재무제표기준영업(잠정)실적(공정공시)', corpCode: '00164779', date: '2026-10-28' }]);
+  like(parseDartList('<html>new layout</html>').shapeError || '', /no list table/);
+  // The title marker renamed: the old parser kept zero rows and the run said 'ok'.
+  const renamed = parseDartList(dartPage(dartRow('20261028800036', 'x', '2026.10.28').replace('공시뷰어 새창', '뷰어')));
+  same(renamed.rows, []);
+  like(renamed.shapeError || '', /1 filing row/);
+});
+check('DART shape change: status.dart is shape-changed and sourceShape keeps the streak start; a clean read clears it', () => {
+  eq(shapeRun.status.dart, 'shape-changed');
+  same(shapeRun.sourceShape.dart && [shapeRun.sourceShape.dart.status, shapeRun.sourceShape.dart.failingSince], ['shape-changed', shapeSince]);
+  eq(quietRun.status.dart, 'ok');
+  same(quietRun.sourceShape, {});
+  same(nextSourceShape({ fomc: { status: 'shape-changed', failingSince: shapeSince } }, {}, '2026-11-01T00:00:00.000Z', new Set(['dart'])).fomc?.failingSince, shapeSince);
+});
 
 check('A periodic EDGAR report reaches company news once, with the form and official link, during an AI outage', () => {
   eq(providerOutage.periodicFilings.length, 1);
@@ -930,6 +956,8 @@ console.log('[event-briefs] ok: fixtures');
   const { overdueProvisional, PROVISIONAL_SUMMARY_WAIT_MS } = await import('../src/domain/briefing/event-briefs.js');
   const published = JSON.parse(readFileSync(resolve(root, 'public-data/event-briefs.json'), 'utf8'));
   const at = Date.parse(published.generatedAt);
+  // A scraped source page that changed shape is reported with its streak (a warning: the refresh gates read this file too).
+  for (const [source, record] of Object.entries(published.sourceShape || {})) console.warn(`[event-briefs] ${source} page changed shape since ${record?.failingSince}: ${record?.detail || ''}`);
   const overdue = (published.briefs || []).filter((brief) => overdueProvisional(brief, at))
     .map((brief) => `${brief.id} ${Math.round((at - Date.parse(brief.publishedAt)) / 3600000)}h`);
   if (published.provisionalWaitMs == null) {

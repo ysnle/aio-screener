@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { fetchTextWithDeadline } from './lib/http-fetch.mjs';
 import { YAHOO_BROWSER_HEADERS, chartSessionDate, fetchDailyBars } from './lib/yahoo-chart.mjs';
-import { isSessionComplete, parseKrDailySeries } from './fetch-data.mjs';
+import { isSessionComplete } from './fetch-data.mjs';
+import { readKrDailySeries } from './producer/kr-exchange.mjs';
 import { MARKET_TEMPERATURE_SCHEMA, TEMPERATURE_MARKETS, TEMPERATURE_RULES, buildMarketTemperature } from '../src/domain/market/sentiment/market-temperature.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,25 +47,44 @@ async function dailyCloses(symbol) {
   return rows.map(([date, close]) => [date, close ?? recent.get(date) ?? null]);
 }
 
+// Two feeds of the same index close agree to float rounding (KOSPI 12/1–12/10/2026, Yahoo ^KS11 against the exchange series:
+// every session equal to 1e-6%). A gap past this is not rounding: it is a different number (a misread column, a provisional
+// print), so neither close is confirmed for that session.
+export const KR_INDEX_CLOSE_TOLERANCE_PCT = 0.1;
+
 async function krExchangeCloses(marketId) {
   const symbol = KR_EXCHANGE_SYMBOL[marketId];
-  if (!symbol) return [];
+  if (!symbol) return { rows: [], status: null };
   const ymd = (ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
   try {
     const url = `https://api.finance.naver.com/siseJson.naver?symbol=${symbol}&requestType=1&startTime=${ymd(Date.now() - EXCHANGE_LOOKBACK_DAYS * 86400000)}&endTime=${ymd(Date.now() + 86400000)}&timeframe=day`;
-    return parseKrDailySeries(await fetchTextWithDeadline(url, { timeoutMs: 12000, init: { headers: YAHOO_BROWSER_HEADERS } })).map((row) => [row.date, row.close]);
-  } catch { return []; }
+    const { rows, shape } = readKrDailySeries(await fetchTextWithDeadline(url, { timeoutMs: 12000, init: { headers: YAHOO_BROWSER_HEADERS } }));
+    return { rows: rows.map((row) => [row.date, row.close]), status: shape ? `shape-changed:${shape}` : rows.length ? 'ok' : 'empty' };
+  } catch (error) { return { rows: [], status: `unavailable:${String(error?.message || error).slice(0, 60)}` }; }
 }
 
-/** Pure: provider rows (close may be null) + exchange rows → completed sessions, oldest first, and the dates still empty. */
+/**
+ * Pure: provider rows (close may be null) + exchange rows → completed sessions, oldest first, the dates still empty, and the
+ * sessions where both feeds have a close that differs by more than KR_INDEX_CLOSE_TOLERANCE_PCT. The exchange series fills
+ * a session the provider left empty and replaces a close it agrees with; on a disagreement the provider's close (the
+ * artifact's named source) is kept and the session is listed as unconfirmed with both values.
+ */
 export function mergeSessions(rows, exchangeRows, marketId, nowMs = Date.now()) {
   const byDate = new Map();
+  const disagreed = new Map();
   for (const [date, close] of rows) byDate.set(date, close);
-  for (const [date, close] of exchangeRows) if (Number.isFinite(close) && close > 0) byDate.set(date, close);
+  for (const [date, close] of exchangeRows) {
+    if (!(Number.isFinite(close) && close > 0)) continue;
+    const primary = byDate.get(date);
+    const deviationPct = Number.isFinite(primary) && primary > 0 ? Math.abs(close / primary - 1) * 100 : null;
+    if (deviationPct != null && deviationPct > KR_INDEX_CLOSE_TOLERANCE_PCT) { disagreed.set(date, { date, close: primary, exchangeClose: close, deviationPct: Math.round(deviationPct * 1000) / 1000 }); continue; }
+    byDate.set(date, close);
+  }
   const segment = SEGMENT[marketId] || 'us';
   const sessions = [...byDate].filter(([date]) => isSessionComplete(date, segment, nowMs)).sort((a, b) => a[0].localeCompare(b[0]));
   const recentFrom = sessions.length > 100 ? sessions[sessions.length - 100][0] : '';
-  return { rows: sessions.filter(([, close]) => close != null), gaps: sessions.filter(([date, close]) => close == null && date >= recentFrom).map(([date]) => date) };
+  const unconfirmed = sessions.filter(([date]) => disagreed.has(date)).map(([date]) => disagreed.get(date));
+  return { rows: sessions.filter(([, close]) => close != null), gaps: sessions.filter(([date, close]) => close == null && date >= recentFrom).map(([date]) => date), unconfirmed };
 }
 
 /**
@@ -87,9 +107,13 @@ async function main() {
   const markets = {};
   const failed = [];
   for (const market of TEMPERATURE_MARKETS) {
-    const { rows, gaps } = mergeSessions(await dailyCloses(market.symbol), await krExchangeCloses(market.id), market.id);
+    const exchange = await krExchangeCloses(market.id);
+    const { rows, gaps, unconfirmed } = mergeSessions(await dailyCloses(market.symbol), exchange.rows, market.id);
     const built = buildMarketTemperature(rows);
-    const next = nextMarketBody(built && { label: market.label, symbol: market.symbol, region: market.region, ...built, gaps }, previous?.markets?.[market.id] || null);
+    // KOSPI/KOSDAQ carry the exchange-series check: its read status (a changed answer is not "no sessions") and the
+    // sessions whose two closes disagreed (the provider close published, marked unconfirmed with both values).
+    const check = exchange.status ? { exchangeCheck: { status: exchange.status, unconfirmed } } : {};
+    const next = nextMarketBody(built && { label: market.label, symbol: market.symbol, region: market.region, ...built, gaps, ...check }, previous?.markets?.[market.id] || null);
     if (next.body) markets[market.id] = next.body;
     if (!next.body || next.retained) failed.push(market.id);
   }
@@ -102,6 +126,10 @@ async function main() {
   };
   await atomicWriteFile(OUT, JSON.stringify(payload));
   console.log(`[market-temperature] ${Object.entries(markets).map(([id, m]) => `${id} ${m.asOf} ${m.state}${m.state !== 'none' ? `(${m.streak})` : ''}`).join(' · ')}${failed.length ? ` · retained ${failed.join(',')}` : ''}`);
+  for (const [id, m] of Object.entries(markets)) {
+    const check = m.exchangeCheck;
+    if (check && (check.status !== 'ok' || check.unconfirmed?.length)) console.warn(`::warning::[market-temperature] ${id} exchange series ${check.status}${check.unconfirmed?.length ? `; unconfirmed ${check.unconfirmed.map((row) => `${row.date} ${row.close} vs ${row.exchangeClose} (${row.deviationPct}%)`).join(', ')}` : ''}`);
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

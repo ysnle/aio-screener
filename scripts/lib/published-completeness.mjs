@@ -38,15 +38,16 @@ const RESULT_VALUE = /\d[\d.,]*\s*(?:%|[kK]\b|\bpoints?\b|포인트|만\s?명)|\
 
 /**
  * @param {{ day: object, macroCalendar?: object, data?: object, now?: number }} input market-day.json, macro-calendar.json, data.json
- * @returns {{ failures: string[], warnings: string[], counts: object }}
- *   failures: a whole class is absent (no cause on any ranked move of the session; a price asset without a fact).
- *   warnings: single gaps (a large move without a reason, a past release without a result).
+ * @returns {{ failures: string[], warnings: string[], pending: string[], counts: object }}
+ *   failures: a whole class is absent (no cause on any ranked move of the session past the grace; a price asset without a fact).
+ *   warnings: single gaps (a large move without a reason, a past release without a result), and each pending line.
+ *   pending: a class not there yet but still inside SESSION_REFLECT_GRACE_MS after the session's close.
  */
 export function publishedCompleteness({ day = null, macroCalendar = null, data = null, now = Date.now() } = {}) {
   const failures = []; const warnings = [];
   const facts = Array.isArray(day?.facts) ? day.facts : [];
   const session = day?.sessions?.us || null;
-  if (!facts.length || !session) return { failures: ['market-day.json has no facts or no US session'], warnings, counts: {} };
+  if (!facts.length || !session) return { failures: ['market-day.json has no facts or no US session'], warnings, pending: [], counts: {} };
 
   // 0. The ledger stands at the latest closed session of each market (holidays and weekends by the exchange calendar).
   const closed = { us: latestCompletedUsSession(now, { requirePrevious: false }), kr: latestCompletedKrSession(now) };
@@ -64,7 +65,16 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
   // 2. The session's ranked moves: with CAUSE_MIN_MOVES or more, at least one carries a cause.
   const moves = facts.filter((fact) => (fact.kind === 'stock-move' || fact.kind === 'group-move') && fact.date === session && RANKED.has(fact.rank));
   const caused = moves.filter((fact) => fact.cause?.word);
-  if (moves.length >= CAUSE_MIN_MOVES && !caused.length) failures.push(`none of the ${moves.length} ranked moves of ${session} carries a cause`);
+  // News providers lag the close: inside the session ledger's grace after the session closed (SESSION_REFLECT_GRACE_MS,
+  // the one wait this module already allows a closed session) no cause yet is pending, after it a failure.
+  const sessionCloseMs = closed.us?.date === session ? closed.us.closeMs : null;
+  const causePending = (closed.us?.date && session > closed.us.date) || (sessionCloseMs != null && now - sessionCloseMs <= SESSION_REFLECT_GRACE_MS);
+  const pending = [];
+  if (moves.length >= CAUSE_MIN_MOVES && !caused.length) {
+    const line = `none of the ${moves.length} ranked moves of ${session} carries a cause`;
+    if (causePending) { pending.push(line); warnings.push(`pending (inside the ${SESSION_REFLECT_GRACE_MS / 60000}-minute grace after the close): ${line}`); }
+    else failures.push(line);
+  }
   // A single large stock move with neither a cause nor a report of its own.
   const unexplained = facts.filter((fact) => fact.kind === 'stock-move' && fact.date === session && RANKED.has(fact.rank) && Math.abs(Number(fact.change) || 0) >= UNEXPLAINED_LARGE_PCT
     && !fact.cause?.word && !fact.reportReaction && !(fact.explainedBy || []).includes('subject'));
@@ -92,5 +102,5 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
       if (!hasRelease && !hasReport) warnings.push(`release without a result: ${event} ${date}`);
     }
   }
-  return { failures, warnings, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length } };
+  return { failures, warnings, pending, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length } };
 }

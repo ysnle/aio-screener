@@ -80,12 +80,43 @@ async function main() {
     }
   }
 
+  // ── v60.99 relay hosts that fetch other URLs ───────────────────────
+  // api.rss2json.com fetches its rss_url and rsshub.app has transform routes that fetch any page, so through them the
+  // Worker relayed arbitrary addresses. rss2json is never relayed (the browser calls it only without a Worker) and
+  // rsshub.app serves only the Telegram channel feeds the browser asks for.
+  {
+    const realFetch = globalThis.fetch;
+    try {
+      const fetched = [];
+      globalThis.fetch = async (url) => { fetched.push(String(url)); return new Response('<rss><channel><item><title>fixture item title</title></item></channel></rss>', { status: 200, headers: { 'content-type': 'application/rss+xml' } }); };
+      const relay = (target) => worker.fetch(new Request('https://worker.example/?url=' + encodeURIComponent(target), { headers: { Origin: PROD_ORIGIN } }), proxyEnv);
+      const refused = [];
+      for (const target of ['https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('http://169.254.169.254/latest/meta-data/'),
+        'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://rsshub.app/telegram/channel/bornlupin'),
+        'https://rsshub.app/rsshub/transform/html/' + encodeURIComponent('https://evil.example/') + '/item=a',
+        'https://rsshub.app/telegram/channel/unlisted-channel', 'https://rsshub.app/telegram/channel/bornlupin?filter=x', 'https://sub.rsshub.app/rsshub/routes']) {
+        const response = await relay(target); refused.push(response.status); await response.arrayBuffer();
+      }
+      check('v60.99 the proxy refuses rss2json and every rsshub path other than the listed Telegram channel feeds, before any upstream fetch',
+        refused.every((status) => status === 403) && fetched.length === 0, { refused, fetched });
+      const channel = await relay('https://rsshub.app/telegram/channel/bornlupin');
+      const telegram = await relay('https://t.me/s/walterbloomberg');
+      check('v60.99 the listed Telegram channel feed and the t.me preview still relay', channel.status === 200 && telegram.status === 200 && fetched.length === 2, [channel.status, telegram.status, fetched]);
+      let hop = 0;
+      globalThis.fetch = async () => { hop += 1; return new Response('', { status: 302, headers: { location: 'https://rsshub.app/rsshub/transform/html/x' } }); };
+      const hopped = await relay('https://rsshub.app/telegram/channel/HANAchina');
+      check('v60.99 a redirect hop obeys the same path rule', hopped.status === 502 && hop === 1, [hopped.status, hop]);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
+
   // ── Cloudflare-native rate limiting ────────────────────────────────
   // `workers.dev` has no zone, so a WAF rate limiting rule is not available to this deployment.
   // These bindings are the strongest bound it can carry, and a missing/throwing binding must
   // degrade to the in-isolate Map rather than admitting or rejecting blindly.
   const proxyToml = readFileSync(new URL('../worker/wrangler.proxy.toml', import.meta.url), 'utf8');
-  for (const name of ['RATE_LIMIT_PROXY', 'RATE_LIMIT_AI', 'RATE_LIMIT_FEEDBACK', 'RATE_LIMIT_WORKERS_AI']) {
+  for (const name of ['RATE_LIMIT_PROXY', 'RATE_LIMIT_AI', 'RATE_LIMIT_FEEDBACK', 'RATE_LIMIT_WORKERS_AI', 'RATE_LIMIT_HEALTH']) {
     check(`P1157 the proxy config declares the ${name} binding`, new RegExp(`name\\s*=\\s*"${name}"`).test(proxyToml));
   }
   check('P1157 every declared rate limit period is 10 or 60', [...proxyToml.matchAll(/period\s*=\s*(\d+)/g)].every((match) => ['10', '60'].includes(match[1])));
@@ -102,8 +133,16 @@ async function main() {
       const match = block && block.match(/limit\s*=\s*(\d+)/);
       return match ? Number(match[1]) : null;
     };
-    const { WORKERS_AI_TRANSLATE_PER_MINUTE } = await import('../cloudflare-worker-proxy.js');
+    const { WORKERS_AI_TRANSLATE_PER_MINUTE, HEALTH_RATE_LIMIT } = await import('../cloudflare-worker-proxy.js');
     check('v59.97 the RATE_LIMIT_WORKERS_AI binding limit equals WORKERS_AI_TRANSLATE_PER_MINUTE', declaredLimit('RATE_LIMIT_WORKERS_AI') === WORKERS_AI_TRANSLATE_PER_MINUTE, [declaredLimit('RATE_LIMIT_WORKERS_AI'), WORKERS_AI_TRANSLATE_PER_MINUTE]);
+    check('v60.99 the RATE_LIMIT_HEALTH binding is declared with the /health fallback limit', declaredLimit('RATE_LIMIT_HEALTH') === HEALTH_RATE_LIMIT && Number.isInteger(HEALTH_RATE_LIMIT), [declaredLimit('RATE_LIMIT_HEALTH'), HEALTH_RATE_LIMIT]);
+    // v60.99: an operator stop set in the dashboard or as a secret survives the automatic deploy, and is never a [vars] entry
+    // (a [vars] value would overwrite it on every deploy).
+    const tableAt = (from) => { const match = /^\[/m.exec(proxyToml.slice(from)); return match ? from + match.index : proxyToml.length; };
+    const varsStart = proxyToml.search(/^\[vars\]/m);
+    const varsBlock = varsStart < 0 ? '' : proxyToml.slice(varsStart, tableAt(varsStart + 1));
+    check('v60.99 the proxy config keeps dashboard variables across deploys and never pins AI_KILL_SWITCH in [vars]',
+      /^keep_vars\s*=\s*true\s*$/m.test(proxyToml.slice(0, tableAt(0))) && varsStart > 0 && !/^AI_KILL_SWITCH\s*=/m.test(varsBlock) && /wrangler secret put AI_KILL_SWITCH/.test(proxyToml));
     // The feedback limit is not exported: count how many notes one IP gets past the fallback limiter before its 429.
     const feedbackRequest = (ip, env) => worker.fetch(new Request('https://worker.example/feedback', {
       method: 'POST', headers: { Origin: PROD_ORIGIN, 'Content-Type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ text: 'note' }),

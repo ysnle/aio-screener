@@ -3,7 +3,8 @@ name: Browser live-data watchdog
 # v59.70 (wave 2 A'): the browser gates of a source push read the pinned snapshot in architecture/browser-data-fixture.json
 # (ci.yml), so a data refresh can no longer turn a source push red. This workflow runs the same browser groups on the
 # live data the main branch holds now, twice a day: after the Korean close and after the US close. A failure turns the
-# run red and operations-alert.yml opens (or updates) its issue; nothing here blocks a release or a data refresh.
+# run red and operations-alert.yml opens (or updates) its issue; nothing here blocks a release or a data refresh. The
+# re-pin job is independent of that verdict (see repin below).
 # The clock-shift sweep (qa-pipeline.json group `daily`, ~5 min, eight shifted days up to +35) runs once a day, on the 22:47
 # run, and on manual dispatch; since 2026-12-03 every source push runs it too (ci.yml contract shard `daily`).
 on:
@@ -76,11 +77,13 @@ jobs:
   repin:
     # v59.80 (hosting review 2026-11-08): a producer that adds a field left the pinned browser data behind (drift), and
     # every local run and CI contract shard failed until someone re-pinned by hand (9 manual re-pin commits 11/06-11/08).
-    # When every shard above passed on the live data of this commit, that data is pinned and committed to main, and a
-    # full-scope CI run tests the new pin. A failed shard leaves the pin alone and its alert stands.
-    name: Re-pin the browser data to the live data that passed
-    needs: browser
-    if: success()
+    # 2026-12-10: refreshing the pin is separate from judging the screens. The pin used to move only when every shard
+    # above passed, so one red copy or structure gate on live data froze it (12-03 to 12-10, 19 red runs, 10 artifacts
+    # drifted) and CI kept testing code against a week-old data shape. The shards above do not read the pin, so their
+    # verdict says nothing about it. The pin now follows the producers' data shape: when a deployed artifact's structure
+    # left the pinned one (browser-data-fixture.mjs check), main's data is pinned, committed, and a full-scope CI run
+    # tests the new pin; the screens' verdict stays with the browser job and its operations alert.
+    name: Re-pin the browser data when the producers' data shape moved
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -100,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           if node scripts/browser-data-fixture.mjs check; then
-            echo "The pinned browser data already matches the tested live data; nothing to re-pin."
+            echo "The pinned browser data already has the live data's shape; nothing to re-pin."
             exit 0
           fi
           node scripts/browser-data-fixture.mjs pin --sha "$TESTED_SHA"
@@ -119,7 +122,7 @@ jobs:
             fi
             cp "$RUNNER_TEMP/browser-data-fixture.json" architecture/browser-data-fixture.json
             git add architecture/browser-data-fixture.json
-            git commit -q -m "Re-pin browser data to ${TESTED_SHA:0:12} (live-data browser watchdog passed)"
+            git commit -q -m "Re-pin browser data to ${TESTED_SHA:0:12} (producer data shape moved)"
             if git push origin HEAD:main; then break; fi
             if [ "$attempt" -ge 5 ]; then echo "::error::re-pin push failed after 5 attempts"; exit 1; fi
             attempt=$((attempt + 1))

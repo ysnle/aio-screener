@@ -2252,9 +2252,7 @@ function _querySWVersion() {
       if (e.data && e.data.version) {
         window._aioSWVersion = e.data.version;
         var appVer = (typeof APP_VERSION === 'string' ? APP_VERSION : (window.AIO && window.AIO.version) || '');
-        if (appVer && e.data.version === appVer) {
-          try { sessionStorage.removeItem('aio_sw_controller_reload_v1'); } catch (_) {}
-        } else if (appVer && e.data.version !== appVer) {
+        if (appVer && e.data.version !== appVer) {
           try {
             navigator.serviceWorker.getRegistration().then(function(reg) {
               if (reg && typeof reg.update === 'function') reg.update().catch(function() {});
@@ -2270,19 +2268,13 @@ function _querySWVersion() {
     navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }, [mc.port2]);
   } catch(e) {}
 }
-function _aioRequestSWControllerReload() {
-  try {
-    if (sessionStorage.getItem('aio_sw_controller_reload_v1') === '1') return;
-    sessionStorage.setItem('aio_sw_controller_reload_v1', '1');
-    setTimeout(function() { try { if (window.location && typeof window.location.reload === 'function') window.location.reload(); } catch (_) {} }, 80);
-  } catch (_) {}
-}
-// Only an update takeover reloads
+// An update takeover never reloads by itself (it cut chats short, and a tab-lifetime flag ignored every later
+// takeover): src/app/deploy-revision.js compares the deployed revision with this tab's and shows the reload notice.
 var _aioHadSWController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
 if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
   navigator.serviceWorker.addEventListener('controllerchange', function() {
     window._aioSWVersion = ''; window._aioSWMismatchLogged = '';
-    if (_aioHadSWController) _aioRequestSWControllerReload();
+    if (_aioHadSWController) try { window.dispatchEvent(new CustomEvent('aio:deployCheck')); } catch (_) {}
     _aioHadSWController = true;
     _querySWVersion();
   });

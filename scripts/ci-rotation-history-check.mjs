@@ -85,7 +85,7 @@ assert.equal(build({histories:{SPY:wrap(spy),XLK:wrap(conflict)}}).items.XLK.rea
 assert.equal(build({histories:{SPY:wrap(spy),XLK:wrap([...sector,sector[10]])}}).items.XLK.alignedSessionCount,75,'P1358 identical duplicates never inflate evidence');
 const malformedDates = [...sector,{...sector[0],date:'2026-13-40',observedAt:'invalid',adjClose:999},{...sector[0],date:'2026-02-30'},{...sector.at(-1),date:'2026-10-01',observedAt:'2026-10-01T13:30:00Z',adjClose:999}];
 assert.equal(build({histories:{SPY:wrap(spy),XLK:wrap(malformedDates)}}).items.XLK.rsRatio,row.rsRatio,'P1358 invalid rollover dates and incomplete future daily bars cannot contaminate result');
-assert.equal(build({now:Date.parse('2028-10-01T00:34:01Z')}).status,'UNAVAILABLE','P1358 unknown calendar fails closed');
+assert.equal(build({now:Date.parse('2029-10-01T00:34:01Z')}).status,'UNAVAILABLE','P1358 unknown calendar fails closed');
 const inSession = Date.parse('2026-09-30T18:00:00Z');
 const fetchedAsOf=(rows,stamp)=>rows.map(item=>({...item,fetchedAt:new Date(stamp).toISOString()}));
 const during=build({now:inSession,histories:{SPY:wrap(fetchedAsOf(spy,inSession)),XLK:wrap(fetchedAsOf(sector,inSession))}});

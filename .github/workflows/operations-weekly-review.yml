@@ -34,6 +34,10 @@ jobs:
           node-version: '24'
 
       - name: Build weekly review
+        id: build
+        # v60.96: this review is the only weekly reader of the token expiries and the AI month, and nothing watches this
+        # workflow, so a crash must still reach its issue: the step below runs regardless and reports the failure itself.
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           AIO_REFRESH_DISPATCH_TOKEN: ${{ secrets.AIO_REFRESH_DISPATCH_TOKEN }}
@@ -47,8 +51,17 @@ jobs:
           cat "$RUNNER_TEMP/review.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open, update or close the review issue
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          if [ "$BUILD_OUTCOME" != 'success' ] || [ ! -s "$RUNNER_TEMP/review.status" ]; then
+            printf '%s\n' '<!-- aio-operations-weekly-review -->' '## 주간 운영 점검' '' "주간 점검 스크립트가 실패해 토큰 만료·저장소 크기·AI 월 예산을 확인하지 못했습니다. 실행 로그: $RUN_URL" > "$RUNNER_TEMP/review.md"
+            printf 'needs_action=true\n' > "$RUNNER_TEMP/review.status"
+          fi
           needs_action="$(sed -n 's/^needs_action=//p' "$RUNNER_TEMP/review.status")"
           title="[Operations] 주간 점검: 조치 필요"
           marker="<!-- aio-operations-weekly-review -->"
@@ -69,3 +82,7 @@ jobs:
           else
             echo "Nothing needs the operator this week."
           fi
+
+      - name: Keep a failed review run red
+        if: always() && steps.build.outcome != 'success'
+        run: exit 1

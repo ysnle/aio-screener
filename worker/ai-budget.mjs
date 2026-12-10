@@ -55,6 +55,27 @@ export function aiMonthlyBudgetMicroUsd(env = {}) {
   return amount;
 }
 
+// v60.99 runaway backstops. The $20 month is a target that warns and never blocks (R681); these daily dollar ceilings are
+// the separate runaway bound, far above a family day, and apply in target mode too. Amounts are reserved micro-USD per
+// UTC day net of settlement refunds (what the ledger already counts). A typo above $500 or at $0 is a configuration
+// error (the route reports not ready) rather than a silently removed or a block-everything backstop.
+export const AI_BACKSTOP_MAX_MICRO_USD = 500000000;
+export const AI_BACKSTOP_DEFAULT_USD = Object.freeze({ day: '20', client: '10', automation: '10' });
+function backstopMicroUsd(value, fallback) {
+  const raw = String(value ?? fallback).trim();
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(raw)) throw new Error('invalid AI daily backstop configuration');
+  const [whole, fraction = ''] = raw.split('.');
+  const amount = Number(whole) * 1000000 + Number(fraction.padEnd(6, '0'));
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > AI_BACKSTOP_MAX_MICRO_USD) throw new Error('invalid AI daily backstop configuration');
+  return amount;
+}
+/** Daily dollar backstops in micro-USD: browser day (global), one browser connection's share (<= day), automation day. */
+export function aiDailyBackstops(env = {}) {
+  const day = backstopMicroUsd(env.AI_DAILY_BACKSTOP_USD, AI_BACKSTOP_DEFAULT_USD.day);
+  return { day, client: Math.min(day, backstopMicroUsd(env.AI_PER_CLIENT_DAILY_BACKSTOP_USD, AI_BACKSTOP_DEFAULT_USD.client)),
+    automation: backstopMicroUsd(env.AI_AUTOMATION_DAILY_BACKSTOP_USD, AI_BACKSTOP_DEFAULT_USD.automation) };
+}
+
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
 const onlyKeys = (value, keys) => record(value) && Object.keys(value).every(key => keys.includes(key));
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);

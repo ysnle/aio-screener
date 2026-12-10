@@ -598,16 +598,39 @@ export function parseBeaPceHtml(html, releaseUrl = null, fetchedAt = new Date().
   };
 }
 
+const BEA_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/**
+ * The current-releases page lists several "personal-income-and-outlays" links (the release, its technical note, an
+ * earlier month still on the page). Before, the first was taken whatever its month. Each release slug names its month
+ * ("personal-income-and-outlays-october-2026"); the newest month is chosen, and a page without one fails.
+ */
+export function selectBeaPceRelease(indexHtml, indexUrl = 'https://www.bea.gov/news/current-releases') {
+  const links = [...String(indexHtml || '').matchAll(/href=["']([^"']*personal-income-and-outlays[^"']*)["']/gi)].map((m) => {
+    const named = m[1].match(new RegExp(`(${BEA_MONTHS.join('|')})-(\\d{4})(?![\\d])`, 'i'));
+    return named ? { url: new URL(m[1], indexUrl).toString(), month: BEA_MONTHS.indexOf(named[1].toLowerCase()), year: Number(named[2]) } : null;
+  }).filter(Boolean);
+  if (!links.length) throw new Error('BEA_PCE_RELEASE_LINK_MISSING');
+  // Within the newest month the shortest address is the release itself, not a "-technical-note" beside it.
+  return links.sort((a, b) => b.year - a.year || b.month - a.month || a.url.length - b.url.length)[0];
+}
+
+/** The release page's title month must be the month its link named; otherwise the value is not that release's. */
+export function assertBeaPceMonth(parsed, link) {
+  const [month, year] = String(parsed?.observationPeriod || '').split(/\s+/);
+  if (BEA_MONTHS.indexOf(String(month).toLowerCase()) !== link.month || Number(year) !== link.year) {
+    throw new Error(`BEA_PCE_MONTH_MISMATCH: link ${BEA_MONTHS[link.month]} ${link.year}, title ${parsed?.observationPeriod || 'none'}`);
+  }
+  return parsed;
+}
+
 export async function fetchBeaPce(previous = null) {
   const attemptedAt = new Date().toISOString();
   try {
-    const indexUrl = 'https://www.bea.gov/news/current-releases';
-    const indexHtml = await _fetchRss(indexUrl, 12000);
-    const match = indexHtml.match(/href=["']([^"']*personal-income-and-outlays[^"']*)["']/i);
-    if (!match) throw new Error('BEA_PCE_RELEASE_LINK_MISSING');
-    const releaseUrl = new URL(match[1], indexUrl).toString();
-    const releaseHtml = await _fetchRss(releaseUrl, 12000);
-    return { ...parseBeaPceHtml(releaseHtml, releaseUrl, attemptedAt), attemptedAt };
+    const link = selectBeaPceRelease(await _fetchRss('https://www.bea.gov/news/current-releases', 12000));
+    const releaseHtml = await _fetchRss(link.url, 12000);
+    // A month mismatch throws: the catch below keeps the previous value with its date (last-known-good).
+    return { ...assertBeaPceMonth(parseBeaPceHtml(releaseHtml, link.url, attemptedAt), link), attemptedAt };
   } catch (error) {
     console.warn(`[fetch-data] BEA PCE 실패: ${error && error.message || error}`);
     // The carried row is spread first so a failed attempt can never republish it as 'ok'.

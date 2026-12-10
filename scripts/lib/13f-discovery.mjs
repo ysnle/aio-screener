@@ -1,6 +1,17 @@
 import { normalizeCik, parseOwnershipHeader, parsePercentOfClass, recentOwnershipRows, select13fFilings, withArchiveUrls } from './sec-edgar.mjs';
+import { nextOpenSessionOnOrAfter } from '../../src/domain/market/session/market-calendar.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 13F is due 45 days after the quarter end; a deadline on a weekend or holiday rolls to the next business day (SEC Rule
+// 0-3), so the season runs through the rolled date: Q4 2026 is due Tue 2027-02-16 (2/14 Sunday, 2/15 Presidents' Day),
+// Q1 2027 Mon 05-17, Q2 2027 Mon 08-16. The registered NYSE calendar decides the business day (same rule as
+// src/domain/masters/filing-deadline.js); an unregistered year rolls over weekends only.
+export function thirteenFDeadline(quarterEndMs) {
+  const nominal = new Date(quarterEndMs + 45 * DAY_MS).toISOString().slice(0, 10);
+  const rolled = nextOpenSessionOnOrAfter(nominal, { market: 'US' }) || nominal;
+  return Date.parse(`${rolled}T00:00:00Z`);
+}
 
 export function is13FFilingSeason(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -9,7 +20,7 @@ export function is13FFilingSeason(value) {
   for (let year = date.getUTCFullYear() - 1; year <= date.getUTCFullYear(); year += 1) {
     for (const quarterEndMonth of [2, 5, 8, 11]) {
       const quarterEnd = Date.UTC(year, quarterEndMonth + 1, 0);
-      if (day > quarterEnd && day <= quarterEnd + 45 * DAY_MS) return true;
+      if (day > quarterEnd && day <= thirteenFDeadline(quarterEnd)) return true;
     }
   }
   return false;

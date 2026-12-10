@@ -21,6 +21,9 @@ const BOK_POLICY_MAX_AGE_DAYS = 60;
 // the whole pipeline would stop on the meeting day with nobody to update the value.
 const BOK_MEETING_GRACE_DAYS = 14;
 const DAY_MS = 86400000;
+// A read of the official rate table confirms a meeting's decision only once the table had time to change after the
+// 10:00 KST announcement (same day 18:00 KST).
+const BOK_TABLE_SETTLE_MS = 8 * 3600000;
 
 function assessPublishedSnapshot({ dataArtifact, snapshotArtifact, statusArtifact }) {
   const publishedAt = publishedSnapshotAt(snapshotArtifact);
@@ -109,12 +112,50 @@ function utcDateMs(value) {
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value ? ms : null;
 }
 
-function assessBokPolicyEvidence(policy, calendar, { snapshotWired = false, nowMs = Date.now() } = {}) {
+// BOK confirmation (2026-12-10): the official rate table lists CHANGES only, so its latest change date says nothing
+// about a later HOLD meeting. Confirmation is the latest decision meeting (from the official meeting schedule) whose
+// result is on record: a read of the rate table made after that meeting confirms the rate for it, hold or change.
+// The meeting dates are verified apart from the change table (AIO_MACRO_OFFICIAL_SCHEDULES['kr-bok'], bok.or.kr
+// 통화정책방향 결정회의 일정, plus the artifact's verified next meeting).
+function latestBokMeetingAt(meetings, atMs, settleMs = 0) {
+  return [...new Set((Array.isArray(meetings) ? meetings : []).filter((date) => utcDateMs(date) != null))]
+    .filter((date) => releaseAtMs('kr-bok', date) + settleMs <= atMs).sort().at(-1) || null;
+}
+
+function assessProducedBokEvidence(produced, meetings, { nowMs = Date.now() } = {}) {
+  const reasons = [];
+  const warnings = [];
+  if (!(produced?.status === 'verified' && produced.sourceKind === 'official-primary'
+    && /^https:\/\/www\.bok\.or\.kr\/portal\/singl\/baseRate\/list\.do\?/.test(produced.sourceUrl || '')
+    && !!produced.verifiedQuote && typeof produced.value === 'number' && produced.value >= 0 && produced.value <= 10)) reasons.push('artifact-unverified');
+  const effective = utcDateMs(produced?.effectiveDate) != null ? produced.effectiveDate : null;
+  if (!effective) reasons.push('effective-date-missing');
+  const readMs = Date.parse(produced?.verifiedAt || '');
+  if (!Number.isFinite(readMs) || readMs > nowMs) reasons.push('verified-read-missing-or-future');
+  else if ((nowMs - readMs) / DAY_MS > BOK_POLICY_MAX_AGE_DAYS) reasons.push('verified-read-stale');
+  const schedule = [...(Array.isArray(meetings) ? meetings : []), produced?.nextMeetingStatus === 'verified' ? produced.nextMeeting : null];
+  const confirmedMeeting = Number.isFinite(readMs) ? latestBokMeetingAt(schedule, readMs, BOK_TABLE_SETTLE_MS) : null;
+  const confirmedThrough = [effective, confirmedMeeting].filter(Boolean).sort().at(-1) || null;
+  const due = latestBokMeetingAt(schedule, nowMs);
+  if (due && (!confirmedThrough || confirmedThrough < due)) {
+    ((nowMs - releaseAtMs('kr-bok', due)) / DAY_MS <= BOK_MEETING_GRACE_DAYS ? warnings : reasons).push('latest-meeting-unconfirmed');
+  }
+  return { valid: reasons.length === 0, value: typeof produced?.value === 'number' ? produced.value : null, asOf: confirmedThrough, confirmedMeeting, due, reasons, warnings };
+}
+
+function assessBokPolicyEvidence(policy, calendar, { snapshotWired = false, nowMs = Date.now(), meetings = [] } = {}) {
   const reasons = [];
   const warnings = [];
   const asOfMs = utcDateMs(policy?.asOf);
   const nextMs = utcDateMs(policy?.next);
   const ageDays = asOfMs == null ? null : (nowMs - asOfMs) / DAY_MS;
+  // asOf is the latest decision meeting the value is confirmed for; a meeting on the official schedule after it that
+  // has already happened needs recording (warning within the grace window, blocking after it).
+  const dueAfterAsOf = latestBokMeetingAt(meetings, nowMs);
+  if (asOfMs != null && dueAfterAsOf && dueAfterAsOf > policy.asOf && dueAfterAsOf !== policy?.next) {
+    if ((nowMs - releaseAtMs('kr-bok', dueAfterAsOf)) / DAY_MS > BOK_MEETING_GRACE_DAYS) reasons.push('next-meeting-passed-beyond-grace');
+    else warnings.push('next-meeting-passed-update-needed');
+  }
   if (!policy || typeof policy !== 'object') reasons.push('policy-missing');
   const rateQuarterUnits = Number(policy?.value) * 4;
   if (typeof policy?.value !== 'number' || !Number.isFinite(policy.value) || policy.value < 0 || policy.value > 10
@@ -128,12 +169,13 @@ function assessBokPolicyEvidence(policy, calendar, { snapshotWired = false, nowM
   if (asOfMs == null) reasons.push('as-of-missing-or-invalid');
   else if (ageDays < 0) reasons.push('as-of-future');
   else if (ageDays > BOK_POLICY_MAX_AGE_DAYS + (nextMs != null && nextMs <= nowMs && (nowMs - nextMs) / DAY_MS <= BOK_MEETING_GRACE_DAYS ? BOK_MEETING_GRACE_DAYS : 0)) reasons.push('as-of-stale');
-  if (nextMs == null || nextMs <= asOfMs) reasons.push('next-meeting-missing-or-invalid');
-  else if (nextMs <= nowMs) {
+  // next is null while BOK has not published the following meeting (일정 확인 필요); then the value is bounded by its age.
+  if (policy?.next != null && (nextMs == null || nextMs <= asOfMs)) reasons.push('next-meeting-missing-or-invalid');
+  else if (nextMs != null && nextMs <= nowMs) {
     if ((nowMs - nextMs) / DAY_MS > BOK_MEETING_GRACE_DAYS) reasons.push('next-meeting-passed-beyond-grace');
     else warnings.push('next-meeting-passed-update-needed');
   }
-  if (!calendar || calendar.lastRelease !== policy?.asOf || calendar.nextRelease !== policy?.next
+  if (!calendar || calendar.lastRelease !== policy?.asOf || (calendar.nextRelease ?? null) !== (policy?.next ?? null)
     || typeof calendar.sourceUrl !== 'string' || !/^https:\/\/www\.bok\.or\.kr\//.test(calendar.sourceUrl)) {
     reasons.push('calendar-mismatch-or-unofficial');
   }
@@ -521,6 +563,37 @@ function assertBokPolicyFixtures() {
     || officialFedStatementDate('https://www.federalreserve.gov/newsevents/pressreleases/monetary20260826a.htm') === '2026-09-16') {
     throw new Error('P1293/R643 Fed+BOK joint policy evidence fixtures failed');
   }
+  // A HOLD meeting confirms the rate: the change table still ends at its last change (8/27) after the 10/22 hold, so
+  // confirmation is the latest decision meeting read after its announcement, verified apart from the change table.
+  const meetings2026 = ['2026-01-15', '2026-02-26', '2026-04-10', '2026-05-28', '2026-07-16', '2026-08-27', '2026-10-22', '2026-11-26'];
+  const heldArtifact = { status: 'verified', sourceKind: 'official-primary', sourceUrl: 'https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643',
+    verifiedQuote: '2026 08월 27일 3.00', value: 3.00, effectiveDate: '2026-08-27', verifiedAt: '2026-10-23T03:00:00.000Z', nextMeeting: null, nextMeetingStatus: 'unverified' };
+  const atNov10 = Date.parse('2026-11-10T00:00:00.000Z');
+  const afterHold = assessProducedBokEvidence(heldArtifact, meetings2026, { nowMs: atNov10 });
+  const readBeforeHold = (nowMs) => assessProducedBokEvidence({ ...heldArtifact, verifiedAt: '2026-10-21T00:00:00.000Z' }, meetings2026, { nowMs });
+  const readMorningOfHold = assessProducedBokEvidence({ ...heldArtifact, verifiedAt: '2026-10-22T02:00:00.000Z' }, meetings2026, { nowMs: atNov10 });
+  // Long after the last change, with only holds since: still confirmed by a fresh read (old rule: change date > 60 days = BLOCKED).
+  const longHold = assessProducedBokEvidence({ ...heldArtifact, effectiveDate: '2025-05-29', value: 2.5, verifiedAt: '2026-10-23T03:00:00.000Z' }, meetings2026, { nowMs: atNov10 });
+  const staleRead = assessProducedBokEvidence(heldArtifact, meetings2026, { nowMs: Date.parse('2027-01-05T00:00:00.000Z') });
+  if (!afterHold.valid || afterHold.asOf !== '2026-10-22' || afterHold.confirmedMeeting !== '2026-10-22'
+    || !readBeforeHold(Date.parse('2026-10-23T00:00:00.000Z')).valid || !readBeforeHold(Date.parse('2026-10-23T00:00:00.000Z')).warnings.includes('latest-meeting-unconfirmed')
+    || readBeforeHold(atNov10).valid || !readBeforeHold(atNov10).reasons.includes('latest-meeting-unconfirmed')
+    || readMorningOfHold.valid || readMorningOfHold.confirmedMeeting !== '2026-08-27'
+    || !longHold.valid || longHold.asOf !== '2026-10-22'
+    || staleRead.valid || !staleRead.reasons.includes('verified-read-stale')) {
+    throw new Error(`BOK hold-confirmation fixtures failed: ${JSON.stringify({ afterHold, readMorningOfHold, longHold, staleRead })}`);
+  }
+  // The manual reference with no published next meeting (2027 schedule not out) is valid while its meeting is confirmed;
+  // a later scheduled meeting that passed without a record warns, then blocks after the grace window.
+  const manualNoNext = { ...currentPolicy, value: 3.25, asOf: '2026-11-26', next: null };
+  const calendarNoNext = { ...currentCalendar, lastRelease: '2026-11-26', nextRelease: null };
+  const noNext = assessBokPolicyEvidence(manualNoNext, calendarNoNext, { snapshotWired: true, nowMs: Date.parse('2026-12-10T00:00:00.000Z'), meetings: meetings2026 });
+  const unrecorded = (nowMs) => assessBokPolicyEvidence({ ...manualNoNext, asOf: '2026-10-22' }, { ...calendarNoNext, lastRelease: '2026-10-22' }, { snapshotWired: true, nowMs, meetings: meetings2026 });
+  if (!noNext.valid || noNext.warnings.length
+    || !unrecorded(Date.parse('2026-11-30T00:00:00.000Z')).warnings.includes('next-meeting-passed-update-needed')
+    || unrecorded(Date.parse('2026-12-20T00:00:00.000Z')).valid || !unrecorded(Date.parse('2026-12-20T00:00:00.000Z')).reasons.includes('next-meeting-passed-beyond-grace')) {
+    throw new Error(`BOK manual reference without a published next meeting failed: ${JSON.stringify({ noNext, late: unrecorded(Date.parse('2026-12-20T00:00:00.000Z')) })}`);
+  }
 }
 
 // Future publication timestamps are visible as FUTURE and cannot
@@ -753,28 +826,30 @@ if (eventStart >= 0 && eventEnd > eventStart) {
 }
 const calendarFomc = coreRuntime.match(/'us-fomc':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*'([^']+)'[^}]*?sourceUrl:\s*'([^']+)'/);
 const calendarRate = coreRuntime.match(/'us-fed-rate':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*'([^']+)'[^}]*?sourceUrl:\s*'([^']+)'/);
-const calendarBokMatch = coreRuntime.match(/'kr-bok':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*'([^']+)'[^}]*sourceUrl:\s*'([^']+)'/);
+const calendarBokMatch = coreRuntime.match(/'kr-bok':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*(?:'([^']+)'|null)[^}]*sourceUrl:\s*'([^']+)'/);
 const calendarBok = calendarBokMatch
-  ? { lastRelease: calendarBokMatch[1], nextRelease: calendarBokMatch[2], sourceUrl: calendarBokMatch[3] }
+  ? { lastRelease: calendarBokMatch[1], nextRelease: calendarBokMatch[2] ?? null, sourceUrl: calendarBokMatch[3] }
   : null;
+// The official BOK meeting schedule (hand table, bok.or.kr) — decision dates, kept apart from the rate change table.
+const bokMeetings = (() => {
+  const start = coreRuntime.indexOf('window.AIO_MACRO_OFFICIAL_SCHEDULES = {');
+  const end = start < 0 ? -1 : coreRuntime.indexOf('\n};', start);
+  if (start < 0 || end < 0) return [];
+  const sandbox = { window: {} };
+  try { runInNewContext(coreRuntime.slice(start, end + 3), sandbox, { timeout: 1000 }); } catch (_) { return []; }
+  return Array.isArray(sandbox.window.AIO_MACRO_OFFICIAL_SCHEDULES?.['kr-bok']) ? sandbox.window.AIO_MACRO_OFFICIAL_SCHEDULES['kr-bok'] : [];
+})();
 const manualReference = extractManualReference(coreRuntime);
 const bokPolicy = manualReference?.bokPolicy || null;
 const legacyBokEvidence = assessBokPolicyEvidence(bokPolicy, calendarBok, {
   snapshotWired: hasBokSnapshotWiring(coreRuntime),
-  nowMs: now
+  nowMs: now,
+  meetings: bokMeetings
 });
 const producedBok = json('public-data/official-references.json').items?.bokBaseRate;
-const producedBokAge = ageDays(producedBok?.effectiveDate);
-const bokMeetingDue = [calendarBok?.lastRelease, calendarBok?.nextRelease, producedBok?.nextMeeting]
-  .filter((date) => utcDateMs(date) != null && releaseAtMs('kr-bok', date) <= now).sort().at(-1);
-const verifiedBok = producedBok?.status === 'verified' && producedBok.sourceKind === 'official-primary'
-  && /^https:\/\/www\.bok\.or\.kr\/portal\/singl\/baseRate\/list\.do\?/.test(producedBok.sourceUrl)
-  && !!producedBok.verifiedQuote && typeof producedBok.value === 'number' && producedBok.value >= 0 && producedBok.value <= 10
-  && producedBokAge != null && producedBokAge >= 0 && producedBokAge <= BOK_POLICY_MAX_AGE_DAYS
-  && (!bokMeetingDue || producedBok.effectiveDate >= bokMeetingDue);
-const bokPolicyEvidence = verifiedBok
-  ? { valid: true, value: producedBok.value, asOf: producedBok.effectiveDate, warnings: [], reasons: [] }
-  : legacyBokEvidence;
+const producedBokEvidence = assessProducedBokEvidence(producedBok, bokMeetings, { nowMs: now });
+const verifiedBok = producedBokEvidence.valid;
+const bokPolicyEvidence = verifiedBok ? producedBokEvidence : legacyBokEvidence;
 const decisionDates = json('public-data/macro-calendar.json').schedules?.['us-fomc'] || [];
 const officialFed = latestFedStatementRate(json('public-data/event-briefs.json'), decisionDates, now);
 const fomcSourceDate = officialFedStatementDate(fomc?.sourceUrl);
@@ -854,7 +929,7 @@ if (verdict.referenceStale.length) {
   const stale = verdict.referenceStale.map((id) => `${id}=${auditState[id]}`).join(', ');
   console.log(referenceStrict
     ? `D1-reference | FAIL | ${stale} — record the value (AAII weekly survey, FOMC result, policy rate); publication is not refused for it`
-    : `::warning::D1-reference | ${stale} is published as-is and shown with its own date; the watchdog stays red until it is recorded`);
+    : `::warning::D1-reference | ${stale} is published as-is and shown with its own date; the upkeep issue lists it until it is recorded`);
 }
 
 // 2026-10-19 cadence: the six-hour market slots are judged against the artifact's own clock (scripts/lib/market-timeline.mjs).

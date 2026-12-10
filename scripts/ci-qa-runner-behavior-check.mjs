@@ -517,6 +517,54 @@ try {
   if (selection('--group', 'data') !== 'data-code,data-data,data-undeclared') fail('v60.46 a source run keeps every gate');
   if (selection('test') !== 'data-code,data-data,data-undeclared,pre-code,pre-data') fail('v60.46 a profile run keeps every gate');
 
+  // 2026-12-10 (publish guard): in a data run only a gate declared publishGuard refuses the commit. A failing data gate
+  // that is not a guard is ADVISORY there (exit 0), lands in the held-check list, and still fails a source run.
+  const heldPath = join(temp, 'held-checks.jsonl');
+  const guardManifest = (guardFails) => JSON.stringify({
+    ...base,
+    originScopes: { 'refresh-data': ['data'] },
+    groups: {
+      preflight: { phase: 0, kind: 'static', inputs: ['scripts/fixtures/**'], gates: [{ id: 'pre-data', inputClass: 'data', publishGuard: false, script: fixtureScript }] },
+      data: { phase: 1, kind: 'static', inputs: ['scripts/fixtures/**'], gates: [
+        { id: 'aux-fails', inputClass: 'data', publishGuard: false, script: fixtureScript, args: ['--mode', 'fail-aux'] },
+        { id: 'undeclared-fails', inputClass: 'data', script: fixtureScript, args: ['--mode', 'fail-undeclared'] },
+        { id: 'guard', inputClass: 'data', publishGuard: true, script: fixtureScript, args: ['--mode', guardFails ? 'fail-guard' : 'pass'] }
+      ] }
+    },
+    profiles: { test: ['preflight', 'data'] }
+  }, null, 2);
+  writeFileSync(manifestPath, guardManifest(false));
+  const heldRun = runWithEnv({ AIO_QA_HELD_CHECKS_FILE: heldPath }, 'data-commit', '--origin', 'refresh-data', '--no-cache');
+  if (heldRun.status !== 0) fail('2026-12-10 a failing data gate that is not a publish guard must not refuse a data run', heldRun);
+  const held = existsSync(heldPath) ? readFileSync(heldPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
+  if (held.map((row) => row.id).sort().join(',') !== 'aux-fails,undeclared-fails' || !held.every((row) => /intentional fail-/.test(row.cause))) {
+    fail(`2026-12-10 the held-check list names each held check with its cause, got ${JSON.stringify(held)}`, heldRun);
+  }
+  if (!/\[qa\] ADVISORY aux-fails/.test(heldRun.stderr) || !/advisory=2/.test(heldRun.stdout)) fail('2026-12-10 a held check is reported as ADVISORY and counted', heldRun);
+  const sourceRun = run('--group', 'data', '--no-cache');
+  if (sourceRun.status !== 1 || !/\[qa\] FAIL aux-fails/.test(sourceRun.stderr)) fail('2026-12-10 the same gate still fails a source run (push CI, local, watchdog)', sourceRun);
+  writeFileSync(manifestPath, guardManifest(true));
+  const guardRun = run('data-commit', '--origin', 'refresh-data', '--no-cache');
+  if (guardRun.status !== 1 || !/\[qa\] FAIL guard/.test(guardRun.stderr)) fail('2026-12-10 a failing publish guard refuses the data run', guardRun);
+  // The watchdog's red verdict pages the owner as "site stopped": a re-run data gate turns it red only when it guards publication.
+  const watchManifest = (guardFails) => JSON.stringify({
+    ...base,
+    groups: {
+      external: { phase: 0, kind: 'static', inputs: ['scripts/fixtures/**'], gates: [{ id: 'plane', script: fixtureScript }] },
+      data: { phase: 1, kind: 'static', inputs: ['scripts/fixtures/**'], gates: [
+        { id: 'aux-fails', inputClass: 'data', publishGuard: false, watchdog: true, script: fixtureScript, args: ['--mode', 'fail-aux'] },
+        { id: 'guard', inputClass: 'data', publishGuard: true, watchdog: true, script: fixtureScript, args: ['--mode', guardFails ? 'fail-guard' : 'pass'] }
+      ] }
+    },
+    profiles: { watchdog: ['external'] }
+  }, null, 2);
+  writeFileSync(manifestPath, watchManifest(false));
+  const watchRun = run('watchdog', '--no-cache');
+  if (watchRun.status !== 0 || !/\[qa\] ADVISORY aux-fails/.test(watchRun.stderr)) fail('2026-12-10 a re-run data gate that is not a publish guard must not turn the watchdog red', watchRun);
+  writeFileSync(manifestPath, watchManifest(true));
+  const watchGuardRun = run('watchdog', '--no-cache');
+  if (watchGuardRun.status !== 1 || !/\[qa\] FAIL guard/.test(watchGuardRun.stderr)) fail('2026-12-10 a failing publish guard turns the watchdog red', watchGuardRun);
+
   // A failure reports its cause rows first, even when warnings fill the 30-line tail.
   const { failureCauseLines } = await import('./lib/qa-failure-cause.mjs');
   const noisy = ['Data lineage audit: 38 artifacts | mode=strict PASS=33 WARN=4 FAIL=1', 'PASS a.json', 'FAIL market-temperature.json policy=x', '     FAIL: lineage timestamp is unexpectedly in the future',

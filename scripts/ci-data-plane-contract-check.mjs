@@ -469,4 +469,154 @@ try {
   } finally { globalThis.fetch = originalFetch; }
 }
 
+// v60.96 (dispatcher audit 2026-12-10): one Worker and one PAT drive four workflows, and a dead token (401) or a token that
+// lost Actions access (403) became workflow-observation-failed / dispatch-failed, which the watchdog reported only as a
+// warning. Every receipt now carries the HTTP class of its last GitHub answer, the last accepted dispatch and the token
+// expiry GitHub reports; a per-workflow key keeps the class for the workflows without a receipt; the watchdog verdict
+// fails on a refused token, two refresh cycles without an accepted dispatch, or an expiry within 21 days.
+{
+  const plane = await import('../worker/data-plane.js');
+  const { dispatchRefreshData, dispatchWatchdog, dispatchAlertVerdict, recordDispatchAuth, DISPATCH_AUTH_KV_KEY, DISPATCH_ALERT_POLICY } = plane;
+  if (typeof dispatchAlertVerdict !== 'function' || typeof recordDispatchAuth !== 'function') fail('v60.96 the Worker must export dispatchAlertVerdict and recordDispatchAuth');
+  const store = new Map();
+  const env = { GITHUB_DISPATCH_TOKEN: 'fixture', AIO_QUOTES_KV: { get: async (key) => store.has(key) ? JSON.parse(store.get(key)) : null, put: async (key, value) => store.set(key, value) } };
+  const expiry = { 'github-authentication-token-expiration': '2027-01-09 00:00:00 UTC' };
+  const answer = ({ list = 200, post = 204, listHeaders = expiry, postHeaders = expiry } = {}) => async (_url, init) => init.method === 'POST'
+    ? new Response(null, { status: post, headers: postHeaders }) : Response.json({ workflow_runs: [] }, { status: list, headers: listHeaders });
+  const accepted = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-12-10T09:20:00Z'), fetchImpl: answer() });
+  const unauthorized = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-12-10T09:50:00Z'), fetchImpl: answer({ list: 401, listHeaders: {} }) });
+  const forbidden = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-12-10T10:20:00Z'), fetchImpl: answer({ post: 403, postHeaders: { 'x-ratelimit-remaining': '4000' } }) });
+  const rateLimited = await dispatchRefreshData({ env, scheduledTime: Date.parse('2026-12-10T10:50:00Z'), fetchImpl: answer({ post: 403, postHeaders: { 'x-ratelimit-remaining': '0' } }) });
+  if (accepted.httpClass !== 'ok' || accepted.lastAcceptedAt !== '2026-12-10T09:20:00.000Z' || accepted.tokenExpiresAt !== '2027-01-09T00:00:00.000Z'
+    || unauthorized.httpClass !== 'unauthorized' || unauthorized.lastAcceptedAt !== accepted.lastAcceptedAt || unauthorized.tokenExpiresAt !== accepted.tokenExpiresAt
+    || forbidden.httpClass !== 'forbidden' || rateLimited.httpClass !== 'other' || JSON.parse(store.get('scheduler:dispatch')).lastAcceptedAt !== accepted.lastAcceptedAt) {
+    fail(`v60.96 dispatch receipts must carry httpClass, a carried-forward lastAcceptedAt and the token expiry: ${JSON.stringify({ accepted, unauthorized, forbidden, rateLimited })}`);
+  }
+  // The receipt-less workflows reach the per-workflow key through scheduled(), written only when a class changes.
+  const watchdogRefused = await dispatchWatchdog({ env, scheduledTime: Date.parse('2026-12-10T10:35:00Z'), fetchImpl: answer({ list: 401, listHeaders: {} }) });
+  const first = await recordDispatchAuth(env, [watchdogRefused], Date.parse('2026-12-10T10:35:00Z'));
+  const again = await recordDispatchAuth(env, [watchdogRefused], Date.parse('2026-12-10T11:35:00Z'));
+  const auth = JSON.parse(store.get(DISPATCH_AUTH_KV_KEY) || 'null');
+  if (!first.written || again.written || auth?.workflows?.['data-watchdog.yml']?.httpClass !== 'unauthorized' || auth.workflows['data-watchdog.yml'].since !== '2026-12-10T10:35:00.000Z') fail(`v60.96 the per-workflow auth key must record a class change once: ${JSON.stringify({ first, again, auth })}`);
+  {
+    const scheduledStore = new Map();
+    const scheduledEnv = { GITHUB_DISPATCH_TOKEN: 'fixture', AIO_QUOTES_KV: { get: async (key) => scheduledStore.has(key) ? JSON.parse(scheduledStore.get(key)) : null, put: async (key, value) => scheduledStore.set(key, value) } };
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => String(url).includes('api.github.com') ? new Response('{"message":"Bad credentials"}', { status: 401 }) : Response.json({});
+    try {
+      const jobs = [];
+      await dataPlane.scheduled({ scheduledTime: Date.parse('2026-11-21T12:35:00Z') }, scheduledEnv, { waitUntil: (pending) => jobs.push(pending) });
+      await Promise.all(jobs);
+    } finally { globalThis.fetch = originalFetch; }
+    if (JSON.parse(scheduledStore.get(DISPATCH_AUTH_KV_KEY) || 'null')?.workflows?.['data-watchdog.yml']?.httpClass !== 'unauthorized') fail('v60.96 scheduled() must record the watchdog dispatch class in the per-workflow key');
+  }
+  const now = Date.parse('2026-12-10T11:00:00Z');
+  const receipt = (extra) => ({ workflow: 'refresh-data.yml', observedAt: '2026-12-10T10:50:00.000Z', reason: 'accepted', httpClass: 'ok', lastAcceptedAt: '2026-12-10T10:50:00.000Z', tokenExpiresAt: '2027-06-01T00:00:00.000Z', ...extra });
+  const verdict = (schedulerDispatch) => Object.fromEntries(dispatchAlertVerdict(schedulerDispatch, now).map((row) => [row.id.replace(/ \(.*\)$/, ''), row]));
+  const red = (rows) => Object.values(rows).filter((row) => !row.ok && row.severity === 'error').map((row) => row.id.replace(/ \(.*\)$/, '')).sort().join(',');
+  const healthy = verdict({ configured: true, lastObservation: receipt() });
+  const refused = verdict({ configured: true, lastObservation: receipt({ reason: 'workflow-observation-failed', httpClass: 'unauthorized' }) });
+  const watchdogOnly = verdict({ configured: true, lastObservation: receipt(), auth: { workflows: { 'data-watchdog.yml': { httpClass: 'forbidden', since: '2026-12-10T10:55:00.000Z' } } } });
+  const rotated = verdict({ configured: true, lastObservation: receipt(), screenerDispatch: { lastObservation: { workflow: 'refresh-screener.yml', observedAt: '2026-12-10T00:25:00.000Z', httpClass: 'unauthorized' } } });
+  const silent = verdict({ configured: true, lastObservation: receipt({ reason: 'workflow-active', lastAcceptedAt: '2026-12-10T09:50:00.000Z' }) });
+  const oneSkip = verdict({ configured: true, lastObservation: receipt({ reason: 'workflow-active', lastAcceptedAt: '2026-12-10T10:00:00.000Z' }) });
+  const expiring = verdict({ configured: true, lastObservation: receipt({ tokenExpiresAt: '2026-12-30T00:00:00.000Z' }) });
+  const legacy = verdict({ configured: true, lastObservation: { observedAt: '2026-12-10T10:50:00.000Z', reason: 'accepted' } });
+  const unconfigured = verdict({ configured: false });
+  const legacyRefused = verdict({ configured: true, lastObservation: { observedAt: '2026-12-10T10:50:00.000Z', reason: 'workflow-observation-failed', status: 401 } });
+  const cases = { healthy: red(healthy), refused: red(refused), watchdogOnly: red(watchdogOnly), rotated: red(rotated), silent: red(silent), oneSkip: red(oneSkip), expiring: red(expiring), legacy: red(legacy), legacyRefused: red(legacyRefused), unconfigured: red(unconfigured) };
+  const expected = { healthy: '', refused: 'fast-plane-dispatch-token-accepted', watchdogOnly: 'fast-plane-dispatch-token-accepted', rotated: '', silent: 'fast-plane-refresh-dispatch-accepted', oneSkip: '', expiring: 'fast-plane-dispatch-token-expiry', legacy: '', legacyRefused: 'fast-plane-dispatch-token-accepted', unconfigured: '' };
+  if (JSON.stringify(cases) !== JSON.stringify(expected) || DISPATCH_ALERT_POLICY.maxMinutesWithoutAccepted !== 65 || DISPATCH_ALERT_POLICY.tokenExpiryFailDays !== 21
+    || !legacy['fast-plane-dispatch-receipt-fields'] || unconfigured['fast-plane-refresh-dispatcher']?.severity !== 'warning') fail(`v60.96 dispatcher verdict: ${JSON.stringify({ cases, expected })}`);
+  const external = read('scripts/ci-external-pipeline-check.mjs');
+  if (!/dispatchAlertVerdict\(/.test(external)) fail('v60.96 the external pipeline check must judge the dispatcher with dispatchAlertVerdict');
+  // A refused token still reads configured=true; the deploy republishes the repository secret on the same verdict.
+  if (!/DISPATCH_REFUSED="\$\(node[^\n]*dispatchAlertVerdict/.test(workflow) || !/dispatchRepair = mainAdvanceSafe && \(tokenMissing \|\| tokenRefused\)/.test(workflow)) fail('v60.96 deploy-data-plane.yml must republish the dispatch token when the Worker reports it refused');
+  const health = await (await dataPlane.fetch(new Request('https://fast.example/health'), env)).json();
+  if (health.schedulerDispatch?.auth?.workflows?.['data-watchdog.yml']?.httpClass !== 'unauthorized' || health.schedulerDispatch?.lastObservation?.httpClass !== 'other' || JSON.stringify(health).includes('"fixture"')) fail('v60.96 /health must expose the receipt classes and the per-workflow key without the token');
+}
+
+// v60.96: a refresh-data run whose producer job has finished but whose converge job (up to 35 min) is still running held
+// the next slot as workflow-active (09:50 run 33m50s, no 10:20 run). The slot reads that run's jobs: one extra GET.
+{
+  const { dispatchRefreshData, dispatchEventBriefs } = await import('../worker/data-plane.js');
+  const env = { GITHUB_DISPATCH_TOKEN: 'fixture', AIO_QUOTES_KV: { get: async () => null, put: async () => {} } };
+  const activeRun = { id: 77, event: 'workflow_dispatch', head_branch: 'main', status: 'in_progress', conclusion: null, run_started_at: '2026-12-10T09:50:00Z', created_at: '2026-12-10T09:50:00Z' };
+  const scene = (jobs, jobsStatus = 200) => {
+    const calls = [];
+    const fetchImpl = async (url, init) => {
+      calls.push(`${init.method || 'GET'} ${String(url).replace(/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+/, '')}`);
+      if (init.method === 'POST') return new Response(null, { status: 204 });
+      if (String(url).includes('/jobs')) return Response.json({ jobs }, { status: jobsStatus });
+      return Response.json({ workflow_runs: [activeRun] });
+    };
+    return { calls, fetchImpl };
+  };
+  const at = Date.parse('2026-12-10T10:20:00Z');
+  const converging = scene([{ name: 'cadence', status: 'completed' }, { name: 'refresh', status: 'completed' }, { name: 'converge', status: 'in_progress' }]);
+  const producing = scene([{ name: 'cadence', status: 'completed' }, { name: 'refresh', status: 'in_progress' }, { name: 'converge', status: 'queued' }]);
+  const unreadable = scene([], 500);
+  const results = {
+    converging: await dispatchRefreshData({ env, scheduledTime: at, fetchImpl: converging.fetchImpl }),
+    producing: await dispatchRefreshData({ env, scheduledTime: at, fetchImpl: producing.fetchImpl }),
+    unreadable: await dispatchRefreshData({ env, scheduledTime: at, fetchImpl: unreadable.fetchImpl })
+  };
+  const briefs = scene([]);
+  const briefsActive = await dispatchEventBriefs({ env, scheduledTime: Date.parse('2026-12-10T10:25:00Z'), fetchImpl: briefs.fetchImpl });
+  if (!results.converging.dispatched || results.converging.convergingRunId !== 77 || converging.calls.length !== 3 || !converging.calls[1].startsWith('GET /actions/runs/77/jobs')
+    || results.producing.reason !== 'workflow-active' || producing.calls.some((call) => call.startsWith('POST'))
+    || results.unreadable.reason !== 'workflow-active' || unreadable.calls.some((call) => call.startsWith('POST'))
+    || briefsActive.reason !== 'workflow-active' || briefs.calls.some((call) => call.includes('/jobs'))) fail(`v60.96 refresh-data slots must be decided by the producer job: ${JSON.stringify({ results, converging: converging.calls, producing: producing.calls, briefs: briefs.calls })}`);
+}
+
+// v60.96: the data plane had no rate limit, and /health read four (now five) KV keys per request on the account-wide free
+// KV quota. A RATE_LIMIT_DATA_PLANE binding answers 429 past its limit, and /health reuses one read set per isolate for 15 s.
+{
+  const { default: plane, HEALTH_CACHE_TTL_MS } = await import('../worker/data-plane.js');
+  // Its namespace_id against the proxy's ids is checked in ci-cloudflare-deployment-contract-check.mjs, which reads both tomls.
+  if (!/\[\[ratelimits\]\]\s*\nname = "RATE_LIMIT_DATA_PLANE"\s*\nnamespace_id = "\d+"\s*\n\[ratelimits\.simple\]\s*\nlimit = \d+\s*\nperiod = (10|60)/.test(wrangler)) fail('v60.96 wrangler.example.toml must declare the RATE_LIMIT_DATA_PLANE binding');
+  const reads = [];
+  const countingKv = { get: async (key) => { reads.push(key); return key === 'quotes:current' ? { revision: 'r', coverage: {} } : null; }, put: async () => {} };
+  const denied = { limit: async () => ({ success: false }) };
+  const blockedQuotes = await plane.fetch(new Request('https://fast.example/quotes'), { AIO_QUOTES_KV: countingKv, RATE_LIMIT_DATA_PLANE: denied });
+  const blockedHealth = await plane.fetch(new Request('https://fast.example/health'), { AIO_QUOTES_KV: countingKv, RATE_LIMIT_DATA_PLANE: denied });
+  const readsWhileBlocked = reads.length;
+  const allowed = { limit: async () => ({ success: true }) };
+  const firstHealth = await plane.fetch(new Request('https://fast.example/health'), { AIO_QUOTES_KV: countingKv, RATE_LIMIT_DATA_PLANE: allowed });
+  const firstReads = reads.length;
+  const secondHealth = await plane.fetch(new Request('https://fast.example/health'), { AIO_QUOTES_KV: countingKv, RATE_LIMIT_DATA_PLANE: allowed });
+  const postQuotes = await plane.fetch(new Request('https://fast.example/quotes', { method: 'POST' }), { AIO_QUOTES_KV: countingKv });
+  if (blockedQuotes.status !== 429 || blockedHealth.status !== 429 || readsWhileBlocked !== 0 || firstHealth.status !== 200 || firstReads !== 5
+    || secondHealth.status !== 200 || reads.length !== firstReads || postQuotes.status !== 405 || HEALTH_CACHE_TTL_MS > 30_000) {
+    fail(`v60.96 rate limit / health cache: ${JSON.stringify({ blockedQuotes: blockedQuotes.status, blockedHealth: blockedHealth.status, readsWhileBlocked, firstReads, totalReads: reads.length, postQuotes: postQuotes.status })}`);
+  }
+}
+
+// v60.96: one instrument of sixteen failing blocked the whole fast snapshot. At least FAST_QUOTE_FRESH_FLOOR must answer;
+// a failed one keeps its previous quote, regraded by its own observedAt, and the snapshot names it.
+{
+  const { publishQuotes: publish, FAST_QUOTE_FRESH_FLOOR } = await import('../worker/data-plane.js');
+  const now = Date.parse('2026-12-10T15:00:00Z');
+  const chart = (price, observedMs = now - 60000) => ({ ok: true, status: 200, json: async () => ({ chart: { result: [{ meta: { regularMarketPrice: price, regularMarketTime: Math.floor(observedMs / 1000), marketState: 'REGULAR', chartPreviousClose: price - 1 }, indicators: { quote: [{ close: [price - 1, price] }] } }] } }) });
+  const failing = (ids) => async (url) => ids.some((id) => url.includes(`/chart/${encodeURIComponent(id)}?`)) ? { ok: false, status: 500, json: async () => ({}) } : chart(100);
+  const store = new Map();
+  const env = { AIO_QUOTES_KV: { get: async (key) => store.has(key) ? JSON.parse(store.get(key)) : null, put: async (key, value) => store.set(key, value) } };
+  const seeded = await publish({ env, now: now - 3 * 60 * 60 * 1000, fetchImpl: async () => chart(90, now - 3 * 60 * 60 * 1000 - 60000), timeoutMs: 50 });
+  const one = await publish({ env, now, fetchImpl: failing(['^VIX3M']), timeoutMs: 50 });
+  const carried = one.snapshot.quotes.find((quote) => quote.instrumentId === '^VIX3M');
+  const published = JSON.parse(store.get('quotes:current'));
+  const ids = ['^GSPC', '^IXIC', '^DJI', '^RUT', '^VIX'];
+  const many = await publish({ env, now: now + 5 * 60000, fetchImpl: failing(ids), timeoutMs: 50 });
+  const fresh = new Map();
+  const freshEnv = { AIO_QUOTES_KV: { get: async (key) => fresh.has(key) ? JSON.parse(fresh.get(key)) : null, put: async (key, value) => fresh.set(key, value) } };
+  const noPrior = await publish({ env: freshEnv, now, fetchImpl: failing(['^VIX3M']), timeoutMs: 50 });
+  if (!seeded.ok || !one.ok || !one.published || carried?.value !== 90 || carried.quality !== 'STALE' || carried.observedAt === one.snapshot.quotes.find((quote) => quote.instrumentId === '^GSPC').observedAt
+    || JSON.stringify(one.snapshot.quality.retainedInstruments) !== '["^VIX3M"]' || !one.snapshot.errors.some((error) => error.startsWith('^VIX3M:'))
+    || published.revision !== one.snapshot.revision || one.heartbeat.freshObserved !== 15
+    || FAST_QUOTE_FRESH_FLOOR !== 12 || many.ok || 16 - ids.length >= FAST_QUOTE_FRESH_FLOOR || JSON.parse(store.get('quotes:current')).revision !== one.snapshot.revision
+    || noPrior.ok || fresh.has('quotes:current')) {
+    fail(`v60.96 partial fast-quote publication: ${JSON.stringify({ one: one.ok, carried, retained: one.snapshot.quality.retainedInstruments, many: many.ok, noPrior: noPrior.ok })}`);
+  }
+}
+
 console.log(JSON.stringify({ ok: true, worker: 'cron+kv', kvSmoke: 'health/fixture-pass', qg: ['QG-01', 'QG-06', 'QG-08'], deploy: 'exact-CI-attested-auto+rollback' }));

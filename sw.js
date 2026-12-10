@@ -5,8 +5,8 @@
 
 // R1: keep SW_VERSION in sync with APP_VERSION/version.json for reliable cache rotation.
 // v48.80/P150: operational hardening adds an explicit build marker and health message.
-const SW_VERSION = 'v60.98';
-const SW_BUILD = '2026-12-10T16:54:00+09:00';
+const SW_VERSION = 'v60.99';
+const SW_BUILD = '2026-12-10T23:36:00+09:00';
 // v57.54 review: code can ship without a version bump (post-deploy fixes), so the cache-first shell is also keyed
 // on the shipped code. pages-deploy.yml replaces 'local' with a hash of the staged index.html + js/ + src/; a data-only
 // deploy keeps the same hash (no cache churn), a code change renames SHELL_CACHE and the old one is deleted on activate.
@@ -19,9 +19,9 @@ const DATA_CACHE  = 'aio-data-'  + SW_VERSION;
 // v59.80 (hosting review 2026-11-08): esbuild names each split chunk by its content hash (src/chunks/<name>-<HASH>.js,
 // pages-bundle-config chunkNames), so a chunk URL never changes content. GitHub Pages sets every file's ETag from the
 // deploy time, so the network-first path below re-downloaded every unchanged chunk after each of the day's ~30 data
-// deploys. Chunks are served cache-first from one cache that outlives versions; it is cleared past CHUNK_CACHE_MAX.
+// deploys. Chunks are served cache-first from one cache that outlives versions; activation prunes it (pruneChunkCache).
 // The deploy also ships the bundled stylesheet there under its content hash (src/chunks/responsive-<HASH>.css, written
-// by build-pages-bundle.mjs), so it rides the same rule; activation keeps only the sheet this build's OFFLINE_BOOT names.
+// by build-pages-bundle.mjs), so it rides the same rule.
 const CHUNK_CACHE = 'aio-chunks';
 const CHUNK_CACHE_MAX = 600;
 const HASHED_CHUNK_RE = /\/src\/chunks\/[^/?#]+-[A-Z0-9]{8}\.(?:js|css)$/;
@@ -150,7 +150,8 @@ const NEWS_CACHE_TTL = 1800;  // 뉴스/RSS: 30분
 const REFERENCE_CACHE_TTL = 86400; // 지식·원문 reference artifact: 24시간
 const CORE_DATA_CACHE_TTL = 3600;  // 핵심 데이터 artifact: 1시간(모델 입력이므로 시세보다 길다)
 
-// TTL 만료된 DATA_CACHE 항목 정리 (비동기 논블로킹 — 매 저장 시 호출)
+// DATA_CACHE 정리. An entry is deleted only past the age the offline read path still serves it (entryMaxAgeMs):
+// deleting at 1x TTL threw away the copy the 4x offline window exists to serve.
 async function purgeExpiredData(cache) {
   try {
     var keys = await cache.keys();
@@ -159,8 +160,9 @@ async function purgeExpiredData(cache) {
       var res = await cache.match(keys[i]);
       if (!res) continue;
       var t   = parseInt(res.headers.get('x-cache-time') || '0');
-      var ttl = parseInt(res.headers.get('x-cache-ttl')  || String(DATA_CACHE_TTL)) * 1000;
-      if (t > 0 && now - t > ttl) cache.delete(keys[i]);
+      var ttl = parseInt(res.headers.get('x-cache-ttl')  || String(DATA_CACHE_TTL));
+      var isReference = REFERENCE_URL_PATTERNS.some(function(re) { return re.test(keys[i].url); });
+      if (t > 0 && now - t > entryMaxAgeMs(ttl, isReference)) cache.delete(keys[i]);
     }
   } catch(e) {}
 }
@@ -220,16 +222,26 @@ function staleResponse(ageMs, maxAgeMs) {
   });
 }
 
+// The one age limit of a data-cache entry, shared by the offline read path and the purge.
+function entryMaxAgeMs(ttlSeconds, isReference) {
+  return isReference
+    ? Math.max(REFERENCE_MAX_AGE_MS, ttlSeconds * 1000)
+    : ttlSeconds * 1000 * STALE_MAX_AGE_MULTIPLIER;
+}
+
 // 나이를 알 수 있는 항목(x-cache-time/ttl)에만 상한을 적용한다. 헤더가 없는
 // 구버전 캐시 항목은 나이 판정이 불가능하므로 그대로 사용한다.
 // P1410: `?t=` is a client-clock cache-buster (data.json per minute, history.json per hour), not a
 // revision. Keying the data cache by the full URL missed the previous minute's copy when offline and
-// added one entry per minute. Same-origin artifacts are stored and looked up without it.
+// added one entry per minute. Same-origin artifacts are stored and looked up without it. A core artifact is one file
+// whatever its query (history.json is asked with `?g=<minute>`, 4.4 MB a copy), so it is keyed by its path alone.
 function dataCacheKey(request) {
   try {
     var u = new URL(request.url);
-    if (u.origin !== self.location.origin || !u.searchParams.has('t')) return request;
-    u.searchParams.delete('t');
+    if (u.origin !== self.location.origin || !u.search) return request;
+    if (CORE_DATA_URL_PATTERNS.some(function(re) { return re.test(u.origin + u.pathname); })) u.search = '';
+    else if (u.searchParams.has('t')) u.searchParams.delete('t');
+    else return request;
     return new Request(u.toString(), { method: 'GET' });
   } catch (e) { return request; }
 }
@@ -241,9 +253,7 @@ async function cachedWithinMaxAge(request, isReference) {
   const ttlSeconds = parseInt(cached.headers.get('x-cache-ttl') || '0', 10);
   if (!cachedAt || !ttlSeconds) return { cached };
   const ageMs = Date.now() - cachedAt;
-  const maxAgeMs = isReference
-    ? Math.max(REFERENCE_MAX_AGE_MS, ttlSeconds * 1000)
-    : ttlSeconds * 1000 * STALE_MAX_AGE_MULTIPLIER;
+  const maxAgeMs = entryMaxAgeMs(ttlSeconds, isReference);
   return { cached, stale: ageMs > maxAgeMs, ageMs, maxAgeMs };
 }
 
@@ -277,22 +287,37 @@ self.addEventListener('activate', function(event) {
           return caches.delete(k);
         }
       }));
-    }).then(function() {
-      return caches.open(CHUNK_CACHE).then(function(c) {
-        return c.keys().then(function(entries) {
-          if (entries.length > CHUNK_CACHE_MAX) return caches.delete(CHUNK_CACHE);
-          // A code deploy ships a new hashed sheet (~650 KB each); the previous ones are never requested again.
-          if (!OFFLINE_BOOT) return;
-          var scope = self.registration.scope;
-          var current = OFFLINE_BOOT.chunks.map(function(p) { return new URL(p, scope).href; });
-          return Promise.all(entries.filter(function(req) {
-            return /\.css$/.test(new URL(req.url).pathname) && current.indexOf(req.url) < 0;
-          }).map(function(req) { return c.delete(req); }));
-        });
-      }).catch(function() {});
-    }).then(function() { self.clients.claim(); })
+    }).then(function() { return self.clients.claim(); })
+      .then(pruneChunkCache)
   );
 });
+
+// Activation keeps the chunks this build names (its offline boot set and, from the deployment manifest, every lazy
+// screen chunk) and deletes the earlier builds' ones. Without the manifest (offline at activation) only earlier
+// stylesheets (~650 KB each) go, then the oldest entries past CHUNK_CACHE_MAX; this build's boot chunks never do.
+function pruneChunkCache() {
+  var scope = self.registration.scope;
+  var manifest = fetch(new URL('./deployment.json', scope).href, { cache: 'no-store' })
+    .then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
+  return Promise.all([caches.open(CHUNK_CACHE), manifest]).then(function(pair) {
+    var c = pair[0];
+    var files = pair[1] && pair[1].bundle && pair[1].bundle.files;
+    var boot = OFFLINE_BOOT ? OFFLINE_BOOT.chunks : [];
+    return c.keys().then(function(entries) {
+      var rel = function(req) { return new URL(req.url).pathname.slice(new URL(scope).pathname.length); };
+      var drop = entries.filter(function(req) {
+        var path = rel(req);
+        if (boot.indexOf(path) >= 0) return false;
+        return files ? !Object.prototype.hasOwnProperty.call(files, path) : (OFFLINE_BOOT && /\.css$/.test(path));
+      });
+      var excess = entries.length - drop.length - CHUNK_CACHE_MAX;
+      entries.forEach(function(req) {
+        if (excess > 0 && drop.indexOf(req) < 0 && boot.indexOf(rel(req)) < 0) { drop.push(req); excess -= 1; }
+      });
+      return Promise.all(drop.map(function(req) { return c.delete(req); }));
+    });
+  }).catch(function() {});
+}
 
 self.addEventListener('fetch', function(event) {
   const request = event.request;

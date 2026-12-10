@@ -489,18 +489,9 @@ function _rescheduleGhPoll() {
   }
 }
 
-// ── 업데이트 배너 표시 ────────────────────────────────────
-function showUpdateBanner(newVer, builtTs) {
-  const banner = document.getElementById('update-banner');
-  if (!banner) return;
-  const textEl = banner.querySelector('.banner-text');
-  const subEl  = banner.querySelector('.banner-sub');
-  if (textEl) textEl.textContent = ' 새 버전' + (newVer ? ' (' + newVer + ')' : '') + ' 이 배포되었습니다 — 클릭하여 새로고침';
-  if (subEl && builtTs) {
-    const d = new Date(builtTs).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-    subEl.textContent = `배포 시각 ${d}, 클릭하여 새로고침`;
-  }
-  banner.classList.add('show');
+// ── 업데이트 알림: 저장소의 새 버전은 Pages 배포보다 먼저 보이므로, 배포된 판을 읽는 src/app/deploy-revision.js가 확인하고 알린다 ──
+function showUpdateBanner() {
+  window.dispatchEvent(new CustomEvent('aio:deployCheck'));
 }
 
 // Roadmap 11: forceRefresh() is deleted — nothing called it; the update banner reloads through _aioForceReload.

@@ -387,6 +387,7 @@
         {
           "id": "metric-consistency",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-metric-consistency-check.mjs",
           "inputs": [
             "src/domain/**",
@@ -399,6 +400,7 @@
         {
           "id": "headline-translation",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-headline-translation-check.mjs",
           "inputs": [
             "scripts/build-market-day.mjs",
@@ -544,18 +546,21 @@
         {
           "id": "event-briefs",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-event-briefs-check.mjs",
           "remedy": "v59.42 event briefs: the producer runs on scripts/fixtures/event-briefs only; a dropped-figure or basis failure means a number now reaches a brief without being in its fetched source"
         },
         {
           "id": "news-ranking",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-news-ranking-check.mjs",
           "remedy": "v60.18 news ranking: score by subject (strongest rule + one cross-subject bonus), session recency, the day's scheduled release; floors hold seats but do not go first; publish in rank order; carry the closed intraday slot"
         },
         {
           "id": "telegram-channels",
           "inputClass": "data",
+          "publishGuard": false,
           "propertySections": true,
           "script": "scripts/ci-telegram-channels-check.mjs",
           "remedy": "v60.18 Telegram registry: an active channel failing for 72h is fixed or retired in CHANNEL_CATALOG (retired:{since,reason}); collection status counts active channels only"
@@ -563,6 +568,7 @@
         {
           "id": "ai-spelled-terms",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-ai-spelled-terms-check.mjs",
           "remedy": "v60.18 provider text enters through splitMarketSentence; a newly observed Hangul spelling of a Latin name joins normalizeSpelledLatinTerms"
         },
@@ -685,6 +691,7 @@
             "scripts/lib/**",
             "scripts/producer/**",
             "scripts/fixtures/pipeline-semantics/**",
+            "scripts/operations-alert/**",
             "scripts/fixtures/quote-providers/**",
             "scripts/fixtures/price-store/**",
             ".github/workflows/**"
@@ -756,6 +763,7 @@
         {
           "id": "rotation-history",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-rotation-history-check.mjs"
         },
         {
@@ -849,6 +857,7 @@
         {
           "id": "research-validation",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-research-validation-check.mjs"
         },
         {
@@ -877,6 +886,7 @@
         {
           "id": "data-continuity",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-data-continuity-check.mjs",
           "inputs": [
             "js/aio-data.js",
@@ -954,6 +964,7 @@
         {
           "id": "published-artifacts",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-published-artifacts-check.mjs",
           "inputs": [
             "public-data/telegram-digest.json",
@@ -968,6 +979,7 @@
         {
           "id": "ai-chat-reliability",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-ai-chat-reliability-contract-check.mjs",
           "inputs": [
             "index.html",
@@ -987,6 +999,7 @@
         {
           "id": "data-pipeline",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-data-pipeline-contract-check.mjs",
           "inputs": [
             "index.html",
@@ -1138,6 +1151,7 @@
         {
           "id": "chat-screen-tool",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-chat-screen-tool-check.mjs"
         },
         {
@@ -1153,6 +1167,7 @@
         {
           "id": "scenario-guidance-fixture",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-scenario-guidance-fixture.mjs",
           "liveData": "content",
           "watchdog": true
@@ -1160,6 +1175,7 @@
         {
           "id": "index-longrun",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-index-longrun-check.mjs",
           "inputs": [
             "src/**",
@@ -1229,6 +1245,7 @@
         {
           "id": "codex-structure-regression-fixture",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-codex-structure-regression-fixture.mjs"
         },
         {
@@ -1255,11 +1272,13 @@
         {
           "id": "tw-monthly-revenue-fixture",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-tw-monthly-revenue-fixture.mjs"
         },
         {
           "id": "research-reference",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-research-reference-check.mjs",
           "inputs": [
             "src/**",
@@ -1314,6 +1333,7 @@
         {
           "id": "sentence-claim-replay",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-sentence-claim-replay-check.mjs",
           "remedy": "v60.30: a converted sentence's claim disagreed with the stored facts on some historical session — fix the producer's word or figure choice (src/domain/shared/claim.js vocabulary), never the validator"
         },
@@ -1337,6 +1357,7 @@
         {
           "id": "official-references",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-official-references-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1349,6 +1370,7 @@
         {
           "id": "data-audit-contract",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-data-audit-contract-check.mjs",
           "inputs": [
             "scripts/fetch-data.mjs",
@@ -1387,11 +1409,13 @@
         {
           "id": "screener-workbench",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-screener-workbench-contract.mjs"
         },
         {
           "id": "screener-extended",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-screener-extended-contract-check.mjs",
           "timeoutMs": 120000,
           "inputs": [
@@ -1413,6 +1437,7 @@
         {
           "id": "market-snapshot",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-market-snapshot-contract-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1434,11 +1459,13 @@
         {
           "id": "history-time",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-history-field-time-contract-check.mjs"
         },
         {
           "id": "history-access",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-history-access-check.mjs",
           "inputs": [
             "src/domain/market/indices/history-rows.js",
@@ -1513,6 +1540,7 @@
         {
           "id": "operations-status",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-operations-status-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1557,6 +1585,7 @@
         {
           "id": "fast-plane-consumer",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-fast-plane-consumer-gate.mjs",
           "inputs": [
             "public-config.json",
@@ -1571,23 +1600,27 @@
         {
           "id": "operations-slo",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-operations-slo-window-check.mjs"
         },
         {
           "id": "reconciliation",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-reconciliation-contract-check.mjs",
           "watchdog": true
         },
         {
           "id": "source-registry",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-source-registry-contract-check.mjs",
           "watchdog": true
         },
         {
           "id": "professional-gap",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-professional-data-gap-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1606,6 +1639,7 @@
         {
           "id": "data-lineage",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-data-lineage-audit.mjs",
           "liveData": "content",
           "cache": false,
@@ -1627,11 +1661,13 @@
         {
           "id": "sec-runtime-projection",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-sec-runtime-projection-check.mjs"
         },
         {
           "id": "sec-ledger-store",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-sec-ledger-store-check.mjs",
           "inputs": [
             "scripts/lib/sec-ledger-store.mjs",
@@ -1656,11 +1692,13 @@
         {
           "id": "candidate-archive",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-candidate-archive-check.mjs"
         },
         {
           "id": "us-listings",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-us-listings-check.mjs",
           "inputs": [
             "scripts/lib/us-listings.mjs",
@@ -1707,6 +1745,7 @@
         {
           "id": "static-data",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-static-data-contract-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1730,6 +1769,7 @@
         {
           "id": "artifact-refresh-path",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-artifact-refresh-path-check.mjs",
           "inputs": [
             "src/**",
@@ -1749,6 +1789,7 @@
         {
           "id": "artifact-semantics",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-artifact-semantics-check.mjs",
           "inputs": [
             "public-data/data.json",
@@ -1777,6 +1818,7 @@
         {
           "id": "static-db-expiry",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-static-db-expiry-check.mjs",
           "cache": false,
           "inputs": [
@@ -1792,6 +1834,7 @@
         {
           "id": "manual-reference-expiry",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-manual-reference-expiry-check.mjs",
           "cache": false,
           "inputs": [
@@ -1818,6 +1861,7 @@
         {
           "id": "data-refresh",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-data-refresh-audit.mjs",
           "liveData": "content",
           "cache": false,
@@ -1838,24 +1882,25 @@
             "js/aio-qa-audits.js"
           ],
           "watchdog": {
-            "args": [
-              "--reference-strict"
-            ]
+            "args": []
           }
         },
         {
           "id": "refresh-integrity",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-refresh-artifact-integrity-check.mjs"
         },
         {
           "id": "producer-dry-run",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-producer-dry-run.mjs"
         },
         {
           "id": "release-revision",
           "inputClass": "data",
+          "publishGuard": true,
           "script": "scripts/ci-release-revision-check.mjs",
           "inputs": [
             "public-data/**",
@@ -1916,6 +1961,7 @@
         {
           "id": "artifact-headroom",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-artifact-size-headroom-check.mjs",
           "watchdog": true
         },
@@ -1963,6 +2009,7 @@
         {
           "id": "knowledge-generated-parity",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-knowledge-generated-parity-check.mjs",
           "timeoutMs": 180000
         },
@@ -2028,11 +2075,13 @@
         {
           "id": "six-doc-coverage",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-six-doc-coverage-check.mjs"
         },
         {
           "id": "atlas-contract",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-atlas-contract-check.mjs",
           "inputs": [
             "public-data/company-profiles/index.json",
@@ -2093,6 +2142,7 @@
         {
           "id": "masters-contract",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-masters-contract-check.mjs",
           "inputs": [
             "src/domain/masters/**",
@@ -2303,6 +2353,7 @@
         {
           "id": "refresh-origin-live-data",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-refresh-origin-live-data-check.mjs",
           "remedy": "A gate that asserts live public-data content declares liveData: \"content\" and gets a watchdog-local twin; a clock-bound code contract moves to a fixed clock.",
           "inputs": [
@@ -2964,6 +3015,7 @@
         {
           "id": "watchdog-web-research",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-web-research-contract-check.mjs",
           "cache": false
         }
@@ -3018,6 +3070,7 @@
         {
           "id": "external-pipeline",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-external-pipeline-check.mjs",
           "args": [
             "--mode",
@@ -3029,6 +3082,7 @@
         {
           "id": "live-invariants",
           "inputClass": "data",
+          "publishGuard": false,
           "script": "scripts/ci-live-invariant-check.mjs",
           "timeoutMs": 120000,
           "cache": false

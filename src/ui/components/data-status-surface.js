@@ -6,6 +6,30 @@
 // warning at boot (_aioShowStorageBlockedWarning) and the _aioLog error-surge notice (_aioShowErrorSurge). The inline
 // span styles became the .dsp-msg classes in src/ui/styles/legacy-data.css with the same values.
 // src/app/compatibility-globals.js installs this before DOMContentLoaded, as the classic definitions were.
+// The age at which the published data is called late. It is the data watchdog's own limit (AIO_LIVE_MAX_AGE_MIN 150 in
+// .github/workflows/data-watchdog.yml), so the reader is told at the point the operator is. Measured on the 136 gaps
+// between data commits of 12/06-12/10: a 75-minute limit (two missed 30-minute cycles) would have shown the notice
+// 9 times, 150 minutes 3 times, the three real stoppages. The weekend news cycle (about hourly) stays inside it.
+export const PUBLISHED_LATE_MINUTES = 150;
+
+/**
+ * The one staleness rule of the published data (data.json meta.generatedAt), for the page notice and the topbar badge.
+ * Null when the time is unknown.
+ */
+export function publishedDataLag(at, now = Date.now()) {
+  const atMs = Date.parse(at || '');
+  if (!Number.isFinite(atMs)) return null;
+  const ageMin = Math.max(0, Math.round((now - atMs) / 60000));
+  return { late: ageMin > PUBLISHED_LATE_MINUTES, atMs, ageMin };
+}
+
+/** "데이터가 12/10 14:30 이후 갱신되지 않았습니다. …" in KST. Fast quotes do not refresh news, readings or history, so the notice says what stays at that time. */
+export function publishedDataNoticeText(atMs) {
+  const d = new Date(atMs + 9 * 3600000);
+  const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  return '데이터가 ' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hm + ' 이후 갱신되지 않았습니다. 뉴스·읽기·기록은 이 시각 기준입니다.';
+}
+
 export function installDataStatusSurface(window = globalThis, document = globalThis.document) {
   // ── v30.10: 글로벌 에러 표시 유틸리티 (사용자 피드백 제공) ─────────────
   // 에러 유형: 'api' | 'parse' | 'dom' | 'network'
@@ -88,45 +112,47 @@ export function installDataStatusSurface(window = globalThis, document = globalT
         '<button id="btn-retry-all-apis" data-action="_retryAllFailedApis" class="lco-retry lco-retry-dead"> 수동 재연결</button>';
       banner.style.display = 'block';
       banner.dataset.tone = 'danger';
+      banner.dataset.notice = 'sources';
     } else if (deadCount >= 1 || warnCount >= 2) {
       banner.innerHTML = '일부 데이터 소스(' + deadCount + '개 실패, ' + warnCount + '개 불안정)가 응답하지 않습니다. 해당 항목은 마지막 수신 데이터를 표시합니다.' +
         (deadCount >= 1 ? ' <button id="btn-retry-all-apis" data-action="_retryAllFailedApis" class="lco-retry lco-retry-warn"> 재연결</button>' : '');
       banner.style.display = 'block';
       banner.dataset.tone = 'warn';
+      banner.dataset.notice = 'sources';
     } else {
-      banner.style.display = 'none';
+      if (banner.dataset.notice === 'sources') { banner.style.display = 'none'; delete banner.dataset.notice; }
+      _aioRenderStaleNotice();
     }
   }
 
-  window.AIO.updateSnapshotStaleBanner = function() {
+  // The published-data notice on #snapshot-stale-warning: shown while publishedDataLag says late, whatever live quotes
+  // arrive (they refresh prices only; news, readings and history stay at the published time). It takes the element over
+  // from the source-failure and storage notices while late, and hides only itself when the data is current again.
+  function _publishedAt() {
+    var meta = window._serverDataMeta;
+    if (meta && meta.generatedAt) return meta.generatedAt;
+    var snap = window.DATA_SNAPSHOT || {};
+    return snap._marketDataUpdated || snap._updated || null; // both are data.json meta.generatedAt (server-data-loader.js)
+  }
+  function _aioRenderStaleNotice() {
     var el = document.getElementById('snapshot-stale-warning');
     if (!el) return null;
-    var snap = window.DATA_SNAPSHOT || {};
-    var marketUpdated = snap._marketDataUpdated || snap._updated;
-    var updatedTs = marketUpdated ? new Date(marketUpdated).getTime() : 0;
-    if (!updatedTs || isNaN(updatedTs)) return null;
-    var hrs = Math.floor((Date.now() - updatedTs) / 3600000);
-    var marketDate = snap._marketDataDate || snap._snapshotDate || '날짜 확인 불가';
-    var digestDate = snap._telegramDigestDate || (snap._telegramDigestUpdated ? String(snap._telegramDigestUpdated).slice(0, 10) : '날짜 확인 불가');
-    if (hrs <= 24) {
-      el.style.display = 'none';
-      return { status: 'fresh', hours: hrs, marketDataDate: marketDate, telegramDigestDate: digestDate };
-    }
-    var currentness = window.AIO.getMarketCurrentnessAudit ? window.AIO.getMarketCurrentnessAudit() : null;
-    var coreLiveOk = !!(currentness && currentness.coreLiveOk);
-    var baseText = '시장 자료는 ' + marketDate + ' 기준(' + hrs + '시간 전), 뉴스·테마 요약은 ' + digestDate + ' 기준입니다. ';
-    el.style.display = 'block';
-    el.setAttribute('data-operational-use', 'reference-only');
-    el.setAttribute('data-source-kind', 'snapshot');
-    if (coreLiveOk) {
-      el.textContent = baseText + '실시간 시세가 들어오고 있어 이 자료는 참고용입니다.';
-      el.dataset.tone = 'reference';
-    } else {
-      el.textContent = baseText + '실시간 시세를 일부 받지 못해 화면 숫자가 이 기준일 값일 수 있습니다.';
+    var lag = publishedDataLag(_publishedAt(), Date.now());
+    if (lag && lag.late) {
+      el.textContent = publishedDataNoticeText(lag.atMs);
       el.dataset.tone = 'stale';
+      el.dataset.notice = 'published-lag';
+      el.setAttribute('data-operational-use', 'reference-only');
+      el.setAttribute('data-source-kind', 'snapshot');
+      el.style.display = 'block';
+    } else if (el.dataset.notice === 'published-lag') {
+      el.style.display = 'none';
+      el.textContent = '';
+      delete el.dataset.notice;
     }
-    return { status: coreLiveOk ? 'reference-only' : 'warn', hours: hrs, coreLiveOk: coreLiveOk, marketDataDate: marketDate, telegramDigestDate: digestDate };
-  };
+    return lag;
+  }
+  window.AIO.updateSnapshotStaleBanner = _aioRenderStaleNotice;
 
   function updateDataStatusError(status, msg) {
     var panel = document.getElementById('data-status-panel');
@@ -183,64 +209,14 @@ export function installDataStatusSurface(window = globalThis, document = globalT
     if (swBadge) el.innerHTML += swBadge;
   }
 
-  // The stale banner's waiting listener pair and fallback timer ({ handler, timer }), or null.
-  let stalePending = null;
-  function _clearStalePending() {
-    if (!stalePending) return;
-    window.removeEventListener('aio:liveDataReceived', stalePending.handler);
-    window.removeEventListener('aio:liveQuotes', stalePending.handler);
-    clearTimeout(stalePending.timer);
-    stalePending = null;
-  }
-
-  function _aioApplySnapshotStaleWarning(S) {
-      // Staleness 경고 — 스냅샷 기준이지만 실시간 데이터가 들어오면 자동 해제
-      // 개선: 고정 12초 타이머 → 반복 폴링 + 이벤트 리스너로 확실히 해제
-      const updated = (S._marketDataUpdated || S._updated) ? new Date(S._marketDataUpdated || S._updated).getTime() : 0;
-      const age = updated ? (Date.now() - updated) : Infinity;
-      const staleEl = document.getElementById('snapshot-stale-warning');
-      if (staleEl) {
-        if (updated && !isNaN(age) && age > 24 * 60 * 60 * 1000) { // No stamp read "Infinityh old"
-          const hrs = Math.floor(age / 3600000);
-          var mdDate = S._marketDataDate || S._snapshotDate || '날짜 확인 불가';
-          var tgDate = S._telegramDigestDate || (S._telegramDigestUpdated ? String(S._telegramDigestUpdated).slice(0, 10) : '날짜 확인 불가');
-          staleEl.textContent = '시장 자료는 ' + mdDate + ' 기준(' + hrs + '시간 전), 뉴스·테마 요약은 ' + tgDate + ' 기준입니다. 실시간 시세가 들어오면 자동으로 바뀝니다.';
-          staleEl.style.display = 'block';
-
-          // 실시간 데이터 수신 감지 — 반복 체크 (5초 간격, 최대 2분)
-          // v48.14 (Agent W11): 2분 폴링 루프 제거 — 순수 이벤트 구독으로 전환
-          // aio:liveDataReceived + aio:liveQuotes 둘 다 구독해서 stale 해제
-          // 첫 로드 후 45초 내 아무 이벤트 없으면 마지막 1회 확인 (만약 이벤트 누락)
-          // One pending listener set at a time: a repeated stale apply keeps the set already waiting.
-          if (stalePending) return;
-          var _onStaleLiveFire = function(ev) {
-            if (ev && ev.detail && ev.detail.coreCoverageOk === false) return;
-            try {
-              var audit = window.AIO && typeof window.AIO.getDataFreshnessAudit === 'function' ? window.AIO.getDataFreshnessAudit() : null;
-              if (audit && audit.liveCoverage && audit.liveCoverage.coreOk === false && window.DATA_SNAPSHOT && window.DATA_SNAPSHOT._isFallback !== false) return;
-            } catch(_audit) {}
-            if (staleEl) staleEl.style.display = 'none';
-            _clearStalePending();
-          };
-          window.addEventListener('aio:liveDataReceived', _onStaleLiveFire);
-          window.addEventListener('aio:liveQuotes', _onStaleLiveFire);
-          // fallback: 45초 후 1회 확인 (이벤트 누락 대비)
-          var timer = setTimeout(function() {
-            var liveTs = window._quoteTimestamps || {};
-            var hasRecent = Object.values(liveTs).some(function(t) { return Date.now() - t < 120000; });
-            if (hasRecent) _onStaleLiveFire();
-          }, 45000);
-          stalePending = { handler: _onStaleLiveFire, timer: timer };
-        } else {
-          staleEl.style.display = 'none';
-          _clearStalePending();
-        }
-      }
+  // applyDataSnapshot's call: the same notice, so a producer outage of hours does not read as a normal screen.
+  function _aioApplySnapshotStaleWarning() {
+    _aioRenderStaleNotice();
   }
 
   function _aioShowStorageBlockedWarning() {
     var w = document.getElementById('snapshot-stale-warning');
-    if (w) { w.textContent = '브라우저 저장이 차단되어 포트폴리오·설정이 저장되지 않습니다.'; w.style.display = 'block'; }
+    if (w) { w.textContent = '브라우저 저장이 차단되어 포트폴리오·설정이 저장되지 않습니다.'; w.style.display = 'block'; w.dataset.notice = 'storage'; }
   }
 
   function _aioShowErrorSurge(sum, error, warn) {
@@ -256,6 +232,7 @@ export function installDataStatusSurface(window = globalThis, document = globalT
   window.updateDataStatusError = updateDataStatusError;
   window.updateDataStatus = updateDataStatus;
   window._aioApplySnapshotStaleWarning = _aioApplySnapshotStaleWarning;
+  window._aioRenderStaleNotice = _aioRenderStaleNotice;
   window._aioShowStorageBlockedWarning = _aioShowStorageBlockedWarning;
   window._aioShowErrorSurge = _aioShowErrorSurge;
   return window;

@@ -115,6 +115,46 @@ function etWallClockMs(date, hour, minute) {
 }
 const kstDate = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
 
+// ---- page shapes ---------------------------------------------------------------------------------------------------
+// A scraped page that answered but no longer carries the markup its parser reads is a changed source, not "nothing filed
+// today": the run records status '<source>: shape-changed' with failingSince (sourceShape), never a quiet 'ok' with no rows.
+export const sourceShapeError = (message) => Object.assign(new Error(message), { sourceShape: true });
+
+/**
+ * Pure: the DART disclosure search answer → rows. The list table (tbody id="tbody") must be there; an empty tbody is
+ * "no filings in the range". A tbody row that carries a filing number (rcpNo=) but not the title marker, company code
+ * and date the parser reads is a changed page: `shapeError` names it and no rows are returned.
+ */
+export function parseDartList(html) {
+  const text = String(html || '');
+  const body = text.match(/<tbody[^>]*id="tbody"[^>]*>([\s\S]*?)<\/tbody>/i);
+  if (!body) return { rows: [], shapeError: 'has no list table (tbody id="tbody")' };
+  const rows = [];
+  let unread = 0;
+  for (const m of body[1].matchAll(/<tr[\s\S]*?<\/tr>/g)) {
+    const rcp = m[0].match(/rcpNo=(\d{14})/);
+    if (!rcp) continue;
+    const title = m[0].match(/title="([^"]+?) 공시뷰어 새창"/);
+    const company = m[0].match(/openCorpInfoNew\('(\d{8})'/);
+    const date = m[0].match(/(\d{4})\.(\d{2})\.(\d{2})/);
+    if (!title || !company || !date) { unread += 1; continue; }
+    rows.push({ rcpNo: rcp[1], title: title[1].trim(), corpCode: company[1], date: `${date[1]}-${date[2]}-${date[3]}` });
+  }
+  // One odd row among readable ones is that row's own form; the page changed when no filing row can be read at all.
+  return unread && !rows.length ? { rows: [], shapeError: `${unread} filing row(s) without the title/company/date markers` } : { rows, shapeError: null };
+}
+
+/** The shape record carried between runs: a failing source keeps the start of its streak; a clean read clears it. */
+export function nextSourceShape(previousShape, failing, nowIso, read = new Set(Object.keys(failing))) {
+  const out = {};
+  for (const [source, record] of Object.entries(previousShape || {})) if (!read.has(source) && record?.failingSince) out[source] = record;
+  for (const [source, detail] of Object.entries(failing)) {
+    const since = previousShape?.[source]?.failingSince;
+    out[source] = { status: 'shape-changed', failingSince: since || nowIso, detail: String(detail).slice(0, 160) };
+  }
+  return out;
+}
+
 // ---- sources (live or fixture) --------------------------------------------------------------------------------------
 function liveSources({ env, fetchImpl = fetch }) {
   let sec = null;
@@ -134,8 +174,10 @@ function liveSources({ env, fetchImpl = fetch }) {
       const url = fomcStatementUrl(date);
       const html = await get(url);
       if (!html) return null;
-      const article = (html.match(/<div[^>]+id="article"[\s\S]*?(?=<div[^>]+id="lastUpdate"|<footer)/i) || [html])[0];
-      return { url, text: htmlToText(article) };
+      const article = html.match(/<div[^>]+id="article"[\s\S]*?(?=<div[^>]+id="lastUpdate"|<footer)/i);
+      // Without the article block the whole page is read (quotes are still checked against it), and the page is
+      // reported as changed (status.fomc 'shape-changed') instead of passing as a normal read.
+      return { url, text: htmlToText(article ? article[0] : html), ...(article ? {} : { shapeError: 'statement page has no id="article" block' }) };
     },
     async fedTranscript(date) {
       const url = `${FED}/mediacenter/files/FOMCpresconf${ymdOf(date)}.pdf`;
@@ -156,21 +198,16 @@ function liveSources({ env, fetchImpl = fetch }) {
       const body = new URLSearchParams({ currentPage: '1', maxResults: '30', maxLinks: '10', sort: 'date', series: 'desc', textCrpCik: corpCode, startDate: ymdOf(fromDate), endDate: ymdOf(toDate), finalReport: 'recent' });
       const response = await fetchImpl('https://dart.fss.or.kr/dsab007/detailSearch.ax', { method: 'POST', body, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AIO-Screener/1.0)', Referer: 'https://dart.fss.or.kr/dsab007/main.do', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error(`DART list HTTP ${response.status}`);
-      const html = await response.text();
-      const rows = [];
-      for (const m of html.matchAll(/<tr[\s\S]*?<\/tr>/g)) {
-        const rcp = m[0].match(/rcpNo=(\d{14})/);
-        const title = m[0].match(/title="([^"]+?) 공시뷰어 새창"/);
-        const company = m[0].match(/openCorpInfoNew\('(\d{8})'/);
-        const date = m[0].match(/(\d{4})\.(\d{2})\.(\d{2})/);
-        if (rcp && title) rows.push({ rcpNo: rcp[1], title: title[1].trim(), corpCode: company?.[1] || null, date: date ? `${date[1]}-${date[2]}-${date[3]}` : null });
-      }
+      const { rows, shapeError } = parseDartList(await response.text());
+      if (shapeError) throw sourceShapeError(`DART list ${shapeError}`);
       return rows;
     },
     async dartDocument(rcpNo) {
       await dartPace();
       const main = await get(`https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${rcpNo}`);
       const view = main && main.match(/viewDoc\("(\d+)",\s*"(\d+)",\s*"(\d+)",\s*"(\d+)",\s*"(\d+)",\s*"([A-Za-z0-9.]+)"/);
+      // A viewer page that answered without the viewDoc(...) call the document address is read from is a changed page.
+      if (main && !view) throw sourceShapeError(`DART viewer ${rcpNo} has no viewDoc call`);
       if (!view) return null;
       await dartPace();
       const html = await get(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${view[1]}&dcmNo=${view[2]}&eleId=${view[3]}&offset=${view[4]}&length=${view[5]}&dtd=${view[6]}`, { decode: 'euc-kr' });
@@ -339,6 +376,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
   const firstRun = !previous?.generatedAt;
   const lookbackMs = (firstRun ? FIRST_RUN_LOOKBACK_DAYS : LOOKBACK_DAYS) * DAY;
   const status = { fomc: 'idle', sec: 'idle', dart: 'idle', ai: 'idle' };
+  const shapeFailing = {}; // source -> what its page lacked this run (see sourceShapeError)
+  const shapeRead = new Set(); // sources whose pages were read this run; an unread source keeps its previous record
   const errors = [];
   const nowIso = new Date(nowMs).toISOString();
   ledgerAt = nowIso;
@@ -360,6 +399,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     try {
       if (!brief.source || brief.status === 'pending') {
         const statement = await sources.fedStatement(date);
+        if (statement) shapeRead.add('fomc');
+        if (statement?.shapeError) shapeFailing.fomc = statement.shapeError;
         if (!statement?.text) { status.fomc = 'statement-not-yet-published'; briefs.set(id, brief); continue; }
         const prevDate = previousDecision(fomcDecisions, date);
         const prev = prevDate ? await sources.fedStatement(prevDate) : null;
@@ -507,6 +548,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
   status.dart = 'ok';
   for (const mover of MARKET_MOVERS.filter((row) => row.market === 'KR')) {
     try {
+      shapeRead.add('dart');
       const list = await sources.dartList(mover.dartCorpCode, kstDate(nowMs - lookbackMs), kstDate(nowMs));
       // The newest filing (a [기재정정] correction replaces the original), and only for the same company.
       const filing = list.filter((row) => /영업\(잠정\)실적/.test(row.title) && row.corpCode === mover.dartCorpCode).sort((a, b) => b.rcpNo.localeCompare(a.rcpNo))[0];
@@ -516,6 +558,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
       if (!brief) {
         const doc = await sources.dartDocument(filing.rcpNo);
         const parsed = doc ? parseDartPreliminaryResults(doc.text) : null;
+        // A fetched 잠정실적 document whose results table the parser cannot read is a changed form, not a missing filing.
+        if (doc && !parsed) shapeFailing.dart = `${mover.sym} ${filing.rcpNo}: results table not read`;
         if (!parsed || !normalizeSourceText(doc.text).includes(mover.dartName)) { errors.push(`dart ${mover.sym}: ${filing.rcpNo} not parsed`); continue; }
         const figures = dartFigures(parsed);
         const op = figures.find((figure) => figure.metric === 'operating_income');
@@ -535,8 +579,15 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
       }
       brief = await withCallPoints(brief, { mover, nowMs, nowIso, sourceText: brief.checkText, sources, runAi });
       briefs.set(id, brief);
-    } catch (error) { errors.push(`dart ${mover.sym}: ${String(error.message || error).slice(0, 120)}`); status.dart = 'partial-error'; }
+    } catch (error) {
+      errors.push(`dart ${mover.sym}: ${String(error.message || error).slice(0, 120)}`);
+      if (error?.sourceShape) shapeFailing.dart = String(error.message || error);
+      else status.dart = 'partial-error';
+    }
   }
+  // A changed page outranks every other reading of its source this run (rows=[] is not "nothing filed").
+  for (const source of Object.keys(shapeFailing)) status[source] = 'shape-changed';
+  const sourceShape = nextSourceShape(previous?.sourceShape, shapeFailing, nowIso, shapeRead);
 
   // v59.44 (owner 2026-10-30, "근거를 못 찾아서 걍 빠지면 이것도 문제"): a report the calendar already shows with actuals is
   // on 오늘 before its filing is summarised (basis 'provider'); the filing's brief replaces it and keeps its price and reasons.
@@ -694,6 +745,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     allowedUse: 'reference',
     basis: 'Primary sources: federalreserve.gov statements, SEC EDGAR 8-K/6-K Ex.99, DART 공정공시. Call and press-conference points are report-based until a transcript is available. Figures not found in the fetched source are dropped.',
     status, aiReason, errors: errors.slice(0, 20),
+    // A scraped page that changed shape: { <source>: { status: 'shape-changed', failingSince, detail } }; empty when every read page parsed.
+    sourceShape,
     // The wait after which a calendar-only brief stops saying "정리 중" (the artifact gate reads it).
     provisionalWaitMs: PROVISIONAL_SUMMARY_WAIT_MS,
     costLedger: { month, requests: monthEntries.length, estimatedUsd: Math.round(monthEntries.reduce((sum, entry) => sum + (entry.estimatedUsd || 0), 0) * 1e4) / 1e4,
@@ -729,12 +782,24 @@ async function withCallPoints(stored, { mover, nowMs, nowIso, sourceText, source
   return { ...brief, callPoints, status: callPoints.done ? 'complete' : 'partial', ai: [...(brief.ai || []), ...(result.usage ? [aiLedger(`call-${mover.sym}`, result.usage)] : [])] };
 }
 
+/**
+ * The briefs whose event is still active, which size pruning never drops: the newest FOMC decision's brief until a later
+ * decision's brief exists (data.json policyRates.fed and the artifact gates read the policy rate from it through
+ * latestFedStatementRate for the whole gap between meetings, up to ~8 weeks), and every brief inside the fetch lookback.
+ */
+export function activeBriefIds(kept, nowMs) {
+  const fomc = kept.filter((brief) => brief.kind === 'fomc' && isIsoDay(brief.eventDate)).sort((a, b) => b.eventDate.localeCompare(a.eventDate))[0];
+  return new Set([...(fomc ? [fomc.id] : []), ...kept.filter((brief) => nowMs - (Date.parse(brief.publishedAt) || 0) <= FIRST_RUN_LOOKBACK_DAYS * DAY).map((brief) => brief.id)]);
+}
+
 // Drops the oldest briefs (newest-first list, in place) until the briefs fit the byte budget; see BRIEF_BYTE_BUDGET.
+// A brief inside its event's active window (activeBriefIds) or carrying this month's AI cost is never dropped.
 export function pruneBriefsToBudget(kept, { nowMs, month, budget = BRIEF_BYTE_BUDGET }) {
   let bytes = kept.reduce((sum, brief) => sum + JSON.stringify(brief).length, 0);
+  const active = activeBriefIds(kept, nowMs);
   for (let i = kept.length - 1; i >= 0 && bytes > budget; i -= 1) {
     const brief = kept[i];
-    if (nowMs - (Date.parse(brief.publishedAt) || 0) <= FIRST_RUN_LOOKBACK_DAYS * DAY || (brief.ai || []).some((entry) => !entry.at || entry.at.startsWith(month))) continue;
+    if (active.has(brief.id) || (brief.ai || []).some((entry) => !entry.at || entry.at.startsWith(month))) continue;
     bytes -= JSON.stringify(brief).length;
     kept.splice(i, 1);
   }

@@ -58,6 +58,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      # PIPELINE-DOWN: this verdict is the only thing that turns the run red (operations-alert.yml opens the assigned
+      # PIPELINE-DOWN issue after two red runs in a row). Reference values a person records are UPKEEP (job below): the
+      # watchdog runs the refresh audit without --reference-strict (architecture/qa-pipeline.json data-refresh.watchdog).
       - name: Check every local and external plane without fail-fast hiding
         id: qa
         continue-on-error: true
@@ -65,9 +68,17 @@ jobs:
           AIO_LIVE_MAX_AGE_MIN: ${{ github.event.inputs.max_age_minutes || '150' }}
           LIVE_HEADER_POLICY: operator-required
           AIO_QA_CACHE_DIR: ${{ runner.temp }}/aio-qa
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
         run: |
           set -o pipefail
           node scripts/qa-runner.mjs watchdog --no-cache --jobs 2 2>&1 | tee "$RUNNER_TEMP/watchdog-qa.log"
+
+      - name: Report the re-run data checks that are not publish guards (never fails the run)
+        if: always()
+        continue-on-error: true
+        env:
+          AIO_QA_HELD_CHECKS_FILE: ${{ runner.temp }}/aio-held-checks.jsonl
+        run: node scripts/report-held-checks.mjs
 
       - name: Summarize failed watchdog gates
         # P1083: this used to inline a JS template literal into `node -e "..."`,
@@ -105,10 +116,14 @@ jobs:
         if: always() && steps.qa.outcome != 'success'
         run: exit 1
 
-  # P1736: a hand-kept reference value past its window (policy rate, KR CPI, schedule row, holiday table, web snapshot)
-  # is held on screen as 기한 지남; this job keeps exactly one open issue listing them and closes it once none remain.
-  # It never fails the watchdog for an expiry (only the qa job above judges health).
-  manual-reference-expiry:
+  # UPKEEP (2026-12-10): work a person does on a calendar, kept out of the red/green verdict above. One rolling,
+  # unassigned issue lists (a) the reference values the refresh audit wants recorded (D1-reference: AAII weekly survey,
+  # FOMC result, policy rates — read here with --reference-strict) and (b) P1736 hand-kept values past or near their
+  # window (held on screen as 기한 지남). It is edited in place and closes once nothing is due. Nothing in this job fails
+  # the run; only the qa job above (PIPELINE-DOWN) does. The registry's structure is a CI gate (qa group data), so a
+  # failure in this job (registry structure, an issues API error) is logged here and never turns the watchdog red.
+  upkeep:
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -124,17 +139,24 @@ jobs:
         with:
           node-version: '24'
       - name: Evaluate the manual reference expiry registry
+        run: node scripts/ci-manual-reference-expiry-check.mjs --json "$RUNNER_TEMP/manual-reference-expiry.json"
+      - name: Read the reference values due (never fails the run)
+        # The audit exits 1 while a reference row is due, and for real outages the qa job already judges; this step only
+        # keeps its output for the upkeep issue.
+        run: node scripts/ci-data-refresh-audit.mjs --reference-strict > "$RUNNER_TEMP/reference-audit.txt" 2>&1 || true
+      - name: Build the upkeep issue
         id: expiry
-        run: node scripts/ci-manual-reference-expiry-check.mjs --issue-body "$RUNNER_TEMP/manual-reference-expiry.md" --github-output
-      - name: Open, update or close the expiry issue
+        run: node scripts/operations-alert/upkeep.mjs --expiry "$RUNNER_TEMP/manual-reference-expiry.json" --audit "$RUNNER_TEMP/reference-audit.txt" --issue-body "$RUNNER_TEMP/manual-reference-expiry.md" --github-output
+      - name: Open, update or close the upkeep issue
         env:
           GH_TOKEN: ${{ github.token }}
-          # v60.19: alert = expired or inside the review window (the issue opens before a value goes stale).
+          # v60.19: alert = expired or inside the review window (the issue opens before a value goes stale), or a
+          # reference value is due.
           ALERT: ${{ steps.expiry.outputs.alert }}
           DIGEST: ${{ steps.expiry.outputs.digest }}
         run: |
           set -euo pipefail
-          title="[AIO] Manual reference values past their window"
+          title="[정기 관리] 손으로 기록할 값"
           body_file="$RUNNER_TEMP/manual-reference-expiry.md"
           # P1736: list open issues directly (no search index: an unindexed HTML-comment marker would open a duplicate
           # every run); match the body marker, then fall back to the exact title.
@@ -157,8 +179,8 @@ jobs:
               echo "Created expiry issue"
             fi
           elif [ -n "$open_issue" ]; then
-            gh issue close "$open_issue" --comment "No manual reference value is past or near its window any more (watchdog run ${GITHUB_RUN_ID})."
-            echo "Closed expiry issue #${open_issue}"
+            gh issue close "$open_issue" --comment "기록할 값이 더 없습니다 (watchdog run ${GITHUB_RUN_ID})."
+            echo "Closed upkeep issue #${open_issue}"
           else
-            echo "No manual reference past or near its window."
+            echo "Nothing due for upkeep."
           fi

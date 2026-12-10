@@ -16,7 +16,18 @@ auto_refresh: false
 | 워치독 `pages-repository-revision`가 "data overlay on code …"를 적음 (v59.78) | `deployment.json`의 `releaseMode`·`codeSha`, main 최신 코드 커밋의 CI | 데이터는 정상 갱신 중이다(마지막 green 코드 위에 데이터만 올려 배포). 새 코드의 push CI 실패 원인을 고쳐 push하면 다음 갱신부터 직접 릴리스로 돌아온다. |
 | 사이트가 안 열리거나 깨짐 | Actions → Deploy GitHub Pages 최근 실행 | 직전 변경이 원인이면 §5a대로 `git revert` 후 push. 과거 SHA 재배포는 쓰지 않는다. |
 | AI가 답하지 않음 | `https://aio-proxy.zmfhd007.workers.dev/health` | `ai.ready`가 false면 `ai.configured`(`ANTHROPIC_API_KEY`)와 `ai.killSwitch`를 본다. 월 $20은 목표라 넘어도 거절하지 않는다(소유자 2026-10-27, `AI_MONTHLY_BUDGET_MODE=target`). 모든 요청이 거절되면 공급자 계정(선불 크레딧 소진: Claude API는 HTTP 400 `invalid_request_error`로 크레딧 잔액 부족을 알린다, 키 폐기·결제)을 먼저 본다 — 2026-11-10에 11시간 멈춘 원인(당시 OpenAI 429)이다. |
-| 주간 점검에 토큰 만료 | 이슈 표의 안내 | 토큰을 재발급해 같은 이름의 저장소 Secret을 교체한다. 디스패치 토큰은 교체 후 `deploy-data-plane.yml`을 수동 실행해야 Worker에 반영된다. |
+| 주간 점검에 토큰 만료 | 이슈 표의 안내 | 토큰을 재발급해 같은 이름의 저장소 Secret을 교체한다. 디스패치 토큰은 아래 "디스패치 토큰 갱신"을 따른다. |
+| 워치독 `fast-plane-dispatch-token-accepted`·`-expiry`·`fast-plane-refresh-dispatch-accepted` 실패 (v60.96) | 워치독 실패 줄의 설명, 데이터 평면 `/health`의 `schedulerDispatch` | 토큰이 거절됐거나 21일 안에 만료되거나 refresh 실행 요청이 65분 넘게 접수되지 않았다. 앞의 둘은 아래 "디스패치 토큰 갱신", 마지막은 같은 줄의 `reason`을 Claude에게 전달한다. 토큰이 죽으면 갱신은 하루 약 3회, 워치독은 약 1.5회로 줄어든다. |
+
+## 디스패치 토큰 갱신 (v60.96)
+
+데이터 평면 Worker가 `refresh-data`·`event-briefs`·`data-watchdog`·스크리너 보강 실행을 요청할 때 쓰는 GitHub 토큰이다. 만료 21일 전부터 워치독이 실패로 알린다.
+
+1. GitHub 오른쪽 위 프로필 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → **Generate new token**. Expiration은 1년 이내, Repository access는 **Only select repositories → ysnle/aio-screener**, Repository permissions는 **Actions: Read and write**만 준다(Metadata: Read-only는 자동). 생성된 값은 이 화면에서 한 번만 보인다.
+2. 저장소 Settings → Secrets and variables → Actions → `AIO_REFRESH_DISPATCH_TOKEN` → **Update secret**에 붙여 넣고 저장한다. 값을 채팅·코드·이슈에 붙이지 않는다.
+3. 저장소 Actions → **Deploy fast data plane** → **Run workflow**(branch `main`, `ci_run_id`는 비워 둔다). Worker를 다시 배포하며 새 값을 `GITHUB_DISPATCH_TOKEN`으로 넘긴다.
+4. 30분 뒤 `https://aio-screener-data-plane.zmfhd007.workers.dev/health`에서 `schedulerDispatch.lastObservation.httpClass`가 `ok`이고 `tokenExpiresAt`이 새 만료일인지 본다. 다음 워치독 실행에서 토큰 실패가 사라진다.
+5. Fine-grained tokens 목록에서 이전 토큰을 **Revoke**한다.
 | 주간 점검에 AI 월 예산 80% | Claude Console Usage·Billing | 실제 청구액과 선불 잔액을 확인한다. 잔액이 바닥나면 공급자가 요청을 거절하므로 자동 충전(월 상한 포함)을 켜 두거나 미리 충전한다. 원장은 경고만 하고 막지 않는다. |
 | 주간 점검에 저장소 크기 | 이슈 표의 크기 | 900 MB 경고, 2 GB 조치. 큰 데이터 파일을 git 밖(Release 첨부 등)으로 옮기는 결정을 Claude와 논의한다. 이력 재작성은 되돌릴 수 없으므로 승인 없이 하지 않는다. |
 

@@ -7,8 +7,12 @@ export const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; AIO-Screener-bot/1.0
 
 // The deadline covers the body read, and a definitive 4xx (not 408/429) is returned to the caller instead of
 // being retried against the same provider.
+// Caller headers are merged over the bot User-Agent (before, `{ headers: { accept } }` replaced the whole header set and
+// the request went out with no identifying UA); a caller that names its own User-Agent (a provider that answers only a
+// browser one) keeps it.
+export const withBotHeaders = (opts = {}) => ({ ...opts, headers: { ...UA, ...(opts.headers || {}) } });
 export function fetchJSON(url, opts = {}, tries = 3) {
-  return withRetry(() => fetchJsonWithDeadline(url, { timeoutMs: 12000, init: { headers: UA, ...opts } }), { tries });
+  return withRetry(() => fetchJsonWithDeadline(url, { timeoutMs: 12000, init: withBotHeaders(opts) }), { tries });
 }
 
 // RSS/HTML 텍스트 fetch — 단일 시도, JSON API와 달리 retry 불요(피드별 실패는 호출자가 무시).

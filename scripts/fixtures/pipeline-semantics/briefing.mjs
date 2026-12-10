@@ -277,5 +277,11 @@ export const cases = [
       const recent = [brief(1), brief(2), brief(3)];
       pruneBriefsToBudget(recent, { nowMs: now, month: '2026-10', budget: 100 });
       assert.equal(recent.length, 3, 'briefs inside the fetch lookback are never dropped');
+      // The newest FOMC decision's brief is cited by data.json policyRates.fed until the next decision: 40 days after the
+      // meeting and past this month's cost it still stays; the decision before it goes oldest-first like any brief.
+      const fomc = (days) => ({ ...brief(days), id: `fomc${days}`, kind: 'fomc', eventDate: new Date(now - days * DAY).toISOString().slice(0, 10) });
+      const meetings = [brief(1), brief(30), fomc(40), brief(50), fomc(85)];
+      pruneBriefsToBudget(meetings, { nowMs: now, month: '2026-10', budget: 2500 });
+      assert.deepEqual(meetings.map((b) => b.id), ['b1', 'fomc40'], 'the current FOMC decision outlives size pruning; older briefs go oldest-first');
   } },
 ];

@@ -5,6 +5,9 @@ import { ciReleaseTrust, isTrustedDeploymentRun, readZipEntry, resolveProvenance
 import { telegramDigestBoundary } from './lib/telegram-channels.mjs';
 import { publishedCompleteness } from './lib/published-completeness.mjs';
 import { ARTIFACT_FRESHNESS, freshnessLedgerPath, freshnessState } from '../src/data/contracts/artifact-freshness.js';
+import { dispatchAlertVerdict } from '../worker/data-plane.js';
+import { aiUsage } from './build-operations-weekly-review.mjs';
+import { aiBudgetFinding } from './lib/operations-weekly-review.mjs';
 import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -205,6 +208,15 @@ async function observeOnce() {
       // revision lag observed from the Pages deploy is a warning there, not a failed release.
       check('proxy-source-revision', !proxyExpectedRevision || health?.revision === proxyExpectedRevision, `live=${health?.revision || 'missing'} source=${proxyExpectedRevision || 'missing'}`, mode === 'release' ? 'warning' : 'error');
     } else check('proxy-fetch', false, proxy.reason?.message || String(proxy.reason));
+    // v60.96: the AI month was read only by the Monday review. With a reading token in the watchdog's environment
+    // (AIO_OPERATOR_TOKEN or AIO_AUTOMATION_TOKEN) the watchdog reads it every run: past the $20 target is an error (the
+    // alert issue), 80% a warning. Logs are public, so only the status and the review's note are printed, never amounts.
+    if (mode === 'watchdog' && (process.env.AIO_OPERATOR_TOKEN || process.env.AIO_AUTOMATION_TOKEN)) {
+      const usage = await aiUsage(fetch, process.env.AIO_OPERATOR_TOKEN, process.env.AIO_AUTOMATION_TOKEN).catch(() => ({ configured: true }));
+      const finding = aiBudgetFinding(usage);
+      const overTarget = Number.isSafeInteger(usage.monthlyReservedMicroUsd) && Number.isSafeInteger(usage.monthlyBudgetMicroUsd) && usage.monthlyReservedMicroUsd > usage.monthlyBudgetMicroUsd;
+      check('proxy-ai-monthly-budget (v60.96)', finding.status === 'CLEAR', `${finding.status}: ${finding.note}`, overTarget ? 'error' : 'warning');
+    }
 
     if (fast.status === 'fulfilled') {
       const health = fast.value.body;
@@ -214,9 +226,14 @@ async function observeOnce() {
       result.fast = { revision: health?.revision || null, sourceSha: health?.sourceSha || null, coverage: `${observed}/${required}` };
       check('fast-plane-health', health?.ok === true && required === 16 && observed === required, JSON.stringify(result.fast));
       check('fast-plane-exact-source-identity', /^[0-9a-f]{40}$/.test(health?.sourceSha || ''), `sourceSha=${health?.sourceSha || 'missing'}`);
-      // Warning only — without the dispatcher the 30-minute refresh rides GitHub's best-effort
-      // schedule (observed ~10% of slots). A Worker older than P1578 reports nothing; that is not a pass.
-      check('fast-plane-refresh-dispatcher (P1578)', health?.schedulerDispatch?.configured === true, `schedulerDispatch=${JSON.stringify(health?.schedulerDispatch ?? null)} (set repository secret AIO_REFRESH_DISPATCH_TOKEN)`, 'warning');
+      // v60.96: the Worker and its one PAT are the only reliable driver of refresh-data, the watchdog and event-briefs
+      // (GitHub's own cron delivered 6 of 98 refresh slots in 48 h), so a refused token, two refresh cycles without an
+      // accepted dispatch, or a token expiring within 21 days fail here; the verdict lives beside the receipt it reads.
+      // Not configured stays a warning: the GitHub schedule still runs.
+      for (const row of dispatchAlertVerdict(health?.schedulerDispatch, Date.now())) check(row.id, row.ok, row.detail, mode === 'watchdog' ? row.severity : 'warning');
+      // v60.96: a slot whose instrument failed now publishes the others and carries that one over (named, not failed).
+      const carried = health?.heartbeat?.retainedInstruments;
+      if (Array.isArray(carried) && carried.length) result.warnings.push(`fast plane carried previous quotes for ${carried.join(', ')} (fresh ${health.heartbeat.freshObserved}/${required})`);
       if (health?.schedulerDispatch?.configured) {
         const receipt = health.schedulerDispatch.lastObservation;
         const receiptAge = ageMinutes(receipt?.observedAt);
@@ -324,6 +341,12 @@ async function observeOnce() {
   const proxyActive = activeStates.includes(result.github?.deployProxy?.latest?.status);
   const proxyLag = result.checks.find((item) => item.id === 'proxy-source-revision' && !item.ok);
   if (mode === 'watchdog' && proxyLag && (proxyActive || ciActive)) Object.assign(proxyLag, { severity: 'warning', detail: `${proxyLag.detail} (${proxyActive ? `AI proxy deploy in progress: ${result.github.deployProxy.latest.url}` : `CI for the new push in progress: ${result.github.ci.latest.url}`})` });
+  // v60.96: a data-plane deploy in flight is the one that republishes a rotated dispatch token; its old receipt still reads
+  // the refusal until the next slot, so the dispatcher verdicts wait for it the same way.
+  const fastDeployActive = activeStates.includes(result.github?.deployFast?.latest?.status);
+  for (const item of result.checks) {
+    if (mode === 'watchdog' && fastDeployActive && !item.ok && item.severity === 'error' && /^fast-plane-.*\(v60\.96\)$/.test(item.id)) Object.assign(item, { severity: 'warning', detail: `${item.detail} (data-plane deploy in progress: ${result.github.deployFast.latest.url})` });
+  }
   const failed = result.checks.filter((item) => !item.ok && item.severity === 'error');
   Object.assign(result, summarizeOperationalChecks(result.checks, result.warnings));
   return failed;

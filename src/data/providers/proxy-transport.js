@@ -220,22 +220,57 @@ export function installProxyTransport(window = globalThis) {
       return entry && entry.schema === 2 && entry.url === url && Number.isFinite(age) && age >= 0 && age <= 21600000 && typeof entry.body === 'string' ? entry : null;
     } catch (_) { return null; }
   }
+  // The last-good store shares the origin's ~5 M-character localStorage with everything else on ysnle.github.io, so it
+  // holds at most PROXY_CACHE_MAX_CHARS (1 MB as UTF-16) and 32 entries. Eviction reads a small index
+  // (key -> [collectedAt, characters]); no write parses a stored payload. Only this transport's own entries are removed.
+  var PROXY_CACHE_PREFIX = 'aio_proxy_v2_', PROXY_CACHE_INDEX = 'aio_proxy_index_v2';
+  var PROXY_CACHE_MAX_ENTRIES = 32, PROXY_CACHE_MAX_CHARS = 524288;
+  function _aioProxyCacheIndex() {
+    var index = null;
+    try { index = JSON.parse(localStorage.getItem(PROXY_CACHE_INDEX) || 'null'); } catch (_) {}
+    if (!index || typeof index !== 'object' || Array.isArray(index)) index = {};
+    var present = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.indexOf(PROXY_CACHE_PREFIX) === 0) present[key] = true;
+    }
+    Object.keys(index).forEach(function(key) { if (!present[key] || !Array.isArray(index[key])) delete index[key]; });
+    // An entry the index does not know (written before it existed) is sized once, unparsed, and goes first.
+    Object.keys(present).forEach(function(key) { if (!index[key]) index[key] = [0, key.length + (localStorage.getItem(key) || '').length]; });
+    return index;
+  }
   function _aioProxyWriteCache(entry) {
     if (entry.body.length > 262144 || entry.url.length > 2048) return;
     try {
-      var keys = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (key && key.indexOf('aio_proxy_v2_') === 0) keys.push(key);
-      }
-      // Bounded last-good store; remove only this transport's own entries.
-      keys.sort(function(a, b) {
-        try { return JSON.parse(localStorage.getItem(a)).collectedAt - JSON.parse(localStorage.getItem(b)).collectedAt; } catch (_) { return 0; }
-      });
       var target = _aioProxyCacheKey(entry.url);
-      keys = keys.filter(function(key) { return key !== target; });
-      while (keys.length >= 32) localStorage.removeItem(keys.shift());
-      localStorage.setItem(target, JSON.stringify(entry));
+      var text = JSON.stringify(entry);
+      var size = target.length + text.length;
+      var index = _aioProxyCacheIndex();
+      var order = Object.keys(index).filter(function(key) { return key !== target; }).sort(function(a, b) { return index[a][0] - index[b][0]; });
+      var total = order.reduce(function(sum, key) { return sum + index[key][1]; }, 0);
+      var evictOldest = function() {
+        var key = order.shift();
+        total -= index[key][1];
+        delete index[key];
+        localStorage.removeItem(key);
+      };
+      while (order.length && (order.length >= PROXY_CACHE_MAX_ENTRIES || total + size > PROXY_CACHE_MAX_CHARS)) evictOldest();
+      for (;;) {
+        try {
+          localStorage.setItem(target, text);
+          index[target] = [entry.collectedAt, size];
+          localStorage.setItem(PROXY_CACHE_INDEX, JSON.stringify(index));
+          return;
+        } catch (_) {
+          // Quota exceeded: give back the oldest entry and try again; with nothing left to give, keep the response unstored.
+          if (!order.length) {
+            delete index[target];
+            try { localStorage.removeItem(target); localStorage.setItem(PROXY_CACHE_INDEX, JSON.stringify(index)); } catch (_e) {}
+            return;
+          }
+          evictOldest();
+        }
+      }
     } catch (_) { /* storage failure must not discard a valid network response */ }
   }
   async function _aioProxyDeliver(entry, opts, cacheState) {

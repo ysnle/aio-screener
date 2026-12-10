@@ -70,31 +70,29 @@ try {
   await page.waitForFunction((oldVersion) => window._aioSWVersion === oldVersion, oldVersion, { timeout: 30000 });
   const before = await page.evaluate(() => ({ version: window._aioSWVersion, state: window.__aioSa03 }));
   const navigationsBeforeControllerChange = navigations;
-  const controllerReload = new Promise((resolveReload, rejectReload) => {
-    const timer = setTimeout(() => rejectReload(new Error('controller takeover did not trigger the guarded reload')), 30000);
-    const onNavigation = (frame) => {
-      if (frame !== page.mainFrame()) return;
-      clearTimeout(timer);
-      page.off('framenavigated', onNavigation);
-      resolveReload();
-    };
-    page.on('framenavigated', onNavigation);
-  });
+  // A takeover never reloads the page by itself (it cut chats short): the deployed revision is read and the reader is
+  // offered the reload. Here the deploy named a newer version, so the notice must show; a second takeover reads again.
+  const newerVersion = `${appVersion}.9`;
+  await page.route('**/version.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ version: newerVersion }) }));
+  await page.waitForFunction(() => typeof window.AIO_ARCH === 'object' && typeof window.AIO_ARCH.navigate === 'function', null, { timeout: 30000 });
   await page.evaluate(() => window.__aioSa03Trigger());
-  await controllerReload;
   await page.waitForFunction((appVersion) =>
     window._aioSWVersion === appVersion && !window._aioSWMismatchLogged,
     appVersion, { timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById('update-banner')?.classList.contains('show'), null, { timeout: 30000 });
+  await page.waitForTimeout(500);
   const after = await page.evaluate(() => ({
     version: window._aioSWVersion,
     mismatch: window._aioSWMismatchLogged || '',
     state: window.__aioSa03,
-    reloadGuard: sessionStorage.getItem('aio_sw_controller_reload_v1')
+    notice: document.querySelector('#update-banner .banner-text')?.textContent || '',
+    noticeFor: document.getElementById('update-banner')?.dataset.aioNoticeFor || ''
   }));
   const ok = before.version === oldVersion && before.state.queries === 1
     && after.version === appVersion && after.mismatch === ''
     && after.state.changes === 1 && after.state.queries >= 2
-    && after.state.reloads === 1 && after.reloadGuard === null;
+    && after.state.reloads === 0 && navigations === navigationsBeforeControllerChange
+    && after.notice === '새 버전이 배포되었습니다' && after.noticeFor === newerVersion;
   console.log(JSON.stringify({ ok, fixture: 'SA-03 SW-controller-fixture', appVersion, oldVersion, before, after, navigations, navigationsBeforeControllerChange }, null, 2));
   if (!ok) process.exitCode = 1;
 } finally {

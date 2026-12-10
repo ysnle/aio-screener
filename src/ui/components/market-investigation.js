@@ -7,6 +7,7 @@ import { shortDate as md } from '../../domain/content/date-labels.js';
 import { isPageClose, pendingCloseText } from '../../domain/market/session/page-close.js';
 import { foldSummary, markFold } from './indicator-face.js';
 import { AI_BLOCK_NAME } from '../../domain/content/display-names.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 
 const KIND_LABEL = Object.freeze({ price: '가격 자료', official: '공식 발표', news: '보도', inference: '추론' });
 
@@ -33,9 +34,10 @@ function evidenceFold(doc, investigation) {
   for (const lead of investigation.leads) list.append(el(doc, 'li', null, `단서: ${lead}`));
   for (const cause of investigation.causes) {
     const item = el(doc, 'li', null, `${KIND_LABEL[cause.kind]}${cause.outlet ? ` · ${cause.outlet}` : ''}${cause.date ? ` ${md(cause.date)}` : ''}: ${cause.claim}`);
-    if (cause.url) {
+    const causeHref = safeExternalHref(cause.url);
+    if (causeHref) {
       const link = el(doc, 'a', null, ' 원문');
-      link.href = cause.url;
+      link.href = causeHref;
       link.rel = 'noopener noreferrer';
       link.target = '_blank';
       item.append(link);
