@@ -701,14 +701,28 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   const move = (sym, change, extra = {}) => ({ kind: 'stock-move', date: '2026-12-04', rank: 'lead', subjects: [sym], change, ...extra });
   const prices = ASSETS.map((asset) => price(asset.field));
   const now = Date.parse('2026-12-06T11:30:00Z');
-  const macroCalendar = { schedules: { 'us-ism-svc': ['2026-12-03'], 'us-nfp': ['2026-12-04'], 'us-cpi': ['2026-12-10'] } };
+  const future = { 'us-retail': ['2026-12-16'], 'us-cpi': ['2026-12-10'], 'us-nfp': ['2027-01-08'], 'us-pce': ['2026-12-23'] };
+  const macroCalendar = { schedules: { ...future, 'us-ism-svc': ['2026-12-03'], 'us-nfp': ['2026-12-04'] } };
   const sunday = publishedCompleteness({ now, macroCalendar, day: { sessions: { us: '2026-12-04' },
-    facts: [...prices.filter((fact) => !['btc', 'eth'].includes(fact.asset)), move('NVDA', -7.8), move('AVGO', -7.8), move('ORCL', -9.4), { kind: 'release', id: 'release:macro|Unemployment Rate, 11월|2026-12-04', label: '미국 실업률' }] } });
+    facts: [...prices.filter((fact) => !['btc', 'eth'].includes(fact.asset)), move('NVDA', -7.8), move('AVGO', -7.8), move('ORCL', -9.4), { kind: 'release', id: 'release:macro|Unemployment Rate, 11월|2026-12-04', label: '미국 실업률', date: '2026-12-04', actual: 4 }] } });
   assert.deepEqual(sunday.failures, ['price facts missing for btc, eth', 'none of the 3 ranked moves of 2026-12-04 carries a cause']);
-  assert.deepEqual(sunday.warnings, ['large move without a reason: ORCL -9.4% (2026-12-04)', 'release without a result: us-ism-svc 2026-12-03'], 'the jobs report has its result, the ISM release does not, CPI is not due');
-  const saturday = publishedCompleteness({ now, macroCalendar: { schedules: { 'us-ism-svc': ['2026-12-03'] } }, data: { news: [{ title: 'ISM services PMI rises to 53.1 in November' }] }, day: { sessions: { us: '2026-12-04' },
+  assert.deepEqual(sunday.warnings, ['large move without a reason: ORCL -9.4% (2026-12-04)', 'schedule without a future date: us-nfp', 'release without a result: us-ism-svc 2026-12-03'], 'the jobs result exists but its next date is missing; the ISM release lacks coverage');
+  const saturday = publishedCompleteness({ now, macroCalendar: { schedules: { ...future, 'us-ism-svc': ['2026-12-03'] } }, data: { news: [{ title: 'ISM services PMI rises to 53.1 in November', eventTime: '2026-12-03T15:03:00Z' }] }, day: { sessions: { us: '2026-12-04' },
     facts: [...prices, move('NVDA', -7.8, { cause: { word: '오픈AI 매출 부진' } }), move('AVGO', -7.8), move('ORCL', -9.4, { cause: { word: '신용 위험 확대' } })] } });
   assert.deepEqual([saturday.failures, saturday.warnings], [[], []]);
+  const preview = publishedCompleteness({ now, macroCalendar: { schedules: { ...future, 'us-nfp': ['2026-12-04', ...future['us-nfp']] } },
+    data: { news: [{ title: 'What to expect: jobs report expected to show 50K added', pubDate: '2026-12-04T13:00:00Z' },
+      { title: 'Preview: jobs report expected to show 50K added', pubDate: '2026-12-04T14:00:00Z' }] },
+    day: { sessions: { us: '2026-12-04' }, facts: [...prices, { kind: 'release', label: '미국 실업률', date: '2026-11-06', actual: 4 }] } });
+  assert.deepEqual(preview.warnings, ['release without a result: us-nfp 2026-12-04'], 'a dated preview or the old release does not fill the current result');
+  const { buildMacroCalendarPayload } = await import('./lib/official-calendars.mjs');
+  const partialCalendar = buildMacroCalendarPayload({ nowMs: now, fredSchedules: macroCalendar.schedules, fomc: { meta: { fomcStatus: 'ok' } } });
+  assert.equal(partialCalendar.status, 'partial');
+  assert.deepEqual(partialCalendar.missingUpcoming, ['us-nfp']);
+  assert.deepEqual(partialCalendar.schedules['us-nfp'], ['2026-12-04']);
+  const completeCalendar = buildMacroCalendarPayload({ nowMs: now, fredSchedules: future, fomc: { meta: { fomcStatus: 'ok' } } });
+  assert.equal(completeCalendar.status, 'ok');
+  assert.deepEqual(completeCalendar.missingUpcoming, []);
   // The latest closed session against the ledger's: the 12/7 US close (21:00Z) reached the ledger six hours late.
   const ledgerAt = (sessions, at) => publishedCompleteness({ now: Date.parse(at), day: { sessions, facts: [...prices, move('NVDA', -7.8, { cause: { word: '실적' } })] } }).failures;
   assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-07' }, '2026-12-07T23:00:00Z'), [], 'two hours after the close is inside the grace');

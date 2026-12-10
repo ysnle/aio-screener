@@ -403,15 +403,17 @@ const fetchData = readProducerSource();
       JSON.stringify({ visa, wmg, coke, brk, differ, priced: priced && { b: priced.sharesBasis, s: priced.sharesOutstanding, pe: priced.pe }, withheld: withheld && withheld.sharesClassCheck }));
   }
   {
-    // The BLS cache is bypassed on a scheduled CPI/NFP date from 12:35Z when it was filled before 13:35Z.
+    // One bypass clock, five minutes after the scheduled release in New York.
     const { blsReleaseCacheBypass, fetchBlsSeries } = await import('./fetch-data.mjs');
     const schedules = { 'us-cpi': ['2026-10-14'], 'us-nfp': ['2026-11-06'], 'us-pce': ['2026-10-15'] };
     const at = (iso) => Date.parse(iso);
     const cached = await fetchBlsSeries({ fetchedAt: '2026-10-15T09:00:00Z', series: {} }, { releaseSchedules: schedules, nowMs: at('2026-10-15T13:00:00Z') });
-    check('v57.59 BLS cache bypass only on a scheduled CPI/NFP date after 12:35Z for a cache filled before 13:35Z',
+    check('BLS cache bypass respects the release clock across both US time changes',
       blsReleaseCacheBypass(at('2026-10-14T08:00:00Z'), at('2026-10-14T12:40:00Z'), schedules)
         && blsReleaseCacheBypass(at('2026-11-06T13:00:00Z'), at('2026-11-06T13:40:00Z'), schedules)
         && !blsReleaseCacheBypass(at('2026-10-14T08:00:00Z'), at('2026-10-14T12:30:00Z'), schedules)
+        && !blsReleaseCacheBypass(at('2026-10-14T12:36:00Z'), at('2026-10-14T13:00:00Z'), schedules)
+        && !blsReleaseCacheBypass(at('2026-11-06T08:00:00Z'), at('2026-11-06T12:40:00Z'), schedules)
         && !blsReleaseCacheBypass(at('2026-10-14T13:36:00Z'), at('2026-10-14T14:00:00Z'), schedules)
         && !blsReleaseCacheBypass(at('2026-10-15T08:00:00Z'), at('2026-10-15T13:00:00Z'), schedules)
         && !blsReleaseCacheBypass(at('2026-10-14T08:00:00Z'), at('2026-10-14T12:40:00Z'), null)

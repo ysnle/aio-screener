@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { TIER_0_INSTRUMENTS } from '../src/data/contracts/market-snapshot.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import { latestFedStatementRate } from './lib/official-calendars.mjs';
+import { releaseAtMs } from '../src/domain/briefing/schedule.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -734,7 +736,10 @@ const pceReleaseAt = bea.releasedAt || data.meta?.beaReleaseAt || null;
 const pceForced = bea.status === 'ok' && macro._source_pce === 'bea-official-primary'
   ? null
   : (pceReleaseAt && ageDays(pceReleaseAt) <= 35 ? 'CRITICAL' : 'SKIPPED');
-add('E1', 'CPI / PCE', pceReleaseAt, 'monthly', `CPI=${macro.cpi ?? '—'} (obs ${macro._asOf_cpi || '—'}) PCE=${macro.pce ?? '—'} (obs ${macro._asOf_pce || '—'}) corePCE=${macro.corePce ?? '—'} BEA=${bea.status || 'unavailable'} source=${macro._source_pce || macro._source || 'unknown'}`, pceForced);
+const cpiGap = macro._bls?.comparatorGaps?.find((row) => row.metricId === 'cpi');
+const cpiObservation = macro._bls?.series?.cpi?.observedAt;
+const cpiComparisonBlocked = cpiGap && cpiObservation && (!macro._asOf_cpi || cpiObservation > macro._asOf_cpi);
+add('E1', 'CPI / PCE', pceReleaseAt, 'monthly', `CPI=${macro.cpi ?? '—'} (obs ${macro._asOf_cpi || '—'}, ${macro._freshness_cpi || 'unknown'}${cpiComparisonBlocked ? `; ${cpiObservation} year-over-year comparison unavailable: no ${cpiGap.missingPeriod} observation` : ''}) PCE=${macro.pce ?? '—'} (obs ${macro._asOf_pce || '—'}) corePCE=${macro.corePce ?? '—'} BEA=${bea.status || 'unavailable'} source=${macro._source_pce || macro._source || 'unknown'}`, pceForced || (cpiComparisonBlocked ? 'BLOCKED' : null));
 add('E2', 'Employment / wages / retail / housing', officialMacroFetchAt, 'monthly', `unemployment=${macro.unemployment ?? '—'} wage=${macro.usWageGrowth ?? '—'}; observation period is retained separately from fetch freshness`);
 // Derive the audit from the user-visible FOMC registry. A copied July
 // date made E3/E4 report STALE after the September decision was already shown.
@@ -754,10 +759,24 @@ const calendarBok = calendarBokMatch
   : null;
 const manualReference = extractManualReference(coreRuntime);
 const bokPolicy = manualReference?.bokPolicy || null;
-const bokPolicyEvidence = assessBokPolicyEvidence(bokPolicy, calendarBok, {
+const legacyBokEvidence = assessBokPolicyEvidence(bokPolicy, calendarBok, {
   snapshotWired: hasBokSnapshotWiring(coreRuntime),
   nowMs: now
 });
+const producedBok = json('public-data/official-references.json').items?.bokBaseRate;
+const producedBokAge = ageDays(producedBok?.effectiveDate);
+const bokMeetingDue = [calendarBok?.lastRelease, calendarBok?.nextRelease, producedBok?.nextMeeting]
+  .filter((date) => utcDateMs(date) != null && releaseAtMs('kr-bok', date) <= now).sort().at(-1);
+const verifiedBok = producedBok?.status === 'verified' && producedBok.sourceKind === 'official-primary'
+  && /^https:\/\/www\.bok\.or\.kr\/portal\/singl\/baseRate\/list\.do\?/.test(producedBok.sourceUrl)
+  && !!producedBok.verifiedQuote && typeof producedBok.value === 'number' && producedBok.value >= 0 && producedBok.value <= 10
+  && producedBokAge != null && producedBokAge >= 0 && producedBokAge <= BOK_POLICY_MAX_AGE_DAYS
+  && (!bokMeetingDue || producedBok.effectiveDate >= bokMeetingDue);
+const bokPolicyEvidence = verifiedBok
+  ? { valid: true, value: producedBok.value, asOf: producedBok.effectiveDate, warnings: [], reasons: [] }
+  : legacyBokEvidence;
+const decisionDates = json('public-data/macro-calendar.json').schedules?.['us-fomc'] || [];
+const officialFed = latestFedStatementRate(json('public-data/event-briefs.json'), decisionDates, now);
 const fomcSourceDate = officialFedStatementDate(fomc?.sourceUrl);
 const fomcSourceOfficial = fomcSourceDate != null;
 const fomcRegistryAligned = Boolean(fomc?.eventDate && fomc?.policyRange && fomc?.result?.includes(fomc.policyRange)
@@ -765,18 +784,20 @@ const fomcRegistryAligned = Boolean(fomc?.eventDate && fomc?.policyRange && fomc
   && calendarFomc?.[2] === calendarRate?.[2]
   && officialFedCalendarSources({ sourceUrl: calendarFomc?.[3] }, { sourceUrl: calendarRate?.[3] })
   && Date.parse(calendarFomc?.[2]) > Date.parse(fomc.eventDate));
-const nextMeeting = fomcRegistryAligned ? calendarFomc[2] : null;
-const eventBudgetDays = nextMeeting ? (Date.parse(nextMeeting) - Date.parse(fomc.eventDate)) / 86400000 + 1 : null;
-const policyRatesValid = policyRatesEligible(fomcRegistryAligned, bokPolicyEvidence);
-const policyObservationDates = [fomc?.eventDate, bokPolicyEvidence.asOf]
+const fedDate = officialFed?.asOf || (fomcRegistryAligned ? fomc.eventDate : null);
+const nextMeeting = officialFed ? decisionDates.filter((date) => date > fedDate).sort()[0] : fomcRegistryAligned ? calendarFomc[2] : null;
+const eventBudgetDays = nextMeeting ? (Date.parse(nextMeeting) - Date.parse(fedDate)) / DAY_MS + 1 : null;
+const fedCurrent = !!officialFed || !!(nextMeeting && now < releaseAtMs('us-fomc', nextMeeting));
+const policyRatesValid = policyRatesEligible(fedCurrent, bokPolicyEvidence);
+const policyObservationDates = [fedDate, bokPolicyEvidence.asOf]
   .filter((date) => utcDateMs(date) != null)
   .sort((left, right) => utcDateMs(left) - utcDateMs(right));
 const policyObservedAt = policyObservationDates[0] || null;
-add('E3', 'FOMC calendar', fomcRegistryAligned ? fomc.eventDate : null, 'event-driven',
-  fomcRegistryAligned ? `official result=${fomc.sourceUrl}; next meeting=${nextMeeting}` : 'BLOCKED: visible event and release calendar are not aligned with an official source',
-  fomcRegistryAligned ? null : 'BLOCKED', eventBudgetDays);
+add('E3', 'FOMC calendar', fedDate, 'event-driven',
+  fedDate ? `official result=${officialFed?.sourceUrl || fomc.sourceUrl}; next meeting=${nextMeeting || 'unknown'}` : 'BLOCKED: missing official statement or aligned reference',
+  fedCurrent ? null : fedDate ? 'STALE' : 'BLOCKED', eventBudgetDays);
 add('E4', 'Fed + BOK policy rates', policyObservedAt, 'event-driven',
-  `Fed=${fomc?.policyRange || '—'} (asOf=${fomc?.eventDate || '—'}, ${fomcRegistryAligned ? 'official-source metadata aligned; page body not fetched' : 'blocked'}); BOK=${bokPolicy?.value ?? '—'}% (asOf=${bokPolicyEvidence.asOf || '—'}, ${bokPolicyEvidence.valid ? 'official-source metadata/currentness contract passed; page body not fetched' : `blocked:${bokPolicyEvidence.reasons.join(',') || 'invalid'}`})`,
+  `Fed=${officialFed ? `${officialFed.lower}–${officialFed.upper}%` : fomc?.policyRange || '—'} (asOf=${fedDate || '—'}, ${officialFed ? 'statement' : fedCurrent ? 'manual reference' : 'stale or blocked'}); BOK=${bokPolicyEvidence.value ?? '—'}% (asOf=${bokPolicyEvidence.asOf || '—'}, ${verifiedBok ? 'official artifact' : bokPolicyEvidence.valid ? 'manual reference' : `blocked:${bokPolicyEvidence.reasons.join(',') || 'invalid'}`})`,
   policyRatesValid ? null : 'BLOCKED', BOK_POLICY_MAX_AGE_DAYS);
 add('F1', '24h news / HOME_WEEKLY_NEWS', data.meta?.generatedAt, 'daily', `count=${data.meta?.newsCount ?? data.news?.length ?? 0} cycle=${data.meta?.newsCyclePolicy || 'unknown'}`);
 add('G1', 'Commodities / FX', quote('CL=F')?.observedAt || quote('DX-Y.NYB')?.observedAt, 'daily', `WTI=${quote('CL=F')?.value ?? '—'} DXY=${quote('DX-Y.NYB')?.value ?? '—'}`);
@@ -818,7 +839,7 @@ function publicationVerdict(state, { strict = false } = {}) {
 const referenceStrict = process.argv.includes('--reference-strict');
 const verdict = publicationVerdict(auditState, { strict: referenceStrict });
 const structuralOk = rows.length === 22 && snapshotReadyForPromotion && auditState.A1 === 'OK' && Number(snapshot.coverage?.observed) >= Number(snapshot.coverage?.required) && unknownSessions.length === 0
-  && fomcRegistryAligned && bokPolicyEvidence.valid && verdict.publish;
+  && verdict.publish;
 
 console.log('| # | Category | Observed | Age(d) | Cadence | Status | Detail |');
 console.log('|---|---|---|---:|---|---|---|');

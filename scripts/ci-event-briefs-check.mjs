@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { runSections } from './lib/gate-sections.mjs';
 import { buildEventBriefs, fixtureSources } from './fetch-event-briefs.mjs';
+import { deriveFedPolicyRate } from './lib/official-calendars.mjs';
+import { companyEventFacts, leaderEventRows } from '../src/domain/market/day/company-events.js';
+import { movedRows } from '../src/ui/components/briefing-day.js';
 import { earningsContextLines, earningsContextSignature, cashflowContextLines } from './producer/earnings-context.mjs';
 import { buildBigtechCashflow } from './fetch-bigtech-cashflow.mjs';
 import { issuerCashflow, quartersSpanned, HYPERSCALERS } from '../src/domain/fundamental/quarterly-cashflow.js';
@@ -40,6 +43,61 @@ const byId = Object.fromEntries(first.briefs.map((brief) => [brief.id, brief]));
 const msft = byId['earnings-MSFT-0000950170-26-900001'];
 const fomc = byId['fomc-2026-10-28'];
 const hynix = byId['earnings-000660.KS-20261028800036'];
+
+const filing = { form: '10-Q', accession: '0001045810-26-900001', filingDate: '2026-10-28', acceptedAt: '2026-10-28T21:00:00Z' };
+const providerOutage = await buildEventBriefs({ ...base, nowMs, sources: {
+  ...sources,
+  secTickers: async () => new Map([['NVDA', 1045810]]),
+  secFilings: async () => [filing, filing, { ...filing, accession: '0001045810-26-900002', acceptedAt: '2026-10-30T21:00:00Z' }],
+  fedStatement: async (date) => ({
+    url: `https://www.federalreserve.gov/newsevents/pressreleases/monetary${date.replaceAll('-', '')}a.htm`,
+    text: 'The Committee decided to raise the target range for the federal funds rate by 0.25 percentage point to 4 to 4-1/4 percent.'
+  }),
+  ai: async () => ({ json: null, reason: 'provider-http-400-invalid-request' })
+} });
+
+check('A periodic EDGAR report reaches company news once, with the form and official link, during an AI outage', () => {
+  eq(providerOutage.periodicFilings.length, 1);
+  ok(!providerOutage.briefs.some((brief) => brief.symbol === 'NVDA'), '10-Q must never act as an earnings release');
+  const facts = companyEventFacts({ briefs: providerOutage, universe: [{ sym: 'NVDA', name: 'NVIDIA' }], nowMs });
+  const rows = leaderEventRows({ facts });
+  eq(rows.length, 1);
+  like(rows[0].line, /10-Q 제출$/);
+  eq(rows[0].parts.count.text, '공시 1건');
+  eq(rows[0].sourceUrl, 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026900001/0001045810-26-900001-index.html');
+});
+
+check('The official statement wins over meeting-day FRED without AI and never leaks before release', () => {
+  const before = Date.parse('2026-10-28T17:59:00Z');
+  const macro = { fedTargetLower: 3.75, fedTargetUpper: 4, _asOf_fedTargetLower: '2026-10-28', _asOf_fedTargetUpper: '2026-10-28' };
+  const options = { fomcDates: ['2026-10-28'], eventBriefs: providerOutage };
+  const after = deriveFedPolicyRate(macro, nowMs, options);
+  same([after.lower, after.upper, after.decision, after.decisionDate], [4, 4.25, '인상', '2026-10-28']);
+  const early = deriveFedPolicyRate(macro, before, options);
+  eq(early.upper, 4);
+  eq(early.decision, undefined);
+  const missing = deriveFedPolicyRate(macro, nowMs, { ...options, eventBriefs: null });
+  eq(missing.status, 'stale');
+  eq(missing.reason, 'meeting-day-range-unconfirmed');
+});
+
+check('Briefing gives the same-session FOMC statement a source link while the day ledger catches up', () => {
+  const day = { sessions: { us: '2026-10-28' }, facts: [] };
+  const account = { asOf: '10/28 마감' };
+  const options = { briefs: providerOutage, nowMs };
+  const rows = movedRows(day, account, options);
+  eq(rows[0].name, 'FOMC 금리 결정');
+  eq(rows[0].cause.link, 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm');
+  eq(movedRows({ sessions: { us: '2026-10-27' }, facts: [] }, account, options).length, 0);
+  eq(movedRows(day, account, { ...options, nowMs: Date.parse('2026-10-28T17:59:00Z') }).length, 0);
+});
+
+check('An AI failure uses a cooldown but does not spend a successful search attempt', () => {
+  const ms = Date.parse('2026-10-28T22:00:00Z');
+  const state = { failedAt: new Date(ms).toISOString(), reason: 'provider-http-400-invalid-request' };
+  eq(searchRetryDue(state, ms + 20 * 60000), false);
+  eq(searchRetryDue(state, ms + 3600000), true);
+});
 
 check('v59.42 schema and one brief per event', () => {
   eq(first.schemaVersion, EVENT_BRIEFS_SCHEMA);
@@ -471,6 +529,11 @@ check('v59.44 a release day is listed even before the figures arrive', () => {
   const rows = macroDue({ macro: { cpi: 3.7, _asOf_cpi: '2026-09-01', _freshness_cpi: 'observed' }, schedules: { 'us-cpi': ['2026-10-14', '2026-11-10'] } }, { nowMs: Date.parse('2026-11-10T14:30:00Z') });
   same(rows.map((row) => [row.id, row.date, !!row.pending]), [['us-cpi', '2026-11-10', true]]);
   eq(macroDue({ macro: {}, schedules: { 'us-cpi': ['2026-11-10'] } }, { nowMs: Date.parse('2026-11-10T12:00:00Z') }).length, 0, 'not before 08:30 ET');
+  for (const [date, utcHour] of [['2026-10-14', '12'], ['2026-11-10', '13']]) {
+    const input = { macro: {}, schedules: { 'us-cpi': [date] } };
+    eq(macroDue(input, { nowMs: Date.parse(`${date}T${utcHour}:29:00Z`) }).length, 0);
+    eq(macroDue(input, { nowMs: Date.parse(`${date}T${utcHour}:31:00Z`) })[0]?.pending, true, 'pending starts promptly at 08:30 ET');
+  }
 });
 const { aiChainFlow } = await import('../src/domain/briefing/ai-chain-flow.js');
 check('v59.44 the AI chain by group: US members, median, weakest first', () => {

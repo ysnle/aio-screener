@@ -93,7 +93,10 @@ export default async function run({ load, fail }) {
       { title: 'Nvidia and other AI stocks recover more of their losses', link: 'c', pubDate: 'Tue, 01 Dec 2026 20:00:00 GMT' }],
     signals: [{ kind: 'event', ticker: 'NVDA', event: 'deal', counterparty: 'SpaceX', topic: 'space', date: '2026-12-01', at: '2026-12-01T10:28:46.000Z', post: 'x/1', posts: ['x/1', 'y/2', 'z/3'] },
       { kind: 'event', ticker: 'NVDA', event: 'product', counterparty: 'SpaceX', topic: 'space', date: '2026-12-01', at: '2026-12-01T12:46:51.000Z', post: 'w/4' }],
-    briefs: { briefs: [{ kind: 'earnings', id: 'b1', symbol: 'MRVL', status: 'complete', publishedAt: '2026-12-01T21:06:11.000Z' }] } });
+    briefs: { briefs: [
+      { kind: 'earnings', id: 'b1', symbol: 'MRVL', status: 'pending', source: { kind: 'T1_OFFICIAL' }, publishedAt: '2026-12-01T21:06:11.000Z' },
+      { kind: 'earnings', id: 'b2', symbol: 'NVDA', status: 'provisional', source: { kind: 'T2_PROVIDER' }, publishedAt: '2026-12-01T21:06:11.000Z' }
+    ] } });
   const byId = Object.fromEntries(facts.map((fact) => [`${fact.subjects[0]}:${fact.event}`, fact]));
   if (facts.length !== 3 || byId['NVDA:deal']?.corroboration !== 4 || byId['NVDA:deal'].reports.telegram !== 4 || byId['NVDA:deal'].change !== 2.7 || byId['AMD:deal']?.reports.news !== 2 || byId['MRVL:results']?.reports.official !== 1)
     fail(`company events: one record per company, counterparty and day; corroboration counted (got ${JSON.stringify(facts.map((fact) => [fact.id, fact.reports]))})`);

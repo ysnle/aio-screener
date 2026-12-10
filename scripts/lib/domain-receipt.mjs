@@ -18,6 +18,7 @@ export function buildDomainReceipt({
   stored = 0,
   failures = [],
   priorReceipt = null,
+  sourceSuccessfulAt = undefined,
   batchLimit = null,
   basisNote = 'per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis'
 } = {}) {
@@ -60,7 +61,8 @@ export function buildDomainReceipt({
       legacyUnknown: ledger.filter((row) => !row.status).length
     },
     // 마지막 성공 관측은 이번 batch가 실제로 값을 갱신했을 때만 전진한다.
-    lastSuccessfulObservation: updatedCount > 0 ? attemptedAt : (priorReceipt?.lastSuccessfulObservation || null),
+    lastSuccessfulObservation: sourceSuccessfulAt !== undefined ? sourceSuccessfulAt
+      : updatedCount > 0 ? attemptedAt : (priorReceipt?.lastSuccessfulObservation || null),
     publication: {
       ...publication,
       allowsPartial: true,
@@ -76,13 +78,15 @@ export function buildDomainReceipt({
 export function describeDomainReceipt(receipt) {
   const status = receipt?.publication?.status || 'NOT_ATTEMPTED';
   const last = receipt?.lastSuccessfulObservation || null;
-  const copy = {
+  const outcome = {
     SUCCESS: '새 수집 성공',
-    PARTIAL: '일부만 갱신 — 나머지는 기존값 유지 중',
+    PARTIAL: Number(receipt?.counts?.retained) > 0 ? '일부만 갱신 — 기존값 유지 중' : '일부만 갱신',
     NO_REFRESH_RETAINED: '새 수집 실패 — 기존값 유지 중',
     EMPTY: '수집 실패 · 보관된 기존값 없음',
     NOT_ATTEMPTED: '이번 배치 미수집'
   }[status] || '상태 미확인';
+  const gaps = receipt?.inputWatermarks?.comparatorGaps;
+  const copy = Array.isArray(gaps) && gaps.length ? `${outcome} · 비교 기간 원천 자료 없음 ${gaps.length}개` : outcome;
   return {
     publicationStatus: DOMAIN_RECEIPT_PUBLICATION_STATUS.includes(status) ? status : 'NOT_ATTEMPTED',
     userCopy: last ? `${copy} · 마지막 성공 관측 ${last}` : `${copy} · 성공 관측 기록 없음`,

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2965 - v60.97 - 캐시와 발표 예고가 새 시장 자료로 집계됨 (2026-12-10)
+
+- symptom/reproduction: 운영 상태는 캐시된 BLS 8개를 이번에 새로 수집했다고 기록했다. 발표 감시는 지난달 실적이나 발표 전 예고로 이번 발표 결과를 채웠다. 고용 일정에는 12월 4일 이후 날짜가 없었지만 일정 전체가 정상으로 기록됐다.
+- root_cause: 수집 영수증이 재사용 가능한 값과 실제 요청을 같은 성공으로 세고, 발표 감시는 기사 발행 시각과 실측 수치를 확인하지 않았다. 매크로 카드의 UTC 고정 시각은 뉴욕 발표 시각과 달랐다.
+- fix: 수집 영수증에 실제 갱신과 캐시, 비교 기간 결측을 반영한다. 감시는 발표 시각 이후 결과를 요구하고 다음 일정 결손을 알린다. BLS와 발표 카드는 같은 뉴욕 발표 시각을 사용한다.
+- violated_rule: R640, P1256 수집 영수증 계약
+- prevention: 실제 소스 시각, 발표 전 예고와 날짜가 다른 실측, 서머타임 경계 및 다음 일정 소실을 기존 실행 게이트에서 재생한다.
+- verification/residual: ci-operations-status-check, ci-day-cause-check, ci-data-pipeline-contract-check, ci-event-briefs-check
+- files: scripts/producer/receipts.mjs, scripts/lib/domain-receipt.mjs, scripts/lib/published-completeness.mjs, scripts/lib/macro-sources.mjs, scripts/lib/official-calendars.mjs, src/domain/briefing/macro-releases.js
+
+## P2964 - v60.96 - FOMC 발표 후 오래된 정책금리 참조가 장 데이터 발행을 막음 (2026-12-10)
+
+- symptom/reproduction: 12/10 새벽 이후 refresh-data 후보가 연속 거부됐고 FRED 기반 연준 결정은 인상 성명과 달리 동결을 표시했다.
+- root_cause: 게시 감사가 참고치 상태 검사 외에 수동 Fed·BOK 레지스트리 유효성을 다시 요구했고, 데이터 생산자는 회의일 FRED 관측값을 성명과 대조하지 않았다.
+- fix: 공식 성명 브리프와 한국은행 자동 검증값을 감사에 연결하고, 게시 판정에서 참고치와 핵심 스냅샷의 실패를 분리했다. 같은 회의의 공표된 목표 범위를 대상 시각 이후에 사용한다.
+- violated_rule: R643
+- prevention: 성명 없는 회의일과 공표 전 시각은 결정으로 승격되지 않으며, 공식 성명과 충돌하는 회의일 관측값은 공식 성명을 따른다.
+- verification/residual: ci-event-briefs-check, ci-data-refresh-audit, ci-artifact-semantics-check
+- files: scripts/ci-data-refresh-audit.mjs, scripts/lib/official-calendars.mjs, scripts/fetch-data.mjs, scripts/fetch-event-briefs.mjs, js/aio-core.js, src/ui/pages/market.js
 
 ## P2963 - v60.95 - 12/9 전 화면 대조에서 나온 수치와 어긋나는 문장 묶음 (2026-12-09)
 

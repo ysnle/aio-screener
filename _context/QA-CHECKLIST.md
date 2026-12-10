@@ -1,10 +1,20 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v60.97 v60.97 자동 갱신과 발표 범위 추가 감사 (2026-12-10)
+
+- [x] QA-DOMAIN-RECEIPT-CACHE-01: 캐시가 소스 성공 시각과 새 갱신 건수를 전진시키지 않고 비교 기준 누락 수를 표시한다. verify_by: scripts/ci-operations-status-check.mjs
+- [x] QA-RELEASE-COVERAGE-DATE-01: 이전 실측이나 예고가 예정 발표의 결과를 채우지 않으며 다음 발표일이 빠진 일정표는 부분 상태로 기록한다. verify_by: scripts/ci-day-cause-check.mjs
+
+## v60.96 v60.96 정책 발표와 SEC 정기 공시 (2026-12-10)
+
+- [x] QA-FOMC-STATEMENT-SESSION-01: 공식 성명과 회의일 관측값이 다르면 성명을 우선하고, 브리핑은 해당 세션에 이미 발표된 성명만 원문과 연결한다. verify_by: scripts/ci-event-briefs-check.mjs
+- [x] QA-SEC-PERIODIC-COMPANY-EVENT-01: EDGAR 정기 공시는 AI 응답 오류 중에도 유형과 원문을 회사 소식에 연결하고 실적 발표로 중복 발행하지 않는다. verify_by: scripts/ci-event-briefs-check.mjs
 
 ## v60.95 v60.95 감시 기한·판정 로직 대조·라이브 화면 문장 (2026-12-08)
 

@@ -7,6 +7,7 @@ import { UA, fetchJSON, _fetchRss } from './producer-http.mjs';
 import { readNumber } from '../../src/domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../src/domain/shared/session-date.js';
 import { isCloseSessionDate } from '../../src/domain/market/session/close-series.js';
+import { releaseAtMs } from '../../src/domain/briefing/schedule.js';
 
 // FRED 시리즈 (YoY 또는 레벨). PAYEMS는 MoM 차이(천명) = NFP.
 // v51.97/Phase 2 [B2]: housingStarts/retailSales/usWageGrowth 추가 — 세 시리즈 ID(HOUST/RSAFS/
@@ -69,6 +70,7 @@ const BLS_SERIES = {
   nonfarmPayroll: { id: 'CES0000000001', field: 'blsNfpMoM', unit: 'thousands', frequency: 'monthly', seasonalAdjustment: 'SA', derive: 'mom_diff' },
   averageHourlyEarnings: { id: 'CES0500000003', field: 'blsAverageHourlyEarningsYoY', unit: 'USD/hour', frequency: 'monthly', seasonalAdjustment: 'SA', derive: 'yoy' },
 };
+export const BLS_METRIC_IDS = Object.freeze(Object.keys(BLS_SERIES));
 const BLS_ENDPOINT = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 const BLS_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const FRED_HY_OAS_CSV_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2';
@@ -832,17 +834,15 @@ export function normalizeBlsSeriesResponse(payload, fetchedAt = new Date().toISO
   };
 }
 
-// CPI and NFP print at 08:30 ET (12:30Z in EDT, 13:30Z in EST). On a scheduled release date a cache filled before
-// 13:35Z is bypassed from 12:35Z on, so the new print is not held back for the full cache age. `schedules` is the
+// Bypass the cache five minutes after the scheduled print, unless it was already filled after that cutoff. `schedules` is the
 // macro-calendar.json `schedules` object (arrays of YYYY-MM-DD under 'us-cpi' / 'us-nfp').
 export const BLS_RELEASE_SCHEDULE_IDS = Object.freeze(['us-cpi', 'us-nfp']);
 export function blsReleaseCacheBypass(previousFetchedAtMs, nowMs, schedules = null) {
   if (!Number.isFinite(previousFetchedAtMs) || !Number.isFinite(nowMs) || !schedules || typeof schedules !== 'object') return false;
   return BLS_RELEASE_SCHEDULE_IDS.some((id) => (Array.isArray(schedules[id]) ? schedules[id] : []).some((date) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return false;
-    const opens = Date.parse(`${date}T12:35:00Z`);
-    const settles = Date.parse(`${date}T13:35:00Z`);
-    return nowMs >= opens && previousFetchedAtMs < settles;
+    const release = releaseAtMs(id, date);
+    const readyAt = release + 5 * 60000;
+    return Number.isFinite(release) && nowMs >= readyAt && previousFetchedAtMs < readyAt;
   }));
 }
 

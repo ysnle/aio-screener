@@ -3,7 +3,7 @@
 // every name it exported before.
 import { readFile } from 'node:fs/promises';
 import { atomicWriteFile } from '../lib/atomic-write.mjs';
-import { buildIsmRuleEvents, buildMacroCalendarPayload, resolveFomcSchedule } from '../lib/official-calendars.mjs';
+import { MACRO_CALENDAR_RELEASES, buildIsmRuleEvents, buildMacroCalendarPayload, resolveFomcSchedule } from '../lib/official-calendars.mjs';
 import { fetchJSON, _fetchRss } from '../lib/producer-http.mjs';
 import { REPO_ROOT } from './paths.mjs';
 import { seriesFetchDue } from '../lib/series-fetch-due.mjs';
@@ -263,7 +263,7 @@ export async function writeMacroHistory(key, { fetchFn = fetchJSON, nowMs = Date
 // hand-maintained array that ran out after 2026-12; the producer now writes the official FRED release schedule each
 // run (BOK is not a FRED release and stays on its annual official calendar; FOMC/ISM: see P1731/P1733 below).
 export const MACRO_CALENDAR_OUT = `${REPO_ROOT}/public-data/macro-calendar.json`;
-export const MACRO_CALENDAR_RELEASES = Object.freeze({ 'us-retail': 9, 'us-cpi': 10, 'us-nfp': 50, 'us-pce': 54 });
+export { MACRO_CALENDAR_RELEASES };
 // The same artifact now also carries the FOMC meetings (official Fed page, rechecked at most every 12h,
 // previous parse kept on failure) and the rule-derived ISM PMI dates; neither needs the FRED key. I/O is injectable
 // so the gate can run this end to end on fixtures without touching public-data.
@@ -293,5 +293,5 @@ export async function writeMacroCalendar(key, { fetchFn = fetchJSON, fetchTextFn
   const payload = buildMacroCalendarPayload({ nowMs, fredSchedules: schedules, fredFailed: failed, fredFailureReason: key ? null : 'api-key-not-configured', previous, fomc, ismEvents });
   if (!payload) return { written: false, reason: 'nothing-to-publish' };
   await writeFn(outPath, JSON.stringify(payload));
-  return { written: true, releases: Object.keys(payload.schedules).length, failed, fomcStatus: payload.meta.fomcStatus, fomcReason: payload.meta.fomcReason, fomcFetched: fomc.fetched };
+  return { written: true, releases: Object.keys(payload.schedules).length, failed, missingUpcoming: payload.missingUpcoming, fomcStatus: payload.meta.fomcStatus, fomcReason: payload.meta.fomcReason, fomcFetched: fomc.fetched };
 }

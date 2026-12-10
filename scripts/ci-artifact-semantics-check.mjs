@@ -516,7 +516,7 @@ for (const retired of ['public-data/knowledge/quantitative-labs.json', 'public-d
 
 // macro-calendar events say where each date came from, and the FOMC
 // schedule the consumers merge is exactly the official decision days. A
-// current policyRates.fed is the same 25bp range as the published FRED bounds.
+// current policyRates.fed is the published FRED range or the cited official statement.
 // Transition: the committed artifacts predate these fields; assert once present.
 {
   const macroCalendar = readIf('public-data/macro-calendar.json');
@@ -541,9 +541,14 @@ for (const retired of ['public-data/knowledge/quantitative-labs.json', 'public-d
   }
   const fedRate = data?.policyRates?.fed;
   if (fedRate) {
-    check('P1732 policyRates.fed declares source and status', fedRate.source === 'FRED DFEDTARL/DFEDTARU' && ['current', 'stale'].includes(fedRate.status), JSON.stringify(fedRate));
-    check('P1732 a current policyRates.fed is the published FRED range, 25bp wide',
-      fedRate.status !== 'current' || (fedRate.lower === data.macro?.fedTargetLower && fedRate.upper === data.macro?.fedTargetUpper
+    const fromStatement = fedRate.source === 'Federal Reserve FOMC statement';
+    check('P1732 policyRates.fed declares source and status', (fromStatement || fedRate.source === 'FRED DFEDTARL/DFEDTARU') && ['current', 'stale'].includes(fedRate.status), JSON.stringify(fedRate));
+    const { latestFedStatementRate } = await import('./lib/official-calendars.mjs');
+    const statement = fromStatement ? latestFedStatementRate(readIf('public-data/event-briefs.json'), [fedRate.asOf], Date.parse(data.meta?.generatedAt)) : null;
+    check('P1732 a current policyRates.fed matches its cited source',
+      fedRate.status !== 'current' || (fromStatement ? statement && statement.lower === fedRate.lower && statement.upper === fedRate.upper
+        && statement.decision === fedRate.decision && statement.sourceUrl === fedRate.sourceUrl
+        : fedRate.lower === data.macro?.fedTargetLower && fedRate.upper === data.macro?.fedTargetUpper
         && Math.abs(fedRate.upper - fedRate.lower - 0.25) < 1e-9 && fedRate.asOf === data.macro?._asOf_fedTargetUpper),
       JSON.stringify(fedRate));
   }

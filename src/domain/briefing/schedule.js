@@ -67,6 +67,9 @@ export function releaseAtMs(id, date) {
     ? Date.parse(`${date}T${String(profile.kst[0]).padStart(2, '0')}:${String(profile.kst[1]).padStart(2, '0')}:00+09:00`)
     : etWallClockToMs(date, profile.et);
 }
+export const fomcStatementUrl = (date) => isIsoDay(date)
+  ? `https://www.federalreserve.gov/newsevents/pressreleases/monetary${date.replaceAll('-', '')}a.htm`
+  : null;
 /** The release clock the legacy calendar mirrors (scripts gate the copy). */
 export const RELEASE_CLOCKS = Object.freeze(Object.fromEntries(Object.entries(RELEASE_PROFILES).map(([id, p]) => [id, p.kst ? { kst: p.kst } : { et: p.et }])));
 

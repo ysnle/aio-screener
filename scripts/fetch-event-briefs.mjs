@@ -21,12 +21,13 @@ import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { fedStatementRangeQuote } from './lib/official-calendars.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
 import { readTickerNameRegistry, koreanTickerNames } from './lib/classic-registries.mjs';
 import { pdfText, readableEnglish } from './lib/pdf-text.mjs';
 import { chartSessionDate, dailyBarsFromChart } from './lib/yahoo-chart.mjs';
 import { createSecClient, requireSecUserAgent, filingIndexUrl } from './lib/sec-edgar.mjs';
-import { SEC_TICKERS_URL, submissionsUrl, submissionTextUrl, tickerCikMap, filingRowsWithItems, isResultsFiling, resultsExhibit, looksLikeQuarterlyResults, htmlToText } from './lib/sec-results-filings.mjs';
+import { SEC_TICKERS_URL, submissionsUrl, submissionTextUrl, tickerCikMap, filingRowsWithItems, isResultsFiling, periodicFilingNotice, resultsExhibit, looksLikeQuarterlyResults, htmlToText } from './lib/sec-results-filings.mjs';
 import { requestSharedJson, parseSharedJsonPayload, SHARED_AI_TIMEOUT_MS } from './lib/ai-shared-analysis.mjs';
 import { EARNINGS_SCHEMA, FOMC_SCHEMA, POINTS_SCHEMA, TRANSCRIPT_SCHEMA, REASONS_SCHEMA, earningsPrompt, fomcPrompt, transcriptPrompt, presserPrompt, callPrompt, reasonsPrompt,
   fomcStatementBody, fomcTranscriptBody, earningsReleaseBody, presserSearchBody, callSearchBody, reasonsSearchBody, capSourceText } from './lib/event-brief-prompts.mjs';
@@ -40,6 +41,7 @@ import {
 } from '../src/domain/briefing/event-briefs.js';
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
+import { fomcStatementUrl } from '../src/domain/briefing/schedule.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public-data/event-briefs.json');
@@ -129,7 +131,7 @@ function liveSources({ env, fetchImpl = fetch }) {
   return {
     secReason,
     async fedStatement(date) {
-      const url = `${FED}/newsevents/pressreleases/monetary${ymdOf(date)}a.htm`;
+      const url = fomcStatementUrl(date);
       const html = await get(url);
       if (!html) return null;
       const article = (html.match(/<div[^>]+id="article"[\s\S]*?(?=<div[^>]+id="lastUpdate"|<footer)/i) || [html])[0];
@@ -333,6 +335,7 @@ function previousDecision(decisions, date) {
 export async function buildEventBriefs({ previous = null, sources, nowMs = Date.now(), fomcDecisions = [], earningsRows = [], earningsSource = null, earningsSourceUrl = null, extended = [] } = {}) {
   const briefs = new Map((previous?.schemaVersion === EVENT_BRIEFS_SCHEMA && Array.isArray(previous.briefs) ? previous.briefs : []).map((brief) => [brief.id, brief]));
   const skipped = new Set(Array.isArray(previous?.skippedFilings) ? previous.skippedFilings : []);
+  const filingsByAccession = new Map((previous?.periodicFilings || []).map((row) => [row.accession, row]));
   const firstRun = !previous?.generatedAt;
   const lookbackMs = (firstRun ? FIRST_RUN_LOOKBACK_DAYS : LOOKBACK_DAYS) * DAY;
   const status = { fomc: 'idle', sec: 'idle', dart: 'idle', ai: 'idle' };
@@ -362,7 +365,9 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
         const prev = prevDate ? await sources.fedStatement(prevDate) : null;
         const verifyText = `${statement.text}\n${prev?.text || ''}`;
         const result = await runAi(fomcStatementBody(date, statement.text, prev?.text), 'fomc-statement');
-        brief = { ...brief, source: { kind: 'T1_OFFICIAL', title: 'FOMC statement (federalreserve.gov)', url: statement.url, fetchedAt: nowIso, sha256: sha256(statement.text) },
+        const statementHash = sha256(statement.text);
+        brief = { ...brief, policyRateQuote: fedStatementRangeQuote(normalizeSourceText(statement.text))?.[0] || null,
+          source: { kind: 'T1_OFFICIAL', title: 'FOMC statement (federalreserve.gov)', url: statement.url, fetchedAt: brief.source?.sha256 === statementHash ? brief.source.fetchedAt : nowIso, sha256: statementHash },
           previousSource: prev ? { url: prev.url, date: prevDate } : null };
         if (result.json) {
           const figures = verifyQuotedItems(result.json.figures, statement.text);
@@ -410,8 +415,12 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
         const domains = ['federalreserve.gov', ...NEWS_REPORT_DOMAINS];
         const body = presserSearchBody(date, domains);
         const result = await runAi(body, 'fomc-presser');
+        if (!result.json) {
+          briefs.set(id, { ...brief, status: 'partial', callPoints: { ...brief.callPoints, failedAt: nowIso, reason: result.reason } });
+          continue;
+        }
         const statementText = brief.source ? (await sources.fedStatement(date))?.text || '' : '';
-        const raw = result.json ? acceptPoints(result.json, { sourceText: statementText, domains }) : { points: [], dropped: [], speaker: null };
+        const raw = acceptPoints(result.json, { sourceText: statementText, domains });
         const accepted = { ...raw, ...withoutNoAnswerPoints({ points: raw.points, dropped: raw.dropped }) };
         brief = { ...brief, ai: result.usage ? [...brief.ai, aiLedger('fomc-presser', result.usage)] : brief.ai,
           callPoints: { title: '의장 기자회견', basis: 'news-report', speaker: accepted.speaker, points: accepted.points, attempts: (brief.callPoints?.attempts || 0) + 1,
@@ -446,9 +455,13 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     const cik = ciks.get(mover.sym);
     if (!cik) { if (!mover.extended) errors.push(`sec: no CIK for ${mover.sym}`); continue; }
     try {
-      const filings = (await sources.secFilings(cik)).filter((row) => Date.parse(row.acceptedAt || row.filingDate || '') >= nowMs - lookbackMs
-        // A story name may be a foreign filer (ASML, ARM, CAMT) with no 8-K; its 6-K counts once it reads like results.
-        && (mover.foreignIssuer ? row.form === '6-K' : isResultsFiling(row) || (mover.extended && row.form === '6-K')));
+      const recent = (await sources.secFilings(cik)).filter((row) => Date.parse(row.acceptedAt || row.filingDate || '') >= nowMs - lookbackMs);
+      for (const filing of recent) {
+        const notice = periodicFilingNotice(filing, cik, mover.sym, nowMs);
+        if (notice) filingsByAccession.set(notice.accession, notice);
+      }
+      // A story name may be a foreign filer (ASML, ARM, CAMT) with no 8-K; its 6-K counts once it reads like results.
+      const filings = recent.filter((row) => mover.foreignIssuer ? row.form === '6-K' : isResultsFiling(row) || (mover.extended && row.form === '6-K'));
       for (const filing of filings) {
         const id = `earnings-${mover.sym}-${filing.accession}`;
         if (skipped.has(filing.accession)) continue;
@@ -637,8 +650,9 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
   for (const [id, stored] of briefs) {
     // A stored line that only says nothing was found, or that came from outside the current outlets, is dropped; with none
     // left the brief is searched once more.
-    const cleanPoints = (stored.reasons?.points || []).filter((point) => !isNoReasonText(point.text) && onReportDomain(point.url));
-    const brief = stored.reasons && cleanPoints.length !== stored.reasons.points.length
+    const previousPoints = stored.reasons?.points || [];
+    const cleanPoints = previousPoints.filter((point) => !isNoReasonText(point.text) && onReportDomain(point.url));
+    const brief = stored.reasons && cleanPoints.length !== previousPoints.length
       ? { ...stored, reasons: { ...stored.reasons, points: cleanPoints, done: cleanPoints.length > 0 } } : stored;
     if (brief !== stored) briefs.set(id, brief);
     const reversed = !!brief.reasons?.done && !brief.reasons.redone && Number.isFinite(brief.reasons.direction) && sign(brief) !== 0 && sign(brief) !== brief.reasons.direction;
@@ -649,11 +663,16 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     const domains = REACTION_REPORT_DOMAINS;
     const known = [brief.checkText || '', ...['figures', 'details', 'guidance'].flatMap((key) => (brief[key] || []).map((item) => `${item.label || ''} ${item.value || ''} ${item.text || ''} ${item.quote || ''}`))].join('\n');
     const result = await runAi(reasonsSearchBody(brief, domains), `reasons-${brief.symbol}`);
-    const checked = result.json ? acceptPoints({ points: result.json.reasons }, { sourceText: known, domains }) : { points: [], dropped: [] };
+    if (!result.json) {
+      briefs.set(id, { ...brief, ...(reversed ? { reactionReason: null } : {}),
+        reasons: { ...brief.reasons, ...(reversed ? { done: false, points: [] } : {}), failedAt: nowIso, reason: result.reason } });
+      continue;
+    }
+    const checked = acceptPoints({ points: result.json.reasons }, { sourceText: known, domains });
     const accepted = { points: checked.points.filter((point) => !isNoAnswerPoint(point.text)),
       dropped: [...checked.dropped, ...checked.points.filter((point) => isNoAnswerPoint(point.text)).map((point) => ({ reason: 'no-reason-found', text: point.text }))] };
     // The one reason clause the screens quote (event-briefs.js acceptReactionReason); a new search replaces the old one.
-    const reason = result.json ? acceptReactionReason(result.json.reason, { domains }) : null;
+    const reason = acceptReactionReason(result.json.reason, { domains });
     const { reactionReason: _old, ...rest } = brief;
     briefs.set(id, { ...rest, ...(reason ? { reactionReason: reason } : {}), reasons: { basis: 'news-report', points: accepted.points.slice(0, 4), done: accepted.points.length > 0 || reversed, attempts: (brief.reasons?.attempts || 0) + 1, searchedAt: nowIso, dropped: accepted.dropped,
       direction: sign(brief), ...(reversed || brief.reasons?.redone ? { redone: true } : {}) },
@@ -680,6 +699,8 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     costLedger: { month, requests: monthEntries.length, estimatedUsd: Math.round(monthEntries.reduce((sum, entry) => sum + (entry.estimatedUsd || 0), 0) * 1e4) / 1e4,
       rateCard: AI_RATE_CARD, perBriefEstimateUsd: { withoutSearch: 0.0015, withOneSearch: 0.013 } },
     skippedFilings: [...skipped].slice(-200),
+    periodicFilings: [...filingsByAccession.values()].filter((row) => Date.parse(row.date) >= nowMs - 12 * DAY)
+      .sort((a, b) => b.date.localeCompare(a.date) || a.accession.localeCompare(b.accession)),
     reportWatch: Object.fromEntries(Object.entries(watch).filter(([sym]) => extended.some((mover) => mover.sym === sym))),
     // The release text stays only while a call summary is still to be checked against it.
     // A release-only brief (story names) has no call summary to check, so its release text is not kept.
@@ -698,9 +719,10 @@ async function withCallPoints(stored, { mover, nowMs, nowIso, sourceText, source
   const domains = [...mover.irDomains, ...NEWS_REPORT_DOMAINS];
   const body = callSearchBody(mover, brief.eventDate, domains);
   const result = await runAi(body, `call-${mover.sym}`);
+  if (!result.json) return { ...brief, callPoints: { ...brief.callPoints, failedAt: nowIso, reason: result.reason } };
   // The call's figures are checked against the fetched release, kept on the brief until the call summary is settled.
   const checkText = sourceText || '';
-  const raw = result.json ? acceptPoints(result.json, { sourceText: checkText, domains }) : { points: [], dropped: [], speaker: null };
+  const raw = acceptPoints(result.json, { sourceText: checkText, domains });
   const accepted = withoutNoAnswerPoints({ points: raw.points, dropped: raw.dropped }) || raw;
   const callPoints = { title: '컨퍼런스콜 핵심', basis: 'news-report', speaker: raw.speaker, points: accepted.points, attempts: (brief.callPoints?.attempts || 0) + 1,
     done: accepted.points.length > 0, ...(accepted.points.length ? {} : { status: 'not-found' }), searchedAt: nowIso, dropped: accepted.dropped || [] };

@@ -27,6 +27,8 @@ export const SEARCH_RETRY_GAPS_MS = Object.freeze([3 * 3600000, 6 * 3600000, 12 
 export function searchRetryDue(record, nowMs) {
   const attempts = record?.attempts || 0;
   if (record?.done || attempts >= CALL_SEARCH_MAX_ATTEMPTS) return false;
+  const failedAt = Date.parse(record?.failedAt || '');
+  if (Number.isFinite(failedAt) && nowMs < failedAt + 3600000) return false;
   if (attempts === 0) return true;
   const last = Date.parse(record?.searchedAt || '');
   return !Number.isFinite(last) || nowMs >= last + SEARCH_RETRY_GAPS_MS[Math.min(attempts, SEARCH_RETRY_GAPS_MS.length) - 1];

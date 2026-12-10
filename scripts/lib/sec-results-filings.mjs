@@ -2,8 +2,9 @@
 // Requests go through createSecClient (scripts/lib/sec-edgar.mjs: declared User-Agent, paced, retried). This module only
 // parses: the submissions feed into rows with their 8-K items, the full submission text into its documents, and HTML
 // into plain text for the brief's number check.
-import { archiveBase, normalizeCik } from './sec-edgar.mjs';
+import { archiveBase, filingIndexUrl, normalizeCik } from './sec-edgar.mjs';
 import { readNumber } from '../../src/domain/shared/number.js';
+import { isIsoDay } from '../../src/domain/shared/session-date.js';
 
 export const SEC_TICKERS_URL = 'https://www.sec.gov/files/company_tickers.json';
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${normalizeCik(cik)}.json`;
@@ -32,6 +33,14 @@ export function filingRowsWithItems(submissions) {
 
 /** An 8-K that reports results (Item 2.02 Results of Operations and Financial Condition). */
 export const isResultsFiling = (row) => row?.form === '8-K' && /(?:^|,)\s*2\.02\b/.test(row.items || '');
+
+export function periodicFilingNotice(row, cik, symbol, nowMs) {
+  if (!/^(?:10-[QK]|20-F|40-F)(?:\/A)?$/.test(row?.form) || !/^\d{10}-\d{2}-\d{6}$/.test(row.accession)
+    || !isIsoDay(row.filingDate)) return null;
+  const filedAt = Date.parse(row.acceptedAt || `${row.filingDate}T00:00:00Z`);
+  if (!Number.isFinite(filedAt) || filedAt > nowMs) return null;
+  return { symbol, accession: row.accession, form: row.form, date: row.filingDate, acceptedAt: row.acceptedAt || null, url: filingIndexUrl(cik, row.accession) };
+}
 
 /** The documents of a full submission text file: [{ type, filename, text }]. */
 export function submissionDocuments(fullText) {

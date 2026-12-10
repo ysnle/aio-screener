@@ -132,6 +132,34 @@ if (!/status: fredProviderStatus/.test(builderSource)) throw new Error('[operati
 // 이 픽스처는 구 P1169의 SEC 전용 판정을 모든 도메인의 공통 계약으로 고정한다.
 const receiptAt = '2026-09-25T00:00:00.000Z';
 const receiptPrior = { lastSuccessfulObservation: '2026-09-24T00:00:00.000Z' };
+{
+  const { buildDomainReceipts } = await import('./producer/receipts.mjs');
+  const sourceAt = '2026-09-24T23:00:00.000Z';
+  const base = { previousMeta: { domainReceipts: { 'macro-bls': { lastSuccessfulObservation: receiptAt } } },
+    attemptedAt: receiptAt, generatedAt: receiptAt, symbolCount: 0, quotes: [], failed: [], news: [], previousNews: null,
+    fredSeriesIds: ['cpi', 'dgs10', 'missing'], fredFetchedKeys: ['cpi', 'dgs10'], fredFailedSeries: ['missing'],
+    fredMacro: { _attemptedAt: receiptAt, _fetchedAt: { cpi: sourceAt, dgs10: receiptAt } },
+    storedMacro: { cpi: 3, dgs10: 4 } };
+  const series = { cpi: { status: 'comparator_gap', value: null }, unemployment: { status: 'ok', value: 4 } };
+  const bls = { status: 'cached-fresh', lastSuccessfulAt: sourceAt, series };
+  const first = buildDomainReceipts({ ...base, planes: { bls, treasury: { status: 'cached-fresh', fetchedAt: sourceAt },
+    aaii: { status: 'current-reference', cacheHit: true, fetchedAt: sourceAt } } });
+  for (const domain of ['macro-bls', 'treasury-curve', 'surveys-aaii']) {
+    const receipt = first[domain];
+    if (receipt.publication.status !== 'NOT_ATTEMPTED' || receipt.counts.updated !== 0 || receipt.lastSuccessfulObservation !== sourceAt) {
+      throw new Error(`[operations-status] cache mislabeled as a new source update: ${domain} ${JSON.stringify(receipt)}`);
+    }
+  }
+  const fred = first['macro-fred'];
+  if (fred.counts.attempted !== 2 || fred.counts.updated !== 1 || fred.counts.retained !== 1 || fred.counts.pendingEligible !== 1) {
+    throw new Error(`[operations-status] FRED cache or missing row counted as a refreshed observation: ${JSON.stringify(fred)}`);
+  }
+  const fresh = buildDomainReceipts({ ...base, planes: { bls: { ...bls, status: 'partial', lastSuccessfulAt: receiptAt } } })['macro-bls'];
+  if (fresh.publication.status !== 'PARTIAL' || fresh.counts.updated !== 1 || fresh.thisBatch.transientFailed !== 0
+    || fresh.inputWatermarks.comparatorGaps.join() !== 'cpi') throw new Error('[operations-status] a BLS comparator gap counted as an updated metric or failed request');
+  const { userCopy } = deriveDomainStatus({ 'macro-bls': fresh })['macro-bls'];
+  if (!userCopy.includes('비교 기간 원천 자료 없음 1개') || userCopy.includes('기존값 유지')) throw new Error('[operations-status] missing source data is described as a retained value');
+}
 const receiptRows = (count, status) => Array.from({ length: count }, (unused, index) => ({ symbol: `S${index}`, status, attemptedAt: receiptAt }));
 const retainedReceipt = buildDomainReceipt({ domain: 'market-quotes', attemptedAt: receiptAt, priorReceipt: receiptPrior, eligible: 5, attempted: 5, updated: 0, stored: 5, failures: receiptRows(5, 'TRANSIENT_PROVIDER_FAILURE') });
 const partialReceipt = buildDomainReceipt({ domain: 'news', attemptedAt: receiptAt, priorReceipt: receiptPrior, eligible: 5, attempted: 5, updated: 3, stored: 5, failures: receiptRows(2, 'TRANSIENT_PROVIDER_FAILURE') });

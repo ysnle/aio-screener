@@ -145,6 +145,8 @@ export const NEWS_FEEDS = [
     ['Banks', 'banks OR bank OR JPMorgan OR Goldman OR insurers OR lenders OR "Morgan Stanley"'],
     ['Credit/Bonds', 'bonds OR credit OR "bond sale" OR downgrade OR Moody\'s OR "private credit" OR yields OR loans OR debt'],
     ['Economy/Policy', 'economy OR jobs OR inflation OR "central bank" OR tariffs OR GDP OR "interest rates"'],
+    ['Inflation previews', '("consumer price index" OR CPI OR "core inflation") (preview OR forecast OR consensus OR expected)'],
+    ['Fiscal/Trade/Regulation', '("government shutdown" OR "government funding" OR "debt ceiling" OR "tariff ruling" OR "trade talks" OR "export controls" OR "antitrust ruling" OR "defense spending")'],
     ['Crypto', 'bitcoin OR crypto OR stablecoin OR ether'],
     // v60.85 (owner 2026-12-03): the AI set by name (src/domain/news/ai-leaders.js). On 12/3 the chips query returned
     // the Muse, Amodei and encryption stories 2/2/6 times and this one 0/6/15, plus Apple's Siri deals and Amazon's Ergo.

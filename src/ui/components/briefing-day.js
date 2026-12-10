@@ -6,6 +6,7 @@
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { buildDayAccount } from '../../domain/briefing/day-account.js';
+import { fomcStatementUrl } from '../../domain/briefing/schedule.js';
 import { oneSessionDay } from '../../domain/market/day/one-session.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
 import { signedText, directionOf } from '../../domain/shared/number.js';
@@ -45,7 +46,7 @@ function storyRoute(story) {
  * ledger's order (materiality): the 왜 rows (whyRows — companies, the session's ranked reports, a 24-hour asset's live
  * move), then the account's stories those rows do not already tell (a rate, a theme).
  */
-export function movedRows(day, account, { briefs = null, calendar = null, limit = MOVED_ROWS } = {}) {
+export function movedRows(day, account, { briefs = null, calendar = null, limit = MOVED_ROWS, nowMs = Date.now() } = {}) {
   const why = whyRows(day, { limit, briefs, calendar });
   const companies = why.map((row) => ({
     key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: row.what.text, more: row.more, others: row.others,
@@ -64,7 +65,14 @@ export function movedRows(day, account, { briefs = null, calendar = null, limit 
       figure: figure && !story.title.includes(figure) ? { text: figure, dir: story.direction > 0 ? 'up' : story.direction < 0 ? 'down' : 'flat' } : null,
       cause: why && why !== figure && !restates ? { text: why, link: story.report?.link || null } : null, action: storyRoute(story) };
   });
-  return [...companies, ...stories].sort((a, b) => b.materiality - a.materiality).slice(0, limit);
+  // The statement is collected on a faster schedule than the day ledger.
+  const session = day?.sessions?.us;
+  const fomc = session && briefs?.briefs?.find((brief) => brief?.kind === 'fomc' && brief.eventDate === session
+    && Date.parse(brief.publishedAt) <= nowMs && brief.source?.kind === 'T1_OFFICIAL'
+    && brief.source.url === fomcStatementUrl(brief.eventDate));
+  const decision = fomc ? [{ key: fomc.id, name: 'FOMC 금리 결정', what: fomc.status === 'pending' ? '' : fomc.headline,
+    cause: { text: '연준 공식 성명', link: fomc.source.url }, action: {} }] : [];
+  return [...decision, ...[...companies, ...stories].sort((a, b) => b.materiality - a.materiality)].slice(0, limit);
 }
 
 function movedItem(doc, row) {

@@ -4,35 +4,47 @@
 // into reader language. Freshness comes from the source plane registry (planeFresh), not from local status lists.
 import { buildDomainReceipt } from '../lib/domain-receipt.mjs';
 import { NEWS_FEEDS } from '../lib/news-selection.mjs';
+import { BLS_METRIC_IDS } from '../lib/macro-sources.mjs';
+import { readNumber } from '../../src/domain/shared/number.js';
 import { planeFresh } from './source-planes.mjs';
 
 export function buildDomainReceipts({ previousMeta, attemptedAt, generatedAt, symbolCount, quotes, failed, news, previousNews,
-  fredSeriesIds, fredFetchedKeys, fredFailedSeries, planes }) {
+  fredSeriesIds, fredFetchedKeys, fredFailedSeries, fredConfigured = true, fredMacro = {}, storedMacro = {}, planes }) {
   const { bls, bea, treasury, aaii } = planes;
   const priorReceipts = (previousMeta && previousMeta.domainReceipts) || {};
   const receiptRunId = `fetch-data:${attemptedAt}`;
-  const planeReceipt = (domain, { eligible, attempted, updated, stored, failures = [], note }) => buildDomainReceipt({
+  const planeReceipt = (domain, { eligible, attempted, updated, stored, failures = [], note, watermarks = {}, sourceSuccessfulAt }) => buildDomainReceipt({
     domain,
     runId: receiptRunId,
     attemptedAt,
     sourceRevision: null,
-    inputWatermarks: { generatedAt },
+    inputWatermarks: { generatedAt, ...watermarks },
     eligible,
     attempted,
     updated,
     stored,
     failures,
     priorReceipt: priorReceipts[domain] || null,
+    sourceSuccessfulAt,
     basisNote: note || 'per-plane independent collection; retained eligible values stay published while a failed refresh keeps the previous artifact'
   });
   const failure = (symbol) => [{ symbol, status: 'TRANSIENT_PROVIDER_FAILURE', attemptedAt }];
   const newsFellBack = Array.isArray(previousNews) && news === previousNews;
-  const blsSeriesIds = Object.keys((bls && bls.series) || {});
-  const blsMetricFailures = bls && Array.isArray(bls.failures) ? bls.failures.filter((row) => row && row.metricId && row.metricId !== 'batch').length : 0;
+  const cacheHit = (value) => value?.cacheHit === true || value?.status === 'cached-fresh';
+  const blsStored = BLS_METRIC_IDS.filter((id) => bls?.series?.[id]?.status === 'ok' && readNumber(bls.series[id].value) != null);
   const blsFresh = planeFresh('bls', bls);
-  const beaFresh = planeFresh('bea', bea);
-  const treasuryFresh = planeFresh('treasury', treasury);
-  const aaiiFresh = planeFresh('aaii', aaii);
+  const blsGaps = blsFresh ? BLS_METRIC_IDS.filter((id) => bls?.series?.[id]?.status === 'comparator_gap') : [];
+  const blsAttempted = !cacheHit(bls);
+  const fredCarried = new Set(fredFetchedKeys.filter((id) => fredMacro._fetchedAt?.[id] && fredMacro._fetchedAt[id] !== fredMacro._attemptedAt));
+  const singleSource = (domain, plane, value, symbol, retained) => {
+    const fresh = planeFresh(plane, value);
+    const attempted = !cacheHit(value);
+    const sourceSuccessfulAt = value?.lastSuccessfulAt ?? (fresh || value?.fetchedAt !== value?.attemptedAt ? value?.fetchedAt : null) ?? null;
+    return planeReceipt(domain, {
+      eligible: 1, attempted: Number(attempted), updated: Number(attempted && fresh), stored: Number(fresh || retained),
+      failures: attempted && !fresh ? failure(symbol) : [], sourceSuccessfulAt
+    });
+  };
   return {
     'market-quotes': planeReceipt('market-quotes', {
       eligible: symbolCount, attempted: symbolCount, updated: quotes.length, stored: quotes.length,
@@ -56,31 +68,22 @@ export function buildDomainReceipts({ previousMeta, attemptedAt, generatedAt, sy
       });
     })(),
     'macro-fred': planeReceipt('macro-fred', {
-      eligible: fredSeriesIds.length, attempted: fredSeriesIds.length,
-      updated: fredFetchedKeys.length, stored: fredSeriesIds.length,
-      failures: fredFailedSeries.map((id) => ({ symbol: id, status: 'TRANSIENT_PROVIDER_FAILURE', attemptedAt }))
+      eligible: fredSeriesIds.length, attempted: fredConfigured ? fredSeriesIds.length - fredCarried.size : 0,
+      updated: fredConfigured ? fredFetchedKeys.length - fredCarried.size : 0,
+      stored: fredSeriesIds.filter((id) => readNumber(storedMacro[id]) != null).length,
+      failures: fredConfigured ? fredFailedSeries.map((id) => ({ symbol: id, status: 'TRANSIENT_PROVIDER_FAILURE', attemptedAt })) : [],
+      watermarks: { comparatorGaps: fredMacro._comparatorGapSeries || [] }
     }),
     'macro-bls': planeReceipt('macro-bls', {
-      eligible: blsSeriesIds.length + blsMetricFailures,
-      attempted: blsSeriesIds.length + blsMetricFailures,
-      updated: blsFresh ? blsSeriesIds.length : 0,
-      stored: blsSeriesIds.length,
-      failures: (bls && Array.isArray(bls.failures) ? bls.failures : []).map((row) => ({ symbol: row.metricId || 'batch', status: 'TRANSIENT_PROVIDER_FAILURE', attemptedAt }))
+      eligible: BLS_METRIC_IDS.length, attempted: blsAttempted ? BLS_METRIC_IDS.length : 0,
+      updated: blsAttempted && blsFresh ? blsStored.length : 0, stored: blsStored.length,
+      failures: !blsAttempted ? [] : !blsFresh ? failure('batch')
+        : (bls.failures || []).map((row) => ({ symbol: row.metricId || 'batch', status: 'TRANSIENT_PROVIDER_FAILURE', attemptedAt })),
+      sourceSuccessfulAt: bls?.lastSuccessfulAt ?? null,
+      watermarks: { comparatorGaps: blsGaps }
     }),
-    'macro-bea': planeReceipt('macro-bea', {
-      eligible: 1, attempted: 1, updated: beaFresh ? 1 : 0,
-      stored: (beaFresh || (bea && bea.status === 'last-known-good')) ? 1 : 0,
-      failures: beaFresh ? [] : failure('bea-pce')
-    }),
-    'treasury-curve': planeReceipt('treasury-curve', {
-      eligible: 1, attempted: 1, updated: treasuryFresh ? 1 : 0,
-      stored: (treasuryFresh || (treasury && treasury.status === 'stale')) ? 1 : 0,
-      failures: treasuryFresh ? [] : failure('treasury-yield-curve')
-    }),
-    'surveys-aaii': planeReceipt('surveys-aaii', {
-      eligible: 1, attempted: 1, updated: aaiiFresh ? 1 : 0,
-      stored: (aaiiFresh || (aaii && aaii.observedAt)) ? 1 : 0,
-      failures: aaiiFresh ? [] : failure('aaii-sentiment')
-    })
+    'macro-bea': singleSource('macro-bea', 'bea', bea, 'bea-pce', bea?.status === 'last-known-good'),
+    'treasury-curve': singleSource('treasury-curve', 'treasury', treasury, 'treasury-yield-curve', treasury?.status === 'stale'),
+    'surveys-aaii': singleSource('surveys-aaii', 'aaii', aaii, 'aaii-sentiment', !!aaii?.observedAt)
   };
 }

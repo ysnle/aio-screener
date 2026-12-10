@@ -4,6 +4,7 @@
 // (the ledger's release forecasts, from channel signals, are read by the cause model: market/day/day-cause.js).
 import { buildMacroBoard, MACRO_GROUPS } from '../macro/indicators.js';
 import { componentValue, releaseReading } from '../macro/release-reading.js';
+import { releaseAtMs } from './schedule.js';
 
 const DAY = 86400000;
 export const MACRO_RELEASE_TITLES = Object.freeze({ 'us-pce': 'PCE 물가', 'us-cpi': '소비자물가(CPI)', 'us-nfp': '고용보고서', 'us-retail': '소매판매' });
@@ -34,26 +35,29 @@ function cpiMonthOverMonth(macroHistory, due, held = null) {
 /** Releases whose publication day (the board's `release.last`) is within `days` of now (KST), newest first. */
 export function recentMacroReleases(input, { nowMs = Date.now(), days = 2 } = {}) {
   const board = buildMacroBoard(input);
-  if (!board.available) return [];
   const today = kstDay(nowMs);
   const earliest = kstDay(nowMs - days * DAY);
   const byRelease = new Map();
+  const published = (id, date) => {
+    const at = releaseAtMs(id, date);
+    return Number.isFinite(at) && at <= nowMs;
+  };
   for (const item of board.groups.flatMap((group) => group.items)) {
     const id = RELEASE_OF[item.id];
     const day = item.release?.last;
-    if (!MACRO_RELEASE_TITLES[id] || item.status !== 'observed' || !day || day < earliest || day > today) continue;
+    if (!MACRO_RELEASE_TITLES[id] || item.status !== 'observed' || !day || day < earliest || day > today || !published(id, day)) continue;
     const scheduled = (Array.isArray(input?.schedules?.[id]) ? input.schedules[id] : []).filter((date) => date > day).sort()[0] || null;
     const row = byRelease.get(id) || { id, title: MACRO_RELEASE_TITLES[id], date: day, period: item.asOf, next: item.release.next || scheduled, items: [] };
     row.items.push({ label: item.label, valueText: item.valueText, deltaText: item.deltaText || null, targetText: item.targetText || null });
     byRelease.set(id, row);
   }
-  // A release the official calendar says is out (08:30 ET, taken as 13:45Z) but the board does not hold yet is still
+  // A release the official calendar says is out but the board does not hold yet is still
   // listed. The release owner (release-reading.js) says whether its figures are in the official series (then they are the
   // card), still arriving ('pending', for PENDING_NOTICE_MAX_MS) or not received ('missing', with its date) — a retail
   // "figures coming" notice stood 18 days (11/17 → 12/5).
   const readingOf = (id) => releaseReading(id, { macroHistory: input?.macroHistory || null, day: input?.day || null, history: input?.history || [], schedules: input?.schedules || {}, nowMs });
   for (const id of Object.keys(MACRO_RELEASE_TITLES)) {
-    const due = (Array.isArray(input?.schedules?.[id]) ? input.schedules[id] : []).filter((date) => date >= earliest && date <= today && Date.parse(`${date}T13:45:00Z`) <= nowMs).sort().pop();
+    const due = (Array.isArray(input?.schedules?.[id]) ? input.schedules[id] : []).filter((date) => date >= earliest && date <= today && published(id, date)).sort().pop();
     if (!due || (byRelease.has(id) && byRelease.get(id).date >= due)) continue;
     const cpiHeld = board.groups.flatMap((group) => group.items).find((item) => item.id === 'cpi')?.held || null;
     const month = id === 'us-cpi' ? cpiMonthOverMonth(input?.macroHistory, due, cpiHeld) : null;

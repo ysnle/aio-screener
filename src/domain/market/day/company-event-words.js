@@ -4,7 +4,7 @@
 export const COMPANY_EVENT_KIND = 'company-event';
 
 // The event words a face prints (fixed vocabulary; the record holds the id).
-export const EVENT_WORDS = Object.freeze({ deal: '계약·제휴', product: '제품·로드맵 발표', results: '실적 발표', regulatory: '규제·법적 절차', capital: '자금 조달·자본', statement: '입장 발표', research: '연구 발표' });
+export const EVENT_WORDS = Object.freeze({ deal: '계약·제휴', product: '제품·로드맵 발표', results: '실적 발표', filing: '정기 공시', regulatory: '규제·법적 절차', capital: '자금 조달·자본', statement: '입장 발표', research: '연구 발표' });
 
 // What a product or regulatory event is about (fixed words; the record keeps the id).
 export const EVENT_TOPICS = Object.freeze([

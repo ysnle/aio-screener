@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v60.95';
+const APP_VERSION = 'v60.97';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -6314,7 +6314,7 @@ function _aioNormalizeProducedReferences(previous, input) {
     var fed = input.policyRates && input.policyRates.fed;
     var lower = _aioRefNumber(fed && fed.lower), upper = _aioRefNumber(fed && fed.upper);
     P.fedPolicy = fed && lower != null && upper != null && upper > lower
-      ? { status: String(fed.status || 'unavailable'), value: lower.toFixed(2) + '-' + upper.toFixed(2), lower: lower, upper: upper, asOf: _aioRefDate(fed.asOf), reason: fed.reason || null,
+      ? { status: String(fed.status || 'unavailable'), value: lower.toFixed(2) + '-' + upper.toFixed(2), lower: lower, upper: upper, asOf: _aioRefDate(fed.asOf), reason: fed.reason || null, source: fed.source || null,
           decision: typeof fed.decision === 'string' ? fed.decision : null, decisionDate: _aioRefDate(fed.decisionDate) }
       : null;
   }
@@ -6359,11 +6359,11 @@ window.AIO.getManualReferenceState = function(id, now) {
   for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
   return null;
 };
-// One answer for "what is the Fed target range" — the producer's FRED-derived range while it is current, then the
-// FRED bounds already in the snapshot, then the manual decision until it expires; after that, held (range null).
+// Prefer the current producer range, then use the snapshot if the producer has no range.
 window.AIO.getFedPolicyRange = function(now) {
   var produced = (window.AIO_PRODUCED_REFERENCES || {}).fedPolicy;
-  if (produced && produced.status === 'current') return { range: produced.value + '%', lower: produced.lower, upper: produced.upper, asOf: produced.asOf, origin: 'produced', held: false };
+  if (produced && produced.status === 'current') return { range: produced.value + '%', lower: produced.lower, upper: produced.upper, asOf: produced.asOf, source: produced.source, origin: 'produced', held: false };
+  if (produced && produced.reason === 'meeting-day-range-unconfirmed') return { range: null, asOf: produced.asOf, origin: 'produced', held: true };
   var snap = window.DATA_SNAPSHOT || {};
   if (typeof snap.fedTargetLower === 'number' && typeof snap.fedTargetUpper === 'number' && isFinite(snap.fedTargetLower) && isFinite(snap.fedTargetUpper)) {
     return { range: snap.fedTargetLower.toFixed(2) + '-' + snap.fedTargetUpper.toFixed(2) + '%', lower: snap.fedTargetLower, upper: snap.fedTargetUpper, asOf: (snap._fieldTs && (snap._fieldTs.macro_fedTargetLower || snap._fieldTs.macro_fred)) || null, origin: 'fred-snapshot', held: false };

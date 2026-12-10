@@ -90,6 +90,7 @@ async function main() {
   const blsReleaseSchedules = await readFile(MACRO_CALENDAR_OUT, 'utf8').then((text) => JSON.parse(text)?.schedules || null).catch(() => null);
   // The published target-upper history dates the latest FOMC decision (policyRates.fed.decision).
   const fedUpperHistory = await readFile(MACRO_HISTORY_OUT, 'utf8').then((text) => JSON.parse(text)?.series?.fedTargetUpper?.observations || null).catch(() => null);
+  const eventBriefs = await readFile(`${REPO_ROOT}/public-data/event-briefs.json`, 'utf8').then(JSON.parse).catch(() => null);
   // Collect bounded completed-session ETF research once per session.
   // This independent lane reuses the existing free delayed Yahoo path; it
   // publishes only derived rotation/returns, preserving P715 raw-price stripping.
@@ -124,16 +125,16 @@ async function main() {
   const fred = { hasKey: fredHasKey, ...deriveFredPlane({ configured: fredHasKey, macroRaw, previousMacro: prior.macro, previousMeta: prior.meta, attemptedAt }) };
   const domainReceipts = buildDomainReceipts({
     previousMeta: prior.meta, attemptedAt, generatedAt, symbolCount: CORE_SYMBOLS.length, quotes, failed,
-    news, previousNews: prior.news, fredSeriesIds: fred.expected, fredFetchedKeys: fred.fetched, fredFailedSeries: fred.failed, planes
+    news, previousNews: prior.news, fredSeriesIds: fred.expected, fredFetchedKeys: fred.fetched, fredFailedSeries: fred.failed,
+    fredConfigured: fredHasKey, fredMacro: macroRaw, storedMacro: macro, planes
   });
 
   const data = {
     meta: await buildCollectionMeta({ t0, attemptedAt, generatedAt, previousMeta: prior.meta, quoteRun, domainReceipts, fred, macro, macroRaw, planes, news, newsIntraday, marketSurveys }),
     quotes: verifiedRun.quotes,
     macro,
-    // The FOMC target range derived from the FRED bounds above; 'stale' (with reason) unless both bounds
-    // share a recent observation date and are 25bp apart.
-    policyRates: { fed: deriveFedPolicyRate(macro, Date.parse(attemptedAt), { upperHistory: fedUpperHistory, fomcDates: blsReleaseSchedules?.['us-fomc'] || null }) },
+    // The statement carries the new decision while the daily FRED observations catch up.
+    policyRates: { fed: deriveFedPolicyRate(macro, Date.parse(attemptedAt), { upperHistory: fedUpperHistory, fomcDates: blsReleaseSchedules?.['us-fomc'] || null, eventBriefs }) },
     fearGreed,
     providerCrossChecks: { crypto: cryptoCrossCheck },
     // AAII is refreshed server-side from its official public table, with a

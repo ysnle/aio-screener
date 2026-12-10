@@ -12,6 +12,7 @@
 // - Fed policy rate: derived from the FRED target-range series already collected (DFEDTARL/DFEDTARU).
 
 import { readNumber } from '../../src/domain/shared/number.js';
+import { fomcStatementUrl, releaseAtMs } from '../../src/domain/briefing/schedule.js';
 export const FOMC_CALENDAR_URL = 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm';
 export const FOMC_RECHECK_MS = 12 * 60 * 60 * 1000;
 export const FOMC_MEETINGS_PER_YEAR = 8;
@@ -19,8 +20,17 @@ export const FOMC_SEP_MEETINGS_PER_YEAR = 4;
 export const FED_POLICY_RATE_SOURCE = 'FRED DFEDTARL/DFEDTARU';
 export const FED_POLICY_RATE_MAX_AGE_DAYS = 5;
 export const ISM_RULE_BASIS = 'ISM release rule: manufacturing 1st, services 3rd US business day (January: 2nd/4th); federal holidays skipped';
+export const MACRO_CALENDAR_RELEASES = Object.freeze({ 'us-retail': 9, 'us-cpi': 10, 'us-nfp': 50, 'us-pce': 54 });
+
+export function missingUpcomingMacroDates(schedules, nowMs) {
+  return Object.keys(MACRO_CALENDAR_RELEASES).filter((id) => {
+    const dates = schedules?.[id];
+    return !Array.isArray(dates) || !dates.some((date) => releaseAtMs(id, date) > nowMs);
+  });
+}
 
 const DAY_MS = 86400000;
+const releasedFomcDates = (dates, nowMs) => (Array.isArray(dates) ? dates : []).map(isoDate).filter((day) => day && releaseAtMs('us-fomc', day) <= nowMs);
 const MONTHS = Object.freeze({
   jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6,
   jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11,
@@ -230,15 +240,17 @@ export function buildMacroCalendarPayload({ nowMs = Date.now(), fredSchedules = 
     if (dates.length) schedules[calendarId] = dates;
   }
   if (!Object.keys(schedules).length) return null;
+  const missingUpcoming = missingUpcomingMacroDates(schedules, nowMs);
   const fomcMeta = fomc?.meta || { fomcFetchedAt: null, fomcCheckedAt: null, fomcStatus: 'unavailable', fomcReason: 'not-attempted', fomcYears: [], fomcSourceUrl: FOMC_CALENDAR_URL };
   return {
     schemaVersion: 'macro-calendar.v1',
     generatedAt: new Date(nowMs).toISOString(),
     source: 'FRED release dates (St. Louis Fed); Federal Reserve FOMC meeting calendar; ISM release rule',
     sourceKind: 'T1_OFFICIAL',
-    status: fredFailed.length || fomcMeta.fomcStatus !== 'ok' ? 'partial' : 'ok',
+    status: fredFailed.length || missingUpcoming.length || fomcMeta.fomcStatus !== 'ok' ? 'partial' : 'ok',
     failed: [...fredFailed],
     retained,
+    missingUpcoming,
     fredFailureReason,
     schedules,
     events,
@@ -269,19 +281,49 @@ export function deriveFedDecision({ upper = null, asOf = null, upperHistory = nu
   return { decision: change > 0 ? '인상' : change < 0 ? '인하' : '동결', decisionDate: decisionDay, changePp: change, previousUpper: before.value };
 }
 
-export function deriveFedPolicyRate(macro = {}, nowMs = Date.now(), { upperHistory = null, fomcDates = null } = {}) {
+// A Fed statement can announce a new target before the daily FRED series carries it.
+export const fedStatementRangeQuote = (text) => /\b(raise|increase|lower|reduce|maintain|keep) the target range for the federal funds rate\b[^\n]{0,100}?\b(?:to|at) (\d+(?:\.\d+|[- ]\d+\/\d+)?)\s*(?:to|[–—-])\s*(\d+(?:\.\d+|[- ]\d+\/\d+)?) percent\b/i.exec(text || '');
+
+export function latestFedStatementRate(briefs, fomcDates, nowMs) {
+  const due = releasedFomcDates(fomcDates, nowMs).sort().at(-1);
+  if (!due) return null;
+  const sourceUrl = fomcStatementUrl(due);
+  const brief = briefs?.briefs?.find((row) => row?.kind === 'fomc' && row.eventDate === due
+    && row.source?.kind === 'T1_OFFICIAL' && row.source.url === sourceUrl && Date.parse(row.source.fetchedAt) <= nowMs);
+  const quote = brief?.policyRateQuote || brief?.figures?.find((row) => row.metric === 'policy_rate_range')?.quote;
+  const match = fedStatementRangeQuote(quote);
+  if (!match) return null;
+  const rate = (text) => {
+    const [whole, numerator, denominator] = text.split(/[- /]/).map(Number);
+    return numerator === undefined ? whole : whole + numerator / denominator;
+  };
+  const lower = rate(match[2]);
+  const upper = rate(match[3]);
+  if (!Number.isFinite(lower) || !Number.isFinite(upper) || lower < 0 || upper <= lower || upper > 25) return null;
+  const action = match[1].toLowerCase();
+  const decision = ['raise', 'increase'].includes(action) ? '인상' : ['lower', 'reduce'].includes(action) ? '인하' : '동결';
+  return { lower, upper, asOf: due, source: 'Federal Reserve FOMC statement', sourceUrl, status: 'current', reason: null, decision, decisionDate: due };
+}
+
+export function deriveFedPolicyRate(macro = {}, nowMs = Date.now(), { upperHistory = null, fomcDates = null, eventBriefs = null } = {}) {
   const num = readNumber;
   const lower = num(macro?.fedTargetLower);
   const upper = num(macro?.fedTargetUpper);
   const asOfLower = isoDate(macro?._asOf_fedTargetLower);
   const asOfUpper = isoDate(macro?._asOf_fedTargetUpper);
   const asOf = asOfLower && asOfUpper ? (asOfLower < asOfUpper ? asOfLower : asOfUpper) : (asOfUpper || asOfLower || null);
+  const statement = latestFedStatementRate(eventBriefs, fomcDates, nowMs);
+  const released = releasedFomcDates(fomcDates, nowMs);
   let reason = null;
   if (lower == null || upper == null) reason = 'missing-bound';
   else if (!asOfLower || !asOfUpper) reason = 'missing-observation-date';
   else if (asOfLower !== asOfUpper) reason = `observation-date-mismatch:${asOfLower}/${asOfUpper}`;
   else if (Math.abs(upper - lower - 0.25) > 1e-9) reason = `range-width-unexpected:${lower}-${upper}`;
+  else if (!statement && released.includes(asOf)) reason = 'meeting-day-range-unconfirmed';
   else if ((nowMs - Date.parse(`${asOf}T00:00:00Z`)) / DAY_MS > FED_POLICY_RATE_MAX_AGE_DAYS) reason = `older-than-${FED_POLICY_RATE_MAX_AGE_DAYS}d`;
-  const decision = reason ? null : deriveFedDecision({ upper, asOf, upperHistory, fomcDates });
+  if (statement && (reason || asOf <= statement.asOf || lower !== statement.lower || upper !== statement.upper)) return statement;
+  const decision = reason ? null : statement
+    ? { decision: statement.decision, decisionDate: statement.decisionDate }
+    : deriveFedDecision({ upper, asOf, upperHistory, fomcDates: released });
   return { lower, upper, asOf, source: FED_POLICY_RATE_SOURCE, status: reason ? 'stale' : 'current', reason, ...(decision ? decision : {}) };
 }

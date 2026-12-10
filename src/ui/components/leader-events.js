@@ -13,7 +13,9 @@ export function leaderEventRowNode(doc, row, className) {
   const pieces = [['date', row.parts.date], ['line', row.parts.line], ['move', row.parts.move], ['count', row.parts.count]].filter(([, part]) => part?.text);
   pieces.forEach(([name, part], i) => {
     if (i) li.append(el(doc, 'span', ' · ', `${className}__sep`));
-    const span = el(doc, 'span', part.text, `${className}__${name}`);
+    const link = name === 'line' && row.sourceUrl;
+    const span = el(doc, link ? 'a' : 'span', part.text, `${className}__${name}`);
+    if (link) span.href = link;
     if (name === 'move') span.dataset.tone = /[+]/.test(part.text) ? 'up' : /[-−]/.test(part.text) ? 'down' : 'flat';
     li.append(span);
   });

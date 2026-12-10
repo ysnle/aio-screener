@@ -4,6 +4,9 @@
 // nothing reported it. Pure: the watchdog (ci-external-pipeline-check.mjs) feeds it the fetched artifacts.
 import { ASSETS } from '../../src/domain/market/day/facts.js';
 import { latestCompletedKrSession, latestCompletedUsSession } from '../../src/domain/market/session/market-calendar.js';
+import { releaseAtMs } from '../../src/domain/briefing/schedule.js';
+import { readNumber } from '../../src/domain/shared/number.js';
+import { missingUpcomingMacroDates } from './official-calendars.mjs';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -29,6 +32,9 @@ export const UNEXPLAINED_LARGE_PCT = 8;
 export const SESSION_REFLECT_GRACE_MS = 150 * 60000;
 
 const textOf = (fact) => `${fact?.id || ''} ${fact?.label || ''} ${fact?.title || ''} ${fact?.titleKo || ''}`;
+const PREVIEW_WORDS = /\b(?:preview|what to (?:expect|watch)|ahead of|due out|will be released|expected (?:at|to)|forecast calls for)\b|발표\s?(?:예정|앞두고|전망)|관전\s?포인트/i;
+const RESULT_WORDS = /\b(?:rose|rises?|fell|falls?|increased?|decreased?|unchanged|came in|printed|hit|at|added|lost)\b|상승|하락|증가|감소|보합|기록|집계|발표했다/i;
+const RESULT_VALUE = /\d[\d.,]*\s*(?:%|[kK]\b|\bpoints?\b|포인트|만\s?명)|\d{1,3}(?:,\d{3})+\b|\b\d{2}\.\d\b/i;
 
 /**
  * @param {{ day: object, macroCalendar?: object, data?: object, now?: number }} input market-day.json, macro-calendar.json, data.json
@@ -64,15 +70,26 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
     && !fact.cause?.word && !fact.reportReaction && !(fact.explainedBy || []).includes('subject'));
   for (const fact of unexplained) warnings.push(`large move without a reason: ${fact.subjects?.[0]} ${Number(fact.change).toFixed(1)}% (${session})`);
 
-  // 3. A scheduled release whose day has passed has a result somewhere a screen reads: a ledger release fact or a headline.
-  const haystack = [...facts.filter((fact) => fact.kind === 'release' || fact.kind === 'headline'), ...(Array.isArray(data?.news) ? data.news : []), ...(Array.isArray(data?.newsIntraday) ? data.newsIntraday : [])].map(textOf);
+  // 3. A result needs a dated numeric release or a result headline published after the scheduled print.
+  const releases = facts.filter((fact) => fact.kind === 'release' && readNumber(fact.actual) != null);
+  const articles = (rows) => Array.isArray(rows) ? rows : [];
+  const headlines = [...facts.filter((fact) => fact.kind === 'headline'), ...articles(data?.news), ...articles(data?.newsIntraday)];
   const pastReleases = [];
+  if (macroCalendar?.schedules) for (const event of missingUpcomingMacroDates(macroCalendar.schedules, now)) warnings.push(`schedule without a future date: ${event}`);
   for (const [event, re] of Object.entries(RELEASE_RESULT_WORDS)) {
     for (const date of Array.isArray(macroCalendar?.schedules?.[event]) ? macroCalendar.schedules[event] : []) {
       const at = Date.parse(`${date}T00:00:00Z`);
       if (!Number.isFinite(at) || now < at + RELEASE_RESULT_DUE_MS || now > at + RELEASE_RESULT_WINDOW_MS) continue;
       pastReleases.push(event);
-      if (!haystack.some((text) => re.test(text))) warnings.push(`release without a result: ${event} ${date}`);
+      const releasedAt = releaseAtMs(event, date);
+      const hasRelease = releases.some((fact) => fact.date === date && re.test(textOf(fact)));
+      const hasReport = headlines.some((fact) => {
+        const publishedAt = Date.parse(fact?.at || fact?.eventTime || fact?.pubDate || '');
+        const title = textOf(fact);
+        return publishedAt >= releasedAt && publishedAt <= Math.min(now, releasedAt + 2 * DAY) && re.test(title)
+          && !PREVIEW_WORDS.test(title) && RESULT_WORDS.test(title) && RESULT_VALUE.test(title);
+      });
+      if (!hasRelease && !hasReport) warnings.push(`release without a result: ${event} ${date}`);
     }
   }
   return { failures, warnings, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length } };

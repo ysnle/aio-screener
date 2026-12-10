@@ -149,7 +149,7 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
   const aiOnly = (sym) => { const why = leaders.get(sym)?.why || []; return why.length > 0 && why.every((reason) => reason === 'ai-leader'); };
   const records = new Map();
   const from = nowMs - windowHours * 3600000;
-  const put = (sym, { event, counterparty, topic, date, source, report, unconfirmed = false }) => {
+  const put = (sym, { event, counterparty, topic, date, source, report, unconfirmed = false, filing = null }) => {
     // An unlisted lab files no results: "WSJ reports OpenAI fourth-quarter revenue weakness" is a report on its revenue
     // (cause-topics.js ai-revenue), not its 실적 발표 (12/4 printed "오픈AI 실적 발표" as an event row).
     if (event === 'results' && isUnlistedSubject(sym)) return;
@@ -162,6 +162,7 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     row.event = [...row.kinds].sort((a, b) => b[1] - a[1])[0][0];
     row.unconfirmed = row.unconfirmed && unconfirmed;
     if (!row.topic && topic) row.topic = topic;
+    if (filing && !row.filing) row.filing = filing;
     records.set(key, row);
   };
   // (1) collected news rows (each also-reported outlet counts once more).
@@ -198,16 +199,24 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
   }
   // (3) official results filings summarised by the brief producer.
   for (const brief of Array.isArray(briefs?.briefs) ? briefs.briefs : []) {
-    if (brief?.kind !== 'earnings' || !leaders.has(upper(brief.symbol)) || ['pending'].includes(brief.status)) continue;
+    if (brief?.kind !== 'earnings' || !leaders.has(upper(brief.symbol)) || brief.source?.kind !== 'T1_OFFICIAL') continue;
     const at = Date.parse(brief.publishedAt || '');
     if (!Number.isFinite(at) || at < from || at > nowMs + 3600000) continue;
-    put(upper(brief.symbol), { event: 'results', counterparty: null, topic: null, date: etDate(at), source: 'official', report: brief.id });
+    put(upper(brief.symbol), { event: 'results', counterparty: null, topic: null, date: brief.publishedDateOnly ? brief.eventDate : etDate(at), source: 'official', report: brief.id });
+  }
+  for (const filing of Array.isArray(briefs?.periodicFilings) ? briefs.periodicFilings : []) {
+    const sym = upper(filing?.symbol);
+    const date = isoDay(filing?.date);
+    const at = Date.parse(filing?.acceptedAt || `${date}T00:00:00-05:00`);
+    if (!sym || (!leaders.has(sym) && !names.has(sym)) || !date || !Number.isFinite(at) || at < from || at > nowMs
+      || !/^(?:10-[QK]|20-F|40-F)(?:\/A)?$/.test(filing.form) || !isEdgarFilingUrl(filing.url)) continue;
+    put(sym, { event: 'filing', topic: filing.form, date, source: 'official', report: filing.accession, filing: { form: filing.form, url: filing.url } });
   }
   const out = [];
   for (const row of records.values()) {
     const reports = { news: row.reports.news.size, telegram: row.reports.telegram.size, official: row.reports.official.size };
     const corroboration = reports.news + reports.telegram + reports.official;
-    const data = screener?.data?.[row.sym] || null;
+    const data = row.event === 'filing' ? null : screener?.data?.[row.sym] || null;
     const change = data ? readRowNumber(data, 'ret1d') : null;
     // The session the move is of (the screener's last US or KR session), kept so a carried record never prints a later
     // session's move as its own day's.
@@ -219,11 +228,14 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     out.push({ id: `company-event:${row.sym}:${row.event}:${row.counterparty?.id || row.topic || '-'}:${row.date}`, kind: COMPANY_EVENT_KIND, subjects: [row.sym, ...(cp?.sym ? [cp.sym] : [])],
       label: mover?.nameKo || nameOf(row.sym), date: row.date, event: row.event, counterparty: cp, topic: row.topic || null, reports, corroboration, grade: eventGrade(reports),
       ...(unlisted ? { listed: false, linked: linkedListed(graph, row.sym) } : {}),
+      ...(row.filing ? { filing: row.filing } : {}),
       change: Number.isFinite(change) ? Math.round(change * 100) / 100 : null, changeSession: Number.isFinite(change) ? changeSession : null, unconfirmed: row.unconfirmed && reports.official === 0, why: leaders.get(row.sym)?.why || [], topics: [],
       weight: Math.min(4, corroboration) + (reports.official ? 2 : 0) });
   }
   return out.sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label)).slice(0, 60);
 }
+
+export const isEdgarFilingUrl = (url) => /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\/\d{10}-\d{2}-\d{6}-index\.html$/.test(url || '');
 
 /**
  * One Korean line for an event, in the app's own words (no post or headline text): "엔비디아·스페이스X 계약·제휴
@@ -233,6 +245,7 @@ export function companyEventLine(fact) {
   if (fact?.kind !== COMPANY_EVENT_KIND) return '';
   const topic = EVENT_TOPICS.find(([id]) => id === fact.topic)?.[2] || null;
   const who = fact.counterparty?.name ? `${fact.label}·${fact.counterparty.name}` : fact.label;
+  if (fact.event === 'filing' && fact.filing?.form) return `${who} ${fact.filing.form} 제출`;
   return `${who} ${EVENT_WORDS[fact.event] || '발표'}${topic ? ` (${topic})` : ''}${fact.unconfirmed ? ', 미확인 보도' : ''}`;
 }
 
@@ -308,12 +321,13 @@ export function leaderEventRows(day, { limit = 12, symbol = null, since = null, 
       const move = Number.isFinite(fact.change) ? claim({ subject, measure: 'oneDayChange', asOf: moveSession, figures: [{ value: fact.change, unit: 'pct', basis: 'oneDayChange', label: sym }] }) : null;
       // The count says what carried it: articles and filings are 보도; channel posts alone are 전언 (grade 'relayed').
       const relayed = (fact.grade || eventGrade(fact.reports)) === 'relayed';
-      const count = claim({ subject, measure: 'eventReportCount', asOf: fact.date, figures: [{ value: fact.corroboration, unit: 'level', digits: 0, basis: 'eventReportCount', label: relayed ? '채널 전언' : '보도' }] });
+      const outlet = fact.event === 'filing' ? '공시' : relayed ? '채널 전언' : '보도';
+      const count = claim({ subject, measure: 'eventReportCount', asOf: fact.date, figures: [{ value: fact.corroboration, unit: 'level', digits: 0, basis: 'eventReportCount', label: outlet }] });
       const line = companyEventLine(fact);
-      const parts = { date: say('{d}', { d: shortDate(fact.date) }), line: say('{l}', { l: line }), move: !move ? NOTHING : moveSession !== fact.date ? say('{n} {s} {m}', { n: fact.label, s: shortDate(moveSession), m: move }) : say('{n} {m}', { n: fact.label, m: move }), count: relayed ? say('채널 전언 {c}건', { c: count }) : say('보도 {c}건', { c: count }) };
+      const parts = { date: say('{d}', { d: shortDate(fact.date) }), line: say('{l}', { l: line }), move: !move ? NOTHING : moveSession !== fact.date ? say('{n} {s} {m}', { n: fact.label, s: shortDate(moveSession), m: move }) : say('{n} {m}', { n: fact.label, m: move }), count: say('{outlet} {c}건', { outlet, c: count }) };
       const said = sayJoin([say('{d} {l}', { d: shortDate(fact.date), l: line }), parts.move, parts.count], ' · ');
       const extra = more.get(`${sym}|${fact.date}`) || 0;
       if (extra && !unlisted) parts.more = say('외 {n}건', { n: claim({ subject, measure: 'eventCount', asOf: fact.date, figures: [{ value: extra, unit: 'level', digits: 0, basis: 'eventCount', label: '사건' }] }) });
-      return { sym, date: fact.date, label: fact.label, word: EVENT_WORDS[fact.event] || '', line, said, parts, group: companyEventGroup(fact), more: extra, listed: !unlisted, linked: fact.linked || [], grade: fact.grade || eventGrade(fact.reports) };
+      return { sym, date: fact.date, label: fact.label, word: EVENT_WORDS[fact.event] || '', line, said, parts, group: companyEventGroup(fact), more: extra, listed: !unlisted, linked: fact.linked || [], grade: fact.grade || eventGrade(fact.reports), sourceUrl: isEdgarFilingUrl(fact.filing?.url) ? fact.filing.url : null };
     });
 }
