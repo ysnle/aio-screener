@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-10T14:52:33.500Z",
-  "attemptedAt": "2026-12-10T14:52:33.500Z",
-  "lastSuccessfulAt": "2026-12-10T14:52:33.500Z",
+  "generatedAt": "2026-12-10T15:22:05.008Z",
+  "attemptedAt": "2026-12-10T15:22:05.008Z",
+  "lastSuccessfulAt": "2026-12-10T15:22:05.008Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-26T14:52:28.766Z",
-  "until": "2026-12-10T14:52:28.766Z",
+  "since": "2026-11-26T15:22:00.183Z",
+  "until": "2026-12-10T15:22:00.183Z",
   "current24hWindow": {
     "start": "2026-12-08T23:00:00.000Z",
     "end": "2026-12-09T23:00:00.000Z",
@@ -108,13 +108,13 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 841,
-      "freshCount": 35,
+      "freshCount": 20,
       "eligibleTextCount": 839,
-      "selectedCount": 130,
+      "selectedCount": 129,
       "error": null,
       "failingSince": null,
       "lastPostId": 73779
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2136,
-  "retainedItemCount": 402,
+  "retainedItemCount": 393,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -153,8 +153,8 @@
     "imageOnlyCount": 9,
     "highSignalCount": 448,
     "broadSignalCount": 962,
-    "selectedRawCount": 372,
-    "selectedEligibleCount": 372,
+    "selectedRawCount": 371,
+    "selectedEligibleCount": 371,
     "selectedRawCoveragePct": 17.6,
     "selectedOfObservedPct": 17.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
@@ -2115,11 +2115,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국 국채, 이미 변곡점을 넘어섰다 (중국언론) •연준은 12월 기준금리를 25bp 인상하고 2027년 추가 금리 인상 가능성을 시사했지만, 미국 10년물 국채금리는 오히려 상승하지 않고 하락. 그..."
+      "summary": ">>미국 국채, 이미 변곡점을 넘어섰다 (중국언론) •연준은 12월 기준금리를 25bp 인상하고 2027년 추가 금리 인상 가능성을 시사했지만, 미국 10년물 국채금리는 오히려 상승하지 않고 하락. 그...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71398",
@@ -2150,7 +2150,6 @@
         "power",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 58,
       "hasText": true,
       "media": {
@@ -2159,8 +2158,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>가장 직설적이고, 가장 직접적이며, 돌려 말하지 않고…” AI가 한 이 말에 2.9Wh의 전력이 소모됐을 가능성 •OpenAI가 ChatGPT와 Codex의 추론 단계에서 발생하는 전력 소비, 수자원..."
+      "summary": ">>가장 직설적이고, 가장 직접적이며, 돌려 말하지 않고…” AI가 한 이 말에 2.9Wh의 전력이 소모됐을 가능성 •OpenAI가 ChatGPT와 Codex의 추론 단계에서 발생하는 전력 소비, 수자원...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/73754",
@@ -2169,8 +2169,7 @@
       "datetime": "2026-12-10T07:19:07.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 60,
       "hasText": true,
@@ -2180,8 +2179,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체..."
+      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71393",
@@ -2215,12 +2215,12 @@
       "datetime": "2026-12-10T06:51:23.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International..."
+      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71391",
@@ -2268,13 +2268,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 81,
       "hasText": true,
+      "summary": ">>TSMC 11월 매출 5,619억 대만달러…전년비 63.5% 증가, 4분기 매출 목표 달성 가능성 높아 (중국언론) •TSMC 11월 매출은 5,619억 TWD로 전년비 63.5% 증가, 전월비 4.3%...",
+      "lead": 2,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>TSMC 11월 매출 5,619억 대만달러…전년비 63.5% 증가, 4분기 매출 목표 달성 가능성 높아 (중국언론) •TSMC 11월 매출은 5,619억 TWD로 전년비 63.5% 증가, 전월비 4.3%..."
+      ]
     },
     {
       "id": "bornlupin/21527",
@@ -2354,30 +2354,6 @@
         "TSM"
       ],
       "summary": "TSMC 26년 11월 매출 5,619억 1,000만 대만달러 YoY +63.5%, MoM -4.3% 2026년 1~11월 누적 매출: 5조 475억 2,000만 대만달러 - 전년 동기 대비(YoY): +45.3%"
-    },
-    {
-      "id": "HANAchina/73748",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73748",
-      "datetime": "2026-12-10T05:33:20.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "earnings",
-        "semi"
-      ],
-      "lead": 2,
-      "score": 56,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "tickers": [
-        "TSM"
-      ],
-      "summary": ">> TSMC 11월 매출 • 11월 매출 5,619.1억TWD YoY+63.5%, MoM-4.3%"
     },
     {
       "id": "bornlupin/21524",
@@ -2462,7 +2438,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
       "media": {
@@ -2471,8 +2446,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미 연준은 내년 두 차례 금리 인상을 전망? Citi는 오히려 세 차례 금리 인하 예상 •미 연준의 점도표는 기준금리 4.6%와 추가 긴축 가능성을 시사하고 있지만, Citi는 1월 금리 정점을 예상하며..."
+      "summary": ">>미 연준은 내년 두 차례 금리 인상을 전망? Citi는 오히려 세 차례 금리 인하 예상 •미 연준의 점도표는 기준금리 4.6%와 추가 긴축 가능성을 시사하고 있지만, Citi는 1월 금리 정점을 예상하며...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73743",
@@ -2483,15 +2459,14 @@
       "tags": [
         "semi",
         "power",
-        "ai-policy",
-        "equity"
+        "ai-policy"
       ],
       "score": 89,
       "hasText": true,
+      "summary": ">>450억 달러 규모 AI 연산 계약 무산 위기! NVIDIA의 신용보증 지연에 Nscale, Anthropic 데이터센터 건설 중단 •AI 연산 인프라 확장의 대표 프로젝트가 갑작스럽게 중단됨....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>450억 달러 규모 AI 연산 계약 무산 위기! NVIDIA의 신용보증 지연에 Nscale, Anthropic 데이터센터 건설 중단 •AI 연산 인프라 확장의 대표 프로젝트가 갑작스럽게 중단됨...."
+      ]
     },
     {
       "id": "bornlupin/21523",
@@ -2514,13 +2489,12 @@
       "datetime": "2026-12-10T03:22:34.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "earnings"
+        "market-note"
       ],
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국 주식시장은 Capex와 이익 전망 하향을 얼마나 반영했나? (중국 화타이) •화타이증권은 주가에서 역산한 바이사이드 측 기대치를 기준으로 볼 때, 미국 주식시장은 기술 하드웨어 업종의 이익과..."
+      "summary": ">>미국 주식시장은 Capex와 이익 전망 하향을 얼마나 반영했나? (중국 화타이) •화타이증권은 주가에서 역산한 바이사이드 측 기대치를 기준으로 볼 때, 미국 주식시장은 기술 하드웨어 업종의 이익과...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73740",
@@ -2531,7 +2505,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2540,8 +2513,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "•중국 증시 반도체, 소비주 동반 강세 •과창50 +5%, 다수 반도체 장비 상한가 •대형 메모리, GPU, 파운드리 최상위"
+      "summary": "•중국 증시 반도체, 소비주 동반 강세 •과창50 +5%, 다수 반도체 장비 상한가 •대형 메모리, GPU, 파운드리 최상위",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71381",
@@ -2574,16 +2548,15 @@
       "datetime": "2026-12-10T02:49:40.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>브로드컴 CEO Hock Tan: AI 연산 수요 지속적으로 강세, 프런티어 대형 모델 업체들의 자체 맞춤형 반도체 개발은 장기적 추세 •브로드컴 CEO Hock Tan은 2026 회계연도 4분기 및 연간...",
+      "lead": 1,
       "tickers": [
         "AVGO"
-      ],
-      "summary": ">>브로드컴 CEO Hock Tan: AI 연산 수요 지속적으로 강세, 프런티어 대형 모델 업체들의 자체 맞춤형 반도체 개발은 장기적 추세 •브로드컴 CEO Hock Tan은 2026 회계연도 4분기 및 연간..."
+      ]
     },
     {
       "id": "HANAchina/73737",
@@ -6911,6 +6884,29 @@
         "MU",
         "005930.KS",
         "000660.KS"
+      ]
+    },
+    {
+      "id": "HANAchina/73518",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73518",
+      "datetime": "2026-12-07T09:41:48.000Z",
+      "localDateKst": "2026-12-07",
+      "tags": [
+        "power",
+        "ai-policy",
+        "equity"
+      ],
+      "score": 100,
+      "hasText": true,
+      "summary": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+      "lead": 3,
+      "tickers": [
+        "MSFT",
+        "META",
+        "AMZN",
+        "CRWV",
+        "NBIS"
       ]
     },
     {
@@ -11952,7 +11948,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-10T14:28:43.000Z",
-      "post": "HANAchina/73776"
+      "post": "HANAchina/73776",
+      "posts": [
+        "HANAchina/73776"
+      ]
     },
     {
       "kind": "event",
@@ -11965,7 +11964,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-10T14:30:32.000Z",
-      "post": "HANAchina/73777"
+      "post": "HANAchina/73777",
+      "posts": [
+        "HANAchina/73777"
+      ]
     },
     {
       "kind": "event",
@@ -11978,7 +11980,10 @@
       "unconfirmed": false,
       "date": "2026-12-10",
       "at": "2026-12-10T14:30:32.000Z",
-      "post": "HANAchina/73777"
+      "post": "HANAchina/73777",
+      "posts": [
+        "HANAchina/73777"
+      ]
     },
     {
       "kind": "event",
