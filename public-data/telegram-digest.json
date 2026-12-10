@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-10T23:24:56.921Z",
-  "attemptedAt": "2026-12-10T23:24:56.921Z",
-  "lastSuccessfulAt": "2026-12-10T23:24:56.921Z",
+  "generatedAt": "2026-12-10T23:53:42.028Z",
+  "attemptedAt": "2026-12-10T23:53:42.028Z",
+  "lastSuccessfulAt": "2026-12-10T23:53:42.028Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-26T23:24:52.648Z",
-  "until": "2026-12-10T23:24:52.648Z",
+  "since": "2026-11-26T23:53:36.611Z",
+  "until": "2026-12-10T23:53:36.611Z",
   "current24hWindow": {
     "start": "2026-12-09T23:00:00.000Z",
     "end": "2026-12-10T23:00:00.000Z",
@@ -85,39 +85,39 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1100,
-      "freshCount": 40,
-      "eligibleTextCount": 1074,
+      "count": 1103,
+      "freshCount": 39,
+      "eligibleTextCount": 1077,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71466
+      "lastPostId": 71471
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 219,
-      "freshCount": 20,
-      "eligibleTextCount": 218,
-      "selectedCount": 122,
+      "count": 220,
+      "freshCount": 38,
+      "eligibleTextCount": 219,
+      "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21531
+      "lastPostId": 21538
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 837,
-      "freshCount": 38,
-      "eligibleTextCount": 835,
+      "count": 838,
+      "freshCount": 39,
+      "eligibleTextCount": 836,
       "selectedCount": 130,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73792
+      "lastPostId": 73795
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,41 +137,41 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2156,
-  "retainedItemCount": 410,
+  "count": 2161,
+  "retainedItemCount": 421,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2156,
-    "eligibleTextCount": 2127,
+    "observedCount": 2161,
+    "eligibleTextCount": 2132,
     "mediaOnlyCount": 29,
-    "mediaAttachedCount": 817,
-    "photoPostCount": 731,
+    "mediaAttachedCount": 819,
+    "photoPostCount": 734,
     "documentPostCount": 0,
     "imageOnlyCount": 9,
-    "highSignalCount": 454,
-    "broadSignalCount": 979,
-    "selectedRawCount": 372,
-    "selectedEligibleCount": 372,
-    "selectedRawCoveragePct": 17.5,
-    "selectedOfObservedPct": 17.3,
+    "highSignalCount": 455,
+    "broadSignalCount": 981,
+    "selectedRawCount": 371,
+    "selectedEligibleCount": 371,
+    "selectedRawCoveragePct": 17.4,
+    "selectedOfObservedPct": 17.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 800,
+    "geo": 226,
+    "credit": 88,
+    "macro": 357,
     "power": 265,
-    "market-note": 797,
-    "macro": 358,
-    "geo": 224,
-    "semi": 650,
-    "healthcare": 84,
-    "equity": 108,
-    "japan": 59,
-    "kr-market": 95,
-    "earnings": 252,
+    "equity": 105,
+    "kr-market": 96,
+    "semi": 651,
     "ai-policy": 173,
-    "credit": 87,
+    "healthcare": 84,
+    "japan": 58,
+    "earnings": 250,
     "media-only": 29,
     "flows": 53,
     "optical": 21,
@@ -179,18 +179,20 @@
     "crypto": 3
   },
   "tickerCounts": {
+    "MSFT": 45,
+    "META": 8,
+    "NVDA": 327,
+    "CAT": 2,
     "V": 1,
     "003490.KS": 1,
-    "NVDA": 326,
     "PLTR": 11,
     "COST": 1,
     "PL": 1,
     "COHR": 3,
     "AMC": 1,
-    "CAT": 1,
     "AVGO": 29,
     "ADBE": 13,
-    "AMZN": 71,
+    "AMZN": 70,
     "CIEN": 1,
     "ORCL": 9,
     "000660.KS": 34,
@@ -200,9 +202,7 @@
     "MU": 39,
     "005930.KS": 31,
     "AAPL": 14,
-    "MSFT": 43,
-    "GOOG": 56,
-    "META": 7,
+    "GOOG": 55,
     "TSLA": 55,
     "CRM": 3,
     "WDC": 3,
@@ -280,39 +280,38 @@
     "LEN": 1,
     "BIDU": 1,
     "PG": 1,
-    "KDP": 1,
-    "DELL": 1
+    "KDP": 1
   },
   "themes": [
-    "Market Notes (797 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를...",
-    "Semiconductors/Memory (650 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드 키놈(AlphaFold Kinome)’ 공개. 인간을 포함한 6개 생물종에 대한 1억5,000만 건 이상의 예측...",
-    "Macro/Rates (358 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조 · 케빈 워시가 연준 이사회와 맞서기를 원하지 않는다고 발언 · 케빈 워시와 아직 대화하지 않았다고 설명 ·...",
+    "Market Notes (800 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를...",
+    "Semiconductors/Memory (651 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드 키놈(AlphaFold Kinome)’ 공개. 인간을 포함한 6개 생물종에 대한 1억5,000만 건 이상의 예측...",
+    "Macro/Rates (357 posts in 14-day research window): 현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적...",
     "AI Power/Grid (265 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (252 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
-    "Geopolitics (224 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
+    "Earnings/Corporate (250 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Geopolitics (226 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
     "AI Policy/Export Controls (173 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) — 미라 무라티가 이끄는 싱킹 머신스 랩과 파트너십을 체결하고, 오픈웨이트 AI 모델 Inkling과 모델...",
-    "Equity/Analyst (108 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
+    "Equity/Analyst (105 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 326,
+      "count": 327,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 11일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,287.05 (-2.85%) • S&P 500: 7,070.27 (-2.59%) • 나스닥: 23,428.82 (-2.64%) • 러셀 2000: 2,655.86 (-2.89%) • VIX:..."
     },
     {
       "key": "AMZN",
-      "count": 71,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전 2.6%에서 상승했으며, 슈퍼코어 CPI도 전월 대비 0.45% 상승하며 서비스 물가의 경직성이 지속. • 트럼프..."
-    },
-    {
-      "key": "GOOG",
-      "count": 56,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 🇺🇸 아메리카 • 미국 연준은 만장일치로 기준금리를 25bp 인상해 4.00~4.25%로 결정. 2027년 말 금리 전망치를 기존 4.1%에서 4.6%로..."
+      "count": 70,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전..."
     },
     {
       "key": "TSM",
       "count": 55,
       "text": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
+    },
+    {
+      "key": "GOOG",
+      "count": 55,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 🇺🇸 아메리카 • 미국 연준은 만장일치로 기준금리를 25bp 인상해 4.00~4.25%로 결정. 2027년 말 금리 전망치를 기존 4.1%에서 4.6%로..."
     },
     {
       "key": "TSLA",
@@ -321,13 +320,13 @@
     },
     {
       "key": "MSFT",
-      "count": 43,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 10일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,734.94 (-0.01%) • S&P 500: 7,258.05 (+0.01%) •..."
+      "count": 45,
+      "text": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업 일정이 추가로 지연되지 않았다는 점을 확인할 수 있어 좋았습니다. 1. 고객 수요는 여전히 매우 강력..."
     },
     {
       "key": "MU",
       "count": 39,
-      "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년..."
+      "text": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년 중반까지 AI 인프라 및 전반적인 AI 관련주의 주가를 지지할 것 이라고 분석했다. 1. 2027년 자사주..."
     },
     {
       "key": "000660.KS",
@@ -362,8 +361,8 @@
       "topics": [
         "macro"
       ],
-      "count": 358,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조 · 케빈 워시가 연준 이사회와 맞서기를 원하지 않는다고 발언 · 케빈 워시와 아직 대화하지 않았다고 설명 ·..."
+      "count": 357,
+      "focus": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적..."
     },
     {
       "id": "geo",
@@ -371,7 +370,7 @@
       "topics": [
         "geo"
       ],
-      "count": 224,
+      "count": 226,
       "focus": "골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한..."
     },
     {
@@ -380,8 +379,8 @@
       "topics": [
         "credit"
       ],
-      "count": 87,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 11일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,287.05 (-2.85%) • S&P 500: 7,070.27 (-2.59%) • 나스닥: 23,428.82 (-2.64%) • 러셀 2000: 2,655.86 (-2.89%) • VIX:..."
+      "count": 88,
+      "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업 일정이 추가로 지연되지 않았다는 점을 확인할 수 있어 좋았습니다. 1. 고객 수요는 여전히 매우 강력..."
     },
     {
       "id": "semi",
@@ -389,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 650,
+      "count": 651,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드 키놈(AlphaFold Kinome)’ 공개. 인간을 포함한 6개 생물종에 대한 1억5,000만 건 이상의 예측..."
     },
     {
@@ -425,7 +424,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 95,
+      "count": 96,
       "focus": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트..."
     },
     {
@@ -434,7 +433,7 @@
       "topics": [
         "equity"
       ],
-      "count": 108,
+      "count": 105,
       "focus": "미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
     },
     {
@@ -452,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 252,
+      "count": 250,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -470,7 +469,7 @@
       "topics": [
         "japan"
       ],
-      "count": 59,
+      "count": 58,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 8일 > 오전 6시~오후 1시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 연방정부 셧다운이 발생할 경우 우크라이나, 일본, 한국에 대한 자금 지원이 중단될..."
     },
     {
@@ -497,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 797,
+      "count": 800,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 10일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. • 미국 상원은 정부 셧다운 방지를..."
     }
   ],
@@ -751,6 +750,26 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "bornlupin/21537",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21537",
+      "datetime": "2026-12-10T23:47:12.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "credit",
+        "macro",
+        "power",
+        "equity"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "META"
+      ],
+      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
+    },
+    {
       "id": "insidertracking/71450",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71450",
@@ -814,10 +833,7 @@
       "datetime": "2026-12-10T20:37:39.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "credit",
-        "macro",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -827,10 +843,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적..."
+      ]
     },
     {
       "id": "insidertracking/71428",
@@ -839,9 +856,7 @@
       "datetime": "2026-12-10T20:36:05.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -851,10 +866,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조..."
+      ]
     },
     {
       "id": "insidertracking/71427",
@@ -863,18 +879,16 @@
       "datetime": "2026-12-10T20:34:35.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전..."
+      ]
     },
     {
       "id": "HANAchina/73777",
@@ -1093,17 +1107,20 @@
       "datetime": "2026-12-09T13:12:30.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "semi",
+        "power",
+        "earnings",
+        "flows"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년...",
       "tickers": [
         "NVDA",
         "AVGO",
         "MU",
         "PLTR"
-      ]
+      ],
+      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년..."
     },
     {
       "id": "insidertracking/71319",
@@ -1680,30 +1697,101 @@
       "hasText": true,
       "summary": ">>(요약) BofA - Attention is all you have: 자산 가격 결정의 시대를 새롭게 이해하기 •BofA의 2027년 전망은 AI 혁명 이후 자산 가격 결정 구조가 변화하고 있다고 분석함....",
       "tickers": []
-    },
-    {
-      "id": "bornlupin/21334",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21334",
-      "datetime": "2026-11-29T04:44:03.000Z",
-      "localDateKst": "2026-11-29",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "BofA: 메모리 주식은 이미 사이클 바닥 밸류에이션, 2028년에도 다운턴 없다 1. 메모리 주식은 이미 사이클 저점 수준 -1990~2010년대 메모리 주식은 본격적인 다운턴 발생 2~3분기 전에...",
-      "lead": 1,
-      "tickers": [
-        "005930.KS",
-        "000660.KS"
-      ],
-      "relatedTickers": [
-        "AVGO"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/71471",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71471",
+      "datetime": "2026-12-10T23:53:20.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "market-note"
+      ],
+      "score": 59,
+      "hasText": true,
+      "tickers": [
+        "MSFT"
+      ],
+      "summary": "미국 정부는 12월 11일 보도를 통해 목요일 마이크로소프트 윈도우 소프트웨어에서 새롭게 발견된 심각한 보안 취약점에 대해 경고하고, 기업들에 즉각적인 보안 패치 적용을 촉구. 사이버 범죄자들이 이미 해당..."
+    },
+    {
+      "id": "bornlupin/21537",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21537",
+      "datetime": "2026-12-10T23:47:12.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "credit",
+        "macro",
+        "power",
+        "equity"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "META"
+      ],
+      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
+    },
+    {
+      "id": "bornlupin/21534",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21534",
+      "datetime": "2026-12-10T23:35:41.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 66,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 3,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "엔비디아 젠슨 황, 의회 증언 성명서 (12/10) 개인적 실책 및 보안 문제 인정 - 앨리스 황과의 불륜 및 개인 기기 관리 소홀에 대해 공식 사과 - 기기가 침해됐다는 증거는 확인하지 못했으나 보안 판단에..."
+    },
+    {
+      "id": "HANAchina/73794",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73794",
+      "datetime": "2026-12-10T23:30:25.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "market-note"
+      ],
+      "score": 59,
+      "hasText": true,
+      "tickers": [
+        "MSFT"
+      ],
+      "summary": ">>Microsoft, 긴급 보안 패치 이례적 배포…해커가 악용 중인 고위험 IIS 취약점 수정 •Microsoft가 매월 둘째 주 화요일에 정기 보안 패치를 배포하는 관행을 깨고, 실제 해킹에 악용되고 있는..."
+    },
+    {
+      "id": "HANAchina/73793",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73793",
+      "datetime": "2026-12-10T23:28:12.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "power"
+      ],
+      "score": 72,
+      "hasText": true,
+      "tickers": [
+        "CAT"
+      ],
+      "summary": ">>Caterpillar 7.8% 급락! Nscale 공사 중단으로 AI 인프라 투자 스토리 동요 •Caterpillar는 Monarch Compute Campus 프로젝트에 2GW 규모 발전기 주문을 발표한..."
+    },
     {
       "id": "HANAchina/73790",
       "channel": "HANAchina",
@@ -2155,10 +2243,8 @@
       "datetime": "2026-12-10T20:45:19.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "geo",
-        "power"
+        "geo"
       ],
-      "lead": 1,
       "score": 58,
       "hasText": true,
       "media": {
@@ -2167,8 +2253,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "이스라엘 의회(크네세트)가 목요일 가디 아이젠코트의 소수 연립정부를 승인하면서 전 이스라엘군 참모총장인 아이젠코트가 총리에 취임. 이에 따라 세 차례에 걸쳐 약 19년간 집권한 베냐민 네타냐후의 최장기 집권..."
+      "summary": "이스라엘 의회(크네세트)가 목요일 가디 아이젠코트의 소수 연립정부를 승인하면서 전 이스라엘군 참모총장인 아이젠코트가 총리에 취임. 이에 따라 세 차례에 걸쳐 약 19년간 집권한 베냐민 네타냐후의 최장기 집권...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71430",
@@ -2179,7 +2266,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2188,8 +2274,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "연방준비제도(Fed) 이사회가 방금 주식시장을 1,500포인트나 폭락시키고, 무려 2조 3,000억 달러를 날려버렸다. 그들의 금리 정책은 완전히 미쳤다! 금리를 내리면 1%p당 6,600억 달러를 절약하고,..."
+      "summary": "연방준비제도(Fed) 이사회가 방금 주식시장을 1,500포인트나 폭락시키고, 무려 2조 3,000억 달러를 날려버렸다. 그들의 금리 정책은 완전히 미쳤다! 금리를 내리면 1%p당 6,600억 달러를 절약하고,...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71429",
@@ -2198,10 +2285,7 @@
       "datetime": "2026-12-10T20:37:39.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "credit",
-        "macro",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -2211,10 +2295,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적..."
+      ]
     },
     {
       "id": "insidertracking/71428",
@@ -2223,9 +2308,7 @@
       "datetime": "2026-12-10T20:36:05.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -2235,10 +2318,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조..."
+      ]
     },
     {
       "id": "insidertracking/71427",
@@ -2247,18 +2331,16 @@
       "datetime": "2026-12-10T20:34:35.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전..."
+      ]
     },
     {
       "id": "HANAchina/73778",
@@ -2740,8 +2822,7 @@
       "datetime": "2026-12-10T07:19:07.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 60,
       "hasText": true,
@@ -2751,8 +2832,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체..."
+      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71393",
@@ -2786,12 +2868,12 @@
       "datetime": "2026-12-10T06:51:23.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International..."
+      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71391",
@@ -4012,15 +4094,16 @@
       "datetime": "2026-12-09T14:06:03.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "ai-policy",
+        "earnings"
       ],
       "score": 87,
       "hasText": true,
-      "summary": "오펜하이머(Oppenheimer), 앤트로픽 $ANT , 투자의견 Outperform, 목표주가 $150 투자자 미팅과 연간 수천만 달러 중반 규모를 지출하는 고객사와의 전문가 인터뷰를 진행한 결과,...",
       "tickers": [],
       "relatedTickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "오펜하이머(Oppenheimer), 앤트로픽 $ANT , 투자의견 Outperform, 목표주가 $150 투자자 미팅과 연간 수천만 달러 중반 규모를 지출하는 고객사와의 전문가 인터뷰를 진행한 결과,..."
     },
     {
       "id": "bornlupin/21509",
@@ -4029,7 +4112,9 @@
       "datetime": "2026-12-09T13:46:49.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "semi"
+        "semi",
+        "optical",
+        "power"
       ],
       "score": 65,
       "hasText": true,
@@ -4039,8 +4124,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "TrendForce, 2027년 10대 기술 트렌드 전망 AI가 주도하는 새로운 기술 산업의 변화 1. GPU와 ASIC의 경쟁 가속화 GPU와 맞춤형 AI 반도체(ASIC) 간 경쟁 심화 AI 반도체의...",
-      "tickers": []
+      "tickers": [],
+      "summary": "TrendForce, 2027년 10대 기술 트렌드 전망 AI가 주도하는 새로운 기술 산업의 변화 1. GPU와 ASIC의 경쟁 가속화 GPU와 맞춤형 AI 반도체(ASIC) 간 경쟁 심화 AI 반도체의..."
     },
     {
       "id": "HANAchina/73699",
@@ -4066,17 +4151,20 @@
       "datetime": "2026-12-09T13:12:30.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "semi",
+        "power",
+        "earnings",
+        "flows"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년...",
       "tickers": [
         "NVDA",
         "AVGO",
         "MU",
         "PLTR"
-      ]
+      ],
+      "summary": "UBS \"자사주 매입 급증, 2027년 중반까지 AI 인프라 주식 지지할 것\" UBS는 2028년 AI 투자 지출에 대한 우려로 기업들의 이익 전망치 하향 조정이 예상되지만, 자사주 매입 급증이 2027년..."
     },
     {
       "id": "HANAchina/73696",
@@ -4387,15 +4475,17 @@
       "datetime": "2026-12-09T08:03:37.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
+        "ai-policy",
+        "kr-market",
         "earnings"
       ],
       "score": 91,
       "hasText": true,
-      "summary": "세일포인트( $SAIL ) FY2027 3분기 어닝콜 (12/8) 1. 주요 실적 • 전체 ARR: 13억 달러(YoY +25%) • SaaS ARR: 9.16억 달러(+37%, 성장 가속) • 순신규...",
       "tickers": [
         "AMZN",
         "CRWD"
-      ]
+      ],
+      "summary": "세일포인트( $SAIL ) FY2027 3분기 어닝콜 (12/8) 1. 주요 실적 • 전체 ARR: 13억 달러(YoY +25%) • SaaS ARR: 9.16억 달러(+37%, 성장 가속) • 순신규..."
     },
     {
       "id": "HANAchina/73682",
@@ -4598,6 +4688,7 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -4606,9 +4697,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "도널드 트럼프 연방준비제도(Fed) 이사회 위원들에게 이러한 수치들은 미국이 감당할 수 있는 수준이 아닙니다. 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 허용하고 뒷받침하는 나라가 바로...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "도널드 트럼프 연방준비제도(Fed) 이사회 위원들에게 이러한 수치들은 미국이 감당할 수 있는 수준이 아닙니다. 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 허용하고 뒷받침하는 나라가 바로..."
     },
     {
       "id": "HANAchina/73660",
@@ -4917,14 +5007,14 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 58,
       "hasText": true,
-      "summary": "OpenAI, AI 기반 심각한 보안 취약점 공동 대응 확대 1. Codex·Daybreak, 마이크로소프트 심각한 취약점 발견 Searchlight Cyber 연구팀이 Codex와 OpenAI의...",
-      "lead": 1,
       "tickers": [
         "MSFT",
         "NET"
-      ]
+      ],
+      "summary": "OpenAI, AI 기반 심각한 보안 취약점 공동 대응 확대 1. Codex·Daybreak, 마이크로소프트 심각한 취약점 발견 Searchlight Cyber 연구팀이 Codex와 OpenAI의..."
     },
     {
       "id": "HANAchina/73639",
@@ -4952,8 +5042,8 @@
       ],
       "score": 60,
       "hasText": true,
-      "summary": "양자컴퓨터 보안 위협에 은행권도 비상…양자내성암호 도입 준비 전자서명·모바일OTP 등 기술 검증…내년 시범 적용 추진 전문가 \"암호체계 전환 서둘러야\"…금융권 공동 대응 필요 인공지능(AI)을 활용한 사이버...",
-      "tickers": []
+      "tickers": [],
+      "summary": "양자컴퓨터 보안 위협에 은행권도 비상…양자내성암호 도입 준비 전자서명·모바일OTP 등 기술 검증…내년 시범 적용 추진 전문가 \"암호체계 전환 서둘러야\"…금융권 공동 대응 필요 인공지능(AI)을 활용한 사이버..."
     },
     {
       "id": "bornlupin/21501",
@@ -4962,17 +5052,18 @@
       "datetime": "2026-12-08T23:48:39.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "power",
+        "ai-policy"
       ],
       "score": 79,
       "hasText": true,
-      "summary": "모건스탠리 \"기업 AI 도입 확대 지속…소프트웨어·사이버 보안 수혜\" 모건스탠리는 인공지능(AI) 투자에 대한 시장의 우려에도 기업들의 AI 도입이 지속적으로 확대될 것이라며 인프라 소프트웨어, 사이버보안,...",
       "tickers": [
         "MSFT",
         "GOOG",
         "AMZN",
         "PLTR"
-      ]
+      ],
+      "summary": "모건스탠리 \"기업 AI 도입 확대 지속…소프트웨어·사이버 보안 수혜\" 모건스탠리는 인공지능(AI) 투자에 대한 시장의 우려에도 기업들의 AI 도입이 지속적으로 확대될 것이라며 인프라 소프트웨어, 사이버보안,..."
     },
     {
       "id": "bornlupin/21500",
@@ -4981,12 +5072,12 @@
       "datetime": "2026-12-08T23:30:47.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "earnings"
       ],
       "score": 60,
       "hasText": true,
-      "summary": "씨티, 앱러빈(APP) 매수 의견, 목표주가 500달러 앱러빈의 아시아·태평양 및 미국 내 스토어 수 급증이 중국 소재 사기성 업체들에 의해 주도됐다는 컬퍼 리서치의 부정적인 보고서 발표 이후에도 매수...",
-      "tickers": []
+      "tickers": [],
+      "summary": "씨티, 앱러빈(APP) 매수 의견, 목표주가 500달러 앱러빈의 아시아·태평양 및 미국 내 스토어 수 급증이 중국 소재 사기성 업체들에 의해 주도됐다는 컬퍼 리서치의 부정적인 보고서 발표 이후에도 매수..."
     },
     {
       "id": "bornlupin/21499",
@@ -4995,7 +5086,7 @@
       "datetime": "2026-12-08T23:26:26.000Z",
       "localDateKst": "2026-12-09",
       "tags": [
-        "market-note"
+        "ai-policy"
       ],
       "score": 54,
       "hasText": true,
@@ -5005,10 +5096,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "브래드 스미스 마이크로소프트(MS) 부회장 겸 사장 AI를 더욱 강력하게 만들기 위한 경쟁은 전속력으로 진행되고 있지만 , AI의 안전성을 확보하는 우리의 역량은 그 속도를 따라가지 못하고 있습니다. 악의적인...",
       "tickers": [
         "MSFT"
-      ]
+      ],
+      "summary": "브래드 스미스 마이크로소프트(MS) 부회장 겸 사장 AI를 더욱 강력하게 만들기 위한 경쟁은 전속력으로 진행되고 있지만 , AI의 안전성을 확보하는 우리의 역량은 그 속도를 따라가지 못하고 있습니다. 악의적인..."
     },
     {
       "id": "HANAchina/73635",
@@ -5043,10 +5134,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "사티아 나델라 마이크로소프트 CEO 스케일링 법칙(Scaling Laws)에 따라 최첨단 AI 모델은 계속 발전하고 있으며, 암호학 및 사이버보안과 같은 분야에서 기존에는 없었던 새로운 능력이 나타나고...",
       "tickers": [
         "MSFT"
-      ]
+      ],
+      "summary": "사티아 나델라 마이크로소프트 CEO 스케일링 법칙(Scaling Laws)에 따라 최첨단 AI 모델은 계속 발전하고 있으며, 암호학 및 사이버보안과 같은 분야에서 기존에는 없었던 새로운 능력이 나타나고..."
     },
     {
       "id": "HANAchina/73633",
@@ -6618,37 +6709,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73562",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73562",
-      "datetime": "2026-12-08T00:35:38.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "market-note"
-      ],
-      "score": 99,
-      "hasText": true,
-      "summary": ">>중신증권 : 중국 기술주 반등 기회 포착…국산 공급망과 피지컬 AI 주목 •중신증권(CITIC)은 12월 기술주 투자전략에서 2026년 6월 이후 이어진 큰 폭의 조정으로 비관적 심리가 집중적으로 해소,...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73560",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73560",
-      "datetime": "2026-12-08T00:27:19.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "semi"
-      ],
-      "score": 76,
-      "hasText": true,
-      "summary": ">>NVIDIA 법무총괄 Tim Teter 증언록 공개, 젠슨 황 발언과 배치…Megaspeed 공급 중단 당시 즉각 보고 (대만경제일보) •법무총괄 팀 테터가 지난주 미국 의회 비공개 증언에서 2025년...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "insidertracking/71189",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71189",
@@ -7030,28 +7090,6 @@
       "tickers": [
         "NVDA",
         "MSFT"
-      ]
-    },
-    {
-      "id": "insidertracking/71156",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71156",
-      "datetime": "2026-12-07T21:05:05.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 8일 트럼프·연방정부 셧다운 · 트럼프, 민주당이 연방정부 셧다운을 강행하면 해외 주둔 미군을 이동시킬 것이라고 경고 · 트럼프,...",
-      "tickers": [
-        "NVDA"
       ]
     },
     {
@@ -8346,40 +8384,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "bornlupin/21370",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21370",
-      "datetime": "2026-12-01T13:18:34.000Z",
-      "localDateKst": "2026-12-01",
-      "tags": [
-        "market-note"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": "증안펀드 가동 요건 윤곽?…증권금융 \"사실과 달라\" 증권금융은 \"기사 내용은 사실과 다르다\"며 \"시장에 미치는 영향을 고려해 보도에 신중을 기해주기 바란다\"고 전했다. 증안펀드 세부 운용 전략이 알려질 경우...",
-      "tickers": []
-    },
-    {
-      "id": "bornlupin/21369",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21369",
-      "datetime": "2026-12-01T12:57:12.000Z",
-      "localDateKst": "2026-12-01",
-      "tags": [
-        "semi"
-      ],
-      "score": 76,
-      "hasText": true,
-      "summary": "블룸버그) 메모리주 조정에 다시 열린 시장 주도주 매수 기회 메모리 및 스토리지 기업들은 올해 시장에서 가장 뜨거운 종목들로 한 해를 시작했습니다. 그러나 하반기 들어 대규모 매도세에 이은 조정 후 , 일부...",
-      "lead": 1,
-      "tickers": [
-        "MU",
-        "SNDK",
-        "WDC",
-        "STX"
-      ]
     }
   ],
   "current24hItems": [
@@ -8803,10 +8807,8 @@
       "datetime": "2026-12-10T20:45:19.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "geo",
-        "power"
+        "geo"
       ],
-      "lead": 1,
       "score": 58,
       "hasText": true,
       "media": {
@@ -8815,8 +8817,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "이스라엘 의회(크네세트)가 목요일 가디 아이젠코트의 소수 연립정부를 승인하면서 전 이스라엘군 참모총장인 아이젠코트가 총리에 취임. 이에 따라 세 차례에 걸쳐 약 19년간 집권한 베냐민 네타냐후의 최장기 집권..."
+      "summary": "이스라엘 의회(크네세트)가 목요일 가디 아이젠코트의 소수 연립정부를 승인하면서 전 이스라엘군 참모총장인 아이젠코트가 총리에 취임. 이에 따라 세 차례에 걸쳐 약 19년간 집권한 베냐민 네타냐후의 최장기 집권...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71430",
@@ -8827,7 +8830,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -8836,8 +8838,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "연방준비제도(Fed) 이사회가 방금 주식시장을 1,500포인트나 폭락시키고, 무려 2조 3,000억 달러를 날려버렸다. 그들의 금리 정책은 완전히 미쳤다! 금리를 내리면 1%p당 6,600억 달러를 절약하고,..."
+      "summary": "연방준비제도(Fed) 이사회가 방금 주식시장을 1,500포인트나 폭락시키고, 무려 2조 3,000억 달러를 날려버렸다. 그들의 금리 정책은 완전히 미쳤다! 금리를 내리면 1%p당 6,600억 달러를 절약하고,...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71429",
@@ -8846,10 +8849,7 @@
       "datetime": "2026-12-10T20:37:39.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "credit",
-        "macro",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -8859,10 +8859,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적..."
+      ]
     },
     {
       "id": "insidertracking/71428",
@@ -8871,9 +8872,7 @@
       "datetime": "2026-12-10T20:36:05.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
@@ -8883,10 +8882,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 11일 트럼프·연준 및 금리 정책 · 트럼프, 연준의 금리 결정에 실망했다고 발언 · 인플레이션이 예상보다 양호했으며 금리는 더 낮아야 한다고 강조..."
+      ]
     },
     {
       "id": "insidertracking/71427",
@@ -8895,18 +8895,16 @@
       "datetime": "2026-12-10T20:34:35.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전..."
+      ]
     },
     {
       "id": "HANAchina/73778",
@@ -9368,8 +9366,7 @@
       "datetime": "2026-12-10T07:19:07.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 60,
       "hasText": true,
@@ -9379,8 +9376,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체..."
+      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71393",
@@ -9414,12 +9412,12 @@
       "datetime": "2026-12-10T06:51:23.000Z",
       "localDateKst": "2026-12-10",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International..."
+      "summary": ">>7월안에서 FY27 NDAA 양원 최종 협의안까지: MATCH 법안의 변경 사항과 중국 내 웨이퍼 제조업체 및 장비업체에 미치는 영향 (해통국제증권) •Haitong International...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71391",
@@ -11834,6 +11832,58 @@
       "posts": [
         "insidertracking/71461"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MSFT|statement|-|2026-12-11",
+      "ticker": "MSFT",
+      "event": "statement",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-11",
+      "at": "2026-12-10T23:53:20.000Z",
+      "post": "insidertracking/71471"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|CAT|capital|-|2026-12-11",
+      "ticker": "CAT",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-11",
+      "at": "2026-12-10T23:28:12.000Z",
+      "post": "HANAchina/73793"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|CAT|deal|-|2026-12-11",
+      "ticker": "CAT",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-11",
+      "at": "2026-12-10T23:28:12.000Z",
+      "post": "HANAchina/73793"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MSFT|statement|AAPL|2026-12-11",
+      "ticker": "MSFT",
+      "event": "statement",
+      "counterparty": "AAPL",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-11",
+      "at": "2026-12-10T23:30:25.000Z",
+      "post": "HANAchina/73794"
     },
     {
       "kind": "event",
@@ -14269,75 +14319,6 @@
       "post": "HANAchina/73457",
       "posts": [
         "HANAchina/73457"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|Congress|2026-12-05",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": "Congress",
-      "topic": "hearing",
-      "unconfirmed": true,
-      "date": "2026-12-05",
-      "at": "2026-12-04T23:05:12.000Z",
-      "post": "insidertracking/71018",
-      "posts": [
-        "insidertracking/71018",
-        "insidertracking/71010",
-        "insidertracking/70972"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|-|2026-12-05",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-05",
-      "at": "2026-12-04T22:15:28.000Z",
-      "post": "insidertracking/71018",
-      "posts": [
-        "insidertracking/71018",
-        "insidertracking/71005",
-        "bornlupin/21431",
-        "HANAchina/73409",
-        "HANAchina/73371"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|statement|hearing|2026-12-05",
-      "ticker": "NVDA",
-      "event": "statement",
-      "counterparty": null,
-      "topic": "hearing",
-      "unconfirmed": false,
-      "date": "2026-12-05",
-      "at": "2026-12-04T23:37:39.000Z",
-      "post": "insidertracking/70994"
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@OpenAI|product|-|2026-12-05",
-      "ticker": null,
-      "entity": "@OpenAI",
-      "event": "product",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-05",
-      "at": "2026-12-04T23:56:25.000Z",
-      "post": "insidertracking/70997",
-      "posts": [
-        "insidertracking/70997",
-        "HANAchina/73410"
       ]
     }
   ]
