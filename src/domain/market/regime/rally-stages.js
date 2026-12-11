@@ -18,6 +18,7 @@ import { openSessionDatesBetween } from '../session/market-calendar.js';
 import { rallyAttemptRead, RALLY_INDEX_LABEL } from './rally-attempt.js';
 import { shortDate as md } from '../../content/date-labels.js';
 import { digitsApart } from '../../shared/claim.js';
+import { FOLLOW_THROUGH_WORDS } from '../../content/rebound-words.js';
 
 // 2032423231362314290 (Quant Decoded, 2026-03-13; reread C-macro.jsonl): every number below is the article's.
 export const RALLY_STAGE_RULES = Object.freeze({
@@ -138,6 +139,10 @@ export function rallyStages(history = [], { through = null, rally = undefined } 
   const b200 = buildCloseSeries(rows, 'breadth200', { through: basis }).at(-1) || null;
   const thrust = thrustOf(rows, basis, read.lowDate);
   const confirmed = read.phase === 'confirmed';
+  // The follow-through's gain given back (rally-attempt.js `eroded`): the method fails a follow-through only on a close
+  // under the rally's low (RALLY_COUNT_RULE), so the ladder keeps 확인 상승일 and carries the giveback on the stage's own
+  // name, the one the head sentence and the stage bar both read (rallyStageName).
+  const eroded = confirmed && !!read.eroded;
   const conditions = [
     rules.sma?.state ? rules.sma.state === 'in' : null,
     rules.vol?.state ? rules.vol.state === 'in' : null,
@@ -147,7 +152,7 @@ export function rallyStages(history = [], { through = null, rally = undefined } 
   const stages = [
     stage('decline', true, `${RALLY_INDEX_LABEL} 저점 ${md(read.lowDate)}${read.lowClose != null ? `(종가 ${fmt(read.lowClose, 2)})` : ''}`),
     stage('attempt', read.day >= 1, read.day >= 1 ? `저점 뒤 ${read.day}일째` : '새 저점, 다음 거래일부터 셈'),
-    stage('confirmed', confirmed, confirmed && read.ftdDate ? `${md(read.ftdDate)} 확인 상승일` : '아직 없음'),
+    stage('confirmed', confirmed, confirmed && read.ftdDate ? `${md(read.ftdDate)} 확인 상승일${eroded ? ` · ${FOLLOW_THROUGH_WORDS.eroded}(${md(read.erodedOn)} 종가가 신호 전날 종가 아래)` : ''}` : '아직 없음'),
     stage('thrust', thrust ? !!thrust.best && thrust.best.value > R.thrustRatio : null,
       thrust ? `${R.thrustSessions}거래일 상승 ÷ 하락 종목 ${thrust.now.value.toFixed(2)}(${md(thrust.now.date)})${thrust.best && thrust.best.date !== thrust.now.date ? `, 저점 뒤 최고 ${thrust.best.value.toFixed(2)}(${md(thrust.best.date)})` : ''} · 기준 ${R.thrustRatio}:1 초과` : '',
       '상승·하락 종목 수와 판정 종목 수 10거래일'),
@@ -159,5 +164,30 @@ export function rallyStages(history = [], { through = null, rally = undefined } 
   ];
   let at = null;
   for (const row of stages) { if (row.met === true) at = row.id; else break; }
-  return Object.freeze({ asOf: basis, stages: Object.freeze(stages), at, rules, b200 });
+  return Object.freeze({ asOf: basis, stages: Object.freeze(stages), at, eroded, rules, b200 });
+}
+
+/** The ladder's current stage as the face names it: "확인 상승일", or "확인 상승일(상승분 반납)" once its gain is given back. */
+export function rallyStageName(ladder) {
+  if (!ladder?.at) return '';
+  return `${RALLY_STAGE_NAMES[ladder.at]}${ladder.eroded ? `(${FOLLOW_THROUGH_WORDS.eroded})` : ''}`;
+}
+
+/**
+ * The 시장 상태 head's stage sentence, the session's ladder `now` against the session before's `then`: a stage that held
+ * with its gain given back is not "그대로" (12/10: "반등 단계는 확인 상승일(3/6) 그대로입니다. 확인 상승일 뒤 오른 폭은
+ * 모두 내줬습니다."); it is said as the stage kept by the rule with the giveback beside it. '' without a stage.
+ */
+export function rallyStageChangeSaid(now, then = null) {
+  if (!now?.at) return '';
+  const pos = (ladder) => ladder.stages.findIndex((row) => row.id === ladder.at) + 1;
+  const k = pos(now), n = now.stages.length, name = RALLY_STAGE_NAMES[now.at];
+  const keep = '저점 종가 아래로 마감하기 전까지 단계는 유지됩니다.';
+  if (now.eroded) {
+    const fresh = !then?.eroded || then.at !== now.at;
+    return `반등 단계는 ${name}(${n}단계 중 ${k}단계)이지만 ${now.at === 'confirmed' ? '그' : `${RALLY_STAGE_NAMES.confirmed}`} 뒤 오른 폭을 ${fresh ? '이번에' : '이미'} 모두 내줬습니다. ${keep}`;
+  }
+  if (!then?.at) return `반등 단계는 ${name}(${n}단계 중 ${k}단계)입니다.`;
+  const b = pos(then);
+  return k === b ? `반등 단계는 ${name}(${n}단계 중 ${k}단계) 그대로입니다.` : `반등 단계는 ${RALLY_STAGE_NAMES[then.at]}에서 ${name}(${n}단계 중 ${k}단계)로 ${k > b ? '올라섰습니다' : '내려왔습니다'}.`;
 }

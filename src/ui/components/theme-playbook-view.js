@@ -82,6 +82,7 @@ import { themeCriteria, memberRoles, roleExamples, themeScenarioSplit, criteriaC
 import { CONSENSUS_KEY, requestConsensusEstimates } from '../../data/consensus-estimates.js';
 import { EARNINGS_CALENDAR, MACRO_HISTORY, SCENARIO_STATE } from '../../data/artifact-registry.js';
 import { shortDate as shortMd } from '../../domain/content/date-labels.js';
+import { themeMonthWindow } from '../../domain/themes/theme-read.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const pct = (value) => (value == null ? '—' : `${signedText(value, 1)}%`);
@@ -654,7 +655,11 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   // The column names, once above the rows.
   const listHead = el(doc, 'div', null, 'tp-pick-head');
   listHead.setAttribute('aria-hidden', 'true');
+  // The month by its dates (theme-read.js themeMonthWindow): 요약's rotation table beside it names its 20 sessions by theirs,
+  // and the two windows are a session apart (12/4: opposite signs with no dates on either).
+  const monthWindow = themeMonthWindow(playbook.asOfByMarket?.[market], market).replace(/ 한 달$/, '');
   listHead.append(el(doc, 'span', '테마'), el(doc, 'span', '단계'), el(doc, 'span', '1개월'));
+  if (/~/.test(monthWindow)) listHead.append(el(doc, 'small', `1개월 = ${monthWindow}`, 'tp-pick-window'));
   const list = pickList(doc, {
     items, picked, label: `${mkt({ market })} 테마 ${items.length}개, 단계 순`, key: 'theme',
     classes: { wrap: 'xr-map tp-picker', list: 'xr-picks', pick: 'xr-pick tp-theme-pick', detail: 'xr-pick-detail' },
@@ -670,7 +675,7 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   list.dataset.market = market;
   const buildTable = () => { // Built when the fold first opens
   const table = el(doc, 'table', null, 'tp-table');
-  const cols =['테마', '단계 흐름', '1개월 수익률 추이', '1주', '1개월', '긴 추세', '50일선 위', '시나리오 영향', '기준 충족'];
+  const cols =['테마', '단계 흐름', '1개월 수익률 추이', '1주', /~/.test(monthWindow) ? `1개월(${monthWindow})` : '1개월', '긴 추세', '50일선 위', '시나리오 영향', '기준 충족'];
   const head = el(doc, 'thead'), headRow = el(doc, 'tr');
   cols.slice(0, -1).forEach((label) => headRow.append(el(doc, 'th', label)));
   const criteriaHead = el(doc, 'th');

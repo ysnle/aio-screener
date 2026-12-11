@@ -85,3 +85,14 @@ export function isPriorAnnualPeriod(current, prior) {
   // year must never become a one-year growth observation.
   return Number.isFinite(days) && days >= 300 && days <= 400;
 }
+
+/**
+ * Revenue CAGR between two annual rows: { years, cagr (fraction) }. Fiscal years are whole periods, so the exponent is
+ * the rounded span — the same "N년" the sentence prints; a 52/53-week calendar (4.98 years) must not move the rate.
+ * The one formula for the 재무 pace line and the reverse-DCF anchor (they printed 67.2% and 66.9% on one tab).
+ */
+export function annualRevenueCagr(first, last) {
+  const years = Math.round((Date.parse(last?.periodEnd || '') - Date.parse(first?.periodEnd || '')) / (365.25 * 86400000));
+  const from = Number(first?.revenue), to = Number(last?.revenue);
+  return { years: Number.isFinite(years) ? years : 0, cagr: years >= 1 && from > 0 && to > 0 ? (to / from) ** (1 / years) - 1 : null };
+}

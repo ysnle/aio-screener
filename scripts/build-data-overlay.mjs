@@ -13,7 +13,7 @@
 //   node build-data-overlay.mjs --code-sha <sha> [--data-sha <sha>] [--root <dir>] [--report <file>]
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 // v60.46: the paths a producer writes are PRODUCER_WRITTEN_PATHS in scripts/lib/data-publish-sets.mjs (the same list
@@ -27,28 +27,9 @@ export async function producerWrittenPaths(root, dataSha) {
   return PRODUCER_WRITTEN_PATHS;
 }
 
-const VERSION = /^v\d+\.\d+$/;
-
-/**
- * Rewrites the app/cache revision stamps a producer copied from the newer code to the overlay code's version.
- * The operations-status producer no longer writes appRevision; the rewrite stays for artifacts written before that and
- * never adds the field to one that lacks it.
- */
-export function restampOverlayRevision(file, document, version) {
-  if (!VERSION.test(version)) throw new Error(`invalid overlay code version ${version}`);
-  const next = structuredClone(document);
-  if (typeof next.appRevision === 'string' && VERSION.test(next.appRevision)) next.appRevision = version;
-  if (file === 'public-data/operations-status.json' && next.planes?.browser && VERSION.test(next.planes.browser.revision || '')) {
-    next.planes.browser.revision = version;
-  }
-  return next;
-}
-
-// Producers write public-data/ only, so operations-status.json is the one overlay file that carries a code
-// revision stamp; public-config.json and the architecture manifests come from the code commit with their own version.
-export const RESTAMP_FILES = Object.freeze([
-  'public-data/operations-status.json'
-]);
+// The overlay rewrites no file of the refresh commit. Producers write public-data/ only and carry no code revision
+// (operations-status.json dropped appRevision in F3 stage 1 and planes.browser.revision in stage 2, which nothing read);
+// public-config.json and the architecture manifests come from the code commit with their own version.
 
 function git(root, args, { allowFail = false } = {}) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -83,24 +64,13 @@ async function main() {
   const present = generatedPaths.filter((path) => files.some((file) => file === path || file.startsWith(`${path}/`)));
   if (present.length) git(root, ['checkout', dataSha, '--', ...present]);
   const version = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8')).version;
-  const restamped = [];
-  for (const file of RESTAMP_FILES) {
-    const path = join(root, file);
-    if (!existsSync(path)) continue;
-    const before = JSON.parse(readFileSync(path, 'utf8'));
-    const after = restampOverlayRevision(file, before, version);
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
-      writeFileSync(path, `${JSON.stringify(after, null, 2)}\n`);
-      restamped.push(file);
-    }
-  }
-  const report = { schemaVersion: 'aio-data-overlay.v1', codeSha, dataSha, codeRevision: version, generatedPaths, restamped, builtAt: new Date().toISOString() };
+  const report = { schemaVersion: 'aio-data-overlay.v1', codeSha, dataSha, codeRevision: version, generatedPaths, builtAt: new Date().toISOString() };
   const reportPath = value('--report');
   if (reportPath) {
     mkdirSync(dirname(resolve(reportPath)), { recursive: true });
     writeFileSync(resolve(reportPath), `${JSON.stringify(report, null, 2)}\n`);
   }
-  console.log(`[data-overlay] code=${codeSha.slice(0, 12)} (${version}) + data=${dataSha.slice(0, 12)}; restamped ${restamped.length} revision file(s)`);
+  console.log(`[data-overlay] code=${codeSha.slice(0, 12)} (${version}) + data=${dataSha.slice(0, 12)}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('build-data-overlay.mjs')) {

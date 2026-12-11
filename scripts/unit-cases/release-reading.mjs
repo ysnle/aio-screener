@@ -22,6 +22,13 @@ export default async function run({ load, fail }) {
   ok(/엇갈린/.test(nfp.read) && !/경기 침체 경계/.test(nfp.read), `release: the read reconciles the components: ${nfp.read}`);
   ok(nfp.reaction?.tnxBp === -6 && /10년 금리 -0\.06%p/.test(nfp.reaction.text) && /약한 일자리 쪽/.test(nfp.reactionSaid), `release: the release-day 10-year from the ledger: ${nfp.reaction?.text}`);
   ok(nfp.clause.length <= 20, `release: the bridge clause fits 20 characters: ${nfp.clause}`);
+  // v61.00 (12/10 매크로 › 발표): the head was "…'조금 높음'입니다: …%)." — no sentence ending, no why. It is a short sentence,
+  // the figures as the next, then how the release-day market took it; flat rates beside a 1%+ stock move say the move's
+  // reason lies outside the release.
+  ok(/^11월 고용보고서는 엇갈렸습니다\. 일자리 .*였습니다\. /.test(nfp.head) && /였습니다\. 발표일 채권은 약한 일자리 쪽으로 반응해 금리가 내렸습니다\.$/.test(nfp.head), `v61.00 release head: a sentence, then the reaction: ${nfp.head}`);
+  const flatDay = { ...day, facts: day.facts.map((fact) => (fact.asset === 'tnx' ? { ...fact, change: -1 } : fact.asset === 'spx' ? { ...fact, change: -2.91 } : fact)) };
+  const flat = R.releaseReading('us-nfp', { macroHistory: mh, day: flatDay, schedules, nowMs: sat });
+  ok(/S&P 500 하락의 이유를 이 발표에서 찾기는 어렵습니다\.$/.test(flat?.head), `v61.00 release head: flat rates on a -2.9% day put the reason outside the release: ${flat?.head}`);
   const agree = R.releaseReading('us-nfp', { macroHistory: { series: { ...mh.series, unemployment: { observations: [['2026-09-01', 4.0], ['2026-10-01', 4.1], ['2026-11-01', 4.3]] } } }, day: { facts: [] }, schedules, nowMs: sat });
   ok(agree.kind === 'weak', `release: weak payrolls with a rising rate is 둔화 확인 (${agree.kind})`);
 

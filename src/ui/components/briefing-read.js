@@ -29,6 +29,9 @@ import { briefingScheduleInput } from '../../data/selectors/briefing-schedule-in
 import { SCHEDULED_EVENTS, dayOnlyOf } from '../../domain/briefing/scheduled-events.js';
 import { watchedPhase, earningsOutcome, eventOutcome, releaseOutcome, outcomeLine } from '../../domain/briefing/watched-outcome.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
+import { koreaQuoteChip } from './daily-loop.js';
+import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenarios.js';
+import { koreaAssetMove } from '../../domain/briefing/korea-asset-basis.js';
 
 /**
  * The schedule's passed rows with their outcome (watched-outcome.js): a report's result or awaiting line, a release's
@@ -300,7 +303,11 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
 
   // 3. Drivers — one line and a link to 매크로 (bars here repeated the price rows of 오늘 and 매크로); the
   // per-asset numbers are the raw table. The axis readings left with the bars: 시장 상태 and 매크로 own them.
-  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...(read.moves || []), ...liveMoves(root?.[MARKET_DAY.key], nowMs)]);
+  // The KOSPI on 오늘's 한국장 basis (daily-loop.js koreaQuoteChip, korea-asset-basis.js): the intraday value while a later
+  // Korean session runs and agrees with the close, else the close with its date once that session has opened.
+  const krChip = koreaQuoteChip({ live: root?._liveData?.['^KS11'] || null, closes: buildKoreaIndexSeries(root?._aioHistory || [], 'kospi', { nowMs }) });
+  const assetMoves = (read.moves || []).map((row) => (row.label === '코스피' ? koreaAssetMove(row, krChip, nowMs) : row));
+  renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...assetMoves, ...liveMoves(root?.[MARKET_DAY.key], nowMs)]);
   const drivers = doc.getElementById('briefing-driver-rows');
   const observedOn = Object.fromEntries((read.facts || []).map((fact) => {
     const alignment = fact.observedAt ? alignInput(fact.observedAt, read.asOf) : null;
@@ -370,7 +377,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   page.dataset.aioBriefingRenderer = 'native-read';
   // The report's figures load with their own chunk (the opening read and the chart), so the news screen does not carry them.
   const rerender = () => { if (page.classList?.contains('active')) renderBriefingRead({ documentRef: doc, root, store }); };
-  import('./briefing-report.js').then(({ renderBriefingReport }) => renderBriefingReport({ documentRef: doc, root, interpretation, read, schedule, nowMs, rerender })).catch(() => {});
+  import('./briefing-report.js').then(({ renderBriefingReport }) => renderBriefingReport({ documentRef: doc, root, store, interpretation, read, schedule, nowMs, rerender })).catch(() => {});
   if (typeof root._aioRenderMarketAnalysisSinks === 'function') {
     try { root._aioRenderMarketAnalysisSinks(); } catch (_) {}
   }

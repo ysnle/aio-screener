@@ -155,6 +155,18 @@ export function releaseDayReaction({ day = null, history = [], date } = {}) {
 }
 
 // What the bond market did with the print, direction only: a weak print with the 10-year down is the print's side.
+/**
+ * The release head's why: how the release day's market took it. Rates that barely moved beside a stock move of 1% or more
+ * say the move's reason lies outside this release; a rate move says the release was taken that way. '' without a reaction.
+ */
+function headWhy(reaction, reactionSaid) {
+  if (!reaction || !reactionSaid) return '';
+  if (Math.abs(reaction.tnxBp) < RATE_DAY_MOVE_BP && Number.isFinite(reaction.spxPct) && Math.abs(reaction.spxPct) >= 1) {
+    return ` 발표일 채권 금리가 거의 그대로여서, 그날 S&P 500 ${reaction.spxPct < 0 ? '하락' : '상승'}의 이유를 이 발표에서 찾기는 어렵습니다.`;
+  }
+  return ` 발표일 ${reactionSaid}.`;
+}
+
 function reactionRead(kind, reaction, payrollWeak) {
   if (!reaction) return '';
   const moved = Math.abs(reaction.tnxBp) >= RATE_DAY_MOVE_BP;
@@ -208,7 +220,9 @@ export function releaseReading(id, { macroHistory = null, day = null, history = 
   return {
     ...base, state: 'in', period: comps.period, components: list, kind, kindWord, band, figures, read, reaction, reactionSaid,
     // The 발표 view's head and the card's first line.
-    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}: ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}.`,
+    // A short sentence (the head rank's 45 characters), the figures as the next, then why the release-day market moved or did not with it (12/10 CPI:
+    // "'조금 높음'입니다: …%)." was no sentence and carried no why beside S&P 500 -2.91%).
+    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}. ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}였습니다.${headWhy(reaction, reactionSaid)}`,
     // The chapter's so-what clause (매크로 요약 고용 row): the components read together, no figure.
     summary: kind === 'mixed' && payrollWeak ? `${month} 고용은 일자리 ${payroll.actual < 0 ? '감소' : '부진'}와 실업률 하락으로 엇갈렸습니다`
       : kind === 'mixed' ? `${month} 고용은 일자리는 버텼지만 실업률이 올라 엇갈렸습니다`

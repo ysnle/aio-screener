@@ -78,6 +78,10 @@ export default async function run({ load, fail }) {
     // A streaming preview re-renders the whole text: the same input gives the same markup every time.
     const sample = '엔비디아(NVDA)는 시장 상태 화면의 판정과 함께 본다.';
     if (render(sample) !== render(sample)) fail('v60.79 rendering an answer twice gives the same links (streaming re-renders)');
+    // One escape for src/ui (src/ui/html.js escapeHtml): the answer text escapes quotes like every other renderer.
+    const { escapeHtml } = await load('src/ui/html.js');
+    const quoted = render('A & B "인용" it\'s <b>');
+    if (!quoted.includes(escapeHtml('A & B "인용" it\'s <b>'))) fail(`v61 the answer markdown escapes with the shared escapeHtml (quotes and ampersands): ${quoted}`);
   } finally {
     for (const key of Object.keys(ROOT)) { if (saved[key] === undefined) delete globalThis[key]; else globalThis[key] = saved[key]; }
   }
@@ -92,4 +96,15 @@ export default async function run({ load, fail }) {
   if (Object.values(kit.usedEvidence([{ name: 'macro', ok: false }])).some(Boolean)) fail('v60.79 a failed tool call earns no badge');
   const row = sourceBadge({}, 'home', kit.usedEvidence([{ name: 'macro', ok: true }, { name: 'reference', ok: true }]));
   if (row.split('사용한 근거').length !== 2 || row.split('매크로 지표').length !== 2 || row.split('리서치 자료').length !== 2) fail(`v60.79 a macro-only answer names its basis in the row: ${row}`);
+
+  // One escaper and one external-link rule: these renderers keep no private copy of src/ui/html.js escapeHtml or
+  // src/ui/knowledge/safe-external-link.js safeExternalHref.
+  const { readFileSync } = await import('node:fs');
+  const ROOT_DIR = new URL('../../', import.meta.url);
+  for (const file of ['src/ui/chat/answer-links.js', 'src/ui/chat/answer-markdown.js', 'src/ui/panels/portfolio-declarations.js']) {
+    const text = readFileSync(new URL(file, ROOT_DIR), 'utf8');
+    if (/replace\(\/&\/g, ?'&amp;'\)\s*\.replace\(\/[<"]\/g/.test(text) || !/from '\.\.\/html\.js'/.test(text)) fail(`v61 ${file} escapes through the shared escapeHtml, not its own copy`);
+  }
+  const { safeUrl } = await load('src/ui/components/move-news.js');
+  if (safeUrl('http://example.com/a') !== '' || safeUrl('https://u:p@example.com/') !== '' || safeUrl('https://example.com/a') !== 'https://example.com/a') fail(`v61 move-news links follow the shared https-only rule: ${safeUrl('http://example.com/a')}`);
 }

@@ -52,6 +52,18 @@ export default async function run({ load, fail }) {
   ok(ladder.stages.find((row) => row.id === 'thrust').known === false, 'v60.72 the thrust stage waits on its advancers/decliners series');
   const lines = rallyStageFactLines(ladder);
   ok(lines[0].startsWith('반등 단계') && !lines.some((line) => /매수|매도/.test(line)), 'v60.72 the AI line names the stage and gives no order');
+
+  // 12/10: the 11/30 follow-through's gain given back (rally-attempt.js `eroded`). The method fails it only under the low,
+  // so the stage stays 확인 상승일, but the head sentence and the stage bar both carry the giveback; never "그대로".
+  const { rallyStageName, rallyStageChangeSaid } = await load('src/domain/market/regime/rally-stages.js');
+  const ftd = { phase: 'confirmed', day: 8, lowDate: '2027-06-18', lowClose: 20000, ftdDate: '2027-06-24', since: 4 };
+  const held = rallyStages(episode, { rally: ftd });
+  const gave = rallyStages(episode, { rally: { ...ftd, eroded: true, erodedOn: '2027-06-30' } });
+  ok(held.at === 'confirmed' && gave.at === 'confirmed' && gave.eroded === true && held.eroded === false, `v61.00 a giveback keeps the stage the rule names: ${gave.at}/${gave.eroded}`);
+  ok(rallyStageName(gave) === '확인 상승일(상승분 반납)' && rallyStageName(held) === '확인 상승일', `v61.00 the stage bar names the giveback: ${rallyStageName(gave)}`);
+  const said = rallyStageChangeSaid(gave, held);
+  ok(!/그대로/.test(said) && said.includes('확인 상승일(6단계 중 3단계)') && /모두 내줬습니다/.test(said) && /저점 종가 아래로 마감하기 전까지/.test(said), `v61.00 a stage whose gain was given back is not 그대로: ${said}`);
+  ok(rallyStageChangeSaid(held, held) === '반등 단계는 확인 상승일(6단계 중 3단계) 그대로입니다.' && gave.stages[2].value.includes('상승분 반납'), 'v61.00 a held stage keeps its words; the stage value carries the giveback');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

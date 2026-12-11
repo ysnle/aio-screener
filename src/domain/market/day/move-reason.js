@@ -19,6 +19,7 @@ import { moveVerb } from '../session/move-size.js';
 import { marketOfSymbol } from '../session/session-time.js';
 import { sectorLabel } from '../../screener/sector-label.js';
 import { withAndParticle } from '../../content/korean-particle.js';
+import { directionOf } from '../../shared/number.js';
 import { causeOf, topicAgainst } from './cause-topics.js';
 import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS } from './company-event-words.js';
 
@@ -78,14 +79,30 @@ export function groupReason(day, group, { session = day?.sessions?.us, change = 
 }
 
 /**
+ * Whether the whole US market moved the way `change` points on `session`: the S&P 500 split (indexSplit) went that way
+ * with at least RULES.leadership.broadSectorCount of its sectors printing the same side (market-flow.js '업종 전반 하락').
+ * 12/10: 11 of 11 sectors down after the Fed's hike — a chip's group move that day was the market's, not a chip story.
+ */
+export function marketWide(day, change, session = day?.sessions?.us) {
+  const split = day?.indexSplit;
+  if (!split || split.date !== session || !Number.isFinite(change) || change === 0 || !Number.isFinite(split.total) || Math.sign(split.total) !== Math.sign(change)) return false;
+  const way = change > 0 ? 'up' : 'down';
+  const same = (Array.isArray(split.sectors) ? split.sectors : []).filter((row) => directionOf(row?.change, 1) === way).length;
+  return same >= RULES.leadership.broadSectorCount;
+}
+
+/**
  * Why a ledger price fact (an index, a rate, bitcoin) moved, as a sentence: its stamped or linked cause ("암호화폐 보안 우려
  * 보도에 내렸습니다."), the cause 브리핑's 왜 row gives the same fact. '' without one or with one against the move.
  */
 export function factReasonSaid(day, fact) {
   if (!fact || !Number.isFinite(fact.change) || fact.change === 0) return '';
   const cause = causeOf(day, fact);
-  if (!cause?.word || topicAgainst(cause.topic, fact.change)) return '';
-  return `${cause.word} 보도에 ${fact.change < 0 ? '내렸' : '올랐'}습니다.`;
+  if (!cause?.word || topicAgainst(cause.topic, fact.change, fact.asset)) return '';
+  const way = fact.change < 0 ? '내렸' : '올랐';
+  // A Korean index carrying the US session's cause (facts.js inheritCauses `follows`) is said as following that session.
+  if (fact.cause?.follows?.market === 'us') return `${cause.word} 보도로 ${fact.change < 0 ? '하락' : '상승'}한 미국장을 따라 ${way}습니다.`;
+  return `${cause.word} 보도에 ${way}습니다.`;
 }
 
 /**
@@ -158,8 +175,16 @@ export function moveReason(day, sym, { session = day?.sessions?.us, change = nul
   if (group) {
     const distinct = own && (!groupCause || !own.topic || own.topic !== groupCause.topic) && Math.abs(delta) >= Math.abs(group.change);
     if (distinct) return { kind: 'own', word: own.word, cause: ownTopic, group, items: [], also: labels(items), attributed };
-    const word = groupCause ? `${groupCause.word} 보도에 ${group.label} 동반 ${group.verb}` : `뚜렷한 개별 소식 없이 ${group.label} 동반 ${group.verb}`;
-    return { kind: 'group', word, cause: groupCause, group, items: [], also: labels(items), attributed: null };
+    // What the group move is said under (`lead`), never "뚜렷한 개별 소식 없이" over a fitting event of the stock's own
+    // (12/10 NVDA -5.5% had a congressional probe and two financings) nor on a session the whole market moved together
+    // (marketWide). The fitting event is named first, a side-matching one before a neutral one.
+    const fit = fits.find((item) => item.side) || fits[0] || null;
+    const wide = marketOfSymbol(key) !== 'KR' && marketWide(day, delta, session);
+    const causes = [fit ? `${fit.label} 소식` : '', !groupCause && wide ? `시장 전반 ${delta < 0 ? '하락' : '상승'}` : ''].filter(Boolean);
+    const lead = groupCause ? `${groupCause.word} 보도에` : causes.length ? `${causes.join('과 ')}에` : '뚜렷한 개별 소식 없이';
+    const word = `${lead} ${group.label} 동반 ${group.verb}`;
+    const rest = fit ? items.filter((item) => item !== fit) : items;
+    return { kind: 'group', word, lead, market: wide, cause: groupCause, group, items: fit ? [fit] : [], also: labels(rest), attributed: null };
   }
   if (own) return { kind: 'own', word: own.word, cause: ownTopic, group: null, items: [], also: labels(items), attributed };
   // A neutral event (financing, a statement) or one of this side is the session's reason when nothing larger moved.
@@ -181,7 +206,8 @@ export function reasonClause(reason, way) {
     // With the group, more or less than it (RULES.sessionRead.partGapPp): "반도체 종목들보다 더 내렸습니다".
     const name = reason.group.fact.kind === 'price' ? reason.group.label : `${reason.group.label} 종목들`;
     const how = reason.group.relation === 'more' ? `${name}보다 더 ${way}` : reason.group.relation === 'less' ? `${name}보다 덜 ${way}` : `${withAndParticle(name)} 함께 ${way}`;
-    return reason.cause ? `${reason.cause.word} 보도에 ${how}습니다.` : `뚜렷한 개별 소식 없이 ${how}습니다.`;
+    const lead = reason.lead || (reason.cause ? `${reason.cause.word} 보도에` : '뚜렷한 개별 소식 없이');
+    return `${lead} ${how}습니다.`;
   }
   if (reason.kind === 'own') return `${reason.word}에 ${way}습니다.`;
   return `${reason.word} 소식에 ${way}습니다.`;

@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { closeAll, freePort, startLocalServer } from './lib/browser-gate.mjs';
-import { compactHistoryRows, readHistoryRows, HISTORY_SCHEMA_V2 } from '../src/domain/market/indices/history-rows.js';
+import { compactHistoryRows, readHistoryRows, HISTORY_SCHEMA_V2, HISTORY_SCHEMA_V3 } from '../src/domain/market/indices/history-rows.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -21,7 +21,8 @@ const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${de
 
 const stored = JSON.parse(readFileSync(join(root, 'public-data/history.json'), 'utf8'));
 const rows = readHistoryRows(stored);
-const v2Body = JSON.stringify(compactHistoryRows(rows));
+const v2Body = JSON.stringify(compactHistoryRows(rows, { schema: HISTORY_SCHEMA_V2 }));
+const v3Body = JSON.stringify(compactHistoryRows(rows, { schema: HISTORY_SCHEMA_V3 })); // v61.01: the page reads the profile-table shape before producers write it
 const v1Body = JSON.stringify(rows);
 check('v59.70 the working tree history has rows to serve', rows.length > 100, String(rows.length));
 check('v59.70 the served v2 body is history.v2', JSON.parse(v2Body).schemaVersion === HISTORY_SCHEMA_V2);
@@ -70,6 +71,7 @@ try {
   browser = await chromium.launch();
   const v2 = await load('v2', v2Body);
   const v1 = await load('v1', v1Body);
+  const v3 = await load('v3', v3Body);
   const withheld = await load('v2 without expander', v2Body, { withholdExpander: true });
   const lastRow = rows[rows.length - 1];
 
@@ -82,6 +84,8 @@ try {
   for (const field of SERIES) {
     check(`v59.70 the ${field} series reads the same from v1 and v2`, isDeepStrictEqual(v2.series[field], v1.series[field]), `${v2.series[field]?.length} vs ${v1.series[field]?.length}`);
   }
+  check('v61.01 history.v3 loads: state ready, every day, the same last-row fieldMeta', v3.served >= 1 && v3.state === 'ready' && v3.meta?.days === rows.length && isDeepStrictEqual(v3.lastFieldMeta, lastRow?.fieldMeta ?? null), `${v3.state} ${v3.meta?.days}`);
+  for (const field of SERIES) check(`v61.01 the ${field} series reads the same from v1 and v3`, isDeepStrictEqual(v3.series[field], v1.series[field]));
   check('v59.70 at least one series has points (the comparison is not empty against empty)', SERIES.some((field) => Array.isArray(v1.series[field]) && v1.series[field].length > 1));
   check('v59.70 with the expander withheld the v2 load is refused, not read as rows', withheld.state === 'failed', withheld.state);
 } finally {

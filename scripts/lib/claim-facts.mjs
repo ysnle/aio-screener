@@ -8,7 +8,7 @@ import { priceFamilyOf } from '../../src/domain/briefing/day-account.js';
 import { readNumber, median } from '../../src/domain/shared/number.js';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
-import { isQuarterGap } from '../../src/domain/fundamental/period.js';
+import { annualRevenueCagr, isQuarterGap } from '../../src/domain/fundamental/period.js';
 
 const DAY_MS = 86400000;
 const BP_FIELDS = new Set(['tnx']);
@@ -245,10 +245,10 @@ export function filerFacts(symbol, { annual = '', quarters = '', summary = null,
         // The filing's own year-over-year revenue change, computed on exact amounts the strings no longer carry.
         ...(prior && known(summary.revGrowth) != null ? { changes: { revenue: { against: `FY:${prior.end}`, value: summary.revGrowth } } } : {}) } : {}) };
     // Every span of fiscal years ending here: its length in whole years and its revenue growth rate per year.
+    // The rate is the screens' own formula (period.js annualRevenueCagr: whole fiscal years as the exponent).
     for (const start of years.slice(0, i)) {
-      const span = DAYS(year.end, start.end) / 365.25;
-      periods[`SPAN:${start.end}~${year.end}`] = { spanYears: Math.round(span),
-        revenueCagr: start.revenue > 0 && year.revenue > 0 ? ((year.revenue / start.revenue) ** (1 / span) - 1) * 100 : null };
+      const pace = annualRevenueCagr({ periodEnd: start.end, revenue: start.revenue }, { periodEnd: year.end, revenue: year.revenue });
+      periods[`SPAN:${start.end}~${year.end}`] = { spanYears: pace.years, revenueCagr: pace.cagr == null ? null : pace.cagr * 100 };
     }
   });
   // The share count across the fiscal years that report revenue, each year-over-year step that looks like a stock split (a

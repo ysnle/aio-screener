@@ -5,6 +5,7 @@ import { moveHeadlineRows } from '../../domain/briefing/news-picks.js';
 import { signedText } from '../../domain/shared/number.js';
 import { aliasesOf, companyMoveHeadline, headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 import { el } from './dom.js';
+import { safeExternalHref } from '../knowledge/safe-external-link.js';
 
 export { symbolNames };
 
@@ -24,15 +25,9 @@ const kstStamp = (ms) => {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
 
-/** An http(s) link without credentials, else ''. */
-export function safeUrl(value) {
-  try {
-    const url = new URL(String(value || ''));
-    return /^https?:$/i.test(url.protocol) && !url.username && !url.password ? url.href : '';
-  } catch (_) {
-    return '';
-  }
-}
+/** The shared external-link rule (https only, no credentials; safeExternalHref), '' when refused — a plain-http
+ * headline shows as text, not a link. Kept as this name for the mover callers that import it from here. */
+export const safeUrl = (value) => safeExternalHref(typeof value === 'string' ? value : String(value ?? '')) || '';
 
 /**
  * One list of mover rows; `showMissing` keeps a mover without a report about its move (reportAboutMove), followed by

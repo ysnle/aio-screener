@@ -8,7 +8,7 @@ import { ARTIFACT_FRESHNESS, freshnessLedgerPath, freshnessState } from '../src/
 import { dispatchAlertVerdict } from '../worker/data-plane.js';
 import { aiUsage } from './build-operations-weekly-review.mjs';
 import { aiBudgetFinding } from './lib/operations-weekly-review.mjs';
-import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
+import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal, aiRequestRejections, aiReadingOutage, workflowCadence, CADENCE_EVENTS, WATCHDOG_THRESHOLDS, operationalSummary, dataSourceWarnings, deadNewsFeeds } from './lib/operational-health.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -182,6 +182,12 @@ async function observeOnce() {
       const outage = aiReadingOutage(data);
       check('pages-ai-reading-outage (v60.90)', !outage.analysisOut, outage.analysisOut ? `no fresh verified market reading for ${Math.round(outage.analysisMs / 3600000)} h: ${outage.reason}` : 'the market reading was verified within 12 h');
       if (outage.screens.length) result.warnings.push(`screen readings blocked for 24 h or more: ${outage.screens.join(', ')}`);
+      // A refused request body is a code defect, not an outage of the page: it goes to the upkeep issue (held row).
+      const rejected = aiRequestRejections(data, await fetchJson(`${pagesBase}/public-data/event-briefs.json`).catch(() => null));
+      if (rejected.length) {
+        result.warnings.push(`AI request refused as invalid: ${rejected.join('; ')}`);
+        if (process.env.AIO_QA_HELD_CHECKS_FILE) appendFileSync(process.env.AIO_QA_HELD_CHECKS_FILE, `${JSON.stringify({ id: 'ai-request-rejected', cause: rejected.join('; ').slice(0, 400) })}\n`);
+      }
       result.warnings.push(...dataSourceWarnings(data));
       const deadFeeds = deadNewsFeeds(data);
       check('pages-news-feeds-alive (v58.29)', deadFeeds.length === 0, deadFeeds.length ? `no usable item for 72h+: ${deadFeeds.join(', ')}` : 'every news feed produced a current item within 72h', dataPlaneSeverity);
@@ -191,7 +197,15 @@ async function observeOnce() {
       const day = dayEntry?.status === 'fulfilled' ? dayEntry.value.body : null;
       const completeness = publishedCompleteness({ day, macroCalendar: calendarEntry?.status === 'fulfilled' ? calendarEntry.value.body : null, data });
       result.completeness = completeness.counts;
-      check('pages-published-completeness (v60.91)', completeness.failures.length === 0, completeness.failures.length ? completeness.failures.join('; ') : `${completeness.counts.causedMoves}/${completeness.counts.rankedMoves} ranked moves carry a cause; every ledger asset has a price fact`, dataPlaneSeverity);
+      // A move without a cause is a gap in the day's content, not a stopped site: it goes to the held-check list (the
+      // run's annotations and summary) and the warnings, and only a missing or stale ledger turns the watchdog red.
+      const contentGaps = completeness.content || [];
+      const structural = completeness.failures.filter((line) => !contentGaps.includes(line));
+      if (contentGaps.length) {
+        result.warnings.push(...contentGaps.map((line) => `content gap: ${line}`));
+        if (process.env.AIO_QA_HELD_CHECKS_FILE) appendFileSync(process.env.AIO_QA_HELD_CHECKS_FILE, `${JSON.stringify({ id: 'published-completeness', cause: contentGaps.join('; ').slice(0, 400) })}\n`);
+      }
+      check('pages-published-completeness (v60.91)', structural.length === 0, structural.length ? structural.join('; ') : `${completeness.counts.causedMoves}/${completeness.counts.rankedMoves} ranked moves carry a cause; every ledger asset has a price fact`, dataPlaneSeverity);
       result.warnings.push(...completeness.warnings);
     }
   } else {
@@ -276,8 +290,8 @@ async function observeOnce() {
         const selfObservation = mode === 'watchdog' && id === 'watchdog';
         // Release mode: only the attested CI run stays an error. A previous cancelled/failed Pages run must
         // not fail a successful deploy; pages-exact-expected-sha and provenance checks stay errors below.
-        // Every other watched workflow owns its own failure issue (operations-alert.yml: reopen, recovery, escalation
-        // threshold). As errors here they made the watchdog repeat those failures: 322 of 349 red watchdog runs in 8 days
+        // Every other watched workflow owns its own failure issue (operations-alert.yml, scripts/operations-alert/reconcile.mjs:
+        // one issue per failure episode, closed on recovery and never reopened; the next failure opens a new issue). As errors here they made the watchdog repeat those failures: 322 of 349 red watchdog runs in 8 days
         // (10-23~31). The watchdog still names them, and stays red for what only it sees: the live site, deploy and Workers.
         const ownedElsewhere = mode === 'watchdog' && id !== 'watchdog';
         const severity = (mode === 'release' && id !== 'ci') || selfObservation || ownedElsewhere ? 'warning' : 'error';

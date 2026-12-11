@@ -3,7 +3,7 @@
 // one year's raw numbers. Inputs: the SEC FY series in the runtime summary (fiscalHistory) and the
 // screener row for price context (returns, P/E). A missing year or field drops its sentence.
 import { withObjectParticle } from '../content/korean-particle.js';
-import { finiteFact, isPriorAnnualPeriod, annualFilingStatus, fiscalYearLabel } from './period.js';
+import { finiteFact, isPriorAnnualPeriod, annualFilingStatus, fiscalYearLabel, annualRevenueCagr } from './period.js';
 import { signedText, usdKoreanText } from '../shared/number.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
@@ -116,8 +116,8 @@ export function buildFiscalRead({ symbol, fundamentals = null, row = null, quart
   const marginClaim = latest?.margin == null ? null : filed('margin', [fig(latest.margin, 'share', 'margin', '순이익률', fyNow, { digits: 1 })]);
   if (history.length >= 2) {
     const first = history[0];
-    const years = (Date.parse(latest.periodEnd) - Date.parse(first.periodEnd)) / (365.25 * 86400000);
-    const cagr = years > 0 && first.revenue > 0 && latest.revenue > 0 ? ((latest.revenue / first.revenue) ** (1 / years) - 1) * 100 : null;
+    const { years, cagr: rate } = annualRevenueCagr(first, latest);
+    const cagr = rate == null ? null : rate * 100;
     let streak = 0;
     for (let i = history.length - 1; i > 0 && isPriorAnnualPeriod(history[i], history[i - 1]) && history[i].revenue > history[i - 1].revenue; i--) streak += 1;
     const whole = periodId('SPAN', latest.periodEnd, first.periodEnd);

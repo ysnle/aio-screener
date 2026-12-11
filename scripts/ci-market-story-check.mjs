@@ -1128,12 +1128,15 @@ await runSections('market-story', [
     charts: (state) => ({ readings: [{ field: 'ndx', asOf: D, trend: { above: 'up', near: 'near50', pullback: 'pullback', under: 'down' }[state], s50: -1.2, s200: 3.4 }] })
   };
   const { SCREEN_TIE_QUIET, SCREEN_TIE_LEADS } = await import('../src/domain/content/screen-tie-words.js');
+  // A quiet session has no side, so no `narrow-` state (QA-QUIET-DAY-HEADS-01).
   const keysOf = (screen) => [...new Set([...Object.values(SCREEN_TIE_SHAPES[screen]), ...(SCREEN_TIE_QUIET[screen] ? [SCREEN_TIE_QUIET[screen]] : []), ...(SCREEN_TIE_LEADS[screen] || [])])]
-    .flatMap((shapeClass) => SCREEN_TIE_STATES[screen].map((state) => `${shapeClass}:${state}`));
+    .flatMap((shapeClass) => SCREEN_TIE_STATES[screen].filter((state) => shapeClass !== SCREEN_TIE_QUIET[screen] || !state.startsWith('narrow-')).map((state) => `${shapeClass}:${state}`));
   // v60.85 (DESIGN §4 금리 탭): the 10-year's day fact of the market-day ledger; z 2.3 led on 12/1 (+13bp), z 0.5 did not on 12/2.
   const tnxDay = (change, z, date = D) => ({ facts: [{ id: `price:tnx:${date}`, kind: 'price', asset: 'tnx', date, change, z }] });
   // The extra classes each screen reaches beside the shapes: a quiet session (no shape) and a reader's own lead.
-  const EXTRA = { fxbond: [['flat', () => openingOf(-0.6, 0.4), {}], ['day', () => openingOf(-0.6, 0.4), { day: tnxDay(13, 2.3) }]] };
+  // v61.00 QA-QUIET-DAY-HEADS-01: every screen keeps its own read on a quiet session ('flat').
+  const quiet = [['flat', () => openingOf(-0.6, 0.4), {}]];
+  const EXTRA = { breadth: quiet, sentiment: quiet, macro: quiet, themes: quiet, korea: quiet, charts: quiet, fxbond: [...quiet, ['day', () => openingOf(-0.6, 0.4), { day: tnxDay(13, 2.3) }]] };
   check('v60.56 screen-tie: the session shape is the session read\'s, and a quiet or half-read session has none', () => {
     for (const shape of SHAPES) assert.equal(sessionShapeOf(openingOf(...MOVES[shape])), shape, `v60.56 screen-tie: ${shape}`);
     assert.equal(sessionShapeOf(openingOf(-0.6, 0.4)), null, 'v60.56 screen-tie: a Nasdaq-100 move under 1% has no shape');
@@ -1150,7 +1153,7 @@ await runSections('market-story', [
         assert.equal(tie.key, `${SCREEN_TIE_SHAPES[screen][shape]}:${state}`, `v60.56 screen-tie: ${screen} ${shape} ${state}`);
         reached.add(tie.key);
       }
-      for (const [cls, open, more] of EXTRA[screen] || []) for (const state of SCREEN_TIE_STATES[screen]) {
+      for (const [cls, open, more] of EXTRA[screen] || []) for (const state of SCREEN_TIE_STATES[screen].filter((name) => cls !== 'flat' || !name.startsWith('narrow-'))) {
         const tie = screenTieOf(screen, { opening: open(), ...INPUTS[screen](state), ...more });
         assert.equal(tie?.key, `${cls}:${state}`, `v60.85 screen-tie: ${screen} ${cls} ${state}`);
         assert.deepEqual(unclaimedFigures(tie.said), [], `v60.85 screen-tie: ${screen} ${cls} ${state} figures are claims`);
@@ -1170,7 +1173,7 @@ await runSections('market-story', [
     // The head is the conclusion (HEAD_MAX_CHARS); the close and the 20-session change are the sentence after it.
     assert.match(usual.said.text, /^10년 금리가 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다\. \d+\/\d+까지 20거래일 [+-]\d+bp로 부담이 이어집니다\.$/, 'v60.86 screen-tie fxbond 12/2: the quiet read names its close, not the level the curve prints');
     assert.equal(screenTieOf('fxbond', { opening: openingOf(-0.6, 0.4), ...burden, day: tnxDay(13, 2.3, SESSIONS.at(-2)) }).key, 'flat:burden', 'v60.85 screen-tie fxbond: a day fact of another session does not lead');
-    assert.equal(screenTieOf('breadth', { opening: openingOf(-0.6, 0.4), ...INPUTS.breadth('neutral') }), null, 'v60.85 screen-tie: only 금리와 환율 keeps a sentence on a quiet session');
+    assert.equal(screenTieOf('breadth', { opening: openingOf(-0.6, 0.4), ...INPUTS.breadth('neutral') })?.key, 'flat:neutral', 'v61.00 QA-QUIET-DAY-HEADS-01: 시장 폭 keeps its head on a quiet session');
   });
   check('v60.56 screen-tie: every figure is a claim, no sentence passes 70 characters, and no ending repeats more than twice in a screen', () => {
     for (const screen of SCREEN_TIE_IDS) {
@@ -1198,7 +1201,6 @@ await runSections('market-story', [
     const none = (screen, input, label) => assert.equal(screenTieOf(screen, input), null, `v60.56 screen-tie: ${screen} ${label}`);
     for (const screen of SCREEN_TIE_IDS) {
       // v60.85: 금리와 환율 keeps its own read on a quiet session (SCREEN_TIE_QUIET), checked above.
-      if (!SCREEN_TIE_QUIET[screen]) none(screen, { opening: openingOf(0.4, 0.2), ...INPUTS[screen](SCREEN_TIE_STATES[screen][0]) }, 'quiet session');
       none(screen, { opening: { available: false }, ...INPUTS[screen](SCREEN_TIE_STATES[screen][0]) }, 'no opening');
       none(screen, { opening: down }, 'no state input');
     }
@@ -1221,9 +1223,9 @@ await runSections('market-story', [
     // v60.85 (screen rebuild): 테마 › 요약 opens on its own rotation block (where the money went), not the tie's line; 한국
     // paints only its US-to-KOSPI link lines and links to 오늘 for the session's index sentence.
     assert.doesNotMatch(themesPage, /renderStoryTie\(/, 'v60.85 테마 and 한국 paint their own blocks, not the story tie');
-    // v60.86: the first line is the view's head and drops its label ("미국장과 한국장 — …").
-    assert.match(themesPage, /koreaSessionLink\([^\n]*\.lines[^\n]*openingLine\(documentRef, i \? line : \{ \.\.\.line, label: '' \}\)/, 'v60.85 korea-link: 한국 paints its link lines');
-    assert.match(themesPage, /'미국장은 오늘에서 →'/, 'v60.85 korea-link: the US index sentence is a link to 오늘');
+    // v61.00: 한국 no longer repeats 시장 상태 › 한국's session pair (the face-words run found both views printing it); its
+    // head is the same US session from the theme list's seat (korea-theme-tie.js), behaviour-checked in
+    // scripts/unit-cases/themes-face-words.mjs.
     assert.match(readFileSync(resolve(root, 'src/ui/pages/charts.js'), 'utf8'), /renderStoryTie\(\{ documentRef, root, screen: 'charts', context: \{ readings \} \}\)/, 'v60.56 screen-tie: 기술적 분석 passes its drawn cards');
     assert.match(readFileSync(resolve(root, 'src/ui/styles/v2-market.css'), 'utf8'), /\.story-tie \.opening-line\[data-part="tie"\] \{ font-size: 14px; font-weight: 600;/, 'v60.56 screen-tie: primary 14px weight 600');
   });

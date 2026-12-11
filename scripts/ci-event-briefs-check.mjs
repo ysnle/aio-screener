@@ -854,7 +854,10 @@ check('v59.56 cash-flow lane in the reading: the group line always, an issuer li
         // A searched request names today's date and the facts to look up; no forced tool call (it cannot combine with thinking).
         ok(/^오늘은 \d{4}-\d{2}-\d{2}\(KST\)이다\. /.test(body.system) && !body.tool_choice, `${purpose}: date and facts in the system prompt`);
       }
-      ok(body.output_config.format?.type === 'json_schema' && body.output_config.format.schema?.additionalProperties === false, `${purpose}: JSON schema format`);
+      // v61.00: a searched body carries no output format (citations and a JSON-schema format are refused together); its schema is in the system line.
+      const searched = (body.tools || []).some((tool) => tool.type === 'web_search_20250305');
+      ok(searched ? body.output_config.format === undefined && body.system.includes('JSON 객체 하나만') && body.system.includes('"additionalProperties":false')
+        : body.output_config.format?.type === 'json_schema' && body.output_config.format.schema?.additionalProperties === false, `${purpose}: JSON schema ${searched ? 'in the system line' : 'format'}`);
       let admitted = null;
       try { admitted = prepareAiBudget(body, { AI_MAX_OUTPUT_TOKENS: '16000', AI_WEB_SEARCH_ENABLED: 'true' }); } catch (error) { admitted = error.message; }
       ok(typeof admitted === 'object', `${purpose}: the Worker admits the body (${admitted})`);

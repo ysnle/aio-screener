@@ -20,7 +20,12 @@ const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
 // Each pair is also a 2×2 map — x and y run 0..1 (left→right, bottom→top), the four cells name what that
 // combination means, and the dot is where the latest closes sit. cells are [bottom-left, bottom-right, top-left, top-right].
-const quad = (x, y, xAxis, yAxis, cells) => ({ x: unit(x), y: unit(y), xAxis, yAxis, cells });
+// `cell` (index into cells, or null) is the cell the pair's sentence reads, decided by the same cut-offs as the sentence;
+// an axis whose value sits inside the sentence's neutral band puts the dot on the middle line (12/10: the won +0.7% in
+// 5 sessions drew the dot in '원화 약세 동반 하락' while the sentence said "원화는 차분해").
+const quad = (x, y, xAxis, yAxis, cells, cell) => ({ x: unit(x), y: unit(y), xAxis, yAxis, cells, ...(cell === undefined ? {} : { cell }) });
+/** A dot coordinate on one axis: the middle line inside the neutral band (low, high), else 0.5 + value / scale. */
+const banded = (value, low, high, scale) => (value > low && value < high ? 0.5 : 0.5 + value / scale);
 const bp = (value) => signedText(value, 0, 'bp');
 const WINDOW = 20;
 
@@ -138,7 +143,11 @@ function ratesAndCredit(history, macroHistory) {
   // The last session against the window, when it went the other way by a visible amount (one-day line: rate-direction.js).
   const dayBp = (end.value - tnx.at(-2).value) * 100;
   if (Math.abs(yieldBp) >= 10 && Math.abs(dayBp) >= 3 && Math.sign(dayBp) !== Math.sign(yieldBp)) read += ` 마지막 거래일(${md(end.date)}) 하루는 ${bp(dayBp)}로 반대였습니다.`;
-  const map = quad(0.5 + yieldBp / 80, 0.5 + spreadBp / 80, ['금리 하락', '금리 상승'], ['스프레드 축소', '스프레드 확대'], ['완화', '경기·물가', '성장 걱정', '긴축 부담']);
+  // The dot on the sentence's own lines: the 10-year inside ±10bp is the middle; a spread under the widening line reads
+  // 차분 (never the 확대 half). The cell is the sentence's; none when only one leg moved.
+  const yieldSide = yieldBp <= -10 ? -1 : yieldBp >= 10 ? 1 : 0;
+  const cell = yieldSide === 0 ? null : (widening ? 2 : 0) + (yieldSide > 0 ? 1 : 0);
+  const map = quad(banded(yieldBp, -10, 10, 80), widening ? 0.5 + spreadBp / 80 : Math.min(0.5, 0.5 + spreadBp / 80), ['금리 하락', '금리 상승'], ['스프레드 축소', '스프레드 확대'], ['완화', '경기·물가', '성장 걱정', '긴축 부담'], cell);
   // The face reads rate moves in %p (face-terms.js); the text keeps bp for the raw table and the AI.
   return { id: 'rates-credit', title: '금리와 신용', axes: ['rates', 'credit'], asOf: end.date || null, text: `${numbers} ${read}`, face: faceUnits(read), map };
 }
@@ -157,16 +166,20 @@ function koreaAndWon(history) {
   // A day as large as a week (11/3: -3.6% inside a flat week) is read on the day; otherwise on the week.
   const k1 = change(kospi, 1); const w1 = change(krw, 1);
   const daily = Number.isFinite(k1) && Number.isFinite(w1) && Math.abs(k1) >= 2.5;
-  const [k, w, kDown, wWeak, label] = daily ? [k1, w1, -2.5, 0.5, '하루'] : [k5, w5, -3, 1, '5거래일'];
+  // The cut-offs test the printed one-decimal moves: 12/10 printed "원/달러 +1.0%" (+0.996) beside "원화는 차분해".
+  const printed = (value) => Math.round(value * 10) / 10;
+  const [k, w, kDown, wWeak, label] = daily ? [printed(k1), printed(w1), -2.5, 0.5, '하루'] : [printed(k5), printed(w5), -3, 1, '5거래일'];
   const on = later ? `${md(anchor)} ` : '';
   const numbers = daily ? `${on}코스피 하루 ${pct(k1)}, 원/달러 ${pct(w1)}(5거래일 ${pct(k5)}, ${pct(w5)}).` : `${on}${label} 동안 코스피 ${pct(k5)}, 원/달러 ${pct(w5)}.`;
-  let read;
-  if (k <= kDown && w >= wWeak) read = '원화 약세와 주가 하락이 함께 나온, 환율이 같이 밀린 하락입니다.';
-  else if (k <= kDown) read = '원화는 차분해, 환율보다 업종(반도체 등) 요인이 큰 하락입니다.';
-  else if (k >= -kDown && w <= -wWeak) read = '원화 강세와 함께 오른 상승입니다.';
-  else if (w5 >= 1.5) read = '주가보다 원화 약세가 먼저 움직이고 있어, 환율이 다음 부담이 될 수 있습니다.';
+  let read, cell = null;
+  if (k <= kDown && w >= wWeak) { read = '원화 약세와 주가 하락이 함께 나온, 환율이 같이 밀린 하락입니다.'; cell = 2; }
+  else if (k <= kDown) { read = '원화는 차분해, 환율보다 업종(반도체 등) 요인이 큰 하락입니다.'; cell = 0; }
+  else if (k >= -kDown && w <= -wWeak) { read = '원화 강세와 함께 오른 상승입니다.'; cell = 1; }
+  else if (w5 >= 1.5) { read = '주가보다 원화 약세가 먼저 움직이고 있어, 환율이 다음 부담이 될 수 있습니다.'; cell = k >= -kDown ? 3 : null; }
   else read = '주가와 환율 모두 큰 쏠림은 없습니다.';
-  const map = quad(0.5 + k / (daily ? 8 : 10), 0.5 + w / (daily ? 2 : 4), ['코스피 하락', '코스피 상승'], ['원화 강세', '원화 약세'], ['업종 요인 하락', '원화 강세 속 상승', '원화 약세 동반 하락', '환율 부담 속 상승']);
+  // The dot on the sentence's lines (kDown, wWeak): a move inside them sits on the middle line, and the won's "차분" half
+  // is never the 약세 half.
+  const map = quad(banded(k, kDown, -kDown, daily ? 8 : 10), banded(w, -wWeak, wWeak, daily ? 2 : 4), ['코스피 하락', '코스피 상승'], ['원화 강세', '원화 약세'], ['업종 요인 하락', '원화 강세 속 상승', '원화 약세 동반 하락', '환율 부담 속 상승'], cell);
   const laterMove = later ? change(kospiAll, 1) : null;
   const after = later && Number.isFinite(laterMove) ? ` ${md(later.date)} 코스피는 하루 ${pct(laterMove)}였고, 같은 날 원/달러 종가는 아직 없어 둘을 묶어 읽지 않습니다.` : '';
   // The face is one sentence over the pair's own date (three figures at most); a later KOSPI session without the won's

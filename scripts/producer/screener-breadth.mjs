@@ -325,6 +325,6 @@ export async function updateScreenerBreadthHistory(rows, nowMs = Date.now(), dis
   }
   history.sort((a, b) => String(a?.date || '').localeCompare(String(b?.date || '')));
   if (history.length > 420) history = history.slice(-420);
-  await atomicWriteFile(HIST, JSON.stringify(compactHistoryRows(normalizeHistoryRows(keepCheckTimes(asRead, history))))); // history.v2
+  await atomicWriteFile(HIST, JSON.stringify(compactHistoryRows(normalizeHistoryRows(keepCheckTimes(asRead, history))))); // HISTORY_WRITE_SCHEMA (history-rows.js)
   return { updated: true, rows: rows.length, totalHistoryRows: history.length, distributionRows, rallyRows };
 }

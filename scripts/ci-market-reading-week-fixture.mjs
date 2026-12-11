@@ -174,6 +174,34 @@ await section('D9 published form', async () => {
     salvaged.ok && !/이는\s?입니다|이는입니다/.test(salvaged.text) && salvaged.removed.some((row) => row.issues.includes('published-text-malformed')), JSON.stringify(salvaged).slice(0, 400));
 });
 
+// Live audit 2026-12-06 and the 12/11 reading: a %p of another window compared with the session's % moves, a market-wide
+// claim the session's advancers contradict, and a prompt placeholder ("M/D") in the face. The 11/9 completed closes here:
+// S&P 500 +2.35%, SOXX +7.49%.
+await section('period mix, breadth, placeholder', async () => {
+  const { data, snapshot, history } = fx.outage;
+  const context = '진단: 쏠림 되돌림 — 나스닥 100이 고점 대비로 동일가중보다 12.3%p 더 내렸습니다.';
+  const issuesOf = (text, rows = history) => va.validateMarketAnalysisText(text, data, snapshot, { history: rows, context }).issues;
+  const mix = {
+    live: issuesOf('11/9 반도체(SOXX)는 종가 +7.49%, S&P 500은 종가 +2.35% 올라 반도체가 S&P 500보다 12.3%p 더 올랐습니다.'),
+    sameDay: issuesOf('11/9 반도체(SOXX)는 종가 +7.49%, S&P 500은 종가 +2.35% 올라 반도체가 S&P 500보다 5.1%p 더 올랐습니다.'),
+    labelled: issuesOf('11/9 반도체(SOXX)는 종가 +7.49% 올랐습니다. 고점 대비로는 나스닥 100이 동일가중보다 12.3%p 더 내렸습니다.')
+  };
+  check('v60.99 a %p the context prints for another window (a from-the-high gap) compared with the session\'s close moves is blocked; the session\'s own gap (7.49 − 2.35 = 5.1%p) and a labelled gap pass',
+    mix.live.includes('period-mix') && !mix.sameDay.includes('period-mix') &&!mix.labelled.includes('period-mix'), JSON.stringify(mix));
+  const last = history.find((row) => row.date === '2026-11-09'); // the S&P 500 close the reading is about (the 11/10 row carries the same close)
+  const withAdvancers = (share) => history.map((row) => (row === last ? { ...row, advanceRatio: share } : row));
+  const rose = '11/9 반등은 시장 전체로 번져 S&P 500이 종가 +2.35% 올랐습니다.';
+  check('v60.99 the history row carries the session\'s advancers share to the breadth check', va.sessionAdvancers(withAdvancers(0.3), last.date) === 0.3, JSON.stringify({ last: last?.date }));
+  const breadth = { against: issuesOf(rose, withAdvancers(0.3)), agrees: issuesOf(rose, withAdvancers(0.8)), noData: issuesOf(rose),
+    thin: va.validateMarketAnalysisText(rose, data, snapshot, { history: withAdvancers(0.6), context }) };
+  check('v60.99 a market-wide rise on a session where 70% of members fell is blocked; 80% advancers passes, no breadth row passes, 60% only warns',
+    breadth.against.includes('breadth-contradiction:broad-rise') && !breadth.agrees.some((issue) => issue.startsWith('breadth')) && !breadth.noData.some((issue) => issue.startsWith('breadth'))
+      && !breadth.thin.issues.some((issue) => issue.startsWith('breadth')) && breadth.thin.warnings.includes('breadth-claim-thin:broad-rise'), JSON.stringify({ ...breadth, thin: breadth.thin.warnings }));
+  const leak = '11/9 종가 기준 S&P 500은 +2.35%, 반도체(SOXX)는 +7.49%로 크게 올랐습니다(M/D 11/9, 5거래일 누적은 각각 +1.20%, +3.50%).';
+  check('v60.99 the 12/11 placeholder leak ("(M/D 12/10, …") is blocked; the same line without it passes that rule',
+    issuesOf(leak).includes('placeholder-leak:M/D') && !issuesOf(leak.replace('M/D ', '')).some((issue) => issue.startsWith('placeholder-leak')), JSON.stringify(issuesOf(leak)));
+});
+
 // REGIME_CONTEXT's direction sentences (v60.18 verdict wording) name a dated base; copied verbatim they must pass.
 await section('packet direction wording', async () => {
   const { data, snapshot, history } = fx.outage;
@@ -304,7 +332,7 @@ await section('v60.21 likelihood ground', async () => {
   const admission = (text) => [...va.validateAnalysisAdmission(text), ...va.analysisInterpretationWarnings(text)];
   const conduct = marketAnalysisPromptSections({}).find(([id]) => id === 'conduct')?.[1] || '';
   check('v60.21 the prompt names every ground kind of the registry, and the count is not one', LIKELIHOOD_GROUNDS.length === 4
-    && LIKELIHOOD_GROUNDS.every((kind) => conduct.includes(kind.label)) && /조건 충족 수\(n\/m\)와 축 상태[^.]*가능성을 말하지 않는다/.test(conduct), conduct);
+    && LIKELIHOOD_GROUNDS.every((kind) => conduct.includes(kind.label)) && /조건 충족 수\(3\/4처럼\)와 축 상태[^.]*가능성을 말하지 않는다/.test(conduct), conduct);
   check('v60.24 the prompt asks for a judgement even on a thin ground, said in the sentence, instead of withholding it',
     /근거가 얇아도 쓴다/.test(conduct) && /근거는 얇지만/.test(conduct) && !/판단 보류라고 쓴다/.test(conduct) && /판단을 바꿀 조건을 함께 쓴다/.test(conduct) && /%·확률 숫자는 만들지 마라/.test(conduct), conduct);
   const countOnly = ['현재 흐름은 6개 중 4개 조건 충족입니다. 반등 가능성이 더 높아 보입니다.', '6개 중 4개 조건 충족이라 반등 가능성이 높습니다.', '조건 충족 4/6이라 평소처럼 반등 가능성이 높습니다.'];

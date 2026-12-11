@@ -238,6 +238,16 @@ export default async function run({ load, fail }) {
   ok(completedPeriodBars(weeks, ny, '1wk', at('2026-11-27T17:00:00Z')).length === 1 && completedPeriodBars(weeks, ny, '1wk', at('2026-11-27T22:00:00Z')).length === 2, 'v60.72 the week counts once its Friday session has closed');
   ok(completedPeriodBars(weeks, ny, '1wk', at('2026-11-28T15:00:00Z')).length === 2 && completedPeriodBars(weeks, ny, '1d', at('2026-11-25T18:00:00Z')) === weeks, 'v60.72 a finished week stays; other intervals pass through');
   ok(completedPeriodBars([{ time: '2026-10-01', close: 1 }, { time: '2026-11-01', close: 2 }], ny, '1mo', at('2026-11-25T18:00:00Z')).length === 1, 'v60.72 the month in progress is left out of the monthly reading');
+
+  // 11. 돌파 대기 거래량: the column and the "평소보다 많아" count read the last session's volume over its 20-session mean
+  // (rvol20); the base's later-half/earlier-half ratio (vcpVolumeRatio) only drives the drying check.
+  const { rowSetup } = await load('src/domain/technical/setup-board.js');
+  const { SETUP_BOARD_WORDS } = await load('src/domain/content/setup-board-words.js');
+  const setupRow = rowSetup({ sym: 'VOL', pctSma50: 5, pctSma150: 10, pctSma200: 15, sma200Rise21Pct: 2, pctFrom52wLow: 60, pctFrom52wHigh: -5, ret6m: 20, rsBenchmarkRet6m: 5,
+    currency: 'USD', lastVolume: 1000, dollarVolume: 97000, vcpPivot: 100, vcpDepths: [20, 10, 6], vcpVolumeRatio: 0.9, rvol20: 1.4 });
+  ok(setupRow.volumeRatio === 1.4 && setupRow.baseVolumeRatio === 0.9 && setupRow.reasons.includes('volumeNotDry'),
+    `v61 the setup volume is the last day's relative volume, the base ratio stays the drying check: ${JSON.stringify([setupRow.volumeRatio, setupRow.baseVolumeRatio, setupRow.reasons])}`);
+  ok(/20일 평균/.test(SETUP_BOARD_WORDS.volume), `v61 the setup volume column names its basis: ${SETUP_BOARD_WORDS.volume}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

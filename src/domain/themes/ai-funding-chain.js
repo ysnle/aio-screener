@@ -11,7 +11,8 @@ import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
 import { RULES } from '../rules/thresholds.js';
-import { oasDelta20Bp } from '../market/credit/credit-read.js';
+import { creditDispersion, oasDelta20Bp } from '../market/credit/credit-read.js';
+import { creditJudgement } from '../briefing/credit-reading.js';
 import { netLiquiditySeries, NET_LIQUIDITY_FLAT_BN } from '../macro/liquidity-growth.js';
 import { fedTargetRange } from '../macro/fed-target-range.js';
 import { HYPERSCALERS } from '../fundamental/quarterly-cashflow.js';
@@ -134,11 +135,29 @@ function seriesRow(macroHistory, id, label) {
     value: say('{v}', { v: fig(subject, 'level', read.date, read.level, 'rate', label, 2) }),
     change: say('20거래일 {c}', { c: fig(subject, 'change20d', read.date, read.value, 'bp', '20거래일 변화', 0) }) });
 }
+// The link reads the one credit judgement every credit surface reads (credit-reading.js creditJudgement: the level, the
+// five-session widening, the twenty-session widening against its own record, and CCC pulling away from high yield). It
+// judged the twenty-session HY change alone and read 변화 없음 beside a paragraph on CCC at the top of its record (12/4).
+// A 중립 verdict is still 부담 커짐 here when HY widened past the link's line or the lowest grade is pulling away.
+export function creditLinkState(judged, R = FUNDING_CHAIN_RULES.hyOas20dBp) {
+  if (!judged || judged.state === 'unknown') return null;
+  if (judged.state === 'burden') return 'tighter';
+  if (judged.state === 'favorable') return 'easier';
+  if ((judged.hy20 != null && judged.hy20 >= R) || judged.lowerRated) return 'tighter';
+  return judged.hy20 != null && judged.hy20 <= -R ? 'easier' : 'flat';
+}
 function creditLink(macroHistory) {
   const rows = CREDIT_SERIES.map(([id, label]) => seriesRow(macroHistory, id, label)).filter(Boolean);
-  const hy = oasDelta20Bp(macroHistory, 'hyOas');
-  const R = FUNDING_CHAIN_RULES.hyOas20dBp;
-  return { rows, state: hy ? (hy.value >= R ? 'tighter' : hy.value <= -R ? 'easier' : 'flat') : null };
+  const judged = creditJudgement(macroHistory);
+  const state = rows.length ? creditLinkState(judged) : null;
+  // CCC pulling away from high yield decides the link with no row of its own on the face: its row leads.
+  const split = judged?.lowerRated ? creditDispersion(macroHistory) : null;
+  if (split?.cccBp != null) {
+    const subject = 'funding:cccSplit', asOf = judged.date;
+    rows.unshift(chainRow({ id: 'ccc-split', subject, asOf, label: `CCC 스프레드 확대 − 하이일드 확대(${split.sessions}관측)`,
+      value: say('{v}', { v: fig(subject, 'cccGap', asOf, split.cccBp - split.hyBp, 'bp', 'CCC − 하이일드 확대 차이', 0) }) }));
+  }
+  return { rows, state };
 }
 
 // ── ⑦ 금리·유동성 ─────────────────────────────────────────────────────────
@@ -180,7 +199,7 @@ function ratesLink(macroHistory) {
 const RULE_TEXT = Object.freeze({
   capex: () => `설비투자 최근 4분기 합계가 1년 전보다 ${FUNDING_CHAIN_RULES.capexYoyPct}% 넘게 늘면 ${W.states.tighter}, ${FUNDING_CHAIN_RULES.capexYoyPct}% 넘게 줄면 ${W.states.easier}`,
   cash: () => `설비투자 ÷ 영업현금흐름이 1년 전보다 ${FUNDING_CHAIN_RULES.capexToOcfPp}%p 이상 오르면 ${W.states.tighter}, ${FUNDING_CHAIN_RULES.capexToOcfPp}%p 이상 내리면 ${W.states.easier}. 최근 분기 합계 잉여현금흐름이 직전 분기보다 많고 영업현금흐름 증가율(1년 전 같은 분기 대비)이 설비투자 증가율을 넘으면 ${FCF_TURN_WORDS.turned}, 아니면 ${FCF_TURN_WORDS.notYet}`,
-  credit: () => `하이일드 스프레드 20거래일 변화가 +${FUNDING_CHAIN_RULES.hyOas20dBp}bp 이상이면 ${W.states.tighter}, -${FUNDING_CHAIN_RULES.hyOas20dBp}bp 이하이면 ${W.states.easier}(신용 축과 같은 선)`,
+  credit: () => `신용 축과 같은 판정을 읽음: 부담(하이일드 스프레드 ${RULES.credit.stressAtBp}bp 이상, 5거래일 +${RULES.credit.widen5dBp}bp 이상, 20거래일 확대가 자체 기록 상위 ${100 - RULES.credit.stress20dPct}%)이면 ${W.states.tighter}, 양호면 ${W.states.easier}. 중립이어도 하이일드 20거래일 +${FUNDING_CHAIN_RULES.hyOas20dBp}bp 이상이거나 CCC가 하이일드보다 ${RULES.credit.dispersionSessions}관측 ${RULES.credit.cccGap60dBp}bp 이상 더 넓어지면 ${W.states.tighter}, 하이일드 20거래일 -${FUNDING_CHAIN_RULES.hyOas20dBp}bp 이하면 ${W.states.easier}`,
   rates: () => `10년 국채 금리 20거래일 ±${FUNDING_CHAIN_RULES.tenYear20dBp}bp, 순유동성 4주 ±${(FUNDING_CHAIN_RULES.netLiquidity4wBn * 10).toLocaleString('en-US')}억 달러를 넘는 쪽으로 판정(금리 상승·유동성 감소가 ${W.states.tighter}, 둘이 반대면 ${W.states.mixed})`
 });
 

@@ -30,6 +30,13 @@ export default async function run({ load, fail }) {
   ok(!('score' in c) && !('weight' in c), 'v60.72 no average score and no weight beside the count');
   ok(read.state === 'burden' && card.state.label === '공포 쪽 쏠림', `v60.72 the card's word follows the verdict's state: ${read.state} ${card.state?.label}`);
   ok(buildSentimentModel({}).cards.find((row) => row.id === 'composite').value === '—', 'v60.72 no components, no count');
+
+  // v61.00 (12/10): one caption "최근 약 8개월" stood over six components ranked over 164 to 252 sessions. Each row carries
+  // its own window and the caption says the true range.
+  ok(c.rows.every((row) => row.side == null || Number.isFinite(row.sample)), 'v61.00 each ranked component carries its own window');
+  const { sampleRangeWords } = await load('src/ui/components/sentiment-board.js');
+  ok(sampleRangeWords([164, 252, 238, 239, 252, 252]) === '최근 약 8개월~1년', `v61.00 mixed windows read as their range: ${sampleRangeWords([164, 252, 238])}`);
+  ok(sampleRangeWords([252, 300]) === '최근 1년' && sampleRangeWords([164, 165]) === '최근 약 8개월' && sampleRangeWords([null]) === '최근 1년', 'v61.00 one shared window reads once');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -99,8 +99,8 @@ const DAY = 86400000;
     check(`P1734 ${nameOf(body)} uses one web_search with official allowed_domains`, body.tools.length === 1 && tool.type === 'web_search_20250305' && tool.name === 'web_search'
       && Array.isArray(tool.allowed_domains)
       && tool.allowed_domains.every((domain) => ['bok.or.kr', 'mods.go.kr', 'kostat.go.kr', 'korea.kr', 'customs.go.kr', 'motir.go.kr', 'motie.go.kr', 'naaim.org'].includes(domain)));
-    check(`P1734 ${nameOf(body)} asks for json_schema output with bounded searches, today's date and the facts to search`, body.output_config?.format?.type === 'json_schema'
-      && body.output_config.format.schema?.additionalProperties === false && tool.max_uses >= 1 && tool.max_uses <= 2 && body.stream === false
+    check(`P1734 ${nameOf(body)} names its JSON schema in the system line (v61.00: no output format beside hosted search), with bounded searches, today's date and the facts to search`, body.output_config?.format === undefined
+      && body.system.includes('JSON 객체 하나만') && body.system.includes('"additionalProperties":false') && tool.max_uses >= 1 && tool.max_uses <= 2 && body.stream === false
       && body.system?.startsWith('오늘은 2026-10-13(KST)이다.') && body.system.includes(OFFICIAL_REFERENCE_ITEMS[nameOf(body).replace('aio_official_', '')]?.source) && !body.tool_choice);
     check(`P1734 ${nameOf(body)} authenticates as automation without a provider key`, init.headers['X-AIO-Automation-Token'] === TOKEN && !('Authorization' in init.headers)
       && /^official-ref-[A-Za-z]+-local-fixture-1-/.test(init.headers['X-AIO-Idempotency-Key']) && init.redirect === 'error');

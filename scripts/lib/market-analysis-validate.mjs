@@ -826,6 +826,19 @@ export function validateMarketAnalysisText(text, data, snapshot = null, { contex
   const krDate = buildCloseSeries(history, 'kospi').at(-1)?.date || null;
   const usDate = buildCloseSeries(history, 'spx').at(-1)?.date || null;
   issues.push(...crossMarketDateIssues(body, { krDate, usDate }));
+  // Period mix: the typed facts here are the metrics' one-session changes (METRIC_EVIDENCE and the completed-close basis).
+  // A %p equal to the gap of two of them is that session's gap; a %p the context prints otherwise (a from-high gap, a
+  // spread) is another window, so comparing it with the session's % moves in one sentence is blocked.
+  {
+    const day = [...metricEvidence.map((row) => changes.get(row.evidenceId)), ...[...closedBasis.values()].map((row) => row?.changePct)].filter((value) => Number.isFinite(value));
+    const windows = day.map((value) => ({ family: 'pct', value: Math.abs(value), window: 'day' }));
+    day.forEach((a, i) => day.slice(i + 1).forEach((b) => windows.push({ family: 'pp', value: Math.abs(a - b), window: 'day' })));
+    for (const match of String(context || '').matchAll(/(\d+(?:\.\d+)?)\s?%p/g)) windows.push({ family: 'pp', value: Number(match[1]), window: 'context' });
+    issues.push(...periodMixIssues(body, windows));
+  }
+  const breadth = breadthClaimIssues(body, { advancers: sessionAdvancers(history, usDate) });
+  issues.push(...breadth.issues, ...placeholderLeakIssues(body));
+  warnings.push(...breadth.warnings);
   // v57.81 (themes audit): no "주도" for a theme/sector the packet shows down 3% or more over five sessions.
   issues.push(...themeLeadClaimIssues(body, { context, data }));
   // A KOSPI move of 3% or more (in session or closed) is named — the Korean readers' first question on 10/15.
@@ -1103,6 +1116,137 @@ export function publishedTextIssues(body) {
   return [];
 }
 
+// ---- fact checks shared with the per-screen reading (live audit 2026-12-06, 12/11) -----------------------------------------
+// A format placeholder the prompts and repair hints show the model ("M/D", "HH:MM", "YYYY-MM-DD", "x.xx%", "n거래일",
+// "n/m") copied into the face: "크게 내렸습니다(M/D 12/10, 5거래일 누적은 …)" was published 12/11. The tokens are the ones
+// written in market-analysis-prompt.mjs, market-investigation.mjs and MARKET_ANALYSIS_REPAIR_HINTS.
+const PROMPT_PLACEHOLDER = /(?<![A-Za-z0-9])(?:M\/D|HH:MM|YYYY-MM-DD|[+\-−]?x\.xx%?|n\/m)(?![A-Za-z0-9])|(?<![A-Za-z0-9가-힣])n\s?거래일/g;
+export function placeholderLeakIssues(body) {
+  const found = String(body || '').match(PROMPT_PLACEHOLDER) || [];
+  return [...new Set(found.map((token) => `placeholder-leak:${token.trim()}`))];
+}
+
+// Period mix (live 12/4 시장 상태: "반도체 -6.4%, 나스닥 100 -2.6%로 빠졌지만 동일가중은 -0.1%에 그쳐, 나스닥 100이 동일가중보다
+// 12.3%p 더 내렸습니다" — the 12.3%p was the from-high gap, the % figures one-session changes). Every figure a fact line
+// prints comes from a typed claim (src/domain/shared/claim.js) whose `measure` names its window; this table reads the window
+// off the measure. A measure not listed (levels, shares, counts) has no window and is never judged.
+export const MEASURE_WINDOW = Object.freeze({
+  change1d: 'day', oneDayChange: 'day', groupChange1d: 'day', groupMedian1d: 'day', sectorChange1d: 'day',
+  change2d: '2d', change5d: '5d', week5d: '5d', change20d: '20d', groupChange1m: '1m', memberMedian1m: '1m',
+  fromLongrunHigh: 'high', fromRecordHigh: 'high', fromLongrunHighDepth: 'high', fromHigh52w: 'high', gapPp: 'high',
+  fromReboundLow: 'low', fromLow: 'low', fromEpisodeLow: 'low', reboundRise: 'low', sinceLow: 'low', reboundFrom: 'low'
+});
+// The words that name a window in the text: a figure with its own window word beside it is labelled, not mixed.
+const WINDOW_WORD = Object.freeze({
+  day: /하루|당일|일간|그날|\d{1,2}\/\d{1,2}|\d{1,2}월\s?\d{1,2}일/, '2d': /2\s?거래일|이틀/, '5d': /5\s?거래일|5일|한\s?주|일주일|주간|닷새/,
+  '20d': /20\s?거래일|20일/, '1m': /1\s?개월|한\s?달/, high: /고점/, low: /저점/
+});
+const CLAIM_FAMILY = Object.freeze({ pct: 'pct', pctSize: 'pct', pp: 'pp' });
+const isTypedClaim = (value) => !!value && typeof value === 'object' && typeof value.measure === 'string' && Array.isArray(value.figures);
+/** [{ family, value, window }] for every windowed figure of the claims reachable from `sources` (claims, said texts, any object). */
+export function claimFigureWindows(...sources) {
+  const out = [];
+  const seen = new Set();
+  const walk = (node, depth) => {
+    if (!node || typeof node !== 'object' || seen.has(node) || depth > 12) return;
+    seen.add(node);
+    if (isTypedClaim(node)) {
+      for (const figure of node.figures) {
+        const window = MEASURE_WINDOW[node.measure] || MEASURE_WINDOW[figure?.basis];
+        const family = CLAIM_FAMILY[figure?.unit];
+        const value = readNumber(figure.value);
+        if (window && family && value != null) out.push({ family, value: Math.abs(value), window });
+      }
+      return;
+    }
+    for (const value of Array.isArray(node) ? node : Object.values(node)) walk(value, depth + 1);
+  };
+  for (const source of sources) walk(source, 0);
+  return out;
+}
+const MIX_FIGURE = /([+\-−]?)(\d+(?:\.\d+)?)\s?(%p|%\s?포인트|%)(?![가-힣]?\s?(?:이상|이하|미만|초과))/g;
+const MIX_CLAUSE_BREAK = /[,，;；]|(?:지만|으나|는데|반면|면서)\s/g;
+/** Windows a printed figure can come from: every windowed claim figure of its family that rounds to it (empty: unknown). */
+export function figureWindowsOf(windows, family, written, places) {
+  const scale = 10 ** places;
+  return new Set((windows || []).filter((row) => row.family === family && Math.abs(Math.round(row.value * scale) / scale - written) < 1e-9).map((row) => row.window));
+}
+const labelled = (text, set) => [...set].some((window) => WINDOW_WORD[window]?.test(text));
+/**
+ * Two percentages compared in one sentence come from one window. A %p compared ("…보다 12.3%p 더", "격차 … %p") must share
+ * a window with the % figures of its sentence; "A%로 … B%보다" compares A and B. Only figures whose window the claims settle
+ * are judged, and a figure with its own window word beside it is labelled, not mixed.
+ */
+export function periodMixIssues(body, windows) {
+  if (!windows?.length) return [];
+  const issues = [];
+  for (const sentence of plainReading(String(body || '')).replace(/\n+/g, ' ').split(/(?<=[.?!。])\s+/)) {
+    const figures = [...sentence.matchAll(MIX_FIGURE)].map((match) => {
+      const places = (match[2].split('.')[1] || '').length;
+      const family = match[3] === '%' ? 'pct' : 'pp';
+      return { index: match.index, end: match.index + match[0].length, family, windows: figureWindowsOf(windows, family, Number(match[2]), places),
+        before: sentence.slice(Math.max(0, match.index - 12), match.index), after: sentence.slice(match.index + match[0].length, match.index + match[0].length + 4) };
+    });
+    const clauseStart = (index) => { let start = 0; for (const m of sentence.matchAll(MIX_CLAUSE_BREAK)) if (m.index < index) start = m.index + m[0].length; return start; };
+    for (const gap of figures.filter((row) => row.family === 'pp' && row.windows.size)) {
+      const clause = sentence.slice(clauseStart(gap.index), gap.end + 6);
+      const compared = /보다|대비|격차|차이|앞섰|앞서|뒤처|뒤졌/.test(clause);
+      if (!compared || labelled(clause, gap.windows)) continue;
+      const others = figures.filter((row) => row.family === 'pct' && row.windows.size);
+      if (others.length && others.every((row) => ![...row.windows].some((window) => gap.windows.has(window)))) issues.push('period-mix');
+    }
+    for (const right of figures.filter((row) => row.family === 'pct' && row.windows.size && /^\s?보다/.test(row.after))) {
+      const start = clauseStart(right.index);
+      const left = figures.filter((row) => row.family === 'pct' && row.windows.size && row.index >= start && row.index < right.index).at(-1);
+      if (!left || labelled(left.before, left.windows) || labelled(right.before, right.windows)) continue;
+      if (![...left.windows].some((window) => right.windows.has(window))) issues.push('period-mix');
+    }
+  }
+  return [...new Set(issues)];
+}
+
+// Breadth contradiction (live 12/4 뉴스: "AI 반도체 급락이 시장 전체로 번져" while 57% of S&P 500 members rose). A sentence
+// that asserts a market-wide fall (or rise) is a fact claim about the day's advancers. The bars are the code's own: the
+// majority (more rose than fell, or the reverse) contradicts the claim and blocks; short of that, a share the code would not
+// call broad itself (RULES.briefing.deriskAdvanceBelow: "시장 전반의 고른 위험 축소" needs fewer than 30% advancers) warns.
+const BROAD_SCOPE = /(?:시장\s?(?:전체|전반)|증시\s?전반|종목\s?(?:전반|대부분|다수)|대부분(?:의)?\s?종목|폭넓게|광범위하게|넓게)/;
+const BROAD_VERB = /(?:번지|번져|번졌|번진|확산|퍼지|퍼져|퍼졌|퍼진|함께\s?(?:내|밀|떨어|하락|올|오르|상승)|같이\s?(?:내|밀|떨어|하락|올|오르|상승)|(?:내렸|내린|밀렸|밀린|떨어졌|하락했|올랐|오른|상승했))/;
+const BROAD_DOWN_WORD = /하락|급락|약세|내렸|내린|내려|밀렸|밀린|밀려|떨어|매도|폭락|빠졌|빠진|부진/;
+const BROAD_UP_WORD = /상승|급등|강세|올랐|오른|올라|반등|뛰었|랠리/;
+const BROAD_NEGATED = /지\s?(?:않|못)|않았|않고|않는|보기\s?(?:어렵|이르)|아니|미확인|확인되지|는지|인지|번졌나|일지|할지/;
+const BROAD_CONDITIONAL = /(?:하면|이면|되면|라면|다면|으면|경우)/;
+export function breadthClaimIssues(body, { advancers = null } = {}) {
+  const share = readNumber(advancers);
+  if (share == null) return { issues: [], warnings: [] };
+  const pct = share <= 1 ? share * 100 : share;
+  const issues = [];
+  const warnings = [];
+  const asserted = plainReading(String(body || '')).replace(/「[^」]*」|“[^”]*”|"[^"]*"/g, ' ').replace(/\n+/g, ' ');
+  for (const sentence of asserted.split(/(?<=[.?!。])\s+/)) {
+    for (const clause of sentence.split(/[,，;；]|(?<=지만|으나|는데|반면)\s/)) {
+      const scope = clause.match(BROAD_SCOPE);
+      if (!scope) continue;
+      const tail = clause.slice(scope.index + scope[0].length, scope.index + scope[0].length + 24);
+      const verb = tail.match(BROAD_VERB);
+      if (!verb || BROAD_NEGATED.test(tail.slice(verb.index, verb.index + verb[0].length + 10)) || BROAD_CONDITIONAL.test(clause)) continue;
+      const down = BROAD_DOWN_WORD.test(clause) || BROAD_DOWN_WORD.test(sentence.slice(0, sentence.indexOf(clause)));
+      const up = BROAD_UP_WORD.test(clause);
+      const direction = down && !up ? -1 : up && !down ? 1 : 0;
+      if (!direction) continue;
+      const against = direction < 0 ? pct : 100 - pct; // the share that moved the other way
+      if (against > 50) issues.push(`breadth-contradiction:${direction < 0 ? 'broad-fall' : 'broad-rise'}`);
+      else if (against >= RULES.briefing.deriskAdvanceBelow) warnings.push(`breadth-claim-thin:${direction < 0 ? 'broad-fall' : 'broad-rise'}`);
+    }
+  }
+  return { issues: [...new Set(issues)], warnings: [...new Set(warnings)] };
+}
+/** The S&P 500 advancers share (0–1) of the session `date`, from the history rows' advanceRatio close series; null otherwise. */
+export function sessionAdvancers(history = [], date = null) {
+  if (!date) return null;
+  const row = buildCloseSeries(Array.isArray(history) ? history : [], 'advanceRatio').find((point) => point.date === date);
+  return readNumber(row?.value);
+}
+
 // The list is in order of size (scripts/lib/market-analysis-moves.mjs), and the
 // reading's first two lines carry the first item — its name and its close date. Before, only S&P 500 / 코스피 / WTI were
 // checked anywhere in the text, so the opening line could stay on SOXX all week while the 10-year made the week's move.
@@ -1234,18 +1378,21 @@ export function reversalDriverIssues(body, { reversal = null } = {}) {
 // Retry guidance for the rules that carry no metric id.
 const MARKET_ANALYSIS_ISSUE_HELP = Object.freeze({
   'inflation-direction-contradicts-evidence': 'CPI or core CPI rose in the latest release; do not describe inflation as easing — describe the rate move without an inflation-easing claim',
-  'korea-move-unaddressed': 'KOSPI moved 3% or more; add one line on it with its change (장중이면 "장중 HH:MM KST 기준")',
+  'korea-move-unaddressed': 'KOSPI moved 3% or more; add one line on it with its change (장중이면 "장중 09:30 KST 기준"처럼 실제 시각)',
   'no-lead-overstated': 'REGIME_CONTEXT says no flow or central scenario qualifies yet; say so first ("아직 중심 흐름·시나리오를 정하기 이르다"), mention the best-matching one only with "핵심 조건 미충족", and do not name a favoured choice',
   'session-move-mismatch': 'a percentage printed for an index under the latest session date must be that session\'s own move from the line "시장 이야기 최근 세션"; a five-session or since-the-high figure must be introduced as such (5거래일 …, 고점 대비 …)',
-  'investigation-cause-unconfirmed': 'INVESTIGATION found no report confirming the cause of that session; do not state a cause as fact — attribute it to the headline ("M/D 매체 보도에 따르면 …이 거론됐습니다") or mark it as an inference',
+  'investigation-cause-unconfirmed': 'INVESTIGATION found no report confirming the cause of that session; do not state a cause as fact — attribute it to the headline ("12/10 매체 보도에 따르면 …이 거론됐습니다"처럼 실제 월/일) or mark it as an inference',
   'investigation-cause-contradicted': 'INVESTIGATION confirmed the cause from a report; do not write that the cause was not found — cite the confirmed cause with its outlet and date',
-  'prior-session-move-omitted':'REGIME_CONTEXT lists the completed-close moves by size (직전 완료 세션의 큰 움직임); open the reading with the first one — its name, close date (M/D) and change in one of the first two lines, separately from any in-session move',
+  'prior-session-move-omitted':'REGIME_CONTEXT lists the completed-close moves by size (직전 완료 세션의 큰 움직임); open the reading with the first one — its name, close date (월/일, e.g. 12/10) and change in one of the first two lines, separately from any in-session move',
   'direction-sign-contradiction': 'a direction word contradicts the sign of the move it describes; a positive change is a rise (상승·반등), a negative one a fall (하락·약세) — and do not open a sentence with a slot name such as 압력',
   'evidence-tag-as-noun': 'an evidence tag in square brackets was used as a word of the sentence (a particle follows it directly); name the thing in words and put the tag after the sentence',
   'prompt-label-leak':'a prompt section or slot name (METRIC_EVIDENCE, MARKET_DRIVERS, CLOSE_MOVE, LIVE_MOVE, NEXT_CHECK …) was left in the text; write the content without the label',
   'published-text-malformed': 'citations are deleted before publication and the remaining text was broken (empty brackets, a word fused to 입니다, a dangling 이며/지만); put [id; id] only after a sentence period, ids only, never inside a sentence or inside ( )',
   'axis-state-contradiction': 'a state word (양호/안정/부담) contradicts the axis state in REGIME_CONTEXT; use the packet state for that axis',
-  'cross-market-session-dates-missing': 'KOSPI and the US index closed on different sessions; name both dates (M/D) in the sentence that compares them',
+  'cross-market-session-dates-missing': 'KOSPI and the US index closed on different sessions; name both dates (월/일, e.g. 12/10) in the sentence that compares them',
+  'period-mix': 'a %p gap or a "…보다" comparison put figures of different windows together (a one-session change beside a from-the-high gap); compare figures of the same window, or name the window of each (하루 …, 고점 대비 …)',
+  'breadth-contradiction': 'the sentence says the move spread across the whole market, but the advancers share of that session says otherwise; describe it as concentrated or drop the claim',
+  'placeholder-leak': 'a format placeholder from the instructions (M/D, HH:MM, YYYY-MM-DD, x.xx%, n거래일, n/m) was copied into the text; write the actual date, time or number, or leave it out',
   'theme-lead-claim-after-5d-drop': 'the packet shows that theme or sector down 3% or more over the last five sessions; do not say it leads (주도) — name its five-session drop in that sentence or describe it as a longer-window lead under pressure',
   'move-size-word-contradicts-ledger': 'a size word disagrees with MOVE_SIZE for that metric: 급등·급락·폭등·폭락·큰 폭·크게 only where MOVE_SIZE grades the move 큰 폭, 소폭·보합 only where it grades it 소폭; for a 보통 move write the direction and the number with no size word',
   'leadership-claim-during-break':'REGIME_CONTEXT says 주도 영역 이탈(leadershipBreak): 예; do not say semiconductors/AI lead — name the recent drop of the leaders (나스닥 100 5거래일 변화) and the Russell 2000 against its 200-day line in that sentence'

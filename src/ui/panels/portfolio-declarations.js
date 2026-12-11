@@ -9,15 +9,7 @@
  */
 
 import { readNumber } from '../../domain/shared/number.js';
-
-function escapeMarkup(value) {
-  return String(value == null ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+import { escapeHtml as escapeMarkup } from '../html.js';
 
 function element(documentRef, id) {
   if (!documentRef || typeof documentRef.getElementById !== 'function') return null;

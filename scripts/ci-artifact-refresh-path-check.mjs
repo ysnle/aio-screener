@@ -172,6 +172,7 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
   const OWN_CLOCK_READERS = new Map([
     ['scripts/lib/market-analysis-validate.mjs', 'the AI candidate written in this run'],
     ['scripts/lib/market-timeline.mjs', 'data.json, rewritten every run'],
+    ['scripts/lib/published-completeness.mjs', 'orders the reading against the session close, no age limit'],
     ['scripts/lib/verdict-model.mjs', 'orders the record against its inputs, no age limit'],
     ['scripts/producer/history.mjs', 'data.json, rewritten every run'],
     ['scripts/producer/macro-history.mjs', 'its own previous write'],

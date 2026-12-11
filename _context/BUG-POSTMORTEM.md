@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,56 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P2977 - v61.01 - 화면 문장이 그날 상황과 어긋나거나 잘못 읽힘 (2026-12-11)
+
+- symptom/reproduction: 시장 폭은 오른 종목 6%인 날 "이 넓은 상승이 버티는지"라고 했고, 시장 상태는 "확인 상승일(3/6)"이 날짜처럼 읽혔으며, 시나리오는 "소매판매이", 오늘은 "…우려 보도·제품·실적이"로 한 구처럼 붙었다. 한국 테마 머리는 "12/10 … 전인 12/10 종가"로 읽혔고 뉴스 주요 머리는 발표 보기에도 겹쳤다.
+- root_cause: 문장이 조건의 한쪽(신호 0개)만 보고 고정 문구를 냈고, 조사·구분 기호가 값의 모양(받침, 이미 "와"로 묶인 이유)을 보지 않았다.
+- fix: 약화 신호 0개 문장은 신호가 지수 상승 중에만 켜진다는 정의를 말한다. 반등 단계는 "6단계 중 3단계"로 적는다. 발표 이름에는 받침에 맞는 조사를 쓴다. 두 이유가 묶인 종류가 있으면 종류 목록을 쉼표로 나눈다. 한국 테마 연결 문장과 뉴스 머리는 한 블록, 주요 보기에서만 그린다.
+- violated_rule: 얼굴 문장은 그날 값으로 읽어 뜻이 통해야 한다
+- prevention: ci-day-cause-check의 kinds 문장 고정, rally-stages·themes-face-words 단위 사례, ci-narrative-bridges-check.
+- verification/residual: node scripts/ci-day-cause-check.mjs; node scripts/ci-market-story-check.mjs; node scripts/ci-narrative-bridges-check.mjs; node scripts/ci-esm-core-unit-check.mjs; 12/10 자료로 전체 화면 재확인
+- files: src/domain/market/story/bridges.js, src/domain/market/story/day-narrative.js, src/domain/market/regime/rally-stages.js, src/domain/scenarios/macro-crossroads.js, src/domain/themes/korea-theme-tie.js, src/ui/pages/news.js, scripts/unit-cases/rally-stages.mjs
+
+## P2976 - v61.01 - FOMC 결정·실적·물가 발표의 해석이 브리핑과 오늘 화면에 없었음 (2026-12-11)
+
+- symptom/reproduction: 12/9 FOMC 인상과 브로드컴 실적은 뉴스 › 발표에 수치로만 있었고 브리핑과 오늘은 둘 다 언급하지 않았다. 브리핑 머리는 -2.9%에 오른 종목 6%인 날을 "S&P 500 기준 하락이었습니다"로만 말했다. FOMC 해설은 당일 보합이라고만 하고 다음 날 금리 인상 우려로 내린 것과 이어지지 않았다. 시에나 영업이익은 천 달러 단위 표의 숫자가 "$237,024"로 표시됐다.
+- root_cause: 발표와 결정을 세션에 묶어 규칙으로 읽는 소유 모듈이 없어 화면마다 따로 그리거나 그리지 않았다. 다음 분기 전망 비교는 연간 매출 행을 분기로 읽었다. 표에서 옮긴 값은 표 머리의 단위를 잃었다.
+- fix: session-events.js가 세션 창의 FOMC·실적·지표 발표를 규칙으로 읽어(가격에 있었는지, 예상 대비, 첫 거래일 반응, 금리 반응) 브리핑 "발표와 결정", 오늘 머리, 뉴스 › 발표, 주간 띠에 같은 문장을 준다. 결정일이 보합이고 다음 세션 원장 이유가 금리 경로면 그 세션을 한 문장으로 잇는다. 분기 매출 행과 "plus or minus" 전망 중심값은 reaction-read.js 한 곳이 정한다. 표 값은 표 머리 단위를 붙여 다시 적고(captionScaledValue), 맨 숫자로 발행된 요약은 한 번 더 요약한다(VERIFIER_VERSION 3).
+- violated_rule: 큰 세션의 사건은 날짜가 찍힌 사실과 규칙 해석으로 얼굴에 오른다
+- prevention: session-events 단위 사례가 12/11 아침 산출물 발췌로 세 사건의 문장을 글자까지 고정하고, session-reflection-fixes가 표 단위 복원과 다음 세션 연결을 고정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-event-briefs-check.mjs; 12/10 자료로 오늘·브리핑·뉴스 › 발표 화면 확인
+- files: src/domain/briefing/session-events.js, src/domain/briefing/reaction-read.js, src/domain/briefing/quote-scale.js, src/domain/briefing/event-briefs.js, scripts/fetch-event-briefs.mjs, src/ui/components/briefing-report.js, src/ui/components/home-face.js, scripts/unit-cases/session-events.mjs, scripts/unit-cases/session-reflection-fixes.mjs
+
+## P2975 - v61.01 - 12/10 급락의 이유가 지수·종목·화면마다 다르거나 비어 있음 (2026-12-11)
+
+- symptom/reproduction: 12/10 S&P 500 -2.9% 세션에서 S&P 500·러셀·동일가중의 이유가 "양자 암호 위험"으로 찍혔고, 엔비디아 -5.5%는 이유가 없었으며, 달러 상승은 "전망 상향"으로 읽혔다. AI 공급망 화면은 같은 날을 "중국 수출 통제"로, 오늘 화면은 다른 이유로 말했다. 애플 -3.1%의 이유 자리에는 거래소 증거금 안내 제목("Apple Futures Margins")이 섰다.
+- root_cause: 시장 전체 이유(AI 자금 조달 우려, 금리 인상 우려, 물가 우려)가 주제 표에 없었고, 헤드라인 한 건끼리의 동률은 표 순서가 정했으며, 전날 보도가 다음 세션의 이유가 될 수 있었다. AI 공급망 머리는 원장에 찍힌 이유 대신 헤드라인을 다시 읽었다. 회사 피드 제목은 회사 이름만 들어 있으면 보도로 셌다.
+- fix: 주제 표에 세 주제를 더하고 금리 쪽 자산은 방향을 뒤집어 읽는다. 주제 순위는 헤드라인 점수 합, 건수, 표 순서 순이며 같은 선두 보도가 둘째 이유도 말하면 두 이유를 함께 적는다(cause.also). 이유로 셀 보도는 직전 세션 마감 뒤부터 그 세션 마감 기한까지로 한정한다(causeOpening). 지수는 움직인 종목의 3분의 1 이상이 같은 주제일 때만 그 주제를 받는다. AI 공급망 머리는 원장의 반도체 지수 이유를 그대로 읽고, 금리·자금 조달 이유면 자금 부담의 날로 말한다. 몇 단어뿐이고 사건·변수·방향어가 없는 회사 피드 제목은 "사건 없는 제목"으로 보류한다.
+- violated_rule: 한 세션의 이유는 원장 한 곳이 정하고 모든 화면이 그 값을 읽는다
+- prevention: cause-topics-market 단위 사례가 12/10 관측 헤드라인, 가중치 순위, 시간 창, 지수 상속 몫을 고정하고, session-reflection-fixes가 AI 공급망의 이유 소유와 사건 없는 제목 보류를 고정한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-day-cause-check.mjs; node scripts/build-market-day.mjs 뒤 12/10 원장 재생
+- files: src/domain/market/day/cause-topics.js, src/domain/market/day/facts.js, src/domain/market/day/day-cause.js, src/domain/briefing/ai-demand-read.js, scripts/unit-cases/cause-topics-market.mjs, scripts/unit-cases/session-reflection-fixes.mjs
+
+## P2974 - v61.01 - 검색을 쓰는 공유 AI 요청이 Claude 전환 뒤 계속 400으로 거절됨 (2026-12-11)
+
+- symptom/reproduction: 12/8 이후 marketInvestigation이 매 실행 provider-http-400-invalid-request(시도 3회, 토큰 0)로 막혔고, 이벤트 요약의 이유·콜·기자회견 검색은 searchCalls 0, officialWebReferences는 null이었다. 화면에는 조사 근거 없이 규칙 문장만 남았다.
+- root_cause: 웹 검색 도구는 인용이 항상 켜지는데, 같은 요청에 output_config.format(JSON 스키마)을 함께 보냈다. API는 인용과 구조화 출력의 조합을 400으로 거절한다(문서로 확인, 로컬에 자격이 없어 실측은 못 함). 사유 코드가 한 덩어리라 어떤 요청 부분이 문제인지 원장에서 구분되지 않았다.
+- fix: 검색 요청은 format을 보내지 않고 스키마를 시스템 지시에 넣으며(searchedJsonRule), 응답은 가장 바깥 JSON 객체를 읽는다. 400 사유는 메시지에서 요청 부분만 뽑아 invalid-request-citations 같은 하위 코드로 남긴다. 감시(ci-external-pipeline-check)는 이런 거절을 경고와 보류 행(ai-request-rejected)으로 올린다.
+- violated_rule: 공급자 전환은 요청 조합(도구 × 출력 형식)마다 실제 호출로 확인하고, 거절은 원인을 구분할 수 있는 코드로 남긴다
+- prevention: 계약 검사가 검색 본문에 format이 없고 스키마가 시스템 지시에 있는지 고정한다. 운영 감시가 provider-http-400-invalid-request 계열 사유를 매 실행 읽어 유지보수 이슈로 올린다.
+- verification/residual: node scripts/ci-market-investigation-check.mjs; node scripts/ci-official-references-check.mjs; node scripts/ci-event-briefs-check.mjs; node scripts/ci-data-pipeline-contract-check.mjs; node worker/ai-contract.test.mjs
+- files: scripts/lib/ai-shared-analysis.mjs, scripts/lib/operational-health.mjs, scripts/ci-external-pipeline-check.mjs, scripts/ci-market-investigation-check.mjs, scripts/ci-official-references-check.mjs, scripts/ci-event-briefs-check.mjs, scripts/ci-data-pipeline-contract-check.mjs
+
+## P2973 - v61.01 - history.json 필드 메타가 행마다 반복되어 부팅 예산을 약 100일 뒤 넘음 (2026-12-11)
+
+- symptom/reproduction: public-data/history.json이 4,401,761 B이고 그중 fieldMeta가 91%다. 최근 행은 17 KB(2025-10 행은 4.5 KB)라 420행이 모두 지금 모양이 되면 약 7 MB가 되어 boot-history 예산 5,600,000 B를 넘는다.
+- root_cause: history.v2는 필드마다 값 여섯 개만 사전으로 뺐다. 그 뒤 늘어난 판정 키(observationRelation, observedAtSource, heldRelation 등)와 필드별 확인 시각 전체 문자열은 행마다 그대로 반복됐다.
+- fix: history-rows.js에 history.v3(필드 프로파일 표)를 더했다. 메타의 키 순서와 공유 값을 profiles에 한 번만 두고 행에는 프로파일 번호와 행마다 다른 값만 남기며, 확인 시각은 행 기준 시각과의 밀리초 차이로 둔다. 같은 파일이 2,080,880 B(−52.7%)가 된다. 리더는 v1·v2·v3를 모두 읽고, 쓰기는 HISTORY_WRITE_SCHEMA 상수 하나로 이번 릴리스에서는 v2를 유지한다(옛 리더가 뜬 탭이 v3를 빈 이력으로 읽기 때문).
+- violated_rule: 부팅 경로 산출물은 행 수가 고정이면 크기도 고정이어야 한다
+- prevention: ci-history-field-time-contract-check가 커밋된 history 전체를 v3로 쓰고 다시 읽어 JSON 문자열까지 같은지, v3가 v2보다 40% 이상 작은지, 프로파일 수가 메타 수의 5% 이하인지, freshness 원장이 읽는 저장 경로가 v3에서도 같은 값을 내는지 본다. ci-history-access-check는 표에 담기지 않는 모양의 왕복과 없는 프로파일 참조를 본다. ci-history-v2-browser-fixture는 페이지가 v3 본문을 v1과 같게 읽는지 본다.
+- verification/residual: node scripts/ci-history-field-time-contract-check.mjs; node scripts/ci-history-access-check.mjs; node scripts/ci-history-v2-browser-fixture.mjs
+- files: src/domain/market/indices/history-rows.js, scripts/ci-history-field-time-contract-check.mjs, scripts/ci-history-access-check.mjs, scripts/ci-history-v2-browser-fixture.mjs
 
 ## P2972 - v60.99 - 수동 일정이 2026년 말에 끝나고 생산자가 형식 변화를 빈 결과로 읽음 (2026-12-10)
 

@@ -1,10 +1,25 @@
 ---
 verified_by: browser and fixture QA per item (summary; latest evidence in CURRENT-STATE.md and the item rows)
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 confidence: medium
 ---
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
+
+## v61.01 history.v3 필드 프로파일 표 (2026-12-11)
+
+- [x] QA-HISTORY-V3-01: P2973 history.v3 왕복이 원본 행과 JSON 문자열까지 같고 freshness 경로가 유지됨. verify_by: scripts/ci-history-field-time-contract-check.mjs — 'v61.01 history.v3 round trip: the committed history written as v3 and read back differs from the original rows'; scripts/ci-history-access-check.mjs — 'v61.01 shapes outside the profile table round-trip through history.v3 verbatim'
+- [ ] QA-HISTORY-V3-02: P2973 쓰기 전환(HISTORY_WRITE_SCHEMA를 history.v3로) — 리더가 담긴 릴리스가 라이브에 하루 이상 있은 뒤 상수만 바꾸고, 첫 refresh-data 뒤 freshness 원장의 contractDrift와 라이브 홈 이력 로드를 확인. verify_by: src/domain/market/indices/history-rows.js 머리 주석 'Two-step switch'의 세 확인; 전환 뒤 scripts/ci-artifact-size-headroom-check.mjs boot-history 바이트
+- [x] QA-AI-SEARCH-400-01: P2974 검색 요청 본문에 format이 없고 스키마는 시스템 지시에 있음. verify_by: scripts/ci-market-investigation-check.mjs, scripts/ci-official-references-check.mjs (P1734), scripts/ci-event-briefs-check.mjs — searched bodies pin: no output format, schema in the system text
+- [ ] QA-AI-SEARCH-400-02: P2974 push 뒤 첫 refresh-data·event-briefs 실행에서 marketInvestigation 사유가 provider-http-400이 아니고 searchCalls가 0보다 큼(라이브에서만 확인 가능) verify_by: public-data/data.json _meta marketInvestigation, public-data/event-briefs.json searchCalls; scripts/ci-external-pipeline-check.mjs의 ai-request-rejected 경고가 없는지
+- [x] QA-DAY-CAUSE-1210-01: P2975 동률 주제는 헤드라인 가중치가 정하고, 세션 밖 보도는 이유가 되지 못함. verify_by: scripts/unit-cases/cause-topics-market.mjs — 'v61.00 cause weight: table order still decides between one-headline topics (12/10 S&P 500 read 양자 암호 위험)'; 'v61.00 cause window: a weekend report cannot explain Monday'
+- [x] QA-DAY-CAUSE-1210-02: P2975 AI 공급망 머리의 이유는 원장 값이고, 사건 없는 회사 제목은 이유 행이 되지 않음. verify_by: scripts/unit-cases/session-reflection-fixes.mjs — 'v61.00 the chip index reason on the AI chain is the ledger stamp, not a second reading of the headlines'; 'v61.00 a company title that states no event is never a face cause row'
+- [x] QA-SESSION-EVENTS-01: P2976 결정일이 보합이면 금리 경로가 이유인 다음 세션을 잇고, 다른 이유면 잇지 않음. verify_by: scripts/unit-cases/session-reflection-fixes.mjs — 'v61.00 the flat decision day names the next session whose reason is the rate path'; 'v61.00 another reason, or no ledger, adds no next-session sentence'
+- [x] QA-SESSION-EVENTS-02: P2976 표에서 옮긴 값은 표 머리 단위로 다시 적힘. verify_by: scripts/unit-cases/session-reflection-fixes.mjs — 'v61.00 a table value is restated at its caption scale'
+- [ ] QA-SESSION-EVENTS-03: P2976 push 뒤 event-briefs 실행에서 시에나 영업이익이 억 달러 단위로 다시 요약되는지. verify_by: public-data/event-briefs.json CIEN figures value에 thousand 단위가 붙는지, 뉴스 › 발표 화면
+- [x] QA-FACE-WORDS-1210-01: P2977 반등 단계 문장과 한국 테마 연결 문장이 고정된 모양을 지킴. verify_by: scripts/unit-cases/rally-stages.mjs — 'v61.00 a held stage keeps its words; the stage value carries the giveback'; scripts/unit-cases/themes-face-words.mjs — 'v61.00 pending: the stages do not carry the US session yet, and the next Korean session is the check'
+- [x] QA-V6100-BATCH-01: v61.00 테마·뉴스·금리 얼굴 연결과 신용 고리 판정. verify_by: scripts/unit-cases/themes-face-words.mjs — 'v61.00 reflected: one line, the US session the stages carry'; scripts/ci-market-story-check.mjs — 'v61.00 12/4: CCC pulling away from high yield is 부담 커짐, not 변화 없음 from the 20-session HY change alone'
+- [ ] QA-V6100-BATCH-02: v61.00 Worker 변경(rss2json 제거)은 소유자 승인 뒤 배포. verify_by: node worker/ai-contract.test.mjs; 배포 뒤 Worker /health
 
 ## v60.97 v60.97 자동 갱신과 발표 범위 추가 감사 (2026-12-10)
 

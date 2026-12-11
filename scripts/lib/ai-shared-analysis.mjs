@@ -118,6 +118,13 @@ const outputFormat = (schema) => {
   return { type: 'json_schema', schema: sanitizeOutputSchema(schema).schema };
 };
 
+// A searched request cannot carry output_config.format: hosted web search always returns citations, and the provider
+// answers 400 invalid_request to citations together with a JSON-schema format. From the Claude switch (2026-12-08) to
+// v61.00 every searched lane (the cause investigation, the after-earnings reasons, the press-conference and call
+// points) sent both and was refused on every run. A searched body names its schema in the system prompt instead; the
+// answer is read by parseSharedJsonPayload (the outermost JSON object of the text) and judged by each lane's validator.
+export const searchedJsonRule = (schema) => `답은 아래 JSON 스키마를 지키는 JSON 객체 하나만 쓴다. 코드 블록 표시나 설명 문장을 앞뒤에 붙이지 않는다. 스키마: ${JSON.stringify(outputFormat(schema).schema)}`;
+
 // ---- request bodies -------------------------------------------------------------------------------------------------
 const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
 const optionalSystem = (system) => (typeof system === 'string' && system.trim() ? { system } : {});
@@ -153,9 +160,9 @@ export function buildSharedWebSearchBody(prompt, { allowedDomains, schema, searc
   if (!Array.isArray(allowedDomains) || !allowedDomains.length || allowedDomains.length > 10
     || allowedDomains.some(domain => typeof domain !== 'string' || !SEARCH_DOMAIN.test(domain))) throw new Error('official allowed_domains required');
   if (![1, 2].includes(maxUses)) throw new Error('max_uses must be 1 or 2');
-  return { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens, system: searchSystemPrompt(searchFor, { now }), messages: [{ role: 'user', content: prompt }],
+  return { model: SHARED_AI_MODEL, max_tokens: maxOutputTokens, system: `${searchSystemPrompt(searchFor, { now })} ${searchedJsonRule(schema)}`, messages: [{ role: 'user', content: prompt }],
     tools: [searchTool(allowedDomains, maxUses)], thinking: { type: 'adaptive' },
-    output_config: { effort: SHARED_AI_PROFILES.search.effort, format: outputFormat(schema) }, stream: false };
+    output_config: { effort: SHARED_AI_PROFILES.search.effort }, stream: false };
 }
 
 /**
@@ -175,8 +182,9 @@ export function buildSharedInvestigationBody({ system, messages, functions = [],
   const profile = SHARED_AI_PROFILES.investigation;
   const tools = [...(search ? [searchTool(allowedDomains, profile.maxUses)] : []),
     ...functions.map((tool) => ({ name: tool.name, description: tool.description, input_schema: sanitizeOutputSchema(tool.parameters).schema, strict: true }))];
-  return { model: SHARED_AI_MODEL, max_tokens: profile.maxOutputTokens, system, messages, ...(tools.length ? { tools, tool_choice: { type: final ? 'none' : 'auto' } } : {}),
-    thinking: { type: 'adaptive' }, output_config: { effort: profile.effort, format: outputFormat(schema) }, stream: false };
+  return { model: SHARED_AI_MODEL, max_tokens: profile.maxOutputTokens, system: search ? `${system}\n${searchedJsonRule(schema)}` : system, messages,
+    ...(tools.length ? { tools, tool_choice: { type: final ? 'none' : 'auto' } } : {}),
+    thinking: { type: 'adaptive' }, output_config: { effort: profile.effort, ...(search ? {} : { format: outputFormat(schema) }) }, stream: false };
 }
 
 // ---- transport -------------------------------------------------------------------------------------------------------
@@ -218,12 +226,18 @@ const PROVIDER_ERROR_CODES = Object.freeze({
   request_too_large: 'request-too-large', rate_limit_error: 'provider-rate-limit', api_error: 'api-error', overloaded_error: 'overloaded'
 });
 const CREDIT_BALANCE = /credit balance/i;
+// Which part of the body an invalid_request names. A 400 is the same on every run until the code changes, so the
+// published reason says where to look ('provider-http-400-invalid-request-citations'); the message itself is never kept.
+const INVALID_REQUEST_PARTS = Object.freeze([['citations', /citation/i], ['web-search', /web[ _]search/i], ['schema', /schema|grammar|output_config|format/i],
+  ['thinking', /thinking/i], ['tools', /tool/i], ['messages', /\bmessages?\b|\brole\b|\bcontent\b/i], ['model', /model/i]]);
+const invalidRequestPart = (message) => INVALID_REQUEST_PARTS.find(([, pattern]) => pattern.test(message))?.[0] || '';
 /** The short error code of a failed response ('client-daily-cap', 'credit-balance-exhausted', …) or '', never message text. */
 export function sharedAiErrorCode(payload) {
   const error = payload?.error;
   if (payload?.type === 'error' && error && typeof error === 'object') {
     if (error.type === 'invalid_request_error' && CREDIT_BALANCE.test(String(error.message || ''))) return 'credit-balance-exhausted';
-    return PROVIDER_ERROR_CODES[error.type] || '';
+    const part = error.type === 'invalid_request_error' ? invalidRequestPart(String(error.message || '')) : '';
+    return `${PROVIDER_ERROR_CODES[error.type] || ''}${part ? `-${part}` : ''}`;
   }
   const raw = (error && typeof error === 'object' ? error.code || error.quotaReason : null) || payload?.aioAiError?.kind || '';
   const code = String(raw).toLowerCase().replace(/_/g, '-');
@@ -284,7 +298,8 @@ export function parseSharedJsonPayload(payload) {
   const text = extractMessageText(payload);
   const usage = sharedAiUsage(payload);
   if (!text) return { reason: 'provider-response-incomplete', usage };
-  try { return { json: JSON.parse(text), usage }; } catch { return { reason: 'provider-json-invalid', usage }; }
+  try { return { json: JSON.parse(text), usage }; } catch { /* a searched answer has no grammar: read its outermost object */ }
+  try { return { json: JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)), usage }; } catch { return { reason: 'provider-json-invalid', usage }; }
 }
 
 export async function requestSharedJson(body, options = {}) {

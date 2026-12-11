@@ -26,6 +26,7 @@
 .co-facts dt { color:var(--color-text-secondary); }
 .co-facts dd { margin:0; overflow-wrap:anywhere; }
 .co-bars { display:grid; gap:6px; }
+.co-bars__note { margin:0; font-size:12px; line-height:1.6; color:var(--color-text-secondary); }
 .co-bar { display:grid; grid-template-columns:minmax(0,10em) minmax(0,1fr) auto; gap:8px; align-items:center; font-size:12px; }
 .co-bar__name { overflow-wrap:anywhere; }
 .co-bar__value { color:var(--color-text-secondary); font-variant-numeric:tabular-nums; white-space:nowrap; }

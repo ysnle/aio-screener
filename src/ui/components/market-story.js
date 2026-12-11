@@ -370,20 +370,15 @@ function paintHeadRead(doc, root, interpretation, opening, history) {
   tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal', narrative.input), [shape]));
   tie.hidden = !tie.childElementCount;
   const before = history.filter((row) => row?.date < asOf && Number.isFinite(row.spx) && row.seriesMode === 'completed-market-cut').at(-1)?.date || null;
-  (headStages ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, RALLY_STAGE_NAMES }) => {
+  (headStages ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, rallyStageChangeSaid }) => {
+    // The stage and its giveback in one sentence from the ladder's owner (rally-stages.js rallyStageChangeSaid), the
+    // name the stage bar prints too.
     const now = rallyStages(history, { through: asOf });
-    const then = before ? rallyStages(history, { through: before }) : null;
-    const stageOf = (ladder) => (ladder?.at ? { k: ladder.stages.findIndex((row) => row.id === ladder.at) + 1, n: ladder.stages.length, name: RALLY_STAGE_NAMES[ladder.at] } : null);
-    const a = stageOf(now), b = stageOf(then);
-    const stage = !a ? '' : !b ? `반등 단계는 ${a.name}(${a.k}/${a.n})입니다.`
-      : a.k === b.k ? `반등 단계는 ${a.name}(${a.k}/${a.n}) 그대로입니다.` : `반등 단계는 ${b.name}에서 ${a.name}(${a.k}/${a.n})로 ${a.k > b.k ? '올라섰습니다' : '내려왔습니다'}.`;
+    const stage = rallyStageChangeSaid(now, before ? rallyStages(history, { through: before }) : null);
     // Without a shape the line is a basis header: an older close than the latest completed one names the close still
     // coming in (page-close.js otherCloseLabel), the topbar's own close keeps its date.
     const basis = otherCloseLabel(asOf, '종가 기준', undefined, history) || `${shortDate(asOf)} 종가 기준`;
-    // The stage ladder keeps a confirmation day once it prints; when the close fell back under the signal's base the
-    // line says so beside it (rebound-track.js confirm.eroded).
-    const eroded = stage && opening.track?.confirm?.eroded ? '확인 상승일 뒤 오른 폭은 모두 내줬습니다.' : '';
-    const text = [shape || `${basis}.`, stage, eroded].filter(Boolean).join(' ');
+    const text = [shape || `${basis}.`, stage].filter(Boolean).join(' ');
     node.textContent = text;
     node.hidden = !shape && !stage;
   }).catch(() => { headStages = null; });
@@ -521,7 +516,8 @@ function weekCause(story, by) {
   const down = kind === 'narrow-down';
   const ndx = by('ndx')?.pct, soxx = by('soxx')?.pct;
   const semis = Number.isFinite(ndx) && Number.isFinite(soxx) && (down ? soxx < ndx : soxx > ndx);
-  return ` ${down ? '하락' : '상승'}은 ${semis ? '반도체와 대형 기술주' : '대형 기술주'}가 이끌었고, 동일가중은 그만큼 ${down ? '내리지' : '오르지'} 않았습니다.`;
+  // So-what: the index moved further than the equal weight, so the week's weight sits in the largest names.
+  return ` ${down ? '하락' : '상승'}은 ${semis ? '반도체와 대형 기술주' : '대형 기술주'}가 이끌었고, 동일가중은 그만큼 ${down ? '내리지' : '오르지'} 않아 ${down ? '하락' : '상승'}의 무게는 대형주 쪽입니다.`;
 }
 
 export function renderMarketStory({ documentRef: doc, root, interpretation }) {

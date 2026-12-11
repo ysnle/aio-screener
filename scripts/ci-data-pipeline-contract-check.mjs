@@ -558,7 +558,7 @@ check('P1421 refresh workflow fetches market data with official optional secrets
     check('P1421 provider errors map onto the published reasons: credit balance, invalid request, rate limit retried once, overload retried once',
       credit.reason === 'provider-http-400-credit-balance-exhausted' && credit.calls === 1
       && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: credit.reason } }) === credit.reason
-      && invalid.reason === 'provider-http-400-invalid-request' && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: invalid.reason } }) === null
+      && invalid.reason === 'provider-http-400-invalid-request-messages' && aiProviderRefusal({ meta: { marketAnalysisOk: false }, marketAnalysis: { reason: invalid.reason } }) === null
       && rate.calls === 2 && rate.text === '검증된 시장 요약'
       && overloaded.calls === 2 && overloaded.reason === 'provider-http-529-overloaded', JSON.stringify({ credit, invalid, rate, overloaded }));
   }

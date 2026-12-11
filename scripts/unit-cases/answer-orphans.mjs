@@ -39,22 +39,29 @@ function publishedPositions(input, output) {
   let cursor = 0;
   const paragraphs = output.split(/\n\s*\n/).map((block) => block.split('\n').flatMap((line) => splitAnswerSentences(line)));
   const firsts = [];
+  const tidied = new Set();
   for (const sentences of paragraphs) {
     sentences.forEach((sentence, index) => {
-      while (cursor < flat.length && flat[cursor].text !== sentence) cursor += 1;
+      // QA-CHAT-EVAL-CLAUDE-01: after a withheld sentence the linking word of the next one goes ("그러나 수요 …" → "수요 …").
+      while (cursor < flat.length && flat[cursor].text !== sentence && flat[cursor].text.replace(LINKING, '') !== sentence) cursor += 1;
       if (cursor >= flat.length) throw new Error(`published text not in the input: ${sentence}`);
+      if (flat[cursor].text !== sentence) tidied.add(cursor);
       kept.add(cursor);
       if (index === 0) firsts.push(cursor);
       cursor += 1;
     });
   }
-  return { flat, kept, firsts };
+  return { flat, kept, firsts, tidied };
 }
-// No published qualifier follows a withheld sentence, and in particular no paragraph opens with one.
+const LINKING = /^(?:그러나|하지만|다만|또한|따라서)\s*,?\s+/;
+// No published qualifier follows a withheld sentence, and in particular no paragraph opens with one; a linking word is
+// taken off only a sentence that follows a withheld one.
 const noOrphan = (filter) => (input) => {
-  const { flat, kept, firsts } = publishedPositions(input, filter(textOf(input)));
+  const { flat, kept, firsts, tidied } = publishedPositions(input, filter(textOf(input)));
   const orphan = [...kept].find((at) => at > 0 && flat[at].kind === 'qualifier' && !kept.has(at - 1));
   if (orphan !== undefined) return `"${flat[orphan].text}" published after the withheld "${flat[orphan - 1].text}" (paragraph start: ${firsts.includes(orphan)})`;
+  const loose = [...tidied].find((at) => at === 0 || kept.has(at - 1));
+  if (loose !== undefined) return `"${flat[loose].text}" lost its linking word though the sentence before it was published`;
   return true;
 };
 // A sentence with its own supported figure is always published, wherever it stands.

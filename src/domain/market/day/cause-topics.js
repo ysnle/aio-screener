@@ -12,6 +12,8 @@
 
 // [id, pattern, short word (a row's reason), plain clause (the narrative's), groups the topic touches, side, generic,
 //  kinds (the move facts a company's own topic explains; every move kind when absent)]
+import { withAndParticle } from '../../content/korean-particle.js';
+
 export const CAUSE_TOPICS = Object.freeze([
   // 12/4: "Bitcoin tumbles below $50,000 as AI advances spread anxiety about the security of cryptocurrencies" and
   // "Bitcoin Continues Slide on Mounting Encryption-Security Concerns" matched no topic and left bitcoin −14% unexplained.
@@ -19,7 +21,15 @@ export const CAUSE_TOPICS = Object.freeze([
   ['crypto-security', /security of (?:crypto|bitcoin|blockchain)|encryption[- ]security|(?:crypto|bitcoin)(?:currency|currencies)?['’]?s?\s+security|암호\s?보안/i, '암호화폐 보안 우려', 'AI 발전이 암호화폐의 보안을 무너뜨릴 수 있다는 우려', Object.freeze(['theme:crypto']), -1],
   ['quantum', /quantum|post-quantum|encryption|crack(?:s|ing)?\s+(?:crypto|bitcoin|encryption)|양자|암호\s?(?:해독|위험)/i, '양자 암호 위험', '양자 컴퓨터가 암호를 풀 수 있다는 우려', Object.freeze(['theme:crypto']), -1],
   ['guidance-weak', /\b(?:weak|soft|disappointing|cuts?|lowers?|below)\b[^.]{0,40}\b(?:forecast|guidance|outlook)\b|\b(?:forecast|guidance|outlook)\b[^.]{0,30}\b(?:disappoints?|misses|falls short|below)\b|전망[^.]{0,10}(?:부진|하향|실망)/i, '다음 분기 전망 부진', '다음 분기 전망이 기대에 못 미침', Object.freeze([]), -1],
-  ['guidance-strong', /\b(?:raises?|lifts?|boosts?|hikes?|strong)\b[^.]{0,40}\b(?:forecast|guidance|outlook|view)\b|전망[^.]{0,10}상향/i, '전망 상향', '회사가 앞으로의 매출 전망을 올림', Object.freeze([]), 1],
+  // 12/10: S&P 500 −2.9% the session after a Fed hike, on a firm CPI and AI funding fears ("Nvidia stock sinks 5% as chips,
+  // neoclouds take a hit amid hawkish Fed, financing worries", "U.S. Stocks Slide on Inflation, Nvidia, AI Funding Fears",
+  // "Caterpillar Shares Drop as Nscale Pause Raises AI Trade Fears") matched no topic: NVDA carried no cause and the indices
+  // took the one topic a mover had (양자 암호 위험, from the crypto group). The market-wide reasons are topics of their own;
+  // a rate or inflation topic pushes stocks down and the dollar and yields up (RATE_SIDE_UP below).
+  ['ai-funding', /\b(?:AI|data[- ]cent(?:er|re)s?)\s+(?:financing|funding)\b|\b(?:financing|funding)\s+(?:fears?|worr(?:y|ies)|concerns?|risks?|strains?|stress)\b|\b(?:paus(?:es?|ed|ing)|halts?|halted|cancels?|cancell?ed|delays?|delayed)\b[^.]{0,40}\bdata[- ]cent(?:er|re)|\bdata[- ]cent(?:er|re)s?\b[^.]{0,40}\b(?:pause|halt|cancel|delay)|\bNscale\b|자금\s?조달\s?(?:우려|불안|위험)|데이터\s?센터[^.]{0,20}(?:중단|취소|연기)/i, 'AI 자금 조달 우려', 'AI 설비 투자에 들어갈 돈을 구하기 어려워진다는 우려', Object.freeze(['theme:ai_infra', 'theme:semiconductor']), -1],
+  ['rate-hike', /\brate[- ]hikes?\b|\bhawkish\b|\b(?:fed|fomc)\b[^.]{0,30}\b(?:hikes?|raises? rates|tighten\w*)\b|\bhigher[- ]for[- ]longer\b|금리\s?인상|매파|긴축\s?(?:우려|기조)/i, '금리 인상 우려', '연준이 금리를 더 올릴 수 있다는 우려', Object.freeze([]), -1],
+  ['inflation', /\bCPI\b|\b(?:sticky|hot|firm|stubborn)\b[^.]{0,20}\binflation\b|\binflation\b[^.]{0,30}\b(?:fears?|worr(?:y|ies)|concerns?|weighs?|rattles?|angst)\b|\b(?:slide|fall|drop|tumble)s?\b[^.]{0,20}\bon inflation\b|물가\s?(?:우려|부담|충격)|인플레이션\s?(?:우려|부담)/i, '물가 우려', '물가가 쉽게 내려오지 않는다는 우려', Object.freeze([]), -1],
+  ['guidance-strong', /\b(?:raises?|lifts?|boosts?|(?<!rate[- ])hikes?|strong)\b[^.]{0,40}\b(?:forecast|guidance|outlook|view)\b|전망[^.]{0,10}상향/i, '전망 상향', '회사가 앞으로의 매출 전망을 올림', Object.freeze([]), 1],
   // A report that a large customer of the AI chain sells less than expected (12/4: "WSJ reports OpenAI fourth-quarter
   // revenue weakness", "OpenAI Reportedly Fell Short of Its Sales Target", "OpenAI Slowdown Hits Tech Sentiment"): a
   // report on its revenue, not a results release.
@@ -39,21 +49,36 @@ const topicRow = (topic) => CAUSE_TOPICS.find(([id]) => id === topic) || null;
 /** The side a topic pushes the prices it touches: -1, +1, or 0 (either way); 0 for an unknown topic. */
 export const topicSide = (topic) => topicRow(topic)?.[5] || 0;
 /** Whether a topic's side contradicts a move of `change` (a down topic under a rise is no reason of it). */
-export const topicAgainst = (topic, change) => { const side = topicSide(topic); return !!side && Number.isFinite(change) && change !== 0 && Math.sign(change) !== side; };
+// The prices a rate or inflation worry pushes up while it pushes stocks down: the dollar and yields.
+const RATE_TOPICS = new Set(['rate-hike', 'inflation']);
+const RATE_SIDE_UP = new Set(['dxy', 'usdjpy', 'usdkrw', 'tnx', 'us2y', 'us10y', 'us30y']);
+export const topicAgainst = (topic, change, asset = null) => {
+  const side = topicSide(topic) * (asset && RATE_TOPICS.has(topic) && RATE_SIDE_UP.has(asset) ? -1 : 1);
+  return !!side && Number.isFinite(change) && change !== 0 && Math.sign(change) !== side;
+};
 
 /**
  * The linked headlines' topic: { topic, word, plainKo, groups, headline } (the headline the row's 보도 link opens), or null
  * when none names one. The quantum headline 12/3 also names Anthropic: the topic most headlines share wins, table order on
  * a tie. A generic topic is never a cause; with `change`, a topic whose side contradicts the move is passed over.
  */
-export function causeTopicOf(headlines, { change = null, kind = null } = {}) {
+export function causeTopicOf(headlines, { change = null, kind = null, asset = null } = {}) {
   const rows = (Array.isArray(headlines) ? headlines : []).filter((row) => row?.title || row?.titleKo);
   const hits = CAUSE_TOPICS.map(([topic, re, word, plainKo, groups, , generic, kinds], order) => ({ topic, word, plainKo, groups, generic, kinds, order, rows: rows.filter((row) => re.test(textOf(row))) }))
-    .filter((hit) => hit.rows.length && !hit.generic && !topicAgainst(hit.topic, change) && (!hit.kinds || !kind || hit.kinds.includes(kind)));
-  const top = hits.sort((a, b) => b.rows.length - a.rows.length || a.order - b.order)[0];
+    .filter((hit) => hit.rows.length && !hit.generic && !topicAgainst(hit.topic, change, asset) && (!hit.kinds || !kind || hit.kinds.includes(kind)));
+  // The topic the heaviest reports name: each naming headline counts by its news score (a wire's market recap outweighs
+  // a stock note), the count and then table order on a tie. 12/10: one headline each named 양자 암호 위험, 금리 인상 우려
+  // and AI 자금 조달 우려 under the S&P 500, and table order alone made the first the reason of a −2.9% session.
+  const weightOf = (hit) => hit.rows.reduce((sum, row) => sum + (Number(row.score) || Number(row.materiality) || 1), 0);
+  for (const hit of hits) hit.weight = weightOf(hit);
+  const [top, second] = hits.sort((a, b) => b.weight - a.weight || b.rows.length - a.rows.length || a.order - b.order);
   if (!top) return null;
-  const headline = [...top.rows].sort((a, b) => (b.materiality || 0) - (a.materiality || 0) || String(b.at || '').localeCompare(String(a.at || '')))[0];
-  return { topic: top.topic, word: top.word, plainKo: top.plainKo, groups: top.groups, headline };
+  const byWeight = (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0) || (b.materiality || 0) - (a.materiality || 0) || String(b.at || '').localeCompare(String(a.at || ''));
+  const headline = [...top.rows].sort(byWeight)[0];
+  // A second topic the same leading report names beside the first ("amid hawkish Fed, financing worries") is said with
+  // it: the report gave two reasons and the record keeps both (`also`), the first deciding groups and side.
+  const paired = second && second.rows.includes(headline) ? second : null;
+  return { topic: top.topic, word: paired ? `${withAndParticle(top.word)} ${paired.word}` : top.word, plainKo: top.plainKo, groups: top.groups, headline, ...(paired ? { also: paired.topic } : {}) };
 }
 
 // A report can explain a session's move only when it came out before that session's next one opened: a Korean close
@@ -68,7 +93,18 @@ export function causeDeadline(fact) {
   // US close and its evening recaps: until the next US session's open (13:30Z the next day).
   return Date.parse(`${fact.date}T13:30:00Z`) + 24 * 3600000;
 }
-export const inTime = (row, deadline) => { const at = Date.parse(row?.at || ''); return deadline == null || !Number.isFinite(at) || at <= deadline; };
+// …and only when it came out after the session before had closed: 12/10's S&P 500 (−2.9%) was linked to a 12/9 report of
+// a crypto rally. The weekday before (a holiday is not walked: that only narrows the window by a day), at that market's close.
+const US_CLOSE_UTC = 'T20:00:00Z';
+/** The earliest publication time a report can have and still be a reason of `fact`'s move (ms), or null for no limit. */
+export function causeOpening(fact) {
+  if (!fact?.date || !Number.isFinite(Date.parse(`${fact.date}T12:00:00Z`))) return null;
+  let cursor = Date.parse(`${fact.date}T12:00:00Z`) - 86400000;
+  while ([0, 6].includes(new Date(cursor).getUTCDay())) cursor -= 86400000;
+  const kr = KR_ASSETS.has(fact.asset) || /\.K[SQ]$/.test(String(fact.subjects?.[0] || ''));
+  return Date.parse(`${new Date(cursor).toISOString().slice(0, 10)}${kr ? KR_CLOSE_UTC : US_CLOSE_UTC}`);
+}
+export const inTime = (row, deadline, opening = null) => { const at = Date.parse(row?.at || ''); return !Number.isFinite(at) || ((deadline == null || at <= deadline) && (opening == null || at >= opening)); };
 
 /**
  * The cause record of one move fact from the ledger's headlines linked to it (`links`: { from, to }), or null. `tickers`
@@ -80,13 +116,13 @@ export function causeRecord(fact, facts, links) {
   const linked = new Set((Array.isArray(links) ? links : []).filter((link) => link?.to === fact.id).map((link) => link.from));
   if (!linked.size) return null;
   const deadline = causeDeadline(fact);
-  const headlines = (Array.isArray(facts) ? facts : []).filter((row) => row?.kind === 'headline' && linked.has(row.id) && inTime(row, deadline));
-  const found = causeTopicOf(headlines, { change: Number.isFinite(fact.change) ? fact.change : null, kind: fact.kind });
+  const headlines = (Array.isArray(facts) ? facts : []).filter((row) => row?.kind === 'headline' && linked.has(row.id) && inTime(row, deadline, causeOpening(fact)));
+  const found = causeTopicOf(headlines, { change: Number.isFinite(fact.change) ? fact.change : null, kind: fact.kind, asset: fact.asset || null });
   if (!found) return null;
   const re = topicRow(found.topic)[1];
   const naming = headlines.filter((row) => re.test(textOf(row)));
   const tickers = [...new Set([...(fact.subjects || []), ...naming.flatMap((row) => row.subjects || [])])].filter((sym) => !String(sym).startsWith('@'));
-  return { topic: found.topic, word: found.word, plainKo: found.plainKo, reportId: found.headline.id, tickers, groups: [...found.groups] };
+  return { topic: found.topic, word: found.word, plainKo: found.plainKo, reportId: found.headline.id, tickers, groups: [...found.groups], ...(found.also ? { also: found.also } : {}) };
 }
 
 /** A move fact's cause: the one the ledger stamped (not a generic topic an older ledger stamped), else the record its links give. */

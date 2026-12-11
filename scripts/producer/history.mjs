@@ -1074,7 +1074,7 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
     if (allDayPending.length) console.log(`[fetch-data] history: 24-hour daily bar not served yet ${allDayPending.map((row) => `${row.field} ${row.date}${row.overdue ? ' (gap)' : ''}`).join(', ')}`);
     hist.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (hist.length > 420) hist = hist.slice(hist.length - 420);  // 14개월 cap
-    await atomicWriteFile(HIST, JSON.stringify(compactHistoryRows(normalizeHistoryRows(hist)))); // history.v2
+    await atomicWriteFile(HIST, JSON.stringify(compactHistoryRows(normalizeHistoryRows(hist)))); // HISTORY_WRITE_SCHEMA (history-rows.js)
     // 이번 실행이 실제로 기록한 USD/KRW 확정 종가. FRED DEXKOUS 교차검증이 이 값을 기준으로
     // 삼는다 — 아티팩트가 실제로 담은 값이어야 검증이 의미를 갖는다. 없으면 null로 남겨 교차검증이
     // "판정 불가"를 말하게 한다(값을 지어내지 않는다).

@@ -42,7 +42,9 @@ const benchmarkLabelOf = (row) => (/\.KQ$/i.test(String(row?.sym || row?.symbol 
 
 /**
  * One row on the ladder: { symbol, state ('ready'|'base'|'template'|'partial'|null), met, unknown, checks, reasons (ids of
- * SETUP_REASON_WORDS), pivotPct, stopPct, depths, volumeRatio, pctSma200 }.
+ * SETUP_REASON_WORDS), pivotPct, stopPct, depths, volumeRatio, baseVolumeRatio, pctSma200 }.
+ * volumeRatio is the last session's volume over its 20-session mean (rvol20: the 거래량 column and the "평소보다 많아"
+ * reading); baseVolumeRatio is the VCP base's later half over its earlier half (vcpVolumeRatio: the drying check).
  */
 export function rowSetup(row) {
   // Registered fields go through their readiness: a value the producer marked unusable is unknown here, not a check.
@@ -59,9 +61,10 @@ export function rowSetup(row) {
   const unknown = checks.filter((check) => check.ok == null).length;
   const depths = Array.isArray(row?.vcpDepths) && row.vcpDepths.length ? row.vcpDepths.filter((depth) => finite(depth) != null) : null;
   const stopPct = depths?.length ? depths[depths.length - 1] : null;
-  const volumeRatio = finite(row?.vcpVolumeRatio);
+  const volumeRatio = value('rvol20');
+  const baseVolumeRatio = finite(row?.vcpVolumeRatio);
   const pivotPct = pivotDistancePct(row);
-  const base = { symbol: String(row?.sym || row?.symbol || '').toUpperCase(), met, unknown, checks, pivotPct, stopPct, depths, volumeRatio, pctSma200 };
+  const base = { symbol: String(row?.sym || row?.symbol || '').toUpperCase(), met, unknown, checks, pivotPct, stopPct, depths, volumeRatio, baseVolumeRatio, pctSma200 };
   if (unknown) return Object.freeze({ ...base, state: null, reasons: Object.freeze(checks.filter((check) => check.ok === false).map((check) => check.id)) });
   const reasons = checks.filter((check) => check.ok === false).map((check) => check.id);
   let state = 'partial';
@@ -75,7 +78,7 @@ export function rowSetup(row) {
       if (stopPct != null && stopPct > SETUP_RULES.maxStopPct) reasons.push('stopWide');
       if (!reasons.length && stopPct != null) state = 'ready';
     }
-    if (volumeRatio != null && volumeRatio >= SETUP_RULES.dryVolumeRatio) reasons.push('volumeNotDry');
+    if (baseVolumeRatio != null && baseVolumeRatio >= SETUP_RULES.dryVolumeRatio) reasons.push('volumeNotDry');
   }
   return Object.freeze({ ...base, state, reasons: Object.freeze(reasons) });
 }

@@ -11,7 +11,7 @@ import { fearGreedBand as publishedFearGreedBand } from '../../domain/market/sen
 import { createTrendChart } from './trend-chart.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
-import { sentimentNextCheck, sentimentVerdictLink } from '../../domain/market/sentiment/sentiment-link.js';
+import { sentimentMoveSaid, sentimentNextCheck, sentimentVerdictLink } from '../../domain/market/sentiment/sentiment-link.js';
 import { renderNextSteps } from './page-flow.js';
 import { el } from './dom.js';
 import { gaugeBar } from './gauge-bar.js';
@@ -48,6 +48,16 @@ function cardRow(doc, card) {
 const PART_FACE = Object.freeze({ '정크본드 수요': '고위험 회사채 수요' });
 /** A rank window in months, not sessions: 164 → "최근 약 8개월"; a full year of sessions or more, or unknown → "최근 1년". */
 export const sampleWords = (sessions) => (!Number.isFinite(sessions) || sessions >= RULES.technical.fullYearSessions ? '최근 1년' : `최근 약 ${Math.max(1, Math.round(sessions / 21))}개월`);
+/**
+ * The windows of several components as one caption: one window when they share it, else the true range ("최근 약 8개월~1년",
+ * 12/10: 165 to 252 sessions under one "최근 약 8개월").
+ */
+export function sampleRangeWords(samples) {
+  const known = samples.filter(Number.isFinite);
+  if (!known.length) return sampleWords(null);
+  const low = sampleWords(Math.min(...known)), high = sampleWords(Math.max(...known));
+  return low === high ? low : `${low}~${high.replace('최근 ', '').replace('약 ', '')}`;
+}
 
 function contributionBars(doc, c) {
   const rows = c.rows.filter((row) => Number.isFinite(row.score));
@@ -55,12 +65,16 @@ function contributionBars(doc, c) {
   const node = el(doc, 'figure', null, 'fig fig-bars senti-parts');
   node.setAttribute('role', 'img');
   node.setAttribute('aria-label', `심리 판정 구성 요소: ${rows.map((row) => `${row.label} ${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`).join(', ')}`);
-  const caption = el(doc, 'figcaption', `${sampleWords(c.sample)} 안에서의 위치 (0 가장 낮음, 100 가장 높음)`, 'fig__title');
-  caption.title = `${c.sample != null ? `최근 ${c.sample}거래일 ` : ''}백분위, 가운데 50 · ${RULES.sentiment.fearRankAtOrBelow} 이하 ${SENTIMENT_SIDE_WORDS.fear}, ${RULES.sentiment.greedRankAtOrAbove} 이상 ${SENTIMENT_SIDE_WORDS.greed}`;
+  // Each component ranks over its own record (composite-fear-greed.js `sample`): the caption names their true range, each
+  // row its own window.
+  const samples = rows.map((row) => row.sample ?? null);
+  const caption = el(doc, 'figcaption', `${sampleRangeWords(samples.length ? samples : [c.sample])} 안에서의 위치 (높을수록 100에 가까움)`, 'fig__title');
+  caption.title = `요소별 최근 거래일 백분위, 가운데 50 · ${RULES.sentiment.fearRankAtOrBelow} 이하 ${SENTIMENT_SIDE_WORDS.fear}, ${RULES.sentiment.greedRankAtOrAbove} 이상 ${SENTIMENT_SIDE_WORDS.greed}`;
   node.append(caption);
   for (const row of rows) {
     const line = el(doc, 'div', null, 'fig-bars__row');
     line.dataset.side = row.side;
+    if (Number.isFinite(row.sample)) line.title = `${sampleWords(row.sample)}(${row.sample}거래일) 안에서의 위치`;
     line.append(el(doc, 'span', PART_FACE[row.label] || row.label, 'fig-bars__label'), signedBar(doc, row.score - 50, 50, { tone: 'flat', digits: 0 }), el(doc, 'span', `${Math.round(row.score)} ${SENTIMENT_SIDE_WORDS[row.side]}`, 'fig-bars__value'));
     node.append(line);
   }
@@ -164,7 +178,8 @@ export function renderSentimentBoard({ documentRef: doc, root }) {
   const synthesis = doc.getElementById('sentiment-synthesis');
   if (synthesis) synthesis.replaceChildren(...(model.tally.length ? model.tally.map((text) => el(doc, 'span', text, 'sx-chip sx-chip--sm sx-chip--neutral')) : [doc.createTextNode('기준일에 맞는 심리 지표 관측 없음')]));
   paintCounter(doc, sentimentCounter({ model, regime }));
-  paintVerdictLink(doc, [sentimentVerdictLink(regime, axis), sentimentNextCheck(model.cards.find((card) => card.contributions)?.contributions)].filter(Boolean).join(' '));
+  // Why the gauge moved that session, where 심리 sits against the verdict, and what turns it (sentiment-link.js).
+  paintVerdictLink(doc, [model.asOf ? sentimentMoveSaid(inputs?.history, model.asOf) : '', sentimentVerdictLink(regime, axis), sentimentNextCheck(model.cards.find((card) => card.contributions)?.contributions)].filter(Boolean).join(' '));
   renderFearGreedGauge(doc, model.cards.find((card) => card.id === 'fg'));
   const bridge = { ...temperatureBridgeInput(root), fearGreedBand: model.cards.find((card) => card.id === 'fg')?.state?.label || null, sentimentState: axis?.state || null };
   // The head is the verdict against the fear gauge (bridges.js fear-greed-verdict); the cooling clause is the 가격 온도

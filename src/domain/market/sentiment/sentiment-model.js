@@ -93,7 +93,8 @@ export function sentimentContributions(read) {
   if (!composite) return null;
   const S = RULES.sentiment;
   const sideOf = (row) => (row.status !== 'ok' || !Number.isFinite(row.score) ? null : row.score <= S.fearRankAtOrBelow ? 'fear' : row.score >= S.greedRankAtOrAbove ? 'greed' : 'middle');
-  const rows = composite.components.map((row) => Object.freeze({ id: row.id, label: row.label, score: row.status === 'ok' ? row.score : null, side: sideOf(row), status: row.status, text: componentText(row) }));
+  const rows = composite.components.map((row) => Object.freeze({ id: row.id, label: row.label, score: row.status === 'ok' ? row.score : null, side: sideOf(row), status: row.status, text: componentText(row),
+    sample: row.status === 'ok' && Number.isFinite(row.sample) ? row.sample : null }));
   return Object.freeze({ shown: composite.status !== 'withheld', state: read.state, overheated: !!read.overheated, fear: read.fear.length, greed: read.greed.length, ready: read.ready.length,
     total: composite.componentsTotal, asOf: composite.asOf, sample: shortRankSample(composite.components), rows: Object.freeze(rows) });
 }

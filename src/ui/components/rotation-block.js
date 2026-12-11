@@ -59,6 +59,9 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
   const periodOf = (win) => (win.id === 'low' && rotation.low ? `${shortDate(rotation.low)} 저점 뒤` : win.label);
   head.append(el(doc, 'th', '묶음(종목 수)'), ...windows.map((win) => {
     const th = el(doc, 'th', periodOf(win));
+    // A counted window names its sessions' dates (12/4: "20거래일" beside the theme list's "1개월", a session apart and of
+    // opposite signs, with no dates on either; theme-read.js themeMonthWindow dates the month the same way).
+    if (win.sessions > 1 && win.id !== 'low' && win.first && win.to) th.append(el(doc, 'small', ` ${shortDate(win.first)}~${shortDate(win.to)}`, 'rotation-heat__window'));
     if (win.word) th.title = win.word;
     return th;
   }));

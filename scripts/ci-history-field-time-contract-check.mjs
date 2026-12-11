@@ -4,7 +4,8 @@ import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 import { deriveMarketSession } from './build-market-snapshot.mjs';
 import { readProducerSource } from './lib/producer-source.mjs'; // fetch-data.mjs + the lib modules split out of it
 import { holdRepeatedSessions, continuousReopenPrint, mergeMacroLastKnownGood, normalizeHistoryRows, parseBeaPceHtml, validateMarketAnalysisText, HIST_FIELD_PLAUSIBILITY, histValueWithinPlausibility, parseFredDexkousCsv, compareUsdKrwCrossCheck } from './fetch-data.mjs';
-import { readHistoryRows, compactHistoryRows } from '../src/domain/market/indices/history-rows.js';
+import { readHistoryRows, compactHistoryRows, HISTORY_SCHEMA_V2, HISTORY_SCHEMA_V3, HISTORY_WRITE_SCHEMA } from '../src/domain/market/indices/history-rows.js';
+import { artifactBasisSession, artifactContractDrift, artifactProducedAt, sameExceptVolatile, ARTIFACT_FRESHNESS } from '../src/data/contracts/artifact-freshness.js';
 import * as macroSources from './lib/macro-sources.mjs';
 import { observationSessionDate } from '../src/domain/market/session/history-session.js';
 
@@ -165,6 +166,36 @@ if (errors.length) fail(errors.slice(0, 12).join('; '));
   }
   if (missing) fail(`v59.70 R2 ${missing} field meta(s) lack one of the five keys after the history.v2 round trip`);
   if (expanded.length !== history.length) fail(`v59.70 R2 history.v2 expands to ${expanded.length} rows, stored ${history.length}`);
+}
+
+// v61.01 history.v3 (field-profile table): the whole committed file, written as v3 and read back, is the same rows down to
+// the JSON string (values, every field meta, key order), in both stored shapes, and v3 is what the byte budget needs.
+// The freshness ledger reads the stored shape by path, so those paths must hold in v3 before producers may write it.
+{
+  const stored = readJson('public-data/history.json');
+  const text = JSON.stringify(history);
+  const v3 = compactHistoryRows(history, { schema: HISTORY_SCHEMA_V3 });
+  const v3Text = JSON.stringify(v3);
+  if (v3.schemaVersion !== HISTORY_SCHEMA_V3 || !Array.isArray(v3.profiles)) fail('v61.01 compactHistoryRows(rows, { schema: history.v3 }) did not write the history.v3 profile table');
+  if (JSON.stringify(readHistoryRows(JSON.parse(v3Text))) !== text) fail('v61.01 history.v3 round trip: the committed history written as v3 and read back differs from the original rows');
+  const v2 = compactHistoryRows(history, { schema: HISTORY_SCHEMA_V2 });
+  if (JSON.stringify(readHistoryRows(JSON.parse(JSON.stringify(v2)))) !== text) fail('v61.01 history.v2 round trip differs from the original rows');
+  if (![HISTORY_SCHEMA_V2, HISTORY_SCHEMA_V3].includes(HISTORY_WRITE_SCHEMA) || compactHistoryRows(history).schemaVersion !== HISTORY_WRITE_SCHEMA) fail('v61.01 producers write ' + HISTORY_WRITE_SCHEMA + ', which compactHistoryRows does not produce by default');
+  const metas = history.reduce((count, row) => count + Object.keys(row?.fieldMeta || {}).length, 0);
+  if (v3.profiles.length > 400 || v3.profiles.length * 20 > metas) fail('v61.01 history.v3 holds ' + v3.profiles.length + ' profiles for ' + metas + ' field metas: a per-row key is being stored in the profile table');
+  const v2Bytes = Buffer.byteLength(JSON.stringify(v2)); const v3Bytes = Buffer.byteLength(v3Text);
+  if (v3Bytes > v2Bytes * 0.6) fail('v61.01 history.v3 is ' + v3Bytes + ' B against history.v2 ' + v2Bytes + ' B: less than 40% smaller');
+  const reference = Array.isArray(stored) ? v2 : stored;
+  if (artifactContractDrift('history.json', v3).length) fail('v61.01 history.v3 no longer holds a freshness path: ' + artifactContractDrift('history.json', v3).join(', '));
+  if (JSON.stringify(artifactBasisSession('history.json', v3)) !== JSON.stringify(artifactBasisSession('history.json', reference)) || artifactProducedAt('history.json', v3) !== artifactProducedAt('history.json', reference)) fail('v61.01 the freshness ledger reads a different basis session or clock from history.v3');
+  // A run that moved only check clocks keeps the published bytes in v3 too; a moved observation time does not.
+  const recheck = (rows, shift) => rows.map((row, index) => index < rows.length - 1 || !row.fieldMeta ? row : { ...row, fieldMeta: Object.fromEntries(Object.entries(row.fieldMeta).map(([field, meta]) => [field, meta && meta.fetchedAt && meta.fetchedAt === meta.lastSuccessfulAt ? shift(meta) : meta])) });
+  const later = (iso) => new Date(Date.parse(iso) + 1800000).toISOString();
+  const clocksOnly = compactHistoryRows(recheck(history, (meta) => ({ ...meta, fetchedAt: later(meta.fetchedAt), lastSuccessfulAt: later(meta.lastSuccessfulAt) })), { schema: HISTORY_SCHEMA_V3 });
+  const observed = compactHistoryRows(recheck(history, (meta) => ({ ...meta, observedAt: later(meta.fetchedAt) })), { schema: HISTORY_SCHEMA_V3 });
+  const keys = ARTIFACT_FRESHNESS['history.json'].volatileKeys;
+  if (JSON.stringify(clocksOnly) === v3Text || !sameExceptVolatile(v3, clocksOnly, keys)) fail('v61.01 a history.v3 run that moved only field check clocks is not read as unchanged by the freshness ledger');
+  if (sameExceptVolatile(v3, observed, keys)) fail('v61.01 a moved observation time in history.v3 is read as unchanged');
 }
 
 const data = readJson('public-data/data.json');

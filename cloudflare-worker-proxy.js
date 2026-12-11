@@ -65,8 +65,8 @@ const ALLOWED_DOMAINS = [
   'query1.finance.yahoo.com',
   'query2.finance.yahoo.com',
   'finance.yahoo.com',
-  // 뉴스/RSS
-  'api.rss2json.com',
+  // v61: api.rss2json.com left: since v60.99 its path rule refused every URL, and the browser calls it only directly
+  // (js/aio-data.js rss2jsonFallback, fetchWithTimeout), never through this Worker.
   // v57.81: Alpha Vantage, Twelve Data, Finnhub, FRED API, FMP, NewsData, Stooq and Nitter left the list.
   // Their personal-key and fallback clients were retired (v57.67-v57.79) and no browser path relays them;
   // Actions producers call providers directly. src/data/providers/proxy-transport.js _AIO_SHARED_WORKER_HOSTS mirrors this list.
@@ -89,15 +89,13 @@ const ALLOWED_DOMAINS = [
   'api.coingecko.com',
 ];
 
-// v60.99: two allowlisted hosts fetch other URLs on the caller's behalf (rss2json's rss_url, rsshub's transform
-// routes), which made this Worker an open relay to any address through them. Their paths are pinned to what the
-// browser really sends here. api.rss2json.com is called only when no Worker is configured (js/aio-data.js
-// rss2json fallback runs `if (!_hasCfWorker)`, straight from the browser), so no rss2json URL is relayed; rsshub.app
-// serves only the Telegram channel feeds of js/aio-data.js's TG sources. The hosts stay listed because
-// src/data/providers/proxy-transport.js mirrors this list (scripts/ci-proxy-continuity-check.mjs).
+// v60.99: an allowlisted host that fetches other URLs on the caller's behalf (rsshub's transform routes) made this
+// Worker an open relay to any address through it, so its paths are pinned to what the browser really sends here:
+// rsshub.app serves only the Telegram channel feeds of js/aio-data.js's TG sources. (api.rss2json.com, which fetches
+// its rss_url, left ALLOWED_DOMAINS in v61; src/data/providers/proxy-transport.js mirrors that list,
+// scripts/ci-proxy-continuity-check.mjs.)
 const RSSHUB_TELEGRAM_CHANNELS = Object.freeze(['insidertracking', 'bornlupin', 'HANAchina', 'walterbloomberg', 'firstsquawk', 'financialjuicechannel']);
 const RELAY_PATH_RULES = Object.freeze({
-  'api.rss2json.com': () => false,
   'rsshub.app': (url) => !url.search && !url.hash && RSSHUB_TELEGRAM_CHANNELS.some((slug) => url.pathname === '/telegram/channel/' + slug),
 });
 // One policy for the first URL and every redirect hop: http(s), not private, an allowlisted host, and that host's path rule.

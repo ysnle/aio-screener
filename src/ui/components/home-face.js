@@ -136,6 +136,38 @@ function paintRelease(doc, root, narrative, nowMs) {
   }).catch(() => {});
 }
 
+// The window's top event under the head (session-events.js: the session's and the previous session's FOMC decision,
+// monthly releases and tier-1 reports, the heaviest kind first) in its mark and the first sentence of its rule reading,
+// then the next scheduled check when the head names none (12/11 the head had no 다음 확인: the ledger's upcoming rows were
+// ranked minor). The owners load after the head; a quiet window adds nothing.
+function paintEventPointer(doc, root, opening, narrative, history, nowMs) {
+  const host = doc.getElementById('home-hero-desc');
+  if (!host || host.hidden) return;
+  Promise.all([import('../../domain/briefing/session-events.js'), import('../../domain/macro/release-reading.js')]).then(([events, release]) => {
+    if (!host.isConnected || host.dataset.asOf !== opening.asOf) return;
+    host.querySelectorAll('.home-headline__event, .home-headline__check').forEach((node) => node.remove());
+    const day = root?.[MARKET_DAY.key] || null;
+    const { events: list } = events.sessionEvents({ asOf: opening.asOf, history, briefs: root?.[EVENT_BRIEFS.key] || null, releases: release.releaseReadings(release.releaseInputsOf(root, nowMs)),
+      macroHistory: root?._aioMacroHistory || null, day, calendar: root?.[EARNINGS_CALENDAR.key] || null });
+    const top = events.topEvent(list);
+    const nodes = [];
+    if (top) {
+      const sentence = top.reading?.text ? firstSentence(top.reading.text) : '';
+      nodes.push(el(doc, 'p', `${shortDate(top.date)} ${top.mark}${sentence ? `: ${sentence}` : ''}`, 'home-block__line home-headline__event'));
+    }
+    const next = narrative?.nextFact?.label ? null : events.nextCheck(day, opening.asOf, nowMs);
+    if (next) {
+      const go = el(doc, 'button', `다음 확인: ${factWhen(next)} ${next.label} ↓`, 'flow-next-link home-headline__next home-headline__check');
+      go.type = 'button';
+      go.addEventListener('click', () => doc.getElementById('home-ahead')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      nodes.push(go);
+    }
+    if (!nodes.length) return;
+    const anchor = host.querySelector('.home-headline__tie') || host.querySelector('.home-headline');
+    if (anchor) anchor.after(...nodes); else host.append(...nodes);
+  }).catch(() => {});
+}
+
 // The 10-year chip under the session head:that session's own close and its change from the history (close-series.js),
 // never a quote observed before it (the live cell printed 4.92 at 04:59 KST under "12/1 미국 정규장" while the 12/1 close
 // was 5.05%, +13bp). On a day the ledger marks unusual (market-day price fact, RULES.moveMateriality.unusualZ — the line
@@ -491,6 +523,7 @@ export function renderHomeFace({ documentRef: doc, root, interpretation, regime,
     advanceRatio: sessionAdvanceRatio(history, opening.asOf) });
   paintHeadline(doc, opening, root?._aioSessionPath || null, narrative);
   paintRelease(doc, root, narrative, nowMs);
+  paintEventPointer(doc, root, opening, narrative, history, nowMs);
   paintRates(doc, history, day, opening.asOf);
   paintWhy(doc, root, day, opening, nowMs, narrative);
   paintFlow(doc, opening, narrative);

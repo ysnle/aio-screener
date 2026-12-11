@@ -308,6 +308,12 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
       visible = filterCounts.text;
     }
     if (!visible && !isPartialStream) visible = '확인된 근거로 쓸 수 있는 문장이 남지 않았습니다. 질문을 조금 좁혀 다시 보내 주세요.';
+    // QA-CHAT-EVAL-CLAUDE-01: a company name written beside another company's ticker ("케이던스(CASY)") takes the ticker's
+    // registry name; the ticker is what the figures were read by.
+    var namePublication = window.AIO_ARCH && typeof window.AIO_ARCH.getAIOrchestrator === 'function' && window.AIO_ARCH.getAIOrchestrator()?.answerPublication;
+    if (visible && namePublication && typeof namePublication.reconcileTickerNames === 'function' && window.AIO_TICKER_NAME_REGISTRY) {
+      visible = namePublication.reconcileTickerNames(visible, window.AIO_TICKER_NAME_REGISTRY.entries).text;
+    }
     if (meta.stripChips !== false && typeof stripChips === 'function') visible = stripChips(visible);
     var gate = (typeof _aioApplyAIActionGate === 'function')
       ? _aioApplyAIActionGate(visible, meta)
@@ -448,8 +454,13 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
     if (limitationNotes.length && gate.blocked !== true) {
       var limitationSummary = answerPublication && answerPublication.summarizeAnswerLimitations;
       var searchSummary = searchCitations.length ? { searchedSentences: filterCounts && filterCounts.searchedSentences, removedNumericSentences: filterCounts && filterCounts.removedNumericSentences, toolDates: filterCounts && filterCounts.toolDates, derivedSentences: filterCounts && filterCounts.derivedSentences, brokenSentences: filterCounts && filterCounts.brokenSentences, withheldTopics: filterCounts && filterCounts.withheldTopics } : null;
+      // QA-CHAT-EVAL-CLAUDE-01: the withheld-figure phrase follows what the reader does not see, with its count (removed
+      // sentences and cells, and dropped claims the answer's own prose does not print), never a reason alone.
+      var removedVisible = answerPublication && typeof answerPublication.visibleRemovals === 'function'
+        ? answerPublication.visibleRemovals({ filterCounts: filterCounts, droppedClaims: publishablePlan.droppedClaims, text: answerPlanAudit.plan ? [answerPlanAudit.plan.summary].concat((answerPlanAudit.plan.sections || []).map(function(section) { return typeof section === 'string' ? section : section && section.body; })).join('\n') : raw })
+        : null;
       var limitationLine = limitationSummary ? limitationSummary((gate.limitations || []).concat(gate.unverifiedNumericNotice ? ['current-numeric-claim-unverified'] : []), { figuresShown: figuresShown, search: searchSummary,
-        claimFiguresWritten: !!(answerPublication.droppedFiguresWritten && answerPublication.droppedFiguresWritten(publishablePlan.droppedClaims, visible)) }) : '';
+        claimFiguresWritten: !!(answerPublication.droppedFiguresWritten && answerPublication.droppedFiguresWritten(publishablePlan.droppedClaims, visible)), removed: removedVisible, topics: filterCounts && filterCounts.withheldTopics }) : '';
       // With no header line the notes stay in the folded 답변 근거 panel only.
       gate = Object.assign({}, gate, { text: (limitationLine ? limitationLine + '\n\n' : '') + gate.text, limitationNotes: limitationNotes });
     }

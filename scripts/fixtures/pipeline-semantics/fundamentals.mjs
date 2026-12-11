@@ -76,6 +76,11 @@ export const cases = [
       const text = textOf(bars);
       assert.doesNotMatch(text, /서버 \S+ \S+, 0%/, 'an unknown share prints no percentage');
       assert.match(text, /300억 달러, 30%/, 'an omitted share reads against company revenue, not the listed segments');
+      assert.doesNotMatch(text, /부문 간 거래/, 'shares under 100% carry no elimination note');
+      // v61: shares of consolidated revenue past 100% (segment sales before inter-segment elimination) say why.
+      const krw = (name, revenue, share) => ({ name, revenue, unit: 'KRW tn', share });
+      const over = textOf(segmentBars(stubDocument(), { revenue: { value: 195.3, unit: 'KRW tn' }, segments: [krw('DS', 147.1, 75.3), krw('DX', 52.1, 26.7), krw('SDC', 8, 4.1), krw('Harman', 4.3, 2.2)] }));
+      assert.match(over, /부문 간 거래가 들어 있어 합이 108%/, 'segment shares summing past 100% carry the elimination note');
   } },
   { id: 'P25-READ-02', name: '가중치 0·모델 실패·사유 미상을 모두 유효값 80% 부족으로 설명하지 않는다', run: async ({ load }) => {
       const { buildOutOfUniverseRead } = await load('src/domain/entity/out-of-universe-read.js');

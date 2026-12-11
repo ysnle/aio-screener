@@ -14,11 +14,11 @@ let stagesModule = null;
 // The ladder of the rebound's stages (domain/market/regime/rally-stages.js), a lazy chunk: one bar of all six stages under
 // the head ("반등 단계 k/6: 단계명"), each stage's value and the two exit/return rules into the block's raw fold.
 function paintStages(doc, slot, rawRows, history, asOf, onFill) {
-  (stagesModule ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, RALLY_STAGE_NAMES }) => {
+  (stagesModule ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, rallyStageName }) => {
     const ladder = rallyStages(history, { through: asOf });
     if (!ladder) { slot.hidden = true; return; }
     const at = ladder.stages.findIndex((row) => row.id === ladder.at);
-    const head = el(doc, 'p', ladder.at ? say('반등 단계 {k}/{n}: {name}', { k: String(at + 1), n: String(ladder.stages.length), name: RALLY_STAGE_NAMES[ladder.at] }).text : '반등 단계 없음', 'rebound-track__stage-head');
+    const head = el(doc, 'p', ladder.at ? say('반등 단계 {k}/{n}: {name}', { k: String(at + 1), n: String(ladder.stages.length), name: rallyStageName(ladder) }).text : '반등 단계 없음', 'rebound-track__stage-head');
     const bar = el(doc, 'ol', null, 'rebound-track__stages');
     bar.setAttribute('aria-label', head.textContent);
     ladder.stages.forEach((row, index) => {

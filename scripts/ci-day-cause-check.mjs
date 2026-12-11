@@ -705,7 +705,7 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   const macroCalendar = { schedules: { ...future, 'us-ism-svc': ['2026-12-03'], 'us-nfp': ['2026-12-04'] } };
   const sunday = publishedCompleteness({ now, macroCalendar, day: { sessions: { us: '2026-12-04' },
     facts: [...prices.filter((fact) => !['btc', 'eth'].includes(fact.asset)), move('NVDA', -7.8), move('AVGO', -7.8), move('ORCL', -9.4), { kind: 'release', id: 'release:macro|Unemployment Rate, 11월|2026-12-04', label: '미국 실업률', date: '2026-12-04', actual: 4 }] } });
-  assert.deepEqual(sunday.failures, ['price facts missing for btc, eth', 'none of the 3 ranked moves of 2026-12-04 carries a cause']);
+  assert.deepEqual(sunday.failures, ['price facts missing for btc, eth', 'none of the 3 ranked moves of 2026-12-04 carries a cause (0/3)']);
   assert.deepEqual(sunday.warnings, ['large move without a reason: ORCL -9.4% (2026-12-04)', 'schedule without a future date: us-nfp', 'release without a result: us-ism-svc 2026-12-03'], 'the jobs result exists but its next date is missing; the ISM release lacks coverage');
   const saturday = publishedCompleteness({ now, macroCalendar: { schedules: { ...future, 'us-ism-svc': ['2026-12-03'] } }, data: { news: [{ title: 'ISM services PMI rises to 53.1 in November', eventTime: '2026-12-03T15:03:00Z' }] }, day: { sessions: { us: '2026-12-04' },
     facts: [...prices, move('NVDA', -7.8, { cause: { word: '오픈AI 매출 부진' } }), move('AVGO', -7.8), move('ORCL', -9.4, { cause: { word: '신용 위험 확대' } })] } });
@@ -729,14 +729,55 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-07' }, '2026-12-08T00:00:00Z'), ['US session 2026-12-07 closed 180 minutes ago and the ledger still stands at 2026-12-04']);
   assert.deepEqual(ledgerAt({ us: '2026-12-07', kr: '2026-12-07' }, '2026-12-08T09:30:00Z'), ['KR session 2026-12-08 closed 180 minutes ago and the ledger still stands at 2026-12-07']);
   assert.deepEqual(ledgerAt({ us: '2026-12-04', kr: '2026-12-04' }, '2026-12-06T11:30:00Z'), [], 'a weekend has no newer session to reflect');
-  assert.deepEqual(saturday.counts, { assets: ASSETS.length, missingAssets: 0, rankedMoves: 3, causedMoves: 2, unexplainedLarge: 0, pastReleases: 1 });
+  assert.deepEqual(saturday.counts, { assets: ASSETS.length, missingAssets: 0, rankedMoves: 3, causedMoves: 2, unexplainedLarge: 0, pastReleases: 1, koreaLarge: 0, koreaUncaused: 0, topEvent: 'not-judged' });
   // News providers lag the close: no cause on the 12/7 session one hour after its 21:00Z close is pending, not a failure;
   // past the ledger's 150-minute grace (SESSION_REFLECT_GRACE_MS) it fails.
   const uncaused = (at) => publishedCompleteness({ now: Date.parse(at), day: { sessions: { us: '2026-12-07', kr: '2026-12-07' },
     facts: [...prices, ...['NVDA', 'AVGO', 'ORCL'].map((sym) => ({ ...move(sym, -3), date: '2026-12-07' }))] } });
   const early = uncaused('2026-12-07T22:00:00Z');
-  assert.deepEqual([early.failures, early.pending], [[], ['none of the 3 ranked moves of 2026-12-07 carries a cause']], 'inside the grace the missing causes are pending');
-  assert.deepEqual(uncaused('2026-12-08T00:00:00Z').failures, ['none of the 3 ranked moves of 2026-12-07 carries a cause'], 'past the grace they fail');
+  assert.deepEqual([early.failures, early.pending], [[], ['none of the 3 ranked moves of 2026-12-07 carries a cause (0/3)']], 'inside the grace the missing causes are pending');
+  assert.deepEqual(uncaused('2026-12-08T00:00:00Z').failures, ['none of the 3 ranked moves of 2026-12-07 carries a cause (0/3)'], 'past the grace they fail');
+});
+
+// The published-day classes the v60.91 audit listed and the check left open: a session of one or two ranked moves without
+// any cause (12/8: 0 of 2 passed), a Korean index session past the large-move line without a cause (12/4: KOSPI -5.0%,
+// KOSDAQ -5.9%), and the day's top event absent from the 브리핑 reading (12/4: the reading led with a SiTime split).
+check('v60.99 published completeness: ranked moves judged from one up, Korean index causes, the top event in the briefing', async () => {
+  const { publishedCompleteness, KOREA_CAUSE_PCT } = await import('./lib/published-completeness.mjs');
+  const { ASSETS } = await import('../src/domain/market/day/facts.js');
+  const { RULES } = await import('../src/domain/rules/thresholds.js');
+  const at =(date, rest = {}) => ASSETS.map((asset) => ({ kind: 'price', asset: asset.field, date, ...rest }));
+  const move = (sym, change, date, extra = {}) => ({ id: `stock:${sym}:${date}`, kind: 'stock-move', date, rank: 'lead', subjects: [sym], label: sym === 'NVDA' ? '엔비디아' : sym, change, ...extra });
+  // 12/8 (US close 21:00Z): two and one ranked moves, none caused, three hours after the close.
+  const usAt = (moves, now = '2026-12-09T00:00:00Z') => publishedCompleteness({ now: Date.parse(now), day: { sessions: { us: '2026-12-08', kr: '2026-12-08' }, facts: [...at('2026-12-08'), ...moves] } });
+  assert.deepEqual(usAt([move('MSFT', -3, '2026-12-08'), move('ORCL', -4, '2026-12-08')]).failures, ['none of the 2 ranked moves of 2026-12-08 carries a cause (0/2)'], 'two ranked moves without a cause fail');
+  assert.deepEqual(usAt([move('MSFT', -3, '2026-12-08')]).failures, ['none of the 1 ranked moves of 2026-12-08 carries a cause (0/1)'], 'one ranked move without a cause fails');
+  assert.deepEqual(usAt([move('MSFT', -3, '2026-12-08')], '2026-12-08T22:00:00Z').pending, ['none of the 1 ranked moves of 2026-12-08 carries a cause (0/1)'], 'inside the grace it is pending');
+  assert.deepEqual(usAt([move('MSFT', -3, '2026-12-08', { cause: { word: '실적' } }), move('ORCL', -4, '2026-12-08')]).failures, [], 'one of two with a cause passes');
+  assert.deepEqual(usAt([]).failures, [], 'a session without ranked moves has nothing to explain');
+  assert.equal(KOREA_CAUSE_PCT, RULES.largeMove.attributionKospiPct, 'the Korean line is the briefing large-move line');
+  // 12/4 KR (close 06:30Z): KOSPI -5.0%, KOSDAQ -5.9% without a cause line, read on Sunday.
+  const krAt = (rows, now = '2026-12-06T11:30:00Z', session = '2026-12-04') => publishedCompleteness({ now: Date.parse(now), day: { sessions: { us: '2026-12-04', kr: session },
+    facts: [...at('2026-12-04').filter((fact) => !['kospi', 'kosdaq'].includes(fact.asset)), ...rows.map(([asset, change, cause]) => ({ kind: 'price', asset, date: session, change, ...(cause ? { cause: { word: cause } } : {}) })), move('NVDA', -7.8, '2026-12-04', { cause: { word: '오픈AI 매출 부진' } })] } });
+  const kr = krAt([['kospi', -5.0], ['kosdaq', -5.9]]);
+  assert.deepEqual(kr.failures, ['Korean index move without a cause: kospi -5.0%, kosdaq -5.9% (2026-12-04)']);
+  assert.deepEqual([kr.counts.koreaLarge, kr.counts.koreaUncaused], [2, 2]);
+  assert.deepEqual(krAt([['kospi', -5.0, '오픈AI 쇼크'], ['kosdaq', -5.9, '오픈AI 쇼크']]).failures, [], 'both with a cause pass');
+  assert.deepEqual(krAt([['kospi', 1.7], ['kosdaq', -KOREA_CAUSE_PCT + 0.01]]).failures, [], 'under the line nothing is asked');
+  const krEarly = krAt([['kospi', -5.0], ['kosdaq', -5.9]], '2026-12-08T07:30:00Z', '2026-12-08');
+  assert.deepEqual([krEarly.failures.filter((line) => /Korean/.test(line)), krEarly.pending], [[], ['Korean index move without a cause: kospi -5.0%, kosdaq -5.9% (2026-12-08)']], 'one hour after the Seoul close it is pending');
+  // The top event: the heaviest thread's lead of the session against the verified reading written after the 12/4 close.
+  const briefing = (summary, generatedAt = '2026-12-05T00:00:00Z', status = 'verified') => publishedCompleteness({ now: Date.parse('2026-12-06T11:30:00Z'),
+    data: { marketAnalysis: { status, generatedAt, summary } },
+    day: { sessions: { us: '2026-12-04', kr: '2026-12-04' }, threads: [{ id: 't2', lead: 'stock:SITM:2026-12-04', weight: 40 }, { id: 't1', lead: 'stock:NVDA:2026-12-04', weight: 900 }],
+      facts: [...at('2026-12-04'), move('NVDA', -7.8, '2026-12-04', { cause: { word: '오픈AI 매출 부진' } }), move('SITM', 12, '2026-12-04', { label: '사이타임', cause: { word: '주식 분할' } })] } });
+  const missed = briefing('12/4 하락의 보도된 이유는 확인되지 않았고 사이타임 주식 분할 발표와 연결되는 정도입니다.');
+  assert.deepEqual([missed.failures, missed.warnings, missed.counts.topEvent], [[], ['top event not in the briefing: stock:NVDA:2026-12-04 (2026-12-04) — the reading names none of 엔비디아, NVDA, 오픈AI 매출 부진'], 'missing'], 'a miss is a warning');
+  assert.equal(briefing('엔비디아가 -7.8% 내렸습니다.').counts.topEvent, 'in');
+  assert.equal(briefing('NVDA -7.8%.').counts.topEvent, 'in', 'the ticker names it');
+  assert.equal(briefing('오픈AI 매출 부진 보도에 반도체가 밀렸습니다.').counts.topEvent, 'in', 'the cause names it');
+  assert.equal(briefing('사이타임', '2026-12-04T20:00:00Z').counts.topEvent, 'not-judged', 'a reading written before the close is of the session before');
+  assert.equal(briefing('사이타임', '2026-12-05T00:00:00Z', 'blocked').counts.topEvent, 'not-judged', 'a blocked reading is not judged');
 });
 
 await Promise.all(pending);

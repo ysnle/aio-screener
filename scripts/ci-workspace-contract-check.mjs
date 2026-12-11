@@ -383,6 +383,24 @@ check('2026-12-10 the PIPELINE-DOWN job has its own serialized group and a cron 
   const quietUpkeep = upkeep.buildUpkeepIssue({ expiry: { today: '2026-12-10', items: [], digest: '' }, referenceDue: [] });
   check('2026-12-10 UPKEEP keeps one rolling issue (P1736 marker) that opens for a due reference value and clears when none is due',
     upkeepIssue.alert && upkeepIssue.body.startsWith(upkeep.UPKEEP_MARKER) && /aio-manual-reference-expiry-digest:ref:B1=BLOCKED -->/.test(upkeepIssue.body) && !quietUpkeep.alert && /digest:none -->/.test(quietUpkeep.body));
+  // v60.99 producer diagnostics had no reader but a console warning: a page shape failing past 24 h (event-briefs.json
+  // sourceShape) and a KOSPI/KOSDAQ close the exchange series did not confirm (market-temperature.json exchangeCheck) are
+  // UPKEEP lines. The records come from the producers' own pure builders, so a renamed field fails here.
+  const { nextSourceShape } = await import(pathToFileURL(join(root, 'scripts/fetch-event-briefs.mjs')).href);
+  const { mergeSessions } = await import(pathToFileURL(join(root, 'scripts/build-market-temperature.mjs')).href);
+  const diagNow = Date.parse('2026-12-10T12:00:00Z');
+  const sourceShape = nextSourceShape(nextSourceShape({}, { dart: 'DART list has no list table' }, '2026-12-09T06:00:00Z'), { sec: 'filing index changed' }, '2026-12-10T06:00:00Z', new Set(['sec']));
+  const kospiCheck = mergeSessions([['2026-12-08', 4000], ['2026-12-09', 4000]], [['2026-12-08', 4000], ['2026-12-09', 4020]], 'kospi', diagNow);
+  const marketTemperature = { markets: { kospi: { label: '코스피', exchangeCheck: { status: 'ok', unconfirmed: kospiCheck.unconfirmed } }, kosdaq: { label: '코스닥', exchangeCheck: { status: 'ok', unconfirmed: [] } }, spx: { label: 'S&P 500' } } };
+  const diagnostics = typeof upkeep.producerDiagnostics === 'function' ? upkeep.producerDiagnostics({ eventBriefs: { sourceShape }, marketTemperature, now: diagNow }) : [];
+  const diagIssue = upkeep.buildUpkeepIssue({ expiry: { today: '2026-12-10', items: [], digest: '' }, referenceDue: [], diagnostics });
+  const cleared = typeof upkeep.producerDiagnostics === 'function' ? upkeep.producerDiagnostics({ eventBriefs: { sourceShape: nextSourceShape(sourceShape, {}, '2026-12-10T12:00:00Z', new Set(['dart', 'sec'])) }, marketTemperature: { markets: { kospi: { exchangeCheck: { status: 'ok', unconfirmed: [] } } } }, now: diagNow }) : ['missing'];
+  check('v60.99 UPKEEP lists a page shape failing past 24 h and an unconfirmed Korean close (a 6-hour shape failure waits; a clean read clears both)',
+    diagnostics.map((row) => row.key).join() === 'close:kospi:2026-12-09,shape:dart' && diagIssue.alert && /digest:close:kospi:2026-12-09,shape:dart -->/.test(diagIssue.body)
+      && diagIssue.body.includes('코스피 2026-12-09 종가 미확인') && cleared.length === 0, JSON.stringify(diagnostics.map((row) => row.key)));
+  const upkeepSource = read('scripts/operations-alert/upkeep.mjs');
+  check('v60.99 UPKEEP reads the two producer artifacts from the job checkout when the workflow passes no path',
+    /checkout\('event-briefs\.json'\)/.test(upkeepSource) && /checkout\('market-temperature\.json'\)/.test(upkeepSource));
   const watchdogYaml = read('.github/workflows/data-watchdog.yml');
   const upkeepJob = watchdogYaml.split('\n  upkeep:\n')[1] || '';
   check('2026-12-10 the watchdog reads reference values in the UPKEEP job, which never fails the run and assigns nobody',

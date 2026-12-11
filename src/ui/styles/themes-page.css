@@ -106,7 +106,9 @@
    detail opens under it (beside it on a wide screen, .xr-map). */
 .page .tp-pick-head, .page .xr-pick.tp-theme-pick { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em 4.5em; gap: 4px 10px; align-items: center; }
 .page .tp-pick-head { padding: 0 10px; margin: 10px 0 4px; font-size: var(--fs-sm); color: var(--color-text-secondary); }
-.page .tp-pick-head > span:last-child, .page .tp-pick-ret { text-align: right; }
+.page .tp-pick-head > span:last-of-type, .page .tp-pick-ret { text-align: right; }
+.page .tp-pick-head > .tp-pick-window { grid-column: 1 / -1; text-align: right; font-size: var(--fs-xs); }
+#themes-rotation .rotation-heat__window { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--color-text-secondary); }
 @media (min-width: 1100px) { .page .tp-pick-head { box-sizing: border-box; width: 34%; min-width: 260px; } } /* over the list column of .xr-map */
 .page .xr-pick.tp-theme-pick { padding: 6px 10px; font-size: var(--fs-base); }
 .page .tp-picker { margin-top: 0; }

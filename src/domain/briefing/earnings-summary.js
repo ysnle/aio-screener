@@ -14,7 +14,7 @@
 // watched-outcome.js composes its one-line outcome from this module's parts; no reader composes its own.
 import { say, sayJoin, claim, NOTHING } from '../shared/claim.js';
 import { readNumber } from '../shared/number.js';
-import { resultSaid, guidanceLabel, resultVerdict, guidanceTone, guidanceMidpoint, isRevenueGuide, nextQuarterGuide, expectationSaid } from './reaction-read.js';
+import { resultSaid, guidanceLabel, resultVerdict, guidanceTone, guidanceMidpoint, quarterRevenueFigure, isRevenueGuide, nextQuarterGuide, expectationSaid } from './reaction-read.js';
 import { reportReaction, latestTradeWord, koreanReleaseText, figureWithEstimate, figureSurprise, consensusComparable } from './brief-read.js';
 import { MOVER_BY_SYMBOL } from './market-movers.js';
 
@@ -110,7 +110,7 @@ export function guidanceRead(brief, calendar = null) {
   const subject = subjectOf(brief), day = dayOf(brief);
   if (!guide) return annual ? say('{l} {v}', { l: koreanReleaseText(annual.label), v: releaseValue(annual.value) }) : NOTHING;
   const mid = next.mid;
-  const revenue = (brief.figures || []).find((figure) => figure?.metric === 'revenue');
+  const revenue = quarterRevenueFigure(brief);
   const reported = revenue ? guidanceMidpoint(String(revenue.value).split(/;\s*/)[0]) : null;
   const vsQuarter = mid && reported ? say('이번 분기 대비 {p}', { p: pct(subject, 'guidanceMidVsReported', (mid / reported - 1) * 100, day, '가이던스 중간값 / 이번 분기 매출') }) : NOTHING;
   return sayJoin([say('{l} {v}', { l: GUIDE_NEXT_QUARTER, v: releaseValue(guide.value) }), vsQuarter, expectationSaid(next, subject, day)], ', ');

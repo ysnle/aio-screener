@@ -21,9 +21,8 @@ import { getNewsSurfaceControls, resetNewsFeedFilter, setNewsFeedFilter } from '
 import { applyFeedFilter, describeFeedRows, feedEntitiesOf, feedFacets, feedHeadText, FEED_REGIONS, isFeedFiltered, tickerEntityKey, topicGroupFor, topicGroupLabel, topicGroupOf } from '../../domain/news/feed-filter.js';
 import { articleFactReader } from '../../domain/news/article-facts.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
-import { nextOf } from '../../domain/market/story/day-narrative.js';
+import { newsHeadLines } from '../../domain/news/news-head.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { factWhen } from '../../domain/briefing/schedule.js';
 import { koreanFaceTitle, ledgerEventTitle } from '../../domain/news/untranslated-title.js';
 import { say } from '../../domain/shared/claim.js';
 import { directionOf } from '../../domain/shared/number.js';
@@ -956,18 +955,8 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
     items.push(li);
   }
   list.replaceChildren(...items);
-  // The next dated item as a labelled link line to 브리핑, which owns the schedule (day-narrative.js nextOf).
+  // The next dated item is the view head's lede (news-head.js newsHeadLines), with its link to 브리핑.
   section.querySelector('.news-events__next')?.remove();
-  const next = day?.sessions?.us ? nextOf(day, day.sessions.us, Date.now()) : null;
-  if (next?.label) {
-    const go = documentRef.createElement('button');
-    go.type = 'button';
-    go.className = 'flow-next-link news-events__next';
-    go.dataset.action = 'showPage';
-    go.dataset.arg = 'briefing';
-    go.textContent = `다음 확인: ${factWhen(next)} ${next.label} → 브리핑`;
-    list.insertAdjacentElement('afterend', go);
-  }
   return rows;
 }
 
@@ -1010,8 +999,19 @@ function render({ documentRef, root, store, route }) {
     // The screen's own line is the head sentence of 주요 (and of a view without its own head), AI reading or not (DESIGN §6.1-1); without a reading the
     // day narrative's news clauses (why, the topics the wires ran on) stand in its place. The story module is a lazy chunk here.
     const read = renderScreenReading(reading);
+    // 주요's lede under the head: the reason the session's reports gave and the next dated item (news-head.js), the latter
+    // with its link to 브리핑, which owns the schedule.
+    // One line (one block of the face), and only on 주요: the other views carry their own heads.
+    const ledeLines = !page?.dataset.view || page.dataset.view === 'main' ? newsHeadLines(root?.[MARKET_DAY.key] || null, { nowMs: Date.now() }) : [];
+    const extra = ledeLines.length ? [{ id: ledeLines.at(-1).id, label: '', said: say(ledeLines.map((line) => line.said.text).join(' ')) }] : [];
     import('../components/story-tie.js').then(({ renderStoryTie }) => {
-      const tie = renderStoryTie({ documentRef, root, screen: 'news', context: { headBefore: 'news-status-strip' } });
+      const tie = renderStoryTie({ documentRef, root, screen: 'news', context: { headBefore: 'news-status-strip', extra } });
+      const nextLine = documentRef.querySelector('#news-story [data-part="news-next"]');
+      if (nextLine) {
+        const go = documentRef.createElement('button');
+        go.type = 'button'; go.className = 'flow-next-link'; go.dataset.action = 'showPage'; go.dataset.arg = 'briefing'; go.textContent = '일정은 브리핑에서 →';
+        nextLine.append(' ', go);
+      }
       if (!read) renderScreenReading({ ...reading, rule: tie.rule });
     }).catch(() => {});
   }

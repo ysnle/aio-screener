@@ -99,6 +99,17 @@ export default async function run({ load, fail }) {
   ok(tables.length === 1, `쟁점과 전망 has one holds/breaks table: ${tables.length}`);
   ok(bodyRows.length === 2 + frame.rules.length + frame.paths.length, `the table holds the issue, the signals and every number rule: ${bodyRows.length}`);
   ok(!/어긋나고 있다는 신호|틀렸다는 신호/.test(outlookHost.textContent), 'no second break list beside the table');
+
+  // One revenue CAGR: the 재무 pace line and the reverse-DCF anchor read the same rate over a 52/53-week calendar
+  // (rounded vs fractional years printed 66.9% and 67.2% on one tab).
+  const { buildFiscalRead: fiscalReadOf } = await load('src/domain/fundamental/fiscal-read.js');
+  const { reverseDcfAnchor } = await load('src/domain/fundamental/analysis-read.js');
+  const cagrEnds = ['2020-10-03', '2021-10-02', '2022-10-01', '2023-09-30', '2024-09-28', '2025-09-27'];
+  const cagrRevs = [100, 150, 250, 400, 700, 1300];
+  const fiscalHistory = cagrEnds.map((periodEnd, i) => ({ periodEnd, revenue: cagrRevs[i], netIncome: cagrRevs[i] / 10, equity: 500 }));
+  const paceText = (JSON.stringify(fiscalReadOf({ symbol: 'ZZZ', fundamentals: { symbol: 'ZZZ', fiscalHistory } })).match(/연평균 \+[\d.]+%/) || [''])[0];
+  const anchorRate = reverseDcfAnchor(fiscalHistory, 10).revenueCagr;
+  ok(paceText === `연평균 +${(anchorRate * 100).toFixed(1)}%`, `v61 the 재무 pace and the reverse-DCF anchor share one CAGR: ${paceText} vs ${(anchorRate * 100).toFixed(2)}%`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

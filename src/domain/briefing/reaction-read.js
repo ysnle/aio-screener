@@ -75,7 +75,14 @@ export function guidanceTone(brief) {
 
 // A guidance amount's midpoint: "$3.900 billion +/- 5%" → 3.9e9; "$3.241 billion to $3.245 billion" → 3.243e9.
 const SCALE = { billion: 1e9, bn: 1e9, b: 1e9, million: 1e6, mn: 1e6, m: 1e6 };
+const PLUS_MINUS = /plus or minus|\+\/-|±/i;
+const FULL_YEAR = /연간|회계연도 매출|full[- ]year|annual|\bFY\b/i;
+/** This quarter's reported revenue row: a full-year row is not the quarter a next-quarter guide follows (PLAB listed 연간 매출 first). */
+export const quarterRevenueFigure = (brief) => (brief?.figures || []).find((row) => row?.metric === 'revenue' && !FULL_YEAR.test(String(row.label || ''))) || null;
 export function guidanceMidpoint(value) {
+  // "$1.85 billion plus or minus $50 million" is centred on its first amount, not on the mean of the two amounts.
+  const centred = String(value || '').split(PLUS_MINUS);
+  if (centred.length > 1) return guidanceMidpoint(centred[0]);
   const amounts = [...String(value || '').replace(/,/g, '').matchAll(/\$\s*(\d+(?:\.\d+)?)\s*(billion|million|(?<![a-z])(?:bn|mn)|b|m)\b/gi)].map((m) => Number(m[1]) * SCALE[m[2].toLowerCase()]);
   if (!amounts.length || amounts.length > 2) return null;
   return amounts.length === 2 ? (amounts[0] + amounts[1]) / 2 : amounts[0];

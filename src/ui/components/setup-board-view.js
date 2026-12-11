@@ -168,7 +168,7 @@ export function setupColumnContent(doc, row, key, { root = globalThis } = {}) {
     const text = depthsText(setup);
     if (!text) return muted('—', '유효한 수축 구조가 없거나 자료 수집 중');
     const node = el(doc, 'span', text, 'setup-cell');
-    node.title = `수축 폭(오래된 순)${setup.volumeRatio != null ? `, 베이스 후반 거래량 ${setup.volumeRatio.toFixed(2)}배` : ''}`;
+    node.title = `수축 폭(오래된 순)${setup.baseVolumeRatio != null ? `, 베이스 후반 거래량 ${setup.baseVolumeRatio.toFixed(2)}배` : ''}`;
     return node;
   }
   if (key === 'setupReasons') {

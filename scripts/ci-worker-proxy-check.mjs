@@ -82,8 +82,8 @@ async function main() {
 
   // ── v60.99 relay hosts that fetch other URLs ───────────────────────
   // api.rss2json.com fetches its rss_url and rsshub.app has transform routes that fetch any page, so through them the
-  // Worker relayed arbitrary addresses. rss2json is never relayed (the browser calls it only without a Worker) and
-  // rsshub.app serves only the Telegram channel feeds the browser asks for.
+  // Worker relayed arbitrary addresses. rss2json is never relayed (out of ALLOWED_DOMAINS since v61; the browser calls
+  // it directly) and rsshub.app serves only the Telegram channel feeds the browser asks for.
   {
     const realFetch = globalThis.fetch;
     try {

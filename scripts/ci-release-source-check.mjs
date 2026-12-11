@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Unit contract for the refresh release source decision (resolve-release-source.mjs) and the overlay revision
-// restamp (build-data-overlay.mjs). Offline: synthetic first-parent chains and push CI tables only.
+// Unit contract for the refresh release source decision (resolve-release-source.mjs) and the overlay tree
+// (build-data-overlay.mjs). Offline: synthetic first-parent chains and push CI tables only.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { decideReleaseSource, firstParentChain, sourceCommitOf } from './resolve-release-source.mjs';
@@ -9,7 +9,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { RESTAMP_FILES, restampOverlayRevision } from './build-data-overlay.mjs';
 import { PRODUCER_WRITTEN_PATHS } from './lib/data-publish-sets.mjs';
 import { failureBlocks } from './lib/qa-live-data.mjs';
 
@@ -69,14 +68,10 @@ assert.equal(decision.mode, 'refuse', 'v59.78 a commit that changes code is neve
   } finally { process.chdir(cwd); }
 }
 
-const ops = restampOverlayRevision('public-data/operations-status.json', { appRevision: 'v59.78', planes: { browser: { revision: 'v59.78' } }, ai: { publicChat: { status: 'CURRENT' } } }, 'v59.75');
-assert.deepEqual(ops, { appRevision: 'v59.75', planes: { browser: { revision: 'v59.75' } }, ai: { publicChat: { status: 'CURRENT' } } }, 'v59.78 operations-status app and browser revisions are restamped to the overlay code');
-assert.deepEqual(restampOverlayRevision('public-data/operations-status.json', { planes: { browser: { revision: 'v59.78' } } }, 'v59.75'), { planes: { browser: { revision: 'v59.75' } } }, 'an operations-status written without appRevision gets none from the overlay restamp');
-assert.throws(() => restampOverlayRevision('public-data/operations-status.json', {}, 'latest'), 'v59.78 release-source contract');
 // v59.85: the watchdog's automatic re-pin commit (GITHUB_TOKEN push, no push CI) must not count as code, or every later
 // refresh release would ride the overlay until a human push; and every file a data publish set commits is a generated path.
 assert.ok(PRODUCER_WRITTEN_PATHS.includes('architecture/browser-data-fixture.json'), 'v59.85 the browser data pin is a generated path');
-for (const file of RESTAMP_FILES) assert.ok(PRODUCER_WRITTEN_PATHS.includes(file), `v59.78 ${file} is an overlay path`);
+assert.ok(PRODUCER_WRITTEN_PATHS.includes('public-data/operations-status.json'), 'v59.78 operations-status.json is an overlay path');
 
 // v60.46: the overlay takes from the refresh commit only what producers write. Before v60.46 it took all of public-data/,
 // so the red code's regenerated knowledge files rode on the green code and knowledge-generated-parity failed every data
@@ -90,7 +85,9 @@ for (const file of RESTAMP_FILES) assert.ok(PRODUCER_WRITTEN_PATHS.includes(file
   const publishSets = readFileSync(new URL('./lib/data-publish-sets.mjs', import.meta.url), 'utf8');
   const greenCode = commit({ 'version.json': '{"version":"v1.0"}\n', 'scripts/lib/data-publish-sets.mjs': publishSets, 'public-data/knowledge/a.json': '"green"\n', 'public-data/data.json': '"old"\n' });
   const redCode = commit({ 'public-data/knowledge/a.json': '"red"\n' });
-  const dataCommit = commit({ 'public-data/data.json': '"new"\n' });
+  // An operations-status a producer of an older code wrote, browser-plane revision included (F3 stage 2: nothing reads it).
+  const operations = `${JSON.stringify({ planes: { browser: { status: 'UNKNOWN', revision: 'v2.0' } } }, null, 2)}\n`;
+  const dataCommit = commit({ 'public-data/data.json': '"new"\n', 'public-data/operations-status.json': operations });
   const cwd = process.cwd();
   process.chdir(repo);
   try { assert.equal(sourceCommitOf(dataCommit), redCode, 'v60.46 a commit that changes a generated knowledge file is a code commit'); } finally { process.chdir(cwd); }
@@ -98,6 +95,7 @@ for (const file of RESTAMP_FILES) assert.ok(PRODUCER_WRITTEN_PATHS.includes(file
   assert.equal(built.status, 0, `v60.46 overlay build: ${built.stderr}`);
   assert.equal(readFileSync(join(repo, 'public-data/data.json'), 'utf8'), '"new"\n', 'v60.46 the overlay ships the refresh commit\'s data');
   assert.equal(readFileSync(join(repo, 'public-data/knowledge/a.json'), 'utf8'), '"green"\n', 'v60.46 the overlay keeps the code commit\'s generated knowledge files');
+  assert.equal(readFileSync(join(repo, 'public-data/operations-status.json'), 'utf8'), operations, 'F3 stage 2: the overlay rewrites no file of the refresh commit (no revision restamp)');
 }
 
 // The attest guard used to hold its own copy of the generated-path list; the workflows must call the shared resolver/builder.
@@ -122,4 +120,4 @@ assert.ok(!/':\(exclude\)public-data'/.test(ci), 'v59.78 the generated path list
 // Every gate the data watchdog runs keeps it red on failure: it holds no repository-upkeep gate.
 assert.equal(failureBlocks({ id: 'external-pipeline' }, 'source'), true, 'v59.78 live-data gates keep the watchdog red');
 
-console.log('release source contract PASS: direct, treesame, wait, overlay, refuse decisions; overlay restamp; workflow wiring; preflight overlay; converge budget; watchdog gates block');
+console.log('release source contract PASS: direct, treesame, wait, overlay, refuse decisions; overlay keeps refresh files byte-for-byte; workflow wiring; preflight overlay; converge budget; watchdog gates block');

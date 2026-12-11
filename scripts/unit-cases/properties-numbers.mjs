@@ -87,28 +87,29 @@ export default async function run({ fail }) {
 
   // No display helper prints a signed zero ("-0", "-0.00", "-$0.00", "-0bp") for a value whose contract allows a sign
   // (P2111). Units whose contract is non-negative (share, count, years, months; levelText's index/price levels) are left out.
+  // v61: every row is asserted. The rows recorded as open counterexamples (thresholdText plain, usdScaleWords,
+  // usdPerShareText, claim rate/spread/level/ratio/perShare) were fixed in the formatters (number.js signs by the printed
+  // body; claim.js grouped() and ratio print a rounded zero unsigned) but stayed recorded, so a regression passed silently.
   const noMinusZero = (fn) => (value) => { const text = fn(value); return !MINUS_ZERO.test(text) || `observed "${text}"; expected no minus sign on a printed zero`; };
   const tinyNegative = gen.oneOf(gen.pick(NEAR_ZERO), gen.float(-0.9, 0.9), gen.float(-2000, 2000));
   const displays = [
     ['signedText', (v) => signedText(v, 1), null],
     ['thresholdText sign', (v) => thresholdText(v, [0], { sign: true }), null],
-    ['thresholdText plain, line 0', (v) => thresholdText(v, [0]), 'src/domain/shared/number.js:55 prints value.toFixed(shown) when sign is false; at maxDigits a value still under half a unit keeps toFixed\'s minus ("-0.000")'],
-    ['thresholdText plain, line 5', (v) => thresholdText(v, [5]), 'src/domain/shared/number.js:55 plain toFixed: a small negative value away from every line prints "-0.0"'],
-    ['eokText', eokText, null],
-    ['usdKoreanText', (v) => usdKoreanText(v * 1e4), null],
-    ['usdScaleWords', (v) => usdScaleWords(v * 100), 'src/domain/shared/number.js:112-115 takes the sign from the raw value (n < 0) while the thousands body rounds to "0.00"'],
-    ['usdPerShareText', usdPerShareText, 'src/domain/shared/number.js:29 takes the sign from the raw value (value < 0) while the body rounds to "$0.00"'],
-    ['peopleText', (v) => peopleText(v), null],
-    ...['pct', 'bp', 'x', 'pp', 'usd', 'usdChange', 'eok'].map((unit) => [`claim ${unit}`, (v) => figureText({ unit, value: v }), null]),
-    ['claim rate', (v) => figureText({ unit: 'rate', value: v }), 'src/domain/shared/claim.js:66-67,74 grouped() is Intl.NumberFormat, which keeps the minus of a negative value rounding to zero ("-0.00%")'],
-    ['claim spread', (v) => figureText({ unit: 'spread', value: v }), 'src/domain/shared/claim.js:66-67,75 grouped() keeps the minus: an inverted spread of -0.3bp prints "-0bp"'],
-    ['claim level', (v) => figureText({ unit: 'level', value: v }), 'src/domain/shared/claim.js:66-67,76 grouped() keeps the minus ("-0.00")'],
-    ['claim ratio', (v) => figureText({ unit: 'ratio', value: v }), 'src/domain/shared/claim.js:83 plain toFixed on a signed ratio (a negative PEG under 0.005 prints "-0.00")'],
-    ['claim perShare', (v) => figureText({ unit: 'perShare', value: v }), 'src/domain/shared/claim.js:82 passes the unit\'s 2 digits to usdPerShareText (number.js:29), which signs by the raw value: -$0.004 prints "-$0.00" (and loses the half-cent third decimal the default digits would keep)']
+    ['thresholdText plain, line 0', (v) => thresholdText(v, [0])],
+    ['thresholdText plain, line 5', (v) => thresholdText(v, [5])],
+    ['eokText', eokText],
+    ['usdKoreanText', (v) => usdKoreanText(v * 1e4)],
+    ['usdScaleWords', (v) => usdScaleWords(v * 100)],
+    ['usdPerShareText', usdPerShareText],
+    ['peopleText', (v) => peopleText(v)],
+    ...['pct', 'bp', 'x', 'pp', 'usd', 'usdChange', 'eok', 'rate', 'spread', 'level', 'ratio', 'perShare'].map((unit) => [`claim ${unit}`, (v) => figureText({ unit, value: v })])
   ];
-  for (const [name, fn, cause] of displays) {
-    if (cause) defect(`no signed zero: ${name}`, cause, noMinusZero(fn), (prop) => forAll(`no signed zero: ${name}`, tinyNegative, prop, { runs: 600 }));
-    else results.push(forAll(`no signed zero: ${name}`, tinyNegative, noMinusZero(fn), { runs: 600 }));
+  for (const [name, fn] of displays) results.push(forAll(`no signed zero: ${name}`, tinyNegative, noMinusZero(fn), { runs: 600 }));
+  // The recorded counterexamples, pinned: each printed "-0…" before the fix.
+  for (const [name, text] of [['thresholdText plain', thresholdText(-1e-7, [0])], ['thresholdText line 5', thresholdText(-0.004, [5])], ['usdScaleWords', usdScaleWords(-0.4)],
+    ['usdPerShareText', usdPerShareText(-0.004, 2)], ['claim rate', figureText({ unit: 'rate', value: -0.004 })], ['claim spread', figureText({ unit: 'spread', value: -0.3 })],
+    ['claim level', figureText({ unit: 'level', value: -0.004 })], ['claim ratio', figureText({ unit: 'ratio', value: -0.004 })], ['claim perShare', figureText({ unit: 'perShare', value: -0.004 })]]) {
+    if (MINUS_ZERO.test(text)) results.push(`v61 ${name} prints no signed zero: "${text}"`);
   }
   mustCatch('toFixed display', forAll('variant toFixed display', tinyNegative, noMinusZero((v) => v.toFixed(1)), { runs: 600 }));
 
@@ -166,26 +167,31 @@ export default async function run({ fail }) {
     return Math.abs(pa.amount - lo) <= half + 1e-9 || `observed "${impl(lo)}" for ${lo}; expected within ${half} 억`;
   };
   const eokValues = gen.oneOf(gen.near([0, 0.5, -0.5, 1.5, -1.5, 1e4, -1e4, 1e5, -1e5], { spread: 3 }), gen.float(-3e5, 3e5));
-  defect('eokText monotone and signed by the print', 'src/domain/shared/number.js:78 signs by Math.round(value) (Math.round(-0.5) is -0, no sign) but prints Math.round(abs) (1): -0.5억 prints "1억", above -0.4 ("0억")',
-    eokProperty(eokText), (prop) => forAll('eokText monotone and signed by the print', gen.tuple(eokValues, eokValues), prop, { runs: 2000 }));
+  // v61: asserted (eokText signs and picks its unit by the printed size; it was recorded open after the fix).
+  results.push(forAll('eokText monotone and signed by the print', gen.tuple(eokValues, eokValues), eokProperty(eokText), { runs: 2000 }));
+  if (eokText(-0.5) !== '-1억' || eokText(9999.6) !== '+1.0조') results.push(`v61 eokText -0.5 → "${eokText(-0.5)}", 9999.6 → "${eokText(9999.6)}"; expected "-1억", "+1.0조"`);
   // Variant: signed by the raw value (prints "-0억", the P2111 class).
   mustCatch('eok raw sign', forAll('variant eok raw sign', gen.tuple(eokValues, eokValues), eokProperty((v) => `${v < 0 ? '-' : v > 0 ? '+' : ''}${Math.abs(v) >= 1e4 ? `${(Math.abs(v) / 1e4).toFixed(1)}조` : `${Math.round(Math.abs(v)).toLocaleString('en-US')}억`}`), { runs: 2000 }));
 
   // Unit boundaries: an amount switches to the larger unit once its printed mantissa reaches the next power, so no
   // formatter prints "10,000억", "1000.00 million", "10,000만 달러" or "10천 명".
   const boundaryProperty = (impl, overflow) => (value) => { const text = impl(value); return !overflow.test(text) || `observed "${text}" for ${value}; expected the next unit`; };
+  // v61: all asserted — every formatter promotes the unit when the printed mantissa reaches the next step (eokText,
+  // usdScaleWords and peopleText were fixed but stayed recorded as open counterexamples).
   const scaleCases = [
-    ['eokText', eokText, /(^|[^\d,])10,000억/, [1e4, -1e4, 1e5], 'src/domain/shared/number.js:79 picks 조 on the raw |value| ≥ 1e4 but prints Math.round(abs): 9999.6억 prints "+10,000억"'],
-    ['usdScaleWords', (v) => usdScaleWords(v), /\$1000\.\d+ (million|thousand)/, [1e9, -1e9, 1e6, -1e6], 'src/domain/shared/number.js:113-114 picks the scale on the raw |value| but prints toFixed(digits): $999,999,999.996 prints "$1000.00 million"'],
-    // Asserted (fixed): usdKoreanText promotes the unit when the printed mantissa reaches the next step, plain and precise.
-    ['usdKoreanText', (v) => usdKoreanText(v), /(^|[^\d,])10,000(만 |억 )?달러/, [1e4, 1e8, 1e12, -1e8], null],
-    ['usdKoreanText precise', (v) => usdKoreanText(v, { precise: true }), /(^|[^\d,])10,000(\.0+)?(만 )?달러/, [1e4, 1e8, -1e8], null],
-    ['peopleText', (v) => peopleText(v), /(^|[^\d])10천 명/, [10, -10, 100], 'src/domain/shared/number.js:71 picks 천/만 on abs < 10 but prints Math.round(abs): 9.6 thousand prints "10천 명"']
+    ['eokText', eokText, /(^|[^\d,])10,000억/, [1e4, -1e4, 1e5]],
+    ['usdScaleWords', (v) => usdScaleWords(v), /\$1000\.\d+ (million|thousand)/, [1e9, -1e9, 1e6, -1e6]],
+    ['usdKoreanText', (v) => usdKoreanText(v), /(^|[^\d,])10,000(만 |억 )?달러/, [1e4, 1e8, 1e12, -1e8]],
+    ['usdKoreanText precise', (v) => usdKoreanText(v, { precise: true }), /(^|[^\d,])10,000(\.0+)?(만 )?달러/, [1e4, 1e8, -1e8]],
+    ['peopleText', (v) => peopleText(v), /(^|[^\d])10천 명/, [10, -10, 100]]
   ];
-  for (const [name, fn, overflow, boundaries, cause] of scaleCases) {
+  for (const [name, fn, overflow, boundaries] of scaleCases) {
     const values = gen.oneOf(gen.near(boundaries, { spread: 2 }), gen.map(gen.pick(boundaries), (b) => b * (1 - 4e-6)), gen.map(gen.pick(boundaries), (b) => b * (1 - 4e-12)));
-    if (cause) defect(`unit boundary: ${name}`, cause, boundaryProperty(fn, overflow), (prop) => forAll(`unit boundary: ${name}`, values, prop, { runs: 800 }));
-    else results.push(forAll(`unit boundary: ${name}`, values, boundaryProperty(fn, overflow), { runs: 800 }));
+    results.push(forAll(`unit boundary: ${name}`, values, boundaryProperty(fn, overflow), { runs: 800 }));
+  }
+  // The recorded counterexamples, pinned.
+  for (const [input, text, want] of [[9999.6, eokText(9999.6), '+1.0조'], [999999999.996, usdScaleWords(999999999.996), '$1.00 billion'], [9.6, peopleText(9.6), '1만 명']]) {
+    if (text !== want) results.push(`v61 ${input} prints "${text}"; expected "${want}" (the next unit)`);
   }
   // Variant: the unit picked on the raw |value| (99,999,999.9996 printed "10,000만 달러").
   mustCatch('raw-value usd unit', forAll('variant raw-value usd unit', gen.map(gen.pick([1e4, 1e8]), (b) => b * (1 - 4e-12)), boundaryProperty((v) => (Math.abs(v) >= 1e8 ? `${(v / 1e8).toFixed(1)}억 달러` : Math.abs(v) >= 1e4 ? `${Math.round(v / 1e4).toLocaleString('en-US')}만 달러` : `${Math.round(v).toLocaleString('en-US')}달러`), /(^|[^\d,])10,000(만 |억 )?달러/), { runs: 100 }));

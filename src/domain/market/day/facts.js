@@ -23,7 +23,7 @@ import { WORD_TOPICS } from './word-topics.js';
 import { leaderSet, companyEventFacts, companyDisplayName } from './company-events.js';
 import { marketInstrument } from '../../instruments/market-instruments.js';
 import { LIVE_NOW_MAX_AGE_MS } from './live-basis.js';
-import { causeRecord, causeDeadline, inTime } from './cause-topics.js';
+import { causeRecord, causeDeadline, causeOpening, inTime } from './cause-topics.js';
 
 export const MARKET_DAY_VERSION = 'market-day.v1';
 const HOUR = 3600000;
@@ -455,7 +455,8 @@ function linkFacts(facts) {
     // one of the move's five link seats from one that can: on Sunday the weekend's recaps held all five of the chip
     // index's seats and the session's own reports, still in the ledger, linked to nothing.
     const deadline = causeDeadline(move);
-    const late = (cause) => (cause.kind === 'headline' && !inTime(cause, deadline) ? 1 : 0);
+    const opening = causeOpening(move);
+    const late = (cause) => (cause.kind === 'headline' && !inTime(cause, deadline, opening) ? 1 : 0);
     for (const cause of causes) {
       // A group is linked through the members that led it (its three largest moves the group's way), not any of its
       // hundreds of members: a sector of 300 names would otherwise absorb every report of the day.
@@ -590,7 +591,8 @@ function scoreMateriality(facts, links, nowMs, usSession = null) {
  */
 const RANKED_CAUSE = Object.freeze(['lead', 'major', 'minor']);
 const INDEX_INHERIT = Object.freeze(['spx', 'ndx', 'rut', 'rsp']);
-function inheritCauses(facts, links, usSession) {
+const INDEX_INHERIT_SHARE = 1 / 3;
+export function inheritCauses(facts, links, usSession) {
   const byId = new Map(facts.map((fact) => [fact.id, fact]));
   const same = (a, b) => Number.isFinite(a?.change) && Number.isFinite(b?.change) && a.change !== 0 && Math.sign(a.change) === Math.sign(b.change);
   const take = (fact, from) => { fact.cause = { ...from.cause, via: from.cause.via || from.id }; };
@@ -622,9 +624,24 @@ function inheritCauses(facts, links, usSession) {
       weight.set(move.cause.topic, row);
     }
     const top = [...weight.values()].sort((a, b) => b.points - a.points)[0];
-    if (top) take(index, top.move);
+    // The topic speaks for the index only when it carries a real share of what moved with it: on 12/10 one mover of 31
+    // (the crypto group, 양자 암호 위험) carried a cause and every US index took it for a Fed-and-funding sell-off.
+    const moved = movers.filter((move) => move.date === usSession && RANKED_CAUSE.includes(move.rank) && same(move, index)).reduce((sum, move) => sum + (move.materiality || 0), 0);
+    if (top && top.points >= moved * INDEX_INHERIT_SHARE) take(index, top.move);
+  }
+  // (5) A Korean index (코스피, 코스닥) ranked minor or above, still without a cause of its own session's reports, on the
+  //     first KRX session after a US session whose index moved past RULES.largeMove.attributionUsPct the same way: the US
+  //     session's cause, said as following that move (`follows`). 12/4 (-5.0%/-5.9%), 12/8 and 12/11 carried no Korean
+  //     cause line while the screens said "한국장이 이 하락 뒤 처음 열립니다". Neither applies: no cause.
+  const usIndex = ['ndx', 'spx'].map((asset) => facts.find((fact) => fact.kind === 'price' && fact.asset === asset && fact.date === usSession && fact.cause
+    && Number.isFinite(fact.change) && Math.abs(fact.change) >= RULES.largeMove.attributionUsPct)).find(Boolean);
+  if (!usIndex) return;
+  for (const index of facts.filter((fact) => fact.kind === 'price' && KR_INDEX_INHERIT.includes(fact.asset) && !fact.cause && !fact.basis && RANKED_CAUSE.includes(fact.rank)
+    && same(fact, usIndex) && countOpenSessionsBetween(usSession, fact.date, 'KR') === 1)) {
+    index.cause = { ...usIndex.cause, via: usIndex.id, follows: { market: 'us', session: usSession, asset: usIndex.asset } };
   }
 }
+const KR_INDEX_INHERIT = Object.freeze(['kospi', 'kosdaq']);
 
 // The session each market's ledger reads. The screener's factor session named it alone, so the 12/3 13:44Z run (screener
 // last refreshed 12/2 22:31Z, then held by the lookahead stall) wrote sessions.kr 2026-12-02 beside its own 12/3 KOSPI and

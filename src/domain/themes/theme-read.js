@@ -105,6 +105,17 @@ export function themeEventCause(rows = [], { members = [], leaders = [], dir = 0
 }
 
 /**
+ * A theme's one-month window by its sessions' dates ("11/10~12/10 한 달", display-names.js monthWindowName): the rows'
+ * ret1m spans RULES.recentReturns.monthSessions sessions ending at `asOf` on `market`'s calendar. Every theme surface that
+ * prints a theme's month (the read, the stage list, the stage table) names it so, beside the rotation's dated 20 sessions.
+ */
+export function themeMonthWindow(asOf, market = 'US') {
+  const end = stampDay(asOf);
+  const first = end ? firstOfSessionsEndingAt(end, RULES.recentReturns.monthSessions, market) : null;
+  return monthWindowName(first ? shortDate(first) : '', end ? shortDate(end) : '');
+}
+
+/**
  * The claims one theme's sentence is built from: { price, revisions, rates }, each null when absent.
  * @param {{ subject: string, ret1m?: number|null, asOf?: string|null, revisions?: {up:number, down:number}|null,
  *   rates?: {dir:'up'|'down', name:string}|null }} input
@@ -138,9 +149,7 @@ export function themeReadSaid(input) {
   // display-names.js monthWindowName): the 테마 안 갈림 line under it compounds 20 sessions (11/6~12/4) of the same members.
   // With the theme's name and member count the month is said by its group and basis (themeMedianName), the way 종목's
   // month line and the session tiles say theirs.
-  const end = stampDay(input?.asOf);
-  const first = end ? firstOfSessionsEndingAt(end, RULES.recentReturns.monthSessions, /^theme:KR:/.test(String(input?.subject || '')) ? 'KR' : 'US') : null;
-  const window = monthWindowName(first ? shortDate(first) : '', end ? shortDate(end) : '');
+  const window = themeMonthWindow(input?.asOf, /^theme:KR:/.test(String(input?.subject || '')) ? 'KR' : 'US');
   const span = input?.name && input?.count > 1 ? withTopicParticle(themeMedianName(input.name, input.count, window)) : `주가는 ${window}`;
   if (!rev) {
     if (!cause) return say('{s} {m}입니다.', { s: span, m });
@@ -236,11 +245,31 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const other = !cause && !member && typeof causeOf === 'function' ? otherGroupCause(read, day, ids, { top, bottom, causeOf }) : null;
   const week = read.windows.find((win) => win.id === 's5');
   const month = read.windows.find((win) => win.id === 's20');
+  // With no cause in the ledger, a session every group moved the same way is said with the groups that led that way over
+  // five sessions (12/10: every group fell, 반도체·AI 인프라 led the five-session fall) — the move's carriers, not a guess.
+  const together = !cause && !member && !other ? sameWayLed(read, day, ids, week) : null;
   const name = read.labelOf(bottom);
   const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
     : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음 확인할 것입니다.', { g: withTopicParticle(name) })
       : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
-  return sayJoin([head, own, other, tail].filter(Boolean), ' ');
+  return sayJoin([head, own, other, together, tail].filter(Boolean), ' ');
+}
+
+/**
+ * "묶음이 모두 내린 날이고, 5거래일 하락은 반도체·AI 인프라가 이끌었습니다.": when every group and the reference moved one
+ * way on the session, the groups past the five-session line that way (the s5 window's laggards on a fall, leaders on a
+ * rise) whose own five-session median went that way too, furthest first, at most two. null otherwise.
+ */
+function sameWayLed(read, day, ids, week) {
+  const values = [...ids, 'market'].map((id) => day.cells[id]?.median);
+  if (!values.every(Number.isFinite)) return null;
+  const way = values.every((value) => value < 0) ? -1 : values.every((value) => value > 0) ? 1 : 0;
+  if (!way || !week) return null;
+  const side = way < 0 ? week.laggards || [] : week.leaders || [];
+  const led = ids.filter((id) => side.includes(id) && Math.sign(week.cells?.[id]?.median ?? 0) === way && Number.isFinite(week.rel?.[id]))
+    .sort((a, b) => way * (week.rel[b] - week.rel[a])).slice(0, 2);
+  if (!led.length) return null;
+  return say(`묶음이 모두 ${way < 0 ? '내린' : '오른'} 날이고, 5거래일 ${way < 0 ? '하락' : '상승'}은 {g} 이끌었습니다.`, { g: withSubjectParticle(led.map((id) => read.labelOf(id)).join('·')) });
 }
 
 // A group ahead of / behind the all-theme reference past the one-session line (the d1 window's leaders and laggards).

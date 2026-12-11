@@ -197,11 +197,12 @@ const builtStatus = buildOperationsStatus({
   marketSnapshot: { ...durableSnapshot, revision: 'snapshot-fixture' },
   reconciliation: { categories: Array.from({ length: 22 }, (_, index) => ({ categoryId: `C${index}`, status: 'MATCH' })), overall: 'MATCH' },
   fastEvidence: freshLkg,
-  browserRevision: 'v0.00',
   now: '2026-08-28T01:00:00.000Z',
   env: {}
 });
 if (Object.hasOwn(builtStatus, 'appRevision')) throw new Error('[operations-status] the operations-status writer emitted appRevision (code state) into the data artifact');
+// F3 stage 2: the browser plane's revision was the same code state, restamped by the data overlay and read by nothing.
+if (Object.hasOwn(builtStatus.planes?.browser || {}, 'revision')) throw new Error('[operations-status] the operations-status writer emitted planes.browser.revision (code state) into the data artifact');
 if (Object.hasOwn(createOperationsStatus({ ...withReceipts, appRevision: 'v0.00' }), 'appRevision')) throw new Error('[operations-status] the operations contract carried an input appRevision into the artifact');
 if (!validateOperationsStatus(builtStatus).ok) throw new Error(`[operations-status] the builder output without appRevision must validate: ${validateOperationsStatus(builtStatus).errors.join(',')}`);
 const legacyValidation = validateOperationsStatus({ ...builtStatus, appRevision: 'v0.00' });

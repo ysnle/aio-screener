@@ -6,6 +6,7 @@ import { ASSETS } from '../../src/domain/market/day/facts.js';
 import { latestCompletedKrSession, latestCompletedUsSession } from '../../src/domain/market/session/market-calendar.js';
 import { releaseAtMs } from '../../src/domain/briefing/schedule.js';
 import { readNumber } from '../../src/domain/shared/number.js';
+import { RULES } from '../../src/domain/rules/thresholds.js';
 import { missingUpcomingMacroDates } from './official-calendars.mjs';
 
 const HOUR = 3600000;
@@ -23,9 +24,14 @@ export const RELEASE_RESULT_WORDS = Object.freeze({
 // A release's result is expected this long after its day began (UTC), and looked for while the day ledger still spans it.
 export const RELEASE_RESULT_DUE_MS = 30 * HOUR;
 export const RELEASE_RESULT_WINDOW_MS = 4 * DAY;
-// A session's causes are expected once this many ranked moves exist and this long has passed since the ledger's session date began.
-export const CAUSE_MIN_MOVES = 3;
+// A session's ranked moves are judged by the share that carries a cause, from one move up: a share of zero is the class
+// absent (12/8: 0 of 2 passed while the floor was three moves). A share above zero passes; on 12/10 one of fourteen (the
+// crypto group's 양자 암호 위험) carried the session while the briefing named the reported reason.
 export const UNEXPLAINED_LARGE_PCT = 8;
+// A Korean index session this large carries a cause line on its price fact: the briefing's own large-move line for the
+// KOSPI (RULES.largeMove.attributionKospiPct), applied to the KOSDAQ as well (12/4: KOSPI -5.0%, KOSDAQ -5.9%, no cause).
+export const KOREA_CAUSE_PCT = RULES.largeMove.attributionKospiPct;
+const KOREA_INDEXES = Object.freeze(['kospi', 'kosdaq']);
 // A closed session is on the ledger this long after its close. Refreshes run every 30 minutes (95% of the gaps between
 // two data commits are within 60 minutes); on 2026-12-07 the US close reached the ledger six hours late and the only
 // alarm was the 360-minute age of the whole file, three hours after that.
@@ -39,9 +45,11 @@ const RESULT_VALUE = /\d[\d.,]*\s*(?:%|[kK]\b|\bpoints?\b|포인트|만\s?명)|\
 /**
  * @param {{ day: object, macroCalendar?: object, data?: object, now?: number }} input market-day.json, macro-calendar.json, data.json
  * @returns {{ failures: string[], warnings: string[], pending: string[], counts: object }}
- *   failures: a whole class is absent (no cause on any ranked move of the session past the grace; a price asset without a fact).
- *   warnings: single gaps (a large move without a reason, a past release without a result), and each pending line.
- *   pending: a class not there yet but still inside SESSION_REFLECT_GRACE_MS after the session's close.
+ *   failures: a whole class is absent (no cause on any ranked move of the session, or on a large Korean index session,
+ *     past the grace; a price asset without a fact).
+ *   warnings: single gaps (a large move without a reason, a past release without a result, the day's top event missing
+ *     from the 브리핑 reading), and each pending line.
+ *   pending: a class not there yet but still inside SESSION_REFLECT_GRACE_MS after its market's close.
  */
 export function publishedCompleteness({ day = null, macroCalendar = null, data = null, now = Date.now() } = {}) {
   const failures = []; const warnings = [];
@@ -62,23 +70,39 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
   const missingAssets = ASSETS.map((asset) => asset.field).filter((field) => !priced.has(field));
   if (missingAssets.length) failures.push(`price facts missing for ${missingAssets.join(', ')}`);
 
-  // 2. The session's ranked moves: with CAUSE_MIN_MOVES or more, at least one carries a cause.
+  // 2. The session's ranked moves, from one up: the share with a cause is above zero.
   const moves = facts.filter((fact) => (fact.kind === 'stock-move' || fact.kind === 'group-move') && fact.date === session && RANKED.has(fact.rank));
   const caused = moves.filter((fact) => fact.cause?.word);
   // News providers lag the close: inside the session ledger's grace after the session closed (SESSION_REFLECT_GRACE_MS,
   // the one wait this module already allows a closed session) no cause yet is pending, after it a failure.
-  const sessionCloseMs = closed.us?.date === session ? closed.us.closeMs : null;
-  const causePending = (closed.us?.date && session > closed.us.date) || (sessionCloseMs != null && now - sessionCloseMs <= SESSION_REFLECT_GRACE_MS);
   const pending = [];
-  if (moves.length >= CAUSE_MIN_MOVES && !caused.length) {
-    const line = `none of the ${moves.length} ranked moves of ${session} carries a cause`;
-    if (causePending) { pending.push(line); warnings.push(`pending (inside the ${SESSION_REFLECT_GRACE_MS / 60000}-minute grace after the close): ${line}`); }
-    else failures.push(line);
-  }
+  // The failures that are a gap in what the day says (a move without a cause), apart from a ledger that is missing or
+  // behind: the watchdog reports these as held checks and does not turn red on them (the site is up and current).
+  const content = [];
+  const inGrace = (market, date) => {
+    const last = closed[market];
+    return (last?.date && date > last.date) || (last?.date === date && now - last.closeMs <= SESSION_REFLECT_GRACE_MS);
+  };
+  const judge = (line, market, date) => {
+    if (inGrace(market, date)) { pending.push(line); warnings.push(`pending (inside the ${SESSION_REFLECT_GRACE_MS / 60000}-minute grace after the close): ${line}`); }
+    else { failures.push(line); content.push(line); }
+  };
+  if (moves.length && !caused.length) judge(`none of the ${moves.length} ranked moves of ${session} carries a cause (0/${moves.length})`, 'us', session);
+  // A Korean index session at or past the large-move line without a cause line on its price fact.
+  const krSession = day?.sessions?.kr || null;
+  const krLarge = facts.filter((fact) => fact.kind === 'price' && KOREA_INDEXES.includes(fact.asset) && fact.date === krSession && Math.abs(Number(fact.change) || 0) >= KOREA_CAUSE_PCT);
+  const krUncaused = krLarge.filter((fact) => !fact.cause?.word);
+  if (krUncaused.length) judge(`Korean index move without a cause: ${krUncaused.map((fact) => `${fact.asset} ${Number(fact.change).toFixed(1)}%`).join(', ')} (${krSession})`, 'kr', krSession);
   // A single large stock move with neither a cause nor a report of its own.
   const unexplained = facts.filter((fact) => fact.kind === 'stock-move' && fact.date === session && RANKED.has(fact.rank) && Math.abs(Number(fact.change) || 0) >= UNEXPLAINED_LARGE_PCT
     && !fact.cause?.word && !fact.reportReaction && !(fact.explainedBy || []).includes('subject'));
   for (const fact of unexplained) warnings.push(`large move without a reason: ${fact.subjects?.[0]} ${Number(fact.change).toFixed(1)}% (${session})`);
+
+  // 2b. The day's top event — the lead of the ledger's heaviest thread of the session — is named in the 브리핑 reading
+  // (12/4: the reading led with a SiTime split while NVDA -7.8% led the ledger). Judged on a verified reading written
+  // after the session closed; a reading is a model's text, so a miss is a warning, never a failure.
+  const topEvent = topEventInBriefing({ day, facts, session, analysis: data?.marketAnalysis, closeMs: closed.us?.date === session ? closed.us.closeMs : null });
+  if (topEvent.state === 'missing') warnings.push(`top event not in the briefing: ${topEvent.lead} (${session}) — the reading names none of ${topEvent.names.join(', ')}`);
 
   // 3. A result needs a dated numeric release or a result headline published after the scheduled print.
   const releases = facts.filter((fact) => fact.kind === 'release' && readNumber(fact.actual) != null);
@@ -102,5 +126,30 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
       if (!hasRelease && !hasReport) warnings.push(`release without a result: ${event} ${date}`);
     }
   }
-  return { failures, warnings, pending, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length } };
+  return { failures, content, warnings, pending, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length,
+    koreaLarge: krLarge.length, koreaUncaused: krUncaused.length, topEvent: topEvent.state } };
+}
+
+const GENERIC_NAME = /^(?:ETF|지수|테마|섹터|업종)$/i;
+/** The words a reader would see for a ledger fact: its label and the label's parts, its tickers and leaders, its cause. */
+export function factNames(fact) {
+  const label = String(fact?.label || '').trim();
+  const parts = label.split(/[\/()·,]+/).map((part) => part.trim()).filter((part) => part.length >= 2 && !GENERIC_NAME.test(part));
+  return [...new Set([label, ...parts, ...(fact?.subjects || []), ...(fact?.leaders || []).map((lead) => lead.sym), fact?.cause?.word].filter(Boolean))];
+}
+
+/**
+ * The heaviest thread's lead of the session against the 브리핑 reading (data.json marketAnalysis).
+ * @returns {{ state: 'in'|'missing'|'not-judged', lead?: string, names?: string[] }}
+ */
+export function topEventInBriefing({ day = null, facts = [], session = null, analysis = null, closeMs = null } = {}) {
+  const thread = [...(Array.isArray(day?.threads) ? day.threads : [])].sort((a, b) => (Number(b.weight) || 0) - (Number(a.weight) || 0))[0];
+  const lead = facts.find((fact) => fact.id === thread?.lead);
+  if (!lead || lead.date !== session) return { state: 'not-judged' };
+  const writtenAt = Date.parse(analysis?.generatedAt || '');
+  if (analysis?.status !== 'verified' || closeMs == null || !(writtenAt >= closeMs)) return { state: 'not-judged' };
+  const text = `${analysis.summary || ''}\n${analysis.full || ''}`;
+  const names = factNames(lead);
+  const named = names.some((name) => (/^[A-Z.]+$/.test(name) ? new RegExp(`(?<![A-Za-z])${name.replace('.', '\\.')}(?![A-Za-z])`).test(text) : text.includes(name)));
+  return { state: named ? 'in' : 'missing', lead: lead.id, names };
 }

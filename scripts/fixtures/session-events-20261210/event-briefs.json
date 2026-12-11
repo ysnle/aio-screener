@@ -1,0 +1,259 @@
+{
+ "schemaVersion": "event-briefs.v1",
+ "briefs": [
+  {
+   "id": "earnings-AVGO-0001730168-26-000089",
+   "kind": "earnings",
+   "symbol": "AVGO",
+   "nameKo": "브로드컴",
+   "tier": 1,
+   "eventDate": "2026-12-09",
+   "publishedAt": "2026-12-09T21:17:56.000Z",
+   "status": "partial",
+   "basis": "primary-source",
+   "headline": "브로드컴 4분기 및 2026회계연도 실적과 1분기 가이던스",
+   "figures": [
+    {
+     "label": "4분기 매출",
+     "value": "$35.4 billion",
+     "text": "전년 동기 대비 크게 늘었습니다.",
+     "metric": "revenue",
+     "quote": "Revenue of $35.4 billion for the fourth quarter, up 97 percent from the prior year period",
+     "estimate": {
+      "value": 35587977826,
+      "surprisePct": -0.5,
+      "source": "Finnhub calendar/earnings + calendar/ipo",
+      "basis": "provider-consensus-reference",
+      "seenBeforeReportAt": "2026-12-09T12:03:35.558Z",
+      "providerActual": 35442000000
+     }
+    },
+    {
+     "label": "4분기 GAAP 영업이익",
+     "value": "$19.4 billion",
+     "text": "전년 동기 대비 늘었습니다.",
+     "metric": "operating_income",
+     "quote": "GAAP operating income of $19.4 billion for the fourth quarter"
+    },
+    {
+     "label": "4분기 non-GAAP 영업이익",
+     "value": "$23.6 billion",
+     "text": "GAAP 영업이익보다 높은 수준입니다.",
+     "metric": "operating_income",
+     "quote": "Non-GAAP operating income of $23.6 billion for the fourth quarter"
+    },
+    {
+     "label": "4분기 GAAP 희석 EPS",
+     "value": "$3.22",
+     "text": "전년 동기 대비 늘었습니다.",
+     "metric": "eps_diluted",
+     "quote": "GAAP diluted EPS of $3.22 for the fourth quarter"
+    },
+    {
+     "label": "4분기 영업현금흐름",
+     "value": "$14.3 billion",
+     "text": "전년 동기 대비 늘었습니다.",
+     "metric": "operating_cash_flow",
+     "quote": "Cash from operations of $14.3 billion for the fourth quarter, less capital expenditures of $0.9 billion, resulted in $13.3 billion of free cash flow, or 38 percent of revenue"
+    },
+    {
+     "label": "4분기 설비투자",
+     "value": "$0.9 billion",
+     "text": "영업현금흐름에서 차감된 금액입니다.",
+     "metric": "capex",
+     "quote": "less capital expenditures of $0.9 billion"
+    }
+   ],
+   "details": [
+    {
+     "label": "반도체 솔루션(Semiconductor solutions)",
+     "value": "$26,534 million",
+     "text": "4분기 매출 비중이 가장 크고 전년 대비 크게 늘었습니다.",
+     "quote": "Semiconductor solutions $ 26,534 75 % $ 11,072 61 % +140 %"
+    },
+    {
+     "label": "인프라 소프트웨어(Infrastructure software)",
+     "value": "$8,908 million",
+     "text": "전년 대비 늘었습니다.",
+     "quote": "Infrastructure software 8,908 25 6,943 39 +28 %"
+    },
+    {
+     "label": "AI 반도체 매출",
+     "value": "$22.3 billion",
+     "text": "전년 동기 대비 크게 늘었습니다.",
+     "quote": "In Q4, AI semiconductor revenue of $22.3 billion increased 245% year-over-year"
+    }
+   ],
+   "detailTitle": "사업부문",
+   "guidance": [
+    {
+     "label": "2027회계연도 1분기 매출 가이던스",
+     "value": "approximately $38.7 billion",
+     "text": "전년 동기 대비 증가를 예상했습니다.",
+     "quote": "First quarter fiscal year 2027 revenue guidance of approximately $38.7 billion, an increase of 100 percent from the prior year period"
+    },
+    {
+     "label": "2027회계연도 1분기 non-GAAP 영업이익률 가이던스",
+     "value": "approximately 66 percent of projected revenue",
+     "text": "예상 매출 대비 non-GAAP 영업이익 비율을 제시했습니다.",
+     "quote": "First quarter fiscal year 2027 Non-GAAP operating income guidance of approximately 66 percent of projected revenue"
+    },
+    {
+     "label": "1분기 AI 반도체 매출 전망",
+     "value": "$26.0 billion",
+     "text": "AI 반도체 매출의 성장이 이어질 것으로 전망했습니다.",
+     "quote": "The robust growth continues in Q1 2027, and we expect AI semiconductor revenue of $26.0 billion."
+    }
+   ],
+   "watch": [
+    "다음 분기 매출의 가이던스 부합 여부",
+    "AI 반도체 매출 성장세의 지속 여부",
+    "non-GAAP 영업이익률 유지 여부",
+    "잉여현금흐름과 설비투자 추이"
+   ],
+   "reaction": {
+    "basis": "close",
+    "baseDate": "2026-12-09",
+    "baseClose": 316.3699951171875,
+    "firstDate": "2026-12-10",
+    "firstPct": 2,
+    "firstVolumeRatio": 1.8,
+    "latestDate": "2026-12-10",
+    "latestPct": 2,
+    "sessions": 1,
+    "settled": false,
+    "checkedAt": "2026-12-10T22:05:55.046Z"
+   },
+   "reasons": {
+    "basis": "news-report",
+    "points": [],
+    "done": false,
+    "attempts": 2,
+    "searchedAt": "2026-12-10T01:45:55.315Z",
+    "dropped": [],
+    "direction": 1,
+    "failedAt": "2026-12-10T23:25:53.200Z",
+    "reason": "provider-http-400-invalid-request"
+   },
+   "callPoints": {
+    "title": "컨퍼런스콜 핵심",
+    "basis": "news-report",
+    "speaker": null,
+    "points": [],
+    "attempts": 2,
+    "done": false,
+    "status": "not-found",
+    "searchedAt": "2026-12-10T02:45:54.559Z",
+    "dropped": [],
+    "failedAt": "2026-12-10T23:25:53.200Z",
+    "reason": "provider-http-400-invalid-request"
+   }
+  },
+  {
+   "id": "fomc-2026-12-09",
+   "kind": "fomc",
+   "symbol": null,
+   "nameKo": "FOMC",
+   "eventDate": "2026-12-09",
+   "publishedAt": "2026-12-09T19:00:00.000Z",
+   "status": "complete",
+   "previousSource": {
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+    "date": "2026-10-28"
+   },
+   "basis": "primary-source",
+   "headline": "기준금리 인상 전환, 12-0 전원 찬성",
+   "figures": [
+    {
+     "label": "정책금리 범위",
+     "value": "4 to 4-1/4 percent",
+     "text": "이전 성명의 동결에서 인상으로 바뀌었습니다.",
+     "quote": "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent, in support of the Federal Reserve's dual mandate.",
+     "metric": "policy_rate_range"
+    },
+    {
+     "label": "표결",
+     "value": "12-0",
+     "text": "전원 찬성으로 의결됐습니다.",
+     "quote": "The Federal Open Market Committee approved the following statement for release by a 12-0 vote:",
+     "metric": "vote"
+    }
+   ],
+   "details": [
+    {
+     "label": "금리 결정",
+     "value": "1/4 percentage point",
+     "text": "직전 성명의 금리 동결과 달리 인상을 결정했습니다.",
+     "quote": "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent, in support of the Federal Reserve's dual mandate."
+    },
+    {
+     "label": "정책 효과 문구",
+     "value": "Today's policy action",
+     "text": "정책 결정이 물가의 목표 회복을 돕는다는 문장으로 바뀌었습니다.",
+     "quote": "Today's policy action will help support a timely return of inflation to the Committee's 2 percent goal."
+    }
+   ],
+   "detailTitle": "직전 성명 대비 바뀐 문구",
+   "dissents": [
+    {
+     "label": "반대 의견",
+     "value": "0명",
+     "text": "이번 성명에는 반대 의견이 없었습니다.",
+     "quote": "The Federal Open Market Committee approved the following statement for release by a 12-0 vote:"
+    }
+   ],
+   "watch": [
+    "다음 FOMC 회의의 금리 방향",
+    "물가의 목표 수준 복귀 속도",
+    "지정학적 불확실성과 가계 지출 흐름",
+    "노동시장과 생산성 지표의 변화"
+   ],
+   "callPoints": {
+    "title": "의장 기자회견",
+    "basis": "transcript",
+    "preliminary": false,
+    "speaker": "케빈 워시 의장",
+    "points": [
+     {
+      "text": "경제활동은 강한 속도로 확장되고 있으며, 지정학적 요인으로 불확실성은 여전히 높습니다.",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+     },
+     {
+      "text": "점도표 기준 중간값 참가자들은 내년 말 적정 연방기금금리를 4.6%로 전망했습니다.",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+     },
+     {
+      "text": "물가는 여전히 너무 높으며, 개인소비지출(PCE) 물가 상승률은 전년 대비 3.8%, 근원 물가는 3.3%입니다.",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+     },
+     {
+      "text": "금융여건은 일부 기업과 부문에서 긴축되었으며, 달러는 9월 이후 무역가중 기준 거의 5% 절상되었습니다.",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+     }
+    ],
+    "attempts": 1,
+    "transcriptAttempts": 1,
+    "done": true,
+    "searchedAt": "2026-12-09T21:05:53.560Z",
+    "dropped": [
+     {
+      "reason": "number-not-in-source",
+      "numbers": [
+       "0.25"
+      ],
+      "text": "이번 회의에서 만장일치로 연방기금금리를 0.25%포인트 인상하기로 결정했습니다."
+     },
+     {
+      "reason": "number-not-in-source",
+      "numbers": [
+       "52"
+      ],
+      "text": "PCE 구성항목 중 3% 이상 오른 품목 비중은 52%로, 팬데믹 이전 두 시기의 32%보다 여전히 높습니다."
+     }
+    ],
+    "transcriptUrl": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+   },
+   "transcriptAttempts": 1
+  }
+ ]
+}

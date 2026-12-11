@@ -41,7 +41,7 @@ const DERIVED = { skipUnchanged: true, volatileKeys: ['generatedAt'] };
 export const ARTIFACT_FRESHNESS = Object.freeze({
   // refresh-data.yml (30-minute cycle; the weekend news cycle is hourly)
   'data.json': auto('refresh-data.yml', 'scripts/fetch-data.mjs', 30, 12 * 60, { timestamp: ['meta.generatedAt'] }),
-  // history.json is { schemaVersion, fieldDictionary, rows }. A row's date is the market cut (a Sunday row exists), so
+  // history.json is history.v2 or history.v3 (src/domain/market/indices/history-rows.js); the paths below hold in both. A row's date is the market cut (a Sunday row exists), so
   // the basis is the session each index close belongs to. With every market closed a run re-checks the same
   // closes and moves only each field's checkedAt and the row's snapshot revision (Saturday 2026-11-21: 34 of 117,874
   // values); those runs keep the published 4 MB file instead of committing it again.

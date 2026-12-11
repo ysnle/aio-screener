@@ -42,6 +42,7 @@ import {
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
 import { fomcStatementUrl } from '../src/domain/briefing/schedule.js';
+import { isBareAmount } from '../src/domain/briefing/quote-scale.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public-data/event-briefs.json');
@@ -59,9 +60,12 @@ const MAX_SEARCH_ATTEMPTS = CALL_SEARCH_MAX_ATTEMPTS; // shared with the screen,
 // v60.85 (owner 2026-12-02, MRVL 12/1): the quote check read a results table's caption scale and the exhibit's percents
 // from this version (src/domain/briefing/quote-scale.js). A brief summarised under the earlier check inside the fetch
 // lookback, with rows dropped for a figure or its scale, is summarised once more (one call without search, about $0.003).
-const VERIFIER_VERSION = 2;
+// 3 (v61.00): a table value is restated at its caption's scale (quote-scale.js captionScaledValue); a brief showing a
+// bare table amount is summarised once more.
+const VERIFIER_VERSION = 3;
 const needsReverify = (brief) => brief?.kind === 'earnings' && !brief.source?.rcpNo && (brief.verifier || 1) < VERIFIER_VERSION
-  && (brief.dropped || []).some((drop) => drop.reason === 'number-not-in-source' || drop.reason === 'unit-not-in-quote');
+  && ((brief.dropped || []).some((drop) => drop.reason === 'number-not-in-source' || drop.reason === 'unit-not-in-quote')
+    || (brief.figures || []).some((figure) => isBareAmount(figure?.value)));
 // v60.85: a call not found is searched again (searchRetryDue's gaps) only while it is this recent.
 const CALL_SEARCH_WINDOW_MS = 36 * 3600000;
 const FED = 'https://www.federalreserve.gov';

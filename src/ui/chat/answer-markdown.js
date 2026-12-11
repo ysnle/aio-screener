@@ -2,6 +2,7 @@
 // src/ui/chat/panel.js, with the named tickers and screens linked (answer-links.js). The text is escaped before any
 // markup is added; linking reads only the escaped text outside code, existing links and figure-only table cells.
 import { createAnswerLinkResolver, htmlTokens, isFigureCell, linkify } from './answer-links.js';
+import { escapeHtml } from '../html.js';
 
 let resolver = null;
 const linkResolver = () => (resolver ||= createAnswerLinkResolver(globalThis));
@@ -17,11 +18,9 @@ export function renderMarkdownLight(text) {
   var links = linkResolver();
   var seen = new Set(); // what this paragraph already linked
 
-  function escLine(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
+  var escLine = escapeHtml; // the one escape of src/ui (quotes too: a quote never ends an attribute the markup adds)
   function inlineFmt(s) {
-    var out = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"<>]+)\)/g, function(_, label, url) { var u = url.replace(/&amp;/g, '&'), hashAt = u.indexOf('#'), hash = hashAt >= 0 ? u.slice(hashAt) : '', base = hashAt >= 0 ? u.slice(0, hashAt) : u, q = base.indexOf('?'), keep = q < 0 ? [] : base.slice(q + 1).split('&').filter(function(kv) { return kv && !/^(?:utm_[a-z]+|ftag|oc|fbclid|gclid)(?==)/i.test(kv); }); var plain = (q < 0 ? base : base.slice(0, q)) + (keep.length ? '?' + keep.join('&') : '') + hash, clean = plain.replace(/&/g, '&amp;'); var host = ''; try { host = new URL(plain).hostname.replace(/^www\./, ''); } catch (_) {} return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer"' + (host ? ' title="' + host + '"' : '') + '>' + label + '</a>'; }) // Citations render as links without tracking parameters
+    var out = s.replace(/\[([^\]]+)\]\((https?:\/\/(?:(?!&quot;)[^)\s"<>])+)\)/g, function(_, label, url) { var u = url.replace(/&#39;/g, "'").replace(/&amp;/g, '&'), hashAt = u.indexOf('#'), hash = hashAt >= 0 ? u.slice(hashAt) : '', base = hashAt >= 0 ? u.slice(0, hashAt) : u, q = base.indexOf('?'), keep = q < 0 ? [] : base.slice(q + 1).split('&').filter(function(kv) { return kv && !/^(?:utm_[a-z]+|ftag|oc|fbclid|gclid)(?==)/i.test(kv); }); var plain = (q < 0 ? base : base.slice(0, q)) + (keep.length ? '?' + keep.join('&') : '') + hash, clean = plain.replace(/&/g, '&amp;'); var host = ''; try { host = new URL(plain).hostname.replace(/^www\./, ''); } catch (_) {} return '<a href="' + clean + '" target="_blank" rel="noopener noreferrer"' + (host ? ' title="' + host + '"' : '') + '>' + label + '</a>'; }) // Citations render as links without tracking parameters
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
       .replace(/`([^`]+)`/g, '<code class="lch-code">$1</code>');

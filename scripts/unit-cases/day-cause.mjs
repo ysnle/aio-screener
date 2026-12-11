@@ -116,6 +116,27 @@ export default async function run({ load, fail }) {
   // The one pull rule (the KOSPI reads it too): the index's way, at least 5bp, the largest three.
   const pulls = pullCandidates([{ id: 'a', sym: 'A', bp: -30 }, { id: 'b', sym: 'B', bp: -4.9 }, { id: 'c', sym: 'C', bp: 12 }, { id: 'd', sym: 'D', bp: -6 }, { id: 'e', sym: 'E', bp: -8 }, { id: 'f', sym: 'F', bp: -5 }], { asOf: D, way: -1, index: '코스피' });
   if (pulls.map((row) => row.id).join() !== 'a,e,d' || pulls.some((row) => row.kind !== 'stock' || row.index !== '코스피')) fail(`v60.71 one pull rule: ${pulls.map((row) => row.id).join()}`);
+
+  // v61.00 (12/4, 12/8, 12/11): a Korean index never carried a cause — inheritCauses gave one to US indices only. On the
+  // first KRX session after a US session whose index moved past 1% the same way, the KOSPI/KOSDAQ fact takes the US
+  // session's cause, marked as following it; another session, the other way or no US cause: none.
+  const { inheritCauses } = await load('src/domain/market/day/facts.js');
+  const { factReasonSaid } = await load('src/domain/market/day/move-reason.js');
+  const usCause = { topic: 'ai-revenue', word: '오픈AI 매출 부진', reportId: 'h-oa', tickers: [], groups: [] };
+  const krDay = (kospi, kosdaq, krDate = '2026-12-11', ndx = -3.25) => [
+    { id: 'price:ndx:2026-12-10', kind: 'price', asset: 'ndx', date: '2026-12-10', change: ndx, rank: 'lead', cause: { ...usCause } },
+    { id: `price:kospi:${krDate}`, kind: 'price', asset: 'kospi', date: krDate, change: kospi, rank: 'lead' },
+    { id: `price:kosdaq:${krDate}`, kind: 'price', asset: 'kosdaq', date: krDate, change: kosdaq, rank: 'context' }];
+  const after = krDay(-4.1, -3.2);
+  inheritCauses(after, [], '2026-12-10');
+  const kospiFact = after.find((fact) => fact.asset === 'kospi');
+  if (kospiFact.cause?.topic !== 'ai-revenue' || kospiFact.cause.via !== 'price:ndx:2026-12-10' || kospiFact.cause.follows?.market !== 'us') fail(`v61.00 KOSPI after the US fall takes its cause, marked as following it: ${JSON.stringify(kospiFact.cause)}`);
+  if (after.find((fact) => fact.asset === 'kosdaq').cause) fail('v61.00 a Korean index inside its usual range (context) takes no cause');
+  if (factReasonSaid({ facts: after, links: [] }, kospiFact) !== '오픈AI 매출 부진 보도로 하락한 미국장을 따라 내렸습니다.') fail(`v61.00 the Korean cause is said as following the US session: ${factReasonSaid({ facts: after, links: [] }, kospiFact)}`);
+  for (const [label, facts] of [['the other way', krDay(1.7, 1.3)], ['the same KST date (before the US session)', krDay(-4, -3, '2026-12-10')], ['a second KRX session after', krDay(-4, -3, '2026-12-14')], ['a US move under 1%', krDay(-4, -3, '2026-12-11', -0.6)]]) {
+    inheritCauses(facts, [], '2026-12-10');
+    if (facts.some((fact) => fact.asset === 'kospi' && fact.cause)) fail(`v61.00 no Korean cause on ${label}`);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

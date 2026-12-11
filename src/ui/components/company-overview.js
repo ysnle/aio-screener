@@ -11,7 +11,7 @@
 // stay off the face; dates stay on the figures.
 import { el } from './dom.js';
 import { indicatorRow, kindFold, rawTable } from './indicator-face.js';
-import { amountScale, moneyText, storyFreshness, upcomingStoryItems, CASH_USE_LABEL, POSITION_LABEL } from '../../domain/entity/company-story.js';
+import { amountScale, moneyText, segmentShareOverflow, storyFreshness, upcomingStoryItems, CASH_USE_LABEL, POSITION_LABEL } from '../../domain/entity/company-story.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { readNumber, signedText } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
@@ -84,7 +84,8 @@ export function segmentBars(doc, earnings) {
     : revenueScale > 0 ? (s.scale / revenueScale) * 100 : null);
   const box = el(doc, 'div', null, 'co-bars');
   box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', `사업부별 매출: ${segs.map((s) => `${segmentFaceName(s)} ${moneyText(s.revenue, s.unit)}`).join(', ')}`);
+  const label = `사업부별 매출: ${segs.map((s) => `${segmentFaceName(s)} ${moneyText(s.revenue, s.unit)}`).join(', ')}`;
+  box.setAttribute('aria-label', label);
   for (const s of segs) {
     const row = el(doc, 'div', null, 'co-bar');
     const track = el(doc, 'span', null, 'co-bar__track');
@@ -94,6 +95,15 @@ export function segmentBars(doc, earnings) {
     const share = shareOf(s);
     row.append(el(doc, 'span', segmentFaceName(s), 'co-bar__name'), track, el(doc, 'span', `${moneyText(s.revenue, s.unit)}${share != null ? `, ${Math.round(share)}%` : ''}${s.yoy != null ? `, ${signed(s.yoy)}` : ''}`, 'co-bar__value'));
     box.append(row);
+  }
+  // Shares are of the consolidated revenue, as filed; segment revenue counts sales between segments that the
+  // consolidated figure eliminates, so the shares can add past 100% (삼성전자 3Q26: 75+27+4+2). The bars stay as filed
+  // (normalising would misstate each segment's share of revenue) and say why the sum passes 100%.
+  const overflow = segmentShareOverflow(segs.map(shareOf), segs.reduce((sum, s) => sum + s.scale, 0), revenueScale > 0 ? revenueScale : null);
+  if (overflow != null) {
+    const note = `비중은 연결 매출 대비이고, 부문 매출에는 연결에서 빠지는 부문 간 거래가 들어 있어 합이 ${overflow}%입니다.`;
+    box.setAttribute('aria-label', `${label}. ${note}`);
+    box.append(el(doc, 'p', note, 'co-bars__note'));
   }
   return box;
 }

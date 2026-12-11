@@ -179,7 +179,9 @@ check(workerHosts.length >= 10 && JSON.stringify(workerHosts) === JSON.stringify
 // Retired personal-key and dead-fallback providers have no browser path through the Worker, so neither list relays them.
 const retiredRelayHosts = ['www.alphavantage.co', 'api.twelvedata.com', 'finnhub.io', 'api.stlouisfed.org', 'financialmodelingprep.com', 'newsdata.io', 'stooq.com', 'www.stooq.com', 'nitter.net',
   // Hosts the browser stopped calling (fear-greed, FX reference and translate APIs, bare rss2json.com).
-  'api.fear-and-greed.com', 'production.dataviz.cnn.io', 'api.alternative.me', 'open.er-api.com', 'api.exchangerate-api.com', 'translate.googleapis.com', 'translate.google.com', 'rss2json.com'];
+  'api.fear-and-greed.com', 'production.dataviz.cnn.io', 'api.alternative.me', 'open.er-api.com', 'api.exchangerate-api.com', 'translate.googleapis.com', 'translate.google.com', 'rss2json.com',
+  // v61: api.rss2json.com, whose relay the v60.99 path rule had closed (the browser calls it directly, never via the Worker).
+  'api.rss2json.com'];
 check(retiredRelayHosts.every((host) => !workerHosts.includes(host) && !h.root._aioSharedWorkerRelays('https://' + host + '/x')), 'v57.81 retired provider hosts are out of the Worker allowlist and its client mirror'); // text-pin-ok: retirement absence
 check(h.root._aioSharedWorkerRelays('https://query1.finance.yahoo.com/v8/finance/chart/NVDA') && h.root._aioSharedWorkerRelays('https://sub.rsshub.app/x')
   && !h.root._aioSharedWorkerRelays('https://feeds.a.dj.com/rss/RSSMarketsMain.xml') && !h.root._aioSharedWorkerRelays('https://notrsshub.app/x'), 'P1756 allowlist matching is exact host or subdomain');

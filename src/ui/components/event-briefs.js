@@ -152,6 +152,18 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   const lead = open && summary?.parts?.result?.text ? say('결과 {r}', { r: summary.parts.result }).text.replace(/\bEPS\b/g, '주당순이익') : '';
   if (lead) { box.append(el(doc, 'p', lead, 'event-brief__headline')); if (brief.headline) head.title = koreanReleaseText(brief.headline); }
   else if (brief.headline) box.append(el(doc, 'p', koreanReleaseText(brief.headline), 'event-brief__headline'));
+  // What the decision or the report meant, by rule over the brief, the closes and the day ledger (session-events.js
+  // briefReading: priced or not, the same-day index, the dot plot; the result, the guide, the first day against its group).
+  // The same line 브리핑's 발표와 결정 prints; its owner loads after the card.
+  if (!bodyOnly && (brief.kind === 'fomc' || brief.kind === 'earnings')) {
+    const line = el(doc, 'p', null, 'event-brief__reading');
+    line.hidden = true;
+    box.append(line);
+    import('../../domain/briefing/session-events.js').then(({ briefReading }) => {
+      const reading = briefReading(brief, { history: root?._aioHistory || [], macroHistory: root?._aioMacroHistory || null, day: root?.[MARKET_DAY.key] || null, calendar: calendarOf(doc) });
+      if (reading) { line.textContent = reading.text; line.hidden = false; } else line.remove();
+    }).catch(() => line.remove());
+  }
   if (summary) { const node = summaryNode(doc, summary, { resultShown: !!lead }); if (node) box.append(node); }
   const moved = oneReaction(brief, afterHours);
   const reaction = reactionText(moved);

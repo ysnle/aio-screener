@@ -8,7 +8,41 @@
 //
 // Every reader expands through readHistoryRows(), which returns the v1 rows exactly (an array payload is v1 already),
 // so no consumer reads the stored shape. scripts/ci-history-access-check.mjs fails a reader that parses the file itself.
+//
+// history.v3 (field-profile table). history.v2 still repeated ~17 KB of provenance on each recent row (4,401,761 B at 420
+// rows on 2026-12-10, heading past the 5.6 MB boot budget). In v3 a field's meta is { p, ...the keys that differ per row };
+// payload.profiles[p] is { k: the meta's keys in their order, v: the values every meta of that profile shares }. The writer
+// picks the per-row keys from the data (observedAt and sessionDate always, any key with more than
+// HISTORY_ROW_KEY_MIN_DISTINCT distinct values); the reader needs no key list: a key the stored meta holds wins, the rest
+// come from profile.v. A check time (fetchedAt === lastSuccessfulAt, canonical ISO) is stored as checkedAt = milliseconds
+// after the row's base, fieldMeta['@'].checkedAt. Anything that does not fit is kept verbatim: a meta as [meta], a
+// whole fieldMeta as { '@': { raw } }. The expanded rows equal the v1 rows down to JSON.stringify (key order included).
+// The stored paths the freshness ledger reads (src/data/contracts/artifact-freshness.js: rows.*.fieldMeta.*.checkedAt,
+// rows.-1.fieldMeta.<field>.sessionDate) hold in both shapes.
+//
+// Two-step switch. Release one ships this reader (v1, v2, v3) while producers keep writing v2, because a tab still running
+// the previous reader answers an unknown schemaVersion with no rows (its home and index screens then show history as not
+// loaded). Release two changes HISTORY_WRITE_SCHEMA to HISTORY_SCHEMA_V3 and nothing else. Before that change, confirm
+// (1) the live site serves a release that contains this reader (version.json on the site is this release or later) and
+// has done so for at least a day, so open tabs have seen the new-version notice (src/app/deploy-revision.js) and the
+// service worker has rotated its shell cache; (2) node scripts/ci-history-access-check.mjs and
+// node scripts/ci-history-field-time-contract-check.mjs pass with the constant changed; (3) after the first refresh-data
+// run, public-data/freshness/refresh-data.json has no contractDrift on history.json and the live home screen loads history.
 export const HISTORY_SCHEMA_V2 = 'history.v2';
+export const HISTORY_SCHEMA_V3 = 'history.v3';
+/** The shape producers write. See "Two-step switch" above before changing it. */
+export const HISTORY_WRITE_SCHEMA = HISTORY_SCHEMA_V2;
+export const HISTORY_ROW_KEY_MIN_DISTINCT = 16;
+const ROW_KEYS = Object.freeze(['observedAt', 'sessionDate']); // always on the row: the freshness ledger reads them in place
+const BASE = '@';
+const CHECK_KEYS = Object.freeze(['fetchedAt', 'lastSuccessfulAt']);
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const canonicalMs = (value) => {
+  if (typeof value !== 'string') return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && new Date(ms).toISOString() === value ? ms : null;
+};
 export const HISTORY_DICTIONARY_KEYS = Object.freeze(['source', 'sourceKind', 'allowedUse', 'rule', 'universe', 'marketSession']);
 const ABSENT = '-'; // a dictionary key this row's meta does not carry
 
@@ -27,9 +61,74 @@ function expandMeta(defaults, meta) {
   return out;
 }
 
-/** history.json payload (v1 array or history.v2 object) → the v1 rows. Anything else is no rows. */
+function readProfiledRows(payload) {
+  const profiles = Array.isArray(payload.profiles) ? payload.profiles : [];
+  return payload.rows.map((row) => {
+    if (!plain(row) || !plain(row.fieldMeta) || !plain(row.fieldMeta[BASE])) return row;
+    const { [BASE]: at, ...stored } = row.fieldMeta;
+    if (own(at, 'raw')) return { ...row, fieldMeta: at.raw };
+    const base = Date.parse(at.checkedAt);
+    const fieldMeta = {};
+    for (const [field, meta] of Object.entries(stored)) {
+      if (Array.isArray(meta)) { fieldMeta[field] = meta[0]; continue; }
+      const profile = profiles[meta?.p];
+      if (!profile) throw new Error(`history.v3 ${row.date} ${field}: no profile ${meta?.p}`);
+      const checked = typeof meta.checkedAt === 'number' ? new Date(base + meta.checkedAt).toISOString() : undefined;
+      const out = {};
+      for (const key of profile.k) out[key] = own(meta, key) ? meta[key] : checked !== undefined && CHECK_KEYS.includes(key) ? checked : profile.v[key];
+      fieldMeta[field] = out;
+    }
+    return { ...row, fieldMeta };
+  });
+}
+
+function compactProfiledRows(list) {
+  const distinct = new Map();
+  for (const row of list) for (const meta of Object.values(plain(row) && plain(row.fieldMeta) ? row.fieldMeta : {})) {
+    if (!plain(meta)) continue;
+    for (const [key, value] of Object.entries(meta)) {
+      if (!distinct.has(key)) distinct.set(key, new Set());
+      distinct.get(key).add(JSON.stringify(value));
+    }
+  }
+  const onRow = (key) => ROW_KEYS.includes(key) || distinct.get(key).size > HISTORY_ROW_KEY_MIN_DISTINCT;
+  const verbatim = (meta) => !plain(meta) || own(meta, 'p') || own(meta, 'checkedAt');
+  const profiles = [];
+  const profileIndex = new Map();
+  const rows = list.map((row) => {
+    if (!row || typeof row !== 'object' || !row.fieldMeta) return row;
+    if (!plain(row.fieldMeta) || own(row.fieldMeta, BASE)) return { ...row, fieldMeta: { [BASE]: { raw: row.fieldMeta } } };
+    const checks = new Map();
+    for (const [field, meta] of Object.entries(row.fieldMeta)) {
+      if (verbatim(meta) || !own(meta, 'fetchedAt') || !own(meta, 'lastSuccessfulAt') || meta.fetchedAt !== meta.lastSuccessfulAt) continue;
+      const ms = canonicalMs(meta.fetchedAt);
+      if (ms !== null) checks.set(field, ms);
+    }
+    const base = checks.size ? Math.min(...checks.values()) : null;
+    const fieldMeta = { [BASE]: base === null ? {} : { checkedAt: new Date(base).toISOString() } };
+    for (const [field, meta] of Object.entries(row.fieldMeta)) {
+      if (verbatim(meta)) { fieldMeta[field] = [meta]; continue; }
+      const checked = checks.get(field);
+      const k = Object.keys(meta);
+      const v = {};
+      const out = {};
+      for (const key of k) {
+        if (checked !== undefined && CHECK_KEYS.includes(key)) continue;
+        if (onRow(key)) out[key] = meta[key]; else v[key] = meta[key];
+      }
+      const id = JSON.stringify([k, v]);
+      if (!profileIndex.has(id)) { profileIndex.set(id, profiles.length); profiles.push({ k, v }); }
+      fieldMeta[field] = { p: profileIndex.get(id), ...out, ...(checked === undefined ? {} : { checkedAt: checked - base }) };
+    }
+    return { ...row, fieldMeta };
+  });
+  return { schemaVersion: HISTORY_SCHEMA_V3, profiles, rows };
+}
+
+/** history.json payload (v1 array, history.v2 or history.v3 object) → the v1 rows. Anything else is no rows. */
 export function readHistoryRows(payload) {
   if (Array.isArray(payload)) return payload;
+  if (payload && payload.schemaVersion === HISTORY_SCHEMA_V3 && Array.isArray(payload.rows)) return readProfiledRows(payload);
   if (!payload || payload.schemaVersion !== HISTORY_SCHEMA_V2 || !Array.isArray(payload.rows)) return [];
   const dictionary = payload.fieldDictionary || {};
   return payload.rows.map((row) => {
@@ -40,9 +139,11 @@ export function readHistoryRows(payload) {
   });
 }
 
-/** The v1 rows → the history.v2 payload; readHistoryRows(compactHistoryRows(rows)) equals rows. */
-export function compactHistoryRows(rows = []) {
+/** The v1 rows → the stored payload (HISTORY_WRITE_SCHEMA unless a schema is named); readHistoryRows() of it equals rows. */
+export function compactHistoryRows(rows = [], { schema = HISTORY_WRITE_SCHEMA } = {}) {
   const list = Array.isArray(rows) ? rows : [];
+  if (schema === HISTORY_SCHEMA_V3) return compactProfiledRows(list);
+  if (schema !== HISTORY_SCHEMA_V2) throw new Error(`unknown history schema: ${schema}`);
   // The field dictionary: per field and key, the value most rows carry.
   const counts = {};
   for (const row of list) for (const [field, meta] of Object.entries(row?.fieldMeta || {})) {

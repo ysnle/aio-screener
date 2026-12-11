@@ -145,7 +145,7 @@ export function buildMarketAnalysisRegimeContext(data, history = [], { published
     const semisLine = semisRow ? `반도체·AI 주도주: SOXX ${semisRow[1]} — 오늘의 긴장을 고를 때 이 하락폭을 유가·금리 변화와 같은 기준(움직임의 크기와 판정 변화)으로 비교할 것.` : '';
     // The validator rejects a Korea-vs-US sentence without both session dates when they differ; the packet says so.
     const krDate = buildCloseSeries(input.history, 'kospi').at(-1)?.date || null;
-    const sessions = krDate && regime.asOf && krDate !== regime.asOf ? `세션 기준일: 미국 ${regime.asOf.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} · 한국 ${krDate.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} — 두 시장을 한 문장에서 함께 말하면 두 날짜(M/D)를 모두 적을 것.` : '';
+    const sessions = krDate && regime.asOf && krDate !== regime.asOf ? `세션 기준일: 미국 ${regime.asOf.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} · 한국 ${krDate.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/')} — 두 시장을 한 문장에서 함께 말하면 두 날짜(12/10처럼 월/일)를 모두 적을 것.` : '';
     // The opening read the screens lead with (주도주 · 시장 전체 · 진단, market-story.js), as typed
     // lines ahead of the tally, so the reading tells the same story in the same order.
     const longrun = published('index-longrun.json');
@@ -195,7 +195,7 @@ export const PRIOR_SESSION_MOVE_5D_PCT = RULES.largeMove.priorSession5dPct;
 export const PRIOR_SESSION_MOVE_HEAD = '직전 완료 세션의 큰 움직임';
 export function priorSessionMoveLines(history = []) {
   const lines = completedSessionMoves(history).map(formatCompletedMove);
-  return lines.length ? `${PRIOR_SESSION_MOVE_HEAD}: ${lines.join(' · ')} — 움직임 크기 순이다. 이후 장중 반등·하락과 별개로, 해석의 첫 줄은 맨 앞 움직임으로 열고 그 종가 변화를 날짜(M/D)와 함께 첫 두 줄 안에 쓸 것.` : '';
+  return lines.length ? `${PRIOR_SESSION_MOVE_HEAD}: ${lines.join(' · ')} — 움직임 크기 순이다. 이후 장중 반등·하락과 별개로, 해석의 첫 줄은 맨 앞 움직임으로 열고 그 종가 변화를 날짜(12/10처럼 월/일)와 함께 첫 두 줄 안에 쓸 것.` : '';
 }
 
 // The reading anchored on KOSPI's 10/20 close (-3.73%) and never said why the market fell or why it was
@@ -372,7 +372,41 @@ export const HEADLINE_GLOSSARY = HEADLINE_GLOSSARY_PAIRS.map(([en, ko]) => `${en
 // (build-market-day.mjs) alike: { ok, reason }. A title written in Korean is its own title; otherwise the translation must
 // pass every rule above, and the first rule it fails is the reason (a failed title is marked titleKoFailed and the screens
 // show the ledger's event words or the original with its mark).
-export const KOREAN_TITLE_REASONS = Object.freeze(['missing', 'few-hangul', 'other-script', 'unfinished-verb', 'market-term', 'accented-word', 'company-name', 'scaled-amount', 'amount-mismatch']);
+export const KOREAN_TITLE_REASONS = Object.freeze(['missing', 'few-hangul', 'other-script', 'unfinished-verb', 'market-term', 'accented-word', 'company-name', 'scaled-amount', 'amount-mismatch', 'person-name', 'direction-flip']);
+// Live audit 2026-12-06: "Nvidia CEO Huang told House lawmakers …" came back as "엔비디아 CEO 황정음, …" — a surname alone
+// expanded to another real person's full name. A romanized East Asian surname maps to one Hangul syllable; a Korean-order
+// full name in the translation (that syllable and two more, as one word) needs the source to carry a given name after the
+// surname ("Lee Jae-myung" → 이재명, "Xi Jinping" → 시진핑). A Western-order name ("Jensen Huang") is written 젠슨 황, never
+// as one three-syllable word, so it supports none.
+const HEADLINE_SURNAMES = Object.freeze([
+  [/\b(?:Huang|Hwang)\b/, '황'], [/\bKim\b/, '김'], [/\b(?:Lee|Yi|Rhee)\b/, '이'], [/\bPark\b/, '박'], [/\bChoi\b/, '최'], [/\b(?:Chung|Jung|Jeong)\b/, '정'],
+  [/\bCho\b/, '조'], [/\bKang\b/, '강'], [/\b(?:Yoon|Yun)\b/, '윤'], [/\b(?:Jang|Chang|Zhang)\b/, '장'], [/\bLim\b/, '임'], [/\bShin\b/, '신'],
+  [/\bAhn\b/, '안'], [/\bXi\b/, '시'], [/\bWang\b/, '왕'], [/\bLi\b/, '리'], [/\bLin\b/, '린']
+]);
+// Two-syllable endings that follow a surname syllable without making a name (황에게, 김에서, 황대표 …).
+const NAME_PARTICLE_TAIL = /^(?:에게|에서|으로|처럼|까지|부터|보다|한테|이라|이며|이고|마저|조차|하고|에도|에는|과의|와의|으로서|대표|회장|사장|의장|총리|주석|장관|총재|박사|교수)$/;
+function unsupportedPersonName(source, text) {
+  for (const [surname, syllable] of HEADLINE_SURNAMES) {
+    const at = source.match(new RegExp(`${surname.source}(?:\\s+([A-Z][a-z]+(?:-[a-z]+)?))?`));
+    if (!at) continue;
+    const koreanOrder = !!at[1] && !/^(?:CEO|Says?|Told|Is|Was|And|To|In|On|For|Of|At|Said)$/i.test(at[1]);
+    if (koreanOrder) continue;
+    const word = new RegExp(`(?<![가-힣])${syllable}([가-힣]{2})(?:[은는이가을를의도와과]?)(?![가-힣])`, 'g');
+    if ([...text.matchAll(word)].some((match) => !NAME_PARTICLE_TAIL.test(match[1]))) return true;
+  }
+  return false;
+}
+// "US suffers surprise job losses in November" came back as "예상 외의 실업자 증가" — the losses (down) became an increase
+// (up). A title whose direction words all point one way must not come back with only the opposite direction.
+const SOURCE_UP = /\b(?:rise[sn]?|rising|rose|gain(?:s|ed|ing)?|jump(?:s|ed|ing)?|surge[sd]?|surging|soar(?:s|ed|ing)?|rall(?:y|ies|ied|ying)|climb(?:s|ed|ing)?|higher(?!-)|increase[sd]?|increasing|hike[sd]?|boost(?:s|ed)?|raise[sd]?|grow(?:s|ing)?|grew|more\s+jobs)\b/i;
+const SOURCE_DOWN = /\b(?:fall(?:s|ing)?|fell|drop(?:s|ped|ping)?|decline[sd]?|declining|slump(?:s|ed)?|plunge[sd]?|plunging|tumble[sd]?|tumbling|sink(?:s|ing)?|sank|slide[s]?|sliding|slid|loss(?:es)?|lose[s]?|losing|lost|lower(?:s|ed)?(?!-)|decrease[sd]?|shrink(?:s|ing)?|shrank|cut(?:s|ting)?|fewer|slow(?:s|ed|ing|down)?|weak(?:er|ens?|ened)?|sell-?off|plummet(?:s|ed)?|slash(?:es|ed)?)\b/i;
+const KOREAN_UP = /상승|올라|오른|올랐|오르|급등|폭등|강세|증가|(?<!오)늘|확대|상회|웃돌|넘어|인상|성장|개선|회복|반등|최고|상향|급증|뛰|치솟|랠리|호조|돌파|높/;
+const KOREAN_DOWN = /하락|떨어|내려|내린|내렸|내리|밀려|밀리|밀린|밀렸|급락|폭락|약세|감소|줄|축소|손실|적자|잃|상실|하회|미달|밑돌|못\s?미|부진|둔화|약화|인하|감원|해고|삭감|낮|후퇴|위축|추락|매도|빠져|빠지|빠진|하향|최저|침체|악화|꺾|타격|급감|실직|일자리\s?(?:감소|손실)/;
+function directionFlipped(source, text) {
+  const up = SOURCE_UP.test(source), down = SOURCE_DOWN.test(source);
+  if (up === down) return false; // no direction, or both: nothing one-way to flip
+  return up ? KOREAN_DOWN.test(text) && !KOREAN_UP.test(text) : KOREAN_UP.test(text) && !KOREAN_DOWN.test(text);
+}
 // A Korean outlet's own title keeps the press's one-character Hanja abbreviations (美 증시, 中 수출, 반도체株, KB證); four stored
 // Korean titles were marked failed for 美 alone. Those characters are not another script in a source title.
 const PRESS_HANJA = /[美中日韓北英獨佛株銀證]/g;
@@ -393,6 +427,8 @@ export function judgeKoreanTitle(title, ko, { translation = false } = {}) {
   if (/multi-?billion|\bbillions?\b/i.test(source) && !/trillion/i.test(source) && /수천억|수조/.test(text)) return { ok: false, reason: 'scaled-amount' };
   const stated = titleAmounts(title);
   if (stated.length && !koreanAmounts(ko).every((amount) => stated.some((value) => Math.abs(amount - value) <= value * 0.01))) return { ok: false, reason: 'amount-mismatch' };
+  if (unsupportedPersonName(source, text)) return { ok: false, reason: 'person-name' };
+  if (directionFlipped(source, text)) return { ok: false, reason: 'direction-flip' };
   return { ok: true, reason: 'translated' };
 }
 // A translation that passes the judge on its own (the source title's language aside).

@@ -8,6 +8,7 @@
 // or beside its company name ("서비스나우(NOW)"). Screens come from the route hubs, the registry of screen names.
 import { ENGLISH_STOP_WORDS, isNonTickerWord } from '../../domain/instruments/question-words.js';
 import { ROUTE_HUBS } from '../navigation/route-hubs.js';
+import { escapeHtml as escapeAttr } from '../html.js';
 
 const ROUTE_ID = /^[a-z][a-z-]{0,31}$/;
 const SYMBOL_SHAPE =/^[A-Z0-9][A-Z0-9.^=-]{0,14}$/;
@@ -19,7 +20,6 @@ const NEAR = 24;
 // Company names that are also everyday words in an answer ("대상 종목", "타겟 가격", "블록 거래") link only by symbol.
 const COMMON_WORD_NAMES = new Set(['대상', '타겟', '블록']);
 
-const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The screen names a pointer may use, longest first: every hub and tab label of the route registry, to its route. */

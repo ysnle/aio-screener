@@ -460,6 +460,41 @@ await section('lane B: per-subject readings', async () => {
   check('v60.54 the browser and the producers read a completed Worker response with one function', extractMessageText === producerExtract && extractMessageText({ id: 'msg_x', type: 'message', role: 'assistant', model: SHARED_AI_MODEL, stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: '읽기' }] }) === '읽기');
 });
 
+// Live audit 2026-12-06 and the 12/11 reading: three fact errors the validator passed. (1) A one-session change and a
+// from-the-high gap compared in one sentence ("…보다 12.3%p 더 내렸습니다", 시장 상태 12/4); the packet's typed claims name each
+// figure's window. (2) "시장 전체로 번져" while 57% of S&P 500 members rose (뉴스 12/4). (3) A prompt placeholder ("M/D") in
+// the face (market reading 12/11).
+await section('period mix, breadth contradiction, placeholder', async () => {
+  const { claim } = await import('../src/domain/shared/claim.js');
+  const { claimFigureWindows } = await import('./lib/market-analysis-validate.mjs');
+  const fig = (subject, measure, value, unit = 'pct') => claim({ subject, measure, asOf: '2026-12-04', figures: [{ value, unit, basis: measure, label: subject }] });
+  const claims = [fig('sox', 'change1d', -6.4), fig('ndx', 'change1d', -2.6), fig('rsp', 'change1d', -0.1), fig('ndx', 'fromLongrunHigh', -13.9), fig('rsp', 'fromRecordHigh', -1.6), fig('leader-gap', 'gapPp', 12.3, 'pp')];
+  const base = buildScreenPacket('signal', FIXTURE);
+  const packet = (extra = {}) => ({ ...base, lines: [...base.lines, '시장 이야기 최근 세션: 12/4 반도체(SOX) -6.4%, 나스닥 100 -2.6%, 동일가중 -0.1%', '시장 이야기 진단: 나스닥 100이 고점 대비로 동일가중보다 12.3%p 더 내렸습니다', '지수 낙폭: 나스닥 100 고점 대비 -13.9%, 동일가중 고점 대비 -1.6%'],
+    figureWindows: claimFigureWindows(claims), ...extra });
+  const pad = ' 이 차이는 자금이 한 곳에 몰렸다가 되돌려지는 쏠림 되돌림으로 읽힙니다. 신용과 금리는 아직 중립에 머물러 있습니다.';
+  const issuesOf = (text, extra) => validateScreenReading(text + pad, packet(extra)).issues;
+  const live = '12/4 세션은 주도주가 시장을 끌고 내려간 날입니다. 반도체(SOX)는 -6.4%, 나스닥 100은 -2.6%로 빠졌지만 동일가중은 -0.1%에 그쳐, 나스닥 100이 동일가중보다 12.3%p 더 내렸습니다.';
+  const labelledGap = '12/4 세션은 주도주가 시장을 끌고 내려간 날입니다. 반도체(SOX)는 -6.4%, 나스닥 100은 -2.6%로 빠졌습니다. 고점 대비로는 나스닥 100이 동일가중보다 12.3%p 더 내렸습니다.';
+  const sameWindow = '12/4 세션은 주도주가 시장을 끌고 내려간 날입니다. 나스닥 100은 고점 대비 -13.9%, 동일가중은 -1.6%로 나스닥 100이 동일가중보다 12.3%p 더 내렸습니다.';
+  const pctMix = '12/4 세션은 주도주가 시장을 끌고 내려간 날입니다. 나스닥 100은 -13.9%로 동일가중 -0.1%보다 더 내렸습니다.';
+  const mixed = { live: issuesOf(live), labelledGap: issuesOf(labelledGap), sameWindow: issuesOf(sameWindow), pctMix: issuesOf(pctMix) };
+  check('v60.99 a %p gap compared with one-session % moves of another window is blocked (the 12/4 시장 상태 sentence), and so is "A%로 … B%보다" across windows; a labelled gap or one window passes',
+    mixed.live.includes('period-mix') && mixed.pctMix.includes('period-mix') && !mixed.labelledGap.includes('period-mix') && !mixed.sameWindow.includes('period-mix'), JSON.stringify(mixed));
+  const newsLive = '이 화면이 말하는 것은 AI 반도체 급락이 시장 전체로 번져, 방향이 아직 정해지지 않았다는 것입니다.';
+  const notSpread = '반도체(SOX)는 -6.4% 급락했지만 하락이 시장 전체로 번지지는 않았습니다.';
+  const narrow = '12/4 하락은 반도체와 대형 기술주에 몰렸고 나머지 종목은 대체로 버텼습니다.';
+  const at = (advancers) => ({ breadth: { session: '2026-12-04', advancers } });
+  const broad = { live: validateScreenReading(newsLive + pad, packet(at(0.5651))), notSpread: issuesOf(notSpread, at(0.5651)), narrow: issuesOf(narrow, at(0.5651)), broadDay: issuesOf(newsLive, at(0.058)), thin: validateScreenReading(newsLive + pad, packet(at(0.4))) };
+  check('v60.99 "시장 전체로 번져" on a session where 57% of members rose is blocked (the 12/4 뉴스 sentence); a negated or narrow sentence passes, the same claim on a 6% day passes, and 40% advancers only warns',
+    broad.live.issues.includes('breadth-contradiction:broad-fall') && !broad.notSpread.some((issue) => issue.startsWith('breadth')) && !broad.narrow.some((issue) => issue.startsWith('breadth'))
+      && !broad.broadDay.some((issue) => issue.startsWith('breadth')) && !broad.thin.issues.some((issue) => issue.startsWith('breadth')) && broad.thin.warnings.some((warning) => warning.startsWith('breadth-claim-thin')), JSON.stringify(broad));
+  const leak = '12/10 종가 기준 S&P 500은 -2.91%, 나스닥 100은 -3.25%로 크게 내렸습니다(M/D 12/10, 5거래일 누적은 각각 -4.85%, -5.91%).';
+  check('v60.99 a prompt placeholder (M/D, HH:MM, x.xx%) in the face is blocked; the real date in its place passes',
+    issuesOf(leak).includes('placeholder-leak:M/D') && issuesOf('코스피는 장중 HH:MM KST 기준 -x.xx%입니다.').some((issue) => issue.startsWith('placeholder-leak'))
+      && !issuesOf(leak.replace('M/D ', '')).some((issue) => issue.startsWith('placeholder-leak')) && !issuesOf('12/10 종가 기준 S&P 500은 -2.91%입니다.').some((issue) => issue.startsWith('placeholder-leak')));
+});
+
 await section('repository data', async () => {
   const json = (file) => { try { return JSON.parse(read(file)); } catch (_) { return null; } };
   const history = readHistoryRows(json('public-data/history.json'));
@@ -487,6 +522,11 @@ await section('repository data', async () => {
     !!packet && /^\d{4}-\d{2}-\d{2}$/.test(packet.basis) && axes.length === 6 && axisLines.length === 6 && axisLines.every((line) => /\d/.test(line))
       && axes.every((row) => ['양호', '중립', '부담', '확인 불가'].includes(row.stateLabel)), JSON.stringify(packet?.lines || null));
   check('v60.31 ⑨ the same history builds the same key twice (no clock or random input in the packet)', buildScreenPacket('signal', build())?.key === packet?.key);
+  if (sessionComplete) {
+    const windows = new Set((packet?.figureWindows || []).map((row) => row.window));
+    check('v60.99 ⑨ the repository 시장 상태 packet gives its typed figures their windows (one session and from the high at least) and the session\'s advancers share when history carries it',
+      windows.has('day') && windows.has('high') && (packet.breadth === null || (packet.breadth.session === packet.basis && packet.breadth.advancers >= 0 && packet.breadth.advancers <= 1)), JSON.stringify({ windows: [...windows], breadth: packet?.breadth }));
+  }
   if (sessionComplete) {
     // The cross-market rows reach the 시장 상태 packet with the axis's own state word, after the session and before the standing.
     const lines = packet?.lines || [];

@@ -26,7 +26,6 @@ export function installProxyTransport(window = globalThis) {
   // on feeds it would never relay. scripts/ci-proxy-continuity-check.mjs fails if this copy drifts from the Worker's.
   const _AIO_SHARED_WORKER_HOSTS = [
     'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'finance.yahoo.com',
-    'api.rss2json.com',
     'efts.sec.gov', 'data.sec.gov',
     'rsshub.app', 't.me',
     'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com', 'api.finance.naver.com', 'fchart.stock.naver.com',

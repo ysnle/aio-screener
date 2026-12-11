@@ -88,9 +88,12 @@ export function kindsSaid(rows) {
   // The sentence heads the rows under it: when most of them carry no reason ("뚜렷한 개별 소식 없이"), the kinds explain
   // only some of the moves (12/6: "전망 상향·실적이 그날 큰 움직임의 이유였습니다" over four rows, three without a reason).
   const explained = clusters.reduce((sum, cluster) => sum + cluster.labels.length, 0);
+  // A kind that is itself two reasons joined ("AI 자금 조달 우려와 금리 인상 우려 보도") beside bare kinds reads as one
+  // phrase under a dot ("…우려 보도·제품·실적이", 12/10): the list is then set off with commas, the order kept.
+  const joined = kinds.join(kinds.some((kind) => /[와과] /.test(kind)) ? ', ' : '·');
   return explained * 2 < rows.length
-    ? say(`${withTopicParticle(kinds.join('·'))} 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.`)
-    : say(`${withSubjectParticle(kinds.join('·'))} 그날 큰 움직임의 이유였습니다.`);
+    ? say(`${withTopicParticle(joined)} 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.`)
+    : say(`${withSubjectParticle(joined)} 그날 큰 움직임의 이유였습니다.`);
 }
 
 // The day's head: what happened, in the ledger's own size words (move-size.js moveVerb on the facts' materiality rank) —

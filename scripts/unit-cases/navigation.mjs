@@ -32,4 +32,9 @@ export default async function run({ root, load, fail }) {
     const diff = parts.find(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
     if (diff) fail(`v60.75 navigation ${id} ${diff[0]} reproduces the classic record — expected ${JSON.stringify(diff[1])} got ${JSON.stringify(diff[2])}`);
   }
+  // The deploy notice's 새로고침 (_aioForceReload) busts the cache and keeps the route in the hash.
+  const reloadSource = (core.match(/window\._aioForceReload = function\(\) \{[\s\S]*?\r?\n\};/) || [''])[0];
+  const reloadWindow = { location: { pathname: '/aio-screener/', hash: '#stock/NVDA', href: '' } };
+  if (reloadSource) { new Function('window', reloadSource)(reloadWindow); reloadWindow._aioForceReload(); }
+  if (!/^\/aio-screener\/\?v=\d+#stock\/NVDA$/.test(reloadWindow.location.href)) fail(`v61 a forced reload keeps the route hash: ${reloadWindow.location.href || '(function not found)'}`);
 }

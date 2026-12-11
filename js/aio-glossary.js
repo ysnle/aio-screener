@@ -276,6 +276,9 @@ var GLOSSARY = [
   // 배경지식 (Essential Background)
   // ══════════════════════════════════════
   {term:'미국 주식시장 구조', cat:'배경지식', def:'NYSE(뉴욕증권거래소)+NASDAQ이 양대 거래소. 프리마켓(4AM~9:30AM), 정규(9:30AM~4PM), 애프터(4~8PM)는 미국 동부 시간(ET) 기준입니다. ET는 표준시(EST, UTC−5)와 서머타임(EDT, UTC−4)으로 나뉘며, 정규장의 한국 시각은 겨울 23:30~06:00, 여름 22:30~05:00으로 계절에 따라 달라집니다.'},
+  // The overnight hours the session clock (src/domain/market/session/session-phase.js usSessionPhase) counts as no stock
+  // session: what the site shows then, and that it does not collect overnight trades.
+  {term:'야간 거래 (미국 주식 오버나이트)', alias:'야간 거래, 야간거래, 오버나이트, overnight, 24시간 거래, 주간 거래', cat:'배경지식', def:'미국 동부 시간 밤 8시(애프터마켓이 끝난 뒤)부터 다음 날 새벽 4시(프리마켓 전)까지 일부 대체거래소에서 미국 주식을 사고파는 시간입니다. 한국 시각으로는 겨울 10:00~18:00, 여름 09:00~17:00이라 국내 증권사에서는 "주간 거래"라고도 부릅니다. 참여자가 적어 체결가가 정규장 가격과 크게 벌어질 수 있습니다. 이 사이트는 이 시간을 미국 주식 장이 닫힌 시간으로 봅니다: 지수 카드는 직전 정규장 종가를 보여 주고, 지수 선물 시세가 있으면 "선물(시간외)"로 따로 붙입니다. 야간 거래 체결가는 수집하지 않아 화면과 차트에 없습니다.'},
   // Words the 오늘 and 종목 screens use that a first-time reader searched for and did not find.
   {term:'WTI (서부텍사스유)', cat:'기초', def:'미국 원유 가격의 대표 기준. 뉴욕상업거래소(NYMEX) 선물 가격으로 읽으며, 앱의 유가는 가장 가까운 만기 월물 종가입니다. 브렌트유는 북해산 원유 기준으로, 두 가격은 대체로 함께 움직이지만 수송·재고 사정에 따라 벌어지기도 합니다.'},
   {term:'기반 형성', cat:'기술', def:'주가가 한동안 좁은 범위에서 옆으로 움직이며 다음 방향을 준비하는 구간. 스크리너의 셋업 칸에서 피벗(돌파 기준 가격) 아래에 머물고 아직 돌파도 이탈도 하지 않은 상태를 뜻합니다. 방향을 알려 주는 신호가 아니라 지금 위치를 적은 말입니다.'},
@@ -414,6 +417,7 @@ var GLOSSARY_FIGURE_SOURCES = {
   '손익비와 기대값': {kind:'산식', src:'기대값 산식 예시', cond:'승률 40%·2.5R은 산식 설명 예시 — 비용·슬리피지 미포함'},
   '페어 트레이딩(Pair Trading)': {kind:'방법론-예시', src:'페어 트레이딩 방법론 예시', cond:'0.9는 예시 조건'},
   '미국 주식시장 구조': {kind:'정의', src:'NYSE/Nasdaq 거래시간 정의 + ET 전환 규칙', cond:'한국 시각은 서머타임 적용 여부에 따라 변'},
+  '야간 거래 (미국 주식 오버나이트)': {kind:'정의', src:'NYSE/Nasdaq 연장 거래시간(04:00~20:00 ET) 밖의 대체거래소 시간 + AIO 장 시계(session-phase.js usSessionPhase)', cond:'한국 시각은 서머타임 적용 여부에 따라 변하고, 대체거래소마다 운영 시간이 다를 수 있음'},
   '다크풀(Dark Pool)': {kind:'역사-관측', src:'SEC 2021년 발언 기준 수치', cond:'9%/38%는 2021년 1월 기준 — 현재 점유율 아님'},
   '복리 효과(Compound Interest)': {kind:'산식', src:'복리 산식(1.1^10 근사)', cond:'8번째 불가사의의 아인슈타인 귀속은 출처 미확정'},
   '72의 법칙(Rule of 72)': {kind:'정의', src:'Rule of 72 표준 암산 근사', cond:'72÷수익률은 근사 — 정확 계산 아님'},

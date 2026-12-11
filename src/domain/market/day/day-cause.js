@@ -39,7 +39,7 @@ export const CAUSE_WORDS = Object.freeze({
   result: Object.freeze({ attributed: '귀속', held: '보류', excluded: '제외' }),
   reason: Object.freeze({
     'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'in-line': '예상 부합',
-    opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', view: '견해·권유', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
+    opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', view: '견해·권유', 'no-event': '사건 없는 제목', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
     'part-only': '하위 테마만', whole: '테마 전반', contribution: '지수 기여'
   }),
   // The event a reported headline states (news/headline-event.js), said in place of the bare '보도'.
@@ -49,7 +49,7 @@ export const CAUSE_WORDS = Object.freeze({
 /** A verdict's reason word: a reported headline's event kind when it has one, else the check's own reason. */
 export const causeReasonWord = (row) => (row?.reason === 'reported' && CAUSE_WORDS.event[row.event]) || CAUSE_WORDS.reason[row?.reason] || row?.reason || '';
 /** Reasons that tell no event of their own (a question, an explainer, a view or a buy case): never a face's cause row. */
-export const NO_EVENT_REASONS = Object.freeze(['explainer', 'view']);
+export const NO_EVENT_REASONS = Object.freeze(['explainer', 'view', 'no-event']);
 
 const MOVE_KINDS = new Set(['price', 'stock-move', 'group-move']);
 const RATE_LEGS = Object.freeze(['tnx', 'dgs2']);
@@ -159,7 +159,20 @@ function statementOf(fact) {
   if (reportVerification(text) !== 'reported' || fact.verification === 'unconfirmed') return 'unconfirmed';
   if (isExplainerHeadline(fact)) return 'explainer';
   if (headlineEventKind(fact) === 'opinion') return 'view';
-  return OPINION_EN.test(fact.title || '') || OPINION_KO.test(fact.titleKo || '') ? 'opinion' : 'reported';
+  if (OPINION_EN.test(fact.title || '') || OPINION_KO.test(fact.titleKo || '')) return 'opinion';
+  return isBareCompanyTitle(fact) ? 'no-event' : 'reported';
+}
+// A company-feed title of a few words that states no event, cites no variable and says no move is a page that carries
+// the company's name (a product or notice page), not a report of what happened to it: 12/10 "Apple Futures Margins" (an
+// exchange's margin notice) stood as the reason of Apple's -3.1%. A sentence-length title is left to the other checks
+// ("Marvell To Buy Lumentum …" names no listed event kind and is a report), and the market-wide bundle's rows are
+// selected reports and are not judged here.
+const BARE_TITLE_MAX_WORDS = 3;
+export function isBareCompanyTitle(fact) {
+  if (fact.src?.kind !== 'company-news') return false;
+  const text = titleOf(fact);
+  const words = String(fact.title || '').trim().split(/\s+/).filter(Boolean).length;
+  return words > 0 && words <= BARE_TITLE_MAX_WORDS && !headlineEventKind(fact) && !(fact.wordTopics || []).length && !UP_WORDS.test(text) && !DOWN_WORDS.test(text);
 }
 // A headline's clauses ("Stocks fall | as oil prices rise"): its English joints and punctuation.
 const CLAUSE_JOINTS = /\s(?:as|after|amid|on|while|despite|with)\s|[,;:]/i;

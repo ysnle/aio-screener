@@ -41,7 +41,7 @@ export const SETUP_BOARD_WORDS = Object.freeze({
   stop: '틀렸을 때 손실 폭',
   rs: '시장 대비 강도',
   contractions: '흔들림이 줄어든 정도',
-  volume: '거래량(평소 대비)',
+  volume: '거래량(20일 평균 대비)',
   earnings: '다음 실적',
   waiting: '추세 조건 판정 전'
 });

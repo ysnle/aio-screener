@@ -73,6 +73,22 @@ export function captionExpAt(source, index) {
   return CAPTION_EXP[last[1].toLowerCase()] ?? null;
 }
 
+// A value copied from a table row keeps the row's digits and loses the caption's scale: Ciena's 12/10 operating income
+// was shown as "$237,024" (dollars) from a table in thousands. The value is restated with the caption's own scale word,
+// so every reader converts the same amount. A value that already carries a scale, or a quote in prose, is left alone.
+const BARE_AMOUNT_RE = /^\s*(?:US)?[$€£]?\s?\(?(\d[\d,]*(?:\.\d+)?)\)?\s*$/;
+const CAPTION_WORD = Object.freeze({ 3: 'thousand', 6: 'million', 9: 'billion' });
+export const isBareAmount = (value) => BARE_AMOUNT_RE.test(String(value ?? '')) && plain(String(value).match(BARE_AMOUNT_RE)[1]).replace(/\..*$/, '').length >= 4;
+export function captionScaledValue(value, quote, source) {
+  const m = String(value ?? '').match(BARE_AMOUNT_RE);
+  if (!m) return null;
+  const index = String(source || '').toLowerCase().indexOf(String(quote || '').toLowerCase());
+  const exp = captionExpAt(String(source || ''), index);
+  const word = CAPTION_WORD[exp];
+  if (!word || !quoteAmounts(quote, exp).some((amount) => amount.exp === exp && amount.token === plain(m[1]))) return null;
+  return `${String(value).trim()} ${word}`;
+}
+
 /** The amounts of a quote: { token, exp (null = unscaled), units (exact string or null) }. Percent values left out. */
 export function quoteAmounts(quote, captionExp = null) {
   const text = String(quote || '');

@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { stripPublisherAttribution } from '../../src/domain/content/publisher-attribution.js';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
 import { readNumber as finite, signedText } from '../../src/domain/shared/number.js';
-import { analysisInterpretationWarnings, axisStateClaimIssues, PROMPT_SECTION_LABEL, publishedTextIssues, sessionMoveIssues, validateAnalysisAdmission } from './market-analysis-validate.mjs';
+import { analysisInterpretationWarnings, axisStateClaimIssues, breadthClaimIssues, claimFigureWindows, periodMixIssues, placeholderLeakIssues, PROMPT_SECTION_LABEL, publishedTextIssues, sessionAdvancers, sessionMoveIssues, validateAnalysisAdmission } from './market-analysis-validate.mjs';
 import { buildSentimentModel } from '../../src/domain/market/sentiment/sentiment-model.js';
 import { buildMarketOpening, openingFactLines, DIAGNOSIS_WORDS } from '../../src/domain/market/story/market-story.js';
 import { REBOUND_WORDS } from '../../src/domain/market/story/rebound.js';
@@ -112,12 +112,13 @@ const STORY_LINE = Object.freeze({
   session: /^최근 세션: /, gathered: /^최근 세션에 /, rotation: /^자금 쏠림 (?:하루|\d+거래일|저점 뒤)\(/, spread: /^반등 저점 뒤 갈린 곳: /, split: /^최근 세션 S&P 500 업종별 기여: /,
   credit: /^다른 시장 신용/, dollar: /^다른 시장 달러/, volatility: /^다른 시장 변동성/, rates: /^다른 시장 금리/
 });
+// { lines, opening }: the opening rides along so its typed claims give the packet's figures their windows.
 function storyLinesOf(spec, interpretation, context = {}) {
   const asOf = interpretation?.regime?.asOf;
-  if (!spec?.story?.length || !isIsoDay(asOf)) return [];
+  if (!spec?.story?.length || !isIsoDay(asOf)) return { lines: [], opening: null };
   const opening = openingOf(interpretation, context.longrun || null, asOf, { day: context.day || null, afterHours: context.data?.afterHours || null, briefs: context.briefs || null });
-  if (!opening.available) return [];
-  return openingFactLines(opening).filter((line) => spec.story.some((id) => STORY_LINE[id].test(line))).map((line) => `시장 이야기 ${line}`);
+  if (!opening.available) return { lines: [], opening: null };
+  return { lines: openingFactLines(opening).filter((line) => spec.story.some((id) => STORY_LINE[id].test(line))).map((line) => `시장 이야기 ${line}`), opening };
 }
 
 // ---- the registry: screen id → { name (as the screen is called), guide, facts(interpretation, context) } -----------------
@@ -147,7 +148,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const axes = usAxes(regime);
       const opening = openingOf(interpretation, longrun, regime.asOf, { day, afterHours: data?.afterHours || null, briefs });
       return {
-        basis: regime.asOf, axes, diagnosis: opening.available && opening.diagnosis?.state !== 'none' ? opening.diagnosis?.word || null : null,
+        basis: regime.asOf, axes, claims: opening.available ? opening : null, diagnosis: opening.available && opening.diagnosis?.state !== 'none' ? opening.diagnosis?.word || null : null,
         rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, ...openingFactLines(opening).map((line) => `시장 이야기 ${line}`), `종합 판정: ${regime.overall} (${countsLine(regime.counts, axes.length)})`,
           leadershipLine(regime), ...axes.map((axis) => axisLine(axis, regime.asOf)),
@@ -277,7 +278,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const distribution = indexVolumeRead(history, 'spx');
       const rebound = openingFactLines(opening).filter((line) => line.startsWith('반등'));
       return {
-        basis: regime.asOf, axes: [], rebound: opening.available ? opening.rebound?.word || null : null,
+        basis: regime.asOf, axes: [], claims: opening.available ? opening : null, rebound: opening.available ? opening.rebound?.word || null : null,
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `지수 추세 집계: ${chartsConclusion(readings)}`, confirmationLine(crossConfirmation(history)),
           ...readings.map((reading) => `${reading.label}: ${reading.trendWord}${reading.facts ? ` · ${reading.facts}` : ''}${finite(reading.rsi) != null ? ` · RSI ${Math.round(reading.rsi)}` : ''}${reading.asOf && reading.asOf !== regime.asOf ? ` (기준 ${md(reading.asOf)})` : ''}`),
           // Each card's three lines (market-charts.js cardVerdict) in the card's order, 자리 → 확인 → 무효, as the card prints them.
@@ -369,11 +370,12 @@ export const SCREEN_READING_SCREENS = Object.freeze({
         // the previous ledger: on 12/8 the reading of the 12/7 reports quoted 12/4 prices as "앞선 날짜".
         .filter((fact) => { const close = Date.parse(`${fact.date}T21:00:00Z`); return close <= cycleEnd && close > cycleEnd - NEWS_READING.moveWindowMs; })
         .sort((a, b) => (Number(b.materiality) || 0) - (Number(a.materiality) || 0)).slice(0, NEWS_READING.moves);
+      const priced = moves.map((fact) => ({ fact, said: say('{label} {change}', { label: fact.label, change: changeClaim(fact) }) }));
       return {
-        basis, axes: [], session: moves.map((fact) => fact.date).sort().at(-1) || null,
+        basis, axes: [], session: moves.map((fact) => fact.date).sort().at(-1) || null, claims: priced.map((row) => row.said.claims),
         lines: [`기준: ${md(basis)} 08:00(한국시간)까지 24시간 보도`, `보도가 많은 주제 순: ${groups.map((group) => group.label).join(', ')}`,
           ...groups.flatMap((group) => group.rows.slice(0, NEWS_READING.perGroup).map((row) => `보도 [${group.label}] ${said(row)}`)),
-          ...moves.map((fact) => `가격 ${md(fact.date)} ${say('{label} {change}', { label: fact.label, change: changeClaim(fact) }).text}`)]
+          ...priced.map(({ fact, said: line }) => `가격 ${md(fact.date)} ${line.text}`)]
       };
     }
   })
@@ -402,9 +404,16 @@ export function buildScreenPacket(screen, interpretation, context = {}) {
   // The leaders' next reports (a catalyst a rebound can turn on) join the screens that judge the rebound.
   const catalysts = CATALYST_SCREENS.includes(screen) && context.calendar ? leaderEarningsFactLines(context.calendar, { nowMs: Date.parse(`${facts.basis}T21:00:00Z`) }) : [];
   const demand = screen === 'themes' ? demandLines(interpretation, context, facts.basis) : [];
-  const lines = [...facts.lines, ...storyLinesOf(spec, interpretation, context), ...demand, ...catalysts].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const story = storyLinesOf(spec, interpretation, context);
+  const lines = [...facts.lines, ...story.lines, ...demand, ...catalysts].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
   const key = createHash('sha1').update(lines.join('\n')).digest('hex').slice(0, 16);
-  return { screen, basis: facts.basis, session: facts.session || null, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null };
+  // Not part of the key (the lines are): the windows of the packet's typed figures (period-mix check) and the S&P 500
+  // advancers share of the US session the reading is about (breadth check; 한국 reads the Korean close, so none there).
+  const figureWindows = claimFigureWindows(facts.claims, story.opening);
+  const breadthSession = screen === 'korea' ? null : facts.session || facts.basis;
+  const advancers = sessionAdvancers(historyOf(interpretation), breadthSession);
+  return { screen, basis: facts.basis, session: facts.session || null, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
+    figureWindows, breadth: advancers == null ? null : { session: breadthSession, advancers } };
 }
 
 // ---- prompt ----------------------------------------------------------------------------------------------------------------
@@ -470,6 +479,12 @@ export function validateScreenReading(text, packet) {
   issues.push(...publishedTextIssues(body.replace(/\n\s*\n/g, ' ')));
   // An index move under the session's date is that session's own (market-analysis-validate.mjs sessionMoveIssues).
   issues.push(...sessionMoveIssues(body, { context: (packet?.lines || []).join('\n') }));
+  // Fact checks shared with the market reading: two compared percentages of one window (the packet's typed figures), a
+  // market-wide fall or rise against the session's advancers share, and no prompt placeholder (M/D, HH:MM …) in the face.
+  issues.push(...periodMixIssues(body, packet?.figureWindows || []), ...placeholderLeakIssues(body));
+  const breadth = breadthClaimIssues(body, { advancers: packet?.breadth?.advancers ?? null });
+  issues.push(...breadth.issues);
+  warnings.push(...breadth.warnings);
   // A cause stated past the investigation's conclusion, when the packet carries it (investigation-conclusion.mjs).
   warnings.push(...investigationCauseIssues(body, { context: (packet?.lines || []).join('\n') }));
   warnings.push(...analysisInterpretationWarnings(body), ...coreReadingWarnings(body));

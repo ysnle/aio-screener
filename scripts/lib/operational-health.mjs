@@ -49,6 +49,21 @@ export function aiProviderRefusal(data) {
   return /^provider-http-(?:(?:401|402|403|429)\b|\d{3}-credit-balance-exhausted\b)/.test(reason) ? reason : null;
 }
 
+// A 400 invalid-request is a body the provider refuses on every run until the code changes (v61.00: the searched lanes
+// were refused for three days and nothing said so, because each lane only wrote its own blocked record). Every AI lane
+// of the published files is read here; a lane is named with its reason code.
+const REQUEST_REJECTED = /^provider-http-400-invalid-request/;
+export function aiRequestRejections(data, eventBriefs = null) {
+  const lanes = [];
+  const note = (lane, reason) => { if (REQUEST_REJECTED.test(String(reason || ''))) lanes.push(`${lane}: ${reason}`); };
+  note('market-investigation', data?.marketInvestigation?.reason);
+  note('market-analysis', data?.marketAnalysis?.retained?.reason || data?.marketAnalysis?.reason);
+  for (const [screen, reading] of Object.entries(data?.screenReadings?.readings || {})) note(`screen-reading-${screen}`, reading?.reason);
+  const briefs = (Array.isArray(eventBriefs?.briefs) ? eventBriefs.briefs : []).filter((brief) => [brief?.reasons, brief?.points, brief?.call].some((part) => REQUEST_REJECTED.test(String(part?.reason || ''))));
+  if (briefs.length) lanes.push(`event-brief-search (${briefs.length}): ${[briefs[0].reasons, briefs[0].points, briefs[0].call].map((part) => part?.reason).find((reason) => REQUEST_REJECTED.test(String(reason || '')))}`);
+  return lanes;
+}
+
 // How long the readers have gone without a fresh AI reading: the market reading's clock (marketAnalysis.blockedSince,
 // written by applyMarketAnalysis) and each screen reading's (blockedSince, else the blocked attempt's time).
 export function aiReadingOutage(data, { now = Date.now() } = {}) {

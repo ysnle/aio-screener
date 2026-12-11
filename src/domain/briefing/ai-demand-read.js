@@ -104,7 +104,10 @@ export function drawdownKind({ demand = null, chain = null } = {}) {
 // index whose headlines name a topic other than a credit one is that topic's fall, and the funding kind is not its reason.
 const AI_DAY_ASSET = 'soxx';
 const DAY_LARGE_RANKS = Object.freeze(['lead', 'major']);
-const FUNDING_DAY_TOPICS = Object.freeze(['credit-stress']);
+// The topics that are the funding kind's own reason (rates, debt, the money behind the build-out): a fall under one of
+// them is not "its own news, not rates or debt". 12/10: the screen said 중국 수출 통제 while the ledger's reason of the
+// chip index was AI 자금 조달 우려와 금리 인상 우려.
+const FUNDING_DAY_TOPICS = Object.freeze(['credit-stress', 'ai-funding', 'rate-hike', 'inflation']);
 
 /**
  * The AI basket's latest session from the day ledger: { date, change, rank, cause } (cause: causeTopicOf over the
@@ -117,14 +120,16 @@ export function aiDayMove(day, session, causeOf) {
   const facts = Array.isArray(day?.facts) ? day.facts : [];
   const move = facts.find((fact) => fact?.kind === 'price' && fact.asset === AI_DAY_ASSET && fact.date === session);
   if (!move || !Number.isFinite(move.change)) return null;
+  // The ledger's own reason of the chip index (facts.js stamps it from the reports linked to that move): one owner, so
+  // this screen and 오늘·브리핑 name the same reason. Only a ledger without stamps is read from the session's headlines.
   const headlines = facts.filter((fact) => fact?.kind === 'headline' && fact.date === session);
-  const cause = typeof causeOf === 'function' ? causeOf(headlines, { change: move.change }) : null;
-  return { date: move.date, change: move.change, rank: move.rank || null, cause: cause ? { topic: cause.topic, word: cause.word, plainKo: cause.plainKo } : null };
+  const cause = move.cause?.topic ? move.cause : typeof causeOf === 'function' ? causeOf(headlines, { change: move.change, kind: 'price', asset: AI_DAY_ASSET }) : null;
+  return { date: move.date, change: move.change, rank: move.rank || null, cause: cause ? { topic: cause.topic, word: cause.word, plainKo: cause.plainKo, ...(cause.also ? { also: cause.also } : {}) } : null };
 }
 
 /** Whether the latest session's fall had its own non-funding reason (then the funding kind does not name that day). */
 export const dayFallOwnCause = (kind, dayMove) => kind?.kind === 'funding' && !!dayMove?.cause && dayMove.change < 0
-  && DAY_LARGE_RANKS.includes(dayMove.rank) && !FUNDING_DAY_TOPICS.includes(dayMove.cause.topic);
+  && DAY_LARGE_RANKS.includes(dayMove.rank) && ![dayMove.cause.topic, dayMove.cause.also].some((topic) => FUNDING_DAY_TOPICS.includes(topic));
 
 /**
  * The order column's dated rows (the funding chain's row shape, so one renderer prints both): Taiwan's monthly revenue

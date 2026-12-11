@@ -9,7 +9,9 @@ import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { auctionLine, latestByTenor, AUCTION_METHOD } from '../../domain/macro/treasury-auctions.js';
 import { TREASURY_AUCTIONS } from '../../data/artifact-registry.js';
 import { buildMacroChain } from '../../domain/macro/macro-chain.js';
-import { leadReleaseReading, releaseInputsOf } from '../../domain/macro/release-reading.js';
+import { leadReleaseReading, releaseInputsOf, RATE_DAY_MOVE_BP } from '../../domain/macro/release-reading.js';
+import { policyLean, policyPricing } from '../../domain/macro/macro-read.js';
+import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
 
 // What each condition's state means, one clause with no figure (macro-crossroads.js rateHub ids; oil is the chain's).
@@ -45,7 +47,28 @@ function auctionBlock(doc, root, open, lines = []) {
   return fold;
 }
 
-/** Renders (or hides) #rates-hub after the curve card of 금리와 환율. */
+// What the 2-year's gap to the policy midpoint says about the short end (macro-read.js policyLean, the policy axis's line).
+const SHORT_END_SAID = Object.freeze({
+  hike: (gap) => `2년 금리가 기준금리 중간값보다 ${signedText(gap, 2, '%p')} 높아, 추가 인상 기대가 단기 금리를 받치고 있습니다.`,
+  cut: (gap) => `2년 금리가 기준금리 중간값보다 ${signedText(Math.abs(gap), 2, '%p', { plus: false })} 낮아, 인하 기대가 단기 금리를 누르고 있습니다.`,
+  hold: () => '2년 금리는 기준금리 중간값 부근이라, 단기 금리는 동결 쪽을 가리킵니다.'
+});
+/**
+ * 금리 view's release line (its own angle; 브리핑 quotes the release's rateLine): what the 10-year did on a release of the
+ * last few days, then what the 2-year's gap to the policy midpoint holds up — "12/10 소비자물가(CPI) 뒤에도 10년 금리는 거의
+ * 움직이지 않았습니다. 2년 금리가 기준금리 중간값보다 +0.91%p 높아, …". Two figures at most per sentence. '' without a release.
+ */
+export function ratesReleaseLine(recent, pricing = null) {
+  const reaction = recent?.reaction;
+  if (!reaction || !recent.date) return '';
+  const md = `${Number(recent.date.slice(5, 7))}/${Number(recent.date.slice(8, 10))}`;
+  const ten = Math.abs(reaction.tnxBp) >= RATE_DAY_MOVE_BP
+    ? `${md} ${recent.name} 뒤 10년 금리는 하루 ${signedText(reaction.tnxBp / 100, 2, '%p')} 움직였습니다.`
+    : `${md} ${recent.name} 뒤에도 10년 금리는 거의 움직이지 않았습니다.`;
+  const lean = policyLean(pricing);
+  return [ten, lean === 'unknown' ? '' : SHORT_END_SAID[lean](pricing)].filter(Boolean).join(' ');
+}
+
 /**
  * "다음 확인: 12/4(금) 22:30 KST 고용보고서 — 고용이 식으면 …": the earliest first release among the conditions for lower
  * rates that are not moving yet, with what result would start it. None pending → ''.
@@ -114,10 +137,11 @@ export function renderRateHub({ documentRef: doc, root }) {
     const anchor = curve.querySelector('#rates-treasury-title');
     if (anchor) anchor.insertAdjacentElement('afterend', watch); else curve.append(watch);
   }
-  // A release of the last few days leads the line with what the 10-year did that day (release-reading.js), so the jobs
-  // report's -6bp is read on the rates view before the next check.
+  // A release of the last few days leads the line with what the 10-year did that day (release-reading.js) and what the
+  // 2-year's gap to the policy midpoint holds up (ratesReleaseLine), before the next check.
   const recent = leadReleaseReading(releaseInputsOf(root));
-  watch.textContent = [recent?.rateLine || '', ratesWatchLine(pathsDown)].filter(Boolean).join(' ');
+  const pricing = root?._aioServerMacro ? policyPricing(root._aioServerMacro).pricing : null;
+  watch.textContent = [ratesReleaseLine(recent, pricing), ratesWatchLine(pathsDown)].filter(Boolean).join(' ');
   watch.hidden = !watch.textContent;
   // How rates moved against the other assets is the one cross-asset block of 자산군 (macro-board.js relationsBlock).
   const link = el(doc, 'button', '자산 간 관계 — 자산군에서 보기 →', 'flow-next-link');

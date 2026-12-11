@@ -116,7 +116,9 @@ await section('tools and wiring', async () => {
   try { admitted = prepareAiBudget(body, { AI_WEB_SEARCH_ENABLED: 'true' }); } catch (error) { admitted = error.message; }
   check(`v60.53 investigation: a tool round is admitted by the Worker's budget contract unchanged (one web_search with two searches, the data tools, adaptive thinking)`,
     typeof admitted === 'object' && admitted.body.tools[0].max_uses === 2 && admitted.body.tools.length === 1 + INVESTIGATION_FUNCTIONS.length && admitted.searchReserveMicroUsd > 0
-      && admitted.body.thinking.type === 'adaptive' && admitted.body.output_config.format.type === 'json_schema', String(admitted));
+      && admitted.body.thinking.type === 'adaptive'
+      // v61.00: hosted search returns citations, which the provider refuses beside a JSON-schema format (400 on every run)
+      && admitted.body.output_config.format === undefined && admitted.body.system.includes('"additionalProperties":false') && admitted.body.system.includes('JSON 객체 하나만'), String(admitted));
   const round = callPayload([['ledger', { subject: null, topic: 'rates' }]]);
   const replayed = appendToolRound([{ role: 'user', content: 'x' }], round, [{ id: 'toolu_0', name: 'ledger', ok: true, text: 'y' }]);
   const followUp = { ...body, messages: [...replayed, { role: 'assistant', content: [{ type: 'text', text: '{}' }] }, { role: 'user', content: 'retry' }], tool_choice: { type: 'none' } };

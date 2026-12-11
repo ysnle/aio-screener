@@ -282,7 +282,6 @@ export async function observeWorkerHealth(workerEndpoints = {}, now = new Date()
 }
 
 export async function writeOperationsStatus({ data, marketSnapshot, reconciliation, secFundamentals, now = new Date().toISOString() } = {}) {
-  const version = JSON.parse(await readFile(new URL('../version.json', import.meta.url), 'utf8'));
   let workerEndpoints = {};
   try { workerEndpoints = JSON.parse(await readFile(WORKER_ENDPOINTS_PATH, 'utf8')); } catch (_) {}
   let sec = secFundamentals;
@@ -311,7 +310,7 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
   try { sloWindow = JSON.parse(await readFile(SLO_WINDOW_PATH, 'utf8')); } catch (_) {}
   const measuredSoakDays = Number(sloWindow?.windows?.['7d']?.observedDays);
   if (Number.isFinite(measuredSoakDays)) fastEvidence.fastSoakObservedDays = measuredSoakDays;
-  const status = buildOperationsStatus({ data, marketSnapshot, reconciliation, sec, extendedShard, workerEndpoints, fastEvidence, browserRevision: version.version, now });
+  const status = buildOperationsStatus({ data, marketSnapshot, reconciliation, sec, extendedShard, workerEndpoints, fastEvidence, now });
   // This is the producer's only output. public-config.json (the AI route and the fast-plane promotion) is
   // release-scoped and changes only in code commits; the browser checks both Workers itself on every load. The FRED
   // fetch result lives here as providers.fred.status, not in architecture/public-readiness.json.
@@ -320,9 +319,9 @@ export async function writeOperationsStatus({ data, marketSnapshot, reconciliati
 }
 
 // The artifact from already-read inputs, with no file or network access, so a check can call it with a fixture.
-// It carries no app version: that is code state (version.json), and a data commit that rewrote it conflicted with
-// every code release.
-export function buildOperationsStatus({ data, marketSnapshot, reconciliation, sec = null, extendedShard = null, workerEndpoints = {}, fastEvidence = {}, browserRevision = null, now = new Date().toISOString(), env = process.env } = {}) {
+// It carries no app version, at the top or on the browser plane: that is code state (version.json), a data commit that
+// rewrote it conflicted with every code release, and nothing read planes.browser.revision (F3 stage 2).
+export function buildOperationsStatus({ data, marketSnapshot, reconciliation, sec = null, extendedShard = null, workerEndpoints = {}, fastEvidence = {}, now = new Date().toISOString(), env = process.env } = {}) {
   const secCoverage = deriveSecCoverage(sec, data?.meta?.fundamentalCoveragePct);
   const fastConfig = workerEndpoints.fastQuotes || {};
   const fastEndpoint = String(env.AIO_FAST_QUOTES_URL || fastConfig.baseUrl || '').trim() || 'not-configured';
@@ -454,7 +453,6 @@ export function buildOperationsStatus({ data, marketSnapshot, reconciliation, se
         status: 'UNKNOWN',
         statusCode: deriveOperationalState({ configured: true, observed: false }),
         source: 'static-pages+service-worker',
-        revision: browserRevision,
         configured: true,
         observed: 'NOT_OBSERVED',
         lastAttemptAt: null,

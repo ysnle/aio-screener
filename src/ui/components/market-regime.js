@@ -343,8 +343,9 @@ function crossMap(doc, row) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('class', 'mk-cross__map');
   svg.setAttribute('role', 'img');
-  const at = cells[(y >= 0.5 ? 2 : 0) + (x >= 0.5 ? 1 : 0)];
-  svg.setAttribute('aria-label', `${row.title}: 지금은 '${at}' 칸`);
+  // A pair whose sentence names its cell (cross-readings.js `cell`) lights that one, or none when the sentence reads neither.
+  const at = 'cell' in row.map ? (row.map.cell == null ? null : cells[row.map.cell]) : cells[(y >= 0.5 ? 2 : 0) + (x >= 0.5 ? 1 : 0)];
+  svg.setAttribute('aria-label', at ? `${row.title}: 지금은 '${at}' 칸` : `${row.title}: 지금은 어느 칸에도 기울지 않음`);
   const node = (tag, attrs, text) => { const n = doc.createElementNS(SVG_NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; svg.append(n); return n; };
   const mx = (L + R) / 2, my = (T + B) / 2;
   cells.forEach((label, i) => {

@@ -63,6 +63,18 @@ export function amountScale(value, unit) {
   return /tn/i.test(u) ? v * 1000 : /mn/i.test(u) ? v / 1000 : v;
 }
 
+/**
+ * Segment shares of consolidated revenue that add past 100% (half a point of rounding allowed) because segment revenue
+ * counts sales between segments the consolidated figure eliminates: the rounded sum, else null. Every share must be
+ * known, and the segments' revenue (scaled) must exceed the company's when that is given.
+ */
+export function segmentShareOverflow(shares, segmentScale = null, revenueScale = null) {
+  if (!Array.isArray(shares) || !shares.length || shares.some((share) => finite(share) == null)) return null;
+  const sum = shares.reduce((total, share) => total + finite(share), 0);
+  if (!(sum > 100.5) || (revenueScale != null && !(segmentScale > revenueScale))) return null;
+  return Math.round(sum);
+}
+
 export const pctText = (value) => { const v = finite(value); return v == null ? null : Number(v.toFixed(1)) === 0 ? '0%' : `${trimZero(v.toFixed(1))}%`; };
 
 /** The last day of the period the story's `earnings` describe: the explicit `periodEnd`, else the end day in the

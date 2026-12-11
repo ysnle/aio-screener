@@ -56,7 +56,17 @@ const { translateDayHeadlines } = await load('scripts/build-market-day.mjs');
     ['Anthropic and Nscale in talks', '인간형 AI와 엔스케일 협상', 'company-name'],
     ['Firms plan multibillion-dollar deal', '기업들, 수천억 달러 규모 거래 계획', 'scaled-amount'],
     ['Anthropic raises $45 billion', '앤트로픽, 4,500억 달러 조달', 'amount-mismatch'],
-    ['Anthropic raises $45 billion', '앤트로픽, 450억 달러 조달', 'translated']
+    ['Anthropic raises $45 billion', '앤트로픽, 450억 달러 조달', 'translated'],
+    // Live audit 2026-12-06: a surname alone became another real person's full name, and job losses became an increase.
+    ['Nvidia\'s 10-Q delay adds to investor anxiety over Huang testimony', '엔비디아 10-Q 지연, 황정음 증언에 투자자 불안', 'person-name'],
+    ['Nvidia CEO Huang told House lawmakers he couldn’t recall key details about Megaspeed, closed-hearing transcripts show', '엔비디아 CEO 황정음, 의회 청문회서 메가스피드 관련 내용 기억 못해', 'person-name'],
+    ['Nvidia CEO Huang told House lawmakers he couldn’t recall key details about Megaspeed, closed-hearing transcripts show', '엔비디아 CEO 황, 의회 청문회서 메가스피드 관련 내용 기억 못해', 'translated'],
+    ['Nvidia’s Huang to Be Pressed by Congress on Chinese Spying Risks', '엔비디아 황대표, 중국 스파이 위험성에 대해 의회에서 압박받고 있다', 'translated'],
+    ['Lee Jae-myung meets Nvidia chief', '이재명, 엔비디아 대표와 회동', 'translated'],
+    ['US suffers surprise job losses in November, but labor market not unraveling', '예상 외의 실업자 증가', 'direction-flip'],
+    ['US suffers surprise job losses in November, but labor market not unraveling', '미국 11월 예상 밖 일자리 감소, 고용 시장 붕괴는 아냐', 'translated'],
+    ['Wells Fargo CEO says US consumers remain strong, sees pickup in lower-income spending', '웰스 파고 CEO, 미국 소비자 강세 유지, 저소득층 지출 증가 전망', 'translated'],
+    ['Stocks fall as yields rise', '금리 상승에 주가 하락', 'translated']
   ];
   const wrong = cases.map(([title, ko, reason]) => [title, judgeKoreanTitle(title, ko).reason, reason]).filter(([, got, want]) => got !== want);
   check('v60.85 judgeKoreanTitle names each rule', !wrong.length, JSON.stringify(wrong));

@@ -750,7 +750,8 @@ check('sentiment-does-not-stamp-missing-observation-now', !/raw\[field\.observed
     !staleOnly.text.includes('15.3') && staleOnly.text.startsWith('※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다') && (staleOnly.text.match(/※/g) || []).length === 1
       && !/decision-grade|Web Research|Evidence:/.test(staleOnly.text) && staleOnly.limitationNotes.length >= 2 && staleOnly.limitations.includes('answer-plan-claim-degraded'), JSON.stringify(staleOnly));
   const mixed = run([vixClaim, staleClaim]);
-  detail('#19 a partly confirmed answer says only part was withheld', mixed.text.startsWith('※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다') && mixed.text.includes('VIX 종가: 15.21'), mixed.text);
+  // QA-CHAT-EVAL-CLAUDE-01: the line says how many units were withheld (here the one stale claim that would have been listed).
+  detail('#19 a partly confirmed answer says how much was withheld', mixed.text.startsWith('※ 근거를 찾지 못한 수치 문장 1개는 뺐습니다') && mixed.text.includes('VIX 종가: 15.21'), mixed.text);
   const disclosure = ctx._aioBuildAIResponseDisclosure({ evidence: bound.evidence, closeBasisDates: bound.closeBasisDates, actionGate: staleOnly.actionGate });
   detail('#19 the folded evidence panel is Korean, names the close date and lists the detailed notes',
     disclosure.status === '종가 기준 근거' && disclosure.asOf === '2026-10-12 종가' && /근거 상태/.test(disclosure.text) && !/Evidence:/.test(disclosure.text) && /출처나 관측 시각을 확인할 수 없는 주장/.test(disclosure.text), JSON.stringify(disclosure));
@@ -2546,8 +2547,8 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   check(`v60.46 its evidence label names the app data and the tools' close day, not 확인 필요 (${liveLabel.status} · ${liveLabel.asOf})`,
     liveLabel.status === '앱 자료 근거' && liveLabel.asOf === '2026-11-20 종가' && /원천: 앱 자료·도구 결과/.test(liveLabel.text));
   const mixed = run('SPY의 최근 종가는 $689.81입니다. 같은 날 거래량은 9,999만 주였습니다.');
-  check(`v60.46 some figures withheld beside an app figure: the "확인된 값만 표시" wording (${JSON.stringify(mixed.text.slice(0, 40))})`,
-    mixed.text.startsWith('※ 근거를 찾지 못한 최신 수치는 빼고 확인된 수치만 남겼습니다') && mixed.text.includes('$689.81') && !mixed.text.includes('9,999') && label(mixed).status === '앱 자료 근거');
+  check(`v60.46 some figures withheld beside an app figure: the line counts the withheld sentence (${JSON.stringify(mixed.text.slice(0, 40))})`,
+    /^※ [^\n]*문장 1개는 뺐습니다\n/.test(mixed.text) && mixed.text.includes('$689.81') && !mixed.text.includes('9,999') && label(mixed).status === '앱 자료 근거');
   const none = run('SPY의 최근 종가는 $999.99입니다.');
   check(`v60.46 with every figure withheld the line still says 일반 설명만 and the label stays 확인 필요 (${JSON.stringify(none.text.slice(0, 40))})`,
     none.text.startsWith('※ 최신 수치를 확인하지 못해 수치 없이 설명했습니다') && !none.text.includes('999.99') && label(none).status === '확인 필요' && !none.actionGate.appFigures);
@@ -2651,7 +2652,9 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   const orphanRaw = 'NVDA의 11월 28일 종가는 $182.25입니다.\n\nNVDA의 현재 연간 매출은 1,300억 달러입니다.\n\n다만 연간 공시 수치라 가장 최근 분기 실적과는 구분해야 합니다.\n\n그러나 수요 기대는 여전히 높습니다.';
   const orphan = run(null, orphanRaw, { questionPlan: { currentSensitive: true }, currentSensitive: true, referenceText, entities: ['NVDA'] });
   check(`v60.79 a qualifier of a withheld sentence goes with it; a sentence with its own subject or figure stays (${JSON.stringify(orphan.text)})`,
-    !orphan.text.includes('다만 연간') && !orphan.text.includes('1,300억') && orphan.text.includes('$182.25') && orphan.text.includes('그러나 수요 기대는'));
+    !orphan.text.includes('다만 연간') && !orphan.text.includes('1,300억') && orphan.text.includes('$182.25') && orphan.text.includes('수요 기대는 여전히 높습니다')
+    // QA-CHAT-EVAL-CLAUDE-01: the sentence that stays loses the linking word whose antecedent was withheld.
+    && !orphan.text.includes('그러나 수요'));
   // Each figure said once: a checked value the prose writes is not listed again under 확인된 수치.
   const claim = { type: 'metric', metric: 'price', entity: 'NVDA', value: 182.25, unit: 'USD', asOf: '2026-11-28', source: 'close-basis', evidenceIds: ['e1'], status: 'verified', text: 'NVDA 종가' };
   const written = renderAnswerPlan(createAnswerPlan({ summary: 'NVDA의 11월 28일 종가는 $182.25입니다.', claims: [claim] }));

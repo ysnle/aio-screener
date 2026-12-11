@@ -278,7 +278,9 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
   const listBlock = el(doc, 'div', null, 'tsr-block');
   listBlock.append(list);
   host.append(listBlock);
-  const footer = el(doc, 'div', null, 'theme-strength-footer');
+  // A <footer>, not a box of its own: the list and its toggle measure as one block (DESIGN §1, 7 blocks; the phone read
+  // the div as an eighth).
+  const footer = el(doc, 'footer', null, 'theme-strength-footer');
   if (model.groups.length > 10) {
     const more = el(doc, 'button', expanded ? (weakestFirst ? '하위 10개만' : '상위 10개만') : `세부 테마 전체 ${model.groups.length}개`, 'news-sort-btn theme-strength-more');
     more.type = 'button';
@@ -288,8 +290,13 @@ function renderStrength(doc, root, host, model, basis, onSort, expanded, onToggl
   listBlock.append(footer);
   const moves = rankMoveFigure(doc, ranked);
   const movesRead = moves && !basis?.stale && rankHead(model) ? themeStrengthLead(model, { stages: root?.__aioThemePlaybook?.themes || null }) : '';
-  if (movesRead) host.append(el(doc, 'p', movesRead, 'flow-lead theme-strength-moves-read'));
-  if (moves) host.append(moves);
+  // The rank moves and their reading are one titled block: the sentence reads the picture under it.
+  if (moves) {
+    const block = el(doc, 'section', null, 'theme-strength-moves');
+    block.setAttribute('aria-label', '순위 변화');
+    block.append(el(doc, 'h3', '순위 변화', 'sx-card__title'), ...(movesRead ? [el(doc, 'p', movesRead, 'flow-lead theme-strength-moves-read')] : []), moves);
+    host.append(block);
+  }
   // The full multi-window table is fold depth (expert view): every window, S&P gap, 50일선, rank movement, constituents.
   // The list above carries the ranking; the every-window table is its raw table (one fold, open when the reader opened it).
   const fold = el(doc, 'details', null, 'sx-disclosure theme-strength-table-fold');
@@ -348,8 +355,14 @@ function renderTopSubthemes(doc, host, model, basis) {
   const small = top.filter((group) => group.listed <= F.smallBasketMax).length;
   // "앞섰고" only when every one of the five is past the index on this window; no size word without a size rule.
   const ahead = Number.isFinite(model.benchmark) && top.every((group) => group[model.sortKey] > model.benchmark);
-  const reading = basis?.stale || !ahead ? '' : `${model.windowLabel} 상위 다섯은 모두 S&P 500(${pct(model.benchmark)})보다 앞섰고, ${small >= F.smallTopMin ? `그중 ${small}곳은 ${F.smallBasketMax}종목 이하의 작은 묶음이라 한두 종목 소식에 순위가 흔들리기 쉽습니다.` : parents.length <= 2 ? `${parents.join('·')} 쪽에 몰려 있습니다.` : `${parents.length}개 테마에 흩어져 있습니다.`}`;
-  if (reading && Number.isFinite(model.benchmark)) host.append(el(doc, 'p', reading, 'flow-lead v2-themes-top__read'));
+  // Two figures at most in the sentence (DESIGN §1): the index's figure is the row under the list ("S&P 500 1주 -4.9%") and
+  // each row prints its member count, so the size line is the hover.
+  const reading = basis?.stale || !ahead ? '' : `${model.windowLabel} 상위 다섯은 모두 S&P 500보다 앞섰고, ${small >= F.smallTopMin ? `그중 ${small}곳은 종목이 적은 작은 묶음이라 한두 종목 소식에 순위가 흔들리기 쉽습니다.` : parents.length <= 2 ? `${parents.join('·')} 쪽에 몰려 있습니다.` : `${parents.length}개 테마에 흩어져 있습니다.`}`;
+  if (reading && Number.isFinite(model.benchmark)) {
+    const line = el(doc, 'p', reading, 'flow-lead v2-themes-top__read');
+    if (small >= F.smallTopMin) line.title = `작은 묶음 = 구성 종목 ${F.smallBasketMax}개 이하`;
+    host.append(line);
+  }
   const list = el(doc, 'ol', null, 'v2-themes-top__list');
   for (const group of top) {
     const li = el(doc, 'li', null, 'v2-themes-top__row');

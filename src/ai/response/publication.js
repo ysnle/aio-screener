@@ -33,6 +33,61 @@ export function evidenceCanPublish(row, nowMs = Date.now()) {
     rights !== 'BLOCKED' && allowedUse !== 'none' && !futureAsOf;
 }
 
+// QA-CHAT-EVAL-CLAUDE-01 (wrong company name for a ticker: "케이던스(CASY)", "팔로알토네트웍스(PATH)"): the ticker in the
+// parentheses is what the app's data was read by, so a name written before it that the registry gives to another company
+// is replaced by the ticker's own registry name (Korean for a Hangul name, English for a Latin one), or dropped when the
+// ticker has none. A name of the same company (a share class listed in its aliases: "알파벳(GOOG)") is left alone.
+var NAME_INDEX = new WeakMap();
+function registryNameIndex(entries) {
+  if (!entries || typeof entries !== 'object') return null;
+  if (NAME_INDEX.has(entries)) return NAME_INDEX.get(entries);
+  var index = new Map();
+  Object.keys(entries).forEach(function(ticker) {
+    var entry = entries[ticker] || {};
+    [entry.kr, entry.en].concat(Array.isArray(entry.alt) ? entry.alt : []).forEach(function(name) {
+      var key = String(name || '').normalize('NFKC').trim().toLowerCase();
+      if (key.length < 2 || key === ticker.toLowerCase()) return;
+      if (!index.has(key)) index.set(key, new Set());
+      index.get(key).add(ticker.toUpperCase());
+    });
+  });
+  NAME_INDEX.set(entries, index);
+  return index;
+}
+var TICKER_IN_PARENS = /([가-힣]+|[A-Za-z][A-Za-z0-9&.'’ -]*?)(\*\*)?\(\s*([A-Z][A-Z0-9]{0,4}(?:[.-][A-Z]{1,2})?)\s*(\)|\s*[,·]\s*)/g;
+export function reconcileTickerNames(text, entries) {
+  var index = registryNameIndex(entries);
+  if (!index || !index.size) return { text: String(text || ''), replaced: 0 };
+  var replaced = 0;
+  var sameCompany = function(tickers, ticker) {
+    return Array.from(tickers).some(function(other) {
+      var alt = (entries[other] && Array.isArray(entries[other].alt) ? entries[other].alt : []).map(function(name) { return String(name).toLowerCase(); });
+      return other === ticker || alt.indexOf(ticker.toLowerCase()) >= 0;
+    });
+  };
+  var out = String(text || '').replace(TICKER_IN_PARENS, function(all, written, bold, ticker, closed) {
+    var hangul = /^[가-힣]+$/.test(written);
+    // The longest trailing run of words that is a registry name ("Palo Alto Networks" in "and Palo Alto Networks").
+    var words = written.trim().split(/\s+/);
+    var name = null, tickers = null;
+    for (var start = 0; start < words.length && !tickers; start += 1) {
+      var candidate = words.slice(start).join(' ');
+      var found = index.get(candidate.normalize('NFKC').toLowerCase());
+      if (found) { name = candidate; tickers = found; }
+    }
+    if (!tickers || sameCompany(tickers, ticker)) return all;
+    var own = entries[ticker] || entries[ticker.replace('-', '.')] || null;
+    var replacement = own ? (hangul ? own.kr || own.en : own.en || own.kr) : '';
+    replaced += 1;
+    var head = written.slice(0, written.lastIndexOf(name));
+    var paren = all.slice(all.indexOf('(', head.length + name.length));
+    // Without a registry name the ticker stands alone: "케이던스(CASY)" → "CASY", "케이던스(CASY, 12/8)" → "CASY(12/8".
+    if (!replacement) return closed ? `${head}${ticker}${bold || ''}` : `${head}${ticker}${bold || ''}(`;
+    return `${head}${replacement}${bold || ''}${paren}`;
+  });
+  return { text: out, replaced: replaced };
+}
+
 export function claimSourceUrl(value) {
   try {
     var url = new URL(String(value || ''));
@@ -207,8 +262,31 @@ function orphanTracker(matchers) {
   return {
     removed: function() { afterRemoved = true; },
     kept: function() { afterRemoved = false; },
-    orphan: function(sentence) { return afterRemoved && qualifiesPrevious(sentence, matchers); }
+    orphan: function(sentence) { return afterRemoved && qualifiesPrevious(sentence, matchers); },
+    after: function() { return afterRemoved; }
   };
+}
+// QA-CHAT-EVAL-CLAUDE-01 (holes left by a withheld sentence): a sentence that has its own subject stays after its neighbour
+// is withheld, but the word that tied it to that neighbour goes ("그런데 발표 뒤 첫 거래일 주가는 2.9% 내렸습니다." opened an
+// answer whose first sentence was withheld; "둘째, …" followed a withheld "첫째, …").
+var LINKING_OPENER = /^((?:\*\*)?)(?:그런데|그래서|그러나|하지만|다만|또한|따라서|그러므로|즉|반면(?:에)?|게다가|결국|이처럼|이렇게|이와\s*달리|둘째|셋째|넷째|다섯째)\s*,?\s+/;
+function withoutLinkingOpener(sentence, keptBefore) {
+  var text = String(sentence || '');
+  var marker = (text.match(/^\s*(?:[-*+•]\s+|\d+[.)]\s+)/) || [''])[0];
+  var body = text.slice(marker.length);
+  var opener = body.match(LINKING_OPENER);
+  if (!opener) return text;
+  // An ordinal stays when its first is still published before it.
+  if (/^(?:\*\*)?(?:둘째|셋째|넷째|다섯째)/.test(body) && /첫째/.test(keptBefore || '')) return text;
+  return marker + opener[1] + body.slice(opener[0].length);
+}
+// A list item's first sentence is its head (its label and subject: "- **CRWD**: …", "- **12/9(수) 밤**: AVGO …"). When the
+// head is withheld, the item's other sentences ("둘 다 미국 장 마감 후 발표입니다.", "1개월 +10.9%이고 …") lost what they are
+// about; one stays only when it names its own subject (a ticker or a subject of the question).
+var LIST_MARKER = /^\s*(?:[-*+•]\s+|\d+[.)]\s+)/;
+function standsAlone(sentence, matchers) {
+  var bare = normaliseForDetection(String(sentence || '').replace(CITED_URL, ' ')).replace(LIST_MARKER, '');
+  return /\b[A-Z]{2,5}\b/.test(bare.replace(/\b(?:EPS|PER|PBR|PSR|PEG|ROE|RSI|USD|KRW)\b/g, ' ')) || !!(matchers && namedEntities(bare, matchers).length);
 }
 function dropOrphanLeads(lines) {
   var out = lines.slice();
@@ -245,7 +323,7 @@ function contradictsReference(text, numbers, entities) {
   var matchers = entityMatchers(entities);
   var named = matchers ? namedEntities(text, matchers) : [];
   return readWrittenFigures(text, { subject: named.length === 1 ? named[0] : null }).some(function(figure) {
-    var unit = writtenUnit(figure.match[4] || String(figure.match[1] || '').trim());
+    var unit = figureUnit(figure.match);
     if (!figure.want.metric || figureSupported(figure.match, numbers, figure.want)) return false;
     return numbers.some(function(number) { return number.metric === figure.want.metric && number.unit === unit && (number.entity || null) === (figure.want.subject || null); });
   });
@@ -265,16 +343,15 @@ function searchedSentenceKept(sentence, urls, numbers, entities, block) {
 // app's material supports (a figure written in the block, or the subject's close for a yield). Only these operations
 // count: a ratio or yield (a ÷ b), growth (a ÷ b − 1), a sum and a difference, within the rounding the answer writes.
 var DERIVED_METRIC = /배당\s*수익률|시가\s*배당률|수익률|증가율|성장률|상승률|하락률|감소율|비율|비중|합계|합산|총액|차이|격차|\byield\b|\bgrowth\b/i;
-var FIGURE_SCALE = { '조': 1e12, '억': 1e8, '만': 1e4 };
 function figureOperand(match) {
   var digits = match[3].replace(/,/g, '');
   var size = Number(digits);
   if (!isFinite(size)) return null;
-  var scale = FIGURE_SCALE[match[4]];
-  var unit = scale ? 'scaled' : writtenUnit(match[4] || String(match[1] || '').trim());
+  var amount = figureAmount(match);
+  if (amount) return { value: amount.value, unit: amount.currency || 'scaled', places: amount.places, scale: amount.scale };
+  var unit = writtenUnit(match[4] || String(match[1] || '').trim());
   if (unit === 'unsupported') return null;
-  var value = (/^[-−]$/.test(match[2]) ? -size : size) * (scale || 1);
-  return { value: value, unit: unit, places: (digits.split('.')[1] || '').length, scale: scale || 1 };
+  return { value: /^[-−]$/.test(match[2]) ? -size : size, unit: unit, places: (digits.split('.')[1] || '').length, scale: 1 };
 }
 function operandsOf(text) {
   return writtenFigures(String(text || '').replace(INLINE_LINK, ' $1 ').replace(CITED_URL, ' ')).map(figureOperand).filter(Boolean);
@@ -667,13 +744,57 @@ var WRITTEN_FIGURE = /(\$|₩|\b(?:USD|KRW|US\$)\s*)?([+\-−]?)(\d{1,3}(?:,\d{3
 // "41.2x" (an x glued to the digits) is a multiple, as "41.2배" is. "0.5%p" is a difference in percentage points, not a
 // 0.5% level, so a percent row does not support it.
 var WRITTEN_UNITS = [[/^(?:%p|(?:%|퍼센트)\s*포인트)$/i, 'pp'], [/^(?:%|퍼센트|percent)$/i, 'percent'], [/^bps?$/i, 'bp'], [/^(?:배|x)$/i, 'multiple'], [/^(?:\$|달러|dollars?|USD|US\$)$/i, 'USD'], [/^(?:₩|원|KRW)$/i, 'KRW'], [/^(?:포인트|pt)$/i, 'point'], [/^(?:회|번|차례)$/, 'times'],
-  // A won amount in 조·억·만 is the figure the material wrote when the number and the magnitude word are both the same
-  // ("매출 86.1조 원" for "86.1조"); nothing converts one magnitude into another.
+  // A count ("61개", "503종목", "6건") is the integer the material wrote, bare ("범위 503") or with a count word.
+  [/^(?:개|곳|건|명|종목)$/, 'count'],
+  // A magnitude word alone is read by figureAmount (an amount in base units); these names only mark it.
   [/^조$/, 'jo'], [/^억$/, 'eok'], [/^만$/, 'man']];
 function writtenUnit(word) {
   if (!word) return '';
   var hit = WRITTEN_UNITS.filter(function(pair) { return pair[0].test(word); })[0];
   return hit ? hit[1] : 'unsupported';
+}
+// QA-CHAT-EVAL-CLAUDE-01 (2026-12-06 eval: sourced sentences deleted): an amount is one figure however its magnitude is
+// written. The material prints "$107.6 billion", "$121.4B" or "1,158억 달러"; the answer restates it as "1,076억 달러" or
+// "$107.6B". Before, "억" was its own unit, so a restated amount never matched, and "$121.4B" was read as 121.4 dollars.
+// The amount is the number times its magnitude (조·억·만, or B/bn/billion, M/mn/million, T/tn/trillion right after the
+// digits) with the currency its sign or word names ('' when none).
+var ENGLISH_SCALE = /^\s?(?<![A-Za-z])(?:(T|tn|trillion)|(B|bn|billion)|(M|mn|million))(?![A-Za-z])/;
+var KOREAN_SCALE = { '조': 1e12, '억': 1e8, '만': 1e4 };
+function figureAmount(match) {
+  var tail = typeof match.input === 'string' ? match.input.slice(match.index + match[0].length) : '';
+  var word = match[4] || '';
+  var scale = KOREAN_SCALE[word] || 0;
+  if (!scale && !word) {
+    var english = tail.match(ENGLISH_SCALE);
+    if (english) { scale = english[1] ? 1e12 : english[2] ? 1e9 : 1e6; tail = tail.slice(english[0].length); }
+  }
+  if (!scale) return null;
+  var sign = String(match[1] || '').trim();
+  var currency = /^(?:\$|US\$|USD)$/i.test(sign) ? 'USD' : /^(?:₩|KRW)$/i.test(sign) ? 'KRW' : '';
+  if (!currency) {
+    var named = tail.match(/^\s*(?<![A-Za-z])(달러|dollars?\b|USD\b|원|KRW\b)/i);
+    if (named) currency = /^(?:원|KRW)$/i.test(named[1]) ? 'KRW' : 'USD';
+  }
+  var digits = match[3].replace(/,/g, '');
+  var size = Number(digits);
+  if (!isFinite(size)) return null;
+  return { value: (/^[-−]$/.test(match[2]) ? -size : size) * scale, size: size, places: (digits.split('.')[1] || '').length, scale: scale, currency: currency };
+}
+// The unit a figure is compared in: an amount's currency ('amount' when it names none), else its written unit.
+function figureUnit(match) {
+  var amount = figureAmount(match);
+  return amount ? (amount.currency || 'amount') : writtenUnit(match[4] || String(match[1] || '').trim());
+}
+// A written amount against a supporting figure: the same currency when both name one, the same sign, and the material's
+// value rounded to the answer's printed precision ("1,076억" for $107.6 billion; never "$115.23B" for 1,152억).
+function amountAgrees(amount, number) {
+  if (!number || !isFinite(number.value)) return false;
+  var money = number.unit === 'USD' || number.unit === 'KRW';
+  if (!(number.scaled === true || number.unit === 'amount' || (money && Math.abs(number.value) >= amount.scale))) return false;
+  if (amount.currency && money && number.unit !== amount.currency) return false;
+  if (amount.value < 0 && number.value > 0 && number.signed !== false) return false;
+  var tolerance = 0.5 * Math.pow(10, -amount.places) * amount.scale * (1 + 1e-9);
+  return Math.abs(Math.abs(number.value) - amount.size * amount.scale) <= tolerance;
 }
 
 // What a figure is about, read from the words beside it, on both sides of the check (the material the model was given
@@ -797,17 +918,19 @@ export function supportedNumbersFromText(text, { entities } = {}) {
       var matches = Array.from(bare.matchAll(WRITTEN_FIGURE));
       for (var index = 0; index < matches.length; index += 1) {
         var match = matches[index];
-        var unit = writtenUnit(match[4] || String(match[1] || '').trim());
+        var amount = figureAmount(match);
+        var unit = figureUnit(match);
         if (unit === 'unsupported') continue;
         var size = Number(match[3].replace(/,/g, ''));
         if (!isFinite(size)) continue;
-        var value = /^[-−]$/.test(match[2]) ? -size : size;
+        var value = amount ? amount.value : /^[-−]$/.test(match[2]) ? -size : size;
         var metric = figureMetric(bare.slice(index ? matches[index - 1].index + matches[index - 1][0].length : 0, match.index), unit);
         var basis = lastWord(BASIS_WORDS, bare.slice(0, match.index)) || firstWord(BASIS_WORDS, bare.slice(match.index + match[0].length));
         var key = [value, unit, matchers ? piece.entity : '', metric, basis, dates.join(',')].join('|');
         if (seen.has(key)) continue;
         seen.add(key);
         var number = { value: value, unit: unit, signed: match[2] !== '' };
+        if (amount) number.scaled = true;
         if (match[2] !== '') number.moves = true;
         if (metric) number.metric = metric;
         if (basis) number.basis = basis;
@@ -829,8 +952,15 @@ function supportedNumbers(rows, referenceText, nowMs, entities) {
 // One written figure against the supported numbers; `want` (readWrittenFigures) limits them to the figures that agree
 // with what the answer's words say about it: its subject (or a subject-free figure), metric, basis and direction.
 function figureSupported(match, numbers, want) {
+  var amount = figureAmount(match);
+  if (amount) return numbers.some(function(number) { return contextAgrees(number, want) && amountAgrees(amount, number); });
   var unit = writtenUnit(match[4] || String(match[1] || '').trim());
   if (unit === 'unsupported') return false;
+  // A count is the same integer the material wrote as a count or bare ("범위 503", "61/503").
+  if (unit === 'count') {
+    var count = Number(match[3].replace(/,/g, ''));
+    return Number.isInteger(count) && numbers.some(function(number) { return (number.unit === 'count' || number.unit === '') && number.scaled !== true && Math.abs(number.value) === count && contextAgrees(number, want); });
+  }
   var digits = match[3].replace(/,/g, '');
   var places = (digits.split('.')[1] || '').length;
   var written = Number(digits);
@@ -841,8 +971,14 @@ function figureSupported(match, numbers, want) {
   return numbers.some(function(number) {
     if (!contextAgrees(number, want)) return false;
     if (bareSmall && number.unit !== '') return false;
+    // A spread move in basis points is the same figure in percentage points ("+18bp" is "0.18%p").
+    if ((unit === 'pp' && number.unit === 'bp') || (unit === 'bp' && number.unit === 'pp')) {
+      var points = unit === 'pp' ? written * 100 : written / 100;
+      return signAgrees(sign, number.value, number.signed) && Math.abs(points - Math.abs(number.value)) <= 1e-9 * Math.max(1, points);
+    }
     // A valuation multiple the material writes bare ("PER 15.7") is the same figure as the answer's "15.7배".
     if (unit && number.unit !== unit && !(unit === 'multiple' && number.unit === '' && MULTIPLE_METRICS[number.metric])) return false;
+    if (number.scaled === true) return false;
     // A figure the material wrote without a sign ("1.2% 하락") carries its direction in words, so it supports either sign.
     if (!signAgrees(sign, number.value, number.signed)) return false;
     return printedValueAgrees(written, places, number.value);
@@ -954,6 +1090,7 @@ function bindAppTrendBasis(sentence, bare, toolBasis, matchers) {
   return { text: `${prefix}${tickers.join('·')} 주가 추이 기준일은 ${day} 종가입니다. 출처는 ${APP_TREND_CREDIT}입니다.`, date: `${day} 종가`, kept: false };
 }
 
+var TABLE_CHANGE_LABEL = /대비|변화|수익률|등락|증감|상승률|하락률|변동/;
 function stripNumericSentences(value, today, numbers, entities, searchUrls, toolBasis) {
   var removed = 0;
   var searched = 0;
@@ -967,6 +1104,9 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
   var header = null;
   var orphans = orphanTracker(matchers);
   var orphaned = 0;
+  var blanked = 0;
+  var tidied = 0;
+  var columnPool = [];
   var text = String(value || '').split('\n').map(function(line) {
     if (!line.trim()) { header = null; return ''; }
     if (/^\s*\|/.test(line) || HEADING_LINE.test(line)) orphans.kept();
@@ -996,23 +1136,58 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
         }).join('|');
       }
       var label = String(cells[1] || '').trim();
+      if (!head) columnPool = [];
       return cells.map(function(cell, index) {
         if (index === 0 || index === cells.length - 1) return cell;
         var column = head ? String(head[index] || '') : '';
         var frame = index === 1 ? { subject: matchers ? soleEntity(label, matchers) : null }
           : { subject: matchers ? soleEntity(column, matchers) || soleEntity(label, matchers) : null, label: [column, label].join(' ') };
-        return (hasCurrentNumericContent(cell) || /^\s*[+\-−]?\d[\d,.]*\s*$/.test(cell)) && !figuresSupported(cell, numbers, { entities: entities, frame: frame }) ? ' 확인 필요 ' : cell;
+        var checked = hasCurrentNumericContent(cell) || /^\s*[+\-−]?\d[\d,.]*\s*$/.test(cell);
+        var operands = operandsOf(cell);
+        var pool = columnPool[index] || (columnPool[index] = []);
+        if (!checked || figuresSupported(cell, numbers, { entities: entities, frame: frame })) { pool.push.apply(pool, operands); return cell; }
+        // QA-CHAT-EVAL-CLAUDE-01 ("저점 대비 12/4까지 | 확인 필요"): a change cell computed from two supported prices of its own
+        // column (a row or column named as a change: 대비, 변화, 수익률, 등락) is the table's arithmetic, not a new figure.
+        var own = readWrittenFigures(cell, frame);
+        var prices = pool.concat(operands.filter(function(operand, k) { return operand && /^(?:USD|KRW)$/.test(operand.unit) && own[k] && figureSupported(own[k].match, numbers || [], own[k].want); }))
+          .filter(function(item) { return item && /^(?:USD|KRW)$/.test(item.unit); });
+        if (index > 1 && TABLE_CHANGE_LABEL.test(label + ' ' + column) && operands.length === own.length && operands.some(function(operand) { return operand && operand.unit === 'percent'; }) && operands.every(function(operand, k) {
+          if (!operand) return false;
+          if (operand.unit === 'percent') return reconciles(operand, prices);
+          return /^(?:USD|KRW)$/.test(operand.unit) && figureSupported(own[k].match, numbers || [], own[k].want);
+        })) {
+          derived += 1;
+          return cell;
+        }
+        blanked += 1;
+        return ' 확인 필요 ';
       }).join('|');
     }
     header = null;
     var appBasisBefore = false;
     let boundAttribution = -1;
     var pieces = answerSentences(line);
+    var listItem = LIST_MARKER.test(line);
+    var headWithheld = false;
+    var keptSoFar = '';
     var kept = pieces.flatMap(function(sentence, index, sentences) {
+      var afterRemoval = orphans.after();
+      var out = keepSentence(sentence, index, sentences);
+      if (listItem && index === 0 && !out.length) headWithheld = true;
+      out = out.map(function(text) {
+        var tidy = afterRemoval ? withoutLinkingOpener(text, keptSoFar) : text;
+        if (tidy !== text) tidied += 1;
+        return tidy;
+      });
+      keptSoFar += ' ' + out.join(' ');
+      return out;
+    });
+    function keepSentence(sentence, index, sentences) {
       if (index === boundAttribution) return [];
       if (appBasisBefore && BARE_CITATION_HOST.test(sentence)) return [];
       appBasisBefore = false;
       if (orphans.orphan(sentence)) { orphaned += 1; return []; }
+      if (headWithheld && !standsAlone(sentence, matchers || toolMatchers)) { orphaned += 1; orphans.removed(); return []; }
       // A current sentence stays when every figure it writes is in the evidence; one figure that is not removes it.
       var bare = sentence.replace(CITED_URL, ' ');
       let basis = bindAppTrendBasis(sentence, bare, toolBasis, toolMatchers);
@@ -1039,12 +1214,16 @@ function stripNumericSentences(value, today, numbers, entities, searchUrls, tool
       if (current) { removed += 1; var topic = withheldTopic(sentence); topics[topic] = (topics[topic] || 0) + 1; orphans.removed(); return []; }
       orphans.kept();
       return [sentence];
-    }).join(' ');
+    }
+    var keptText = kept.join(' ');
     // A line that lost or changed nothing keeps its exact text.
-    if (kept === pieces.join(' ')) return line;
-    return kept || null;
+    if (keptText === pieces.join(' ')) return line;
+    if (!keptText) return null;
+    // A list item that lost its first sentence keeps its marker, so the rest still reads as the item it was.
+    var marker = listItem ? (line.match(LIST_MARKER) || [''])[0] : '';
+    return marker && !LIST_MARKER.test(keptText) ? marker + keptText : keptText;
   }).filter(function(line) { return line !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  return { text: text, removed: removed, searched: searched, toolDates: toolDates, derived: derived, topics: topics, orphaned: orphaned };
+  return { text: text, removed: removed, searched: searched, toolDates: toolDates, derived: derived, topics: topics, orphaned: orphaned, blanked: blanked, tidied: tidied };
 }
 
 export function stripUnverifiedCurrentNumericSentences(value, { today } = {}) {
@@ -1118,7 +1297,7 @@ export function closeTableRows(text) {
 function guardFallback(text, currentSensitive, options) {
   text = closeTableRows(text);
   var units = wholeUnits(text);
-  var result = { text: units.text, removedNumericSentences: 0, removedEventSentences: 0, searchedSentences: 0, toolDates: 0, derivedSentences: 0, brokenSentences: units.broken, withheldTopics: {}, sentencesTotal: countSentences(text) };
+  var result = { text: units.text, removedNumericSentences: 0, removedEventSentences: 0, searchedSentences: 0, toolDates: 0, derivedSentences: 0, brokenSentences: units.broken, withheldTopics: {}, orphanedSentences: 0, blankedCells: 0, sentencesTotal: countSentences(text) };
   if (!currentSensitive) return result;
   var today = options && options.today;
   var entities = options && Array.isArray(options.entities) ? answerEntities(options.entities, options.nameEntries) : null;
@@ -1131,6 +1310,8 @@ function guardFallback(text, currentSensitive, options) {
   result.toolDates = numeric.toolDates;
   result.derivedSentences = numeric.derived;
   result.withheldTopics = numeric.topics;
+  result.orphanedSentences = numeric.orphaned;
+  result.blankedCells = numeric.blanked;
   var cited = function(bare, sentence, block) { return searchedSentenceKept(sentence, searchUrls, numbers, entities, block); };
   var events = null;
   if (options && options.evidenceCount === 0 && !numbers) events = stripUnverifiedCurrentEventSentences(numeric.text, searchUrls ? cited : null, { today: today });
@@ -1163,9 +1344,53 @@ const NUMERIC_DROP_REASONS = ['answer-plan-claim-degraded', 'current-numeric-cla
 // each dropped claim is a number the published text still writes (`claimFiguresWritten` below).
 export function droppedFiguresWritten(droppedClaims, text) {
   var list = Array.isArray(droppedClaims) ? droppedClaims : [];
-  if (!list.length) return false;
-  var written = (String(text || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/(?<![\d.])\d+(?:\.\d+)?/g) || []).map(Number);
-  return list.every(function(entry) { return entry && typeof entry.value === 'number' && written.indexOf(Math.abs(entry.value)) >= 0; });
+  if (!list.length || !list.every(function(entry) { return entry && (typeof entry.value === 'number' || String(entry.text || '').trim()); })) return false;
+  return unwrittenDroppedClaims(list, text) === 0;
+}
+// QA-CHAT-EVAL-CLAUDE-01 (18 of 62 answers opened "빼고 … 남겼습니다" with nothing missing): a dropped claim hides something
+// only when the published text does not show it. A number claim is shown when the text prints its value in any print the
+// reader takes for the same figure (rounded either way, a fraction as a percent, an amount in 조·억·B); a text claim when
+// its sentence is in the text. The event-sentence tally is not a claim (its sentences are counted where they were removed).
+var PRINTED_NUMBER = /(?<![\d.])(\d+(?:\.\d+)?)(?:\s?(조|억|만)|\s?(?<![A-Za-z])(?:B|bn|billion)(?![A-Za-z]))?/g;
+function printsValue(text, value) {
+  var target = Math.abs(value);
+  if (!isFinite(target)) return false;
+  var bare = String(text || '').normalize('NFKC').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  var candidates = [target, target * 100];
+  for (var found of bare.matchAll(PRINTED_NUMBER)) {
+    var digits = found[1];
+    var places = (digits.split('.')[1] || '').length;
+    var scale = found[2] ? KOREAN_SCALE[found[2]] : /(?<![A-Za-z])(?:B|bn|billion)(?![A-Za-z])/.test(found[0].slice(digits.length)) ? 1e9 : 1;
+    var written = Number(digits);
+    for (var i = 0; i < candidates.length; i += 1) {
+      var size = candidates[i];
+      // the claim at the print's precision, or the print at the claim's (a claim of 21.7 for a printed 21.67)
+      if (printedValueAgrees(written, places, size / scale) || printedValueAgrees(written, places, size) || printedValueAgrees(size, (String(size).split('.')[1] || '').length, written)) return true;
+      if (scale > 1 && Math.abs(written * scale - size) <= Math.pow(10, -places) * scale / 2) return true;
+      // a claim kept in billions or in 억 for an amount printed in the other ("115.8" billions for "1,158억")
+      if (scale > 1 && [1e8, 1e9, 1e12].some(function(unit) { return unit !== scale && Math.abs(written * scale - size * unit) <= Math.pow(10, -places) * scale / 2; })) return true;
+    }
+  }
+  return false;
+}
+function unwrittenDroppedClaims(droppedClaims, text) {
+  var flat = String(text || '').replace(/\s+/g, ' ');
+  return (Array.isArray(droppedClaims) ? droppedClaims : []).filter(function(entry) {
+    if (!entry || typeof entry.count === 'number') return false;
+    if (typeof entry.value === 'number' && isFinite(entry.value)) return !printsValue(text, entry.value);
+    var said = String(entry.text || '').replace(/\s+/g, ' ').trim().replace(/[.!?。]+$/, '');
+    return !!said && flat.indexOf(said) < 0;
+  }).length;
+}
+// What the reader does not see of the model's answer: removed figure, event and orphaned sentences, table cells set to
+// "확인 필요", and dropped claims the answer's own prose (`text`, before the filters) does not print — those would have
+// been listed under the answer; one the prose prints is counted with its sentence if that was removed. The header names
+// this count and is silent when it is 0.
+export function visibleRemovals({ filterCounts = null, droppedClaims = [], text = '' } = {}) {
+  var counts = filterCounts || {};
+  var number = function(value) { return Number.isFinite(value) && value > 0 ? value : 0; };
+  return number(counts.removedNumericSentences) + number(counts.removedEventSentences) + number(counts.orphanedSentences)
+    + number(counts.blankedCells) + unwrittenDroppedClaims(droppedClaims, text);
 }
 const CURRENT_GAP_REASONS = ['market-session-evidence-unavailable', 'current-evidence-limited', 'research-evidence-unavailable', 'research-freshness-unverified'];
 // The line is the one owner of what happened to the figures; the search status line under the panel says only whether a
@@ -1197,9 +1422,16 @@ const HEADER_TEXT = Object.freeze({
   premiseContradicted: '질문과 달리 실제 움직임은 반대 방향이었습니다',
   premiseConflict: '자료마다 움직임 방향이 달라 질문의 전제를 확정하지 못했습니다'
 });
-function searchedFiguresPhrases(list, search) {
-  var removed = Number(search.removedNumericSentences) > 0 || list.some(function(reason) { return REMOVAL_REASONS.indexOf(reason) >= 0; });
-  var named = Number(search.removedNumericSentences) > 0 ? withheldPhrase(search.withheldTopics) : '';
+// The withheld-figure phrase with its count: the topics when they account for every removed unit, else the count alone.
+function countedPhrase(count, topics) {
+  var named = withheldPhrase(topics);
+  var topicTotal = Object.keys(topics && typeof topics === 'object' ? topics : {}).reduce(function(sum, key) { return sum + (Number(topics[key]) || 0); }, 0);
+  return named && topicTotal === count ? named : `근거를 찾지 못한 수치 문장 ${count}개는 뺐습니다`;
+}
+function searchedFiguresPhrases(list, search, removedCount) {
+  var counted = Number.isFinite(removedCount);
+  var removed = counted ? removedCount > 0 : Number(search.removedNumericSentences) > 0 || list.some(function(reason) { return REMOVAL_REASONS.indexOf(reason) >= 0; });
+  var named = counted ? (removedCount > 0 ? countedPhrase(removedCount, search.withheldTopics) : '') : Number(search.removedNumericSentences) > 0 ? withheldPhrase(search.withheldTopics) : '';
   var phrases = [];
   if (Number(search.toolDates) > 0) phrases.push(HEADER_TEXT.appTrend);
   if (Number(search.searchedSentences) > 0) phrases.push(HEADER_TEXT.web);
@@ -1218,16 +1450,20 @@ export function premiseCheckable(premise) {
     return !reasons.some(function(reason) { return UNCHECKABLE_PREMISE.indexOf(reason) >= 0; });
   });
 }
-export function summarizeAnswerLimitations(reasons = [], { figuresShown = false, search = null, claimFiguresWritten = false } = {}) {
+// `removed` (visibleRemovals): how many units the reader does not see. Given, it alone decides the withheld-figure phrase
+// and the phrase says the number; the reasons then only say why (folded notes).
+export function summarizeAnswerLimitations(reasons = [], { figuresShown = false, search = null, claimFiguresWritten = false, removed = null, topics = null } = {}) {
+  var counted = Number.isFinite(removed);
   var list = Array.from(new Set(Array.isArray(reasons) ? reasons.map(String) : [])).filter(function(reason) { return !(claimFiguresWritten === true && reason === 'answer-plan-claim-degraded'); });
   var phrases = [];
-  var numericDropped = list.some(function(reason) { return NUMERIC_DROP_REASONS.indexOf(reason) >= 0; });
+  var numericDropped = counted ? removed > 0 : list.some(function(reason) { return NUMERIC_DROP_REASONS.indexOf(reason) >= 0; });
   var currentGap = list.some(function(reason) { return CURRENT_GAP_REASONS.indexOf(reason) >= 0; });
-  if (search) phrases.push.apply(phrases, searchedFiguresPhrases(list, search));
+  if (search) phrases.push.apply(phrases, searchedFiguresPhrases(list, search, counted ? removed : undefined));
   // Beside shown figures the header never says "수치 없이"; a personal decision answered without decision-grade evidence
   // still says so in its own words.
-  else if (figuresShown === true) { if (numericDropped) phrases.push(HEADER_TEXT.someWithheld); else if (list.indexOf('current-evidence-limited') >= 0) phrases.push(HEADER_TEXT.conditional); }
-  else if (numericDropped || currentGap) phrases.push(HEADER_TEXT.noneShown);
+  else if (figuresShown === true) { if (numericDropped) phrases.push(counted ? countedPhrase(removed, topics) : HEADER_TEXT.someWithheld); else if (list.indexOf('current-evidence-limited') >= 0) phrases.push(HEADER_TEXT.conditional); }
+  // With a count, the figure-free line also says how much was withheld.
+  else if (numericDropped || currentGap) phrases.push.apply(phrases, [HEADER_TEXT.noneShown].concat(counted && removed > 0 ? [countedPhrase(removed, topics)] : []));
   if (list.indexOf('model-output-truncated') >= 0) phrases.push(HEADER_TEXT.truncated);
   if (list.indexOf('premise-contradicted') >= 0) phrases.push(HEADER_TEXT.premiseContradicted);
   else if (list.indexOf('premise-conflict') >= 0) phrases.push(HEADER_TEXT.premiseConflict);
@@ -1298,7 +1534,7 @@ export function buildPublishableAnswerPlan(plan, bindingEvidence, currentSensiti
     })) reasons.push('evidence-content-mismatch');
     if (claim.status === 'blocked') reasons.push('claim-blocked');
     if (reasons.length) {
-      droppedClaims.push({ claimId: claim.claimId || null, reasons: Array.from(new Set(reasons)), value: typeof claim.value === 'number' && Number.isFinite(claim.value) ? claim.value : null });
+      droppedClaims.push({ claimId: claim.claimId || null, reasons: Array.from(new Set(reasons)), value: typeof claim.value === 'number' && Number.isFinite(claim.value) ? claim.value : null, text: String(claim.text || '') });
       return false;
     }
     if (matchedRow) matchedRows.set(claim, matchedRow);
@@ -1325,6 +1561,8 @@ export function buildPublishableAnswerPlan(plan, bindingEvidence, currentSensiti
   var numbers = supportedNumbers(rows, referenceText, nowMs, entities);
   var searchUrls = citationUrlSet(searchCitations);
   var derivedKept = 0;
+  var orphanedDropped = 0;
+  var cellsBlanked = 0;
   var brokenDropped = 0;
   var withheldTopics = {};
   var stripNumeric = function(text) {
@@ -1333,6 +1571,8 @@ export function buildPublishableAnswerPlan(plan, bindingEvidence, currentSensiti
     searchedKept += out.searched;
     toolDates += out.toolDates;
     derivedKept += out.derived;
+    orphanedDropped += out.orphaned;
+    cellsBlanked += out.blanked;
     Object.keys(out.topics).forEach(function(topic) { withheldTopics[topic] = (withheldTopics[topic] || 0) + out.topics[topic]; });
     return out.text;
   };
@@ -1362,6 +1602,6 @@ export function buildPublishableAnswerPlan(plan, bindingEvidence, currentSensiti
     }) }),
     droppedClaims: droppedClaims,
     unboundEvidenceIds: Array.from(new Set(unboundEvidenceIds)),
-    filterCounts: { removedNumericSentences: numericRemoved, removedEventSentences: eventsDropped, searchedSentences: searchedKept, toolDates: toolDates, derivedSentences: derivedKept, brokenSentences: brokenDropped, withheldTopics: withheldTopics, sentencesTotal: sentencesTotal }
+    filterCounts: { removedNumericSentences: numericRemoved, removedEventSentences: eventsDropped, searchedSentences: searchedKept, toolDates: toolDates, derivedSentences: derivedKept, brokenSentences: brokenDropped, withheldTopics: withheldTopics, orphanedSentences: orphanedDropped, blankedCells: cellsBlanked, sentencesTotal: sentencesTotal }
   };
 }

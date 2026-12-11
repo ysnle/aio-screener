@@ -10,6 +10,7 @@ import { renderSectorMap } from '../components/sector-map.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { openingLine } from '../components/market-story.js';
 import { koreaSessionLink } from '../../domain/market/korea/korea-session-link.js';
+import { koreaThemeTie } from '../../domain/themes/korea-theme-tie.js';
 import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-investor-flows.js';
 import { themePlaybookForRoot } from '../components/theme-playbook.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
@@ -140,12 +141,12 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           let host = documentRef.getElementById('korea-story');
           if (!host) { host = documentRef.createElement('section'); host.id = 'korea-story'; host.className = 'story-tie'; host.setAttribute('aria-label', '미국장과 한국장'); }
           if (host.nextElementSibling !== anchor) anchor.insertAdjacentElement('beforebegin', host);
-          // The flows line is 시장 상태 › 한국's (one owner per fact); this view keeps the session pair only.
-          const lines = (koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })?.lines || []).filter((line) => line.id !== 'korea-flows').map((line, i) => openingLine(documentRef, i ? line : { ...line, label: '' }));
-          // The first line is the view's head: a sentence, not "미국장과 한국장 — …" (the section's aria-label names it).
+          // The session pair and the flows are 시장 상태 › 한국's (one owner per fact): this view says the same US session from
+          // the theme list's seat (korea-theme-tie.js) — whether the stages under it carry it yet — and links there.
+          const lines = koreaThemeTie(koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })).map((line) => openingLine(documentRef, line));
           if (lines.length) {
             const link = documentRef.createElement('button');
-            link.type = 'button'; link.className = 'flow-next-link'; link.dataset.action = 'showPage'; link.dataset.arg = 'home'; link.textContent = '미국장은 오늘에서 →';
+            link.type = 'button'; link.className = 'flow-next-link'; Object.assign(link.dataset, { action: 'showPage', arg: 'signal', view: 'korea' }); link.textContent = '미국장과 한국장은 시장 상태에서 →';
             lines.at(-1).append(' ', link);
           }
           // The day comes first on 한국 (DESIGN §4): the session pair is the view's head; the

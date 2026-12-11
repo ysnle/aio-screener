@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { repoRoot as root, walkFiles } from './lib/repo-fs.mjs';
-import { readHistoryRows, compactHistoryRows, HISTORY_SCHEMA_V2 } from '../src/domain/market/indices/history-rows.js';
+import { readHistoryRows, compactHistoryRows, HISTORY_SCHEMA_V2, HISTORY_SCHEMA_V3 } from '../src/domain/market/indices/history-rows.js';
 
 const failures = [];
 const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${detail ? ` — ${detail}` : ''}`); };
@@ -52,7 +52,7 @@ check('v59.70 R2 the reader scan found the known readers (producers, gates, the 
 const published = JSON.parse(fs.readFileSync(path.join(root, 'public-data/history.json'), 'utf8'));
 const rows = readHistoryRows(published);
 check('v59.70 R2 the published history has rows', Array.isArray(rows) && rows.length > 100, String(rows?.length));
-const v2 = compactHistoryRows(rows);
+const v2 = compactHistoryRows(rows, { schema: HISTORY_SCHEMA_V2 });
 check('v59.70 R2 the compact shape is history.v2 with a field dictionary', v2.schemaVersion === HISTORY_SCHEMA_V2 && Object.keys(v2.fieldDictionary).length > 10);
 check('v59.70 R2 history.v2 expands back to the exact v1 rows', isDeepStrictEqual(readHistoryRows(JSON.parse(JSON.stringify(v2))), rows));
 check('v59.70 R2 a v1 array is read as it is', readHistoryRows(rows) === rows);
@@ -64,7 +64,21 @@ check('v59.70 R2 a field keeps one checkedAt instead of fetchedAt + lastSuccessf
 {
   const differs = [{ date: '2026-11-02', spx: 1, fieldMeta: { spx: { observedAt: 'a', fetchedAt: 'b', lastSuccessfulAt: 'c', source: 's', sourceKind: 'k', allowedUse: 'u' } } },
     { date: '2026-11-03', spx: 2, fieldMeta: { spx: { observedAt: 'd', fetchedAt: 'e', lastSuccessfulAt: 'e', sourceKind: 'k', allowedUse: 'v' } } }];
-  check('v59.70 R2 a row that differs from the dictionary (or lacks a key) round-trips', isDeepStrictEqual(readHistoryRows(compactHistoryRows(differs)), differs));
+  check('v59.70 R2 a row that differs from the dictionary (or lacks a key) round-trips', isDeepStrictEqual(readHistoryRows(compactHistoryRows(differs, { schema: HISTORY_SCHEMA_V2 })), differs));
+  const viaV3 = (list) => JSON.stringify(readHistoryRows(JSON.parse(JSON.stringify(compactHistoryRows(list, { schema: HISTORY_SCHEMA_V3 })))));
+  check('v61.01 the same rows round-trip through history.v3', viaV3(differs) === JSON.stringify(differs));
+  // Shapes the profile table cannot hold are kept verbatim: a meta that already uses p or checkedAt, a non-object meta, a
+  // fieldMeta that is not an object or already has '@', check times that differ or are not canonical ISO.
+  const odd = [{ date: 'a', fieldMeta: { '@': { x: 1 }, spx: { p: 1 } } }, { date: 'b', fieldMeta: 'text' }, { date: 'c', fieldMeta: { spx: null, x: { p: 3, fetchedAt: '2026-01-01T00:00:00.000Z', lastSuccessfulAt: '2026-01-01T00:00:00.000Z' }, y: { checkedAt: 'z' }, z: [1],
+    w: { fetchedAt: '2026-01-01T00:00:00Z', lastSuccessfulAt: '2026-01-01T00:00:00Z' }, u: { lastSuccessfulAt: '2026-01-02T00:00:00.500Z', observedAt: 'o', fetchedAt: '2026-01-02T00:00:00.500Z' }, t: { fetchedAt: '2026-01-01T00:00:00.000Z', lastSuccessfulAt: '2026-01-01T00:00:00.000Z', q: 1 } } }, { date: 'd' }, null, { date: 'e', fieldMeta: {} }];
+  check('v61.01 shapes outside the profile table round-trip through history.v3 verbatim', viaV3(odd) === JSON.stringify(odd));
+  check('v61.01 a history.v3 meta that names a missing profile is an error, not a guessed row', (() => { try { readHistoryRows({ schemaVersion: HISTORY_SCHEMA_V3, profiles: [], rows: [{ date: 'a', fieldMeta: { '@': {}, spx: { p: 2 } } }] }); return false; } catch { return true; } })());
+}
+{
+  const v3 = compactHistoryRows(rows, { schema: HISTORY_SCHEMA_V3 });
+  const v3Text = JSON.stringify(v3);
+  check('v61.01 the published history written as history.v3 reads back as the same JSON string', JSON.stringify(readHistoryRows(JSON.parse(v3Text))) === JSON.stringify(rows));
+  check('v61.01 history.v3 is at least 40% smaller than history.v2', v3Text.length < JSON.stringify(v2).length * 0.6, String(v3Text.length));
 }
 
 if (failures.length) {

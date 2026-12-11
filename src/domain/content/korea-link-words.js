@@ -23,7 +23,8 @@ export const KOREA_LINK_WORDS = Object.freeze({
   meaning: Object.freeze({
     'buy-early': '하루 순매수로는 한 달 이어진 매도 흐름이 바뀌었다고 보기 이릅니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
     'buy-turning': '한 주 합이 순매수로 돌아서, 한 달 이어진 매도가 멈추는지 확인되는 중입니다.',
-    'sell-up': '코스피는 올랐지만 외국인이 받친 상승은 아닙니다. 외국인 매도가 멈추는지가 다음 확인할 것입니다.',
+    // So-what: a rise foreign money sold into has the weaker footing (12/10 phone head carried no consequence).
+    'sell-up': '코스피는 올랐지만 외국인이 판 상승이라, 오름세를 이어갈 힘은 아직 약한 쪽입니다. 외국인 매도가 멈추는지가 다음 확인할 것입니다.',
     'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중이라, 그 매도가 멈추는지가 다음 확인할 것입니다.',
     'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다. 한 주 합이 순매수를 지키는지가 다음 확인할 것입니다.',
     'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음 확인할 것입니다.'

@@ -4,7 +4,7 @@
 // input returns a state ('pending' = not yet collected, 'unreported' = the filer does not tag it) instead of a number.
 import { surprisePct, signedText } from '../shared/number.js';
 import { dataStateText } from '../content/data-state.js';
-import { finiteFact as finite, isPriorAnnualPeriod, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS, fiscalYearLabel, secQuarterLabel } from './period.js';
+import { finiteFact as finite, isPriorAnnualPeriod, annualRevenueCagr, FUNDAMENTAL_MAX_PERIOD_AGE_DAYS, fiscalYearLabel, secQuarterLabel } from './period.js';
 import { hasFinalConsonant, withTopicParticle } from '../content/korean-particle.js';
 import { FUNDAMENTAL_BASIS, trailingRowFundamentals } from './trailing-year.js';
 import { fiscalMetrics as fiscalMetricsOf } from './peer-read.js';
@@ -210,8 +210,9 @@ export function impliedGrowth({ fcf, marketValue, discountRate, terminalGrowth, 
 /** { spanYears, revenueCagr, fcfMargin } from the filed annual rows and the solved-for FCF. */
 export function reverseDcfAnchor(history, fcf) {
   const filed = (Array.isArray(history) ? history : []).filter((row) => Number(row?.revenue) > 0 && hasLeadingIsoDay(String(row?.periodEnd || ''))).sort((a, b) => String(a.periodEnd).localeCompare(String(b.periodEnd)));
-  const spanYears = filed.length >= 3 ? Math.round((Date.parse(filed.at(-1).periodEnd) - Date.parse(filed[0].periodEnd)) / (365.25 * 86400000)) : 0;
-  const revenueCagr = spanYears >= 2 ? (filed.at(-1).revenue / filed[0].revenue) ** (1 / spanYears) - 1 : null;
+  const pace = filed.length >= 3 ? annualRevenueCagr(filed[0], filed.at(-1)) : { years: 0, cagr: null };
+  const spanYears = pace.years;
+  const revenueCagr = spanYears >= 2 ? pace.cagr : null;
   const fcfMargin = filed.length ? fcf / filed.at(-1).revenue : null;
   return { spanYears, revenueCagr, fcfMargin };
 }
