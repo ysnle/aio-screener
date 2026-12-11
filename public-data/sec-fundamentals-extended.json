@@ -1,14 +1,14 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-10T22:32:52.326Z",
+ "generatedAt": "2026-12-11T22:33:52.259Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3857,
- "stored": 3481,
- "attempted": 1,
+ "eligible": 3855,
+ "stored": 3479,
+ "attempted": 13,
  "updated": 0,
  "failures": [
   {
@@ -553,7 +553,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001826836.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -635,7 +635,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0002072188.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -703,7 +703,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001732379.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -711,7 +711,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001929908.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -854,7 +854,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001821866.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -1629,7 +1629,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0000825202.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -2478,7 +2478,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001784930.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -2787,7 +2787,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001526475.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3054,7 +3054,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001569650.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3167,7 +3167,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001492165.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3327,7 +3327,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001608741.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3618,7 +3618,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001548536.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4003,7 +4003,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0002088375.json",
-   "attemptedAt": "2026-12-09T22:34:02.472Z",
+   "attemptedAt": "2026-12-11T22:33:27.415Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4606,6 +4606,7 @@
   "MUZE",
   "MWH",
   "MYX",
+  "NACB",
   "NANO",
   "NARA",
   "NAVI",
@@ -4748,8 +4749,7 @@
   "YMAT",
   "YSS",
   "YSWY",
-  "ZKP",
-  "NACB"
+  "ZKP"
  ],
  "retryableFailures": [
   "AYA",
@@ -4766,8 +4766,8 @@
   "SCZM",
   "TRBG"
  ],
- "pointInTimeCoverage": 3481,
- "pointInTimeAcceptedCoverage": 3481,
+ "pointInTimeCoverage": 3479,
+ "pointInTimeAcceptedCoverage": 3479,
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
@@ -4775,27 +4775,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:48662225962",
-  "attemptedAt": "2026-12-10T22:32:40.156Z",
+  "runId": "gha:48888857007",
+  "attemptedAt": "2026-12-11T22:33:27.415Z",
   "sourceRevision": "sec-company-tickers:d32a0bdcf3627b78ad54445932ff5a2c8b680877a2414e3cf34dae57a2f357f1",
   "inputWatermarks": {
-   "universe": "2026-12-10T22:32:37.965Z",
-   "screener": "2026-12-10T22:31:48.685Z",
-   "previousArtifact": "2026-12-09T22:34:19.421Z"
+   "universe": "2026-12-11T22:33:25.744Z",
+   "screener": "2026-12-11T22:32:33.452Z",
+   "previousArtifact": "2026-12-10T22:32:52.326Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3857,
-   "attempted": 1,
+   "eligible": 3855,
+   "attempted": 13,
    "updated": 0,
-   "retained": 3481,
+   "retained": 3479,
    "pendingEligible": 376
   },
   "thisBatch": {
    "updated": 0,
-   "terminalUnsupported": 1,
-   "transientFailed": 0,
-   "recorded": 1
+   "terminalUnsupported": 0,
+   "transientFailed": 13,
+   "recorded": 13
   },
   "ledger": {
    "total": 382,
@@ -222819,103 +222819,6 @@
    },
    "quarterHistory": "2024-12-31::7.92:d::;2025-03-31::10.041:r::;2025-06-30::8.877:r::;2025-09-30::8.935:r::;2025-12-31::8.157:d::;2026-03-31::4.84:r::;2026-06-30::7.473:r::;2026-09-30::6.434:r::"
   },
-  "REFR": {
-   "symbol": "REFR",
-   "cik": "0000793524",
-   "entityName": "RESEARCH FRONTIERS INC",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-05",
-   "acceptedAt": "2026-03-05T21:01:48.000Z",
-   "availableAt": "2026-11-05T21:01:34.000Z",
-   "transportFetchedAt": "2026-11-30T22:37:35.770Z",
-   "reportAgeDays": 335,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001493152-26-008988",
-    "netIncome": "0001493152-26-008988",
-    "equity": "0001493152-26-008988",
-    "sharesOutstanding": "0001493152-26-050220"
-   },
-   "operandAvailability": {
-    "revenue": "2026-03-05T21:01:48.000Z",
-    "netIncome": "2026-03-05T21:01:48.000Z",
-    "equity": "2026-03-05T21:01:48.000Z",
-    "sharesOutstanding": "2026-11-05T21:01:34.000Z",
-    "priorRevenue": "2026-03-05T21:01:48.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-03-05T21:01:48.000Z",
-    "margin": "2026-03-05T21:01:48.000Z",
-    "roe": "2026-03-05T21:01:48.000Z",
-    "pe": "2026-11-05T21:01:34.000Z",
-    "pb": "2026-11-05T21:01:34.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-11-30T22:37:35.770Z",
-   "form": "10-K",
-   "accession": "0001493152-26-008988",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": 1121248,
-   "netIncome": -2045584,
-   "equity": 933626,
-   "equityBasis": "parent",
-   "sharesOutstanding": 34867786,
-   "sharesCheck": "consistent",
-   "sharesBasis": "dei-cover-latest",
-   "sharesObservedAt": "2026-11-05",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "RevenueFromContractWithCustomerExcludingAssessedTax",
-   "coverage": [
-    "revenue",
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "revGrowth",
-    "margin",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 382,
-    "acceptedTimeCount": 382,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": -16,
-   "margin": -182.4,
-   "roe": -115.6,
-   "peEarnings": {
-    "basis": "ttm",
-    "concept": "net-income",
-    "value": -2461400,
-    "through": "2026-09-30",
-    "availableAt": "2026-11-05T21:01:34.000Z",
-    "derivedQuarter": true
-   },
-   "roeBasis": "average-equity",
-   "equityPrior": 2604335,
-   "pbEquity": {
-    "value": 612789,
-    "periodEnd": "2026-09-30"
-   },
-   "quarterHistory": "2024-12-31:0.178:-0.608:d::0.658;2025-03-31:0.56:-0.178:r::0.969;2025-06-30:0.13:-0.804:r::0.536;2025-09-30:0.359:-0.299:r::0.372;2025-12-31:0.072:-0.766:d::0.409;2026-03-31:0.136:-0.525:r::0.545;2026-06-30:0.086:-0.66:r::0.208;2026-09-30:0.077:-0.51:r::0.224"
-  },
   "REI": {
    "symbol": "REI",
    "cik": "0001384195",
@@ -296205,96 +296108,6 @@
    },
    "quarterHistory": "2024-06-30::0.612:r::;2024-09-30::4.049:r::;2025-03-31::2.9:r::;2025-06-30::3.046:r::;2025-09-30::2.957:r::;2025-12-31::2.839:d::;2026-03-31::2.52:r::;2026-06-30::0.956:r::"
   },
-  "ALIS": {
-   "symbol": "ALIS",
-   "cik": "0002026767",
-   "entityName": "Calisa Acquisition Corp",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-25",
-   "acceptedAt": "2026-03-25T20:30:30.000Z",
-   "availableAt": "2026-11-14T02:09:46.000Z",
-   "transportFetchedAt": "2026-12-05T00:33:49.675Z",
-   "reportAgeDays": 339,
-   "reportRecency": "recent-fy",
-   "periodAnchor": "net-income",
-   "revenueStatus": "unreported",
-   "accessionByField": {
-    "revenue": null,
-    "netIncome": "0001493152-26-012686",
-    "equity": "0001493152-26-012686",
-    "sharesOutstanding": "0001493152-26-051900"
-   },
-   "operandAvailability": {
-    "revenue": null,
-    "netIncome": "2026-03-25T20:30:30.000Z",
-    "equity": "2026-03-25T20:30:30.000Z",
-    "sharesOutstanding": "2026-11-14T02:09:46.000Z",
-    "priorRevenue": null
-   },
-   "derivedAvailability": {
-    "revGrowth": null,
-    "margin": "2026-03-25T20:30:30.000Z",
-    "roe": "2026-03-25T20:30:30.000Z",
-    "pe": "2026-11-14T02:09:46.000Z",
-    "pb": "2026-11-14T02:09:46.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-12-05T00:33:49.675Z",
-   "form": "10-K",
-   "accession": "0001493152-26-012686",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": null,
-   "netIncome": 245454,
-   "equity": 503036,
-   "equityBasis": "parent",
-   "sharesOutstanding": 8427500,
-   "sharesCheck": "unchecked",
-   "sharesBasis": "dei-cover-latest",
-   "sharesObservedAt": "2026-11-13",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": null,
-   "coverage": [
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 35,
-    "acceptedTimeCount": 35,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "roe": 85.1,
-   "roeBasis": "average-equity",
-   "equityPrior": 73578,
-   "pbEquity": {
-    "value": 77723,
-    "periodEnd": "2026-09-30"
-   },
-   "peEarningsLag": {
-    "laterQuarter": "2026-09-30",
-    "reason": "quarter-chain-incomplete"
-   },
-   "quarterHistory": "2024-06-30::-0.059:r::;2024-09-30::-0.021:r::;2025-06-30::-0.023:r::;2025-09-30::-0.062:r::;2026-03-31::-0.053:r::;2026-06-30::0.372:r::;2026-09-30::0.334:r::"
-  },
   "ALP": {
    "symbol": "ALP",
    "cik": "0001095435",
@@ -331522,10 +331335,10 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3812,
-  "eligible": 3857,
-  "passAttempted": 45,
-  "passUpdated": 0,
+  "classified": 3810,
+  "eligible": 3855,
+  "passAttempted": 42,
+  "passUpdated": 1,
   "passFailed": 0
  },
  "issuerSic": {
@@ -332452,12 +332265,6 @@
    "description": "Hospital & Medical Service Plans",
    "cik": "0001832466",
    "observedAt": "2026-11-30T07:37:35.265Z"
-  },
-  "ALIS": {
-   "sic": "7374",
-   "description": "Services-Computer Processing & Data Preparation",
-   "cik": "0002026767",
-   "observedAt": "2026-12-05T00:33:30.327Z"
   },
   "ALKS": {
    "sic": "2834",
@@ -348887,12 +348694,6 @@
    "cik": "0001867949",
    "observedAt": "2026-12-01T22:34:33.686Z"
   },
-  "REFR": {
-   "sic": "6794",
-   "description": "Patent Owners & Lessors",
-   "cik": "0000793524",
-   "observedAt": "2026-11-30T22:34:21.055Z"
-  },
   "REI": {
    "sic": "1311",
    "description": "Crude Petroleum & Natural Gas",
@@ -349779,7 +349580,7 @@
    "sic": "6770",
    "description": "Blank Checks",
    "cik": "0002131303",
-   "observedAt": "2026-11-10T22:33:11.886Z"
+   "observedAt": "2026-12-11T22:33:27.415Z"
   },
   "SCSC": {
    "sic": "5045",
