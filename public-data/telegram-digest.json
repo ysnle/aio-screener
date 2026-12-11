@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-11T04:51:58.594Z",
-  "attemptedAt": "2026-12-11T04:51:58.594Z",
-  "lastSuccessfulAt": "2026-12-11T04:51:58.594Z",
+  "generatedAt": "2026-12-11T05:21:57.145Z",
+  "attemptedAt": "2026-12-11T05:21:57.145Z",
+  "lastSuccessfulAt": "2026-12-11T05:21:57.145Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-27T04:51:53.112Z",
-  "until": "2026-12-11T04:51:53.112Z",
+  "since": "2026-11-27T05:21:50.813Z",
+  "until": "2026-12-11T05:21:50.813Z",
   "current24hWindow": {
     "start": "2026-12-09T23:00:00.000Z",
     "end": "2026-12-10T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1101,
-      "freshCount": 18,
-      "eligibleTextCount": 1074,
+      "count": 1100,
+      "freshCount": 38,
+      "eligibleTextCount": 1073,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71487
+      "lastPostId": 71489
     },
     {
       "channel": "bornlupin",
@@ -117,7 +117,7 @@
       "selectedCount": 131,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73819
+      "lastPostId": 73821
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2165,
-  "retainedItemCount": 410,
+  "count": 2164,
+  "retainedItemCount": 423,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2165,
-    "eligibleTextCount": 2135,
+    "observedCount": 2164,
+    "eligibleTextCount": 2134,
     "mediaOnlyCount": 30,
     "mediaAttachedCount": 814,
     "photoPostCount": 729,
     "documentPostCount": 0,
     "imageOnlyCount": 9,
     "highSignalCount": 457,
-    "broadSignalCount": 984,
+    "broadSignalCount": 983,
     "selectedRawCount": 374,
     "selectedEligibleCount": 374,
     "selectedRawCoveragePct": 17.5,
@@ -160,46 +160,46 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 363,
-    "semi": 648,
-    "equity": 105,
-    "earnings": 248,
     "market-note": 798,
-    "power": 269,
+    "macro": 363,
     "geo": 227,
-    "credit": 89,
+    "semi": 648,
+    "kr-market": 95,
+    "power": 269,
+    "equity": 105,
+    "earnings": 247,
+    "credit": 88,
     "media-only": 30,
     "japan": 59,
     "ai-policy": 174,
-    "kr-market": 94,
     "healthcare": 84,
-    "flows": 53,
-    "optical": 21,
+    "flows": 52,
+    "optical": 20,
     "insider": 6,
     "crypto": 3
   },
   "tickerCounts": {
+    "NVDA": 327,
+    "MSFT": 47,
+    "TSM": 57,
+    "GOOG": 57,
+    "PLTR": 12,
     "DB": 2,
-    "GOOG": 56,
-    "NVDA": 325,
     "MET": 1,
     "SNDK": 7,
     "BCS": 1,
-    "TSM": 56,
     "BE": 14,
-    "MSFT": 45,
     "META": 8,
     "CAT": 2,
     "V": 1,
     "003490.KS": 1,
-    "PLTR": 11,
     "COST": 1,
     "PL": 1,
     "COHR": 3,
     "AMC": 1,
     "AVGO": 29,
     "ADBE": 12,
-    "AMZN": 69,
+    "AMZN": 68,
     "CIEN": 1,
     "ORCL": 9,
     "000660.KS": 33,
@@ -284,34 +284,34 @@
   },
   "themes": [
     "Market Notes (798 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 11일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,287.05 (-2.85%) • S&P 500: 7,070.27 (-2.59%) •...",
-    "Semiconductors/Memory (648 posts in 14-day research window): >>AI 열풍, 자금조달 장벽에 직면…NVIDIA는 칩을 만들 수 있지만 돈까지 만들 수는 없다 (중국언론) •AI 인프라 확장이 자금조달 압박에 직면. NVIDIA가 투자한 Nscale이 데이터센터 건설...",
-    "Macro/Rates (363 posts in 14-day research window): 현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적...",
+    "Semiconductors/Memory (648 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드 키놈(AlphaFold Kinome)’ 공개. 인간을 포함한 6개 생물종에 대한 1억5,000만 건 이상의 예측...",
+    "Macro/Rates (363 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회 크로퍼드 위원장은 엔비디아 젠슨 황 CEO가 비공개 청문회에서 일부 질문에 답변하지 않은 데 대해 실망감을...",
     "AI Power/Grid (269 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (248 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Earnings/Corporate (247 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
     "Geopolitics (227 posts in 14-day research window): 골드만삭스, 반도체 메가트렌드 전망…글로벌 시장을 주도할 대만 반도체 기업 7선 골드만삭스는 최근 투자자들이 AI 인프라의 장기 투자수익률(ROI), 반도체 자본지출의 지속 가능성, 지정학적 리스크에 대한...",
-    "AI Policy/Export Controls (174 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "AI Policy/Export Controls (174 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) — 미라 무라티가 이끄는 싱킹 머신스 랩과 파트너십을 체결하고, 오픈웨이트 AI 모델 Inkling과 모델...",
     "Equity/Analyst (105 posts in 14-day research window): 미국 기업 애널리스트 투자의견 및 목표주가 정리 AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 제프리스, 매수(Buy) 유지 및 목표주가 290달러 → 225달러 하향. 상승 여력 약 136%...."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 325,
-      "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 11일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,287.05 (-2.85%) • S&P 500: 7,070.27 (-2.59%) •..."
+      "count": 327,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회 크로퍼드 위원장은 엔비디아 젠슨 황 CEO가 비공개 청문회에서 일부 질문에 답변하지 않은 데 대해 실망감을..."
     },
     {
       "key": "AMZN",
-      "count": 69,
+      "count": 68,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 🇺🇸 아메리카 • 미국 11월 소비자물가지수(CPI)는 전년 대비 3.7%, 전월 대비 -0.1%를 기록. 근원 CPI는 전년 대비 2.9%로 이전..."
     },
     {
-      "key": "GOOG",
-      "count": 56,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 🇺🇸 아메리카 • 미국 연준은 만장일치로 기준금리를 25bp 인상해 4.00~4.25%로 결정. 2027년 말 금리 전망치를 기존 4.1%에서 4.6%로..."
+      "key": "TSM",
+      "count": 57,
+      "text": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
     },
     {
-      "key": "TSM",
-      "count": 56,
-      "text": ">>미국 언론: 젠슨 황의 의회 증언, 최소 9개 사안에 대한 ‘모른다’는 답변 신뢰성 논란… 대만 정부, TSMC를 통해 압박 가능성 (대만경제일보) •미국 외교 전문지 Foreign Policy는..."
+      "key": "GOOG",
+      "count": 57,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회 크로퍼드 위원장은 엔비디아 젠슨 황 CEO가 비공개 청문회에서 일부 질문에 답변하지 않은 데 대해 실망감을..."
     },
     {
       "key": "TSLA",
@@ -320,8 +320,8 @@
     },
     {
       "key": "MSFT",
-      "count": 45,
-      "text": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업 일정이 추가로 지연되지 않았다는 점을 확인할 수 있어 좋았습니다. 1. 고객 수요는 여전히 매우 강력..."
+      "count": 47,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회 크로퍼드 위원장은 엔비디아 젠슨 황 CEO가 비공개 청문회에서 일부 질문에 답변하지 않은 데 대해 실망감을..."
     },
     {
       "key": "MU",
@@ -362,7 +362,7 @@
         "macro"
       ],
       "count": 363,
-      "focus": "현재 미장 하락 이유 첫째, 연준의 매파적 통화정책에 따른 긴축 우려 확대. 연준은 기준금리를 25bp 인상했으며, 점도표를 통해 2027년 두 차례의 추가 금리 인상을 시사함. 워시 연준 의장의 매파적..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회 크로퍼드 위원장은 엔비디아 젠슨 황 CEO가 비공개 청문회에서 일부 질문에 답변하지 않은 데 대해 실망감을..."
     },
     {
       "id": "geo",
@@ -379,7 +379,7 @@
       "topics": [
         "credit"
       ],
-      "count": 89,
+      "count": 88,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업 일정이 추가로 지연되지 않았다는 점을 확인할 수 있어 좋았습니다. 1. 고객 수요는 여전히 매우 강력..."
     },
     {
@@ -389,7 +389,7 @@
         "semi"
       ],
       "count": 648,
-      "focus": ">>AI 열풍, 자금조달 장벽에 직면…NVIDIA는 칩을 만들 수 있지만 돈까지 만들 수는 없다 (중국언론) •AI 인프라 확장이 자금조달 압박에 직면. NVIDIA가 투자한 Nscale이 데이터센터 건설..."
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드 키놈(AlphaFold Kinome)’ 공개. 인간을 포함한 6개 생물종에 대한 1억5,000만 건 이상의 예측..."
     },
     {
       "id": "optical",
@@ -397,7 +397,7 @@
       "topics": [
         "optical"
       ],
-      "count": 21,
+      "count": 20,
       "focus": ">>Apple의 광통신 진출, CPO 시장 성장 촉진…Foxconn 최대 수혜 전망 (대만경제일보) •Apple이 실리콘 포토닉스, 광학 I/O, 첨단 광학 패키징 분야 전문가를 대거 채용하며 자체 광통신..."
     },
     {
@@ -416,7 +416,7 @@
         "ai-policy"
       ],
       "count": 174,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) — 미라 무라티가 이끄는 싱킹 머신스 랩과 파트너십을 체결하고, 오픈웨이트 AI 모델 Inkling과 모델..."
     },
     {
       "id": "kr-market",
@@ -424,7 +424,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 94,
+      "count": 95,
       "focus": ">>Citi, 한국 KOSPI 지수 목표 하향 조정…이익 성장 불확실성 확대 지적 •Citi는 KOSPI 지수가 2027년 7,500포인트에 도달할 것으로 전망. 이는 기존에 제시했던 올해 10,000포인트..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 248,
+      "count": 247,
       "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
@@ -478,8 +478,8 @@
       "topics": [
         "flows"
       ],
-      "count": 53,
-      "focus": "No retained full-text sample; 53 observed posts in the 14-day research window."
+      "count": 52,
+      "focus": "No retained full-text sample; 52 observed posts in the 14-day research window."
     },
     {
       "id": "insider",
@@ -750,6 +750,28 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "insidertracking/71488",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71488",
+      "datetime": "2026-12-11T05:04:41.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "MSFT",
+        "GOOG",
+        "PLTR"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회..."
+    },
+    {
       "id": "bornlupin/21537",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21537",
@@ -776,11 +798,13 @@
       "datetime": "2026-12-10T21:06:17.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "ai-policy"
+        "semi",
+        "power",
+        "ai-policy",
+        "equity"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -793,7 +817,8 @@
         "PLTR",
         "SMCI",
         "005930.KS"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
       "id": "insidertracking/71448",
@@ -1248,33 +1273,6 @@
       ]
     },
     {
-      "id": "insidertracking/71238",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71238",
-      "datetime": "2026-12-08T21:06:22.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 마이크로소프트 (MSFT) — 브래드 스미스 사장은 2027년 상반기까지 포괄적인 AI 안전 규제 법안을 통과시킬 것을 미국...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "AAPL",
-        "MSFT",
-        "GOOG",
-        "META",
-        "AMZN",
-        "MRVL",
-        "ALAB",
-        "WDC",
-        "SMCI"
-      ]
-    },
-    {
       "id": "HANAchina/73629",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73629",
@@ -1691,6 +1689,55 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/71489",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71489",
+      "datetime": "2026-12-11T05:08:00.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "kr-market"
+      ],
+      "score": 99,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "MSFT",
+        "TSM"
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 11일 (금요일) 1. 미국 증시 선물 현황 다우: 49,062.5 (-0.17%) S&P500: 7,026.4 (-0.29%) 나스닥100:..."
+    },
+    {
+      "id": "insidertracking/71488",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71488",
+      "datetime": "2026-12-11T05:04:41.000Z",
+      "localDateKst": "2026-12-11",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "MSFT",
+        "GOOG",
+        "PLTR"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회..."
+    },
     {
       "id": "HANAchina/73819",
       "channel": "HANAchina",
@@ -2284,10 +2331,10 @@
       ],
       "score": 59,
       "hasText": true,
-      "summary": "팔란티어와 퀵노드가 블록체인 데이터 및 거래 기능을 팔란티어의 파운드리(Foundry) 플랫폼에 통합하기 위한 파트너십 발표. 금융 사기 방지, 규제 준수 및 디지털 자산 감사가 주요 목표이며, USDC...",
       "tickers": [
         "PLTR"
-      ]
+      ],
+      "summary": "팔란티어와 퀵노드가 블록체인 데이터 및 거래 기능을 팔란티어의 파운드리(Foundry) 플랫폼에 통합하기 위한 파트너십 발표. 금융 사기 방지, 규제 준수 및 디지털 자산 감사가 주요 목표이며, USDC..."
     },
     {
       "id": "HANAchina/73783",
@@ -2330,13 +2377,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>젠슨 황, 10일 내 세 번째 의회 출석…NVIDIA, 해외 AI 컴퓨팅 관리 강화 추진 •사전 준비된 증언에서 젠슨 황은 NVIDIA가 지역 클라우드 서비스 업체에 AI 연산 인프라를 공급하는 사업...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황, 10일 내 세 번째 의회 출석…NVIDIA, 해외 AI 컴퓨팅 관리 강화 추진 •사전 준비된 증언에서 젠슨 황은 NVIDIA가 지역 클라우드 서비스 업체에 AI 연산 인프라를 공급하는 사업..."
+      ]
     },
     {
       "id": "insidertracking/71458",
@@ -2345,14 +2392,17 @@
       "datetime": "2026-12-10T21:58:22.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "market-note"
+        "power",
+        "semi",
+        "japan"
       ],
+      "lead": 1,
       "score": 89,
       "hasText": true,
-      "summary": "12월 11일 영국 파이낸셜타임스가 3명의 소식통을 인용한 보도에 따르면, 영국 AI 클라우드 컴퓨팅 기업 엔스케일(Nscale) 이사회가 이번 주 긴급 자금 조달 방안 중 하나로 미국 웨스트버지니아주에...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "12월 11일 영국 파이낸셜타임스가 3명의 소식통을 인용한 보도에 따르면, 영국 AI 클라우드 컴퓨팅 기업 엔스케일(Nscale) 이사회가 이번 주 긴급 자금 조달 방안 중 하나로 미국 웨스트버지니아주에..."
     },
     {
       "id": "insidertracking/71457",
@@ -2363,13 +2413,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "미국 연방의원들이 오늘 열린 비공개 의회 청문회 이후에도 엔비디아 CEO 젠슨 황과 관련된 국가안보 위험에 대한 우려를 지속하고 있으며, 중국 정보기관과의 연계 의혹 역시 해소되지 않은 상황. • 댄 크렌쇼...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 연방의원들이 오늘 열린 비공개 의회 청문회 이후에도 엔비디아 CEO 젠슨 황과 관련된 국가안보 위험에 대한 우려를 지속하고 있으며, 중국 정보기관과의 연계 의혹 역시 해소되지 않은 상황. • 댄 크렌쇼..."
     },
     {
       "id": "insidertracking/71455",
@@ -2380,6 +2430,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 64,
       "hasText": true,
       "media": {
@@ -2388,10 +2439,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Costco (COST) 2027 회계연도 1분기 실적 요약 실적 • 매출 758억 달러, YoY +13%, 예상 750.4억 달러 상회 • 순매출 744억 달러, YoY +13% • EPS 5.66달러,...",
       "tickers": [
         "COST"
-      ]
+      ],
+      "summary": "Costco (COST) 2027 회계연도 1분기 실적 요약 실적 • 매출 758억 달러, YoY +13%, 예상 750.4억 달러 상회 • 순매출 744억 달러, YoY +13% • EPS 5.66달러,..."
     },
     {
       "id": "insidertracking/71452",
@@ -2402,6 +2453,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -2410,10 +2462,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Planet Labs (PL) 2027 회계연도 3분기 실적 요약 실적 • 매출 1.071억 달러, YoY +32%, 예상 1.04억 달러 상회 • 조정 EPS 0.01달러, 예상 -0.03달러 상회 • 조정...",
       "tickers": [
         "PL"
-      ]
+      ],
+      "summary": "Planet Labs (PL) 2027 회계연도 3분기 실적 요약 실적 • 매출 1.071억 달러, YoY +32%, 예상 1.04억 달러 상회 • 조정 EPS 0.01달러, 예상 -0.03달러 상회 • 조정..."
     },
     {
       "id": "insidertracking/71451",
@@ -2422,7 +2474,9 @@
       "datetime": "2026-12-10T21:07:37.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "earnings"
+        "power",
+        "earnings",
+        "healthcare"
       ],
       "score": 57,
       "hasText": true,
@@ -2432,10 +2486,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "시에나(CIEN) Q4 2026 어닝콜 요약 긍정 요인: • 강력한 연간 성장. FY26 매출은 65억달러로 36% 증가, 조정 EPS는 6.98달러로 164% 급증. FCF는 6억8,400만달러 기록....",
       "tickers": [
         "COHR"
-      ]
+      ],
+      "summary": "시에나(CIEN) Q4 2026 어닝콜 요약 긍정 요인: • 강력한 연간 성장. FY26 매출은 65억달러로 36% 증가, 조정 EPS는 6.98달러로 164% 급증. FCF는 6억8,400만달러 기록...."
     },
     {
       "id": "insidertracking/71450",
@@ -2444,11 +2498,13 @@
       "datetime": "2026-12-10T21:06:17.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "ai-policy"
+        "semi",
+        "power",
+        "ai-policy",
+        "equity"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2461,7 +2517,8 @@
         "PLTR",
         "SMCI",
         "005930.KS"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
       "id": "insidertracking/71448",
@@ -7147,61 +7204,6 @@
       ]
     },
     {
-      "id": "insidertracking/71164",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71164",
-      "datetime": "2026-12-07T21:21:06.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 코어위브 (CRWV) — 제인스트리트로부터 30억 달러의 추가 투자 유치. 주당 60달러에 보통주 700만 주와 선납형 워런트...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "MSFT",
-        "GOOG",
-        "META",
-        "TSM",
-        "ORCL",
-        "005930.KS",
-        "IONQ"
-      ]
-    },
-    {
-      "id": "insidertracking/71163",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71163",
-      "datetime": "2026-12-07T21:18:50.000Z",
-      "localDateKst": "2026-12-08",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 8일 (화요일) 1. 미국 증시 마감 현황 다우 30: 50,420.61 (-0.67%) S&P 500: 7,222.54 (-1.02%) 나스닥:...",
-      "tickers": [
-        "NVDA",
-        "TSLA",
-        "ORCL"
-      ]
-    },
-    {
       "id": "bornlupin/21475",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21475",
@@ -8450,10 +8452,10 @@
       ],
       "score": 59,
       "hasText": true,
-      "summary": "팔란티어와 퀵노드가 블록체인 데이터 및 거래 기능을 팔란티어의 파운드리(Foundry) 플랫폼에 통합하기 위한 파트너십 발표. 금융 사기 방지, 규제 준수 및 디지털 자산 감사가 주요 목표이며, USDC...",
       "tickers": [
         "PLTR"
-      ]
+      ],
+      "summary": "팔란티어와 퀵노드가 블록체인 데이터 및 거래 기능을 팔란티어의 파운드리(Foundry) 플랫폼에 통합하기 위한 파트너십 발표. 금융 사기 방지, 규제 준수 및 디지털 자산 감사가 주요 목표이며, USDC..."
     },
     {
       "id": "HANAchina/73783",
@@ -8496,13 +8498,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>젠슨 황, 10일 내 세 번째 의회 출석…NVIDIA, 해외 AI 컴퓨팅 관리 강화 추진 •사전 준비된 증언에서 젠슨 황은 NVIDIA가 지역 클라우드 서비스 업체에 AI 연산 인프라를 공급하는 사업...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황, 10일 내 세 번째 의회 출석…NVIDIA, 해외 AI 컴퓨팅 관리 강화 추진 •사전 준비된 증언에서 젠슨 황은 NVIDIA가 지역 클라우드 서비스 업체에 AI 연산 인프라를 공급하는 사업..."
+      ]
     },
     {
       "id": "insidertracking/71458",
@@ -8511,14 +8513,17 @@
       "datetime": "2026-12-10T21:58:22.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "market-note"
+        "power",
+        "semi",
+        "japan"
       ],
+      "lead": 1,
       "score": 89,
       "hasText": true,
-      "summary": "12월 11일 영국 파이낸셜타임스가 3명의 소식통을 인용한 보도에 따르면, 영국 AI 클라우드 컴퓨팅 기업 엔스케일(Nscale) 이사회가 이번 주 긴급 자금 조달 방안 중 하나로 미국 웨스트버지니아주에...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "12월 11일 영국 파이낸셜타임스가 3명의 소식통을 인용한 보도에 따르면, 영국 AI 클라우드 컴퓨팅 기업 엔스케일(Nscale) 이사회가 이번 주 긴급 자금 조달 방안 중 하나로 미국 웨스트버지니아주에..."
     },
     {
       "id": "insidertracking/71457",
@@ -8529,13 +8534,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "미국 연방의원들이 오늘 열린 비공개 의회 청문회 이후에도 엔비디아 CEO 젠슨 황과 관련된 국가안보 위험에 대한 우려를 지속하고 있으며, 중국 정보기관과의 연계 의혹 역시 해소되지 않은 상황. • 댄 크렌쇼...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 연방의원들이 오늘 열린 비공개 의회 청문회 이후에도 엔비디아 CEO 젠슨 황과 관련된 국가안보 위험에 대한 우려를 지속하고 있으며, 중국 정보기관과의 연계 의혹 역시 해소되지 않은 상황. • 댄 크렌쇼..."
     },
     {
       "id": "insidertracking/71455",
@@ -8546,6 +8551,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 64,
       "hasText": true,
       "media": {
@@ -8554,10 +8560,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Costco (COST) 2027 회계연도 1분기 실적 요약 실적 • 매출 758억 달러, YoY +13%, 예상 750.4억 달러 상회 • 순매출 744억 달러, YoY +13% • EPS 5.66달러,...",
       "tickers": [
         "COST"
-      ]
+      ],
+      "summary": "Costco (COST) 2027 회계연도 1분기 실적 요약 실적 • 매출 758억 달러, YoY +13%, 예상 750.4억 달러 상회 • 순매출 744억 달러, YoY +13% • EPS 5.66달러,..."
     },
     {
       "id": "insidertracking/71452",
@@ -8568,6 +8574,7 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
       "media": {
@@ -8576,10 +8583,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "Planet Labs (PL) 2027 회계연도 3분기 실적 요약 실적 • 매출 1.071억 달러, YoY +32%, 예상 1.04억 달러 상회 • 조정 EPS 0.01달러, 예상 -0.03달러 상회 • 조정...",
       "tickers": [
         "PL"
-      ]
+      ],
+      "summary": "Planet Labs (PL) 2027 회계연도 3분기 실적 요약 실적 • 매출 1.071억 달러, YoY +32%, 예상 1.04억 달러 상회 • 조정 EPS 0.01달러, 예상 -0.03달러 상회 • 조정..."
     },
     {
       "id": "insidertracking/71451",
@@ -8588,7 +8595,9 @@
       "datetime": "2026-12-10T21:07:37.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "earnings"
+        "power",
+        "earnings",
+        "healthcare"
       ],
       "score": 57,
       "hasText": true,
@@ -8598,10 +8607,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "시에나(CIEN) Q4 2026 어닝콜 요약 긍정 요인: • 강력한 연간 성장. FY26 매출은 65억달러로 36% 증가, 조정 EPS는 6.98달러로 164% 급증. FCF는 6억8,400만달러 기록....",
       "tickers": [
         "COHR"
-      ]
+      ],
+      "summary": "시에나(CIEN) Q4 2026 어닝콜 요약 긍정 요인: • 강력한 연간 성장. FY26 매출은 65억달러로 36% 증가, 조정 EPS는 6.98달러로 164% 급증. FCF는 6억8,400만달러 기록...."
     },
     {
       "id": "insidertracking/71450",
@@ -8610,11 +8619,13 @@
       "datetime": "2026-12-10T21:06:17.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "ai-policy"
+        "semi",
+        "power",
+        "ai-policy",
+        "equity"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8627,7 +8638,8 @@
         "PLTR",
         "SMCI",
         "005930.KS"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
       "id": "insidertracking/71448",
@@ -11652,7 +11664,8 @@
         "insidertracking/71428",
         "insidertracking/71450",
         "insidertracking/71457",
-        "insidertracking/71472"
+        "insidertracking/71472",
+        "insidertracking/71488"
       ]
     },
     {
@@ -11897,6 +11910,19 @@
       "posts": [
         "bornlupin/21551"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|PLTR|deal|-|2026-12-11",
+      "ticker": "PLTR",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-11",
+      "at": "2026-12-11T05:04:41.000Z",
+      "post": "insidertracking/71488"
     },
     {
       "kind": "event",
@@ -14252,22 +14278,6 @@
       "post": "bornlupin/21448",
       "posts": [
         "bornlupin/21448"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AMZN|product|-|2026-12-06",
-      "ticker": "AMZN",
-      "event": "product",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-06",
-      "at": "2026-12-06T09:12:21.000Z",
-      "post": "bornlupin/21449",
-      "posts": [
-        "bornlupin/21449"
       ]
     }
   ]
