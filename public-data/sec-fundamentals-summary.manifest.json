@@ -3,8 +3,8 @@
   "logicalArtifact": "public-data/sec-fundamentals.json",
   "runtimeArtifact": "public-data/sec-fundamentals-summary.json",
   "artifactRole": "BOUNDED_PAGE_PROJECTION",
-  "sourceSha256": "f074927213c566b2a98efd7bfe16bec18c409880dcc69e70a23c9325935a0af8",
-  "runtimeSha256": "1781f20bbfe1eb3220e74bcf23e3bc6306cf252bd0032f1d62f19e8f62edec79",
+  "sourceSha256": "d61d3c785305183a4ef988003b83ba1f6b180cf1b2e189978f287133cbcf0750",
+  "runtimeSha256": "37dde120216cbc9997cd19243940be7d0422eda91b72a798c10eaf63e7225c14",
   "sourceBytes": 165913234,
   "runtimeBytes": 744196,
   "records": 844,
@@ -13,5 +13,5 @@
     "records": 793,
     "format": "periodEnd:revenue:netIncome:equity:operatingCashFlow:capex:longTermDebt:sharesMillions[:totalAssets:researchAndDevelopment[:grossProfit:operatingIncome:cash:shortTermInvestments:shareBasedCompensation:buybacks:dividends[:remainingPerformanceObligation:interestExpense:goodwill:depreciationAmortization]]] (USD millions; the first bracket is present once the issuer was read with total assets and R&D, the second on the latest two fiscal years once it was read with the capital items, the third on those years once a US-GAAP issuer was read with the commitment items — absent = not yet collected, empty = not reported)"
   },
-  "generatedAt": "2026-12-10T23:36:56.507Z"
+  "generatedAt": "2026-12-11T07:26:19.588Z"
 }
