@@ -502,6 +502,9 @@
           "inputs": [
             "scripts/qa-runner.mjs",
             "scripts/fixtures/**",
+            "src/ui/navigation/route-hubs.js",
+            "src/ui/navigation/section-index.js",
+            "src/data/stock-subject-store.js",
             "package.json",
             "package-lock.json"
           ]
