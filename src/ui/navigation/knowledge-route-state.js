@@ -144,7 +144,8 @@ export function knowledgeTargetHash(target = {}) {
   if (!isRouteId(target.routeId)) return '';
   const params = new URLSearchParams();
   if (target.conceptId) params.set('knowledgeNode', target.conceptId);
-  if (target.metric) params.set('metric', target.metric);
+  // The destination reads the metric by its id (src/domain/knowledge/route-metrics.js); `metric` is its label.
+  if (target.metricId || target.metric) params.set('metric', target.metricId || target.metric);
   if (target.timeframe) params.set('timeframe', target.timeframe);
   try {
     params.set('return', JSON.stringify(target.returnContext || { route: 'principles' }));

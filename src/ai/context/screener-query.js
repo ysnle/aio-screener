@@ -79,11 +79,54 @@ function longestSectorMatch(text) {
   return { matched, matchedKey };
 }
 
-export function isBroadRecommendationQuery(query) {
-  const q = String(query || '').toLowerCase();
-  if (!q) return false;
-  return /(종목\s*)?(추천|골라|뽑아|찾아줘|아이디어|후보|리스트)|recommend|stock\s*ideas?|top\s*picks?|best\s*stocks?|pick\s*stocks?/i.test(q);
+// A recommendation question read on two axes: the ask (a 추천 verb stands alone; a 찾기·소개 verb needs an object) and
+// its object, the one written nearest the verb (before it in Korean, after it in English): stocks, or a learning or
+// information resource (책, 용어, 지표, 뉴스 …). Only a stock ask gets the comparison sample.
+const STRONG_ASK = /추천|골라|고르|뽑아|유망|(?:살|사\s*볼|담을|투자할)\s*만한|\brecommend|\btop\s*picks?\b|\bstock\s*ideas?\b|\bbest\s*stocks?\b|\bpick\s*stocks?\b/i;
+const WEAK_ASK = /찾아|소개|아이디어|후보|리스트|목록|알려/;
+const STOCK_OBJECT = /종목|주식|기업|회사|티커|투자|\bstocks?\b|\bequit(?:y|ies)\b|\btickers?\b/gi;
+const RESOURCE_OBJECT = /(?<!정|대|방|실|산|비|해결|자|문)책|도서|서적|교재|용어|단어|개념|지표|공부|강의|강좌|자료|사이트|유튜브|채널|(?<![가-힣])앱|논문|영상|뉴스레터|블로그|팟캐스트|뉴스|기사|공시|일정|\betfs?\b|펀드|채권|\bbooks?\b|\bglossary\b|\bterms?\b|\bindicators?\b|\bcourses?\b|\bpodcasts?\b|\bnews\b/gi;
+
+// A noun ending in 주 names stocks (배당주, 관련주, 반도체주, 대장주), except week words (이번 주, 매주), places and other
+// words whose 주 is not a share (호주, 맥주, 위주, 주주). 주가·주간·주요 continue the word and never match.
+const SHARE_SUFFIX = /([가-힣]{1,8})주(?=$|[^가-힣]|(?:를|을|는|은|가|이|도|만|들|로|와|과|랑|의|에)(?![가-힣]))/g;
+export const NOT_SHARE_PREFIXES = Object.freeze(['이번', '다음', '지난', '매', '금', '한', '전', '첫', '이', '그', '저', '몇', '두', '세', '네', '호', '광', '제', '공', '군', '맥', '소', '위', '아', '자', '우', '연', '민', '구', '사', '선', '거', '시', '청', '영', '양', '상', '고', '혼', '외', '수', '발', '지난번', '첫째', '둘째', '셋째', '넷째', '마지막', '요번', '저번']);
+// A prefix ending in 주 is a shareholder (주주, 대주주, 소액주주), not a stock.
+const shareWord = (prefix) => !NOT_SHARE_PREFIXES.includes(prefix) && !prefix.endsWith('주');
+function shareSuffixHits(text) {
+  return [...text.matchAll(SHARE_SUFFIX)].filter((m) => shareWord(m[1])).map((m) => ['stock', m.index]);
 }
+/** Whether a word ending in 주 names stocks (the sweep the unit case counts). */
+export const isShareWord = (word) => [...String(word || '').matchAll(SHARE_SUFFIX)].some((m) => shareWord(m[1]));
+// A buy ask with no object of its own ("뭐 살까", "지금 뭐가 좋아"), and the words around an ask that name no object.
+const BUY_ASK = /(?:뭐|뭘|무엇을?)\s*(?:살까|사야|살지|사면|사지|담을까)|뭐가\s*좋아/;
+const ASK_FILLER = /^(?:좀|좀만|지금|오늘|요즘|이번|당장|하나|하나만|몇|개|가지|뭐|뭐가|뭘|아무거나|거|것|괜찮은|좋은|해|해줘|해주세요|줘|주세요|줄래|할까|돼|되나|요|좋아|좋아요|좋을까|할|만한|please|me|some|something|any|a|an|the|for|to)$/;
+// What follows 말고·대신·빼고 is what is asked for ("추천 종목 말고 뉴스 찾아줘" asks for news).
+const SET_ASIDE = /말고|대신|빼고|제외하고|아니라|아니고/g;
+
+function nearestObject(text, at) {
+  const hits = [...[...text.matchAll(STOCK_OBJECT)].map((m) => ['stock', m.index]), ...shareSuffixHits(text), ...[...text.matchAll(RESOURCE_OBJECT)].map((m) => ['resource', m.index])];
+  const before = hits.filter(([, index]) => index < at).sort((a, b) => b[1] - a[1]);
+  const after = hits.filter(([, index]) => index > at).sort((a, b) => a[1] - b[1]);
+  return (before[0] || after[0] || [null])[0];
+}
+
+/** 'stock' (a stock recommendation), 'resource' (a book, term, indicator or other non-stock object) or 'none'. */
+export function recommendationIntent(query) {
+  const whole = String(query || '');
+  const after = whole.split(SET_ASIDE).pop();
+  const text = after !== whole && (STRONG_ASK.test(after) || WEAK_ASK.test(after)) ? after : whole;
+  const strong = STRONG_ASK.exec(text) || BUY_ASK.exec(text), weak = WEAK_ASK.exec(text);
+  const ask = strong || weak;
+  if (!ask) return 'none';
+  const object = nearestObject(text, ask.index);
+  if (object) return object;
+  // No known object: a stock ask only when nothing else is named ("추천해줘", "뭐 살까"); "점심 추천" names an unknown object.
+  const named = text.replace(strong ? strong[0] : '', ' ').toLowerCase().split(/[^0-9a-z가-힣]+/).filter((token) => token && !ASK_FILLER.test(token));
+  return strong && !named.length ? 'stock' : 'none';
+}
+
+export const isBroadRecommendationQuery = (query) => recommendationIntent(query) === 'stock';
 
 export function inferTickerMarket(sym, index) {
   const s = String(sym || '');
@@ -125,16 +168,19 @@ export function buildDiversifiedRecommendationRows(rows, live, opts) {
   const recent = {};
   (opts.recentTickers || []).forEach((t) => { recent[t] = true; });
   const seen = {};
+  // Why rows left the sample, counted so the header can say it.
+  const excluded = { sell: 0, etf: 0, nonEquity: 0 };
   let eligible = rowList(rows).filter((s) => {
     if (!s || !s.sym || seen[s.sym]) return false;
     seen[s.sym] = true;
-    if (s.signal === 'SELL') return false;
-    if (s.sector === 'ETF') return false;
-    if (/^\^|=|-USD$/i.test(s.sym)) return false;
+    if (s.signal === 'SELL') { excluded.sell += 1; return false; }
+    if (s.sector === 'ETF') { excluded.etf += 1; return false; }
+    if (/^\^|=|-USD$/i.test(s.sym)) { excluded.nonEquity += 1; return false; }
     return true;
   }).map((s) => {
     const ld = live[s.sym] || {};
-    const pct = (ld && ld.pct != null && Number.isFinite(Number(ld.pct))) ? Number(ld.pct) : null;
+    // A missing move (null, '', whitespace, non-finite) stays missing; only a real 0 is flat.
+    const pct = readNumber(ld.pct);
     return {
       sym: s.sym, name: s.name, sector: s.sector, signal: s.signal, mcap: s.mcap, rsi: s.rsi,
       fieldReadiness: s.fieldReadiness, factorSessionDate: s.factorSessionDate,
@@ -176,7 +222,7 @@ export function buildDiversifiedRecommendationRows(rows, live, opts) {
     capBuckets[r.capBucket || 'unknown'] = true;
   });
   return {
-    rows: first.rows, totalMatched: eligible.length, recentSuppressed,
+    rows: first.rows, totalMatched: eligible.length, recentSuppressed, excluded,
     diversity: { sectorCount: Object.keys(sectors).length, marketCount: Object.keys(markets).length, capBucketCount: Object.keys(capBuckets).length }
   };
 }
@@ -456,24 +502,30 @@ export function screenerInput(root = globalThis, { now = Date.now() } = {}) {
 
 export function formatComparisonSample(result, { rankAsOf = null } = {}) {
   if (!result || result.mode !== 'diversified-recommendation' || !result.rows || !result.rows.length) return '';
-  const fmt = (v, d) => (v != null && !isNaN(v) ? Number(v).toFixed(d || 1) : 'N/A');
-  const signedPct = (v) => (v != null && !isNaN(v) ? signedText(Number(v), 2, '%') : 'N/A');
+  // readNumber is the one missing-value rule: null, '', whitespace and non-finite print 미확인, never 0.
+  const fmt = (v, d) => (readNumber(v) != null ? readNumber(v).toFixed(d || 1) : '미확인');
+  const signedPct = (v) => (readNumber(v) != null ? signedText(readNumber(v), 2, '%') : '미확인');
   // AIQ-P0-06: never replace producer observation time with browser generation time.
   const ts = result.observedAt || result.asOf || rankAsOf || '관측시각 미확인';
+  const count = result.rows.length, spread = count >= 2;
+  const ex = result.excluded || {};
   const lines = [];
-  lines.push('【종목 비교 표본 — AIO 종목 DB 분산 샘플링】');
-  lines.push('조건: ' + result.criteria.join(' · ') + ' | 대상 ' + result.totalMatched + '종목 (표본 ' + result.rows.length + ')');
-  lines.push('출처: AIO 종목 DB × 멀티팩터 퀀트 랭크 × 실시간 시세 · 생산자 관측시각 ' + ts);
+  lines.push(spread ? '【종목 비교 표본 — AIO 종목 DB 분산 샘플링】' : `【종목 표본 — AIO 종목 DB ${count}종목】`);
+  lines.push('범위: ' + result.criteria.join(' · ') + ' | 대상 ' + result.totalMatched + '종목 중 표본 ' + count + '종목 · 기준 시각 ' + ts);
+  lines.push('제외: 매도 신호 ' + (ex.sell || 0) + ' · ETF ' + (ex.etf || 0) + ' · 지수·환율·가상자산 ' + (ex.nonEquity || 0) + '종목. 최근 대화에서 다룬 ' + (result.recentSuppressed || 0) + '종목은 뒤로 미뤘다.');
+  lines.push('출처: AIO 종목 DB × 멀티팩터 퀀트 랭크 × 실시간 시세');
   const dv = result.diversity || {};
-  lines.push('비교 범위: 섹터 ' + (dv.sectorCount || '?') + '개 · 시장/지역 ' + (dv.marketCount || '?') + '개 · 시총 구간 ' + (dv.capBucketCount || '?') + '개. 최근 대화에서 다룬 ' + (result.recentSuppressed || 0) + '개 종목은 뒤로 미뤘다.');
+  if (spread) lines.push('비교 범위: 섹터 ' + (dv.sectorCount || '?') + '개 · 시장/지역 ' + (dv.marketCount || '?') + '개 · 시총 구간 ' + (dv.capBucketCount || '?') + '개.');
+  else lines.push('표본이 ' + count + '종목뿐이라 종목 간 비교나 고르게 나눈 표본이라고 말하지 않는다.');
   lines.push('이 목록은 날짜별로 섞은 순서에서 섹터·시장별 표시 수를 제한한 비교 표본이며 매력도나 투자 우선순위가 아니다. 전체 시장을 대표하는 통계 표본도 아니다. 종목을 대신 고르지 말고 비교 기준, 충족한 조건과 미확인 항목을 설명하라.');
   // Boundary contract: the result rows' numbers are read through the screener readiness contract.
   const value = (row, key) => readRowNumber(row, key, 'display');
   result.rows.forEach((r, i) => {
     const live = readLiveQuotePrice(r);
-    const rankStr = (r.rank != null) ? ('퀀트 백분위 ' + r.rank + '(' + (r.quantSignal || '') + ')') : '퀀트 N/A';
+    const rankStr = (r.rank != null) ? ('퀀트 백분위 ' + r.rank + '(' + (r.quantSignal || '') + ')') : '퀀트 미확인';
+    const move = readNumber(r.pct) != null ? ' (' + signedPct(r.pct) + ')' : '';
     lines.push((i + 1) + '. ' + r.sym + ' (' + r.name + ') · ' + r.sector + ' · ' + (r.market || 'US') + '/' + (CAP_BUCKETS[r.capBucket] || '시총 미확인') + ' · ' + rankStr +
-      ' · RSI ' + fmt(value(r, 'rsi'), 0) + ' · 3M ' + signedPct(value(r, 'ret3m')) + ' · 가격 ' + (live ? formatScreenerPrice(live.price, r.currency || null) + (live.observedAt ? ' (관측 ' + live.observedAt + ')' : '') : 'N/A') + ' (' + signedPct(r.pct) + ')');
+      ' · RSI ' + fmt(value(r, 'rsi'), 0) + ' · 3M ' + signedPct(value(r, 'ret3m')) + ' · 가격 ' + (live ? formatScreenerPrice(live.price, r.currency || null) + (live.observedAt ? ' (관측 ' + live.observedAt + ')' : '') + move : '미확인' + (move ? ' · 등락' + move : '')));
     if (r.factorSessionDate) lines.push('   팩터 기준일: ' + r.factorSessionDate);
     if (r.memo) lines.push('   메모: ' + r.memo);
   });
@@ -492,7 +544,7 @@ export function buildScreenerAiContext(query, messages, { rows = [], live = {}, 
     if (readScreenSentence(query, { aliases }) || !isBroadRecommendationQuery(query)) return { result: null, prompt: '' };
     const recentTickers = extractRecentRecommendationTickers(messages, { rows });
     const sample = buildDiversifiedRecommendationRows(rows, live, { recentTickers });
-    result = { matched: true, mode: 'diversified-recommendation', purpose: 'comparison', criteria: ['분산 비교 표본'], ...sample };
+    result = { matched: true, mode: 'diversified-recommendation', purpose: 'comparison', criteria: [sample.rows.length >= 2 ? '분산 비교 표본' : `비교 표본 ${sample.rows.length}종목`], ...sample };
     return { result, prompt: formatComparisonSample(result, { rankAsOf }) };
   } catch (e) {
     if (typeof logger === 'function') logger(e);

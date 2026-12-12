@@ -228,7 +228,7 @@ const PROVIDER_ERROR_CODES = Object.freeze({
 const CREDIT_BALANCE = /credit balance/i;
 // Which part of the body an invalid_request names. A 400 is the same on every run until the code changes, so the
 // published reason says where to look ('provider-http-400-invalid-request-citations'); the message itself is never kept.
-const INVALID_REQUEST_PARTS = Object.freeze([['citations', /citation/i], ['web-search', /web[ _]search/i], ['schema', /schema|grammar|output_config|format/i],
+const INVALID_REQUEST_PARTS = Object.freeze([['domains', /not accessible to our user agent|domains? (?:is|are) not accessible/i], ['citations', /citation/i], ['web-search', /web[ _]search/i], ['schema', /schema|grammar|output_config|format/i],
   ['thinking', /thinking/i], ['tools', /tool/i], ['messages', /\bmessages?\b|\brole\b|\bcontent\b/i], ['model', /model/i]]);
 const invalidRequestPart = (message) => INVALID_REQUEST_PARTS.find(([, pattern]) => pattern.test(message))?.[0] || '';
 /** The short error code of a failed response ('client-daily-cap', 'credit-balance-exhausted', …) or '', never message text. */
@@ -242,6 +242,30 @@ export function sharedAiErrorCode(payload) {
   const raw = (error && typeof error === 'object' ? error.code || error.quotaReason : null) || payload?.aioAiError?.kind || '';
   const code = String(raw).toLowerCase().replace(/_/g, '-');
   return /^[a-z0-9-]{1,40}$/.test(code) ? code : '';
+}
+// A searched request whose allowed_domains names a site the provider's crawler may not read is refused whole (400
+// invalid_request, the message lists the sites): the 2026-12-11/12 event-brief searches failed every hour on it. The
+// refused sites are read from that message and the request is asked once more without them.
+const REFUSED_DOMAIN = /['"]([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63})['"]/gi;
+export function refusedSearchDomains(payload) {
+  const message = payload?.type === 'error' && payload.error?.type === 'invalid_request_error' ? String(payload.error.message || '') : '';
+  if (invalidRequestPart(message) !== 'domains') return [];
+  return [...new Set([...message.matchAll(REFUSED_DOMAIN)].map((match) => match[1].toLowerCase()))];
+}
+/** The body without the refused sites in every search tool's allowed_domains, or null when a tool would have none left. */
+export function withoutSearchDomains(body, refused) {
+  const drop = new Set(refused);
+  if (!drop.size || !Array.isArray(body?.tools)) return null;
+  let changed = false;
+  const tools = body.tools.map((tool) => {
+    if (!Array.isArray(tool?.allowed_domains)) return tool;
+    const kept = tool.allowed_domains.filter((domain) => !drop.has(String(domain).toLowerCase()));
+    if (kept.length === tool.allowed_domains.length) return tool;
+    changed = true;
+    return { ...tool, allowed_domains: kept };
+  });
+  if (!changed || tools.some((tool) => Array.isArray(tool?.allowed_domains) && !tool.allowed_domains.length)) return null;
+  return { ...body, tools };
 }
 /** How long to wait before the one retry of a failed response, or null for none. */
 export function sharedAiRetryWaitMs(status, code, retryAfter) {
@@ -272,8 +296,16 @@ export async function postSharedAi(body, { env = process.env, fetchImpl = fetch,
       redirect: 'error',
     });
     if (!response.ok) {
-      const code = sharedAiErrorCode(await response.json().catch(() => null));
+      const failed = await response.json().catch(() => null);
+      const code = sharedAiErrorCode(failed);
       const reason = `provider-http-${response.status}${code ? `-${code}` : ''}`;
+      const refused = retry ? refusedSearchDomains(failed) : [];
+      const narrowed = withoutSearchDomains(body, refused);
+      if (narrowed) {
+        console.warn(`[shared-ai] ${purpose}: search sites the provider may not read, asked again without them: ${refused.join(', ')}`);
+        clearTimeout(timeout);
+        return postSharedAi(narrowed, { env, fetchImpl, timeoutMs, purpose, sleep, retry: false });
+      }
       const wait = retry ? sharedAiRetryWaitMs(response.status, code, response.headers?.get?.('retry-after')) : null;
       if (wait == null) return { payload: null, reason };
       again = wait;

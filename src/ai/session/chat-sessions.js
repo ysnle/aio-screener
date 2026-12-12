@@ -4,23 +4,14 @@
 // question was asked on travels with each turn. The full transcript is kept here; the model context is the recent part
 // of it (the panel trims long contexts), and the redacted summary history (aio_chat_history) keeps feeding the
 // "earlier questions" memory block.
-export const SESSIONS_KEY = 'aio_chat_sessions_v1';
-export const ACTIVE_KEY = 'aio_chat_active_session';
-export const CONSENT_KEY = 'aio_chat_history_enabled'; // '1' save · '0' declined · missing = not asked yet
+import { SESSIONS_KEY, consentState } from './chat-consent.js';
+
+export { SESSIONS_KEY, ACTIVE_KEY, CONSENT_KEY, consentState, setConsent } from './chat-consent.js';
 export const LIMITS = Object.freeze({ sessions: 40, turnsPerSession: 80, charsPerMessage: 8000, totalChars: 500000 }); // ~1 MB in UTF-16: leaves room for the rest of the app's local storage
 
 const now = () => Date.now();
 const safe = (fn, fallback) => { try { return fn(); } catch (_) { return fallback; } };
 
-export function consentState(storage) {
-  const value = safe(() => storage.getItem(CONSENT_KEY), null);
-  return value === '1' ? 'granted' : value === '0' ? 'declined' : 'unasked';
-}
-export function setConsent(storage, granted) {
-  safe(() => storage.setItem(CONSENT_KEY, granted ? '1' : '0'));
-  // Declining also removes what the reader told the assistant (reader-notes.js NOTES_KEY).
-  if (!granted) for (const key of [SESSIONS_KEY, ACTIVE_KEY, 'aio_chat_history', 'aio_reader_notes_v1']) safe(() => storage.removeItem(key));
-}
 
 const normaliseTurn = (t) => ({ ...t, ctx: String(t.ctx ?? ''), q: String(t.q ?? ''), a: String(t.a ?? ''), at: t.at });
 

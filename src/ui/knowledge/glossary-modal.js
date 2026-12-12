@@ -24,6 +24,11 @@ export const GLOSSARY_GROUPS = [
 const TAG_LABEL = { 거시: '매크로', '거시·돈': '매크로·돈' };
 export const glossaryTagLabel = (cat) => TAG_LABEL[cat] || cat;
 
+/** The one sentence a category choice reads out: which list is shown and how many terms it holds. */
+export function glossaryCountText(category, count) {
+  return `${category === 'all' ? '전체' : category} 용어 ${Number(count) || 0}개`;
+}
+
 export function glossaryGroupOf(cat) {
   for (const [group, cats] of GLOSSARY_GROUPS) if (cats.includes(cat)) return group;
   return '기타';
@@ -51,18 +56,34 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
   let shownQuery = ''; // The term the command search opened the modal on (the modal has no search box of its own)
   const entries = () => (Array.isArray(root.GLOSSARY) ? root.GLOSSARY : []);
 
+  // The category buttons are kept across a choice: only aria-pressed and the label change, so the button a reader pressed
+  // keeps focus (innerHTML dropped it to BODY). A changed set of categories rebuilds the row and focus goes to the chosen one.
   function renderCats() {
     const all = entries();
     const counts = {};
     all.forEach((entry) => { const group = glossaryGroupOf(entry.cat); counts[group] = (counts[group] || 0) + 1; });
     const cats = ['all', ...GLOSSARY_GROUPS.map((row) => row[0]), '기타'].filter((c) => c === 'all' || counts[c]);
-    let html = '';
-    cats.forEach((c) => {
-      const label = `${c === 'all' ? '전체' : c} ${c === 'all' ? all.length : counts[c]}`;
-      html += `<button data-action="_aioGlossaryCat" data-arg="${esc(c)}" aria-pressed="${c === category}" class="lu-gl-cat">${esc(label)}</button>`;
-    });
     const host = documentRef.getElementById('glossary-cats');
-    if (host) host.innerHTML = html;
+    if (!host) return;
+    const had = host.contains?.(documentRef.activeElement);
+    const kept = [...(host.children || [])];
+    const same = kept.length === cats.length && kept.every((node, at) => node.dataset?.arg === cats[at]);
+    const buttons = same ? kept : cats.map((c) => {
+      const button = documentRef.createElement('button');
+      button.type = 'button';
+      button.className = 'lu-gl-cat';
+      button.setAttribute('data-action', '_aioGlossaryCat');
+      button.setAttribute('data-arg', c);
+      return button;
+    });
+    buttons.forEach((button, at) => {
+      const c = cats[at];
+      const label = `${c === 'all' ? '전체' : c} ${c === 'all' ? all.length : counts[c]}`;
+      if (button.textContent !== label) button.textContent = label;
+      button.setAttribute('aria-pressed', String(c === category));
+    });
+    if (!same) host.replaceChildren(...buttons);
+    if (had && !same) buttons[cats.indexOf(category)]?.focus?.();
   }
 
   function entryHtml(entry, open) {
@@ -128,7 +149,7 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
     if (filtered.length === 0) html += '<div class="lu-gl-empty">검색 결과가 없습니다</div>';
     else filtered.forEach((g, index) => { html += entryHtml(g, Boolean(q) && index === 0); });
     const body = documentRef.getElementById('glossary-body');
-    if (!body) return;
+    if (!body) return filtered.length;
     body.innerHTML = html;
     if (!body._aioSingleOpen) {
       body._aioSingleOpen = true;
@@ -139,6 +160,7 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
         body.querySelectorAll('details.aio-glossary-item[open]').forEach((other) => { if (other !== item) other.open = false; });
       }, true);
     }
+    return filtered.length;
   }
 
   // A screen change closes the glossary with { navigated: true }: the new screen's heading takes focus, not the opener.
@@ -172,10 +194,16 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
     try { (first || documentRef.querySelector('#glossary-modal button'))?.focus(); } catch (_) { /* detached */ }
   }
 
+  // A category that finds nothing for the query falls back to 전체 (renderItems): focus follows the selection there, and
+  // the count of the list now shown is read out once.
   function selectCategory(cat) {
     category = cat;
     renderCats();
-    renderItems(shownQuery);
+    const count = renderItems(shownQuery);
+    const host = documentRef.getElementById('glossary-cats');
+    const chosen = host ? [...host.children].find((node) => node.dataset?.arg === category) : null;
+    if (chosen && host.contains?.(documentRef.activeElement) && documentRef.activeElement !== chosen) chosen.focus?.();
+    root._aioAnnounce?.(glossaryCountText(category, count));
   }
 
   // The Escape key (js/aio-ui.js) closes the glossary first when it is showing.

@@ -26,7 +26,7 @@ import { isPageClose, pendingClose, pendingCloseText } from '../../../domain/mar
 import { repeatsPageClose } from '../../components/section-frame.js';
 import { renderDataState } from '../../components/data-state.js';
 import { SETUP_COLUMN_KEYS, setupColumnContent, renderSetupCards, requestSetupCalendar } from '../../components/setup-board-view.js';
-import { filterRows, passedOnlyApplied, renderFilterChips, renderFunnel, screenBoundsText, screenConditions, screenFieldLabel, screenFieldUnit, screenFieldWord, syncScreenerControlAvailability, syncUniverseScopeControl } from './filters.js';
+import { filterRows, passedOnlyApplied, renderFilterChips, resetAllControl, renderFunnel, screenBoundsText, screenConditions, screenFieldLabel, screenFieldUnit, screenFieldWord, syncScreenerControlAvailability, syncUniverseScopeControl } from './filters.js';
 import { COLUMN_PRESETS, conditionSourceStates, requestConditionSources, sourcedConditionIdsFor, FIELD_BY_COLUMN, SCREENER_COLUMN_REGISTRY, cell, customRead, extensionMultiple, factorScoreColor, liveRow, marketReturnPercentiles, pivotDistancePct, range52Position, returnColor, returnText, rowThemeStages, scopedRows, screenerRuntime, selectedValue, sortRows, text } from './model.js';
 import { SECTOR_RELATIVE_PRICE_FACTORS, entryTiming } from '../../../domain/screener/entry-timing.js';
 import { renderBacktest, renderConditionalEvidence, renderFactorTab, renderStaleNote, renderValidationState } from './validation-tab.js';
@@ -142,7 +142,12 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     identity.append(symbol, name);
     // The rank's reason in one word under the name: which factors carry it (ranked rows only).
     const reason = factorWeights && visibleRank(row) != null ? rankReasonWord(row, factorWeights) : null;
-    if (reason) identity.append(Object.assign(documentRef.createElement('div'), { className: 'scr-sym-reason', textContent: reason }));
+    if (reason) {
+      // The line wraps between its parts, never inside one ("모멘텀(12-1개월)" breaks after its hyphen otherwise).
+      const line = Object.assign(documentRef.createElement('div'), { className: 'scr-sym-reason' });
+      reason.split('·').forEach((part, index) => line.append(Object.assign(documentRef.createElement('span'), { className: 'scr-sym-reason__part', textContent: `${index ? '·' : ''}${part}` })));
+      identity.append(line);
+    }
     return identity;
   }
   if (key === 'sector') {
@@ -411,15 +416,17 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
 
 const MONO_COLUMNS = new Set(['price', 'pctFrom52wHigh', 'rank', 'momentum', 'trend', 'lowvol', 'value', 'quality', 'ret1m', 'ret3m', 'ret6m', 'rsi', 'pctSma50', 'kalman', 'vcpScore', 'mcap', 'fwdPe',
   'ret5d', 'rs6m', 'rs12m', 'rvol20', 'adrPct', 'dollarVolume30d', 'pivotDist', 'pe', 'pb', 'roe', 'margin', 'revGrowth']); // The new fact columns
-function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState, factorWeights } = {}) {
+function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState, factorWeights, sessionMarks } = {}) {
   const tr = documentRef.createElement('tr');
   const symbol = row.sym || row.symbol;
+  // A row that passes now and did not at the previous session viewed here (session-compare.js) carries the word, not a colour.
+  const isNew = !!sessionMarks?.has(symbol);
   tr.className = `aio-hover-row${selectedSymbols?.has(symbol) ? ' is-selected' : ''}`;
   tr.tabIndex = 0;
   tr.dataset.aioScreenerTicker = symbol || '';
   tr.dataset.aioScreenerWhy = row.screenStatus || 'unavailable';
   tr.setAttribute('aria-selected', selectedSymbols?.has(symbol) ? 'true' : 'false');
-  tr.setAttribute('aria-label', `${symbol || '종목'} ${row.screenStatus === 'passed' ? '선정' : row.screenStatus === 'rejected' ? '탈락' : '데이터 부족'} 행, Enter로 순위 근거 보기`);
+  tr.setAttribute('aria-label', `${symbol || '종목'} ${row.screenStatus === 'passed' ? (isNew ? '새로 선정' : '선정') : row.screenStatus === 'rejected' ? '탈락' : '데이터 부족'} 행, Enter로 순위 근거 보기`);
   tr.addEventListener('click', (event) => {
     if (event.target.closest('button, input, a, select')) return;
     onExplain?.(row);
@@ -442,6 +449,7 @@ function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatch
     }
     const content = createColumnContent(documentRef, row, column.key, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, compareSymbols, rankHold, capOrder, quoteRequestState, factorWeights });
     td.appendChild(content && content.nodeType ? content : text(documentRef, content));
+    if (isNew && column.key === 'sym') td.appendChild(Object.assign(documentRef.createElement('span'), { className: 'scr-new-mark', textContent: '새로' }));
     const fieldId = FIELD_BY_COLUMN.get(column.key);
     const field = fieldId && row.fieldReadiness?.fields?.[fieldId];
     if (field) {
@@ -589,10 +597,10 @@ function filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sort
 // and watchlist marks, rank hold, live quote fields and (with the Forward PER column) estimate. A re-render that changes
 // nothing then leaves the table alone, so focus, hover and a click in flight are not lost to a rebuilt row.
 const tableRowCache = new WeakMap();
-function tableRowInputs(row, { readLiveData, readWatchlist, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState }, columnsKey) {
+function tableRowInputs(row, { readLiveData, readWatchlist, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState, sessionMarks }, columnsKey) {
   const symbol = row.sym || row.symbol;
   const live = readLiveData?.()?.[row.sym] || {};
-  const inputs = [row, columnsKey, !!selectedSymbols?.has(symbol), !!compareSymbols?.has(row.sym), (readWatchlist?.() || []).includes(row.sym), rankHold ? `hold:${rankHold.reason}` : '',
+  const inputs = [row, columnsKey, !!selectedSymbols?.has(symbol), !!compareSymbols?.has(row.sym), !!sessionMarks?.has(symbol), (readWatchlist?.() || []).includes(row.sym), rankHold ? `hold:${rankHold.reason}` : '',
     live.currency, live.marketCapCurrency, live.price, live.marketCap, live.observedAt, live.ts, live.source, live.revision, capOrder?.get(symbol) ?? null, quoteRequestState?.(symbol) ?? null];
   if (visibleColumns.some((column) => column.key === 'fwdPe')) {
     const estimates = screenerRuntime.consensusRoot?.[CONSENSUS_KEY];
@@ -712,6 +720,14 @@ function renderResultCount(documentRef, { status, conditionPassed, unavailable, 
     held.hidden = !heldText;
   }
 }
+// The table's title line. A text search narrows the table, not the screen: its line says both numbers side by side, so
+// '332종목 통과' in the head and an empty table read as one state (검색 결과 0 · 조건 통과 332).
+export function tableStatusLead({ searchText = '', shown = 0, conditionPassed = 0, passedOnly = true, rankHeld = null } = {}) {
+  if (rankHeld) return rankHeld;
+  if (String(searchText).trim()) return `검색 결과 ${shown} · 조건 통과 ${conditionPassed}`;
+  if (!passedOnly) return `통과 못 한 종목 포함 ${shown}종목 표시`;
+  return shown !== conditionPassed ? `${shown}종목 표시` : '';
+}
 function renderTableStatus(documentRef, { status, scopeRows, filtered, conditionPassed, definition, sortState, passedOnly, rankHeld = null, readLiveData, onExplain }) {
   const host = documentRef.getElementById('scr-table-status');
   if (!host) return;
@@ -719,9 +735,7 @@ function renderTableStatus(documentRef, { status, scopeRows, filtered, condition
   host.hidden = false;
   // The count of passing stocks sits in the conditions block; this line says what the table shows of them and its order.
   const shown = filtered.length;
-  const lead = rankHeld ? rankHeld
-    : !passedOnly ? `통과 못 한 종목 포함 ${shown}종목 표시`
-      : shown !== conditionPassed ? `${shown}종목 표시` : '';
+  const lead = tableStatusLead({ searchText: selectedValue(documentRef, 'scr-text-search'), shown, conditionPassed, passedOnly, rankHeld });
   let textNode = host.querySelector('.scr-table-status-text');
   if (!textNode) {
     textNode = documentRef.createElement('span');
@@ -828,7 +842,7 @@ function renderTableStatus(documentRef, { status, scopeRows, filtered, condition
   note.replaceChildren(documentRef.createTextNode(`이 시장 시총 상위 ${DROPPED_CAP_POOL}개 중 지금 조건 화면을 통과하지 못한 종목입니다. `), showAll);
 }
 
-export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null, themeScope = null, onOpenTicker = null }) {
+export function render({ documentRef, root = globalThis, store, readLiveData, readWatchlist, readAliases, sortState, visibleLimit, onWatchlistToggle, onExplain, onCompare, onVisibleSymbols, quoteRequestState, selectedSymbols, compareSymbols, columnPreset = 'discovery', customColumns = [], rowsOverride = null, workbenchResult = null, previewResult = null, onDataChange = null, onRetry = null, themeScope = null, onOpenTicker = null, sessionMarks = null, sessionFocus = null }) {
   const rawState = selectScreenerState(store?.getState?.() || {});
   const listingMarket = selectedValue(documentRef, 'scr-listing-market') || 'US';
   const currentState = { ...rawState, metadata: { ...rawState?.metadata, populationRanking: rawState?.metadata?.ranking || null, ranking: marketRankingMetadata(rawState?.metadata, listingMarket) } };
@@ -844,7 +858,9 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   screenerRuntime.currentRsPercentiles = marketReturnPercentiles(rows);
   screenerRuntime.themeStageRoot = root;
   screenerRuntime.themeStageRows = currentState.rows || rows;
-  const filtered = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope });
+  const scoped = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope });
+  // 새로 통과 pressed on the session line: the table keeps only those rows until it is pressed again.
+  const filtered = sessionFocus ? scoped.filter((row) => sessionFocus.has(row.sym || row.symbol)) : scoped;
   const chosenDefinition = workbenchResult?.definition || preview?.definition || state?.screenDefinition;
   const presetOrder = documentRef.getElementById('scr-order')?.querySelector('option[value="screenRank"]');
   if (presetOrder && chosenDefinition?.ranking) {
@@ -908,9 +924,9 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     onVisibleSymbols?.(visible.map((row) => row.sym || row.symbol).filter(Boolean),
       visible.filter((row) => finite(liveRow(row, readLiveData).price) == null).map((row) => row.sym || row.symbol).filter(Boolean));
     if (!visible.length) {
-      body.replaceChildren();
       tableRowCache.delete(body);
       const empty = documentRef.createElement('tr');
+      empty.dataset.scrEmpty = '1';
       // LC-73: 필터 0건의 "거절"과 "데이터 미상으로 판정 보류"를 분리해 말한다 — 시총 필터가
       // 걸려 있는데 시총이 없는 행을 조용히 제외하면 0건이 '조건 미달 0건'으로만 읽힌다.
       const capFilter = selectedValue(documentRef, 'scr-cap');
@@ -942,7 +958,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
       const searchRaw = selectedValue(documentRef, 'scr-text-search').trim();
       const searchText = searchRaw.length > 40 ? `${searchRaw.slice(0, 40)}…` : searchRaw; // first-users run 4 (breaker #16): a 5,000-char query ran off-screen
       const scopedMessage = state?.status !== 'unavailable' && !(capFilter && capHeld > 0) && searchText
-        ? `'${searchText}' — 지금 시장·섹터·조건 안에서는 찾지 못했습니다. 전체에서 찾으려면 조건을 지웁니다.`
+        ? `'${searchText}' — 지금 시장·섹터·조건 안에서는 찾지 못했습니다.`
         : emptyMessage;
       // The cell holds the shared data state — a skeleton while the rows or the factor file are on the way,
       // one line plus 다시 시도 when the read failed, one line plus the ways out when the conditions leave nothing.
@@ -967,20 +983,26 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
           if (arg) button.dataset.aioScreenerArg = arg;
           return button;
         };
-        if (searchText) actions.appendChild(action('검색어 지우기', 'clear-filter', 'scr-text-search'));
+        // The nearest way out undoes the search alone (market, sector, order and the screen stay).
+        if (searchText) actions.appendChild(action('검색어만 지우기', 'clear-filter', 'scr-text-search'));
         // run-5 (breaker #1): 'RSI 30 이하' matched 68 stocks, the table showed 0 inside 실행 통과만, and the only way out
         // ('모두 지우기') also deleted the condition. The narrower scope is offered first and keeps the condition.
         if (passedOnlyApplied(documentRef)) actions.appendChild(action("'조건 통과만' 끄고 전체에서 찾기", 'clear-filter', 'scr-passed-only'));
-        actions.appendChild(action('조건 모두 지우기', 'reset-all-filters'));
+        // The full reset first lists what it will change (filters.js resetAllControl).
+        actions.appendChild(resetAllControl(documentRef, 'table', themeScope));
         empty.firstChild.appendChild(actions);
       }
-      body.appendChild(empty);
+      // An unchanged empty state keeps its node: the search field's change event on blur re-renders as a button is
+      // pressed, and a rebuilt row lost that click (the press and the release landed on different nodes).
+      const current = body.children.length === 1 ? body.firstElementChild : null;
+      if (!(current?.dataset?.scrEmpty === '1' && current.outerHTML === empty.outerHTML)) body.replaceChildren(empty);
     } else {
+      if (screenerRuntime.resetPreview === 'table') screenerRuntime.resetPreview = null; // the list belonged to the empty table
       // Under another sort (a preset sorts by 조건 순위) a market-cap number in the first column read as the
       // rank, so "#" is the row's place in the order the table is sorted by; under the default 시총 sort that is the cap order.
       const capOrder = !visibleColumns.some((column) => column.key === 'capOrder') ? null
         : sortState.column === 'mcap' ? capOrderMap(filtered, readLiveData) : new Map(filtered.map((row, index) => [row.sym || row.symbol, index + 1]));
-      const nodes = tableRowNodes(documentRef, body, visible, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, capOrder, quoteRequestState, factorWeights: currentState.metadata.ranking.appliedFactorWeights || null, rankHold: currentState.metadata.ranking.available === false ? { reason: currentState.metadata.ranking.rankingUnavailableReason } : root._aioRankingHold || null });
+      const nodes = tableRowNodes(documentRef, body, visible, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, capOrder, quoteRequestState, sessionMarks, factorWeights: currentState.metadata.ranking.appliedFactorWeights || null, rankHold: currentState.metadata.ranking.available === false ? { reason: currentState.metadata.ranking.rankingUnavailableReason } : root._aioRankingHold || null });
       const children = body.children;
       if (children.length !== nodes.length || nodes.some((node, index) => children[index] !== node)) body.replaceChildren(...nodes);
       shareCloseDay(documentRef, table, body);

@@ -42,7 +42,8 @@ import {
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
 import { fomcStatementUrl } from '../src/domain/briefing/schedule.js';
-import { isBareAmount } from '../src/domain/briefing/quote-scale.js';
+import { scaleUnproven } from '../src/domain/briefing/brief-figures.js';
+import { captionScaledValue, quoteTable } from '../src/domain/briefing/quote-scale.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public-data/event-briefs.json');
@@ -62,10 +63,52 @@ const MAX_SEARCH_ATTEMPTS = CALL_SEARCH_MAX_ATTEMPTS; // shared with the screen,
 // lookback, with rows dropped for a figure or its scale, is summarised once more (one call without search, about $0.003).
 // 3 (v61.00): a table value is restated at its caption's scale (quote-scale.js captionScaledValue); a brief showing a
 // bare table amount is summarised once more.
-const VERIFIER_VERSION = 3;
-const needsReverify = (brief) => brief?.kind === 'earnings' && !brief.source?.rcpNo && (brief.verifier || 1) < VERIFIER_VERSION
+// `verifier` is the last version that succeeded; a failed try is `reverify: { version, failedAt, reason, sha256 }` and
+// leaves `verifier` where it was, so the brief stays queued. The paid call is not repeated for the same version and the
+// same exhibit (sha256); a later version or a changed exhibit tries again. An exhibit that could not be read records no
+// sha256, so the next run reads it again (free) before deciding.
+export const VERIFIER_VERSION = 3;
+export const needsReverify = (brief) => brief?.kind === 'earnings' && !brief.source?.rcpNo && (brief.verifier || 1) < VERIFIER_VERSION
   && ((brief.dropped || []).some((drop) => drop.reason === 'number-not-in-source' || drop.reason === 'unit-not-in-quote')
-    || (brief.figures || []).some((figure) => isBareAmount(figure?.value)));
+    || ['figures', 'details'].some((key) => (brief[key] || []).some(scaleUnproven)));
+export const reverifyTried = (brief, sha) => !!sha && (brief?.reverify?.version || 0) >= VERIFIER_VERSION && brief.reverify.sha256 === sha;
+const failedReverify = (prior, { nowIso, reason, sha = null, ai = prior.ai }) => ({ ...prior, ai, reverify: { version: VERIFIER_VERSION, failedAt: nowIso, reason: reason || 'unknown', sha256: sha } });
+// Scale recovery: a stored row whose value is a table cell without its caption ("$170,054" from a table in thousands)
+// takes its scale from the brief's own exhibit, read again. The scale is a fact of the filing, so this is no model
+// call and no cost: the quoted row is found verbatim and the caption reading of the summary check (captionScaledValue,
+// quoteTable) is applied. It does not raise `verifier` (the content was not re-checked); the try is
+// `rescale: { version, at, basis, sha256, rows, missing, noScale, reason? }` (basis = the summarised exhibit's hash).
+// A brief whose exhibit was read at this version for the same summary is not fetched again; a fetch that failed, a
+// later version or a re-summarised brief (new source.sha256) tries again. Oldest first, a few per run.
+export const RESCALE_VERSION = 1;
+export const RESCALE_PER_RUN = 6;
+const ROW_KEYS = ['figures', 'details', 'guidance'];
+export const rescaleDue = (brief) => brief?.kind === 'earnings' && !!brief.source?.accession && !brief.source?.rcpNo
+  && ROW_KEYS.some((key) => (brief[key] || []).some(scaleUnproven))
+  && !((brief.rescale?.version || 0) >= RESCALE_VERSION && !!brief.rescale.sha256 && brief.rescale.basis === (brief.source.sha256 || null));
+
+/** The brief's unproven rows read against its exhibit text: { brief, rows, missing, noScale }. */
+export function rescaleRows(brief, exhibitText) {
+  const cased = normalizeSourceText(exhibitText);
+  const lower = cased.toLowerCase();
+  const count = { rows: 0, missing: 0, noScale: 0 };
+  const next = {};
+  for (const key of ROW_KEYS) {
+    if (!Array.isArray(brief?.[key])) continue;
+    next[key] = brief[key].map((row) => {
+      if (!scaleUnproven(row)) return row;
+      const quote = normalizeSourceText(row.quote || '');
+      if (!quote || !lower.includes(quote.toLowerCase())) { count.missing += 1; return row; }
+      const value = captionScaledValue(row.value, quote, cased);
+      if (!value) { count.noScale += 1; return row; }
+      const table = quoteTable(value, quote, cased);
+      count.rows += 1;
+      return { ...row, value, ...(table ? { table } : {}) };
+    });
+  }
+  return { ...count, brief: count.rows ? { ...brief, ...next } : brief };
+}
+
 // v60.85: a call not found is searched again (searchRetryDue's gaps) only while it is this recent.
 const CALL_SEARCH_WINDOW_MS = 36 * 3600000;
 const FED = 'https://www.federalreserve.gov';
@@ -477,6 +520,20 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
     briefs.set(id, brief);
   }
 
+  // Scale recovery (RESCALE_VERSION above): any age, oldest first, RESCALE_PER_RUN exhibits a run through the same paced
+  // SEC client; no model call. It runs before the paid re-verification below, so a row the filing scales is not paid for.
+  const rescaleQueue = sources.secReason ? [] : [...briefs.values()].filter(rescaleDue)
+    .sort((a, b) => (Date.parse(a.publishedAt) || 0) - (Date.parse(b.publishedAt) || 0)).slice(0, RESCALE_PER_RUN);
+  for (const stored of rescaleQueue) {
+    const attempt = { version: RESCALE_VERSION, at: nowIso, basis: stored.source.sha256 || null };
+    const cik = String(stored.source.url || '').match(/\/edgar\/data\/(\d+)\//)?.[1] || null;
+    let exhibit = null;
+    try { exhibit = cik ? await sources.secExhibit(cik, stored.source.accession) : null; } catch (error) { errors.push(`rescale ${stored.symbol}: ${String(error.message || error).slice(0, 120)}`); }
+    if (!exhibit?.text) { briefs.set(stored.id, { ...stored, rescale: { ...attempt, sha256: null, rows: 0, missing: 0, noScale: 0, reason: cik ? 'exhibit-unavailable' : 'no-cik' } }); continue; }
+    const read = rescaleRows(stored, exhibit.text);
+    const left = read.missing + read.noScale;
+    briefs.set(stored.id, { ...read.brief, rescale: { ...attempt, sha256: sha256(exhibit.text), rows: read.rows, missing: read.missing, noScale: read.noScale, ...(left ? { reason: 'rows-left' } : {}) } });
+  }
   // US movers on EDGAR
   // A story name is looked up on EDGAR only when the earnings calendar has its report in the window (or its brief is
   // still pending), so ~90 extra names do not each cost a submissions request every 20 minutes. A name stays watched for
@@ -514,31 +571,37 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
         const prior = brief && brief.status !== 'pending' && needsReverify(brief) ? brief : null;
         if (!brief || brief.status === 'pending' || prior) {
           const exhibit = await sources.secExhibit(cik, filing.accession);
-          if (!exhibit?.text || (filing.form === '6-K' && !looksLikeQuarterlyResults(exhibit.text))) {
-            if (prior) briefs.set(id, { ...prior, verifier: VERIFIER_VERSION }); else skipped.add(filing.accession);
-            continue;
+          const readable = !!exhibit?.text && !(filing.form === '6-K' && !looksLikeQuarterlyResults(exhibit.text));
+          if (!readable && !prior) { skipped.add(filing.accession); continue; }
+          const exhibitSha = exhibit?.text ? sha256(exhibit.text) : null;
+          // A re-verification that cannot run, or already ran at this version on this same exhibit, keeps the stored brief
+          // and its verifier (still queued, no second paid call); the call-point step below still runs.
+          if (!readable) brief = failedReverify(prior, { nowIso, reason: exhibit?.text ? 'not-results' : 'exhibit-unavailable', sha: exhibitSha });
+          else if (prior && reverifyTried(prior, exhibitSha)) brief = prior;
+          else {
+            const estimate = earningsRows.find((row) => row?.symbol === mover.sym && Math.abs(Date.parse(row.date) - Date.parse(filing.filingDate)) <= 3 * DAY) || null;
+            const result = await runAi(earningsReleaseBody(mover, { kind: `SEC ${filing.form} ${exhibit.type}`, text: exhibit.text }), `earnings-${mover.sym}`);
+            const sourceText = capSourceText(exhibit.text);
+            const base = { id, kind: 'earnings', symbol: mover.sym, nameKo: mover.nameKo, tier: mover.tier, ...(mover.extended ? { scope: 'release', layer: mover.layer } : {}), eventDate: filing.filingDate, publishedAt: filing.acceptedAt || `${filing.filingDate}T00:00:00Z`,
+              // v59.45 (P21-TIME-01): without EDGAR's acceptance time only the filed date is known (not "00:00 UTC").
+              ...(filing.acceptedAt ? {} : { publishedDateOnly: true }),
+              source: { kind: 'T1_OFFICIAL', title: `SEC ${filing.form} ${exhibit.type}`, url: exhibit.url, accession: filing.accession, fetchedAt: nowIso, sha256: exhibitSha },
+              ai: [...(brief?.ai || []), ...(result.usage ? [aiLedger(`earnings-${mover.sym}`, result.usage)] : [])] };
+            if (!result.json && !prior) { briefs.set(id, { ...base, status: 'pending', aiReason: result.reason }); continue; }
+            if (!result.json) brief = failedReverify(prior, { nowIso, reason: result.reason, sha: exhibitSha, ai: base.ai });
+            else {
+              // v59.59 (CCJ): a foreign issuer's home-currency release is not compared with the USD consensus.
+              const reportingCurrency = statedReportingCurrency(exhibit.text);
+              const comparable = consensusComparable({ form: filing.form, currency: reportingCurrency });
+              // The estimate's pre-report mark is a sighting at or before the filing's acceptance (preReportSeenAt).
+              const sections = assembleEarningsSections(result.json, sourceText, estimate && comparable ? { ...estimate, source: earningsSource, estimateLastSeenAt: preReportSeenAt(estimate, base.publishedAt) } : null);
+              brief = { ...base, status: 'partial', basis: 'primary-source', headline: briefHeadline(result.json.headline, { nameKo: mover.nameKo, figures: sections.figures, sourceNumbers: sourceNumberSet(sourceText) }),
+                figures: sections.figures, details: sections.segments, detailTitle: '사업부문', guidance: sections.guidance, watch: sections.watch, dropped: sections.dropped,
+                checkText: sourceText, verifier: VERIFIER_VERSION, ...(reportingCurrency ? { reportingCurrency } : {}), ...(estimate && !comparable ? { consensusSkipped: 'currency-not-usd' } : {}) };
+              // A re-verified brief keeps what later runs gathered (price, reasons, call points) and its status; the attempt record goes.
+              if (prior) brief = { ...brief, status: prior.status, ...Object.fromEntries(['reaction', 'reasons', 'reactionReason', 'callPoints', 'firstSeenAt'].filter((key) => prior[key] !== undefined).map((key) => [key, prior[key]])) };
+            }
           }
-          const estimate = earningsRows.find((row) => row?.symbol === mover.sym && Math.abs(Date.parse(row.date) - Date.parse(filing.filingDate)) <= 3 * DAY) || null;
-          const result = await runAi(earningsReleaseBody(mover, { kind: `SEC ${filing.form} ${exhibit.type}`, text: exhibit.text }), `earnings-${mover.sym}`);
-          const sourceText = capSourceText(exhibit.text);
-          const base = { id, kind: 'earnings', symbol: mover.sym, nameKo: mover.nameKo, tier: mover.tier, ...(mover.extended ? { scope: 'release', layer: mover.layer } : {}), eventDate: filing.filingDate, publishedAt: filing.acceptedAt || `${filing.filingDate}T00:00:00Z`,
-            // v59.45 (P21-TIME-01): without EDGAR's acceptance time only the filed date is known (not "00:00 UTC").
-            ...(filing.acceptedAt ? {} : { publishedDateOnly: true }),
-            source: { kind: 'T1_OFFICIAL', title: `SEC ${filing.form} ${exhibit.type}`, url: exhibit.url, accession: filing.accession, fetchedAt: nowIso, sha256: sha256(exhibit.text) },
-            ai: [...(brief?.ai || []), ...(result.usage ? [aiLedger(`earnings-${mover.sym}`, result.usage)] : [])] };
-          // A failed re-verification keeps the stored brief (stamped, so it is not paid for again).
-          if (!result.json && prior) { briefs.set(id, { ...prior, verifier: VERIFIER_VERSION, ai: base.ai }); continue; }
-          if (!result.json) { briefs.set(id, { ...base, status: 'pending', aiReason: result.reason }); continue; }
-          // v59.59 (CCJ): a foreign issuer's home-currency release is not compared with the USD consensus.
-          const reportingCurrency = statedReportingCurrency(exhibit.text);
-          const comparable = consensusComparable({ form: filing.form, currency: reportingCurrency });
-          // The estimate's pre-report mark is a sighting at or before the filing's acceptance (preReportSeenAt).
-          const sections = assembleEarningsSections(result.json, sourceText, estimate && comparable ? { ...estimate, source: earningsSource, estimateLastSeenAt: preReportSeenAt(estimate, base.publishedAt) } : null);
-          brief = { ...base, status: 'partial', basis: 'primary-source', headline: briefHeadline(result.json.headline, { nameKo: mover.nameKo, figures: sections.figures, sourceNumbers: sourceNumberSet(sourceText) }),
-            figures: sections.figures, details: sections.segments, detailTitle: '사업부문', guidance: sections.guidance, watch: sections.watch, dropped: sections.dropped,
-            checkText: sourceText, verifier: VERIFIER_VERSION, ...(reportingCurrency ? { reportingCurrency } : {}), ...(estimate && !comparable ? { consensusSkipped: 'currency-not-usd' } : {}) };
-          // A re-verified brief keeps what later runs gathered (price, reasons, call points) and its status.
-          if (prior) brief = { ...brief, status: prior.status, ...Object.fromEntries(['reaction', 'reasons', 'reactionReason', 'callPoints', 'firstSeenAt'].filter((key) => prior[key] !== undefined).map((key) => [key, prior[key]])) };
         }
         // A story name's release is summarised without a call search (tier 2, owner 2026-10-29).
         if (mover.extended) brief = brief.status === 'pending' ? brief : { ...brief, status: 'complete' };
@@ -547,6 +610,7 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
       }
     } catch (error) { errors.push(`sec ${mover.sym}: ${String(error.message || error).slice(0, 120)}`); status.sec = 'partial-error'; }
   }
+
 
   // Korean movers on DART (public viewer, no key)
   status.dart = 'ok';
@@ -740,6 +804,13 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
   const month = nowIso.slice(0, 7);
   pruneBriefsToBudget(kept, { nowMs, month });
   const monthEntries = kept.flatMap((brief) => brief.ai || []).filter((entry) => entry.at ? entry.at.startsWith(month) : true);
+  // A rejected request body is refused on every run until the code changes, so a run that asked nothing keeps the
+  // standing reason. "idle" on the runs between flipped the file each time: three commits an hour on 2026-12-11/12, each
+  // landing inside the hour's Pages release and leaving it stale.
+  if (status.ai === 'idle' && /^provider-http-400-invalid-request/.test(String(previous?.status?.ai || ''))) {
+    status.ai = previous.status.ai;
+    aiReason = previous.aiReason ?? previous.status.ai;
+  }
   return {
     schemaVersion: EVENT_BRIEFS_SCHEMA,
     generatedAt: nowIso,

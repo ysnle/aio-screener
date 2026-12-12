@@ -7,21 +7,16 @@
 import { loadJsonArtifact, loadKeyed, stableFetcher } from './artifact-cache.js';
 import { artifactUrl } from './artifact-registry.js';
 import { escapeRegExp } from '../domain/shared/regexp.js';
+import { usListingSymbol } from '../domain/instruments/ticker-symbol.js';
+
+export { usListingSymbol };
 
 export const US_LISTINGS_URL = artifactUrl('us-listings.json');
 export const US_LISTINGS_SCHEMA = 'us-listings.v1';
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const RETRY_AFTER_FAILURE_MS = 10 * 1000;
-const CLASS_SHARE_RE = /^([A-Z]{1,5})[./]([A-Z])$/;
 const LISTABLE_RE = /^[A-Z]{1,5}(?:-[A-Z])?$/;
-
-/** Upper-cased symbol in listing form; only the class-share separator changes. */
-export function usListingSymbol(raw) {
-  const text = String(raw == null ? '' : raw).trim().toUpperCase();
-  const share = text.match(CLASS_SHARE_RE);
-  return share ? `${share[1]}-${share[2]}` : text;
-}
 
 const indexes = new WeakMap();
 /** Columnar payload -> { asOf, exchanges, bySymbol } or null when the payload is not a us-listings.v1 artifact. */

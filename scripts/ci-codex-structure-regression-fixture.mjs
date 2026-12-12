@@ -549,6 +549,24 @@ console.log('codex-structure-regression-fixture: OK');
   assert.equal(converge('action_required').status, 1, 'P2052 an earlier data revision whose CI needs approval fails the awaiting cycle');
   assert.equal(converge('cancelled').status, 0, 'P2052 a cancelled earlier run stays green');
 }
+// A commit from another producer while the awaited revision's CI ran: the driver hands Pages the newest attested head,
+// not the revision Pages would refuse as stale. A head whose CI has not attested leaves the awaited revision.
+{
+  const stub = `data:text/javascript,${encodeURIComponent(`globalThis.fetch = async (url) => { const u = new URL(url); const json = (b) => new Response(JSON.stringify(b), { status: 200 });
+    const done = (id, sha) => ({ id, head_sha: sha, status: 'completed', conclusion: 'success' });
+    if (u.pathname.endsWith('/commits/main')) return json({ sha: process.env.HEAD });
+    if (u.pathname.endsWith('/actions/workflows/ci.yml/runs')) { const sha = u.searchParams.get('head_sha'); return json({ workflow_runs: sha === 'new' ? [done(50, 'new')] : sha === 'newer' && process.env.NEWER === 'attested' ? [done(60, 'newer')] : sha === 'newer' ? [{ id: 60, head_sha: 'newer', status: 'in_progress' }] : [] }); }
+    if (u.pathname.endsWith('/artifacts')) return json({ artifacts: [{ name: 'aio-release-attestation', expired: false }] });
+    return new Response('', { status: 404 }); };`)}`;
+  const follow = (head, newer) => JSON.parse(spawnSync(process.execPath, ['--import', stub, 'scripts/ensure-live-convergence.mjs', '--await-sha', 'new', '--timeout-min', '0.005', '--poll-ms', '5', '--dry-run', '--json'],
+    { env: { PATH: process.env.PATH, GH_TOKEN: 'fixture', GITHUB_REPOSITORY: 'fixture/repo', HEAD: head, NEWER: newer }, encoding: 'utf8', timeout: 30000 }).stdout);
+  const moved = follow('newer', 'attested');
+  assert.deepEqual([moved.targetSha, moved.ciRunId, moved.actions[0]?.inputs?.expected_sha], ['newer', 60, 'newer'], 'v61.04 a head that moved while CI ran is the revision handed to Pages');
+  const still = follow('new', 'attested');
+  assert.deepEqual([still.targetSha, still.ciRunId], ['new', 50], 'v61.04 an unmoved head hands over the awaited revision');
+  const pending = follow('newer', 'running');
+  assert.deepEqual([pending.targetSha, pending.ciRunId], ['new', 50], 'v61.04 a moved head without an attested run leaves the awaited revision');
+}
 }, 'code'],
 ['shipped-reading', async () => {
   const { stripEvidenceIds: strip } = await import('../src/domain/briefing/evidence-text.js');

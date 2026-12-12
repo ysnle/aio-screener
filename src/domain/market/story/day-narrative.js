@@ -5,9 +5,12 @@
 // clauses (SCREEN_CLAUSES) plus the bridges that name it, so one sentence is not repeated on six screens. A clause whose
 // inputs are missing is NOTHING; figures stay on the visuals (no clause carries a number beyond a date).
 import { say, NOTHING } from '../../shared/claim.js';
+import { RULES } from '../../rules/thresholds.js';
 import { withSubjectParticle, withTopicParticle } from '../../content/korean-particle.js';
 import { sectorLabel } from '../../screener/sector-label.js';
+import { groupSubjectName } from '../../themes/group-name.js';
 import { whyRows } from '../day/why-rows.js';
+import { groupIndexShare, shareSources } from '../day/group-share.js';
 import { CAUSE_TOPICS, causeOf } from '../day/cause-topics.js';
 import { moveVerb } from '../session/move-size.js';
 import { bridgesOf } from './bridges.js';
@@ -38,31 +41,40 @@ export const SCREEN_CLAUSES = Object.freeze({
 
 const WHY_MAX = 3;
 
-// A row's reason in a few words, from the one reason owner (why-rows.js `reason`, move-reason.js): a reported cause (its
-// own, or its group's: 12/4 NVDA −7.8% under the AI chips' "오픈AI 매출 부진" report, not a same-day Amazon deal), a report
-// row's guidance word or 실적, else its fitting event's label. A move with no reason ("뚜렷한 개별 소식 없이") has none here.
+// A row's reason in a few words, as the row itself prints it (why-rows.js `reason`, move-reason.js): a report row's guidance
+// word or 실적; a group move's cause ("오픈AI 매출 부진 보도"), else the member's own fitting event it was said under (12/11
+// 엔비디아 "계약·제휴 소식에 반도체 동반 상승" counts 계약·제휴); a reported cause of the company's own; a fitting event's
+// label. A move with no reason ("뚜렷한 개별 소식 없이") or a bare "보도" with no subject has none here.
 function reasonOf(row) {
   const reason = row.reason || {};
   if (reason.kind === 'report') return reason.cause?.topic?.startsWith('guidance') ? reason.cause.word : row.results ? '실적' : '';
   if (reason.cause?.word) return `${reason.cause.word} 보도`;
+  if (reason.kind === 'group') return String(reason.items?.[0]?.label || '').split(',')[0].trim();
+  if (reason.kind === 'own') { const word = String(reason.word || '').trim(); return word && word !== '보도' ? word : ''; }
   if (reason.kind === 'event') return String(reason.word || '').split(',')[0].trim();
   return '';
 }
 
-// The rows grouped by their reason, the group of the largest summed materiality first (12/4: NVDA, AVGO, AMD, MU under one
-// report outweigh bitcoin and ether under another) — the day's top cause is the one most of its large moves share.
+// A cause is named only when one of its rows is itself a large move (RULES.largeMove.attributionUsPct): 12/11 "큰 움직임
+// 뒤에는 마이크로소프트 입장 발표가 있었습니다" named a -0.4% row's event while 브로드컴 +8.7% led.
+const LARGE_ROW_PCT = RULES.largeMove.attributionUsPct;
+const largeRow = (row) => Number.isFinite(row.change) && Math.abs(row.change) >= LARGE_ROW_PCT;
+// The rows grouped by their reason, the group of the largest summed materiality of its large rows first (12/4: NVDA, AVGO,
+// AMD, MU under one report outweigh bitcoin and ether under another; weighing by |move| as well put bitcoin's two 24-hour
+// moves first). A small row adds no weight, and a group without a large row is left out: it explains no big move.
 function causeClusters(rows) {
   const clusters = new Map();
   rows.forEach((row, order) => {
     const reason = reasonOf(row);
     if (!reason) return;
     const key = reason === '실적' ? 'report' : reason;
-    if (!clusters.has(key)) clusters.set(key, { reason, labels: [], weight: 0, order });
+    if (!clusters.has(key)) clusters.set(key, { reason, labels: [], weight: 0, order, large: false });
     const cluster = clusters.get(key);
     cluster.labels.push(row.label);
-    cluster.weight += Number(row.materiality) || 0;
+    cluster.weight += largeRow(row) ? Number(row.materiality) || 0 : 0;
+    cluster.large = cluster.large || largeRow(row);
   });
-  return [...clusters.values()].sort((a, b) => b.weight - a.weight || a.order - b.order);
+  return [...clusters.values()].filter((cluster) => cluster.large).sort((a, b) => b.weight - a.weight || a.order - b.order);
 }
 const namesOf = (labels) => (labels.length > 2 ? `${labels.slice(0, 2).join('·')} 등` : labels.join('·'));
 
@@ -70,7 +82,7 @@ const namesOf = (labels) => (labels.length > 2 ? `${labels.slice(0, 2).join('·'
  * why: the session's causes, the top cause first, no figures — each cause with the names it moved ("엔비디아·브로드컴 등
  * 오픈AI 매출 부진 보도"), the reports as one part ("몽고DB·C3AI 실적"), at most WHY_MAX parts.
  */
-function whySaid(rows) {
+export function whySaid(rows) {
   const parts = causeClusters(rows).slice(0, WHY_MAX).map((cluster) => `${namesOf(cluster.labels)} ${cluster.reason}`);
   if (!parts.length) return NOTHING;
   return say(`큰 움직임 뒤에는 ${withSubjectParticle(parts.join(', '))} 있었습니다.`);
@@ -83,48 +95,97 @@ function whySaid(rows) {
 export function kindsSaid(rows) {
   const clusters = causeClusters(rows);
   // A kind another kind already ends with is the same kind named twice ("앤트로픽 자금 조달·실적·자금 조달", 12/8).
-  const named = [...new Set(clusters.map((cluster) => cluster.reason.split('·')[0].trim()).filter(Boolean))];
+  // The kind is named whole ("계약·제휴", never its first half) and deduped on that whole label.
+  const named = [...new Set(clusters.map((cluster) => cluster.reason.trim()).filter(Boolean))];
   const kinds = named.filter((kind) => !named.some((other) => other !== kind && other.endsWith(` ${kind}`))).slice(0, WHY_MAX);
   if (!kinds.length) return NOTHING;
   // The sentence heads the rows under it: when most of them carry no reason ("뚜렷한 개별 소식 없이"), the kinds explain
   // only some of the moves (12/6: "전망 상향·실적이 그날 큰 움직임의 이유였습니다" over four rows, three without a reason).
-  const explained = clusters.reduce((sum, cluster) => sum + cluster.labels.length, 0);
+  const explained = rows.filter((row) => reasonOf(row)).length;
   // A kind that is itself two reasons joined ("AI 자금 조달 우려와 금리 인상 우려 보도") beside bare kinds reads as one
   // phrase under a dot ("…우려 보도·제품·실적이", 12/10): the list is then set off with commas, the order kept.
-  const joined = kinds.join(kinds.some((kind) => /[와과] /.test(kind)) ? ', ' : '·');
+  // A kind with its own dot ("계약·제휴") is set off the same way.
+  const joined = kinds.join(kinds.some((kind) => /[와과] |·/.test(kind)) ? ', ' : '·');
   return explained * 2 < rows.length
     ? say(`${withTopicParticle(joined)} 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.`)
     : say(`${withSubjectParticle(joined)} 그날 큰 움직임의 이유였습니다.`);
 }
 
-// The day's head: what happened, in the ledger's own size words (move-size.js moveVerb on the facts' materiality rank) —
-// the groups that led the move and the S&P 500 beside them ("AI 인프라·반도체가 급락하며 S&P 500도 내린 날입니다."). The
-// groups are the lead-ranked themes; when the index carries a cause, the themes that share it, the cause's own groups
-// first. No lead theme: no head (the session's shape stands). HEAD_MAX characters at most (content/head-sentence.js).
+// The day's head: what happened — the groups that moved the index and the S&P 500 beside them ("반도체가 오르며 S&P 500은
+// 올랐지만 내린 종목이 더 많았던 날입니다."). A day with a lead-ranked theme has a head; its subject is the theme
+// groups that pulled the index most: the group's move times its share of the S&P 500 (group-share.js: the producer's
+// `indexWeight`, else the members' published weights or market cap the reader holds), at least HEAD_MIN_INDEX_WEIGHT %
+// of the index unless no group is that large. 12/11 the nine-stock crypto theme (-6.48%) headed the day the 50
+// semiconductors (+2.58%, SOX +4.2%) lifted the S&P 500 and the Nasdaq 100. With no share at all, member counts weigh
+// (HEAD_MIN_MEMBERS) and a group that went against the S&P 500 cannot head: a 28-stock energy fall is not an up day's
+// subject. When the index cause is shared, the themes that share it first. When the S&P 500 went the group's way and
+// breadth (members up, equal weight) or the Russell 2000 went the other, the head says so in plain words.
+// 급등/급락 only for a lead-ranked move past the large-move rule (a group 3%, the index 1%); otherwise 올랐/내렸.
 const HEAD_MAX = 45;
-const RANK_GRADE = Object.freeze({ lead: 'large', major: 'ordinary', minor: 'ordinary', context: 'small' });
+const HEAD_MIN_INDEX_WEIGHT = 1;
+const HEAD_MIN_MEMBERS = 10;
 const FLAT_PCT = 0.05;
-const groupName = (fact) => String(fact.label || '').split('/')[0].trim();
-export function headOf(day, asOf) {
+const HALF = 0.5;
+const GROUP_LARGE_PCT = RULES.largeMove.priorSession1dPct;
+const INDEX_LARGE_PCT = RULES.largeMove.dailyDiffIndexPct;
+const VERB = Object.freeze({ 급등: ['급등하며', '급등했지만'], 급락: ['급락하며', '급락했지만'], 상승: ['오르며', '올랐지만'], 하락: ['내리며', '내렸지만'] });
+const SPX_SAID = Object.freeze({ 급락: '급락한', 급등: '급등한', 하락: '내린', 상승: '오른' });
+const SPX_PAST = Object.freeze({ 급락: '급락했', 급등: '급등했', 하락: '내렸', 상승: '올랐' });
+const groupName = (fact) => groupSubjectName(fact.label);
+const sizeVerb = (fact, largePct) => moveVerb(fact.change, fact.rank === 'lead' && Math.abs(fact.change) >= largePct ? 'large' : 'ordinary');
+const priceOf = (facts, asset, asOf) => facts.find((fact) => fact?.kind === 'price' && fact.asset === asset && fact.date === asOf && Number.isFinite(fact.change));
+/**
+ * The theme groups of `asOf` ordered by how much of the S&P 500 they moved, largest first (the head's subject order).
+ * `sources`: group-share.js shareSources({ weights, rows }) — what the reader holds when the facts carry no indexWeight.
+ */
+export function headGroups(day, asOf, sources = {}) {
   const facts = Array.isArray(day?.facts) ? day.facts : [];
-  const spx = facts.find((fact) => fact?.kind === 'price' && fact.asset === 'spx' && fact.date === asOf && Number.isFinite(fact.change));
+  const themes = facts.filter((fact) => fact?.kind === 'group-move' && fact.date === asOf && String(fact.group || '').startsWith('theme:') && Number.isFinite(fact.change));
+  const shares = new Map(themes.map((fact) => [fact, groupIndexShare(fact, sources)?.share]));
+  const weighted = themes.some((fact) => Number.isFinite(shares.get(fact)));
+  const share = (fact) => (weighted ? Number(shares.get(fact)) || 0 : (fact.members || []).length);
+  const spx = priceOf(facts, 'spx', asOf);
+  // Counting members measures no share of the index: a group against the index's way is no subject then.
+  const eligible = weighted || !spx || Math.abs(spx.change) < FLAT_PCT ? themes : themes.filter((fact) => Math.sign(fact.change) === Math.sign(spx.change));
+  const large = eligible.filter((fact) => share(fact) >= (weighted ? HEAD_MIN_INDEX_WEIGHT : HEAD_MIN_MEMBERS));
+  const pool = large.length ? large : eligible.filter((fact) => fact.rank === 'lead');
+  return pool.map((fact) => ({ fact, pull: Math.abs(fact.change) * share(fact) })).sort((a, b) => b.pull - a.pull).map((row) => row.fact);
+}
+/** The head; `context`: { weights, rows } for the share (group-share.js) and `advanceRatio` (members up, 0-1). */
+export function headOf(day, asOf, { weights = null, rows = null, advanceRatio = null } = {}) {
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  const spx = priceOf(facts, 'spx', asOf);
   if (!spx) return NOTHING;
+  const lead = facts.some((fact) => fact?.kind === 'group-move' && fact.date === asOf && String(fact.group || '').startsWith('theme:') && fact.rank === 'lead' && Number.isFinite(fact.change));
+  if (!lead) return NOTHING;
   const indexCause = causeOf(day, spx);
-  const lead = facts.filter((fact) => fact?.kind === 'group-move' && fact.date === asOf && String(fact.group || '').startsWith('theme:') && fact.rank === 'lead' && Number.isFinite(fact.change));
-  const shared = indexCause ? lead.filter((fact) => causeOf(day, fact)?.topic === indexCause.topic) : [];
+  const ordered = headGroups(day, asOf, shareSources({ weights, rows }));
+  const shared = indexCause ? ordered.filter((fact) => causeOf(day, fact)?.topic === indexCause.topic) : [];
   const own = (fact) => (indexCause?.groups || []).includes(fact.group) ? 1 : 0;
-  const pick = (shared.length ? shared : lead).sort((a, b) => own(b) - own(a) || (b.materiality || 0) - (a.materiality || 0)).slice(0, 2);
+  const pick = (shared.length ? shared : ordered).map((fact, order) => ({ fact, order })).sort((a, b) => own(b.fact) - own(a.fact) || a.order - b.order).map((row) => row.fact).slice(0, 2);
   if (!pick.length) return NOTHING;
   const side = Math.sign(pick[0].change);
   const groups = pick.filter((fact) => Math.sign(fact.change) === side);
-  const verb = moveVerb(groups[0].change, 'large');
+  const [withVerb, butVerb] = VERB[sizeVerb(groups[0], GROUP_LARGE_PCT)];
   const flat = Math.abs(spx.change) < FLAT_PCT;
-  const spxVerb = moveVerb(spx.change, RANK_GRADE[spx.rank] || 'ordinary');
-  const spxSaid = flat ? '보합으로 끝난' : { 급락: '급락한', 급등: '급등한', 하락: '내린', 상승: '오른' }[spxVerb];
+  const spxVerb = sizeVerb(spx, INDEX_LARGE_PCT);
   const together = !flat && Math.sign(spx.change) === side;
-  const make = (names) => `${withSubjectParticle(names)} ${together ? `${verb}하며 S&P 500도` : `${verb}했지만 S&P 500은`} ${spxSaid} 날입니다.`;
-  const both = make(groups.map(groupName).join('·'));
-  return say(both.length <= HEAD_MAX ? both : make(groupName(groups[0])));
+  // The broad market against the index, in plain words from computed values: members up (advanceRatio) first, the equal
+  // weight next, the Russell 2000 as 소형주.
+  const against = (asset) => { const fact = priceOf(facts, asset, asOf); return Boolean(fact && Math.abs(fact.change) >= FLAT_PCT && Math.sign(fact.change) === -side); };
+  const fewer = Number.isFinite(advanceRatio) && (side > 0 ? advanceRatio < HALF : advanceRatio > HALF);
+  const other = side > 0 ? '내린' : '오른';
+  const lags = !together ? [] : [
+    fewer ? `${other} 종목이 더 많았던 날입니다.` : null,
+    !fewer && against('rsp') ? `같은 비중으로 보면 ${other} 날입니다.` : null,
+    against('rut') ? `소형주(러셀 2000)는 ${other} 날입니다.` : null
+  ].filter(Boolean);
+  const make = (names, lag = null) => (lag
+    ? `${withSubjectParticle(names)} ${withVerb} S&P 500은 ${SPX_PAST[spxVerb]}지만 ${lag}`
+    : `${withSubjectParticle(names)} ${together ? `${withVerb} S&P 500도` : `${butVerb} S&P 500은`} ${flat ? '보합으로 끝난' : SPX_SAID[spxVerb]} 날입니다.`);
+  const all = groups.map(groupName).join('·'), first = groupName(groups[0]);
+  const variants = [...lags.flatMap((lag) => [make(all, lag), make(first, lag)]), make(all), make(first)];
+  return say(variants.find((text) => text.length <= HEAD_MAX) || variants.at(-1));
 }
 
 const TILT_SHARE = 0.75;
@@ -252,17 +313,18 @@ const forkSaid = (fact, forked = null) => { const text = forkText(fact, forked);
 /**
  * The day narrative. `opening`: market-story.js buildMarketOpening; `day`: market-day.json; `regime`: the 시장 상태
  * regime (market-read.js); `briefs`/`calendar`: event-briefs and the earnings calendar (why-rows.js); `bridge`: extra
- * bridge inputs a screen holds (bridges.js); `advanceRatio`: the session's share of members up.
+ * bridge inputs a screen holds (bridges.js); `advanceRatio`: the session's share of members up; `indexWeights`/`screenerRows`:
+ * the S&P 500 weights and screener rows the page holds, for the head's group shares (group-share.js).
  * @returns {{available: boolean, asOf?: string, what, why, where, changed, next, topics, bridges: Array<{id, said}>, rows?: object[]}}
  */
-export function dayNarrative({ opening = null, day = null, regime = null, briefs = null, calendar = null, nowMs = Date.now(), advanceRatio = null, bridge = {} } = {}) {
+export function dayNarrative({ opening = null, day = null, regime = null, briefs = null, calendar = null, nowMs = Date.now(), advanceRatio = null, indexWeights = null, screenerRows = null, bridge = {} } = {}) {
   if (!opening?.available || !opening.asOf) return { available: false, input: {}, what: NOTHING, head: NOTHING, shape: NOTHING, why: NOTHING, kinds: NOTHING, tilt: NOTHING, where: NOTHING, changed: NOTHING, changedReason: NOTHING, reflects: NOTHING, next: NOTHING, fork: NOTHING, topics: NOTHING, bridges: [] };
   const asOf = opening.asOf;
   const own = day?.sessions?.us === asOf ? day : null;
   const rows = own ? whyRows(own, { briefs, calendar, nowMs, limit: 6 }) : [];
   const input = { shapeKey: opening.session?.shapeKey || null, advanceRatio, regime, ...bridge };
   const bridges = bridgesOf(input);
-  const head = own ? headOf(own, asOf) : NOTHING;
+  const head = own ? headOf(own, asOf, { weights: indexWeights, rows: screenerRows, advanceRatio }) : NOTHING;
   const shape = opening.session?.shape?.text ? opening.session.shape : NOTHING;
   return {
     available: true, asOf, rows, input,

@@ -1,23 +1,47 @@
-// 화면 이동은 "열리는 것"과 "조사 맥락이 이어지는 것"이 별개다. 링크가 종목·질문·섹터를 명시해 옮길 때는
-// 같은 선택(target route)에서 1회 소비하는 handoff로 전달한다 — 암묵적 전역 상태(이전 검색어, 이전 뷰)가
-// 다음 화면의 답변이 되지 않게. 직접 경로는 명시된 handoff로만 종목을 시드한다.
-const HANDOFF_KEY = '_aioResearchHandoff';
+// A link moves two kinds of context. What a reader may share or reload (route, company, theme, metric, period, the
+// document to return to) is the address (router.js, knowledge-route-state.js). What is private or too large for it
+// (a thesis draft, a sector comparison) is a handoff here, bound to one navigation: it names its route and subject,
+// the destination takes it only when both match, it expires, and leaving for another screen drops it. One slot per
+// route, so a second link to another screen does not overwrite the first.
+const HANDOFF_KEY = '_aioResearchHandoffs';
+export const HANDOFF_TTL_MS = 60000;
 
-export function setResearchHandoff({ root = globalThis, routeId = null, context = {}, label = null, fromRoute = null } = {}) {
+function slots(root) {
+  if (!(root[HANDOFF_KEY] instanceof Map)) root[HANDOFF_KEY] = new Map();
+  return root[HANDOFF_KEY];
+}
+
+// A committed navigation to another screen ends every handoff that was not for it.
+function installLeaveRule(root) {
+  const target = root.document || root;
+  if (root._aioHandoffLeaveRule || typeof target?.addEventListener !== 'function') return;
+  root._aioHandoffLeaveRule = true;
+  target.addEventListener('aio:navigationCommitted', (event) => {
+    const routeId = event?.detail?.routeId;
+    for (const key of [...slots(root).keys()]) if (key !== routeId) slots(root).delete(key);
+  });
+}
+
+export function setResearchHandoff({ root = globalThis, routeId = null, context = {}, label = null, fromRoute = null, now = Date.now() } = {}) {
   if (!root || !routeId) return false;
   const clean = {};
   for (const [key, value] of Object.entries(context || {})) {
     if (value == null || value === '') continue;
     clean[key] = typeof value === 'string' || typeof value === 'number' ? String(value) : null;
   }
-  root[HANDOFF_KEY] = Object.freeze({ routeId: String(routeId), context: Object.freeze(clean), label: label || null, fromRoute: fromRoute || null, at: Date.now() });
+  const subject = clean.symbol || clean.ticker || clean.themeId || null;
+  slots(root).set(String(routeId), Object.freeze({ routeId: String(routeId), subject, context: Object.freeze(clean), label: label || null, fromRoute: fromRoute || null, at: now }));
+  installLeaveRule(root);
   return true;
 }
 
-// Same-route one-shot consume. Different-route handoffs are left for their own route.
-export function consumeResearchHandoff({ root = globalThis, routeId = null, symbol = null } = {}) {
-  const handoff = root?.[HANDOFF_KEY];
-  if (!handoff || handoff.routeId !== routeId) return null;
-  delete root[HANDOFF_KEY];
-  return !symbol || handoff.context.symbol === symbol ? handoff : null;
+// The destination's one-shot read. Another route's or another subject's handoff stays for its own reader.
+export function consumeResearchHandoff({ root = globalThis, routeId = null, symbol = null, now = Date.now() } = {}) {
+  const map = root?.[HANDOFF_KEY];
+  const handoff = map instanceof Map ? map.get(routeId) : null;
+  if (!handoff) return null;
+  if (!(now - handoff.at >= 0 && now - handoff.at <= HANDOFF_TTL_MS)) { map.delete(routeId); return null; }
+  if (symbol && handoff.subject !== symbol) return null;
+  map.delete(routeId);
+  return handoff;
 }

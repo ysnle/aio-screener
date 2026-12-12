@@ -5,6 +5,8 @@ import { ensureResearchSnapshots } from '../components/research-snapshots.js';
 import { researchSnapshotStore } from '../../data/research-snapshots.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { parseKnowledgeTargetContext, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
+import { arrivalTarget, returnToDocument } from '../components/knowledge-arrival.js';
+import { periodLabelFor } from '../../domain/knowledge/route-metrics.js';
 import { selectEntityState } from '../../state/selectors/entity.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { selectPortfolioState } from '../../state/selectors/portfolio.js';
@@ -645,40 +647,26 @@ function markSecReportElement(element, report) {
   else element.removeAttribute('data-observed-at');
 }
 
-// The arrival note for a learning link — user vocabulary only (ROIC·CAPEX·FCF 본 labels);
-// a metric this page does not present keeps the note hidden instead of leaking a raw id.
-const FUNDAMENTAL_METRIC_LABELS = Object.freeze({
-  // The column links send these ids; without them the arrival line stayed hidden.
-  fcf_roic: '번 돈이 현금으로 남는지(잉여현금흐름)와 투입한 자본 대비 얼마나 버는지(ROIC)',
-  dcf_expectations: '지금 주가가 가정하는 성장과 마진(역산 DCF) — 아래 매출·이익률 추이와 비교',
-  roe: 'ROE(자본 효율)',
-  revenue: '매출',
-  margin: '순이익률',
-  pe: 'PER(밸류에이션)',
-  pb: 'PBR',
-  ocf: '영업현금흐름',
-  capex: '설비투자(CAPEX)',
-  fcf: '잉여현금흐름(FCF)',
-  roic: 'ROIC(투하자본 수익률)',
-  debt: '부채',
-  shares: '주식 수'
-});
+// The arrival note for a learning link — user vocabulary only (src/domain/knowledge/route-metrics.js lists what this
+// page presents); a metric it does not present is said in one line instead of leaking a raw id or hiding the note.
 function renderFundamentalArrival(documentRef, { metric, question, symbol, fromRoute, timeframe = null, returnContext = null, root = null }) {
   const note = documentRef?.getElementById('fund-arrival-question');
   if (!note) return;
   note.querySelector?.('.fund-arrival-return')?.remove?.();
-  const metricLabel = metric ? FUNDAMENTAL_METRIC_LABELS[String(metric).toLowerCase()] || null : null;
+  const target = metric ? arrivalTarget('fundamental', { metric }) : null;
+  if (!target && !question) { note.hidden = true; return; }
+  const metricLabel = target?.known ? target.text : null;
   const text = metricLabel || question;
-  if (!text) { note.hidden = true; return; }
-  const period = { TTM_3Y: '최근 12개월과 3년', '5Y': '5년', '3Y_5Y': '3~5년' }[String(timeframe || '')] || null;
-  note.textContent = `${fromRoute ? `${fromRoute} 링크에서 넘어온 확인 대상: ` : '이 화면으로 건너온 확인 대상: '}${text}${period ? `, 볼 기간 ${period}` : ''}${symbol ? `, 대상 종목 ${symbol}(아래 보고에서 함께 확인)` : ', 종목을 선택해 아래 보고에서 함께 확인하세요'}${metricLabel && question ? ` — ${question}` : ''}`;
+  const period = metricLabel ? periodLabelFor(timeframe) : null;
+  note.textContent = !text ? target.text
+    : `${fromRoute ? `${fromRoute} 링크에서 넘어온 확인 대상: ` : '이 화면으로 건너온 확인 대상: '}${text}${period ? `, 볼 기간 ${period}` : ''}${symbol ? `, 대상 종목 ${symbol}(아래 보고에서 함께 확인)` : ', 종목을 선택해 아래 보고에서 함께 확인하세요'}${metricLabel && question ? ` — ${question}` : ''}`;
   if (returnContext?.route) {
     const back = documentRef.createElement('button');
     back.type = 'button';
     back.className = 'aio-btn-table fund-arrival-return';
     back.style.marginLeft = '8px';
     back.textContent = '읽던 이야기로 돌아가기';
-    back.addEventListener('click', () => { if (typeof root?.history?.back === 'function') root.history.back(); else root?.showPage?.(returnContext.route); });
+    back.addEventListener('click', () => returnToDocument({ root, returnContext }));
     note.appendChild(back);
   }
   note.hidden = false;
@@ -789,11 +777,11 @@ function render({ root, documentRef, store, route }) {
   if (route === 'fundamental') {
     // 재무 공시 is the same company as 요약 · 차트.
     if (state?.id) setStockSubject({ root, documentRef, symbol: state.id, name: state.name && state.name !== state.id ? state.name : '' });
-    // P1449 (검토판 9): a learning link (ROIC · CAPEX · FCF) that arrives must say what it
-    // came to check and on which company — the route opened is not the same as the question
-    // continuing. One-shot consume; unknown metrics show nothing rather than dev vocabulary.
+    // A learning link (ROIC · CAPEX · FCF) that arrives must say what it came to check and on which company — the
+    // route opened is not the same as the question continuing. A metric this page does not present is said in one line.
     const handoff = consumeResearchHandoff({ root, routeId: 'fundamental' });
-    const knowledge = parseKnowledgeTargetContext({ root });
+    const linked = parseKnowledgeTargetContext({ root });
+    const knowledge = linked?.routeId === 'fundamental' ? linked : null;
     const arrivingTicker = handoff?.context?.ticker || null;
     if (arrivingTicker) setStockSubject({ root, documentRef, symbol: arrivingTicker });
     renderFundamentalArrival(documentRef, {

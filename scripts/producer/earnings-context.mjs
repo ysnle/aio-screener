@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { readNumber } from '../../src/domain/shared/number.js';
 import { figureSurprise } from '../../src/domain/briefing/event-briefs.js';
+import { readableBriefs } from '../../src/domain/briefing/brief-figures.js';
 import { unchangedArtifactUsable } from '../../src/data/contracts/artifact-freshness.js';
 import { publishedFileState } from '../lib/published-freshness.mjs';
 import { BIGTECH_CASHFLOW_SCHEMA, groupCashflowSentence, issuerCashflowSentence } from '../../src/domain/fundamental/quarterly-cashflow.js';
@@ -21,8 +22,9 @@ const md = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || 
 const signedPct = (value) => `${value >= 0 ? '+' : ''}${Number(value).toFixed(1)}%`;
 const clip = (text, max) => { const s = String(text || '').replace(/\s+/g, ' ').trim(); return s.length > max ? `${s.slice(0, max - 1)}…` : s; };
 
+// Read through the screens' reader (brief-figures.js readableBriefs): a table amount with no proven scale never enters a prompt.
 export function readEventBriefs(path = 'public-data/event-briefs.json') {
-  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; }
+  try { return readableBriefs(JSON.parse(readFileSync(path, 'utf8'))); } catch { return null; }
 }
 
 const rank = (brief, date) => (brief.reaction.firstDate === date ? 2 : 0) + (LEADERS.has(brief.symbol) ? 1 : 0);
@@ -45,13 +47,13 @@ function figureText(brief) {
   const figures = Array.isArray(brief.figures) ? brief.figures : [];
   const picked = [];
   for (const metric of FIGURE_ORDER) {
-    const figure = figures.find((row) => row?.metric === metric);
+    const figure = figures.find((row) => row?.metric === metric && row.value);
     if (!figure || picked.length >= 3) continue;
     // The briefing line's comparison (figureSurprise) — an annual or 9-month row carries none.
     const surprise = figure.estimate?.basis === 'provider-consensus-reference' ? figureSurprise(figure, figures, { provisional: brief.status === 'provisional' })?.pct : null;
     picked.push(`${figure.label} ${figure.value}${Number.isFinite(surprise) ? `(시장 추정 대비 ${signedPct(surprise)})` : ''}`);
   }
-  const guidance = (Array.isArray(brief.guidance) ? brief.guidance : []).slice(0, 2).map((row) => `${row.label} 전망 ${row.value}`);
+  const guidance = (Array.isArray(brief.guidance) ? brief.guidance : []).filter((row) => row?.value).slice(0, 2).map((row) => `${row.label} 전망 ${row.value}`);
   return [...picked, ...guidance].join(' · ');
 }
 

@@ -18,10 +18,11 @@ import { RULES } from '../../rules/thresholds.js';
 import { moveVerb } from '../session/move-size.js';
 import { marketOfSymbol } from '../session/session-time.js';
 import { sectorLabel } from '../../screener/sector-label.js';
+import { groupShortName, groupSubjectName, groupStocksName } from '../../themes/group-name.js';
 import { withAndParticle } from '../../content/korean-particle.js';
 import { directionOf } from '../../shared/number.js';
 import { causeOf, topicAgainst } from './cause-topics.js';
-import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS } from './company-event-words.js';
+import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, eventShown } from './company-event-words.js';
 
 /** The side each company event kind pushes its company's price: +1 up, -1 down, 0 either way. */
 export const EVENT_SIDE = Object.freeze({ deal: 1, product: 1, regulatory: -1, results: 0, capital: 0, statement: 0, research: 0 });
@@ -29,12 +30,14 @@ export const EVENT_SIDE = Object.freeze({ deal: 1, product: 1, regulatory: -1, r
 export const sideAgainst = (side, change) => !!side && Number.isFinite(change) && change !== 0 && Math.sign(change) !== side;
 
 const EVENT_ORDER = Object.freeze(['results', 'deal', 'product', 'capital', 'regulatory', 'statement', 'research']);
-// An event is on a face when an article or a filing carries it or two channel posts repeat it (company-events.js eventShown).
-const shown = (fact) => (fact.reports?.news || 0) + (fact.reports?.official || 0) >= 1 || (fact.reports?.telegram || 0) >= 2;
+// An event is on a face when an article or a filing carries it or two independent channels repeat it (eventShown).
+const shown = eventShown;
 const upper = (sym) => String(sym || '').toUpperCase();
 const RANK_GRADE = Object.freeze({ lead: 'large', major: 'ordinary', minor: 'ordinary', context: 'small' });
-/** A group's or an index's short name: "AI 인프라/데이터센터" → "AI 인프라"; a sector in Korean. */
-const shortName = (fact) => (fact.kind === 'group-move' && String(fact.group || '').startsWith('sector:') ? sectorLabel(String(fact.group).slice(7)) : String(fact.label || '').split('/')[0].trim());
+/** A group's or an index's name in a sentence: "AI 인프라/데이터센터" → "AI 인프라"; a sector in Korean; an asset-named group
+ *  as its stocks ("크립토 관련주", themes/group-name.js). An index keeps its own label. */
+const groupLabel = (fact) => (fact.kind === 'group-move' && String(fact.group || '').startsWith('sector:') ? sectorLabel(String(fact.group).slice(7)) : fact.label);
+const shortName = (fact) => (fact.kind === 'group-move' ? groupSubjectName(groupLabel(fact)) : groupShortName(fact.label));
 const HEARING = EVENT_TOPICS.find(([id]) => id === 'hearing')[1];
 
 /**
@@ -62,7 +65,7 @@ export function groupOf(day, sym, change, session) {
   if (!fact) return null;
   const gap = Math.abs(change) - Math.abs(fact.change);
   const relation = Math.abs(gap) < RULES.sessionRead.partGapPp ? 'about' : gap > 0 ? 'more' : 'less';
-  return { fact, id: fact.id, label: shortName(fact), change: fact.change, verb: moveVerb(fact.change, RANK_GRADE[fact.rank] || 'ordinary'), relation };
+  return { fact, id: fact.id, label: shortName(fact), stocks: fact.kind === 'group-move' ? groupStocksName(groupLabel(fact)) : shortName(fact), change: fact.change, verb: moveVerb(fact.change, RANK_GRADE[fact.rank] || 'ordinary'), relation };
 }
 
 /**
@@ -204,7 +207,7 @@ export function reasonClause(reason, way) {
   if (!reason || reason.kind === 'none' || !way) return '';
   if (reason.kind === 'group') {
     // With the group, more or less than it (RULES.sessionRead.partGapPp): "반도체 종목들보다 더 내렸습니다".
-    const name = reason.group.fact.kind === 'price' ? reason.group.label : `${reason.group.label} 종목들`;
+    const name = reason.group.stocks || (reason.group.fact.kind === 'price' ? reason.group.label : `${reason.group.label} 종목들`);
     const how = reason.group.relation === 'more' ? `${name}보다 더 ${way}` : reason.group.relation === 'less' ? `${name}보다 덜 ${way}` : `${withAndParticle(name)} 함께 ${way}`;
     const lead = reason.lead || (reason.cause ? `${reason.cause.word} 보도에` : '뚜렷한 개별 소식 없이');
     return `${lead} ${how}습니다.`;

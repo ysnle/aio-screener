@@ -753,7 +753,7 @@ function renderPortfolio() {
     if (main) main.style.display = 'none';
     return;
   }
-  const positions = getPortfolioData(); try { window._pfPortfolioBackup.renderReminder(positions.length); } catch (_) {} // Backup reminder
+  const positions = getPortfolioData(); try { if (window._pfPortfolioBackup) window._pfPortfolioBackup.renderReminder(_pfBackupSnapshot()); } catch (_) {} // Backup reminder: every section the file carries
   const tbody = document.getElementById('pf-positions-tbody');
   if (!tbody) return;
   var _nativePortfolioTable = tbody.dataset.aioPortfolioTableRenderer === 'native';
@@ -1152,38 +1152,37 @@ function exportPortfolio() {
   var bundle = api.build(_pfBackupSnapshot(), { appVersion: typeof APP_VERSION !== 'undefined' ? APP_VERSION : null, origin: location.origin }), a = document.createElement('a');
   if (!bundle.counts.total) { showToast('내보낼 데이터가 없습니다.'); return; }
   a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })); a.download = 'aio-backup-' + bundle.exportedAt.slice(0, 10) + '.json'; a.click(); URL.revokeObjectURL(a.href);
-  try { localStorage.setItem('aio_last_backup_at', bundle.exportedAt); window._pfPortfolioBackup.renderReminder(1); } catch(e) {}
+  try { localStorage.setItem('aio_last_backup_at', bundle.exportedAt); window._pfPortfolioBackup.renderReminder(bundle.contents); } catch(e) {}
   showToast('전체 백업 저장 (' + api.describe(bundle.counts) + ') — 암호화되지 않은 파일이니 안전한 곳에 보관하세요.');
 }
-// v59.45 (PASS27 P27-RESTORE-01): every ack names its section. saveWatchlists' false was dropped (and the active-list write
-// swallowed its error), so a restore whose watchlists were not kept still ended in '전체 백업 가져오기 완료'. A local step that
-// throws reports the section it was on; the sections before it are already replaced (browser storage has no multi-key
-// transaction), which the failure message says.
-function _pfRestoreBackupSections(c) { var keys = (_pfAssumptionApi() || {}).keys || {}, section = 'assumptions', local = [];
-  try { Object.keys(keys).forEach(function(n) { if (c.assumptions[n] != null) localStorage.setItem(keys[n], c.assumptions[n]); else localStorage.removeItem(keys[n]); }); section = 'cash'; if (c.cashBalances != null && window._pfPortfolioCash) { if (!window._pfPortfolioCash.write(c.cashBalances).ok) throw new Error('cash-write-failed'); } else { localStorage.removeItem('aio_portfolio_cash_balances'); localStorage.removeItem('aio_portfolio_cash'); } section = 'journal'; localStorage.setItem(PF_JOURNAL_KEY, JSON.stringify(c.journal)); section = 'watchlists'; local.push({ ok: saveWatchlists(c.watchlists) === true, section: 'watchlists' }, { ok: setActiveWatchlistId(c.activeWatchlistId || '') !== false, section: 'watchlists' }); } catch(e) { return Promise.resolve([{ ok: false, reason: 'local-restore-failed', section: section }]); }
-  var sections = ['ledger', 'fxLegs'].concat(c.trades ? ['trades'] : []);
-  return Promise.all([savePortfolioLedger(c.ledger), savePortfolioFxLegs(c.fxLegs)].concat(c.trades ? [_pfDeclarationWrite(PF_TRADES_KEY, c.trades)] : [])).then(function(acks) { try { document.dispatchEvent(new CustomEvent('aio:portfolioChanged')); } catch(e) {} [renderPortfolioLedger, renderPortfolioFxLegs, window.refreshWatchlistUI].forEach(function(fn) { try { if (typeof fn === 'function') fn(); } catch(e) {} }); return local.concat(acks.map(function(ack, i) { return Object.assign({ section: sections[i] }, ack || { ok: false }); })); });
-}
-var _PF_SECTION_LABEL = { positions: '포지션', assumptions: '가정', cash: '현금', journal: '일지', watchlists: '관심목록', ledger: '원장', fxLegs: '환율', trades: '매매일지' };
+// The restore is all-or-nothing (src/data/portfolio-restore.js): every section's stored text is kept before the first
+// write and put back on any failure; the shell supplies its storage paths and draws the result.
+function _pfRestoreEnv() { var store = _pfDeclarations(); return { plainStorage: localStorage, vaultStorage: _AioVault.getStorage(), runtime: _pfVaultRuntime(), locked: isPortfolioLocked(), write: function(k, v) { return store ? store.write(k, v) : Promise.resolve({ ok: false }); }, read: function(k) { return safeLSGet(k, ''); } }; }
 function importPortfolio(event) {
   const file = event.target.files[0], reader = new FileReader();
   if (!file) return;
   reader.addEventListener('load', async function(e) { // 구형 포지션 배열(포지션만 대체)과 aio-backup v1 묶음(모든 섹션 대체)을 모두 받는다.
-    // Duplicate rows merge once the merge rule is loaded.
-    var mergeModule = null; try { mergeModule = window._aioHoldingMerge ? await window._aioHoldingMerge() : null; } catch (_) {}
-    var api = window._pfPortfolioBackup, parsed = api ? api.parse(e.target.result) : { ok: false }, c = parsed.contents, bundle = parsed.kind === 'bundle';
+    var mergeModule = null; try { mergeModule = window._aioHoldingMerge ? await window._aioHoldingMerge() : null; } catch (_) {} // Duplicate rows merge once the rule is loaded
+    var api = window._pfPortfolioBackup, parsed = api ? api.parse(e.target.result) : { ok: false };
     if (!parsed.ok) { showToast(parsed.reason === 'incomplete-bundle' ? '백업 항목이 빠졌거나 형식이 맞지 않아 기존 기록을 유지했습니다.' : '파일 형식이 올바르지 않습니다.'); return; }
-    // v59.45 (PASS27 P27-IMPORT-01): what the import changed on the way in is named before the reader confirms.
-    var adj = parsed.adjustments || {}, mergedText = mergeModule ? mergeModule.mergedImportText(adj.positionsMerged) : '';
-    showConfirmModal('데이터 가져오기', api.describeImport(parsed, { held: getPortfolioData(), mergedText: mergedText }), async function() {
-      // 가져오기도 durable ack 뒤에만 '완료'를 말한다 — P1316: 묶음은 모든 섹션 ack를 합산한다.
-      var acks = [Object.assign({ section: 'positions' }, await savePortfolioData(c.positions, { replace: true }))].concat(bundle ? await _pfRestoreBackupSections(c) : []);
-      renderPortfolio();
-      var failed = acks.filter(function(r) { return !(r && r.ok); }).map(function(r) { return _PF_SECTION_LABEL[r && r.section] || '일부 항목'; }).filter(function(name, i, all) { return all.indexOf(name) === i; });
-      showToast(!failed.length ? (bundle ? '전체 백업 가져오기 완료' : c.positions.length + '개 포지션 가져오기 완료') : '영구 저장 실패 — 가져오기가 확정되지 않았습니다(' + failed.join('·') + ' 저장 안 됨). 다른 항목은 이미 새 데이터로 바뀌었을 수 있고, 새로고침 시 이전 데이터로 되돌아올 수 있습니다.');
-    }, '');
+    _pfConfirmRestore(api, parsed, mergeModule ? mergeModule.mergedImportText((parsed.adjustments || {}).positionsMerged) : '');
   });
   reader.readAsText(file);
+}
+// The confirm names what is stored when it opens; a click after another tab changed any of it opens it again with the new scope.
+async function _pfConfirmRestore(api, parsed, mergedText) {
+  var seen = await api.capture(parsed, _pfRestoreEnv()), otherTab = !!window.__aioPfOtherTab;
+  if (!seen.ok) { showToast(seen.text); return; }
+  var again = function() { showToast('다른 탭에서 기록이 바뀌어 바뀐 내용으로 다시 확인합니다.'); return _pfConfirmRestore(api, parsed, mergedText); };
+  showConfirmModal('데이터 가져오기', api.describeImport(parsed, { held: seen.held, mergedText: mergedText }), async function() {
+    if (!otherTab && window.__aioPfOtherTab) return again();
+    var result = await api.restore(parsed, _pfRestoreEnv(), seen.fingerprint);
+    if (result.reason === 'changed') return again();
+    if (result.ok) window.__aioPfOtherTab = false;
+    try { document.dispatchEvent(new CustomEvent('aio:portfolioChanged')); } catch(e) {}
+    [renderPortfolio, renderPortfolioLedger, renderPortfolioFxLegs, window.refreshWatchlistUI].forEach(function(fn) { try { if (typeof fn === 'function') fn(); } catch(e) {} });
+    showToast(result.text);
+  }, '');
 }
 
 // ══════════════════════════════════════════════════════════════════════

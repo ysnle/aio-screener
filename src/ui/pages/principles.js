@@ -9,6 +9,7 @@ import { createReferenceCurriculum } from '../knowledge/reference-curriculum.js'
 import { artifactFamilyUrl, artifactFetcher, artifactUrl, loadArtifactUrl } from '../../data/artifact-registry.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { createNodeGraph, layoutConceptGraph } from '../components/node-graph.js';
+import { returnToDocument } from '../components/knowledge-arrival.js';
 
 const REVIEWED_AT = '2026-08-18';
 const RESEARCH_URL = artifactUrl('atlas/source-packets.json');
@@ -348,10 +349,7 @@ export function createPrinciplesPage({ root = globalThis, documentRef = root.doc
           onNavigate: navigateTarget,
           onConcept: (id) => selectLocal({ mode: 'concept', node: id })
         });
-        const arrival = createPrinciplesArrivalContext(documentRef, state.arrivalContext, () => {
-          if (typeof root?.history?.back === 'function') root.history.back();
-          else if (state.arrivalContext?.returnContext?.route && typeof root?.showPage === 'function') root.showPage(state.arrivalContext.returnContext.route);
-        });
+        const arrival = createPrinciplesArrivalContext(documentRef, state.arrivalContext, () => returnToDocument({ root, returnContext: state.arrivalContext?.returnContext }));
         if (arrival) shell.querySelector('.rl-main')?.prepend(arrival);
         markLessonAuthoring(shell);
         content.replaceChildren(shell);

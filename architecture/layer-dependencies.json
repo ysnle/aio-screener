@@ -28,6 +28,7 @@
     { "from": "src/ui/components/chat-sessions.js", "to": "src/ai/session/chat-sessions.js", "reason": "AI surface: the session list of the chat." },
     { "from": "src/ui/components/subject-reading.js", "to": "src/ai/reading/subject-reading.js", "reason": "AI surface: the per-subject reading card runs and shows the reading." },
     { "from": "src/ui/components/subject-reading.js", "to": "src/ai/reading/reading-core.js", "reason": "AI surface: the per-subject reading card runs and shows the reading." },
-    { "from": "src/ui/components/subject-reading.js", "to": "src/storage/subject-readings.js", "reason": "AI surface: the reading card keeps its own readings; the store is injected nowhere else." }
+    { "from": "src/ui/components/subject-reading.js", "to": "src/storage/subject-readings.js", "reason": "AI surface: the reading card keeps its own readings; the store is injected nowhere else." },
+    { "from": "src/ui/pages/screener/session-compare.js", "to": "src/storage/screener-sessions.js", "reason": "The screener's previous-session store is opened only by its lazy comparison line; injecting it from src/app/bootstrap.js would put its loader in the boot bundle." }
   ]
 }

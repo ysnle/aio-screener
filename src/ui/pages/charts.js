@@ -6,6 +6,7 @@
 // (2026-11-20: under both card views it made each over 10,000px tall on a phone). The page's search, a card or a row
 // opens its symbol there.
 import { createResourceBag } from '../../platform/lifecycle.js';
+import { clearKnowledgeArrival, renderKnowledgeArrival } from '../components/knowledge-arrival.js';
 import { refreshSharedArtifact, screenerRowsState } from '../../data/shared-artifacts.js';
 import { subscribeToSlices } from '../../state/memoize.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
@@ -209,6 +210,9 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
       if (!page) return () => bag.dispose();
       page.dataset.aioArchitectureRoute = route;
       page.dataset.aioArchitectureRenderer = 'native';
+      // What a research document sent the reader here to check (#charts?metric=…, also from the retired #technical).
+      renderKnowledgeArrival({ documentRef, root, routeId: route });
+      bag.add(() => clearKnowledgeArrival({ documentRef, routeId: route }));
       let alive = true;
       bag.add(() => { alive = false; });
       const open = (sym) => showChartSubject({ documentRef, root, symbol: sym, byReader: true, scroll: true });

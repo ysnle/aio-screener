@@ -35,7 +35,7 @@ if (/!\['IMPORTED_CURRENT', 'IMPORTED_PRIOR'\]\.includes\(period\.rowImportStatu
 const fpDefault = liveScreenerModelFingerprint();
 if (liveScreenerModelFingerprint({ momentum: 0.333333, trend: 0.166667, lowvol: 0.333333, kalman: 0.166667 }) !== fpDefault) fail('P1463 applied default weights must match the default identity');
 if (liveScreenerModelFingerprint({ momentum: 0.6, trend: 0.1, lowvol: 0.1, kalman: 0.2 }) === fpDefault) fail('P1463 a profile with other weights must not read as the validated model');
-if (!/liveScreenerModelFingerprint\(metadata\?\.ranking\?\.appliedFactorWeights\)/.test(readScreenerPageSource())) fail('P1463 the 검증 view must pass the applied weights');
+if (!/modelIdentityRead\(\{[^}]*liveWeights: metadata\?\.ranking\?\.appliedFactorWeights/.test(readScreenerPageSource())) fail('P1463 the 검증 view must pass the applied weights');
 if (buildRankingIdentity({ appliedFactorWeights: { momentum: 0.5, trend: 0.5 }, activeFactors: ['trend', 'momentum'] }) !== buildRankingIdentity({ appliedFactorWeights: { trend: 0.5, momentum: 0.5 }, activeFactors: ['momentum', 'trend'] })) fail('P1465 ranking identity must be order-independent');
 
 // The percentile column is not called a score.

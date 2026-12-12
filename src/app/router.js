@@ -193,9 +193,11 @@ export function parseRouteDeepLink(hash, themeIds = null) {
 // The hash for `routeId` with `key` set to `value` (or removed when value is empty), keeping the other keys.
 export function routeDeepLinkHash(hash, routeId, key, value) {
   const { route = '', arg: pathArg = '', params: current } = splitRouteHash(hash) || {};
-  const params = route === routeId ? current : new URLSearchParams();
+  // A retired name (#technical?metric=…) is the same route: its keys stay when the address is rewritten as #charts.
+  const sameRoute = (CHART_ROUTE_ALIASES[route] || route) === routeId;
+  const params = sameRoute ? current : new URLSearchParams();
   // A path-form subject (#ticker/NVDA?view=memo) stays the subject when another key is rewritten first.
-  if (route === routeId && pathArg && (ENTITY_ROUTES.has(routeId) || routeId === CHART_ROUTE) && !params.has('sym')) params.set('sym', pathArg);
+  if (sameRoute && pathArg && (ENTITY_ROUTES.has(routeId) || routeId === CHART_ROUTE) && !params.has('sym')) params.set('sym', pathArg);
   if (value == null || value === '') params.delete(key); else params.set(key, String(value));
   const query = params.toString();
   return `#${routeId}${query ? `?${query}` : ''}`;

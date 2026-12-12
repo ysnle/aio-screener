@@ -1682,10 +1682,10 @@ function _aioSyncQuestionCount() {
   var max = inp.maxLength > 0 ? inp.maxLength : 0, used = inp.value.length;
   out.hidden = !max || used < max * 0.8;
   out.textContent = used.toLocaleString('ko-KR') + '/' + max.toLocaleString('ko-KR') + '자';
-  out.classList.toggle('is-full', !!max && used >= max);
+  out.classList.toggle('is-full', !!max && used >= max); if (window.AIO && window.AIO.paintChatIncludeNote) window.AIO.paintChatIncludeNote(); // what the answer will include (chat-globals.js)
 }
 
-// The holdings consent card's buttons: "yes" stores the send consent, "no" answers without holdings; both re-send the question.
+// The consent card's buttons: "yes" stores the send consent, "no" answers without that data (kept for the question's retry); both re-send it.
 var _aioHoldingsDeclinedFor = null;
 registerActions({ _aioHoldingsConsentAnswer: function(choice) {
   var box = document.getElementById('ai-panel-inp');
@@ -1878,11 +1878,11 @@ async function chatSendUnified(_aioDispatchOptions) {
     ? window.AIO.personalGate({ root: window, query: q, ctxId: ctxId, withoutHoldings: _aioHoldingsDeclinedFor === q }) : { ask: false };
   if (_uniPersonalGate.ask) {
     _releaseUnifiedRun();
-    _unsentTurn(escHtml(window.AIO.personalConsentCard.text));
-    window.AIO.showHoldingsConsentChoices();
+    _unsentTurn(escHtml(_uniPersonalGate.card.text));
+    window.AIO.showHoldingsConsentChoices(_uniPersonalGate.card);
     return;
   }
-  _aioHoldingsDeclinedFor = null;
+  _aioHoldingsDeclinedFor = window.AIO.keptExclusion(_aioHoldingsDeclinedFor, q);
   // consumeLLMQuery가 Promise 반환 가능(쿼터 초과 모달) → await 필수
   if (typeof consumeLLMQuery === 'function') {
     var _qOk;
@@ -2036,7 +2036,7 @@ async function chatSendUnified(_aioDispatchOptions) {
         _uniScreenerStr = _uniScreenerContext.prompt;
           if (_uniScreenerStr) {
             sysPrompt += _wrapUnifiedExternal('SCREENER_RESULT', _uniScreenerStr, { maxChars: 10000 });
-          if (_uniScreenerResult.mode === 'diversified-recommendation') {
+          if (_uniScreenerResult.mode === 'diversified-recommendation' && _uniScreenerResult.rows.length >= 2) {
             sysPrompt += '\n\n[통합 AI 패널 추천 편향 방지]\n' +
               '스크리너 표본은 투자 우선순위가 아니다. 특정 테마/기업을 반복하지 말고 여러 섹터·스타일의 조건과 차이를 비교하라. 최종 종목을 대신 고르지 말고, 사용자가 비교 범위와 기준을 정하도록 설명하라.\n';
           }
@@ -2066,8 +2066,8 @@ async function chatSendUnified(_aioDispatchOptions) {
       failure: { code: 'RESEARCH_TIMEOUT' }, nativeFallbackRequired: _uniResearchRequired && !_uniResearchDecision.userOptOut
     };
     _uniResearchFailure = _uniPreparedResearch.failure || null;
-    if (_uniPersonalGate.personal && typeof window.AIO.personalTurn === 'function') { // Holdings and watchlist from any screen, only after consent (personal-turn.js)
-      var _uniPf = window.AIO.personalTurn({ root: window, query: q, ctxId: ctxId, pending: window._aioTakePortfolioPrompt ? window._aioTakePortfolioPrompt() : null, wrap: _wrapUnifiedExternal });
+    if (_uniPersonalGate.personal && typeof window.AIO.personalTurn === 'function') { // The question's scope only, after consent, unless left out of this turn (personal-turn.js)
+      var _uniPf = window.AIO.personalTurn({ root: window, query: q, ctxId: ctxId, excluded: _uniPersonalGate.excluded === true, pending: window._aioTakePortfolioPrompt ? window._aioTakePortfolioPrompt() : null, wrap: _wrapUnifiedExternal });
       _uniPortfolioData = _uniPf.data; sysPrompt += _uniPf.prompt; }
     // Decide hosted web search before the status blocks are written. It used to be decided after them, so a
     // searched answer still told the model "웹검색: 미실행 … MISS — 추측하지 말고 제한사항으로 밝혀라".

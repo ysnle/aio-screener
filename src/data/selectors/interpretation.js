@@ -48,11 +48,20 @@ export function themeMapsForRoot(root) {
   };
 }
 
+/** The S&P 500 weights block the screener metadata carries (IVV holdings), or null before the screener lands. */
+export function indexWeightsForRoot(root, store = null) {
+  try { return storeFor(root, store)?.getState?.()?.screener?.metadata?.indexWeights || null; } catch (_) { return null; }
+}
+
+/** The day head's group-share inputs (day-narrative.js dayNarrative): the weights, else the screener rows for market cap. */
+export function headShareInputs(root, store = null) {
+  const indexWeights = indexWeightsForRoot(root, store);
+  return { indexWeights, screenerRows: indexWeights ? null : screenerRowsForRoot(root, store) };
+}
+
 /** S&P 500 weights (screener metadata), consensus EPS and the 10y real yield for the index-earnings stage. */
 export function indexEarningsInputForRoot(root, store = null) {
-  let weights = null;
-  try { weights = storeFor(root, store)?.getState?.()?.screener?.metadata?.indexWeights || null; } catch (_) { weights = null; }
-  return indexEarningsInput({ weights, consensus: root?.[CONSENSUS_KEY] || null, macro: root?._aioServerMacro || null });
+  return indexEarningsInput({ weights: indexWeightsForRoot(root, store), consensus: root?.[CONSENSUS_KEY] || null, macro: root?._aioServerMacro || null });
 }
 
 /** Every input the pipeline reads, from the runtime artifacts already loaded on `root` (v59.70 R8: one builder). */

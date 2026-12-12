@@ -27,6 +27,7 @@ import { oneSessionDay } from '../../domain/market/day/one-session.js';
 import { latestMoveSaid } from '../../domain/market/day/home-latest-move.js';
 import { whyRows, afterCloseReports } from '../../domain/market/day/why-rows.js';
 import { dayNarrative, narrativeFor } from '../../domain/market/story/day-narrative.js';
+import { headShareInputs } from '../../data/selectors/interpretation.js';
 import { bridgesFor } from '../../domain/market/story/bridges.js';
 import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 import { withRebound, guideConditionRows } from '../../domain/guide/market-guide.js';
@@ -131,7 +132,10 @@ function paintHeadline(doc, root, opening, path, narrative, { nextFact = null, d
   const seq = ++headSeq;
   const attach = ([release, event, sinceLine]) => {
     if (seq !== headSeq || !host.isConnected) return;
-    host.replaceChildren(kicker, line, ...(move ? [move] : []), ...(tie ? [el(doc, 'p', tie.said, 'home-headline__tie')] : []), ...(event ? [event] : []), ...(next ? [next] : []), ...(release ? [release] : []), ...(sinceLine ? [sinceLine] : []));
+    // An earlier session's event (a release the day before) is a dated aside under the session's own lines, never the
+    // line right under the head.
+    const earlier = event?.dataset?.earlier === '1';
+    host.replaceChildren(kicker, line, ...(move ? [move] : []), ...(tie ? [el(doc, 'p', tie.said, 'home-headline__tie')] : []), ...(event && !earlier ? [event] : []), ...(next ? [next] : []), ...(release ? [release] : []), ...(event && earlier ? [event] : []), ...(sinceLine ? [sinceLine] : []));
     host.dataset.asOf = opening.asOf;
     delete host.dataset.pending;
     host.hidden = false;
@@ -165,7 +169,10 @@ function eventNode(doc, root, opening, history, nowMs) {
     const top = events.topEvent(list);
     if (!top) return null;
     const sentence = top.reading?.text ? firstSentence(top.reading.text) : '';
-    return el(doc, 'p', `${shortDate(top.date)} ${top.mark}${sentence ? `: ${sentence}` : ''}`, 'home-block__line home-headline__event');
+    // An earlier release's sentence opens with its own date and name ("12/10 소비자물가(CPI) 발표일에 …"): no mark before it.
+    const node = el(doc, 'p', top.earlier && sentence ? sentence : `${shortDate(top.date)} ${top.mark}${sentence ? `: ${sentence}` : ''}`, `home-block__line ${top.earlier ? 'home-headline__since' : 'home-headline__event'}`);
+    if (top.earlier) node.dataset.earlier = '1';
+    return node;
   }).catch(() => null);
 }
 
@@ -543,7 +550,7 @@ export function renderHomeFace({ documentRef: doc, root, interpretation, regime,
   const day = oneSessionDay(root?.[MARKET_DAY.key] || null, root?._aioHistory);
   const history = interpretation?.inputs?.history || root?._aioHistory || [];
   const narrative = dayNarrative({ opening, day, regime, briefs: root?.[EVENT_BRIEFS.key] || null, calendar: root?.[EARNINGS_CALENDAR.key] || null, nowMs,
-    advanceRatio: sessionAdvanceRatio(history, opening.asOf) });
+    advanceRatio: sessionAdvanceRatio(history, opening.asOf), ...headShareInputs(root) });
   // The one 다음 확인 item of 오늘 (schedule.js nextCheckFact) on the ledger of the head's session.
   const nextFact = nextCheckFact(day?.sessions?.us === opening.asOf ? day : null, opening.asOf, nowMs);
   paintRates(doc, history, day, opening.asOf);

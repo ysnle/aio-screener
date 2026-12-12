@@ -85,11 +85,16 @@ async function runCoreFileFailure(browser) {
     regime: document.getElementById('regime-basis')?.textContent?.trim() || '',
   }));
   refuse = false;
-  await page.click('#aio-load-failure .aio-state__retry');
+  // From the keyboard: the retry removes the line and the focused button with it; focus goes on to the screen heading.
+  await page.focus('#aio-load-failure .aio-state__retry');
+  await page.keyboard.press('Enter');
   const cleared = await page.waitForFunction(() => !document.getElementById('aio-load-failure'), { timeout: 20000 }).then(() => true).catch(() => false);
+  const focusAfterRetry = await page.waitForFunction(() => document.activeElement?.matches?.('.page.active .page-title'), null, { timeout: 3000 }).then(() => 'heading')
+    .catch(() => page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id || ''}`));
   await page.close();
-  const ok = notice && /받지 못했습니다/.test(failed.line) && failed.hero !== '종가 기록을 불러오는 중입니다.' && failed.regime === '종가 기록을 받지 못했습니다.' && cleared && screenerReadPrompt;
-  return { run: 'core-file-failure', ok, notice, failed, cleared, screenerRequestedAt, screenerReadPrompt };
+  // Focus that was on 다시 시도 lands on the refreshed screen's heading, not BODY.
+  const ok = notice && /받지 못했습니다/.test(failed.line) && failed.hero !== '종가 기록을 불러오는 중입니다.' && failed.regime === '종가 기록을 받지 못했습니다.' && cleared && screenerReadPrompt && focusAfterRetry === 'heading';
+  return { run: 'core-file-failure', ok, notice, failed, cleared, focusAfterRetry, screenerRequestedAt, screenerReadPrompt };
 }
 
 // v59.70 (ui-states): an empty answer (history.json [] and data.json {}) is the empty state, not an error and not 불러오는 중.

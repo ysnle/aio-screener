@@ -22,7 +22,7 @@ export default async function run({ root, load, fail }) {
   if (prior !== '2026-12-09') fail(`session events: the session before 12/10 is 12/9 (${prior})`);
   const want = [
     ['2026-12-09', 'FOMC 인상', 'FOMC 0.25%p 인상, 4.00~4.25%(10/28 동결 뒤, 12-0 전원 찬성)',
-      '결정 전 2년물이 기준금리 중간값보다 0.95%p 높아 인상은 이미 가격에 있었고, 당일 S&P 500 영향은 보합(+0.01%)에 그쳤습니다. 점도표 중간값은 내년 말 4.6%로 지금 범위보다 높아 추가 인상 여지를 남겼습니다.'],
+      '결정 전 2년물이 기준금리 중간값보다 0.95%p 높아 인상은 이미 가격에 있었고, 12/9 결정일 S&P 500 영향은 보합(+0.01%)에 그쳤습니다. 점도표 중간값은 내년 말 4.6%로 지금 범위보다 높아 추가 인상 여지를 남겼습니다.'],
     ['2026-12-09', '브로드컴 실적', '브로드컴 실적',
       '매출은 예상 대비 -0.4%로 비슷했고, 다음 분기 매출 전망은 이번 분기보다 9% 높습니다. 첫 거래일(12/10) 반도체가 -5.5%일 때 +2.0%로 버텼습니다.'],
     ['2026-12-10', 'CPI', '11월 소비자물가(CPI) 조금 높음',
@@ -32,7 +32,8 @@ export default async function run({ root, load, fail }) {
   if (JSON.stringify(got) !== JSON.stringify(want)) fail(`session events 12/9–12/10:\n${got.map((row) => row.join(' | ')).join('\n')}`);
   const kinds = events.map((event) => event.reading?.kind).join(',');
   if (kinds !== 'priced,held,not-the-print') fail(`session events: typed reading kinds ${kinds}`);
-  if (se.topEvent(events)?.mark !== 'FOMC 인상') fail('session events: the rate decision leads the window');
+  // v61.04: the session's own event leads an earlier session's, however heavy (12/11's face led with 12/10's CPI).
+  if (se.topEvent(events)?.mark !== 'CPI') fail('session events: the session\'s own release leads the previous day\'s decision');
   const marks = se.eventMarksByDate(se.eventsBetween({ from: '2026-12-07', to: '2026-12-10', ...context }));
   if ((marks.get('2026-12-09') || []).join(' · ') !== 'FOMC 인상 · 브로드컴 실적' || (marks.get('2026-12-10') || []).join() !== 'CPI' || marks.has('2026-12-08'))
     fail(`session events: week marks ${JSON.stringify([...marks])}`);

@@ -215,6 +215,147 @@ async function runUsListingHoldingFixture(browser, check) {
   }
 }
 
+// v61.04 all-or-nothing restore in the real app (src/data/portfolio-restore.js). Synthetic records in throwaway contexts:
+// a quota error on one key leaves every section as it was (also after a reload), a journal left by a closed tab is rolled
+// back at the next load, and a confirm opened before another tab saved reopens with the new scope instead of writing.
+const RESTORE_KEYS = ['aio_portfolio_data', 'aio_portfolio_ledger', 'aio_portfolio_fx_legs', 'aio_portfolio_trades', 'aio_portfolio_base_currency',
+  'aio_portfolio_cash_currency', 'aio_portfolio_cash_return', 'aio_portfolio_rf', 'aio_portfolio_risk_path', 'aio_portfolio_rebalance_policy',
+  'aio_portfolio_cash_balances', 'aio_portfolio_cash', 'aio_portfolio_journal_v1', 'aio_watchlists', 'aio_watchlist_active', 'aio_restore_journal'];
+const RESTORE_FILE = { format: 'aio-backup', version: 1, exportedAt: '2026-12-01T00:00:00Z', contents: {
+  positions: [{ ticker: 'MSFT', qty: 2, cost: 300, costCurrency: 'USD' }], ledger: null, fxLegs: [], cash: null,
+  cashBalances: [{ currency: 'KRW', amount: 9000 }], assumptions: { baseCurrency: 'KRW' },
+  journal: [{ ts: 1767225600000, date: '2026-01-01', note: 'synthetic', tickers: [] }], trades: { trades: [], rules: { maxPositionPct: 20 } },
+  watchlists: [{ id: 'wl_new', name: 'new', tickers: ['NVDA'] }], activeWatchlistId: 'wl_new' } };
+
+async function openRestorePage(context) {
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('aio_disclaimer_ack_v1', '1'));
+  await page.route('**/*', (route) => route.request().url().startsWith(`http://127.0.0.1:${port}/`) ? route.continue() : route.abort());
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForFunction(portfolioPanelsReady, { timeout: 30000 });
+  return page;
+}
+
+// Opens the import confirm with a file; `click` then presses 확인 and returns the confirm text and the toasts.
+const startImport = (fileText) => {
+  window.__y6Toasts = [];
+  window.showToast = (msg) => { window.__y6Toasts.push(String(msg)); };
+  window.importPortfolio({ target: { files: [new File([fileText], 'b.json', { type: 'application/json' })] } });
+};
+const confirmText = async () => {
+  const modal = document.getElementById('aio-confirm-modal');
+  for (let waited = 0; waited < 5000 && modal.style.display !== 'flex'; waited += 20) await new Promise((r) => setTimeout(r, 20));
+  return modal.style.display === 'flex' ? document.getElementById('aio-confirm-msg').textContent : null;
+};
+const pressConfirm = async ({ toasts = 1 } = {}) => {
+  document.getElementById('aio-confirm-ok').click();
+  for (let waited = 0; waited < 5000 && window.__y6Toasts.length < toasts; waited += 20) await new Promise((r) => setTimeout(r, 20));
+  return [...window.__y6Toasts];
+};
+const readKeys = (keys) => keys.map((key) => localStorage.getItem(key));
+
+async function runRestoreAtomicityFixture(browser, check) {
+  const fileText = JSON.stringify(RESTORE_FILE);
+  const one = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  try {
+    const page = await openRestorePage(one);
+    // Quota on one key (the named lists) with the vault encrypted: the confirm is pressed through the real UI.
+    const quota = await page.evaluate(async ({ keys, fileText, startImport, confirmText, pressConfirm, readKeys }) => {
+      [startImport, confirmText, pressConfirm, readKeys] = [startImport, confirmText, pressConfirm, readKeys].map((src) => (0, eval)(`(${src})`));
+      localStorage.clear(); sessionStorage.clear(); _AioVault.lock();
+      localStorage.setItem('aio_disclaimer_ack_v1', '1');
+      localStorage.setItem('aio_portfolio_data', JSON.stringify([{ ticker: 'AAPL', qty: 1, cost: 100 }]));
+      localStorage.setItem('aio_portfolio_ledger', JSON.stringify({ transactions: [{ date: '2026-01-02', kind: 'deposit', amount: 5 }], valuations: [] }));
+      localStorage.setItem('aio_portfolio_cash_balances', '[{"currency":"USD","amount":10}]');
+      localStorage.setItem('aio_portfolio_journal_v1', '[{"ts":1,"date":"x","note":"old","tickers":[]}]');
+      localStorage.setItem('aio_watchlists', '[{"id":"wl_old","name":"old","tickers":[]}]');
+      localStorage.setItem('aio_watchlist_active', 'wl_old');
+      document.getElementById('pf-pin-input').value = '1357'; // test PIN in this throwaway context only
+      await window.unlockPortfolio();
+      const before = readKeys(keys);
+      const originalSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) { if (key === 'aio_watchlists' && String(value) !== before[keys.indexOf(key)]) throw new DOMException('quota', 'QuotaExceededError'); return originalSet.call(this, key, value); };
+      let toasts;
+      try { startImport(fileText); await confirmText(); toasts = await pressConfirm(); } finally { Storage.prototype.setItem = originalSet; }
+      const after = readKeys(keys);
+      return { encrypted: before[0].startsWith('aio_enc::'), same: JSON.stringify(after) === JSON.stringify(before), changedKeys: keys.filter((key, i) => after[i] !== before[i]), toasts, held: window.getPortfolioData().map((row) => row.ticker), before };
+    }, { keys: RESTORE_KEYS, fileText, startImport: String(startImport), confirmText: String(confirmText), pressConfirm: String(pressConfirm), readKeys: String(readKeys) });
+    check('v61.04 restore_quota_on_one_key_changes_nothing',
+      quota.encrypted && quota.same && quota.held.join() === 'AAPL' && quota.toasts.length === 1
+      && /관심목록 저장에 실패했습니다\. 아무것도 바꾸지 않았습니다/.test(quota.toasts[0]) && !/일부|완료/.test(quota.toasts[0]),
+      JSON.stringify({ ...quota, before: undefined }));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(portfolioPanelsReady, { timeout: 30000 });
+    const reloaded = await page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), RESTORE_KEYS);
+    check('v61.04 restore_quota_state_survives_reload_unmixed', JSON.stringify(reloaded) === JSON.stringify(quota.before), JSON.stringify(RESTORE_KEYS.filter((key, i) => reloaded[i] !== quota.before[i])));
+
+    // A tab closed mid-restore: the journal holds the earlier text and new values sit under some keys. The next load rolls
+    // every key back before the portfolio reads it and says so.
+    const seeded = await page.evaluate((keys) => {
+      localStorage.clear(); sessionStorage.clear(); _AioVault.lock();
+      localStorage.setItem('aio_disclaimer_ack_v1', '1');
+      localStorage.setItem('aio_portfolio_data', '[{"ticker":"AAPL","qty":1}]');
+      localStorage.setItem('aio_watchlists', '[{"id":"wl_old","name":"old","tickers":[]}]');
+      localStorage.setItem('aio_watchlist_active', 'wl_old');
+      const before = keys.map((key) => localStorage.getItem(key));
+      localStorage.setItem('aio_restore_journal', JSON.stringify({ id: 'fixture', at: Date.now(), keys: keys.filter((key) => key !== 'aio_restore_journal').map((key) => ({ key, raw: localStorage.getItem(key) })) }));
+      localStorage.setItem('aio_portfolio_data', '[{"ticker":"MSFT","qty":2}]');
+      localStorage.setItem('aio_watchlist_active', 'wl_new');
+      localStorage.setItem('aio_portfolio_cash_balances', '[{"currency":"KRW","amount":1}]');
+      return before;
+    }, RESTORE_KEYS);
+    // Boot only tests for the journal; the lazy recovery rolls back and reloads once, and the reloaded page says so.
+    await page.addInitScript(() => sessionStorage.setItem('y6_loads', String(Number(sessionStorage.getItem('y6_loads') || 0) + 1)));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    let toldRollback = false;
+    for (let waited = 0; waited < 20000 && !toldRollback; waited += 250) {
+      toldRollback = await page.evaluate(() => document.body.textContent.includes('지난 가져오기가 끝나지 않아 가져오기 전 기록으로 되돌렸습니다')).catch(() => false);
+      if (!toldRollback) await new Promise((r) => setTimeout(r, 250));
+    }
+    await page.waitForFunction(portfolioPanelsReady, { timeout: 30000 });
+    const recovered = await page.evaluate((keys) => ({ keys: keys.map((key) => localStorage.getItem(key)), held: window.getPortfolioData().map((row) => row.ticker),
+      loads: Number(sessionStorage.getItem('y6_loads')), marker: sessionStorage.getItem('aio_restore_recovered') }), RESTORE_KEYS);
+    check('v61.04 unfinished_restore_rolls_back_at_load', JSON.stringify(recovered.keys) === JSON.stringify(seeded) && recovered.held.join() === 'AAPL' && toldRollback
+      && recovered.loads === 2 && recovered.marker === null,
+      JSON.stringify({ toldRollback, held: recovered.held, loads: recovered.loads, marker: recovered.marker, differs: RESTORE_KEYS.filter((key, i) => recovered.keys[i] !== seeded[i]) }));
+  } finally {
+    await one.close();
+  }
+
+  // Two tabs: the confirm in the first describes one holding; the second tab adds one before the click. The click writes
+  // nothing and opens the confirm again with two; the second 확인 replaces both.
+  const two = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+  try {
+    const first = await openRestorePage(two);
+    await first.evaluate(() => { localStorage.clear(); localStorage.setItem('aio_disclaimer_ack_v1', '1'); localStorage.setItem('aio_portfolio_data', '[{"ticker":"AAPL","qty":1}]'); });
+    await first.reload({ waitUntil: 'domcontentloaded' });
+    await first.waitForFunction(portfolioPanelsReady, { timeout: 30000 });
+    const second = await openRestorePage(two);
+    const opened = await first.evaluate(async ({ fileText, startImport, confirmText }) => {
+      [startImport, confirmText] = [startImport, confirmText].map((src) => (0, eval)(`(${src})`));
+      startImport(fileText);
+      return confirmText();
+    }, { fileText, startImport: String(startImport), confirmText: String(confirmText) });
+    await second.evaluate(() => window.savePortfolioData([...window.getPortfolioData(), { ticker: 'NVDA', qty: 3 }]));
+    await first.waitForFunction(() => window.__aioPfOtherTab === true, null, { timeout: 5000 });
+    const stale = await first.evaluate(async ({ confirmText, pressConfirm }) => {
+      [confirmText, pressConfirm] = [confirmText, pressConfirm].map((src) => (0, eval)(`(${src})`));
+      const toasts = await pressConfirm();
+      const reopened = await confirmText();
+      const kept = JSON.parse(localStorage.getItem('aio_portfolio_data')).map((row) => row.ticker);
+      const done = await pressConfirm({ toasts: 2 });
+      return { toasts: done, reopened, kept, firstToast: toasts[0], after: JSON.parse(localStorage.getItem('aio_portfolio_data')).map((row) => row.ticker) };
+    }, { confirmText: String(confirmText), pressConfirm: String(pressConfirm) });
+    check('v61.04 stale_confirm_reopens_with_other_tab_scope',
+      /지금 보유 1종목이 대체됩니다/.test(opened || '') && /다른 탭에서 기록이 바뀌어/.test(stale.firstToast || '')
+      && stale.kept.join() === 'AAPL,NVDA' && /지금 보유 2종목이 대체됩니다/.test(stale.reopened || '')
+      && stale.after.join() === 'MSFT' && /완료/.test(stale.toasts[1] || ''),
+      JSON.stringify({ opened, ...stale }));
+  } finally {
+    await two.close();
+  }
+}
+
 async function main() {
   mkdirSync(artifactDir, { recursive: true });
   const server = isLive ? null : await startLocalServer(port, { label: 'portfolio-vault/server' }); // Shared lifecycle
@@ -576,9 +717,8 @@ async function main() {
     check('PFE2-13 import_does_not_claim_completion_on_persist_failure (P1187)',
       ackPaths.importResult?.preModalHidden === true && ackPaths.importResult?.modalShown === true
       && ackPaths.importResult?.messages.length === 1
-      && /영구 저장 실패/.test(ackPaths.importResult.messages[0])
-      && /가져오기가 확정되지 않았습니다/.test(ackPaths.importResult.messages[0])
-      && !/가져오기 완료/.test(ackPaths.importResult.messages[0]),
+      && /아무것도 바꾸지 않았습니다/.test(ackPaths.importResult.messages[0])
+      && !/완료|일부/.test(ackPaths.importResult.messages[0]),
       JSON.stringify(ackPaths.importResult));
     check('PFE2-14 clear_all_does_not_claim_completion_on_persist_failure (P1187)',
       ackPaths.clearResult?.preModalHidden === true && ackPaths.clearResult?.modalShown === true
@@ -1143,10 +1283,10 @@ async function main() {
       if (parse(partial).ok || parse({ ...oldContents, cashBalances: {} }).ok) throw new Error('unsafe full restore accepted');
       const oldBundle = parse(oldContents);
       if (!oldBundle.ok) throw new Error('pre-multicurrency full backup refused');
-      await _pfRestoreBackupSections(oldBundle.contents);
+      await window._pfPortfolioBackup.restore(oldBundle, _pfRestoreEnv(), null);
       const oldRestored = JSON.stringify(bridge.read().balances);
       const roundTrip = window._pfPortfolioBackup.parse(JSON.stringify(bundle));
-      await _pfRestoreBackupSections(roundTrip.contents);
+      await window._pfPortfolioBackup.restore(roundTrip, _pfRestoreEnv(), null);
       const newRestored = JSON.stringify(bridge.read().balances);
       return { legacyRead, legacyKeptAfterRead, secondRead, restoredBox, saved, legacyDropped, refused, afterUnlock, exported, oldRestored, newRestored, encrypted: (localStorage.getItem('aio_portfolio_data') || '').startsWith('aio_enc::') };
     });
@@ -1174,6 +1314,7 @@ async function main() {
     check('v59.21 cash_save_keeps_typed_amount_through_a_refill', refillRace === '[{"currency":"KRW","amount":5000},{"currency":"USD","amount":700}]', String(refillRace));
     if (!isLive) {
       await runUsListingHoldingFixture(browser, check);
+      await runRestoreAtomicityFixture(browser, check);
       const journal = await browser.newPage({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
       try {
         await journal.addInitScript(() => localStorage.setItem('aio_disclaimer_ack_v1', '1'));

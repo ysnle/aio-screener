@@ -5,6 +5,7 @@
 // stay off the face of the screen; the card is the hover place the owner allowed for them.
 import { placeTooltipBody } from './term-tooltip.js';
 import { claimPopover, releasePopover, watchScroll, hoverSuppressed } from './popover.js';
+import { behindModal } from '../behaviors/layers.js';
 import { countOpenSessionsBetween, latestCompletedSession } from '../../domain/market/session/market-calendar.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 
@@ -115,6 +116,8 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
 
   // U05: content is rebuilt on every show, so a reopened card reflects the element's current value and date.
   const show = (el, via) => {
+    // A value behind an open sheet or dialog is the background's; its card would sit over the sheet and take Escape.
+    if (behindModal(doc, el)) { hide(); return; }
     if (anchor && anchor !== el) describe(anchor, card.id, false);
     const lines = [doc.createElement('p')];
     lines[0].className = 'aio-basis-text';
@@ -134,7 +137,7 @@ export function installValueBasis(doc, { root = globalThis, now = () => Date.now
     describe(el, card.id, true);
     anchor = el;
     openedBy = via;
-    claimPopover(doc, hide);
+    claimPopover(doc, hide, { anchor: el });
   };
 
   const onOver = (event) => { if (event.pointerType === 'touch' || hoverSuppressed(root)) return; const el = target(event); if (el) show(el, 'hover'); };

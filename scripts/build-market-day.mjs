@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { loadThemeMaps } from './build-scenario-state.mjs';
 import { buildMarketDay } from '../src/domain/market/day/facts.js';
+import { readableBriefs } from '../src/domain/briefing/brief-figures.js'; // a table amount with no proven scale stays out of the ledger
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { companyEventLog } from '../src/domain/market/day/company-events.js';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // the ledger reads plain rows
@@ -36,7 +37,7 @@ export function marketDayInputs(read = readJson, root = ROOT) {
     history: readHistoryRows(historyRaw),
     screener: expandScreenerArtifact(read('screener.json')), universe: read('screener-universe.json')?.universe || [],
     news: [...(data.news || []), ...(data.newsIntraday || [])], signals: telegram?.signals || [], channels: telegram?.sourceCatalog || [], telegramDigest: telegram,
-    calendar: read('earnings-calendar.json'), briefs: read('event-briefs.json'), macroHistory: read('macro-history.json'),
+    calendar: read('earnings-calendar.json'), briefs: readableBriefs(read('event-briefs.json')), macroHistory: read('macro-history.json'),
     macroCalendar: read('macro-calendar.json'), themes: themeMaps.usThemes, krThemeMap: themeMaps.krThemeMap, indexWeights: read('sp500-weights.json')?.rows || [], krWeights: read('kr-index-weights.json'), koreanNames: koreanNamesOr({}),
     // The company graph (static, sync-company-profiles): which listed companies an unlisted AI lab's events concern.
     companyGraph: read('company-profiles/graph.json'),

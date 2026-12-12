@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v61.03 — 올인원 투자 터미널</title>
+  <title>AIO Screener v61.04 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -3756,7 +3756,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <div class="aio-page-advanced-body">
     <section class="pf-fold-part pf-privacy" id="pf-security" aria-labelledby="pf-security-title">
       <h2 class="pf-fold-h" id="pf-security-title">보안</h2>
-      <p class="sh-portfolio-box">보유 내역은 이 브라우저에만 저장됩니다. AI 분석을 누를 때만 종목명·섹터·비중·수익률이 전송되고(수량·매수가·메모 제외, 처음 한 번 동의 확인), 브라우저 기록을 지우거나 기기를 바꾸면 백업 파일로만 되살릴 수 있습니다.</p>
+      <p class="sh-portfolio-box">보유 내역과 관심 종목은 이 브라우저에만 저장됩니다. AI 분석을 누르거나 채팅 질문이 내 보유·관심 종목을 물을 때만 그 범위가 전송됩니다(보유: 종목명·섹터·비중·수익률과 그 값으로 계산한 점검 결과, 관심: 종목 기호). 처음 한 번 동의를 묻고, 그 뒤에는 입력창 위에 포함 여부가 보이며 그 질문에서 뺄 수 있습니다. 개념 질문에는 쓰지 않고 수량·매수가·메모는 보내지 않습니다. 브라우저 기록을 지우거나 기기를 바꾸면 백업 파일로만 되살릴 수 있습니다.</p>
         <!-- v58.68: moved from the sidebar card — the PIN protects the portfolio this page stores. -->
             <!-- v30.11: Vault PIN 보안 설정 -->
             <div style="font-size:12px;color:var(--color-text-primary);font-family:var(--font-mono);margin-bottom:5px;cursor:pointer;padding:4px 6px;background:rgba(var(--ink-rgb),0.08);border:0.5px solid rgba(var(--ink-rgb),0.2);border-radius:var(--radius-inner);text-align:center;" data-action="_aioNextSiblingToggle" data-pass-el="1">
@@ -4044,7 +4044,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
           <section id="scr-custom" class="scr-custom" aria-label="맞춤 조건"><input type="hidden" id="scr-custom-conditions" value="[]"></section>
         </div>
         <div class="scr-panel-foot">
-          <button type="button" class="sx-link" data-aio-screener-action="reset-all-filters">조건 모두 지우기</button>
+          <button type="button" class="sx-link" data-aio-screener-action="reset-all-preview" data-aio-screener-arg="panel">조건 모두 지우기</button>
           <button type="button" class="sx-btn" data-aio-screener-action="close-panel" data-aio-screener-arg="scr-condition-panel">닫기</button>
         </div>
       </div>
@@ -4092,24 +4092,24 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
           </tr>
           <tr class="sh-screener-results-table-tablerow">
             <th class="scr-adv-col sh-screener-results-table-colhead-centered" title="워치리스트 추가/제거"></th>
-            <th class="scr-adv-col sh-screener-results-table-colhead-clickable" data-scr-sort="rank" role="button">순위<span class="scr-arrow"></span></th>
+            <th class="scr-adv-col sh-screener-results-table-colhead-clickable"><button type="button" class="scr-sort-btn" data-scr-sort="rank">순위<span class="scr-arrow"></span></button></th>
             <th class="scr-adv-col sh-screener-results-table-colhead-small">등급</th>
-            <th data-scr-sort="sym" role="button" class="sh-screener-results-table-colhead-pad7">종목<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-screener-results-table-colhead-pad7" data-scr-sort="sector" role="button">섹터<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-screener-results-table-colhead-end" data-scr-sort="momentum" role="button">모멘텀<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-end-colhead" data-scr-sort="trend" role="button">추세<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-end-colhead" data-scr-sort="lowvol" role="button">저변동 <span class="sh-screener-results-table-fine">↓역</span><span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-end-colhead" data-scr-sort="value" role="button" title="밸류(저PER/PBR/EV-EBITDA) — FMP 키 필요">밸류<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-end-colhead" data-scr-sort="quality" role="button" title="퀄리티(ROE/마진/매출성장) — FMP 키 필요">퀄리티<span class="scr-arrow"></span></th>
-            <th data-scr-sort="price" role="button" class="sh-end-colhead">현재가<span class="scr-arrow"></span></th>
-            <th data-scr-sort="ret1m" role="button" class="sh-screener-results-table-colhead-ruled">1개월<span class="scr-arrow"></span></th>
-            <th data-scr-sort="ret3m" role="button" class="sh-screener-results-table-colhead-fs12">3개월<span class="scr-arrow"></span></th>
-            <th data-scr-sort="ret6m" role="button" class="sh-end-colhead">6M<span class="scr-arrow"></span></th>
-            <th data-scr-sort="rsi" role="button" class="sh-end-colhead">RSI<span class="scr-arrow"></span></th>
-            <th data-scr-sort="pctSma50" role="button" class="sh-end-colhead">vs 50MA<span class="scr-arrow"></span></th>
-            <th data-scr-sort="kalman" role="button" title="추세 속도(연구 지표) — 칼만 필터(Kalman)로 잡음을 걸러 낸 최근 추세의 하루 속도. 확신도가 아닙니다. 예측 검증 미확립·상대 랭킹 연구 전용이며 매매 신호가 아닙니다" class="sh-end-colhead">추세속도<span class="sh-muted-fine">(연구)</span><span class="scr-arrow"></span></th>
-            <th data-scr-sort="vcpScore" role="button" title="VCP(변동성 수축 패턴) 가격 구조의 상대 상태. 매매 신호가 아님" class="sh-end-colhead">VCP 구조<span class="scr-arrow"></span></th>
-            <th class="scr-adv-col sh-end-colhead" data-scr-sort="mcap" role="button">시총<span class="scr-arrow"></span></th>
+            <th class="sh-screener-results-table-colhead-pad7"><button type="button" class="scr-sort-btn" data-scr-sort="sym">종목<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-screener-results-table-colhead-pad7"><button type="button" class="scr-sort-btn" data-scr-sort="sector">섹터<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-screener-results-table-colhead-end"><button type="button" class="scr-sort-btn" data-scr-sort="momentum">모멘텀<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="trend">추세<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="lowvol">저변동 <span class="sh-screener-results-table-fine">↓역</span><span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-end-colhead" title="밸류(저PER/PBR/EV-EBITDA) — FMP 키 필요"><button type="button" class="scr-sort-btn" data-scr-sort="value">밸류<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-end-colhead" title="퀄리티(ROE/마진/매출성장) — FMP 키 필요"><button type="button" class="scr-sort-btn" data-scr-sort="quality">퀄리티<span class="scr-arrow"></span></button></th>
+            <th class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="price">현재가<span class="scr-arrow"></span></button></th>
+            <th class="sh-screener-results-table-colhead-ruled"><button type="button" class="scr-sort-btn" data-scr-sort="ret1m">1개월<span class="scr-arrow"></span></button></th>
+            <th class="sh-screener-results-table-colhead-fs12"><button type="button" class="scr-sort-btn" data-scr-sort="ret3m">3개월<span class="scr-arrow"></span></button></th>
+            <th class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="ret6m">6M<span class="scr-arrow"></span></button></th>
+            <th class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="rsi">RSI<span class="scr-arrow"></span></button></th>
+            <th class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="pctSma50">vs 50MA<span class="scr-arrow"></span></button></th>
+            <th title="추세 속도(연구 지표) — 칼만 필터(Kalman)로 잡음을 걸러 낸 최근 추세의 하루 속도. 확신도가 아닙니다. 예측 검증 미확립·상대 랭킹 연구 전용이며 매매 신호가 아닙니다" class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="kalman">추세속도<span class="sh-muted-fine">(연구)</span><span class="scr-arrow"></span></button></th>
+            <th title="VCP(변동성 수축 패턴) 가격 구조의 상대 상태. 매매 신호가 아님" class="sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="vcpScore">VCP 구조<span class="scr-arrow"></span></button></th>
+            <th class="scr-adv-col sh-end-colhead"><button type="button" class="scr-sort-btn" data-scr-sort="mcap">시총<span class="scr-arrow"></span></button></th>
             <th class="scr-adv-col sh-screener-results-table-colhead-fs10" title="RSI·상대 랭크·모멘텀 조합 상태. 매매 신호가 아님">상대 상태</th>
             <th class="scr-adv-col sh-screener-results-table-colhead-fs10">시그널</th>
             <th class="scr-adv-col sh-screener-results-table-colhead-pad7x8">최신뉴스</th>
@@ -4357,8 +4357,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         </div>
         <div class="sh-row-ink06">
           <div>
-             <div class="sh-guide-cautions-body-amber">손절 기준과 투자 비중을 미리 적어 두세요</div>
-             <div class="sh-soft-body">포지션을 검토하기 전에 변동성에 맞는 무효화 기준 후보와 노출 한도를 기록하세요. 특정 비율이 손실을 막는다고 보장하지 않으며, 계획과 실제 변동을 사후 비교합니다.</div>
+             <div class="sh-guide-cautions-body-amber">기록에서 확인할 위험 요인</div>
+             <div class="sh-soft-body">변동성, 무효화 기준 후보, 노출 한도는 포지션 기록에서 함께 확인할 위험 요인입니다. 특정 비율이 손실을 막는다고 보장하지 않으며, 기록한 계획과 실제 변동을 사후에 비교합니다.</div>
           </div>
         </div>
         <div class="sh-row-ink06">
@@ -4369,8 +4369,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         </div>
         <div class="sh-guide-cautions-row-ongreen">
           <div>
-            <div class="sh-guide-cautions-body-green">시장 상태가 부담 쪽일 때는 비중 점검이 먼저입니다</div>
-            <div class="sh-guide-cautions-text">시장 상태는 추세·시장 폭·변동성·금리·신용·유가와 달러 6개 지표별 양호·중립·부담 판정이며 매매 승인이 아닙니다. 부담 지표가 많은 구간에서는 진입 근거·손실 한도·비중을 다시 확인하고, 근거가 약하면 관망도 하나의 선택입니다.</div>
+            <div class="sh-guide-cautions-body-green">시장 상태에 반영된 지표</div>
+            <div class="sh-guide-cautions-text">시장 상태는 추세·시장 폭·변동성·금리·신용·유가와 달러 6개 지표별 양호·중립·부담 판정이며 매매 승인이 아닙니다. 부담 판정이 많은 구간이면 어느 지표가 부담인지와 그 지표의 기준일을 함께 봅니다.</div>
           </div>
         </div>
         <div class="sh-row-ink06">
@@ -4609,12 +4609,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=61.03" defer></script>
-  <script src="./js/aio-kr-data.js?v=61.03" defer></script>
-  <script src="./js/aio-pages.js?v=61.03" defer></script>
-  <script src="./js/aio-core.js?v=61.03" defer></script>
-  <script src="./js/aio-data.js?v=61.03" defer></script>
-  <script src="./js/aio-ui.js?v=61.03" defer></script>
+  <script src="./js/aio-workspace.js?v=61.04" defer></script>
+  <script src="./js/aio-kr-data.js?v=61.04" defer></script>
+  <script src="./js/aio-pages.js?v=61.04" defer></script>
+  <script src="./js/aio-core.js?v=61.04" defer></script>
+  <script src="./js/aio-data.js?v=61.04" defer></script>
+  <script src="./js/aio-ui.js?v=61.04" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4673,7 +4673,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.03</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.04</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

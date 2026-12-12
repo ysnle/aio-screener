@@ -149,6 +149,39 @@ export function buildPopulationRankingIdentity(ranking = null) {
   return Object.keys(parts).length ? JSON.stringify(canonicalize({ byMarket: parts })) : null;
 }
 
+// Three separate facts about a stored study against the live ranking, never folded into one "일치":
+//   exactFull     — the study ranks with every factor the live ranking weights, at the same weights and versions;
+//   priceSubmodel — the live weights cut to the study's factors and renormalized equal the study's weights (same versions);
+//   convention    — the study's sample and trading rules are the live ranking's (one market, the population as of each
+//                   date, executed costs); conventionGaps names each difference the study record itself declares.
+// uncoveredShare is the share of the live weight on factors the study leaves out (0..1).
+export const CONVENTION_GAPS = Object.freeze(['pooled-markets', 'retrospective-universe', 'scenario-cost', 'population-policy']);
+export function modelIdentityRead({ fingerprint = null, liveWeights = null, backtest = null } = {}) {
+  let stored = null;
+  try { stored = fingerprint ? JSON.parse(String(fingerprint)) : null; } catch (_) { stored = null; }
+  const live = liveWeights && typeof liveWeights === 'object' && Object.keys(liveWeights).length ? liveWeights : MODEL_DEFAULT_WEIGHTS;
+  const studied = Array.isArray(stored?.activeFactors) && stored.activeFactors.length ? stored.activeFactors.map(String) : [...BACKTEST_ACTIVE_FACTORS];
+  const coverage = backtestFactorCoverage(live, studied);
+  const versionsMatch = !!stored && stored.factorRanksModelVersion === FACTOR_RANKS_MODEL_VERSION && stored.factorWeightsModelVersion === FACTOR_WEIGHTS_MODEL_VERSION;
+  const priceSubmodel = !!fingerprint && fingerprint === buildScreenerModelFingerprint({ weights: live, activeFactors: studied, priceBasis: stored?.priceBasis, rebalanceOffsets: stored?.rebalanceOffsets || BACKTEST_REBALANCE_OFFSETS, fwdDays: stored?.fwdDays, transactionCostBps: stored?.transactionCostBps, populationPolicy: stored?.populationPolicy });
+  const exactFull = priceSubmodel && versionsMatch && coverage.excluded.length === 0;
+  const gaps = [];
+  if (backtest?.icBasis === 'pooled-markets') gaps.push('pooled-markets');
+  const universe = backtest?.universePolicy;
+  if (!universe || universe.pointInTimeStatus !== 'PASS') gaps.push('retrospective-universe');
+  if (!backtest?.executionModel || backtest.executionModel.status !== 'live-execution') gaps.push('scenario-cost');
+  if (stored && stored.populationPolicy !== RANKING_POPULATION_POLICY) gaps.push('population-policy');
+  return Object.freeze({
+    exactFull,
+    priceSubmodel,
+    convention: !!stored && gaps.length === 0,
+    conventionGaps: Object.freeze(gaps),
+    covered: Object.freeze(coverage.covered),
+    excluded: Object.freeze(coverage.excluded),
+    uncoveredShare: coverage.excludedShare
+  });
+}
+
 // Live runtime model identity. The UI compares this with the artifact's stored fingerprint;
 // a mismatch means the stored rows were produced by a different model and must read as
 // disclosure, not validation. The identity is built from the weights the screen is

@@ -110,7 +110,8 @@ export function crossViewDuplicates(states, { allow = [] } = {}) {
  * and next (다음·확인·갈림길·지켜·…는지). Word classes over the rendered first-screen text; returns the missing elements.
  */
 export const HEAD_ELEMENTS = Object.freeze({
-  why: /때문|이유|뒤에는|보도|이끌|눌렀|누르|받쳐|받치|밀렸|빠져|에 내렸|에 올랐|힘은|탓|덕분|영향|주도|끌어/,
+  // "반도체가 오르며 S&P 500은 …": the head names the group that moved the index (day-narrative.js headOf), which is the why.
+  why: /때문|이유|뒤에는|보도|이끌|눌렀|누르|받쳐|받치|밀렸|빠져|에 내렸|에 올랐|힘은|탓|덕분|영향|주도|끌어|며 S&P 500/,
   soWhat: /판정|부담|쪽입니다|쪽이|구간|국면|유리|불리|덜었|덜어|키울|커질|어렵|버틴|우세|뜻입니다|가깝|조심|약세장|강세장|기대/,
   next: /다음|확인|갈림길|지켜|볼 것|는지|남은|기다/
 });

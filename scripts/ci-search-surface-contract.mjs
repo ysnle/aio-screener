@@ -138,6 +138,27 @@ check('v59.70 the glossary ranks the term itself first', search.matchTerms('PER'
   check('v60.19 the command search moves its highlight with End/Home/ArrowDown/ArrowUp (shared listbox rule)',
     count >= 3 && walk.join() === [`aio-cmd-opt-${count - 1}`, 'aio-cmd-opt-0', 'aio-cmd-opt-1', 'aio-cmd-opt-0'].join(), JSON.stringify({ count, walk }));
 }
+// Zero results, loading and a failed source were written only into a freshly inserted role=status inside the list;
+// the dialog's persistent live node stayed empty. Every state is now said by that one node, and the list adds none.
+{
+  const { createFakeDocument } = await import('./lib/fake-dom.mjs');
+  for (const query of ['꿹', '꿹꿹']) {
+    const doc = createFakeDocument();
+    const cmd = search.createCommandSearch({ root: { document: doc, setTimeout, clearTimeout }, documentRef: doc });
+    cmd.install();
+    doc.getElementById('aio-command-search').open = true;
+    doc.getElementById('aio-command-input').value = query;
+    const running = cmd.run(query);
+    const status = doc.getElementById('aio-command-status');
+    const during = status.textContent;
+    await running;
+    const list = doc.getElementById('aio-command-results');
+    const errors = list.querySelectorAll('.aio-state.is-error .aio-state__text').map((node) => node.textContent);
+    check(`v61.04 a search with no result says so in the persistent status node (${query})`, status.textContent.includes('검색 결과가 없습니다') && errors.every((text) => status.textContent.includes(text)), JSON.stringify({ status: status.textContent, errors }));
+    check(`v61.04 a search still loading says so in the persistent status node (${query})`, query.length < 2 || during === '찾는 중', during);
+    check(`v61.04 the result list adds no second live region (${query})`, list.querySelectorAll('[role="status"],[role="alert"]').length === 0);
+  }
+}
 check('v59.70 a typed symbol is offered only when no candidate is already it', search.typedSymbol('nvda', [{ symbol: 'NVDA' }]) === null && search.typedSymbol('ZZZZQ', []) === 'ZZZZQ' && search.typedSymbol('애플 주식', []) === null && search.typedSymbol('005930', [{ symbol: '005930.KS' }]) === null);
 
 // A listing response can arrive after the reader dismisses the dialog, edits within the debounce,

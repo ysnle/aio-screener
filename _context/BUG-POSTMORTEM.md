@@ -60,6 +60,456 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3122 - v61.04 - 자료 다시 시도가 성공하면 키보드 초점이 BODY로 사라짐 (2026-12-12)
+
+- symptom/reproduction: history.json·data.json을 막은 뒤 다시 시도 버튼에서 Enter를 누르고 자료가 도착하자 안내 줄이 지워지며 초점이 BODY가 됐다.
+- root_cause: installLoadFailureNotice의 retry가 안내 노드를 지우며 그 안의 초점 버튼도 함께 지웠고, 초점을 옮길 곳을 정하지 않았다.
+- fix: 다시 시도를 누를 때 초점이 그 버튼에 있었으면, 성공 후 현재 화면 제목(.page.active .page-title)으로, 다시 실패하면 새 다시 시도 버튼으로 옮긴다. 그 사이 다른 곳으로 옮긴 초점은 그대로 둔다.
+- violated_rule: 초점이 있던 노드를 지우는 갱신은 초점의 다음 자리를 정한다
+- prevention: SA-02 장애 브라우저 고정 검사가 키보드 다시 시도 뒤 초점이 화면 제목에 있는지 확인한다(이전 코드에서는 BODY로 실패).
+- verification/residual: node scripts/ci-sa-02-outage-browser-fixture.mjs
+- files: src/ui/components/data-state.js, scripts/ci-sa-02-outage-browser-fixture.mjs
+
+## P3121 - v61.04 - 검색 0건·실패를 상시 상태 노드가 알리지 않음 (2026-12-12)
+
+- symptom/reproduction: 검색 결과가 0건이거나 리서치·도움말 목록을 받지 못하면 화면에는 문구가 보였지만 대화상자의 상시 aria-live 노드는 빈 문자열이었다. 문구는 결과 목록 안에 새로 넣은 role=status·alert에만 있었다.
+- root_cause: paint가 결과 건수가 있을 때만 상태 노드에 썼고, 빈 결과·실패·불러오기 시간 초과는 목록 안의 새 상태 요소가 맡았다.
+- fix: statusText 하나가 건수, 찾는 중, 받지 못한 목록, 0건 문구를 상시 노드 #aio-command-status에 쓴다. 목록 안 상태 요소는 role을 지워 두 번 알리지 않는다. renderDataState의 시간 초과는 onTimeout으로 같은 노드에 알린다.
+- violated_rule: 한 대화상자의 상태 변화는 상시 live 노드 하나가 알린다
+- prevention: 검색 표면 계약이 0건과 실패 문구가 상시 상태 노드에 있고 목록 안에 live 영역이 없음을 확인한다.
+- verification/residual: node scripts/ci-search-surface-contract.mjs
+- files: src/ui/navigation/command-search.js, src/ui/components/data-state.js, scripts/ci-search-surface-contract.mjs
+
+## P3120 - v61.04 - 낮은 화면에서 AI 패널을 열면 입력 자동 초점이 제목과 닫기를 화면 밖으로 밀어냄 (2026-12-12)
+
+- symptom/reproduction: 320x205(400% 확대)에서 AI 패널을 열자 패널이 164px 스크롤되어 닫기 버튼이 y=-138, 입력칸 아래쪽이 210px로 화면 밖이었다.
+- root_cause: 패널은 overflow: hidden인 세로 flex였고 제목·안내·질문 칩·입력의 합이 화면보다 컸다. 지연된 입력 초점이 숨은 스크롤 영역을 밀어 머리 부분이 함께 사라졌다.
+- fix: 패널을 명시적 스크롤 소유자(overflow-y: auto)로 두고 제목과 닫기 줄을 그 안에서 sticky로 고정했다. 높이 480px 이하에서는 대화 영역이 최소 96px를 지킨다. 폰 폭의 position: relative는 sticky로 대신했다.
+- violated_rule: 패널의 제목과 닫기는 패널 자신의 스크롤 영역 안에서 고정한다
+- prevention: 검증 스크립트로 320x205와 640x410에서 열기 후 닫기와 입력이 모두 화면 안에 있음을 확인했다(닫기 y=26, 입력 139-183). 상설 게이트는 없다.
+- verification/residual: Playwright 320x205 @4x, 640x410 @2x에서 AI 패널 열기 후 닫기·입력 사각형
+- files: src/ui/styles/soft-ui.css
+
+## P3119 - v61.04 - 강제 색상 모드에서 상단 검색 아이콘과 경고 띠 아이콘이 사라짐 (2026-12-12)
+
+- symptom/reproduction: 강제 색상(Windows 고대비)에서 좁은 폭의 상단 검색 버튼은 대비되는 픽셀이 0개인 빈 칸이 됐다(일반 색상 190개). 경고 띠(.sx-banner)의 경고 표시도 334개에서 0개가 됐다.
+- root_cause: 두 아이콘은 CSS mask에 background-color로 칠했는데, 강제 색상은 모든 배경을 Canvas로 바꿔 칠한 색이 사라졌다.
+- fix: forced-colors: active에서 두 아이콘(검색 돋보기, 경고 표시)과 현재 탭 점에 forced-color-adjust: none과 시스템 전경색(ButtonText, CanvasText)을 준다. 셸의 mask 아이콘은 이 두 개가 전부다.
+- violated_rule: 모양을 배경색으로 그린 아이콘은 강제 색상에서 시스템 전경색을 쓴다
+- prevention: 터치 인체공학 브라우저 게이트가 강제 색상 320px에서 두 아이콘의 대비 픽셀이 0보다 큰지 확인한다(현재 195, 345; 규칙을 빼면 0, 0으로 실패).
+- verification/residual: node scripts/ci-touch-ergonomics-browser-check.mjs
+- files: src/ui/styles/shell-overlays.css, src/ui/styles/soft-ui.css, scripts/ci-touch-ergonomics-browser-check.mjs
+
+## P3118 - v61.04 - 200%·400% 확대에서 키보드 초점이 하단 탭 막대 뒤에 가려짐 (2026-12-12)
+
+- symptom/reproduction: 640x410(200%)과 320x205(400%) 화면에서 20개 화면의 첫 8회 Tab 160개 중 각각 24개, 52개 초점이 하단 탭 막대에 완전히 가려졌다(포트폴리오 첫 종목 추가 포함). 막대와 겹친 초점은 36개, 123개였다.
+- root_cause: 탭 막대 높이만큼의 scroll-padding-bottom이 html에 있었지만 .app이 화면에 고정되어 실제로 스크롤하는 요소는 #main-content였다. 초점 이동이 막대 아래까지만 스크롤했다. 205px 높이에서는 64px 고정 막대가 화면의 3분의 1을 차지했다.
+- fix: scroll-padding-bottom을 스크롤 소유자 .content(#main-content)로 옮기고 html 규칙을 지웠다. 높이 400px 이하의 좁은 화면(가로 폰, 400% 확대)에서는 탭 막대와 그 예약 여백을 없애고 상단 메뉴가 같은 목적지를 연다.
+- violated_rule: 고정 레이어가 예약한 공간은 실제로 스크롤하는 요소에 둔다
+- prevention: 터치 인체공학 브라우저 게이트가 200%·400% 확대 뷰포트에서 모든 화면의 첫 8회 Tab 초점이 고정 탭 막대와 겹치지 않음을 확인한다. html로 되돌리고 막대를 항상 두면 200%에서 25~31개, 400%에서 114~117개 위반으로 실패한다.
+- verification/residual: node scripts/ci-touch-ergonomics-browser-check.mjs
+- files: src/ui/styles/soft-ui.css, scripts/ci-touch-ergonomics-browser-check.mjs, architecture/qa-pipeline.json
+
+## P3117 - v61.04 - 화면 사이 일회용 전달이 전역 한 칸이라 엇갈린 소비가 지우고, 만료가 없고, 두 번째가 첫 번째를 덮음 (2026-12-12)
+
+- symptom/reproduction: 종목이 다른 소비가 값을 지워 올바른 소비가 받지 못했고, 24시간 지난 값을 받았고, 다른 화면으로 가는 두 번째 링크가 첫 번째를 덮었다.
+- root_cause: setResearchHandoff가 하나의 전역 슬롯에 라우트만 묶었다.
+- fix: 전달은 라우트마다 한 칸, 주체(종목·테마)와 시각을 싣는다. 라우트와 주체가 맞을 때만 소비하고, 60초 뒤 만료, 다른 화면으로 이동이 확정되면 버린다.
+- violated_rule: 일회용 전달은 한 번의 이동에 묶인다
+- prevention: y8-transitions 6절
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/navigation/research-handoff.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3116 - v61.04 - 퇴역한 #technical 링크를 앱 안에서 열면 metric·timeframe·return이 사라짐 (2026-12-12)
+
+- symptom/reproduction: 등록 13개 링크가 첫 진입에서는 #charts?metric=…를 지켰지만 앱 내부 이동에서는 #charts만 남았다.
+- root_cause: showPage의 별칭 변환이 대기 중 주소에는 적용되지 않았고, 라우터 routeDeepLinkHash가 별칭 이름을 다른 라우트로 보고 질의를 비웠다.
+- fix: showPage의 한 별칭 규칙이 대기 중 링크와 첫 주소 모두에 경로 인수와 질의를 그대로 옮긴다. routeDeepLinkHash는 별칭을 같은 라우트로 본다.
+- violated_rule: 별칭은 라우트 이름만 바꾸고 링크가 싣는 키는 옮긴다
+- prevention: y8-transitions 5절(227 목표 × 두 진입 방식)
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: js/aio-core.js, src/app/router.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3115 - v61.04 - 재무 공시로 가는 리서치 링크 36개의 도착 안내가 숨겨짐 (2026-12-12)
+
+- symptom/reproduction: route-targets의 지표 값이 '매출·마진·현금흐름' 같은 설명 문구라 재무 공시의 고정 ID 목록과 하나도 맞지 않아 안내가 숨겨졌다.
+- root_cause: 링크의 지표 개념 ID와 화면에 보이는 말이 분리되지 않았고, 목적지가 보여 주는 지표를 생성·검사하는 곳이 없었다.
+- fix: src/domain/knowledge/route-metrics.js가 목적지별 지표 ID와 문구, 기간 문구를 한 번 정한다. 생성기가 각 목표에 metricId를 쓰고 링크는 ID를 싣는다. 지식 코퍼스 검사는 모든 목표의 ID·기간이 목적지 목록에 있는지 본다(수정 전 자료 227건 실패). 목적지에 없는 ID는 한 줄로 말한다. 기술적 분석에도 도착 안내를 붙였다.
+- violated_rule: 링크가 싣는 지표는 목적지가 아는 ID이고, 모르는 지표는 숨기지 않고 없다고 말한다
+- prevention: y8-transitions 4절, ci-knowledge-corpus-check route-targets 구획
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/knowledge/route-metrics.js, scripts/build-knowledge-route-targets.mjs, public-data/knowledge/route-targets.json, scripts/ci-knowledge-corpus-check.mjs, src/ui/components/knowledge-arrival.js, src/ui/pages/entity.js, src/ui/pages/charts.js, src/ui/navigation/knowledge-route-state.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3114 - v61.04 - 리서치 링크 도착 안내의 '읽던 문서로 돌아가기'가 브라우저 직전 화면으로 감 (2026-12-12)
+
+- symptom/reproduction: 홈에서 같은 매크로 주소로 들어오면 버튼이 원칙 A1이 아니라 홈을 열었다.
+- root_cause: 버튼이 주소의 returnContext 대신 history.back()을 썼다.
+- fix: returnToDocument가 returnContext의 route와 문서 키(lesson 등)로 그 문서 주소를 연다. 일반 도착 안내와 재무 공시 안내가 같은 함수를 쓴다. 원칙·산업 지도 도착 패널도 같은 함수를 쓰고, 산업 지도 도착 문구는 지표·기간 등록표에서 읽는다.
+- violated_rule: 복귀 목적지는 링크가 이름 붙인 문서다
+- prevention: y8-transitions 3절
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/components/knowledge-arrival.js, src/ui/pages/entity.js, src/ui/pages/principles.js, src/ui/pages/atlas.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3113 - v61.04 - 테마에서 연 스크리너 범위가 주소에 없어 새로고침하면 사라짐 (2026-12-12)
+
+- symptom/reproduction: 테마 탐색의 '스크리너에서 … 종목 보기'로 연 테마 칩이 #screener 주소에 없어 새로고침이나 복사한 링크에서 사라졌다.
+- root_cause: 테마 범위가 일회용 전달로만 넘어오고 주소에 쓰이지 않았다.
+- fix: 스크리너가 테마 범위를 #screener?theme=<id>(한국 테마는 &market=KR)로 쓰고, 마운트 때 주소에서 읽어 칩과 구성 종목을 다시 만든다. 범위를 바꾸는 모든 경로(칩 제거, 전체 초기화, 시장 전환)가 같은 속성 설정으로 주소를 고친다. 같은 스크리너 안에서 뒤로·앞으로 이동하거나 주소를 고치면 hashchange·popstate가 마운트와 같은 해석(themeAddressChange·scopeFor)으로 범위를 다시 맞춘다.
+- violated_rule: 공유·새로고침할 수 있는 선택은 주소에 있다
+- prevention: y8-transitions 2절
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/pages/screener/page.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3112 - v61.04 - 종목 논지를 매매 기록에 적으러 가면 작성칸이 닫힌 접기 안에 있고 새로고침에 초안이 사라짐 (2026-12-12)
+
+- symptom/reproduction: 종목 쟁점의 '이 조건을 내 매매 기록에 적어 두기'는 포트폴리오의 거래 기록 폼을 채웠지만 부모 '기록' 접기가 닫혀 있어 칸이 보이지 않았고 초점은 페이지 제목에 남았다. 고친 초안은 새로고침 뒤 사라졌다.
+- root_cause: startBuyFromHandoff가 안쪽 폼만 열고 보이지 않는 수량 칸에 초점을 주었다. 초안은 화면 값뿐이었다.
+- fix: 폼과 그 위의 모든 접기를 열고 수량 칸에 초점, 도착을 알린다. 초안은 매매일지와 같은 저장소(PIN 암호화 포함)의 draft로 두고, 입력마다 저장, 기록 저장이나 초안 지우기에서 지운다. 다른 일지 쓰기(원칙 저장, 삭제)는 초안을 그대로 싣는다. 주소에는 넣지 않는다.
+- violated_rule: 이동 버튼은 도착한 작성칸을 보이게 하고, 개인 초안은 주소 밖 개인 저장소에서 저장하거나 지울 때까지 남는다
+- prevention: y8-transitions 1절
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y8-transitions.mjs
+
+## P3111 - v61.04 - 후보 기록의 비중복 표본을 미국 날짜로만 골라 한국·합산 통계에 겹친 기간이 남을 수 있음 (2026-12-12)
+
+- symptom/reproduction: 미국 창이 맞닿은 두 기록에서 앞 기록의 한국 창이 다음 기록의 한국 시작보다 늦게 끝나도 independentEvidence가 두 기록을 모두 한국 IC와 합산 평균에 넣었다. 지금 모델 결과가 0이라 실제 왜곡은 아직 없다.
+- root_cause: 결과가 미국 forwardDate만 저장했고 비중복 선택이 그 날짜 하나로 이뤄졌다.
+- fix: 생산자가 outcome.windows에 시장별 첫·마지막 관측을 적는다. 미국·한국 IC는 각 시장 창으로, 합산 상위−전체 값은 두 시장 모두 겹치지 않는 기록으로 고른다. 창이 없는 이전 기록은 한국·합산에서 undated로 센다(저장 원장은 그대로 읽힘).
+- violated_rule: 과거 빈도는 겹치지 않는 사례로 센다
+- prevention: y7-rank-validation 3절이 한국에서만 겹치는 반례와 생산자 창 기록을 본다.
+- verification/residual: node scripts/ci-candidate-archive-check.mjs
+- files: scripts/lib/candidate-archive.mjs, src/domain/screener/candidate-record.js, src/ui/pages/screener/validation-tab.js
+
+## P3110 - v61.04 - 실제 순위 기록의 빈 상태가 전체 기록 시작일·건수와 최신 모델의 결과 0을 한 문장으로 묶음 (2026-12-12)
+
+- symptom/reproduction: '10/5부터 48일 기록 중 — 21거래일 지난 기록이 없어 결과가 없습니다'로 읽혔지만 이전 모델 결과 28건이 있고 지금 모델의 첫 기록은 11/18이다. 첫 결과 시점은 '약 한 달'로만 적었다.
+- root_cause: summarizeCandidateArchive는 최신 식별자의 결과만 세는데 화면은 firstDate·recorded를 전체 원장에서 읽었다. 첫 결과 날짜를 시장 달력으로 계산하지 않았다.
+- fix: 요약이 이전 모델 결과 수, 지금 모델 첫 기록일, 시장 달력의 21번째 거래일로 계산한 첫 결과일과 남은 거래일(미국·한국 중 늦은 쪽)을 낸다. 빈 상태는 '전체 N일 / 이전 모델 결과 M건 / 지금 모델 K일 중 결과 0'과 날짜를 쓴다.
+- violated_rule: 범위가 다른 숫자를 한 문장에 묶지 않는다
+- prevention: y7-rank-validation 2절이 고정 원장으로 세 범위와 달력 계산 날짜(자체 휴장일 순회)를 대조한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/screener/candidate-record.js, src/ui/pages/screener/validation-tab.js, scripts/ci-candidate-archive-check.mjs
+
+## P3109 - v61.04 - 사후 검증이 가격 요인 4개만 다시 매긴 연구를 6요인 미국 순위와 '모델 일치'로 판정 (2026-12-12)
+
+- symptom/reproduction: 미국 순위는 모멘텀·추세·저변동·추세 속도·밸류·퀄리티 6요인(밸류 20%·퀄리티 20%)인데, readValidationState·summarizeValidation의 modelMatch가 true였다. 화면은 지금 순위의 검증처럼 성적을 말했다.
+- root_cause: liveScreenerModelFingerprint가 라이브 가중을 연구 요인 4개로 자른 뒤 재정규화해 비교했다. 가격 하위 모델의 상대 가중 일치와 전체 모델 일치가 한 불리언에 섞였다.
+- fix: modelIdentityRead가 전체 모델 일치·가격 요인 상대 가중 일치·표본/거래 규약 일치를 따로 내고 검증 밖 가중 비율을 계산한다. modelMatch는 전체 일치만 뜻한다. 사후 검증 머리·표·스크리너 읽기는 '가격 요인만 다시 계산, 밸류·퀄리티(지금 가중의 40%) 빠짐'과 세 사실을 따로 쓴다.
+- violated_rule: 부분 일치를 일치로 부르지 않는다
+- prevention: y7-rank-validation 1절이 6요인 라이브 가중과 4요인 연구에서 modelMatch false·priceSubmodel true·미커버 비율·세 사실 문장을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/screener/model-fingerprint.js, src/domain/screener/validation-summary.js, src/domain/screener/screener-read.js, src/ui/components/screener-validation.js, src/ui/pages/screener/validation-tab.js
+
+## P3108 - v61.04 - 가져오기 확인창이 쓰지 않을 현금 통화를 세고 관심목록·현금·일지·매매일지의 제외 행을 말하지 않았으며, 보유 0종목이면 백업 알림이 없었음 (2026-12-12)
+
+- symptom/reproduction: v1 파일에 cash '100'과 빈 cashBalances가 함께 있으면 확인창은 '현금 1개 통화'라 했지만 복원은 현금을 비웠다. 잘못된 관심목록·현금·일지·매매일지·환율 행은 조용히 빠졌다. 보유가 0종목이면 원장·일지·관심목록이 있어도 30일 백업 알림이 나오지 않았다.
+- root_cause: countBackupContents가 정규화된 잔액이 비면 옛 단일 금액으로 되돌아가 셌다. 제외 집계는 포지션과 원장에만 있었다. backupReminder는 보유 수만 받았다.
+- fix: 현금 수는 복원이 쓸 정규화 잔액에서만 센다. parseBackupData가 섹션마다 제외 수를 집계하고(매매일지는 journalIntake의 dropped와 duplicateIds) 확인창이 이름을 붙여 말한다. 다듬은 뒤 겹치는 관심목록 번호는 첫 목록만 남긴다. 백업 알림은 백업 파일에 들어가는 모든 섹션의 수(countBackupContents total)를 본다.
+- violated_rule: 확인창이 말하는 수는 실제로 쓸 스냅숏에서 나온다
+- prevention: scripts/unit-cases/y6-restore.mjs의 confirm-and-reminder 구획과 trade-round-trip 구획
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/data/portfolio-backup.js, src/app/portfolio-screen-bridges.js, js/aio-workspace.js, scripts/unit-cases/y6-restore.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P3107 - v61.04 - 전체 백업 가져오기가 한 항목 저장 실패 뒤 옛 기록과 새 기록을 섞어 남기고, 다른 탭이 바꾼 보유를 확인 없이 덮음 (2026-12-12)
+
+- symptom/reproduction: 관심목록 키 하나의 쓰기가 거절되면 포지션·원장은 새 값, 관심목록은 옛 값, 활성 목록 번호는 새 값으로 남았고 새로고침 뒤에도 그대로였다. 확인창을 연 뒤 두 번째 탭이 종목을 더하면 확인창은 1종목 대체라고 말한 채 2종목을 지웠다.
+- root_cause: js/aio-workspace.js의 복원이 포지션 → 가정 → 현금 → 일지 → 관심목록을 키별로 쓰고 원장·환율·매매일지를 병렬로 썼다. 브라우저 저장소에는 여러 키 트랜잭션이 없는데 쓰기 전 값을 남기지 않아 실패한 뒤 되돌릴 수 없었다. 확인창은 열 때의 보유만 설명하고 누를 때 다시 보지 않았다.
+- fix: src/data/portfolio-restore.js가 복원 계획 하나(키별 쓸 값)를 갖는다. 첫 쓰기 전에 모든 키의 저장 문자열을 읽어 지문을 만들고, 그 키가 있는 저장소에 복구 기록(aio_restore_journal)을 남긴다. 금고 키는 저장된 암호문 그대로 복사하므로 복호화된 값이 평문 저장소로 가지 않는다. 키마다 소유 경로로 쓰고 다시 읽어 맞는지 보며, 거절·예외·불일치가 하나라도 있으면 모든 키를 쓰기 전 문자열로 돌리고 '아무것도 바꾸지 않았습니다'라고만 말한다. 남은 복구 기록은 다음 로드에서 무엇이 읽기 전에 되돌린다(src/data/restore-journal.js, compatibility-globals.js). 확인창은 지문에 묶여, 누를 때 다른 탭이 바꿨으면 쓰지 않고 새 범위로 다시 연다.
+- violated_rule: 여러 키에 걸친 개인 기록 쓰기는 전부 바뀌거나 하나도 바뀌지 않아야 하며, 확인은 사용자가 본 상태에만 유효하다
+- prevention: scripts/unit-cases/y6-restore.mjs가 15개 키 각각에 용량 거절과 예외를 주입하고(금고 같은 저장소·분리 저장소 둘 다) 저장소와 복호화 캐시가 이전 상태와 바이트까지 같은지, 성공 시 새 상태 전체와 같은지, 금고 단계마다 탭 종료를 흉내 내 다음 로드가 되돌리는지, 지문 변경·잠금·판독 불가·진행 중 복원·복구 기록 공간 부족·복원 중 다른 탭 로드를 본다. scripts/ci-portfolio-vault-e2e.mjs가 실제 Chromium에서 관심목록 용량 거절, 남은 복구 기록의 로드 시 되돌림, 두 탭의 오래된 확인을 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-pipeline-semantics-check.mjs; node scripts/ci-portfolio-vault-e2e.mjs
+- files: src/data/portfolio-restore.js, src/data/restore-journal.js, src/app/compatibility-globals.js, src/app/portfolio-screen-bridges.js, js/aio-workspace.js, scripts/unit-cases/y6-restore.mjs, scripts/ci-portfolio-vault-e2e.mjs, scripts/fixtures/pipeline-semantics/portfolio.mjs, scripts/ci-esm-core-unit-check.mjs
+
+## P3106 - v61.04 - 도움말 유의사항이 손절·비중을 지시하는 문장으로 남음 (2026-12-12)
+
+- symptom/reproduction: 유의사항에 '손절 기준과 투자 비중을 미리 적어 두세요', '시장 상태가 부담 쪽일 때는 비중 점검이 먼저입니다'가 제목으로 보였다.
+- root_cause: 판단 지원 문구로 바꾼 뒤에도 index.html 도움말 유의사항의 두 제목과 본문은 행동 지시 형태로 남아 있었다.
+- fix: 제목을 '기록에서 확인할 위험 요인', '시장 상태에 반영된 지표'로 바꾸고 본문은 기록과 판정에서 확인할 항목을 적는다. 원금 손실과 AI 한계 안내는 유지한다.
+- violated_rule: 안내 문구는 확인할 근거를 말하고 매매 행동을 지시하지 않는다
+- prevention: 단위 검사가 유의사항 구간에 두 지시 문장이 없고 새 제목과 손실·AI 한계 안내가 있는지 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: index.html, scripts/unit-cases/y4-interactions.mjs
+
+## P3105 - v61.04 - 뉴스 전체의 검색이 이후 속보를 찾지 못해 주요에 있는 기사가 0건으로 나옴 (2026-12-12)
+
+- symptom/reproduction: '할리아', '12월 21일'은 주요 탭에 속보 링크가 있었지만 전체 뉴스 검색은 0건이었다. 0건 안내는 확인한 시간 범위를 말하지 않았다.
+- root_cause: 전체 뉴스 필터는 정규 묶음 모델에만 적용되고(news.js render), 속보(_serverNewsIntraday)는 주요의 중요 뉴스 후보에만 합쳐졌다. 검색 중에도 주요 5건은 전체 목록에서 빠졌다.
+- fix: 검색어가 있으면 laterSearchHits가 이후 속보 행에도 같은 필터(한국어 제목·원제·기호)를 적용하고, 결과마다 마감 묶음·이후 속보를 표시하며 주요 기사도 제외하지 않는다. 0건은 newsSearchEmptyText가 두 시간 범위를 적는다.
+- violated_rule: '전체'라는 이름의 검색은 화면이 가진 모든 묶음을 찾고, 찾은 범위를 밝힌다
+- prevention: 단위 검사가 한국어 제목·원제·기호·날짜 문구로 속보를 찾고 0건 문구가 두 범위를 적는지, 아키텍처 브라우저 게이트가 속보 전용 기사와 주요 기사의 차선 표시와 0건 범위를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-architecture-browser-check.mjs
+- files: src/ui/pages/news.js, scripts/unit-cases/y4-interactions.mjs, scripts/ci-architecture-browser-check.mjs
+
+## P3104 - v61.04 - 용어 사전 분류 버튼에서 Enter를 누르면 초점이 BODY로 빠짐 (2026-12-12)
+
+- symptom/reproduction: 두 번째 분류에서 Enter를 누르면 초점이 BODY로 갔고 다음 Tab은 닫기 버튼이었다. 결과 수 안내가 없었고, 검색어에 맞는 항목이 없는 분류가 전체로 돌아가도 초점은 누른 버튼에 남았다.
+- root_cause: renderCats가 선택할 때마다 #glossary-cats를 innerHTML로 다시 써 누른 버튼이 문서에서 사라졌다.
+- fix: 분류 버튼을 유지하고 aria-pressed와 글자만 바꾼다. 분류 집합이 바뀌어 다시 만들 때와 전체로 돌아갈 때는 최종 선택 키에 초점을 준다. 선택마다 결과 수를 한 번 알린다.
+- violated_rule: 선택 상태만 바뀌는 조작은 조작한 요소를 교체하지 않는다
+- prevention: 단위 검사가 같은 버튼 노드·초점·aria-pressed·안내 1회·전체 대체를, 반응형 브라우저 게이트가 Enter 뒤 초점과 다음 Tab, 검색 닫기 복귀, 빈 분류의 전체 대체를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-responsive-browser-check.mjs
+- files: src/ui/knowledge/glossary-modal.js, scripts/unit-cases/y4-interactions.mjs, scripts/ci-responsive-browser-check.mjs
+
+## P3103 - v61.04 - 근거 시트를 연 뒤 Esc 한 번이 배경 설명 카드만 닫거나 닫힌 뒤 설명 카드가 다시 뜸 (2026-12-12)
+
+- symptom/reproduction: 390 폭에서 행을 포인터로 누른 뒤 첫 Esc는 배경의 기준 카드만 닫고 두 번째 Esc가 시트를 닫았다. 1440에서도 Esc로 패널을 닫으면 쉬고 있는 포인터 아래 칸의 설명 카드가 새로 열렸다.
+- root_cause: 값 설명 카드는 비모달 레이어로 쌓이는데 모달 시트가 열려도 배경 카드를 정리하지 않았고, 시트가 열린 동안에도 배경 값에 카드를 열었다. 시트가 닫히며 움직인 화면은 실제 포인터 이동 없이 hover를 일으켰다.
+- fix: openLayer가 모달 층을 열 때 그 층 밖을 설명하는 transient 카드(claimPopover의 anchor)를 닫고, value-basis는 behindModal인 값에는 카드를 열지 않는다. closeWhyDrawer는 awaitPointerMove로 다음 실제 이동까지 hover를 미루고 기호로 찾은 행(없으면 표 영역)에 초점을 돌려준다.
+- violated_rule: Esc 한 번은 맨 위 층 하나만 닫고, 새 모달은 배경에 속한 임시 설명을 남기지 않는다
+- prevention: 단위 검사가 레이어 스택에서 배경 카드 정리·내부 카드 우선 닫기·Esc당 한 층을, 브라우저 게이트가 1440·390에서 포인터 클릭 후 Esc 한 번의 행 복귀와 닫기 버튼 복귀를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screener-controls-contract.mjs
+- files: src/ui/behaviors/layers.js, src/ui/components/popover.js, src/ui/components/value-basis.js, src/ui/pages/screener/inspector.js, scripts/unit-cases/y4-interactions.mjs, scripts/ci-screener-controls-contract.mjs
+
+## P3102 - v61.04 - 표 검색 0건일 때 조건 통과 수와 빈 표가 따로 보이고 가장 가까운 버튼이 조건 전체를 지움 (2026-12-12)
+
+- symptom/reproduction: 표에서 없는 문자열을 찾으면 머리에는 332종목 통과, 표는 0행이었고 표 위 줄은 '0종목 표시'만 적었다. 빈 표 안내는 '전체에서 찾으려면 조건을 지웁니다'였고 조건 모두 지우기는 무엇이 바뀌는지 말하지 않고 바로 지웠다. 검색창의 change가 누름 도중 표를 다시 그려 버튼 누름이 사라지기도 했다.
+- root_cause: renderTableStatus가 검색어를 몰라 검색 결과와 조건 통과를 같은 줄에 두지 않았고, 빈 표 행은 매 렌더마다 새로 만들어졌으며, 전체 초기화는 미리보기 없이 reset-all-filters를 실행했다.
+- fix: tableStatusLead가 검색 중이면 '검색 결과 N · 조건 통과 M'을 쓰고, 빈 표의 첫 동작은 검색어만 지우기(시장·섹터·정렬 유지, 초점은 검색창), 조건 모두 지우기는 resetAllChanges로 바뀔 항목을 먼저 보여 준 뒤 확인을 받는다. 바뀌지 않은 빈 표 행은 노드를 유지한다.
+- violated_rule: 같은 화면의 두 숫자가 서로 다른 범위를 셀 때는 한 줄에 함께 범위를 밝히고, 되돌리기 쉬운 동작이 가장 가깝다
+- prevention: 단위 검사가 표 줄 문구와 초기화 목록을, 브라우저 게이트가 세 폭에서 줄 문구·첫 동작·미리보기·검색어만 지우기 후 범위 유지와 초점을 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screener-controls-contract.mjs
+- files: src/ui/pages/screener/table.js, src/ui/pages/screener/filters.js, index.html, scripts/unit-cases/y4-interactions.mjs, scripts/ci-screener-controls-contract.mjs
+
+## P3101 - v61.04 - 표에서 인용한 행이 어느 열(분기·누계)인지와 표 통화를 잃음 (2026-12-12)
+
+- symptom/reproduction: 저장 인용은 표의 한 행('Net cash provided by operating activities 170,054 137,519 504,634 440,788')뿐이라, 값이 3개월 열인지 9개월 누계 열인지 알 수 없었다. KLIC 영업현금흐름 '$ 71,915'는 누계 열 값이었다.
+- root_cause: 검증 경로(verifyQuotedItems)는 표 제목의 배율만 읽고 열 머리(Three/Nine Months Ended)와 제목의 통화를 행과 함께 저장하지 않았다.
+- fix: quote-scale.js quoteTable이 행 위 가장 가까운 열 머리 묶음과 값의 열 위치로 기간(quarter·cumulative·annual)을, 표 제목으로 통화를 읽어 행의 table에 남긴다. figurePeriod는 라벨 다음으로 table.period를 읽어 누계 열을 분기 컨센서스와 비교하지 않고, 읽기는 누계 열 라벨에 '(누적)'을 붙인다.
+- violated_rule: 표 값은 기간 열과 배율·통화를 함께 증명한다
+- prevention: scripts/unit-cases/y3-brief-amounts.mjs 2절이 SNOW 표 모양의 원문으로 분기·누계 열과 컨센서스 비교 제외를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/briefing/quote-scale.js, src/domain/briefing/event-briefs.js, src/domain/briefing/brief-read.js, src/domain/briefing/brief-figures.js, scripts/unit-cases/y3-brief-amounts.mjs
+
+## P3100 - v61.04 - 실패한 공시 재검증이 성공처럼 기록되어 재검증 대기열에서 빠짐 (2026-12-12)
+
+- symptom/reproduction: 재검증 대상 브리프가 원문을 못 받거나 모델이 JSON을 돌려주지 않아도 verifier가 현재 버전으로 올라가, 옛 내용이 검증된 것처럼 남고 다시 시도되지 않았다.
+- root_cause: fetch-event-briefs.mjs가 '마지막 시도'와 '마지막 성공'을 verifier 하나로 기록했다. 중복 유료 호출을 막으려고 실패 분기에서도 verifier를 올렸다.
+- fix: 실패는 reverify: { version, failedAt, reason, sha256 }로 남기고 verifier는 그대로 둔다. 같은 버전·같은 원문 해시면 유료 호출 없이 저장본을 유지하고(대기열에는 남음), 버전이 오르거나 원문이 바뀌거나 원문을 못 받았던 경우는 다시 시도한다. 성공하면 verifier를 올리고 reverify를 지운다. 실패·건너뜀 뒤에도 콜 요약 단계는 계속 돈다.
+- violated_rule: 시도 기록과 성공 기록을 한 필드로 합치지 않는다
+- prevention: scripts/unit-cases/y3-brief-amounts.mjs 4절이 원문 실패, 모델 실패, 같은 해시 반복, 바뀐 원문, 성공을 빌드 함수로 돌린다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: scripts/fetch-event-briefs.mjs, scripts/unit-cases/y3-brief-amounts.mjs
+
+## P3099 - v61.04 - 공시 요약의 표 금액이 표 단위 없이 달러로 표시됨(SNOW 영업현금흐름 $170,054) (2026-12-12)
+
+- symptom/reproduction: 저장된 브리프 105건 중 30건, 89개 행(수치 70·부문 18·전망 1)이 배율 없는 표 금액이었다. SNOW 12/2 영업현금흐름 '$170,054', 설비투자 '(4,301)'은 천 달러 표의 칸인데 달러로 읽혔고, 화면·요약 표·채팅 도구가 그대로 썼다.
+- root_cause: 표 제목의 배율을 값에 붙이는 규칙(captionScaledValue)은 verifier 3부터였고, 이 행들은 verifier 1·2 브리프(85·14건)에 있었다. 재검증은 조회 기간(4일) 안의 공시만 다시 보므로 옛 브리프는 그대로 남았다. 화면 쪽에는 배율이 증명되지 않은 금액을 거르는 판정이 없었다.
+- fix: src/domain/briefing/brief-figures.js에 판정 하나(scaleUnproven)와 읽기 하나(readableBriefs)를 두었다. 배율 없는 금액 행은 라벨·지표만 남기고 값·설명·인용·예상치·계산 변화율을 지운다. 브라우저는 EVENT_BRIEFS 적재 때(shared-artifacts prepare, 부팅 밖 지연 import) 이 읽기를 거쳐 모든 화면과 채팅 도구가 같은 사본을 읽는다. 원장·투자 조사·시나리오·실적 맥락 생산기도 파일을 읽을 때 같은 읽기를 쓴다. 보류 행은 얼굴 요약 표와 브리프 목록에서 빠지고, 브리프 블록의 공시 링크 옆에 '일부 금액은 표 단위 확인 중'을 한 번 쓴다(얼굴에 수집 사정 표지를 두지 않는다).
+- violated_rule: 원문 배율이 증명되지 않은 금액은 표시·차트·비교·채팅에 쓰지 않는다
+- prevention: scripts/unit-cases/y3-brief-amounts.mjs가 공백·0·null·비율·배율 누락·괄호·주당값·구간 값과 공유 사본 적재를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/briefing/brief-figures.js, src/domain/briefing/quote-scale.js, src/domain/briefing/earnings-summary.js, src/data/artifact-registry.js, src/data/shared-artifacts.js, src/ui/components/event-briefs.js, scripts/build-market-day.mjs, scripts/build-scenario-state.mjs, scripts/producer/earnings-context.mjs, scripts/producer/market-investigation.mjs, scripts/unit-cases/y3-brief-amounts.mjs
+
+## P3098 - v61.04 - 포트폴리오 보안 안내가 'AI 분석을 누를 때만 전송'이라고 실제와 다르게 설명함 (2026-12-12)
+
+- symptom/reproduction: 포트폴리오 설정의 보안 문장은 AI 분석 버튼을 누를 때만 보낸다고 했지만 채팅은 다른 화면에서도 질문에 따라 보유 요약·점검 결과와 관심 종목을 썼다.
+- root_cause: 채팅 경로가 생긴 뒤 정책 문장을 동작과 대조하지 않았다.
+- fix: index.html 문장이 저장 위치, AI 분석 버튼과 채팅 질문이 보유·관심을 물을 때만 그 범위를 보내는 것, 보내는 항목(보유: 종목명·섹터·비중·수익률·점검 결과, 관심: 종목 기호), 첫 동의와 입력창 위 포함·제외, 개념 질문 미사용, 수량·매수가·메모 미전송을 말한다.
+- violated_rule: 정책 문장은 동작이 바뀐 같은 배치에서 동작과 대조한다
+- prevention: y2-chat-scope.mjs가 문장의 각 요소를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: index.html, scripts/unit-cases/y2-chat-scope.mjs
+
+## P3097 - v61.04 - 빈 등락률이 AI 입력에서 '가격 N/A (0.00%)'가 되고 빈 시세가 0원 근거로 쓰임 (2026-12-12)
+
+- symptom/reproduction: price null, pct 공백인 시세가 비교 표본에 '가격 N/A (0.00%)'로 들어갔다. 채팅 시세 근거 행도 price와 envelope price가 모두 비면 Number(null)=0으로 같은 값 0이 되어 답변 숫자 검사의 근거가 될 수 있었다.
+- root_cause: screener-query.js와 quote-evidence.js가 공통 결측 규칙(readNumber) 대신 Number()·isNaN으로 변환해 null·빈 문자열·공백을 0으로 만들었다.
+- fix: 두 곳 모두 src/domain/shared/number.js readNumber를 쓴다. 결측 등락률은 출력하지 않고, 실제 0만 0.00%로 쓴다. 화면 값(signedText/changeText)과 같은 판정이다.
+- violated_rule: 결측과 0을 구분하는 판정은 readNumber 하나다
+- prevention: y2-chat-scope.mjs가 null·''·공백·NaN·Infinity·문자를 표본, 화면 값, 시세 근거 행에서 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/context/screener-query.js, src/ai/response/quote-evidence.js, scripts/unit-cases/y2-chat-scope.mjs
+
+## P3096 - v61.04 - 책·용어·지표 추천 질문에도 종목 비교 표본이 붙고 1종목 표본을 분산이라 부름 (2026-12-12)
+
+- symptom/reproduction: '초보자용 책 추천', '용어를 찾아줘', '공부할 경제 지표 추천'에 565자 종목 비교 표본이 붙었고 '책을 소개해줘'에는 붙지 않았다. 한 행뿐인 표본도 '분산 비교 표본'이라 불렸고 범위·기준일·제외 사유가 없었다.
+- root_cause: isBroadRecommendationQuery가 추천·찾아줘 같은 동사만 보고 목적어(종목인지 책·용어인지)를 보지 않았다. 표본 머리는 행 수와 무관하게 같은 문구였다.
+- fix: recommendationIntent가 요청 동사와 동사에 가장 가까운 목적어(종목 / 학습·정보 자료)를 읽어 종목 추천에만 표본을 붙인다. 표본 머리는 범위·기준 시각·제외 수(매도 신호·ETF·지수·환율·가상자산)를 쓰고, 2행 미만이면 분산이라 하지 않는다. ○○주 명사(배당주·관련주·대장주 등)는 종목 목적어이고 주 단위·지명·주주 낱말은 아니며, 말고·대신 뒤의 목적어가 요청 대상이다.
+- violated_rule: 요청하지 않은 자료를 입력에 붙이지 않는다. 표본은 범위와 한계를 먼저 밝힌다
+- prevention: y2-chat-scope.mjs가 같은 의도의 다른 표현 13개와 1행 표본 머리를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/context/screener-query.js, src/ui/chat/panel.js, scripts/unit-cases/y2-chat-scope.mjs
+
+## P3095 - v61.04 - 포트폴리오 이론 같은 개념 질문에도 보유·관심 종목이 AI 입력에 붙음 (2026-12-12)
+
+- symptom/reproduction: '포트폴리오 이론이란?'이 개인 질문으로 읽혀 동의 카드가 뜨거나 동의 뒤 보유와 관심 목록이 함께 붙었다. 포트폴리오 화면에서는 모든 질문이 개인 질문이었고, 보유 질문에도 관심 목록이 따라갔다. 동의한 사용자는 이번 답변에 무엇이 들어가는지 볼 수도 뺄 수도 없었다.
+- root_cause: personal-turn.js가 낱말 하나(포트폴리오·리밸런싱 등)나 포트폴리오 라우트만으로 개인 질문을 정했고, 개인이면 보유와 관심을 언제나 함께 넣었다. 제외 선택은 다음 전송에서 지워져 재시도에 남지 않았다.
+- fix: questionScope가 질문을 의도(개념) × 대상(소유격·보유·관심·포트폴리오) × 시간으로 읽어 general/holdings/watchlist/both를 정하고, 라우트는 대상 없는 질문에만 단서로 쓴다. personalTurn은 범위의 자료만 넣고, 입력창 위 안내(includeNote/paintIncludeNote)에 포함 여부와 제외 버튼을 둔다. 제외는 기존 withoutHoldings 경로를 쓰고 같은 질문의 재시도까지 유지된다(keptExclusion). 동의 카드는 범위별 문구. 소유격 없는 보유·관심 낱말은 같은 절 앞에 다른 보유 주체(회사·인물·기관·외국인·연기금·티커 등)가 없을 때만 사용자의 것으로 보고, 말고·빼고·제외하고로 비켜 둔 언급은 빼며, 찜은 단독 낱말이나 찜한 종목일 때만 관심 목록이다.
+- violated_rule: 질문의 의도와 대상이 보낼 사용자 자료의 범위를 정한다. 화면 위치는 단서일 뿐이다
+- prevention: scripts/unit-cases/y2-chat-scope.mjs의 질문 모양 행렬(81문항 × 홈·포트폴리오)이 합성 표식으로 입력 문자열의 포함 여부를 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/ai/context/personal-turn.js, src/app/chat-globals.js, src/ui/chat/panel.js, src/ui/components/chat-consent-choices.js, scripts/unit-cases/y2-chat-scope.mjs
+
+## P3094 - v61.04 - 검색을 쓰는 공시 요약 AI 요청이 12/11 10시(UTC)부터 매시간 400으로 거절됨 (2026-12-12)
+
+- symptom/reproduction: event-briefs.json status.ai가 매시간 provider-http-400-invalid-request였고 월간 요청 수가 44에서 멈췄다. 실적 뒤 주가 반응 이유와 콘퍼런스콜 요점이 만들어지지 않았다.
+- root_cause: 거절 사유에 부분 이름이 붙지 않았다: 메시지가 인용·검색·스키마·사고·도구·메시지·모델 어느 낱말도 담지 않았다. 검색 도구의 allowed_domains에 제공자 크롤러가 읽지 못하는 사이트가 있으면 요청 전체가 거절되는 경우로 추정한다(로컬에 자격증명이 없어 본문은 확인하지 못함).
+- fix: 공용 전송(postSharedAi)이 "읽을 수 없는 사이트" 거절에서 지목된 사이트를 allowed_domains에서 빼고 한 번 다시 묻는다. 남는 사이트가 없으면 사유에 -domains를 붙인다. 다시 물을 때 실행 기록에 뺀 사이트를 남긴다.
+- violated_rule: 거절된 요청의 사유는 고칠 자리를 가리킨다
+- prevention: shared-ai-retry 단위 사례가 거절된 사이트를 빼고 한 번만 다시 묻는지, 전부 거절되면 사유가 부분을 이름 붙이는지 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: scripts/lib/ai-shared-analysis.mjs, scripts/unit-cases/shared-ai-retry.mjs
+
+## P3093 - v61.04 - 시간별 Pages 배포가 4회 연속 건너뛰어져 실제 사이트가 4시간 묵음 (2026-12-12)
+
+- symptom/reproduction: 2026-12-12 03:26~06:26Z의 시장 자료 배포 4회가 모두 "main이 이미 움직였다"로 끝났고 실제 사이트는 v61.01과 02:50Z 자료에 머물렀다. 신선도 감시는 pages-data-freshness age=225m로 실패했다.
+- root_cause: 수렴 드라이버(ensure-live-convergence.mjs)가 자기 커밋의 CI만 기다려 그 커밋을 Pages에 넘겼다. 그 3분 사이 공시 요약 수집기의 커밋이 들어오면 넘긴 커밋은 낡은 것이 되고, 공시 요약 커밋은 스스로 배포를 요청하지 않아 뒤따르는 배포가 없었다. 공시 요약 파일은 실행 상태(ai 400 ↔ idle)만 바뀌어도 커밋이 되어 매시간 그 자리에 커밋이 생겼다.
+- fix: 드라이버가 기다린 뒤 main을 따라간다: head가 움직였으면 새 head의 증명된 CI를 기다려(최대 3번, 각 10분) 그 커밋을 넘긴다. 공시 요약 수집기는 AI를 부르지 않은 실행에서 직전의 요청 거절 사유를 유지해 상태만 뒤집히는 커밋을 만들지 않는다.
+- violated_rule: 배포를 넘기는 쪽은 넘기는 순간의 main을 본다. 발행 파일의 실행 상태는 실행마다 뒤집히지 않는다
+- prevention: ci-codex-structure-regression-fixture가 실제 드라이버를 가짜 API로 돌려 움직인 head를 넘기는지, 움직이지 않은 head와 증명 없는 head에서 기다린 커밋을 넘기는지 확인한다(이전 코드에서 첫 경우 실패).
+- verification/residual: node scripts/ci-codex-structure-regression-fixture.mjs
+- files: scripts/ensure-live-convergence.mjs, scripts/fetch-event-briefs.mjs, scripts/ci-codex-structure-regression-fixture.mjs
+
+## P3092 - v61.04 - 61번째 기록에 닿을 수 없고, 같은 식별자 두 기록이 함께 삭제됨 (2026-12-12)
+
+- symptom/reproduction: "전체 기록 61건"이 최신 60건만 보였고, 가져온 기록에 같은 id가 둘이면 삭제 한 번에 둘 다 지워졌다. id 없는 기록은 읽을 때마다 새 id를 받았다.
+- root_cause: 목록이 slice(0, 60)으로 끝났고, 삭제가 id로만 걸렀으며, 정규화가 id 충돌과 누락을 그대로 두거나 난수로 채웠다.
+- fix: "더 보기"로 60건씩 더 보인다. 정규화(journalIntake)가 겹친 id에 -2 접미사를 붙이고 수를 알리며, 없는 id는 위치·날짜로 정한다. 삭제는 위치와 id가 모두 맞을 때 한 건만 지운다.
+- violated_rule: 목록의 건수는 사용자가 닿을 수 있는 건수이고, 삭제 확인은 한 기록만 가리킨다
+- prevention: 가짜 DOM에서 61건 더 보기와 같은 id 두 건 중 한 건 삭제를 실행한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3091 - v61.04 - "0일의 5.0배" 비율과 아주 작은 수량의 소실 (2026-12-12)
+
+- symptom/reproduction: 이익 거래 보유 중앙값이 0일일 때 "0일의 5.0배"라고 적었고, 1e-13 수량은 받은 뒤 대응과 열린 보유에서 조용히 사라졌다.
+- root_cause: 비율 분모를 max(1, 0)으로 바꿨고, 대응 잔여 판정이 절대값 1e-12였다.
+- fix: 분모가 0이면 비율 없이 일수만 적는다. 잔여 판정을 거래 자기 수량의 비율로 바꿔 작은 수량을 보존하고, 입력 폼은 1e-8 미만을 이유와 함께 거절한다. 수량 표시는 0으로 반올림하지 않는다.
+- violated_rule: 분모가 0인 비율은 표시하지 않고, 입력된 값은 조용히 버리지 않는다
+- prevention: 보유일 80쌍 전수와 작은 수량의 대응·열린 보유·표시를 검사한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3090 - v61.04 - 한 번의 매도를 매수 조각 수만큼 표본으로 셈 (2026-12-12)
+
+- symptom/reproduction: 10주를 1주씩 10번 산 뒤 한 번에 팔면 "끝난 거래 10건, 승률 100%"가 되어 표본 부족 표지가 사라졌다.
+- root_cause: journalStats가 FIFO 대응 조각 하나를 표본 하나로 셌다.
+- fix: 표본은 매도 결정 하나다. 결정의 수익률은 대응 원가 대비 손익(대응 수량 가중)이고, 이유·마음별 묶음도 매도×이유 단위로 센다.
+- violated_rule: 기술적 분할이 판단 문장을 바꾸지 않는다
+- prevention: 120개 무작위 일지의 매수를 1~10조각으로 나눈 1,200개 비교에서 통계와 모든 문장이 같아야 한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3089 - v61.04 - 관측 승률과 본전 승률의 분모가 달랐음 (2026-12-12)
+
+- symptom/reproduction: +10%, +10%, -20%, 0%에서 승률 50%(보합 포함)와 본전 승률 67%(보합 제외)를 한 문장에서 비교했다.
+- root_cause: winRate는 전체 건수, 본전 승률은 이익·손실만의 비율로 계산했다.
+- fix: 승률과 본전 승률 모두 보합을 뺀 이익·손실 건수를 분모로 쓰고, 카드와 문장이 그 기준(보합 N건 제외 M건)을 적는다.
+- violated_rule: 비교하는 두 수치는 같은 표본 정의를 쓴다
+- prevention: 무작위 표본 200개에서 승률이 본전 승률 이상인지가 보합 제외 평균의 부호와 일치하는지 검사한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3088 - v61.04 - 거래 기록 폼에 통화 입력이 없음 (2026-12-12)
+
+- symptom/reproduction: 모델은 JPY 등 8개 통화를 지원하지만 폼은 한국 종목이면 KRW, 나머지는 USD로만 저장했다.
+- root_cause: readForm이 currency를 넘기지 않았다.
+- fix: 통화 선택(기본: 종목으로 정함)을 폼에 더하고, 매도별 대응·결정 단위·통화별 손익이 모두 매도 자신의 통화에 머무는지 검사한다.
+- violated_rule: 다른 통화의 금액은 환율 근거 없이 합치지 않는다
+- prevention: 통화 세 개가 섞인 60개 일지에서 통화별 합계를 독립 계산과 비교한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3087 - v61.04 - 같은 날 매도 뒤 매수가 이익으로 끝난 거래가 됨 (2026-12-12)
+
+- symptom/reproduction: 날짜만 저장하고 같은 날 매수를 매도보다 앞에 정렬해, 매도를 먼저 기록하고 같은 날 매수를 더하면 +$10 종결 거래가 생겼다. 가져온 executedAt도 버렸다.
+- root_cause: 하루 안의 순서를 정할 정보(체결 시각, 입력 순서)가 기록에 없어 정렬 규칙이 순서를 지어냈다.
+- fix: 선택 체결 시각(time, 가져온 executedAt의 시각)과 입력 순서(seq)를 저장한다. 둘 다 없으면 같은 날 매수로만 덮이는 매도 수량은 순서 불명으로 두고 종결로 세지 않는다. 예전 기록은 그대로 읽는다.
+- violated_rule: 원본에 없는 순서를 정렬 규칙으로 만들지 않는다
+- prevention: 시각·입력 순서·둘 다 없음·이전 날 대응의 네 경우와 화면 입력 흐름을 단위 사례로 고정했다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3086 - v61.04 - 일부만 대응된 매도가 손익에서 통째로 빠진 것처럼 안내됨 (2026-12-12)
+
+- symptom/reproduction: 5주 매도 중 3주가 실현 손익 합계에 들어갔는데 전체 기록 안내는 "매도 1건은 손익 계산에서 뺐습니다"라고 적었다.
+- root_cause: realizeTrades가 매도별 대응 상태 없이 남은 수량만 unmatched로 돌려주었고, 화면은 그 행 수를 매도 전체가 빠진 것으로 읽었다.
+- fix: 매도마다 full/partial/none과 matchedQty·noBuyQty·ambiguousQty를 돌려주고, 안내 문장을 sellCoverageLines가 그 수량으로 만든다.
+- violated_rule: 한 문장의 수량은 그 문장이 가리키는 계산과 같은 단위·범위다
+- prevention: 90조합 FIFO 기준값이 매도 상태·수량·안내 문장을 독립 계산과 비교한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/portfolio/trade-journal.js, src/ui/panels/portfolio-trade-journal.js, scripts/unit-cases/y10-trade-journal.mjs
+
+## P3085 - v61.04 - 이유 문장이 작은 움직임의 소식을 그날의 이유로 꼽음 (2026-12-12)
+
+- symptom/reproduction: 12/11 '큰 움직임 뒤에는 마이크로소프트 입장 발표가 있었습니다.'(-0.4%)가 브로드컴 +8.7% 위에 나왔고, 아래 행들이 이유를 갖고 있는데도 '입장 발표는 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.'라고 했다. kinds가 '계약·제휴'를 '계약'으로 잘랐다.
+- root_cause: reasonOf가 묶음 동반 등락 행의 이유(실적 발표 소식·계약·제휴 소식)와 회사 자체 보도를 세지 않았고, 묶음 순서가 행 크기와 무관한 materiality 합이었다.
+- fix: reasonOf가 행이 실제로 쓰는 이유를 읽는다(묶음 원인, 없으면 그 종목의 맞는 사건, 회사 보도). 큰 움직임(RULES.largeMove.attributionUsPct 이상) 행이 없는 이유는 이름을 부르지 않고 무게에도 더하지 않는다. kinds의 '일부'는 이유가 있는 행 수로 센다. kinds는 이유 이름을 통째로 쓰고('계약·제휴') 같은 이름으로만 중복을 지운다.
+- violated_rule: 이유로 부르는 소식은 큰 움직임의 이유다
+- prevention: y1-meaning C절, day-cause 사례의 행에 움직임 값을 넣음. 저장된 세션 재생: why·kinds 각 6개 변경.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/story/day-narrative.js, scripts/ci-day-cause-check.mjs, scripts/unit-cases/y1-meaning.mjs
+
+## P3084 - v61.04 - 전날 발표 해석이 오늘 머리 아래에서 '이날'·현재형으로 읽힘 (2026-12-12)
+
+- symptom/reproduction: 12/11 오늘 화면(S&P 500 +0.3%)에 '12/10 CPI: …S&P 500은 -2.9%여서, 이날 하락은 물가 수치 영향만으로 보기 어렵습니다.'가 머리 바로 아래 나왔다.
+- root_cause: releaseEventReading·fomcReading이 화면 세션을 몰라 '이날'·'당일'로 썼고, topEvent가 무게만으로 골라 전날 발표가 오늘 사건보다 앞섰다.
+- fix: eventsBetween이 화면 세션(asOf)을 넘긴다. 앞선 날 발표는 '12/10 CPI 발표일에 …였고 …였습니다. 그날 하락을 물가 수치만으로 설명하기는 어렵습니다.', FOMC는 '12/9 결정일'로 쓴다. 사건에 earlier를 싣고 topEvent는 그 세션 사건을 먼저 고른다. 오늘 화면은 앞선 날 사건을 다음 확인 아래 보조 줄로 둔다.
+- violated_rule: 다른 날의 수치는 그 날짜와 과거형으로 말한다
+- prevention: y1-meaning B절, session-events 사례 고정값 갱신.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/briefing/session-events.js, src/ui/components/home-face.js, scripts/unit-cases/session-events.mjs, scripts/unit-cases/y1-meaning.mjs
+
+## P3083 - v61.04 - 9종목 테마가 지수를 움직인 반도체 대신 그날 머리 문장의 주어가 됨 (2026-12-12)
+
+- symptom/reproduction: 12/11 S&P 500 +0.3%, 나스닥 100 +1.3%, SOX +4.2%인 날 머리 문장이 '크립토가 급락했지만…'이었다. 반도체 50종목(+2.58%, S&P 500 비중 약 13.5%)은 빠졌다.
+- root_cause: headOf가 lead 등급 테마만 후보로 삼고 materiality(제 변동성 대비 크기) 순으로 골랐다. 지수 안 비중을 보지 않았다.
+- fix: group-share.js groupIndexShare 하나가 묶음의 S&P 500 비중을 정한다: 생산자 indexWeight, 없으면 화면이 가진 스크리너 metadata.indexWeights(또는 sp500-weights.json) 합, 없으면 시가총액 비중. 생산자(facts.js)와 화면(headGroups)이 같은 함수를 쓴다. 비중이 전혀 없을 때만 종목 수를 쓰고, 그때 지수와 반대로 간 묶음은 주어가 되지 못한다. 넓은 시장 문구는 계산값으로: 상승 종목 비율이 반대면 '내린 종목이 더 많았던 날', 아니고 동일가중이 반대면 '같은 비중으로 보면 내린 날', 러셀 2000은 '소형주(러셀 2000)'. 급등·급락은 lead 등급이면서 큰 움직임 규칙(묶음 3%, 지수 1%)을 넘을 때만.
+- violated_rule: 머리 문장은 시장을 움직인 것을 말한다. 가장 큰 변동률이 아니다
+- prevention: y1-meaning A절. 저장된 10개 세션 재생: 머리 4~5개 변경.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/story/day-narrative.js, src/domain/market/day/facts.js, scripts/ci-day-cause-check.mjs, scripts/unit-cases/y1-meaning.mjs, src/domain/market/day/group-share.js, src/data/selectors/interpretation.js, src/ui/components/home-face.js, src/ui/components/briefing-report.js, src/ui/components/market-story.js, src/ui/components/story-tie.js
+
+## P3082 - v61.04 - 표시값이 같은 두 묶음 중 하나만 최약·가장 크게 내림으로 표시됨 (2026-12-12)
+
+- symptom/reproduction: 테마 화면에서 AI 인프라와 반도체가 모두 -5.5%인데 한쪽만 최약으로 보였다.
+- root_cause: group-strength.js rankBy가 원값 순서로 순위를 1씩 매기고, theme-read.js 흐름 문장이 맨 끝 한 묶음만 '가장 크게 내렸습니다'의 주어로 썼다.
+- fix: shared/number.js displayedPct(소수 첫째 자리)로 같은 값은 같은 순위다. 흐름 문장의 최상·최하 주어는 표시값이 같은 묶음을 함께 부른다. 테마 순위 머리(theme-strength.js rankHead)도 같은 순위를 모두 부른다.
+- violated_rule: 화면에 같은 숫자로 보이는 둘은 같은 구간이다
+- prevention: y1-meaning 5절.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/shared/number.js, src/domain/themes/group-strength.js, src/domain/themes/theme-read.js, src/ui/components/theme-strength.js, scripts/unit-cases/y1-meaning.mjs
+
+## P3081 - v61.04 - 순위 근거의 비교 기준이 이름 없이 반올림 뒤 차이로 표시됨 (2026-12-12)
+
+- symptom/reproduction: AAPL 근거 패널이 3개월 'S&P 500보다 +8.8%p'를 보였다. 실제 기준은 SPY(S&P 500 추종 ETF)였다.
+- root_cause: src/ui/pages/screener/inspector.js가 표시용 값으로 차이를 구하고 기준을 지수 이름으로 적었다. 도메인 쪽에 차이와 기준 이름을 정하는 주인이 없었다.
+- fix: src/domain/screener/benchmark-gap.js benchmarkGap이 계산용 수익률의 차이를 한 번만 반올림하고 'S&P 500 추종 ETF(SPY) 대비 +8.8%p'로 말한다. inspector.js 연결은 스크리너 담당 스레드가 한다.
+- violated_rule: 비교 기준은 실제로 비교한 상품의 이름으로 쓰고, 차이는 반올림 전에 계산한다
+- prevention: y1-meaning 4절.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/screener/benchmark-gap.js, scripts/unit-cases/y1-meaning.mjs
+
+## P3080 - v61.04 - 한 채널의 여러 글과 같은 기사의 재전재가 독립 확인 여러 건으로 셈해짐 (2026-12-12)
+
+- symptom/reproduction: NVDA·미 의회 사건이 같은 채널 글 3개와 기사 1건으로 corroboration 4(뉴스 1, 전언 3)로 저장됐고, 수출 통제와 청문회 두 세부 주제가 한 항목에 묶였다. 화면은 '보도 4건'처럼 읽혔다.
+- root_cause: company-events.js가 글·기사마다 한 건으로 세고, 상대방이 같으면 세부 주제가 달라도 한 기록으로 합쳤다.
+- fix: 기록마다 계통(sources: 기사와 그 재전재 1, 채널 1곳 1, 공시 1)을 저장하고 corroboration은 계통 수다. 세부 주제가 다르면 두 기록이고 id에 주제가 붙는다. eventSourcesSaid가 '기사 n건 · 한 채널 전언'/'채널 n곳 전언'/'공시 n건'으로 말하고, 계통이 없는 이전 기록은 '채널 글 n건'으로 쓴다. eventGrade·eventShown도 계통으로 센다(한 채널 글 여러 개는 단일). 12/12 입력 재계산 56건 중 5건이 화면에서 빠진다(예: NVDA 의회 12/10, 한 채널 6개 글).
+- violated_rule: 확인 건수는 독립된 출처 계통 수다. 복사본은 확인이 아니다
+- prevention: y1-meaning 3절, 기존 회사 사건 사례의 표기 고정값 갱신.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/market/day/company-events.js, scripts/unit-cases/y1-meaning.mjs, scripts/unit-cases/ai-leader-events.mjs, scripts/unit-cases/earnings-summary-company-events.mjs, src/domain/market/day/company-event-words.js, src/domain/market/day/move-reason.js, src/ai/context/market-flow.js
+
+## P3079 - v61.04 - 지수 등락 기사가 같은 이름의 거래소 운영사 기사로 연결됨 (2026-12-12)
+
+- symptom/reproduction: 'US Stock Market Today: Nasdaq Jumps 1% as Nvidia and Broadcom Rally, Dow Falls'의 subjects에 NVDA·AVGO와 함께 NDAQ가 들어갔다. 'MSCI World falls'도 MSCI Inc로 읽혔다.
+- root_cause: companyMatcher가 등록명 Nasdaq Inc를 'Nasdaq' 한 낱말로 줄이고 같은 제목의 'Stock' 낱말을 회사 단서로 읽었다. 지수·상장시장 이름 구간을 따로 다루지 않았다.
+- fix: news-picks.js maskIndexWords가 지수 이름(Nasdaq Composite·100, Dow Jones, S&P 500, Russell 2000, MSCI World 등), 지수 등락 문맥('Nasdaq jumps', 'S&P 500, Nasdaq and Dow'), 상장시장 표기('NASDAQ:NVDA')를 지운 뒤 이름과 맨 티커를 읽는다. $NDAQ·(NDAQ)·NASDAQ:NDAQ 같은 명시 표기는 그대로 회사다. 모호하면 연결하지 않고 기사는 시장 뉴스로 남는다. 마스크는 news/index-words.js 하나이고 기사 묶음의 issuerNameMentioned도 같은 마스크를 쓴다.
+- violated_rule: 이름만 같은 지수·거래소·회사는 서로 다른 대상이다
+- prevention: y1-meaning 2절이 지수·회사·상장시장 문장을 나눠 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/briefing/news-picks.js, scripts/unit-cases/y1-meaning.mjs, src/domain/news/index-words.js, src/domain/news/stories.js
+
+## P3078 - v61.04 - 자산 이름과 같은 테마가 자산처럼 문장의 주어가 됨 (2026-12-12)
+
+- symptom/reproduction: 12/11 오늘·브리핑 첫 문장이 '크립토가 급락했지만 S&P 500은 오른 날입니다.'였다. 크립토·블록체인 테마 9종목은 모두 내렸지만(중앙값 -6.48%) 비트코인은 +0.12%였다.
+- root_cause: day-narrative.js groupName, move-reason.js shortName, session-top-story.js가 테마 이름의 슬래시 앞만 잘라 주어로 썼다. 잘린 이름이 자산 이름(크립토·금·원자재·에너지)과 같아도 종목 묶음이라는 말이 없었다.
+- fix: themes/group-name.js 하나가 묶음 이름을 정한다. 시장 상품 표(market-instruments.js)의 금리·환율·원자재·코인 이름과 종류 이름, 자산군 낱말에 걸리는 짧은 이름은 '<이름> 관련주'로 쓴다. 머리 문장, 종목 행의 동반 등락, 브리핑 보도된 이유가 모두 이 함수를 쓴다.
+- violated_rule: 문장의 주어는 측정한 대상이다. 종목 묶음은 자산 가격이 아니다
+- prevention: y1-meaning 1절이 테마 머리·종목 행·문장 끝을 확인한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs
+- files: src/domain/themes/group-name.js, src/domain/market/story/day-narrative.js, src/domain/market/day/move-reason.js, src/domain/briefing/session-top-story.js, scripts/unit-cases/y1-meaning.mjs
+
 ## P3077 - v61.03 - 테마와 섹터 › 요약과 테마 상세 첫 화면이 섞인 날·함께 오른 날에 이유를 말하지 않음 (2026-12-12)
 
 - symptom/reproduction: 고정 데이터 12/11에서 테마와 섹터 › 요약(데스크톱·휴대폰)과 테마 상세 하드웨어·기기(휴대폰)가 browser-face-words [c5-head-four] missing why로 실패했다.

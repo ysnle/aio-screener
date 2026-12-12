@@ -1,7 +1,6 @@
 // scripts/fixtures/pipeline-semantics/portfolio.mjs — v59.45 pipeline review regressions (포트폴리오 통화·현금·위험·원장·백테스트·스트레스·분해, 개인 데이터 저장·백업·복원)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
 
 const coverageAll = (ids) => Object.fromEntries(ids.map((id) => [id, true]));
 const LEDGER_IDS = ['trades', 'deposits-withdrawals', 'dividends-splits', 'fees-taxes', 'fx', 'valuation-cuts'];
@@ -231,19 +230,20 @@ export const cases = [
     const { portfolioStressHtml } = await load('src/ui/panels/portfolio-stress.js');
     assert.doesNotMatch(portfolioStressHtml({ base: { rows: [{ sym: 'AAPL', value: 10 }] } }), /내 계좌의 과거 주간 움직임/);
   } },
-  { id: 'P27-RESTORE-01', name: '관심목록 저장 실패가 있으면 전체 복원 성공으로 보고하지 않는다', run: async () => {
-    const source = readFileSync(new URL('../../../js/aio-workspace.js', import.meta.url), 'utf8');
-    const start = source.indexOf('function _pfRestoreBackupSections(');
-    const end = source.indexOf('\nfunction importPortfolio', start);
-    assert.ok(start >= 0 && end > start);
-    const box = { _pfAssumptionApi: () => ({ keys: {} }), localStorage: { setItem() {}, removeItem() {} }, window: {}, PF_JOURNAL_KEY: 'journal', saveWatchlists: () => false,
-      setActiveWatchlistId: () => true, savePortfolioLedger: async () => ({ ok: true }), savePortfolioFxLegs: async () => ({ ok: true }), renderPortfolioLedger() {}, renderPortfolioFxLegs() {},
-      document: { dispatchEvent() {} }, CustomEvent: class {} };
-    vm.runInNewContext(source.slice(start, end), box);
-    const acks = await box._pfRestoreBackupSections({ assumptions: {}, cashBalances: null, journal: [], watchlists: [], ledger: null, fxLegs: [] });
-    assert.equal(acks.every((ack) => ack.ok), false);
-    assert.ok(acks.some((ack) => !ack.ok && ack.section === 'watchlists'));
-    assert.ok(acks.every((ack) => typeof ack.section === 'string'));
+  { id: 'P27-RESTORE-01', name: '관심목록 저장 실패가 있으면 전체 복원 성공으로 보고하지 않는다', run: async ({ load }) => {
+    // The restore plan owns every section's write (v61.04 all-or-nothing, scripts/unit-cases/y6-restore.mjs covers each key).
+    const { restoreImport } = await load('src/data/portfolio-restore.js');
+    const storage = memoryStorage({ aio_watchlists: '[]' });
+    const keep = storage.setItem;
+    storage.setItem = (key, value) => (key === 'aio_watchlists' ? undefined : keep(key, value)); // dropped without an error
+    const before = JSON.stringify(storage.dump());
+    const contents = { positions: [], assumptions: {}, cashBalances: null, journal: [], watchlists: [{ id: 'w', name: 'w', tickers: [] }], activeWatchlistId: 'w', ledger: null, fxLegs: [] };
+    const env = { plainStorage: storage, vaultStorage: storage, runtime: {}, locked: false,
+      write: async (key, value) => { storage.setItem(key, JSON.stringify(value)); return { ok: true }; }, read: async (key) => storage.getItem(key) || '' };
+    const result = await restoreImport({ ok: true, kind: 'bundle', contents }, env, null);
+    assert.equal(result.ok, false);
+    assert.equal(result.section, 'watchlists');
+    assert.equal(JSON.stringify(storage.dump()), before);
   } },
   { id: 'P27-IMPORT-01', name: '가져오기는 잘못된 원가를 0으로, 없는 날짜를 유효로, 범위 밖 시각을 예외로 만들지 않는다', run: async ({ load }) => {
     const { sanitizePositions, parsePortfolioBackup } = await load('src/data/portfolio-backup.js');

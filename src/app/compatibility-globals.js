@@ -35,7 +35,6 @@ import { createPersonalProviderTransport } from '../data/providers/personal-tran
 import { describeSharedConnection } from '../domain/ai/shared-connection.js';
 import { isKnownSymbol, resolveHoldingInput, resolveRegisteredName, searchCandidates } from '../domain/instruments/resolve-name.js';
 import { hasFinalConsonant } from '../domain/content/korean-particle.js';
-import { isListedUsSymbol, usListingSymbol } from '../data/us-listings.js';
 import { stripEvidenceIds } from '../domain/briefing/evidence-text.js';
 import { releaseAtMs, formatKstWhen } from '../domain/briefing/schedule.js';
 import { groupNewsStories, isNewsRevision, newsArticleKey, resolveNewsIssuers } from '../domain/news/stories.js';
@@ -44,11 +43,10 @@ import { groupNewsStories, isNewsRevision, newsArticleKey, resolveNewsIssuers } 
 // route's renderers (src/app/portfolio-screen-bridges.js).
 import { PORTFOLIO_ASSUMPTION_KEYS, EXPOSURE_PATHS, REBALANCE_POLICIES, normalizeCurrencyCode, normalizeAnnualRate, normalizeExposurePath, normalizeRebalancePolicy, readPortfolioAssumptions } from '../data/portfolio-assumptions.js';
 import { FX_LEG_MAX_AGE_MS, appendFxLeg, fxLegsState, normalizeFxLegs, removeFxLeg, withListingTickers } from '../domain/portfolio/fx.js';
-import { createDeclarationsStore } from '../data/portfolio-declarations-store.js';
-import { readWatchlists, readWatchlistSymbols, toggleWatchlistSymbol, writeWatchlists, readActiveWatchlistId, writeActiveWatchlistId, ensureTargetList } from '../data/watchlist-store.js';
+import { createDeclarationsStore } from '../data/portfolio-declarations-store.js';import { readWatchlists, readWatchlistSymbols, toggleWatchlistSymbol, writeWatchlists, readActiveWatchlistId, writeActiveWatchlistId, ensureTargetList } from '../data/watchlist-store.js';
 import { CASH_INPUT_CURRENCIES, PORTFOLIO_CASH_KEY, LEGACY_CASH_KEY, readCashBalances, setCashBalance, writeCashBalances } from '../data/portfolio-cash.js';
 import { appUsdKrwClose } from '../domain/portfolio/cash.js';
-import { normalizeTickerInput, tickerDisplayName } from '../domain/instruments/ticker-symbol.js';
+import { normalizeTickerInput, tickerDisplayName, usListingSymbol } from '../domain/instruments/ticker-symbol.js';
 import { describeQuoteCurrentness } from '../domain/market/session/quote-currentness.js';
 import { KR_THEME_LABELS } from '../domain/themes/kr-themes.js';
 import { MA_STRUCTURE_LABELS } from '../domain/technical/stage.js';
@@ -60,14 +58,19 @@ import { takeBootPrefetch } from '../data/boot-prefetch.js';
 import { applyServerMacro } from '../data/server-macro.js';
 import { verifyServerMarketAnalysis } from '../data/server-market-analysis.js';
 import { routeLabel } from '../ui/navigation/route-hubs.js';
-import { setConsent as setChatConsent } from '../ai/session/chat-sessions.js';
+import { setConsent as setChatConsent } from '../ai/session/chat-consent.js';
 import { installMarketSessionGlobals } from './market-session-globals.js';
 
 export function installCompatibilityGlobals(root = globalThis) {
   root._aioRouteLabel = routeLabel; // Screen names for src/ui/chat/panel.js, from ROUTE_HUBS
   const window = root;
   const document = root.document;
-  installMarketSessionGlobals(window); // first: the refresh scheduler's first quote update reads _getUsSession
+  // A backup restore that a closed tab left unfinished (its journal, or the marker of the reload after its rollback):
+  // the rare case loads src/data/restore-journal.js, which rolls back and reloads once.
+  try {
+    if ((window.localStorage.getItem('aio_restore_journal') ?? window.sessionStorage.getItem('aio_restore_journal') ?? window.sessionStorage.getItem('aio_restore_recovered')) != null) import('../data/restore-journal.js').then((m) => m.recoverAtLoad(window)).catch(() => {});
+  } catch (_) { /* storage unavailable: no journal can exist */ }
+  installMarketSessionGlobals(window); // first:the refresh scheduler's first quote update reads _getUsSession
   installVaultCrypto(window);
   installProxyTransport(window);
   installNaverUsCollector(window);
@@ -152,7 +155,7 @@ export function installCompatibilityGlobals(root = globalThis) {
   // quotes itself; the factor date stays here, beside the screener state it reads.
   window.AIO = window.AIO || {};
   window.AIO.screenerFactorAsOf = screenerFactorAsOf;
-  // The one consent writer (chat-sessions.js): turning saving off removes every stored conversation and reader note.
+  // The one consent writer (chat-consent.js): turning saving off removes every stored conversation and reader note.
   window.AIO.setChatHistoryEnabled = (enabled) => {
     try { setChatConsent(window.localStorage, enabled === true); } catch (_) { /* denied browser storage */ }
     return { ...window.AIO.getChatHistoryPolicy?.(), cleared: enabled !== true };
@@ -210,7 +213,9 @@ export function installCompatibilityGlobals(root = globalThis) {
   // A US-listed symbol outside the published universe is read on demand with the producer's
   // own functions (src/data/on-demand-symbol.js). Nothing loads at boot — the reader, the listing directory and a
   // symbol's chart/filings load only when a screen asks for that one symbol (session cache, two symbols at a time).
-  const checkListed = (symbol) => import('../data/us-listings.js').then((module) => module.isListedUsSymbol(symbol))
+  // The listing module (src/data/us-listings.js) loads with the first check, never with the boot set.
+  const isListedUsSymbol = (symbol) => import('../data/us-listings.js').then((module) => module.isListedUsSymbol(symbol));
+  const checkListed = (symbol) => isListedUsSymbol(symbol)
     .then((listing) => { if (listing?.listed) listedSeen.add(String(symbol || '').trim().toUpperCase()); return listing || { listed: false }; })
     .catch(() => ({ listed: false, directoryAvailable: false }));
   let onDemandReader = null;

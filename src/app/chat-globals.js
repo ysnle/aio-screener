@@ -21,11 +21,12 @@ import { addNotes, loadNotes, notesPromptBlock } from '../ai/session/reader-note
 import { chatToolKit } from '../ai/tools/loop.js';
 import { toolsPromptWithoutSearch } from '../ai/tools/registry.js';
 import { createChatRunKit } from '../ui/components/chat-run-status.js';
-import { personalGate, personalTurn, PERSONAL_CONSENT_CARD } from '../ai/context/personal-turn.js';
+import { includeNote, keptExclusion, personalGate, personalTurn, PERSONAL_CONSENT_CARD } from '../ai/context/personal-turn.js';
 import { loadPortfolioCheckInputs } from '../ai/context/portfolio-check-lines.js';
 import { portfolioRowsLine } from '../ai/context/portfolio-rows.js';
 import { readWatchlistSymbols } from '../data/watchlist-store.js';
-import { showConsentChoices } from '../ui/components/chat-consent-choices.js';
+import { paintIncludeNote, showConsentChoices } from '../ui/components/chat-consent-choices.js';
+import { registerActions } from '../ui/actions/registry.js';
 import { companyMatcher } from '../domain/briefing/news-picks.js';
 import { decideQuoteBasis, quoteBasisLine } from '../ai/time/quote-basis.js'; // close vs intraday price basis
 import { composeLeanPrompt } from '../ai/prompt/lean-prompt.js'; // the system prompt of a turn that offers the tools
@@ -86,9 +87,26 @@ export function installChatGlobals(root = globalThis) {
   // Holdings and watchlist questions (personal-turn.js); the watchlist is read here, the consent buttons are drawn by the UI.
   // The holdings line is read by personal-turn.js and by the workbench prompt (js/aio-workspace.js), whose chips exist
   // only once the panel has loaded (src/ui/components/chat-sessions.js installs after it).
+  // The question decides the scope; the watchlist goes only with a scope that includes it, and is never logged.
   const watchlist = () => { try { return readWatchlistSymbols(root.localStorage); } catch (_) { return []; } };
-  Object.assign(root.AIO, { portfolioRowsLine, personalGate, personalTurn: (turn) => personalTurn({ ...turn, watchlist: watchlist() }), personalConsentCard: PERSONAL_CONSENT_CARD,
-    showHoldingsConsentChoices: () => showConsentChoices(root.document, PERSONAL_CONSENT_CARD, '_aioHoldingsConsentAnswer') });
+  const gateOf = (turn) => personalGate({ ...turn, watchlist: watchlist() });
+  // The line above the input naming what the typed question's answer will include. Its button leaves that data out of
+  // (or back into) this question through the panel's withoutHoldings choice (root._aioHoldingsDeclinedFor), which
+  // the question's retry keeps (keptExclusion).
+  const typed = () => String(root.document?.getElementById('ai-panel-inp')?.value || '').trim();
+  const paintChatIncludeNote = () => {
+    const query = typed(), ctxId = root._aiCurrentCtx;
+    paintIncludeNote(root.document, includeNote(query && ctxId ? gateOf({ root, query, ctxId, withoutHoldings: root._aioHoldingsDeclinedFor === query }) : null), '_aioChatIncludeToggle');
+  };
+  registerActions({ _aioChatIncludeToggle: () => {
+    const query = typed();
+    if (!query) return;
+    root._aioHoldingsDeclinedFor = root._aioHoldingsDeclinedFor === query ? null : query;
+    paintChatIncludeNote();
+  } }, root);
+  Object.assign(root.AIO, { portfolioRowsLine, personalGate: gateOf, personalTurn: (turn) => personalTurn({ ...turn, watchlist: watchlist() }), personalConsentCard: PERSONAL_CONSENT_CARD,
+    showHoldingsConsentChoices: (card = PERSONAL_CONSENT_CARD) => showConsentChoices(root.document, card, '_aioHoldingsConsentAnswer'),
+    paintChatIncludeNote, keptExclusion });
   // The opening read the 오늘 and 시장 상태 faces lead with, and the day's investigation 오늘 shows, join the screen basis,
   // so the chat tells the same story.
   // A named company's hearings, next report and last report brief join too. Their artifacts load when a question is

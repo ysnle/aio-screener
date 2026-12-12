@@ -9,6 +9,7 @@ import { reportHero, reportStanding, sessionSequence, weekRows, finePrint, dayNa
 import { closeBasis, buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { claim, say } from '../../domain/shared/claim.js';
 import { dayNarrative, narrativeFor, nextOf } from '../../domain/market/story/day-narrative.js';
+import { headShareInputs } from '../../data/selectors/interpretation.js';
 import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 import { sessionMoveDigits } from '../../domain/market/story/session-read.js';
 import { marketClock } from '../../domain/market/session/session-bridge.js';
@@ -56,13 +57,13 @@ function paintHero(doc, hero) {
  * 브리핑's head, two sentences at most: the session's state in the S&P 500's day word ("12/2 미국 정규장은 S&P 500 기준
  * 보합이었습니다.") and the why the day narrative's ledger causes give (day-narrative.js why). No figure: the chips carry them.
  * `breadth`: the session's breadth sentence (session-breadth-head.js breadthHead: "12/10 미국 정규장은 모든 섹터와 거의
- * 모든 종목이 함께 내렸습니다."), which stands in for the day word when the narrative has no head of its own.
+ * 모든 종목이 함께 내렸습니다."), which stands in for the day word.
  */
 export function briefingHead(hero, narrative, breadth = '') {
   const why = narrative?.why?.text || '';
-  // What happened first, in the ledger's size words when its lead groups give a head (day-narrative.js headOf: "AI
-  // 인프라·반도체가 급락하며 S&P 500도 내린 날입니다."), else how widely the day ran, else the S&P 500's day word.
-  const state = narrative?.head?.text || breadth || (hero?.word ? `${shortDate(hero.asOf)} 미국 정규장은 S&P 500 기준 ${hero.word}${hasFinalConsonant(hero.word) ? '이었' : '였'}습니다.` : '');
+  // The day's head sentence is 오늘's (home-face.js): this screen opens with how widely the day ran, else the S&P 500's day
+  // word, and then the why. A view never repeats another view's reading.
+  const state = breadth || (hero?.word ? `${shortDate(hero.asOf)} 미국 정규장은 S&P 500 기준 ${hero.word}${hasFinalConsonant(hero.word) ? '이었' : '였'}습니다.` : '');
   return [state, why].filter(Boolean).join(' ');
 }
 
@@ -394,7 +395,7 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   // The head: the state and the day narrative's why (day-narrative.js; the other clauses are 오늘's and 시장 상태's, no
   // figures) — and 이번 주's two sentences.
   const narrative = dayNarrative({ opening, day, regime: interpretation?.regime || null, briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null, nowMs,
-    advanceRatio: sessionAdvanceRatio(history, asOf) });
+    advanceRatio: sessionAdvanceRatio(history, asOf), ...headShareInputs(root) });
   // How widely the session ran: the share of tracked stocks up and the sector ETFs of that same session (sector-moves.js).
   const sectors = sectorMoves(root?._serverDataMeta?.rotationHistory, nowMs);
   const breadth = hero ? breadthHead({ asOf: hero.asOf, direction: hero.direction, word: hero.word, advanceRatio: sessionAdvanceRatio(history, hero.asOf),

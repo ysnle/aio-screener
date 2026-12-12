@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
+import { readableBriefs } from '../src/domain/briefing/brief-figures.js'; // a table amount with no proven scale is not read
 import { readKrThemeMap, readThemeMap } from './lib/classic-registries.mjs';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs'; // One interpretation pipeline
 import { releaseActuals, actualText, scoreRelease, EVENT_NAMES } from '../src/domain/scenarios/macro-crossroads.js';
@@ -246,7 +247,7 @@ async function main() {
   const history = readHistoryRows(historyRaw);
   const payload = buildScenarioState({
     data: readJson(PD('data.json')), history, macroHistory: readJson(PD('macro-history.json')), calendar: readJson(PD('macro-calendar.json')),
-    screener: readJson(PD('screener.json')), themeMaps: loadThemeMaps(ROOT), consensus: readJson(PD('consensus-estimates.json')), themeBackfill: readJson(PD('theme-stage-history.json')), longrun: readJson(PD('index-longrun.json')), marketDay: readJson(PD('market-day.json')), briefs: readJson(PD('event-briefs.json')), krInvestorFlows: readJson(PD('kr-investor-flows.json')), outcomes: ((out) => (out?.status === 'current' ? out : null))(readJson(PD('scenario-outcomes.json'))), previous: ((prev) => (prev?.status === 'current' ? prev : null))(readJson(PD('scenario-state.json'))) // a pending placeholder is not a previous state
+    screener: readJson(PD('screener.json')), themeMaps: loadThemeMaps(ROOT), consensus: readJson(PD('consensus-estimates.json')), themeBackfill: readJson(PD('theme-stage-history.json')), longrun: readJson(PD('index-longrun.json')), marketDay: readJson(PD('market-day.json')), briefs: readableBriefs(readJson(PD('event-briefs.json'))), krInvestorFlows: readJson(PD('kr-investor-flows.json')), outcomes: ((out) => (out?.status === 'current' ? out : null))(readJson(PD('scenario-outcomes.json'))), previous: ((prev) => (prev?.status === 'current' ? prev : null))(readJson(PD('scenario-state.json'))) // a pending placeholder is not a previous state
   });
   if (!payload.crossroads.items.length) { console.warn('[scenario-state] no branches computed — artifact unchanged'); return; }
   await atomicWriteFile(PD('scenario-state.json'), JSON.stringify(payload));

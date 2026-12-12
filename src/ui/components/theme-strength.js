@@ -197,8 +197,11 @@ export function rankHead(model) {
   const [upTheme, upCount] = mostOf(top) || [];
   const [downTheme, downCount] = mostOf(bottom) || [];
   // The top is the head (HEAD_MAX_CHARS: one name when two run long); the bottom is the sentence after it.
-  const topSaid = `${window} 상위는 ${names(top.slice(0, 2))}입니다.`;
-  const first = `${fitsHead(topSaid) ? topSaid : `${window} 1위는 ${names(top.slice(0, 1))}입니다.`} 하위는 ${names(ranked.slice(-2).reverse())}입니다.`;
+  // A rank shared at display precision (group-strength.js rankBy) is named whole: two groups at -5.5% are both 하위.
+  const upto = (list, n) => list.filter((group) => group.rank <= list[Math.min(n, list.length) - 1].rank);
+  const topSaid = `${window} 상위는 ${names(upto(top, 2))}입니다.`;
+  const bottomSet = ranked.filter((group) => group.rank >= ranked.at(-2).rank).reverse();
+  const first = `${fitsHead(topSaid) ? topSaid : `${window} 1위는 ${names(upto(top, 1))}입니다.`} 하위는 ${names(bottomSet)}입니다.`;
   // The second sentence carries no figure: the window is the head's one number (the list below has the counts).
   const why = upCount >= 3 && downCount >= 3 && upTheme !== downTheme
     ? `상위에 ${upTheme} 묶음이 많고, 하위에는 ${downTheme} 묶음이 많습니다.`

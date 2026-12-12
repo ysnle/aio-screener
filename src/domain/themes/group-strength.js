@@ -2,7 +2,7 @@ import { median, themeMedians } from './theme-medians.js';
 import { screenerMarket } from '../instruments/listing-market.js';
 import { latestCompletedSession } from '../market/session/market-calendar.js';
 import { recentMove, weeklyNoiseFromVol } from './recent-check.js';
-import { signedText, readNumber as finite } from '../shared/number.js';
+import { displayedPct, signedText, readNumber as finite } from '../shared/number.js';
 import { latestSessionRows } from '../shared/session-date.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
@@ -57,8 +57,11 @@ export function heavyweightLine(group, nameOf = (member) => member.name || membe
 function rankBy(groups, key) {
   // E07: only groups on the market's latest completed session compete; an older group stays as a dated reference.
   const ranked = groups.filter((group) => group[key] != null && group.current !== false && !group.smallSample).sort((a, b) => b[key] - a[key]);
+  // Groups that print the same value (one decimal, the table's precision, as displayedPct) share a rank: two -5.5% groups are one band,
+  // never one of them alone the 최하위.
   const ranks = new Map();
-  ranked.forEach((group, index) => ranks.set(group.id, index + 1));
+  let rank = 0, shown = null;
+  ranked.forEach((group, index) => { const value = displayedPct(group[key]); if (value !== shown) { rank = index + 1; shown = value; } ranks.set(group.id, rank); });
   return ranks;
 }
 

@@ -92,4 +92,7 @@ dialog.aio-cmd:modal { margin: 12vh auto auto; max-height: min(560px, 76vh); }
 @media (hover: none) and (pointer: coarse) { .aio-cmd-trigger__key, .aio-cmd__keys { display: none; } }
 /* The magnifier is a mask in the text colour, so it follows the theme. */
 #topbar-search-btn::before { content: ''; flex: 0 0 auto; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M10.4 10.4 14 14' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M10.4 10.4 14 14' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Forced colours replace every background with Canvas, which erased the mask's fill and left an empty button; the
+   glyph keeps a system foreground colour instead. */
+@media (forced-colors: active) { #topbar-search-btn::before { forced-color-adjust: none; background: ButtonText; } }
 @media (prefers-reduced-motion: reduce) { .aio-cmd__scope, .aio-cmd-field { transition: none; } }

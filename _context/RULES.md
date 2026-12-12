@@ -1,6 +1,6 @@
 ---
 verified_by: local source review + ledger structure gates (ci-ledger-integrity, ci-record-fix, ci-workflow-compaction); live facts in CURRENT-STATE.md
-last_verified: 2026-11-24
+last_verified: 2026-12-12
 confidence: medium
 # 규칙 원장 — 원칙 18개(C1~C18)와 그 아래 R 규칙 (2026-10-31 v59.48 재구성)
 # 2026-12-06 기준 본문이 있는 R 규칙 603건(R1~R754, 비활성 Retired/Superseded 48건), 본문을 지우고 번호만 남긴 규칙 146건(검사가 대신함 101, 대상 소멸 45), 빈 번호 5건은 _context/rule-gap-manifest.json. 원장은 열려 있다: record-fix가 entry에 r가 있을 때 새 R을 붙이지만, 새 결함은 먼저 원칙의 게이트에 케이스를 더한다(수신함 절). 각 규칙은 `## R<n>.` 헤딩 + 원칙이 말하지 않는 요구 한 줄 + 게이트·퇴역 줄만 남긴다.
@@ -10,6 +10,18 @@ confidence: medium
 ## 수신함 — 새 규칙은 여기 들어온다
 
 `node scripts/record-fix.mjs`는 새 규칙을 `## R<max+1>.` 헤딩으로 이 파일의 맨 위 `## R` 헤딩 바로 위에 넣는다. 그래서 이 수신함이 파일에서 첫 `## R` 헤딩을 가진다(가장 최근 규칙 하나는 앵커로 남긴다). 새 결함은 먼저 아래 원칙 중 어느 불변식을 어겼는지 보고, 그 원칙의 게이트에 케이스를 더해 막을 수 있으면 새 규칙을 만들지 않는다. 다음 정리 때 수신함 규칙을 해당 원칙 아래로 옮긴다. 핵심 규칙 색인은 수신함 바로 아래다.
+
+## R756. 재검증은 시도와 성공을 따로 기록 (v61.04, P3100)
+
+**Rule**: event-briefs 재검증의 성공 버전은 verifier, 실패한 시도는 reverify에만 쓴다. 같은 버전·같은 원문 해시의 유료 호출은 반복하지 않고, 실패한 브리프는 대기열에 남는다.
+
+**Validation**: scripts/unit-cases/y3-brief-amounts.mjs 4절
+
+## R755. 배율 미증명 금액은 한 판정·한 읽기로 보류 (v61.04, P3099)
+
+**Rule**: event-briefs.json의 수치·부문·전망 행은 brief-figures.js scaleUnproven 한 판정으로 가리고 readableBriefs 한 읽기로만 화면·채팅·생산기 입력에 들어간다. 보류 행은 얼굴에 나오지 않고, 브리프 블록의 공시 링크 옆에 '일부 금액은 표 단위 확인 중'이 한 번 남는다.
+
+**Validation**: scripts/unit-cases/y3-brief-amounts.mjs 1·3절
 
 ## R754. 데이터 실행은 발행 데이터에 대한 단정만 실행한다 (v60.50, P2753)
 

@@ -7,7 +7,7 @@ import { screenTieOf } from '../../domain/market/story/screen-tie.js';
 import { dayNarrative, narrativeFor } from '../../domain/market/story/day-narrative.js';
 import { bridgesFor } from '../../domain/market/story/bridges.js';
 import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
-import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { headShareInputs, marketInterpretation } from '../../data/selectors/interpretation.js';
 import { bridgeLinkButton, openingLine, readMarketOpening } from './market-story.js';
 import { el } from './dom.js';
 import { faceUnits } from '../../domain/content/face-terms.js';
@@ -43,7 +43,7 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {}, n
     macroHistory: inputs.macroHistory || root?._aioMacroHistory || null, playbook: context.playbook || null, readings: context.readings || null, day });
   const face = screenFaceLine(screen, { opening, tie });
   const narrative = dayNarrative({ opening, day, regime: interpretation?.regime || null, briefs: root?.[EVENT_BRIEFS.key] || null, calendar: root?.[EARNINGS_CALENDAR.key] || null,
-    nowMs, advanceRatio: opening?.available ? sessionAdvanceRatio(history, opening.asOf) : null, bridge: context.bridge || {} });
+    nowMs, advanceRatio: opening?.available ? sessionAdvanceRatio(history, opening.asOf) : null, ...headShareInputs(root), bridge: context.bridge || {} });
   // `context.elsewhere`: bridge ids another block of the screen prints as its own reading (투자 심리's cooling clause is the
   // 가격 온도 block's line) — left out here unless it would leave the head empty.
   const held = bridgesFor(screen, narrative.input);

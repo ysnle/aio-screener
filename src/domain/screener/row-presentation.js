@@ -24,6 +24,8 @@ export const FACTOR_LABELS = Object.freeze({
 // sector-relative score is REASON_SCORE_MIN or more; the heaviest weighted contribution comes first, at most two.
 // A ranked row with none reads 고른 점수. Without factor scores or weights there is no word.
 export const REASON_SCORE_MIN = 70;
+// The window a factor reads, where it differs from the return columns shown beside the word.
+export const REASON_WINDOW = Object.freeze({ momentum: '12-1개월' });
 export function rankReasonWord(row = {}, weights = {}) {
   const scored = Object.entries(row?.factorScores || {})
     .map(([key, value]) => ({ key, value: finite(value), weight: finite(weights?.[key]) ?? 0 }))
@@ -31,7 +33,10 @@ export function rankReasonWord(row = {}, weights = {}) {
   if (!scored.length) return null;
   const strong = scored.filter((factor) => factor.value >= REASON_SCORE_MIN)
     .sort((a, b) => b.value * b.weight - a.value * a.weight).slice(0, 2);
-  return strong.length ? `${strong.map((factor) => FACTOR_LABELS[factor.key].label).join('·')} 강함` : '고른 점수';
+  // Momentum is 12-1, not the 1- or 3-month return beside it in the table: the word names the window, so "모멘텀 강함"
+  // never sits unexplained beside a -27% three-month return. What each score is compared against (the row's sector,
+  // factor-ranks.js D8) is said once per factor in the row's 근거, not on every row.
+  return strong.length ? `${strong.map((factor) => `${FACTOR_LABELS[factor.key].label}${REASON_WINDOW[factor.key] ? `(${REASON_WINDOW[factor.key]})` : ''}`).join('·')} 강함` : '고른 점수';
 }
 
 // size-bucket value in USD billions — decision-grade live cap first, else the

@@ -4142,9 +4142,18 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   if (!/\.\.\.positions\[existing\]/.test(workspaceSource)) {
     fail('P1187 the update path must preserve non-form fields instead of replacing the position object');
   }
-  // The import path now restores a full backup bundle; the positions write is `c.positions`.
-  if (!/await savePortfolioData\((?:data|c\.positions)(?:, \{ replace: true \})?\)/.test(workspaceSource) || !/가져오기가 확정되지 않았습니다/.test(workspaceSource)) {
-    fail('P1187/11 P11-01 the import path must gate completion on the durable acknowledgement');
+  // The import path gates completion on the durable acknowledgement: the shell hands the click to the restore plan, and a
+  // refused durable write there ends with nothing changed and no completion text (every key: y6-restore.mjs).
+  {
+    const { restoreImport } = await load('src/data/portfolio-restore.js');
+    const map = new Map([['aio_portfolio_data', '[{"ticker":"AAPL","qty":1}]']]);
+    const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k) };
+    const env = { plainStorage: storage, vaultStorage: storage, runtime: {}, locked: false, write: async () => ({ ok: false, reason: 'persist-rejected' }), read: async (k) => storage.getItem(k) || '' };
+    const refused = await restoreImport({ ok: true, kind: 'positions', contents: { positions: [{ ticker: 'MSFT', qty: 2 }] } }, env, null);
+    if (refused.ok !== false || refused.changed !== false || /완료/.test(refused.text) || map.get('aio_portfolio_data') !== '[{"ticker":"AAPL","qty":1}]' || map.size !== 1
+      || !/api\.restore\(parsed, _pfRestoreEnv\(\), seen\.fingerprint\)/.test(workspaceSource)) {
+      fail('P1187/11 P11-01 the import path must gate completion on the durable acknowledgement');
+    }
   }
   if (!/await savePortfolioData\(\[\](?:, \{ replace: true \})?\)/.test(workspaceSource) || !/전체 삭제가 확정되지 않았습니다/.test(workspaceSource)) {
     fail('P1187/11 P11-01 clear-all must gate confirmation on the durable acknowledgement');
@@ -5425,6 +5434,10 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
     const { PAGE_SOURCES } = await load('src/ui/components/page-sources.js');
     const { BREADTH_GROUPS, buildBreadthCards } = await load('src/ui/components/breadth-board.js');
     if (!PAGE_SOURCES.breadth?.length || !PAGE_SOURCES.sentiment?.length) fail('v57.77 breadth and sentiment need a 데이터 출처 entry');
+    // The fold is made from the provider rows; the lens list loads into it when it opens (page-sources.js).
+    const { PAGE_LENSES } = await load('src/domain/narrative/lens-registry.js');
+    const lensOnly = Object.keys(PAGE_LENSES).filter((route) => !PAGE_SOURCES[route]?.length);
+    if (lensOnly.length) fail(`a screen with lenses needs 데이터 출처 provider rows, which hold its lens list: ${lensOnly.join(', ')}`);
     const model = buildSentimentModel({});
     if ('aaiiNote' in model) fail('v57.77 the always-null sentiment aaiiNote must stay retired');
     if (model.cards.some((card) => card.source)) fail('v57.77 sentiment cards must not carry hover-only providers');
@@ -6118,8 +6131,12 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   }
   const live = buildScreenerModelFingerprint();
   const matchRow = { date: '2026-10-01', n: 845, dates: 6, quantileSpreadNet: 1.2, netHitRate: 66.7, transactionCostPct: 0.2, ic: { composite: 0.05 }, modelFingerprint: live };
-  if (summarizeValidation([matchRow], { status: 'BLOCKED' }).modelMatch !== true) fail('P1449 a same-fingerprint record must read as the live ranking validation');
-  const stale = summarizeValidation([matchRow], { status: 'BLOCKED' });
+  // The live default weights value and quality too, so a price-factor study is a submodel match, never the full model.
+  const partial = summarizeValidation([matchRow], { status: 'BLOCKED' });
+  if (partial.modelMatch !== false || partial.modelIdentity?.priceSubmodel !== true || !/가격 요인/.test(partial.verdict)) fail(`v61.04 a price-factor study against the six-factor live model is a submodel match only: ${JSON.stringify(partial.modelIdentity)}`);
+  const priceOnly = { momentum: 0.3333, trend: 0.1667, lowvol: 0.3333, kalman: 0.1667 };
+  if (summarizeValidation([matchRow], { status: 'BLOCKED' }, priceOnly).modelMatch !== true) fail('P1449 a same-fingerprint record of a price-only live model must read as the live ranking validation');
+  const stale = summarizeValidation([matchRow], { status: 'BLOCKED' }, priceOnly);
   if (!/같은 순위를|앞섰습니다|아직 구별 불가|우연과 구별 안 됨/.test(stale.verdict)) fail('P1449 a matched record keeps the performance claim');
   const mismatchRow = { ...matchRow, modelFingerprint: buildScreenerModelFingerprint({ weights: { momentum: 0.39, trend: 0.28, lowvol: 0.22, kalman: 0.11 } }) };
   const mismatch = summarizeValidation([mismatchRow], { status: 'BLOCKED' });
@@ -6288,10 +6305,9 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   if (!/root\._pfPortfolioBackup = \{/.test(p1316Bootstrap)
     || !/api\.build\(_pfBackupSnapshot\(\)/.test(p1316Workspace)
     || !/getPortfolioLedger\(\), fxLegs: getPortfolioFxLegs\(\)/.test(p1316Workspace)
-    || !/PIN 잠금을 해제한 뒤 내보내세요/.test(p1316Workspace)
-    || !/savePortfolioLedger\(c\.ledger\), savePortfolioFxLegs\(c\.fxLegs\)/.test(p1316Workspace)
-    || !/영구 저장 실패 — 가져오기가 확정되지 않았습니다/.test(p1316Workspace)) {
-    fail('P1316 the shell must export every personal section through the native bundle, refuse locked data and ack every restored section');
+    || !/PIN 잠금을 해제한 뒤 내보내세요/.test(p1316Workspace)) {
+    // The restore's every-section result is the plan's (scripts/unit-cases/y6-restore.mjs).
+    fail('P1316 the shell must export every personal section through the native bundle and refuse locked data');
   }
 }
 // ── P1317~P1320 — 한국 종목 상세·참고 시총·셀별 stale 소음·툴팁 위치 ─────────────────────
@@ -7341,7 +7357,8 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   // FIFO: 10@100 and 5@110 close at 120; the other 5@110 closes at 90 with 5 still unmatched (sold more than recorded).
   if (closed.length !== 3 || Math.abs(closed[0].pnl - 200) > 1e-9 || Math.abs(closed[1].pnl - 50) > 1e-9 || Math.abs(closed[2].pnl - -100) > 1e-9 || open.length !== 0 || unmatched.length !== 2) fail(`journal: FIFO lots wrong ${JSON.stringify({ closed, open, unmatched })}`);
   const stats = journalStats(closed);
-  if (stats.wins !== 2 || stats.losses !== 1 || Math.round(stats.winRate) !== 67 || stats.pnlByCurrency.USD !== 150 || !(stats.holdLossDays > stats.holdWinDays)) fail(`journal: stats wrong ${JSON.stringify(stats)}`);
+  // One closing sell is one trade: the first sale's two lots (+200, +50) are one win, the second sale one loss.
+  if (stats.n !== 2 || stats.wins !== 1 || stats.losses !== 1 || Math.round(stats.winRate) !== 50 || stats.pnlByCurrency.USD !== 150 || !(stats.holdLossDays > stats.holdWinDays)) fail(`journal: stats wrong ${JSON.stringify(stats)}`);
   const review = journalReview(closed, journal.rules);
   if (!review.small || !review.notes.some((note) => note.id === 'hold-losers') || !review.notes.some((note) => note.id === 'stop-breach') || !review.notes.some((note) => note.id === 'sample')) fail(`journal: review must name the held losers, the stop breach and the small sample ${JSON.stringify(review.notes)}`);
   if (review.notes.some((note) => /사세요|파세요|매수하|매도하|추천/.test(note.text))) fail('journal: a review line never tells the reader to trade');
@@ -9332,11 +9349,11 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
 {
   const { backupReminder, BACKUP_REMINDER_DAYS } = await load('src/data/portfolio-backup.js');
   const now = Date.parse('2026-11-02T00:00:00Z');
-  if (backupReminder({ holdingCount: 0, now }) !== null) fail('v58.84 an empty portfolio shows no backup reminder');
-  if (backupReminder({ holdingCount: 3, now })?.days !== null) fail('v58.84 holdings never backed up show the first-backup reminder');
-  if (backupReminder({ holdingCount: 3, lastBackupAt: 'not a date', now })?.days !== null) fail('v58.84 an unreadable backup time counts as never');
-  if (backupReminder({ holdingCount: 3, lastBackupAt: '2026-10-20T00:00:00Z', now }) !== null) fail('v58.84 a backup within 30 days stays quiet');
-  const due = backupReminder({ holdingCount: 3, lastBackupAt: '2026-10-01T00:00:00Z', now });
+  if (backupReminder({ recordCount: 0, now }) !== null) fail('v58.84 nothing in any backed-up section shows no backup reminder');
+  if (backupReminder({ recordCount: 3, now })?.days !== null) fail('v58.84 holdings never backed up show the first-backup reminder');
+  if (backupReminder({ recordCount: 3, lastBackupAt: 'not a date', now })?.days !== null) fail('v58.84 an unreadable backup time counts as never');
+  if (backupReminder({ recordCount: 3, lastBackupAt: '2026-10-20T00:00:00Z', now }) !== null) fail('v58.84 a backup within 30 days stays quiet');
+  const due = backupReminder({ recordCount: 3, lastBackupAt: '2026-10-01T00:00:00Z', now });
   if (BACKUP_REMINDER_DAYS !== 30 || due?.days !== 32 || !due.text.includes('32일')) fail(`v58.84 a 32-day-old backup reminds with its age: ${JSON.stringify(due)}`);
 }
 
@@ -9644,10 +9661,10 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   createInspectorController(ctx);
   ctx.renderWhyDrawer(row);
   const preview = inspectorDoc.getElementById('scr-why-preview').textContent;
-  if (!preview.includes('S&P 500과 비슷합니다') || preview.includes('낮습니다')) fail(`v59.94 a 3-month gap that prints 0.0%p reads 비슷합니다, not 낮습니다: ${preview}`);
+  if (!preview.includes('S&P 500 추종 ETF(SPY)와 비슷합니다') || preview.includes('-0.0')) fail(`v59.94 a 3-month gap that prints 0.0%p reads 비슷합니다, not 낮습니다: ${preview}`);
   ctx.renderWhyDrawer({ ...row, ret3m: 8.5 });
   const lower = inspectorDoc.getElementById('scr-why-preview').textContent;
-  if (!lower.includes('S&P 500보다 1.5%p 낮습니다')) fail(`v59.94 a real 3-month gap still names its size and direction: ${lower}`);
+  if (!lower.includes('S&P 500 추종 ETF(SPY) 대비 -1.5%p')) fail(`v59.94 a real 3-month gap still names its size and direction: ${lower}`);
 }
 
 // The refresh scheduler announces aio:refresh:done on window: a mounted page repaints from it and lets it go on teardown.

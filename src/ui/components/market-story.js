@@ -21,7 +21,7 @@ import { fallDepthSaid, reboundTieSaid } from '../../domain/market/story/fall-re
 import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
 import { directionOf, changeText } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
-import { afterHoursRegularMoves, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
+import { afterHoursRegularMoves, headShareInputs, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
 import { marketStoryInput, macroReleasesLoaded } from '../../data/selectors/schedule-inputs.js';
 import { liveFactOf } from '../../domain/market/story/rebound-quality.js';
 import { kstMinute } from '../../domain/content/kst-stamp.js';
@@ -372,7 +372,7 @@ function paintHeadRead(doc, root, interpretation, opening, history) {
     return;
   }
   const narrative = dayNarrative({ opening, day: root?.[MARKET_DAY.key] || null, regime: interpretation?.regime || null, briefs: root?.[EVENT_BRIEFS.key] || null,
-    calendar: root?.[EARNINGS_CALENDAR.key] || null, advanceRatio: sessionAdvanceRatio(history, asOf), bridge: signalBridgeInput(root, interpretation, opening) });
+    calendar: root?.[EARNINGS_CALENDAR.key] || null, advanceRatio: sessionAdvanceRatio(history, asOf), ...headShareInputs(root), bridge: signalBridgeInput(root, interpretation, opening) });
   const shape = narrativeFor('signal', narrative).join(' ');
   tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal', narrative.input), [shape]));
   tie.hidden = !tie.childElementCount;

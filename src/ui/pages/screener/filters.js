@@ -598,6 +598,69 @@ export function installCustomConditions(documentRef) {
   };
 }
 
+/**
+ * What 조건 모두 지우기 would change, in the reader's words, from the current values ({ search, index, sector, cap,
+ * setup, rsiMin, rsiMax, mom, minRank, watchlistOnly, passedOnly, custom, theme }). The listing market, the order and
+ * the chosen screen are not touched by the reset, so they are never listed. Pure.
+ */
+export function resetAllChanges(values = {}) {
+  const v = values || {};
+  const out = [];
+  if (String(v.search || '').trim()) out.push(`검색어 '${String(v.search).trim().slice(0, 40)}'`);
+  if (v.index) out.push(`지수 ${v.index}`);
+  if (v.sector) out.push(`섹터 ${v.sector}`);
+  if (v.cap) out.push(`시가총액 ${v.cap}`);
+  if (v.setup) out.push(`차트 패턴 ${v.setup}`);
+  if (v.rsiMin || v.rsiMax) out.push(`RSI ${v.rsiMin || ''}~${v.rsiMax || ''}`);
+  if (v.mom) out.push(`3개월 수익률 ${v.mom}% 이상`);
+  if (v.minRank && v.minRank !== '0') out.push(`백분위 ${v.minRank} 이상`);
+  if (v.watchlistOnly) out.push('관심 종목만');
+  if (v.passedOnly === false) out.push("'조건 통과만' 다시 켬");
+  if (Number(v.custom) > 0) out.push(`맞춤 조건 ${v.custom}개`);
+  if (v.theme) out.push(`테마 ${v.theme}`);
+  return out;
+}
+function resetAllValues(documentRef, themeScope = null) {
+  const shown = (id) => { const node = documentRef.getElementById(id); return node?.value ? (node.selectedOptions?.[0]?.textContent || node.value) : ''; };
+  return {
+    search: selectedValue(documentRef, 'scr-text-search'), index: shown('scr-market'), sector: shown('scr-sector'), cap: shown('scr-cap'), setup: shown('scr-setup'),
+    rsiMin: selectedValue(documentRef, 'scr-rsi-min'), rsiMax: selectedValue(documentRef, 'scr-rsi-max'), mom: selectedValue(documentRef, 'scr-min-mom'), minRank: selectedValue(documentRef, 'scr-min-rank'),
+    watchlistOnly: !!documentRef.getElementById('scr-watchlist-only')?.checked, passedOnly: documentRef.getElementById('scr-passed-only') ? !!documentRef.getElementById('scr-passed-only').checked : true,
+    custom: parseConditionValue(selectedValue(documentRef, 'scr-custom-conditions')).length, theme: themeScope?.symbols?.size ? themeScope.label : ''
+  };
+}
+/**
+ * 조건 모두 지우기 at `place` ('table' under an empty table, 'panel' in the condition editor): a button that first opens
+ * the list of what the reset changes, then the confirm and cancel buttons. The open state lives in screenerRuntime, so a
+ * table re-render (a quote refresh) keeps the list on screen.
+ */
+export function resetAllControl(documentRef, place, themeScope = null) {
+  const make = (label, action, className) => {
+    const button = documentRef.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+    button.dataset.aioScreenerAction = action;
+    button.dataset.aioScreenerArg = place;
+    return button;
+  };
+  const buttonClass = place === 'panel' ? 'sx-link' : 'aio-btn-table';
+  if (screenerRuntime.resetPreview !== place) return make('조건 모두 지우기', 'reset-all-preview', buttonClass);
+  const changes = resetAllChanges(resetAllValues(documentRef, themeScope));
+  const box = documentRef.createElement('div');
+  box.className = 'scr-reset-preview';
+  box.dataset.resetPlace = place;
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', '모두 지우기 전 확인');
+  const note = documentRef.createElement('p');
+  note.className = 'sx-meta';
+  note.textContent = changes.length ? `지우면 바뀌는 항목: ${changes.join(', ')}. 시장·정렬·조건 화면은 그대로입니다.` : '지울 조건이 없습니다.';
+  box.append(note);
+  if (changes.length) box.append(make('모두 지우기', 'reset-all-filters', buttonClass));
+  box.append(make('취소', 'reset-all-cancel', buttonClass));
+  return box;
+}
+
 /** The conditions block (chips, the in-place editor) and the bar under it: 표에서 찾기 (/), 시장, 섹터, 보기. */
 export function createFiltersController(ctx) {
   const { documentRef, root, store, page, bag, sortState, visibleLimit, selectedSymbols, compareSymbols, onUniverseScopeChange } = ctx;
@@ -633,6 +696,11 @@ export function createFiltersController(ctx) {
       panel.hidden = !on;
       panelButton(panel.id)?.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (wasOpen && !on && returnFocus && panel.contains(documentRef.activeElement)) panelButton(panel.id)?.focus?.({ preventScroll: true });
+    }
+    // A reset list left open in the editor closes with it.
+    if (screenerRuntime.resetPreview === 'panel' && !(open && id === 'scr-condition-panel')) {
+      screenerRuntime.resetPreview = null;
+      page.querySelector('.scr-reset-preview[data-reset-place="panel"]')?.replaceWith(resetAllControl(documentRef, 'panel'));
     }
     const panel = open ? documentRef.getElementById(id) : null;
     if (!panel) return;
@@ -686,7 +754,7 @@ export function createFiltersController(ctx) {
       if (match) { sectorSelect.value = match; ctx.pendingSector = null; visibleLimit.value = 12; }
     }
   };
-  ctx.actions.push((action, argument) => {
+  ctx.actions.push((action, argument, actionNode) => {
     if (action === 'toggle-panel') {
       ctx.setPanel(argument, documentRef.getElementById(argument)?.hidden !== false);
     } else if (action === 'close-panel') {
@@ -702,14 +770,29 @@ export function createFiltersController(ctx) {
       if (target) { if (target.type === 'checkbox') target.checked = false; else target.value = argument === 'scr-min-rank' ? '0' : ''; }
       visibleLimit.value = 12;
       ctx.renderNow();
-      // The chip that was pressed is gone: focus moves to the next chip, else to 조건 추가.
-      (documentRef.querySelector('#scr-active-filter-chips .scr-filter-chip') || documentRef.getElementById('scr-add-condition'))?.focus?.({ preventScroll: true });
+      // 검색어만 지우기 hands focus back to the search field; a pressed chip is gone, so focus moves to the next chip, else
+      // to 조건 추가.
+      const next = argument === 'scr-text-search' ? target : documentRef.querySelector('#scr-active-filter-chips .scr-filter-chip') || documentRef.getElementById('scr-add-condition');
+      next?.focus?.({ preventScroll: true });
+    } else if (action === 'reset-all-preview' || action === 'reset-all-cancel') {
+      screenerRuntime.resetPreview = action === 'reset-all-preview' ? argument : null;
+      // The panel is not redrawn by a render; its control is swapped in place. The table's is drawn by the render.
+      if (argument === 'panel') actionNode?.closest?.('.scr-reset-preview, [data-aio-screener-action="reset-all-preview"]')?.replaceWith(resetAllControl(documentRef, 'panel', ctx.themeScope));
+      else ctx.renderNow();
+      const place = documentRef.querySelector(`.scr-reset-preview[data-reset-place="${argument}"]`);
+      const back = action === 'reset-all-preview'
+        ? place?.querySelector('[data-aio-screener-action="reset-all-filters"], [data-aio-screener-action="reset-all-cancel"]')
+        : documentRef.querySelector(`[data-aio-screener-action="reset-all-preview"][data-aio-screener-arg="${argument}"]`);
+      back?.focus?.({ preventScroll: true });
     } else if (action === 'clear-theme-scope') {
       ctx.themeScope = null;
       visibleLimit.value = 12;
       ctx.renderNow();
       (documentRef.querySelector('#scr-active-filter-chips .scr-filter-chip') || documentRef.getElementById('scr-add-condition'))?.focus?.({ preventScroll: true });
     } else if (action === 'reset-all-filters') {
+      const place = screenerRuntime.resetPreview;
+      screenerRuntime.resetPreview = null;
+      if (place === 'panel') actionNode?.closest?.('.scr-reset-preview')?.replaceWith(resetAllControl(documentRef, 'panel', null));
       ctx.themeScope = null;
       ['scr-market', 'scr-sector', 'scr-cap', 'scr-text-search', 'scr-setup', 'scr-rsi-min', 'scr-rsi-max', 'scr-min-mom'].forEach((id) => { const field = documentRef.getElementById(id); if (field) field.value = ''; });
       const rank = documentRef.getElementById('scr-min-rank'); if (rank) rank.value = '0';
@@ -718,6 +801,8 @@ export function createFiltersController(ctx) {
       screenerRuntime.customPanel?.clear?.();
       visibleLimit.value = 12;
       ctx.renderNow();
+      // The confirm button is gone with the list: focus goes to the panel's own reset, else to the cleared search field.
+      (place === 'panel' ? documentRef.querySelector('[data-aio-screener-action="reset-all-preview"][data-aio-screener-arg="panel"]') : documentRef.getElementById('scr-text-search'))?.focus?.({ preventScroll: true });
     } else return false;
     return true;
   });

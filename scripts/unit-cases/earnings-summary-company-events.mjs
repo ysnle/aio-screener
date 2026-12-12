@@ -103,9 +103,9 @@ export default async function run({ load, fail }) {
   if (companyEventLine(byId['NVDA:deal']) !== '엔비디아·스페이스X 계약·제휴 (우주 컴퓨팅)' || companyEventLine(byId['AMD:deal']) !== 'AMD·웨이모 계약·제휴 (자율주행)') fail(`company events: the line in the app's words (got ${companyEventLine(byId['NVDA:deal'])} / ${companyEventLine(byId['AMD:deal'])})`);
   const rows = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: facts.map((fact) => ({ ...fact, materiality: fact.corroboration })) });
   // v60.85: channel posts alone are counted as 전언 (grade 'relayed'), not 보도.
-  if (rows[0]?.said.text !== '12/1 엔비디아·스페이스X 계약·제휴 (우주 컴퓨팅) · 엔비디아 +2.7% · 채널 전언 4건' || rows.length !== 3) fail(`company events: the face row (got ${JSON.stringify(rows.map((row) => row.said.text))})`);
+  if (rows[0]?.said.text !== '12/1 엔비디아·스페이스X 계약·제휴 (우주 컴퓨팅) · 엔비디아 +2.7% · 채널 4곳 전언' || rows.length !== 3) fail(`company events: the face row (got ${JSON.stringify(rows.map((row) => row.said.text))})`);
   // A single channel post alone is not on a face; an article or a filing is.
-  const lone = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: [{ ...byId['NVDA:deal'], reports: { news: 0, telegram: 1, official: 0 }, corroboration: 1 }] });
+  const lone = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: [{ ...byId['NVDA:deal'], reports: { news: 0, telegram: 1, official: 0 }, sources: { stories: 0, channels: 1, filings: 0 }, corroboration: 1 }] });
   if (lone.length) fail('company events: one channel post alone stays off the faces');
   // v60.85 review: the producer carries five sessions of events (종목 회사 소식); the row's pieces lay out as columns.
   const { companyEventLog, eventLogSince } = await load('src/domain/market/day/company-events.js');
@@ -117,7 +117,7 @@ export default async function run({ load, fail }) {
   const week = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: facts.map((fact) => ({ ...fact, materiality: fact.corroboration })), companyEvents: log }, { symbol: 'NVDA', since: '2026-11-24' });
   if (week.length !== 2 || week[1].date !== '2026-11-24' || leaderEventRows({ sessions: { us: '2026-12-01' }, facts, companyEvents: log }, { symbol: 'NVDA' }).length !== 1) fail(`company events: 회사 소식 reads the log only with since (got ${JSON.stringify(week.map((row) => row.said.text))})`);
   const parts = rows[0].parts;
-  if ([parts.date.text, parts.line.text, parts.move.text, parts.count.text].join(' | ') !== '12/1 | 엔비디아·스페이스X 계약·제휴 (우주 컴퓨팅) | 엔비디아 +2.7% | 채널 전언 4건') fail(`company events: the row's column pieces (got ${JSON.stringify(parts)})`);
+  if ([parts.date.text, parts.line.text, parts.move.text, parts.count.text].join(' | ') !== '12/1 | 엔비디아·스페이스X 계약·제휴 (우주 컴퓨팅) | 엔비디아 +2.7% | 채널 4곳 전언') fail(`company events: the row's column pieces (got ${JSON.stringify(parts)})`);
   // perCompany (round 14-4): one company's several events of a day are one row — its most material — with "외 n건", so a
   // short list reaches the next company; off by default (종목 회사 소식 lists every event).
   const nvdaReg = { ...byId['NVDA:deal'], id: 'company-event:NVDA:regulatory:x:2026-12-01', event: 'regulatory', counterparty: 'Congress', materiality: 9, corroboration: 3 };

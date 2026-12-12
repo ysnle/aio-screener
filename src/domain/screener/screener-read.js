@@ -9,6 +9,7 @@ import { rrgSettledQuadrant } from '../themes/recent-check.js';
 import { NEAR_LINE_ADR, RECENT_DROP_ADR, adrMultiple, recentDrop } from '../technical/bands.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { sectorLabel } from './sector-label.js';
+import { partialModelText } from './validation-summary.js';
 import { directionOf, readNumber as finite } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 
@@ -88,7 +89,11 @@ export function buildScreenerRead({ rows = [], rotation = {}, regime = null, val
     // Past performance is a claim about THIS model only when the stored record's model
     // fingerprint matches the live model. On mismatch (or a pre-fingerprint record) the
     // trust point says why it is not validation instead of quoting the old model's spread.
-    if (validation.modelMatch === false) {
+    if (validation.modelMatch === false && validation.modelIdentity?.priceSubmodel) {
+      // A study of the live price factors alone is not this ranking's record: what it covers is said, its spread is not quoted.
+      points.push({ id: 'trust', tone: 'neutral', title: '순위의 과거 성과',
+        text: `과거 기록은 ${partialModelText(validation.modelIdentity)}이라, 이 화면 순위의 검증으로 읽지 않습니다. 순위와 백분위는 지금 종목끼리의 비교입니다.` });
+    } else if (validation.modelMatch === false) {
       points.push({ id: 'trust', tone: 'neutral', title: '순위의 과거 성과',
         text: '과거 기록이 지금 순위와 다른 모델(가중치·정의 지문 불일치)로 계산되어, 이 화면의 순위 검증으로 읽지 않습니다 — 기록이 다시 쌓이기 전까지 성과 문구는 표시하지 않습니다.' });
     } else if (validation.distinguishable === false) {
@@ -126,7 +131,7 @@ export function buildScreenerRead({ rows = [], rotation = {}, regime = null, val
   // 2026-10-14 audit #3/#14: the verdicts lead (sector tilt, then what the past record says), then the one denominator.
   const spreadValue = finite(validation?.spreadNet);
   const trustVerdict = !validation?.available ? null
-    : validation.modelMatch === false ? '순위의 과거 성과는 다른 모델 기록이라 판단 보류'
+    : validation.modelMatch === false ? (validation.modelIdentity?.priceSubmodel ? '과거 기록은 가격 요인만 다시 계산해 판단 보류' : '순위의 과거 성과는 다른 모델 기록이라 판단 보류')
       : validation.distinguishable === false ? `순위의 과거 성과는 아직 우연과 구별 안 됨(${validation.rebalances}회 중 비용 후 ${validation.wins ?? '—'}회 앞섬)`
         : spreadValue == null ? null
           : directionOf(spreadValue, 2) == null ? `과거 상위 20%와 하위의 차이 없음(${validation.rebalances}회 중 비용 후 ${validation.wins ?? '—'}회 앞섬)`

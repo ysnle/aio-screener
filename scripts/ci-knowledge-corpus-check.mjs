@@ -519,10 +519,20 @@ assert.equal(artifact.scenarios.length, 18);
 assert.equal(artifact.scenarios.some((scenario) => /mobile|tablet|touch/i.test(String(scenario.persona || ''))), false, 'desktop-only knowledge scenarios must not restore mobile personas');
 const byArticle = new Map(artifact.targets.map((target) => [target.articleId, target]));
 assert.equal(byArticle.size, artifact.targets.length, 'route targets must have unique article ids');
+// The destination a link opens (a retired name resolves the way the address does) must list the metric id the link
+// carries and every part of its period; otherwise the arrival note has nothing to say about it.
+const { ROUTE_METRICS, periodLabelFor } = await import('../src/domain/knowledge/route-metrics.js');
+const { parseRouteDeepLink } = await import('../src/app/router.js');
+const { knowledgeTargetHash } = await import('../src/ui/navigation/knowledge-route-state.js');
+const unlisted = [];
 for (const target of artifact.targets) {
   if (target.routeId) assert(isRouteId(target.routeId), `unsupported route ${target.routeId}`);
   assert(target.metric && target.timeframe, `${target.articleId}: metric/timeframe context missing`);
+  const destination = parseRouteDeepLink(knowledgeTargetHash(target))?.routeId;
+  if (!(ROUTE_METRICS[destination] || []).includes(target.metricId)) unlisted.push(`${target.articleId} → ${destination} metric ${target.metricId ?? '(no id)'}`);
+  if (!periodLabelFor(target.timeframe)) unlisted.push(`${target.articleId} → ${destination} period ${target.timeframe}`);
 }
+assert.equal(unlisted.length, 0, `route targets whose metric id or period the destination does not list (${unlisted.length}): ${unlisted.slice(0, 5).join('; ')}`);
 assert.equal(artifact.targets.filter((target) => target.articleId.startsWith('principles:') || target.articleId.startsWith('atlas-foundations:')).every((target) => target.status === 'ROUTE_TARGET'), true, 'all 160 primary articles must be route targets');
 assert.equal(artifact.targets.filter((target) => target.articleId.startsWith('nathan-frameworks:')).length, 28, 'all Nathan framework articles must have route targets');
 for (const scenario of artifact.scenarios) assert(byArticle.has(scenario.articleId), `scenario target missing ${scenario.articleId}`);

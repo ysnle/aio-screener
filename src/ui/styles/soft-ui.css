@@ -481,8 +481,13 @@ body #update-banner { padding: 12px 64px 12px 20px; }
 /* ═══ 7. AI panel (5l) ═══════════════════════════════════════════════════ */
 #ai-panel {
   top: 12px !important; bottom: 12px !important; right: 12px !important; width: 400px !important;
-  border: 0 !important; border-radius: var(--radius-container); background: var(--color-background-card) !important; overflow: hidden;
+  border: 0 !important; border-radius: var(--radius-container); background: var(--color-background-card) !important;
+  overflow: hidden auto; overscroll-behavior: contain;
 }
+/* The panel is its own scroll owner. On a short screen (400% zoom, phone landscape) header, policy, chips and input do
+   not fit; the panel scrolls, the header with 닫기 stays at its top and the conversation keeps a readable height. */
+#ai-panel > .ai-ph { position: sticky; top: 0; z-index: 2; background: var(--color-background-card); }
+@media (max-height: 480px) { #ai-panel #ai-panel-msgs { flex: 1 0 auto; min-height: 96px; } }
 #ai-panel:not(.open) { transform: translateX(calc(100% + 24px)) !important; }
 #ai-panel.open { box-shadow:none !important; }
 /* v60.85: on a wide screen the open panel takes its own column instead of covering the route's right column (오늘's
@@ -531,7 +536,10 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   .page-title { font-size: 28px; }
   #ai-panel { top: 0 !important; bottom: auto !important; right: 0 !important; border-radius: 0; width: min(440px, 100vw) !important; }
 }
-@media (max-width: 1023px) {
+/* The fixed bottom tab bar and the space kept free for it. A short viewport (phone landscape, 400% zoom: 205 px) has no
+   room for a fixed 64 px bar; there the topbar menu opens the same destinations and nothing is reserved. */
+@media (max-width: 1023px) and (min-height: 401px) {
+  :root { --aio-tabbar-room: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .sx-tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 240; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 6px 8px env(safe-area-inset-bottom, 0px); box-sizing: border-box;
@@ -539,6 +547,17 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
     border-top: 0.5px solid rgba(var(--ink-rgb), 0.06);
   }
   body.dark-theme .sx-tabbar { background: var(--gold-a2); }
+  /* Focus and scrollIntoView stop above the bar. The padding sits on #main-content, the element that scrolls (.app is
+     fixed to the viewport); on html it never applied and 200% zoom left focused controls under the bar. */
+  .content { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* First-users run 4 (phone #9): the boot status covered the topbar chip and 도움말; on phones it sits above the tab bar. */
+  #aio-boot-loader { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin-top: 0; }
+  #aio-first-visit-disclaimer { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* Toasts and the screener compare note sit above the tab bar, not under it. */
+  .aio-toast, .scr-compare-feedback { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; z-index: 245 !important; }
+  body.aio-navigation-open .sx-tabbar, body:has(#ai-panel.open) .sx-tabbar { visibility: hidden; }
+}
+@media (max-width: 1023px) {
   .sx-tabbar-item {
     appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     min-height: 44px; padding: 12px 2px 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-text-secondary);
@@ -547,24 +566,16 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   .sx-tabbar-item[aria-current="page"], .sx-tabbar-item[aria-expanded="true"] { color: var(--color-text-primary); font-weight: 600; }
   .sx-tabbar-item[aria-current="page"]::before { content: ''; position: absolute; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-text-primary); }
   .sx-tabbar-item:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: -4px; border-radius: var(--radius-element); }
-  .content { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
-  /* First-users run 4 (phone #6): focus and scrollIntoView stop above the fixed tab bar (the edit form's button sat under it). */
-  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .content { padding-bottom: var(--aio-tabbar-room, 32px) !important; }
   #scroll-top-btn { display: none !important; }
-  /* First-users run 4 (phone #9): the boot status covered the topbar chip and 도움말; on phones it sits above the tab bar. */
-  #aio-boot-loader { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin-top: 0; }
   /* First-users run 4 (phone #11): touch targets under 44 px — text fields, the chart interval buttons and the AI input. */
   .page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select), #ai-panel-inp { min-height: 44px; box-sizing: border-box; }
   #stock-chart-intervals > button { min-width: 44px; min-height: 44px; }
-  #aio-first-visit-disclaimer { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
-  body.aio-disclaimer-open .content { padding-bottom: calc(var(--aio-disclaimer-h, 0px) + 96px + env(safe-area-inset-bottom, 0px)) !important; }
-  /* Toasts and the screener compare note sit above the tab bar, not under it. */
-  .aio-toast, .scr-compare-feedback { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; z-index: 245 !important; }
-  body.aio-navigation-open .sx-tabbar, body:has(#ai-panel.open) .sx-tabbar { visibility: hidden; }
+  body.aio-disclaimer-open .content { padding-bottom: calc(var(--aio-disclaimer-h, 0px) + var(--aio-tabbar-room, 32px) + 8px) !important; }
   .sx-inspector { width: auto; }
 }
 @media (max-width: 743px) {
-  .content { --content-pad-top: 12px; padding: var(--content-pad-top) 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+  .content { --content-pad-top: 12px; padding: var(--content-pad-top) 16px var(--aio-tabbar-room, 32px) !important; }
   .topbar { padding: 6px 12px 0 !important; }
   .page-title { font-size: 28px; }
   .page-head { margin-bottom: 14px !important; }
@@ -587,7 +598,7 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   #aio-first-visit-disclaimer { width: calc(100vw - 24px); padding: 18px 18px; }
   #ai-panel { width: 100vw !important; }
   /* v58.80 run-5 (phone #15): wrapped, the × fell to a row of its own at the left; it keeps the top-right corner. */
-  #ai-panel .ai-ph { position: relative; padding-right: 60px; }
+  #ai-panel .ai-ph { padding-right: 60px; } /* sticky (section 7) is the close button's containing block */
   #ai-panel .ai-ph-close { position: absolute; top: 6px; right: 8px; margin: 0; }
   #ai-panel .ai-ph-route { order: 5; flex: 1 1 100%; margin: 0; white-space: normal; }
   #ai-panel-policy { flex-shrink: 0; }
@@ -601,6 +612,17 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   /* The repo's 44px touch rule (responsive.css, v57.81) is not !important; the redesign's compact desktop heights
      (pills, tiles, chips, 32px nav rows) are, so the rule is restated here to win on every touch device. */
   .page :is(button, [role="button"]):not(td *, th *, .aio-basis-btn, .aio-term), .sidebar .nav-item { min-height: 44px !important; }
+  /* Controls inside table cells keep the row's height; their touch area reaches 44 px through a layer centred on them.
+     The layer never reaches past the table's own scroll box: it keeps the control's width, and in the last row it grows
+     upward only, so it adds no sideways or downward scroll. */
+  .page :is(td, th) :is(button, [role="button"]):not(.aio-basis-btn, .aio-term) { position: relative; }
+  .page :is(td, th) :is(button, [role="button"]):not(.aio-basis-btn, .aio-term)::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%);
+  }
+  .page tr:last-child > :is(td, th) :is(button, [role="button"]):not(.aio-basis-btn, .aio-term)::after { top: auto; bottom: 0; transform: none; }
+}
+@media (forced-colors: active) {
+  .sx-tabbar-item[aria-current="page"]::before, .sx-banner::before { forced-color-adjust: none; background: CanvasText; }
 }
 
 /* ═══ 10. v58.56 re-audit — topbar chip (#13), page-foot version (#13) ═══════════════

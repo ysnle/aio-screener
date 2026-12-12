@@ -29,6 +29,8 @@ export const CHANGE_DIGITS = 1;
 export const changeText = (value) => signedText(value, CHANGE_DIGITS, '%');
 /** The direction of a change as changeText prints it ('up' | 'down' | null for a printed zero or no number). */
 export const changeDirection = (value) => directionOf(value, CHANGE_DIGITS);
+/** A percent as a screen prints a span change (one decimal), for telling ties apart: two groups at -5.5% are one band. */
+export const displayedPct = (value) => Math.round(Number(value) * 10 + 1e-9) / 10;
 
 // one per-share dollar style, sign before the dollar — "-$0.07", never "$-0.07" or "$(0.07)".
 // Shared by the consensus read and the earnings cells.

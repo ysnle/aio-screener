@@ -243,7 +243,7 @@ try {
   const searchFeed = (value) => page.evaluate((text) => { const input = document.getElementById('news-filter-query'); input.value = text; input.dispatchEvent(new Event('search')); }, value);
   await searchFeed('zzqx-no-article-matches');
   // The 전체 뉴스 status line saying 필터 적용 is the proof the search was applied and the page repainted.
-  await page.waitForFunction(() => /필터 적용/.test(document.getElementById('market-news-count')?.textContent || ''));
+  await page.waitForFunction(() => /필터 적용|검색 결과/.test(document.getElementById('market-news-count')?.textContent || ''));
   const filteredNews = await page.evaluate(() => ({
     important: (document.getElementById('news-important-list')?.textContent || '').includes('네비우스'),
     feedCards: document.querySelectorAll('#live-news-feed .news-item-card').length,
@@ -252,6 +252,32 @@ try {
   await searchFeed('');
   await page.waitForFunction(() => !/필터 적용/.test(document.getElementById('market-news-count')?.textContent || ''));
   if (!filteredNews.important || filteredNews.feedCards || /필터 적용/.test(filteredNews.breaking || '')) throw new Error(`v60.86 a 전체 뉴스 filter must not reach 중요 뉴스 or the breaking list: ${JSON.stringify(filteredNews)}`);
+  // v61.04: 전체 뉴스's search covers both lanes. A story only in the later rows is found by its Korean title and its
+  // original title and marked 이후 속보; the 중요 story is found too, marked 마감 묶음; nothing found names both ranges.
+  {
+    const saved = await page.evaluate(() => {
+      const before = { intraday: window._serverNewsIntraday, cycleEnd: window._serverDataMeta.newsCycleEnd };
+      const nowMs = Date.now();
+      window._serverDataMeta.newsCycleEnd = new Date(nowMs - 3600000).toISOString();
+      window._serverNewsIntraday = [{ title: 'Fixture Halia acquisition agreed', titleKo: '픽스처할리아 인수 합의', link: 'https://example.test/halia', source: 'Browser Fixture', publishedAt: new Date(nowMs - 600000).toISOString(), topic: 'equity', market: 'us', score: 60, provisional: true }];
+      window.__aioSavedNewsLanes = before;
+      return true;
+    });
+    const laneOf = (text) => page.evaluate((words) => [...document.querySelectorAll('#live-news-feed .news-item-card')].filter((card) => card.textContent.includes(words)).map((card) => card.dataset.newsLane || ''), text);
+    const searched = async (value, words) => { await searchFeed(value); await page.waitForFunction((w) => /검색 결과/.test(document.getElementById('market-news-count')?.textContent || '') && (!w || document.getElementById('live-news-feed')?.textContent.includes(w)), words, { timeout: 5000 }).catch(() => {}); return laneOf(words); };
+    const byKorean = await searched('픽스처할리아', '픽스처할리아');
+    const byOriginal = await searched('Fixture Halia', '픽스처할리아');
+    const important = await searched('네비우스', '네비우스');
+    await searchFeed('zzqx-no-article-matches');
+    await page.waitForFunction(() => /검색 결과/.test(document.getElementById('market-news-count')?.textContent || ''));
+    const emptyText = await page.evaluate(() => document.querySelector('#live-news-feed .nws-empty')?.textContent || '');
+    await page.evaluate(() => { const before = window.__aioSavedNewsLanes; window._serverNewsIntraday = before.intraday; window._serverDataMeta.newsCycleEnd = before.cycleEnd; delete window.__aioSavedNewsLanes; });
+    await searchFeed('');
+    await page.waitForFunction(() => !/필터 적용|검색 결과/.test(document.getElementById('market-news-count')?.textContent || ''));
+    if (!saved || byKorean.join() !== 'later' || byOriginal.join() !== 'later' || important.join() !== 'closed' || !/마감 묶음/.test(emptyText) || !/이후 속보/.test(emptyText)) {
+      throw new Error(`v61.04 전체 뉴스 search must find later rows by Korean and original title (이후 속보), the 중요 story (마감 묶음), and name both ranges when empty: ${JSON.stringify({ byKorean, byOriginal, important, emptyText })}`);
+    }
+  }
   // A server backstop item from an older cycle stays stale; only the latest cycle is trusted.
   const backstopCycle = await page.evaluate(() => {
     const contract = { newsCyclePolicy: 'kst-0800-completed-24h', windowHours: 24 };

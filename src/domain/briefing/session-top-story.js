@@ -10,6 +10,7 @@ import { groupNewsStories } from '../news/stories.js';
 import { dayCause, causeReasonWord } from '../market/day/day-cause.js';
 import { moveReason } from '../market/day/move-reason.js';
 import { causeOf } from '../market/day/cause-topics.js';
+import { groupShortName, groupSubjectName } from '../themes/group-name.js';
 
 const MOVE_KINDS = new Set(['price', 'stock-move', 'group-move']);
 /**
@@ -25,7 +26,7 @@ export function storyCause(day, headline) {
   const row = dayCause(day, move.date).candidates.find((candidate) => candidate.id === headline.id);
   const stock = move.kind === 'stock-move' ? moveReason(day, move.subjects?.[0], { session: move.date, change: move.change }).word : '';
   const word = stock || causeOf(day, move)?.word || (row ? causeReasonWord(row) : '');
-  return word ? { label: String(move.label || move.subjects?.[0] || '').split('/')[0].trim(), change: Number.isFinite(move.change) ? move.change : null, word } : null;
+  return word ? { label: move.kind === 'group-move' ? groupSubjectName(move.label) : groupShortName(move.label || move.subjects?.[0]), change: Number.isFinite(move.change) ? move.change : null, word } : null;
 }
 
 /**

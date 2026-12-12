@@ -15,6 +15,13 @@ const KR_CODE_RE = /^(\d{6})(?:\.(KS|KQ))?$/;
 const HANGUL_RE = /[가-힣]/;
 const CLASS_SHARE_RE = /^([A-Z]{1,5})[./]([A-Z])$/;
 
+/** Upper-cased symbol in US listing form (BRK.B / BRK/B -> BRK-B); only the class-share separator changes. */
+export function usListingSymbol(raw) {
+  const text = String(raw == null ? '' : raw).trim().toUpperCase();
+  const share = text.match(CLASS_SHARE_RE);
+  return share ? `${share[1]}-${share[2]}` : text;
+}
+
 function compact(value) {
   return String(value == null ? '' : value).replace(/\s+/g, '');
 }

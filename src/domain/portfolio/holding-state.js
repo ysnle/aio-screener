@@ -60,7 +60,9 @@ export function lotPlan(lot, close = null) {
 export function holdingPlan(lots = [], close = null) {
   if (!lots.length) return null;
   const plans = lots.map((lot) => lotPlan(lot, close));
-  const noted = lots.filter((lot) => String(lot.note || '').trim()).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || null;
+  // Newest by date, then execution time, then entry sequence: two notes written on one day keep their order.
+  const noted = lots.filter((lot) => String(lot.note || '').trim())
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.time || '').localeCompare(String(a.time || '')) || (b.seq || 0) - (a.seq || 0))[0] || null;
   return { lots: plans, state: PLAN_ORDER.find((state) => plans.some((plan) => plan.state === state)),
     condition: noted ? { text: String(noted.note).trim(), date: noted.date } : null };
 }

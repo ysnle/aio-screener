@@ -84,8 +84,8 @@ export default async function run({ load, fail }) {
     fail(`AI set: lab facts, graph links and grades (got ${JSON.stringify(facts.map((f) => [f.id, f.grade, f.linked]))})`);
   const rows = ce.leaderEventRows({ sessions: { us: '2026-11-30' }, facts: facts.map((f) => ({ ...f, materiality: f.corroboration })) }, { perCompany: true });
   const relayedRow = rows.find((r) => r.grade === 'relayed');
-  if (rows.some((r) => r.sym === '@OPENAI') || relayedRow?.parts.count.text !== '채널 전언 2건' || relayedRow.listed !== false || relayedRow.parts.more
-    || rows.find((r) => r.grade === 'reported')?.parts.count.text !== '보도 1건' || ce.companyEventLine(research) !== '앤트로픽 연구 발표 (암호 보안)')
+  if (rows.some((r) => r.sym === '@OPENAI') || relayedRow?.parts.count.text !== '채널 2곳 전언' || relayedRow.listed !== false || relayedRow.parts.more
+    || rows.find((r) => r.grade === 'reported')?.parts.count.text !== '기사 1건' || ce.companyEventLine(research) !== '앤트로픽 연구 발표 (암호 보안)')
     fail(`AI set: the face rows (got ${JSON.stringify(rows.map((r) => [r.sym, r.grade, r.said.text]))})`);
 
   // The channel extractor files an unlisted lab by its node, never a ticker.

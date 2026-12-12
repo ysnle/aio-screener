@@ -189,16 +189,19 @@ export default async function run({ root, load, fail }) {
   }
   {
     const { createGlossaryModal } = await load('src/ui/knowledge/glossary-modal.js');
-    const els = { 'glossary-modal': { style: { display: 'none' } }, 'glossary-search-open': { focus() {} }, 'glossary-cats': { innerHTML: '' }, 'glossary-body': { innerHTML: '', addEventListener() {} } };
+    // The category row is built from elements (the buttons are kept across a choice), so the shell gives it children.
+    const els = { 'glossary-modal': { style: { display: 'none' } }, 'glossary-search-open': { focus() {} }, 'glossary-cats': { children: [], replaceChildren(...nodes) { this.children = nodes; }, contains: () => false }, 'glossary-body': { innerHTML: '', addEventListener() {} } };
     const title = { textContent: '' };
-    const documentRef = { getElementById: (id) => els[id] || null, querySelector: (sel) => (sel === '#glossary-modal h2' ? title : null), activeElement: null, body: {}, contains: () => false };
+    const button = () => ({ attrs: {}, dataset: {}, textContent: '', setAttribute(key, value) { this.attrs[key] = String(value); if (key.startsWith('data-')) this.dataset[key.slice(5)] = String(value); }, getAttribute(key) { return this.attrs[key]; } });
+    const documentRef = { getElementById: (id) => els[id] || null, querySelector: (sel) => (sel === '#glossary-modal h2' ? title : null), createElement: button, activeElement: null, body: {}, contains: () => false };
     const modal = createGlossaryModal({ root: { GLOSSARY: [{ term: 'PER', cat: '기초', def: '주가 ÷ 주당순이익' }, { term: 'RRG', cat: '기술', def: '상대 회전 그래프' }], escHtml: (v) => String(v) }, documentRef });
     modal.open();
     const opened = els['glossary-modal'].style.display === '' && !/전체 용어 보기/.test(els['glossary-body'].innerHTML) && title.textContent === '투자 용어 사전, 2개';
     const rows = (els['glossary-body'].innerHTML.match(/class="aio-glossary-item"/g) || []).length === 2 && /class="aio-glossary-term">RRG</.test(els['glossary-body'].innerHTML);
     modal.selectCategory('기초·회계');
     modal.renderItems('RRG');
-    const widened = /전체에서 검색한 결과/.test(els['glossary-body'].innerHTML) && /aria-pressed="true" class="lu-gl-cat">전체 2</.test(els['glossary-cats'].innerHTML);
+    const all = els['glossary-cats'].children.find((node) => node.dataset.arg === 'all');
+    const widened = /전체에서 검색한 결과/.test(els['glossary-body'].innerHTML) && all?.getAttribute('aria-pressed') === 'true' && all.textContent === '전체 2';
     modal.close();
     check('v59.59 glossary renders countable rows, titles the modal with the count and widens an empty category search', opened && rows && widened && els['glossary-modal'].style.display === 'none');
   }

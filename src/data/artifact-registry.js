@@ -39,7 +39,9 @@ export const ROTATION_DETAIL = shared('rotation-detail.json', '_aioRotationDetai
 export const MACRO_HISTORY = shared('macro-history.json', '_aioMacroHistory', HOUR);
 export const BREADTH_CONTRIBUTORS = shared('breadth-contributors.json', '_aioBreadthContributors', 30 * MIN, 1 * MB, ['breadth-contributors.v1', 'breadth-contributors.v2']);
 export const KR_INDEX_WEIGHTS = shared('kr-index-weights.json', '_aioKrIndexWeights', HOUR, 64 * KB); // KOSPI/KOSDAQ top-name weight proxies
-export const EVENT_BRIEFS = shared('event-briefs.json', '_aioEventBriefs', 20 * MIN, 1 * MB); // FOMC and mover earnings briefs
+// FOMC and mover earnings briefs; a table amount with no proven scale is withheld on load (brief-figures.js readableBriefs).
+export const EVENT_BRIEFS = Object.freeze({ ...shared('event-briefs.json', '_aioEventBriefs', 20 * MIN, 1 * MB),
+  prepare: () => import('../domain/briefing/brief-figures.js').then((module) => module.readableBriefs) });
 // The provider earnings calendar (week rows + the six-week `upcoming` map): the company summary, the chart coach,
 // 테마 detail and 시장 상태's week-ahead list.
 export const EARNINGS_CALENDAR = shared('earnings-calendar.json', '_aioEarningsCalendarArtifact', 6 * HOUR, 512 * KB);

@@ -14,8 +14,7 @@ import { mergeDuplicatePositions } from '../domain/portfolio/holding-merge.js';
 import { applyFxPanel, applyLedgerPanel, clearDeclaredFields, readDeclaredFields, showDeclarationStatus } from '../ui/panels/portfolio-declarations.js';
 import { assembleRiskEstimateInput } from '../ui/panels/portfolio-risk-input.js';
 import { baseValueRows, baseValueNote } from '../ui/panels/portfolio-base-values.js';
-import { BACKUP_SECTIONS, backupReminder, buildPortfolioBackup, describeBackupCounts, describeImportConfirm, parsePortfolioBackup } from '../data/portfolio-backup.js';
-
+import { BACKUP_SECTIONS, backupReminder, buildPortfolioBackup, countBackupContents, describeBackupCounts, describeImportConfirm, parsePortfolioBackup } from '../data/portfolio-backup.js';
 // The 포트폴리오-only contracts js/aio-workspace.js reads by window name: the risk input assembly, the account ledger and its
 // performance, the declaration panels, the base-currency values and the personal backup bundle. Each workspace caller
 // checks the name first, so a call before this install draws nothing and the install repaints the page
@@ -50,16 +49,21 @@ function installPortfolioPanelGlobals(root, documentRef) {
     build: buildPortfolioBackup,
     describe: describeBackupCounts,
     describeImport: describeImportConfirm,
-    renderReminder(holdingCount) {
+    // `snapshot` is what an export would carry now (js/aio-workspace.js _pfBackupSnapshot), every section counted.
+    renderReminder(snapshot) {
       const el = documentRef.getElementById('pf-backup-reminder');
       if (!el) return;
       let last = null;
       try { last = root.localStorage.getItem('aio_last_backup_at'); } catch (_) {}
-      const reminder = backupReminder({ lastBackupAt: last, holdingCount });
+      const reminder = backupReminder({ lastBackupAt: last, recordCount: countBackupContents(snapshot || {}).total });
       el.hidden = !reminder;
       el.textContent = reminder ? reminder.text : '';
     },
-    parse: (text) => parsePortfolioBackup(text, backupDeps)
+    parse: (text) => parsePortfolioBackup(text, backupDeps),
+    // The all-or-nothing restore (src/data/portfolio-restore.js, loaded on the first import): capture is what the confirm
+    // describes, restore runs only while the stored sections still match that capture's fingerprint.
+    capture: (parsed, env) => import('../data/portfolio-restore.js').then((m) => m.captureImport(parsed, env)),
+    restore: (parsed, env, fingerprint) => import('../data/portfolio-restore.js').then((m) => m.restoreImport(parsed, env, fingerprint))
   };
 }
 

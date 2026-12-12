@@ -22,6 +22,7 @@
 //    the signed change between the quote's first amount and another amount of the quote and the body reads it the same
 //    way (sign or direction word) — then the value is ours (the item's `computed`), not the model's.
 // A figure the exhibit does not hold at an equivalent scale is still dropped.
+import { BARE_AMOUNT_RE, isBareAmount } from './brief-figures.js';
 
 const EXP_OF = Object.freeze({ trillion: 12, tn: 12, 조: 12, billion: 9, bn: 9, b: 9, 십억: 9, 억: 8, million: 6, mn: 6, m: 6, 백만: 6, 만: 4, thousand: 3, k: 3, 천: 3 });
 const SCALED_RE = /(\d[\d,]*(?:\.\d+)?)\s*(trillion|billion|million|thousand|(?<![a-z])(?:tn|bn|mn)(?![a-z])|조|십억|억|백만|천|만|[bmk](?![a-z]))/gi;
@@ -59,8 +60,8 @@ export function shiftDecimal(digits, exp) {
 const decimalsOf = (token) => (plain(token).split('.')[1] || '').length;
 const significantDigits = (token) => plain(token).replace('.', '').replace(/^0+/, '').length;
 
-/** The scale (10^exp) of the table caption `index` sits under, or null when the quote is prose or no caption is near. */
-export function captionExpAt(source, index) {
+/** The table caption `index` sits under: { text, exp, end } (end = where the caption closes), or null for prose or no caption. */
+function captionAt(source, index) {
   if (!(index >= 0)) return null;
   const from = Math.max(0, index - TABLE_REACH);
   const before = source.slice(from, index);
@@ -70,15 +71,20 @@ export function captionExpAt(source, index) {
   // The quote's first letters count: a quote that opens a sentence ("income. Headcount was") is prose.
   const between = before.slice(last.index + last[0].length) + source.slice(index, index + 3);
   if (SENTENCE_BREAK_RE.test(between)) return null;
-  return CAPTION_EXP[last[1].toLowerCase()] ?? null;
+  const exp = CAPTION_EXP[last[1].toLowerCase()];
+  return exp == null ? null : { text: last[0], exp, end: from + last.index + last[0].length };
+}
+
+/** The scale (10^exp) of the table caption `index` sits under, or null when the quote is prose or no caption is near. */
+export function captionExpAt(source, index) {
+  return captionAt(source, index)?.exp ?? null;
 }
 
 // A value copied from a table row keeps the row's digits and loses the caption's scale: Ciena's 12/10 operating income
 // was shown as "$237,024" (dollars) from a table in thousands. The value is restated with the caption's own scale word,
 // so every reader converts the same amount. A value that already carries a scale, or a quote in prose, is left alone.
-const BARE_AMOUNT_RE = /^\s*(?:US)?[$€£]?\s?\(?(\d[\d,]*(?:\.\d+)?)\)?\s*$/;
 const CAPTION_WORD = Object.freeze({ 3: 'thousand', 6: 'million', 9: 'billion' });
-export const isBareAmount = (value) => BARE_AMOUNT_RE.test(String(value ?? '')) && plain(String(value).match(BARE_AMOUNT_RE)[1]).replace(/\..*$/, '').length >= 4;
+export { isBareAmount };
 export function captionScaledValue(value, quote, source) {
   const m = String(value ?? '').match(BARE_AMOUNT_RE);
   if (!m) return null;
@@ -87,6 +93,37 @@ export function captionScaledValue(value, quote, source) {
   const word = CAPTION_WORD[exp];
   if (!word || !quoteAmounts(quote, exp).some((amount) => amount.exp === exp && amount.token === plain(m[1]))) return null;
   return `${String(value).trim()} ${word}`;
+}
+
+// The table a quoted row sits in, kept with the row because the stored quote has no header: which period the value's
+// column is (a results table prints the quarter beside the year to date, "Three Months Ended … Nine Months Ended …")
+// and the currency the caption names. Only the header group nearest the row counts (a caption may cover several tables).
+const PERIOD_HEAD_RE = /\b(?:(three|six|nine|twelve)\s+months|(quarter|fiscal\s+year|year))\s+ended\b|\byear[-\s]to[-\s]date\b/gi;
+const HEAD_GAP = 200;
+const periodOfHead = (m) => {
+  const months = (m[1] || '').toLowerCase();
+  if (months === 'three' || /^quarter/i.test(m[2] || '')) return 'quarter';
+  if (months === 'six' || months === 'nine' || !m[1] && !m[2]) return 'cumulative';
+  return 'annual';
+};
+const CAPTION_CURRENCY = [[/Canadian|C\$/i, 'CAD'], [/New\s+Taiwan|NT\$/i, 'TWD'], [/\beuros?\b|€/i, 'EUR'], [/\byen\b/i, 'JPY'], [/\bU\.?S\.?\s*dollars|\bUSD\b|\$/i, 'USD']];
+/** { period?, currency? } of the table a value's quoted row sits in, or null when the row is not under a caption. */
+export function quoteTable(value, quote, source) {
+  const text = String(source || '');
+  const index = text.toLowerCase().indexOf(String(quote || '').toLowerCase());
+  const caption = captionAt(text, index);
+  // The value as stored, or as captionScaledValue restated it ("$170,054 thousand").
+  const m = String(value ?? '').replace(/\s*\b(?:thousand|million|billion)\s*$/i, '').match(BARE_AMOUNT_RE);
+  if (!caption || !m) return null;
+  const amounts = quoteAmounts(quote, caption.exp).filter((a) => a.exp === caption.exp && isAnchorAmount(a));
+  const column = amounts.findIndex((a) => a.token === plain(m[1]));
+  const heads = [...text.slice(caption.end, index).matchAll(PERIOD_HEAD_RE)];
+  let group = [];
+  heads.forEach((head, i) => { if (i && head.index - heads[i - 1].index > HEAD_GAP) group = []; group.push(periodOfHead(head)); });
+  const kinds = group.filter((kind, i) => kind !== group[i - 1]);
+  const period = column >= 0 && kinds.length && amounts.length % kinds.length === 0 ? kinds[Math.floor(column / (amounts.length / kinds.length))] : null;
+  const currency = (CAPTION_CURRENCY.find(([re]) => re.test(caption.text)) || [])[1] || null;
+  return period || currency ? { ...(period ? { period } : {}), ...(currency ? { currency } : {}) } : null;
 }
 
 /** The amounts of a quote: { token, exp (null = unscaled), units (exact string or null) }. Percent values left out. */

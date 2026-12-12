@@ -2,6 +2,7 @@
 import { escapeRegExp as escaped } from '../shared/regexp.js';
 import { compareStableText } from '../knowledge/order.js';
 import { isMonthlySalesHeadline } from './monthly-sales.js';
+import { maskIndexWords } from './index-words.js';
 
 const value = (raw) => String(raw ?? '').trim();
 const stamp = (row) => value(row?.publishedAt || row?.pubDate || row?.date);
@@ -161,7 +162,10 @@ const buildNameMatcher = (name) => {
 export function issuerNameMentioned(rawText, rawName, symbol = '', { requireCue = false } = {}) {
   const name = apostrophes(value(rawName));
   if (!name) return false;
-  const text = apostrophes(rawText);
+  const raw = apostrophes(rawText);
+  // An index or a listing venue of the same name is not the issuer: "Nasdaq jumps 1%" is not Nasdaq Inc, "NASDAQ:NVDA" not
+  // NDAQ (index-words.js; spans are blanked to the same length, so positions hold). An explicit ticker still counts below.
+  const text = maskIndexWords(raw);
   // "price target" is not Target the issuer, even when an AI cache suggested TGT.
   if (name.toLowerCase() === 'target') return /\bTarget\s+(?:Corporation|stores?)\b/i.test(text);
   const matcher = cachedMatcher(nameMatcherCache, name, buildNameMatcher);
@@ -177,7 +181,7 @@ export function issuerNameMentioned(rawText, rawName, symbol = '', { requireCue 
     const at = match.index + match[1].length;
     if (/^-\p{L}/u.test(text.slice(at + found.length))) continue; // "Carnival-like", "Block-level"
     const near = text.slice(Math.max(0, at - 30), at + found.length + 40);
-    if (CORPORATE_CUE.test(near) || symbolNamedExplicitly(text, symbol)) return true;
+    if (CORPORATE_CUE.test(near) || symbolNamedExplicitly(raw, symbol)) return true;
   }
   return false;
 }

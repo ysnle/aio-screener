@@ -20,6 +20,39 @@ import { createWorkbenchController } from './workbench.js';
 import { screenerRuntime } from './model.js';
 import { columnSetKey, fitColumns } from './column-fit.js';
 import { SCENARIO_STATE } from '../../../data/artifact-registry.js';
+import { splitRouteHash } from '../../../platform/route-hash.js';
+
+// The theme scope is a public selection, so the address carries it (#screener?theme=<id>, &market=KR for a Korean
+// theme) the way #themes?theme= does; the member list and the chip's words are rebuilt from the theme maps.
+export function themeScopeFromAddress(root) {
+  const params = splitRouteHash(root?.location?.hash)?.params;
+  const themeId = params?.get('theme') || '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(themeId)) return null;
+  const themeMarket = params.get('market') === 'KR' ? 'KR' : 'US';
+  const themeLabel = themeMarket === 'KR' ? root?.AIO_KR_THEME_LABELS?.[themeId] : (root?.THEME_MAP || []).find((theme) => theme?.id === themeId)?.nameKr;
+  return { themeId, themeMarket, themeLabel: themeLabel || themeId };
+}
+
+export function writeThemeScopeAddress(root, scope) {
+  const location = root?.location;
+  const history = root?.history;
+  const parts = splitRouteHash(location?.hash);
+  if (typeof history?.replaceState !== 'function' || parts?.route !== 'screener') return;
+  const { params } = parts;
+  if (scope?.id) params.set('theme', scope.id); else params.delete('theme');
+  if (scope?.id && scope.market === 'KR') params.set('market', 'KR'); else params.delete('market');
+  const next = `#screener${params.size ? `?${params}` : ''}`;
+  if (next !== location.hash) try { history.replaceState(history.state ?? null, '', `${location.pathname}${location.search}${next}`); } catch (_) { /* sandboxed history */ }
+}
+
+// Back/forward or a hand-edited address on the screener: the theme the address names now, when it differs from the
+// scope on screen (undefined = no change, null = no theme). Another screen's address is never read.
+export function themeAddressChange(root, current) {
+  if (splitRouteHash(root?.location?.hash)?.route !== 'screener') return undefined;
+  const link = themeScopeFromAddress(root);
+  const same = link ? current?.id === link.themeId && current?.market === link.themeMarket : !current;
+  return same ? undefined : link;
+}
 
 export function createScreenerPage({ documentRef, store, root = globalThis, workbench = {}, onProfileChange, onUniverseScopeChange, onTicker, onWatchlistToggle, readWatchlist, readAliases, readLiveData } = {}) {
   // Use the selected screen's declared order until the user selects another metric.
@@ -44,6 +77,16 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
     activeRow: null,
     returnView: null,
     renderNow: () => {}
+  };
+  // Every path that sets or clears the theme scope (the link, the chip, 전체 초기화, a market switch) moves the address.
+  // While the scope follows the address (back/forward), the address is the source and is not rewritten.
+  let themeScope = null;
+  let followingAddress = false;
+  Object.defineProperty(ctx, 'themeScope', { enumerable: true, get: () => themeScope, set: (scope) => { themeScope = scope || null; if (!followingAddress) writeThemeScopeAddress(root, themeScope); } });
+  const scopeFor = (link) => {
+    const market = link?.themeMarket === 'KR' ? 'KR' : 'US';
+    const symbols = link?.themeId ? new Set(themeMembersFor(root, store, market, link.themeId).map((member) => member.sym)) : null;
+    return symbols?.size ? { id: link.themeId, market, label: link.themeLabel || link.themeId, symbols } : null;
   };
   let mounted = false;
   return {
@@ -76,12 +119,9 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       // A KRX ticker's sector is a Korean-market sector — compare it inside the KR listing.
       if (/\.K[SQ]$/i.test(String(handoff?.context?.ticker || '')) && handoff?.context?.sector) root._aioScreenerListingMarket = 'KR';
       // A theme link carries the theme itself: its market is selected and the table is scoped to its member list
-      // (the same list the 테마 screens count), shown as a removable chip.
-      const themeId = handoff?.context?.themeId || null;
-      const themeMarket = handoff?.context?.themeMarket === 'KR' ? 'KR' : 'US';
-      const themeSymbols = themeId ? new Set(themeMembersFor(root, store, themeMarket, themeId).map((member) => member.sym)) : null;
-      ctx.themeScope = themeSymbols?.size ? { id: themeId, market: themeMarket, label: handoff.context.themeLabel || themeId, symbols: themeSymbols } : null;
-      if (ctx.themeScope) root._aioScreenerListingMarket = themeMarket;
+      // (the same list the 테마 screens count), shown as a removable chip. A reload or a copied link reads it from the address.
+      ctx.themeScope = scopeFor(handoff?.context?.themeId ? handoff.context : themeScopeFromAddress(root));
+      if (ctx.themeScope) root._aioScreenerListingMarket = ctx.themeScope.market;
       documentRef.getElementById('scr-listing-market').value = root._aioScreenerListingMarket === 'KR' ? 'KR' : 'US';
       // The sector arrives as the artifact's own value (Technology) or a sector ETF code (XLK); it is
       // applied to the 섹터 select once that select has been filled with this market's sectors (fillControls).
@@ -127,12 +167,13 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
         const whyFocus = ctx.whyDrawerNode?.contains(documentRef.activeElement) ? documentRef.activeElement : null;
         const preview = ctx.ensurePreview();
         ctx.syncColumnControls();
-        const renderArgs = { documentRef, root, store, readLiveData: ctx.liveReader, readWatchlist: ctx.watchlistReader, readAliases: ctx.aliasReader, themeScope: ctx.themeScope, sortState: ctx.sortState, visibleLimit: ctx.visibleLimit, onExplain: ctx.explainRow, onCompare: (row) => ctx.toggleCompare(row?.sym || row?.symbol), onVisibleSymbols: ctx.requestVisibleQuotes, quoteRequestState: ctx.quoteRequestState, selectedSymbols: ctx.selectedSymbols, compareSymbols: ctx.compareSymbols, columnPreset: ctx.columnState.preset, customColumns: ctx.columnState.custom, onWatchlistToggle: (symbol) => { (onWatchlistToggle || root?._aioWLToggle)?.(symbol); ctx.rerender(); ctx.syncWhyWatchlist(ctx.activeRow?.sym || ctx.activeRow?.symbol || ''); }, rowsOverride: ctx.activeRows || preview?.rows || null, workbenchResult: ctx.activeResult, previewResult: preview, onDataChange: () => ctx.renderNow(), onOpenTicker: ctx.tickerHandler, onRetry: () => { Promise.resolve(onUniverseScopeChange?.(readUniverseScope(root))).catch(() => {}); } };
+        const renderArgs = { documentRef, root, store, readLiveData: ctx.liveReader, readWatchlist: ctx.watchlistReader, readAliases: ctx.aliasReader, themeScope: ctx.themeScope, sortState: ctx.sortState, visibleLimit: ctx.visibleLimit, onExplain: ctx.explainRow, onCompare: (row) => ctx.toggleCompare(row?.sym || row?.symbol), onVisibleSymbols: ctx.requestVisibleQuotes, quoteRequestState: ctx.quoteRequestState, selectedSymbols: ctx.selectedSymbols, compareSymbols: ctx.compareSymbols, columnPreset: ctx.columnState.preset, customColumns: ctx.columnState.custom, onWatchlistToggle: (symbol) => { (onWatchlistToggle || root?._aioWLToggle)?.(symbol); ctx.rerender(); ctx.syncWhyWatchlist(ctx.activeRow?.sym || ctx.activeRow?.symbol || ''); }, rowsOverride: ctx.activeRows || preview?.rows || null, workbenchResult: ctx.activeResult, previewResult: preview, onDataChange: () => ctx.renderNow(), onOpenTicker: ctx.tickerHandler, onRetry: () => { Promise.resolve(onUniverseScopeChange?.(readUniverseScope(root))).catch(() => {}); }, sessionMarks: ctx.sessionCompare?.marks() || null, sessionFocus: ctx.sessionCompare?.focusSet() || null };
         render(renderArgs);
         const released = ctx.refreshInspector();
         // 개편 v2 (3c): the first wide render selects the first row for the inspector, then marks it in the table once.
         if (ctx.autoInspect() || released) render(renderArgs);
         ctx.syncPreviewStatus(preview);
+        ctx.sessionCompare?.sync(preview);
         ctx.renderCompareTray();
         ctx.syncWhyCompare(ctx.activeRow?.sym || ctx.activeRow?.symbol || '');
         ctx.placeWhyDrawer();
@@ -197,6 +238,27 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
         root.addEventListener('aio:refresh:done', onDataEvent);
         bag.add(() => root.removeEventListener?.('aio:refresh:done', onDataEvent));
       }
+      // Back/forward or an edited address while staying here: the same reader as the mount sets the scope, and a theme
+      // of the other market switches the listing market first (that switch's own handler runs as on a manual pick).
+      const followThemeAddress = () => {
+        const link = themeAddressChange(root, ctx.themeScope);
+        if (link === undefined || !ctx.mountActive) return;
+        followingAddress = true;
+        try {
+          const select = documentRef.getElementById('scr-listing-market');
+          if (link && select && select.value !== link.themeMarket) {
+            select.value = link.themeMarket;
+            select.dispatchEvent(new (root.Event || Event)('change', { bubbles: true }));
+          }
+          ctx.themeScope = scopeFor(link);
+        } finally { followingAddress = false; }
+        ctx.visibleLimit.value = 12;
+        ctx.renderNow();
+      };
+      for (const eventName of ['hashchange', 'popstate']) {
+        root?.addEventListener?.(eventName, followThemeAddress);
+        bag.add(() => root?.removeEventListener?.(eventName, followThemeAddress));
+      }
       // The default view's columns fit the table's width (column-fit.js): the inspector, the AI panel or a rotation narrows
       // the table without a viewport change, so the scroll host is watched and the page re-renders only when the fitted
       // set changes.
@@ -218,6 +280,12 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       ctx.setView('rank');
       renderWithControls();
       ctx.renderCompareTray();
+      // 지난 세션 비교 loads after the table has painted, so neither boot nor the route's first render carries it.
+      const loadSessionCompare = () => import('./session-compare.js').then(({ createSessionCompare }) => {
+        if (ctx.mountActive && !ctx.sessionCompare && createSessionCompare(ctx)) ctx.renderNow();
+      }).catch(() => {});
+      const idle = root?.requestIdleCallback ? root.requestIdleCallback(loadSessionCompare, { timeout: 3000 }) : setTimeout(loadSessionCompare, 0);
+      bag.add(() => (root?.cancelIdleCallback && root?.requestIdleCallback ? root.cancelIdleCallback(idle) : clearTimeout(idle)));
       if (ctx.returnView) {
         const view = ctx.returnView;
         ctx.returnView = null;

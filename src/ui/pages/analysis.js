@@ -6,7 +6,7 @@ import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bri
 import { renderHomeRegime } from '../components/home-regime.js';
 import { createLiveQuoteSinks } from '../components/live-quote-sinks.js';
 import { renderDailyLoop } from '../components/daily-loop.js';
-import { renderKnowledgeArrival, clearKnowledgeArrival } from '../components/knowledge-arrival.js';
+import { parseKnowledgeTargetContext } from '../navigation/knowledge-route-state.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 
 // The stock chart is a route-only chunk. Like createLazyPage, a failed load (GitHub Pages 429, a
@@ -104,9 +104,21 @@ export function createAnalysisPage({ root = globalThis, documentRef, store, rout
         bag.add(() => documentRef?.removeEventListener?.('aio:pageViewChanged', onView));
       }
       // A research document that links here (#signal?metric=… / #technical?metric=…) names what the reader
-      // came to check; the note leaves with the route.
-      renderKnowledgeArrival({ documentRef, root, routeId: route });
-      bag.add(() => clearKnowledgeArrival({ documentRef, routeId: route }));
+      // came to check; the note leaves with the route. The note and its metric words (knowledge-arrival.js,
+      // route-metrics.js) load only when an address names this screen, so a plain visit does not fetch them; once
+      // loaded, the note module follows later route changes itself.
+      let mounted = true;
+      const named = (context) => !!(context?.active && context.routeId === route && (context.metric || context.knowledgeNode));
+      const showArrival = () => import('../components/knowledge-arrival.js')
+        .then(({ renderKnowledgeArrival }) => { if (mounted) renderKnowledgeArrival({ documentRef, root, routeId: route }); }).catch(() => {});
+      if (named(parseKnowledgeTargetContext({ root }))) showArrival();
+      const onKnowledgeContext = (event) => { if (named(event?.detail)) showArrival(); };
+      root?.addEventListener?.('aio:knowledgeRouteContext', onKnowledgeContext);
+      bag.add(() => {
+        mounted = false;
+        root?.removeEventListener?.('aio:knowledgeRouteContext', onKnowledgeContext);
+        page?.querySelector?.(':scope > .aio-knowledge-arrival')?.remove?.();
+      });
       let suppliedMaterialBridge = page?.querySelector?.(`[data-aio-supplied-material-route="${route}"]`) || null;
       if (page && !suppliedMaterialBridge) {
         suppliedMaterialBridge = createSuppliedMaterialBridge(documentRef, {

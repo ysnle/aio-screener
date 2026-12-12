@@ -218,6 +218,36 @@ try {
       });
       check(glossary.ratios.every((entry) => entry.ratio >= 4.5), `${viewport.name}: glossary text contrast in ${dark ? 'dark' : 'light'} theme (P1620)`, glossary);
       check(glossary.left >= 0 && glossary.right <= viewport.width && glossary.bottom <= viewport.height && glossary.focused && !glossary.drawer, `${viewport.name}: glossary modal conflicts with compact navigation (P1620)`, glossary);
+      if (!dark) {
+        // v61.04: Enter on a category keeps that button (focus and the selection stay; the next Tab reaches the next
+        // category, not the close button); closing the term search returns to its button inside the glossary.
+        const catState = () => page.evaluate(() => { const active = document.activeElement; return { arg: active?.closest?.('#glossary-cats') ? active.dataset.arg : null, pressed: active?.getAttribute?.('aria-pressed'), same: active?.__aioMark === true, tag: active?.tagName }; });
+        const pick = page.locator('#glossary-cats button').nth(1);
+        const pickArg = await pick.getAttribute('data-arg');
+        await pick.evaluate((node) => { node.__aioMark = true; node.focus(); });
+        await page.keyboard.press('Enter');
+        const chosen = await catState();
+        check(chosen.arg === pickArg && chosen.pressed === 'true' && chosen.same, `${viewport.name}: a glossary category choice must keep its button with focus and the selection (v61.04)`, chosen);
+        await page.keyboard.press('Tab');
+        const nextArg = await page.locator('#glossary-cats button').nth(2).getAttribute('data-arg');
+        const tabbed = await catState();
+        check(tabbed.arg === nextArg, `${viewport.name}: Tab after a category choice must reach the next category (v61.04)`, tabbed);
+        await page.locator('#glossary-search-open').click();
+        await settle(page, () => document.activeElement?.id === 'aio-command-input');
+        await page.keyboard.press('Escape');
+        const back = await page.evaluate(() => ({ focus: document.activeElement?.id, glossary: getComputedStyle(document.getElementById('glossary-modal')).display !== 'none' }));
+        check(back.focus === 'glossary-search-open' && back.glossary, `${viewport.name}: closing the term search must return to the glossary search button (v61.04)`, back);
+        // A category with nothing for the shown term falls back to 전체, which takes focus and the selection.
+        await page.evaluate(() => window.openGlossary('RRG'));
+        const args = await page.locator('#glossary-cats button').evaluateAll((nodes) => nodes.map((node) => node.dataset.arg));
+        let fellBack = null;
+        for (const arg of args.filter((value) => value !== 'all')) {
+          await page.locator(`#glossary-cats button[data-arg="${arg}"]`).focus();
+          await page.keyboard.press('Enter');
+          if (await page.evaluate(() => /전체에서 검색/.test(document.querySelector('#glossary-body .lu-gl-scope[role="status"]')?.textContent || ''))) { fellBack = await catState(); break; }
+        }
+        check(fellBack && fellBack.arg === 'all' && fellBack.pressed === 'true', `${viewport.name}: a category empty for the term must hand focus and the selection to 전체 (v61.04)`, fellBack);
+      }
       // v59.70 (wave2-f S23): a term searched in the command search opens the glossary on that entry.
       await page.evaluate(() => window.openGlossary('RRG'));
       check(await page.locator('.aio-glossary-item[open]').count() > 0, `${viewport.name}: glossary search unavailable (P1620)`);

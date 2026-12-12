@@ -172,6 +172,11 @@ if (published) {
   if (published.schemaVersion !== CANDIDATE_ARCHIVE_SCHEMA || !Array.isArray(published.entries)) fail('published archive schema drifted');
   const recomputed = summarizeCandidateArchive(published);
   if (!('independent' in (published.summary || {}))) delete recomputed.independent; // written by the next producer run
+  // The scopes and per-market windows: a summary written before them is compared on its own keys.
+  if (!('previousModelMeasured' in (published.summary || {}))) {
+    for (const key of ['previousModelMeasured', 'sameModelFirstDate', 'firstOutcome']) delete recomputed[key];
+    if (recomputed.independent) delete recomputed.independent.byMarket;
+  }
   if (JSON.stringify(recomputed) !== JSON.stringify(published.summary)) fail('published summary does not match its entries');
   if (published.entries.some((item) => item.outcome && item.outcome.costs !== 'not-modelled')) fail('outcome must declare costs not modelled');
   // Entries are keyed by the US session; the Korean leg can repeat (30 published entries carried 4 repeats). The record

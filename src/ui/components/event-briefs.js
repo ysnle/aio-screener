@@ -16,6 +16,7 @@ import { directionOf } from '../../domain/shared/number.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
+import { SCALE_PENDING_NOTE, hasWithheldRows } from '../../domain/briefing/brief-figures.js';
 import { eventAftermath, beatButFell, releasesHeadSaid } from '../../domain/briefing/event-aftermath.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
@@ -60,6 +61,8 @@ function figureText(figure, figures = [], provisional = false) {
   return parts.map((part, i) => (i < parts.length - 1 ? part.replace(/[.。]\s*$/, '') : part)).join(' · ');
 }
 const releaseLine = (item) => koreanReleaseText([item.label, item.value, item.text].filter(Boolean).join(' · '));
+// Rows withheld for an unproven table scale (brief-figures.js) are left out of the lists; the source line says so once.
+const shownRows = (rows) => (rows || []).filter((row) => !row?.withheld);
 
 function list(doc, items, className = 'event-brief__list') {
   const ul = el(doc, 'ul', null, className);
@@ -192,7 +195,7 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   if (bodyOnly && read) more.append(reactionNode(doc, read)); // the row's 왜 line, with the checks behind it
   // Three headline figures, then capex and cash flow when the release gave them (the market priced cash).
   const cashFigure = (figure) => ['capex', 'free_cash_flow', 'operating_cash_flow'].includes(figure?.metric);
-  const figures = [...(brief.figures || []).filter((figure) => !cashFigure(figure)).slice(0, 3), ...(brief.figures || []).filter(cashFigure).slice(0, 2)];
+  const figures = [...shownRows(brief.figures).filter((figure) => !cashFigure(figure)).slice(0, 3), ...shownRows(brief.figures).filter(cashFigure).slice(0, 2)];
   if (figures.length) {
     const ul = list(doc, figures.map((figure) => figureText(figure, brief.figures || [], brief.status === 'provisional')), 'event-brief__figures');
     // Sources stay off the face: the estimate's provider is on the row's hover.
@@ -201,9 +204,9 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   }
   if (reasons.length && !folded) more.append(el(doc, 'p', '움직인 이유(보도 기준)', 'event-brief__sub'), list(doc, reasons.slice(0, 3).map((point) => point.text), 'event-brief__reasons'));
   const section = (title, items) => { if (items.length) more.append(el(doc, 'p', title, 'event-brief__sub'), list(doc, items)); };
-  section(brief.detailTitle || '세부', (brief.details || []).map(releaseLine));
+  section(brief.detailTitle || '세부', shownRows(brief.details).map(releaseLine));
   section('반대 의견', (brief.dissents || []).map((item) => item.text || item.label));
-  section('회사 전망(가이던스)', (brief.guidance || []).map(releaseLine));
+  section('회사 전망(가이던스)', shownRows(brief.guidance).map(releaseLine));
   // A stored point that only says the call could not be confirmed is not printed (MRVL).
   const points = withoutNoAnswerPoints(brief.callPoints);
   if (points?.points?.length) section(`${points.title} (${basisWord(points)}${points.speaker ? `, ${points.speaker}` : ''})`, points.points.map((point) => point.text));
@@ -222,6 +225,7 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
     link.href = sourceHref; link.target = '_blank'; link.rel = 'noopener noreferrer';
     source.append(link);
   } else source.append(doc.createTextNode(brief.source?.title || '원문'));
+  if (hasWithheldRows(brief)) source.append(doc.createTextNode(` · ${SCALE_PENDING_NOTE}`));
   reasons.forEach((point, i) => {
     const href = safeExternalHref(point.url);
     if (!href) return;

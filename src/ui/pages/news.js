@@ -895,11 +895,44 @@ function paintCountMore(documentRef, count, open) {
   button.hidden = !open;
 }
 
-function appendMarketNews(documentRef, root, container, model, status, visibleLimit, controls, exclude = new Set(), readArticle = null) {
+// 전체 뉴스's search covers both lanes: the closed 08:00 bundle and the provisional 이후 속보 rows (a flash-only story
+// found on 주요 read 0 here). The later rows pass the same filter as the bundle: Korean title, original title, tickers.
+export const NEWS_LANES = Object.freeze({ closed: '마감 묶음', later: '이후 속보' });
+export function laterSearchHits(later, filter, { read = () => ({}), mine = new Set(), keyOf = newsKey } = {}) {
+  if (!String(filter?.query || '').trim()) return [];
+  return applyFeedFilter(describeFeedRows(later, { read, mine, keyOf }), filter).map((row) => row.item);
+}
+/** A search with no result says what it ran over: the bundle's window and the later rows' range (KST). Pure. */
+export function newsSearchEmptyText(query, { closedStartMs = NaN, closedEndMs = NaN, laterEndMs = NaN } = {}) {
+  const fmt = (ms) => { const t = Number.isFinite(ms) ? compactKstTime(new Date(ms).toISOString()) : null; return t ? `${t.date} ${t.time}` : ''; };
+  const words = String(query || '').trim().slice(0, 40);
+  const closed = fmt(closedStartMs) && fmt(closedEndMs) ? `${NEWS_LANES.closed} ${fmt(closedStartMs)} ~ ${fmt(closedEndMs)}` : NEWS_LANES.closed;
+  const later = fmt(closedEndMs) && fmt(laterEndMs) && laterEndMs > closedEndMs ? `${NEWS_LANES.later} ${fmt(closedEndMs)} ~ ${fmt(laterEndMs)}` : `${NEWS_LANES.later} 없음`;
+  return `'${words}' — ${closed}, ${later} KST에서 찾지 못했습니다.`;
+}
+function laneMark(documentRef, node, lane) {
+  node.dataset.newsLane = lane;
+  const mark = Object.assign(documentRef.createElement('span'), { className: 'aio-asof news-lane', textContent: NEWS_LANES[lane] });
+  (node.querySelector('.news-time-col') || node).append(mark);
+  return node;
+}
+
+function appendMarketNews(documentRef, root, container, model, status, visibleLimit, controls, exclude = new Set(), readArticle = null, search = null) {
   const eligible = groupNewsStories(Array.isArray(model?.eligibleItems) ? model.eligibleItems : model?.items || []).filter((item) => !exclude.has(newsKey(item)));
   const displayed = eligible.slice(0, visibleLimit);
   container.replaceChildren();
-  if (!displayed.length) {
+  const laterHits = search ? search.later.slice(0, visibleLimit) : [];
+  if (search && !displayed.length && !laterHits.length) {
+    const empty = documentRef.createElement('div');
+    empty.className = 'nws-empty';
+    empty.setAttribute('role', 'status');
+    empty.textContent = search.emptyText;
+    container.appendChild(empty);
+  } else if (search) {
+    // The newer lane first; every result names its lane.
+    laterHits.forEach((item, index) => container.appendChild(laneMark(documentRef, createNewsCard(documentRef, root, item, index, readArticle), 'later')));
+    displayed.forEach((item, index) => container.appendChild(laneMark(documentRef, createNewsCard(documentRef, root, item, laterHits.length + index, readArticle), 'closed')));
+  } else if (!displayed.length) {
     const empty = documentRef.createElement('div');
     empty.className = 'nws-empty';
     // 창 밖에 남은 과거 수집분을 오늘 뉴스로 읽히게 두지 않는다.
@@ -935,7 +968,8 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
   if (count) {
     count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite');
     const shown = Object.assign(documentRef.createElement('span'), { className: 'news-count-shown', textContent: ` 중 ${displayed.length}건 표시` });
-    count.replaceChildren(`중요 사건 ${exclude.size}건 · 그 밖의 사건 ${eligible.length}건`, shown, describeNewsScope(controls).articles === '필터 적용' ? ', 필터 적용' : '');
+    if (search) count.replaceChildren(`검색 결과 ${NEWS_LANES.later} ${search.later.length}건 · ${NEWS_LANES.closed} ${eligible.length}건`);
+    else count.replaceChildren(`중요 사건 ${exclude.size}건 · 그 밖의 사건 ${eligible.length}건`, shown, describeNewsScope(controls).articles === '필터 적용' ? ', 필터 적용' : '');
     count.title = `조건에 맞는 기사 ${model?.eligibleCount || 0}건을 같은 사건끼리 묶은 수`;
     paintCountMore(documentRef, count, eligible.length > displayed.length);
   }
@@ -1210,7 +1244,15 @@ function render({ documentRef, root, store, route }) {
       }
     }).catch(() => {});
   }
-  appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, new Set(important.map(newsKey)), readArticle);
+  // A search reads the important stories and the later rows too: nothing found on 주요 is missing from 전체's search.
+  const query = String(controls.query || '').trim();
+  const cycleStartMs = Date.parse(baseModel.newsCycle?.start || root?._serverDataMeta?.newsCycleStart || '');
+  const cycleEndMs = Date.parse(baseModel.newsCycle?.end || root?._serverDataMeta?.newsCycleEnd || '');
+  const search = query ? {
+    later: laterSearchHits(later, filter, { read: readArticle, mine }),
+    emptyText: newsSearchEmptyText(query, { closedStartMs: cycleStartMs, closedEndMs: cycleEndMs, laterEndMs: Math.max(-Infinity, ...later.map((item) => item.publishedMs).filter(Number.isFinite)) })
+  } : null;
+  appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, search ? new Set() : new Set(important.map(newsKey)), readArticle, search);
   const timeline = renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)
   paintViewHead(documentRef, 'timeline', timeline?.available ? timelineHeadText(timeline) : '');
   paintViewHead(documentRef, 'feed', feedHeadText(rows));

@@ -19,7 +19,7 @@ import { readRowNumber } from '../../../data/contracts/screener.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { isoDay } from '../../shared/session-date.js';
-import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, MORE_EVENTS, isUnlistedSubject } from './company-event-words.js';
+import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, MORE_EVENTS, eventGrade, eventShown, isUnlistedSubject } from './company-event-words.js';
 // The fixed words live in company-event-words.js (the faces that print a stored event load them alone); re-exported here.
 export { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, isUnlistedSubject };
 
@@ -96,16 +96,9 @@ export function linkedListed(graph, node, { max = 6 } = {}) {
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max).map(([sym]) => sym);
 }
 
-/** The evidence grade of a record: 'filing' (an official filing), 'reported' (an article), 'relayed' (two or more channel
- *  posts and no article) or 'single' (one channel post: kept in the ledger, off the faces). */
-export function eventGrade(reports = {}) {
-  if ((reports.official || 0) > 0) return 'filing';
-  if ((reports.news || 0) > 0) return 'reported';
-  return (reports.telegram || 0) >= 2 ? 'relayed' : 'single';
-}
-/** Whether a record is on a face (오늘, 브리핑, 테마, 종목, the chat): an article or a filing, or two channel posts. */
-export const eventShown = (fact) => eventGrade(fact?.reports) !== 'single';
+export { eventGrade, eventShown };
 
+const channelOfPost = (post) => String(post || '').split('/')[0].toLowerCase() || String(post || '');
 const etDate = (ms) => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
 const stampOf = (row) => { const ms = Date.parse(row?.pubDate || row?.eventTime || row?.at || ''); return Number.isFinite(ms) ? ms : NaN; };
 /** The fixed-vocabulary counterparty a text names for an event: an entry bound to event kinds (the US government for a
@@ -149,15 +142,19 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
   const aiOnly = (sym) => { const why = leaders.get(sym)?.why || []; return why.length > 0 && why.every((reason) => reason === 'ai-leader'); };
   const records = new Map();
   const from = nowMs - windowHours * 3600000;
-  const put = (sym, { event, counterparty, topic, date, source, report, unconfirmed = false, filing = null }) => {
+  const put = (sym, { event, counterparty, topic, date, source, report, lineage = report, unconfirmed = false, filing = null }) => {
     // An unlisted lab files no results: "WSJ reports OpenAI fourth-quarter revenue weakness" is a report on its revenue
     // (cause-topics.js ai-revenue), not its 실적 발표 (12/4 printed "오픈AI 실적 발표" as an event row).
     if (event === 'results' && isUnlistedSubject(sym)) return;
     // One counterparty, one event that day: NVIDIA–SpaceX told as a partnership and as a product launch is one record, filed
-    // under the kind most of its reports name.
-    const key = counterparty?.id ? `${sym}|cp:${counterparty.id}|${date}` : `${sym}|${event}|${topic || '-'}|${date}`;
-    const row = records.get(key) || { sym, event, counterparty, topic, date, kinds: new Map(), reports: { news: new Set(), telegram: new Set(), official: new Set() }, unconfirmed: true };
+    // under the kind most of its reports name. Two detail topics stay two records (12/11 NVDA and Congress: an export rule
+    // and a hearing were one record of corroboration 4); a report without a topic joins the first record it fits.
+    const base = counterparty?.id ? `${sym}|cp:${counterparty.id}|${date}` : `${sym}|${event}|${date}`;
+    const fits = (row) => !topic || !row.topic || row.topic === topic;
+    const key = [...records.keys()].find((id) => id.startsWith(`${base}|`) && fits(records.get(id))) || `${base}|${topic || '-'}`;
+    const row = records.get(key) || { sym, event, counterparty, topic, date, kinds: new Map(), reports: { news: new Set(), telegram: new Set(), official: new Set() }, lineages: { news: new Set(), telegram: new Set(), official: new Set() }, unconfirmed: true };
     row.reports[source].add(report);
+    row.lineages[source].add(lineage);
     row.kinds.set(event, (row.kinds.get(event) || 0) + 1);
     row.event = [...row.kinds].sort((a, b) => b[1] - a[1])[0][0];
     row.unconfirmed = row.unconfirmed && unconfirmed;
@@ -183,8 +180,10 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     // its counterparty — Marvell–Lumentum is one event, not one per side.
     for (const sym of subjects.slice(0, 1)) {
       const counterparty = counterpartyOf(text, sym, matchers, event);
-      put(sym, { event, counterparty, topic: topicOf(text), date: etDate(at), source: 'news', report: row.link || title, unconfirmed: RUMOR.test(title) || row.verification === 'unconfirmed' });
-      for (const also of Array.isArray(row.also) ? row.also : []) put(sym, { event, counterparty, topic: topicOf(text), date: etDate(at), source: 'news', report: also.link || also.title, unconfirmed: RUMOR.test(title) });
+      // One story and the outlets that re-carried it (`also`) are one lineage: more copies are no more confirmation.
+      const story = row.link || title;
+      put(sym, { event, counterparty, topic: topicOf(text), date: etDate(at), source: 'news', report: story, unconfirmed: RUMOR.test(title) || row.verification === 'unconfirmed' });
+      for (const also of Array.isArray(row.also) ? row.also : []) put(sym, { event, counterparty, topic: topicOf(text), date: etDate(at), source: 'news', report: also.link || also.title, lineage: story, unconfirmed: RUMOR.test(title) });
     }
   }
   // (2) channel event signals: typed facts only. An unlisted lab's signal carries its node (`entity`), not a ticker.
@@ -195,7 +194,8 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     if (!Number.isFinite(at) || at < from || at > nowMs + 3600000) continue;
     const counterparty = signal.counterparty ? (COUNTERPARTIES.find(([id]) => id === signal.counterparty) ? { id: signal.counterparty, name: COUNTERPARTIES.find(([id]) => id === signal.counterparty)[2] }
       : { id: signal.counterparty, name: null, sym: signal.counterparty }) : null;
-    for (const post of [signal.post, ...(signal.posts || [])].filter(Boolean)) put(who, { event: signal.event, counterparty, topic: signal.topic || null, date: etDate(at), source: 'telegram', report: post, unconfirmed: !!signal.unconfirmed });
+    // A channel is one lineage however many of its posts repeat the event ('channel/123' post ids).
+    for (const post of [signal.post, ...(signal.posts || [])].filter(Boolean)) put(who, { event: signal.event, counterparty, topic: signal.topic || null, date: etDate(at), source: 'telegram', report: post, lineage: channelOfPost(post), unconfirmed: !!signal.unconfirmed });
   }
   // (3) official results filings summarised by the brief producer.
   for (const brief of Array.isArray(briefs?.briefs) ? briefs.briefs : []) {
@@ -213,9 +213,15 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     put(sym, { event: 'filing', topic: filing.form, date, source: 'official', report: filing.accession, filing: { form: filing.form, url: filing.url } });
   }
   const out = [];
-  for (const row of records.values()) {
+  // Two topics with one counterparty on one day are two records: their ids carry the topic (a lone record keeps its id).
+  const split = new Map();
+  for (const id of records.keys()) { const base = id.slice(0, id.lastIndexOf('|')); split.set(base, (split.get(base) || 0) + 1); }
+  for (const [key, row] of records) {
+    const cpId = row.counterparty?.id ? `${row.counterparty.id}${split.get(key.slice(0, key.lastIndexOf('|'))) > 1 && row.topic ? `/${row.topic}` : ''}` : null;
     const reports = { news: row.reports.news.size, telegram: row.reports.telegram.size, official: row.reports.official.size };
-    const corroboration = reports.news + reports.telegram + reports.official;
+    // Independent lineages: stories (an article and its re-carriers), channels, filings. The corroboration counts these.
+    const sources = { stories: row.lineages.news.size, channels: row.lineages.telegram.size, filings: row.lineages.official.size };
+    const corroboration = sources.stories + sources.channels + sources.filings;
     const data = row.event === 'filing' ? null : screener?.data?.[row.sym] || null;
     const change = data ? readRowNumber(data, 'ret1d') : null;
     // The session the move is of (the screener's last US or KR session), kept so a carried record never prints a later
@@ -225,8 +231,8 @@ export function companyEventFacts({ koreanNames = {}, leaders = new Map(), news 
     const nameOf = (sym) => companyDisplayName(sym, koreanNames);
     const cp = row.counterparty ? { ...row.counterparty, name: row.counterparty.name || (row.counterparty.sym ? nameOf(row.counterparty.sym) : null) } : null;
     const unlisted = isUnlistedSubject(row.sym);
-    out.push({ id: `company-event:${row.sym}:${row.event}:${row.counterparty?.id || row.topic || '-'}:${row.date}`, kind: COMPANY_EVENT_KIND, subjects: [row.sym, ...(cp?.sym ? [cp.sym] : [])],
-      label: mover?.nameKo || nameOf(row.sym), date: row.date, event: row.event, counterparty: cp, topic: row.topic || null, reports, corroboration, grade: eventGrade(reports),
+    out.push({ id: `company-event:${row.sym}:${row.event}:${cpId || row.topic || '-'}:${row.date}`, kind: COMPANY_EVENT_KIND, subjects: [row.sym, ...(cp?.sym ? [cp.sym] : [])],
+      label: mover?.nameKo || nameOf(row.sym), date: row.date, event: row.event, counterparty: cp, topic: row.topic || null, reports, sources, corroboration, grade: eventGrade(reports, sources),
       ...(unlisted ? { listed: false, linked: linkedListed(graph, row.sym) } : {}),
       ...(row.filing ? { filing: row.filing } : {}),
       change: Number.isFinite(change) ? Math.round(change * 100) / 100 : null, changeSession: Number.isFinite(change) ? changeSession : null, unconfirmed: row.unconfirmed && reports.official === 0, why: leaders.get(row.sym)?.why || [], topics: [],
@@ -260,6 +266,27 @@ export function companyEventGroup(fact) {
   if (why.includes('kr-index')) return '한국 대형주';
   if (why.includes('ai-leader')) return 'AI 대표 기업';
   return '기타';
+}
+
+/**
+ * What carried an event, by lineage: "기사 1건 · 한 채널 전언", "채널 3곳 전언", "공시 1건". Articles are counted as
+ * articles; channels as channels however many posts each ran. A record carried from before `sources` was stored names
+ * its channel posts as posts ("채널 글 3건"), never a channel count it does not have.
+ */
+export function eventSourcesSaid(fact, subject = `stock:${fact?.subjects?.[0] || ''}`) {
+  const reports = fact?.reports || {};
+  const sources = fact?.sources || null;
+  const n = (value, label) => claim({ subject, measure: 'eventReportCount', asOf: fact?.date, figures: [{ value, unit: 'level', digits: 0, basis: 'eventReportCount', label }] });
+  const parts = [];
+  if (fact?.event === 'filing') return say('공시 {c}건', { c: n(reports.official || 1, '공시') });
+  if (reports.news > 0) parts.push(say('기사 {c}건', { c: n(reports.news, '기사') }));
+  if (reports.official > 0) parts.push(say('공시 {c}건', { c: n(reports.official, '공시') }));
+  if (reports.telegram > 0) {
+    if (!sources) parts.push(say('채널 글 {c}건', { c: n(reports.telegram, '채널 글') }));
+    else if (sources.channels === 1) parts.push(say('한 채널 전언'));
+    else parts.push(say('채널 {c}곳 전언', { c: n(sources.channels, '채널') }));
+  }
+  return parts.length ? sayJoin(parts, ' · ') : NOTHING;
 }
 
 /** How many US sessions of company events market-day.json keeps (the 종목 page's 회사 소식). */
@@ -319,15 +346,11 @@ export function leaderEventRows(day, { limit = 12, symbol = null, since = null, 
       // The move is the company's on its own session (changeSession); dated beside it when that is not the event's day.
       const moveSession = fact.changeSession || session || fact.date;
       const move = Number.isFinite(fact.change) ? claim({ subject, measure: 'oneDayChange', asOf: moveSession, figures: [{ value: fact.change, unit: 'pct', basis: 'oneDayChange', label: sym }] }) : null;
-      // The count says what carried it: articles and filings are 보도; channel posts alone are 전언 (grade 'relayed').
-      const relayed = (fact.grade || eventGrade(fact.reports)) === 'relayed';
-      const outlet = fact.event === 'filing' ? '공시' : relayed ? '채널 전언' : '보도';
-      const count = claim({ subject, measure: 'eventReportCount', asOf: fact.date, figures: [{ value: fact.corroboration, unit: 'level', digits: 0, basis: 'eventReportCount', label: outlet }] });
       const line = companyEventLine(fact);
-      const parts = { date: say('{d}', { d: shortDate(fact.date) }), line: say('{l}', { l: line }), move: !move ? NOTHING : moveSession !== fact.date ? say('{n} {s} {m}', { n: fact.label, s: shortDate(moveSession), m: move }) : say('{n} {m}', { n: fact.label, m: move }), count: say('{outlet} {c}건', { outlet, c: count }) };
+      const parts = { date: say('{d}', { d: shortDate(fact.date) }), line: say('{l}', { l: line }), move: !move ? NOTHING : moveSession !== fact.date ? say('{n} {s} {m}', { n: fact.label, s: shortDate(moveSession), m: move }) : say('{n} {m}', { n: fact.label, m: move }), count: eventSourcesSaid(fact, subject) };
       const said = sayJoin([say('{d} {l}', { d: shortDate(fact.date), l: line }), parts.move, parts.count], ' · ');
       const extra = more.get(`${sym}|${fact.date}`) || 0;
       if (extra && !unlisted) parts.more = say(MORE_EVENTS, { n: claim({ subject, measure: 'eventCount', asOf: fact.date, figures: [{ value: extra, unit: 'level', digits: 0, basis: 'eventCount', label: '사건' }] }) });
-      return { sym, date: fact.date, label: fact.label, word: EVENT_WORDS[fact.event] || '', line, said, parts, group: companyEventGroup(fact), more: extra, listed: !unlisted, linked: fact.linked || [], grade: fact.grade || eventGrade(fact.reports), sourceUrl: isEdgarFilingUrl(fact.filing?.url) ? fact.filing.url : null };
+      return { sym, date: fact.date, label: fact.label, word: EVENT_WORDS[fact.event] || '', line, said, parts, group: companyEventGroup(fact), more: extra, listed: !unlisted, linked: fact.linked || [], grade: fact.grade || eventGrade(fact.reports, fact.sources), sourceUrl: isEdgarFilingUrl(fact.filing?.url) ? fact.filing.url : null };
     });
 }

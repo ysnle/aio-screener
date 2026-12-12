@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { estimateAiCostUsd } from '../../src/domain/briefing/event-briefs.js'; // the Worker's rate card, one copy
 import { buildMarketDay } from '../../src/domain/market/day/facts.js';
+import { readableBriefs } from '../../src/domain/briefing/brief-figures.js'; // a table amount with no proven scale stays out of the tools
 import { nextStateRecord, selectLeads } from '../../src/domain/market/investigation/leads.js';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { SHARED_AI_MODEL } from '../lib/ai-shared-analysis.mjs';
@@ -50,7 +51,7 @@ export function investigationWords(interpretation, signalPacket = null) {
 }
 
 /** The published files the investigation's company and market_data readers open (scripts/lib/investigation-tools.mjs). */
-export const investigationArtifacts = (read) => ({ screener: read('screener.json'), consensus: read('consensus-estimates.json'), briefs: read('event-briefs.json'),
+export const investigationArtifacts = (read) => ({ screener: read('screener.json'), consensus: read('consensus-estimates.json'), briefs: readableBriefs(read('event-briefs.json')),
   calendar: read('earnings-calendar.json'), auctions: read('treasury-auctions.json'), krFlows: read('kr-investor-flows.json'), telegram: read('telegram-digest.json') });
 
 /** The ledger this run would publish, built from the artifacts on disk with this run's payload as data.json. */

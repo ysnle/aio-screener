@@ -500,7 +500,8 @@ check('v60.86 day narrative of the 12/3 night: kinds line, next fork after the h
   const narrative = dayNarrative({ opening: { available: true, asOf: '2026-12-02', session: {} }, day, briefs: fixture('event-briefs.json'), calendar: fixture('earnings-calendar.json'), nowMs });
   const kinds = narrativeFor('home-why', narrative).join(' ');
   // The top cause first: the one whose rows weigh most in the ledger (MongoDB and C3.ai's reports, then bitcoin's report).
-  assert.match(kinds, /^실적·양자 암호 위험 보도·의회 청문회가 /, 'v60.86 the kinds of cause, no company names, the heaviest cause first');
+  // v61.04: a kind is named whole ("의회 청문회·AI 칩 규제·조사", never its first half), so the list is set off with commas.
+  assert.match(kinds, /^실적, 양자 암호 위험 보도, 의회 청문회·AI 칩 규제·조사가 /, 'v60.86 the kinds of cause, no company names, the heaviest cause first');
   assert.notEqual(kinds, narrative.why.text, 'v60.86 오늘 does not repeat 브리핑\'s why sentence');
   // 뉴스's so-what: four moves, all down, read as the news weighing on prices (not only "누른").
   assert.equal(narrativeFor('news', narrative).join(' ').includes('큰 움직임은 모두 하락 쪽이라, 소식이 주가에 부담이 된 날입니다.'), true, 'v60.86 the news tilt says what the day meant');
@@ -576,11 +577,11 @@ check('v60.86 why of the 12/4 session: one reason owner — group cause over a s
   assert.equal(stockHead({ symbol: '005930.KS', session, move: -5.5, cause: samsung }).text, '12/4 -5.5%, 뚜렷한 개별 소식 없이 코스피와 함께 내렸습니다.', 'v60.86 삼성전자 head is plain');
   // (7) The day's head names what happened with the ledger's size word; the why lines lead with the top cause.
   const narrative = dayNarrative({ opening: { available: true, asOf: session, session: { shape: { text: '하락이 주도주에 몰린 날입니다.', claims: [] } } }, day, briefs, calendar, nowMs });
-  assert.equal(narrative.what.text, 'AI 인프라·반도체가 급락하며 S&P 500도 내린 날입니다.', 'v60.86 the head says what happened');
+  assert.equal(narrative.what.text, '반도체·AI 인프라가 급락하며 S&P 500도 내린 날입니다.', 'v60.86 the head says what happened');
   assert.ok(narrative.what.text.length <= 45, 'v60.86 the head fits HEAD_MAX_CHARS');
   assert.match(narrativeFor('home-why', narrative).join(' '), /^오픈AI 매출 부진 보도·/, 'v60.86 오늘\'s why line names the top cause first');
   assert.doesNotMatch(narrativeFor('home-why', narrative).join(' ') + narrative.why.text, /아마존|AI 업계 소식/, 'v60.86 no same-day deal or generic topic as a cause');
-  assert.match(briefingHead({ asOf: session, word: '하락' }, narrative), /^AI 인프라·반도체가 급락하며 S&P 500도 내린 날입니다\. 큰 움직임 뒤에는 엔비디아·브로드컴 등 오픈AI 매출 부진 보도/, 'v60.86 브리핑 head: what happened, then why');
+  assert.match(briefingHead({ asOf: session, word: '하락' }, narrative), /^12\/4 미국 정규장은 S&P 500 기준 하락이었습니다\. 큰 움직임 뒤에는 엔비디아·브로드컴 등 오픈AI 매출 부진 보도/, 'v61.04 브리핑 head: the day word and the why, never 오늘\'s head sentence');
   // (8) 테마 reads the group's cause, not a member's event.
   const theme = themeEventCause(rows, { members: ['NVDA', 'AVGO', 'AMD', 'MU'], leaders: ['NVDA'], dir: -1 });
   assert.equal(theme?.name, '오픈AI 매출 부진 보도', 'v60.86 the theme day line names the group cause');
@@ -686,9 +687,10 @@ check('v60.91 the reports of a session stay in the ledger over the weekend and l
 // The kinds line heads the rows under it: when most rows carry no reason it says so.
 check('v60.91 kinds line: a reason only a minority of the rows carry is said as some of the moves', async () => {
   const { kindsSaid } = await import('../src/domain/market/story/day-narrative.js');
-  const none = (label) => ({ label, materiality: 60, reason: { kind: 'none' } });
-  const report = { label: '센티넬원', materiality: 70, results: true, reason: { kind: 'report', cause: { topic: 'guidance-up', word: '전망 상향' } } };
-  const caused = (label) => ({ label, materiality: 60, reason: { kind: 'group', cause: { word: '오픈AI 매출 부진' } } });
+  // v61.04: a named cause needs a row that is itself a large move, so the rows carry their moves.
+  const none = (label) => ({ label, change: -4, materiality: 60, reason: { kind: 'none' } });
+  const report = { label: '센티넬원', change: 9, materiality: 70, results: true, reason: { kind: 'report', cause: { topic: 'guidance-up', word: '전망 상향' } } };
+  const caused = (label) => ({ label, change: -6, materiality: 60, reason: { kind: 'group', cause: { word: '오픈AI 매출 부진' } } });
   assert.equal(kindsSaid([none('엔비디아'), report, none('마이크로소프트'), none('브로드컴')]).text, '전망 상향은 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.');
   assert.equal(kindsSaid([caused('엔비디아'), report, caused('브로드컴'), none('마이크로소프트')]).text, '오픈AI 매출 부진 보도·전망 상향이 그날 큰 움직임의 이유였습니다.');
 });

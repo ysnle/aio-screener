@@ -17,6 +17,8 @@ import { applySafeExternalLink } from '../knowledge/safe-external-link.js';
 import { nodeCategory, relationGroups, typedRelations } from '../../domain/knowledge/atlas-relations.js';
 import { renderIndustryPage } from '../knowledge/industry-view.js';
 import { withDirectionParticle } from '../../domain/content/korean-particle.js';
+import { arrivalTarget, returnToDocument } from '../components/knowledge-arrival.js';
+import { periodLabelFor } from '../../domain/knowledge/route-metrics.js';
 
 const REVIEWED_AT = '2026-08-18';
 const RESEARCH_URL = artifactUrl('atlas/source-packets.json');
@@ -223,8 +225,6 @@ function createValueChainLayers(documentRef, research, registry, selectedDomainI
   return block;
 }
 
-const ARRIVAL_METRIC_LABELS = Object.freeze({ BOTTLENECK_CAPACITY: '병목과 공급능력', CAPEX_FCF_ROIC: 'CAPEX → FCF → ROIC' });
-const ARRIVAL_TIMEFRAME_LABELS = Object.freeze({ STRUCTURAL: '구조적 장기 흐름', '3Y_5Y': '3~5년' });
 
 function createAtlasArrivalContext(documentRef, context, onReturn) {
   if (!context || context.routeId !== 'atlas') return null;
@@ -234,7 +234,7 @@ function createAtlasArrivalContext(documentRef, context, onReturn) {
   block.append(
     element(documentRef, 'span', 'atlas-learning-column-label', '개념·분석에서 이어 읽기'),
     element(documentRef, 'h2', 'atlas-section-title', `${withDirectionParticle(TAXONOMY_NODE_LABELS[nodeId] || 'AI 가치사슬')} 연결했습니다.`),
-    element(documentRef, 'p', 'atlas-card-copy', `${ARRIVAL_METRIC_LABELS[context.metric] || '산업 전달 경로'} 관점, 관찰 기간 ${ARRIVAL_TIMEFRAME_LABELS[context.timeframe] || '별도 확인'}`)
+    element(documentRef, 'p', 'atlas-card-copy', `${arrivalTarget('atlas', context)?.text || '산업 전달 경로'} 관점, 관찰 기간 ${periodLabelFor(context.timeframe) || '별도 확인'}`)
   );
   if (context.returnContext?.route) {
     const back = element(documentRef, 'button', 'atlas-route-button is-secondary', '읽던 이야기로 돌아가기');
@@ -558,10 +558,7 @@ export function createAtlasPage({ root = globalThis, documentRef = root.document
            onFrame: (id) => { navigateKnowledgeRoute({ root, page: 'principles', params: { mode: 'frames', node: id } }); },
            onConcept: (id) => { navigateKnowledgeRoute({ root, page: 'principles', params: { mode: 'concept', node: id } }); }
          });
-         const arrival = createAtlasArrivalContext(documentRef, state.arrivalContext, () => {
-           if (typeof root?.history?.back === 'function') root.history.back();
-           else if (state.arrivalContext?.returnContext?.route && typeof root?.showPage === 'function') root.showPage(state.arrivalContext.returnContext.route);
-         });
+         const arrival = createAtlasArrivalContext(documentRef, state.arrivalContext, () => returnToDocument({ root, returnContext: state.arrivalContext?.returnContext }));
          if (arrival) shell.querySelector('.rl-main')?.prepend(arrival);
          content.replaceChildren(shell);
        };

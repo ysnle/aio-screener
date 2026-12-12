@@ -2,14 +2,14 @@
 // the adapter that turns a chat freshness row into typed claim evidence (window.AIO.normalizeAIChatEvidenceRow, through
 // window.AIO.createTypedClaim in js/aio-core.js), and the deterministic summary an automated answer falls back to.
 // Installed with the chat (src/ai/response/chat-contracts.js).
+import { readNumber } from '../../domain/shared/number.js';
+
 const EPOCH_SECONDS_CEILING = 100000000000; // a smaller epoch value is in seconds, not milliseconds
 
 export function installAIQuoteEvidence(window = globalThis) {
   window.AIO = window.AIO || {};
-  function _aioAIQuoteFinite(value) {
-    var number = typeof value === 'number' ? value : Number(value);
-    return Number.isFinite(number) ? number : null;
-  }
+  // readNumber is the one missing-value rule: null, '' and whitespace are missing, never a price of 0.
+  var _aioAIQuoteFinite = readNumber;
 
   function _aioAIQuoteObservation(value) {
     if (value == null || value === '') return null;

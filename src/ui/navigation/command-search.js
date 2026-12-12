@@ -283,7 +283,9 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
         const slot = documentRef.createElement('div');
         slot.className = 'aio-cmd__slot';
         box.append(slot);
-        renderDataState(slot, group.failed ? { state: 'error', text: group.failed, onRetry: () => run(input()?.value || '') } : { state: 'loading', lines: 2, timeoutMs: 15000, timeoutText: `${group.title} 목록을 받지 못했습니다.` });
+        const timeoutText = `${group.title} 목록을 받지 못했습니다.`;
+        // The dialog's one live node (#aio-command-status) announces; the slot's own role would announce it twice.
+        renderDataState(slot, group.failed ? { state: 'error', text: group.failed, onRetry: () => run(input()?.value || '') } : { state: 'loading', lines: 2, timeoutMs: 15000, timeoutText, onTimeout: (box) => { box.removeAttribute('role'); say(timeoutText); } })?.removeAttribute('role');
       }
       nodes.push(box);
     }
@@ -294,12 +296,24 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
       slot.className = 'aio-cmd__slot';
       nodes.push(slot);
       const within = scope === 'all' ? '' : ` ${COMMAND_SCOPES.find((entry) => entry.id === scope)?.label}`;
-      renderDataState(slot, { state: 'empty', text: `‘${query.slice(0, 40)}’${within} 검색 결과가 없습니다.` });
+      renderDataState(slot, { state: 'empty', text: `‘${query.slice(0, 40)}’${within} 검색 결과가 없습니다.` })?.removeAttribute('role');
     }
     host.replaceChildren(...nodes);
     input()?.setAttribute('aria-expanded', String(options.length > 0));
     setActive(options.length ? 0 : -1);
-    if (!groups.some((group) => group.pending)) say(options.length ? `${options.length}건` : '');
+    say(statusText(groups, query));
+  }
+
+  // The one live line for the whole list: count, still searching, a source that failed, or no result.
+  function statusText(groups, query) {
+    if (!query) return options.length ? `${options.length}건` : '';
+    const failed = groups.map((group) => group.failed).filter(Boolean);
+    const pending = groups.some((group) => group.pending && !group.failed);
+    const within = scope === 'all' ? '' : ` ${COMMAND_SCOPES.find((entry) => entry.id === scope)?.label}`;
+    const head = options.length ? `${options.length}건` : pending ? '' : `‘${query.slice(0, 40)}’${within} 검색 결과가 없습니다.`;
+    const lead = [head, pending ? '찾는 중' : ''].filter(Boolean).join(', ');
+    const tail = failed.join(' ');
+    return lead && tail ? `${lead}${lead.endsWith('.') ? ' ' : ', '}${tail}` : lead || tail;
   }
 
   async function run(raw) {
@@ -331,7 +345,6 @@ export function createCommandSearch({ root = globalThis, documentRef = root?.doc
     orderByMatch(query, groups, registry());
     paint(groups);
     if (!groups.some((group) => group.pending)) return groups;
-    say('찾는 중');
     const tasks = [];
     if (stock.pending) tasks.push(import('../../data/us-listings.js').then(async (module) => {
       const index = await module.loadUsListings();

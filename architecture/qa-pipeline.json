@@ -2909,7 +2909,7 @@
           "inputClass": "code",
           "script": "scripts/ci-touch-ergonomics-browser-check.mjs",
           "timeoutMs": 180000,
-          "remedy": "v57.81: touch rules live in src/ui/styles/responsive.css under @media (pointer: coarse); inputs 16px, primary navigation and page buttons 44px, targets 24px, text 11px"
+          "remedy": "v57.81: touch rules live in src/ui/styles/responsive.css under @media (pointer: coarse); inputs 16px, primary navigation and page buttons 44px, targets 24px, text 11px. Zoom focus: the tab bar's reserved space (scroll-padding and padding) sits on #main-content, the scroll owner, and short viewports drop the bar (soft-ui.css). Topbar overlap: the quote chip column must shrink (min-width 0) and wrap"
         },
         {
           "id": "browser-out-of-universe-ticker",

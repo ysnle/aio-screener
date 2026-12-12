@@ -4,6 +4,7 @@
 import { finiteNumber as finite } from '../shared/number.js';
 import { channelLineFor } from '../news/channel-lines.js';
 import { issuerNameMentioned } from '../news/stories.js';
+import { maskIndexWords } from '../news/index-words.js';
 import { COMPANY_NICKNAMES } from '../instruments/nicknames.js';
 import { marketInstrument } from '../instruments/market-instruments.js';
 import { marketOfSymbol } from '../market/session/session-time.js';
@@ -178,16 +179,17 @@ for (const [word, sym] of Object.entries(COMPANY_NICKNAMES)) if (/^[가-힣]+$/.
 export function companyMatcher(symbol, name = '', { aliases = [] } = {}) {
   const sym = String(symbol || '').toUpperCase().trim();
   if (!sym) return null;
-  const forms = [];
+  const forms = [], bare = [];
   if (/^[A-Z][A-Z0-9.]{0,6}$/.test(sym)) {
     // A share-class suffix belongs to another line: BRK is not "$BRK.B".
     const end = '(?![A-Za-z0-9]|\\.[A-Za-z0-9])';
     // "인공지능(AI)" glosses a word, so a symbol that is one is not read in brackets right after Hangul.
     const word = NOT_TICKERS.has(sym);
     forms.push(`\\$${escape(sym)}${end}`, `${word ? '(?<![가-힣])' : ''}\\(${escape(sym)}\\)`, `(?:NASDAQ|NYSE|Nasdaq):\\s?${escape(sym)}${end}`);
-    if (sym.length >= 3 && !word) forms.push(`(?<![A-Za-z0-9$.])${escape(sym)}${end}`);
+    if (sym.length >= 3 && !word) bare.push(`(?<![A-Za-z0-9$.#])${escape(sym)}${end}`);
   }
   const ticker = forms.length ? new RegExp(forms.join('|')) : null;
+  const bareTicker = bare.length ? new RegExp(bare.join('|')) : null;
   const full = String(name || '').trim();
   const plain = full.replace(NAME_SUFFIX, '').replace(/[,.]+$/, '').trim();
   const names = plain.length >= 4 && !GENERIC_NAMES.has(plain.toLowerCase()) ? [[plain, plain !== full]] : [];
@@ -200,7 +202,9 @@ export function companyMatcher(symbol, name = '', { aliases = [] } = {}) {
   if (!ticker && !names.length) return null;
   return { test: (text) => {
     const words = String(text || '');
-    return (ticker ? ticker.test(words) : false) || names.some(([known, requireCue]) => issuerNameMentioned(words, known, sym, { requireCue }));
+    if (ticker?.test(words)) return true;
+    const outside = maskIndexWords(words);
+    return (bareTicker ? bareTicker.test(outside) : false) || names.some(([known, requireCue]) => issuerNameMentioned(outside, known, sym, { requireCue }));
   } };
 }
 

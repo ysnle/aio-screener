@@ -119,7 +119,7 @@ function rateFollowThrough(history, day, date) {
   return { date: next.date, change: move.value, word: cause.word };
 }
 
-export function fomcReading(brief, { history = [], macroHistory = null, day = null } = {}) {
+export function fomcReading(brief, { history = [], macroHistory = null, day = null, asOf = null } = {}) {
   const facts = fomcFacts(brief, { macroHistory });
   if (!facts?.action) return null;
   const word = ACTION_WORDS[facts.action];
@@ -130,7 +130,9 @@ export function fomcReading(brief, { history = [], macroHistory = null, day = nu
   const title = `FOMC ${step}${word}${range}${tail ? `(${tail})` : ''}`;
   const spx = sessionMove(history, 'spx', facts.date);
   const flat = spx && Math.abs(spx.value) < EVENT_FLAT_PCT;
-  const sameDay = !spx ? '' : flat ? `당일 S&P 500 영향은 보합(${pct1(spx.value)})에 그쳤습니다` : `당일 S&P 500은 ${pct1(spx.value)}였습니다`;
+  // A decision of a session before the face's names its own date ("12/9 결정일"), never "당일" under another day's head.
+  const when = isIsoDay(asOf) && isIsoDay(facts.date) && facts.date < asOf ? `${shortDate(facts.date)} 결정일` : '당일';
+  const sameDay = !spx ? '' : flat ? `${when} S&P 500 영향은 보합(${pct1(spx.value)})에 그쳤습니다` : `${when} S&P 500은 ${pct1(spx.value)}였습니다`;
   // Priced: the 2-year leaned the decision's way before it (policyLean 'hike' / 'cut' / 'hold').
   let kind = 'decision';
   let first = '';
@@ -222,8 +224,10 @@ export function earningsReading(brief, { history = [], day = null, calendar = nu
 /**
  * A monthly release read against the market that day (release-reading.js reading: kindWord, reaction). The 10-year inside
  * the owner's quiet band while the S&P 500 moved RELEASE_BIG_INDEX_PCT or more: the move is not read as the print's.
+ * `asOf`: the face's session. A release of an earlier date is said in the past with its date inside the sentence: 12/11's
+ * face (S&P 500 +0.3%) read "…S&P 500은 -2.9%여서, 이날 하락은…" of 12/10's CPI day under its own head.
  */
-export function releaseEventReading(release) {
+export function releaseEventReading(release, { asOf = null } = {}) {
   if (!release?.id || !RELEASE_MARKS[release.id] || release.state !== 'in') return null;
   const month = release.period ? `${Number(String(release.period).slice(5, 7))}월 ` : '';
   const title = `${month}${release.name}${release.kindWord ? ` ${release.kindWord}` : ''}`;
@@ -234,19 +238,28 @@ export function releaseEventReading(release) {
   const quiet = Math.abs(r.tnxBp) < RELEASE_QUIET_BP;
   let kind = 'release';
   let text;
+  const date = dayOf(release.date);
+  const earlier = isIsoDay(asOf) && isIsoDay(date) && date < asOf;
+  const on = earlier ? `${shortDate(date)} ${release.name} 발표일에 ` : '';
   if (quiet && spx != null && Math.abs(spx) >= RELEASE_BIG_INDEX_PCT) {
     kind = 'not-the-print';
-    text = `10년 금리는 하루 ${tnx}로 거의 그대로인데 S&P 500은 ${pct1(spx)}여서, 이날 ${spx < 0 ? '하락' : '상승'}은 ${RELEASE_SUBJECT[release.id]} 영향만으로 보기 어렵습니다.`;
+    const way = spx < 0 ? '하락' : '상승';
+    text = earlier
+      ? `${on}10년 금리는 ${tnx}로 거의 그대로였고 S&P 500은 ${pct1(spx)}였습니다. 그날 ${withObjectParticle(way)} ${RELEASE_SUBJECT[release.id]}만으로 설명하기는 어렵습니다.`
+      : `10년 금리는 하루 ${tnx}로 거의 그대로인데 S&P 500은 ${pct1(spx)}여서, 이날 ${way}은 ${RELEASE_SUBJECT[release.id]} 영향만으로 보기 어렵습니다.`;
   } else {
     kind = quiet ? 'quiet' : r.tnxBp > 0 ? 'rates-up' : 'rates-down';
-    text = `10년 금리는 하루 ${tnx}${release.reactionSaid ? `, ${release.reactionSaid}` : ''}${spx != null ? `. S&P 500은 ${pct1(spx)}였습니다` : ''}.`;
+    text = earlier
+      ? `${on}10년 금리는 ${tnx}${release.reactionSaid ? `, ${release.reactionSaid}` : ''}였${spx != null ? `고 S&P 500은 ${pct1(spx)}였` : ''}습니다.`
+      : `10년 금리는 하루 ${tnx}${release.reactionSaid ? `, ${release.reactionSaid}` : ''}${spx != null ? `. S&P 500은 ${pct1(spx)}였습니다` : ''}.`;
   }
   return { kind, title, text, facts: { reaction: r } };
 }
 
 // ---- the window ------------------------------------------------------------------------------------------------------
-function eventOf(kind, date, { id, mark, reading, title, briefId = null }) {
-  return { id, kind, date, mark, title: reading?.title || title, reading: reading?.text ? { kind: reading.kind, text: reading.text } : null, briefId, weight: EVENT_WEIGHT[kind], link: RELEASES_LINK };
+function eventOf(kind, date, { id, mark, reading, title, briefId = null, asOf = null }) {
+  // `earlier`: an event of a session before the face's; it ranks below the session's own (topEvent).
+  return { id, kind, date, earlier: !!asOf && date < asOf, mark, title: reading?.title || title, reading: reading?.text ? { kind: reading.kind, text: reading.text } : null, briefId, weight: EVENT_WEIGHT[kind], link: RELEASES_LINK };
 }
 
 /**
@@ -262,16 +275,16 @@ export function eventsBetween({ from, to, briefs = null, releases = [], history 
     const date = dayOf(brief?.eventDate);
     if (!inside(date)) continue;
     if (brief.kind === 'fomc') {
-      const reading = fomcReading(brief, { history, macroHistory, day });
-      out.push(eventOf('fomc', date, { id: brief.id, mark: `FOMC${reading?.facts?.action ? ` ${ACTION_WORDS[reading.facts.action]}` : ''}`, reading, title: 'FOMC 금리 결정', briefId: brief.id }));
+      const reading = fomcReading(brief, { history, macroHistory, day, asOf: to });
+      out.push(eventOf('fomc', date, { id: brief.id, mark: `FOMC${reading?.facts?.action ? ` ${ACTION_WORDS[reading.facts.action]}` : ''}`, reading, title: 'FOMC 금리 결정', briefId: brief.id, asOf: to }));
     } else if (brief.kind === 'earnings' && brief.tier === 1) {
       const reading = earningsReading(brief, { history, day, calendar });
-      out.push(eventOf('earnings', date, { id: brief.id, mark: `${brief.nameKo || brief.symbol} 실적`, reading, title: `${brief.nameKo || brief.symbol} 실적`, briefId: brief.id }));
+      out.push(eventOf('earnings', date, { id: brief.id, mark: `${brief.nameKo || brief.symbol} 실적`, reading, title: `${brief.nameKo || brief.symbol} 실적`, briefId: brief.id, asOf: to }));
     }
   }
   for (const release of Array.isArray(releases) ? releases : []) {
     if (!inside(dayOf(release?.date)) || release.state !== 'in' || !RELEASE_MARKS[release.id]) continue;
-    out.push(eventOf('release', dayOf(release.date), { id: `release:${release.id}:${dayOf(release.date)}`, mark: RELEASE_MARKS[release.id], reading: releaseEventReading(release), title: release.name }));
+    out.push(eventOf('release', dayOf(release.date), { id: `release:${release.id}:${dayOf(release.date)}`, mark: RELEASE_MARKS[release.id], reading: releaseEventReading(release, { asOf: to }), title: release.name, asOf: to }));
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || b.weight - a.weight);
 }
@@ -283,9 +296,10 @@ export function sessionEvents({ asOf, history = [], ...rest } = {}) {
   return { asOf, prior, events: eventsBetween({ from: prior || asOf, to: asOf, history, ...rest }) };
 }
 
-/** The event that leads the window: the heaviest kind, the later one on a tie. null when the span has no event. */
+/** The event that leads the window: the session's own before an earlier session's, then the heaviest kind, the later one
+ *  on a tie. null when the span has no event. */
 export function topEvent(events = []) {
-  return [...events].sort((a, b) => b.weight - a.weight || b.date.localeCompare(a.date))[0] || null;
+  return [...events].sort((a, b) => (a.earlier === true) - (b.earlier === true) || b.weight - a.weight || b.date.localeCompare(a.date))[0] || null;
 }
 
 /** date → the marks of that date's events ("FOMC 인상", "브로드컴 실적"), for the week strip. */

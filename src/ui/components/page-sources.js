@@ -1,7 +1,6 @@
 // Source names and URLs left the face of the screens. Each screen keeps one folded
 // "데이터 출처" note at its end so a reader who needs to check a number — an institutional user in particular —
 // can still find the provider and series. Dates stay on the numbers themselves; only the provider moves here.
-import { pageLensReads } from '../../domain/narrative/lens-registry.js';
 import { screenerRowsForRoot } from '../../data/selectors/interpretation.js';
 import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 
@@ -59,8 +58,8 @@ export const PAGE_SOURCES = Object.freeze({
 });
 
 // The fold also says what the screen reads through — each lens's question, the reading it
-// encodes, today's basis date and coverage, and what it cannot tell (src/domain/narrative/lens-registry.js). Refreshed on every
-// visit, since coverage moves with the loaded data; the provider list below it is unchanged.
+// encodes, today's basis date and coverage, and what it cannot tell (src/domain/narrative/lens-registry.js); the provider
+// list below it is unchanged.
 const ROUTE_NAMES = Object.freeze({ charts: '기술적 분석', breadth: '시장 폭', sentiment: '투자 심리', fxbond: '금리와 환율', briefing: '브리핑', macro: '매크로',
   themes: '테마와 섹터', screener: '스크리너', signal: '시장 상태' });
 
@@ -105,12 +104,17 @@ function lensList(doc, routeId, reads) {
   return list;
 }
 
+// The lens list sits inside the closed fold, so the registry (lens-registry.js) loads when the fold opens, not with the
+// boot set; pointing at or focusing the summary starts the load first. Every screen with lenses (PAGE_LENSES) has
+// provider rows here, so the fold exists before the registry does.
+const lensRegistry = () => import('../../domain/narrative/lens-registry.js');
+const lensPainters = new WeakMap();
+
 export function renderPageSources(doc, routeId) {
   const page = doc?.getElementById?.(`page-${routeId}`);
   const rows = PAGE_SOURCES[routeId];
   const root = doc?.defaultView || globalThis;
-  const reads = pageLensReads(routeId, lensInputs(root));
-  if (!page || (!rows && !reads.length)) return null;
+  if (!page || !rows) return null;
   let fold = page.querySelector(':scope > details.page-sources');
   if (!fold) {
     fold = doc.createElement('details');
@@ -119,27 +123,31 @@ export function renderPageSources(doc, routeId) {
     const summary = doc.createElement('summary');
     summary.textContent = '데이터 출처';
     fold.append(summary);
-    if (rows) {
-      const list = doc.createElement('ul');
-      list.className = 'page-sources__providers';
-      for (const row of rows) {
-        const item = doc.createElement('li');
-        item.textContent = row;
-        list.append(item);
-      }
-      fold.append(list);
+    const list = doc.createElement('ul');
+    list.className = 'page-sources__providers';
+    for (const row of rows) {
+      const item = doc.createElement('li');
+      item.textContent = row;
+      list.append(item);
     }
+    fold.append(list);
     page.append(fold);
   }
-  if (reads.length) {
+  if (!lensPainters.has(fold)) {
     const summary = fold.querySelector(':scope > summary');
-    const paint = (current) => { fold.querySelector(':scope > .page-lenses')?.remove(); summary?.after(lensList(doc, routeId, current)); };
-    paint(reads);
-    // The route is shown before its artifacts load; opening the fold reads the coverage then.
-    if (!fold.dataset.lensToggle) {
-      fold.dataset.lensToggle = '1';
-      fold.addEventListener('toggle', () => { if (fold.open) paint(pageLensReads(routeId, lensInputs(root))); });
-    }
+    // Coverage moves with the loaded data, so the list is read again on every open and every visit with the fold open.
+    const paint = () => lensRegistry().then(({ pageLensReads }) => {
+      if (!fold.open) return;
+      const reads = pageLensReads(routeId, lensInputs(root));
+      fold.querySelector(':scope > .page-lenses')?.remove();
+      if (reads.length) summary?.after(lensList(doc, routeId, reads));
+    }).catch(() => {});
+    lensPainters.set(fold, paint);
+    fold.addEventListener('toggle', () => { if (fold.open) paint(); });
+    const warm = () => { lensRegistry().catch(() => {}); };
+    summary?.addEventListener('pointerenter', warm, { once: true });
+    summary?.addEventListener('focus', warm, { once: true });
   }
+  if (fold.open) lensPainters.get(fold)();
   return fold;
 }

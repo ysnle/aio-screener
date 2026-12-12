@@ -80,13 +80,14 @@ export function summaryRows(brief) {
       qoq: qoq ? pct(subject, 'reportedQoQ', qoq.value, day, `${label} 전분기 대비`, qoq.digits) : null };
   };
   const out = [];
-  const revenue = figures.find((figure) => figure?.metric === 'revenue');
+  // A withheld table amount (brief-figures.js) is not a face row; the brief's own block says it once beside the filing.
+  const revenue = figures.find((figure) => figure?.metric === 'revenue' && !figure.withheld);
   if (revenue) out.push(row(revenue, '매출'));
   for (const detail of Array.isArray(brief?.details) ? brief.details : []) if (detail?.label && detail.value) out.push(row(detail, String(detail.label).replace(/\s*\([^)]*\)/g, '').trim()));
   for (const margin of figures.filter((figure) => figure?.metric === 'margin')) out.push({ label: String(margin.label || '이익률').replace(/^\d분기\s*/, ''), value: koreanReleaseText(margin.value), yoy: null, qoq: null });
   // A release with no segment rows (CRM 12/2) fills the table to four from its other core figures: a second revenue line,
   // EPS (the compared one first), then operating and free cash flow — one row per metric.
-  const core = [...figures.filter((figure) => figure?.metric === 'revenue' && figure !== revenue)];
+  const core = [...figures.filter((figure) => figure?.metric === 'revenue' && figure !== revenue && !figure.withheld)];
   for (const metric of ['eps_diluted', 'operating_income', 'net_income', 'operating_cash_flow', 'free_cash_flow']) {
     const rows = figures.filter((figure) => figure?.metric === metric);
     const pick = rows.find((figure) => figure.estimate) || rows[0];

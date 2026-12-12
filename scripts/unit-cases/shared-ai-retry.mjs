@@ -34,6 +34,20 @@ export default async function run({ load, fail }) {
   if (busy.calls !== 2 || !(busy.waits[0] > 0) || !busy.result.payload) fail(`shared-ai-retry: an overloaded provider is asked once more (${JSON.stringify({ calls: busy.calls, waits: busy.waits })})`);
   const broke = await runWith([providerError(400, 'invalid_request_error', 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.')]);
   if (broke.calls !== 1 || broke.result.reason !== 'provider-http-400-credit-balance-exhausted') fail(`shared-ai-retry: a used-up balance is final and named (${JSON.stringify(broke)})`);
+  // A search site the provider's crawler may not read: the request is asked once more without it, and the reason names
+  // the part when nothing is left to ask.
+  const refusedMessage = "The following domains are not accessible to our user agent: ['reuters.com', 'wsj.com']";
+  const searched = (domains) => ({ model: 'x', tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 1, allowed_domains: domains }] });
+  const bodies = [];
+  const narrowed = await ai.postSharedAi(searched(['reuters.com', 'cnbc.com', 'wsj.com', 'apnews.com']), { env, sleep: async () => {},
+    fetchImpl: async (_url, init) => { bodies.push(JSON.parse(init.body)); return bodies.length === 1 ? providerError(400, 'invalid_request_error', refusedMessage) : reply(200, ok); } });
+  if (bodies.length !== 2 || bodies[1].tools[0].allowed_domains.join() !== 'cnbc.com,apnews.com' || !narrowed.payload || narrowed.reason) fail(`v61.04 shared-ai-retry: refused search sites are dropped and the request asked once more (${JSON.stringify({ calls: bodies.length, domains: bodies[1]?.tools?.[0]?.allowed_domains, reason: narrowed.reason })})`);
+  const none = await ai.postSharedAi(searched(['reuters.com', 'wsj.com']), { env, sleep: async () => {}, fetchImpl: async () => providerError(400, 'invalid_request_error', refusedMessage) });
+  if (none.payload || none.reason !== 'provider-http-400-invalid-request-domains') fail(`v61.04 shared-ai-retry: with every site refused the reason names the part (${none.reason})`);
+  let asks = 0;
+  const still = await ai.postSharedAi(searched(['reuters.com', 'cnbc.com']), { env, sleep: async () => {}, fetchImpl: async () => { asks += 1; return providerError(400, 'invalid_request_error', asks === 1 ? "The following domains are not accessible to our user agent: ['reuters.com']" : "The following domains are not accessible to our user agent: ['cnbc.com']"); } });
+  if (asks !== 2 || still.reason !== 'provider-http-400-invalid-request-domains') fail(`v61.04 shared-ai-retry: one narrowing only (${asks} asks, ${still.reason})`);
+  if (ai.refusedSearchDomains({ type: 'error', error: { type: 'invalid_request_error', message: "tools.0.allowed_domains: 'x.com' is invalid" } }).length) fail('v61.04 shared-ai-retry: only the not-accessible refusal names sites to drop');
   // Message text never becomes a code.
   if (ai.sharedAiErrorCode({ error: { code: '이번 달 예산 초과 <script>' } }) !== '') fail('shared-ai-retry: only a short code is kept');
   if (ai.sharedAiErrorCode({ type: 'error', error: { type: 'invalid_request_error', message: '<script>' } }) !== 'invalid-request') fail('shared-ai-retry: a provider error keeps its fixed name only');

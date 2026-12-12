@@ -5,13 +5,13 @@
 // quintile won. The predictive-validity status (public-data/model-validation-status.json) is shown
 // with it: a present-day universe means survivorship bias, so this is accountability, not proof.
 import { createTrendChart } from './trend-chart.js';
-import { liveScreenerModelFingerprint } from '../../domain/screener/model-fingerprint.js';
+import { modelIdentityRead } from '../../domain/screener/model-fingerprint.js';
 import { marketIcRows } from '../../domain/screener/validation-records.js';
 import { kindFold } from './indicator-face.js';
 import { el } from './dom.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { signedText, thresholdText, readNumber } from '../../domain/shared/number.js';
-import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation, costStressRead } from '../../domain/screener/validation-summary.js';
+import { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation, costStressRead, partialModelText, uncoveredText } from '../../domain/screener/validation-summary.js';
 
 export { VALIDATION_MIN_REBALANCES, VALIDATION_MIN_ABS_T, meanTStat, summarizeValidation };
 const pct = (value, digits = 2) => (value == null || !Number.isFinite(Number(value)) ? '—' : signedText(Number(value), digits, '%'));
@@ -28,7 +28,8 @@ export function renderScreenerValidation({ documentRef: doc, root }) {
   if (!summary.available) {
     host.append(el(doc, 'p', '사후 검증 기록 수신 대기', 'theme-strength-basis'));
   } else {
-    if (!summary.modelMatch) host.append(el(doc, 'p', '이 기록은 지금 화면의 순위와 가중치·계산 방식이 다른 이전 모델로 계산되어, 지금 순위의 검증으로 읽지 않습니다.', 'theme-strength-basis'));
+    if (!summary.modelMatch && summary.modelIdentity?.priceSubmodel) host.append(el(doc, 'p', `이 기록은 ${partialModelText(summary.modelIdentity)}입니다. 지금 순위 전체의 검증으로 읽지 않습니다.`, 'theme-strength-basis'));
+    else if (!summary.modelMatch) host.append(el(doc, 'p', '이 기록은 지금 화면의 순위와 가중치·계산 방식이 다른 이전 모델로 계산되어, 지금 순위의 검증으로 읽지 않습니다.', 'theme-strength-basis'));
     if (summary.series.length >= 2) host.append(createTrendChart(doc, { series: summary.series, refLines: [0], format: (value) => `${value.toFixed(1)}%`, label: `상위−하위 20% 수익률 차이(비용 반영, 같은 모델 기록만, ${summary.seriesBasis === 'session' ? '날짜는 계산에 쓴 마지막 거래일' : '날짜는 계산을 돌린 날'}, 이웃한 날은 같은 시점들을 하루 밀어 다시 계산해 서로 겹침)` }));
     else host.append(el(doc, 'p', `같은 모델로 계산된 기록이 ${summary.sameModelRecords}개뿐이라 추이 그림은 기록이 쌓인 뒤 표시합니다.`, 'theme-strength-basis'));
     host.append(el(doc, 'p', summary.distinguishable
@@ -82,8 +83,10 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   // Review fix: t comes only from the record that supplies the sample count (the screener artifact's backtest); without it
   // the sample cannot decide.
   const icT = readNumber(backtest.ic?.compositeT);
-  const liveFingerprint = liveScreenerModelFingerprint(metadata?.ranking?.appliedFactorWeights);
-  const modelMatch = backtest.modelFingerprint != null && liveFingerprint != null && backtest.modelFingerprint === liveFingerprint;
+  // Three facts, never one "일치": the exact full model, the price-factor submodel at the same relative weights, and the
+  // sample/trading convention. modelMatch is the first only.
+  const modelIdentity = modelIdentityRead({ fingerprint: backtest.modelFingerprint ?? null, liveWeights: metadata?.ranking?.appliedFactorWeights, backtest });
+  const modelMatch = modelIdentity.exactFull;
   // The ranking is one model per market, so the per-date IC shown for US rows is the US-only series when the record
   // carries it; an older record has only the series pooled over US and Korean rows, and says so.
   const marketIc = Array.isArray(backtest.icByMarket?.US?.icByDate?.composite) && Array.isArray(backtest.icByMarket.US.dates) ? backtest.icByMarket.US : null;
@@ -108,7 +111,7 @@ export function readValidationState({ metadata = null, root = null, listingMarke
   const distinguishable = spreadNets.length >= VALIDATION_MIN_REBALANCES && tStat != null && Math.abs(tStat) >= VALIDATION_MIN_ABS_T;
   const costStress = costStressRead(spreadPoints, { costBps: backtest.executionModel?.transactionCostBps });
   const sentence = [
-    modelMatch ? null : '지금 가중치와 다른 모델로 계산된 기록입니다.',
+    modelMatch ? null : modelIdentity.priceSubmodel ? `${partialModelText(modelIdentity)}입니다.` : '지금 가중치와 다른 모델로 계산된 기록입니다.',
     `과거 ${samples}회 시점 중 상위 20%가 하위 20%보다 앞선 것은 ${wins == null ? '—' : `${wins}회`}, 두 묶음의 평균 수익 차이는 ${signedPp(net)}(비용 반영)입니다.`,
     costStress ? `${costStressText(costStress)}.` : null,
     distinguishable ? null : `표본 ${samples}회로는 우연과 구별되지 않아 판단 불가입니다.`
@@ -118,7 +121,7 @@ export function readValidationState({ metadata = null, root = null, listingMarke
     state: distinguishable ? (net > 0 ? 'favorable' : 'burden') : 'undecided',
     chips: [gateChip, distinguishable ? null : '판단 불가'].filter(Boolean),
     sentence,
-    samples, net, wins, winsBasis: netRate != null ? '비용 후' : '비용 전', tStat, icT, distinguishable, modelMatch, costStress,
+    samples, net, wins, winsBasis: netRate != null ? '비용 후' : '비용 전', tStat, icT, distinguishable, modelMatch, modelIdentity, costStress,
     fwdDays: readNumber(backtest.fwdDays) ?? 21,
     asOf: backtest.asOf ? String(backtest.asOf).slice(0, 10) : null,
     icScope: marketIc ? '미국 종목만' : '미국·한국 합산',
@@ -133,13 +136,37 @@ export function validationConclusion(read) {
   if (read.samples == null || read.state === 'kr' || read.state === 'none') return read.sentence;
   // The head (DESIGN §6.1-1): two sentences, two figures at most — what the record says, then what it means for using the
   // candidate list. The tiles below carry the record's numbers.
-  const record = read.wins == null ? '' : `(과거 ${read.samples}번 중 ${read.wins}번 앞섬)`;
-  if (read.modelMatch === false) return '아래 성적은 지금 순위와 다른 계산 방식의 기록입니다. 지금 순위의 성적으로 읽지 않고, 후보 목록은 차트와 재무로 하나씩 확인할 출발점으로 씁니다.';
-  // The first sentence is the verdict alone (head-sentence.js HEAD_MAX_CHARS); the record rides in its parenthesis.
-  if (!read.distinguishable) return `순위가 높을수록 더 올랐다고 말하기 이릅니다${record}. 그래서 후보 목록은 살 종목이 아니라 차트와 재무로 확인할 출발점으로 씁니다.`;
-  return read.state === 'favorable'
-    ? `과거 기록에서는 순위가 높은 종목이 더 나았습니다(평균 ${signedPp(read.net)} 앞섬). 다만 지금 살아남은 종목으로 계산해 실제보다 좋게 보일 수 있어, 후보는 차트와 재무로 한 번 더 확인합니다.`
-    : `과거 기록에서는 순위가 높은 종목이 오히려 못했습니다(평균 ${signedPp(read.net)}). 그래서 후보 목록은 순서보다 차트와 재무로 하나씩 확인하는 데 씁니다.`;
+  // Every sentence is a measured past count on the re-ranked study, never "a higher rank rises more": the gate holds the
+  // ranking to a current comparison.
+  const use = '후보 목록은 차트와 재무로 하나씩 확인할 출발점으로 씁니다.';
+  const partial = read.modelMatch === false && read.modelIdentity?.priceSubmodel;
+  if (read.modelMatch === false && !partial) return `아래 성적은 지금 순위와 다른 계산 방식의 기록입니다. 지금 순위의 성적으로 읽지 않고, ${use}`;
+  // Two sentences: the measured record (short enough for a head), then what the record covers and the use. What the
+  // study leaves out in full is the identity line's job.
+  const count = read.wins == null ? `과거 ${read.samples}번 다시 계산했지만` : `순위 상위 묶음이 과거 ${read.samples}번 중 ${read.wins}번 앞섰지만`;
+  const measured = !read.distinguishable ? `${count}, 우연과 구별되지 않습니다.`
+    : `순위 상위 묶음이 과거 ${read.samples}번 평균 ${read.state === 'favorable' ? `${signedPp(read.net)} 앞섰습니다` : `${Math.abs(read.net).toFixed(2)}%p 뒤졌습니다`}.`;
+  if (partial) return `${measured} 가격 요인만 다시 계산한 기록이어서, ${use}`;
+  return `${measured} ${use}`;
+}
+
+const CONVENTION_GAP_WORDS = Object.freeze({
+  'pooled-markets': '미국·한국을 합친 표본',
+  'retrospective-universe': '지금 종목 구성을 과거에 적용',
+  'scenario-cost': '거래비용은 가정값',
+  'population-policy': '시장 구분 방식이 다름'
+});
+/** How far the record is the ranking on screen: the full model, the price-factor part, the sample and trading terms.
+ *  A partial match never reads as plain 일치. */
+export function modelIdentityText(identity) {
+  if (!identity) return null;
+  const left = uncoveredText(identity);
+  const model = identity.exactFull ? '이 기록은 지금 순위와 같은 모델로 계산했습니다.'
+    : identity.priceSubmodel ? `이 기록은 지금 순위 중 가격 요인만 같은 가중으로 다시 계산했습니다${left ? `. ${left}는 들어 있지 않습니다` : ''}.`
+      : '이 기록은 지금 순위와 가중치가 다른 모델로 계산했습니다.';
+  const gaps = identity.conventionGaps || [];
+  const terms = identity.convention ? '' : !gaps.length ? ' 표본·거래 방식은 확인하지 못했습니다.' : ` 표본·거래 방식도 다릅니다: ${gaps.map((gap) => CONVENTION_GAP_WORDS[gap] || gap).join(', ')}.`;
+  return `${model}${terms}`;
 }
 
 // The t printed beside the |t| line it was judged on: 1.996 never reads "t 2.00" beside 판단 불가.
@@ -225,6 +252,8 @@ export function renderValidationHero({ documentRef: doc, read }) {
   //  the gate state is the face; why the check comes first (IC, the t 3 proposal, this screen's
   // rule) and its references are the method fold.
   if (read.gateChip) parts.push(el(doc, 'p', read.gate ? `검증 게이트 ${read.gateChip}${read.blockers.length ? ` — 아직 확인되지 않은 항목: ${read.blockers.join(', ')}` : ''}${read.gateEvidenceAt ? ` (근거 연구 ${read.gateEvidenceAt}, 현재 살아남은 대형주 표본${read.gateObservedAt ? `; 판정 ${read.gateObservedAt}` : ''})` : read.gateObservedAt ? ` (${read.gateObservedAt} 기준)` : ''}.` : '검증 게이트 파일을 받지 못했습니다 — 없음.', 'scr-vh-gate'));
+  const identityLine = modelIdentityText(read.modelIdentity);
+  if (identityLine) parts.push(el(doc, 'p', identityLine, 'scr-vh-gate scr-vh-identity'));
   const rule = `이 화면은 ${VALIDATION_MIN_REBALANCES}회 이상·|t| ${VALIDATION_MIN_ABS_T} 이상에서 앞섬·뒤처짐을 판단합니다(학술 제안인 t 3보다 느슨한 기준).`;
   const undecided = read.samples != null && !read.distinguishable
     ? ` 표본 ${read.samples}회${read.tStat == null ? '(t 미계산)' : `(t ${tText(read.tStat)})`}로는 이 기준에 못 미쳐, 순위는 계속 후보 목록으로 표시합니다.` : '';

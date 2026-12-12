@@ -3,6 +3,19 @@
 
 export const COMPANY_EVENT_KIND = 'company-event';
 
+/** The evidence grade of a record: 'filing' (an official filing), 'reported' (an article), 'relayed' (two or more
+ *  independent channels and no article) or 'single' (one channel, however many posts: kept in the ledger, off the faces).
+ *  Counted by lineage (`sources`, company-events.js): three posts of one channel are one; a record stored before lineages
+ *  counts its posts. */
+export function eventGrade(reports = {}, sources = null) {
+  if ((reports?.official || 0) > 0) return 'filing';
+  if ((reports?.news || 0) > 0) return 'reported';
+  const channels = sources ? sources.channels || 0 : reports?.telegram || 0;
+  return channels >= 2 ? 'relayed' : 'single';
+}
+/** Whether a record is on a face (오늘, 브리핑, 테마, 종목, the chat): an article or a filing, or two channels. */
+export const eventShown = (fact) => eventGrade(fact?.reports, fact?.sources) !== 'single';
+
 // The event words a face prints (fixed vocabulary; the record holds the id).
 export const EVENT_WORDS = Object.freeze({ deal: '계약·제휴', product: '제품·로드맵 발표', results: '실적 발표', filing: '정기 공시', regulatory: '규제·법적 절차', capital: '자금 조달·자본', statement: '입장 발표', research: '연구 발표' });
 

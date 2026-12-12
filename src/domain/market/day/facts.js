@@ -24,6 +24,7 @@ import { leaderSet, companyEventFacts, companyDisplayName } from './company-even
 import { marketInstrument } from '../../instruments/market-instruments.js';
 import { LIVE_NOW_MAX_AGE_MS } from './live-basis.js';
 import { causeRecord, causeDeadline, causeOpening, inTime } from './cause-topics.js';
+import { capShareMap, groupIndexShare } from './group-share.js';
 
 export const MARKET_DAY_VERSION = 'market-day.v1';
 const HOUR = 3600000;
@@ -207,7 +208,7 @@ function stockFacts(screener, universe, themesBySymbol, indexWeights, namesBySym
 // A group (a theme of the app's map, or a GICS-style sector) moved when the median member moved 2% or more and at least
 // 70% of its members with a 1-day return moved the same way. A moved theme carries `parts`: each of its sub-themes with
 // three or more returns, as { name, change (median), members } — where inside the theme the move was largest.
-function groupFacts(screener, universe, themes) {
+function groupFacts(screener, universe, themes, indexWeights = new Map()) {
   const session = screener?.factorSessionDateByMarket?.US || null;
   // A row kept from an earlier session (its factorSessionDate differs) has no return for this one.
   const retOf = (sym) => { const row = screener?.data?.[sym]; return row?.factorSessionDate && session && row.factorSessionDate !== session ? null : readRowNumber(row, 'ret1d'); };
@@ -215,6 +216,7 @@ function groupFacts(screener, universe, themes) {
     ...themes.map((theme) => ({ id: `theme:${theme.id}`, label: theme.nameKr, members: theme.leaders || [], subThemes: theme.subThemes || [] })),
     ...[...new Set(universe.map((item) => item.sector).filter(Boolean))].map((sector) => ({ id: `sector:${sector}`, label: sector, members: universe.filter((item) => item.sector === sector && !/\.K[SQ]$/.test(item.sym)).map((item) => item.sym) }))
   ];
+  const shares = { weights: indexWeights, caps: indexWeights.size ? new Map() : capShareMap(Object.entries(screener?.data || {}).map(([sym, row]) => ({ sym, ...row }))) };
   const out = [];
   for (const group of groups) {
     const moves = group.members.map((sym) => [sym, retOf(sym)]).filter(([, ret]) => ret !== null);
@@ -225,7 +227,11 @@ function groupFacts(screener, universe, themes) {
     const lead = [...moves].sort((a, b) => Math.sign(median) * (b[1] - a[1])).slice(0, 3);
     const parts = (group.subThemes || []).map((sub) => ({ name: sub.name, rets: (sub.tickers || []).map((sym) => [sym, retOf(sym)]).filter(([, ret]) => ret !== null) }))
       .filter((sub) => sub.name && sub.rets.length >= 3).map((sub) => ({ name: sub.name, change: round(medianOf(sub.rets.map(([, ret]) => ret))), members: sub.rets.map(([sym]) => sym) }));
-    out.push({ id: `group:${group.id}:${session}`, kind: 'group-move', group: group.id, label: group.label, date: session, change: round(median), share: round(same * 100, 0),
+    // The group's share of the S&P 500 (%), by the resolver the reader uses (group-share.js): how much of the index its
+    // move can carry (day-narrative.js headGroups picks the head's subject by it).
+    const resolved = groupIndexShare({ members: moves.map(([sym]) => sym) }, shares);
+    const indexWeight = resolved ? round(resolved.share) : null;
+    out.push({ id: `group:${group.id}:${session}`, kind: 'group-move', group: group.id, label: group.label, date: session, change: round(median), share: round(same * 100, 0), ...(indexWeight == null ? {} : { indexWeight }),
       members: moves.map(([sym]) => sym), leaders: lead.map(([sym, ret]) => ({ sym, change: round(ret) })), ...(parts.length ? { parts } : {}), subjects: [], topics: [], weight: Math.abs(median) / 2 });
   }
   return out.sort((a, b) => b.weight - a.weight).slice(0, 16);
@@ -686,7 +692,7 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   // The session the headline window opens with: the screener's US session, else the one the previous ledger showed.
   const sinceMs = headlineSinceMs(nowMs, screener?.factorSessionDateByMarket?.US || previous?.sessions?.us || null);
   const candidates = [
-    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights, namesBySymbol), ...groupFacts(screener, universe, themes),
+    ...priceFacts(history, screener?.factorSessionDateByMarket?.US || null, liveObservations(snapshot, nowMs)), ...macroFacts(macroHistory), ...stockFacts(screener, universe, themesBySymbol, weights, namesBySymbol), ...groupFacts(screener, universe, themes, weights),
     ...briefFacts(briefs, nowMs, screener), ...signalFacts(signals, nowMs, channels), ...scheduleFacts(macroCalendar, nowMs, previous), ...headlineFacts(news, matchers, nowMs, sinceMs)
   ];
   const moved = new Set(candidates.filter((fact) => fact.kind === 'stock-move').flatMap((fact) => fact.subjects)

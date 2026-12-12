@@ -24,6 +24,7 @@
   #page-screener #screener-results-table td[data-column-key="sym"] > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; line-height: 1.3; }
   #page-screener #screener-results-table td[data-column-key="sym"] .scr-sym-name { max-width: 46vw; font-size: 12px; line-height: 1.3; }
   #page-screener #screener-results-table td[data-column-key="sym"] .scr-sym-code { font-size: 14px; line-height: 1.3; }
+  #page-screener #screener-results-table td[data-column-key="sym"] .scr-sym-reason { max-width: 34vw; line-height: 1.3; }
   #page-screener #screener-results-table :is(th, td)[data-column-key="ret1m"] { width: 68px; text-align: right; }
   #page-screener #screener-results-table :is(th, td)[data-column-key="rank"] { width: 48px; text-align: right !important; }
   #page-screener #screener-results-table td[data-column-key="rank"] .scr-rank-value { font-size: 14px; }

@@ -60,7 +60,9 @@ export function renderDataState(host, options = {}) {
   if (box.dataset.state === 'loading' && timeoutMs > 0 && view?.setTimeout) {
     view.setTimeout(() => {
       // Only the same skeleton, still shown: a renderer that drew content (or another state) in the meantime wins.
-      if (box.isConnected && box.parentNode === host) renderDataState(host, { state: 'error', text: options.timeoutText || '', onRetry: options.onRetry || null });
+      if (!box.isConnected || box.parentNode !== host) return;
+      const failed = renderDataState(host, { state: 'error', text: options.timeoutText || '', onRetry: options.onRetry || null });
+      options.onTimeout?.(failed);
     }, timeoutMs);
   }
   return box;
@@ -95,9 +97,19 @@ export function installLoadFailureNotice(root, doc, { timeoutMs = CORE_FILE_TIME
   const failedFiles = () => CORE_FILES.filter((file) => root[file.state] === 'failed' || root[file.state] === 'empty');
   const retry = async () => {
     const button = notice?.querySelector('.aio-state__retry');
+    const held = !!button && doc.activeElement === button;
     if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
     await Promise.all(failedFiles().map((file) => Promise.resolve().then(() => root[file.load]?.()).catch(() => null)));
     sync();
+    // The line (and the focused 다시 시도 with it) is gone once the files arrive: focus that was on the button goes to the
+    // redrawn screen's heading; focus the reader moved elsewhere in the meantime stays where it is.
+    // A retry that failed again redraws the line; focus moves to its new 다시 시도.
+    const active = doc.activeElement;
+    if (!held || (active && active !== doc.body && active !== button)) return;
+    const target = notice ? notice.querySelector('.aio-state__retry') : doc.querySelector('.page.active .page-title');
+    if (!target) return;
+    if (!notice && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus();
   };
   const sync = () => {
     const failed = failedFiles();

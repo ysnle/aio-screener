@@ -170,8 +170,8 @@ async function previousDataCiFailure(targetSha) {
   return earlier[0] && unsuccessful(earlier[0]) ? earlier[0] : null;
 }
 
-async function awaitAttestedRun(sha) {
-  const deadline = Date.now() + TIMEOUT_MIN * 60000;
+async function awaitAttestedRun(sha, minutes = TIMEOUT_MIN) {
+  const deadline = Date.now() + minutes * 60000;
   let attempt = 0;
   while (Date.now() < deadline) {
     attempt += 1;
@@ -184,6 +184,26 @@ async function awaitAttestedRun(sha) {
     await sleep(POLL_MS);
   }
   return { attested: null, runs: await listCiRuns(sha), timedOut: true };
+}
+
+// Another producer's commit landing while the awaited revision's CI ran leaves that revision stale: Pages refuses it
+// ("main has already moved") and nothing hands over the newer one (2026-12-12 03:26–06:26Z: four hourly refresh
+// releases in a row were stale by seconds behind an event-briefs commit, and the live site stood 4 hours old). The
+// driver follows main: the newest head with an attested CI run is the one handed to Pages. A head whose CI does not
+// attest inside the follow wait (a code push runs the full CI and releases itself) leaves the awaited revision as it was.
+const FOLLOW_HOPS = 3;
+const FOLLOW_WAIT_MIN = Math.min(TIMEOUT_MIN, 10);
+async function followMainHead(sha, run) {
+  let current = { sha, run };
+  for (let hop = 0; hop < FOLLOW_HOPS; hop += 1) {
+    const head = (await api(`/repos/${REPO}/commits/main`)).sha;
+    if (head === current.sha) break;
+    const awaited = await awaitAttestedRun(head, FOLLOW_WAIT_MIN);
+    if (!awaited.attested) { note(`main moved to ${head.slice(0, 12)} without an attested CI run inside ${FOLLOW_WAIT_MIN}min; handing over ${current.sha.slice(0, 12)}`); break; }
+    note(`main moved to ${head.slice(0, 12)} while CI ran; handing over its attested run ${awaited.attested.id}`);
+    current = { sha: head, run: awaited.attested };
+  }
+  return current;
 }
 
 async function readLiveSha() {
@@ -227,7 +247,9 @@ try {
         || (!awaited.settled && !!(await previousDataCiFailure(report.targetSha).catch(() => null)));
       finish(awaited.settled ? 'UNATTESTED_REVISION' : 'AWAITING_CI_ATTESTATION', ciFailed ? 1 : 0);
     }
-    report.ciRunId = awaited.attested.id;
+    const followed = await followMainHead(report.targetSha, awaited.attested);
+    report.targetSha = followed.sha;
+    report.ciRunId = followed.run.id;
   } else {
     const runs = await listCiRuns(report.targetSha);
     const attested = await findAttestedRun(runs);

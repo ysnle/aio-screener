@@ -13,7 +13,7 @@
 //   whether the month's returns agreed — its own module because the boot playbook prints it.
 // Pure; no figure is printed except from a claim.
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
-import { finiteNumber as finite, median } from '../shared/number.js';
+import { displayedPct, finiteNumber as finite, median } from '../shared/number.js';
 import { shortDate } from '../content/date-labels.js';
 import { stampDay } from '../shared/session-date.js';
 import { withAndParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
@@ -250,7 +250,7 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   // A group's cause names the group's move; a cause only one member had is said as that company's, after the head.
   const member = found && typeof found === 'object' && found.member && found.who && found.word ? found : null;
   const cause = member ? null : (typeof found === 'object' && found ? found.name : found) || null;
-  const head = flowHead(read, day, { d, top, bottom, cause });
+  const head = flowHead(read, day, { d, top, bottom, cause, ids });
   const own = member ? say(`{w} ${/(보도|반응)$/.test(member.word) ? member.word : `${member.word} 소식`}에 ${way < 0 ? '내렸습니다' : '올랐습니다'}.`, { w: withTopicParticle(member.who) }) : null;
   // Without a cause of the group the money left, another falling group's own cause (the ledger's group move, never one
   // member's) says why the day fell, if the ledger has one.
@@ -308,6 +308,12 @@ function sameWayLed(read, day, ids, week) {
 // A group ahead of / behind the all-theme reference past the one-session line (the d1 window's leaders and laggards).
 const ahead = (day, id) => Number.isFinite(day.rel?.[id]) && day.rel[id] >= DAY_BAND_PP;
 const behind = (day, id) => Number.isFinite(day.rel?.[id]) && day.rel[id] <= -DAY_BAND_PP;
+// The groups that print the same one-day value as `id` (one decimal), named together: a superlative ("가장 크게 내렸습니다")
+// over one of two groups both at -5.5% picks one of a tie.
+const tiedLabel = (read, day, id, ids = []) => {
+  const value = displayedPct(day.cells[id]?.median);
+  return [id, ...ids.filter((other) => other !== id && Number.isFinite(day.cells[other]?.median) && displayedPct(day.cells[other].median) === value)].map((one) => read.labelOf(one)).join('·');
+};
 const firstFitting = (variants) => variants.find((v) => fitsHead(say(v[0], v[1]).text)) || variants.at(-1);
 const pickHead = (variants) => { const [head, slots, rest] = firstFitting(variants); return sayJoin([say(head, slots), ...(rest ? [say(rest[0], rest[1])] : [])], ' '); };
 // The particle a label takes, for a figure set between the label and its particle ("사이버보안(+4.9%)이").
@@ -322,7 +328,7 @@ function withinBandHead(read, day, { d, ids, bottom }) {
   const lead = ids.filter((id) => id !== bottom && ahead(day, id));
   if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작았습니다. 한쪽으로 끌어간 묶음은 없었습니다.', { d });
   const top = lead[0];
-  const to = read.labelOf(top), from = read.labelOf(bottom);
+  const to = tiedLabel(read, day, top, ids), from = tiedLabel(read, day, bottom, ids);
   const b = groupClaim(read, day, top), a = groupClaim(read, day, bottom);
   const up = (day.cells[top]?.median ?? 0) > 0;
   const second = up ? lead.slice(1).find((id) => (day.cells[id]?.median ?? 0) > 0) : null;
@@ -353,8 +359,8 @@ function withinBandTail(read, day, top) {
  * group rose the weakest rose less. The first sentence fits HEAD_MAX_CHARS for any label and date; what does not fit
  * (the cause, the second group) opens the next sentence.
  */
-function flowHead(read, day, { d, top, bottom, cause }) {
-  const from = read.labelOf(bottom), to = read.labelOf(top);
+function flowHead(read, day, { d, top, bottom, cause, ids = [] }) {
+  const from = tiedLabel(read, day, bottom, ids), to = tiedLabel(read, day, top, ids);
   const a = groupClaim(read, day, bottom), b = groupClaim(read, day, top);
   const topUp = (day.cells[top]?.median ?? 0) > 0 && ahead(day, top);
   const bottomDown = (day.cells[bottom]?.median ?? 0) < 0;

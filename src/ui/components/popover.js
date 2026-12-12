@@ -23,16 +23,17 @@ export function placePopover(anchorRect, size, viewport) {
 let current = null;
 
 // A popover calls this as it opens, with the function that closes it; the one already open is closed first.
-export function claimPopover(documentRef, close, { dismiss = close } = {}) {
-  if (current?.close === close) return;
+export function claimPopover(documentRef, close, { dismiss = close, anchor = null } = {}) {
+  if (current?.close === close) { current.anchor = anchor; return; }
   if (current) {
     const previous = current;
     current = null;
     previous.release();
     try { previous.close(); } catch (_) { /* a broken closer never blocks the new popover */ }
   }
-  // Escape closes the popover before anything under it (behaviors/layers.js).
-  current = { close, release: documentRef?.addEventListener ? openLayer({ documentRef, onDismiss: dismiss, modal: false }) : () => {} };
+  // Escape closes the popover before anything under it (behaviors/layers.js); a card that moves keeps its anchor current.
+  const entry = current = { close, anchor, release: () => {} };
+  if (documentRef?.addEventListener) entry.release = openLayer({ documentRef, onDismiss: dismiss, modal: false, anchor: () => entry.anchor });
   documentRef?.body?.classList.add('aio-popover-open');
 }
 
@@ -64,3 +65,5 @@ export function watchScroll(root) {
   root.addEventListener('pointermove', (event) => { if (event.movementX || event.movementY) awaitingMove = false; }, { capture: true, passive: true });
 }
 export function hoverSuppressed(root, ms = 400) { return awaitingMove || clock(root) - lastScrollAt < ms; }
+// A closed sheet or inspector moves the page under a resting pointer; hover waits for a real move as after a navigation.
+export function awaitPointerMove() { awaitingMove = true; }

@@ -18,11 +18,11 @@ import { MODEL_DEFAULT_WEIGHTS, LEGACY_BLEND_WEIGHTS, LEGACY_BLEND_DEFINITIONS }
 import { buildPopulationRankingIdentity } from '../../src/domain/screener/model-fingerprint.js';
 import { definitionFingerprint } from '../../src/domain/shared/definition-fingerprint.js';
 import { marketOfSymbol } from '../../src/domain/market/session/session-time.js';
-import { summarizeCandidateArchive } from '../../src/domain/screener/candidate-record.js';
+import { summarizeCandidateArchive, CANDIDATE_FWD_SESSIONS } from '../../src/domain/screener/candidate-record.js';
+export { CANDIDATE_FWD_SESSIONS };
 import { FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from '../../src/domain/fundamental/period.js';
 
 export const CANDIDATE_ARCHIVE_SCHEMA = 'screener-candidate-archive.v1';
-export const CANDIDATE_FWD_SESSIONS = 21;
 export const CANDIDATE_LIST_RETENTION_DAYS = 60;
 export const CANDIDATE_MAX_ENTRIES = 400;
 const isNum = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -205,14 +205,15 @@ function rankIc(entry, seriesBySymbol, fwd) {
 
 function measure(entry, seriesBySymbol, fwd) {
   const legs = {};
-  const forwardDates = new Set();
+  // Each market's last measured forward bar: the end of that market's window (KR and US calendars differ).
+  const forwardDates = { US: new Set(), KR: new Set() };
   for (const leg of ['top', 'bottom', 'universe']) {
     const symbols = String(entry[leg] || '').split(',').filter(Boolean);
     const values = [];
     for (const symbol of symbols) {
       const market = marketOfSymbol(symbol);
       const result = forwardReturn(seriesBySymbol.get(symbol), entry.sessionDates?.[market] || entry.date, fwd);
-      if (result) { values.push(result.value); if (market === 'US') forwardDates.add(result.forwardDate); }
+      if (result) { values.push(result.value); forwardDates[market]?.add(result.forwardDate); }
     }
     legs[leg] = { mean: mean(values), measured: values.length, listed: symbols.length };
   }
@@ -223,11 +224,16 @@ function measure(entry, seriesBySymbol, fwd) {
 // entries after the retention window so the artifact stays small (the outcome remains).
 function outcomeOf(record, seriesBySymbol, fwd) {
   const { legs, forwardDates } = measure(record, seriesBySymbol, fwd);
+  // Per-market window: the ranking session (first observation) to the last forward bar measured (last observation).
+  // Non-overlap is judged per market from these (candidate-record.js independentEvidence).
+  const windows = Object.fromEntries(['US', 'KR'].map((market) => [market, forwardDates[market].size
+    ? { from: record.sessionDates?.[market] || (market === 'US' ? record.date : null), to: [...forwardDates[market]].sort().pop() } : null]).filter(([, window]) => window?.from));
   const coverage = legs.top.listed ? Math.min(legs.top.measured / legs.top.listed, legs.bottom.measured / Math.max(1, legs.bottom.listed)) : 0;
   if (coverage < 0.8 || !isNum(legs.top.mean) || !isNum(legs.bottom.mean) || !isNum(legs.universe.mean)) return null;
   return {
     fwdSessions: fwd,
-    forwardDate: [...forwardDates].sort().pop() || null,
+    forwardDate: [...forwardDates.US].sort().pop() || null,
+    windows,
     topPct: round(legs.top.mean * 100, 3),
     bottomPct: round(legs.bottom.mean * 100, 3),
     universePct: round(legs.universe.mean * 100, 3),
@@ -284,7 +290,7 @@ export function upsertCandidateEntry(archive, entry) {
 // Two limits are stated, not corrected: the return starts at the ranking session's own close (a list written after
 // that close could not be bought at it), and an entry is keyed by the US session, so across a US-only session two
 // entries carry the same Korean session and its window is in the day averages twice.
-export const CANDIDATE_ARCHIVE_POLICY = `Each completed session: the default-profile ranking the page computes, top and bottom fifth recorded before outcomes exist; outcome = equal-weight mean adjusted-close return over each stock's next ${CANDIDATE_FWD_SESSIONS} completed sessions in its own market, measured from the ranking session's own close (no execution lag), no costs. Rank IC per market from the whole ranked order. Entries are keyed by the US session date: when the Korean market adds no session between two entries, both carry the same Korean session, so day averages repeat that Korean window. Evidence counts only non-overlapping entries (each starts after the previous one's forward window ends), which removes such repeats. Symbol lists kept ${CANDIDATE_LIST_RETENTION_DAYS} days; outcomes kept.`;
+export const CANDIDATE_ARCHIVE_POLICY = `Each completed session: the default-profile ranking the page computes, top and bottom fifth recorded before outcomes exist; outcome = equal-weight mean adjusted-close return over each stock's next ${CANDIDATE_FWD_SESSIONS} completed sessions in its own market, measured from the ranking session's own close (no execution lag), no costs. Rank IC per market from the whole ranked order. Entries are keyed by the US session date: when the Korean market adds no session between two entries, both carry the same Korean session, so day averages repeat that Korean window. Evidence counts only non-overlapping entries, chosen per market from each market's own window (an entry starts on or after the previous chosen entry's last forward bar in that market), which removes such repeats; the pooled top-vs-universe figure uses entries non-overlapping in both markets. Symbol lists kept ${CANDIDATE_LIST_RETENTION_DAYS} days; outcomes kept.`;
 
 // Entries whose Korean session equals the previous entry's (the Korean leg adds no new observation).
 export function repeatedKoreanSessions(entries) {

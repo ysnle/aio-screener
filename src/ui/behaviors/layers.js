@@ -133,13 +133,22 @@ function stackFor(documentRef) {
   return stack;
 }
 
+// True while a modal layer is open that does not hold node: an explanation for node belongs to the page behind it.
+export function behindModal(documentRef, node) {
+  const modal = liveStack(stacks.get(documentRef) || []).findLast((layer) => layer.modal);
+  return !!modal && !modal.root.contains(node);
+}
+
 // Returns the function that takes the layer off the stack; onDismiss is the layer's own close and is expected to call it.
 // A popover passes modal: false; outside: true also closes it on a press outside root and trigger. onNavigate is the
 // close a screen change runs: it must not return focus to the old screen (the new screen's heading gets it).
-export function openLayer({ root, onDismiss, onNavigate = null, modal = true, inert = modal, focus = modal, outside = false, trigger = null, documentRef = root?.ownerDocument } = {}) {
+// anchor marks an explanation card (a function returning the element it explains): a modal layer that opens over it
+// closes it unless that element is inside the new layer, so one Escape never has a background card to close first.
+export function openLayer({ root, onDismiss, onNavigate = null, modal = true, inert = modal, focus = modal, outside = false, trigger = null, anchor = null, documentRef = root?.ownerDocument } = {}) {
   if (!documentRef) return () => {};
   const stack = stackFor(documentRef);
-  const layer = { root, onDismiss, onNavigate, modal: modal && Boolean(root), outside, trigger, restore: () => {} };
+  const layer = { root, onDismiss, onNavigate, modal: modal && Boolean(root), outside, trigger, anchor, restore: () => {} };
+  if (layer.modal) for (const below of liveStack(stack).slice()) if (below.anchor && !root.contains(below.anchor())) below.onDismiss?.();
   stack.push(layer);
   if (inert && root) layer.restore = inertOutside(root, documentRef);
   if (focus && root) {

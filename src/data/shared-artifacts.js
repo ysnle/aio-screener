@@ -30,7 +30,9 @@ export function sharedArtifactState(root, key) {
 export const screenerRowsState = (root) => root?.__aioScreenerLoadState || 'loading';
 
 /** Resolves to { payload, changed }. `changed` is true when a new copy replaced the old one. */
-export function refreshSharedArtifact(root, { key, url, schemas, maxAgeMs = 60 * 60 * 1000, maxBytes = 2 * 1024 * 1024, now = Date.now() } = {}) {
+// `prepare` (a descriptor's lazy reader, e.g. EVENT_BRIEFS) resolves to a function that turns the loaded payload into the
+// copy every screen reads; it loads beside the artifact, so the reader stays out of the boot set.
+export function refreshSharedArtifact(root, { key, url, schemas, maxAgeMs = 60 * 60 * 1000, maxBytes = 2 * 1024 * 1024, prepare = null, now = Date.now() } = {}) {
   if (!root) return Promise.resolve({ payload: null, changed: false });
   const entry = keyedSlot(stateOf(root), key);
   if (!sharedArtifactIsStale(root, key, { maxAgeMs, now })) return Promise.resolve({ payload: root[key], changed: false });
@@ -44,7 +46,9 @@ export function refreshSharedArtifact(root, { key, url, schemas, maxAgeMs = 60 *
       // A reload carries data.json's minute token: the origin, not the CDN's ten-minute copy.
       generation = serverGeneration(root);
       const requestUrl = root[key] ? `${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(now / 60000)}` : url;
-      return loadJsonArtifact(stableFetcher(root), requestUrl, { maxAgeMs: 0, force: true, maxBytes });
+      const loaded = loadJsonArtifact(stableFetcher(root), requestUrl, { maxAgeMs: 0, force: true, maxBytes });
+      if (typeof prepare !== 'function') return loaded;
+      return Promise.all([loaded, prepare()]).then(([payload, read]) => (payload && typeof read === 'function' ? read(payload) : payload));
     },
     // The server-generation stamp and the refusal of an older copy are this owner's rules, on top of the shared read.
     accept: (payload) => {

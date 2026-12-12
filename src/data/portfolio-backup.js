@@ -1,5 +1,5 @@
 import { legacyCashCurrency, normalizeCashBalances } from './portfolio-cash.js';
-import { normalizeJournal } from '../domain/portfolio/trade-journal.js';
+import { journalIntake, normalizeJournal } from '../domain/portfolio/trade-journal.js';
 
 /**
  * Full personal-data backup bundle (P1316/R661).
@@ -61,9 +61,12 @@ function sanitizeJournal(raw) {
     }));
 }
 
+// A list id that repeats after trimming keeps its first list (the active id names one list).
 function sanitizeWatchlists(raw) {
+  const seen = new Set();
   return (Array.isArray(raw) ? raw : [])
     .filter((l) => l && typeof l.id === 'string' && l.id.trim() && typeof l.name === 'string' && l.name.trim())
+    .filter((l) => { const id = l.id.trim().slice(0, 64); if (seen.has(id)) return false; seen.add(id); return true; })
     .slice(0, 50)
     .map((l) => ({
       ...l,
@@ -120,7 +123,8 @@ export function countBackupContents(contents = {}) {
     positions: (contents.positions || []).length,
     ledgerEntries,
     fxLegs: (contents.fxLegs || []).length,
-    cash: (contents.cashBalances || []).length || (contents.cash != null ? 1 : 0),
+    // The balances a restore writes (a parsed legacy single value is already one balance); the raw `cash` is not written.
+    cash: (contents.cashBalances || []).length,
     assumptions: Object.keys(contents.assumptions || {}).length,
     journal: (contents.journal || []).length,
     // 매매일지: trades plus one for a declared rule set (rules alone are worth keeping). A bundle without the section
@@ -162,10 +166,19 @@ export function describeImportConfirm(parsed, { held = [], mergedText = '' } = {
   const bundle = parsed?.kind === 'bundle';
   const heldCount = tickerCount(held);
   const adj = parsed?.adjustments || {};
+  const dropped = (n, text) => (n > 0 ? text.replace('#', n) : '');
   const changed = [
-    adj.positionsDropped > 0 ? `읽을 수 없는 포지션 ${adj.positionsDropped}개 제외` : '',
-    adj.positionsCostUnknown > 0 ? `매수 단가 없는 포지션 ${adj.positionsCostUnknown}개는 단가 미확인` : '',
-    adj.ledgerDropped > 0 ? `읽을 수 없는 원장 항목 ${adj.ledgerDropped}개 제외(포함 범위 선언 해제)` : '',
+    dropped(adj.positionsDropped, '읽을 수 없는 포지션 #개 제외'),
+    dropped(adj.positionsCostUnknown, '매수 단가 없는 포지션 #개는 단가 미확인'),
+    dropped(adj.ledgerDropped, '읽을 수 없는 원장 항목 #개 제외(포함 범위 선언 해제)'),
+    dropped(adj.fxLegsDropped, '읽을 수 없는 환율 #개 제외'),
+    dropped(adj.cashDropped, '읽을 수 없는 현금 #개 제외'),
+    dropped(adj.assumptionsDropped, '읽을 수 없는 가정 #개 제외'),
+    dropped(adj.journalDropped, '일지 #개 제외'),
+    dropped(adj.tradesDropped, '읽을 수 없는 매매일지 #건 제외'),
+    dropped(adj.tradeIdsRenamed, '겹치는 매매일지 번호 #건은 새 번호로'),
+    dropped(adj.watchlistsDropped, '읽을 수 없거나 겹치는 관심목록 #개 제외'),
+    dropped(adj.watchlistSymbolsDropped, '관심목록의 읽을 수 없는 종목 #개 제외'),
     mergedText || ''
   ].filter(Boolean).join(', ');
   return [
@@ -178,9 +191,11 @@ export function describeImportConfirm(parsed, { held = [], mergedText = '' } = {
 }
 
 // Remind once there is something to lose and no backup within 30 days; an unreadable time counts as never.
+// `recordCount` is every section the backup file carries (countBackupContents(...).total), not only the holdings: a
+// ledger, journal or watchlist with no holding is still lost with the browser's storage.
 export const BACKUP_REMINDER_DAYS = 30;
-export function backupReminder({ lastBackupAt, holdingCount, now = Date.now() } = {}) {
-  if (!(holdingCount > 0)) return null;
+export function backupReminder({ lastBackupAt, recordCount, now = Date.now() } = {}) {
+  if (!(recordCount > 0)) return null;
   const last = Date.parse(lastBackupAt || '');
   if (!Number.isFinite(last) || last > now) return { days: null, text: '아직 백업이 없습니다. 기록을 지우면 사라지니 \'내보내기\'로 저장해 두세요.' };
   const days = Math.floor((now - last) / 86_400_000);
@@ -272,6 +287,8 @@ function parseBackupData(data, deps) {
   const watchlists = sanitizeWatchlists(raw.watchlists);
   const activeId = typeof raw.activeWatchlistId === 'string' && watchlists.some((l) => l.id === raw.activeWatchlistId) ? raw.activeWatchlistId : null;
   const merged = importedPositions(raw.positions, deps);
+  // One intake of the trade journal: the restore writes its journal and the confirm names its dropped and renamed rows.
+  const tradeIntake = raw.trades && typeof raw.trades === 'object' ? journalIntake(raw.trades) : null;
   const contents = {
     positions: merged.positions,
     ledger: normalizeLedger(raw.ledger),
@@ -280,14 +297,44 @@ function parseBackupData(data, deps) {
     cashBalances: sanitizeCashBalances(raw),
     assumptions: sanitizeAssumptions(raw.assumptions, deps),
     journal: sanitizeJournal(raw.journal),
-    trades: raw.trades && typeof raw.trades === 'object' ? normalizeJournal(raw.trades) : null,
+    trades: tradeIntake ? tradeIntake.journal : null,
     watchlists,
     activeWatchlistId: activeId
   };
   const counts = countBackupContents(contents);
   if (counts.total === 0) return { ok: false, reason: 'empty-bundle' };
-  const rawLedgerRows = raw.ledger && typeof raw.ledger === 'object'
-    ? (Array.isArray(raw.ledger.transactions) ? raw.ledger.transactions.length : 0) + (Array.isArray(raw.ledger.valuations) ? raw.ledger.valuations.length : 0) : 0;
-  const adjustments = { ...positionAdjustments(raw.positions, merged), ledgerDropped: Math.max(0, rawLedgerRows - counts.ledgerEntries) };
-  return { ok: true, kind: 'bundle', contents, counts, adjustments, exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null };
+  return { ok: true, kind: 'bundle', contents, counts, adjustments: sectionAdjustments(raw, contents, merged, deps, tradeIntake), exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null };
+}
+
+// What each section lost on the way in, counted against the normalized snapshot the restore writes, so the confirm names
+// every section that changed rather than only positions and the ledger.
+function sectionAdjustments(raw, contents, merged, deps, tradeIntake) {
+  const len = (value) => (Array.isArray(value) ? value.length : 0);
+  const rawLedgerRows = raw.ledger && typeof raw.ledger === 'object' ? len(raw.ledger.transactions) + len(raw.ledger.valuations) : 0;
+  const ledgerRows = contents.ledger ? len(contents.ledger.transactions) + len(contents.ledger.valuations) : 0;
+  const rawCash = Array.isArray(raw.cashBalances) || (raw.cashBalances && typeof raw.cashBalances === 'object')
+    ? (Array.isArray(raw.cashBalances) ? raw.cashBalances.length : Object.keys(raw.cashBalances).length)
+    : (raw.cash == null || String(raw.cash).trim() === '' ? 0 : 1);
+  const kinds = deps.assumptionKinds || {};
+  const declared = raw.assumptions && typeof raw.assumptions === 'object'
+    ? Object.keys(kinds).filter((name) => raw.assumptions[name] != null && String(raw.assumptions[name]).trim() !== '').length : 0;
+  const rawLists = Array.isArray(raw.watchlists) ? raw.watchlists : [];
+  const keptIds = new Set(contents.watchlists.map((list) => list.id));
+  const rawSymbols = rawLists.reduce((sum, list) => {
+    const id = list && typeof list.id === 'string' && typeof list.name === 'string' && list.name.trim() ? list.id.trim().slice(0, 64) : '';
+    if (!keptIds.delete(id)) return sum; // the first list kept under each id
+    return sum + Math.min(200, len(list.tickers));
+  }, 0);
+  return {
+    ...positionAdjustments(raw.positions, merged),
+    ledgerDropped: Math.max(0, rawLedgerRows - ledgerRows),
+    fxLegsDropped: Math.max(0, len(raw.fxLegs) - contents.fxLegs.length),
+    cashDropped: Math.max(0, rawCash - len(contents.cashBalances)),
+    assumptionsDropped: Math.max(0, declared - Object.keys(contents.assumptions).length),
+    journalDropped: Math.max(0, len(raw.journal) - contents.journal.length),
+    tradesDropped: tradeIntake ? tradeIntake.dropped : 0,
+    tradeIdsRenamed: tradeIntake ? tradeIntake.duplicateIds : 0,
+    watchlistsDropped: Math.max(0, rawLists.length - contents.watchlists.length),
+    watchlistSymbolsDropped: Math.max(0, rawSymbols - contents.watchlists.reduce((sum, list) => sum + list.tickers.length, 0))
+  };
 }

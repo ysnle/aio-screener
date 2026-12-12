@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.03';
+const APP_VERSION = 'v61.04';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -8872,11 +8872,10 @@ function showPage(id, navEl) {
   if (id !== 'theme-detail' && _hashAlias[id]) {
     var _aliasedId = id;
     id = _hashAlias[id];
-    try {
-      var _aliasHash = String(location.hash || '');
-      if (!window._aioPendingRouteHash && _aliasHash.indexOf('#' + _aliasedId) === 0 && (_aliasHash.length === _aliasedId.length + 1 || _aliasHash.charAt(_aliasedId.length + 1) === '?' || _aliasHash.charAt(_aliasedId.length + 1) === '/')) { // a path form (#technical/NVDA) keeps its symbol; the router writes it as ?sym=
-        history.replaceState(Object.assign({}, history.state || {}, { page: id }), '', '#' + id + _aliasHash.slice(_aliasedId.length + 1));
-      }
+    try { // One rule for both entry ways (a pending in-app link, else the loaded address): the retired name becomes its route and the rest (#technical/NVDA, metric, timeframe, return) is kept.
+      var _aliasOf = function(a) { var at = String(a || '').indexOf('#'), h = at < 0 ? '' : String(a).slice(at); return h.indexOf('#' + _aliasedId) === 0 && /^[?/]?$/.test(h.charAt(_aliasedId.length + 1)) ? String(a).slice(0, at) + '#' + id + h.slice(_aliasedId.length + 1) : null; };
+      if (window._aioPendingRouteHash) window._aioPendingRouteHash = _aliasOf(window._aioPendingRouteHash) || window._aioPendingRouteHash;
+      else if (_aliasOf(location.hash)) history.replaceState(Object.assign({}, history.state || {}, { page: id }), '', _aliasOf(location.hash));
     } catch (_) {}
   }
   // An overlay id (#glossary) has no page — open it over the guide instead of blanking the screen.

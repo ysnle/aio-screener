@@ -114,6 +114,8 @@ export function figurePeriod(figure) {
   const label = periodIn(String(figure?.label || ''));
   // "2026 회계연도 4분기" is the quarter; "4분기 누적" is cumulative.
   if (label.length) return label.includes('cumulative') ? 'cumulative' : label.includes('quarter') ? 'quarter' : 'annual';
+  // A table cell's column header, kept by the producer (quote-scale.js quoteTable), before the row's own words.
+  if (['quarter', 'annual', 'cumulative'].includes(figure?.table?.period)) return figure.table.period;
   const quoted = periodIn(String(figure?.quote || ''));
   return quoted.length === 1 ? quoted[0] : null;
 }

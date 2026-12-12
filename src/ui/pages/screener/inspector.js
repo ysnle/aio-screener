@@ -3,7 +3,7 @@ import { signedBar, signedScale } from '../../components/signed-bar.js';
 import { overlapSentence } from '../../../domain/screener/factor-overlap.js';
 import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, readRowNumber } from '../../../data/contracts/screener.js';
-import { FACTOR_LABELS, dividendYieldText, filingBasisMismatch, filingBasisSummary } from '../../../domain/screener/row-presentation.js';
+import { FACTOR_LABELS, REASON_WINDOW, dividendYieldText, filingBasisMismatch, filingBasisSummary } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
 import { screenerRowRecord, rankBasisText, cautionText, evidenceText, weightedFactorAverage } from '../../../domain/screener/row-record.js';
 import { withTopicParticle } from '../../../domain/content/korean-particle.js';
@@ -11,12 +11,14 @@ import { screenerMarket, formatScreenerPrice } from '../../../domain/instruments
 import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
 import { modelContraryEvidence } from '../../../domain/technical/bands.js';
 import { peakEarningsNote } from '../../../domain/screener/peak-earnings.js';
+import { benchmarkFundName, benchmarkGap } from '../../../domain/screener/benchmark-gap.js';
 import { signedText, directionOf, finiteNumber as finite } from '../../../domain/shared/number.js';
 import { stampDay } from '../../../domain/shared/session-date.js';
 import { shortDate } from '../../../domain/content/date-labels.js';
 import { SCREENER_COLUMN_REGISTRY, cell, conditionMarginText, conditionMargins, currentOverlap, liveRow, range52Position, returnText, text } from './model.js';
 import { createColumnContent } from './table.js';
 import { focusOrigin, openLayer } from '../../behaviors/layers.js';
+import { awaitPointerMove } from '../../components/popover.js';
 import { requestChart } from '../../components/chart-request.js';
 // 개편 v2 (3c): author·year evidence for the factors the score weights. Only the listed studies; a factor without one
 // (추세, 추세 속도, 밸류) shows its definition and weight only.
@@ -72,6 +74,7 @@ function renderExcessBars(documentRef, row, benchmark) {
   section.hidden = !windows.length;
   host.replaceChildren();
   if (!windows.length) return;
+  const fund = benchmarkFundName(benchmark?.sym || benchmark?.symbol || 'SPY');
   // Review fix: a gap is drawn only when the row and SPY close on the same session; otherwise both dates are named.
   const md = (value) => { const day = stampDay(value); return day ? shortDate(day) : null; };
   const rowDay = md(row?.factorSessionDate);
@@ -79,7 +82,7 @@ function renderExcessBars(documentRef, row, benchmark) {
   if (!rowDay || !indexDay || rowDay !== indexDay) {
     const note = documentRef.createElement('p');
     note.className = 'sx-meta scr-excess-legend';
-    note.textContent = `종목 종가(${rowDay || '날짜 미확인'})와 S&P 500(SPY) 종가(${indexDay || '날짜 미확인'})의 기준일이 같지 않아 차이를 그리지 않습니다.`;
+    note.textContent = `종목 종가(${rowDay || '날짜 미확인'})와 ${fund} 종가(${indexDay || '날짜 미확인'})의 기준일이 같지 않아 차이를 그리지 않습니다.`;
     host.append(note);
     return;
   }
@@ -87,10 +90,12 @@ function renderExcessBars(documentRef, row, benchmark) {
   const max = signedScale(windows.flatMap((item) => [item.stock, item.index]), 1);
   const bar = (value, kind) => signedBar(documentRef, value, max, { tone: kind === 'stock' ? 'dir' : 'bench', trackClass: `scr-excess-track is-${kind}` });
   for (const item of windows) {
-    const gap = item.stock - item.index;
+    // The gap is benchmark-gap.js's: the unrounded calculation values, rounded once when printed.
+    const gap = benchmarkGap(row, benchmark, item.key)?.value;
+    if (gap == null) continue;
     const line = documentRef.createElement('div');
     line.className = 'scr-excess-row';
-    line.title = `${item.label} 종목 ${returnText(item.stock)}, S&P 500(SPY) ${returnText(item.index)}`;
+    line.title = `${item.label} 종목 ${returnText(item.stock)}, ${fund} ${returnText(item.index)}`;
     const label = documentRef.createElement('span');
     label.className = 'scr-excess-label';
     label.textContent = item.label;
@@ -108,7 +113,7 @@ function renderExcessBars(documentRef, row, benchmark) {
   // direction-coloured bar), SPY (the light bar), 차이 over the right column; the shared close is its hover.
   const key = documentRef.createElement('div');
   key.className = 'scr-excess-row scr-excess-key';
-  key.title = `종목과 S&P 500(SPY), 둘 다 ${rowDay} 종가`;
+  key.title = `종목과 ${fund}, 둘 다 ${rowDay} 종가`;
   const swatch = (kind, word) => {
     const item = documentRef.createElement('span');
     item.className = 'scr-excess-key-item';
@@ -126,6 +131,20 @@ function renderExcessBars(documentRef, row, benchmark) {
   gapHead.textContent = '차이';
   key.append(documentRef.createElement('span'), marks, gapHead);
   host.prepend(key);
+}
+
+/** The 3-month line against the benchmark fund: benchmark-gap.js's unrounded gap, rounded once, the fund named. */
+export function excessPreviewText(row, benchmark) {
+  const gap = benchmarkGap(row, benchmark, 'ret3m');
+  if (!gap) return null;
+  return `3개월 수익률(${returnText(readRowNumber(row, 'ret3m', 'display'))})은 ${directionOf(gap.value, 1) == null ? `${gap.name}와 비슷합니다` : `${gap.text}입니다`}.`;
+}
+
+/** What a factor bar adds to the section's own heading (the in-sector comparison): the window where the name alone
+ * misleads (모멘텀 is 12-1), and the market-wide comparison of a row without a sector. The definition is in the fold. */
+export function factorBasisText(key, row) {
+  if (!FACTOR_LABELS[key]) return '';
+  return [row?.sector ? null : '시장 내 비교', REASON_WINDOW[key] || null].filter(Boolean).join(', ');
 }
 
 /** Why drawer (inspector / bottom sheet), watchlist and compare tray. */
@@ -180,11 +199,6 @@ export function createInspectorController(ctx) {
          if (moveNode) moveNode.textContent = whyRet1m == null ? '' : `1개월 ${returnText(whyRet1m)}`;
          if (moveNode) moveNode.className = `scr-why-move ${({ up: 'sx-up', down: 'sx-down' })[directionOf(whyRet1m, 1)] || ''}`;
          const benchmark = rowMarket === 'US' ? (inspectState.rows || []).find((item) => item?.sym === 'SPY') || null : null;
-         const sameSession = !!benchmark && !!row.factorSessionDate && String(benchmark.factorSessionDate || '').slice(0, 10) === String(row.factorSessionDate).slice(0, 10);
-         const excessOf = (key) => {
-           const own = sameSession ? readRowNumber(row, key, 'display') : null, base = sameSession ? readRowNumber(benchmark, key, 'display') : null;
-           return own != null && base != null ? own - base : null;
-         };
           // One reader line: the state and the rank's evidence share (the record's one coverage figure — the weighted share
           // of the factors the composite used). The ledger detail (filter/ranking states, the active screen's own order)
           // stays on hover; the blended confidence and the all-fields readiness share are not quoted beside it.
@@ -212,6 +226,16 @@ export function createInspectorController(ctx) {
               contraryNode.parentElement.insertBefore(conditionNode, firstHeading);
             }
             if (conditionNode) conditionNode.textContent = `${conditionDefinition?.name ? `${conditionDefinition.name} — ` : ''}${conditionMarginText(conditionMargins(conditionDefinition, row))}`;
+            // The condition that turned over since the previous session viewed here (session-compare.js).
+            const sessionText = ctx.sessionCompare?.changeLine(row) || '';
+            let sessionNode = documentRef.getElementById('scr-why-session');
+            if (!sessionNode && sessionText && conditionNode) {
+              sessionNode = documentRef.createElement('p');
+              sessionNode.id = 'scr-why-session';
+              sessionNode.className = 'scr-why-session';
+              conditionNode.after(sessionNode);
+            }
+            if (sessionNode) { sessionNode.textContent = sessionText; sessionNode.hidden = !sessionText; }
           }
           const structureEvidence = row.setupProfile?.structureEvidence || {};
           const structureNote = structureEvidence.postEarningsBreakout === 'unavailable'
@@ -242,10 +266,9 @@ export function createInspectorController(ctx) {
          const trendWords = above50 == null || above200 == null ? null
            : above50 >= 0 && above200 >= 0 ? '50일선과 200일선 위' : above50 < 0 && above200 < 0 ? '50일선과 200일선 아래'
              : above50 >= 0 ? '50일선 위, 200일선 아래' : '50일선 아래, 200일선 위';
-         const excess3m = excessOf('ret3m');
          setText('scr-why-preview', [
            trendWords ? `종가가 ${trendWords}에 있습니다.` : null,
-           excess3m == null ? null : `3개월 수익률(${returnText(readRowNumber(row, 'ret3m', 'display'))})은 ${directionOf(excess3m, 1) == null ? 'S&P 500과 비슷합니다' : `S&P 500보다 ${Math.abs(excess3m).toFixed(1)}%p ${excess3m > 0 ? '높습니다' : '낮습니다'}`}.`,
+           excessPreviewText(row, benchmark),
            // Only what is wrong, in the record's counts: a complete row with no caution is the status line's "조건 통과"
            // already. Model checks of a row the trend gate does not hold are listed in the fold, not counted here.
            ((flags) => (flags.length ? `${flags.join(', ')}.` : null))([missing.length ? `빠진 필수값 ${missing.length}개` : null, cautionText(record) || null,
@@ -279,6 +302,9 @@ export function createInspectorController(ctx) {
              const description = FACTOR_LABELS[key]?.description ? `${FACTOR_LABELS[key].description}${equityDate ? ` (이 종목의 PBR 자본: ${equityDate} 재무상태표${row._valuationPbEquityBasis === 'common' ? ', 우선주 제외' : ''})` : ''}` : null;
              // The face is the factor's name and score; what the factor measures is a line in the fold below.
              label.textContent = FACTOR_LABELS[key]?.label || key;
+             // What the bar is compared against, and the window where the name misleads, on the face: 모멘텀 100 beside
+             // a -27% three-month return reads as the 12-1 window inside the sector. The definition stays in the fold.
+             const basis = factorBasisText(key, row);
              if (description) definitionLines.push(`${FACTOR_LABELS[key]?.label || key} — ${description}`);
              const valueNode = documentRef.createElement('b');
              valueNode.textContent = Number(value).toFixed(0);
@@ -295,7 +321,7 @@ export function createInspectorController(ctx) {
              if (share > 0 && FACTOR_EVIDENCE[key]) evidenceLines.push(`${FACTOR_LABELS[key]?.label || key}: ${FACTOR_EVIDENCE[key]}`);
              // The bar's weight on the face; its part of the weighted average is the hover (the parts summed to 61.6 beside a
              // percentile of 97 and read as the score).
-             note.textContent = share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `비중 ${Math.round(share * 100)}%`;
+             note.textContent = [share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `비중 ${Math.round(share * 100)}%`, basis].filter(Boolean).join(' · ');
              item.title = `${description || key}, 섹터 안 점수 ${Number(value).toFixed(1)}, 적용 가중치 ${weight == null ? '미수신' : Number(weight).toFixed(3)}, 가중 평균에 ${contribution == null ? '계산 불가' : contribution.toFixed(2)}`;
              item.append(head, track, note);
              // A P/E on a margin far above the company's own norm is still scored; the value bar names it (peak-earnings.js).
@@ -409,11 +435,16 @@ export function createInspectorController(ctx) {
          ctx.whyDrawerNode.scrollIntoView?.({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
          void row;
        };
+       // The close button, the scrim and Escape all land on the row of the symbol the sheet explained (rows are found by
+       // symbol: a re-sort or a re-render moves its index). A row the filters removed hands focus to the table region.
+       // The page that moves under a resting pointer opens no hover card nobody pointed at.
        ctx.closeWhyDrawer = () => {
          if (!ctx.whyDrawerNode) return;
          ctx.whyDrawerNode.hidden = true;
          ctx.syncWhyMode();
-         ctx.selectedResultRow()?.focus?.();
+         awaitPointerMove();
+         const back = ctx.selectedResultRow() || documentRef.getElementById('screener-results-table')?.closest?.('.aio-table-scroll');
+         back?.focus?.();
        };
        const onWhyKeydown = (event) => {
          // Beside the table the inspector closes on Escape only from inside it; as a sheet the layer stack owns the key.

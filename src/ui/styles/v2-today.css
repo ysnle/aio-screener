@@ -206,6 +206,10 @@
   #page-market-news .news-feed-filter-label { flex: none; }
   #page-market-news :is(.news-feed-chip, .news-feed-search input, .news-feed-sort select) { min-height: 44px; }
 }
+/* A touch tablet is wider than the phone block above; the search field and the sort select still take a finger. */
+@media (pointer: coarse) {
+  #page-market-news :is(.news-feed-search input, .news-feed-sort select) { min-height: 44px; }
+}
 #page-market-news .news-intraday-list { padding: 0 10px 8px; }
 #page-market-news #news-load-more-wrap:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 10px; }
 #page-market-news #tg-feed-market-news { padding: 0 10px 10px; }
@@ -362,6 +366,11 @@
 #page-home a.home-why__what { padding-block: calc(12px - 0.5em); color: var(--color-text-secondary); text-decoration: none; }
 @media (hover: hover) { #page-home a.home-why__what:hover { text-decoration: underline; text-underline-offset: 3px; } }
 #page-home a.home-why__what:focus-visible { text-decoration: underline; }
+/* Touch: a centred layer takes the tap area to 44px; the row keeps its height. */
+@media (pointer: coarse) {
+  #page-home a.home-why__what { position: relative; }
+  #page-home a.home-why__what::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+}
 #page-home .home-why__move { font-variant-numeric: tabular-nums; }
 #page-home .home-why__num { display: inline-flex; flex-direction: column; align-items: flex-end; margin-left: auto; text-align: right; }
 #page-home .home-why__basis { font-size: 12px; line-height: 1.3; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -1,7 +1,7 @@
 // Screener 사후 검증 view: factor weights, back-test, conditional evidence and the validation banner.
 import { SCENARIO_STATE, loadArtifact } from '../../../data/artifact-registry.js';
-import { renderScreenerValidation, readValidationState, renderValidationHero } from '../../components/screener-validation.js';
-import { BACKTEST_EXCLUDED_FACTOR_REASONS, backtestFactorCoverage, buildPopulationRankingIdentity, liveScreenerModelFingerprint } from '../../../domain/screener/model-fingerprint.js';
+import { renderScreenerValidation, readValidationState, renderValidationHero, modelIdentityText } from '../../components/screener-validation.js';
+import { BACKTEST_EXCLUDED_FACTOR_REASONS, backtestFactorCoverage, buildPopulationRankingIdentity, modelIdentityRead } from '../../../domain/screener/model-fingerprint.js';
 import { MODEL_DEFAULT_WEIGHTS } from '../../../domain/screener/factor-weights.js';
 import { withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { measuredCandidateEntries, summarizeCandidateArchive } from '../../../domain/screener/candidate-record.js';
@@ -233,7 +233,10 @@ export function renderBacktest(documentRef, metadata, root = globalThis, rows = 
   // The "same calculation" claim must be proven by the stored model fingerprint, not by
   // prose — a hand-written parity sentence drifted from the applied weights once (37.0/27.4/
   // 21.9/13.7 vs 39.0/28.0/22.0/11.0 renormalized) while both claimed one model.
-  const fingerprintMatches = backtest.modelFingerprint != null ? backtest.modelFingerprint === liveScreenerModelFingerprint(metadata?.ranking?.appliedFactorWeights) : false;
+  // Three facts (model-fingerprint.js modelIdentityRead): the price-factor submodel can match while the full live model
+  // (value and quality included) does not; the identity line says which holds.
+  const identity = modelIdentityRead({ fingerprint: backtest.modelFingerprint ?? null, liveWeights: metadata?.ranking?.appliedFactorWeights, backtest });
+  const fingerprintMatches = identity.priceSubmodel;
   const composite = finite(ic.composite);
   const net = finite(backtest.quantileSpreadNet);
   const gross = finite(backtest.quantileSpread);
@@ -250,7 +253,8 @@ export function renderBacktest(documentRef, metadata, root = globalThis, rows = 
   const coverage = backtestFactorCoverage(metadata?.ranking?.appliedFactorWeights || MODEL_DEFAULT_WEIGHTS);
   const factorNames = (list) => list.map((factor) => FACTOR_LABELS[factor]?.label || factor).join('·');
   const left = coverage.excluded.length ? ` — ${withTopicParticle(factorNames(coverage.excluded))} 넣지 않았습니다${coverage.excludedShare == null ? '' : `(지금 가중의 ${Math.round(coverage.excludedShare * 100)}%)`}` : '';
-  const parity = fingerprintMatches ? `가격 요인(${factorNames(coverage.covered)})만 지금 순위와 같은 정의·같은 상대 가중으로 과거 시점을 다시 매긴 결과입니다${left}. 순위는 시장별로 매기지만 IC·분위 수익률은 미국·한국 합산 표본(${backtest.n ?? '—'}종목)입니다`
+  const parity = identity.exactFull ? `지금 순위의 요인(${factorNames(coverage.covered)}) 전체를 같은 정의·같은 가중으로 과거 시점에 다시 매긴 결과입니다. 순위는 시장별로 매기지만 IC·분위 수익률은 미국·한국 합산 표본(${backtest.n ?? '—'}종목)입니다`
+    : fingerprintMatches ? `가격 요인(${factorNames(coverage.covered)})만 지금 순위와 같은 정의·같은 상대 가중으로 과거 시점을 다시 매긴 결과입니다${left}. 순위는 시장별로 매기지만 IC·분위 수익률은 미국·한국 합산 표본(${backtest.n ?? '—'}종목)입니다`
     : backtest.modelFingerprint == null ? '이 검증 기록은 계산 방식 기록이 생기기 전에 만들어져 지금 화면 순위와 같은 모델인지 확인할 수 없습니다 — 지금 순위의 검증으로 읽지 않습니다'
       : '저장된 검증 기록의 계산 방식이 지금 화면 순위와 다릅니다(다른 가중치 프로필이거나 이전 모델) — 이 기록은 지금 순위의 검증으로 읽지 않습니다';
   // DESIGN §3 사후 검증: one reading sentence, the IC bars and one table; how the test was run is one method fold.
@@ -271,6 +275,7 @@ export function renderBacktest(documentRef, metadata, root = globalThis, rows = 
   method.push(el('p', '앞선 횟수는 종목별 방향 적중률이 아니라 분위 수익률 차이가 양수였던 리밸런스의 비율입니다.', 'ind-method__text'));
   add('표본', `미국·한국 합산 ${backtest.n ?? '—'}종목, 리밸런스 ${rebalances ?? '—'}회, 현재 종목 구성(생존 편향), 거래비용은 가정값`);
   add('검증하지 않은 요인', excludedFactorsText(backtest));
+  add('모델 비교', modelIdentityText(identity));
   add('가중치', `${WEIGHT_REGIME_WORDS[backtest.weightRegime] || WEIGHT_REGIME_WORDS.NEUTRAL} 고정 — 국면 틸트 후보는 검증·적용되지 않음`);
   method.push(el('p', `${overlapSentence(currentOverlap(rows, metadata?.ranking))} 가중치는 바꾸지 않았습니다 — 겹침을 줄인 모델은 다른 모델이라 실제 순위 기록으로 따로 검증해야 합니다.`, 'ind-method__text'));
   panel.append(facts);
@@ -303,13 +308,18 @@ function renderCandidateRecord(panel, el, archive, populationRanking, method = n
   if (!summary.recorded) {
     box.append(el('p', '첫 기록은 다음 스크리너 갱신에서 시작됩니다. 매 거래일 기본 순위의 상위·하위 20%를 먼저 적어 두고, 21거래일 뒤 실제 수익률을 채웁니다.', 'theme-strength-basis'));
   } else if (!summary.measured) {
-    box.append(el('p', `${summary.firstDate}부터 ${summary.recorded}일 기록 중 — 아직 21거래일이 지난 기록이 없어 결과가 없습니다. 첫 결과는 첫 기록 후 21거래일(약 한 달) 뒤에 나옵니다.`, 'briefing-read-headline'));
+    // Three scopes said apart: the whole archive, earlier models' outcomes, the latest model's days and their zero outcomes.
+    // The first outcome's date comes from the market calendars (21 open sessions after the latest model's first entry).
+    const due = summary.firstOutcome;
+    const dueText = due ? ` 지금 모델의 첫 결과는 ${due.date} 종가 뒤${due.sessionsLeft == null ? '' : `, ${due.sessionsLeft}거래일 남음`}(${Object.keys(due.markets).length > 1 ? '미국·한국 거래일 중 늦은 쪽' : '거래일 기준'}).` : '';
+    box.append(el('p', `전체 ${summary.recorded}일 기록(${summary.firstDate}부터) / 이전 모델 결과 ${summary.previousModelMeasured ?? 0}건 / 지금 모델 ${summary.sameModelRecorded}일(${summary.sameModelFirstDate ?? '—'}부터) 중 결과 0.${dueText}`, 'briefing-read-headline'));
   } else {
     const spread = summary.meanSpreadPct;
     const vsAll = summary.meanTopVsUniversePct;
     const ind = summary.independent;
     if (ind) {
-      const ic = (stat) => (stat?.mean == null ? '—' : `${signedText(stat.mean, 3)}${stat.t != null ? ` (t ${stat.t.toFixed(1)})` : ''}`);
+      // Each market's IC comes from entries whose windows do not overlap in that market (its own count).
+      const ic = (stat) => (stat?.mean == null ? '—' : `${signedText(stat.mean, 3)}(겹치지 않는 ${stat.n}개${stat.t != null ? `, t ${stat.t.toFixed(1)}` : ''})`);
       const verdict = ind.decision === 'supported' ? '미국 순위가 다음 21거래일 수익률과 통계적으로 같은 방향이었습니다.'
         : ind.decision === 'not-supported' && ind.icUS?.mean < 0 && ind.icUS?.t <= -2 ? `겹치지 않는 기록 ${ind.icUS.n ?? ind.n}개로 보면 미국 순위가 이후 수익률과 오히려 반대 방향이었습니다 — 순위를 매수 후보 근거로 쓰지 마세요.`
         : ind.decision === 'not-supported' ? `겹치지 않는 기록 ${ind.icUS?.n ?? ind.n}개로 보면 미국 순위와 이후 수익률의 관계가 우연과 구분되지 않습니다 — 순위를 매수 후보 근거로 쓰지 마세요.`

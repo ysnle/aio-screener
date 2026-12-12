@@ -11,7 +11,7 @@ import { isCloseSessionDate } from '../market/session/close-series.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstMinute } from '../content/kst-stamp.js';
 import { isIsoDay, hasLeadingIsoDay } from '../shared/session-date.js';
-import { scaleEvidence, exhibitSegments, captionScaledValue } from './quote-scale.js';
+import { scaleEvidence, exhibitSegments, captionScaledValue, quoteTable } from './quote-scale.js';
 import { provisionalWaiting, PROVISIONAL_WAITING } from './brief-read.js';
 // The brief readers the session faces load on their own (brief-read.js); every existing import of them keeps working.
 export { provisionalWaiting, revenueAmount, parseUsdAmount, parseUsdPerShare, FOREIGN_ISSUER_FORM, statedReportingCurrency, consensusComparable, epsComparisonBasis, figurePeriod, CONSENSUS_PERIOD, figureScope, consensusQuantityMatches, figureWithEstimate, figureSurprise, koreanReleaseText, RELEASE_QUALIFIER_LEFT, releaseSession, latestTradeWord, reportReaction, reportMoment, weekdayBefore } from './brief-read.js';
@@ -221,7 +221,9 @@ export function verifyQuotedItems(items, sourceText, { textKeys = ['label', 'val
     const said = directionOf(body), quoted = directionOf(quote);
     if (said && quoted && said !== quoted) { dropped.push({ reason: 'direction-not-in-quote', text: body.slice(0, 120) }); continue; }
     const scaledValue = typeof item.value === 'string' ? captionScaledValue(item.value, normalizeSourceText(quote), cased) : null;
-    const settled = scaledValue ? { ...item, value: scaledValue } : item;
+    // The stored quote is one table row; the period of the value's column and the caption's currency go with it.
+    const table = typeof item.value === 'string' ? quoteTable(item.value, normalizeSourceText(quote), cased) : null;
+    const settled = scaledValue || table ? { ...item, ...(scaledValue ? { value: scaledValue } : {}), ...(table ? { table } : {}) } : item;
     kept.push(evidence.derived.length ? { ...settled, computed: evidence.derived } : settled);
   }
   return { kept, dropped };
