@@ -123,10 +123,12 @@ export function headElementsMissing(firstScreen, head) {
 }
 
 // A measure may not rise above its baseline. Layout-derived measures get a small tolerance (fonts and late images move a
-// few pixels between runs); counts are exact.
+// few pixels between runs); counts are exact. The above-fold measures allow one row: the fold cuts a table row on one
+// machine's font metrics and not on another's (a Windows-measured baseline read 47 characters and 7 numbers fewer above
+// the fold than the Linux runner on 테마 › 한국, a single table row).
 export const RATCHET = Object.freeze({
-  blocks: 0, screens: 0.3, charsAbove: (b) => Math.max(40, b * 0.03), charsTotal: (b) => Math.max(40, b * 0.03),
-  numbersAbove: (b) => Math.max(3, b * 0.03), numbersTotal: (b) => Math.max(3, b * 0.03), longSentences: 0, headlineNumbers: 0,
+  blocks: 0, screens: 0.3, charsAbove: (b) => Math.max(60, b * 0.07), charsTotal: (b) => Math.max(40, b * 0.03),
+  numbersAbove: (b) => Math.max(8, b * 0.07), numbersTotal: (b) => Math.max(3, b * 0.03), longSentences: 0, headlineNumbers: 0,
   navLayers: 0, hScrollBlocks: 0, badFolds: 0, deadBlocks: 0, emptyNoAction: 0, nameHits: 0
 });
 
