@@ -5,6 +5,13 @@
 // src/app/compatibility-globals.js installs this before DOMContentLoaded.
 import { readHistoryRows } from '../domain/market/indices/history-rows.js';
 
+// The screens that show the browser news run as it lands. Elsewhere the first run waits NEWS_RUN_LATER_MS more after the
+// 8 s phase, past the boot window (scripts/ci-boot-interaction-check.mjs: 오늘's render, a route switch, then 6.5 s).
+export const NEWS_READER_PAGES = Object.freeze(['market-news', 'briefing']);
+export const NEWS_RUN_LATER_MS = 12000;
+export function firstNewsRunDelayMs(pageId) { return NEWS_READER_PAGES.includes(pageId) ? 0 : NEWS_RUN_LATER_MS; }
+function activePageId(window) { return String(window.document?.querySelector?.('.page.active')?.id || '').replace(/^page-/, ''); }
+
 export function installBootSequence(window = globalThis) {
   // js/aio-data.js _aioLoadHistory expands history.json through the one reader.
   window.__aioReadHistoryRows = readHistoryRows;
@@ -57,10 +64,16 @@ export function installBootSequence(window = globalThis) {
     // Fear & Greed, FRED, HY OAS, the VIX history and breadth come from data.json, history.json and the screener
     // artifact above, not from the browser.
 
-    // Phase 5: News & Content (8-20s)
-    setTimeout(async () => {
+    // Phase 5: the first background news run. With stale server news it loads the news-selection chunk (~120 KB), so on
+    // a screen that does not list the browser run (firstNewsRunDelayMs) it waits for an idle slot well after boot.
+    const runNews = async () => {
       try { if (typeof fetchAllNews === 'function') await fetchAllNews(false); if(typeof _reportApiOk==='function') _reportApiOk('rss-news','뉴스 로딩 성공'); if(typeof window._markFetch==='function') window._markFetch('news'); }
       catch(e) { showDataError('뉴스', '뉴스 피드 수신 실패', 'warn'); if(typeof _reportApiError==='function') _reportApiError('rss-news','뉴스 실패'); }
+    };
+    setTimeout(() => {
+      const wait = firstNewsRunDelayMs(activePageId(window));
+      if (!wait) { runNews(); return; }
+      setTimeout(() => { if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => runNews(), { timeout: 5000 }); else runNews(); }, wait);
     }, 8000);
 
     // Phase 7: Start recurring scheduler

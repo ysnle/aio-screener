@@ -45,22 +45,28 @@ function renderPresetLesson(documentRef, root, editor, screenId, screenName) {
   block.open = open;
 }
 
-// The 순위 view's head sentence, above the condition chips: the applied screen's principle and today's market against it.
+// The applied screen's method and today's market against it: the first card of the 순위 계산 기준 fold, which
+// already holds the ranking's method. The view's head sentence is the pass count (table.js renderResultCount), so the
+// first rows sit higher and the method is one tap away instead of the title slot.
 function renderHeadLine(documentRef, root, lesson, screenName) {
-  const host = documentRef.getElementById('scr-conditions');
-  if (!host) return;
-  let line = documentRef.getElementById('scr-head-line');
+  const fold = documentRef.querySelector?.('#page-screener .scr-reading-fold .sx-disclosure__body');
+  let card = documentRef.getElementById('scr-method-card');
   const text = presetHeadLine(lesson, readMarketRegime(root), screenName);
-  if (!text) { if (line) line.hidden = true; return; }
-  if (!line) {
-    line = documentRef.createElement('p');
-    line.id = 'scr-head-line';
-    line.className = 'scr-head-line';
-    line.dataset.headline = '';
-    host.prepend(line);
+  if (!text || !fold) { if (card) card.hidden = true; return; }
+  if (!card) {
+    card = documentRef.createElement('div');
+    card.id = 'scr-method-card';
+    card.className = 'sx-disclosure__card';
+    const label = documentRef.createElement('span');
+    label.className = 'sx-disclosure__label';
+    const body = documentRef.createElement('p');
+    body.className = 'sx-disclosure__text';
+    card.append(label, body);
+    fold.prepend(card);
   }
-  line.hidden = false;
-  line.textContent = text;
+  card.hidden = false;
+  card.firstElementChild.textContent = screenName || '이 순위';
+  card.lastElementChild.textContent = text;
 }
 
 // LC-64: the builder chips show only the conditions that enter the run definition (rank, RSI, 3-month return). RSI is

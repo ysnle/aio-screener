@@ -34,6 +34,8 @@ export function installHomeStatusSurface(window = globalThis, document = globalT
     if (line && !line.by) {
       var hist = window._aioHistory;
       var shownClose = Array.isArray(hist) && hist.length ? String(hist[hist.length - 1].date || '') : '';
+      // Before the closes load this cannot be decided; shown and then withdrawn, it threw 오늘's blocks up 47px.
+      if (!shownClose) return;
       var read = new Date(line.day + 'T12:00:00Z');
       do read.setUTCDate(read.getUTCDate() - 1); while (read.getUTCDay() === 0 || read.getUTCDay() === 6);
       if (shownClose && read.toISOString().slice(0, 10) < shownClose) line = null;

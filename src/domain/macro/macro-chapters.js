@@ -13,7 +13,8 @@ import { rateDifferential } from './rates-fx.js';
 import { RULES } from '../rules/thresholds.js';
 import { oilCheckOf } from '../briefing/market-read.js';
 import { oasDelta20Bp } from '../market/credit/credit-read.js';
-import { creditJudgement, creditFlip, creditContagion } from '../briefing/credit-reading.js';
+import { creditJudgement, creditFlip, creditContagion, creditReading } from '../briefing/credit-reading.js';
+import { spreadBp, spreadMoveBp } from '../market/credit/credit-units.js';
 import { coreInflationRead, monthChangeAt, monthIndex, monthOverMonth, policyLean, yoySeries } from './macro-read.js';
 import { changeOverDays, MACRO_SIGNAL_RULES } from './macro-signals.js';
 import { NET_LIQUIDITY_FLAT_BN, netLiquiditySeries } from './liquidity-growth.js';
@@ -420,12 +421,16 @@ function credit(macroHistory) {
     id: 'credit', title: `${AXIS_LABELS.credit} — 위기 신호 점검`, question: '주가 조정이 신용 위기로 번질 위험', state,
     verdicts: reach ? [{ id: 'credit-reach', name: '등급별 번짐', label: reach.label, tone: reach.state === 'quiet' ? 'good' : reach.state === 'selective' ? 'neutral' : 'warn' }] : [],
     viz: { caption: '국채 대비 추가 금리 20거래일 변화 (bp)', unit: 'bp', points: [ig ? { x: '투자등급', value: ig.bp } : null, { x: '하이일드', value: hy.bp }, bb20 ? { x: 'BB', value: bb20.value } : null, b20 ? { x: 'B', value: b20.value } : null, ccc ? { x: 'CCC', value: ccc.bp, hot: true } : null].filter(Boolean) },
-    // The spread is a gap (%p); the 하이일드 금리 (the yield) is the 금리(수익률) rows' number.
-    now: `하이일드 국채 대비 추가 금리 ${hy.from.toFixed(2)} → ${hy.to.toFixed(2)}%p (${bp(hy.bp)})${ccc ? ` · CCC ${bp(ccc.bp)}` : ''}`,
+    // Owner text counts the spread in bp (credit-units.js); the face prints it through faceCreditTerms in %p. The
+    // 하이일드 금리 (the yield) is the 금리(수익률) rows' number, a different figure.
+    now: `하이일드 국채 대비 추가 금리 ${spreadBp(hy.from * 100)} → ${spreadBp(hy.to * 100)} (${spreadMoveBp(hy.bp)})${ccc ? ` · CCC ${spreadMoveBp(ccc.bp)}` : ''}`,
     // A daily market series has no release to wait for: the next check is the condition that would move the judgement
     // (the axis's own lines, RULES.credit), never a cadence word.
     next: state === 'unknown' ? null : state === 'burden' ? '하이일드 추가 금리가 다시 좁혀져 부담을 푸는 조건을 채우는지'
-      : `하이일드 추가 금리가 ${RULES.credit.stressAtBp / 100}%p를 넘거나 5거래일 사이 ${(RULES.credit.widen5dBp / 100).toFixed(2)}%p 넘게 벌어지는지`,
+      : `하이일드 추가 금리가 ${spreadBp(RULES.credit.stressAtBp)}를 넘거나 5거래일 사이 ${spreadMoveBp(RULES.credit.widen5dBp)} 넘게 벌어지는지`,
+    // Why the verdict is what it is, from the typed judgement (a level at the top of its own record that is still 중립
+    // says so): the same sentence 시장 이야기 prints (credit-reading.js creditReading).
+    reading: judgement ? creditReading(judgement, { reach }) : null,
     flip,
     ranges: creditRanges(macroHistory),
     // The automated 금리(수익률) rows (ICE BofA effective yields from the macro-history producer), printed above the

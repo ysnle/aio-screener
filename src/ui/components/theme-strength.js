@@ -201,8 +201,8 @@ export function rankHead(model) {
   const first = `${fitsHead(topSaid) ? topSaid : `${window} 1위는 ${names(top.slice(0, 1))}입니다.`} 하위는 ${names(ranked.slice(-2).reverse())}입니다.`;
   // The second sentence carries no figure: the window is the head's one number (the list below has the counts).
   const why = upCount >= 3 && downCount >= 3 && upTheme !== downTheme
-    ? `상위에 ${upTheme} 묶음이 많아 돈이 그쪽으로 몰렸고, 하위에는 ${downTheme} 묶음이 많습니다.`
-    : upCount >= 3 ? `상위에 ${upTheme} 묶음이 많아 돈이 그쪽으로 몰렸습니다.`
+    ? `상위에 ${upTheme} 묶음이 많고, 하위에는 ${downTheme} 묶음이 많습니다.`
+    : upCount >= 3 ? `상위에 ${upTheme} 묶음이 많습니다.`
       : top.slice(0, 3).every((group) => group.listed <= RULES.faces.smallBasketMax) ? '상위 셋은 종목이 적은 작은 묶음이라 한두 종목의 소식에 순위가 크게 흔들립니다.'
         : downCount >= 3 ? `하위에는 ${downTheme} 묶음이 많습니다.` : '';
   return [first, why].filter(Boolean).join(' ');

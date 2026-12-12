@@ -2,6 +2,7 @@
 // where money went in, where it came out, and, when equity and cash/bond funds move opposite ways, which way that leans.
 // The rows (domain/research/reference.js) stay the evidence; this is their so-what, never part of the 심리 verdict.
 import { shortDate } from '../../content/date-labels.js';
+import { APP_READING } from '../../content/value-bands.js';
 
 const valueOf = (row) => row?.value?.claims?.[0]?.figures?.[0]?.value;
 // "글로벌 주식형 펀드 주간 자금" → "글로벌 주식형", "글로벌 머니마켓펀드 주간 자금" → "글로벌 머니마켓".
@@ -25,7 +26,9 @@ export function fundFlowRead(rows) {
   // "주식으로 옮겨 가는 쪽입니다" after two sell-offs the figures never saw.
   const stale = signed.some((row) => row.stale);
   // The direction sentence reads the flows as now, so a stale week leaves it out and says the later weeks are missing.
-  const lean = stale ? '' : equityIn && safeOut && !safeIn ? ' 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.' : equityOut && safeIn && !safeOut ? ' 주식에서 현금성·채권으로 물러나는 쪽입니다.' : '';
+  // It is the app's reading of the rows (one fund's money in, another's out is not money moving between them), so it
+  // carries the app-reading label (review A-05); the rows above it are the reported facts.
+  const lean = stale ? '' : equityIn && safeOut && !safeIn ? ` ${APP_READING}: 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.` : equityOut && safeIn && !safeOut ? ` ${APP_READING}: 주식에서 현금성·채권으로 물러나는 쪽입니다.` : '';
   const later = stale ? ' 이후 주간 자료는 아직 없습니다.' : '';
   return `${asOf ? `${shortDate(asOf)}까지 한 주, ` : ''}${sides[0]}, ${sides[1]}${out.length ? (stale ? '이었습니다.' : '입니다.') : '.'}${lean}${later}`;
 }

@@ -13,6 +13,7 @@ import { leadReleaseReading, releaseInputsOf, RATE_DAY_MOVE_BP } from '../../dom
 import { policyLean, policyPricing } from '../../domain/macro/macro-read.js';
 import { signedText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
+import { CROSSROAD_NAME } from '../../domain/content/display-names.js';
 
 // What each condition's state means, one clause with no figure (macro-crossroads.js rateHub ids; oil is the chain's).
 const PATH_PLAIN = Object.freeze({
@@ -70,8 +71,9 @@ export function ratesReleaseLine(recent, pricing = null) {
 }
 
 /**
- * "다음 확인: 12/4(금) 22:30 KST 고용보고서 — 고용이 식으면 …": the earliest first release among the conditions for lower
- * rates that are not moving yet, with what result would start it. None pending → ''.
+ * "다음 갈림길: 12/4(금) 22:30 KST 고용보고서 — 고용이 식으면 …": the earliest first release among the conditions for lower
+ * rates that are not moving yet, with what result would start it — this view's crossroads (display-names.js
+ * CROSSROAD_NAME), not the day's one 다음 확인. None pending → ''.
  */
 export function ratesWatchLine(paths = []) {
   const md = (text) => { const m = String(text).match(/(\d{1,2})\/(\d{1,2})/); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
@@ -80,18 +82,23 @@ export function ratesWatchLine(paths = []) {
   const top = rows[0];
   if (!top) return '';
   const turn = PATH_TURN[top.path.id];
-  return `다음 확인: ${top.first}${turn ? ` — ${turn.replace('이 조건이', '금리가 내려갈 조건이')}` : ''}`;
+  return `${CROSSROAD_NAME}: ${top.first}${turn ? ` — ${turn.replace('이 조건이', '금리가 내려갈 조건이')}` : ''}`;
 }
 
 export function renderRateHub({ documentRef: doc, root }) {
   const curve = doc?.querySelector?.('#page-fxbond .mk-curve-card');
   if (!curve) return null;
+  // index.html holds the host under the curve card (its height reserved while empty, v2-market.css), so the block does not
+  // push the painted page down when it mounts; a page without it gets one made here.
   let hub = doc.getElementById('rates-hub');
   if (!hub) {
     hub = el(doc, 'section', null, 'briefing-block rates-block rates-hub');
     hub.id = 'rates-hub';
     hub.setAttribute('aria-labelledby', 'rates-hub-title');
     curve.insertAdjacentElement('afterend', hub);
+  }
+  if (!hub.__aioHubWired) {
+    hub.__aioHubWired = true;
     const again = coalescedRepaint(hub, 'rates-hub', () => renderRateHub({ documentRef: doc, root })); // asked once per hub; kept on the shared primitive
     refreshSharedArtifact(root, TREASURY_AUCTIONS).then(({ changed }) => { if (changed) again(); }).catch(() => {});
   }

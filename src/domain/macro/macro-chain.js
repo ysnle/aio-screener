@@ -7,13 +7,12 @@
 // buildMacroRead and the same shared pieces (the 시장 상태 axes, ratesEvidence, policyPricing, creditObservation), so the
 // chain and the factor rows never disagree. It loads with the 매크로 and 금리와 환율 route (macro-board), not at boot.
 import { lagWindow } from '../market/session/lag-span.js';
-import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record, hyWindowName } from '../market/credit/credit-read.js';
+import { creditCause, creditDispersion, creditNeutralCause, creditReleaseText, creditState, hyWidening20Record, hyWindowName, oasLevelRecord, oasLevelRows } from '../market/credit/credit-read.js';
 import { dollarRiseBurden } from '../briefing/market-read.js';
 import { RULES } from '../rules/thresholds.js';
 import { brentWtiCheck } from './liquidity-growth.js';
 import { oilDivergence, OIL_PATH_WORDS } from './macro-signals.js';
 import { readNumber as finite, quantileSorted } from '../shared/number.js';
-import { percentileOf } from '../shared/percentile.js';
 import { withTopicParticle } from '../content/korean-particle.js';
 import { STATE_LABELS } from '../shared/market-vocabulary.js';
 import { closeChanges, creditObservation, monthDay, policyPricing, ratesEvidence, signed } from './macro-read.js';
@@ -224,15 +223,15 @@ function chainLead(nodes, { oilTurn, wti5, wti20 }) {
 // starts with the others' (within a month).
 const TIERS = Object.freeze([['igOas', '투자등급'], ['hyOas', '하이일드'], ['bbOas', 'BB'], ['bOas', 'B'], ['cccOas', 'CCC']]);
 const SAME_RECORD_DAYS = 31;
+// The level's place in its record is credit-read.js oasLevelRecord, the one the credit reading prints ("기록 상단(상위 5%)"),
+// so the picture and the sentence never rank the same level twice; the band edges are this picture's own.
 function spreadRange(macroHistory, id, label) {
-  const rows = (macroHistory?.series?.[id]?.observations || []).filter(([day, value]) => day && finite(value) !== null).map(([day, value]) => ({ date: day, value: Number(value) }));
-  if (rows.length < 120) return null;
-  const sorted = rows.map((row) => row.value).sort((a, b) => a - b);
+  const rows = oasLevelRows(macroHistory, id);
+  const record = oasLevelRecord(macroHistory, id, null, rows);
+  if (!record) return null;
+  const sorted = rows.map(([, value]) => value).sort((a, b) => a - b);
   const at = (q) => quantileSorted(sorted, q); // the shared R7 quantile
-  const now = rows.at(-1).value;
-  // The shared percentile: today is left out of its own record and ties count half, so a flat stretch reads 50%.
-  const pct = Math.round(percentileOf(sorted, now));
-  return { id, label, now, p10: at(0.1), p50: at(0.5), p90: at(0.9), min: sorted[0], max: sorted.at(-1), pct, from: rows[0].date, to: rows.at(-1).date, n: rows.length };
+  return { id, label, now: rows.at(-1)[1], p10: at(0.1), p50: at(0.5), p90: at(0.9), min: sorted[0], max: sorted.at(-1), pct: record.pct, from: record.since, to: record.date, n: record.n };
 }
 export function creditRanges(macroHistory) {
   const all = TIERS.map(([id, label]) => spreadRange(macroHistory, id, label)).filter(Boolean);

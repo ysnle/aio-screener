@@ -14,10 +14,23 @@ function defaultPage(route) {
   };
 }
 
+// First-paint holds (the CSS min-heights scaled by --held, each released by its renderer when its data lands) are
+// released for the whole screen by one rule when that data never lands: at once when the screen's module fails, and
+// HOLD_CAP_MS after it mounts otherwise (a failed or absent artifact), so a block with nothing to show leaves no gap.
+// Once released a screen stays released: a revisit repaints from data already in hand.
+const HOLD_CAP_MS = 8000;
+function releaseHolds(page, state) {
+  if (page.dataset.aioHolds === 'off' || state === 'loading') return;
+  if (state === 'failed') { page.dataset.aioHolds = 'off'; return; }
+  if (page.__aioHoldTimer) return;
+  page.__aioHoldTimer = setTimeout(() => { page.__aioHoldTimer = null; page.dataset.aioHolds = 'off'; }, HOLD_CAP_MS);
+}
+
 function setLazyModuleState({ documentRef, route, state, errorMessage, staleBuild = false } = {}) {
   const page = documentRef?.getElementById?.(`page-${route}`);
   if (!page) return;
   page.dataset.aioRouteModuleState = state;
+  releaseHolds(page, state);
   const marker = page.querySelector?.('[data-aio-route-module-error]');
   if (state !== 'failed') {
     marker?.remove?.();

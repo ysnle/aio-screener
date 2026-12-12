@@ -9,10 +9,7 @@ export default {
   title: '기술적 분석 (검색 · 시장 지수 · 대표 종목 · 분석 자리)',
   steps: [
     ['nav 기술적 분석', (p) => openFromNav(p, '기술적 분석', 'page-charts')],
-    ['종가 기준 줄', async (p) => {
-      await p.waitForFunction(() => /종가 · 일봉/.test(document.querySelector('#charts-basis')?.innerText || ''), null, { timeout: 25000 });
-      return expectText(p, '#charts-basis', { pattern: /종가 · 일봉/ });
-    }],
+    ['시장 지수의 기준일과 판정', (p) => expectText(p, '#charts-conclusion', { pattern: /\d+\/\d+.*(?:종가|마감)/ })],
     ['시장 지수 카드 4개 이상 + 판정 + 차트', async (p) => ({
       ...(await expectCount(p, '#charts-index-grid [data-index]', 4)),
       ...(await expectCount(p, '#charts-index-grid [data-index] .charts-trend', 4)),

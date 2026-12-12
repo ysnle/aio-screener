@@ -12,9 +12,19 @@ export default {
     // The basis subtitle is empty once the closes are read (the top bar carries the date); it only holds the wait text.
     ['국면 판정 확정 (판정 대기 아님)', (p) => expectText(p, '#regime-overall')],
     // v60.31 (안 A): the hero sentence and its 판정 근거 fold left; the reason is each row's two lines (판정 사유, flip).
-    ['충돌 조합', (p) => expectCount(p, '#regime-conflicts li', 1)],
-    ['미국 6개 축 행(접힘 없음, 풀이 2줄)', async (p) => {
-      const out = { ...(await expectCount(p, '#regime-board .ind-row', 6)), ...(await expectCount(p, '#regime-board .ind-row__line.is-flip', 6)) };
+    ['충돌 조합과 근거', async (p) => {
+      await p.waitForSelector('#regime-watch li');
+      const result = await p.evaluate(() => {
+        const line = document.querySelector('#regime-conflicts');
+        const raw = document.querySelector('#regime-conflicts-raw');
+        if (!line || !raw || (line.hidden && !raw.hidden)) throw Error('Missing conflict state');
+        return { line: line.innerText, hidden: line.hidden };
+      });
+      if (!result.hidden && !/엇갈리는 곳: .+/.test(result.line)) throw Error('Missing conflict reading');
+      return result;
+    }],
+    ['미국 6개 축과 상태, 전환 거리', async (p) => {
+      const out = { ...(await expectCount(p, '#regime-board .ind-row', 6)), ...(await expectCount(p, '#regime-board .ind-row__state', 6)), ...(await expectCount(p, '#regime-board .ind-row__dist', 1)) };
       const folded = await p.$$eval('#regime-board details, #regime-board-watch details', (n) => n.length);
       if (folded) throw new Error(`${folded} <details> inside the indicator rows (v60.31: rows are never folded)`);
       return { ...out, rowFolds: folded };
@@ -45,7 +55,7 @@ export default {
     ['탭 투자 심리', (p) => tabTo(p, '투자 심리', 'page-sentiment')],
     ['투자 심리 판정 · 상태어 집계 · 지표 행', async (p) => {
       const out = {
-        ...(await expectText(p, '#sentiment-basis')),
+        ...(await expectCount(p, '#sentiment-card-grid .ind-row__state', 4)),
         ...(await expectText(p, '#sentiment-state')),
         ...(await expectText(p, '#sentiment-synthesis', { min: 10 })),
         ...(await expectCount(p, '#sentiment-card-grid > .ind-row', 4)),

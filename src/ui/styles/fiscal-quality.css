@@ -20,7 +20,7 @@
 .page .fiscal-quality-chart .fiscal-year { font-size: 12px; white-space: nowrap; margin: 4px 0 0; }
 .page .fiscal-quality-chart .fiscal-value, .page .fiscal-quality-chart .fiscal-margin { font-size: 12px; line-height: 1.45; }
 .page .fiscal-quality-chart .fiscal-legend { flex-wrap: wrap; line-height: 1.6; }
-.page .fiscal-legend .is-pct::before { content: "%"; width: auto; height: auto; background: none; border-radius: 0; font-weight: 600; color: var(--color-text-primary); margin-right: 3px; }
+.page .fiscal-legend .is-pct::before { content: "%"; content: "%" / ""; width: auto; height: auto; background: none; border-radius: 0; font-weight: 600; color: var(--color-text-primary); margin-right: 3px; }
 .page .fiscal-quality-chart .fiscal-value.is-loss, .page .fiscal-amount-table .is-loss { color: var(--color-data-down); }
 .page .fiscal-table-scroll { margin: 12px 0 6px; border: 0.5px solid var(--color-border); border-radius: var(--radius-inner); }
 .page .fiscal-amount-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }

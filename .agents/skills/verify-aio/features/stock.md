@@ -1,6 +1,6 @@
 # 종목
 
-종목 is one company viewed three ways: 개요, 쟁점과 전망 and 재무 공시 (owner 2026-11-21: the first two are views of `page-ticker`, `data-view=overview|outlook`, shown as hub tabs; the page's own `.page-views` row is hidden). The user searches by ticker, 6-digit KR code or Korean name, and the same company stays selected across the tabs: on 재무 공시 the hub bar names it (plus `다른 종목` and where they came from); on 개요 the hub bar keeps only the way back, and the route `#ticker?sym=<SYM>` plus the hero name it (v59.55). The company's chart is read on 기술적 분석: the hub bar's `기술적 분석에서 보기` opens it there (owner 2026-11-19, the 차트 tab is retired).
+종목 follows one company across 개요, 쟁점과 전망, 사업 and 재무 공시. The user searches by ticker, 6-digit KR code or Korean name, and the same company stays selected across the tabs: on 재무 공시 the hub bar names it (plus `다른 종목` and where they came from); on 개요 the page provides the return control, and the route `#ticker?sym=<SYM>` plus the hero name it (v59.55). The company's chart is read on 기술적 분석: the hub bar's `기술적 분석에서 보기` opens it there (owner 2026-11-19, the 차트 tab is retired).
 
 ## Sub-features
 
@@ -24,9 +24,10 @@ Preconditions:
 
 - Doctor OK.
 
-- **Open.** Click sidebar `종목`. `page-ticker`; tabs exactly `개요,쟁점과 전망,재무 공시`.
+- **Open.** Click sidebar `종목`. `page-ticker`; tabs exactly `개요,쟁점과 전망,사업,재무 공시`.
 - **Search.** Click `#ticker-search-open`, fill `NVDA` in `#aio-command-input`, Enter. Subject `NVDA`; price is a number or `—`; when `—`, `#ticker-summary-price-basis` is non-empty.
-- **Issues.** Tab `쟁점과 전망` → still `page-ticker`, address `view=outlook`, `#ticker-outlook` shows 핵심 쟁점, `#ticker-company` hidden, hero unchanged. Tab `개요` returns; its last line links to 쟁점과 전망.
+- **Issues.** Tab `쟁점과 전망` → still `page-ticker`, address `view=outlook`, `#ticker-outlook` shows 쟁점 and its evidence table, `#ticker-company` hidden, hero unchanged. Tab `개요` returns; its last line links to 쟁점과 전망.
+- **Chart return.** From the NVDA chart, open the stock overview and use its named return to 기술적 분석.
 - **Filings.** Tab `재무 공시` → `page-fundamental`; subject stays `NVDA` (failure if lost). Tab `개요` returns to the same hero.
 - **Chart follows the company.** Click `기술적 분석에서 보기`: `page-charts`, `#stock-chart-title` starts with `NVDA` (failure if it stayed on SPY or the previous company). Sidebar `종목` returns.
 - **Korean name.** Same box, fill `삼성전자`, Enter. Subject `005930.KS`; hero name contains `삼성전자`.

@@ -8,6 +8,8 @@ import { latchedState } from '../../shared/latch.js';
 import { signedText } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { lagWindow, lagWindowLabel } from '../session/lag-span.js';
+import { percentileOf } from '../../shared/percentile.js';
+import { spreadBp, spreadMoveBp } from './credit-units.js';
 
 // T05 (expert review 2026-10-13): the credit axis read only the level and the 5-day change, so +44bp in 20 sessions to the
 // top of the one-year range still read '양호·안정'. The 20-session change comes from the published daily HY OAS series.
@@ -91,6 +93,22 @@ export function hyWidening20Record(macroHistory, through = null) {
   return { value: last.value, date: last.date, enterBp, pct: rank.pct, n: rank.n, highest: rank.highest, stress: latch.on, since: latch.since };
 }
 
+// Where a spread level sits in its own kept record (every observation, about three years), the
+// percentile 매크로's range picture draws (macro-chain.js spreadRange computes the same number for every tier). The HY
+// level stood at the 95th percentile while the verdict read 중립 with no sentence saying why — the verdict's lines are
+// fixed (RULES.credit), the record is not; the reading (credit-reading.js) now says both. null under 120 observations.
+/** The kept observations of a spread tier ([day, value in %] each, oldest first) on or before `through`. */
+export function oasLevelRows(macroHistory, id = 'hyOas', through = null) {
+  return (macroHistory?.series?.[id]?.observations || [])
+    .map((row) => [String(Array.isArray(row) ? row[0] : row?.date || '').slice(0, 10), finite(Array.isArray(row) ? row[1] : row?.value)])
+    .filter(([day, value]) => value != null && isIsoDay(day) && (!through || day <= through));
+}
+export function oasLevelRecord(macroHistory, id = 'hyOas', through = null, rows = oasLevelRows(macroHistory, id, through)) {
+  if (rows.length < 120) return null;
+  const now = rows.at(-1)[1];
+  return { bp: now * 100, pct: Math.round(percentileOf(rows.map(([, value]) => value), now)), since: rows[0][0], date: rows.at(-1)[0], n: rows.length };
+}
+
 // the slower credit split — HY over 60 sessions against CCC and investment grade over the same span. Returned
 // only when HY widened RULES.credit.widen60dBp or more, or CCC widened faster than HY by RULES.credit.cccGap60dBp.
 export function creditDispersion(macroHistory, through = null) {
@@ -104,10 +122,11 @@ export function creditDispersion(macroHistory, through = null) {
   if (!hy) return null;
   const lowerRated = ccc != null && ccc.bp - hy.bp >= C.cccGap60dBp;
   if (hy.bp < C.widen60dBp && !lowerRated) return null;
-  const sign = (v) => signedText(v, 0, 'bp');
-  const parts = [`하이일드 ${sign(hy.bp)}(${Math.round(hy.then)}→${Math.round(hy.now)}bp)`];
-  if (ccc) parts.push(`CCC ${sign(ccc.bp)}`);
-  if (ig) parts.push(`투자등급 ${sign(ig.bp)}(${Math.round(ig.now)}bp)`);
+  // Both ends carry the unit (credit-units.js), so a face's faceUnits turns "376bp → 365bp" into "3.76%p → 3.65%p"; the
+  // bare "376→365bp" became "376→3.65%p".
+  const parts = [`하이일드 ${spreadMoveBp(hy.bp)}(${spreadBp(hy.then)} → ${spreadBp(hy.now)})`];
+  if (ccc) parts.push(`CCC ${spreadMoveBp(ccc.bp)}`);
+  if (ig) parts.push(`투자등급 ${spreadMoveBp(ig.bp)}(${spreadBp(ig.now)})`);
   const igCalm = ig != null && ig.bp < C.widen20dBp;
   return { sessions: n, from: hy.from, hyBp: hy.bp, cccBp: ccc?.bp ?? null, igBp: ig?.bp ?? null, igCalm, lowerRated, row: parts.join(' / ') };
 }
@@ -126,6 +145,36 @@ export function creditState({ hyBp = null, hy5 = null, hy20 = null, hy20Stress =
   const widening20 = hy20 != null && hy20 >= RULES.credit.widen20dBp;
   if (hyBp < RULES.credit.tightBelowBp && hy5 != null && hy5 <= RULES.credit.calm5dBp && !widening20 /* a 5-day change of 0 sits inside the noise (IQR -6~+6bp) */ && !lowerRated) return 'favorable';
   return 'neutral';
+}
+
+// The basis of a credit verdict (credit-reading.js CREDIT_BASIS_WORDS names each): the one input that decided it.
+export function creditBasis(j) {
+  const C = RULES.credit;
+  if (!j || j.state === 'unknown' || !Number.isFinite(j.hyBp)) return 'unknown';
+  if (j.state === 'burden') {
+    if (j.cause?.level) return 'level';
+    if (j.cause?.fast5) return 'fast5';
+    return j.record?.enterBp != null && j.hy20 != null && j.hy20 < j.record.enterBp ? 'held20' : 'record20';
+  }
+  if (j.state === 'favorable') return 'calm';
+  if (j.hy20 != null && j.hy20 >= C.widen20dBp) return 'widen20';
+  const quiet = creditState({ hyBp: j.hyBp, hy5: j.hy5, hy20: j.hy20, hy20Stress: false, lowerRated: false }) === 'favorable';
+  return j.lowerRated && quiet ? 'lowerRated' : 'edge';
+}
+
+/**
+ * The typed credit judgement from inputs already read — the level and the 5-/20-session changes in bp, the 20-session
+ * record (hyWidening20Record) and the lower-rated leg. credit-reading.js creditJudgement reads them from the OAS history;
+ * the 시장 상태 credit axis (market-read.js) from its session-aligned observation. Both get state, cause and basis here,
+ * so neither re-derives them. `hy20Stress`: the 20-session latch (the record's, else stress20dMultiple x widen20dBp).
+ */
+export function creditJudgementOf({ hyBp = null, hy5 = null, hy20 = null, record = null, lowerRated = false } = {}) {
+  const C = RULES.credit;
+  const hy20Stress = record ? !!record.stress : (hy20 != null && hy20 >= C.widen20dBp && hy20 >= C.stress20dMultiple * C.widen20dBp);
+  const state = creditState({ hyBp, hy5, hy20, hy20Stress, lowerRated });
+  const out = { state, lowerRated, cause: creditCause({ hyBp, hy5, hy20Record: hy20Stress ? { stress: true } : null }), hyBp, hy5, hy20, record, hy20Stress };
+  out.basis = creditBasis(out);
+  return out;
 }
 
 // Codex audit F06 (2026-10-15): which input made the credit verdict a 부담 — the level, a fast 5-session widening or a

@@ -160,7 +160,7 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
     const named = ['cold', 'hot'].filter((state) => spell(state).length).map((state) => `${withTopicParticle(spell(state).join('·'))} ${STATE_LABEL[state]}`);
     const cooling = bridgesFor('sentiment', temperatureBridgeInput(root)).find((row) => row.id === 'cooling-range')?.said || '';
     const lead = !current.length ? '최신 종가 자료가 없어 현재 냉각·과열 여부를 판단하지 않습니다.'
-      : named.length ? `${named.join(', ')} 구간입니다.${cooling ? ` ${cooling}` : current.some((item) => item.state === 'cold') ? ' 오름 속도와 변동이 평소보다 낮은 상태로, 가격이 1년 범위 위쪽이어도 이어질 수 있습니다.' : ''}` : `${STATE_LABEL.cold}·${STATE_LABEL.hot} 기준에 해당하는 지수는 없습니다.`;
+      : named.length ? `${named.join(', ')} 구간입니다.${cooling ? ` ${cooling}` : ''}` : `${STATE_LABEL.cold}·${STATE_LABEL.hot} 기준에 해당하는 지수는 없습니다.`;
 
     // The first thing a reader sees: one tile per market (state, streak, the five component ranks as a tiny bar
     // fingerprint). A tile is the selector for the detail below.

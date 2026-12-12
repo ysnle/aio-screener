@@ -16,6 +16,7 @@ import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { cachedSubjectReading, rememberSubjectReading, takeAutoReading } from '../../storage/subject-readings.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
 import { isPageClose } from '../../domain/market/session/page-close.js';
+import { aiReadingParagraph } from './ai-reading-text.js';
 
 export const AUTO_PER_DAY = 30;
 const SETTLE_MS = 2500; // the facts of a 종목 arrive in steps (consensus, fiscal history); one request on the settled set
@@ -66,7 +67,7 @@ export async function writeSubjectReading(root, packet, { request = requestShare
 }
 
 function paintReading(doc, host, packet, reading) {
-  show(host, [head(doc, packet), ...readingBlocks(reading.text).map((block) => el(doc, 'p', 'screen-reading__text', block))]);
+  show(host, [head(doc, packet), ...readingBlocks(reading.text).map((block) => aiReadingParagraph(doc, block))]);
 }
 // Without a reading the block is gone, as on the screen readings (screen-reading.js); only a reading the user asked for
 // with the button says why it did not come.

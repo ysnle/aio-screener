@@ -22,7 +22,7 @@ export function themeScenarioSaid(crossroads, themes = []) {
   const item = lead.items[0];
   const counted = finite(item.total) != null && finite(item.met) != null;
   const count = counted ? claim({ subject: `scenario:${item.id}`, measure: 'conditionsMet', figures: [{ value: item.total, unit: 'level', digits: 0, basis: 'conditionsTotal', label: '조건' }, { value: item.met, unit: 'level', digits: 0, basis: 'conditionsMet', label: '충족' }] }) : null;
-  const first = lead.state === 'tie' ? say('중심 시나리오는 {n} 동률입니다.', { n: lead.names.join('·') })
+  const first = lead.state === 'tie' ? say('{n} 시나리오가 동률입니다.', { n: lead.names.join('·') })
     : count ? say('지금 가장 가까운 시나리오는 {n}입니다(조건 {c}개 중 {c.1}개).', { n: lead.names[0], c: count })
       : say('지금 가장 가까운 시나리오는 {n}입니다.', { n: lead.names[0] });
   // The scenario's own gauge on the day, when it did not move the scenario's way (macro-crossroads.js scenarioDayAgainst):
@@ -44,6 +44,6 @@ function nextSaid(state, item) {
   if (state === 'tie') return say('어느 시나리오의 조건이 먼저 채워지는지가 다음 갈림길입니다.');
   const open = finite(item?.total) != null && finite(item?.met) != null ? item.total - item.met : null;
   if (open == null) return NOTHING;
-  return open <= 0 ? say('조건이 모두 채워져, 이 조건이 깨지는지가 다음 확인할 것입니다.')
-    : say(open === 1 ? '남은 조건 하나가 채워지는지가 다음 확인할 것입니다.' : '남은 조건들이 채워지는지가 다음 확인할 것입니다.');
+  return open <= 0 ? say('조건이 모두 채워져, 이 조건이 깨지는지가 다음에 볼 것입니다.')
+    : say(open === 1 ? '남은 조건 하나가 채워지는지가 다음에 볼 것입니다.' : '남은 조건들이 채워지는지가 다음에 볼 것입니다.');
 }

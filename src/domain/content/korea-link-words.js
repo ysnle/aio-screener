@@ -5,6 +5,13 @@ export const KOREA_LINK_WORDS = Object.freeze({
   // The KRX session that first trades on the pending US session (12/4 → 12/7(월)), with the Nasdaq 100 of that session.
   pendingNext: '{nd} 한국장이 이 {way} 뒤 처음 열립니다.',
   pendingNextWith: '{nd} 한국장이 이 {way} 뒤 처음 열립니다(같은 미국장 나스닥 100 {n}).',
+  // That KRX session is the one trading now: one sentence instead of "아직 반영되지 않았습니다 … 처음 열립니다", said at
+  // 12/11 10:00 of a session already -4%.
+  pendingTrading: '{usDay} 미국 반도체(SOX) {m} 뒤 첫 한국장인 {nd} 장이 지금 진행 중입니다.',
+  // The live KRX session, said before any close (korea-session-link.js koreaLiveSaid): its moment, its state (진행 중, or
+  // past 15:30 마감 직후(종가 집계 전) until the close is published), then the two indexes.
+  live: '{day} {at} 기준 한국장 {state}, 코스피 {k}{q}',
+  liveKosdaq: ', 코스닥 {q}',
   pair: Object.freeze({
     // Two sentences of two figures each (a date and a move), not one of four.
     same: '{usDay} 미국 반도체(SOX)는 {m}였습니다. 뒤이은 {krDay} 코스피도 {k}로 같은 방향이었습니다.',
@@ -24,10 +31,10 @@ export const KOREA_LINK_WORDS = Object.freeze({
     'buy-early': '하루 순매수로는 한 달 이어진 매도 흐름이 바뀌었다고 보기 이릅니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
     'buy-turning': '한 주 합이 순매수로 돌아서, 한 달 이어진 매도가 멈추는지 확인되는 중입니다.',
     // So-what: a rise foreign money sold into has the weaker footing (12/10 phone head carried no consequence).
-    'sell-up': '코스피는 올랐지만 외국인이 판 상승이라, 오름세를 이어갈 힘은 아직 약한 쪽입니다. 외국인 매도가 멈추는지가 다음 확인할 것입니다.',
-    'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중이라, 그 매도가 멈추는지가 다음 확인할 것입니다.',
-    'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다. 한 주 합이 순매수를 지키는지가 다음 확인할 것입니다.',
-    'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음 확인할 것입니다.'
+    'sell-up': '코스피는 올랐지만 외국인이 판 상승이라, 오름세를 이어갈 힘은 아직 약한 쪽입니다. 외국인 매도가 멈추는지가 다음에 볼 것입니다.',
+    'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중이라, 그 매도가 멈추는지가 다음에 볼 것입니다.',
+    'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다. 한 주 합이 순매수를 지키는지가 다음에 볼 것입니다.',
+    'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음에 볼 것입니다.'
   }),
   label: Object.freeze({ session: '미국장과 한국장', flows: '외국인 수급' }),
   // A large KOSPI session's one sentence beside the index line (koreaBigMoveSaid): what the data has around it, each
@@ -38,7 +45,9 @@ export const KOREA_LINK_WORDS = Object.freeze({
     semisAgainst: '앞선 {usDay} 반도체(SOX)는 {m}로 반대 방향',
     flows: '{day} 순매수 {parts}',
     flowPart: '{who} {v}',
-    won: '원/달러 {w}',
+    // The history's won row is the 08:00 KST cut, so its one-session move is said on that basis (A-06: one bare won figure
+    // beside the 08:00-cut live cell read as two values of one move).
+    won: '원/달러 {w}(08:00 기준 하루)',
     said: '{parts}.'
   })
 });

@@ -87,6 +87,9 @@ export default {
       const sym = (await visibleText(p, '#scr-why-title')).split(/\s/)[0];
       await p.click('#scr-why-drawer [data-aio-screener-action="open-ticker"]');
       await p.waitForFunction(() => document.querySelector('.page.active')?.id === 'page-ticker', null, { timeout: 15000 });
+      const returns = p.locator(':is(#ticker-back-btn-main, .aio-hub-subject-from)[data-arg="screener"]:visible');
+      await returns.first().waitFor();
+      if (await returns.count() !== 1) throw new Error('Expected one visible return to the screener');
       return { symbol: sym, ...(await expectText(p, '#ticker-hero-name', { pattern: new RegExp(sym.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })) };
     }]
   ]

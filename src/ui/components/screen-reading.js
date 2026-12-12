@@ -7,6 +7,7 @@ import { serverScreenReading } from '../../data/server-screen-readings.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
 import { isPageClose, pendingCloseText } from '../../domain/market/session/page-close.js';
+import { aiReadingParagraph } from './ai-reading-text.js';
 
 
 /** Paints `#<screen>-screen-reading`. `shownBasis` defaults to the close the shared interpretation is on (the 시장 상태,
@@ -19,12 +20,7 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   let basis = shownBasis;
   if (basis === undefined && reading) { try { basis = marketInterpretation(root).regime?.asOf || null; } catch (_) { basis = null; } }
   if (!reading || !basis || reading.basis !== basis) {
-    const lines = (Array.isArray(rule) ? rule : []).filter(Boolean).map((text) => {
-      const body = doc.createElement('p');
-      body.className = 'screen-reading__text screen-reading__text--rule';
-      body.textContent = text;
-      return body;
-    });
+    const lines = (Array.isArray(rule) ? rule : []).filter(Boolean).map((text) => aiReadingParagraph(doc, text, 'screen-reading__text screen-reading__text--rule'));
     host.replaceChildren(...lines);
     host.hidden = !lines.length;
     return false;
@@ -45,12 +41,8 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
     when.textContent = [`${md(reading.basis)} ${basisLabel}`, pendingCloseText(root?._aioHistory)].filter(Boolean).join(' · ');
     head.append(when);
   }
-  const blocks = (reading.blocks || [reading.text]).map((text) => {
-    const body = doc.createElement('p');
-    body.className = 'screen-reading__text';
-    body.textContent = text;
-    return body;
-  });
+  // The model's text is a face: its spreads and rate changes print in %p (ai-reading-text.js, one painter for AI blocks).
+  const blocks = (reading.blocks || [reading.text]).map((text) => aiReadingParagraph(doc, text));
   host.replaceChildren(head, ...blocks);
   host.hidden = false;
   return true;

@@ -5,6 +5,7 @@
 // opt-in from one toggle row and remembered on this device. Calculations live in domain/technical/chart-layers.js; this file only
 // draws them with Lightweight Charts series and series primitives (custom canvas layers, available since 4.1).
 import { CHART_LAYERS, resolveLayers, layerFacts } from '../../domain/technical/chart-layers.js';
+import { extremeWord } from '../../domain/technical/definitions.js';
 import { createStorageGateway } from '../../platform/storage.js';
 import { el } from './dom.js';
 import { controlSlot } from './stock-chart-controls.js';
@@ -19,8 +20,18 @@ const writePref = (value) => { try { storage.set(PREF_KEY, JSON.stringify(value)
 export const PRICE_PX_DEFAULT = 440;
 export const PANE_PX = 120;
 export const AXIS_PX = 76;
-// [period, line width, line style]: the short set (5·10·20) and the mid/long set (20·50·200) heavier, 100 thin, 200 dashed.
-const MA_STYLE = Object.freeze([[5, 1.6, 0], [10, 1.6, 0], [20, 2, 0], [50, 1.8, 0], [100, 1, 0], [200, 1.8, 2]]);
+// [period, line width, line style] of the four averages drawn (six lines in two orange and two
+// brown-grey tones could not be told apart). Short to long they step in lightness (chart-quality.css --chart-ma-*), get
+// heavier, and the 200-day line is dashed, so colour is not the only cue. The 10- and 100-day averages are still read
+// (the order chips, the AI's technical block), not drawn.
+export const MA_STYLE = Object.freeze([[5, 1, 0], [20, 1.5, 0], [50, 2, 0], [200, 2.5, 2]]);
+// Volume in the Korean count words the page uses elsewhere (1,234만, 1.2억), for the volume strip's one max tick.
+export function volumeTickText(value) {
+  if (!(value > 0)) return '';
+  if (value >= 1e8) return `${(value / 1e8).toFixed(value >= 1e9 ? 0 : 1)}억`;
+  if (value >= 1e4) return `${Math.round(value / 1e4).toLocaleString('en-US')}만`;
+  return Math.round(value).toLocaleString('en-US');
+}
 
 // The volume profile's share of the plot width, drawn from the right edge. The recent-bars view leaves at least this much
 // empty room right of the last bar, so the profile rows never sit on the latest candles.
@@ -171,7 +182,8 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
         for (const seg of segments) {
           const x1 = xOf(seg.from), x2 = xOf(seg.to);
           if (x1 == null || x2 == null || x2 + half < 0 || x1 - half > size.width) continue;
-          const color = seg.dir === 'up' ? palette.up : palette.down;
+          // A trend run is a verdict: the verdict tones, not the candle colours.
+          const color = seg.dir === 'up' ? palette.favorable : palette.burden;
           ctx.fillStyle = withAlpha(color, 0.055);
           ctx.fillRect(x1 - half, 0, x2 - x1 + 2 * half, bottom);
           ctx.fillStyle = withAlpha(color, 0.55);
@@ -232,7 +244,7 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
 
     // Price lines: the 52-week high (base), the pivot (VCP), prior-day high/low and the level map (levels), Fibonacci.
     const levels = [];
-    if (daily && analysis.high52 > analysis.last.close * 1.002) levels.push([analysis.high52, palette.muted, analysis.rangeLabel ? `${analysis.rangeLabel} 고점` : '52주 고점', 3]);
+    if (daily && analysis.high52 > analysis.last.close * 1.002) levels.push([analysis.high52, palette.muted, extremeWord({ basis: 'intraday', span: analysis.rangeLabel || '52주' }), 3]);
     if (daily && active.vcp && analysis.pivot != null) levels.push([analysis.pivot, palette.sma50, '피벗', 0]);
     if (daily && active.levels) { if (analysis.prev?.high != null) levels.push([analysis.prev.high, palette.text, '전일 고가', 1]); if (analysis.prev?.low != null) levels.push([analysis.prev.low, palette.text, '전일 저가', 1]); }
     const near = Math.abs(bars[n].close) * 0.004;
@@ -280,19 +292,33 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
         ctx.fillText(box.tag.text, x + 5, top + h / 2 + 0.5);
         geometry.tags.push({ kind: box.tag.kind, text: box.tag.text, x, y: top, w, h });
       }
+      // The volume strip has no axis of its own; one tick names the largest volume in view at the height it reaches.
+      const view = ts().getVisibleLogicalRange?.();
+      if (volume && view) {
+        let most = 0;
+        for (let i = Math.max(0, Math.floor(view.from)); i <= Math.min(n, Math.ceil(view.to)); i += 1) most = Math.max(most, bars[i]?.volume || 0);
+        const y = most > 0 ? volume.priceToCoordinate(most) : null;
+        if (y != null && y > 0 && y < size.height) {
+          ctx.fillStyle = withAlpha(palette.text, 0.7);
+          ctx.fillRect(0, Math.round(y) - 0.5, 6, 1);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`거래량 최대 ${volumeTickText(most)}`, 9, y);
+          geometry.volumeTick = { y, value: most };
+        }
+      }
     }, 'top'));
 
     // Markers: VCP contractions and the breakout, event signals, divergences. The latest of each label keeps its text.
     const markers = [];
     if (daily && active.vcp && analysis.vcp?.valid) for (const step of analysis.vcp.contractions) markers.push({ time: bars[step.lowIndex].time, position: 'belowBar', color: palette.sma50, shape: 'arrowUp', text: `수축 -${step.depth.toFixed(1)}%` });
-    if (daily && active.vcp && analysis.state === 'breakout') markers.push({ time: analysis.last.time, position: 'aboveBar', color: palette.up, shape: 'arrowDown', text: '피벗 돌파' });
+    if (daily && active.vcp && analysis.state === 'breakout') markers.push({ time: analysis.last.time, position: 'aboveBar', color: palette.favorable, shape: 'arrowDown', text: '피벗 돌파' });
     if (daily && active.signals) {
-      const tone = { favorable: palette.up, burden: palette.down, neutral: palette.muted };
+      const tone = { favorable: palette.favorable, burden: palette.burden, neutral: palette.muted };
       for (const event of analysis.events || []) markers.push({ time: bars[event.index].time, position: event.position, color: tone[event.tone] || palette.muted, shape: event.position === 'aboveBar' ? 'arrowDown' : 'arrowUp', text: event.text });
     }
     if (active.divergence) {
       for (const d of layers.divergences) {
-        const color = d.kind === 'bullish' ? palette.up : palette.down;
+        const color = d.kind === 'bullish' ? palette.favorable : palette.burden;
         const seg = chart.addLineSeries({ color, lineWidth: 2, lineStyle: 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
         seg.setData([{ time: bars[d.from].time, value: d.priceFrom }, { time: bars[d.to].time, value: d.priceTo }]);
         owned.series.push(seg);
@@ -314,7 +340,7 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
         pane.values = layers.rsi;
         for (const [value, style] of [[overbought, 2], [50, 1], [oversold, 2]]) pane.series.createPriceLine({ price: value, color: palette.muted, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title: '' });
         if (active.divergence) for (const d of layers.divergences) {
-          const seg = pane.chart.addLineSeries({ color: d.kind === 'bullish' ? palette.up : palette.down, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: fixed });
+          const seg = pane.chart.addLineSeries({ color: d.kind === 'bullish' ? palette.favorable : palette.burden, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: fixed });
           seg.setData([{ time: bars[d.from].time, value: d.rsiFrom }, { time: bars[d.to].time, value: d.rsiTo }]);
         }
       }
@@ -392,21 +418,32 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
     read.hidden = !chips.length;
   }
   function syncLegend() {
-    // A compact card names its lines in the host the card gives it: four averages, a dotted line and two shaded
-    // bands on an index card need their names beside them.
+    // One key line above the plot (a card's host, or the slot's legend moved over its canvas): the averages
+    // with their own stroke (weight, dash), then what the shaded bands mean. The band meaning sat in a legend under the fold.
     const legend = compact ? legendHost : doc.querySelector?.('#stock-chart-section .stock-chart-legend');
     if (!legend) return;
+    if (!compact && host?.parentElement && legend.parentElement === host.parentElement && legend.nextElementSibling !== host) host.before(legend);
     const items = [];
-    const item = (glyph, color, text, title = '') => {
+    // The swatch is drawn (a border in the line's colour, dashed for the 200-day line); the words are text, never CSS content.
+    const item = (glyph, color, text, title = '', swatch = null) => {
       const span = el(doc, 'span', null, 'lg-item');
-      const mark = el(doc, 'span', glyph); mark.style.color = color; mark.setAttribute('aria-hidden', 'true');
-      span.append(mark, doc.createTextNode(` ${text}`));
+      const mark = el(doc, 'span', swatch ? null : glyph, swatch ? `lg-swatch${swatch}` : null); mark.style.color = color; mark.setAttribute('aria-hidden', 'true');
+      if (swatch) mark.style.borderTopWidth = `${Math.max(1, Math.round(swatch === ' is-band' ? 2 : glyph))}px`;
+      span.append(mark, doc.createTextNode(swatch ? text : ` ${text}`));
       if (title) span.title = title;
       items.push(span);
     };
-    if (active.ma) for (const [p, , style] of MA_STYLE) if (bars.length >= p) item(style ? '┅' : '━', palette[`ma${p}`], String(p));
+    if (active.ma) {
+      const drawn = MA_STYLE.filter(([p]) => bars.length >= p);
+      if (drawn.length) items.push(el(doc, 'span', '이동평균', 'lg-item lg-title'));
+      for (const [p, width, style] of drawn) item(width, palette[`ma${p}`], String(p), `${p}봉 단순 이동평균`, style ? ' is-dashed' : '');
+    }
     if (active.ema821) { item('┈', palette.ema8, 'EMA 8'); item('┈', palette.ema21x, 'EMA 21'); }
-    if (active.trend) { item('▬', palette.up, '상승 추세'); item('▬', palette.down, '하락 추세', '배경 면: 추세 조건이 3거래일 이상 이어진 구간'); }
+    if (active.trend) {
+      const why = '배경 면: 추세 조건이 3거래일 이상 이어진 구간';
+      item(2, palette.favorable, '상승 추세 구간', why, ' is-band');
+      item(2, palette.burden, '하락 추세 구간', why, ' is-band');
+    }
     if (active.profile) item('▮', palette.zone, '매물대 · POC', '오른쪽 막대: 가격대별 거래량, 실선: 가장 많이 거래된 가격대(POC), 옅은 띠: 거래의 70%가 몰린 가치 영역');
     if (layers.volumeAverage?.values?.some((value) => value != null)) item('─', withAlpha(palette.text, 0.55), `거래량 ${layers.volumeAverage.period}봉 평균`);
     if (active.signals) item('▲▼', palette.muted, '신호', '8일 EMA 이탈·회복, 거래량 갭, 변동성 압축, 과열');

@@ -109,14 +109,36 @@ body.dark-theme .sidebar-footer .llm-panel { background: var(--white-a1); }
 #topbar-ai-btn:hover, #topbar-ai-btn.active { filter: brightness(1.15); background: var(--color-text-primary) !important; color: var(--color-background-body) !important; }
 
 .content { --content-pad-top: 24px; padding: var(--content-pad-top) 40px 40px !important; } /* the top padding is named: a sticky row cancels it (page-views.css) */
-.page.active { max-width: 1400px; }
+.page.active { max-width: var(--page-wide-max); } /* C-12: table and chart screens take the page; reading screens cap at --page-reading-max */
 
 /* ═══ 2. Page header + sub-tabs ═════════════════════════════════════════ */
 /* Kicker (기준 시각·출처, once) sits above a 34px title; no rule under the header. */
 /* v59.55 (owner 11/1, "오늘이 왼쪽으로 튀어나와"): boxes align with boxes, text with text — the header text starts on the
    cards' text column (the .sx-card inline padding), while the floating hub tabs, a box, keep the card edge. */
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 0 !important; padding: 0 0 4px var(--sx-card-pad-x) !important; margin: 0 0 20px !important; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 0 !important; padding: 0 0 4px var(--page-text-x) !important; margin: 0 0 20px !important; }
+.page-head .page-section-index {
+  width: 5em; min-width: 5em; min-height: 44px; padding-inline: 8px; margin-inline-start: auto;
+  color: var(--color-text-secondary); background: transparent; font-size: 14px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-inner);
+}
 .page-head > div:has(> .page-title) { display: flex; flex-direction: column-reverse; gap: 4px; }
+.page-head > div:has(> .page-title):has(> .page-section-index) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  flex: 1 1 auto; min-width: 0; max-width: 100%;
+}
+.page-head > div:has(> .page-section-index) > :is(.page-subtitle, [data-head-lede]) { grid-column: 1 / -1; }
+.page-head > div:has(> .page-section-index) > .page-subtitle:not([data-headline]) { grid-row: 1; }
+.page-head > div:has(> [data-headline]) > .page-section-index { grid-area: 1 / 2; }
+@media (max-width: 743px) {
+  #page-signal .page-head > div:has(> .page-section-index) { grid-template-columns: 1fr; }
+  #page-signal .page-section-index { margin-inline-start: 0; }
+  #page-briefing .page-section-index { order: 1; }
+  #page-briefing .br-masthead:has(.page-section-index) .br-kicker { order: 2; }
+}
+/* v61.02 A-15: a kicker that holds only the wait line (종가 기록을 불러오는 중입니다.) empties or hides when the closes arrive;
+   its line stays reserved (one line, no wrap), so the title and everything under it do not jump up at first paint. */
+.page-head > div:has(> .page-title) > :is(#regime-basis, #charts-basis, #rates-basis, #sentiment-basis) { min-height: calc(var(--fs-sm) * var(--lh-snug)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-head > div:has(> .page-title):has(> :is(#regime-basis, #charts-basis, #rates-basis, #sentiment-basis)[hidden]) { padding-top: calc(var(--fs-sm) * var(--lh-snug) + 4px); }
 .page-title {
   font-family: var(--font-sans); font-size: 28px; font-weight: 600;
   letter-spacing: -0.025em; line-height: 1.15; color: var(--color-text-primary);
@@ -135,6 +157,9 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
 .aio-hub-tabs[hidden] { display: none !important; }
 /* A page that opens with a full-width card (not its header) starts below the floating tabs instead of under them. */
 .aio-hub-tabs:not([hidden]) ~ .page.active > :first-child:not(.page-head) { clear: both; }
+/* v61.02: until route-hubs.js draws the row, that card holds the row's place (4 + 28 + 12px), so the row's arrival does not
+   push it down (브리핑 1440: 44px at ~0.4 s). */
+@media (min-width: 744px) { .aio-hub-tabs[hidden][data-pending] ~ .page.active > :first-child:not(.page-head) { margin-top: 44px; } }
 /* Two levels, two looks: the hub row (which screen of the group) is plain text with an underline on the open one;
    a segmented control (.sx-seg) switches views or options inside the screen. */
 .sx-seg { display: inline-flex; background: var(--sx-ink-a06); border-radius: var(--radius-element); padding: 2px; gap: 0; }
@@ -163,7 +188,7 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
 
 /* ═══ 3. Surfaces ═══════════════════════════════════════════════════════ */
 /* Cards: no border, 20px radius, two-step shadow. Inner tiles: ink 3.5% fill, 12–16px radius. */
-.aio-card, .data-widget, .aio-widget, .kr-idx-card, .kr-theme-card, .kr-screen-card, .sx-card {
+.aio-card, .data-widget, .aio-widget, .kr-idx-card, .kr-theme-card, .sx-card {
   background: var(--color-background-card); border: 0; border-radius: var(--radius-container);
   box-shadow:none;
 }
@@ -340,7 +365,7 @@ details > summary { cursor: pointer; }
 }
 @media (hover: hover) { .sx-row:hover { background: var(--sx-ink-a03); } }
 .sx-row__meta { font-size: 12px; color: var(--color-text-secondary); }
-.sx-row__meta::after { content: ' →'; } /* run-3 I#23: '›' read as a fold; these rows open another screen (the app's link arrow) */
+.sx-row__meta::after { content: ' →'; content: ' →' / ''; } /* run-3 I#23: '›' read as a fold; these rows open another screen (the app's link arrow) */
 
 /* Inspector (screener side panel) and iPhone sheet. */
 .sx-inspector {
@@ -421,6 +446,15 @@ body:has(#ai-panel.open) #aio-first-visit-disclaimer:not(.is-inline) { display: 
 body.aio-disclaimer-open .sidebar { padding-bottom: 16px !important; }
 
 .sx-page-foot { clear: both; max-width: 1400px; margin: 28px auto 0; text-align: center; font-size: 12px; color: var(--color-text-secondary); }
+/* v61.02 (first-paint layout shift): while a route's chunk loads its page is a short shell, so the 데이터 출처 fold and this
+   foot sat in the first screen and were thrown down when the blocks mounted (most of every route's shift score). They
+   show from the mount on, at their own place under the content. */
+.page:not([data-aio-route-module-state="ready"], [data-aio-route-module-state="failed"]) > .page-sources, body:has(.page.active:not([data-aio-route-module-state="ready"], [data-aio-route-module-state="failed"])) .sx-page-foot { display: none; }
+/* Every first-paint hold is its height times --held; router.js releaseHolds turns them all off for a screen whose data
+   failed or never landed, so no block keeps a gap. */
+.page[data-aio-holds="off"] { --held: 0; }
+/* The foot also waits while a block is still held (오늘 paints its blocks after the day ledger, after the mount). */
+.page:not([data-aio-holds="off"]):has([data-pending]) > .page-sources, body:has(.page.active:not([data-aio-holds="off"]) [data-pending]) .sx-page-foot { display: none; }
 .sx-page-foot button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* Shell overlays: boot status, update banner, scroll-top, toasts and the confirm dialog take the same soft surfaces. */
@@ -583,7 +617,7 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--tb-chip-bg); color: var(--color-text-secondary); font-weight: 600;
 }
 .topbar #live-quote-ts[data-compact]:not([data-compact=""]) { font-size: 0; }
-.topbar #live-quote-ts[data-compact]:not([data-compact=""])::after { content: attr(data-compact); font-size: 12px; font-variant-numeric: tabular-nums; }
+.topbar #live-quote-ts[data-compact]:not([data-compact=""])::after { content: attr(data-compact); content: attr(data-compact) / ''; font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (min-width: 1024px) {
   #sidebar-toggle-btn { display: none !important; }
   .sidebar.collapsed ~ .main #sidebar-toggle-btn { display: inline-flex !important; align-items: center; justify-content: center; }
@@ -591,8 +625,8 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
 @media (max-width: 743px) {
   .topbar .topbar-actions-right { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .topbar #topbar-live-badge { margin-inline-end: -4px; padding: 0 2px 0 8px !important; }
-  .topbar #live-quote-ts { justify-self: start; text-align: left; padding: 2px 8px 2px 4px; line-height: 1.2; }
-  .topbar #live-quote-ts[data-compact]:not([data-compact=""])::after { white-space: nowrap; } 
+  .topbar #live-quote-ts { justify-self: start; max-width: 100%; min-width: 0; text-align: left; padding: 2px 8px 2px 4px; line-height: 1.2; }
+  .topbar #live-quote-ts[data-compact]:not([data-compact=""])::after { white-space: normal; word-break: keep-all; text-wrap: balance; }
   .topbar .aio-cmd-trigger__key { display: none; } /* v59.77: no keyboard shortcut hint on phones; the freed width keeps '11/6 종가 기준' on one line */
   .topbar #topbar-help-btn { grid-column: 3; }
   .topbar #topbar-ai-btn { grid-column: 4; }
@@ -629,7 +663,7 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
 /* v59.69: a release on its bands (release-zone-bar.js) — tinted segments, the current one solid-edged, the value pinned. */
 .zone-bar { display: grid; gap: 3px; min-width: 0; padding-top: 20px; }
 .zone-bar__track { position: relative; display: flex; height: 22px; border-radius: 6px; }
-.zone-bar__band { display: flex; align-items: center; justify-content: center; min-width: 0; font-size: var(--fs-min); letter-spacing: -0.01em; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; }
+.zone-bar__band { display: flex; align-items: center; justify-content: center; min-width: 0; font-size: var(--fs-min); letter-spacing: -0.01em; color: color-mix(in srgb, var(--color-text-secondary) 70%, var(--color-text-primary)); white-space: nowrap; overflow: hidden; } /* v61.02 C-25: secondary on the 16% burden tint measured 4.47:1 */
 .zone-bar__band:first-child { border-radius: 6px 0 0 6px; }
 .zone-bar__band:nth-last-child(2), .zone-bar__band:last-child { border-radius: 0 6px 6px 0; }
 .zone-bar__band + .zone-bar__band { margin-left: 2px; }
@@ -656,3 +690,8 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
 .zone-bar__edge.is-low { top: 14px; }
 .zone-bar.has-low-edge .zone-bar__edges { height: 28px; }
 .zone-bar.is-compact { max-width: 420px; margin: 4px 0 2px; }
+/* v61.02 UX-06: the menu item's one-line question (route-hubs.js installMenuHints) — always its accessible description,
+   shown under the name on the first visit only. */
+.nav-item .nav-hint { display: none; }
+body.aio-menu-hints .nav-item .nav-hint { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--color-text-secondary); white-space: normal; }
+body.aio-menu-hints .sidebar .nav-item { padding-block: 6px; }

@@ -9,12 +9,12 @@ import { drawChart, ensureChartLibrary } from './stock-chart.js';
 import { attachChartLayers, recentLogicalRange } from './stock-chart-layers.js';
 import { buildChartLayers } from '../../domain/technical/chart-layers.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
-import { CHART_INDEXES, barsChartReading, cardReadLine, indexChartReading, latestBreadth, recentCloseSeries, stockCardLine } from '../../domain/technical/market-charts.js';
+import { CHART_INDEXES, barsChartReading, cardHead, cardReadLine, indexChartReading, latestBreadth, recentCloseSeries, stockCardLine } from '../../domain/technical/market-charts.js';
 import { createTrendChart } from './trend-chart.js';
 import { kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { chartPalette } from './color-theme.js';
 import { el } from './dom.js';
-import { signedText, directionOf } from '../../domain/shared/number.js';
+import { signedText, changeText, changeDirection } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 
@@ -122,7 +122,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     if (!invalid?.head || invalid.far) { host.replaceChildren(); return; }
     const list = el(doc, 'dl', null, 'charts-card-lines');
     const value = el(doc, 'dd');
-    value.append(el(doc, 'b', Number.isFinite(invalid.pct) ? `${invalid.price}(지금보다 ${signedText(invalid.pct, 1, '%')})` : invalid.head, 'charts-card-lines__head is-tone-down'));
+    value.append(el(doc, 'b', Number.isFinite(invalid.pct) ? `${invalid.price}(지금보다 ${signedText(invalid.pct, 1, '%')})` : invalid.head, `charts-card-lines__head is-tone-${invalid.tone}`));
     list.append(el(doc, 'dt', '아래로 마감하면 약화'), value);
     host.replaceChildren(list);
   };
@@ -152,17 +152,13 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     card.reading = reading;
     parts.card.classList.toggle('charts-candle-card', card.state === 'bars');
     parts.card.dataset.source = card.state;
-    parts.source.textContent = card.state === 'bars' ? (spec.symbol ? `${spec.symbol} 일봉` : '일봉') : card.state === 'closes' ? '종가' : spec.closes ? '' : spec.symbol;
-    // The head word is the 자리 line's (the boundary state, else the trend word); the line under it carries its notes.
-    const place = reading?.lines?.find((line) => line.key === 'place') || null;
-    // An index card's sentence reads the standing swing high (cardReadLine `own`). A crossing of an older, lower line
-    // ("돌파 수용", "돌파 시도") over a close still under that high read against the sentence below it (러셀 2000, 12/8:
-    // "돌파 수용" over "직전 고점(2,859)을 넘어야 추세가 돌아섭니다"), so the head falls back to the trend word.
-    const ownSwing = reading?.source === 'closes' ? context?.swingRows?.[spec.key] || null : null;
-    const headAgainstLine = !!ownSwing && !ownSwing.aboveHigh && ['accepted', 'attempt'].includes(reading?.boundary?.state);
-    if (headAgainstLine) { parts.verdict.textContent = reading.trendWord; parts.verdict.className = `charts-trend is-tone-${reading.tone}`; }
-    else parts.verdict.textContent = reading ? place?.head || reading.trendWord : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
-    if (!headAgainstLine) parts.verdict.className = `charts-trend${reading ? ` is-tone-${place?.tone || reading.tone}` : ''}`;
+    // The symbol is printed once ('SOXX(ETF) SOXX 일봉'): a title that already names it leaves the source line the kind.
+    const named = !!spec.symbol && String(spec.label || '').toUpperCase().includes(spec.symbol.toUpperCase());
+    parts.source.textContent = card.state === 'bars' ? (spec.symbol && !named ? `${spec.symbol} 일봉` : '일봉') : card.state === 'closes' ? '종가' : spec.closes || named ? '' : spec.symbol;
+    // The head word is the card's one state (market-charts.js cardHead), the word the AI packet counts.
+    const head = cardHead(reading, context?.swingRows?.[spec.key] || null);
+    parts.verdict.textContent = head ? head.word : card.state === 'missing' ? '값 없음' : card.state === 'closes' ? '판단 보류' : '불러오는 중';
+    parts.verdict.className = `charts-trend${head ? ` is-tone-${head.tone}` : ''}`;
     parts.card.dataset.trend = reading?.trend || '';
     // An index card reads its level against the prior high and low (context.swingRows, charts.js from crossConfirmation);
     // a stock card reads its 50-day side for the index (a weight) or for its own trend (a mover).
@@ -185,8 +181,8 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     if (card.state === 'bars') {
       const last = card.bars.at(-1), prev = card.bars.at(-2);
       const change = (last.close / prev.close - 1) * 100;
-      parts.close.textContent = `${last.time.slice(5).replace('-', '/')} ${moneyOf(spec)(last.close)} ${signedText(change, 2, '%')}`;
-      const direction = directionOf(change, 2);
+      parts.close.textContent = `${last.time.slice(5).replace('-', '/')} ${moneyOf(spec)(last.close)} ${changeText(change)}`;
+      const direction = changeDirection(change);
       parts.close.className = `charts-candle-close${direction ? ` is-${direction === 'up' ? 'up' : 'down'}` : ''}`;
     } else {
       parts.close.textContent = reading ? `${shortDate(reading.asOf)} ${whole(reading.close)}` : '';
@@ -201,7 +197,7 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
         const line = recentCloseSeries(context?.recent, spec.key);
         if (line) {
           parts.verdict.textContent = `최근 ${line.sessions}거래일`;
-          parts.close.textContent = `${shortDate(line.asOf)}까지 ${signedText(line.change, 1, '%')}`;
+          parts.close.textContent = `${shortDate(line.asOf)}까지 ${changeText(line.change)}`;
           parts.close.className = `charts-candle-close${line.change > 0 ? ' is-up' : line.change < 0 ? ' is-down' : ''}`;
           parts.chart.replaceChildren(createTrendChart(doc, { series: line.series, format: (value) => value.toFixed(0), label: `${spec.label} 최근 ${line.sessions}거래일 종가 흐름(시작=100)` }));
         } else {
@@ -231,8 +227,9 @@ export function createChartCards({ documentRef: doc, root, host, specs = INDEX_C
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', `${card.spec.symbol || card.spec.label} 일봉 캔들과 거래량, 이동평균, 매물대, 추세 구간`);
     canvas.style.height = `${pricePx}px`;
+    // The key line (averages, what the bands mean) reads before the plot.
     const legend = el(doc, 'div', null, 'stock-chart-legend charts-card-legend');
-    chart.replaceChildren(canvas, legend);
+    chart.replaceChildren(legend, canvas);
     if (!LWC) return false;
     const instance = drawChart(root, canvas, { bars: card.bars }, null, false);
     if (!instance) return false;

@@ -1,3 +1,4 @@
+import { SUBJECT_ORIGINS } from '../navigation/route-hubs.js';
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { ensureResearchSnapshots } from '../components/research-snapshots.js';
@@ -34,7 +35,7 @@ import { requestCompanyStory, companyStoryFor, companySideArtifact } from '../..
 import { entityFundamentalsState, dataStateText } from '../../domain/content/data-state.js';
 import { renderDataState } from '../components/data-state.js';
 import { emptyState } from '../components/empty-state.js';
-import { finiteNumber as finite, signedText, directionOf, usdKoreanText } from '../../domain/shared/number.js';
+import { finiteNumber as finite, directionOf, usdKoreanText, changeText, changeDirection } from '../../domain/shared/number.js';
 import { latestCompletedKrSession, nyParts } from '../../domain/market/session/market-calendar.js';
 import { isPageClose } from '../../domain/market/session/page-close.js';
 import { listingCompletedClose } from '../../domain/market/session/listing-close.js';
@@ -106,6 +107,16 @@ function formatMoney(value, currency, { maximumFractionDigits = 2 } = {}) {
   } catch (_) {
     return `${code} ${amount.toLocaleString('en-US', { maximumFractionDigits })}`;
   }
+}
+
+// The one currency every price on the 종목 page is written in — the hero, its tab title, the position
+// line and the year line's marks and screen-reader label. The year line read its bars' own payload currency and said
+// '125.57, 통화 미확인' beside a hero that printed '$'. The quote's currency first, then one already observed for this
+// symbol, then the listing venue (.KS/.KQ → KRW, a plain US symbol → USD); never guessed beyond the listing rule.
+export function tickerCurrency(root, id, quote = {}, close = null) {
+  const live = id ? root?._liveData?.[id] || {} : {};
+  return quote?.currency || live.currency || live.quoteEnvelope?.currency || root?._aioEntitySummaries?.[id]?.quote?.currency
+    || close?.currency || (id ? listingCurrency(id) : null) || null;
 }
 
 // Without a current quote the hero read "—" although the screener row already carries the completed
@@ -183,18 +194,19 @@ export function renderTickerHero(documentRef, state, root) {
   // A KRX listing (.KS/.KQ) trades only in KRW — the venue, not a guess, fixes the quote currency.
   // A fallback quote can arrive without a currency; use one already observed for this symbol (live envelope or
   // entity summary) before saying "통화 미확인" — still never inferred from the symbol alone outside the KRX suffix.
-  const heroCurrency = quote.currency || root?._liveData?.[id]?.currency || root?._liveData?.[id]?.quoteEnvelope?.currency || root?._aioEntitySummaries?.[id]?.quote?.currency || (/\.(KS|KQ)$/.test(String(id || '')) ? 'KRW' : null);
   const close = price == null && id ? lastPublishedClose(id, state, root) : null;
+  const heroCurrency = tickerCurrency(root, id, quote, close);
   const closeLabel = close ? `${Number(close.date.slice(5, 7))}/${Number(close.date.slice(8, 10))} 종가` : null;
   const sessionMove = price == null && !close && id ? rowSessionMove(id, root) : null;
-  const sessionLabel = sessionMove ? `${Number(sessionMove.date.slice(5, 7))}/${Number(sessionMove.date.slice(8, 10))} 종가 ${signedText(sessionMove.pct, 2, '%')}` : null;
+  const sessionLabel = sessionMove ? `${Number(sessionMove.date.slice(5, 7))}/${Number(sessionMove.date.slice(8, 10))} 종가 ${changeText(sessionMove.pct)}` : null;
   // Without a price or a close the big number is the dated day move and the line beside it its basis — never a dash.
-  const heroPrice = setText(documentRef, 'ticker-hero-price', close ? formatMoney(close.value, heroCurrency || close.currency) : sessionLabel || formatMoney(price, heroCurrency));
+  const heroPrice = setText(documentRef, 'ticker-hero-price', close ? formatMoney(close.value, heroCurrency) : sessionLabel || formatMoney(price, heroCurrency));
   if (heroPrice) { if (close) heroPrice.dataset.priceBasis = 'last-close'; else if (sessionMove) heroPrice.dataset.priceBasis = 'session-change'; else delete heroPrice.dataset.priceBasis; }
   // A Korean change without a verified previous KRX close says so instead of showing a dash or a wrong base.
   const krUnverified = pct == null && price != null && quote.changeBasis === 'kr-previous-close-unverified';
-  const heroDirection = directionOf(pct, 2);
-  const heroChangeText = heroDirection === 'up' ? `▲ ${signedText(pct, 2, '%')}` : heroDirection === 'down' ? `▼ ${Math.abs(pct).toFixed(2)}%` : signedText(pct, 2, '%');
+  // The app's one change form (number.js changeText); the colour follows the printed value.
+  const heroDirection = changeDirection(pct);
+  const heroChangeText = changeText(pct);
   const change = setText(documentRef, 'ticker-hero-chg', closeLabel || (sessionLabel ? '거래소 종가 기준 하루 변화' : null) || (pct == null ? (krUnverified ? '전일 기준 미확인' : '—') : heroChangeText));
   if (change) {
     change.className = `ticker-chg-big ${sessionMove || pct == null || closeLabel ? '' : heroDirection || ''}`;
@@ -256,7 +268,10 @@ function renderOverview(documentRef, root, state, store = null) {
   // The screen's h1 (screen-reader heading; the hero shows the name visually).
   const title = documentRef.getElementById('ticker-page-title');
   // The year line under the price (ticker-year-line.js): drawn once per symbol, nothing without a listed symbol.
-  const yearLine = (symbol) => renderTickerYearLine(documentRef, documentRef.getElementById('ticker-hero-spark'), { root, symbol, money: formatMoney, live: state?.id === symbol ? finite(state?.quote?.value) : null });
+  // Its prices are written in the hero's currency (tickerCurrency); the bars' own payload currency only fills a gap.
+  const yearLine = (symbol) => renderTickerYearLine(documentRef, documentRef.getElementById('ticker-hero-spark'), { root, symbol,
+    money: (value, barCurrency) => formatMoney(value, tickerCurrency(root, symbol, state?.id === symbol ? state?.quote : {}) || barCurrency),
+    live: state?.id === symbol ? finite(state?.quote?.value) : null });
   if (!id) {
     yearLine('');
     host.hidden = true; host.replaceChildren(); delete host.dataset.signature;
@@ -453,7 +468,7 @@ function renderTickerActivity(documentRef, root, state, portfolioState) {
   const price = livePrice ?? (close ? close.value : null);
   // A quote without a currency (fallback quotes) falls back to the listing currency, as the portfolio surface does;
   // an unknown currency let a KRW cost be subtracted from a USD price.
-  const currency = quote.currency || live.currency || live.quoteEnvelope?.currency || close?.currency || (id ? listingCurrency(id) : null) || null;
+  const currency = tickerCurrency(root, id, quote, close);
   const holding = (Array.isArray(portfolioState?.holdings) ? portfolioState.holdings : [])
     .find((item) => String(item?.symbol || '').toUpperCase() === String(id || '').toUpperCase());
   const shares = finite(holding?.shares);
@@ -472,7 +487,7 @@ function renderTickerActivity(documentRef, root, state, portfolioState) {
       ? `원가 통화(${costCurrency})가 시세 통화와 달라 손익은 포트폴리오에서 환산합니다`
       : pnl == null
       ? '손익 계산 대기'
-      : `${directionOf(pnl, 0) === 'up' ? '+' : directionOf(pnl, 0) === 'down' ? '-' : ''}${formatMoney(Math.abs(pnl), currency, { maximumFractionDigits: 0 })}${pnlPct == null ? '' : ` (${signedText(pnlPct, 1)}%)`}${livePrice == null && close ? `, ${Number(close.date.slice(5, 7))}/${Number(close.date.slice(8, 10))} 종가 기준` : ''}`;
+      : `${directionOf(pnl, 0) === 'up' ? '+' : directionOf(pnl, 0) === 'down' ? '-' : ''}${formatMoney(Math.abs(pnl), currency, { maximumFractionDigits: 0 })}${pnlPct == null ? '' : ` (${changeText(pnlPct)})`}${livePrice == null && close ? `, ${Number(close.date.slice(5, 7))}/${Number(close.date.slice(8, 10))} 종가 기준` : ''}`;
     valueNode.dataset.aioTickerPnlRenderer = 'native';
     valueNode.setAttribute('data-source-kind', pnl == null ? 'unavailable' : 'portfolio-state');
     valueNode.setAttribute('data-source-label', pnl == null ? 'portfolio position or quote unavailable' : 'portfolio-state+entity-quote');
@@ -495,7 +510,7 @@ function renderTickerActivity(documentRef, root, state, portfolioState) {
     const session = live.extSession === 'pre' || live.extSession === 'after' ? live.extSession : usSessionPhase();
     const visible = (session === 'pre' || session === 'after') && extPrice != null;
     extensionNode.textContent = visible
-      ? `${session === 'pre' ? 'Pre' : 'After'} ${formatMoney(extPrice, currency)}${extPct == null ? '' : ` (${signedText(extPct, 2)}%)`}`
+      ? `${session === 'pre' ? 'Pre' : 'After'} ${formatMoney(extPrice, currency)}${extPct == null ? '' : ` (${changeText(extPct)})`}`
       : '';
     extensionNode.style.display = visible ? '' : 'none';
     extensionNode.dataset.aioTickerExtensionRenderer = 'native';
@@ -525,11 +540,10 @@ function renderTickerNavigation(documentRef, state, root) {
     if (backButton) { backButton.textContent = '← 돌아가기'; backButton.setAttribute('aria-label', '돌아가기'); }
     return;
   }
-  const origins = { screener: '스크리너', themes: '테마와 섹터', portfolio: '포트폴리오', fundamental: '재무 공시', technical: '차트', 'market-news': '뉴스', briefing: '브리핑', masters: '대가 보유 종목', home: '오늘' };
   const requestedOrigin = root?.AIO?.state?.tickerReturnRoute;
   // With no recorded entry route (left menu, search, a shared link) there is no screen to name —
   // the old default printed '← 재무 공시' for a page the reader never came from. The tabs already move between views.
-  if (!Object.hasOwn(origins, requestedOrigin)) {
+  if (!Object.hasOwn(SUBJECT_ORIGINS, requestedOrigin)) {
     if (breadcrumb) { breadcrumb.hidden = false; breadcrumb.textContent = '종목'; breadcrumb.setAttribute('aria-label', '종목'); breadcrumb.removeAttribute('data-action'); breadcrumb.removeAttribute('role'); breadcrumb.removeAttribute('tabindex'); }
     if (backButton) backButton.hidden = true;
     return;
@@ -538,7 +552,7 @@ function renderTickerNavigation(documentRef, state, root) {
   // The back button already names the origin; the same word printed beside it read as a third link.
   if (breadcrumb) breadcrumb.hidden = true;
   const origin = requestedOrigin;
-  const label = origins[origin];
+  const label = SUBJECT_ORIGINS[origin];
   if (breadcrumb) {
     breadcrumb.textContent = label;
     breadcrumb.setAttribute('aria-label', label);

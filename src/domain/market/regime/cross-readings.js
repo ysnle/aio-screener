@@ -15,6 +15,7 @@ import { shortDate as md } from '../../content/date-labels.js';
 import { equalWeightGap } from '../breadth/equal-weight-gap.js';
 import { lagWindow } from '../session/lag-span.js';
 import { faceUnits } from '../../content/face-terms.js';
+import { fxLiveParts } from '../../macro/fx-live-line.js';
 
 const pct = (value, digits = 1) => signedText(value, digits, '%');
 const unit = (value) => Math.max(0.04, Math.min(0.96, value));
@@ -154,7 +155,40 @@ function ratesAndCredit(history, macroHistory) {
 
 // The pair reads both series through the last date they share. On 11/23 the KOSPI close (-3.3%) was
 // paired with the won's 11/20 New York close (+0.9%) and called "함께 나온 하락"; a later KOSPI session is named on its own.
-function koreaAndWon(history) {
+// One basis per block (12/11 replay, D6): the 한국 view stood on the 12/11 KOSPI close (-5.4%) while this pair judged
+// "원화는 차분해, 업종 요인" from a five-session window that ended 12/10, because the won's close lags one session. A
+// KOSPI session past the won's last close is read on that session with the won quote observed that day (the 원/달러
+// card's own quote, fx-live-line.js fxLiveParts, its time named), else it is not judged against the won at all.
+const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+const printed = (value) => Math.round(value * 10) / 10;
+const DAY_CUTS = Object.freeze({ kDown: -2.5, wWeak: 0.5, kScale: 8, wScale: 2 });
+const WEEK_CUTS = Object.freeze({ kDown: -3, wWeak: 1, kScale: 10, wScale: 4 });
+// The pair's read and its dot, from the printed one-decimal moves (12/10 printed "원/달러 +1.0%" (+0.996) beside "원화는
+// 차분해"); `w5` (the won's five sessions) only over the pair's own sessions. The dot sits on the sentence's lines.
+function pairRead(k, w, cuts, w5 = null) {
+  const { kDown, wWeak } = cuts;
+  let read, cell = null;
+  if (k <= kDown && w >= wWeak) { read = '원화 약세와 주가 하락이 함께 나온, 환율이 같이 밀린 하락입니다.'; cell = 2; }
+  else if (k <= kDown) { read = '원화는 차분해, 환율보다 업종(반도체 등) 요인이 큰 하락입니다.'; cell = 0; }
+  else if (k >= -kDown && w <= -wWeak) { read = '원화 강세와 함께 오른 상승입니다.'; cell = 1; }
+  else if (w5 != null && w5 >= 1.5) { read = '주가보다 원화 약세가 먼저 움직이고 있어, 환율이 다음 부담이 될 수 있습니다.'; cell = k >= -kDown ? 3 : null; }
+  else read = '주가와 환율 모두 큰 쏠림은 없습니다.';
+  const map = quad(banded(k, kDown, -kDown, cuts.kScale), banded(w, -wWeak, wWeak, cuts.wScale), ['코스피 하락', '코스피 상승'], ['원화 강세', '원화 약세'], ['업종 요인 하락', '원화 강세 속 상승', '원화 약세 동반 하락', '환율 부담 속 상승'], cell);
+  return { read, map };
+}
+function laterSession(later, anchor, k1Later, krwClose, wonQuote) {
+  const won = wonQuote ? fxLiveParts('usdkrw', wonQuote, anchor) : null;
+  const w1 = won && kstDay(won.observedMs) === later.date && krwClose > 0 ? (won.price / krwClose - 1) * 100 : null;
+  if (w1 == null) {
+    const face = `${md(later.date)} 코스피는 하루 ${pct(k1Later)}였고, 원/달러는 ${md(anchor)} 종가까지만 있어 이날 움직임을 환율과 묶어 판정하지 않습니다.`;
+    return { face, text: face, map: null };
+  }
+  const { read, map } = pairRead(printed(k1Later), printed(w1), DAY_CUTS);
+  const face = `${md(later.date)} 하루 코스피 ${pct(k1Later)}·원/달러 ${pct(w1)}(${won.when} 관측), ${read}`;
+  return { face, text: face, map };
+}
+
+function koreaAndWon(history, wonQuote = null) {
   const kospiAll = sessionCloses(history, 'kospi'); const krwAll = sessionCloses(history, 'usdkrw');
   const krwDates = new Set(krwAll.map((row) => row.date));
   const anchor = kospiAll.filter((row) => krwDates.has(row.date)).at(-1)?.date || null;
@@ -166,33 +200,26 @@ function koreaAndWon(history) {
   // A day as large as a week (11/3: -3.6% inside a flat week) is read on the day; otherwise on the week.
   const k1 = change(kospi, 1); const w1 = change(krw, 1);
   const daily = Number.isFinite(k1) && Number.isFinite(w1) && Math.abs(k1) >= 2.5;
-  // The cut-offs test the printed one-decimal moves: 12/10 printed "원/달러 +1.0%" (+0.996) beside "원화는 차분해".
-  const printed = (value) => Math.round(value * 10) / 10;
-  const [k, w, kDown, wWeak, label] = daily ? [printed(k1), printed(w1), -2.5, 0.5, '하루'] : [printed(k5), printed(w5), -3, 1, '5거래일'];
-  const on = later ? `${md(anchor)} ` : '';
-  const numbers = daily ? `${on}코스피 하루 ${pct(k1)}, 원/달러 ${pct(w1)}(5거래일 ${pct(k5)}, ${pct(w5)}).` : `${on}${label} 동안 코스피 ${pct(k5)}, 원/달러 ${pct(w5)}.`;
-  let read, cell = null;
-  if (k <= kDown && w >= wWeak) { read = '원화 약세와 주가 하락이 함께 나온, 환율이 같이 밀린 하락입니다.'; cell = 2; }
-  else if (k <= kDown) { read = '원화는 차분해, 환율보다 업종(반도체 등) 요인이 큰 하락입니다.'; cell = 0; }
-  else if (k >= -kDown && w <= -wWeak) { read = '원화 강세와 함께 오른 상승입니다.'; cell = 1; }
-  else if (w5 >= 1.5) { read = '주가보다 원화 약세가 먼저 움직이고 있어, 환율이 다음 부담이 될 수 있습니다.'; cell = k >= -kDown ? 3 : null; }
-  else read = '주가와 환율 모두 큰 쏠림은 없습니다.';
-  // The dot on the sentence's lines (kDown, wWeak): a move inside them sits on the middle line, and the won's "차분" half
-  // is never the 약세 half.
-  const map = quad(banded(k, kDown, -kDown, daily ? 8 : 10), banded(w, -wWeak, wWeak, daily ? 2 : 4), ['코스피 하락', '코스피 상승'], ['원화 강세', '원화 약세'], ['업종 요인 하락', '원화 강세 속 상승', '원화 약세 동반 하락', '환율 부담 속 상승'], cell);
-  const laterMove = later ? change(kospiAll, 1) : null;
-  const after = later && Number.isFinite(laterMove) ? ` ${md(later.date)} 코스피는 하루 ${pct(laterMove)}였고, 같은 날 원/달러 종가는 아직 없어 둘을 묶어 읽지 않습니다.` : '';
-  // The face is one sentence over the pair's own date (three figures at most); a later KOSPI session without the won's
-  // close is the heading's date label ("12/2 기준"), the full text the raw table's; the wait is no face word (DESIGN §6.1-8).
-  // With a later KOSPI close on the screen (its own 5-session figure on the index card), the face names the won only, so one
-  // screen shows one KOSPI 5-session figure (12/3: "+17.1%" on the card beside "12/2까지 5거래일 코스피 +13.9%").
-  const face = later ? `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 원/달러 ${pct(w)}, 코스피와 함께 보면 ${read}`
-    : `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 코스피 ${pct(k)}·원/달러 ${pct(w)}, ${read}`;
-  const asOfLabel = later ? `${md(anchor)} 기준` : null;
-  return { id: 'korea-won', title: '한국 증시와 원화', axes: ['korea'], asOf: after ? later.date : anchor, asOfLabel, pairAsOf: anchor, text: `${numbers} ${read}${after}`, face, map };
+  const [k, w] = daily ? [printed(k1), printed(w1)] : [printed(k5), printed(w5)];
+  const numbers = daily ? `코스피 하루 ${pct(k1)}, 원/달러 ${pct(w1)}(5거래일 ${pct(k5)}, ${pct(w5)}).` : `5거래일 동안 코스피 ${pct(k5)}, 원/달러 ${pct(w5)}.`;
+  const base = { id: 'korea-won', title: '한국 증시와 원화', axes: ['korea'], asOfLabel: null, pairAsOf: anchor };
+  if (later) {
+    // The later session is the block's one basis; the shared window's figures stay in the raw table, unjudged.
+    const k1Later = change(kospiAll, 1);
+    if (!Number.isFinite(k1Later)) return null;
+    const read = laterSession(later, anchor, k1Later, krw.at(-1)?.value, wonQuote);
+    return { ...base, asOf: later.date, text: `${read.text} ${md(anchor)}까지: ${numbers}`, face: read.face, map: read.map };
+  }
+  const { read, map } = pairRead(k, w, daily ? DAY_CUTS : WEEK_CUTS, w5);
+  // The face is one sentence over the pair's own date (three figures at most).
+  const face = `${md(anchor)}${daily ? ' 하루' : '까지 5거래일'} 코스피 ${pct(k)}·원/달러 ${pct(w)}, ${read}`;
+  return { ...base, asOf: anchor, text: `${numbers} ${read}`, face, map };
 }
 
-/** The pairs that have their inputs, in reading order; each carries asOf, its last close's session. */
-export function crossReadings({ history = [], macroHistory = null, day = null } = {}) {
-  return [trendAndBreadth(history), volatilityAndSentiment(history, day, macroHistory), ratesAndCredit(history, macroHistory), koreaAndWon(history), depthReadout({ history, macroHistory })].filter(Boolean);
+/**
+ * The pairs that have their inputs, in reading order; each carries asOf, its last close's session. `wonQuote`: the
+ * 원/달러 quote the 한국 view's card prints (root._liveData['KRW=X']), read for a KOSPI session past the won's last close.
+ */
+export function crossReadings({ history = [], macroHistory = null, day = null, wonQuote = null } = {}) {
+  return [trendAndBreadth(history), volatilityAndSentiment(history, day, macroHistory), ratesAndCredit(history, macroHistory), koreaAndWon(history, wonQuote), depthReadout({ history, macroHistory })].filter(Boolean);
 }

@@ -6,6 +6,8 @@
 import { signedText } from '../../domain/shared/number.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
+import { spreadFace } from '../../domain/market/credit/credit-units.js';
+import { WATCH_NAME } from '../../domain/content/display-names.js';
 import { buildMacroChapters, topicName } from '../../domain/macro/macro-chapters.js';
 import { earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
@@ -75,11 +77,13 @@ function miniBars(doc, rawViz) {
 }
 
 // v59.70 (X bookmarks #4): credit tiers in their own recorded range — the 10~90th percentile band, the median tick and
-// today's dot, each row on its own scale (CCC sits near 9%, investment grade under 1%).
+// today's dot, each row on its own scale (CCC sits near 9%, investment grade under 1%). A credit tier's level is a spread
+// (FRED OAS in percent): it prints in the face unit through credit-units.js spreadFace ("3.65%p"), never as "3.65%".
+const rangeNow = (range) => (range.display ? range.now.toFixed(1) : spreadFace(range.now * 100));
 function rangeBands(doc, model) {
   const box = el(doc, 'figure', null, 'mx-ch__range');
   box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', `${model.label || '스프레드 기록 범위'}, ${model.since}: ${model.ranges.map((range) => `${range.label} ${range.display ? range.now.toFixed(1) : `${range.now.toFixed(2)}%`} (기록의 ${range.pct}% 위치)`).join(', ')}`);
+  box.setAttribute('aria-label', `${model.label || '스프레드 기록 범위'}, ${model.since}: ${model.ranges.map((range) => `${range.label} ${rangeNow(range)} (기록의 ${range.pct}% 위치)`).join(', ')}`);
   for (const range of model.ranges) {
     const span = range.max - range.min || 1;
     const at = (value) => `${((value - range.min) / span * 100).toFixed(1)}%`;
@@ -90,7 +94,7 @@ function rangeBands(doc, model) {
     const mid = el(doc, 'span', null, 'mx-ch__range-mid'); mid.style.left = at(range.p50);
     const dot = el(doc, 'span', null, 'mx-ch__range-dot'); dot.style.left = at(range.now);
     track.append(band, mid, dot);
-    row.append(el(doc, 'span', range.label, 'mx-ch__range-label'), track, el(doc, 'span', range.display || `${range.now.toFixed(2)}${range.unit || '%'} · ${range.pct}%`, 'mx-ch__range-val'));
+    row.append(el(doc, 'span', range.label, 'mx-ch__range-label'), track, el(doc, 'span', range.display || `${rangeNow(range)} · ${range.pct}%`, 'mx-ch__range-val'));
     box.append(row);
   }
   box.append(el(doc, 'figcaption', `${model.since} 기록, 띠는 하위 10%~상위 10%, 세로선은 중간값`, 'mx-ch__cap'));
@@ -170,7 +174,9 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
   head.append(el(doc, 'h3', chapter.title, 'mx-ch__title'), el(doc, 'span', chapter.question, 'mx-ch__q'));
   card.append(head);
   // What to watch next is the chapter's own next release (or 매일 for a market gauge), under its name.
-  if (chapter.next) card.append(el(doc, 'p', `다음 확인: ${chapter.next}`, 'mx-ch__watch'));
+  // The owner writes spreads in bp; the face prints them in %p (face-terms.js faceCreditTerms).
+  // A chapter's own watch (a release of its topic or a cadence, macro-chapters.js `next`): not the day's one 다음 확인.
+  if (chapter.next) card.append(el(doc, 'p', `${WATCH_NAME}: ${faceCreditTerms(chapter.next)}`, 'mx-ch__watch'));
   // The factor's verdict: the axis row itself (state, reason, flip, gauge, the 시장 상태 chart and the branches it tests).
   for (const axis of chapter.heads || []) {
     const row = axisRow(doc, axis, root);
@@ -187,6 +193,9 @@ function chapterCard(doc, root, chapter, { research = null, funding = null, oilN
     line.append(doc.createTextNode(faceCreditTerms(said)));
     card.append(line);
   }
+  // Why the credit verdict is what it is (credit-reading.js creditReading: a level at the top of its record that is still
+  // 중립 says so), the sentence 시장 이야기 prints for the same judgement.
+  if (chapter.reading && chapter.reading !== said) card.append(el(doc, 'p', faceCreditTerms(chapter.reading), 'mx-ch__reading'));
   // The chapter's own rule judgements are the bridges under the head.
   const chips = verdictChips(doc, (chapter.verdicts || []).map((verdict) => ({ ...verdict, label: faceUnits(verdict.label) })));
   if (chips) {

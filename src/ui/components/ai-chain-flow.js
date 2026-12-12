@@ -5,7 +5,7 @@
 // like the release summaries; the rows and themes are the screener's and the 테마 screen's, already loaded.
 import { el } from './dom.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeText } from '../../domain/shared/number.js';
 import { withAndParticle, withDirectionParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
 import { causeTopicOf } from '../../domain/market/day/cause-topics.js';
 import { claim, say } from '../../domain/shared/claim.js';
@@ -62,7 +62,7 @@ const HEAD_MEANING = Object.freeze({
   // Each meaning ends on what to watch next (DESIGN §6.2 C5: what, why, so-what, next).
   demand: '주문이 줄어드는, 수요가 꺾이는 하락이라 다음 분기 주문이 다시 느는지가 갈림길입니다.',
   funding: '주문은 늘었는데 주가가 내린 것은 금리와 빚 부담이 커진 탓이라, 그 부담이 덜어지는지가 다음 갈림길입니다.',
-  price: '주문과 자금 쪽에 뚜렷한 부담은 없어 가격만 내린 하락이고, 주문이 이 속도를 지키는지가 다음 확인할 것입니다.',
+  price: '주문과 자금 쪽에 뚜렷한 부담은 없어 가격만 내린 하락이고, 주문이 이 속도를 지키는지가 다음에 볼 것입니다.',
   split: '주문만으로는 주가 방향이 설명되지 않아, 내린 분야가 주문을 따라 돌아서는지가 다음 갈림길입니다.',
   // The why is the orders themselves: rising orders are what holds the prices up (the side is 'together').
   together: '늘어나는 주문이 주가를 받치고 있어, 다음 분기 주문이 이 방향을 이어 가는지가 갈림길입니다.'
@@ -72,7 +72,7 @@ const LINK_STATE = Object.freeze({ tighter: '부담이 커졌습니다.', flat: 
 const LAYER_FACE = Object.freeze({ compression: '전망 오름, 주가 내림', damage: '전망·주가 함께 내림', confirmed: '실적이 기대 넘음', expected: '기대가 실적보다 앞섬' });
 // Rounded first, so a move under 0.05% reads 0.0% and is flat, never "+0.0%" or "-0.0%".
 const tenth = (value) => (value == null ? null : Math.round(value * 10) / 10 || 0);
-const signed = (value) => (value == null ? '-' : signedText(value, 1, '%'));
+const signed = (value) => (value == null ? '-' : changeText(value));
 const direction = (value) => { const v = tenth(value); return v == null || v === 0 ? 'flat' : v < 0 ? 'down' : 'up'; };
 const TONE = Object.freeze({ demand: 'is-burden', funding: 'is-burden', damage: 'is-burden', expected: 'is-neutral', compression: 'is-neutral', confirmed: 'is-favorable' });
 const tag = (doc, word, kind) => el(doc, 'span', word, `regime-state ${TONE[kind] || 'is-neutral'}`);

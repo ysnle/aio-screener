@@ -6,14 +6,14 @@
 import { el } from './dom.js';
 import { fetchYahooChartData } from '../../data/providers/yahoo-chart.js';
 import { frameHead, markFrame } from './section-frame.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeDirection, changeText, signedText } from '../../domain/shared/number.js';
 import { buildCloseSeries, closeSessionMarket, sessionPointBack } from '../../domain/briefing/market-read.js';
 import { sessionPathReadOf } from '../../domain/market/story/session-path.js';
 import { announceInput } from '../../data/input-landed.js';
 import { headClose } from '../../domain/market/session/page-close.js';
 
-// A change that rounds to 0.00% is neither up nor down (it read red when slightly negative).
-const toneOf = (pct) => (pct == null || !Number.isFinite(Number(pct)) || Math.abs(Number(pct)) < 0.005 ? '' : Number(pct) > 0 ? 'is-up' : 'is-down');
+// The tone follows the printed change (number.js changeText): a change that prints as 0.0% is neither up nor down.
+const toneOf = (pct) => ({ up: 'is-up', down: 'is-down' })[changeDirection(pct)] || '';
 
 // `close` is the published daily close a card falls back to when the 5-minute bars cannot be
 // read — every first-time user met four empty grey boxes saying "분봉 수신 실패" at the top of 오늘.
@@ -129,7 +129,7 @@ function weekLine(doc, root, spec) {
   const pct = closeFallback(root?._aioHistory, spec)?.weekPct;
   if (pct == null || !Number.isFinite(pct)) return null;
   const line = el(doc, 'span', null, 'home-index-week');
-  line.append('5거래일 ', el(doc, 'b', signedText(pct, 1, '%'), toneOf(pct)));
+  line.append('5거래일 ', el(doc, 'b', changeText(pct), toneOf(pct)));
   return line;
 }
 
@@ -159,7 +159,7 @@ function card(doc, root, spec, model, failed) {
       const waiting = !!head0?.landed && close.iso < head0.date;
       const dir = waiting ? '' : toneOf(close.changePct);
       // v59.70 (re-review 7): no one-session change (나스닥100 has no 11/2 close) says so, in the intraday card's words.
-      head.append(' ', el(doc, 'span', waiting ? '대기' : close.changePct == null ? NO_PREVIOUS_CLOSE : signedText(close.changePct, 2, '%'), `home-index-change ${dir}`));
+      head.append(' ', el(doc, 'span', waiting ? '대기' : close.changePct == null ? NO_PREVIOUS_CLOSE : changeText(close.changePct), `home-index-change ${dir}`));
       if (waiting) node.classList.add('is-waiting');
       const box = el(doc, 'div', null, 'home-index-plot is-empty home-index-fallback');
       // v59.55 (owner 11/1, "쓸모없는 텍스트 다 없애"): the card shows the close and its date; the name repeated the card
@@ -168,7 +168,7 @@ function card(doc, root, spec, model, failed) {
       const week = weekLine(doc, root, spec);
       if (week) box.append(week);
       node.append(head, box);
-      node.setAttribute('aria-label', `${spec.label}, ${close.date} 종가 ${price(close.value)}${close.weekPct != null ? `, 5거래일 ${signedText(close.weekPct, 1, '%')}` : ''}. ${failed ? '장중 그래프는 받지 못했습니다' : '장중 그래프 불러오는 중'}. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`);
+      node.setAttribute('aria-label', `${spec.label}, ${close.date} 종가 ${price(close.value)}${close.weekPct != null ? `, 5거래일 ${changeText(close.weekPct)}` : ''}. ${failed ? '장중 그래프는 받지 못했습니다' : '장중 그래프 불러오는 중'}. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`);
       node.title = `누르면 ${shown} 차트${shown !== spec.closeSym ? ', 이 지수를 따르는 ETF' : ''}`;
       return node;
     }
@@ -177,14 +177,16 @@ function card(doc, root, spec, model, failed) {
     node.setAttribute('aria-label', `${spec.label} ${spec.sym}, ${failed ? '장중 그래프를 받지 못했습니다' : '불러오는 중'}. 누르면 차트 화면으로 이동`);
     return node;
   }
-  const direction = toneOf(sameSession ? indexClose.changePct : model.changePct ?? model.change);
-  const changeText = sameSession ? (indexClose.changePct == null ? NO_PREVIOUS_CLOSE : signedText(indexClose.changePct, 2, '%'))
-    : model.change == null ? NO_PREVIOUS_CLOSE : `${signedText(model.change, 2)} (${signedText(model.changePct, 2, '%')})`;
+  const direction = toneOf(sameSession ? indexClose.changePct : model.changePct);
+  const changeLabel = sameSession ? (indexClose.changePct == null ? NO_PREVIOUS_CLOSE : changeText(indexClose.changePct))
+    : model.change == null ? NO_PREVIOUS_CLOSE : `${signedText(model.change, 2)} (${changeText(model.changePct)})`;
   if (sameSession) node.title = `${spec.closeLabel} ${indexClose.date} 종가 ${price(indexClose.value)}, 장중 흐름은 ${spec.sym} 5분봉`;
-  head.append(' ', el(doc, 'span', changeText, `home-index-change ${direction}`));
+  head.append(' ', el(doc, 'span', changeLabel, `home-index-change ${direction}`));
   const plot = el(doc, 'div', null, 'home-index-plot');
   const axis = el(doc, 'div', null, 'home-index-axis');
-  axis.append(el(doc, 'span', price(model.max)), el(doc, 'span', price(model.last), `home-index-last ${direction}`), el(doc, 'span', price(model.min)));
+  // A card on the index's close prints that close; the ETF's range is the spark's and stays off it (the card read
+  // SOX -4.69% while its label and value said SOXX 128.74).
+  axis.append(el(doc, 'span', sameSession ? '' : price(model.max)), el(doc, 'span', price(sameSession ? indexClose.value : model.last), `home-index-last ${direction}`), el(doc, 'span', sameSession ? '' : price(model.min)));
   // v58.79 (layout over captions): the dashed line names itself ("전일") at its left end instead of a caption line.
   const canvas = el(doc, 'div', null, 'home-index-canvas');
   canvas.append(chartSvg(doc, model));
@@ -207,9 +209,15 @@ function card(doc, root, spec, model, failed) {
   // While the session runs the published closes lag the live last price, so the week line waits for the close.
   const week = model.open ? null : weekLine(doc, root, spec);
   if (week) node.append(week);
-  node.setAttribute('aria-label', `${spec.label} ${spec.sym}, ${model.session.month}/${model.session.day} ${model.open ? '진행 중' : '종가'} ${price(model.last)}, 전일 종가 대비 ${changeText}. 누르면 차트 화면으로 이동`);
+  // The label names the instrument the card prints: the index and its close on the closed session, the ETF while it runs.
+  node.setAttribute('aria-label', sameSession
+    ? `${spec.closeLabel}, ${indexClose.date} 종가 ${price(indexClose.value)}, 전일 종가 대비 ${changeLabel}. 장중 흐름은 ${spec.sym} 5분봉. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`
+    : `${spec.label} ${spec.sym}, ${model.session.month}/${model.session.day} ${model.open ? '진행 중' : '종가'} ${price(model.last)}, 전일 종가 대비 ${changeLabel}. 누르면 차트 화면으로 이동`);
   return node;
 }
+
+/** One card (exported for the unit cases: the printed symbol, value and label name one instrument). */
+export const indexCard = (doc, root, spec, model, failed = false) => card(doc, root, spec, model, failed);
 
 /** The cards of one strip share one basis. With every card's 5-minute bars from the same session
  *  the strip is that session's ETFs; otherwise every card draws the published index close — a phone run that read SPY

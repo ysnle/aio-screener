@@ -96,17 +96,19 @@ function reportVerdict(report, { afterHours }) {
   return { id: 'report', question: VERDICT_QUESTIONS.report, word, tone: word === '좋았음' ? 'favorable' : word === '기대에 못 미침' ? 'burden' : 'neutral', said, ...(reason.link ? { link: reason.link } : {}) };
 }
 
-// Each verdict word as a clause of the head sentence; '판단 보류' has none.
+// Each verdict word as a clause of the head sentence, [joined form, final form]; '판단 보류' has none. Every combination of the
+// three stays within HEAD_MAX_CHARS (content/head-sentence.js): the hedge '편' is the verdict word's, not repeated per clause.
 const VERDICT_HEAD = Object.freeze({
-  health: Object.freeze({ '튼튼한 편': '재무는 튼튼한 편', '약한 편': '재무는 약한 편', '살펴볼 점 있음': '재무는 살펴볼 점이 있는 편' }),
-  price: Object.freeze({ '동종보다 싼 편': '값은 동종보다 싼 편', '동종보다 비싼 편': '값은 동종보다 비싼 편', '동종과 비슷': '값은 동종과 비슷한 편' }),
-  report: Object.freeze({ '좋았음': '이번 실적은 좋았던 편', '기대에 못 미침': '이번 실적은 기대에 못 미친 편', '엇갈림': '이번 실적은 엇갈린 편', '예상 수준': '이번 실적은 예상 수준' })
+  health: Object.freeze({ '튼튼한 편': ['재무는 튼튼하고', '재무는 튼튼합니다'], '약한 편': ['재무는 약하고', '재무는 약합니다'], '살펴볼 점 있음': ['재무는 살펴볼 점이 있고', '재무는 살펴볼 점이 있습니다'] }),
+  price: Object.freeze({ '동종보다 싼 편': ['값은 동종보다 싸고', '값은 동종보다 쌉니다'], '동종보다 비싼 편': ['값은 동종보다 비싸고', '값은 동종보다 비쌉니다'], '동종과 비슷': ['값은 동종과 비슷하고', '값은 동종과 비슷합니다'] }),
+  report: Object.freeze({ '좋았음': ['실적은 좋았고', '실적은 좋았습니다'], '기대에 못 미침': ['실적은 기대에 못 미쳤고', '실적은 기대에 못 미쳤습니다'], '엇갈림': ['실적은 엇갈렸고', '실적은 엇갈렸습니다'], '예상 수준': ['실적은 예상 수준이고', '실적은 예상 수준입니다'] })
 });
+export const VERDICT_HEAD_WORDS = VERDICT_HEAD;
 
-/** The three verdict words in one sentence ("재무는 튼튼한 편, 값은 동종보다 싼 편, 이번 실적은 엇갈린 편입니다."), or ''. */
+/** The three verdict words in one sentence ("재무는 튼튼하고, 값은 동종보다 싸고, 실적은 엇갈렸습니다."), or ''. */
 export function verdictHead(verdicts = []) {
   const clauses = verdicts.map((verdict) => VERDICT_HEAD[verdict.id]?.[verdict.word]).filter(Boolean);
-  return clauses.length ? `${clauses.join(', ')}입니다.` : '';
+  return clauses.length ? `${clauses.map((forms, index) => forms[index === clauses.length - 1 ? 1 : 0]).join(', ')}.` : '';
 }
 
 /**

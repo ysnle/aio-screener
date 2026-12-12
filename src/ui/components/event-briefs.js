@@ -25,6 +25,7 @@ import { earningsSummary, filledBrief } from '../../domain/briefing/earnings-sum
 import { say } from '../../domain/shared/claim.js';
 import { metricFaceName } from '../../domain/content/display-names.js';
 import { safeExternalHref } from '../knowledge/safe-external-link.js';
+import { WATCH_NAME } from '../../domain/content/display-names.js';
 import { headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 
 // The reports a page holds for a brief's gap line (earnings-summary.js reactionGap): the news store when the caller has it.
@@ -135,7 +136,7 @@ export function summaryNode(doc, summary, { resultShown = false, reactionShown =
   return box;
 }
 
-export function briefNode(doc, stored, { showName = true, bodyOnly = false, open = false, sources = null, afterHours = null, store = null } = {}) {
+export function briefNode(doc, stored, { showName = true, bodyOnly = false, open = false, sources = null, afterHours = null, store = null, reading: withReading = true } = {}) {
   // A brief assembled before its calendar estimate was read is compared with it here, by the producer's rule —
   // the same fill the one-line outcome and the summary read (earnings-summary.js filledBrief).
   const brief = stored?.kind === 'earnings' ? filledBrief(stored, calendarOf(doc)) : stored;
@@ -154,8 +155,9 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   else if (brief.headline) box.append(el(doc, 'p', koreanReleaseText(brief.headline), 'event-brief__headline'));
   // What the decision or the report meant, by rule over the brief, the closes and the day ledger (session-events.js
   // briefReading: priced or not, the same-day index, the dot plot; the result, the guide, the first day against its group).
-  // The same line 브리핑's 발표와 결정 prints; its owner loads after the card.
-  if (!bodyOnly && (brief.kind === 'fomc' || brief.kind === 'earnings')) {
+  // 브리핑's 발표와 결정 owns that line for the market's events and 재무 공시's card for its company; 뉴스 › 발표 (`reading:
+  // false`, as its macro cards) prints the brief without it. Its owner loads after the card.
+  if (withReading && !bodyOnly && (brief.kind === 'fomc' || brief.kind === 'earnings')) {
     const line = el(doc, 'p', null, 'event-brief__reading');
     line.hidden = true;
     box.append(line);
@@ -210,7 +212,8 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   // v59.45 (pipeline review P21-LIFECYCLE-01): after the last search a missing summary is "not found", not "not yet".
   else if (!points?.done && (points?.attempts || 0) >= CALL_SEARCH_MAX_ATTEMPTS) more.append(el(doc, 'p', `${brief.kind === 'fomc' ? '기자회견' : '컨퍼런스콜'} 요약은 보도에서 찾지 못했습니다.`, 'event-brief__note'));
   else if (brief.kind !== 'fomc' || brief.status !== 'complete') more.append(el(doc, 'p', `${brief.kind === 'fomc' ? '기자회견' : '컨퍼런스콜'} 요약은 아직 정리 전입니다.`, 'event-brief__note'));
-  section('다음 확인', (brief.watch || []).map(watchItem));
+  // The brief's own watch list, not the day's one 다음 확인 (display-names.js WATCH_NAME).
+  section(WATCH_NAME, (brief.watch || []).map(watchItem));
   const source = el(doc, 'p', null, 'event-brief__source');
   source.append(doc.createTextNode(sources ? `${brief.kind === 'fomc' ? 'FOMC 금리 결정' : `${brief.nameKo} 실적`}: ` : '데이터 출처: '));
   const sourceHref = safeExternalHref(brief.source?.url);
@@ -443,7 +446,7 @@ function paintBriefs(doc, root, { rerender, macro, id, frame, className, limits 
   const leaderCards = tiers.notable.filter((brief) => brief.kind === 'earnings' && MOVER_BY_SYMBOL[brief.symbol] && nowMs - (Date.parse(brief.publishedAt) || 0) <= LEADER_CARD_MS).slice(0, LEADER_CARDS);
   const lines = tiers.notable.filter((brief) => !leaderCards.includes(brief));
   // The release's reading line is 매크로 › 발표's (one sentence, one screen); 뉴스 keeps the figures and the band.
-  const parts = [head, ...macro.map((release) => macroNode(doc, release, { reading: false })),...[...tiers.core, ...leaderCards].map((brief) => briefNode(doc, brief, { sources, afterHours: root?._aioAfterHours || null }))];
+  const parts = [head, ...macro.map((release) => macroNode(doc, release, { reading: false })),...[...tiers.core, ...leaderCards].map((brief) => briefNode(doc, brief, { sources, afterHours: root?._aioAfterHours || null, reading: false }))];
   const all = [...tiers.core, ...tiers.notable, ...tiers.rest];
   const flows = flowsNode(doc, root, tiers.core[0], all);
   // 뉴스 › 발표's head (DESIGN §6.1-1): what this season's reports did to their prices, over the cards; its record is the

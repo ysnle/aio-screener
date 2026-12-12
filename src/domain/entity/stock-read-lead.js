@@ -18,7 +18,7 @@ import { marketOfSymbol } from '../market/session/session-time.js';
 import { earningsMoment } from '../fundamental/earnings-schedule.js';
 import { withAndParticle, withTopicParticle, withSubjectParticle } from '../content/korean-particle.js';
 import { shortDate } from '../content/date-labels.js';
-import { themeMedianName, monthWindowName } from '../content/display-names.js';
+import { themeMedianName, monthWindowName, WATCH_NAME } from '../content/display-names.js';
 import { RULES } from '../rules/thresholds.js';
 import { firstOfSessionsEndingAt } from '../market/session/market-calendar.js';
 
@@ -135,7 +135,7 @@ function ladderSaid(brief, { row, history }) {
 
 /**
  * What to check next, with the theme's month as context: "소프트웨어/클라우드 테마 3/2까지 한 달(12종목 중앙값) -15.1%입니다.
- * 다음 확인: 첫 정규장 종가, 증권사 이익 추정치 수정, 다음 실적 3/3(화) 장 마감 후 · 한국 3/4(수) 아침."
+ * 다음에 볼 것: 첫 정규장 종가, 증권사 이익 추정치 수정, 다음 실적 3/3(화) 장 마감 후 · 한국 3/4(수) 아침."
  * `due`: earnings-schedule.js reportDueFor; `month`: stock-session-tie.js themeMonthMove; `later`: laterIndexMove.
  */
 export function nextCheck({ symbol, session = null, report = null, due = null, month = null, later = null, nowMs = Date.now() } = {}) {
@@ -156,7 +156,8 @@ export function nextCheck({ symbol, session = null, report = null, due = null, m
   const daysTo = due?.kind === 'next' ? -reportAgeDays(due.date, sym, nowMs) : NaN;
   if (daysTo >= 0 && daysTo <= REPORT_HEAD_DAYS) { const moment = earningsMoment(due); if (moment?.text) items.push(`다음 실적 ${moment.text}`); }
   const contextSaid = sayJoin(context.map((part) => say('{p}.', { p: part })), ' ');
-  const check = items.length ? say('다음 확인: {i}.', { i: items.join(', ') }) : NOTHING;
+  // The company's own watch list, not the day's one 다음 확인 (display-names.js WATCH_NAME).
+  const check = items.length ? say(`${WATCH_NAME}: {i}.`, { i: items.join(', ') }) : NOTHING;
   const said = sayJoin([contextSaid, check], ' ');
   // `context` sits with the session's figures, `check` is its own line.
   return said.text ? { ...said, context: contextSaid, check } : null;

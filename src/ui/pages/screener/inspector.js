@@ -5,6 +5,8 @@ import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, readRowNumber } from '../../../data/contracts/screener.js';
 import { FACTOR_LABELS, dividendYieldText, filingBasisMismatch, filingBasisSummary } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
+import { screenerRowRecord, rankBasisText, cautionText, evidenceText, weightedFactorAverage } from '../../../domain/screener/row-record.js';
+import { withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { screenerMarket, formatScreenerPrice } from '../../../domain/instruments/listing-market.js';
 import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
 import { modelContraryEvidence } from '../../../domain/technical/bands.js';
@@ -49,10 +51,10 @@ function renderWhyRange(documentRef, row) {
   bar.className = 'scr-range52 scr-why-range-bar';
   bar.setAttribute('role', 'img');
   bar.setAttribute('aria-label', `52주 저점과 고점 사이 ${Math.round(position * 100)}% 지점`);
-  const dot = documentRef.createElement('span');
-  dot.className = 'scr-range52-dot';
-  dot.style.left = `${(position * 100).toFixed(1)}%`;
-  bar.append(dot);
+  const mark = documentRef.createElement('span');
+  mark.className = 'scr-range52-mark';
+  mark.style.left = `${(position * 100).toFixed(1)}%`;
+  bar.append(mark);
   const legend = documentRef.createElement('div');
   legend.className = 'scr-why-range-legend sx-meta';
   const part = (value) => { const node = documentRef.createElement('span'); node.textContent = value; return node; };
@@ -138,7 +140,6 @@ export function createInspectorController(ctx) {
          const drawer = documentRef.getElementById('scr-why-drawer');
          if (!drawer || !row) return;
          const explanation = row.rankExplanation || {};
-         const readiness = row.fieldReadiness?.coverage || {};
           // P1164/B04(12:W12-B): screenStatus=passed만으로 'WhyRanked'라 부르지 않는다.
           // 도메인이 분리한 필터/순위/설명 상태를 renderer도 그대로 사용한다.
           // LC-40: 엔진 어휘는 'ranked'/'unavailable'/'not-requested'다. 이전 비교('available')는
@@ -146,7 +147,6 @@ export function createInspectorController(ctx) {
           const filterState = row.screenFilterState || row.screenStatus;
           const rankingState = row.screenRankingState || (row.screenRank != null ? 'ranked' : 'unavailable');
           const ordinalRank = finite(row.screenRank);
-          const rawFactorRank = finite(explanation.contributions?.rank);
           const filterLabel = filterState === 'passed' ? '필터 통과'
             : filterState === 'rejected' ? '필터 미충족' : '필터 판정 보류';
           const rankingLabel = rankingState === 'ranked' ? '순위 계산됨'
@@ -159,19 +159,19 @@ export function createInspectorController(ctx) {
          // row, independent of the user's filters — MRVL after -13.8% in five sessions read "걸린 반대 조건 없음".
          const filterContrary = explanation.contraryEvidence || [];
          const modelContrary = modelContraryEvidence(row);
-         const contrary = [...modelContrary.hits.map((hit) => `모델 점검: ${hit}`), ...filterContrary.map((hit) => `등록 조건: ${hit}`)];
          // 개편 v2 (3c): the inspector leads with the ticker, its order among ranked rows and the last close.
          setText('scr-why-title', row.sym || row.symbol || '종목');
          setText('scr-why-subtitle', row.name || '연구용 상대 순위 설명');
          const inspectState = selectScreenerState(store.getState()) || {};
          const rowMarket = screenerMarket(row);
-         // The overall rank and its denominator (rows of the market carrying one), the same pair as the 백분위 sort and
-         // the page header — not the active screen's order, which the 순서 column shows. The table has no column of it.
+         // The inspector's one lead score is the row's percentile, named with the set it ranks within and its
+         // place there by that same order (the market's ranked rows, the page header's count) — not the table's current
+         // sort, which the 순서 column numbers. The row cell and this panel read one record (row-record.js), so the caution
+         // count and the evidence share cannot differ between them. A held ranking shows no score, as the cell shows none.
          const rankedInMarket = overallRankedCount(inspectState.rows || [], rowMarket);
-         // Review fix: a held ranking shows no order, as the table's 백분위 cell shows none.
          const rankHoldNow = marketRankingMetadata(inspectState.metadata, rowMarket)?.available === false || !!root?._aioRankingHold;
-         const ordinalForLine = rankHoldNow ? null : finite(row.overallRank);
-         setText('scr-why-rankline', ordinalForLine == null ? '순위 계산 보류' : rankedInMarket ? `순위 매긴 ${rankedInMarket}종목 중 ${ordinalForLine}위` : `전체 ${ordinalForLine}위`);
+         const record = screenerRowRecord(row, { rankedCount: rankedInMarket || null, hold: rankHoldNow });
+         setText('scr-why-rankline', rankBasisText(record));
          const inspectLive = liveRow(row, liveReader);
          const inspectPrice = finite(inspectLive.price);
          setText('scr-why-price', inspectPrice == null ? '—' : formatScreenerPrice(inspectPrice, String(row.instrumentRef?.currency || row.currency || '').trim().toUpperCase() || null));
@@ -185,22 +185,16 @@ export function createInspectorController(ctx) {
            const own = sameSession ? readRowNumber(row, key, 'display') : null, base = sameSession ? readRowNumber(benchmark, key, 'display') : null;
            return own != null && base != null ? own - base : null;
          };
-          const factorConfidence = finite(row.confidence);
-           // LC-40: 두 rank를 이름으로 분리한다 — 표시 순위는 통과 행의 서수, 팩터 원값은 순위
-           // 입력(0~100)이다. 둘 다 'rank'라 부르면 서로 다른 숫자를 같은 값으로 오해한다.
-           const rankText = `표시 순위 ${ordinalRank == null ? '—' : ordinalRank}, 팩터 원값 ${rawFactorRank == null ? '—' : rawFactorRank.toFixed(2)}`;
-          // One reader line — rank, percentile, data completeness. The ledger detail
-          // (filter/ranking states, raw factor input, factor confidence) stays on hover.
-          const percentileValue = finite(row.rank);
+          // One reader line: the state and the rank's evidence share (the record's one coverage figure — the weighted share
+          // of the factors the composite used). The ledger detail (filter/ranking states, the active screen's own order)
+          // stays on hover; the blended confidence and the all-fields readiness share are not quoted beside it.
           const statusEl = documentRef.getElementById('scr-why-status');
-          // v59.55 (alignment pass): the rank and percentile are the panel head's numbers; repeating them here under another
-          // population ("조건 통과 종목 중") read as a second rank. The line keeps the state and the data coverage.
-          setText('scr-why-status', [
-            title,
-            readiness.coveragePct == null ? null : `순위에 필요한 값 ${Math.round(readiness.coveragePct)}% 있음`
-          ].filter(Boolean).join(' · '));
-          if (statusEl) statusEl.title = `${filterLabel}, ${rankingLabel}, ${rankText}${percentileValue == null ? '' : `, 전체 백분위 ${percentileValue.toFixed(0)}`}, 팩터 근거 ${factorConfidence == null ? '—' : `${Math.round(factorConfidence * 100)}%`} (수익확률 아님)`;
+          setText('scr-why-status', [title, evidenceText(record)].filter(Boolean).join(' · '));
+          if (statusEl) statusEl.title = `${filterLabel}, ${rankingLabel}${ordinalRank == null ? '' : `, 지금 조건 화면 순서 ${ordinalRank}번째`}`;
          const uncheckedNote = modelContrary.unchecked.length ? ` 자료가 없어 점검하지 못한 항목: ${modelContrary.unchecked.join(', ')}.` : '';
+         // A held row's checks are its 주의 신호 (the count the row cell and the preview print); another row's are checks.
+         const checkWord = record.caution.count ? '주의 신호' : '모델 점검';
+         const contrary = [...modelContrary.hits.map((hit) => `${checkWord}: ${hit}`), ...filterContrary.map((hit) => `등록 조건: ${hit}`)];
          setText('scr-why-contrary', `${contrary.length ? contrary.join(', ') : row.screenStatus === 'unavailable' ? '필수 근거 미수신으로 등록 조건 판단을 보류했고, 모델 점검(5거래일 낙폭, 20·50·200일선, RSI, 이익 정점 PER)에는 걸리지 않았습니다.' : '모델 점검(5거래일 낙폭, 20·50·200일선, RSI, 이익 정점 PER)과 등록된 반대 조건 모두에 걸리지 않았습니다 — 위험이 없다는 뜻은 아닙니다.'}${uncheckedNote}`);
           // v58.75 (teach-and-check D7): the chosen screen's conditions with this row's values and the near-threshold ones.
           {
@@ -252,9 +246,10 @@ export function createInspectorController(ctx) {
          setText('scr-why-preview', [
            trendWords ? `종가가 ${trendWords}에 있습니다.` : null,
            excess3m == null ? null : `3개월 수익률(${returnText(readRowNumber(row, 'ret3m', 'display'))})은 ${directionOf(excess3m, 1) == null ? 'S&P 500과 비슷합니다' : `S&P 500보다 ${Math.abs(excess3m).toFixed(1)}%p ${excess3m > 0 ? '높습니다' : '낮습니다'}`}.`,
-           // Only what is wrong: a complete row with no warning is the status line's "조건 통과" already.
-           missing.length || contrary.length || row.screenStatus === 'unavailable'
-             ? `${missing.length ? `빠진 필수값 ${missing.length}개` : '빠진 필수값 없음'}, ${contrary.length ? `주의 신호 ${contrary.length}개` : row.screenStatus === 'unavailable' ? '판정 보류' : '주의 신호 없음'}.` : null
+           // Only what is wrong, in the record's counts: a complete row with no caution is the status line's "조건 통과"
+           // already. Model checks of a row the trend gate does not hold are listed in the fold, not counted here.
+           ((flags) => (flags.length ? `${flags.join(', ')}.` : null))([missing.length ? `빠진 필수값 ${missing.length}개` : null, cautionText(record) || null,
+             filterContrary.length ? `등록한 반대 조건 ${filterContrary.length}개` : null, row.screenStatus === 'unavailable' ? '판정 보류' : null].filter(Boolean))
          ].filter(Boolean).join(' '));
          renderExcessBars(documentRef, row, benchmark);
          renderWhyRange(documentRef, row);
@@ -265,7 +260,9 @@ export function createInspectorController(ctx) {
            // P1165 (12 W12-B): 막대는 '정규화 점수'다. 적용 가중치와 가중 기여를 같은 줄에서 분리해
            // 보여주고, 랭킹 합성이 실제로 무엇을 평균했는지(원값)도 이 자리에서 밝힌다.
            const appliedWeights = marketRankingMetadata(selectScreenerState(store.getState())?.metadata, screenerMarket(row)).appliedFactorWeights || {};
-           const weightSum = factors.reduce((sum, [key]) => sum + (finite(appliedWeights[key]) == null ? 0 : Number(appliedWeights[key])), 0);
+           // The bars' weighted average and each bar's part of it (row-record.js) — named 가중 평균 everywhere, never the score.
+           const blend = weightedFactorAverage(row.factorScores, appliedWeights);
+           const partOf = new Map(blend.parts.map((item) => [item.key, item]));
            if (!factors.length) factorList.appendChild(text(documentRef, '팩터 점수 미수신'));
            // 개편 v2 (3c): heaviest weight first; the author·year line appears only for a factor the score actually weights.
            const weightOf = (key) => finite(appliedWeights[key]) ?? 0;
@@ -291,33 +288,36 @@ export function createInspectorController(ctx) {
              const fill = documentRef.createElement('span');
              fill.style.width = `${Math.max(0, Math.min(100, Number(value)))}%`;
              track.appendChild(fill);
-             const weight = finite(appliedWeights[key]);
-             const share = weight != null && weightSum > 0 ? weight / weightSum : null;
-             const contribution = share == null ? null : Number(value) * share;
+             const { weight = null, share = null, part: contribution = null } = partOf.get(key) || {};
              const note = documentRef.createElement('p');
              note.className = 'scr-why-factor-evidence';
              // v59.55 (visual audit): the bar line keeps weight and contribution; the study behind the factor moves to the fold below.
              if (share > 0 && FACTOR_EVIDENCE[key]) evidenceLines.push(`${FACTOR_LABELS[key]?.label || key}: ${FACTOR_EVIDENCE[key]}`);
-             note.textContent = share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `순위 반영 ${Math.round(share * 100)}%${contribution == null ? '' : `, ${contribution.toFixed(1)}점 더함`}`;
-             item.title = `${description || key}, 정규화 점수 ${Number(value).toFixed(1)}, 적용 가중치 ${weight == null ? '미수신' : Number(weight).toFixed(3)}, 가중 기여 ${contribution == null ? '계산 불가' : contribution.toFixed(2)}`;
+             // The bar's weight on the face; its part of the weighted average is the hover (the parts summed to 61.6 beside a
+             // percentile of 97 and read as the score).
+             note.textContent = share == null ? '비중 미수신 — 순위 합산에 쓰이지 않았습니다' : `비중 ${Math.round(share * 100)}%`;
+             item.title = `${description || key}, 섹터 안 점수 ${Number(value).toFixed(1)}, 적용 가중치 ${weight == null ? '미수신' : Number(weight).toFixed(3)}, 가중 평균에 ${contribution == null ? '계산 불가' : contribution.toFixed(2)}`;
              item.append(head, track, note);
              // A P/E on a margin far above the company's own norm is still scored; the value bar names it (peak-earnings.js).
              const peakNote = key === 'value' ? peakEarningsNote(row) : '';
              if (peakNote) item.append(Object.assign(documentRef.createElement('p'), { className: 'scr-why-factor-evidence', textContent: peakNote }));
              factorList.appendChild(item);
            });
-           // Name the chain instead of calling different numbers '합성' —
-           // the weighted sum of the bars is an intermediate value; the score shown is that sum's
-           // percentile among computable stocks, and the displayed rank is the order among passing rows.
-           const weightedSum = factors.reduce((sum, [key, value]) => {
-             const weight = finite(appliedWeights[key]);
-             return weight == null || !(weightSum > 0) ? sum : sum + Number(value) * weight / weightSum;
-           }, 0);
-           const percentile = finite(row.rank);
+           // The bars' weighted average (61.6) and the percentile (97) are two different numbers, said so on the face
+           // under the bars: the average is the bars' material, the percentile is the composite's place among the market's
+           // ranked rows. The chain itself is the fold's.
+           const average = blend.average;
+           const percentile = record.percentile;
+           if (factors.length && average != null && percentile != null) {
+             const bridge = documentRef.createElement('p');
+             bridge.className = 'scr-why-factor-bridge';
+             bridge.textContent = `막대 가중 평균 ${average.toFixed(1)}, ${withTopicParticle(`백분위 ${Math.round(percentile)}`)} ${record.marketLabel} ${record.rankedCount ? `${record.rankedCount}종목` : '계산 가능 종목'} 사이 자리입니다.`;
+             factorList.appendChild(bridge);
+           }
            const rankLine = documentRef.createElement('div');
            rankLine.className = 'scr-why-factor-note';
            rankLine.textContent = factors.length
-             ? `계산 순서: ① 팩터마다 같은 섹터 안에서 정규화(막대, 0~100 환산) → ② 가중 합 ${weightedSum.toFixed(1)} → ③ 계산 가능한 종목들 사이에서 그 합의 백분위 ${percentile == null ? '—' : percentile.toFixed(0)}(100 = 맨 위, 만점이라는 뜻이 아님) → ④ 조건을 통과한 종목 중 ${ordinalRank == null ? '—' : `${ordinalRank}위`}. 가중 합과 백분위가 다른 것은 ③에서 다시 줄을 세우기 때문입니다.`
+             ? `계산 순서: ① 팩터마다 같은 섹터 안에서 정규화(막대, 0~100 환산) → ② 비중대로 합성(막대로 보면 가중 평균 ${average == null ? '—' : average.toFixed(1)}) → ③ 그 합성값을 ${record.marketLabel} 계산 가능 종목 사이에서 줄 세운 백분위 ${percentile == null ? '—' : Math.round(percentile)}(100 = 맨 위, 만점이라는 뜻이 아님), 같은 순서로 ${record.ordinal == null ? '—' : `${record.ordinal}위`} → ④ 지금 조건 화면 순서 ${ordinalRank == null ? '—' : `${ordinalRank}번째`}. 가중 평균과 백분위가 다른 것은 ③에서 다시 줄을 세우기 때문입니다.`
              : '팩터 점수 미수신 — 순위를 해석하지 않습니다.';
            // 개편 v2 (3c): the calculation chain and the factor overlap fold under the bars so the inspector stays short.
            const calc = documentRef.createElement('details');

@@ -21,7 +21,7 @@
 #page-ticker #ticker-hero-pnl { order: 4; font-size: 12px; color: var(--color-text-secondary); }
 #page-ticker #ticker-summary-price-basis { order: 3; }
 #page-ticker .entity-summary-price-basis { font-size: 12px; color: var(--color-text-secondary); max-width: none; }
-#page-ticker #ticker-back-btn-main { height: 28px; min-height: 28px; padding: 0 12px !important; font-size: 12px; font-weight: 500; }
+#page-ticker #ticker-back-btn-main { min-height: 44px; padding: 0 12px !important; font-size: 14px; font-weight: 500; }
 
 /* Search: one soft row, shown while no company is open. */
 #page-ticker .v2-stock-search {
@@ -135,7 +135,10 @@
 /* v59.70 (S15): three sections — 매출과 이익률 추세 · 현금흐름과 발생액 · SEC 연간 요약 (fiscal-read.js fiscalSection). */
 #page-fundamental .fiscal-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #page-fundamental .fiscal-section + .fiscal-section { margin-top: 14px; }
-#page-fundamental .fiscal-section__title { margin: 0 2px; font-size: 17px; font-weight: 600; color: var(--color-text-primary); }
+/* v61.02 C-11: the flow is cards under headings; the cards keep the box edge and the headings (the only unboxed text,
+   group h2 and section h3) start on the page's text column — the h3 sat 2px off it, the h2 on the box edge. */
+#page-fundamental #fund-flow :is(.fiscal-group > .briefing-h2, .fiscal-section > .fiscal-section__title) { padding-inline-start: var(--page-text-x); }
+#page-fundamental .fiscal-section__title { margin: 0; font-size: 17px; font-weight: 600; color: var(--color-text-primary); }
 #page-fundamental :is(.fiscal-group, .fiscal-peers) { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #page-fundamental .fiscal-group + .fiscal-group { margin-top: 14px; }
 #page-fundamental [data-entity-section="sec"] #fund-native-sec-report { margin-top: 0; }

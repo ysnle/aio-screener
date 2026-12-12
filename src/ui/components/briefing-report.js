@@ -26,7 +26,6 @@ import { faceUnits } from '../../domain/content/face-terms.js';
 import { hasFinalConsonant } from '../../domain/content/korean-particle.js';
 import { breadthHead } from '../../domain/briefing/session-breadth-head.js';
 import { sectorMoves } from './sector-moves.js';
-import { safeExternalHref } from '../knowledge/safe-external-link.js';
 const SVG = 'http://www.w3.org/2000/svg';
 
 const show = (node, on) => { if (node) node.hidden = !on; return node; };
@@ -64,8 +63,7 @@ export function briefingHead(hero, narrative, breadth = '') {
   // What happened first, in the ledger's size words when its lead groups give a head (day-narrative.js headOf: "AI
   // 인프라·반도체가 급락하며 S&P 500도 내린 날입니다."), else how widely the day ran, else the S&P 500's day word.
   const state = narrative?.head?.text || breadth || (hero?.word ? `${shortDate(hero.asOf)} 미국 정규장은 S&P 500 기준 ${hero.word}${hasFinalConsonant(hero.word) ? '이었' : '였'}습니다.` : '');
-  // Then what the price put on (day-narrative.js reflects: the day against the S&P 500's estimate revisions).
-  return [state, why, narrative?.reflects?.text || ''].filter(Boolean).join(' ');
+  return [state, why].filter(Boolean).join(' ');
 }
 
 // 시장 상태's verdict as a labelled link line ("시장 상태 판정: 부담 우세 →"): the verdict's sentences are 시장 상태's own, so
@@ -233,7 +231,7 @@ export function earningsTableRows(briefs, asOf, { afterHours = null, calendar = 
 
 // On a phone each row lays out as a card (briefing-report.css): the name and the reaction on one line, then the result,
 // then the guidance.
-function paintEarnings(doc, all) {
+export function paintEarnings(doc, all) {
   const section = doc.getElementById('briefing-earnings');
   const host = doc.getElementById('briefing-earnings-table');
   if (!show(section, all.length > 0) || !host) return;
@@ -263,7 +261,8 @@ function paintEarnings(doc, all) {
     const told = el(doc, 'td', row.result && row.guidance ? row.result : row.result || row.guidance, 'br-earnings__result');
     if (!(row.result && row.guidance)) told.colSpan = 2;
     const answer = el(doc, 'td', null, 'br-earnings__reaction');
-    if (row.reaction.value) answer.append(el(doc, 'b', row.reaction.value, `br-earnings__move is-${row.reaction.value.startsWith('+') ? 'up' : /^[-−]/.test(row.reaction.value) ? 'down' : 'flat'}`), el(doc, 'small', row.reaction.basis, 'br-earnings__basis'));
+    // The figure and its basis are two words to a screen reader too ("-0.1% 장전 12/11 23:25", never "-0.1%장전").
+    if (row.reaction.value) answer.append(el(doc, 'b', row.reaction.value, `br-earnings__move is-${row.reaction.value.startsWith('+') ? 'up' : /^[-−]/.test(row.reaction.value) ? 'down' : 'flat'}`), doc.createTextNode(' '), el(doc, 'small', row.reaction.basis, 'br-earnings__basis'));
     // The guidance figure is content, not a hint: its class says so (the secondary-text words include "guide").
     tr.append(name, told, ...(row.result && row.guidance ? [el(doc, 'td', row.guidance, 'br-earnings__guidance')] : []), answer);
     body.append(tr);
@@ -288,16 +287,19 @@ function paintFine(doc, tiles) {
 }
 
 // 발표와 결정, under the index chips: the session's and the previous session's FOMC decision, monthly releases and tier-1
-// reports, each with its rule reading (session-events.js), then the session's top reported story once, as a report with
-// its date (session-top-story.js), and a link to the full briefs on 뉴스 › 발표. A quiet window leaves no block.
+// reports, each with its rule reading (session-events.js), then the move the session's top reported story is tied to, in
+// the ledger's cause words, with a link to the story on 뉴스 (session-top-story.js), and a link to the full briefs on
+// 뉴스 › 발표. A quiet window leaves no block.
 export function paintEventBlock(doc, events, story) {
   let host = doc.getElementById('briefing-events');
-  if (!events.length && !story) { host?.remove(); return; }
+  // index.html holds the block's place ([data-pending]) until this first decision.
+  if (host) delete host.dataset.pending;
+  if (!events.length && !story?.cause) { host?.remove(); return; }
   if (!host) {
     host = el(doc, 'section', null, 'br-section br-events');
     host.id = 'briefing-events';
     host.setAttribute('aria-labelledby', 'briefing-events-title');
-    const anchor = doc.getElementById('briefing-hero') || doc.getElementById('briefing-read');
+    const anchor = doc.getElementById('briefing-day') || doc.getElementById('briefing-hero') || doc.getElementById('briefing-read');
     if (!anchor) return;
     anchor.after(host);
   }
@@ -312,13 +314,17 @@ export function paintEventBlock(doc, events, story) {
     if (event.reading?.text) li.append(doc.createTextNode(` ${faceUnits(event.reading.text)}`));
     list.append(li);
   }
-  if (story) {
+  // The story's headline is 뉴스's (주요 lists it); here the move it is tied to, in the ledger's cause words, and a link there.
+  if (story?.cause) {
     const li = el(doc, 'li', null, 'br-events__item br-events__story');
-    const href = safeExternalHref(story.link);
-    const cite = el(doc, href ? 'a' : 'span', story.title);
-    if (href) { cite.href = href; cite.target = '_blank'; cite.rel = 'noopener noreferrer'; }
-    cite.title = story.original || story.title;
-    li.append(el(doc, 'b', '보도된 이유', 'br-events__title'), doc.createTextNode(` ${shortDate(story.date)} 보도: `), cite);
+    const move = story.cause.change == null ? story.cause.label : `${story.cause.label} ${signedText(story.cause.change, 1, '%')}`;
+    const go = el(doc, 'button', '기사 → 뉴스', 'br-moved__news');
+    go.type = 'button';
+    go.dataset.action = 'showPage';
+    go.dataset.arg = 'market-news';
+    go.dataset.view = 'main';
+    go.title = story.title;
+    li.append(el(doc, 'b', '보도된 이유', 'br-events__title'), doc.createTextNode(` ${shortDate(story.date)} ${move}: ${story.cause.word} `), go);
     list.append(li);
   }
   const nodes = [head, list];
@@ -374,7 +380,8 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   if (!root?._aioSessionPath) import('./home-index-strip.js').then(({ loadSessionPath }) => loadSessionPath(root)).catch(() => {});
   const opening = readMarketOpening(root, interpretation);
   const hero = reportHero(opening, history);
-  paintHero(doc, hero);
+  // The chips' host holds its place ([data-pending]) until the close record has loaded; with it, no chips hide it.
+  if (hero || history.length) { delete doc.getElementById('briefing-hero')?.dataset.pending; paintHero(doc, hero); }
   // The day ledger (loaded by readMarketOpening): its ranks decide which earnings reaction a week row may name.
   const day = root?.[MARKET_DAY.key] || null;
   paintStanding(doc, reportStanding(opening, interpretation?.regime || null), opening?.asOf && day?.sessions?.us === opening.asOf ? nextOf(day, opening.asOf, nowMs) : null);
@@ -394,19 +401,17 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
     sectors: sectors.session === hero.asOf ? { count: sectors.rows.length, up: sectors.upCount } : null }) : '';
   const lead = briefingHead(hero, narrative, breadth) || narrativeFor('briefing', narrative).join(' ');
   const headline = doc.getElementById('briefing-read-headline');
-  if (headline && lead) headline.textContent = lead;
-  doc.getElementById('briefing-read-points')?.replaceChildren(...weekSaid(sessionSequence(history, asOf), history, asOf).map((text) => el(doc, 'li', faceUnits(text))));
-  // The release of the last days in its owner's one sentence (release-reading.js line: "11월 고용보고서: 일자리 -0.6만 명,
-  // 실업률 4.0%(예상 4.1%) — 엇갈림. …") after the why, and the 10-year's answer to it beside the week's rate sentence.
-  // The owner loads after the face, outside the boot set.
+  // index.html holds the head's measured height ([data-pending], briefing-report.css) until the first head is written.
+  if (headline && lead) { headline.textContent = lead; delete headline.dataset.pending; }
+  const points = [narrative?.reflects?.text, ...weekSaid(sessionSequence(history, asOf), history, asOf)];
+  doc.getElementById('briefing-read-points')?.replaceChildren(...points.filter(Boolean).map(text => el(doc, 'li', faceUnits(text))));
+  // Keep the release and the 10-year response together in the week. A late release must not move the close.
   import('../../domain/macro/release-reading.js').then(({ leadReleaseReading, releaseInputsOf }) => {
     const reading = leadReleaseReading(releaseInputsOf(root, nowMs));
-    if (!reading || !headline?.isConnected) return;
-    // Rewritten from the owner's own head text: the page's head rank (behaviors/head-rank.js) has already moved the why
-    // into the lede, and a repaint from the split head alone would drop it.
-    if (reading.line && lead) headline.textContent = `${lead} ${faceUnits(reading.line)}`;
     const points = doc.getElementById('briefing-read-points');
-    if (reading.rateLine && points && !points.querySelector('.br-read__release')) points.append(el(doc, 'li', faceUnits(reading.rateLine), 'br-read__release'));
+    if (!reading || !points?.isConnected || points.querySelector('.br-read__release')) return;
+    const release = [reading.line, reading.rateLine].filter(Boolean).join(' ');
+    if (release) points.append(el(doc, 'li', faceUnits(release), 'br-read__release'));
   }).catch(() => {});
   paintEvents(doc, root, store, { asOf, week, history, briefs, day, macroHistory: interpretation?.inputs?.macroHistory || root?._aioMacroHistory || null, nowMs });
   // A report 움직인 것 already tells (its row carries the result and the reported reason) is not a second row here: on 12/3

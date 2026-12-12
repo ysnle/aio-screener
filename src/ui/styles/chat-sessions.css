@@ -35,10 +35,24 @@
 #ai-panel .ai-ph-route:empty { display: none; }
 #ai-panel .ai-ph-close { grid-area: close; }
 @media (max-width: 743px) {
-  /* The close button keeps its own grid column (responsive.css placed it absolutely over a padded header). */
-  body #ai-panel .ai-ph { padding: 8px 8px 8px 12px; }
-  body #ai-panel .ai-ph-close { position: static; }
+  /* The close button keeps its own grid column (responsive.css placed it absolutely over a padded header).
+     v61.02 (review C-21, 500 px wide): the × measured about 20 px and the title sat on the panel's top edge. The close is
+     44x44 at a phone width on any pointer, and the header clears the status bar. */
+  body #ai-panel .ai-ph { padding: max(12px, env(safe-area-inset-top)) 8px 8px 14px; }
+  body #ai-panel .ai-ph-close { position: static; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-xl); }
+  /* An empty conversation: the screen's questions are full-width rows above the box (thumb reach), not a short chip row
+     under a blank list. */
+  #ai-panel[data-thread="empty"] .ai-chips { flex-direction: column; align-items: stretch; }
+  #ai-panel[data-thread="empty"] .ai-chip { min-height: 44px; text-align: left; }
+  #ai-panel .ai-empty-q { min-height: 44px; }
 }
+/* v61.02 (review B-01): the screen a question was asked on, above its bubble where the conversation changes screen. */
+#ai-panel .ai-msg-screen { font-size: 12px; color: var(--color-text-secondary); margin: 0 2px 3px; text-align: right; }
+/* v61.02 (review C-21): an empty conversation lists this session's recent questions just above the screen questions. */
+#ai-panel .ai-empty { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+#ai-panel .ai-empty-title { margin: 0; font-size: 12px; color: var(--color-text-secondary); }
+#ai-panel .ai-empty-q { text-align: left; font-size: 14px; line-height: 1.5; padding: 8px 12px; min-height: 36px; background: transparent; border: 0.5px solid var(--color-border); border-radius: var(--radius-element); color: var(--color-text-primary); cursor: pointer; overflow-wrap: anywhere; }
+@media (hover: hover) { #ai-panel .ai-empty-q:hover { background: var(--color-background-emphasized); } }
 #ai-panel .ai-ph-route[data-state="ok"] { color: var(--color-text-success); }
 #ai-panel .ai-ph-route[data-state="down"] { color: var(--color-text-warning); }
 #ai-panel .ai-session-controls { grid-area: controls; margin-left: 0; }

@@ -59,7 +59,7 @@ const RATCHET = Object.freeze({ 'src/domain/briefing/day-account.js': 0, 'src/do
   'src/domain/fundamental/fiscal-read.js': 0, 'src/domain/fundamental/quarter-read.js': 0,
   'src/domain/fundamental/earnings-quality.js': 0, 'src/domain/fundamental/peer-read.js': 0,
   // market-story: the opening read is printed from claims; the 10 are the week card's older sentences (11 before).
-  'src/domain/market/story/market-story.js': 10,
+  'src/domain/market/story/market-story.js': 9,
   // cross-market: the opening's other-market rows, printed from claims from the start.
   'src/domain/market/story/cross-market.js': 0,
   // stock-session-tie: 종목 머리's market tie; leader-earnings: the leaders' next reports (names and dates only).

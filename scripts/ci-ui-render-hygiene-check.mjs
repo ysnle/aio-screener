@@ -121,9 +121,12 @@ try {
     await page.close();
   } catch (error) { failures.push({ message: `${viewport.name}: ${error.message}`, stack: error.stack }); } }));
 
-  // (c) the 360 px phone topbar — the narrowest supported phone width.
+  // (c) the phone topbar, including a compact viewport.
   const phone = await open({ name: 'phone360', width: 360, height: 780 });
-  await phone.waitForFunction(() => (document.getElementById('live-quote-ts')?.dataset.compact || '') !== '', { timeout: 15000 }).catch(() => {});
+  await phone.waitForFunction(() => (document.getElementById('live-quote-ts')?.dataset.compact || '') !== '', null, { timeout: 15000 }).catch(() => {});
+  // The footer is hidden while the active route reserves space for its first data. Check the
+  // settled layout after that hold clears (or the router's 8 s cap), including the version.
+  await phone.waitForFunction(() => !document.querySelector('.page.active:not([data-aio-holds="off"]) [data-pending]'), null, { timeout: 12000 });
   const top = await phone.evaluate(() => {
     const bar = document.querySelector('header.topbar');
     const ts = document.getElementById('live-quote-ts');
@@ -142,29 +145,59 @@ try {
   // The live status depends on the data's age when CI runs ("57분 전", "10/19 21:58", the 지난 시세 chip), so
   // the natural reading above passed or failed by the clock. Each worst-case pair is written into the bar and measured.
   const worstCases = [
+    { label: '지난 시세', compact: '지난 시세 12/12 04:21', text: '지난 시세 12/12 04:21' },
     { label: '시세 확인 중', compact: '10/19 21:58', text: '서버 10/19 21:58 기준 · 시세 16종' },
     { label: '지난 시세', compact: '10/19 21:58', text: '서버 10/19 21:58 기준 · 시세 16종' },
     { label: '지난 시세', compact: '23시간 전', text: '서버 23시간 전 · 시세 16종' },
     { label: '지난 시세', compact: '', text: '서버 23시간 전 · 시세 16종' }
   ];
-  for (const worst of worstCases) {
-    const forced = await phone.evaluate((sample) => {
-      const bar = document.querySelector('header.topbar');
-      const ts = document.getElementById('live-quote-ts');
-      const label = document.querySelector('#topbar-live-badge .topbar-live-label');
-      if (!bar || !ts || !label) return { missing: true };
-      label.textContent = sample.label;
-      ts.textContent = sample.text;
-      ts.dataset.compact = sample.compact;
-      const shown = (id) => { const el = document.getElementById(id); if (!el) return false; const box = el.getBoundingClientRect(); return box.width > 0 && box.height > 0 && box.right <= innerWidth + 1 && getComputedStyle(el).visibility !== 'hidden'; };
-      return { sample, barOverflow: bar.scrollWidth - bar.clientWidth, docOverflow: document.documentElement.scrollWidth - innerWidth, tsCut: ts.scrollWidth > ts.clientWidth + 1, version: shown('app-version-badge'), help: shown('topbar-help-btn'), ai: shown('topbar-ai-btn') };
-    }, worst);
-    shell.push(forced);
-    if (forced.missing || forced.barOverflow > 2 || forced.docOverflow > 2 || forced.tsCut || !forced.version || !forced.help || !forced.ai) {
-      failures.push({ message: `phone360: worst-case status "${worst.label} / ${worst.compact || worst.text}" overflows, cuts the time or hides the badge/help/AI buttons (2026-10-19)`, detail: forced });
+  for (const width of [320, 360]) {
+    await phone.setViewportSize({ width, height: 780 });
+    for (const worst of worstCases) {
+      const forced = await phone.evaluate((sample) => {
+        const bar = document.querySelector('header.topbar');
+        const ts = document.getElementById('live-quote-ts');
+        const label = document.querySelector('#topbar-live-badge .topbar-live-label');
+        const search = document.getElementById('topbar-search-btn');
+        if (!bar || !ts || !label || !search) return { missing: true };
+        label.textContent = sample.label;
+        ts.textContent = sample.text;
+        ts.dataset.compact = sample.compact;
+        const box = ts.getBoundingClientRect(), button = search.getBoundingClientRect();
+        if (!button.width || box.right > button.left + 1 || ts.scrollHeight > ts.clientHeight + 1)
+          return { overlap: true, end: box.right, search: button.left };
+        const shown = (id) => { const el = document.getElementById(id); if (!el) return false; const box = el.getBoundingClientRect(); return box.width > 0 && box.height > 0 && box.right <= innerWidth + 1 && getComputedStyle(el).visibility !== 'hidden'; };
+        return { sample, barOverflow: bar.scrollWidth - bar.clientWidth, docOverflow: document.documentElement.scrollWidth - innerWidth, tsCut: ts.scrollWidth > ts.clientWidth + 1, version: shown('app-version-badge'), help: shown('topbar-help-btn'), ai: shown('topbar-ai-btn') };
+      }, worst);
+      shell.push(forced);
+      if (forced.missing || forced.overlap || forced.barOverflow > 2 || forced.docOverflow > 2 || forced.tsCut || !forced.version || !forced.help || !forced.ai) {
+        failures.push({ message: `phone${width}: status "${worst.compact || worst.text}" clips, overlaps search or hides a control`, detail: forced });
+      }
     }
   }
   await phone.screenshot({ path: resolve(out, 'phone360-topbar.png'), clip: { x: 0, y: 0, width: 360, height: 140 } });
+  // A long page can repaint at the same height between opening the index and choosing a heading.
+  await phone.evaluate(() => {
+    const block = document.createElement('section');
+    block.id = 'index-canary';
+    block.style.minHeight = '500vh';
+    for (const label of ['First', 'Second']) {
+      const heading = document.createElement('h2');
+      heading.textContent = label;
+      block.append(heading);
+    }
+    document.querySelector('.page.active').append(block);
+  });
+  const index = phone.locator('.page.active .page-section-index');
+  await index.waitFor({ state: 'visible', timeout: 10000 });
+  await index.focus();
+  await phone.evaluate(() => {
+    const old = document.querySelector('#index-canary h2:last-child');
+    old.replaceWith(old.cloneNode(true));
+  });
+  await index.selectOption({ label: 'Second' });
+  check(await phone.evaluate(() => document.activeElement === document.querySelector('#index-canary h2:last-child')),
+    'section index must transfer focus to the current heading after a repaint');
   await phone.close();
 } catch (error) { failures.push({ message: error.message, stack: error.stack }); }
 finally { await closeAll({ browser, server }); }
@@ -194,4 +227,4 @@ if (fresh.length) {
   fresh.slice(0, 40).forEach((entry) => console.error(`- ${entry.kind} ${entry.viewport}/${entry.route} ${entry.signature} ${entry.size || ''} "${entry.text}"`));
   process.exit(1);
 }
-console.log(`v57.54 UI render hygiene PASS: ${ROUTE_IDS.length} routes × ${VIEWPORTS.length} viewports + 360px topbar; no new offenders (current: ${summary}; ${current.length} kinds, baseline ${baseline.size}, fixed since baseline ${fixed.length}).`);
+console.log(`v57.54 UI render hygiene PASS: ${ROUTE_IDS.length} routes × ${VIEWPORTS.length} viewports + 320/360px topbar and section navigation; no new offenders (current: ${summary}; ${current.length} kinds, baseline ${baseline.size}, fixed since baseline ${fixed.length}).`);

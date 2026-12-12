@@ -74,7 +74,7 @@ if (ten20 != null) {
 if (ten5 != null && storyRow('rates')) check('v59.70 6 시장 상태 story quotes the verdict table\'s 10-year 5-session change', num(storyRow('rates'), /10년(?: [\d/]+까지)? [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === ten5, `${storyRow('rates')} vs ${ten5}`);
 if (hy?.value != null) {
   const hy20 = Math.round(hy.value); const hy5 = Math.round(hy.d5);
-  check('v59.70 5 매크로 credit chapter quotes the one 20-session OAS reading', num(creditNow, /하이일드 (?:국채 대비 추가 금리 )?[\d.]+ → [\d.]+%p? \(([+-]?\d+)bp\)/) === hy20, `${creditNow} vs ${hy20}`);
+  check('v59.70 5 매크로 credit chapter quotes the one 20-session OAS reading', num(creditNow, /하이일드 (?:국채 대비 추가 금리 )?[\d.]+(?:bp)? → [\d.]+(?:bp|%p?) \(([+-]?\d+)bp\)/) /* v61.02: owner text in bp */ === hy20, `${creditNow} vs ${hy20}`);
   // The pair reads through the 10-year's last close; when that close is older than the HY observation, its HY
   // change is the 20-session reading at that close.
   const pairOlder = pairRow?.asOf && pairRow.asOf < hy.date;
@@ -85,7 +85,7 @@ if (hy?.value != null) {
   // before its last close); the axis's five-observation delta (hy5) started a day earlier and stays on the axis row.
   const inForce = (date) => (macroHistory?.series?.hyOas?.observations || []).filter(([day, value]) => day <= date && value != null).at(-1);
   const storyHy = story.available && inForce(story.start) && inForce(story.asOf) ? Math.round((inForce(story.asOf)[1] - inForce(story.start)[1]) * 100) : null;
-  if (storyRow('credit')) check('v60.85 시장 상태 story quotes the HY change over its own window', storyHy != null && num(storyRow('credit'), /하이일드(?: 이야기 구간\([\d/ →]+\))? [\d.]+ → [\d.]+% \(([+-]?\d+)bp\)/) === storyHy, `${storyRow('credit')} vs ${storyHy} (axis 5-observation ${hy5})`);
+  if (storyRow('credit')) check('v60.85 시장 상태 story quotes the HY change over its own window', storyHy != null && num(storyRow('credit'), /하이일드(?: 이야기 구간\([\d/ →]+\))? [\d.]+(?:bp)? → [\d.]+(?:bp|%) \(([+-]?\d+)bp\)/) /* v61.02: owner text in bp */ === storyHy, `${storyRow('credit')} vs ${storyHy} (axis 5-observation ${hy5})`);
 }
 // A threshold is said as a threshold: every credit flip distance short label starts with 기준.
 const creditAxis = (regime.axes || []).find((axis) => axis.id === 'credit');
@@ -247,7 +247,7 @@ check('v59.74 the backfill bar replaces a carried placeholder stamped on its own
       if (storyKind) check(`v59.84 [${tag}] 시장 이야기 credit is 'stress' exactly when the axis is 부담`, (storyKind === 'stress') === (judgement.state === 'burden'), `${storyKind} vs ${judgement.state}`);
       if (storyCredit) check(`v59.84 [${tag}] 시장 이야기 credit sentence is the shared credit reading`, storyCredit.read === creditReading(storyAt.credit.judgement, { cccTail: storyAt.credit.cccTail }), storyCredit.read);
       const reading = creditReading(judgement);
-      check(`v59.84 [${tag}] a 부담 from speed never reads as a level "폭"`, judgement.state !== 'burden' || judgement.cause.level || (!/크게 벌어졌|번질 수 있는 폭/.test(reading) && /부담 기준 [\d.]+% 아래/.test(reading)), reading);
+      check(`v59.84 [${tag}] a 부담 from speed never reads as a level "폭"`, judgement.state !== 'burden' || judgement.cause.level || (!/크게 벌어졌|번질 수 있는 폭/.test(reading) && /부담 기준 [\d.]+(?:bp|%) 아래/.test(reading) /* v61.02: the line in bp (credit-units.js) */), reading);
       const chaptersAt = buildMacroChapters({ macroHistory, history: at });
       const creditChapter = (Array.isArray(chaptersAt) ? chaptersAt : chaptersAt?.chapters || []).find((chapter) => chapter.id === 'credit');
       if (creditChapter && !day && creditWithheld) skip(`v59.84 [${tag}] 매크로 신용 장 state vs the 시장 상태 credit axis`, 'credit', creditWithheld, reg.asOf);

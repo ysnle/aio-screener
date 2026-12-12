@@ -24,7 +24,7 @@ import { chartReadCards, chartStructureRows } from '../../domain/technical/chart
 import { navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 import { rsiWilder, smaLast } from '../../domain/technical/definitions.js';
 import { chartSubjectOf, subjectReads } from '../../domain/technical/chart-subject.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, changeText } from '../../domain/shared/number.js';
 import { setupOf } from '../../domain/technical/setup-board.js';
 import { bufferedTrend } from '../../domain/technical/bands.js';
 import { withTopicParticle } from '../../domain/content/korean-particle.js';
@@ -53,7 +53,7 @@ export function sessionEventLine(root, sym, asOf) {
   if (!row) return '';
   // A reported cause or the group's move is the session's reason itself (move-reason.js), not one of its news items.
   if (row.reason?.kind === 'group' || row.reason?.kind === 'own') return `${shortDate(asOf)} ${row.what.text}${Number.isFinite(row.change) ? `, 그날 ${signedText(row.change, 1)}%` : ''}.`;
-  return `${shortDate(asOf)} 소식: ${row.what.text}${Number.isFinite(row.change) ? `, 그날 ${signedText(row.change, 1)}%` : ''}${row.more ? ` 외 ${row.more}건` : ''}.`;
+  return `${shortDate(asOf)} 소식: ${row.what.text}${Number.isFinite(row.change) ? `, 그날 ${signedText(row.change, 1)}%` : ''}${row.moreText ? `, ${row.moreText}` : ''}.`;
 }
 // The bar helpers live in chart-bars.js so boot-time readers (AI visuals, compatibility globals) can import
 // them without pulling the chart module into the boot set; re-exported here for existing importers.
@@ -70,7 +70,7 @@ export function fallbackNextLine(checks = []) {
   const ok = (id) => checks.find((check) => check.id === id)?.ok ?? null;
   const rs = ok('relativeStrength'), above50 = ok('above50');
   const why = rs === true ? '6개월 성적이 지수보다 강해 추세를 받치는 쪽이고' : rs === false ? '6개월 성적이 지수보다 약해 추세를 누르는 쪽이고' : '';
-  const next = above50 === true ? '50일선을 지키는지가 다음 확인할 것입니다' : above50 === false ? '50일선을 되찾는지가 다음 확인할 것입니다' : '';
+  const next = above50 === true ? '50일선을 지키는지가 다음에 볼 것입니다' : above50 === false ? '50일선을 되찾는지가 다음에 볼 것입니다' : '';
   return why && next ? `${why}, ${next}.` : next ? `${next}.` : '';
 }
 
@@ -271,12 +271,14 @@ function layerPalette(root, { up, down, text, grid }) {
   return {
     up, down, text, grid,
     muted: '#978365',
-    ma5: cssVar(root, '--amber-11', '#ab6400'),
-    ma10: cssVar(root, '--teal-11', '#008573'),
-    ma20: cssVar(root, '--orange-11', '#cc4e00'),
-    ma50: cssVar(root, '--brown-11', '#815e46'),
-    ma100: cssVar(root, '--gray-10', '#8d8d86'),
-    ma200: cssVar(root, '--plum-11', '#953ea3'),
+    // The four averages' tokens (chart-quality.css --chart-ma-*: lightness steps short to long, contrast
+    // stated there); verdict marks (trend bands, signals, divergences) take the verdict tones, never the candle colours.
+    ma5: cssVar(root, '--chart-ma-5', '#0d9b8a'),
+    ma20: cssVar(root, '--chart-ma-20', '#107d98'),
+    ma50: cssVar(root, '--chart-ma-50', '#6550b9'),
+    ma200: cssVar(root, '--chart-ma-200', '#3b352b'),
+    favorable: cssVar(root, '--chart-verdict-favorable', '#218358'),
+    burden: cssVar(root, '--chart-verdict-burden', '#ab6400'),
     sma50: cssVar(root, '--brown-11', '#815e46'),
     ema8: cssVar(root, '--pink-11', '#c2298a'),
     ema21x: cssVar(root, '--indigo-11', '#3a5bc7'),
@@ -470,7 +472,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const want = String(symbolArg || '').trim().toUpperCase();
     return !cached?.view || (want && want !== cached.symbol) ? null : cached.view;
   };
-  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(analysis.dayChangePct, 2)}%)${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
+  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${changeText(analysis.dayChangePct)})${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
   const badge = doc.getElementById('stock-chart-state');
   if (badge) { badge.textContent = analysis.stateLabel; badge.className = `regime-state is-${STATE_TONE[analysis.state] || 'neutral'}`; }
   await library;
@@ -738,13 +740,13 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   const lastBar = bars.at(-1), prevBar = bars.at(-2);
   const change = (lastBar.close / prevBar.close - 1) * 100;
   const stamp = spec.intraday ? new Date(lastBar.time * 1000).toISOString().slice(0, 16).replace('T', ' ') : lastBar.time;
-  set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${signedText(change, 2)}%, 직전 봉 대비)`);
+  set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${changeText(change)}, 직전 봉 대비)`);
   const structure = intervalStructure(readBars);
   const align = readBars === bars ? chartLayers.alignment : buildChartLayers(readBars).alignment;
   const headline = el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline');
   // One line of facts; what an intraday or weekly bar means is the hover.
   headline.dataset.headline = '';
-  const note = el(doc, 'p', `${bars.length}봉 · 이평 5·10·20·50·100·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');
+  const note = el(doc, 'p', `${bars.length}봉 · 이평 5·20·50·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');
   note.title = `${spec.intraday ? '분·시간봉은 정규장 기준, 짧은 주기는 일봉 추세와 같은 방향인지 함께 봅니다.' : '주·월봉의 마지막 봉은 기간이 끝나기 전까지 바뀝니다.'} 피벗·변동성 수축·추세 템플릿·신호·상대강도·가격 레벨은 일봉 기준입니다.`;
   const toDaily = el(doc, 'button', '일봉 셋업 분석 보기', 'aio-btn-table');
   toDaily.type = 'button';

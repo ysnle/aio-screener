@@ -22,7 +22,7 @@
 // reported per state as met/unmet and fail only for states named in the baseline's `rebuilt` array.
 //
 //   node scripts/ci-screen-structure-check.mjs [--report] [--update-baseline] [--routes a,b] [--json <file>]
-//        [--viewports desktop,phone] [--concurrency 3] [--live-data] [--verbose]
+//        [--viewports desktop,phone] [--concurrency 3] [--live-data] [--fresh] [--verbose]
 import { chromium } from 'playwright';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -50,6 +50,8 @@ const VERBOSE = flag('--verbose');
 // holds one sentence (the rest is its lede, src/ui/behaviors/head-rank.js), (e) that sentence is at most 45 characters
 // (a conclusion; its reason and numbers are the lede). Hard rules, no baseline.
 const FACE = flag('--face-words');
+// --fresh: every state loads its route again instead of pressing the next view tab (diagnosis of an order-dependent state).
+const FRESH = flag('--fresh');
 const JSON_OUT = opt('--json');
 const ONLY_ROUTES = opt('--routes') ? opt('--routes').split(',').map((s) => s.trim()).filter(Boolean) : null;
 const VIEWPORT_IDS = (opt('--viewports', 'desktop,phone')).split(',').map((s) => s.trim()).filter(Boolean);
@@ -84,6 +86,11 @@ const mega = firstOf('US mega-cap')[0];
 const reporters = firstOf('US recent reporter', 2);
 const kr = firstOf('KOSPI large')[0];
 const symbols = [...new Set([mega, ...reporters, kr].filter(Boolean))];
+// A subject state is keyed by the subject's role, never its symbol or theme id: the fixture moves with the data (PATH and S
+// were the latest reporters of one fixture, CIEN and COST of the next), and a baseline's `rebuilt` key must name the same
+// state on every fixture. The subject itself is in the state (`subject`) and in the run's first line.
+const ROLE_OF = new Map();
+for (const [role, sym] of [['mega', mega], ['reporter1', reporters[0]], ['reporter2', reporters[1]], ['kr', kr]]) if (sym && !ROLE_OF.has(sym)) ROLE_OF.set(sym, role);
 const themeMap = readThemeMap();
 const usThemes = [];
 for (const sym of [mega, ...reporters, ...(readJson(join(data.dir, 'sp500-weights.json'))?.rows || []).sort((a, b) => b.weight - a.weight).map((r) => String(r.sym).toUpperCase())]) {
@@ -177,31 +184,38 @@ async function warm(page) {
 const pageIdsOf = (route) => (route === 'theme-detail' ? ['page-themes', 'page-theme-detail'] : [`page-${route}`]);
 const ROUTE_IDS = routeRegistry().map((r) => r.id);
 const registry = ROUTE_IDS.filter((id) => !ROUTE_ALIASES[id]);
-const planHandle = await openHandle('desktop');
 const states = [];
 const add = (s) => { if (!ONLY_ROUTES || ONLY_ROUTES.includes(s.route) || (s.route === null && ONLY_ROUTES.includes('ai-panel'))) states.push(s); };
+// The views are read off each loaded route; the routes load in CONCURRENCY pages at once and the states keep registry order.
+const targets = registry.filter((route) => route !== 'theme-detail' && (!ONLY_ROUTES || ONLY_ROUTES.includes(route)))
+  .flatMap((route) => (route === 'ticker' || route === 'fundamental' ? symbols : [null]).map((sym) => ({ route, sym,
+    hash: sym ? `#${route}?sym=${encodeURIComponent(sym)}` : route === 'charts' ? `#charts?sym=${encodeURIComponent(mega)}` : `#${route}` })));
+const planQueue = [...targets];
+await Promise.all(Array.from({ length: Math.min(CONCURRENCY, targets.length) }, async () => {
+  const handle = await openHandle('desktop');
+  for (let target = planQueue.shift(); target; target = planQueue.shift()) {
+    target.ok = target.route === 'portfolio' || await go(handle, target.hash, pageIdsOf(target.route));
+    target.views = target.ok && target.route !== 'portfolio' ? await discoverViews(handle.page) : [];
+  }
+  await handle.context.close();
+}));
 for (const route of registry) {
   if (ONLY_ROUTES && !ONLY_ROUTES.includes(route)) continue;
   if (route === 'theme-detail') {
-    for (const theme of usThemes) add({ key: `theme-${theme}`, route, hash: `#themes?theme=${encodeURIComponent(theme)}`, pageIds: pageIdsOf(route), roots: ['#theme-detail-panel'] });
-    if (kr) add({ key: `theme-kr-${kr}`, route, hash: '#themes', pageIds: ['page-themes'], roots: ['#kr-theme-detail-panel'], krTheme: kr.replace(/\.K[SQ]$/, '') });
+    for (const [i, theme] of usThemes.entries()) add({ key: `theme-us${i + 1}`, route, hash: `#themes?theme=${encodeURIComponent(theme)}`, pageIds: pageIdsOf(route), roots: ['#theme-detail-panel'] });
+    if (kr) add({ key: 'theme-kr', route, hash: '#themes', pageIds: ['page-themes'], roots: ['#kr-theme-detail-panel'], krTheme: kr.replace(/\.K[SQ]$/, '') });
     continue;
   }
-  const subjects = route === 'ticker' || route === 'fundamental' ? symbols : [null];
-  for (const sym of subjects) {
-    const hash = sym ? `#${route}?sym=${encodeURIComponent(sym)}` : route === 'charts' ? `#charts?sym=${encodeURIComponent(mega)}` : `#${route}`;
-    const ok = await go(planHandle, hash, pageIdsOf(route));
+  for (const { sym, hash, ok, views } of targets.filter((target) => target.route === route)) {
     if (!ok) { structural.push(`${route}: route never became active at ${hash}`); continue; }
-    const views = await discoverViews(planHandle.page);
-    const stem = `${route}${sym ? `-${sym}` : ''}`;
+    const stem = `${route}${sym ? `-${ROLE_OF.get(sym)}` : ''}`;
     if (route === 'portfolio') { add({ key: 'portfolio-empty', route, hash, pageIds: pageIdsOf(route) }); add({ key: 'portfolio-seeded', route, hash, pageIds: pageIdsOf(route), seed: seedHoldings }); continue; }
     if (!views.length) add({ key: stem, route, hash, pageIds: pageIdsOf(route), subject: sym });
     for (const v of views) add({ key: `${stem}-${v.value}`, route, hash, pageIds: pageIdsOf(route), view: v, subject: sym });
   }
 }
 add({ key: 'ai-panel', route: null, hash: '#home', pageIds: ['page-home'], roots: ['#ai-panel'], panel: true });
-await planHandle.context.close();
-console.log(`[screen-structure] ${states.length} states × ${VIEWPORT_IDS.length} viewports; app ${TREE}; data ${data.note}; subjects ${symbols.join(', ')}; themes ${usThemes.join(', ')}${kr ? `, KR of ${kr}` : ''}`);
+console.log(`[screen-structure] ${states.length} states × ${VIEWPORT_IDS.length} viewports (plan ${((Date.now() - started) / 1000).toFixed(0)} s); app ${TREE}; data ${data.note}; subjects ${symbols.map((sym) => `${ROLE_OF.get(sym)}=${sym}`).join(', ')}; themes ${usThemes.map((theme, i) => `us${i + 1}=${theme}`).join(', ')}${kr ? `, KR of ${kr}` : ''}`);
 
 // ---------------------------------------------------------------- drive
 async function seed(h, holdings) {
@@ -224,8 +238,17 @@ async function seed(h, holdings) {
 async function driveState(h, st) {
   const { page } = h;
   const errorsBefore = h.net.pageErrors.length;
+  const t0 = Date.now(), phases = [];
+  const mark = (name) => phases.push(`${name} ${Date.now() - t0}`);
   if (st.seed) await seed(h, st.seed);
-  if (!(await go(h, st.hash, st.pageIds))) return { error: `route never became active at ${st.hash}` };
+  // The next view of the route this lane just drove is one tab press away, as for a reader: the route is not loaded again
+  // (a lane drives one route's views in a row, runViewport). Any other state navigates.
+  const sameRoute = !FRESH && st.view && !st.seed && !st.krTheme && !st.panel && !st.roots && h.current === st.hash
+    && await page.evaluate((ids) => ids.includes(document.querySelector('.page.active')?.id), st.pageIds);
+  h.current = null;
+  if (sameRoute) await page.evaluate(() => { const m = document.getElementById('main-content'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); });
+  else if (!(await go(h, st.hash, st.pageIds))) return { error: `route never became active at ${st.hash}` };
+  h.current = st.hash;
   if (st.view) {
     if (!(await clickView(page, st.view))) return { error: `view ${st.view.value} not found` };
     await page.waitForTimeout(500);
@@ -250,12 +273,15 @@ async function driveState(h, st) {
     const shown = await page.waitForFunction((sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length > 0 && el.innerText.trim().length > 40; }, st.roots[0], { timeout: 15000 }).then(() => true).catch(() => false);
     if (!shown) return { error: `${st.roots[0]} never shown` };
   }
+  mark('open');
   await warm(page);
   await quiet(h, 6000);
+  mark('warm');
   // A block still on its loading words is not the screen a reader gets: wait for them to clear (at most 6 s), then settle.
   const roots = st.roots || ['.page.active'];
   const loading = await page.waitForFunction((sels) => !sels.some((s) => /(불러오는 중|확인 중|계산 중|준비 중|기다리는 중)/.test(document.querySelector(s)?.innerText || '')), roots, { timeout: 6000, polling: 250 }).then(() => false).catch(() => true);
   if (loading) await quiet(h, 4000);
+  mark(loading ? 'loading-words' : 'loaded');
   // Late charts and lazily painted sections change the layout after the page went quiet: collect until two reads 1.5 s
   // apart agree (at most four reads), re-scrolling between them so lazy blocks get their turn.
   const args = { rootSelectors: st.roots || null, allowedFoldKinds: ALLOWED_FOLD_KINDS, allowedFoldNames: ALLOWED_FOLD_NAMES, routeIds: ROUTE_IDS };
@@ -268,8 +294,10 @@ async function driveState(h, st) {
     const next = await page.evaluate(collectStructure, args);
     const same = signature(next) === signature(raw);
     raw = next;
+    mark(`read${i + 2}`);
     if (same) break;
   }
+  log(`  ${st.key} phases: ${phases.join(', ')}`);
   if (st.panel) await page.click('#topbar-ai-btn').catch(() => {});
   const pageErrors = h.net.pageErrors.slice(errorsBefore);
   const face = FACE ? await page.evaluate(collectFaceWords, { rootSelectors: st.roots || null, terms: FACE_TERMS.map(({ id, pattern }) => ({ id, pattern })) }) : null;
@@ -280,8 +308,12 @@ const results = {}; // key → { vp → { metrics, detail, segments } }
 async function runViewport(vp) {
   const plain = states.filter((s) => !s.seed);
   const seeded = states.filter((s) => s.seed);
+  // One route's views stay together in one lane (driveState presses the next tab instead of loading the route again); the
+  // groups go to the lane with the fewest states so far.
   const lanes = Array.from({ length: Math.min(CONCURRENCY, plain.length) }, () => []);
-  plain.forEach((s, i) => lanes[i % lanes.length].push(s));
+  const groups = new Map();
+  for (const s of plain) groups.set(s.hash, [...(groups.get(s.hash) || []), s]);
+  for (const group of [...groups.values()].sort((a, b) => b.length - a.length)) lanes.reduce((min, lane) => (lane.length < min.length ? lane : min)).push(...group);
   if (seeded.length) lanes.push(seeded); // own context: the seeded book must not reach the other states
   await Promise.all(lanes.map(async (lane) => {
     const h = await openHandle(vp);
@@ -316,13 +348,13 @@ const HEAD_FOUR_VIEWS = Object.freeze(['home', 'briefing', 'market-news-main', '
   'macro-summary', 'macro-topics', 'macro-releases', 'fxbond-rates', 'fxbond-fx', 'fxbond-assets',
   // 테마와 섹터 and 기술적 분석: the views whose head reads the market or a theme (the map, the rank list and the stock
   // cards are reference views).
-  'themes-summary', 'themes-scenario', 'themes-ai', 'theme-software', 'theme-hardware', 'charts-indexes', 'charts-analysis']);
+  'themes-summary', 'themes-scenario', 'themes-ai', 'theme-us1', 'theme-us2', 'charts-indexes', 'charts-analysis']);
 const headFourRows = [];
 for (const st of states) for (const vp of VIEWPORT_IDS) {
   const r = results[st.key]?.[vp];
   if (!r || !HEAD_FOUR_VIEWS.includes(st.key)) continue;
   const missing = headElementsMissing(r.firstScreen, r.detail?.headline);
-  if (missing.length) headFourRows.push(`${st.key} ${vp} [c5-head-four] missing ${missing.join(', ')}${VERBOSE ? ` | first screen: ${String(r.firstScreen || '').replace(/\s+/g, ' ').slice(0, 600)}` : ''}`);
+  if (missing.length) headFourRows.push(`${st.key} ${vp} [c5-head-four] missing ${missing.join(', ')}${VERBOSE ? ` | first screen: ${String(r.firstScreen || '').replace(/\s+/g, ' ').slice(0, 1500)}` : ''}`);
 }
 
 if (FACE) {

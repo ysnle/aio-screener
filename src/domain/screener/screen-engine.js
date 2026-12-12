@@ -15,7 +15,7 @@ import { finiteNumber as finite } from '../shared/number.js';
 
 // P1180/R24-04: engine v6 introduces the calculation input identity; screen-engine.v5 records
 // keep legacy_identity_semantics in replayScreenRun.
-export const SCREEN_ENGINE_VERSION = 'screen-engine.v6';
+export const SCREEN_ENGINE_VERSION = 'screen-engine.v7';
 
 // P1180/R24-04 (07 W07-G): the factor input policy this engine declares. `live_capture` is
 // today's honest behavior — an evidence-eligible live market cap feeds the size factor — so a
@@ -62,13 +62,15 @@ function nullResult(node, row, definition) {
 }
 
 // `trace` collects each leaf's verdict, value and NOT parity for explainAdmission.
-function evaluateNode(node, row, definition, trace = null, negated = false) {
+function evaluateNode(node, row, definition, trace = null, negated = false, legacy = false) {
   if (!node || typeof node !== 'object' || !SCREEN_NODE_TYPES.includes(node.type)) return { state: 'unknown', reason: 'node:invalid' };
   if (node.type === 'and' || node.type === 'or') {
-    const results = (node.children || []).map((child) => evaluateNode(child, row, definition, trace, negated));
-    if (!results.length) return { state: node.type === 'and' ? 'pass' : 'unknown', reason: null };
+    const results = (node.children || []).map((child) => evaluateNode(child, row, definition, trace, negated, legacy));
+    // Push NOT to observed leaves. Missing values keep their explicit policy at every depth.
+    const conjunction = (node.type === 'and') !== (negated && !legacy);
+    if (!results.length) return { state: node.type === 'and' ? (conjunction ? 'pass' : 'fail') : 'unknown', reason: null };
     const states = new Set(results.map((result) => result.state));
-    if (node.type === 'and') {
+    if (conjunction) {
       if (states.has('fail')) return { state: 'fail', reason: results.find((result) => result.state === 'fail')?.reason || 'and:failed' };
       if (states.has('unknown')) return { state: 'unknown', reason: results.find((result) => result.state === 'unknown')?.reason || 'and:unknown' };
       return { state: 'pass', reason: null };
@@ -78,13 +80,18 @@ function evaluateNode(node, row, definition, trace = null, negated = false) {
     return { state: 'fail', reason: results.map((result) => result.reason).filter(Boolean).join('|') || 'or:failed' };
   }
   if (node.type === 'not') {
-    const result = evaluateNode(node.child, row, definition, trace, !negated);
-    if (result.missing) return result;
-    return result.state === 'pass' ? { state: 'fail', reason: 'not:matched' } : result.state === 'fail' ? { state: 'pass', reason: null } : result;
+    const result = evaluateNode(node.child, row, definition, trace, !negated, legacy);
+    return legacy ? invertObserved(result) : result;
   }
-  const result = evaluateLeaf(node, row, definition);
-  trace?.push({ node, negated, value: valueAt(row, node.field), pass: result.state === 'unknown' ? null : (result.state === 'pass') !== negated });
+  const leaf = evaluateLeaf(node, row, definition);
+  const result = negated && !legacy ? invertObserved(leaf) : leaf;
+  trace?.push({ node, negated, value: valueAt(row, node.field), pass: result.state === 'unknown' ? null : result.state === 'pass' });
   return result;
+}
+
+function invertObserved(result) {
+  if (result.missing || result.state === 'unknown') return result;
+  return result.state === 'pass' ? { state: 'fail', reason: 'not:matched' } : { state: 'pass', reason: null };
 }
 
 function evaluateLeaf(node, row, definition) {
@@ -161,9 +168,10 @@ export function compileScreenDefinition(definition) {
 
 // One row's admission (gates, filters, required fields), shared by runScreen and explainAdmission. Admission and ranking
 // are separate states: a passed row with no usable ranking field stays passed but gets no ordinal rank.
-function admitRow(definition, row, trace = null) {
-  const gateResults = (definition.hardGates || []).map((gate) => evaluateNode(gate, row, definition, trace));
-  const filterResult = evaluateNode(definition.filtersAST, row, definition, trace);
+function admitRow(definition, row, trace = null, legacy = false) {
+  const evaluate = node => evaluateNode(node, row, definition, trace, false, legacy);
+  const gateResults = (definition.hardGates || []).map(evaluate);
+  const filterResult = evaluate(definition.filtersAST);
   const requiredAudit = auditRequiredFields(row, definition.requiredFields);
   const states = [...gateResults, filterResult].map((result) => result.state);
   const state = states.includes('fail') ? 'rejected' : states.includes('unknown') || !requiredAudit.eligible ? 'unknown' : 'passed';
@@ -218,7 +226,7 @@ function calculationLiveInputKeys(definition) {
 export function runScreen({ definition, rows = [], snapshotId = 'unknown', providerSet = [], startedAt = new Date().toISOString(), completedAt = new Date().toISOString(), engineVersion = SCREEN_ENGINE_VERSION, factorInputPolicy = FACTOR_INPUT_POLICY, legacyResultIdentity = false } = {}) {
   const compiled = compileScreenDefinition(definition);
   const entries = (Array.isArray(rows) ? rows : []).map((row, inputIndex) => {
-    const { gateResults, filterResult, state: filterState } = admitRow(definition, row);
+    const { gateResults, filterResult, state: filterState } = admitRow(definition, row, null, engineVersion === 'screen-engine.v6' || engineVersion === 'screen-engine.v5');
     const ranking = contributionFor(row, definition.ranking);
     const rankingState = filterState !== 'passed' ? 'not-requested' : ranking.total == null ? 'unavailable' : 'ranked';
     const explanation = makeExplanation(row, definition, gateResults, filterResult, rankingState);
@@ -316,7 +324,7 @@ export function replayScreenRun(record) {
   // against the v5 formula that produced them, never re-derived from the current live feed.
   const legacyIdentity = record?.run?.calculationInputId == null;
   if (record?.schemaVersion !== 'screener-run-record.v1') throw new Error('SCREEN_REPLAY_VERSION_UNSUPPORTED');
-  if (legacyIdentity ? record.engineVersion !== 'screen-engine.v5' : record.engineVersion !== SCREEN_ENGINE_VERSION) throw new Error('SCREEN_REPLAY_VERSION_UNSUPPORTED');
+  if (legacyIdentity ? record.engineVersion !== 'screen-engine.v5' : !['screen-engine.v6', SCREEN_ENGINE_VERSION].includes(record.engineVersion)) throw new Error('SCREEN_REPLAY_VERSION_UNSUPPORTED');
   const { contentHash, ...content } = record;
   if (contentHash !== stableHash(content)) throw new Error('SCREEN_REPLAY_CONTENT_MISMATCH');
   const result = runScreen({ ...record, startedAt: record.run.startedAt, completedAt: record.run.completedAt, legacyResultIdentity: legacyIdentity, ...(record.run?.factorInputPolicy ? { factorInputPolicy: record.run.factorInputPolicy } : {}) });

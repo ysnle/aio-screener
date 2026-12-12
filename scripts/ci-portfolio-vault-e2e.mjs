@@ -1137,7 +1137,12 @@ async function main() {
       const bundle = window._pfPortfolioBackup.build(_pfBackupSnapshot(), { exportedAt: '2026-10-15T00:00:00Z' });
       const exported = JSON.stringify(bundle.contents.cashBalances);
       // An old (pre-v57.81) bundle: one cash value, its unit declared as the base currency.
-      const oldBundle = window._pfPortfolioBackup.parse(JSON.stringify({ format: 'aio-backup', version: 1, contents: { positions: [{ ticker: 'AAPL', qty: 1, cost: 1 }], cash: '250000', assumptions: { baseCurrency: 'KRW' } } }));
+      const partial = { positions: [{ ticker: 'AAPL', qty: 1, cost: 1 }], cash: '250000', assumptions: { baseCurrency: 'KRW' } };
+      const parse = contents => window._pfPortfolioBackup.parse(JSON.stringify({ format: 'aio-backup', version: 1, contents }));
+      const oldContents = { ...partial, ledger: null, fxLegs: [], journal: [], watchlists: [], activeWatchlistId: null };
+      if (parse(partial).ok || parse({ ...oldContents, cashBalances: {} }).ok) throw new Error('unsafe full restore accepted');
+      const oldBundle = parse(oldContents);
+      if (!oldBundle.ok) throw new Error('pre-multicurrency full backup refused');
       await _pfRestoreBackupSections(oldBundle.contents);
       const oldRestored = JSON.stringify(bridge.read().balances);
       const roundTrip = window._pfPortfolioBackup.parse(JSON.stringify(bundle));

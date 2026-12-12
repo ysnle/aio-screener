@@ -24,7 +24,7 @@ import {
   validateScreenDefinition,
   validateScreenRun
 } from '../src/data/contracts/screener.js';
-import { captureScreenRun, createDefaultScreenDefinitions, replayScreenRun, runScreen } from '../src/domain/screener/screen-engine.js';
+import { captureScreenRun, createDefaultScreenDefinitions, explainAdmission, replayScreenRun, runScreen } from '../src/domain/screener/screen-engine.js';
 import { createSavedScreen, decodeScreenSharePayload, encodeScreenSharePayload, exportSavedScreen, importSavedScreen } from '../src/domain/screener/saved-screens.js';
 import { createScreenerProvider, snapshotIdentityRows } from '../src/data/providers/screener.js';
 import { createPublicationPolicy, evaluatePublicationSet } from '../src/data/providers/publication-set.js';
@@ -212,6 +212,20 @@ async function run() {
     const have = { sym: 'HAS', rsi: 55, rank: 80, ret3m: 5, vcpStage: 'near_pivot' };
     const lack = { sym: 'NONE', rsi: null, rank: 70, ret3m: -3, vcpStage: 'base' };
     const exists = { type: 'exists', field: 'price.rsi14' };
+    for (const [nullPolicy, expected, pass] of [['reject', 'rejected', false], ['pass', 'passed', true], ['unknown', 'unknown', null]]) {
+      const leaf = { ...exists, nullPolicy };
+      for (const child of [leaf, { type: 'and', children: [leaf] }, { type: 'or', children: [leaf] }]) {
+        const def = createScreenDefinition({ screenId: 'missing', filtersAST: { type: 'not', child } });
+        const verdict = explainAdmission(def, lack);
+        assert(verdict.state === expected && verdict.conditions[0].pass === pass,
+          `NOT preserves ${nullPolicy} through ${child.type} and explains the same verdict`, verdict);
+        if (child.type === 'and' && nullPolicy === 'reject') {
+          const input = { definition: def, rows: [lack], snapshotId: 'legacy-group', engineVersion: 'screen-engine.v6' };
+          const old = captureScreenRun(input, runScreen(input));
+          assert(replayScreenRun(old).passed.length === 1, 'v6 keeps the original grouped NOT result on replay');
+        }
+      }
+    }
     const passed = reasonOf(exists, have);
     const unknown = reasonOf(exists, lack);
     assert(passed.status === 'passed' && passed.text.startsWith('통과한 조건: RSI(14) 값 있음'), `v60.52 a custom exists condition names the passed field, so a passing row's reason is never blank: ${JSON.stringify(passed)}`);
@@ -349,7 +363,8 @@ async function run() {
   // P1210 (LC-40): the Why drawer compared `screenRankingState === 'available'` while the engine only
   // emits ranked/unavailable/not-requested, so a ranked row was permanently titled '순위 계산 보류'.
   assert(!/screenRankingState === 'available'/.test(screenerUi) && screenerUi.includes("rankingState === 'ranked'"), 'P1210 G-SCR-WHY-VOCAB: Why must read the engine ranking vocabulary, not a state it never emits');
-  assert(screenerUi.includes('팩터 원값') && screenerUi.includes('표시 순위'), 'P1210 G-SCR-WHY-RANK: the ordinal display rank and the raw factor rank must be named distinctly');
+  // v61.02: the Why drawer names the rank basis through row-record.js rankBasisText and the on-screen order as '지금 조건 화면 순서'.
+  assert(screenerUi.includes('rankBasisText') && screenerUi.includes('지금 조건 화면 순서'), 'P1210 G-SCR-WHY-RANK: the ordinal display rank and the raw factor rank must be named distinctly');
   // P1211 (LC-25): the executed judgment (run rowCount denominator) and the table display scope must
   // not be shown as one population.
   assert(page.includes('scr-funnel-passed-denom') && page.includes('scr-funnel-runid') && page.includes('scr-funnel-scope-note'), 'P1211 G-SCR-FUNNEL: funnel must expose the run denominator, run id and a scope note');

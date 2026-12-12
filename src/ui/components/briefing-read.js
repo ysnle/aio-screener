@@ -306,7 +306,7 @@ export function renderBriefingRead({ documentRef: doc, root, store = null, nowMs
   // The KOSPI on 오늘's 한국장 basis (daily-loop.js koreaQuoteChip, korea-asset-basis.js): the intraday value while a later
   // Korean session runs and agrees with the close, else the close with its date once that session has opened.
   const krChip = koreaQuoteChip({ live: root?._liveData?.['^KS11'] || null, closes: buildKoreaIndexSeries(root?._aioHistory || [], 'kospi', { nowMs }) });
-  const assetMoves = (read.moves || []).map((row) => (row.label === '코스피' ? koreaAssetMove(row, krChip, nowMs) : row));
+  const assetMoves = ledgerSessionMoves(read.moves || [], root?.[MARKET_DAY.key]).map((row) => (row.label === '코스피' ? koreaAssetMove(row, krChip, nowMs) : row));
   renderMovesLine(doc, doc.getElementById('briefing-drivers-line'), [...assetMoves, ...liveMoves(root?.[MARKET_DAY.key], nowMs)]);
   const drivers = doc.getElementById('briefing-driver-rows');
   const observedOn = Object.fromEntries((read.facts || []).map((fact) => {
@@ -395,6 +395,24 @@ export function liveMoves(day, nowMs = Date.now()) {
   return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'price' && fact.basis === 'live' && Number.isFinite(fact.change))
     .map((fact) => ({ label: fact.label, unit: '%', asOf: fact.date, d1: fact.change, d5: null, basis: liveBasis(fact, nowMs).text }));
 }
+// The read's move rows by the day ledger's asset ids (market-day facts.js `asset`).
+const LEDGER_ASSET = Object.freeze({ 'S&P 500': 'spx', 'WTI': 'wti', '금': 'gold', '코스피': 'kospi', '달러 지수': 'dxy', '원/달러': 'usdkrw', '미 10년물': 'tnx' });
+/**
+ * A row whose close is older than the line's session (the first row's date) takes the day ledger's move of that session
+ * when the ledger has it: 12/11 morning the row printed "금(12/9) +0.1%" — the last close the history held — beside the
+ * ledger's 12/10 gold move. A row on its own later basis (a Korean session) or with no ledger value keeps its date.
+ */
+export function ledgerSessionMoves(moves = [], day = null) {
+  const base = moves[0]?.asOf || null;
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  if (!base || !facts.length) return moves;
+  return moves.map((row) => {
+    if (!row?.asOf || row.asOf >= base) return row;
+    const fact = facts.find((item) => item?.kind === 'price' && item.asset === LEDGER_ASSET[row.label] && item.date === base && item.basis !== 'live' && Number.isFinite(item.change));
+    return fact ? { ...row, asOf: base, d1: fact.change, d5: null } : row;
+  });
+}
+
 export function movesLine(moves = []) {
   const base = moves[0]?.asOf || null;
   const name = (row) => movedName(row, base);

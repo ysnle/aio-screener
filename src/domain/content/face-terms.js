@@ -4,7 +4,9 @@
 // glossary popover of src/ui/components/term-marks.js (`mark`, the TERM_MARKS text that carries it) or a parenthetical
 // gloss written beside it ("cRPO(1년 안에 매출이 될 계약 잔액)").
 // scripts/ci-face-words-check.mjs reads FACE_TERMS against the rendered face (folds excluded): every term found must be
-// glossed on that view. No imports and no side effects: safe to load lazily, never part of the boot bundle.
+// glossed on that view. One import (the bp → %p arithmetic of credit-units.js), no side effects: safe to load lazily,
+// never part of the boot bundle.
+import { spreadFace } from '../market/credit/credit-units.js';
 
 /** { id, pattern (RegExp source, matched against face text), plain (the face name screens write), mark (TERM_MARKS text) } */
 export const FACE_TERMS = Object.freeze([
@@ -38,9 +40,11 @@ export const sectorName = (name) => SECTOR_NAMES[String(name || '').trim()] || S
 
 /**
  * The face's unit for a rate or spread change (§6.1-5: %p on the face, bp in the fold): every "+18bp" in an owner's text
- * becomes "+0.18%p". For values written by an owner that also feeds the fold and the AI packet in bp.
+ * becomes "+0.18%p". For values written by an owner that also feeds the fold and the AI packet in bp. The arithmetic is
+ * credit-units.js spreadFace's (one owner); the sign written in the text is kept as written.
  */
-export const faceUnits = (text) => String(text ?? '').replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)bp(?![A-Za-z])/g, (_, sign, value) => `${sign}${(Number(value.replace(/,/g, '')) / 100).toFixed(2)}%p`);
+const bpFace = (value) => spreadFace(Number(String(value).replace(/,/g, '')));
+export const faceUnits = (text) => String(text ?? '').replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)bp(?![A-Za-z])/g, (_, sign, value) => `${sign}${bpFace(value)}`);
 
 /** The face name of the high-yield spread (the extra yield over Treasuries), so it never reads like the high-yield yield. */
 export const HY_SPREAD_FACE = '하이일드 국채 대비 추가 금리';
@@ -49,5 +53,5 @@ export const HY_SPREAD_FACE = '하이일드 국채 대비 추가 금리';
  * high-yield yield stays "하이일드 금리 8.42%"; then every other bp through faceUnits. "하이일드 351bp" and
  * "하이일드 스프레드 351bp" both name the spread.
  */
-export const faceCreditTerms = (text) => faceUnits(String(text ?? '').replace(/하이일드(?:\s?스프레드)?\s+(\d[\d,]*)bp(?![A-Za-z])/g, (_, value) => `${HY_SPREAD_FACE} ${(Number(value.replace(/,/g, '')) / 100).toFixed(2)}%p`)
+export const faceCreditTerms = (text) => faceUnits(String(text ?? '').replace(/하이일드(?:\s?스프레드)?\s+(\d[\d,]*)bp(?![A-Za-z])/g, (_, value) => `${HY_SPREAD_FACE} ${bpFace(value)}`)
   .replace(/하이일드\s?스프레드(?=[가는이를의])/g, '하이일드 추가 금리').replace(/자체 기록 상위/g, '지난 기록 상위'));

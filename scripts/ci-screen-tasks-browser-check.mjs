@@ -144,7 +144,7 @@ try {
 
       if (screen.act === 'open-stock-analysis') {
         await page.evaluate((route) => { window.showPage(route); window.scrollTo(0, 0); }, screen.route);
-        const search = page.locator('.page.active').getByRole('combobox').or(page.locator('.page.active').getByRole('searchbox')).or(page.locator('.page.active').getByRole('button', { name: /종목 (이름이나 기호|검색)/ })).first();
+        const search = page.locator('.page.active').getByRole('button', { name: /종목 (이름이나 기호|검색)/ });
         check(await search.isVisible().catch(() => false), `v60.31 ${where}: no stock search on the screen itself`);
         if (await search.isVisible().catch(() => false)) {
           await search.click();

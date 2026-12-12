@@ -13,7 +13,7 @@ import { koreaIndexParts, requestRegimeMacroHistory } from './home-regime.js';
 import { koreaSessionHead } from '../../domain/market/korea/korea-session-link.js';
 import { quoteIsNow } from '../../domain/market/session/quote-now.js';
 import { verdictTallyName } from '../../domain/content/display-names.js';
-import { faceUnits } from '../../domain/content/face-terms.js';
+import { faceCreditTerms, HY_SPREAD_FACE } from '../../domain/content/face-terms.js';
 import { distanceFace } from '../../domain/market/regime/distance-face.js';
 import { previousRegime } from '../../domain/briefing/daily-diff.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
@@ -25,10 +25,11 @@ import { buildRegimeAxisHistory, buildKoreaRegimeObservations } from '../../doma
 import { renderRegimeRadar } from './regime-radar.js';
 import { refreshScenarioArtifacts } from './scenario-nav.js';
 import { el } from './dom.js';
+import { stateChangeChip } from './regime-tones.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, changeText } from '../../domain/shared/number.js';
 import { historyWaitText } from './data-state.js';
-import { foldSummary, indicatorRow, kindFold, markFold, rawTable, setFoldBody } from './indicator-face.js';
+import { faceValueNodes, foldSummary, indicatorRow, kindFold, markFold, rawTable, rowMarks, setFoldBody } from './indicator-face.js';
 
 // P1505 (owner 2026-10-06: no source text on the face of the screen) · the per-axis provider lines left the opened
 // rows; the page's 데이터 출처 fold (page-sources.js PAGE_SOURCES.signal) names every series.
@@ -93,8 +94,8 @@ function headline(row) {
 const headlineDays = (row) => headline(row).flatMap(([, value]) => String(value).split(/ · |, /).map((part) => part.trim()).filter((part) => DAY_PART.test(part)));
 
 // `close` is the page's close date (M/D): a headline date equal to it is not repeated on the face; another one stays.
-function faceValue(row, close = '') {
-  if (row.watch) return row.faceValue; // The two watch rows carry their own face value
+// Each headline is one { label, value } pair (the value with its unit and any date of its own); the face joins them with ', '.
+function faceParts(row, close = '') {
   // parentheticals and record notes ('기록 243일 중 …') stay in the raw table.
   // v58.74 (text audit): a credit row judged 부담 at 340bp — below every level line — kept only the level on its face; the
   // 20-session widening that made it 부담 now stays beside it.
@@ -114,12 +115,20 @@ function faceValue(row, close = '') {
     const widening = row.id === 'credit' && row.state === 'burden' ? String(value).match(/20거래일(?:\([^)]*\))? [+-]\d+bp/)?.[0] : null;
     return [head.trim(), ...(widening ? [widening] : []), ...rest.map((part) => part.trim()).filter((part) => DAY_PART.test(part) && part !== close)].join(', ');
   };
-  // The face's unit is %p (bp stays in the raw table), and the high-yield spread is named for what it is.
-  return faceUnits(headline(row).map(([label, value]) => `${FACE_LABEL[label.replace(/\s*\(.*\)$/, '')] || label.replace(/\s*\(.*\)$/, '')} ${face(value)}`).join(', '));
+  // The face's unit is %p (bp stays in the raw table) through the one credit face formatter (face-terms.js faceCreditTerms,
+  // the arithmetic of credit-units.js spreadFace), and the high-yield spread is named for what it is.
+  return headline(row).map(([label, value]) => {
+    const name = label.replace(/\s*\(.*\)$/, '');
+    return { label: FACE_LABEL[name] || name, value: faceCreditTerms(face(value)) };
+  });
 }
+const faceValue = (row, close = '') => (row.watch ? row.faceValue : faceParts(row, close).map(({ label, value }) => `${label} ${value}`).join(', '));
+
+// The face value's unbreakable tokens are indicator-face.js faceValueNodes, the rule every indicator row shares.
+export { faceValueNodes };
 
 // Evidence labels whose face name is a plain one (the raw table keeps the evidence label).
-const FACE_LABEL = Object.freeze({ '하이일드 스프레드': '하이일드 국채 대비 추가 금리' });
+const FACE_LABEL = Object.freeze({ '하이일드 스프레드': HY_SPREAD_FACE });
 
 // A factor's distance to its next state in plain words (distance-face.js, shared with 시장 폭's flip line).
 export { distanceFace };
@@ -164,6 +173,7 @@ function axisFace(doc, row, close = '') {
   // One cell per factor (DESIGN §4 지금 1): title, state, headline value and the distance to the next state; the condition
   // behind that distance is its hover and the raw table's (axisRaw), the three nearest prices the 가격 조건 block's.
   const card = indicatorRow(doc, { title: row.title, stateLabel: row.verdictLabel, tone: TONE[row.state] || 'neutral', value: faceValue(row, close),
+    parts: row.watch ? null : faceParts(row, close),
     distance: distanceFace(d), distanceTitle: d ? `${d.label} — ${d.condition}${alsoText(d)} ${row.title} → ${d.towardLabel}` : String(row.flip || '') });
   card.dataset.axis = row.id;
   card.dataset.state = row.state;
@@ -173,9 +183,13 @@ function axisFace(doc, row, close = '') {
   const days = headlineDays(row);
   const stale = row.basisStatus === 'mixed' ? days.some((day) => day !== close) || !days.length : row.basisStatus !== 'aligned';
   const dated = !row.watch && days.some((day) => day !== close);
-  if (row.basis && stale && !dated) card.children[0].append(el(doc, 'span', row.basis, 'basis-chip is-off'));
+  if (row.basis && stale && !dated) rowMarks(doc, card).append(el(doc, 'span', row.basis, 'basis-chip is-off'));
   return card;
 }
+
+// One chip layout rule on the board: a row's head holds its title and state chip only; the dated marks (an off-close basis,
+// the five-session change) sit on one line of their own under the value, so no chip drops under a long state label.
+// (indicator-face.js rowMarks owns the line; indicatorRow takes the marks known when the row is drawn.)
 
 // The raw table of one axis: every evidence row (the 판정 사유 first), the thresholds toward each other state, the full
 // rule, the observation date and the five-session comparison (the 5거래일 전 and 5일 변화 columns of the old table).
@@ -263,20 +277,19 @@ function heroSide(doc, regime, previous) {
   }
 }
 
-const STATE_RANK = Object.freeze({ favorable: 2, neutral: 1, burden: 0 });
-/** A small "↑ 11/24 중립" chip on each factor cell whose state changed since the comparison session (title: then → now). */
+/** A "12/3 부담 → 지금 중립" chip on each factor cell whose state changed since the comparison session (regime-tones.js). */
 function markChanges(doc, board, regime, previous) {
   if (!board || !previous) return;
   const then = shortDate(previous.asOf);
   for (const axis of previous.axes) {
     if (axis.id === 'korea' || axis.partial) continue;
     const now = regime.axes.find((row) => row.id === axis.id);
-    const card = now && now.state !== axis.state ? board.querySelector(`[data-axis="${axis.id}"]`) : null;
+    const change = now ? stateChangeChip(axis.state, now.state, then) : null;
+    const card = change ? board.querySelector(`[data-axis="${axis.id}"]`) : null;
     if (!card) continue;
-    const up = (STATE_RANK[now.state] ?? 1) > (STATE_RANK[axis.state] ?? 1);
-    const chip = el(doc, 'span', `${up ? '↑' : '↓'} ${then} ${axis.stateLabel}`, `mk-change-chip ${up ? 'is-up' : 'is-down'}`);
-    chip.title = `5거래일 전(${then}) ${axis.stateLabel} → 지금 ${now.stateLabel}`;
-    (card.children[0] || card).append(chip);
+    const chip = el(doc, 'span', change.text, `mk-change-chip is-${change.tone}`);
+    chip.title = change.title;
+    rowMarks(doc, card).append(chip);
   }
 }
 
@@ -365,6 +378,23 @@ function crossMap(doc, row) {
   return svg;
 }
 
+// A block of another view of this page loads its chunk when that view is shown, not with the default 지금 view (boot
+// budget: the stories and the 한국 policy card loaded on every visit to 시장 상태 and were never seen there). `fn`
+// runs now when the page shows one of `views` (or has no views), else once the reader opens one; per `key` the latest
+// render's `fn` is the one kept, so a repaint while waiting does not queue a second paint.
+export const VIEWS_OF = Object.freeze({ story: Object.freeze(['story', 'all']), korea: Object.freeze(['korea', 'all']) });
+export function whenView(doc, page, views, key, fn) {
+  const view = page?.dataset?.view;
+  if (!view || views.includes(view)) { page?.__aioWhenView?.delete(key); fn(); return; }
+  const waiting = page.__aioWhenView ||= new Map();
+  if (!waiting.size) doc.addEventListener?.('aio:pageViewChanged', function shown(event) {
+    if (event?.detail?.page !== page.id) return;
+    for (const [name, entry] of [...waiting]) if (entry.views.includes(event.detail.view)) { waiting.delete(name); entry.fn(); }
+    if (!waiting.size) doc.removeEventListener?.('aio:pageViewChanged', shown);
+  });
+  waiting.set(key, { views, fn });
+}
+
 const FACE_PAIRS = Object.freeze(['trend-breadth', 'rates-credit']);
 function paintCrossReadings(doc, root, inputs) {
   Promise.all([import('../../domain/market/regime/cross-readings.js'), import('../../data/shared-artifacts.js'), import('../../data/artifact-registry.js')]).then(([{ crossReadings }, { refreshSharedArtifact }, { MARKET_DAY }]) => {
@@ -372,7 +402,9 @@ function paintCrossReadings(doc, root, inputs) {
       const host = doc.getElementById('regime-cross-list');
       const section = doc.getElementById('regime-cross');
       if (!host || !section) return;
-      const all = crossReadings({ history: inputs?.history || root._aioHistory || [], macroHistory: root._aioMacroHistory || null, day: root[MARKET_DAY.key] || null });
+      // The won quote the 한국 view's 원/달러 card prints: a KOSPI session past the won's last close is read with it.
+      const all = crossReadings({ history: inputs?.history || root._aioHistory || [], macroHistory: root._aioMacroHistory || null, day: root[MARKET_DAY.key] || null,
+        wonQuote: root?._liveData?.[FX_QUOTE_SYMBOL.usdkrw] || null });
       // 지금 shows the breadth·credit pair (DESIGN §4); 한국 증시와 원화 is the 한국 view's, the others are this block's raw fold.
       const face = all.filter((row) => FACE_PAIRS.includes(row.id));
       const korea = all.find((row) => row.id === 'korea-won');
@@ -449,8 +481,10 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
     // The guide takes the same stance once the opening is read (repainted only when it changed).
     if (rebound?.stance?.text !== openingRebound?.stance?.text) { openingRebound = rebound; const box = doc.getElementById('home-guide'); if (box?.previousElementSibling) renderHomeGuide({ documentRef: doc, root, store, anchor: box.previousElementSibling, rebound }); }
   } }); renderMarketStory({ documentRef: doc, root, interpretation }); })
-    // 시장이 말하는 이야기 — the relayed stories tied to the scenario they would feed, under the story.
-    .then(() => import('./market-narratives.js')).then(({ renderMarketNarratives }) => renderMarketNarratives({ documentRef: doc, root, interpretation })).catch(() => {});
+    // 시장이 말하는 이야기 — the relayed stories tied to the scenario they would feed, under the story (the story view's).
+    .then(() => whenView(doc, page, VIEWS_OF.story, 'narratives', () => import('./market-narratives.js')
+      .then(({ renderMarketNarratives }) => renderMarketNarratives({ documentRef: doc, root, interpretation: marketInterpretation(root, { store }) })).catch(() => {})))
+    .catch(() => {});
   comboAndWatch(doc, root, regime, interpretation);
   // The four-choice cost card (regime-choices.js) is deleted — it repeated 거시's lead-scenario 대응별 득실 word for
   // word, and its next release disagreed with the one above.
@@ -527,7 +561,7 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
         const fx = item.id === 'usdkrw';
         const level = fx ? fxLevelText(item.id, item.last) : item.last.toLocaleString('en-US', { maximumFractionDigits: 2 });
         const record = item.record?.date === item.asOf ? item.record : null;
-        const day = !fx && Number.isFinite(record?.d1) ? ` ${signedText(record.d1, 1, '%')}` : '';
+        const day = !fx && Number.isFinite(record?.d1) ? ` ${changeText(record.d1)}` : '';
         // 원/달러 leads with its latest quote (its moment), the dated close second.
         // "지금" only for a quote that is now (quote-now.js: fresh, not a weekend print); else the card is the dated close.
         const quoted = fx ? fxLiveParts('usdkrw', root?._liveData?.[FX_QUOTE_SYMBOL.usdkrw], item.series.at(-1)?.date || null) : null;
@@ -535,7 +569,7 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
         const value = el(doc, 'p', null, 'regime-korea-value');
         value.append(doc.createTextNode(live ? `지금 ${live.level}` : `${level}${day}`));
         const date = el(doc, 'p', live ? `${live.when} 관측 · ${shortDate(item.asOf)} 종가 ${level}` : `${shortDate(item.asOf)} ${fx ? '종가' : '마감'}${item.stale ? ', 지연' : ''}`, 'regime-chart-caption');
-        const clause = fx ? (item.change == null ? '' : `20거래일 ${signedText(item.change, 1, '%')}`) : krIndexUnusualClause(record);
+        const clause = fx ? (item.change == null ? '' : `20거래일 ${changeText(item.change)}`) : krIndexUnusualClause(record);
         section.append(el(doc, 'h3', item.title, 'regime-axis-title'), value, date, ...(clause ? [el(doc, 'p', clause, 'regime-read')] : []));
         // The y-axis is the chart's own (trend-chart.js axisDomain: round ticks around the data). A padded domain passed
         // from here printed its edge as a tick (9,468 above a 9,114.55 closing high).
@@ -557,10 +591,8 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
       // The 한국 기준금리·물가·수출 facts from the retired 매크로 fold join the board as one card. The board sits in
       // a closed fold below the first screen, so the card's module loads after paint (boot budget); a newer render wins.
       const krRender = boardKr.__aioKrRender = (boardKr.__aioKrRender || 0) + 1;
-      // v59.70 (post-boot budget): and only once the 한국 시장 fold is open (it starts closed).
-      const krFold = boardKr.closest?.('details');
-      const whenOpen = (fn) => { if (!krFold || krFold.open) fn(); else krFold.addEventListener('toggle', function once() { if (!krFold.open) return; krFold.removeEventListener('toggle', once); fn(); }); };
-      if (cards.length) whenOpen(() => import('../../domain/market/korea/korea-policy.js').then(({ koreaPolicyCard }) => {
+      // v59.70 (post-boot budget): and only once the 한국 view is shown (it was a closed fold until the views replaced it).
+      if (cards.length) whenView(doc, page, VIEWS_OF.korea, 'kr-policy', () => import('../../domain/market/korea/korea-policy.js').then(({ koreaPolicyCard }) => {
         const policy = koreaPolicyCard(root.DATA_SNAPSHOT);
         if (!policy || boardKr.__aioKrRender !== krRender) return;
         // A full-width row of three cells (기준금리, 물가, 수출) under the index cards, not a lone card in a three-column row.
@@ -584,7 +616,9 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
         if (!box) { box = el(doc, 'div', null, 'session-bridge'); box.id = 'regime-kr-bridge'; krLink.append(box); }
         const bridge = mod.paintSessionBridge(doc, root, store, krLink, () => renderRegimePage({ documentRef: doc, root, store }), { id: box.id });
         const head = doc.querySelector('#regime-kr-fold > .mk-lower__head');
-        if (box && head) { if (bridge?.clock?.kr?.phase === 'regular') head.after(box); else if (box.parentElement !== krLink) krLink.append(box); }
+        // In the regular session the live KOSPI line (korea-participation.js #regime-kr-live) sits right under the head and
+        // the bridge follows it, so the view reads the live figure first and the clock after.
+        if (box && head) { if (bridge?.clock?.kr?.phase === 'regular') (doc.getElementById('regime-kr-live') || head).after(box); else if (box.parentElement !== krLink) krLink.append(box); }
       }).catch(() => { sessionLean = null; });
       const krSection = boardKr.closest?.('section.mk-korea');
       if (krSection) krSection.hidden = !cards.length; // the 한국 시장 card goes with its board

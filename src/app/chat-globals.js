@@ -12,6 +12,7 @@ import { buildAnswerPrinciples, describeAnswerVisuals, promptWithoutWebSearch } 
 import { CHAT_REFERENCE_BUDGET } from '../ai/context/reference-budget.js'; // 2026-11-02 chat context budget
 import { buildChatMacroLines, kstStamp } from '../ai/context/chat-macro-lines.js';
 import * as macroReleaseEvidence from '../ai/context/macro-release-evidence.js';
+import * as closeBasisEvidence from '../ai/context/close-basis-evidence.js';
 import { AI_WORKER_CONTRACT } from '../domain/ai/worker-contract.js'; // S5: model id, body limit, header names
 import { recordAnswerQuality, summariseAnswerQuality } from '../ai/telemetry/answer-quality-log.js';
 import { answerReferenceText } from '../ai/response/publication.js';
@@ -37,7 +38,7 @@ import { investigationContext } from '../ai/context/investigation-context.js';
 import { marketReadingContext } from '../ai/context/daily-readings.js';
 import { questionFrame } from '../ai/prompt/question-frame.js';
 import { shapeVisuals } from '../domain/ai/answer-shapes.js';
-import { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchStatusText, searchMustRun, nativeSearchOptions } from '../ai/research/native-search.js';
+import { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchOutcome, searchMustRun, nativeSearchOptions } from '../ai/research/native-search.js';
 import { answerChromeModel } from '../ui/chat/answer-chrome.js';
 import { symbolLabel } from '../ai/tools/symbol.js';
 import { installChatContracts } from '../ai/response/chat-contracts.js';
@@ -46,6 +47,7 @@ import { formatSecResearchEvidence } from '../ai/context/sec-fundamentals.js';
 import { chooseAnswerVisuals } from '../ai/response/answer-visual-choice.js';
 import { buildChatPolicyLines } from '../ai/context/policy-lines.js';
 import { resolveChatTickers } from '../ai/entity/chat-tickers.js';
+import { boundThread } from '../ai/session/chat-sessions.js';
 
 /** The 흐름 block (market-flow.js): the opening read, the week's confirmations and Korea's links, grouped, from what the page holds. */
 function marketOpeningContext(root, now) {
@@ -62,14 +64,14 @@ function tickerEventContext(root, tickers, now) {
 
 export function installChatGlobals(root = globalThis) {
   root.AIO = root.AIO || {};
-  Object.assign(root.AIO, { buildMarketContentContext, buildQuestionDomainContext, chooseAnswerMode, answerModeGuide, buildAnswerPrinciples, describeAnswerVisuals, promptWithoutWebSearch, chatReferenceBudget: CHAT_REFERENCE_BUDGET, buildChatMacroLines, macroReleaseEvidence, aiWorkerContract: AI_WORKER_CONTRACT });
+  Object.assign(root.AIO, { buildMarketContentContext, buildQuestionDomainContext, chooseAnswerMode, answerModeGuide, buildAnswerPrinciples, describeAnswerVisuals, promptWithoutWebSearch, chatReferenceBudget: CHAT_REFERENCE_BUDGET, buildChatMacroLines, closeBasisEvidence, macroReleaseEvidence, aiWorkerContract: AI_WORKER_CONTRACT });
   // The answer-quality log: the response pipeline records each finished answer; the operator reads the summary from the console.
   const storage = () => { try { return root.localStorage || null; } catch (_) { return null; } };
   // The native web-search decisions the panel reads (moved off the boot set from compatibility-globals.js).
-  Object.assign(root.AIO, { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchStatusText, searchMustRun, nativeSearchOptions });
+  Object.assign(root.AIO, { selectNativeSearch, attachNativeSearch, hasInternalCurrentEvidence, searchOutcome, searchMustRun, nativeSearchOptions }); // searchOutcome: the answer's status line and 웹검색 badge
   // Also moved off the boot set: the SEC fact lines (the fundamentals tool), the answer figure choice (the panel), the
   // policy lines (chat-macro-lines.js) and the ticker resolver (the panel and js/aio-ui.js model choice, a chat-send step).
-  Object.assign(root.AIO, { formatSecResearchEvidence, chooseAnswerVisuals, buildChatPolicyLines, resolveChatTickers });
+  Object.assign(root.AIO, { formatSecResearchEvidence, chooseAnswerVisuals, buildChatPolicyLines, resolveChatTickers, boundThread }); // boundThread: the open conversation's bound
   root.AIO.recordAnswerQuality = (entry) => recordAnswerQuality(storage(), entry);
   root.AIO.answerQualitySummary = (options) => summariseAnswerQuality(storage(), options);
   root.AIO.answerReferenceText = answerReferenceText; // the injected data an answer's figures are checked against

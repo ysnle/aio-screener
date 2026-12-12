@@ -25,6 +25,7 @@ import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { verdictModelFingerprint } from './lib/verdict-model.mjs';
 import { buildMarketOpening } from '../src/domain/market/story/market-story.js';
 import { HOME_LINES } from '../src/domain/market/story/screen-story.js';
+import { faceCreditTerms } from '../src/domain/content/face-terms.js';
 import { buildKrInvestorFlowView } from '../src/domain/market/korea/kr-investor-flows.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -220,7 +221,9 @@ export function buildScenarioState({ data = null, history = [], macroHistory = n
 /** The record's `story`: 오늘's lines (HOME_LINES) as { id, label, text } on its own close, null without one. */
 export function openingStory(opening, asOf) {
   if (!opening?.available || opening.asOf !== asOf || !opening.lines?.length) return null;
-  const lines = opening.lines.filter((line) => HOME_LINES.includes(line.id)).map((line) => ({ id: line.id, label: line.label, text: line.said.text }));
+  // The shell paints these lines as the face before the scripts run, so they carry the face's units (the same formatter
+  // the painted opening line uses, market-story.js openingLine: a spread in %p, never bp).
+  const lines = opening.lines.filter((line) => HOME_LINES.includes(line.id)).map((line) => ({ id: line.id, label: line.label, text: faceCreditTerms(line.said.text) }));
   return { asOf: opening.asOf, diagnosis: opening.diagnosis?.state && opening.diagnosis.state !== 'none' ? opening.diagnosis.word : null, lines };
 }
 

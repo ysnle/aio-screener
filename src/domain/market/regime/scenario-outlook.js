@@ -12,6 +12,7 @@ import { shortDate } from '../../content/date-labels.js';
 import { withDirectionParticle, withSubjectParticle } from '../../content/korean-particle.js';
 import { rsRecentCheck, rrgSettledQuadrant } from '../../themes/recent-check.js';
 import { signedText } from '../../shared/number.js';
+import { lineWatch } from '../../content/value-bands.js';
 
 export const SCENARIO_OUTLOOK_VERSION = 'scenario-outlook.v1';
 
@@ -99,6 +100,10 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
   const leadershipNote = leadersHolding ? null : leadership.break ? '주도 영역 이탈' : leadership.state === 'weak' ? '주도주 약세' : '확인 불가';
   const transition = !scenarios.held && !!leadership.break && !scenarios.scenarios.find((item) => item.id === 'weakness')?.confirmed;
   const nextCheck = nextUsSession(scenarios.asOf);
+  // A line check asks what the close can still do: 지키는지 above the line, 되찾는지 under it; no side, no question
+  // (12/10: SOXX 17.6% under its 50-day line read "SOXX가 50일선 위를 지키는지").
+  const lines = (regime.axes || []).find((axis) => axis.id === 'trend')?.lines || {};
+  const watch = (subject, label, key) => lineWatch(subject, label, lines[key]?.value, lines[key]?.line);
   const checks = {
     expansion: [['추세 양호', state.trend === 'favorable'], [`시장 폭 양호(50·200일선 위 ${RULES.breadth.broadAtLeast}% 이상)`, state.breadth === 'favorable'], ['신용 안정', creditIsStable, creditNote], ['변동성 안정', calm('volatility')]],
     concentration: [['추세 양호', state.trend === 'favorable'], [`시장 폭 부담(${RULES.breadth.weakBelow}% 미만)`, state.breadth === 'burden'], ['신용 안정', creditIsStable, creditNote], ['변동성 안정', calm('volatility')], ['주도 영역 유지', leadersHolding, leadershipNote]],
@@ -140,7 +145,7 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
       posture: '이 흐름이라면 지수와 오르는 종목이 함께 약해지고, 회사채 추가 금리나 변동성도 함께 오르는 국면입니다. 하루 반등보다 지수의 50일선 회복과 시장 폭 개선이 함께 확인되는지가 흐름이 바뀌었는지 가르는 근거입니다. 반증: 회사채 추가 금리 상승이 멈추고 변동성이 가라앉으며(VIX 급등·단기 불안 비율 역전 해소) S&P 500이 50일선을 되찾으면 약화 해석을 다시 봅니다.',
       opportunity: defensiveHolding.length ? `상대강도로 버티는 방어 섹터(RRG·약 50일 기준, 하루 등락과 다를 수 있음): ${join(defensiveHolding)}` : `방어 섹터(헬스케어·필수소비재·유틸리티)의 상대강도를 섹터 회전에서 확인합니다${sectorNote}.`,
       opportunityLinks: [{ label: '상대강도로 버티는 방어 섹터(RRG·약 50일 기준, 하루 등락과 다를 수 있음)', links: sectorLinks(defensiveHolding) }].filter((part) => part.links.length),
-      check: ['하이일드 스프레드 확대가 멈추는지', `VIX 단기 불안 비율 역전(${RULES.volatility.invertedRatioAt} 이상)이 풀리는지`, 'S&P 500이 50일선을 되찾는지(추세 판정이 바뀌는 선)'],
+      check: ['하이일드 스프레드 확대가 멈추는지', `VIX 단기 불안 비율 역전(${RULES.volatility.invertedRatioAt} 이상)이 풀리는지`, watch('S&P 500', '50일선', 'spx50') && `${watch('S&P 500', '50일선', 'spx50')}(추세 판정이 바뀌는 선)`].filter(Boolean),
       caution: ['급락 직후 하루 반등만으로는 추세 회복을 확인할 수 없습니다 — 50일선 회복과 시장 폭 개선이 함께 필요합니다.', '"많이 빠져서 싸다"는 것은 추세 회복의 근거가 아닙니다.'],
       ignore: ['단기 과매도 지표 하나만의 신호', '하루짜리 정책·뉴스 헤드라인']
     }
@@ -155,7 +160,7 @@ export function buildScenarioOutlook({ scenarios, regime, sectors = [], themes =
     // 50일선 and the break held; the falsifier now names the hold rule, and the lead no longer claims breadth weakened.
     posture: rotation ? `주도 영역(SOXX)이 꺾였지만 50일선 위 종목 비율이 20거래일 ${shift.breadthPp > 0 ? '+' : ''}${shift.breadthPp}%p 늘고 동일가중 S&P 500이 지수보다 ${shift.equalLeadPp}%p 앞서, 돈이 대형 주도주에서 다른 종목으로 옮겨 가는 쪽입니다. 동반 약세로 보려면 참여 비율도 함께 줄어야 합니다. 반증: 50일선 위 비율이 다시 줄고 하이일드 스프레드 확대나 VIX 급등이 겹치면 동반 약세 쪽입니다. 다음 확인: ${nextCheck ? `${shortDate(nextCheck)} ` : '다음 '}미국 확정 종가.`
       : `주도 영역(SOXX)이 꺾여, 소수 종목이 받치던 흐름이 동반 약세로 넘어가는지 확인하는 단계입니다. ${weaknessConfirmation(checks.weakness)} 반증: SOXX가 50일선(${RULES.leadership.proxyBufferPct}% 이내)을 되찾고 5거래일 낙폭도 ${RULES.leadership.proxyDrop5dPct}% 안이면 주도 영역 이탈이 풀려 소수 주도로 되돌아간 것으로 봅니다. 다음 확인: ${nextCheck ? `${shortDate(nextCheck)} ` : '다음 '}미국 확정 종가.`,
-    check: ['SOXX가 50일선 위를 지키는지, 5거래일 낙폭이 줄어드는지', '신저가가 신고가보다 많은 날이 이어지는지', '러셀 2000이 200일선을 되찾는지', '하이일드 스프레드와 VIX가 함께 오르는지'],
+    check: [watch('SOXX', '50일선', 'soxx50') ? `${watch('SOXX', '50일선', 'soxx50')}, 5거래일 낙폭이 줄어드는지` : 'SOXX 5거래일 낙폭이 줄어드는지', '신저가가 신고가보다 많은 날이 이어지는지', watch('러셀 2000', '200일선', 'rut200'), '하이일드 스프레드와 VIX가 함께 오르는지'].filter(Boolean),
     caution: ['하루 반등만으로 주도 영역이 회복됐다고 보지 않습니다.', '동반 약세 조건이 모두 갖춰지기 전까지는 전환을 확인하는 단계이지 확정이 아닙니다.'],
     leadershipBasis: `주도 영역 이탈 확인(${leadership.summary || ''}, 확인 ${leadership.met}/${leadership.confirmations?.length || 0})`,
     nextCheck

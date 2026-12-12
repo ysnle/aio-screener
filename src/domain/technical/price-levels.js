@@ -2,7 +2,7 @@
 // target; it lists the levels the published methods use (swing points, moving averages, volume zones, the 52-week range,
 // the pivot and contraction low, unfilled gaps) and checks a plan the user typed against them. Pure functions on
 // completed daily bars — no DOM, no network.
-import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, detectContractions } from './definitions.js';
+import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, detectContractions, extremeWord } from './definitions.js';
 import { buildVolumeByPrice } from './chart-scenarios.js';
 import { finiteNumber as finite } from '../shared/number.js';
 
@@ -77,10 +77,10 @@ export function buildPriceLevels(input = [], extra = {}, rules = PRICE_LEVEL_RUL
   const sma50 = smaSeries(closes, 50).at(-1), sma200 = smaSeries(closes, 200).at(-1), ema21 = emaSeries(closes, 21).at(-1);
   add(sma50, '50일선'); add(sma200, '200일선'); add(ema21, '21일 EMA');
   const recent20 = bars.slice(-20);
-  add(Math.max(...recent20.map((bar) => bar.high)), '20일 고점'); add(Math.min(...recent20.map((bar) => bar.low)), '20일 저점');
+  add(Math.max(...recent20.map((bar) => bar.high)), extremeWord({ basis: 'intraday', span: '20일' })); add(Math.min(...recent20.map((bar) => bar.low)), extremeWord({ side: 'low', basis: 'intraday', span: '20일' }));
   const range = rangeExtremesOf(bars.map((bar) => bar.high), bars.map((bar) => bar.low));
   const rangeLabel = range?.fullYear ? '52주' : `최근 ${range?.sessions || bars.length}거래일`;
-  if (range) { add(range.high, `${rangeLabel} 고점`); add(range.low, `${rangeLabel} 저점`); }
+  if (range) { add(range.high, extremeWord({ basis: 'intraday', span: rangeLabel })); add(range.low, extremeWord({ side: 'low', basis: 'intraday', span: rangeLabel })); }
   // `pattern: false` (an index, rate, currency, commodity or coin) reads no contraction pattern: no pivot, no base.
   const vcp = extra.pattern === false ? { contractions: [], valid: false, pivot: null } : detectContractions(bars);
   const pivot = finite(extra.pivot) ?? (vcp.valid ? vcp.pivot : null);

@@ -28,25 +28,25 @@ export default async function run({ load, fail }) {
   };
   const head = sectorMapHead(model);
   const figures = (head?.text.match(/[+-]?\d+(?:\.\d+)?%/g) || []).length;
-  check(head && /상위 기업 열 곳이 -1\.67%로 나머지보다 약해 지수를 눌렀습니다\. 그래도 종목의 67%는 올랐습니다/.test(head.text) && /기술·통신이 약하고 헬스케어·유틸리티가 받쳤습니다/.test(head.text) && figures === 2,
+  check(head && /상위 기업 열 곳이 -1\.7%로 나머지보다 약해 지수를 눌렀습니다\. 그래도 종목의 67%는 올랐습니다/.test(head.text) && /기술·통신이 약하고 헬스케어·유틸리티가 받쳤습니다/.test(head.text) && figures === 2,
     'v60.86 the map head weighs the top ten against the rest in two sentences and two figures', head?.text);
   check(sectorMapHead({ ...model, sizeBasis: 'equal' }) === null, 'v60.86 the map head needs index weights');
 
   const { rotationQuadrantHead } = await load('src/ui/pages/themes/sectors.js');
   const quad = (lists) => new Map(Object.entries(lists).map(([key, labels]) => [key, labels.map((label) => ({ label }))]));
   const narrow = rotationQuadrantHead({}, quad({ Leading: ['산업재', '통신'], Improving: [], Weakening: ['필수소비재', '경기소비재', '금융'], Lagging: [] }), 11);
-  check(narrow === '지수보다 앞선 섹터는 산업재·통신입니다. 힘이 빠지는 쪽은 필수소비재·경기소비재입니다. 앞선 섹터가 11개 중 2개뿐이라 오름세를 일부 업종이 주도하는 쪽입니다. 앞선 섹터가 늘어나는지가 다음 확인할 것입니다.',
+  check(narrow === '지수보다 앞선 섹터는 산업재·통신입니다. 힘이 빠지는 쪽은 필수소비재·경기소비재입니다. 앞선 섹터가 11개 중 2개뿐이라 오름세를 일부 업종이 주도하는 쪽입니다. 앞선 섹터가 늘어나는지가 다음에 볼 것입니다.',
     'v60.86 the 요약 fallback head names leaders and fading sectors, what the leader count says, then what to check next, in two figures', narrow);
   const { headElementsMissing } = await load('scripts/lib/screen-structure.mjs');
   check(headElementsMissing(narrow, narrow.split('. ')[0] + '.').length === 0, 'v60.86 the 요약 fallback head carries what, why, so-what and next (C5)', headElementsMissing(narrow, narrow));
-  check(rotationQuadrantHead({}, quad({ Leading: [], Improving: ['기술'] }), 11) === '지수보다 앞선 섹터는 없습니다. 따라잡는 쪽은 기술이고, 그 섹터가 지수를 앞서는지가 다음 확인할 것입니다.',
+  check(rotationQuadrantHead({}, quad({ Leading: [], Improving: ['기술'] }), 11) === '지수보다 앞선 섹터는 없습니다. 따라잡는 쪽은 기술이고, 그 섹터가 지수를 앞서는지가 다음에 볼 것입니다.',
     'v60.86 an improving sector is named as catching up, never as ahead');
 
   const { rankHead } = await load('src/ui/components/theme-strength.js');
   const groups = Array.from({ length: 12 }, (_, i) => ({ name: `T${i + 1}`, rank: i + 1, ret: 12 - i, listed: 8, themeName: i < 4 ? 'AI 인프라' : i >= 7 ? '필수소비재' : '기타' }));
   const rank = rankHead({ groups, sortKey: 'ret', windowLabel: '1주' });
   const why = rank.split('입니다. ')[2] || '';
-  check(rank.startsWith('1주 상위는 T1, T2입니다. 하위는 T12, T11입니다.') && /상위에 AI 인프라 묶음이 많아/.test(why) && /하위에는 필수소비재 묶음이 많습니다/.test(why) && !/\d/.test(why),
+  check(rank.startsWith('1주 상위는 T1, T2입니다. 하위는 T12, T11입니다.') && /상위에 AI 인프라 묶음이 많/.test(why) && !/돈|유입|유출/.test(why) && /하위에는 필수소비재 묶음이 많습니다/.test(why) && !/\d/.test(why),
     'v60.86 the rank head names both ends and why, its reason sentence without a figure (head: at most two numbers)', rank);
   check(rankHead({ groups: groups.slice(0, 5), sortKey: 'ret' }) === '', 'v60.86 the rank head stays empty under ten ranked themes');
 

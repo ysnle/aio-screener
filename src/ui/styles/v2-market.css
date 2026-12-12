@@ -6,10 +6,11 @@
   --mk-burden-bar: var(--amber-9);
   --mk-favorable-bar: var(--color-text-success);
   --mk-neutral-bar: rgba(var(--ink-rgb), 0.16);
+  --mk-held-bar: rgba(var(--ink-rgb), 0.55); /* a reached stage after the rally gave way: ink, 3.17:1 (light) / 4.93:1 (dark) on the card */
 }
 body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 
-/* ═══ 0. Charts (README: 1.6–2px round strokes, no fill, ink 5% reference band radius 6, ≤3 ticks) ═══ */
+/* ═══ 0. Charts: 1.6–2px round strokes, no fill, ink 5% reference band radius 6; 3–5 value ticks (trend-chart.js axisDomain) ═══ */
 .trend-chart-line { stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .trend-chart-grid { stroke: rgba(var(--ink-rgb), 0.06); }
 .trend-chart-baseline { stroke: rgba(var(--ink-rgb), 0.14); }
@@ -104,7 +105,13 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .rebound-track__stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--color-text-secondary); }
 .rebound-track__stage { position: relative; padding: 14px 2px 0; text-align: center; overflow-wrap: anywhere; }
 .rebound-track__stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.1); }
-.rebound-track__stage[data-met="true"]::before { background: var(--mk-favorable-bar); }
+/* The tone is regime-tones.js stageTones: met (the rally holds) green; held (met, but the rally gave way) neutral ink; the
+   stage that gave way amber with its word under the name (상승분 반납 / 실패), so the state is never told by colour alone. */
+.rebound-track__stage[data-tone="met"]::before { background: var(--mk-favorable-bar); }
+.rebound-track__stage[data-tone="held"]::before { background: var(--mk-held-bar); }
+.rebound-track__stage[data-tone="broke"]::before { background: var(--mk-burden-bar); }
+.rebound-track__stage[data-tone="broke"], .rebound-track__stage[data-tone="broke"][aria-current="step"] { color: var(--color-text-warning); }
+.rebound-track__stage-word { display: block; font-weight: 600; }
 .rebound-track__stage[aria-current="step"] { color: var(--color-text-primary); font-weight: 600; }
 .rebound-track__stage[aria-current="step"]::before { box-shadow: 0 0 0 2px var(--color-text-primary); }
 .rebound-track__scroll { overflow-x: auto; }
@@ -165,6 +172,9 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .mk-hero__prev { margin: 0; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-secondary); }
 .mk-hero__read { margin: 0 0 4px; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
 .mk-hero__read[hidden] { display: none; }
+/* v61.02 (first-paint shift): the head line and its lede, held while the stage reader loads (market-story.js paintHeadRead). */
+.mk-hero__read[data-pending] { min-height: calc(107px * var(--held, 1)); }
+@media (max-width: 743px) { .mk-hero__read[data-pending] { min-height: calc(155px * var(--held, 1)); } }
 .mk-tally__legend .mk-tally__name { color: var(--color-text-primary); }
 
 /* ② The factors as cells under the verdict (.ind-row, regime-quality.css): a grid on a wide screen, the two reference rows after. */
@@ -285,7 +295,6 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .mk-sub-hero__counter { margin: 8px 0 0; }
 .mk-sub-hero__tally:empty { display: none; }
 #page-breadth .trend-card > .ind-row { margin: 0 0 8px; } /* each indicator's row heads its own chart card */
-#page-breadth .trend-card .ind-row__dist { white-space: normal; } /* a chart card is narrower than a full-width row */
 #page-breadth .trend-card .ind-fold { margin-top: 10px; }
 #page-breadth .ind-row__line.is-latest { color: var(--color-text-primary); }
 #page-sentiment .trend-card { background: var(--color-background-card) !important; box-shadow:none; border-radius: var(--radius-container); padding: 20px 22px; }
@@ -295,8 +304,9 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 /* v59.55 (visual audit): a folded card's native marker sat alone on its own line above the title; the fold cue is a chevron after the tags. */
 #page-sentiment details.trend-card > summary { list-style: none; cursor: pointer; }
 #page-sentiment details.trend-card > summary::-webkit-details-marker { display: none; }
-#page-sentiment details.trend-card > summary .trend-card-tags::after { content: '⌄'; margin-left: auto; color: var(--color-text-secondary); font-size: 14px; }
-#page-sentiment details.trend-card[open] > summary .trend-card-tags::after { content: '⌃'; }
+/* The chevron is decoration (the summary's own text and open state say it): empty alt text, after a plain fallback. */
+#page-sentiment details.trend-card > summary .trend-card-tags::after { content: '⌄'; content: '⌄' / ''; margin-left: auto; color: var(--color-text-secondary); font-size: 14px; }
+#page-sentiment details.trend-card[open] > summary .trend-card-tags::after { content: '⌃'; content: '⌃' / ''; }
 #sentiment-temperature { background: var(--color-background-card); border-radius: var(--radius-container); box-shadow:none; padding: 20px 22px; margin: 2px 0 16px; border: 0; }
 
 /* ═══ 4. 거시 경제 (3e) ═══════════════════════════════════════════════════ */
@@ -311,11 +321,28 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .mk-macro-top.is-held > .mk-quad-card { order: 2; }
 .mk-macro-top.is-held { grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr); }
 #page-macro .page-head > div:has(> .page-title) { flex-direction: column; flex: 1 1 0; min-width: 0; }
+/* v61.02 A-15: the head sentence and its lede (head-rank.js) arrive after first paint and took the title column from 59 to
+   113px (149 on a phone), pushing the whole board down; the column holds that measured height from the start. */
+#page-macro .page-head > div:has(> .page-title) { min-height: 113px; }
+@media (max-width: 743px) { #page-macro .page-head > div:has(> .page-title) { min-height: 149px; } }
+/* v61.02 (first-paint shift): the quadrant and factor cards fill at mount; the pair holds its measured height (12/11 session). */
+#page-macro > .mk-macro-top:has(#macro-axes:empty) { min-height: calc(881px * var(--held, 1)); }
+@media (max-width: 743px) { #page-macro > .mk-macro-top:has(#macro-axes:empty) { min-height: calc(1516px * var(--held, 1)); } }
 #page-macro .page-head #macro-board-basis, #page-fxbond .rates-headline { max-width: 72ch; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
 #page-fxbond .rates-headline { margin: 0 0 10px; font-weight: 600; }
 #page-fxbond .rates-fx-watch { margin: -4px 0 10px; font-size: var(--fs-meta, 13px); color: var(--color-text-secondary); }
 #page-fxbond .mk-curve-card > .story-tie { margin: 0 0 12px; }
 #page-fxbond .mk-curve-card .rates-curve-row > .ind-fold { margin: 0; }
+/* v61.02 (first-paint shift): the head line, the next-check line and the curve arrive at mount over a painted card; their
+   static hosts hold the measured heights (12/11 session) until filled. A host left empty is hidden (story-tie.js, rate-hub.js). */
+#page-fxbond .mk-curve-card > .story-tie:empty { min-height: calc(107px * var(--held, 1)); }
+#page-fxbond #rates-next-watch:empty { min-height: calc(44px * var(--held, 1)); }
+#page-fxbond #rates-curve:empty { min-height: calc(244px * var(--held, 1)); }
+#page-fxbond > #rates-hub:empty { min-height: calc(345px * var(--held, 1)); }
+@media (max-width: 743px) {
+  #page-fxbond .mk-curve-card > .story-tie:empty, #page-fxbond #rates-next-watch:empty, #page-fxbond #rates-curve-fact:empty { min-height: calc(110px * var(--held, 1)); }
+  #page-fxbond #rates-curve:empty { min-height: calc(203px * var(--held, 1)); }
+}
 /* One AI 읽기 block per screen, hidden with its reading; the 다음 발표 rows (macro-board.js renderNextReleases). */
 :is(#page-macro, #page-fxbond) > .ai-read-block:has(> .screen-reading[hidden]), #page-macro > .macro-releases-block:has(> [hidden]) { display: none; }
 #page-macro > .macro-releases-block > .event-briefs { margin: 0; padding: 0; background: none; }
@@ -488,6 +515,27 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .screen-reading[hidden] { display: none; }
 .story-tie { display: grid; gap: 6px; margin: 0 0 12px; padding: 0 var(--sx-card-pad-x); }
 .story-tie[hidden] { display: none; }
+/* v61.02 A-15: 시장 폭 and 투자 심리 head with the story line above their hero; index.html holds the empty host, which keeps
+   its measured height (12/10 session) until story-tie.js fills or hides it, so the hero does not drop 70–150px when the line arrives. */
+.page > .story-tie:empty { min-height: 72px; }
+#page-breadth > .story-tie:empty { min-height: 96px; }
+@media (max-width: 743px) { .page > .story-tie:empty { min-height: 88px; } #page-breadth > .story-tie:empty { min-height: 150px; } }
+/* v61.02 (first-paint shift, 12/11 session): the AI reading is painted in the same task as the route's mount, under the
+   first verdict; while the route's chunk loads (router.js data-aio-route-module-state) the block before its hidden host
+   holds the reading's measured height as space under it (a hidden host cannot be shown: [hidden] is display:none
+   !important), and at mount the reading takes that place or the space goes before the next frame. */
+:is(#page-sentiment, #page-signal, #page-breadth):not([data-aio-route-module-state="ready"], [data-aio-route-module-state="failed"]) > :has(+ .screen-reading[hidden]) { margin-bottom: calc(var(--reading-hold) + 32px); }
+#page-sentiment { --reading-hold: 258px; }
+#page-signal { --reading-hold: 338px; }
+#page-breadth { --reading-hold: 235px; }
+/* 시장 폭's hero fills its line, markers and flip line at mount. */
+#breadth-hero:has(#breadth-read:empty) { min-height: calc(388px * var(--held, 1)); }
+/* 시장 상태's hero fills its head, tally, factor rows and leaders at mount. */
+#page-signal > .mk-hero:has(#regime-board:empty) { min-height: calc(742px * var(--held, 1)); }
+@media (max-width: 743px) { #page-signal > .mk-hero:has(#regime-board:empty) { min-height: calc(1338px * var(--held, 1)); } #page-breadth { --reading-hold: 499px; } #breadth-hero:has(#breadth-read:empty) { min-height: calc(604px * var(--held, 1)); } }
+/* 투자 심리's hero fills its line and gauge at mount. */
+#sentiment-hero:has(#sentiment-synthesis:empty) { min-height: calc(249px * var(--held, 1)); align-content: start; }
+@media (max-width: 743px) { #page-sentiment { --reading-hold: 581px; } #sentiment-hero:has(#sentiment-synthesis:empty) { min-height: calc(561px * var(--held, 1)); } }
 .page-views + .story-tie { margin-top: 12px; }
 #charts-indexes > .story-tie { margin-top: 10px; padding-inline: 0; }
 .story-tie .opening-line[data-part="session"] { font-size: 14px; line-height: 1.6; letter-spacing: 0; }

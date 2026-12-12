@@ -53,9 +53,10 @@ const usMonthEnds = (themes) => {
   const ranked = (themes || []).filter((theme) => theme.market !== 'KR' && Number.isFinite(theme.ret1m)).sort((a, b) => b.ret1m - a.ret1m);
   return ranked.length >= 2 ? { top: ranked[0] } : null;
 };
-// One phone line: the return basis and the stage, said on the month's top theme (its name and figure are the list's first row).
-const stageReturnLine = (ends) => (ends
-  ? `1개월 수익률 1위 테마${ends.top.state === 'leading' ? '는 주도 단계입니다' : '도 주도 단계는 아닙니다'}.`
+// One phone line (16 px over 314 px holds about 17 Hangul): the return basis and the stage, said on the month's top theme
+// (its name and figure are the list's first row).
+export const stageReturnLine = (ends) => (ends
+  ? `1개월 수익률 1위${ends.top.state === 'leading' ? '는 주도 단계입니다' : '도 주도 단계는 아닙니다'}.`
   : '');
 /** The stage header's definition and favoured-choice tally; the tally's ground kind (a cost hypothesis) is its title. */
 export function stageNote(doc, stage, choiceLine = '') {
@@ -350,7 +351,7 @@ function themeCard(doc, root, row, screenerSector = null, { days = [], change = 
   const name = themeBasketLabel(row.label);
   // The theme's own returns and participation (the playbook model's medians), read once; not a screener row.
   const { ret1m, ret3m, ret5d, ret6m, above50 } = row;
-  const plain = stagePlainClause(row.state, row.market);
+  const plain = stagePlainClause(row.state, row.market, { relative: row.relative, ret1m });
   const frame = themeDecisionFrame(row, { cash: marketInterpretation(root)?.crossroads?.cash || null });
   const frameText = frame ? decisionFrameText(frame) : null;
   const sideReason = row.state && row.favoredWhy ? String(row.favoredWhy).replace(/\.$/, '') : '';

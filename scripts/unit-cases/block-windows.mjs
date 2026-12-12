@@ -48,8 +48,8 @@ export default async function run({ load, fail }) {
   // Items 1: the credit leg is the story's window, dated by its own last observation.
   const credit = story.checks.find((row) => row.id === 'credit')?.value || '';
   // Round 8: the window's name is lag-window.js's — "이야기 구간(11/20 → 11/27)", never "5거래일" (that name is the axis's
-  // five observations, 11/19 → 11/27 +16bp).
-  ok(credit.includes('이야기 구간(11/20 → 11/27) 3.76 → 3.68% (-8bp)') && !/5거래일/.test(credit), `v60.85 the story's HY leg is 11/20 → 11/27 (-8bp) with its own end date, not the axis's five observations: ${credit}`);
+  // five observations, 11/19 → 11/27 +16bp). v61.02: owner text counts the spread in bp (credit-units.js), both ends.
+  ok(credit.includes('이야기 구간(11/20 → 11/27) 376bp → 368bp (-8bp)') && !/5거래일/.test(credit), `v60.85 the story's HY leg is 11/20 → 11/27 (-8bp) with its own end date, not the axis's five observations: ${credit}`);
   // Item 2: KRX legs end at their own KRX close, and the 한국 tab reads the same window.
   const kospi = story.moves.kospi;
   const tab = krIndexMoveRecord(history, 'kospi', { now: nowMs });

@@ -7,6 +7,7 @@ import { walkFiles } from './lib/repo-fs.mjs';
 import { createQuestionPlan } from '../src/ai/orchestrator/question-planner.js';
 import { createAnswerPlan, createClaimLedger, validateAnswerPlan, validateClaimLedger, parseAnswerPlanText } from '../src/ai/response/claim-ledger.js';
 import { renderAnswerPlan } from '../src/ai/response/renderer.js';
+import { faceCreditTerms } from '../src/domain/content/face-terms.js'; // the panel's answerFaceText (v61.02 review B-03)
 import { createMarketSessionEvidence, validateMarketSessionEvidence } from '../src/ai/time/market-session.js';
 import { buildCausalAttribution } from '../src/ai/analysis/causal.js';
 import { buildCompanyAssessment } from '../src/ai/analysis/company.js';
@@ -589,7 +590,7 @@ function pipelineContext(nowMs) {
       String, Date: { now: () => state.clock }, _uniStatus: { chars: () => {} }, _isCurrentUnifiedRun: () => true,
       document: { getElementById: (id) => (id === 'ai-panel-streaming' ? state.mounted : null) },
       _appendAIMsg: (role, html, id) => { state.writes.push(`append:${id}`); state.mounted = element; return element; },
-      _uniSafeRender: (text) => { state.writes.push(text); return text; },
+      _uniSafeRender: (text) => { state.writes.push(text); return text; }, answerFaceText: faceCreditTerms,
       _aioRunAIResponsePipeline: pipeline,
       _uniReferenceText: '', detectedTickers: [], modelOpts: { webSearch: false }, state: {}, _aioAIRequestCitations: () => [], _uniRequestId: request.requestId,
       _uniAIRequest: request, _uniQuestionPlan: { currentSensitive: true }, ctxId: 'home', q: '반도체 왜 빠졌어?', _uniFreshPreflight: null, _uniClaimEvidence: [], _uniProvenanceBundle: null
@@ -1234,7 +1235,7 @@ const promptKit = await (await import('./fixtures/chat-prompt-assembly.mjs')).lo
   sessions.setConsent(storage, false);
   check('P1745 chat sessions: declining wipes saved conversations and the summary history', !store.has(sessions.SESSIONS_KEY) && !store.has('aio_chat_history'));
   const ui = fs.readFileSync(new URL('../src/ui/components/chat-sessions.js', import.meta.url), 'utf8');
-  check('P1745 chat sessions: the panel asks once after the first answer and shares one state across screens', /askConsent\(\)/.test(ui) && /root\.getChatState = \(\) => shared/.test(ui));
+  check('P1745 chat sessions: the panel asks once after the first answer and shares one state across screens', /askConsent\(\)/.test(ui) && /const api = \{ shared,/.test(ui) && /root\.__aioChatSessions = api;/.test(ui)); // v61.02: the panel's own getChatState reads __aioChatSessions.shared
   check('P1745 chat sessions: a declined reader can turn saving back on from the list', /'저장 켜기'/.test(ui) && /consentState\(storage\) === 'unasked'/.test(ui));
   check('P1745 chat sessions: the ui layer never opens browser storage and never writes the classic message list', !/localStorage|sessionStorage/.test(ui) && !/getElementById\('ai-panel-msgs'\)/.test(ui));
   {

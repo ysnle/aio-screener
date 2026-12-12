@@ -25,11 +25,12 @@ import { buildLeadershipVerdict } from '../market/regime/leadership-verdict.js';
 import { MARKET_WINDOWS, seriesChange, fieldWindowChange, fieldThrough } from '../market/session/market-windows.js';
 import { signedText, quantile, thresholdText } from '../shared/number.js';
 import { seriesStats as stats, bp, recordEnterLine } from '../market/session/session-stats.js';
-import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText, hyWindowName } from '../market/credit/credit-read.js';
+import { oasDelta20Bp, commonDateSplit, hyDelta20Bp, hyObservation, hyWidening20Record, creditDispersion, creditState, creditCause, creditNeutralCause, creditReleaseText, hyWindowName, creditJudgementOf } from '../market/credit/credit-read.js';
 import { maOrder, MA_ORDER_WORD } from '../technical/ma-order.js';
 import { latchedState } from '../shared/latch.js';
 import { claim, say, NOTHING, digitsApart, figureDigits, printedValue } from '../shared/claim.js';
 import { withSubjectParticle } from '../content/korean-particle.js';
+import { lineWatch } from '../content/value-bands.js';
 import { BOTTOM_WATCH_WORDS } from '../content/rebound-words.js';
 import { breadthScopeOf } from '../market/breadth/screener-breadth.js';
 import { AXIS_LABELS, STATE_LABELS } from '../shared/market-vocabulary.js';
@@ -456,6 +457,7 @@ export function buildMarketRead(input = {}) {
   const leaders = leadershipBreakOf(s, basis, input.history);
 
   // 1. Rates vs equities over a week — which force is winning.
+  const spxWatch = lineWatch('S&P 500', '50일선', spx.value, spx.ma50);
   if (tnx5 != null && spx5 != null && Math.abs(tnx5) >= B.rateMove5dBp) {
     const atHigh = tnx.yearPosition != null && tnx.yearPosition >= B.yearExtremeAt;
     const rateText = `10년물 금리 5일 ${signed(tnx5, 0, 'bp')}(${fmt(tnx.value)}%${atHigh ? ', 1년 최고권' : ''})`;
@@ -463,7 +465,8 @@ export function buildMarketRead(input = {}) {
     if (tnx5 > 0 && spx5 >= 0) add('rates-up-stocks-up', Math.min(84, 40 + tnx5 * 2), `${rateText}에도 S&P 500은 ${signed(spx5)}.`, 'rates', { reading: spx20 != null && spx20 < 0
       ? `5거래일 반등이지만 20거래일로는 S&P 500이 ${signed(spx20)}라, 주가가 금리 부담을 견딘다고 보기는 이릅니다.`
       : '주가가 금리 부담을 견디고 있습니다.', check: `금리가 더 오를 때도 주가가 버티는지(10년물 ${fmt(tnx.value)}% 기준)` });
-    else if (tnx5 > 0 && spx5 <= -B.stocksDown5dPct) add('rates-up-stocks-down', Math.min(95, 45 + tnx5 * 2), `${rateText}, S&P 500 ${signed(spx5)}.`, 'rates', { reading: '금리 상승이 주가 할인율 부담으로 작용하는 모습입니다.', check: `10년물이 ${fmt(tnx.value)}% 위에서 굳는지, S&P 500이 50일선(${fmt(spx.ma50, 0)})을 지키는지` });
+    // The 50-day check asks what the close can still do: hold the line above it, regain it under it (value-bands lineWatch).
+    else if (tnx5 > 0 && spx5 <= -B.stocksDown5dPct) add('rates-up-stocks-down', Math.min(95, 45 + tnx5 * 2), `${rateText}, S&P 500 ${signed(spx5)}.`, 'rates', { reading: '금리 상승이 주가 할인율 부담으로 작용하는 모습입니다.', check: `10년물이 ${fmt(tnx.value)}% 위에서 굳는지${spxWatch ? `, ${spxWatch}(${fmt(spx.ma50, 0)})` : ''}` });
     // v57.84: a falling S&P 500 needs a real move (≥1% over 5 days) before the week is read as growth fear, and the weight
     // stays below a credit sentence — -0.27% on 2026-10-15 led the briefing over HY +16bp.
     else if (spx5 <= -B.stocksDown5dPct) add('rates-down-stocks-down', Math.min(70, 45 - tnx5 * 2), `${rateText}에도 S&P 500 ${signed(spx5)}.`, 'rates', { reading: leaders.break
@@ -595,7 +598,8 @@ export function buildMarketRead(input = {}) {
         : leaders.break ? `AI·반도체 주도 영역이 꺾였고 시장 전반의 확인 신호도 ${n}개 중 ${leaders.met}개가 겹쳐, 주도주 조정이 지금 시장의 중심 변수입니다.${Number.isFinite(soxx?.ma50) ? ` SOXX가 50일선(${fmt(soxx.ma50, 0)})을 되찾고 5거래일 낙폭이 ${RULES.leadership.proxyDrop5dPct}% 안이면 이 판단은 풀립니다.` : ''}`
         : `AI·반도체 주도 영역이 약해졌지만 시장 전반의 확인 신호는 ${n}개 중 ${leaders.met}개라 아직 동반 약세로 번지지 않았습니다.`,
       // The fund by its own name (display-names.js fundName), so it is not read as the index the head names 반도체(SOX).
-      check: `${fundName('SOXX')}가 50일선(${fmt(soxx?.ma50, 0)})을 되찾는지` });
+      // Above the line the check is whether it holds, under it whether it is regained (value-bands lineWatch).
+      check: lineWatch(fundName('SOXX'), `50일선(${fmt(soxx?.ma50, 0)})`, soxx?.value, soxx?.ma50) || null });
   }
   const bottom = bottomWatchOf({ s, c, input, basis });
   if (bottom && (bottom.exhaustionMet >= 2 || bottom.confirmationMet >= 2)) add('bottom-watch', 64, bottom.text, 'risk');
@@ -1265,6 +1269,10 @@ export function buildMarketRegime(input = {}) {
     axes[axes.length - 1].testing = state === 'neutral' && testing;
     axes[axes.length - 1].capped = capped;
     axes[axes.length - 1].leadership = leadership;
+    // The closes and lines a check sentence reads its side from (value-bands lineWatch: 지키는지 above, 되찾는지 under),
+    // so scenario-outlook never asks a close under its line whether it holds.
+    const lineOf = (stat, ma) => (stat && Number.isFinite(stat.value) && Number.isFinite(stat[ma]) ? { value: stat.value, line: stat[ma] } : null);
+    axes[axes.length - 1].lines = { spx50: lineOf(spx, 'ma50'), rut200: lineOf(rut, 'ma200'), soxx50: lineOf(soxx, 'ma50') };
     attachDistance(axes[axes.length - 1], trendDistance);
   }
   // 2. Breadth — participation behind the index. Both windows must be present to call it broad.
@@ -1553,9 +1561,13 @@ export function buildMarketRegime(input = {}) {
     const widening20 = hy20 != null && hy20 >= RULES.credit.widen20dBp;
     // Each change names its own observation window (lag-span.js): "5거래일(11/19 → 11/27)".
     const month = hy20 == null ? '' : `, ${hyWindowName(c.hyObservation, 20)} ${signed(hy20, 0, 'bp')}`;
-    const state = creditState({ hyBp, hy5, hy20, hy20Stress: c.hy20Stress, lowerRated: c.lowerRated });
+    // The verdict and the one input that decided it are the shared credit judgement's (credit-read.js creditJudgementOf,
+    // the core credit-reading.js creditJudgement also builds on), read on this axis's session-aligned observation; the
+    // reason row maps its basis, so the axis and every credit sentence name the same cause.
+    const judgement = creditJudgementOf({ hyBp, hy5, hy20, record: c.hy20Record, lowerRated: c.lowerRated });
+    const { state, basis: creditBasisKey } = judgement;
     // the CCC leg alone keeps the verdict off 양호 (every other leg reads 양호).
-    const cccHeld = state === 'neutral' && c.lowerRated && creditState({ hyBp, hy5, hy20, hy20Stress: c.hy20Stress }) === 'favorable';
+    const cccHeld = creditBasisKey === 'lowerRated';
     // v58.55: creditState on a hypothetical spread (the 5/20-session bases held; the 20-session stress keeps its latch:
     // once on it lets go only when the change is under widen20dBp and the five-session change under widenWatch5dBp,
     // otherwise it enters at the record line), for 판단이 바뀌는 조건.
@@ -1594,16 +1606,15 @@ export function buildMarketRegime(input = {}) {
       ] }]
     });
     const rec = c.hy20Record;
-    const stress20 = state === 'burden' && hyBp < RULES.credit.stressAtBp && !(hy5 != null && hy5 >= RULES.credit.widen5dBp) && c.hy20Stress;
     // Codex review 2026-10-05 / v57.81: the condition that fired — the level, the 20-session widening against its own record
-    // (held under the entry line: since when), or the five-session speed.
+    // (held under the entry line: since when), or the five-session speed. One reason key per basis (creditBasis).
     const recordWord = rec?.pct != null ? hyRecordText(rec) : null;
-    const creditReason = state === 'favorable' ? ['credit.calm']
-      : state === 'burden' ? (hyBp >= RULES.credit.stressAtBp ? ['credit.level']
-        : stress20 ? (rec && hy20 != null && hy20 < rec.enterBp ? ['credit.wide20Held', sinceText(rec.since), recordWord] : ['credit.wide20', recordWord]) : ['credit.fast5'])
-        : state === 'unknown' ? absentReason(alignments.hy)
-          : cccHeld ? ['credit.ccc'] : widening20 ? ['credit.widen20']
-            : hy5 == null && hyBp < RULES.credit.tightBelowBp ? ['credit.no5d'] : ['credit.edge'];
+    const creditReason = {
+      calm: ['credit.calm'], level: ['credit.level'], fast5: ['credit.fast5'],
+      record20: ['credit.wide20', recordWord], held20: ['credit.wide20Held', sinceText(rec?.since), recordWord],
+      widen20: ['credit.widen20'], lowerRated: ['credit.ccc'],
+      edge: hy5 == null && hyBp < RULES.credit.tightBelowBp ? ['credit.no5d'] : ['credit.edge']
+    }[creditBasisKey] || absentReason(alignments.hy);
     // v59.56 (X bookmarks 11/01): the slower, lower-rated widening (60 sessions, HY / CCC / investment grade) is a row beside the verdict.
     const dispersion = creditDispersion(input.macroHistory, basis);
     const flip = state === 'unknown' ? null
@@ -1619,8 +1630,7 @@ export function buildMarketRegime(input = {}) {
     ], flip, alignments.hy, [alignments.hy, alignments.fg, alignments.hy]));
     if (dispersion) axes[axes.length - 1].dispersion = dispersion;
     // The leg that decided the state (creditCause's order: level, fast five-session widening, 20-session latch).
-    const creditLeg = state === 'burden' ? (hyBp >= RULES.credit.stressAtBp ? 'level' : hy5 != null && hy5 >= RULES.credit.widen5dBp ? 'fast5' : 'wide20')
-      : state === 'unknown' ? null : 'level';
+    const creditLeg = state === 'burden' ? (judgement.cause.primary || 'wide20') : state === 'unknown' ? null : 'level';
     axes[axes.length - 1].decidedBy = creditLeg && { leg: creditLeg, hyBp, hy5 };
     // The observation the state was read from, so 매크로's gauge, headline and chain quote the same level and changes.
     axes[axes.length - 1].observation = state === 'unknown' ? null : c.hyObservation;

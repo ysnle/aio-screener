@@ -2,6 +2,8 @@
 // now, one short clause per (check, state). The state itself is the 시장 상태 axis's (or, for the dollar, the axis's dollar
 // leg); these words only say what that state does to the story, so they never decide anything. No definitions, no
 // source names: the reader already sees the figure beside the clause.
+import { shareBand } from './value-bands.js';
+import { hasFinalConsonant } from './korean-particle.js';
 
 /** The rows' names, in the order the opening says them. */
 export const CROSS_MARKET_LABELS = Object.freeze({ credit: '신용', dollar: '달러', volatility: '변동성', breadth: '시장 폭', rates: '금리' });
@@ -26,10 +28,12 @@ export const CROSS_MARKET_MEANING = Object.freeze({
     burden: '옵션 시장이 큰 흔들림에 대비하는 중이라, 이 값이 먼저 내려와야 반등이 이어질 수 있음',
     unknown: '오늘 판단할 변동성 종가가 없는 상태'
   }),
+  // The share words are not fixed here: breadthMeaning sizes them from the value (value-bands SHARE_BANDS). These are
+  // the clauses when no share is at hand.
   breadth: Object.freeze({
-    favorable: '대부분 종목이 추세선 위라 지수 움직임이 넓게 받쳐지는 상태',
-    neutral: '추세선 위 종목이 절반 안팎이라, 지수 움직임이 시장 전체로 퍼졌다고 보기 어려움',
-    burden: '추세선 위 종목이 적어, 하락이 시장 전체로 번졌거나 소수 종목만 지수를 받치는 상태',
+    favorable: '추세선 위 종목이 지수 움직임을 받치는 상태',
+    neutral: '지수 움직임이 시장 전체로 퍼졌다고 보기 어려운 상태',
+    burden: '하락이 시장 전체로 번졌거나 소수 종목만 지수를 받치는 상태',
     unknown: '오늘 판단할 시장 폭 자료가 없는 상태'
   }),
   rates: Object.freeze({
@@ -40,6 +44,26 @@ export const CROSS_MARKET_MEANING = Object.freeze({
     unknown: '오늘 판단할 10년 금리 종가가 없는 상태'
   })
 });
+
+const copula = (word) => (hasFinalConsonant(word) ? '이라' : '라');
+const though = (word) => (hasFinalConsonant(word) ? '이지만' : '지만');
+/**
+ * The breadth clause sized from the share it speaks of (review A-03): `low` is the lower of the 50- and 200-day shares
+ * (0-100), the one the 시장 폭 rule reads first. 12/10 the fixed words said "추세선 위 종목이 적어" whatever the share, and
+ * "대부분 종목이" at 61%. A 부담 still latched with the share back at 절반 안팎 says the share and that the latch holds.
+ */
+export function breadthMeaning(state, low) {
+  const band = shareBand(low);
+  const fixed = CROSS_MARKET_MEANING.breadth[state] || CROSS_MARKET_MEANING.breadth.unknown;
+  if (!band || state === 'unknown' || !CROSS_MARKET_MEANING.breadth[state]) return fixed;
+  const broad = band.id === 'most' || band.id === 'nearlyAll';
+  const head = `추세선 위 종목이 ${band.word}`;
+  if (state === 'favorable') return `${head}${copula(band.word)} 지수 움직임이 ${broad ? '넓게 ' : ''}받쳐지는 상태`;
+  if (state === 'neutral') return broad ? `${head}${though(band.word)} 200일선 쪽 확인이 없어, 지수 움직임이 시장 전체로 퍼졌다고 단정하기 이른 상태`
+    : `${head}${copula(band.word)}, 지수 움직임이 시장 전체로 퍼졌다고 보기 어려움`;
+  return band.id === 'some' ? `${head}${copula(band.word)}, 하락이 시장 전체로 번졌거나 소수 종목만 지수를 받치는 상태`
+    : `${head}${though(band.word)} 부담 판정이 풀릴 만큼 넓어지지는 않은 상태`;
+}
 
 /** Where the 2-year prices the policy path against the target midpoint (the policy axis's line), as a tag. */
 export const POLICY_LEAN_WORDS = Object.freeze({ hike: '인상 반영', hold: '동결 부근', cut: '인하 반영' });

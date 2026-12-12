@@ -12,6 +12,18 @@
   clip-path: inset(-4px -100vmax -6px);
 }
 .page-views > [data-view] { white-space: nowrap; }
+/* v61.02 (390px touch audit): two-letter views (주요 · 발표 · 시황) measured 37px wide; a finger target is 44 both ways. */
+@media (pointer: coarse) { .page-views > [data-view] { min-width: 44px; } }
+/* 시장 상태 on a phone (12/11 review C-22): the hub's five screen tabs, the title and the three views stacked as two tab rows
+   with a title between; the views sit on the title's row instead (the title column shrinks first, the views scroll inside
+   their own row if a larger text size still overflows), so one tab row is left above the page. The title is drawn over the
+   views' full-width backing band (it shares their row; it scrolls away beside them, never over them). */
+@media (max-width: 743px) {
+  #page-signal.active { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  #page-signal.active > * { grid-column: 1 / -1; min-width: 0; }
+  #page-signal.active > .page-head { grid-column: 1; position: relative; z-index: 4; }
+  #page-signal.active > .page-views { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: 14px; }
+}
 
 @media screen {
 /* 시장 상태: 지금 / 시나리오와 전망 / 한국 (v60.31: 지금 and 지표 are one flow; the method and source folds show in every view) */

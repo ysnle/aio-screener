@@ -9,12 +9,11 @@
 #screener-results-table td { vertical-align:middle; }
 #screener-results-table [data-aio-screener-ticker] { overflow-wrap:anywhere; }
 /* v58.56 (4b, user-first): the v57.79 phone card (~180px per row) showed five stocks per screen. At ≤743px every view is one
-   line per stock with at most four columns under a slim sortable header: the default view keeps 순서 · 종목(이름 아래) ·
-   1개월 · 백분위; another 보기 keeps 백분위 · 종목 and its first two columns of its own. A tap opens the bottom sheet with
+   line per stock under a slim sortable header: the default view's columns are chosen by width in column-fit.js (v61.02);
+   another 보기 keeps 백분위 · 종목 and its first two columns of its own. A tap opens the bottom sheet with
    everything else (가격, 3개월, 52주 위치, 전체 순위, 관심·비교). */
 @media (max-width: 743px) {
   #page-screener #screener-results-table { min-width: 0; width: 100%; table-layout: auto; }
-  #page-screener #screener-results-table[data-column-preset="overview"] :is(th, td)[data-column-key]:not([data-column-key="capOrder"], [data-column-key="sym"], [data-column-key="ret1m"], [data-column-key="rank"]) { display: none; }
   #page-screener #screener-results-table:not([data-column-preset="overview"]) :is(th, td)[data-column-key]:is([data-column-key="watchlist"], :nth-child(n+6)) { display: none; }
   #page-screener #screener-results-table :is(th, td)[data-column-key] { min-width: 0 !important; }
   #page-screener #screener-results-table td.scr-column-cell { padding: 8px 6px; vertical-align: middle; }

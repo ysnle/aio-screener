@@ -18,7 +18,10 @@ body.aio-update-banner-open .app { padding-top: var(--aio-update-banner-h, 0px);
 body.aio-disclaimer-open .content { padding-bottom: calc(var(--aio-disclaimer-h, 0px) + 20px); }
 body.aio-disclaimer-open .sidebar { padding-bottom: var(--aio-disclaimer-h, 0px); }
 body.aio-disclaimer-open #scroll-top-btn { bottom: calc(var(--aio-disclaimer-h, 0px) + 16px); }
-body.aio-disclaimer-open .aio-toast { bottom: calc(var(--aio-disclaimer-h, 0px) + 16px) !important; }
+/* v61.02 (review C-10): with the tab bar (soft-ui.css, ≤1023px) the disclaimer sits above it, so a toast clears both
+   (one rule; the bar's height is the floor it starts from). */
+body.aio-disclaimer-open .aio-toast { bottom: calc(var(--aio-toast-floor, 0px) + var(--aio-disclaimer-h, 0px) + 16px) !important; }
+@media (max-width: 1023px) { body.aio-disclaimer-open { --aio-toast-floor: calc(76px + env(safe-area-inset-bottom, 0px) - 8px); } }
 
 /* v59.70 (wave2-f S23, D4): the command search (#aio-command-search, src/ui/navigation/command-search.js). A panel near the
    top on wide screens, a full-screen sheet on phones; colours are theme tokens, so the dark theme follows. */

@@ -183,6 +183,7 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
     ['src/data/contracts/reconciliation.js', 'validity of the field'],
     ['src/data/market-snapshot-loader.js', 'market-snapshot.json, rewritten every run'],
     ['src/domain/market/sentiment/market-temperature.js', 'fallback only while the ledger grade is unknown'],
+    ['src/domain/news/refresh-notice.js', 'the collection time the refresh toast and the 뉴스 title print, no liveness'],
     ['src/domain/screener/validation-records.js', 'a hand-kept study dated by its own expiry'],
     ['src/ui/pages/news.js', 'the page model built in the browser'],
   ]);

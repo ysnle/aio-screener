@@ -16,13 +16,14 @@ import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { finiteNumber as finite, median } from '../shared/number.js';
 import { shortDate } from '../content/date-labels.js';
 import { stampDay } from '../shared/session-date.js';
-import { withAndParticle, withDirectionParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
+import { withAndParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
 import { ROTATION_GROUPS, ROTATION_RULES } from '../market/rotation/rotation-read.js';
 import { groupReason } from '../market/day/move-reason.js';
 import { monthWindowName, themeMedianName } from '../content/display-names.js';
 import { RULES } from '../rules/thresholds.js';
 import { firstOfSessionsEndingAt } from '../market/session/market-calendar.js';
 import { fitsHead } from '../content/head-sentence.js';
+import { APP_READING } from '../content/value-bands.js';
 
 export { themeScenarioSaid } from './theme-scenario-said.js';
 
@@ -160,11 +161,11 @@ export function themeReadSaid(input) {
   }
   if (price.dir === 'down') {
     if (revisions.dir === 'up') return say('이익 전망은 오르는데({rev}) {s} {m}입니다 — {tail}.', { s: span, rev, m, tail: !cause ? '이익 전망으로는 설명되지 않는 하락입니다' : `실적보다 ${withSubjectParticle(cause)} 누르는 쪽입니다` });
-    if (revisions.dir === 'down') return say('{s} {m}이고 이익 전망도 내려갑니다({rev}) — 실적이 꺾이는 하락입니다.', { s: span, m, rev });
+    if (revisions.dir === 'down') return say('{s} {m}이고 이익 전망도 내려갑니다({rev}). {app}: 실적이 꺾이는 하락입니다.', { s: span, m, rev, app: APP_READING });
     return say('{s} {m}이고 이익 전망은 오르내림이 비슷합니다({rev}){tail}.', { s: span, m, rev, tail: cause ? ` — ${withSubjectParticle(cause)} 누르는 쪽입니다` : '' });
   }
-  if (revisions.dir === 'up') return say('{s} {m}이고 이익 전망도 함께 오릅니다({rev}) — 실적이 받치는 상승입니다.', { s: span, m, rev });
-  if (revisions.dir === 'down') return say('{s} {m}인데 이익 전망은 내려갑니다({rev}) — 실적 근거가 약한 상승입니다.', { s: span, m, rev });
+  if (revisions.dir === 'up') return say('{s} {m}이고 이익 전망도 함께 오릅니다({rev}). {app}: 실적이 받치는 상승입니다.', { s: span, m, rev, app: APP_READING });
+  if (revisions.dir === 'down') return say('{s} {m}인데 이익 전망은 내려갑니다({rev}). {app}: 실적 근거가 약한 상승입니다.', { s: span, m, rev, app: APP_READING });
   return say('{s} {m}이고 이익 전망은 오르내림이 비슷합니다({rev}).', { s: span, m, rev });
 }
 
@@ -175,9 +176,12 @@ export function themeReadSaid(input) {
 export function themeRevisionRead(counts, event = null) {
   const up = finite(counts?.up), down = finite(counts?.down);
   if (up == null || down == null || up + down <= 0) return '';
-  const tail = up >= down * 2 ? (event?.results ? '이익 전망은 받치고 있습니다' : '실적 쪽은 받치고 있어, 주가를 움직이는 것은 실적 밖의 일입니다')
-    : down >= up * 2 ? '실적 전망이 꺾이고 있어, 주가 약세에 실적 근거가 있습니다' : '실적 전망은 어느 쪽으로도 기울지 않았습니다';
-  return `4주 동안 이익 전망을 올린 종목이 ${up}개, 내린 종목이 ${down}개입니다 — ${tail}.`;
+  // What the counts say (the estimates hold, lean neither way) follows a dash; what they say about the price is the app's
+  // reading and is labelled so (review A-05).
+  const counted = `4주 동안 이익 전망을 올린 종목이 ${up}개, 내린 종목이 ${down}개입니다`;
+  if (up >= down * 2 && !event?.results) return `${counted}. ${APP_READING}: 실적 쪽은 받치고 있어 주가를 움직이는 것은 실적 밖의 일입니다.`;
+  if (down >= up * 2) return `${counted}. ${APP_READING}: 실적 전망이 꺾이고 있어 주가 약세에 실적 근거가 있습니다.`;
+  return `${counted} — ${up >= down * 2 ? '이익 전망은 받치고 있습니다' : '실적 전망은 어느 쪽으로도 기울지 않았습니다'}.`;
 }
 
 // The one-session band: a group or a theme stands apart from its session only past the rotation read's one-session lead
@@ -225,7 +229,7 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const ids = ROTATION_GROUPS.map((spec) => spec.id).filter((id) => day.cells[id]).sort((a, b) => day.rel[b] - day.rel[a]);
   if (ids.length < 2) return NOTHING;
   if (day.state.startsWith('together')) {
-    return say(day.state === 'together-up' ? '{d} 묶음이 모두 함께 올라 돈이 한쪽으로 몰리지 않았습니다.' : '{d} 묶음이 모두 함께 내려 한쪽에서 다른 쪽으로 옮겨 간 날은 아닙니다.', { d });
+    return say(day.state === 'together-up' ? '{d} 모든 묶음이 올랐습니다.' : '{d} 모든 묶음이 내렸습니다.', { d });
   }
   const top = ids[0], bottom = ids.at(-1);
   // The weakest group stood apart only when it is behind the reference past the one-session line (behind(): the line
@@ -250,8 +254,8 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const together = !cause && !member && !other ? sameWayLed(read, day, ids, week) : null;
   const name = read.labelOf(bottom);
   const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
-    : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음 확인할 것입니다.', { g: withTopicParticle(name) })
-      : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
+    : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음에 볼 것입니다.', { g: withTopicParticle(name) })
+      : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음에 볼 것입니다.');
   return sayJoin([head, own, other, together, tail].filter(Boolean), ' ');
 }
 
@@ -287,7 +291,7 @@ const particleOf = (fn, word) => fn(word).slice(word.length);
  */
 function withinBandHead(read, day, { d, ids, bottom }) {
   const lead = ids.filter((id) => id !== bottom && ahead(day, id));
-  if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작아, 돈이 한쪽으로 옮겨 간 날은 아닙니다.', { d });
+  if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작았습니다.', { d });
   const top = lead[0];
   const to = read.labelOf(top), from = read.labelOf(bottom);
   const b = groupClaim(read, day, top), a = groupClaim(read, day, bottom);
@@ -309,8 +313,8 @@ function withinBandHead(read, day, { d, ids, bottom }) {
 function withinBandTail(read, day, top) {
   if (!ahead(day, top)) return null;
   const week = read.windows.find((win) => win.id === 's5');
-  return week?.leaders?.includes(top) ? say('{g} 5거래일로도 테마 종목 전체보다 앞서 있어, 이 쏠림이 이어지는지가 다음 확인할 것입니다.', { g: withTopicParticle(read.labelOf(top)) })
-    : say('하루짜리 쏠림인지, 5거래일 흐름으로 이어지는지가 다음 확인할 것입니다.');
+  return week?.leaders?.includes(top) ? say('{g} 5거래일로도 테마 종목 전체보다 앞서 있어, 강세가 이어지는지 지켜볼 만합니다.', { g: withTopicParticle(read.labelOf(top)) })
+    : say('하루 강세가 5거래일 흐름으로 이어지는지 지켜볼 만합니다.');
 }
 
 /**
@@ -327,19 +331,20 @@ function flowHead(read, day, { d, top, bottom, cause }) {
   const bottomDown = (day.cells[bottom]?.median ?? 0) < 0;
   const c = cause ? { c: cause } : {};
   const pick = pickHead;
-  if (bottomDown && !topUp && (day.cells[top]?.median ?? 0) > 0) {
-    // The money left, and no group stood out as where it went.
-    return pick([
-      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from}에서 돈이 빠졌습니다({a}).`, { d, ...c, from, a }],
-      ['{d} {from}에서 돈이 빠졌습니다({a}).', { d, from, a }, cause ? ['{g} {c} 영향으로 내렸습니다.', { g: withTopicParticle(from), c: cause }] : null]
-    ]);
+  if (day.cells[bottom]?.median === 0 || day.cells[top]?.median === 0) {
+    const flat = bottomDown ? to : from, moving = bottomDown ? from : to;
+    return say(`{d} {flat} 보합이고 {moving} ${bottomDown ? '내렸습니다' : '올랐습니다'}({value}).`,
+      { d, flat: withTopicParticle(flat), moving: withTopicParticle(moving), value: bottomDown ? a : b });
   }
-  if (bottomDown && topUp) {
+  if (bottomDown && (day.cells[top]?.median ?? 0) > 0) {
+    const down = withTopicParticle(from), up = withTopicParticle(to);
+    const reason = cause ? ['{g} {c} 영향으로 내렸습니다.', { g: down, c: cause }] : null;
+    if (!topUp) return pick([['{d} {from} 내렸습니다({a}).', { d, from: down, a }, reason]]);
     return pick([
-      [`{d} ${cause ? '{c} 영향으로 ' : ''}{from}에서 돈이 빠지고({a}) {to} 갔습니다({b}).`, { d, ...c, from, a, to: withDirectionParticle(to), b }],
-      ['{d} {from}에서 돈이 빠지고({a}) {to} 갔습니다({b}).', { d, from, a, to: withDirectionParticle(to), b }, cause ? ['{g} {c} 영향으로 내렸습니다.', { g: withTopicParticle(from), c: cause }] : null],
-      ['{d} {from}에서 돈이 빠졌습니다({a}).', { d, from, a }, cause ? ['{g} {c} 영향으로 내렸고, 빠진 돈은 {to} 갔습니다({b}).', { g: withTopicParticle(from), c: cause, to: withDirectionParticle(to), b }]
-        : ['빠진 돈은 {to} 갔습니다({b}).', { to: withDirectionParticle(to), b }]]
+      ['{d} {from} 내렸고({a}) {to} 올랐습니다({b}).', { d, from: down, a, to: up, b }, reason],
+      ['{d} {from} 내렸습니다({a}).', { d, from: down, a }, cause
+        ? ['{g} {c} 영향으로 내렸고, {to} 올랐습니다({b}).', { g: down, c: cause, to: up, b }]
+        : ['{to} 올랐습니다({b}).', { to: up, b }]]
     ]);
   }
   if (bottomDown) {

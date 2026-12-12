@@ -178,7 +178,7 @@ const renderTickerNavigation = (symbol, tickerReturnRoute) => {
   entityRoot.AIO.state = tickerReturnRoute === undefined ? {} : { tickerReturnRoute };
   documentRef.dispatchEvent(fakeEvent('aio:refresh:done'));
 };
-for (const route of ['screener', 'themes', 'portfolio', 'technical', 'fundamental']) {
+for (const route of ['screener', 'themes', 'portfolio', 'charts', 'technical', 'fundamental']) {
   renderTickerNavigation('NVDA', route);
   assert.equal(nodes.get('ticker-back-btn-main').getAttribute('data-arg'), route);
   const backName = nodes.get('ticker-back-btn-main').getAttribute('aria-label');

@@ -34,7 +34,7 @@ export function leaderEventRowNode(doc, row, className) {
  * rows, from the carried five-session log when `since` is given (종목).
  * @param {Document} doc
  * @param {object|null} day market-day.json
- * `perCompany`: one row per company and day, its other events as "외 n건" to its 종목 page (오늘, 브리핑, 테마 opt in).
+ * `perCompany`: one row per company and day, its other events as "같은 날 소식 n건 더" to its 종목 page (오늘, 브리핑, 테마 opt in).
  * @param {{ grouped?: boolean, limit?: number, className?: string, symbol?: string|null, since?: string|null, title?: string, perCompany?: boolean }} [options]
  */
 export function leaderEventsNode(doc, day, { grouped = false, limit = 8, className = 'leader-events', symbol = null, since = null, title = '주도 기업 소식', perCompany = false } = {}) {

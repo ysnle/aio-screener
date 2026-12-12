@@ -2,6 +2,9 @@
 // says beside what the latest session did. Keyed by the session's shape class and the screen's own state, both decided
 // elsewhere — the shape by the session read's thresholds, the state by the screen's existing verdict. `{slot}` places take
 // claims only (screen-tie.js fills them), so every number printed here is a claim. No definitions, no causes.
+// A word that sizes a share or a level ({dsub}, {bw}, {rw} …) is never fixed in a sentence: screenTieWordSlots picks it
+// from the claim it describes (content/value-bands.js), so "절반 이상" cannot stand beside 94% (12/10 replay, review A-03).
+import { moveBand, rangeBand, shareOf, shareSubject, shareWord } from './value-bands.js';
 
 /**
  * Session shape (screen-tie.js sessionShapeOf) → the class a screen's table is keyed by. A screen that reads only the
@@ -36,22 +39,25 @@ export const SCREEN_TIE_LEADS = Object.freeze({ fxbond: Object.freeze(['day']) }
 export const SCREEN_TIE_WORDS = Object.freeze({
   // State: the 시장 폭 axis (favorable · neutral · burden), `narrow-` when fewer than half of the members moved with the
   // session (session-shape.js). {b}: the share above the 50-day line; {a}: the share of members that rose that session.
+  // Words from the figures (screenTieWordSlots): {dsub} the members that fell as a subject, {dof}/{uof} the members that
+  // fell/rose, {bw} the 50-day share's word. A neutral or burden axis can stand on either line (40-60% rule on both), so
+  // only {bw} sizes {b}; the axis word (바탕이 약합니다) is the verdict's.
   breadth: Object.freeze({
     'down:favorable': '오른 종목이 {a}에 그친 하락이었습니다. 그래도 종목 {b}가 아직 50일선 위에 남아 있습니다.',
-    'down:neutral': '종목 절반 이상이 함께 내린 날입니다(오른 종목 {a}). 50일선 위 종목은 {b}로 절반 안팎입니다.',
-    'down:burden': '하락이 종목 전반에 퍼졌습니다(오른 종목 {a}). 50일선 위 종목도 {b}로 적어 약세가 넓습니다.',
-    'down:narrow-favorable': '하락은 일부 종목에 몰렸습니다(오른 종목 {a}). 종목 {b}가 50일선 위에 있어 바탕은 버팁니다.',
-    'down:narrow-neutral': '하락은 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 절반 안팎입니다.',
-    'down:narrow-burden': '오른 종목이 {a}로 하락은 일부에 몰렸습니다. 다만 50일선 위 종목이 {b}뿐이라 지수를 받칠 종목이 적습니다.',
+    'down:neutral': '{dsub} 함께 내린 날입니다(오른 종목 {a}). 50일선 위 종목은 {b}로 {bw}입니다.',
+    'down:burden': '{dsub} 함께 내려 약세가 넓습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 바탕도 약합니다.',
+    'down:narrow-favorable': '하락은 {dof}에 몰렸습니다(오른 종목 {a}). 종목 {b}가 50일선 위에 있어 바탕은 버팁니다.',
+    'down:narrow-neutral': '하락은 {dof}에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}입니다.',
+    'down:narrow-burden': '오른 종목이 {a}로 하락은 {dof}에 몰렸습니다. 다만 50일선 위 종목은 {b}로 추세 바탕이 약합니다.',
     'up:favorable': '상승을 받치는 종목이 넓은 날입니다. 종목 {a}가 올랐고 {b}가 50일선 위에 있습니다.',
-    'up:neutral': '종목 {a}가 함께 올랐습니다. 다만 50일선 위 종목은 {b}로, 추세 회복은 아직 절반쯤입니다.',
+    'up:neutral': '종목 {a}가 함께 올랐습니다. 다만 추세 판정은 중립이고, 50일선 위 종목은 {b}입니다.',
     'up:burden': '종목 {a}가 올랐어도 추세 회복까지는 멀었습니다. 50일선 위 종목은 {b}에 머뭅니다.',
-    'up:narrow-favorable': '상승이 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 많습니다.',
-    'up:narrow-neutral': '상승은 일부 종목에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 반쯤입니다.',
-    'up:narrow-burden': '상승이 소수에 쏠렸습니다(오른 종목 {a}). 50일선 위 종목도 {b}로 적습니다.',
+    'up:narrow-favorable': '상승이 {uof}에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 많습니다.',
+    'up:narrow-neutral': '상승은 {uof}에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 {bw}입니다.',
+    'up:narrow-burden': '상승이 {uof}에 쏠렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 추세 바탕이 약한 편입니다.',
     'flat:favorable': '지수는 크게 움직이지 않았고 종목 {b}가 50일선 위에 있습니다. 오른 종목은 {a}였습니다.',
-    'flat:neutral': '지수가 잔잔한 날, 50일선 위 종목은 {b}로 절반 안팎입니다. 오른 종목은 {a}입니다.',
-    'flat:burden': '지수는 잔잔했지만 50일선 위 종목이 {b}뿐이라 바탕이 약합니다. 오른 종목은 {a}였습니다.'
+    'flat:neutral': '지수가 잔잔한 날, 50일선 위 종목은 {b}로 {bw}입니다. 오른 종목은 {a}입니다.',
+    'flat:burden': '지수는 잔잔했지만 추세 바탕이 약합니다. 50일선 위 종목은 {b}, 오른 종목은 {a}였습니다.'
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
@@ -83,21 +89,23 @@ export const SCREEN_TIE_WORDS = Object.freeze({
   // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change. `day:` the
   // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second in words
   // (two figures per sentence); `flat:` a quiet stock session, dated by its close — the level is the curve's one value.
+  // {rw}: on a neutral axis, what the 20-session change and the year-range position say (rateNeutralWords) — a neutral
+  // 10-year near the top of its year with "장기 금리가 더한 부담은 없습니다" read as all clear (12/10, 72% of its range).
   fxbond: Object.freeze({
     'day:favorable': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 내려와 부담을 덜었습니다.',
     'day:neutral': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 중립입니다.',
     'day:growthScare': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 내렸는데도 주가는 약합니다.',
     'day:burden': '{d.date} 10년 금리가 하루 {d}, 평소의 {x} 움직였습니다. 20거래일로는 부담 구간입니다.',
     'flat:favorable': '10년 금리가 내려와 할인율 부담이 줄었습니다. {r.date}까지 20거래일 {r}입니다.',
-    'flat:neutral': '10년 금리는 중립이라 주가에 보태거나 덜지 않습니다. {r.date}까지 20거래일 {r}입니다.',
+    'flat:neutral': '10년 금리는 중립 구간이고 {rw}. {r.date}까지 20거래일 {r}입니다.',
     'flat:growthScare': '10년 금리가 내렸는데 주가가 약해 성장 걱정 쪽입니다. {r.date}까지 20거래일 {r} 움직였습니다.',
     'flat:burden': '10년 금리가 먼 미래 이익에 기대는 성장주 값을 깎는 구간입니다. {r.date}까지 20거래일 {r}로 부담이 이어집니다.',
     'down:favorable': '주가는 내렸지만 할인율 쪽 부담은 덜었습니다. 10년 금리는 20거래일 {r}로 내려왔습니다.',
-    'down:neutral': '주가는 내렸지만 장기 금리가 더한 부담은 없습니다. 10년 금리는 20거래일 {r}로 중립입니다.',
+    'down:neutral': '주가는 내렸고 장기 금리는 {rw}. 10년 금리는 20거래일 {r}로 중립입니다.',
     'down:growthScare': '금리가 내렸는데도 주가가 빠져, 성장 걱정이 앞섭니다. 10년 금리 20거래일 변화는 {r}였습니다.',
     'down:burden': '금리 부담과 주가 하락이 겹쳤습니다. 10년 금리는 부담 구간입니다(20거래일 {r}).',
     'up:favorable': '금리가 내려와 주가 상승을 받칩니다. 10년 금리는 20거래일 {r}로 내려왔습니다.',
-    'up:neutral': '주가가 올랐고 금리는 보태거나 덜지 않았습니다. 10년 금리는 20거래일 {r}로 중립 구간입니다.',
+    'up:neutral': '주가가 올랐고 장기 금리는 {rw}. 10년 금리는 20거래일 {r}로 중립 구간입니다.',
     'up:growthScare': '오른 날이지만 성장 걱정은 남아 있습니다. 20거래일로는 10년 금리가 {r} 내렸고 주가도 약했습니다.',
     'up:burden': '주가는 올랐지만 상승이 금리 부담을 이고 갑니다. 10년 금리는 부담 구간입니다(20거래일 {r}).'
   }),
@@ -140,3 +148,37 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'flat:under': '잔잔한 날에도 나스닥 100은 200일선 대비 {s200}로 긴 추세선 아래에 머뭅니다.'
   })
 });
+
+// A 20-session move of the 10-year under this many bp is "거의 그대로" (a fifth of the axis's ±25bp line).
+export const RATE_FLAT_BP = 5;
+
+/**
+ * What a neutral 10-year says in words: its 20-session change (bp) and, when known, its year-range position (0-1 or
+ * 0-100). Near the top of its year the level is said even when the month eased; otherwise the change alone.
+ */
+export function rateNeutralWords(change20Bp, position = null) {
+  const move = moveBand(change20Bp, RATE_FLAT_BP);
+  if (!move) return '';
+  const pct = typeof position === 'number' && position <= 1 ? position * 100 : position;
+  if (rangeBand(pct)?.id === 'upper') {
+    return { up: '한 달 새 조금 올라 1년 범위 위쪽에 있습니다', flat: '한 달째 1년 범위 위쪽에 머뭅니다', down: '조금 내려왔지만 1년 범위 위쪽에 머뭅니다' }[move];
+  }
+  return { up: '조금 올랐지만 부담 기준 아래입니다', flat: '한 달 새 거의 그대로입니다', down: '한 달 새 조금 내려왔습니다' }[move];
+}
+
+const valueOf = (slot) => (Array.isArray(slot?.figures) && Number.isFinite(slot.figures[0]?.value) ? slot.figures[0].value : null);
+
+/**
+ * The word slots of a screen's sentence, each read off the claim it sizes: `slots` are the reader's claims (screen-tie.js),
+ * `bands` the values a reader holds but does not print (금리: `position`, the 10-year's year-range position). A slot whose
+ * value is missing is '' — a reader that returned a state always holds the claims its sentences size.
+ */
+export function screenTieWordSlots(screen, slots = {}, bands = {}) {
+  if (screen === 'breadth') {
+    const up = valueOf(slots.a), above = valueOf(slots.b);
+    const down = up == null ? null : 100 - up;
+    return { dsub: shareSubject(down), dof: shareOf(down), uof: shareOf(up), bw: shareWord(above) };
+  }
+  if (screen === 'fxbond') return { rw: rateNeutralWords(valueOf(slots.r), bands?.position ?? null) };
+  return {};
+}

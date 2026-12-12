@@ -12,6 +12,12 @@ import { renderMarkdownLight } from './answer-markdown.js';
 import { installAnswerLinkClose } from './answer-links.js';
 import { attachAnswerChrome, paintShapeFollowUps, quoteMomentOf } from './answer-chrome.js';
 import { paintScreenChips, installScreenChipRefresh } from './screen-chips.js';
+import { createThread } from './thread.js';
+// An answer is a face, so it speaks the face's units (DESIGN §6.1-5): a spread or rate figure the
+// model wrote in the owner unit ("348bp", "+22bp", the unit of the data blocks and the folds) is shown as the screens
+// show it ("하이일드 국채 대비 추가 금리 3.48%p", "+0.22%p"). Applied after the answer's figures were checked, on the
+// streamed preview and the finished answer alike.
+import { faceCreditTerms as answerFaceText } from '../../domain/content/face-terms.js';
 
 const window = globalThis;
 installChatGlobals(window);
@@ -422,12 +428,20 @@ if (typeof window !== 'undefined') {
   };
 }
 
-// ── Per-context state ──────────────────────────────────────────────────
+// ── The conversation ───────────────────────────────────────────────────
+// The panel holds one conversation, not one per screen. It is the saved-conversation glue's shared
+// state once that is installed (src/ui/components/chat-sessions.js), else the panel's own. The per-screen map this
+// replaced was module-scoped, so the glue's window.getChatState never reached it: every screen change cancelled the
+// running answer and repainted another screen's (empty) thread. `ctxId` names the screen a turn was asked on, not a state.
 const chatState = {};
-function getChatState(ctxId) {
-  if (!chatState[ctxId]) chatState[ctxId] = { messages: [], streaming: false, _chatSendEntered: 0, _requestEpoch: 0, _activeRequest: null, _retryCount: 0 };
-  return chatState[ctxId];
+function getChatState() {
+  var sessions = window.__aioChatSessions;
+  if (sessions && sessions.shared && Array.isArray(sessions.shared.messages)) return sessions.shared;
+  return chatState.thread || (chatState.thread = { messages: [], streaming: false, _chatSendEntered: 0, _requestEpoch: 0, _activeRequest: null, _retryCount: 0 });
 }
+// The message list drawn from the conversation (thread.js); _appendAIMsg is hoisted, stripChips too.
+const thread = createThread({ getChatState, appendMessage: (role, html) => _appendAIMsg(role, html), renderAnswer: (text) => renderMarkdownLight(stripChips(text)) });
+function _aioThreadPainted() { thread.painted(); }
 
 function _aioBeginChatRequest(ctxId, query, options) {
   options = options || {};
@@ -544,7 +558,7 @@ function _aioCancelChatRequest(ctxId, reason) {
     streaming.querySelectorAll('.lch-caret, .chat-cursor').forEach(function(cursor) { cursor.remove(); });
     streaming.removeAttribute('id');
   }
-  var silentCancel = ['history-cleared', 'superseded', 'route-changed', 'context-changed'].indexOf(run.cancelReason) >= 0;
+  var silentCancel = ['history-cleared', 'superseded'].indexOf(run.cancelReason) >= 0;
   if (!silentCancel && run.appendCancelNotice) run.appendCancelNotice(run.cancelReason); // the unified panel always supplies it
   _aioReleaseChatRequest(run);
   return true;
@@ -557,29 +571,9 @@ if (typeof window !== 'undefined') {
   window._aioIsCurrentChatRequest = _aioIsCurrentChatRequest;
 }
 
-// Page navigation is a cancellation boundary for both chat surfaces. The
-// route/context id is part of the run so a late stream cannot publish into a
-// newly selected unified panel.
-if (typeof document !== 'undefined' && document.addEventListener) {
-  document.addEventListener('aio:pageShown', function(event) {
-    var detail = event && event.detail;
-    var nextPage = typeof detail === 'string' ? detail : detail && (detail.pageId || detail.route || detail.id);
-    if (!nextPage) return;
-    // The shell and the ESM route map do not always use the same identifier
-    // (for example a retired route alias such as `kr-themes`). Compare
-    // canonical context ids so a route alias does not cancel a still-valid run.
-    var contextMap = window._aiCtxMap || {};
-    var nextContext = contextMap[nextPage] || nextPage;
-    Object.keys(chatState).forEach(function(ctxId) {
-      var run = chatState[ctxId] && chatState[ctxId]._activeRequest;
-      if (!run || (run.entrypoint !== 'per-page-chat' && run.entrypoint !== 'unified-chat')) return;
-      var runRoute = run.routeId == null ? ctxId : run.routeId;
-      var runContext = contextMap[runRoute] || runRoute;
-      var stateContext = contextMap[ctxId] || ctxId;
-      if (String(runContext) !== String(nextContext) && String(stateContext) !== String(nextContext)) _aioCancelChatRequest(ctxId, 'route-changed');
-    });
-  });
-}
+// A screen change is not a cancellation boundary. The panel is a shell element that stays mounted
+// and holds one conversation, so an answer in flight keeps streaming into it on any screen; only the reader's 중지, a
+// newer question or a replaced conversation (chat-sessions.js) cancel a run.
 
 // ── Text processing helpers ────────────────────────────────────────────
 function stripChips(text) {
@@ -1450,7 +1444,7 @@ function _suggestFollowUpQuestions(ctxId, userQuery, aiResponse, detectedTickers
   }
   // 사용자 질의에서 키워드 추출 → 추가 후속 질문
   if (/(언제|when)/i.test(lowerQ) && suggestions.length < 4) {
-    suggestions.push('다음 확인 이벤트와 공식 발표 일정을 알려줘');
+    suggestions.push('다음 주요 이벤트와 공식 발표 일정을 알려줘');
   }
   if (/(왜|why)/i.test(lowerQ) && suggestions.length < 4) {
     suggestions.push('이 결론과 경쟁하는 대안 가설과 검증 방법은?');
@@ -1650,21 +1644,14 @@ function updateAIPanelContext(pageId) {
   // 자동채움 프롬프트(예: fundamental "NVDA 종합 기업 분석해줘...")가 다른 페이지까지 따라다니던 문제 수정.
   // 같은 페이지 내 재호출(_ctxChanged=false)에서는 사용자가 입력 중인 값을 건드리지 않음.
   var _ctxChanged = (_aiCurrentCtx !== ctxId);
-  var _keepRunningAnswer = !!(window._aioKeepRunningAnswer && window._aioKeepRunningAnswer(_aiCurrentCtx, ctxId, chatContexts)); // One conversation across screens (chat-sessions.js)
-  if (_ctxChanged && _aiCurrentCtx && !_keepRunningAnswer && typeof window._aioCancelChatRequest === 'function') {
-    // This also covers callers that switch the panel context directly without
-    // going through the document pageShown event.
-    window._aioCancelChatRequest(_aiCurrentCtx, 'context-changed');
-  }
+  // The conversation is the panel's, not the screen's. A screen change neither cancels a running
+  // answer nor repaints the list; the list is rebuilt only when the conversation was replaced (thread.js).
   if (!ctxId || !chatContexts[ctxId]) {
-    // AI 미지원 페이지 전환 시
+    // AI 미지원 페이지 전환 시: the conversation stays on screen, only the question box is off
     _aiCurrentCtx = null;
     if (aiInp) { aiInp.disabled = true; if (_ctxChanged) { aiInp.value = ''; _aioSyncQuestionCount(); } }
     if (aiBtn) aiBtn.disabled = true;
-    var msgsEl = document.getElementById('ai-panel-msgs');
-    if (msgsEl && !_keepRunningAnswer) { // a running answer stays on screen and finishes here (the panel stays mounted)
-      msgsEl.innerHTML = '<div class="ai-no-ctx">AI 분석은 주요 분석 페이지에서 사용할 수 있습니다.</div>';
-    }
+    thread.paint(null);
     var titleEl = document.getElementById('ai-panel-title');
     if (titleEl) { titleEl.textContent = 'AI 도우미'; titleEl.removeAttribute('title'); }
     var chipsEl = document.getElementById('ai-panel-chips');
@@ -1672,26 +1659,16 @@ function updateAIPanelContext(pageId) {
     return;
   }
   if (aiInp) { aiInp.disabled = false; if (_ctxChanged) { aiInp.value = ''; _aioSyncQuestionCount(); } }
-  if (aiBtn) aiBtn.disabled = !!getChatState(ctxId)._activeRequest; // A kept-running answer still owns the send button
+  if (aiBtn) aiBtn.disabled = !!getChatState()._activeRequest; // A running answer still owns the send button
   _aiCurrentCtx = ctxId;
   var titleEl = document.getElementById('ai-panel-title');
   var _ctxPublicTitle = String(chatContexts[ctxId].title || '리서치').replace(/^AI\s*/i, '').replace(/분석가/g, '리서치');
   if (titleEl) { titleEl.textContent = 'AI 도우미'; titleEl.title = 'AI 도우미, ' + _ctxPublicTitle; } // the screen's context is the title's hover only (owner 2026-11-30)
   _aioRenderAiPanelBasis(); // P1729
-  // 메시지 이력 복원
-  var msgsEl = document.getElementById('ai-panel-msgs');
-  if (msgsEl && !_keepRunningAnswer) {
-    msgsEl.innerHTML = '';
-    var state = getChatState(ctxId);
-    state.messages.forEach(function(m) {
-      var text = typeof m.content === 'string' ? m.content : '';
-      if (m.role === 'user') _appendAIMsg('user', text);
-      else _appendAIMsg('ai', renderMarkdownLight(stripChips(text)));
-    });
-    msgsEl.scrollTop = msgsEl.scrollHeight;
-  }
+  thread.paint(ctxId);
   paintScreenChips(ctxId, _aiDefaultChips[ctxId]);
 }
+
 try {
   installScreenChipRefresh({ contextOf: (pid) => _aiCtxMap[pid], current: () => _aiCurrentCtx, isEmpty: (ctx) => !getChatState(ctx).messages.length,
     switchTo: updateAIPanelContext, repaint: (ctx) => paintScreenChips(ctx, _aiDefaultChips[ctx]) });
@@ -1795,16 +1772,18 @@ async function chatSendUnified(_aioDispatchOptions) {
         loadingId: 'ai-panel-loading',
         streamingId: 'ai-panel-streaming',
         stopButtonId: 'ai-panel-stop',
-        appendCancelNotice: function(reason) {
-          if (String(_aiCurrentCtx || '') !== String(ctxId)) return;
+        appendCancelNotice: function() { // the conversation is the panel's on every screen, so the notice always lands in it
           _appendAIMsg('ai', '<span role="status">답변 생성이 중지되었습니다.</span>');
         }
       }) : null };
     inp.value = '';
     _aioSyncQuestionCount();
     var msgsBox = document.getElementById('ai-panel-msgs');
-    if (msgsBox) msgsBox.querySelectorAll('[data-aio-unsent]').forEach(function(node) { node.remove(); });
-    _uniTurn.bubble = _appendAIMsg('user', _draft);
+    if (msgsBox) msgsBox.querySelectorAll('[data-aio-unsent], .ai-empty').forEach(function(node) { node.remove(); });
+    thread.asked(_draft);
+    _uniTurn.bubble = thread.appendQuestion(_draft, ctxId, thread.lastQuestionCtx(state.messages));
+    var _threadPanel = document.getElementById('ai-panel');
+    if (_threadPanel) _threadPanel.setAttribute('data-thread', 'on');
   }
   var q = _uniTurn.q;
   var _uniRun = _uniTurn.run;
@@ -1915,14 +1894,12 @@ async function chatSendUnified(_aioDispatchOptions) {
   }
   // Streaming 잠금은 callSharedAi 직전으로 이동 — 데이터 주입 hang 시 영구 잠김 방지
   if (btn) { btn.disabled = true; btn.textContent = '...'; }
-  // Messages trim
-  var _mt2 = state.messages.reduce(function(s,m){return s+(m.content||'').length;},0);
-  if (_mt2 > 60000) {
-    while (state.messages.length > 2 && _mt2 > 40000) { var rm = state.messages.shift(); _mt2 -= (rm.content||'').length; }
-    showToast('이전 대화가 길어 최근 대화만 유지됩니다.');
-  }
-  var _uniUserMessage = { role: 'user', content: q };
+  // The conversation's bound (src/ai/session/chat-sessions.js boundThread): the list on screen keeps every turn, the
+  // model context keeps the recent ones.
+  if (window.AIO.boundThread(state.messages)) showToast('이전 대화가 길어 최근 대화만 유지됩니다.');
+  var _uniUserMessage = { role: 'user', content: q, ctx: ctxId }; // the screen it was asked on (callSharedAi sends role and content only)
   state.messages.push(_uniUserMessage);
+  _aioThreadPainted();
   if (_uniRun) _uniRun.userMessage = _uniUserMessage;
   // 로딩 표시
   var loadBubble = _appendAIMsg('ai', '<span class="lch-muted">분석 중...</span>', 'ai-panel-loading');
@@ -1936,7 +1913,7 @@ async function chatSendUnified(_aioDispatchOptions) {
   if (window.AIO.loadChatInputs) await window.AIO.loadChatInputs();
 
   // The one chat path. The prompt is short on every turn; what it does not carry the model reads through the data tools.
-  ctxId = _aiCurrentCtx;
+  // The turn keeps the screen it was asked on (ctxId) even when the reader moves on while it prepares.
   var _uniWebResult = null;
   var _uniTickerData = false;
   var _uniTechnicalData = false, _uniFundamentalsData = false;
@@ -2244,18 +2221,19 @@ async function chatSendUnified(_aioDispatchOptions) {
     _uniPreviewText = preview.text;
     var previewEl = document.getElementById('ai-panel-streaming') || _appendAIMsg('ai', '', 'ai-panel-streaming');
     var previewBubble = previewEl && previewEl.querySelector('.ai-bubble');
-    if (previewBubble) previewBubble.innerHTML = _uniSafeRender(preview.text);
+    if (previewBubble) previewBubble.innerHTML = _uniSafeRender(answerFaceText(preview.text));
   };
 
   var _uniOnDone = function(fullText, completion) {
     if (!_isCurrentUnifiedRun()) return;
     var _searchAttached = modelOpts.webSearch === true && !(state._retryCount > 0); // Retries run without search
-    if (_uniAIRequest) { _uniAIRequest.answerMode = _uniMode; _uniAIRequest.searched = _searchAttached; } // read by the answer-quality log
+    // One fact, whether a search ran in this answer, writes both the status line and the 웹검색 badge.
+    // The badge used to read whether search was offered, so an answer that did not search carried 'AI 웹검색' under
+    // "웹검색 없이 앱 자료와 일반 지식으로 답했습니다".
+    var _uniSearch = window.AIO.searchOutcome({ attached: _searchAttached, citationCount: _searchAttached ? _aioAIRequestCitations(_uniRequestId).length : 0, searchCalls: completion ? completion.searchCalls : null });
+    if (_uniAIRequest) { _uniAIRequest.answerMode = _uniMode; _uniAIRequest.searched = _uniSearch.searched; } // read by the answer-quality log
     state._retryCount = 0;
-    // The "웹검색 중" line no longer stays after the answer; it says "searched" only when this answer has citations.
-    _aioSettleWebSearchStatus(window.AIO && typeof window.AIO.searchStatusText === 'function'
-      ? window.AIO.searchStatusText({ attached: _searchAttached, citationCount: _searchAttached ? _aioAIRequestCitations(_uniRequestId).length : 0, searchCalls: completion ? completion.searchCalls : null })
-      : (_searchAttached ? '웹검색으로 보강해 답했습니다.' : '웹검색 응답이 늦어 검색 없이 앱 자료로 답했습니다.'));
+    _aioSettleWebSearchStatus(_uniSearch.text);
     var loadEl = document.getElementById('ai-panel-loading');
     if (loadEl) loadEl.parentNode.removeChild(loadEl);
     var streamEl = document.getElementById('ai-panel-streaming');
@@ -2265,7 +2243,7 @@ async function chatSendUnified(_aioDispatchOptions) {
     var _uniDoneResult = (typeof _aioRunAIResponsePipeline === 'function')
        ? _aioRunAIResponsePipeline(fullText, { referenceText: _uniReferenceText, entities: detectedTickers, searchCitations: _searchAttached ? _aioAIRequestCitations(_uniRequestId) : [], request: _uniAIRequest, questionPlan: _uniQuestionPlan, researchRequired: _uniResearchRequired, researchGate: _uniResearchGate, entrypoint: 'unified-chat', ctxId: ctxId, query: q, tickers: detectedTickers, freshness: _uniFreshPreflight, evidence: _uniClaimEvidence, provenanceBundle: _uniProvenanceBundle, chatEvidence: typeof _uniEvidence !== 'undefined' ? _uniEvidence : null, researchResult: _uniWebResult, retrievalAudit: _uniRetrievalAudit, contextBudgetAudit: _uniContextBudgetAudit, analysisAudit: _uniAnalysisAudit, completion: completion || null, streamPhase: 'complete' })
       : { blocked: true, text: 'AI 도우미 안전 모드\n\n공통 안전 검증을 사용할 수 없어 답변을 표시하지 않습니다.', actionGate: { blocked: true } };
-    var visible = _uniDoneResult.text;
+    var visible = answerFaceText(_uniDoneResult.text);
     var _publicGate = _uniDoneResult.actionGate;
     if (_aioChoosing) visible = _aioChoosing.answerHead(_uniScreenSubject, _publicGate, visible); // The screen company the answer read
     if (_uniResearchRequired && !_uniResearchGate.ready) {
@@ -2280,6 +2258,7 @@ async function chatSendUnified(_aioDispatchOptions) {
       if (_streamBubble) _streamBubble.innerHTML = _uniSafeRender(visible);
     } else if (!aiBubble) { aiBubble = _appendAIMsg('ai', _uniSafeRender(visible)); }
     state.messages.push({ role: 'assistant', content: visible });
+    _aioThreadPainted();
 
     // 모델 배지
     var _bubbleParent = (aiBubble ? aiBubble.parentNode : null) || (streamEl ? streamEl.querySelector('.ai-msg-content') : null);
@@ -2303,7 +2282,7 @@ async function chatSendUnified(_aioDispatchOptions) {
       // 데이터 신뢰도 배지
       var _srcBadge = document.createElement('div');
       _srcBadge.className = 'lch-src-badge';
-      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ..._uniToolFlags, ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr || _uniToolScreen, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, web: !!_uniWebResult, aiWeb: _uniUseClaudeWebSearch, quoteAt: quoteMomentOf(_uniReferenceText) }) : ''; // Used evidence only
+      _srcBadge.innerHTML = _aioChoosing ? _aioChoosing.sourceBadge(window, ctxId, { ..._uniToolFlags, ticker: _uniTickerData, fundamentals: _uniFundamentalsData, technical: _uniTechnicalData, screener: !!_uniScreenerStr || _uniToolScreen, domain: _uniDomainData, news: _uniNewsCtx, portfolio: _uniPortfolioData, searched: _uniSearch.searched, quoteAt: quoteMomentOf(_uniReferenceText) }) : ''; // Used evidence only
       if (_srcBadge.innerHTML) _bubbleParent.appendChild(_srcBadge);
 
       // Figures drawn by the app from completed bars and filings (never from the model's numbers), placed

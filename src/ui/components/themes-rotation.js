@@ -5,8 +5,8 @@ import { el } from './dom.js';
 import { readMarketOpening } from './market-story.js';
 import { rotationHeat } from './rotation-block.js';
 import { signedBar } from './signed-bar.js';
-import { signedText } from '../../domain/shared/number.js';
-import { withDirectionParticle, withSubjectParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
+import { changeText } from '../../domain/shared/number.js';
+import { withSubjectParticle, withTopicParticle } from '../../domain/content/korean-particle.js';
 import { ROTATION_GROUPS, ROTATION_UNIONS, rotationMembers } from '../../domain/market/rotation/rotation-read.js';
 import { themeFlowSaid, themeEventCause } from '../../domain/themes/theme-read.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
@@ -55,7 +55,11 @@ export function renderThemesRotation({ documentRef: doc, root }) {
     host.setAttribute('aria-label', ROTATION_LABEL);
     card.insertAdjacentElement('afterend', host);
   }
+  // index.html holds the head card's and this block's measured heights (themes-page.css [data-pending], :empty) while the
+  // rotation read has not arrived; the first paint with the read decides them (a read without a table hides the block).
+  if (!read) return false;
   card.querySelector('.themes-day')?.remove();
+  delete card.dataset.pending;
   const heat = rotationHeat(doc, read, { sortBy: 's20', link: themeOf, pairs: rotationPairRows(read) });
   if (!heat) { host.replaceChildren(); host.hidden = true; return false; }
   // Block 1: where the session's money left and went (theme-read.js themeFlowSaid) is the screen's headline.
@@ -68,9 +72,10 @@ export function renderThemesRotation({ documentRef: doc, root }) {
     hero.textContent = day.text;
     hero.dataset.headline = '';
     hero.dataset.rotationDay = ''; // the ~50-session reading (themes/sectors.js) then stays under the bars, not in the head
-    // The card's kicker shows once the bars sit under the sentence, so sentence and bars read as one block.
+    // The card's kicker shows once the bars sit under the sentence, so sentence and bars read as one block; 중간값 is the
+    // median's plain face name (face-terms.js).
     const kicker = card.querySelector('.sx-kicker');
-    if (kicker) { kicker.textContent = '하루 자금 흐름'; kicker.classList.remove('sr-only'); }
+    if (kicker) { kicker.textContent = '하루 수익률 · 종목 중간값'; kicker.classList.remove('sr-only'); }
     // The day's bars: each group's session median and the reference's, furthest ahead first.
     const win = read.windows.find((item) => item.id === 'd1');
     const ids = [...ROTATION_GROUPS.map((spec) => spec.id).filter((id) => win.cells[id]).sort((a, b) => win.cells[b].median - win.cells[a].median), 'market'].filter((id) => win.cells[id]);
@@ -105,10 +110,10 @@ export function rotationWindowsLine(read) {
   // Ahead of the reference is not up: a leader that fell over the window fell less, and no money "went" there.
   const rose = (w, id) => Number.isFinite(w.cells?.[id]?.median) && w.cells[id].median > 0;
   if (top5 && lead20.length && !lead20.includes(top5)) parts.push(rose(s5, top5)
-    ? `5거래일로는 ${withDirectionParticle(read.labelOf(top5))} 돈이 몰렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 반등과 긴 흐름을 이끄는 쪽이 다릅니다.`
+    ? `5거래일로는 ${withSubjectParticle(read.labelOf(top5))} 앞섰지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 반등과 긴 흐름을 이끄는 쪽이 다릅니다.`
     : `5거래일로는 ${withSubjectParticle(read.labelOf(top5))} 가장 덜 내렸지만, 20거래일로 앞선 곳은 ${names(lead20)}${lead20.length === 1 ? '뿐' : ''}입니다 — 짧은 흐름과 긴 흐름의 버팀목이 다릅니다.`);
   else if (top5 && lead20.includes(top5)) parts.push(rose(s5, top5) && rose(s20, top5)
-    ? `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 앞서, 돈이 한쪽으로 이어서 몰리고 있습니다.`
+    ? `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 테마 종목 전체보다 앞섰습니다.`
     : `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 테마 종목 전체보다 앞서, 상대적으로 버틴 쪽입니다.`);
   else if (lead20.length) parts.push(`20거래일로 앞선 곳은 ${names(lead20)}입니다.`);
   if (behind.length) parts.push(`${withTopicParticle(names(behind))} 모든 기간에서 테마 종목 전체보다 뒤처졌습니다.`);
@@ -122,7 +127,7 @@ function groupBars(doc, bars, className) {
   for (const bar of bars) {
     const line = el(doc, 'div', null, 'stock-read-bars');
     const row = el(doc, 'div', null, 'stock-read-bar-row');
-    row.append(signedBar(doc, bar.value, max), el(doc, 'span', signedText(bar.value, 1, '%'), 'stock-read-bar-value'));
+    row.append(signedBar(doc, bar.value, max), el(doc, 'span', changeText(bar.value), 'stock-read-bar-value'));
     line.append(el(doc, 'span', `${bar.label} ${bar.n}`, 'stock-read-bar-label'), row);
     box.append(line);
   }

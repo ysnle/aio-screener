@@ -32,6 +32,7 @@ import { windowPeak } from '../session/window-peak.js';
 import { countOpenSessionsBetween } from '../session/market-calendar.js';
 import { creditJudgement, creditReading, cccTailLine } from '../../briefing/credit-reading.js';
 import { hyWindowName } from '../credit/credit-read.js';
+import { spreadBp, spreadMoveBp } from '../credit/credit-units.js';
 import { lagWindow } from '../session/lag-span.js';
 import { vixBand } from '../sentiment/narrative.js';
 import { sessionReadOf } from './session-read.js';
@@ -46,7 +47,7 @@ import { DAY_READ_WORDS } from '../../content/day-read-words.js';
 import { rotationReadOf, rotationLineSaid, rotationReboundSaid, rotationFacts, narrativeOf } from '../rotation/rotation-read.js';
 
 // The rotation line's label on the faces (오늘, 브리핑, 시장 상태).
-export const ROTATION_LABEL = '자금 쏠림';
+export const ROTATION_LABEL = '기간별 테마 강약';
 
 // One week, the same window as the verdict table's 5거래일 전 / 5일 변화 columns. The bars, the lead
 // sentence and every badge below read STORY_SESSIONS; the move thresholds are sized to that window (they were set for 15).
@@ -192,7 +193,9 @@ function creditOf(macroHistory, from, to, sessions) {
   if (!hy) return null;
   const ccc = lagWindow(macroHistory, 'cccOas', { from, to });
   const C = RULES.credit;
-  const judgement = creditJudgement(macroHistory, hy.toDate || to || null);
+  // The reading is told the story's own window, so its sentence says which way that window moved and which basis the
+  // verdict reads ("최근 이야기 구간 -12bp로 좁아졌지만, 판정 근거는 20거래일 변화입니다") beside the row's own figures.
+  const judgement = creditJudgement(macroHistory, hy.toDate || to || null, { span: { label: hy.label, bp: hy.bp } });
   // The weak tail is CCC's own record (cccTailLine), floored at the axis's five-session widening line.
   const cccTail = !!(ccc && ccc.bp >= cccTailLine(macroHistory, sessions, C.widen5dBp, hy.toDate || to || null));
   const kind = judgement?.state === 'burden' ? 'stress'
@@ -299,9 +302,10 @@ function confirmations({ moves, rates, credit, history, asOf, sessions, nowMs })
     read: `${rateRead(rates)}.${moves.tlt ? ` 장기 국채는 ${pctText(moves.tlt.pct)}입니다.` : ''}` });
   if (credit) {
     const tail = credit.ccc ? ` · CCC ${bpText(credit.ccc.bp)}` : '';
-    const read = credit.judgement ? creditReading(credit.judgement, { cccTail: credit.cccTail })
-      : credit.kind === 'widening' ? '스프레드가 경계 쪽으로 벌어지고 있습니다.' : '주가가 움직여도 스프레드가 넓어지지 않아 신용 문제는 아닙니다.';
-    rows.push({ id: 'credit', label: '신용', value: `하이일드 ${credit.hy.label} ${credit.hy.from.toFixed(2)} → ${credit.hy.to.toFixed(2)}% (${bpText(credit.hy.bp)})${tail}`, read });
+    // The read is the one credit reading (credit-reading.js) and the value is in its unit (bp, credit-units.js): the row
+    // printed "3.77 → 3.65% (-12bp)" beside "+35bp 벌어져 경계 쪽으로" with no word on which window the verdict reads.
+    const read = creditReading(credit.judgement);
+    rows.push({ id: 'credit', label: '신용', value: `하이일드 ${credit.hy.label} ${spreadBp(credit.hy.from * 100)} → ${spreadBp(credit.hy.to * 100)} (${spreadMoveBp(credit.hy.bp)})${tail}`, read });
   }
   if (moves.wti) {
     const p = moves.wti.pct;

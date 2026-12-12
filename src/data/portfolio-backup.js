@@ -244,6 +244,18 @@ function importedPositions(raw, deps) {
 }
 
 // The shell (js/aio-workspace.js importPortfolio) names these in the confirmation.
+// Preview and migration callers can inspect individual sections. A full replacement needs
+// every section the shell would clear. Older v1 files use scalar cash and leave trades alone.
+function completeForRestore(raw) {
+  const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  return ['positions', 'fxLegs', 'journal', 'watchlists'].every(key => Array.isArray(raw[key]))
+    && (raw.ledger === null || record(raw.ledger)) && record(raw.assumptions)
+    && (raw.activeWatchlistId === null || typeof raw.activeWatchlistId === 'string')
+    && (raw.cash === null || (['string', 'number'].includes(typeof raw.cash) && sanitizeCash(raw.cash) !== null))
+    && (raw.cashBalances == null || Array.isArray(raw.cashBalances))
+    && (raw.trades == null || record(raw.trades));
+}
+
 function parseBackupData(data, deps) {
   if (Array.isArray(data)) {
     const merged = importedPositions(data, deps);
@@ -254,6 +266,7 @@ function parseBackupData(data, deps) {
   if (!data || typeof data !== 'object' || data.format !== BACKUP_FORMAT) return { ok: false, reason: 'unknown-format' };
   if (data.version !== BACKUP_VERSION) return { ok: false, reason: 'unsupported-version' };
   const raw = data.contents && typeof data.contents === 'object' ? data.contents : {};
+  if (deps.replaceAll && !completeForRestore(raw)) return { ok: false, reason: 'incomplete-bundle' };
   const normalizeLedger = typeof deps.normalizeLedger === 'function' ? deps.normalizeLedger : () => null;
   const normalizeFxLegs = typeof deps.normalizeFxLegs === 'function' ? deps.normalizeFxLegs : () => [];
   const watchlists = sanitizeWatchlists(raw.watchlists);

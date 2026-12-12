@@ -6,11 +6,12 @@ import { latestCompletedUsSession } from '../../domain/market/session/market-cal
 import { el } from './dom.js';
 import { asOfChip, markFrame } from './section-frame.js';
 import { sessionChipText } from './session-lag.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeText } from '../../domain/shared/number.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { withSubjectParticle } from '../../domain/content/korean-particle.js';
 
-const signed = (value, digits = 2) => (value == null ? '수익률 없음' : signedText(value, digits, '%'));
+// A stock's or sector's return prints in the one change form (number.js changeText).
+const signed = (value) => (value == null ? '수익률 없음' : changeText(value));
 const shortDate = (date) => (date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : '');
 // Rough bold label width in px (Hangul a full em, capitals ~0.78em, digits and signs ~0.62em) so a label is drawn only where it fits.
 const labelWidth = (text, size) => [...String(text)].reduce((sum, ch) => { const code = ch.charCodeAt(0); return sum + (code >= 0x3131 && code <= 0xd7a3 ? 1 : ch >= 'A' && ch <= 'Z' ? 0.78 : 0.62); }, 0) * size;
@@ -165,8 +166,8 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
       // A narrow sector cut '산업재 +0…' with an ellipsis. The header shows the longest of
       // name + change, name, change that fits (12px bold, 8px inset); the full text stays in the hover.
       if (sector.showHeader) {
-        const full = `${sector.label} ${signed(sector.ret, 1)}`;
-        const fits = [full, sector.label, signed(sector.ret, 1)].find((text) => labelWidth(text, 12.5) <= sector.w - 8);
+        const full = `${sector.label} ${signed(sector.ret)}`;
+        const fits = [full, sector.label, signed(sector.ret)].find((text) => labelWidth(text, 12.5) <= sector.w - 8);
         if (fits) { const head = el(doc, 'span', fits, 'sector-map-sector-label'); head.title = full; box.append(head); }
         else box.title = full;
       }
@@ -186,7 +187,7 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
         // inline 10/11px to 12-13px !important, which made the smallest labels overflow their tiles.
         node.style.setProperty('--sector-tile-fs', `${size.toFixed(1)}px`);
         node.append(el(doc, 'strong', tile.sym));
-        const sub = tile.staleRet != null ? '기준일 다름' : signed(tile.ret, Math.abs(tile.ret ?? 0) >= 10 ? 1 : 2);
+        const sub = tile.staleRet != null ? '기준일 다름' : signed(tile.ret);
         if (tile.h >= size * 2.6 && tile.w - 4 >= labelWidth(sub, Math.max(11, size * 0.78))) node.append(el(doc, 'span', sub));
       }
       const describe = () => `${tile.sym}${tile.name ? `, ${tile.name}` : ''}, ${tile.sectorLabel}, ${model.sizeBasis === 'index-weight' ? `지수 비중 ${tile.value.toFixed(2)}%` : `시가총액 약 ${tile.value >= 1e12 ? `${(tile.value / 1e12).toFixed(2)}조` : `${Math.round(tile.value / 1e8).toLocaleString('ko-KR')}억`} 달러`}, ${model.periodLabel} ${tile.staleRet != null ? `${signed(tile.staleRet)} (${shortDate(tile.basis)} 종가, 기준일이 달라 색과 평균에서 제외)` : `${signed(tile.ret)}${tile.basis && tile.basis !== model.basis ? ` (${shortDate(tile.basis)} 종가)` : ''}`}`;
@@ -234,7 +235,7 @@ export function renderSectorMap({ documentRef: doc, root, store }) {
     const withRet = sector.withRet ?? movers.length;
     const dd = el(doc, 'dd', `${signed(sector.ret)}, ${withRet}종목 중 ${sector.up}개 상승${sector.count > withRet ? `(수익률 없음 ${sector.count - withRet})` : ''}, `);
     const symbolButton = (item) => {
-      const button = el(doc, 'button', `${item.sym} ${signed(item.ret, 1)}`, 'breadth-drill-symbol');
+      const button = el(doc, 'button', `${item.sym} ${signed(item.ret)}`, 'breadth-drill-symbol');
       button.type = 'button';
       button.addEventListener('click', () => root.showTicker?.(item.sym));
       return button;

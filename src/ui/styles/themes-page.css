@@ -108,6 +108,12 @@
 .page .tp-pick-head { padding: 0 10px; margin: 10px 0 4px; font-size: var(--fs-sm); color: var(--color-text-secondary); }
 .page .tp-pick-head > span:last-of-type, .page .tp-pick-ret { text-align: right; }
 .page .tp-pick-head > .tp-pick-window { grid-column: 1 / -1; text-align: right; font-size: var(--fs-xs); }
+/* v61.02 (first-paint shift, 12/11 session): the 요약 head (the day's sentence and bars) and the 자금 쏠림 table arrive after the
+   page is painted; the head card holds its height until themes-rotation.js first decides it ([data-pending]) and the empty
+   table host holds the table's (hidden when there is no table). */
+#page-themes .v2-themes-hero[data-pending] { min-height: calc(350px * var(--held, 1)); }
+#page-themes #themes-rotation:empty { min-height: calc(547px * var(--held, 1)); }
+@media (max-width: 743px) { #page-themes .v2-themes-hero[data-pending] { min-height: calc(510px * var(--held, 1)); } #page-themes #themes-rotation:empty { min-height: calc(707px * var(--held, 1)); } }
 #themes-rotation .rotation-heat__window { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--color-text-secondary); }
 @media (min-width: 1100px) { .page .tp-pick-head { box-sizing: border-box; width: 34%; min-width: 260px; } } /* over the list column of .xr-map */
 .page .xr-pick.tp-theme-pick { padding: 6px 10px; font-size: var(--fs-base); }
@@ -366,8 +372,8 @@
   #themes-ai-chain .ai-chain__layers > tbody > tr > td:first-child { flex: 1 1 55%; font-weight: 600; white-space: normal; }
   #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(3) { flex: 0 0 auto; margin-left: auto; }
   #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(n+4), #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(2) { order: 1; font-size: 12px; color: var(--color-text-secondary); }
-  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(2)::before { content: '전망 올림·내림 '; }
-  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(4)::before { content: '예상 넘음 '; }
-  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(6)::before { content: 'PER '; }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(2)::before { content: '전망 올림·내림 '; content: '전망 올림·내림 ' / attr(data-label); }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(4)::before { content: '예상 넘음 '; content: '예상 넘음 ' / attr(data-label); }
+  #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(6)::before { content: 'PER '; content: 'PER ' / attr(data-label); }
   #themes-ai-chain .ai-chain__layers > tbody > tr > td:nth-child(6) .ai-chain-per__track { display: none; }
 }

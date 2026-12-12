@@ -4,6 +4,7 @@
 // screen reads its own bars; the other two are fetched once per symbol and kept for five minutes, so switching interval
 // costs no extra request. A chip opens that interval. A failed fetch shows a dash, never a guess.
 import { trendOfBars } from '../../domain/technical/trend-state.js';
+import { verdictTone } from '../../domain/technical/verdict-tone.js';
 import { el } from './dom.js';
 
 export const MTF_FRAMES = Object.freeze([
@@ -31,7 +32,6 @@ function barsFor(sym, id, load) {
   return bars;
 }
 
-const TONE = Object.freeze({ favorable: 'up', burden: 'down' });
 
 /**
  * Draw the strip into `host` (replacing what it held). `load(id)` resolves to the bars of that interval; `onOpen(id)`
@@ -57,7 +57,7 @@ export function renderTrendStrip({ doc, host, sym, active, bars = null, load, on
     const trend = list.length ? trendOfBars(list) : null;
     const chip = chips[index];
     chip.textContent = `${frame.short} ${trend ? trend.label : list.length ? '판단 보류' : '—'}`;
-    chip.className = `chart-chip is-${TONE[trend?.tone] || 'neutral'} stock-chart-mtf-chip`;
+    chip.className = `chart-chip is-${verdictTone(trend?.tone)} stock-chart-mtf-chip`; // a trend state is a verdict (verdict-tone.js)
     chip.title = trend ? trend.text : list.length ? '이 주기는 50·200개 봉의 이동평균을 계산할 기록이 부족합니다' : '이 주기의 시세를 받지 못했습니다';
     chip.dataset.trend = trend ? trend.phase || trend.id : '';
     return trend;

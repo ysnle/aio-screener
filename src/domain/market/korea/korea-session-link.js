@@ -219,7 +219,7 @@ export function koreaBigMoveSaid({ history = [], flows = null, kr = null } = {})
  * @returns {{state: 'pending'|'reflected', us: {date, move}, kr: {date, move}, lines: Array<{id, label, said}>, factLines: string[]}|null}
  *   null when either index has no completed one-session move.
  */
-export function koreaSessionLink({ history = [], flows = null } = {}) {
+export function koreaSessionLink({ history = [], flows = null, liveDate = null } = {}) {
   const semis = closes(history, SEMIS, 'US');
   const kospi = closes(history, KOSPI, 'KR');
   const usLast = moveAt(semis, semis.length - 1, 'US');
@@ -237,8 +237,14 @@ export function koreaSessionLink({ history = [], flows = null } = {}) {
   const ndxIndex = ndx.findIndex((point) => point.date === usLast.date);
   const ndxMove = ndxIndex >= 0 ? moveAt(ndx, ndxIndex, 'US') : null;
   const usSign = state === 'pending' ? printedSign(moveClaim(SEMIS, '반도체(SOX)', usLast)) : 0;
+  // `liveDate`: the KRX session trading now (koreaLiveSaid). When it is that next session, it is not "first opening" — it
+  // is already trading on the US move (12/11 10:00 read "12/11(금) 한국장이 이 하락 뒤 처음 열립니다" at KOSPI -4%).
+  const trading = !!next && next === liveDate;
   const nextSaid = next && usSign ? say(ndxMove ? W.pendingNextWith : W.pendingNext, { nd: krDayName(next), way: usSign < 0 ? '하락' : '상승', ...(ndxMove ? { n: moveClaim('ndx', '나스닥 100', ndxMove) } : {}) }) : NOTHING;
-  const pending = state === 'pending' ? sayJoin([say(W.pending, { usDay: shortDate(usLast.date), m: moveClaim(SEMIS, '반도체(SOX)', usLast) }), nextSaid], ' ') : NOTHING;
+  const pendingM = moveClaim(SEMIS, '반도체(SOX)', usLast);
+  const pending = state !== 'pending' ? NOTHING
+    : trading ? say(W.pendingTrading, { usDay: shortDate(usLast.date), m: pendingM, nd: krDayName(next) })
+      : sayJoin([say(W.pending, { usDay: shortDate(usLast.date), m: pendingM }), nextSaid], ' ');
   const flowLine = flowsSaid(flows, kospi);
   const lines = [
     { id: 'korea-pending', label: W.label.session, said: pending },

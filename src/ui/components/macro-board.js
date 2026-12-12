@@ -40,6 +40,7 @@ import { longHistoryRows } from '../../domain/macro/long-history.js';
 import { taylorRule, TAYLOR_R_STAR_OPTIONS, TAYLOR_R_STAR_SEP } from '../../domain/macro/taylor-rule.js';
 import { el } from './dom.js';
 import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
+import { APP_READING } from '../../domain/content/value-bands.js';
 import { withSubjectParticle } from '../../domain/content/korean-particle.js';
 import { frameHead, repeatsPageClose } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
@@ -64,6 +65,7 @@ import { gaugeBar, bandOf, TONE_WORD } from './gauge-bar.js';
 import { historyWaitText, serverDataWaitText } from './data-state.js';
 import { signedBarList } from './figures.js';
 import { signedScale } from './signed-bar.js';
+import { CROSSROAD_NAME, WATCH_NAME } from '../../domain/content/display-names.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -742,8 +744,8 @@ export function paintMacroHead(doc, root) {
   const releases = doc.getElementById('page-macro')?.dataset?.view === 'releases' ? root.__aioMacroReleaseHead : '';
   // The second sentence is the quadrant's so-what (macro-read.js regime.plain): what the state means for stocks.
   const tail = head.plain ? ` ${head.plain}` : '';
-  // The release that decides the priced path is the next check (renderNextReleases sets it; the 다음 발표 block keeps the
-  // outcome reading).
+  // The release that decides the priced path is the next crossroads (renderNextReleases sets it; the 다음 발표 block keeps
+  // the outcome reading).
   const next = root.__aioMacroNext ? ` ${root.__aioMacroNext}` : '';
   node.textContent = head.text || releases || (path || weigh ? `${path}${weigh || '요인 집계는 아직입니다.'}${tail}${next}` : `국면은 '${head.verdict}'입니다.`);
   if (!node.__aioViewWatch) {
@@ -805,8 +807,9 @@ function renderNextReleases(doc, root) {
     // Dates on the face are Korean time with the weekday (the schedule row's own `when`, eventWhen).
     // The reading itself is the card's first line under it, so the head is the figures and the kind only.
     root.__aioMacroReleaseHead = recent ? recent.head : lead ? `${crossroadHead(lead.when, releaseName(lead.label))} ${outcome(lead)}` : '';
-    // 요약's head ends on the same next check, one short clause (its first screen carries what to watch next).
-    root.__aioMacroNext = lead ? `다음 확인은 ${dayOf(lead.when)} ${releaseName(lead.label).split(',')[0]} 발표입니다.` : '';
+    // 요약's head ends on the same release, one short clause. It is the release that can move THIS screen's rate path, so it
+    // wears this screen's name for it ("다음 갈림길"); "다음 확인" is only the day's one item (schedule.js nextCheckFact).
+    root.__aioMacroNext = lead ? `${CROSSROAD_NAME}은 ${dayOf(lead.when)} ${releaseName(lead.label).split(',')[0]} 발표입니다.` : '';
     paintMacroHead(doc, root);
     const title = el(doc, 'h2', '다음 발표', 'briefing-h2');
     title.id = 'macro-next-releases-title';
@@ -1125,22 +1128,21 @@ export function renderRatesFxBoard({ documentRef: doc, root }) {
   const defs = [['실질금리, 기대인플레이션, 기간 프리미엄, 채권 변동성', model.real.filter((row) => row.note).map((row) => [row.label, row.note])]];
   if (levels) {
     // Each level card carries its one-year daily line from the FRED history (text + picture).
-    const historyField = { realYield10: 'realYield10', breakeven10: 'breakeven10', hyOAS: 'hyOas' };
-    // v58.75 (persona review): the high-yield spread card was the fourth copy of the same series (시장 상태 credit axis with
-    // its chart, the 매크로 credit factor, 투자 심리's card); here it is one dated line pointing to the judgement on 시장 상태.
+    // The two yield cards (rates-fx.js model.real). v58.75 (persona review): the high-yield spread card was the fourth copy
+    // of the same series and left; the spread's face is 시장 상태's credit axis (spreadFace), so no branch here prints one.
+    const historyField = { realYield10: 'realYield10', breakeven10: 'breakeven10' };
     levels.replaceChildren(...model.real.map((row) => {
-      const full = seriesOf(root._aioMacroHistory, historyField[row.id]).map((point) => ({ date: point.date, value: row.id === 'hyOAS' ? point.value * 100 : point.value }));
+      const full = seriesOf(root._aioMacroHistory, historyField[row.id]);
       const daily = full.slice(-260);
       const year = yearChange(full);
       return statCard(doc, {
         label: row.label,
         valueText: row.valueText,
-        lines: [row.weekText, year == null ? null : `1년 전보다 ${signed(year, row.id === 'hyOAS' ? 0 : 2, row.id === 'hyOAS' ? 'bp' : '%p')}`],
+        lines: [row.weekText, year == null ? null : `1년 전보다 ${signed(year, 2, '%p')}`],
         meta: row.asOf ? shortDate(row.asOf) : null,
         status: row.value == null ? 'missing' : row.stale ? 'stale' : 'observed',
         series: daily.length >= 20 ? daily : null,
-        unit: row.id === 'hyOAS' ? null : '%',
-        format: row.id === 'hyOAS' ? (value) => `${value.toFixed(0)}bp` : null // M16: the range keeps the bp unit
+        unit: '%'
       });
     }));
     // The share of the 10-year yield that is compensation for holding duration rather than the
@@ -1272,14 +1274,15 @@ const ASSET_ROWS = Object.freeze([
 // What the strongest and weakest asset's kinds say for stocks: the 자산군 head's second clause (a head that named two
 // assets with no meaning read as a ranking, 12/3 replay).
 const ASSET_KIND = Object.freeze({ spx: 'stock', ndx: 'stock', rut: 'stock', rsp: 'stock', kospi: 'stock', tlt: 'safe', gold: 'safe', btc: 'crypto', wti: 'oil' });
+// The ranking is a fact; what it means for stocks is the app's reading and says so (value-bands APP_READING).
 export function assetsMeaning(strong, weak) {
   const a = ASSET_KIND[strong], b = ASSET_KIND[weak];
-  if (a === 'safe') return '돈이 지키는 쪽으로 기울어, 주식에는 바람이 약한 구간입니다';
-  if (a === 'crypto') return '가장 투기적인 자산이 앞서, 위험을 지려는 돈이 많은 구간입니다';
-  if (a === 'stock' && b === 'crypto') return '주식은 버티지만 가장 투기적인 자산부터 빠져, 위험 선호가 넓게 살아나지 못한 구간입니다';
-  if (a === 'stock' && b === 'safe') return '주식이 앞서고 안전자산이 뒤처져, 돈이 위험을 지는 쪽으로 움직였습니다';
-  if (a === 'oil') return '원유가 앞서 물가 부담이 금리를 통해 주식에 번질 수 있는 구간입니다';
-  return '';
+  const reading = a === 'safe' ? '돈이 지키는 쪽으로 기울어, 주식에는 바람이 약한 구간입니다'
+    : a === 'crypto' ? '가장 투기적인 자산이 앞서, 위험을 지려는 돈이 많은 구간입니다'
+      : a === 'stock' && b === 'crypto' ? '주식은 버티지만 가장 투기적인 자산부터 빠져, 위험 선호가 넓게 살아나지 못한 구간입니다'
+        : a === 'stock' && b === 'safe' ? '주식이 앞서고 안전자산이 뒤처져, 돈이 위험을 지는 쪽으로 움직였습니다'
+          : a === 'oil' ? '원유가 앞서 물가 부담이 금리를 통해 주식에 번질 수 있는 구간입니다' : '';
+  return reading ? `${APP_READING}: ${reading}` : '';
 }
 
 // The open question the same strongest/weakest pair leaves: what would change the head's reading next.
@@ -1473,7 +1476,7 @@ function renderAssetPerformance(doc, root, basis) {
     // The day's cross-asset event first, the window's ranking and what it means second.
     lead.textContent = dayLead ? `${dayLead} ${summary}` : summary;
     const next = assets.length > 1 ? assetsWatch(assets[0].field, assets.at(-1).field) : '';
-    watch.textContent = next ? `다음 확인: ${next}` : '';
+    watch.textContent = next ? `${WATCH_NAME}: ${next}` : '';
     watch.hidden = !next;
     const figure = signedBarList(doc, order.map((row) => ({ label: row.label.split(' (')[0], value: row[key], tone: row.investable ? 'dir' : 'flat' })),
       { title: `${period} 수익률, 높은 순 (회색은 환율 — 원/달러는 오르면 원화 약세)` });

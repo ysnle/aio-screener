@@ -40,6 +40,7 @@ const EXCEPTIONS = {
   'scripts/unit-cases/macro-faces.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture history, its held quadrant's head words
   'scripts/unit-cases/macro-chapters.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture, read beside the labour ladder whose last step it shares
   'scripts/unit-cases/read-owners.mjs': ['buildMacroRead'], // A unit case: the stage on a fixture regime, its FX and volatility heads against its shared gauges
+  'scripts/unit-cases/x1-domain.mjs': ['buildScenarioOutlook'], // A unit case: the stage on a fixture regime whose trend lines sit above, under or nowhere, read for its line-check verbs
   'scripts/backtest-market-lean.mjs': ['buildMarketRegime'] // The lean rule replayed on each past session's closes for its backtest, not today's interpretation
 };
 

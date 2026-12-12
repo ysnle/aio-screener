@@ -35,7 +35,20 @@ export default async function run({ root, load, fail }) {
   check(/action === 'full'\) \{ status\.hidden = false; status\.textContent = compareFullText\(\)/.test(compare), 'v60.70 the refusal is said in the aria-live status line');
 
   // ── import confirm: what comes in, what is replaced ──
-  const { describeImportConfirm, parsePortfolioBackup } = await load('src/data/portfolio-backup.js');
+  const { describeImportConfirm, parsePortfolioBackup, buildPortfolioBackup } = await load('src/data/portfolio-backup.js');
+  const complete = buildPortfolioBackup({ positions: [{ ticker: 'MSFT', qty: 1 }] });
+  const restore = contents => parsePortfolioBackup({ ...complete, contents }, { replaceAll: true });
+  for (const section of ['positions', 'ledger', 'fxLegs', 'cash', 'assumptions', 'journal', 'watchlists', 'activeWatchlistId']) {
+    const partial = { ...complete.contents };
+    delete partial[section];
+    check(!restore(partial).ok, `a missing ${section} cannot erase current data on restore`);
+  }
+  check(restore(complete.contents).ok && !restore({ ...complete.contents, cashBalances: {} }).ok &&
+    !restore({ ...complete.contents, journal: null }).ok, 'restore distinguishes empty sections from malformed sections');
+  const older = { ...complete.contents };
+  delete older.cashBalances;
+  delete older.trades;
+  check(restore(older).ok, 'older full backups predate currency balances and the trade journal');
   check(typeof describeImportConfirm === 'function', 'v60.70 portfolio-backup.js writes the import confirmation (describeImportConfirm)');
   if (typeof describeImportConfirm === 'function') {
     const tickers = ['AAPL', 'MSFT', 'NVDA', 'TSLA', 'AMZN', 'META', 'GOOGL'];

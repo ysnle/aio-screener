@@ -7,6 +7,7 @@
 // the 시나리오 section's (macro-crossroads.js) — the story names the scenario and its status and links there; the reading
 // frame is the analysis note in 리서치 라이브러리, linked by id.
 import { el } from './dom.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { buildNarrativeCards } from '../../domain/narrative/narrative-cards.js';
@@ -52,7 +53,8 @@ function scenarioRow(doc, root, scenario, storyId) {
   const head = el(doc, 'p', null, 'mk-narr__scenario-head');
   head.append(el(doc, 'b', scenario.title), doc.createTextNode(` · ${scenario.status} · ${scenario.supportWord}`));
   row.append(head);
-  if (scenario.pricing) row.append(el(doc, 'p', `시장 가격: ${scenario.pricing}`, 'mk-narr__pricing'));
+  // The scenario's market price is measured in the owner's bp; the face prints %p (face-terms.js).
+  if (scenario.pricing) row.append(el(doc, 'p', `시장 가격: ${faceCreditTerms(scenario.pricing)}`, 'mk-narr__pricing'));
   row.append(linkButton(doc, '시나리오에서 보기 →', () => openCrossroadsBranch(doc, root, scenario.id), `scenario:${storyId}:${scenario.id}`));
   return row;
 }

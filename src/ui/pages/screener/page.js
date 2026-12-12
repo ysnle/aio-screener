@@ -18,6 +18,7 @@ import { createInspectorController } from './inspector.js';
 import { createViewsController } from './views.js';
 import { createWorkbenchController } from './workbench.js';
 import { screenerRuntime } from './model.js';
+import { columnSetKey, fitColumns } from './column-fit.js';
 import { SCENARIO_STATE } from '../../../data/artifact-registry.js';
 
 export function createScreenerPage({ documentRef, store, root = globalThis, workbench = {}, onProfileChange, onUniverseScopeChange, onTicker, onWatchlistToggle, readWatchlist, readAliases, readLiveData } = {}) {
@@ -195,6 +196,23 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
       if (typeof root?.addEventListener === 'function' && root !== eventTarget) {
         root.addEventListener('aio:refresh:done', onDataEvent);
         bag.add(() => root.removeEventListener?.('aio:refresh:done', onDataEvent));
+      }
+      // The default view's columns fit the table's width (column-fit.js): the inspector, the AI panel or a rotation narrows
+      // the table without a viewport change, so the scroll host is watched and the page re-renders only when the fitted
+      // set changes.
+      const tableHost = documentRef.getElementById('screener-results-table')?.closest?.('.aio-table-scroll');
+      const Observer = root?.ResizeObserver;
+      if (tableHost && typeof Observer === 'function') {
+        let frame = null;
+        const refit = () => {
+          frame = null;
+          const fit = screenerRuntime.columnFit;
+          if (!ctx.mountActive || !fit?.fitted) return;
+          if (columnSetKey(fitColumns(fit.columns, tableHost.clientWidth)) !== fit.key) ctx.renderNow();
+        };
+        const observer = new Observer(() => { if (frame == null) frame = root.requestAnimationFrame ? root.requestAnimationFrame(refit) : (refit(), null); });
+        observer.observe(tableHost);
+        bag.add(() => { observer.disconnect(); if (frame != null) root.cancelAnimationFrame?.(frame); });
       }
       mounted = true;
       ctx.setView('rank');

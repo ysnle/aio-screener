@@ -18,5 +18,13 @@ export const EVENT_TOPICS = Object.freeze([
   ['news-licensing', /news (?:outlets|publishers)|publishers|언론사/i, '뉴스 콘텐츠 제휴']
 ]);
 
+/**
+ * The count of a company's other events of the same session, saying what it counts ("같은 날 소식 5건 더"); '' for none.
+ * A bare "외 5건" after a reason or a report count read as five more reasons or reports. `MORE_EVENTS` is the template a
+ * claim fills ({n}); `moreEventsText` the plain text.
+ */
+export const MORE_EVENTS = '같은 날 소식 {n}건 더';
+export const moreEventsText = (count) => (Number.isInteger(count) && count > 0 ? MORE_EVENTS.replace('{n}', String(count)) : '');
+
 /** An unlisted subject (an AI lab by its company-graph node, '@OPENAI') has no 종목 screen. */
 export const isUnlistedSubject = (key) => String(key || '').startsWith('@');

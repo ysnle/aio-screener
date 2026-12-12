@@ -20,7 +20,7 @@ import { dollarRiseBurden } from '../../briefing/market-read.js';
 import { policyLean, policyPricing, seriesOf } from '../../macro/macro-read.js';
 import { STATE_LABELS } from '../../shared/market-vocabulary.js';
 import { REBOUND_QUALITY_WORDS } from '../../content/rebound-words.js';
-import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, POLICY_LEAN_WORDS, POLICY_PATH_MEANING } from '../../content/cross-market-words.js';
+import { CROSS_MARKET_LABELS as LABEL, CROSS_MARKET_MEANING as MEANING, POLICY_LEAN_WORDS, POLICY_PATH_MEANING, breadthMeaning } from '../../content/cross-market-words.js';
 
 const X = RULES.crossMarket;
 // The releases that move the rate path through prices (the week-ahead list's words read the same ids).
@@ -73,14 +73,16 @@ function volatilitySaid(history, asOf) {
     term?.date === last.date ? say(', 3개월 VIX {t}', { t: figure('vix3m', 'level', last.date, term.value, 'level', '3개월 VIX') }) : NOTHING], '');
 }
 
+// { said, low }: `low` is the lower of the two shares of the row's own session, the share its clause is sized from.
 function breadthSaid(history, asOf) {
   const { last, from } = closes(history, 'breadth50', asOf, X.shortSessions);
-  if (!last) return say('50일선 위 종목 비율 값 없음');
+  if (!last) return { said: say('50일선 위 종목 비율 값 없음'), low: null };
   const long = closes(history, 'breadth200', last.date, 0).last;
   const share = (field, measure, value, label) => figure(field, measure, last.date, value, 'share', label);
-  return sayJoin([say('50일선 위 종목 {l}{at}', { l: share('breadth50', 'level', last.value, '50일선 위 종목'), at: dated(last.date, asOf) }),
+  const low = long?.date === last.date ? Math.min(last.value, long.value) : last.value;
+  return { low, said: sayJoin([say('50일선 위 종목 {l}{at}', { l: share('breadth50', 'level', last.value, '50일선 위 종목'), at: dated(last.date, asOf) }),
     from ? say('({n}거래일 전 {f})', { n: String(X.shortSessions), f: share('breadth50', `before${X.shortSessions}d`, from.value, '50일선 위 종목') }) : NOTHING,
-    long?.date === last.date ? say(', 200일선 위 {b}', { b: share('breadth200', 'level', long.value, '200일선 위') }) : NOTHING], '');
+    long?.date === last.date ? say(', 200일선 위 {b}', { b: share('breadth200', 'level', long.value, '200일선 위') }) : NOTHING], '') };
 }
 
 function ratesSaid(history, asOf) {
@@ -155,12 +157,13 @@ export function crossMarketRows({ history = [], macroHistory = null, regime = nu
   const dollar = dollarRow(history, asOf, axis('commodities'));
   const rates = axis('rates');
   const ratesKey = stateOf('rates') === 'neutral' && rates?.growthScare ? 'growthScare' : stateOf('rates');
+  const breadth = breadthSaid(history, asOf);
   const rows = [
     { id: 'credit', state: stateOf('credit'), said: creditSaid(axis('credit'), asOf) },
     { id: 'dollar', state: dollar.state, said: dollar.said },
     { id: 'volatility', state: stateOf('volatility'), said: volatilitySaid(history, asOf) },
-    { id: 'breadth', state: stateOf('breadth'), said: breadthSaid(history, asOf) },
+    { id: 'breadth', state: stateOf('breadth'), said: breadth.said, meaningText: breadthMeaning(stateOf('breadth'), breadth.low) },
     { id: 'rates', state: stateOf('rates'), said: ratesSaid(history, asOf), meaningKey: ratesKey, path: policyPathOf(macroHistory, asOf), next: nextInflationRelease(events, asOf) }
   ];
-  return rows.map(({ meaningKey, ...row }) => ({ ...row, label: LABEL[row.id], word: STATE_LABELS[row.state], meaning: MEANING[row.id][meaningKey || row.state], since: sinceOf(row.id) }));
+  return rows.map(({ meaningKey, meaningText, ...row }) => ({ ...row, label: LABEL[row.id], word: STATE_LABELS[row.state], meaning: meaningText || MEANING[row.id][meaningKey || row.state], since: sinceOf(row.id) }));
 }

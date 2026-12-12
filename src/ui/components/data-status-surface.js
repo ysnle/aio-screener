@@ -93,6 +93,19 @@ export function installDataStatusSurface(window = globalThis, document = globalT
     }).join('\n');
   }
 
+  // A notice that appears after 오늘 has painted would push every block down the screen; it then sits over the
+  // foot of the screen (ui-states.css [data-place="overlay"]). Decided before the first paint, or while another screen is
+  // open, it takes its slot on top. The place is chosen when the notice appears and kept while it stays.
+  function _showNotice(el, display) {
+    if (el.style.display === 'none') {
+      var painted = false;
+      try { painted = performance.getEntriesByName('first-contentful-paint').length > 0 && !!el.closest('.page.active'); } catch (_) {}
+      el.dataset.place = painted ? 'overlay' : 'inline';
+    }
+    el.style.display = display || 'block';
+  }
+  window.AIO.showNotice = _showNotice; // 뉴스's stale banner (js/aio-data.js) too
+
   function _checkAllDeadBanner() {
     // 전체 API 모니터링 (finnhub, fear-greed, exchange-rate 포함)
     var apis = Object.keys(window._apiHealth);
@@ -110,13 +123,13 @@ export function installDataStatusSurface(window = globalThis, document = globalT
       banner.innerHTML = '다수 데이터 소스 연결 실패 (' + deadCount + '/' + apis.length + '): ' + nameStr +
         ' — 캐시 데이터 표시 중 ' +
         '<button id="btn-retry-all-apis" data-action="_retryAllFailedApis" class="lco-retry lco-retry-dead"> 수동 재연결</button>';
-      banner.style.display = 'block';
+      _showNotice(banner);
       banner.dataset.tone = 'danger';
       banner.dataset.notice = 'sources';
     } else if (deadCount >= 1 || warnCount >= 2) {
       banner.innerHTML = '일부 데이터 소스(' + deadCount + '개 실패, ' + warnCount + '개 불안정)가 응답하지 않습니다. 해당 항목은 마지막 수신 데이터를 표시합니다.' +
         (deadCount >= 1 ? ' <button id="btn-retry-all-apis" data-action="_retryAllFailedApis" class="lco-retry lco-retry-warn"> 재연결</button>' : '');
-      banner.style.display = 'block';
+      _showNotice(banner);
       banner.dataset.tone = 'warn';
       banner.dataset.notice = 'sources';
     } else {
@@ -144,7 +157,7 @@ export function installDataStatusSurface(window = globalThis, document = globalT
       el.dataset.notice = 'published-lag';
       el.setAttribute('data-operational-use', 'reference-only');
       el.setAttribute('data-source-kind', 'snapshot');
-      el.style.display = 'block';
+      _showNotice(el);
     } else if (el.dataset.notice === 'published-lag') {
       el.style.display = 'none';
       el.textContent = '';
@@ -216,7 +229,7 @@ export function installDataStatusSurface(window = globalThis, document = globalT
 
   function _aioShowStorageBlockedWarning() {
     var w = document.getElementById('snapshot-stale-warning');
-    if (w) { w.textContent = '브라우저 저장이 차단되어 포트폴리오·설정이 저장되지 않습니다.'; w.style.display = 'block'; w.dataset.notice = 'storage'; }
+    if (w) { w.textContent = '브라우저 저장이 차단되어 포트폴리오·설정이 저장되지 않습니다.'; _showNotice(w); w.dataset.notice = 'storage'; }
   }
 
   function _aioShowErrorSurge(sum, error, warn) {

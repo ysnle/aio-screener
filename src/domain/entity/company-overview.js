@@ -76,6 +76,10 @@ const growthTone = (value) => (Math.abs(value) < FISCAL_FLAT_BAND ? 'neutral' : 
 const profitState = (value) => (value > 0 ? '흑자' : value < 0 ? '적자' : '손익 0');
 const profitTone = (value) => (value > 0 ? 'good' : value < 0 ? 'warn' : 'neutral');
 const pct = (value) => `${Number(value).toFixed(1)}%`;
+/** The period word of a last-four-quarters figure in a 재무 한눈에 title. */
+export const TTM_SPAN = '최근 4개 분기';
+/** The name of a year-end cash figure: cash and cash equivalents, or with the year's short-term investments when tagged. */
+export const cashHeldName = (cash) => (cash?.shortTermInvestments != null ? '현금·단기투자' : '현금 및 현금성자산');
 /** A report this many days after the last filed period's end is about a later period: the next quarter has ended by then
  * and the longest annual filing deadline (90 days) for the earlier one has passed, so it cannot be that period's release. */
 export const UNFILED_REPORT_DAYS = 92;
@@ -110,25 +114,33 @@ export function moneyGlance({ symbol, fundamentals = null, quarters = [], margin
   const growth = useTtm && ttm.revenueYoy != null ? ttm.revenueYoy : readNumber(own?.revGrowth);
   const margin = useTtm && ttm.margin != null ? ttm.margin : readNumber(own?.margin);
   // A cell's caption is its period only; the unfiled-report mark is the block's one date label
-  // (`unfiled`), not repeated in every cell, and the amounts behind a rate are 재무 공시's.
-  if (growth != null) rows.push({ id: 'growth', title: '매출 성장', state: growthState(growth), tone: growthTone(growth), value: signedText(growth, 1, '%'),
+  // (`unfiled`), not repeated in every cell, and the amounts behind a rate are 재무 공시's. `span`: the period a figure
+  // covers in a word (the last four quarters, or the fiscal year its flow or year-end balance belongs to).
+  if (growth != null) rows.push({ id: 'growth', title: '매출 성장', span: useTtm && ttm.revenueYoy != null ? TTM_SPAN : fyLabel, state: growthState(growth), tone: growthTone(growth), value: signedText(growth, 1, '%'),
     lines: [['period', useTtm && ttm.revenueYoy != null ? `${period}, 1년 전 같은 기간 대비` : `${fyLabel} 회계연도, 전년 대비`]] });
-  if (margin != null) rows.push({ id: 'margin', title: '순이익률', state: profitState(margin), tone: profitTone(margin), value: pct(margin),
+  if (margin != null) rows.push({ id: 'margin', title: '순이익률', span: useTtm && ttm.margin != null ? TTM_SPAN : fyLabel, state: profitState(margin), tone: profitTone(margin), value: pct(margin),
     lines: [['period', useTtm && ttm.margin != null ? period : `${fyLabel} 회계연도`]] });
   if (!financial && marginCash?.state === 'ready') {
     const fcf = readNumber(marginCash.capital?.fcf);
-    if (fcf != null) rows.push({ id: 'fcf', title: '잉여현금흐름', state: fcf > 0 ? '플러스' : fcf < 0 ? '마이너스' : '0', tone: profitTone(fcf), value: usdKoreanText(fcf),
+    if (fcf != null) rows.push({ id: 'fcf', title: '잉여현금흐름', span: marginCash.label, state: fcf > 0 ? '플러스' : fcf < 0 ? '마이너스' : '0', tone: profitTone(fcf), value: usdKoreanText(fcf),
       lines: [['period', `${marginCash.label} 회계연도, 영업현금흐름 − 설비투자`]] });
     const cash = marginCash.cash;
     if (cash?.liquid != null) {
       const net = readNumber(cash.net);
-      // DESIGN §6.1-8: without a net figure the row is the cash it holds; what the filing lacked is no face line.
+      // DESIGN §6.1-8: without a net figure the row is the cash it holds; what the filing lacked is no face line. The cash
+      // is named for what it holds: the SEC cash concept is cash and cash equivalents (sec-earnings.js SEC_CAPITAL_CONCEPTS),
+      // with short-term investments added only when the filing tagged them for that year (analysis-read.js `liquid`).
+      const held = cashHeldName(cash);
       const debtLabel = cash.debtBasis === 'lease-inclusive' ? '장기부채(리스 포함)' : '장기부채';
-      rows.push({ id: 'net-cash', title: net == null ? '보유 현금' : '현금과 부채', state: net == null ? '현금' : net >= 0 ? '순현금' : '순부채', tone: net == null ? 'neutral' : net >= 0 ? 'good' : 'warn',
+      const debt = cash.debt == null ? '' : `${debtLabel} ${usdKoreanText(cash.debt)}`;
+      rows.push({ id: 'net-cash', title: net == null ? held : '현금과 부채', span: marginCash.label, state: net == null ? '현금' : net >= 0 ? '순현금' : '순부채', tone: net == null ? 'neutral' : net >= 0 ? 'good' : 'warn',
         value: net == null ? usdKoreanText(cash.liquid) : usdKoreanText(Math.abs(net)),
-        lines: [['period', `${marginCash.label} 말, ${cash.shortTermInvestments != null ? '현금·단기투자' : '현금성 자산'} ${usdKoreanText(cash.liquid)}${cash.debt == null ? '' : `, ${debtLabel} ${usdKoreanText(cash.debt)}`}`]] });
+        lines: [['period', net == null ? `${marginCash.label} 말${debt ? `, ${debt}` : ''}` : `${marginCash.label} 말, ${held} ${usdKoreanText(cash.liquid)}${debt ? `, ${debt}` : ''}`]] });
     }
   }
+  // Figures of different periods (the last four quarters beside a fiscal year's cash flow) each carry their period in the
+  // title; figures of one period leave it to the block's basis.
+  if (new Set(rows.map((row) => row.span).filter(Boolean)).size > 1) for (const row of rows) if (row.span) row.title = `${row.title}(${row.span})`;
   if (rows.length) return { rows, source: 'sec', unfiled: mark, basis: useTtm ? through : fyLabel ? `${fyLabel} 회계연도${unfiled}` : '' };
   // The company story's own earnings (a dated company report, named as such).
   const e = story?.earnings || null;

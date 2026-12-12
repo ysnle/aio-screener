@@ -31,7 +31,7 @@ import { countdownText, earningsMoment, reportDueFor } from '../../domain/fundam
 import { eventLogSince } from '../../domain/market/day/company-events.js';
 import { themeMedianName } from '../../domain/content/display-names.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeText } from '../../domain/shared/number.js';
 import { summaryNode } from './event-briefs.js';
 import { leaderEventsNode } from './leader-events.js';
 import { stockLensContext } from '../../data/selectors/stock-lens.js';
@@ -159,8 +159,8 @@ function todayNodes(doc, root, store, { sym, name, row, catalog, themeId, rows, 
   // Both tiles are the session's moves: each names its window (the month sits in the line under them).
   const span = tie?.parts?.session ? `${shortDate(tie.parts.session)} 하루` : '';
   const figs = figures(doc, [
-    theme ? { label: themeMedianName(theme.label, theme.count, span), value: signedText(theme.change, 1, '%'), tone: tone(theme.change) } : null,
-    index ? { label: span ? `${index.label} ${span}` : index.label, value: signedText(index.change, 1, '%'), tone: tone(index.change) } : null]);
+    theme ? { label: themeMedianName(theme.label, theme.count, span), value: changeText(theme.change), tone: tone(theme.change) } : null,
+    index ? { label: span ? `${index.label} ${span}` : index.label, value: changeText(index.change), tone: tone(index.change) } : null]);
   const back = tie?.parts?.rebound ? reboundSaid(tie.parts.rebound, sym) : null;
   const month = lead.next?.context?.text ? el(doc, 'p', lead.next.context.text, 'ticker-context__tie') : null;
   const check = lead.next?.check?.text ? el(doc, 'p', lead.next.check.text, 'ticker-context__next') : null;

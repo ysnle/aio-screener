@@ -33,3 +33,43 @@
 #page-market-news .news-events__move.is-up { color: var(--color-data-up); }
 #page-market-news .news-events__move.is-down { color: var(--color-data-down); }
 @media (max-width: 743px) { #page-market-news .news-events__name { min-height: 44px; } }
+/* v61.02 (review C-13, C-10): the head reads 뉴스, its collection time and a small 새로고침 on the title's line — the filled
+   button stood alone between the title and the hub tabs. The automatic refresh's state is this text, never a toast. */
+#page-market-news > .page-head { justify-content: flex-start; column-gap: 10px; }
+#page-market-news > .page-head > .news-collected-at { align-self: flex-end; margin: 0 0 7px 4px; font-size: var(--fs-sm); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#page-market-news > .page-head > #news-refresh-btn { align-self: flex-end; margin: 0 0 2px; }
+/* A phone keeps the three on one line: the title block gives way (its window line wraps), the time and the button keep theirs. */
+@media (max-width: 743px) {
+  #page-market-news > .page-head { flex-wrap: nowrap; }
+  #page-market-news > .page-head > div:has(> .page-title) { flex: 1 1 auto; min-width: 0; }
+  #page-market-news > .page-head > #news-refresh-btn { flex: 0 0 auto; height: auto; min-height: 44px; margin-bottom: 0; }
+}
+/* The view tabs and the head sentence under them were flush; one 12px step between them. */
+#page-market-news > .page-views { margin-bottom: 12px; }
+/* The status line's shown part ("중 12건 표시") is 전체 뉴스's, where those rows are; its 더 보기 sits beside it. */
+#page-market-news:not([data-view="feed"]) .news-count-shown { display: none; }
+#page-market-news .news-status-strip > button.news-count-more:not([hidden]) { padding: 4px 6px; background: none; border: 0; color: var(--color-accent, var(--color-text-primary)); cursor: pointer; }
+/* v61.02 (first-paint shift, 12/11 session): 주요 fills top-down over a painted list — the head line (a lazy chunk), the
+   count, the session's events (when the ledger lands) and the AI reading (at mount). The head and count hold their
+   measured heights while empty; the events (index.html [data-pending] until news.js renderNewsEvents has the ledger) and
+   the reading (while the route's chunk loads) hold theirs as space under the count line and above 중요 뉴스, given back
+   in the frame they show. */
+#page-market-news { --news-ev-hold: 0px; --news-rd-hold: 0px; }
+#page-market-news:has(> #news-events[data-pending]) { --news-ev-hold: calc(415px * var(--held, 1)); }
+#page-market-news:not([data-aio-route-module-state="ready"], [data-aio-route-module-state="failed"]) { --news-rd-hold: 251px; }
+#page-market-news { --news-ev-strip: var(--news-ev-hold); --news-ev-below: 0px; }
+/* An in-place stale banner sits between the count line and 발표와 결정: the events hold then goes under it (above 중요 뉴스). */
+#page-market-news:has(> #news-stale-banner:not([style*="display: none"], [style*="display:none"], [data-place="overlay"])) { --news-ev-strip: 0px; --news-ev-below: var(--news-ev-hold); }
+#page-market-news > #news-status-strip { padding-bottom: var(--news-ev-strip); }
+#page-market-news > #news-important { margin-top: calc(16px + var(--news-rd-hold) + var(--news-ev-below)); }
+#page-market-news > #news-story:empty { min-height: calc(125px * var(--held, 1)); }
+#page-market-news[data-view="main"] > #news-status-strip:has(> #market-news-count:empty) { min-height: 32px; }
+@media (max-width: 743px) {
+  #page-market-news:has(> #news-events[data-pending]) { --news-ev-hold: calc(744px * var(--held, 1)); }
+  #page-market-news:not([data-aio-route-module-state="ready"], [data-aio-route-module-state="failed"]) { --news-rd-hold: 515px; }
+  #page-market-news > #news-story:empty { min-height: calc(148px * var(--held, 1)); }
+  #page-market-news[data-view="main"] > #news-status-strip:has(> #market-news-count:empty) { min-height: 44px; }
+}
+#page-market-news .news-intraday-more { min-height: 32px; margin-top: 6px; font-size: var(--fs-sm); }
+/* A poor machine translation keeps its original beside it (src/domain/news/news-events.js originalBeside), on 뉴스 and 브리핑. */
+.news-item-original.is-beside { display: block; flex-basis: 100%; margin: 2px 0 4px; font-size: 12px; line-height: 1.45; color: var(--color-text-secondary); overflow-wrap: anywhere; }

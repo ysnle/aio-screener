@@ -9,11 +9,14 @@ import { directionOf } from '../../domain/shared/number.js';
 import { REBOUND_TRACK_WORDS as W } from '../../domain/market/story/rebound-track.js';
 import { waitingRows } from '../../domain/shared/verdict.js';
 import { kindFold, rawTable } from './indicator-face.js';
+import { stageTones } from './regime-tones.js';
 
 let stagesModule = null;
 // The ladder of the rebound's stages (domain/market/regime/rally-stages.js), a lazy chunk: one bar of all six stages under
 // the head ("반등 단계 k/6: 단계명"), each stage's value and the two exit/return rules into the block's raw fold.
-function paintStages(doc, slot, rawRows, history, asOf, onFill) {
+// `failed`: the tracked rebound closed under its low (the track's fail.met); with the ladder's own giveback (`eroded`) it turns
+// the stages met to the neutral tone and the stage that gave way to the warning tone, with its word (regime-tones.js).
+function paintStages(doc, slot, rawRows, history, asOf, onFill, failed = false) {
   (stagesModule ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, rallyStageName }) => {
     const ladder = rallyStages(history, { through: asOf });
     if (!ladder) { slot.hidden = true; return; }
@@ -21,10 +24,13 @@ function paintStages(doc, slot, rawRows, history, asOf, onFill) {
     const head = el(doc, 'p', ladder.at ? say('반등 단계 {k}/{n}: {name}', { k: String(at + 1), n: String(ladder.stages.length), name: rallyStageName(ladder) }).text : '반등 단계 없음', 'rebound-track__stage-head');
     const bar = el(doc, 'ol', null, 'rebound-track__stages');
     bar.setAttribute('aria-label', head.textContent);
+    const tones = stageTones(ladder, { failed });
     ladder.stages.forEach((row, index) => {
       const item = el(doc, 'li', row.name, 'rebound-track__stage');
       item.dataset.stage = row.id;
       item.dataset.met = String(row.known && row.met);
+      item.dataset.tone = tones[index].tone;
+      if (tones[index].word) item.append(doc.createTextNode(' '), el(doc, 'span', tones[index].word, 'rebound-track__stage-word'));
       if (index === at) item.setAttribute('aria-current', 'step');
       bar.append(item);
     });
@@ -139,6 +145,6 @@ export function reboundTrackBlock(doc, track, { history = null, asOf = null, onF
   if (dated) dated.append(...track.ladder.rows.map((row) => el(doc, 'li', row.said.text)));
   const fold = kindFold(doc, 'raw-table', '세션별 등락과 반등 단계 관측값', [sessionTable(doc, track), stageRows, ...extra, ...(dated ? [dated] : []), ...raw]);
   box.append(head, stages, ...lead, ...[fail, linesTable(doc, track.ladder)].filter(Boolean), fold);
-  if (Array.isArray(history) && asOf) paintStages(doc, stages, stageRows, history, asOf, onFill);
+  if (Array.isArray(history) && asOf) paintStages(doc, stages, stageRows, history, asOf, onFill, !!track.fail?.met);
   return box;
 }

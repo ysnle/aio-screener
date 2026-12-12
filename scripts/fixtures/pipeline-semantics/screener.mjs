@@ -119,8 +119,9 @@ export const cases = [
     const { vwapAnchors, anchoredVwap } = await load('src/domain/technical/chart-drawings.js');
     const bars = Array.from({ length: 60 }, (_, i) => ({ time: `d${i}`, open: 100, high: i === 2 ? 120 : 110, low: i === 3 ? 80 : 90, close: 100, volume: 100 }));
     const anchors = vwapAnchors(bars);
-    assert(!anchors.some((anchor) => anchor.label === '52주 고점' || anchor.label === '6개월 저점'));
-    assert(anchors.some((anchor) => anchor.label === '최근 60거래일 고점'));
+    assert(!anchors.some((anchor) => /^(52주|6개월) /.test(anchor.label)));
+    // v61.02 (A-08): a printed high says which high it is (definitions.js extremeWord).
+    assert(anchors.some((anchor) => anchor.label === '최근 60거래일 장중 고점'));
     assert.deepEqual(anchoredVwap([{ high: 10, low: 10, close: 10, volume: 100 }, { high: 100, low: 100, close: 100, volume: null }], 0), [10, null]);
     assert.deepEqual(anchoredVwap([{ high: 10, low: 10, close: 10, volume: 100 }, { high: 100, low: 100, close: 100, volume: 0 }], 0), [10, 10], 'a reported zero volume still carries the value');
   } },

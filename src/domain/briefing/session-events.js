@@ -17,6 +17,7 @@ import { shortDate } from '../content/date-labels.js';
 import { withSubjectParticle, withTopicParticle, withObjectParticle } from '../content/korean-particle.js';
 import { signedText } from '../shared/number.js';
 import { isIsoDay } from '../shared/session-date.js';
+import { nextCheckFact } from './schedule.js';
 
 /** Which event leads a window: a rate decision moves every price, a monthly release the rate path, a report its group. */
 export const EVENT_WEIGHT = Object.freeze({ fomc: 3, release: 2, earnings: 1 });
@@ -294,16 +295,8 @@ export function eventMarksByDate(events = []) {
   return out;
 }
 
-const pastMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
-/**
- * The next scheduled check after the session: the ledger's next upcoming release or decision (market-day.json 'upcoming'),
- * an earnings report only when no release is listed. null when the ledger lists none.
- */
-export function nextCheck(day, asOf, nowMs = Date.now()) {
-  const ahead = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && fact.label && isIsoDay(fact.date) && fact.date > (asOf || '') && !(pastMs(fact.date) < nowMs))
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(b.materiality || 0) - Number(a.materiality || 0));
-  return ahead.find((fact) => fact.event !== 'earnings') || ahead[0] || null;
-}
+/** The next scheduled check after the session: the one '다음 확인' selector (schedule.js nextCheckFact). */
+export function nextCheck(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
 
 /** One brief's reading (뉴스 › 발표's card line): the FOMC rule or the report rule, null for other kinds or missing inputs. */
 export function briefReading(brief, context = {}) {

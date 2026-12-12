@@ -329,7 +329,9 @@ export function closeDatesText(root, usFallback = null) {
 
 // Only the evidence this answer actually read, plus the screen and the close it was asked on. Unused sources used to be
 // listed in grey on every answer, which read as "checked and empty".
-const BADGES = [['ticker', 'on', '종목 데이터'], ['fundamentals', 'on', '재무'], ['technical', 'cyan', '차트 지표'], ['screener', 'amber', '스크리너'], ['domain', 'on', '화면 데이터'], ['news', 'on', '뉴스'], ['flow', 'amber', '섹터·테마 흐름'], ['macro', 'on', '매크로 지표'], ['record', 'cyan', '과거 기록'], ['reference', 'on', '리서치 자료'], ['portfolio', 'on', '보유 내역'], ['web', 'purple', '웹검색'], ['aiWeb', 'purple', 'AI 웹검색'], ['deep', 'cyan', '심층']];
+const BADGES = [['ticker', 'on', '종목 데이터'], ['fundamentals', 'on', '재무'], ['technical', 'cyan', '차트 지표'], ['screener', 'amber', '스크리너'], ['domain', 'on', '화면 데이터'], ['news', 'on', '뉴스'], ['flow', 'amber', '섹터·테마 흐름'], ['macro', 'on', '매크로 지표'], ['record', 'cyan', '과거 기록'], ['reference', 'on', '리서치 자료'], ['portfolio', 'on', '보유 내역'], ['searched', 'purple', '웹검색'], ['deep', 'cyan', '심층']];
+// `searched`: a search ran in this answer (native-search.js searchOutcome, the fact its status line says). The two flags
+// it replaced read an external research result the panel never sets and whether search was offered.
 export function sourceBadge(root, ctxId, flags = {}) {
   let close = null;
   try { close = root._aioChatCloseMarketBasis?.(); } catch (_) { close = null; }

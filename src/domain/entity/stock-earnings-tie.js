@@ -10,14 +10,17 @@ import { buildPricedInRead, PRICED_IN_MEANING } from '../fundamental/priced-in.j
 import { awaitingText, reportDueFor, whenText } from '../fundamental/earnings-schedule.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstShortDate } from '../content/kst-stamp.js';
+import { APP_READING } from '../content/value-bands.js';
 
-// By the existing judgement's two directions (price, revisions).
+// By the existing judgement's two directions (price, revisions). `reading`: the sentence says what the pair means (an
+// interpretation, labelled APP_READING on the face, review A-05); without it the sentence only restates the two directions.
 const MEANINGS = Object.freeze({
-  'down|up': '주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.',
-  'down|down': '주가와 이익 전망이 함께 내려가는 중입니다.',
-  'up|down': '주가는 올랐는데 전망은 내려가는 중이라, 값 부담이 커지는 쪽입니다.',
-  'up|up': '주가와 이익 전망이 함께 올라가는 중입니다.'
+  'down|up': { text: '주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.', reading: true },
+  'down|down': { text: '주가와 이익 전망이 함께 내려가는 중입니다.', reading: false },
+  'up|down': { text: '주가는 올랐는데 전망은 내려가는 중이라, 값 부담이 커지는 쪽입니다.', reading: true },
+  'up|up': { text: '주가와 이익 전망이 함께 올라가는 중입니다.', reading: false }
 });
+const readingOf = (text, reading) => say(reading ? `${APP_READING}: ${text}` : text);
 
 /**
  * The line, or null when there is no fresh consensus row or nothing left to say.
@@ -52,8 +55,10 @@ export function stockEarningsTie({ symbol, row, estimate, calendar = null, nowMs
   const { revDir, priceDir } = priceVersusRevisions(row, view);
   // A price state of priced-in.js (far below the high, estimates not cut, …) is the reading; the month's direction speaks
   // only when that read has nothing to say, so 개요 and 쟁점과 전망 never read one move two ways.
+  // Every priced-in state is a reading of the price against the estimates, so it always carries the label.
   const priced = PRICED_IN_MEANING[buildPricedInRead(row, estimate, { now: nowMs })?.state] || null;
-  const meaning = priced ? say(priced) : view.revisionsKnown && MEANINGS[`${priceDir}|${revDir}`] ? say(MEANINGS[`${priceDir}|${revDir}`]) : NOTHING;
+  const pair = view.revisionsKnown ? MEANINGS[`${priceDir}|${revDir}`] : null;
+  const meaning = priced ? readingOf(priced, true) : pair ? readingOf(pair.text, pair.reading) : NOTHING;
   const said = sayJoin([outlook.text ? say('이익 전망: {o}.', { o: outlook }) : NOTHING, meaning, date], ' ');
   // `parts`: the same pieces apart, for a face that sets the counts as figures and the date as its own line (종목 개요).
   return said.text ? { ...said, parts: { revisions, growth, meaning, date } } : null;

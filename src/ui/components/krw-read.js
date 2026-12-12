@@ -10,6 +10,7 @@ import { krInvestorFlowView, requestKrInvestorFlows } from '../../data/kr-invest
 import { KR_INVESTOR_FLOWS } from '../../data/artifact-registry.js';
 import { onRouteInputs } from '../route-inputs.js';
 import { foreignFlowRead } from '../../domain/market/korea/foreign-flow-read.js';
+import { WATCH_NAME } from '../../domain/content/display-names.js';
 
 const signed = (value) => signedText(value, 1, '%');
 // 환율 view headline (DESIGN §4, each tab its own sentence): which share drove the won, in words — the figures are the bars.
@@ -76,7 +77,7 @@ export function renderKrwRead({ documentRef: doc, root }) {
       watch.id = 'rates-fx-watch';
       headline.after?.(watch);
     }
-    watch.textContent = model.available && WATCH_LINE[driverKey(model)] ? `다음 확인: ${WATCH_LINE[driverKey(model)]}` : '';
+    watch.textContent = model.available && WATCH_LINE[driverKey(model)] ? `${WATCH_NAME}: ${WATCH_LINE[driverKey(model)]}` : '';
     watch.hidden = !watch.textContent;
   }
   if (!model.available) { block?.remove(); return null; }

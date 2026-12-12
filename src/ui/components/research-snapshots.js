@@ -36,7 +36,7 @@ export function ensureResearchSnapshots({ documentRef: doc, root, host, kind, co
       label.textContent = kind === 'briefing' ? `${content.sessionDate} 미국 종가, 저장 ${row.savedAt.slice(0, 10)} UTC` : `${content.symbol}, 저장 ${row.savedAt.replace('T', ' ').slice(0, 16)} UTC`;
       const body = doc.createElement('div'); body.style.whiteSpace = 'pre-wrap';
       body.textContent = kind === 'briefing'
-        ? [content.headline, content.interpretation ? `해석, ${content.interpretation}` : '', ...content.facts.map((fact) => `${fact.label}, ${fact.value}, 관찰 ${fact.observedAt || '미제공'}, ${fact.source || '원 공급자 미제공'}, ${fact.basis || '기준 미제공'}`), ...content.checks.map((check) => `다음 확인, ${check}`), `수집본 발행 ${row.publishedAt || '미제공'}, ${content.source || '출처 미제공'}, ${content.version || ''}`, content.note].filter(Boolean).join('\n')
+        ? [content.headline, content.interpretation ? `해석, ${content.interpretation}` : '', ...content.facts.map((fact) => `${fact.label}, ${fact.value}, 관찰 ${fact.observedAt || '미제공'}, ${fact.source || '원 공급자 미제공'}, ${fact.basis || '기준 미제공'}`), ...content.checks.map((check) => `다음에 볼 것, ${check}`), `수집본 발행 ${row.publishedAt || '미제공'}, ${content.source || '출처 미제공'}, ${content.version || ''}`, content.note].filter(Boolean).join('\n')
         : [content.name, content.note, `가격 ${content.quote.value ?? '미제공'} ${content.quote.currency || '통화 미제공'}`, `관찰 ${content.quote.observedAt || '미제공'}, ${content.quote.source || '출처 미제공'}, ${basisLabel(content.quote.basis)}`].filter(Boolean).join('\n');
       const remove = doc.createElement('button'); remove.type = 'button'; remove.textContent = '이 저장본 삭제';
       let confirmed = false;

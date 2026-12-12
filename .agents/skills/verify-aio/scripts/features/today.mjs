@@ -29,6 +29,21 @@ export default {
     }],
     ['탭 브리핑', (p) => tabTo(p, '브리핑', 'page-briefing')],
     ['브리핑 날짜줄', (p) => expectText(p, '#briefing-date-line')],
+    ['마감 수치와 주요 사건이 긴 해설보다 먼저', async (p) => {
+      await p.waitForSelector('#briefing-hero .br-hero__chip-value');
+      const layout = await p.evaluate(() => {
+        const y = id => {
+          const node = document.getElementById(id);
+          return node?.getClientRects().length ? node.getBoundingClientRect().top : null;
+        };
+        return { close: y('briefing-hero'), moves: y('briefing-day'), analysis: y('briefing-ai-analysis'),
+          viewport: innerHeight, copy: document.getElementById('briefing-ai-analysis')?.textContent || '' };
+      });
+      const { copy, ...positions } = layout;
+      if (layout.close == null || layout.close >= layout.viewport || (layout.analysis != null &&
+          (layout.close > layout.analysis || layout.moves > layout.analysis)) || copy.includes('**')) throw new Error(JSON.stringify(positions));
+      return positions;
+    }],
     ['탭 뉴스', (p) => tabTo(p, '뉴스', 'page-market-news')],
     ['수집 창 (KST)', (p) => expectText(p, '#news-window-label', { pattern: /KST|직전 수집본/ })],
     // v60.35: the collection counts sit in the closed 데이터 출처 fold; the face leads with 중요 뉴스.

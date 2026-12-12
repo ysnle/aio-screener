@@ -405,11 +405,11 @@ export function rotationQuadrantHead(root, groups, total) {
   const ahead = names('Leading'), catching = names('Improving');
   if ((!ahead.length && !catching.length) || !total) return '';
   const fading = names('Weakening').slice(0, 2);
-  if (!ahead.length) return `지수보다 앞선 섹터는 없습니다. 따라잡는 쪽은 ${catching.slice(0, 3).join('·')}이고, 그 섹터가 지수를 앞서는지가 다음 확인할 것입니다.`;
+  if (!ahead.length) return `지수보다 앞선 섹터는 없습니다. 따라잡는 쪽은 ${catching.slice(0, 3).join('·')}이고, 그 섹터가 지수를 앞서는지가 다음에 볼 것입니다.`;
   // The leading sectors are the head (HEAD_MAX_CHARS); the fading ones open the sentence after it.
   const first = `지수보다 앞선 섹터는 ${ahead.slice(0, 3).join('·')}입니다.${fading.length ? ` 힘이 빠지는 쪽은 ${fading.join('·')}입니다.` : ''}`;
   // Why (who leads the rise) and what next (whether the catching-up sectors join), without another figure.
-  const next = catching.length ? ` 따라잡는 ${withSubjectParticle(catching.slice(0, 2).join('·'))} 앞선 쪽에 합류하는지가 다음 확인할 것입니다.` : ' 앞선 섹터가 늘어나는지가 다음 확인할 것입니다.';
+  const next = catching.length ? ` 따라잡는 ${withSubjectParticle(catching.slice(0, 2).join('·'))} 앞선 쪽에 합류하는지가 다음에 볼 것입니다.` : ' 앞선 섹터가 늘어나는지가 다음에 볼 것입니다.';
   const second = ahead.length * 3 <= total
     ? `앞선 섹터가 ${total}개 중 ${ahead.length}개뿐이라 오름세를 일부 업종이 주도하는 쪽입니다.`
     : `${total}개 중 ${ahead.length}개가 앞서 오름세가 여러 업종에 퍼져 있습니다.`;

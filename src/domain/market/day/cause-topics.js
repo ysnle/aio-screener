@@ -131,3 +131,18 @@ export const causeOf = (day, fact) => {
   if (stamped && !topicRow(stamped.topic)?.[6] && !topicAgainst(stamped.topic, fact?.change)) return stamped;
   return causeRecord(fact, day?.facts, day?.links);
 };
+
+const INDEX_CAUSE_ASSETS = Object.freeze(['spx', 'ndx']);
+/**
+ * The session's index cause, the one every screen quotes (오늘, 브리핑, 종목, 한국, 뉴스): the S&P 500's ledger cause, else
+ * the Nasdaq 100's — { word, topic, change, asset } or null when the ledger names none.
+ */
+export function sessionIndexCause(day, asOf = day?.sessions?.us) {
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  for (const asset of INDEX_CAUSE_ASSETS) {
+    const fact = facts.find((row) => row?.kind === 'price' && row.asset === asset && row.date === asOf && Number.isFinite(row.change));
+    const cause = fact ? causeOf(day, fact) : null;
+    if (cause?.word) return { word: cause.word, topic: cause.topic || null, change: fact.change, asset };
+  }
+  return null;
+}

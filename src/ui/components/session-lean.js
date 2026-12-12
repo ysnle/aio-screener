@@ -2,7 +2,7 @@
 // (domain/market/session/session-bridge.js) and the probabilistic lean (domain/market/regime/market-lean.js). Neither changes the
 // verdict; both say what they are built from.
 import { el } from './dom.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, changeText } from '../../domain/shared/number.js';
 import { kindFold, setFoldBody } from './indicator-face.js';
 import { buildSessionBridge, renderSessionBridgeContext } from '../../domain/market/session/session-bridge.js';
 import { buildMarketLean, renderMarketLeanContext } from '../../domain/market/regime/market-lean.js';
@@ -109,13 +109,27 @@ const obsNote = (row, now) => { const at = kstStamp(row?.observedAt); return !at
  * (otherwise they repeat that session's move and the cell is left out); the won's observed-now change on the 08:00 cut while
  * its quote is now, else its dated close with the close-to-close change from history (`history`: history.json rows).
  */
-export function bridgeCells(model, { history = [], nowMs = Date.now() } = {}) {
-  const r = model?.readings || {};
+// The page's live won quote (price-store `_liveData['KRW=X']`: price, pct on the same 08:00 cut, observedAt or ts) as a
+// reading, so the bridge cell and the 원/달러 card above it print one quote (-0.32% here beside -0.33% there).
+function liveWon(quote) {
+  const price = Number(quote?.price);
+  const ts = Number(quote?.ts);
+  const ms = Date.parse(quote?.observedAt || '') || (ts > 0 ? (ts < 1e12 ? ts * 1000 : ts) : NaN);
+  if (!(price > 0) || !Number.isFinite(ms)) return null;
+  const pct = quote?.pct == null || quote.pct === '' ? null : Number(quote.pct);
+  return { id: 'KRW=X', value: price, change: Number.isFinite(pct) ? pct : null, observedAt: new Date(ms).toISOString() };
+}
+
+export function bridgeCells(model, { history = [], nowMs = Date.now(), liveKrw = null } = {}) {
+  const base = model?.readings || {};
+  // The newer of the snapshot's won and the page's live quote, one reading for the cell.
+  const quoted = liveWon(liveKrw);
+  const r = quoted && !(Date.parse(base.usdkrw?.observedAt || '') >= Date.parse(quoted.observedAt)) ? { ...base, usdkrw: quoted } : base;
   const cells = [];
   const fut = r.nq?.change != null ? r.nq : r.es?.change != null ? r.es : null;
-  if (fut && quoteIsNow(fut.observedAt, { nowMs, afterUsClose: true })) cells.push({ id: 'futures', label: fut === r.nq ? '나스닥 100 선물' : 'S&P 500 선물', value: signedText(fut.change, 2, '%'),
-    note: `${fut === r.nq && r.es?.change != null ? `S&P 500 선물 ${signedText(r.es.change, 2, '%')} · ` : ''}${obsNote(fut, true)}`, stale: !!model.futuresStale });
-  if (r.wti?.change != null) { const now = quoteIsNow(r.wti.observedAt, { nowMs }); cells.push({ id: 'oil', label: 'WTI 유가', value: signedText(r.wti.change, 1, '%'), note: `직전 정산 대비 · ${obsNote(r.wti, now)}` }); }
+  if (fut && quoteIsNow(fut.observedAt, { nowMs, afterUsClose: true })) cells.push({ id: 'futures', label: fut === r.nq ? '나스닥 100 선물' : 'S&P 500 선물', value: changeText(fut.change),
+    note: `${fut === r.nq && r.es?.change != null ? `S&P 500 선물 ${changeText(r.es.change)} · ` : ''}${obsNote(fut, true)}`, stale: !!model.futuresStale });
+  if (r.wti?.change != null) { const now = quoteIsNow(r.wti.observedAt, { nowMs }); cells.push({ id: 'oil', label: 'WTI 유가', value: changeText(r.wti.change), note: `직전 정산 대비 · ${obsNote(r.wti, now)}` }); }
   const won = (value) => `${Number(value).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`;
   if (Number(r.usdkrw?.value) > 0 && quoteIsNow(r.usdkrw.observedAt, { nowMs })) {
     cells.push({ id: 'krw', label: '원/달러 지금', value: won(r.usdkrw.value),
@@ -146,7 +160,7 @@ export function paintSessionBridge(doc, root, store, anchor, rerender = null, { 
   // lede's (korea-session-read.js), so this face carries only the futures relation (model.next) when there is one.
   const sentence = model.next || '';
   const nodes = sentence ? [el(doc, 'p', sentence, 'session-bridge__head')] : [];
-  const cells = bridgeCells(model, { history: root?._aioHistory || [], nowMs: Date.now() });
+  const cells = bridgeCells(model, { history: root?._aioHistory || [], nowMs: Date.now(), liveKrw: root?._liveData?.['KRW=X'] || null });
   if (cells.length) {
     const row = el(doc, 'div', null, 'session-bridge__cells');
     for (const cell of cells) {

@@ -106,7 +106,7 @@ check('v60.59 an AI fact line is dated, names its basis and says it is outside t
   const text = block?.textContent || '';
   // v60.75: the kicker moved from the face to the block's name and hover (owner 2026-11-30, secondary labels cut).
   check('v60.59 the block says the rows are researched with their own dates', block?.getAttribute?.('aria-label') === RESEARCH_WORDS.kicker && !text.startsWith(RESEARCH_WORDS.kicker), text);
-  check('v60.86 a stale row shows value, change and a neutral dated label; 갱신 전 is the date\'s hover, not face text', /120bp · .*대비 \+20bp · \d+\/\d+ 기준 — 조달 부담/.test(text) && !text.includes(RESEARCH_WORDS.stale)
+  check('v60.86 a stale row shows value, change (v61.02: in %p) and a neutral dated label; 갱신 전 is the date\'s hover, not face text', /1\.20%p · .*대비 \+0\.20%p · \d+\/\d+ 기준 — 조달 부담/.test(text) && !/\dbp/.test(text) && !text.includes(RESEARCH_WORDS.stale)
     && /^갱신 전: /.test(block?.querySelector?.('.research-ref__date')?.title || ''), text);
   const fold = block?.querySelector?.('details');
   check('v60.59 sources sit in a 데이터 출처 fold, not on the face', fold?.dataset?.foldKind === 'sources' && /공개 자료/.test(fold.textContent) && !/공개 자료/.test(text.slice(0, text.indexOf('데이터 출처'))));

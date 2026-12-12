@@ -111,5 +111,5 @@ assert.equal(trendRegimes(longBars.slice(0, 150)).trend, null, 'v59.85 under 200
 // The read is short chips (owner 2026-11-07: no excess text).
 const layers = buildChartLayers(waveBars);
 const chips = layerFacts(layers, resolveLayers({ rsi: true, macd: true, divergence: true, fib: true, bands: true }), layers.bars, (v) => v.toFixed(2));
-assert.ok(chips.length >= 6 && chips.every((c) => c.text.length <= 18 && ['up', 'down', 'neutral'].includes(c.tone)), `v59.74 chips are short: ${chips.map((c) => c.text).join(' | ')}`);
+assert.ok(chips.length >= 6 && chips.every((c) => c.text.length <= 18 && ['favorable', 'burden', 'neutral', ...(c.id === 'rvol' ? ['up', 'down'] : [])].includes(c.tone)), `v59.74 chips are short; v61.02 a verdict chip carries a verdict tone, only the volume chip a price direction: ${chips.map((c) => `${c.text}:${c.tone}`).join(' | ')}`);
 console.log(`chart-layers fixture: ok (${chips.length} chips)`);

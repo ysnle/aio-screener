@@ -560,13 +560,11 @@ const third=root._aioBeginChatRequest('home','retry'); third.retryTimer=setTimeo
 root._aioCancelChatRequest('home','clear'); await new Promise(resolve=>setTimeout(resolve,20)); assert(!retried);
 const unifiedRun=root._aioBeginChatRequest('home','unified',{entrypoint:'unified-chat',routeId:'fundamental',buttonId:'ai-panel-btn',loadingId:'ai-panel-loading',streamingId:'ai-panel-streaming'});
 assert.equal(unifiedRun.entrypoint,'unified-chat', 'v60.02 tool loop'); assert(states.home.streaming && states.home._activeRequest===unifiedRun);
-documentListeners['aio:pageShown']({detail:'technical'});
-assert(unifiedRun.controller.signal.aborted && !root._aioIsCurrentChatRequest('home', unifiedRun));
-root._aiCtxMap={'trend':'themes','themes':'themes'}; // a legacy route alias (kr-themes retired v57.54)
-const aliasRun=root._aioBeginChatRequest('themes','alias',{entrypoint:'unified-chat',routeId:'themes',buttonId:'ai-panel-btn',loadingId:'ai-panel-loading',streamingId:'ai-panel-streaming'});
-documentListeners['aio:pageShown']({detail:'trend'});
-assert(!aliasRun.controller.signal.aborted && root._aioIsCurrentChatRequest('themes', aliasRun));
-root._aioCancelChatRequest('themes','route-test');
+// v61.02 (review B-01): a screen change is not a cancellation boundary — the lifecycle registers no pageShown listener and
+// the unified answer keeps running (it used to be aborted on every screen change, with no notice).
+assert.equal(documentListeners['aio:pageShown'], undefined, 'v61.02 the chat request lifecycle does not cancel on a screen change');
+assert(!unifiedRun.controller.signal.aborted && root._aioIsCurrentChatRequest('home', unifiedRun), 'v61.02 the unified answer is still current after a screen change');
+root._aioCancelChatRequest('home','route-test');
 {
   // Stop removes the panel's real "분석 중" bubble (an .ai-msg carrying the loading id) and the streaming caret.
   const fakeEl = (classes) => ({ classes, removed: false, remove() { this.removed = true; },
@@ -642,7 +640,7 @@ assert(chatShell.includes("typeof _uniPreparedResearch !== 'object'"));
 const unifiedChat=chatShell.slice(chatShell.indexOf('async function chatSendUnified('),chatShell.indexOf('function aiChipClick('));
 assert(unifiedChat.includes('window._aioBeginChatRequest') && unifiedChat.includes("entrypoint: 'unified-chat'"));
 assert(unifiedChat.includes('_uniSignal') && unifiedChat.includes('if (!_isCurrentUnifiedRun()) return;'));
-assert(unifiedChat.includes('signal: _uniSignal') && chatShell.includes("_aioCancelChatRequest(_aiCurrentCtx, 'context-changed')"));
+assert(unifiedChat.includes('signal: _uniSignal') && !chatShell.includes("'context-changed'"), 'v61.02 a panel context change never cancels the running answer');
 assert(unifiedChat.includes('_uniRun.quotaPending = true') && source.includes("closeConfirmModal('chat-cancelled')"));
 // The trailing `options` (named actions, one optional second action) keeps the onCancel slot the quota prompt relies on.
 assert(shellWorkspace.includes('function showConfirmModal(title, msg, onConfirm, icon, onCancel, options)'));

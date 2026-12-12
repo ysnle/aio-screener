@@ -5,7 +5,9 @@ import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, fieldValueForPurpose } from '../../../data/contracts/screener.js';
 import { FACTOR_LABELS, POPULATION_EXCLUSION_TEXT, rankReasonWord, capFilterValue, numberText, visibleRank, rankGrade, vcpStageLabel, factorSessionLag, describeRankingHold, followThroughSummary, sessionHoldLine, filingBasisLabel } from '../../../domain/screener/row-presentation.js';
 import { overallRankedCount } from '../../../domain/screener/overall-rank.js';
-import { topPickGate } from '../../../domain/screener/top-pick-gate.js';
+import { screenerRowRecord, cautionText } from '../../../domain/screener/row-record.js';
+import { withDirectionParticle } from '../../../domain/content/korean-particle.js';
+import { FITTED_PRESETS, columnSetKey, fitColumns } from './column-fit.js';
 import { MARKET_LABELS, screenerMarket, marketPopulation, formatScreenerPrice } from '../../../domain/instruments/listing-market.js';
 import { marketRankingMetadata } from '../../../domain/screener/factor-ranks.js';
 import { EXTENSION_BANDS } from '../../../domain/technical/bands.js';
@@ -69,13 +71,15 @@ function createRankNode(documentRef, row, hold = null) {
     fill.style.width = `${Math.max(0, Math.min(100, rank))}%`;
     bar.appendChild(fill);
     wrap.append(value, bar);
-    // A row under its 200-day line or in a five-session break names its contrary checks beside the percentile.
-    const gate = topPickGate(row);
-    if (gate.held && gate.contraryCount > 0) {
+    // A row under its 200-day line or in a five-session break names its contrary checks beside the percentile — the
+    // count of the row record the inspector reads too (row-record.js), so the two never print different counts.
+    const record = screenerRowRecord(row);
+    const caution = cautionText(record);
+    if (caution) {
       const contrary = documentRef.createElement('span');
       contrary.className = 'scr-rank-contrary';
-      contrary.textContent = `주의 신호 ${gate.contraryCount}개`;
-      contrary.title = `${gate.hits.join(', ')} — 순위는 그대로이고, 종목 화면의 백분위 상위 목록에는 넣지 않습니다.`;
+      contrary.textContent = caution;
+      contrary.title = `${record.caution.hits.join(', ')} — 순위는 그대로이고, 종목 화면의 백분위 상위 목록에는 넣지 않습니다.`;
       wrap.append(contrary);
     }
   }
@@ -117,10 +121,11 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     wrap.title = `52주 저점 대비 ${returnText(row.pctFrom52wLow)}, 장중 고점 대비 ${returnText(row.pctFrom52wHigh)} — 저점과 고점 사이 ${Math.round(position * 100)}% 지점`;
     wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label', `52주 범위의 ${Math.round(position * 100)}% 지점`);
-    const dot = documentRef.createElement('span');
-    dot.className = 'scr-range52-dot';
-    dot.style.left = `${(position * 100).toFixed(1)}%`;
-    wrap.append(dot);
+    // A thin tick on the track, not a round handle: the picture reads as a position, not as a slider to drag.
+    const mark = documentRef.createElement('span');
+    mark.className = 'scr-range52-mark';
+    mark.style.left = `${(position * 100).toFixed(1)}%`;
+    wrap.append(mark);
     return wrap;
   }
   if (key === 'grade') return rankGrade(visibleRank(row)) || '—';
@@ -132,6 +137,8 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
     const name = documentRef.createElement('div');
     name.textContent = row.name || '이름 미수신';
     name.className = 'scr-sym-name';
+    // The ticker leads; the name sits under it and may take two lines (a cut 'Micron Technol…' keeps its whole name here).
+    if (row.name) name.title = row.name;
     identity.append(symbol, name);
     // The rank's reason in one word under the name: which factors carry it (ranked rows only).
     const reason = factorWeights && visibleRank(row) != null ? rankReasonWord(row, factorWeights) : null;
@@ -412,7 +419,7 @@ function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatch
   tr.dataset.aioScreenerTicker = symbol || '';
   tr.dataset.aioScreenerWhy = row.screenStatus || 'unavailable';
   tr.setAttribute('aria-selected', selectedSymbols?.has(symbol) ? 'true' : 'false');
-  tr.setAttribute('aria-label', `${symbol || '종목'} ${row.screenStatus === 'passed' ? '선정' : row.screenStatus === 'rejected' ? '탈락' : '데이터 부족'} 행. Enter로 Why 보기`);
+  tr.setAttribute('aria-label', `${symbol || '종목'} ${row.screenStatus === 'passed' ? '선정' : row.screenStatus === 'rejected' ? '탈락' : '데이터 부족'} 행, Enter로 순위 근거 보기`);
   tr.addEventListener('click', (event) => {
     if (event.target.closest('button, input, a, select')) return;
     onExplain?.(row);
@@ -522,14 +529,16 @@ function renderTableHeader(documentRef, table, visibleColumns, sortState) {
       const sortKeyName = column.sortAs || column.key;
       button.dataset.scrSort = sortKeyName;
       button.className = 'scr-sort-btn';
-      button.textContent = column.headerLabel || column.label;
-      button.dataset.sortLabel = column.label;
+      // The order column says which order it numbers: under the market-cap sort it is the cap order.
+      const capOrdered = column.key === 'capOrder' && sortState.column === 'mcap';
+      button.textContent = capOrdered ? '시총순' : column.headerLabel || column.label;
+      button.dataset.sortLabel = capOrdered ? '시총순' : column.label;
       const arrow = documentRef.createElement('span');
       arrow.className = 'scr-arrow';
       arrow.setAttribute('aria-hidden', 'true');
       button.appendChild(arrow);
       const active = sortState.column === sortKeyName;
-      button.setAttribute('aria-label', active ? `${column.label} 정렬 ${sortState.ascending ? '오름차순' : '내림차순'}` : `${column.label}로 정렬`);
+      button.setAttribute('aria-label', active ? `${button.dataset.sortLabel} 정렬 ${sortState.ascending ? '오름차순' : '내림차순'}` : `${withDirectionParticle(column.label)} 정렬`);
       if (hintId) button.setAttribute('aria-describedby', hintId);
       th.setAttribute('aria-sort', active ? (sortState.ascending ? 'ascending' : 'descending') : 'none');
       th.prepend(button);
@@ -671,18 +680,37 @@ function provisionalVolumeNote(metadata, market) {
 }
 // The conditions block ends on its answer: how many stocks pass the screen and the applied conditions in this market, and
 // how many the screen could not judge. The table's own scope (섹터, 찾기, 조건 통과만) is the status line's job.
+// The answer is the view's head sentence — the first line of the conditions block, on its own line at every
+// width — and the screen's method sits in the 순위 계산 기준 fold (workbench.js). The rows it could not judge are the
+// small line under it.
 function renderResultCount(documentRef, { status, conditionPassed, unavailable, sourcesPending, rankHeld, filtered }) {
   const count = documentRef.getElementById('screener-result-count');
   const unit = documentRef.getElementById('scr-result-unit');
   if (!count || !unit) return;
+  const line = count.parentElement;
+  const block = documentRef.getElementById('scr-conditions');
+  if (line && block && block.firstElementChild !== line) block.prepend(line);
+  if (line && line.dataset.headline == null) line.dataset.headline = '';
   const [value, words] = sourcesPending ? ['조건 자료 불러오는 중', '']
     : status === 'unavailable' ? ['—', '종목']
       // With no rank in this market nothing can pass a ranked screen; the list shows unranked and the status line says why.
-      : rankHeld ? [String(filtered), '종목']
-        : [String(conditionPassed), `종목 통과${unavailable ? `, 자료 부족 ${unavailable}` : ''}`];
+      : rankHeld ? [String(filtered), '종목을 순위 없이 보여 줍니다.']
+        : [String(conditionPassed), '종목이 조건을 통과했습니다.'];
   if (count.textContent !== value) count.textContent = value;
   if (unit.textContent !== words) unit.textContent = words;
-  count.parentElement?.setAttribute('aria-busy', sourcesPending ? 'true' : 'false');
+  line?.setAttribute('aria-busy', sourcesPending ? 'true' : 'false');
+  let held = documentRef.getElementById('scr-result-held');
+  const heldText = !sourcesPending && status !== 'unavailable' && !rankHeld && unavailable ? `자료 부족 ${unavailable}종목은 판정 보류` : '';
+  if (!held && heldText && line) {
+    held = documentRef.createElement('p');
+    held.id = 'scr-result-held';
+    held.className = 'scr-result-held sx-meta';
+    line.after(held);
+  }
+  if (held) {
+    if (held.textContent !== heldText) held.textContent = heldText;
+    held.hidden = !heldText;
+  }
 }
 function renderTableStatus(documentRef, { status, scopeRows, filtered, conditionPassed, definition, sortState, passedOnly, rankHeld = null, readLiveData, onExplain }) {
   const host = documentRef.getElementById('scr-table-status');
@@ -827,7 +855,14 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   // 밸류·퀄리티 stay switched off until fundamentals cover enough of the universe, so the columns were
   // '—' on every row. A factor column with no score in any row is left out instead of shown empty.
   const scored = (key) => rows.some((row) => finite(row?.factorScores?.[key]) != null);
-  const visibleColumns = getVisibleColumns(columnPreset, customColumns).filter((column) => !['value', 'quality'].includes(column.key) || scored(column.key));
+  const viewColumns = getVisibleColumns(columnPreset, customColumns).filter((column) => !['value', 'quality'].includes(column.key) || scored(column.key));
+  // The default view fits the width the table has (inspector, AI panel, phone): its lowest-priority columns drop first,
+  // so 종목 · 백분위 · 가격 · 1개월 stay (column-fit.js). Other views scroll sideways. The page re-renders when a resize
+  // changes the fitted set (page.js watches the scroll host).
+  const tableHost = documentRef.getElementById('screener-results-table')?.closest?.('.aio-table-scroll');
+  const fitted = FITTED_PRESETS.has(columnPreset);
+  const visibleColumns = fitted ? fitColumns(viewColumns, Number(tableHost?.clientWidth) || 0) : viewColumns;
+  screenerRuntime.columnFit = { fitted, columns: viewColumns, key: columnSetKey(visibleColumns) };
   screenerRuntime.consensusRoot = root;
   const custom = parseConditionValue(selectedValue(documentRef, 'scr-custom-conditions'));
   const scopeRows = scopedRows(rows, listingMarket);

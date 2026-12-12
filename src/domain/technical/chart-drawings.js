@@ -4,7 +4,7 @@
 // shoulders, wedges) and Fibonacci ratios stay out: they depend on the reader and carry no tested rule. Pure functions on
 // completed daily bars — no DOM, no network; nothing here is an entry, stop or target.
 import { swingPoints } from './price-levels.js';
-import { adrPctOf } from './definitions.js';
+import { adrPctOf, extremeWord } from './definitions.js';
 import { RULES } from '../rules/thresholds.js';
 import { finiteNumber as finite } from '../shared/number.js';
 
@@ -90,9 +90,9 @@ export function vwapAnchors(bars) {
   // said "최근 60거래일". A year needs RULES fullYearSessions bars, six months 126.
   const span = last + 1;
   const high = pick(last - 251, (a, b) => a.high > b.high);
-  if (high >= 0 && high < last - 1) out.push({ id: 'high52', label: span >= RULES.technical.fullYearSessions ? '52주 고점' : `최근 ${Math.min(span, 252)}거래일 고점`, short: '고점', index: high });
+  if (high >= 0 && high < last - 1) out.push({ id: 'high52', label: extremeWord({ basis: 'intraday', span: span >= RULES.technical.fullYearSessions ? '52주' : `최근 ${Math.min(span, 252)}거래일` }), short: '고점', index: high });
   const low = pick(last - 125, (a, b) => a.low < b.low);
-  if (low >= 0 && low < last - 1) out.push({ id: 'low6m', label: span >= 126 ? '6개월 저점' : `최근 ${span}거래일 저점`, short: '저점', index: low });
+  if (low >= 0 && low < last - 1) out.push({ id: 'low6m', label: extremeWord({ side: 'low', basis: 'intraday', span: span >= 126 ? '6개월' : `최근 ${span}거래일` }), short: '저점', index: low });
   let gap = -1, gapPct = 0;
   for (let k = Math.max(1, last - 62); k <= last; k++) {
     const pct = list[k - 1].close > 0 ? Math.abs(list[k].open / list[k - 1].close - 1) * 100 : 0;

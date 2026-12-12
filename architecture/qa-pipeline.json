@@ -218,6 +218,16 @@
           "script": "scripts/ci-control-char-check.mjs"
         },
         {
+          "id": "generated-content",
+          "inputClass": "code",
+          "script": "scripts/ci-generated-content-check.mjs",
+          "inputs": [
+            "src/ui/styles/**",
+            "index.html",
+            "scripts/ci-generated-content-check.mjs"
+          ]
+        },
+        {
           "id": "release-source",
           "inputClass": "code",
           "script": "scripts/ci-release-source-check.mjs",

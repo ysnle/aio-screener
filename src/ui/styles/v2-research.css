@@ -15,6 +15,10 @@
 }
 
 /* ═══ 1. Research shell (principles · atlas · masters) ═══════════════════ */
+/* v61.02 A-15: the shell is drawn into an empty section after the module loads. Empty, the section's margins collapsed
+   through it into the page's, so the page started 28–40px lower and jumped up when the shell arrived; it holds a screen
+   until then (the sources fold stays below the first screen instead of riding up and down). */
+:is(#page-principles, #page-masters, #page-atlas) > .aio-section:has(> :is([data-principles-content], [data-masters-content], [data-atlas-content]):empty) { min-height: 100vh; }
 .rl-shell { --rl-gap: 16px; }
 .rl-shell .rl-head {
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px; align-items: end;
@@ -152,7 +156,7 @@
   padding: 12px 14px; border: 0; border-radius: var(--radius-container); background: var(--rs-tile); font: inherit; text-align: left; cursor: pointer;
   
 }
-.rl-used-row::after { content: '›'; color: var(--color-text-secondary); font-size: 14px; }
+.rl-used-row::after { content: '›'; content: '›' / ''; color: var(--color-text-secondary); font-size: 14px; }
 @media (hover: hover) { .rl-used-row:hover { background: var(--rs-tile-strong); } }
 .rl-used-row:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 1px; }
 .rl-used-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -215,8 +219,8 @@
   margin: 0; padding: 12px 14px; border-radius: var(--radius-container); cursor: pointer;
 }
 #glossary-body .lu-gl-head::-webkit-details-marker { display: none; }
-#glossary-body .lu-gl-head::after { content: '⌄'; justify-self: end; color: var(--color-text-secondary); font-size: 14px; }
-#glossary-body .aio-glossary-item[open] > .lu-gl-head::after { content: '⌃'; }
+#glossary-body .lu-gl-head::after { content: '⌄'; content: '⌄' / ''; justify-self: end; color: var(--color-text-secondary); font-size: 14px; }
+#glossary-body .aio-glossary-item[open] > .lu-gl-head::after { content: '⌃'; content: '⌃' / ''; }
 #glossary-body .lu-gl-head:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: -2px; }
 #glossary-body .aio-glossary-term { font-family: var(--font-sans) !important; font-size: 14px !important; font-weight: 600; color: var(--color-text-primary) !important; }
 #glossary-body .lu-gl-tag {
@@ -236,7 +240,7 @@
   background: var(--color-background-card); box-shadow:none; font: inherit; font-size: 12px; font-weight: 600; color: var(--color-text-primary); cursor: pointer;
   
 }
-#glossary-body .lu-gl-route::after { content: '›'; color: var(--color-text-secondary); }
+#glossary-body .lu-gl-route::after { content: '›'; content: '›' / ''; color: var(--color-text-secondary); }
 @media (hover: hover) { #glossary-body .lu-gl-route:hover { filter: brightness(0.97); } }
 #glossary-body .lu-gl-basis { margin: 0; font-size: 12px; color: var(--color-text-secondary); }
 #glossary-body .lu-gl-scope { padding: 8px 14px; }
@@ -345,8 +349,8 @@
   
 }
 @media (hover: hover) { #page-guide .aio-guide-chapter > summary:hover { background: var(--rs-tile); } }
-#page-guide .aio-guide-chapter > summary:after { content: '⌄'; color: var(--color-text-secondary); }
-#page-guide .aio-guide-chapter[open] > summary:after { content: '⌃'; }
+#page-guide .aio-guide-chapter > summary:after { content: '⌄'; content: '⌄' / ''; color: var(--color-text-secondary); }
+#page-guide .aio-guide-chapter[open] > summary:after { content: '⌃'; content: '⌃' / ''; }
 #page-guide .aio-guide-chapter > .aio-section, #page-guide .aio-guide-chapter > div { padding: 0 18px; }
 
 /* ═══ 9. Korea (5n) — labelled '한국', secondary to US; price moves use the Korean convention ═══
@@ -372,9 +376,9 @@
 #regime-kr-participation > details { margin-top: 8px; border-radius: var(--radius-container); }
 #regime-kr-participation > details > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: var(--radius-container); font-size: 14px; font-weight: 600; list-style: none; }
 #regime-kr-participation > details > summary::-webkit-details-marker { display: none; }
-#regime-kr-participation > details > summary::after { content: '⌄'; margin-left: auto; color: var(--color-text-secondary); }
+#regime-kr-participation > details > summary::after { content: '⌄'; content: '⌄' / ''; margin-left: auto; color: var(--color-text-secondary); }
 #regime-kr-participation > details[open] { background: var(--rs-tile); }
-#regime-kr-participation > details[open] > summary::after { content: '⌃'; }
+#regime-kr-participation > details[open] > summary::after { content: '⌃'; content: '⌃' / ''; }
 #regime-kr-participation > details > p { margin: 0; padding: 0 14px 12px; font-size: 12px; color: var(--color-text-secondary); }
 /* v58.55 개편 v2 (5n) 투자자별 순매수 — diverging bars on a centre line, Korean colours (net buying red · net selling blue). */
 .kr-flows { margin: 18px 0 6px; font-size: 14px; line-height: 1.6; }
@@ -405,9 +409,9 @@
 .kr-flows-basis { margin-top: 8px; border-radius: var(--radius-container); }
 .kr-flows-basis > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: var(--radius-container); font-size: 14px; font-weight: 600; list-style: none; cursor: pointer; }
 .kr-flows-basis > summary::-webkit-details-marker { display: none; }
-.kr-flows-basis > summary::after { content: '⌄'; margin-left: auto; color: var(--color-text-secondary); }
+.kr-flows-basis > summary::after { content: '⌄'; content: '⌄' / ''; margin-left: auto; color: var(--color-text-secondary); }
 .kr-flows-basis[open] { background: var(--rs-tile); }
-.kr-flows-basis[open] > summary::after { content: '⌃'; }
+.kr-flows-basis[open] > summary::after { content: '⌃'; content: '⌃' / ''; }
 .kr-flows-basis > p { margin: 0; padding: 0 14px 12px; font-size: 12px; color: var(--color-text-secondary); }
 @media (max-width: 743px) {
   .kr-flows-grid { grid-template-columns: minmax(0, 1fr); }

@@ -124,7 +124,7 @@ function stanceOf({ direction, leadPath, lessons }) {
   else pursue.push('한 방향에 걸지 않기 — 나눠서, 다음 확인 조건을 붙여서 판단합니다.');
   if (leadPath && robust && !leadPath.favored.includes(robust)) pursue.push(`시나리오 ${direction.live.length}개 전체로는 '${choiceName(robust)}' 쪽 손해가 작음 — 선두와 다름`);
   if (leadPath?.firmer && !/없음/.test(leadPath.firmer)) pursue.push(`'${leadPath.short}'에서 강해지는 쪽(${leadPath.firmer})이 실제로 버티는지 테마·섹터에서 확인`);
-  if (leadPath?.triggers?.[0]) pursue.push(`다음 확인 신호를 미리 적어 두기: ${leadPath.triggers[0].when} — ${leadPath.triggers[0].text}`);
+  if (leadPath?.triggers?.[0]) pursue.push(`다음에 볼 신호를 미리 적어 두기: ${leadPath.triggers[0].when} — ${leadPath.triggers[0].text}`);
   const costly = direction.tally.filter((row) => row.costlyIn.length);
   // A rule-table cost is the decision frame's cost hypothesis (src/domain/scenarios/decision-frame.js), never a
   // past result. The screen line reads plain — `note` (the stance headings' title and the

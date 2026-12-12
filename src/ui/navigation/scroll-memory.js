@@ -29,6 +29,17 @@ export function installRouteScrollMemory({ root = globalThis, documentRef = root
   const onThemeClosed = () => { if (/^#themes(?:\?|$)/.test(String(root?.location?.hash || ''))) openTheme = null; };
   const markReturn = () => { returnIntentAt = Date.now(); };
   const onClick = (event) => { if (event.target?.closest?.(RETURN_CONTROLS)) markReturn(); };
+  // One entry rule. Only a history TRAVERSAL (back/forward) is a return; an address typed or edited to a
+  // new hash also fires popstate, and counting it as a return put 오늘 back at an old position while the tab bar, the
+  // menu and every other entry start a screen at the top. The Navigation API names the kind; without it, a traversal
+  // lands on an entry the router pushed (state.page), while a typed fragment lands on a fresh entry with null state.
+  let lastNavigationType = '';
+  const onNavigate = (event) => { lastNavigationType = String(event?.navigationType || ''); };
+  const onPopstate = (event) => {
+    const traversal = root?.navigation?.addEventListener ? lastNavigationType === 'traverse' : !!event?.state?.page;
+    lastNavigationType = '';
+    if (traversal) markReturn();
+  };
 
   const stopRestore = () => {
     if (!restoring) return;
@@ -89,7 +100,8 @@ export function installRouteScrollMemory({ root = globalThis, documentRef = root
   documentRef.addEventListener('aio:themeDetailShown', onThemeShown);
   documentRef.addEventListener('aio:themeDetailClosed', onThemeClosed);
   documentRef.addEventListener('click', onClick, true);
-  root.addEventListener?.('popstate', markReturn);
+  root.addEventListener?.('popstate', onPopstate);
+  root?.navigation?.addEventListener?.('navigate', onNavigate);
   return () => {
     stopRestore();
     node.removeEventListener('scroll', onScroll);
@@ -97,6 +109,7 @@ export function installRouteScrollMemory({ root = globalThis, documentRef = root
     documentRef.removeEventListener('aio:themeDetailShown', onThemeShown);
     documentRef.removeEventListener('aio:themeDetailClosed', onThemeClosed);
     documentRef.removeEventListener('click', onClick, true);
-    root.removeEventListener?.('popstate', markReturn);
+    root.removeEventListener?.('popstate', onPopstate);
+    root?.navigation?.removeEventListener?.('navigate', onNavigate);
   };
 }

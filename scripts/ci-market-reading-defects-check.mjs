@@ -82,7 +82,9 @@ function gapRows({ spxEnd, rspEnd, breadth }) {
   const korea = reading(at1123, 'korea-won');
   const text = korea?.text || '';
   check('v60.50 B7: the 11/23 KOSPI day is not paired with the won\'s 11/20 close', !/코스피 하루 -3\.3%, 원\/달러/.test(text), text);
-  check('v60.50 B7: the pair is 11/20 against 11/20 and the 11/23 KOSPI move stands alone', /^11\/20 코스피 하루 -5\.2%, 원\/달러 \+0\.9%/.test(text) && /11\/23 코스피는 하루 -3\.3%/.test(text) && korea?.pairAsOf === '2026-11-20' && korea?.asOf === '2026-11-23', `${korea?.pairAsOf}/${korea?.asOf} ${text}`); // v60.85: the heading dates the newest value (12/3 replay: '12/2 기준' over a 12/3 close)
+  // v61.02 (12/11 replay): the later KOSPI session is the block's one basis; without a won quote of that day it is not judged
+  // against the won, and the 11/20 pair's figures stay in the text unjudged.
+  check('v60.50 B7: the pair is 11/20 against 11/20 and the 11/23 KOSPI move stands alone', /^11\/23 코스피는 하루 -3\.3%였고, 원\/달러는 11\/20 종가까지만/.test(text) && /11\/20까지: 코스피 하루 -5\.2%, 원\/달러 \+0\.9%/.test(text) && korea?.pairAsOf === '2026-11-20' && korea?.asOf === '2026-11-23', `${korea?.pairAsOf}/${korea?.asOf} ${text}`); // v60.85: the heading dates the newest value (12/3 replay: '12/2 기준' over a 12/3 close)
 }
 
 // B9 — the Zweig figure is a 10-day exponential average and says so.

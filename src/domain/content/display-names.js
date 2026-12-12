@@ -42,6 +42,15 @@ export const FOLLOW_THROUGH_DAY_NAME = '확인 상승일';
 // Every AI-written block is "AI 읽기".
 export const AI_BLOCK_NAME = 'AI 읽기';
 
+// What comes next, three names that never stand for one another (A-07 / 12/11 replay: 오늘 said "다음 확인: 12/16 소매판매"
+// while 매크로 said "다음 확인은 12/23 PCE" and 금리와 환율 "다음 확인: 1/13 CPI"):
+//   NEXT_CHECK_NAME — the day's one next item after the session, chosen only by schedule.js nextCheckFact (오늘, 브리핑, 뉴스);
+//   CROSSROAD_NAME  — the next release that can change one screen's own condition (매크로's rate path, 금리's cut conditions);
+//   WATCH_NAME      — a screen's own thing to watch that is not a dated release (a pair's turn, a chapter's cadence).
+export const NEXT_CHECK_NAME = '다음 확인';
+export const CROSSROAD_NAME = '다음 갈림길';
+export const WATCH_NAME = '다음에 볼 것';
+
 // A report's metric as the producer labels it ("희석 EPS, 비GAAP") → the face name: plain words first, the basis in brackets.
 const METRIC_FACE = Object.freeze([
   [/^(?:희석\s?EPS,\s?(?:비\s?|non-?)GAAP|(?:비\s?|non-?)GAAP\s?(?:희석\s?)?EPS|조정\s?EPS|희석\s?EPS,\s?조정)$/i, '주당순이익(일회성 항목 제외)'],

@@ -4,7 +4,7 @@
 import { chartPeers, rebasedLine, periodReturns, alignedPeriodReturns, COMPARE_PERIODS, COMPARE_MAX, COMPARE_WINDOW } from '../../domain/technical/chart-compare.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeText } from '../../domain/shared/number.js';
 import { el } from './dom.js';
 import { controlSlot } from './stock-chart-controls.js';
 
@@ -88,7 +88,7 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
       if (color) nameCell.style.borderLeft = `3px solid ${color}`;
       tr.append(nameCell);
       const returns = !list ? {} : list === bars ? periodReturns(list) : alignedPeriodReturns(bars, list);
-      for (const [label] of COMPARE_PERIODS) { const td = el(doc, 'td', returns[label] == null ? '—' : signedText(returns[label], 1, '%')); td.style.fontVariantNumeric = 'tabular-nums'; tr.append(td); }
+      for (const [label] of COMPARE_PERIODS) { const td = el(doc, 'td', returns[label] == null ? '—' : changeText(returns[label])); td.style.fontVariantNumeric = 'tabular-nums'; tr.append(td); }
       body.append(tr);
     }
     tableEl.append(caption, thead, body);

@@ -9,10 +9,14 @@
   --br-accent: var(--color-text-warning);
   --br-rule: var(--color-border-muted);
 }
-#page-briefing .briefing-report { max-width: 720px; margin: 0 auto; padding: 4px 0 28px; }
+/* v61.02 C-11/C-12: one reading column (--page-reading-max) whose text — the title, the kicker and the prose — starts on the
+   page's text column (--page-text-x); the masthead is a .page-head, which pads itself by the same token, so it reads 0 inside
+   the report. A tinted box (br-standing) reaches back to the column's edge so its text stays on the same line as the prose. */
+#page-briefing .briefing-report { max-width: var(--page-reading-max); margin: 0 auto; padding: 4px var(--page-text-x) 28px; box-sizing: border-box; }
+#page-briefing .br-masthead { --page-text-x: 0px; }
 #page-briefing .briefing-report [hidden] { display: none; }
 /* What the shell appends after the report (the 데이터 출처 fold, saved research snapshots) keeps the same column. */
-#page-briefing > :not(.briefing-report, script) { max-width: 720px; margin-inline: auto; }
+#page-briefing > :not(.briefing-report, script) { max-width: var(--page-reading-max); margin-inline: auto; }
 
 /* Masthead: the title and the quiet kicker line (basis close · US session now · exchange notice). */
 #page-briefing .br-masthead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border-bottom: 0; padding: 0; margin: 0 0 28px; }
@@ -22,11 +26,21 @@
 /* Hero: the S&P 500's session move as the one large figure, its state word and the leaders beside it. */
 /* v60.85 (DESIGN 2026-12-02): the hero is the session's shape in one sentence over four small chips, not one large figure. */
 #page-briefing .br-hero { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; }
+/* v61.02 (first-paint shift, 12/11 session): the head, the chips and 발표와 결정 are written after the report is painted;
+   each host holds its measured height ([data-pending] in index.html) until briefing-report.js first decides it. */
+#page-briefing #briefing-read-headline[data-pending] { min-height: calc(73px * var(--held, 1)); }
+#page-briefing #briefing-hero[data-pending] { min-height: calc(59px * var(--held, 1)); }
+#page-briefing #briefing-events[data-pending] { min-height: calc(343px * var(--held, 1)); }
+@media (max-width: 743px) {
+  #page-briefing #briefing-read-headline[data-pending] { min-height: calc(52px * var(--held, 1)); }
+  #page-briefing #briefing-hero[data-pending] { min-height: calc(93px * var(--held, 1)); }
+  #page-briefing #briefing-events[data-pending] { min-height: calc(712px * var(--held, 1)); }
+}
 #page-briefing .br-hero__label { margin: 0; font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); }
-#page-briefing .br-hero__chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0 0; padding: 0; list-style: none; }
-#page-briefing .br-hero__chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.05); font-size: 12px; font-variant-numeric: tabular-nums; }
+#page-briefing .br-hero__chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin: 0; padding: 0; list-style: none; }
+#page-briefing .br-hero__chip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 6px; padding: 7px 8px; border-top: 1px solid var(--br-rule); font-size: 12px; font-variant-numeric: tabular-nums; }
 #page-briefing .br-hero__chip-label { color: var(--color-text-secondary); }
-#page-briefing .br-hero__chip-value { font-weight: 600; color: var(--color-text-primary); }
+#page-briefing .br-hero__chip-value { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
 #page-briefing .br-hero__chip-value.is-up { color: var(--color-data-up); }
 #page-briefing .br-hero__chip-value.is-down { color: var(--color-data-down); }
 /* The five-session figure sits inside 이번 주; the fine print is a raw-table fold. */
@@ -35,28 +49,27 @@
 #page-briefing .briefing-drivers-fold .br-fine { margin-top: 12px; }
 #page-briefing .br-investigation { margin-top: 14px; }
 
-/* 해설: the reading's lead lines, the rest in one fold; then the standing line that links to 시장 상태. */
+/* Headline and standing stay above the data. The full reading follows the events. */
 #page-briefing .br-prose { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
 #page-briefing .br-prose__ai { font-size: var(--fs-reading); line-height: 1.85; color: var(--color-text-primary); }
-/* The AI reading and the rule-built reading are never stacked: a shown AI paragraph takes the reading's place. The head
-   sentence stays above it, as every screen's rule head stands over its AI reading (DESIGN §6.1-1); hiding it left the
-   briefing with no head whenever the AI paragraph was in. */
-#page-briefing .br-prose:has(> .br-prose__ai:not([hidden])) > .br-prose__rule > :not(#briefing-read-headline) { display: none; }
+#page-briefing .br-analysis:has(> [hidden]) { display: none; }
+#page-briefing .br-analysis .br-prose__ai { max-width: 68ch; }
 #page-briefing .br-prose__text { margin: 0; }
 /* The head: the page's first block, no hairline above it; its sentence is the report's lead line. */
 #page-briefing .br-section.br-head { margin: 0 0 18px; padding: 0; border-top: 0; }
 #page-briefing .br-head .br-prose__text { font-family: var(--font-report-serif); font-size: 18px; line-height: 1.5; }
-#page-briefing .br-head .br-standing { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+#page-briefing .br-head .br-standing { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 0 16px; }
 #page-briefing .br-prose__reading { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-briefing .br-prose__reading:empty { display: none; }
 #page-briefing .ai-analysis-rest-fold { margin-top: 10px; }
 #page-briefing .ai-analysis-rest-fold > summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; }
 #page-briefing .ai-analysis-rest { margin: 4px 0 10px; }
-#page-briefing .br-standing { margin: 16px 0 0; padding: 10px 16px; border-radius: var(--radius-container); background: var(--color-background-emphasized); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+#page-briefing .br-standing { margin: 16px calc(-1 * var(--page-text-x)) 0; padding: 10px var(--page-text-x); border-radius: var(--radius-container); background: var(--color-background-emphasized); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 #page-briefing .br-standing__verdict { font-weight: 600; }
 
 /* Sections: a hairline, the serif title left and the tiny basis note right. */
 #page-briefing .br-section { margin: 24px 0 0; padding: 20px 0 0; border-top: 0.5px solid var(--br-rule); }
+/* A held block paints nothing (its rule shows with its content), so an earlier block that lands above it moves blank space. */
 #page-briefing .br-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
 #page-briefing .br-section__title { margin: 0; font-family: var(--font-report-serif); font-size: 18px; font-weight: 600; color: var(--color-text-primary); }
 #page-briefing .br-section__note { font-size: 12px; letter-spacing: 0.02em; color: var(--color-text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
@@ -93,6 +106,8 @@
 #page-briefing .br-moved__more { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--color-accent); cursor: pointer; }
 #page-briefing .br-moved__after { flex-basis: 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
+/* The report's headline is 뉴스's; the row links there (briefing-day.js companyCause). */
+#page-briefing .br-moved__news { appearance: none; background: none; border: 0; padding: calc(12px - 0.5em) 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); cursor: pointer; }
 #page-briefing .br-events__story a { padding-block: calc(12px - 0.5em); color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
 #page-briefing .br-day__more { margin-top: 12px; }
 /* v60.85 실적: one table — company, result, guidance, the price's answer. */
@@ -161,7 +176,7 @@
 /* 다음 확인 포인트: the checks, the next release as a fork, the days after this week, the previews and the folds. */
 #page-briefing .br-checks { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 #page-briefing .br-checks > li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.65; color: var(--color-text-primary); }
-#page-briefing .br-checks > li::before { content: '›'; position: absolute; left: 2px; top: 0; color: var(--color-text-secondary); }
+#page-briefing .br-checks > li::before { content: '›'; content: '›' / ''; position: absolute; left: 2px; top: 0; color: var(--color-text-secondary); }
 #page-briefing .br-checks > li.briefing-check-fork { padding-left: 0; margin-bottom: 4px; }
 #page-briefing .br-checks > li.briefing-check-fork::before { content: none; }
 #page-briefing .briefing-check-fork__node { display: inline-flex; align-items: baseline; gap: 8px; }
@@ -193,6 +208,7 @@
 
 @media (max-width: 743px) {
   #page-briefing .br-masthead { margin-bottom: 22px; }
+  #page-briefing .br-head .br-standing { padding-block: 0; }
   #page-briefing .br-standing .flow-next-link { min-height: 44px; }
   #page-briefing .br-section { margin-top: 28px; padding-top: 22px; }
   /* v60.75: the weight bar fits its 52px column (the 72px bar ran into the context line), and the report folds are a 44px tap. */

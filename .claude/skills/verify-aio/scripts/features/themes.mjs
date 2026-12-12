@@ -26,11 +26,11 @@ export default {
       return { subsectorChips: sub.split(',').length, sectorChips: sectors.split(',').length };
     }],
     ['세부 테마 순위 기본 1주 → 1일 → 첫 테마 구성 종목 비교', async (p) => {
-      // v59.70: the ranking, the sector bars and the hero open on the same window (1주).
+      // Daily summary, weekly ranking and the sector evidence table each label their own basis.
       const pressed = await p.$eval('#theme-strength-board .theme-strength-periods button[aria-pressed="true"]', (n) => n.textContent.trim());
       const bars = await p.$eval('#sector-perf-tabs button[aria-pressed="true"]', (n) => n.textContent.trim());
       const hero = await p.$eval('#rrg-rotation-read', (n) => n.textContent);
-      if (pressed !== '1주' || bars !== '1주' || !hero.includes('1주,')) throw new Error(`default window differs: ranking ${pressed}, bars ${bars}, hero ${hero.slice(0, 40)}`);
+      if (pressed !== '1주' || bars !== '근거' || !/\d+\/\d+/.test(hero)) throw new Error(`default window differs: ranking ${pressed}, bars ${bars}, hero ${hero.slice(0, 40)}`);
       await p.getByRole('tab', { name: '테마 순위', exact: true }).click();
       // v59.70: one ranked bar list per window; a row opens its members (bar, gap to median, equal-weight share).
       const tab = p.locator('#theme-strength-board .theme-strength-periods button', { hasText: '1일' });
@@ -51,7 +51,7 @@ export default {
       await p.waitForFunction(() => document.getElementById('sector-perf-bars')?.dataset.metric === 'evidence', null, { timeout: 8000 });
       const sectors = await p.$$eval('#sector-perf-bars table.thp-member-table tbody tr', (n) => n.length);
       const heads = await p.$$eval('#sector-perf-bars table.thp-member-table th', (n) => n.map((th) => th.textContent.trim()));
-      if (sectors < 6 || !heads.includes('52주 저점·고점 근처') || !heads.includes('가격×추정')) throw new Error(`근거 table drew ${sectors} rows, heads ${heads.join(' | ')}`);
+      if (sectors < 6 || !heads.includes('52주 저점·고점 근처') || !heads.includes('주가와 이익 전망')) throw new Error(`근거 table drew ${sectors} rows, heads ${heads.join(' | ')}`);
       await p.click('#sector-perf-tabs button[data-period="1w"]');
       await p.waitForFunction(() => !document.getElementById('sector-perf-bars')?.dataset.metric, null, { timeout: 8000 });
       await p.getByRole('tab', { name: 'AI 공급망', exact: true }).click();

@@ -47,7 +47,8 @@ export function postureParts(text) {
 }
 
 // The reading's labels in plain words (the posture text keeps its own labels for the AI packet).
-const ROW_FACE = Object.freeze({ 확인: '남은 조건', 반증: '되돌아가는 조건' });
+// The posture's "다음 확인" is the flow's next judging close, not the day's one 다음 확인 (schedule.js nextCheckFact).
+const ROW_FACE = Object.freeze({ 확인: '남은 조건', 반증: '되돌아가는 조건', '다음 확인': '다음 판정 시점' });
 /** A flow's condition count in plain words: "조건 3개 중 1개" (held: its status word). */
 export const countWords = (view) => (Number.isInteger(view?.met) && Number.isInteger(view?.total) && view.fit !== '판단 보류' ? `조건 ${view.total}개 중 ${view.met}개` : view?.fit || '');
 

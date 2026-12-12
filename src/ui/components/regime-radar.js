@@ -4,10 +4,13 @@ import { buildRegimeRadar } from '../../domain/market/regime/regime-radar.js';
 import { el } from './dom.js';
 import { kindFold } from './indicator-face.js';
 import { signedText } from '../../domain/shared/number.js';
+import { spreadFace } from '../../domain/market/credit/credit-units.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-// Today's measured value per axis (the rank alone read as the price's own position).
-const RAW_TEXT = Object.freeze({ trend: (v) => `${signedText(v, 1, '%')}`, breadth: (v) => `${v.toFixed(0)}%`, volatility: (v) => v.toFixed(1), rates: (v) => `${v.toFixed(2)}%`, credit: (v) => `${(v / 100).toFixed(2)}%` });
+// Today's measured value per axis (the rank alone read as the price's own position). The credit axis is HY OAS in bp:
+// a spread prints in the face unit (%p), never as a level in "%".
+export const RAW_TEXT = Object.freeze({ trend: (v) => `${signedText(v, 1, '%')}`, breadth: (v) => `${v.toFixed(0)}%`, volatility: (v) => v.toFixed(1), rates: (v) => `${v.toFixed(2)}%`, credit: spreadFace });
 const node = (doc, tag, attrs = {}, text = null) => {
   const out = doc.createElementNS(SVG, tag);
   for (const [key, value] of Object.entries(attrs)) out.setAttribute(key, String(value));
@@ -69,7 +72,8 @@ export function renderRegimeRadar({ documentRef: doc, root, inputs, anchor, verd
   // The scale is the section's hover, not a caption line.
   section.title = '최근 1년(최대 252거래일) 중 지금 위치, 0~100, 클수록 양호 — 위 표의 판정과는 다른 잣대';
   const notes = [];
-  section.append(el(doc, 'p', model.lead, 'regime-radar-lead'));
+  // The lead names rate and spread moves in the owner's bp; the face prints %p (face-terms.js).
+  section.append(el(doc, 'p', faceCreditTerms(model.lead), 'regime-radar-lead'));
   // X-review (2026-10-13, PM/credit view): "양호" above and 9 here read as a contradiction at first glance. When an
   // axis's absolute verdict and its position in its own past point opposite ways, say so on the face of the chart.
   const stateOf = new Map((verdicts || []).map((row) => [row.id, row.state]));

@@ -2462,7 +2462,7 @@ function _aioApplyNewsBackstop(force) {
           var _ageStr = _ageMin >= 120 ? Math.round(_ageMin / 60) + '시간' : _ageMin + '분';
           var _ageEl = document.getElementById('news-stale-age');
           if (_ageEl) _ageEl.textContent = _ageStr;
-          _staleBanner.style.display = 'flex';
+          (window.AIO.showNotice || function (e) { e.style.display = 'flex'; })(_staleBanner, 'flex'); // Data-status-surface.js places it
         } else {
           _staleBanner.style.display = 'none';
         }
@@ -3472,7 +3472,7 @@ async function fetchAllNews(forceRefresh = false) {
   // the public relays abort, so a run was ~300 failed requests for an identical screen.
   var _serverNewsFresh = _aioServerNewsFresh();
   if (_serverNewsFresh) {
-    if (!newsCache.length || forceRefresh) _aioApplyNewsBackstop(!!forceRefresh); if (forceRefresh && typeof showToast === 'function') showToast('뉴스는 서버가 ' + Math.max(1, Math.round((Date.now() - Date.parse((window._serverDataMeta || {}).generatedAt)) / 60000)) + '분 전에 모은 최신본입니다', 'info'); // A forced refresh says why nothing new arrived
+    if (!newsCache.length || forceRefresh) _aioApplyNewsBackstop(!!forceRefresh); var _newsNotice = forceRefresh && typeof window._aioNewsRefreshNotice === 'function' ? window._aioNewsRefreshNotice({ forceRefresh: true, pressedAt: window._aioNewsRefreshPressedAt, nowMs: Date.now(), generatedAt: (window._serverDataMeta || {}).generatedAt }) : null; if (_newsNotice && typeof showToast === 'function') showToast(_newsNotice, 'info'); // only a press of 뉴스's 새로고침 (news.js, refresh-notice.js)
     return;
   }
   // v21: 캐시 유효 시간 10분 (5명 동시접속 시 불필요한 중복 호출 방지)

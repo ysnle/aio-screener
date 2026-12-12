@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.01';
+const APP_VERSION = 'v61.02';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1729,9 +1729,9 @@ if (typeof document !== 'undefined') {
         var retainedMs = serverLLM && serverLLM.retained ? Date.parse(serverLLM.retained.from || '') : NaN;
         var retainedKst = isFinite(retainedMs) ? new Date(retainedMs + 9 * 3600000).toISOString() : '', todayKst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
         var retainedLabel = retainedKst ? (retainedKst.slice(0, 10) === todayKst ? '' : (+retainedKst.slice(5, 7)) + '/' + (+retainedKst.slice(8, 10)) + ' ') + retainedKst.slice(11, 16) + ' 기준 직전 검증본' : '';
-        // The reading's own lines (one per line, as validated). A sink with data-analysis-lead shows that many on the face
-        // and the rest, with the boundary note, in one fold titled by data-analysis-fold.
-        var lines = String(txt).split('\n').map(function(line){ return line.trim(); }).filter(Boolean);
+        // Render generated outline markers as plain text, preserving dates and signed figures.
+        var lines = String(txt).split('\n').map(function(line){ return line.trim().replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^\(\d{1,2}\)\s+/, '');
+        }).filter(Boolean);
         var leadCount = mode === 'full' ? parseInt(el.getAttribute('data-analysis-lead') || '', 10) : NaN;
         var rest = leadCount > 0 ? lines.slice(leadCount) : [];
         var bodyHtml = mode !== 'full' ? esc(txt).replace(/\n/g, '<br>') : (rest.length ? lines.slice(0, leadCount) : lines).map(esc).join('<br>');
@@ -8929,14 +8929,13 @@ function showPage(id, navEl) {
   const previousActivePage = document.querySelector('.page.active');
   if (previousActivePage && previousActivePage !== pg) previousActivePage.classList.remove('active');
   if(pg) pg.classList.add('active');
-  const previousActiveNav = document.querySelector('.nav-item.active');
-  if (previousActiveNav) { previousActiveNav.classList.remove('active'); previousActiveNav.removeAttribute('aria-current'); }
-  if(navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
-  else {
-    // Onclick 0건 대응 — data-arg 기반으로 전환
-    var matchingNav = document.querySelector('.nav-item[data-arg="' + String(id).replace(/"/g, '\\"') + '"], .nav-item[data-hub-routes~="' + String(id).replace(/"/g, '\\"') + '"]'); // 8-screen hubs own sub-routes
-    if (matchingNav) { matchingNav.classList.add('active'); matchingNav.setAttribute('aria-current', 'page'); }
-  }
+  // The menu item is the one whose screen holds the route (data-hub-routes, kept equal to ROUTE_HUBS by
+  // scripts/unit-cases/w9-shell.mjs), never the element that was clicked or the first [data-arg] match of an address —
+  // that put .active on a tab-bar button or left two menu items marked. src/ui/navigation/route-hubs.js marks it again
+  // on every commit with the same rule.
+  document.querySelectorAll('.nav-item.active, .nav-item[aria-current]').forEach(function(n) { n.classList.remove('active'); n.removeAttribute('aria-current'); });
+  var matchingNav = document.querySelector('.nav-item[data-hub-routes~="' + String(id).replace(/"/g, '\\"') + '"]');
+  if (matchingNav) { matchingNav.classList.add('active'); matchingNav.setAttribute('aria-current', 'page'); }
   const parts = (breadcrumbMap && breadcrumbMap[id]) || ['AIO', id];
   setBreadcrumb(parts);
   // Browser history — enables native back/forward (skipped if sandboxed or popstate)

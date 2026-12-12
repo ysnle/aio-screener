@@ -2,7 +2,7 @@
 // with its time; the publisher sits in the hover. One definition for every screen that prints a move with its report:
 // 오늘 and 브리핑 (the session's movers), 종목 (the header move) and 포트폴리오 (a held stock's move).
 import { moveHeadlineRows } from '../../domain/briefing/news-picks.js';
-import { signedText } from '../../domain/shared/number.js';
+import { changeText } from '../../domain/shared/number.js';
 import { aliasesOf, companyMoveHeadline, headlineText, sessionReports, symbolNames } from '../../state/selectors/company-move.js';
 import { el } from './dom.js';
 import { safeExternalHref } from '../knowledge/safe-external-link.js';
@@ -39,7 +39,7 @@ export function moveNewsList(doc, root, rows, { showMissing = false, missingText
   const list = el(doc, 'ul', null, listClass);
   for (const row of shown) {
     const item = el(doc, 'li');
-    const move = `${row.label} ${signedText(row.move, 1, '%')}`;
+    const move = `${row.label} ${changeText(row.move)}`;
     item.append(el(doc, 'span', move, timeClass));
     const hit = row.headline;
     if (!hit) {
@@ -49,7 +49,7 @@ export function moveNewsList(doc, root, rows, { showMissing = false, missingText
     }
     const isChannel = hit.kind === 'telegram';
     const text = headlineText(root, hit);
-    const member = row.kind === 'theme' && row.symbol ? `구성 종목 ${row.symbol}${Number.isFinite(row.memberMove) ? ` ${signedText(row.memberMove, 1, '%')}` : ''}, ` : '';
+    const member = row.kind === 'theme' && row.symbol ? `구성 종목 ${row.symbol}${Number.isFinite(row.memberMove) ? ` ${changeText(row.memberMove)}` : ''}, ` : '';
     const href = safeUrl(isChannel ? hit.row.url : hit.row.link || hit.row.url);
     const title = el(doc, href ? 'a' : 'span', `${kstStamp(hit.publishedMs)} ${member}${text}`, titleClass);
     if (href) { title.href = href; title.target = '_blank'; title.rel = 'noopener noreferrer'; }

@@ -61,17 +61,23 @@ export function attachNativeSearch(body, { enabled = false, health, mustSearch, 
   };
 }
 
-// The status line under the answer, saying what happened. `searchCalls` is the request's billed searches
-// (usage.server_tool_use.web_search_requests; null when unknown, then the citations decide); a search the model chose not
-// to run (tool_choice auto) is reported as not searched.
-export function searchStatusText({ attached = false, citationCount = 0, searchCalls = null } = {}) {
-  if (!attached) return '웹검색 응답이 늦어 검색 없이 앱 자료로 답했습니다.';
+/**
+ * Whether a search ran in this answer, and the status line under it that says so. `searchCalls` is the request's billed
+ * searches (usage.server_tool_use.web_search_requests; null when unknown, then the citations decide); a search the model
+ * chose not to run (tool_choice auto) is not a search. The answer's 웹검색 badge reads `searched`
+ * from here too, so the badge and the line are one fact (the badge used to read whether search was offered).
+ * @returns {{ searched: boolean, text: string }}
+ */
+export function searchOutcome({ attached = false, citationCount = 0, searchCalls = null } = {}) {
+  if (attached !== true) return { searched: false, text: '웹검색 응답이 늦어 검색 없이 앱 자료로 답했습니다.' };
   const searched = Number.isInteger(searchCalls) ? searchCalls > 0 : citationCount > 0;
-  if (!searched) return '웹검색 없이 앱 자료와 일반 지식으로 답했습니다.';
-  return citationCount > 0
+  if (!searched) return { searched, text: '웹검색 없이 앱 자료와 일반 지식으로 답했습니다.' };
+  return { searched, text: citationCount > 0
     ? `웹검색으로 보강해 답했습니다(출처 ${citationCount}건). 참고 링크는 답변 아래에 있습니다.`
-    : '웹검색을 했지만 인용할 출처를 찾지 못해 앱 자료와 일반 지식으로 답했습니다.';
+    : '웹검색을 했지만 인용할 출처를 찾지 못해 앱 자료와 일반 지식으로 답했습니다.' };
 }
+/** The status line alone (searchOutcome). */
+export const searchStatusText = (input) => searchOutcome(input).text;
 
 export function hasInternalCurrentEvidence({ freshness, tickers = [], questionPlan = {}, now = Date.now() } = {}) {
   // Quote coverage cannot answer a company business/news/causal question.

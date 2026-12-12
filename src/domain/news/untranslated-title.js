@@ -28,7 +28,9 @@ export function ledgerEventTitle(day, item, issuers = []) {
 /**
  * The title a Korean face prints: `shown` when it reads Korean, else the ledger's event, else `fallback`, else the
  * headline's detected kind (company-events.js) on its named companies ("메타 계약·제휴 보도"; `names` symbol → Korean
- * name), else the companies or `topic` with "해외 보도", else `shown`. The card keeps the original under it.
+ * name) or what it reports ("반도체·AI 주가 하락 보도"), else `shown` — the original, which the face marks untranslated.
+ * A title that would say only its kind ("반도체·AI 해외 보도", "엔비디아 관련 해외 보도") is a placeholder, never a headline
+ * (reason-text.js isKindOnlyReason, the rule a reason cell prints by): 12/11 뉴스 › 속보 printed it twice as headlines.
  */
 export function koreanFaceTitle(shown, { day = null, item = null, issuers = [], fallback = '', names = {}, topic = '' } = {}) {
   if (HANGUL.test(shown || '')) return shown;
@@ -39,7 +41,7 @@ export function koreanFaceTitle(shown, { day = null, item = null, issuers = [], 
   const kind = companyEventKind({ title });
   // What the headline reports, in the ledger's topic words (cause-topics.js: "오픈AI 매출 부진"), else the way its price went.
   const about = causeTopicOf([{ title }])?.word || (FALL.test(title) ? '주가 하락' : RISE.test(title) ? '주가 상승' : '');
-  if (who) return `${who} ${kind && EVENT_WORDS[kind] ? `${EVENT_WORDS[kind]} ` : about ? `${about} ` : '관련 해외 '}보도`;
-  if (about) return `${topic ? `${topic} ` : ''}${about} 보도`;
-  return topic ? `${topic} 해외 보도` : shown;
+  const what = kind && EVENT_WORDS[kind] ? EVENT_WORDS[kind] : about;
+  if (!what) return shown;
+  return who ? `${who} ${what} 보도` : `${topic ? `${topic} ` : ''}${about || what} 보도`;
 }

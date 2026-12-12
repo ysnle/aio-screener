@@ -10,6 +10,7 @@ import { buildVolumeByPrice, profilePosition } from './chart-scenarios.js';
 import { RULES } from '../rules/thresholds.js';
 import { trendStateSeries } from './trend-state.js';
 import { maOrder, MA_ORDER_WORD } from './ma-order.js';
+import { sideTone, verdictTone } from './verdict-tone.js';
 
 export const CHART_LAYERS_VERSION = 'chart-layers.v1';
 
@@ -18,9 +19,9 @@ export const CHART_LAYERS_VERSION = 'chart-layers.v1';
  * `extra` layers start off. `pane` layers take their own band under the price.
  */
 export const CHART_LAYERS = Object.freeze([
-  { id: 'ma', tier: 'base', label: '이동평균', title: '5·10·20·50·100·200 단순 이동평균. 단기는 5·10·20(굵게), 중장기는 20·50·200(굵게)을 봅니다. 5 > 10 > 20, 20 > 50 > 200 순서면 정배열, 반대면 역배열입니다' },
+  { id: 'ma', tier: 'base', label: '이동평균', title: '5·20·50·200 단순 이동평균(짧을수록 가늘고 옅게, 200은 점선). 배열은 5·10·20(단기)과 20·50·200(중장기) 순서로 읽습니다. 5 > 10 > 20, 20 > 50 > 200 순서면 정배열, 반대면 역배열입니다' },
   { id: 'profile', tier: 'base', label: '매물대', title: '최근 130봉 거래량을 가격대 24칸으로 나눈 막대(오른쪽), 가장 많이 거래된 칸(POC, 실선)과 거래의 70%가 몰린 가치 영역(띠). 각 봉 거래량을 그 봉의 저가~고가에 고르게 나눈 추정이며 실제 체결 분포가 아닙니다' },
-  { id: 'trend', tier: 'base', label: '추세 구간', title: '종목 화면·스크리너와 같은 추세 판정(종가와 50·200선의 위치, 50선과 200선의 순서, 일평균 변동폭 기준 50선 부근·단기 급락)이 3봉 이상 이어진 구간을 칠합니다. 상승 추세·회복 시도는 상승색, 하락 추세·추세 이탈은 하락색이고 조정·반등·부근은 칠하지 않습니다' },
+  { id: 'trend', tier: 'base', label: '추세 구간', title: '종목 화면·스크리너와 같은 추세 판정(종가와 50·200선의 위치, 50선과 200선의 순서, 일평균 변동폭 기준 50선 부근·단기 급락)이 3봉 이상 이어진 구간을 칠합니다. 상승 추세·회복 시도는 초록, 하락 추세·추세 이탈은 주황이고 조정·반등·부근은 칠하지 않습니다' },
   { id: 'ema821', tier: 'ma', label: 'EMA 8·21', title: '8·21 지수 이동평균(추가 이평선). 스윙·모멘텀 매매에서 가장 널리 쓰는 짧은 추세선 쌍으로, 최근 가격에 더 큰 가중치를 둬 기본 5·10·20 단순 이평보다 전환을 빨리 반영합니다' },
   { id: 'rsi', tier: 'extra', pane: true, label: 'RSI', title: 'Wilder RSI 14. 70 이상은 과열, 30 이하는 과매도 기준이지만 강한 추세에서는 그 영역에 오래 머물기도 합니다' },
   { id: 'macd', tier: 'extra', pane: true, label: 'MACD', title: 'MACD(12, 26, 9): 12 EMA − 26 EMA(선), 그 9 EMA(시그널), 둘의 차이(막대). 막대가 0 위로 커지면 단기 추세가 장기보다 빠르게 오르는 중입니다' },
@@ -268,14 +269,16 @@ const shortTime = (time) => (typeof time === 'number' ? new Date(time * 1000).to
 
 /**
  * The read under the chart as short chips (owner 2026-11-07: the chart carries the picture; text only states the core
- * facts). Each chip: { id, text, tone: 'up'|'down'|'neutral', title } — `title` holds the detail for the hover.
+ * facts). Each chip: { id, text, tone, title } — `title` holds the detail for the hover. A verdict chip (an average order,
+ * the trend, the profile side, RSI, MACD, a divergence) carries a verdict tone (favorable | neutral | burden, verdict-tone.js);
+ * only the volume chip, which says which way the bar it counts closed, carries a price direction (up | down).
  */
 export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
   if (!layers?.available) return [];
   const n = bars.length - 1;
   const close = bars[n].close;
   const chips = [];
-  const tone = (order) => (order === 'up' ? 'up' : order === 'down' ? 'down' : 'neutral');
+  const tone = sideTone;
   const push = (id, text, t = 'neutral', title = '') => chips.push({ id, text, tone: t, title });
   if (active.ma && layers.alignment) {
     const a = layers.alignment;
@@ -284,15 +287,14 @@ export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
   }
   if (active.trend) {
     const t = layers.trend.trend;
-    const tone = { favorable: 'up', burden: 'down' }[t?.tone] || 'neutral';
-    if (t) push('trend', `${t.label}${layers.trend.held >= 2 ? ` ${layers.trend.held}봉` : ''}`, tone, t.text);
+    if (t) push('trend', `${t.label}${layers.trend.held >= 2 ? ` ${layers.trend.held}봉` : ''}`, verdictTone(t.tone), t.text);
     else push('trend', '추세 판단 보류', 'neutral', '50·200봉 이동평균을 계산할 기록이 부족합니다');
   }
   if (active.profile && layers.profile.available) {
     // Where the close sits against the value area (70% of the window's volume) and its POC, the standard read.
     const p = layers.profile, where = profilePosition(p, close);
     const word = { poc: '최대 매물대(POC)', above: '매물대 위', below: '매물대 아래', inside: '매물대 안' }[where];
-    if (word) push('profile', word, where === 'above' ? 'up' : where === 'below' ? 'down' : 'neutral',
+    if (word) push('profile', word, sideTone(where === 'above' ? 'up' : where === 'below' ? 'down' : null),
       `POC ${price(p.poc.low)}~${price(p.poc.high)}(거래의 ${p.poc.share.toFixed(0)}%), 가치 영역 ${price(p.valueArea.low)}~${price(p.valueArea.high)}(${p.valueArea.share.toFixed(0)}%), 최근 ${p.sessions}봉`);
   }
   if (layers.rvol && layers.rvol.ratio >= 1.5) {
@@ -302,15 +304,15 @@ export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
   }
   if (active.rsi && isNum(layers.rsi[n])) {
     const r = layers.rsi[n], { overbought, oversold } = layers.rsiBands;
-    push('rsi', `RSI ${r.toFixed(0)}`, r >= overbought ? 'down' : r <= oversold ? 'up' : 'neutral', r >= overbought ? `과열 기준 ${overbought} 이상` : r <= oversold ? `과매도 기준 ${oversold} 이하` : `${oversold}~${overbought} 사이`);
+    push('rsi', `RSI ${r.toFixed(0)}`, r >= overbought ? 'burden' : r <= oversold ? 'favorable' : 'neutral', r >= overbought ? `과열 기준 ${overbought} 이상` : r <= oversold ? `과매도 기준 ${oversold} 이하` : `${oversold}~${overbought} 사이`);
   }
   if (active.macd && isNum(layers.macd.hist[n])) {
     const h = layers.macd.hist[n], prev = layers.macd.hist[n - 1];
-    push('macd', `MACD ${h >= 0 ? '0 위' : '0 아래'}${isNum(prev) ? (Math.abs(h) > Math.abs(prev) ? '·확대' : '·축소') : ''}`, h >= 0 ? 'up' : 'down', '막대 = MACD선 − 시그널선');
+    push('macd', `MACD ${h >= 0 ? '0 위' : '0 아래'}${isNum(prev) ? (Math.abs(h) > Math.abs(prev) ? '·확대' : '·축소') : ''}`, sideTone(h >= 0 ? 'up' : 'down'), '막대 = MACD선 − 시그널선');
   }
   if (active.divergence) {
     const last = layers.divergences.at(-1);
-    if (last) push('divergence', `${last.kind === 'bullish' ? '강세' : '약세'} 다이버전스 ${shortTime(bars[last.to].time)}`, last.kind === 'bullish' ? 'up' : 'down', `RSI ${last.rsiFrom.toFixed(0)}→${last.rsiTo.toFixed(0)}, 가격 ${price(last.priceFrom)}→${price(last.priceTo)}`);
+    if (last) push('divergence', `${last.kind === 'bullish' ? '강세' : '약세'} 다이버전스 ${shortTime(bars[last.to].time)}`, last.kind === 'bullish' ? 'favorable' : 'burden', `RSI ${last.rsiFrom.toFixed(0)}→${last.rsiTo.toFixed(0)}, 가격 ${price(last.priceFrom)}→${price(last.priceTo)}`);
     else push('divergence', '다이버전스 없음', 'neutral', '최근 252봉 스윙 기준');
   }
   if (active.fib && layers.fib.available) {

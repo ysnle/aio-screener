@@ -19,7 +19,7 @@ import { readRowNumber } from '../../../data/contracts/screener.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { isoDay } from '../../shared/session-date.js';
-import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, isUnlistedSubject } from './company-event-words.js';
+import { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, MORE_EVENTS, isUnlistedSubject } from './company-event-words.js';
 // The fixed words live in company-event-words.js (the faces that print a stored event load them alone); re-exported here.
 export { COMPANY_EVENT_KIND, EVENT_WORDS, EVENT_TOPICS, isUnlistedSubject };
 
@@ -327,7 +327,7 @@ export function leaderEventRows(day, { limit = 12, symbol = null, since = null, 
       const parts = { date: say('{d}', { d: shortDate(fact.date) }), line: say('{l}', { l: line }), move: !move ? NOTHING : moveSession !== fact.date ? say('{n} {s} {m}', { n: fact.label, s: shortDate(moveSession), m: move }) : say('{n} {m}', { n: fact.label, m: move }), count: say('{outlet} {c}건', { outlet, c: count }) };
       const said = sayJoin([say('{d} {l}', { d: shortDate(fact.date), l: line }), parts.move, parts.count], ' · ');
       const extra = more.get(`${sym}|${fact.date}`) || 0;
-      if (extra && !unlisted) parts.more = say('외 {n}건', { n: claim({ subject, measure: 'eventCount', asOf: fact.date, figures: [{ value: extra, unit: 'level', digits: 0, basis: 'eventCount', label: '사건' }] }) });
+      if (extra && !unlisted) parts.more = say(MORE_EVENTS, { n: claim({ subject, measure: 'eventCount', asOf: fact.date, figures: [{ value: extra, unit: 'level', digits: 0, basis: 'eventCount', label: '사건' }] }) });
       return { sym, date: fact.date, label: fact.label, word: EVENT_WORDS[fact.event] || '', line, said, parts, group: companyEventGroup(fact), more: extra, listed: !unlisted, linked: fact.linked || [], grade: fact.grade || eventGrade(fact.reports), sourceUrl: isEdgarFilingUrl(fact.filing?.url) ? fact.filing.url : null };
     });
 }

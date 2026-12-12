@@ -44,7 +44,11 @@ try {
     }
     await page.waitForTimeout(350);
     if (!isolatedInjection) {
-      // Actual production hooks expose app identity and one visible futures value.
+      // The version is in the footer, shown once the screen's first-paint holds are released (data in, or the router's 8 s
+      // cap after the module settles). Wait on that release, not a fixed time: four pages at once under a loaded QA run
+      // settled the 오늘 module past 4 s, and a 12 s wait read the foot before the cap had run.
+      await page.waitForFunction(() => { const active = document.querySelector('.page.active'); return active && /^(ready|failed)$/.test(active.dataset.aioRouteModuleState || '') && (active.dataset.aioHolds === 'off' || !active.querySelector('[data-pending]')); }, null, { timeout: 45000 }).catch(() => {});
+      await page.locator('#app-version-badge').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
       check(await page.locator('#app-version-badge').isVisible() && (await page.locator('#app-version-badge').innerText()).trim() === version, `${viewport.name}: app version is not visible/current`);
       check(!/VIX/.test(await page.locator('#app-version-badge').innerText()), `${viewport.name}: VIX overwrites app identity`);
       check(!/베타/.test(await page.locator('#topbar-ai-btn').innerText()) && (await page.locator('#ai-panel-title').innerText()).trim() === 'AI 도우미', `${viewport.name}: stale AI beta label`);

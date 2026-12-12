@@ -67,10 +67,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // symbols (scheduler runs, live-binding repair, a stock opened from search) and every result were dropped. The demand
   // owns failure counting and backoff; fetchLiveQuotes is not reassigned outside src/data/quote-demand.js.
   // T1 _liveQuoteInterval 삭제 — REFRESH_SCHEDULE.quotes가 60s 지터 포함 단일 경로
-  // Pre-fetch news in background after 3s delay (non-blocking)
-  setTimeout(function() {
-    try { if (typeof fetchAllNews === 'function') { var p = fetchAllNews(false); if (p && p.catch) p.catch(function(){}); } } catch(e){}
-  }, 3000);
+  // The background news run is Phase 5 of initV20DataEngine (src/app/boot-sequence.js, 8 s), after the boot window: a
+  // run here inside it loaded the news-selection chunk on every screen whenever the server bundle was over 2 h old.
+  // 뉴스 and 브리핑 load that chunk with their page (src/app/bootstrap.js withNewsSelection).
 
   // v20: Initialize data engine with all real-time integrations
   initV20DataEngine();

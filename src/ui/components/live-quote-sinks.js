@@ -360,22 +360,6 @@ export function createLiveQuoteSinks(root = globalThis) {
       el.setAttribute('data-operational-use', hasPct && _chgContract && _chgContract.allowedUse ? 'decision' : 'reference-only');
       el.setAttribute('data-source-label', q._source || 'live:yahoo');
       el.setAttribute('data-source-ts', String(now));
-      // kr-home "KOSPI 상위 상승/하락" cards are a static curated list with a live
-      // price/pct overlay — membership never re-sorts, so a stock whose live sign has since
-      // flipped (a "gainer" now actually down) would otherwise sit unflagged under the wrong
-      // header. Flag the specific card visually instead of silently leaving the contradiction.
-      if (hasPct) {
-        var _krCard = el.closest('.kr-screen-card');
-        if (_krCard) {
-          var _krWidget = _krCard.closest('.aio-widget');
-          var _krTitle = _krWidget && _krWidget.querySelector('.widget-title');
-          var _krTxt = _krTitle ? _krTitle.textContent : '';
-          var _expectUp = _krTxt.indexOf('상승') >= 0;
-          var _expectDown = _krTxt.indexOf('하락') >= 0;
-          var _mismatch = (_expectUp && pct < 0) || (_expectDown && pct > 0);
-          _krCard.classList.toggle('kr-sign-mismatch', !!_mismatch);
-        }
-      }
     });
     var previousClose = Number(q.regularMarketPreviousClose || q.chartPreviousClose);
     if (isFinite(previousClose) && previousClose > 0) {

@@ -119,9 +119,8 @@ function staleNote(doc, freshness, rest = '') {
 function dateLabel(box, text) {
   const head = text ? box?.querySelector(':scope > h2') : null;
   if (!head) return box;
-  const row = el(box.ownerDocument, 'div', null, 'co-section__head');
-  head.replaceWith(row);
-  row.append(head, el(box.ownerDocument, 'span', text, 'co-section__date'));
+  head.classList.add('co-section__head');
+  head.append(el(box.ownerDocument, 'span', text, 'co-section__date'));
   return box;
 }
 const staleLabel = (freshness) => (freshness?.state === 'stale' ? `${staleWhen(freshness)} 이전 조사` : '');

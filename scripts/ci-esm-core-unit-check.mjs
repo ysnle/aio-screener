@@ -2068,17 +2068,18 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
         const earnHeadOf = (u, d) => earnHead.replace('{u}', u).replace('{d}', d);
         const earnDate = ' 다음 실적 12/17(목) 장 마감 후 · 한국 12/18(금) 아침.';
         const earnCases = {
-          downUp: [earn(-12, 9, 1), `${earnHeadOf(9, 1)} 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
+          downUp: [earn(-12, 9, 1), `${earnHeadOf(9, 1)} 앱 판단: 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
           downDown: [earn(-12, 1, 6), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.${earnDate}`],
-          upDown: [earn(8, 0, 3), `${earnHeadOf(0, 3)} 주가는 올랐는데 전망은 내려가는 중이라, 값 부담이 커지는 쪽입니다.${earnDate}`],
+          upDown: [earn(8, 0, 3), `${earnHeadOf(0, 3)} 앱 판단: 주가는 올랐는데 전망은 내려가는 중이라, 값 부담이 커지는 쪽입니다.${earnDate}`],
           upUp: [earn(8, 5, 0), `${earnHeadOf(5, 0)} 주가와 이익 전망이 함께 올라가는 중입니다.${earnDate}`],
+          // v61.02: an interpretation (down|up, up|down) is labelled 앱 판단 (value-bands APP_READING); a restated pair is not.
           // Under either floor (a 3% month, a net of one revision) there is no direction and no meaning sentence.
           flatPrice: [earn(3, 9, 1), `${earnHeadOf(9, 1)}${earnDate}`],
           thinNet: [earn(-12, 2, 1), `${earnHeadOf(2, 1)}${earnDate}`],
           noRevisions: [earn(-12, 0, 0), `이익 전망: 최근 4주 추정치 수정 없음, 향후 4개 분기 EPS 예상은 직전 4개 분기보다 +20%.${earnDate}`],
           revisionsUnknown: [earn(-12, null, null), `이익 전망: 향후 4개 분기 EPS 예상은 직전 4개 분기보다 +20%.${earnDate}`],
           // A forward sum 30% or more under the trailing one is not compared (consensusView basisGap): no growth clause.
-          noGrowth: [earn(-12, 9, 1, earnCal, { trailing: { eps: 20 } }), `이익 전망: 최근 4주 상향 9건·하향 1건. 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
+          noGrowth: [earn(-12, 9, 1, earnCal, { trailing: { eps: 20 } }), `이익 전망: 최근 4주 상향 9건·하향 1건. 앱 판단: 주가는 내렸지만 전망은 올라가는 중이라, 내린 것은 이익이 아니라 주가에 붙는 값입니다.${earnDate}`],
           noDate: [earn(-12, 1, 6, null), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.`],
           pastDate: [earn(-12, 1, 6, { earnings: [{ symbol: 'NVDA', date: '2026-11-19', hour: 'amc', epsActual: 1.3 }], upcoming: {} }), `${earnHeadOf(1, 6)} 주가와 이익 전망이 함께 내려가는 중입니다.`],
           dateOnly: [earn(-12, null, null, earnCal, { trailing: { eps: 20 } }), '다음 실적 12/17(목) 장 마감 후 · 한국 12/18(금) 아침.'],
@@ -9617,12 +9618,12 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   const kospi = (pct) => ({ text: signedText(pct, 2, '%'), up: tone(pct, 2) === 'is-up', down: tone(pct, 2) === 'is-down' });
   for (const pct of [0, -0.001, 0.004]) {
     const h = hero(pct), k = kospi(pct);
-    if (h.text !== '0.00%' || h.up || h.down) fail(`v59.94 the ticker hero prints a change that rounds to zero flat, without an arrow or colour (${pct}): ${JSON.stringify(h)}`);
+    if (h.text !== '0.0%' || h.up || h.down) fail(`v59.94 the ticker hero prints a change that rounds to zero flat, without an arrow or colour (${pct}): ${JSON.stringify(h)}`);
     if (k.text !== '0.00%' || k.up || k.down) fail(`v59.94 the 코스피 chip prints a change that rounds to zero without a rising or falling colour (${pct}): ${JSON.stringify(k)}`);
   }
   const heroUp = hero(1.234), heroDown = hero(-1.234), kospiUp = kospi(1.234), kospiDown = kospi(-1.234);
-  if (heroUp.text !== '▲ +1.23%' || !heroUp.up || heroUp.down) fail(`v59.94 a rising ticker hero change reads ▲ +1.23% in the rising colour: ${JSON.stringify(heroUp)}`);
-  if (heroDown.text !== '▼ 1.23%' || !heroDown.down || heroDown.up) fail(`v59.94 a falling ticker hero change reads ▼ 1.23% in the falling colour: ${JSON.stringify(heroDown)}`);
+  if (heroUp.text !== '+1.2%' || !heroUp.up || heroUp.down) fail(`v61.02 a rising ticker hero change reads +1.2% (changeText, one digit, no arrow) in the rising colour: ${JSON.stringify(heroUp)}`);
+  if (heroDown.text !== '-1.2%' || !heroDown.down || heroDown.up) fail(`v61.02 a falling ticker hero change reads -1.2% (changeText) in the falling colour: ${JSON.stringify(heroDown)}`);
   if (kospiUp.text !== '+1.23%' || !kospiUp.up || kospiUp.down) fail(`v59.94 a rising 코스피 chip change is +1.23% in the rising colour: ${JSON.stringify(kospiUp)}`);
   if (kospiDown.text !== '-1.23%' || !kospiDown.down || kospiDown.up) fail(`v59.94 a falling 코스피 chip change is -1.23% in the falling colour: ${JSON.stringify(kospiDown)}`);
 }

@@ -54,7 +54,8 @@ function fakeDocument(ids) {
     get textContent() { return this._text + this.children.map((kid) => kid.textContent).join(' '); }
   });
   const byId = Object.fromEntries(ids.map((id) => [id, node('section')]));
-  return { createElement: node, getElementById: (id) => byId[id] || null, byId };
+  return { createElement: node, createTextNode: text => Object.assign(node('#text'), { textContent: text }),
+    getElementById: (id) => byId[id] || null, byId };
 }
 // The face is what is not inside a <details> fold.
 const faceText = (n) => (n.tag === 'details' ? '' : n._text + ' ' + n.children.map(faceText).join(' '));
@@ -130,14 +131,16 @@ check('v60.51 C3 every figure of the told account is a claim that holds against 
   const errors = parts.flatMap((part) => saidIssues(part, facts).filter(isClaimError).map((issue) => `${issue.check}: ${issue.message}`));
   assert.deepEqual(errors, [], 'v60.51 C3 claim errors');
 });
-check('v60.51 C3 오늘 and 브리핑 show the lead report on the face, not folded', () => {
+check('C3 브리핑 links the lead report to 뉴스 from the visible move', () => {
   // v60.85: 오늘's 오늘의 핵심 merged into its 왜 block (why-rows.js, one row per company with the report's link).
   const brief = fakeDocument(['briefing-day', 'briefing-day-title', 'briefing-day-opening', 'briefing-day-stories', 'briefing-day-folds']);
   renderBriefingDay({ documentRef: brief, root: { [MARKET_DAY.key]: ledger(true), [EVENT_BRIEFS.key]: { briefs: [] }, [INDEX_LONGRUN.key]: {} } });
   const stories = brief.byId['briefing-day-stories'];
-  // v60.85: 브리핑's rows are 오늘's why rows (why-rows.js): the report's Korean cause title on the face, linked.
-  // v60.86: a market mover's row carries its Korean name (market-movers.js), not the quote's English one.
-  assert.match(faceText(stories), /엔비디아\s+보도\s+[+]31[.]5%\s+엔비디아 주가 급등/u, 'v60.51 C3 브리핑 face');
+  assert.match(faceText(stories), /엔비디아\s+보도\s+[+]31[.]5%\s+기사 → 뉴스/u, 'C3 visible Korean move and report link');
+  const link = stories.children.flatMap(row => row.children.flatMap(child => child.children))
+    .find(node => node.dataset.action === 'showPage' && node.dataset.arg === 'market-news');
+  assert.equal(link?.dataset.view, 'main');
+  assert.match(link.title, /엔비디아 주가 급등/u);
   // v60.85: one cause phrase per row; the other reports are not listed on the face.
   assert.equal(/다른 보도/.test(stories.textContent), false, 'v60.85 브리핑 rows carry one report');
 });
@@ -392,11 +395,12 @@ check('v60.59 briefing-report: the hero is the S&P 500 move or nothing; the stan
   assert.match(glossed.find((tile) => tile.id === 'vix').gloss, /^변동성 경계 구간, 1일 \+8\.3pt$/, 'v60.59 briefing-report the VIX band word leads its gloss');
   assert.ok(!/구간|부담/.test(glossed.find((tile) => tile.id === 'wti').gloss || ''), 'v60.59 briefing-report a figure without a fixed word keeps only its change');
 });
-check('v60.59 briefing-report: one centred column; the AI paragraph and the rule-built reading are never stacked; the gated ids stay', () => {
+check('v60.59 briefing-report: one centred column; full analysis follows ranked moves; the gated ids stay', () => {
   const css = source('src/ui/styles/briefing-report.css');
   const html = source('index.html');
-  assert.match(css, /#page-briefing \.briefing-report \{ max-width: 720px; margin: 0 auto;/, 'v60.59 briefing-report one centred column');
-  assert.match(css, /\.br-prose:has\(> \.br-prose__ai:not\(\[hidden\]\)\) > \.br-prose__rule > :not\(#briefing-read-headline\) \{ display: none; \}/, 'v60.59 briefing-report not both stacked (v60.95: the head sentence stays over the AI paragraph)');
+  assert.match(css, /#page-briefing \.briefing-report \{ max-width: var\(--page-reading-max\); margin: 0 auto;/, 'v60.59 briefing-report one centred column');
+  const order = ['briefing-read', 'briefing-hero', 'briefing-day', 'briefing-events', 'briefing-ai-analysis'].map(id => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((pos, i) => pos >= 0 && (!i || pos > order[i-1])), 'the daily evidence precedes event detail and the full AI reading');
   assert.match(source('src/ui/styles/responsive.css'), /@import url\('\.\/briefing-report\.css'\)/, 'v60.59 briefing-report stylesheet loaded');
   for (const id of ['briefing-read', 'briefing-read-headline', 'briefing-ai-analysis', 'briefing-day', 'briefing-day-stories', 'briefing-sector-moves', 'briefing-drivers', 'briefing-driver-rows', 'briefing-check-list', 'briefing-schedule', 'briefing-schedule-rows', 'briefing-next']) {
     assert.ok(html.includes(`id="${id}"`), `v60.59 briefing-report keeps #${id}`);
@@ -416,6 +420,16 @@ check('v60.85 why rows: one grammar (subject, one reason, the number with its ba
   const { say } = await import('../src/domain/shared/claim.js');
   const nowMs = Date.parse('2026-12-03T13:50:00Z');
   const us = '2026-12-02';
+  const rotation = { labelOf: id => id, windows: [{ id: 'd1', leaders: ['saas'], laggards: ['semis'],
+    cells: { market: { median: 3 }, semis: { median: 1 }, saas: { median: 5 } } }] };
+  const relative = dayNarrative({ opening: { available: true, asOf: us, rotation }, day: { sessions: { us }, facts: [] } }).where.text;
+  assert.match(relative, /saas.*강.*semis.*약/);
+  assert.doesNotMatch(relative, /돈|자금|유출|유입/);
+  const weakOnly = { ...rotation, windows: [{ ...rotation.windows[0], leaders: [] }] };
+  const mixed = dayNarrative({ opening: { available: true, asOf: us, rotation: weakOnly },
+    day: { sessions: { us }, facts: [], indexSplit: { date: us, sectors: [{ sector: 'Technology', change: 1.1 }] } } }).where.text;
+  assert.match(mixed, /semis.*테마 전체보다 약/);
+  assert.doesNotMatch(mixed, /기술|Technology/);
   const headline = (id, title, link) => ({ id, kind: 'headline', title, titleKo: null, at: '2026-12-03T10:00:00Z', date: '2026-12-03', subjects: [], topics: ['crypto'], src: { link }, materiality: 40, rank: 'major' });
   const day = {
     sessions: { us, kr: '2026-12-03' },
@@ -618,7 +632,7 @@ check('v60.86 int4 a group\'s day cause has one owner: the 요약 head\'s AI 인
     const read = { asOf: '2026-12-04', labelOf: (id) => ({ aiInfra: 'AI 인프라', semis: '반도체' }[id] || id),
       windows: [{ id: 'd1', state: 'rotation', rel: { aiInfra: -3, semis: 1 }, cells: { market: { median: -2 }, aiInfra: { median: -5 }, semis: { median: -1 } } }] };
     const said = themeFlowSaid(read, { causeOf: () => lone });
-    assert.doesNotMatch(said.text, /영향으로 AI 인프라에서/, `v60.86 a member's own report is never the group's outflow cause: ${said.text}`);
+    assert.doesNotMatch(said.text, /영향으로 AI 인프라|AI 인프라[가는] 오라클.*영향/, `v60.86 a member's own report is never the group's outflow cause: ${said.text}`);
     assert.match(said.text, new RegExp(`${lone.who}[은는] ${lone.word}에 내렸습니다\\.`), `v60.86 the member's reason is said as its own: ${said.text}`);
   }
 });

@@ -5,15 +5,15 @@
 // clauses (SCREEN_CLAUSES) plus the bridges that name it, so one sentence is not repeated on six screens. A clause whose
 // inputs are missing is NOTHING; figures stay on the visuals (no clause carries a number beyond a date).
 import { say, NOTHING } from '../../shared/claim.js';
-import { withSubjectParticle, withDirectionParticle, withTopicParticle } from '../../content/korean-particle.js';
+import { withSubjectParticle, withTopicParticle } from '../../content/korean-particle.js';
 import { sectorLabel } from '../../screener/sector-label.js';
 import { whyRows } from '../day/why-rows.js';
 import { CAUSE_TOPICS, causeOf } from '../day/cause-topics.js';
 import { moveVerb } from '../session/move-size.js';
 import { bridgesOf } from './bridges.js';
-import { factWhen } from '../../briefing/schedule.js'; // face dates in Korean time (one formatter)
+import { factWhen, nextCheckFact } from '../../briefing/schedule.js'; // face dates in Korean time (one formatter)
 
-export const NARRATIVE_CLAUSES = Object.freeze(['what', 'why', 'reflects', 'kinds', 'tilt', 'where', 'changed', 'next', 'fork']);
+export const NARRATIVE_CLAUSES = Object.freeze(['what', 'why', 'reflects', 'kinds', 'tilt', 'where', 'changed', 'changedReason', 'next', 'fork']);
 
 /**
  * Which clauses each screen quotes, in order — each clause on one screen only. 오늘 splits its own across its blocks (head:
@@ -30,7 +30,8 @@ export const SCREEN_CLAUSES = Object.freeze({
   'home-why': Object.freeze(['kinds']),
   briefing: Object.freeze(['why', 'reflects']),
   news: Object.freeze(['topics', 'tilt']),
-  signal: Object.freeze(['changed']),
+  // 시장 상태's h2 already names the verdict: the line under it says only what weighs on it (changedReason).
+  signal: Object.freeze(['changedReason']),
   breadth: Object.freeze([]),
   sentiment: Object.freeze([])
 });
@@ -154,31 +155,33 @@ function topicsSaid(day, asOf, rows) {
 const SECTOR_PULL_PP = 0.1;
 const SECTOR_UP_PCT = 1;
 const SMALL_CAP_PCT = 0.5;
-/** Where the money left and where it went: the rotation's one-session groups, else the S&P 500 sectors and the small caps. */
+/** Keep the peer set fixed. Sector contribution and absolute change are not theme-relative returns. */
 export function whereOf(opening, day) {
   const asOf = opening?.asOf;
-  const win = opening?.rotation?.windows?.find((row) => row.id === 'd1') || null;
-  const label = (id) => opening.rotation.labelOf(id);
+  const win = opening?.rotation?.windows?.find(row => row.id === 'd1');
+  if (win?.leaders?.length || win?.laggards?.length) {
+    const labels = ids => (ids || []).slice(0, 2).map(id => opening.rotation.labelOf(id));
+    return { left: labels(win.laggards), went: labels(win.leaders), basis: 'themes' };
+  }
   const split = day?.indexSplit?.date === asOf && Array.isArray(day.indexSplit.sectors) ? day.indexSplit.sectors : [];
-  const left = win?.laggards?.length ? win.laggards.slice(0, 2).map(label)
-    : split.filter((row) => row.contribution <= -SECTOR_PULL_PP).sort((a, b) => a.contribution - b.contribution).slice(0, 2).map((row) => sectorLabel(row.sector));
-  const went = win?.leaders?.length ? win.leaders.slice(0, 2).map(label)
-    : split.filter((row) => row.change >= SECTOR_UP_PCT).sort((a, b) => b.change - a.change).slice(0, 2).map((row) => sectorLabel(row.sector));
-  const price = (asset) => (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'price' && fact.asset === asset && fact.date === asOf && Number.isFinite(fact.change)) || null;
+  const left = split.filter(row => row.contribution <= -SECTOR_PULL_PP).sort((a, b) => a.contribution - b.contribution).slice(0, 2).map(row => sectorLabel(row.sector));
+  const went = split.filter(row => row.change >= SECTOR_UP_PCT).sort((a, b) => b.change - a.change).slice(0, 2).map(row => sectorLabel(row.sector));
+  if (left.length || went.length) return { left, went, basis: 'sectors' };
+  const price = asset => day?.facts?.find(fact => fact?.kind === 'price' && fact.asset === asset && fact.date === asOf && Number.isFinite(fact.change));
   const rut = price('rut'), spx = price('spx');
-  // The rotation's leaders are ahead of the others, not necessarily up: when every one of them fell too, nothing "went"
-  // there — they fell less (12/7: 엔터프라이즈 SaaS -1.3% read as where the money went).
-  const wentMedians = win?.leaders?.length ? win.leaders.slice(0, 2).map((id) => win.cells?.[id]?.median) : [];
-  const wentFell = wentMedians.length > 0 && wentMedians.every((value) => Number.isFinite(value) && value <= 0);
-  if (!wentFell && rut && spx && rut.change >= SMALL_CAP_PCT && rut.change > spx.change && went.length < 3) went.push('소형주');
-  return { left, went, wentFell };
+  return { left, went, basis: rut && spx && rut.change >= SMALL_CAP_PCT && rut.change > spx.change ? 'small' : null };
 }
 function whereSaid(where) {
   const left = where.left.join('·'), went = where.went.join('·');
-  if (left && went && where.wentFell) return say(`${left}에서 가장 크게 빠졌고, ${withTopicParticle(went)} 덜 내렸습니다.`);
-  if (left && went) return say(`돈은 ${left}에서 빠져 ${withDirectionParticle(went)} 옮겨 갔습니다.`);
-  if (left) return say(`${left}에서 돈이 빠졌습니다.`);
-  if (went) return say(`돈은 ${withDirectionParticle(went)} 몰렸습니다.`);
+  if (where.basis === 'small') return say('러셀 2000이 올라 S&P 500을 앞섰습니다.');
+  if (where.basis === 'sectors') {
+    if (left && went) return say(`${withSubjectParticle(left)} S&P 500을 끌어내렸고, ${withTopicParticle(went)} 올랐습니다.`);
+    if (left) return say(`${withSubjectParticle(left)} S&P 500을 끌어내렸습니다.`);
+    return say(`${withSubjectParticle(went)} 올랐습니다.`);
+  }
+  if (left && went) return say(`테마 전체보다 ${withTopicParticle(went)} 강했고, ${withTopicParticle(left)} 약했습니다.`);
+  if (left) return say(`${withSubjectParticle(left)} 테마 전체보다 약했습니다.`);
+  if (went) return say(`${withSubjectParticle(went)} 테마 전체보다 강했습니다.`);
   return NOTHING;
 }
 
@@ -199,12 +202,19 @@ function reflectsSaid(opening) {
   return text ? say(text) : NOTHING;
 }
 
-/** changed: the verdict and what weighs on it (or holds it up). The day against the verdict is 오늘's bridge (day-verdict). */
-function changedSaid(input) {
+/**
+ * changed: the verdict and what weighs on it (or holds it up). The day against the verdict is 오늘's bridge (day-verdict).
+ * `named: false` (changedReason) ends at the reason, for a screen whose head already names the verdict (시장 상태's h2):
+ * "신용·추세가 주가를 누르는 쪽입니다." instead of repeating "판정은 '부담 우세'입니다"; with no named axis it says nothing.
+ */
+function changedSaid(input, { named = true } = {}) {
   const regime = input.regime;
   if (!regime?.available || !regime.overall || regime.overall === '판정 보류') return NOTHING;
-  const names = (regime.axes || []).filter((row) => row?.id !== 'korea' && row.state === (/양호/.test(regime.overall) ? 'favorable' : 'burden') && row.title).map((row) => row.title);
-  return names.length ? say(`${withSubjectParticle(names.join('·'))} ${/양호/.test(regime.overall) ? '주가를 받치는 쪽이라' : '주가를 누르는 쪽이라'} 판정은 '${regime.overall}'입니다.`) : say(`판정은 '${regime.overall}'입니다.`);
+  const up = /양호/.test(regime.overall);
+  const names = (regime.axes || []).filter((row) => row?.id !== 'korea' && row.state === (up ? 'favorable' : 'burden') && row.title).map((row) => row.title);
+  const side = up ? '주가를 받치는 쪽' : '주가를 누르는 쪽';
+  if (!named) return names.length ? say(`${withSubjectParticle(names.join('·'))} ${side}입니다.`) : NOTHING;
+  return names.length ? say(`${withSubjectParticle(names.join('·'))} ${side}이라 판정은 '${regime.overall}'입니다.`) : say(`판정은 '${regime.overall}'입니다.`);
 }
 
 // What a release family decides, conditional and without figures (scenario words, never an order).
@@ -216,11 +226,8 @@ const NEXT_FORKS = Object.freeze([
 const RANKED = Object.freeze(['lead', 'major']);
 // A US-dated event is past once its US day has ended (about 14:00 the next day in Korea).
 const pastMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
-/** next: the ledger's first lead or major dated event after the session, not yet past at `nowMs`. */
-export function nextOf(day, asOf, nowMs) {
-  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && RANKED.includes(fact.rank) && fact.label && fact.date > asOf && !(pastMs(fact.date) < nowMs))
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(b.materiality || 0) - Number(a.materiality || 0))[0] || null;
-}
+/** next: the one '다음 확인' item after the session, not yet past at `nowMs` (schedule.js nextCheckFact). */
+export function nextOf(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
 /** The first ranked release with a fork (고용·물가·FOMC) after the session, not yet past: what the rate path turns on. */
 export function nextForkOf(day, asOf, nowMs) {
   return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && RANKED.includes(fact.rank) && fact.date > asOf && !(pastMs(fact.date) < nowMs)
@@ -249,7 +256,7 @@ const forkSaid = (fact, forked = null) => { const text = forkText(fact, forked);
  * @returns {{available: boolean, asOf?: string, what, why, where, changed, next, topics, bridges: Array<{id, said}>, rows?: object[]}}
  */
 export function dayNarrative({ opening = null, day = null, regime = null, briefs = null, calendar = null, nowMs = Date.now(), advanceRatio = null, bridge = {} } = {}) {
-  if (!opening?.available || !opening.asOf) return { available: false, input: {}, what: NOTHING, head: NOTHING, shape: NOTHING, why: NOTHING, kinds: NOTHING, tilt: NOTHING, where: NOTHING, changed: NOTHING, reflects: NOTHING, next: NOTHING, fork: NOTHING, topics: NOTHING, bridges: [] };
+  if (!opening?.available || !opening.asOf) return { available: false, input: {}, what: NOTHING, head: NOTHING, shape: NOTHING, why: NOTHING, kinds: NOTHING, tilt: NOTHING, where: NOTHING, changed: NOTHING, changedReason: NOTHING, reflects: NOTHING, next: NOTHING, fork: NOTHING, topics: NOTHING, bridges: [] };
   const asOf = opening.asOf;
   const own = day?.sessions?.us === asOf ? day : null;
   const rows = own ? whyRows(own, { briefs, calendar, nowMs, limit: 6 }) : [];
@@ -268,6 +275,7 @@ export function dayNarrative({ opening = null, day = null, regime = null, briefs
     topics: own ? topicsSaid(own, asOf, rows) : NOTHING,
     where: own ? whereSaid(whereOf(opening, own)) : NOTHING,
     changed: changedSaid({ regime }),
+    changedReason: changedSaid({ regime }, { named: false }),
     reflects: reflectsSaid(opening),
     next: nextSaid(own ? nextOf(own, asOf, nowMs) : null, own ? nextForkOf(own, asOf, nowMs) : null),
     fork: forkSaid(own ? nextOf(own, asOf, nowMs) : null, own ? nextForkOf(own, asOf, nowMs) : null),

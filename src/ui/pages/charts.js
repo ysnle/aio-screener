@@ -227,7 +227,7 @@ export function createChartsPage({ root = globalThis, documentRef, store, route 
         let overall = null;
         try { overall = marketInterpretation(root)?.regime?.overall || null; } catch (_) { /* the lead stands without the verdict */ }
         if (node) {
-          node.textContent = chartsLeadLine(list, confirmation, overall) || confirmationLine(confirmation) || chartsConclusion(list);
+          node.textContent = chartsLeadLine(list, confirmation, overall) || confirmationLine(confirmation) || chartsConclusion(list, confirmation);
           // The verdict the sentence ends on is 시장 상태's: the head leads there.
           if (overall && node.textContent) {
             const next = el(documentRef, 'button', '시장 상태 판정 보기 →', 'flow-next-link charts-lead__next');

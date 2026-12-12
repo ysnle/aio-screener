@@ -1,7 +1,7 @@
 // 오늘's 왜 block (DESIGN 2026-12-02 §4): the session's moves with their reason as at most WHY_ROWS rows, one per company —
 // the company, the reason of its move (move-reason.js: its own report first, else its group's move and cause, else its
-// own reported story or events that point the move's way) with "외 n건" for the session's other company events (같은 날
-// 소식, never the reason), the company's move that session, and the report behind the reason with its link. No row
+// own reported story or events that point the move's way) with the count of the session's other company events
+// (moreEventsText: "같은 날 소식 n건 더", never the reason), the company's move that session, and the report behind the reason with its link. No row
 // without a move of the ledger (a company event alone explains no move: 12/4 "앤트로픽 암호 보안 계약·제휴") or without a
 // reason, plus the session's ranked reports and a 24-hour asset's move (its session close, or its live move against that
 // close), all in the ledger's materiality order. 브리핑's 움직인 것 and 뉴스's 사건 read the same rows; each row carries
@@ -11,7 +11,7 @@
 // "장 마감 뒤 실적: 매출이 예상보다 2.0% 낮음, 시간외 +0.6%" — with its own reaction (earnings-summary.js, the
 // reportReaction owner's words). Loaded with 오늘's face, never at boot.
 import { claim, say, sayJoin, figureText, NOTHING } from '../../shared/claim.js';
-import { EVENT_WORDS, COMPANY_EVENT_KIND, isUnlistedSubject } from './company-event-words.js';
+import { EVENT_WORDS, COMPANY_EVENT_KIND, isUnlistedSubject, moreEventsText } from './company-event-words.js';
 import { moverCauses } from './day-cause.js';
 import { causeOf, causeTopicOf } from './cause-topics.js';
 import { liveBasis } from './live-basis.js';
@@ -105,7 +105,7 @@ function assetRow(day, fact, nowMs) {
   const what = cause ? say('{w} 보도', { w: cause.word }) : NOTHING;
   const stamp = live ? liveBasis(fact, nowMs) : null;
   const basis = !stamp ? '' : stamp.at ? `${stamp.close} · ${stamp.at}` : stamp.close;
-  return { sym: null, asset: fact.asset, page: 'fxbond', view: 'assets', ids: [fact.id], label: fact.label, what, more: 0, others: [], after: NOTHING,
+  return { sym: null, asset: fact.asset, page: 'fxbond', view: 'assets', ids: [fact.id], label: fact.label, what, more: 0, moreText: '', others: [], after: NOTHING,
     move: change, basis, change: fact.change, results: false, materiality: fact.materiality || 0, evented: false, cause,
     reason: { kind: cause ? 'own' : 'none', word: what.text, cause },
     said: sayJoin([what.text ? say('{n} {w}', { n: fact.label, w: what }) : say('{n}', { n: fact.label }), basis ? say('{m}({b})', { m: change, b: basis }) : say('{m}', { m: change })], ' · ') };
@@ -235,7 +235,7 @@ export function whyRows(day, { limit = WHY_ROWS, briefs = null, calendar = null,
     const basis = !Number.isFinite(moved) && reacted ? reacted.word : '';
     const number = change ? (basis ? say('{b} {m}', { b: basis, m: change }) : say('{m}', { m: change })) : NOTHING;
     // An unlisted lab (`@ANTHROPIC`) has no stock page: its row is a plain name.
-    out.push({ sym: entry.sym, listed: !isUnlistedSubject(entry.sym), label, what, more: also.length, others: also, after,
+    out.push({ sym: entry.sym, listed: !isUnlistedSubject(entry.sym), label, what, more: also.length, moreText: moreEventsText(also.length), others: also, after,
       ids: [...entry.ids, ...(move?.id ? [move.id] : [])],
       move: change, basis, change: Number.isFinite(moved) ? moved : reacted ? reacted.value : null, results: entry.results, cause, marketCause, reason, materiality: entry.materiality, evented: reason.kind === 'event',
       said: sayJoin([what.text ? say('{n} {w}', { n: label, w: what }) : say('{n}', { n: label }), number, after], ' · ') });

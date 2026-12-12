@@ -3,6 +3,7 @@
 // of leveraged long products in Korean retail net buying of US stocks — read from telegram-digest.json `signals`
 // (scripts/lib/telegram-signals.mjs). One visual (the leverage share by day), one reading, the rows in a fold.
 import { signalLine } from '../../domain/news/channel-lines.js';
+import { channelEarnings, earningsRowText, tallyClause } from '../../domain/news/channel-earnings.js';
 import { el } from './dom.js';
 
 const day = (iso) => {
@@ -18,7 +19,6 @@ const price = (value, currency) => {
 };
 const DIRECTION = { raise: '상향', cut: '하향', hold: '유지', initiate: '신규', set: '제시' };
 const RATING = { buy: '매수', hold: '중립', sell: '매도' };
-const VERDICT = { beat: '상회', miss: '하회', inline: '부합' };
 
 /** The reading and rows for the panel; pure so the contract check can call it. */
 export function channelDataModel(signals, { recentDays = 3 } = {}) {
@@ -30,15 +30,17 @@ export function channelDataModel(signals, { recentDays = 3 } = {}) {
   const byDate = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
   const retail = list.filter((signal) => signal.kind === 'retail' && signal.side === 'buy').sort(byDate);
   const actions = list.filter((signal) => signal.kind === 'pt').sort(byDate);
-  const reports = list.filter((signal) => signal.kind === 'earnings').sort(byDate);
+  // The quarters, their classes and the tally come from one owner (news/channel-earnings.js), so the sentence counts the
+  // rows the fold prints and a quarter that beat on one side and missed on the other is never 상회.
+  const reports = channelEarnings(list).rows.map((row) => row.signal);
   const releases = list.filter((signal) => signal.kind === 'macro').sort(byDate);
   const deals = list.filter((signal) => signal.kind === 'deal').sort(byDate);
   const recentActions = actions.filter(recent);
   const recentReports = reports.filter(recent);
-  const missed = (signal) => [signal.revenue, signal.eps].includes('miss');
   const sentences = [];
   if (recentActions.length) {
-    sentences.push(`${day(since)} 이후 목표주가 상향 ${recentActions.filter((s) => s.direction === 'raise').length}건, 하향 ${recentActions.filter((s) => s.direction === 'cut').length}건${recentReports.length ? `, 실적은 예상 상회 ${recentReports.filter((s) => !missed(s) && [s.revenue, s.eps].includes('beat')).length}곳, 하회 ${recentReports.filter(missed).length}곳` : ''}입니다.`);
+    const tally = tallyClause(channelEarnings(recentReports).tally);
+    sentences.push(`${day(since)} 이후 목표주가 상향 ${recentActions.filter((s) => s.direction === 'raise').length}건, 하향 ${recentActions.filter((s) => s.direction === 'cut').length}건${tally ? `, ${tally}` : ''}입니다.`);
   }
   // An announced deal reprices both names and their chain, so the newest one is said on the face.
   const recentDeals = deals.filter(recent);
@@ -55,7 +57,7 @@ export function channelDataModel(signals, { recentDays = 3 } = {}) {
     leverage: retail.slice(0, 8).reverse().map((signal) => ({ date: signal.date, value: signal.leveragedLongShare, top: signal.top?.[0]?.name || '' })),
     releases: releases.slice(0, 6).map((s) => `${day(s.date)} ${s.name} — 실제 ${fmt(s.actual)}${s.unit || ''}, 예상 ${fmt(s.forecast)}${s.unit || ''}${s.previous != null ? `, 이전 ${fmt(s.previous)}${s.unit || ''}` : ''} (${s.actual > s.forecast ? '예상보다 높음' : s.actual < s.forecast ? '예상보다 낮음' : '예상과 같음'})`),
     actions: actions.slice(0, 24).map((s) => `${day(s.date)} ${s.ticker}, ${s.broker || '증권사'}, ${s.ptFrom != null ? `${price(s.ptFrom, s.currency)} → ` : ''}${price(s.ptTo, s.currency)} ${DIRECTION[s.direction] || ''}${s.rating ? `, ${RATING[s.rating]}` : ''}${s.ratingAction ? `, 의견 ${s.ratingAction === 'upgrade' ? '상향' : '하향'}` : ''}`),
-    reports: reports.slice(0, 16).map((s) => `${day(s.date)} ${s.ticker || s.name}${s.ticker && s.name ? ` (${s.name})` : ''}, 매출 ${VERDICT[s.revenue] || '—'}, EPS ${VERDICT[s.eps] || '—'}${s.guidance ? `, 가이던스 ${s.guidance === 'raise' ? '상향' : '하향'}` : ''}`)
+    reports: reports.slice(0, 16).map((s) => `${day(s.date)} ${earningsRowText(s)}`)
   };
 }
 

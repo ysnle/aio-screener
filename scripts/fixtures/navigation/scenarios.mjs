@@ -66,8 +66,8 @@ export function makeWorld({ href = `${BASE}#home`, pages, untitled = [], now = D
     return page;
   });
   const navs = [
-    ['home', 'home briefing market-news'], ['signal', 'signal breadth sentiment macro fxbond'], ['charts', 'charts'],
-    ['themes', 'themes theme-detail'], ['ticker', 'ticker technical fundamental'], ['guide', ''],
+    ['home', 'home briefing market-news'], ['signal', 'signal breadth sentiment macro fxbond'], ['charts', 'charts technical'],
+    ['themes', 'themes theme-detail'], ['ticker', 'ticker fundamental'], ['guide', ''],
   ].map(([arg, hub], i) => new StandInElement(world, 'div', { classes: i === 0 ? ['nav-item', 'active'] : ['nav-item'], dataset: { arg, hubRoutes: hub } }));
   add(new StandInElement(world, 'nav', { id: 'breadcrumb' }));
   add(new StandInElement(world, 'div', { id: 'market-pulse-bar' }));
@@ -89,12 +89,13 @@ export function makeWorld({ href = `${BASE}#home`, pages, untitled = [], now = D
       if (selector === '.page.active') return pageEls.find((el) => el.classList.contains('active')) || null;
       if (selector === '.nav-item.active') return navs.find((el) => el.classList.contains('active')) || null;
       if (selector === '.content') return content;
-      const nav = /^\.nav-item\[data-arg="([^"]*)"\], \.nav-item\[data-hub-routes~="([^"]*)"\]$/.exec(selector);
-      if (nav) return navs.find((el) => el.dataset.arg === nav[1] || el.dataset.hubRoutes.split(/\s+/).includes(nav[2])) || null;
+      const nav = /^\.nav-item\[data-hub-routes~="([^"]*)"\]$/.exec(selector);
+      if (nav) return navs.find((el) => el.dataset.hubRoutes.split(/\s+/).includes(nav[1])) || null;
       throw new Error(`stand-in document cannot answer ${selector}`);
     },
     querySelectorAll(selector) {
       if (selector === '.nav-item') return navs;
+      if (selector === '.nav-item.active, .nav-item[aria-current]') return navs.filter((el) => el.classList.contains('active') || el.getAttribute?.('aria-current') != null);
       throw new Error(`stand-in document cannot answer all ${selector}`);
     },
     addEventListener: on(listeners.document),
@@ -218,7 +219,7 @@ export const SCENARIOS = [
     ['timers', (w) => w.advance(400)],
   ] },
   { id: 'route-nav-element', steps: [
-    ['showPage breadth from its menu entry', (w) => w.window.showPage('breadth', w.document.querySelector('.nav-item[data-arg="signal"], .nav-item[data-hub-routes~="signal"]'))],
+    ['showPage breadth from its menu entry', (w) => w.window.showPage('breadth', w.document.querySelector('.nav-item[data-hub-routes~="signal"]'))],
   ] },
   { id: 'route-strips-knowledge-keys', href: `${BASE}?v=1&mode=map&node=nvda&period=1y#principles`, steps: [
     ['showPage macro', (w) => w.window.showPage('macro')],

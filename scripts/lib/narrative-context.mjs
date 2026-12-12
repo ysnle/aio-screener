@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { LESSONS } from '../../src/domain/knowledge/learning-core.js';
 import { reportVerification } from '../../src/domain/news/report-verification.js';
+import { channelSignalsOwned, channelEarnings, tallyClause } from '../../src/domain/news/channel-earnings.js';
 
 // The story registry and its detection live in src/domain/narrative/narratives.js, so the screens read the same
 // stories the prompt does (market-day.json `narratives`); this module keeps the prompt text built from them.
@@ -42,7 +43,10 @@ const clip = (text, max) => {
 // context as one CHANNEL_DATA block: still secondary, still not METRIC_EVIDENCE.
 const fmtNumber = (value) => (Number.isFinite(value) ? value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '?');
 const kstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
-export function channelData(digest, { nowMs, windowHours }) {
+// `eventBriefs` (event-briefs.json): a quarter a checked brief summarises is that brief's, so the channel tally leaves it
+// out and counts the rest one class per quarter (channel-earnings.js, the rule 뉴스 › 발표's card prints) — 12/11 the
+// context said "예상 상회 7곳" while the filings put Costco, Adobe and Lululemon below the estimate.
+export function channelData(digest, { nowMs, windowHours, eventBriefs = null }) {
   const signals = Array.isArray(digest?.signals) ? digest.signals : [];
   const since = kstDay(nowMs - windowHours * 3600000);
   const inWindow = (signal) => String(signal.date || '') >= since && String(signal.date || '') <= kstDay(nowMs);
@@ -68,12 +72,18 @@ export function channelData(digest, { nowMs, windowHours }) {
     const rated = actions.filter((signal) => signal.ratingAction).slice(0, 6).map((signal) => `${signal.ticker} ${signal.ratingAction === 'upgrade' ? '상향' : '하향'}(${signal.broker || '증권사'})`);
     lines.push(`   - [애널리스트 ${since}~] 목표주가 상향 ${count('raise')}건 · 하향 ${count('cut')}건 · 신규 ${count('initiate')}건${crowded.length ? ` · 여러 곳이 올린 종목: ${crowded.join(', ')}` : ''}${rated.length ? ` · 투자의견 변경: ${rated.join(', ')}` : ''}`);
   }
-  const reports = signals.filter((signal) => signal.kind === 'earnings' && inWindow(signal));
+  const relayed = signals.filter((signal) => signal.kind === 'earnings' && inWindow(signal));
+  const reports = channelSignalsOwned(relayed, eventBriefs);
   if (reports.length) {
-    const label = (signal) => signal.ticker || signal.name;
-    const beat = reports.filter((signal) => [signal.revenue, signal.eps].includes('beat') && ![signal.revenue, signal.eps].includes('miss')).map(label);
-    const miss = reports.filter((signal) => [signal.revenue, signal.eps].includes('miss')).map(label);
-    lines.push(`   - [실적 ${since}~] 예상 상회 ${beat.length}곳${beat.length ? `(${beat.slice(0, 8).join(', ')})` : ''} · 예상 하회 포함 ${miss.length}곳${miss.length ? `(${miss.slice(0, 8).join(', ')})` : ''}`);
+    const { rows, tally } = channelEarnings(reports);
+    const names = (cls) => rows.filter((row) => row.cls === cls).map((row) => row.signal.ticker || row.signal.name).slice(0, 8);
+    // The tally clause with each class's names after its count: "실적은 예상 상회 3곳(A, B, C), 하회 1곳(D)".
+    const clause = tallyClause(tally).replace(/(상회|하회|엇갈림|부합) (\d+)곳/g, (whole, word) => {
+      const list = names({ 상회: 'beat', 하회: 'miss', 엇갈림: 'mixed', 부합: 'inline' }[word]);
+      return list.length ? `${whole}(${list.join(', ')})` : whole;
+    });
+    const owned = relayed.length - reports.length;
+    lines.push(`   - [${since}~] ${clause}${owned ? ` · 발표 요약이 있는 ${owned}곳은 그 요약을 따름` : ''}`);
   }
   return {
     text: lines.length ? ['채널 데이터 (리서치 채널이 전한 수치 · 2차 자료 — 어느 주제에 무게를 둘지 고르는 참고이며 METRIC_EVIDENCE가 아니다):', ...lines].join('\n') : '',
@@ -94,9 +104,9 @@ function frameLine(frameIds) {
  * Narrative themes over the last NARRATIVE_WINDOW_HOURS from the Telegram digest and screener mover memos.
  * Returns { themes, text, signature, counts }; text is '' when nothing matched.
  */
-export function buildNarrativeContext({ telegramDigest = null, screener = null, nowMs = Date.now(), windowHours = NARRATIVE_WINDOW_HOURS } = {}) {
+export function buildNarrativeContext({ telegramDigest = null, screener = null, eventBriefs = null, nowMs = Date.now(), windowHours = NARRATIVE_WINDOW_HOURS } = {}) {
   const posts = telegramPosts(telegramDigest, { nowMs, windowHours });
-  const data = channelData(telegramDigest, { nowMs, windowHours });
+  const data = channelData(telegramDigest, { nowMs, windowHours, eventBriefs });
   const movers = moverMemos(screener, { nowMs, windowHours });
   const recentSince = nowMs - NARRATIVE_RECENT_HOURS * 3600000;
   const themes = [];
@@ -136,8 +146,8 @@ export function buildNarrativeContext({ telegramDigest = null, screener = null, 
 
 // The producer reads the digest and screener the repository already holds: fetch-data runs before this refresh's Telegram
 // step, so the digest is the previous run's (30 minutes old at most); the screener comes from its own workflow.
-export function readNarrativeContext({ nowMs = Date.now(), telegramPath = 'public-data/telegram-digest.json', screenerPath = 'public-data/screener.json' } = {}) {
+export function readNarrativeContext({ nowMs = Date.now(), telegramPath = 'public-data/telegram-digest.json', screenerPath = 'public-data/screener.json', briefsPath = 'public-data/event-briefs.json' } = {}) {
   const read = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (_) { return null; } };
-  try { return buildNarrativeContext({ telegramDigest: read(telegramPath), screener: read(screenerPath), nowMs }); }
+  try { return buildNarrativeContext({ telegramDigest: read(telegramPath), screener: read(screenerPath), eventBriefs: read(briefsPath), nowMs }); }
   catch (error) { return { themes: [], text: '', signature: '', counts: { error: String(error?.message || error) } }; }
 }

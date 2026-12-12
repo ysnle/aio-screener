@@ -118,6 +118,21 @@ export function factWhen(fact) {
   return `${month}/${day}(${WEEKDAYS[new Date(`${fact.date}T12:00:00Z`).getUTCDay()]})`;
 }
 
+// A US-dated item is past once its US day has ended (about 14:00 the next day in Korea).
+const factPastMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
+const RANKED_NEXT = Object.freeze(['lead', 'major']);
+/**
+ * The one "다음 확인" item (A-07: 오늘 said 12/16 소매판매, 뉴스 12/15 오라클 and the head another ranked item, each from
+ * its own filter): the ledger's upcoming items after the session `asOf`, not yet past at `nowMs`, in date order — the
+ * first ranked lead/major one, else the first release or decision, else the first item. '다음은' (the earliest item) is a
+ * different label and stays the schedule list's own. null without an upcoming item.
+ */
+export function nextCheckFact(day, asOf, nowMs = Date.now()) {
+  const ahead = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && fact.label && isIsoDay(String(fact.date || '')) && fact.date > (asOf || '') && !(factPastMs(fact.date) < nowMs))
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(b.materiality || 0) - Number(a.materiality || 0));
+  return ahead.find((fact) => RANKED_NEXT.includes(fact.rank)) || ahead.find((fact) => fact.event !== 'earnings') || ahead[0] || null;
+}
+
 /** The schedule block's title from the clock: '오늘 밤과 다음 일정' only when an item falls later today (KST), else '다음 일정'. */
 export function aheadTitle({ tonight = false } = {}, base = '일정') {
   return tonight ? `오늘 밤과 다음 ${base}` : `다음 ${base}`;

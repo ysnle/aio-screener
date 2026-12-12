@@ -8,7 +8,8 @@
 /* audit #5: an in-row company link reads as a link, at the 12px floor. */
 .stock-read-point-link { display:inline-block; min-height:var(--touch-min); line-height:24px; background:none; border:0; padding:0; color:var(--color-accent); font:inherit; font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 /* v57.81 (phone/iPad parity audit): the back link is the only way back on 차트/재무 공시 — 24px tall with a pointer, 44px on
-   touch; under 700px the subject takes its own line above the tabs instead of being clipped at the nav's right edge. */
+   touch; under 744px the subject takes its own line instead of being clipped at the nav's right edge. v61.02 (review C-19):
+   that line sits under the tabs, as on every other hub, so the screen's tabs stay the first row under the top bar. */
 .aio-hub-subject-from { display: inline-flex; align-items: center; min-height: 24px; padding: 0 4px; }
 .aio-hub-subject-from:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (pointer: coarse) { .aio-hub-subject-from { min-height: 44px; padding: 0 10px; } }
@@ -21,7 +22,7 @@
 @media (pointer: coarse) { .aio-hub-subject { min-height: 44px; } }
 @media (max-width: 743px) {
   .aio-hub-tabs[data-hub="stock"] { flex-wrap: wrap; overflow-x: visible; column-gap: 18px; row-gap: 0; }
-  .aio-hub-tabs[data-hub="stock"] > .aio-hub-subject { order: -1; flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; align-items: center; white-space: normal; min-width: 0; }
+  .aio-hub-tabs[data-hub="stock"] > .aio-hub-subject { order: 1; flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; align-items: center; white-space: normal; min-width: 0; }
   .aio-hub-tabs[data-hub="stock"] > .aio-hub-subject > .aio-hub-subject-from { margin-left: auto; }
 }
 /* v59.55 (C2): the SPY comparison is the shared SVG trend chart; its status and result lines are plain text above/below. */

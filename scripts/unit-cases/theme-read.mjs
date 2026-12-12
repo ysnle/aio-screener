@@ -74,13 +74,13 @@ export default async function run({ load, fail }) {
   ok(ids.includes('semis') && ids.includes('saas'), 'v60.86 the rotation groups the 요약 case names exist', ids);
   {
     const flow = tr.themeFlowSaid(read);
-    ok(/^12\/2 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\. 5거래일로 보면 반도체가 아직 테마 전체보다 위에 있어/.test(flow.text), 'v60.86 the 요약 head says where the money left and went', flow.text);
+    ok(/^12\/2 반도체는 내렸고\(-2\.1%\) 소프트웨어는 올랐습니다\(\+1\.4%\)\. 5거래일로 보면 반도체가 아직 테마 전체보다 위에 있어/.test(flow.text), 'v60.86 the 요약 head compares returns', flow.text);
     ok(countNumbers(segmentsOf(flow.text)[0].text) <= 2, 'v60.86 the 요약 head keeps two figures', flow.text);
     // The group the money left carries its session event (the detail's cause rule), without another figure.
     const seen = [];
     const caused = tr.themeFlowSaid(read, { causeOf: (id, dir) => { seen.push([id, dir]); return id === 'semis' ? '엔비디아 의회 청문회' : null; } });
-    ok(/^12\/2 반도체에서 돈이 빠지고\(-2\.1%\) 소프트웨어로 갔습니다\(\+1\.4%\)\. 반도체는 엔비디아 의회 청문회 영향으로 내렸습니다\./.test(caused.text) && seen[0]?.[1] === -1 && countNumbers(segmentsOf(caused.text)[0].text) <= 2,
-      'v60.86 the 요약 head names the session event of the group the money left (its why), still two figures', caused.text);
+    ok(/^12\/2 반도체는 내렸고\(-2\.1%\) 소프트웨어는 올랐습니다\(\+1\.4%\)\. 반도체는 엔비디아 의회 청문회 영향으로 내렸습니다\./.test(caused.text) && seen[0]?.[1] === -1 && countNumbers(segmentsOf(caused.text)[0].text) <= 2,
+      'v60.86 the 요약 head names the session event of the weaker group (its why), still two figures', caused.text);
     // v60.95 12/8: 반도체 -0.2% against -0.0% (inside the 1.5%p line) is no outflow and gets no cause; the head leads
     // with the groups ahead past the line.
     const band = { asOf: '2026-12-08', labelOf: (id) => ({ semis: '반도체', appSoftware: '그 밖 응용 소프트웨어', security: '사이버보안', market: '전체' }[id] || id),
@@ -88,18 +88,24 @@ export default async function run({ load, fail }) {
     const inside = tr.themeFlowSaid(band, { causeOf: () => '마이크론 AI 칩 자금 조달·자본' });
     ok(/^12\/8 그 밖 응용 소프트웨어가 가장 크게 올랐습니다\(\+5\.0%\)\. 사이버보안도 \+4\.9%로 뒤를 이었고, 가장 약한 반도체도 -0\.2%로 테마 종목 전체와 차이가 작았습니다\./.test(inside.text)
       && !/돈이 빠|갔습니다|마이크론/.test(inside.text), 'v60.95 a weakest group inside the line is no outflow and has no cause', inside.text);
+    for (const [bottom, top] of [[-3, 0], [0, 3]]) {
+      const sample = { ...read, windows: [{ ...read.windows[0], cells: cells([['semis', bottom], ['saas', top], ['market', 1.6]]),
+        rel: { semis: bottom - 1.6, saas: top - 1.6 } }] };
+      const line = tr.themeFlowSaid(sample).text;
+      ok(line.includes('보합') && !/돈이|자금이/.test(line), 'unchanged groups stay flat', line);
+    }
     const notTo = tr.themeFlowSaid({ ...read, windows: [{ ...read.windows[0], rel: { semis: -1.9, saas: 1.2 } }] });
-    ok(/^12\/2 반도체에서 돈이 빠졌습니다\(-2\.1%\)\./.test(notTo.text) && !/갔습니다/.test(notTo.text), 'v60.95 money "went" only to a group ahead past the line', notTo.text);
+    ok(/^12\/2 반도체는 내렸습니다\(-2\.1%\)\./.test(notTo.text) && !/갔습니다/.test(notTo.text), 'v60.95 only a material leader is named', notTo.text);
     // Every tail ends on what to check next (C5), also when five and twenty sessions say nothing.
     const quiet = tr.themeFlowSaid({ ...read, windows: read.windows.filter((win) => win.id === 'd1') });
-    ok(/다음 확인할 것입니다\.$/.test(quiet.text), 'v60.86 the 요약 head without a longer-window tail still says what to check next', quiet.text);
+    ok(/다음에 볼 것입니다\.$/.test(quiet.text), 'v60.86 the 요약 head without a longer-window tail still says what to check next', quiet.text);
   }
 
   // 시나리오: the lead scenario with its count, the burdened and favoured themes, and whether the month agreed.
   const crossroads = { available: true, leadId: 'soft', items: [{ id: 'soft', title: '연착륙 — 설명', fit: '3/4', met: 3, total: 4 }] };
   const themes = [{ market: 'US', label: '반도체', ret1m: -6, wind: { lead: 'head' } }, { market: 'US', label: '유틸리티', ret1m: 3, wind: { lead: 'tail' } }, { market: 'KR', label: '한국 반도체', ret1m: 9, wind: { lead: 'tail' } }];
   const scenario = tr.themeScenarioSaid(crossroads, themes);
-  ok(scenario.text === "지금 가장 가까운 시나리오는 '연착륙'입니다(조건 4개 중 3개). 이 시나리오는 반도체를 누르고 유틸리티를 받치는데, 실제 한 달 성적도 그렇게 나왔습니다. 남은 조건 하나가 채워지는지가 다음 확인할 것입니다.", 'v60.86 the 시나리오 head ends on what to check next (C5)', scenario.text);
+  ok(scenario.text === "지금 가장 가까운 시나리오는 '연착륙'입니다(조건 4개 중 3개). 이 시나리오는 반도체를 누르고 유틸리티를 받치는데, 실제 한 달 성적도 그렇게 나왔습니다. 남은 조건 하나가 채워지는지가 다음에 볼 것입니다.", 'v60.86 the 시나리오 head ends on what to check next (C5)', scenario.text);
   ok(countNumbers(segmentsOf(scenario.text)[0].text) <= 2, 'v60.86 the 시나리오 head keeps two figures', scenario.text);
   ok(tr.themeScenarioSaid({ available: true, held: true }, themes).text === '', 'v60.86 no lead scenario, no head');
 }

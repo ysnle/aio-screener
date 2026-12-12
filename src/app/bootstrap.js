@@ -48,7 +48,6 @@ import { installChatLoader } from './chat-loader.js'; // Roadmap 11: the AI pane
 import { readMarketRegime } from '../data/selectors/interpretation.js';
 import { collectMarketInputs } from '../data/selectors/market-inputs.js';
 import { alignInput, buildCloseSeries, closeBasis, isUsable } from '../domain/briefing/market-read.js';
-import { createCloseBasisEvidenceReader, closeBasisSubstituteFor, renderCloseBasisEvidenceContext } from '../ai/context/close-basis-evidence.js';
 import { normalizeSignalScoreMode, describeSignalScoreMode, SIGNAL_SCORE_MODE_STORAGE_KEY } from '../domain/market/signal/mode.js';
 import { computeRelativeRotation } from '../domain/themes/rrg.js';
 // The legacy snapshot's technical definitions, VCP read and MA classifier left with it
@@ -236,9 +235,17 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   // the official macro releases and daily rates the 매크로 screens print (CPI/PCE/payrolls/Fed range/
   // 2-year/real yield/breakeven/same-date 2s10s) join the close rows, so a macro number in an answer binds instead of being
   // stripped by the publication gate or answered "확인 필요".
-  const readCloseBasisEvidence = createCloseBasisEvidenceReader(() => collectMarketInputs(root), { now: () => clock.now() });
-  // The release-row module arrives with the AI panel (src/app/chat-globals.js sets AIO.macroReleaseEvidence); only the
-  // AI reads it, so it stays out of the boot and post-boot sets. Until then the close rows stand alone.
+  // The close-row and release-row modules arrive with the AI panel (src/app/chat-globals.js sets AIO.closeBasisEvidence
+  // and AIO.macroReleaseEvidence); only the AI reads them, so they stay out of the boot and post-boot sets. Until then
+  // there are no typed rows, and a stale live row has no close substitute.
+  let closeReader = null;
+  const closeModule = () => root.AIO?.closeBasisEvidence || null;
+  const readCloseBasisEvidence = () => {
+    const mod = closeModule();
+    if (!mod) return [];
+    closeReader ||= mod.createCloseBasisEvidenceReader(() => collectMarketInputs(root), { now: () => clock.now() });
+    return closeReader();
+  };
   let macroReader = null;
   const macroModule = () => root.AIO?.macroReleaseEvidence || null;
   const readMacroReleaseEvidence = () => {
@@ -253,7 +260,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const macro = readMacroReleaseEvidence();
     return macro.length ? Object.freeze([...close, ...macro]) : close;
   };
-  root._aioCloseBasisSubstitute = (symbol) => closeBasisSubstituteFor(symbol, readCloseBasisEvidence())?.evidenceId || null;
+  root._aioCloseBasisSubstitute = (symbol) => closeModule()?.closeBasisSubstituteFor(symbol, readCloseBasisEvidence())?.evidenceId || null;
   root._aioScreenBasisContext = () => {
     try {
       const regime = readMarketRegime(root);
@@ -263,7 +270,8 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
       // the chat on those pages received only the six axes, so "오늘 엇갈리는 신호" was answered without either.
       const lead = regime.leadership?.available ? `- 주도 영역(나스닥 100 · 반도체): ${({ break: '이탈 확인', weak: '약세 · 시장 전반 확산 미확인', holding: '유지', unknown: '판단 보류' })[regime.leadership.state] || '판단 보류'}${regime.leadership.summary ? ` — ${regime.leadership.summary}` : ''}` : null;
       const bottom = regime.bottomWatch?.text ? `- ${regime.bottomWatch.text}` : null;
-      const typed = renderCloseBasisEvidenceContext(readCloseBasisEvidence());
+      const closeRows = readCloseBasisEvidence();
+      const typed = closeRows.length ? closeModule().renderCloseBasisEvidenceContext(closeRows) : '';
       const releases = renderMacroReleaseEvidenceContext(readMacroReleaseEvidence());
       return [`Screen basis (identical to what the user sees; use these numbers for current-market facts): US close ${regime.asOf}, overall ${regime.overall}.`, ...axes, lead, bottom, typed, releases].filter(Boolean).join('\n');
     } catch (_) { return ''; }
@@ -1013,7 +1021,7 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // W00-B: the initial route commits through the same typed boundary. router.start()
     // first so observers of aio:navigationCommitted see the very first commit.
     const stopPageViews = installPageViews({ root, documentRef });
-    const stopHubTabs = installRouteHubTabs({ root, documentRef, activeRoute: () => router.active() }); // 8-screen IA
+    const stopHubTabs = installRouteHubTabs({ root, documentRef, activeRoute: () => router.active(), storage: (() => { try { return root.localStorage; } catch (_) { return null; } })() }); // 8-screen IA
     // v59.68 (owner 2026-11-03, "cut helper text"): the per-screen principles fold left the screens;
     // the lessons stay in 리서치 라이브러리 (domain/guide/lessons.js).
     const stopScrollMemory = installRouteScrollMemory({ root, documentRef, activeRoute: () => router.active() }); // Back restores scroll

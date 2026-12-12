@@ -17,6 +17,18 @@
 @media (max-width: 743px) { .chart-scenarios { grid-template-columns: minmax(0, 1fr); } }
 /* P1634: Korean brokerage candle convention — rising red, falling blue. */
 :root, body { --candle-up: var(--red-9); --candle-down: var(--blue-9); }
+/* v61.02 (review C-03, C-04): the chart tokens. Verdict words (a trend, a crossing, the price under which a card weakens,
+   the trend bands) take the verdict tones, favourable green and burden amber (verdict-tone.js); the candle colours above
+   are for a price change only. The four moving averages step in lightness, short to long, and also in weight and dash
+   (stock-chart-layers.js MA_STYLE), so colour is not their only cue. Contrast against the page (gold-2) and a card
+   (gold-1), light: 5 3.28/3.40, 20 4.51/4.68, 50 5.85/6.07, 200 11.50/11.93 (L* 57, 48, 41, 22); dark: 5 3.56/3.83,
+   20 5.79/6.24, 50 8.34/8.98, 200 13.52/14.56 (L* 48, 62, 73, 90). Verdict green 4.47/4.63 and amber 4.37/4.53 light,
+   9.28/9.99 and 11.36/12.24 dark. #0d9b8a and #207e73 are Radix teal-10 (light) and teal-8 (dark). */
+:root, body {
+  --chart-ma-5: #0d9b8a; --chart-ma-20: var(--cyan-11); --chart-ma-50: var(--violet-11); --chart-ma-200: var(--gold-12);
+  --chart-verdict-favorable: var(--green-11); --chart-verdict-burden: var(--amber-11);
+}
+body.dark-theme { --chart-ma-5: #207e73; --chart-ma-20: var(--cyan-9); }
 .stock-chart-intervals { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .stock-chart-intervals button { font: inherit; font-size: 12px; padding: 5px 11px; border: 0.5px solid var(--color-border); border-radius: var(--radius-inner); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .stock-chart-intervals button[aria-pressed="true"] { border-color: var(--color-text-primary); color: var(--color-text-primary); font-weight: 600; background: var(--surface-3, transparent); }
@@ -39,10 +51,13 @@
 @media (max-width: 860px) { #charts-index-grid { grid-template-columns: minmax(0, 1fr); } }
 .charts-index-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .charts-index-chart { min-width: 0; }
-/* v60.93: each candle card names its lines under the plot (the averages come first, so the row opens with their name). */
-.charts-card-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+/* v61.02 (C-04): each candle card's one-line key sits above the plot (the band meaning was under the fold); its words are
+   text nodes (stock-chart-layers.js syncLegend), not generated content a screen reader reads out of place (C-06). */
+.charts-card-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 4px; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .charts-card-legend:empty { display: none; }
-.charts-card-legend:not(:empty)::before { content: "이동평균"; }
+.lg-swatch { display: inline-block; width: 18px; height: 0; margin: 0 4px 3px 0; vertical-align: middle; border-top: 2px solid currentColor; }
+.lg-swatch.is-dashed { border-top-style: dashed; }
+.lg-swatch.is-band { height: 8px; border: 0; border-top: 2px solid currentColor; background: color-mix(in srgb, currentColor 14%, transparent); }
 /* 12/3 replay: a card drawn from the history closes (no daily bars) letterboxed its line in a fixed box and left ~140px
    blank under it; the closes chart takes its own height. */
 .charts-index-chart .trend-chart-wrap, .charts-index-chart .trend-chart { width: 100%; height: auto; }
@@ -62,23 +77,31 @@
 #page-charts > #stock-chart-section { scroll-margin-top: 64px; }
 /* 대표 종목: the 시장 지수 cards, one grid per group; a stock without daily bars says so in one line instead of a chart. */
 #page-charts .charts-stock-group + .charts-stock-group, #page-charts #charts-stock-raw { margin-top: 20px; }
+/* C-15: the cards' group title stood right under the lead's link; a section gap sets it off as the next block. */
+#page-charts .charts-lead + .charts-index-group { margin-top: 24px; }
+/* v61.02 (first-paint shift): the head sentence fills at mount over the painted cards; the empty line holds its measured
+   height (12/11 session). */
+#page-charts #charts-conclusion:empty { min-height: calc(73px * var(--held, 1)); }
+@media (max-width: 743px) { #page-charts #charts-conclusion:empty { min-height: calc(52px * var(--held, 1)); } }
 #page-charts .charts-group-title { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--color-text-secondary); }
 .charts-card-missing { margin: 0; color: var(--color-text-secondary); }
 #page-charts .charts-stock-row { cursor: pointer; }
 #page-charts .charts-stock-row[aria-current="true"] { background: var(--sx-ink-a05); }
-#page-charts .charts-trend.is-tone-up { color: var(--color-data-up); }
-#page-charts .charts-trend.is-tone-down { color: var(--color-data-down); }
+#page-charts :is(.charts-trend, .charts-card-lines__head).is-tone-favorable { color: var(--color-text-success); }
+#page-charts :is(.charts-trend, .charts-card-lines__head).is-tone-burden { color: var(--color-text-warning); }
 .charts-candle-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .charts-candle-title { margin: 0; font-size: 15px; } .charts-candle-name { font-size: 12px; color: var(--color-text-secondary); }
 .charts-candle-close { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; } .charts-candle-close.is-up { color: var(--candle-up); } .charts-candle-close.is-down { color: var(--candle-down); }
 .charts-candle-canvas { width: 100%; }
 .chart-chip { font-size: 12px; line-height: 1.4; padding: 1px 8px; border-radius: var(--radius-full); border: 1px solid var(--color-border-muted); color: var(--color-text-secondary); white-space: nowrap; }
-.chart-chip.is-up { color: var(--candle-up); border-color: currentColor; } .chart-chip.is-down { color: var(--candle-down); border-color: currentColor; }
+.chart-chip.is-favorable { color: var(--color-text-success); border-color: currentColor; } .chart-chip.is-burden { color: var(--color-text-warning); border-color: currentColor; }
 /* The chart's read-only facts (stock-chart-layers.js): plain text items with a dot between them, no outline — the outlined
    buttons with × under them are the settings that are on. */
 .chart-read { font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); white-space: nowrap; }
+/* A verdict chip in the verdict tones; the volume chip, which says which way its bar closed, in the candle colours. */
+.chart-read.is-favorable { color: var(--color-text-success); } .chart-read.is-burden { color: var(--color-text-warning); }
 .chart-read.is-up { color: var(--candle-up); } .chart-read.is-down { color: var(--candle-down); }
-.stock-chart-layer-read > .chart-read + .chart-read::before { content: "·"; margin: 0 6px 0 2px; color: var(--color-text-secondary); }
+.stock-chart-layer-read > .chart-read + .chart-read::before { content: "·" / ""; margin: 0 6px 0 2px; color: var(--color-text-secondary); }
 /* Weekly · daily · hourly trend strip under the reading; the interval on screen is underlined. */
 .stock-chart-mtf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0 0; }
 .stock-chart-mtf[hidden] { display: none; }
@@ -97,7 +120,7 @@
 .stock-chart-active { display: flex; flex-wrap: wrap; gap: 6px; }
 .stock-chart-active[hidden] { display: none; }
 .stock-chart-active-chip { background: transparent; font: inherit; font-size: 12px; min-height: 36px; padding: 0 10px; color: var(--color-text-primary); cursor: pointer; }
-.stock-chart-active-chip::after { content: " ×"; color: var(--color-text-secondary); }
+.stock-chart-active-chip::after { content: " ×"; content: " ×" / ""; color: var(--color-text-secondary); }
 .stock-chart-controls-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--color-border-muted); }
 .stock-chart-controls-panel[hidden] { display: none; }
 .stock-chart-controls-panel .stock-chart-layers { margin: 0; }
@@ -125,7 +148,9 @@
 .stock-chart-fallback__checks > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); font-size: 14px; }
 .stock-chart-fallback__checks dt { min-width: 0; }
 .stock-chart-fallback__checks dd { margin: 0; flex: none; color: var(--color-text-secondary); }
-.stock-chart-fallback__checks .is-unmet dd { color: var(--color-data-down); font-weight: 600; }
+.stock-chart-fallback__checks .is-unmet dd { color: var(--color-text-warning); font-weight: 600; } /* an unmet check is a verdict (C-03) */
 /* 지난 하락과 비교: the block's reading line above the per-index lines. */
+/* v61.02 C-11: the fall bars' caption and the standings' method fold are unboxed text: they start on the text column. */
+.fall-bars__caption, .charts-standings__method > :is(summary, p) { padding-inline-start: var(--page-text-x); }
 .charts-standings__read { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--color-text-primary); }
 #stock-chart-state:empty { display: none; } /* no verdict chip while the slot draws a close-record line */

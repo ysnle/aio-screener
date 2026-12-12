@@ -16,8 +16,9 @@ import { renderNextSteps } from './page-flow.js';
 import { el } from './dom.js';
 import { RULES } from '../../domain/rules/thresholds.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { shareWord } from '../../domain/content/value-bands.js';
 import { otherCloseLabel } from '../../domain/market/session/page-close.js';
-import { signedText, directionOf } from '../../domain/shared/number.js';
+import { directionOf, changeText } from '../../domain/shared/number.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
 import { BREADTH_SPEED_METHOD, measureFace } from '../../domain/market/breadth/breadth-face.js';
@@ -187,7 +188,7 @@ function renderDrill(doc, root, card, contributors, basis) {
         const button = el(doc, 'button', symbol, 'breadth-drill-symbol');
         button.type = 'button';
         button.addEventListener('click', () => { if (typeof root?.showTicker === 'function') root.showTicker(symbol); });
-        li.append(button, el(doc, 'span', [assetType === 'ETF' ? 'ETF' : '', nameOf(root, symbol)].filter(Boolean).join(' '), 'breadth-drill-name'), el(doc, 'span', change == null ? '' : signedText(change, 1, '%'), `breadth-drill-chg ${({ up: 'is-up', down: 'is-down' }[directionOf(change)] || '')}`));
+        li.append(button, el(doc, 'span', [assetType === 'ETF' ? 'ETF' : '', nameOf(root, symbol)].filter(Boolean).join(' '), 'breadth-drill-name'), el(doc, 'span', change == null ? '' : changeText(change), `breadth-drill-chg ${({ up: 'is-up', down: 'is-down' }[directionOf(change)] || '')}`));
         const badge = (text) => el(doc, 'span', text, 'breadth-drill-ca'); // .breadth-drill-ca: src/ui/styles/responsive.css
         if (assetType === 'ETF') li.append(badge('ETF — 개별 주식 수에 함께 집계됩니다'));
         else if (caSuspected) li.append(badge('변동 폭이 커 분할·분사 반영 여부 확인 전'));
@@ -240,7 +241,9 @@ function methodBody(doc, root, cards) {
 export function sessionShareText(ratio, asOf, scope = {}) {
   if (!Number.isFinite(ratio) || !asOf) return '';
   const pct = Math.round(ratio <= 1 ? ratio * 100 : ratio);
-  return `${shortDate(asOf)} 하루는 ${scope.sp500 ? 'S&P 500 종목' : '판정 대상 종목'}의 ${pct}%가 올랐습니다${pct < RULES.faces.halfPct ? '(절반 미만)' : ''}.`;
+  // The size word is the share's own band (value-bands.js shareWord: 6% is 일부, never a fixed "절반 미만").
+  const word = shareWord(pct);
+  return `${shortDate(asOf)} 하루 오른 종목은 ${scope.sp500 ? 'S&P 500 종목' : '판정 대상 종목'}의 ${pct}%${word ? `로 ${word}` : ''}입니다.`;
 }
 
 function paintSessionShare(doc, ratio, asOf, scope) {
@@ -253,6 +256,19 @@ function paintSessionShare(doc, ratio, asOf, scope) {
   const row = head.closest?.('.mk-sub-hero__row') || head;
   if (!node) { node = el(doc, 'p', null, 'mk-sub-hero__day'); node.id = 'breadth-session-share'; row.insertAdjacentElement('afterend', node); }
   node.textContent = text;
+  node.dataset.asOf = asOf;
+  syncSessionShare(doc);
+}
+
+/**
+ * One sentence says the day's advance share: the view's head (story-tie.js, the screen-tie sentence "종목 대부분이 함께
+ * 내린 날입니다(오른 종목 6%)") when it reads the same session, else this line. Called after either paints.
+ */
+export function syncSessionShare(doc) {
+  const node = doc?.getElementById?.('breadth-session-share');
+  if (!node) return;
+  const tie = doc.getElementById('breadth-story');
+  node.hidden = !!tie && !tie.hidden && !!node.dataset.asOf && tie.dataset.tieAsOf === node.dataset.asOf;
 }
 
 function paintMarkers(doc, read) {

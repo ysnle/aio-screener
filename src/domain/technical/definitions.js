@@ -139,6 +139,16 @@ export function rangeExtremesOf(highs, lows, sessions = T.rangeSessions) {
 }
 
 /**
+ * The one name of a printed high or low (review A-08). NVDA's year line marked '고점 $239.24' (the highest close)
+ * beside '고점 대비 -48.4%' measured from $243.37 (the highest intraday high, fromYearHigh): two highs under one word.
+ * Every high or low a chart screen prints says which: 종가 고점 (a close) or 장중 고점 (a bar's high), with its period.
+ * @param {{ side?: 'high'|'low', basis?: 'close'|'intraday', span?: string }} input
+ */
+export function extremeWord({ side = 'high', basis = 'close', span = '' } = {}) {
+  return `${span ? `${span} ` : ''}${basis === 'intraday' ? '장중' : '종가'} ${side === 'low' ? '저점' : '고점'}`;
+}
+
+/**
  * 고점 대비 on the intraday 52-week range: a close against the highest intraday high of the window (rangeExtremesOf), the
  * same range as 52주 저점 대비, the trend template and the VCP gate. The one definition the screener's pctFrom52wHigh, the
  * analysis slot, 기술적 분석's cards and 종목's year line read. A fall from the closing high (the market readings, 시장 폭,

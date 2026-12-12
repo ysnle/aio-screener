@@ -35,6 +35,9 @@ import { timelineHeadText } from '../../domain/market/story/market-timeline.js';
 import { symbolNames } from '../components/move-news.js';
 import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
 import { channelLineFor } from '../../domain/news/channel-lines.js';
+import { channelSignalsOwned } from '../../domain/news/channel-earnings.js';
+import { eventRowText, marketRowsOnce, headlineOriginal, originalBeside } from '../../domain/news/news-events.js';
+import { newsRefreshNotice, collectedText } from '../../domain/news/refresh-notice.js';
 // Headline-only earnings context: only this page reads it, so it ships in the news chunk, not the boot set.
 import { earningsContextForHeadline } from '../../domain/news/earnings-context.js';
 
@@ -122,7 +125,25 @@ function renderNewsSummary(documentRef, root, model, status) {
   else set('last-fetch-time', cut?.status === 'stale' || status === 'stale'
     ? `수집 지연, 마지막 수집 ${generatedLabel || '확인 필요'}`
     : generatedLabel ? `마지막 수집 ${generatedLabel}` : (status === 'current' ? '정상 수신' : '수신 대기'));
+  // The automatic refresh's state is text beside the 뉴스 title (refresh-notice.js collectedText), never a toast.
+  paintCollected(documentRef, collectedText(heldNews?.previousGeneratedAt || generatedAt, { held: !!heldNews, stale: !heldNews && (cut?.status === 'stale' || status === 'stale') }));
   return { cycle, note: olderCycle ? ` — 이번 ${fmt(newsWindow.end)} 수집본은 아직 없습니다` : '' };
+}
+
+// The collection time beside the 뉴스 title, before its 새로고침 (news-page.css: the two sit on the title's line).
+function paintCollected(documentRef, text) {
+  const button = documentRef?.getElementById('news-refresh-btn');
+  if (!button) return;
+  let node = documentRef.getElementById('news-collected-at');
+  if (!node) {
+    node = documentRef.createElement('span');
+    node.id = 'news-collected-at';
+    node.className = 'news-collected-at';
+    button.insertAdjacentElement('beforebegin', node);
+  }
+  node.textContent = text;
+  node.hidden = !text;
+  button.setAttribute('aria-label', text ? `뉴스 새로고침, ${text}` : '뉴스 새로고침');
 }
 
 // The 08:00 cycle range ("11/30 08:00 ~ 12/1 08:00 KST") misstated 중요 뉴스 up to 12/1 21:27: the list ranks the rolling pool (24 hours
@@ -202,7 +223,8 @@ function createTickerBadge(documentRef, ticker, direct = false) {
   return badge;
 }
 
-// A headline whose producer translation failed (titleKoFailed) shows the original with a short mark.
+// A headline whose producer translation failed (titleKoFailed, the producer's marker) shows the original with a short mark
+// — never a placeholder line in its place (untranslated-title.js koreanFaceTitle).
 export function untranslatedMark(documentRef, item) {
   if (!item?.titleKoFailed || /[가-힣]/.test(item?.titleKo || '')) return null;
   const mark = documentRef.createElement('span');
@@ -284,7 +306,9 @@ function createArticleReader(root, factOf, day = null) {
     const names = Object.fromEntries(issuers.filter((symbol) => entries[symbol]?.kr).map((symbol) => [symbol, entries[symbol].kr]));
     // With no ledger event, the headline's kind on its companies ("메타 계약·제휴 보도") or its topic; never English alone.
     const title = koreanFaceTitle(shownTitle, { day, item, issuers, fallback: reporter ? `${reporter} 실적 발표` : '', names, topic: topicGroupLabel(topicGroupOf(item, shownTitle)) });
-    const read = { title, original, issuers, names, earnings, fact: null };
+    // `untranslated`: the face title is the original itself (no translation, or one the display rule refused); the row
+    // carries the 원문 mark from this, not from matching a placeholder.
+    const read = { title, original, issuers, names, earnings, fact: null, untranslated: !/[가-힣]/.test(title || '') };
     read.fact = typeof factOf === 'function' ? factOf(item, { issuers, earningsText: earnings?.text || '' }) : null;
     memo.set(key, read);
     return read;
@@ -410,13 +434,21 @@ function createNewsCard(documentRef, root, item, index, readArticle) {
     headline.appendChild(plain);
   }
   // A ledger event unit stands in Korean for an untranslated headline; the mark is for an original shown as is.
-  const untranslated = /[가-힣]/.test(title || '') ? null : untranslatedMark(documentRef, item);
+  const untranslated = read.untranslated ? untranslatedMark(documentRef, { titleKoFailed: true }) : null;
   if (untranslated) headline.appendChild(untranslated);
   body.appendChild(headline);
   // The original headline under a Korean one, folded: the face reads Korean only (12/4 the English titles stood under every
-  // substitute line); the same words twice are said once.
+  // substitute line); the same words twice are said once. A translation that reads as a poor machine one ("…5% 하락하다",
+  // or one the producer's judge failed) has its original on the face beside it instead (news-events.js originalBeside).
   const original = String(read.original || '').trim();
-  if (original && /[가-힣]/.test(title || '') && original !== title && !/[가-힣]/.test(original)) {
+  const beside = originalBeside(title, original, { failed: !!item?.titleKoFailed && /[가-힣]/.test(item?.titleKo || '') });
+  if (beside) {
+    const originalNode = documentRef.createElement('div');
+    originalNode.className = 'news-item-original is-beside';
+    originalNode.lang = 'en';
+    originalNode.textContent = beside;
+    body.appendChild(originalNode);
+  } else if (original && /[가-힣]/.test(title || '') && original !== title && !/[가-힣]/.test(original)) {
     const fold = documentRef.createElement('details');
     fold.className = 'news-item-original-fold';
     fold.dataset.foldKind = 'sources'; // the source's own words, off the Korean face
@@ -729,6 +761,8 @@ function renderMineChannelPosts(documentRef, card, root, symbols, active) {
 }
 // The scored articles published after the 08:00 cut: they join the 중요 뉴스 pool (rollingNewsPool), and the ones it
 // does not pick stay in this provisional list.
+// The 08:00 이후 속보 rows on the face before its 더 보기.
+export const INTRADAY_ROWS = 10;
 const laterNews = (root, canonicalItems, nowMs) => selectIntradayNews(root?._serverNewsIntraday, { cycleEndMs: Date.parse(root?._serverDataMeta?.newsCycleEnd || ''), canonical: canonicalItems, nowMs });
 function renderIntradayNews(documentRef, root, later, important = new Set(), nowMs = Date.now(), { filtered = false, readArticle = null } = {}) {
   const anchor = documentRef?.getElementById('news-important');
@@ -775,6 +809,9 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
     // Sources stay off the screen text: publisher and full time live in the hover.
     titleNode.title = [item.source, formatAbsoluteTime(item.publishedMs ? new Date(item.publishedMs) : null)].filter(Boolean).join(', ');
     row.append(time, titleNode);
+    // A poor machine translation keeps its original beside it (news-events.js originalBeside).
+    const beside = originalBeside(title, item.title, { failed: !!item.titleKoFailed && /[가-힣]/.test(item.titleKo || '') });
+    if (beside) row.append(Object.assign(documentRef.createElement('span'), { className: 'news-item-original is-beside', lang: 'en', textContent: beside }));
     return row;
   };
   // The headlines read in Korean like the cards (createArticleReader: the translation, else the ledger's event unit).
@@ -789,14 +826,13 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
   const list = documentRef.createElement('ul');
   list.className = 'news-intraday-list';
   for (const row of reads) {
-    if (korean(row)) { list.append(rowOf(row.item, row.read.title)); continue; }
+    const marked = (node) => { if (row.read.untranslated) node.append(untranslatedMark(documentRef, { titleKoFailed: true })); return node; };
+    if (korean(row)) { list.append(marked(rowOf(row.item, row.read.title))); continue; }
     const key = row.read.issuers[0] || '';
     const members = groups.get(key);
     if (members[0] !== row) continue;
     if (members.length === 1) {
-      const one = rowOf(row.item, row.read.title);
-      if (!/[가-힣]/.test(row.read.title || '')) one.append(untranslatedMark(documentRef, { titleKoFailed: true }));
-      list.append(one);
+      list.append(marked(rowOf(row.item, row.read.title)));
       continue;
     }
     const holder = documentRef.createElement('li');
@@ -814,9 +850,49 @@ function renderIntradayNews(documentRef, root, later, important = new Set(), now
     holder.append(fold);
     list.append(holder);
   }
-  section.replaceChildren(heading, list);
+  // The newest INTRADAY_ROWS rows on the face, the rest behind one 더 보기 (12/11: 29 headlines ran with only their time).
+  const rows = [...list.children];
+  const more = rows.length - INTRADAY_ROWS;
+  const nodes = [heading, list];
+  if (more > 0 && section.dataset.expanded !== 'true') {
+    // Counted in headlines, as the heading counts them (a gathered row holds several).
+    const hidden = rows.slice(INTRADAY_ROWS).reduce((sum, row) => { row.hidden = true; return sum + (row.querySelectorAll('li').length || 1); }, 0);
+    const button = documentRef.createElement('button');
+    button.type = 'button';
+    button.className = 'flow-next-link news-intraday-more';
+    button.textContent = `${picked.length}건 중 ${picked.length - hidden}건 표시 · 더 보기`;
+    button.addEventListener('click', () => {
+      section.dataset.expanded = 'true';
+      rows.forEach((row) => { row.hidden = false; });
+      button.remove();
+      rows[INTRADAY_ROWS]?.querySelector('a, summary, span')?.focus?.();
+    });
+    nodes.push(button);
+  }
+  section.replaceChildren(...nodes);
   section.hidden = false;
   return picked;
+}
+
+// The 더 보기 beside the status line: on 전체 뉴스 it shows the next rows (the list's own 더 보기), on another view it
+// opens 전체 뉴스 at its list. Hidden once the whole list is on screen.
+function paintCountMore(documentRef, count, open) {
+  let button = documentRef.getElementById('news-count-more');
+  if (!button) {
+    button = documentRef.createElement('button');
+    button.type = 'button';
+    button.id = 'news-count-more';
+    button.className = 'flow-next-link news-count-more';
+    button.textContent = '더 보기';
+    button.addEventListener('click', () => {
+      const page = documentRef.getElementById('page-market-news');
+      if (page?.dataset.view === 'feed') { documentRef.querySelector('#news-load-more-wrap [data-action="_aioNewsLoadMore"]')?.click(); return; }
+      page?.querySelector('.page-views [data-view="feed"]')?.click();
+      documentRef.getElementById('news-feed-card')?.scrollIntoView?.({ block: 'start' });
+    });
+    count.insertAdjacentElement('afterend', button);
+  }
+  button.hidden = !open;
 }
 
 function appendMarketNews(documentRef, root, container, model, status, visibleLimit, controls, exclude = new Set(), readArticle = null) {
@@ -853,7 +929,16 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
   }
 
   const count = documentRef.getElementById('market-news-count');
-  if (count) { count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite'); count.textContent = `중요 사건 ${exclude.size}건, 그 밖의 사건 ${eligible.length}건${describeNewsScope(controls).articles === '필터 적용' ? ', 필터 적용' : ''}`; count.title = `조건에 맞는 기사 ${model?.eligibleCount || 0}건을 같은 사건끼리 묶은 수`; } // One status line; the shown/total split stays beside 더 보기
+  // One status line that says how much of the list is on screen ("그 밖의 사건 158건 중 12건 표시", the shown part on
+  // 전체 뉴스 only, where those rows are — news-page.css) and, while some is not, a 더 보기 that opens it: on 주요 it
+  // opens 전체 뉴스, there it shows the next rows.
+  if (count) {
+    count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite');
+    const shown = Object.assign(documentRef.createElement('span'), { className: 'news-count-shown', textContent: ` 중 ${displayed.length}건 표시` });
+    count.replaceChildren(`중요 사건 ${exclude.size}건 · 그 밖의 사건 ${eligible.length}건`, shown, describeNewsScope(controls).articles === '필터 적용' ? ', 필터 적용' : '');
+    count.title = `조건에 맞는 기사 ${model?.eligibleCount || 0}건을 같은 사건끼리 묶은 수`;
+    paintCountMore(documentRef, count, eligible.length > displayed.length);
+  }
   const summary = documentRef.getElementById('news-visible-summary');
   if (summary) summary.textContent = `기사 ${model?.eligibleCount || 0}건, 아래 사건 ${eligible.length}건 중 ${displayed.length}건 표시`;
   const more = documentRef.getElementById('news-load-more-wrap');
@@ -897,7 +982,10 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
   if (!section || !list) return [];
   const rows = day ? whyRows(day, { limit: NEWS_EVENTS, briefs, calendar }) : [];
   section.hidden = !rows.length;
-  const items = rows.filter((row) => row.what.text || row.cause || row.after?.text).map((row) => {
+  // index.html marks the block [data-pending] so 주요 holds its place (news-page.css) until the session ledger has arrived.
+  if (day) delete section.dataset.pending;
+  // A row prints its event or nothing: a kind word alone ("보도") is no event, and its 외 n건 has nothing to be beside.
+  const items = rows.filter((row) => eventRowText(row) || row.after?.text).map((row) => {
     const li = documentRef.createElement('li');
     li.className = 'news-events__row';
     li.dataset.symbol = row.sym || row.asset;
@@ -915,15 +1003,15 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
     }
     li.append(name);
     // The report's own Korean title when it tells the event, else the ledger's event words (never an English headline).
-    const text = (/[가-힣]/.test(row.cause?.title || '') ? row.cause.title : '') || row.what.text;
+    const text = eventRowText(row);
     if (text) li.append(eventLink(documentRef, text, row.cause?.link || null, linked ? row.sym : null, row.label));
-    if (row.more && row.sym && linked) {
+    if (text && row.moreText && row.sym && linked) {
       const more = documentRef.createElement('button');
       more.type = 'button';
       more.className = 'news-events__more';
       more.dataset.action = 'showTicker';
       more.dataset.arg = row.sym;
-      more.textContent = `외 ${row.more}건`;
+      more.textContent = row.moreText;
       more.title = row.others.join(', ');
       li.append(more);
     }
@@ -940,11 +1028,13 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
       after.textContent = row.after.text;
       li.append(after);
     }
+    // A poor machine translation's original closes the row, on its own line under the event and the move.
+    const beside = text && text === row.cause?.title ? originalBeside(text, headlineOriginal(day, row.cause?.link)) : '';
+    if (beside) li.append(Object.assign(documentRef.createElement('span'), { className: 'news-item-original is-beside', lang: 'en', textContent: beside }));
     return li;
   });
-  // The market-wide headlines the rows set aside, once each.
-  const market = [...new Map(rows.filter((row) => row.marketCause?.title).map((row) => [row.marketCause.title, row.marketCause])).values()].slice(0, 2);
-  for (const cause of market) {
+  // The market-wide headlines the rows set aside, once each, and none a company row above already prints.
+  for (const cause of marketRowsOnce(rows)) {
     const li = documentRef.createElement('li');
     li.className = 'news-events__row news-events__row--market';
     const name = documentRef.createElement('span');
@@ -952,6 +1042,8 @@ function renderNewsEvents(documentRef, day, { briefs = null, calendar = null } =
     name.textContent = '시장';
     li.append(name, eventLink(documentRef, cause.title, cause.link, null, ''));
     if (!cause.link) li.lastChild.disabled = true;
+    const beside = originalBeside(cause.title, headlineOriginal(day, cause.link));
+    if (beside) li.append(Object.assign(documentRef.createElement('span'), { className: 'news-item-original is-beside', lang: 'en', textContent: beside }));
     items.push(li);
   }
   list.replaceChildren(...items);
@@ -1013,6 +1105,15 @@ function render({ documentRef, root, store, route }) {
         nextLine.append(' ', go);
       }
       if (!read) renderScreenReading({ ...reading, rule: tie.rule });
+      // The head block is shared by the views; a switch of view does not re-render it, so the lede follows 주요 by itself
+      // (발표 printed 주요's "보도가 꼽은 지수 하락 이유는 …" after a switch).
+      if (!root.__aioNewsLedeFollowsView && documentRef.addEventListener) {
+        root.__aioNewsLedeFollowsView = true;
+        documentRef.addEventListener('aio:pageViewChanged', (event) => {
+          if (event.detail?.page !== 'page-market-news') return;
+          for (const node of documentRef.querySelectorAll('#news-story [data-part="news-why"], #news-story [data-part="news-next"]')) node.hidden = event.detail.view !== 'main';
+        });
+      }
     }).catch(() => {});
   }
   if (route === 'briefing') {
@@ -1090,7 +1191,9 @@ function render({ documentRef, root, store, route }) {
   }).catch(() => {});
   const tgScope = documentRef?.getElementById('news-tg-scope');
   if (tgScope) tgScope.textContent = mineOnly ? '내 종목 필터: 채널 글 중 관심·보유 종목을 다룬 글만 표시합니다.' : describeNewsScope(controls).channel;
-  renderChannelData(documentRef, documentRef?.getElementById('news-tg-card'), root?.AIO_TELEGRAM_SIGNALS); // v58.71
+  // A quarter a checked brief summarises is 발표's (the brief, from the filing); the channel rows and their tally leave it
+  // out (channel-earnings.js channelSignalsOwned) — 12/11 the card said 하회 0곳 beside Costco's and Adobe's misses.
+  renderChannelData(documentRef, documentRef?.getElementById('news-tg-card'), channelSignalsOwned(root?.AIO_TELEGRAM_SIGNALS, briefs)); // v58.71
   renderMineChannelPosts(documentRef, documentRef?.getElementById('news-tg-card'), root, mine, mineOnly);
   const importantList = documentRef?.getElementById('news-important-list');
   if (importantList) {
@@ -1176,6 +1279,12 @@ export function createNewsPage({ root = globalThis, documentRef, store, route = 
       // P1730 (R2 next-step links): a link that names a topic or country opens the list with that chip pressed.
       if (route === 'market-news') {
         bag.add(bindFeedPanel(documentRef, root));
+        // The refresh toast answers a press of this page's 새로고침 only (refresh-notice.js; js/aio-data.js fetchAllNews asks).
+        if (root) root._aioNewsRefreshNotice = newsRefreshNotice;
+        const refreshButton = documentRef.getElementById('news-refresh-btn');
+        const onPress = () => { if (root) root._aioNewsRefreshPressedAt = Date.now(); };
+        refreshButton?.addEventListener('click', onPress, true);
+        bag.add(() => refreshButton?.removeEventListener('click', onPress, true));
         const handoffContext = consumeResearchHandoff({ root, routeId: 'market-news' })?.context || {};
         const focus = String(handoffContext.ticker || '').trim().toUpperCase();
         if (/^[A-Z0-9][A-Z0-9.^=-]{0,11}$/.test(focus)) {

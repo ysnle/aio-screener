@@ -9,7 +9,7 @@ import { buildDayAccount } from '../../domain/briefing/day-account.js';
 import { fomcStatementUrl } from '../../domain/briefing/schedule.js';
 import { oneSessionDay } from '../../domain/market/day/one-session.js';
 import { whyRows } from '../../domain/market/day/why-rows.js';
-import { signedText, directionOf } from '../../domain/shared/number.js';
+import { directionOf, changeText } from '../../domain/shared/number.js';
 import { say } from '../../domain/shared/claim.js';
 import { el } from './dom.js';
 import { faceUnits } from '../../domain/content/face-terms.js';
@@ -19,6 +19,8 @@ import { leaderEventsNode } from './leader-events.js';
 import { dayCause, CAUSE_WORDS, NO_EVENT_REASONS } from '../../domain/market/day/day-cause.js';
 import { BRIEFING_REPORT_WORDS as W } from '../../domain/content/briefing-report-words.js';
 import { EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN, EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
+import { reasonText } from '../../domain/news/reason-text.js';
+import { headlineOriginal } from '../../domain/news/news-events.js';
 
 /** The rows 움직인 것 shows. */
 export const MOVED_ROWS = 5;
@@ -42,6 +44,20 @@ function storyRoute(story) {
 }
 
 /**
+ * A row's cause line when a report is the reason. The report's headline is 뉴스's (one sentence, one owner): here the
+ * ledger's cause word, unless the row's own words already say it, and a link to 뉴스 with the headline as its hover.
+ * { text, news: true, title } or null without a report that names its subject (a kind-only title such as "관련 보도" is
+ * none: reason-text.js).
+ */
+export function companyCause(day, cause, what = '') {
+  const korean = /[가-힣]/.test(cause?.title || '') ? reasonText(cause.title) : '';
+  const title = korean || (cause?.link ? headlineOriginal(day, cause.link) : '') || '';
+  if (!title) return null;
+  const word = reasonText(cause.word || '');
+  return { text: word && !String(what || '').includes(word) ? `${word} 보도` : '', news: true, title };
+}
+
+/**
  * The five rows: { key, name, what, figure: {text, dir}|null, cause: {text, link?}|null, action: {page|ticker} }, in the
  * ledger's order (materiality): the 왜 rows (whyRows — companies, the session's ranked reports, a 24-hour asset's live
  * move), then the account's stories those rows do not already tell (a rate, a theme).
@@ -49,21 +65,23 @@ function storyRoute(story) {
 export function movedRows(day, account, { briefs = null, calendar = null, limit = MOVED_ROWS, nowMs = Date.now() } = {}) {
   const why = whyRows(day, { limit, briefs, calendar });
   const companies = why.map((row) => ({
-    key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: row.what.text, more: row.more, others: row.others,
+    key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: row.what.text, moreText: row.moreText, others: row.others,
     after: row.after?.text || '', figure: row.move ? { text: say('{m}', { m: row.move }).text, dir: directionOf(row.change, 1) } : null,
-    cause: row.cause?.link || /[가-힣]/.test(row.cause?.title || '') ? { text: /[가-힣]/.test(row.cause.title || '') ? row.cause.title : '관련 보도', link: row.cause.link } : null, action: row.listed === false ? {} : row.sym ? { ticker: row.sym } : { page: row.page, view: row.view } }));
+    cause: companyCause(day, row.cause, row.what.text),
+    action: row.listed === false ? {} : row.sym ? { ticker: row.sym } : { page: row.page, view: row.view } }));
   const told = new Set(why.flatMap((row) => row.ids || []).map((id) => `story:${id}`));
   const names = companies.map((row) => row.what).join(' ');
   const stories = (account?.stories || []).filter((story) => !told.has(story.id) && !(story.kind === 'event' && names.includes(story.title))).map((story) => {
     const first = story.claims?.[0];
     const figure = first ? say('{c}', { c: first }).text : '';
-    const why = story.report ? `${story.report.word || '관련 보도'}: ${story.report.title}` : story.why[0] || firstSentence(story.line).split(', ')[0].replace(/[.]$/, ''); // one clause: the raw table has the rest
+    const why = story.report ? '' : story.why[0] || firstSentence(story.line).split(', ')[0].replace(/[.]$/, ''); // one clause: the raw table has the rest
     // A price story with no reason of its own restates its figure as the cause ("금리 상승 +3bp" over "12/2 종가 미국 10년
     // 금리 +3bp"): no second line then.
     const restates = !story.report && !story.why[0] && !!figure && why.includes(figure);
     return { key: story.id, materiality: story.materiality, name: story.title, what: '',
       figure: figure && !story.title.includes(figure) ? { text: figure, dir: story.direction > 0 ? 'up' : story.direction < 0 ? 'down' : 'flat' } : null,
-      cause: why && why !== figure && !restates ? { text: why, link: story.report?.link || null } : null, action: storyRoute(story) };
+      cause: story.report ? companyCause(day, { title: story.report.title, word: story.report.word, link: story.report.link }, story.title)
+        : reasonText(why) && why !== figure && !restates ? { text: why, link: null } : null, action: storyRoute(story) };
   });
   // The statement is collected on a faster schedule than the day ledger.
   const session = day?.sessions?.us;
@@ -84,8 +102,8 @@ function movedItem(doc, row) {
   else if (row.action.page) { name.type = 'button'; name.dataset.action = 'showPage'; name.dataset.arg = row.action.page; if (row.action.view) name.dataset.view = row.action.view; }
   li.append(name);
   if (row.what) li.append(el(doc, 'span', row.what, 'br-moved__what'));
-  if (row.more && row.action.ticker) {
-    const more = el(doc, 'button', `외 ${row.more}건`, 'br-moved__more');
+  if (row.moreText && row.action.ticker) {
+    const more = el(doc, 'button', row.moreText, 'br-moved__more');
     more.type = 'button'; more.dataset.action = 'showTicker'; more.dataset.arg = row.action.ticker; more.title = row.others.join(', ');
     li.append(more);
   }
@@ -93,12 +111,17 @@ function movedItem(doc, row) {
   // A report after the session's close: its own line and reaction, never the reason for the move (why-rows.js).
   if (row.after) li.append(el(doc, 'p', row.after, 'br-moved__after'));
   if (row.cause) {
-    const cause = el(doc, 'p', null, 'br-moved__cause source-headline');
-    if (row.cause.link && /^https?:\/\//.test(row.cause.link)) {
+    const cause = el(doc, 'p', null, 'br-moved__cause');
+    if (row.cause.text) cause.append(doc.createTextNode(row.cause.news ? `${row.cause.text} ` : row.cause.text));
+    if (row.cause.news) {
+      const go = el(doc, 'button', '기사 → 뉴스', 'br-moved__news');
+      go.type = 'button'; go.dataset.action = 'showPage'; go.dataset.arg = 'market-news'; go.dataset.view = 'main'; go.title = row.cause.title;
+      cause.append(go);
+    } else if (row.cause.link && /^https?:\/\//.test(row.cause.link)) {
       const a = el(doc, 'a', row.cause.text);
       a.href = row.cause.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      cause.append(a);
-    } else cause.textContent = row.cause.text;
+      cause.replaceChildren(a);
+    }
     li.append(cause);
   }
   return li;
@@ -157,7 +180,7 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   // The stories the five rows left out lead the raw table.
   const others = [...account.stories.filter((story) => !shown.has(story.id)).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),
     ...account.more.slice(0, MORE_ON_FACE).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),
-    ...account.unexplained.map((row) => `${nameOf(row)} ${signedText(row.change, 1, '%')}${row.rvol != null ? `, 거래량 ${row.rvol.toFixed(1)}배` : ''}`)];
+    ...account.unexplained.map((row) => `${nameOf(row)} ${changeText(row.change)}${row.rvol != null ? `, 거래량 ${row.rvol.toFixed(1)}배` : ''}`)];
   if (others.length) {
     const list = el(doc, 'ul', null, 'br-day__more-list');
     for (const text of others) list.append(el(doc, 'li', text));
@@ -165,7 +188,7 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   }
   if (account.reported.length) {
     const list = el(doc, 'ul', null, 'br-day__more-list');
-    for (const row of account.reported) list.append(el(doc, 'li', `${nameOf(row)} ${signedText(row.change, 1, '%')}${row.headline ? `, ${row.headline}` : ''}`));
+    for (const row of account.reported) list.append(el(doc, 'li', `${nameOf(row)} ${changeText(row.change)}${row.headline ? `, ${row.headline}` : ''}`));
     folds.push(fold(doc, `실적 발표 뒤 움직임 ${account.reported.length}건`, [list]));
   }
   doc.getElementById('briefing-day-folds')?.replaceChildren(...folds);

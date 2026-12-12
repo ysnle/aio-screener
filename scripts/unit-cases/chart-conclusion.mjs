@@ -7,7 +7,7 @@ export default async function run({ load, fail }) {
   const { chartConclusion, chartReading } = await load('src/domain/technical/chart-analysis.js');
   const base = { available: true, templatePass: 1, rs: -12, state: 'downtrend', subject: 'stock', last: { close: 100 }, bars: [] };
   const down = chartConclusion(base);
-  check(down === '지금은 200일선 아래의 하락 추세이고, 6개월 성적도 지수보다 약해 추세를 누르는 쪽입니다. 200일선을 되찾는지가 다음 확인할 것이고, 그 전까지는 셋업을 볼 단계가 아닙니다.' && !/\d+(\.\d+)?%/.test(down),
+  check(down === '지금은 200일선 아래의 하락 추세이고, 6개월 성적도 지수보다 약해 추세를 누르는 쪽입니다. 200일선을 되찾는지가 다음에 볼 것이고, 그 전까지는 셋업을 볼 단계가 아닙니다.' && !/\d+(\.\d+)?%/.test(down),
     'v60.86 the analysis head ties the trend, the six-month return (its why) and the setup state (what next) in one figure-free conclusion', down);
   const { headElementsMissing } = await load('scripts/lib/screen-structure.mjs');
   check(headElementsMissing(down, down.split('. ')[0] + '.').length === 0, 'v60.86 the analysis head carries what, why, so-what and next (C5)', headElementsMissing(down, down));
@@ -21,7 +21,7 @@ export default async function run({ load, fail }) {
 
   // Without candles (the screener fallback) the second line says why and what next from the same trend checks.
   const { fallbackNextLine } = await load('src/ui/components/stock-chart.js');
-  check(fallbackNextLine([{ id: 'relativeStrength', ok: false }, { id: 'above50', ok: false }]) === '6개월 성적이 지수보다 약해 추세를 누르는 쪽이고, 50일선을 되찾는지가 다음 확인할 것입니다.'
+  check(fallbackNextLine([{ id: 'relativeStrength', ok: false }, { id: 'above50', ok: false }]) === '6개월 성적이 지수보다 약해 추세를 누르는 쪽이고, 50일선을 되찾는지가 다음에 볼 것입니다.'
     && fallbackNextLine([]) === '', 'v60.86 the fallback analysis says why and what next from its trend checks');
 
   // The session event line on the real ledger: NVDA's 12/2 hearing; another session prints nothing.

@@ -117,6 +117,8 @@ export const TERM_MARKS = Object.freeze([
 // A table cell that holds a sentence is prose too (DESIGN §6.1-5: terms in tables are glossed; the length rule below keeps
 // short value cells unmarked).
 const PROSE = 'p, li, dd, td';
+// The folds a screen may have (raw table, method, sources, an AI reading's clues): not the face (ci-fold-kind-check.mjs).
+const FOLD = 'details[data-fold-kind], details.ind-fold, details.page-sources';
 // A headline is read whole, so no word inside it is marked (오늘's and 브리핑's 주도주 lede).
 const SKIP = '.home-headline, .opening-line, .br-hero, .source-headline, [data-headline], button, a, summary, input, textarea, select, label, h1, h2, h3, h4, th, svg, canvas, code, script, style, .aio-term, .basis-chip, .tip-body, .sr-only, [aria-hidden="true"], [contenteditable]';
 const patternFor = (text) => new RegExp(/^[A-Za-z]/.test(text) ? `(?<![A-Za-z])${escape(text)}(?![A-Za-z])` : escape(text));
@@ -142,8 +144,12 @@ export function markTerms(page, glossary, documentRef = page?.ownerDocument) {
   // entry of the assembled glossary (pipeline-semantics RUN6-TERM-01). Once it has, a target without an entry is skipped.
   const entries = Array.isArray(glossary) ? new Set(glossary.map((entry) => entry?.term)) : null;
   // A term is glossed once per view: a mark inside another view of the page (hidden now) does not count.
-  const shownMark = (text) => [...page.querySelectorAll(`.aio-term[data-term="${CSS.escape(text)}"]`)].some((mark) => mark.getClientRects().length > 0);
-  const pending = TERM_MARKS.filter(([text, term]) => (!entries || entries.has(term)) && !shownMark(text));
+  // And once on the face. A fold (raw table, method, sources) comes later in the reader's path but often
+  // earlier in the document — 시장 상태's raw table took 'bp' and its face sentences went unmarked. A mark in a fold
+  // does not count for the face; the face's first use is marked, and a fold gets its own only when the face has none.
+  const inFold = (node) => !!node.closest?.(FOLD);
+  const shownMark = (text, fold) => [...page.querySelectorAll(`.aio-term[data-term="${CSS.escape(text)}"]`)].some((mark) => mark.getClientRects().length > 0 && (fold || !inFold(mark)));
+  const pending = TERM_MARKS.filter(([text, term]) => (!entries || entries.has(term)) && !shownMark(text, false));
   if (!pending.length) return 0;
   const anyTerm = new RegExp(pending.map(([text]) => escape(text)).join('|'));
   const nodes = [];
@@ -185,7 +191,8 @@ export function markTerms(page, glossary, documentRef = page?.ownerDocument) {
   let added = 0;
   for (const [text, term] of pending) {
     const pattern = patternFor(text);
-    const index = nodes.findIndex((node) => accepts(node, text, pattern));
+    let index = nodes.findIndex((node) => !inFold(node.parentElement) && accepts(node, text, pattern));
+    if (index < 0 && !shownMark(text, true)) index = nodes.findIndex((node) => accepts(node, text, pattern));
     if (index < 0) continue;
     const node = nodes[index];
     const found = node.nodeValue.search(pattern);

@@ -3,6 +3,7 @@
 // one-phrase meaning — and a 데이터 출처 fold with each source and the last check day. The block sits beside the
 // automated data it explains and never feeds a score; a reader with no current row gets nothing (no empty frame).
 import { el } from './dom.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 import { foldSummary, markFold } from './indicator-face.js';
 import { RESEARCH_WORDS } from '../../domain/research/words.js';
 import { shortDate } from '../../domain/content/date-labels.js';
@@ -15,10 +16,11 @@ function rowNode(doc, row) {
   const head = el(doc, 'span', null, 'research-ref__label');
   head.append(doc.createTextNode(row.period ? `${row.label} ${row.period}` : row.label));
   if (row.forecast) head.append(doc.createTextNode(' '), el(doc, 'span', RESEARCH_WORDS.forecast, 'research-ref__tag is-forecast'));
-  const value = el(doc, 'strong', row.value.text, 'research-ref__value');
+  // A spread or CDS is researched in bp (the AI packet reads it so); the face prints %p (face-terms.js).
+  const value = el(doc, 'strong', faceCreditTerms(row.value.text), 'research-ref__value');
   const date = el(doc, 'span', row.date.text, 'research-ref__date');
   li.append(head, doc.createTextNode(' '), value);
-  if (row.change.text) li.append(doc.createTextNode(' · '), el(doc, 'span', row.change.text, 'research-ref__change'));
+  if (row.change.text) li.append(doc.createTextNode(' · '), el(doc, 'span', faceCreditTerms(row.change.text), 'research-ref__change'));
   if (row.record) li.append(doc.createTextNode(' · '), el(doc, 'span', row.record, 'research-ref__record'));
   li.append(doc.createTextNode(' · '), date);
   // The face keeps the neutral date ("11/18 기준"); that no newer figure has been published yet is the date's hover, so
@@ -92,7 +94,7 @@ export function paintResearchSection(doc, root, { id, title, groups, anchor, lea
   heading.id = `${id}-title`;
   // `lead(view)`: the section's so-what sentence above its rows (투자 심리's fund flows), '' for none.
   const said = typeof lead === 'function' ? lead(view) : '';
-  section.replaceChildren(heading, ...(said ? [el(doc, 'p', said, 'regime-read research-ref__lead')] : []), block);
+  section.replaceChildren(heading, ...(said ? [el(doc, 'p', faceCreditTerms(said), 'regime-read research-ref__lead')] : []), block);
   return section;
 }
 

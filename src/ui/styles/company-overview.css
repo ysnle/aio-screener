@@ -109,6 +109,18 @@ button.co-chip:focus-visible, .co-sources a:focus-visible { outline:2px solid va
 .ticker-figs dd { margin:0; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
 .ticker-figs dd.is-up { color:var(--color-data-up); }
 .ticker-figs dd.is-down { color:var(--color-data-down); }
+/* v61.02 (review C-19): on a phone the four price-level figures were three across with 배당 alone on a second line;
+   two even columns hold four figures in two full rows. */
+@media (max-width: 743px) { #ticker-hero-valuation .ticker-figs { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 16px; } }
+/* v61.02 (review C-12): from 1279px the head's text ran ~600px with ~450px empty on its right. The 1년 종가 선 takes that
+   column beside the name, price and reading (overview only — the other views hide the line, page-views.css). */
+@media (min-width: 1279px) {
+  #page-ticker:is([data-view="overview"], [data-view="all"]) .ticker-head-section > .mb-4:has(> #ticker-hero-spark:not([hidden])) {
+    display:grid; grid-template-columns:minmax(0, 1fr) minmax(320px, 440px); column-gap:32px; align-items:start; width:100%;
+  }
+  #page-ticker:is([data-view="overview"], [data-view="all"]) .ticker-head-section > .mb-4:has(> #ticker-hero-spark:not([hidden])) > :not(#ticker-hero-spark) { grid-column:1; }
+  #page-ticker:is([data-view="overview"], [data-view="all"]) .ticker-head-section > .mb-4 > #ticker-hero-spark { grid-column:2; grid-row:1 / span 4; max-width:none; margin-top:8px; }
+}
 #page-ticker > .ticker-now { margin-top:16px; padding-inline:var(--sx-card-pad-x); }
 .ticker-now[hidden], #page-ticker.is-empty > .ticker-now { display:none; }
 .co-chiprow { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }

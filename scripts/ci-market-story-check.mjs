@@ -1331,9 +1331,9 @@ await runSections('market-story', [
     const flows = { state: 'ok', markets: [{ id: 'kospi', date: '2026-11-20', rows: [{ id: 'foreign', value: -18193 }, { id: 'institution', value: 39 }], trends: [] }] };
     const kr = { date: '2026-11-20', move: -6 };
     const full = koreaBigMoveSaid({ history, flows, kr });
-    assert.equal(full.text, '앞선 11/19 반도체(SOX) -4.0%, 11/20 순매수 외국인 -1.8조·기관 +39억, 원/달러 +1.0%.', 'v60.59 korea-big-move: three claims in one sentence');
+    assert.equal(full.text, '앞선 11/19 반도체(SOX) -4.0%, 11/20 순매수 외국인 -1.8조·기관 +39억, 원/달러 +1.0%(08:00 기준 하루).', 'v60.59 korea-big-move: three claims in one sentence (v61.02: the won names its 08:00 window)');
     assert.deepEqual(unclaimedFigures(full), [], 'v60.59 korea-big-move: every figure a claim');
-    assert.equal(koreaBigMoveSaid({ history, flows: { ...flows, markets: [{ ...flows.markets[0], date: '2026-11-19' }] }, kr }).text, '앞선 11/19 반도체(SOX) -4.0%, 원/달러 +1.0%.', 'v60.59 korea-big-move: flows of another day are left out');
+    assert.equal(koreaBigMoveSaid({ history, flows: { ...flows, markets: [{ ...flows.markets[0], date: '2026-11-19' }] }, kr }).text, '앞선 11/19 반도체(SOX) -4.0%, 원/달러 +1.0%(08:00 기준 하루).', 'v60.59 korea-big-move: flows of another day are left out');
     assert.equal(koreaBigMoveSaid({ history: history.map(({ usdkrw, ...row }) => row), flows: null, kr }).text, '앞선 11/19 반도체(SOX) -4.0%.', 'v60.59 korea-big-move: no won, no flows');
     assert.equal(koreaBigMoveSaid({ history, flows, kr: { ...kr, move: -2.9 } }).text, '', 'v60.59 korea-big-move: a smaller session says nothing more');
   });

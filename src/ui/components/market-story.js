@@ -14,11 +14,12 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { otherCloseLabel } from '../../domain/market/session/page-close.js';
 import { FOLLOW_THROUGH_WORDS } from '../../domain/content/rebound-words.js';
 import { el } from './dom.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 import { reboundTrackBlock } from './rebound-track.js';
 import { REBOUND_TRACK_WORDS } from '../../domain/market/story/rebound-track.js';
 import { fallDepthSaid, reboundTieSaid } from '../../domain/market/story/fall-rebound-said.js';
 import { foldSummary, keepOpenFolds, markFold } from './indicator-face.js';
-import { signedText, directionOf } from '../../domain/shared/number.js';
+import { directionOf, changeText } from '../../domain/shared/number.js';
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN } from '../../data/artifact-registry.js';
 import { afterHoursRegularMoves, latestMarketInterpretation } from '../../data/selectors/interpretation.js';
 import { marketStoryInput, macroReleasesLoaded } from '../../data/selectors/schedule-inputs.js';
@@ -54,13 +55,13 @@ function bars(doc, story, day = null) {
     line.append(el(doc, 'span', row.label, 'briefing-move-label'),
       signedTrack(doc, [signedFill(doc, row.pct, max, { className: row.group === 'other' ? 'is-other' : '' })], 'briefing-move-track'),
       // A leg on its own market's sessions (the KRX ones end a day later) names its end date.
-      el(doc, 'span', `${signedText(row.pct, 1, '%')}${row.asOf && row.asOf !== story.asOf ? ` (${shortDate(row.asOf)})` : ''}`, 'briefing-move-value'));
+      el(doc, 'span', `${changeText(row.pct)}${row.asOf && row.asOf !== story.asOf ? ` (${shortDate(row.asOf)})` : ''}`, 'briefing-move-value'));
     if (live) {
       line.dataset.live = 'true';
       // "종가 뒤 지금 -12.3% (… 관측)" carried no close date and said "지금" for any age. The close it is measured
       // from is named; "지금" only for an observation inside the live age limit (quote-now.js).
       const now = quoteIsNow(live.observedAt, { allDay: true });
-      line.append(el(doc, 'span', `${shortDate(live.closeDate)} 종가 뒤 ${now ? '지금 ' : ''}${signedText(live.change, 1, '%')} (${kstMinute(live.observedAt)} 관측)`, 'briefing-move-live'));
+      line.append(el(doc, 'span', `${shortDate(live.closeDate)} 종가 뒤 ${now ? '지금 ' : ''}${changeText(live.change)} (${kstMinute(live.observedAt)} 관측)`, 'briefing-move-live'));
     }
     wrap.append(line);
   }
@@ -142,7 +143,7 @@ function detailFold(doc, root, story) {
       const tr = el(doc, 'tr');
       tr.dataset.symbol = row.symbol;
       const direction = directionOf(row.pct, 1);
-      const move = el(doc, 'td', signedText(row.pct, 1, '%'), direction === 'up' ? 'is-up' : direction === 'down' ? 'is-down' : '');
+      const move = el(doc, 'td', changeText(row.pct), direction === 'up' ? 'is-up' : direction === 'down' ? 'is-down' : '');
       tr.append(el(doc, 'td', `${row.name} ${shortDate(row.date)}`), move, el(doc, 'td', row.reason || '보도된 이유 없음'), el(doc, 'td', row.capex || '—'));
       body.append(tr);
     }
@@ -211,7 +212,8 @@ export function openingLine(doc, line, { tag = false } = {}) {
   const p = el(doc, 'p', null, 'opening-line');
   p.dataset.part = line.id;
   if (line.label) p.append(tag ? el(doc, 'span', line.label, 'sx-chip sx-chip--sm') : el(doc, 'b', line.label, 'opening-line__label'), doc.createTextNode(tag ? ' ' : ' — '));
-  p.append(doc.createTextNode(line.said.text));
+  // The owner line counts spreads and rate moves in bp (fold, AI); the face prints them in %p (face-terms.js).
+  p.append(doc.createTextNode(faceCreditTerms(line.said.text)));
   return p;
 }
 
@@ -280,7 +282,7 @@ export function paintSignalFace(doc, host, opening, history = null) {
   if (tracker) rebound.append(tracker);
   else rebound.append(el(doc, 'h2', '하락 위치', 'rebound-track__head'), ...fallBlock(doc, opening, history), ...rotation, ...raw);
   const rows = el(doc, 'div', null, 'next-rows mk-opening__next');
-  rows.append(...(rotation.length ? [nextRow(doc, '테마와 섹터', '묶음별 자금 쏠림', 'themes')] : []),
+  rows.append(...(rotation.length ? [nextRow(doc, '테마와 섹터', '묶음별 수익률', 'themes')] : []),
     nextRow(doc, '오늘', tracker ? '하락 위치와 직전 세션' : '직전 세션', 'home'),
     ...(tracker ? [nextRow(doc, '시나리오와 전망', '조건별 대응', () => globalThis._aioShowPageView?.('page-signal', 'story', { byReader: true }))] : []));
   host.replaceChildren(rebound, rows);
@@ -363,13 +365,22 @@ function paintHeadRead(doc, root, interpretation, opening, history) {
   let tie = doc.getElementById('regime-head-bridges');
   if (!tie) { tie = el(doc, 'div', null, 'mk-hero__bridges'); tie.id = 'regime-head-bridges'; tie.hidden = true; prev.before(tie); }
   const asOf = opening?.available ? opening.asOf : null;
-  if (!asOf || !Array.isArray(history)) { node.hidden = true; tie.hidden = true; return; }
+  // index.html holds the line with [data-pending] until the close record has loaded; with the record and no session it goes.
+  if (!asOf || !Array.isArray(history)) {
+    tie.hidden = true;
+    if (Array.isArray(history) && history.length) { delete node.dataset.pending; node.hidden = true; } else node.hidden = !('pending' in node.dataset);
+    return;
+  }
   const narrative = dayNarrative({ opening, day: root?.[MARKET_DAY.key] || null, regime: interpretation?.regime || null, briefs: root?.[EVENT_BRIEFS.key] || null,
     calendar: root?.[EARNINGS_CALENDAR.key] || null, advanceRatio: sessionAdvanceRatio(history, asOf), bridge: signalBridgeInput(root, interpretation, opening) });
   const shape = narrativeFor('signal', narrative).join(' ');
   tie.replaceChildren(...bridgeLines(doc, bridgesFor('signal', narrative.input), [shape]));
   tie.hidden = !tie.childElementCount;
   const before = history.filter((row) => row?.date < asOf && Number.isFinite(row.spx) && row.seriesMode === 'completed-market-cut').at(-1)?.date || null;
+  // The stage reader is a lazy chunk: on the first paint the line holds its place (v2-market.css [data-pending]) until the
+  // sentence lands, so the board under it is not pushed down a second time after the mount.
+  if (!node.textContent) { node.dataset.pending = ''; node.hidden = false; }
+  const settle = () => { delete node.dataset.pending; };
   (headStages ||= import('../../domain/market/regime/rally-stages.js')).then(({ rallyStages, rallyStageChangeSaid }) => {
     // The stage and its giveback in one sentence from the ladder's owner (rally-stages.js rallyStageChangeSaid), the
     // name the stage bar prints too.
@@ -381,7 +392,8 @@ function paintHeadRead(doc, root, interpretation, opening, history) {
     const text = [shape || `${basis}.`, stage].filter(Boolean).join(' ');
     node.textContent = text;
     node.hidden = !shape && !stage;
-  }).catch(() => { headStages = null; });
+    settle();
+  }).catch(() => { headStages = null; settle(); node.hidden = !node.textContent; });
 }
 
 /**

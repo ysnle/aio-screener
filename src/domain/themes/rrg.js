@@ -6,6 +6,8 @@
 // both on the same RRG_RATIO_SESSIONS span; rrg.v2 divided a 100-session-window ratio by a ~51-session-window ratio
 // at the midpoint, so a steady relative trend (no change in speed) read 102.5 (선도) or 97.6 (후행) instead of 100; on
 // the 10/16 artifact 17 of the 31 ETFs sat in a different quadrant than the same-window reading.
+import { niceStep } from '../shared/nice-step.js';
+
 export const RRG_MODEL_VERSION = 'rrg.v3';
 export const RRG_RATIO_SESSIONS = 50;
 export const RRG_MOMENTUM_LAG = 10;
@@ -120,21 +122,15 @@ export function computeRelativeRotation({ history = null, benchmarkHistory = nul
 
 // Expert review M09: the scatter used a fixed ±3.5 window around 100, so 8 of 11 sectors sat clipped on the edge
 // (XLI·XLY·XLRE·XLU on one corner point). The axes now span the plotted points, always include the 100 baseline
-// that splits the quadrants, and carry round tick values so a position can be read back.
-function niceStep(span, target = 5) {
-  const raw = span / target;
-  const power = 10 ** Math.floor(Math.log10(raw));
-  const unit = raw / power;
-  return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10) * power;
-}
-
+// that splits the quadrants, and carry round tick values so a position can be read back. The round step is the one rule
+// of src/domain/shared/nice-step.js (axis-ticks.js's), cut into five parts here.
 function axisOf(values) {
   const list = values.filter((value) => Number.isFinite(value));
   let min = Math.min(100, ...list);
   let max = Math.max(100, ...list);
   const pad = Math.max(0.5, (max - min) * 0.08);
   min -= pad; max += pad;
-  const step = niceStep(max - min);
+  const step = niceStep(max - min, 5);
   min = Math.floor(min / step) * step;
   max = Math.ceil(max / step) * step;
   const ticks = [];

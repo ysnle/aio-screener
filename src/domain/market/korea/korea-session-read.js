@@ -35,15 +35,17 @@ function causeSaid(pull, kr, linked, wrap) {
 }
 
 /**
- * @param {{history?: object[], flows?: object|null, pull?: object|null, cause?: string|null, news?: object[]}} input
+ * @param {{history?: object[], flows?: object|null, pull?: object|null, cause?: string|null, news?: object[], live?: object|null}} input
  *   `flows`: buildKrInvestorFlowView; `pull`: day/korea-pull.js koreaPull (used only when it is of the same session);
  *   `cause`: the day ledger's cause label for the KOSPI fact, when one is linked; `news`: the page's news rows (data.json
- *   news, newsIntraday, the six-hour slots), read for the session's closing wrap report.
- * @returns {null|{date: string, move: number, state: 'pending'|'reflected', head: object, flow: object, cause: object,
+ *   news, newsIntraday, the six-hour slots), read for the session's closing wrap report; `live`: the KRX session trading
+ *   now (korea-live.js koreaLiveSaid, the 한국 view's) — while there is one it leads, the close's head follows it, and the
+ *   pending line says that session is trading on the US move instead of "first opening".
+ * @returns {null|{date: string, move: number, state: 'pending'|'reflected', live: object|null, head: object, flow: object, cause: object,
  *   lede: object, order: object, pending: object, lines: Array<{id: string, label: string, said: object}>}}
  */
-export function koreaSessionRead({ history = [], flows = null, pull = null, cause = null, news = [] } = {}) {
-  const link = koreaSessionLink({ history, flows });
+export function koreaSessionRead({ history = [], flows = null, pull = null, cause = null, news = [], live = null } = {}) {
+  const link = koreaSessionLink({ history, flows, liveDate: live?.date || null });
   if (!link) return null;
   const line = (id) => link.lines.find((row) => row.id === id)?.said || NOTHING;
   const kr = link.kr;
@@ -54,7 +56,7 @@ export function koreaSessionRead({ history = [], flows = null, pull = null, caus
   const wrap = cause ? null : indexWrapReport(news, { asset: 'kospi', date: kr.date, change: kr.move });
   const causeLine = causeSaid(pull?.sessionDate === kr.date ? pull : null, kr, cause, wrap);
   return {
-    date: kr.date, move: kr.move, state: link.state,
+    date: kr.date, move: kr.move, state: link.state, live: live || null,
     head: head?.date === kr.date ? head.said : NOTHING,
     flow, cause: causeLine, lede: sayJoin([flowDay, causeLine], ' '),
     // Chronological: the US session it followed, then the one it has not reflected yet.

@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createThread } from '../src/ui/chat/thread.js';
 import { installRefreshScheduler } from '../src/app/refresh-scheduler.js';
 import { createOnDemandSymbolReader } from '../src/data/on-demand-symbol.js';
 import { installServerDataLoader } from '../src/data/server-data-loader.js';
@@ -209,6 +210,7 @@ function offlinePage(win, globalsForPage) {
     applyLiveQuotes() {}, updateDataStatusError() {}, showDataError() {}, ...globalsForPage
   };
   own.window = own;
+  own.createThread = (deps) => createThread({ ...deps, doc: own.document, win: own });
   return new Proxy(own, { get: (target, key) => (key in target ? target[key] : win[key]) });
 }
 {
@@ -260,7 +262,8 @@ function offlinePage(win, globalsForPage) {
 }
 
 // SM-08 — the real request lifecycle and panel context switch cut out of src/ui/chat/panel.js, with one shared conversation
-// state (what src/ui/components/chat-sessions.js installs).
+// state (what src/ui/components/chat-sessions.js installs). v61.02: the panel's own getChatState reads
+// window.__aioChatSessions.shared; the case no longer replaces it, so it tests the path the browser runs.
 {
   const source = readFileSync(new URL('../src/ui/chat/panel.js', import.meta.url), 'utf8');
   const cut = (from, to) => { const a = source.indexOf(from), b = source.indexOf(to, a); assert(a >= 0 && b > a, `v59.74 SM-08: ${from} is found in src/ui/chat/panel.js`); return source.slice(a, b); };
@@ -273,13 +276,13 @@ function offlinePage(win, globalsForPage) {
     CHAT_CONTEXTS: { home: { title: '오늘' }, macro: { title: '매크로' } }, _aiDefaultChips: {}
   };
   own.window = own;
+  own.createThread = (deps) => createThread({ ...deps, doc: own.document, win: own });
   const inert = () => new Proxy(function () {}, { apply: () => undefined, get: (_, key) => (key === 'then' ? undefined : inert()) });
   const context = vm.createContext(new Proxy(own, { has: () => true, get: (target, key) => (key in target ? target[key] : key === Symbol.unscopables ? undefined : inert()) }));
   vm.runInContext(`${cut('const chatState = {};', "if (typeof window !== 'undefined') {")}
 var _aiCurrentCtx = 'home'; var _aiCtxMap = { home: 'home', macro: 'macro' };
-${cut('function updateAIPanelContext(', 'function _aioSyncQuestionCount(')}
-getChatState = function () { return this.__shared; }.bind(this);
-this._aioKeepRunningAnswer = function (from, to) { return !!(from && to && this.__shared._activeRequest); }.bind(this);`, Object.assign(context, { __shared: shared }));
+${cut('function updateAIPanelContext(', 'function _aioSyncQuestionCount(')}`, Object.assign(context, { __aioChatSessions: { shared } }));
+  assert.equal(context.getChatState(), shared, 'v61.02 SM-08: the panel reads the installed shared conversation (window.__aioChatSessions.shared)');
   const run = context._aioBeginChatRequest('home', '질문', { entrypoint: 'unified-chat', buttonId: 'ai-panel-btn', idleLabel: '전송' });
   assert.equal(button.disabled, true, 'v59.74 SM-08: a running answer holds 전송');
   context.updateAIPanelContext('macro');
@@ -311,11 +314,12 @@ this._aioKeepRunningAnswer = function (from, to) { return !!(from && to && this.
     CHAT_CONTEXTS: { home: { title: '오늘' }, macro: { title: '매크로' } }, _aiDefaultChips: {}
   };
   own.window = own;
+  own.createThread = (deps) => createThread({ ...deps, doc: own.document, win: own });
   const context = vm.createContext(new Proxy(own, { has: () => true, get: (target, key) => (key in target ? target[key] : key === Symbol.unscopables ? undefined : inert()) }));
   vm.runInContext(`${cut('const chatState = {};', "if (typeof window !== 'undefined') {")}
 var _aiCurrentCtx = 'home'; var _aiCtxMap = { home: 'home', macro: 'macro' };
-${cut('function updateAIPanelContext(', 'function _aioSyncQuestionCount(')}
-getChatState = function () { return this.__shared; }.bind(this);`, Object.assign(context, { __shared: sessions.shared, _aioKeepRunningAnswer: sessionsRoot._aioKeepRunningAnswer }));
+${cut('function updateAIPanelContext(', 'function _aioSyncQuestionCount(')}`, Object.assign(context, { __aioChatSessions: sessions }));
+  assert.equal(context.getChatState(), sessions.shared, 'v61.02 SM-08b: the panel reads the shared conversation chat-sessions.js installed');
   const run = context._aioBeginChatRequest('home', '질문', { entrypoint: 'unified-chat', buttonId: 'ai-panel-btn', idleLabel: '전송' });
   context.updateAIPanelContext('masters'); // a screen without an AI context
   assert.equal(sessions.shared._activeRequest, run, 'v60.02 SM-08b: moving to a screen without an AI context keeps the running answer');

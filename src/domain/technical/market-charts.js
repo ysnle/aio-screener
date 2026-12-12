@@ -14,8 +14,9 @@ import { TREND_PHASE_LABELS, bufferedTrend, trendKey } from './bands.js';
 import { rallyAttemptRead, leaderConfirmation, RALLY_INDEX_LABEL } from '../market/regime/rally-attempt.js';
 import { FOLLOW_THROUGH_WORDS } from '../content/rebound-words.js';
 import { RULES } from '../rules/thresholds.js';
-import { rsiWilder, fromYearHigh, weeklyCloses, weinsteinStage } from './definitions.js';
+import { rsiWilder, fromYearHigh, weeklyCloses, weinsteinStage, extremeWord } from './definitions.js';
 import { analyzeChart } from './chart-analysis.js';
+import { verdictTone } from './verdict-tone.js';
 import { buildChartScenarios } from './chart-scenarios.js';
 import { INDEX_READ_WORDS, CONFIRM_INDEXES, movingAverage, swingPointsOf, standingSwings, indexBoundary, bounceRead, volumeCells, crashDayEvents, crossConfirmation } from './index-read.js';
 import { stampDay } from '../shared/session-date.js';
@@ -43,8 +44,7 @@ export function rsiOf(closes, period = 14) {
   return rsiWilder((closes || []).map((row) => row.value), period);
 }
 
-/** A card's tone from its trend: the classifier's own tone (favorable / neutral / burden). */
-const TONE = Object.freeze({ favorable: 'up', burden: 'down' });
+/** A card's tone from its trend: the classifier's own verdict tone (favorable / neutral / burden, verdict-tone.js). */
 // v59.71 (owner 11/07 '가격 움직임과 거래량이 가장 근본'): what the volume said, from the history the producers already
 // keep — the S&P 500's distribution days (a close down 0.2% or more on more volume than the session before, last 25
 // sessions) and the Nasdaq Composite's rally attempt / follow-through day (a 1.25%+ gain on rising volume). Only the
@@ -135,20 +135,20 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
     const band = breadth.above50 >= broadAbovePct ? `${broadAbovePct}% 이상` : breadth.above50 < narrowBelowPct ? `${narrowBelowPct}% 미만` : `${narrowBelowPct}~${broadAbovePct}%`;
     breadthRow = ['구성 종목 중 50일선 위', `${breadth.above50.toFixed(0)}% (${band})`];
   }
-  const facts = [fromHigh == null ? null : `장중 고점 대비 ${signed(fromHigh)}`, s50 == null ? null : `50일선 ${signed(s50)}`, s200 == null ? null : `200일선 ${signed(s200)}`].filter(Boolean).join(' · ');
+  const facts = [fromHigh == null ? null : `${extremeWord({ basis: 'intraday' })} 대비 ${signed(fromHigh)}`, s50 == null ? null : `50일선 ${signed(s50)}`, s200 == null ? null : `200일선 ${signed(s200)}`].filter(Boolean).join(' · ');
   // The raw table holds what the three lines do not say: the lines' own levels (the boundary's swing, the lower price)
   // are not repeated here.
   const away = (value) => (Number.isFinite(value) ? `${money(value)} (${signed((value / close - 1) * 100)})` : null);
-  const verdict = cardVerdict({ list, closes, field, positionOnly, history, leaders, money, away, trendWord, tone: TONE[current?.tone] || 'neutral', support });
+  const verdict = cardVerdict({ list, closes, field, positionOnly, history, leaders, money, away, trendWord, tone: verdictTone(current?.tone), support });
   const numbers = [['종가', money(close)], ['50일선', Number.isFinite(ma50) ? money(ma50) : '—'], ['200일선', Number.isFinite(ma200) ? money(ma200) : '—'],
-    ['1년 최고 종가', `${money(high.value)} (${md(high.date)})`], ['RSI(14)', rsi === null ? '—' : rsi.toFixed(0)],
+    [extremeWord({ span: '1년' }), `${money(high.value)} (${md(high.date)})`], ['RSI(14)', rsi === null ? '—' : rsi.toFixed(0)],
     ['50일선 20일 기울기', Number.isFinite(ma50Before) && ma50Before > 0 ? signed((ma50 / ma50Before - 1) * 100) : '—']];
   if (verdict.scenarios?.available) numbers.push(['위 확인 가격', away(verdict.scenarios.resistance) || '—']);
-  if (level?.support) numbers.push(['6개월 최저 종가', `${num(level.support.value)} (${md(level.support.date)})`]);
+  if (level?.support) numbers.push([extremeWord({ side: 'low', span: '6개월' }), `${num(level.support.value)} (${md(level.support.date)})`]);
   if (top) numbers.push(['쌍봉 목선', `${num(top.neck.value)} (${md(top.first.date)}·${md(top.second.date)} 고점 사이, ${top.state === 'broken' ? '아래로 내려옴' : '근처'})`]);
   if (breadthRow) numbers.push(breadthRow);
   return {
-    field, label, symbol, source: positionOnly ? 'closes' : 'bars', asOf: closes.at(-1).date, close, trend, trendWord, tone: TONE[current?.tone] || 'neutral',
+    field, label, symbol, source: positionOnly ? 'closes' : 'bars', asOf: closes.at(-1).date, close, trend, trendWord, tone: verdictTone(current?.tone),
     rsi, ma50, ma200, s50, s200, fromHigh, high, support, resistance, doubleTop: top,
     series: year.series, ma50Series: ma50Series.slice(-252), ma200Series: year.ma200Series,
     facts, numbers, ...verdict
@@ -158,8 +158,8 @@ export function barsChartReading({ bars, field, label, symbol = null, positionOn
 export const CARD_LINE_LABELS = Object.freeze({ place: '자리', confirm: '확인', invalid: '무효' });
 // The card face's one price line: the close under which the verdict weakens, shown while it is within farPct of the close.
 export const CARD_LINE_RULES = Object.freeze({ farPct: 10 });
-// A boundary state's side: a crossing up holds or is being tried; a crossing down, or a failed one, weighs.
-const BOUNDARY_TONE = Object.freeze({ attempt: 'up', accepted: 'up', 'false-break': 'up', failed: 'down', breakdown: 'down', flipped: 'down' });
+// A boundary state's verdict tone: a crossing up holds or is being tried; a crossing down, or a failed one, weighs.
+const BOUNDARY_TONE = Object.freeze({ attempt: 'favorable', accepted: 'favorable', 'false-break': 'favorable', failed: 'burden', breakdown: 'burden', flipped: 'burden' });
 const CROSS_SIDE = Object.freeze({ above: '직전 스윙 고점 위', below: '직전 스윙 저점 아래', inside: INDEX_READ_WORDS.confirmation.inside });
 
 /**
@@ -209,7 +209,7 @@ function cardVerdict({ list, closes, field, positionOnly, history, leaders, mone
     leaderRead && (leaderRead.state !== 'waiting' || leaderRead.today) ? ['FTD 뒤 주도주 돌파', `${leaderRead.word}${leaderRead.breakouts != null ? ` — ${leaderRead.since}거래일 동안 돌파 ${leaderRead.breakouts}${leaderRead.failed != null ? `, 피벗 아래 복귀 ${leaderRead.failed}` : ''}` : ''}${leaderRead.today ? ` · ${md(leaderRead.today.asOf)} 스크리너 돌파 ${leaderRead.today.breakouts}/${leaderRead.today.judged}` : ''}`] : null
   ]);
   const lower = scenarios?.available ? { value: scenarios.support, basis: '아래 약화 가격' } : support ? { value: support.value, basis: `아래 스윙 저점 (${md(support.date)})` } : null;
-  const lowerLine = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'down') : null;
+  const lowerLine = lower ? line('invalid', away(lower.value), [['기준', lower.basis]], 'burden') : null;
   // A weakening price further than CARD_LINE_RULES.farPct under the close is not the card's line (코스닥 −14.7% read as the
   // next step); it stays a raw-table row (`far`).
   const lowerPct = lower && closes.length ? (lower.value / closes.at(-1).value - 1) * 100 : null;
@@ -419,13 +419,41 @@ export function stockTableSessionBehind(rows, asOf) {
 // follows in the order the cards show it.
 const TREND_ORDER = Object.freeze(['up', 'up-shaken', 'recovery', 'near50', 'unconfirmed', 'pullback', 'rebound', 'breakdown', 'down']);
 
-/** How many of the cards are in each trend, strongest state first (the AI packet's count line). */
-export function chartsConclusion(readings) {
+/**
+ * The one state word an index card shows, with its tone: the 자리 line's head (the line the close last crossed, else the
+ * trend word). An index card on closes reads its sentence against the standing swing high (`swingRow`, the index's
+ * crossConfirmation row): a crossing up of an older, lower line ("돌파 수용", "돌파 시도") over a close still under that
+ * high reads against it (러셀 2000, 12/8), so the head is the trend word. The card (market-candles.js), the count line and
+ * the AI packet (scripts/lib/screen-reading.mjs) read this.
+ */
+export function cardHead(reading, swingRow = null) {
+  if (!reading) return null;
+  const place = reading.lines?.find((line) => line.key === 'place') || null;
+  const against = reading.source === 'closes' && !!swingRow && !swingRow.aboveHigh && ['accepted', 'attempt'].includes(reading.boundary?.state);
+  return against || !place?.head ? { word: reading.trendWord, tone: reading.tone } : { word: place.head, tone: place.tone || reading.tone };
+}
+
+/** Every word a card head can show: the trend words and the boundary states. */
+export const CARD_HEAD_WORDS = Object.freeze([...new Set([...Object.values(TREND_WORDS), ...Object.values(INDEX_READ_WORDS.boundary)])]);
+
+const swingRowOf = (confirmation, field) => (confirmation?.rows || []).find((row) => (row.field || row.id) === field) || null;
+
+/**
+ * The cards' state words counted, strongest trend first: { total, counts: [[word, n]], heads: [{ label, word }] }. One count
+ * for the face's fallback line and the AI packet, so the reading's count sentence is checked against the words the cards show.
+ */
+export function cardHeadCounts(readings, confirmation = null) {
   const list = (Array.isArray(readings) ? readings : []).filter(Boolean);
-  if (!list.length) return '';
+  const heads = list.map((r) => ({ label: r.label, trend: r.trend, word: cardHead(r, swingRowOf(confirmation, r.field)).word }));
   const words = [];
-  for (const key of [...TREND_ORDER, ...list.map((r) => r.trend)]) for (const r of list) if (r.trend === key && !words.includes(r.trendWord)) words.push(r.trendWord);
-  return `지수 ${list.length}개 중 ${words.map((word) => `${word} ${list.filter((r) => r.trendWord === word).length}개`).join(', ')}`;
+  for (const key of [...TREND_ORDER, ...heads.map((h) => h.trend)]) for (const h of heads) if (h.trend === key && !words.includes(h.word)) words.push(h.word);
+  return { total: heads.length, counts: words.map((word) => [word, heads.filter((h) => h.word === word).length]), heads: heads.map(({ label, word }) => ({ label, word })) };
+}
+
+/** How many of the cards show each state word, strongest trend first (the AI packet's count line). */
+export function chartsConclusion(readings, confirmation = null) {
+  const { total, counts } = cardHeadCounts(readings, confirmation);
+  return total ? `지수 ${total}개 중 ${counts.map(([word, n]) => `${word} ${n}개`).join(', ')}` : '';
 }
 
 // The boundary states in plain words for the lead sentence (the card heads keep INDEX_READ_WORDS; their definitions are

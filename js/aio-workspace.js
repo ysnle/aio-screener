@@ -1172,7 +1172,7 @@ function importPortfolio(event) {
     // Duplicate rows merge once the merge rule is loaded.
     var mergeModule = null; try { mergeModule = window._aioHoldingMerge ? await window._aioHoldingMerge() : null; } catch (_) {}
     var api = window._pfPortfolioBackup, parsed = api ? api.parse(e.target.result) : { ok: false }, c = parsed.contents, bundle = parsed.kind === 'bundle';
-    if (!parsed.ok) { showToast('파일 형식이 올바르지 않습니다.'); return; }
+    if (!parsed.ok) { showToast(parsed.reason === 'incomplete-bundle' ? '백업 항목이 빠졌거나 형식이 맞지 않아 기존 기록을 유지했습니다.' : '파일 형식이 올바르지 않습니다.'); return; }
     // v59.45 (PASS27 P27-IMPORT-01): what the import changed on the way in is named before the reader confirms.
     var adj = parsed.adjustments || {}, mergedText = mergeModule ? mergeModule.mergedImportText(adj.positionsMerged) : '';
     showConfirmModal('데이터 가져오기', api.describeImport(parsed, { held: getPortfolioData(), mergedText: mergedText }), async function() {
@@ -1497,4 +1497,3 @@ function saveChatEntry(ctxId, question, answer) {
 // getDataAge / renderStaleWarning retired (their only sinks, the risk-monitor grids, are gone).
 // ═══ v48.14: 한국 주요 이슈 카드 자동 렌더링 (Agent P1-21 — newsCache 재사용) ═══
 // kr-home 진입 시 호출. 08:00 KST 완료 24h 한국 관련 뉴스 Top 4 자동 추출해 카드 교체.
-// renderKrIssues 퇴역 — kr-home 이슈 컨테이너가 페이지와 함께 삭제됨

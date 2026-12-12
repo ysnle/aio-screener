@@ -131,6 +131,15 @@ body.dark-theme, :root:has(body.dark-theme) { color-scheme: dark; }
 #snapshot-stale-warning[data-tone="warn"] { background: var(--gold-3); border-color: var(--amber-6); color: var(--amber-11); }
 #snapshot-stale-warning[data-tone="reference"] { background: var(--green-3); border-color: var(--blue-6); color: var(--color-text-primary); }
 #snapshot-stale-warning[data-tone="stale"] { background: var(--red-3); border-color: var(--red-6); color: var(--color-text-error); }
+/* v61.02: a notice that appeared after 오늘 painted (data-status-surface.js _showNotice) floats over the screen's foot instead of
+   pushing the blocks down; its tint is laid on the page colour (::before, under the text), above the phone tab bar. */
+#snapshot-stale-warning[data-place="overlay"] { position: fixed; z-index: 230; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; isolation: isolate; box-shadow: 0 6px 24px rgba(var(--ink-rgb), 0.18); }
+#snapshot-stale-warning[data-place="overlay"]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(rgba(var(--ink-rgb), 0.12), rgba(var(--ink-rgb), 0.12)), var(--color-background-body); }
+@media (max-width: 1023px) { #snapshot-stale-warning[data-place="overlay"] { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
+#page-market-news #news-stale-banner[data-place="overlay"] { position: fixed; z-index: 230; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; isolation: isolate; box-shadow: 0 6px 24px rgba(var(--ink-rgb), 0.18); }
+#page-market-news #news-stale-banner[data-place="overlay"]::before, #page-market-news #news-stale-banner[data-place="overlay"]::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-background-body); }
+#page-market-news #news-stale-banner[data-place="overlay"]::after { background: var(--sx-warn-bg); } /* the tint over the page colour */
+@media (max-width: 1023px) { #page-market-news #news-stale-banner[data-place="overlay"] { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
 #data-status-panel[data-status] { color: var(--gold-11); }
 #data-status-panel[data-status="ok"] { color: var(--color-text-success); }
 #data-status-panel[data-status="warn"] { color: var(--color-text-warning); }
@@ -145,6 +154,11 @@ body.dark-theme, :root:has(body.dark-theme) { color-scheme: dark; }
 /* Phones and touch tablets read one step larger: the same size inputs need there, so text and fields agree. */
 @media (max-width: 1023px) and (pointer: coarse) { :root, body { --fs-reading: 16px; } }
 .page :is(.page-lens__line, .mk-narr__facts > dd, .briefing-earnings-facts, .regime-evidence > dd, .sx-disclosure__text, .sx-disclosure > p, .regime-read, .event-brief__figures > li, .event-brief__reasons > li, .event-brief__headline, .sx-evidence, .sx-evidence > span, .regime-flip, .macro-stat-line, .briefing-day-more > li, .briefing-day-evidence > li, .mx-ch__next > dd, .mx-ch__detail > dd, .mx-ch__range-line, .macro-group-fact, .mk-narr__line, .mk-narr__attention, .mk-narr__choices > li, .mk-narr__question, .mk-narr__frame, .mk-narr__why, .mk-hero__prev, .mk-synth__step-text, .mk-synth__branch-lines > dd, .rates-curve-fact, .flow-lead, .sh-soft-body, .leaders-line__evidence, .leaders-line__read, .market-lean__item, .market-lean__read, .mk-story__read, .briefing-hypothesis, .breadth-drill-mix, .ai-chain__reading, .scr-ranking-method > p, .session-bridge__line, .home-day__narr, .event-briefs__flows-text, .news-item-summary, .news-item-chain, .sector-map-detail, .aio-note-fold__text) { font-size: var(--fs-reading); line-height: var(--lh-reading); }
+/* v61.02 C-12: two widths. A page takes --page-wide-max (soft-ui.css .page.active), which tables, charts and card grids
+   use; a run of prose is one measure, --page-reading-max, on every screen — the 브리핑 report is that column as a whole.
+   Zero specificity: a block that sets its own measure (72ch heads, a card's grid cell) keeps it. */
+:where(.page) :where(p, dd):where(:not([class])),
+:where(.page) :where(.screen-reading__text, .opening-line, .head-lede, .ind-method__lead, .ind-method__text, .co-text, .co-lead, .mk-story__read, .sx-disclosure__text, .aio-note-fold__text, .news-item-summary, .ai-chain__reading, .regime-read) { max-width: var(--page-reading-max); }
 
 
 /* ═══ 9. Phone baseline ══════════════════════════════════════════════════ */

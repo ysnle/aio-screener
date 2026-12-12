@@ -31,7 +31,7 @@ export default async function run({ load, fail }) {
   ok(stockHead({ ...base, move: NaN }) === null, 'v60.86 a missing quote gives no head (the price header carries the dated move)');
   // C5 next: the line after the head names the next dated check.
   const next = nextCheck({ symbol: 'CRM', session: '2026-12-03', due: { kind: 'next', date: '2026-12-10', hour: 'amc' }, nowMs: Date.parse('2026-12-04T00:00:00Z') });
-  ok(/다음 확인: .*12\/10/.test(next?.text || ''), `v60.86 C5 the next check names the next report day (${next?.text})`);
+  ok(/다음에 볼 것: .*12\/10/.test(next?.text || ''), `v60.86 C5 the next check names the next report day (${next?.text})`);
   // The month median names its window like the session tile ("12/4 하루"): 12/4 printed "최근 한 달 중앙값 -6.4%" with no end.
   const month = nextCheck({ symbol: 'NVDA', session: '2026-12-04', month: { id: 'semiconductor', label: '반도체', change: -6.4, count: 50 } });
   ok(month?.context?.text === '반도체 테마 11/5~12/4 한 달(50종목 중앙값) -6.4%입니다.', `v60.86 int3/int4 the theme month names its sessions' dates, apart from the rotation's 11/6~12/4 (${month?.context?.text})`);
@@ -62,7 +62,9 @@ export default async function run({ load, fail }) {
   const nowMs = Date.parse('2026-11-25T07:00:00Z');
   const tie = stockEarningsTie({ symbol: 'NVDA', row: { factorSessionDate: '2026-11-24', valuationPrice: 150, ret1m: -12, pctFromCloseHigh52w: -40 },
     estimate: { asOf: '2026-11-25T06:00:00Z', fwd: { from: '2027-01', to: '2027-10', eps: 12, minEstimates: 10, up4w: 3, down4w: 1 }, trailing: { eps: 10 } }, calendar: null, nowMs });
-  ok(tie?.parts?.meaning?.text === PRICED_IN_MEANING.ahead, `v60.86 far below the high with estimates not cut, 개요 says the priced-in owner's words (${tie?.parts?.meaning?.text})`);
+  const { APP_READING } = await load('src/domain/content/value-bands.js');
+  // v61.02: the same words, labelled as the app's reading (value-bands APP_READING), so 개요 never prints them as a fact.
+  ok(tie?.parts?.meaning?.text === `${APP_READING}: ${PRICED_IN_MEANING.ahead}`, `v60.86 far below the high with estimates not cut, 개요 says the priced-in owner's words (${tie?.parts?.meaning?.text})`);
   ok(!/이익이 아니라/.test(tie?.text || ''), `v60.86 개요 never says the opposite reading ("이익이 아니라 …") (${tie?.text})`);
 
   // ── Researched "not found" notes stay off the face; the sources fold keeps story.unverified ──
@@ -85,7 +87,7 @@ export default async function run({ load, fail }) {
   renderTickerHero(doc, { id: '005930.KS', quote: {} }, { _currentTickerId: '005930.KS', _aioGetCanonicalScreenerRows: () => [{ sym: '005930.KS', ret1d: 1.19, factorSessionDate: '2026-12-02' }] });
   const price = doc.getElementById('ticker-hero-price')?.textContent || '';
   const basis = doc.getElementById('ticker-hero-chg')?.textContent || '';
-  ok(price === '12/2 종가 +1.19%' && /거래소 종가 기준/.test(basis), `v60.86 a Korean listing without a price shows the dated move and its basis (${price} | ${basis})`);
+  ok(price === '12/2 종가 +1.2%' && /거래소 종가 기준/.test(basis), `v60.86 a Korean listing without a price shows the dated move and its basis (${price} | ${basis})`);
 
   // ── 포트폴리오: a holding without a price is counted, never "가격을 아직 못 받은" on the face ──
   const { buildPortfolioRead } = await load('src/domain/portfolio/portfolio-read.js');

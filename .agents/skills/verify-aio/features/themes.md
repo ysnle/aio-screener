@@ -29,8 +29,8 @@ Preconditions:
 - **Open.** Click sidebar `테마와 섹터`. The `요약` view opens on `page-themes`. Use the page tabs for each section: `요약` for sector bars and rotation, `테마 순위` for the member comparison, `지도` for the S&P 500 map and `AI 공급망` for the price · orders · funding card and its layer table.
 - **Cards.** `#rrg-quadrant-cards` has children; ≥1 detail chip.
 - **Scope.** Click `세부 업종` pill, then `11섹터`; each becomes `.active` and the chip set differs.
-- **Evidence and layer PER.** Click `근거` in `#sector-perf-tabs`; `#sector-perf-bars` carries `data-metric=evidence` and holds one sector table (≥6 rows, heads include `52주 저점·고점 근처` and `가격×추정`). `1주` returns to the period bars. Select `AI 공급망`; each row of `#themes-ai-chain table.ai-chain__layers` ends in `N배 → M배` or `—`.
-- **Ranking.** The ranking, the sector bars (`#sector-perf-tabs`) and the hero `#rrg-rotation-read` open on `1주`. In `#theme-strength-board`, pick `1일`, click the first `.tsr-row`; it turns `aria-expanded=true` and `.tsr-member-table` lists the members.
+- **Evidence and layer PER.** Click `근거` in `#sector-perf-tabs`; `#sector-perf-bars` carries `data-metric=evidence` and holds one sector table (≥6 rows, heads include `52주 저점·고점 근처` and `주가와 이익 전망`). `1주` returns to the period bars. Select `AI 공급망`; each row of `#themes-ai-chain table.ai-chain__layers` ends in `N배 → M배` or `—`.
+- **Ranking.** The ranking opens on 1주, the sector panel on 근거, and the hero gives the dated daily reading. In `#theme-strength-board`, pick `1일`, click the first `.tsr-row`; it turns `aria-expanded=true` and `.tsr-member-table` lists the members.
 - **Detail.** Switch the sector card to `회전` (`#themes-verdict-tabs [data-view=rrg]`; the card opens on `등락`), open `사분면별 섹터` (`#rrg-quadrant-fold > summary`), then click the first detail chip. `#theme-detail-panel` visible, >100 chars; page stays `page-themes`.
 - **Back.** Click `← 테마 목록으로`; the detail closes and the selected chip is inside the viewport again.
 - **To 종목.** Reopen that theme, then click its first visible `showTicker` chip. `page-ticker` active and `#ticker-hero-name` names that symbol.

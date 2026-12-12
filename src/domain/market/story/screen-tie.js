@@ -9,7 +9,7 @@ import { readNumber } from '../../shared/number.js';
 import { buildCloseSeries, sessionPointBack } from '../session/close-series.js';
 import { sentimentReadOf } from '../../briefing/market-read.js';
 import { policyPathOf } from './cross-market.js';
-import { SCREEN_TIE_SHAPES, SCREEN_TIE_QUIET, SCREEN_TIE_WORDS } from '../../content/screen-tie-words.js';
+import { SCREEN_TIE_SHAPES, SCREEN_TIE_QUIET, SCREEN_TIE_WORDS, screenTieWordSlots } from '../../content/screen-tie-words.js';
 import { sessionShape, sessionParticipation, sessionAdvanceRatio } from './session-shape.js';
 
 export const SCREEN_TIE_IDS = Object.freeze(Object.keys(SCREEN_TIE_WORDS));
@@ -86,11 +86,13 @@ function fxbondState({ regime, history, asOf, day }) {
   const state = axis.state === 'neutral' && axis.growthScare ? 'growthScare' : axis.state;
   const r = figure('tnx', 'change20d', asOf, (Number(last.value) - Number(from.value)) * 100, 'bp', '10년 금리 20거래일');
   const fact = dayFactOf(day, 'tnx', asOf);
+  // Where the 10-year sits in its year range: the neutral sentence words the level from it (content/value-bands.js).
+  const bands = { position: Number.isFinite(axis.decidedBy?.position) ? axis.decidedBy.position : null };
   if (fact && Number.isFinite(fact.change) && Number.isFinite(fact.z) && Math.abs(fact.z) >= RATE_DAY_LEAD_Z) {
-    return { state, lead: 'day', slots: { r, d: figure('tnx', 'change1d', asOf, fact.change, 'bp', '10년 금리 하루'), x: figure('tnx', 'z1d', asOf, Math.abs(fact.z), 'x', '평소 하루 변동', 1) } };
+    return { state, lead: 'day', bands, slots: { r, d: figure('tnx', 'change1d', asOf, fact.change, 'bp', '10년 금리 하루'), x: figure('tnx', 'z1d', asOf, Math.abs(fact.z), 'x', '평소 하루 변동', 1) } };
   }
   // The quiet read names the close it stands on (12/3 replay: the curve block is the official curve's 12/1, the head the 12/2 close).
-  return { state, slots: { r, l: figure('tnx', 'close', asOf, Number(last.value), 'rate', '10년 금리') } };
+  return { state, bands, slots: { r, l: figure('tnx', 'close', asOf, Number(last.value), 'rate', '10년 금리') } };
 }
 
 /** 테마와 섹터 / 한국: the playbook's theme stages of one market, on a basis that fits the session. */
@@ -151,5 +153,5 @@ export function screenTieOf(screen, { opening = null, regime = null, history = [
   if (!leadClass) return null;
   const key = read ? `${leadClass}:${read.state}` : null;
   if (!key || !words[key]) return null;
-  return { key, shape, state: read.state, said: say(words[key], read.slots) };
+  return { key, shape, state: read.state, said: say(words[key], { ...read.slots, ...screenTieWordSlots(screen, read.slots, read.bands) }) };
 }

@@ -1,23 +1,24 @@
 // 2026-10-01 information architecture (AGENTS.md): the routes are presented as screens (eight hubs over the 20 routes of architecture/route-owners.json). A screen's sub-routes are switched by the in-page tab bar below the topbar;
 // route ids, deep links and page owners stay unchanged until each screen is merged.
 import { readSavedStockSubject, saveStockSubject } from '../../data/stock-subject-store.js';
+import { installSectionIndex } from './section-index.js';
 export const ROUTE_HUBS = Object.freeze([
-  { id: 'today', label: '오늘', routes: [{ id: 'home', label: '요약' }, { id: 'briefing', label: '브리핑' }, { id: 'market-news', label: '뉴스' }] },
+  { id: 'today', label: '오늘', hint: '오늘 무엇이 움직였나', routes: [{ id: 'home', label: '요약' }, { id: 'briefing', label: '브리핑' }, { id: 'market-news', label: '뉴스' }] },
   // 시장 상태 and 매크로 are one screen — the verdict, then the evidence behind it, each tab named for itself.
-  { id: 'market', label: '시장과 매크로', plainTabs: true, routes: [{ id: 'signal', label: '시장 상태' }, { id: 'breadth', label: '시장 폭' }, { id: 'sentiment', label: '투자 심리' }, { id: 'macro', label: '매크로' }, { id: 'fxbond', label: '금리와 환율' }] },
+  { id: 'market', label: '시장과 매크로', hint: '지금 위험한가', plainTabs: true, routes: [{ id: 'signal', label: '시장 상태' }, { id: 'breadth', label: '시장 폭' }, { id: 'sentiment', label: '투자 심리' }, { id: 'macro', label: '매크로' }, { id: 'fxbond', label: '금리와 환율' }] },
   // 기술적 분석 is a screen of its own, like 매크로.
-  { id: 'charts', label: '기술적 분석', routes: [{ id: 'charts', label: '기술적 분석' }] },
-  { id: 'themes', label: '테마와 섹터', routes: [{ id: 'themes', label: '테마와 섹터', also: ['theme-detail'] }, { id: 'theme-detail', label: '테마 상세', tab: false }] },
+  { id: 'charts', label: '기술적 분석', hint: '가격이 어디쯤 와 있나', routes: [{ id: 'charts', label: '기술적 분석' }] },
+  { id: 'themes', label: '테마와 섹터', hint: '어느 업종이 이끄나', routes: [{ id: 'themes', label: '테마와 섹터', also: ['theme-detail'] }, { id: 'theme-detail', label: '테마 상세', tab: false }] },
   // One 종목 screen — 개요 · 재무 공시 are views of the same selected company. Owner 2026-11-19 ("탭 없애고 연결"):
   // the 차트 tab left for 기술적 분석; the hub line links there with the company (renderSubject).
   // The ticker page is cut into views (개요 · 쟁점과 전망, its page-views row); viewTabs shows each as a
   // tab of this line, so the screen reads 개요 · 쟁점과 전망 · 재무 공시.
   // v59.55 (flow review): 스크리너 before 종목 — find, then examine; the sidebar, phone tab bar and number keys share it.
-  { id: 'screener', label: '스크리너', routes: [{ id: 'screener', label: '스크리너' }] },
-  { id: 'stock', label: '종목', routes: [{ id: 'ticker', label: '개요', viewTabs: true }, { id: 'fundamental', label: '재무 공시' }] },
-  { id: 'portfolio', label: '포트폴리오', routes: [{ id: 'portfolio', label: '포트폴리오' }] },
+  { id: 'screener', label: '스크리너', hint: '어떤 종목이 조건에 맞나', routes: [{ id: 'screener', label: '스크리너' }] },
+  { id: 'stock', label: '종목', hint: '이 회사는 어떤가', routes: [{ id: 'ticker', label: '개요', viewTabs: true }, { id: 'fundamental', label: '재무 공시' }] },
+  { id: 'portfolio', label: '포트폴리오', hint: '내 종목은 어떤가', routes: [{ id: 'portfolio', label: '포트폴리오' }] },
   // 2026-10-05 owner decision: 리서치 라이브러리 — three research pages; the product guide is help (topbar), not research.
-  { id: 'learn', label: '리서치 라이브러리', routes: [{ id: 'principles', label: '개념·분석' }, { id: 'atlas', label: '산업 지도' }, { id: 'masters', label: '대가 보유 종목' }, { id: 'guide', label: '도움말', tab: false }] }
+  { id: 'learn', label: '리서치 라이브러리', hint: '개념, 산업, 대가의 보유 종목', routes: [{ id: 'principles', label: '개념·분석' }, { id: 'atlas', label: '산업 지도' }, { id: 'masters', label: '대가 보유 종목' }, { id: 'guide', label: '도움말', tab: false }] }
 ].map((hub) => Object.freeze({ ...hub, routes: Object.freeze(hub.routes.map((route) => Object.freeze({ ...route }))) })));
 
 export function hubForRoute(routeId) {
@@ -35,7 +36,7 @@ export function routeLabel(routeId) {
 }
 
 // The 종목 screen names the company all three tabs are about, and where the user came from.
-const SUBJECT_ORIGINS = Object.freeze({ home: '오늘', briefing: '브리핑', 'market-news': '뉴스', screener: '스크리너', themes: '테마', portfolio: '포트폴리오', masters: '대가 보유 종목', signal: '시장 상태', breadth: '시장 폭', sentiment: '투자 심리' });
+export const SUBJECT_ORIGINS = Object.freeze({ home: '오늘', briefing: '브리핑', 'market-news': '뉴스', screener: '스크리너', themes: '테마와 섹터', fundamental: '재무 공시', charts: '기술적 분석', technical: '기술적 분석', portfolio: '포트폴리오', masters: '대가 보유 종목', signal: '시장 상태', breadth: '시장 폭', sentiment: '투자 심리' });
 
 export function readStockSubject(root) {
   const symbol = String(root?._aioLastOpenedSymbol || '').trim().toUpperCase();
@@ -79,7 +80,8 @@ function renderSubject(documentRef, nav, subject, root, routeId) {
     box.appendChild(sym);
     if (subject.name) box.append(` ${subject.name}`);
   }
-  if (subject.from) {
+  // Overview owns the return control in its page header. Other stock tabs use the hub.
+  if (subject.from && routeId !== 'ticker') {
     const back = documentRef.createElement('button');
     back.type = 'button';
     back.className = 'aio-hub-subject-from';
@@ -101,7 +103,26 @@ function renderSubject(documentRef, nav, subject, root, routeId) {
   nav.appendChild(box);
 }
 
+// The sidebar marks the screen that holds the committed route — one rule for a click, an address, Back and
+// showTicker. 도움말 (guide, tab:false) is help: the topbar button marks it, not 리서치 라이브러리.
+export function menuHubFor(routeId) {
+  const hub = hubForRoute(routeId);
+  const route = hub?.routes.find((entry) => entry.id === routeId);
+  return hub && !(route?.tab === false && !hub.routes.some((entry) => (entry.also || []).includes(routeId))) ? hub.id : null;
+}
+
+export function markMenu(documentRef, routeId) {
+  const hubId = menuHubFor(routeId);
+  for (const item of documentRef?.querySelectorAll?.('.nav-item') || []) {
+    const on = !!hubId && item.dataset?.hub === hubId;
+    item.classList?.toggle?.('active', on);
+    if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute?.('aria-current');
+  }
+  return hubId;
+}
+
 export function renderHubTabs({ documentRef, routeId, root = globalThis }) {
+  markMenu(documentRef, routeId);
   const nav = documentRef?.getElementById?.('aio-hub-tabs');
   if (!nav) return null;
   delete nav.dataset.pending; // the static shell's held height (index.html, phone CLS)
@@ -199,7 +220,39 @@ export function showStockView({ root = globalThis, documentRef = root?.document,
 // is kept for the tab's session (src/data/stock-subject-store.js) and restored before the first render; a ?sym= deep link
 // still wins (it sets the subject). Run-6 #18: the restore goes through setStockSubject, the one place that sets the subject,
 // so every listener (the 차트 tab, the address) hears it.
-export function installRouteHubTabs({ root = globalThis, documentRef = root.document, activeRoute = () => null } = {}) {
+// Each menu item answers one question (오늘 = 오늘 무엇이 움직였나, 시장 = 지금 위험한가 …). The line is the
+// item's accessible description always (the sidebar item and its phone tab), and shows under the menu name on the first
+// visit only (the device store's aio_menu_hints_v1, handed in by the app layer: ui modules never open browser storage);
+// no modal, no tour.
+export const GLOSSARY_HINT = '낱말 뜻 찾기';
+export const MENU_HINTS_KEY = 'aio_menu_hints_v1';
+export function installMenuHints({ root = globalThis, documentRef = root?.document, storage = null } = {}) {
+  const items = [...(documentRef?.querySelectorAll?.('.sidebar .nav-item') || [])];
+  if (!items.length) return false;
+  for (const item of items) {
+    const hub = ROUTE_HUBS.find((entry) => entry.id === item.dataset?.hub);
+    const text = hub?.hint || (item.dataset?.action === 'openGlossary' ? GLOSSARY_HINT : '');
+    if (!text || item.querySelector('.nav-hint')) continue;
+    const id = `nav-hint-${hub?.id || 'glossary'}`;
+    // The name stays the menu name (js/aio-ui.js names items '<label> 페이지' from the label text, which now holds the line).
+    const name = item.querySelector('.label')?.textContent?.trim();
+    if (name && !item.getAttribute('aria-label')) item.setAttribute('aria-label', `${name} 페이지`);
+    const line = documentRef.createElement('span');
+    line.className = 'nav-hint';
+    line.id = id;
+    line.textContent = text;
+    (item.querySelector('.label') || item).appendChild(line);
+    item.setAttribute('aria-describedby', id);
+    for (const tab of documentRef.querySelectorAll?.(`#aio-tabbar [data-tab="${hub?.id}"]`) || []) tab.setAttribute('aria-describedby', id);
+  }
+  let first = false;
+  try { first = !!storage && storage.getItem(MENU_HINTS_KEY) !== '1'; if (first) storage.setItem(MENU_HINTS_KEY, '1'); } catch (_) { first = false; }
+  documentRef.body?.classList?.toggle('aio-menu-hints', first);
+  return first;
+}
+
+export function installRouteHubTabs({ root = globalThis, documentRef = root.document, activeRoute = () => null, storage = null } = {}) {
+  const disposeIndex = installSectionIndex(root, documentRef);
   const saved = root._aioLastOpenedSymbol ? null : readSavedStockSubject(root);
   if (saved) setStockSubject({ root, documentRef, symbol: saved.symbol, name: saved.name });
   const render = (event) => renderHubTabs({ documentRef, root, routeId: event?.detail?.routeId || activeRoute() });
@@ -213,8 +266,10 @@ export function installRouteHubTabs({ root = globalThis, documentRef = root.docu
   target?.addEventListener?.('aio:entityChanged', onEntity);
   const onView = () => markViewTabs(documentRef, activeRoute());
   target?.addEventListener?.('aio:pageViewChanged', onView);
+  installMenuHints({ root, documentRef, storage });
   render();
   return () => {
+    disposeIndex();
     target?.removeEventListener?.('aio:navigationCommitted', render);
     target?.removeEventListener?.('aio:subjectChanged', renderActive);
     target?.removeEventListener?.('aio:entityChanged', onEntity);

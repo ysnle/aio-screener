@@ -111,8 +111,9 @@ try {
     if (route === 'macro') {
       surface = await deep.waitForFunction(() => document.querySelector('#page-macro[data-aio-architecture-renderer="native"]'), null, { timeout: 15000 }).then(() => 'macro rendered', () => 'macro never rendered');
     } else {
+      // The policy card loads with the 한국 view (market-regime.js whenView VIEWS_OF.korea); the fold it once sat in is gone.
       await deep.waitForFunction(() => document.getElementById('regime-kr-fold'), null, { timeout: 15000 });
-      await deep.evaluate(() => { document.getElementById('regime-kr-fold').open = true; });
+      await deep.click('#page-signal > .page-views > [data-view="korea"]');
       surface = await deep.waitForFunction(() => document.querySelector('#regime-board-kr [data-axis="kr-policy"]')?.textContent, null, { timeout: 10000 }).then((h) => h.jsonValue(), () => 'kr-policy card missing');
     }
     await deep.waitForTimeout(1500);

@@ -1,26 +1,55 @@
 // The credit judgement, its sentence and what would flip it, for the surfaces that speak about the HY spread outside
 // the 시장 상태 axis (매크로 신용 장, 시장 이야기). Both load with their routes, so this stays out of the boot set.
 import { RULES } from '../rules/thresholds.js';
-import { readNumber, signedText } from '../shared/number.js';
+import { readNumber } from '../shared/number.js';
 import { STATE_LABELS } from '../shared/market-vocabulary.js';
-import { RECORD_FULL_YEAR } from './market-read.js';
-import { hyObservation, hyWidening20Record, creditState, creditCause, creditReleaseLegs, creditDispersion, oasDelta20Bp, hyWindowName } from '../market/credit/credit-read.js';
+import { RECORD_FULL_YEAR } from '../market/session/close-series.js';
+import { hyObservation, hyWidening20Record, creditReleaseLegs, creditDispersion, creditNeutralCause, oasDelta20Bp, oasLevelRecord, hyWindowName, creditBasis, creditJudgementOf } from '../market/credit/credit-read.js';
+// creditBasis lives with creditState (credit-read.js) so the 시장 상태 axis reads it without loading this module.
+export { creditBasis };
+import { spreadBp, spreadMoveBp } from '../market/credit/credit-units.js';
+import { digitsApart } from '../shared/claim.js';
+import { APP_READING } from '../content/value-bands.js';
 import { MARKET_WINDOWS } from '../market/session/market-windows.js';
 
 /**
- * The credit judgement from the published OAS history alone — the same
- * inputs the 시장 상태 axis aligns (20-session change, 5-session change, the 20-session record test). Every surface that
- * speaks about the HY spread (매크로 신용 장, 시장 이야기) reads this and creditReading below; none re-derives it.
+ * The basis of a credit verdict — the one input that decided it (부담) or that holds it off 양호 (중립), in creditState's
+ * order. Every credit sentence opens with it, so a narrowing spread is never called '확대' without naming whether the
+ * verdict reads the level, the five-session change or the 20-session record.
+ *   level      부담: the level at or over stressAtBp
+ *   fast5      부담: five sessions at or over widen5dBp
+ *   record20   부담: the 20-session change at or over its own record's entry line
+ *   held20     부담: the 20-session latch still on, the change back under the entry line
+ *   widen20    중립: the 20-session change at or over widen20dBp, under the entry line
+ *   lowerRated 중립: level and changes 양호, CCC pulling away over 60 observations
+ *   edge       중립: anything else (the level at or over tightBelowBp, a five-session rise, no five-session reading)
+ *   calm       양호
  */
-export function creditJudgement(macroHistory, through = null) {
+export const CREDIT_BASIS_WORDS = Object.freeze({ level: '수준', fast5: '5거래일 변화', record20: '20거래일 기록', held20: '20거래일 기록', widen20: '20거래일 변화',
+  lowerRated: '등급 간 차이', edge: '수준·방향', calm: '수준과 5·20거래일 변화' });
+const WIDENING_BASES = new Set(['fast5', 'record20', 'held20', 'widen20']);
+
+
+/**
+ * The one typed credit reading, from the published OAS history alone — the same inputs the 시장 상태 axis aligns
+ * (20-session change, 5-session change, the 20-session record test). Every surface that speaks about the HY spread
+ * (매크로 신용 장, 시장 이야기, the funding chain) reads this, creditReading and creditFlip; none re-derives a part of it.
+ * It owns: the level and its place in its own record (`levelRecord`), the 5- and 20-session changes with their windows,
+ * the 20-session change's percentile and entry line (`record`), the verdict (`state`, `verdict`), its `basis`, the
+ * `lines` every sentence prints, and the reader's own window (`span`: { label, bp }, e.g. 시장 이야기's week) when the
+ * reader prints one beside the sentence.
+ */
+export function creditJudgement(macroHistory, through = null, { span = null } = {}) {
   const obs = hyObservation({ macroHistory, through });
   if (!obs) return null;
+  const C = RULES.credit;
   const record = hyWidening20Record(macroHistory, through);
-  const hyBp = obs.level, hy5 = obs.change5, hy20Bp = obs.change20;
-  const hy20Stress = record ? !!record.stress : (hy20Bp != null && hy20Bp >= RULES.credit.widen20dBp && hy20Bp >= RULES.credit.stress20dMultiple * RULES.credit.widen20dBp);
   const lowerRated = creditDispersion(macroHistory, through)?.lowerRated === true;
-  const state = creditState({ hyBp, hy5, hy20: hy20Bp, hy20Stress, lowerRated });
-  return { state, lowerRated, cause: creditCause({ hyBp, hy5, hy20Record: hy20Stress ? { stress: true } : null }), hyBp, hy5, hy20: hy20Bp, record, date: obs.asOf, window5: obs.window5 || null, window20: obs.window20 || null };
+  const { hy20Stress, ...judged } = creditJudgementOf({ hyBp: obs.level, hy5: obs.change5, hy20: obs.change20, record, lowerRated });
+  return { ...judged, verdict: STATE_LABELS[judged.state],
+    levelRecord: oasLevelRecord(macroHistory, 'hyOas', obs.asOf || through), date: obs.asOf, window5: obs.window5 || null, window20: obs.window20 || null,
+    lines: { tight: C.tightBelowBp, stress: C.stressAtBp, fast5: C.widen5dBp, widen20: C.widen20dBp, enter20: record?.enterBp ?? C.stress20dMultiple * C.widen20dBp },
+    span: span && Number.isFinite(span.bp) && span.label ? { label: span.label, bp: span.bp } : null };
 }
 
 /**
@@ -58,31 +87,75 @@ export function creditContagion(macroHistory, through = null) {
   return { state, label: CONTAGION_WORDS[state], from: legs.ccc.from, date: legs.ccc.date, bp: Object.fromEntries(Object.entries(legs).map(([key, leg]) => [key, leg.value])), widening };
 }
 
+// The printed form of a value and the line it is read against, each with the decimals that keep it on its own side
+// (claim.js digitsApart): a +37.6bp change under a 37.9bp entry line never prints "+38bp … 확대 기준선 +38bp 아래".
+const apart = (value, line) => (Number.isFinite(value) && Number.isFinite(line) ? digitsApart(value, line, 0) : 0);
+const monthOf = (day) => `${String(day).slice(0, 4)}년 ${Number(String(day).slice(5, 7))}월`;
+const dayOf = (day) => `${Number(String(day).slice(5, 7))}/${Number(String(day).slice(8, 10))}`;
+
 /**
- * The one sentence for a credit judgement. A 부담 names its cause (수준, 5거래일 속도, 20거래일 기록), so a 348bp level under
- * the 450bp line is never "크게 벌어진 폭". How far down the rating ladder it has spread is one state word, the
- * contagion stage (`reach`, creditContagion) — the stage is the only CCC reading, never a sentence of its own.
+ * The one credit sentence, a function of the typed reading (creditJudgement) and nothing else: owner text in bp
+ * (credit-units.js; a face prints it through faceCreditTerms in %p), at most three figures per sentence.
+ *   1. When the reader's window (`span`, else the five-session change) moves against the basis — narrowing under a
+ *      widening basis, widening under 양호 — the sentence opens with that move and names the basis the verdict reads.
+ *   2. The basis sentence: the verdict, its input and the line it is read against, the same line creditFlip prints.
+ *   3. The level in its own record when it is at the record's top (≥ 90th percentile) and the verdict is not the level's,
+ *      or the level against the 부담 line under a speed 부담.
+ *   4. The app's interpretation, marked APP_READING (value-bands.js), only for 양호 and a level 부담.
+ * How far down the rating ladder it has spread is one state word, the contagion stage (`reach`, creditContagion).
+ *
+ * The contradiction this replaced (12/9 close, 시장 이야기 fold and 매크로 신용 장 side by side):
+ *   value  "하이일드 이야기 구간(11/25 → 12/9) 3.77 → 3.65% (-12bp)"
+ *   read   "하이일드가 20거래일(11/10 → 12/9) +35bp 벌어져 경계 쪽으로 움직이고 있습니다."
+ *   flip   "하이일드가 4.5% 이상이거나 5거래일 +25bp 벌어지면 부담으로 바꿉니다." (face: "4.5% … +0.25%p")
+ *   range  "하이일드 기록 상단" (95th percentile since 2023-12) beside the verdict 중립, no sentence saying why;
+ *   burden "하이일드가 … 빠르게 벌어졌습니다. 수준 3.68%는 부담 기준 4.5% 아래입니다." — % for a gap, bp for its moves.
  */
 export function creditReading(j, { reach = null } = {}) {
   if (!j || j.state === 'unknown') return `신용 지표 ${STATE_LABELS.unknown} — 스프레드 기록을 기다립니다.`;
   const C = RULES.credit;
-  const pct = (bpValue) => `${(bpValue / 100).toFixed(2)}%`;
-  const move = (value) => signedText(value, 0, 'bp');
-  const levelNote = `수준 ${pct(j.hyBp)}는 부담 기준 ${C.stressAtBp / 100}% 아래입니다.`;
+  const basis = j.basis || creditBasis(j);
+  const verdict = j.verdict || STATE_LABELS[j.state];
+  const enter = j.record?.enterBp ?? j.lines?.enter20 ?? C.stress20dMultiple * C.widen20dBp;
+  const level = spreadBp(j.hyBp), stressLine = spreadBp(C.stressAtBp), tightLine = spreadBp(C.tightBelowBp);
+  const hy20 = j.hy20 == null ? '—' : spreadMoveBp(j.hy20, apart(j.hy20, enter));
+  const enterLine = `+${spreadBp(enter, apart(enter, j.hy20))}`;
+  const w5 = hyWindowName(j, 5), w20 = hyWindowName(j, 20);
+  const sentences = [];
+
+  // 1. the reader's own window against the basis
+  const recent = j.span || (j.hy5 != null ? { label: w5, bp: j.hy5 } : null);
+  const printed = recent ? Math.round(recent.bp) : 0;
+  if (recent && WIDENING_BASES.has(basis) && printed < 0) sentences.push(`최근 ${recent.label} ${spreadMoveBp(recent.bp)}로 좁아졌지만, 판정 근거는 ${CREDIT_BASIS_WORDS[basis]}입니다.`);
+  else if (recent && basis === 'calm' && printed > C.calm5dBp) sentences.push(`최근 ${recent.label} ${spreadMoveBp(recent.bp)} 벌어졌지만, 판정 근거는 ${CREDIT_BASIS_WORDS.calm}입니다.`);
+
+  // 2. the basis
+  const rank = j.record?.pct == null ? null : j.record.highest ? '지난 1년 20거래일 변화 중 가장 큰 폭' : `지난 1년 20거래일 변화의 상위 ${Math.max(1, 100 - j.record.pct)}%`;
+  const high = j.levelRecord?.pct != null && j.levelRecord.pct >= 90 ? j.levelRecord : null;
+  const highText = high ? `${high.since ? `${monthOf(high.since)} 이후 ` : ''}기록 상단(상위 ${Math.max(1, 100 - high.pct)}%)` : '';
+  if (basis === 'level') sentences.push(`하이일드 스프레드 ${level}는 부담 기준 ${stressLine} 이상이라 ${verdict}입니다.`);
+  else if (basis === 'fast5') sentences.push(`하이일드 스프레드가 ${w5} ${spreadMoveBp(j.hy5)} 벌어져 빠른 확대 기준 +${spreadBp(C.widen5dBp)} 이상이라 ${verdict}입니다.`);
+  else if (basis === 'record20') sentences.push(`하이일드 스프레드가 ${w20} ${hy20} 벌어져${rank ? ` ${rank}에 들어` : ''} 확대 기준선 ${enterLine} 이상이라 ${verdict}입니다.`);
+  else if (basis === 'held20') sentences.push(`20거래일 확대 ${hy20}는 확대 기준선 ${enterLine} 아래로 내려왔지만, ${j.record?.since ? `${dayOf(j.record.since)}에 시작된 ` : ''}확대 ${verdict} 판정이 해제 조건을 채울 때까지 이어집니다.`);
+  else if (basis === 'widen20') sentences.push(`하이일드 스프레드가 ${w20} ${hy20} 벌어졌지만 확대 기준선 ${enterLine}(지난 1년 상위 ${100 - C.stress20dPct}%)에는 못 미쳐 ${verdict}입니다.`);
+  else if (basis === 'lowerRated') sentences.push(`하이일드 스프레드 ${level}와 5·20거래일 변화는 양호 조건이지만, 최하위 등급이 하이일드보다 더 빠르게 벌어져 ${verdict}입니다.`);
+  else if (basis === 'edge') {
+    const misses = creditNeutralCause({ hyBp: j.hyBp, hy5: j.hy5, hy20: j.hy20 });
+    sentences.push(j.hyBp >= C.tightBelowBp ? `하이일드 스프레드 ${level}는 ${high ? `${highText}이지만 ` : `양호 기준 ${tightLine} 이상, `}부담 기준 ${stressLine} 아래라 ${verdict}입니다.`
+      : `하이일드 스프레드 ${level}는 양호 수준이지만 ${misses[0] || '방향이 경계선'}이라 ${verdict}입니다.`);
+  } else sentences.push(`하이일드 스프레드 ${level}가 양호 기준 ${tightLine} 아래이고 5·20거래일 모두 기준만큼 벌어지지 않아 ${verdict}입니다.`);
+
+  // 3. the level in its record, or against the 부담 line under a speed 부담 (the edge sentence already placed it)
+  if (basis !== 'level' && basis !== 'edge' && basis !== 'lowerRated' && basis !== 'calm') {
+    sentences.push(high ? `수준 ${level}는 ${highText}이지만 부담 기준 ${stressLine} 아래입니다.` : `수준 ${level}는 부담 기준 ${stressLine} 아래입니다.`);
+  } else if ((basis === 'lowerRated' || basis === 'calm') && high) sentences.push(`수준은 ${highText}입니다.`);
+
+  // 4. the app's interpretation, marked as such
+  if (basis === 'level') sentences.push(`${APP_READING}: 주가 조정이 신용 문제로 번질 수 있는 수준입니다.`);
+  else if (basis === 'calm') sentences.push(`${APP_READING}: 주가가 움직여도 신용 시장으로 번진 신호는 없습니다.`);
+
   const tail = reach && reach.state !== 'quiet' ? ` 등급별 번짐: ${reach.label}.` : '';
-  if (j.state === 'burden') {
-    if (j.cause.level) return `하이일드가 ${pct(j.hyBp)}로 부담 기준 ${C.stressAtBp / 100}% 위입니다. 주가 조정이 신용 문제로 번질 수 있는 수준입니다.${tail}`;
-    if (j.cause.fast5) return `하이일드가 ${hyWindowName(j, 5)} ${move(j.hy5)} 빠르게 벌어졌습니다. ${levelNote}${tail}`;
-    // under the record's entry line the 부담 is the latch holding — say so and since when, instead of calling
-    // a 88th-percentile month '자체 기록에서 빠른 확대'.
-    const rec = j.record;
-    if (rec && j.hy20 != null && rec.enterBp != null && j.hy20 < rec.enterBp) {
-      return `하이일드 ${hyWindowName(j, 20)} 확대(${move(j.hy20)})는 진입선(+${Math.round(rec.enterBp)}bp) 아래로 내려왔지만, ${rec.since ? `${Number(rec.since.slice(5, 7))}/${Number(rec.since.slice(8, 10))}에 시작된 ` : ''}확대 부담 판정이 이어지고 있습니다(${hyWindowName(j, 5)} ${move(j.hy5)}). ${levelNote}${tail}`;
-    }
-    return `하이일드가 ${hyWindowName(j, 20)} ${move(j.hy20)} 벌어져 자체 기록에서 빠른 확대입니다. ${levelNote}${tail}`;
-  }
-  if (j.hy20 != null && j.hy20 >= C.widen20dBp) return `하이일드가 ${hyWindowName(j, 20)} ${move(j.hy20)} 벌어져 경계 쪽으로 움직이고 있습니다.${tail}`;
-  return `${j.state === 'favorable' ? '주가가 움직여도 스프레드가 넓어지지 않아 신용 문제는 아닙니다.' : '스프레드 수준·방향이 경계선입니다.'}${tail}`;
+  return `${sentences.join(' ')}${tail}`;
 }
 
 /** What would change the credit judgement — only the conditions that are not already met. */
@@ -96,6 +169,9 @@ export function creditFlip(j) {
     if (!legs.length) return '해제 조건은 모두 충족해, 다음 종가에서 부담을 풉니다.';
     return legs.map((leg, index) => `${index ? '' : '부담을 풀려면 '}${leg.subject}${index ? '도' : '가'} ${leg.line} ${leg.must} 합니다${leg.now}.`).join(' ');
   }
-  const easier = j.lowerRated && j.state === 'neutral' ? `CCC와 하이일드의 60관측 확대 차이가 ${C.cccGap60dBp}bp 미만으로 줄면 양호로 바꿉니다. ` : '';
-  return `${easier}하이일드가 ${C.stressAtBp / 100}% 이상이거나 5거래일 +${C.widen5dBp}bp 벌어지면 부담으로 바꿉니다. 20거래일 확대가 자체 기록 상위 ${100 - C.stress20dPct}%에 들어도 부담입니다.`;
+  // One unit (bp, credit-units.js) and the reading's own lines: the 20-session entry line is the record's, the same
+  // figure creditReading prints, so "확대 기준선 +38bp" never sits beside a flip that names only "상위 10%".
+  const enter = j.record?.enterBp ?? j.lines?.enter20 ?? C.stress20dMultiple * C.widen20dBp;
+  const easier = (j.basis || creditBasis(j)) === 'lowerRated' ? `CCC와 하이일드의 60관측 확대 차이가 ${spreadBp(C.cccGap60dBp)} 미만으로 줄면 양호로 바꿉니다. ` : '';
+  return `${easier}하이일드 스프레드가 ${spreadBp(C.stressAtBp)} 이상이거나 5거래일 +${spreadBp(C.widen5dBp)} 벌어지면 부담으로 바꿉니다. 20거래일 확대가 확대 기준선 +${spreadBp(enter, apart(enter, j.hy20))}(지난 1년 상위 ${100 - C.stress20dPct}%)에 닿아도 부담입니다.`;
 }

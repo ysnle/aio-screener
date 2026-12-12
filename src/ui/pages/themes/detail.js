@@ -35,6 +35,7 @@ import { reactionSaid } from '../../../domain/briefing/earnings-summary.js';
 import { otherCloseLabel } from '../../../domain/market/session/page-close.js';
 import { RULES } from '../../../domain/rules/thresholds.js';
 import { memberDayMove, dayLeadsWeek } from '../../../domain/themes/member-day.js';
+import { marketWide } from '../../../domain/market/day/move-reason.js';
 
 
 // v58.75 (persona review): the theme's representative ETF against SPY over the produced 100 sessions (rotationHistory
@@ -111,12 +112,15 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
     // The head (DESIGN §6.1-1): the stage in plain words, then the theme read without its revision counts — what the month
     // did and what presses or lifts it (one figure). The counts are the 왜 block's reading below.
     // The stage name carries its plain gloss in the head sentence itself (stagePlainModifier), never a bare stage word.
-    const plain = stagePlainModifier(row.state, row.market);
+    // The month half of the gloss reads the row's own figures (theme-stage-words.js).
+    const { relative, ret1m } = row;
+    const figures = { relative, ret1m };
+    const plain = stagePlainModifier(row.state, row.market, figures);
     const name = String(row.label || '').split('/')[0];
     // A long name with its gloss runs past HEAD_MAX_CHARS ("하드웨어·기기는 6개월과 … '선도 지속' 단계입니다.", 46): the stage
     // alone is the head and the gloss its own sentence after it.
     const glossed = `${withTopicParticle(name)} ${plain ? `${plain} ` : ''}'${stageWord(row.state)}' 단계입니다.`;
-    const clause = stagePlainClause(row.state, row.market);
+    const clause = stagePlainClause(row.state, row.market, figures);
     const stageLine = !THEME_STATES[row.state] ? `${withTopicParticle(name)} 지금 단계를 매기지 않았습니다.`
       : fitsHead(glossed) || !clause ? glossed : `${withTopicParticle(name)} '${stageWord(row.state)}' 단계입니다. ${clause}.`;
     const whyLine = said.text ? said.text.replace(/\((상향|하향)[^)]*\)/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1') : '';
@@ -128,13 +132,18 @@ export function renderThemeDetailTeach({ documentRef, root, store }) {
     if (!next) { next = make('p', null, 'thp-detail-body thp-next-line'); next.id = 'theme-detail-next-line'; readingHost.insertAdjacentElement('afterend', next); }
     next.textContent = themeNextLine(row, name);
     next.hidden = !next.textContent;
+    // Why the head's day value moved, right under the head (the head reads the month; on a phone the 왜 block is screens
+    // down): the theme's own cause, or the market-wide session it moved with (themeDayCauseLine).
+    let dayHost = documentRef.getElementById('theme-detail-day-line');
+    if (!dayHost) { dayHost = make('p', null, 'thp-detail-body thp-why-read'); dayHost.id = 'theme-detail-day-line'; readingHost.insertAdjacentElement('afterend', dayHost); }
+    dayHost.textContent = themeDayCauseLine(root, store, themeId);
+    dayHost.hidden = !dayHost.textContent;
   }
   if (why) {
-    // 왜's reading adds what the head leaves out: the revision counts and what they say about earnings.
+    // 왜's reading adds what the head leaves out: the revision counts and what they say about earnings (the day's cause is
+    // the line under the head).
     const revRead = themeRevisionRead(revisionCounts(teach.consensus, teach.measured.map((member) => member.sym)), said.event) || said.text;
-    // The session's own move and its biggest member event in the same direction (the head reads the month).
-    const dayLine = themeDayCauseLine(root, store, themeId);
-    why.replaceChildren(...[dayLine, revRead].filter(Boolean).map((text) => make('p', text, 'thp-detail-body thp-why-read')));
+    why.replaceChildren(...[revRead].filter(Boolean).map((text) => make('p', text, 'thp-detail-body thp-why-read')));
     // Which causes qualify is the block's hover, not a line under it.
     why.title = `한 달 주가(구성 종목 중앙값)는 4주 이익 전망 수정과 금리에 민감한 테마의 시장 상태 금리 판정으로만 읽습니다. 그날 대표 종목(비중 상위이거나 하루 5% 넘게 움직인 구성 종목)의 소식은 그날 하루가 테마 종목 전체와 ${DAY_BAND_PP}%p 이상 갈렸을 때만 그날의 원인으로 씁니다.`;
     why.hidden = !revRead;
@@ -367,7 +376,9 @@ export function themeDayCauseLine(root, store, themeId) {
   // A cause explains the day only when the day was the theme's own: past the one-session line against the all-theme
   // reference of that session (theme-read.js themeDayOwnMove, the line 요약 reads). 12/8: 반도체 -0.2% against -0.0%
   // was given 마이크론's report (-1.9%) as its cause.
-  if (!day || !themeDayOwnMove(day.median, universeDayMedian(root?.[MARKET_DAY.key]?.recent, day.session))) return '';
+  if (!day) return '';
+  const ledger = root?.[MARKET_DAY.key] || null;
+  if (!themeDayOwnMove(day.median, universeDayMedian(ledger?.recent, day.session))) return marketDayLine(ledger, day);
   const cause = themeEventCause(sessionWhyRows(root), { ...membersOf(root, themeId), dir: Math.sign(day.median), day: root?.[MARKET_DAY.key] || null, group: `theme:${themeId}` });
   if (!cause) return '';
   // A group's cause (move-reason.js): the members moved together under it ("12/4 하루 -6.4%는 오픈AI 매출 부진 보도에 엔비디아
@@ -375,6 +386,14 @@ export function themeDayCauseLine(root, store, themeId) {
   if (cause.group) return cause.who ? `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 ${cause.who} 등이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`
     : `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 종목들이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`;
   return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}(${signedText(cause.move, 1)}%) 쪽이 컸습니다.`;
+}
+
+// A day the theme moved with the whole market (move-reason.js marketWide: the S&P 500 split and most sectors the same way)
+// is said as the market's; the market's own cause is 오늘's and 시장 상태's to say. 12/10 하드웨어·기기 -3.1% and 필수소비재
+// -1.4% on an 11-of-11-sector fall. '' on a day that was neither the theme's nor the market's.
+export function marketDayLine(ledger, day) {
+  if (!day || !marketWide(ledger, day.median, day.session)) return '';
+  return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 시장 전체가 함께 ${day.median < 0 ? '내린' : '오른'} 영향입니다.`;
 }
 
 export function themeMedianDay(detail, rowMap) {
@@ -772,7 +791,7 @@ function memberSessionRows(root, symbols) {
   return sessionWhyRows(root).filter((row) => row.sym && members.has(String(row.sym).toUpperCase()) && !row.basis && row.move && row.what?.text)
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 3)
     .map((row) => ({ sym: row.sym, label: row.label, parts: { date, line: say('{n} {w}', { n: row.label, w: row.what }), move: say('{m}', { m: row.move }),
-      more: row.more ? { text: `외 ${row.more}건` } : null } }));
+      more: row.moreText ? { text: row.moreText } : null } }));
 }
 
 function leaderEventsFor(documentRef, root, symbols) {

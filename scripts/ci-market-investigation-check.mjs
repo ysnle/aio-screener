@@ -13,6 +13,7 @@ import { SHARED_AI_PURPOSES, buildSharedInvestigationBody } from './lib/ai-share
 import { prepareAiBudget } from '../worker/ai-budget.mjs';
 import { serverInvestigation } from '../src/data/server-investigation.js';
 import { renderMarketInvestigation } from '../src/ui/components/market-investigation.js';
+import { aiReadingFace } from '../src/ui/components/ai-reading-text.js';
 import { investigationContext } from '../src/ai/context/investigation-context.js';
 
 const failures = [];
@@ -215,8 +216,8 @@ await section('screen and chat', async () => {
   const shown = renderMarketInvestigation({ documentRef: doc, root: rootOf(block), basis: US, mode: 'full' });
   const home = hosts['briefing-investigation']; // v60.85: the full investigation moved from 오늘 to 브리핑's 해설
   const fold = home.children.find((child) => child.tag === 'details');
-  check(`v60.53 investigation: 브리핑 paints the verdict first, the paragraphs, and the leads and sources in one fold`,
-    shown && !home.hidden && home.children[1].textContent === GOOD.verdict && home.children.filter((child) => /investigation__paragraph/.test(child.className)).length === 2
+  check(`v60.53 investigation: 브리핑 paints the verdict first (v61.02: in face units), the paragraphs, and the leads and sources in one fold`,
+    shown && !home.hidden && home.children[1].textContent === aiReadingFace(GOOD.verdict) && /0\.19%p/.test(home.children[1].textContent) && home.children.filter((child) => /investigation__paragraph/.test(child.className)).length === 2
       && fold?.children[1]?.children.some((li) => li.textContent.startsWith('단서: 미국 10년 금리')) && fold.children[1].children.some((li) => li.children?.[0]?.href === CITED), JSON.stringify(home.children.map((child) => child.className)));
   // v60.85: the one-line 시장 상태 mode is retired (no page has a #signal-investigation host); the host stays untouched.
   check(`v60.85 investigation: only 브리핑's host is painted`, hosts['signal-investigation'].children.length === 0);

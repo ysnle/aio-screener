@@ -23,7 +23,7 @@ Preconditions:
 - **Open.** Click sidebar `오늘`. `page-home` active; hub tabs exactly `요약,브리핑,뉴스`.
 - **First-screen order (P2089).** `window._aioTodayVerdict` is a pending request for `public-data/today-verdict.json`; the served `index.html` `<head>` preloads `responsive.css` and holds no legacy `js/aio-*` script or script preload. The live `document.head` is the wrong place to look, because `aio-chat.js` (idle, or at once under webdriver) and `aio-qa-audits.js` are appended there after boot.
 - **Verdict.** `#home-date-label` matches `/미국 종가 기준/`, `#home-hero-total` is not `판정 대기` (the axis chips left the hero; the six-axis tally is on 시장 상태).
-- **Briefing.** Tab `브리핑` → `page-briefing`; `#briefing-date-line` non-empty.
+- **Briefing.** Tab `브리핑` → `page-briefing`; `#briefing-date-line` non-empty. The session figures start in the first viewport. The published analysis follows the session figures and visible ranked moves, with no literal bold markers.
 - **News.** Tab `뉴스` → `page-market-news`; `#news-window-label` matches `/KST|직전 수집본/`, `#news-important-list` and `#market-news-count` non-empty.
 - **Proof.** `drive today` → `_artifacts/verify-aio/<run>/today-<viewport>/`.
 

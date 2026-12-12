@@ -60,8 +60,7 @@ export function createTickerSelection(root = globalThis, documentRef = root.docu
     root._currentTickerId = tkr;
     root._currentTickerName = TICKER_NAMES[tkr] || (typeof root._aioTickerDisplayName === 'function' && root._aioTickerDisplayName(tkr)) || tkr;
     try { documentRef.dispatchEvent(new root.CustomEvent('aio:entityChanged', { detail: { id: tkr, source: 'ticker-selection' } })); } catch (_) {}
-    root.showPage('ticker', null);
-    documentRef.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    root.showPage('ticker', null); // marks 종목 in the menu (it was cleared here, leaving no item marked)
     try { documentRef.dispatchEvent(new root.CustomEvent('aio:tickerViewReset', { detail: { id: tkr } })); } catch (_) {}
   }
 

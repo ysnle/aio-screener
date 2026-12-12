@@ -328,7 +328,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   const quoted = (text) => Number((text || '').match(/하이일드 스프레드 (?:20거래일\([^)]*\) )?([+-]?\d+)bp/)?.[1]);
   check('v59.70 HY 20-session change: 매크로 and 연결해서 보면 quote the credit axis\'s number', Number.isFinite(axisHy20) && Math.round(axisHy20) === 45
     && new RegExp(`\\(\\+${Math.round(axisHy20)}bp\\)`).test(chapter?.now || '') && quoted(pair?.text) === Math.round(axisHy20), JSON.stringify({ axisHy20, now: chapter?.now, pair: pair?.text?.slice(0, 60) }));
-  check('v59.70 매크로 credit chapter: +45bp at 345bp is the credit axis\'s 중립, not 위기', chapter?.state === 'neutral' && !/크게 벌어졌습니다/.test(chapter?.mean || '') && !/3\.5%/.test(chapter?.flip || '') && /4\.5%/.test(chapter?.flip || ''), JSON.stringify({ state: chapter?.state, mean: chapter?.mean?.slice(0, 40), flip: chapter?.flip }));
+  check('v59.70 매크로 credit chapter: +45bp at 345bp is the credit axis\'s 중립, not 위기', chapter?.state === 'neutral' && !/크게 벌어졌습니다/.test(chapter?.mean || '') && !/3\.5%|350bp 이상이거나/.test(chapter?.flip || '') && /4\.5%|450bp/.test(chapter?.flip || '') /* v61.02: the flip's line in bp (credit-units.js) */, JSON.stringify({ state: chapter?.state, mean: chapter?.mean?.slice(0, 40), flip: chapter?.flip }));
   // X bookmarks #4: the long range is each tier's own recorded quantile band (FRED serves ~3 years), never a fixed 150bp.
   const ranges = chapter?.ranges;
   const hyRange = ranges?.ranges?.find((range) => range.id === 'hyOas');

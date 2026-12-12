@@ -20,6 +20,16 @@ export function signedText(value, digits = 1, unit = '', { plus = true } = {}) {
   return `${Number(text) === 0 ? '' : number > 0 ? (plus ? '+' : '') : '-'}${text}${unit}`;
 }
 
+/**
+ * The one percent-change form (review C-09: the 종목 head read '▼ 5.46%' where every other screen read '-5.5%'):
+ * a sign on every non-zero change, CHANGE_DIGITS decimals, '%'. A change that prints as zero has no sign. An arrow, a
+ * colour or a word may sit beside it; none replaces the sign. A missing input prints '—'.
+ */
+export const CHANGE_DIGITS = 1;
+export const changeText = (value) => signedText(value, CHANGE_DIGITS, '%');
+/** The direction of a change as changeText prints it ('up' | 'down' | null for a printed zero or no number). */
+export const changeDirection = (value) => directionOf(value, CHANGE_DIGITS);
+
 // one per-share dollar style, sign before the dollar — "-$0.07", never "$-0.07" or "$(0.07)".
 // Shared by the consensus read and the earnings cells.
 /** An index or price level: whole numbers from 1,000, two decimals under it. */

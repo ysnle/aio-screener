@@ -1,6 +1,6 @@
 import { createResourceBag, createChartRegistry } from '../../platform/lifecycle.js';
 import { OPENING_INPUTS, onRouteInputs } from '../route-inputs.js';
-import { renderBreadthBoard, breadthBridgeInput } from '../components/breadth-board.js';
+import { renderBreadthBoard, breadthBridgeInput, syncSessionShare } from '../components/breadth-board.js';
 import { renderMacroBoard, renderRatesFxBoard } from '../components/macro-board.js';
 import { renderScreenReading } from '../components/screen-reading.js';
 import { renderStoryTie } from '../components/story-tie.js';
@@ -329,6 +329,7 @@ export function createMarketSlicePage({ root = globalThis, documentRef, store, r
           // 시장 폭's own line is its head sentence, at the top of the view (DESIGN §6.1-1).
           const tie = renderStoryTie({ documentRef, root, screen: route, context: route === 'breadth' ? { bridge: breadthBridgeInput(root), headBefore: 'breadth-hero' } : route === 'fxbond' ? { head: true } : {} });
           renderScreenReading({ documentRef, root, screen: route, rule: tie.rule });
+          if (route === 'breadth') syncSessionShare(documentRef); // one sentence for the day's advance share
           // 금리 without a line of the day (no session read yet): the curve's own sentence is the view's head.
           const curveFact = route === 'fxbond' ? documentRef.getElementById('rates-curve-fact') : null;
           if (curveFact) { if (tie.shown) delete curveFact.dataset.headline; else curveFact.dataset.headline = ''; }

@@ -3,6 +3,20 @@
    steers new code toward instead of a new inline style attribute or .style.cssText. */
 :root {
   --touch-min: 24px;  /* WCAG 2.5.8: anything a finger taps is at least this tall (browser-a11y / touch-ergonomics gates) */
+  /* v61.02 C-11/C-12: the page's two columns and two widths. Text starts on one column — the page title, the text
+     inside a card and the text of a section that draws no box (owner 11/1: boxes align with boxes, text with text);
+     a reading screen is one measure wide, a table or chart screen takes the page. */
+  --page-text-x: var(--sx-card-pad-x, 24px);
+  --page-reading-max: 720px;
+  --page-wide-max: 1400px;
 }
 /* A link or button inside running text (story timelines, source lists): a tap-sized hit area without changing the line. */
 .aio-inline-target { display: inline-flex; align-items: center; min-height: var(--touch-min); }
+
+/* v61.02 C-11: a page section that draws no box of its own (no .sx-card) puts its heading and lead lines on the text
+   column, one level down too (a group inside it); its boxes — cards, tables, charts, the screen reading — keep the
+   card edge. Measured by _artifacts/review-v6101/w9-shell/c11-textcol.mjs on every route. */
+:is(.page > .briefing-block, .page .setup-board, .page .bb-group):not(.sx-card) > :is(h2, h3, p),
+.page > .briefing-block:not(.sx-card) > :is(section, div):not(.sx-card, .screen-reading, .aio-table-scroll, [class*="card"]) > :is(h3, p) {
+  padding-inline-start: var(--page-text-x);
+}

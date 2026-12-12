@@ -8,6 +8,7 @@ import { isPageClose, pendingCloseText } from '../../domain/market/session/page-
 import { foldSummary, markFold } from './indicator-face.js';
 import { AI_BLOCK_NAME } from '../../domain/content/display-names.js';
 import { safeExternalHref } from '../knowledge/safe-external-link.js';
+import { aiReadingParagraph } from './ai-reading-text.js';
 
 const KIND_LABEL = Object.freeze({ price: '가격 자료', official: '공식 발표', news: '보도', inference: '추론' });
 
@@ -68,8 +69,9 @@ export function renderMarketInvestigation({ documentRef: doc, root, basis = null
   if (investigation.status === 'quiet') {
     host.replaceChildren(head(doc, investigation, root?._aioHistory), el(doc, 'p', 'screen-reading__text', `${md(investigation.session.us)} 미국 종가에서는 평소 변동 범위를 벗어난 움직임이나 바뀐 판정이 없어 따로 조사하지 않았습니다.`));
   } else {
-    host.replaceChildren(head(doc, investigation, root?._aioHistory), el(doc, 'p', 'screen-reading__text investigation__verdict', investigation.verdict),
-      ...investigation.paragraphs.map((text) => el(doc, 'p', 'screen-reading__text investigation__paragraph', text)), evidenceFold(doc, investigation));
+    // The verdict and paragraphs are a face (ai-reading-text.js: %p, not bp); the evidence fold keeps the sources' words.
+    host.replaceChildren(head(doc, investigation, root?._aioHistory), aiReadingParagraph(doc, investigation.verdict, 'screen-reading__text investigation__verdict'),
+      ...investigation.paragraphs.map((text) => aiReadingParagraph(doc, text, 'screen-reading__text investigation__paragraph')), evidenceFold(doc, investigation));
   }
   host.hidden = false;
   return true;

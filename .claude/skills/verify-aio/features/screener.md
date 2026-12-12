@@ -9,7 +9,7 @@
 - `screener-conditions` — `조건 추가` (`#scr-add-condition`) opens the editor `#scr-condition-panel` in place inside the block: market/cap/setup, 백분위 하한, RSI, 모멘텀, 관심 종목만, 조건 통과만, and the custom condition chips. Each applied condition becomes one chip in `#scr-active-filter-chips`: the screen's own conditions (`remove-screen-condition`) first, then the editor's; its `×` (`clear-filter`) clears the same control.
 - `screener-view` — `보기` (`#scr-view-button`, label `#scr-view-label`) opens `#scr-view-panel`: the five weight views (균형·모멘텀·스윙·가치·저리스크) each set the ranking weights and the table's columns together, plus 정렬 `#scr-order` and 종목 범위 `#scr-universe-scope`.
 - `screener-search` — `#scr-text-search` (`/` focuses it) narrows rows; clearing restores them.
-- `screener-why` — clicking a row opens `#scr-why-drawer` (`#scr-why-title` starts with the ticker); its `[data-aio-screener-action=open-ticker]` opens 종목.
+- `screener-why` — clicking a row opens `#scr-why-drawer` (`#scr-why-title` starts with the ticker); its `[data-aio-screener-action=open-ticker]` opens 종목 with exactly one visible return to the screener.
 - `screener-developer` — `#scr-developer-drawer` (ScreenDefinition JSON, funnel `#scr-funnel-*`, run history) renders only with `body.aio-dev-mode`.
 
 ## How to get to it (user POV)

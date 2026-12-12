@@ -20,6 +20,8 @@ try {
   // chatAppendMsg (per-page #chat-<ctx>-msgs) is deleted; the fixture appends its own bubbles and, like the
   // unified panel, passes appendCancelNotice.
   await page.addScriptTag({ content:
+    // The panel's thread (src/ui/chat/thread.js, an ESM import in the panel) is not under test in this classic cut.
+    'const createThread = () => new Proxy({}, { get: () => () => {} });\n' +
     section('const chatState = {};', 'function stripChips(') + '\n' +
     `function chatAppendMsg(ctxId, role, html, id) {
       const container = document.getElementById('chat-' + ctxId + '-msgs');
@@ -48,12 +50,15 @@ try {
     pending: document.querySelectorAll('.chat-dots,.chat-cursor,#chat-home-btn-stop,#chat-home-streaming').length,
     status: document.querySelector('[role="status"]')?.textContent,
   })), { aborted: true, active: false, messages: 2, pending: 0, status: '답변 생성이 중지되었습니다.' });
+  // v61.02 (review B-01): moving to another screen keeps the run and its waiting line (the panel stays mounted).
   assert(await page.evaluate(() => {
-    const run = _aioBeginChatRequest('home', '이동 중단');
+    const run = _aioBeginChatRequest('home', '이동 유지');
     chatAppendMsg('home', 'ai', '<span class="chat-dots"><span>·</span><span>·</span><span>·</span></span>', 'chat-home-loading');
     document.dispatchEvent(new CustomEvent('aio:pageShown', { detail: { pageId: 'market' } }));
-    return run.controller.signal.aborted && !document.querySelector('.chat-dots') && !getChatState('home').streaming;
-  }));
+    const kept = !run.controller.signal.aborted && !!document.querySelector('.chat-dots') && getChatState('home').streaming;
+    _aioCancelChatRequest('home', 'history-cleared');
+    return kept && !document.querySelector('.chat-dots') && !getChatState('home').streaming;
+  }), 'v61.02 a screen change keeps the running answer');
   assert(await page.evaluate(() => {
     const old = _aioBeginChatRequest('home', '이전');
     const fresh = _aioBeginChatRequest('home', '새 요청');
@@ -252,5 +257,5 @@ try {
     kept: false
   }, 'v60.19 다시 묻기 asks in the question\'s own conversation and screen, never in the one open at the time');
   await waiting.close();
-  console.log('Chat UI state Chromium fixture PASS: keyboard stop, cancelled turn isolation, route cancellation, stale epoch, completion cleanup, malformed/expired history isolation, retired history overlay absent (v59.42), waiting line in place and stopped with its run (v60.02). Offline isolated DOM evidence.');
+  console.log('Chat UI state Chromium fixture PASS: keyboard stop, cancelled turn isolation, a screen change keeps the run (v61.02), stale epoch, completion cleanup, malformed/expired history isolation, retired history overlay absent (v59.42), waiting line in place and stopped with its run (v60.02). Offline isolated DOM evidence.');
 } finally { await browser.close(); }

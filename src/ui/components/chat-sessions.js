@@ -18,8 +18,7 @@ export function installChatSessions(root = globalThis, doc = root.document, { st
   api.consented = () => consentState(storage) === 'granted';
   api.saved = () => (api.consented() ? loadSessions(storage) : []);
   root.__aioChatSessions = api;
-  // (1) One conversation for the whole panel.
-  if (typeof root.getChatState === 'function') root.getChatState = () => shared;
+  // (1) One conversation for the whole panel: the panel's getChatState reads `api.shared` (src/ui/chat/panel.js).
   if (consentState(storage) === 'granted') {
     const activeId = (() => { try { return storage.getItem(ACTIVE_KEY); } catch (_) { return null; } })();
     const active = loadSessions(storage).find((s) => s.id === activeId);
@@ -27,7 +26,7 @@ export function installChatSessions(root = globalThis, doc = root.document, { st
   }
   const setActive = (id) => { api.sessionId = id; try { if (id) storage.setItem(ACTIVE_KEY, id); else storage.removeItem(ACTIVE_KEY); } catch (_) {} };
   // The message list stays owned by the classic panel (AG-DOM-WRITER): after the shared state changes, the panel's own
-  // context refresh repaints it from getChatState(), which is the shared conversation above.
+  // context refresh repaints it from the shared conversation above.
   const repaint = () => {
     const page = String(doc.querySelector('.page.active')?.id || '').replace(/^page-/, '');
     if (page && typeof root.updateAIPanelContext === 'function') { try { root.updateAIPanelContext(page); } catch (_) {} }
@@ -56,11 +55,8 @@ export function installChatSessions(root = globalThis, doc = root.document, { st
     else if (api.sessionId || shared.messages.length) startFresh('new-session');
   };
 
-  // v58.75 (persona review): panel glue moved out of src/ui/chat/panel.js. (a) Moving to another screen while an answer is
-  // being written keeps it (one shared conversation in a shell panel that stays mounted, also over a screen without an
-  // AI context): the classic panel asks before cancelling and repainting.
-  root._aioKeepRunningAnswer = () => shared._activeRequest?.entrypoint === 'unified-chat';
-  // (b) The portfolio chips open the consent preview that attaches the redacted holdings (_aioPortfolioAsk) instead of
+  // v58.75 (persona review): panel glue moved out of src/ui/chat/panel.js. (A screen change keeps a running answer because
+  // the panel holds one conversation, panel.js getChatState.) (b) The portfolio chips open the consent preview that attaches the redacted holdings (_aioPortfolioAsk) instead of
   // sending bare text; (c) that prompt is marked so the turn tells the model the holdings are in the question.
   const PORTFOLIO_CHIPS = { '포트폴리오 종합 분석': 'overview', '보유 종목 점검': 'ticker', '매매 복기': 'journal', '다음 학습 과제': 'lesson' };
   const originalChip = root.aiChipClick;

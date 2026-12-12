@@ -11,6 +11,7 @@ import { foldSummary, kindFold, markFold, rawTable } from './indicator-face.js';
 import { themesForBranch } from '../../domain/scenarios/exposures.js';
 import { krThemeLabel } from '../../domain/themes/kr-themes.js';
 import { el } from './dom.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 import { decisionFrameBlock, favouredLine } from './decision-frame.js';
 import { branchDecisionFrame } from '../../domain/scenarios/decision-frame.js';
 import { withDirectionParticle } from '../../domain/content/korean-particle.js';
@@ -163,9 +164,10 @@ function scenarioCard(doc, root, item, frame = null) {
   // v58.74 (text audit): the conditions carry commas and '또는' themselves; joined into one sentence they read as five lines.
   const conditionItem = el(doc, 'li', `조건 ${item.met}/${item.total}`);
   const conditionList = el(doc, 'ul', null, 'xr-conditions');
-  for (const text of item.basis) conditionList.append(el(doc, 'li', text));
+  // A branch's conditions and its market price are written in the owner's bp (scenario rules); the face prints %p.
+  for (const text of item.basis) conditionList.append(el(doc, 'li', faceCreditTerms(text)));
   conditionItem.append(conditionList);
-  evidence.append(conditionItem, el(doc, 'li', `시장 가격: ${item.pricing.text}`));
+  evidence.append(conditionItem, el(doc, 'li', `시장 가격: ${faceCreditTerms(item.pricing.text)}`));
   // The AI-capex branch's funding question is the funding chain's (테마와 섹터): one line of its rule-decided count and the
   // way there — reference beside the conditions, never one of them.
   const funding = item.id === 'aibust' ? fundingChainPointer(doc, fundingChainFor(root)) : null;

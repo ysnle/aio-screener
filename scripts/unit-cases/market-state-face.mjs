@@ -52,7 +52,7 @@ export default async function run({ load, fail }) {
   const { countWords } = await load('src/ui/components/market-structure.js');
   ok(countWords({ met: 1, total: 3, fit: '관찰' }) === '조건 3개 중 1개', 'v60.86 a flow count in words', countWords({ met: 1, total: 3 }));
   const board = await load('src/ui/components/breadth-board.js');
-  ok(board.sessionShareText(0.64, '2026-12-02', { sp500: true }) === '12/2 하루는 S&P 500 종목의 64%가 올랐습니다.' && board.sessionShareText(null, '2026-12-02') === '', 'v60.86 시장 폭 names the day\'s advance share', board.sessionShareText(0.64, '2026-12-02', { sp500: true }));
+  ok(board.sessionShareText(0.64, '2026-12-02', { sp500: true }) === '12/2 하루 오른 종목은 S&P 500 종목의 64%로 절반 안팎입니다.' && board.sessionShareText(null, '2026-12-02') === '', 'v60.86 시장 폭 names the day\'s advance share', board.sessionShareText(0.64, '2026-12-02', { sp500: true }));
 
   // 투자 심리: a small move is not 0.0%, the rank window in months, ranks in words, the fund flows' so-what, the verdict link.
   const temp = await load('src/ui/components/market-temperature.js');
@@ -62,7 +62,7 @@ export default async function run({ load, fail }) {
   const { fundFlowRead } = await load('src/domain/market/sentiment/fund-flow-read.js');
   const flow = (label, value) => ({ label, asOf: '2026-11-18', value: { claims: [{ figures: [{ value }] }] } });
   const flows = fundFlowRead([flow('글로벌 주식형 펀드 주간 자금', 592), flow('글로벌 머니마켓펀드 주간 자금', -139), flow('채권형 펀드 주간 자금', -32)]);
-  ok(flows === '11/18까지 한 주, 들어온 곳은 글로벌 주식형, 빠진 곳은 글로벌 머니마켓·채권형입니다. 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.', 'v60.86 the fund flows say where money went', flows);
+  ok(flows === '11/18까지 한 주, 들어온 곳은 글로벌 주식형, 빠진 곳은 글로벌 머니마켓·채권형입니다. 앱 판단: 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.', 'v60.86 the fund flows say where money went (v61.02: the lean is labelled the app reading)', flows);
   const old = fundFlowRead([flow('글로벌 주식형 펀드 주간 자금', 592), flow('글로벌 머니마켓펀드 주간 자금', -139)].map((row) => ({ ...row, stale: true })));
   ok(old === '11/18까지 한 주, 들어온 곳은 글로벌 주식형, 빠진 곳은 글로벌 머니마켓이었습니다. 이후 주간 자료는 아직 없습니다.', 'v60.93 a week past its refresh window is told as that week', old);
   const { sentimentVerdictLink } = await load('src/domain/market/sentiment/sentiment-link.js');

@@ -16,6 +16,7 @@ import { buildMarketOpening } from '../src/domain/market/story/market-story.js';
 import { serverScreenReading } from '../src/data/server-screen-readings.js';
 import { readingLimitsOf } from '../src/domain/ai/reading-limits.js';
 import { renderScreenReading } from '../src/ui/components/screen-reading.js';
+import { aiReadingFace } from '../src/ui/components/ai-reading-text.js';
 import { SUBJECT_READING_KINDS, buildSubjectPacket, buildSubjectPrompt, validateSubjectReading } from '../src/ai/reading/subject-reading.js';
 import { writeSubjectReading } from '../src/ui/components/subject-reading.js';
 import { cachedSubjectReading, rememberSubjectReading } from '../src/storage/subject-readings.js';
@@ -197,7 +198,9 @@ await section('producer', async () => {
   check('v60.95 a dense reading is rewritten once and the rewrite is published', rewrite.prompts.length === 2 && /한 문장에는 수치를 3개까지/.test(rewrite.prompts[1]) && rewritten.result.readings.signal.text === GOOD && !rewritten.result.readings.signal.warnings.includes('sentence-numbers'));
   const worse = stub([answer(DENSE), answer(`${GOOD} 지금은 분할 매수하세요.`)]);
   const kept = await run({ request: worse.request });
-  check('v60.95 a rewrite that comes back blocked leaves the first, publishable reading in place', kept.result.readings.signal.status === 'verified' && kept.result.readings.signal.text === DENSE && kept.result.readings.signal.warnings.includes('sentence-numbers'));
+  // v61.02: the face never prints a sentence over three figures, so the first reading is published without it.
+  const denseLeft = kept.result.readings.signal.text || '';
+  check('v60.95 a rewrite that comes back blocked leaves the first, publishable reading in place', kept.result.readings.signal.status === 'verified' && denseLeft.length > 0 && denseVerdict.text === denseLeft && !denseLeft.includes('아래이고 VIX는') && kept.result.readings.signal.warnings.includes('sentence-numbers') && kept.result.readings.signal.warnings.includes('dense-sentence-dropped'), denseLeft);
   const down = stub([answer(null)]);
   let state = (await run({ request: down.request })).result;
   check('v60.31 a provider failure is blocked with its reason and an attempt count (no retry inside the run)', state.readings.signal.reason === 'provider-timeout' && state.readings.signal.attempts === 1 && down.prompts.length === 1);
@@ -285,8 +288,8 @@ await section('wiring', async () => {
   const html = `${GOOD} <b>굵게</b>`;
   const shown = renderScreenReading({ documentRef: doc, root: { _aioScreenReadings: { ...block, readings: { signal: { status: 'verified', text: html, basis: '2026-11-18' } } } }, screen: 'signal', shownBasis: '2026-11-18' });
   const textNode = host.children.find((child) => child.className === 'screen-reading__text');
-  check('v60.31 a verified reading on the shown close is painted as text with its tag and close date',
-    shown && !host.hidden && textNode?.textContent === html && host.children[0]?.children.map((child) => child.textContent).join(' ') === 'AI 읽기 11/18 종가 기준', JSON.stringify(host.children.map((child) => child.className)));
+  check('v60.31 a verified reading on the shown close is painted as text with its tag and close date (v61.02: in face units, %p)',
+    shown && !host.hidden && textNode?.textContent === aiReadingFace(html) && !/\dbp/.test(textNode.textContent) && host.children[0]?.children.map((child) => child.textContent).join(' ') === 'AI 읽기 11/18 종가 기준', JSON.stringify(host.children.map((child) => child.className)));
   const off = renderScreenReading({ documentRef: doc, root: { _aioScreenReadings: block }, screen: 'signal', shownBasis: '2026-11-19' });
   check('v60.31 a reading on another close leaves the host empty and hidden', !off && host.hidden && host.children.length === 0);
   host.hidden = false;

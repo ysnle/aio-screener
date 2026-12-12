@@ -3,7 +3,7 @@
 // the group's median and its distance from the reference). The domain owns every number and word; this only lays them out.
 import { el } from './dom.js';
 import { signedFill, signedScale, signedTrack } from './signed-bar.js';
-import { signedText } from '../../domain/shared/number.js';
+import { signedText, changeText } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { ROTATION_GROUPS, ROTATION_REFERENCE_LABEL } from '../../domain/market/rotation/rotation-read.js';
 
@@ -31,9 +31,9 @@ export function rotationChips(doc, rotation) {
     const value = day.cells[id].median;
     // The reference cell in plain words on 오늘 ("추적 종목 가운데값"): the median of every tracked stock, not a group.
     cell.append(el(doc, 'span', id === 'market' ? ROTATION_REFERENCE_FACE : rotation.labelOf(id), 'rotation-chips__label'),
-      el(doc, 'b', signedText(value, 1, '%'), `rotation-chips__value ${value > 0 ? 'is-up' : value < 0 ? 'is-down' : ''}`.trim()),
+      el(doc, 'b', changeText(value), `rotation-chips__value ${value > 0 ? 'is-up' : value < 0 ? 'is-down' : ''}`.trim()),
       signedTrack(doc, [signedFill(doc, value, max, { tone: id === 'market' ? 'bench' : 'dir' })], 'rotation-chips__track'));
-    if (long?.cells[id]) cell.append(el(doc, 'span', `20거래일 ${signedText(long.cells[id].median, 1, '%')}`, 'rotation-chips__long'));
+    if (long?.cells[id]) cell.append(el(doc, 'span', `20거래일 ${changeText(long.cells[id].median)}`, 'rotation-chips__long'));
     wrap.append(cell);
   }
   return wrap;
@@ -81,7 +81,7 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
       const td = el(doc, 'td', null);
       if (!cell) { td.textContent = '자료 없음'; tr.append(td); continue; }
       td.dataset.side = id === 'market' ? 'ref' : win.leaders.includes(id) ? 'lead' : win.laggards.includes(id) ? 'lag' : '';
-      td.append(el(doc, 'span', signedText(cell.median, 1, '%'), 'rotation-heat__value'));
+      td.append(el(doc, 'span', changeText(cell.median), 'rotation-heat__value'));
       if (id !== 'market') td.append(el(doc, 'small', `${signedText(win.rel[id], 1, '%p')}`, 'rotation-heat__rel'));
       tr.append(td);
     }

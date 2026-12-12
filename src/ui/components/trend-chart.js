@@ -8,6 +8,8 @@
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { signedText } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
+import { axisDomain, ticksOf } from '../../domain/shared/axis-ticks.js';
+export { axisDomain, AXIS_PAD, AXIS_FILL, AXIS_TICKS } from '../../domain/shared/axis-ticks.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const DEFAULT_W = 520;
 const DEFAULT_H = 210;
@@ -17,6 +19,7 @@ const MIN_MONTH_LABEL_SPACING = 42;
 const GUIDE_TAG_GAP = 13; // the vertical room one guide tag needs beside another
 const GUIDE_TAG_CLEAR = 24; // baseline distance at which two guide tags' text boxes no longer touch (tags are 17px in a narrow card)
 const MONTH_MS = 30.4 * 86400000;
+const MIN_TICK_GAP = 22; // viewBox units between value ticks: a 13px label clears its neighbour (a 140-unit strip holds five)
 
 function svgEl(doc, tag, attrs = {}) {
   const node = doc.createElementNS(SVG, tag);
@@ -24,48 +27,8 @@ function svgEl(doc, tag, attrs = {}) {
   return node;
 }
 
-function niceStep(range, target = 4) {
-  const raw = range / target;
-  const power = 10 ** Math.floor(Math.log10(raw));
-  const unit = raw / power;
-  return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10) * power;
-}
-
-// 개편 v2 (README 차트 규칙): at most three Y ticks — the next nice step up until the rounded range fits in two steps.
-function threeTickStep(lo, hi) {
-  let step = niceStep(hi - lo, 2);
-  for (let guard = 0; guard < 8 && Math.ceil(hi / step - 1e-9) - Math.floor(lo / step + 1e-9) > 2; guard += 1) step = niceStep(step * 1.01, 1);
-  return step;
-}
-
-// The value axis (12/4 replay: the SOXX card's price ~138 drew on a 0-400 axis, a flat line; 나스닥 100 on
-// 20,000-40,000): the domain is the drawn range — the line, its averages and its level lines — padded by AXIS_PAD of that
-// range, never stretched to a zero a price line does not reach. Ticks are the round values inside it, two or three. When
-// the round-tick domain already holds the data at AXIS_FILL of its height it is kept (a 0-100% share reads on its ticks).
-export const AXIS_PAD = 0.08;
-export const AXIS_FILL = 0.6;
-export function axisDomain(values) {
-  const list = (Array.isArray(values) ? values : []).filter(Number.isFinite);
-  if (!list.length) return null;
-  let min = Math.min(...list), max = Math.max(...list);
-  if (max === min) { max += Math.abs(max) * 0.01 || 1; min -= Math.abs(min) * 0.01 || 1; }
-  const step = threeTickStep(min, max);
-  const tickLo = Math.floor(min / step + 1e-9) * step, tickHi = Math.ceil(max / step - 1e-9) * step;
-  if ((max - min) / (tickHi - tickLo) >= AXIS_FILL) return { lo: tickLo, hi: tickHi, step, ticks: ticksOf(tickLo, tickHi, step) };
-  const pad = (max - min) * AXIS_PAD;
-  let lo = min - pad, hi = max + pad;
-  // A series that never goes below zero is not drawn below it.
-  if (min >= 0 && lo < 0) lo = 0;
-  // The largest round step that still puts at least two ticks inside the padded domain.
-  let inner = niceStep(hi - lo, 3);
-  while (ticksOf(Math.ceil(lo / inner - 1e-9) * inner, hi, inner).length > 3) inner = niceStep(inner * 1.01, 1);
-  return { lo, hi, step: inner, ticks: ticksOf(Math.ceil(lo / inner - 1e-9) * inner, hi, inner) };
-}
-function ticksOf(from, to, step) {
-  const out = [];
-  for (let tick = from; tick <= to + step / 1000; tick += step) out.push(Number(tick.toFixed(10)));
-  return out;
-}
+// The value axis's round-tick rule lives in src/domain/shared/axis-ticks.js (one owner with the RRG scatter);
+// re-exported here for the callers that read it off the chart.
 
 function datedShort(date) {
   const text = String(date || '').slice(0, 10);
@@ -115,7 +78,7 @@ export function createTrendChart(doc, options = {}) {
   const longPoints = (longGuide?.series || []).filter((point) => Number.isFinite(point?.value) && point.date >= start && point.date <= end);
   const values = [...points.map((point) => point.value), ...guidePoints.map((point) => point.value), ...longPoints.map((point) => point.value)];
   const axis = domain ? { lo: domain[0], hi: domain[1], step: (domain[1] - domain[0]) / 2, ticks: ticksOf(domain[0], domain[1], (domain[1] - domain[0]) / 2) }
-    : axisDomain([...values, ...refLines.filter(Number.isFinite)]);
+    : axisDomain([...values, ...refLines.filter(Number.isFinite)], { maxTicks: Math.floor((H - PAD.top - PAD.bottom) / MIN_TICK_GAP) + 1 });
   const { lo, hi, step, ticks } = axis;
   // Y axis: gridlines + labels.
   // 2026-10-18 UI review: when every tick reads N.0 (100.0%, 25.0, 165.0엔) the decimal carries nothing — drop it.
@@ -147,7 +110,8 @@ export function createTrendChart(doc, options = {}) {
   svg.append(svgEl(doc, 'line', { x1: padLeft, x2: W - PAD.right, y1: PAD.top + plotH, y2: PAD.top + plotH, class: 'trend-chart-baseline' }));
   // Ticks stay monthly; labels are thinned to every k-th month with k dividing 12 so January is always labelled and the
   // widest label never collides with its neighbour. A growing range used to put "12월" and "26년 1월" on top of each other.
-  // 개편 v2: at most three labelled months (README: 축 눈금 ≤3); only labelled months keep a tick mark.
+  // At most three labelled months on the time axis (the value axis has its own 3–5 round ticks above); only labelled
+  // months keep a tick mark.
   const months = span / MONTH_MS;
   const labelEvery = [1, 2, 3, 4, 6, 12].find((k) => (plotW * MONTH_MS / span) * k >= MIN_MONTH_LABEL_SPACING && months / k <= 3) || 12;
   const first = new Date(t0);

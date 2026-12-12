@@ -126,7 +126,7 @@ export default async function run({ load, fail }) {
   const flat = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: crowd }, { limit: 3 });
   const one = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: crowd }, { limit: 3, perCompany: true });
   if (flat.filter((row) => row.sym === 'NVDA').length !== 2 || flat.some((row) => row.parts.more)) fail(`company events: without perCompany every event is a row (got ${JSON.stringify(flat.map((row) => row.sym))})`);
-  if (one.map((row) => row.sym).join(',') !== 'MRVL,NVDA,AMD' || one[1].more !== 2 || one[1].parts.more?.text !== '외 2건' || one[0].more !== 0 || one[0].parts.more) fail(`company events: perCompany keeps one row per company and day, the rest as 외 n건 (got ${JSON.stringify(one.map((row) => [row.sym, row.more, row.parts.more?.text]))})`);
+  if (one.map((row) => row.sym).join(',') !== 'MRVL,NVDA,AMD' || one[1].more !== 2 || one[1].parts.more?.text !== '같은 날 소식 2건 더' || one[0].more !== 0 || one[0].parts.more) fail(`company events: perCompany keeps one row per company and day, the rest counted as 같은 날 소식 n건 더 (got ${JSON.stringify(one.map((row) => [row.sym, row.more, row.parts.more?.text]))})`);
   const twoDays = leaderEventRows({ sessions: { us: '2026-12-01' }, facts: crowd, companyEvents: [{ ...old, materiality: 30 }] }, { symbol: 'NVDA', since: '2026-11-24', perCompany: true });
   if (twoDays.length !== 2 || twoDays[0].more !== 2) fail(`company events: perCompany groups by company and day, not company alone (got ${JSON.stringify(twoDays.map((row) => [row.date, row.more]))})`);
 

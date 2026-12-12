@@ -38,6 +38,7 @@ function installPortfolioPanelGlobals(root, documentRef) {
   root._pfDeclarationPanels = { applyLedgerPanel, applyFxPanel, showDeclarationStatus, readDeclaredFields, clearDeclaredFields };
   // Section normalisation reuses each section's owner (ledger, FX, assumptions); an import lists each ticker once.
   const backupDeps = {
+    replaceAll: true,
     normalizeLedger,
     normalizeFxLegs,
     assumptionKinds: { baseCurrency: 'currency', cashCurrency: 'currency', cashReturn: 'rate', riskFreeRate: 'rate', exposurePath: 'path', rebalancePolicy: 'policy' },

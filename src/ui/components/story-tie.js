@@ -68,5 +68,7 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {}, n
   if (lines.length && (headAt || context.head)) lines[0].dataset.headline = '';
   host.replaceChildren(...lines);
   host.hidden = !host.childElementCount;
+  // The session the screen's own tie sentence reads (its day figures), so a line elsewhere that repeats them can step back.
+  if (face?.line?.id === 'tie' && opening?.asOf) host.dataset.tieAsOf = opening.asOf; else delete host.dataset.tieAsOf;
   return { shown: !host.hidden, rule: !face && head ? clauses.slice(1) : clauses };
 }

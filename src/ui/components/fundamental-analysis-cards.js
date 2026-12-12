@@ -16,6 +16,7 @@ import { parseQuarterHistory } from '../../domain/fundamental/quarter-read.js';
 import { peerBasisText } from '../../domain/fundamental/stock-lens.js';
 import { stockLensContext, lensCard, peerStandingCard, situationCard } from './stock-lens-cards.js';
 import { reportDayFor } from '../../domain/entity/stock-report-tie.js';
+import { cashHeldName } from '../../domain/entity/company-overview.js';
 import { EVENT_BRIEFS } from '../../data/artifact-registry.js';
 
 export const COLLECTION_PENDING_LABEL = '수집 대기, 다음 SEC 갱신 후 표시';
@@ -338,7 +339,7 @@ export function marginCashCard(doc, read, { financial = false } = {}) {
   const lines = el(doc, 'ul', null, 'v2-margin-cash__lines');
   const cash = read.cash;
   if (cash && !financial) {
-    const what = cash.shortTermInvestments != null ? '현금·단기투자' : '현금성 자산';
+    const what = cashHeldName(cash); // one name per SEC concept, with 종목 › 재무 한눈에
     const debt = debtLabel(cash.debtBasis);
     // Without the year's debt or short-term investments the line prints what was filed; why there is no net line is the hover.
     const line = el(doc, 'li', cash.debt == null ? `${what} ${formatUsdShort(cash.liquid)}(${read.label} 말)`

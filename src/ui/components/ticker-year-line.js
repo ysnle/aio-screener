@@ -5,7 +5,8 @@
 // it opens the symbol in that screen's 종목 분석 view.
 import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
 import { yearCloseRead } from '../../domain/technical/market-charts.js';
-import { signedText } from '../../domain/shared/number.js';
+import { extremeWord } from '../../domain/technical/definitions.js';
+import { changeText } from '../../domain/shared/number.js';
 import { shortDate, shortDateAgainst } from '../../domain/content/date-labels.js';
 import { createTrendChart } from './trend-chart.js';
 import { el } from './dom.js';
@@ -19,17 +20,18 @@ const outsideOf = (read, live) => Number.isFinite(live) && live > 0 && (live < r
 function paint(doc, host, view) {
   const { root, sym: symbol, read, money } = view;
   view.outside = outsideOf(read, view.live);
-  const pct = (value) => signedText(value, 1, '%');
+  const pct = (value) => changeText(value);
   const mark = (row, word) => `${view.outside ? '종가 기준' : word} ${money(row.value)} (${shortDateAgainst(row.date, read.asOf)})`;
   const chart = createTrendChart(doc, {
     series: read.series, format: money, label: `${symbol} 1년 종가`, height: 140,
     longGuide: { series: read.ma200Series },
-    marks: [{ ...read.high, side: 'above', label: mark(read.high, '고점') }, { ...read.low, side: 'below', label: mark(read.low, '저점') }]
+    // The marks are closes and the distance line is from the intraday high: each says which (extremeWord).
+    marks: [{ ...read.high, side: 'above', label: mark(read.high, extremeWord({ side: 'high' })) }, { ...read.low, side: 'below', label: mark(read.low, extremeWord({ side: 'low' })) }]
   });
   // The hero above prints the price; this line keeps only what the year
   // adds, and the close it reads is in the card's name for screen readers.
   const closeText = `${shortDate(read.asOf)} 종가 ${money(read.close)}`;
-  const state = el(doc, 'p', [read.fromHigh == null ? null : `장중 고점 대비 ${pct(read.fromHigh)}`,
+  const state = el(doc, 'p', [read.fromHigh == null ? null : `${extremeWord({ basis: 'intraday' })} 대비 ${pct(read.fromHigh)}`,
     read.s200 == null ? null : `200일선(점선) 대비 ${pct(read.s200)}`].filter(Boolean).join(' · '), 'ticker-year-state');
   host.replaceChildren(chart, state);
   const open = () => root?.aioOpenMarketChart?.(symbol);

@@ -23,7 +23,7 @@ import { buildMarketOpening, openingFactLines, DIAGNOSIS_WORDS } from '../../src
 import { REBOUND_WORDS } from '../../src/domain/market/story/rebound.js';
 import { SCREEN_STORY } from '../../src/domain/market/story/screen-story.js';
 import { leaderEarningsFactLines } from '../../src/domain/briefing/leader-earnings.js';
-import { indexChartReadings, chartsConclusion, indexVolumeRead, confirmationLine } from '../../src/domain/technical/market-charts.js';
+import { indexChartReadings, chartsConclusion, cardHeadCounts, CARD_HEAD_WORDS, indexVolumeRead, confirmationLine } from '../../src/domain/technical/market-charts.js';
 import { crossConfirmation } from '../../src/domain/technical/index-read.js';
 import { aiFundingChain } from '../../src/domain/themes/ai-funding-chain.js';
 import { buildSectorEvidence, sectorEvidenceFactLine, buildThemeEvidence, themeEvidenceFactLine } from '../../src/domain/themes/sector-evidence.js';
@@ -79,6 +79,10 @@ const countsLine = (counts, total) => {
   const parts = [['양호', counts.favorable], ['중립', counts.neutral], ['부담', counts.burden], ['확인 불가', counts.unknown]].filter(([, n]) => Number(n) > 0 || n === 0).filter(([label, n]) => label !== '확인 불가' || n > 0);
   return `${total}개 지표 중 ${parts.map(([label, n]) => `${label} ${n}`).join(' · ')}`;
 };
+// A count the face shows (n of total in each state word) as a typed group the validator checks a count sentence against:
+// { nouns, total, counts: [[word, n]], words } — `words` is every word the group can use, so a word it does not hold counts 0.
+const VERDICT_WORDS = Object.freeze([['양호', 'favorable'], ['중립', 'neutral'], ['부담', 'burden'], ['확인 불가', 'unknown']]);
+const verdictCounts = (counts, total) => (counts ? { nouns: ['지표', '축', '요인'], total, counts: VERDICT_WORDS.map(([word, key]) => [word, Number(counts[key]) || 0]), words: VERDICT_WORDS.map(([word]) => word) } : null);
 const usAxes = (regime) => (regime?.axes || []).filter((axis) => axis && axis.id !== 'korea'); // the counted six (market-read.js)
 const statesOf = (axes) => Object.fromEntries(axes.filter((axis) => axis?.id && axis.state).map((axis) => [axis.id, axis.state]));
 const titledStates = (axes) => axes.filter((axis) => axis?.title && axis.stateLabel).map((axis) => ({ id: axis.id, title: axis.title, stateLabel: axis.stateLabel }));
@@ -149,7 +153,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const opening = openingOf(interpretation, longrun, regime.asOf, { day, afterHours: data?.afterHours || null, briefs });
       return {
         basis: regime.asOf, axes, claims: opening.available ? opening : null, diagnosis: opening.available && opening.diagnosis?.state !== 'none' ? opening.diagnosis?.word || null : null,
-        rebound: opening.available ? opening.rebound?.word || null : null,
+        rebound: opening.available ? opening.rebound?.word || null : null, stateCounts: [verdictCounts(regime.counts, axes.length)],
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, ...openingFactLines(opening).map((line) => `시장 이야기 ${line}`), `종합 판정: ${regime.overall} (${countsLine(regime.counts, axes.length)})`,
           leadershipLine(regime), ...axes.map((axis) => axisLine(axis, regime.asOf)),
           // The rebound tracker's stage ladder, from the function the face draws (rally-stages.js).
@@ -171,7 +175,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const axis = (regime?.axes || []).find((row) => row.id === 'breadth');
       if (!regime?.available || !regime.asOf || !axis?.stateLabel) return null;
       return {
-        basis: regime.asOf, axes: [axis],
+        basis: regime.asOf, axes: [axis], stateCounts: [verdictCounts(regime.counts, usAxes(regime).length)],
         lines: [`기준일: ${md(regime.asOf)} 미국 종가`, axisLine(axis, regime.asOf), ...breadthMarkerFactLines(breadthMarkers(historyOf(interpretation), { through: regime.asOf })),
           `시장 상태 종합 판정: ${regime.overall} (${countsLine(regime.counts, usAxes(regime).length)})`, leadershipLine(regime)].filter(Boolean)
       };
@@ -191,7 +195,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const inputs = (Array.isArray(quadrant.inputs) ? quadrant.inputs : []).filter((row) => Array.isArray(row) && row[0])
         .map(([label, value, , verdict]) => `${label} ${value}${verdict ? ` (판정: ${verdict})` : ''}`);
       return {
-        basis: regime.asOf, axes,
+        basis: regime.asOf, axes, stateCounts: [verdictCounts(read.counts, axes.length)],
         lines: [`기준일: ${md(regime.asOf)} 미국 종가와 그때까지의 공식 발표`, quadrant.label ? `성장 × 물가 국면: ${quadrant.available ? `${quadrant.label} — ` : ''}${quadrant.verdict || quadrant.label}` : '',
           inputs.length ? `국면 입력: ${inputs.join('; ')}` : '', read.counts ? `증시 영향 요인 판정: ${countsLine(read.counts, axes.length)}` : '',
           ...axes.map((axis) => axisLine(axis, regime.asOf)),
@@ -277,10 +281,14 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       const rally = rallyAttemptRead(history, { through: regime.asOf });
       const distribution = indexVolumeRead(history, 'spx');
       const rebound = openingFactLines(opening).filter((line) => line.startsWith('반등'));
+      // The cards' head words (market-charts.js cardHead) — the state each card shows — are what the count and each index line say.
+      const confirmation = crossConfirmation(history);
+      const heads = cardHeadCounts(readings, confirmation);
       return {
         basis: regime.asOf, axes: [], claims: opening.available ? opening : null, rebound: opening.available ? opening.rebound?.word || null : null,
-        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `지수 추세 집계: ${chartsConclusion(readings)}`, confirmationLine(crossConfirmation(history)),
-          ...readings.map((reading) => `${reading.label}: ${reading.trendWord}${reading.facts ? ` · ${reading.facts}` : ''}${finite(reading.rsi) != null ? ` · RSI ${Math.round(reading.rsi)}` : ''}${reading.asOf && reading.asOf !== regime.asOf ? ` (기준 ${md(reading.asOf)})` : ''}`),
+        stateCounts: [{ nouns: ['지수'], total: heads.total, counts: heads.counts, words: CARD_HEAD_WORDS }],
+        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `지수 추세 집계: ${chartsConclusion(readings, confirmation)}`, confirmationLine(confirmation),
+          ...readings.map((reading, i) => `${reading.label}: ${heads.heads[i].word}${reading.facts ? ` · ${reading.facts}` : ''}${finite(reading.rsi) != null ? ` · RSI ${Math.round(reading.rsi)}` : ''}${reading.asOf && reading.asOf !== regime.asOf ? ` (기준 ${md(reading.asOf)})` : ''}`),
           // Each card's three lines (market-charts.js cardVerdict) in the card's order, 자리 → 확인 → 무효, as the card prints them.
           ...readings.filter((reading) => reading.lines?.length).map((reading) => `${reading.label} 카드 판정(규칙으로 정함): ${reading.lines.map((line) => `${line.label} ${[line.head, ...line.rows.map(([label, value]) => `${label} ${value}`)].filter(Boolean).join(', ')}`).join(' / ')}`),
           distribution ? `S&P 500 ${distribution.text.replace(/^거래량:\s*/, '')}` : '',
@@ -295,7 +303,7 @@ export const SCREEN_READING_SCREENS = Object.freeze({
     name: '테마와 섹터',
     story: SCREEN_STORY.themes,
     storyGuide: '- "시장 이야기" 줄이 있으면 최근 세션에 움직임이 몰린 테마와, 같은 테마 안에서도 반등 뒤 갈린 곳(되찾은 쪽과 뒤처진 쪽)을 짚습니다. 한 테마를 한 덩어리로 말하지 않습니다.',
-    guide: '- 돈이 어디로 가고 어디서 빠지는지로 엽니다. 강한 테마와 약한 테마가 같은 바람(금리·경기·AI 투자)을 공유하는지, 단계 낱말이 1개월 수익률과 같은 쪽인지 짚고, 단계가 바뀌는 조건으로 맺습니다. 단계 낱말은 묶음의 것만 씁니다. "섹터 근거"·"테마 근거" 줄이 있으면 가격과 이익 추정이 같은 쪽인 곳과 엇갈리는 곳을 그 상태어로만 구분합니다.',
+    guide: '- 기간별 수익률로 강한 테마와 약한 테마를 비교합니다. 가격 차이로 실제 자금 이동을 단정하지 않습니다. 강한 테마와 약한 테마가 같은 바람(금리·경기·AI 투자)을 공유하는지, 단계 낱말이 1개월 수익률과 같은 쪽인지 짚고, 단계가 바뀌는 조건으로 맺습니다. 단계 낱말은 묶음의 것만 씁니다. "섹터 근거"·"테마 근거" 줄이 있으면 가격과 이익 추정이 같은 쪽인 곳과 엇갈리는 곳을 그 상태어로만 구분합니다.',
     facts(interpretation) {
       const playbook = interpretation?.playbook;
       const us = (playbook?.themes || []).filter((theme) => theme.market === 'US');
@@ -303,14 +311,15 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       if (!playbook?.available || !us.length || !isIsoDay(basis)) return null;
       const leading = byRet1m(us.filter((theme) => theme.state === 'leading')).slice(0, 3);
       const weak = byRet1m(us.filter((theme) => theme.state === 'weak')).reverse().slice(0, 3);
-      const counts = Object.entries(us.reduce((acc, theme) => { const word = stateHead(theme); return { ...acc, [word]: (acc[word] || 0) + 1 }; }, {})).map(([word, n]) => `${word} ${n}개`).join(' · ');
+      const stageCounts = Object.entries(us.reduce((acc, theme) => { const word = stateHead(theme); return { ...acc, [word]: (acc[word] || 0) + 1 }; }, {}));
+      const counts = stageCounts.map(([word, n]) => `${word} ${n}개`).join(' · ');
       const tags = (playbook.rotation?.tags || []).filter((tag) => finite(tag.ret1m) != null);
       const sensitivity = tags.length > 3 ? [...tags.slice(0, 2), ...tags.slice(-2)] : tags;
       const names = (list) => (Array.isArray(list) ? list : []).map((item) => item?.label || item).filter((item) => typeof item === 'string').slice(0, 3);
       const source = interpretation?.artifacts || {};
       const highlights = [['구조적 눌림', names(playbook.highlights?.structuralPullbacks)], ['역풍 속 주도', names(playbook.highlights?.headwindLeaders)], ['순풍 속 부진', names(playbook.highlights?.tailwindLaggards)]].filter(([, list]) => list.length);
       return {
-        basis, axes: [],
+        basis, axes: [], stateCounts: [{ nouns: ['테마'], total: us.length, counts: stageCounts, words: stageCounts.map(([word]) => word) }],
         lines: [`기준일: ${md(basis)} 미국 종가`, `미국 테마 ${us.length}개의 단계: ${counts}`,
           ...leading.map((theme) => `강한 테마 ${themeLine(theme)}`), ...weak.map((theme) => `약한 테마 ${themeLine(theme)}`),
           sensitivity.length ? `민감도 묶음 1개월(높은 순·낮은 순): ${sensitivity.map((tag) => `${tag.label} ${pct(tag.ret1m)}`).join('; ')}` : '',
@@ -413,6 +422,7 @@ export function buildScreenPacket(screen, interpretation, context = {}) {
   const breadthSession = screen === 'korea' ? null : facts.session || facts.basis;
   const advancers = sessionAdvancers(historyOf(interpretation), breadthSession);
   return { screen, basis: facts.basis, session: facts.session || null, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
+    stateCounts: (facts.stateCounts || []).filter((group) => group?.total > 0),
     figureWindows, breadth: advancers == null ? null : { session: breadthSession, advancers } };
 }
 
@@ -456,6 +466,40 @@ function titledStateIssues(text, axes = []) {
   return [...new Set(issues)];
 }
 
+// ---- state counts ----------------------------------------------------------------------------------------------------------
+// A count sentence ("지수 6개 중 4개는 하락 추세") is a fact: each count of a state word must be the packet's. A sentence is read
+// for a group when it names the group's noun; a sentence counting out of another total ("미국 지수 4개 중") is a subset and is
+// left alone, and so is a conditional clause. Native numerals (두 개, 네 곳) count as digits do.
+const NATIVE_COUNT = Object.freeze({ 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 });
+const COUNT = `(?<![가-힣\\d])(\\d+|${Object.keys(NATIVE_COUNT).join('|')})\\s?(?:개|곳)`;
+const countValue = (token) => (/^\d+$/.test(token) ? Number(token) : NATIVE_COUNT[token]);
+export function stateCountIssues(text, groups = []) {
+  const issues = [];
+  const sentences = String(text || '').split(/(?<=[.?!。])\s+|\n+/);
+  for (const sentence of sentences) {
+    if (READING_CONDITIONAL.test(sentence)) continue;
+    for (const group of groups) {
+      if (!group?.total || !(group.nouns || []).some((noun) => sentence.includes(noun))) continue;
+      const of = sentence.match(new RegExp(`${COUNT}\\s?중`));
+      // Only a full tally ("6개 중 …") is checked: "지표 2개가 부담으로 바뀌었습니다" counts a subset, not the tally.
+      if (!of || countValue(of[1]) !== group.total) continue;
+      const expected = new Map(group.counts || []);
+      const words = [...new Set([...(group.words || []), ...expected.keys()])].sort((a, b) => b.length - a.length);
+      for (const word of words) {
+        const form = escape(word).replace(/\s+/g, '\\s?');
+        const before = new RegExp(`${COUNT}(?:는|은|가|이|만|도)?\\s?(?:모두\\s?)?['‘"“]?${form}`, 'g');
+        const after = new RegExp(`(?<![가-힣])${form}['’"”]?\\s?(?:이|가|은|는)?\\s?${COUNT}(?!\\s?중)`, 'g');
+        for (const match of [...sentence.matchAll(before), ...sentence.matchAll(after)]) {
+          const said = countValue(match[1]);
+          const want = expected.get(word) || 0;
+          if (said !== want) issues.push(`state-count:${word} ${said}≠${want}`);
+        }
+      }
+    }
+  }
+  return [...new Set(issues)];
+}
+
 // ---- the validator ---------------------------------------------------------------------------------------------------------
 const NEWLINES = String.fromCharCode(10);
 const SENTENCES = (body) => body.split(/(?<=[.?!。])\s+/);
@@ -475,6 +519,7 @@ export function validateScreenReading(text, packet) {
   const context = Object.entries(packet?.axisStates || {}).map(([id, state]) => `${id}: ${state}`).join('\n');
   for (const issue of axisStateClaimIssues(body, { context })) issues.push(`state-contradiction:${issue.split(':')[1] || ''}`);
   issues.push(...titledStateIssues(body, packet?.axes || []));
+  issues.push(...stateCountIssues(body, packet?.stateCounts || []));
   issues.push(...validateAnalysisAdmission(body.replace(/\n\s*\n/g, ' '), { context: (packet?.lines || []).join('\n') }).filter((issue) => issue.startsWith('condition-count')));
   issues.push(...publishedTextIssues(body.replace(/\n\s*\n/g, ' ')));
   // An index move under the session's date is that session's own (market-analysis-validate.mjs sessionMoveIssues).
@@ -502,7 +547,15 @@ export function validateScreenReading(text, packet) {
   // and never blocks.
   const dense = SENTENCES(body.split(NEWLINES).join(' ')).map((sentence) => countNumbers(sentence)).filter((count) => count > LIMITS.sentenceNumbers);
   const style = dense.length ? [`sentence-numbers:${Math.max(...dense)}`] : [];
-  return { issues: [...new Set(issues)], warnings: [...new Set([...warnings, ...style.map((code) => code.split(':')[0])])], style, text: body };
+  // The face never prints a sentence over the limit (the screen gate's hard limit): the published text leaves such a
+  // sentence out, block by block; a reading that is too short without them is not published.
+  let published = body;
+  if (dense.length) {
+    published = body.split(/\n\s*\n/).map((block) => SENTENCES(block.trim()).filter((sentence) => countNumbers(sentence) <= LIMITS.sentenceNumbers).join(' ').trim())
+      .filter(Boolean).join(`${NEWLINES}${NEWLINES}`);
+    if (published.length < SCREEN_READING_MIN_CHARS) { issues.push('sentence-numbers'); published = body; } else warnings.push('dense-sentence-dropped');
+  }
+  return { issues: [...new Set(issues)], warnings: [...new Set([...warnings, ...style.map((code) => code.split(':')[0])])], style, text: published };
 }
 
 /** The model's answer as at most two blocks (reading-core.js normalizeReading). */

@@ -22,6 +22,7 @@ import { BOTTOM_WATCH_WORDS } from '../../domain/content/rebound-words.js';
 import { historyWaitText } from './data-state.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { renderScreenReading } from './screen-reading.js';
+import { faceCreditTerms } from '../../domain/content/face-terms.js';
 import { renderStoryTie } from './story-tie.js';
 import { temperatureBridgeInput, temperatureMethodNodes } from './market-temperature.js';
 
@@ -31,10 +32,11 @@ const shortTitle = (card) => card.title.replace(/ \(.*\)$/, '');
 function cardRow(doc, card) {
   const row = indicatorRow(doc, { title: card.title, stateLabel: card.state?.label || (card.value === '—' ? '관측 없음' : '참고'), tone: CHIP_TONE[card.state?.tone] || 'neutral',
     // The contributions card draws its components as bars, so its component list is not repeated as a line.
-    value: card.value === '—' ? '' : card.value, distance: card.distance || '', lines: [] });
+    value: card.value === '—' ? '' : card.value, distance: card.distance || '', lines: [],
+    // The basis chip sits on the row's marks line under the value (indicator-face.js), the head keeps title and state only.
+    marks: [card.value !== '—' && card.basis ? el(doc, 'span', card.basis, `basis-chip${card.basisStatus === 'aligned' ? '' : ' is-off'}`) : null] });
   // One value clause per card (DESIGN §1.2): the value and the distance to the next state; the changes and the band rule are the raw table's.
   row.dataset.metric = card.id;
-  if (card.value !== '—' && card.basis) row.children[0].append(el(doc, 'span', card.basis, `basis-chip${card.basisStatus === 'aligned' ? '' : ' is-off'}`));
   const parts = card.parts ? partsBar(doc, card.parts, { title: '응답 비율', share: false, ends: true }) : null;
   if (parts) row.children[1].append(parts);
   const bars = card.contributions ? contributionBars(doc, card.contributions) : null;
@@ -136,11 +138,14 @@ function chartCard(doc, card, range) {
   return box;
 }
 
-function paintCounter(doc, counter) {
+export function paintCounter(doc, counter) {
   const node = doc.getElementById('sentiment-counter');
   if (!node) return;
   if (!counter) { node.replaceChildren(); node.hidden = true; return; }
-  node.replaceChildren(el(doc, 'span', counter.kind === 'opposite' ? '반대 근거' : '같은 쪽이 아닌 지표', 'mk-hero__counter-label'), el(doc, 'span', counter.items.join(' · '), 'mk-hero__counter-text'));
+  // The label and its facts are one line a screen reader reads as "label: facts" (two spans with only a margin read as
+  // "지표신용 중립"); the facts are face text, so a spread is in %p (face-terms.js faceCreditTerms; bp stays the owner's).
+  node.replaceChildren(el(doc, 'span', `${counter.kind === 'opposite' ? '반대 근거' : '같은 쪽이 아닌 지표'}:`, 'mk-hero__counter-label'), doc.createTextNode(' '),
+    el(doc, 'span', faceCreditTerms(counter.items.join(' · ')), 'mk-hero__counter-text'));
   node.hidden = false;
 }
 

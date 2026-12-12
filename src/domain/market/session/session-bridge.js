@@ -175,7 +175,7 @@ export function koreaLinks({ kospi, kosdaq: kosdaqRow, nasdaq: nasdaqRow, semis:
     const usSide = sideOf(nasdaq.change);
     const verdict = krSide === 0 ? 'unknown' : usSide === krSide ? 'supports' : 'against';
     // v59.70 (re-review 7): the session date said, so 나스닥 종합 here and 나스닥100 elsewhere read as the same US close.
-    links.push({ id: 'us', label: `직전 미국장 ${md(usBefore)}`, verdict, evidence: `나스닥 종합 ${pct(nasdaq.change)}${semis?.change != null ? `, 반도체 ETF ${pct(semis.change)}` : ''}`,
+    links.push({ id: 'us', label: `직전 미국장 ${md(usBefore)}`, verdict, evidence: `나스닥 종합 ${pct(nasdaq.change)}${semis?.change != null ? `, 반도체 ETF(SOXX) ${pct(semis.change)}` : ''}`,
       text: verdict === 'supports' ? '같은 방향이라 미국장 흐름이 이어진 몫이 있습니다.' : verdict === 'against' ? (usSide === 0 ? '미국장 변화가 작아 이 움직임을 설명하지 못합니다.' : '미국장과 반대 방향이라 미국발로 보기 어렵습니다.') : '한국 변화가 작아 비교하지 않습니다.' });
   }
   // 2. Asia on the same day.
@@ -189,7 +189,9 @@ export function koreaLinks({ kospi, kosdaq: kosdaqRow, nasdaq: nasdaqRow, semis:
   // 3. The won.
   if (usdkrw?.change != null) {
     const { verdict, text } = wonLink(krSide, usdkrw.change);
-    links.push({ id: 'fx', label: '원화 환율', verdict, evidence: `원/달러 ${usdkrw.value.toLocaleString('en-US', { maximumFractionDigits: 1 })}원 (${pct(usdkrw.change)})`, text });
+    // The reading's moment and its 08:00 KST cut beside the change (A-06: a bare "(+0.79%)" sat under the cell's
+    // "08:00 기준 대비 -0.32%" as if both were one move).
+    links.push({ id: 'fx', label: '원화 환율', verdict, evidence: `원/달러 ${usdkrw.value.toLocaleString('en-US', { maximumFractionDigits: 1 })}원 (${kstClock(Date.parse(usdkrw.observedAt))} 관측, 08:00 기준 대비 ${signedText(usdkrw.change, 2, '%')})`, text });
   }
   // 4. Korea-only: larger than every outside cue, and the KOSDAQ apart from the KOSPI.
   const outside = [nasdaq?.change, ...asia.map(([, row]) => row.change)].filter((value) => value != null).map(Math.abs);

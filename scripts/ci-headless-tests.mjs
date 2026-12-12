@@ -172,6 +172,13 @@ async function main() {
     // stress-outcomes and market-temperature, with no AbortController involved). The page records which bodies it read in
     // full, and the JS stack of every abort that reaches a public-data fetch, so a real abort still fails and names its caller.
     await page.addInitScript(() => {
+      // Record the API state transition independently of console output. The offline
+      // harness aborts every transport, including retries from the initial price refresh.
+      window.__aioOfflineTransitions = [];
+      document.addEventListener('aio:api-status-change', ({ detail: d }) => {
+        if (d?.api === 'proxy-primary' && d.from === 'warn' && d.to === 'error' &&
+            d.errCount === 3 && d.msg === '전체 프록시 실패') window.__aioOfflineTransitions.push(d.ts);
+      });
       const trace = window.__aioAbortTrace = [];
       const bodyDone = window.__aioBodyDone = {};
       const nativeGetReader = ReadableStream.prototype.getReader;
@@ -307,7 +314,18 @@ async function main() {
     const abortTrace = pageNetwork.trace;
     const readBodies = new Set(pageNetwork.bodyDone);
     const deliveredAborts = runtimeErrors.filter((error) => error.kind === 'requestfailed' && /ERR_ABORTED/.test(error.text) && readBodies.has(error.source));
-    const gatedRuntime = runtimeErrors.filter((error) => !deliveredAborts.includes(error));
+    // Only classify the exact third-failure diagnostic when the browser actually
+    // reported at least three blocked proxy requests AND the app emitted its event.
+    const proxyBlocks = expectedBlockedNetwork.filter(({url, failure}) =>
+      failure === 'net::ERR_FAILED' && abortedExternalUrls.has(url) && /^https?:/.test(new URL(url).searchParams.get('url') || ''));
+    const transitions = await page.evaluate(() => window.__aioOfflineTransitions || []);
+    const offlineDiagnostics = runtimeErrors.filter(e => e.kind === 'console.error' &&
+      e.source.startsWith(`http://127.0.0.1:${PORT}/js/aio-core.js`) &&
+      e.text === '[AIO:api] proxy-primary: warn → error {errCount: 3}');
+    const confirmedOffline = proxyBlocks.length >= 3 * transitions.length && transitions.length === offlineDiagnostics.length
+      ? offlineDiagnostics : [];
+    if (confirmedOffline.length) console.log(`[ci-headless-tests] offline proxy transitions: ${confirmedOffline.length}, blocked requests: ${proxyBlocks.length}`);
+    const gatedRuntime = runtimeErrors.filter((error) => !deliveredAborts.includes(error) && !confirmedOffline.includes(error));
     const allowlistedRuntime = runtimeErrors.filter((error) => runtimeAllowlist.some((entry) => matchesAllowlist(error, entry)));
     const unexpectedRuntime = gatedRuntime.filter((error) => !runtimeAllowlist.some((entry) => matchesAllowlist(error, entry)));
     const unusedRuntimeAllowlist = runtimeAllowlist.filter((entry) => !runtimeErrors.some((error) => matchesAllowlist(error, entry)));
@@ -371,6 +389,7 @@ async function main() {
       unexpected,
       runtimeErrors,
       expectedBlockedNetwork,
+      confirmedOffline,
       abortTrace,
       deliveredAborts,
       runtime: { allowlisted: allowlistedRuntime, unexpected: unexpectedRuntime, unusedAllowlist: unusedRuntimeAllowlist }

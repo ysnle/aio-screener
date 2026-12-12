@@ -99,10 +99,27 @@ export function sessionMessages(session, { maxChars = 40000 } = {}) {
   for (const turn of [...(session?.turns || [])].reverse()) {
     const size = turn.q.length + turn.a.length;
     if (out.length && total + size > maxChars) break;
-    out.unshift({ role: 'user', content: turn.q }, { role: 'assistant', content: turn.a });
+    out.unshift({ role: 'user', content: turn.q, ...(turn.ctx ? { ctx: turn.ctx } : {}) }, { role: 'assistant', content: turn.a });
     total += size;
   }
   return out;
+}
+
+/** The open conversation's model-context bound: over `over` characters, the oldest turns go until it is within `keep`
+ *  (the newest two messages always stay). Trims in place, as the panel's state is shared; true when anything went.
+ * The conversation now outlives a screen change, so this bound is its only size limit in memory;
+ *  it is not stored anywhere by itself (saving is chat-sessions' consented store above). */
+export const THREAD_BOUND = Object.freeze({ over: 60000, keep: 40000 });
+export function boundThread(messages, { over = THREAD_BOUND.over, keep = THREAD_BOUND.keep } = {}) {
+  if (!Array.isArray(messages)) return false;
+  const size = (m) => String(m?.content || '').length;
+  let total = messages.reduce((sum, m) => sum + size(m), 0);
+  if (total <= over) return false;
+  let trimmed = false;
+  while (messages.length > 2 && total > keep) { total -= size(messages.shift()); trimmed = true; }
+  // The kept part starts on a question: an answer left first would open the model's context without its question.
+  while (trimmed && messages.length > 2 && messages[0]?.role !== 'user') messages.shift();
+  return trimmed;
 }
 
 /** "오늘 14:05", "어제", "10/12" — how a list row is dated. */

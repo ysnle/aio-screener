@@ -1,7 +1,8 @@
 // 테마와 섹터 › 한국's head: the US semiconductor session read from the Korean theme list's seat — whether the stages under
 // it already carry that session. The session pair itself (미국 반도체 → 코스피, foreign flows) is 시장 상태 › 한국's
 // (korea-session-link.js); this view says its own angle of the same fact and links there, so no sentence is printed on
-// both views. Fixed words; every figure is a claim.
+// both views. Fixed words; every figure is a claim. The head lines stay within HEAD_MAX_CHARS (content/head-sentence.js)
+// for a two-digit move and two-digit dates.
 import { claim, say, NOTHING } from '../shared/claim.js';
 import { shortDate } from '../content/date-labels.js';
 import { krDayName, nextKrSession } from '../market/korea/korea-session-link.js';
@@ -11,7 +12,7 @@ const semisClaim = (us) => claim({ subject: 'sox', measure: 'change1d', asOf: us
 export const KOREA_THEME_TIE_WORDS = Object.freeze({
   pending: '한국 테마 단계는 {usDay} 미국 반도체 {m}를 아직 담지 않았습니다.',
   pendingNext: '{nd} 장에서 반도체 테마부터 단계가 바뀌는지 볼 차례입니다.',
-  reflected: '한국 테마 단계는 {usDay} 미국 반도체 {m} 뒤 {krDay} 장까지 담았습니다.'
+  reflected: '한국 테마는 {usDay} 미국 반도체 {m}를 {krDay} 장에 담았습니다.'
 });
 
 /**

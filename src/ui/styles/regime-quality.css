@@ -321,7 +321,8 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
    확인할 것·조심할 것 20px, news 출처·시각 22px). Larger per-component minimums above still win. */
 .page details > summary { min-height: 24px; box-sizing: border-box; }
 /* The detail panels' close buttons were empty (an icon glyph was removed with the emoji sweep): name them, 44px wide. */
-.page .btn-close:empty::before { content: '닫기'; font-size: 12px; }
+/* The visible word only: the button's name is its aria-label ("테마 상세 닫기", index.html), so the drawn word is empty alt text. */
+.page .btn-close:empty::before { content: '닫기'; content: '닫기' / ''; font-size: 12px; }
 .page .btn-close { min-width: 44px; }
 /* v57.54: per-market price temperature (sentiment screen) — component rank bars with the decile edges marked, and
    the extreme spells shaded behind the index line. Tone is also written in text, never colour only. */
@@ -474,7 +475,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .reaction-read.is-down .reaction-read__tag, .reaction-read__tag:is(.is-missed, .is-guidance, .is-spend, .is-execution, .is-management, .is-priced-in, .is-beat-fell) { background: color-mix(in srgb, var(--color-data-down) 14%, transparent); }
 .reaction-read__tag:is(.is-as-reported, .is-guidance-up, .is-relief) { background: color-mix(in srgb, var(--color-data-up) 14%, transparent); }
 .reaction-read__facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 0; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.reaction-read__facts > span + span::before { content: '·'; margin: 0 8px; color: var(--color-text-secondary); }
+.reaction-read__facts > span + span::before { content: '·'; content: '·' / ''; margin: 0 8px; color: var(--color-text-secondary); }
 .reaction-read__facts > .is-hit { color: var(--color-text-primary); font-weight: 600; }
 .event-brief-row > .reaction-read__tag { align-self: center; }
 .event-brief-row__fold { flex-basis: 100%; }
@@ -607,8 +608,12 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .page .ind-row__title { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--color-text-primary); }
 .ind-row__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ind-row__value { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.55; color: var(--color-text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ind-row__dist { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; }
-.ind-row__dist::before { content: ' · '; white-space: pre; }
+/* The distance to the next state is its own line under the value (12/11 review: "54%3%p 더 내리면 부담" ran together in
+   the text a reader hears and copies; a ' · ' drawn by CSS was the only separator). A figure never breaks from its unit. */
+.ind-row__dist { display: block; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
+.ind-row__fig { white-space: nowrap; }
+/* 시장 상태: the row's dated marks (market-regime.js rowMarks) — an off-close basis and the five-session change. */
+.ind-row__marks { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 2px 0 0; }
 .ind-row__line { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); overflow-wrap: anywhere; text-wrap: pretty; }
 .ind-row__line.is-reason { color: var(--color-text-primary); }
 @media (max-width: 743px) {
@@ -618,8 +623,8 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .ind-fold { margin: 12px 0 0; border-top: 0.5px solid rgba(var(--ink-rgb), 0.08); }
 .ind-fold > summary { list-style: none; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; min-height: 44px; cursor: pointer; font-size: 14px; }
 .ind-fold > summary::-webkit-details-marker { display: none; }
-.ind-fold > summary::after { content: '⌄'; margin-left: auto; color: var(--color-text-secondary); }
-.ind-fold[open] > summary::after { content: '⌃'; }
+.ind-fold > summary::after { content: '⌄'; content: '⌄' / ''; margin-left: auto; color: var(--color-text-secondary); }
+.ind-fold[open] > summary::after { content: '⌃'; content: '⌃' / ''; }
 .ind-fold > summary:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: 2px; }
 .ind-fold[hidden] { display: none; }
 .ind-fold__kind { font-weight: 600; color: var(--color-text-primary); }
@@ -644,7 +649,8 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 #page-signal .market-lean__head { margin: 0; cursor: default; }
 #page-signal .market-lean > .ind-fold { margin-top: 4px; }
 
-/* 시장 상태 › 지금: a factor cell whose state changed in five sessions carries a small chip (market-regime.js markChanges). */
-.mk-change-chip { margin-left: 6px; padding: 0 5px; border-radius: var(--radius-inner); font-size: 12px; font-weight: 500; line-height: 1.6; white-space: nowrap; color: var(--color-text-secondary); background: rgba(var(--ink-rgb), 0.05); }
-.mk-change-chip.is-up { color: var(--color-text-success, var(--color-text-secondary)); }
-.mk-change-chip.is-down { color: var(--color-text-warning); }
+/* 시장 상태 › 지금: a factor cell whose state changed in five sessions carries a chip that names both states ("12/3 부담 →
+   지금 중립", regime-tones.js stateChangeChip), coloured by whether the state now is better or worse; 확인 불가 either way is neither. */
+.mk-change-chip { padding: 0 5px; border-radius: var(--radius-inner); font-size: 12px; font-weight: 500; line-height: 1.6; white-space: nowrap; color: var(--color-text-secondary); background: rgba(var(--ink-rgb), 0.05); }
+.mk-change-chip.is-better { color: var(--color-text-success); }
+.mk-change-chip.is-worse { color: var(--color-text-warning); }
