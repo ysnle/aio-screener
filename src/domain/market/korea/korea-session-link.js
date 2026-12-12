@@ -216,8 +216,8 @@ export function koreaBigMoveSaid({ history = [], flows = null, kr = null } = {})
 
 /**
  * @param {{history: object[], flows: object|null}} input `history`: history.json rows; `flows`: buildKrInvestorFlowView.
- * @returns {{state: 'pending'|'reflected', us: {date, move}, kr: {date, move}, lines: Array<{id, label, said}>, factLines: string[]}|null}
- *   null when either index has no completed one-session move.
+ * @returns {{state: 'pending'|'reflected', us: {date, move}, kr: {date, move}, lines: Array<{id, label, said}>, factLines: string[], pendingQuote: object}|null}
+ *   null when either index has no completed one-session move. `pendingQuote`: the pending order as another screen quotes it.
  */
 export function koreaSessionLink({ history = [], flows = null, liveDate = null } = {}) {
   const semis = closes(history, SEMIS, 'US');
@@ -245,6 +245,7 @@ export function koreaSessionLink({ history = [], flows = null, liveDate = null }
   const pending = state !== 'pending' ? NOTHING
     : trading ? say(W.pendingTrading, { usDay: shortDate(usLast.date), m: pendingM, nd: krDayName(next) })
       : sayJoin([say(W.pending, { usDay: shortDate(usLast.date), m: pendingM }), nextSaid], ' ');
+  const pendingQuote = state === 'pending' && !trading && next && usSign ? say(W.pendingQuote, { nd: krDayName(next), way: usSign < 0 ? '하락' : '상승' }) : NOTHING;
   const flowLine = flowsSaid(flows, kospi);
   const lines = [
     { id: 'korea-pending', label: W.label.session, said: pending },
@@ -252,5 +253,5 @@ export function koreaSessionLink({ history = [], flows = null, liveDate = null }
     { id: 'korea-flows', label: W.label.flows, said: flowLine.said, day: flowLine.day }
   ].filter((line) => line.said.text);
   const factLines = lines.map((line) => `${line.label}: ${line.said.text}`);
-  return { state, us: { date: usLast.date, move: usLast.move }, kr: { date: krLast.date, move: krLast.move }, lines, factLines };
+  return { state, us: { date: usLast.date, move: usLast.move }, kr: { date: krLast.date, move: krLast.move }, lines, factLines, pendingQuote };
 }

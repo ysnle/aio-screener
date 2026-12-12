@@ -16,7 +16,7 @@ import { directionOf } from '../../domain/shared/number.js';
 import { frameHead, markFrame } from './section-frame.js';
 import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
-import { eventAftermath, beatButFell, beatButFellSaid } from '../../domain/briefing/event-aftermath.js';
+import { eventAftermath, beatButFell, releasesHeadSaid } from '../../domain/briefing/event-aftermath.js';
 import { signedBar, signedScale } from './signed-bar.js';
 import { EVENT_BRIEFS, EARNINGS_CALENDAR, MARKET_DAY } from '../../data/artifact-registry.js';
 import { koreanFaceTitle } from '../../domain/news/untranslated-title.js';
@@ -452,7 +452,7 @@ function paintBriefs(doc, root, { rerender, macro, id, frame, className, limits 
   // 뉴스 › 발표's head (DESIGN §6.1-1): what this season's reports did to their prices, over the cards; its record is the
   // flows block's rows, right under the head so the cards read as its cases. The page's topic line stands down on this
   // view while it is shown (page-views.css, data-releases-head).
-  const said = beatButFellSaid(beatButFell(all));
+  const said = releasesHeadSaid(all);
   const page = doc.getElementById('page-market-news');
   if (said) {
     const lead = el(doc, 'p', said, 'opening-line event-briefs__head');

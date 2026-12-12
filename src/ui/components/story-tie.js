@@ -66,8 +66,13 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {}, n
   const lines = [...(faceNode ? [faceNode] : []), ...bridges, ...(context.extra || []).map((line) => openingLine(doc, line))];
   // Without a face line or a day clause (시장 폭 on a quiet day), the first bridge is the view's head.
   if (lines.length && (headAt || context.head)) lines[0].dataset.headline = '';
-  host.replaceChildren(...lines);
-  host.hidden = !host.childElementCount;
+  // The line and its bridges are one block of the view (DESIGN §1 counts blocks): one body inside the host, so a bridge
+  // never stands as a block of its own beside the head (시장 폭 on a phone measured 8 blocks with the bridge apart).
+  // The host itself stays the static, height-held element (.page > .story-tie:empty).
+  const body = lines.length ? el(doc, 'div', null, 'story-tie__body') : null;
+  if (body) body.append(...lines);
+  host.replaceChildren(...(body ? [body] : []));
+  host.hidden = !lines.length;
   // The session the screen's own tie sentence reads (its day figures), so a line elsewhere that repeats them can step back.
   if (face?.line?.id === 'tie' && opening?.asOf) host.dataset.tieAsOf = opening.asOf; else delete host.dataset.tieAsOf;
   return { shown: !host.hidden, rule: !face && head ? clauses.slice(1) : clauses };

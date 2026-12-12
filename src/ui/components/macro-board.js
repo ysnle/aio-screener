@@ -42,6 +42,7 @@ import { el } from './dom.js';
 import { faceUnits, faceCreditTerms } from '../../domain/content/face-terms.js';
 import { APP_READING } from '../../domain/content/value-bands.js';
 import { withSubjectParticle } from '../../domain/content/korean-particle.js';
+import { reportedCause, reportedCauseSaid } from '../../domain/news/news-head.js';
 import { frameHead, repeatsPageClose } from './section-frame.js';
 import { monthLabel, shortDate } from '../../domain/content/date-labels.js';
 import { isPageClose, otherCloseLabel } from '../../domain/market/session/page-close.js';
@@ -1325,7 +1326,15 @@ export function assetsDayLine(day, basis, nowMs = Date.now()) {
     && Number.isFinite(fact.change) && Number.isFinite(fact.z) && Math.abs(fact.z) >= RATE_DAY_LEAD_Z).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
   const top = moves[0];
   if (!top) return '';
-  return [`${withSubjectParticle(top.label || top.asset)} ${shortDate(top.date)} 하루 ${signed(top.change, 1, '%')}로, 평소 하루 변동의 ${Math.abs(top.z).toFixed(1)}배입니다.`, factReasonSaid(day, top)].filter(Boolean).join(' ');
+  return [`${withSubjectParticle(top.label || top.asset)} ${shortDate(top.date)} 하루 ${signed(top.change, 1, '%')}로, 평소 하루 변동의 ${Math.abs(top.z).toFixed(1)}배입니다.`, factReasonSaid(day, top) || headlineReasonSaid(day, top)].filter(Boolean).join(' ');
+}
+// Without a ledger cause linked to the move, the reason the session's headlines about that asset gave, said as theirs
+// (news-head.js reportedCause; 12/11 WTI -6.1% stood with no why while "유가, … 퇴진으로 하락" led the wires).
+const HEADLINE_SUBJECT_OF = Object.freeze({ spx: 'index', ndx: 'index', rut: 'index', rsp: 'index', wti: 'wti', gold: 'gold', btc: 'btc', tlt: 'tlt', kospi: 'kospi' });
+function headlineReasonSaid(day, fact) {
+  const subject = HEADLINE_SUBJECT_OF[fact?.asset];
+  if (!subject) return '';
+  return reportedCauseSaid(reportedCause(day, fact.date, { subject, change: fact.change }), subject === 'index' ? '지수 기사 제목' : '기사 제목').text;
 }
 const CORR_WINDOW = 60;
 

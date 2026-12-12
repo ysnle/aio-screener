@@ -61,18 +61,20 @@ export const SCREEN_TIE_WORDS = Object.freeze({
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
-    'leadDown:fear': '가격보다 공포가 앞서 있습니다. 하락은 주도주에 몰렸는데 심리 지표 {n} 중 {f}가 1년 하위권입니다.',
-    'leadDown:even': '공포에 쫓긴 매도는 아직 넓지 않습니다. 주도주가 크게 내렸어도 심리 지표 {n} 중 공포 쪽은 {f}입니다.',
-    'leadDown:greed': '주도주가 내린 날에도 낙관이 꺾이지 않았습니다. 심리 지표 {n} 중 {g}가 과열 쪽입니다.',
-    'broadDown:fear': '공포가 가격 하락과 나란히 갑니다. 시장 전체가 함께 내렸고 심리 지표 {n} 중 {f}가 1년 하위권입니다.',
-    'broadDown:even': '고르게 내린 날인데도 심리 지표 {n} 중 공포 쪽은 {f}에 그칩니다.',
-    'broadDown:greed': '시장 전체가 내렸는데 심리 지표 {n} 중 {g}가 여전히 과열 쪽입니다.',
-    'up:fear': '지수가 올랐어도 공포는 아직 풀리지 않았습니다. 심리 지표 {n} 중 {f}가 아직 1년 하위권에 있습니다.',
-    'up:even': '오른 날이고 심리도 한쪽으로 기울지 않았습니다. 심리 지표 {n} 중 공포 쪽은 {f}에 머뭅니다.',
-    'up:greed': '오른 날 심리가 들뜬 쪽으로 기울었습니다. 심리 지표 {n} 중 {g}가 과열 쪽까지 올랐습니다.',
-    'flat:fear': '지수는 잔잔했어도 공포는 풀리지 않았습니다. 심리 지표 {n} 중 {f}가 1년 하위권에 남았습니다.',
-    'flat:even': '지수도 심리도 한쪽으로 기울지 않은 날입니다. 심리 지표 {n} 중 공포 쪽은 {f}입니다.',
-    'flat:greed': '지수는 잔잔했지만 심리는 들뜬 쪽입니다. 심리 지표 {n} 중 {g}가 과열 쪽에 있습니다.'
+    // Every cell says why the mood stands where it does (DESIGN §6.2 C5): the share of components on the fear or greed
+    // side is the reason, the session's shape the setting.
+    'leadDown:fear': '가격보다 공포가 앞서 있습니다. 하락은 주도주에 몰렸는데 심리 지표 {n} 중 {f}가 1년 하위권인 탓입니다.',
+    'leadDown:even': '공포에 쫓긴 매도는 아직 넓지 않습니다. 주도주가 크게 내렸어도 심리 지표 {n} 중 공포 쪽이 {f}에 그쳤기 때문입니다.',
+    'leadDown:greed': '주도주가 내린 날에도 낙관이 꺾이지 않았습니다. 심리 지표 {n} 중 {g}가 과열 쪽에 남은 탓입니다.',
+    'broadDown:fear': '공포가 가격 하락과 나란히 갑니다. 시장 전체가 함께 내린 날, 심리 지표 {n} 중 {f}가 1년 하위권까지 밀렸습니다.',
+    'broadDown:even': '고르게 내린 날인데도 공포는 크게 번지지 않았습니다. 심리 지표 {n} 중 공포 쪽이 {f}에 그쳤기 때문입니다.',
+    'broadDown:greed': '시장 전체가 내렸는데도 낙관이 남아 있습니다. 심리 지표 {n} 중 {g}가 여전히 과열 쪽인 것이 이유입니다.',
+    'up:fear': '지수가 올랐어도 공포는 아직 풀리지 않았습니다. 이유는 심리 지표 {n} 중 {f}가 1년 하위권에 있다는 데 있습니다.',
+    'up:even': '오른 날이고 심리도 한쪽으로 기울지 않았습니다. 공포 쪽이 심리 지표 {n} 중 {f}에 머문 것이 이유입니다.',
+    'up:greed': '오른 날 심리가 들뜬 쪽으로 기울었습니다. 심리 지표 {n} 중 {g}가 과열 쪽까지 올라 있는 영향입니다.',
+    'flat:fear': '지수는 잔잔했어도 공포는 풀리지 않았습니다. 이유는 심리 지표 {n} 중 {f}가 1년 하위권에 남은 데 있습니다.',
+    'flat:even': '지수도 심리도 한쪽으로 기울지 않은 날입니다. 공포 쪽이 심리 지표 {n} 중 {f}에 그쳐 어느 쪽도 주도하지 못했습니다.',
+    'flat:greed': '지수는 잔잔했지만 심리는 들뜬 쪽입니다. 심리 지표 {n} 중 {g}가 과열 쪽에 올라 있는 영향입니다.'
   }),
   // State: how the 2-year's gap to the policy midpoint moved over about a month (down · flat · up). {d}: that change.
   macro: Object.freeze({

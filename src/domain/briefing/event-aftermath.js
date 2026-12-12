@@ -76,6 +76,24 @@ export function beatButFellSaid(beats) {
     : `좋은 숫자가 주가로 이어지는 실적 시즌입니다. 예상을 넘긴 실적 ${beats.beats}건 중 ${beats.beats - beats.fell}건이 발표 뒤 첫 거래일에 올랐습니다.`;
 }
 
+/**
+ * 뉴스 › 발표's head on any season, not only one with eight beats: the beat record when beatButFell has one, else the
+ * first-session reactions of the reports themselves (which way most closed), else that none has a reaction yet. Without
+ * it the view fell back to 주요's day line (12/11: the mixed-day tilt clause stood as the head of both views).
+ */
+export function releasesHeadSaid(briefs = []) {
+  const beats = beatButFell(briefs);
+  if (beats) return beatButFellSaid(beats);
+  const reports = (briefs || []).filter((brief) => brief && brief.kind !== 'fomc' && brief.kind !== 'macro');
+  if (!reports.length) return '';
+  const moves = reports.map((brief) => (brief?.reaction?.basis === 'latest-trade' ? null : brief?.reaction?.firstPct)).filter((pct) => Number.isFinite(pct) && pct !== 0);
+  if (!moves.length) return `최근 실적 발표 ${reports.length}건은 아직 첫 거래일 반응 전입니다.`;
+  const up = moves.filter((pct) => pct > 0).length, down = moves.length - up;
+  if (up * 2 > moves.length) return `발표 뒤 첫 거래일에 오른 실적이 많았습니다. 반응이 나온 ${moves.length}건 중 ${up}건이 올랐습니다.`;
+  if (down * 2 > moves.length) return `발표 뒤 첫 거래일에 내린 실적이 많았습니다. 반응이 나온 ${moves.length}건 중 ${down}건이 내렸습니다.`;
+  return `발표 뒤 첫 거래일 반응이 오른 쪽과 내린 쪽으로 갈렸습니다. 반응이 나온 ${moves.length}건 중 ${up}건이 올랐습니다.`;
+}
+
 /** Pure: the share of EPS beats that closed lower on the first session after the report, beside the share for all reports. */
 export function beatButFell(briefs = [], { minBeats = 8 } = {}) {
   const rows = (briefs || []).filter((brief) => brief?.kind !== 'fomc' && brief?.kind !== 'macro').map((brief) => {

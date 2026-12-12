@@ -6,6 +6,16 @@ confidence: medium
 
 v60.19 이하 절의 검증 끝난 행은 절마다 `- 완료 <n>건: <QA id 목록>` 한 줄로 줄였다(id 없는 행은 개수만). 열린 행(`- [ ]`)은 원문 그대로 둔다. 행 전문은 git 히스토리: `git show d0bbbcae3:_context/QA-CHECKLIST.md`.
 
+## v61.03 v61.03 하루 모양별 화면 문장 (2026-12-12)
+
+- [x] QA-V6103-X8-01: P3071 오늘의 한국장 블록은 대기 순서를 짧은 인용으로만 말하고, 대기 문장은 시장 상태 › 한국에만 있음. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 down-broad: 오늘 quotes the pending order in its own words', 'v61.03 up-narrow: the quote shares no reading sentence with 시장 상태 › 한국', 'v61.03 오늘 prints the quote, never the pending sentences'
+- [x] QA-V6103-X8-02: P3072 AI 자금 조달 사슬 집계는 매크로 › 주제별 한 곳에서만 인용되고 시장 상태는 링크만 둠. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 the branch pointer is the way to 테마와 섹터 without the count sentence', 'v61.03 the AI-capex branch links without the count'
+- [x] QA-V6103-X8-03: P3073 뉴스 › 발표는 어떤 시즌에도 자기 머리를 갖고 주요의 하루 문장을 쓰지 않음. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 mixed: 발표 has a head sentence of its own within the head limit', 'v61.03 the head says which way the reports closed', 'v61.03 발표 paints releasesHeadSaid'
+- [x] QA-V6103-X8-04: P3074 이야기 줄과 연결 줄은 한 블록이고 빈 호스트의 첫 그림 높이 유지는 그대로. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 the story line and its bridges share one body', 'v61.03 the body keeps the line spacing and the empty host keeps its first-paint hold'
+- [x] QA-V6103-X8-05: P3075 원장 원인이 없는 날 뉴스와 자산군은 기사 제목이 꼽은 이유를 기사의 말로 밝혀 씀. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 up-broad: 뉴스 says the reason the index headline gave', 'v61.03 a headline pointing the other way is not the move's reason', 'v61.03 자산군: an unusual asset day without a ledger cause carries its headlines' reason'
+- [x] QA-V6103-X8-06: P3076 투자 심리·지수·5거래일 머리가 모든 하루 모양에서 화면 수치로 이유를 말함. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 every 투자 심리 head cell carries its why', 'v61.03 down-broad: the 지수 lead says what presses or holds the indexes', 'v61.03 down-broad: the week head carries why and so-what'
+- [x] QA-V6103-X8-07: P3077 테마 요약과 테마 상세가 모든 하루 모양에서 이유를 말하고 원인은 원장·종목 사건에서만 가져옴. verify_by: scripts/unit-cases/x8-day-shapes.mjs — 'v61.03 mixed: the 요약 head says why without a ledger cause', 'v61.03 mixed: a member's own event explains the group ahead as that company's', 'v61.03 a theme day inside the themes' common move says so, with no cause of its own'
+
 ## v61.02 신용 읽기 하나 (2026-12-12)
 
 - [x] QA-CREDIT-ONE-READING-01: 신용 판정·문장·뒤집힘 문장이 하나의 읽기(creditJudgement)에서 나오고, 좁아지는 구간은 판정 근거를 먼저 말하며, 수준이 기록 상단이면 부담 기준 아래인 이유를 함께 말한다(P2978). verify_by: node scripts/ci-esm-core-unit-check.mjs — 'v61.02 today: a narrowing window opens with the move and the basis', 'v61.02 today: the sentence says why a 95th-percentile level and a +35bp month are 중립'

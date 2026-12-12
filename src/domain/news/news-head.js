@@ -8,25 +8,42 @@ import { withObjectParticle } from '../content/korean-particle.js';
 import { factWhen, nextCheckFact } from '../briefing/schedule.js';
 import { sessionIndexCause } from '../market/day/cause-topics.js';
 
-// A headline about the whole US market: its subject is the market, then "<cause>(으)로 <move>".
-const INDEX_HEADLINE = /^(?:미국|뉴욕|美|월가)?\s*(?:주가|증시|주식|주식시장|주요 지수)\s*[,:]?\s*(.+?)\s*(?:으로|로)\s*(하락|상승|급락|급등|약세|강세|미끄러|떨어|올라|내려)/;
-const DOWN_WORDS = /하락|급락|약세|미끄러|떨어|내려/;
+// A headline about one market subject: the subject, then "<cause>(으)로 <move>" or "<cause>에 <move>". The whole US market
+// is the index subject; another asset's own words name it (asset-day lines: "유가, 이란 … 퇴진으로 하락"). A rise is said
+// with its own verbs too (반등·랠리): 12/11 "미국 증시, 유가 급락에 반등" gave no reason because only falls and "(으)로" read.
+const MOVE_WORDS = '하락|상승|급락|급등|약세|강세|반등|반락|랠리|미끄러|떨어|올라|내려';
+const headlineRe = (subject) => new RegExp(`^(?:${subject})\\s*[,:]?\\s*(.+?)\\s*(?:으로|로|에)\\s*(${MOVE_WORDS})`);
+const INDEX_SUBJECT = '(?:미국|뉴욕|美|월가)?\\s*(?:주가|증시|주식 시장|주식시장|주식|주요 지수)(?:\\s*오늘)?';
+export const HEADLINE_SUBJECTS = Object.freeze({
+  index: INDEX_SUBJECT, wti: '(?:국제\\s*)?(?:유가|원유)', gold: '(?:국제\\s*)?(?:금값|금 가격|금(?=[\\s,:]))', btc: '비트코인', tlt: '(?:미\\s*)?(?:국채|장기채)', kospi: '코스피'
+});
+const DOWN_WORDS = /하락|급락|약세|미끄러|떨어|내려|반락/;
 const CAUSE_MAX = 30;
 
 /**
- * The reported reason of the session's index move: { cause, down, title } from the highest-scored market headline of the
- * session whose Korean title has the cause clause, or null. `asOf`: the US session day.
+ * The reported reason of one subject's move on the session: { cause, down, title } from the highest-scored headline of
+ * the session whose Korean title has the cause clause, or null. `subject`: a HEADLINE_SUBJECTS key; `change`: when given,
+ * a headline pointing the other way is not this move's.
  */
-export function reportedIndexCause(day, asOf) {
+export function reportedCause(day, asOf, { subject = 'index', change = null } = {}) {
+  const re = headlineRe(HEADLINE_SUBJECTS[subject] || HEADLINE_SUBJECTS.index);
   const headlines = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'headline' && fact.date >= asOf && fact.titleKo)
     .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
   for (const fact of headlines) {
-    const m = String(fact.titleKo).trim().match(INDEX_HEADLINE);
+    const m = String(fact.titleKo).trim().match(re);
     const cause = m?.[1]?.replace(/[,\s]+$/, '').trim();
-    if (cause && cause.length >= 4 && cause.length <= CAUSE_MAX) return { cause, down: DOWN_WORDS.test(m[2]), title: fact.titleKo };
+    const down = DOWN_WORDS.test(m?.[2] || '');
+    if (Number.isFinite(change) && change !== 0 && down !== change < 0) continue;
+    if (cause && cause.length >= 4 && cause.length <= CAUSE_MAX) return { cause, down, title: fact.titleKo };
   }
   return null;
 }
+
+/** The reported reason of the session's index move (reportedCause on the whole US market). `asOf`: the US session day. */
+export const reportedIndexCause = (day, asOf) => reportedCause(day, asOf, { subject: 'index' });
+
+/** "기사 제목은 하락 이유로 …을 꼽았습니다.": a reported reason said as the headlines', never as the day's cause. */
+export const reportedCauseSaid = (reason, titles = '지수 기사 제목') => (reason ? say(`${titles}은 ${reason.down ? '하락' : '상승'} 이유로 ${withObjectParticle(reason.cause)} 꼽았습니다.`) : NOTHING);
 
 /** The next dated item after the session: the one '다음 확인' selector (schedule.js nextCheckFact). null without one. */
 export function newsNextItem(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
@@ -40,8 +57,7 @@ const itemName = (fact) => (fact.event === 'earnings' ? `${fact.label} 실적` :
 export function newsReasonSaid(day, asOf) {
   const ledger = sessionIndexCause(day, asOf);
   if (ledger) return say(`보도가 꼽은 지수 ${ledger.change < 0 ? '하락' : '상승'} 이유는 ${ledger.word}입니다.`);
-  const reason = reportedIndexCause(day, asOf);
-  return reason ? say(`지수 기사 제목은 ${reason.down ? '하락' : '상승'} 이유로 ${withObjectParticle(reason.cause)} 꼽았습니다.`) : NOTHING;
+  return reportedCauseSaid(reportedIndexCause(day, asOf));
 }
 
 /** The lede lines: [{ id, label, said }] — the reported reason, then the next item. Each absent without its input. */

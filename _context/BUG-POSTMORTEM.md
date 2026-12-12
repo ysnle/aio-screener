@@ -60,6 +60,76 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3077 - v61.03 - 테마와 섹터 › 요약과 테마 상세 첫 화면이 섞인 날·함께 오른 날에 이유를 말하지 않음 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11에서 테마와 섹터 › 요약(데스크톱·휴대폰)과 테마 상세 하드웨어·기기(휴대폰)가 browser-face-words [c5-head-four] missing why로 실패했다.
+- root_cause: 요약 머리(theme-read.js themeFlowSaid)는 가장 약한 묶음의 원인만 물어, 앞선 묶음이 오른 날(반도체 +2.6%, 브로드컴 실적)에는 이유가 없었고, 모든 묶음이 같은 방향이거나 차이가 작은 날도 이유 없이 끝났다. 묶음 움직임 아래 종목 자신의 사건(move-reason.js의 '실적 발표 소식에 반도체 동반 상승')은 eventName이 버렸다. 테마 상세의 왜 줄은 시장 전체가 움직인 날과 원인이 연결된 날에만 있었고, 한 달 머리는 '이익 전망으로는 설명되지 않는 하락'으로 이유를 비워 두었다.
+- fix: themeFlowSaid가 아래쪽 원인이 없으면 앞선 묶음의 원인(원장·종목 자신의 사건, 회사 것으로)을, 없으면 그 묶음이 하루를 이끌었다는 사실을 말한다. 모두 같은 방향인 날은 가장 멀리 간 묶음, 차이가 작은 날은 한쪽으로 끈 묶음이 없음을 말한다. eventName이 묶음 움직임 아래 종목 자신의 사건을 그 회사의 이유로 남긴다. 테마 상세는 테마 공통 움직임 안의 날(withThemesDayLine)과 원인 없는 자기 움직임을 그대로 말하고, 한 달 머리는 '이익 전망 탓은 아닌 하락'으로 이유를 배제해 말한다.
+- violated_rule: DESIGN §6.2 C5: 시장 보기의 첫 화면은 무엇·왜·그래서·다음을 담는다(원인을 지어내지 않는다)
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 요약 머리의 섞인·함께 오른·함께 내린·좁게 오른·잔잔 모양에서 원장 원인 없이도 이유와 머리 한도를, 종목 사건 경로, 테마 상세 왜 줄과 한 달 머리를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words; node scripts/ci-theme-screener-review-check.mjs
+- files: src/domain/themes/theme-read.js, src/ui/pages/themes/detail.js, scripts/unit-cases/theme-read.mjs, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3076 - v61.03 - 투자 심리·기술적 분석 › 지수·시장 상태 › 시나리오 첫 화면이 하락일 모양 밖에서 이유를 말하지 않음 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11에서 투자 심리(데스크톱·휴대폰), 기술적 분석 › 시장 지수(데스크톱·휴대폰), 시장 상태 › 시나리오(데스크톱·휴대폰, 그래서도 없음)가 browser-face-words [c5-head-four] missing why로 실패했다.
+- root_cause: 세 화면의 이유 문장이 하락 모양 하나에만 있었다. 투자 심리 표(screen-tie-words.js sentiment)는 상태만 말하고 그 근거(공포·과열 쪽 지표 수)를 이유로 잇지 않았다. 지수 머리(market-charts.js laggardSaid)는 한 지수가 두 배 넘게 밀린 날에만 이유를 냈다. 5거래일 머리(market-story.js weekCause)는 대형주 쏠림 주만 이유를 냈고 넓은 주·잔잔한 주에는 없었다.
+- fix: 투자 심리 열두 칸이 모두 지표 수를 상태의 이유로 말한다(끝말은 칸마다 두 번 이하). 지수 머리는 두드러진 지수가 없으면 50일선 위·아래 지수 수로(모두 아래·모두 위·갈림) 이유를 낸다. 5거래일 머리는 넓은 주(동일가중이 같은 방향)와 잔잔한 주에도 이끈 쪽과 그 뜻을 말한다. 모두 화면 자신의 수치에서 나온 사실이고 원인을 지어내지 않는다.
+- violated_rule: DESIGN §6.2 C5: 시장 보기의 첫 화면은 무엇·왜·그래서·다음을 담는다
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 투자 심리 표의 모든 칸, 지수 머리의 넓은 하락·넓은 상승·갈림·잔잔 모양, 5거래일 머리의 넓은 하락·넓은 상승·잔잔·좁은 상승·좁은 하락 모양에서 이유(와 5거래일은 그래서)를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words
+- files: src/domain/content/screen-tie-words.js, src/domain/technical/market-charts.js, src/ui/components/market-story.js, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3075 - v61.03 - 상승일·자산 급변일에 뉴스 › 주요와 금리와 환율 › 자산군 첫 화면에 이유가 없음 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11(S&P 500 +0.3%, 나스닥 100 +1.3%, WTI -6.1%)에서 뉴스 › 주요(데스크톱·휴대폰)와 금리와 환율 › 자산군(휴대폰)이 browser-face-words [c5-head-four] missing why로 실패했다.
+- root_cause: 원장 지수 원인(sessionIndexCause)이 없을 때 뉴스는 지수 기사 제목의 원인 구절을 읽었지만, 그 패턴이 '(으)로 하락/상승'만 받아 '미국 증시, 유가 급락에 반등'('에', '반등')을 놓쳤다. 자산군 머리는 원장 원인(factReasonSaid)만 읽어, 원장이 연결하지 못한 유가 하락에는 이유 문장이 없었다.
+- fix: news-head.js reportedCause가 주제별(지수·유가·금·비트코인·장기채·코스피) 기사 제목에서 '(으)로·에 + 하락·상승·반등·랠리…' 원인 구절을 읽고, 방향이 움직임과 맞을 때만 쓴다. 뉴스 이유 줄과 자산군 머리(macro-board.js assetsDayLine)가 원장 원인이 없을 때 이를 '기사 제목은 … 이유로 …을 꼽았습니다'로, 기사의 말로 밝혀 쓴다.
+- violated_rule: DESIGN §6.2 C5: 시장 보기의 첫 화면은 무엇·왜·그래서·다음을 담는다(원인은 원장 또는 출처를 밝힌 보도에서만)
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 상승(넓게·좁게)·하락 지수 제목, 주제 없는 제목, 다른 방향 제목, '금리'를 금으로 읽지 않음, 원장 원인 없는 유가 급변일의 자산군 머리를 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words
+- files: src/domain/news/news-head.js, src/ui/components/macro-board.js, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3074 - v61.03 - 시장 폭 휴대폰 화면의 윗블록이 8개로 한도 7을 넘음(이야기 줄과 연결 줄이 따로 셈) (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11 시장 폭 휴대폰에서 p.opening-line과 p.opening-line.story-tie__bridge가 #breadth-hero 위에 각자 윗블록으로 세어져 8개가 되었고, rebuilt 상태 하드 한도(blocks <= 7)로 실패했다.
+- root_cause: story-tie.js가 머리 줄과 연결 줄을 정적 호스트(section.story-tie)의 형제로 바로 넣어, 호스트가 순수 래퍼로 열리며 줄마다 블록이 되었다. 연결 줄이 붙는 날에만 드러났다.
+- fix: story-tie.js가 머리 줄과 연결 줄을 호스트 안 div.story-tie__body 하나에 담는다. 호스트는 그대로 정적·높이 유지 요소(.page > .story-tie:empty)로 남고, v2-market.css .story-tie__body가 줄 간격을 잇는다.
+- violated_rule: DESIGN §1: 윗블록 7개 이하, 한 읽기와 그 연결 줄은 한 블록
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 이야기 줄과 연결 줄이 한 body에 담기는지, 빈 호스트 높이 유지 규칙이 남았는지 본다. browser-screen-structure의 rebuilt 하드 한도가 실측한다.
+- verification/residual: node scripts/ci-screen-structure-check.mjs; node scripts/ci-boot-interaction-check.mjs
+- files: src/ui/components/story-tie.js, src/ui/styles/v2-market.css, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3073 - v61.03 - 뉴스 › 발표가 실적 시즌 표본이 적은 날 주요의 하루 문장을 머리로 빌려 씀 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11에서 '큰 움직임은 오른 쪽과 내린 쪽이 섞여, 한쪽으로 부담이 쏠리지 않았습니다.'가 뉴스 › 주요와 › 발표 두 보기의 머리로 떠 보기 중복으로 실패했다.
+- root_cause: 발표 보기의 머리는 beatButFell(예상 상회 8건 이상)이 있을 때만 그려졌다. 없으면 data-releases-head가 빠져 주요의 #news-story(하루 문장)가 발표 보기에도 보였다.
+- fix: event-aftermath.js releasesHeadSaid가 상회 기록이 있으면 그 문장을, 없으면 반응이 나온 발표들이 첫 거래일에 어느 쪽으로 마감했는지(많이 오름·많이 내림·갈림), 반응 전이면 그 사실을 머리로 낸다. event-briefs.js가 이 머리를 그린다.
+- violated_rule: DESIGN §6.1-1/§6.1-2: 보기마다 자기 머리 문장을 갖고, 다른 보기의 문장을 머리로 빌리지 않는다
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 하락·상승·갈림·반응 전 발표 묶음마다 머리 한도 안의 자기 머리가 있는지, event-briefs.js가 releasesHeadSaid를 그리는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs --face-words
+- files: src/domain/briefing/event-aftermath.js, src/ui/components/event-briefs.js, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3072 - v61.03 - AI 자금 조달 사슬 집계 문장이 매크로 › 주제별과 시장 상태 › 시나리오에 함께 찍힘 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11에서 'AI 자금 조달 사슬: 자동 집계 고리 4개 중 3개 부담 커짐, 1개 완화.'가 매크로 › 주제별(신용 장)과 시장 상태 › 시나리오(AI 투자 꺾임 근거)에 함께 떠 보기 중복으로 실패했다.
+- root_cause: 두 화면이 같은 fundingChainPointer(집계 문장+링크)를 불렀다. 집계 문장이 '1개 완화'를 붙여 40자를 넘는 날에만 중복 판정에 걸렸다.
+- fix: fundingChainPointer에 count 옵션을 두어 시장 상태의 AI 투자 꺾임 근거는 테마와 섹터로 가는 링크만 찍고, 집계 문장 인용은 매크로 › 주제별 한 곳에만 남겼다.
+- violated_rule: DESIGN §6.1-2: 한 읽기 문장은 한 보기만 소유한다
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 링크만 찍는 포인터에 집계 문장이 없고 매크로 쪽은 남아 있는지, macro-crossroads.js가 count: false로 부르는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-research-reference-check.mjs; node scripts/ci-screen-structure-check.mjs
+- files: src/ui/components/ai-funding-chain.js, src/ui/components/macro-crossroads.js, scripts/unit-cases/x8-day-shapes.mjs
+
+## P3071 - v61.03 - 오늘의 한국장 블록이 시장 상태 › 한국의 대기 문장 두 개를 그대로 찍음 (2026-12-12)
+
+- symptom/reproduction: 고정 데이터 12/11(미국 상승일, 한국 12/14 미개장)에서 '12/11 미국 반도체(SOX) +4.2%는 아직 한국 장에 반영되지 않았습니다.'와 '12/14(월) 한국장이 이 상승 뒤 처음 열립니다(같은 미국장 나스닥 100 +1.3%).'가 오늘과 시장 상태 › 한국 두 보기에 함께 떠 browser-screen-structure의 보기 중복으로 실패했다.
+- root_cause: home-face.js paintKorea가 koreaSessionRead의 pending 문장(시장 상태 › 한국 소유)을 그대로 이어 붙였다. 하락일 데이터에서는 40자 미만이라 중복 판정에 걸리지 않았을 뿐 같은 문장이었다.
+- fix: korea-session-link.js가 대기 순서를 다른 화면이 인용하는 짧은 말(korea-link-words.js pendingQuote: '미국 반도체 {way} 뒤 첫 한국장은 {nd}입니다.')로 따로 내고, korea-session-read.js가 pendingQuote로 넘기며, 오늘은 그 인용만 찍는다. 대기 문장은 시장 상태 › 한국만 쓴다.
+- violated_rule: DESIGN §6.1-2: 한 읽기 문장은 한 보기만 소유하고, 다른 보기는 짧은 인용·링크 줄로 가리킨다
+- prevention: scripts/unit-cases/x8-day-shapes.mjs가 하락·상승(좁게·넓게) 대기, 보합(0.0%), 반영 완료 모양마다 인용 문구와 대기 문장의 공유 문장 없음을 보고, home-face.js가 pending 문장을 찍지 않는지 본다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs; node scripts/ci-screen-structure-check.mjs
+- files: src/domain/content/korea-link-words.js, src/domain/market/korea/korea-session-link.js, src/domain/market/korea/korea-session-read.js, src/ui/components/home-face.js, scripts/unit-cases/x8-day-shapes.mjs
+
 ## P3070 - v61.02 - 화면 구조 게이트가 전체 실행에서 600초 시간 제한에 걸림 (2026-12-12)
 
 - symptom/reproduction: browser-screen-structure가 전체 affected 실행에서 600초에 끊겼고(단독 약 540초), browser-face-words도 562초로 여유가 없었다.

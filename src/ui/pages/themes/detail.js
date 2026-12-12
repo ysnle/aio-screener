@@ -378,9 +378,10 @@ export function themeDayCauseLine(root, store, themeId) {
   // was given 마이크론's report (-1.9%) as its cause.
   if (!day) return '';
   const ledger = root?.[MARKET_DAY.key] || null;
-  if (!themeDayOwnMove(day.median, universeDayMedian(ledger?.recent, day.session))) return marketDayLine(ledger, day);
+  if (!themeDayOwnMove(day.median, universeDayMedian(ledger?.recent, day.session))) return marketDayLine(ledger, day) || withThemesDayLine(day);
   const cause = themeEventCause(sessionWhyRows(root), { ...membersOf(root, themeId), dir: Math.sign(day.median), day: root?.[MARKET_DAY.key] || null, group: `theme:${themeId}` });
-  if (!cause) return '';
+  // The theme's own move with no linked report says so rather than leaving the 왜 line empty.
+  if (!cause) return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 테마만의 움직임이지만, 이유로 연결된 기사나 공시는 아직 없습니다.`;
   // A group's cause (move-reason.js): the members moved together under it ("12/4 하루 -6.4%는 오픈AI 매출 부진 보도에 엔비디아
   // 등이 함께 내린 결과입니다.").
   if (cause.group) return cause.who ? `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 ${cause.who} 등이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`
@@ -394,6 +395,15 @@ export function themeDayCauseLine(root, store, themeId) {
 export function marketDayLine(ledger, day) {
   if (!day || !marketWide(ledger, day.median, day.session)) return '';
   return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 시장 전체가 함께 ${day.median < 0 ? '내린' : '오른'} 영향입니다.`;
+}
+
+/**
+ * A day inside the one-session band of every theme's median that was not market-wide either (12/11 하드웨어·기기 +0.6%
+ * beside 테마 종목 전체 0.0%): the move was the themes' common one, so no reason of the theme's own is named.
+ */
+export function withThemesDayLine(day) {
+  if (!day || !Number.isFinite(day.median)) return '';
+  return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 테마 종목 전체와 비슷한 폭이라, 테마만의 이유로 움직인 날은 아닙니다.`;
 }
 
 export function themeMedianDay(detail, rowMap) {

@@ -58,7 +58,13 @@ export function themeRateState(regime = null, tags = []) {
 // member ("오픈AI 매출 부진 보도"), and none when the group had none; a reported cause of its own keeps the member's name.
 function eventName(row) {
   const reason = row?.reason;
-  if (reason?.kind === 'group') return reason.cause?.word ? { name: `${reason.cause.word} 보도`, results: false, group: true } : null;
+  if (reason?.kind === 'group') {
+    if (reason.cause?.word) return { name: `${reason.cause.word} 보도`, results: false, group: true };
+    // The member's own fitting event the group move was said under (move-reason.js `lead`: 12/11 브로드컴 "실적 발표 소식에
+    // 반도체 동반 상승") is that company's reason, never the group's.
+    const fit = reason.items?.[0]?.label;
+    return fit ? { name: `${row.label} ${fit}`, word: fit, results: false } : null;
+  }
   if (reason?.kind === 'own' && reason.cause?.word) return { name: `${row.label} ${reason.cause.word} 보도`, word: `${reason.cause.word} 보도`, results: false };
   const first = String(row?.what?.text || '').split(', ')[0].trim();
   if (row?.results && (!first || /실적/.test(first))) return { name: `${row.label} 실적 반응`, word: '실적 반응', results: true };
@@ -160,7 +166,7 @@ export function themeReadSaid(input) {
     return say('{s} {m}로 거의 그대로이고, 이익 전망은 {w}({rev}).', { s: span, m, rev, w: revisions.dir === 'up' ? '상향이 더 많습니다' : revisions.dir === 'down' ? '하향이 더 많습니다' : '오르내림이 비슷합니다' });
   }
   if (price.dir === 'down') {
-    if (revisions.dir === 'up') return say('이익 전망은 오르는데({rev}) {s} {m}입니다 — {tail}.', { s: span, rev, m, tail: !cause ? '이익 전망으로는 설명되지 않는 하락입니다' : `실적보다 ${withSubjectParticle(cause)} 누르는 쪽입니다` });
+    if (revisions.dir === 'up') return say('이익 전망은 오르는데({rev}) {s} {m}입니다 — {tail}.', { s: span, rev, m, tail: !cause ? '이익 전망이 누른 하락은 아닙니다' : `실적보다 ${withSubjectParticle(cause)} 누르는 쪽입니다` });
     if (revisions.dir === 'down') return say('{s} {m}이고 이익 전망도 내려갑니다({rev}). {app}: 실적이 꺾이는 하락입니다.', { s: span, m, rev, app: APP_READING });
     return say('{s} {m}이고 이익 전망은 오르내림이 비슷합니다({rev}){tail}.', { s: span, m, rev, tail: cause ? ` — ${withSubjectParticle(cause)} 누르는 쪽입니다` : '' });
   }
@@ -229,14 +235,16 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const ids = ROTATION_GROUPS.map((spec) => spec.id).filter((id) => day.cells[id]).sort((a, b) => day.rel[b] - day.rel[a]);
   if (ids.length < 2) return NOTHING;
   if (day.state.startsWith('together')) {
-    return say(day.state === 'together-up' ? '{d} 모든 묶음이 올랐습니다.' : '{d} 모든 묶음이 내렸습니다.', { d });
+    // Every group one way: the group furthest that way carried the session (its cause first, leaderWhy).
+    const up = day.state === 'together-up';
+    return sayJoin([say(up ? '{d} 모든 묶음이 올랐습니다.' : '{d} 모든 묶음이 내렸습니다.', { d }), leaderWhy(read, day, up ? ids[0] : ids.at(-1), causeOf)].filter(Boolean), ' ');
   }
   const top = ids[0], bottom = ids.at(-1);
   // The weakest group stood apart only when it is behind the reference past the one-session line (behind(): the line
   // rotation-read.js draws its laggards with). 12/8: 반도체 -0.2% against 테마 종목 전체 -0.0% was said as "반도체에서
   // 돈이 빠졌습니다" and given 마이크론's report as its why; inside the line the head leads with the groups that moved and
   // names no cause.
-  if (!behind(day, bottom)) return sayJoin([withinBandHead(read, day, { d, ids, bottom }), withinBandTail(read, day, top)].filter(Boolean), ' ');
+  if (!behind(day, bottom)) return sayJoin([withinBandHead(read, day, { d, ids, bottom }), ahead(day, top) ? leaderWhy(read, day, top, causeOf) : null, withinBandTail(read, day, top)].filter(Boolean), ' ');
   const way = Math.sign(day.cells[bottom]?.median ?? 0) || -1;
   const found = typeof causeOf === 'function' ? causeOf(bottom, way) : null;
   // A group's cause names the group's move; a cause only one member had is said as that company's, after the head.
@@ -252,11 +260,32 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   // With no cause in the ledger, a session every group moved the same way is said with the groups that led that way over
   // five sessions (12/10: every group fell, 반도체·AI 인프라 led the five-session fall) — the move's carriers, not a guess.
   const together = !cause && !member && !other ? sameWayLed(read, day, ids, week) : null;
+  // No cause on the falling side (12/11: 그 밖 응용 소프트웨어 -1.7% beside 반도체 +2.6%, a mixed day): the group ahead says
+  // why it moved, or that it carried the session.
+  const leader = !cause && !member && !other && !together && ahead(day, top) ? leaderWhy(read, day, top, causeOf) : null;
   const name = read.labelOf(bottom);
   const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
     : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음에 볼 것입니다.', { g: withTopicParticle(name) })
       : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음에 볼 것입니다.');
-  return sayJoin([head, own, other, together, tail].filter(Boolean), ' ');
+  return sayJoin([head, own, other, together, leader, tail].filter(Boolean), ' ');
+}
+
+/**
+ * Why the group ahead of the reference moved: its ledger cause (themeEventCause through `causeOf`), a member's own event
+ * said as that company's, else that the group carried the session — a fact of the day bars, no cause invented.
+ */
+function leaderWhy(read, day, top, causeOf) {
+  const way = Math.sign(day.cells[top]?.median ?? 0);
+  if (!way) return null;
+  const name = read.labelOf(top);
+  const found = typeof causeOf === 'function' ? causeOf(top, way) : null;
+  const verb = way < 0 ? '내렸습니다' : '올랐습니다';
+  if (found && typeof found === 'object' && found.member && found.who && found.word) {
+    return say(`{g} 안에서는 {w} ${/(보도|반응)$/.test(found.word) ? found.word : `${found.word} 소식`}에 ${verb}.`, { g: name, w: withSubjectParticle(found.who) });
+  }
+  const cause = (typeof found === 'object' && found ? found.name : found) || null;
+  if (cause) return say(`{g} {c} 영향으로 ${verb}.`, { g: withTopicParticle(name), c: cause });
+  return say(`하루 흐름은 {g} 이끌었습니다.`, { g: withSubjectParticle(name) });
 }
 
 /**
@@ -291,7 +320,7 @@ const particleOf = (fn, word) => fn(word).slice(word.length);
  */
 function withinBandHead(read, day, { d, ids, bottom }) {
   const lead = ids.filter((id) => id !== bottom && ahead(day, id));
-  if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작았습니다.', { d });
+  if (!lead.length) return say('{d} 묶음 모두 테마 종목 전체와 차이가 작았습니다. 한쪽으로 끌어간 묶음은 없었습니다.', { d });
   const top = lead[0];
   const to = read.labelOf(top), from = read.labelOf(bottom);
   const b = groupClaim(read, day, top), a = groupClaim(read, day, bottom);

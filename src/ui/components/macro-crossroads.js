@@ -168,9 +168,9 @@ function scenarioCard(doc, root, item, frame = null) {
   for (const text of item.basis) conditionList.append(el(doc, 'li', faceCreditTerms(text)));
   conditionItem.append(conditionList);
   evidence.append(conditionItem, el(doc, 'li', `시장 가격: ${faceCreditTerms(item.pricing.text)}`));
-  // The AI-capex branch's funding question is the funding chain's (테마와 섹터): one line of its rule-decided count and the
-  // way there — reference beside the conditions, never one of them.
-  const funding = item.id === 'aibust' ? fundingChainPointer(doc, fundingChainFor(root)) : null;
+  // The AI-capex branch's funding question is the funding chain's (테마와 섹터): the way there only — 매크로 › 주제별's
+  // credit chapter already quotes the chain's count, and a view never repeats another view's sentence.
+  const funding = item.id === 'aibust' ? fundingChainPointer(doc, fundingChainFor(root), { count: false }) : null;
   if (funding) { const li = el(doc, 'li'); li.append(funding); evidence.append(li); }
   body.append(evidence);
   // The past frequency is the frame's 가능성 line; the full sentence (span, definition, bridge) sits in its fold.

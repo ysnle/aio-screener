@@ -524,6 +524,14 @@ export function storyWeekHead(story) {
 // A broad or flat week names no carrier.
 function weekCause(story, by) {
   const kind = story?.concentration?.kind;
+  // A broad week: the equal weight went the same way as the S&P 500, so the move was the members' at large, not a few
+  // large names' (12/11: S&P 500 -3.2%, 동일가중 -3.6% read as no why and no so-what). A flat week names no carrier.
+  const spx = by('spx')?.pct, rsp = by('rsp')?.pct;
+  if ((kind === 'broad-down' || kind === 'broad-up') && Number.isFinite(spx) && Number.isFinite(rsp) && Math.sign(spx) === Math.sign(rsp) && spx !== 0) {
+    return kind === 'broad-down' ? ' 하락은 동일가중도 함께 내린 종목 전반의 매도가 이끌었고, 부담은 몇몇 대형주가 아니라 시장 전체에 실린 쪽입니다.'
+      : ' 상승은 동일가중도 함께 오른 종목 전반의 매수가 이끌었고, 힘이 몇몇 대형주가 아니라 시장 전체로 퍼진 쪽입니다.';
+  }
+  if (kind === 'flat') return ' 지수를 한쪽으로 끌어간 묶음은 없었고, 방향은 아직 정해지지 않은 구간입니다.';
   if (kind !== 'narrow-down' && kind !== 'narrow-up') return '';
   const down = kind === 'narrow-down';
   const ndx = by('ndx')?.pct, soxx = by('soxx')?.pct;

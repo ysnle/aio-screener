@@ -105,14 +105,17 @@ export function fundingChainBlock(doc, chain, { id = null } = {}) {
 /**
  * One line of the chain for another screen (매크로's credit chapter, the AI-capex scenario): the rule-decided count and a
  * button to 테마와 섹터 where the chain lives. Null while no automated link has a state.
+ * `count: false`: the way there alone, for a second screen beside 매크로's chapter (DESIGN §6.1-2: one quote of the count
+ * per site; 시장 상태's AI-capex branch links without repeating it).
  */
-export function fundingChainPointer(doc, chain, { className = 'research-ref__line funding-chain__pointer' } = {}) {
+export function fundingChainPointer(doc, chain, { className = 'research-ref__line funding-chain__pointer', count = true } = {}) {
   if (!doc || !chain?.said?.text) return null;
   const line = el(doc, 'p', null, className);
   const go = el(doc, 'button', W.pointer, 'flow-next-link funding-chain__go');
   go.type = 'button';
   go.dataset.action = 'showPage';
   go.dataset.arg = 'themes';
-  line.append(doc.createTextNode(`${W.title}: ${chain.said.text}. `), go);
+  if (count) line.append(doc.createTextNode(`${W.title}: ${chain.said.text}. `));
+  line.append(go);
   return line;
 }

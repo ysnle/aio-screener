@@ -47,7 +47,7 @@ export default async function run({ load, fail }) {
   const pressed = tr.themeReadSaid({ ...base, ret1m: -6.5, revisions: { up: 14, down: 3, dir: 'up' }, event, rates });
   ok(/^이익 전망은 오르는데\(상향 14종목·하향 3종목\) 주가는 11\/3~12\/2 한 달 -6\.5%입니다 — 실적보다 금리 부담이 누르는 쪽입니다\.$/.test(pressed.text), 'v60.86 down price × up revisions names what presses it', pressed.text);
   const open = tr.themeReadSaid({ ...base, name: '반도체', count: 50, ret1m: -2.6, revisions: { up: 20, down: 5, dir: 'up' } });
-  ok(/— 이익 전망으로는 설명되지 않는 하락입니다\.$/.test(open.text), 'v60.95 without a same-month cause the month leaves the reason open', open.text);
+  ok(/— 이익 전망이 누른 하락은 아닙니다\.$/.test(open.text), 'v60.95 without a same-month cause the month leaves the reason open', open.text);
   // v60.95: a day cause only for a day past the one-session line against the all-theme reference.
   ok(!tr.themeDayOwnMove(-0.18, -0.04) && tr.themeDayOwnMove(-2.1, 0.2) && !tr.themeDayOwnMove(-3, -2.5) && tr.themeDayOwnMove(-1.6) && tr.DAY_BAND_PP === 1.5, 'v60.95 12/8 semis -0.2% is no day of its own');
   ok(tr.universeDayMedian({ dates: { US: ['2026-12-05', '2026-12-08'] }, rows: { A: [1, -1], B: [0, 0], C: [2, 1], D: [9, 9], 'X.KS': [0, -9] } }, '2026-12-08') === 0.5, 'v60.95 the reference is the non-Korean members\' median that session');
@@ -74,7 +74,7 @@ export default async function run({ load, fail }) {
   ok(ids.includes('semis') && ids.includes('saas'), 'v60.86 the rotation groups the 요약 case names exist', ids);
   {
     const flow = tr.themeFlowSaid(read);
-    ok(/^12\/2 반도체는 내렸고\(-2\.1%\) 소프트웨어는 올랐습니다\(\+1\.4%\)\. 5거래일로 보면 반도체가 아직 테마 전체보다 위에 있어/.test(flow.text), 'v60.86 the 요약 head compares returns', flow.text);
+    ok(/^12\/2 반도체는 내렸고\(-2\.1%\) 소프트웨어는 올랐습니다\(\+1\.4%\)\. 하루 흐름은 소프트웨어가 이끌었습니다\. 5거래일로 보면 반도체가 아직 테마 전체보다 위에 있어/.test(flow.text), 'v60.86 the 요약 head compares returns', flow.text);
     ok(countNumbers(segmentsOf(flow.text)[0].text) <= 2, 'v60.86 the 요약 head keeps two figures', flow.text);
     // The group the money left carries its session event (the detail's cause rule), without another figure.
     const seen = [];
@@ -85,7 +85,7 @@ export default async function run({ load, fail }) {
     // with the groups ahead past the line.
     const band = { asOf: '2026-12-08', labelOf: (id) => ({ semis: '반도체', appSoftware: '그 밖 응용 소프트웨어', security: '사이버보안', market: '전체' }[id] || id),
       windows: [{ id: 'd1', state: 'none', cells: cells([['semis', -0.18], ['appSoftware', 4.98], ['security', 4.86], ['market', -0.04]]), rel: { semis: -0.14, appSoftware: 5.02, security: 4.9 } }] };
-    const inside = tr.themeFlowSaid(band, { causeOf: () => '마이크론 AI 칩 자금 조달·자본' });
+    const inside = tr.themeFlowSaid(band, { causeOf: (id) => (id === 'semis' ? '마이크론 AI 칩 자금 조달·자본' : null) });
     ok(/^12\/8 그 밖 응용 소프트웨어가 가장 크게 올랐습니다\(\+5\.0%\)\. 사이버보안도 \+4\.9%로 뒤를 이었고, 가장 약한 반도체도 -0\.2%로 테마 종목 전체와 차이가 작았습니다\./.test(inside.text)
       && !/돈이 빠|갔습니다|마이크론/.test(inside.text), 'v60.95 a weakest group inside the line is no outflow and has no cause', inside.text);
     for (const [bottom, top] of [[-3, 0], [0, 3]]) {

@@ -5,6 +5,9 @@ export const KOREA_LINK_WORDS = Object.freeze({
   // The KRX session that first trades on the pending US session (12/4 → 12/7(월)), with the Nasdaq 100 of that session.
   pendingNext: '{nd} 한국장이 이 {way} 뒤 처음 열립니다.',
   pendingNextWith: '{nd} 한국장이 이 {way} 뒤 처음 열립니다(같은 미국장 나스닥 100 {n}).',
+  // Another screen's short quote of the same order (오늘's 한국장 block): the session that opens next and which way the US
+  // semis went, no figure — the sentences above are 시장 상태 › 한국's (DESIGN §6.1-2: one view owns a reading sentence).
+  pendingQuote: '미국 반도체 {way} 뒤 첫 한국장은 {nd}입니다.',
   // That KRX session is the one trading now: one sentence instead of "아직 반영되지 않았습니다 … 처음 열립니다", said at
   // 12/11 10:00 of a session already -4%.
   pendingTrading: '{usDay} 미국 반도체(SOX) {m} 뒤 첫 한국장인 {nd} 장이 지금 진행 중입니다.',

@@ -515,6 +515,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .screen-reading[hidden] { display: none; }
 .story-tie { display: grid; gap: 6px; margin: 0 0 12px; padding: 0 var(--sx-card-pad-x); }
 .story-tie[hidden] { display: none; }
+.story-tie__body { display: grid; gap: 6px; }
 /* v61.02 A-15: 시장 폭 and 투자 심리 head with the story line above their hero; index.html holds the empty host, which keeps
    its measured height (12/10 session) until story-tie.js fills or hides it, so the hero does not drop 70–150px when the line arrives. */
 .page > .story-tie:empty { min-height: 72px; }

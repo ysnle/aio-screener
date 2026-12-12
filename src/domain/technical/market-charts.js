@@ -490,11 +490,16 @@ export function chartsLeadLine(readings, confirmation, overall = null) {
  * index pressing the rest (SOXX 12/2: -13.2% against -5.1% at most). No figure; '' when no index stands out.
  */
 function laggardSaid(readings) {
-  const below = readings.filter((r) => Number.isFinite(r.s50) && r.s50 < 0).sort((a, b) => a.s50 - b.s50);
-  if (!below.length) return '';
-  const next = readings.filter((r) => r !== below[0] && Number.isFinite(r.s50)).sort((a, b) => a.s50 - b.s50)[0];
-  if (next && !(below[0].s50 <= next.s50 * 2 || next.s50 >= 0)) return '';
-  return ` ${withTopicParticle(below[0].label)} 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.`;
+  const placed = readings.filter((r) => Number.isFinite(r.s50));
+  const below = placed.filter((r) => r.s50 < 0).sort((a, b) => a.s50 - b.s50);
+  const next = below.length ? placed.filter((r) => r !== below[0]).sort((a, b) => a.s50 - b.s50)[0] : null;
+  if (below.length && (!next || below[0].s50 <= next.s50 * 2 || next.s50 >= 0)) return ` ${withTopicParticle(below[0].label)} 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.`;
+  // No single index stands out: the side of the 50-day line the cards share is the why (12/11: all three under it, the
+  // head said only that no swing high was passed).
+  if (placed.length < 2) return '';
+  if (below.length === placed.length) return ` 지수 ${placed.length}개가 모두 50일선 아래라, 50일선이 반등을 누르는 쪽입니다.`;
+  if (!below.length) return ` 지수 ${placed.length}개가 모두 50일선 위라, 50일선이 아래를 받치는 쪽입니다.`;
+  return ` 50일선 위 지수 ${placed.length - below.length}개, 아래 ${below.length}개로 갈려 한쪽으로 끌어가는 지수는 없습니다.`;
 }
 
 /**

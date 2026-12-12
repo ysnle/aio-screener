@@ -42,7 +42,7 @@ function causeSaid(pull, kr, linked, wrap) {
  *   now (korea-live.js koreaLiveSaid, the 한국 view's) — while there is one it leads, the close's head follows it, and the
  *   pending line says that session is trading on the US move instead of "first opening".
  * @returns {null|{date: string, move: number, state: 'pending'|'reflected', live: object|null, head: object, flow: object, cause: object,
- *   lede: object, order: object, pending: object, lines: Array<{id: string, label: string, said: object}>}}
+ *   lede: object, order: object, pending: object, pendingQuote: object, lines: Array<{id: string, label: string, said: object}>}}
  */
 export function koreaSessionRead({ history = [], flows = null, pull = null, cause = null, news = [], live = null } = {}) {
   const link = koreaSessionLink({ history, flows, liveDate: live?.date || null });
@@ -62,6 +62,7 @@ export function koreaSessionRead({ history = [], flows = null, pull = null, caus
     // Chronological: the US session it followed, then the one it has not reflected yet.
     order: sayJoin([line('korea-pair'), line('korea-pending')], ' '),
     pending: line('korea-pending'),
+    pendingQuote: link.pendingQuote || NOTHING,
     lines: link.lines
   };
 }

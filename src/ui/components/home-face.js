@@ -391,13 +391,14 @@ function paintKorea(doc, root, opening, nowMs) {
   // The separate-check clause (kr-separate-check.js: a large five-session KOSPI move is checked apart from the US tally).
   const separate = live || open ? '' : krSeparateCheckTone(history, kospi, { now: nowMs }).replace(/^\s*—\s*/, '');
   // The close in the one Korean-session reading (korea-session-read.js): 시장 상태 › 한국's head sentence, and while a US
-  // session that ran after the Korean close is pending, which KRX session first trades on it (12/4 → 12/7(월)).
+  // session that ran after the Korean close is pending, which KRX session first trades on it (12/4 → 12/7(월)) — in the
+  // short quote, since the pending sentences themselves are 시장 상태 › 한국's (DESIGN §6.1-2).
   const read = live || open ? null : koreaSessionRead({ history });
-  const closed = live || open ? '' : [read?.head?.text || firstSentence(opening?.korea?.text) || separate, read?.pending?.text || ''].filter(Boolean).join(' ');
-  // Before the Korean open (the US-close morning), the block says when it opens (DESIGN §1.5), unless the pending line
+  const closed = live || open ? '' : [read?.head?.text || firstSentence(opening?.korea?.text) || separate, read?.pendingQuote?.text || ''].filter(Boolean).join(' ');
+  // Before the Korean open (the US-close morning), the block says when it opens (DESIGN §1.5), unless the pending quote
   // already names the session that opens.
   const kstMinute = Math.floor(((nowMs + 9 * 3600000) % 86400000) / 60000);
-  const before = !read?.pending?.text && !live && !open && kstMinute < KR_OPEN_MINUTE && krxSessionPhase(nowMs + (KR_OPEN_MINUTE + 5 - kstMinute) * 60000) === 'open' ? '오늘 한국장은 09:00에 열립니다.' : '';
+  const before = !read?.pendingQuote?.text && !live && !open && kstMinute < KR_OPEN_MINUTE && krxSessionPhase(nowMs + (KR_OPEN_MINUTE + 5 - kstMinute) * 60000) === 'open' ? '오늘 한국장은 09:00에 열립니다.' : '';
   const line = live ? `한국 정규장 진행 중, ${kq.time} 시세입니다.` : open ? '한국 정규장 진행 중, 실시간 시세를 받는 중입니다.' : [closed, before].filter(Boolean).join(' ');
   const head = title(doc, 'home-korea-title', live || open ? '한국장, 지금' : `한국장, ${shortDate(kospi.date)} 마감`);
   show(host, [head, ...(line ? [el(doc, 'p', line, 'home-block__line')] : []), list, link(doc, '원화·수급·미국과의 연결 → 시장 상태 › 한국', 'signal', 'korea')]);
