@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-12T23:21:05.804Z",
-  "attemptedAt": "2026-12-12T23:21:05.804Z",
-  "lastSuccessfulAt": "2026-12-12T23:21:05.804Z",
+  "generatedAt": "2026-12-13T00:22:58.492Z",
+  "attemptedAt": "2026-12-13T00:22:58.492Z",
+  "lastSuccessfulAt": "2026-12-13T00:22:58.492Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-28T23:21:00.920Z",
-  "until": "2026-12-12T23:21:00.920Z",
+  "since": "2026-11-29T00:22:52.379Z",
+  "until": "2026-12-13T00:22:52.379Z",
   "current24hWindow": {
     "start": "2026-12-11T23:00:00.000Z",
     "end": "2026-12-12T23:00:00.000Z",
@@ -85,39 +85,39 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1104,
+      "count": 1111,
       "freshCount": 40,
-      "eligibleTextCount": 1078,
+      "eligibleTextCount": 1085,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71608
+      "lastPostId": 71618
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 227,
-      "freshCount": 20,
-      "eligibleTextCount": 226,
+      "count": 228,
+      "freshCount": 36,
+      "eligibleTextCount": 227,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21570
+      "lastPostId": 21571
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 853,
-      "freshCount": 13,
-      "eligibleTextCount": 851,
+      "count": 859,
+      "freshCount": 30,
+      "eligibleTextCount": 857,
       "selectedCount": 132,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73916
+      "lastPostId": 73923
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,41 +137,41 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2184,
-  "retainedItemCount": 418,
+  "count": 2198,
+  "retainedItemCount": 429,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2184,
-    "eligibleTextCount": 2155,
+    "observedCount": 2198,
+    "eligibleTextCount": 2169,
     "mediaOnlyCount": 29,
-    "mediaAttachedCount": 819,
-    "photoPostCount": 740,
+    "mediaAttachedCount": 824,
+    "photoPostCount": 744,
     "documentPostCount": 0,
     "imageOnlyCount": 9,
-    "highSignalCount": 477,
-    "broadSignalCount": 1011,
+    "highSignalCount": 480,
+    "broadSignalCount": 1017,
     "selectedRawCount": 372,
     "selectedEligibleCount": 372,
-    "selectedRawCoveragePct": 17.3,
-    "selectedOfObservedPct": 17,
+    "selectedRawCoveragePct": 17.2,
+    "selectedOfObservedPct": 16.9,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 378,
-    "geo": 223,
-    "market-note": 798,
-    "power": 272,
+    "semi": 657,
+    "kr-market": 96,
+    "power": 275,
+    "ai-policy": 177,
+    "earnings": 258,
+    "geo": 226,
+    "macro": 382,
+    "market-note": 803,
     "media-only": 29,
-    "semi": 653,
-    "kr-market": 95,
     "flows": 57,
     "japan": 61,
-    "earnings": 256,
     "credit": 90,
-    "ai-policy": 176,
     "healthcare": 85,
     "equity": 114,
     "crypto": 4,
@@ -179,35 +179,35 @@
     "insider": 5
   },
   "tickerCounts": {
-    "MSFT": 51,
+    "005930.KS": 30,
+    "000660.KS": 33,
+    "AAPL": 17,
+    "TSM": 58,
+    "TSLA": 53,
+    "MSFT": 52,
+    "AMZN": 70,
+    "MU": 37,
     "NVDA": 331,
     "GOOG": 52,
-    "TSM": 57,
-    "005930.KS": 29,
-    "TSLA": 52,
     "AVGO": 33,
     "PANW": 2,
     "CRWD": 4,
     "FTNT": 3,
     "AMD": 13,
     "2454.TW": 3,
-    "AAPL": 16,
     "CRWV": 7,
     "GM": 1,
     "HLT": 1,
     "DXCM": 1,
     "KMB": 1,
-    "MU": 36,
     "SNDK": 7,
     "285A.T": 7,
-    "000660.KS": 32,
     "ORCL": 10,
     "META": 12,
     "YUM": 1,
     "AWK": 1,
     "LYV": 1,
     "WTRG": 1,
-    "AMZN": 69,
     "373220.KS": 3,
     "066570.KS": 2,
     "SMCI": 3,
@@ -290,13 +290,13 @@
     "LEN": 1
   },
   "themes": [
-    "Market Notes (798 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
-    "Semiconductors/Memory (653 posts in 14-day research window): >>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성...",
-    "Macro/Rates (378 posts in 14-day research window): >>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에...",
-    "AI Power/Grid (272 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (256 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
-    "Geopolitics (223 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이 제기됨. 장기간 지정학을 연구해 온 기술 전문가는 미국의 대중국 규제가 갈수록 강화될 것으로 예상되며, 대만 AI...",
-    "AI Policy/Export Controls (176 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "Market Notes (803 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
+    "Semiconductors/Memory (657 posts in 14-day research window): >>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성 지목 : 엔비디아는 10-Q 분기보고서에 대만 매출 비중이 약 25%이며, 5대 파운드리 업체에 집중돼...",
+    "Macro/Rates (382 posts in 14-day research window): >>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에...",
+    "AI Power/Grid (275 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (258 posts in 14-day research window): 미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억...",
+    "Geopolitics (226 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이 제기됨. 장기간 지정학을 연구해 온 기술 전문가는 미국의 대중국 규제가 갈수록 강화될 것으로 예상되며, 대만 AI...",
+    "AI Policy/Export Controls (177 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (114 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
@@ -307,13 +307,23 @@
     },
     {
       "key": "AMZN",
-      "count": 69,
+      "count": 70,
       "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 12일 트럼프·푸틴·젤렌스키 휴전 협상 · 트럼프, 푸틴과 매우 생산적인 전화 통화를 진행했다고 발표 · 푸틴, 12월 31일~1월 2일 및 1월..."
     },
     {
       "key": "TSM",
-      "count": 57,
+      "count": 58,
       "text": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이 제기됨. 장기간 지정학을 연구해 온 기술 전문가는 미국의 대중국 규제가 갈수록 강화될 것으로 예상되며, 대만 AI..."
+    },
+    {
+      "key": "TSLA",
+      "count": 53,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 🇺🇸 아메리카 • 미국 연준은 만장일치로 기준금리를 25bp 인상해 4.00~4.25%로 결정. 2027년 말 금리 전망치를 기존 4.1%에서 4.6%로..."
+    },
+    {
+      "key": "MSFT",
+      "count": 52,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 12일 🇺🇸 아메리카 • 미국 연준 굴스비는 경제 성장과 고용시장이 견조한 반면 인플레이션 둔화가 정체되고 있다고 평가. 서비스 물가 상승이 공급 충격에서 초과..."
     },
     {
       "key": "GOOG",
@@ -321,18 +331,13 @@
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회..."
     },
     {
-      "key": "TSLA",
-      "count": 52,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 10일 🇺🇸 아메리카 • 미국 연준은 만장일치로 기준금리를 25bp 인상해 4.00~4.25%로 결정. 2027년 말 금리 전망치를 기존 4.1%에서 4.6%로..."
-    },
-    {
-      "key": "MSFT",
-      "count": 51,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 12일 🇺🇸 아메리카 • 미국 연준 굴스비는 경제 성장과 고용시장이 견조한 반면 인플레이션 둔화가 정체되고 있다고 평가. 서비스 물가 상승이 공급 충격에서 초과..."
-    },
-    {
       "key": "MU",
-      "count": 36,
+      "count": 37,
+      "text": ">>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에..."
+    },
+    {
+      "key": "000660.KS",
+      "count": 33,
       "text": ">>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에..."
     },
     {
@@ -341,24 +346,19 @@
       "text": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이 제기됨. 장기간 지정학을 연구해 온 기술 전문가는 미국의 대중국 규제가 갈수록 강화될 것으로 예상되며, 대만 AI..."
     },
     {
-      "key": "000660.KS",
-      "count": 32,
-      "text": ">>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에..."
-    },
-    {
       "key": "005930.KS",
-      "count": 29,
+      "count": 30,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 9일 > 오전 6시~오후 2시 🇺🇸 아메리카 • 미국 상원은 연방정부 셧다운을 방지하기 위한 임시예산안의 법안 전문을 공개. • 미국 하원은 중국에 대한 첨단..."
     },
     {
       "key": "AAPL",
-      "count": 16,
+      "count": 17,
       "text": ">>TSMC, 내년 설비투자 축소할까? JPMorgan 분석: 실적 발표 전 알아야 할 세 가지 (대만경제일보) •TSMC의 11월 매출 발표 이후 Goldman Sachs와 JPMorgan은 목표주가를 모두..."
     },
     {
       "key": "BE",
       "count": 14,
-      "text": "블룸에너지(BE) : 전력 부족, AI 데이터센터를 넘어 미국 산업 전반으로 확산 1. 주요 설문조사 결과 82% : 전력 확보를 기업의 주요 경영 과제로 인식. 43% : 전력 확보를 3대 경영 과제 중..."
+      "text": "블룸에너지(BE) : 전력 부족, AI 데이터센터를 넘어 미국 산업 전반으로 확산 1. 주요 설문조사 결과 82% : 전력 확보를 기업의 주요 경영 과제로 인식. 43% : 전력 확보를 3대 경영 과제 중 하나로 선정. 73% : 지난 1년간 전력 확보가 더욱 어려워졌다고 응답. 86% : 향후 2년간 전력 가격..."
     }
   ],
   "categories": [
@@ -368,7 +368,7 @@
       "topics": [
         "macro"
       ],
-      "count": 378,
+      "count": 382,
       "focus": ">>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에..."
     },
     {
@@ -377,7 +377,7 @@
       "topics": [
         "geo"
       ],
-      "count": 223,
+      "count": 226,
       "focus": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이 제기됨. 장기간 지정학을 연구해 온 기술 전문가는 미국의 대중국 규제가 갈수록 강화될 것으로 예상되며, 대만 AI..."
     },
     {
@@ -387,7 +387,7 @@
         "credit"
       ],
       "count": 90,
-      "focus": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은..."
+      "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업 일정이 추가로 지연되지 않았다는 점을 확인할 수 있어 좋았습니다. 1. 고객 수요는 여전히 매우 강력..."
     },
     {
       "id": "semi",
@@ -395,8 +395,8 @@
       "topics": [
         "semi"
       ],
-      "count": 653,
-      "focus": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성..."
+      "count": 657,
+      "focus": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성 지목 : 엔비디아는 10-Q 분기보고서에 대만 매출 비중이 약 25%이며, 5대 파운드리 업체에 집중돼..."
     },
     {
       "id": "optical",
@@ -413,7 +413,7 @@
       "topics": [
         "power"
       ],
-      "count": 272,
+      "count": 275,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -422,7 +422,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 176,
+      "count": 177,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
@@ -431,7 +431,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 95,
+      "count": 96,
       "focus": "JP모건, 앱러빈 $APP , 투자의견을 중립(Neutral)에서 비중확대(Overweight)로 상향, 목표주가를 기존 400달러에서 525달러로 상향 1.실적 상향 가능성 확대 JP모건은 차세대 AXON 모델의 지속적인 도입과 비게임 광고 인벤토리 확대를 통해 시장 컨센서스와 투자자들의 기대치를 모두 상회할 수..."
     },
     {
@@ -458,8 +458,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 256,
-      "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
+      "count": 258,
+      "focus": "미즈호(Mizuho) – 마이크론( $MU ): HBM4 가격 상승에 따른 실적 상향 1. 11월 분기 실적은 컨센서스 부합, 2월 분기 가이던스는 큰 폭 상회 전망 11월 분기 예상 매출 621억..."
     },
     {
       "id": "healthcare",
@@ -477,7 +477,7 @@
         "japan"
       ],
       "count": 61,
-      "focus": "모두에게 사랑받았던 훌륭한 중국인 요리사 재키 리앙을 살해한 12세 ‘아동’이 장차 미국의 훌륭한 시민으로 성장할 것이라고 진심으로 생각하는 사람이 있는가? 그런 일은 절대 일어나지 않을 것이다. 가능성조차 없다. 이 병들고 정신 나간 범죄자는 그에 상응하는 처벌을 받아야 한다. 소년범 관련 법규를 개정해야 하며,..."
+      "focus": ">>일본 슈퍼마켓은 거의 수익을 내지 못하지만 글로벌 사모펀드의 투자 유치 (대만경제일보) •일본 슈퍼마켓의 평균 영업이익률은 약 1%에 불과하지만, 글로벌 사모펀드들이 매장 리모델링, 가격 전략 개선, 신선식품 판매 확대 등을 통한 수익성 개선 가능성에 주목하며 투자 확대. 인플레이션과 임금 상승, 인구구조..."
     },
     {
       "id": "flows",
@@ -503,7 +503,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 798,
+      "count": 803,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •..."
     }
   ],
@@ -787,16 +787,19 @@
       "datetime": "2026-12-12T06:51:49.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM"
-      ]
+      ],
+      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성..."
     },
     {
       "id": "HANAchina/73883",
@@ -805,15 +808,18 @@
       "datetime": "2026-12-12T06:39:56.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지..."
     },
     {
       "id": "HANAchina/73862",
@@ -1054,15 +1060,18 @@
       "datetime": "2026-12-10T23:47:12.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "earnings"
+        "credit",
+        "macro",
+        "power",
+        "equity"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
       "tickers": [
         "MSFT",
         "META"
-      ]
+      ],
+      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
       "id": "insidertracking/71450",
@@ -1720,6 +1729,121 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73923",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73923",
+      "datetime": "2026-12-13T00:22:19.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "semi",
+        "kr-market",
+        "power"
+      ],
+      "lead": 2,
+      "score": 81,
+      "hasText": true,
+      "tickers": [
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>삼성전자·SK hynix 합산 시가총액 비중 50% 하회…5월 이후 최저 (중국언론) •최근 삼성전자와 SK hynix 주가 급락으로 KOSPI 내 양사의 합산 시가총액 비중이 50% 아래로 하락하며..."
+    },
+    {
+      "id": "HANAchina/73922",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73922",
+      "datetime": "2026-12-13T00:16:58.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "semi",
+        "power",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 88,
+      "hasText": true,
+      "tickers": [
+        "AAPL",
+        "TSM"
+      ],
+      "summary": ">>Apple, 내년 봄 신제품 3종 동시 출시…TSMC·Foxconn·Pegatron·Largan 등 공급망 수혜 (대만경제일보) •Apple은 내년 봄 iPhone 18, iPhone 18e, 슬림형 모델..."
+    },
+    {
+      "id": "HANAchina/73921",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73921",
+      "datetime": "2026-12-13T00:14:20.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "geo",
+        "macro",
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 87,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>모건스탠리 : 미중 AI 경쟁, 2027년 핵심 국면 진입…무역전쟁 재점화 가능성 (대만경제일보) •트럼프 대통령이 최근 미중 무역 휴전 연장을 발표했지만, 일본 언론에 따르면 미중 AI 안보 관련 고위급..."
+    },
+    {
+      "id": "insidertracking/71618",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71618",
+      "datetime": "2026-12-13T00:11:48.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "macro"
+      ],
+      "score": 64,
+      "hasText": true,
+      "tickers": [
+        "TSLA",
+        "MSFT",
+        "AMZN"
+      ],
+      "summary": "현재 심각한 미국 사이버 보안 상황 11/12 - 마이크로소프트 서비스 중단 11/13 - 미국 전역 항공편 운항 중단 11/13 - 급여 시스템 중단 11/15- AWS 클라우드 서비스 중단 11/16 -..."
+    },
+    {
+      "id": "insidertracking/71617",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71617",
+      "datetime": "2026-12-12T23:41:34.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "earnings",
+        "semi"
+      ],
+      "lead": 2,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "MU"
+      ],
+      "summary": "차주 마이크론의 실적 발표를 앞두고 시장의 주요 관심사와 향후 실적 전망, 이번 발표에서 살펴볼 핵심 포인트를 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이 넣어드렸습니다."
+    },
+    {
+      "id": "insidertracking/71611",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71611",
+      "datetime": "2026-12-12T23:29:44.000Z",
+      "localDateKst": "2026-12-13",
+      "tags": [
+        "macro",
+        "geo"
+      ],
+      "score": 57,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "로이터통신에 따르면 G20 정상회의 참석을 위해 약 35개국 정상 및 고위급 관계자들이 미국 플로리다주 마이애미에 집결. 구체적인 무역 합의가 부재하고 민주당이 미국 의회를 장악한 가운데, 이란 및 우크라이나..."
+    },
+    {
       "id": "insidertracking/71608",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71608",
@@ -2107,6 +2231,7 @@
         "macro",
         "flows"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2115,9 +2240,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>금리와 AI, 2027년 시장의 이중 시험대 •Apollo의 수석 이코노미스트 Slok은 에너지 재고 소진, 재정적자 확대, 국채 수급 변화로 미국 장기금리가 높은 수준을 유지할 가능성이 있다고 경고...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>금리와 AI, 2027년 시장의 이중 시험대 •Apollo의 수석 이코노미스트 Slok은 에너지 재고 소진, 재정적자 확대, 국채 수급 변화로 미국 장기금리가 높은 수준을 유지할 가능성이 있다고 경고..."
     },
     {
       "id": "HANAchina/73889",
@@ -2130,9 +2254,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "**양국 정상보다 허리펑과 베선트 협상 주목 ••••••••••••••••••••••••••••••••••• ~中, 美전체 수수 수출량의 80% 차지 ~대중 관세에도 11개월 만에 최대 물량",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "**양국 정상보다 허리펑과 베선트 협상 주목 ••••••••••••••••••••••••••••••••••• ~中, 美전체 수수 수출량의 80% 차지 ~대중 관세에도 11개월 만에 최대 물량"
     },
     {
       "id": "HANAchina/73887",
@@ -2141,13 +2264,16 @@
       "datetime": "2026-12-12T07:00:04.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "macro"
+        "macro",
+        "power",
+        "kr-market",
+        "flows"
       ],
+      "lead": 1,
       "score": 68,
       "hasText": true,
-      "summary": ">>중국, 2027년 경제 안정화 위한 9대 정책 방향 발표… 내수 확대·투자 회복·고용 안정 중점 (대만공상시보) •중국 발개위(NDRC)는 10-11일 업무회의를 열고 2027년 9대 중점 과제 제시....",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국, 2027년 경제 안정화 위한 9대 정책 방향 발표… 내수 확대·투자 회복·고용 안정 중점 (대만공상시보) •중국 발개위(NDRC)는 10-11일 업무회의를 열고 2027년 9대 중점 과제 제시...."
     },
     {
       "id": "insidertracking/71579",
@@ -2186,13 +2312,16 @@
       "datetime": "2026-12-12T06:54:51.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "macro"
+        "macro",
+        "credit",
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 99,
       "hasText": true,
-      "summary": ">>PIMCO 이코노미스트 “향후 채권금리 하락 가능성” (대만경제일보) •PIMCO 이코노미스트 티파니 와일딩은 투자자들이 현재의 높은 물가와 Fed의 매파적 기조를 미래에도 그대로 적용하는 것을 경계해야...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>PIMCO 이코노미스트 “향후 채권금리 하락 가능성” (대만경제일보) •PIMCO 이코노미스트 티파니 와일딩은 투자자들이 현재의 높은 물가와 Fed의 매파적 기조를 미래에도 그대로 적용하는 것을 경계해야..."
     },
     {
       "id": "HANAchina/73885",
@@ -2201,16 +2330,19 @@
       "datetime": "2026-12-12T06:51:49.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM"
-      ]
+      ],
+      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성..."
     },
     {
       "id": "HANAchina/73884",
@@ -2219,14 +2351,15 @@
       "datetime": "2026-12-12T06:43:01.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "japan"
+        "japan",
+        "macro",
+        "earnings"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>일본 슈퍼마켓은 거의 수익을 내지 못하지만 글로벌 사모펀드의 투자 유치 (대만경제일보) •일본 슈퍼마켓의 평균 영업이익률은 약 1%에 불과하지만, 글로벌 사모펀드들이 매장 리모델링, 가격 전략 개선,...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>일본 슈퍼마켓은 거의 수익을 내지 못하지만 글로벌 사모펀드의 투자 유치 (대만경제일보) •일본 슈퍼마켓의 평균 영업이익률은 약 1%에 불과하지만, 글로벌 사모펀드들이 매장 리모델링, 가격 전략 개선,..."
     },
     {
       "id": "HANAchina/73883",
@@ -2235,15 +2368,18 @@
       "datetime": "2026-12-12T06:39:56.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지..."
     },
     {
       "id": "insidertracking/71577",
@@ -2252,12 +2388,12 @@
       "datetime": "2026-12-12T06:27:05.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "젤렌스키, 트럼프 대통령과 통화…미국의 지속적인 지원 촉구 볼로디미르 젤렌스키 우크라이나 대통령은 11일 저녁 트럼프 대통령과 중요한 통화를 진행했다고 밝힘. 우크라이나는 트럼프 대통령이 제안한 ‘연말연시..."
+      "summary": "젤렌스키, 트럼프 대통령과 통화…미국의 지속적인 지원 촉구 볼로디미르 젤렌스키 우크라이나 대통령은 11일 저녁 트럼프 대통령과 중요한 통화를 진행했다고 밝힘. 우크라이나는 트럼프 대통령이 제안한 ‘연말연시...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73882",
@@ -2270,10 +2406,10 @@
       ],
       "score": 51,
       "hasText": true,
-      "summary": ">>‘23×5’ 거래 첫 주, 미국 증시의 특징은? •미국 증시의 ‘23×5’ 거래는 첫 주 동안 안정적으로 운영됐으며, 야간 시간대 일평균 거래대금은 82억 달러로 증가함. 다만 거래 활발도는 NVIDIA와...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>‘23×5’ 거래 첫 주, 미국 증시의 특징은? •미국 증시의 ‘23×5’ 거래는 첫 주 동안 안정적으로 운영됐으며, 야간 시간대 일평균 거래대금은 82억 달러로 증가함. 다만 거래 활발도는 NVIDIA와..."
     },
     {
       "id": "HANAchina/73881",
@@ -2282,12 +2418,15 @@
       "datetime": "2026-12-12T05:02:57.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "market-note"
+        "semi",
+        "kr-market",
+        "flows",
+        "japan"
       ],
       "score": 65,
       "hasText": true,
-      "summary": ">>EU 공급망 디리스킹 강화, 어떤 제품이 가장 먼저 영향을 받을까 •EU가 공급망 디리스킹 정책인 ‘DiversifyEU’를 추진하면서 중국산 제품에 대한 공급망 의존도 축소에 나섬. EU가 외부...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>EU 공급망 디리스킹 강화, 어떤 제품이 가장 먼저 영향을 받을까 •EU가 공급망 디리스킹 정책인 ‘DiversifyEU’를 추진하면서 중국산 제품에 대한 공급망 의존도 축소에 나섬. EU가 외부..."
     },
     {
       "id": "insidertracking/71566",
@@ -3608,6 +3747,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -3616,8 +3756,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 10일 ※ 매월 1-10일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대...",
-      "tickers": []
+      "tickers": [],
+      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 10일 ※ 매월 1-10일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대..."
     },
     {
       "id": "bornlupin/21549",
@@ -3636,8 +3776,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 10일 ATH: 메모리/반도체장비/PCB/화장품 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 수출액...",
-      "tickers": []
+      "tickers": [],
+      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 10일 ATH: 메모리/반도체장비/PCB/화장품 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 수출액..."
     },
     {
       "id": "HANAchina/73813",
@@ -3686,15 +3826,17 @@
       "datetime": "2026-12-11T02:10:18.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "market-note"
+        "semi",
+        "power",
+        "earnings"
       ],
       "score": 81,
       "hasText": true,
-      "summary": "샌디스크( $SNDK ) – Barclays 글로벌 테크놀로지 컨퍼런스 (12/11) CEO David Goeckeler & CFO Luis Visoso ① AI 수요: 지난 6개월간 오히려 확신 강화 -...",
       "tickers": [
         "SNDK",
         "BCS"
-      ]
+      ],
+      "summary": "샌디스크( $SNDK ) – Barclays 글로벌 테크놀로지 컨퍼런스 (12/11) CEO David Goeckeler & CFO Luis Visoso ① AI 수요: 지난 6개월간 오히려 확신 강화 -..."
     },
     {
       "id": "HANAchina/73807",
@@ -3740,15 +3882,16 @@
       "datetime": "2026-12-11T01:42:00.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "power"
+        "power",
+        "semi"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
-      "summary": "블룸에너지(BE) : 전력 부족, AI 데이터센터를 넘어 미국 산업 전반으로 확산 1. 주요 설문조사 결과 82% : 전력 확보를 기업의 주요 경영 과제로 인식. 43% : 전력 확보를 3대 경영 과제 중...",
-      "lead": 1,
       "tickers": [
         "BE"
-      ]
+      ],
+      "summary": "블룸에너지(BE) : 전력 부족, AI 데이터센터를 넘어 미국 산업 전반으로 확산 1. 주요 설문조사 결과 82% : 전력 확보를 기업의 주요 경영 과제로 인식. 43% : 전력 확보를 3대 경영 과제 중..."
     },
     {
       "id": "insidertracking/71482",
@@ -3797,9 +3940,8 @@
       ],
       "score": 50,
       "hasText": true,
-      "summary": "앤트로픽, AI 연구개발 및 목표 불일치 위험 평가 상향 앤트로픽은 최신 내부 AI 모델의 성능이 크게 향상됨에 따라 지난 8월 발표한 AI 위험 평가 보고서를 업데이트. 1. AI 연구개발(R&D) 자동화...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "앤트로픽, AI 연구개발 및 목표 불일치 위험 평가 상향 앤트로픽은 최신 내부 AI 모델의 성능이 크게 향상됨에 따라 지난 8월 발표한 AI 위험 평가 보고서를 업데이트. 1. AI 연구개발(R&D) 자동화..."
     },
     {
       "id": "bornlupin/21542",
@@ -3808,12 +3950,15 @@
       "datetime": "2026-12-11T00:43:56.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "japan"
       ],
+      "lead": 1,
       "score": 69,
       "hasText": true,
-      "summary": "12월 1~10일 수출 377억달러 '역대 최대'…반도체 비중 절반 육박 전년 동기 대비 83.4% 늘어…중국 2.4배·대만 3배로 무역수지 111억달러 흑자 전환…연간 누적 1조895억달러 이달 상순 수출이...",
-      "tickers": []
+      "tickers": [],
+      "summary": "12월 1~10일 수출 377억달러 '역대 최대'…반도체 비중 절반 육박 전년 동기 대비 83.4% 늘어…중국 2.4배·대만 3배로 무역수지 111억달러 흑자 전환…연간 누적 1조895억달러 이달 상순 수출이..."
     },
     {
       "id": "HANAchina/73799",
@@ -3859,10 +4004,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "[속보] 12월 1~10일 수출 83.4% 증가⋯반도체 243.8%↑ [속보]12월 1~10일 수출 377억달러 ‘역대 최대’…반도체 비중 48.1%",
-      "tickers": []
+      "tickers": [],
+      "summary": "[속보] 12월 1~10일 수출 83.4% 증가⋯반도체 243.8%↑ [속보]12월 1~10일 수출 377억달러 ‘역대 최대’…반도체 비중 48.1%"
     },
     {
       "id": "HANAchina/73797",
@@ -3943,15 +4089,18 @@
       "datetime": "2026-12-10T23:47:12.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "earnings"
+        "credit",
+        "macro",
+        "power",
+        "equity"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
       "tickers": [
         "MSFT",
         "META"
-      ]
+      ],
+      "summary": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
       "id": "bornlupin/21534",
@@ -3960,8 +4109,10 @@
       "datetime": "2026-12-10T23:35:41.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "semi"
+        "semi",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 66,
       "hasText": true,
       "media": {
@@ -3970,10 +4121,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "엔비디아 젠슨 황, 의회 증언 성명서 (12/10) 개인적 실책 및 보안 문제 인정 - 앨리스 황과의 불륜 및 개인 기기 관리 소홀에 대해 공식 사과 - 기기가 침해됐다는 증거는 확인하지 못했으나 보안 판단에...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 젠슨 황, 의회 증언 성명서 (12/10) 개인적 실책 및 보안 문제 인정 - 앨리스 황과의 불륜 및 개인 기기 관리 소홀에 대해 공식 사과 - 기기가 침해됐다는 증거는 확인하지 못했으나 보안 판단에..."
     },
     {
       "id": "HANAchina/73794",
@@ -6698,58 +6849,6 @@
       ]
     },
     {
-      "id": "HANAchina/73677",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73677",
-      "datetime": "2026-12-09T06:14:39.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "earnings",
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">글로벌 반도체 산업 20개월 연속 확장… 10월 매출 전월비 5.9% 증가 •미국반도체산업협회(SIA)는 세계반도체무역통계기구(WSTS)가 집계한 데이터를 인용해, 글로벌 반도체 산업이 2026년 10월까지...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73676",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73676",
-      "datetime": "2026-12-09T06:13:14.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 65,
-      "hasText": true,
-      "summary": ">>Anthropic, 12월 21일 Nasdaq 100 편입? 미국 5개 주 재무당국 관계자들이 연기 요구 •미국 메릴랜드, 매사추세츠, 일리노이, 뉴멕시코, 워싱턴 등 5개 주의 재무당국 관계자와 뉴욕시...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73670",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73670",
-      "datetime": "2026-12-09T04:59:02.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 70,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 3,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">> 당신의 야망이야말로 Agent의 병목이다｜Claude Code 엔지니어의 장문 기고 •Claude• Code 핵심팀 멤버인 Addy Osmani는 대부분의 사람들이 Agent를 활용해 ‘90일 걸릴 일을...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71294",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71294",
@@ -6877,69 +6976,6 @@
       "tickers": [
         "000660.KS"
       ]
-    },
-    {
-      "id": "insidertracking/71274",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71274",
-      "datetime": "2026-12-09T01:39:19.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "엔비디아, 앤트로픽 오버나잇",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/71273",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71273",
-      "datetime": "2026-12-09T01:38:31.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "healthcare"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "국장 히트맵 (10:38) 자동차 대체로 양전 조선 대체로 양전 제약·바이오 대체로 양전 IT 서비스 양전 화학 대체로 양전 운송·창고 대체로 양전 음식료·담배 대체로 양전 2차전지 혼조 방산 혼조 기계·장비...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71271",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71271",
-      "datetime": "2026-12-09T00:27:55.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "macro"
-      ],
-      "score": 57,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "연방준비제도(Fed) 이사회 위원들에게: 지금의 수치는 미국이 도저히 감당할 수 없는 수준이다! 미국보다 훨씬 낮은 금리를 적용받는 국가들이 성공할 수 있도록 만들어준 나라가 바로 미국이다. 이 얼마나...",
-      "lead": 1,
-      "tickers": []
     },
     {
       "id": "bornlupin/21503",
@@ -8643,6 +8679,7 @@
         "macro",
         "flows"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -8651,9 +8688,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>금리와 AI, 2027년 시장의 이중 시험대 •Apollo의 수석 이코노미스트 Slok은 에너지 재고 소진, 재정적자 확대, 국채 수급 변화로 미국 장기금리가 높은 수준을 유지할 가능성이 있다고 경고...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>금리와 AI, 2027년 시장의 이중 시험대 •Apollo의 수석 이코노미스트 Slok은 에너지 재고 소진, 재정적자 확대, 국채 수급 변화로 미국 장기금리가 높은 수준을 유지할 가능성이 있다고 경고..."
     },
     {
       "id": "HANAchina/73889",
@@ -8666,9 +8702,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "**양국 정상보다 허리펑과 베선트 협상 주목 ••••••••••••••••••••••••••••••••••• ~中, 美전체 수수 수출량의 80% 차지 ~대중 관세에도 11개월 만에 최대 물량",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "**양국 정상보다 허리펑과 베선트 협상 주목 ••••••••••••••••••••••••••••••••••• ~中, 美전체 수수 수출량의 80% 차지 ~대중 관세에도 11개월 만에 최대 물량"
     },
     {
       "id": "HANAchina/73887",
@@ -8677,13 +8712,16 @@
       "datetime": "2026-12-12T07:00:04.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "macro"
+        "macro",
+        "power",
+        "kr-market",
+        "flows"
       ],
+      "lead": 1,
       "score": 68,
       "hasText": true,
-      "summary": ">>중국, 2027년 경제 안정화 위한 9대 정책 방향 발표… 내수 확대·투자 회복·고용 안정 중점 (대만공상시보) •중국 발개위(NDRC)는 10-11일 업무회의를 열고 2027년 9대 중점 과제 제시....",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국, 2027년 경제 안정화 위한 9대 정책 방향 발표… 내수 확대·투자 회복·고용 안정 중점 (대만공상시보) •중국 발개위(NDRC)는 10-11일 업무회의를 열고 2027년 9대 중점 과제 제시...."
     },
     {
       "id": "insidertracking/71579",
@@ -8722,13 +8760,16 @@
       "datetime": "2026-12-12T06:54:51.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "macro"
+        "macro",
+        "credit",
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 99,
       "hasText": true,
-      "summary": ">>PIMCO 이코노미스트 “향후 채권금리 하락 가능성” (대만경제일보) •PIMCO 이코노미스트 티파니 와일딩은 투자자들이 현재의 높은 물가와 Fed의 매파적 기조를 미래에도 그대로 적용하는 것을 경계해야...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>PIMCO 이코노미스트 “향후 채권금리 하락 가능성” (대만경제일보) •PIMCO 이코노미스트 티파니 와일딩은 투자자들이 현재의 높은 물가와 Fed의 매파적 기조를 미래에도 그대로 적용하는 것을 경계해야..."
     },
     {
       "id": "HANAchina/73885",
@@ -8737,16 +8778,19 @@
       "datetime": "2026-12-12T06:51:49.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "earnings"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM"
-      ]
+      ],
+      "summary": ">>대만 증시 5대 이슈 : 엔비디아 10-Q에서 대만 업체의 규정 위반 가능성 지목… 장중머우 “TSMC는 대만의 실리콘 방패가 아니다” (대만경제일보) 1. 엔비디아, 대만 업체의 수출 규정 위반 가능성..."
     },
     {
       "id": "HANAchina/73884",
@@ -8755,14 +8799,15 @@
       "datetime": "2026-12-12T06:43:01.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "japan"
+        "japan",
+        "macro",
+        "earnings"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>일본 슈퍼마켓은 거의 수익을 내지 못하지만 글로벌 사모펀드의 투자 유치 (대만경제일보) •일본 슈퍼마켓의 평균 영업이익률은 약 1%에 불과하지만, 글로벌 사모펀드들이 매장 리모델링, 가격 전략 개선,...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>일본 슈퍼마켓은 거의 수익을 내지 못하지만 글로벌 사모펀드의 투자 유치 (대만경제일보) •일본 슈퍼마켓의 평균 영업이익률은 약 1%에 불과하지만, 글로벌 사모펀드들이 매장 리모델링, 가격 전략 개선,..."
     },
     {
       "id": "HANAchina/73883",
@@ -8771,15 +8816,18 @@
       "datetime": "2026-12-12T06:39:56.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "semi"
+        "semi",
+        "macro",
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 100,
       "hasText": true,
-      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA, 칩 판매 대신 임대 방식으로 전환…수혜자는 결국 NVIDIA 자신인가? (대만경제일보) •NVIDIA가 중국으로의 칩 우회 수출을 방지하기 위해 해외 지역 클라우드 사업자에 대해 ‘판매하지..."
     },
     {
       "id": "insidertracking/71577",
@@ -8788,12 +8836,12 @@
       "datetime": "2026-12-12T06:27:05.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "젤렌스키, 트럼프 대통령과 통화…미국의 지속적인 지원 촉구 볼로디미르 젤렌스키 우크라이나 대통령은 11일 저녁 트럼프 대통령과 중요한 통화를 진행했다고 밝힘. 우크라이나는 트럼프 대통령이 제안한 ‘연말연시..."
+      "summary": "젤렌스키, 트럼프 대통령과 통화…미국의 지속적인 지원 촉구 볼로디미르 젤렌스키 우크라이나 대통령은 11일 저녁 트럼프 대통령과 중요한 통화를 진행했다고 밝힘. 우크라이나는 트럼프 대통령이 제안한 ‘연말연시...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73882",
@@ -8806,10 +8854,10 @@
       ],
       "score": 51,
       "hasText": true,
-      "summary": ">>‘23×5’ 거래 첫 주, 미국 증시의 특징은? •미국 증시의 ‘23×5’ 거래는 첫 주 동안 안정적으로 운영됐으며, 야간 시간대 일평균 거래대금은 82억 달러로 증가함. 다만 거래 활발도는 NVIDIA와...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>‘23×5’ 거래 첫 주, 미국 증시의 특징은? •미국 증시의 ‘23×5’ 거래는 첫 주 동안 안정적으로 운영됐으며, 야간 시간대 일평균 거래대금은 82억 달러로 증가함. 다만 거래 활발도는 NVIDIA와..."
     },
     {
       "id": "HANAchina/73881",
@@ -8818,12 +8866,15 @@
       "datetime": "2026-12-12T05:02:57.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "market-note"
+        "semi",
+        "kr-market",
+        "flows",
+        "japan"
       ],
       "score": 65,
       "hasText": true,
-      "summary": ">>EU 공급망 디리스킹 강화, 어떤 제품이 가장 먼저 영향을 받을까 •EU가 공급망 디리스킹 정책인 ‘DiversifyEU’를 추진하면서 중국산 제품에 대한 공급망 의존도 축소에 나섬. EU가 외부...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>EU 공급망 디리스킹 강화, 어떤 제품이 가장 먼저 영향을 받을까 •EU가 공급망 디리스킹 정책인 ‘DiversifyEU’를 추진하면서 중국산 제품에 대한 공급망 의존도 축소에 나섬. EU가 외부..."
     },
     {
       "id": "insidertracking/71566",
@@ -10833,6 +10884,45 @@
       "surprise": -0.1,
       "date": "2026-12-04",
       "post": "insidertracking/70961"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AAPL|product|TSM|2026-12-13",
+      "ticker": "AAPL",
+      "event": "product",
+      "counterparty": "TSM",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-13",
+      "at": "2026-12-13T00:16:58.000Z",
+      "post": "HANAchina/73922"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AAPL|product|ai-model|2026-12-13",
+      "ticker": "AAPL",
+      "event": "product",
+      "counterparty": null,
+      "topic": "ai-model",
+      "unconfirmed": false,
+      "date": "2026-12-13",
+      "at": "2026-12-13T00:16:58.000Z",
+      "post": "HANAchina/73922"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AAPL|product|-|2026-12-13",
+      "ticker": "AAPL",
+      "event": "product",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-13",
+      "at": "2026-12-13T00:16:58.000Z",
+      "post": "HANAchina/73922"
     },
     {
       "kind": "event",
@@ -13426,54 +13516,6 @@
       "post": "bornlupin/21454",
       "posts": [
         "bornlupin/21454"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|deal|China|2026-12-07",
-      "ticker": "NVDA",
-      "event": "deal",
-      "counterparty": "China",
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-07",
-      "at": "2026-12-06T22:24:51.000Z",
-      "post": "HANAchina/73462",
-      "posts": [
-        "HANAchina/73462"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|deal|AAPL|2026-12-07",
-      "ticker": "NVDA",
-      "event": "deal",
-      "counterparty": "AAPL",
-      "topic": "inference",
-      "unconfirmed": true,
-      "date": "2026-12-07",
-      "at": "2026-12-06T22:42:29.000Z",
-      "post": "HANAchina/73464",
-      "posts": [
-        "HANAchina/73464"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|TSM|regulatory|-|2026-12-07",
-      "ticker": "TSM",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-07",
-      "at": "2026-12-06T23:18:42.000Z",
-      "post": "bornlupin/21456",
-      "posts": [
-        "bornlupin/21456"
       ]
     }
   ]
