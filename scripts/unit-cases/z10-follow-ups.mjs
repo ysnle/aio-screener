@@ -39,7 +39,8 @@ export default async function run({ root, load, fail }) {
     const { placeLegacyCash } = await load('src/ui/panels/portfolio-cash-entry.js');
     const placed = memoryStorage({ aio_portfolio_cash: '1500000' });
     const cash = await load('src/data/portfolio-cash.js');
-    const ordinary = cash.writeCashBalances(placed, [{ currency: 'USD', amount: 42 }]);
+    const { writeCashBalances } = await load('src/data/portfolio-cash-write.js');
+    const ordinary = writeCashBalances(placed, [{ currency: 'USD', amount: 42 }]);
     ok(!ordinary.ok && cash.readCashBalances(placed).held?.amount === 1500000, 'ordinary cash saves cannot replace an undeclared balance before placement');
     const ack = placeLegacyCash({}, 'KRW', placed);
     ok(ack.ok && placed.getItem('aio_portfolio_cash') === null && placed.getItem('aio_portfolio_cash_balances') === '[{"currency":"KRW","amount":1500000}]',

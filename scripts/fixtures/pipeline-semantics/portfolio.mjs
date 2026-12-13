@@ -284,7 +284,8 @@ export const cases = [
     assert.equal(broken.getItem(LEGACY_STAR_KEY), '{not json');
   } },
   { id: 'P27-CASH-01', name: '현금 쓰기가 다시 읽히지 않으면 이전 저장값을 되돌린다', run: async ({ load }) => {
-    const { writeCashBalances, PORTFOLIO_CASH_KEY } = await load('src/data/portfolio-cash.js');
+    const { writeCashBalances } = await load('src/data/portfolio-cash-write.js');
+    const { PORTFOLIO_CASH_KEY } = await load('src/data/portfolio-cash.js');
     const map = new Map([[PORTFOLIO_CASH_KEY, '[{"currency":"USD","amount":5}]']]);
     let writes = 0;
     const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { writes += 1; map.set(k, writes === 1 ? 'garbled' : v); }, removeItem: (k) => map.delete(k) };

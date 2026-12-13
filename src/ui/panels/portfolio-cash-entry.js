@@ -4,11 +4,11 @@
 //               lands while this module loads cannot refill the box;
 //   'refused' — the typed text and its note stay until that box is saved again;
 //   absent    — the render paints the stored amount (a focused box is typing not yet saved and is left alone too).
-// The handler lives in the shell because the boxes take input before the lazy portfolio page loads, and it writes the
-// checked amount through the shell's cash bridge (src/data/portfolio-cash.js). This module is lazy: the page imports
-// it, the handler loads it on first save.
+// The shell captures input even before the portfolio page loads. The first save or
+// the page loads this editor, which validates and writes through portfolio-cash-write.js.
 import { checkNumericField, NUMERIC_LIMITS } from '../components/input-check.js';
-import { placeLegacyCashBalance } from '../../data/portfolio-cash-legacy.js';
+import { placeLegacyCashBalance, writeCashBalances } from '../../data/portfolio-cash-write.js';
+import { readCashBalances, setCashBalance } from '../../data/portfolio-cash.js';
 
 const LABELS = Object.freeze({ KRW: '원화 현금', USD: '달러 현금' });
 
@@ -31,13 +31,22 @@ export function checkCashEntry(input, typed) {
   return read;
 }
 
-// The reader's choice of unit for the held legacy cash (placeLegacyCashBalance), then the save notice and the repaint.
-// `storage` is the shell's (src/app/compatibility-globals.js): this layer does not open storage itself.
-export function placeLegacyCash(root, currency, storage) {
-  const ack = placeLegacyCashBalance(storage, currency);
-  if (ack.reason === 'nothing-held') return ack;
-  if (!ack.ok) root.showToast?.('현금을 저장하지 못했습니다 — 예전 금액이 그대로 남아 있습니다.');
+function finishSave(root, ack) {
+  if (!ack.ok) root.showToast?.('현금을 저장하지 못했습니다 — 이전 금액이 그대로 남아 있습니다.');
   try { root.document?.dispatchEvent(new CustomEvent('aio:portfolioChanged')); } catch (_) {}
   try { root.renderPortfolio?.(); } catch (_) {}
   return ack;
+}
+
+// Read the other balance at save time, after the editor has loaded.
+export function saveCashEntry(root, input, typed, currency, storage) {
+  const read = checkCashEntry(input, typed);
+  if (!read.ok) return;
+  const next = setCashBalance(readCashBalances(storage).balances, currency, read.empty ? '' : String(read.value));
+  return finishSave(root, writeCashBalances(storage, next));
+}
+
+export function placeLegacyCash(root, currency, storage) {
+  const ack = placeLegacyCashBalance(storage, currency);
+  return ack.reason === 'nothing-held' ? ack : finishSave(root, ack);
 }

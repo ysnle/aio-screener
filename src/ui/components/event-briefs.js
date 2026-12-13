@@ -195,9 +195,10 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
   const companyLink = folded && brief.kind === 'earnings' && brief.symbol;
   const read = !companyLink && brief.kind === 'earnings' ? readFor(doc, brief) : null;
   if (companyLink) {
-    const link = el(doc, 'a', `${brief.symbol} 실적 해설과 재무 공시 →`, 'event-brief-row__name');
-    link.href = `#fundamental?sym=${encodeURIComponent(brief.symbol)}`;
-    box.append(link);
+    const button = el(doc, 'button', `${brief.symbol} 실적 해설과 재무 공시 →`, 'event-brief-row__name');
+    button.type = 'button';
+    button.addEventListener('click', () => { root.location.hash = `#fundamental?sym=${encodeURIComponent(brief.symbol)}`; });
+    box.append(button);
   } else if (read) box.append(reactionNode(doc, read));
   else if (reasons.length) box.append(el(doc, 'p', `이유: ${reasons[0].text}`, 'event-brief__reason'));
   const fold = folded || open;

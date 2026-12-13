@@ -6799,7 +6799,8 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
 // the legacy copy is dropped only after the new key reads back, totals convert with the app's published USD/KRW close
 // (or a declared rate) with its date, and with no rate the total is held — never estimated. Backups old and new round-trip.
 {
-  const { readCashBalances, writeCashBalances, setCashBalance, legacyCashCurrency, PORTFOLIO_CASH_KEY, LEGACY_CASH_KEY } = await load('src/data/portfolio-cash.js');
+  const { writeCashBalances } = await load('src/data/portfolio-cash-write.js');
+  const { readCashBalances, setCashBalance, legacyCashCurrency, PORTFOLIO_CASH_KEY, LEGACY_CASH_KEY } = await load('src/data/portfolio-cash.js');
   const { appUsdKrwClose, convertCashBalances } = await load('src/domain/portfolio/cash.js');
   const { derivePortfolioSurface } = await load('src/domain/portfolio/surface.js');
   const { buildPortfolioBackup, parsePortfolioBackup, describeBackupCounts } = await load('src/data/portfolio-backup.js');
@@ -6807,7 +6808,7 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
     const values = new Map(Object.entries(initial));
     return { writes: 0, getItem: (k) => (values.has(k) ? values.get(k) : null), setItem(k, v) { this.writes++; if (failWrite) throw new Error('quota'); values.set(k, mangle ? `${v} ` : String(v)); }, removeItem(k) { this.writes++; values.delete(k); }, dump: () => Object.fromEntries(values) };
   };
-  // Migration: the legacy value keeps its declared currency (then the base, then USD); reading never writes and is stable.
+  // Migration uses the declared currency or base. With neither, the amount stays held.
   const legacy = memory({ [LEGACY_CASH_KEY]: '5000', aio_portfolio_cash_currency: 'KRW' });
   const first = readCashBalances(legacy);
   const second = readCashBalances(legacy);
@@ -6819,9 +6820,10 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const ack = writeCashBalances(legacy, next);
   const after = legacy.dump();
   if (!ack.ok || after[PORTFOLIO_CASH_KEY] !== '[{"currency":"KRW","amount":5000},{"currency":"USD","amount":1200}]' || LEGACY_CASH_KEY in after || readCashBalances(legacy).source !== 'balances') fail(`v57.81 the new model must save both balances and only then drop the legacy copy: ${JSON.stringify(after)}`);
-  for (const [label, store] of [['write failure', memory({ [LEGACY_CASH_KEY]: '5000' }, { failWrite: true })], ['readback mismatch', memory({ [LEGACY_CASH_KEY]: '5000' }, { mangle: true })]]) {
+  const declared = { [LEGACY_CASH_KEY]: '5000', aio_portfolio_cash_currency: 'KRW' };
+  for (const [label, store] of [['write-failed', memory(declared, { failWrite: true })], ['readback-mismatch', memory(declared, { mangle: true })]]) {
     const failed = writeCashBalances(store, next);
-    if (failed.ok || store.getItem(LEGACY_CASH_KEY) !== '5000') fail(`v57.81 a ${label} must keep the legacy cash copy: ${JSON.stringify(store.dump())}`);
+    if (failed.ok || failed.reason !== label || store.getItem(LEGACY_CASH_KEY) !== '5000') fail(`v57.81 a ${label} must keep the legacy cash copy: ${JSON.stringify(store.dump())}`);
   }
   if (JSON.stringify(setCashBalance(next, 'KRW', '')) !== '[{"currency":"USD","amount":1200}]') fail('v57.81 a blank box removes only its own currency');
   // Totals with and without FX.

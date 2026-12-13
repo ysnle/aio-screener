@@ -44,7 +44,7 @@ import { groupNewsStories, isNewsRevision, newsArticleKey, resolveNewsIssuers } 
 import { PORTFOLIO_ASSUMPTION_KEYS, EXPOSURE_PATHS, REBALANCE_POLICIES, normalizeCurrencyCode, normalizeAnnualRate, normalizeExposurePath, normalizeRebalancePolicy, readPortfolioAssumptions } from '../data/portfolio-assumptions.js';
 import { FX_LEG_MAX_AGE_MS, appendFxLeg, fxLegsState, normalizeFxLegs, removeFxLeg, withListingTickers } from '../domain/portfolio/fx.js';
 import { createDeclarationsStore } from '../data/portfolio-declarations-store.js';import { readWatchlists, readWatchlistSymbols, toggleWatchlistSymbol, writeWatchlists, readActiveWatchlistId, writeActiveWatchlistId, ensureTargetList } from '../data/watchlist-store.js';
-import { CASH_INPUT_CURRENCIES, PORTFOLIO_CASH_KEY, LEGACY_CASH_KEY, readCashBalances, setCashBalance, writeCashBalances } from '../data/portfolio-cash.js';
+import { readCashBalances } from '../data/portfolio-cash.js';
 import { appUsdKrwClose } from '../domain/portfolio/cash.js';
 import { normalizeTickerInput, tickerDisplayName, usListingSymbol } from '../domain/instruments/ticker-symbol.js';
 import { describeQuoteCurrentness } from '../domain/market/session/quote-currentness.js';
@@ -259,14 +259,9 @@ export function installCompatibilityGlobals(root = globalThis) {
   // The portfolio entry box shares this owner — it had its own narrower hand list and rejected universe symbols (SPCX).
   window._aioResolveHoldingInput = (raw) => resolveHoldingInput(raw, { entries: window.AIO_TICKER_NAME_REGISTRY?.entries, krStockDb: window.KR_STOCK_DB,
     universe: typeof window._aioGetCanonicalScreenerRows === 'function' ? window._aioGetCanonicalScreenerRows() || [] : [], krToYahoo: window.krTickerToYahoo });
-  // Cash is one balance per currency (원화 현금 · 달러 현금). Storage shape and the legacy single-value migration are
-  // owned by src/data/portfolio-cash.js; the shell reads, writes and re-renders through this one bridge.
+  // The shell reads balances for totals and backup. Writes belong to the cash editor.
   window._pfPortfolioCash = {
-    key: PORTFOLIO_CASH_KEY,
-    legacyKey: LEGACY_CASH_KEY,
-    currencies: CASH_INPUT_CURRENCIES,
     read: () => readCashBalances(window.localStorage),
-    write: (balances) => writeCashBalances(window.localStorage, balances),
     appFx: () => appUsdKrwClose(window._aioHistory || [])
   };
   // The screener star and 포트폴리오 관심 종목 share one store.
@@ -307,14 +302,9 @@ export function installCompatibilityGlobals(root = globalThis) {
     if (!currency) return Promise.resolve();
     const typed = { value: el.value, badInput: !!el.validity?.badInput };
     el.dataset.cashEntry = 'saving';
-    return import('../ui/panels/portfolio-cash-entry.js').then(({ checkCashEntry }) => {
-      const read = checkCashEntry(el, typed);
-      if (!read.ok) return;
-      const ack = writeCashBalances(window.localStorage, setCashBalance(readCashBalances(window.localStorage).balances, currency, read.empty ? '' : String(read.value)));
-      if (!ack.ok) window.showToast?.('현금을 저장하지 못했습니다 — 이전 금액이 그대로 남아 있습니다.');
-      try { document.dispatchEvent(new CustomEvent('aio:portfolioChanged')); } catch (_) {}
-      try { window.renderPortfolio?.(); } catch (_) {}
-    }, () => { delete el.dataset.cashEntry; });
+    return import('../ui/panels/portfolio-cash-entry.js').then(
+      ({ saveCashEntry }) => saveCashEntry(window, el, typed, currency, window.localStorage),
+      () => { delete el.dataset.cashEntry; });
   };
   // An old single cash value with no declared currency is placed in the unit the reader names (lazy, like the save).
   const placeLegacyCash = (currency) => import('../ui/panels/portfolio-cash-entry.js').then(({ placeLegacyCash: place }) => place(window, currency, window.localStorage)).catch(() => null);

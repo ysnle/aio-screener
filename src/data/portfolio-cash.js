@@ -8,8 +8,8 @@
  * kept, so the list extends without a new key.
  *
  * Migration is a pure read: when the new key is absent, a valid legacy single value is
- * read as one balance in its declared currency (or the base currency, or USD — the unit
- * the screen already printed it in). Nothing is written until the user saves the new
+ * read in the declared cash or base currency, or held if neither is known.
+ * Nothing is written until the user saves the new
  * model, and the legacy value is removed only after that write reads back equal, so the
  * old value survives any failed or partial save. Reading twice gives the same result.
  *
@@ -99,29 +99,4 @@ export function setCashBalance(balances, currency, value) {
   const amount = cleanAmount(value);
   const rest = normalizeCashBalances(balances).filter((row) => row.currency !== code);
   return normalizeCashBalances(amount == null ? rest : [...rest, { currency: code, amount }]);
-}
-
-/**
- * Write the new model, read it back, and only then drop the legacy value. A failed write
- * leaves the legacy value (and any earlier new-model value) untouched.
- */
-export function writeCashBalances(storage, balances, { placingLegacy = false } = {}) {
-  if (!placingLegacy && readCashBalances(storage).held) return { ok: false, reason: 'cash-currency-undeclared' };
-  const list = normalizeCashBalances(balances);
-  const text = JSON.stringify(list.map((row) => ({ currency: row.currency, amount: row.amount })));
-  // v59.45 (PASS27): a write that does not read back restores the value that was there, so the comment above holds
-  // for a readback failure too, not only for a refused write.
-  let before = null;
-  try { before = storage.getItem(PORTFOLIO_CASH_KEY); } catch (_) { before = null; }
-  try {
-    storage.setItem(PORTFOLIO_CASH_KEY, text);
-    if (storage.getItem(PORTFOLIO_CASH_KEY) !== text) {
-      try { if (before == null) storage.removeItem(PORTFOLIO_CASH_KEY); else storage.setItem(PORTFOLIO_CASH_KEY, before); } catch (_) {}
-      return { ok: false, reason: 'readback-mismatch', balances: list };
-    }
-  } catch (_) {
-    return { ok: false, reason: 'write-failed', balances: list };
-  }
-  try { storage.removeItem(LEGACY_CASH_KEY); } catch (_) {}
-  return { ok: true, balances: list };
 }

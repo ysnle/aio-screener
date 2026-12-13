@@ -160,7 +160,7 @@ async function seedPortfolio(root, rows) {
   ].filter(Boolean);
   const positions = picks.map((row) => ({ ticker: row.sym, qty: row.market === 'KR' ? 20 : 10, cost: Math.round(close(row) * 0.9 * 100) / 100, currency: row.currency || (row.market === 'KR' ? 'KRW' : 'USD'), costCurrency: row.currency || (row.market === 'KR' ? 'KRW' : 'USD') }));
   try { await root.savePortfolioData(positions, { replace: true }); } catch (error) { return { seeded: false, reason: String(error?.message || error) }; }
-  const { writeCashBalances } = await imp('src/data/portfolio-cash.js');
+  const { writeCashBalances } = await imp('src/data/portfolio-cash-write.js');
   try { writeCashBalances(root.localStorage, { USD: 5000, KRW: 3000000 }); } catch (_) { /* cash is optional */ }
   try { root.dispatchEvent(new CustomEvent('aio:portfolioChanged')); root.document?.dispatchEvent?.(new CustomEvent('aio:portfolioChanged')); } catch (_) { /* the page reads storage on mount */ }
   return { seeded: true, tickers: positions.map((p) => p.ticker), held: (root.getPortfolioData?.() || []).length };
