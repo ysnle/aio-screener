@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-13T07:32:13.944Z",
+  "generatedAt": "2026-12-13T09:24:40.878Z",
   "dataRevision": "market-snapshot:2026-12-13T05:34:46.877Z:74ebf19b",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
@@ -188,9 +188,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-13T05:34:46.877Z",
-        "ageHours": 1.96,
+        "ageHours": 3.83,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-13T07:32:13.944Z",
+        "evaluatedAt": "2026-12-13T09:24:40.878Z",
         "reason": null
       },
       "readiness": {
@@ -217,7 +217,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-13T07:32:13.944Z"
+        "evidenceEvaluatedAt": "2026-12-13T09:24:40.878Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -284,7 +284,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-13T07:32:13.944Z"
+        "evidenceEvaluatedAt": "2026-12-13T09:24:40.878Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -327,8 +327,8 @@
     "categoryCount": 22,
     "overall": "PARTIAL",
     "counts": {
-      "PARTIAL": 12,
-      "MATCH": 6,
+      "PARTIAL": 13,
+      "MATCH": 5,
       "BLOCKED": 4
     },
     "closure": {
@@ -349,6 +349,7 @@
         "news",
         "commodities-fx",
         "global-indices",
+        "crypto",
         "kr-macro-vkospi-supply"
       ],
       "partialCategories": [
@@ -363,7 +364,8 @@
         "macro-calendar",
         "news",
         "commodities-fx",
-        "global-indices"
+        "global-indices",
+        "crypto"
       ],
       "operatorRequiredCategories": [
         "put-call",
