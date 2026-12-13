@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-13T05:03:58.028Z",
+ "generatedAt": "2026-12-13T05:23:33.913Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,7 +8,7 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3855,
  "stored": 3479,
- "attempted": 13,
+ "attempted": 0,
  "updated": 0,
  "failures": [
   {
@@ -4775,18 +4775,18 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:49069080865",
-  "attemptedAt": "2026-12-13T05:03:31.880Z",
+  "runId": "gha:49070819245",
+  "attemptedAt": "2026-12-13T05:23:20.257Z",
   "sourceRevision": "sec-company-tickers:d32a0bdcf3627b78ad54445932ff5a2c8b680877a2414e3cf34dae57a2f357f1",
   "inputWatermarks": {
-   "universe": "2026-12-13T05:03:29.876Z",
-   "screener": "2026-12-13T05:02:45.691Z",
-   "previousArtifact": "2026-12-11T22:33:52.259Z"
+   "universe": "2026-12-13T05:23:18.652Z",
+   "screener": "2026-12-13T05:22:35.916Z",
+   "previousArtifact": "2026-12-13T05:03:58.028Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3855,
-   "attempted": 13,
+   "attempted": 0,
    "updated": 0,
    "retained": 3479,
    "pendingEligible": 376
@@ -4794,8 +4794,8 @@
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 382,
@@ -4805,8 +4805,8 @@
   },
   "lastSuccessfulObservation": "2026-12-08T22:33:58.358Z",
   "publication": {
-   "status": "NO_REFRESH_RETAINED",
-   "reason": "every attempted target failed; previously stored rows stay published",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -331335,10 +331335,10 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3810,
+  "classified": 3811,
   "eligible": 3855,
-  "passAttempted": 90,
-  "passUpdated": 49,
+  "passAttempted": 45,
+  "passUpdated": 1,
   "passFailed": 0
  },
  "issuerSic": {
@@ -339597,6 +339597,12 @@
    "description": "National Commercial Banks",
    "cik": "0000763907",
    "observedAt": "2026-11-30T22:34:21.055Z"
+  },
+  "FUND": {
+   "sic": "0000",
+   "description": null,
+   "cik": "0000825202",
+   "observedAt": "2026-12-13T05:23:20.257Z"
   },
   "FUSB": {
    "sic": "6022",
