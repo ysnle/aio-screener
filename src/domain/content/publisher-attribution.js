@@ -21,3 +21,22 @@ export function stripPublisherAttribution(text) {
     .replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.,。，])/g, '$1');
   return { text: after, named: after !== before };
 }
+
+/**
+ * The publisher taken out of a reading the way the face takes it out everywhere (publisher-attribution.js), including a
+ * name that shares a bracket with a date or a noun ("(12/12 Reuters 보도)" → "(12/12 보도)"), which that repair leaves
+ * whole. Dates stay on the face; publishers sit in the folded source list. { text, named }.
+ */
+export function stripReadingPublishers(text) {
+  const first = stripPublisherAttribution(String(text ?? ''));
+  let named = first.named;
+  const out = first.text.replace(/[(（]([^()（）]{1,80})[)）]/g, (whole, inner) => {
+    const words = inner.split(/(\s+|[,，])/);
+    const kept = words.filter((word) => !word.trim() || /^[,，]$/.test(word) || !stripPublisherAttribution(`(${word})`).named);
+    if (kept.length === words.length) return whole;
+    named = true;
+    const body = kept.join('').replace(/\s{2,}/g, ' ').replace(/^\s*[,，]?\s*|\s*[,，]?\s*$/g, '').replace(/\s+([,，])/g, '$1');
+    return body ? `(${body})` : '';
+  }).replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.,。，])/g, '$1');
+  return { text: out, named };
+}

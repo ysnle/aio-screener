@@ -525,7 +525,7 @@ export function liftReportedAssetMoves(items, moves) {
       const signature = newsHeadlineSignature(cleanNewsTitle(it.title, it.source, it._sourceRaw));
       return signature.assets.has(move.cls) && signature.way === move.way;
     });
-    const publishers = new Set(reports.map((it) => String(it.source || it.feedSource || '').trim().toLowerCase()).filter(Boolean));
+    const publishers = new Set(reports.map((it) => newsOutletKey(it.source || it.feedSource)).filter(Boolean));
     if (publishers.size < ASSET_MOVE_MIN_SOURCES) continue;
     // A wrap that names the move already holds MARKET_SCOPE_POINTS for it: the move is counted once.
     for (const it of reports) {
@@ -537,8 +537,23 @@ export function liftReportedAssetMoves(items, moves) {
   return list;
 }
 
-function serverNewsSourceTierLabel(tier) {
-  return ({ 1: 'official-or-wire', 2: 'reputable-secondary', 3: 'aggregator-or-trade', 4: 'low-quality' })[Number(tier)] || 'unknown';
+// Tier 1 holds the wires and the major papers alike (Reuters, AP, Bloomberg beside CNBC, WSJ, FT): the label told every
+// tier-1 row 'official-or-wire'. A wire or an official body is named so; the other tier-1 outlets are 'major-press'.
+const WIRE_OR_OFFICIAL_RE = /^(?:reuters|ap|ap news|associated press|afp|bloomberg|dow jones|dow jones newswires|business wire|pr newswire|globenewswire|federal reserve|sec|u\.s\. treasury|bls|bea|연합뉴스|yonhap)$/;
+function serverNewsSourceTierLabel(tier, source = '') {
+  if (Number(tier) === 1) return WIRE_OR_OFFICIAL_RE.test(newsOutletKey(source) || '') ? 'official-or-wire' : 'major-press';
+  return ({ 2: 'reputable-secondary', 3: 'aggregator-or-trade', 4: 'low-quality' })[Number(tier)] || 'unknown';
+}
+// One outlet, one key: "Bloomberg.com" and "Bloomberg", "www.reuters.com" and "Reuters", "The Wall Street Journal" and
+// "WSJ" were separate keys, so one outlet's two feeds counted as two independent reports.
+const OUTLET_ALIASES = Object.freeze({ 'wall street journal': 'wsj', 'the wall street journal': 'wsj', 'wsj.com': 'wsj', 'financial times': 'ft', 'ft.com': 'ft',
+  'associated press': 'ap news', ap: 'ap news', 'cnbc.com': 'cnbc', 'bloomberg news': 'bloomberg', 'reuters.com': 'reuters' });
+export function newsOutletKey(source) {
+  let key = String(source || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\s+/g, ' ');
+  if (!key) return null;
+  if (OUTLET_ALIASES[key]) return OUTLET_ALIASES[key];
+  key = key.replace(/\.(?:com|net|org|co|io|news|co\.uk|co\.kr|com\.au|kr|jp)$/, '').replace(/^the /, '');
+  return OUTLET_ALIASES[key] || key || null;
 }
 function _decodeNewsEntities(s) {
   return String(s || '')
@@ -972,11 +987,11 @@ export function selectNewsBundle(items, krItems) {
       ...(it.verification ? { verification: it.verification } : {}),
       ...(it.correctionOf ? { correctionOf: it.correctionOf } : {}), ...(it.retractionOf ? { retractionOf: it.retractionOf } : {}),
       ...(it.revisionType ? { revisionType: it.revisionType } : isNewsRevisionRow(it) ? { revisionType: /retract/i.test(it.title) || /철회/.test(it.title) ? 'retraction' : 'correction' } : {}),
-      sourceTierLabel: serverNewsSourceTierLabel(it.tier),
+      sourceTierLabel: serverNewsSourceTierLabel(it.tier, it.source || it.feedSource),
       contentDepth: 'headline-only',
       eventTime: isFinite(it.ts) && it.ts > 0 ? new Date(it.ts).toISOString() : null,
       eventTimeKind: 'published',
-      independenceKey: String(it.source || it.feedSource || '').trim().toLowerCase() || null,
+      independenceKey: newsOutletKey(it.source || it.feedSource),
       newsCyclePolicy: it.newsCyclePolicy,
       newsCycleStart: it.newsCycleStart,
       newsCycleEnd: it.newsCycleEnd,
@@ -1291,6 +1306,9 @@ export function selectTickerNewsMemo(items, { sym, name, nowMs = Date.now(), max
   return {
     memo: picked.map((it) => `[${_kstMonthDay(it.ts)}] ${it.title}`).join(' · '),
     sources: picked.map((it) => it.source || null),
+    // Each title's own publication minute (UTC): the memo's [MM-DD] is a KST day, too coarse to tell a report before a
+    // session's close from one after it, and the row's newsTs is the newest item's time, not every title's.
+    at: picked.map((it) => `${new Date(it.ts).toISOString().slice(0, 16)}Z`),
     items: picked
   };
 }

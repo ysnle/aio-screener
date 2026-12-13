@@ -118,19 +118,46 @@ export function factWhen(fact) {
   return `${month}/${day}(${WEEKDAYS[new Date(`${fact.date}T12:00:00Z`).getUTCDay()]})`;
 }
 
-// A US-dated item is past once its US day has ended (about 14:00 the next day in Korea).
-const factPastMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
-const RANKED_NEXT = Object.freeze(['lead', 'major']);
+// The end of a US day: the latest moment an item without a known clock can still be ahead.
+const usDayEndMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
 /**
- * The one "다음 확인" item (A-07: 오늘 said 12/16 소매판매, 뉴스 12/15 오라클 and the head another ranked item, each from
- * its own filter): the ledger's upcoming items after the session `asOf`, not yet past at `nowMs`, in date order — the
- * first ranked lead/major one, else the first release or decision, else the first item. '다음은' (the earliest item) is a
- * different label and stays the schedule list's own. null without an upcoming item.
+ * When a dated ledger item ({ event, date, hour }) stops being ahead: a timed release at its standing clock, an earnings
+ * report at the session it lands in (before the open → the 09:30 ET open, after the close → the filter clock), anything
+ * else at the end of its US day. A 12/11 08:30 ET CPI stayed "next" until 14:00 KST the next day on the day-end rule.
+ */
+function factClockMs(fact) {
+  const at = releaseAtMs(fact.event === 'us-fed-rate' ? 'us-fomc' : fact.event, fact.date);
+  if (Number.isFinite(at)) return at;
+  if (fact.event === 'earnings' && fact.hour === 'bmo') return etWallClockToMs(fact.date, [9, 30]);
+  if (fact.event === 'earnings' && fact.hour === 'amc') return earningsFilterMs({ date: fact.date, hour: 'amc' });
+  return null;
+}
+export function factReleaseMs(fact) {
+  if (!isIsoDay(String(fact?.date || ''))) return NaN;
+  return factClockMs(fact) ?? usDayEndMs(fact.date);
+}
+// Background rows (rank 'context': small index members) are listed, never the one item a head points to.
+const NEXT_RANKS = Object.freeze(['lead', 'major', 'minor']);
+const rankOrder = (fact) => { const at = NEXT_RANKS.indexOf(fact?.rank); return at < 0 ? NEXT_RANKS.length : at; };
+/**
+ * The one "다음 확인" item of every head link and schedule block (오늘's head, 브리핑's head link, 뉴스, the schedule's
+ * first line): the earliest of the ledger's upcoming items after the session `asOf` whose release is still ahead at
+ * `nowMs`. Two on one US day go in release order when both have a clock; when one has none (a hearing of no announced
+ * hour), the higher rank first. Ranked items (lead/major/minor) first; background rows only when nothing ranked is ahead.
+ * 12/11: the head said 12/16 소매판매 (a ranked-first pick) while the block below said 12/14 오라클. null without an item.
  */
 export function nextCheckFact(day, asOf, nowMs = Date.now()) {
-  const ahead = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && fact.label && isIsoDay(String(fact.date || '')) && fact.date > (asOf || '') && !(factPastMs(fact.date) < nowMs))
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(b.materiality || 0) - Number(a.materiality || 0));
-  return ahead.find((fact) => RANKED_NEXT.includes(fact.rank)) || ahead.find((fact) => fact.event !== 'earnings') || ahead[0] || null;
+  const ahead = (Array.isArray(day?.facts) ? day.facts : [])
+    .filter((fact) => fact?.kind === 'upcoming' && fact.label && isIsoDay(String(fact.date || '')) && fact.date > (asOf || '') && !(factReleaseMs(fact) <= nowMs))
+    .sort(nextOrder);
+  return ahead.find((fact) => NEXT_RANKS.includes(fact.rank)) || ahead[0] || null;
+}
+/** The order nextCheckFact reads upcoming items in (exported for the fork pick, which reads the same list). */
+export function nextOrder(a, b) {
+  if (a.date !== b.date) return a.date.localeCompare(b.date);
+  const ca = factClockMs(a), cb = factClockMs(b);
+  if (ca != null && cb != null && ca !== cb) return ca - cb;
+  return rankOrder(a) - rankOrder(b) || Number(b.materiality || 0) - Number(a.materiality || 0) || (ca ?? Infinity) - (cb ?? Infinity);
 }
 
 /** The schedule block's title from the clock: '오늘 밤과 다음 일정' only when an item falls later today (KST), else '다음 일정'. */

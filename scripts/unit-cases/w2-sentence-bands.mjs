@@ -76,7 +76,7 @@ export default async function run({ root, load, fail }) {
   const { fundFlowRead } = await load('src/domain/market/sentiment/fund-flow-read.js');
   const flow = (label, value) => ({ label, asOf: '2026-12-03', value: { claims: [{ figures: [{ value }] }] } });
   const flows = fundFlowRead([flow('글로벌 주식형 펀드 주간 자금', 592), flow('글로벌 머니마켓펀드 주간 자금', -139)]);
-  ok(flows.endsWith(`${vb.APP_READING}: 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.`), 'v61.02 the fund-flow lean is the app reading', flows);
+  ok(flows.endsWith(`${vb.APP_READING}: 주식형에 들어오고 현금성·채권형에서 빠진, 위험을 더 지는 쪽의 한 주입니다.`), 'v61.02 the fund-flow lean is the app reading', flows);
   const tr = await load('src/domain/themes/theme-read.js');
   const read = tr.themeReadSaid({ subject: 'theme:US:x', ret1m: -4, asOf: '2026-12-10', revisions: { up: 1, down: 6, dir: 'down' } }).text;
   ok(read.endsWith(`. ${vb.APP_READING}: 실적이 꺾이는 하락입니다.`), 'v61.02 a theme month read as earnings is the app reading', read);

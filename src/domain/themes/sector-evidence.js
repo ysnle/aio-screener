@@ -115,17 +115,18 @@ export function evidenceHead(list = []) {
   return evidenceSides(list).map((part) => `${part.word} — ${part.items.map(([word, names]) => `${word} ${names.join('·')}`).join(', ')}`).join(' · ');
 }
 
-function factLine(title, list, session) {
+// The estimates are received on their own date (the consensus file's asOf), not on the price close, so both are named.
+function factLine(title, list, session, revisionsAsOf = null) {
   const group = (words, keyOf) => Object.entries(words).map(([key, word]) => [word, list.filter((row) => keyOf(row) === key).map((row) => row.label)])
     .filter(([, names]) => names.length).map(([word, names]) => `${word} — ${names.join(', ')}`);
   const parts = [...group(PRICE_ESTIMATE_WORDS, (row) => row.cell), ...group({ ahead: `${PRICE_SIDE_WORDS.ahead}(추정 수정 자료 없음)`, behind: `${PRICE_SIDE_WORDS.behind}(추정 수정 자료 없음)` }, (row) => (row.cell ? null : row.priceSide))];
-  return parts.length ? `${title}(규칙으로 정함, 1개월 S&P 500 대비 × 4주 이익 추정 상향·하향 종목${session ? `, ${session} 종가` : ''}): ${parts.join('; ')}` : '';
+  return parts.length ? `${title}(규칙으로 정함, 1개월 S&P 500 대비 × 4주 이익 추정 상향·하향 종목${session ? `, ${session} 종가` : ''}${revisionsAsOf ? `, 추정 ${revisionsAsOf} 기준` : ''}): ${parts.join('; ')}` : '';
 }
 
 /**
  * The table's price × estimates cells as one AI fact line: each state word with its sectors; a sector whose estimates side
  * is unknown is named by its price side alone. '' when no sector moved away from the index.
  */
-export const sectorEvidenceFactLine = (evidence) => factLine('섹터 근거', evidence?.sectors || [], evidence?.session);
+export const sectorEvidenceFactLine = (evidence) => factLine('섹터 근거', evidence?.sectors || [], evidence?.session, evidence?.revisionsAsOf || null);
 /** The theme table's cells as one AI fact line, on buildThemeEvidence's result; '' when no theme moved away from the index. */
-export const themeEvidenceFactLine = (evidence) => factLine('테마 근거', evidence?.themes || [], evidence?.session);
+export const themeEvidenceFactLine = (evidence) => factLine('테마 근거', evidence?.themes || [], evidence?.session, evidence?.revisionsAsOf || null);

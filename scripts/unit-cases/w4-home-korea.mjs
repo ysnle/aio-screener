@@ -51,13 +51,14 @@ export default async function run({ load, fail }) {
   ok(label.startsWith('필라델피아 반도체 지수(SOX), 12/10 종가 8,794.94, 전일 종가 대비 -4.7%') && !/SOXX, 12\/10 종가 128\.74/.test(label), 'v61.02 the semis card label names the SOX close it prints, not SOXX 128.74', label);
   ok(shown === '8,794.94', 'v61.02 the card value is the index close it names', shown);
 
-  // A-07: one "다음 확인" selector — the first ranked item, else the first release, else the first item.
+  // A-07: one "다음 확인" selector — the earliest ranked item still ahead (12/11: the head's 12/16 소매판매 under a block
+  // that said 12/14 오라클).
   const schedule = await load('src/domain/briefing/schedule.js');
   const up = (id, date, rank, event, label) => ({ id, kind: 'upcoming', date, rank, event, label, materiality: 10 });
   const now = Date.parse('2026-12-11T01:00:00Z');
   const minor = { facts: [up('a', '2026-12-14', 'minor', 'earnings', '오라클'), up('b', '2026-12-16', 'minor', 'us-retail', '소매판매')] };
-  ok(schedule.nextCheckFact(minor, '2026-12-10', now)?.id === 'b', 'v61.02 with no ranked item the next release is the 다음 확인 item');
-  ok(schedule.nextCheckFact({ facts: [...minor.facts, up('c', '2026-12-23', 'major', 'us-pce', 'PCE')] }, '2026-12-10', now)?.id === 'c', 'v61.02 a ranked item leads the 다음 확인 selection');
+  ok(schedule.nextCheckFact(minor, '2026-12-10', now)?.id === 'a', 'v61.05 the earliest item is the 다음 확인 item, a report before a later release');
+  ok(schedule.nextCheckFact({ facts: [...minor.facts, up('c', '2026-12-23', 'major', 'us-pce', 'PCE')] }, '2026-12-10', now)?.id === 'a', 'v61.05 a later major item does not jump ahead of the earliest one');
   ok(schedule.nextCheckFact({ facts: [up('d', '2026-12-10', 'major', 'us-cpi', 'CPI')] }, '2026-12-10', now) === null, 'v61.02 an item of the head\'s own session is not next');
 
   // C-18: the day ledger's most material ranked move after the head's session is said under the head.

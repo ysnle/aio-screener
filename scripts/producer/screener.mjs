@@ -538,12 +538,13 @@ export function applyTickerNewsResults(data, { eligible = [], targets = [], resu
     if (!(prior && prior.newsMemoVerified === true && prior.newsMemo && Number.isFinite(observed) && nowMs - observed <= TICKER_NEWS_MAX_AGE_MS)) return false;
     Object.assign(data[sym], { newsMemo: prior.newsMemo, newsTs: prior.newsObservedAt, newsObservedAt: prior.newsObservedAt,
       newsFetchedAt: prior.newsFetchedAt || null, newsMemoVerified: true, newsMemoSources: Array.isArray(prior.newsMemoSources) ? prior.newsMemoSources : [], newsStatus: 'retained' });
+    if (Array.isArray(prior.newsMemoAt)) data[sym].newsMemoAt = prior.newsMemoAt;
     return true;
   };
   for (const sym of Object.keys(data)) {
     const row = data[sym];
     if (!row) continue;
-    for (const key of ['newsMemo', 'newsTs', 'newsObservedAt', 'newsFetchedAt', 'newsMemoVerified', 'newsMemoSources', 'newsStatus']) delete row[key];
+    for (const key of ['newsMemo', 'newsTs', 'newsObservedAt', 'newsFetchedAt', 'newsMemoVerified', 'newsMemoSources', 'newsMemoAt', 'newsStatus']) delete row[key];
     if (!eligibleSet.has(sym)) { row.newsStatus = 'not-covered'; counts.notCovered++; continue; }
     if (!targeted.has(sym)) {
       if (retain(sym)) counts.retained++; else { row.newsStatus = 'rotation-pending'; counts.rotationPending++; }
@@ -565,6 +566,7 @@ export function applyTickerNewsResults(data, { eligible = [], targets = [], resu
     row.newsFetchedAt = lineage.newsFetchedAt;
     row.newsMemoVerified = true;
     row.newsMemoSources = selected.sources;
+    row.newsMemoAt = selected.at;
     row.newsStatus = 'collected';
     counts.collected++;
   }

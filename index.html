@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v61.04 — 올인원 투자 터미널</title>
+  <title>AIO Screener v61.05 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -2919,8 +2919,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </section>
     <section class="br-section br-events" id="briefing-events" aria-labelledby="briefing-events-title" data-pending></section>
     <section class="br-section br-analysis" aria-labelledby="briefing-analysis-title">
-      <h2 class="br-section__title br-section__head" id="briefing-analysis-title">시장 해설과 다음 확인</h2>
-      <div class="br-prose__ai" id="briefing-ai-analysis" data-market-analysis-sink="full" data-analysis-server-only data-analysis-lead="1" data-analysis-fold="시나리오와 다음 확인 일정" hidden></div>
+      <h2 class="br-section__title br-section__head" id="briefing-analysis-title">시장 해설</h2>
+      <div class="br-prose__ai" id="briefing-ai-analysis" data-market-analysis-sink="full" data-analysis-server-only data-analysis-lead="1" data-analysis-fold="시나리오와 일정" hidden></div>
     </section>
     <!-- The AI market investigation's full paragraphs (market-investigation.js mode 'full'), under the stories they read;
          오늘 carries only its confirmed verdict as "AI 읽기". -->
@@ -3763,7 +3763,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
                저장 기록 잠금 (PIN, 직접 정하는 비밀번호) <span id="vault-status-badge" style="font-size:12px;margin-left:4px;"> 미설정</span> <span class="arrow">▼</span>
             </div>
             <div style="display:none;margin-bottom:6px;">
-              <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;line-height:1.4;">이 브라우저에 저장한 포트폴리오 기록과 자체 프록시 주소를 PIN으로 보호합니다. 공용 AI 연결 설정과는 별개입니다.</div>
+              <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;line-height:1.4;">보유 종목·원장·환전·거래 기록과 자체 프록시 주소를 PIN으로 암호화합니다. 현금 잔고는 암호화하지 않습니다.</div>
               <div id="vault-set-panel">
                 <div class="llm-key-row sh-mb2">
                   <input type="password" id="vault-pin-input" class="llm-key-input" placeholder="PIN (4자리 이상)" style="font-size:12px;" maxlength="20">
@@ -4011,21 +4011,22 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <!-- P1437: 순위가 말하는 것(업종 쏠림·섹터 회전·추세 건강도·과거 성과) — 개편 v2: 사후 검증 보기의 둘째 카드 (native screener-read.js) -->
     <section class="briefing-block screener-read scr-view-validation" id="screener-read" aria-label="지금 순위가 말하는 것"></section>
 
-    <!-- 순위 보기 (owner 2026-11-20): 검증 배너 → 조건 → 시장·섹터·찾기·보기 → 표 + 인스펙터 -->
+    <!-- 순위 보기: result, condition chips, table scope, table; follow-up checks under it. filterRows reads the control ids. -->
     <div id="scr-tab-ranking" role="tabpanel" aria-labelledby="scr-tab-button-ranking">
-    <!-- The validation state comes before the table (amber; '판단 불가' when the sample cannot decide). -->
-    <div id="scr-validation-banner" class="sx-banner scr-banner" role="note" hidden></div>
-    <!-- The conditions are the body: 조건 화면, every applied condition as a chip (threshold + 빼기), 조건 추가 opening the
-         editor in place, then the pass count. The controls keep their ids, so filterRows and hand-offs read them as before. -->
     <section id="scr-conditions" class="scr-conditions" aria-label="조건">
-      <p role="status" class="scr-result-count" data-headline><span id="screener-result-count">0</span><span id="scr-result-unit">종목</span></p>
-      <p id="scr-result-held" class="sx-meta"></p>
-      <select id="scr-screen-select" class="scr-chip-select scr-screen-select" aria-label="조건 화면"></select>
+      <div class="scr-face-head">
+        <div class="scr-face-count">
+          <p role="status" class="scr-result-count" data-headline><span id="screener-result-count">0</span><span id="scr-result-unit">종목</span></p>
+          <p id="scr-result-held" class="sx-meta"></p>
+        </div>
+        <select id="scr-listing-market" aria-label="시장" class="scr-chip-select scr-market-switch"><option value="US">미국</option><option value="KR">한국</option></select>
+      </div>
       <div class="scr-chip-row">
         <div id="scr-active-filter-chips" role="group" aria-label="적용한 조건"></div>
-        <button type="button" id="scr-add-condition" class="scr-bar-button scr-add-condition" data-aio-screener-action="toggle-panel" data-aio-screener-arg="scr-condition-panel" aria-expanded="false" aria-controls="scr-condition-panel">조건 추가</button>
+        <button type="button" id="scr-add-condition" class="scr-bar-button scr-add-condition" data-aio-screener-action="toggle-panel" data-aio-screener-arg="scr-condition-panel" aria-expanded="false" aria-controls="scr-condition-panel">조건 편집</button>
       </div>
       <div id="scr-condition-panel" class="scr-panel scr-condition-editor" role="region" aria-labelledby="scr-add-condition" hidden>
+        <div class="scr-panel-group"><h2 class="scr-panel-title">조건 화면</h2><select id="scr-screen-select" class="scr-chip-select scr-screen-select" aria-label="조건 화면"></select></div>
         <div class="scr-panel-group">
           <h2 class="scr-panel-title">가격·순위</h2>
           <div class="scr-panel-grid">
@@ -4051,7 +4052,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </section>
     <div class="scr-filterbar" role="group" aria-label="표 범위">
       <input id="scr-text-search" type="search" placeholder="표에서 찾기" aria-label="표에서 찾기" aria-keyshortcuts="/" class="scr-search-field" autocomplete="off">
-      <select id="scr-listing-market" aria-label="시장" class="scr-chip-select"><option value="US">미국</option><option value="KR">한국</option></select>
       <select id="scr-sector" aria-label="섹터" class="scr-chip-select"><option value="">전체 섹터</option></select>
       <button type="button" id="scr-view-button" class="scr-bar-button" data-aio-screener-action="toggle-panel" data-aio-screener-arg="scr-view-panel" aria-expanded="false" aria-controls="scr-view-panel">보기 <span id="scr-view-label">균형</span></button>
     </div>
@@ -4073,9 +4073,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       </div>
     </div>
     <!-- v58.56 (#3): what the table holds and how it is ordered, with the large caps the chosen screen left out. -->
-    <section class="setup-board" id="scr-setup-cards" aria-label="돌파 대기 후보" hidden></section>
     <div id="scr-table-status" class="scr-table-status sx-meta"></div>
-    <!-- 결과 테이블 + 오른쪽 인스펙터(데스크톱 400px · iPad 가로 360px; 1023px 이하에서는 바텀 시트) -->
+    <!-- 결과 테이블 + 오른쪽 근거 열(1200px 이상, 행을 고르기 전에는 빈 안내; 1199px 이하에서는 바텀 시트) -->
     <div class="scr-split">
     <div class="scr-split-main sx-card sx-card--flush">
     <div class="aio-table-scroll" role="region" tabindex="0" aria-label="스크리너 결과 표 가로 스크롤 영역">
@@ -4153,14 +4152,19 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <button type="button" class="sx-link" data-aio-screener-action="why-compare" aria-pressed="false" aria-controls="scr-compare-tray">비교 추가</button>
       </div>
     </aside>
+    <p id="scr-why-idle" class="scr-why-idle">종목을 고르면 근거가 여기에 보입니다</p>
     </div><!-- /scr-split -->
+    <!-- Under the table: last-session diff (session-compare.js), compare tray, 돌파 대기, validation badge, folds. -->
+    <div id="scr-session-diff" class="scr-session-diff" role="group" aria-label="지난 세션 비교" hidden></div>
     <div id="scr-compare-tray" class="scr-compare-tray" hidden aria-live="polite">
       <strong class="sh-soft-text">종목 비교 <span id="scr-compare-count">0</span>/5</strong>
       <div id="scr-compare-list" class="scr-compare-list"></div>
       <button class="sx-btn" data-aio-screener-action="clear-compare">비교 비우기</button>
     </div>
+    <section class="setup-board" id="scr-setup-cards" aria-label="돌파 대기 후보" hidden></section>
+    <div id="scr-validation-banner" class="sx-banner scr-banner" role="note" hidden></div>
     <!-- v59.70 (S12, owner D3): the ScreenDefinition JSON, saved screens, run/replay and the run archive are a developer
-         surface, shown only in 개발자 모드 (body.aio-dev-mode). Readers build conditions with 조건 추가 or the AI panel. -->
+         surface, shown only in 개발자 모드 (body.aio-dev-mode). Readers build conditions with 조건 편집 or the AI panel. -->
     <details id="scr-developer-drawer" class="scr-dev-only scr-dev-drawer">
       <summary>개발자 — 조건 정의, 실행 기록</summary>
       <div id="screener-workbench" class="scr-dev-body">
@@ -4217,17 +4221,13 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </details>
     </div><!-- /scr-tab-ranking -->
 
-    <!-- 탭: 팩터·국면 -->
     <div id="scr-tab-factors" class="scr-view-panel" role="region" aria-label="팩터 비중, 시장 상태" hidden>
-      <!-- 2-column Ops Console layout -->
       <div class="sh-screener-tab-factors-cols">
-        <!-- Left: 팩터 가중 현황 -->
         <div class="sh-screener-tab-factors-panel">
           <div class="aio-subhd">팩터 가중 현황</div>
           <div id="scr-factor-bars" class="sh-screener-factor-bars-stack"></div>
         <div class="sh-screener-tab-factors-fine">백분위(0~100) = 팩터마다 같은 섹터 안 상대 점수로 바꾼 뒤 위 고정 비중으로 더한 합을, 계산 가능한 전체 종목 사이에서 다시 줄 세운 위치입니다. 수익률 예측이나 매수·매도 신호가 아닙니다. 막대 길이 = 실제 적용 비중이며, 시장 국면별 비중 후보는 시점 정합·비용·유동성·실거래와 백테스트 일치 검토를 통과하기 전까지 적용하지 않습니다.</div>
         </div>
-        <!-- Right: 시장 레짐 -->
         <div class="sh-screener-tab-factors-panel">
           <div class="aio-subhd">시장 상태</div>
           <div id="scr-regime-display" class="sh-mb8">
@@ -4609,12 +4609,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=61.04" defer></script>
-  <script src="./js/aio-kr-data.js?v=61.04" defer></script>
-  <script src="./js/aio-pages.js?v=61.04" defer></script>
-  <script src="./js/aio-core.js?v=61.04" defer></script>
-  <script src="./js/aio-data.js?v=61.04" defer></script>
-  <script src="./js/aio-ui.js?v=61.04" defer></script>
+  <script src="./js/aio-workspace.js?v=61.05" defer></script>
+  <script src="./js/aio-kr-data.js?v=61.05" defer></script>
+  <script src="./js/aio-pages.js?v=61.05" defer></script>
+  <script src="./js/aio-core.js?v=61.05" defer></script>
+  <script src="./js/aio-data.js?v=61.05" defer></script>
+  <script src="./js/aio-ui.js?v=61.05" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4673,7 +4673,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.04</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.05</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

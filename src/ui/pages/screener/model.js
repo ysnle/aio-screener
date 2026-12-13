@@ -9,7 +9,7 @@ import { factorScoreBand } from '../../../domain/screener/entry-timing.js';
 import { consensusView } from '../../../domain/fundamental/consensus-read.js';
 import { CONSENSUS_KEY, consensusRowFor, requestConsensusEstimates } from '../../../data/consensus-estimates.js';
 import { sharedArtifactState } from '../../../data/shared-artifacts.js';
-import { SOURCED_CONDITION_IDS, conditionSource } from '../../../domain/screener/custom-conditions.js';
+import { SOURCED_CONDITION_IDS, conditionSource, rangeBoundWord } from '../../../domain/screener/custom-conditions.js';
 import { conditionReader } from '../../../domain/screener/condition-read.js';
 import { themeStagesFor, scenarioStateCurrent } from '../../../domain/scenarios/theme-stage.js';
 import { koreanThemeGroups } from '../../../domain/market/korea/korea-participation.js';
@@ -393,7 +393,7 @@ export function conditionMargins(definition, row) {
     if (node.type === 'enum') return { label, rule: node.values.map(vcp).join('·') + not, value: raw == null ? null : vcp(raw), pass };
     const value = finite(raw);
     const unit = node.field === 'rank' ? 'score' : SCREENER_FIELD_REGISTRY.get(node.field)?.unit;
-    const bounds = [node.min != null ? [' 이상', node.min] : null, node.max != null ? [' 이하', node.max] : null].filter(Boolean);
+    const bounds = [node.min != null ? [` ${rangeBoundWord(node, 'min')}`, node.min] : null, node.max != null ? [` ${rangeBoundWord(node, 'max')}`, node.max] : null].filter(Boolean);
     const distance = value == null || !bounds.length ? null : Math.min(...bounds.map(([, bound]) => Math.abs(value - bound)));
     return { label, rule: bounds.map(([side, bound]) => `${bound}${side}`).join(', ') + not, value, unit, pass, near: distance != null && (NEAR_MARGIN_BY_UNIT[unit] ?? 0) > 0 && distance <= NEAR_MARGIN_BY_UNIT[unit], distance };
   });

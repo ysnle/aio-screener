@@ -869,17 +869,17 @@ async function callSharedAi(system, messages, onChunk, onDone, onError, opts) { 
           requestId: _streamRequestId,
           entrypoint: opts.entrypoint || 'chat',
           model: (modelCfg && modelCfg.key) || opts.modelKey || 'unknown',
-          status: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit' ? 'degraded' : 'success', latencyMs: Math.round(_aiEndedAt - _aiStartedAt),
+          status: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit' || stopReason === 'model_context_window_exceeded' ? 'degraded' : 'success', latencyMs: Math.round(_aiEndedAt - _aiStartedAt),
           inputTokens: _sloUsage.input_tokens || 0,
           outputTokens: _sloUsage.output_tokens || 0
         });
       }
       await _stage('ended'); // the checking line paints before the filters run
       // The answer is every text block in order, joined with '' (a cited span is its own block, mid-sentence). A paused
-      // search turn (pause_turn) is an unfinished answer like one cut at max_tokens.
+      // search turn (pause_turn) or a conversation past the context window is unfinished like one cut at max_tokens.
       onDone(fullText, {
         stopReason: stopReason || 'end_turn',
-        truncated: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit',
+        truncated: stopReason === 'max_tokens' || stopReason === 'pause_turn' || stopReason === 'client_output_limit' || stopReason === 'model_context_window_exceeded',
         requestedMaxTokens: requestedMaxTokens,
         effectiveMaxTokens: effectiveMaxTokens,
         workerMaxTokens: isFinite(workerMaxTokens) && workerMaxTokens > 0 ? workerMaxTokens : null,
@@ -1025,7 +1025,7 @@ var _CTX_TOPIC_MAP = {
   'mentor':      ['macro','equity','semi','earnings','healthcare']
 };
 
-function _buildNewsContext(ctxId, query) {
+function _buildNewsContext(ctxId, query, opts) {
   var _windowCtx = '';
   try { _windowCtx = window._aioChoosing ? window._aioChoosing.newsWindowContext(window) : ''; } catch (_) { _windowCtx = ''; } // P1729 window (choosing-blocks.js)
   if (!newsCache || newsCache.length === 0) return _windowCtx;
@@ -1034,13 +1034,13 @@ function _buildNewsContext(ctxId, query) {
   var q = (query || '').toLowerCase();
   var queryWords = q.split(/\s+/).map(function(w) { return w.replace(/[^0-9a-z가-힣]/gi, ''); }).filter(function(w) { return w.length > 2; });
   var now = Date.now();
-  var H24 = 24 * 3600000;
   var span = window._aioChoosing ? window._aioChoosing.newsWindow(query, now) : null; // "이번 주" reads up to 7 days
+  var windowMs = window._aioChoosing ? window._aioChoosing.newsWindowMs(span, opts) : 24 * 3600000;
 
   // 24시간 이내 뉴스만
   var recent = newsCache.filter(function(it) {
     if (!it.pubDate) return false;
-    return (now - new Date(it.pubDate).getTime()) < (span ? span.windowMs : H24);
+    return (now - new Date(it.pubDate).getTime()) < windowMs;
   });
 
   // 관련도 스코어링: 토픽 매칭 + 질문 키워드 매칭 + 기존 score

@@ -18,7 +18,8 @@ export const FLOW_TITLE = '【시장 흐름 — 오늘·시장 상태 화면과 
 // The groups in answer order, by the kind the owner gives each fact (market-story.js OPENING_FACT_KINDS): no wording is read.
 export const FLOW_GROUPS = Object.freeze([
   ['what', '무슨 일이 있었나(시장마다 자기 종가일)'],
-  ['rotation', '자금 쏠림(어느 묶음이 앞서고 어느 묶음이 뒤처졌나, 기간별)'],
+  // Price medians, not money: the group is read as relative price strength, never as funds moving.
+  ['rotation', '강약 순위(어느 묶음의 주가가 앞서고 어느 묶음이 뒤처졌나, 기간별 가격 기준이며 자금 흐름이 아님)'],
   ['cause', '원인 사슬(화면이 말한 것, 후보)'],
   ['leaders', '주도 기업 이벤트(날짜, 회사·상대, 사건, 그날 주가, 확인 출처: 기사·공시 건수와 전언 채널 수; 미확인 보도는 그렇게 적힘)'],
   ['confirm', '확인과 엇갈림(다른 시장)'],

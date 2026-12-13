@@ -32,6 +32,11 @@ export default async function run({ root, load, fail }) {
   check(split.side === 'split' && drawdownKind({ demand: split, chain: chain('flat', 'flat') }).kind === 'split', 'v60.95 8 of 16 layers down with orders up is split, not together', split.side);
   check(aiDemandRead({ flow: { groups: months.map((m, i) => ({ name: `g${i}`, ret1m: i < 5 ? m : Math.abs(m) + 1 })), down1m: 5 }, tw: tw(62.3), capex: capex(93.5) }).side === 'together', 'v60.95 a third or fewer layers down with a rising median is together');
   const turned = aiDemandRead({ flow: flow(4), tw: tw(-3), capex: capex(20), session: SESSION });
+  const up = { groups: [4, 5, 6].map(ret1m => ({ ret1m })), down1m: 0 };
+  const oneFlat = aiDemandRead({ flow: up, tw: tw(0), capex: capex(70) });
+  const oneDown = aiDemandRead({ flow: up, tw: tw(-20), capex: capex(70) });
+  check(oneFlat.flat === '대만 매출' && !oneFlat.said.text.includes('설비투자는 1년 전과 비슷'), 'a flat revenue figure cannot flatten growing capex');
+  check(!/하락|내렸/.test(drawdownKind({ demand: oneDown }).word + oneDown.said.text), 'a declining revenue figure cannot turn an all-up month into a price fall');
   check(['tighter', 'flat', null].every((state) => drawdownKind({ demand: turned, chain: chain(state, state) }).kind === 'demand'), 'a falling order figure is a demand-led fall whatever the funding says');
 
   // ── the hyperscalers' quarters ──
@@ -92,7 +97,7 @@ export default async function run({ root, load, fail }) {
   const nodes = all(host);
   const cls = (name) => nodes.filter((node) => String(node.className || '').split(/\s+/).includes(name));
   const inFold = (node) => { for (let at = node.parentNode; at; at = at.parentNode) if (at.tagName?.toLowerCase?.() === 'details') return true; return false; };
-  check(/(?:금리|빚|금리·빚) 부담으로 하락|가격만 내린 하락|수요가 꺾인 하락|주문·주가 같은 방향/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
+  check(/(?:금리|빚|금리·빚) 부담 커진 때 하락|가격만 내린 하락|매출·투자 줄고 주가 하락|매출·주가 같은 방향|매출은 늘고 주가는 엇갈림|매출·투자 제자리/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
   // v60.86 (12/4): SOX -6.4% under "OpenAI fourth-quarter revenue weakness" was tagged a rates-and-debt fall ("수요가 아니라
   // 금리와 빚 부담이 주가를 누르는 하락"). The latest session's own headlines name its fall; the funding kind is the month's.
   const demandRead = await load('src/domain/briefing/ai-demand-read.js');
@@ -110,8 +115,8 @@ export default async function run({ root, load, fail }) {
   const dayDoc = createFakeDocument({ ids: ['themes-ai-chain'] });
   cardModule.paintThemesAiChain(dayDoc, dayRoot);
   const dayVerdict = all(dayDoc.getElementById('themes-ai-chain')).find((node) => String(node.className || '').includes('ai-chain__verdict'))?.textContent || '';
-  check(!/수요가 아니라/.test(dayVerdict) && (!/부담으로 하락/.test(dayVerdict) || /오픈AI 매출 부진으로 하락/.test(dayVerdict) || !/금리|빚/.test(dayVerdict.split('.')[0])), 'v60.86 the card never says "not demand" on a revenue-scare session', dayVerdict);
-  check(cls('ai-chain__col').map((col) => col.children[0]?.textContent).join() === '가격,주문,자금', 'the body is three columns: price, orders, funding');
+  check(!/수요가 아니라/.test(dayVerdict) && (!/부담 커진 때 하락/.test(dayVerdict) || /오픈AI 매출 부진으로 하락/.test(dayVerdict) || !/금리|빚/.test(dayVerdict.split('.')[0])), 'v60.86 the card never says "not demand" on a revenue-scare session', dayVerdict);
+  check(cls('ai-chain__col').map((col) => col.children[0]?.textContent).join() === '가격,매출·투자,자금', 'the body is three columns: price, the reported revenue and capex, funding');
   check(cls('fall-bars').length === 0, 'v60.72 the AI card draws no leaders-against-the-rest bars');
   const table = cls('ai-chain__layers')[0];
   check(table && !inFold(table) && /배 → /.test(table.textContent) && /전망 오름, 주가 내림/.test(table.textContent), 'the layer table carries the estimate tags and the PER pair, outside any fold', table?.textContent?.slice(0, 200));

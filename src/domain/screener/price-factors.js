@@ -183,15 +183,43 @@ export function recentSessionReturns({ dates = [], series = [], gaps = [], calen
   return out;
 }
 
+/**
+ * Every return window of a row checked against its market's session calendar. A window of n sessions starts at the
+ * calendar's session n back from the row's last date; the return is read from that date's close, or held (null) when
+ * the row has no close that day. Counting the row's own adjacent closes spanned an extra session across every gap the
+ * provider left (a 1-month return over 22 sessions). The volatility window is held unless its first close is the
+ * calendar's. Returns {} when the calendar does not hold the row's last date (nothing can be checked).
+ */
+export function calendarWindowFactors({ dates = [], series = [], calendar = [] } = {}) {
+  const last = dates[dates.length - 1];
+  const end = Array.isArray(calendar) ? calendar.lastIndexOf(last) : -1;
+  if (!last || end < 0) return {};
+  const at = new Map(dates.map((date, index) => [date, index]));
+  const close = series[dates.length - 1];
+  const valid = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+  const out = {};
+  for (const [field, n] of CALENDAR_RETURN_WINDOWS) {
+    if (end < n) continue;
+    const from = at.get(calendar[end - n]);
+    out[field] = from != null && valid(series[from]) && valid(close) ? round((close / series[from] - 1) * 100, 2) : null;
+  }
+  const volN = PRICE_FACTOR_WINDOWS.vol;
+  if (end >= volN && dates.length > volN) out.volSpanOk = dates[dates.length - 1 - volN] === calendar[end - volN];
+  return out;
+}
+const CALENDAR_RETURN_WINDOWS = Object.freeze([['ret1d', 1], ['ret5d', 5], ['ret10d', 10], ['ret1m', RULES.recentReturns.monthSessions], ['ret3m', 63], ['ret6m', 126], ['ret12m', PRICE_FACTOR_WINDOWS.ret12m]]);
+
 // A breakout is one session: the day after it the stage reads 'extended' or 'stage2_only', so a list of today's
 // breakouts is almost always empty. This scans the last BREAKOUT_SCAN_SESSIONS sessions, each judged on the bars
 // up to that day only. Returns sessions since the latest breakout day (0 = the last session), BREAKOUT_SCAN_SESSIONS
-// when there was none in the scan, null when the pattern cannot be computed.
+// when the whole scan found none, null when the pattern cannot be computed — including a history too short to judge all
+// BREAKOUT_SCAN_SESSIONS days, where "none in 10 sessions" would claim days that were never read.
 export const BREAKOUT_SCAN_SESSIONS = 10;
 export function breakoutAgoOf(closes, highs, lows, volumes, latest = undefined) {
   const n = closes.length;
   if (n < 60) return null;
-  for (let ago = 0; ago < BREAKOUT_SCAN_SESSIONS && n - ago >= 60; ago += 1) {
+  for (let ago = 0; ago < BREAKOUT_SCAN_SESSIONS; ago += 1) {
+    if (n - ago < 60) return null;
     const end = n - ago;
     const vcp = ago === 0 && latest !== undefined ? latest : _calcVCPServer(closes.slice(0, end), highs.slice(0, end), lows.slice(0, end), volumes.slice(0, end));
     if (vcp?.vcpStage === 'breakout') return ago;
@@ -509,6 +537,14 @@ export function priceFactorRow(r, { computedAt = new Date().toISOString(), fxSer
     if (gapInside(1)) f.ret1d = null;
     if (gapInside(5)) f.ret5d = null;
     if (gapInside(10)) f.ret10d = null;
+    // With the market's session calendar every window is checked, not only the short ones: the return starts at the
+    // calendar's date, and the volatility is held when its window spans a missing session.
+    const sessionCalendar = sessionCalendars instanceof Map ? sessionCalendars.get(listingMarketOfSymbol(r.sym)) : null;
+    if (sessionCalendar) {
+      const { volSpanOk, ...windows } = calendarWindowFactors({ dates, series: factorPriceSeries, calendar: sessionCalendar });
+      Object.assign(f, windows);
+      if (volSpanOk === false) f.vol = null;
+    }
     // VCP 패턴 인식 — OHLCV 60봉 이상일 때 계산 (raw close: 피벗·고점은 차트에 보이는 가격과 같아야 한다)
     if (r.closes.length >= 60 && r.highs && r.lows && r.volumes) {
       const vcp = _calcVCPServer(r.closes, r.highs, r.lows, r.volumes);

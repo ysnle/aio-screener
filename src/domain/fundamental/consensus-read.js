@@ -2,7 +2,7 @@
 // (public-data/consensus-estimates.json, reference only). Consensus EPS is an adjusted figure (one-offs excluded), so
 // the growth and the PER beside it use the last four reported quarters on that same basis, never the SEC net income.
 // The price is the screener artifact's close (valuationPrice). Nothing here enters a score.
-import { readNumber as finite } from '../shared/number.js';
+import { readNumber as finite, pctChange } from '../shared/number.js';
 import { readRowNumber } from '../../data/contracts/screener.js';
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { isIsoDay } from '../shared/session-date.js';
@@ -159,16 +159,16 @@ export function consensusView(row, estimate, { now = Date.now(), reportDay = nul
     fwdEps, trailingEps, fwdFrom: estimate.fwd.from, fwdTo: estimate.fwd.to, priceBasisHeld: basisHeld,
     fwdPe: fwdEps > 0 && !basisHeld ? price / fwdEps : null,
     ...(() => {
-      const growth = trailingEps > 0 ? (fwdEps / trailingEps - 1) * 100 : null;
+      const growth = trailingEps > 0 ? pctChange(fwdEps, trailingEps) : null; // exact at the one-off and basis-gap lines
       const oneOff = growth != null && growth <= CONSENSUS_ONE_OFF_GAP ? oneOffQuarter(estimate.hist, estimate.trailing) : null;
       const basisGap = growth != null && (growth <= CONSENSUS_BASIS_GAP || oneOff != null);
       const held = basisGap || reportUnconfirmed != null;
       return { trailingPe: trailingEps > 0 && !held && !basisHeld ? price / trailingEps : null, growth: held ? null : growth, rawGrowth: growth, basisGap,
         oneOffQuarter: oneOff?.[0] || null, oneOffMultiple: oneOff ? finite(oneOff[1]) / finite(oneOff[2]) : null };
     })(),
-    minEstimates: finite(estimate.fwd.minEstimates), up4w: finite(estimate.fwd.up4w) || 0, down4w: finite(estimate.fwd.down4w) || 0,
-    // Both counts absent is "not collected", not "no change".
-    revisionsKnown: finite(estimate.fwd.up4w) != null || finite(estimate.fwd.down4w) != null,
+    minEstimates: finite(estimate.fwd.minEstimates), up4w: finite(estimate.fwd.up4w), down4w: finite(estimate.fwd.down4w),
+    // Either count absent is "not collected", not "no change" (a missing down-count is not zero downgrades).
+    revisionsKnown: finite(estimate.fwd.up4w) != null && finite(estimate.fwd.down4w) != null,
     spread: finite(estimate.fwd.hi) != null && finite(estimate.fwd.lo) != null && fwdEps > 0 ? (estimate.fwd.hi - estimate.fwd.lo) / fwdEps * 100 : null
   };
 }

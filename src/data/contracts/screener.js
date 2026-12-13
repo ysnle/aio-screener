@@ -510,7 +510,10 @@ export function createScreenDefinition(input = {}) {
     universeRef: String(input.universeRef || 'aio-screener-universe'),
     filtersAST: input.filtersAST || { type: 'and', children: [] },
     hardGates: Array.isArray(input.hardGates) ? input.hardGates : [],
-    ranking: input.ranking && typeof input.ranking === 'object' ? { ...input.ranking } : { field: 'rank', direction: 'desc' },
+    // A ranking field named twice would count twice in the average; each field is one input.
+    ranking: input.ranking && typeof input.ranking === 'object'
+      ? { ...input.ranking, ...(Array.isArray(input.ranking.fields) ? { fields: [...new Set(input.ranking.fields)] } : {}) }
+      : { field: 'rank', direction: 'desc' },
     columns: Array.isArray(input.columns) ? [...input.columns] : ['identity.symbol', 'identity.name', 'rank'],
     requiredFields: Array.isArray(input.requiredFields) ? [...new Set(input.requiredFields.map(String))] : [],
     referenceFrameworkIds: Array.isArray(input.referenceFrameworkIds) ? [...new Set(input.referenceFrameworkIds.map(String).filter(Boolean))] : [],
@@ -526,17 +529,46 @@ export function createScreenDefinition(input = {}) {
     createdAt: iso(input.createdAt) || new Date(0).toISOString(),
     createdBy: String(input.createdBy || 'local')
   };
+  // The 맞춤 조건 the table applies (custom-conditions.js ids) belong to the run: a definition carries them so the run's
+  // passed set, its replay and its condition line match the table. The key is present only when there are some, so
+  // every definition without them keeps its hash.
+  const customConditions = customConditionList(input.customConditions);
+  if (customConditions.length) definition.customConditions = customConditions;
   definition.definitionHash = stableHash({ ...definition, definitionHash: undefined });
   return immutableCopy(definition);
 }
 
+/** The key a row's verdict for one 맞춤 조건 is stored under: the condition id with its exact threshold and strictness. */
+export function customConditionKey(condition) {
+  return `${condition?.id || ''}|${finite(condition?.value) ?? ''}|${condition?.strict === true ? 'strict' : ''}`;
+}
+
+function customConditionList(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id)
+    .map((item) => ({ id: item.id, ...(finite(item.value) != null ? { value: Number(item.value) } : {}), ...(item.strict === true ? { strict: true } : {}) }));
+}
+
+// Logical depth (nested and/or/not nodes) is the complexity a screen has; the raw object depth only guards the input
+// against runaway nesting, with room for the deepest allowed screen (an and/or level is two raw levels, a not one).
+export const SCREEN_LOGICAL_DEPTH_MAX = 16;
+const RAW_DEPTH_MAX = SCREEN_LOGICAL_DEPTH_MAX * 2 + 8;
+
+function logicalDepth(node, depth = 1) {
+  if (!node || typeof node !== 'object' || depth > SCREEN_LOGICAL_DEPTH_MAX) return depth;
+  if (node.type === 'not') return logicalDepth(node.child, depth + 1);
+  if ((node.type === 'and' || node.type === 'or') && Array.isArray(node.children)) return Math.max(depth, ...node.children.map((child) => logicalDepth(child, depth + 1)));
+  return depth;
+}
+
 function definitionStructureErrors(input) {
+  if ([input?.filtersAST, ...(Array.isArray(input?.hardGates) ? input.hardGates : [])].some((node) => logicalDepth(node) > SCREEN_LOGICAL_DEPTH_MAX)) return ['definition_complexity_exceeded'];
   const stack = [{ value: input, depth: 0 }];
   const seen = new WeakSet();
   let count = 0;
   while (stack.length) {
     const { value, depth } = stack.pop();
-    if (++count > 10000 || depth > 32) return ['definition_complexity_exceeded'];
+    if (++count > 10000 || depth > RAW_DEPTH_MAX) return ['definition_complexity_exceeded'];
     if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint' || (typeof value === 'number' && !Number.isFinite(value))) return ['definition_value_invalid'];
     if (!value || typeof value !== 'object') continue;
     if (seen.has(value)) return ['definition_shared_or_cyclic_object'];
@@ -546,18 +578,23 @@ function definitionStructureErrors(input) {
   return [];
 }
 
-function validateNode(node, path = 'filtersAST') {
+function validateNode(node, path = 'filtersAST', depth = 1) {
   const errors = [];
   if (!node || typeof node !== 'object' || !SCREEN_NODE_TYPES.includes(node.type)) return [`${path}:node_invalid`];
+  if (depth > SCREEN_LOGICAL_DEPTH_MAX) return ['definition_complexity_exceeded'];
+  // Every node type is held to the same policy words (a group's policy is not read by the engine, but a stored
+  // 'banana' must not pass as a valid screen).
+  if (!NULL_POLICIES.includes(node.nullPolicy || 'unknown')) errors.push(`${path}:null_policy_invalid`);
   if (node.type === 'and' || node.type === 'or') {
     if (!Array.isArray(node.children)) errors.push(`${path}:children_missing`);
-    if (Array.isArray(node.children)) node.children.forEach((child, index) => errors.push(...validateNode(child, `${path}.${index}`)));
+    if (Array.isArray(node.children)) node.children.forEach((child, index) => errors.push(...validateNode(child, `${path}.${index}`, depth + 1)));
   } else if (node.type === 'not') {
-    errors.push(...validateNode(node.child, `${path}.child`));
+    errors.push(...validateNode(node.child, `${path}.child`, depth + 1));
   } else {
     if (!node.field) errors.push(`${path}:field_missing`);
     if (node.field && !SCREENER_FIELD_REGISTRY.has(node.field) && !['rank', 'score', 'symbol', 'sym'].includes(node.field)) errors.push(`${path}:field_unknown`);
-    if (!NULL_POLICIES.includes(node.nullPolicy || 'unknown')) errors.push(`${path}:null_policy_invalid`);
+    // The engine reads `inclusive !== false`; a string "false" would silently include the bound.
+    if (node.inclusive !== undefined && typeof node.inclusive !== 'boolean') errors.push(`${path}:inclusive_invalid`);
     if (node.type === 'range' && node.min == null && node.max == null) errors.push(`${path}:range_missing`);
     if (node.type === 'range' && [node.min, node.max].some(value => value != null && finite(value) == null)) errors.push(`${path}:range_not_numeric`);
     if (node.type === 'range' && node.min != null && node.max != null && node.min > node.max) errors.push(`${path}:range_inverted`);
@@ -581,6 +618,9 @@ export function validateScreenDefinition(definition) {
   const rankingFields = Array.isArray(definition?.ranking?.fields) ? definition.ranking.fields : [definition?.ranking?.field];
   rankingFields.filter(Boolean).forEach((field) => { if (!SCREENER_FIELD_REGISTRY.has(field) && !['rank', 'score', 'symbol', 'sym'].includes(field)) errors.push(`ranking_field_unknown:${field}`); });
   if (!rankingFields.length || rankingFields.some(field => !field)) errors.push('ranking_field_missing');
+  if (new Set(rankingFields).size !== rankingFields.length) errors.push('ranking_field_duplicate');
+  if (definition?.customConditions !== undefined && (!Array.isArray(definition.customConditions)
+    || JSON.stringify(customConditionList(definition.customConditions)) !== JSON.stringify(definition.customConditions))) errors.push('custom_conditions_invalid');
   const units = rankingFields.map(field => ['rank', 'score'].includes(field) ? 'score' : SCREENER_FIELD_REGISTRY.get(field)?.unit);
   if (new Set(units).size > 1) errors.push('ranking_units_incompatible');
   if (rankingFields.some(field => !['rank', 'score'].includes(field) && SCREENER_FIELD_REGISTRY.get(field)?.type !== 'number')) errors.push('ranking_field_not_numeric');
@@ -657,7 +697,14 @@ export function validateScreenRun(run) {
   for (const key of ['rowCount', 'eligibleCount', 'passed', 'rejected', 'unavailable']) if (!Number.isInteger(run?.[key]) || run[key] < 0) errors.push(`${key}_invalid`);
   if (run?.passed + run?.rejected + run?.unavailable !== run?.rowCount) errors.push('counts_do_not_match_rows');
   if (run?.passed > run?.eligibleCount || run?.eligibleCount > run?.rowCount) errors.push('eligible_count_inconsistent');
+  if (!run?.startedAt || !iso(run.startedAt)) errors.push('started_at_invalid');
+  if (run?.completedAt != null && !iso(run.completedAt)) errors.push('completed_at_invalid');
   if (run?.completedAt && Date.parse(run.completedAt) < Date.parse(run.startedAt)) errors.push('completion_before_start');
+  // The status is a reading of the counts: 'completed' has no unjudged row, 'unavailable' judged none, 'partial' sits
+  // between ('blocked' is a coverage verdict and holds with any counts).
+  const judged = run?.passed + run?.rejected;
+  if ((run?.status === 'completed' && run.unavailable > 0) || (run?.status === 'unavailable' && judged > 0)
+    || (run?.status === 'partial' && !(run.unavailable > 0 && judged > 0))) errors.push('status_counts_inconsistent');
   return Object.freeze({ ok: errors.length === 0, errors });
 }
 

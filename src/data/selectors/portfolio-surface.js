@@ -101,9 +101,10 @@ export function readPortfolioSurface({ root = globalThis, store = null, request 
  * What may leave the browser about the holdings (ticker · sector · weight · return in the base currency, with the date):
  * the screen's AI reading and the chat's holdings line send the same rows. The sector is the screener row's, as on the screen.
  */
-export function portfolioAiRows(root, surface) {
-  const rows = Array.isArray(root?.SCREENER_DB) ? root.SCREENER_DB : [];
-  return portfolioRowsForAI(surface, { sectorOf: (symbol) => rows.find((row) => String(row?.sym || '').toUpperCase() === symbol)?.sector || null });
+export function portfolioAiRows(root, surface, bySymbol = screenerRowsBySymbol(root)) {
+  // The same symbol map the surface was built from (store rows, canonical rows, then SCREENER_DB): reading SCREENER_DB
+  // alone gave an on-demand or store-only holding no sector here while the screen showed one.
+  return portfolioRowsForAI(surface, { sectorOf: screenerSectorOf(bySymbol) });
 }
 
 /** buildPortfolioRead's input (domain/portfolio/portfolio-read.js); the screen and the chat build the same read from it. */

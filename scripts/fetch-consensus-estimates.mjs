@@ -46,17 +46,21 @@ export function buildConsensusRow(forecast, surprise, asOf) {
   const lastReported = reported[0]?.fe || null;
   // A quarter already reported can linger as the first forecast row for a day; it is not "ahead".
   const ahead = (forecast?.quarterlyForecast?.rows || [])
-    .map((row) => ({ fe: fiscalMonth(row.fiscalEnd), eps: num(row.consensusEPSForecast), hi: num(row.highEPSForecast), lo: num(row.lowEPSForecast), n: num(row.noOfEstimates), up: num(row.up) || 0, down: num(row.down) || 0 }))
+    .map((row) => ({ fe: fiscalMonth(row.fiscalEnd), eps: num(row.consensusEPSForecast), hi: num(row.highEPSForecast), lo: num(row.lowEPSForecast), n: num(row.noOfEstimates), up: num(row.up), down: num(row.down) }))
     .filter((row) => row.fe && row.eps != null && (!lastReported || row.fe > lastReported))
     .sort((a, b) => a.fe.localeCompare(b.fe))
+    // One row per fiscal quarter: a repeated quarter would be summed twice into the four-quarter total.
+    .filter((row, index, rows) => index === 0 || rows[index - 1].fe !== row.fe)
     .slice(0, 4);
   if (ahead.length < 4 || reported.length < 4) return null;
   const sum = (rows, key) => Math.round(rows.reduce((total, row) => total + row[key], 0) * 1000) / 1000;
+  // A revision count the source left blank is not collected, not zero: summed only when all four quarters carry it.
+  const countSum = (key) => (ahead.every((row) => row[key] != null) ? ahead.reduce((total, row) => total + row[key], 0) : null);
   const trailing = reported.slice(0, 4);
   return {
     asOf,
     fwd: { from: ahead[0].fe, to: ahead[3].fe, eps: sum(ahead, 'eps'), hi: ahead.every((r) => r.hi != null) ? sum(ahead, 'hi') : null, lo: ahead.every((r) => r.lo != null) ? sum(ahead, 'lo') : null,
-      minEstimates: Math.min(...ahead.map((r) => r.n ?? 0)), up4w: ahead.reduce((t, r) => t + r.up, 0), down4w: ahead.reduce((t, r) => t + r.down, 0) },
+      minEstimates: Math.min(...ahead.map((r) => r.n ?? 0)), up4w: countSum('up'), down4w: countSum('down') },
     trailing: { from: trailing[3].fe, to: trailing[0].fe, eps: sum(trailing, 'eps'), lastReportedAt: trailing[0].reportedAt },
     ...(() => { const hist = surpriseHistory(reported); return hist ? { hist } : {}; })()
   };

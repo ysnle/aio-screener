@@ -3,7 +3,7 @@
 // picture, the latest numbers, what they mean for stocks, the next dated release and the condition that would change the
 // read. Every number comes from macro-history.json (FRED) or history.json; every sentence is chosen by a rule here.
 import { oneSessionDay } from '../market/day/one-session.js';
-import { readNumber, signedText, thresholdDigits } from '../shared/number.js';
+import { readNumber, signedText, thresholdDigits, pctChange } from '../shared/number.js';
 import { creditRanges, creditRead } from './macro-chain.js';
 import { dayLabel } from '../market/story/market-story.js';
 import { buildCloseSeries, closeBasis, observationSessionsBack } from '../market/session/close-series.js';
@@ -304,7 +304,7 @@ function metals(history, macroHistory) {
   const real = macroChange(macroHistory, 'realYield10', splitThrough(macroHistory)); const dollar = historySpan(history, 'dxy');
   // The six-month peak 시장 상태 names (window-peak.js, exchange sessions); 126 rows of history was a second count.
   const peak = windowPeak(history, 'gold', MARKET_WINDOWS.half);
-  const fromPeak = (gold.to / peak.value - 1) * 100;
+  const fromPeak = pctChange(gold.to, peak.value) ?? 0; // exact at the -5% line
   const ratio = silver ? gold.to / silver.to : null;
   return {
     id: 'metals', title: '금 · 은 — 안전자산 수요와 포지션', question: '금·은 움직임의 원인, 금리와 자금 쏠림', kind: goldLegs(gold, real, dollar).kind,

@@ -26,8 +26,11 @@ const ORDER = (code) => {
   return index === -1 ? CASH_INPUT_CURRENCIES.length : index;
 };
 
+// A stored amount is a number or a plain decimal string. Number(true) is 1 and Number('0x10') is 16, so {"USD":true}
+// read as $1; anything else is not an amount.
+const DECIMAL_TEXT = /^\s*\+?(\d+\.?\d*|\.\d+)\s*$/;
 function cleanAmount(value) {
-  if (value == null || String(value).trim() === '') return null;
+  if (typeof value !== 'number' && !(typeof value === 'string' && DECIMAL_TEXT.test(value))) return null;
   const amount = Number(value);
   return Number.isFinite(amount) && amount >= 0 ? amount : null;
 }
@@ -48,14 +51,18 @@ export function normalizeCashBalances(raw) {
     .map(([currency, amount]) => Object.freeze({ currency, amount })));
 }
 
-/** The unit the single legacy value was in: its declared cash currency, else the base, else USD (the screen's default). */
+/**
+ * The unit the single legacy value was in: its declared cash currency, else the base currency, else null. A value with
+ * neither declaration has no unit: reading it as USD turned a won balance of 100 into $100, so it is held instead.
+ */
 export function legacyCashCurrency({ cashCurrency = null, baseCurrency = null } = {}) {
-  return normalizeCurrencyCode(cashCurrency) || normalizeCurrencyCode(baseCurrency) || 'USD';
+  return normalizeCurrencyCode(cashCurrency) || normalizeCurrencyCode(baseCurrency) || null;
 }
 
 export function legacyCashBalances(rawCash, declarations = {}) {
   const amount = cleanAmount(rawCash);
-  return amount == null ? Object.freeze([]) : normalizeCashBalances([{ currency: legacyCashCurrency(declarations), amount }]);
+  const currency = legacyCashCurrency(declarations);
+  return amount == null || !currency ? Object.freeze([]) : normalizeCashBalances([{ currency, amount }]);
 }
 
 /**
@@ -78,6 +85,10 @@ export function readCashBalances(storage) {
     baseCurrency: get(PORTFOLIO_ASSUMPTION_KEYS.baseCurrency)
   });
   if (balances.length) return Object.freeze({ balances, known: true, source: 'legacy-single' });
+  // An old single value with no declared currency: not counted and not cleared. known stays false so no total treats it
+  // as zero cash; `held` carries the amount and the reason for the screen to name.
+  const legacyAmount = cleanAmount(legacy);
+  if (legacyAmount != null) return Object.freeze({ balances: Object.freeze([]), known: false, source: 'legacy-undeclared', held: Object.freeze({ amount: legacyAmount, reason: 'cash-currency-undeclared', label: '통화가 정해지지 않은 예전 현금 입력이라 합계에서 보류' }) });
   return Object.freeze({ balances: Object.freeze([]), known: false, source: 'none' });
 }
 
@@ -94,7 +105,8 @@ export function setCashBalance(balances, currency, value) {
  * Write the new model, read it back, and only then drop the legacy value. A failed write
  * leaves the legacy value (and any earlier new-model value) untouched.
  */
-export function writeCashBalances(storage, balances) {
+export function writeCashBalances(storage, balances, { placingLegacy = false } = {}) {
+  if (!placingLegacy && readCashBalances(storage).held) return { ok: false, reason: 'cash-currency-undeclared' };
   const list = normalizeCashBalances(balances);
   const text = JSON.stringify(list.map((row) => ({ currency: row.currency, amount: row.amount })));
   // v59.45 (PASS27): a write that does not read back restores the value that was there, so the comment above holds

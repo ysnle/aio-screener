@@ -1705,7 +1705,7 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
           || (pending.rank === 'minor' && !/WTI 유가 [-+]?[\d.]+%\(잠정\)/.test(line))) fail(`v60.59 a provisional futures close is tagged, kept below the day's leads and printed with 잠정: ${JSON.stringify({ pending, line })}`);
       }
       const row = (ret1d, extra = {}) => ({ ret1d, adrPct: 2, dollarVolume30d: 1e9, ...extra });
-      const screener = { factorSessionDateByMarket: { US: days[69] }, data: { OIL1: row(-6), OIL2: row(-5.5), OIL3: row(-5), OIL4: row(-4.8), ACQ: row(-9, { newsMemo: '[11-03] Acquirer to buy Targetco for $10 billion', newsTs: new Date(nowMs - 3600000).toISOString() }), TGT: row(12), MYST: row(8), MEGA: row(-2), OLDN: row(7, { newsMemo: '[10-01] Old story', newsTs: '2026-10-01T00:00:00Z' }) } };
+      const screener = { factorSessionDateByMarket: { US: days[69] }, data: { OIL1: row(-6), OIL2: row(-5.5), OIL3: row(-5), OIL4: row(-4.8), ACQ: row(-9, { newsMemo: '[11-03] Acquirer to buy Targetco for $10 billion', newsTs: new Date(nowMs - 3600000).toISOString(), newsMemoAt: [new Date(nowMs - 3600000).toISOString()] }), TGT: row(12), MYST: row(8), MEGA: row(-2), OLDN: row(7, { newsMemo: '[10-01] Old story', newsTs: '2026-10-01T00:00:00Z' }) } };
       const universe = ['OIL1', 'OIL2', 'OIL3', 'OIL4'].map((sym) => ({ sym, name: sym, sector: 'Energy' })).concat([{ sym: 'ACQ', name: 'Acquirer Corp', sector: 'Technology' }, { sym: 'TGT', name: 'Targetco', sector: 'Technology' }, { sym: 'MYST', name: 'Mystery Inc', sector: 'Industrials' }, { sym: 'OLDN', name: 'Oldnews Inc', sector: 'Industrials' }, { sym: 'MEGA', name: 'Megacap Inc', sector: 'Technology' }]);
       const day = buildMarketDay({ history, screener, universe, themes: [{ id: 'energy', nameKr: '에너지', leaders: ['OIL1', 'OIL2', 'OIL3', 'OIL4'] }], nowMs, indexWeights: [{ sym: 'MEGA', weight: 7 }],
         news: [{ title: 'Oil prices slump as supply returns', pubDate: new Date(nowMs - 7200000).toISOString(), topic: 'energy', score: 60, link: 'x' },
@@ -5412,10 +5412,10 @@ if (existsSync(path.join(root, 'src/domain/market/health.js'))) fail('retired ma
   // P1399 (the synthesis sentence became the tally of state words): no input is no state, never a balanced or calm one.
   { const empty = buildSentimentModel({}); if (empty.tally.length || empty.cards.some((card) => card.state)) fail(`P1399 no sentiment input must not read as balanced: ${JSON.stringify(empty.tally)}`); }
   {
-    // v60.30 → v60.31: the VIX term distance follows its printed value — 1.00 is at the edge, not "near" it; below is the
-    // distance to the edge, above the margin over it.
-    const terms = [0.97, 0.998, 1.03].map(termRatioDistance);
-    if (terms.some((line) => /차이/.test(line)) || !/역전 기준 1\.00까지 \+0\.03$/.test(terms[0]) || terms[1] !== '역전 기준 1.00' || !/역전 기준 1\.00 대비 \+0\.03$/.test(terms[2])) {
+    // v60.30 → v61.05: the VIX term distance reads the side on the value itself; 0.998 is under the edge and prints three
+    // digits (two would print the 1.00 the flip rule calls 역전); exactly 1.00 is at the edge; above, the margin over it.
+    const terms = [0.97, 0.998, 1, 1.03].map(termRatioDistance);
+    if (terms.some((line) => /차이/.test(line)) || !/역전 기준 1\.00까지 \+0\.03$/.test(terms[0]) || terms[1] !== '역전 기준 1.00까지 +0.002' || terms[2] !== '역전 기준 1.00' || !/역전 기준 1\.00 대비 \+0\.03$/.test(terms[3])) {
       fail(`v60.30 VIX term ratio distance must follow below/at/above 1: ${JSON.stringify(terms)}`);
     }
   }
@@ -6813,7 +6813,7 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const second = readCashBalances(legacy);
   if (first.source !== 'legacy-single' || JSON.stringify(first.balances) !== '[{"currency":"KRW","amount":5000}]' || legacy.writes !== 0 || JSON.stringify(first) !== JSON.stringify(second)) fail(`v57.81 a legacy single cash value must read as one KRW balance without a write, twice the same: ${JSON.stringify({ first, writes: legacy.writes })}`);
   if (readCashBalances(memory({ [LEGACY_CASH_KEY]: '700', aio_portfolio_base_currency: 'krw' })).balances[0]?.currency !== 'KRW'
-    || readCashBalances(memory({ [LEGACY_CASH_KEY]: '700' })).balances[0]?.currency !== 'USD' || legacyCashCurrency({}) !== 'USD') fail('v57.81 an undeclared legacy cash value takes the base currency, else USD (the unit the screen printed)');
+    || readCashBalances(memory({ [LEGACY_CASH_KEY]: '700' })).balances.length !== 0 || readCashBalances(memory({ [LEGACY_CASH_KEY]: '700' })).held?.amount !== 700 || legacyCashCurrency({}) !== null) fail('v57.81 an undeclared legacy cash value takes the base currency; with neither declared it is held (v61.05: no USD guess)');
   if (readCashBalances(memory({})).known !== false || readCashBalances(memory({ [PORTFOLIO_CASH_KEY]: '[]' })).known !== true) fail('v57.81 never-entered cash and cleared cash must stay distinct');
   const next = setCashBalance(first.balances, 'usd', '1200');
   const ack = writeCashBalances(legacy, next);

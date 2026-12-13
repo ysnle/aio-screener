@@ -47,8 +47,14 @@ export default async function run({ load, fail }) {
   ok(q('KRW=X').includes('24시간 거래 시세') && q('KRW=X').includes('12/1 21:51 KST'), `C2 a currency reads its round-the-clock quote: ${q('KRW=X')}`);
   ok(q('^KS11').includes('서울 종가') && q('^TNX').includes('정규장 종가') && !q('^TNX').includes('프리마켓'), `C2 closed markets say close: ${q('^KS11')} | ${q('^TNX')}`);
   ok(q('PLTR').includes('프리마켓 $171.20') && q('PLTR').includes('정규장 종가 $168.39 대비'), `C2 a stock in the pre-market reads its Pre line: ${q('PLTR')}`);
-  ok(q('PLTR', Date.parse('2026-12-01T16:00:00Z')).includes('장중 $168.39'), 'C2 the regular session reads 장중');
-  ok(q('005930.KS', Date.parse('2026-12-01T03:00:00Z')).includes('서울 장중') && q('005930.KS').includes('서울 종가'), 'C2 a Korean stock by the KRX clock');
+  // The word is the observation's own phase: a print taken in the session reads 장중; the pre-market print above, read
+  // after the open, is still the previous close.
+  const inSession = { _liveData: { PLTR: { price: 168.39, pct: -2.2, observedAt: '2026-12-01T15:55:00Z' } } };
+  ok(latestQuote(inSession, 'PLTR', { now: Date.parse('2026-12-01T16:00:00Z') }).text.includes('장중 $168.39'), 'C2 the regular session reads 장중');
+  ok(q('PLTR', Date.parse('2026-12-01T16:00:00Z')).includes('정규장 종가 $168.39'), 'C2 a pre-market print read after the open stays the previous close');
+  // The word is the observation's own phase (a print stamped after the asking moment is not read at all).
+  const krInSession = { _liveData: { '005930.KS': { price: 99000, pct: 0.78, observedAt: '2026-12-01T02:55:00Z' } } };
+  ok(latestQuote(krInSession, '005930.KS', { now: Date.parse('2026-12-01T03:00:00Z') }).text.includes('서울 장중') && q('005930.KS').includes('서울 종가'), 'C2 a Korean stock by the KRX clock');
   ok(q('247540.KQ').includes('지금 시세가 없습니다') && latestQuote({}, 'KRW=X', { now }).text.includes('지금 시세가 없습니다'), 'C2 control: no quote is said, not filled');
   ok(latestQuote(quoteRoot, '^TNX', { now: now + 6 * 86400000 }).text.includes('지금 시세가 없습니다'), 'C2 a quote days old is not "지금"');
 

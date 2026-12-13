@@ -36,6 +36,11 @@ const KOREA_INDEXES = Object.freeze(['kospi', 'kosdaq']);
 // two data commits are within 60 minutes); on 2026-12-07 the US close reached the ledger six hours late and the only
 // alarm was the 360-minute age of the whole file, three hours after that.
 export const SESSION_REFLECT_GRACE_MS = 150 * 60000;
+// A price fact older than this before the ledger's US session is not today's price (a FRED series lags a day or two; a
+// week covers a holiday week); a 24-hour instrument is judged against the clock.
+export const PRICE_FACT_MAX_AGE_DAYS = 7;
+export const ALL_DAY_MAX_AGE_DAYS = 3;
+const ALL_DAY_ASSETS = new Set(['btc', 'eth']);
 
 const textOf = (fact) => `${fact?.id || ''} ${fact?.label || ''} ${fact?.title || ''} ${fact?.titleKo || ''}`;
 const PREVIEW_WORDS = /\b(?:preview|what to (?:expect|watch)|ahead of|due out|will be released|expected (?:at|to)|forecast calls for)\b|발표\s?(?:예정|앞두고|전망)|관전\s?포인트/i;
@@ -65,14 +70,31 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
     failures.push(`${market.toUpperCase()} session ${last.date} closed ${Math.round((now - last.closeMs) / 60000)} minutes ago and the ledger still stands at ${held}`);
   }
 
-  // 1. Every ledger asset has a price fact (a 24-hour instrument included, on a weekend too).
-  const priced = new Set(facts.filter((fact) => fact.kind === 'price').map((fact) => fact.asset));
+  // 1. Every ledger asset has a price fact (a 24-hour instrument included, on a weekend too) that a screen can print: a
+  // finite level and change, dated within PRICE_FACT_MAX_AGE_DAYS of the ledger's US session (a 24-hour instrument within
+  // ALL_DAY_MAX_AGE_DAYS of now). A bitcoin fact with a null change or last week's date used to count as present.
+  const usableDate = (fact) => {
+    const at = Date.parse(`${fact.date}T12:00:00Z`);
+    if (!Number.isFinite(at)) return false;
+    if (ALL_DAY_ASSETS.has(fact.asset)) return now - at <= ALL_DAY_MAX_AGE_DAYS * DAY;
+    return Date.parse(`${session}T12:00:00Z`) - at <= PRICE_FACT_MAX_AGE_DAYS * DAY;
+  };
+  const usablePrice = (fact) => readNumber(fact.value) != null && readNumber(fact.change) != null && usableDate(fact);
+  const priced = new Set(facts.filter((fact) => fact.kind === 'price' && usablePrice(fact)).map((fact) => fact.asset));
+  const present = new Set(facts.filter((fact) => fact.kind === 'price').map((fact) => fact.asset));
   const missingAssets = ASSETS.map((asset) => asset.field).filter((field) => !priced.has(field));
-  if (missingAssets.length) failures.push(`price facts missing for ${missingAssets.join(', ')}`);
+  const absent = missingAssets.filter((field) => !present.has(field));
+  const unusable = missingAssets.filter((field) => present.has(field));
+  if (absent.length) failures.push(`price facts missing for ${absent.join(', ')}`);
+  if (unusable.length) failures.push(`price facts without a usable value, change or date for ${unusable.join(', ')}`);
+  // A cause counts only when the report it names is on the ledger (cause.reportId); a stamped word whose report is gone
+  // is a cause no screen can show.
+  const ids = new Set(facts.map((fact) => fact.id));
+  const hasCause = (fact) => !!fact.cause?.word && (!fact.cause.reportId || ids.has(fact.cause.reportId));
 
   // 2. The session's ranked moves, from one up: the share with a cause is above zero.
   const moves = facts.filter((fact) => (fact.kind === 'stock-move' || fact.kind === 'group-move') && fact.date === session && RANKED.has(fact.rank));
-  const caused = moves.filter((fact) => fact.cause?.word);
+  const caused = moves.filter(hasCause);
   // News providers lag the close: inside the session ledger's grace after the session closed (SESSION_REFLECT_GRACE_MS,
   // the one wait this module already allows a closed session) no cause yet is pending, after it a failure.
   const pending = [];
@@ -91,11 +113,11 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
   // A Korean index session at or past the large-move line without a cause line on its price fact.
   const krSession = day?.sessions?.kr || null;
   const krLarge = facts.filter((fact) => fact.kind === 'price' && KOREA_INDEXES.includes(fact.asset) && fact.date === krSession && Math.abs(Number(fact.change) || 0) >= KOREA_CAUSE_PCT);
-  const krUncaused = krLarge.filter((fact) => !fact.cause?.word);
+  const krUncaused = krLarge.filter((fact) => !hasCause(fact));
   if (krUncaused.length) judge(`Korean index move without a cause: ${krUncaused.map((fact) => `${fact.asset} ${Number(fact.change).toFixed(1)}%`).join(', ')} (${krSession})`, 'kr', krSession);
   // A single large stock move with neither a cause nor a report of its own.
   const unexplained = facts.filter((fact) => fact.kind === 'stock-move' && fact.date === session && RANKED.has(fact.rank) && Math.abs(Number(fact.change) || 0) >= UNEXPLAINED_LARGE_PCT
-    && !fact.cause?.word && !fact.reportReaction && !(fact.explainedBy || []).includes('subject'));
+    && !hasCause(fact) && !fact.reportReaction && !(fact.explainedBy || []).includes('subject'));
   for (const fact of unexplained) warnings.push(`large move without a reason: ${fact.subjects?.[0]} ${Number(fact.change).toFixed(1)}% (${session})`);
 
   // 2b. The day's top event — the lead of the ledger's heaviest thread of the session — is named in the 브리핑 reading
@@ -110,6 +132,8 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
   const headlines = [...facts.filter((fact) => fact.kind === 'headline'), ...articles(data?.news), ...articles(data?.newsIntraday)];
   const pastReleases = [];
   if (macroCalendar?.schedules) for (const event of missingUpcomingMacroDates(macroCalendar.schedules, now)) warnings.push(`schedule without a future date: ${event}`);
+  // Without the schedules no release can be judged: said, so a missing calendar does not read as no release due.
+  else warnings.push('macro-calendar.json has no schedules: release results not judged');
   for (const [event, re] of Object.entries(RELEASE_RESULT_WORDS)) {
     for (const date of Array.isArray(macroCalendar?.schedules?.[event]) ? macroCalendar.schedules[event] : []) {
       const at = Date.parse(`${date}T00:00:00Z`);
@@ -126,7 +150,7 @@ export function publishedCompleteness({ day = null, macroCalendar = null, data =
       if (!hasRelease && !hasReport) warnings.push(`release without a result: ${event} ${date}`);
     }
   }
-  return { failures, content, warnings, pending, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length,
+  return { failures, content, warnings, pending, counts: { assets: ASSETS.length, missingAssets: missingAssets.length, unusableAssets: unusable.length, rankedMoves: moves.length, causedMoves: caused.length, unexplainedLarge: unexplained.length, pastReleases: pastReleases.length,
     koreaLarge: krLarge.length, koreaUncaused: krUncaused.length, topEvent: topEvent.state } };
 }
 

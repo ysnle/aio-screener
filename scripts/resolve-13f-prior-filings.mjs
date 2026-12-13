@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { archiveBase, createSecClient } from './lib/sec-edgar.mjs';
+import { archiveBase, createSecClient, informationTablePageUrl } from './lib/sec-edgar.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filingsPath = path.join(root, 'public-data', 'masters', 'filings.json');
@@ -48,6 +48,7 @@ for (const manager of filings.managers.filter((item) => item.latestFiling?.cik |
       break;
     }
   }
+  const indexUrl = `${base}/${prior.accession}-index.html`;
   output.push({
     id: manager.id,
     cik: manager.cik,
@@ -56,10 +57,11 @@ for (const manager of filings.managers.filter((item) => item.latestFiling?.cik |
       accession: prior.accession,
       periodOfReport: prior.periodOfReport,
       filedAt: prior.filedAt,
-      indexUrl: `${base}/${prior.accession}-index.html`,
+      indexUrl,
       primaryDocumentXml: `${base}/${prior.primaryDocument}`,
       informationTableXml,
-      informationTableHtml: informationTableXml.replace(/\.xml$/i, '.html')
+      // The page a reader opens is the filing index (sec-edgar.mjs informationTablePageUrl); SEC serves no '.html' twin.
+      informationTableHtml: informationTablePageUrl({ indexUrl, informationTableXml })
     } : null
   });
 }

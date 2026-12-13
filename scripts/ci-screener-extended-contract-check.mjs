@@ -137,7 +137,7 @@ check('v57.95 core encode/expand round trip is lossless (rows and top-level fiel
 check('v57.95 an unencoded artifact (fixture, older file) passes through expansion unchanged', expandScreenerArtifact(core) === core && expandScreenerArtifact(null) === null);
 const usStocks = coreUniverse.filter((row) => core.data[row.sym] && !/\.(KS|KQ|T|TW|TWO)$/.test(row.sym) && row.index !== 'ETF' && row.sector !== 'ETF').slice(0, 80);
 const renamed = usStocks.map((row, index) => ({ from: row.sym, sym: `ZXQ${String.fromCharCode(65 + (index % 26))}${String.fromCharCode(65 + Math.floor(index / 26))}`, row }));
-const NEWS_KEYS = ['newsMemo', 'newsTs', 'newsObservedAt', 'newsFetchedAt', 'newsMemoVerified', 'newsMemoSources'];
+const NEWS_KEYS = ['newsMemo', 'newsTs', 'newsObservedAt', 'newsFetchedAt', 'newsMemoVerified', 'newsMemoSources', 'newsMemoAt'];
 const shardData = Object.fromEntries(renamed.map(({ from, sym }) => {
   const row = { ...core.data[from] };
   NEWS_KEYS.forEach((key) => delete row[key]);

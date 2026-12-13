@@ -18,7 +18,10 @@ export function historyFieldLast(history, field) {
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     const row = rows[i];
     if (readNumber(row?.[field]) === null) continue;
-    return { date: String(row.fieldMeta?.[field]?.sessionDate || row.date || '').slice(0, 10), count: rows.filter((r) => readNumber(r?.[field]) !== null).length };
+    // The count is of sessions, not rows: a carried row repeats an earlier session's value ("335/338거래일" counted 36
+    // carried rows as sessions of their own).
+    const sessions = new Set(rows.filter((r) => readNumber(r?.[field]) !== null).map((r) => String(r.fieldMeta?.[field]?.sessionDate || r.date || '').slice(0, 10)));
+    return { date: String(row.fieldMeta?.[field]?.sessionDate || row.date || '').slice(0, 10), count: sessions.size };
   }
   return null;
 }

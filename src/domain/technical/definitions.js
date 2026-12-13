@@ -38,10 +38,20 @@ export function emaSeries(values, period, { seed = 'sma' } = {}) {
     values.forEach((value, index) => out.push(index === 0 ? value : value * k + out[index - 1] * (1 - k)));
     return out;
   }
+  // The seed is the mean of the first `period` finite values: a leading null summed as 0 (a MACD line's warm-up) gave a
+  // seed far from the series. A missing value after the seed leaves its slot null and does not move the average.
   let prev = null;
-  values.forEach((value, index) => {
-    if (index + 1 < period) { out.push(null); return; }
-    if (prev == null) { prev = values.slice(0, period).reduce((a, b) => a + b, 0) / period; out.push(prev); return; }
+  const firstValues = [];
+  values.forEach((value) => {
+    const ok = typeof value === 'number' && Number.isFinite(value);
+    if (prev == null) {
+      if (ok) firstValues.push(value);
+      if (firstValues.length < period) { out.push(null); return; }
+      prev = firstValues.reduce((a, b) => a + b, 0) / period;
+      out.push(prev);
+      return;
+    }
+    if (!ok) { out.push(null); return; }
     prev = value * k + prev * (1 - k);
     out.push(prev);
   });

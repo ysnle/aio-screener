@@ -155,6 +155,31 @@ function checkedHtmlOption(source, labelPattern) {
   return new RegExp(`${checkbox}\\s*${label}`, 'i').test(String(source || ''));
 }
 
+// The page a reader opens for a filing's information table: the filing index the collector read (it lists the table
+// and renders it). The '.html' twin of the table's XML name was a guessed path that SEC does not serve (404).
+export function informationTablePageUrl(filing) {
+  return filing?.indexUrl || null;
+}
+
+// A tag's inner XML as filed (child tags kept), with or without a namespace prefix.
+export function xmlTagBlock(xml, name) {
+  const qualified = `(?:[A-Za-z_][\\w.-]*:)?${name}`;
+  return String(xml ?? '').match(new RegExp(`<${qualified}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${qualified}>`, 'i'))?.[1] ?? null;
+}
+
+/** One information-table row's voting authority: Sole, Shared and None are children of votingAuthority (a reader that
+ *  stripped child tags from the block first left all three null). */
+export function parseVotingAuthority(rowXml = '') {
+  const block = xmlTagBlock(rowXml, 'votingAuthority');
+  const count = (name) => {
+    const inner = block == null ? null : xmlTagBlock(block, name);
+    const text = inner == null ? '' : inner.replace(/<[^>]+>/g, '').replace(/[,\s]/g, '');
+    const value = text === '' ? null : Number(text);
+    return Number.isFinite(value) ? value : null;
+  };
+  return { votingSole: count('Sole'), votingShared: count('Shared'), votingNone: count('None') };
+}
+
 export function parse13fAmendmentMetadata(source = '') {
   const taggedType = secCoverTagValue(source, 'amendmentType');
   const taggedFlag = secCoverTagValue(source, 'isAmendment');
@@ -187,16 +212,39 @@ export function parseOwnershipHeader(sgml = '') {
   const subject = (text.split(/<SUBJECT-COMPANY>|SUBJECT COMPANY:/i)[1] || '').split(/<\/SUBJECT-COMPANY>|<FILED-BY>|FILED BY:/i)[0];
   const name = subject.match(/(?:COMPANY CONFORMED NAME:|<CONFORMED-NAME>)[ \t]*([^\r\n<]+)/i)?.[1]?.trim() || null;
   const cik = subject.match(/(?:CENTRAL INDEX KEY:|<CIK>)[ \t]*(\d+)/i)?.[1] || null;
-  return { subjectCompany: name, subjectCik: cik };
+  // The filer (FILED BY): who reported the holding. A manager's submission list also carries filings where the manager
+  // is the subject (someone reporting a stake in it), so the row needs the filer to say who holds what.
+  const filer = (text.split(/<FILED-BY>|FILED BY:/i)[1] || '').split(/<\/FILED-BY>|<SUBJECT-COMPANY>|SUBJECT COMPANY:/i)[0];
+  const filedBy = filer.match(/(?:COMPANY CONFORMED NAME:|<CONFORMED-NAME>)[ \t]*([^\r\n<]+)/i)?.[1]?.trim() || null;
+  const filedByCik = filer.match(/(?:CENTRAL INDEX KEY:|<CIK>)[ \t]*(\d+)/i)?.[1] || null;
+  return { subjectCompany: name, subjectCik: cik, filedBy, filedByCik };
 }
 
+/**
+ * Every reporting person's percent of class on a 13D/G cover page, in document order. A group filing lists one cover per
+ * person (the parent and each subsidiary); 0 is a real answer (a filing that reports the stake is gone). Values outside
+ * 0–100 are not percents of a class and are dropped.
+ */
+export function parsePercentsOfClass(document = '') {
+  const source = String(document);
+  const inRange = (value) => Number.isFinite(value) && value >= 0 && value <= 100;
+  const xml = [...source.matchAll(/<(?:\w+:)?(?:percentOfClass|classPercent)>\s*([\d.]+)\s*</gi)].map((match) => readNumber(match[1])).filter((value) => value != null && inRange(Number(value))).map(Number);
+  if (xml.length) return xml;
+  const text = source.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ');
+  const out = [];
+  const marker = /percent of class represented/gi;
+  let hit;
+  while ((hit = marker.exec(text))) {
+    const match = text.slice(hit.index, hit.index + 400).match(/(\d{1,3}(?:\.\d+)?)\s*%/);
+    const value = match ? Number(match[1]) : null;
+    if (value != null && inRange(value)) out.push(value);
+  }
+  return out;
+}
+
+/** The filing's percent of class: the largest any reporting person states (the group's aggregate), 0 when that is all
+ *  it states, null when no cover states one. */
 export function parsePercentOfClass(document = '') {
-  const text = String(document).replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ');
-  const xml = String(document).match(/<(?:\w+:)?(?:percentOfClass|classPercent)>\s*([\d.]+)\s*</i)?.[1];
-  if (readNumber(xml) != null) return Number(xml);
-  const index = text.search(/percent of class represented/i);
-  if (index < 0) return null;
-  const match = text.slice(index, index + 400).match(/(\d{1,2}(?:\.\d+)?)\s*%/);
-  const value = match ? Number(match[1]) : null;
-  return Number.isFinite(value) && value > 0 && value <= 100 ? value : null;
+  const values = parsePercentsOfClass(document);
+  return values.length ? Math.max(...values) : null;
 }

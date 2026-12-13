@@ -25,6 +25,11 @@ export const extremesTrack = (doc, ext, max) => signedTrack(doc, [signedFill(doc
 const HEAD_WORDS = Object.freeze({ rotation: '최근 약 50일 흐름', rel: '1개월, S&P 500보다(%p)', revisions: '4주 이익 전망 올린·내린 종목', cell: '주가와 이익 전망' });
 export const EVIDENCE_CELL_WORDS = Object.freeze({ both: '함께 강함', price: '주가만 강함', estimates: '전망만 강함', neither: '함께 약함' });
 
+/** The members' four-week estimate counts in members, never revisions: "상향 3·하향 1/5종목". null without a count. */
+export function revisionCountText(count) {
+  return count && Number.isFinite(count.measured) && count.measured > 0 ? `상향 ${count.up}·하향 ${count.down}/${count.measured}종목` : null;
+}
+
 export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel, rowKey }) {
   const heads = [quadrant ? '섹터' : '테마', ...(quadrant ? [HEAD_WORDS.rotation] : []), HEAD_WORDS.rel, ...SECTOR_SMA_FIELDS.map(([, label]) => `${label} 위`), '52주 저점·고점 근처', HEAD_WORDS.revisions, HEAD_WORDS.cell];
   // A group with no price gap and no breadth count is a row of dashes; it stays out of the face table.
@@ -51,9 +56,13 @@ export function evidenceTable(doc, groups, { nameOf, quadrant = false, ariaLabel
     extCell.append(ext.share == null ? '—' : `${ext.low}·${ext.near}/${ext.measured}`);
     extCell.title = `52주 저점 근처 ${ext.low}종목, 고점 근처 ${ext.near}종목 / 측정 ${ext.measured}종목`;
     const count = row.revision;
-    const rev = el(doc, 'td', count ? `${GROUP_REVISION_WORDS[count.dir]} ${count.up}·${count.down}/${count.measured}` : '—', `is-num${toneOf(count?.dir)}`);
-    if (count) rev.title = `상향 ${count.up}종목, 하향 ${count.down}종목, 방향 없음 ${count.flat}종목 / 측정 ${count.measured}종목`;
-    cells.push(rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, Object.assign(el(doc, 'td', row.cell ? EVIDENCE_CELL_WORDS[row.cell] : '—', 'thp-member-flag'), { title: row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '' }));
+    const counted = revisionCountText(count);
+    // The cell's tone says the side ahead (its word is on the hover), so the cell is the two counts alone.
+    const rev = el(doc, 'td', counted || '—', `is-num${toneOf(count?.dir)}`);
+    if (count) rev.title = `${count.dir ? `${GROUP_REVISION_WORDS[count.dir]}: ` : ''}상향 ${count.up}종목, 하향 ${count.down}종목, 방향 없음 ${count.flat}종목 / 측정 ${count.measured}종목`;
+    // A phone keeps the price × estimates word and drops the count columns behind it, as it drops the breadth counts.
+    const verdict = Object.assign(el(doc, 'td', row.cell ? EVIDENCE_CELL_WORDS[row.cell] : '—', 'thp-member-flag'), { title: row.cell ? PRICE_ESTIMATE_WORDS[row.cell] : '' });
+    cells.push(rel, ...SECTOR_SMA_FIELDS.map(([field]) => shareCell(row.sma[field])), extCell, rev, verdict);
     cells.forEach((td, index) => { td.dataset.label = heads[index]; if (PHONE.has(heads[index])) td.dataset.phone = ''; });
     tr.append(...cells);
     body.append(tr);

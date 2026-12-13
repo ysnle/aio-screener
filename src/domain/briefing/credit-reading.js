@@ -172,6 +172,12 @@ export function creditFlip(j) {
   // One unit (bp, credit-units.js) and the reading's own lines: the 20-session entry line is the record's, the same
   // figure creditReading prints, so "확대 기준선 +38bp" never sits beside a flip that names only "상위 10%".
   const enter = j.record?.enterBp ?? j.lines?.enter20 ?? C.stress20dMultiple * C.widen20dBp;
-  const easier = (j.basis || creditBasis(j)) === 'lowerRated' ? `CCC와 하이일드의 60관측 확대 차이가 ${spreadBp(C.cccGap60dBp)} 미만으로 줄면 양호로 바꿉니다. ` : '';
+  // The CCC gap is one leg of 양호 (creditState): the sentence names the legs still open from the same rule, so a closing
+  // gap is never said to turn the axis 양호 alone.
+  const open = creditNeutralCause({ hyBp: j.hyBp, hy5: j.hy5, hy20: j.hy20, lowerRated: false });
+  const gap = `CCC와 하이일드의 60관측 확대 차이가 ${spreadBp(C.cccGap60dBp)} 미만으로 줄고`;
+  const easier = (j.basis || creditBasis(j)) === 'lowerRated'
+    ? (open.length ? `${gap} ${open.join(', ')}도 풀려야 양호로 바꿉니다. ` : `${gap} 다른 조건이 지금처럼 유지되면 양호로 바꿉니다. `)
+    : '';
   return `${easier}하이일드 스프레드가 ${spreadBp(C.stressAtBp)} 이상이거나 5거래일 +${spreadBp(C.widen5dBp)} 벌어지면 부담으로 바꿉니다. 20거래일 확대가 확대 기준선 +${spreadBp(enter, apart(enter, j.hy20))}(지난 1년 상위 ${100 - C.stress20dPct}%)에 닿아도 부담입니다.`;
 }

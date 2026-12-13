@@ -148,7 +148,11 @@ export function fibonacciLevels(bars, { lookback = 252 } = {}) {
   for (let i = from; i < bars.length; i++) { if (bars[i].high > bars[hi].high) hi = i; if (bars[i].low < bars[lo].low) lo = i; }
   const high = bars[hi].high, low = bars[lo].low;
   if (!(high > low)) return { available: false };
-  const direction = hi > lo ? 'up' : 'down';
+  // The high and low on one bar give no order of their own: that bar's close against its open says which came last
+  // (a close above the open ends near the high: an up move), and a flat bar gives none.
+  const tieBar = bars[hi];
+  const direction = hi !== lo ? (hi > lo ? 'up' : 'down') : tieBar.close > tieBar.open ? 'up' : tieBar.close < tieBar.open ? 'down' : null;
+  if (!direction) return { available: false };
   const levels = FIB_RATIOS.map((ratio) => ({ ratio, price: direction === 'up' ? high - (high - low) * ratio : low + (high - low) * ratio }));
   return { available: true, direction, high, low, highIndex: hi, lowIndex: lo, levels };
 }
@@ -212,6 +216,8 @@ export function volumeAverageSeries(bars, period = typeof bars?.[0]?.time === 'n
 
 const ORDER_WORD = MA_ORDER_WORD;
 const orderOf = maOrder;
+/** Where `value` sits against `ref`: '위', '아래' or '같음'; null when either is missing. */
+export const sideWord = (value, ref) => (isNum(value) && isNum(ref) ? (value > ref ? '위' : value < ref ? '아래' : '같음') : null);
 
 /**
  * Moving-average alignment on the last bar: short = 5 > 10 > 20 (정배열) or 5 < 10 < 20 (역배열), mid/long =
@@ -222,14 +228,17 @@ export function maAlignment(ma, close) {
   const short = orderOf([at(5), at(10), at(20)]);
   const long = orderOf([at(20), at(50), at(200)]);
   const full = orderOf([at(20), at(50), at(100), at(200)]);
+  const close5 = sideWord(close, at(5));
   return {
     short, long, full,
     shortLabel: short ? ORDER_WORD[short] : null,
     longLabel: long ? ORDER_WORD[long] : null,
-    closeAbove5: isNum(at(5)) && isNum(close) ? close > at(5) : null,
-    closeAbove20: isNum(at(20)) && isNum(close) ? close > at(20) : null,
+    // 위 / 아래 / 같음, null without both numbers; the booleans are true/false only for a strict side.
+    close5, close20: sideWord(close, at(20)),
+    closeAbove5: close5 === '위' ? true : close5 === '아래' ? false : null,
+    closeAbove20: sideWord(close, at(20)) === '위' ? true : sideWord(close, at(20)) === '아래' ? false : null,
     text: [
-      short ? `단기 5·10·20 ${ORDER_WORD[short]}${isNum(at(5)) && isNum(close) ? `(종가 5선 ${close > at(5) ? '위' : '아래'})` : ''}` : '단기 5·10·20 계산 불가',
+      short ? `단기 5·10·20 ${ORDER_WORD[short]}${close5 ? `(종가 5선 ${close5})` : ''}` : '단기 5·10·20 계산 불가',
       long ? `중장기 20·50·200 ${ORDER_WORD[long]}${full && full === long && long !== 'mixed' ? '(100선 포함)' : ''}` : '중장기 20·50·200 기록 부족'
     ].join(' · ')
   };
@@ -265,6 +274,21 @@ export function buildChartLayers(input) {
   };
 }
 
+// Bands read over this many bars: the width now against the width then.
+export const BAND_TREND_BARS = 5;
+/**
+ * The band chip's word: '밴드 수렴 중' inside a squeeze, otherwise the width now against BAND_TREND_BARS bars ago —
+ * '밴드 확산' (wider), '밴드 좁아짐' (narrower) or '밴드 폭 유지' (equal); null (no chip) when either width is missing.
+ */
+export function bandWord(layers, n) {
+  const width = layers?.bands?.width || [];
+  const now = width[n], then = width[n - BAND_TREND_BARS];
+  if (!isNum(now) || !isNum(then)) return null;
+  const sq = layers.squeezes?.at(-1);
+  if (sq && sq.to >= n - 1) return '밴드 수렴 중';
+  return now > then ? '밴드 확산' : now < then ? '밴드 좁아짐' : '밴드 폭 유지';
+}
+
 const shortTime = (time) => (typeof time === 'number' ? new Date(time * 1000).toISOString().slice(5, 16).replace('T', ' ').replace('-', '/') : String(time).slice(5).replace('-', '/'));
 
 /**
@@ -282,7 +306,7 @@ export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
   const push = (id, text, t = 'neutral', title = '') => chips.push({ id, text, tone: t, title });
   if (active.ma && layers.alignment) {
     const a = layers.alignment;
-    push('ma-short', `단기 ${a.shortLabel || '—'}`, tone(a.short), `5·10·20 이동평균 순서${a.closeAbove5 == null ? '' : `, 종가는 5선 ${a.closeAbove5 ? '위' : '아래'}`}`);
+    push('ma-short', `단기 ${a.shortLabel || '—'}`, tone(a.short), `5·10·20 이동평균 순서${a.close5 ? `, 종가는 5선 ${a.close5}` : ''}`);
     push('ma-long', `중장기 ${a.longLabel || '—'}`, tone(a.long), `20·50·200 이동평균 순서${a.full && a.full === a.long && a.long !== 'mixed' ? ', 100선까지 같은 순서' : ''}`);
   }
   if (active.trend) {
@@ -307,8 +331,11 @@ export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
     push('rsi', `RSI ${r.toFixed(0)}`, r >= overbought ? 'burden' : r <= oversold ? 'favorable' : 'neutral', r >= overbought ? `과열 기준 ${overbought} 이상` : r <= oversold ? `과매도 기준 ${oversold} 이하` : `${oversold}~${overbought} 사이`);
   }
   if (active.macd && isNum(layers.macd.hist[n])) {
+    // Three-way on both counts: a bar at exactly 0 is on the line, an unchanged size is neither 확대 nor 축소.
     const h = layers.macd.hist[n], prev = layers.macd.hist[n - 1];
-    push('macd', `MACD ${h >= 0 ? '0 위' : '0 아래'}${isNum(prev) ? (Math.abs(h) > Math.abs(prev) ? '·확대' : '·축소') : ''}`, sideTone(h >= 0 ? 'up' : 'down'), '막대 = MACD선 − 시그널선');
+    const side = sideWord(h, 0);
+    const size = isNum(prev) ? (Math.abs(h) > Math.abs(prev) ? '·확대' : Math.abs(h) < Math.abs(prev) ? '·축소' : '') : '';
+    push('macd', `MACD ${side === '같음' ? '0선' : `0 ${side}`}${size}`, sideTone(side === '위' ? 'up' : side === '아래' ? 'down' : null), '막대 = MACD선 − 시그널선');
   }
   if (active.divergence) {
     const last = layers.divergences.at(-1);
@@ -320,8 +347,9 @@ export function layerFacts(layers, active, bars, price = (v) => v.toFixed(2)) {
     push('fib', `피보 ${(nearest.ratio * 100).toFixed(1)}% 근처`, 'neutral', `${price(nearest.price)}, ${layers.fib.direction === 'up' ? '상승폭' : '하락폭'}(${price(layers.fib.low)}~${price(layers.fib.high)}) 기준`);
   }
   if (active.bands) {
+    const word = bandWord(layers, n);
     const sq = layers.squeezes.at(-1);
-    push('bands', sq && sq.to >= n - 1 ? '밴드 수렴 중' : '밴드 확산', 'neutral', sq ? `마지막 수렴 ${shortTime(bars[sq.from].time)}~${shortTime(bars[sq.to].time)}` : '최근 수렴 구간 없음');
+    if (word) push('bands', word, 'neutral', sq ? `마지막 수렴 ${shortTime(bars[sq.from].time)}~${shortTime(bars[sq.to].time)}` : '최근 수렴 구간 없음');
   }
   return chips;
 }

@@ -7,6 +7,8 @@
 // are reported quietly by the topbar button text ("갱신 N/M"). The data-status chip is updateDataStatus's alone.
 // Layout and colours live in src/ui/styles/legacy-ui.css; `layer.style.display` stays a property (T802 reads it).
 // globalRefresh (the topbar 새로고침 button, js/aio-ui.js) moved here too, so #topbar-refresh-btn has one writer module.
+import { taskOutcomeOf as outcomeOf, REFRESH_PROVIDER_WORDS } from '../../data/refresh-outcome.js';
+
 export const REFRESH_TASK_LABELS = Object.freeze({
   quotes: '시세',
   news: '뉴스',
@@ -17,16 +19,27 @@ export const REFRESH_TASK_LABELS = Object.freeze({
 
 export function refreshTaskStatus(key, detail, byKey) {
   const row = byKey[key];
-  if (row) {
-    if (row.ok && !row.skipped) return '완료';
-    if (row.skipped) return '스킵';
-    return '확인 필요';
-  }
+  if (row) return { adopted: '완료', kept: '변동 없음', skipped: '스킵', failed: '확인 필요' }[outcomeOf(row)];
   if (detail.currentKey === key && detail.phase === 'running') return '진행 중';
   return '대기';
 }
 
-const STATUS_TONE = { 완료: 'ok', '진행 중': 'run', 스킵: 'skip', '확인 필요': 'fail' };
+// A finished run's words from its task outcomes: 최신화 완료 only when something new was written, 갱신된 자료 없음
+// when nothing new arrived or no call was made, the failed providers by name when calls failed.
+export function refreshRunReadout(results) {
+  const rows = (Array.isArray(results) ? results : []).filter(Boolean);
+  const adopted = rows.filter((row) => outcomeOf(row) === 'adopted').length;
+  const failedRows = rows.filter((row) => outcomeOf(row) === 'failed' || row.partial);
+  if (failedRows.length) {
+    const names = [...new Set(failedRows.map((row) => row.provider || REFRESH_PROVIDER_WORDS[row.key] || row.key))];
+    return { title: adopted ? '일부만 최신화 - 확인 필요' : '최신화 실패 - 확인 필요', current: `${names.join(', ')} 응답 없음`, button: '확인 필요', failed: failedRows.length };
+  }
+  if (adopted) return { title: '최신화 완료', current: `${adopted}개 항목 새 자료 반영`, button: '완료', failed: 0 };
+  const kept = rows.some((row) => outcomeOf(row) === 'kept');
+  return { title: '갱신된 자료 없음', current: kept ? '새로 나온 자료가 없습니다' : '실행된 요청이 없습니다', button: '변동 없음', failed: 0 };
+}
+
+const STATUS_TONE = { 완료: 'ok', '진행 중': 'run', 스킵: 'skip', '변동 없음': 'skip', '확인 필요': 'fail' };
 
 function ensureLayer(documentRef) {
   let layer = documentRef.getElementById('aio-refresh-progress-layer');
@@ -61,10 +74,11 @@ export function bindRefreshProgress({ root = globalThis, documentRef = root.docu
     const bar = documentRef.getElementById('aio-refresh-progress-bar');
     const current = documentRef.getElementById('aio-refresh-progress-current');
     const list = documentRef.getElementById('aio-refresh-progress-list');
-    const failed = (detail.results || []).filter((r) => r && !r.ok && !r.skipped).length;
+    const readout = refreshRunReadout(detail.results);
+    const failed = readout.failed;
 
     if (userRun) layer.style.display = 'block';
-    if (title) title.textContent = active ? '전체 데이터 최신화 중' : (failed ? '최신화 완료 - 확인 필요' : '최신화 완료');
+    if (title) title.textContent = active ? '전체 데이터 최신화 중' : readout.title;
     if (count) count.textContent = `${done}/${total}`;
     if (bar) {
       bar.style.width = `${pct}%`;
@@ -73,11 +87,11 @@ export function bindRefreshProgress({ root = globalThis, documentRef = root.docu
     if (current) {
       current.textContent = active
         ? `${detail.currentLabel || REFRESH_TASK_LABELS[detail.currentKey] || detail.currentKey || '데이터'} 수신 중`
-        : (failed ? `${failed}개 소스 확인 필요` : '모든 요청이 정리되었습니다');
+        : readout.current;
     }
     if (btn) {
       btn.disabled = active;
-      btn.textContent = active ? `갱신 ${done}/${total}` : (failed ? '확인 필요' : '완료');
+      btn.textContent = active ? `갱신 ${done}/${total}` : readout.button;
     }
     if (list) {
       const byKey = {};
@@ -129,7 +143,7 @@ export function createGlobalRefresh({ root = globalThis, documentRef = root.docu
       if (activeId === 'signal' && typeof root.initSignalDashboard === 'function') root.initSignalDashboard();
       if (btn) {
         const warn = Boolean(result && result.status === 'warn');
-        btn.textContent = warn ? '확인 필요' : '완료';
+        btn.textContent = result?.refresh?.results ? refreshRunReadout(result.refresh.results).button : (warn ? '확인 필요' : '완료');
         btn.disabled = false;
         root.setTimeout(() => { btn.textContent = '새로고침'; }, warn ? 6000 : 2500);
       }

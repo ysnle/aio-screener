@@ -64,9 +64,9 @@ export default async function run({ load, fail }) {
   const lines = newsHeadLines(ledger, { nowMs: Date.parse('2026-12-11T00:00:00Z') }).map((line) => line.said.text);
   // v61.02 (A-01): without a ledger cause the headline's clause is said as the headline's, not as the day's cause.
   check(/^지수 기사 제목은 하락 이유로 인플레이션과 엔비디아, AI 자금 조달 우려를 꼽았습니다/.test(lines[0] || '') && HEAD.why.test(lines[0]), 'v61.00 12/10: the reported reason of the fall is 주요\'s why', lines);
-  // v61.02 (A-07): 주요's next is the one '다음 확인' selector (schedule.js nextCheckFact): with no lead or major item a
-  // release before an earlier report, so 뉴스 and 오늘 name the same item (12/11: 오늘 12/16 소매판매, 뉴스 12/14 오라클).
-  check(/^다음 확인은 .*소매판매입니다\.$/.test(lines[1] || '') && HEAD.next.test(lines[1]), 'v61.02 with no lead or major item ahead 주요\'s next is the one selector\'s release (it showed none, then the earlier report)', lines);
+  // 주요's next is the one '다음 확인' selector (schedule.js nextCheckFact): the earliest item still ahead, so 뉴스 and
+  // 오늘 name the same item (12/11: 오늘 12/16 소매판매, 뉴스 12/14 오라클).
+  check(/^다음 확인은 .*오라클 실적입니다\.$/.test(lines[1] || '') && HEAD.next.test(lines[1]), 'v61.05 주요\'s next is the one selector\'s earliest item (오라클 12/14 before 소매판매 12/16)', lines);
 
   // ── AI 자금 조달 사슬 ④: the credit link reads the shared credit judgement ──
   const { creditLinkState } = await load('src/domain/themes/ai-funding-chain.js');

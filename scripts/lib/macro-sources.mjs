@@ -338,12 +338,19 @@ export function parseTreasuryYieldCurveXml(xml, fetchedAt = new Date().toISOStri
 // Codex review 2026-10-05 (오늘 10년물 +4bp vs 금리·환율 −5bp): the Treasury feed replaced the FRED level
 // with a newer date but the FRED change (one session older) stayed beside it. A change is published only
 // when both ends come from the official feed, with the date it belongs to; otherwise it is removed.
+// A missing yield stays missing: Number(null) is 0, which made a null end a -4.93 or +4.93 change.
+const yieldOf = readNumber;
 export function officialTreasuryDeltas(treasury, field) {
-  const entries = Array.isArray(treasury?.series) ? treasury.series.filter((entry) => entry?.observedAt < treasury.observedAt) : [];
-  const current = Number(treasury?.values?.[field]);
-  const at = (index) => Number(entries[index]?.values?.[field]);
-  const delta = entries.length >= 1 && Number.isFinite(current) && Number.isFinite(at(0)) ? round(current - at(0), 3) : null;
-  const delta5 = entries.length >= 5 && Number.isFinite(current) && Number.isFinite(at(4)) ? round(current - at(4), 3) : null;
+  // One entry per session, newest first: five copies of one date are not five sessions.
+  const seen = new Set();
+  const entries = (Array.isArray(treasury?.series) ? treasury.series : [])
+    .filter((entry) => entry?.observedAt && entry.observedAt < treasury.observedAt)
+    .sort((a, b) => String(b.observedAt).localeCompare(String(a.observedAt)))
+    .filter((entry) => { const day = String(entry.observedAt).slice(0, 10); if (seen.has(day)) return false; seen.add(day); return true; });
+  const current = yieldOf(treasury?.values?.[field]);
+  const at = (index) => yieldOf(entries[index]?.values?.[field]);
+  const delta = entries.length >= 1 && current != null && at(0) != null ? round(current - at(0), 3) : null;
+  const delta5 = entries.length >= 5 && current != null && at(4) != null ? round(current - at(4), 3) : null;
   return { delta, delta5, asOf: treasury?.observedAt || null };
 }
 

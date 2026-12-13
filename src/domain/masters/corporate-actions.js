@@ -7,7 +7,8 @@ import { readNumber as finite, median } from '../shared/number.js';
 
 const cusipOf = (row) => String(row?.cusipNormalized || row?.cusip || '').replace(/\s+/g, '').toUpperCase();
 const securityPeriodKey = (row) => `${cusipOf(row)}|${row?.reportPeriod || ''}`;
-const isShareRow = (row) => row && !row.putCall && String(row.shareType || 'SH').toUpperCase() === 'SH';
+// A common-share row (no option leg, shareType SH): the only kind whose share count a split changes.
+export const isShareRow = (row) => Boolean(row) && !row.putCall && String(row.shareType || 'SH').toUpperCase() === 'SH';
 
 export const SPLIT_SHARE_RATIO = Object.freeze({ up: 1.5, down: 0.67 });
 export const SPLIT_PRICE_RATIO = Object.freeze({ down: 0.6, up: 1.67 });
@@ -89,7 +90,9 @@ export function annotateCorporateActions(comparisons = [], splitSuspects = new M
       const exited = row.action === 'EXITED';
       return { ...row, corporateAction: 'CUSIP_CHANGE', counterpartCusip: cusipOf(counterpart), counterpartShares: exited ? counterpart.shares : counterpart.priorShares };
     }
-    if (splitSuspects.has(securityPeriodKey(row)) && finite(row.shares) > 0 && finite(row.priorShares) > 0 && String(row.shareType || 'SH').toUpperCase() === 'SH') {
+    // An option row (putCall) reports the underlying shares at the option's value, so its value-per-share swings with
+    // the premium, not a split: it keeps its filed action.
+    if (isShareRow(row) && splitSuspects.has(securityPeriodKey(row)) && finite(row.shares) > 0 && finite(row.priorShares) > 0) {
       return { ...row, corporateAction: 'SPLIT_SUSPECT' };
     }
     return row;

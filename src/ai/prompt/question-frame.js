@@ -60,7 +60,7 @@ const FIGURE_ASK = /얼마|몇\s*(?:배|%|퍼센트|억|조|달러|원)?|규모|
 const MARKET_EARNINGS_WORDS =/실적|어닝|가이던스|\bEPS\b|\bearnings\b/i;
 // Where the money goes between groups ("소프트웨어 왜 빠져", "SaaS", "돈이 어디로 가"): the flow block's rotation lines first.
 const ROTATION_WORDS = /\bSaaS\b|아포칼립스|순환매|로테이션|(?:소프트웨어|사이버\s*보안|보안주)\S{0,4}\s*(?:왜|빠|하락|약세|떨어|급락|강세|버티)|(?:돈|자금|수급)\S{0,3}\s*(?:어디|어느|몰|빠져|쏠|이동)|어디로\s*(?:돈|자금)/i;
-const ROTATION_NEED = ['어느 묶음으로 돈이 몰리고 어느 묶음이 뒤처졌나', '아래 시장 흐름 블록의 "자금 쏠림" 줄(반도체·AI 인프라·사이버보안·엔터프라이즈 SaaS·그 밖 소프트웨어 묶음의 기간별 중앙값, 기준 대비, 종목 수, 상태어)을 먼저 쓰고, 묶음 구성 종목은 money_flow의 theme으로 확인한다. 원인은 그 블록이 근거를 댄 것만 후보로 쓰고, 근거가 없으면 원인 없이 엇갈림만 말한다'];
+const ROTATION_NEED = ['어느 묶음의 주가가 앞서고 어느 묶음이 뒤처졌나', '아래 시장 흐름 블록의 "강약 순위" 묶음 줄(가격 중앙값이며 자금 흐름이 아니다. 반도체·AI 인프라·사이버보안·엔터프라이즈 SaaS·그 밖 소프트웨어 묶음의 기간별 중앙값, 기준 대비, 종목 수, 상태어)을 먼저 쓰고, 묶음 구성 종목은 money_flow의 theme으로 확인한다. 원인은 그 블록이 근거를 댄 것만 후보로 쓰고, 근거가 없으면 원인 없이 엇갈림만 말한다'];
 const COMPANY_ONLY = new Set(['ENTITY_ANALYSIS', 'ENTITY_FACT']);
 // A judgement asked of the reader's own holdings ("어때", "팔아야", "점검"): 대응 판단; otherwise the holdings' facts.
 const HOLDINGS_JUDGE = /어때|어떤가|괜찮|점검|진단|팔아|팔까|살까|사도|더\s*살|정리|줄일|늘릴|대응|위험|리스크|비중|쏠림|들고\s*가|버틸|손절|익절|매도|매수|추가\s*매수|교체/;
@@ -77,9 +77,10 @@ export function questionInstruments(query, plan = null) {
 
 const spanLine = (span) => {
   if (span.kind === 'none') return '기간: 질문에 없음 — 지금 기준으로 답하고, 기준일을 밝힌다.';
-  if (span.kind === 'future') return `기간: 앞으로(${span.label}, ${span.from}~${span.to}) — 아직 오지 않은 날의 가격은 없다. 일정(macro의 week)과 조건부 시나리오로 답한다.`;
+  if (span.kind === 'invalid') return `기간: 질문의 날짜 ${span.label}는 달력에 없는 날이다 — 그 날의 가격을 지어내지 말고, 없는 날짜라고 짧게 말한 뒤 가까운 날을 물을지 확인한다.`;
+  if (span.kind === 'future') return `기간: 앞으로(${span.label}, ${span.from}~${span.to}) — 아직 오지 않은 날의 가격은 없다. 일정(macro의 week, from="${span.from}", to="${span.to}")과 조건부 시나리오로 답한다.`;
   if (span.kind === 'current') return `기간: 지금(${span.from}) — 직전 확정 종가와 장중 값을 구분해 쓴다.`;
-  if (span.kind === 'running') return `기간: ${span.label}(${span.from}~${span.ahead}), 오늘은 ${span.to} — 지난 날의 가격은 price_history에 from="${span.from}", to="${span.to}"로, 남은 날은 일정(macro의 week)으로 읽는다.`;
+  if (span.kind === 'running') return `기간: ${span.label}(${span.from}~${span.ahead}), 오늘은 ${span.to} — 지난 날의 가격은 price_history에 from="${span.from}", to="${span.to}"로, 남은 날은 일정(macro의 week, from="${span.to}", to="${span.ahead}")으로 읽는다.`;
   return `기간: 과거 구간 ${span.label}(${span.from}~${span.to}) — 이 구간의 가격은 price_history에 from="${span.from}", to="${span.to}"로 읽는다. 지금 값과 섞지 않는다.`;
 };
 

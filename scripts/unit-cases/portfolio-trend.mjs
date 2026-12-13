@@ -38,7 +38,7 @@ for (let day = new Date('2026-11-03T12:00:00Z'); weekdays.length < 320; day = ne
   if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) weekdays.unshift(day.toISOString().slice(0, 10));
 }
 const fxHistory = weekdays.map((date, i) => ({ date, spx: 6000, usdkrw: i >= weekdays.length - 10 ? 1050 : 1000 }));
-const usdRows = { SPY: { factorSessionDate: '2026-11-03', ...index }, USD1: { ret12m: 30, ret6m: 20, ret3m: 10, ret1m: 4, ret5d: 1, ret1d: 0.5 } };
+const usdRows = { SPY: { factorSessionDate: '2026-11-03', ...index }, USD1: { factorSessionDate: '2026-11-03', ret12m: 30, ret6m: 20, ret3m: 10, ret1m: 4, ret5d: 1, ret1d: 0.5 } };
 const converted = portfolioValueTrend({ surface: { currencyState: 'converted-with-declared-rates', baseCurrency: 'KRW', rows: [{ symbol: 'USD1', value: 1000, convertedFrom: 'USD' }] }, rowOf: (symbol) => usdRows[symbol] || null, history: fxHistory });
 const at3m = converted.points?.find((point) => point.label === '3개월');
 const book3m = at3m ? ((1 + converted.bookPct / 100) / (1 + at3m.bookPct / 100) - 1) * 100 : null;
@@ -72,7 +72,7 @@ check('v59.97 ① a KRW-base book of one USD holding reads its 3-month return wi
 const spyRows = { SPY: { factorSessionDate: '2026-11-03', ...index } };
 const spyWon = portfolioValueTrend({ surface: { currencyState: 'converted-with-declared-rates', baseCurrency: 'KRW', rows: [{ symbol: 'SPY', value: 1000, convertedFrom: 'USD' }] }, rowOf: (symbol) => spyRows[symbol] || null, history: fxHistory });
 const spyUsd = portfolioValueTrend({ surface: { currencyState: 'declared-single', baseCurrency: 'USD', rows: [{ symbol: 'SPY', value: 1000 }] }, rowOf: (symbol) => spyRows[symbol] || null, history: fxHistory });
-const wonOnly = portfolioValueTrend({ surface: { currencyState: 'undeclared-single-basis-assumed', baseCurrency: null, valuationCurrency: 'KRW', rows: [{ symbol: 'KR1', value: 1000 }] }, rowOf: (symbol) => (symbol === 'KR1' ? { ret12m: 0, ret6m: 0, ret3m: 0, ret1m: 0, ret5d: 0, ret1d: 0 } : spyRows[symbol] || null), history: fxHistory });
+const wonOnly = portfolioValueTrend({ surface: { currencyState: 'undeclared-single-basis-assumed', baseCurrency: null, valuationCurrency: 'KRW', rows: [{ symbol: 'KR1', value: 1000 }] }, rowOf: (symbol) => (symbol === 'KR1' ? { factorSessionDate: '2026-11-03', ret12m: 0, ret6m: 0, ret3m: 0, ret1m: 0, ret5d: 0, ret1d: 0 } : spyRows[symbol] || null), history: fxHistory });
 check('v60.16 ① S&P 500 is compared in the book\'s currency: an all-SPY won book has no gap, a dollar book is unchanged, a won-only book reads the index in won',
   spyWon.available && Math.abs(spyWon.gapPp) < 1e-9 && spyWon.indexFxIncluded === true && Math.abs(spyWon.indexPct - ((1.10 * 1.05) - 1) * 100) < 1e-6
   && spyUsd.available && Math.abs(spyUsd.indexPct - 10) < 1e-9 && spyUsd.indexFxIncluded === false

@@ -193,7 +193,8 @@ export function renderMarketTemperature({ documentRef: doc, root, anchor }) {
         el(doc, 'span', stale.has(item.id) ? '갱신 지연' : item.state === 'none' ? temperatureStateLabel(item) : `${STATE_LABEL[item.state]} ${item.streak}거래일째`, 'temp-tile-state'),
         spark,
         el(doc, 'span', `${md(item.asOf)} 종가 ${dayChangeText(item.change1d)}`, 'temp-tile-meta'));
-      button.setAttribute('aria-label', `${item.label}: ${temperatureStateText(item, rules)}`);
+      // A late market says so in its name too (the tile shows 갱신 지연), with the date of the value it holds.
+      button.setAttribute('aria-label', `${item.label}: ${stale.has(item.id) ? `갱신 지연, ${md(item.asOf)} 값 — ` : ''}${temperatureStateText(item, rules)}`);
       // Repainting replaces the buttons, so keyboard focus moves to the new tile for the same market.
       button.addEventListener('click', () => { selected = item.id; paint(payload); section.querySelector(`.temp-tile[data-market="${item.id}"]`)?.focus(); });
       groups[region].append(button);

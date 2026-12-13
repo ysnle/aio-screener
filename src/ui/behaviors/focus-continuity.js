@@ -13,8 +13,9 @@ function identity(node) {
     anchors,
     tag: node.tagName,
     group: group?.getAttribute('aria-label') || '',
-    key: node.dataset?.window || node.dataset?.period || node.dataset?.key || node.dataset?.value || '',
-    text: (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 80)
+    key: node.dataset?.focusKey || node.dataset?.window || node.dataset?.period || node.dataset?.key || node.dataset?.value || '',
+    // A control with its own focus key is found by the key alone: its label can carry a price that changed in the rebuild.
+    text: node.dataset?.focusKey ? '' : (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 80)
   };
 }
 

@@ -82,15 +82,32 @@ import { trailingQuarters } from './trailing-year.js';
 
 // 2026-10-14 audit #21: year-over-year share counts that jump by a near-integer ratio (a split the cover-page count
 // was not adjusted for). Returns the periodEnd of each year that starts a new split basis.
-export function shareSplitBreaks(history = []) {
+export function shareSplitBreaks(history = [], options = {}) {
+  return shareCountSteps(history, options).filter((step) => step.kind === 'split').map((step) => step.periodEnd);
+}
+
+const nearSplit = (x) => x >= 1.9 && Math.abs(x - Math.round(x)) / Math.round(x) < 0.06;
+/**
+ * Every year-over-year share-count step by a near-integer ratio. A ratio alone cannot tell a split from an issuance
+ * (100 -> 200 shares sold for cash reads as a split, so a doubling of the share count printed as 0% dilution). With
+ * `splits` ([{ date, ratio }], the price record's split events) a step is a split only when an event of about that
+ * ratio falls inside the year, else an issuance. Without events the step is a split by ratio, marked `assumed`:
+ * the filed figures cannot settle it (a balance-sheet test misread PANW's 2023 split and held AMZN's 2022 one), so the
+ * reading that uses it names the assumption.
+ * Returns [{ periodEnd, ratio, kind: 'split' | 'issuance', assumed }].
+ */
+export function shareCountSteps(history = [], { splits = null } = {}) {
   const years = (Array.isArray(history) ? history : []).filter((year) => finite(year?.shares) > 0);
-  const breaks = [];
-  const nearSplit = (x) => x >= 1.9 && Math.abs(x - Math.round(x)) / Math.round(x) < 0.06;
+  const events = Array.isArray(splits) ? splits.filter((event) => typeof event?.date === 'string' && Number(event.ratio) > 0) : null;
+  const steps = [];
   for (let k = 1; k < years.length; k += 1) {
-    const ratio = years[k].shares / years[k - 1].shares;
-    if (nearSplit(ratio) || nearSplit(1 / ratio)) breaks.push(years[k].periodEnd);
+    const prev = years[k - 1], year = years[k];
+    const ratio = year.shares / prev.shares;
+    if (!nearSplit(ratio) && !nearSplit(1 / ratio)) continue;
+    const confirmed = events ? events.some((event) => event.date > prev.periodEnd && event.date <= year.periodEnd && Math.abs(Number(event.ratio) / ratio - 1) < 0.06) : null;
+    steps.push({ periodEnd: year.periodEnd, ratio, kind: confirmed === false ? 'issuance' : 'split', assumed: confirmed == null });
   }
-  return breaks;
+  return steps;
 }
 
 // debtBasis: the issuer's sec-fiscal-history.json debtBasis ('lease-inclusive' names finance leases in the debt figure).

@@ -156,7 +156,12 @@ export function trailingFourQuarters(series) {
     if (!isQuarterGap((Date.parse(last[i].periodEnd) - Date.parse(last[i - 1].periodEnd)) / 86400000)) return null;
   }
   const covered = last.reduce((sum, q) => sum + q.days + 1, 0);
-  return covered >= 350 && covered <= 380 ? last : null;
+  // The calendar span from the first quarter's start to the last quarter's end must be a year too: quarter ends 119 days
+  // apart pass the gap test while a 28-day fiscal transition period sits between them, so four quarters summing to 364
+  // days spanned 392 and were read as a TTM.
+  const span = (Date.parse(last[3].periodEnd) - Date.parse(last[0].periodEnd)) / 86400000 + last[0].days + 1;
+  const year = (days) => days >= 350 && days <= 380;
+  return year(covered) && year(span) ? last : null;
 }
 
 function trailingEarnings(quarterRows, annualRows, fiscalEnd, preference) {

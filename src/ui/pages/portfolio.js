@@ -360,11 +360,16 @@ function renderCashBalances(documentRef, surface) {
   const balances = Array.isArray(surface?.cashBalances) ? surface.cashBalances : [];
   const amountOf = (code) => balances.find((row) => row.currency === code)?.amount;
   // A box being typed in or saved, or holding a refused amount, is the reader's and is left alone.
-  for (const [id, code] of [['pf-cash-krw-input', 'KRW'], ['pf-cash-usd-input', 'USD']]) paintCashBox(documentRef?.getElementById(id), amountOf(code));
+  const legacyHeld = !balances.length && Number.isFinite(surface?.cashLegacyHeld) ? surface.cashLegacyHeld : null;
+  for (const [id, code] of [['pf-cash-krw-input', 'KRW'], ['pf-cash-usd-input', 'USD']]) {
+    const box = documentRef?.getElementById(id);
+    if (box) box.readOnly = legacyHeld != null;
+    paintCashBox(box, amountOf(code));
+  }
   const conversion = surface?.cashConversion || {};
   const each = balances.filter((row) => row.amount > 0).map((row) => formatSurfaceMoney(row.amount, row.currency || conversion.target || surface.declaredBaseCurrency));
   const unit = conversion.target || surface.declaredCashCurrency || surface.declaredBaseCurrency;
-  const heroText = surface.cash != null ? formatSurfaceMoney(surface.cash, unit) : each.length ? `${each.join(', ')}, 합계 보류` : '입력 안 함'; // first-users run 4: '—' twice read as missing data
+  const heroText = surface.cash != null ? formatSurfaceMoney(surface.cash, unit) : each.length ? `${each.join(', ')}, 합계 보류` : legacyHeld != null ? '통화 미정' : '입력 안 함'; // first-users run 4: '—' twice read as missing data
   setSurfaceText(documentRef, 'pf-cash-hero', heroText, surface.cash, surface);
   const line = documentRef?.getElementById('pf-cash-total');
   if (!line) return;
@@ -384,8 +389,31 @@ function renderCashBalances(documentRef, surface) {
     text = `합계 ${formatSurfaceMoney(surface.cash, unit)}, ${rateText}${undeclared}`;
   }
   line.textContent = text;
+  if (!text && legacyHeld != null) appendLegacyCashChoice(documentRef, line, legacyHeld);
   line.title = conversion.appRate ? `원/달러 ${conversion.appRate.toLocaleString('en-US', { maximumFractionDigits: 2 })}원` : '';
-  line.dataset.cashBasis = surface.cashHeld ? 'held' : conversion.converted ? 'converted' : balances.length ? 'single-unit' : 'empty';
+  line.dataset.cashBasis = surface.cashHeld ? 'held' : conversion.converted ? 'converted' : balances.length ? 'single-unit' : legacyHeld != null ? 'legacy-undeclared' : 'empty';
+}
+
+// An old single cash value saved before balances carried a currency: one line with the amount and a choice of unit. The
+// choice saves through the cash boxes' own path, which drops the old value only after the new balance reads back.
+export function legacyCashChoiceText(amount) {
+  return `예전에 입력한 현금 ${Number(amount).toLocaleString('en-US', { maximumFractionDigits: 2 })}, 통화 미정이라 합계에서 뺌`;
+}
+function appendLegacyCashChoice(documentRef, line, amount) {
+  if (typeof documentRef?.createElement !== 'function') { line.textContent = legacyCashChoiceText(amount); return; }
+  const lead = documentRef.createElement('span');
+  lead.textContent = `${legacyCashChoiceText(amount)} `;
+  line.appendChild(lead);
+  for (const [code, label] of [['KRW', '원화로'], ['USD', '달러로']]) {
+    const button = documentRef.createElement('button');
+    button.type = 'button';
+    button.className = 'aio-btn-table sh-btn-fs11';
+    button.dataset.action = '_aioPlaceLegacyCash';
+    button.dataset.arg = code;
+    button.setAttribute?.('aria-label', `예전 현금을 ${label === '원화로' ? '원화' : '달러'}로 정하기`);
+    button.textContent = label;
+    line.appendChild(button);
+  }
 }
 
 function renderPortfolioSurface(documentRef, page, surface) {

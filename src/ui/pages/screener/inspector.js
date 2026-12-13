@@ -377,10 +377,11 @@ export function createInspectorController(ctx) {
          ctx.syncWhyWatchlist(row.sym || row.symbol || '');
          drawer.hidden = false;
        };
-       // 개편 v2 (3c/4b/4c): the Why drawer is the inspector beside the table (≥1024px: 400px, iPad landscape 360px) and a
-       // bottom sheet at 1023px and below (iPad portrait, phone). Focus moves into it on a tap and returns to the row on close.
+       // The Why drawer is a column docked beside the table from 1200px (an idle line until a row is chosen; nothing is
+       // chosen for the reader) and a bottom sheet at 1199px and below (iPad, phone). A tap or Enter moves focus into it
+       // and close returns it to the row; arrow keys in the table move the choice and leave focus on the rows.
        ctx.whyDrawerNode = documentRef.getElementById('scr-why-drawer');
-       const NARROW_WHY = '(max-width: 1023px)';
+       const NARROW_WHY = '(max-width: 1199px)';
        ctx.narrowWhy = () => Boolean(root?.matchMedia?.(NARROW_WHY)?.matches);
        ctx.selectedResultRow = () => {
          const symbol = ctx.activeRow?.sym || ctx.activeRow?.symbol;
@@ -483,50 +484,58 @@ export function createInspectorController(ctx) {
          if (inList) setActionLabel(documentRef, button, '관심 종목에서 빼기', '관심 빼기');
          else setActionLabel(documentRef, button, '관심 종목 추가', '관심 추가');
        };
-       ctx.explainRow = (row) => {
+       // focusPanel: a tap or Enter takes focus into the evidence (the sheet is modal on a phone); an arrow key keeps it on
+       // the rows, so the docked column follows the choice while the reader walks the table.
+       ctx.explainRow = (row, { focusPanel = true } = {}) => {
          ctx.whyUserOpened = true;
          ctx.activeRow = row;
          selectedSymbols.clear();
          if (row?.sym || row?.symbol) selectedSymbols.add(row.sym || row.symbol);
          ctx.renderWhyDrawer(row);
          ctx.renderNow();
-         ctx.revealWhyDrawer(ctx.placeWhyDrawer());
+         const placed = ctx.placeWhyDrawer();
+         if (focusPanel) ctx.revealWhyDrawer(placed);
        };
-       // 개편 v2 (3c): on a wide screen the inspector starts on the table's first row (no focus move, no scroll), as the
-       // design shows one row selected; a phone or iPad portrait opens the sheet only on a tap.
-       ctx.autoInspected = false;
-       ctx.autoInspect = () => {
-         if (ctx.autoInspected || ctx.activeRow || !ctx.whyDrawerNode || ctx.narrowWhy() || page.dataset.scrView !== 'rank') return false;
-         const first = documentRef.querySelector('#screener-results-body tr[data-aio-screener-ticker]');
-         const symbol = first?.dataset.aioScreenerTicker;
+       // Up/Down on a result row moves focus to the next row. Beside the table (no sheet) the evidence follows the focused
+       // row; on a phone or iPad the sheet opens only on a tap or Enter, so the arrows only move focus.
+       const rowFor = (symbol) => {
          const pool = ctx.activeRows || ctx.activePreview?.rows || selectScreenerState(store.getState())?.rows || [];
-         const row = symbol ? pool.find((item) => (item.sym || item.symbol) === symbol) : null;
-         if (!row) return false;
-         ctx.autoInspected = true;
-         ctx.whyUserOpened = false;
-         ctx.activeRow = row;
-         selectedSymbols.clear();
-         selectedSymbols.add(symbol);
-         ctx.renderWhyDrawer(row);
-         return true;
+         return symbol ? pool.find((item) => (item.sym || item.symbol) === symbol) || null : null;
        };
+       const onRowKeydown = (event) => {
+         if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+         const current = event.target?.closest?.('tr[data-aio-screener-ticker]');
+         if (!current || event.target !== current) return;
+         const rows = [...(current.parentElement?.querySelectorAll(':scope > tr[data-aio-screener-ticker]') || [])];
+         const next = rows[rows.indexOf(current) + (event.key === 'ArrowDown' ? 1 : -1)];
+         event.preventDefault();
+         if (!next) return;
+         const symbol = next.dataset.aioScreenerTicker;
+         const row = !ctx.narrowWhy() ? rowFor(symbol) : null;
+         if (row) ctx.explainRow(row, { focusPanel: false });
+         // A render may have replaced the row node; focus the one that now carries the symbol.
+         const target = [...(documentRef.getElementById('screener-results-body')?.querySelectorAll('tr[data-aio-screener-ticker]') || [])].find((node) => node.dataset.aioScreenerTicker === symbol) || next;
+         target.focus?.();
+       };
+       const resultsBody = documentRef.getElementById('screener-results-body');
+       resultsBody?.addEventListener('keydown', onRowKeydown);
+       bag.add(() => resultsBody?.removeEventListener('keydown', onRowKeydown));
        // The inspector shows the selected symbol's row from the CURRENT result. A preset,
        // run or data refresh replaces the row objects, so the held row is re-read by symbol on every render (NVDA stayed at
        // 308위 beside a table that said 249위 until the row was clicked again). A symbol that left the result releases the
-       // selection: wide screens fall back to the first row, an open phone/tablet sheet closes.
+       // selection: the docked column goes back to its idle line, an open phone/tablet sheet closes.
        ctx.refreshInspector = () => {
          if (!ctx.activeRow || !ctx.whyDrawerNode) return false;
          const symbol = ctx.activeRow.sym || ctx.activeRow.symbol;
-         const pool = ctx.activeRows || ctx.activePreview?.rows || selectScreenerState(store.getState())?.rows || [];
-         const fresh = symbol ? pool.find((item) => (item.sym || item.symbol) === symbol) : null;
+         const fresh = rowFor(symbol);
          // v58.80 (first-users bundle 8): a filter that left the table empty kept the last stock's explanation beside it,
          // as if it were one of zero results. With no row on the table the inspector is put away until rows return.
          const tableRows = documentRef.getElementById('screener-results-body')?.querySelector('tr[data-aio-screener-ticker]');
-         if (!tableRows && fresh) { ctx.activeRow = null; ctx.autoInspected = false; selectedSymbols.clear(); ctx.whyDrawerNode.hidden = true; ctx.syncWhyMode(); return false; }
+         if (!tableRows && fresh) { ctx.activeRow = null; selectedSymbols.clear(); ctx.whyDrawerNode.hidden = true; ctx.syncWhyMode(); return false; }
          if (fresh === ctx.activeRow) return false;
          if (fresh) { ctx.activeRow = fresh; ctx.renderWhyDrawer(fresh); return false; }
-         ctx.activeRow = null; ctx.autoInspected = false; selectedSymbols.clear();
-         if (ctx.narrowWhy() && !ctx.whyDrawerNode.hidden) ctx.closeWhyDrawer();
+         ctx.activeRow = null; selectedSymbols.clear();
+         if (ctx.narrowWhy()) { if (!ctx.whyDrawerNode.hidden) ctx.closeWhyDrawer(); } else { ctx.whyDrawerNode.hidden = true; ctx.syncWhyMode(); }
          return true;
        };
        // v57.81 (phone/iPad parity audit): the "+" gave no sign near the row and the tray sits far below on a phone.

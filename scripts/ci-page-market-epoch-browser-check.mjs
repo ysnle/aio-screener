@@ -20,7 +20,11 @@ try {
   // Fixed artifact-relative clock tests epoch propagation, not live freshness.
   // The screener browser gate separately advances ten days and asserts stale
   // display/calculation separation; data-lineage owns wall-clock freshness.
-  const fixtureEpoch = Date.parse(JSON.parse(readFileSync(servedDataPath('screener.json'), 'utf8')).asOf) + 3600000;
+  // The two producers publish independently. A clock based only on the screener
+  // can put the market snapshot in the future, which correctly holds reconciliation.
+  const screenerAt = Date.parse(JSON.parse(readFileSync(servedDataPath('screener.json'), 'utf8')).asOf);
+  const marketAt = Date.parse(JSON.parse(readFileSync(servedDataPath('data.json'), 'utf8')).meta.generatedAt);
+  const fixtureEpoch = Math.max(screenerAt, marketAt) + 3600000;
   await page.clock.setFixedTime(new Date(fixtureEpoch));
   const runtimeErrors = [];
   page.on('pageerror', (error) => runtimeErrors.push(error.message));

@@ -108,7 +108,11 @@ export const agrees = (fact, change, seed = null) => {
 // that name it (subject, member); a price story, which has none, reads its topic reports.
 const reportTier = (fact) => (Number.isFinite(fact?.tier) ? fact.tier : 9);
 export const byReportOrder = (a, b) => reportTier(a) - reportTier(b) || (Number(b.score) || 0) - (Number(a.score) || 0) || byMateriality(a, b);
-const evidenceOf = (fact) => ({ title: fact.titleKo || fact.title, original: fact.titleKo ? fact.title : null, at: fact.at || null, date: fact.date || null });
+// The original's address travels with the report (the ledger keeps it as src.link), so a face that cites the report can
+// open it; `recap` marks a report written after the move's session closed (a retelling of the move, never its cause).
+const originalLink = (fact) => { const link = String(fact?.src?.link || fact?.link || ''); return /^https?:\/\//.test(link) ? link : null; };
+const evidenceOf = (fact, seed = null) => ({ title: fact.titleKo || fact.title, original: fact.titleKo ? fact.title : null, at: fact.at || null, date: fact.date || null,
+  link: originalLink(fact), recap: !!(seed && fact.at && afterClose(fact, seed)) });
 /**
  * The report a lead move shows on its face, or null: the first of `reports` that is about the move (news-picks
  * reportAboutMove, the one rule the 종목 header and the movers lists use too). `reports` arrive in link order (a stock's
@@ -119,7 +123,7 @@ function faceReport(seed, reports) {
   if (!Math.sign(Number(seed?.change) || 0) || !seed.date) return null;
   const kr = seed.kind === 'price' ? FAMILY_OF.get(seed.asset)?.id === 'kr' : marketOfSymbol(seed.subjects?.[0] || seed.members?.[0] || '') === 'KR';
   const fact = reports.find((row) => reportAboutMove(row, { session: seed.date, market: kr ? 'KR' : 'US', change: seed.change }));
-  return fact ? evidenceOf(fact) : null;
+  return fact ? evidenceOf(fact, seed) : null;
 }
 // A story cites a report by its Korean title; an English one the producer could not translate
 // (titleKoFailed) is passed over, so the account never reads half in English.
@@ -270,7 +274,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
         tell(story, 'why', say('{first.word} 업종은 {list}입니다.', { first: moved[0], list: sayJoin(moved.map((group, i) => say('{name}({group})', { name: groups[i].label, group })), ', ') }));
       }
       const reports = topicHeadlines(ids, family?.topics || [], seed).slice(0, 2);
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       story.faceFrom ??= reports;
       assign(story,[...kin, ...driven, ...reports]);
       for (const group of driven) assign(story,(group.members || []).map((sym) => facts.find((fact) => fact.kind === 'stock-move' && fact.subjects?.[0] === sym)));
@@ -303,7 +307,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
       const names = (fact) => (fact.subjects || []).some((sym) => leaderSyms.has(sym));
       const viaLead = (fact) => Number(!!leadSym && (fact.subjects || []).includes(leadSym));
       story.faceFrom = headlinesAbout([...leaderSyms], seed.change, seed).filter(names).sort((a, b) => viaLead(b) - viaLead(a) || byReportOrder(a, b));
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       story.faceFrom ??= reports;
       story.related = moved.slice(0, 6).map((fact) => ({ sym: fact.subjects[0], label: fact.label, change: fact.change }));
       assign(story,[seed, ...moved, ...siblings, ...reports]);
@@ -316,7 +320,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
       tell(story, 'line', say('{result}{stock}', { result: result.text ? say('{result}.', { result }) : say('실적을 발표했습니다.'),
         stock: stock ? say(' 주가 {move}{vol}.{pull}', { move: changeClaim(stock, { unit: 'pct', label: '주가' }), vol: volTag(stock), pull: pullSaid(stock).text ? say(' {pull}.', { pull: pullSaid(stock) }) : NOTHING }) : NOTHING }));
       const reports = headlinesAbout([sym], stock?.change, stock).slice(0, 3);
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       story.faceFrom ??= reports;
       assign(story,[seed, stock, ...reports]);
     } else if (seed.kind === 'brief') {
@@ -326,7 +330,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
       tell(story, 'line', say('장 마감 뒤 발표, 장외 거래 주가 {move}.', { move: figureClaim(seed, 'extendedPct', seed.extended.pct, 'pct', '장외 거래 주가') }));
       story.direction = Math.sign(seed.extended.pct);
       const reports = headlinesAbout(seed.subjects || [], seed.extended.pct).slice(0, 3);
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       assign(story, [seed, ...reports]);
     } else if (seed.kind === 'deal') {
       // A deal fact carries acquirer/target/terms but no label, so the generic branch told it
@@ -338,7 +342,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
         say(seed.payment === 'stock' ? '주식 교환' : seed.payment === 'cash' ? '현금 인수' : ''),
         Number.isFinite(seed.premiumPct) ? say('프리미엄 {premium}', { premium: figureClaim(seed, 'dealPremium', seed.premiumPct, 'pct', '프리미엄') }) : NOTHING], ', ');
       tell(story, 'line', terms.text ? say('{terms}.', { terms }) : NOTHING);
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       story.faceFrom ??= reports;
       assign(story,[seed, ...reports]);
     } else {
@@ -364,7 +368,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
         story.title = seed.label || seed.title || '';
         story.line = seed.why || '';
       }
-      story.evidence = reports.map(evidenceOf);
+      story.evidence = reports.map((fact) => evidenceOf(fact, seed));
       story.faceFrom ??= reports;
       assign(story,[seed, ...reports]);
     }
@@ -373,7 +377,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
     story.report = story.rank === 'lead' ? faceReport(seed, (story.faceFrom || []).filter((fact) => !unattributed.has(fact.id))) : null;
     // A named mover on any rank carries its attributed cause (day-cause.js moverCauses); a group's leaders are read below.
     const own = seed.kind === 'stock-move' ? causes.get(seed.subjects?.[0]) : null;
-    if (!story.report && own) story.report = { title: own.title, word: own.word, original: null, at: null, date: seed.date || null };
+    if (!story.report && own) story.report = { title: own.title, word: own.word, original: null, at: null, date: seed.date || null, link: originalLink(byId.get(own.id)) };
     story.seed = seed;
     delete story.faceFrom;
     stories.push(story);
@@ -388,7 +392,7 @@ export function buildDayAccount(day, { briefs = null, history = null, longrun = 
     delete story.seed;
     if (story.report || seed.kind !== 'group-move') continue;
     const sym = (Array.isArray(seed.leaders) ? seed.leaders : []).slice(0, 3).map((lead) => lead?.sym).find((item) => item && causes.has(item) && !ownStory.has(item) && !printed.has(causes.get(item).title));
-    if (sym) { story.report = { title: `${sym} ${causes.get(sym).title}`, word: causes.get(sym).word, original: null, at: null, date: seed.date || null }; printed.add(causes.get(sym).title); }
+    if (sym) { story.report = { title: `${sym} ${causes.get(sym).title}`, word: causes.get(sym).word, original: null, at: null, date: seed.date || null, link: originalLink(byId.get(causes.get(sym).id)) }; printed.add(causes.get(sym).title); }
   }
 
   // v59.70 (re-review N7): the same US → Korea order as 오늘's names, no third market.

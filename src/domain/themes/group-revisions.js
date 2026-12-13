@@ -5,10 +5,12 @@
 // index card's sector rows, the sector and theme evidence tables, the AI layer table and the rotation line all carry
 // one count, and one group never hears two verdicts on its estimates.
 import { SHARE_CLASS_OF, groupDirOf, memberRevision } from '../fundamental/consensus-limits.js';
+import { readNumber } from '../shared/number.js';
 
 export const GROUP_REVISION_WORDS = Object.freeze({ up: '상향 우위', down: '하향 우위', even: '엇비슷' });
 
-const upper = (sym) => String(sym || '').toUpperCase();
+// One listing under either share-class punctuation (BRK-B, BRK.B, BRK/B) is one member.
+const upper = (sym) => String(sym || '').toUpperCase().replace(/[./]/g, '-');
 /** A listing's consensus row under either share-class punctuation (BRK-B / BRK.B). */
 const estimateOf = (estimates, sym) => estimates[sym] || estimates[sym.replace('-', '.')] || estimates[sym.replace('.', '-')] || null;
 
@@ -27,6 +29,9 @@ export function groupRevisions({ symbols = [], consensus = null, now = Date.now(
   let asOf = null;
   for (const sym of members) {
     const estimate = estimateOf(estimates, sym);
+    // A row carrying only one of the two counts is not measured: a missing down-count is unknown, not zero, so it
+    // cannot make the member read as raised.
+    if (readNumber(estimate?.fwd?.up4w) == null || readNumber(estimate?.fwd?.down4w) == null) continue;
     const dir = memberRevision(estimate, now);
     if (!dir) continue;
     count[dir] += 1;

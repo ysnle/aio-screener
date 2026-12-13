@@ -14,7 +14,7 @@
 import { RULES } from '../../rules/thresholds.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
-import { readNumber } from '../../shared/number.js';
+import { readNumber, pctChange } from '../../shared/number.js';
 import { buildCloseSeries, sessionPointBack } from '../session/close-series.js';
 import { dollarRiseBurden } from '../../briefing/market-read.js';
 import { policyLean, policyPricing, seriesOf } from '../../macro/macro-read.js';
@@ -54,7 +54,7 @@ function creditSaid(axis, asOf) {
 function dollarRow(history, asOf, commodities) {
   const { last, from } = closes(history, 'dxy', asOf, X.longSessions);
   if (!last) return { state: 'unknown', said: say('달러 지수 값 없음') };
-  const pct = from && from.value > 0 ? (last.value / from.value - 1) * 100 : null;
+  const pct = from && from.value > 0 ? pctChange(last.value, from.value) : null; // exact at the dollar lines
   const state = pct === null ? 'unknown' : dollarRiseBurden(pct, commodities?.decidedBy?.dxyPosition ?? null) === true ? 'burden'
     : pct <= RULES.dollar.fall20dPct ? 'favorable' : 'neutral';
   const said = sayJoin([say('달러 지수 {l}{at}', { l: figure('dxy', 'level', last.date, last.value, 'level', '달러 지수'), at: dated(last.date, asOf) }),

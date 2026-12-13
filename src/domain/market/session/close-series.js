@@ -147,10 +147,13 @@ export function alignmentLabel(alignment) {
  * small slack beyond `n` (missing closes withhold the change instead of stretching the window). Every "n거래일" figure on a
  * close series reads this; market-windows.js seriesChange is the change built on it.
  */
+// How many sessions past `n` a point may lie and still stand for "n거래일": none up to a week (a 6-session span labelled
+// "5거래일" is a fifth longer than it says), a small share of a longer span.
+export const pointBackSlack = (n) => (n <= 5 ? 0 : Math.max(2, Math.ceil(n * 0.15)));
 export function sessionPointBack(series, n, market = 'US') {
   const last = Array.isArray(series) ? series[series.length - 1] : null;
   if (!last) return null;
-  const slack = n === 1 ? 0 : Math.max(2, Math.ceil(n * 0.15));
+  const slack = pointBackSlack(n);
   for (let index = series.length - 2; index >= 0; index -= 1) {
     const gap = countOpenSessionsBetween(series[index].date, last.date, market);
     if (gap >= n) return gap > n + slack ? null : series[index];

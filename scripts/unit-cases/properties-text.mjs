@@ -12,6 +12,7 @@ import { escapeHtml, stripPictographs } from '../../src/ui/html.js';
 import { escapeRegExp } from '../../src/domain/shared/regexp.js';
 import { parseRouteDeepLink, routeDeepLinkHash } from '../../src/app/router.js';
 import { ROUTE_IDS } from '../../src/app/routes.js';
+import { isChartSymbol } from '../../src/domain/instruments/market-instruments.js';
 
 // Real behaviour that looks like a defect, kept out of the asserting domains and reported instead of failing the run.
 export const counterexamples = [];
@@ -173,7 +174,8 @@ const routeRoundTrip = (write, parse) => ({ route, sym, view, theme, start, orde
   if (!link || link.routeId !== route) return `"${hash}" parses to ${link?.routeId}`;
   const wantSym = steps[0][1] ? sym.toUpperCase() : null;
   if (ENTITY_ROUTES.includes(route) && link.entityId !== wantSym) return `"${hash}" entity ${link.entityId}, expected ${wantSym}`;
-  if (route === 'charts' && link.chartSymbol !== wantSym) return `"${hash}" chart ${link.chartSymbol}, expected ${wantSym}`;
+  // The chart takes only what the instrument table can chart: a ticker, or an '=' in the FX (=X) and futures (=F) shapes.
+  if (route === 'charts' && link.chartSymbol !== (wantSym && isChartSymbol(wantSym) ? wantSym : null)) return `"${hash}" chart ${link.chartSymbol}, expected ${wantSym}`;
   if (link.view !== (view || null)) return `"${hash}" view ${link.view}, expected ${view || null}`;
   if (route === 'themes' && link.themeId !== (theme || null)) return `"${hash}" theme ${link.themeId}, expected ${theme || null}`;
   return true;

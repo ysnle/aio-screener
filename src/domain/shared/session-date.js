@@ -1,19 +1,31 @@
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** 'YYYY-MM-DD' when the value is exactly that, else null. */
+/** true when year-month-day names a day the calendar has (2026-02-30 and 2026-11-00 do not). */
+export function isCalendarDay(year, month, day) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12 || day < 1) return false;
+  return day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+// The 'YYYY-MM-DD' shape alone is not a day: the shape must also be a real calendar day, so a read never rolls an
+// impossible date into the next month.
+function calendarIso(text) {
+  const match = ISO_DAY.exec(text);
+  return !!match && isCalendarDay(Number(match[1]), Number(match[2]), Number(match[3]));
+}
+
+/** 'YYYY-MM-DD' when the value is exactly that and the day exists, else null. */
 export function isoDay(value) {
   const text = typeof value === 'string' ? value : value == null ? '' : String(value);
-  return ISO_DAY.test(text) ? text : null;
+  return calendarIso(text) ? text : null;
 }
 
-/** true when the value is exactly 'YYYY-MM-DD' (the boolean form of isoDay; same coercion as RegExp#test). */
+/** true when the value is exactly 'YYYY-MM-DD' of a real day (the boolean form of isoDay; same coercion as RegExp#test). */
 export function isIsoDay(value) {
-  return ISO_DAY.test(value == null ? '' : String(value));
+  return calendarIso(value == null ? '' : String(value));
 }
 
-/** true when the value starts with 'YYYY-MM-DD' (a date or any timestamp that begins with one). */
+/** true when the value starts with 'YYYY-MM-DD' of a real day (a date or any timestamp that begins with one). */
 export function hasLeadingIsoDay(value) {
-  return ISO_DAY.test((value == null ? '' : String(value)).slice(0, 10));
+  return calendarIso((value == null ? '' : String(value)).slice(0, 10));
 }
 
 /** The date part of a date or an ISO timestamp ('2026-10-30' or '2026-10-30T20:00:00Z'), else null. */

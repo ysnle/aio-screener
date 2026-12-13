@@ -5,7 +5,7 @@ import { sessionStep, spanStepSd } from '../../src/domain/market/session/move-si
 import { fromCloseYearHigh } from '../../src/domain/market/session/year-high.js';
 import { priceMoveSize } from '../../src/domain/market/day/facts.js';
 import { priceFamilyOf } from '../../src/domain/briefing/day-account.js';
-import { readNumber, median } from '../../src/domain/shared/number.js';
+import { readNumber, median, pctChange } from '../../src/domain/shared/number.js';
 import { RULES } from '../../src/domain/rules/thresholds.js';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
 import { annualRevenueCagr, isQuarterGap } from '../../src/domain/fundamental/period.js';
@@ -35,7 +35,8 @@ function closeSeriesFacts(history, field, through) {
   const yearFall = fromCloseYearHigh(series); // the screens' one-year closing high (252 sessions)
   if (yearFall) values.fromYearHigh = yearFall.pct;
   // The fall from the record's closing high (the opening read without the long-run tables).
-  values.fromRecordHigh = (last.value / Math.max(...series.map((point) => point.value)) - 1) * 100;
+  // The same exact percent the opening prints (market-story.js pctChange), so a fall of exactly 19.5% is one figure.
+  values.fromRecordHigh = pctChange(last.value, Math.max(...series.map((point) => point.value)));
   // The same fall said as a size ("고점에서 43% 내린", the opening lede): unsigned.
   values.fromRecordHighDepth = -values.fromRecordHigh;
   // The rebound read (market-story.js, rebound.js): the lowest close since that high, the close's bounce off it,

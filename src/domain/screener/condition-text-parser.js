@@ -13,7 +13,8 @@ const PARSE_RULES = [
   // RSI and period returns, with an explicit direction word (a bare "RSI 30" is reported back).
   [new RegExp(`rsi\\s*(?:\\(?\\s*14\\s*일?\\s*\\)?\\s*)?(?:가|이)?\\s*${NUM}\\s*${MAX_WORDS}`, 'i'), (m) => ({ id: 'rsi-max', value: +m[1] })],
   [new RegExp(`rsi\\s*(?:\\(?\\s*14\\s*일?\\s*\\)?\\s*)?(?:가|이)?\\s*${NUM}\\s*${MIN_WORDS}`, 'i'), (m) => ({ id: 'rsi-min', value: +m[1] })],
-  [/과매도/, () => ({ id: 'rsi-max', value: 30 })],
+  // "과매도 확장" is the down-extended phrase below, not RSI.
+  [/과매도(?!\s*확장)/, () => ({ id: 'rsi-max', value: 30 })],
   [/과매수/, () => ({ id: 'rsi-min', value: 70 })],
   [new RegExp(`([13])\\s*개월\\s*(?:수익률|상승률|등락률|수익)?\\s*(?:이|가)?\\s*${SIGNED}\\s*%?\\s*${MIN_WORDS}`), (m) => ({ id: `ret${m[1]}m-min`, value: +m[2] })],
   [new RegExp(`([13])\\s*개월\\s*(?:수익률|상승률|등락률|수익)?\\s*(?:이|가)?\\s*${SIGNED}\\s*%?\\s*${MAX_WORDS}`), (m) => ({ id: `ret${m[1]}m-max`, value: +m[2] })],
@@ -65,13 +66,38 @@ const OR_WORDS = /또는|혹은|이거나|(?:^|\s)or(?=\s|$)|거나(?=[\s,]|$)/i
 const STRICT_WORDS = /미만|초과|넘는|넘게|보다\s*(?:큰|작은|많은|적은|높은|낮은)|아래/;
 const AFTER_MAX_INVERTED = /^\s*(이상|초과|넘는|넘게|보다\s*(?:큰|많은|높은))/;
 const AFTER_MIN_INVERTED = /^\s*(이하|미만|아래|까지|보다\s*(?:작은|적은|낮은))/;
+// A direction word a rule's own pattern did not take ("거래량 2배 초과") belongs to that bound: it is consumed with it
+// and sets strictness, instead of falling through to the name search.
+const AFTER_MAX_SAME = /^\s*(이하|미만|아래|까지|보다\s*(?:작은|적은|낮은))/;
+const AFTER_MIN_SAME = /^\s*(이상|초과|넘는|넘게|보다\s*(?:큰|많은|높은))/;
+
+// One sentence can name the same bound twice ("PER 10 이하, PER 20 이하", "저평가 PER 10 이하"). A typed number beats a
+// preset word (저평가 = PER 15), and two numbers intersect: the tighter bound wins, and at an equal value the strict one.
+function mergeBounds(found) {
+  const byId = new Map();
+  const tighter = (a, b) => {
+    const side = BOUNDS[a.id]?.[1];
+    if (!side) return b;
+    if (a.value !== b.value) return (side === 'max' ? a.value < b.value : a.value > b.value) ? a : b;
+    return a.strict ? a : b;
+  };
+  for (const item of found) {
+    const prior = byId.get(item.condition.id);
+    if (!prior) { byId.set(item.condition.id, item); continue; }
+    if (prior.preset !== item.preset) { byId.set(item.condition.id, prior.preset ? item : prior); continue; }
+    byId.set(item.condition.id, { ...item, condition: tighter(prior.condition, item.condition) });
+  }
+  // The sentence's first mention keeps its place in the list.
+  const order = [...new Set(found.map((item) => item.condition.id))];
+  return order.map((id) => byId.get(id).condition);
+}
 // The liquidity condition is in $ millions; "거래대금 50억 이상" matched the number alone, applied $50M and sent
 // "억 이상" to the name search (zero rows). A won unit after the number is reported, not converted.
 const AFTER_WON_UNIT = /^\s*(조|억|천만|만|원)\s*원?/;
 
 export function parseConditionText(text) {
   let rest = ` ${String(text || '')} `;
-  const conditions = [];
+  const found = [];
   const unsupported = [];
   const reasons = new Set(); // run-5: which rule refused, so the note names only that one
   const or = rest.match(OR_WORDS);
@@ -92,12 +118,18 @@ export function parseConditionText(text) {
       } else if (inverted) {
         unsupported.push(`${match[0].trim()} ${inverted[1]}`); reasons.add('inverted');
         end += inverted[0].length;
-      } else conditions.push(bound && STRICT_WORDS.test(match[0]) ? { ...condition, strict: true } : condition);
+      } else {
+        const same = bound && rest.slice(end).match(bound[1] === 'max' ? AFTER_MAX_SAME : AFTER_MIN_SAME);
+        if (same) end += same[0].length;
+        const words = `${match[0]}${same ? same[0] : ''}`;
+        // A rule whose pattern captured no number is a preset word (과매도, 저평가); a typed number replaces it.
+        found.push({ condition: bound && STRICT_WORDS.test(words) ? { ...condition, strict: true } : condition, preset: match.length === 1 });
+      }
       rest = `${rest.slice(0, match.index)} ${rest.slice(end)}`;
       match = rest.match(pattern);
     }
   }
   const unknown = rest.replace(OR_WORDS, ' ').replace(FILLER, ' ').split(' ').filter((word) => word && !STOP_WORDS.test(word)).join(' ');
-  const out = { conditions: normalizeConditions(conditions), unknown };
+  const out = { conditions: normalizeConditions(mergeBounds(found)), unknown };
   return unsupported.length ? { ...out, unsupported, reasons: [...reasons] } : out;
 }

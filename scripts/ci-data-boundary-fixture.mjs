@@ -93,8 +93,10 @@ for (const row of session) for (const market of ['US', 'KR']) {
 const thirteenF = [];
 for (const period of ['2026-03-31', '2026-06-30', '2026-09-30', '2025-12-31']) for (let t = Date.parse('2026-05-01T00:00:00Z'); t < Date.parse('2027-03-01T00:00:00Z'); t += 86400000 * 3) thirteenF.push([period, t, filing.thirteenFStale(period, t)]);
 // re-pinned once the deadline rolls over market holidays; the only changed sample is 2026-09-30 on 2027-02-16
-// (Presidents' Day 2027 moves its deadline to Feb 16), pinned in ci-masters-contract-check.mjs.
-check('v59.87 thirteenFStale (moved to domain/masters/filing-deadline.js) is unchanged', hash(thirteenF) === 'ad8018f673fdbc160237e5349e9313d4a6d3eeb2b4ad90a1fb5f93215caed0e7', hash(thirteenF));
+// (Presidents' Day 2027 moves its deadline to Feb 16), pinned in ci-masters-contract-check.mjs. Re-pinned again when the
+// deadline day was read on New York's clock instead of UTC's: the only changed sample is 2025-12-31 at
+// 2026-05-16T00:00Z (20:00 on May 15 in New York, still the due day), now not stale.
+check('v59.87 thirteenFStale (moved to domain/masters/filing-deadline.js) is unchanged', hash(thirteenF) === '789a30dbf8eeeeed99ceb20f9102b6ffd53e22e274fef9a53bf121ea1aeacfdd', hash(thirteenF));
 const tempPayload = { generatedAt: '2026-11-20T00:00:00Z', retained: ['jp'] };
 const tempMarkets = [{ id: 'us', asOf: '2026-11-19' }, { id: 'kr', asOf: '2026-11-11' }, { id: 'jp', asOf: '2026-11-19' }, { id: 'tw', asOf: '2026-11-05' }];
 const temp = [];

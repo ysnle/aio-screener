@@ -8,6 +8,17 @@ export const LIVE_CORE_FRESHNESS_SLA_HOURS = 12;
 const LIVE_CORE_FRESHNESS_SLA_MS = LIVE_CORE_FRESHNESS_SLA_HOURS * 60 * 60 * 1000;
 const RECONCILIATION_SCHEMA = 'reconciliation-status-v2';
 const RECONCILIATION_CATEGORY_COUNT = 22;
+const RECONCILIATION_STATUSES = Object.freeze(['MATCH', 'PARTIAL', 'BLOCKED', 'NOT_APPLICABLE']);
+// Twenty-two distinct categories, each with an id and a status from the report's vocabulary: 22 empty objects passed the
+// count check and read as 'ready'.
+const reconciliationCategoriesValid = (categories) => {
+  const ids = new Set();
+  for (const row of categories) {
+    if (!row || typeof row !== 'object' || typeof row.categoryId !== 'string' || !row.categoryId || !RECONCILIATION_STATUSES.includes(row.status)) return false;
+    ids.add(row.categoryId);
+  }
+  return ids.size === RECONCILIATION_CATEGORY_COUNT;
+};
 
 // An exact wall-clock window; a future artifact or a closed market never extends it.
 export function isStrictLiveCoreFreshnessAge(ageMs) {
@@ -16,7 +27,7 @@ export function isStrictLiveCoreFreshnessAge(ageMs) {
 
 // Reconciliation is ready only when it was built from the same market snapshot revision data.json carries.
 export function readReconciliationState(payload, marketSnapshotRevision, now = Date.now()) {
-  if (payload instanceof Error || !payload || payload.schemaVersion !== RECONCILIATION_SCHEMA || !Array.isArray(payload.categories) || payload.categories.length !== RECONCILIATION_CATEGORY_COUNT) {
+  if (payload instanceof Error || !payload || payload.schemaVersion !== RECONCILIATION_SCHEMA || !Array.isArray(payload.categories) || payload.categories.length !== RECONCILIATION_CATEGORY_COUNT || !reconciliationCategoriesValid(payload.categories)) {
     const detail = payload instanceof Error ? payload.message : payload === undefined ? 'not loaded' : 'invalid reconciliation payload';
     return { status: 'unavailable', checkedAt: now, detail };
   }
@@ -85,6 +96,9 @@ export function buildServerDataMeta(d, { reconciliation, now = Date.now() } = {}
   const macro = d.macro || {};
   const cycle = assessServerCycle(m, now);
   const num = (value) => (value == null ? null : Number(value));
+  // The report is bound to data.json's snapshot revision, so its age is that snapshot's: a report matching a snapshot
+  // the live-core window no longer accepts (48 hours old) is not 'ready'. The cycle grade decides, not the report's clock.
+  if (reconciliation?.status === 'ready' && !cycle.eligible) reconciliation = { ...reconciliation, status: 'stale', detail: 'market snapshot outside the live-core window' };
   return {
     generatedAt: m.generatedAt, rotationHistory: d.rotationHistory || null,
     attemptedAt: m.attemptedAt || m.generatedAt || null,

@@ -4,9 +4,9 @@ import { createKnowledgeCapabilityBatchLoader } from '../knowledge/capability-lo
 import { navigateKnowledgeRoute, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../navigation/knowledge-route-state.js';
 import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
 import { validateCurrentObservationsArtifact } from '../knowledge/current-observations.js';
-import { createKnowledgeLearningControls } from '../knowledge/learning-controls.js';
 import { BIGTECH_CASHFLOW, COMPANY_PROFILE_INDEX, artifactFamilyUrl, artifactFetcher, artifactUrl, loadArtifact, loadArtifactUrl } from '../../data/artifact-registry.js';
-import { AI_MAP_IDS, DATACENTER_GUIDE_ID, aiMapLayer, capitalFlowsView, datacenterChain, layerSupplyLinks } from '../../domain/knowledge/ai-map.js';
+import { AI_MAP_IDS, DATACENTER_GUIDE_ID, aiMapLayer, aiMapLinkId, capitalFlowsView, datacenterChain, layerSupplyLinks } from '../../domain/knowledge/ai-map.js';
+import { bigtechGroupFor } from '../../data/bigtech-cashflow.js';
 import { DOMAIN_LABELS, FOUNDATION_MODULE_LABELS, TAXONOMY_NODE_LABELS } from '../../domain/knowledge/atlas-labels.js';
 import { VALUE_CHAIN_LAYERS, PROFILE_LAYER_TO_ATLAS } from '../../domain/knowledge/value-chain-layers.js';
 import { AI_BOTTLENECK_LEAD_TIMES, AI_CAPEX_FLOW } from '../../domain/themes/ai-capex-flow.js';
@@ -21,6 +21,9 @@ import { arrivalTarget, returnToDocument } from '../components/knowledge-arrival
 import { periodLabelFor } from '../../domain/knowledge/route-metrics.js';
 
 const REVIEWED_AT = '2026-08-18';
+// The cloud stage's cash-flow figures pass the same freshness reader the AI 공급망 card uses: a stale file is left out,
+// not shown as current. datacenterChain reads `{ hyperscalers, source }`.
+const atlasBigtech = (root) => { const group = bigtechGroupFor(root); return group ? { ...root?.[BIGTECH_CASHFLOW.key], hyperscalers: group } : null; };
 const RESEARCH_URL = artifactUrl('atlas/source-packets.json');
 const FOUNDATIONS_URL = artifactUrl('atlas/foundations.json');
 const FOUNDATIONS_LESSONS_URL = artifactUrl('atlas/foundation-lessons.json');
@@ -434,9 +437,12 @@ export function createAtlasPage({ root = globalThis, documentRef = root.document
        const arrivalContext = parseKnowledgeTargetContext({ root, locationLike: root?.location });
        const arrivalNode = arrivalContext?.routeId === 'atlas' ? String(arrivalContext.knowledgeNode || '').replace(/^atlas:/, '') : '';
        const initialTab = arrivalNode ? 'taxonomy' : ATLAS_SECTIONS.includes(sharedRoute.mode) ? sharedRoute.mode : 'taxonomy';
-       // AI 지도 selection: which map, a layer of the value chain, and one node (a company, a chain stage); a link of the
-       // value chain is picked on the page and not kept in the address.
-       const aiMapFrom = (shared) => ({ map: AI_MAP_IDS.includes(shared.map) ? shared.map : 'value-chain', layer: aiMapLayer(shared.layer), node: shared.mode === 'aimap' ? shared.node || null : null, link: null });
+       // AI 지도 selection: which map, a layer of the value chain, one node (a company, a chain stage) and a supply link of
+       // the value chain — all in the address, so a shared or reloaded link opens the same pair list.
+       const aiMapFrom = (shared) => {
+         const map = AI_MAP_IDS.includes(shared.map) ? shared.map : 'value-chain';
+         return { map, layer: aiMapLayer(shared.layer), node: shared.mode === 'aimap' ? shared.node || null : null, link: shared.mode === 'aimap' && map === 'value-chain' ? aiMapLinkId(shared.link) : null };
+       };
        const learning = createAppKnowledgeLearningState(root);
        const initialLayerId = sharedRoute.chapter || 'F1';
        const initialModuleId = sharedRoute.lesson || (initialLayerId === 'F0' ? FOUNDATION_PRIMER_MODULES[0].id : 'energy-and-power');
@@ -458,6 +464,7 @@ export function createAtlasPage({ root = globalThis, documentRef = root.document
         node: state.tab === 'taxonomy' ? state.selectedDomainNodeId : state.tab === 'relationships' ? state.selectedRelationshipNodeId : state.tab === 'aimap' ? state.aiMap.node : null,
         map: state.tab === 'aimap' && state.aiMap.map !== AI_MAP_IDS[0] ? state.aiMap.map : null,
         layer: state.tab === 'aimap' && state.aiMap.map === 'value-chain' ? state.aiMap.layer : null,
+        link: state.tab === 'aimap' && state.aiMap.map === 'value-chain' ? aiMapLinkId(state.aiMap.link) : null,
         chapter: state.tab === 'foundations' ? state.selectedLayerId : null,
         lesson: state.tab === 'foundations' ? state.selectedModuleId : null,
         domain: state.tab === 'taxonomy' ? state.selectedDomainId : null,
@@ -491,7 +498,7 @@ export function createAtlasPage({ root = globalThis, documentRef = root.document
              playersOf: (layer) => valueChainLayerPlayers(layer, state.research, state.registry, profiles),
              supply: state.companyGraph ? layerSupplyLinks(state.companyGraph, layerOf) : null,
              failed: state.companyGraphError,
-             chain: state.taxonomyCoverage && guide ? datacenterChain({ coverage: state.taxonomyCoverage, guide, capexFlow: AI_CAPEX_FLOW, leadTimes: AI_BOTTLENECK_LEAD_TIMES, bigtech: root?.[BIGTECH_CASHFLOW.key] || null }) : null,
+             chain: state.taxonomyCoverage && guide ? datacenterChain({ coverage: state.taxonomyCoverage, guide, capexFlow: AI_CAPEX_FLOW, leadTimes: AI_BOTTLENECK_LEAD_TIMES, bigtech: atlasBigtech(root) }) : null,
              nodeLabel: (id) => TAXONOMY_NODE_LABELS[id] || id,
              capital: capitalView()
            }

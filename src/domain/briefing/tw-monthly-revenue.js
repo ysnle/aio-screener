@@ -40,7 +40,7 @@ export function buildTwRevenueView(artifact, { nowMs = Date.now(), loadState = '
     if (!members.length) continue;
     const paired = members.filter((c) => Number.isFinite(c.yearAgo) && c.yearAgo > 0);
     const yoyPct = paired.length ? pct(paired.reduce((s, c) => s + c.revenue, 0), paired.reduce((s, c) => s + c.yearAgo, 0)) : null;
-    groups.push({ id: group.id, name: group.name, yoyPct, reported: members.length, listed: (group.codes || []).length,
+    groups.push({ id: group.id, name: group.name, yoyPct, reported: members.length, paired: paired.length, listed: (group.codes || []).length,
       members: members.map((c) => ({ code: c.code, name: c.nameKo || c.sourceName, yoyPct: c.yoyPct ?? pct(c.revenue, c.yearAgo), momPct: c.momPct ?? pct(c.revenue, c.prevMonth) })) });
   }
   if (!groups.length) return { state: 'unavailable', reason: 'no-current-month' };
@@ -52,10 +52,11 @@ export function buildTwRevenueView(artifact, { nowMs = Date.now(), loadState = '
   const strongest = [...groups].filter((g) => g.yoyPct != null).sort((a, b) => b.yoyPct - a.yoyPct)[0];
   // "16개사 중 16개사가 늘었습니다" repeated the count; all or none is said as such.
   const upText = current.length === 1 ? '' : up === current.length ? `${current.length}개사 모두 늘었습니다` : up === 0 ? '늘어난 회사는 없습니다' : `${current.length}개사 중 ${up}개사가 늘었습니다`;
-  const reading = `대만 AI 공급망 ${current.length}개사의 ${monthLabel(month)} 매출 합계는 1년 전보다 ${signedPct(totalYoy)}${upText ? `이고, ${upText}.` : '입니다.'}`
+  // The year-over-year sum is over the companies with a year-ago month (paired), so that is the count it names.
+  const reading = `대만 AI 공급망 ${paired.length}개사의 ${monthLabel(month)} 매출 합계는 1년 전보다 ${signedPct(totalYoy)}${upText ? `이고, ${upText}.` : '입니다.'}`
     + (strongest && strongest.yoyPct > 0 ? ` 가장 크게 늘어난 묶음은 ${strongest.name} ${signedPct(strongest.yoyPct)}입니다.` : '')
     + (late ? ` ${monthLabel(month)}이 최신이라 지연된 상태입니다.` : '');
-  return { state: 'ok', month, tableDate: tableDateOf(artifact), generatedAt: artifact.generatedAt || null, reported: current.length, listed, up, totalYoy, late, groups, reading, source: artifact.source || null };
+  return { state: 'ok', month, tableDate: tableDateOf(artifact), generatedAt: artifact.generatedAt || null, reported: current.length, paired: paired.length, listed, up, totalYoy, late, groups, reading, source: artifact.source || null };
 }
 
 // A US listing reads a Taiwan company's line only through a name both sides already hold: the file's own Korean name for

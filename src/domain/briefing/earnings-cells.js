@@ -1,7 +1,7 @@
 // The four cells of a report (consensus, reported, next, reaction) and the ladder of why the price took it the way it did,
 // for 브리핑's report cards, 종목 and the chat (ui/components/event-briefs.js, ai/tools/stock-tools.js). Split from
 // reaction-read.js: 오늘 and 시장 상태 print only the result and guidance words, which stay there.
-import { readNumber, signedText, directionOf, usdScaleWords, usdPerShareText, thresholdText } from '../shared/number.js';
+import { readNumber, signedText, directionOf, usdScaleWords, usdPerShareText, thresholdText, pctChange } from '../shared/number.js';
 import { closeMoveBetween } from '../market/session/close-series.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstMinute } from '../content/kst-stamp.js';
@@ -125,7 +125,7 @@ export function reactionRead(brief, { row = null, history = [] } = {}) {
   // The run-up into the report: the 3-month return at the factor session with the reaction since the report taken out.
   const ret3m = row ? readRowNumber(row, 'ret3m') : null, since = readNumber(reaction.latestPct);
   const sameSession = row?.factorSessionDate === reaction.latestDate && reaction.latestDate && ret3m != null && since != null;
-  const runUp = sameSession ? ((1 + ret3m / 100) / (1 + since / 100) - 1) * 100 : null;
+  const runUp = sameSession ? pctChange(100 + ret3m, 100 + since) : null; // exact at RUN_UP_MIN
   // The semiconductor proxy is SOXX; only the three chip layers are read against it (oil, power and
   // software in the AI chain are not semiconductors and read against the S&P 500).
   const semi = SEMI_LAYERS.includes(brief.layer);

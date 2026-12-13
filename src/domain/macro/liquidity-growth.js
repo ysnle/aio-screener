@@ -87,11 +87,14 @@ export function monthlyYoySeries(series) {
   }).filter(Boolean);
 }
 
+const QUARTER_GAP_DAYS = Object.freeze([75, 105]);
 /** M04: quarter-over-quarter growth at an annual rate, for each quarter whose previous quarter is present. */
 export function annualizedQuarterlySeries(series) {
   return series.map((row, index) => {
     const prev = series[index - 1];
-    if (!prev || prev.value <= 0 || daysBetween(prev.date, row.date) > 100) return null;
+    // The previous quarter is about 91 days back: a month, the same day or a reversed order is not a quarter's growth.
+    const gap = prev ? daysBetween(prev.date, row.date) : null;
+    if (!prev || prev.value <= 0 || !(gap >= QUARTER_GAP_DAYS[0] && gap <= QUARTER_GAP_DAYS[1])) return null;
     return { date: row.date, value: ((row.value / prev.value) ** 4 - 1) * 100 };
   }).filter(Boolean);
 }

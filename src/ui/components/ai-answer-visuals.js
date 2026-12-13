@@ -4,7 +4,8 @@
 // per-page chat path. Each figure states its basis date; a figure whose data is missing is not drawn.
 import { escapeHtml as esc } from '../html.js';
 import { analyzeChart } from '../../domain/technical/chart-analysis.js';
-import { completedSettledBars } from '../../data/settled-daily-bars.js';
+import { loadCompletedDailyBars } from '../../data/daily-chart-bars.js';
+import { chartSubjectOf } from '../../domain/technical/chart-subject.js';
 import { requestFiscalHistory } from './fiscal-read.js';
 import { parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { crossroadsForRoot } from './scenario-nav.js';
@@ -56,15 +57,17 @@ function axisLabels(min, max, y, width, fmt) {
   return [max, (max + min) / 2, min].map((value) => `<line x1="60" x2="${width - 6}" y1="${y(value).toFixed(1)}" y2="${y(value).toFixed(1)}" stroke="var(--chart-grid)"/><text x="56" y="${(y(value) + 4).toFixed(1)}" text-anchor="end" font-size="13" fill="var(--color-text-secondary)">${esc(fmt(value))}</text>`).join('');
 }
 
+// The screens' one daily-bar loader (the shared request per symbol and range, the settled closes and the Korean
+// fallback series), so an answer's figure draws the bars the chart screen draws.
 async function loadBars(root, symbol, range) {
-  const payload = await Promise.resolve(root?._aioFetchYahooChartData?.(symbol, range, '1d')).catch(() => null);
-  return completedSettledBars(root, symbol, payload).bars;
+  return (await loadCompletedDailyBars(root, symbol, { range }).catch(() => ({ bars: [] }))).bars || [];
 }
 
 // Close, 50-day and 200-day lines over the last ~6 months, with the 52-week high and the chart state.
 export async function buildPriceVisual({ documentRef: doc, root, symbol }) {
   const bars = await loadBars(root, symbol, '2y');
-  const analysis = analyzeChart(bars);
+  // Read as what the symbol is (an index, rate or fund has no company setup words), like the chart screen.
+  const analysis = analyzeChart(bars, { subject: chartSubjectOf(symbol) });
   if (!analysis.available) return null;
   const span = Math.min(126, analysis.bars.length);
   const start = analysis.bars.length - span;

@@ -78,18 +78,11 @@ export function createSessionCompare(ctx) {
   const symbolOf = (row) => row?.sym || row?.symbol;
   const setOf = (name) => new Set((view?.counts[name] || []).map((entry) => entry.symbol));
 
+  // The line's place is the markup's (index.html, first under the table); this controller only fills it and listens.
+  let wired = null;
   function host() {
-    let line = documentRef.getElementById('scr-session-diff');
-    if (line) return line;
-    const anchor = documentRef.getElementById('scr-result-held') || documentRef.getElementById('screener-result-count')?.parentElement;
-    if (!anchor) return null;
-    line = documentRef.createElement('div');
-    line.id = 'scr-session-diff';
-    line.className = 'scr-session-diff';
-    line.setAttribute('role', 'group');
-    line.setAttribute('aria-label', '지난 세션 비교');
-    line.addEventListener('click', onClick);
-    anchor.after(line);
+    const line = documentRef.getElementById('scr-session-diff');
+    if (line && wired !== line) { wired?.removeEventListener('click', onClick); line.addEventListener('click', onClick); wired = line; }
     return line;
   }
 
@@ -227,7 +220,10 @@ export function createSessionCompare(ctx) {
   bag?.add(() => {
     generation += 1;
     if (ctx.sessionCompare === compare) ctx.sessionCompare = null;
-    documentRef.getElementById('scr-session-diff')?.remove();
+    wired?.removeEventListener('click', onClick);
+    wired = null;
+    const line = documentRef.getElementById('scr-session-diff');
+    if (line) { line.hidden = true; line.replaceChildren(); }
   });
   return compare;
 }

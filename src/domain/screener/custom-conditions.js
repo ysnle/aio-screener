@@ -15,6 +15,7 @@ import { extensionMultiple } from '../technical/definitions.js';
 import { RULES } from '../rules/thresholds.js';
 import { finiteNumber as finite } from '../shared/number.js';
 import { maOrder } from '../technical/ma-order.js';
+import { customConditionKey } from '../../data/contracts/screener.js';
 
 // The close and each average from their distances, fastest first: the close sits at 0 and the N-day average at −pctSmaN,
 // so the one order rule reads them (negation is exact, so no distance pair changes its order).
@@ -171,11 +172,23 @@ export const CUSTOM_RECIPES = Object.freeze([
   ['포켓 피벗 + 확장 전', [{ id: 'pocket-pivot' }, { id: 'not-extended', value: 4 }, { id: 'no-climax' }]]
 ].map(([label, conditions]) => Object.freeze({ label, conditions: Object.freeze(conditions) })));
 
+/**
+ * The one comparison word for a bound: 이상/이하 when the bound value itself passes, 초과/미만 when it does not.
+ * Every explanation of a threshold (condition chips, screen-definition chips, a row's margins) says it through here.
+ */
+export function boundWord(side, { strict = false } = {}) {
+  return side === 'min' ? (strict ? '초과' : '이상') : (strict ? '미만' : '이하');
+}
+/** The word for one side of a screen-definition range node, read from the node's own `inclusive` flag. */
+export function rangeBoundWord(node, side) {
+  return boundWord(side, { strict: node?.inclusive === false });
+}
+
 /** The template label with 이하/이상 turned into 미만/초과 for a strict condition ({n} left in place). */
 export function conditionTemplate(condition) {
   const template = BY_ID.get(condition?.id);
   if (!template) return '';
-  return condition.strict === true && BOUNDS[template.id] ? template.label.replace(/이하|이상/, (word) => (word === '이하' ? '미만' : '초과')) : template.label;
+  return condition.strict === true && BOUNDS[template.id] ? template.label.replace(/이하|이상/, (word) => boundWord(word === '이하' ? 'max' : 'min', { strict: true })) : template.label;
 }
 
 export function conditionLabel(condition) {
@@ -203,6 +216,16 @@ export function parseConditionValue(text) {
   try { return normalizeConditions(JSON.parse(String(text || '[]'))); } catch { return []; }
 }
 
+// The table prints a bounded field at a fixed precision (ADR 4.005 shows 4.0%); the bound compares the value the reader
+// sees, so a row shown at the threshold is judged at the threshold. Scaled fields (dollar volume) are compared raw.
+const DISPLAY_DIGITS = Object.freeze({ rvol20: 2 });
+function shownValue(field, value) {
+  const number = finite(value);
+  if (number == null) return value;
+  const digits = DISPLAY_DIGITS[field] ?? 1;
+  return Number(number.toFixed(digits));
+}
+
 /** true / false, or null when the row lacks a field the condition reads. */
 export function evaluateCondition(condition, row, read) {
   const template = BY_ID.get(condition?.id);
@@ -215,9 +238,22 @@ export function evaluateCondition(condition, row, read) {
   }
   for (const key of template.optional || []) values[key] = read(row, key);
   const n = finite(condition.value) ?? template.value;
-  const bound = condition.strict === true ? BOUNDS[template.id] : null;
-  if (bound && Number(values[bound[0]]) === n * (bound[2] || 1)) return false;
+  const bound = BOUNDS[template.id];
+  if (bound && !bound[2]) values[bound[0]] = shownValue(bound[0], values[bound[0]]);
+  if (bound && condition.strict === true && Number(values[bound[0]]) === n * (bound[2] || 1)) return false;
   return template.test(values, n) === true;
+}
+
+/**
+ * Each row with `conditionVerdicts`: this evaluator's verdict (true / false / null for no data) for every chosen
+ * condition, keyed by customConditionKey. A screen run judges its 맞춤 조건 from these, and a stored run keeps them, so
+ * the run, the table and a replay agree without the run engine carrying the evaluator or the conditions' own files.
+ */
+export function withConditionVerdicts(rows, conditions, read) {
+  const list = Array.isArray(rows) ? rows : [];
+  const chosen = (Array.isArray(conditions) ? conditions : []).filter((condition) => BY_ID.has(condition?.id));
+  if (!chosen.length || typeof read !== 'function') return list;
+  return list.map((row) => ({ ...row, conditionVerdicts: Object.fromEntries(chosen.map((condition) => [customConditionKey(condition), evaluateCondition(condition, row, read)])) }));
 }
 
 /** Ids of conditions that at least one row can be judged on (a market without the data greys them out). */

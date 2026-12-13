@@ -13,6 +13,8 @@ function claimsValid(analysis, metricRows) {
   const metricIds = metricRows.map((row) => row.evidenceId).filter(Boolean);
   const newsRows = Array.isArray(analysis.newsEvidence) ? analysis.newsEvidence : [];
   return analysis.schemaVersion === 'market-analysis.v2' && Array.isArray(analysis.claims)
+    // No claim is no evidence: an empty list must not pass every() vacuously.
+    && analysis.claims.length > 0
     && analysis.claims.every((claim) => claim && claim.text && Array.isArray(claim.evidenceIds) && claim.evidenceIds.length > 0
       && claim.evidenceIds.every((id) => metricIds.includes(id) || newsRows.some((row) => row.evidenceId === id)));
 }

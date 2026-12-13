@@ -132,9 +132,15 @@ export async function genScreenReadings({ data = null, history = [], previous = 
 }
 
 /** One short outcome code for meta.aiUsage (a code only): the most telling screen outcome of the run. */
-const OUTCOME_ORDER = ['blocked', 'verified-after-retry', 'verified', 'run-request-cap', 'blocked-key-held', 'packet-unavailable', 'reused', 'not-configured'];
+// A provider failure (provider-timeout, provider-response-incomplete …) of this run is named right after a validation block:
+// it used to rank below every listed code, so a run whose other screens were held by an earlier blocked key reported
+// blocked-key-held and the provider outage never reached the usage ledger.
+const PROVIDER_OUTCOME = 'provider-*';
+const OUTCOME_ORDER = ['blocked', PROVIDER_OUTCOME, 'verified-after-retry', 'verified', 'run-request-cap', 'blocked-key-held', 'packet-unavailable', 'reused', 'not-configured'];
 export function screenReadingsOutcome(run) {
   const seen = Object.values(run?.outcomes || {});
-  const code = OUTCOME_ORDER.find((outcome) => seen.includes(outcome)) || seen.find((outcome) => REASON.test(String(outcome))) || 'no-screens';
+  // A provider outcome is the reason code the request returned (any code that is not one of the listed run outcomes).
+  const pick = (outcome) => (outcome === PROVIDER_OUTCOME ? seen.find((code) => !OUTCOME_ORDER.includes(code) && REASON.test(String(code))) : seen.includes(outcome) ? outcome : null);
+  const code = OUTCOME_ORDER.map(pick).find(Boolean) || 'no-screens';
   return reasonCode(code, 'unknown');
 }

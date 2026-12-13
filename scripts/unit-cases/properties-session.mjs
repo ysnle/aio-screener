@@ -16,7 +16,7 @@ import {
   latestCompletedUsSession, latestCompletedKrSession, latestCompletedSession, isLatestUsRegularClose,
   resolveMarketCalendarSession, countOpenSessionsBetween, openSessionDatesBetween, MARKET_CALENDAR_REGISTRY
 } from '../../src/domain/market/session/market-calendar.js';
-import { isCloseSessionDate, sessionPointBack, observationSessionsBack } from '../../src/domain/market/session/close-series.js';
+import { isCloseSessionDate, sessionPointBack, observationSessionsBack, pointBackSlack } from '../../src/domain/market/session/close-series.js';
 import { usSessionPhase, krxSessionPhase } from '../../src/domain/market/session/session-phase.js';
 
 // Real defects found on the current code go here (name, input, observed, expected); the file still passes.
@@ -363,7 +363,7 @@ export default async function run({ fail }) {
     const { market, n } = input;
     const got = impl(series, n, market);
     const last = series[series.length - 1];
-    const slack = n === 1 ? 0 : Math.max(2, Math.ceil(n * 0.15));
+    const slack = pointBackSlack(n);
     const candidates = series.slice(0, -1).filter((p) => countOpenSessionsBetween(p.date, last.date, market) >= n);
     const nearest = candidates[candidates.length - 1] || null;
     const want = nearest && countOpenSessionsBetween(nearest.date, last.date, market) <= n + slack ? nearest : null;

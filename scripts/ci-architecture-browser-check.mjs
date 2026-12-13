@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { scenarioOutcomeFingerprints } from '../src/domain/scenarios/outcome-fingerprints.js';
 import { closeAll, startLocalServer, freePort } from './lib/browser-gate.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -804,6 +805,11 @@ try {
 
   await page.evaluate(() => window.showPage('sentiment'));
   await page.waitForFunction(() => document.getElementById('page-sentiment')?.dataset.aioArchitectureRoute === 'sentiment');
+  // The lower chart loads on approach. Its slot is empty before the import,
+  // so scroll the history card into view, then require the actual chart.
+  await page.evaluate(() => window.showPage('signal'));
+  await page.locator('#regime-history').scrollIntoViewIfNeeded();
+  await page.locator('#regime-radar-host svg[role="img"]').waitFor({ state: 'visible' });
   if (errors.length) throw new Error(`browser errors: ${errors.join(' | ')}`);
   // A late history record changes the story's evidence while the reader is inside its disclosure.
   const storyPage = await browser.newPage({ viewport: DESKTOP_PRIMARY_VIEWPORT, serviceWorkers: 'block' });
@@ -812,7 +818,14 @@ try {
   try {
     await storyPage.addInitScript(() => localStorage.setItem('aio_disclaimer_ack_v1', '1'));
     await storyPage.route('**/*', (route) => route.request().url().startsWith(`http://127.0.0.1:${port}/`) ? route.continue() : route.abort());
-    await storyPage.route('**/public-data/scenario-outcomes.json*', async (route) => { await heldHistory; await route.fallback(); });
+    // This tests focus across a repaint. The weekly artifact can legitimately
+    // have an older definition, in which case it must not trigger that repaint.
+    // Deliver a current, empty record without relabelling any published figures.
+    await storyPage.route('**/public-data/scenario-outcomes.json*', async (route) => {
+      await heldHistory;
+      const fingerprints = scenarioOutcomeFingerprints();
+      await route.fulfill({ json: { schemaVersion: fingerprints.schema, generatedAt: new Date().toISOString(), fingerprints, branches: {} } });
+    });
     await storyPage.goto(`${baseUrl}#signal?view=story`, { waitUntil: 'domcontentloaded' });
     // The top stories are unfolded (no .mk-narr__more fold). What the reader can be inside is a story's link
     // to its scenario; the late record repaints the section and must keep that keyboard focus on the same control.

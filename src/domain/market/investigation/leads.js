@@ -45,6 +45,14 @@ function onLatestSession(fact, sessions) {
   return !session || fact.date === session;
 }
 
+// The change as the lead line prints it: a provisional close that settles to another figure is a different lead. A live
+// (24-hour) move is keyed without it, or every refresh of a moving quote would ask again.
+const leadValueKey = (fact) => {
+  const change = readNumber(fact?.change);
+  if (change == null) return '';
+  return signedText(change, fact.changeUnit === 'bp' || fact.unit === 'bp' ? 0 : 2);
+};
+
 /**
  * The move leads: lead-tier moves of the latest session, largest first, at most maxPriceLeads prices, maxStockLeads
  * stocks and maxGroupLeads groups (a group whose members include a stock already led is the same story, not another).
@@ -65,6 +73,7 @@ export function moveLeads(day) {
     if (fact.kind === 'stock-move') (fact.subjects || []).forEach((sym) => stocks.add(sym));
     taken[fact.kind] += 1;
     leads.push({ id: fact.id, kind: fact.kind, label: fact.label || fact.asset || fact.group || '', date: fact.date, materiality: weight(fact), text: moveLine(fact),
+      basis: fact.basis === 'live' ? 'live' : fact.provisional === true ? 'provisional' : 'close', value: fact.basis === 'live' ? '' : leadValueKey(fact),
       subjects: Array.isArray(fact.subjects) ? fact.subjects.slice(0, 3) : [], topics: Array.isArray(fact.topics) ? fact.topics.slice(0, 4) : [] });
   }
   return leads;
@@ -114,5 +123,8 @@ export function selectLeads({ day = null, state = null } = {}) {
   const words = stateLeads(state?.current?.words || null, state?.prior || null);
   const leads = [...moves, ...words].slice(0, LIMIT.maxLeads);
   // A move lead's id carries its own close date, so the Korean close re-keys only when it adds a Korean lead.
-  return { session: sessions, leads, quiet: leads.length === 0, keySource: [sessions.us || '', ...leads.map((lead) => lead.id)].join('|') };
+  // A move lead keys on its basis (live, provisional or settled close) and its printed change too: a fact id is
+  // price:asset:date, so a provisional close and the settled one shared the id and the first answer was reused.
+  const keyOf = (lead) => (lead.basis ? `${lead.id}@${lead.basis}:${lead.value}` : lead.id);
+  return { session: sessions, leads, quiet: leads.length === 0, keySource: [sessions.us || '', ...leads.map(keyOf)].join('|') };
 }

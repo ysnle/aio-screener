@@ -506,6 +506,32 @@ function _pfIrr(cashflows) {
   return (low + high) / 2;
 }
 
+// How many money-weighted rates zero the NPV over the same search range. A ledger whose flows change sign more than
+// once can have several (-1, +6, -11, +6 is zero at 0%, 100% and 200%); bisection returns whichever its bracket
+// reaches first, so a count above one is a hold, not a figure. Scanned on a geometric grid of (1 + r).
+function _pfIrrRootCount(cashflows) {
+  if (!Array.isArray(cashflows) || cashflows.length < 2) return 0;
+  var steps = 4000;
+  var lowGrowth = 1 - 0.9999;
+  var highGrowth = 11;
+  var ratio = Math.pow(highGrowth / lowGrowth, 1 / steps);
+  var roots = 0;
+  var lastSign = 0;
+  var afterZero = false;
+  for (var k = 0; k <= steps; k += 1) {
+    var growth = lowGrowth * Math.pow(ratio, k);
+    var total = 0;
+    for (var i = 0; i < cashflows.length; i += 1) total += cashflows[i].amount / Math.pow(growth, cashflows[i].years);
+    if (!isFinite(total)) continue;
+    var sign = total > 0 ? 1 : total < 0 ? -1 : 0;
+    if (sign === 0) { if (!afterZero) roots += 1; afterZero = true; continue; }
+    if (lastSign !== 0 && sign !== lastSign && !afterZero) roots += 1;
+    lastSign = sign;
+    afterZero = false;
+  }
+  return roots;
+}
+
 /**
  * Account performance (TWR/MWR) is a ledger claim, not a portfolio-shape
  * claim: without period trades, cashflows, corporate actions and valuation
@@ -589,6 +615,9 @@ export function assessAccountPerformance(input) {
     if (!(denominator > 0)) return blocked('account-period-return-undefined', '한 기간의 시작 자본이 0 이하라 기간 수익률이 정의되지 않습니다.');
     var periodReturn = numerator / denominator - 1;
     if (!isFinite(periodReturn)) return blocked('account-period-return-undefined', '기간 수익률이 정의되지 않아 TWR을 연결하지 않습니다.');
+    // A period cannot lose more than everything: below -100% means the ledger is missing a flow or a mark (a deposit
+    // of 50 into an end value of 10 read -500% as a finished TWR).
+    if (periodReturn < -1) return blocked('account-period-return-below-total-loss', previous.date + '~' + current.date + ' 기간 수익률이 -100%보다 낮게 나와 원장에 빠진 입출금이나 평가액이 있는 것으로 보고 계산하지 않았습니다.');
     growth *= (1 + periodReturn);
     periods.push({ start: previous.date, end: current.date, startValue: previous.amount, endValue: current.amount, netFlow: netFlow, periodReturn: periodReturn });
   }
@@ -627,7 +656,8 @@ export function assessAccountPerformance(input) {
   });
   cashflows.push({ years: terminalYears, amount: valuations[valuations.length - 1].amount });
   if (!flowResolvable || terminalYears == null) return blocked('account-flow-date-unparseable', '원장 거래 날짜를 해석할 수 없어 MWR를 계산하지 않습니다.');
-  var mwr = _pfIrr(cashflows);
+  var irrRoots = _pfIrrRootCount(cashflows);
+  var mwr = irrRoots > 1 ? null : _pfIrr(cashflows);
   // Annualising a sample shorter than a year extrapolates it (one month at +5% reads +77.6% a year), so under a year
   // the figure to show is the money-weighted return over the sample itself; `mwr` stays the annualised IRR.
   var mwrAnnualized = terminalYears >= 1;
@@ -636,7 +666,8 @@ export function assessAccountPerformance(input) {
   var warnings = [];
   // v59.45 (PASS22): _pfIrr holds for several reasons (one-sided flows, no sign change in its search range, an
   // unbounded value) — the warning no longer names only one of them.
-  if (mwr == null) warnings.push('MWR(금액가중수익률)은 이 원장에서 하나의 값으로 정해지지 않아 계산하지 않았습니다 — TWR만 게시합니다.');
+  if (irrRoots > 1) warnings.push('MWR(금액가중수익률)은 이 원장의 입출금 흐름에서 답이 ' + irrRoots + '개 나와 하나로 정할 수 없어 계산하지 않았습니다 — TWR만 게시합니다.');
+  else if (mwr == null) warnings.push('MWR(금액가중수익률)은 이 원장에서 하나의 값으로 정해지지 않아 계산하지 않았습니다 — TWR만 게시합니다.');
   if (interiorFlows) warnings.push('입출금 ' + interiorFlows + '건의 날짜에 평가액이 없어 TWR은 그 입출금을 기간 ' + (flowTiming === 'start-of-period' ? '시작' : '끝') + '에 둔 근사치입니다 — 입출금일 평가액을 원장에 넣으면 정확한 시간가중 수익률이 됩니다.');
 
   return {
@@ -645,7 +676,7 @@ export function assessAccountPerformance(input) {
     twr: twr,
     mwr: mwr,
     irr: mwr,
-    mwrHold: mwr == null ? 'account-irr-not-bracketed' : null,
+    mwrHold: irrRoots > 1 ? 'account-irr-multiple-roots' : mwr == null ? 'account-irr-not-bracketed' : null,
     currency: currency,
     dayCount: dayCount,
     flowTiming: flowTiming,

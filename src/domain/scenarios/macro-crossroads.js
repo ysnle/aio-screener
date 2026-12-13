@@ -18,7 +18,7 @@ import { changeBand, bandDirection, changeOverDays, inflationDirection, oilDiver
 import { BRANCH_ANALOGS, analogOutcome, frequencyText, BASE_RATE_SE, pastEvidence } from './analogs.js';
 import { EXPOSURE_TAGS } from './exposures.js';
 import { currentScenarioOutcomes } from './outcome-fingerprints.js';
-import { signedText, finiteNumber as finite } from '../shared/number.js';
+import { signedText, finiteNumber as finite, pctChange } from '../shared/number.js';
 import { crossAssetVerdicts } from '../macro/cross-asset-relations.js';
 import { isoDay } from '../shared/session-date.js';
 import { shortDate as md } from '../content/date-labels.js';
@@ -33,7 +33,7 @@ const last = (series) => series.length ? series[series.length - 1] : null;
 // "20거래일" counts open sessions like 시장 상태 and 매크로 (sessionPointBack), not array slots — a gap
 // in the record made WTI read -7.2% here and -11.4% there on the same day.
 const changeOver = (series, n) => { const back = sessionPointBack(series, n); return back ? series[series.length - 1].value - back.value : null; };
-const pctOver = (series, n) => { const back = sessionPointBack(series, n); return back?.value ? (series[series.length - 1].value / back.value - 1) * 100 : null; };
+const pctOver = (series, n) => { const back = sessionPointBack(series, n); return back?.value ? pctChange(series[series.length - 1].value, back.value) : null; };
 // A − B over 20 sessions on date-paired closes ({ date, a, b }); the pair must end on `endDate`, else held with both dates.
 function pairedGap(pairs, endDate, kind) {
   const end = last(pairs);
@@ -100,7 +100,7 @@ export function upcomingMacroEvents({ releases = {}, schedules = {}, nowMs = Dat
 
 /** The latest published value of each scorable release (what the producer compares against the branch triggers). */
 export function releaseActuals(macroHistory) {
-  const mom = (field) => { const s = seriesOf(macroHistory, field); return s.length > 1 && s[s.length - 2].value ? { date: last(s).date, value: (last(s).value / s[s.length - 2].value - 1) * 100 } : null; };
+  const mom = (field) => { const s = seriesOf(macroHistory, field); return s.length > 1 && s[s.length - 2].value ? { date: last(s).date, value: pctChange(last(s).value, s[s.length - 2].value) } : null; };
   const out = {};
   const core = mom('coreCpiIndex'), head = mom('cpiIndex');
   if (core) { const headMoM = head?.date === core.date ? head.value : null; out['us-cpi'] = { period: core.date, coreMoM: core.value, headMoM, missing: headMoM == null ? ['cpiIndex'] : [] }; }
@@ -115,7 +115,7 @@ export function releaseActuals(macroHistory) {
   const pce = mom('corePceIndex');
   if (pce) out['us-pce'] = { period: pce.date, coreMoM: pce.value };
   const retail = seriesOf(macroHistory, 'retailSales');
-  if (retail.length > 2) { const m = (i) => (retail[i].value / retail[i - 1].value - 1) * 100; out['us-retail'] = { period: last(retail).date, mom: m(retail.length - 1), prevMom: m(retail.length - 2) }; }
+  if (retail.length > 2) { const m = (i) => pctChange(retail[i].value, retail[i - 1].value); out['us-retail'] = { period: last(retail).date, mom: m(retail.length - 1), prevMom: m(retail.length - 2) }; }
   const fed = seriesOf(macroHistory, 'fedTargetUpper');
   // The target range is a daily series: the "release" is the last change, dated by the day it took effect.
   if (fed.length > 1) { let i = fed.length - 1; while (i > 0 && fed[i - 1].value === fed[i].value) i -= 1; if (i > 0) out['us-fed-rate'] = { period: fed[i].date, upperDelta: fed[i].value - fed[i - 1].value }; }
@@ -147,7 +147,7 @@ export function buildScenarioSignals({ read = null, macroHistory = null, history
   const pricing = finite(policy.pricing);
   const vixLast = last(vix), vix3mLast = last(vix3m);
   const oil20 = pctOver(wti, 20);
-  const oilVsYear = wti.length >= 120 ? (last(wti).value / (wti.slice(-250).reduce((sum, p) => sum + p.value, 0) / Math.min(250, wti.length)) - 1) * 100 : null;
+  const oilVsYear = wti.length >= 120 ? pctChange(last(wti).value, wti.slice(-250).reduce((sum, p) => sum + p.value, 0) / Math.min(250, wti.length)) : null;
   const hy20 = changeOver(hy, 20);
   // 10y − 2y paired by date (bear steepening); SOXX against the S&P 500 is
   // the AI-leadership measure (it was the Nasdaq-100, with SMH beside it).

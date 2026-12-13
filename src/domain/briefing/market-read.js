@@ -1278,8 +1278,12 @@ export function buildMarketRegime(input = {}) {
   // 2. Breadth — participation behind the index. Both windows must be present to call it broad.
   {
     const b20 = s.breadth20?.value ?? null;
-    const b50 = s.breadth50?.value ?? null;
-    const b200 = s.breadth200?.value ?? null;
+    // The two windows are one reading only on one date: with different dates the older window is left out, so a pair of
+    // different sessions never reads as broad (favorable needs both).
+    const d50 = s.breadth50?.date || null, d200 = s.breadth200?.date || null;
+    const lagged = !!(d50 && d200 && d50 !== d200);
+    const b50 = lagged && d50 < d200 ? null : s.breadth50?.value ?? null;
+    const b200 = lagged && d200 < d50 ? null : s.breadth200?.value ?? null;
     const adv = s.advanceRatio?.value ?? null;
     const advPct = adv == null ? null : adv <= 1 ? adv * 100 : adv;
     const rut20 = s.rut ? pct(s.rut.value, s.rut.d20) : null;

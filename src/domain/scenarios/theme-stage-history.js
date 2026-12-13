@@ -3,13 +3,23 @@
 // session (US 11/30 and KR 12/1 on 12/1 evening). theme-stage-history.json is producer input only — recomputed over US
 // session dates from closes, without the live withholding checks — and reaches screens solely through that merge,
 // for days and themes the record lacks.
+import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
+import { isoDay } from '../shared/session-date.js';
 
-/** The last `limit` recorded sessions of a theme (a theme row, not a screener row), the live stage standing in for its own basis date. */
+/**
+ * The last `limit` recorded sessions of a theme (a theme row, not a screener row), the live stage standing in for its own
+ * basis date. The record files both markets' days together, so a day the theme's own exchange was closed (the other
+ * market's holiday or a weekend row) is dropped: kept, it took a position in the three-position change window and pushed
+ * a real change out of it. A basis that is not an ISO date is not a session and never stands in as the current day.
+ */
 export function stageHistoryOf(history, theme, limit = 10) {
   const key = `${theme.market}:${theme.id}`;
-  const days = (Array.isArray(history) ? history : []).filter((day) => day?.date && (!theme.basis || day.date < theme.basis))
+  const basis = isoDay(theme.basis);
+  const market = String(theme.market || 'US').toUpperCase() === 'KR' ? 'KR' : 'US';
+  const ownSession = (date) => resolveMarketCalendarSession({ market, date }).status !== 'closed';
+  const days = (Array.isArray(history) ? history : []).filter((day) => isoDay(day?.date) && (!basis || day.date < basis) && ownSession(day.date))
     .map((day) => ({ date: day.date, state: Array.isArray(day.themes?.[key]) ? day.themes[key][1] ?? null : undefined, ret1m: Array.isArray(day.themes?.[key]) ? day.themes[key][0] : null, recomputed: day.recomputed === true }));
-  if (theme.basis) days.push({ date: theme.basis, state: theme.state ?? null, ret1m: theme.ret1m, live: true });
+  if (basis) days.push({ date: basis, state: theme.state ?? null, ret1m: theme.ret1m, live: true });
   return days.slice(-limit);
 }
 

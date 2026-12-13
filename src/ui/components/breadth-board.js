@@ -93,6 +93,7 @@ export function buildBreadthCards(history = []) {
   const ratio10 = movers?.windows.find((row) => row.n === MOVER_RULES.windows[1])?.value ?? null;
   const lastOf = (list) => list[list.length - 1] || null;
   const pct = (value) => `${value.toFixed(0)}%`;
+  const byDate = (list) => new Map(list.map((point) => [point.date, point.value]));
   return [
     { id: 'b20', group: 'participation', title: '20일선 위 종목 비율', note: '단기 참여도 — 빠르게 움직여 반등·이탈을 먼저 보여 줌', series: pctSeries('breadth20'), refLines: [40, 60], format: pct, domain: [0, 100] },
     { id: 'b40', group: 'participation', title: '40일선 위 종목 비율', note: '20% 아래는 지나친 하락(과매도), 80% 위는 지나친 상승(과열)으로 보는 관례 구간 — 극단에서 방향이 바뀌는지 확인', series: pctSeries('breadth40'), refLines: [20, 80], format: pct, domain: [0, 100] },
@@ -101,10 +102,12 @@ export function buildBreadthCards(history = []) {
     { id: 'adv', group: 'participation', title: '상승 종목 비율 (10일 평균)', note: '하루치는 소음이 커서 10일 평균으로 봄 — 50% 위면 상승 종목 우세', series: trailingWindowMean(advance, 10).slice(-WINDOW), refLines: [50], format: pct },
     { id: 'ad', group: 'participation', title: '누적 상승-하락 종목 수 (A/D 라인)', note: '지수(시장 상태의 추세 차트)와 같이 오르면 넓은 상승, 지수만 오르면 괴리 — 시작점은 기록 첫날이라 높이보다 방향을 봄', series: cumulative(series('advanceDecline')).slice(-WINDOW), refLines: [], format: count, changeUnit: '', changeDigits: 0 },
     { id: 'hl', group: 'leadership', title: '52주 신고가 − 신저가 종목 수', note: '장중 고가·저가가 지난 1년 범위를 넘은 종목 수(그날 종가가 내려도 셈) — 신고가가 많으면 강한 종목이 우세, 며칠 이어지는지로 확산 여부를 봄, 지수 고점에서 신저가가 늘면 괴리 신호', series: difference(highs, lows).slice(-WINDOW), refLines: [0], format: signedCount, changeUnit: '', changeDigits: 0,
-      latest: lastOf(highs) && lastOf(lows) ? `신고가 ${count(lastOf(highs).value)}, 신저가 ${count(lastOf(lows).value)}` : null, drill: ['newHigh', 'newLow'] },
+      latest: lastOf(highs) && lastOf(lows) ? `신고가 ${count(lastOf(highs).value)}, 신저가 ${count(lastOf(lows).value)}` : null, drill: ['newHigh', 'newLow'],
+      drillCounts: { newHigh: byDate(highs), newLow: byDate(lows) } },
     { id: 'mv', group: 'leadership', title: '4% 이상 상승 ÷ 하락 종목 수 (5일 합 비율)', note: `거래량이 늘며 하루 4% 넘게 움직인 종목 — 최근 5·10거래일 상승 합을 하락 합으로 나눈 비율(하락 합이 0이면 비율 없음). 하루 하락이 상승의 ${MOVER_RULES.extremeDayMultiple}배를 넘고 5일 비율이 ${MOVER_RULES.extremeRatioBelow} 미만이면 '${MOVER_WORDS.extreme}', 하루 상승이 하락의 ${RULES.bottomWatch.thrustRatio}배 이상이면 '${MOVER_WORDS.thrust}' — 추력은 바닥 확인이 아닌 조건 하나`,
       series: ratio5.slice(-WINDOW), refLines: [...MOVER_RULES.refLines], format: (value) => value.toFixed(2), changeUnit: '', changeDigits: 2, stateWord: movers?.word || null,
-      latest: movers ? `${shortDate(movers.day.date)} 상승 ${count(movers.day.up)}, 하락 ${count(movers.day.down)}${ratio10 != null ? `, 10일 비율 ${ratio10.toFixed(2)}` : ''}` : null, drill: ['up4', 'down4'] },
+      latest: movers ? `${shortDate(movers.day.date)} 상승 ${count(movers.day.up)}, 하락 ${count(movers.day.down)}${ratio10 != null ? `, 10일 비율 ${ratio10.toFixed(2)}` : ''}` : null, drill: ['up4', 'down4'],
+      drillCounts: { up4: new Map(moverCounts(history, through).map((row) => [row.date, row.up])), down4: new Map(moverCounts(history, through).map((row) => [row.date, row.down])) } },
     // Risk appetite (2118506055659573530): the Russell 2000 and the equal-weight S&P 500 against the cap-weight index, on
     // the closes history.json already carries; the marker compares their 20-session returns (breadth-markers.js).
     { id: 'rut', group: 'index', title: '러셀 2000 ÷ S&P 500 (기간 첫날 = 100)', note: `소형주가 대형주보다 강하면 오르고 약하면 내림 — 시장 폭 약화 신호는 두 지수의 ${BREADTH_MARKER_RULES.window}거래일 수익률을 비교`,
@@ -158,6 +161,22 @@ function sectorMix(root, list) {
   return `업종 구성: ${top.map(([label, n]) => `${label} ${n}`).join(', ')}${counts.size > 3 ? ` 외 ${named - top.reduce((sum, [, n]) => sum + n, 0)}` : ''} (업종이 확인된 ${named}종목)`;
 }
 
+const DRILL_SHOWN = 40;
+
+/**
+ * A drill column's heading: the count is the chart's own value for that session (the history row the line is drawn
+ * from), so the heading and the chart never disagree; the contributor list says its own length when it differs from
+ * that count or is cut to the first DRILL_SHOWN names.
+ */
+export function drillHead(card, key, session, list = []) {
+  const charted = card?.drillCounts?.[key]?.get?.(session?.date);
+  const n = Number.isFinite(charted) ? charted : (session?.counts?.[key] ?? list.length);
+  const differs = Number.isFinite(charted) && list.length !== charted;
+  const cut = list.length > DRILL_SHOWN;
+  const listNote = !list.length ? null : differs || cut ? `목록 ${list.length}종목${cut ? ` 중 ${DRILL_SHOWN}종목 표시` : ''}` : null;
+  return { title: `${DRILL_LABELS[key]} ${n}`, listNote };
+}
+
 function renderDrill(doc, root, card, contributors, basis) {
   const sessions = Array.isArray(contributors?.sessions) ? contributors.sessions.filter((row) => !basis || row.date <= basis) : [];
   // The stocks behind a count are the count's raw table (one of the three permitted folds).
@@ -173,12 +192,14 @@ function renderDrill(doc, root, card, contributors, basis) {
     body.replaceChildren(...card.drill.map((key) => {
       const list = session?.signals?.[key] || [];
       const column = el(doc, 'div', null, 'breadth-drill-col');
-      column.append(el(doc, 'h4', `${DRILL_LABELS[key]} ${session?.counts?.[key] ?? list.length}`, 'breadth-drill-title'));
+      const head = drillHead(card, key, session, list);
+      column.append(el(doc, 'h4', head.title, 'breadth-drill-title'));
+      if (head.listNote) column.append(el(doc, 'p', head.listNote, 'breadth-drill-mix'));
       if (!list.length) column.append(el(doc, 'p', '해당 종목 없음', 'breadth-drill-empty'));
       const mix = sectorMix(root, list);
       if (mix) column.append(el(doc, 'p', mix, 'breadth-drill-mix'));
       const ul = el(doc, 'ul', null, 'breadth-drill-list');
-      for (const entry of list.slice(0, 40)) {
+      for (const entry of list.slice(0, DRILL_SHOWN)) {
         const symbol = Array.isArray(entry) ? entry[0] : entry?.symbol;
         const change = Array.isArray(entry) ? entry[1] : entry?.dayChangePct;
         const assetType = Array.isArray(entry) ? entry[2] : entry?.assetType;
@@ -329,7 +350,7 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // (804 judged); the denominator is now the one stored with the shown 50-day ratio.
   const judgedCount = buildCloseSeries(inputs.history, 'breadth50', { through: regime.asOf, includeProvenance: true }).at(-1)?.eligible ?? null;
   // The history says which population it counts — S&P 500 members after the switch.
-  const scope = breadthScopeOf(inputs.history);
+  const scope = breadthScopeOf(inputs.history, 'breadth50', { through: regime.asOf || undefined });
   const denominator = judgedCount ? (scope.sp500 ? `, S&P 500 ${judgedCount}개 종목` : `, 판정 대상 ${judgedCount}개 종목`) : '';
   const sp500 = root?.AIO_ARCH?.getScreenerState?.('metadata.breadth.segments.sp500') || null; // Perf: path read, no row clone
   const sp500Same = !scope.sp500 && sp500 && Number(sp500.eligible) >= 300 && Number.isFinite(sp500.above50) && String(sp500.observedAt || '').slice(0, 10) === String(regime.asOf || '').slice(0, 10);

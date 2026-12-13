@@ -23,7 +23,10 @@ export function serverInvestigation(root, { basis = null } = {}) {
   const paragraphs = (Array.isArray(block.paragraphs) ? block.paragraphs : []).map((row) => text(row, PARAGRAPH_MAX));
   if (!verdict || !paragraphs.length || paragraphs.length > 4 || paragraphs.some((row) => !row)) return null;
   const causes = (Array.isArray(block.causes) ? block.causes : []).filter((row) => row && KINDS.includes(row.kind) && text(row.claim, 400))
-    .map((row) => ({ claim: row.claim.trim(), kind: row.kind, outlet: text(row.outlet, 40), date: isIsoDay(row.date) ? row.date : null, url: /^https:\/\//.test(String(row.url || '')) ? String(row.url) : null }));
+    .map((row) => ({ claim: row.claim.trim(), kind: row.kind, outlet: text(row.outlet, 40), date: isIsoDay(row.date) ? row.date : null, url: /^https:\/\//.test(String(row.url || '')) ? String(row.url) : null }))
+    // A report or an official release is a confirmed cause only with its document: a link, or its outlet and date.
+    // Without either it is the investigation's own reading and is kept as an inference.
+    .map((row) => ((row.kind === 'news' || row.kind === 'official') && !row.url && !(row.outlet && row.date) ? { ...row, kind: 'inference' } : row));
   const unknowns = (Array.isArray(block.unknowns) ? block.unknowns : []).map((row) => text(row, 200)).filter(Boolean).slice(0, 4);
   return { status: 'verified', session: block.session, verdict, paragraphs, causes, unknowns, leads, generatedAt: block.generatedAt || null, retained: !!block.retained };
 }

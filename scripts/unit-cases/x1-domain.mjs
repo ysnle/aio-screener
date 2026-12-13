@@ -83,7 +83,7 @@ export default async function run({ root, load, fail }) {
     { kind: 'upcoming', id: 'upcoming:us-fed-rate:2026-12-17', event: 'us-fed-rate', label: 'FOMC', date: '2026-12-17', rank: 'major' }] };
   const at = Date.parse('2026-12-11T00:00:00Z');
   const ids = [nextCheckFact(ledger, '2026-12-10', at), se.nextCheck(ledger, '2026-12-10', at), dn.nextOf(ledger, '2026-12-10', at), nh.newsNextItem(ledger, '2026-12-10', at)].map((fact) => fact?.id);
-  ok(ids.every((id) => id === 'upcoming:us-fed-rate:2026-12-17'), 'v61.02 session events, the day narrative and 뉴스 name the one 다음 확인 item', ids);
+  ok(ids.every((id) => id === 'upcoming:earnings:ORCL:2026-12-14'), 'v61.05 session events, the day narrative and 뉴스 name the one 다음 확인 item, the earliest', ids);
 
   // ── 7. 시장 상태: the line under the verdict-naming h2 ends at the reason ──
   ok(JSON.stringify(dn.SCREEN_CLAUSES.signal) === '["changedReason"]', 'v61.02 시장 상태 quotes the reason clause, not the verdict sentence');

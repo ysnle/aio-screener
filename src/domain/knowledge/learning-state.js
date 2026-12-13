@@ -52,20 +52,30 @@ function safeRead(storage, key) {
 export function createLearningState({ storage = null, key = STORAGE_KEY, now = () => new Date().toISOString() } = {}) {
   let state = safeRead(storage, key);
   let persistence = storage ? 'not-attempted' : 'memory-only';
-  const persist = () => {
+  // Changes a failed save left only in memory. Each later change re-reads storage and replays these over it, so a save
+  // that works again neither drops them nor overwrites what another tab stored in between.
+  let unsaved = [];
+  // P29-LEARNING-01: another tab writes the same key. Each change starts from what is stored now (when it reads as this
+  // schema) with this tab's unsaved changes replayed on top.
+  const latest = () => {
+    const stored = readStored(storage, key);
+    if (!stored) return;
+    state = stored;
+    for (const change of unsaved) change(state);
+  };
+  const apply = (change) => {
+    latest();
+    change(state);
     state = { ...state, updatedAt: now() };
+    let saved = false;
     if (typeof storage?.setItem === 'function') {
-      try { storage.setItem(key, JSON.stringify(state)); persistence = 'saved'; }
-      catch { persistence = 'memory-only'; }
-    } else {
-      persistence = 'memory-only';
+      try { storage.setItem(key, JSON.stringify(state)); saved = true; }
+      catch { saved = false; }
     }
+    persistence = saved ? 'saved' : 'memory-only';
+    unsaved = saved ? [] : [...unsaved, change];
     return snapshot();
   };
-  // P29-LEARNING-01: another tab writes the same key. Each change starts from what is stored now (when it reads as this
-  // schema), so tab B's note no longer drops the note tab A saved after B opened.
-  // After a failed save the memory copy is ahead of storage and is kept.
-  const latest = () => { if (persistence === 'memory-only') return; const stored = readStored(storage, key); if (stored) state = stored; };
   const snapshot = () => Object.freeze({
     ...state,
     persistence,
@@ -74,37 +84,39 @@ export function createLearningState({ storage = null, key = STORAGE_KEY, now = (
     notes: freezeEntries(state.notes),
     retrieval: Object.freeze({})
   });
+  function markViewedMany(inputIds) {
+    const ids = (Array.isArray(inputIds) ? inputIds : []).map(articleId).filter(Boolean);
+    if (!ids.length) return snapshot();
+    const at = now();
+    return apply((target) => { for (const id of ids) target.progress[id] = { ...(target.progress[id] || {}), viewed: true, viewedAt: at }; });
+  }
   return Object.freeze({
     snapshot,
     markViewed(inputId) {
-      const id = articleId(inputId);
-      if (!id) return snapshot();
-      latest();
-      state.progress[id] = { ...(state.progress[id] || {}), viewed: true, viewedAt: now() };
-      return persist();
+      return markViewedMany([inputId]);
     },
+    // Several documents at once, one write (the research shelf's older opened list joins here once).
+    markViewedMany,
     setProgress(inputId, progress) {
       const id = articleId(inputId);
       if (!id || progress == null || typeof progress !== 'object' || Array.isArray(progress)) return snapshot();
-      latest();
-      state.progress[id] = { ...(state.progress[id] || {}), ...progress, updatedAt: now() };
-      return persist();
+      const at = now();
+      return apply((target) => { target.progress[id] = { ...(target.progress[id] || {}), ...progress, updatedAt: at }; });
     },
     toggleBookmark(inputId) {
       const id = articleId(inputId);
       if (!id) return snapshot();
+      // The toggle is decided once, against the state this tab sees now; a replay sets the same result.
       latest();
-      state.bookmarks = state.bookmarks.includes(id) ? state.bookmarks.filter((entry) => entry !== id) : [...state.bookmarks, id];
-      return persist();
+      const on = !state.bookmarks.includes(id);
+      return apply((target) => { target.bookmarks = on ? [...target.bookmarks.filter((entry) => entry !== id), id] : target.bookmarks.filter((entry) => entry !== id); });
     },
     setNote(inputId, note) {
       const id = articleId(inputId);
       if (!id) return snapshot();
       const value = String(note ?? '').trim();
-      latest();
-      if (value) state.notes[id] = { value, updatedAt: now() };
-      else delete state.notes[id];
-      return persist();
+      const at = now();
+      return apply((target) => { if (value) target.notes[id] = { value, updatedAt: at }; else delete target.notes[id]; });
     },
   });
 }

@@ -9,6 +9,7 @@ import { reportHero, reportStanding, sessionSequence, weekRows, finePrint, dayNa
 import { closeBasis, buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { claim, say } from '../../domain/shared/claim.js';
 import { dayNarrative, narrativeFor, nextOf } from '../../domain/market/story/day-narrative.js';
+import { dayLargestMoves, dayMovesSaid, dayMovesWhy, headMoveRows } from '../../domain/market/story/day-moves.js';
 import { headShareInputs } from '../../data/selectors/interpretation.js';
 import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
 import { sessionMoveDigits } from '../../domain/market/story/session-read.js';
@@ -54,17 +55,36 @@ function paintHero(doc, hero) {
 }
 
 /**
- * 브리핑's head, two sentences at most: the session's state in the S&P 500's day word ("12/2 미국 정규장은 S&P 500 기준
- * 보합이었습니다.") and the why the day narrative's ledger causes give (day-narrative.js why). No figure: the chips carry them.
- * `breadth`: the session's breadth sentence (session-breadth-head.js breadthHead: "12/10 미국 정규장은 모든 섹터와 거의
- * 모든 종목이 함께 내렸습니다."), which stands in for the day word.
+ * 브리핑's head, two sentences at most: what this page adds to the chips — the session's largest moves
+ * in words (day-moves.js: "12/11 크립토 관련주가 크게 내리고 유가도 내렸으며, 반도체는 올랐습니다."; the 움직인 것 rows and
+ * the chips under it print the figures) — else how widely the
+ * day ran (`breadth`, session-breadth-head.js breadthHead) or the S&P 500's day word, then the why the day narrative's
+ * ledger causes give (day-narrative.js why). 12/11 said only "S&P 500 기준 소폭 상승" on a +4.2% chip day.
  */
-export function briefingHead(hero, narrative, breadth = '') {
-  const why = narrative?.why?.text || '';
-  // The day's head sentence is 오늘's (home-face.js): this screen opens with how widely the day ran, else the S&P 500's day
-  // word, and then the why. A view never repeats another view's reading.
-  const state = breadth || (hero?.word ? `${shortDate(hero.asOf)} 미국 정규장은 S&P 500 기준 ${hero.word}${hasFinalConsonant(hero.word) ? '이었' : '였'}습니다.` : '');
+export function briefingHead(hero, narrative, breadth = '', moves = '') {
+  // `moves`: headMoves' { said, why } (a bare sentence carries no causes). Under the moves the second sentence is their
+  // own linked causes or nothing: the day's other causes answered a question the head did not ask (12/11 a Meta report).
+  const named = typeof moves === 'string' ? { said: moves, why: '' } : moves || {};
+  const why = named.said ? named.why || '' : narrative?.why?.text || '';
+  // The day's head sentence is 오늘's (home-face.js): a view never repeats another view's reading.
+  const state = named.said || breadth || (hero?.word ? `${shortDate(hero.asOf)} 미국 정규장은 S&P 500 기준 ${hero.word}${hasFinalConsonant(hero.word) ? '이었' : '였'}습니다.` : '');
   return [state, why].filter(Boolean).join(' ');
+}
+
+// The chips the head's largest moves may name (the chip's own figure wins its family: SOX over the SOXX fund and the
+// semiconductor theme); the S&P 500 is the chip row's lead and never a "largest move" of its own day. `ledger`: the day
+// ledger's fact whose rank sizes the chip's move (the ledger ranks the SOXX fund, not the SOX index).
+const MOVE_CHIPS = Object.freeze({ ndx: { family: 'ndx', ledger: 'ndx' }, sox: { family: 'ai-semis', ledger: 'soxx' } });
+export function headMoves(opening, day, asOf) {
+  if (!asOf || day?.sessions?.us !== asOf) return { said: '', why: '' };
+  const facts = Array.isArray(day?.facts) ? day.facts : [];
+  const indexes = Object.entries(MOVE_CHIPS).map(([id, { family, ledger }]) => {
+    const row = opening?.available ? opening.rows?.[id] : null;
+    const rank = facts.find((fact) => fact?.kind === 'price' && fact.asset === ledger && fact.date === asOf)?.rank || null;
+    return row?.asOf === asOf && Number.isFinite(row.moves?.[1]) ? { label: row.label, change: row.moves[1], family, rank } : null;
+  }).filter(Boolean);
+  const rows = headMoveRows(dayLargestMoves(day, asOf, { indexes, exclude: ['spx', 'ndx', 'sox', 'soxx'] }), asOf);
+  return { said: dayMovesSaid(rows, asOf), why: dayMovesWhy(rows) };
 }
 
 // 시장 상태's verdict as a labelled link line ("시장 상태 판정: 부담 우세 →"): the verdict's sentences are 시장 상태's own, so
@@ -315,16 +335,25 @@ export function paintEventBlock(doc, events, story) {
     if (event.reading?.text) li.append(doc.createTextNode(` ${faceUnits(event.reading.text)}`));
     list.append(li);
   }
-  // The story's headline is 뉴스's (주요 lists it); here the move it is tied to, in the ledger's cause words, and a link there.
+  // The move the story is tied to, in the ledger's cause words, and the story: its headline as the link to the original, or a
+  // link to 뉴스 (주요 lists it) when the original's address is unknown.
   if (story?.cause) {
     const li = el(doc, 'li', null, 'br-events__item br-events__story');
     const move = story.cause.change == null ? story.cause.label : `${story.cause.label} ${signedText(story.cause.change, 1, '%')}`;
-    const go = el(doc, 'button', '기사 → 뉴스', 'br-moved__news');
-    go.type = 'button';
-    go.dataset.action = 'showPage';
-    go.dataset.arg = 'market-news';
-    go.dataset.view = 'main';
-    go.title = story.title;
+    // With the original's address the headline itself opens it (the outlet is never printed); without one, a link to 뉴스.
+    const url = /^https?:\/\//.test(String(story.link || '')) && story.title ? story.link : null;
+    let go;
+    if (url) {
+      go = el(doc, 'a', story.title, 'br-moved__source');
+      go.href = url; go.target = '_blank'; go.rel = 'noopener noreferrer';
+    } else {
+      go = el(doc, 'button', '기사 → 뉴스', 'br-moved__news');
+      go.type = 'button';
+      go.dataset.action = 'showPage';
+      go.dataset.arg = 'market-news';
+      go.dataset.view = 'main';
+      go.title = story.title;
+    }
     li.append(el(doc, 'b', '보도된 이유', 'br-events__title'), doc.createTextNode(` ${shortDate(story.date)} ${move}: ${story.cause.word} `), go);
     list.append(li);
   }
@@ -400,7 +429,7 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   const sectors = sectorMoves(root?._serverDataMeta?.rotationHistory, nowMs);
   const breadth = hero ? breadthHead({ asOf: hero.asOf, direction: hero.direction, word: hero.word, advanceRatio: sessionAdvanceRatio(history, hero.asOf),
     sectors: sectors.session === hero.asOf ? { count: sectors.rows.length, up: sectors.upCount } : null }) : '';
-  const lead = briefingHead(hero, narrative, breadth) || narrativeFor('briefing', narrative).join(' ');
+  const lead = briefingHead(hero, narrative, breadth, hero ? headMoves(opening, day, hero.asOf) : '') || narrativeFor('briefing', narrative).join(' ');
   const headline = doc.getElementById('briefing-read-headline');
   // index.html holds the head's measured height ([data-pending], briefing-report.css) until the first head is written.
   if (headline && lead) { headline.textContent = lead; delete headline.dataset.pending; }

@@ -2,7 +2,7 @@
 // (scripts/build-scenario-outcomes.mjs) — aligning closes, the case month's policy rate and the theme-stage outcomes.
 // The browser reads the published records through analogs.js (definitions, frequencyText, pastEvidence) and keeps
 // analogOutcome there for its own-record fallback; nothing here is reachable from the boot entry.
-import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
+import { finiteNumber as finite, pctChange, quantileSorted as quantile } from '../shared/number.js';
 import { OUTCOME_STAMPS } from './outcome-stamps.js';
 import { OUTCOME_BANDS, THEME_OUTCOME_HORIZON, THEME_STAGE_RULE, THEME_STATES, analogScan, baseRate, summarise, themeStateOf } from './analogs.js';
 
@@ -12,7 +12,7 @@ export const DRAWDOWN_PCT = 5;
 /** Deepest close in (i, i + horizon] against close i, in % (0 when no later close is lower). */
 export function windowDrawdown(values, i, horizon) {
   let low = 0;
-  for (let j = i + 1; j <= i + horizon && j < values.length; j += 1) low = Math.min(low, (values[j] / values[i] - 1) * 100);
+  for (let j = i + 1; j <= i + horizon && j < values.length; j += 1) low = Math.min(low, pctChange(values[j], values[i]) ?? 0);
   return low;
 }
 
@@ -85,7 +85,7 @@ export function themeStateOutcomes(closes, { horizon = 63, benchmark = null, ben
   // over the same horizon ('excess'), and "up" means it beat the index. The proxy's own return kept the market's drift
   // (SMH rose on 67% of all days), which the stage does not claim. Without a benchmark the outcome stays the own return.
   const testable = (i) => !bench || !!(bench.get(list[i - 126][0]) && bench.get(list[i - 21][0]) && bench.get(list[i][0]) && bench.get(list[i + horizon][0]));
-  const outcome = (i) => (list[i + horizon][1] / list[i][1] - 1) * 100 - (bench ? (bench.get(list[i + horizon][0]) / bench.get(list[i][0]) - 1) * 100 : 0);
+  const outcome = (i) => pctChange(list[i + horizon][1], list[i][1]) - (bench ? pctChange(bench.get(list[i + horizon][0]), bench.get(list[i][0])) : 0);
   // The drawdown is the proxy's own price path (what a holder saw), not the excess over the index.
   const closesOnly = list.map(([, value]) => value);
   const drawdowns = Object.fromEntries(Object.keys(THEME_STATES).map((state) => [state, []]));
@@ -99,13 +99,13 @@ export function themeStateOutcomes(closes, { horizon = 63, benchmark = null, ben
     lastTestable = i;
   }
   for (let i = 126; i + horizon < list.length; i += 1) {
-    const trendAbs = (list[i][1] / list[i - 126][1] - 1) * 100;
-    const recentAbs = (list[i][1] / list[i - 21][1] - 1) * 100;
+    const trendAbs = pctChange(list[i][1], list[i - 126][1]);
+    const recentAbs = pctChange(list[i][1], list[i - 21][1]);
     let state;
     if (bench) {
       if (!testable(i)) continue;
       const b0 = bench.get(list[i - 126][0]), b1 = bench.get(list[i - 21][0]), b2 = bench.get(list[i][0]);
-      state = themeStateOf(trendAbs - (b2 / b0 - 1) * 100, recentAbs - (b2 / b1 - 1) * 100, { band: OUTCOME_BANDS.trend, recentBand: OUTCOME_BANDS.recent, absolute: trendAbs });
+      state = themeStateOf(trendAbs - pctChange(b2, b0), recentAbs - pctChange(b2, b1), { band: OUTCOME_BANDS.trend, recentBand: OUTCOME_BANDS.recent, absolute: trendAbs });
     } else state = themeStateOf(trendAbs, recentAbs);
     if (!state || i < next[state]) continue; // non-overlapping within each state
     buckets[state].push(outcome(i));

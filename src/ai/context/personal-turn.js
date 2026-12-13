@@ -90,6 +90,16 @@ export function questionScope(query, ctxId = '') {
 /** True when the question is about the reader's own holdings or watchlist. */
 export const personalQuestion = (query, ctxId = '') => questionScope(query, ctxId).scope !== 'general';
 
+// Whether the holdings can be read at all: a PIN-locked vault and a workspace not loaded yet both read as an empty list,
+// which is not the same as having no holdings.
+function holdingsState(root) {
+  try { if (typeof root.isPortfolioLocked === 'function' && root.isPortfolioLocked() === true) return 'locked'; } catch (_) { return 'locked'; }
+  return typeof root.getPortfolioData === 'function' ? 'ready' : 'loading';
+}
+const UNREADABLE_HOLDINGS = Object.freeze({
+  locked: '사용자의 보유 종목은 PIN으로 잠겨 있어 이번 답변에 보내지 못했다. 보유가 없다고 말하지 말고, 잠금을 풀면 보유 종목 기준으로 답할 수 있다고 맨 끝에 한 줄로 알린다.',
+  loading: '사용자의 보유 종목을 아직 불러오는 중이라 이번 답변에 보내지 못했다. 보유가 없다고 말하지 말고, 잠시 뒤 다시 물으면 보유 종목 기준으로 답할 수 있다고 맨 끝에 한 줄로 알린다.'
+});
 function holdingsCount(root) {
   try { return (typeof root.getPortfolioData === 'function' ? root.getPortfolioData() || [] : []).filter((row) => row && row.ticker).length; } catch (_) { return 0; }
 }
@@ -150,7 +160,7 @@ export function personalTurn({ root = globalThis, query = '', ctxId = '', pendin
     const line = withHoldings && gate.holdings && typeof root.AIO?.portfolioRowsLine === 'function' ? root.AIO.portfolioRowsLine(root) : '';
     const watch = withWatch ? (Array.isArray(watchlist) ? watchlist : []).slice(0, 40) : [];
     const parts = [
-      ...(withHoldings ? [line ? `사용자 보유 종목(비식별, 종목·섹터·비중·수익률만): ${line}` : `사용자가 앱에 입력한 보유 종목이 없다. ${NO_HOLDINGS_OFFER}`] : []),
+      ...(withHoldings ? [line ? `사용자 보유 종목(비식별, 종목·섹터·비중·수익률만): ${line}` : UNREADABLE_HOLDINGS[holdingsState(root)] || `사용자가 앱에 입력한 보유 종목이 없다. ${NO_HOLDINGS_OFFER}`] : []),
       ...(withWatch ? [watch.length ? `사용자 관심 종목: ${watch.join(', ')}` : '사용자가 등록한 관심 종목이 없다.'] : []),
       `${word} 각각에 대해 도구로 종가·추세·실적 일정을 확인해 답하고, 목록에 없는 종목을 사용자의 것처럼 말하지 않는다.${line ? ' 보유 위험·쏠림은 아래 포트폴리오 점검 줄의 상태어와 숫자로 답한다.' : ''}`
     ];
@@ -158,7 +168,9 @@ export function personalTurn({ root = globalThis, query = '', ctxId = '', pendin
     const checks = line ? wrap('PORTFOLIO_CHECKS', portfolioCheckBlock(root), { maxChars: PORTFOLIO_CHECK_MAX_CHARS + 200 }) : '';
     return { data: !!line || watch.length > 0, prompt: wrap('PORTFOLIO_ROWS', parts.join('\n'), { maxChars: 4000 }) + checks, scope: gate.scope };
   }
-  const why = excluded || gate.holdings + gate.watch > 0 ? `사용자가 ${word} 없이 답을 받기로 함` : `입력된 ${word} 없음, 전송 동의 전`;
+  const state = withHoldings ? holdingsState(root) : 'ready';
+  const why = excluded || gate.holdings + gate.watch > 0 ? `사용자가 ${word} 없이 답을 받기로 함`
+    : state === 'locked' ? '보유 종목이 PIN으로 잠겨 있음' : state === 'loading' ? '보유 종목을 아직 불러오는 중' : `입력된 ${word} 없음, 전송 동의 전`;
   return { data: false, scope: gate.scope,
     prompt: `\n\n[포트폴리오]\n이번 질문에는 사용자의 ${word}이 전송되지 않았다(${why}). 보유 종목·비중·수익률을 추정하지 말고, 지금 시장 상태에서 ${word}을 점검하는 기준과 순서를 답한다. ${withHoldings ? NO_HOLDINGS_OFFER : ''}\n` };
 }

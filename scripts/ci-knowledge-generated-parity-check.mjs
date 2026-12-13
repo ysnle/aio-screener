@@ -228,6 +228,13 @@ function runParity(builders, targetList, copyPaths = null) {
   }
 }
 
+// The gate takes no arguments: a caller passing one (an old `--candidate-dir <dir>` call) would otherwise get a PASS
+// for the checkout while believing it checked its candidate directory.
+if (process.argv.length > 2) {
+  console.error(`[knowledge-generated-parity] unknown argument(s): ${process.argv.slice(2).join(' ')}. This gate checks the checkout only and takes no arguments.`);
+  process.exit(2);
+}
+
 await runSections('knowledge-generated-parity', [
   ['knowledge-builders', () => {
     builderSourceChecks();

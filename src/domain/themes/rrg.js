@@ -17,13 +17,6 @@ export const RRG_MOMENTUM_LAG = 10;
 //   RS-Momentum = 100 × RS-Ratio ÷ (RS-Ratio 10 sessions earlier, on the same 50-session window) — 100 = steady.
 // It is not the JdK smoothed/normalized RS-Ratio. The benchmark is cap-weighted SPY, so a few mega-caps leading the
 // index put many sectors below 100 at once without any of them weakening on its own.
-export const RRG_DEFINITION = Object.freeze({
-  // plain-Korean axis names (the themes scatter is the only reader).
-  ratio: `가로축 상대강도(시장 대비)는 지금의 상대가격(섹터 ÷ SPY)이 최근 ${RRG_RATIO_SESSIONS}거래일 평균의 몇 %인지입니다(100 = 자기 평균 수준)`,
-  momentum: `세로축 상대강도 변화 속도는 그 값이 ${RRG_MOMENTUM_LAG}거래일 전 같은 방식으로 잰 값보다 높은지입니다(100 초과 = 나아지는 중, 100 = 같은 속도 유지)`,
-  benchmarkBias: '기준인 SPY는 시가총액 가중이라, 소수 초대형주가 지수를 끄는 국면에서는 여러 섹터가 동시에 100 아래(후행·약화)로 보일 수 있습니다 — 각 섹터가 스스로 약해졌다는 뜻은 아닙니다.'
-});
-
 function positive(value) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number : null;
@@ -74,14 +67,18 @@ export const RRG_WINDOW_SESSIONS = 100;
 /** Daily (rsRatio, rsMomentum) for the last `sessions` sessions, oldest first; each point on its own trailing span. */
 export function relativeRotationTrail({ history = [], benchmarkHistory = [], dates = [], sessions = RRG_TRAIL_SESSIONS, span = RRG_WINDOW_SESSIONS } = {}) {
   const n = Math.min(history.length, benchmarkHistory.length);
+  // Both series end at the current observation, so unequal lengths are aligned on the tail (as computeRelativeRotation
+  // does); slicing both from the front would pair a symbol's day with an older benchmark day.
+  const asset = history.slice(history.length - n), bench = benchmarkHistory.slice(benchmarkHistory.length - n);
+  const days = Array.isArray(dates) && dates.length >= n ? dates.slice(dates.length - n) : [];
   const out = [];
   for (let k = sessions - 1; k >= 0; k--) {
     const end = n - k;
     if (end < RRG_MIN_SESSIONS) continue;
     const from = Math.max(0, end - span);
-    const point = computeRelativeRotation({ history: history.slice(from, end), benchmarkHistory: benchmarkHistory.slice(from, end) });
+    const point = computeRelativeRotation({ history: asset.slice(from, end), benchmarkHistory: bench.slice(from, end) });
     if (point.quadrant === 'unknown') continue;
-    out.push(Object.freeze({ sessionDate: dates[end - 1] ?? null, rsRatio: Math.round(point.rsRatio * 1e4) / 1e4, rsMomentum: Math.round(point.rsMom * 1e4) / 1e4 }));
+    out.push(Object.freeze({ sessionDate: days[end - 1] ?? null, rsRatio: Math.round(point.rsRatio * 1e4) / 1e4, rsMomentum: Math.round(point.rsMom * 1e4) / 1e4 }));
   }
   return out;
 }

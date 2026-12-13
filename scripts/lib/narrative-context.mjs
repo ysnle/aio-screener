@@ -88,7 +88,9 @@ export function channelData(digest, { nowMs, windowHours, eventBriefs = null }) 
   return {
     text: lines.length ? ['채널 데이터 (리서치 채널이 전한 수치 · 2차 자료 — 어느 주제에 무게를 둘지 고르는 참고이며 METRIC_EVIDENCE가 아니다):', ...lines].join('\n') : '',
     // A new release or a new retail list is worth a fresh reading; target-price counts move every refresh and are not.
-    signature: [releases[0]?.key, latestRetail?.date].filter(Boolean).join(','),
+    // Every release the text prints counts with its date and figures: a corrected actual or forecast, or a second release
+    // behind the first, is new material (only the first one's key used to count).
+    signature: [...releases.slice(0, 4).map((release) => [release.key, release.date, release.actual, release.forecast, release.previous].map((part) => part ?? '').join(':')), latestRetail?.date].filter(Boolean).join(','),
     counts: { macro: releases.length, analystActions: actions.length, earnings: reports.length, retail: retail.filter(inWindow).length }
   };
 }

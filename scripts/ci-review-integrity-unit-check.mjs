@@ -46,7 +46,7 @@ if (rankColumn?.label !== '백분위' || /상대 점수/.test(readScreenerPageSo
 // v59.45 (P3-PF-01): the sector ETF row carries its session date; a sector return from another date holds the split.
 const rows = { AAA: { sym: 'AAA', ret3m: 10, sector: 'Technology', factorSessionDate: '2026-10-12' }, XLK: { sym: 'XLK', ret3m: 6, factorSessionDate: '2026-10-12' }, '000001.KS': { sym: '000001.KS', ret3m: -12, sector: 'Technology', factorSessionDate: '2026-10-12' } };
 const market = (symbol) => (/\.KS$/.test(symbol) ? { ret3m: -15, label: '코스피', asOf: '2026-10-12' } : { ret3m: 3, label: 'S&P 500(SPY)', asOf: '2026-10-12' });
-const attribution = buildAttribution({ holdings: [{ symbol: 'AAA', value: 600, convertedFrom: 'USD' }, { symbol: '000001.KS', value: 200 }], cash: 200, baseCurrency: 'KRW', rowFor: (s) => rows[s], marketReturnFor: market, usdkrwReturnPct: 2 });
+const attribution = buildAttribution({ holdings: [{ symbol: 'AAA', value: 600, convertedFrom: 'USD' }, { symbol: '000001.KS', value: 200 }], cash: 200, baseCurrency: 'KRW', rowFor: (s) => rows[s], marketReturnFor: market, usdkrwReturnPct: 2, usdkrwAsOf: '2026-10-12' });
 const excessSum = attribution.excess.reduce((sum, part) => sum + part.pct, 0);
 if (!attribution.available || !near(excessSum, attribution.excessPct) || !near(attribution.totalPct, 3.95) || !near(attribution.blendedPct, -2.37)) fail(`P1466 attribution identity broken: ${JSON.stringify(attribution.excess)} total ${attribution.totalPct}`);
 // Weights are start-of-window values (today's value ÷ its 3-month base-currency growth).
@@ -61,7 +61,7 @@ const undated = buildAttribution({ holdings: [{ symbol: 'AAA', value: 100 }], ro
 if (undated.available || undated.skipped[0]?.reason !== 'basis-mismatch') fail('P1681 an undated benchmark close must hold the holding out of attribution');
 const held = buildPortfolioRead({ surface: { currencyState: 'mixed-without-conversion', declaredCurrencies: ['USD', 'KRW'], rows: [] } });
 if (held.available !== false) fail('P1449 mixed currencies without rates must still hold the read');
-const book = buildPortfolioRead({ surface: { rows: [{ symbol: 'AAA', value: 600, convertedFrom: 'USD' }, { symbol: '000001.KS', value: 200 }], cash: 200, baseCurrency: 'KRW' }, rows: Object.values(rows), marketReturnFor: market, usdkrwReturnPct: 2 });
+const book = buildPortfolioRead({ surface: { rows: [{ symbol: 'AAA', value: 600, convertedFrom: 'USD' }, { symbol: '000001.KS', value: 200 }], cash: 200, baseCurrency: 'KRW' }, rows: Object.values(rows), marketReturnFor: market, usdkrwReturnPct: 2, usdkrwAsOf: '2026-10-12' });
 const relative = book.points.find((point) => point.id === 'relative')?.text || '';
 if (!/환율 포함, 현금은 수익률 0%로 계산/.test(relative) || !/차이의 구성: 섹터 \+1\.7%p/.test(relative)) fail(`P1466 the 지수 대비 sentence must come from the attribution: ${relative}`);
 // The 앞섭니다/뒤처집니다 word and its tone follow the gap as printed (one decimal).

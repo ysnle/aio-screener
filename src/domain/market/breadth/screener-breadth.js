@@ -1,6 +1,8 @@
 import { FRESHNESS_POLICY } from '../../shared/freshness-policy.js';
 import { isSessionCurrent } from '../session/market-calendar.js';
 import { historyFieldMeta } from '../indices/history-meta.js';
+import { closeBasis } from '../session/close-series.js';
+import { isProvisionalHistoryValue } from '../session/history-session.js';
 
 const VALUE_KEYS = ['above5', 'above20', 'above50', 'above200', 'advanceRatio'];
 const MAX_AGE_HOURS = FRESHNESS_POLICY.factorSessionMs / 3600000;
@@ -26,11 +28,18 @@ function segmentCheck(segment, now, minEligible, market = 'US') {
 }
 
 export const SP500_BREADTH_SCOPE = 'sp500-members-not-official-index-breadth';
-export function breadthScopeOf(history, field = 'breadth50') {
+/**
+ * Which population the breadth value counts, read from the same row the shown value comes from: the latest settled row
+ * on or before `through` (the S&P 500 close basis by default). A later provisional row may count another population,
+ * so its label never names a settled value.
+ */
+export function breadthScopeOf(history, field = 'breadth50', { through = closeBasis(Array.isArray(history) ? history : []) } = {}) {
   const rows = Array.isArray(history) ? history : [];
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     if (rows[i]?.[field] == null) continue;
+    if (through && String(rows[i].date || '') > through) continue;
     const meta = historyFieldMeta(rows[i], field) || {};
+    if (isProvisionalHistoryValue(meta)) continue;
     const sp500 = meta.universeScope === SP500_BREADTH_SCOPE;
     return { sp500, label: sp500 ? 'S&P 500 구성 종목' : 'AIO 미국 관찰 종목', eligible: Number.isFinite(Number(meta.eligible)) ? Number(meta.eligible) : null, date: rows[i].date };
   }

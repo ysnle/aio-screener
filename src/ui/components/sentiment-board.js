@@ -116,7 +116,7 @@ function rawGroups(doc, model, axis, bottomWatch) {
 // The method: what each indicator measures and its rule, the link to its principle in the research library, the two
 // reference indicators' place against the six 시장 상태 indicators, and the price temperature's rules.
 function methodBody(doc, root, model) {
-  const nodes = [el(doc, 'p', `공포·탐욕 지수와 AAII는 시장 상태 6개 지표의 양호·중립·부담 합계에 넣지 않는 참고 지표입니다. 하이일드 스프레드는 시장 상태 '${AXIS_LABELS.credit}', VIX ÷ 3개월 VIX는 '${AXIS_LABELS.volatility}' 지표의 근거로 쓰입니다. 숫자는 모두 직전 미국장 종가 기준입니다.`, 'ind-method__lead')];
+  const nodes = [el(doc, 'p', `공포·탐욕 지수와 AAII는 시장 상태 6개 지표의 양호·중립·부담 합계에 넣지 않는 참고 지표입니다. 하이일드 스프레드는 시장 상태 '${AXIS_LABELS.credit}', VIX ÷ 3개월 VIX는 '${AXIS_LABELS.volatility}' 지표의 근거로 쓰입니다. AAII는 주간 설문이라 설문 기준일로, 나머지 숫자는 직전 미국장 종가 기준입니다.`, 'ind-method__lead')];
   for (const card of model.cards) {
     const box = el(doc, 'section', null, 'ind-method');
     box.dataset.methodMetric = card.id;

@@ -166,8 +166,10 @@ function suppliedMaterialArticles(referenceRegistry) {
   return [...claimArticles, ...frameworkArticles, ...extensionArticles];
 }
 
+// Latin words match whole (a stray 'ai' inside 'qzxvai9w' is not an AI question); Korean words may carry particles.
+const AI_QUERY_WORDS = /(?<![a-z0-9])(?:ai|gpu|hbm|compute|memory|chip|agent|capex|roic)(?![a-z0-9])|인공지능|모델|반도체|데이터센터|추론|학습|전력|냉각|가동률|수익화|병목/i;
 function surfaceBoost(queryText, surface) {
-  const ai = /(ai|인공지능|모델|gpu|hbm|반도체|데이터센터|compute|memory|chip|agent|추론|학습|전력|냉각|capex|roic|가동률|수익화|병목)/i.test(queryText);
+  const ai = AI_QUERY_WORDS.test(queryText);
   const principles = /(시장\s*원리|경제|금리|물가|유동성|밸류에이션|재무|현금흐름|포트폴리오|리스크|사이클|거시|폭락|급락|하락|거품|바닥|연준|정책|재정|침체)/i.test(queryText);
   if (surface === 'atlas-foundations' && ai) return 6;
   if (surface === 'principles' && principles) return 6;
@@ -177,7 +179,7 @@ function surfaceBoost(queryText, surface) {
 function scoreArticle(article, query, queryTokens) {
   const haystack = articleText(article);
   const title = clean(article?.title).toLowerCase();
-  let score = surfaceBoost(query, article?.surface);
+  let score = 0;
   for (const token of queryTokens) {
     const forms = tokenForms(token);
     if (forms.some((form) => title.includes(form))) score += 8;
@@ -187,7 +189,8 @@ function scoreArticle(article, query, queryTokens) {
     }
   }
   if (title && query.toLowerCase().includes(title)) score += 12;
-  return score;
+  // The surface preference only reorders documents the query actually hit; on its own it is not a match.
+  return score > 0 ? score + surfaceBoost(query, article?.surface) : 0;
 }
 
 export function createAIKnowledgeIndex(articles = [], { suppliedMaterials = null } = {}) {
@@ -270,7 +273,8 @@ export function retrieveAIKnowledge(index, query, { topK = 3, maxChars = 5200 } 
       article.route.verificationRouteId ? `  전문 화면 검증: route=${article.route.verificationRouteId} metric=${article.route.metric || 'unspecified'} timeframe=${article.route.timeframe || 'unspecified'}` : '',
       article.sources.length ? `  출처 감사: ${article.sources.length}개 후보·직접성은 별도 검토` : ''
     ].filter(Boolean).join('\n');
-    if (`${lines.join('\n')}\n${block}`.length > contextLimit) break;
+    // A long document that does not fit is skipped; a shorter one ranked below it may still fit.
+    if (`${lines.join('\n')}\n${block}`.length > contextLimit) continue;
     lines.push(block);
     matches.push(Object.freeze({ ...article, score: row.score }));
   }

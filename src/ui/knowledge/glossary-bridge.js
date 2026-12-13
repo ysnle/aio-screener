@@ -8,20 +8,28 @@
 import { registerActions } from '../actions/registry.js';
 import { knowledgeRouteHref, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
 
-// Shared with knowledge-search.js: one normalization for glossary merge and knowledge search.
+// The name key of the glossary merge (which legacy entry a concept replaces) and the screen-name match. A reader's query
+// is read by search-query.js instead (question endings, P/E, ROIC/WACC, bracket names).
 export const normalize = (text) => String(text || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[·/,]/g, ' ').replace(/\s+/g, ' ').trim();
 
-// The parts of a definition are cut from the entry's own text (sentences), never written here: a sentence with "=" is
-// the formula line, a later sentence that states a limit or a caution goes under 한계, the rest is the definition.
+// The parts of a definition are cut from the entry's own text (sentences), never written here: a sentence that computes
+// (an "=" and an arithmetic operator between two operands) is the formula line, a later sentence that states a limit or
+// a caution goes under 한계, the rest is the definition. "선도=…, 개선=…" or "Bid=매수 희망가" names things with "=" and
+// stays in the definition. An entry's own `formula` (text or list), when the data carries one, is used as written.
 const LIMIT_WORDS = /않|아닙|아니|없습|없고|다를|달라|다릅|주의|한계|왜곡|민감|보장|빗나|착각|오해|과장|함께 봐|함께 봅|별도|단정/;
-export function splitDefinition(def) {
+const COMPUTES = /[\w가-힣)\]%]\s*[÷×*+−]\s*[\w가-힣(]/;
+export const isFormulaSentence = (sentence) => /=/.test(sentence) && sentence.length <= 160 && COMPUTES.test(sentence);
+export function splitDefinition(def, formula = null) {
   const sentences = String(def || '').trim().split(/(?<=[.!?])\s+(?=[^\d\s])/).filter(Boolean);
   const parts = { lead: [], formulas: [], limits: [] };
+  const given = (Array.isArray(formula) ? formula : formula ? [formula] : []).map((line) => String(line).trim()).filter(Boolean);
   sentences.forEach((sentence, index) => {
-    if (/=/.test(sentence) && sentence.length <= 160) parts.formulas.push(sentence);
+    if (given.includes(sentence)) return;
+    if (!given.length && isFormulaSentence(sentence)) parts.formulas.push(sentence);
     else if (index > 0 && parts.lead.length && LIMIT_WORDS.test(sentence)) parts.limits.push(sentence);
     else parts.lead.push(sentence);
   });
+  parts.formulas.push(...given);
   if (!parts.lead.length && parts.formulas.length) parts.lead.push(parts.formulas.shift());
   return parts;
 }
@@ -102,9 +110,9 @@ let knowledgeLoad = null;
 export function loadKnowledgeSearch(root = globalThis) {
   try { root.AIO?.loadGlossaryFull?.(); } catch (_) { /* the glossary rows are optional here */ }
   if (knowledgeLoad) return knowledgeLoad;
-  // loadKnowledgeIndex(root) reads search-index.json once through the data layer and settles to an empty index on failure
-  // (the command search then shows no research rows). A ranker module that did not load is a failed load that a later
-  // query retries (it used to fall back to a direct fetch whose index nothing could search).
+  // loadKnowledgeIndex(root) reads search-index.json once through the data layer and rejects on failure, so the command
+  // search shows the failure with a retry instead of "no result". A ranker module that did not load is a failed load that
+  // a later query retries too.
   const fetchIndex = (module) => (typeof module?.loadKnowledgeIndex === 'function'
     ? module.loadKnowledgeIndex(root)
     : Promise.reject(new Error('knowledge-search unavailable')));

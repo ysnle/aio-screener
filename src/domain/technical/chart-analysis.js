@@ -13,9 +13,10 @@ import { smaSeries, emaSeries, atrWilder, adrPctOf, rangeExtremesOf, fromYearHig
 import { overextension } from './overextension.js';
 import { chartSubjectOf, subjectReads, SUBJECT_WORDS } from './chart-subject.js';
 import { maOrder, MA_ORDER_WORD } from './ma-order.js';
-import { signedText, readNumber as finite } from '../shared/number.js';
+import { signedText, readNumber as finite, pctChange } from '../shared/number.js';
 import { INDEX_READ_RULES } from './index-read.js';
 import { shortDate } from '../content/date-labels.js';
+import { ETF_TRACKS } from '../content/display-names.js';
 
 // RS read through an earlier common close names that date beside the number.
 const rsThrough = (asOf, latest) => (asOf && latest && asOf !== latest ? `, ${shortDate(asOf)} 지수 종가까지` : '');
@@ -89,7 +90,8 @@ const RS_LABEL = '상대강도선 (종목 ÷ 지수)';
 // A rate, currency, commodity or coin is not measured against a stock index either, nor is VIX.
 export function benchmarkFieldFor(symbol) {
   const sym = String(symbol || '').toUpperCase();
-  if (/^(\^GSPC|SPY|VOO|IVV|SPLG|\^KS11|\^KQ11|\^VIX)$/.test(sym) || !subjectReads(chartSubjectOf(sym)).relative) return null;
+  // An S&P 500 fund by the one fund table (SPYM, SPLG's ticker since its change, included).
+  if (/^(\^GSPC|\^KS11|\^KQ11|\^VIX)$/.test(sym) || ETF_TRACKS[sym] === 'spx' || !subjectReads(chartSubjectOf(sym)).relative) return null;
   return /\.KQ$/.test(sym) ? 'kosdaq' : /\.KS$/.test(sym) ? 'kospi' : 'spx';
 }
 
@@ -144,7 +146,7 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   }
   // (b) gap up on heavy volume (earnings/news gap; O'Neil/Minervini "power gap").
   for (let i = 1; i <= n; i++) {
-    const gap = (bars[i].open / bars[i - 1].close - 1) * 100;
+    const gap = pctChange(bars[i].open, bars[i - 1].close);
     if (gap >= 4 && avg50(i) && volumes[i] >= 2 * avg50(i) && closes[i] > bars[i - 1].close) events.push({ index: i, kind: 'power-gap', text: `갭 +${gap.toFixed(1)}% (거래량 ${(volumes[i] / avg50(i)).toFixed(1)}배)`, position: 'belowBar', tone: 'favorable' });
   }
   // (c) Bollinger squeeze: 20-day band width at its lowest in six months.
@@ -213,7 +215,10 @@ export function analyzeChart(input = [], { benchmark = [], benchmarkLabel = 'S&P
   const longTrendUp = sma200[n] != null && sma200[n - 21] != null ? last.close > sma50[n] && sma50[n] > sma200[n] && sma200[n] > sma200[n - 21] : null;
   // The relative-strength line (close ÷ benchmark on the same date). A line at its own high
   // while price is still under its high is the classic leadership tell (O'Neil/Minervini: RS leads price).
-  const rsLine = benchRows.length ? bars.map((bar, i) => { const b = i <= lineEnd ? benchAt(bar.time) : null; return b ? bar.close / b : null; }) : [];
+  // Only a day the benchmark itself closed is a point: a carried close (a holiday on one market) would draw an unmarked
+  // ratio, so the line has a gap there instead.
+  const benchOn = new Map(benchRows.map((point) => [point.date, point.value]));
+  const rsLine = benchRows.length ? bars.map((bar, i) => { const b = i <= lineEnd ? benchOn.get(bar.time) : null; return b ? bar.close / b : null; }) : [];
   const rsWindow = rsEnd == null ? [] : rsLine.slice(0, rsEnd + 1).slice(-TECH.rangeSessions).filter((value) => value != null);
   const rsNow = rsEnd == null ? null : rsLine[rsEnd] ?? null;
   const rsHigh = rsWindow.length >= 60 ? Math.max(...rsWindow) : null;

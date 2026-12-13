@@ -24,11 +24,10 @@ export function leaderMembers(themes = []) {
 // Boundary contract: the medians take the 1-month return the screener readiness contract allows in a calculation.
 const ret1m = (row) => readRowNumber(row, 'ret1m', 'calculation');
 
-// The shared theme median (theme-medians.js), kept at one decimal as this reading prints it.
-function median(values) {
-  const value = sharedMedian(values);
-  return value == null ? null : Math.round(value * 10) / 10;
-}
+// The shared theme median (theme-medians.js), unrounded: every rule downstream (a layer's price direction against the
+// ±5% line, the layers counted down, the price state) decides on the exact value, and only the printed text rounds
+// (-4.96% prints -5.0% but is not past -5%).
+const median = (values) => sharedMedian(values);
 const signed = (value) => signedText(value, 1, '%');
 
 /** Groups sorted weakest first over one month, and one sentence of counts. */

@@ -1,6 +1,6 @@
 import { hasFinalConsonant } from '../content/korean-particle.js';
 import { relativeBand } from '../themes/recent-check.js';
-import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
+import { finiteNumber as finite, levelChange, pctChange, quantileSorted as quantile } from '../shared/number.js';
 import { OUTCOME_STAMPS } from './outcome-stamps.js';
 import { evidenceStrength } from '../shared/evidence-strength.js';
 // P1743: one definition of "a similar market move in the past" per branch, shared by the weekly long-history producer
@@ -40,8 +40,8 @@ export function analogScan(rows, analog, { horizon = 20, lookback = 20 } = {}) {
   for (let i = lookback; i + horizon < list.length; i += 1) {
     const now = list[i], then = list[i - lookback];
     if (!testable(i)) continue;
-    const pct = (field) => then[field] ? (now[field] / then[field] - 1) * 100 : null;
-    const v = { tnx20: finite(now.tnx) != null && finite(then.tnx) != null ? now.tnx - then.tnx : null, vix: finite(now.vix),
+    const pct = (field) => pctChange(now[field], then[field]);
+    const v = { tnx20: levelChange(finite(now.tnx), finite(then.tnx)), vix: finite(now.vix),
       wti20: pct('wti'), dxy20: pct('dxy'), spx20: pct('spx') };
     let hit = false;
     try { hit = analog.test(v) === true; } catch (_) { hit = false; }

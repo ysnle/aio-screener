@@ -55,10 +55,10 @@ export function fcfBridge(history = [], symbol = '') {
 }
 
 /** { state, label, tone, span, change, sharesCagr, perShareCagr, claim } over the years with revenue and a share count, split steps left out. */
-export function dilutionRead(history = [], symbol = '') {
+export function dilutionRead(history = [], symbol = '', { splits = null } = {}) {
   const years = history.filter((year) => finite(year?.shares) > 0 && finite(year?.revenue) > 0);
   if (years.length < 2) return null;
-  const breaks = new Set(shareSplitBreaks(years));
+  const breaks = new Set(shareSplitBreaks(years, { splits }));
   const factor = years.slice(1).reduce((product, year, k) => (breaks.has(year.periodEnd) ? product : product * year.shares / years[k].shares), 1);
   const first = years[0]; const last = years.at(-1);
   const exact = (Date.parse(last.periodEnd) - Date.parse(first.periodEnd)) / (365.25 * 86400000);
@@ -99,6 +99,11 @@ export function commitmentRead(history = [], symbol = '', { insurer = false } = 
   const rows = []; const unreported = [];
   const value = (field) => { const v = finite(latest[field]); if (v == null) unreported.push(COMMITMENT_NAMES[field]); return v; };
   const rpo = value('remainingPerformanceObligation');
+  // Without positive revenue there is no ratio, but the filed amount is still a row (it was dropped without a trace).
+  if (rpo > 0 && !(latest.revenue > 0)) {
+    rows.push({ id: 'rpo', name: COMMITMENT_NAMES.remainingPerformanceObligation, detail: '계약했지만 아직 매출로 잡지 않은 금액',
+      value: say('{c}, 매출이 없어 비율 없음', { c: filed('rpo', [fig(rpo, 'usd', 'remainingPerformanceObligation', '남은 수행 의무', now)]) }) });
+  }
   if (rpo > 0 && latest.revenue > 0) {
     const before = isPriorAnnualPeriod(latest, prior) && prior.commitmentChain ? finite(prior.remainingPerformanceObligation) : null;
     const said = filed('rpo', [fig(rpo, 'usd', 'remainingPerformanceObligation', '남은 수행 의무', now), fig(rpo / latest.revenue, 'x', 'rpoToRevenue', '연매출의', now),
@@ -118,7 +123,7 @@ export function commitmentRead(history = [], symbol = '', { insurer = false } = 
     if (interest > 0) {
       const said = filed('interestCoverage', [fig(interest, 'usd', 'interestExpense', '이자비용', now), ...(operating > 0 ? [fig(operating / interest, 'x', 'interestCoverage', '영업이익 ÷ 이자비용', now)] : [])]);
       rows.push({ id: 'interest', name: COMMITMENT_NAMES.interestExpense, detail: operating > 0 ? '영업이익 ÷ 이자비용' : operating == null ? '영업이익이 공시 수집본에 없음' : null,
-        value: say(operating > 0 ? '{c}, 이자보상 {c.1}' : operating != null ? '{c}, 영업손실이라 배율 없음' : '{c}', { c: said }) });
+        value: say(operating > 0 ? '{c}, 이자보상 {c.1}' : operating < 0 ? '{c}, 영업손실이라 배율 없음' : operating === 0 ? '{c}, 영업이익 0이라 배율 없음' : '{c}', { c: said }) });
     }
   }
   const goodwill = value('goodwill');
@@ -137,6 +142,8 @@ export function runwayRead(history = [], symbol = '') {
   const investments = finite(latest.shortTermInvestments);
   const liquid = cash + (investments ?? 0);
   const burn = capex - ocf;
+  // Cash at or below zero has no runway to divide out (a negative figure printed "약 -0.1년"): held with its reason.
+  if (!(liquid > 0)) return { label: RUNWAY_STATE, years: null, liquid, burn, held: 'no-liquid', claim: null };
   const now = fy(latest);
   const said = filerClaim(symbol)('runway', [fig(liquid, 'usd', investments == null ? 'cash' : 'cashAndInvestments', investments == null ? '현금' : '현금·단기투자', now),
     fig(burn, 'usd', 'fcfOutflow', '잉여현금 유출', now), fig(liquid / burn, 'years', 'runwayYears', '약', now, { digits: 1 })]);

@@ -8,6 +8,7 @@ import { chatStockTrendLine, screenRowFor } from '../context/stock-trend-line.js
 import { companyProfileEntry, companyStoryFor, requestCompanyStory } from '../../data/company-profiles.js';
 import { consensusRowFor, requestConsensusEstimates, CONSENSUS_KEY } from '../../data/consensus-estimates.js';
 import { COMPANY_PROFILE_INDEX, EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY, loadArtifact } from '../../data/artifact-registry.js';
+import { issuerSic } from '../../data/sec-fiscal-history.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { companyReports, storyFreshness, storyToday } from '../../domain/entity/company-story.js';
 import { latestReportFor, reportDayFor, stockReportLine } from '../../domain/entity/stock-report-tie.js';
@@ -59,11 +60,15 @@ const priceHistory = {
     const sym = resolveToolSymbol(root, symbol);
     if (!sym) return { error: unknownSymbolText(symbol) };
     const start = day(from), end = day(to);
-    if ((from && !start) || (to && !end) || (start && end && start > end)) return { error: '구간 날짜는 YYYY-MM-DD이고 시작일이 끝일보다 앞서야 합니다.' };
-    const data = await loadCompletedDailyBars(root, sym, { signal, ...(start ? { range: rangeFor(start, now) } : {}) });
+    // stampDay refuses a day the calendar lacks (2026-11-00, 2026-02-30), so such a date is an error, not the next month.
+    if ((from && !start) || (to && !end) || (start && end && start > end)) return { error: '구간 날짜는 달력에 있는 YYYY-MM-DD이고 시작일이 끝일보다 앞서야 합니다.' };
+    // `to` alone is a period too: the sessions that end on that day ("11월 20일까지"), not the latest ones.
+    const reach = start || end;
+    const data = await loadCompletedDailyBars(root, sym, { signal, ...(reach ? { range: rangeFor(reach, now) } : {}) });
     const all = data?.bars || [];
-    const bars = start ? all.filter((bar) => bar.time >= start && (!end || bar.time <= end)) : all.slice(-clampInt(sessions, 5, 120, 60));
-    if (!bars.length) return { error: start ? `${sym}의 ${start}~${end || '오늘'} 구간 일봉이 없습니다(상장 전이거나 자료 범위 밖).` : `${sym}의 완료된 일봉을 받지 못했습니다.` };
+    const bars = start ? all.filter((bar) => bar.time >= start && (!end || bar.time <= end))
+      : end ? all.filter((bar) => bar.time <= end).slice(-clampInt(sessions, 5, 120, 60)) : all.slice(-clampInt(sessions, 5, 120, 60));
+    if (!bars.length) return { error: reach ? `${sym}의 ${start || ''}~${end || '오늘'} 구간 일봉이 없습니다(상장 전이거나 자료 범위 밖).` : `${sym}의 완료된 일봉을 받지 못했습니다.` };
     const price = (value) => formatScreenerPrice(value, priceUnitOf(sym, data?.payload?.meta?.currency));
     const row = (bar) => `${bar.time} 종가 ${price(bar.close)} (고 ${price(bar.high)} · 저 ${price(bar.low)})`;
     const name = symbolLabel(root, sym);
@@ -71,7 +76,7 @@ const priceHistory = {
     const basis = closeBasisLine(data.basis);
     const head = `【${sym}${name !== sym ? ` ${name}` : ''} 완료된 일봉 ${bars.length}거래일】${basis ? `\n${basis}` : ''}`;
     // Recent sessions carry the latest quote the screens show beside the closes (a "지금 몇" question reads it).
-    if (!start) return { text: `${head}\n${latestQuote(root, sym, { now }).text}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
+    if (!reach) return { text: `${head}\n${latestQuote(root, sym, { now }).text}\n${bars.map(row).join('\n')}`, asOf: `${bars.at(-1).time} 종가`, entities: [sym] };
     // The period's own facts, so an answer about a past stretch reads them instead of working them out.
     const high = bars.reduce((best, bar) => (bar.high > best.high ? bar : best)), low = bars.reduce((best, bar) => (bar.low < best.low ? bar : best));
     const first = bars[0], last = bars.at(-1);
@@ -152,8 +157,11 @@ const fundamentals = {
     // The 재무 공시 screen's cash chain (operating cash → capital spending → free cash → share count → runway), from the
     // same annual history and the same row builder; nothing is added when the history does not load.
     let annual = root?._aioSecFiscalHistory?.[sym] || '';
-    if (!annual) await waitFor((done) => loadArtifact(root, 'sec-fiscal-history.json').then((artifact) => { annual = String(artifact?.data?.[sym] || ''); }).catch(() => null).then(done, done), 5000);
-    const chain = annual ? cashChainFactLines(buildFiscalRead({ symbol: sym, fundamentals: { ...record, fiscalHistory: parseFiscalHistory(annual) } })) : [];
+    // The issuer's SIC code from the same artifact: a bank or an insurer has no industrial cash chain on the screen.
+    let sic = issuerSic(root, sym);
+    if (!annual) await waitFor((done) => loadArtifact(root, 'sec-fiscal-history.json').then((artifact) => { annual = String(artifact?.data?.[sym] || ''); sic = sic || String(artifact?.issuerSic?.[sym] ?? '').split('|')[0] || null; }).catch(() => null).then(done, done), 5000);
+    // The screen's classification inputs (fiscal-read.js renderFiscalRead): the screener row (its sector) and the SIC code.
+    const chain = annual ? cashChainFactLines(buildFiscalRead({ symbol: sym, fundamentals: { ...record, fiscalHistory: parseFiscalHistory(annual) }, row: found?.row || null, sic })) : [];
     const chainText = chain.length ? `\n【현금 사슬 · 연간 공시, 화면과 같은 규칙】\n${chain.join('\n')}` : '';
     return { text: `${text.trim()}${chainText}`, asOf: `SEC 공시 ${filed}`, entities: [sym] };
   }

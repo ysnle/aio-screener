@@ -13,7 +13,18 @@ import { readHistoryRows } from '../../src/domain/market/indices/history-rows.js
 
 // The screen's regime inputs (credit with the 20-session HY change, rates) from the published
 // market data. The browser reads the same values through src/data/selectors/market-inputs.js.
-export function marketAnalysisRegimeInput(data, history = [], macroHistory = null, { screener = null, nowMs = Date.now() } = {}) {
+// The clock an interpretation is read at when the caller names none: the artifacts' own time (data.json generatedAt, else
+// the last history session's evening), never the wall clock, so the same files give the same reading on any run (the wall clock only
+// when the artifacts carry no time at all, where no reading depends on it).
+export function artifactClock(data, history = []) {
+  const stamped = Date.parse(String(data?.generatedAt || data?.updatedAt || ''));
+  if (Number.isFinite(stamped)) return stamped;
+  const last = readHistoryRows(history).at(-1)?.date;
+  const close = Date.parse(`${last}T23:30:00Z`);
+  return Number.isFinite(close) ? close : null;
+}
+
+export function marketAnalysisRegimeInput(data, history = [], macroHistory = null, { screener = null, nowMs = artifactClock(data, history) ?? Date.now() } = {}) {
   // Accept the published history.v2 payload as well as v1 rows (a raw v2 object read as rows gave an empty regime).
   return regimeMarketInput({ macro: data?.macro || null, fearGreed: data?.fearGreed || null, history: readHistoryRows(history), macroHistory,
     breadthSp500: screener?.breadth?.segments?.sp500 || null, aaii: data?.marketSurveys?.aaii || null, nowMs }); // M05: the narrative uses the same latest-session admission as the screen
@@ -38,7 +49,7 @@ function screenerRowsOf(screener) {
   return SCREENER_ROWS.get(screener);
 }
 
-export function interpretationFromArtifacts({ data = null, history = [], macroHistory = null, calendar = null, outcomes = null, previous = null, screener = null, themeMaps = null, consensus = null, nowMs = Date.now() } = {}) {
+export function interpretationFromArtifacts({ data = null, history = [], macroHistory = null, calendar = null, outcomes = null, previous = null, screener = null, themeMaps = null, consensus = null, nowMs = artifactClock(data, history) ?? Date.now() } = {}) {
   const screenerRows = screener ? screenerRowsOf(screener) : null;
   const weights = screener?.indexWeights || null;
   const interpretation = buildMarketInterpretation(interpretationInput({

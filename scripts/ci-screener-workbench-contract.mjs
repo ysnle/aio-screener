@@ -24,7 +24,8 @@ import {
   validateScreenDefinition,
   validateScreenRun
 } from '../src/data/contracts/screener.js';
-import { captureScreenRun, createDefaultScreenDefinitions, explainAdmission, replayScreenRun, runScreen } from '../src/domain/screener/screen-engine.js';
+import { createDefaultScreenDefinitions, explainAdmission, runScreen } from '../src/domain/screener/screen-engine.js';
+import { captureScreenRun, replayScreenRun } from '../src/domain/screener/screen-run-record.js';
 import { createSavedScreen, decodeScreenSharePayload, encodeScreenSharePayload, exportSavedScreen, importSavedScreen } from '../src/domain/screener/saved-screens.js';
 import { createScreenerProvider, snapshotIdentityRows } from '../src/data/providers/screener.js';
 import { createPublicationPolicy, evaluatePublicationSet } from '../src/data/providers/publication-set.js';

@@ -84,6 +84,10 @@ export function createResearchSnapshots({ storage, now = () => new Date().toISOS
       if (state === 'unreadable') throw Error('기존 저장본을 읽지 못했습니다. 기존 자료를 보존하기 위해 새 저장을 보류합니다.');
       const content = projectResearchSnapshot(raw);
       const id = await digest(JSON.stringify(content)); // save/build/review clocks do not affect content identity.
+      // Another tab (or another capture in this one) may have saved while the digest ran: read the list again right
+      // before writing, or this write would replace that save with the copy read before the await.
+      sync();
+      if (state === 'unreadable') throw Error('기존 저장본을 읽지 못했습니다. 기존 자료를 보존하기 위해 새 저장을 보류합니다.');
       const existing = records.find((row) => row.id === id);
       if (existing) return existing;
       if (records.length >= 60) throw Error('저장본 60개에 도달했습니다. 기존 저장본은 자동 삭제하지 않습니다.');

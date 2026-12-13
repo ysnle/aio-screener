@@ -44,17 +44,19 @@ function storyRoute(story) {
 }
 
 /**
- * A row's cause line when a report is the reason. The report's headline is 뉴스's (one sentence, one owner): here the
- * ledger's cause word, unless the row's own words already say it, and a link to 뉴스 with the headline as its hover.
- * { text, news: true, title } or null without a report that names its subject (a kind-only title such as "관련 보도" is
- * none: reason-text.js).
+ * A row's cause line when a report is the reason: the ledger's cause word, unless the row's own words already say it, and
+ * the report itself. With the original's address the headline is the link to it (the outlet is never printed beside the
+ * number); without one, a link to 뉴스 with the headline as its hover.
+ * { text, news: true, title, url } or null without a report that names its subject (a kind-only title such as "관련 보도"
+ * is none: reason-text.js).
  */
 export function companyCause(day, cause, what = '') {
   const korean = /[가-힣]/.test(cause?.title || '') ? reasonText(cause.title) : '';
   const title = korean || (cause?.link ? headlineOriginal(day, cause.link) : '') || '';
   if (!title) return null;
   const word = reasonText(cause.word || '');
-  return { text: word && !String(what || '').includes(word) ? `${word} 보도` : '', news: true, title };
+  const url = /^https?:\/\//.test(String(cause?.link || '')) ? cause.link : null;
+  return { text: word && !String(what || '').includes(word) ? `${word} 보도` : '', news: true, title, url };
 }
 
 /**
@@ -113,7 +115,11 @@ function movedItem(doc, row) {
   if (row.cause) {
     const cause = el(doc, 'p', null, 'br-moved__cause');
     if (row.cause.text) cause.append(doc.createTextNode(row.cause.news ? `${row.cause.text} ` : row.cause.text));
-    if (row.cause.news) {
+    if (row.cause.news && row.cause.url) {
+      const a = el(doc, 'a', row.cause.title, 'br-moved__source');
+      a.href = row.cause.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      cause.append(a);
+    } else if (row.cause.news) {
       const go = el(doc, 'button', '기사 → 뉴스', 'br-moved__news');
       go.type = 'button'; go.dataset.action = 'showPage'; go.dataset.arg = 'market-news'; go.dataset.view = 'main'; go.title = row.cause.title;
       cause.append(go);

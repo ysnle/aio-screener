@@ -107,7 +107,9 @@ export function claimIssues(claim, facts, { text = null } = {}) {
     else if (own && !Number.isFinite(fact) && Number.isFinite(figure.value)) unlinked(`${claim.subject}/${figure.period ? `${figure.period}/` : ''}${figure.basis}: no fact for ${figureText(figure)}`);
     if (Number.isFinite(fact) && Number.isFinite(figure.value)) {
       const written = Math.abs(printed(figure));
-      const sign = figure.unit === 'pct' || figure.unit === 'bp' ? Math.sign(printed(figure)) : 0;
+      // Every unit's figure carries its sign (a dollar change, a count change, a loss): a printed figure on the other side of
+      // zero from its fact is a value error whatever the unit.
+      const sign = Math.sign(printed(figure));
       if (!printedValueAgrees(written, figureDigits(figure), fact) || !signAgrees(sign, fact)) flag('value', `${claim.subject}/${figure.basis} printed ${figureText(figure)}, data ${fact}`);
     }
   }

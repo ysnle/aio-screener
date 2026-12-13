@@ -5,6 +5,7 @@ import { setStockSubject } from '../ui/navigation/route-hubs.js';
 import { legacyThemeDetailTarget, pendThemeDetail } from '../ui/navigation/theme-detail.js';
 import { requestChart } from '../ui/components/chart-request.js';
 import { splitRouteHash } from '../platform/route-hash.js';
+import { isChartSymbol } from '../domain/instruments/market-instruments.js';
 import { checkForNewDeployment, installDeployWatch } from './deploy-revision.js';
 
 function defaultPage(route) {
@@ -154,6 +155,16 @@ function normalizeEntityId(candidate) {
   return normalized;
 }
 
+// The chart's subject may be an index or rate ('^GSPC', '^TNX'), which no company id is; the instrument table answers
+// whether a symbol can be charted, so the address takes what the chart can draw and nothing else.
+function normalizeChartSymbol(candidate) {
+  if (candidate == null || typeof candidate === 'object') return null;
+  let text = String(candidate);
+  try { text = decodeURIComponent(text); } catch (_) { /* malformed % sequence: refused below */ }
+  const normalized = text.normalize('NFKC').trim().toUpperCase();
+  return normalized && isChartSymbol(normalized) ? normalized : null;
+}
+
 function entityIdFor(route, detail = {}) {
   if (!ENTITY_ROUTES.has(route)) return null;
   if (detail?.entityId != null || detail?.ticker != null || detail?.symbol != null) {
@@ -181,7 +192,7 @@ export function parseRouteDeepLink(hash, themeIds = null) {
   if (!isRouteId(routeId)) return null;
   // #fundamental/AAPL opened the fundamentals of whatever was selected before (or nothing) — both entity routes read it.
   const entityId = ENTITY_ROUTES.has(routeId) ? normalizeEntityId(params.get('sym') || pathArg) : null;
-  const chartSymbol = routeId === CHART_ROUTE ? normalizeEntityId(params.get('sym') || pathArg) : null;
+  const chartSymbol = routeId === CHART_ROUTE ? normalizeChartSymbol(params.get('sym') || pathArg) : null;
   // v59.70 (fix-r1-theme): the old #theme-detail/<id> address names a theme too (legacyThemeDetailTarget, one parser
   // with the boot route); with the US theme ids an unknown or retired id names none, and the list stays.
   const legacy = rawRoute === 'theme-detail' ? legacyThemeDetailTarget(hash, themeIds) : null;
@@ -279,7 +290,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
     if (link.chartSymbol || link.legacyChart) {
       // The retired 차트 tab's address is written as #charts (with its symbol); the slot reads the request when it mounts,
       // or hears it now when 기술적 분석 is already open.
-      const resolvedChart = link.chartSymbol && typeof runtimeRoot._aioNormalizeTickerInput === 'function' ? normalizeEntityId(runtimeRoot._aioNormalizeTickerInput(link.chartSymbol)) || link.chartSymbol : link.chartSymbol;
+      const resolvedChart = link.chartSymbol && typeof runtimeRoot._aioNormalizeTickerInput === 'function' ? normalizeChartSymbol(runtimeRoot._aioNormalizeTickerInput(link.chartSymbol)) || link.chartSymbol : link.chartSymbol;
       if (link.legacyChart || /^#charts\//.test(location.hash) || (resolvedChart && resolvedChart !== link.chartSymbol)) writeHash(CHART_ROUTE, 'sym', resolvedChart);
       if (resolvedChart) {
         requestChart(runtimeRoot, resolvedChart);
@@ -318,7 +329,7 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
   };
   const onThemeClosed = () => { if (currentRoute() === 'themes') writeHash('themes', 'theme', null); };
   // A symbol the reader opened in the analysis slot goes in the address (replace: the click is not a screen change).
-  const onChartSubject = (event) => { if (currentRoute() === CHART_ROUTE && event?.detail?.byReader) writeHash(CHART_ROUTE, 'sym', normalizeEntityId(event.detail.symbol)); };
+  const onChartSubject = (event) => { if (currentRoute() === CHART_ROUTE && event?.detail?.byReader) writeHash(CHART_ROUTE, 'sym', normalizeChartSymbol(event.detail.symbol)); };
   runtimeRoot.addEventListener('popstate', applyAddress);
   events.addEventListener?.('aio:subjectChanged', writeSubject);
   events.addEventListener?.('aio:tickerViewReset', writeSubject);

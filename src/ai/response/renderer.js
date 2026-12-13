@@ -40,6 +40,8 @@ const writesValue = (text, value, unitWord = null) => {
   }
   return false;
 };
+// The unit words WRITTEN_NUMBER reads after a figure; a unit outside them is matched by the number alone.
+const READ_UNIT_WORDS = new Set(['%p', '%', '배', '달러', '원', 'bp']);
 const unitWordOf = (unit) => { const key = String(unit || '').trim(); return key === 'USD' ? '달러' : key === 'KRW' ? '원' : UNIT_TEXT[key] || ''; };
 
 function safeUrl(value) {
@@ -70,8 +72,9 @@ export function renderAnswerPlan(plan, { format = 'text' } = {}) {
   // A one- or two-digit value ("3") is too common in prose to count as the same figure unless it is written with the
   // claim's unit ("38%").
   const distinctive = (value) => String(Math.abs(value)).replace('.', '').length >= 3;
+  // A value with a unit is the same figure only with that unit: "123.45%" in the prose is not the confirmed 123.45 달러.
   const inProse = (claim) => (checked(claim)
-    ? (distinctive(claim.value) ? writesValue(prose, claim.value) : !!unitWordOf(claim.unit) && writesValue(prose, claim.value, unitWordOf(claim.unit)))
+    ? (READ_UNIT_WORDS.has(unitWordOf(claim.unit)) ? writesValue(prose, claim.value, unitWordOf(claim.unit)) : distinctive(claim.value) && writesValue(prose, claim.value))
     : !!line(claim.text) && prose.includes(line(claim.text)));
   const shown = claims.filter((claim) => claim.status !== 'blocked' && !inProse(claim));
   const claimLines = shown.filter(checked).map(claimLine);

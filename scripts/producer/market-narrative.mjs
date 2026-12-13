@@ -85,8 +85,10 @@ export function marketAnalysisInflationDirection(data, macroHistory = readPublis
   } catch (_) { return null; }
 }
 
-export function marketAnalysisRegimeInput(data, history = [], macroHistory = readPublishedMacroHistory()) {
-  return regimeInputFromArtifacts(data, history, macroHistory);
+// The run's own clock (nowMs) when the caller has one, so a live run reads the session admission at its own moment; a
+// fixture without one reads at the artifacts' time (market-interpretation-inputs.mjs artifactClock).
+export function marketAnalysisRegimeInput(data, history = [], macroHistory = readPublishedMacroHistory(), { nowMs = null } = {}) {
+  return regimeInputFromArtifacts(data, history, macroHistory, Number.isFinite(nowMs) ? { nowMs } : {});
 }
 
 // The screener (several MB), theme maps and consensus are read once per file version, not on every call.
@@ -112,8 +114,8 @@ export function readPublished(name) { return readJsonOnce(`${REPO_ROOT}/public-d
 // and scenario-state.json read. v59.70 (R8): the same screener (S&P 500 breadth, index weights, theme stages) and consensus
 // inputs as the screens. v60.31: shared by the market reading's regime context and the per-screen readings
 // (scripts/producer/screen-readings.mjs), so both read the one interpretation the screens draw.
-export function publishedMarketInterpretation(data, history = [], published = readPublished) {
-  const input = marketAnalysisRegimeInput(data, history, published('macro-history.json'));
+export function publishedMarketInterpretation(data, history = [], published = readPublished, { nowMs = null } = {}) {
+  const input = marketAnalysisRegimeInput(data, history, published('macro-history.json'), { nowMs });
   const state = published('scenario-state.json');
   const interpretation = interpretationFromArtifacts({ data, history, macroHistory: input.macroHistory, calendar: published('macro-calendar.json'), outcomes: published('scenario-outcomes.json'), previous: state,
     screener: published('screener.json'), themeMaps: readJsonOnce(`${REPO_ROOT}/js/aio-pages.js`, () => loadThemeMaps(REPO_ROOT)),
@@ -121,9 +123,9 @@ export function publishedMarketInterpretation(data, history = [], published = re
   return { input, state, interpretation };
 }
 
-export function buildMarketAnalysisRegimeContext(data, history = [], { published = readPublished } = {}) {
+export function buildMarketAnalysisRegimeContext(data, history = [], { published = readPublished, nowMs = null } = {}) {
   try {
-    const { input, state, interpretation } = publishedMarketInterpretation(data, history, published);
+    const { input, state, interpretation } = publishedMarketInterpretation(data, history, published, { nowMs });
     const { regime, scenarios, outlook } = interpretation;
     if (!regime?.available) return '';
     // The axes carry no sentence — title, state label and their evidence rows (판정 사유 among them). The line keeps
@@ -340,11 +342,11 @@ export const isCleanKoreanTitle = (text) => {
 // translation must keep each named company (Korean or Latin spelling) and must not scale billions up.
 const HEADLINE_NAMES = Object.freeze([
   [/\bAnthropic\b/i, /앤트로픽|앤스로픽|Anthropic/i], [/\bOpenAI\b/i, /오픈\s?AI|OpenAI/i], [/\bNvidia\b/i, /엔비디아|Nvidia/i],
-  [/\bCoreWeave\b/i, /코어위브|CoreWeave/i], [/\bNscale\b/i, /엔스케일|Nscale/i], [/\bxAI\b/, /xAI|엑스AI/i]
+  [/\bCoreWeave\b/i, /코어위브|CoreWeave/i], [/\bNscale\b/i, /엔스케일|Nscale/i], [/\bxAI\b/, /\bxAI\b|엑스AI/i]
 ]);
 // "$45 billion" also came back as "4,500억 달러" (450억): every 억/조 amount in the Korean line must equal one stated in the title.
 // Dollar amounts only, in units of 억 (1 million = 0.01억); "1조 2,000억 달러" is one amount.
-const titleAmounts = (title) => [...String(title || '').matchAll(/\$\s?(\d+(?:\.\d+)?)\s*(million|billion|bn|trillion)\b/gi)]
+const titleAmounts = (title) => [...String(title || '').matchAll(/\$\s?(\d+(?:\.\d+)?)\s*(?<![A-Za-z])(million|billion|bn|trillion)\b/gi)]
   .map((m) => Number(m[1]) * (/^t/i.test(m[2]) ? 10000 : /^m/i.test(m[2]) ? 0.01 : 10));
 const koreanAmounts = (ko) => [...String(ko || '').matchAll(/(?:(\d[\d,]*(?:\.\d+)?)\s*조\s*)?(?:(\d[\d,]*(?:\.\d+)?)\s*억\s*)?(?:(\d[\d,]*)\s*만\s*)?달러/g)]
   .filter((m) => m[1] || m[2] || m[3]).map((m) => [m[1], m[2], m[3]].map((v) => Number(String(v || '0').replace(/,/g, ''))))
@@ -372,7 +374,7 @@ export const HEADLINE_GLOSSARY = HEADLINE_GLOSSARY_PAIRS.map(([en, ko]) => `${en
 // (build-market-day.mjs) alike: { ok, reason }. A title written in Korean is its own title; otherwise the translation must
 // pass every rule above, and the first rule it fails is the reason (a failed title is marked titleKoFailed and the screens
 // show the ledger's event words or the original with its mark).
-export const KOREAN_TITLE_REASONS = Object.freeze(['missing', 'few-hangul', 'other-script', 'unfinished-verb', 'market-term', 'accented-word', 'company-name', 'scaled-amount', 'amount-mismatch', 'person-name', 'direction-flip']);
+export const KOREAN_TITLE_REASONS = Object.freeze(['missing', 'few-hangul', 'other-script', 'unfinished-verb', 'market-term', 'accented-word', 'company-name', 'scaled-amount', 'amount-mismatch', 'person-name', 'direction-flip', 'number-missing', 'no-change-flip', 'comparison-word', 'hedge-dropped', 'attribution-dropped', 'price-yield']);
 // Live audit 2026-12-06: "Nvidia CEO Huang told House lawmakers …" came back as "엔비디아 CEO 황정음, …" — a surname alone
 // expanded to another real person's full name. A romanized East Asian surname maps to one Hangul syllable; a Korean-order
 // full name in the translation (that syllable and two more, as one word) needs the source to carry a given name after the
@@ -429,7 +431,57 @@ export function judgeKoreanTitle(title, ko, { translation = false } = {}) {
   if (stated.length && !koreanAmounts(ko).every((amount) => stated.some((value) => Math.abs(amount - value) <= value * 0.01))) return { ok: false, reason: 'amount-mismatch' };
   if (unsupportedPersonName(source, text)) return { ok: false, reason: 'person-name' };
   if (directionFlipped(source, text)) return { ok: false, reason: 'direction-flip' };
+  const meaning = meaningDamage(source, text);
+  if (meaning) return { ok: false, reason: meaning };
   return { ok: true, reason: 'translated' };
+}
+
+// The meaning a translation must keep beyond its words (2026-12 news audit: "BoE expected to hold rates at 4.25%" came
+// back as "4.25% 인상 전망", "almost $3 billion" as "30억 달러 이상", "could come if" as "단행", "Analysts say …" with the
+// speaker gone, "Treasury prices fall" as "국채 금리 하락"). A failed pair keeps the original title on the screens.
+//  - figures: every percent and decimal level of the source is printed in the Korean (amounts have their own check);
+//  - no change: a hold/keep/steady/unchanged source with no move word of its own is not a rise or a cut in Korean;
+//  - comparison: "almost/nearly/under" is not "이상/넘", "over/at least/more than" is not "거의/미만/이하";
+//  - hedge: a may/could/expected/plans/considers source keeps a hedge word in Korean, never a done deed;
+//  - attribution: a source that names who says it keeps a speaker or a reporting word in Korean;
+//  - price and yield: a bond's price and its yield move opposite ways, so a price word is not a yield word.
+const SOURCE_PERCENT = /(\d+(?:\.\d+)?)\s?(?:%|(?<![A-Za-z])(?:percent|pct)\b)/gi;
+const SOURCE_LEVEL = /(?<![$€£¥\d.,])(\d{1,3}(?:,\d{3})*\.\d+)(?![\d.,])(?!\s*(?:%|percent|pct|billion|million|trillion|bn|mn|[bmkt]\b))/gi;
+const NO_CHANGE = /\b(?:holds?|held|holding|keeps?|kept|steady|unchanged|pause[sd]?|pausing|on hold|stand pat|flat)\b/i;
+const KOREAN_NO_CHANGE = /동결|유지|보합|그대로|멈|중단|변동\s?없|제자리|횡보/;
+const KOREAN_MOVE = /인상|인하|상승|하락|올|내렸|내린|내려|급등|급락/;
+const SOURCE_BELOW = /\b(?:almost|nearly|just under|less than|under|close to|up to)\b/i;
+const SOURCE_ABOVE = /\b(?:over|more than|above|at least|exceed(?:s|ed|ing)?|topp?(?:s|ed|ing)?)\b/i;
+const KOREAN_ABOVE = /이상|초과|넘|웃돌|상회/;
+const KOREAN_BELOW = /거의|가까이|육박|미만|이하|밑돌|하회|최대/;
+const SOURCE_HEDGE = /\b(?:may|might|could|would|expected to|expects?|likely|unlikely|plans? to|planning|considers?|considering|weighs?|mulls?|eyes|set to|poised to|reportedly|in talks|talks to|nears?|if|possible|potential(?:ly)?|risks?|threatens?|aims? to|proposes?|proposal)\b/i;
+const KOREAN_HEDGE = /가능|전망|예상|검토|계획|추진|보도|수\s?있|수도|듯|우려|관측|저울|모색|협상|논의|만약|경우|예정|방침|노려|주시|위험|위협|목표|제안|임박|근접|앞두|하면|이면|땐|때|기대|조짐|할지|될지|일지|을지|어떻게|\?/;
+const SOURCE_SPEAKER = /\b(?:says?|said|according to|told|warns?|warned|claims?|claimed|reportedly|sources?|reports?\s*$)\b|\b(?:WSJ|Bloomberg|Reuters|FT|CNBC|Axios|The Information)\s+(?:says|reports?)\b|^[A-Z][\w.&'-]*(?:\s[A-Z][\w.&'-]*){0,3}\s*:/;
+// A speaker printed as the title's subject ("JP모건의 …, 연준 1월 인상") or after a dash keeps the attribution too.
+const KOREAN_SPEAKER_FORM = /^[^,]{2,40},\s|\s[-–—]\s\S/;
+const KOREAN_SPEAKER = /따르면|보도|밝혔|밝혀|밝힌|말했|말한|라고|이라고|이라며|라며|전했|경고|주장|언급|발언|소식통|관계자|애널|분석가|전문가|[“”"‘’']|:|의하면|지적|평가|예상|전망|관측|진단|\bCEO\b|회장|총재|의장|장관|대통령|대변인|측/;
+const PRICE_WORD = /\b(?:treasur(?:y|ies)|bonds?|gilts?|bunds?|notes?)\b[^.]{0,20}\bprices?\b|\bprices?\s+of\s+(?:treasur|bond|gilt)/i;
+function koreanSideNear(text, subject) {
+  const match = new RegExp(`${subject}\\s?(?:은|는|이|가|도)?\\s?(상승|하락|급등|급락|올|오르|내리|내려|떨어|오른|내린)`).exec(text);
+  if (!match) return 0;
+  return /상승|급등|올|오르|오른/.test(match[1]) ? 1 : -1;
+}
+const numbersIn = (text) => new Set([...String(text).matchAll(/\d+(?:[.,]\d+)*/g)].map((m) => m[0].replace(/,/g, '')).map((value) => String(Number(value))));
+function meaningDamage(source, text) {
+  const shown = numbersIn(text);
+  const want = [...[...source.matchAll(SOURCE_PERCENT)].map((m) => m[1]), ...[...source.matchAll(SOURCE_LEVEL)].map((m) => m[1].replace(/,/g, ''))];
+  if (want.some((value) => !shown.has(String(Number(value))))) return 'number-missing';
+  if (NO_CHANGE.test(source) && !SOURCE_UP.test(source) && !SOURCE_DOWN.test(source) && KOREAN_MOVE.test(text) && !KOREAN_NO_CHANGE.test(text)) return 'no-change-flip';
+  const below = SOURCE_BELOW.test(source), above = SOURCE_ABOVE.test(source);
+  if ((below && !above && KOREAN_ABOVE.test(text) && !KOREAN_BELOW.test(text)) || (above && !below && KOREAN_BELOW.test(text) && !KOREAN_ABOVE.test(text))) return 'comparison-word';
+  if (SOURCE_HEDGE.test(source) && !KOREAN_HEDGE.test(text)) return 'hedge-dropped';
+  if (SOURCE_SPEAKER.test(source) && !KOREAN_SPEAKER.test(text) && !KOREAN_SPEAKER_FORM.test(text)) return 'attribution-dropped';
+  const price = PRICE_WORD.test(source), yieldWord = /\byields?\b/i.test(source);
+  if (price && !yieldWord && /금리|수익률/.test(text) && !/가격/.test(text)) return 'price-yield';
+  if (yieldWord && !price && /가격/.test(text) && !/금리|수익률/.test(text)) return 'price-yield';
+  const priceSide = koreanSideNear(text, '가격'), rateSide = koreanSideNear(text, '(?:금리|수익률)');
+  if (/국채|채권/.test(text) && priceSide && rateSide && priceSide === rateSide) return 'price-yield';
+  return null;
 }
 // A translation that passes the judge on its own (the source title's language aside).
 export const isFaithfulKoreanTitle = (title, ko) => judgeKoreanTitle(title, ko, { translation: true }).ok;
@@ -526,7 +578,13 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
   // causes as the investigation does. Another session's or a missing investigation gives no lines and changes nothing.
   const investigationLines = investigationFactLines(data?.marketInvestigation, { session: earningsCloseDate });
   const investigationKey = investigationSignature(investigationLines);
-  const inputSignature = [narrativeContext.signature || '', afterHoursKey ? `ah:${afterHoursKey}` : '', earningsKey ? `er:${earningsKey}` : '', investigationKey].filter(Boolean).join('|') || narrativeContext.signature;
+  // The dated schedule the prompt states (the next large-cap report, elections, exchange closures): a corrected or removed
+  // row is new material, so it reopens the reading and clears a blocked attempt's key, as a new theme does. Built from the
+  // same lines the prompt prints, so a file's write time alone changes nothing.
+  const earningsInput = earnings === undefined ? readEarningsCalendar() : earnings;
+  const scheduleLines = [nextEarningsLine(earningsInput, earningsCloseDate), upcomingPoliticalLine(nowMs), sessionScheduleLine(nowMs)].filter(Boolean).join(' / ');
+  const scheduleKey = scheduleLines ? createHash('sha1').update(scheduleLines).digest('hex').slice(0, 12) : '';
+  const inputSignature = [narrativeContext.signature || '', afterHoursKey ? `ah:${afterHoursKey}` : '', earningsKey ? `er:${earningsKey}` : '', investigationKey, scheduleKey ? `sk:${scheduleKey}` : ''].filter(Boolean).join('|') || narrativeContext.signature;
   const reused = sentenceDayOpen ? null : reusableMarketAnalysis(previous, { metricEvidence, newsEvidence, headlineContext, narrativeSignature: inputSignature, nowMs });
   if (reused) {
     console.log(`[fetch-data] marketAnalysis evidence and headlines unchanged — reusing verified analysis from ${reused.generatedAt} (no AI call)`);
@@ -578,7 +636,7 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
       .map((row) => `- ${row.evidenceId} ${row.label}=${row.value} ${row.unit}${changeText(row)} 장중 ${kstTime(row.observedAt)} KST 기준(지연 값) session=${row.session}`).join('\n');
     // The same completed closes feed REGIME_CONTEXT and the validator's completed-close basis for in-session rows.
     const historyRows = historyEarly; // `history` is a fixture seam (a dated test must not read rows published after it)
-    const regimeContext = buildMarketAnalysisRegimeContext(data, historyRows, { published });
+    const regimeContext = buildMarketAnalysisRegimeContext(data, historyRows, { published, nowMs });
     // The after-hours lines are part of the packet the validator checks numbers against.
     const afterHoursLines = afterHoursContextLines(data?.afterHours);
     const earningsLines = earningsContextLines(briefsInput, earningsCloseDate);
@@ -613,7 +671,7 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
     const intradayRows = inSessionMoves(metricEvidence, changeOf, historyRows, { closedSessions: MARKET_ANALYSIS_CLOSED_SESSIONS });
     const usCloseDate = buildCloseSeries(historyRows, 'spx').at(-1)?.date || null;
     const usCloseAt = usCloseDate ? `${mdOf(usCloseDate)} 16:00 ET` : null;
-    const driversContext = marketDriversContext({ history: historyRows, reversal, intradayRows, earningsLine: nextEarningsLine(earnings === undefined ? readEarningsCalendar() : earnings, usCloseDate), eventsLine: [upcomingPoliticalLine(), sessionScheduleLine(), fundingLines].filter(Boolean).join(' / '), levelsLine: chartLevelsLine(historyRows) });
+    const driversContext = marketDriversContext({ history: historyRows, reversal, intradayRows, earningsLine: nextEarningsLine(earningsInput, usCloseDate), eventsLine: [upcomingPoliticalLine(nowMs), sessionScheduleLine(nowMs), fundingLines].filter(Boolean).join(' / '), levelsLine: chartLevelsLine(historyRows) });
     const inflationLine = inflationDirectionLine(data?.macro || {}, { direction: inflationDirection }); // INFLATION_DIRECTION on the screen's direction
     const model = SHARED_AI_MODEL;
     const sizeGrades = moveSizeGrades(historyRows);

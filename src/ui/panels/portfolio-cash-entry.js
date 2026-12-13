@@ -8,6 +8,7 @@
 // checked amount through the shell's cash bridge (src/data/portfolio-cash.js). This module is lazy: the page imports
 // it, the handler loads it on first save.
 import { checkNumericField, NUMERIC_LIMITS } from '../components/input-check.js';
+import { placeLegacyCashBalance } from '../../data/portfolio-cash-legacy.js';
 
 const LABELS = Object.freeze({ KRW: '원화 현금', USD: '달러 현금' });
 
@@ -28,4 +29,15 @@ export function checkCashEntry(input, typed) {
   if (read.ok) delete input.dataset.cashEntry;
   else input.dataset.cashEntry = 'refused';
   return read;
+}
+
+// The reader's choice of unit for the held legacy cash (placeLegacyCashBalance), then the save notice and the repaint.
+// `storage` is the shell's (src/app/compatibility-globals.js): this layer does not open storage itself.
+export function placeLegacyCash(root, currency, storage) {
+  const ack = placeLegacyCashBalance(storage, currency);
+  if (ack.reason === 'nothing-held') return ack;
+  if (!ack.ok) root.showToast?.('현금을 저장하지 못했습니다 — 예전 금액이 그대로 남아 있습니다.');
+  try { root.document?.dispatchEvent(new CustomEvent('aio:portfolioChanged')); } catch (_) {}
+  try { root.renderPortfolio?.(); } catch (_) {}
+  return ack;
 }

@@ -60,10 +60,11 @@ export function renderThemesRotation({ documentRef: doc, root }) {
   if (!read) return false;
   card.querySelector('.themes-day')?.remove();
   delete card.dataset.pending;
-  const heat = rotationHeat(doc, read, { sortBy: 's20', link: themeOf, pairs: rotationPairRows(read) });
-  if (!heat) { host.replaceChildren(); host.hidden = true; return false; }
   // Block 1: where the session's money left and went (theme-read.js themeFlowSaid) is the screen's headline.
   const day = themeFlowSaid(read, { causeOf: groupCauseOf(root) });
+  // With the day bars under that head, the table's own session column would print the same medians a second time.
+  const heat = rotationHeat(doc, read, { sortBy: 's20', link: themeOf, pairs: rotationPairRows(read), omit: day.text ? ['d1'] : [] });
+  if (!heat) { host.replaceChildren(); host.hidden = true; return false; }
   if (day.text) {
     // The head's lede (head-rank.js) sat between the head and the old bars; the new bars go right after the head, so a kept
     // lede was stranded under them and a second one was split off (12/8: the 5-session sentence twice). Only a repaint of
@@ -79,7 +80,7 @@ export function renderThemesRotation({ documentRef: doc, root }) {
     // The day's bars: each group's session median and the reference's, furthest ahead first.
     const win = read.windows.find((item) => item.id === 'd1');
     const ids = [...ROTATION_GROUPS.map((spec) => spec.id).filter((id) => win.cells[id]).sort((a, b) => win.cells[b].median - win.cells[a].median), 'market'].filter((id) => win.cells[id]);
-    const box = groupBars(doc, ids.map((id) => ({ label: read.labelOf(id), n: id === 'market' ? read.marketCount : read.members[id], value: win.cells[id].median })), 'themes-day');
+    const box = groupBars(doc, ids.map((id) => ({ label: read.labelOf(id), n: win.cells[id].n, value: win.cells[id].median })), 'themes-day');
     box.dataset.sectionVisual = 'rotation-day-bars';
     const top = win.leaders?.[0];
     if (themeOf(top)) box.append(openLink(doc, `${read.labelOf(top)} 테마 상세 →`, themeOf(top)));

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createSecClient, parse13fAmendmentMetadata } from './lib/sec-edgar.mjs';
+import { createSecClient, parse13fAmendmentMetadata, parseVotingAuthority } from './lib/sec-edgar.mjs';
 import { composeAmendmentChain, composedRowSource } from './lib/13f-compose.mjs';
 import { normalizeFilingValueUnit } from './lib/13f-value-unit.mjs';
 import { rawHoldingRow } from './lib/masters-raw-rows.mjs';
@@ -124,7 +124,6 @@ function compareRows(currentRows, priorRows) {
 function parseRows(xml) {
   const blocks = [...String(xml).matchAll(/<(?:[A-Za-z_][\w.-]*:)?infoTable\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z_][\w.-]*:)?infoTable>/gi)].map((match) => match[1]);
   return blocks.map((block) => {
-    const voting = tagValue(block, 'votingAuthority');
     return {
       issuer: tagValue(block, 'nameOfIssuer'),
       titleOfClass: tagValue(block, 'titleOfClass'),
@@ -136,9 +135,7 @@ function parseRows(xml) {
       putCall: tagValue(block, 'putCall'),
       investmentDiscretion: tagValue(block, 'investmentDiscretion'),
       otherManager: tagValue(block, 'otherManager'),
-      votingSole: numberValue(tagValue(voting || '', 'Sole')),
-      votingShared: numberValue(tagValue(voting || '', 'Shared')),
-      votingNone: numberValue(tagValue(voting || '', 'None'))
+      ...parseVotingAuthority(block)
     };
   }).filter((row) => row.issuer && row.cusip && row.value != null && row.shares != null);
 }
@@ -176,13 +173,22 @@ async function writeAtomic(file, value, { pretty = true } = {}) {
   await writeJsonIfSemanticallyChanged(file, value, { pretty, writer: atomicWriteFile });
 }
 
+// A dollar price per share for securities the previous published run already holds (values there are whole dollars):
+// the unit rule's cross-check, so a filing of sub-dollar stocks in dollars is not read as thousands.
+const referencePrices = new Map();
+for (const row of previousHoldings?.holdings || []) {
+  const value = Number(row?.value), shares = Number(row?.shares);
+  if (row?.cusip && String(row.shareType || '').toUpperCase() === 'SH' && !row.putCall && value > 0 && shares > 0) referencePrices.set(String(row.cusip).toUpperCase(), value / shares);
+}
+const referencePriceOf = (row) => referencePrices.get(String(row?.cusip || '').toUpperCase()) ?? null;
+
 async function fetchFilingBundle(filing) {
   const primaryDocumentXml = filing.primaryDocumentXml || `${baseUrl(filing.indexUrl)}primary_doc.xml`;
   const [tableXml, primaryXml] = await Promise.all([
     secClient.text(filing.informationTableXml),
     secClient.text(primaryDocumentXml)
   ]);
-  return normalizeFilingValueUnit({ filing: { ...filing, primaryDocumentXml }, rows: parseRows(tableXml), cover: parseCover(primaryXml) });
+  return normalizeFilingValueUnit({ filing: { ...filing, primaryDocumentXml }, rows: parseRows(tableXml), cover: parseCover(primaryXml) }, { priceOf: referencePriceOf });
 }
 
 // The unit each composed sub-filing was reported in. Published values are always whole dollars.

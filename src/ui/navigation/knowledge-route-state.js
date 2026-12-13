@@ -1,8 +1,9 @@
 import { isRouteId } from '../../app/routes.js';
 import { splitRouteHash } from '../../platform/route-hash.js';
 
-// map and layer: 산업 지도 › AI 지도 (#atlas?mode=aimap&map=capital&node=NVDA, src/domain/knowledge/ai-map.js).
-const ROUTE_KEYS = Object.freeze(['mode', 'node', 'path', 'step', 'chapter', 'lesson', 'domain', 'topic', 'guide', 'criticality', 'manager', 'period', 'view', 'map', 'layer']);
+// map, layer and link: 산업 지도 › AI 지도 (#atlas?mode=aimap&map=capital&node=NVDA, src/domain/knowledge/ai-map.js); link is
+// the open supply link of the value-chain map (map=value-chain&link=tsmc-nvda).
+const ROUTE_KEYS = Object.freeze(['mode', 'node', 'path', 'step', 'chapter', 'lesson', 'domain', 'topic', 'guide', 'criticality', 'manager', 'period', 'view', 'map', 'layer', 'link']);
 
 function locationUrl(locationLike) {
   if (locationLike?.href) return new URL(locationLike.href);
@@ -48,7 +49,8 @@ export function parseKnowledgeRouteState(locationLike) {
     period: values.period || null,
     view: values.view || null,
     map: values.map || null,
-    layer: values.layer || null
+    layer: values.layer || null,
+    link: values.link || null
   });
 }
 

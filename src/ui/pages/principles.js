@@ -4,7 +4,6 @@ import { createKnowledgeCapabilityBatchLoader } from '../knowledge/capability-lo
 import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, pushKnowledgeRouteState, replaceKnowledgeRouteState } from '../navigation/knowledge-route-state.js';
 import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
 import { createCurrentObservationBlock, validateCurrentObservationsArtifact } from '../knowledge/current-observations.js';
-import { createKnowledgeLearningControls } from '../knowledge/learning-controls.js';
 import { createReferenceCurriculum } from '../knowledge/reference-curriculum.js';
 import { artifactFamilyUrl, artifactFetcher, artifactUrl, loadArtifactUrl } from '../../data/artifact-registry.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';

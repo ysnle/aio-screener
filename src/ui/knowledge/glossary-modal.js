@@ -6,6 +6,7 @@
 // glossary-bridge.js; the registry stays in js/aio-glossary.js (root.GLOSSARY); HTML escaping is src/ui/html.js, which also strips
 // pictographs.
 import { escapeHtml as esc } from '../html.js';
+import { queryForms, termRank } from './search-query.js';
 
 // 28 raw categories mixed subject, industry and difficulty on four rows; seven reader groups replace them
 // (each item keeps its own category tag).
@@ -34,7 +35,6 @@ export function glossaryGroupOf(cat) {
   return '기타';
 }
 
-// The searched term itself first, then terms that start with the query, then terms that contain it, then the rest.
 const HANGUL_START = /^[가-힣ㄱ-ㆎ]/;
 /** Korean names first in 가나다 order, then the rest (Latin abbreviations) alphabetically. */
 export function byName(a, b) {
@@ -43,11 +43,15 @@ export function byName(a, b) {
   return ka - kb || String(a.term).localeCompare(String(b.term), 'ko');
 }
 
-function searchRank(entry, query) {
-  const term = entry.term.toLowerCase();
-  if (term === query) return 0;
-  if (term.indexOf(query) === 0) return 1;
-  return term.indexOf(query) !== -1 ? 2 : 3;
+// The list for a query: every entry the shared query reading (search-query.js) finds, the full term itself first, then
+// a bracket name, a name starting with it, containing it, an alias, the definition. Equal ranks keep 가나다 order.
+export function glossaryMatches(all, query) {
+  const forms = queryForms(query, { minLength: 1 });
+  if (!forms.length) return [...all].sort(byName);
+  return all.map((entry) => ({ entry, rank: termRank(entry, forms, { definitionMinLength: 1 }) }))
+    .filter((row) => row.rank > 0)
+    .sort((a, b) => b.rank - a.rank || byName(a.entry, b.entry))
+    .map((row) => row.entry);
 }
 
 export function createGlossaryModal({ root = globalThis, documentRef = root.document } = {}) {
@@ -117,20 +121,16 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
 
   function renderItems(query) {
     shownQuery = String(query || '').trim();
-    const q = shownQuery.toLowerCase();
-    const matches = (g) => !q
-      || g.term.toLowerCase().indexOf(q) !== -1
-      || Boolean(g.alias && g.alias.toLowerCase().indexOf(q) !== -1)
-      || g.def.toLowerCase().indexOf(q) !== -1;
+    const q = shownQuery;
     const all = entries();
-    let filtered = all.filter((g) => (category === 'all' || glossaryGroupOf(g.cat) === category) && matches(g));
-    if (q) filtered.sort((a, b) => searchRank(a, q) - searchRank(b, q)); // v57.55 (2b)
-    else filtered.sort(byName); // the default list is 가나다 order, Korean names first, then Latin ones (RRG, OAS, …)
+    // With no query the list is 가나다 order, Korean names first, then Latin ones (RRG, OAS, …).
+    const ranked = glossaryMatches(all, q);
+    let filtered = ranked.filter((g) => category === 'all' || glossaryGroupOf(g.cat) === category);
     // Say that the search runs inside the chosen category, and widen to every category when it finds nothing there.
     let scopeNote = '';
     if (q && category !== 'all') {
       if (filtered.length === 0) {
-        const global = all.filter(matches);
+        const global = ranked;
         if (global.length > 0) {
           scopeNote = `‘${category}’ 분류에서 0건이라 전체에서 검색한 결과입니다.`;
           category = 'all';
@@ -186,7 +186,8 @@ export function createGlossaryModal({ root = globalThis, documentRef = root.docu
     modal.style.display = '';
     category = 'all';
     renderCats();
-    renderItems(typeof term === 'string' ? term.replace(/\s*\(.*$/, '') : '');
+    // The full term: '이동평균 (50일선 · 200일선)' opens that entry, not the first entry starting with '이동평균'.
+    renderItems(typeof term === 'string' ? term : '');
     const title = documentRef.querySelector('#glossary-modal h2');
     if (title) title.textContent = `투자 용어 사전, ${entries().length}개`;
     modal._aioTrapCleanup = typeof root._aioModalTrap === 'function' ? root._aioModalTrap(modal, close) : null;

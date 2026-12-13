@@ -36,17 +36,37 @@ export function alignCloses(bars, otherBars) {
   });
 }
 
-/** Line points for the overlay: the other symbol rebased to the stock's close at the window start. */
+/**
+ * Where the other symbol's close on the stock's last date comes from: { date, carried } — `carried` when that close is
+ * an earlier day's (the other market was shut), null when there is none within 3 days.
+ */
+export function alignedEnd(bars, otherBars) {
+  const list = Array.isArray(bars) ? bars : [];
+  const last = list.at(-1)?.time;
+  const other = (Array.isArray(otherBars) ? otherBars : []).filter((bar) => bar?.close > 0 && bar.time <= last).sort((a, b) => (a.time < b.time ? -1 : 1)).at(-1);
+  if (!last || !other || (Date.parse(last) - Date.parse(other.time)) / 86400000 > 3) return null;
+  return { date: other.time, carried: other.time !== last };
+}
+
+/**
+ * Line points for the overlay: the other symbol rebased to the stock's close at the window start. A day the other symbol
+ * did not trade is whitespace ({ time }): a carried close would draw as that day's price with no mark.
+ */
 export function rebasedLine(bars, otherBars, window = COMPARE_WINDOW) {
   const aligned = alignCloses(bars, otherBars);
+  const own = new Set((Array.isArray(otherBars) ? otherBars : []).filter((bar) => bar?.close > 0).map((bar) => bar.time));
   const start = Math.max(0, bars.length - window);
   let base = -1;
-  for (let k = start; k < bars.length; k++) if (aligned[k] > 0) { base = k; break; }
+  for (let k = start; k < bars.length; k++) if (aligned[k] > 0 && own.has(bars[k].time)) { base = k; break; }
   if (base < 0) return null;
   const scale = bars[base].close / aligned[base];
   const points = [];
-  for (let k = base; k < bars.length; k++) if (aligned[k] > 0) points.push({ time: bars[k].time, value: aligned[k] * scale });
-  return points.length >= 2 ? { points, start: bars[base].time, endPct: (aligned.at(-1) > 0 ? (aligned.at(-1) / aligned[base] - 1) * 100 : null) } : null; // %, as every other return here
+  let lastSame = -1;
+  for (let k = base; k < bars.length; k++) {
+    if (aligned[k] > 0 && own.has(bars[k].time)) { points.push({ time: bars[k].time, value: aligned[k] * scale }); lastSame = k; } else points.push({ time: bars[k].time });
+  }
+  if (points.filter((point) => point.value != null).length < 2) return null;
+  return { points, start: bars[base].time, end: bars[lastSame].time, endPct: (aligned[lastSame] / aligned[base] - 1) * 100 }; // %, as every other return here
 }
 
 /** Period returns (%) from completed closes, newest close against the close `n` sessions earlier. */

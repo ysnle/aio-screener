@@ -36,6 +36,11 @@
 //   N9 outage clock — v60.90: a reading that is not a fresh verified one (blocked, or a retained verification) carries
 //                   blockedSince; it starts at the first such run, never moves while the outage lasts, and a fresh
 //                   verified reading carries none (the watchdog's 12 h outage alert reads it).
+//   N10 schedule  — the dated schedule the prompt states (next large-cap report, political dates, exchange closures; the
+//                   `sk:` key of the reuse signature) is an input: a corrected schedule with everything else unchanged
+//                   calls the model instead of reusing the verified reading, and reopens a blocked attempt; the same
+//                   schedule reuses. Checked as one scenario (scheduleScenario below) on a dated history, since the
+//                   exploration's empty history leaves no close for the next report to follow.
 // Model answers (events): good, bad-good, bad-bad, salvage, empty (no text, e.g. HTTP 429) and throws (AbortError).
 // Not an event here: a validator that throws (review v60.19 B6) ends the run in the plain fallback (reason
 // validator-error) with no reading kept, which no invariant above can be broken by; ci-market-reading-week-fixture
@@ -82,6 +87,10 @@ const VARIANTS = [
   // An outage clock restarted by every blocked run never reaches the watchdog's 12 h.
   { label: '장애 시계를 매 실행 새로 시작', expect: ['N9'], chart: false, module: 'scripts/producer/market-narrative.mjs', replacements: [
     ['data.marketAnalysis.blockedSince = previous?.blockedSince || new Date(nowMs).toISOString();', 'data.marketAnalysis.blockedSince = new Date(nowMs).toISOString();'],
+  ] },
+  // The schedule left out of the reuse signature: a moved report date reuses the reading written before the move.
+  { label: '일정 키를 재사용 서명에서 뺌', expect: ['N10'], chart: false, scenario: true, module: 'scripts/producer/market-narrative.mjs', replacements: [
+    [", scheduleKey ? `sk:${scheduleKey}` : ''].filter(Boolean)", '].filter(Boolean)'],
   ] },
   // An interpretation finding made blocking again: the seed answer is retried and not published.
   { label: '해석 문장을 다시 막음', expect: ['N8'], chart: false, seed: true, module: 'scripts/producer/market-narrative.mjs', replacements: [],
@@ -278,11 +287,46 @@ async function explore({ genMarketAnalysis, applyMarketAnalysis, applyLaneQuaran
   return { violations, outcomes, runs, states };
 }
 
+// N10: one report date moved between two runs that are otherwise the same (snapshot, news, sentence day).
+const SCHEDULE_HISTORY = [{ date: '2026-10-09', spx: 7840 }, { date: '2026-10-12', spx: 7807.24 }];
+const calendarOn = (date) => ({ earnings: [{ symbol: 'AAPL', date, hour: 'amc', indexWeight: 6 }] });
+// With a dated history the regime context names no lead yet, so a passing answer says so (no-lead-overstated).
+const SCHEDULE_ANSWERS = { good: [`${GOOD} 아직 중심 흐름을 정하기 이르다.`], 'bad-bad': [BAD, BAD] };
+async function scheduleScenario({ genMarketAnalysis, applyMarketAnalysis }) {
+  const violations = new Map();
+  const run = async (previous, nowMs, provider, calendar) => {
+    const answers = [...SCHEDULE_ANSWERS[provider]];
+    let calls = 0;
+    const request = async () => { calls++; return { text: answers.shift() ?? null }; };
+    clockMs = nowMs;
+    const data = { meta: { generatedAt: new RealDate(nowMs).toISOString() }, news: [], macro: {} };
+    const out = await genMarketAnalysis(data, snapshotFor(0), { previous, request, nowMs, history: SCHEDULE_HISTORY, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: calendar,
+      eventBriefs: null, bigtechCashflow: null, fundingInputs: null, recordRejections: null });
+    applyMarketAnalysis(data, out, { previous, nowMs });
+    return { published: data.marketAnalysis, calls };
+  };
+  const t1 = BASE_MS + 30 * 60000, t2 = BASE_MS + 60 * 60000;
+  // A verified reading: the same schedule reuses it, a moved report date asks the model again.
+  const first = await run(null, BASE_MS, 'good', calendarOn('2026-10-14'));
+  if (first.published?.status !== 'verified') violations.set('N10-scenario-not-verified', { count: 1, example: { detail: first.published?.reason } });
+  const same = await run(first.published, t1, 'good', calendarOn('2026-10-14'));
+  if (same.calls !== 0) violations.set('N10-same-schedule-not-reused', { count: 1, example: { detail: same.calls } });
+  const moved = await run(first.published, t1, 'good', calendarOn('2026-10-15'));
+  if (moved.calls === 0) violations.set('N10-moved-schedule-reused', { count: 1, example: { detail: moved.published?.generatedAt } });
+  // A blocked attempt: the same schedule makes no call (N4), a moved report date reopens it.
+  const blocked = await run(null, BASE_MS, 'bad-bad', calendarOn('2026-10-14'));
+  if (!blocked.published?.blockedAttemptKey) violations.set('N10-scenario-not-blocked', { count: 1, example: { detail: blocked.published?.reason } });
+  const reopened = await run(blocked.published, t2, 'good', calendarOn('2026-10-15'));
+  if (reopened.calls === 0) violations.set('N10-moved-schedule-kept-block', { count: 1, example: { detail: reopened.published?.reason } });
+  return violations;
+}
+
 const describe = (violations) => [...violations].map(([kind, { count, example }]) => `${kind} x${count}: ${JSON.stringify(example).slice(0, 1200)}`);
 const chart = createStatechart({ title: '홈 AI 시황 해설 카드의 상태 (실제 생성기 연속 실행 전수 탐색)', nodes: CHART_NODES });
 const warn = console.warn; const log = console.log;
 let real;
 let realSeed;
+let realSchedule;
 const variantResults = [];
 // The seed must still exercise the interpretation class: on the fixture snapshot it has no issue and only the likelihood
 // warning.
@@ -293,10 +337,11 @@ console.warn = () => {}; console.log = () => {};
 try {
   real = await explore({ ...narrative, applyLaneQuarantine: lanes.applyLaneQuarantine }, DEPTH, chart, null);
   realSeed = await explore({ ...narrative, applyLaneQuarantine: lanes.applyLaneQuarantine }, VARIANT_DEPTH, createStatechart({ title: '', nodes: {} }), null, { seed: true });
+  realSchedule = await scheduleScenario(narrative);
   for (const variant of VARIANTS) {
     const mod = await importVariant(variant.module, variant.replacements, variant.label, { deps: variant.deps });
     const fns = { genMarketAnalysis: mod.genMarketAnalysis || narrative.genMarketAnalysis, applyMarketAnalysis: mod.applyMarketAnalysis || narrative.applyMarketAnalysis, applyLaneQuarantine: mod.applyLaneQuarantine || lanes.applyLaneQuarantine };
-    const run = await explore(fns, VARIANT_DEPTH, variant.chart === false ? createStatechart({ title: '', nodes: {} }) : chart, variant.label, { seed: !!variant.seed });
+    const run = variant.scenario ? { violations: await scheduleScenario(fns) } : await explore(fns, VARIANT_DEPTH, variant.chart === false ? createStatechart({ title: '', nodes: {} }) : chart, variant.label, { seed: !!variant.seed });
     variantResults.push({ variant: variant.label, expect: variant.expect, broken: [...new Set([...run.violations.keys()].map((kind) => kind.split('-')[0]))] });
   }
 } finally {
@@ -311,6 +356,10 @@ for (const run of [real, realSeed]) {
   if (!run.violations.size) continue;
   for (const line of describe(run.violations)) console.error(`[${GATE}] ${line}`);
   fail(`${run.violations.size} invariant(s) violated over ${run.runs} runs${run === realSeed ? ' from the old-habit seed' : ''}`);
+}
+if (realSchedule.size) {
+  for (const line of describe(realSchedule)) console.error(`[${GATE}] ${line}`);
+  fail(`${realSchedule.size} schedule invariant(s) violated`);
 }
 for (const { variant, expect, broken } of variantResults) {
   const missed = expect.filter((id) => !broken.includes(id));
@@ -342,5 +391,5 @@ if (dir) {
     ],
   });
 }
-console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9'],
+console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10'],
   seed: { runs: realSeed.runs, outcomes: Object.fromEntries(realSeed.outcomes) }, variants: variantResults.map(({ variant, broken }) => ({ variant, broken })), synced: sync, chartEdges: chart.edgeCount() }));

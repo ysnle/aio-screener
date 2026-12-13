@@ -71,8 +71,11 @@ export function renderStressOutcomes({ documentRef: doc, root, host }) {
       return;
     }
     const history = root?._aioHistory || [];
-    const vix = buildCloseSeries(history, 'vix', { through: closeBasis(history) }).at(-1) || null;
+    const basis = closeBasis(history);
+    const vix = buildCloseSeries(history, 'vix', { through: basis }).at(-1) || null;
     const current = vix ? stressBandOf(vix.value) : null;
+    // A VIX close older than the close basis is that day's band, not now's: the row names its date instead of 지금.
+    const currentMark = vix && vix.date === basis ? ', 지금' : vix ? `, ${Number(vix.date.slice(5, 7))}/${Number(vix.date.slice(8, 10))} 값` : '';
     const month = (band) => band.horizons?.['21'] || band.horizons?.[21] || {};
     const quarter = (band) => band.horizons?.['63'] || band.horizons?.[63] || {};
     const rows = payload.bands.filter((band) => month(band).n > 0);
@@ -92,7 +95,7 @@ export function renderStressOutcomes({ documentRef: doc, root, host }) {
       // T14 (expert review 2026-10-13): the sample behind each bar is on screen, not only in the hover.
       // Separate spells (re-entries within 21 sessions merged) and the ± range of the mean.
       const range = meanRange(stats, 21);
-      row.append(el(doc, 'span', `${band.label}${band.id === current?.id ? ', 지금' : ''}`, 'stress-bar-label'), track,
+      row.append(el(doc, 'span', `${band.label}${band.id === current?.id ? currentMark : ''}`, 'stress-bar-label'), track,
         el(doc, 'span', ev.figures ? `${pct(stats.mean)}${range ? ` ±${range.half.toFixed(1)}%p` : ''}, 오른 비율 ${stats.hitRate ?? '—'}%, ${ev.tag}` : ev.note, 'stress-bar-value'));
       row.title = `${band.label}: ${stats.n.toLocaleString('en-US')}거래일, ${spellText(band, stats, 21)}, 연속 구간 ${band.episodes}회${Number.isFinite(band.shortRuns) ? `(그중 3일 이하 ${band.shortRuns}회)` : ''}, 평균 범위는 겹치지 않는 한 달 약 ${Math.round(stats.n / 21)}개 기준 표준오차의 2배${range?.approx ? '(분위수로 근사)' : ''}, 하위 10% 결과 ${pct(stats.p10)}`;
       chart.append(row);

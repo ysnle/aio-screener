@@ -45,9 +45,10 @@ function ratioToAverage(rows, field, length) {
   return out;
 }
 
+// Each return keeps the date it starts from, so two series' returns are compared only over the same pair of dates.
 function trailingReturns(points, length) {
   const out = new Map();
-  for (let i = length; i < points.length; i += 1) out.set(points[i].date, points[i].value / points[i - length].value - 1);
+  for (let i = length; i < points.length; i += 1) out.set(points[i].date, { value: points[i].value / points[i - length].value - 1, from: points[i - length].date });
   return out;
 }
 
@@ -97,7 +98,9 @@ export function computeCompositeFearGreed({ history = [], macroHistory = null } 
   // 5. Safe-haven demand: 20-day S&P 500 return minus 20-day TLT return.
   const spxReturns = trailingReturns(series(history, 'spx'), 20);
   const tltReturns = trailingReturns(series(history, 'tlt'), 20);
-  const safeHaven = [...spxReturns].filter(([date]) => tltReturns.has(date)).map(([date, value]) => ({ date, value: value - tltReturns.get(date) }));
+  // Only where both returns start on the same date: a missing TLT close moved its window start and the difference
+  // compared two different spans.
+  const safeHaven = [...spxReturns].filter(([date, spxRet]) => tltReturns.get(date)?.from === spxRet.from).map(([date, spxRet]) => ({ date, value: spxRet.value - tltReturns.get(date).value }));
   components.push(component('safeHaven', '안전자산 수요', safeHaven, { basis: 'S&P 500 20일 수익률 − TLT 20일 수익률' }));
   // 6. Junk-bond demand: high-yield minus investment-grade OAS (high = fear).
   // Until the investment-grade series has a ranking sample, the high-yield OAS level stands in and says so.

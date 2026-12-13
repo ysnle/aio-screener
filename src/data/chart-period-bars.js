@@ -1,5 +1,6 @@
 // Weekly and monthly bars a reading may use; apart from chart-bars.js, which the boot set loads.
 import { completedBars } from './chart-bars.js';
+import { resolveMarketCalendarSession } from '../domain/market/session/market-calendar.js';
 
 /**
  * The weekly or monthly bars a reading may use — the last bar is left out while its period is
@@ -15,10 +16,14 @@ export function completedPeriodBars(bars, payload, id, nowMs = Date.now()) {
   if (id === '1mo') return today.slice(0, 7) > last.time.slice(0, 7) ? bars : bars.slice(0, -1);
   const d = new Date(`${last.time}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 4);
-  const friday = d.toISOString().slice(0, 10);
-  if (today > friday) return bars;
-  if (today < friday) return bars.slice(0, -1);
-  // Friday itself: the week is done once that session has closed (completedBars' rule for the day bar).
+  // The week's last session by the market calendar: a Friday holiday (Good Friday, a KRX closure) ends it on Thursday,
+  // so the week reads as done once Thursday has closed, not only on Saturday.
+  const market = zone === 'Asia/Seoul' ? 'KR' : 'US';
+  for (let back = 0; back < 4 && resolveMarketCalendarSession({ market, date: d.toISOString().slice(0, 10) }).status === 'closed'; back += 1) d.setUTCDate(d.getUTCDate() - 1);
+  const lastSession = d.toISOString().slice(0, 10);
+  if (today > lastSession) return bars;
+  if (today < lastSession) return bars.slice(0, -1);
+  // The last session itself: the week is done once that session has closed (completedBars' rule for the day bar).
   const daily = completedBars([{ ...last, time: today }], payload, nowMs);
   return daily.droppedLive ? bars.slice(0, -1) : bars;
 }

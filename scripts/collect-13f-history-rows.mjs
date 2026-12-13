@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { archiveBase, createSecClient, parse13fAmendmentMetadata } from './lib/sec-edgar.mjs';
+import { archiveBase, createSecClient, informationTablePageUrl, parse13fAmendmentMetadata, parseVotingAuthority } from './lib/sec-edgar.mjs';
 import { composeAmendmentChain, describeComposition } from './lib/13f-compose.mjs';
 import { normalizeFilingValueUnit } from './lib/13f-value-unit.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
@@ -55,7 +55,6 @@ function numberValue(value) {
 function parseRows(xml) {
   const blocks = [...String(xml).matchAll(/<(?:[A-Za-z_][\w.-]*:)?infoTable\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z_][\w.-]*:)?infoTable>/gi)].map((match) => match[1]);
   return blocks.map((block) => {
-    const voting = tagValue(block, 'votingAuthority');
     return {
       issuer: tagValue(block, 'nameOfIssuer'),
       titleOfClass: tagValue(block, 'titleOfClass'),
@@ -67,9 +66,7 @@ function parseRows(xml) {
       putCall: tagValue(block, 'putCall'),
       investmentDiscretion: tagValue(block, 'investmentDiscretion'),
       otherManager: tagValue(block, 'otherManager'),
-      votingSole: numberValue(tagValue(voting || '', 'Sole')),
-      votingShared: numberValue(tagValue(voting || '', 'Shared')),
-      votingNone: numberValue(tagValue(voting || '', 'None'))
+      ...parseVotingAuthority(block)
     };
   }).filter((row) => row.issuer && row.cusip && row.value != null && row.shares != null);
 }
@@ -196,8 +193,8 @@ for (const manager of history.managers) {
       const verification = holdingManager?.verification;
       const sourceFiling = isCurrent ? filingManager?.latestFiling : filingManager?.priorFiling;
       period.informationTableXml = sourceFiling?.informationTableXml || period.informationTableXml;
-      period.informationTableHtml = period.informationTableXml?.replace(/\.xml$/i, '.html') || period.informationTableHtml;
-      period.rowCount = isCurrent ? verification?.fullRowCount : verification?.priorFullRowCount;
+      period.informationTableHtml = informationTablePageUrl(period) || period.informationTableHtml;
+      period.rowCount =isCurrent ? verification?.fullRowCount : verification?.priorFullRowCount;
       period.reportedValueTotal = isCurrent ? verification?.parsedValueTotal : verification?.priorParsedValueTotal;
       period.coverEntryTotal = isCurrent ? verification?.cover?.tableEntryTotal : null;
       period.coverValueTotal = isCurrent ? verification?.cover?.tableValueTotal : null;
@@ -255,7 +252,7 @@ for (const manager of history.managers) {
       const existingRows = historicalRows.filter((row) => `${row.managerId}|${row.reportPeriod}` === periodKey);
       const firstRow = existingRows[0];
       period.informationTableXml = firstRow?.sourceUrl || period.informationTableXml;
-      period.informationTableHtml = period.informationTableXml?.replace(/\.xml$/i, '.html') || period.informationTableHtml;
+      period.informationTableHtml = informationTablePageUrl(period) || period.informationTableHtml;
       period.rowImportStatus = 'IMPORTED_HISTORICAL';
       period.shareHistoryStatus = 'CONNECTED_TO_HISTORY_ROWS';
       period.rowCount = existingRows.length;
@@ -347,7 +344,7 @@ for (const manager of history.managers) {
       period.amendmentChain = composed.amendmentChain.map((entry) => ({ accession: entry.accession, type: entry.type, role: entry.role, rows: entry.rows }));
       period.composition = describeComposition(composed.amendmentChain);
       period.informationTableXml = informationTableByAccession.get(period.accession) || period.informationTableXml || null;
-      period.informationTableHtml = period.informationTableXml?.replace(/\.xml$/i, '.html') || null;
+      period.informationTableHtml = informationTablePageUrl(period);
       period.coverEntryTotal = composed.cover.tableEntryTotal;
       period.coverValueTotal = composed.cover.tableValueTotal;
       periodComposition[periodKey] = { submissions: accessions, coverEntryTotal: composed.cover.tableEntryTotal ?? null, coverValueTotal: composed.cover.tableValueTotal ?? null,

@@ -58,9 +58,10 @@ export const ROTATION_PAIRS = Object.freeze([
 export const ROTATION_WORDS = Object.freeze({
   'together-up': '동반 상승',
   'together-down': '동반 하락',
-  'semis-tilt': '반도체로 쏠림',
+  'semis-tilt': '반도체 강세',
   'security-only': '보안만 강세',
-  'software-exit': '소프트웨어 이탈',
+  'software-exit': '소프트웨어 약세',
+  'group-lead': '{group} 강세',
   none: '엇갈림 없음'
 });
 
@@ -117,19 +118,43 @@ function cellOf(rows, members, span) {
   return { median: round2(f.median), up: Math.round(f.upShare * 100), spread: round2(f.p75 - f.p25), n: f.n };
 }
 
-/** The state of one window from its cells (rel = group median − reference median). */
+/**
+ * The state of one window from its cells (rel = group median − reference median). The medians are hundredths, so each
+ * difference is taken back to hundredths before it meets a line: 2.3 − 0.3 is 1.9999999999999998 in floating point and
+ * must still meet a 2.00 line. A group's strength word needs that group to rank first among the groups, so the word
+ * never names one group while another ran further.
+ */
 export function rotationState(cells, win) {
   const m = cells.market?.median;
   if (!Number.isFinite(m)) return null;
-  const rel = (id) => (Number.isFinite(cells[id]?.median) ? cells[id].median - m : null);
+  const rel = (id) => (Number.isFinite(cells[id]?.median) ? round2(cells[id].median - m) : null);
   const shown = ROTATION_GROUPS.map((spec) => spec.id).filter((id) => cells[id]);
   if (shown.length < 2) return null;
-  const gap = (a, b) => (Number.isFinite(cells[a]?.median) && Number.isFinite(cells[b]?.median) ? cells[a].median - cells[b].median : null);
+  const gap = (a, b) => (Number.isFinite(cells[a]?.median) && Number.isFinite(cells[b]?.median) ? round2(cells[a].median - cells[b].median) : null);
   if (m !== 0 && shown.every((id) => Math.sign(cells[id].median) === Math.sign(m) && Math.abs(rel(id)) < win.leadPp)) return m > 0 ? 'together-up' : 'together-down';
-  if (rel('semis') >= win.leadPp && gap('semis', 'softwareEx') >= win.gapPp) return 'semis-tilt';
-  if (rel('security') >= win.leadPp && gap('security', 'softwareEx') >= win.gapPp && !(rel('semis') >= win.leadPp)) return 'security-only';
+  const top = [...shown].sort((a, b) => cells[b].median - cells[a].median)[0];
+  if (top === 'semis' && rel('semis') >= win.leadPp && gap('semis', 'softwareEx') >= win.gapPp) return 'semis-tilt';
+  if (top === 'security' && rel('security') >= win.leadPp && gap('security', 'softwareEx') >= win.gapPp && !(rel('semis') >= win.leadPp)) return 'security-only';
+  if (rel(top) >= win.leadPp) return 'group-lead';
   if (rel('softwareEx') != null && rel('softwareEx') <= -win.leadPp) return 'software-exit';
   return 'none';
+}
+
+/**
+ * A group's member count as the windows computed it (members with every return in the window), not the registered list:
+ * one number when every window counted the same members, else the range. null without a cell.
+ */
+export function rotationCountOf(read, id, windows = read?.windows || []) {
+  const ns = windows.map((win) => win.cells?.[id]?.n).filter(Number.isFinite);
+  if (!ns.length) return null;
+  const lo = Math.min(...ns), hi = Math.max(...ns);
+  return lo === hi ? String(lo) : `${lo}~${hi}`;
+}
+
+/** A state's word; the generic lead names the group ranked first (leaders are sorted furthest ahead first). */
+function stateWord(state, leaders, labelOf) {
+  if (!state) return null;
+  return state === 'group-lead' ? (leaders.length ? ROTATION_WORDS[state].replace('{group}', labelOf(leaders[0])) : null) : ROTATION_WORDS[state];
 }
 
 const figure = (id, label, win, value, asOf) => claim({ subject: `rotation:${id}`, measure: MEASURE[win.id], asOf,
@@ -164,7 +189,7 @@ export function rotationReadOf({ themes = [], recent = null, asOf, low = null } 
       const gap = round2(cells[pair.a].median - cells[pair.b].median);
       return { ...pair, gap, diverges: Math.abs(gap) >= win.gapPp };
     });
-    windows.push({ ...win, ...span, cells, rel: Object.fromEntries([...ids].filter((id) => cells[id]).map((id) => [id, rel(id)])), state, word: state ? ROTATION_WORDS[state] : null, leaders, laggards, pairs });
+    windows.push({ ...win, ...span, cells, rel: Object.fromEntries([...ids].filter((id) => cells[id]).map((id) => [id, rel(id)])), state, word: stateWord(state, leaders, labelOf), leaders, laggards, pairs });
   }
   if (!windows.length) return null;
   const read = { asOf, low, windows, members: Object.fromEntries(ids.map((id) => [id, (members[id] || []).length])), marketCount: marketMembers.length, labelOf };
@@ -244,12 +269,16 @@ export function narrativeOf(texts = []) {
 export function rotationFacts(read, { narrative = null } = {}) {
   if (!read) return [];
   const out = [];
+  // The line prefix is the chat flow block's key (scripts/lib/screen-reading.mjs matches it); the period is the base
+  // close the returns are measured from to the last close, so a one-session window reads "12/2 종가 대비 12/3".
   for (const win of read.windows) {
     if (!read.lines[win.id]?.text) continue;
-    out.push(`자금 쏠림 ${win.label}(${win.sessions}세션, ${win.first ? `${shortDate(win.first)}` : ''}~${shortDate(win.to)} 종가, 묶음 중앙값, 상태어는 규칙으로 정함): ${read.lines[win.id].text}`);
+    const period = win.from ? `${shortDate(win.from)} 종가 대비 ${shortDate(win.to)}` : `${shortDate(win.to)}까지`;
+    const counted = [...ROTATION_GROUPS.map((spec) => spec.id), 'market'].filter((id) => win.cells[id]).map((id) => `${read.labelOf(id)} ${win.cells[id].n}`).join(', ');
+    out.push(`강약 순위 ${win.label}(${win.sessions}세션, ${period}, 묶음 중앙값, 계산에 든 종목 수 ${counted}, 상태어는 규칙으로 정함): ${read.lines[win.id].text}`);
   }
   const counts = ROTATION_GROUPS.map((spec) => `${spec.label} ${read.members[spec.id]}`).join(', ');
-  out.push(`자금 쏠림 묶음 구성(테마 화면 분류, 종목 수): ${counts}; 기준 ${ROTATION_REFERENCE_LABEL} ${read.marketCount}종목 동일가중 중앙값`);
+  out.push(`강약 순위 묶음 구성(테마 화면 분류에 등록된 종목 수, 수익률이 빈 종목은 계산에서 빠짐): ${counts}; 기준 ${ROTATION_REFERENCE_LABEL} 동일가중 중앙값`);
   out.push(narrative ? `소프트웨어 약세의 해석 후보(수집된 기사 ${narrative.count}건이 말함, 사실 아님): ${narrative.examples.join(' / ')}`
     : '소프트웨어 약세의 원인: 수집된 기사·조사 자료에 근거 없음. AI가 소프트웨어를 대체한다는 이야기는 확인되지 않은 해석이므로 원인으로 말하지 말 것');
   return out;

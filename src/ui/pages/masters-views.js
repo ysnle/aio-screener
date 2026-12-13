@@ -156,17 +156,42 @@ export function createChangeSummary(documentRef, verification, comparisonRows = 
   return summary;
 }
 
+// A UTC instant as its date in Korea (the check ran at 00:34Z, 09:34 KST: the UTC slice named the day before).
+export function kstDate(iso) {
+  const ms = Date.parse(String(iso || ''));
+  return Number.isFinite(ms) ? new Date(ms + 9 * 3600000).toISOString().slice(0, 10) : '';
+}
+
+const cikNumber = (value) => { const n = Number(String(value ?? '').replace(/\D/g, '')); return n > 0 ? n : null; };
+/**
+ * Who reported what, for one 13D/G row. A manager's submission list also carries filings where the manager is the subject
+ * (someone else reported a stake in it): that row names the filer and says it holds this company, never "this manager
+ * holds N% of itself". Other rows are the manager's own report on the issuer.
+ */
+export function ownershipEventSubject(event, discovery = null) {
+  const percent = Number.isFinite(event?.percentOfClass) ? ` ${event.percentOfClass}%` : '';
+  const own = cikNumber(discovery?.cik);
+  const subjectIsManager = own != null && cikNumber(event?.subjectCik) === own;
+  if (subjectIsManager) {
+    const filer = event?.filedBy && cikNumber(event.filedByCik) !== own ? formatIssuerName(event.filedBy) : null;
+    return `${filer || '신고자 확인 전'}, 이 회사 주식${percent || ''} 보유 신고`;
+  }
+  const issuer = event?.subjectCompany ? formatIssuerName(event.subjectCompany) : '발행사 확인 전';
+  return `${issuer}${percent ? `, 지분${percent}` : ''}`;
+}
+
 export function createOwnershipEvents(documentRef, manager, discovery) {
   if (manager.type === 'METHOD_ONLY') return null;
   const section = element(documentRef, 'section', 'masters-ownership-events masters-availability-note');
-  section.appendChild(element(documentRef, 'strong', '', '5% 이상 대량 보유 신고(13D·13G)'));
+  // Rows under 5% are listed too (an amendment that reports the stake fell below the line), so the title names the filing.
+  section.appendChild(element(documentRef, 'strong', '', '대량 보유 공시(13D·13G)'));
   section.appendChild(element(documentRef, 'p', 'masters-catalog-boundary', '한 회사 지분을 5% 넘게 가지면 내는 수시 공시다. 13D는 경영에 영향을 줄 뜻이 있을 수 있는 보유, 13G는 단순 투자 목적의 보유이고, 끝에 /A가 붙으면 지분율이나 목적이 바뀌었다는 변경 신고다.'));
   if (!discovery || discovery.status === 'BLOCKED' || discovery.ownershipStatus === 'BLOCKED') {
     section.appendChild(element(documentRef, 'div', 'masters-empty-state', '대량 보유 신고 목록을 확인하지 못해 최근 신고를 보여 주지 않는다.'));
     return section;
   }
-  const ownershipAsOf = String(discovery.ownershipCheckedAt || discovery.generatedAt || '').slice(0, 10);
-  if (ownershipAsOf) section.appendChild(element(documentRef, 'p', 'masters-catalog-boundary', `${ownershipAsOf} 확인 기준`));
+  const ownershipAsOf = kstDate(discovery.ownershipCheckedAt || discovery.generatedAt);
+  if (ownershipAsOf) section.appendChild(element(documentRef, 'p', 'masters-catalog-boundary', `${ownershipAsOf} 확인 기준(한국 시간)`));
   const events = discovery.ownershipEvents || [];
   if (!events.length) {
     section.appendChild(element(documentRef, 'div', 'masters-empty-state', '최근 제출 목록에서 이 운용사의 대량 보유 신고를 찾지 못했다. 보유가 없다는 뜻은 아니다.'));
@@ -191,9 +216,7 @@ export function createOwnershipEvents(documentRef, manager, discovery) {
     const form = String(event.form || '');
     const kind = /13D/.test(form) ? '경영 참여 가능 보유(13D)' : /13G/.test(form) ? '단순 투자 보유(13G)' : form;
     const change = /\/A$/.test(form) ? ' 변경' : ' 최초';
-    const issuer = event.subjectCompany ? formatIssuerName(event.subjectCompany) : '발행사 확인 전';
-    const percent = Number.isFinite(event.percentOfClass) ? `, 지분 ${event.percentOfClass}%` : '';
-    item.appendChild(element(documentRef, 'span', 'masters-ownership-issuer', `${issuer}${percent}`));
+    item.appendChild(element(documentRef, 'span', 'masters-ownership-issuer', ownershipEventSubject(event, discovery)));
     item.appendChild(element(documentRef, 'span', '', `, ${kind}${change}, ${event.filedAt || '제출일 확인 필요'} `));
     const link = element(documentRef, 'a', 'masters-source-link', '원문');
     applySafeExternalLink(link, event.indexUrl);

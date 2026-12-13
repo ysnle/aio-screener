@@ -38,7 +38,9 @@ export function parseUsdPerShare(value) {
   const bracket = text.match(/^\$?\s*\(\s*\$?\s*(\d+(?:\.\d+)?)\s*\)$/);
   if (bracket) return -Number(bracket[1]);
   const m = text.match(/^(-)?\s*\$?\s*(-)?\s*(\d+(?:\.\d+)?)$/);
-  return m ? (m[1] || m[2] ? -1 : 1) * Number(m[3]) : null;
+  // One minus sign, before or after the dollar: '-$-0.12' has two and is not a figure (it read as -0.12).
+  if (!m || (m[1] && m[2])) return null;
+  return (m[1] || m[2] ? -1 : 1) * Number(m[3]);
 }
 
 // A foreign private issuer's release (6-K / 40-F / 20-F exhibit) is often in its
@@ -362,7 +364,11 @@ export function reportReaction(reaction, afterHours, symbol, { reportDay = null 
   const extremes = { highPct: readNumber(row.highPct), lowPct: readNumber(row.lowPct), highAt: row.highAt || null, lowAt: row.lowAt || null };
   const rowMs = Date.parse(row.observedAt || '');
   // The brief's print wins only when it is the later one; an untimed brief print loses to a timed row.
-  if (own && Date.parse(own.extendedAt || '') > (Number.isFinite(rowMs) ? rowMs : -Infinity)) return { ...own, ...extremes, source: 'brief' };
+  // The row's extremes are percents off the row's regular close: beside the brief's print they ride along only when the
+  // brief measured off that same close (same session, same price), else "한때 -17%" would sit against another base.
+  const ownClose = readNumber(own?.baseClose), rowClose = readNumber(row.regularClose);
+  const sameBase = own && own.baseDate === afterHours.sessionDate && ownClose != null && rowClose != null && Math.abs(ownClose - rowClose) <= 1e-6 * Math.abs(rowClose);
+  if (own && Date.parse(own.extendedAt || '') > (Number.isFinite(rowMs) ? rowMs : -Infinity)) return { ...own, ...(sameBase ? extremes : {}), source: 'brief' };
   return { ...(reaction || {}), basis: 'latest-trade', baseDate: afterHours.sessionDate, baseClose: readNumber(row.regularClose), extendedPct: readNumber(row.changePct),
     extendedAt: Number.isFinite(rowMs) ? new Date(rowMs).toISOString() : null, sessions: 0, settled: false, ...extremes, source: 'after-hours' };
 }

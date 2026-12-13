@@ -56,8 +56,9 @@ export function portfolioValueTrend({ surface, rowOf, history = [] } = {}) {
   // behind, or a market that was shut that day) is not on the same span: it is left out and named, never drawn at asOf.
   const offDate = new Map();
   const onIndexDate = (symbol) => {
+    // A row with no close date is not known to be on the index date either: it is left out and named like an off-date row.
     const date = rowOf(symbol)?.factorSessionDate || null;
-    if (!date || date === asOf) return true;
+    if (date ? date === asOf : !asOf) return true;
     offDate.set(symbol, date);
     return false;
   };
@@ -77,7 +78,7 @@ export function portfolioValueTrend({ surface, rowOf, history = [] } = {}) {
   return { ...model, offDate: [...offDate].filter(([symbol]) => model.missing.includes(symbol)), fxIncluded: [...convertedFrom.keys()].some((symbol) => !model.missing.includes(symbol)), indexFxIncluded: indexFx, fxBehind, fxAsOf };
 }
 
-const offDateText = (pairs) => `${pairs.slice(0, 3).map(([symbol, date]) => `${symbol}(${shortDate(date)})`).join(', ')}${pairs.length > 3 ? ` 외 ${pairs.length - 3}종목` : ''}`;
+const offDateText = (pairs) => `${pairs.slice(0, 3).map(([symbol, date]) => `${symbol}(${date ? shortDate(date) : '날짜 미확인'})`).join(', ')}${pairs.length > 3 ? ` 외 ${pairs.length - 3}종목` : ''}`;
 const HOLD_TEXT = Object.freeze({
   coverage: '보유 평가액의 80% 이상이 1일 이상의 가격 기록을 갖추지 못해 비교를 보류합니다.'
 });

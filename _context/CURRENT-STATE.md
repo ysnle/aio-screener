@@ -1,8 +1,8 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-12T15:58:00+09:00
+generated_from_build: 2026-12-13T13:28:00+09:00
 auto_refresh: true
-last_verified: 2026-12-12
+last_verified: 2026-12-13
 ---
 
 # AIO Current State
@@ -11,18 +11,18 @@ last_verified: 2026-12-12
 
 ## Application
 
-- Version: `v61.04`
+- Version: `v61.05`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,774 lines / 370,939 bytes
+- App shell: 4,774 lines / 370,937 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,774 | 370,939 |
-| `js/aio-core.js` | 9,017 | 560,962 |
+| `index.html` | 4,774 | 370,937 |
+| `js/aio-core.js` | 9,014 | 561,366 |
 | `js/aio-data.js` | 4,033 | 279,130 |
 | `js/aio-ui.js` | 1,041 | 58,402 |
-| `src/ui/chat/panel.js` | 2,435 | 177,699 |
+| `src/ui/chat/panel.js` | 2,435 | 177,891 |
 | `js/aio-tests.js` | 5,375 | 427,222 |
 | `js/aio-glossary.js` | 430 | 125,984 |
 

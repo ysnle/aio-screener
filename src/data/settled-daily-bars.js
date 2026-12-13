@@ -11,7 +11,8 @@ import { buildCloseSeries } from '../domain/market/session/close-series.js';
 import { marketInstrument } from '../domain/instruments/market-instruments.js';
 
 // A recorded close further than this from the bar's own close is another instrument or a bad print, not another cut hour.
-const MAX_BASIS_GAP = 0.05;
+// Compared in whole basis points: 105/100 is exactly 5% and stays in (as a float it read 5.0000000000000044%).
+const MAX_BASIS_GAP_BP = 500;
 
 /**
  * Bars with the recorded close on each day the series holds.
@@ -23,14 +24,20 @@ export function settleBarsToCloses(bars, series, field) {
   if (!list.length || !closes.size) return { bars: list, basis: null };
   const days = [];
   let apart = 0;
+  let widened = 0;
   const settled = list.map((bar) => {
     const close = closes.get(bar.time);
     if (close == null || !(bar.close > 0)) return bar;
-    if (Math.abs(close / bar.close - 1) > MAX_BASIS_GAP) { apart += 1; return bar; }
+    if (Math.round(Math.abs(close / bar.close - 1) * 10000) > MAX_BASIS_GAP_BP) { apart += 1; return bar; }
     days.push(bar.time);
-    return close === bar.close ? bar : { ...bar, close, high: Math.max(bar.high, close), low: Math.min(bar.low, close) };
+    if (close === bar.close) return bar;
+    // A recorded close outside the chart's high-low (another cut hour) widens that day's range to it; the bar says so
+    // (rangeToClose) and the basis counts it, so the high or low is not read as a traded extreme of the chart's day.
+    const outside = close > bar.high || close < bar.low;
+    if (outside) widened += 1;
+    return { ...bar, close, high: Math.max(bar.high, close), low: Math.min(bar.low, close), ...(outside ? { rangeToClose: true } : {}) };
   });
-  return { bars: settled, basis: days.length ? { field, from: days[0], to: days.at(-1), days: days.length, apart } : null };
+  return { bars: settled, basis: days.length ? { field, from: days[0], to: days.at(-1), days: days.length, apart, widened } : null };
 }
 
 /** A symbol's completed bars settled to the app's close history when it is an instrument the history records. */
@@ -52,5 +59,5 @@ export function completedSettledBars(root, symbol, payload) {
 /** The line a tool prints under bars whose closes were settled ('' when none were). */
 export function closeBasisLine(basis) {
   if (!basis) return '';
-  return `종가 기준: ${basis.from}~${basis.to}의 ${basis.days}거래일은 화면과 같은 앱 종가 기록이다(그 시장의 마감 시각 기준). 그 밖의 날짜와 고가·저가는 차트 일봉이라 마감 시각이 다를 수 있다.`;
+  return `종가 기준: ${basis.from}~${basis.to}의 ${basis.days}거래일은 화면과 같은 앱 종가 기록이다(그 시장의 마감 시각 기준). 그 밖의 날짜와 고가·저가는 차트 일봉이라 마감 시각이 다를 수 있다.${basis.widened ? ` 그중 ${basis.widened}거래일은 기록 종가가 차트 일봉의 고가·저가 밖이라 고가·저가를 그 종가까지 넓혔다.` : ''}`;
 }

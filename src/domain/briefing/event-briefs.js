@@ -273,6 +273,8 @@ export function parseDartPreliminaryResults(text) {
 
 /** 104,615,483 백만원 → "104.62조원" (a unit conversion of the filed figure; the raw figure stays in `raw`). */
 export function formatKrw(value, unit = 1) {
+  // A missing figure is not 0원: Number(null) and Number('') are 0.
+  if (value == null || (typeof value === 'string' && !value.trim()) || typeof value === 'boolean') return null;
   const won = Number(value) * unit;
   if (!Number.isFinite(won)) return null;
   const abs = Math.abs(won);

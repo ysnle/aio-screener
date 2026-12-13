@@ -11,6 +11,7 @@ import { LEADER_THEMES } from '../briefing/ai-chain-flow.js';
 import { consensusView, priceVersusRevisions } from '../fundamental/consensus-read.js';
 import { groupRevisions } from './group-revisions.js';
 import { layerValuation, LAYER_PER_MIN_MEASURED } from './layer-valuation.js';
+import { readNumber } from '../shared/number.js';
 
 export const AI_LAYER_RULES = Object.freeze({
   minMeasured: LAYER_PER_MIN_MEASURED, // members with a reading before a layer gets a tag (the layer PER's own floor)
@@ -26,8 +27,9 @@ const monthIndex = (ym) => { const [y, m] = String(ym || '').split('-').map(Numb
 // `hist` is newest first, `quarter-end month:actual:estimate`.
 function lastQuarter(hist) {
   const [month, actual, estimate] = String(hist || '').split(';')[0].split(':');
-  const a = Number(actual), e = Number(estimate);
-  return monthIndex(month) != null && Number.isFinite(a) && Number.isFinite(e) ? { month, index: monthIndex(month), beat: a > e } : null;
+  // A blank actual or estimate is missing, never 0 (Number('') is 0, which made a 0.5 actual "beat" an empty estimate).
+  const a = readNumber(actual), e = readNumber(estimate);
+  return monthIndex(month) != null && a != null && e != null ? { month, index: monthIndex(month), beat: a > e } : null;
 }
 
 /**

@@ -718,8 +718,8 @@ check('22-category reconciliation is computed from executable artifact checks, n
 const serverData = await import('../src/data/server-data.js');
 const serverMetaFixture = (meta, nowIso = '2026-09-12T15:20:00.000Z') => serverData.buildServerDataMeta({ meta: { generatedAt: '2026-09-12T15:16:10.361Z', cycleStatus: 'PUBLISHED', marketSnapshotPublished: true, marketSnapshotCoverage: { tier0Required: 16, tier0Observed: 16 }, ...meta } }, { reconciliation: null, now: Date.parse(nowIso) });
 {
-  const categories = Array.from({ length: 22 }, (_, i) => ({ categoryId: `c${i}` }));
-  const payload = { schemaVersion: 'reconciliation-status-v2', categories, closure: { sourceRevision: 'rev-a' } };
+  const categories = Array.from({ length: 22 }, (_, i) => ({ categoryId: `c${i}`, status: 'MATCH' }));
+  const payload = { schemaVersion: 'reconciliation-status-v2', generatedAt: new Date(0).toISOString(), categories, closure: { sourceRevision: 'rev-a' } };
   const requested = [];
   const fakeFetch = async (url) => { requested.push(String(url).split('?')[0]); return { ok: true, json: async () => (String(url).includes('data.json') ? { meta: { marketSnapshotRevision: 'rev-b' } } : payload) }; };
   const fetched = await serverData.fetchServerData({ fetch: fakeFetch, now: () => 0 });
@@ -3538,7 +3538,8 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   check('v58.71 NARRATIVE_CONTEXT carries a CHANNEL_DATA block (release vs forecast, retail leverage vs the prior list, analyst and earnings tallies) marked not METRIC_EVIDENCE; a new release or list changes the signature',
     /채널 데이터 \(리서치 채널이 전한 수치[^\n]*METRIC_EVIDENCE가 아니다\)/.test(narrative.text) && /미국 신규 실업수당청구건수 \(Initial Jobless Claims\): 예상보다 낮음/.test(narrative.text)
       && /레버리지 롱 상품 22\.41% \(직전 2026-10-21 10\.84%\)/.test(narrative.text) && /목표주가 상향 1건 · 하향 1건/.test(narrative.text) && /예상 상회 1곳\(IBM\)/.test(narrative.text)
-      && narrative.signature === '#macro|Initial Jobless Claims|2026-10-22,2026-10-22' && nc.buildNarrativeContext({ nowMs: at }).text === '',
+      // Each printed release counts with its date and figures (a corrected actual changes the signature).
+      && narrative.signature === '#macro|Initial Jobless Claims|2026-10-22:2026-10-22:194000:200000:200000,2026-10-22' && nc.buildNarrativeContext({ nowMs: at }).text === '',
     `${narrative.signature}\n${narrative.text}`);
   const cs = await import('../src/domain/screener/channel-signals.js');
   const cc = await import('../src/domain/screener/custom-conditions.js');

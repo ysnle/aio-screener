@@ -1,4 +1,4 @@
-import { normalizeCik, parseOwnershipHeader, parsePercentOfClass, recentOwnershipRows, select13fFilings, withArchiveUrls } from './sec-edgar.mjs';
+import { normalizeCik, parseOwnershipHeader, parsePercentsOfClass, recentOwnershipRows, select13fFilings, withArchiveUrls } from './sec-edgar.mjs';
 import { nextOpenSessionOnOrAfter } from '../../src/domain/market/session/market-calendar.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -176,26 +176,38 @@ export async function updateOwnershipOnlyDiscovery({
 
 // Add the subject company and percent of class to each 13D/G event. Filings are
 // immutable, so values already parsed for an accession are reused and only new events are fetched.
-export async function enrichOwnershipEvents({ artifact, previous, fetchText, archiveBaseFor }) {
+// The cache is every parsed event the previous artifact holds, the last-known-good list of a manager whose last read was
+// blocked included (a failure emptied ownershipEvents, and the same accessions came back unenriched).
+// An event is complete when it has the issuer, the filer and a percent; a cached event missing any of them is fetched
+// again when fetching is allowed. `maxFetch` bounds the SEC requests of one run (the daily poll fetches only a few new
+// filings; the rest wait for the next run).
+const ENRICHED_KEYS = ['subjectCompany', 'subjectCik', 'filedBy', 'filedByCik', 'percentOfClass', 'percentsOfClass'];
+const complete = (event) => Boolean(event?.subjectCompany) && 'filedBy' in event && event.percentOfClass != null;
+export async function enrichOwnershipEvents({ artifact, previous, fetchText, archiveBaseFor, maxFetch = Infinity }) {
   const known = new Map();
   for (const manager of previous?.managers || []) {
-    for (const event of manager.ownershipEvents || []) if (event?.accession && 'subjectCompany' in event) known.set(event.accession, event);
+    for (const event of [...(manager.lastKnownGoodOwnershipEvents || []), ...(manager.ownershipEvents || [])]) {
+      if (event?.accession && 'subjectCompany' in event) known.set(event.accession, event);
+    }
   }
+  const carry = (event, cached) => ({ ...event, ...Object.fromEntries(ENRICHED_KEYS.filter((key) => key in cached).map((key) => [key, cached[key]])), subjectCompany: cached.subjectCompany ?? null, subjectCik: cached.subjectCik ?? null, percentOfClass: cached.percentOfClass ?? null });
   let fetched = 0;
   for (const manager of artifact?.managers || []) {
     const events = manager.ownershipEvents || [];
     for (let index = 0; index < events.length; index += 1) {
       const event = events[index];
       const cached = known.get(event.accession);
-      // An accession cached with no issuer name is fetched again on a full run (the first parser missed the header form).
-      if (cached && (cached.subjectCompany || typeof fetchText !== 'function')) { events[index] = { ...event, subjectCompany: cached.subjectCompany ?? null, subjectCik: cached.subjectCik ?? null, percentOfClass: cached.percentOfClass ?? null }; continue; }
-      if (typeof fetchText !== 'function') continue;
+      const canFetch = typeof fetchText === 'function' && fetched < maxFetch;
+      if (cached && (complete(cached) || !canFetch)) { events[index] = carry(event, cached); continue; }
+      if (!canFetch) continue;
       const base = archiveBaseFor(manager.cik, event.accession);
-      let header = { subjectCompany: null, subjectCik: null };
-      let percentOfClass = null;
-      try { header = parseOwnershipHeader(await fetchText(`${base}/${event.accession}.hdr.sgml`)); } catch { /* keep null */ }
-      try { if (event.primaryDocumentUrl) percentOfClass = parsePercentOfClass(await fetchText(event.primaryDocumentUrl)); } catch { /* keep null */ }
-      events[index] = { ...event, ...header, percentOfClass };
+      let header = { subjectCompany: cached?.subjectCompany ?? null, subjectCik: cached?.subjectCik ?? null, filedBy: null, filedByCik: null };
+      let percents = [];
+      try { header = { ...header, ...parseOwnershipHeader(await fetchText(`${base}/${event.accession}.hdr.sgml`)) }; } catch { /* keep what was known */ }
+      try { if (event.primaryDocumentUrl) percents = parsePercentsOfClass(await fetchText(event.primaryDocumentUrl)); } catch { /* keep null */ }
+      const percentOfClass = percents.length ? Math.max(...percents) : cached?.percentOfClass ?? null;
+      events[index] = { ...event, ...header, percentOfClass, percentsOfClass: percents.length > 1 ? percents : undefined };
+      if (events[index].percentsOfClass === undefined) delete events[index].percentsOfClass;
       fetched += 1;
     }
   }

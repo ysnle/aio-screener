@@ -44,7 +44,7 @@ export function rotationPairWindow(read, themeId) {
   const win = ['s20', 'low', 's5', 'd1'].map((id) => read.windows.find((item) => item.id === id)).find((item) => item?.pairs.some((p) => p.id === pairId && p.diverges));
   if (!win) return null;
   const ids = ROTATION_GROUPS.map((spec) => spec.id).filter((id) => win.cells[id]).sort((a, b) => win.cells[b].median - win.cells[a].median);
-  return { win, pair: win.pairs.find((p) => p.id === pairId), bars: [...ids, ...(win.cells.market ? ['market'] : [])].map((id) => ({ id, label: read.labelOf(id), n: id === 'market' ? read.marketCount : read.members[id], value: win.cells[id].median })) };
+  return { win, pair: win.pairs.find((p) => p.id === pairId), bars: [...ids, ...(win.cells.market ? ['market'] : [])].map((id) => ({ id, label: read.labelOf(id), n: win.cells[id].n, value: win.cells[id].median })) };
 }
 
 /**

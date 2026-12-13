@@ -4,12 +4,16 @@
 // shape, one figure check: a number or date the fact packet does not carry blocks; interpretation only warns.
 //
 // Browser-safe and pure: no node: imports, no DOM, no clock.
-import { printedValueAgrees, signAgrees } from '../../domain/shared/figure-agreement.js';
+import { printedValueAgrees } from '../../domain/shared/figure-agreement.js';
+import { stripReadingPublishers } from '../../domain/content/publisher-attribution.js';
 import { READING_LIMITS, readingLimitsOf } from '../../domain/ai/reading-limits.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
+import { CHANNEL_CLAIM_MARK } from '../../domain/news/channel-claims.js';
 
 export const READING_MAX_CHARS = READING_LIMITS.chars; // two blocks of 130–230 characters with room for a long proper name
 export const READING_MIN_CHARS = 60;
+// Raised whenever a blocking check below changes, so a reading kept by a browser under the older check is asked again.
+export const READING_CHECK_VERSION = 'c2';
 export const READING_SECTIONS = Object.freeze({ rules: '[규칙]', facts: '[사실 묶음]', retry: '[다시 쓰기]' });
 export const PROMPT_LABEL = /\[(?:규칙|사실\s?묶음|다시\s?쓰기)\]/;
 
@@ -46,56 +50,223 @@ export function normalizeReading(text) {
 export const readingBlocks = (text) => String(text || '').split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
 
 // ---- figures ---------------------------------------------------------------------------------------------------------------
-// A printed figure: an optional sign, digits (thousands commas, decimals) and its unit family. 'pct' (%), 'pp' (%p), 'bp' (bp)
-// must meet the same family in the packet; any other figure ('plain': levels, 달러, 개, 배, 일, 거래일 …) meets any family.
-const DATE_MD = /(?<![\d.,/])(\d{1,2})\s?\/\s?(\d{1,2})(?![\d.,/%])|(\d{1,2})월\s?(\d{1,2})일/g;
+// One reading of a printed figure serves the packet and the text alike. A figure is its sign (printed, or the direction word
+// right after it: "2.6% 내렸다" is a fall), its digits, its unit family ('pct' %, 'pp' %p, 'bp' bp, else 'plain'), the unit
+// word of a plain figure (원, 달러, 주, 개 …), the subject named nearest before it in its clause (S&P 500, 나스닥, 원/달러,
+// a ticker …) and the window named nearest before it (1개월, 3개월 …). A text figure stands when a packet figure agrees on
+// all of these that both sides name — one comparison that closes a subject swap, a unit swap and a direction error alike.
+// A comma after the date ends it ("확인 2/6, 11/20 저점부터"); a comma before more digits is a thousands figure.
+const DATE_MD = /(?<![\d.,/])(\d{1,2})\s?\/\s?(\d{1,2})(?![\d./%]|,\d)|(\d{1,2})월\s?(\d{1,2})일/g;
 const FIGURE = /(?<![\d.,A-Za-z])([+\-−]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,])\s?(%p|%\s?포인트|%|(?<![A-Za-z])bps?(?![A-Za-z]))?/g;
-// A written M/D is a date only when it can be one; the limits are the calendar's.
-const CALENDAR = Object.freeze({ first: 1, months: 12, days: 31 });
-const CALENDAR_DAY = (month, day) => month >= CALENDAR.first && month <= CALENDAR.months && day >= CALENDAR.first && day <= CALENDAR.days;
+const MONTH_DAY = Object.freeze({ months: 12, days: 31 });
 const familyOf = (unit) => !unit ? 'plain' : /^%(?:p|\s?포인트)$/.test(unit) ? 'pp' : unit === '%' ? 'pct' : 'bp';
-function figuresOf(text) {
+// The unit word right after a plain figure; '억 달러' reads as one unit. '주' is both shares and weeks: the comparison is by
+// the word, so "52주" meets "52주" and never "52%".
+const UNIT_WORD = /^\s?((?:억|조|만)\s?(?:달러|원|엔|주)?|거래일|개월|달러|원|엔|주|개|곳|배|일|년|명|건|(?<![A-Za-z])bp(?![A-Za-z])|포인트|(?<![A-Za-z])pt(?![A-Za-z]))/;
+const UNIT_ALIAS = Object.freeze({ pt: '포인트' });
+// A direction word after the figure (a particle may sit between). Size words without a direction (내외, 안팎) are not read.
+const DIRECTION_AFTER = /^\s?(?:%p|%)?\s?(?:로|으로|가|이|를|의|만큼|넘게|가까이|가량|씩|대)?\s?(?:(올(?:랐|라|린|른|르)|오르|상승|뛰(?:었|어|며)|뛴|반등|급등|강세|늘(?:었|어|며)|증가)|(내(?:렸|린|려|리)|하락|떨어|밀(?:렸|린|려)|빠(?:졌|진|져)|급락|약세|줄(?:었|어|며)|감소))/;
+// The named subjects a figure can belong to. Names are masked before figures are read, so "S&P 500" or "10년물" never
+// counts as a figure. A ticker is any capital token the packet itself names, except common acronyms.
+// 동일가중 leads S&P 500 so "동일가중 S&P 500" is one subject, never the cap-weighted index.
+const SUBJECT_FORMS = Object.freeze([
+  ['동일가중', /동일\s?가중(?:\s?(?:지수|S&P\s?500))?/g],
+  ['S&P 500', /S&P\s?500|에스앤피\s?500/g], ['나스닥', /나스닥(?:\s?100|\s?종합)?/g], ['다우', /다우(?:\s?존스)?/g], ['러셀 2000', /러셀\s?2000|러셀/g],
+  ['코스피', /코스피|(?<![A-Za-z])KOSPI(?![A-Za-z])/g], ['코스닥', /코스닥|KOSDAQ/g], ['닛케이', /닛케이|니케이/g],
+  ['달러지수', /달러\s?지수|(?<![A-Za-z])DXY(?![A-Za-z])/g], ['원/달러', /원\s?[/·]\s?달러|달러\s?[/·]\s?원|원화\s?환율|원\s?달러\s?환율/g], ['엔/달러', /엔\s?[/·]\s?달러|달러\s?[/·]\s?엔|엔화/g],
+  ['10년물', /(?<!\d)10년(?:물|\s?만기|\s?국채(?:\s?금리)?|\s?금리)/g], ['2년물', /(?<!\d)2년(?:물|\s?만기|\s?국채(?:\s?금리)?|\s?금리)/g], ['30년물', /(?<!\d)30년(?:물|\s?만기|\s?국채(?:\s?금리)?)/g],
+  ['VIX', /(?<![A-Za-z])VIX(?![A-Za-z])|변동성\s?지수/g], ['금', /금값|금\s?가격|금\s?선물|국제\s?금값/g], ['유가', /유가(?!증권)|(?<![A-Za-z])WTI(?![A-Za-z])|브렌트|원유/g], ['비트코인', /비트코인|(?<![A-Za-z])BTC(?![A-Za-z])/g],
+  ['실업률', /실업률/g], ['CPI', /(?<![A-Za-z])CPI(?![A-Za-z])|소비자\s?물가/g], ['PCE', /PCE/g], ['비농업 고용', /비농업(?:\s?고용)?/g]
+]);
+const NOT_TICKERS = new Set(['AI', 'ETF', 'EPS', 'PER', 'PBR', 'PSR', 'ROE', 'ROIC', 'ROA', 'FCF', 'EV', 'EBITDA', 'FOMC', 'GDP', 'ISM', 'PMI', 'IPO', 'CEO', 'US', 'KR',
+  'YTD', 'RSI', 'MACD', 'SMA', 'EMA', 'ATR', 'OBV', 'AAII', 'TTM', 'YOY', 'QOQ', 'USD', 'KRW', 'JPY', 'EUR', 'CNN', 'API', 'RPO', 'SEC', 'FRED', 'M2', 'HY', 'IG', 'OAS', 'BOJ', 'ECB', 'PPI', 'JOLTS']);
+const TICKER = /(?<![A-Za-z0-9&])[A-Z][A-Z0-9]{1,4}(?:\.[A-Z]{1,2})?(?![A-Za-z0-9&])/g;
+const WINDOW = /(?<![\d.])(\d{1,3})\s?(개월|거래일|주(?!\s?(?:장중|고점|저점|신고가|신저가))|년(?!물))|연초\s?이후|(?<![A-Za-z])YTD(?![A-Za-z])|주간|월간/g;
+const CLAUSE_BREAK = /[,，;；·]|(?<=[가-힣])(?:고|며|지만|으나|는데|면서|반면|동안)\s|\s(?:반면|다만|한편)\s/g;
+const PACKET_ITEM_BREAK = /\s·\s|[;；]/g;
+// Words that may stand between a subject and its figure without ending the binding ("나스닥은 이날 +4.2%"); any other
+// Hangul word between them ("나스닥 100 상승은 반도체 +4.2%") names something else, and the figure is left unbound.
+const BINDING_FILLER = /\d+\s?(?:개월|거래일|일|주|년)|이날|하루|어제|오늘|전날|당일|종가|기준|지수|동안/g;
+const UNNAMED_WORD = /[가-힣]{2,}\s/;
+// A count written as a fraction in a packet ("공포 쪽 5/6", "다른 시장 확인 2/6"): its two counts stand as figures too.
+const FRACTION_LEAD = /(?:쪽|확인|요소)\s?$/;
+// Text inside brackets that carries a channel claim: a channel line's figure stands only where the sentence says so.
+const UNCONFIRMED_SAID = /미확인|채널(?:이|에서)?\s?(?:전한|주장)/;
+
+/** Each named subject's span in `body` ({ name, start, end }), longest form first; a ticker only when `tickers` holds it. */
+function subjectSpans(body, tickers) {
+  const spans = [];
+  const taken = (start, end) => spans.some((span) => start < span.end && end > span.start);
+  for (const [name, form] of SUBJECT_FORMS) {
+    for (const match of body.matchAll(form)) if (!taken(match.index, match.index + match[0].length)) spans.push({ name, start: match.index, end: match.index + match[0].length });
+  }
+  for (const match of body.matchAll(TICKER)) {
+    if (tickers.has(match[0]) && !taken(match.index, match.index + match[0].length)) spans.push({ name: match[0], start: match.index, end: match.index + match[0].length });
+  }
+  return spans.sort((a, b) => a.start - b.start);
+}
+/** The capital tokens a packet names (its tickers), less common acronyms. */
+function packetTickers(lines) {
+  const tickers = new Set();
+  for (const match of lines.join('\n').matchAll(TICKER)) if (!NOT_TICKERS.has(match[0].toUpperCase())) tickers.add(match[0]);
+  return tickers;
+}
+// The start of the sentence holding `index`, and with `clauses` of its clause: a subject or window named before it in
+// another clause does not bind (a packet line binds across its commas: it is one subject's row of figures).
+function scopeStart(body, index, clauses) {
+  let start = Math.max(0, body.lastIndexOf('\n', index - 1) + 1, ...['. ', '? ', '! '].map((mark) => { const at = body.lastIndexOf(mark, index - 1); return at < 0 ? 0 : at + mark.length; }));
+  if (!clauses) return start;
+  // A packet line's window binds across its commas (one subject's row of figures) but not across its ' · ' / ';' items.
+  for (const match of body.matchAll(clauses === 'packet' ? PACKET_ITEM_BREAK : CLAUSE_BREAK)) {
+    const after = match.index + match[0].length;
+    if (after > index) break;
+    if (after > start) start = after;
+  }
+  return start;
+}
+
+/**
+ * The figures and dates of one text (a reading, or one packet line). Dates: { text, md, month, day }. Figures: { text, sign,
+ * written, places, value, family, unit, direction, conflict, subject, window, index }. `year` decides whether 2/29 exists.
+ */
+function figuresOf(text, { tickers = new Set(), year = null, clauses = true } = {}) {
   const body = String(text || '');
   const dates = [];
-  const masked = body.replace(DATE_MD, (match, m1, d1, m2, d2) => {
+  const spans = subjectSpans(body, tickers);
+  let masked = body;
+  for (const span of spans) masked = `${masked.slice(0, span.start)}${' '.repeat(span.end - span.start)}${masked.slice(span.end)}`;
+  masked = masked.replace(DATE_MD, (match, m1, d1, m2, d2, offset) => {
     const month = Number(m1 ?? m2), day = Number(d1 ?? d2);
-    if (CALENDAR_DAY(month, day)) { dates.push({ text: match, md: `${month}/${day}`, parts: [month, day] }); return ' '.repeat(match.length); }
-    return match;
+    if (month < 1 || month > MONTH_DAY.months || day < 1 || day > MONTH_DAY.days) return match;
+    // A month/day the calendar does not have (2/31, 4/31; 2/29 outside a leap year) is still a date the text wrote: it is
+    // kept, marked impossible, and never matches.
+    const real = day <= new Date(Date.UTC(year ?? 2024, month, 0)).getUTCDate();
+    dates.push({ text: match, md: `${month}/${day}`, month, day, real, index: offset });
+    return ' '.repeat(match.length);
   });
+  const windows = [...masked.matchAll(WINDOW)].map((match) => ({ index: match.index, end: match.index + match[0].length, key: match[1] ? `${match[1]}${match[2]}` : match[0].replace(/\s/g, '') }));
   const figures = [];
   for (const match of masked.matchAll(FIGURE)) {
     // A hyphen joined to a word before it ("11/17-11/18", "S&P500-") is not a sign.
     const before = masked.slice(Math.max(0, match.index - 1), match.index);
-    const sign = match[1] && !/[\dA-Za-z가-힣]/.test(before) ? (match[1] === '+' ? 1 : -1) : 0;
+    const printed = match[1] && !/[\dA-Za-z가-힣]/.test(before) ? (match[1] === '+' ? 1 : -1) : 0;
     const digits = Number(match[2].replace(/,/g, ''));
     const places = (match[3] || '').length;
     const written = Number(`${digits}${places ? `.${match[3]}` : ''}`);
-    figures.push({ text: match[0].trim(), sign, written, places, value: sign < 0 ? -written : written, family: familyOf(match[4] ? match[4].replace(/s$/, '') : '') });
+    const end = match.index + match[0].length;
+    const family = familyOf(match[4] ? match[4].replace(/s$/, '') : '');
+    const after = masked.slice(end, end + 24);
+    const unitMatch = family === 'plain' ? UNIT_WORD.exec(after) : null;
+    const dollar = family === 'plain' && /\$\s?$/.test(masked.slice(Math.max(0, match.index - 2), match.index));
+    const unitWord = unitMatch ? unitMatch[1].replace(/\s/g, '') : dollar ? '달러' : '';
+    const unit = UNIT_ALIAS[unitWord] || unitWord;
+    const said = DIRECTION_AFTER.exec(after.slice(unitMatch ? unitMatch[0].length : 0));
+    const direction = said ? (said[1] ? 1 : -1) : 0;
+    const sign = printed || direction;
+    // A signed bp / %p level that is the verb's subject or end point ("인상 반영 +66bp가 줄어드는", "+62bp로 줄었습니다") moved,
+    // its sign did not: no conflict. A percent change keeps the check ("-2.6%로 상승" blocks).
+    const level = (family === 'bp' || family === 'pp') && /^\s?(?:으로|로|가|이)(?![가-힣])/.test(after);
+    // A packet line names its subject once for the whole line, its windows item by item.
+    const clause = scopeStart(masked, match.index, clauses === 'packet' ? false : clauses);
+    const windowClause = clauses === 'packet' ? scopeStart(masked, match.index, 'packet') : clause;
+    const binds = (span) => clauses === 'packet' || !clauses || !UNNAMED_WORD.test(masked.slice(span.end, match.index).replace(BINDING_FILLER, ''));
+    const subject = [...spans].reverse().find((span) => span.end <= match.index && span.start >= clause && binds(span))?.name || null;
+    const window = [...windows].reverse().find((row) => row.end <= match.index && row.index >= windowClause)?.key || null;
+    figures.push({ text: match[0].trim(), sign, printed, direction, conflict: !!(printed && direction && printed !== direction && !level), written, places,
+      value: sign < 0 ? -written : written, family, unit, subject, window, index: match.index });
   }
-  return { dates, figures };
+  return { dates, figures, spans, windows };
 }
 
-/** The packet's figures and dates, read with the same rules as the text. */
+const yearOf = (packet) => (/^(\d{4})-/.exec(String(packet?.basis || ''))?.[1] ? Number(String(packet.basis).slice(0, 4)) : null);
+
+/** The packet's figures and dates, read line by line with the same rules as the text; a channel claim line is marked. */
 export function packetFigures(packet) {
-  const { dates, figures } = figuresOf((packet?.lines || []).join('\n'));
-  const dateSet = new Set(dates.map((row) => row.md));
-  if (packet?.basis) dateSet.add(md(packet.basis));
-  return { dates: dateSet, figures };
+  const lines = (packet?.lines || []).flatMap((line) => String(line ?? '').split('\n'));
+  const tickers = packetTickers(lines);
+  const year = yearOf(packet);
+  const dates = new Set();
+  const figures = [];
+  for (const line of lines) {
+    const channel = line.includes(CHANNEL_CLAIM_MARK);
+    const read = figuresOf(line, { tickers, year, clauses: 'packet' });
+    for (const row of read.dates) {
+      if (row.real) dates.add(row.md);
+      if (!FRACTION_LEAD.test(line.slice(Math.max(0, row.index - 4), row.index))) continue;
+      for (const n of [row.month, row.day]) figures.push({ text: String(n), sign: 0, printed: 0, direction: 0, conflict: false, written: n, places: 0, value: n, family: 'plain', unit: '', subject: null, window: null, index: row.index, channel });
+    }
+    for (const row of read.figures) figures.push({ ...row, channel });
+  }
+  if (packet?.basis) dates.add(md(packet.basis));
+  return { dates, figures, tickers, year };
 }
 
-function figureAgrees(figure, known) {
-  return known.some((row) => (figure.family === 'plain' || row.family === figure.family) && printedValueAgrees(figure.written, figure.places, Math.abs(row.value)) && signAgrees(figure.sign, row.value));
+// Value, family, unit word and sign: the figure as printed against one packet figure. A plain figure without a unit word
+// meets any family (a level written bare); one with a unit word meets only a plain figure of that unit or of none.
+function valueAgrees(figure, row) {
+  if (figure.family !== 'plain' && row.family !== figure.family) return false;
+  if (figure.family === 'plain' && figure.unit && (row.family !== 'plain' || (row.unit && row.unit !== figure.unit))) return false;
+  if (!printedValueAgrees(figure.written, figure.places, Math.abs(row.value))) return false;
+  // A packet figure with no sign and no direction (a level, a share) carries no direction to contradict.
+  return !(figure.sign && row.sign && figure.sign !== row.sign);
 }
 
-/** The text's figures and dates the packet does not carry (a date the packet lacks may still be a ratio of two packet figures). */
-export function unsupportedFigures(text, packet) {
+/**
+ * The verdict for one text figure against the packet: null when it stands, else the reason ('unsupported', 'subject',
+ * 'window', 'direction'). The subject and window are held only when both sides name them: a figure whose value the
+ * packet gives only under other subjects than the one the sentence names is a swap; a value the packet gives unnamed
+ * stands.
+ */
+function figureVerdict(figure, known, sentence, channelSaidOnly) {
+  if (figure.conflict) return 'direction';
+  const usable = known.figures.filter((row) => !row.channel || !channelSaidOnly || UNCONFIRMED_SAID.test(sentence));
+  const candidates = usable.filter((row) => valueAgrees(figure, row));
+  if (!candidates.length) {
+    // The value is there with the other sign or direction: say so, it is the likelier error.
+    const unsigned = { ...figure, sign: 0 };
+    return usable.some((row) => valueAgrees(unsigned, row)) ? 'direction' : 'unsupported';
+  }
+  const own = figure.subject ? candidates.filter((row) => row.subject === figure.subject) : [];
+  if (figure.subject && !own.length && candidates.every((row) => row.subject)) return 'subject';
+  if (!figure.window) return null;
+  // The window the sentence names must be the window the packet gives the value under, among the subject's rows when the
+  // packet binds the value to it, else among unnamed rows.
+  const pool = own.length ? own : candidates;
+  const scope = own.length ? (row) => row.subject === figure.subject : (row) => !row.subject || row.subject === figure.subject;
+  const windowed = usable.filter((row) => scope(row) && row.window === figure.window);
+  return windowed.length && !pool.some((row) => !row.window || row.window === figure.window) ? 'window' : null;
+}
+
+// The sentence around an index (for the channel-claim test).
+function sentenceAt(body, index) {
+  const start = Math.max(0, ...['. ', '.\n', '다. ', '\n'].map((mark) => body.lastIndexOf(mark, index) + 1));
+  const stop = body.slice(index).search(/[.?!。](?:\s|$)|\n/);
+  return body.slice(start, stop < 0 ? body.length : index + stop + 1);
+}
+
+/**
+ * Every text figure and date that does not stand, with its reason: [{ text, reason }]. `channelClaims`: 'evidence' (an
+ * investigation, where a channel claim is a lead an inference may rest on) or 'said-only' (a reading: a channel line's
+ * figure stands only in a sentence that says it is the channel's, unconfirmed).
+ */
+export function figureFindings(text, packet, { channelClaims = 'evidence' } = {}) {
   const known = packetFigures(packet);
-  const { dates, figures } = figuresOf(text);
-  const plain = (n) => ({ sign: 0, written: n, places: 0, family: 'plain' });
-  return [
-    ...dates.filter((row) => !known.dates.has(row.md) && !row.parts.every((n) => figureAgrees(plain(n), known.figures))).map((row) => row.text),
-    ...figures.filter((figure) => !figureAgrees(figure, known.figures)).map((figure) => figure.text)
-  ];
+  const body = String(text || '');
+  const { dates, figures } = figuresOf(body, { tickers: known.tickers, year: known.year });
+  const findings = [];
+  // A date is a packet date that exists in the calendar; two packet numbers never make one.
+  for (const row of dates) if (!row.real || !known.dates.has(row.md)) findings.push({ text: row.text, reason: row.real ? 'unsupported' : 'impossible-date' });
+  for (const figure of figures) {
+    const reason = figureVerdict(figure, known, sentenceAt(body, figure.index), channelClaims === 'said-only');
+    const printed = `${figure.text}${figure.unit && !figure.text.endsWith(figure.unit) ? figure.unit : ''}`;
+    if (reason) findings.push({ text: reason === 'subject' || reason === 'window' ? [figure.subject, figure.window, printed].filter(Boolean).join(' ') : printed, reason });
+  }
+  return findings;
+}
+
+/** The text's figures and dates that do not stand against the packet (texts only; figureFindings carries the reasons). */
+export function unsupportedFigures(text, packet) {
+  return figureFindings(text, packet).map((row) => row.text);
 }
 
 // ---- the checks every reading passes -----------------------------------------------------------------------------------------
@@ -109,6 +280,10 @@ const BLOCK_SENTENCES = Object.freeze({ min: 3, max: 5 }); // the face's 3–5 s
 const EMOJI = /\p{Extended_Pictographic}/u;
 const LATIN_TERMS = /S&P|\b[A-Z]{2,}(?:\s?\d+)?\b|\bSahm\b/g; // tickers and indicator names are Latin by nature
 const SENTENCE_END = /(?<=[.?!。])\s+/;
+// A figure finding's reason → its issue code (all block: each is a fact the packet does not carry).
+const FINDING_CODES = Object.freeze({ unsupported: 'figure-unsupported', 'impossible-date': 'figure-unsupported', subject: 'figure-subject-mismatch', window: 'figure-window-mismatch', direction: 'figure-direction-mismatch' });
+// A data field's own name copied into the prose ("12/12 date 기준", "asOf", "observedAt"): the reader sees code, not Korean.
+const FIELD_WORD = /(?<![A-Za-z])(?:date|asOf|as_of|observedAt|observed_at|publishedAt|published_at|updatedAt|updated_at|timestamp|outlet|basisDate|sessionDate|session_date|null|undefined)(?![A-Za-z])/g;
 
 /** The blocking issues every lane shares: size, blocks, labels, emoji, language, figures, orders and probabilities. */
 export function coreReadingIssues(text, packet) {
@@ -127,8 +302,13 @@ export function coreReadingIssues(text, packet) {
   const hangul = (plain.match(/[가-힣]/g) || []).length;
   const latin = (plain.match(/[A-Za-z]/g) || []).length;
   if (hangul < LANGUAGE.minHangul || (latin >= LANGUAGE.latinFloor && hangul < latin * LANGUAGE.hangulPerLatin)) issues.push('language-not-korean');
-  const missing = unsupportedFigures(body, packet);
-  if (missing.length) issues.push(`figure-unsupported:${[...new Set(missing)].slice(0, 6).join(', ')}`);
+  const findings = figureFindings(body, packet, { channelClaims: 'said-only' });
+  for (const [reason, code] of Object.entries(FINDING_CODES)) {
+    const texts = [...new Set(findings.filter((row) => row.reason === reason).map((row) => row.text))];
+    if (texts.length) issues.push(`${code}:${texts.slice(0, 6).join(', ')}`);
+  }
+  const fields = [...new Set([...body.matchAll(FIELD_WORD)].map((match) => match[0]))];
+  if (fields.length) issues.push(`field-word-leak:${fields.slice(0, 4).join(', ')}`);
   if (READING_TRADE_INSTRUCTION.test(body)) issues.push('trade-instruction');
   if (READING_PROBABILITY.test(body)) issues.push('probability-claim');
   return issues;
@@ -151,6 +331,10 @@ export const READING_CONDITIONAL = /(?:하면|이면|되면|라면|으면|면\s|
 
 const ISSUE_TEXT = Object.freeze({
   'figure-unsupported': (detail) => `사실 묶음에 없는 수치나 날짜를 썼습니다${detail ? `(${detail})` : ''}. 묶음의 수치만 그대로 옮기세요.`,
+  'figure-subject-mismatch': (detail) => `수치를 다른 대상에 붙였습니다${detail ? `(${detail})` : ''}. 묶음에서 그 수치가 붙은 대상과 함께 쓰세요.`,
+  'figure-window-mismatch': (detail) => `수치의 기간을 바꿔 썼습니다${detail ? `(${detail})` : ''}. 묶음에 적힌 기간과 함께 쓰세요.`,
+  'figure-direction-mismatch': (detail) => `수치의 방향(오름·내림)이 묶음과 다릅니다${detail ? `(${detail})` : ''}. 묶음의 부호대로 쓰세요.`,
+  'field-word-leak': (detail) => `자료 항목 이름을 그대로 썼습니다${detail ? `(${detail})` : ''}. 날짜는 M/D만 쓰고 항목 이름은 빼세요.`,
   'state-contradiction': (detail) => `지표의 상태를 묶음과 다르게 썼습니다${detail ? `(${detail})` : ''}. 묶음의 상태 낱말을 쓰세요.`,
   'trade-instruction': () => '매수·매도 지시가 있습니다. 조건을 단 설명으로 바꾸세요.',
   'probability-claim': () => '% 확률을 썼습니다. 확률 수치 없이 쓰세요.',
@@ -175,6 +359,10 @@ export function buildReadingRetryPrompt(prompt, verdict) {
   });
   return `${prompt}\n\n${READING_SECTIONS.retry}\n직전 답은 다음 이유로 게시하지 않았습니다. 같은 규칙으로 처음부터 다시 쓰세요.\n${[...new Set(lines)].join('\n')}`;
 }
+
+// The publisher repair of a reading lives beside the face's own repair (publisher-attribution.js), so the screen's
+// reading gate uses it without loading this module.
+export { stripReadingPublishers };
 
 /** A synchronous 16-hex key for a packet's lines (FNV-1a, two lanes of 32 bits): same lines, same key, in Node and the browser. */
 export function readingKey(lines = []) {

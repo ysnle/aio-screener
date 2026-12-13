@@ -32,10 +32,16 @@ export function referenceTickerOf(record) {
 /** cusip → { ticker, name } for the reference records that are exact single-security mappings. */
 export function buildReferenceTickerMap(referenceMaster) {
   const map = new Map();
+  // A CUSIP that two records map to different tickers is not one exact mapping: the later record used to win
+  // silently, so the row's ticker depended on file order. Such a CUSIP is dropped (the row then has no reference ticker).
+  const conflicted = new Set();
   for (const record of referenceMaster?.records || []) {
     const ticker = referenceTickerOf(record);
     const cusip = normalizeCusip(record?.cusipNormalized);
-    if (ticker && cusip) map.set(cusip, { ticker, name: record.issuerCanonical || null });
+    if (!ticker || !cusip || conflicted.has(cusip)) continue;
+    const held = map.get(cusip);
+    if (held && held.ticker !== ticker) { map.delete(cusip); conflicted.add(cusip); continue; }
+    if (!held) map.set(cusip, { ticker, name: record.issuerCanonical || null });
   }
   return map;
 }

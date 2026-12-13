@@ -95,8 +95,10 @@ export function cashflowQuarters(companyFacts) {
   const capex = new Map(discreteQuarters(durationFacts(companyFacts, CASHFLOW_CONCEPTS.capex)).map((q) => [q.end, q]));
   const rows = [];
   for (const [end, o] of ocf) {
+    // Same period, not only the same end: a capex value for a different start (a six-month fact left over from a
+    // missing quarter) would subtract a different span from the quarter's operating cash flow.
     const c = capex.get(end);
-    if (!c) continue;
+    if (!c || c.start !== o.start) continue;
     rows.push({ start: o.start, end, ocf: o.value, capex: c.value, fcf: o.value - c.value,
       basis: o.basis === 'reported' && c.basis === 'reported' ? 'reported' : (o.basis === 'fy-minus-9m' || c.basis === 'fy-minus-9m') ? 'fy-minus-9m' : 'ytd-difference',
       filed: [o.filed, c.filed].filter(Boolean).sort().at(-1) || null, concepts: { ocf: o.concept, capex: c.concept } });

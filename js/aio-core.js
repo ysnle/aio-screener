@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.04';
+const APP_VERSION = 'v61.05';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -2941,36 +2941,31 @@ window.AIO.redactPortfolioForAI = function(positions, options) {
   return window._aioFinancialSecurity ? window._aioFinancialSecurity.redactPortfolioForAI(rows, Object.assign({ liveData: window._liveData || {} }, options || {})) : rows.filter(function(row) { return row && row.ticker; }).map(function(row) { return { ticker: row.ticker, sector: 'unknown', allocationPct: null, returnPct: null }; });
 };
 
-var _aioPortfolioAIConsentMemory = false;
-var _aioPortfolioJournalAIConsentMemory = false; // Notes are a separate, explicit grant.
 // v59.27 (owner 2026-10-27, trusted household): a grant is remembered on this device instead of being asked
 // again in every tab. Public-PC mode keeps it in this session only and clears it on switch (_aioVaultPublicMode).
 function _aioConsentStore() {
   try { return typeof _AioVault !== 'undefined' && _AioVault && _AioVault._publicMode ? sessionStorage : localStorage; } catch(_) { return null; }
 }
+// Storage is the one record of a grant, read on every request, so a revoke in one tab stops the next request in every
+// tab. This tab's memory answers only for a key whose last write did not reach storage (blocked or full).
+var _aioConsentUnsaved = {};
 function _aioConsentWrite(key, on) {
-  try { [localStorage, sessionStorage].forEach(function(store) { store.removeItem(key); }); } catch(_) {}
-  if (!on) return;
-  try { var store = _aioConsentStore(); if (store) store.setItem(key, '1'); } catch(_) {}
+  var saved = false;
+  try { [localStorage, sessionStorage].forEach(function(store) { store.removeItem(key); }); if (on) _aioConsentStore().setItem(key, '1'); saved = !on || _aioConsentStore().getItem(key) === '1'; } catch(_) {}
+  if (saved) delete _aioConsentUnsaved[key]; else _aioConsentUnsaved[key] = on;
+  return on;
 }
 function _aioConsentRead(key) {
+  if (Object.prototype.hasOwnProperty.call(_aioConsentUnsaved, key)) return _aioConsentUnsaved[key];
   try { return localStorage.getItem(key) === '1' || sessionStorage.getItem(key) === '1'; } catch(_) { return false; }
 }
 window.AIO.setPortfolioAIConsent = function(enabled) {
-  _aioPortfolioAIConsentMemory = enabled === true;
-  if (!enabled) window.AIO.setPortfolioJournalAIConsent(false);
-  _aioConsentWrite('aio_portfolio_ai_consent_v1', _aioPortfolioAIConsentMemory);
-  return _aioPortfolioAIConsentMemory;
+  if (enabled !== true) window.AIO.setPortfolioJournalAIConsent(false); // notes are a separate, explicit grant
+  return _aioConsentWrite('aio_portfolio_ai_consent_v1', enabled === true);
 };
-window.AIO.hasPortfolioAIConsent = function() {
-  return _aioPortfolioAIConsentMemory || _aioConsentRead('aio_portfolio_ai_consent_v1');
-};
-window.AIO.setPortfolioJournalAIConsent = function(enabled) {
-  _aioPortfolioJournalAIConsentMemory = enabled === true && window.AIO.hasPortfolioAIConsent();
-  _aioConsentWrite('aio_portfolio_journal_ai_consent_v1', _aioPortfolioJournalAIConsentMemory);
-  return _aioPortfolioJournalAIConsentMemory;
-};
-window.AIO.hasPortfolioJournalAIConsent = function() { return (_aioPortfolioJournalAIConsentMemory || _aioConsentRead('aio_portfolio_journal_ai_consent_v1')) && window.AIO.hasPortfolioAIConsent(); };
+window.AIO.hasPortfolioAIConsent = function() { return _aioConsentRead('aio_portfolio_ai_consent_v1'); };
+window.AIO.setPortfolioJournalAIConsent = function(enabled) { return _aioConsentWrite('aio_portfolio_journal_ai_consent_v1', enabled === true && window.AIO.hasPortfolioAIConsent()); };
+window.AIO.hasPortfolioJournalAIConsent = function() { return _aioConsentRead('aio_portfolio_journal_ai_consent_v1') && window.AIO.hasPortfolioAIConsent(); };
 window.AIO.getPortfolioAIPrivacyPreview = function(positions, options) {
   options = options || {};
   var consent = options.consent === true || window.AIO.hasPortfolioAIConsent();
@@ -5415,6 +5410,8 @@ window.addEventListener('aio:providerStatus', _aioRefreshProviderStatuses);
 window.addEventListener('aio:publicConfig', _aioRefreshProviderStatuses);
 
 // 암호화 대상 키 목록
+// Not aio_portfolio_cash_balances: src/data/portfolio-cash.js and the restore plan read it as plain storage, so a locked
+// vault would refuse the cash save and an unlocked one would write ciphertext they cannot parse. The PIN notice says so.
 // v52.46 WO-1A/P661/R294: 'aio_portfolio_data' 추가 — UI가 "PIN 설정 후 AES-256 암호화"라고
 // 명시했으나 실제로는 이 Set과 무관한 별도 평문 경로였다. Vault가 unlock 상태일 때만
 // 암호화되는 기존 safeLS 계약을 그대로 적용 — PIN을 설정하지 않은 사용자는 기존과 동일하게 평문.
@@ -5596,7 +5593,7 @@ function _vaultSetPin() {
   _AioVault.unlock(v1).then(function() {
     return _migrateToEncrypted();
   }).then(function() {
-    msg.textContent = '암호화 완료. 포트폴리오 기록과 자체 프록시 주소가 보호됩니다.'; msg.style.color = 'var(--green-11)';
+    msg.textContent = '암호화 완료. 보유 종목·원장·환전·거래 기록과 자체 프록시 주소를 보호합니다. 현금 잔고는 암호화하지 않습니다.'; msg.style.color = 'var(--green-11)';
     pin1.value = ''; pin2.value = '';
     _updateVaultStatus();
   }).catch(function(e) {

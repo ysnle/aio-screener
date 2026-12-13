@@ -116,9 +116,14 @@ function giveBackSaid(rows, rebound) {
   const read = [rows.sox, rows.ndx].filter(Boolean).map((row) => ({ row, back: givenBack(row) }))
     .filter((item) => item.back && item.back.share >= R.giveBackMinShare);
   if (!read.length || !read.some((item) => item.back.share >= R.giveBackShare) || !read.some((item) => item.row.moves[1] <= -R.movePct)) return NOTHING;
-  const piece = ({ row, back }) => say('{lab} {rise} 중 {s}', { lab: row.label, rise: pctClaim(row.id, 'reboundRise', back.rise, row.asOf, row.label), s: claim({ subject: row.id, measure: 'reboundGivenBack', asOf: row.asOf,
+  // Each rise is measured from the index's own episode low; one date heads the sentence only when the lows share it,
+  // else each piece names its own (SOX and NDX lows of different days were dated by the rebound's one low).
+  const lows = [...new Set(read.map(({ row }) => row.episode.low.date))];
+  const shared = lows.length === 1 ? lows[0] : null;
+  const piece = ({ row, back }) => say(shared ? '{lab} {rise} 중 {s}' : `{lab}(${shortDate(row.episode.low.date)} 저점 뒤) {rise} 중 {s}`, { lab: row.label, rise: pctClaim(row.id, 'reboundRise', back.rise, row.asOf, row.label), s: claim({ subject: row.id, measure: 'reboundGivenBack', asOf: row.asOf,
     figures: [{ value: back.share, unit: 'share', digits: 0, basis: 'reboundGivenBack', label: row.label }] }) });
-  return say('{d} 저점 뒤 오른 폭 가운데 {list}를 되돌렸습니다.', { d: shortDate(rebound.low.date), list: sayJoin(read.map(piece), ', ') });
+  return shared ? say('{d} 저점 뒤 오른 폭 가운데 {list}를 되돌렸습니다.', { d: shortDate(shared), list: sayJoin(read.map(piece), ', ') })
+    : say('저점 뒤 오른 폭 가운데 {list}를 되돌렸습니다.', { list: sayJoin(read.map(piece), ', ') });
 }
 
 const factsOn = (day, asOf) => (Array.isArray(day?.facts) && day?.sessions?.us === asOf ? day.facts.filter((fact) => fact?.date === asOf) : []);

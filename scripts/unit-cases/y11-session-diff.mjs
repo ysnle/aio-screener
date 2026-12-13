@@ -103,6 +103,9 @@ export default async function run({ load, fail }) {
   ok(diffSessions(before, { ...after, sessionDate: '2026-12-10' }).why === 'same-session', 'v61.04 session diff: the same session is not compared');
   ok(diffSessions(after, before).why === 'older-session', 'v61.04 session diff: an older session is not compared');
   ok(sessionSnapshot({ definition: ranked, rows: [row('AAA', 1, 1)], market: 'US', sessionDate: '2026-12-11' }) === null, 'v61.04 session snapshot: a screen that reads the rank needs the ranking identity');
+  // A market holiday is no session: no snapshot is taken on it, and one stored before the calendar check is not compared.
+  ok(snap([row('AAA', 5, 50)], '2026-12-25') === null && snap([row('AAA', 5, 50)], '2026-12-24') !== null, 'v61.05 session snapshot: a date the exchange is closed (12/25) is not a session');
+  ok(diffSessions({ ...before, sessionDate: '2026-11-26' }, after).why === 'not-session', 'v61.05 session diff: a stored snapshot dated on a holiday (Thanksgiving) is not compared', diffSessions({ ...before, sessionDate: '2026-11-26' }, after).why);
   ok(screenModelFingerprint(ranked, 'm1') !== screenModelFingerprint(ranked, 'm2') && screenModelFingerprint(definition, 'm1') === screenModelFingerprint(definition, 'm2'),
     'v61.04 session snapshot: the ranking model is part of the identity only when a condition reads the rank');
 
@@ -162,6 +165,18 @@ export default async function run({ load, fail }) {
     if (listed.length !== all.size || new Set(listed).size !== all.size || passNow !== keptPass + d.entered.length || passThen !== keptPass + d.left.length + d.toUnknown.filter((entry) => entry.from === 'pass').length) worst = { trial, listed: listed.length, union: all.size };
   }
   ok(!worst, 'v61.04 session diff property: over random pass sets the counts sum to the universe and the passed sets balance', JSON.stringify(worst));
+
+  // Failure inputs: a value of 0 is a value (it meets "0% 이상"), a blank cell is a missing input, never a 0; and the
+  // session before a market holiday compares with the session after it (Thanksgiving 11/26 has no close).
+  const edgeBefore = snap([row('ZER', 0, 50), row('BLK', '', 50), row('WAS', 5, 50)], '2026-11-25');
+  const edgeAfter = snap([row('ZER', -0.1, 50), row('BLK', 3, 50), row('WAS', '', 50)], '2026-11-27');
+  ok(edgeBefore.symbols.ZER[0] === 'pass' && edgeBefore.symbols.BLK[0] === 'unknown' && edgeBefore.symbols.BLK[1] === 'price.ret3m:missing',
+    'v61.05 session snapshot: 0 passes "0% 이상" and a blank value is a missing input', JSON.stringify([edgeBefore.symbols.ZER, edgeBefore.symbols.BLK]));
+  const edge = diffSessions(edgeBefore, edgeAfter);
+  ok(edge.comparable && edge.prevSession === '2026-11-25' && edge.curSession === '2026-11-27', 'v61.05 session diff: the sessions either side of a market holiday compare', JSON.stringify(edge.why));
+  ok(names(edge.left) === 'ZER' && names(edge.entered) === 'BLK' && names(edge.toUnknown) === 'WAS',
+    'v61.05 session diff: 0 → -0.1 leaves, blank → 3 enters, a value → blank is 자료 부족 (not a 0 that fails)', JSON.stringify({ l: names(edge.left), e: names(edge.entered), u: names(edge.toUnknown) }));
+  ok(transitionText('unknown', edge.toUnknown[0]) === '자료 부족 — 3개월 수익률', 'v61.05 session line: a value that became blank names the input', transitionText('unknown', edge.toUnknown[0]));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

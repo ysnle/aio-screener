@@ -3,8 +3,11 @@
 // 읽는 법 cards show the overlap (NVDA held directly and through SPY) and the real single-name and sector concentration.
 // Other ETFs (QQQ, sector funds) stay one line each: their holdings need issuer files (stage 2, an owner decision).
 import { normalizeSectorKey } from '../screener/sector-label.js';
+import { ETF_TRACKS } from '../content/display-names.js';
 
-export const SP500_TRACKERS = Object.freeze(['SPY', 'VOO', 'IVV', 'SPLG']);
+// The S&P 500 trackers come from the one fund table (display-names.js ETF_TRACKS), which keeps SPLG and SPYM (its ticker
+// since the 2025 change) both, so a holding saved under either spelling expands and a renamed fund is added once.
+export const SP500_TRACKERS = Object.freeze(Object.keys(ETF_TRACKS).filter((symbol) => ETF_TRACKS[symbol] === 'spx'));
 // One company, two listed classes in the index (GOOGL 2.9% + GOOG 2.3% is one Alphabet line).
 const SHARE_CLASS = Object.freeze({ GOOG: 'GOOGL', FOX: 'FOXA', NWS: 'NWSA' });
 const keyOf = (symbol) => { const sym = String(symbol || '').toUpperCase().replace(/\./g, '-'); return SHARE_CLASS[sym] || sym; };

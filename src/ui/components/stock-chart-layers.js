@@ -33,6 +33,36 @@ export function volumeTickText(value) {
   return Math.round(value).toLocaleString('en-US');
 }
 
+// One point per bar for a series under or beside the candles: a value where there is one and whitespace ({ time }) where
+// there is none, so every pane keeps the price chart's bar count (their logical ranges are synced by index) and a missing
+// value is a gap, never a 0 or a value from another day.
+export function seriesPoints(bars, values, extra = null) {
+  return (Array.isArray(bars) ? bars : []).map((bar, i) => {
+    const value = values?.[i];
+    if (typeof value !== 'number' || !Number.isFinite(value)) return { time: bar.time };
+    return extra ? { time: bar.time, value, ...extra(value, i) } : { time: bar.time, value };
+  });
+}
+
+/** The volume strip: each bar's volume in its candle's colour, whitespace for a bar the provider sent without one. */
+export function volumePoints(bars, upColor, downColor) {
+  const list = Array.isArray(bars) ? bars : [];
+  return seriesPoints(list, list.map((bar) => (bar?.volume >= 0 ? bar.volume : null)), (value, i) => ({ color: list[i].close >= list[i].open ? upColor : downColor }));
+}
+
+/**
+ * Moves the crosshair of every target to the bar under the source's crosshair. `targets`: [{ chart, series, valueAt(i) }];
+ * a target with no value at that bar (or a crosshair that left the plot) clears its own.
+ */
+export function mirrorCrosshair(param, targets) {
+  const i = param?.logical != null ? Math.round(param.logical) : null;
+  for (const target of targets) {
+    const value = i != null ? target.valueAt(i) : null;
+    if (param?.time != null && typeof value === 'number' && Number.isFinite(value)) target.chart.setCrosshairPosition(value, param.time, target.series);
+    else target.chart.clearCrosshairPosition?.();
+  }
+}
+
 // The volume profile's share of the plot width, drawn from the right edge. The recent-bars view leaves at least this much
 // empty room right of the last bar, so the profile rows never sit on the latest candles.
 export const PROFILE_SHARE = 0.2;
@@ -147,24 +177,29 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
     const now = ts().getVisibleLogicalRange();
     if (now) pane.timeScale().setVisibleLogicalRange(now);
     const record = { chart: pane, series: null, values: null, dispose: () => { try { ts().unsubscribeVisibleLogicalRangeChange(fromMain); } catch (_) {} try { pane.remove(); } catch (_) {} box.remove(); } };
+    // A crosshair on a study pane moves the price chart's and the other panes' crosshairs too.
+    pane.subscribeCrosshairMove?.((param) => onCross(param, record));
     owned.panes.push(record);
     return record;
   };
   const paneLine = (pane, values, color, width = 1.5, extra = {}) => {
     const series = pane.chart.addLineSeries({ color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...extra });
-    series.setData(bars.map((bar, i) => (values[i] == null ? null : { time: bar.time, value: values[i] })).filter(Boolean));
+    series.setData(seriesPoints(bars, values));
     return series;
   };
-  // The crosshair on the price chart moves a crosshair on every pane at the same bar.
-  const onCross = (param) => {
-    for (const pane of owned.panes) {
-      if (!pane.series) continue;
-      const i = param?.logical != null ? Math.round(param.logical) : null;
-      const value = i != null ? pane.values?.[i] : null;
-      if (param?.time != null && value != null) pane.chart.setCrosshairPosition(value, param.time, pane.series); else pane.chart.clearCrosshairPosition?.();
-    }
+  // One crosshair across the price chart and every pane, whichever the pointer is on. Setting a crosshair fires that
+  // chart's own move event, so the mirroring ignores the events it caused.
+  let mirroring = false;
+  const mainTarget = { chart, series: candles, valueAt: (i) => bars[i]?.close };
+  const paneTarget = (pane) => ({ chart: pane.chart, series: pane.series, valueAt: (i) => pane.values?.[i] });
+  const onCross = (param, source = null) => {
+    if (mirroring) return;
+    const targets = owned.panes.filter((pane) => pane !== source && pane.series).map(paneTarget);
+    if (source) targets.unshift(mainTarget);
+    mirroring = true;
+    try { mirrorCrosshair(param, targets); } finally { mirroring = false; }
   };
-  chart.subscribeCrosshairMove?.(onCross);
+  chart.subscribeCrosshairMove?.((param) => onCross(param));
 
   const render = () => {
     clear();
@@ -351,7 +386,7 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
       const pane = addPane('MACD 12·26·9', macdLine[n] != null ? macdLine[n].toFixed(digits) : '');
       if (pane) {
         const histogram = pane.chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
-        histogram.setData(bars.map((bar, i) => (hist[i] == null ? null : { time: bar.time, value: hist[i], color: withAlpha(hist[i] >= 0 ? palette.up : palette.down, hist[i - 1] != null && Math.abs(hist[i]) < Math.abs(hist[i - 1]) ? 0.3 : 0.6) })).filter(Boolean));
+        histogram.setData(seriesPoints(bars, hist, (value, i) => ({ color: withAlpha(value >= 0 ? palette.up : palette.down, hist[i - 1] != null && Math.abs(value) < Math.abs(hist[i - 1]) ? 0.3 : 0.6) })));
         pane.series = paneLine(pane, macdLine, palette.macd, 1.3);
         pane.values = macdLine;
         paneLine(pane, signal, palette.signal, 1.1);
@@ -362,11 +397,11 @@ export function attachChartLayers({ doc, root, instance, layers, analysis = null
       const pane = addPane(`상대강도 ÷ ${analysis?.benchmarkLabel || '지수'}`, rs.points.at(-1)?.value?.toFixed(1) || '');
       if (pane) {
         const series = pane.chart.addLineSeries({ color: palette.rs, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: { type: 'price', precision: 1, minMove: 0.1 } });
-        series.setData(rs.points);
-        if (rs.highs.length) series.setMarkers(rs.highs.map((time) => ({ time, position: 'inBar', color: palette.rs, shape: 'circle', size: 0.6 })));
         const byTime = new Map(rs.points.map((point) => [point.time, point.value]));
-        pane.series = series;
         pane.values = bars.map((bar) => byTime.get(bar.time) ?? null);
+        series.setData(seriesPoints(bars, pane.values));
+        if (rs.highs.length) series.setMarkers(rs.highs.map((time) => ({ time, position: 'inBar', color: palette.rs, shape: 'circle', size: 0.6 })));
+        pane.series = series;
       }
     }
     // Only the bottom chart shows dates.

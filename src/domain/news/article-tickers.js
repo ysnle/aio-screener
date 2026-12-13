@@ -61,13 +61,22 @@ export const articleTickerText = (item) => `${item?.title || ''} ${item?.desc ||
 export function articleTickers(item, { knownTickers = new Set(), nameMap = {} } = {}) {
   const text = articleTickerText(item);
   const found = new Set();
-  for (const m of text.match(/\$([A-Z]{1,5})\b/g) || []) if (knownTickers.has(m.slice(1)) && found.size < 5) found.add(m.slice(1));
+  // A class share ("$HEI-A", "BRK.B") names that class, not the bare symbol: "$HEI-A" used to tag HEI as well.
+  for (const m of text.matchAll(/\$([A-Z]{1,5})(?:([-.])([A-Z]))?(?![A-Za-z0-9])/g)) {
+    if (found.size >= 5) break;
+    const forms = m[3] ? [`${m[1]}-${m[3]}`, `${m[1]}.${m[3]}`] : [m[1]];
+    const known = forms.find((form) => knownTickers.has(form));
+    if (known) found.add(known);
+  }
+  // The text a bare symbol is looked for in: class-share forms taken out, so HEI is not read inside HEI-A.
+  const bareText = text.replace(/\$?\b[A-Z]{1,5}[-.][A-Z]\b/g, ' ');
   for (const symbol of knownTickers) {
     if (found.size >= 5) break;
+    const hay = /[-.]/.test(symbol) ? text : bareText;
     // Every word pattern needs this literal substring; absent symbols never touch the pattern cache.
-    if (found.has(symbol) || !text.includes(symbol)) continue;
-    if (symbol.length <= 2 && !text.includes(`$${symbol}`)) continue;
-    if (articleSymbolAllowed(symbol, text) && wordPattern(symbol).test(text) && inMarketContext(symbol, text)) found.add(symbol);
+    if (found.has(symbol) || found.has(symbol.replace(/[-.]/, (sep) => (sep === '-' ? '.' : '-'))) || !hay.includes(symbol)) continue;
+    if (symbol.length <= 2 && !hay.includes(`$${symbol}`)) continue;
+    if (articleSymbolAllowed(symbol, hay) && wordPattern(symbol).test(hay) && inMarketContext(symbol, hay)) found.add(symbol);
   }
   // A name counts by the news issuer rule (stories.js issuerNameMentioned): a whole word, with a Korean particle or
   // without ('Artificial Intelligence' is not INTC, '모델' not DELL, '애플라이드' not AAPL).

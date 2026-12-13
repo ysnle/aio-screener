@@ -69,7 +69,7 @@ export function screensForEntry(entry) {
 // the entry's own text). A figure-source row (GLOSSARY_FIGURE_SOURCES) adds its condition to the limits and its source as
 // the evidence line.
 export function glossaryEntryParts(entry, figureSources = null) {
-  const parts = splitDefinition(entry?.def);
+  const parts = splitDefinition(entry?.def, entry?.formula);
   const figure = figureSources?.[entry?.term] || null;
   if (figure?.cond) parts.limits.push(`수치 기준: ${figure.cond}`);
   return { ...parts, basis: figure ? [figure.kind, figure.src].filter(Boolean).join(', ') : null, screens: screensForEntry(entry), conceptId: entry?.conceptId || null };

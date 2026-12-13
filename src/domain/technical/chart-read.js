@@ -78,7 +78,7 @@ export function chartReadCards(analysis, { currency = null } = {}) {
 export function chartStructureRows(alignment) {
   const align = alignment || {};
   return [
-    ['단기 이평 배열 (5·10·20일)', align.shortLabel ? `${align.shortLabel}${align.closeAbove5 == null ? '' : `, 종가 5일선 ${align.closeAbove5 ? '위' : '아래'}`}` : '계산 불가'],
+    ['단기 이평 배열 (5·10·20일)', align.shortLabel ? `${align.shortLabel}${align.close5 ? `, 종가 5일선 ${align.close5}` : ''}` : '계산 불가'],
     ['중장기 이평 배열 (20·50·200일)', align.longLabel ? `${align.longLabel}${align.full && align.full === align.long && align.long !== 'mixed' ? ' (100일선 포함)' : ''}` : '기록 부족']
   ];
 }

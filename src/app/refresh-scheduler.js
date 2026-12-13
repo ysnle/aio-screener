@@ -6,7 +6,19 @@
 import { installQuoteDemand } from '../data/quote-demand.js';
 import { applyLiveQuotes } from './data-engine-globals.js';
 import { fetchKrDynamicData } from '../data/providers/live-quotes.js';
-import { refreshIntervalMs } from './refresh-session-policy.js';
+import { refreshIntervalMs, REFRESH_JITTER, KR_DYNAMIC_INTERVAL_MS } from './refresh-session-policy.js';
+import { REFRESH_PROVIDER_WORDS, taskOutcomeOf, refreshRunStatus } from '../data/refresh-outcome.js';
+
+// The Naver collector resolves [] when every call failed (503 on each host): a failure, not full coverage. This task
+// writes none of the rows (the quote task applies the same collector's rows), so rows received are 'kept'.
+export function krDynamicOutcome(settled) {
+  const row = Array.isArray(settled) ? settled[0] : null;
+  const value = row && row.status === 'fulfilled' ? row.value : null;
+  if (!row || (row.status === 'fulfilled' && value == null)) return { ok: false, skipped: true, updated: false, outcome: 'skipped', rows: 0, error: 'kr collector not run' };
+  const rows = Array.isArray(value) ? value.length : 0;
+  if (!rows) return { ok: false, skipped: false, updated: false, outcome: 'failed', rows: 0, error: row.status === 'rejected' ? String(row.reason?.message || row.reason) : `no KR rows (${Number(value?.answered) || 0}/${Number(value?.attempted) || 0} calls answered)` };
+  return { ok: true, skipped: false, updated: false, outcome: 'kept', rows, coverage: 100, status: 'loaded' };
+}
 
 export function installRefreshScheduler(window = globalThis) {
   // ═══ 9. 데이터 갱신 스케줄러 (중앙 관리) ═══════════════════════
@@ -17,7 +29,7 @@ export function installRefreshScheduler(window = globalThis) {
   const REFRESH_SCHEDULE = {
     quotes:         { fn: null, interval: 180000,  label: '시세 (3분, 휴장 30분)',   timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
     news:           { fn: null, interval: 2700000, label: '뉴스 (45분)',            timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
-    krDynamic:      { fn: null, interval: 1800000, label: 'KR 동적 (30분, 한국장)',   timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
+    krDynamic:      { fn: null, interval: KR_DYNAMIC_INTERVAL_MS, label: 'KR 동적 (30분, 한국장)',   timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
     marketSnapshot: { fn: null, interval: 300000,  label: '시장 스냅샷 (5분, 장중)',  timer: null, _inFlight: false, _lastOk: 0, _lastErr: '' },
   };
 
@@ -32,12 +44,17 @@ export function installRefreshScheduler(window = globalThis) {
     return (cfg && cfg.label) || key;
   }
 
+  // Runs overlap (page entry and the button): active = any run still going.
+  var _activeRunIds = new Set();
   function _aioEmitRefreshEvent(type, detail) {
     try {
       window.AIO = window.AIO || {};
+      var runId = detail && detail.runId;
+      if (runId) { if (type === 'done') _activeRunIds.delete(runId); else _activeRunIds.add(runId); }
       var state = Object.assign({
         type: type,
-        active: type !== 'done',
+        active: runId ? _activeRunIds.size > 0 : type !== 'done',
+        runActive: type !== 'done',
         generatedAt: new Date().toISOString()
       }, detail || {});
       window.AIO.refreshState = state;
@@ -161,8 +178,11 @@ export function installRefreshScheduler(window = globalThis) {
           result: resolved
         };
       }
+      // _lastOk = last answer (timers wait from it); the success time moves only when something new was written.
       cfg._lastOk = Date.now();
-      cfg._lastSuccessfulAt = new Date(cfg._lastOk).toISOString();
+      cfg._lastCheckedAt = new Date(cfg._lastOk).toISOString();
+      var adoptedNow = !(resolved && resolved.updated === false);
+      if (adoptedNow) cfg._lastSuccessfulAt = cfg._lastCheckedAt;
       cfg._lastErr = '';
       cfg._failureReason = '';
       cfg.retryCount = 0;
@@ -174,7 +194,7 @@ export function installRefreshScheduler(window = globalThis) {
       cfg._sourceKind = resolved && resolved.sourceKind || cfg._sourceKind || null;
       cfg._allowedUse = resolved && resolved.allowedUse || cfg._allowedUse || null;
       _aioMarkSchedulerFetch(key, resolved);
-      return { key: key, ok: !settledFailure, skipped: false, updated: !(resolved && resolved.updated === false), status: cfg._status, lastSuccessfulAt: cfg._lastSuccessfulAt, error: '', result: resolved };
+      return { key: key, ok: !settledFailure, skipped: false, updated: adoptedNow, outcome: adoptedNow ? 'adopted' : 'kept', partial: settledFailure, rows: resolved && typeof resolved.rows === 'number' ? resolved.rows : null, status: cfg._status, lastSuccessfulAt: cfg._lastSuccessfulAt || null, error: '', result: resolved };
     }
     function recordFailure(e, showToast) {
       cfg._lastErr = e && e.message || String(e);
@@ -241,7 +261,7 @@ export function installRefreshScheduler(window = globalThis) {
   function _assignRefreshScheduleFunctions() {
     REFRESH_SCHEDULE.quotes.fn     = (opts) => { return (typeof fetchLiveQuotes === 'function') ? fetchLiveQuotes(opts && opts.symbols) : null; };
     REFRESH_SCHEDULE.news.fn       = (opts) => { return (typeof fetchAllNews === 'function') ? fetchAllNews(!!(opts && opts.forceRefresh)) : null; };
-    REFRESH_SCHEDULE.krDynamic.fn  = () => fetchKrDynamicData(window);
+    REFRESH_SCHEDULE.krDynamic.fn  = () => fetchKrDynamicData(window).then(krDynamicOutcome);
     // src/app/bootstrap.js owns the snapshot loader (fast quotes plane first, durable snapshot behind it).
     REFRESH_SCHEDULE.marketSnapshot.fn = () => { return (typeof window._aioReloadMarketSnapshot === 'function') ? window._aioReloadMarketSnapshot() : null; };
     window.REFRESH_SCHEDULE = REFRESH_SCHEDULE;
@@ -251,7 +271,7 @@ export function installRefreshScheduler(window = globalThis) {
   _assignRefreshScheduleFunctions();
 
   // v21: ±15% jitter so concurrent readers do not call a provider at the same instant.
-  const JITTER = 0.15;
+  const JITTER = REFRESH_JITTER;
   function jitteredInterval(baseMs) {
     const jitter = baseMs * JITTER;
     return baseMs + Math.floor(Math.random() * jitter * 2 - jitter);
@@ -525,7 +545,8 @@ export function installRefreshScheduler(window = globalThis) {
         }
       });
       if (resumeKeys.length && window.AIO && typeof window.AIO.runScheduledRefresh === 'function') {
-        try { setTimeout(function(){ window.AIO.runScheduledRefresh({ keys: resumeKeys, reason: 'visibility-resume', symbols: _aioGetComprehensiveSymbols() }).catch(function(){}); }, 0); } catch(e) {}
+        // Hidden again before this ran: no fetch.
+        try { setTimeout(function(){ if (document.hidden) return; window.AIO.runScheduledRefresh({ keys: resumeKeys, reason: 'visibility-resume', symbols: _aioGetComprehensiveSymbols() }).catch(function(){}); }, 0); } catch(e) {}
       }
       restartScheduler();
       _lastVisibleTime = Date.now();
@@ -806,7 +827,8 @@ export function installRefreshScheduler(window = globalThis) {
       forceRefresh: forceAll,
       results: []
     });
-    _schedulerPaused = false;
+    // An explicit run works in a hidden tab; the return-to-view run never lifts the pause.
+    if (runReason !== 'visibility-resume') _schedulerPaused = false;
     try {
       for (var i = 0; i < list.length; i++) {
         if (runSignal && runSignal.aborted) {
@@ -852,10 +874,11 @@ export function installRefreshScheduler(window = globalThis) {
           signal: runSignal
         });
         var taskRun = await _runScheduledTask(key, cfg, true, opts);
-        out.push({ key: key, ok: !!(taskRun && taskRun.ok), skipped: !!(taskRun && taskRun.skipped), updated: !!(taskRun && taskRun.updated), error: (taskRun && taskRun.error) || cfg._lastErr || '', durationMs: Date.now() - started, lastOk: cfg._lastOk || 0 });
+        var taskOutcome = taskOutcomeOf(taskRun);
+        out.push({ key: key, ok: !!(taskRun && taskRun.ok), skipped: !!(taskRun && taskRun.skipped), updated: !!(taskRun && taskRun.updated), outcome: taskOutcome, partial: !!(taskRun && taskRun.partial), rows: taskRun && typeof taskRun.rows === 'number' ? taskRun.rows : null, provider: REFRESH_PROVIDER_WORDS[key] || null, error: (taskRun && taskRun.error) || cfg._lastErr || '', durationMs: Date.now() - started, lastOk: cfg._lastOk || 0 });
         _aioEmitRefreshEvent('progress', {
           runId: runId,
-          phase: (taskRun && taskRun.ok) ? (taskRun.skipped ? 'skipped' : 'ok') : 'error',
+          phase: taskOutcome === 'failed' ? 'error' : taskOutcome === 'skipped' ? 'skipped' : 'ok',
           key: key,
           label: _aioRefreshTaskLabel(key, cfg),
           index: i + 1,
@@ -877,7 +900,7 @@ export function installRefreshScheduler(window = globalThis) {
       _schedulerPaused = !!(typeof document !== 'undefined' && document.hidden);
     }
     var result = {
-      status: out.some(function(x) { return !x.ok && !x.skipped; }) ? 'warn' : 'ok',
+      status: refreshRunStatus(out),
       results: out,
       scheduler: window.AIO.getRefreshSchedulerAudit(),
       generatedAt: new Date().toISOString()

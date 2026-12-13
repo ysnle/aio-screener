@@ -5,7 +5,7 @@
 // and 오늘 read it here. Facts and fixed state words only; no sentence is built. Each value is a close of its own session,
 // never borrowed from a neighbouring one.
 import { RULES } from '../../rules/thresholds.js';
-import { buildCloseSeries, closeBasis } from '../session/close-series.js';
+import { buildCloseSeries, closeBasis, sessionPointBack } from '../session/close-series.js';
 import { vixTermStructure } from './metrics.js';
 import { vixBandRow } from './narrative.js';
 
@@ -55,7 +55,8 @@ function lastRetest(spx, vixOn, vix) {
   let found = null;
   for (let t = R.retestSessions; t < spx.length; t += 1) {
     const prior = spx.slice(t - R.retestSessions, t);
-    const low = prior.reduce((best, point, i) => (!best || point.value < best.point.value ? { point, i: t - R.retestSessions + i } : best), null);
+    // Tied lows: the latest one is the low being retested (the first of two equal closes made the gap look longer).
+    const low = prior.reduce((best, point, i) => (!best || point.value <= best.point.value ? { point, i: t - R.retestSessions + i } : best), null);
     if (!(spx[t].value < low.point.value) || t - low.i < R.retestGapSessions) continue;
     const vixNow = vixOn.get(spx[t].date);
     const around = spx.slice(Math.max(0, low.i - R.spikeAroundSessions), Math.min(t, low.i + R.spikeAroundSessions + 1))
@@ -88,7 +89,10 @@ export function volatilityState(history = [], { through = null } = {}) {
   const band = vixBandRow(last.value);
   const spike = maxPoint(vix.slice(-VOLATILITY_STATE_RULES.spikeSessions));
   const spx = buildCloseSeries(history, 'spx', { through: basis }).filter((point) => point.value > 0);
-  const [prev, now] = spx.slice(-2);
+  // The previous session's close, counted on the calendar: with a close missing, the last two rows span two sessions and
+  // their move against a one-session sd overstated the range, so the range is withheld.
+  const now = spx.at(-1);
+  const prev = sessionPointBack(spx, 1);
   const priorVix = prev ? vixOn.get(prev.date) ?? null : null;
   const move = prev && now?.date === basis ? (now.value / prev.value - 1) * 100 : null;
   const rangeRead = rangeStateOf(move, priorVix);

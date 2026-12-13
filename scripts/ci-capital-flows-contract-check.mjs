@@ -72,7 +72,7 @@ const good = () => ({
   schemaVersion: CAPITAL_FLOWS_SCHEMA, reviewedAt: '2026-11-19', boundary: '공시·회사 발표·보도로 확인한 거래만 싣는다.',
   nodes: [{ id: 'NVDA', name: 'NVIDIA', listed: true, role: '가속기 설계' }, { id: '@OpenAI', name: 'OpenAI', listed: false, role: '모델 개발' }, { id: 'ORCL', name: 'Oracle', listed: true, role: '클라우드' }],
   edges: [
-    { id: 'e1', from: 'NVDA', to: '@OpenAI', kind: 'equity', what: '지분 투자 약정', amount: 100, unit: 'USD bn', amountBasis: '최대 약정액', announced: '2026-09-22', status: '약정', sourceKind: 'company', sources: [{ publisher: 'NVIDIA', title: 'press', url: 'https://example.com/a', date: '2026-09-22' }] },
+    { id: 'e1', from: 'NVDA', to: '@OpenAI', kind: 'equity', what: '지분 투자 약정', amount: 100, unit: 'usd-bn', amountBasis: '최대 약정액', announced: '2026-09-22', status: '약정', sourceKind: 'company', sources: [{ publisher: 'NVIDIA', title: 'press', url: 'https://example.com/a', date: '2026-09-22' }] },
     { id: 'e2', from: '@OpenAI', to: 'ORCL', kind: 'cloud-commit', what: '클라우드 용량 계약', announced: '2026-09-10', status: '보도', sourceKind: 'report', sources: [{ publisher: 'Paper', title: 'report', url: 'https://example.com/b', date: '2026-09-10' }] }
   ]
 });
@@ -114,9 +114,11 @@ const ids = (rows) => rows.map((row) => row.edge.id).join(',');
 const flows = layerUpwardSupply({ links: [{ id: '1-2', from: 1, to: 2, count: 3, pairs: [] }, { id: '1-5', from: 1, to: 5, count: 7, pairs: [] }, { id: '3-2', from: 3, to: 2, count: 1, pairs: [] }] });
 cases.push(
   ['focus defaults to the company in most deals', openai?.focus.id === '@OpenAI' && capitalCompanies(ringView)[0].id === '@OpenAI'],
-  ['a guarantee counts for its obligor, seen from both ends', ids(openai.incoming) === 'a,e' && openai.incoming[1].other?.role === 'beneficiary' && openai.incoming[1].other.node.id === 'ORCL' && ids(oracle.incoming) === 'c,e' && oracle.incoming[1].other?.role === 'obligor' && oracle.incoming[1].other.node.id === '@OpenAI'],
+  // A guarantee is no money in: it is listed apart (보증) for its obligor and the party guaranteed, never with a bar.
+  ['a guarantee is listed apart for its obligor, seen from both ends', ids(openai.incoming) === 'a' && ids(openai.guarantees) === 'e' && openai.guarantees[0].other?.role === 'beneficiary' && openai.guarantees[0].other.node.id === 'ORCL' && openai.guarantees[0].share === null
+    && ids(oracle.incoming) === 'c' && ids(oracle.guarantees) === 'e' && oracle.guarantees[0].other?.role === 'obligor' && oracle.guarantees[0].other.node.id === '@OpenAI'],
   ['dollars by size, GW after, bar only for dollars', ids(openai.outgoing) === 'c,d,b' && openai.outgoing.map((row) => row.share).join(',') === '1,0.1,'],
-  ['both sides are the counterparties on each side', openai.bothSides.map((node) => node.id).sort().join(',') === 'MSFT,NVDA' && openai.outgoing.find((row) => row.edge.id === 'c').bothSides === false && openai.incoming[0].bothSides === true],
+  ['both sides are the counterparties on each money side', openai.bothSides.map((node) => node.id).sort().join(',') === 'NVDA' && openai.outgoing.find((row) => row.edge.id === 'c').bothSides === false && openai.incoming[0].bothSides === true],
   ['value chain: each layer supplies every higher layer, most first; downward apart', (flows.up.get(1) || []).map((link) => link.id).join(',') === '1-5,1-2' && !flows.up.has(3) && flows.down.map((link) => link.id).join(',') === '3-2']
 );
 const failures = cases.filter(([, ok]) => !ok).map(([name]) => `self-test: ${name}`);
@@ -139,7 +141,8 @@ const failures = cases.filter(([, ok]) => !ok).map(([name]) => `self-test: ${nam
   const publishers = good().edges.flatMap((edge) => edge.sources.map((source) => source.publisher));
   if ([...fresh.querySelectorAll('.nmap-flow-meta'), ...fresh.querySelectorAll('.nmap-flow-basis')].some((line) => publishers.some((name) => text(line).includes(name)))) failures.push('ai-map-view.js: a publisher name sits on a deal\'s figure line');
   const ringMap = mount(ring);
-  if (!text(ringMap).includes('양쪽에 있는 회사 2곳') || ringMap.querySelectorAll('.nmap-both').length !== 4) failures.push('ai-map-view.js: the companies on both sides are not named above the columns and marked on their rows');
+  // MSFT sits on both sides only through a guarantee, which is no money in: NVDA alone, marked on its two rows.
+  if (!text(ringMap).includes('양쪽에 있는 회사 1곳') || ringMap.querySelectorAll('.nmap-both').length !== 2) failures.push('ai-map-view.js: the companies on both sides are not named above the columns and marked on their rows');
   const rowOf = (id) => [...ringMap.querySelectorAll('.nmap-flow')].find((row) => row.dataset.edgeId === id);
   if (!rowOf('c')?.querySelectorAll('.nmap-bar').length || rowOf('b')?.querySelectorAll('.nmap-bar').length || !text(rowOf('b')).includes('10GW')) failures.push('ai-map-view.js: a dollar deal has no bar, or a GW deal has a bar instead of its GW figure');
 }

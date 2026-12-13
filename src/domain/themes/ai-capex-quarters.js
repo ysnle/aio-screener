@@ -20,9 +20,23 @@ const growth = (now, before) => (Number.isFinite(now) && Number.isFinite(before)
 export function hyperscalerQuarters(issuers = [], members = HYPERSCALERS) {
   const rows = members.map((symbol) => (Array.isArray(issuers) ? issuers : []).find((row) => row?.symbol === symbol));
   if (!rows.length || rows.some((row) => !Array.isArray(row?.quarters) || !row.quarters.length)) return [];
+  const anchors = rows[0].quarters;
+  // Each member's quarter serves one anchor only, the nearest within alignDays: a quarter 46 days from two anchors once
+  // filled both group quarters, so one company's spending was counted in two calendar quarters.
+  const assigned = rows.map((row) => {
+    const best = new Map();
+    for (const q of row.quarters) {
+      let at = -1, gap = Infinity;
+      anchors.forEach((anchor, index) => { const d = Math.abs(ms(q.end) - ms(anchor.end)); if (d < gap) { gap = d; at = index; } });
+      if (at < 0 || !(gap <= AI_CAPEX_QUARTER_RULES.alignDays * DAY_MS)) continue;
+      const held = best.get(at);
+      if (!held || gap < held.gap) best.set(at, { q, gap });
+    }
+    return best;
+  });
   const out = [];
-  for (const anchor of rows[0].quarters) {
-    const picks = rows.map((row) => row.quarters.find((q) => Math.abs(ms(q.end) - ms(anchor.end)) <= AI_CAPEX_QUARTER_RULES.alignDays * DAY_MS));
+  for (const [index] of anchors.entries()) {
+    const picks = assigned.map((best) => best.get(index)?.q);
     if (picks.some((q) => !q || ![q.ocf, q.capex].every(Number.isFinite))) continue;
     const ends = picks.map((q) => String(q.end).slice(0, 10)).sort();
     const ocf = picks.reduce((sum, q) => sum + q.ocf, 0), capex = picks.reduce((sum, q) => sum + q.capex, 0);

@@ -14,7 +14,7 @@ import { groupIndexShare, shareSources } from '../day/group-share.js';
 import { CAUSE_TOPICS, causeOf } from '../day/cause-topics.js';
 import { moveVerb } from '../session/move-size.js';
 import { bridgesOf } from './bridges.js';
-import { factWhen, nextCheckFact } from '../../briefing/schedule.js'; // face dates in Korean time (one formatter)
+import { factReleaseMs, factWhen, nextCheckFact, nextOrder } from '../../briefing/schedule.js'; // face dates in Korean time (one formatter)
 
 export const NARRATIVE_CLAUSES = Object.freeze(['what', 'why', 'reflects', 'kinds', 'tilt', 'where', 'changed', 'changedReason', 'next', 'fork']);
 
@@ -189,15 +189,20 @@ export function headOf(day, asOf, { weights = null, rows = null, advanceRatio = 
 }
 
 const TILT_SHARE = 0.75;
-/** tilt: which way the session's big moves leaned, in words (뉴스's so-what): most down, most up, or mixed. */
+/**
+ * tilt: which way the session's big moves leaned, in words (뉴스's so-what): most down, most up, or mixed. The news is
+ * said to have weighed (or helped) only when the rows that lean carry a reason of their own; two causeless falls are only
+ * "모두 하락 쪽" — nothing showed a report moved them.
+ */
 export function tiltSaid(rows) {
   const moved = rows.filter((row) => Number.isFinite(row.change) && row.change !== 0);
   if (moved.length < 2) return NOTHING;
   const down = moved.filter((row) => row.change < 0).length / moved.length;
   // Two moves one way read as "모두"; a share word needs three or more.
   const word = down === 1 || down === 0 ? '모두' : moved.length >= 3 ? '대부분' : null;
-  if (word && down >= TILT_SHARE) return say(`큰 움직임은 ${word} 하락 쪽이라, 소식이 주가에 부담이 된 날입니다.`);
-  if (word && 1 - down >= TILT_SHARE) return say(`큰 움직임은 ${word} 상승 쪽이라, 소식이 주가에 유리하게 작용한 날입니다.`);
+  const told = (way) => moved.filter((row) => Math.sign(row.change) === way && reasonOf(row)).length >= 2;
+  if (word && down >= TILT_SHARE) return say(told(-1) ? `큰 움직임은 ${word} 하락 쪽이라, 소식이 주가에 부담이 된 날입니다.` : `큰 움직임은 ${word} 하락 쪽이었습니다.`);
+  if (word && 1 - down >= TILT_SHARE) return say(told(1) ? `큰 움직임은 ${word} 상승 쪽이라, 소식이 주가에 유리하게 작용한 날입니다.` : `큰 움직임은 ${word} 상승 쪽이었습니다.`);
   // Each tilt fits HEAD_MAX: it is 뉴스 › 주요's head when the day has no lead theme.
   return say('큰 움직임은 오른 쪽과 내린 쪽이 섞여, 한쪽으로 부담이 쏠리지 않았습니다.');
 }
@@ -205,10 +210,14 @@ export function tiltSaid(rows) {
 // Topics of the market rather than of one company's report.
 // A generic topic (cause-topics.js: "AI 업계 소식") is no topic of the day: every session's wires run on it.
 const MARKET_TOPICS = Object.freeze(['crypto-security', 'quantum', 'ai-revenue', 'export-control', 'liquidation', 'etf-flows', 'regulation', 'hack']);
-/** The day's report topics the ledger's headlines repeat (two or more), the ones no row already names. */
-function topicsSaid(day, asOf, rows) {
+// One story is one headline however many rows carry it (a held copy beside the fresh one, two lanes of one wire).
+const headlineKey = (fact) => String(fact.link || '').trim() || String(fact.title || fact.titleKo || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/** The day's report topics the ledger's headlines repeat (two or more distinct stories), the ones no row already names. */
+export function topicsSaid(day, asOf, rows) {
   const named = new Set(rows.map((row) => row.cause?.topic).filter(Boolean));
-  const headlines = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'headline' && fact.date >= asOf);
+  const seen = new Set();
+  const headlines = (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'headline' && fact.date >= asOf)
+    .filter((fact) => { const key = headlineKey(fact); if (!key || seen.has(key)) return false; seen.add(key); return true; });
   const words = CAUSE_TOPICS.filter(([topic, re]) => MARKET_TOPICS.includes(topic) && !named.has(topic) && headlines.filter((fact) => re.test(`${fact.title || ''} ${fact.titleKo || ''}`)).length >= 2).map(([, , word]) => word);
   return words.length ? say(`보도가 이어진 주제는 ${words.slice(0, 2).join('·')}입니다.`) : NOTHING;
 }
@@ -285,14 +294,12 @@ const NEXT_FORKS = Object.freeze([
   [/^upcoming:us-fed-rate:/, '금리 결정과 앞으로의 경로 설명이 금리 판정을 바꿀 수 있습니다.']
 ]);
 const RANKED = Object.freeze(['lead', 'major']);
-// A US-dated event is past once its US day has ended (about 14:00 the next day in Korea).
-const pastMs = (date) => Date.parse(`${date}T23:59:59-05:00`);
 /** next: the one '다음 확인' item after the session, not yet past at `nowMs` (schedule.js nextCheckFact). */
 export function nextOf(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
 /** The first ranked release with a fork (고용·물가·FOMC) after the session, not yet past: what the rate path turns on. */
 export function nextForkOf(day, asOf, nowMs) {
-  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && RANKED.includes(fact.rank) && fact.date > asOf && !(pastMs(fact.date) < nowMs)
-    && NEXT_FORKS.some(([re]) => re.test(fact.id))).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+  return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && RANKED.includes(fact.rank) && fact.date > asOf && !(factReleaseMs(fact) <= nowMs)
+    && NEXT_FORKS.some(([re]) => re.test(fact.id))).sort(nextOrder)[0] || null;
 }
 // What the next item decides, without naming the item itself: its own fork, or (the item is not a release, a hearing) the
 // fork of the release after it with that release named.
@@ -322,7 +329,9 @@ export function dayNarrative({ opening = null, day = null, regime = null, briefs
   const asOf = opening.asOf;
   const own = day?.sessions?.us === asOf ? day : null;
   const rows = own ? whyRows(own, { briefs, calendar, nowMs, limit: 6 }) : [];
-  const input = { shapeKey: opening.session?.shapeKey || null, advanceRatio, regime, ...bridge };
+  // A bridge pairs the day with the verdict: only a verdict of this very session (screen-tie.js regimeOf) — a verdict of
+  // another date beside "하루는 버텼지만" pairs two different days.
+  const input = { shapeKey: opening.session?.shapeKey || null, advanceRatio, regime: regime?.asOf === asOf ? regime : null, ...bridge };
   const bridges = bridgesOf(input);
   const head = own ? headOf(own, asOf, { weights: indexWeights, rows: screenerRows, advanceRatio }) : NOTHING;
   const shape = opening.session?.shape?.text ? opening.session.shape : NOTHING;

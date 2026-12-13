@@ -52,5 +52,5 @@ export default async function run({ load, fail }) {
   const up = rows.map((row) => (row.date === '2026-12-04' ? { ...row, sox: 10400 } : row));
   const upOrder = koreaSessionRead({ history: up, flows: flows(5000, 46000, 2792) });
   ok(/이 상승 뒤 처음 열립니다/.test(upOrder?.order?.text || ''), `v60.86 a pending rise is named a rise (${upOrder?.order?.text})`);
-  ok(/외국인 매수가 이어지며 지수를 받치는 쪽입니다/.test(upOrder?.lede?.text || ''), `v60.86 the holding-up reading stays for a buying day (${upOrder?.lede?.text})`);
+  ok(/한 달 합도 순매수라 지수를 받치는 쪽입니다/.test(upOrder?.lede?.text || ''), `v61.05 the holding-up reading stays for a buying day, without an unproven "이어지며" (${upOrder?.lede?.text})`);
 }

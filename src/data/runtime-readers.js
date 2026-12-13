@@ -710,7 +710,9 @@ export function createRuntimeReaders({ root = globalThis, now = () => Date.now()
       const fxLegs = typeof root?.getPortfolioFxLegs === 'function' ? clone(root.getPortfolioFxLegs()) : [];
       // totals stays null by ownership: totals are derived once in the portfolio surface,
       // not computed independently by a reader (the retired facade copy is gone with P1280).
-      return { baseCurrency, cashCurrency, cashBalances, ledger, fxLegs: Array.isArray(fxLegs) ? fxLegs : [], holdings, holdingsKnown: true, cash, cashKnown, readState: 'ready', totals: null, privacy: 'opt-in', status: holdings.length ? 'current' : 'empty', updatedAt: latestIso(holdings.map((row) => row.quoteObservedAt)) || null };
+      // An old single cash value with no declared currency is not counted; its amount travels on so the screen can name it.
+      const cashLegacyHeld = cashRead.source === 'legacy-undeclared' && Number.isFinite(cashRead.held?.amount) ? cashRead.held.amount : null;
+      return { baseCurrency, cashCurrency, cashBalances, cashLegacyHeld, ledger, fxLegs: Array.isArray(fxLegs) ? fxLegs : [], holdings, holdingsKnown: true, cash, cashKnown, readState: 'ready', totals: null, privacy: 'opt-in', status: holdings.length ? 'current' : 'empty', updatedAt: latestIso(holdings.map((row) => row.quoteObservedAt)) || null };
     } catch (_) { return { holdings: [], holdingsKnown: false, cash: null, cashKnown: false, readState: 'failed', privacy: 'opt-in', status: 'unavailable', updatedAt: null }; }
   };
 

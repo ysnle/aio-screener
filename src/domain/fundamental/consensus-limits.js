@@ -14,8 +14,10 @@ export const SHARE_CLASS_OF = Object.freeze({ GOOG: 'GOOGL', FOX: 'FOXA', NWS: '
 const DAY_MS = 86400000;
 
 /** One listing's revision direction: 'up' · 'down', or null below the net floor. */
+// A direction needs both four-week counts: a missing down-count is unknown, not zero (group-revisions.js reads the same).
 export const revisionDirOf = (up4w, down4w) => {
-  const net = (up4w || 0) - (down4w || 0);
+  if (!Number.isFinite(up4w) || !Number.isFinite(down4w)) return null;
+  const net = up4w - down4w;
   return Math.abs(net) >= CONSENSUS_NET_REVISION_FLOOR ? (net > 0 ? 'up' : 'down') : null;
 };
 
@@ -25,10 +27,10 @@ export const estimateCurrent = (asOf, now) => { const ms = Date.parse(asOf || ''
 /** 'up' · 'down' · 'flat' for one listing, or null without a current consensus row carrying revision counts. */
 export function memberRevision(estimate, now) {
   const fwd = estimate?.fwd || {};
-  // A blank, NaN or '—' count is absent (readNumber); both counts absent is "not collected", not "no change"
-  // (consensusView revisionsKnown).
+  // A blank, NaN or '—' count is absent (readNumber); either count absent is "not collected", not "no change"
+  // (consensusView revisionsKnown, group-revisions.js).
   const up4w = readNumber(fwd.up4w), down4w = readNumber(fwd.down4w);
-  if (estimate?.unavailable || !estimateCurrent(estimate?.asOf, now) || (up4w == null && down4w == null)) return null;
+  if (estimate?.unavailable || !estimateCurrent(estimate?.asOf, now) || up4w == null || down4w == null) return null;
   return revisionDirOf(up4w, down4w) || 'flat';
 }
 

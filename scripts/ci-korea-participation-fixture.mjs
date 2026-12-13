@@ -127,8 +127,10 @@ assert.equal(naverTrendUrl('kosdaq', '20261103'), 'https://m.stock.naver.com/api
   assert.ok(errors.every((line) => /^kosdaq /.test(line)) && errors.length === 2, `v59.70 each rejected response is named (${errors.join('; ')})`);
 }
 
+const { isCloseSessionDate } = await import('../src/domain/briefing/market-read.js');
 const dates = [];
-for (let t = Date.UTC(2026, 8, 1); dates.length < 30; t += 86400000) { const d = new Date(t); if (d.getUTCDay() % 6) dates.push(d.toISOString().slice(0, 10)); }
+// Real consecutive KRX sessions: the 5- and 20-session sums are counted on the KRX calendar (Chuseok and 한글날 are skipped).
+for (let t = Date.UTC(2026, 8, 1); dates.length < 30; t += 86400000) { const d = new Date(t).toISOString().slice(0, 10); if (isCloseSessionDate(d, 'KR')) dates.push(d); }
 const rowsOf = (fn) => dates.map((date, i) => ({ date, individual: -fn(i) - 100, foreign: fn(i), institution: 100 }));
 const payload = buildKrInvestorFlows({ rowsByMarket: { kospi: rowsOf((i) => (i % 2 ? -1 : 1) * 1000 - 200), kosdaq: rowsOf((i) => 500 + i) }, generatedAt: '2026-10-20T00:00:00Z' });
 assert.equal(payload.schemaVersion, KR_INVESTOR_FLOWS_SCHEMA);
@@ -198,6 +200,13 @@ assert.equal(kospi.date, dates.at(-1));
 assert.equal(kospi.rows.length, 3, 'v59.70 개인·외국인·기관 are drawn');
 assert.equal(kospi.trends.find((t) => t.id === 'foreign').points.length, 20, 'v58.55 the trend is the last 20 sessions');
 assert.equal(kospi.trends.find((t) => t.id === 'foreign').sum5, -2000, 'v58.55 5-session sum');
+{
+  // A session missing from the source inside the last five: the five rows span six KRX sessions, so no 5-session sum.
+  const gapped = buildKrInvestorFlows({ rowsByMarket: { kospi: rowsOf((i) => 100).filter((row) => row.date !== dates.at(-3)) }, generatedAt: '2026-10-20T00:00:00Z' });
+  const foreign = buildKrInvestorFlowView(gapped, { nowMs }).markets.find((m) => m.id === 'kospi').trends.find((t) => t.id === 'foreign');
+  assert.equal(foreign.sum5, null, 'a 5-session sum across a missing KRX session is withheld');
+  assert.equal(foreign.sum20, null, 'a 20-session sum across a missing KRX session is withheld');
+}
 assert.deepEqual(view.missing, [], 'v59.70 R6b individual, foreign and institution are all published');
 assert.equal(kospi.stale, false);
 assert.equal(buildKrInvestorFlowView(payload, { nowMs: nowMs + 9 * 86400000 }).markets[0].stale, true, 'v58.55 an old session is marked 지연');

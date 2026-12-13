@@ -1,7 +1,7 @@
 // Pure Masters (13F) registry, coverage and value formatters, moved out of src/ui/pages/masters.js
 // unchanged. No DOM here; the page imports these and keeps re-exporting the names it exported before.
 import { usdKoreanText } from '../shared/number.js';
-import { corporateActionOf } from './corporate-actions.js';
+import { corporateActionOf, isShareRow } from './corporate-actions.js';
 
 // MF-05: holding rows are rendered only from a verified SEC EDGAR
 // filer/CIK/filing artifact; the registry itself never invents rows.
@@ -28,6 +28,9 @@ function displayActionOf(row) {
   const stamped = corporateActionOf(row);
   if (stamped) return stamped;
   if (action !== 'INCREASED' && action !== 'REDUCED') return action;
+  // An option row's value is the premium, not shares × price, and a principal row has no shares: neither row's
+  // per-share swing says anything about a split.
+  if (!isShareRow(row)) return action;
   const shares = Number(row.shares);
   const priorShares = Number(row.priorShares ?? (Number(row.shares) - Number(row.sharesDelta)));
   const value = Number(row.value);

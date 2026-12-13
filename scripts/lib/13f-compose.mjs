@@ -62,9 +62,17 @@ export function composeAmendmentChain(bundles) {
 }
 
 // 합성된 분기의 표준 라벨(UI가 표시하고 게이트가 어서션한다).
+// The label names what the published rows are, so it reads the chain from its last full replacement: a RESTATEMENT
+// replaces everything filed before it ([ORIGINAL, RESTATEMENT] is the restatement alone, not an original with amended
+// rows); only NEW HOLDINGS rows filed after it make a composite.
 export function describeComposition(amendmentChain) {
   const roles = (amendmentChain || []).map((entry) => entry.role || entry.type || null).filter(Boolean);
-  const composite = roles.length > 1;
-  const label = composite ? '원본+정정행 합성' : roles[0] === 'RESTATEMENT' ? '정정(전체 교체)' : roles[0] === 'NEW_HOLDINGS_ADD' ? '정정(신규 행 추가)' : '원본';
-  return { composite, label, roles };
+  const reset = Math.max(roles.lastIndexOf('RESTATEMENT'), roles.lastIndexOf('ORIGINAL'), 0);
+  const effective = roles.slice(reset);
+  const composite = effective.length > 1;
+  const base = effective[0];
+  const label = composite
+    ? (base === 'RESTATEMENT' ? '정정(전체 교체)+추가 정정행 합성' : '원본+정정행 합성')
+    : base === 'RESTATEMENT' ? '정정(전체 교체)' : base === 'NEW_HOLDINGS_ADD' ? '정정(신규 행 추가)' : '원본';
+  return { composite, label, roles, effectiveRoles: effective };
 }

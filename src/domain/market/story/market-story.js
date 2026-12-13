@@ -4,7 +4,7 @@
 // briefs (event-briefs.json) and the earnings calendar; nothing here names a date, a company or a level by hand except
 // SCHEDULED_EVENTS.
 import { MOVER_BY_SYMBOL } from '../../briefing/market-movers.js';
-import { readNumber, signedText } from '../../shared/number.js';
+import { readNumber, signedText, pctChange } from '../../shared/number.js';
 import { RULES } from '../../rules/thresholds.js';
 import { earningsFilterMs, releaseAtMs, eventWhen } from '../../briefing/schedule.js';
 import { earningsMoment } from '../../fundamental/earnings-schedule.js';
@@ -205,11 +205,12 @@ function creditOf(macroHistory, from, to, sessions) {
 }
 const RATE_READ = Object.freeze({
   // The split names what moved the yield (real yield vs breakeven), so each read says it as the cause: "때문이라".
-  'growth-fear': '대부분 실질금리 하락 때문이라 물가 안도보다 성장 걱정에 안전자산인 국채로 돈이 옮겨 간 쪽입니다',
+  // A yield fall is a bond price that rose: said as the bond being strong, never as money moving into it.
+  'growth-fear': '대부분 실질금리 하락 때문이라 물가 안도보다 성장 걱정 속에 안전자산인 국채가 강했던 쪽입니다',
   'inflation-relief': '대부분 기대인플레 하락 때문이라 물가 안도 쪽입니다',
   // The week read 기대인플레 하락 → 물가 안도 while 1년 중 위치 and 금리와 신용 on the same page called the same fall
   // a flight to safety, because high yield widened with it. A fall in yields beside widening spreads is read the way those cards read it.
-  flight: '기대인플레 하락이 컸지만 하이일드 스프레드가 함께 벌어져, 물가 안도보다 경기·신용 걱정 속 국채로 피한 쪽으로 읽습니다',
+  flight: '기대인플레 하락이 컸지만 하이일드 스프레드가 함께 벌어져, 물가 안도보다 경기·신용 걱정 속 국채가 강했던 쪽으로 읽습니다',
   'real-up': '대부분 실질금리 상승 때문이라 긴축 부담 쪽입니다',
   'inflation-fear': '대부분 기대인플레 상승 때문이라 물가 걱정 쪽입니다',
   mixed: '실질금리와 기대인플레가 함께 움직여 한쪽으로 읽기 어렵습니다',
@@ -252,7 +253,8 @@ export function biggestDay(history, { from, to, events = SCHEDULED_EVENTS } = {}
     if (day.date <= from || day.date > to) continue;
     // A missing close (collection gap, no backfill) leaves neighbours several sessions apart; that span is not a day.
     if (countOpenSessionsBetween(prev.date, day.date, 'US') !== 1) continue;
-    const pct = (Number(day.value) / Number(prev.value) - 1) * 100;
+    const pct = pctChange(Number(day.value), Number(prev.value));
+    if (pct == null) continue;
     if (!best || Math.abs(pct) > Math.abs(best.pct)) best = { date: day.date, prevDate: prev.date, pct };
   }
   if (!best || Math.abs(best.pct) < BIG_DAY_PCT) return null;
@@ -315,7 +317,7 @@ function confirmations({ moves, rates, credit, history, asOf, sessions, nowMs })
   if (moves.gold) {
     // One peak reader with 매크로 (six months of sessions): 90 history rows counted weekend rows and named a 9/3 peak.
     const peak = windowPeak(history, 'gold', MARKET_WINDOWS.half, { through: moves.gold.toDate });
-    const fromPeak = peak ? (moves.gold.to / peak.value - 1) * 100 : null;
+    const fromPeak = peak ? pctChange(moves.gold.to, peak.value) : null;
     const dollar = leg(history, 'dxy', sessions, asOf, nowMs);
     const p = moves.gold.pct;
     const realDown = rates && rates.real.bp < -5;
@@ -590,7 +592,7 @@ const yearMonth = (date) => `${yearOf(date)}년 ${Number(String(date).slice(5, 7
 function recordLargest(series, n, value) {
   if (!value || series.length <= n + 1) return false;
   const side = Math.sign(value);
-  for (let i = n; i < series.length - 1; i += 1) if ((series[i].value / series[i - n].value - 1) * 100 * side >= value * side) return false;
+  for (let i = n; i < series.length - 1; i += 1) if ((pctChange(series[i].value, series[i - n].value) ?? 0) * side >= value * side) return false;
   return true;
 }
 const sideWord = (value) => (value < 0 ? '하락' : '상승');
@@ -620,7 +622,7 @@ function openingRow(history, spec, through, longrun) {
   // across the line from one session to the next).
   const low = series.filter((point) => point.date >= high.date).reduce((min, point) => Math.min(min, point.value), high.value);
   const fall = deep ? { value: deep.depth, trough: deep.trough.depth, high: deep.high.date, basis: 'fromLongrunHigh' }
-    : { value: (last.value / high.value - 1) * 100, trough: (low / high.value - 1) * 100, high: high.date, basis: 'fromRecordHigh' };
+    : { value: pctChange(last.value, high.value), trough: pctChange(low, high.value), high: high.date, basis: 'fromRecordHigh' };
   const at = (n) => claim({ subject: spec.id, measure: `change${n}d`, asOf: last.date, figures: [{ value: moves[n], unit: 'pct', basis: `change${n}d`, label: spec.label }] });
   const stage = stageOf(fall.value);
   return {
@@ -1103,7 +1105,7 @@ export function openingFacts(opening) {
     fact('rebound', said('spread') ? `반등 저점 뒤 갈린 곳: ${said('spread')}` : ''),
     // Which theme groups led and trailed the equal-weight reference by window, with membership and the cause boundary.
     ...rotationFacts(opening.rotation, { narrative: opening.rotation?.narrative || null }).map((text) => fact('rotation', text)),
-    fact('rotation', said('rotation-rebound') ? `반등과 자금 쏠림: ${said('rotation-rebound')}` : ''),
+    fact('rotation', said('rotation-rebound') ? `반등과 강약 순위: ${said('rotation-rebound')}` : ''),
     fact('what', said('split') ? `최근 세션 S&P 500 업종별 기여: ${said('split')}` : ''),
     fact('what', said('after-hours') ? `최근 세션 ${opening.session.afterHours.label}(시간외 잠정값): ${said('after-hours')}` : ''),
     // The cross-market rows: the state word is rule-decided (the 시장 상태 axis, the dollar leg), the clause a fixed word.

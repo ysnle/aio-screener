@@ -6,15 +6,23 @@
 export function completedBars(bars, payload, nowMs = Date.now()) {
   if (!bars.length) return { bars, droppedLive: false };
   const tz = payload?.meta?.exchangeTimezoneName || 'America/New_York';
-  const today = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: tz });
-  const last = bars[bars.length - 1];
-  if (last.time !== today) return { bars, droppedLive: false };
-  const end = Number(payload?.meta?.currentTradingPeriod?.regular?.end) * 1000;
+  const dayOf = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: tz });
+  const today = dayOf(nowMs);
+  // A bar dated after the exchange's today is not a session that has happened.
+  const dated = bars[bars.length - 1].time > today ? bars.filter((bar) => !(bar.time > today)) : bars;
+  const future = dated !== bars ? { droppedFuture: true } : {};
+  if (!dated.length) return { bars: dated, droppedLive: false, ...future };
+  const last = dated[dated.length - 1];
+  if (last.time !== today) return { bars: dated, droppedLive: false, ...future };
+  // The payload's regular-session end counts only when it is today's: a cached meta still holding yesterday's end
+  // read as "closed" and kept the moving bar.
+  const endMs = Number(payload?.meta?.currentTradingPeriod?.regular?.end) * 1000;
+  const end = Number.isFinite(endMs) && endMs > 0 && dayOf(endMs) === today ? endMs : null;
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(nowMs)).map((p) => [p.type, p.value]));
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
   const closeMinutes = tz === 'Asia/Seoul' ? 15 * 60 + 30 : tz === 'America/New_York' ? 16 * 60 : null;
-  const closed = Number.isFinite(end) && end > 0 ? nowMs >= end + 20 * 60000 : closeMinutes != null && minutes >= closeMinutes + 20;
-  return closed ? { bars, droppedLive: false } : { bars: bars.slice(0, -1), droppedLive: true };
+  const closed = end != null ? nowMs >= end + 20 * 60000 : closeMinutes != null && minutes >= closeMinutes + 20;
+  return closed ? { bars: dated, droppedLive: false, ...future } : { bars: dated.slice(0, -1), droppedLive: true, ...future };
 }
 
 export function barsFromYahoo(payload) {
@@ -27,8 +35,11 @@ export function barsFromYahoo(payload) {
   const lastIndex = payload.timestamps.length - 1;
   const quote = Number(payload.meta?.regularMarketPrice), quoteAt = Number(payload.meta?.regularMarketTime);
   const quoteClose = quote > 0 && Number.isFinite(quoteAt) && day(quoteAt) === day(payload.timestamps[lastIndex]) ? quote : null;
-  return payload.timestamps.map((ts, i) => ({
-    time: day(ts),
-    open: payload.opens?.[i], high: payload.highs?.[i], low: payload.lows?.[i], close: payload.closes?.[i] ?? (i === lastIndex ? quoteClose : null), volume: payload.volumes?.[i]
-  })).filter((bar) => [bar.open, bar.high, bar.low, bar.close].every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0));
+  return payload.timestamps.map((ts, i) => {
+    const bar = { time: day(ts), open: payload.opens?.[i], high: payload.highs?.[i], low: payload.lows?.[i], close: payload.closes?.[i] ?? (i === lastIndex ? quoteClose : null), volume: payload.volumes?.[i] };
+    // The quote's price came later than the bar's high and low: the range widens to hold it, so a candle never closes
+    // outside its own wick.
+    if (bar.close === quoteClose && payload.closes?.[i] == null && bar.high > 0 && bar.low > 0) Object.assign(bar, { high: Math.max(bar.high, bar.close), low: Math.min(bar.low, bar.close) });
+    return bar;
+  }).filter((bar) => [bar.open, bar.high, bar.low, bar.close].every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0));
 }

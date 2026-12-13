@@ -51,18 +51,35 @@ export function fearGreedDistance(value) {
 }
 
 /**
- * The VIX ÷ 3-month VIX distance, told on its printed two-decimal value: under the calm edge it is the distance to 평탄,
- * between the edges the distance to the inversion edge, at the edge "역전 기준 1.00", over it the margin above.
+ * The digits the VIX ÷ 3-month VIX ratio prints with: two, or more when two would land it on the other side of an edge
+ * from its own value (0.996 printed "1.00" beside "1.00 이상 역전" while its state was 평탄).
+ */
+export function termRatioDigits(ratio) {
+  if (!Number.isFinite(ratio)) return 2;
+  const { invertedRatioAt: edge, calmRatioBelow: calm } = RULES.volatility;
+  for (let digits = 2; digits < 5; digits += 1) {
+    const shown = Number(ratio.toFixed(digits));
+    if ([edge, calm].every((line) => (ratio >= line) === (shown >= line))) return digits;
+  }
+  return 5;
+}
+export const termRatioText = (ratio) => (Number.isFinite(ratio) ? ratio.toFixed(termRatioDigits(ratio)) : '—');
+
+/**
+ * The VIX ÷ 3-month VIX distance: the side is read on the value itself, the gap printed with the ratio's own digits
+ * (termRatioDigits) — under the calm edge the distance to 평탄, between the edges the distance to the inversion edge, at
+ * the edge "역전 기준 1.00", over it the margin above.
  */
 export function termRatioDistance(ratio) {
   if (!Number.isFinite(ratio)) return '';
   const { invertedRatioAt: edge, calmRatioBelow: calm } = RULES.volatility;
-  const at = Number(ratio.toFixed(2));
+  const digits = termRatioDigits(ratio);
+  const at = Number(ratio.toFixed(digits));
   const edgeText = edge.toFixed(2);
-  if (at < calm) return `평탄 기준 ${calm.toFixed(2)}까지 +${(calm - at).toFixed(2)}`;
-  if (at < edge) return `역전 기준 ${edgeText}까지 +${(edge - at).toFixed(2)}`;
+  if (ratio < calm) return `평탄 기준 ${calm.toFixed(2)}까지 +${(calm - at).toFixed(digits)}`;
+  if (ratio < edge) return `역전 기준 ${edgeText}까지 +${(edge - at).toFixed(digits)}`;
   if (at === edge) return `역전 기준 ${edgeText}`;
-  return `역전 기준 ${edgeText} 대비 +${(at - edge).toFixed(2)}`;
+  return `역전 기준 ${edgeText} 대비 +${(at - edge).toFixed(digits)}`;
 }
 
 // The change between the n-th last and the last point (the same rule as the chart cards' change line, trend-chart.js).
@@ -167,7 +184,7 @@ export function buildSentimentModel({ history = [], credit = {}, rates = {}, mac
       change: fgChange ? `${fgChange} (확정 종가 기준)` : '',
       flip: `${extremeFearBelow} 미만 극단 공포, ${fearBelow} 미만 공포, ${greedAbove} 초과 탐욕, ${extremeGreedAbove} 초과 극단 탐욕`,
       note: 'VIX·정크본드 수요·시장 폭·모멘텀 등 7개 지표를 합친 지수 — 다른 지표와 겹치므로 단독 판단에 쓰지 않음' },
-    { id: 'term', title: '단기 불안 비율 (VIX ÷ 3개월 VIX)', value: shown.ratio == null ? '—' : shown.ratio.toFixed(2), basis: alignmentLabel(ratioAlign), basisStatus: ratioAlign.status,
+    { id: 'term', title: '단기 불안 비율 (VIX ÷ 3개월 VIX)', value: shown.ratio == null ? '—' : termRatioText(shown.ratio), basis: alignmentLabel(ratioAlign), basisStatus: ratioAlign.status,
       state: shown.ratio == null ? null : judged(ratio, termWord),
       series: ratioSeries, refLines: [invertedRatioAt], format: (value) => value.toFixed(2),
       distance: shown.ratio == null ? '' : termRatioDistance(shown.ratio),

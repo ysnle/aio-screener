@@ -18,7 +18,7 @@
 // the file); basisSession says what the content is about. A producer whose upstream keeps returning the last session
 // rewrites the file every cycle, so checkedAt alone graded a two-sessions-old screener 'current' while every screen built
 // on it said "today". freshnessState is now the worse of the liveness grade and the session-lag grade.
-import { stampDay } from '../../domain/shared/session-date.js';
+import { stampDay, isIsoDay } from '../../domain/shared/session-date.js';
 import { observationSessionState, sessionLagGrade } from '../../domain/market/session/market-calendar.js';
 import { FRESHNESS_POLICY } from '../../domain/shared/freshness-policy.js';
 
@@ -225,6 +225,11 @@ export function freshnessState(row, now = Date.now()) {
   const futureBasis = row?.basisSession && typeof row.basisSession === 'object'
     && Object.entries(row.basisSession).some(([market, day]) => observationSessionState({ market, sessionDate: day, now })?.reason === 'future-session');
   if (futureBasis) return 'unknown';
+  // A row that declares a basis but names no session for one of its markets ({ US: null }) does not say what its
+  // content is about: that market was skipped and the row read 'current'.
+  const blankBasis = row?.basisSession && typeof row.basisSession === 'object'
+    && (Object.keys(row.basisSession).length === 0 || Object.values(row.basisSession).some((day) => typeof day !== 'string' || !isIsoDay(day)));
+  if (blankBasis) return 'unknown';
   const content = sessionLagState(row, now)?.state || 'current';
   return RANK[content] > RANK[liveness] ? content : liveness;
 }

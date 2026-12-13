@@ -88,7 +88,7 @@ export function attachChartDrawings({ doc, root, sym, instance, analysis, levels
   };
   const R = DRAWING_RULES;
   const trendButton = toggle('추세선', 'trend', `좌우 ${R.swingSpan}개 봉으로 확인된 스윙 저점 두 개(오르는 쪽)·고점 두 개(내리는 쪽)를 잇고, 그 뒤 종가가 일평균 변동폭의 ${R.breakAdr}배 넘게 뚫지 않은 선 중 접점이 가장 많은 것. 접점 ${R.confirmTouches}회 이상은 실선, 2회는 점선(잠정)`, drawTrend);
-  const vwapButton = toggle('앵커 VWAP', 'avwap', '52주 고점, 6개월 저점, 최근 3개월의 가장 큰 갭(2% 이상)에서 시작한 거래량 가중 평균가 — 그날 이후 산 사람들의 평균 단가', drawVwap);
+  const vwapButton = toggle('앵커 VWAP', 'avwap', '52주 고점, 6개월 저점, 최근 3개월의 가장 큰 갭(2% 이상) 각각의 그날 이후 거래량 가중 평균 가격', drawVwap);
   const drawButton = el(doc, 'button', '내 선 긋기');
   drawButton.type = 'button';
   drawButton.title = '켜고 차트를 누르면 그 가격에 가로선을 긋습니다(최대 8개, 이 기기에만 저장). 아래 내 계획 점검이 이 선을 레벨 지도와 비교합니다';
@@ -97,7 +97,34 @@ export function attachChartDrawings({ doc, root, sym, instance, analysis, levels
   const clearButton = el(doc, 'button', '내 선 지우기');
   clearButton.type = 'button';
   clearButton.addEventListener('click', () => { mine = []; saveMyLines(sym, mine); drawMine(); syncRead(); root.__aioMyLinesChanged?.(sym); });
-  row.append(el(doc, 'span', '작도', 'stock-chart-layer-label'), trendButton, vwapButton, drawButton, clearButton);
+  const addLine = (value) => {
+    mine = [...mine, value].slice(-MAX_LINES);
+    saveMyLines(sym, mine);
+    drawMine();
+    syncRead();
+    root.__aioMyLinesChanged?.(sym);
+  };
+  // A line at a typed price, for a level known to the cent that a click on the plot cannot hit.
+  const priceForm = el(doc, 'form', null, 'stock-chart-line-form');
+  Object.assign(priceForm.style, { display: 'inline-flex', gap: '4px', alignItems: 'center' });
+  const priceInput = el(doc, 'input');
+  priceInput.type = 'text';
+  priceInput.inputMode = 'decimal';
+  priceInput.placeholder = '가격';
+  priceInput.setAttribute('aria-label', '내 선 가격');
+  priceInput.autocomplete = 'off';
+  Object.assign(priceInput.style, { fontSize: '16px', width: '6em', padding: '4px 8px', border: '0.5px solid var(--color-border)', borderRadius: '6px', background: 'var(--color-background-card)', color: 'var(--color-text-primary)' });
+  const priceAdd = el(doc, 'button', '선 추가');
+  priceAdd.type = 'submit';
+  priceForm.append(priceInput, priceAdd);
+  priceForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = parseLinePrice(priceInput.value);
+    if (value == null) return;
+    priceInput.value = '';
+    addLine(value);
+  });
+  row.append(el(doc, 'span', '작도', 'stock-chart-layer-label'), trendButton, vwapButton, drawButton, priceForm, clearButton);
   const read = el(doc, 'p', null, 'stock-chart-draw-read');
   read.setAttribute('aria-live', 'polite');
   const syncRead = () => {
@@ -116,17 +143,22 @@ export function attachChartDrawings({ doc, root, sym, instance, analysis, levels
     if (!drawing || !param?.point) return;
     const value = candles.coordinateToPrice?.(param.point.y);
     if (!(value > 0)) return;
-    const rounded = Number(value.toFixed(value >= 1000 ? 0 : 2));
-    mine = [...mine, rounded].slice(-MAX_LINES);
-    saveMyLines(sym, mine);
-    drawMine();
-    syncRead();
-    root.__aioMyLinesChanged?.(sym);
+    addLine(roundLinePrice(value));
   });
   drawTrend(); drawVwap(); drawMine(); syncRead();
   // The AI panel and the plan check read the same lines the chart draws.
   root.__aioChartDrawings = { symbol: sym, asOf: analysis.asOf, trend, anchors: anchors.map((anchor) => ({ ...anchor, value: anchoredVwap(bars, anchor.index)?.[last] ?? null })), mine: () => readMyLines(sym) };
   return { trend, anchors };
+}
+
+/** A clicked price as a line: whole units at 1,000 and above, cents below. */
+export const roundLinePrice = (value) => Number(value.toFixed(value >= 1000 ? 0 : 2));
+/** A typed line price ("1,234.5", "98.10"): a positive number rounded like a clicked one, else null. */
+export function parseLinePrice(text) {
+  const cleaned = String(text ?? '').replace(/[,\s₩$원]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return value > 0 && Number.isFinite(value) ? roundLinePrice(value) : null;
 }
 
 /** The user's lines read against the level map: nearest mapped level and distance, for the plan check. */

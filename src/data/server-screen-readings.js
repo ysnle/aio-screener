@@ -5,10 +5,21 @@
 import { countNumbers, SENTENCE_NUMBER_LIMIT } from '../domain/content/number-tokens.js';
 import { isIsoDay } from '../domain/shared/session-date.js';
 import { readingLimitsOf } from '../domain/ai/reading-limits.js';
-import { stripPublisherAttribution } from '../domain/content/publisher-attribution.js';
+import { stripReadingPublishers } from '../domain/content/publisher-attribution.js';
 
 export const SCREEN_READING_SCHEMA = 'screen-readings.v1';
 const MIN_CHARS = 60;
+
+// "date 기준" is a packet field name copied into prose ("(12/12 보도, 12/12 date 기준)"): a date keeps "기준", a bare one
+// goes with its bracket or its comma.
+export function stripFieldPhrases(text) {
+  return String(text ?? '')
+    .replace(/(\d{1,2}\/\d{1,2})\s*date\s?기준/g, '$1 기준')
+    .replace(/\s?[(（]\s*date\s?기준\s*[)）]/g, '')
+    .replace(/[,，]?\s*(?<![A-Za-z])date\s?기준/g, '')
+    .replace(/[(（]\s*[)）]/g, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.,。，)])/g, '$1');
+}
 
 /** { text, blocks, basis, generatedAt } for `screen`, or null. A reading is blocks split by a blank line, within the screen's limits (reading-limits.js). */
 export function serverScreenReading(root, screen) {
@@ -16,8 +27,9 @@ export function serverScreenReading(root, screen) {
   if (!block || block.schemaVersion !== SCREEN_READING_SCHEMA || !block.readings || typeof block.readings !== 'object') return null;
   const reading = block.readings[screen];
   if (!reading || reading.status !== 'verified' || typeof reading.text !== 'string') return null;
-  // A reading published before the producer took publishers out of its attributions gets the same repair here.
-  const original = stripPublisherAttribution(reading.text.trim()).text.trim();
+  // A reading published before the producer took publishers out of its attributions gets the same repair here, a wire
+  // name sharing a bracket with a date included, and loses a raw field phrase the producer now blocks.
+  const original = stripFieldPhrases(stripReadingPublishers(reading.text.trim()).text).trim();
   const blocks = original.split(/\n\s*\n/).map((block) => block.trim().split(/(?<=[.?!。])\s+/)
     .filter(sentence => countNumbers(sentence) <= SENTENCE_NUMBER_LIMIT).join(' ')).filter(Boolean);
   // Apply the publication limit to older snapshots too, before checking the minimum length.

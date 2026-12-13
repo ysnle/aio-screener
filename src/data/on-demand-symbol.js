@@ -67,7 +67,8 @@ export function buildOnDemandArtifactRow(symbol, chartResult, { secFacts = null,
   const record = normalizeSecCompanyFacts(id, secFacts, price, secSubmissions);
   if (!record) return { raw, sec: null, secStatus: 'no-annual-facts', history };
   const reconciled = reconcileSecRecord(record);
-  const fields = secFundamentalRowFields(reconciled, { price, dollarVolume30d: raw.dollarVolume30d, factorSessionDate: raw.factorSessionDate, nowMs });
+  // The chart's split events scale a share count filed before a split, as the published rows' do.
+  const fields = secFundamentalRowFields(reconciled, { price, dollarVolume30d: raw.dollarVolume30d, factorSessionDate: raw.factorSessionDate, nowMs, splits: fetched.splits || [] });
   return { raw: fields ? { ...raw, ...fields } : raw, sec: reconciled, secStatus: fields ? 'ready' : 'no-current-fields', history };
 }
 

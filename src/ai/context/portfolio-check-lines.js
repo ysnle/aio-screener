@@ -50,7 +50,7 @@ export function portfolioCheckLines({ checks = null, surface = null, spread = nu
     const tracked = (surface?.rows || []).some((row) => SP500_TRACKERS.includes(String(row?.symbol || '').toUpperCase()));
     if (spread.lookThrough) lines.push(`- ETF 속 겹침: ${lookThroughSentence(spread.lookThrough)}`);
     else if (tracked && !sp500Loaded) lines.push('- ETF 속 겹침: S&P 500 구성 비중 자료가 아직 없어 계산하지 않았다.');
-    else if (!tracked) lines.push('- ETF 속 겹침: 펼칠 S&P 500 추적 ETF(SPY·VOO·IVV·SPLG)를 보유하지 않았다.');
+    else if (!tracked) lines.push('- ETF 속 겹침: 펼칠 S&P 500 추적 ETF(SPY·VOO·IVV·SPYM)를 보유하지 않았다.');
   }
   if (read?.available) {
     if (read.headline) lines.push(`- 시장과 연결(화면 머리말): ${read.headline}`);

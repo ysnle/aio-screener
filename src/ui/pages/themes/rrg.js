@@ -2,7 +2,7 @@
 import { chartPalette } from '../../components/color-theme.js';
 import { selectThemesItems } from '../../../state/selectors/themes.js';
 import { selectProducedRotation } from '../../../domain/themes/produced-rotation.js';
-import { rrgAxisDomain, rrgQuadrantOf, RRG_BORDER_LABEL, RRG_BORDER_WORD, RRG_DEFINITION, RRG_QUADRANT_READS, RRG_QUADRANT_WORDS } from '../../../domain/themes/rrg.js';
+import { rrgAxisDomain, rrgQuadrantOf, RRG_BORDER_LABEL, RRG_BORDER_WORD, RRG_MOMENTUM_LAG, RRG_QUADRANT_READS, RRG_QUADRANT_WORDS, RRG_RATIO_SESSIONS } from '../../../domain/themes/rrg.js';
 import { sessionChipText } from '../../components/session-lag.js';
 import { rrgRecentReading, RRG_NEUTRAL_BAND } from '../../../domain/themes/recent-check.js';
 import { finiteNumber as finite } from '../../../domain/shared/number.js';
@@ -10,6 +10,13 @@ import { setAsOf } from '../../components/section-frame.js';
 import { stampDay } from '../../../domain/shared/session-date.js';
 import { usCloseSession, viewItems } from '../../../data/selectors/theme-flow.js';
 import { EVIDENCE_TAB } from './shared.js';
+
+// What the two axes are, in plain Korean (rrg.v3, src/domain/themes/rrg.js); this scatter is the only reader.
+const RRG_DEFINITION = Object.freeze({
+  ratio: `가로축 상대강도(시장 대비)는 지금의 상대가격(섹터 ÷ SPY)이 최근 ${RRG_RATIO_SESSIONS}거래일 평균의 몇 %인지입니다(100 = 자기 평균 수준)`,
+  momentum: `세로축 상대강도 변화 속도는 그 값이 ${RRG_MOMENTUM_LAG}거래일 전 같은 방식으로 잰 값보다 높은지입니다(100 초과 = 나아지는 중, 100 = 같은 속도 유지)`,
+  benchmarkBias: '기준인 SPY는 시가총액 가중이라, 소수 초대형주가 지수를 끄는 국면에서는 여러 섹터가 동시에 100 아래(후행·약화)로 보일 수 있습니다 — 각 섹터가 스스로 약해졌다는 뜻은 아닙니다.'
+});
 
 // plain-Korean quadrant notes (no 모멘텀 jargon). 100 is the sector's own 100-session average relative price.
 // The notes name both windows and no longer say "계속 강해지는 중 / 나아지는 중" — the vertical axis

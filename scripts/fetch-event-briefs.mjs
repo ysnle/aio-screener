@@ -42,6 +42,7 @@ import {
 import { readNumber, usdScaleWords } from '../src/domain/shared/number.js';
 import { isIsoDay } from '../src/domain/shared/session-date.js';
 import { fomcStatementUrl } from '../src/domain/briefing/schedule.js';
+import { etWallClockToMs } from '../src/domain/briefing/et-clock.js';
 import { scaleUnproven } from '../src/domain/briefing/brief-figures.js';
 import { captionScaledValue, quoteTable } from '../src/domain/briefing/quote-scale.js';
 
@@ -416,6 +417,30 @@ function previousDecision(decisions, date) {
 }
 
 // ---- the run -------------------------------------------------------------------------------------------------------
+// EDGAR's acceptance time is when the 8-K was filed, not when the results were announced: a pre-market release can be
+// filed after the open (the first trading day would move a session later) and an after-close release can be filed the
+// next morning before the open. When the earnings calendar names the release's side of the session (bmo / amc) and the
+// acceptance falls on the other side of that boundary, the announcement is placed at the calendar's filter clock for
+// that side (08:00 / 16:05 ET, et-clock.js) with publishedBasis 'calendar-session'; otherwise the acceptance time is used
+// and marked 'sec-acceptance', and the brief carries secAcceptedAt either way.
+const etDay = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+const etHour = (ms) => { const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((part) => [part.type, part.value])); return Number(parts.hour) + Number(parts.minute) / 60; };
+export function announcementOf(filing, estimate = null) {
+  const accepted = Date.parse(filing?.acceptedAt || '');
+  if (!Number.isFinite(accepted)) return { publishedAt: `${filing?.filingDate}T00:00:00Z`, publishedDateOnly: true, publishedBasis: 'sec-filing-date' };
+  const base = { publishedAt: new Date(accepted).toISOString(), publishedBasis: 'sec-acceptance', secAcceptedAt: new Date(accepted).toISOString() };
+  const hour = String(estimate?.hour || '').toLowerCase();
+  const day = String(estimate?.date || '');
+  if (!isIsoDay(day)) return base;
+  const acceptedDay = etDay(accepted);
+  const acceptedHour = etHour(accepted);
+  if (hour === 'bmo' && acceptedDay === day && acceptedHour >= 9.5) return { ...base, publishedAt: new Date(etWallClockToMs(day, [8, 0])).toISOString(), publishedBasis: 'calendar-session' };
+  if (hour === 'amc' && acceptedDay > day && acceptedHour < 9.5 && Date.parse(`${acceptedDay}T12:00:00Z`) - Date.parse(`${day}T12:00:00Z`) <= 4 * DAY) {
+    return { ...base, publishedAt: new Date(etWallClockToMs(day, [16, 5])).toISOString(), publishedBasis: 'calendar-session' };
+  }
+  return base;
+}
+
 export async function buildEventBriefs({ previous = null, sources, nowMs = Date.now(), fomcDecisions = [], earningsRows = [], earningsSource = null, earningsSourceUrl = null, extended = [] } = {}) {
   const briefs = new Map((previous?.schemaVersion === EVENT_BRIEFS_SCHEMA && Array.isArray(previous.briefs) ? previous.briefs : []).map((brief) => [brief.id, brief]));
   const skipped = new Set(Array.isArray(previous?.skippedFilings) ? previous.skippedFilings : []);
@@ -582,9 +607,10 @@ export async function buildEventBriefs({ previous = null, sources, nowMs = Date.
             const estimate = earningsRows.find((row) => row?.symbol === mover.sym && Math.abs(Date.parse(row.date) - Date.parse(filing.filingDate)) <= 3 * DAY) || null;
             const result = await runAi(earningsReleaseBody(mover, { kind: `SEC ${filing.form} ${exhibit.type}`, text: exhibit.text }), `earnings-${mover.sym}`);
             const sourceText = capSourceText(exhibit.text);
-            const base = { id, kind: 'earnings', symbol: mover.sym, nameKo: mover.nameKo, tier: mover.tier, ...(mover.extended ? { scope: 'release', layer: mover.layer } : {}), eventDate: filing.filingDate, publishedAt: filing.acceptedAt || `${filing.filingDate}T00:00:00Z`,
-              // v59.45 (P21-TIME-01): without EDGAR's acceptance time only the filed date is known (not "00:00 UTC").
-              ...(filing.acceptedAt ? {} : { publishedDateOnly: true }),
+            const base = { id, kind: 'earnings', symbol: mover.sym, nameKo: mover.nameKo, tier: mover.tier, ...(mover.extended ? { scope: 'release', layer: mover.layer } : {}), eventDate: filing.filingDate,
+              // Without EDGAR's acceptance time only the filed date is known (not "00:00 UTC"); with it, the announcement
+              // time is read against the calendar's session side (announcementOf).
+              ...announcementOf(filing, estimate),
               source: { kind: 'T1_OFFICIAL', title: `SEC ${filing.form} ${exhibit.type}`, url: exhibit.url, accession: filing.accession, fetchedAt: nowIso, sha256: exhibitSha },
               ai: [...(brief?.ai || []), ...(result.usage ? [aiLedger(`earnings-${mover.sym}`, result.usage)] : [])] };
             if (!result.json && !prior) { briefs.set(id, { ...base, status: 'pending', aiReason: result.reason }); continue; }

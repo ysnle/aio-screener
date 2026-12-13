@@ -316,7 +316,9 @@ export function installCompatibilityGlobals(root = globalThis) {
       try { window.renderPortfolio?.(); } catch (_) {}
     }, () => { delete el.dataset.cashEntry; });
   };
-  registerActions({ _aioSaveCashBalance: window._aioSaveCashBalance }, window); // also on window: the vault e2e awaits the save
+  // An old single cash value with no declared currency is placed in the unit the reader names (lazy, like the save).
+  const placeLegacyCash = (currency) => import('../ui/panels/portfolio-cash-entry.js').then(({ placeLegacyCash: place }) => place(window, currency, window.localStorage)).catch(() => null);
+  registerActions({ _aioSaveCashBalance: window._aioSaveCashBalance, _aioPlaceLegacyCash: placeLegacyCash }, window); // also on window: the vault e2e awaits the save
   // The official US listing (public-data/us-listings.json) is fetched only when a symbol is unknown to the
   // registries above — never at boot. Exact symbol only; listed:null means it could not be checked (never accept).
   window._aioCheckUsListing = (symbol) => isListedUsSymbol(symbol);

@@ -17,6 +17,9 @@ const head = (line) => String(line || '').split(/\s+[-—–]\s+|:\s/)[0];
 // otherwise the bracketed members are. A bracketed clause that names a guarantor or backer ('Google 보증',
 // 'AMD 신용 보증') is someone else's relationship and links nobody. An unclosed bracket runs to the end of the line.
 const BACKER = /보증/;
+// A customer line that names a possibility ('ExxonMobil - 잠재 고객으로 거론') is not a supply contract: it becomes a
+// prospect edge, which no money-flow reader counts.
+export const PROSPECT_WORDS = /잠재|검토\s*중|거론|가능성|협상\s*중|추진\s*중|타진|\bpotential\b|\bprospective\b|\bin talks\b|\bconsidering\b|\bexploring\b/i;
 export function counterpartiesNamedIn(text, self = null) {
   const outside = [], inside = [];
   let depth = 0, buffer = '';
@@ -79,11 +82,12 @@ export function buildCompanyGraph(stories) {
   const add = (kind, a, b, by, field, text, what = null) => {
     if (a === b || !known(a) || !known(b)) return;
     // A supply edge runs from the payer to the payee; a partner or rival pair is one edge whichever story names it.
-    const [x, y] = kind === 'supply' ? [a, b] : [a, b].sort();
+    const [x, y] = kind === 'supply' || kind === 'prospect' ? [a, b] : [a, b].sort();
     const key = `${kind}|${x}|${y}`;
     const edge = edges.get(key) || { kind, from: x, to: y, said: [] };
     const paysFor = clip(String(what || '').replace(/\s*[(（][^)）]*[)）]?/g, ' '), 40);
-    if (!edge.said.some((s) => s.by === by && s.field === field)) edge.said.push({ by, field, text: clip(text), ...(paysFor ? { what: paysFor } : {}) });
+    // One sentence once: a second sentence of the same story and field is a second statement, not a duplicate.
+    if (!edge.said.some((s) => s.by === by && s.field === field && s.text === clip(text))) edge.said.push({ by, field, text: clip(text), ...(paysFor ? { what: paysFor } : {}) });
     edges.set(key, edge);
   };
   for (const story of list) {
@@ -94,8 +98,9 @@ export function buildCompanyGraph(stories) {
     // A customer line names its customer before the dash; a company named after it is a product ('… NVIDIA GPU로 운영').
     for (const line of story.make?.partners || []) for (const id of others(head(line))) add('partner', self, id, self, 'make', line);
     for (const line of story.aiChain?.dependsOn || []) for (const id of others(head(line))) add('partner', self, id, self, 'dependsOn', line);
-    for (const line of story.sell?.customers || []) for (const id of others(head(line))) add('supply', id, self, self, 'customers', line);
-    for (const line of story.aiChain?.sellsTo || []) for (const id of others(head(line))) add('supply', id, self, self, 'sellsTo', line);
+    const buyerKind = (line) => (PROSPECT_WORDS.test(String(line || '')) ? 'prospect' : 'supply');
+    for (const line of story.sell?.customers || []) for (const id of others(head(line))) add(buyerKind(line), id, self, self, 'customers', line);
+    for (const line of story.aiChain?.sellsTo || []) for (const id of others(head(line))) add(buyerKind(line), id, self, self, 'sellsTo', line);
     for (const arena of story.competition?.arenas || []) for (const line of arena?.rivals || []) for (const id of others(line)) add('rival', self, id, self, 'rivals', `${arena.arena}: ${line}`);
     for (const hop of story.moneyFlow?.steps || []) {
       const payers = counterpartiesNamedIn(hop?.from), payees = counterpartiesNamedIn(hop?.to);
@@ -107,7 +112,9 @@ export function buildCompanyGraph(stories) {
   }
   // A partnership already stated as money in either direction adds nothing.
   for (const [key, edge] of edges) if (edge.kind === 'partner' && (edges.has(`supply|${edge.from}|${edge.to}`) || edges.has(`supply|${edge.to}|${edge.from}`))) edges.delete(key);
-  const order = { supply: 0, partner: 1, rival: 2 };
+  // A prospect already stated as supply between the same two is that supply.
+  for (const [key, edge] of edges) if (edge.kind === 'prospect' && edges.has(`supply|${edge.from}|${edge.to}`)) edges.delete(key);
+  const order = { supply: 0, partner: 1, rival: 2, prospect: 3 };
   return { schemaVersion: COMPANY_GRAPH_SCHEMA, nodes, edges: [...edges.values()].sort((a, b) => order[a.kind] - order[b.kind] || a.from.localeCompare(b.from) || a.to.localeCompare(b.to)) };
 }
 
@@ -122,6 +129,20 @@ export function periodYearFactor(period) {
 }
 
 /**
+ * A yearly size in USD billions for ordering, or null when the figure is in a currency without a stated conversion here
+ * (TWD, EUR, CNY, JPY …): those are never compared with dollar figures as raw numbers. KRW keeps its long-standing
+ * fixed rate for ordering only (never shown).
+ */
+export function companyAmountScale(amount) {
+  const v = readNumber(amount?.value);
+  if (v == null) return null;
+  const u = String(amount.unit || '');
+  const currency = (u.match(/[A-Z]{3}/) || ['USD'])[0];
+  const usd = currency === 'KRW' ? v / 1400 * (/tn/.test(u) ? 1000 : 1) : currency === 'USD' ? v * (/tn/.test(u) ? 1000 : /mn/.test(u) ? 1 / 1000 : 1) : null;
+  return usd == null ? null : periodYearFactor(amount.period) * usd;
+}
+
+/**
  * One company's neighbourhood: who pays it (buyers), whom it pays (suppliers), whom it works with (partners, money
  * either way) and who it competes with. A link stated in both
  * companies' stories is marked `both`. Buyers and suppliers are ordered by how many stories state the link, then by size.
@@ -132,7 +153,7 @@ export function companyNeighbourhood(graph, symbol) {
   if (!nodes[id]) return null;
   // The order compares a yearly size, so one quarter's capex does not rank below a smaller buyer's nine-month or
   // fiscal-year total. The amount shown keeps its own period.
-  const scale = (amount) => { if (!amount) return 0; const v = Number(amount.value); const u = String(amount.unit || ''); return periodYearFactor(amount.period) * (/KRW/.test(u) ? v / 1400 * (/tn/.test(u) ? 1000 : 1) : /tn/.test(u) ? v * 1000 : /mn/.test(u) ? v / 1000 : v); };
+  const scale = (amount) => companyAmountScale(amount);
   const row = (other, edge) => ({ symbol: other, ...nodes[other], said: edge.said, both: edge.said.some((s) => s.by === other) && edge.said.some((s) => s.by === id) });
   const buyers = [], suppliers = [], rivals = [], partners = [];
   for (const edge of graph.edges || []) {
@@ -141,7 +162,9 @@ export function companyNeighbourhood(graph, symbol) {
     else if (edge.kind === 'partner' && (edge.from === id || edge.to === id)) partners.push(row(edge.from === id ? edge.to : edge.from, edge));
     else if (edge.kind === 'rival' && (edge.from === id || edge.to === id)) rivals.push(row(edge.from === id ? edge.to : edge.from, edge));
   }
-  const rank = (key) => (a, b) => (b.both - a.both) || (b.said.length - a.said.length) || (scale(b[key]) - scale(a[key])) || a.symbol.localeCompare(b.symbol);
+  // Sizes compare only on one basis: a TWD or EUR figure is not ranked against a USD one as if both were dollars.
+  const bySize = (x, y) => { const p = scale(x), q = scale(y); return p != null && q != null ? q - p : (q != null) - (p != null); };
+  const rank = (key) => (a, b) => (b.both - a.both) || (b.said.length - a.said.length) || bySize(a[key], b[key]) || a.symbol.localeCompare(b.symbol);
   // A partner this company's own story names comes before one only the other story names (a customer that calls the
   // company an AI partner does not lead its supplier list).
   const own = (r) => (r.said.some((s) => s.by === id) ? 1 : 0);

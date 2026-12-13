@@ -6,6 +6,7 @@
 // A window whose fallers sum to zero has no ratio.
 import { RULES } from '../../rules/thresholds.js';
 import { buildCloseSeries, closeBasis } from '../session/close-series.js';
+import { countOpenSessionsBetween } from '../session/market-calendar.js';
 
 export const MOVER_RULES = Object.freeze({ windows: Object.freeze([5, 10]), extremeDayMultiple: 10, extremeRatioBelow: 0.5, refLines: Object.freeze([0.5, 1, 2]) });
 export const MOVER_WORDS = Object.freeze({ extreme: '극단 약세', thrust: '추력' });
@@ -16,11 +17,18 @@ export function moverCounts(history = [], through = closeBasis(history)) {
   return buildCloseSeries(history, 'breadthUp4', { through }).filter((point) => down.has(point.date)).map((point) => ({ date: point.date, up: point.value, down: down.get(point.date) }));
 }
 
-/** The n-session ratio ending at each session (null where the fallers sum to zero). */
+/**
+ * The n-session ratio ending at each session (null where the fallers sum to zero). A window whose n rows do not span n
+ * consecutive exchange sessions (a session's count is missing) is not an n-session window, so it has no ratio.
+ */
 export function moverRatioSeries(counts, n) {
   const out = [];
   for (let i = n - 1; i < counts.length; i += 1) {
     const span = counts.slice(i + 1 - n, i + 1);
+    if (n > 1 && countOpenSessionsBetween(span[0].date, span[n - 1].date, 'US') !== n - 1) {
+      out.push({ date: counts[i].date, up: null, down: null, value: null, gap: true });
+      continue;
+    }
     const up = span.reduce((sum, row) => sum + row.up, 0), down = span.reduce((sum, row) => sum + row.down, 0);
     out.push({ date: counts[i].date, up, down, value: down > 0 ? up / down : null });
   }

@@ -19,6 +19,8 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   const reading = serverScreenReading(root, screen);
   let basis = shownBasis;
   if (basis === undefined && reading) { try { basis = marketInterpretation(root).regime?.asOf || null; } catch (_) { basis = null; } }
+  // The chat hands over a screen's reading only on the close the screen shows (daily-readings.js reads this record).
+  if (root && basis) { try { root._aioScreenReadingBasis = { ...(root._aioScreenReadingBasis || {}), [screen]: basis }; } catch (_) { /* a frozen root keeps the default test */ } }
   if (!reading || !basis || reading.basis !== basis) {
     const lines = (Array.isArray(rule) ? rule : []).filter(Boolean).map((text) => aiReadingParagraph(doc, text, 'screen-reading__text screen-reading__text--rule'));
     host.replaceChildren(...lines);

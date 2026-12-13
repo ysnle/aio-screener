@@ -34,7 +34,17 @@ const billions = (macroHistory, id) => {
 };
 const atOrBefore = (rows, date) => { let found = null; for (const row of rows) { if (row.date <= date) found = row; else break; } return found; };
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);
-const trailing = (rows, test) => { let n = 0; for (let i = rows.length - 1; i >= 0 && test(rows[i]); i -= 1) n += 1; return n; };
+// A run of observations "held" is a run of consecutive business-day prints: a gap longer than a long weekend ends it (two
+// prints 30 days apart read as two days in a row).
+const RUN_GAP_DAYS = 4;
+const trailing = (rows, test) => {
+  let n = 0;
+  for (let i = rows.length - 1; i >= 0 && test(rows[i]); i -= 1) {
+    if (n > 0 && daysBetween(rows[i].date, rows[i + 1].date) > RUN_GAP_DAYS) break;
+    n += 1;
+  }
+  return n;
+};
 
 /** SOFR − IORB (bp) for every date both were published; never an IORB inferred from the target range. */
 export function sofrIorbSpreads(macroHistory) {
@@ -58,7 +68,10 @@ export function tgaSource(macroHistory) {
   const tgaBn = end.value - start.value;
   const rrpBn = legOf(billions(macroHistory, 'reverseRepo'));
   const reservesBn = legOf(billions(macroHistory, 'reserves'));
-  const kind = tgaBn >= NET_LIQUIDITY_FLAT_BN && rrpBn != null && reservesBn != null ? (-reservesBn >= -rrpBn ? 'absorb' : 'swap') : null;
+  // The build is paid from a tank that fell: 흡수 when reserves fell more, 자리바꿈 when the reverse repo did. A tank that
+  // rose paid nothing (TGA, RRP and reserves all up read as 자리바꿈).
+  const paidReserves = reservesBn != null && reservesBn < 0 ? -reservesBn : 0, paidRrp = rrpBn != null && rrpBn < 0 ? -rrpBn : 0;
+  const kind = tgaBn >= NET_LIQUIDITY_FLAT_BN && rrpBn != null && reservesBn != null && (paidReserves > 0 || paidRrp > 0) ? (paidReserves >= paidRrp ? 'absorb' : 'swap') : null;
   // TGA↑ = RRP↓ + reserves↓ + the rest (the Fed's own assets and other liabilities).
   const otherBn = rrpBn != null && reservesBn != null ? tgaBn + rrpBn + reservesBn : null;
   return { from: start.date, to: end.date, tgaBn, rrpBn, reservesBn, otherBn, kind, label: kind ? TGA_SOURCE_WORDS[kind] : null };
@@ -85,9 +98,11 @@ export function plumbingRead(macroHistory) {
   const [before, last] = tga.slice(-2);
   const tgaWeek = before && last && daysBetween(before.date, last.date) <= R.legLagDays ? { from: before.date, date: last.date, level: last.value, changeBn: last.value - before.value } : null;
   const weekRrp = tgaWeek ? rrpRows.filter((row) => row.date > tgaWeek.from && row.date <= tgaWeek.date) : [];
-  // The surge week is weighed by the buffer under it that week: every reverse-repo print at the floor is 완충 없이 급증 (the
-  // risk week), any print above it is a surge the reverse repo cushioned.
-  const surge = !!tgaWeek && tgaWeek.changeBn > R.tgaWeekSurgeBn && weekRrp.length > 0 ? (weekRrp.every(depleted) ? 'bare' : 'cushioned') : null;
+  // The surge week is weighed by the buffer under it that week: reverse-repo prints at the floor held (two or more, all at
+  // it) is 완충 없이 급증 (the risk week), any print above it is a surge the reverse repo cushioned; one floor print alone
+  // does not show the buffer held empty.
+  const surgeWeek = !!tgaWeek && tgaWeek.changeBn > R.tgaWeekSurgeBn;
+  const surge = !surgeWeek || !weekRrp.length ? null : !weekRrp.every(depleted) ? 'cushioned' : weekRrp.length >= R.heldObservations ? 'bare' : null;
   return { state, label: PLUMBING_WORDS[state], spread: spreads.at(-1) || null, recent: spreads.slice(-10), heldAbove, heldStress, sofr,
     rrp: rrpRows.at(-1) || null, buffer, bufferLabel: buffer ? BUFFER_WORDS[buffer] : null, heldLow,
     tga: tga.at(-1) || null, tgaWeek, surge, surgeLabel: surge ? TGA_SURGE_WORDS[surge] : null, riskWeek: surge === 'bare',

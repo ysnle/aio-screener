@@ -6,6 +6,17 @@ export const ROTATION_DETAIL_SCHEMA = 'rotation-detail.v1';
 export const ROTATION_DETAIL_FILE = 'rotation-detail.json';
 export const ROTATION_DETAIL_FIELDS = Object.freeze(['trail', 'relativeStrength']);
 
+/**
+ * The summary row's identity for the join: its session, its computation stamp and its coordinates. Two refreshes of the
+ * same session (a rerun after a late close) share the session but not this, so a series from the other run never joins.
+ */
+export function rotationRowDigest(row) {
+  const text = [row?.sessionDate ?? '', row?.computedAt ?? '', row?.rsRatio ?? '', row?.rsMomentum ?? ''].join('|');
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
+  return hash.toString(16).padStart(8, '0');
+}
+
 /** { summary, detail }: the artifact without the series (data.json) and the series keyed by symbol and session. */
 export function splitRotationHistory(history) {
   if (!history || typeof history !== 'object' || !history.items || typeof history.items !== 'object') return { summary: history ?? null, detail: null };
@@ -18,7 +29,7 @@ export function splitRotationHistory(history) {
       if (field in kept) { series[field] = kept[field]; delete kept[field]; }
     }
     summaryItems[symbol] = kept;
-    detailItems[symbol] = { sessionDate: row?.sessionDate ?? null, ...series }; // every symbol, so a row without series is not 'missing'
+    detailItems[symbol] = { sessionDate: row?.sessionDate ?? null, digest: rotationRowDigest(row), ...series }; // every symbol, so a row without series is not 'missing'
   }
   return {
     summary: { ...history, detailFile: ROTATION_DETAIL_FILE, items: summaryItems },
@@ -35,7 +46,9 @@ export function mergeRotationDetail(summary, detail) {
   let missing = 0;
   for (const [symbol, row] of Object.entries(summary.items)) {
     const series = detail.items[symbol];
-    if (!series || series.sessionDate !== (row?.sessionDate ?? null)) { items[symbol] = row; missing += 1; continue; }
+    // A detail written before digests existed joins on the session alone; one with a digest must match the row's.
+    const sameRun = series?.digest == null || series.digest === rotationRowDigest(row);
+    if (!series || series.sessionDate !== (row?.sessionDate ?? null) || !sameRun) { items[symbol] = row; missing += 1; continue; }
     const merged = { ...row };
     for (const field of ROTATION_DETAIL_FIELDS) if (field in series) merged[field] = series[field];
     items[symbol] = merged;

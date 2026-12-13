@@ -2,8 +2,8 @@
 // The definition stamps of the weekly long-history artifacts (scenario-outcomes.json, stress-outcomes.json): producers
 // stamp what they write with these, and readers use a record only when its stamp is the one here.
 export const OUTCOME_STAMPS = Object.freeze({
-  themeStage: 'theme-stage-outcomes:a214c7326227e13e',
-  branches: 'branch-analogs:cd24241fef1f3ba5',
-  corrections: 'correction-base-rates:3fd7a46422ab2e18',
+  themeStage: 'theme-stage-outcomes:bf8cd3f10b4c47eb',
+  branches: 'branch-analogs:1f2dae9d75ea5e37',
+  corrections: 'correction-base-rates:70357ad98f789c1d',
   stress: 'stress-outcomes:f7331dde0fe8272a'
 });

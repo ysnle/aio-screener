@@ -10,7 +10,7 @@
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { closeChange } from '../market/session/market-windows.js';
 import { classifyRRG, RRG_QUADRANT_WORDS } from './rrg.js';
-import { signedText, finiteNumber as finite, median } from '../shared/number.js';
+import { signedText, finiteNumber as finite, median, pctChange } from '../shared/number.js';
 
 export const RECENT_SESSIONS = 5;
 export const NOISE_MULTIPLE = 2;
@@ -112,7 +112,7 @@ export function medianAbsChange(series, lag = RECENT_SESSIONS) {
 export function rsRecentCheck(series, { sessions = RECENT_SESSIONS } = {}) {
   const values = seriesValues(series);
   if (values.length <= sessions) return null;
-  const change = (values[values.length - 1] / values[values.length - 1 - sessions] - 1) * 100;
+  const change = pctChange(values[values.length - 1], values[values.length - 1 - sessions]); // exact at the noise line
   const noise = medianAbsChange(values, sessions);
   const threshold = noise == null ? null : NOISE_MULTIPLE * noise;
   return Object.freeze({ change, noise, threshold, sessions, fell: threshold != null && change <= -threshold, rose: threshold != null && change >= threshold });

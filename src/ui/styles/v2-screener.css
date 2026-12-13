@@ -23,12 +23,17 @@
 #page-screener .scr-validation-badge { padding: 0; border: 0; background: transparent; font: inherit; font-size: 12px; cursor: pointer; white-space: normal; text-align: left; }
 @media (hover: hover) { #page-screener .scr-banner-link:hover { text-decoration-thickness: 2px; } }
 
-/* Owner 2026-11-20: the conditions block in the body — 조건 화면, the applied conditions as chips, 조건 추가 (the editor opens
-   in place), the pass count; then the bar that narrows the table (찾기 · 시장 · 섹터 · 보기) and the 보기 panel under it. */
-#page-screener .scr-conditions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 14px 16px; border-radius: var(--radius-container); background: var(--sx-ink-a03); }
+/* The face, top to bottom: the result line (pass count as the head, held count beside it, the market switch at its end),
+   one chip line of the applied conditions ending in 조건 편집 (the editor opens in place under it), the bar that narrows
+   the table (찾기 · 섹터 · 보기), then the table. No card around it: the rows start as high as the controls allow. */
+#page-screener .scr-conditions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 8px; }
+#page-screener .scr-face-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; }
+#page-screener .scr-face-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1 1 auto; min-width: 0; }
+#page-screener .scr-market-switch { flex: 0 0 auto; font-weight: 600; }
 #page-screener .scr-screen-select { max-width: 100%; font-weight: 600; }
 #page-screener .scr-conditions .scr-condition-editor { align-self: stretch; margin: 0; box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.08); }
-#page-screener .scr-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+#page-screener .scr-filterbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 8px; min-width: 0; }
+#page-screener .scr-filterbar .scr-chip-select { flex: 0 1 auto; min-width: 0; }
 #page-screener .scr-search-field { flex: 0 1 240px; min-width: 0; height: var(--size-element-md); min-height: var(--size-element-md); padding: 0 12px; border-radius: var(--radius-element); font-size: 12px; }
 #page-screener .scr-chip-select {
   appearance: none; -webkit-appearance: none; height: var(--size-element-md); min-height: var(--size-element-md); max-width: 200px; padding: 0 30px 0 12px;
@@ -51,14 +56,14 @@
    conditions block and on its own line at every width; the rows it could not judge are the small line under it. */
 #page-screener .scr-result-count { margin: 0; font-variant-numeric: tabular-nums; }
 #page-screener #screener-result-count { font: inherit; }
-#page-screener #scr-result-held { margin: -6px 0 0; font-size: 12px; }
+#page-screener #scr-result-held { margin: 0; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #page-screener #scr-result-held[hidden] { display: none; }
-/* v61.02 (first-paint shift): both lines are static (index.html) so the count does not move above the chips at mount; the
-   held line keeps one line while empty and hides when nothing is held (table.js renderResultCount). */
+/* v61.02 (first-paint shift): both parts are static (index.html) so the line does not grow at mount; the held label keeps
+   its line height while empty and hides when nothing is held (table.js renderResultCount). */
 #page-screener #scr-result-held:empty { min-height: calc(20px * var(--held, 1)); }
 #page-screener .scr-conditions > .scr-chip-row { min-height: 36px; } /* the height its chips give it */
-/* 지난 세션 비교 (session-compare.js): one line under the held line; a pressed count reads as pressed by weight and underline. */
-#page-screener .scr-session-diff { margin: -6px 0 0; min-width: 0; }
+/* 지난 세션 비교 (session-compare.js): the first line under the table; a pressed count reads as pressed by weight and underline. */
+#page-screener .scr-session-diff { margin: 10px 4px 0; min-width: 0; }
 #page-screener .scr-session-diff[hidden] { display: none; }
 #page-screener .scr-session-line { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 #page-screener .scr-session-count, #page-screener .scr-session-clear { min-height: var(--size-element-md); color: var(--color-text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -69,9 +74,14 @@
 /* While the table shows its loading bars the split holds a first screen of rows, so the folds under it start below the fold. */
 #page-screener .scr-split:has(#screener-results-body [data-state="loading"]) { min-height: calc(720px * var(--held, 1)); }
 
-#page-screener .scr-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
-#page-screener #scr-active-filter-chips, #page-screener #scr-active-filter-chips > .scr-custom-list { display: contents; }
-#page-screener .scr-add-condition { height: var(--size-element-sm); border-radius: var(--radius-full); }
+/* One line at every width: the chips scroll sideways inside their own strip and 조건 편집 stays at its end, in reach. */
+#page-screener .scr-chip-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+#page-screener #scr-active-filter-chips { display: flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+#page-screener #scr-active-filter-chips::-webkit-scrollbar { display: none; }
+#page-screener #scr-active-filter-chips:empty { display: none; }
+#page-screener #scr-active-filter-chips > .scr-custom-list { display: contents; }
+#page-screener #scr-active-filter-chips > :is(.scr-filter-chip, .scr-custom-list > .scr-custom-chip) { flex: 0 0 auto; }
+#page-screener .scr-add-condition { flex: 0 0 auto; height: var(--size-element-sm); border-radius: var(--radius-full); white-space: nowrap; }
 #page-screener .scr-filter-chip {
   display: inline-flex; align-items: center; gap: 6px; height: var(--size-element-sm); padding: 0 10px 0 12px; border: 0; border-radius: var(--radius-full);
   background: var(--sx-ink-a06); color: var(--color-text-primary); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer;
@@ -182,8 +192,10 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
 #page-screener .scr-population-holder > [hidden] { display: none; }
 #page-screener .scr-population-holder .scr-ranking-method { padding: 0; }
 
-/* ═══ 5. Inspector (≥1024px) and bottom sheet (≤1023px) ═══ */
+/* ═══ 5. Docked evidence column (≥1200px) and bottom sheet (≤1199px) ═══ */
 #page-screener .scr-why-drawer { margin: 0; border: 0; background: var(--color-background-card); color: var(--color-text-primary); }
+/* The column's idle line before a row is chosen: wide screens only, while the drawer is put away. */
+#page-screener .scr-why-idle { display: none; }
 #page-screener .scr-why-drawer.sx-inspector { position: sticky; top: 16px; width: auto; max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px; }
 #page-screener .scr-why-drawer[hidden] { display: none; }
 #page-screener .scr-why-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -403,10 +415,16 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
    viewport change). The table keeps room for 종목 · 백분위 · 가격 · 1개월 (column-fit.js) and the inspector takes up to
    400px of the rest; when even that leaves the inspector too narrow, it moves under the table. */
 #page-screener #scr-tab-ranking { container: scr-ranking / inline-size; }
-@media (min-width: 1024px) {
-  #page-screener .scr-split:has(> .scr-why-drawer:not([hidden])) { grid-template-columns: minmax(380px, 1fr) minmax(0, 400px); }
+@media (min-width: 1200px) {
+  /* The evidence column stays beside the list whether or not a row is chosen, so choosing one never reflows the table. */
+  #page-screener .scr-split { grid-template-columns: minmax(380px, 1fr) minmax(0, 400px); }
+  #page-screener .scr-split:has(> .scr-why-drawer[hidden]) > .scr-why-idle {
+    display: flex; align-items: center; justify-content: center; position: sticky; top: 16px; min-height: 240px; margin: 0; padding: 24px;
+    border-radius: var(--radius-container); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.08); color: var(--color-text-secondary); font-size: 14px; text-align: center;
+  }
   @container scr-ranking (max-width: 679.98px) {
-    #page-screener .scr-split:has(> .scr-why-drawer:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    #page-screener .scr-split { grid-template-columns: minmax(0, 1fr); }
+    #page-screener .scr-split:has(> .scr-why-drawer[hidden]) > .scr-why-idle { display: none; }
   }
 }
 @media (max-width: 1279px) {
@@ -415,8 +433,10 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
 @media (max-width: 743px) {
   #page-portfolio #pf-hero-stats > div:last-child:nth-child(3n + 2) { grid-column: auto; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   #page-screener .scr-why-drawer.sx-sheet { max-height: 86vh; overflow-y: auto; }
+}
+@media (max-width: 1023px) {
   #page-portfolio #pf-reading, #page-portfolio #pf-reading:has(> .pf-reading-card:nth-of-type(4)) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1023px) {
@@ -429,24 +449,21 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
   #page-screener .scr-custom-chip { height: auto; min-height: 44px; } #page-screener .scr-custom-chip input { height: 32px; min-height: 32px; } #page-screener .scr-custom-chip button { width: 36px; height: 36px; }
   #page-screener .scr-chip-select, #page-screener .scr-bar-button, #page-screener .scr-custom-recipe, #page-screener .scr-search-field,
   #page-screener .scr-panel-field select, #page-screener .scr-panel-field > input, #page-screener .scr-panel-range input { height: 44px; }
-  #page-screener .scr-filter-chip { height: 36px; }
+  #page-screener .scr-filter-chip { height: 44px; }
 }
-@media (min-width: 744px) and (max-width: 1023px) {
+@media (min-width: 744px) and (max-width: 1199px) {
   #page-screener .scr-why-drawer.sx-sheet { left: 50%; right: auto; width: min(640px, 100vw); transform: translate(-50%, 100%); }
   #page-screener .scr-why-drawer.sx-sheet.is-open { transform: translate(-50%, 0); }
 }
 @media (max-width: 743px) {
-  #page-screener .page-head { flex-wrap: wrap; }
-  #page-screener .scr-head-end { width: 100%; justify-content: flex-start; }
-  #page-screener .scr-view-seg { width: 100%; }
-  #page-screener .scr-view-seg > button { flex: 1 1 0; min-width: 0; }
-  /* C-20: the same block as on a desktop — the pass count on its own line first, 조건 화면, then the chips in the desktop's
-     order (조건 추가 last), wrapping instead of scrolling sideways so 조건 추가 stays in reach. */
-  #page-screener .scr-conditions { padding: 12px; gap: 8px; }
-  #page-screener .scr-chip-row :is(.scr-filter-chip, .scr-custom-chip, .scr-add-condition) { flex: 0 0 auto; }
-  /* 표에서 찾기 takes the first line of the bar, 시장 · 섹터 · 보기 the second. */
-  #page-screener .scr-search-field { flex: 1 1 100%; width: 100%; }
-  #page-screener .scr-filterbar .scr-chip-select { flex: 1 1 0; max-width: none; }
+  /* The title and the two views share one line, so the result line comes right under them. */
+  #page-screener .page-head { flex-wrap: nowrap; align-items: flex-end; margin-bottom: 12px !important; }
+  #page-screener .page-head > div:first-child { min-width: 0; }
+  #page-screener .scr-head-end { flex: 0 0 auto; }
+  #page-screener .scr-view-seg > button { min-width: 0; padding: 0 14px; }
+  /* One line for 찾기 · 섹터 · 보기: the search takes what the other two leave. */
+  #page-screener .scr-search-field { flex: 1 1 auto; width: auto; }
+  #page-screener .scr-filterbar .scr-chip-select { flex: 0 1 auto; max-width: 128px; }
   #page-screener .scr-panel { padding: 14px; }
   #page-screener .scr-panel-grid { grid-template-columns: minmax(0, 1fr); }
   #page-screener .scr-panel-foot { justify-content: space-between; }

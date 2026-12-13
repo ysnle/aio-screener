@@ -4,7 +4,7 @@
 // an oversold bounce under a falling 10-day line, the volume cells every card shares, and the Nasdaq crash-day event
 // table. Words are fixed state words; no sentence is assembled here. Pure.
 import { RULES } from '../rules/thresholds.js';
-import { finiteNumber as finite, quantileSorted as quantile } from '../shared/number.js';
+import { finiteNumber as finite, quantileSorted as quantile, pctChange } from '../shared/number.js';
 import { sessionCloses } from '../market/indices/index-levels.js';
 import { distributionDaySeries } from '../market/breadth/breadth-signals.js';
 
@@ -166,8 +166,8 @@ export function bounceRead(bars) {
   const n = list.length - 1;
   if (n < maSessions + slopeSessions) return null;
   const close = list[n].close, prev = list[n - 1].close;
-  const gainPct = prev > 0 ? (close / prev - 1) * 100 : null;
-  if (!(gainPct >= RULES.rallyAttempt.gainPct - 1e-9)) return null;
+  const gainPct = prev > 0 ? pctChange(close, prev) : null;
+  if (!(gainPct >= RULES.rallyAttempt.gainPct)) return null;
   const average = (end) => list.slice(end - maSessions + 1, end + 1).reduce((sum, bar) => sum + bar.close, 0) / maSessions;
   const ma10 = average(n), ma10Then = average(n - slopeSessions);
   const volume = finite(list[n].volume), prevVolume = finite(list[n - 1].volume);
@@ -214,7 +214,7 @@ export function crashDayEvents(closes, rules = R.crash) {
     if (i < rules.highSessions || !(value(i - 1) > 0)) return false;
     let high = -Infinity;
     for (let k = i - rules.highSessions + 1; k <= i; k += 1) high = Math.max(high, value(k));
-    return (value(i) / value(i - 1) - 1) * 100 <= -rules.dropPct && (value(i) / high - 1) * 100 <= -rules.fromHighPct;
+    return pctChange(value(i), value(i - 1)) <= -rules.dropPct && pctChange(value(i), high) <= -rules.fromHighPct;
   };
   const cases = [];
   for (let i = rules.highSessions, nextFree = 0; i < list.length; i += 1) {

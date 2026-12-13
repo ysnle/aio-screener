@@ -109,7 +109,7 @@ const tw = (yoy) => ({ state: 'ok', month: '2026-10', totalYoy: yoy });
 const capex = (yoy, ratio, was = 64) => ({ complete: true, members: ['A', 'B', 'C', 'D', 'E'], capexYoyPct: yoy, capexToOcfPct: ratio, yearAgo: { capexToOcfPct: was }, endRange: ['2026-08-31', '2026-09-30'] });
 const fell = aiDemandRead({ flow: flow(4), tw: tw(62.3), capex: capex(93.5, 95.5), session: '2026-11-24' });
 assert.equal(fell.side, 'priceOnly', 'v60.57 demand-read: orders up, prices down');
-assert.equal(fell.said.text, '주문 쪽은 대만 공급망 10월 매출 1년 전보다 +62.3%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 묶음 모두 한 달 새 내렸습니다. 주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다.', 'v60.57 demand-read: the sentence');
+assert.equal(fell.said.text, '대만 공급망 10월 매출 1년 전보다 +62.3%, 빅테크 5개사 설비투자 1년 전보다 +93.5%이고, 주가는 묶음 모두 한 달 새 내렸습니다. 대만 매출·설비투자가 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다. 다만 설비투자가 영업현금흐름의 95.5%까지 올라와(1년 전 64%), 이 속도를 이어갈 돈이 남는지가 다음 쟁점입니다.', 'v60.57 demand-read: the sentence');
 assert.ok(fell.said.claims.length >= 4 && fell.said.claims.every((item) => item.figures.length), 'v60.57 demand-read: every figure is a claim');
 const partly = aiDemandRead({ flow: flow(3), tw: tw(10), capex: capex(20, CAPEX_STRETCH_PCT - 1) });
 assert.match(partly.said.text, /주가는 4개 묶음 중 3개가 한 달 새 내렸습니다/, 'v60.57 demand-read: a partial fall keeps the count');
@@ -121,7 +121,7 @@ const twOnly = aiDemandRead({ flow: flow(4), tw: tw(62.3), capex: { ...capex(93.
 assert.doesNotMatch(twOnly.said.text, /빅테크|다만/, 'v60.57 demand-read: an incomplete group total is left out');
 assert.equal(aiDemandRead({ flow: flow(4), tw: { state: 'loading' }, capex: null }), null, 'v60.57 demand-read: no order figure, no line');
 assert.equal(aiDemandRead({ flow: { groups: [] }, tw: tw(1), capex: capex(1, 1) }), null, 'v60.57 demand-read: no price side, no line');
-assert.match(aiDemandFactLine(fell), /^AI 공급망 주문 대 주가\(.*원인 단정 아님\): 주문 쪽은/, 'v60.57 demand-read: the AI fact line');
+assert.match(aiDemandFactLine(fell), /^AI 공급망 매출·설비투자 대 주가\(.*원인 단정 아님\): 대만 공급망/, 'v60.57 demand-read: the AI fact line');
 assert.equal(aiDemandFactLine(null), '', 'v60.57 demand-read: no read, no fact line');
 // The group total is read on the ledger's liveness, not on the content clock a quiet quarter leaves weeks old.
 const now = Date.parse('2026-11-25T12:00:00Z');

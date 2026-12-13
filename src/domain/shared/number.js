@@ -74,6 +74,26 @@ export function thresholdText(value, thresholds = [0], { digits = 1, maxDigits =
   return sign ? signedText(value, shown, unit) : `${(Number(value.toFixed(shown)) === 0 ? 0 : value).toFixed(shown)}${unit}`;
 }
 
+/**
+ * The percent change from `then` to `now`, snapped to 1e-9 %: `(now / then - 1) * 100` carries binary rounding, so
+ * 100→115 gave 14.999999999999991 and 100→93 gave -6.999999999999995, and a `>= 15` / `<= -7` rule missed the
+ * exact boundary. Prices carry far fewer than nine significant decimals of percent, so the snap only removes that
+ * noise and a threshold test on the result is exact at the boundary. Null unless both are finite and then > 0.
+ */
+export function pctChange(now, then) {
+  if (typeof now !== 'number' || typeof then !== 'number' || !Number.isFinite(now) || !Number.isFinite(then) || !(then > 0)) return null;
+  const pct = ((now - then) * 100) / then;
+  const snapped = Math.round(pct * 1e9) / 1e9;
+  return snapped === 0 ? 0 : snapped;
+}
+
+/** `now - then` snapped the same way (4.10 - 3.85 is 0.24999999999999956, so a 25bp rule missed it). Null on a non-number. */
+export function levelChange(now, then) {
+  if (typeof now !== 'number' || typeof then !== 'number' || !Number.isFinite(now) || !Number.isFinite(then)) return null;
+  const snapped = Math.round((now - then) * 1e9) / 1e9;
+  return snapped === 0 ? 0 : snapped;
+}
+
 export function directionOf(value, digits = 1) {
   const number = readNumber(value);
   if (number == null || Number(Math.abs(number).toFixed(digits)) === 0) return null;

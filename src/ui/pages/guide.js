@@ -1,7 +1,7 @@
 import { createResourceBag } from '../../platform/lifecycle.js';
 import { organizeGuideChapters } from '../components/guide-chapters.js';
 import { RULES } from '../../domain/rules/thresholds.js';
-import { MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';
+import { BRENT_WTI_SPREAD_HOLD_USD, MACRO_SIGNAL_RULES } from '../../domain/macro/macro-signals.js';
 import { AXIS_LABELS } from '../../domain/shared/market-vocabulary.js';
 import { CAPABILITY_MANIFEST_VERSION, auditCapabilityClaims } from '../../domain/content/capability-manifest.js';
 import { registerActions } from '../actions/registry.js';
@@ -22,6 +22,9 @@ export function findGuideMatches(documentRef, keyword, limit = 10) {
   const guidePage = documentRef?.getElementById?.('page-guide');
   const normalized = String(keyword || '').trim().toLowerCase();
   if (!guidePage || normalized.length < 2) return [];
+  // The rule table is filled from the rule constants, not written in the page; fill it now so a search from another
+  // screen ('5일', '45%') reaches its rows before the guide was ever opened.
+  renderRulesTable(documentRef);
   const matches = [];
   const seen = new Set();
   const walker = documentRef.createTreeWalker(guidePage, 4);
@@ -74,32 +77,64 @@ export function guideRuleRows(R = RULES) {
   return guideRuleRowsRaw(R).map(([area, metric, favorable, burden, basis]) => [area, metric, favorable, burden === '—' ? burden : anyOf(burden), basis]);
 }
 
+// Every number below is read from the rule owners' constants (RULES, MACRO_SIGNAL_RULES, BRENT_WTI_SPREAD_HOLD_USD); the
+// conditions are the predicates as market-read.js, credit-read.js, macro-read.js, macro-signals.js and
+// sentiment/metrics.js write them today. scripts/unit-cases/z8-search-guide-filings.mjs runs those rule functions at the
+// boundaries each cell states, so a changed rule fails that test until the cell is changed with it.
+// "이상/이하" are inclusive (≤, ≥), "넘게/미만" strict, as in the code. Inside a 부담 cell the top-level commas read 또는.
+const signedPct = (value) => `${value < 0 ? '−' : '+'}${Math.abs(value)}%`;
 function guideRuleRowsRaw(R, levelBufferPp = MACRO_SIGNAL_RULES.inflationLevelBufferPp) {
+  const T = R.trend, L = R.leadership, V = R.volatility, B = R.breadth, K = R.rates, C = R.credit, O = R.oil, D = R.dollar, M = R.commodities, F = R.fx, G = R.growth, I = R.inflation, P = R.policy;
+  const leaderBreak = `SOXX 5거래일 −${L.proxyDrop5dPct}% 이하 또는 ${T.maShort}일선보다 ${L.proxyBufferPct}% 넘게 아래 + 신저가 우위·분배일 등 확인 신호 ${L.minConfirmations}개`;
   return [
-    ['시장 상태', `${AXIS_LABELS.trend} (S&P 500)`,`오르는 ${R.trend.maShort}일선보다 ${R.trend.bufferPct}% 이상 위, ${R.trend.maShort}일선 > ${R.trend.maLong}일선 (한 번 양호면 ${R.trend.maShort}일선 아래로 마감하기 전까지 유지, 그 밖의 ±${R.trend.bufferPct}% 안은 중립)`, `${R.trend.maLong}일선보다 ${R.trend.bufferPct}% 넘게 아래, 하락하는 ${R.trend.maShort}일선보다 ${R.trend.bufferPct}% 넘게 아래, 주도 영역 이탈(SOXX가 5거래일 -${R.leadership.proxyDrop5dPct}% 이상 또는 ${R.trend.maShort}일선보다 ${R.leadership.proxyBufferPct}% 넘게 아래 + 신저가 우위·분배일 등 확인 신호)`, '이동평균 추세'], // 10/23 read 부담 by the leadership rule the table left out
-    ['시장 상태', `${AXIS_LABELS.breadth} (${R.trend.maShort}·${R.trend.maLong}일선 위 종목 비율)`, `둘 다 ${R.breadth.broadAtLeast}% 이상`, `하나라도 ${R.breadth.weakBelow}% 미만`, '참여 폭'],
-    ['시장 상태', `${AXIS_LABELS.volatility} (VIX, VIX÷3개월 VIX)`,`VIX ${R.volatility.calmBelow - R.volatility.calmBufferPt} 미만(또는 ${R.volatility.calmBelow} 미만이면서 5일 상승 없음), 비율 ${R.volatility.calmRatioBelow} 미만`, `VIX ${R.volatility.stressAt} 이상, 비율 ${R.volatility.invertedRatioAt} 이상, VIX ${R.volatility.spikeFloor} 이상에서 5일 +${R.volatility.spike5dPct}% (VIX ${R.volatility.spikeFloor} 아래로 내려올 때까지 유지)`, '기간 구조 역전'],
-    [`시장 상태, ${AXIS_LABELS.rates}`, '10년물 20일·5일 변화', `-${R.rates.move20dBp}bp 이하`, `+${R.rates.move20dBp}bp 이상, 1년 범위 ${R.rates.rangeHighAt * 100}% 위에서 상승, 5거래일 상승이 자체 기록 상위 ${100 - R.rates.shock5dPct}%(+${R.rates.shock5dExitBp}bp 아래로 줄 때까지 유지)`, '할인율'],
-    [`시장 상태, ${AXIS_LABELS.credit}`, '하이일드 스프레드 (ICE BofA)', `${R.credit.tightBelowBp}bp 미만, 5일 축소`, `${R.credit.stressAtBp}bp 이상, 5일 +${R.credit.widen5dBp}bp, 20일 확대 폭이 자체 기록 상위 ${100 - R.credit.stress20dPct}%(20일 +${R.credit.widen20dBp}bp 밑으로 줄고 5일 확대가 +${R.credit.widenWatch5dBp}bp 밑일 때까지 유지)`, '신용 스트레스'],
-    [`시장 상태, ${AXIS_LABELS.commodities}`, 'WTI, 달러 지수 (20일)',`WTI ${R.oil.fall20dPct}% 이하, 달러 하락`, `WTI +${R.oil.rise20dPct}%, 1년 범위 ${R.oil.rangeHighAt * 100}%, 달러 +${R.dollar.rise20dPct + R.dollar.bufferPct}%(1년 범위 ${R.dollar.rangeHighAt * 100}% 위면 +${R.dollar.rise20dPct}%)`, '물가·금융 여건'],
-    ['한국 참고', '원/달러, 엔/달러 (20일)', `원/달러 -${R.fx.krwMove20dPct}% 이하`, `원/달러 +${R.fx.krwMove20dPct}%, 엔 ${R.fx.yenRally20dPct}% 이상 강세`, '2024년 8월 엔 캐리 청산'],
-    [`매크로, ${AXIS_LABELS.growth}`,'Sahm 지표, 일자리 3개월 평균', `Sahm ${R.growth.sahmWatchAt}%p 미만, ${R.growth.payrollSolidK / 10}만 명 이상`, `Sahm ${R.growth.sahmRecessionAt}%p 이상, 3개월 평균 감소`, 'Sahm (2019)'],
-    // v58.75 (persona review): the row said "3% 이상 부담"; the axis (macro-read inflationAxis) needs 3% + the level buffer, or a
-    // re-acceleration that core PCE and core CPI agree on from 2.5% — derived from the same constants.
-    [`매크로, ${AXIS_LABELS.inflation}`,'근원 PCE (전년 대비), 근원 PCE·CPI 3개월 속도', `${R.inflation.nearTargetPct}% 이하, 3개월 속도가 1년치 이하, 근원 PCE·CPI 어느 쪽도 재가속 아님`, `${(R.inflation.missPct + levelBufferPp).toFixed(1)}% 이상(${R.inflation.missPct}% 선 + ${levelBufferPp}%p), ${R.inflation.nearTargetPct}% 이상에서 근원 PCE·CPI가 함께 재가속(3개월 속도가 1년치보다 ${R.inflation.reaccelPp}%p 이상 빠름, 한쪽만이면 엇갈림)`, `FOMC 목표 ${R.inflation.targetPct}%`],
-    [`매크로, ${AXIS_LABELS.policy}`,'2년물 − 기준금리, 실질 기준금리', `-${R.policy.pricedMovePp}%p 이하`, `+${R.policy.pricedMovePp}%p 이상, 실질 ${R.policy.restrictiveRealPct}% 이상`, 'FOMC 장기 금리 전망'],
-    ['투자 심리', 'CNN 공포·탐욕 (참고 지표)', '판정에 넣지 않음', '판정에 넣지 않음', `참고 구간: 극단 공포 <${R.fearGreed.extremeFearBelow}, 공포 <${R.fearGreed.fearBelow}, 탐욕 >${R.fearGreed.greedAbove}, 극단 탐욕 >${R.fearGreed.extremeGreedAbove}`]
+    ['시장 상태', `${AXIS_LABELS.trend} (S&P 500)`,
+      `오르는 ${T.maShort}일선보다 ${T.bufferPct}% 이상 위, ${T.maShort}일선 > ${T.maLong}일선 (양호 뒤에는 ${T.maShort}일선 아래로 마감하기 전까지 유지; 러셀 2000이 ${T.maLong}일선보다 ${T.bufferPct}% 넘게 아래이면서 SOXX 5거래일 −${L.proxyDrop5dPct}% 이하면 중립)`,
+      `${T.maLong}일선보다 ${T.bufferPct}% 이상 아래, 하락하는 ${T.maShort}일선보다 ${T.bufferPct}% 이상 아래, 주도 영역 이탈이 확인된 동안 ${T.maShort}일선 아래 (${leaderBreak})`, '이동평균 추세'],
+    ['시장 상태', `${AXIS_LABELS.breadth} (${T.maShort}·${T.maLong}일선 위 종목 비율)`, `둘 다 ${B.broadAtLeast}% 이상`,
+      `하나라도 ${B.weakBelow}% 미만 (${B.weakBelow}% 밑으로 간 뒤에는 둘 중 낮은 쪽이 ${B.holdExitAt}% 이상이 될 때까지 유지)`, '참여 폭'],
+    ['시장 상태', `${AXIS_LABELS.volatility} (VIX, VIX÷3개월 VIX)`,
+      `VIX ${V.calmBelow - V.calmBufferPt} 미만(또는 ${V.calmBelow} 미만이면서 5일 상승 없음), 비율 ${V.calmRatioBelow} 미만, 5일 상승 +${V.rise5dWatchPct}% 미만`,
+      `VIX ${V.stressAt} 이상, 비율 ${V.invertedRatioAt} 이상, VIX ${V.spikeFloor} 이상에서 5일 +${V.spike5dPct}% 이상 (셋 다 풀리고 VIX ${V.spikeFloor} 미만이 될 때까지 유지)`, '기간 구조 역전'],
+    [`시장 상태, ${AXIS_LABELS.rates}`, '10년물 20일·5일 변화',
+      `20일 −${K.move20dBp}bp 이하 (같은 20일 S&P 500 ${signedPct(K.growthScareSpx20dPct)} 이하면 중립)`,
+      `20일 +${K.move20dBp}bp 이상, 1년 범위 ${K.rangeHighAt * 100}% 이상에서 5일 상승 (1년 범위 ${K.rangeExitAt * 100}% 미만이나 20일 +${K.exit20dBp}bp 미만이 될 때까지 유지), 5거래일 상승이 자체 기록 상위 ${100 - K.shock5dPct}% (+${K.shock5dExitBp}bp 미만으로 줄 때까지 유지)`, '할인율'],
+    [`시장 상태, ${AXIS_LABELS.credit}`, '하이일드 스프레드 (ICE BofA)',
+      `${C.tightBelowBp}bp 미만, 5일 +${C.calm5dBp}bp 이하, 20일 확대 +${C.widen20dBp}bp 미만, ${C.dispersionSessions}거래일 CCC 확대가 하이일드보다 ${C.cccGap60dBp}bp 미만 더 큼`,
+      `${C.stressAtBp}bp 이상, 5일 +${C.widen5dBp}bp 이상, 20일 확대 폭이 자체 기록 상위 ${100 - C.stress20dPct}% (20일 +${C.widen20dBp}bp 미만으로 줄고 5일 확대가 +${C.widenWatch5dBp}bp 미만일 때까지 유지)`, '신용 스트레스'],
+    [`시장 상태, ${AXIS_LABELS.commodities}`, 'WTI, 달러 지수 (20일)',
+      `WTI 20일 ${signedPct(O.fall20dPct)} 이하, 달러 20일 보합·하락, 브렌트·WTI 엇갈림 없음`,
+      `WTI 20일 +${O.rise20dPct}% 이상, WTI 1년 범위 ${O.rangeHighAt * 100}% 이상, 달러 20일 +${D.rise20dPct + D.bufferPct}% 이상(1년 범위 ${D.rangeHighAt * 100}% 이상이면 +${D.rise20dPct}%) (브렌트·WTI 방향이 다르거나 브렌트만 크게 오르거나 같은 날 차이가 ${BRENT_WTI_SPREAD_HOLD_USD}달러를 넘으면 WTI 조건은 보지 않음; WTI 20일 +${M.oilExit20dPct}% 미만, 1년 범위 ${M.oilRangeExitAt * 100}% 미만, 달러 20일 +${M.dollarExit20dPct}% 미만이 모두 될 때까지 유지)`, '물가·금융 여건'],
+    ['한국 참고', '원/달러, 엔/달러 (20일)',
+      `원/달러 20일 −${F.krwMove20dPct}% 이하, 20일 평균도 ${F.krwMove20dPct * F.meanShareOfBar}% 이상 같은 방향 (직전 거래일 원/달러 +${F.krwFlatPct}% 이상이거나 코스피 20일 −${F.kospiContradict20dPct}% 이하·드문 하락이면 중립)`,
+      `원/달러 20일 +${F.krwMove20dPct}% 이상(20일 평균도 ${F.krwMove20dPct * F.meanShareOfBar}% 이상 같은 방향), 엔/달러 20일 −${F.yenRally20dPct}% 이하(엔 강세)`, '2024년 8월 엔 캐리 청산'],
+    [`매크로, ${AXIS_LABELS.growth}`, 'Sahm 지표, 일자리 3개월 평균, 해고',
+      `Sahm ${G.sahmWatchAt}%p 미만, 일자리 3개월 평균 ${G.payrollSolidK / 10}만 명 이상`,
+      `Sahm ${G.sahmRecessionAt}%p 이상, 일자리 3개월 평균 감소, JOLTS 해고 1년 전보다 증가, 실업수당 청구 4주 평균이 1년 저점보다 ${G.claimsRiseAbovePct}% 이상 높음`, 'Sahm (2019)'],
+    // The axis (macro-read inflationAxis) needs 3% + the level buffer, or a re-acceleration that core PCE and core CPI agree
+    // on from 2.5%; a direction holds until the pace gap is back within holdPp (macro-signals measureDirection).
+    [`매크로, ${AXIS_LABELS.inflation}`, '근원 PCE (전년 대비), 근원 PCE·CPI 3개월 속도',
+      `${I.nearTargetPct}% 이하, 3개월 속도가 1년치 이하, 근원 PCE·CPI 어느 쪽도 재가속 아님`,
+      `${(I.missPct + levelBufferPp).toFixed(1)}% 이상(${I.missPct}% 선 + ${levelBufferPp}%p), ${I.nearTargetPct}% 이상에서 근원 PCE·CPI가 함께 재가속(3개월 속도가 1년치보다 ${I.reaccelPp}%p 이상 빠름, 한쪽만이면 엇갈림, 하나만 발표되면 그 하나로; 차이가 ${I.holdPp}%p 미만으로 줄 때까지 재가속 유지, 최근 ${I.latchMonths}개월)`, `FOMC 목표 ${I.targetPct}%`],
+    [`매크로, ${AXIS_LABELS.policy}`, '2년물 − 기준금리, 실질 기준금리',
+      `−${P.pricedMovePp}%p 이하 (물가·성장이 부담이 아닐 때)`, `+${P.pricedMovePp}%p 이상, 실질 ${P.restrictiveRealPct}% 이상`, 'FOMC 장기 금리 전망'],
+    ['투자 심리', 'CNN 공포·탐욕 (참고 지표)', '판정에 넣지 않음', '판정에 넣지 않음',
+      `참고 구간(발표 정수 기준): 극단 공포 <${R.fearGreed.extremeFearBelow}, 공포 <${R.fearGreed.fearBelow}, 탐욕 >${R.fearGreed.greedAbove}, 극단 탐욕 >${R.fearGreed.extremeGreedAbove}`]
   ];
 }
 
+// The column names each cell carries for the stacked phone layout (v2-research.css reads data-label).
+const RULE_COLUMNS = Object.freeze(['영역', '지표', '양호', '부담', '근거']);
+// Filled once per page: the rules are constants, and a search may have filled it (and given its cells jump ids) first.
 function renderRulesTable(documentRef) {
-  const body = documentRef?.getElementById('guide-rules-table');
-  if (!body) return;
+  const body = documentRef?.getElementById?.('guide-rules-table');
+  if (!body || body.dataset?.rendered === 'true') return;
+  if (body.dataset) body.dataset.rendered = 'true';
   body.replaceChildren(...guideRuleRows().map((cells) => {
     const tr = documentRef.createElement('tr');
     cells.forEach((cell, index) => {
       const td = documentRef.createElement('td');
       td.textContent = cell;
+      td.setAttribute('data-label', RULE_COLUMNS[index]);
       if (index === 2) td.className = 'is-favorable';
       if (index === 3) td.className = 'is-burden';
       tr.append(td);

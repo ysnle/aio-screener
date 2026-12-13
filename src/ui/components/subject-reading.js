@@ -117,7 +117,8 @@ export function mountSubjectReading({ documentRef: doc, root = globalThis, hostI
   if (host.dataset.readingKey === packet.key && host.childElementCount) return packet;
   host.dataset.readingKey = packet.key;
   const hit = cachedSubjectReading(root, packet);
-  if (hit?.text) { paintReading(doc, host, packet, hit); return packet; }
+  // A kept reading passed the checks of the day it was written; it is painted only if it still passes today's.
+  if (hit?.text && !validateSubjectReading(hit.text, packet).issues.length) { paintReading(doc, host, packet, hit); return packet; }
   // The facts settle before anything is asked: a later mount of the same subject replaces the pending one.
   const slot = `${kind}:${packet.subject}`;
   clearTimeout(pending.get(slot));

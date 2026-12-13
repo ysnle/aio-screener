@@ -14,7 +14,7 @@ import { el } from './dom.js';
 import { kindFold, rawTable } from './indicator-face.js';
 import { directionOf } from '../../domain/shared/number.js';
 import { frameHead, markFrame } from './section-frame.js';
-import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting } from '../../domain/briefing/event-briefs.js';
+import { homeBriefTiers, latestBriefFor, reactionText, reportReaction, BRIEF_BASIS_WORDS, CALL_SEARCH_MAX_ATTEMPTS, MOVER_BY_SYMBOL, withoutNoAnswerPoints, figureSurprise, estimateSeenBeforeReport, koreanReleaseText, watchItem, provisionalWaiting, releaseSession } from '../../domain/briefing/event-briefs.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { SCALE_PENDING_NOTE, hasWithheldRows } from '../../domain/briefing/brief-figures.js';
 import { eventAftermath, beatButFell, releasesHeadSaid } from '../../domain/briefing/event-aftermath.js';
@@ -40,7 +40,17 @@ function whenText(brief) {
   if (!Number.isFinite(ms)) return brief.eventDate || '';
   const d = new Date(ms + 9 * 3600000);
   const day = `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${WEEKDAYS[d.getUTCDay()]})`;
-  return brief.publishedDateOnly ? `${day} 공시` : `${day} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} KST`;
+  if (brief.publishedDateOnly) return `${day} 공시`;
+  // The calendar's session side placed the release (fetch-event-briefs announcementOf): its clock is a filter clock, not
+  // the announced minute, so the side is said with the New York date. An SEC acceptance time is the filing's minute.
+  if (brief.publishedBasis === 'calendar-session') {
+    const session = releaseSession(brief.publishedAt);
+    const et = new Date(`${session.releaseDate}T12:00:00Z`);
+    const side = session.afterClose ? '미국 장 마감 후 발표' : '미국 장 시작 전 발표';
+    return `${et.getUTCMonth() + 1}/${et.getUTCDate()}(${WEEKDAYS[et.getUTCDay()]}) ${side}`;
+  }
+  const clock = `${day} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} KST`;
+  return brief.publishedBasis === 'sec-acceptance' ? `${clock} 공시` : clock;
 }
 
 const signed = (value) => `${value > 0 ? '+' : ''}${value}%`;
@@ -178,16 +188,18 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
     line.title = moved.basis === 'latest-trade' ? '발표 직전 정규장 종가 대비 가장 최근 체결가(시간외 또는 마감 전 정규장)' : `발표 직전 종가(${moved.baseDate}) 대비 종가`;
     box.append(line);
   }
-  // v59.51 (owner 2026-10-31, two layers): the face is what happened and how the price took it — the headline, the reaction
-  // and the reason. The face is never folded: on 뉴스 (`folded`) the reported reasons — two at
-  // most — are on the face; the figures with their estimate comparison, the segments, guidance, call points and next
-  // checks are the raw-table fold, and the source line is the sources fold.
+  // News owns the announcement and price reaction. The company page owns the
+  // interpretation. Keep the report's evidence with its figures on both pages.
   const folded = !bodyOnly && !open;
   const reasons = brief.reasons?.points || [];
-  const read = brief.kind === 'earnings' ? readFor(doc, brief) : null;
-  if (read) box.append(reactionNode(doc, read));
-  if (folded) reasons.slice(0, 2).forEach((point) => box.append(el(doc, 'p', `이유: ${point.text}`, 'event-brief__reason')));
-  else if (!read && reasons.length) box.append(el(doc, 'p', `이유: ${reasons[0].text}`, 'event-brief__reason'));
+  const companyLink = folded && brief.kind === 'earnings' && brief.symbol;
+  const read = !companyLink && brief.kind === 'earnings' ? readFor(doc, brief) : null;
+  if (companyLink) {
+    const link = el(doc, 'a', `${brief.symbol} 실적 해설과 재무 공시 →`, 'event-brief-row__name');
+    link.href = `#fundamental?sym=${encodeURIComponent(brief.symbol)}`;
+    box.append(link);
+  } else if (read) box.append(reactionNode(doc, read));
+  else if (reasons.length) box.append(el(doc, 'p', `이유: ${reasons[0].text}`, 'event-brief__reason'));
   const fold = folded || open;
   const more = el(doc, fold ? 'details' : 'div', null, fold ? 'event-brief__more' : 'event-brief__more is-inline');
   if (fold) more.dataset.foldKind = 'raw-table';
@@ -202,7 +214,7 @@ export function briefNode(doc, stored, { showName = true, bodyOnly = false, open
     figures.forEach((figure, i) => { if (figure.estimate) ul.children[i].title = `예상치: ${figure.estimate.source || '제공처'} 컨센서스(참고)${seenText(figure.estimate, brief.publishedAt)}`; else if (figure.derived) ul.children[i].title = `공시 원문 ${figure.derived}`; });
     more.append(el(doc, 'p', '발표 수치', 'event-brief__sub'), ul);
   }
-  if (reasons.length && !folded) more.append(el(doc, 'p', '움직인 이유(보도 기준)', 'event-brief__sub'), list(doc, reasons.slice(0, 3).map((point) => point.text), 'event-brief__reasons'));
+  if (reasons.length) more.append(el(doc, 'p', '움직인 이유(보도 기준)', 'event-brief__sub'), list(doc, reasons.slice(0, 3).map((point) => point.text), 'event-brief__reasons'));
   const section = (title, items) => { if (items.length) more.append(el(doc, 'p', title, 'event-brief__sub'), list(doc, items)); };
   section(brief.detailTitle || '세부', shownRows(brief.details).map(releaseLine));
   section('반대 의견', (brief.dissents || []).map((item) => item.text || item.label));

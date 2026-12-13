@@ -19,6 +19,8 @@ export const FAST_PLANE_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 // (refreshed every 30 minutes), so the loader reads both and keeps the later one.
 export const FAST_PLANE_COMPARE_AFTER_MS = 10 * 60 * 1000;
 const publishedMs = (snapshot) => Date.parse(snapshot?.attemptedAt || snapshot?.generatedAt || '');
+// Clock skew a snapshot stamp may show ahead of the reader before it is refused.
+export const SNAPSHOT_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
 // Ordered quote sources. The durable GitHub Actions snapshot is always present and
 // always last, so the fast plane can only add freshness — a disabled, unreachable,
@@ -74,12 +76,15 @@ export function createMarketSnapshotLoader({
     if (source.id === 'fast-plane' && !(snapshot.quotes || []).some((quote) => USABLE_FAST_QUALITIES.has(quote?.quality))) {
       return Object.freeze({ ok: false, source: source.id, snapshot, error: 'fast_plane_no_usable_quotes' });
     }
-    if (source.id === 'fast-plane') {
-      const publishedAt = Date.parse(snapshot.attemptedAt || snapshot.generatedAt || '');
-      const nowMs = Date.parse(clock.iso());
-      if (Number.isFinite(publishedAt) && Number.isFinite(nowMs) && nowMs - publishedAt > FAST_PLANE_MAX_AGE_MS) {
-        return Object.freeze({ ok: false, source: source.id, snapshot, error: 'fast_plane_snapshot_old' });
-      }
+    const publishedAt = publishedMs(snapshot);
+    const nowMs = Date.parse(clock.iso());
+    // A snapshot stamped ahead of the reader's clock (a producer clock or a bad stamp) cannot be placed against the
+    // others: it would win every newer-than comparison for as long as it is served.
+    if (Number.isFinite(publishedAt) && Number.isFinite(nowMs) && publishedAt - nowMs > SNAPSHOT_FUTURE_TOLERANCE_MS) {
+      return Object.freeze({ ok: false, source: source.id, snapshot, error: 'snapshot_from_future' });
+    }
+    if (source.id === 'fast-plane' && Number.isFinite(publishedAt) && Number.isFinite(nowMs) && nowMs - publishedAt > FAST_PLANE_MAX_AGE_MS) {
+      return Object.freeze({ ok: false, source: source.id, snapshot, error: 'fast_plane_snapshot_old' });
     }
     return Object.freeze({ ok: true, source: source.id, snapshot, error: null });
   }

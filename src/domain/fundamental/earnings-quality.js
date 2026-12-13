@@ -67,7 +67,8 @@ export function buildEarningsQuality({ symbol, history = [], accrual = { state: 
   if (dilution) rows.push({ id: 'shares', name: '희석과 성장', detail: `${dilution.label}${dilution.splitSeen ? '(주식 분할로 보이는 변화는 제외)' : ''}`, tone: dilution.tone, dilution,
     value: say('{s} 동안 발행 주식 수 {s.1}({s.2.label} {s.2}), 주당 매출 연 {s.3}', { s: dilution.claim }) });
   const runway = runwayRead(history, symbol);
-  if (runway) rows.push({ id: 'runway', name: '현금이 버티는 기간', detail: runway.label, tone: 'burden', runway,
+  if (runway?.held) rows.push({ id: 'runway', name: '현금이 버티는 기간', detail: runway.label, tone: 'burden', runway, value: say('현금·단기투자가 0 이하로 공시돼 기간을 계산하지 않음') });
+  else if (runway) rows.push({ id: 'runway', name: '현금이 버티는 기간', detail: runway.label, tone: 'burden', runway,
     value: say('{r.label} {r} ÷ {r.1.label} {r.1} = {r.2.label} {r.2}', { r: runway.claim }) });
   const commitment = commitmentRead(history, symbol, { insurer });
   if (commitment?.rows.length) rows.push(...commitment.rows.map((row) => ({ ...row, layer: 'commitment' })));

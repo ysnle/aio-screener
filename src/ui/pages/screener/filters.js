@@ -5,7 +5,7 @@ import { FACTOR_LABELS, capBucketOf, capFilterValue, rankGrade, profileComputabi
 import { withAndParticle, withTopicParticle } from '../../../domain/content/korean-particle.js';
 import { MARKET_LABELS, screenerMarket } from '../../../domain/instruments/listing-market.js';
 import { sectorsForEtf } from '../../../domain/entity/stock-read.js';
-import { parseConditionValue, matchesConditions, conditionCoverage, conditionLabel, CUSTOM_CONDITIONS, CUSTOM_RECIPES, conditionTemplate, normalizeConditions, invertedConditionPairs, rangeInverted } from '../../../domain/screener/custom-conditions.js';
+import { parseConditionValue, matchesConditions, conditionCoverage, conditionLabel, CUSTOM_CONDITIONS, CUSTOM_RECIPES, conditionTemplate, normalizeConditions, invertedConditionPairs, rangeInverted, rangeBoundWord } from '../../../domain/screener/custom-conditions.js';
 import { sectorLabel } from '../../../domain/screener/screener-read.js';
 import { readUniverseScope, rememberExtendedCount, writeUniverseScope } from '../../../data/screener-extended.js';
 import { finiteNumber as finite } from '../../../domain/shared/number.js';
@@ -269,11 +269,11 @@ export function screenFieldWord(field, value) {
 export function screenBoundsText(node) {
   if (node?.type === 'enum') return (node.values || []).map((value) => screenFieldWord(node.field, value)).join('·');
   const unit = screenFieldUnit(node?.field);
-  return [node?.min != null ? `${node.min}${unit} 이상` : null, node?.max != null ? `${node.max}${unit} 이하` : null].filter(Boolean).join(', ') || '범위';
+  return [node?.min != null ? `${node.min}${unit} ${rangeBoundWord(node, 'min')}` : null, node?.max != null ? `${node.max}${unit} ${rangeBoundWord(node, 'max')}` : null].filter(Boolean).join(', ') || '범위';
 }
 function screenConditionText(node) {
-  // v58.64 (SCR01 class): a NOT node carries `child`, not `children`.
-  if (node.type === 'not') return `${screenFieldLabel(node.child?.field || node.child?.type)} 제외`;
+  // A NOT node carries `child`, not `children`; what it excludes is named as that child reads (a group as its count).
+  if (node.type === 'not') return node.child && typeof node.child === 'object' ? `${screenConditionText(node.child)} 제외` : '조건 제외';
   if (node.type === 'and' || node.type === 'or') return `조건 ${(node.children || []).length}개 묶음`;
   if (node.type === 'exists') return `${screenFieldLabel(node.field)} 있음`;
   return `${screenFieldLabel(node.field)} ${screenBoundsText(node)}`;
@@ -368,6 +368,17 @@ export function syncUniverseScopeControl(documentRef, root, state, listingMarket
 
 // Conditions last for the session (a screen change remounts the panel); the UI layer keeps no browser storage.
 let sessionConditions = [];
+const DIRECTION_WORD = /^(?:이상|이하|초과|미만|아래|까지|넘는|넘게|이내)$/;
+/**
+ * The words of a sentence the parser did not read, split into those that go to the name·sector search (shaped like a
+ * name or sector) and those reported as not applied. A comparison word left over ('이상', '초과') belongs to a bound the
+ * parser did not take, never to a name.
+ */
+export function sentenceSearchWords(unknown) {
+  const words = String(unknown || '').split(/\s+/).filter(Boolean);
+  const searchWords = words.filter((word) => /^[\p{Script=Hangul}A-Za-z0-9.&-]{2,30}$/u.test(word) && !DIRECTION_WORD.test(word));
+  return { searchWords, dropped: words.filter((word) => !searchWords.includes(word)) };
+}
 
 // 개편 v2 (5i): the panel's styles live in src/ui/styles/v2-screener.css (they were injected as a <style> string).
 export const el = (doc, tag, className, text) => {
@@ -510,9 +521,7 @@ export function installCustomConditions(documentRef) {
     }
     // run-5 (breaker #6): only words shaped like a name or sector ('반도체', 'NVDA') become the name search; emoji,
     // other scripts or SQL fragments are reported as not applied instead of silently narrowing the table to 0.
-    const words = String(parsed.unknown || '').split(/\s+/).filter(Boolean);
-    const searchWords = words.filter((word) => /^[\p{Script=Hangul}A-Za-z0-9.&-]{2,30}$/u.test(word));
-    const dropped = words.filter((word) => !searchWords.includes(word));
+    const { searchWords, dropped } = sentenceSearchWords(parsed.unknown);
     const searchText = searchWords.join(' ');
     parseNote = !parsed.conditions.length ? '알아들은 조건이 없습니다. 아래 목록에서 골라 주세요.'
       : [searchText ? `'${searchText}'는 조건으로 읽지 못해 이름·업종 검색에 넣었습니다(순위 표 위 검색칸에서 지울 수 있습니다).` : '',
@@ -810,8 +819,8 @@ export function createFiltersController(ctx) {
     if (event.target.matches?.('#scr-listing-market')) {
       root._aioScreenerListingMarket = event.target.value;
       ctx.themeScope = null; // a theme's members are of one market
-      ctx.activeRow = null; ctx.autoInspected = false; // 개편 v2: the inspector restarts on the new market's first row
-      if (ctx.whyDrawerNode) ctx.whyDrawerNode.hidden = true;
+      ctx.activeRow = null; // the evidence column goes back to its idle line until a row of the new market is chosen
+      if (ctx.whyDrawerNode) { ctx.whyDrawerNode.hidden = true; ctx.syncWhyMode?.(); }
       ++ctx.runGeneration; ctx.activeResult = null; ctx.activeRows = null; ctx.activePreview = null; ctx.activePreviewKey = null;
       // The compare set holds one market's rows: switching empties it, and says so when it held something.
       const dropped = compareSymbols.size;

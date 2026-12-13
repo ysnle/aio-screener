@@ -33,8 +33,9 @@ export function fxReturnInto(from, base, usdkrwReturnPct) {
 // names included). With names held out, the cash is scaled to the covered sleeve (cash × covered ÷ whole),
 // so the cash share is the account's (24.8%), not cash ÷ (covered + cash) (30.9%); the identity is unchanged.
 // #22: `usdkrwAsOf` is the USD/KRW close the FX return ends on. A converted holding whose close differs
-// from it would mix two windows — its FX effect is held (the holding is held out), not assumed aligned.
-export function buildAttribution({ holdings = [], cash = null, baseCurrency = null, rowFor = () => null, marketReturnFor = () => null, usdkrwReturnPct = null, usdkrwAsOf, holdingsValue: wholeHoldingsValue = null } = {}) {
+// from it would mix two windows — its FX effect is held (the holding is held out), not assumed aligned. An omitted
+// date is not "aligned": a converted holding with no FX date is held out the same way.
+export function buildAttribution({ holdings = [], cash = null, baseCurrency = null, rowFor = () => null, marketReturnFor = () => null, usdkrwReturnPct = null, usdkrwAsOf = null, holdingsValue: wholeHoldingsValue = null } = {}) {
   const parts = [];
   const skipped = [];
   const sectorBasisHeld = [];
@@ -55,7 +56,7 @@ export function buildAttribution({ holdings = [], cash = null, baseCurrency = nu
     const mBasis = dateOf(market?.asOf);
     // An undated side cannot be shown to end on the same close either — hold it out instead of assuming it does.
     if (!rBasis || !mBasis || rBasis !== mBasis) { skipped.push({ symbol: holding.symbol, value, reason: 'basis-mismatch', rBasis, mBasis }); continue; }
-    if (from && usdkrwAsOf !== undefined && dateOf(usdkrwAsOf) !== rBasis) { skipped.push({ symbol: holding.symbol, value, reason: 'fx-basis-mismatch', rBasis, fxBasis: dateOf(usdkrwAsOf) }); continue; }
+    if (from && dateOf(usdkrwAsOf) !== rBasis) { skipped.push({ symbol: holding.symbol, value, reason: 'fx-basis-mismatch', rBasis, fxBasis: dateOf(usdkrwAsOf) }); continue; }
     const etf = isKr(holding.symbol) ? null : SECTOR_ETF[row?.sector] || null;
     // v59.45 (ALL-PIPELINES P3-PF-01): the sector ETF's 3-month return must end on the stock's close too. An XLK row from
     // 9/1 beside AAPL and SPY on 10/23 split +45%p into 섹터 and -40%p into 종목 선택 with nothing skipped. An undated or

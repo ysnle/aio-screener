@@ -4,6 +4,7 @@
 import { SCREEN_ENGINE_VERSION, compileScreenDefinition, explainAdmission } from './screen-engine.js';
 import { stableHash } from '../../data/contracts/screener.js';
 import { stampDay } from '../shared/session-date.js';
+import { resolveMarketCalendarSession } from '../market/session/market-calendar.js';
 
 export const SESSION_SNAPSHOT_SCHEMA = 'screener-session-snapshot.v1';
 const STATE_OF = Object.freeze({ passed: 'pass', rejected: 'fail', unknown: 'unknown' });
@@ -50,6 +51,15 @@ function decidingReason(compiled, definition, row, missingFields) {
     || (missingFields[0] ? `${missingFields[0]}:required` : null);
 }
 
+// A snapshot is a completed session's: a weekend or exchange holiday on the market's calendar is no session (a reader
+// opening the screen on 12/25 would otherwise store a "session" that a later one compares against). A date the calendar
+// does not cover (status unknown) is not refused.
+export function isClosedMarketDay(market, date) {
+  const key = String(market || '').toUpperCase();
+  if (!['US', 'NYSE', 'KR', 'KRX'].includes(key) || !date) return false;
+  return resolveMarketCalendarSession({ market: key, date }).status === 'closed';
+}
+
 /**
  * The minimum a later session needs: definition hash, model fingerprint, market, completed session date, the leaf list,
  * and per symbol [state, deciding reason id (non-pass), leaf verdicts (1 pass, 0 fail, null unknown), leaf values].
@@ -58,7 +68,7 @@ function decidingReason(compiled, definition, row, missingFields) {
 export function sessionSnapshot({ definition, rows = [], market, sessionDate, rankingIdentity = null } = {}) {
   const day = stampDay(sessionDate);
   const modelFingerprint = definition ? screenModelFingerprint(definition, rankingIdentity) : null;
-  if (!definition || !market || !day || !modelFingerprint) return null;
+  if (!definition || !market || !day || !modelFingerprint || isClosedMarketDay(market, day)) return null;
   const compiled = compileScreenDefinition(definition);
   let leaves = null;
   const symbols = {};
@@ -113,6 +123,8 @@ export function diffSessions(prev, cur) {
   if (prev.definitionHash !== cur.definitionHash) return { comparable: false, why: 'definition' };
   if (prev.modelFingerprint !== cur.modelFingerprint) return { comparable: false, why: 'model' };
   if (prev.market !== cur.market) return { comparable: false, why: 'market' };
+  // A snapshot stored before the calendar check on a closed day is not a session either.
+  if (isClosedMarketDay(cur.market, cur.sessionDate) || isClosedMarketDay(prev.market, prev.sessionDate)) return { comparable: false, why: 'not-session' };
   if (prev.sessionDate === cur.sessionDate) return { comparable: false, why: 'same-session' };
   if (!(cur.sessionDate > prev.sessionDate)) return { comparable: false, why: 'older-session' };
   const entered = []; const left = []; const toUnknown = []; const fromUnknown = []; const kept = [];

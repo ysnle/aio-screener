@@ -593,10 +593,14 @@ export function supportedNumbersFromEvidence(rows, nowMs = Date.now(), { entitie
     if (day) number.dates = [day];
     if (ids) {
       var own = String(row.entity || row.entityId || row.ticker || row.symbol || '').trim().toUpperCase();
+      // A company row about a listing the question does not name supports no subject: left as common evidence its figure
+      // would stand for any subject. An index, rate, currency or coin row (^, =X, =F, -USD) still supports every one.
+      var listing = String(row.ticker || row.symbol || '').trim().toUpperCase();
+      if (listing && ids.indexOf(own) < 0 && ids.indexOf(listing) < 0 && !/^\^|=|-USD$/.test(listing)) return null;
       number.entity = ids.indexOf(own) >= 0 ? own : null;
     }
     return number;
-  });
+  }).filter(Boolean);
   return numbers.length ? numbers : null;
 }
 
@@ -1419,6 +1423,8 @@ const HEADER_TEXT = Object.freeze({
   sourceless: '출처가 없는 최신 수치는 뺐습니다',
   appTrend: '주가 흐름은 앱 자료 기준입니다',
   truncated: '답이 길이 한도에서 끊겨 앞부분만 보입니다',
+  searchInterrupted: '검색이 중간에 멈춰 찾은 자료까지만으로 답했습니다',
+  contextExceeded: '대화가 길어 앞부분까지만 답했습니다',
   premiseContradicted: '질문과 달리 실제 움직임은 반대 방향이었습니다',
   premiseConflict: '자료마다 움직임 방향이 달라 질문의 전제를 확정하지 못했습니다'
 });
@@ -1465,6 +1471,8 @@ export function summarizeAnswerLimitations(reasons = [], { figuresShown = false,
   // With a count, the figure-free line also says how much was withheld.
   else if (numericDropped || currentGap) phrases.push.apply(phrases, [HEADER_TEXT.noneShown].concat(counted && removed > 0 ? [countedPhrase(removed, topics)] : []));
   if (list.indexOf('model-output-truncated') >= 0) phrases.push(HEADER_TEXT.truncated);
+  if (list.indexOf('search-interrupted') >= 0) phrases.push(HEADER_TEXT.searchInterrupted);
+  if (list.indexOf('context-window-exceeded') >= 0) phrases.push(HEADER_TEXT.contextExceeded);
   if (list.indexOf('premise-contradicted') >= 0) phrases.push(HEADER_TEXT.premiseContradicted);
   else if (list.indexOf('premise-conflict') >= 0) phrases.push(HEADER_TEXT.premiseConflict);
   return phrases.length ? '※ ' + phrases.join(' · ') : '';

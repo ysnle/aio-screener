@@ -120,8 +120,8 @@ if (filingDiscovery.schema !== 'masters-sec-filing-discovery.v2' || filingDiscov
 if (filingDiscovery.status === 'CURRENT' && (filingDiscovery.coverage.discovered !== 37 || filingDiscovery.coverage.blocked !== 0 || filingDiscovery.managers.some((manager) => manager.status !== 'DISCOVERED' || !manager.latestSubmission?.accession || !manager.latestHoldings?.accession))) fail('current SEC filing discovery lacks all 37 filer accessions');
 if (filingDiscovery.status === 'BLOCKED' && (filingDiscovery.coverage.blocked !== 37 || filingDiscovery.managers.some((manager) => manager.status !== 'BLOCKED' || !manager.reason))) fail('blocked SEC filing discovery is not explicit');
 if (!['CURRENT', 'BLOCKED', 'PARTIAL'].includes(filingDiscovery.status)) fail('SEC filing discovery status is invalid');
-// The 13D/G block names what the filing is (5% 이상 대량 보유, 13D vs 13G) in reader language.
-if (!page.includes('createOwnershipEvents') || !page.includes('5% 이상 대량 보유 신고') || !page.includes('13D는 경영에 영향을 줄 뜻')) fail('Schedule 13D/G ownership-event boundary is not connected to Masters');
+// The 13D/G block's words are checked on its render below (section data, after the masters-views import).
+if (!page.includes('createOwnershipEvents')) fail('Schedule 13D/G ownership-event boundary is not connected to Masters');
 if (managerPrinciples.schema !== 'masters-manager-principles.v1' || !managerPrinciples.profiles?.some((profile) => profile.managerId === 'mark-minervini' && profile.statedPrinciples?.length >= 4 && profile.sourceUrl) || !page.includes('createPrinciplesView') || !page.includes('createInvestorCompareView')) fail('investment-principles or investor-comparison surface is incomplete');
 const filerIds = new Set(managerCatalog.managers.filter((manager) => manager.type !== 'METHOD_ONLY').map((manager) => manager.id));
 const fullManagers = holdings.managers.filter((manager) => filerIds.has(manager.id) && Number(manager.verification?.fullRowCount) > 0);
@@ -445,9 +445,10 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
 // Monday Feb 16 is Presidents' Day, so the 2025-09-30 holdings stay current through Tuesday Feb 17.
 {
   const { thirteenFStale } = await import('../src/domain/masters/filing-deadline.js');
-  if (thirteenFStale('2025-09-30', Date.parse('2026-02-17T12:00:00Z')) || !thirteenFStale('2025-09-30', Date.parse('2026-02-18T00:00:00Z'))) fail('v60.46 the Q4 2025 13F deadline rolls past Presidents\' Day 2026 to Feb 17');
-  if (thirteenFStale('2026-09-30', Date.parse('2027-02-16T12:00:00Z')) || !thirteenFStale('2026-09-30', Date.parse('2027-02-17T00:00:00Z'))) fail('v60.46 the Q4 2026 13F deadline (Sunday Feb 14, 2027) rolls past Presidents\' Day to Feb 16');
-  if (thirteenFStale('2032-03-31', Date.parse('2032-08-16T12:00:00Z')) || !thirteenFStale('2032-03-31', Date.parse('2032-08-17T00:00:00Z'))) fail('v60.46 an unregistered calendar year rolls over weekends only');
+  // The deadline day is New York's (EST in February): stale from 05:00Z the next day.
+  if (thirteenFStale('2025-09-30', Date.parse('2026-02-18T04:59:00Z')) || !thirteenFStale('2025-09-30', Date.parse('2026-02-18T05:00:00Z'))) fail('v60.46 the Q4 2025 13F deadline rolls past Presidents\' Day 2026 to Feb 17');
+  if (thirteenFStale('2026-09-30', Date.parse('2027-02-17T04:59:00Z')) || !thirteenFStale('2026-09-30', Date.parse('2027-02-17T05:00:00Z'))) fail('v60.46 the Q4 2026 13F deadline (Sunday Feb 14, 2027) rolls past Presidents\' Day to Feb 16');
+  if (thirteenFStale('2032-03-31', Date.parse('2032-08-17T03:59:00Z')) || !thirteenFStale('2032-03-31', Date.parse('2032-08-17T04:00:00Z'))) fail('v60.46 an unregistered calendar year rolls over weekends only');
 }
 
   if (/\*\s*1000\b|\/\s*1000\b/.test((page + read('src/domain/masters/holdings-format.js')).replace(/Intl|toLocaleString|1e3|1000\) \/ 1000/g, ''))) fail('P1522 the masters page must never rescale a filed amount by 1,000');
@@ -505,6 +506,14 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
     if (!publishSetPaths('refresh-data').includes('public-data/masters/security-master.json')) fail('v60.18 the refresh-data publish set stages security-master.json with index.json');
   }
   const views = await import('../src/ui/pages/masters-views.js');
+  // The 13D/G block names what the filing is (대량 보유 공시, 13D vs 13G) in reader language; rows under 5% exist, so the
+  // title does not say 5% 이상.
+  {
+    const { createFakeDocument } = await import('./lib/fake-dom.mjs');
+    const block = views.createOwnershipEvents(createFakeDocument(), { type: 'LIVE_13F' }, { status: 'CURRENT', ownershipEvents: [] });
+    const said = block?.textContent || '';
+    if (!said.includes('대량 보유 공시(13D·13G)') || said.includes('5% 이상') || !said.includes('13D는 경영에 영향을 줄 뜻')) fail(`Schedule 13D/G ownership-event block reads wrong: ${said.slice(0, 120)}`);
+  }
   if (views.actionLabelOf({ putCall: 'Put' }, 'NEW') !== '풋 신규' || views.actionLabelOf({ putCall: 'Call' }, 'INCREASED') !== '콜 증가' || views.actionLabelOf({ putCall: null }, 'NEW') !== '신규 편입' || views.actionLabelOf({ putCall: 'Put' }, 'SPLIT_SUSPECT') !== '분할 의심, 수량 변화 보류') fail('v60.16 an option row names its instrument in the action label');
 }
 

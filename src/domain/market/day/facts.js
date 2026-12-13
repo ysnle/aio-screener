@@ -6,6 +6,7 @@
 // volatility, and what a move is linked to is decided by shared subjects (the same ticker, a member of the same group)
 // or a shared topic. A move with no subject link is kept and marked unexplained instead of being given a guessed cause.
 import { readNumber, surprisePct } from '../../shared/number.js';
+import { isoDay } from '../../shared/session-date.js';
 import { readRowNumber } from '../../../data/contracts/screener.js';
 import { median as medianOf } from '../../themes/theme-medians.js';
 import { recentReturnsLedger } from './recent-returns.js';
@@ -258,12 +259,33 @@ export function indexSplitOf(screener, indexWeights) {
   return { index: 'spx', date, coverage: round(sectors.reduce((sum, row) => sum + row.weight, 0), 1), total: round([...bySector.values()].reduce((sum, row) => sum + row.points, 0)), sectors };
 }
 
-function earningsFacts(calendar, nowMs, namesBySymbol) {
+// A quarter is reported once its brief exists (event-briefs, the company's own release or filing), even while the
+// calendar row still has no actuals: the calendar fills them a day or more later, and "실적 예정" beside the brief of the
+// same report reads as two quarters. A brief dated from the day before the calendar date on counts (an after-close
+// report is often listed under the next morning).
+export function briefedEarnings(briefs) {
+  const out = new Map();
+  for (const brief of Array.isArray(briefs?.briefs) ? briefs.briefs : []) {
+    if (brief?.kind && brief.kind !== 'earnings') continue;
+    const sym = String(brief?.symbol || '').toUpperCase();
+    if (!sym || !isoDay(brief?.eventDate)) continue;
+    out.set(sym, [...(out.get(sym) || []), brief.eventDate]);
+  }
+  return out;
+}
+const reportedByBrief = (briefed, symbol, date) => {
+  const from = new Date(Date.parse(`${date}T12:00:00Z`) - DAY).toISOString().slice(0, 10);
+  const to = new Date(Date.parse(`${date}T12:00:00Z`) + 7 * DAY).toISOString().slice(0, 10);
+  return (briefed.get(String(symbol).toUpperCase()) || []).some((day) => day >= from && day <= to);
+};
+function earningsFacts(calendar, nowMs, namesBySymbol, briefs = null) {
   const out = [];
+  const briefed = briefedEarnings(briefs);
   for (const row of Array.isArray(calendar?.earnings) ? calendar.earnings : []) {
     const at = Date.parse(`${row?.date}T12:00:00Z`);
     if (!row?.symbol || !Number.isFinite(at)) continue;
     const reported = readNumber(row.epsActual) !== null || readNumber(row.revenueActual) !== null;
+    if (!reported && reportedByBrief(briefed, row.symbol, row.date)) continue;
     const surprise = surprisePct;
     const weight = readNumber(row.indexWeight) || 0;
     if (reported && at >= nowMs - 3 * DAY && at <= nowMs + DAY) {
@@ -369,24 +391,27 @@ const HELD_HEADLINES = 30;
 function heldHeadlineFacts(previous, sinceMs, nowMs, fresh) {
   const have = new Set(fresh.map((fact) => fact.id));
   const titles = new Set(fresh.map((fact) => fact.title));
+  // The same address under another id (a feed that re-issued its guid) is the same report: one URL counts once.
+  const addresses = new Set(fresh.map((fact) => linkKey(fact.src?.link)).filter(Boolean));
   const linked = new Set((Array.isArray(previous?.links) ? previous.links : []).map((link) => link?.from));
   return (Array.isArray(previous?.facts) ? previous.facts : [])
-    .filter((fact) => fact?.kind === 'headline' && fact.title && linked.has(fact.id) && !have.has(fact.id) && !titles.has(fact.title) && Date.parse(fact.at) >= sinceMs && Date.parse(fact.at) <= nowMs)
+    .filter((fact) => fact?.kind === 'headline' && fact.title && linked.has(fact.id) && !have.has(fact.id) && !titles.has(fact.title) && !addresses.has(linkKey(fact.src?.link)) && Date.parse(fact.at) >= sinceMs && Date.parse(fact.at) <= nowMs)
     .sort((a, b) => (b.materiality || 0) - (a.materiality || 0)).slice(0, HELD_HEADLINES)
     .map(({ materiality, rank, explains, cause, explainedBy, ...fact }) => ({ ...fact, held: true,
       weight: fact.src?.kind === 'company-news' ? 1 : (readNumber(fact.score) || 0) / 50 }));
 }
 const matchersOf = (universe) => universe.filter((item) => !/\.K[SQ]$/.test(item.sym)).map((item) => [item.sym, companyMatcher(item.sym, item.name)]).filter(([, re]) => re);
+const linkKey = (link) => String(link || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '') || null;
 function headlineFacts(news, matchers, nowMs, sinceMs = nowMs - 36 * HOUR) {
   const seen = new Set();
   const out = [];
   for (const row of Array.isArray(news) ? news : []) {
     const at = stampOf(row);
-    const key = row?.link || row?.title;
+    const key = linkKey(row?.link) || row?.title;
     if (!row?.title || !Number.isFinite(at) || at < sinceMs || at > nowMs + HOUR || seen.has(key)) continue;
     seen.add(key);
     const subjects = matchers.filter(([, re]) => re.test(row.title)).map(([sym]) => sym).slice(0, 4);
-    out.push({ id: `headline:${row.guid || row.sourceArticleId || key}`.slice(0, 120), kind: 'headline', title: row.title, titleKo: row.titleKo || null, at: new Date(at).toISOString(), date: new Date(at).toISOString().slice(0, 10),
+    out.push({ id: `headline:${row.guid || row.sourceArticleId || row.link || row.title}`.slice(0, 120), kind: 'headline', title: row.title, titleKo: row.titleKo || null, at: new Date(at).toISOString(), date: new Date(at).toISOString().slice(0, 10),
       subjects, topics: topicsOf(row.title, NEWS_TOPICS[row.topic] || []), wordTopics: topicsOf(row.title), tier: readNumber(row.tier), score: readNumber(row.score),
       src: { kind: 'news', source: row.source || null, link: row.link || null }, weight: (readNumber(row.score) || 0) / 50 });
   }
@@ -395,15 +420,38 @@ function headlineFacts(news, matchers, nowMs, sinceMs = nowMs - 36 * HOUR) {
 
 // The screener's per-company headlines (screener.json newsMemo, "[MM-DD] title · [MM-DD] title", stamped newsTs) for the
 // stocks that moved: the bundle keeps 40 market-wide rows, so a company's own story ("Marvell To Buy Lumentum …") was
-// often only here. A memo older than 36 hours is not today's reason.
+// often only here. Each title carries its own time: the producer's newsMemoAt minute, else the title's own "[MM-DD]"
+// (a KST day, so a date-only stamp: cause-topics.js inTime reads it as the whole day). The row's newsTs is the bundle's
+// newest item, never stamped on every title (a two-day-old title read as today's). A title older than 36 hours is not
+// today's reason.
+const KST_MS = 9 * HOUR;
+export function memoTitleTimes(row, nowMs) {
+  const exact = Array.isArray(row?.newsMemoAt) ? row.newsMemoAt : [];
+  const newest = Date.parse(row?.newsTs || row?.newsObservedAt || '');
+  const year = new Date((Number.isFinite(newest) ? newest : nowMs) + KST_MS).getUTCFullYear();
+  return String(row?.newsMemo || '').split(' · ').map((part, i) => {
+    const day = /^\[(\d{2})-(\d{2})\]\s*/.exec(part);
+    const title = part.replace(/^\[\d{2}-\d{2}\]\s*/, '').trim();
+    const at = Date.parse(exact[i] || '');
+    if (Number.isFinite(at)) return { title, at, dateOnly: false };
+    if (!day) return { title, at: null, dateOnly: false };
+    // The KST day as an instant: its midnight KST. A December title read in January belongs to the year before.
+    let start = Date.parse(`${year}-${day[1]}-${day[2]}T00:00:00Z`) - KST_MS;
+    if (Number.isFinite(start) && start > nowMs + DAY) start = Date.parse(`${year - 1}-${day[1]}-${day[2]}T00:00:00Z`) - KST_MS;
+    return { title, at: Number.isFinite(start) ? start : null, dateOnly: true };
+  }).filter((item) => item.title);
+}
 function memoFacts(screener, symbols, nowMs, matchers = []) {
   const out = [];
   for (const sym of symbols) {
     const row = screener?.data?.[sym];
-    const at = Date.parse(row?.newsTs || row?.newsObservedAt || '');
-    if (!row?.newsMemo || !Number.isFinite(at) || at < nowMs - 36 * HOUR || at > nowMs + HOUR) continue;
-    String(row.newsMemo).split(' · ').map((part) => part.replace(/^\[\d{2}-\d{2}\]\s*/, '').trim()).filter(Boolean).slice(0, 2).forEach((title, i) => {
-      out.push({ id: `memo:${sym}:${i}:${new Date(at).toISOString().slice(0, 10)}`, kind: 'headline', title, at: new Date(at).toISOString(), date: new Date(at).toISOString().slice(0, 10),
+    if (!row?.newsMemo) continue;
+    memoTitleTimes(row, nowMs).slice(0, 2).forEach(({ title, at, dateOnly }, i) => {
+      // A title with no date of its own is not datable, so it is not a report of this 36-hour span.
+      const last = dateOnly ? at + DAY - 1 : at;
+      if (!Number.isFinite(at) || last < nowMs - 36 * HOUR || at > nowMs + HOUR) return;
+      const iso = new Date(at).toISOString();
+      out.push({ id: `memo:${sym}:${i}:${iso.slice(0, 10)}`, kind: 'headline', title, at: iso, date: dateOnly ? new Date(at + KST_MS).toISOString().slice(0, 10) : iso.slice(0, 10), ...(dateOnly ? { dateOnly: true } : {}),
         subjects: [...new Set([sym, ...matchers.filter(([, re]) => re.test(title)).map(([other]) => other)])].slice(0, 4), topics: topicsOf(title, ['equity-us']), wordTopics: topicsOf(title), tier: null, score: null, src: { kind: 'company-news', sources: (row.newsMemoSources || []).slice(0, 2) }, weight: 1 });
     });
   }
@@ -702,7 +750,7 @@ export function buildMarketDay({ history = [], screener = null, universe = [], n
   // The leaders' own events (company-events.js), one record per company, event and day across news, channels and filings.
   // The AI set's unlisted labs name the listed companies the company graph links to them (companyGraph).
   candidates.push(...companyEventFacts({ koreanNames, leaders: leaderSet({ themes, indexWeights, krWeights }), news, signals, briefs, screener, universe, graph: companyGraph, nowMs }));
-  const reported = earningsFacts(calendar, nowMs, namesBySymbol);
+  const reported = earningsFacts(calendar, nowMs, namesBySymbol, briefs);
   candidates.push(...reported.filter((fact) => fact.kind === 'upcoming'),
     ...reported.filter((fact) => fact.kind === 'earnings' && (fact.indexWeight >= 0.1 || moved.has(fact.subjects[0]))));
   // A report due from a company that is already moving (its stock or a group it leads) is the next test of that move.

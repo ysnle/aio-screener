@@ -6,6 +6,7 @@ import { navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTarget
 import { artifactUrl, loadArtifactUrl } from '../../data/artifact-registry.js';
 import { valueScaleReviewsOf, withholdSuspectValues, withholdManagerValues, managersUnderScaleReview, describeValueScaleReview } from '../../domain/masters/value-scale.js';
 import { applySafeExternalLink } from '../knowledge/safe-external-link.js';
+import { returnToDocument } from '../components/knowledge-arrival.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { consumeResearchHandoff } from '../navigation/research-handoff.js';
 import { MASTER_REGISTRY, buildManagerRegistry, managerListView, deriveCoverageSummary, formatReportedValue, formatCompactUsd, formatScale, formatPercent, summarizeLatestChange, formatQuarterLabel } from '../../domain/masters/holdings-format.js';
@@ -616,10 +617,9 @@ export function createMastersPage({ root = globalThis, documentRef = root.docume
         page.dataset.aioMastersComparisonRows = String(comparisonRows.length);
         page.dataset.aioMastersActionFilter = state.actionFilter;
         page.dataset.aioMastersIssuerAggregates = quarterBundle?.issuerAggregates ? 'connected' : 'pending';
-         const arrival = createMastersArrivalContext(documentRef, state.arrivalContext, () => {
-           if (typeof root?.history?.back === 'function') root.history.back();
-           else if (state.arrivalContext?.returnContext?.route && typeof root?.showPage === 'function') root.showPage(state.arrivalContext.returnContext.route);
-         });
+         // The way back is the document the link names (its own address), not the browser's previous entry, which is
+         // another site or page when the link was pasted or opened from elsewhere.
+         const arrival = createMastersArrivalContext(documentRef, state.arrivalContext, () => returnToDocument({ root, returnContext: state.arrivalContext?.returnContext }));
           const tickerLoadState = state.tickerIndex ? 'ready' : (state.tickerIndexError && !state.loadingCapabilities.has('tickerIndex') ? 'error' : (state.loadingCapabilities.has('tickerIndex') ? 'loading' : 'idle'));
           const tickerLookup = createTickerLookup(documentRef, state.tickerIndex, registry, state.tickerQuery, tickerLoadState, state.holdings?.holdings || [], state.valueScale);
           page.dataset.aioMastersTickerIndex = tickerLoadState === 'ready' ? 'connected' : (tickerLoadState === 'error' ? 'fallback' : 'loading');

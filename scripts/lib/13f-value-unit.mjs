@@ -25,18 +25,36 @@ const isShareRow = (row) => String(row?.shareType || '').trim().toUpperCase() ==
 
 const median = (values) => sharedMedian(values.filter(Number.isFinite));
 
+// The cross-check: a filing of sub-dollar stocks reported in dollars has the same median as a filing of
+// $50 stocks reported in thousands, so the median alone cannot tell them apart. When the caller knows a dollar price per
+// share for some of the same securities (`priceOf(row)`, e.g. the previous published quarter's value ÷ shares), the
+// ratio implied ÷ known decides: near 1 is dollars, near 1/1000 is thousands. A quarter's price move stays inside the
+// bands below; a median ratio outside both is held as UNDETERMINED (values left as filed, multiplier 1).
+export const REFERENCE_DOLLAR_BAND = Object.freeze([1 / 3, 3]);
+export const REFERENCE_THOUSANDS_BAND = Object.freeze([1 / 3000, 3 / 1000]);
+
 /** Which unit a filing's rows were reported in, with the evidence the decision rests on. */
-export function detectValueUnit(rows) {
+export function detectValueUnit(rows, { priceOf = null } = {}) {
   const sample = (rows || []).filter(isShareRow);
   const medianImpliedPrice = median(sample.map((row) => Number(row.value) / Number(row.shares)));
-  const thousands = sample.length >= MIN_SAMPLE_ROWS && medianImpliedPrice != null
+  const sampleRows = sample.length;
+  if (typeof priceOf === 'function') {
+    const ratios = sample.map((row) => { const known = Number(priceOf(row)); return known > 0 ? (Number(row.value) / Number(row.shares)) / known : NaN; }).filter(Number.isFinite);
+    if (ratios.length >= MIN_SAMPLE_ROWS) {
+      const ratio = median(ratios);
+      const within = ([low, high]) => ratio >= low && ratio <= high;
+      const reportedUnit = within(REFERENCE_DOLLAR_BAND) ? 'USD' : within(REFERENCE_THOUSANDS_BAND) ? 'USD_THOUSANDS' : 'UNDETERMINED';
+      return { reportedUnit, multiplier: reportedUnit === 'USD_THOUSANDS' ? THOUSANDS_MULTIPLIER : 1, basis: 'REFERENCE_PRICE_RATIO', medianImpliedPrice, medianReferenceRatio: ratio, referenceRows: ratios.length, sampleRows };
+    }
+  }
+  const thousands = sampleRows >= MIN_SAMPLE_ROWS && medianImpliedPrice != null
     && medianImpliedPrice >= THOUSANDS_MEDIAN_FLOOR && medianImpliedPrice < THOUSANDS_MEDIAN_CEILING;
   return {
     reportedUnit: thousands ? 'USD_THOUSANDS' : 'USD',
     multiplier: thousands ? THOUSANDS_MULTIPLIER : 1,
     basis: 'MEDIAN_IMPLIED_PRICE_OF_SHARE_ROWS',
     medianImpliedPrice,
-    sampleRows: sample.length
+    sampleRows
   };
 }
 
@@ -44,8 +62,8 @@ export function detectValueUnit(rows) {
  * A filing bundle ({ rows, cover, ... }) with values in whole dollars. The decision is returned as `valueUnit`;
  * the cover's tableValueTotal is scaled with the rows so value reconciliation keeps comparing like with like.
  */
-export function normalizeFilingValueUnit(bundle) {
-  const valueUnit = detectValueUnit(bundle?.rows);
+export function normalizeFilingValueUnit(bundle, options = {}) {
+  const valueUnit = detectValueUnit(bundle?.rows, options);
   if (valueUnit.multiplier === 1) return { ...bundle, valueUnit };
   const scale = (value) => { const number = readNumber(value); return number == null ? value : number * valueUnit.multiplier; };
   return {

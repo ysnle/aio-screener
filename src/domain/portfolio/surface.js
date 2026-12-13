@@ -531,6 +531,8 @@ export function derivePortfolioSurface({ state = {}, liveData = {}, vix = null, 
     // Every balance in its own currency, the unit of the cash total and the rate basis used (or what was held).
     cashBalances: Object.freeze(cashBalances.map((row) => Object.freeze({ ...row }))),
     cashHeld,
+    // An old single cash value whose currency was never declared: outside every total until the reader names its unit.
+    cashLegacyHeld: Number.isFinite(state?.cashLegacyHeld) ? state.cashLegacyHeld : null,
     cashInvalidCount,
     cashConversion: Object.freeze({ target: cashConversion.target, converted: cashConversion.converted, basisLabel: cashConversion.basisLabel, held: cashConversion.held,
       appRate: cashConversion.parts.some((part) => part.basis === 'app-close') ? cashConversion.appFx?.rate ?? null : null }),

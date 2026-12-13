@@ -87,7 +87,7 @@ export function buildKoreaParticipation({ rows=[], themes={}, nowMs=Date.now(), 
   const lead5=allGroups.filter(g=>g.ret5d!=null&&!g.smallSample).sort((a,b)=>b.ret5d-a.ret5d)[0]||null;
   const leader5=lead5&&date ? {name:lead5.themeName||lead5.name,ret5d:lead5.ret5d,date} : null;
   const headline=!date ? '한국 종가 표본의 기준일을 확인하지 못했습니다.' : breadth50.pct == null ? '한국 표본의 이동평균 자료가 부족합니다.'
-    : `AIO 추적 종목(한국) ${observed.length}개 중 50일선 위 ${breadth50.pct.toFixed(1)}%${returns.ret3m!=null ? `, 3개월 수익률 중앙값 ${sgn(returns.ret3m)}` : ''}.`;
+    : `AIO 추적 종목(한국) 50일선 판정 ${breadth50.count}개 중 50일선 위 ${breadth50.pct.toFixed(1)}%${returns.ret3m!=null ? `, 3개월 수익률 중앙값 ${sgn(returns.ret3m)}` : ''}.`;
   const session=date ? sessionRead({observed,date,index}) : null;
   return {available:!!date,date,latestDate:latest?.date||null,delayed:date!==latest?.date,population:population.length,observed:observed.length,excluded:population.length-observed.length,breadth50,breadth200,returns,groups,leader5,headline,session,
     watch:['코스피·코스닥 방향과 50·200일선 위 종목 비율이 함께 개선되는지 확인합니다. 지수만 오르면 소수 종목 집중 가능성을 점검합니다.',

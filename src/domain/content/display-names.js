@@ -8,7 +8,11 @@ export const INDEX_NAMES = Object.freeze({ sox: '반도체(SOX)', ndx: '나스�
 
 // Funds that track an index. A fund's value is named by its own symbol and the word ETF ("SOXX(ETF)"), never by the
 // index name — the one rule for every label table (market-charts CHART_INDEXES, index-levels, market-story bars).
-export const ETF_TRACKS = Object.freeze({ SOXX: 'sox', SMH: 'sox', QQQ: 'ndx', SPY: 'spx', VOO: 'spx', IVV: 'spx', DIA: 'dow', IWM: 'rut' });
+// SPLG trades as SPYM since its ticker change; both spellings are the same fund.
+export const ETF_TRACKS = Object.freeze({ SOXX: 'sox', SMH: 'sox', QQQ: 'ndx', QQQM: 'ndx', SPY: 'spx', VOO: 'spx', IVV: 'spx', SPLG: 'spx', SPYM: 'spx', DIA: 'dow', IWM: 'rut' });
+// Every fund that tracks an index (a chart reads it as the index, not a company). RSP is also the series the 동일가중
+// close names ("동일가중 S&P 500(RSP)"), so it stays out of ETF_TRACKS and its banned-spelling rule.
+export const INDEX_FUNDS = Object.freeze([...Object.keys(ETF_TRACKS), 'RSP']);
 export const fundName = (symbol) => `${String(symbol || '').toUpperCase()}(ETF)`;
 
 /** The name of a close-history series: an index by its index name, a fund by fundName ("SOXX(ETF)"). */

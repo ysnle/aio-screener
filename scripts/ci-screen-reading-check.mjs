@@ -103,7 +103,7 @@ await section('validator', async () => {
   const wrong = validateScreenReading(GOOD.replace('24.56', '26.1').replace('343bp', '351bp'), packet);
   check('v60.31 ② a figure the packet does not carry is blocked, naming the figure', wrong.issues.some((issue) => issue.startsWith('figure-unsupported') && issue.includes('26.1') && issue.includes('351bp')), JSON.stringify(wrong));
   check('v60.31 a sign against the packet is blocked (-40% for +40%), a date the packet lacks is blocked (11/19)',
-    validateScreenReading(GOOD.replace('+40%', '-40%'), packet).issues.some((issue) => issue.startsWith('figure-unsupported'))
+    validateScreenReading(GOOD.replace('+40%', '-40%'), packet).issues.some((issue) => issue.startsWith('figure-direction-mismatch'))
       && validateScreenReading(GOOD.replace('11/18', '11/19'), packet).issues.some((issue) => issue.includes('11/19')));
   {
     // Sources stay off the face: a publisher in an attribution is taken out and warned about, never blocking.

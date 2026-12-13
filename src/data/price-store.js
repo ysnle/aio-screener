@@ -558,7 +558,16 @@ export function setLiveData(sym, data, meta, root = globalThis) {
     && (sourceKind === ((root.AIO_SOURCE_KIND || {}).LIVE || 'LIVE') || sourceKind === ((root.AIO_SOURCE_KIND || {}).DELAYED || 'DELAYED')) ? 'decision' : 'none';
   if (metric) { metric.allowedUse = allowedUse; metric.decisionUse = allowedUse; metric.sourceKind = sourceKind; }
   root._liveData = root._liveData || {};
-  root._liveData[sym] = Object.assign({}, root._liveData[sym] || {}, {
+  // An observation never overwrites a newer one (a late snapshot 99 over a live 101): a write without an observation
+  // time, or with an older one, leaves a timed stored price as it is.
+  var held = root._liveData[sym];
+  var heldAt = held && positive(held.price) != null ? canonicalEpochMs(held.quoteEnvelope?.observedAt ?? held.observedAt) : null;
+  var nextAt = canonicalEpochMs(observedAt);
+  if (heldAt != null && (nextAt == null || nextAt < heldAt)) return false;
+  // The stored envelope described the quote being replaced; the new write has its own fields.
+  var base = Object.assign({}, held || {});
+  delete base.quoteEnvelope;
+  root._liveData[sym] = Object.assign(base, {
     price: price,
     pct: pct != null && isFinite(Number(pct)) ? Number(pct) : null,
     source: source,

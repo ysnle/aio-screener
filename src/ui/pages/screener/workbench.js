@@ -6,7 +6,10 @@ import { createSavedScreen, exportSavedScreen, importSavedScreen } from '../../.
 import { createScreenDefinition } from '../../../data/contracts/screener.js';
 import { finiteNumber as finite } from '../../../domain/shared/number.js';
 import { readRsiRange, screenConditions } from './filters.js';
-import { BUILDER_FIELDS, FILTER_LABELS, RUN_CONDITION_FIELDS, SCREENER_COLUMN_REGISTRY, scopedRows, selectedValue } from './model.js';
+import { BUILDER_FIELDS, FILTER_LABELS, RUN_CONDITION_FIELDS, SCREENER_COLUMN_REGISTRY, conditionSourceStates, customRead, scopedRows, selectedValue } from './model.js';
+import { parseConditionValue, withConditionVerdicts } from '../../../domain/screener/custom-conditions.js';
+// The rows a run of `definition` judges: each with the table's verdicts for the definition's 맞춤 조건.
+const prepareConditionRows = (definition) => (rows) => withConditionVerdicts(rows, definition?.customConditions, customRead);
 // v58.75 (teach-and-check D5): one folded block at the top of the condition editor — why this screen's condition is used,
 // where it tends to work and not, its common failure, the columns that show it (their header hints carry the formulas),
 // and one line on today's shared market state. The open/closed state survives re-renders.
@@ -88,6 +91,10 @@ export function builderConditions(documentRef) {
 export function createWorkbenchController(ctx) {
   const { documentRef, root, store, page, bag, workbench, sortState, visibleLimit, columnState, selectedSymbols, compareSymbols, liveReader, watchlistReader, profileReader, onWatchlistToggle, onProfileChange, onUniverseScopeChange } = ctx;
   ctx.readBuilderConditions = () => builderConditions(documentRef);
+  const restoreConditions = () => {
+    const input = documentRef.getElementById('scr-custom-conditions');
+    if (input) input.value = JSON.stringify(ctx.activeDefinition?.customConditions || []);
+  };
       ctx.workbenchStatus = documentRef.getElementById('scr-workbench-status');
       const definitionEditor = documentRef.getElementById('scr-definition-editor');
       const conditionEditor = documentRef.getElementById('scr-condition-panel');
@@ -133,6 +140,7 @@ export function createWorkbenchController(ctx) {
                  const result = await workbench.replay(entry.id);
                  if (!ctx.mountActive || run !== ctx.runGeneration) return;
                  ctx.activeDefinition = result.definition; ctx.activeScreenId = ctx.activeDefinition.screenId;
+                 restoreConditions();
                  ctx.activeResult = result; ctx.activeRows = result.rows;
                  selectedSymbols.clear(); visibleLimit.value = 12;
                  // Codex browser audit H113: the replay header names which run, when, and on what data; the previous
@@ -165,9 +173,11 @@ export function createWorkbenchController(ctx) {
          try {
            const saved = createSavedScreen({ definition });
            ctx.activeDefinition = saved.definition;
+           restoreConditions();
            ctx.activeScreenId = ctx.activeDefinition.screenId;
            if (typeof workbench.run !== 'function') throw new Error('SCREEN_ENGINE_UNAVAILABLE');
-           const result = await workbench.run(ctx.activeDefinition);
+           // The 맞춤 조건 verdicts go on every row with the table's own evaluator and reader before the run.
+           const result = await workbench.run(ctx.activeDefinition, { prepareRows: prepareConditionRows(ctx.activeDefinition) });
            if (generation !== ctx.runGeneration || !ctx.mountActive) return;
            if (result?.rows) {
              ctx.activeResult = result;
@@ -266,7 +276,11 @@ export function createWorkbenchController(ctx) {
            return [];
          });
          const current = ctx.activeDefinition.filtersAST?.type === 'and' ? ctx.activeDefinition.filtersAST.children || [] : [ctx.activeDefinition.filtersAST];
-         return createScreenDefinition({ ...ctx.activeDefinition, filtersAST: { type: 'and', children: [
+         // The 맞춤 조건 the table applies enter the run with the editor's conditions, so the run's passed set and its
+         // replay are the table's.
+         const customConditions = parseConditionValue(selectedValue(documentRef, 'scr-custom-conditions'));
+         const { customConditions: _previous, ...base } = ctx.activeDefinition;
+         return createScreenDefinition({ ...base, customConditions, filtersAST: { type: 'and', children: [
            ...current.filter(node => node?.origin !== 'visual-builder' && node?.origin !== 'market-scope'),
            ...nodes.map(node => ({ ...node, origin: 'visual-builder' })),
            { type: 'enum', field: 'identity.market', values: [selectedValue(documentRef, 'scr-listing-market') || 'US'], origin: 'market-scope', nullPolicy: 'unknown' }
@@ -279,9 +293,11 @@ export function createWorkbenchController(ctx) {
           const definition = ctx.buildVisualDefinition() || ctx.activeDefinition;
           if (!definition || typeof workbench.preview !== 'function') return null;
           const current = selectScreenerState(store.getState());
-          const key = `${definition.definitionHash || definition.screenId}|${current?.snapshotId || 'unknown'}|${current?.workbenchHash || ''}`;
+          // A 맞춤 조건 whose file arrives later changes the preview without changing the definition, so its state is in the key.
+          const sources = [...conditionSourceStates(root, definition.customConditions || []).entries()].map(([id, item]) => `${id}:${item.state}`).join(',');
+          const key = `${definition.definitionHash || definition.screenId}|${current?.snapshotId || 'unknown'}|${current?.workbenchHash || ''}|${sources}`;
           if (key === ctx.activePreviewKey && ctx.activePreview) return ctx.activePreview;
-          try { ctx.activePreview = workbench.preview(definition); ctx.activePreviewKey = key; }
+          try { ctx.activePreview = workbench.preview(definition, { prepareRows: prepareConditionRows(definition) }); ctx.activePreviewKey = key; }
           catch (_) { ctx.activePreview = null; ctx.activePreviewKey = null; }
           return ctx.activePreview;
         };
@@ -301,6 +317,7 @@ export function createWorkbenchController(ctx) {
            else if (control) control.value = id === 'scr-min-rank' ? '0' : '';
          });
          visibleLimit.value = 12;
+         restoreConditions();
          sortState.column = 'screenRank'; sortState.ascending = true;
          documentRef.getElementById('scr-order').value = 'screenRank';
          ctx.syncDefinitionEditor(); ctx.renderWorkbench(); ctx.renderNow();
@@ -333,6 +350,7 @@ export function createWorkbenchController(ctx) {
     } else if (action === 'screen-new') {
            ++ctx.runGeneration;
            ctx.activeDefinition = ctx.defaultScreens()[0]?.definition || null;
+           restoreConditions();
            ctx.activeScreenId = null;
            ctx.activeResult = null;
            ctx.activeRows = null;
@@ -367,6 +385,7 @@ export function createWorkbenchController(ctx) {
              const saved = parsed.definition ? importSavedScreen(JSON.stringify(parsed)) : createSavedScreen({ definition: parsed });
              ++ctx.runGeneration;
              ctx.activeDefinition = saved.definition;
+             restoreConditions();
              ctx.activeScreenId = ctx.activeDefinition.screenId;
              ctx.activeResult = null;
              ctx.activeRows = null;

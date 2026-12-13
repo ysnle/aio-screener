@@ -28,6 +28,7 @@ export function portfolioReducer(state = createInitialPortfolioState(), action =
       cashCurrency: String(payload.cashCurrency || '').trim().toUpperCase() || null,
       // per-currency cash balances; enumerated here so the reducer does not drop them (the P1194 class).
       ...(Array.isArray(payload.cashBalances) ? { cashBalances: payload.cashBalances.map((row) => ({ ...row })) } : {}),
+      cashLegacyHeld: Number.isFinite(payload.cashLegacyHeld) ? payload.cashLegacyHeld : null,
       fxLegs: Array.isArray(payload.fxLegs) ? payload.fxLegs.map((leg) => ({ ...leg })) : [],
       updatedAt: action.meta?.updatedAt || payload.updatedAt || state.updatedAt || null
     };

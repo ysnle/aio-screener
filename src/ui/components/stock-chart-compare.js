@@ -1,7 +1,7 @@
 // v58.79 (owner 2026-10-25, chart review): compare the stock with up to three other symbols on the same daily chart —
 // same-theme chips (smallest sub-theme first) or any ticker typed in — rebased to the stock's close at the start of the
 // last six months, plus a period-return table. The picks stay in memory for this page; nothing is stored.
-import { chartPeers, rebasedLine, periodReturns, alignedPeriodReturns, COMPARE_PERIODS, COMPARE_MAX, COMPARE_WINDOW } from '../../domain/technical/chart-compare.js';
+import { chartPeers, rebasedLine, periodReturns, alignedPeriodReturns, alignedEnd, COMPARE_PERIODS, COMPARE_MAX, COMPARE_WINDOW } from '../../domain/technical/chart-compare.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
 import { completedSettledBars } from '../../data/settled-daily-bars.js';
 import { changeText } from '../../domain/shared/number.js';
@@ -34,6 +34,23 @@ export function comparePickAction(picks, pick, sym) {
   return picks.length >= COMPARE_MAX ? 'full' : 'add';
 }
 export const compareFullText = () => `비교는 ${COMPARE_MAX}개까지입니다, 하나를 빼고 다시 넣으세요`;
+
+/**
+ * One ticket per pick: a bars request answers only if no later add or remove of the same pick came after it, so an
+ * add, remove and re-add while the first request is pending draws one line, not two.
+ */
+export function pickTickets() {
+  const issued = new Map();
+  return {
+    issue: (pick) => { const ticket = (issued.get(pick) || 0) + 1; issued.set(pick, ticket); return ticket; },
+    current: (pick, ticket) => issued.get(pick) === ticket
+  };
+}
+
+/** The row name of a pick whose latest close is an earlier day's: "SPY (12/11 종가)". */
+export function compareRowName(name, end) {
+  return end?.carried ? `${name} (${Number(end.date.slice(5, 7))}/${Number(end.date.slice(8, 10))} 종가)` : name;
+}
 
 export function attachChartCompare({ doc, root, sym, instance, analysis }) {
   doc.getElementById('stock-chart-compare')?.remove();
@@ -83,7 +100,7 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     const body = el(doc, 'tbody');
     for (const [name, list, color] of rows) {
       const tr = el(doc, 'tr');
-      const nameCell = el(doc, 'th', name);
+      const nameCell = el(doc, 'th', list && list !== bars ? compareRowName(name, alignedEnd(bars, list)) : name);
       nameCell.scope = 'row';
       if (color) nameCell.style.borderLeft = `3px solid ${color}`;
       tr.append(nameCell);
@@ -98,12 +115,17 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     const line = rebasedLine(bars, list);
     if (!line) return false;
     const color = COLORS[picks.indexOf(pick) % COLORS.length];
+    // A pick has at most one line: a line already drawn for it is replaced, never left beside the new one.
+    const old = series.get(pick);
+    if (old) { try { chart.removeSeries(old); } catch (_) {} }
     const s = chart.addLineSeries({ color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, title: pick });
     s.setData(line.points);
     series.set(pick, s);
     return true;
   };
+  const tickets = pickTickets();
   const remove = (pick) => {
+    tickets.issue(pick);
     const s = series.get(pick);
     if (s) { try { chart.removeSeries(s); } catch (_) {} series.delete(pick); }
     picks.splice(picks.indexOf(pick), 1);
@@ -114,10 +136,11 @@ export function attachChartCompare({ doc, root, sym, instance, analysis }) {
     if (action === 'remove') { remove(pick); status.hidden = true; syncChips(); renderTable(); return; }
     if (action === 'full') { status.hidden = false; status.textContent = compareFullText(); return; }
     picks.push(pick);
+    const ticket = tickets.issue(pick);
     syncChips();
     status.hidden = false; status.textContent = `${pick} 일봉을 불러오는 중…`;
     const list = await barsFor(root, pick, bars.at(-1)?.time);
-    if (!picks.includes(pick) || !doc.getElementById('stock-chart-compare')) return;
+    if (!tickets.current(pick, ticket) || !picks.includes(pick) || !doc.getElementById('stock-chart-compare')) return;
     if (!list || !draw(pick, list)) { picks.splice(picks.indexOf(pick), 1); status.textContent = `${pick}의 일봉을 받지 못해 비교하지 않았습니다`; syncChips(); return; }
     status.hidden = true;
     renderTable();

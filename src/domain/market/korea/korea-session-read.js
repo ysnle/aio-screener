@@ -21,6 +21,8 @@ import { withObjectParticle } from '../../content/korean-particle.js';
 // else the closing wrap report of the session (index-wrap-report.js) — its reason said as the reporting's, or only that it
 // covered the move when its headline gives none. "없습니다" only when neither exists.
 function causeSaid(pull, kr, linked, wrap) {
+  // A session that prints 0.0% has no direction to explain: no "이 상승의 이유" on a +0.03% day.
+  if (!Number.isFinite(kr.move) || Number(Math.abs(kr.move).toFixed(1)) === 0) return NOTHING;
   const names = (pull?.candidates || []).slice(0, 3).filter((row) => row?.name && Number.isFinite(row.change));
   const down = kr.move < 0;
   const move = down ? '하락' : '상승';

@@ -13,7 +13,7 @@
 // RALLY_COUNT_MODEL stamps the rows the producer writes (fieldMeta.rallyPhase.model); the reader withholds rows counted
 // under another model, and the producer rewrites every warmed row of its one-year window on each run.
 import { RULES } from '../../rules/thresholds.js';
-import { finiteNumber as finite, readNumber } from '../../shared/number.js';
+import { finiteNumber as finite, readNumber, pctChange } from '../../shared/number.js';
 import { resolveMarketCalendarSession } from '../session/market-calendar.js';
 import { FOLLOW_THROUGH_WORDS as W } from '../../content/rebound-words.js';
 import { shortDate as md } from '../../content/date-labels.js';
@@ -38,10 +38,10 @@ export function rallyAttemptSeries(bars = [], rules = RULES.rallyAttempt) {
     let high = -Infinity;
     for (let j = Math.max(0, i - rules.lookbackSessions + 1); j <= i; j += 1) { const c = finite(bars[j]?.close); if (c != null && c > high) high = c; }
     const prev = i > 0 ? finite(bars[i - 1]?.close) : null;
-    const gainPct = prev ? (close / prev - 1) * 100 : null;
+    const gainPct = prev ? pctChange(close, prev) : null;
     let followThrough = false, failed = false;
     if (phase === RALLY_PHASE.none) {
-      if (close <= high * (1 - rules.correctionPct / 100)) { phase = RALLY_PHASE.attempt; lowIndex = i; }
+      if (pctChange(close, high) <= -rules.correctionPct) { phase = RALLY_PHASE.attempt; lowIndex = i; }
     } else if (close < bars[lowIndex].close) {
       failed = phase === RALLY_PHASE.confirmed;
       phase = RALLY_PHASE.attempt; lowIndex = i;
@@ -50,7 +50,7 @@ export function rallyAttemptSeries(bars = [], rules = RULES.rallyAttempt) {
     } else if (phase === RALLY_PHASE.attempt) {
       const day = i - lowIndex; // the low is day 0
       const volume = finite(bars[i]?.volume), prevVolume = finite(bars[i - 1]?.volume);
-      if (day >= rules.minDay && gainPct != null && gainPct >= rules.gainPct - 1e-9 && volume != null && prevVolume != null && volume > prevVolume) {
+      if (day >= rules.minDay && gainPct != null && gainPct >= rules.gainPct && volume != null && prevVolume != null && volume > prevVolume) {
         phase = RALLY_PHASE.confirmed; followThrough = true;
       }
     }

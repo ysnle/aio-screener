@@ -31,12 +31,14 @@ export const KOREA_LINK_WORDS = Object.freeze({
   sum20: '한 달 합은 {s}',
   // Every meaning ends on what to check next (DESIGN §6.2 C5: the 한국 view's first screen carries its next check).
   meaning: Object.freeze({
-    'buy-early': '하루 순매수로는 한 달 이어진 매도 흐름이 바뀌었다고 보기 이릅니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
-    'buy-turning': '한 주 합이 순매수로 돌아서, 한 달 이어진 매도가 멈추는지 확인되는 중입니다.',
+    // A sum's sign is a sum, not a run: "한 달 이어진 매도" was said from a negative 20-session sum alone.
+    'buy-early': '하루 순매수이고, 한 주와 한 달 합은 아직 순매도입니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
+    'buy-turning': '한 주 합이 이날 순매수로 돌아섰고, 한 달 합은 아직 순매도입니다. 한 달 합까지 돌아서는지가 다음에 볼 것입니다.',
+    'buy-week': '한 주 합은 순매수, 한 달 합은 아직 순매도입니다. 한 달 합까지 돌아서는지가 다음에 볼 것입니다.',
     // So-what: a rise foreign money sold into has the weaker footing (12/10 phone head carried no consequence).
     'sell-up': '코스피는 올랐지만 외국인이 판 상승이라, 오름세를 이어갈 힘은 아직 약한 쪽입니다. 외국인 매도가 멈추는지가 다음에 볼 것입니다.',
-    'sell-down': '외국인 매도가 지수 하락과 같은 방향으로 이어지는 중이라, 그 매도가 멈추는지가 다음에 볼 것입니다.',
-    'buy-ongoing': '외국인 매수가 이어지며 지수를 받치는 쪽입니다. 한 주 합이 순매수를 지키는지가 다음에 볼 것입니다.',
+    'sell-down': '외국인 순매도가 지수 하락과 같은 방향이고 한 달 합도 순매도라, 그 매도가 멈추는지가 다음에 볼 것입니다.',
+    'buy-ongoing': '하루 순매수이고 한 달 합도 순매수라 지수를 받치는 쪽입니다. 한 주 합이 순매수인지가 다음에 볼 것입니다.',
     'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음에 볼 것입니다.'
   }),
   label: Object.freeze({ session: '미국장과 한국장', flows: '외국인 수급' }),
@@ -48,9 +50,9 @@ export const KOREA_LINK_WORDS = Object.freeze({
     semisAgainst: '앞선 {usDay} 반도체(SOX)는 {m}로 반대 방향',
     flows: '{day} 순매수 {parts}',
     flowPart: '{who} {v}',
-    // The history's won row is the 08:00 KST cut, so its one-session move is said on that basis (A-06: one bare won figure
-    // beside the 08:00-cut live cell read as two values of one move).
-    won: '원/달러 {w}(08:00 기준 하루)',
+    // The history's won row is the 08:00 KST cut, so its one-session move is said up to that cut, dated (A-06: one bare won
+    // figure beside the 08:00-cut live cell read as two values of one move; the row dated the KOSPI day is cut after it).
+    won: '원/달러 {w}({cut} 08:00까지 하루)',
     said: '{parts}.'
   })
 });

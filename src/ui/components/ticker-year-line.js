@@ -9,9 +9,25 @@ import { extremeWord } from '../../domain/technical/definitions.js';
 import { changeText } from '../../domain/shared/number.js';
 import { shortDate, shortDateAgainst } from '../../domain/content/date-labels.js';
 import { createTrendChart } from './trend-chart.js';
+import { priceUnitOf } from '../../domain/instruments/market-instruments.js';
+import { RULES } from '../../domain/rules/thresholds.js';
 import { el } from './dom.js';
 
-const drawn = new WeakMap(); // host → { sym, live, read, money, root, outside }
+const drawn = new WeakMap(); // host → { sym, live, read, money, root, outside, failedAt }
+// A failed or empty read is asked again on a later repaint, but not on every one.
+export const YEAR_LINE_RETRY_MS = 60_000;
+
+/** Whether a repaint for `sym` reuses what the host holds (true) or reads the bars again (false). */
+export function yearLineHeld(held, sym, nowMs = Date.now()) {
+  if (held?.sym !== sym) return false;
+  return held.failedAt == null || nowMs - held.failedAt < YEAR_LINE_RETRY_MS;
+}
+
+/** The line's name by the span it draws: a full year (240+ closes) is 1년, a shorter history says its session count. */
+export function yearLineLabel(symbol, series) {
+  const n = Array.isArray(series) ? series.length : 0;
+  return n >= RULES.technical.fullYearSessions ? `${symbol} 1년 종가` : `${symbol} 최근 ${n}거래일 종가`;
+}
 
 // The marks are completed closes; the header's live price is not mixed in. When it has gone past either mark, neither is
 // named the year's high or low: both read as the close they are.
@@ -23,7 +39,7 @@ function paint(doc, host, view) {
   const pct = (value) => changeText(value);
   const mark = (row, word) => `${view.outside ? '종가 기준' : word} ${money(row.value)} (${shortDateAgainst(row.date, read.asOf)})`;
   const chart = createTrendChart(doc, {
-    series: read.series, format: money, label: `${symbol} 1년 종가`, height: 140,
+    series: read.series, format: money, label: yearLineLabel(symbol, read.series), height: 140,
     longGuide: { series: read.ma200Series },
     // The marks are closes and the distance line is from the intraday high: each says which (extremeWord).
     marks: [{ ...read.high, side: 'above', label: mark(read.high, extremeWord({ side: 'high' })) }, { ...read.low, side: 'below', label: mark(read.low, extremeWord({ side: 'low' })) }]
@@ -40,7 +56,7 @@ function paint(doc, host, view) {
   host.setAttribute('role', 'button');
   host.tabIndex = 0;
   host.title = `${symbol} 기술적 분석에서 보기`;
-  host.setAttribute('aria-label', `${symbol} 1년 종가, ${[closeText, state.textContent].filter(Boolean).join(' · ')}. 기술적 분석에서 보기`);
+  host.setAttribute('aria-label', `${yearLineLabel(symbol, read.series)}, ${[closeText, state.textContent].filter(Boolean).join(' · ')}. 기술적 분석에서 보기`);
   host.hidden = false;
 }
 
@@ -53,12 +69,12 @@ export function renderTickerYearLine(doc, host, { root, symbol, money, live = nu
   if (!host) return;
   const sym = String(symbol || '').trim().toUpperCase();
   const held = drawn.get(host);
-  if (held?.sym === sym) {
+  if (yearLineHeld(held, sym)) {
     held.live = live;
     if (held.read && outsideOf(held.read, live) !== held.outside) paint(doc, host, held);
     return;
   }
-  const view = { sym, live, read: null, money: null, root, outside: false };
+  const view = { sym, live, read: null, money: null, root, outside: false, failedAt: null };
   drawn.set(host, view);
   host.dataset.symbol = sym;
   host.hidden = true;
@@ -68,8 +84,8 @@ export function renderTickerYearLine(doc, host, { root, symbol, money, live = nu
   loadCompletedDailyBars(root, sym).catch(() => ({ bars: [], payload: null })).then(({ bars, payload }) => {
     if (drawn.get(host) !== view) return;
     const read = yearCloseRead(bars);
-    if (!read) return;
-    const currency = /\.K[SQ]$/.test(sym) ? 'KRW' : payload?.meta?.currency || null;
+    if (!read) { view.failedAt = Date.now(); return; }
+    const currency = priceUnitOf(sym, payload?.meta?.currency || null);
     Object.assign(view, { read, money: (value) => money(value, currency) });
     paint(doc, host, view);
   });

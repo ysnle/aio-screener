@@ -6,6 +6,8 @@ import { atomicWriteFile } from '../lib/atomic-write.mjs';
 import { listingMarketOfSymbol } from '../../src/domain/market/session/session-time.js';
 import { evaluateSymbolSignals, BREADTH_SIGNAL_MODEL_VERSION } from '../../src/domain/market/breadth/breadth-signals.js';
 import { round } from '../lib/producer-math.mjs';
+import { isIsoDay } from '../../src/domain/shared/session-date.js';
+import { countOpenSessionsBetween } from '../../src/domain/market/session/market-calendar.js';
 import { isSessionComplete, sessionSegmentOfSymbol } from '../../src/domain/screener/price-factors.js';
 import { REPO_ROOT, HIST } from './paths.mjs';
 import { normalizeHistoryRows, keepCheckTimes } from './history.mjs';
@@ -23,6 +25,15 @@ import { RALLY_COUNT_MODEL, RALLY_COUNT_RULE } from '../../src/domain/market/reg
 export const RISING_LOOKBACK = 10;
 // Dates newer than this many calendar days may still be revised (late bars, dividend-adjusted closes); older ones keep their first value.
 export const BREADTH_REVISION_DAYS = 7;
+
+// Whether `previous` is the session right before `date` on the row's own exchange calendar (US or KR). Other listings
+// have no registered calendar here and keep the array order.
+export function previousSessionAdjacent(previous, date, market) {
+  if (!isIsoDay(previous) || !isIsoDay(date)) return false;
+  if (market !== 'us' && market !== 'kr') return previous < date;
+  return countOpenSessionsBetween(previous, date, market === 'kr' ? 'KR' : 'US') === 1;
+}
+
 export function computeScreenerBreadthHistory(syms, results, maxRows = 252, nowMs = Date.now(), assetTypeOf = null, sp500Members = null) {
   const isMember = (sym) => sp500Members instanceof Set && sp500Members.has(String(sym || '').toUpperCase());
   // Breadth is a share of stocks; ETFs (index trackers, VIX products) are excluded from both
@@ -67,14 +78,20 @@ export function computeScreenerBreadthHistory(syms, results, maxRows = 252, nowM
       if (signal.newLow) { bucket.newLows += 1; bucket.contributors.newLow.push([sym, change, assetType, caSuspected]); }
     }
   };
-  const update = (bucket, values, prefix, finitePrefix, index, observedAt) => {
+  // `adjacent`: the row's previous close is the calendar's previous session. A stock whose close of the session before is
+  // missing (a halt, a feed gap) would otherwise be compared with an older close and counted as that day's advance or
+  // decline (a two-session move on a one-session count); it is left out of that day's count (its moving-average windows,
+  // read over its own closes, still count).
+  const update = (bucket, values, prefix, finitePrefix, index, observedAt, adjacent = true) => {
     const value = values[index];
     const previous = values[index - 1];
     if (!Number.isFinite(value) || !Number.isFinite(previous)) return;
-    bucket.eligible += 1;
-    if (value > previous) bucket.advances += 1;
-    else if (value < previous) bucket.declines += 1;
-    else bucket.unchanged += 1;
+    if (adjacent) {
+      bucket.eligible += 1;
+      if (value > previous) bucket.advances += 1;
+      else if (value < previous) bucket.declines += 1;
+      else bucket.unchanged += 1;
+    }
     if (observedAt && (!bucket.observedAt || Date.parse(observedAt) > Date.parse(bucket.observedAt))) bucket.observedAt = observedAt;
     for (const window of windows) {
       if (index + 1 < window) continue;
@@ -112,11 +129,12 @@ export function computeScreenerBreadthHistory(syms, results, maxRows = 252, nowM
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isSessionComplete(date, sessionSegment, nowMs)) continue;
       const observedAt = row.observedAts?.[index] || `${date}T00:00:00.000Z`;
       const bucket = getBucket(date);
-      update(bucket.all, values, prefix, finitePrefix, index, observedAt);
-      if (bucket[market]) update(bucket[market], values, prefix, finitePrefix, index, observedAt);
+      const adjacent = previousSessionAdjacent(String(row.dates[index - 1] || ''), date, market);
+      update(bucket.all, values, prefix, finitePrefix, index, observedAt, adjacent);
+      if (bucket[market]) update(bucket[market], values, prefix, finitePrefix, index, observedAt, adjacent);
       addSignals(bucket.all, signals[index], row.sym);
       if (bucket[market]) addSignals(bucket[market], signals[index], row.sym);
-      if (market === 'us' && isMember(row.sym)) { update(bucket.sp500, values, prefix, finitePrefix, index, observedAt); addSignals(bucket.sp500, signals[index], row.sym); }
+      if (market === 'us' && isMember(row.sym)) { update(bucket.sp500, values, prefix, finitePrefix, index, observedAt, adjacent); addSignals(bucket.sp500, signals[index], row.sym); }
     }
   }
 

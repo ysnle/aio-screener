@@ -17,6 +17,7 @@
 import { ROUTE_HUBS, routeLabel } from './route-hubs.js';
 import { searchCandidates } from '../../domain/instruments/resolve-name.js';
 import { loadKnowledgeSearch, normalize, openKnowledgeResult } from '../knowledge/glossary-bridge.js';
+import { queryForms, stripQuestion, termRank } from '../knowledge/search-query.js';
 import { renderDataState } from '../components/data-state.js';
 import { openLayer } from '../behaviors/layers.js';
 import { nextOptionIndex } from '../behaviors/listbox.js';
@@ -87,20 +88,14 @@ export function matchViews(query, doc) {
  * definitions (KOSPI's names its largest member) and is a stock or term name, not a topic to look up.
  */
 const DEFINITION_MIN_QUERY = 3;
-// knowledge-search.js scores a key (title, alias) match at this value and a text-only match below it.
-const KEY_MATCH_SCORE = 50;
+// knowledge-search.js scores a key (title, alias) match at 50 and a text-only match at 20–25; a key match read through a
+// derived query form (search-query.js) scores up to 2 lower, so the floor sits just under 50.
+const KEY_MATCH_SCORE = 48;
+// The query is read by search-query.js (question endings, P/E, ROIC/WACC, bracket names); the full term ranks first.
 export function matchTerms(query, glossary = [], limit = GROUP_LIMIT.term) {
-  const q = normalize(query);
-  if (q.length < 2) return [];
-  const rank = (entry) => {
-    const term = normalize(entry.term); const alias = normalize(entry.alias);
-    if (term === q || term.replace(/\s*\(.*$/, '') === q) return 5;
-    if (term.startsWith(q)) return 4;
-    if (term.includes(q)) return 3;
-    if (alias && alias.includes(q)) return 2;
-    return q.length >= DEFINITION_MIN_QUERY && normalize(entry.def).includes(q) ? 1 : 0;
-  };
-  return (Array.isArray(glossary) ? glossary : []).map((entry) => ({ entry, rank: rank(entry) })).filter((row) => row.rank)
+  const forms = queryForms(query);
+  if (!forms.length) return [];
+  return (Array.isArray(glossary) ? glossary : []).map((entry) => ({ entry, rank: termRank(entry, forms, { definitionMinLength: DEFINITION_MIN_QUERY }) })).filter((row) => row.rank)
     .sort((a, b) => b.rank - a.rank || String(a.entry.term).length - String(b.entry.term).length).slice(0, limit).map((row) => row.entry);
 }
 
@@ -109,7 +104,7 @@ export function matchTerms(query, glossary = [], limit = GROUP_LIMIT.term) {
  * 'HY 스프레드'), 2 a word that starts with it ('hy' → 'hynix'), 1 contained, 0 none.
  */
 export function matchStrength(query, names = []) {
-  const q = normalize(query);
+  const q = normalize(stripQuestion(query));
   if (!q) return 0;
   let best = 0;
   for (const raw of names) {

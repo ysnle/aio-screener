@@ -317,10 +317,16 @@ function capitalMap(doc, { capital, selection }) {
   const picker = el(doc, 'div', 'nmap-parts nmap-picker');
   picker.setAttribute('role', 'group');
   picker.setAttribute('aria-label', '가운데 둘 회사, 거래가 많은 순');
-  capitalCompanies(capital).forEach((node) => picker.appendChild(action(doc, 'button', `nmap-part${node.id === view.focus.id ? ' is-active' : ''}`, `${node.name} ${node.count}`, 'ai-map-node', node.id, { pressed: node.id === view.focus.id })));
+  const focusId = view?.focus?.id || null;
+  capitalCompanies(capital).forEach((node) => picker.appendChild(action(doc, 'button', `nmap-part${node.id === focusId ? ' is-active' : ''}`, `${node.name} ${node.count}`, 'ai-map-node', node.id, { pressed: node.id === focusId })));
   section.append(el(doc, 'p', 'nmap-detail-sub', '가운데 둘 회사, 숫자는 거래 수'), picker);
+  // An address naming a company the map does not hold says so; it never shows another company in its place.
+  if (!view?.focus) {
+    section.appendChild(el(doc, 'p', 'nmap-detail-sub nmap-missing', `이 지도에 없는 회사: ${view?.missing || selection.node || ''}`));
+    return section;
+  }
 
-  const { focus, incoming, outgoing, bothSides } = view;
+  const { focus, incoming, guarantees = [], outgoing, bothSides } = view;
   section.appendChild(el(doc, 'p', 'nmap-both-line', bothSides.length
     ? `들어오는 돈과 나가는 약정 양쪽에 있는 회사 ${bothSides.length}곳: ${bothSides.map((node) => node.name).join(', ')}`
     : '들어오는 돈과 나가는 약정 양쪽에 있는 회사 없음'));
@@ -331,15 +337,23 @@ function capitalMap(doc, { capital, selection }) {
   centre.appendChild(el(doc, 'p', 'nmap-detail-sub', [CAPITAL_ROLE_WORDS[focus.role] || focus.role, focus.listed ? focus.id : '비상장'].filter(Boolean).join(' · ')));
   if (focus.listed) centre.appendChild(tickerChip(doc, focus.id, '종목 보기', `${focus.name} (${focus.id}), 종목 개요 열기`));
   const grid = el(doc, 'div', 'nmap-flowgrid');
+  const inColumn = flowColumn(doc, 'nmap-col--in', '들어오는 돈', incoming, '이 회사로 들어오는 투자·대출 없음');
+  // A guarantee pays only on a default: it sits under the money column as its own list, with no bar.
+  if (guarantees.length) {
+    inColumn.appendChild(el(doc, 'h3', 'af-section nmap-col-title', `보증 ${guarantees.length}건`));
+    const list = el(doc, 'ul', 'nmap-flows nmap-flows--guarantee');
+    guarantees.forEach((row) => list.appendChild(flowRow(doc, row)));
+    inColumn.appendChild(list);
+  }
   grid.append(
-    flowColumn(doc, 'nmap-col--in', '들어오는 돈', incoming, '이 회사로 들어오는 투자·대출·보증 없음'),
+    inColumn,
     centre,
     flowColumn(doc, 'nmap-col--out', '나가는 약정', outgoing, '이 회사가 내는 투자·약정 없음')
   );
   section.appendChild(grid);
 
   const seen = new Set();
-  const sources = [...incoming, ...outgoing].flatMap(({ edge }) => (edge.sources || []).map((source) => ({ label: `${source.publisher}${source.title ? `, ${source.title}` : ''}`, url: source.url, note: `${source.date}${edge.sourceKind === 'report' ? `, ${REPORT_STATUS}` : ''}` })))
+  const sources = [...incoming, ...guarantees, ...outgoing].flatMap(({ edge }) => (edge.sources || []).map((source) => ({ label: `${source.publisher}${source.title ? `, ${source.title}` : ''}`, url: source.url, note: `${source.date}${edge.sourceKind === 'report' ? `, ${REPORT_STATUS}` : ''}` })))
     .filter((source) => source.url && !seen.has(source.url) && seen.add(source.url));
   section.appendChild(kindFold(doc, 'sources', `${focus.name} 거래 출처 ${sources.length}건`, [
     el(doc, 'p', 'nmap-fold-copy', `날짜와 출처가 있는 투자·대출·보증·구매 약정·클라우드 사용 약정·임대만 싣고, 공시나 회사 발표 없이 보도만 있는 거래는 '${REPORT_STATUS}'로 표시합니다. 금액은 발표된 기준(집행액, 상한, 최소 약정 등) 그대로이며 기준이 달라 더하지 않습니다. 막대는 같은 열의 달러 금액끼리 비교한 길이입니다. 검토일이 ${CAPITAL_STALE_DAYS}일을 넘으면 기준일 지남이 붙습니다.${capital.dropped ? ` 출처·날짜가 모자란 ${capital.dropped}건은 싣지 않았습니다.` : ''}`),

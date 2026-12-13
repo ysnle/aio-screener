@@ -53,9 +53,12 @@ export function searchFollowUpFields(hosted = []) {
 
 /** Whether a message ran a hosted search: a billed search in its usage, or a server_tool_use / search result block. */
 export function searchedIn(message) {
+  // A result block decides when there is one: a search that came back as an error (web_search_tool_result_error) found
+  // nothing and is not a search that ran, whatever the usage counts.
+  const results = blocksOf(message).filter((block) => block.type === 'web_search_tool_result');
+  if (results.length) return results.some((block) => Array.isArray(block.content));
   const requests = message?.usage?.server_tool_use?.web_search_requests;
-  if (Number.isInteger(requests) && requests > 0) return true;
-  return blocksOf(message).some((block) => block.type === 'web_search_tool_result' || (block.type === 'server_tool_use' && block.name === 'web_search'));
+  return Number.isInteger(requests) && requests > 0;
 }
 
 /** A forced tool_choice: any tool, or one named tool. */
@@ -111,10 +114,19 @@ function untilAborted(promise, signal) {
  * the limit was reached. Rejects with an AbortError when `signal` aborts. Resolves to
  * { outputs: tool_result blocks, results: [{ name, ok, text, asOf, entities }], used: calls run so far }.
  */
-export async function runToolCalls(calls, { root = globalThis, now = Date.now(), used = 0, signal = null, limits = TOOL_LOOP_LIMITS, run = runTool } = {}) {
+export async function runToolCalls(asked, { root = globalThis, now = Date.now(), used = 0, signal = null, limits = TOOL_LOOP_LIMITS, run = runTool } = {}) {
+  // A cancelled question starts no tool, not even one whose turn comes a tick later.
+  if (signal?.aborted) throw signal.reason || abortError();
+  // One call per id: a repeated id is the same call, run once and answered once (two results for one id are refused).
+  const seen = new Set();
+  const calls = (Array.isArray(asked) ? asked : []).filter((call) => !seen.has(call?.id) && seen.add(call?.id));
   const room = Math.max(0, limits.calls - used);
+  const start = (call) => Promise.resolve().then(() => {
+    if (signal?.aborted) throw signal.reason || abortError();
+    return run(call.name, call.input, { root, now, signal });
+  });
   const results = await untilAborted(Promise.all(calls.map((call, index) => (index < room
-    ? bounded(Promise.resolve().then(() => run(call.name, call.input, { root, now, signal })).catch(() => ({ ok: false, text: '자료를 읽는 중 오류가 나서 이 자료는 없습니다.', entities: [] })), limits.callTimeoutMs)
+    ? bounded(start(call).catch(() => ({ ok: false, text: '자료를 읽는 중 오류가 나서 이 자료는 없습니다.', entities: [] })), limits.callTimeoutMs)
     : Promise.resolve({ ok: false, text: `이 질문의 자료 요청 한도(${limits.calls}건)를 넘어 실행하지 않았습니다. 지금 있는 자료로 답하세요.`, entities: [] })))), signal);
   return {
     outputs: calls.map((call, index) => ({ type: 'tool_result', tool_use_id: call.id, content: String(results[index]?.text || '') || '자료가 없습니다.' })),

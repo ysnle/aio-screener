@@ -341,6 +341,17 @@
 #page-guide .briefing-h2 { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 #page-guide .guide-rules td.is-burden, #page-guide .regime-state.is-burden { color: var(--color-text-warning); } /* red is price-down only, never a verdict */
 #page-guide .guide-rules th { border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.08); }
+/* Long condition cells wrap inside the column; on a phone each rule stacks as labelled lines (data-label from guide.js),
+   so the five-column table never runs wider than its section. */
+#page-guide .guide-rules { table-layout: auto; max-width: 100%; }
+#page-guide .guide-rules td { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  #page-guide .guide-rules, #page-guide .guide-rules tbody, #page-guide .guide-rules tr, #page-guide .guide-rules td { display: block; width: 100%; box-sizing: border-box; }
+  #page-guide .guide-rules thead { display: none; }
+  #page-guide .guide-rules tr { padding: 8px 0; border-bottom: 0.5px solid var(--color-border-muted); }
+  #page-guide .guide-rules td { padding: 2px 4px; border-bottom: 0; }
+  #page-guide .guide-rules td[data-label]::before { content: attr(data-label); display: inline-block; min-width: 3.5em; margin-right: 6px; color: var(--color-text-tertiary, var(--color-text-secondary)); font-weight: 600; }
+}
 #page-guide .aio-guide-chapter, #page-guide #guide-public-policy {
   margin: 12px 0 0; padding: 0 4px; border: 0; border-radius: var(--radius-container); background: var(--color-background-card); box-shadow:none;
 }

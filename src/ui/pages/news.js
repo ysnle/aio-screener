@@ -910,6 +910,20 @@ export function newsSearchEmptyText(query, { closedStartMs = NaN, closedEndMs = 
   const later = fmt(closedEndMs) && fmt(laterEndMs) && laterEndMs > closedEndMs ? `${NEWS_LANES.later} ${fmt(closedEndMs)} ~ ${fmt(laterEndMs)}` : `${NEWS_LANES.later} 없음`;
   return `'${words}' — ${closed}, ${later} KST에서 찾지 못했습니다.`;
 }
+// A ticker searched with no hit: the one sentence a reader acts on, why the company's own articles are not there (the
+// producer's per-row newsStatus). Collected and retained memos say nothing; the state is not a status board.
+const MEMO_GAP_WORDS = Object.freeze({
+  'not-covered': '종목별 기사를 모으지 않는 종목입니다.',
+  'rotation-pending': '종목별 기사는 아직 수집 순서가 오지 않았습니다.',
+  'fetch-failed': '종목별 기사 수집이 이번 회차에 실패했습니다.',
+  'no-verified-article': '최근 3일 회사 이름이 들어간 기사가 없습니다.'
+});
+export function memoGapText(query, rows) {
+  const want = String(query || '').trim().toUpperCase().replace(/^\$/, '');
+  if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(want)) return '';
+  const row = (Array.isArray(rows) ? rows : []).find((item) => String(item?.sym || '').toUpperCase() === want);
+  return MEMO_GAP_WORDS[row?.newsStatus] || '';
+}
 function laneMark(documentRef, node, lane) {
   node.dataset.newsLane = lane;
   const mark = Object.assign(documentRef.createElement('span'), { className: 'aio-asof news-lane', textContent: NEWS_LANES[lane] });
@@ -1250,7 +1264,8 @@ function render({ documentRef, root, store, route }) {
   const cycleEndMs = Date.parse(baseModel.newsCycle?.end || root?._serverDataMeta?.newsCycleEnd || '');
   const search = query ? {
     later: laterSearchHits(later, filter, { read: readArticle, mine }),
-    emptyText: newsSearchEmptyText(query, { closedStartMs: cycleStartMs, closedEndMs: cycleEndMs, laterEndMs: Math.max(-Infinity, ...later.map((item) => item.publishedMs).filter(Number.isFinite)) })
+    emptyText: [newsSearchEmptyText(query, { closedStartMs: cycleStartMs, closedEndMs: cycleEndMs, laterEndMs: Math.max(-Infinity, ...later.map((item) => item.publishedMs).filter(Number.isFinite)) }),
+      memoGapText(query, store?.getState?.()?.screener?.rows)].filter(Boolean).join(' ')
   } : null;
   appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, search ? new Set() : new Set(important.map(newsKey)), readArticle, search);
   const timeline = renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)

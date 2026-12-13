@@ -94,11 +94,6 @@ export function createScreenerOrchestrator({ provider, commands, getState = () =
       now: Number.isFinite(context.now) ? context.now : Date.now(),
       inputVersion: normalized.revision || 'unknown'
     }) : null;
-    // A failed or successful re-rank publishes/discards the hold the same way on both
-    // surfaces (the legacy wrapper and the native orchestrator share the semantics, not copies).
-    if (typeof onRankingResult === 'function') {
-      try { onRankingResult(ranking, context); } catch (_) {}
-    }
     const bySymbol = new Map((ranking?.rows || []).map((row) => [row.sym || row.symbol, row]));
     const universeScope = normalized.metadata?.universeScope === 'extended' ? 'extended' : 'core';
     await yieldImpl();
@@ -226,6 +221,13 @@ export function createScreenerOrchestrator({ provider, commands, getState = () =
         }
       }
     };
+    // A failed or successful re-rank publishes/discards the hold the same way on both surfaces (the legacy wrapper and
+    // the native orchestrator share the semantics, not copies). It is told only about the ranking that is published: a
+    // run overtaken after the ranker (a newer sync, a disposed scope) leaves the hold and weights of the shown one.
+    if (!isLive()) return null;
+    if (typeof onRankingResult === 'function') {
+      try { onRankingResult(ranking, context); } catch (_) {}
+    }
     commands.setData(result, { updatedAt: result.updatedAt });
     lastDerivation = { key: derivationKey, derivedAt, rows: normalized.rows };
     return result;

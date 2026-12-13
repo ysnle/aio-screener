@@ -61,8 +61,7 @@ import { deriveTreasuryCurveEvidence } from '../domain/macro/treasury-curve.js';
 import { deriveConcentrationRisk } from '../domain/portfolio/concentration.js';
 import { computeFactorRanks } from '../domain/screener/factor-ranks.js';
 import { deriveFactorWeights } from '../domain/screener/factor-weights.js';
-import { captureScreenRun, createDefaultScreenDefinitions, replayScreenRun, runScreen } from '../domain/screener/screen-engine.js';
-import { createScreenerRunArchive } from '../storage/screener-runs.js';
+import { createDefaultScreenDefinitions, runScreen } from '../domain/screener/screen-engine.js';
 import { createSavedScreenCollection } from '../domain/screener/saved-screens.js';
 import { createMarketSnapshotLoader } from '../data/market-snapshot-loader.js';
 import { createSentimentOrchestrator } from '../data/orchestrators/sentiment.js';
@@ -507,24 +506,35 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
   // through runtimeReaders. Do not create a second consent-only/plaintext store.
   const syncPortfolio = createNormalizedSync({ provider: createPortfolioProvider({ read: runtimeReaders.readPortfolio }), normalize: normalizePortfolio, commands: portfolioCommands });
   const screenerCommands = createScreenerCommands({ store });
+  // The saved-run archive and the run record (capture, replay) serve only the screener's 실행 and its run list, so they
+  // load on the first such call, not with the boot bundle.
   let screenerArchive = null;
-  const getScreenerArchive = () => screenerArchive || (screenerArchive = createScreenerRunArchive({ indexedDB: root?.indexedDB }));
-  async function runScreenerDefinition(definition) {
+  const getScreenerArchive = () => screenerArchive || (screenerArchive = import('../storage/screener-runs.js')
+    .then(({ createScreenerRunArchive }) => createScreenerRunArchive({ indexedDB: root?.indexedDB }))
+    .catch((error) => { screenerArchive = null; throw error; })); // a failed load is tried again on the next call
+  const screenRunRecords = () => import('../domain/screener/screen-run-record.js');
+  // A definition's 맞춤 조건 are judged by the screener page's evaluator; `prepareRows` (from the page) puts each row's
+  // verdicts on it before the run, so the run, its stored record and its replay judge the same verdicts.
+  const screenerRunInput = (definition, { prepareRows = null } = {}) => {
     const state = store.getState()?.screener || {};
-    const input = { definition, rows: state.rows || [], snapshotId: state.snapshotId || 'unknown', providerSet: state.metadata?.source ? [state.metadata.source] : [], metadata: state.metadata || {} };
+    const rows = typeof prepareRows === 'function' ? prepareRows(state.rows || []) : state.rows || [];
+    return { definition, rows, snapshotId: state.snapshotId || 'unknown', providerSet: state.metadata?.source ? [state.metadata.source] : [], metadata: state.metadata || {} };
+  };
+  async function runScreenerDefinition(definition, options = {}) {
+    const input = screenerRunInput(definition, options);
     const result = runScreen(input);
-    const record = captureScreenRun(input, result);
+    const record = (await screenRunRecords()).captureScreenRun(input, result);
     let persistence;
-    try { persistence = await getScreenerArchive().put(record); }
+    try { persistence = await (await getScreenerArchive()).put(record); }
     catch (error) { persistence = { status: 'memory-only', reason: error?.message || 'archive-unavailable' }; }
-    return { ...result, snapshotMetadata: record.metadata, persistence };
+    // The definition travels with the result: the table's condition line reads the run's own conditions after 실행.
+    return { ...result, definition, snapshotMetadata: record.metadata, persistence };
   }
   // P1165 (19 스크리너 작업 카드 / 12 U01): 실행 전 미리보기는 **선택한 정의**로 계산한다.
   // 실행(runScreenerDefinition)과 같은 rows·snapshotId를 입력으로 쓰되 capture/persist하지 않는다.
   // 그래야 같은 정의·같은 snapshot에서 preview와 execute의 판정 집합·건수가 같아진다.
-  function previewScreenerDefinition(definition) {
-    const state = store.getState()?.screener || {};
-    const input = { definition, rows: state.rows || [], snapshotId: state.snapshotId || 'unknown', providerSet: state.metadata?.source ? [state.metadata.source] : [], metadata: state.metadata || {} };
+  function previewScreenerDefinition(definition, options = {}) {
+    const input = screenerRunInput(definition, options);
     const result = runScreen(input);
     return { ...result, snapshotMetadata: input.metadata, definition, preview: true };
   }
@@ -1061,13 +1071,17 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     const loadSnapshot = () => {
       const ticket = ++snapshotRequest;
       snapshotPending += 1;
+      // `adopted`: this read put a newer snapshot on the screens. A superseded read, an older snapshot and the same
+      // snapshot again are answers with nothing new, which the refresh line must not call an update.
       return snapshotLoader.load().finally(() => { snapshotPending -= 1; }).then((result) => {
-        if (disposed || ticket !== snapshotRequest || !result.ok) return result;
+        if (!result.ok) return { ...result, adopted: false };
+        if (disposed || ticket !== snapshotRequest) return { ...result, adopted: false, kept: 'superseded' };
         const nextAt = Date.parse(result.snapshot?.generatedAt || '') || 0;
         const currentAt = Date.parse(marketSnapshot?.generatedAt || '') || 0;
-        if (marketSnapshot && nextAt && currentAt && nextAt < currentAt) return result;
+        if (marketSnapshot && nextAt && currentAt && nextAt < currentAt) return { ...result, adopted: false, kept: 'older' };
+        const newer = !marketSnapshot || !nextAt || !currentAt || nextAt > currentAt;
         commitSnapshot(result);
-        return result;
+        return { ...result, adopted: newer, kept: newer ? null : 'same' };
       });
     };
     const reloadSnapshotOnRevision = () => {
@@ -1104,7 +1118,8 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     // The scheduler's marketSnapshot task (src/app/refresh-scheduler.js) calls this every 5 minutes while a US or KR
     // session is open and the tab is visible; the fast plane is republished by the Worker on the same cadence.
     root._aioReloadMarketSnapshot = () => loadSnapshot().then((result) => ({
-      ok: !!result?.ok, updated: !!result?.ok, status: result?.ok ? 'loaded' : 'failed', error: result?.ok ? '' : (result?.error || 'snapshot_load_failed')
+      ok: !!result?.ok, updated: !!result?.ok && result.adopted === true, kept: result?.kept || null,
+      status: result?.ok ? 'loaded' : 'failed', error: result?.ok ? '' : (result?.error || 'snapshot_load_failed')
     }));
     const stop = () => {
       if (disposed) return;
@@ -1200,13 +1215,13 @@ export function createAIOArchitecture({ root = globalThis, documentRef = root.do
     setScreenerSavedScreens: (savedScreens) => screenerCommands.setSavedScreens(Array.isArray(savedScreens) ? savedScreens : []),
     runScreenerDefinition,
     previewScreenerDefinition,
-    listScreenerRuns: () => getScreenerArchive().list(),
+    listScreenerRuns: () => getScreenerArchive().then((archive) => archive.list()),
     replayScreenerRun: async (id) => {
-      const record = await getScreenerArchive().get(id);
+      const record = await (await getScreenerArchive()).get(id);
       if (!record) throw new Error('SCREEN_ARCHIVE_RECORD_MISSING');
-      return { definition: record.definition, ...replayScreenRun(record), snapshotMetadata: record.metadata, persistence: { status: 'persisted', id }, replay: true };
+      return { definition: record.definition, ...(await screenRunRecords()).replayScreenRun(record), snapshotMetadata: record.metadata, persistence: { status: 'persisted', id }, replay: true };
     },
-    deleteScreenerRun: (id) => getScreenerArchive().remove(id),
+    deleteScreenerRun: (id) => getScreenerArchive().then((archive) => archive.remove(id)),
     // ARX-16 compatibility read boundary: non-route consumers may read the
     // canonical native screener rows without reaching into the store shape.
     // Native nulls/readiness are authoritative, including an empty result.

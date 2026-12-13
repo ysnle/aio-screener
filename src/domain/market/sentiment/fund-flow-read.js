@@ -10,11 +10,19 @@ const shortName = (label) => String(label || '').replace(/\s*(?:펀드)?\s*주�
 const EQUITY = /주식형/;
 const SAFE = /머니마켓|채권형/;
 
-/** One sentence for the fund-flow rows, or '' with fewer than two signed rows. `rows`: researchReference rows. */
+// Only the weekly flow rows: an outlook row ("하이일드 채권형 펀드 전망") is an opinion, not money that moved.
+const WEEKLY_FLOW = /주간 자금$/;
+
+/**
+ * One sentence for the fund-flow rows, or '' with fewer than two signed rows of one week. `rows`: researchReference rows.
+ * Rows of different weeks are never one week: the sentence reads the latest week's rows only (12/2 equity beside an 11/18
+ * money-market row read as one week).
+ */
 export function fundFlowRead(rows) {
-  const signed = (rows || []).filter((row) => Number.isFinite(valueOf(row)) && valueOf(row) !== 0);
+  const flows = (rows || []).filter((row) => WEEKLY_FLOW.test(String(row?.label || '')) && Number.isFinite(valueOf(row)) && valueOf(row) !== 0);
+  const asOf = flows.map((row) => row.asOf).filter(Boolean).sort().at(-1) || null;
+  const signed = flows.filter((row) => (row.asOf || null) === asOf);
   if (signed.length < 2) return '';
-  const asOf = signed.map((row) => row.asOf).filter(Boolean).sort().at(-1);
   const into = signed.filter((row) => valueOf(row) > 0).map((row) => shortName(row.label));
   const out = signed.filter((row) => valueOf(row) < 0).map((row) => shortName(row.label));
   const sides = [into.length ? `들어온 곳은 ${into.join('·')}` : '들어온 곳은 없고', out.length ? `빠진 곳은 ${out.join('·')}` : '빠진 곳은 없습니다'];
@@ -23,12 +31,11 @@ export function fundFlowRead(rows) {
   const safeOut = signed.some((row) => SAFE.test(row.label) && valueOf(row) < 0);
   const safeIn = signed.some((row) => SAFE.test(row.label) && valueOf(row) > 0);
   // A week past the refresh window (reference.js row.stale) is told as that week, not as now: on 12/6 the 11/18 week read
-  // "주식으로 옮겨 가는 쪽입니다" after two sell-offs the figures never saw.
+  // as current after two sell-offs the figures never saw.
   const stale = signed.some((row) => row.stale);
-  // The direction sentence reads the flows as now, so a stale week leaves it out and says the later weeks are missing.
-  // It is the app's reading of the rows (one fund's money in, another's out is not money moving between them), so it
-  // carries the app-reading label (review A-05); the rows above it are the reported facts.
-  const lean = stale ? '' : equityIn && safeOut && !safeIn ? ` ${APP_READING}: 현금성·채권 자금이 주식으로 옮겨 가는 쪽입니다.` : equityOut && safeIn && !safeOut ? ` ${APP_READING}: 주식에서 현금성·채권으로 물러나는 쪽입니다.` : '';
+  // The lean is the app's reading of the rows (review A-05) and says only what the rows show — one fund's money in and
+  // another's out the same week — never that money moved from one to the other.
+  const lean = stale ? '' : equityIn && safeOut && !safeIn ? ` ${APP_READING}: 주식형에 들어오고 현금성·채권형에서 빠진, 위험을 더 지는 쪽의 한 주입니다.` : equityOut && safeIn && !safeOut ? ` ${APP_READING}: 주식형에서 빠지고 현금성·채권형에 들어온, 위험을 줄이는 쪽의 한 주입니다.` : '';
   const later = stale ? ' 이후 주간 자료는 아직 없습니다.' : '';
   return `${asOf ? `${shortDate(asOf)}까지 한 주, ` : ''}${sides[0]}, ${sides[1]}${out.length ? (stale ? '이었습니다.' : '입니다.') : '.'}${lean}${later}`;
 }

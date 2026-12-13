@@ -35,9 +35,12 @@ export function restorePlan(parsed) {
   const assumptions = c.assumptions || {};
   Object.entries(PORTFOLIO_ASSUMPTION_KEYS).forEach(([name, key]) => steps.push(plain('assumptions', key, assumptions[name])));
   const cash = c.cashBalances == null ? null : JSON.stringify(normalizeCashBalances(c.cashBalances).map(({ currency, amount }) => ({ currency, amount })));
+  // A file's old single value with no currency is written back under the legacy key as it was: the storage read holds it
+  // out of every total and the screen asks for its unit (writing an empty list would have cleared it).
+  const legacyHeld = cash == null && c.cashLegacyHeld != null ? String(c.cashLegacyHeld) : null;
   steps.push(
     plain('cash', PORTFOLIO_CASH_KEY, cash),
-    plain('cash', LEGACY_CASH_KEY, null),
+    plain('cash', LEGACY_CASH_KEY, legacyHeld),
     plain('journal', JOURNAL_KEY, JSON.stringify(c.journal || [])),
     plain('watchlists', WATCHLISTS_KEY, JSON.stringify((c.watchlists || []).filter((list) => list && typeof list === 'object'))),
     plain('watchlists', ACTIVE_WATCHLIST_KEY, c.activeWatchlistId || ''),

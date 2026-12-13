@@ -11,6 +11,7 @@ import { buildCloseSeries, closeSessionMarket, sessionPointBack } from '../../do
 import { sessionPathReadOf } from '../../domain/market/story/session-path.js';
 import { announceInput } from '../../data/input-landed.js';
 import { headClose } from '../../domain/market/session/page-close.js';
+import { resolveMarketCalendarSession } from '../../domain/market/session/market-calendar.js';
 
 // The tone follows the printed change (number.js changeText): a change that prints as 0.0% is neither up nor down.
 const toneOf = (pct) => ({ up: 'is-up', down: 'is-down' })[changeDirection(pct)] || '';
@@ -39,23 +40,39 @@ const nyParts = (seconds) => {
   nyFormat = nyFormat || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', weekday: 'short' });
   const parts = nyFormat.formatToParts(new Date(seconds * 1000));
   const get = (type) => parts.find((part) => part.type === type)?.value || '';
-  return { month: Number(get('month')), day: Number(get('day')), hour: Number(get('hour')), minute: Number(get('minute')), weekday: get('weekday') };
+  return { year: Number(get('year')), month: Number(get('month')), day: Number(get('day')), hour: Number(get('hour')), minute: Number(get('minute')), weekday: get('weekday') };
 };
 const WEEKDAY_KO = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
 const price = (value) => (Number.isFinite(value) ? value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—');
 
 // The 5-minute slot of a bar in the 9:30–16:00 New York session (0 = 9:30, 78 = the 16:00 closing bar).
 const slotOf = (seconds) => { const p = nyParts(seconds); return Math.round((p.hour * 60 + p.minute - 570) / 5); };
+const isoOf = (p) => `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+const OPEN_MINUTE = 570;
+// The session's regular close from the exchange calendar (13:00 on an early-close day), in minutes after midnight New York;
+// 16:00 when the calendar does not know the day.
+function closeMinuteOf(iso) {
+  const close = resolveMarketCalendarSession({ market: 'US', date: iso })?.close || '16:00';
+  const [h, m] = close.split(':').map(Number);
+  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 960;
+}
 
 /** One session of 5-minute bars → candles, the previous close, the change and whether the session is still open. */
 export function sessionModel(payload, nowSeconds = Date.now() / 1000) {
   if (!payload || !Array.isArray(payload.timestamps) || !payload.timestamps.length) return null;
   const bars = [];
+  // The axis is the session's own: 9:30 to its calendar close (78 slots, or 42 on a 13:00 early close). A bar outside it
+  // (pre-market, after hours) is not a regular-session candle and is left out instead of being piled on slot 0.
+  const firstValid = payload.timestamps.find((t, i) => [payload.opens?.[i], payload.highs?.[i], payload.lows?.[i], payload.closes?.[i]].every(Number.isFinite));
+  if (firstValid == null) return null;
+  const dayIso = isoOf(nyParts(firstValid));
+  const closeSlot = Math.round((closeMinuteOf(dayIso) - OPEN_MINUTE) / 5);
   // Chart-scale 2026-11-19: Yahoo can send a closed session with most bars' OHLC null (SPY 11/18: 64 of 79). Each candle
   // keeps its own time slot, so the missing stretch stays empty instead of the 16:00 bar being drawn beside 10:40.
   payload.timestamps.forEach((t, i) => {
     const o = payload.opens?.[i]; const h = payload.highs?.[i]; const l = payload.lows?.[i]; const c = payload.closes?.[i];
-    if ([o, h, l, c].every(Number.isFinite)) bars.push({ t, o, h, l, c, slot: Math.max(0, slotOf(t)) });
+    const slot = slotOf(t);
+    if ([o, h, l, c].every(Number.isFinite) && slot >= 0 && slot <= closeSlot && isoOf(nyParts(t)) === dayIso) bars.push({ t, o, h, l, c, slot });
   });
   if (!bars.length) return null;
   const meta = payload.meta || {};
@@ -63,16 +80,24 @@ export function sessionModel(payload, nowSeconds = Date.now() / 1000) {
   const regular = meta.currentTradingPeriod?.regular;
   const open = !!(regular && Number.isFinite(regular.start) && Number.isFinite(regular.end) && nowSeconds >= regular.start && nowSeconds < regular.end
     && bars[bars.length - 1].t >= regular.start);
-  // After the close the session's own last regular price is the close; the last five-minute bar ends a few cents off it.
-  const closed = !open && meta.regularMarketPrice > 0 && meta.regularMarketTime >= bars[bars.length - 1].t;
-  const last = closed ? meta.regularMarketPrice : bars[bars.length - 1].c;
+  // Three states after the run: a settled close (the session's own regular price, stamped at or after its calendar close
+  // on that same New York day), else the last observation with its time — bars ending at 11:00 with no close stamp were
+  // read as the 종가. A stamp of another day is not this session's.
+  const metaAt = Number.isFinite(meta.regularMarketTime) ? meta.regularMarketTime : null;
+  const settled = !open && meta.regularMarketPrice > 0 && metaAt != null && isoOf(nyParts(metaAt)) === dayIso && slotOf(metaAt) >= closeSlot;
+  const lastBar = bars[bars.length - 1];
+  const last = settled ? meta.regularMarketPrice : lastBar.c;
   const lows = bars.map((bar) => bar.l); const highs = bars.map((bar) => bar.h);
   const min = Math.min(...lows, previousClose ?? Infinity); const max = Math.max(...highs, previousClose ?? -Infinity);
-  const slots = Math.max(78, bars[bars.length - 1].slot + 1);
+  const slots = closeSlot + 1;
+  const endParts = nyParts(lastBar.t + 300);
   return {
-    bars, previousClose, last, open, min, max, slots,
-    // Slots up to the last bar that came without prices (the hover says so; nothing is filled in).
-    missing: bars[bars.length - 1].slot + 1 - bars.length,
+    bars, previousClose, last, open, settled, min, max, slots, closeMinute: closeMinuteOf(dayIso), iso: dayIso,
+    // The last observation's New York time ("11:00"), for a session that ended without a settled close.
+    lastAt: `${String(endParts.hour).padStart(2, '0')}:${String(endParts.minute).padStart(2, '0')}`,
+    // Slots that came without prices, up to the last bar while the session runs and up to the calendar close after it
+    // (the hover says so; nothing is filled in).
+    missing: (open ? lastBar.slot + 1 : slots) - bars.length,
     change: previousClose ? last - previousClose : null,
     changePct: previousClose ? (last / previousClose - 1) * 100 : null,
     session: nyParts(bars[0].t)
@@ -140,6 +165,8 @@ function card(doc, root, spec, model, failed) {
   // First-users run 4: the tag and click follow the value shown (intraday ETF, or the close's index/SOXX; none while empty).
   const shown = model ? spec.sym : close ? spec.closeChart || spec.sym : spec.sym;
   node.dataset.sym = shown;
+  // A stable focus key: the label carries prices that change on every refresh, so focus is restored by the card's slot.
+  node.dataset.focusKey = `index-strip:${spec.sym}`;
   node.addEventListener('click', () => root.aioOpenMarketChart?.(shown));
   const head = el(doc, 'div', null, 'home-index-head');
   const name = el(doc, 'span', null, 'home-index-name');
@@ -199,7 +226,11 @@ function card(doc, root, spec, model, failed) {
   plot.append(canvas, axis);
   // Hour marks at their place in the 9:30–16:00 session (390 minutes), on the same slot scale as the candles.
   const times = el(doc, 'div', null, 'home-index-times');
-  for (const [label, minutes] of [['10시', 30], ['12시', 150], ['14시', 270], ['16시', 390]]) {
+  // An early close ends the axis at its own hour (13시), never at a 16시 the session did not have.
+  const span = (model.closeMinute || 960) - OPEN_MINUTE;
+  const marks = [['10시', 30], ['12시', 150], ['14시', 270], ['16시', 390]].filter(([, minutes]) => minutes <= span);
+  if (!marks.some(([, minutes]) => minutes === span)) marks.push([`${Math.floor((OPEN_MINUTE + span) / 60)}시${(OPEN_MINUTE + span) % 60 ? ` ${(OPEN_MINUTE + span) % 60}분` : ''}`, span]);
+  for (const [label, minutes] of marks) {
     const mark = el(doc, 'span', label);
     // The mark sits at the centre of its slot, where that slot's candle is drawn.
     mark.style.left = `${Math.min(100, ((minutes / 5 + 0.5) / model.slots) * 100).toFixed(2)}%`;
@@ -212,7 +243,7 @@ function card(doc, root, spec, model, failed) {
   // The label names the instrument the card prints: the index and its close on the closed session, the ETF while it runs.
   node.setAttribute('aria-label', sameSession
     ? `${spec.closeLabel}, ${indexClose.date} 종가 ${price(indexClose.value)}, 전일 종가 대비 ${changeLabel}. 장중 흐름은 ${spec.sym} 5분봉. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`
-    : `${spec.label} ${spec.sym}, ${model.session.month}/${model.session.day} ${model.open ? '진행 중' : '종가'} ${price(model.last)}, 전일 종가 대비 ${changeLabel}. 누르면 차트 화면으로 이동`);
+    : `${spec.label} ${spec.sym}, ${model.session.month}/${model.session.day} ${model.open ? '진행 중' : model.settled === false ? `뉴욕 ${model.lastAt} 마지막 관측` : '종가'} ${price(model.last)}, 전일 종가 대비 ${changeLabel}. 누르면 차트 화면으로 이동`);
   return node;
 }
 
@@ -223,7 +254,8 @@ export const indexCard = (doc, root, spec, model, failed = false) => card(doc, r
  *  the strip is that session's ETFs; otherwise every card draws the published index close — a phone run that read SPY
  *  live (-0.36%) beside three index closes (-1.22%) mixed the ETF and the index in one row. */
 export function oneStripBasis(models = []) {
-  const day = (model) => (model ? `${model.session.month}/${model.session.day}` : null);
+  // The year, the day and the phase: an open session and a closed one of the same month and day are not one basis.
+  const day = (model) => (model ? `${model.session.year}-${model.session.month}-${model.session.day}|${model.open ? 'open' : 'closed'}` : null);
   const first = day(models[0]);
   return first && models.every((model) => day(model) === first) ? models : models.map(() => null);
 }
@@ -286,7 +318,7 @@ export async function renderHomeIndexStrip({ documentRef: doc, root }) {
       const basis = models.find(Boolean);
       const when = basis ? `${basis.session.month}/${basis.session.day}(${WEEKDAY_KO[basis.session.weekday] || ''})` : '';
       const fallback = basis ? null : closeFallback(root?._aioHistory, INDEX_STRIP[0]);
-      const chip = basis ? (basis.open ? `${when} 진행 중` : `${when} 마감`) : fallback ? `${fallback.date} 종가` : '장중 그래프 없음';
+      const chip = basis ? (basis.open ? `${when} 진행 중` : basis.settled === false ? `${when} 뉴욕 ${basis.lastAt}까지` : `${when} 마감`) : fallback ? `${fallback.date} 종가` : '장중 그래프 없음';
       const gaps = models.filter((model) => model?.missing > 0).length;
       const detail = basis ? `뉴욕 정규장 5분봉, 점선은 전일 종가, 시세는 지연될 수 있음${gaps ? ', 시세 제공처가 값 없이 보낸 5분봉 구간은 비워 둠' : ''}${basis.open ? ', 장중에는 5분마다 다시 읽음' : ''}` : '장중 5분봉을 받지 못해 발행된 일간 종가와 전일 대비 변화만 표시';
       const grid = el(doc, 'div', null, 'home-index-grid');

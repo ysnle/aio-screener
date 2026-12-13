@@ -850,6 +850,9 @@ export function validateMarketAnalysisText(text, data, snapshot = null, { contex
   // is interpretation: recorded as a warning beside the other causal-attribution warnings, never blocking.
   warnings.push(...investigationCauseIssues(body, { context }));
   issues.push(...moveSizeWordIssues(body, { grades: moveSizeGrades(history) }));
+  const afterHoursRead = afterHoursFigureIssues(body, { afterHours: data?.afterHours || null });
+  issues.push(...afterHoursRead.issues);
+  warnings.push(...afterHoursRead.warnings);
   issues.push(...publishedTextIssues(body));
   issues.push(...noLeadIssues(body, { context }));
   // Naming the reported reasons of a reversal is interpretation, like cause attribution — a warning.
@@ -1300,6 +1303,51 @@ export function moveSizeWordIssues(body, { grades = [] } = {}) {
   return issues;
 }
 
+// An after-hours percent is a company's print off its regular close (data.json afterHours.rows[].changePct), a figure the
+// session-move rules above do not read (a 시간외 sentence is skipped there). A clause that names exactly one row's company
+// (its symbol, or a name the row carries) and writes "시간외 … N%" must print that row's change, or its high/low after 한때;
+// a mismatch is a fact error and blocks. With no after-hours rows at all the figure has nothing to stand on: a warning.
+const AFTER_HOURS_PCT = /([+\-−]?\d+(?:\.\d+)?)\s?%(?!p|포인트)/g;
+const DOWN_WORD = /하락|내렸|내려|내린|떨어|빠졌|빠져|밀렸|밀려|급락|약세/;
+function writtenPctAgrees(written, value) {
+  if (!Number.isFinite(value)) return false;
+  const digits = (String(written).split('.')[1] || '').length;
+  const step = 10 ** -digits;
+  return Math.abs(Math.abs(Number(written)) - Math.abs(value)) <= step / 2 + 1e-9;
+}
+export function afterHoursFigureIssues(body, { afterHours = null } = {}) {
+  const issues = [];
+  const warnings = [];
+  const rows = (Array.isArray(afterHours?.rows) ? afterHours.rows : []).filter((row) => row?.symbol && readNumber(row.changePct) != null);
+  const sentences = String(body || '').replace(/\[[^\]\n]*\]/g, ' ').split(/\n+|(?<=[.!?])\s+/).map((row) => row.trim()).filter(Boolean);
+  const namesOf = (row) => [row.symbol, row.name, row.nameKo, row.displayName].filter((name) => typeof name === 'string' && name.trim()).map((name) => name.trim());
+  const named = (clause, row) => namesOf(row).some((name) => (/^[A-Z.\-]+$/.test(name) ? new RegExp(`(?<![A-Za-z])${name.replace(/[.\-]/g, '\\$&')}(?![A-Za-z])`).test(clause) : clause.includes(name)));
+  for (const sentence of sentences) {
+    if (!/시간외/.test(sentence) || !/\d\s?%/.test(sentence)) continue;
+    if (!rows.length) { warnings.push('after-hours-figure-ungrounded'); continue; }
+    for (const clause of sentence.split(MOVE_CLAUSE_BREAK).filter(Boolean)) {
+      const at = clause.indexOf('시간외');
+      if (at < 0) continue;
+      const hits = rows.filter((row) => named(clause, row));
+      if (hits.length !== 1) continue;
+      const row = hits[0];
+      const value = readNumber(row.changePct);
+      const extremes = [readNumber(row.highPct), readNumber(row.lowPct)].filter((item) => item != null);
+      for (const match of clause.slice(at).matchAll(AFTER_HOURS_PCT)) {
+        const written = match[1].replace('−', '-');
+        const signed = /^[+-]/.test(written);
+        const before = clause.slice(at, at + match.index);
+        const extreme = /한때|고점|저점|최고|최저/.test(before.slice(-12));
+        const candidates = extreme ? extremes : [value];
+        const agrees = candidates.some((candidate) => writtenPctAgrees(written, candidate)
+          && (signed ? Math.sign(Number(written)) === Math.sign(candidate) || Number(written) === 0 : !(DOWN_WORD.test(clause.slice(at)) && candidate > 0)));
+        if (!agrees) issues.push(`after-hours-figure-mismatch:${row.symbol}`);
+      }
+    }
+  }
+  return { issues: [...new Set(issues)], warnings: [...new Set(warnings)] };
+}
+
 export function priorSessionMoveIssues(body, { context = '' } = {}) {
   const line = String(context || '').match(/^직전 완료 세션의 큰 움직임: ([^\n]*?) — /m);
   if (!line) return [];
@@ -1320,6 +1368,20 @@ export function priorSessionMoveIssues(body, { context = '' } = {}) {
 // (반도체(SOXX), the fund beside the SOX index) is not a session move and is not read.
 const SESSION_MOVE_LINE = /^시장 이야기 최근 세션: (\d{1,2})\/(\d{1,2}) ([^\n]*?%)\.(?:\s|$)/m;
 const OTHER_WINDOW = /거래일|주간|한 주|개월|고점|저점|연초|이후|누적/;
+// A sentence that names another date beside the session's is read clause by clause: only the clause holding the session
+// date, up to the next date ("12/11 S&P 500은 -2.6%로 내렸고, 12/10 나스닥은 +0.8%" reads the first clause alone).
+const ANY_DATE = /(?<![\d/])\d{1,2}\/\d{1,2}(?![\d/])|\d{1,2}월\s?\d{1,2}일/g;
+const CLAUSE_EDGE = /[,，;；]\s*|(?<=[가-힣])(?:고|며|지만|으나|는데|반면)\s/g;
+function sessionDatePart(sentence, dated) {
+  const tokens = [...sentence.matchAll(ANY_DATE)].map((match) => ({ start: match.index, end: match.index + match[0].length, own: dated.test(match[0]) }));
+  if (!tokens.some((token) => !token.own)) return sentence;
+  const own = tokens.find((token) => token.own);
+  const prevOther = [...tokens].reverse().find((token) => !token.own && token.end <= own.start);
+  const nextOther = tokens.find((token) => !token.own && token.start >= own.end);
+  let start = prevOther ? prevOther.end : 0;
+  for (const edge of sentence.matchAll(CLAUSE_EDGE)) if (edge.index + edge[0].length <= own.start && edge.index + edge[0].length > start) start = edge.index + edge[0].length;
+  return sentence.slice(start, nextOther ? nextOther.start : sentence.length);
+}
 export function sessionMoveIssues(body, { context = '' } = {}) {
   const line = SESSION_MOVE_LINE.exec(String(context || ''));
   if (!line) return [];
@@ -1327,8 +1389,9 @@ export function sessionMoveIssues(body, { context = '' } = {}) {
     .map((match) => ({ label: match[1], value: Number(match[2].replace('−', '-')) }));
   const dated = new RegExp(String.raw`(?<![\d/])${line[1]}\/${line[2]}(?!\d)|${line[1]}월\s?${line[2]}일`);
   const issues = [];
-  for (const sentence of String(body || '').replace(/\[[^\]\n]*\]/g, ' ').split(/(?<=[.!?。])\s+|\n+/)) {
-    if (!dated.test(sentence)) continue;
+  for (const whole of String(body || '').replace(/\[[^\]\n]*\]/g, ' ').split(/(?<=[.!?。])\s+|\n+/)) {
+    if (!dated.test(whole)) continue;
+    const sentence = sessionDatePart(whole, dated);
     for (const move of moves) {
       // "반도체(SOX)": the name is read without its index tag; a mention tagged as another instrument is skipped below.
       const [, base, tag = ''] = /^(.*?)(?:\(([^)]+)\))?$/.exec(move.label);
@@ -1394,6 +1457,7 @@ const MARKET_ANALYSIS_ISSUE_HELP = Object.freeze({
   'breadth-contradiction': 'the sentence says the move spread across the whole market, but the advancers share of that session says otherwise; describe it as concentrated or drop the claim',
   'placeholder-leak': 'a format placeholder from the instructions (M/D, HH:MM, YYYY-MM-DD, x.xx%, n거래일, n/m) was copied into the text; write the actual date, time or number, or leave it out',
   'theme-lead-claim-after-5d-drop': 'the packet shows that theme or sector down 3% or more over the last five sessions; do not say it leads (주도) — name its five-session drop in that sentence or describe it as a longer-window lead under pressure',
+  'after-hours-figure-mismatch': 'a 시간외 percent must be that company\'s after-hours change in the US_AFTER_HOURS lines (or its high/low after 한때); copy the figure as written there or leave it out',
   'move-size-word-contradicts-ledger': 'a size word disagrees with MOVE_SIZE for that metric: 급등·급락·폭등·폭락·큰 폭·크게 only where MOVE_SIZE grades the move 큰 폭, 소폭·보합 only where it grades it 소폭; for a 보통 move write the direction and the number with no size word',
   'leadership-claim-during-break':'REGIME_CONTEXT says 주도 영역 이탈(leadershipBreak): 예; do not say semiconductors/AI lead — name the recent drop of the leaders (나스닥 100 5거래일 변화) and the Russell 2000 against its 200-day line in that sentence'
 });
@@ -1446,7 +1510,8 @@ export const MARKET_ANALYSIS_RETAIN_DRIFT_PCT = Object.freeze({ equity: RULES.la
 // words the session state of an observation at the time it is written; a retained reading is shown with its own time, so
 // they are not re-run on it. Rules that new data can contradict (values beyond drift, a new large move left out, an axis
 // state, the inflation direction) still are.
-export const RETAINED_AS_OF_ISSUES = Object.freeze(['session-wording-mismatch', 'intraday-time-missing']);
+// An after-hours print is as of its own time too: a retained reading quoted the print it was written against.
+export const RETAINED_AS_OF_ISSUES = Object.freeze(['session-wording-mismatch', 'intraday-time-missing', 'after-hours-figure-mismatch']);
 export function retainedReadingIssues(previous, result) {
   const then = new Map((Array.isArray(previous?.metricEvidence) ? previous.metricEvidence : []).map((row) => [row?.metricId, row]));
   const now = new Map((Array.isArray(result?.metricEvidence) ? result.metricEvidence : []).map((row) => [row?.metricId, row]));

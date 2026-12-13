@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { archiveBase, createSecClient, findInformationTableFiles, normalizeCik, recentOwnershipRows, select13fFilings, withArchiveUrls } from './lib/sec-edgar.mjs';
+import { archiveBase, createSecClient, findInformationTableFiles, informationTablePageUrl, normalizeCik, recentOwnershipRows, select13fFilings, withArchiveUrls } from './lib/sec-edgar.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { writeJsonIfSemanticallyChanged } from './lib/13f-semantic-hash.mjs';
 import { enrichOwnershipEvents, ownershipFailureFields, slimDiscoveryArtifact, updateOwnershipOnlyDiscovery } from './lib/13f-discovery.mjs';
@@ -32,7 +32,7 @@ async function enrichFilingDocuments(cik, filing) {
     const url = `${base}/${name}`;
     const xml = await client.text(url);
     if (!/<(?:[A-Za-z_][\w.-]*:)?infoTable\b/i.test(xml)) continue;
-    return { ...enriched, informationTableXml: url, informationTableHtml: url.replace(/\.xml$/i, '.html') };
+    return { ...enriched, informationTableXml: url, informationTableHtml: informationTablePageUrl(enriched) };
   }
   throw new Error(`13F information table XML not found for ${enriched.accession}`);
 }
@@ -57,7 +57,7 @@ if (ownershipOnly) {
       return ownershipClient.json(`https://data.sec.gov/submissions/CIK${cik}.json`);
     }
   });
-  // The daily poll reads submissions JSON only; issuer/percent come from the cache of earlier full runs.
+  // The daily poll reads submissions JSON only; issuer/filer/percent come from the cache of earlier full runs.
   await enrichOwnershipEvents({ artifact, previous: previousDiscovery, fetchText: null, archiveBaseFor: archiveBase });
   await writeAtomic(discoveryPath, slimDiscoveryArtifact(artifact), { pretty: false });
   console.log(JSON.stringify({

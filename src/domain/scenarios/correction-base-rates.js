@@ -4,6 +4,7 @@
 // came within 28 sessions of the record. The packet recount (Yahoo ^IXIC 1986~2026) gave 40 corrections, 8 bear markets,
 // 32 fast, 4 of them bear. The counts are shown as "N번 중 N번" with this definition, never as a probability or a score.
 import { evidenceStrength } from '../shared/evidence-strength.js';
+import { pctChange } from '../shared/number.js';
 
 export const CORRECTION_RULE = Object.freeze({ depthPct: 7, bearPct: 20, fastSessions: 28, since: '1986-01-01' });
 
@@ -18,7 +19,7 @@ export function correctionEpisodes(closes = [], rule = CORRECTION_RULE) {
       peak = { date, close, index };
       return;
     }
-    const depth = (close / peak.close - 1) * 100;
+    const depth = pctChange(close, peak.close);
     if (!open && depth <= -rule.depthPct) {
       const sessions = index - peak.index;
       open = { peakDate: peak.date, peakClose: peak.close, startDate: date, sessionsToDepth: sessions, fast: sessions <= rule.fastSessions, troughDate: date, troughPct: depth, bear: false, recoveredDate: null };
@@ -77,7 +78,7 @@ export function correctionReading(rates, { close = null, closeDate = null, serie
   const recordClose = closes.length ? Math.max(...closes) : 0;
   const high = Math.max(rates.high?.close || 0, recordClose);
   if (!(high > 0)) return null;
-  const depth = (close / high - 1) * 100;
+  const depth = pctChange(close, high);
   const since = String(rates.from || '').slice(0, 4);
   const base = `${since}년 이후 나스닥 종합 ${rates.rule.depthPct}% 이상 조정 ${rates.n}번 중 ${rates.bear}번이 -${rates.rule.bearPct}%까지 갔습니다`;
   const fast = `${rates.rule.fastSessions}거래일 안에 -${rates.rule.depthPct}%가 된 빠른 조정은 ${rates.fastN}번 중 ${rates.fastBear}번`;
@@ -85,7 +86,7 @@ export function correctionReading(rates, { close = null, closeDate = null, serie
   // history close after the record date.
   const published = rates.open && high <= (rates.high?.close || 0) ? rates.open.troughPct : null;
   const peakDate = high > (rates.high?.close || 0) ? (series || []).find((point) => point.value === high)?.date : rates.high?.date;
-  const later = (series || []).filter((point) => peakDate && point.date > peakDate && Number.isFinite(point.value)).map((point) => (point.value / high - 1) * 100);
+  const later = (series || []).filter((point) => peakDate && point.date > peakDate && Number.isFinite(point.value)).map((point) => pctChange(point.value, high));
   const trough = Math.min(depth, published ?? 0, ...later);
   const open = trough <= -rates.rule.depthPct;
   const inCorrection = depth <= -rates.rule.depthPct;

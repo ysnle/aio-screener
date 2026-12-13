@@ -22,8 +22,14 @@ export function aiMapLayer(value) {
 }
 
 /** The address of one AI map (#atlas?mode=aimap&map=…): a layer of the value chain, or one node (a company, a stage). */
-export function aiMapRouteParams({ map = null, layer = null, node = null } = {}) {
-  return Object.fromEntries(Object.entries({ mode: 'aimap', map: AI_MAP_IDS.includes(map) ? map : null, layer: layer == null ? null : String(layer), node }).filter(([, value]) => value != null && value !== ''));
+export function aiMapRouteParams({ map = null, layer = null, node = null, link = null } = {}) {
+  return Object.fromEntries(Object.entries({ mode: 'aimap', map: AI_MAP_IDS.includes(map) ? map : null, layer: layer == null ? null : String(layer), node, link: aiMapLinkId(link) }).filter(([, value]) => value != null && value !== ''));
+}
+
+/** A value-chain supply link id from an address ('3-5': supplier layer → buyer layer, each 1–7), or null. */
+export function aiMapLinkId(value) {
+  const match = /^([1-7])-([1-7])$/.exec(String(value ?? ''));
+  return match ? `${match[1]}-${match[2]}` : null;
 }
 
 // ── 1. value chain: supply links between the seven layers ─────────────────────────────────────────────────────────
@@ -161,8 +167,14 @@ export function daysBetween(from, to) {
 /** Whether a reviewed date is past the review window on `today`: the map then says 기준일 지남 (never a failure). */
 export const capitalFlowsStale = (reviewedAt, today) => { const age = daysBetween(reviewedAt, today); return age != null && age > CAPITAL_STALE_DAYS; };
 
-/** Problems with one edge that keep it off the map (and fail the contract gate). */
-export function capitalEdgeProblems(edge, nodeIds) {
+// The units an amount may carry: the renderer prints these (usd-bn as dollars, gw as power) and the bars compare dollars.
+export const CAPITAL_AMOUNT_UNITS = Object.freeze(['usd-bn', 'gw']);
+
+/**
+ * Problems with one edge that keep it off the map (and fail the contract gate). With `today`, an announcement dated
+ * after it is a problem too (a deal cannot be announced in the future).
+ */
+export function capitalEdgeProblems(edge, nodeIds, { today = null } = {}) {
   const problems = [];
   const id = edge?.id || '(no id)';
   if (!edge?.id) problems.push(`edge without id`);
@@ -173,6 +185,7 @@ export function capitalEdgeProblems(edge, nodeIds) {
   if (edge?.sourceKind && edge.sourceKind !== 'filing' && edge.sourceKind !== 'company' && edge.status !== REPORT_STATUS) problems.push(`${id}: a ${edge.sourceKind} edge must have status '${REPORT_STATUS}'`);
   if (!String(edge?.what || '').trim()) problems.push(`${id}: what is empty`);
   if (!day(edge?.announced)) problems.push(`${id}: announced is not a date`);
+  else if (day(today) && day(edge.announced) > day(today)) problems.push(`${id}: announced ${day(edge.announced)} is after ${day(today)}`);
   const sources = Array.isArray(edge?.sources) ? edge.sources : [];
   if (!sources.length) problems.push(`${id}: no source`);
   sources.forEach((source, index) => {
@@ -182,7 +195,9 @@ export function capitalEdgeProblems(edge, nodeIds) {
   });
   if (edge?.amount != null) {
     if (readNumber(edge.amount) == null) problems.push(`${id}: amount is not a number`);
+    else if (readNumber(edge.amount) < 0) problems.push(`${id}: amount is negative`);
     if (!String(edge.unit || '').trim()) problems.push(`${id}: amount without unit`);
+    else if (!CAPITAL_AMOUNT_UNITS.includes(edge.unit)) problems.push(`${id}: unit '${edge.unit}' is not one of ${CAPITAL_AMOUNT_UNITS.join('|')}`);
     if (!String(edge.amountBasis || '').trim()) problems.push(`${id}: amount without amountBasis`);
   }
   return problems;
@@ -202,7 +217,7 @@ export function capitalFlowsView(doc, { today } = {}) {
   if (!doc || doc.schemaVersion !== CAPITAL_FLOWS_SCHEMA) return null;
   const nodes = (doc.nodes || []).filter((node) => node?.id);
   const nodeIds = new Set(nodes.map((node) => node.id));
-  const edges = (doc.edges || []).filter((edge) => !capitalEdgeProblems(edge, nodeIds).length);
+  const edges = (doc.edges || []).filter((edge) => !capitalEdgeProblems(edge, nodeIds, { today }).length);
   if (!edges.length) return null;
   const used = new Set(edges.flatMap((edge) => [edge.from, edge.to, guaranteeFor(edge)]).filter((id) => nodeIds.has(id)));
   return {
@@ -236,16 +251,20 @@ const inDollars = (edge) => edge.unit === 'usd-bn' && readNumber(edge.amount) !=
 const byAmount = (a, b) => (inDollars(b.edge) - inDollars(a.edge)) || (inDollars(a.edge) ? readNumber(b.edge.amount) - readNumber(a.edge.amount) : 0) || String(b.edge.announced).localeCompare(String(a.edge.announced));
 
 /**
- * One company in focus: 들어오는 돈 (deals whose payee is the company, and guarantees given for it) and 나가는 약정 (deals it
- * pays or commits), each row with its counterparty, the guarantee's other party when there is one, a bar share within its
- * column (dollar amounts only, never summed across bases) and whether the counterparty sits on both sides. The companies
- * on both sides are the circulation around the focus; the module names them and states nothing about them.
- * @returns {{focus:object, incoming:object[], outgoing:object[], bothSides:object[]}|null}
+ * One company in focus: 들어오는 돈 (deals whose payee is the company), 보증 (guarantees given for it or to it: an
+ * obligation that pays only on a default, so no money has come in) and 나가는 약정 (deals it pays or commits, guarantees
+ * it gives among them), each row with its counterparty, the guarantee's other party when there is one, a bar share within
+ * its column (dollar amounts of money deals only: a guarantee's ceiling is never a bar, never summed across bases) and
+ * whether the counterparty sits on both money sides. The companies on both sides are the circulation around the focus.
+ * The focus id is matched without case ('@OPENAI' is '@OpenAI'); an id the map does not hold is { missing } — never
+ * another company in its place. No id: the company in most deals.
+ * @returns {{focus:object, incoming:object[], guarantees:object[], outgoing:object[], bothSides:object[]}|{missing:string}|null}
  */
 export function capitalFocus(view, focusId) {
   const companies = capitalCompanies(view);
-  const focus = companies.find((node) => node.id === focusId) || companies[0];
-  if (!focus) return null;
+  const wanted = String(focusId ?? '').trim();
+  const focus = wanted ? companies.find((node) => node.id.toLowerCase() === wanted.toLowerCase()) : companies[0];
+  if (!focus) return wanted && companies.length ? { missing: wanted } : null;
   const nodeById = new Map((view.nodes || []).map((node) => [node.id, node]));
   const party = (id) => nodeById.get(id) || { id, name: id, listed: false };
   const side = (pick, counterpartyOf) => {
@@ -256,13 +275,15 @@ export function capitalFocus(view, focusId) {
       const other = obligor && obligor !== focus.id ? { role: 'obligor', node: party(obligor) } : obligor && edge.to !== focus.id ? { role: 'beneficiary', node: party(edge.to) } : null;
       return { edge, counterparty, other };
     }).sort(byAmount);
-    const max = Math.max(0, ...rows.filter((row) => inDollars(row.edge)).map((row) => readNumber(row.edge.amount)));
-    return rows.map((row) => ({ ...row, share: inDollars(row.edge) && max > 0 ? readNumber(row.edge.amount) / max : null }));
+    const barred = (edge) => inDollars(edge) && edge.kind !== 'guarantee';
+    const max = Math.max(0, ...rows.filter((row) => barred(row.edge)).map((row) => readNumber(row.edge.amount)));
+    return rows.map((row) => ({ ...row, share: barred(row.edge) && max > 0 ? readNumber(row.edge.amount) / max : null }));
   };
-  const incoming = side((edge) => isIncoming(edge, focus.id) && edge.from !== focus.id, (edge) => edge.from);
+  const incoming = side((edge) => edge.kind !== 'guarantee' && edge.to === focus.id && edge.from !== focus.id, (edge) => edge.from);
+  const guarantees = side((edge) => edge.kind === 'guarantee' && isIncoming(edge, focus.id) && edge.from !== focus.id, (edge) => edge.from);
   const outgoing = side((edge) => edge.from === focus.id, (edge) => edge.to);
   const outIds = new Set(outgoing.map((row) => row.counterparty.id));
   const both = new Set(incoming.map((row) => row.counterparty.id).filter((id) => outIds.has(id)));
   const mark = (rows) => rows.map((row) => ({ ...row, bothSides: both.has(row.counterparty.id) }));
-  return { focus, incoming: mark(incoming), outgoing: mark(outgoing), bothSides: companies.filter((node) => both.has(node.id)) };
+  return { focus, incoming: mark(incoming), guarantees: guarantees.map((row) => ({ ...row, bothSides: false })), outgoing: mark(outgoing), bothSides: companies.filter((node) => both.has(node.id)) };
 }

@@ -22,7 +22,16 @@ export async function encryptVaultBytes(key, plaintext) {
 export function packVaultEnvelope(magic, iv, salt, ciphertext) {
   const buf = new Uint8Array(4 + 12 + 16 + ciphertext.byteLength);
   buf.set(magic, 0); buf.set(iv, 4); buf.set(salt, 16); buf.set(new Uint8Array(ciphertext), 32);
-  return 'aio_enc::' + btoa(String.fromCharCode.apply(null, buf));
+  return 'aio_enc::' + btoa(bytesToBinary(buf));
+}
+
+// fromCharCode.apply spreads every byte as an argument and throws RangeError past the engine's argument limit
+// (about 180 KB in V8), so a large portfolio could not be saved encrypted. 32 KB slices stay far below it.
+const BINARY_CHUNK = 0x8000;
+export function bytesToBinary(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += BINARY_CHUNK) out += String.fromCharCode.apply(null, bytes.subarray(i, i + BINARY_CHUNK));
+  return out;
 }
 
 /** { isV2, iv, ciphertext } for a stored value; throws on a value that is not base64. */

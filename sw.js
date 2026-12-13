@@ -5,8 +5,8 @@
 
 // R1: keep SW_VERSION in sync with APP_VERSION/version.json for reliable cache rotation.
 // v48.80/P150: operational hardening adds an explicit build marker and health message.
-const SW_VERSION = 'v61.04';
-const SW_BUILD = '2026-12-12T15:58:00+09:00';
+const SW_VERSION = 'v61.05';
+const SW_BUILD = '2026-12-13T13:28:00+09:00';
 // v57.54 review: code can ship without a version bump (post-deploy fixes), so the cache-first shell is also keyed
 // on the shipped code. pages-deploy.yml replaces 'local' with a hash of the staged index.html + js/ + src/; a data-only
 // deploy keeps the same hash (no cache churn), a code change renames SHELL_CACHE and the old one is deleted on activate.
@@ -187,6 +187,17 @@ function sameValidator(prev, resp) {
   return !!lmA && lmA === lmB;
 }
 
+// Two requests for one artifact can answer out of order. A response is older than the stored copy when a request that
+// left after it already wrote (x-cache-requested), or when both carry Last-Modified and its date is earlier; it is
+// then not written over the newer copy.
+function olderThanStored(prev, resp, requestedAt) {
+  if (!prev) return false;
+  var prevRequested = parseInt(prev.headers.get('x-cache-requested') || '0', 10);
+  if (prevRequested > 0 && prevRequested > requestedAt) return true;
+  var lmPrev = Date.parse(prev.headers.get('last-modified') || ''), lmResp = Date.parse(resp.headers.get('last-modified') || '');
+  return Number.isFinite(lmPrev) && Number.isFinite(lmResp) && lmResp < lmPrev;
+}
+
 // 읽기 경로의 최대 허용 나이. TTL은 쓰기 시점 정리에만 쓰였고, 폴백 읽기는
 // `caches.match` 결과를 나이와 무관하게 그대로 반환했다 — 오프라인이거나
 // 네트워크 실패가 반복되면 임의로 오래된 시세가 "현재 값"으로 무기한 표시될
@@ -229,8 +240,7 @@ function entryMaxAgeMs(ttlSeconds, isReference) {
     : ttlSeconds * 1000 * STALE_MAX_AGE_MULTIPLIER;
 }
 
-// 나이를 알 수 있는 항목(x-cache-time/ttl)에만 상한을 적용한다. 헤더가 없는
-// 구버전 캐시 항목은 나이 판정이 불가능하므로 그대로 사용한다.
+// 나이는 x-cache-time/ttl로 판정한다. 헤더가 없는 항목은 나이를 알 수 없으므로 현재 값으로 쓰지 않는다(stale).
 // P1410: `?t=` is a client-clock cache-buster (data.json per minute, history.json per hour), not a
 // revision. Keying the data cache by the full URL missed the previous minute's copy when offline and
 // added one entry per minute. Same-origin artifacts are stored and looked up without it. A core artifact is one file
@@ -251,7 +261,9 @@ async function cachedWithinMaxAge(request, isReference) {
   if (!cached) return { cached: null };
   const cachedAt = parseInt(cached.headers.get('x-cache-time') || '0', 10);
   const ttlSeconds = parseInt(cached.headers.get('x-cache-ttl') || '0', 10);
-  if (!cachedAt || !ttlSeconds) return { cached };
+  // An entry whose age cannot be told (written before the age headers, or by another writer) is not served as current:
+  // without this it was served forever.
+  if (!cachedAt || !ttlSeconds) return { cached, stale: true, ageMs: 0, maxAgeMs: 0 };
   const ageMs = Date.now() - cachedAt;
   const maxAgeMs = entryMaxAgeMs(ttlSeconds, isReference);
   return { cached, stale: ageMs > maxAgeMs, ageMs, maxAgeMs };
@@ -433,8 +445,22 @@ self.addEventListener('fetch', function(event) {
   const isReference = REFERENCE_URL_PATTERNS.some(function(re) { return re.test(url); });
   const isCoreData = CORE_DATA_URL_PATTERNS.some(function(re) { return re.test(url); });
   if (isData || isNews || isReference || isCoreData) {
+    // When this request left: a response that arrives after a later request's copy was stored is the older one.
+    var requestedAt = Date.now();
     event.respondWith(
       fetch(request).then(function(resp) {
+        // A withdrawn artifact (410, 451) drops the stored copy, so a later offline read does not serve the old 200 as
+        // if it were still published. A 404 keeps the copy: a static host answers 404 for a moment while a deploy
+        // switches, and dropping the last good copy then leaves an offline screen empty.
+        if (resp && (resp.status === 410 || resp.status === 451)) {
+          var goneKey = dataCacheKey(request);
+          event.waitUntil(caches.open(DATA_CACHE).then(function(c) {
+            return c.match(goneKey).then(function(prev) {
+              if (!olderThanStored(prev, resp, requestedAt)) return c.delete(goneKey);
+            });
+          }).catch(function() {}));
+          return resp;
+        }
         if (resp && resp.ok && resp.status === 200 && !isSensitiveUrl(url)) {
           var ttl = isReference ? REFERENCE_CACHE_TTL : isCoreData ? CORE_DATA_CACHE_TTL : isNews ? NEWS_CACHE_TTL : DATA_CACHE_TTL;
           var now = String(Date.now());
@@ -445,7 +471,7 @@ self.addEventListener('fetch', function(event) {
           event.waitUntil(caches.open(DATA_CACHE).then(function(c) {
             return c.match(key).then(function(prev) {
               var prevAt = prev ? parseInt(prev.headers.get('x-cache-time') || '0', 10) : 0;
-              if (prev && prevAt > 0 && Date.now() - prevAt < ttl * 500 && sameValidator(prev, resp)) {
+              if ((prev && prevAt > 0 && Date.now() - prevAt < ttl * 500 && sameValidator(prev, resp)) || olderThanStored(prev, resp, requestedAt)) {
                 if (copy.body && copy.body.cancel) copy.body.cancel().catch(function() {});
                 return;
               }
@@ -453,6 +479,7 @@ self.addEventListener('fetch', function(event) {
                 var headers = new Headers(resp.headers);
                 headers.set('x-cache-time', now);
                 headers.set('x-cache-ttl', String(ttl));
+                headers.set('x-cache-requested', String(requestedAt));
                 var wrapped = new Response(body, { status: resp.status, statusText: resp.statusText, headers: headers });
                 return c.put(key, wrapped).then(function() {
                   maybePurgeExpiredData(c); // TTL 만료 항목 비동기 정리 (v57.61: 10분 간격)

@@ -151,11 +151,20 @@ function scenarioRecordReady(root) {
 }
 buildQuestionDomainContext.loadBlocks = (root = globalThis) => Promise.all([loadChoosingBlocks(), scenarioRecordReady(root)]).then(([blocks]) => blocks);
 
+// One breadth card as a chat line. The record's judged count includes unchanged names while the advance share's
+// denominator leaves them out, so the line names the denominator instead of setting the judged count beside the share as if
+// it were its base; the record holds no separate up/down/unchanged counts, and none are worked back from the share.
+export function breadthCardLine(card) {
+  const counted = `판정 ${card.eligible ?? '미확인'}개${card.id === 'advance' ? '(보합 포함)' : ''} / 대상 ${card.universe ?? '미확인'}개`;
+  const base = card.id === 'advance' ? ' 비율의 분모는 상승·하락 종목 합계(보합 제외)이고, 상승·하락·보합 종목 수는 이 기록에 따로 없다.' : '';
+  return `${card.title}: ${card.first} / ${card.second}. ${card.detail} ${counted}.${base}`;
+}
+
 export function buildMarketContentContext({ query = '', history = [], themes = [], rows = [] } = {}) {
   const parts = [];
   if (/시장|상승.*하락|신고가|신저가|시장\s*폭|breadth|SMA\s*(50|200)|50일|200일/i.test(query)) {
     const snapshot = buildBreadthSnapshot(history);
-    if (snapshot.cards.length) parts.push(`${breadthScopeOf(history).sp500 ? 'S&P 500 구성 종목' : 'AIO 미국 수집 표본'}의 시장 폭 · ${snapshot.asOf} 종가 기준\n` + snapshot.cards.map((card) => `${card.title}: ${card.first} / ${card.second}. ${card.detail} 판정 ${card.eligible ?? '미확인'}개 / 대상 ${card.universe ?? '미확인'}개.`).join('\n'));
+    if (snapshot.cards.length) parts.push(`${breadthScopeOf(history).sp500 ? 'S&P 500 구성 종목' : 'AIO 미국 수집 표본'}의 시장 폭 · ${snapshot.asOf} 종가 기준\n` + snapshot.cards.map(breadthCardLine).join('\n'));
     // The 시장 폭 tab's head: the marker count on the same closes (breadth-markers.js, the function the tab draws).
     const markerLines = breadthMarkerFactLines(breadthMarkers(history));
     if (markerLines.length) parts.push(markerLines.join('\n'));

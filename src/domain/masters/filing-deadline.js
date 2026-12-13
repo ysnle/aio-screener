@@ -1,6 +1,6 @@
 // The 13F currentness rule; the page renders this verdict instead of computing one.
 // 13F is due 45 days after each quarter end; a holding set is stale once the following quarter's deadline has passed.
-import { nextOpenSessionOnOrAfter } from '../market/session/market-calendar.js';
+import { dateInTimezone, nextOpenSessionOnOrAfter } from '../market/session/market-calendar.js';
 
 const DAY_MS = 86400000;
 
@@ -16,12 +16,25 @@ function nextBusinessDay(ms) {
   return rolled ? Date.parse(`${rolled}T00:00:00Z`) : ms;
 }
 
-export function thirteenFStale(periodOfReport, now = Date.now()) {
+/** The filing deadline (YYYY-MM-DD) of the 13F after the one for `periodOfReport`; null for a date that does not exist
+ *  ('2026-02-31' used to roll into March and pass). */
+export function thirteenFNextDueDate(periodOfReport) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(periodOfReport || ''));
-  if (!match) return false;
-  const nextQuarterEnd = Date.UTC(Number(match[1]), Number(match[2]) + 3, 0);
-  const due = nextBusinessDay(nextQuarterEnd + 45 * DAY_MS);
-  return now >= due + DAY_MS;
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const asked = new Date(Date.UTC(year, month - 1, day));
+  if (asked.getUTCFullYear() !== year || asked.getUTCMonth() !== month - 1 || asked.getUTCDate() !== day) return null;
+  const nextQuarterEnd = Date.UTC(year, month + 3, 0); // month is 1-based: day 0 of month+3 is the last day of month+2
+  return new Date(nextBusinessDay(nextQuarterEnd + 45 * DAY_MS)).toISOString().slice(0, 10);
+}
+
+// The deadline is a day on EDGAR's clock (New York): the holdings are stale from the start of the next New York day, not
+// from midnight UTC (19:00/20:00 the evening before in New York, while filings for that day were still accepted).
+export function thirteenFStale(periodOfReport, now = Date.now()) {
+  const due = thirteenFNextDueDate(periodOfReport);
+  if (!due) return false;
+  const today = dateInTimezone(now, 'America/New_York');
+  return Boolean(today) && today > due;
 }
 
 /**

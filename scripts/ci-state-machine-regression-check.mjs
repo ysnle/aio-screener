@@ -78,7 +78,8 @@ function pendingFetcher(name) {
   controller.abort('route-changed');
   const result = await run;
   assert.equal(result.results[0].ok, false, 'v59.74 SM-03b: expected state')
-  assert.equal(result.status, 'ok', 'v59.74 SM-03b: a cancelled refresh is not a warning');
+  // A run whose only task was cancelled made no call that counts: not a warning, and not an update either.
+  assert.equal(result.status, 'skipped', 'v59.74 SM-03b: a cancelled refresh is not a warning');
   assert.equal(cfg._status, 'loaded', 'v59.74 SM-03b: a cancel restores the status the task had');
   assert.equal(cfg.retryCount, 0, 'v59.74 SM-03b: a cancel is not a provider failure');
   assert.deepEqual(warnings, [], 'v59.74 SM-03b: a cancel shows no failure warning');

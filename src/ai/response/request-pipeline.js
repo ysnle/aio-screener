@@ -438,7 +438,11 @@ export function installAIRequestPipeline(window = globalThis, document = globalT
       applyLimitation('research-freshness-unverified', '검색 자료의 발행 시점을 확인하지 못한 내용은 최신 사실로 단정하지 않았습니다.');
     }
     if (!isPartialStream && meta.completion && meta.completion.truncated === true) {
-      applyLimitation('model-output-truncated', '답이 길이 한도에서 끊겨 앞부분만 표시했습니다. 빠진 부분은 나눠서 물어보세요.');
+      // The stop says what cut the answer: a search paused mid-way, the conversation outgrowing the model's window, or length.
+      var cutBy = String(meta.completion.stopReason || '');
+      if (cutBy === 'pause_turn') applyLimitation('search-interrupted', '검색이 중간에 멈춰 그때까지 찾은 자료로만 답했습니다. 다시 물으면 검색을 이어서 합니다.');
+      else if (cutBy === 'model_context_window_exceeded') applyLimitation('context-window-exceeded', '대화가 길어 AI가 한 번에 읽을 수 있는 양을 넘어 앞부분만 답했습니다. 새 대화에서 다시 물어보세요.');
+      else applyLimitation('model-output-truncated', '답이 길이 한도에서 끊겨 앞부분만 표시했습니다. 빠진 부분은 나눠서 물어보세요.');
     }
     // A premise notice needs a premise the classifier could check ("오늘 시장 왜 올랐어?" names no stock and no period:
     // its UNVERIFIED says nothing about the question). Only an observed opposite or conflicting move reaches the header.

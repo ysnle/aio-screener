@@ -14,8 +14,9 @@
 // state label that contradicts the packet's, an order, an invented percentage probability, a leaked prompt label,
 // non-Korean text and a reading longer than the face allows; thin grounds and possibility words are warnings only.
 import { createHash } from 'node:crypto';
-import { stripPublisherAttribution } from '../../src/domain/content/publisher-attribution.js';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
+import { ARTIFACT_FRESHNESS, ledgerFileState, unchangedArtifactUsable } from '../../src/data/contracts/artifact-freshness.js';
+import { BIGTECH_OWN_CLOCK_MAX_AGE_MS } from '../../src/data/bigtech-cashflow.js';
 import { readNumber as finite, signedText } from '../../src/domain/shared/number.js';
 import { analysisInterpretationWarnings, axisStateClaimIssues, breadthClaimIssues, claimFigureWindows, periodMixIssues, placeholderLeakIssues, PROMPT_SECTION_LABEL, publishedTextIssues, sessionAdvancers, sessionMoveIssues, validateAnalysisAdmission } from './market-analysis-validate.mjs';
 import { buildSentimentModel } from '../../src/domain/market/sentiment/sentiment-model.js';
@@ -50,7 +51,7 @@ import { investigationCauseIssues, investigationFactLines } from './investigatio
 import { countNumbers, LIMITS } from './screen-structure.mjs';
 import {
   READING_CONDITIONAL, READING_MAX_CHARS, READING_MIN_CHARS, READING_RULES, READING_SECTIONS, buildReadingPrompt, buildReadingRetryPrompt,
-  coreReadingIssues, coreReadingWarnings, normalizeReading, packetFigures, unsupportedFigures
+  coreReadingIssues, coreReadingWarnings, normalizeReading, packetFigures, stripReadingPublishers, unsupportedFigures
 } from '../../src/ai/reading/reading-core.js';
 
 export { packetFigures, unsupportedFigures };
@@ -73,6 +74,12 @@ function axisLine(axis, asOf) {
   const basis = axis.basis && axis.basis !== md(asOf) ? ` (기준 ${axis.basis})` : axis.asOf && /^\d{4}-\d{2}/.test(axis.asOf) && axis.asOf.slice(0, 10) !== asOf ? ` (기준 ${axis.asOf.slice(0, 7)})` : '';
   const evidence = evidenceText(axis.evidence);
   return `${axis.title}: ${axis.verdictLabel || axis.stateLabel}${basis}${evidence ? ` · 근거: ${evidence}` : ''}${axis.flip ? ` · 판정이 바뀌는 조건: ${axis.flip}` : ''}`;
+}
+// An axis line that always names its observation day (the junk-bond spread is a FRED series that can lag the close).
+function datedAxisLine(axis, asOf) {
+  const line = axisLine(axis, asOf);
+  const day = String(axis?.asOf || axis?.observedAt || '').slice(0, 10);
+  return line && isIsoDay(day) && !line.includes('(기준 ') ? line.replace(/^([^:]+): /, `$1(관측 ${md(day)}): `) : line;
 }
 const countsLine = (counts, total) => {
   if (!counts) return '';
@@ -113,7 +120,7 @@ const daysBefore = (isoDay, days) => new Date(Date.parse(`${isoDay}T00:00:00Z`) 
 // lines of the opening (market-story.js openingFactLines) it reads (`story`, screen-story.js — the screen's fixed tie shows the same ones), and one sentence on how to tie them to its
 // own question (`storyGuide`). The lines are the same ones 시장 상태 reads, so two screens cannot tell different days.
 const STORY_LINE = Object.freeze({
-  session: /^최근 세션: /, gathered: /^최근 세션에 /, rotation: /^자금 쏠림 (?:하루|\d+거래일|저점 뒤)\(/, spread: /^반등 저점 뒤 갈린 곳: /, split: /^최근 세션 S&P 500 업종별 기여: /,
+  session: /^최근 세션: /, gathered: /^최근 세션에 /, rotation: /^강약 순위 (?:하루|\d+거래일|저점 뒤)\(/, spread: /^반등 저점 뒤 갈린 곳: /, split: /^최근 세션 S&P 500 업종별 기여: /,
   credit: /^다른 시장 신용/, dollar: /^다른 시장 달러/, volatility: /^다른 시장 변동성/, rates: /^다른 시장 금리/
 });
 // { lines, opening }: the opening rides along so its typed claims give the packet's figures their windows.
@@ -220,13 +227,15 @@ export const SCREEN_READING_SCREENS = Object.freeze({
       if (!regime?.available || !regime.asOf || !interpretation?.inputs || !sentiment?.stateLabel) return null;
       const model = buildSentimentModel(interpretation.inputs);
       const context = usAxes(regime).filter((axis) => axis.id === 'credit' || axis.id === 'volatility');
-      const cards = model.cards.filter((card) => card.value !== '—').map((card) => `${card.title}: ${card.value}${card.state ? ` (${card.state.label})` : ''}${card.distance ? ` · ${card.distance}` : ''}${card.change ? ` · ${card.change}` : ''}${card.basisStatus === 'aligned' ? '' : ` · 관측: ${card.basis}`}`);
+      // AAII is a weekly survey: its line always carries the survey day, not only when it lags the close.
+      const surveyed = (card) => (card.id === 'aaii' && isIsoDay(card.surveyDate) ? ` · 설문일 ${md(card.surveyDate)}` : '');
+      const cards = model.cards.filter((card) => card.value !== '—').map((card) => `${card.title}: ${card.value}${card.state ? ` (${card.state.label})` : ''}${card.distance ? ` · ${card.distance}` : ''}${card.change ? ` · ${card.change}` : ''}${surveyed(card)}${card.basisStatus === 'aligned' ? '' : ` · 관측: ${card.basis}`}`);
       // The session-range state word rides on the term card's change above; the low retest is its own line.
       const retest = model.cards.find((card) => card.id === 'term')?.retest || null;
       const retestLine = retest ? `S&P 500 저점 재시험: ${retest.word} (${md(retest.date)} 종가가 ${md(retest.priorLow.date)} 저점 아래, VIX ${retest.vix.toFixed(2)} · ${md(retest.spikeHigh.date)} 고점 ${retest.spikeHigh.value.toFixed(2)})${retest.refuted ? ` · ${retest.refuted.word} ${md(retest.refuted.date)} VIX ${retest.refuted.value.toFixed(2)}` : ''}` : '';
       return {
         basis: regime.asOf, axes: [sentiment, ...context],
-        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `${axisLine(sentiment, regime.asOf)} (시장 상태 6개 지표 합계 밖의 참고 지표)`, ...cards, retestLine, ...context.map((axis) => axisLine(axis, regime.asOf))].filter(Boolean)
+        lines: [`기준일: ${md(regime.asOf)} 미국 종가`, `${axisLine(sentiment, regime.asOf)} (시장 상태 6개 지표 합계 밖의 참고 지표)`, ...cards, retestLine, ...context.map((axis) => datedAxisLine(axis, regime.asOf))].filter(Boolean)
       };
     }
   }),
@@ -395,12 +404,22 @@ export const SCREEN_READING_IDS = Object.freeze(Object.keys(SCREEN_READING_SCREE
 const CATALYST_SCREENS = Object.freeze(['signal', 'charts', 'themes']);
 // 테마: the AI chain's orders (Taiwan revenue, hyperscaler spending) beside its one-month prices, as the screen prints it.
 // The drawdown kind crosses the order side with the funding chain's credit and rates links (both macro-history rules).
+// The big-tech cash-flow total under the client's own gate (src/data/bigtech-cashflow.js bigtechGroupFor): the ledger's grade
+// when the producer hands its ledgers in (context.freshnessLedgers by workflow), else the file's own clock within its limit.
+function bigtechGroupOf(context, nowMs) {
+  const payload = context?.bigtech;
+  if (!payload?.hyperscalers) return null;
+  const workflow = ARTIFACT_FRESHNESS['bigtech-cashflow.json']?.workflow;
+  const ledger = workflow ? context?.freshnessLedgers?.[workflow] || null : null;
+  const state = ledger ? ledgerFileState('bigtech-cashflow.json', ledger, nowMs) : 'unknown';
+  return unchangedArtifactUsable(state, payload.generatedAt, nowMs, BIGTECH_OWN_CLOCK_MAX_AGE_MS) ? payload.hyperscalers : null;
+}
 function demandLines(interpretation, context, basis) {
   const source = interpretation?.artifacts || {};
   const nowMs = Date.parse(`${basis}T21:00:00Z`);
   const flow = aiChainFlow({ themes: source.usThemes || [], rows: source.screenerRows || [], session: basis });
   const tw = context.twRevenue ? buildTwRevenueView(context.twRevenue, { nowMs, loadState: 'failed' }) : null;
-  const demand = aiDemandRead({ flow, tw, capex: context.bigtech?.hyperscalers || null, session: basis });
+  const demand = aiDemandRead({ flow, tw, capex: bigtechGroupOf(context, nowMs), session: basis });
   const kind = drawdownKind({ demand, chain: aiFundingChain({ macroHistory: interpretation?.inputs?.macroHistory || null, nowMs, researchLoadState: 'failed' }) });
   return [aiDemandFactLine(demand), kind ? `AI 공급망 하락 유형(규칙 판정): ${kind.word}` : '', aiProfitShareFactLine()];
 }
@@ -510,7 +529,7 @@ const SENTENCES = (body) => body.split(/(?<=[.?!。])\s+/);
  * the checks read what the face will show; that repair is a warning, never an issue.
  */
 export function validateScreenReading(text, packet) {
-  const repaired = stripPublisherAttribution(String(text || '').trim());
+  const repaired = stripReadingPublishers(String(text || '').trim());
   const body = repaired.text.trim();
   const issues = coreReadingIssues(body, packet);
   const warnings = repaired.named ? ['publisher-named'] : [];

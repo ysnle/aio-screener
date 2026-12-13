@@ -225,7 +225,7 @@ export default async function run({ root, load, fail }) {
     listeners['aio:refresh:progress']({ detail: { keys: ['quotes', 'news'], total: 2, done: 1, currentKey: 'news', phase: 'running', results: [{ key: 'quotes', ok: true }] } });
     const quiet = els['aio-refresh-progress-layer'].style.display === 'none' && els['topbar-refresh-btn'].textContent === '갱신 1/2' && els['aio-refresh-progress-list'].children.map((r) => r.children[1].dataset.tone).join() === 'ok,run';
     listeners['aio:refresh:done']({ detail: { type: 'done', forceRefresh: true, keys: ['quotes', 'news'], total: 2, done: 2, results: [{ key: 'quotes', ok: true }, { key: 'news', ok: false }] } });
-    const shown = els['aio-refresh-progress-layer'].style.display === 'block' && els['topbar-refresh-btn'].textContent === '확인 필요' && els['aio-refresh-progress-current'].textContent === '1개 소스 확인 필요';
+    const shown = els['aio-refresh-progress-layer'].style.display === 'block' && els['topbar-refresh-btn'].textContent === '확인 필요' && els['aio-refresh-progress-current'].textContent === '뉴스 제공처 응답 없음';
     timers.forEach((fn) => fn());
     check('v59.59 refresh progress keeps background runs on the topbar button and shows the panel only for a reader-started run', quiet && shown && els['aio-refresh-progress-layer'].style.display === 'none' && els['topbar-refresh-btn'].textContent === '새로고침');
   }

@@ -4,7 +4,7 @@
 // (the company model, the stock lens the AI panel reads, the chart analysis, the portfolio read and its AI rows); the
 // instruction, prompt shape and checks are the per-screen readings' (reading-core.js). Pure: the component
 // (src/ui/components/subject-reading.js) gathers the inputs, asks the Worker and keeps the cache.
-import { buildReadingPrompt, coreReadingIssues, coreReadingWarnings, readingKey } from './reading-core.js';
+import { buildReadingPrompt, coreReadingIssues, coreReadingWarnings, READING_CHECK_VERSION, readingKey } from './reading-core.js';
 import { readNumber as finite, signedText } from '../../domain/shared/number.js';
 import { hasLeadingIsoDay } from '../../domain/shared/session-date.js';
 import { shortDate as md } from '../../domain/content/date-labels.js';
@@ -141,7 +141,8 @@ export function buildSubjectPacket(kind, input) {
   try { facts = spec.facts(input || {}); } catch (_) { facts = null; }
   if (!facts?.lines?.length || !iso(facts.basis)) return null;
   const lines = facts.lines.map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
-  return { kind, subject: facts.subject, basis: facts.basis, lines, key: `${kind}:${facts.subject}:${facts.basis}:${readingKey(lines)}` };
+  // The check version is part of the key: a reading kept under an older check is not this check's verified reading.
+  return { kind, subject: facts.subject, basis: facts.basis, lines, key: `${kind}:${facts.subject}:${facts.basis}:${READING_CHECK_VERSION}:${readingKey(lines)}` };
 }
 
 export function buildSubjectPrompt(packet) {

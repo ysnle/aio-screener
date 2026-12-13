@@ -90,14 +90,25 @@ function sanitizeCash(raw) {
 }
 
 // Cash is one balance per currency. A bundle written before v57.81 carries one `cash` value; it becomes one
-// balance in the currency that bundle declared (cash currency, else base, else USD — the same rule as the storage
-// migration). Neither present stays null, so a restore clears cash exactly as the old restore removed the key.
+// balance in the currency that bundle declared (cash currency, else base — the same rule as the storage migration).
+// Neither present stays null, so a restore clears cash exactly as the old restore removed the key.
 function sanitizeCashBalances(raw) {
   if (Array.isArray(raw.cashBalances) || (raw.cashBalances && typeof raw.cashBalances === 'object')) return normalizeCashBalances(raw.cashBalances);
   const legacy = sanitizeCash(raw.cash);
-  if (legacy == null) return null;
+  const currency = legacyCashUnit(raw);
+  if (legacy == null || !currency) return null;
+  return normalizeCashBalances([{ currency, amount: legacy }]);
+}
+function legacyCashUnit(raw) {
   const assumptions = raw.assumptions && typeof raw.assumptions === 'object' ? raw.assumptions : {};
-  return normalizeCashBalances([{ currency: legacyCashCurrency({ cashCurrency: assumptions.cashCurrency, baseCurrency: assumptions.baseCurrency }), amount: legacy }]);
+  return legacyCashCurrency({ cashCurrency: assumptions.cashCurrency, baseCurrency: assumptions.baseCurrency });
+}
+// A legacy `cash` value with no declared currency has no unit: it is not a balance, and it is not dropped either. The
+// restore writes it back under the legacy key as it was, where the storage read holds it for the reader to place.
+function legacyHeldCash(raw) {
+  if (Array.isArray(raw.cashBalances) || (raw.cashBalances && typeof raw.cashBalances === 'object')) return null;
+  const legacy = sanitizeCash(raw.cash);
+  return legacy != null && !legacyCashUnit(raw) ? legacy : null;
 }
 
 // Assumptions are stored as the raw declared text; keep only values the owning
@@ -124,7 +135,8 @@ export function countBackupContents(contents = {}) {
     ledgerEntries,
     fxLegs: (contents.fxLegs || []).length,
     // The balances a restore writes (a parsed legacy single value is already one balance); the raw `cash` is not written.
-    cash: (contents.cashBalances || []).length,
+    // An old single value with no unit (no balance list beside it) is still cash the file carries.
+    cash: (contents.cashBalances || []).length + (contents.cashBalances == null && contents.cash != null ? 1 : 0),
     assumptions: Object.keys(contents.assumptions || {}).length,
     journal: (contents.journal || []).length,
     // 매매일지: trades plus one for a declared rule set (rules alone are worth keeping). A bundle without the section
@@ -173,6 +185,7 @@ export function describeImportConfirm(parsed, { held = [], mergedText = '' } = {
     dropped(adj.ledgerDropped, '읽을 수 없는 원장 항목 #개 제외(포함 범위 선언 해제)'),
     dropped(adj.fxLegsDropped, '읽을 수 없는 환율 #개 제외'),
     dropped(adj.cashDropped, '읽을 수 없는 현금 #개 제외'),
+    adj.cashUndeclared != null ? `통화가 없는 예전 현금 ${Number(adj.cashUndeclared).toLocaleString('en-US', { maximumFractionDigits: 2 })}은 합계에서 빼고 보관` : '',
     dropped(adj.assumptionsDropped, '읽을 수 없는 가정 #개 제외'),
     dropped(adj.journalDropped, '일지 #개 제외'),
     dropped(adj.tradesDropped, '읽을 수 없는 매매일지 #건 제외'),
@@ -295,6 +308,7 @@ function parseBackupData(data, deps) {
     fxLegs: normalizeFxLegs(raw.fxLegs),
     cash: sanitizeCash(raw.cash),
     cashBalances: sanitizeCashBalances(raw),
+    cashLegacyHeld: legacyHeldCash(raw),
     assumptions: sanitizeAssumptions(raw.assumptions, deps),
     journal: sanitizeJournal(raw.journal),
     trades: tradeIntake ? tradeIntake.journal : null,
@@ -329,7 +343,8 @@ function sectionAdjustments(raw, contents, merged, deps, tradeIntake) {
     ...positionAdjustments(raw.positions, merged),
     ledgerDropped: Math.max(0, rawLedgerRows - ledgerRows),
     fxLegsDropped: Math.max(0, len(raw.fxLegs) - contents.fxLegs.length),
-    cashDropped: Math.max(0, rawCash - len(contents.cashBalances)),
+    cashDropped: Math.max(0, rawCash - len(contents.cashBalances) - (contents.cashLegacyHeld != null ? 1 : 0)),
+    cashUndeclared: contents.cashLegacyHeld,
     assumptionsDropped: Math.max(0, declared - Object.keys(contents.assumptions).length),
     journalDropped: Math.max(0, len(raw.journal) - contents.journal.length),
     tradesDropped: tradeIntake ? tradeIntake.dropped : 0,

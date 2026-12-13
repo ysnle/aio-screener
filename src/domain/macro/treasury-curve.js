@@ -20,12 +20,17 @@ function observation(value) {
   });
 }
 
+// The newest dated observation among the candidates, the listed order breaking ties (and deciding when a date is
+// missing): an 11/30 Treasury cut listed first no longer stood for every tenor beside a 12/11 live quote.
+const dayOf = (row) => String(row?.observedAt || '').slice(0, 10);
 function firstObservation(values) {
+  let best = null;
   for (const value of values) {
     const row = observation(value);
-    if (row) return row;
+    if (!row) continue;
+    if (!best || (dayOf(row) && dayOf(best) && dayOf(row) > dayOf(best))) best = row;
   }
-  return null;
+  return best;
 }
 
 function curveCutId(treasury) {

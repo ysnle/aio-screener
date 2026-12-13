@@ -9,7 +9,7 @@ import { buildCloseSeries, sessionPointBack, closeSessionMarket } from '../sessi
 import { sessionStep, spanStepSd, materialityRank } from '../session/move-size.js';
 import { RULES } from '../../rules/thresholds.js';
 import { BRIDGE_RULES } from '../session/session-bridge.js';
-import { resolveMarketCalendarSession } from '../session/market-calendar.js';
+import { resolveMarketCalendarSession, countOpenSessionsBetween } from '../session/market-calendar.js';
 import { claim, say, sayJoin, NOTHING, printedValue } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
 import { eokSharesJo } from '../../shared/number.js';
@@ -39,9 +39,11 @@ function pairSaid(us, kr) {
   return kind ? say(W.pair[kind], { usDay: shortDate(us.date), krDay: shortDate(kr.date), m, k }) : NOTHING;
 }
 
-function flowMeaning(day, sum5, sum20, kospiSign) {
+// "돌아섰다" needs the crossing itself: the 5-session sum positive now and not the session before (`prev5`); a sum that was
+// already positive is only "순매수" (12/x: "한 주 합이 순매수로 돌아서" on its third positive day).
+export function flowMeaning(day, sum5, sum20, kospiSign, prev5 = null) {
   if (!day || !Number.isFinite(sum20) || !sum20) return null;
-  if (day > 0 && sum20 < 0) return Number.isFinite(sum5) ? (sum5 > 0 ? 'buy-turning' : 'buy-early') : null;
+  if (day > 0 && sum20 < 0) return Number.isFinite(sum5) ? (sum5 > 0 ? (Number.isFinite(prev5) && prev5 <= 0 ? 'buy-turning' : 'buy-week') : 'buy-early') : null;
   if (day < 0 && sum20 < 0) return kospiSign == null ? null : kospiSign > 0 ? 'sell-up' : 'sell-down';
   return day > 0 ? 'buy-ongoing' : 'sell-holding';
 }
@@ -68,7 +70,7 @@ function flowsSaid(flows, kospi) {
   const kospiMove = index >= 0 ? moveAt(kospi, index, 'KR') : null;
   const kospiSign = kospiMove ? printedSign(moveClaim(KOSPI, '코스피', kospiMove)) : null;
   const printed = (value) => (Number.isFinite(value) ? Math.round(value) : null);
-  const meaning = flowMeaning(printed(row.value), printed(trend?.sum5), printed(trend?.sum20), kospiSign);
+  const meaning = flowMeaning(printed(row.value), printed(trend?.sum5), printed(trend?.sum20), kospiSign, printed(trend?.prevSum5));
   const meant = meaning ? say(W.meaning[meaning]) : NOTHING;
   // `day`: the session's own figure and what it means against the sums, without the sums (the 한국 lede; the flow block draws them).
   return { said: sayJoin([figure, meant], ' '), day: sayJoin([daySaid, meant], ' ') };
@@ -105,10 +107,11 @@ export const KOSPI_LEVEL_AWAY_SESSIONS = 10;
 export function koreaRunSaid(history = []) {
   const kospi = closes(history, KOSPI, 'KR');
   const last = kospi.at(-1), prev = kospi.at(-2);
-  if (!last || !prev || last.value === prev.value) return null;
+  if (!last || !prev || last.value === prev.value || countOpenSessionsBetween(prev.date, last.date, 'KR') !== 1) return null;
   const way = Math.sign(last.value - prev.value);
   let run = 0;
-  for (let i = kospi.length - 1; i > 0 && Math.sign(kospi[i].value - kospi[i - 1].value) === way; i -= 1) run += 1;
+  // A run is of consecutive KRX sessions: a missing close in the middle ends it (12/4 missing read "5거래일 연속").
+  for (let i = kospi.length - 1; i > 0 && Math.sign(kospi[i].value - kospi[i - 1].value) === way && countOpenSessionsBetween(kospi[i - 1].date, kospi[i].date, 'KR') === 1; i -= 1) run += 1;
   const level = (way > 0 ? Math.floor(last.value / KOSPI_ROUND_STEP) : Math.ceil(last.value / KOSPI_ROUND_STEP)) * KOSPI_ROUND_STEP;
   const crossed = way > 0 ? prev.value < level && last.value >= level : prev.value > level && last.value <= level;
   const at = crossed ? kospi.slice(0, -1).findLastIndex((point) => (way > 0 ? point.value >= level : point.value <= level)) : -1;
@@ -206,10 +209,13 @@ export function koreaBigMoveSaid({ history = [], flows = null, kr = null } = {})
     return row && Number.isFinite(row.value) ? say(B.flowPart, { who, v: claim({ subject: `kr-flows:kospi:${id}`, measure: 'netPurchase', asOf: market.date, figures: [{ value: row.value, unit: 'eok', basis: 'netPurchase', label: who }] }) }) : NOTHING;
   });
   const flowSaid = flowParts.some((piece) => piece.text) ? say(B.flows, { day: shortDate(kr.date), parts: sayJoin(flowParts, '·') }) : NOTHING;
+  // The won row dated D is the 08:00 KST cut of D+1, after a KRX session dated D has closed: the move known when the
+  // KOSPI session opened is the row before kr.date, said up to its own cut ("11/20 08:00까지 하루"), within a long weekend.
   const wonSeries = closes(history, WON, closeSessionMarket(WON) || 'US');
-  const wonIndex = wonSeries.findIndex((point) => point.date === kr.date);
-  const won = wonIndex >= 0 ? moveAt(wonSeries, wonIndex, closeSessionMarket(WON) || 'US') : null;
-  const wonSaid = won ? say(B.won, { w: moveClaim(WON, '원/달러', won) }) : NOTHING;
+  const wonIndex = wonSeries.findLastIndex((point) => point.date < kr.date);
+  const wonCut = wonIndex >= 0 ? new Date(Date.parse(`${wonSeries[wonIndex].date}T12:00:00Z`) + 86400000).toISOString().slice(0, 10) : null;
+  const won = wonCut && wonCut >= new Date(Date.parse(`${kr.date}T12:00:00Z`) - 3 * 86400000).toISOString().slice(0, 10) ? moveAt(wonSeries, wonIndex, closeSessionMarket(WON) || 'US') : null;
+  const wonSaid = won ? say(B.won, { w: moveClaim(WON, '원/달러', won), cut: shortDate(wonCut) }) : NOTHING;
   const parts = sayJoin([semisSaid, flowSaid, wonSaid], ', ');
   return parts.text ? say(B.said, { parts }) : NOTHING;
 }
@@ -229,7 +235,10 @@ export function koreaSessionLink({ history = [], flows = null, liveDate = null }
   // The US session the latest KOSPI session followed: the latest one dated before it.
   let before = -1;
   for (let index = 0; index < semis.length; index += 1) if (semis[index].date < krLast.date) before = index;
-  const usBefore = before >= 0 ? moveAt(semis, before, 'US') : null;
+  // "뒤이은" pairs the KRX session with the US session right before it: when that session's SOX close is missing, an older
+  // one is not paired in its place.
+  const dayBefore = new Date(Date.parse(`${krLast.date}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  const usBefore = before >= 0 && countOpenSessionsBetween(semis[before].date, dayBefore, 'US') === 0 ? moveAt(semis, before, 'US') : null;
   // A pending US session ran after the KRX close (06:00 KST the next morning): the line says which KRX session first
   // trades on it, with the Nasdaq 100 of the same US session beside the semis (12/4: SOX -6.4%, 나스닥 100 -2.6% → 12/7(월)).
   const next = state === 'pending' ? nextKrSession(krLast.date) : null;

@@ -1,4 +1,4 @@
-// The AI supply chain's orders beside its prices. The block above this line shows what the US listings' prices did
+// The AI supply chain's reported figures (Taiwan revenue, hyperscaler capex) beside its prices. The block above this line shows what the US listings' prices did
 // over a month, and Taiwan's monthly revenue under it shows what was shipped; the two were printed one under the other
 // and never set against each other. This sentence does that: whether the order figures (Taiwan's reported revenue, the
 // hyperscalers' capital spending from SEC cash-flow statements) turned with the prices or not — and, when spending has
@@ -6,9 +6,22 @@
 import { claim, say, sayJoin, NOTHING } from '../shared/claim.js';
 import { chainRow } from '../themes/ai-funding-chain.js';
 import { AI_CAPEX_PACE_WORDS } from '../themes/ai-capex-quarters.js';
+import { withAndParticle, withSubjectParticle, withTopicParticle } from '../content/korean-particle.js';
 
 // Capital spending at or past this share of operating cash flow leaves little cash after it.
 export const CAPEX_STRETCH_PCT = 80;
+// A year-on-year change inside ± this is level with a year earlier: neither rising nor turning down. Decided on the
+// unrounded figure (a printed 0.0% is flat, never "줄기 시작").
+export const ORDER_FLAT_PCT = 1;
+// Taiwan's monthly revenue older than this many months before the price session is another period: it does not type
+// the reading.
+export const TW_MAX_LAG_MONTHS = 3;
+const monthsBetween = (month, session) => {
+  const [y1, m1] = String(month || '').split('-').map(Number), [y2, m2] = String(session || '').split('-').map(Number);
+  return [y1, m1, y2, m2].every(Number.isFinite) ? (y2 * 12 + m2) - (y1 * 12 + m1) : null;
+};
+/** 'up' | 'flat' | 'down' for one year-on-year figure. */
+export const orderDirOf = (yoy) => (!Number.isFinite(yoy) ? null : yoy > ORDER_FLAT_PCT ? 'up' : yoy < -ORDER_FLAT_PCT ? 'down' : 'flat');
 
 const pct = (subject, measure, asOf, value, label) => claim({ subject, measure, asOf, figures: [{ value, unit: 'pct', basis: measure, label }] });
 const monthLabel = (month) => `${Number(String(month).slice(5, 7))}월`;
@@ -34,8 +47,11 @@ export function aiPriceState(flow) {
 }
 
 /**
- * { side, said } or null without an order figure. side: 'together' (orders up, prices up), 'split' (orders up, prices
- * split), 'priceOnly' (orders up, prices down), 'ordersTurn' (an order figure down).
+ * { side, noun, said } or null without a figure. The figures are named for what they are — Taiwan's reported revenue
+ * and the hyperscalers' capital spending — never "orders": neither is an order book. side: 'together' (figures up,
+ * prices up), 'split' (figures up, prices split), 'priceOnly' (figures up, prices down), 'ordersFlat' (none down, one
+ * level with a year earlier), 'ordersTurn' (a figure down). noun: the figures present ('대만 매출·설비투자').
+ * Co-movement only: no sentence says which side caused the other.
  * @param {object} input
  * @param {{groups: object[], down1m: number}} input.flow aiChainFlow() — the price side
  * @param {object} [input.tw]    buildTwRevenueView() in state 'ok'
@@ -44,25 +60,31 @@ export function aiPriceState(flow) {
  */
 export function aiDemandRead({ flow = null, tw = null, capex = null, session = null } = {}) {
   const groups = flow?.groups || [];
-  const revenue = tw?.state === 'ok' && Number.isFinite(tw.totalYoy) ? tw : null;
+  const lag = tw?.month && session ? monthsBetween(tw.month, session) : null;
+  const revenue = tw?.state === 'ok' && Number.isFinite(tw.totalYoy) && !(lag != null && lag > TW_MAX_LAG_MONTHS) ? tw : null;
   const spend = capex?.complete && Number.isFinite(capex.capexYoyPct) ? capex : null;
   if (!groups.length || (!revenue && !spend)) return null;
   const orders = sayJoin([
-    revenue ? say('대만 공급망 {m} 매출 1년 전보다 {y}', { m: monthLabel(revenue.month), y: pct('tw-revenue', 'totalYoy', revenue.month, revenue.totalYoy, '대만 월매출') }) : NOTHING,
+    revenue ? say(Number.isFinite(pairedOf(revenue)) ? '대만 공급망 {n}개사 {m} 매출 1년 전보다 {y}' : '대만 공급망 {m} 매출 1년 전보다 {y}', { n: String(pairedOf(revenue)), m: monthLabel(revenue.month), y: pct('tw-revenue', 'totalYoy', revenue.month, revenue.totalYoy, '대만 월매출') }) : NOTHING,
     spend ? say('빅테크 {n}개사 설비투자 1년 전보다 {y}', { n: String(spend.members.length), y: pct('hyperscalers', 'capexYoy', spend.endRange?.[1] || null, spend.capexYoyPct, '설비투자') }) : NOTHING
   ], ', ');
-  const ordersUp = [revenue?.totalYoy, spend?.capexYoyPct].filter(Number.isFinite).every((value) => value > 0);
+  const figures = [revenue ? ['대만 매출', orderDirOf(revenue.totalYoy)] : null, spend ? ['설비투자', orderDirOf(spend.capexYoyPct)] : null].filter(Boolean);
+  const dirs = figures.map(([, dir]) => dir);
+  const fell = figures.filter(([, dir]) => dir === 'down').map(([name]) => name).join('·');
+  const flat = figures.filter(([, dir]) => dir === 'flat').map(([name]) => name).join('·');
   const prices = aiPriceState(flow);
-  const side = ordersUp ? ({ down: 'priceOnly', split: 'split', up: 'together' })[prices] : 'ordersTurn';
+  const side = dirs.includes('down') ? 'ordersTurn' : dirs.includes('flat') ? 'ordersFlat' : ({ down: 'priceOnly', split: 'split', up: 'together' })[prices];
+  const noun = figures.map(([name]) => name).join('·');
   // The block's first sentence already counts the groups; all of them falling is said without the count twice.
-  const price = flow.down1m === groups.length ? say('주가는 묶음 모두 한 달 새 내렸습니다') : say('주가는 {t}개 묶음 중 {d}개가 한 달 새 내렸습니다', {
+  const price = flow.down1m === 0 ? say('한 달 새 주가가 내린 묶음은 없습니다') : flow.down1m === groups.length ? say('주가는 묶음 모두 한 달 새 내렸습니다') : say('주가는 {t}개 묶음 중 {d}개가 한 달 새 내렸습니다', {
     t: claim({ subject: 'ai-chain', measure: 'groups', asOf: session, figures: [{ value: groups.length, unit: 'level', digits: 0, basis: 'groups', label: '묶음' }] }),
     d: claim({ subject: 'ai-chain', measure: 'groupsDown1m', asOf: session, figures: [{ value: flow.down1m, unit: 'level', digits: 0, basis: 'down1m', label: '한 달 하락 묶음' }] }) });
   const meaning = {
-    priceOnly: '주문이 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다.',
-    split: '주문은 늘었는데 주가는 분야마다 갈렸습니다.',
-    together: '주문과 주가가 같은 방향입니다.',
-    ordersTurn: '주문 쪽 숫자가 줄기 시작해, 주가 하락을 값만의 문제로 보기 어렵습니다.'
+    priceOnly: `${withSubjectParticle(noun)} 줄었다는 숫자는 아직 없고, 내린 것은 주가입니다.`,
+    split: `${withTopicParticle(noun)} 늘었는데 주가는 분야마다 갈렸습니다.`,
+    together: `${withAndParticle(noun)} 주가가 같은 방향입니다.`,
+    ordersFlat: `${withTopicParticle(flat)} 1년 전과 비슷한 수준입니다.`,
+    ordersTurn: `${withSubjectParticle(fell)} 1년 전보다 줄었습니다.`
   }[side];
   const stretched = spend && Number.isFinite(spend.capexToOcfPct) && spend.capexToOcfPct >= CAPEX_STRETCH_PCT;
   const funding = stretched
@@ -71,11 +93,14 @@ export function aiDemandRead({ flow = null, tw = null, capex = null, session = n
       was: Number.isFinite(spend.yearAgo?.capexToOcfPct) ? say('(1년 전 {w})', { w: claim({ subject: 'hyperscalers', measure: 'capexToOcfYearAgo', asOf: spend.endRange?.[1] || null,
         figures: [{ value: spend.yearAgo.capexToOcfPct, unit: 'share', digits: 0, basis: 'capexToOcfYearAgo', label: '1년 전' }] }) }) : NOTHING })
     : NOTHING;
-  return { side, stretched: !!stretched, said: sayJoin([say('주문 쪽은 {o}이고, {p}.', { o: orders, p: price }), say(meaning), funding], ' ') };
+  return { side, noun, fell, flat, stretched: !!stretched, said: sayJoin([say('{o}이고, {p}.', { o: orders, p: price }), say(meaning), funding], ' ') };
 }
 
+// The companies the year-on-year total is summed over (those with a year-ago month), not every company reporting.
+const pairedOf = (tw) => (Number.isFinite(tw?.paired) ? tw.paired : Number.isFinite(tw?.reported) ? tw.reported : null);
+
 /** The same reading as a typed fact line for an AI packet ('' without one). */
-export const aiDemandFactLine = (read) => (read ? `AI 공급망 주문 대 주가(대만 월매출은 신고 금액, 설비투자는 SEC 현금흐름표 최근 4분기; 원인 단정 아님): ${read.said.text}` : '');
+export const aiDemandFactLine = (read) => (read ? `AI 공급망 매출·설비투자 대 주가(대만 월매출은 신고 금액, 설비투자는 SEC 현금흐름표 최근 4분기; 함께 움직인 것이지 원인 단정 아님): ${read.said.text}` : '');
 
 // ── which fall it is ──────────────────────────────────────────────────────────────────────────────────────────────────
 // The order side above crossed with the funding chain's credit and rates links (their rule-decided states): orders
@@ -84,7 +109,8 @@ export const aiDemandFactLine = (read) => (read ? `AI 공급망 주문 대 주�
 // price only (2111762752565920178). GPU rental prices, the post's own demand test, are researched rows: they reach the AI
 // reading as dated facts and never this rule (ai-funding-chain.js: researched figures decide no state).
 export const DRAWDOWN_FUNDING_LINKS = Object.freeze(['credit', 'rates']);
-export const DRAWDOWN_WORDS = Object.freeze({ demand: '수요 주도 하락', funding: '조달·할인율 주도 하락', price: '가격만 하락', split: '주문 늘고 주가 엇갈림', together: '주문·주가 같은 방향' });
+// Words of co-movement, not cause: what moved together over the month (a cause would need a measured link).
+export const DRAWDOWN_WORDS = Object.freeze({ demand: '해당 지표 감소', funding: '자금 부담 커진 때 하락', price: '가격만 하락', split: '지표 상승·주가 혼조', together: '지표·주가 동반 상승', flat: '해당 지표 제자리' });
 
 /** { kind, word, side, tight: [link ids], judged: [link ids] } or null without the order side. */
 export function drawdownKind({ demand = null, chain = null } = {}) {
@@ -92,8 +118,9 @@ export function drawdownKind({ demand = null, chain = null } = {}) {
   const state = (id) => chain?.links?.find((link) => link.id === id)?.state ?? null;
   const judged = DRAWDOWN_FUNDING_LINKS.filter((id) => state(id) != null);
   const tight = judged.filter((id) => state(id) === 'tighter');
-  const kind = demand.side === 'ordersTurn' ? 'demand' : demand.side === 'together' || demand.side === 'split' ? demand.side : tight.length ? 'funding' : 'price';
-  return { kind, word: DRAWDOWN_WORDS[kind], side: demand.side, tight, judged };
+  const kind = demand.side === 'ordersTurn' ? 'demand' : demand.side === 'ordersFlat' ? 'flat' : demand.side === 'together' || demand.side === 'split' ? demand.side : tight.length ? 'funding' : 'price';
+  const word = kind === 'demand' ? `${demand.fell} 감소` : kind === 'flat' ? `${demand.flat} 제자리` : DRAWDOWN_WORDS[kind];
+  return { kind, word, side: demand.side, tight, judged };
 }
 
 // ── the day against the month's kind ─────────────────────────────────────────────────────────────────────────────────
@@ -139,7 +166,7 @@ export const dayFallOwnCause = (kind, dayMove) => kind?.kind === 'funding' && !!
 export function aiOrderRows({ tw = null, pace = null } = {}) {
   const rows = [];
   if (tw?.state === 'ok' && Number.isFinite(tw.totalYoy)) {
-    rows.push(chainRow({ id: 'tw-revenue', subject: 'tw-revenue', asOf: String(tw.tableDate || '').slice(0, 10) || null, label: `대만 공급망 ${tw.reported}개사 ${monthLabel(tw.month)} 매출`,
+    rows.push(chainRow({ id: 'tw-revenue', subject: 'tw-revenue', asOf: String(tw.tableDate || '').slice(0, 10) || null, label: `대만 공급망 ${Number.isFinite(pairedOf(tw)) ? `${pairedOf(tw)}개사 ` : ''}${monthLabel(tw.month)} 매출`,
       value: say('1년 전 대비 {y}', { y: pct('tw-revenue', 'totalYoy', tw.month, tw.totalYoy, '대만 월매출') }) }));
   }
   if (pace) {

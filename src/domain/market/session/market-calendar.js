@@ -19,6 +19,17 @@ const createRegularCalendar = (year, holidays, halfDays = {}, specialSessions = 
   specialSessions: Object.freeze(specialSessions)
 });
 
+// 2023 and 2024 (NYSE published calendars): the credit and volatility base rates count sessions back into these years,
+// and an unregistered year fell back to weekdays, so Thanksgiving or Good Friday counted as a session.
+export const US_REGULAR_CALENDAR_2023 = createRegularCalendar(2023,
+  ['2023-01-02', '2023-01-16', '2023-02-20', '2023-04-07', '2023-05-29', '2023-06-19', '2023-07-04', '2023-09-04', '2023-11-23', '2023-12-25'],
+  { '2023-07-03': '13:00', '2023-11-24': '13:00' }
+);
+export const US_REGULAR_CALENDAR_2024 = createRegularCalendar(2024,
+  ['2024-01-01', '2024-01-15', '2024-02-19', '2024-03-29', '2024-05-27', '2024-06-19', '2024-07-04', '2024-09-02', '2024-11-28', '2024-12-25'],
+  { '2024-07-03': '13:00', '2024-11-29': '13:00', '2024-12-24': '13:00' }
+);
+
 // 2025 (NYSE 2025 calendar plus the 1/9 Carter day of mourning; KRX 2025 closures, 1/27 temporary holiday and
 // 6/3 presidential election) so a 2025 holiday is not counted as a session; matches the gaps in history.json's closes.
 export const US_REGULAR_CALENDAR_2025 = createRegularCalendar(2025,
@@ -89,6 +100,8 @@ export const MARKET_HOLIDAY_NAMES = Object.freeze({
 
 export const MARKET_CALENDAR_REGISTRY = Object.freeze({
   NYSE: Object.freeze({
+    2023: US_REGULAR_CALENDAR_2023,
+    2024: US_REGULAR_CALENDAR_2024,
     2025: US_REGULAR_CALENDAR_2025,
     2026: US_REGULAR_CALENDAR_2026,
     2027: US_REGULAR_CALENDAR_2027,

@@ -10,6 +10,15 @@ export function installNaverKrCollector(window = globalThis) {
   async function fetchKrNaverQuotes(requestedSymbols) {
     var results = [];
     var _startTs = Date.now();
+    // Every call made and every call that answered: an empty result from calls that all failed (503 on each host) is
+    // a failure the scheduler must report, not an empty market.
+    var calls = { attempted: 0, answered: 0 };
+    async function proxied(url, timeoutMs) {
+      calls.attempted += 1;
+      var response = await fetchViaProxy(url, timeoutMs);
+      if (response && response.ok) calls.answered += 1;
+      return response;
+    }
 
     // ── 1. 지수 데이터 (KOSPI, KOSDAQ) ──
     var indexMap = [
@@ -20,7 +29,7 @@ export function installNaverKrCollector(window = globalThis) {
     await Promise.allSettled(indexMap.map(async function(idx) {
       var url = 'https://m.stock.naver.com/api/index/' + idx.naver + '/basic';
       try {
-        var r = await fetchViaProxy(url, 8000);
+        var r = await proxied(url, 8000);
         if (!r.ok) return;
         var raw = await r.json();
         var data = raw;
@@ -70,7 +79,7 @@ export function installNaverKrCollector(window = globalThis) {
       // polling API (배치 지원) 먼저 시도
       var batchUrl = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + codeStr;
       try {
-        var r = await fetchViaProxy(batchUrl, 10000);
+        var r = await proxied(batchUrl, 10000);
         if (r.ok) {
           var raw = await r.json();
           var data = raw;
@@ -120,7 +129,7 @@ export function installNaverKrCollector(window = globalThis) {
         await Promise.allSettled(fallbackBatch.map(async function(code) {
           var url = 'https://m.stock.naver.com/api/stock/' + code + '/basic';
           try {
-            var r = await fetchViaProxy(url, 6000);
+            var r = await proxied(url, 6000);
             if (!r.ok) return;
             var raw = await r.json();
             var data = raw;
@@ -199,7 +208,7 @@ export function installNaverKrCollector(window = globalThis) {
           var sUrl = ep.url + '?symbol=' + code + '&requestType=1&startTime=' + startD + '&endTime=' + endD + '&timeframe=day';
           try {
             // Naver's price hosts send no cross-origin header, so a browser can only read them through the proxy.
-            var r = await fetchViaProxy(sUrl, 6000);
+            var r = await proxied(sUrl, 6000);
             if (!r.ok) return;
             var text = typeof r.text === 'function' ? await r.text() : '';
             if (typeof r.json === 'function' && !text) { var j = await r.json(); text = JSON.stringify(j); }
@@ -246,6 +255,9 @@ export function installNaverKrCollector(window = globalThis) {
 
     var elapsed = Date.now() - _startTs;
     console.log('[KR-Naver] 네이버 파이낸스 완료:', results.length + '개 (' + elapsed + 'ms)');
+    // Kept off the list's enumerable entries, so every reader of the rows sees the same array as before.
+    Object.defineProperty(results, 'attempted', { value: calls.attempted, enumerable: false });
+    Object.defineProperty(results, 'answered', { value: calls.answered, enumerable: false });
     return results;
   }
 

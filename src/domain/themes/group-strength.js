@@ -117,7 +117,8 @@ export function buildGroupStrength({ themes = [], rows = [], sortKey = 'ret3m', 
         // The windows plus the last five sessions and the members' typical volatility (recent-check.js), all on
         // one aligned session; v59.70 (R9) one themeMedians call.
         ...(comparisonAligned ? themeMedians(members, GROUP_FIELDS, { read: value }) : Object.fromEntries(GROUP_FIELDS.map((field) => [field, null]))),
-        above50Pct: above.length ? Math.round(above.filter((row) => value(row, 'pctSma50') > 0).length / above.length * 100) : null,
+        // A share over members read on different sessions mixes two days, so it is held like the medians.
+        above50Pct: comparisonAligned && above.length ? Math.round(above.filter((row) => value(row, 'pctSma50') > 0).length / above.length * 100) : null,
         leader: comparisonAligned && leader ? { sym: String(leader.sym).toUpperCase(), name: leader.name || '', value: finite(leader[key]) } : null,
         heavyweights: comparisonAligned ? heavyweightsOf(members) : null,
         // A theme row pools its members instead of taking the median of group medians — a 6-name

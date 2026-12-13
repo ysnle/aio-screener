@@ -271,6 +271,11 @@ export function newsWindow(query = '', now = Date.now()) {
   };
 }
 
+/** The news span in ms: a window the caller names (the news tool's days) wins over the one read from the question's words. */
+export function newsWindowMs(span, { windowHours = 0 } = {}) {
+  return windowHours > 0 ? windowHours * 3600000 : span ? span.windowMs : 24 * 3600000;
+}
+
 // P1729 (moved from src/ui/chat/panel.js): the 08:00 KST window boundary and the provisional post-08:00 slot. The
 // canonical bundle closes at 08:00, so a Korean session's events reach it only the next morning; the model is told which
 // window it reads and whether any post-08:00 headline exists, so an empty slot is not read as "nothing happened".

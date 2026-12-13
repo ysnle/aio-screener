@@ -169,9 +169,8 @@ export function createScreenerPage({ documentRef, store, root = globalThis, work
         ctx.syncColumnControls();
         const renderArgs = { documentRef, root, store, readLiveData: ctx.liveReader, readWatchlist: ctx.watchlistReader, readAliases: ctx.aliasReader, themeScope: ctx.themeScope, sortState: ctx.sortState, visibleLimit: ctx.visibleLimit, onExplain: ctx.explainRow, onCompare: (row) => ctx.toggleCompare(row?.sym || row?.symbol), onVisibleSymbols: ctx.requestVisibleQuotes, quoteRequestState: ctx.quoteRequestState, selectedSymbols: ctx.selectedSymbols, compareSymbols: ctx.compareSymbols, columnPreset: ctx.columnState.preset, customColumns: ctx.columnState.custom, onWatchlistToggle: (symbol) => { (onWatchlistToggle || root?._aioWLToggle)?.(symbol); ctx.rerender(); ctx.syncWhyWatchlist(ctx.activeRow?.sym || ctx.activeRow?.symbol || ''); }, rowsOverride: ctx.activeRows || preview?.rows || null, workbenchResult: ctx.activeResult, previewResult: preview, onDataChange: () => ctx.renderNow(), onOpenTicker: ctx.tickerHandler, onRetry: () => { Promise.resolve(onUniverseScopeChange?.(readUniverseScope(root))).catch(() => {}); }, sessionMarks: ctx.sessionCompare?.marks() || null, sessionFocus: ctx.sessionCompare?.focusSet() || null };
         render(renderArgs);
-        const released = ctx.refreshInspector();
-        // 개편 v2 (3c): the first wide render selects the first row for the inspector, then marks it in the table once.
-        if (ctx.autoInspect() || released) render(renderArgs);
+        // A selection that left the result is released; the table is drawn again without its mark.
+        if (ctx.refreshInspector()) render(renderArgs);
         ctx.syncPreviewStatus(preview);
         ctx.sessionCompare?.sync(preview);
         ctx.renderCompareTray();

@@ -7,7 +7,7 @@ import {
   createRankExplanation,
   createScreenDefinition,
   createScreenRun,
-  immutableCopy,
+  customConditionKey,
   stableHash,
   validateScreenDefinition
 } from '../../data/contracts/screener.js';
@@ -113,6 +113,26 @@ function evaluateLeaf(node, row, definition) {
   return { state: 'unknown', reason: `${node.type}:unsupported` };
 }
 
+// The definition's 맞춤 조건. Their verdicts are the table's own evaluator's (custom-conditions.js withConditionVerdicts),
+// taken by the caller on each row before the run and keyed by the exact condition, so a stored run replays without the
+// files some conditions load (and the boot bundle carries no condition evaluator). A row without a verdict for the
+// condition, or a verdict of "no data", follows the definition's null policy.
+function evaluateCustomConditions(definition, row) {
+  const list = Array.isArray(definition?.customConditions) ? definition.customConditions : [];
+  if (!list.length) return null;
+  let unknown = null;
+  for (const condition of list) {
+    const verdict = row?.conditionVerdicts?.[customConditionKey(condition)] ?? null;
+    if (verdict === false) return { state: 'fail', reason: `custom:${condition.id}` };
+    if (verdict == null) {
+      const missing = nullResult({ field: `custom:${condition.id}` }, row, definition);
+      if (missing.state === 'fail') return missing;
+      if (missing.state === 'unknown') unknown = unknown || missing;
+    }
+  }
+  return unknown || { state: 'pass', reason: null };
+}
+
 function contributionFor(row, ranking) {
   const fields = Array.isArray(ranking?.fields) && ranking.fields.length ? ranking.fields : [ranking?.field || 'rank'];
   const contributions = {};
@@ -171,7 +191,11 @@ export function compileScreenDefinition(definition) {
 function admitRow(definition, row, trace = null, legacy = false) {
   const evaluate = node => evaluateNode(node, row, definition, trace, false, legacy);
   const gateResults = (definition.hardGates || []).map(evaluate);
-  const filterResult = evaluate(definition.filtersAST);
+  const astResult = evaluate(definition.filtersAST);
+  const customResult = legacy ? null : evaluateCustomConditions(definition, row);
+  // The AST and the 맞춤 조건 are one conjunction: a failed side decides, then an unjudged one.
+  const filterResult = !customResult || astResult.state === 'fail' ? astResult
+    : customResult.state === 'fail' || astResult.state === 'pass' ? customResult : astResult;
   const requiredAudit = auditRequiredFields(row, definition.requiredFields);
   const states = [...gateResults, filterResult].map((result) => result.state);
   const state = states.includes('fail') ? 'rejected' : states.includes('unknown') || !requiredAudit.eligible ? 'unknown' : 'passed';
@@ -289,8 +313,10 @@ export function runScreen({ definition, rows = [], snapshotId = 'unknown', provi
     factorInputPolicy,
     liveInputs: (() => {
       const liveKeys = calculationLiveInputKeys(definition);
+      const verdictKeys = definition.customConditions?.map(customConditionKey);
       return rows.map((row) => ({
         symbol: row?.sym || row?.symbol || '',
+        ...(verdictKeys?.length ? { verdicts: verdictKeys.map(key => row?.conditionVerdicts?.[key] ?? null) } : {}),
         ...Object.fromEntries(liveKeys.map((key) => [key, row?.[key] ?? null]))
       }));
     })()
@@ -299,38 +325,13 @@ export function runScreen({ definition, rows = [], snapshotId = 'unknown', provi
     ? stableHash({ engineVersion, definitionHash: compiled.hash, snapshotId, rows: entries.map((entry) => [entry.row.sym || entry.row.symbol, entry.status, entry.score]) })
     : stableHash({ calculationInputId, rows: entries.map((entry) => [entry.row.sym || entry.row.symbol, entry.status, entry.score]) });
   const readiness = summarizeScreenReadiness(rowsWithResults, definition.requiredFields || []);
-  const run = createScreenRun({ screenId: definition.screenId, screenVersion: definition.version, definitionHash: compiled.hash, snapshotId, startedAt, completedAt, status: unavailable ? (passed || rejected ? 'partial' : 'unavailable') : 'completed', rowCount: entries.length, eligibleCount: readiness.eligibleCount, passed, rejected, unavailable, providerSet, engineVersion, explanationsHash, resultHash, ...(calculationInputId ? { calculationInputId, factorInputPolicy } : {}) });
+  // minCoverage is the share of rows that must carry every required field for the run to stand as a result; below it
+  // the run is 'blocked' (its counts stay, but it is not a screen of the universe).
+  const minCoverage = finite(definition.minCoverage);
+  const coverageShort = entries.length > 0 && minCoverage != null && readiness.eligibleCount / entries.length < minCoverage;
+  const status = coverageShort ? 'blocked' : unavailable ? (passed || rejected ? 'partial' : 'unavailable') : 'completed';
+  const run = createScreenRun({ screenId: definition.screenId, screenVersion: definition.version, definitionHash: compiled.hash, snapshotId, startedAt, completedAt, status, rowCount: entries.length, eligibleCount: readiness.eligibleCount, passed, rejected, unavailable, providerSet, engineVersion, explanationsHash, resultHash, ...(calculationInputId ? { calculationInputId, factorInputPolicy } : {}) });
   return Object.freeze({ run, rows: Object.freeze(rowsWithResults), readiness, rankedCount: rankByIndex.size, ...groups, explanationsHash, resultHash });
-}
-
-export function captureScreenRun(input, result = runScreen(input)) {
-  const record = JSON.parse(JSON.stringify({
-    schemaVersion: 'screener-run-record.v1',
-    definition: input.definition,
-    rows: input.rows || [],
-    snapshotId: input.snapshotId || 'unknown',
-    providerSet: input.providerSet || [],
-    metadata: input.metadata || {},
-    engineVersion: result.run.engineVersion,
-    run: result.run
-  }));
-  record.contentHash = stableHash(record);
-  return immutableCopy(record);
-}
-
-export function replayScreenRun(record) {
-  // P1180/R24-04: a screen-engine.v5 record predates the calculation input identity. It is
-  // verified under legacy_identity_semantics — the stored inputs, hash and result are checked
-  // against the v5 formula that produced them, never re-derived from the current live feed.
-  const legacyIdentity = record?.run?.calculationInputId == null;
-  if (record?.schemaVersion !== 'screener-run-record.v1') throw new Error('SCREEN_REPLAY_VERSION_UNSUPPORTED');
-  if (legacyIdentity ? record.engineVersion !== 'screen-engine.v5' : !['screen-engine.v6', SCREEN_ENGINE_VERSION].includes(record.engineVersion)) throw new Error('SCREEN_REPLAY_VERSION_UNSUPPORTED');
-  const { contentHash, ...content } = record;
-  if (contentHash !== stableHash(content)) throw new Error('SCREEN_REPLAY_CONTENT_MISMATCH');
-  const result = runScreen({ ...record, startedAt: record.run.startedAt, completedAt: record.run.completedAt, legacyResultIdentity: legacyIdentity, ...(record.run?.factorInputPolicy ? { factorInputPolicy: record.run.factorInputPolicy } : {}) });
-  if (result.resultHash !== record.run.resultHash || result.explanationsHash !== record.run.explanationsHash) throw new Error('SCREEN_REPLAY_RESULT_MISMATCH');
-  if (!legacyIdentity && result.run.calculationInputId !== record.run.calculationInputId) throw new Error('SCREEN_REPLAY_INPUT_MISMATCH');
-  return result;
 }
 
 export function summarizeScreenReadiness(rows = [], requiredFields = []) {

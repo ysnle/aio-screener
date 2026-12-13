@@ -83,11 +83,15 @@ try {
     if ((result.ranking.activeFactors || []).includes(factor) && !(coverage?.coveragePct >= coverage?.minCoveragePct)) throw new Error(`P1872 ${factor} active below its coverage floor: ${JSON.stringify(coverage)}`);
   }
 
-  // The 조건 화면 list is one visible picker at the top of the conditions block.
-  const screenChoices = await page.locator('#scr-conditions #scr-screen-select option:not([hidden])').evaluateAll(nodes => nodes.map(node => node.value));
+  // The 조건 화면 list is the first picker of the condition editor (조건 편집 opens it in place in the conditions block);
+  // the face keeps only the applied conditions as chips.
+  const screenChoices = await page.locator('#scr-conditions #scr-condition-panel #scr-screen-select option:not([hidden])').evaluateAll(nodes => nodes.map(node => node.value));
   if (screenChoices.length < 2) throw new Error('screen selector fixture requires distinct definitions');
-  if (!(await page.locator('#scr-screen-select').isVisible())) throw new Error('v60.35 the 조건 화면 picker is visible in the conditions block');
-  const choosePreset = async (id) => { await page.selectOption('#scr-screen-select', id); };
+  const choosePreset = async (id) => {
+    if (!(await page.locator('#scr-screen-select').isVisible())) await page.locator('#scr-conditions #scr-add-condition').click();
+    if (!(await page.locator('#scr-screen-select').isVisible())) throw new Error('조건 편집 must open the editor with the 조건 화면 picker');
+    await page.selectOption('#scr-screen-select', id);
+  };
   await choosePreset(screenChoices[1]);
   const selectedDefinition = JSON.parse(await page.locator('#scr-definition-editor').inputValue()).definition;
   if (selectedDefinition.screenId !== screenChoices[1]) throw new Error('preset button did not change the actual definition');

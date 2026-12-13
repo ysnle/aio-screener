@@ -38,7 +38,8 @@ export default async function run({ root, load, fail }) {
   if ((marks.get('2026-12-09') || []).join(' · ') !== 'FOMC 인상 · 브로드컴 실적' || (marks.get('2026-12-10') || []).join() !== 'CPI' || marks.has('2026-12-08'))
     fail(`session events: week marks ${JSON.stringify([...marks])}`);
   const next = se.nextCheck(day, '2026-12-10', Date.parse('2026-12-11T00:30:00Z'));
-  if (next?.label !== '소매판매' || next.date !== '2026-12-16') fail(`session events: the next check is the 12/16 retail sales release, not the 12/14 report (${next?.label})`);
+  // One answer to "what is next" for the head and the schedule block: the earliest ranked item still ahead, a report included.
+  if (!/오라클/.test(next?.label || '') || next.date !== '2026-12-14') fail(`session events: the next check is the earliest ranked item ahead, the 12/14 report (${next?.label} ${next?.date})`);
 
   // A reading whose inputs are missing is left out, never guessed: no macro history, no priced clause and no 10/28 hold.
   const bare = se.fomcReading(briefs.briefs.find((brief) => brief.kind === 'fomc'), { history, macroHistory: null });

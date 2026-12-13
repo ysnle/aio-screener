@@ -15,6 +15,7 @@ import { fetchTextWithDeadline } from './lib/http-fetch.mjs';
 import { YAHOO_BROWSER_HEADERS, chartSessionDate, fetchDailyBars } from './lib/yahoo-chart.mjs';
 import { isSessionComplete } from './fetch-data.mjs';
 import { readKrDailySeries } from './producer/kr-exchange.mjs';
+import { resolveMarketCalendarSession } from '../src/domain/market/session/market-calendar.js';
 import { MARKET_TEMPERATURE_SCHEMA, TEMPERATURE_MARKETS, TEMPERATURE_RULES, buildMarketTemperature } from '../src/domain/market/sentiment/market-temperature.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,7 +82,15 @@ export function mergeSessions(rows, exchangeRows, marketId, nowMs = Date.now()) 
     byDate.set(date, close);
   }
   const segment = SEGMENT[marketId] || 'us';
-  const sessions = [...byDate].filter(([date]) => isSessionComplete(date, segment, nowMs)).sort((a, b) => a[0].localeCompare(b[0]));
+  // A session is a day the exchange opened: a weekend row is never one, and a registered holiday of the US or Korean
+  // exchange is not either (a Saturday or Thanksgiving row passed isSessionComplete and counted as a session or a gap).
+  const calendarMarket = segment === 'kr' ? 'KR' : segment === 'us' ? 'US' : null;
+  const opened = (date) => {
+    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+    if (weekday === 0 || weekday === 6) return false;
+    return !calendarMarket || resolveMarketCalendarSession({ market: calendarMarket, date }).status !== 'closed';
+  };
+  const sessions = [...byDate].filter(([date]) => opened(date) && isSessionComplete(date, segment, nowMs)).sort((a, b) => a[0].localeCompare(b[0]));
   const recentFrom = sessions.length > 100 ? sessions[sessions.length - 100][0] : '';
   const unconfirmed = sessions.filter(([date]) => disagreed.has(date)).map(([date]) => disagreed.get(date));
   return { rows: sessions.filter(([, close]) => close != null), gaps: sessions.filter(([date, close]) => close == null && date >= recentFrom).map(([date]) => date), unconfirmed };

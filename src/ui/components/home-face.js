@@ -43,6 +43,7 @@ import { homeSeenSnapshot, parseHomeSeen } from '../../domain/briefing/home-seen
 import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact-registry.js';
 import { refreshSharedArtifact, sharedArtifactState } from '../../data/shared-artifacts.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
+import { nearViewport } from '../behaviors/near-viewport.js';
 
 export const HOME_AHEAD_LIMIT = 3;
 /** At most this many leader-report lines; the week's own items keep the rest of HOME_AHEAD_LIMIT + 1 lines (at least two). */
@@ -444,8 +445,13 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
   // fork of the item the head names (schedule.js nextCheckFact), so the fork never tells another item's turn. The first
   // item's own line only when it is another item than the head's.
   const fork = nextFact && narrative?.nextFact?.id === nextFact.id ? narrativeFor('home-ahead', narrative).join(' ') : '';
+  // "What is next" has one owner (schedule.js nextCheckFact, the head's pointer): with a head item the block says no
+  // "다음은" of its own — on 12/11 the head said 12/16 소매판매 while this line said 12/14 오라클 — and its first item stays
+  // a list row unless it is the head's item.
   const headNamed = (item) => !!nextFact?.label && String(item?.title || '').includes(nextFact.label);
-  if (first && !headNamed(first) && !(fork && fork.includes(first.title))) nodes.push(el(doc, 'p', `다음은 ${first.when} ${first.title}입니다.`, 'home-block__line home-ahead__tonight'));
+  const said = first && !nextFact && !(fork && fork.includes(first.title)) ? first : null;
+  if (said) nodes.push(el(doc, 'p', `다음은 ${said.when} ${said.title}입니다.`, 'home-block__line home-ahead__tonight'));
+  const dropped = said || (first && headNamed(first) ? first : null);
   if (fork) nodes.push(el(doc, 'p', fork, 'home-block__line home-ahead__next'));
   if (passed.length) {
     const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
@@ -453,7 +459,7 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
     done.append(...passed.slice(0, 2).map((item) => aheadRow(doc, item)));
     nodes.push(done);
   }
-  const rest = [...(tonight && tonight !== first && !next.some((item) => item.title === tonight.title) ? [tonight] : []), ...next.filter((item) => item.title !== first?.title)];
+  const rest = [...(tonight && tonight !== dropped && !next.some((item) => item.title === tonight.title) ? [tonight] : []), ...next.filter((item) => item.title !== dropped?.title)];
   if (rest.length) {
     const list = el(doc, 'ol', null, 'home-ahead__list');
     list.setAttribute('aria-label', '다음 일정');
@@ -500,17 +506,6 @@ function paintGuide(doc, opening, interpretation) {
   go.addEventListener('click', () => globalThis._aioShowPageView?.('page-signal', 'story', { byReader: true }));
   host.replaceChildren(el(doc, 'b', when, 'home-guide__tag'), doc.createTextNode(` → ${firstSentence(then)} `), go);
   host.hidden = false;
-}
-
-// ---- near the viewport ---------------------------------------------------------------------------------------------
-function nearViewport(host, run) {
-  if (!host || host.dataset.nearDone) { if (host?.dataset.nearDone) run(); return; }
-  const fire = () => { if (host.dataset.nearDone) return; host.dataset.nearDone = '1'; host._aioNear?.disconnect?.(); run(); };
-  const IO = globalThis.IntersectionObserver;
-  if (typeof IO !== 'function') { fire(); return; }
-  host._aioNear?.disconnect?.();
-  host._aioNear = new IO((entries) => { if (entries.some((entry) => entry.isIntersecting)) fire(); }, { rootMargin: '0px 0px 100% 0px' });
-  host._aioNear.observe(host);
 }
 
 function order(doc, nowMs) {

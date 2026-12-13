@@ -4,6 +4,7 @@
 // The skeleton owns layout and search only; each page fills the three columns with its own content.
 import { CONCEPT_CORE } from '../../domain/knowledge/concept-core.js';
 import { loadKnowledgeIndex, searchKnowledgeIndex } from './knowledge-search.js';
+import { bestFormScore, foldText, nameForms, queryForms, termRank, TERM_RANK_NAME, TERM_RANK_EXACT } from './search-query.js';
 import { createStorageGateway } from '../../platform/storage.js';
 import { createAppKnowledgeLearningState } from '../../data/knowledge/learning-state-store.js';
 import { knowledgeRouteHref, knowledgeRouteParams, navigateKnowledgeRoute } from '../navigation/knowledge-route-state.js';
@@ -180,18 +181,21 @@ const normalize = (text) => String(text || '').toLowerCase().replace(/\(.*?\)/g,
 // Codex browser audit H52: concepts were listed first regardless of fit, so the note whose title is
 // "…ROIC" sat below four loosely related concepts in a scrolled box. Concepts are scored on the same
 // scale as the index (exact name 100 · title 60 · synonym/covered term 50 · related 15) and merged.
+// The query is read by the shared search-query.js forms, like the command search and the glossary.
 function conceptMatches(query, limit = 6) {
-  const q = normalize(query);
-  if (q.length < 2) return [];
+  const forms = queryForms(query);
+  if (!forms.length) return [];
   const scored = [];
   for (const concept of CONCEPT_CORE) {
-    const title = normalize(concept.term);
-    const names = [...concept.aliases, ...(concept.covers || [])].map(normalize);
-    let score = 0;
-    if (title === q || names.includes(q)) score = 100;
-    else if (title.includes(q)) score = 60;
-    else if (names.some((name) => name.includes(q))) score = 50;
-    else if ([...(concept.related || []), ...(concept.contrast || [])].some((name) => normalize(name).includes(q))) score = 15;
+    const titles = nameForms(concept.term);
+    const names = [...concept.aliases, ...(concept.covers || [])].flatMap(nameForms);
+    const related = [...(concept.related || []), ...(concept.contrast || [])].map(foldText);
+    const score = bestFormScore(forms, (q) => {
+      if (titles.includes(q) || names.includes(q)) return 100;
+      if (titles[0].includes(q)) return 60;
+      if (names.some((name) => name.includes(q))) return 50;
+      return related.some((name) => name.includes(q)) ? 15 : 0;
+    });
     if (score) scored.push({ concept, score });
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, limit)
@@ -199,12 +203,16 @@ function conceptMatches(query, limit = 6) {
 }
 // first-users run-2 R2-20: a word the screens use (분배일) may live only in 용어 사전; it is found here too and opens there.
 function glossaryMatches(root, query, known, limit = 4) {
-  const q = normalize(query);
-  if (q.length < 2) return [];
+  const forms = queryForms(query);
+  if (!forms.length) return [];
+  // Names and aliases only (a rank of 20 or more); the definition text is the index's job here.
   return (Array.isArray(root?.GLOSSARY) ? root.GLOSSARY : [])
-    .filter((entry) => entry?.term && !known.has(normalize(entry.term)) && (normalize(entry.term).includes(q) || normalize(entry.alias).includes(q)))
+    .filter((entry) => entry?.term && !known.has(normalize(entry.term)))
+    .map((entry) => ({ entry, rank: termRank(entry, forms, { definitionMinLength: Infinity }) }))
+    .filter((row) => row.rank >= TERM_RANK_NAME)
+    .sort((a, b) => b.rank - a.rank)
     .slice(0, limit)
-    .map((entry) => ({ id: `glossary:${entry.term}`, surface: 'glossary', surfaceLabel: '용어 사전', group: entry.cat || null, title: entry.term, text: String(entry.def || '').slice(0, 120), score: normalize(entry.term) === q ? 90 : 45, glossaryTerm: entry.term }));
+    .map(({ entry, rank }) => ({ id: `glossary:${entry.term}`, surface: 'glossary', surfaceLabel: '용어 사전', group: entry.cat || null, title: entry.term, text: String(entry.def || '').slice(0, 120), score: rank >= TERM_RANK_EXACT ? 90 : 45, glossaryTerm: entry.term }));
 }
 const SURFACE_ORDER = ['frame', 'column', 'concept', 'glossary', 'principles-lesson', 'principles-node', 'atlas-node', 'atlas-foundation', 'manager'];
 
@@ -269,20 +277,22 @@ export function createResearchShell(doc, { root = globalThis, route, lead = null
     const query = input.value.trim();
     if (query.length < 2) { results.replaceChildren(); closeResults(); return; }
     // The 용어 사전 rows need js/aio-glossary.js, which loads on intent (src/app/classic-loader.js).
-    const [index] = await Promise.all([loadIndex(root), Promise.resolve().then(() => root.AIO?.loadGlossaryFull?.()).catch(() => {})]);
+    // A failed index load is said in the list (the concepts and glossary rows still answer); the next query fetches again.
+    const [index] = await Promise.all([loadIndex(root).catch(() => null), Promise.resolve().then(() => root.AIO?.loadGlossaryFull?.()).catch(() => {})]);
     if (input.value.trim() !== query) return;
     const concepts = conceptMatches(query);
-    const pool = [...concepts, ...glossaryMatches(root, query, new Set(concepts.map((item) => normalize(item.title)))), ...searchKnowledgeIndex(index, query, 40)];
+    const pool = [...concepts, ...glossaryMatches(root, query, new Set(concepts.map((item) => normalize(item.title)))), ...(index ? searchKnowledgeIndex(index, query, 40) : [])];
     const rank = (item) => { const at = SURFACE_ORDER.indexOf(item.surface); return at < 0 ? SURFACE_ORDER.length : at; };
     const items = pool.sort((a, b) => (b.score || 0) - (a.score || 0) || rank(a) - rank(b)).slice(0, 12);
     results.replaceChildren();
     // The summary line is not an option: it is presentational inside the list and read out once instead.
-    const summary = el(doc, 'div', items.length ? 'rl-result-meta rl-result-summary' : 'rl-result', '일치하는 항목이 없습니다.');
+    const missing = index ? '' : '리서치 색인을 받지 못했습니다. 다시 입력하면 다시 받습니다.';
+    const summary = el(doc, 'div', items.length ? 'rl-result-meta rl-result-summary' : 'rl-result', missing || '일치하는 항목이 없습니다.');
     summary.setAttribute('role', 'presentation');
     if (items.length) {
       const counts = new Map();
       pool.forEach((item) => counts.set(item.surfaceLabel, (counts.get(item.surfaceLabel) || 0) + 1));
-      summary.textContent = `찾은 범위, ${[...counts].map(([label, n]) => `${label} ${n}`).join(', ')}${pool.length > items.length ? ` — 상위 ${items.length}개 표시` : ''}`;
+      summary.textContent = `찾은 범위, ${[...counts].map(([label, n]) => `${label} ${n}`).join(', ')}${pool.length > items.length ? ` — 상위 ${items.length}개 표시` : ''}${missing ? `. ${missing}` : ''}`;
     }
     results.appendChild(summary);
     root._aioAnnounce?.(items.length ? `검색 결과 ${items.length}건` : summary.textContent);
@@ -362,7 +372,7 @@ export function createResearchShell(doc, { root = globalThis, route, lead = null
     }));
     related.replaceChildren(row);
     related.hidden = false;
-  });
+  }, () => { if (route === 'principles') shelfTitle.textContent = '서가, 목록을 받지 못했습니다'; });
   // The whole-library shelf is one place, 개념·분석; 산업 지도 and 대가 보유 종목 open on their own
   // content (the hub tabs and the search still reach every document).
   shell.append(head, related, ...(route === 'principles' ? [shelf] : []), grid);
@@ -476,34 +486,43 @@ const collectionTone = (surface) => { const [hue, sat] = COLLECTION_HUES[surface
 export const OPENED_WORDS = Object.freeze({ count: '편 열어 봄', mark: '열어 봄', opened: '이 브라우저에서 열어 본 글', unopened: '아직 열지 않은 글', sort: '안 열어 본 글' });
 export const SHELF_SORTS = Object.freeze([['topic', '주제'], ['title', '제목'], ['unread', OPENED_WORDS.sort]]);
 const SHELF_ROWS = 3;
-// Documents opened here, not read: opening a document is all the shelf can see. The stored key (and the saved sort id
-// 'unread') keep their old names so a reader's history survives.
+// Documents opened here, not read: opening a document is all the shelf can see. One store holds it: the learning state
+// (aio-knowledge-learning-v1) the pages write when a document opens, under the page's own id. The shelf writes the same
+// ids, and the list it kept apart before (prefs 'research_read', index ids) joins that store once and is removed.
 const OPENED_KEY = 'research_read';
-const OPENED_LIMIT = 600;
-// Older pages record opened documents in the learning state under their own ids; count those as opened too.
-const LEGACY_VIEWED = Object.freeze({
+const VIEWED_ID = Object.freeze({
   frame: (id) => `principles-frame:${id}`,
   'principles-lesson': (id) => `principles:${id}`,
   'principles-node': (id) => `principles-node:${id}`,
-  'atlas-node': (id) => `atlas-node:${id}`
+  'atlas-node': (id) => `atlas-node:${id}`,
+  'atlas-foundation': (id) => `atlas-foundations:${id}`
 });
+/** The learning-state id the page itself records for an index entry (the index id for a surface with no page id). */
+export function viewedIdOf(entry) {
+  const map = VIEWED_ID[entry?.surface];
+  return map ? map(String(entry.id).split(':').slice(1).join(':')) : String(entry?.id || '');
+}
 let shelfCollection = null; // a collection the reader picked this session; otherwise the open document's
 
-function openedIds(prefs) {
+/** The one opened-document store, with the shelf's older separate list moved into it. */
+export function openedStore(root, prefs, docs = []) {
+  let learning = null;
+  try { learning = createAppKnowledgeLearningState(root); } catch (_) { learning = null; }
+  let progress = learning?.snapshot().progress || {};
   try {
-    const list = JSON.parse(prefs.get(OPENED_KEY) || '[]');
-    return new Set(Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
-  } catch (_) {
-    return new Set();
-  }
-}
-function markOpened(prefs, id) {
-  const ids = openedIds(prefs);
-  if (!ids.has(id)) { ids.add(id); prefs.set(OPENED_KEY, JSON.stringify([...ids].slice(-OPENED_LIMIT))); }
-  return ids;
-}
-function legacyViewed(root) {
-  try { return createAppKnowledgeLearningState(root).snapshot().progress || {}; } catch (_) { return {}; }
+    const old = prefs?.get?.(OPENED_KEY);
+    const list = old ? JSON.parse(old) : null;
+    if (learning && Array.isArray(list)) {
+      const byIndexId = new Map(docs.map((entry) => [entry.id, viewedIdOf(entry)]));
+      const moved = learning.markViewedMany(list.filter((id) => typeof id === 'string').map((id) => byIndexId.get(id) || id));
+      progress = moved.progress;
+      if (moved.persistence === 'saved' || !list.length) prefs.remove?.(OPENED_KEY);
+    }
+  } catch (_) { /* an unreadable old list is dropped with the rest of its key next time */ }
+  return {
+    isOpened: (entry) => Boolean(progress[viewedIdOf(entry)]?.viewed),
+    mark: (entry) => { if (learning) progress = learning.markViewed(viewedIdOf(entry)).progress; }
+  };
 }
 // The document the page has open, from the same URL params the search index routes to.
 // Three documents of this screen: the open document's topic group (itself excluded), else the screen's first entries.
@@ -538,10 +557,9 @@ function renderShelf(doc, root, { shelfTitle, shelfBody, prefs, entries, current
   if (!docs.length) { shelfTitle.textContent = '서가'; return; }
   const view = doc.defaultView || root;
   const open = openEntry(docs, currentPage, knowledgeRouteParams(root?.location).toString());
-  let opened = open ? markOpened(prefs, open.id) : openedIds(prefs);
-  const legacy = legacyViewed(root);
-  const isOpened = (entry) => opened.has(entry.id)
-    || Boolean(LEGACY_VIEWED[entry.surface] && legacy[LEGACY_VIEWED[entry.surface](String(entry.id).split(':').slice(1).join(':'))]?.viewed);
+  const opened = openedStore(root, prefs, docs);
+  if (open) opened.mark(open);
+  const isOpened = opened.isOpened;
   const rank = (surface) => { const at = SURFACE_ORDER.indexOf(surface); return at < 0 ? SURFACE_ORDER.length : at; };
   const bySurface = new Map();
   for (const entry of docs) {
@@ -677,7 +695,7 @@ function renderShelf(doc, root, { shelfTitle, shelfBody, prefs, entries, current
     const openButton = el(doc, 'button', 'rl-shelf-btn is-primary', '읽기');
     openButton.type = 'button';
     openButton.addEventListener('click', () => {
-      opened = markOpened(prefs, entry.id);
+      opened.mark(entry);
       openResearchRoute(root, entry.route, { currentPage, onLocal });
     });
     const askButton = el(doc, 'button', 'rl-shelf-btn', 'AI에게 이 글 묻기');

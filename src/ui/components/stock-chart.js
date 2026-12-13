@@ -7,6 +7,7 @@ import { readMarketRegime } from '../../data/selectors/interpretation.js';
 import { emptyState } from './empty-state.js';
 import { buildChartScenarios, buildVolumeByPrice } from '../../domain/technical/chart-scenarios.js';
 import { formatScreenerPrice } from '../../domain/instruments/listing-market.js';
+import { priceUnitOf } from '../../domain/instruments/market-instruments.js';
 import { normalizeTickerInput } from '../../domain/instruments/ticker-symbol.js';
 import { el } from './dom.js';
 import { requestChart, takeChartRequest } from './chart-request.js';
@@ -14,7 +15,7 @@ import { askRow } from './ask-row.js';
 import { CHART_NOTES } from '../../domain/knowledge/theme-research-links.js';
 import { attachChartDrawings } from './stock-chart-drawings.js';
 import { attachChartCompare } from './stock-chart-compare.js';
-import { attachChartLayers, clearChartLayers, recentLogicalRange } from './stock-chart-layers.js';
+import { attachChartLayers, clearChartLayers, recentLogicalRange, volumePoints } from './stock-chart-layers.js';
 import { clearChartControls, installChartControls } from './stock-chart-controls.js';
 import { markFold } from './indicator-face.js';
 import { renderTrendStrip } from './stock-chart-mtf.js';
@@ -82,7 +83,7 @@ function screenerFallback(doc, root, sym, held, retry) {
   const found = rows.find((item) => String(item?.sym || '').toUpperCase() === sym);
   if (!found) return null;
   const md = (date) => date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : null;
-  const cells = [held ? ['마지막 종가', `${formatScreenerPrice(held.value, held.currency || (/\.(KS|KQ)$/.test(sym) ? 'KRW' : 'USD'))} (${md(held.date)})`] : null];
+  const cells = [held ? ['마지막 종가', `${formatScreenerPrice(held.value, priceUnitOf(sym, held.currency || 'USD'))} (${md(held.date)})`] : null];
   for (const [key, label] of FALLBACK_FIELDS) {
     const value = readRowNumber(found, key);
     if (value != null) cells.push([label, `${signedText(value, 1)}%`]);
@@ -181,6 +182,10 @@ export async function ensureChartLibrary(root, timeoutMs = 8000) {
   return root.LightweightCharts?.createChart ? root.LightweightCharts : null;
 }
 
+// The unit every price on the chart is written in: the instrument table's own (pt, %, 원), won for a KRX listing, else
+// the provider's currency. The provider says USD for ^GSPC, ^TNX and KRW=X, which printed '$' on an index, rate or pair.
+export const chartUnit = (sym, payload) => priceUnitOf(sym, payload?.meta?.currency || null);
+
 function cssVar(root, name, fallback) {
   try { return root.getComputedStyle(root.document.body).getPropertyValue(name).trim() || fallback; } catch (_) { return fallback; }
 }
@@ -250,7 +255,7 @@ export function drawChart(root, host, analysis, previous, kr = false) {
   const volume = chart.addHistogramSeries({ priceScaleId: 'volume', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
   chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
   const upVol = withAlpha(up, 0.35), downVol = withAlpha(down, 0.35);
-  volume.setData(analysis.bars.map((bar) => ({ time: bar.time, value: bar.volume || 0, color: bar.close >= bar.open ? upVol : downVol })));
+  volume.setData(volumePoints(analysis.bars, upVol, downVol));
   const showRecent = () => chart.timeScale().setVisibleLogicalRange(recentLogicalRange(analysis.bars.length, 130));
   showRecent();
   (root.requestAnimationFrame || setTimeout)(showRecent); // autoSize lays out after the first frame
@@ -260,7 +265,7 @@ export function drawChart(root, host, analysis, previous, kr = false) {
     candles.applyOptions({ upColor: next.up, downColor: next.down, borderUpColor: next.up, borderDownColor: next.down, wickUpColor: next.up, wickDownColor: next.down });
     Object.assign(palette, layerPalette(root, next));
     const upV = withAlpha(next.up, 0.35), downV = withAlpha(next.down, 0.35);
-    volume.setData(analysis.bars.map((bar) => ({ time: bar.time, value: bar.volume || 0, color: bar.close >= bar.open ? upV : downV })));
+    volume.setData(volumePoints(analysis.bars, upV, downV));
     self.layers?.render?.(); // the layer colours follow the theme tokens too
   } };
   return self;
@@ -405,7 +410,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     // v58.80 (first-users run-4): the failure also says the last close the app already holds (the 요약 header's value).
     let held = null;
     try { held = payload == null ? root?._aioLastPublishedClose?.(sym) || null : null; } catch (_) { held = null; }
-    const heldText = held ? `앱에 있는 마지막 종가는 ${Number(held.date.slice(5, 7))}/${Number(held.date.slice(8, 10))} ${formatScreenerPrice(held.value, held.currency || (kr ? 'KRW' : 'USD'))}입니다(요약 탭과 같은 값). ` : '';
+    const heldText = held ? `앱에 있는 마지막 종가는 ${Number(held.date.slice(5, 7))}/${Number(held.date.slice(8, 10))} ${formatScreenerPrice(held.value, priceUnitOf(sym, held.currency || 'USD'))}입니다(요약 탭과 같은 값). ` : '';
     // v59.70 (coverage audit S14): the failure states what is missing; the retry button is the next step, not a sentence.
     const state = payload == null
       // With the quote server down the slot was empty while the index cards draw the published closes; an
@@ -424,9 +429,9 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
       if (badge) { badge.textContent = `${bars.length}거래일`; badge.className = 'regime-state is-neutral'; }
       root.__aioStockChartInstance = drawChart(root, host, { bars }, root.__aioStockChartInstance, kr);
       root.__aioStockChartDrawnSymbol = sym;
-      attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: buildChartLayers(bars), price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
+      attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: buildChartLayers(bars), price: (value) => formatScreenerPrice(value, chartUnit(sym, payload)) });
       mountTrendStrip(doc, root, sym, '1d', bars);
-      set('stock-chart-status', `${bars.at(-1).time} 종가 ${formatScreenerPrice(bars.at(-1).close, kr ? 'KRW' : payload?.meta?.currency || null)}`);
+      set('stock-chart-status', `${bars.at(-1).time} 종가 ${formatScreenerPrice(bars.at(-1).close, chartUnit(sym, payload))}`);
       readHost.replaceChildren(state);
       doc.getElementById('stock-chart-section')?.setAttribute('data-symbol', sym);
       return null;
@@ -472,18 +477,18 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const want = String(symbolArg || '').trim().toUpperCase();
     return !cached?.view || (want && want !== cached.symbol) ? null : cached.view;
   };
-  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${changeText(analysis.dayChangePct)})${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
+  set('stock-chart-status', `${analysis.asOf} 종가 ${formatScreenerPrice(analysis.last.close, chartUnit(sym, payload))} (${changeText(analysis.dayChangePct)})${droppedLive ? ', 장중인 오늘 봉은 분석에서 제외' : ''}`);
   const badge = doc.getElementById('stock-chart-state');
   if (badge) { badge.textContent = analysis.stateLabel; badge.className = `regime-state is-${STATE_TONE[analysis.state] || 'neutral'}`; }
   await library;
   if (ticket !== root.__aioStockChartTicket) return null;
   root.__aioStockChartInstance = drawChart(root, host, analysis, root.__aioStockChartInstance, kr);
   root.__aioStockChartDrawnSymbol = sym;
-  attachChartDrawings({ doc, root, sym, instance: root.__aioStockChartInstance, analysis, levels, price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
+  attachChartDrawings({ doc, root, sym, instance: root.__aioStockChartInstance, analysis, levels, price: (value) => formatScreenerPrice(value, chartUnit(sym, payload)) });
   attachChartCompare({ doc, root, sym, instance: root.__aioStockChartInstance, analysis });
   // The base tier and the opt-in studies, drawn on the same completed daily bars as the analysis.
   const chartLayers = buildChartLayers(analysis.bars);
-  attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: chartLayers, analysis, rs: rsLineSeries(analysis), price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
+  attachChartLayers({ doc, root, instance: root.__aioStockChartInstance, layers: chartLayers, analysis, rs: rsLineSeries(analysis), price: (value) => formatScreenerPrice(value, chartUnit(sym, payload)) });
   mountTrendStrip(doc, root, sym, '1d', analysis.bars);
   const regime = readMarketRegime(root); // The same regime reader (and credit history) as 시장 상태
   // The reading above the chart (state → why → flip → market); under the chart two pictures (Weinstein stage, trend
@@ -540,7 +545,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   for (const [label, value] of [...structureRows, ...analysis.evidence, ['시장 상태', regime.available ? `${regime.overall} (양호 ${regime.counts.favorable}, 부담 ${regime.counts.burden})` : '—']]) list.append(el(doc, 'dt', label), el(doc, 'dd', value));
   const more = markFold(el(doc, 'details', null, 'chart-evidence-more'), 'raw-table');
   more.append(el(doc, 'summary', `원자료 표 · 근거 전체 (${analysis.evidence.length + 3}개)`), list);
-  const readCards = chartReadCardsView(doc, analysis, kr ? 'KRW' : payload?.meta?.currency || null);
+  const readCards = chartReadCardsView(doc, analysis, chartUnit(sym, payload));
   const body = el(doc, 'div', null, 'v2-chart-body');
   // Each mark the chart draws links to the research note that teaches it.
   const learn = el(doc, 'div', null, 'xr-explore chart-learn');
@@ -570,7 +575,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   if (readCards) sections.append(readCards);
   if (stageVisual.childElementCount) sections.append(stageVisual);
   if (tools && !series) sections.append(coach.setupCoachSection(doc, root, sym, analysis, regime, tools, levels.available));
-  const forward = buildChartScenarios(analysis, { currency: kr ? 'KRW' : payload?.meta?.currency || null });
+  const forward = buildChartScenarios(analysis, { currency: chartUnit(sym, payload) });
   if (forward.available) {
     const section = el(doc, 'section', null, 'chart-scenarios');
     section.append(el(doc, 'h3', '앞으로 구분할 세 가지 흐름', 'briefing-h2'));
@@ -586,7 +591,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   const styles = series ? null : strategySection(doc, analysis, levels, wilderRsi(analysis.bars.map((bar) => bar.close)));
   if (styles) sections.append(styles);
   if (levels.available) {
-    const currency = kr ? 'KRW' : payload?.meta?.currency || null;
+    const currency = chartUnit(sym, payload);
     root.__aioStockChartInstance?.setLevels?.(coach.nearestLevels(levels));
     sections.append(coach.priceLevelSection(doc, root, sym, levels, currency, root.__aioStockChartInstance, tools.checkPricePlan));
     // The screener's '차트·가격 레벨' link lands here once.
@@ -597,7 +602,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
     const section = el(doc, 'section', null, 'chart-volume-profile');
     section.append(el(doc, 'h3', '거래 집중 가격대, 일봉 추정', 'briefing-h2'));
     // The same profile the chart draws (24 rows, 130 sessions), with its POC and 70% value area.
-    const money = (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null);
+    const money = (value) => formatScreenerPrice(value, chartUnit(sym, payload));
     section.append(el(doc, 'p', `${profile.start}~${profile.end}, ${profile.sessions}거래일 · 최대 거래 가격대(POC) ${money(profile.poc.low)}~${money(profile.poc.high)}${profile.valueArea ? ` · 가치 영역(거래의 ${profile.valueArea.share.toFixed(0)}%) ${money(profile.valueArea.low)}~${money(profile.valueArea.high)}` : ''}`, 'theme-strength-basis'));
     const max = Math.max(...profile.zones.map(zone => zone.volume));
     for (const zone of profile.zones) {
@@ -614,7 +619,7 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   logic.append(el(doc, 'summary', '계산 방법 · 차트를 읽는 순서와 계산 기준'));
   logic.append(el(doc, 'p', '① 완료된 일봉과 30주선으로 큰 추세를 확인합니다. ② 8·21·50·200일선과 수축 고점/저점으로 현재 가격 구조를 읽습니다. ③ 상승·하락일 거래량과 평균 거래량 대비로 참여를 확인합니다. ④ 같은 시장 지수의 동일 기간 수익률과 비교합니다. ⑤ 가격이 관찰 구간 위·안·아래로 움직일 때 해석을 갱신합니다. 지표 하나만으로 미래 방향을 확정하지 않습니다.'));
   // v58.75 (persona review): how the RS line under the price is computed.
-  if (rsLineSeries(analysis)) logic.append(el(doc, 'p', `상대강도선: 각 거래일 종가를 같은 날(없으면 3일 이내 직전) ${analysis.benchmarkLabel} 종가로 나눈 값을 첫 비교일 100으로 맞춰 가격 아래 칸에 그립니다. 선이 오르면 지수보다 강했다는 뜻이고, 점은 직전 1년(252거래일, 비교값 240개 이상) 중 가장 높은 값을 새로 쓴 날입니다. 가격이 고점 아래인데 선이 먼저 신고가를 쓰면 지수 대비 강세가 가격보다 앞선 것으로 읽습니다. 지수 기록이 1년에 못 미치면 점은 찍지 않습니다.`));
+  if (rsLineSeries(analysis)) logic.append(el(doc, 'p', `상대강도선: 각 거래일 종가를 같은 날 ${analysis.benchmarkLabel} 종가로 나눈 값을(지수가 쉰 날은 비워 둠) 첫 비교일 100으로 맞춰 가격 아래 칸에 그립니다. 선이 오르면 지수보다 강했다는 뜻이고, 점은 직전 1년(252거래일, 비교값 240개 이상) 중 가장 높은 값을 새로 쓴 날입니다. 가격이 고점 아래인데 선이 먼저 신고가를 쓰면 지수 대비 강세가 가격보다 앞선 것으로 읽습니다. 지수 기록이 1년에 못 미치면 점은 찍지 않습니다.`));
   sections.append(logic);
   doc.getElementById('stock-chart-section')?.setAttribute('data-symbol', sym);
   return analysis;
@@ -647,18 +652,23 @@ function zoneOffsetSeconds(epochSeconds, zone) {
 export function intervalBars(payload, spec) {
   if (!payload || !Array.isArray(payload.timestamps)) return [];
   const zone = payload.meta?.exchangeTimezoneName || 'America/New_York';
-  const raw = payload.timestamps.map((ts, i) => ({ ts, open: payload.opens?.[i], high: payload.highs?.[i], low: payload.lows?.[i], close: payload.closes?.[i], volume: payload.volumes?.[i] || 0 }))
+  // A missing volume stays missing (whitespace in the volume strip), never a 0 bar.
+  const volumeAt = (i) => { const v = payload.volumes?.[i]; return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null; };
+  const raw = payload.timestamps.map((ts, i) => ({ ts, open: payload.opens?.[i], high: payload.highs?.[i], low: payload.lows?.[i], close: payload.closes?.[i], volume: volumeAt(i) }))
     .filter((bar) => [bar.open, bar.high, bar.low, bar.close].every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0));
   // Intraday times are shifted to exchange-local wall time because the chart library renders UTC.
   const timeOf = (ts) => spec.intraday ? ts + zoneOffsetSeconds(ts, zone) : new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: zone });
   const dayOf = (ts) => new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: zone });
-  const buckets = new Map(); const dayIndex = new Map();
+  // A grouped bar (4시간) is a clock window from the session open (09:30 New York, 09:00 Seoul), so a missing hourly
+  // bar leaves its window short instead of shifting every later bar of the day into the wrong window.
+  const openMinute = zone === 'Asia/Seoul' ? 540 : zone === 'America/New_York' ? 570 : 0;
+  const windowOf = (ts) => { const local = ts + zoneOffsetSeconds(ts, zone); const minute = Math.floor((((local % 86400) + 86400) % 86400) / 60); return Math.floor(Math.max(0, minute - openMinute) / (60 * spec.group)); };
+  const buckets = new Map();
   for (const bar of raw) {
-    let key = timeOf(bar.ts);
-    if (spec.group) { const day = dayOf(bar.ts); const index = dayIndex.get(day) || 0; dayIndex.set(day, index + 1); key = `${day}:${Math.floor(index / spec.group)}`; }
+    const key = spec.group ? `${dayOf(bar.ts)}:${windowOf(bar.ts)}` : timeOf(bar.ts);
     const bucket = buckets.get(key);
     if (!bucket || !spec.group) buckets.set(key, { time: bucket?.time ?? timeOf(bar.ts), open: bucket?.open ?? bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume });
-    else { bucket.high = Math.max(bucket.high, bar.high); bucket.low = Math.min(bucket.low, bar.low); bucket.close = bar.close; bucket.volume += bar.volume; }
+    else { bucket.high = Math.max(bucket.high, bar.high); bucket.low = Math.min(bucket.low, bar.low); bucket.close = bar.close; bucket.volume = bucket.volume == null || bar.volume == null ? null : bucket.volume + bar.volume; }
   }
   return [...buckets.values()].sort((a, b) => (a.time > b.time ? 1 : a.time < b.time ? -1 : 0));
 }
@@ -717,7 +727,7 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   candles.setData(bars.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
   const volume = chart.addHistogramSeries({ priceScaleId: 'volume', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
   chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-  const paintVolume = (upC, downC) => { const upV = withAlpha(upC, 0.35), downV = withAlpha(downC, 0.35); volume.setData(bars.map((bar) => ({ time: bar.time, value: bar.volume || 0, color: bar.close >= bar.open ? upV : downV }))); };
+  const paintVolume = (upC, downC) => { const upV = withAlpha(upC, 0.35), downV = withAlpha(downC, 0.35); volume.setData(volumePoints(bars, upV, downV)); };
   paintVolume(up, down);
   const showRecent = () => chart.timeScale().setVisibleLogicalRange(recentLogicalRange(bars.length, 130));
   showRecent();
@@ -733,17 +743,17 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   } };
   root.__aioStockChartInstance = instance;
   const chartLayers = buildChartLayers(bars);
-  attachChartLayers({ doc, root, instance, layers: chartLayers, price: (value) => formatScreenerPrice(value, kr ? 'KRW' : payload?.meta?.currency || null) });
+  attachChartLayers({ doc, root, instance, layers: chartLayers, price: (value) => formatScreenerPrice(value, chartUnit(sym, payload)) });
   // The weekly or monthly reading uses finished periods only; the open bar is drawn, not read.
   const readBars = completedPeriodBars(bars, payload, spec.id);
   mountTrendStrip(doc, root, sym, spec.id, readBars);
   const lastBar = bars.at(-1), prevBar = bars.at(-2);
   const change = (lastBar.close / prevBar.close - 1) * 100;
   const stamp = spec.intraday ? new Date(lastBar.time * 1000).toISOString().slice(0, 16).replace('T', ' ') : lastBar.time;
-  set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, kr ? 'KRW' : payload?.meta?.currency || null)} (${changeText(change)}, 직전 봉 대비)`);
+  set('stock-chart-status', `${stamp}${spec.intraday ? ' 거래소 현지 시각' : ''} ${formatScreenerPrice(lastBar.close, chartUnit(sym, payload))} (${changeText(change)}, 직전 봉 대비)`);
   const structure = intervalStructure(readBars);
   const align = readBars === bars ? chartLayers.alignment : buildChartLayers(readBars).alignment;
-  const headline = el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.closeAbove5 == null ? '' : `(종가 5선 ${align.closeAbove5 ? '위' : '아래'})`}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline');
+  const headline = el(doc, 'p', `${spec.label}봉 기준 단기 이동평균(5>10>20)은 ${align?.shortLabel || '계산 불가'}${align?.close5 ? `(종가 5선 ${align.close5})` : ''}, 중장기(20>50>200)는 ${align?.longLabel || '기록 부족'}입니다.`, 'chart-read-headline');
   // One line of facts; what an intraday or weekly bar means is the hover.
   headline.dataset.headline = '';
   const note = el(doc, 'p', `${bars.length}봉 · 이평 5·20·50·200${spec.intraday ? ' · 마지막 봉 진행 중' : readBars !== bars ? ' · 진행 중인 마지막 봉은 판정에서 뺌' : ''}`, 'stock-chart-interval-note');

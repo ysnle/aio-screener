@@ -39,7 +39,7 @@ export default async function run({ load, fail }) {
   // Every figure in the face line is a claim (the reference and each group named).
   const tilt = m.rotationReadOf({ themes, recent: recentOf(cases[2][1]), asOf });
   const line = m.rotationLineSaid(tilt);
-  ok(line.text.startsWith('11/20 반도체로 쏠림: 앞선 곳 반도체 +4.0%, AI 인프라 +3.0%') && line.claims.length >= 4 && line.claims.every((c) => c.subject.startsWith('rotation:') && c.asOf === asOf), `face line (${line.text})`);
+  ok(line.text.startsWith('11/20 반도체 강세: 앞선 곳 반도체 +4.0%, AI 인프라 +3.0%') && line.claims.length >= 4 && line.claims.every((c) => c.subject.startsWith('rotation:') && c.asOf === asOf), `face line (${line.text})`);
   // A day all groups move together says so, with no leader or laggard.
   const together = stateOf(cases[0][1]);
   ok(!together.leaders.length && !together.laggards.length && m.rotationReadOf({ themes, recent: recentOf(cases[0][1]), asOf }).lines.d1.text.includes('묶음 모두 같은 방향'), 'together: no leader, one sentence');
@@ -60,14 +60,14 @@ export default async function run({ load, fail }) {
   // The cause: a candidate only from a collected text that states it.
   ok(m.narrativeOf(['Nvidia leads chip rebound']) === null && m.narrativeOf(['Software stocks slide as AI agents threaten SaaS seats'])?.count === 1, 'narrative only from a text that says it');
   const facts = m.rotationFacts(tilt);
-  ok(facts.at(-1).includes('근거 없음') && facts.some((f) => f.startsWith('자금 쏠림 묶음 구성')), 'facts carry membership counts and the cause boundary');
+  ok(facts.at(-1).includes('근거 없음') && facts.some((f) => f.startsWith('강약 순위 묶음 구성')), 'facts carry membership counts and the cause boundary');
   // The rebound tie only on a divergence since the low, with the rebound's own word.
   const tie = m.rotationReboundSaid(withLow, { word: '반등 시도' });
   ok(tie.text.includes('저점 뒤 반등은 반도체') && tie.text.includes('반등 단계는 반등 시도 그대로'), `rebound tie (${tie.text})`);
   ok(m.rotationReboundSaid(m.rotationReadOf({ themes, recent: recentOf(cases[0][1]), asOf, low: dates[13] }), { word: '반등 시도' }).text === '', 'no tie on a together state');
   // 테마와 섹터: the windows' words with no figures, the pair rows by window.
   const words = m.rotationWindowsSaid(tilt);
-  ok(words.text.startsWith('하루 반도체로 쏠림, 5거래일 반도체로 쏠림') && !words.claims.length, `window words (${words.text})`);
+  ok(words.text.startsWith('하루 반도체 강세, 5거래일 반도체 강세') && !words.claims.length, `window words (${words.text})`);
   const exitWords = m.rotationWindowsSaid(m.rotationReadOf({ themes, recent: recentOf(cases[4][1]), asOf })).text;
   ok(exitWords.includes('엔터프라이즈 SaaS') && exitWords.includes('모두 기준보다 뒤처졌습니다'), `the group behind in every window (${exitWords})`);
   const pairs = m.rotationPairRows(tilt);

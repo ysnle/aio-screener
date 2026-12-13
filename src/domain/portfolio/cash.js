@@ -24,8 +24,10 @@ export function appUsdKrwClose(history, { now = Date.now() } = {}) {
   const last = series[series.length - 1];
   const rate = Number(last?.value);
   if (!last || !(Number.isFinite(rate) && rate > 0) || !isIsoDay(String(last.date || ''))) return null;
-  const ageDays = (Number(now) - Date.parse(`${last.date}T00:00:00Z`)) / 86400000;
-  if (!(ageDays >= -1 && ageDays <= APP_FX_MAX_AGE_DAYS + 1)) return null;
+  // Whole calendar days from the close date to today (UTC). A close dated after today is not an observed rate, and the
+  // window is the week the constant names: the old -1…+8 fractional window took a next-day date and a 7.9-day-old close.
+  const ageDays = Math.floor(Number(now) / 86400000) - Date.parse(`${last.date}T00:00:00Z`) / 86400000;
+  if (!(Number.isInteger(ageDays) && ageDays >= 0 && ageDays <= APP_FX_MAX_AGE_DAYS)) return null;
   // The session before it too, so a converted holding's daily change can carry the won's own move.
   const prev = Number(series[series.length - 2]?.value);
   return Object.freeze({ pair: 'USD/KRW', rate, date: last.date, prevRate: Number.isFinite(prev) && prev > 0 ? prev : null, basis: 'completed-close', label: `USD/KRW ${md(last.date)} 종가 기준` });

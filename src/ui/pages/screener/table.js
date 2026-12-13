@@ -414,6 +414,26 @@ export function createColumnContent(documentRef, row, key, { readLiveData, readW
   return row[key] ?? '—';
 }
 
+/**
+ * The aio:screener-filtered detail. `state` is 'ready' only when the rows and every chosen condition's data have
+ * arrived — only then is a count of 0 "no stock meets the conditions"; 'failed' names what did not arrive, and
+ * `noData` the conditions no row of this market carries. `applyId` and `conditions` say which written conditions the
+ * count answers, so a second apply never reads the first one's result.
+ */
+export function filteredEventDetail({ documentRef, state, listingMarket, count, sourcesPending, sourceStates, coverageCounts = [], rowsFailed = false }) {
+  const input = documentRef?.getElementById?.('scr-custom-conditions');
+  const tag = { applyId: input?.dataset?.applyId || null, conditions: input?.value ?? null };
+  const marketList = (state?.rows || []).filter((row) => screenerMarket(row) === listingMarket);
+  const factorsLoading = marketList.length > 0 && marketList.every((row) => row.screenStatus === 'unavailable') && !state?.metadata?.asOf;
+  if (sourcesPending || factorsLoading || (state?.status === 'unavailable' && !rowsFailed)) return { pending: true, ...tag };
+  const failed = [...(sourceStates?.values?.() || [])].filter((item) => item.state === 'failed').map((item) => item.reason).filter(Boolean);
+  const noData = coverageCounts.filter((item) => !item.withData && !item.source).map((item) => item.id);
+  return { count, state: rowsFailed || failed.length ? 'failed' : 'ready', failed: rowsFailed ? ['스크리너 자료를 받지 못했습니다', ...failed] : failed, noData, ...tag };
+}
+/** Whether a cell states its own basis on hover (the price cell always does), so the field-readiness hover stays off it. */
+export function cellStatesOwnBasis(columnKey, content) {
+  return columnKey === 'price' || !!(content && content.nodeType && content.title);
+}
 const MONO_COLUMNS = new Set(['price', 'pctFrom52wHigh', 'rank', 'momentum', 'trend', 'lowvol', 'value', 'quality', 'ret1m', 'ret3m', 'ret6m', 'rsi', 'pctSma50', 'kalman', 'vcpScore', 'mcap', 'fwdPe',
   'ret5d', 'rs6m', 'rs12m', 'rvol20', 'adrPct', 'dollarVolume30d', 'pivotDist', 'pe', 'pb', 'roe', 'margin', 'revGrowth']); // The new fact columns
 function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatchlistToggle, onExplain, onCompare, selectedSymbols, compareSymbols, visibleColumns, rankHold, capOrder, quoteRequestState, factorWeights, sessionMarks } = {}) {
@@ -456,7 +476,9 @@ function createTableRow(documentRef, row, { readLiveData, readWatchlist, onWatch
       td.dataset.fieldStatus = field.status;
       // Reader words for the field state; the raw code stays in data-field-status for tools.
       const STATUS_WORDS = { CURRENT: '최신', INFERRED: '다른 값에서 계산', UNSUPPORTED: '이 종목에는 없는 항목', BLOCKED_RIGHTS: '사용 권리 확인 전', DELAYED: '지연된 종가 기준', STALE: '오래된 값', LAST_GOOD: '마지막 정상값', MISSING: '관측 시각 미확인', CONFLICT: '출처 간 값이 다름', UNAVAILABLE: '값 없음' };
-      td.title = `${field.sourceId || '출처 미확인'}, 관측 ${field.observedAt ? String(field.observedAt).slice(0, 10) : '시각 미확인'}, ${STATUS_WORDS[field.status] || field.status}`;
+      // A cell that states its own basis on hover (the price cell names its close date or quote time) keeps that one:
+      // the artifact field's readiness beside it read 'runtime-quote, 관측 시각 미확인' next to a confirmed close.
+      if (!cellStatesOwnBasis(column.key, content)) td.title = `${field.sourceId || '출처 미확인'}, 관측 ${field.observedAt ? String(field.observedAt).slice(0, 10) : '시각 미확인'}, ${STATUS_WORDS[field.status] || field.status}`;
       if (field.status === 'CONFLICT' && fieldValueForPurpose(row, fieldId) != null) {
         const note = documentRef.createElement('small');
         note.textContent = '값 충돌, 참고';
@@ -686,35 +708,33 @@ function provisionalVolumeNote(metadata, market) {
   const markets = Array.isArray(metadata?.volumeBasis?.markets) ? metadata.volumeBasis.markets : LATEST_SESSION_VOLUME_BASIS.markets;
   return markets.includes(market) ? '가장 최근 거래일의 거래량은 자료 제공처의 잠정치라, 다음 거래일 갱신 전까지 거래량 배수가 몇 % 낮게 나올 수 있습니다. ' : '';
 }
-// The conditions block ends on its answer: how many stocks pass the screen and the applied conditions in this market, and
-// how many the screen could not judge. The table's own scope (섹터, 찾기, 조건 통과만) is the status line's job.
-// The answer is the view's head sentence — the first line of the conditions block, on its own line at every
-// width — and the screen's method sits in the 순위 계산 기준 fold (workbench.js). The rows it could not judge are the
-// small line under it.
-function renderResultCount(documentRef, { status, conditionPassed, unavailable, sourcesPending, rankHeld, filtered }) {
-  const count = documentRef.getElementById('screener-result-count');
-  const unit = documentRef.getElementById('scr-result-unit');
-  if (!count || !unit) return;
-  const line = count.parentElement;
-  const block = documentRef.getElementById('scr-conditions');
-  if (line && block && block.firstElementChild !== line) block.prepend(line);
-  if (line && line.dataset.headline == null) line.dataset.headline = '';
+// The face opens on its answer: how many stocks pass the screen and the applied conditions in this market, and how many
+// the screen could not judge. The table's own scope (섹터, 찾기, 조건 통과만) is the status line's job; the screen's
+// method sits in the 순위 계산 기준 fold (workbench.js).
+/**
+ * The face's result line in parts: the count, the words that make it the head sentence, and the held count beside it
+ * (rows the screen could not judge for missing data). The head stays one rule sentence with one number; the held count
+ * is its own short label on the same line. Pure.
+ */
+export function faceCountParts({ status = null, conditionPassed = 0, unavailable = 0, sourcesPending = false, rankHeld = null, filtered = 0 } = {}) {
   const [value, words] = sourcesPending ? ['조건 자료 불러오는 중', '']
     : status === 'unavailable' ? ['—', '종목']
       // With no rank in this market nothing can pass a ranked screen; the list shows unranked and the status line says why.
       : rankHeld ? [String(filtered), '종목을 순위 없이 보여 줍니다.']
         : [String(conditionPassed), '종목이 조건을 통과했습니다.'];
+  const held = !sourcesPending && status !== 'unavailable' && !rankHeld && unavailable > 0 ? `보류 ${unavailable}종목 (자료 부족)` : '';
+  return { value, words, held };
+}
+function renderResultCount(documentRef, args) {
+  const count = documentRef.getElementById('screener-result-count');
+  const unit = documentRef.getElementById('scr-result-unit');
+  if (!count || !unit) return;
+  const line = count.parentElement;
+  const { value, words, held: heldText } = faceCountParts(args);
   if (count.textContent !== value) count.textContent = value;
   if (unit.textContent !== words) unit.textContent = words;
-  line?.setAttribute('aria-busy', sourcesPending ? 'true' : 'false');
-  let held = documentRef.getElementById('scr-result-held');
-  const heldText = !sourcesPending && status !== 'unavailable' && !rankHeld && unavailable ? `자료 부족 ${unavailable}종목은 판정 보류` : '';
-  if (!held && heldText && line) {
-    held = documentRef.createElement('p');
-    held.id = 'scr-result-held';
-    held.className = 'scr-result-held sx-meta';
-    line.after(held);
-  }
+  line?.setAttribute('aria-busy', args.sourcesPending ? 'true' : 'false');
+  const held = documentRef.getElementById('scr-result-held');
   if (held) {
     if (held.textContent !== heldText) held.textContent = heldText;
     held.hidden = !heldText;
@@ -1017,8 +1037,11 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   const rankHeld = sessionLine?.table || null;
   renderResultCount(documentRef, { status: state?.status, conditionPassed, unavailable: scopeRows.filter((row) => row.screenStatus === 'unavailable').length, sourcesPending, rankHeld, filtered: filtered.length });
   renderTableStatus(documentRef, { status: state?.status, scopeRows, filtered, conditionPassed, definition: chosenDefinition, sortState, passedOnly: passedOnlyApplied(documentRef), rankHeld, readLiveData, onExplain });
-  // The rows and the count are on screen: readers that changed a filter (the AI condition card) take the count from here.
-  documentRef.dispatchEvent?.(new (documentRef.defaultView?.CustomEvent || CustomEvent)('aio:screener-filtered', { detail: sourcesPending ? { pending: true } : { count: filtered.length } }));
+  // The rows and the count are on screen: readers that changed a filter (the AI condition card) take the count from here,
+  // with the state of the data behind it and the apply it answers.
+  documentRef.dispatchEvent?.(new (documentRef.defaultView?.CustomEvent || CustomEvent)('aio:screener-filtered', { detail: filteredEventDetail({
+    documentRef, state, listingMarket, count: filtered.length, sourcesPending, sourceStates, coverageCounts, rowsFailed: state?.status === 'unavailable' && screenerRowsState(root) === 'failed'
+  }) }));
   const summary = documentRef.getElementById('scr-visible-summary');
   if (summary) summary.textContent = sourcesPending ? `${MARKET_LABELS[listingMarket]}, 조건 자료 불러오는 중` : filtered.length ? `${MARKET_LABELS[listingMarket]}, ${filtered.length}종목 중 ${Math.min(visibleLimit.value, filtered.length)}개 표시` : `${MARKET_LABELS[listingMarket]}, 조건에 맞는 종목 없음`;
   renderStaleNote(documentRef, body);

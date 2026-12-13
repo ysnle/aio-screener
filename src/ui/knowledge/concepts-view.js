@@ -209,7 +209,7 @@ function conceptUsedIn(doc, concept) {
 function renderConcept(doc, concept, story = null) {
   const article = el(doc, 'article', 'af-article rl-entry');
   article.dataset.conceptDoc = concept.id;
-  const parts = splitDefinition(concept.def);
+  const parts = splitDefinition(concept.def, concept.formula);
   const card = el(doc, 'div', 'rl-entry-card');
   const body = el(doc, 'div', 'rl-entry-body af-definition');
   body.append(el(doc, 'p', 'af-kicker', `개념 사전, ${concept.cat}`), el(doc, 'h2', 'af-issue', concept.term));

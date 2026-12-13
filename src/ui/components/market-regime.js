@@ -22,13 +22,13 @@ import { renderNextSteps, openRouteSection } from './page-flow.js';
 import { createTrendChart } from './trend-chart.js';
 import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { buildRegimeAxisHistory, buildKoreaRegimeObservations } from '../../domain/market/regime/regime-scenarios.js';
-import { renderRegimeRadar } from './regime-radar.js';
+import { nearViewport } from '../behaviors/near-viewport.js';
 import { refreshScenarioArtifacts } from './scenario-nav.js';
 import { el } from './dom.js';
 import { stateChangeChip } from './regime-tones.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { signedText, changeText } from '../../domain/shared/number.js';
-import { historyWaitText } from './data-state.js';
+import { dataState, historyWaitText } from './data-state.js';
 import { faceValueNodes, foldSummary, indicatorRow, kindFold, markFold, rawTable, rowMarks, setFoldBody } from './indicator-face.js';
 
 // P1505 (owner 2026-10-06: no source text on the face of the screen) · the per-axis provider lines left the opened
@@ -550,7 +550,14 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
     // positioning, rates against credit, Korea against the won (a lazy chunk; market-day.json loads on first use).
     if (regime.available) paintCrossReadings(doc, root, inputs);
     const radarHost = doc.getElementById('regime-radar-host');
-    if (regime.available) renderRegimeRadar({ documentRef: doc, root, inputs, anchor: radarHost || board, verdicts: regime.axes }); // P1637
+    if (regime.available && radarHost) nearViewport(radarHost, () => {
+      import('./regime-radar.js').then(({ renderRegimeRadar }) => {
+        renderRegimeRadar({ documentRef: doc, root, inputs, anchor: radarHost, verdicts: regime.axes });
+      }, () => {
+        // A failed module fetch can stay cached for the life of the document.
+        radarHost.replaceChildren(dataState(doc, { state: 'error', text: '시장 레이더를 불러오지 못했습니다. 다시 시도하면 화면을 새로고칩니다.', onRetry: () => root.location.reload() }));
+      });
+    });
     if (boardKr) {
       boardKr.classList.add('regime-quality-board', 'regime-quality-korea');
       const korea = buildKoreaRegimeObservations(inputs, { through: regime.asOf || null });

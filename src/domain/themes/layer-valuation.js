@@ -11,6 +11,10 @@ const DAY_MS = 86400000;
 export const LAYER_PER_MIN_MEASURED = 3;
 // A layer whose covered members are under half its US listings is not shown (its median would speak for the minority).
 export const LAYER_PER_MIN_COVERAGE = 0.5;
+// A multiple outside this band is a unit or data error (a 0.1x PER is an EPS in the wrong currency or scale), not a
+// valuation: the member leaves the median and is named beside the layer, like a loss-maker.
+export const LAYER_PER_BAND = Object.freeze({ min: 1, max: 500 });
+const inBand = (pe) => pe >= LAYER_PER_BAND.min && pe <= LAYER_PER_BAND.max;
 
 const priceOf = (row) => finite(row?._valuationPrice ?? row?.valuationPrice ?? row?._valuationPePrice ?? row?.pePrice);
 const oneDecimal = (value) => (value == null ? null : Math.round(value * 10) / 10);
@@ -34,6 +38,7 @@ export function layerValuation({ themes = [], rows = [], consensus = null, now =
       // Members with a current estimate and close but a loss in either period have no PER and leave the median, so the
       // median speaks for the profitable members only; the count and names travel with the layer.
       const lossMakers = [];
+      const outOfBand = [];
       for (const sym of listed) {
         const est = estimates[sym];
         const row = bySym.get(sym);
@@ -42,10 +47,11 @@ export function layerValuation({ themes = [], rows = [], consensus = null, now =
         const forwardEps = finite(est?.fwd?.eps);
         if (!est || !estimateCurrent(est.asOf) || !(price > 0)) continue;
         if (!(trailingEps > 0) || !(forwardEps > 0)) { if (trailingEps != null && forwardEps != null) lossMakers.push(sym); continue; }
+        if (!inBand(price / trailingEps) || !inBand(price / forwardEps)) { outOfBand.push(sym); continue; }
         if (!asOf || est.asOf > asOf) asOf = est.asOf;
         members.push({ sym, trailingPe: oneDecimal(price / trailingEps), forwardPe: oneDecimal(price / forwardEps) });
       }
-      const entry = { id: `${theme.id}:${sub.name}`, name: sub.name, listed: listed.length, measured: members.length, lossMakers };
+      const entry = { id: `${theme.id}:${sub.name}`, name: sub.name, listed: listed.length, measured: members.length, lossMakers, outOfBand };
       if (members.length < LAYER_PER_MIN_MEASURED || members.length < listed.length * LAYER_PER_MIN_COVERAGE) { hidden.push(entry); continue; }
       layers.push({ ...entry, trailingPe: oneDecimal(median(members.map((m) => m.trailingPe))), forwardPe: oneDecimal(median(members.map((m) => m.forwardPe))), members });
     }

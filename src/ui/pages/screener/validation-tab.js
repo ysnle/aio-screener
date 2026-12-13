@@ -69,11 +69,8 @@ export function renderValidationState(documentRef, root, metadata, listingMarket
     badge.dataset.aioScreenerArg = 'backtest';
     badge.textContent = `사후 검증: ${word} ›`;
     badge.title = read.sentence;
+    // Its place under the table is the markup's (index.html), so a render never moves it.
     banner.replaceChildren(badge);
-    const split = documentRef.querySelector?.('#scr-tab-ranking .scr-split');
-    const setup = documentRef.getElementById('scr-setup-cards');
-    const after = setup && setup.previousElementSibling === split ? setup : split;
-    if (after && banner.previousElementSibling !== after) after.after(banner);
   }
   renderValidationHero({ documentRef, read });
 }

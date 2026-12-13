@@ -5,7 +5,7 @@ import { el } from './dom.js';
 import { signedFill, signedScale, signedTrack } from './signed-bar.js';
 import { signedText, changeText } from '../../domain/shared/number.js';
 import { shortDate } from '../../domain/content/date-labels.js';
-import { ROTATION_GROUPS, ROTATION_REFERENCE_LABEL } from '../../domain/market/rotation/rotation-read.js';
+import { ROTATION_GROUPS, ROTATION_REFERENCE_LABEL, rotationCountOf } from '../../domain/market/rotation/rotation-read.js';
 
 const ROWS = [...ROTATION_GROUPS.map((spec) => spec.id), 'market'];
 export const ROTATION_REFERENCE_FACE = '추적 종목 가운데값';
@@ -43,8 +43,11 @@ export function rotationChips(doc, rotation) {
  * 시장 상태: groups × windows. Each cell prints the group's median and its distance from the reference in %p; its tone is
  * the side of that distance against the window's line (data-side lead/lag). The head row names each window's state word.
  */
-export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs = [] } = {}) {
-  const windows = rotation?.windows || [];
+export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs = [], omit = [] } = {}) {
+  // `omit`: windows another block of the same screen already prints (테마 요약's day bars carry the session's medians);
+  // the pairs under the table still read every window.
+  const all = rotation?.windows || [];
+  const windows = all.filter((win) => !omit.includes(win.id));
   if (!windows.length) return null;
   // 테마와 섹터 orders the groups by their distance from the reference over one window (the strongest first).
   const by = sortBy ? windows.find((win) => win.id === sortBy) : null;
@@ -52,7 +55,7 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
   const table = el(doc, 'table', null, 'rotation-heat');
   table.dataset.sectionVisual = 'rotation-heat';
   // The face word for the median is 중간값 (face-terms.js median.plain); 중앙값 stood here without a gloss.
-  const caption = el(doc, 'caption', `묶음 중간값과 ${ROTATION_REFERENCE_LABEL}(${rotation.marketCount}종목) 대비 차이, ${shortDate(rotation.asOf)} 종가`, 'rotation-heat__caption');
+  const caption = el(doc, 'caption', `묶음 중간값과 ${ROTATION_REFERENCE_LABEL}(${rotationCountOf(rotation, 'market', windows) ?? rotation.marketCount}종목) 대비 차이, ${shortDate(rotation.asOf)} 종가`, 'rotation-heat__caption');
   const head = el(doc, 'tr');
   // The head names the period only; each window's state word is the sentence above the table's (it wrapped a phone
   // column to three lines), kept on the header's hover.
@@ -61,7 +64,12 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
     const th = el(doc, 'th', periodOf(win));
     // A counted window names its sessions' dates (12/4: "20거래일" beside the theme list's "1개월", a session apart and of
     // opposite signs, with no dates on either; theme-read.js themeMonthWindow dates the month the same way).
-    if (win.sessions > 1 && win.id !== 'low' && win.first && win.to) th.append(el(doc, 'small', ` ${shortDate(win.first)}~${shortDate(win.to)}`, 'rotation-heat__window'));
+    // The range may break after its "~" so a phone column is as wide as its numbers, not as its dates.
+    if (win.sessions > 1 && win.id !== 'low' && win.first && win.to) {
+      const range = el(doc, 'small', ` ${shortDate(win.first)}~`, 'rotation-heat__window');
+      range.append(doc.createElement('wbr'), shortDate(win.to));
+      th.append(range);
+    }
     if (win.word) th.title = win.word;
     return th;
   }));
@@ -69,7 +77,9 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
   for (const id of rows) {
     const tr = el(doc, 'tr');
     tr.dataset.group = id;
-    const name = `${rotation.labelOf(id)} ${id === 'market' ? rotation.marketCount : rotation.members[id]}`;
+    // The count is the members the shown medians were computed over (a member missing a return drops out), not the
+    // registered list; windows that counted different members show the range.
+    const name = `${rotation.labelOf(id)} ${rotationCountOf(rotation, id, windows) ?? 0}`;
     const themeId = id !== 'market' && link ? link(id) : null;
     const rowHead = el(doc, 'th', themeId ? null : name);
     rowHead.scope = 'row';
@@ -97,7 +107,7 @@ export function rotationHeat(doc, rotation, { sortBy = null, link = null, pairs 
   if (pairs.length) {
     const list = el(doc, 'ul', null, 'rotation-heat__pairs');
     for (const pair of pairs) {
-      const said = windows.filter((win) => pair.cells[win.id]).map((win) => [periodOf(win), pair.cells[win.id]]);
+      const said = all.filter((win) => pair.cells[win.id]).map((win) => [periodOf(win), pair.cells[win.id]]);
       const li = el(doc, 'li', null);
       li.append(el(doc, 'b', pair.label), doc.createTextNode(` ${said.map(([period, cell]) => `${period} ${cell.word}`).join(', ')}`));
       li.title = said.map(([period, cell]) => `${period} ${signedText(cell.gap, 1, '%p')}`).join(', ');

@@ -6,6 +6,7 @@
 import { RULES } from '../../rules/thresholds.js';
 import { claim, say, sayJoin, NOTHING } from '../../shared/claim.js';
 import { shortDate } from '../../content/date-labels.js';
+import { pctChange } from '../../shared/number.js';
 
 const R = RULES.sessionPath;
 
@@ -38,7 +39,7 @@ export function sessionPathOf({ bars = [], previousClose = null, close = null } 
   const high = Math.max(hi.h, last), low = Math.min(lo.l, last);
   if (!(high > low)) return null;
   const open = rows[0].o;
-  const gapPct = (open / previousClose - 1) * 100;
+  const gapPct = pctChange(open, previousClose) ?? 0; // exact at the gap line
   const rangePct = (high - low) / previousClose * 100;
   const position = (last - low) / (high - low);
   const early = (bar) => bar.t - rows[0].t < R.earlyMinutes * 60;

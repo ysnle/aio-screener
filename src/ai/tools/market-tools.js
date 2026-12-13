@@ -51,9 +51,15 @@ const MACRO_TOPICS = Object.freeze({ macro: '미국 매크로', 'kr-macro': '한
 
 // The week ahead the 오늘, 시장 상태 and 브리핑 screens list (week-schedule.js reads their owners with the same inputs):
 // hearings, releases, the rate decision, the heavy and leading reports, each with the screen's own why sentence.
-async function weekTopic(root, now) {
+async function weekTopic(root, now, { from = null, to = null } = {}) {
+  // The question's own period (from/to): only the rows dated inside it; a day the calendar lacks is refused.
+  const start = day(from), end = day(to);
+  if ((from && !start) || (to && !end) || (start && end && start > end)) return { error: '일정 구간 날짜는 달력에 있는 YYYY-MM-DD이고 시작일이 끝일보다 앞서야 합니다.' };
   await loadWeekInputs(root);
-  const week = weekSchedule(root, { nowMs: now });
+  const full = weekSchedule(root, { nowMs: now });
+  const inside = (row) => !row.date || ((!start || row.date >= start) && (!end || row.date <= end));
+  const week = start || end ? { ...full, rows: full.rows.filter(inside) } : full;
+  if ((start || end) && !week.rows.some((row) => row.date)) return { error: `${start || ''}~${end || ''} 구간에 앱이 아는 일정이 없습니다. 일정을 추정하지 않는다.` };
   const text = weekScheduleText(week, { briefs: root?.[EVENT_BRIEFS.key] || null });
   if (!text) return { error: '이번 주 일정 자료를 받지 못했습니다. 일정을 추정하지 않는다.' };
   const calendarDay = day(root?.[EARNINGS_CALENDAR.key]?.generatedAt);
@@ -299,12 +305,14 @@ const macro = {
   name: 'macro',
   description: '매크로 화면과 같은 확정 종가·공식 발표 수치와 일정을 돌려준다. topic: macro(미국 물가·고용·금리·VIX·정책금리), kr-macro(한국 정책 포함), fxbond(달러·환율·국채·크레딧), ai-funding(AI 설비투자 자금 조달 사슬: 빅테크 설비투자·현금흐름, 회사채 금리·스프레드, 손으로 조사한 개별 기업 CDS·사모 신용·GPU 임대료·메모리 가격·펀드 자금 흐름), week(이번 주·다음 주 일정: 오늘·시장 상태·브리핑 화면과 같은 청문회·지표 발표·FOMC·주요 실적 발표일, 각 일정이 지금 판단에 왜 중요한지와 관련 종목), readings(매 갱신마다 앱이 그날 수치와 대조해 쓴 화면별 판독: 시장 상태·시장 폭·매크로·투자 심리·환율·채권·차트·테마·한국·뉴스. "오늘 시장을 어떻게 봐", "요즘 분위기", "지금 돈이 어디로 가" 같은 질문에서 여러 축을 한 줄기로 이을 때 쓴다). "이번 주 뭘 봐야 해", "다음 주 일정", "실적 발표 언제" 같은 질문은 웹 검색보다 week를 먼저 쓴다.',
   maxChars: 6000,
-  parameters: objectSchema({ topic: { type: 'string', enum: Object.keys(MACRO_TOPICS), description: '자료 묶음' } }),
+  parameters: objectSchema({ topic: { type: 'string', enum: Object.keys(MACRO_TOPICS), description: '자료 묶음' },
+    from: { type: ['string', 'null'], description: 'week 일정의 시작일 YYYY-MM-DD(질문이 기간을 말할 때). 아니면 null' },
+    to: { type: ['string', 'null'], description: 'week 일정의 끝일 YYYY-MM-DD. 아니면 null' } }),
   label: (args) => ([FUNDING_TOPIC, WEEK_TOPIC, READINGS_TOPIC].includes(args?.topic) ? MACRO_TOPICS[args.topic] : `${MACRO_TOPICS[args?.topic] || '매크로'} 지표`),
-  async run({ topic }, { root, now }) {
+  async run({ topic, from = null, to = null }, { root, now }) {
     if (!MACRO_TOPICS[topic]) return { error: `topic은 ${Object.keys(MACRO_TOPICS).join(', ')} 중 하나입니다.` };
     if (topic === FUNDING_TOPIC) return fundingTopic(root, now);
-    if (topic === WEEK_TOPIC) return weekTopic(root, now);
+    if (topic === WEEK_TOPIC) return weekTopic(root, now, { from, to });
     if (topic === READINGS_TOPIC) {
       // Each screen's verified reading of the day, then the 흐름 block (the same one the prompt carries) they read from.
       const readings = screenReadingsText(root);
@@ -412,8 +420,8 @@ const scenarioRecord = {
 
 const news = {
   name: 'news',
-  description: '앱이 이미 모은 뉴스 캐시에서 찾는다. query가 등록된 종목(티커·회사 이름)이면 그 종목 뉴스를 최근 days일(1~7)에서, 아니면 질문어와 맞는 시장 뉴스를 돌려준다.',
-  parameters: objectSchema({ query: { type: 'string', description: '종목 또는 검색어' }, days: { type: 'integer', description: '종목 뉴스의 기간(1~7일)' } }),
+  description: '앱이 이미 모은 뉴스 캐시에서 찾는다. query가 등록된 종목(티커·회사 이름)이면 그 종목 뉴스를, 아니면 질문어와 맞는 시장 뉴스를 최근 days일(1~7)에서 돌려준다.',
+  parameters: objectSchema({ query: { type: 'string', description: '종목 또는 검색어' }, days: { type: 'integer', description: '뉴스의 기간(1~7일)' } }),
   maxChars: 4000,
   label: (args, root) => { const sym = resolveToolSymbol(root, args?.query); return sym ? `${symbolLabel(root, sym)} 뉴스` : '관련 뉴스'; },
   async run({ query, days }, { root, now }) {
@@ -424,7 +432,7 @@ const news = {
     const span = asked == null ? 3 : Math.min(7, Math.max(1, Math.round(asked)));
     let found = '';
     if (sym && typeof root?._aioTickerNewsFromCache === 'function') found = root._aioTickerNewsFromCache(sym, { windowHours: span * 24, max: 8 }) || '';
-    else if (!sym && typeof root?._buildNewsContext === 'function') found = root._buildNewsContext(root._aiCurrentCtx || 'home', text) || '';
+    else if (!sym && typeof root?._buildNewsContext === 'function') found = root._buildNewsContext(root._aiCurrentCtx || 'home', text, asked == null ? undefined : { windowHours: span * 24 }) || '';
     if (!String(found).trim()) return { error: `${sym || text} 관련 뉴스가 캐시에 없습니다.` };
     // Headlines are outside text: the shared wrapper quarantines an item that reads like an instruction.
     if (typeof root?.AIO?.buildAIUntrustedBlock === 'function') found = root.AIO.buildAIUntrustedBlock(String(found).includes('텔레그램') ? 'NEWS_TELEGRAM' : 'NEWS', found, { maxChars: 3800 }) || found;
