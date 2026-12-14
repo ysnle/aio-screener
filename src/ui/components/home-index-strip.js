@@ -49,6 +49,7 @@ const price = (value) => (Number.isFinite(value) ? value.toLocaleString('en-US',
 const slotOf = (seconds) => { const p = nyParts(seconds); return Math.round((p.hour * 60 + p.minute - 570) / 5); };
 const isoOf = (p) => `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
 const OPEN_MINUTE = 570;
+const clock = (minute) => String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0');
 // The session's regular close from the exchange calendar (13:00 on an early-close day), in minutes after midnight New York;
 // 16:00 when the calendar does not know the day.
 function closeMinuteOf(iso) {
@@ -66,7 +67,8 @@ export function sessionModel(payload, nowSeconds = Date.now() / 1000) {
   const firstValid = payload.timestamps.find((t, i) => [payload.opens?.[i], payload.highs?.[i], payload.lows?.[i], payload.closes?.[i]].every(Number.isFinite));
   if (firstValid == null) return null;
   const dayIso = isoOf(nyParts(firstValid));
-  const closeSlot = Math.round((closeMinuteOf(dayIso) - OPEN_MINUTE) / 5);
+  const closeMinute = closeMinuteOf(dayIso);
+  const closeSlot = Math.round((closeMinute - OPEN_MINUTE) / 5);
   // Chart-scale 2026-11-19: Yahoo can send a closed session with most bars' OHLC null (SPY 11/18: 64 of 79). Each candle
   // keeps its own time slot, so the missing stretch stays empty instead of the 16:00 bar being drawn beside 10:40.
   payload.timestamps.forEach((t, i) => {
@@ -90,11 +92,10 @@ export function sessionModel(payload, nowSeconds = Date.now() / 1000) {
   const lows = bars.map((bar) => bar.l); const highs = bars.map((bar) => bar.h);
   const min = Math.min(...lows, previousClose ?? Infinity); const max = Math.max(...highs, previousClose ?? -Infinity);
   const slots = closeSlot + 1;
-  const endParts = nyParts(lastBar.t + 300);
   return {
-    bars, previousClose, last, open, settled, min, max, slots, closeMinute: closeMinuteOf(dayIso), iso: dayIso,
+    bars, previousClose, last, open, settled, min, max, slots, closeMinute, iso: dayIso,
     // The last observation's New York time ("11:00"), for a session that ended without a settled close.
-    lastAt: `${String(endParts.hour).padStart(2, '0')}:${String(endParts.minute).padStart(2, '0')}`,
+    lastAt: clock(Math.min(closeMinute, OPEN_MINUTE + (lastBar.slot + 1) * 5)),
     // Slots that came without prices, up to the last bar while the session runs and up to the calendar close after it
     // (the hover says so; nothing is filled in).
     missing: (open ? lastBar.slot + 1 : slots) - bars.length,
@@ -111,7 +112,7 @@ function svgNode(doc, name, attrs) {
 }
 
 // Vertical position of a price in the 120-unit chart box (4 units of padding top and bottom).
-const yOf = (model, value) => 4 + (1 - (value - model.min) / (model.max - model.min || 1)) * (H - 8);
+const yOf = (model, value) => model.max === model.min ? H / 2 : 4 + (1 - (value - model.min) / (model.max - model.min)) * (H - 8);
 
 // 78 five-minute slots make a full 9:30–16:00 session; an open session leaves the rest of the axis empty.
 function chartSvg(doc, model) {
@@ -121,14 +122,23 @@ function chartSvg(doc, model) {
   if (model.previousClose != null) {
     svg.append(svgNode(doc, 'line', { x1: 0, x2: W, y1: y(model.previousClose), y2: y(model.previousClose), class: 'home-index-prev', 'vector-effect': 'non-scaling-stroke' }));
   }
-  model.bars.forEach((bar) => {
-    const x = bar.slot * step + step / 2;
-    const up = bar.c >= bar.o;
+  // All candles of one colour share two paths. Each move starts a fresh subpath, so
+  // a missing slot remains empty without creating two DOM elements for every bar.
+  for (const up of [true, false]) {
+    let wicks = '', bodies = '';
+    for (const bar of model.bars) {
+      if ((bar.c >= bar.o) !== up) continue;
+      const x = (bar.slot + 0.5) * step;
+      const top = y(Math.max(bar.o, bar.c));
+      const height = Math.max(0.8, y(Math.min(bar.o, bar.c)) - top);
+      wicks += `M${x} ${y(bar.h)}V${y(bar.l)}`;
+      bodies += `M${x - step * 0.35} ${top}h${step * 0.7}v${height}H${x - step * 0.35}Z`;
+    }
+    if (!bodies) continue;
     const cls = up ? 'is-up' : 'is-down';
-    svg.append(svgNode(doc, 'line', { x1: x, x2: x, y1: y(bar.h), y2: y(bar.l), class: `home-index-wick ${cls}`, 'vector-effect': 'non-scaling-stroke' }));
-    const top = y(Math.max(bar.o, bar.c));
-    svg.append(svgNode(doc, 'rect', { x: x - step * 0.35, y: top, width: step * 0.7, height: Math.max(0.8, y(Math.min(bar.o, bar.c)) - top), class: `home-index-body ${cls}` }));
-  });
+    svg.append(svgNode(doc, 'path', { d: wicks, fill: 'none', class: `home-index-wick ${cls}`, 'vector-effect': 'non-scaling-stroke' }));
+    svg.append(svgNode(doc, 'path', { d: bodies, class: `home-index-body ${cls}` }));
+  }
   return svg;
 }
 
@@ -211,31 +221,15 @@ function card(doc, root, spec, model, failed) {
   head.append(' ', el(doc, 'span', changeLabel, `home-index-change ${direction}`));
   const plot = el(doc, 'div', null, 'home-index-plot');
   const axis = el(doc, 'div', null, 'home-index-axis');
-  // A card on the index's close prints that close; the ETF's range is the spark's and stays off it (the card read
-  // SOX -4.69% while its label and value said SOXX 128.74).
-  axis.append(el(doc, 'span', sameSession ? '' : price(model.max)), el(doc, 'span', price(sameSession ? indexClose.value : model.last), `home-index-last ${direction}`), el(doc, 'span', sameSession ? '' : price(model.min)));
-  // v58.79 (layout over captions): the dashed line names itself ("전일") at its left end instead of a caption line.
+  // The close belongs to the header instrument. Only ETF prices share the candle scale.
+  head.append(el(doc, 'span', price(sameSession ? indexClose.value : model.last), 'home-index-last'));
+  if (model.max === model.min) axis.append(el(doc, 'span', price(model.min)));
+  else axis.append(el(doc, 'span', price(model.max)), el(doc, 'span', price(model.min)));
   const canvas = el(doc, 'div', null, 'home-index-canvas');
   canvas.append(chartSvg(doc, model));
-  if (model.previousClose != null) {
-    const tag = el(doc, 'span', '전일', 'home-index-prev-tag');
-    tag.style.top = `${((yOf(model, model.previousClose) / H) * 100).toFixed(1)}%`;
-    tag.setAttribute('aria-hidden', 'true');
-    canvas.append(tag);
-  }
   plot.append(canvas, axis);
-  // Hour marks at their place in the 9:30–16:00 session (390 minutes), on the same slot scale as the candles.
   const times = el(doc, 'div', null, 'home-index-times');
-  // An early close ends the axis at its own hour (13시), never at a 16시 the session did not have.
-  const span = (model.closeMinute || 960) - OPEN_MINUTE;
-  const marks = [['10시', 30], ['12시', 150], ['14시', 270], ['16시', 390]].filter(([, minutes]) => minutes <= span);
-  if (!marks.some(([, minutes]) => minutes === span)) marks.push([`${Math.floor((OPEN_MINUTE + span) / 60)}시${(OPEN_MINUTE + span) % 60 ? ` ${(OPEN_MINUTE + span) % 60}분` : ''}`, span]);
-  for (const [label, minutes] of marks) {
-    const mark = el(doc, 'span', label);
-    // The mark sits at the centre of its slot, where that slot's candle is drawn.
-    mark.style.left = `${Math.min(100, ((minutes / 5 + 0.5) / model.slots) * 100).toFixed(2)}%`;
-    times.append(mark);
-  }
+  times.append(el(doc, 'span', clock(OPEN_MINUTE)), el(doc, 'span', clock(model.closeMinute || 960)), el(doc, 'span', spec.sym + ' $'));
   node.append(head, plot, times);
   // While the session runs the published closes lag the live last price, so the week line waits for the close.
   const week = model.open ? null : weekLine(doc, root, spec);
@@ -323,7 +317,8 @@ export async function renderHomeIndexStrip({ documentRef: doc, root }) {
       const detail = basis ? `뉴욕 정규장 5분봉, 점선은 전일 종가, 시세는 지연될 수 있음${gaps ? ', 시세 제공처가 값 없이 보낸 5분봉 구간은 비워 둠' : ''}${basis.open ? ', 장중에는 5분마다 다시 읽음' : ''}` : '장중 5분봉을 받지 못해 발행된 일간 종가와 전일 대비 변화만 표시';
       const grid = el(doc, 'div', null, 'home-index-grid');
       grid.append(...INDEX_STRIP.map((spec, i) => card(doc, root, spec, models[i], !models[i])));
-      host.replaceChildren(head(chip, detail), grid);
+      const legend = basis ? [el(doc, 'div', '뉴욕 시간 · ETF 5분봉' + (models.some((m) => m.previousClose != null) ? ' · 점선은 전일 종가' : ''), 'home-index-key')] : [];
+      host.replaceChildren(head(chip, detail), ...legend, grid);
       host.dataset.session = basis ? `${basis.session.month}/${basis.session.day}` : '';
       host.dataset.models = basis ? 'live' : 'fallback';
       clearTimeout(host._aioIndexTimer);

@@ -24,6 +24,7 @@ import { screenReadingsText } from '../context/daily-readings.js';
 import { marketFlowFor } from '../context/market-flow.js';
 import { buildCloseSeries, closeBasis } from '../../domain/briefing/market-read.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { themeInterpretation } from '../../data/selectors/theme-interpretation.js';
 import { BRANCH_ANALOGS, THEME_STATES, THEME_OUTCOME_BENCHMARK, frequencyText, themeOutcomeCurrent } from '../../domain/scenarios/analogs.js';
 import { readNumber } from '../../domain/shared/number.js';
 import { stampDay as day } from '../../domain/shared/session-date.js';
@@ -155,7 +156,7 @@ const trendOf = (theme) => (theme.ret6m != null ? ['6개월', theme.ret6m] : ['3
 function flowView(root, now) {
   const store = interpretationStore(root);
   const rows = screenerRowsForRoot(root, store);
-  const playbook = marketInterpretation(root, { store, nowMs: now })?.playbook || null;
+  const playbook = themeInterpretation(root, { store, nowMs: now })?.playbook || null;
   return { rows, store: store || { getState: () => ({ screener: { rows } }) }, items: selectThemesItems(store?.getState?.() || {}), playbook: playbook?.available ? playbook : null };
 }
 
@@ -409,7 +410,7 @@ const scenarioRecord = {
       lines = [frequencyText(outcomes.branches[key], BRANCH_ANALOGS[key].label, { source: outcomes.sourceLabel || '장기 일봉 기록' }),
         item ? `판단 틀: ${decisionFrameContext(branchDecisionFrame(item, { cash: model.cash }))}` : ''].filter(Boolean);
     } else if (outcomes.themes?.[key]) {
-      const row = marketInterpretation(root)?.playbook?.themes?.find((theme) => theme.market === 'US' && theme.id === key);
+      const row = themeInterpretation(root)?.playbook?.themes?.find((theme) => theme.market === 'US' && theme.id === key);
       const frame = row ? themeDecisionFrame(row, { cash: marketInterpretation(root)?.crossroads?.cash || null }) : null;
       lines = [...themeLines(outcomes.themes[key], key), frame ? `지금 단계의 판단 틀: ${decisionFrameContext(frame)}` : ''].filter(Boolean);
     }

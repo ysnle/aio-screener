@@ -105,8 +105,8 @@ const firstSentence = (text) => String(text || '').split(/(?<=다\.)\s+/)[0] || 
 const show = (host, nodes) => { if (!host) return; host.replaceChildren(...nodes); host.hidden = !nodes.length; };
 
 // ---- 1 어젯밤 ------------------------------------------------------------------------------------------------------
-// The head lands in one swap: the release and event lines load their owners first, so the produced record painted at boot
-// (#home-hero-first) is replaced once by the whole head instead of growing three times under the reader.
+// The head lands in one swap: the release and event lines load their owners first, so the
+// loading slot (#home-hero-first) gives way to the whole head instead of growing three times under the reader.
 let headSeq = 0;
 function paintHeadline(doc, root, opening, path, narrative, { nextFact = null, day = null, history = [], nowMs = Date.now(), since = null } = {}) {
   const host = doc.getElementById('home-hero-desc');
@@ -537,7 +537,7 @@ export function renderHomeFace({ documentRef: doc, root, interpretation, regime,
     return;
   }
   // The blocks order around the day ledger (왜 움직였나 and 자금 쏠림 read it, 반등 단계 sits under them): the face waits
-  // until the ledger has landed or failed, so the boot record stays in place instead of the blocks arriving in two waves.
+  // until the ledger has landed or failed, so the loading slot stays in place instead of the blocks arriving in two waves.
   if (root && sharedArtifactState(root, MARKET_DAY.key) === 'loading') {
     root.__aioHomeDayWait ||= refreshSharedArtifact(root, MARKET_DAY).catch(() => null).then(() => { root.__aioHomeDayWait = null; repaint(); });
     return;

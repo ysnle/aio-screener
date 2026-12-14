@@ -113,6 +113,10 @@ export function installLoadFailureNotice(root, doc, { timeoutMs = CORE_FILE_TIME
   };
   const sync = () => {
     const failed = failedFiles();
+    // The verdict chip can arrive before history. Its early paint must not leave a
+    // permanent loader above the retry notice, including on an empty response.
+    const slot = doc.getElementById('home-hero-first');
+    if (slot) slot.hidden = failed.some(file => file.key === 'history');
     if (!failed.length) { notice?.remove(); notice = null; return; }
     const host = doc.getElementById('main-content');
     if (!host) return;

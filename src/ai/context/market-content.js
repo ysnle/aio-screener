@@ -13,6 +13,7 @@ import { renderScenarioOutlookContext } from '../../domain/market/regime/scenari
 import { renderMarketGuideContext } from '../../domain/guide/market-guide.js';
 import { latestCompletedUsSession } from '../../domain/market/session/market-calendar.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { themeInterpretation } from '../../data/selectors/theme-interpretation.js';
 import { renderMacroCrossroadsContext } from '../../domain/scenarios/macro-crossroads.js';
 import { buildCrossAssetRelations, relationContextLines, earningsTiltOf } from '../../domain/macro/cross-asset-breaks.js';
 import { buildMacroChapters, macroVerdictLines } from '../../domain/macro/macro-chapters.js';
@@ -95,7 +96,7 @@ export function buildQuestionDomainContext({ ctxId, query = '', root = {}, readD
   if ((ctxId === 'themes' || ctxId === 'theme-detail' || /섹터|테마|업종|로테이션|순환|주도|병목|조정|반등|분할|비중|들어가|살까|담을|앞으로|향후|대응/.test(text)) && root._aioHistory?.length) {
     try {
       // The same theme stages the 테마 screen draws (shared interpretation, same rows).
-      const { playbook } = marketInterpretation(root);
+      const { playbook } = themeInterpretation(root);
       const focused = blocks ? blocks.focusedThemeContext({ root, ctxId, query: text, playbook, rows: screenerRows || root.SCREENER_DB || [] }) : '';
       if (focused) parts.push(focused);
       const cash = marketInterpretation(root).crossroads?.cash || null;

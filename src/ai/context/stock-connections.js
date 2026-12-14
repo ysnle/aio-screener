@@ -7,7 +7,8 @@
 // (company-story.js storyFreshness). The model explains these links; it does not invent them. `buildStockConnections`
 // is pure; `stockConnectionsFor` reads the page's records for it. Loaded with the chat, never at boot.
 import { screenRowFor } from './stock-trend-line.js';
-import { interpretationStore, latestMarketInterpretation, marketInterpretation, screenerRowsForRoot } from '../../data/selectors/interpretation.js';
+import { interpretationStore, latestMarketInterpretation, screenerRowsForRoot } from '../../data/selectors/interpretation.js';
+import { themeInterpretation } from '../../data/selectors/theme-interpretation.js';
 import { companyMoveHeadline, headlineText } from '../../state/selectors/company-move.js';
 import { themeCatalogFor, stockThemes } from '../../domain/entity/primary-theme.js';
 import { stockSessionTie } from '../../domain/entity/stock-session-tie.js';
@@ -69,7 +70,7 @@ export function buildStockConnections({ symbol, name = '', row = null, tie = nul
   return { lines, text: [title, ...lines.map((line) => `- ${line}`)].join('\n'), session };
 }
 
-// A theme row of the playbook (marketInterpretation().playbook.themes) with its recorded stage run.
+// A theme row of the playbook (themeInterpretation().playbook.themes) with its recorded stage run.
 function themeStage(root, playbook, theme, market) {
   const row = (playbook?.themes || []).find((item) => item.market === market && item.id === theme.id) || null;
   if (!row) return { label: theme.label, market, stage: null, sessions: null, from: null, atLeast: false, basis: null };
@@ -112,7 +113,7 @@ export async function stockConnectionsFor(root, symbol, { now = Date.now(), load
   const earlier = brief ? sameQuarterFilingOf(estimate, brief.eventDate.slice(0, 10)) : null;
   const reportDay = reportDayFor(briefs, estimate, sym, { nowMs: now });
   const calendar = root?.[EARNINGS_CALENDAR.key] || null;
-  const playbook = marketInterpretation(root, { store, nowMs: now })?.playbook || null;
+  const playbook = themeInterpretation(root, { store, nowMs: now })?.playbook || null;
   const story = companyStoryFor(root, sym);
   const today = storyToday(now); // the 종목 screen's day rule (company-story.js)
   return buildStockConnections({

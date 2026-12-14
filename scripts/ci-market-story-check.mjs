@@ -247,7 +247,7 @@ await runSections('market-story', [
   report('diagnosis-words');
 }, 'code'],
 ['verdict-record-shapes', async () => {
-  // The static shell's paint script (index.html), run on a stub DOM: the old record paints heroLine, the new its lines.
+  // The static shell's paint script (index.html), run on a stub DOM: the shell owns the verdict chip only.
   const html = readFileSync(resolve(root, 'index.html'), 'utf8');
   // Loaded to run, not to read: the script's body between its own opening and the next closing tag.
   const opening = '<script>(window._aioTodayVerdict||Promise.resolve(null))';
@@ -269,24 +269,22 @@ await runSections('market-story', [
   const lines = [{ id: 'lede', label: '', text: '반도체는 고점에서 43% 내린 약세장입니다.' }, { id: 'diagnosis', label: '쏠림 되돌림', text: '나스닥 100이 더 내렸습니다.' }];
   check('v60.50 the shell script is found in index.html', () => assert.ok(source, 'v60.50 verdict-record-shapes'));
   const before = await paint(old);
-  check('v60.50 an old-shape today-verdict.json (no story) still paints its verdict, heroLine and counts', () => {
+  check('v60.50 an old-shape today-verdict.json (no story) still paints its verdict and counts', () => {
     assert.equal(before['home-hero-total'].textContent, '부담 우세', 'v60.50 verdict-record-shapes');
-    assert.equal(before['home-hero-first'].textContent, old.heroLine, 'v60.50 verdict-record-shapes');
+    assert.equal(before['home-hero-first'].textContent, '', 'v60.50 verdict-record-shapes');
     assert.equal(before['home-hero-counts'].textContent, '판정 요인 6개 중 부담 3개', 'v60.86 verdict-record-shapes: 오늘 names the factors as 시장 상태 does');
   });
   const after = await paint({ ...old, story: { asOf, diagnosis: '쏠림 되돌림', lines } });
-  check('v60.50 a record with story paints the lede and the diagnosis line (its word first) on 오늘, the verdict stays a tag', () => {
-    assert.equal(after['home-hero-first'].children.length, 2, 'v60.50 verdict-record-shapes');
-    assert.equal(after['home-hero-first'].children[0].dataset.part, 'lede', 'v60.50 verdict-record-shapes');
-    assert.equal(after['home-hero-first'].children[0].textContent, lines[0].text, 'v60.50 verdict-record-shapes');
-    assert.equal(after['home-hero-first'].children[1].textContent, '쏠림 되돌림 — 나스닥 100이 더 내렸습니다.', 'v60.50 verdict-record-shapes');
+  check('the early verdict never writes a competing home narrative', () => {
+    assert.equal(after['home-hero-first'].textContent, '');
+    assert.equal(after['home-hero-first'].children.length, 0);
     assert.equal(after['home-hero-total'].textContent, '부담 우세', 'v60.50 verdict-record-shapes');
   });
   check('v60.50 the shell paints only its own first-paint element; the native read owns #home-hero-desc and #regime-opening', () => {
     for (const id of ['home-hero-desc', 'regime-opening']) assert.equal(after[id].textContent, '', `v60.50 ${id}`);
   });
   const mismatched = await paint({ ...old, story: { asOf: '2026-01-02', lines } });
-  check('v60.50 story lines of another close are not painted beside this record', () => assert.equal(mismatched['home-hero-first'].textContent, old.heroLine, 'v60.50 verdict-record-shapes'));
+  check('v60.50 story lines of another close are not painted beside this record', () => assert.equal(mismatched['home-hero-first'].textContent, '', 'v60.50 verdict-record-shapes'));
   check('v60.50 the producer adds story only with an opening on the record\'s own close', () => {
     const regime = { available: true, overall: '부담 우세', asOf: '2026-11-20', heroLine: 'x', counts: { favorable: 0, neutral: 3, burden: 3, unknown: 0 } };
     assert.equal('story' in todayVerdictFrom(regime, 'now', 'm'), false, 'v60.50 verdict-record-shapes');

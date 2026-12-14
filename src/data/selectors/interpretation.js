@@ -1,9 +1,9 @@
-// The browser adapter of the interpretation pipeline (src/domain/market/interpretation/market-interpretation.js).
+// The browser adapter of the interpretation pipeline (src/domain/market/interpretation/market-session.js).
 // It gathers every input from the loaded runtime artifacts once and keeps the result until one of them changes, so
 // 오늘, 시장 상태, 거시, 테마, 브리핑, the AI chat and each screen's lessons read the same regime, branches and guide.
 import { collectMarketInputs } from './market-inputs.js';
 import { readNumber } from '../../domain/shared/number.js';
-import { buildMarketInterpretation, computedStages } from '../../domain/market/interpretation/market-interpretation.js';
+import { buildMarketSession, computedStages } from '../../domain/market/interpretation/market-session.js';
 import { CONSENSUS_KEY } from '../consensus-estimates.js';
 import { indexEarningsInput, interpretationInput } from '../../domain/market/interpretation/inputs.js';
 import { MACRO_HISTORY, SCENARIO_OUTCOMES, SCENARIO_STATE } from '../artifact-registry.js';
@@ -106,7 +106,7 @@ export function latestMarketInterpretation(root) {
 /** The shared interpretation for this page state; one build per input change. */
 export function marketInterpretation(root, { store = null, nowMs = Date.now() } = {}) {
   const input = collectInterpretationInputs(root, { store, nowMs });
-  if (!root || typeof root !== 'object') return buildMarketInterpretation(input);
+  if (!root || typeof root !== 'object') return buildMarketSession(input);
   const key = signature(root, input);
   const hit = cache.get(root);
   if (hit && same(hit.key, key)) return hit.value;
@@ -116,7 +116,7 @@ export function marketInterpretation(root, { store = null, nowMs = Date.now() } 
   // The market read is a lazy stage: it is handed on only when the last build computed it (reading it here would compute
   // it for a home render that never reads it; uncomputed, the new build computes it from the same market inputs on demand).
   const reuse = marketSame ? { regime: hit.value.regime, ...(computedStages(hit.value).includes('marketRead') ? { marketRead: hit.value.marketRead } : {}) } : null;
-  const value = buildMarketInterpretation(reuse ? { ...input, reuse } : input);
+  const value = buildMarketSession(reuse ? { ...input, reuse } : input);
   cache.set(root, { key, value });
   return value;
 }

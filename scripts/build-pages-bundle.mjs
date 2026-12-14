@@ -23,8 +23,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { transformClassic } from './lib/classic-bundle.mjs';
 
-import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, EARLY_ENTRY, ESM_ENTRIES, STYLE_ENTRY, HASHED_STYLE_RE, GLOBAL_TARGET, esmBundleOptions, styleBundleOptions, bootOutputs, staticOutputs } from './lib/pages-bundle-config.mjs';
+import { GLOBAL_SCRIPTS, CLASSIC_BOOT_SCRIPTS, ESM_ENTRY, EARLY_ENTRY, ESM_ENTRIES, STYLE_ENTRY, HASHED_STYLE_RE, esmBundleOptions, styleBundleOptions, bootOutputs, staticOutputs } from './lib/pages-bundle-config.mjs';
 
 const TOP_LEVEL_FN_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
 
@@ -63,15 +64,7 @@ const before = {
 for (const file of GLOBAL_SCRIPTS) {
   const full = path.join(dist, file);
   const source = fs.readFileSync(full, 'utf8');
-  const result = await esbuild.transform(source, {
-    loader: 'js',
-    minify: true,
-    charset: 'utf8',
-    legalComments: 'none',
-    target: GLOBAL_TARGET,
-    sourcefile: file,
-    logLevel: 'error'
-  });
+  const result = await transformClassic(source, file);
   const outputFunctions = new Set([...result.code.matchAll(/(?:^|[^\w$.])function ([A-Za-z_$][\w$]*)\(/g)].map((match) => match[1]));
   const missing = [...new Set([...source.matchAll(TOP_LEVEL_FN_RE)].map((match) => match[1]))]
     .filter((name) => !outputFunctions.has(name));

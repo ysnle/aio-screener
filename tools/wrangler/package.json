@@ -2,5 +2,6 @@
   "name": "aio-wrangler-pin",
   "private": true,
   "description": "Locked deploy tool for the Cloudflare workflows.",
-  "dependencies": { "wrangler": "4.153.0" }
+  "dependencies": { "wrangler": "4.153.0" },
+  "overrides": { "ws": "8.23.0" }
 }

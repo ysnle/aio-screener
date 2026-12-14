@@ -132,17 +132,30 @@ try {
       // 오늘: the SPY card's candles at their time slots.
       await page.evaluate(() => window.showPage('home'));
       await page.waitForFunction(() => document.getElementById('home-index-strip')?.dataset.models === 'live', null, { timeout: 30000 });
+      const sessionLabel = await page.locator('#home-index-strip').innerText();
+      check(!sessionLabel.includes('16:05'), label + ' closing print cannot extend past the market close', sessionLabel);
       const strip = await page.evaluate(() => [...document.querySelectorAll('#home-index-strip .home-index-card')].map((card) => {
         const svg = card.querySelector('svg.home-index-chart');
         const width = Number(svg?.viewBox?.baseVal?.width) || 0;
-        const xs = [...(svg?.querySelectorAll('rect') || [])].map((rect) => Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2);
+        // Read each painted body from its move and horizontal segment, in session order.
+        const paths = [...svg.querySelectorAll('path.home-index-body')];
+        const xs = paths.flatMap(path => [...path.getAttribute('d').matchAll(/M([\d.e+-]+) [\d.e+-]+h([\d.e+-]+)v/g)]
+          .map(match => Number(match[1]) + Number(match[2]) / 2)).sort((a, b) => a - b);
+        const painted = paths.length > 0 && svg.childElementCount <= 5 && paths.every(path => path.getBBox().height > 0 && path.getBBox().width > 0);
         const box = card.getBoundingClientRect(), drawn = svg?.getBoundingClientRect();
-        return { sym: card.dataset.sym, width, bars: xs.length, firstX: xs[0], lastX: xs.at(-1), secondLastX: xs.at(-2),
+        const prices = card.querySelector('.home-index-axis')?.getBoundingClientRect();
+        const times = [...card.querySelectorAll('.home-index-times > span')].map(t => t.getBoundingClientRect());
+        const aligned = painted && drawn?.height >= 50 && prices?.width > 0 && prices.left >= drawn.right - 1
+          && times.length >= 2 && times.every(t => t.width > 0 && t.top >= drawn.bottom - 1 && t.right <= box.right + 1)
+          && Math.abs(times[0].left - drawn.left) <= 1 && Math.abs(times[1].right - drawn.right) <= 1
+          && times[0].right <= times[1].left;
+        return { sym: card.dataset.sym, aligned, width, bars: xs.length, firstX: xs[0], lastX: xs.at(-1), secondLastX: xs.at(-2),
           spill: drawn ? Math.round(Math.max(drawn.bottom - box.bottom, box.top - drawn.top, drawn.right - box.right, box.left - drawn.left)) : null };
       }));
       // v60.93: on 12/7 the hero's 56 px plot drew its SVG 95 px tall (an auto grid row took the SVG's own ratio) and the
       // candles ran 39 px over the live figures under the cards.
       for (const card of strip) check(card.spill != null && card.spill <= 0, `${label}: ${card.sym} intraday chart is drawn outside its card by ${card.spill}px`, card);
+      for (const card of strip) check(card.aligned, label + " price axis beside plot and distinct NY times aligned to its ends", card);
       const spy = strip.find((card) => card.sym === 'SPY');
       check(spy && spy.bars === 15, `${label}: SPY card should draw the 15 priced bars of the fixture`, spy);
       // 79 slots; the 16:00 bar is slot 78 (centre 98.7% of the width), the 10:35 bar slot 13 (17.1%).

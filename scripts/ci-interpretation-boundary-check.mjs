@@ -20,6 +20,7 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 const failures = [];
 
 const PIPELINE = 'src/domain/market/interpretation/market-interpretation.js';
+const SESSION = 'src/domain/market/interpretation/market-session.js';
 const STAGES = {
   buildMarketRegime: 'src/domain/briefing/market-read.js',
   buildMarketRead: 'src/domain/briefing/market-read.js',
@@ -47,7 +48,7 @@ const EXCEPTIONS = {
 for (const file of files) {
   const source = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   for (const [name, home] of Object.entries(STAGES)) {
-    if (file === PIPELINE || file === home) continue;
+    if (file === (name === 'buildThemePlaybook' ? PIPELINE : SESSION) || file === home) continue;
     if (new RegExp(`(?<![\\w.])${name}\\s*\\(`).test(source) && !(EXCEPTIONS[file] || []).includes(name)) {
       failures.push(`${file} calls ${name}() directly — read it from the shared interpretation (src/data/selectors/interpretation.js or scripts/lib/market-interpretation-inputs.mjs)`);
     }
@@ -55,6 +56,7 @@ for (const file of files) {
   if (/\bbuildMarketInterpretation\s*\(/.test(source) && ![PIPELINE, 'src/data/selectors/interpretation.js', 'scripts/lib/market-interpretation-inputs.mjs'].includes(file)) {
     failures.push(`${file} builds the interpretation itself — use one of the two adapters so the result is shared`);
   }
+  if (/\bbuildMarketSession\s*\(/.test(source) && ![SESSION, PIPELINE, 'src/data/selectors/interpretation.js'].includes(file)) failures.push(file + ' bypasses the session selector');
   const layer = file.match(/^src\/(domain|data|ai)\//)?.[1];
   if (layer) {
     for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
@@ -69,7 +71,7 @@ for (const file of files) {
 // The adapters exist and the stage order is the documented one.
 assert.deepEqual(INTERPRETATION_STAGES, ['regime', 'marketRead', 'macroRead', 'curve', 'indexEarnings', 'crossroads', 'scenarios', 'groups', 'outlook', 'playbook', 'guide'], `${label}: stage order`);
 for (const adapter of ['src/data/selectors/interpretation.js', 'scripts/lib/market-interpretation-inputs.mjs']) {
-  assert.match(read(adapter), /buildMarketInterpretation\(/, `v58.34 ${label}: ${adapter} enters the pipeline`);
+  assert.match(read(adapter), adapter.startsWith('src/') ? /buildMarketSession\(/ : /buildMarketInterpretation\(/, `v58.34 ${label}: ${adapter} enters the pipeline`);
 }
 // Behaviour on the published artifacts: one build gives every stage; the browser adapter reuses it until an input object
 // changes; a stage that throws is reported, not half-built.
@@ -92,6 +94,14 @@ const nowMs = Date.UTC(2026, 10, 6, 15, 0, 0);
 const first = marketInterpretation(root, { nowMs });
 assert.ok(marketInterpretation(root, { nowMs: nowMs + 30 * 1000 }) === first, `${label}: the browser adapter reuses the build while inputs are unchanged`);
 assert.ok(marketInterpretation(root, { nowMs: nowMs + 60 * 1000 }) !== first, `${label}: v59.85 the next minute bucket rebuilds`);
+const { themeInterpretation } = await import('../src/data/selectors/theme-interpretation.js');
+const { computedStages } = await import('../src/domain/market/interpretation/market-session.js');
+const current = marketInterpretation(root, { nowMs: nowMs + 60 * 1000 });
+assert.equal(computedStages(current).includes('playbook'), false);
+const themes = themeInterpretation(root, { nowMs: nowMs + 60 * 1000 });
+assert.equal(themes, current, 'theme and market routes share the session');
+assert.equal(themes.playbook, themeInterpretation(root, { nowMs: nowMs + 60 * 1000 }).playbook);
+assert.ok(themes.playbook && !themes.errors.playbook && computedStages(current).includes('playbook'));
 const second = marketInterpretation(root, { nowMs: nowMs + 60 * 1000 });
 root._aioHistory = [...history];
 assert.ok(marketInterpretation(root, { nowMs: nowMs + 60 * 1000 }) !== second, `${label}: a replaced artifact rebuilds`);
@@ -101,4 +111,4 @@ if (failures.length) {
   console.error(failures.map((line) => `${label}: ${line}`).join('\n'));
   process.exit(1);
 }
-console.log(`interpretation boundary OK: ${Object.keys(STAGES).length} stages built only in ${PIPELINE}; ${files.length} files scanned`);
+console.log(`interpretation boundary OK: ${Object.keys(STAGES).length} stages owned by ${SESSION} and ${PIPELINE}; ${files.length} files scanned`);

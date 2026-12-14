@@ -5,11 +5,11 @@
 // cost, evidence lines, structural hypothesis and what would break it. Stock selection stays on 테마 상세 and 스크리너.
 // v58.75 (persona review): the view (renderThemePlaybook, renderThemeDetailPlaybook, the stage table and the teach
 // helpers) lives in theme-playbook-view.js, loaded only by the lazy 테마 route; this module keeps the shared read.
-import { marketInterpretation } from '../../data/selectors/interpretation.js';
+import { themeInterpretation } from '../../data/selectors/theme-interpretation.js';
 
 // The theme stages are a stage of the shared interpretation (same rows, same theme strength and the
 // same branches as the outlook and 거시). `store` lets a caller pass its own row view (the AI chat).
 export function themePlaybookForRoot(root, store = null, { nowMs = Date.now() } = {}) {
-  const { crossroads, playbook } = marketInterpretation(root, { store, nowMs });
+  const { crossroads, playbook } = themeInterpretation(root, { store, nowMs });
   return { crossroads, playbook: playbook || { available: false, themes: [], highlights: {}, rotation: null } };
 }

@@ -8,7 +8,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { esmBundleOptions, bootOutputs, CLASSIC_BOOT_SCRIPTS, GLOBAL_SCRIPTS, GLOBAL_TARGET, PAGES_ROOT_FILES, PAGES_DATA_EXCLUDES } from './lib/pages-bundle-config.mjs';
+import { transformClassic } from './lib/classic-bundle.mjs';
+import { esmBundleOptions, bootOutputs, CLASSIC_BOOT_SCRIPTS, GLOBAL_SCRIPTS, PAGES_ROOT_FILES, PAGES_DATA_EXCLUDES } from './lib/pages-bundle-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const budget = JSON.parse(fs.readFileSync(path.join(root, 'architecture/boot-budget.json'), 'utf8'));
@@ -43,7 +44,7 @@ try {
   // v59.70 (2nd batch A, P0): the classic boot scripts, minified one by one as the deploy ships them, had no byte budget.
   const classic = { rawBytes: 0, gzipBytes: 0, files: {} };
   for (const file of CLASSIC_BOOT_SCRIPTS) {
-    const { code } = await esbuild.transform(fs.readFileSync(path.join(root, file), 'utf8'), { loader: 'js', minify: true, charset: 'utf8', legalComments: 'none', target: GLOBAL_TARGET, logLevel: 'error' });
+    const { code } = await transformClassic(fs.readFileSync(path.join(root, file), 'utf8'), file);
     const bytes = Buffer.from(code);
     const size = { rawBytes: bytes.length, gzipBytes: zlib.gzipSync(bytes, { level: 9 }).length };
     classic.files[file] = size;

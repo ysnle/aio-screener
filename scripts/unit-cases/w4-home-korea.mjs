@@ -51,6 +51,16 @@ export default async function run({ load, fail }) {
   ok(label.startsWith('필라델피아 반도체 지수(SOX), 12/10 종가 8,794.94, 전일 종가 대비 -4.7%') && !/SOXX, 12\/10 종가 128\.74/.test(label), 'v61.02 the semis card label names the SOX close it prints, not SOXX 128.74', label);
   ok(shown === '8,794.94', 'v61.02 the card value is the index close it names', shown);
 
+  const flat = strip.indexCard(doc, {}, spec, { ...model, min: 100, max: 100, last: 109, previousClose: null,
+    bars: [{ slot: 0, o: 100, c: 100, h: 100, l: 100 }] });
+  ok(flat.querySelector('.home-index-axis').textContent === '100.00', 'a flat plot labels its candles even when a later settled close differs');
+  const scale = node.querySelector('.home-index-axis').textContent;
+  ok(scale.includes('135.55') && scale.includes('128.00') && !scale.includes('8,794'), 'the 5-minute scale is the plotted ETF range', scale);
+  for (const [closeMinute, end] of [[960, '16:00'], [780, '13:00']]) {
+    const times = strip.indexCard(doc, {}, spec, { ...model, closeMinute }).querySelector('.home-index-times').textContent;
+    ok(times.includes('09:30') && times.includes(end) && times.includes('SOXX'), 'session scale names the ETF and actual NY hours', times);
+  }
+
   // A-07: one "다음 확인" selector — the earliest ranked item still ahead (12/11: the head's 12/16 소매판매 under a block
   // that said 12/14 오라클).
   const schedule = await load('src/domain/briefing/schedule.js');

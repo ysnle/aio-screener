@@ -82,18 +82,19 @@ async function runCoreFileFailure(browser) {
   const failed = await page.evaluate(() => ({
     line: document.querySelector('#aio-load-failure .aio-state__text')?.textContent || '',
     hero: document.getElementById('home-hero-headline')?.textContent?.trim() || '',
+    waiting: !!document.getElementById('home-hero-first')?.getClientRects().length,
     regime: document.getElementById('regime-basis')?.textContent?.trim() || '',
   }));
   refuse = false;
   // From the keyboard: the retry removes the line and the focused button with it; focus goes on to the screen heading.
   await page.focus('#aio-load-failure .aio-state__retry');
   await page.keyboard.press('Enter');
-  const cleared = await page.waitForFunction(() => !document.getElementById('aio-load-failure'), { timeout: 20000 }).then(() => true).catch(() => false);
+  const cleared = await page.waitForFunction(() => !document.getElementById('aio-load-failure') && !document.getElementById('home-hero-first')?.hidden, { timeout: 20000 }).then(() => true).catch(() => false);
   const focusAfterRetry = await page.waitForFunction(() => document.activeElement?.matches?.('.page.active .page-title'), null, { timeout: 3000 }).then(() => 'heading')
     .catch(() => page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id || ''}`));
   await page.close();
   // Focus that was on 다시 시도 lands on the refreshed screen's heading, not BODY.
-  const ok = notice && /받지 못했습니다/.test(failed.line) && failed.hero !== '종가 기록을 불러오는 중입니다.' && failed.regime === '종가 기록을 받지 못했습니다.' && cleared && screenerReadPrompt && focusAfterRetry === 'heading';
+  const ok = notice && !failed.waiting && /받지 못했습니다/.test(failed.line) && failed.hero !== '종가 기록을 불러오는 중입니다.' && failed.regime === '종가 기록을 받지 못했습니다.' && cleared && screenerReadPrompt && focusAfterRetry === 'heading';
   return { run: 'core-file-failure', ok, notice, failed, cleared, focusAfterRetry, screenerRequestedAt, screenerReadPrompt };
 }
 
@@ -112,10 +113,11 @@ async function runCoreFileEmpty(browser) {
   const empty = await page.evaluate(() => ({
     line: document.querySelector('#aio-load-failure .aio-state__text')?.textContent || '',
     retry: !!document.querySelector('#aio-load-failure .aio-state__retry'),
+    waiting: !!document.getElementById('home-hero-first')?.getClientRects().length,
     regime: document.getElementById('regime-basis')?.textContent?.trim() || '',
   }));
   await page.close();
-  const ok = shown && /비어 있습니다/.test(empty.line) && !empty.retry && empty.regime === '종가 기록이 없습니다.';
+  const ok = shown && !empty.waiting && /비어 있습니다/.test(empty.line) && !empty.retry && empty.regime === '종가 기록이 없습니다.';
   return { run: 'core-file-empty', ok, shown, empty };
 }
 

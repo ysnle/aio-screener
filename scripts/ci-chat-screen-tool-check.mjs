@@ -18,7 +18,8 @@ import * as registry from '../src/ai/tools/registry.js';
 import * as screenerQuery from '../src/ai/context/screener-query.js';
 import { createThemesProvider } from '../src/data/providers/themes.js';
 import { normalizeThemes } from '../src/data/normalize/themes.js';
-import { marketInterpretation, registerInterpretationStore } from '../src/data/selectors/interpretation.js';
+import { registerInterpretationStore } from '../src/data/selectors/interpretation.js';
+import { themeInterpretation } from '../src/data/selectors/theme-interpretation.js';
 import { SCENARIO_OUTCOMES, SCENARIO_STATE } from '../src/data/artifact-registry.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { readRowNumber } from '../src/data/contracts/screener.js';
@@ -238,7 +239,7 @@ const flowRoot = {
 };
 registerInterpretationStore(flowRoot, { getState: () => ({ screener: { rows }, themes: { items: flowItems } }) });
 const flow = await import('../src/data/selectors/theme-flow.js').catch(() => null);
-const playbook = marketInterpretation(flowRoot, { nowMs: asOfMs }).playbook;
+const playbook = themeInterpretation(flowRoot, { nowMs: asOfMs }).playbook;
 const runFlow = (args) => registry.runTool('money_flow', JSON.stringify({ market: 'ALL', level: 'overview', theme: null, ...args }), { root: flowRoot, now: asOfMs });
 const flowTool = registry.CHAT_TOOLS.find((tool) => tool.name === 'money_flow');
 const flowCap = Math.min(registry.TOOL_TEXT_HARD_CAP, flowTool?.maxChars || registry.TOOL_TEXT_DEFAULT_CAP);

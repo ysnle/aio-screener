@@ -19,14 +19,7 @@ export default async function run({ root, load, fail }) {
   ok(/import \{ spreadFace \} from '\.\.\/market\/credit\/credit-units\.js'/.test(faceSrc) && !/\/ 100\)\.toFixed\(2\)/.test(faceSrc),
     'v61.02 face-terms.js has no bp → %p arithmetic of its own (credit-units.js spreadFace owns it)');
 
-  // 1b. index.html's first-paint verdict script cannot import face-terms.js; its inline rule gives faceUnits' figures.
-  const inline = source('index.html').match(/var U=(function\(s\)\{return String\(s\)\.replace\(.*?\}\)\});/);
-  ok(!!inline, 'v61.02 the first-paint story lines pass through an inline bp → %p rule');
-  if (inline) {
-    const U = new Function(`return ${inline[1]}`)();
-    for (const text of ['하이일드 국채 대비 추가 금리 20거래일 +35bp', '10년물 -12bp, 2년물 +1,250bp', '348bp → 365bp (+17bp)', '0bp', '5.5%'])
-      ok(U(text) === terms.faceUnits(text), `v61.02 the first-paint rule matches faceUnits on "${text}"`, `${U(text)} vs ${terms.faceUnits(text)}`);
-  }
+  // The shell now paints only the verdict chip. ci-market-story-check runs both record shapes.
 
   // 2. Axis ticks: one pure rule in domain/shared/axis-ticks.js, read by the trend chart and the RRG scatter.
   const ticks = await load('src/domain/shared/axis-ticks.js');

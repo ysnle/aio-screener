@@ -27,10 +27,11 @@
 #page-home .home-hero-counts:empty { display: none; }
 #page-home .home-hero-lede:empty { display: none; }
 #page-home #home-hero-desc:not(:empty) + #home-hero-first { display: none; } /* the shell's first paint steps aside for the read */
-/* v61.02: until the head lands in one swap (home-face.js paintHeadline), the boot record's slot holds the head's usual height
+/* v61.02: until the head lands in one swap (home-face.js paintHeadline), the loading slot holds the head's usual height
    (kicker, session line, latest move, event line, 다음 확인), so the index cards under it do not jump at ~2 s. */
 #page-home #home-hero-desc[data-pending]:empty + #home-hero-first { display: flex; min-height: calc(187px * var(--held, 1)); }
 @media (max-width: 743px) { #page-home #home-hero-desc[data-pending]:empty + #home-hero-first { min-height: calc(271px * var(--held, 1)); } }
+#page-home #home-hero-desc[data-pending]:empty + #home-hero-first[hidden] { display: none; }
 #page-home #home-date-label:empty { min-height: calc(18px * var(--held, 1)); } /* the date line the first-paint script writes */
 #page-home .home-hero-basis { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 #page-home .home-hero-basis:empty { display: none; } /* v58.79: speaks only when the verdict is held */
@@ -279,15 +280,15 @@
 #page-home .home-index-strip { margin: 0 0 16px; }
 /* First-users run-5 (phone, CLS): the strip is filled when the modules run (~35 s on slow 3G) and pushed the verdict the
    static shell had already drawn off screen; its drawn height is held while it is empty (the renderer always fills it). */
-#page-home .home-index-strip:empty { min-height: calc(134px * var(--held, 1)); } /* v61.02: re-measured for the two-up cards (was 181/341/372) */
-@media (max-width: 1100px) { #page-home .home-index-strip:empty { min-height: calc(246px * var(--held, 1)); } }
-@media (max-width: 520px) { #page-home .home-index-strip:empty { min-height: calc(244px * var(--held, 1)); } }
+#page-home .home-index-strip:empty { min-height: calc(184px * var(--held, 1)); }
+@media (max-width: 1100px) { #page-home .home-index-strip:empty { min-height: calc(326px * var(--held, 1)); } }
+@media (max-width: 520px) { #page-home .home-index-strip:empty { min-height: calc(364px * var(--held, 1)); } }
 #page-home .home-index-strip > .aio-frame-head { padding: 0 0 8px; }
 #page-home .home-index-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 #page-home .home-index-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 12px 14px 10px; border: 0; border-radius: var(--radius-container); background: var(--color-background-card); color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
 @media (hover: hover) { #page-home .home-index-card:hover { background: var(--sx-ink-a03, var(--color-background-card)); } }
 #page-home .home-index-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-#page-home .home-index-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+#page-home .home-index-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-width: 0; flex-wrap: wrap; }
 #page-home .home-index-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
 #page-home .home-index-name strong { font-size: 14px; font-weight: 600; }
 #page-home .home-index-sym { font-size: 12px; color: var(--color-text-secondary); }
@@ -295,14 +296,13 @@
 #page-home .home-index-change.is-up, #page-home .home-index-last.is-up { color: var(--color-data-up); }
 #page-home .home-index-change.is-down, #page-home .home-index-last.is-down { color: var(--color-data-down); }
 /* v60.93: the row is pinned to the plot height. An auto row took the SVG own 300:120 ratio (95 px at 239 px wide), so the 56 px hero plot spilled 39 px over the live strip below it. */
-#page-home .home-index-plot { display: grid; grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: minmax(0, 1fr); gap: 6px; height: 96px; }
+#page-home .home-index-plot { display: grid; grid-template-columns: minmax(0, 1fr) var(--scale-width); grid-template-rows: minmax(0, 1fr); gap: 6px; height: 76px; }
 #page-home .home-index-plot.is-empty { display: block; border-radius: var(--radius-element); background: var(--sx-ink-a03, transparent); }
 #page-home .home-index-fallback { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 10px; font-size: 12px; color: var(--sx-ink-2, inherit); }
 #page-home .home-index-fallback strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 #page-home .home-index-plot.home-index-fallback { display: flex; height: auto; min-height: 64px; } /* v58.80: .is-empty (block) outranked the column layout, so price, caption and note ran together */
 #page-home .home-index-chart { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
 #page-home .home-index-canvas { position: relative; min-width: 0; min-height: 0; height: 100%; }
-#page-home .home-index-prev-tag { position: absolute; left: 0; transform: translateY(-50%); padding: 1px 3px; border-radius: 3px; background: var(--color-background-card); font-size: 12px; line-height: 1; color: var(--color-text-secondary); pointer-events: none; }
 #page-home .home-index-prev { stroke: var(--color-text-secondary); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
 #page-home .home-index-wick { stroke-width: 1; }
 #page-home .home-index-wick.is-up { stroke: var(--color-data-up); }
@@ -310,13 +310,21 @@
 #page-home .home-index-body.is-up { fill: var(--color-data-up); }
 #page-home .home-index-body.is-down { fill: var(--color-data-down); }
 #page-home .home-index-axis { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
-#page-home .home-index-last { font-weight: 600; }
+#page-home .home-index-last { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; }
 #page-home .home-index-card.is-waiting .home-index-fallback { color: var(--color-text-secondary); opacity: .7; }
-#page-home .home-index-times { position: relative; height: 16px; margin-right: 58px; font-size: 12px; line-height: 16px; color: var(--color-text-secondary); }
-#page-home .home-index-times > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-#page-home .home-index-times > span:last-child { transform: translateX(-100%); }
-@media (max-width: 1100px) { #page-home .home-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { #page-home .home-index-grid { gap: 8px; } #page-home .home-index-card { padding: 10px 10px 8px; } #page-home .home-index-plot { height: 64px; } #page-home .home-index-times { margin-right: 52px; } #page-home .home-index-times > span:nth-child(2), #page-home .home-index-times > span:nth-child(3) { display: none; } #page-home .home-index-head { flex-wrap: wrap; row-gap: 2px; } #page-home .home-index-sym.is-generic { display: none; } }
+#page-home .home-index-key { margin-bottom: 6px; font-size: 12px; color: var(--color-text-secondary); }
+#page-home .home-index-times { display: grid; grid-template-columns: 1fr auto var(--scale-width); gap: 6px; font-size: 12px; line-height: 16px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+#page-home .home-index-times > span:last-child { text-align: right; }
+#page-home .home-index-axis > span:only-child { margin-block: auto; }
+#page-home .home-index-canvas { border-block: 1px solid rgba(var(--ink-rgb), 0.16); }
+@container aio-main (max-width: 1080px) { #page-home .home-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container aio-main (max-width: 600px) {
+  #page-home .home-index-grid { gap: 8px; }
+  #page-home .home-index-head { flex-wrap: wrap; row-gap: 2px; align-content: start; }
+  #page-home .home-index-sym.is-generic { display: none; }
+  #page-home .home-index-last { flex-basis: 100%; }
+}
+@container aio-main (max-width: 335px) { #page-home .home-index-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* v58.80 (first-users F05): the AI panel takes 400px beside the page, so a 1440px window leaves the page about 800px while
    the viewport breakpoints above still drew two columns — the verdict and its flip list squeezed to one word per line and
@@ -347,10 +355,10 @@
 /* UX-05: what changed since the last visit, one quiet line at the end of the head. */
 #page-home .home-headline__since { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-home #home-score-hero .home-index-strip { margin: 4px 0 0; }
-#page-home #home-score-hero .home-index-week, #page-home #home-score-hero .home-index-axis, #page-home #home-score-hero .home-index-times { display: none; }
+#page-home #home-score-hero .home-index-week { display: none; }
 /* A-15: one plot height in every state (loading, close fallback, 5-minute bars), so the cards do not grow when bars land. */
-#page-home #home-score-hero .home-index-plot, #page-home #home-score-hero .home-index-plot.home-index-fallback { grid-template-columns: minmax(0, 1fr); height: 56px; min-height: 0; overflow: hidden; }
-#page-home #home-score-hero .home-index-card { gap: 4px; padding: 10px 12px 8px; background: var(--sx-ink-a03, var(--color-background-card)); }
+#page-home #home-score-hero .home-index-plot.is-empty { height: 96px; min-height: 0; }
+#page-home #home-score-hero .home-index-card { --scale-width: 54px; gap: 4px; padding: 10px 8px 8px; background: var(--sx-ink-a03, var(--color-background-card)); }
 #page-home #home-score-hero .home-index-fallback { padding: 4px 0; }
 #page-home #home-score-hero .home-index-fallback strong { font-size: 18px; }
 #page-home #home-score-hero .home-cross-assets { margin: 12px 0 0; }
@@ -450,7 +458,7 @@
   /* The verdict tag is the head's so-what: on a phone its row sits right under the head, the index cards after it (12/11:
      a head with the later KOSPI line pushed the tag below the first screen). */
   #page-home #home-score-hero .home-hero-main > :is(#home-index-strip, #home-operator-note, #home-hero-headline) { order: 1; }
-  #page-home #home-score-hero #home-cross-assets > :is(.home-cross-assets__basis, .home-hero-tag) { grid-column: 1 / -1; }
+  #page-home #home-score-hero #home-cross-assets > :is(.home-cross-assets__basis, .home-hero-tag, .home-rates-chip) { grid-column: 1 / -1; }
   #page-home #home-score-hero #home-cross-assets > span:not([hidden]) { flex-wrap: nowrap; align-items: baseline; gap: 0 6px; min-width: 0; min-height: 36px; padding: 6px 0; border-inline-end: 0; white-space: nowrap; overflow: hidden; }
   #page-home #home-score-hero #home-cross-assets > span:not([hidden]) > .sh-muted-text:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #page-home #home-score-hero #home-cross-assets > span:not([hidden]) .sh-ink-figure { font-size: 14px; }
