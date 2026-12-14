@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-14T21:54:47.965Z",
-  "attemptedAt": "2026-12-14T21:54:47.965Z",
-  "lastSuccessfulAt": "2026-12-14T21:54:47.965Z",
+  "generatedAt": "2026-12-14T22:23:12.753Z",
+  "attemptedAt": "2026-12-14T22:23:12.753Z",
+  "lastSuccessfulAt": "2026-12-14T22:23:12.753Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-30T21:54:43.463Z",
-  "until": "2026-12-14T21:54:43.463Z",
+  "since": "2026-11-30T22:23:07.270Z",
+  "until": "2026-12-14T22:23:07.270Z",
   "current24hWindow": {
     "start": "2026-12-12T23:00:00.000Z",
     "end": "2026-12-13T23:00:00.000Z",
@@ -85,21 +85,21 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1076,
+      "count": 1077,
       "freshCount": 39,
-      "eligibleTextCount": 1052,
+      "eligibleTextCount": 1053,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71728
+      "lastPostId": 71731
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 232,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 231,
       "selectedCount": 120,
       "error": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 838,
-      "freshCount": 37,
-      "eligibleTextCount": 836,
+      "count": 837,
+      "freshCount": 18,
+      "eligibleTextCount": 835,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2146,
-  "retainedItemCount": 431,
+  "retainedItemCount": 405,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -147,12 +147,12 @@
     "observedCount": 2146,
     "eligibleTextCount": 2119,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 806,
-    "photoPostCount": 723,
+    "mediaAttachedCount": 805,
+    "photoPostCount": 722,
     "documentPostCount": 0,
     "imageOnlyCount": 8,
     "highSignalCount": 496,
-    "broadSignalCount": 1000,
+    "broadSignalCount": 998,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
     "selectedRawCoveragePct": 17.3,
@@ -160,15 +160,15 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "earnings": 250,
+    "market-note": 781,
+    "earnings": 251,
     "kr-market": 93,
-    "market-note": 780,
     "ai-policy": 189,
     "equity": 111,
     "media-only": 27,
-    "macro": 373,
-    "power": 272,
-    "geo": 218,
+    "macro": 372,
+    "power": 271,
+    "geo": 217,
     "semi": 639,
     "healthcare": 89,
     "credit": 88,
@@ -227,7 +227,7 @@
     "DB": 2,
     "MET": 1,
     "BCS": 1,
-    "BE": 6,
+    "BE": 5,
     "CAT": 2,
     "V": 1,
     "003490.KS": 1,
@@ -285,12 +285,12 @@
     "RBRK": 1
   },
   "themes": [
-    "Market Notes (780 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •...",
+    "Market Notes (781 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •...",
     "Semiconductors/Memory (639 posts in 14-day research window): 로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및...",
-    "Macro/Rates (373 posts in 14-day research window): 클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러...",
-    "AI Power/Grid (272 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-    "Earnings/Corporate (250 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
-    "Geopolitics (218 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
+    "Macro/Rates (372 posts in 14-day research window): 클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러...",
+    "AI Power/Grid (271 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Earnings/Corporate (251 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
+    "Geopolitics (217 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (189 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (111 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
@@ -333,7 +333,7 @@
     {
       "key": "AVGO",
       "count": 34,
-      "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
+      "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를..."
     },
     {
       "key": "005930.KS",
@@ -363,7 +363,7 @@
       "topics": [
         "macro"
       ],
-      "count": 373,
+      "count": 372,
       "focus": "클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러..."
     },
     {
@@ -372,7 +372,7 @@
       "topics": [
         "geo"
       ],
-      "count": 218,
+      "count": 217,
       "focus": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이..."
     },
     {
@@ -408,7 +408,7 @@
       "topics": [
         "power"
       ],
-      "count": 272,
+      "count": 271,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -453,7 +453,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 250,
+      "count": 251,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
@@ -498,7 +498,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 780,
+      "count": 781,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •..."
     }
   ],
@@ -980,19 +980,18 @@
       "datetime": "2026-12-14T02:41:22.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "AVGO",
         "MRVL"
-      ],
-      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를..."
+      ]
     },
     {
       "id": "HANAchina/73963",
@@ -1049,17 +1048,14 @@
       "datetime": "2026-12-13T11:40:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정...."
+      ]
     },
     {
       "id": "HANAchina/73933",
@@ -2308,8 +2304,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "원달러 환율 1,327원"
+      "summary": "원달러 환율 1,327원",
+      "tickers": []
     },
     {
       "id": "insidertracking/71684",
@@ -2572,11 +2568,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Citadel, 워시의 ‘언행’ 정확히 예측…미 연준, 미국 증시 외면하지 않을 것, 내년 3월 이후 금리 인상 중단 전망 •Citadel Securities는 연준의 12월 25bp 금리 인상과 점도표상..."
+      "summary": ">>Citadel, 워시의 ‘언행’ 정확히 예측…미 연준, 미국 증시 외면하지 않을 것, 내년 3월 이후 금리 인상 중단 전망 •Citadel Securities는 연준의 12월 25bp 금리 인상과 점도표상...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21582",
@@ -2630,11 +2626,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>수백만 개의 칩 수요, HBM 공급은 따라갈 수 있을까? HBM이 부족하면 SSD로 보완? 중국산 AI 연산 인프라가 게임의 규칙을 바꾸고 있음 (중국언론) •2027년 중국산 AI 가속기 출하량은 수백만..."
+      "summary": ">>수백만 개의 칩 수요, HBM 공급은 따라갈 수 있을까? HBM이 부족하면 SSD로 보완? 중국산 AI 연산 인프라가 게임의 규칙을 바꾸고 있음 (중국언론) •2027년 중국산 AI 가속기 출하량은 수백만...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/73978",
@@ -2643,19 +2639,18 @@
       "datetime": "2026-12-14T02:41:22.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "AVGO",
         "MRVL"
-      ],
-      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를..."
+      ]
     },
     {
       "id": "HANAchina/73977",
@@ -2666,11 +2661,10 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "** 연준 다음 회의 이후 인민은행 움직임 시작 예상 •••••••••••••••••••••••••••••••••• >>2027년 1분기 전까지 구조적 금리 인하 여지…4월 이후 전면적 금리 인하 가능성..."
+      "summary": "** 연준 다음 회의 이후 인민은행 움직임 시작 예상 •••••••••••••••••••••••••••••••••• >>2027년 1분기 전까지 구조적 금리 인하 여지…4월 이후 전면적 금리 인하 가능성...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73976",
@@ -2679,15 +2673,14 @@
       "datetime": "2026-12-14T02:18:00.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
+      "summary": "**희토류 보릿고개 온다 •••••••••••••••••••••••••••••••••• >>미중 정상회담 핵심 쟁점 부상: 중국, 내년 희토류 수출 통제 강화…중국 외 가격 최대 100배 급등하며 AI 반도체...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "**희토류 보릿고개 온다 •••••••••••••••••••••••••••••••••• >>미중 정상회담 핵심 쟁점 부상: 중국, 내년 희토류 수출 통제 강화…중국 외 가격 최대 100배 급등하며 AI 반도체..."
+      ]
     },
     {
       "id": "HANAchina/73972",
@@ -2696,7 +2689,7 @@
       "datetime": "2026-12-14T02:00:57.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "credit"
+        "market-note"
       ],
       "score": 61,
       "hasText": true,
@@ -2706,10 +2699,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>크리스마스 전에 11월 저점 하회할까? 나스닥에서 다시 나타난 위험 신호, 과거 네 차례 약세장에서만 관찰 •BTIG의 수석 기술 전략가 Jonathan Krinsky는 지난주 나스닥100지수에서 드문...",
       "tickers": [
         "AAPL"
-      ],
-      "summary": ">>크리스마스 전에 11월 저점 하회할까? 나스닥에서 다시 나타난 위험 신호, 과거 네 차례 약세장에서만 관찰 •BTIG의 수석 기술 전략가 Jonathan Krinsky는 지난주 나스닥100지수에서 드문..."
+      ]
     },
     {
       "id": "HANAchina/73970",
@@ -2719,16 +2712,14 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "power",
-        "earnings",
-        "flows"
+        "power"
       ],
       "score": 84,
       "hasText": true,
+      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당...",
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당..."
+      ]
     },
     {
       "id": "bornlupin/21579",
@@ -2760,13 +2751,13 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 71,
       "hasText": true,
+      "summary": ">>중국 자체 AI 모델의 지속적인 고도화, 중국산 반도체와 네트워크 보안 수요 확대에 대응 (중신건투증권) •중신건투증권은 OpenAI와 Anthropic의 사전학습 손실 감소 속도가 빨라지고 있으며,...",
+      "lead": 2,
       "tickers": [
         "MSFT"
-      ],
-      "summary": ">>중국 자체 AI 모델의 지속적인 고도화, 중국산 반도체와 네트워크 보안 수요 확대에 대응 (중신건투증권) •중신건투증권은 OpenAI와 Anthropic의 사전학습 손실 감소 속도가 빨라지고 있으며,..."
+      ]
     },
     {
       "id": "bornlupin/21578",
@@ -2830,18 +2821,14 @@
       "datetime": "2026-12-13T23:26:09.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "macro",
-        "earnings",
-        "flows"
+        "semi"
       ],
-      "lead": 1,
       "score": 93,
       "hasText": true,
+      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약...",
       "tickers": [
         "TSM"
-      ],
-      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약..."
+      ]
     },
     {
       "id": "insidertracking/71664",
@@ -2992,17 +2979,14 @@
       "datetime": "2026-12-13T11:40:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정...."
+      ]
     },
     {
       "id": "HANAchina/73951",
@@ -3107,14 +3091,12 @@
       "datetime": "2026-12-13T10:17:54.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "geo",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
-      "tickers": [],
-      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십..."
+      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73943",
@@ -3155,17 +3137,15 @@
       "datetime": "2026-12-13T08:22:57.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "semi",
-        "power",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약..."
+      ]
     },
     {
       "id": "insidertracking/71634",
@@ -3374,19 +3354,17 @@
       "localDateKst": "2026-12-13",
       "tags": [
         "semi",
-        "earnings",
-        "flows",
-        "healthcare"
+        "flows"
       ],
-      "lead": 1,
       "score": 77,
       "hasText": true,
+      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리...",
+      "lead": 2,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리..."
+      ]
     },
     {
       "id": "HANAchina/73923",
@@ -4269,11 +4247,8 @@
       "datetime": "2026-12-12T00:47:21.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "macro",
-        "semi"
+        "market-note"
       ],
-      "lead": 1,
       "score": 88,
       "hasText": true,
       "media": {
@@ -4282,10 +4257,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "다음주 일정 14일: G20 정상회의( 트럼프, 시진핑 회담, 트럼프, 네덜란드 총리 회담(날짜 시간 미정), ~15일), 초지능 AI라운드 테이블, AI 마이애미 공동성명 발표 예정, 앤트로픽 러셀지수 편입...",
       "tickers": [
         "MU"
-      ],
-      "summary": "다음주 일정 14일: G20 정상회의( 트럼프, 시진핑 회담, 트럼프, 네덜란드 총리 회담(날짜 시간 미정), ~15일), 초지능 AI라운드 테이블, AI 마이애미 공동성명 발표 예정, 앤트로픽 러셀지수 편입..."
+      ]
     },
     {
       "id": "HANAchina/73859",
@@ -4342,14 +4317,13 @@
       "datetime": "2026-12-12T00:01:16.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
-      "lead": 2,
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "WSJ 단독) 오픈AI, 4분기 매출 목표 미달… 신규 AI 모델 출시에 성장 회복 기대 오픈AI 경영진은 GPT-6.2 Astra에 대한 시장 반응이 부진했음을 인정하고, 신규 모델 출시를 통해 매출..."
+      "summary": "WSJ 단독) 오픈AI, 4분기 매출 목표 미달… 신규 AI 모델 출시에 성장 회복 기대 오픈AI 경영진은 GPT-6.2 Astra에 대한 시장 반응이 부진했음을 인정하고, 신규 모델 출시를 통해 매출...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73854",
@@ -4783,16 +4757,12 @@
       "datetime": "2026-12-11T13:55:07.000Z",
       "localDateKst": "2026-12-11",
       "tags": [
-        "semi",
-        "macro",
-        "crypto",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": "TrendForce: 미국, 양자내성암호(PQC) 전환 가속화… 글로벌 네트워크·메모리 업그레이드 촉진 미국 국가안보국(NSA)이 상용 국가안보 알고리즘 체계(CNSA 2.0) 도입을 가속화하면서..."
+      "summary": "TrendForce: 미국, 양자내성암호(PQC) 전환 가속화… 글로벌 네트워크·메모리 업그레이드 촉진 미국 국가안보국(NSA)이 상용 국가안보 알고리즘 체계(CNSA 2.0) 도입을 가속화하면서...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21560",
@@ -4805,11 +4775,11 @@
       ],
       "score": 78,
       "hasText": true,
+      "summary": "빌 게이츠 “AI 확산으로 2027년에는 매주 사이버 공격이 발생할 것” CNBC 마이크로소프트 공동 창업자 빌 게이츠는 CNBC 인터뷰에서 AI 모델이 고도화되면서 2027년 사이버 공격이 급증할 것이라고...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "빌 게이츠 “AI 확산으로 2027년에는 매주 사이버 공격이 발생할 것” CNBC 마이크로소프트 공동 창업자 빌 게이츠는 CNBC 인터뷰에서 AI 모델이 고도화되면서 2027년 사이버 공격이 급증할 것이라고..."
+      ]
     },
     {
       "id": "bornlupin/21558",
@@ -4822,12 +4792,13 @@
       ],
       "score": 84,
       "hasText": true,
+      "summary": "[단독] LG 이어 삼성도 뚫렸다… 클라우드 해킹 정황 포착 LG전자·LG CNS·LG에너지솔루션에 이어 삼성전자에서도 해킹으로 클라우드 업무 시스템의 내부 문서 수천 건이 유출된 정황이 포착됐다 . 해커는...",
+      "lead": 1,
       "tickers": [
         "005930.KS",
         "373220.KS",
         "066570.KS"
-      ],
-      "summary": "[단독] LG 이어 삼성도 뚫렸다… 클라우드 해킹 정황 포착 LG전자·LG CNS·LG에너지솔루션에 이어 삼성전자에서도 해킹으로 클라우드 업무 시스템의 내부 문서 수천 건이 유출된 정황이 포착됐다 . 해커는..."
+      ]
     },
     {
       "id": "insidertracking/71519",
@@ -8509,17 +8480,14 @@
       "datetime": "2026-12-13T11:40:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정...."
+      ]
     },
     {
       "id": "HANAchina/73951",
@@ -8624,14 +8592,12 @@
       "datetime": "2026-12-13T10:17:54.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "geo",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
-      "tickers": [],
-      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십..."
+      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73943",
@@ -8672,17 +8638,15 @@
       "datetime": "2026-12-13T08:22:57.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "semi",
-        "power",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약..."
+      ]
     },
     {
       "id": "insidertracking/71634",
@@ -8891,19 +8855,17 @@
       "localDateKst": "2026-12-13",
       "tags": [
         "semi",
-        "earnings",
-        "flows",
-        "healthcare"
+        "flows"
       ],
-      "lead": 1,
       "score": 77,
       "hasText": true,
+      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리...",
+      "lead": 2,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리..."
+      ]
     },
     {
       "id": "HANAchina/73923",
@@ -10800,7 +10762,10 @@
       "unconfirmed": false,
       "date": "2026-12-15",
       "at": "2026-12-14T21:42:16.000Z",
-      "post": "HANAchina/73998"
+      "post": "HANAchina/73998",
+      "posts": [
+        "HANAchina/73998"
+      ]
     },
     {
       "kind": "event",
