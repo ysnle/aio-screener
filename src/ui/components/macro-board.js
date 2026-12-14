@@ -1278,7 +1278,7 @@ const ASSET_KIND = Object.freeze({ spx: 'stock', ndx: 'stock', rut: 'stock', rsp
 // The ranking is a fact; what it means for stocks is the app's reading and says so (value-bands APP_READING).
 export function assetsMeaning(strong, weak) {
   const a = ASSET_KIND[strong], b = ASSET_KIND[weak];
-  const reading = a === 'safe' ? '돈이 지키는 쪽으로 기울어, 주식에는 바람이 약한 구간입니다'
+  const reading = a === 'safe' ? '안전자산이 수익률을 주도해 위험 회피 심리가 우세했던 것으로 보입니다'
     : a === 'crypto' ? '가장 투기적인 자산이 앞서, 위험을 지려는 돈이 많은 구간입니다'
       : a === 'stock' && b === 'crypto' ? '주식은 버티지만 가장 투기적인 자산부터 빠져, 위험 선호가 넓게 살아나지 못한 구간입니다'
         : a === 'stock' && b === 'safe' ? '주식이 앞서고 안전자산이 뒤처져, 돈이 위험을 지는 쪽으로 움직였습니다'

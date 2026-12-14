@@ -2,14 +2,10 @@
 // each view's head carries its own why and next from the screen's facts, a view never repeats another view's sentence,
 // a month figure and a 20-session figure on one screen are both dated, and the AI funding chain's credit link reads the
 // one credit judgement. Facts and verdicts only — not the wording of a whole paragraph.
-const HEAD = Object.freeze({
-  why: /때문|이유|뒤에는|보도|이끌|눌렀|누르|받쳐|받치|밀렸|빠져|에 내렸|에 올랐|힘은|탓|덕분|영향|주도|끌어/,
-  next: /다음|확인|갈림길|지켜|볼 것|는지|남은|기다/
-});
 
 export default async function run({ load, fail }) {
   const check = (ok, message, detail = '') => { if (!ok) fail(`${message}${detail ? ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`); };
-  const { countNumbers } = await load('scripts/lib/screen-structure.mjs');
+  const { countNumbers, HEAD_ELEMENTS: HEAD } = await load('scripts/lib/screen-structure.mjs');
 
   // ── 테마 › 요약: a session every group fell, with no cause in the ledger, says which groups led the five-session fall ──
   const { themeFlowSaid, themeMonthWindow } = await load('src/domain/themes/theme-read.js');
@@ -61,6 +57,9 @@ export default async function run({ load, fail }) {
     { kind: 'upcoming', id: 'upcoming:us-retail:2026-12-16', event: 'us-retail', label: '소매판매', date: '2026-12-16', rank: 'minor', materiality: 25 },
     { kind: 'upcoming', id: 'upcoming:earnings:ORCL:2026-12-14', event: 'earnings', label: '오라클', date: '2026-12-14', hour: 'amc', rank: 'minor', materiality: 15 }
   ] };
+  check(newsHeadLines({ ...ledger, facts: {} }).length === 0, 'missing headlines cannot supply a reason');
+  const topicOnly = newsHeadLines({ ...ledger, facts: [null, ...ledger.facts.slice(1)] }, { nowMs: Date.parse('2026-12-11T00:00:00Z') });
+  check(HEAD.soWhat.test(topicOnly[0]?.said.text) && !topicOnly[0]?.said.text.includes('꼽았습니다') && topicOnly.at(-1)?.id === 'news-next', 'coverage alone does not explain the index move or displace the schedule');
   const lines = newsHeadLines(ledger, { nowMs: Date.parse('2026-12-11T00:00:00Z') }).map((line) => line.said.text);
   // v61.02 (A-01): without a ledger cause the headline's clause is said as the headline's, not as the day's cause.
   check(/^지수 기사 제목은 하락 이유로 인플레이션과 엔비디아, AI 자금 조달 우려를 꼽았습니다/.test(lines[0] || '') && HEAD.why.test(lines[0]), 'v61.00 12/10: the reported reason of the fall is 주요\'s why', lines);

@@ -65,11 +65,13 @@ export function newsHeadLines(day, { nowMs = Date.now() } = {}) {
   const asOf = day?.sessions?.us;
   if (!asOf) return [];
   const reason = newsReasonSaid(day, asOf);
+  const coverageOnly = !reason.text && Array.isArray(day.facts) && day.facts.some(fact => fact?.kind === 'headline' && fact.date === asOf);
+  const meaning = coverageOnly ? say('보도 빈도만으로는 지수 등락에 미친 영향을 판단하기 어렵습니다.') : reason;
   const next = newsNextItem(day, asOf, nowMs);
   // An earnings time reads "한국 12/15(화) 아침"; the line drops the country word the other 다음 lines do not carry.
   const when = next ? factWhen(next).replace(/^한국\s+/, '') : '';
   return [
-    reason.text ? { id: 'news-why', label: '', said: reason } : null,
+    meaning.text ? { id: 'news-why', label: '', said: meaning } : null,
     next ? { id: 'news-next', label: '', said: say(`다음 확인은 ${when ? `${when} ` : ''}${itemName(next)}입니다.`), fact: next } : null
   ].filter((line) => line && line.said !== NOTHING && line.said.text);
 }
