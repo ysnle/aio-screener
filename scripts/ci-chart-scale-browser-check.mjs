@@ -90,7 +90,7 @@ function labelChecks(label, sym, geometry, lastValueVisible) {
 
 const CASES = [
   { width: 1920, height: 1080, scheme: 'dark' }, { width: 1690, height: 940, scheme: 'dark' }, { width: 1690, height: 940, scheme: 'light' },
-  { width: 1440, height: 900, scheme: 'dark' }, { width: 820, height: 1180, scheme: 'dark' }, { width: 390, height: 844, scheme: 'dark' }
+  { width: 1440, height: 900, scheme: 'dark' }, { width: 820, height: 1180, scheme: 'dark' }, { width: 390, height: 844, scheme: 'dark' }, { width: 375, height: 812, scheme: 'light' }
 ];
 
 let server, browser;
@@ -132,6 +132,25 @@ try {
       // 오늘: the SPY card's candles at their time slots.
       await page.evaluate(() => window.showPage('home'));
       await page.waitForFunction(() => document.getElementById('home-index-strip')?.dataset.models === 'live', null, { timeout: 30000 });
+      // The normal offline fixture has no live futures. Exercise populated cells at mobile
+      // widths without publishing synthetic quotes to the app or changing its state.
+      if (width < 500) {
+        const cells = await page.evaluate(() => {
+          const host = document.getElementById('home-cross-assets');
+          const samples = [...host.querySelectorAll('[data-futures]')].map(row => {
+            const copy = row.cloneNode(true);
+            copy.hidden = false;
+            copy.querySelector('[data-live-price]').textContent = '26,481.50';
+            copy.querySelector('[data-live-chg]').textContent = '▲ +158.99 (+0.60%)';
+            host.append(copy);
+            return copy;
+          });
+          const fit = samples.map(row => [row, ...row.children].every(el => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1));
+          samples.forEach(row => row.remove());
+          return fit;
+        });
+        check(cells.length === 2 && cells.every(Boolean), label + ' futures labels and both changes fit', cells);
+      }
       const sessionLabel = await page.locator('#home-index-strip').innerText();
       check(!sessionLabel.includes('16:05'), label + ' closing print cannot extend past the market close', sessionLabel);
       const strip = await page.evaluate(() => [...document.querySelectorAll('#home-index-strip .home-index-card')].map((card) => {

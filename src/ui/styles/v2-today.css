@@ -452,15 +452,15 @@
   #page-home .rotation-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 743px) {
-  /* C-18: the futures and rates row on a phone is a dense two-column list (name, value and change on one line per cell),
-     not one tall tile per line; the basis caption and the verdict tag span both columns. */
+  /* Keep both contracts side by side. Each has a name, price and full settlement change. */
   #page-home #home-score-hero #home-cross-assets.home-cross-assets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
   /* The verdict tag is the head's so-what: on a phone its row sits right under the head, the index cards after it (12/11:
      a head with the later KOSPI line pushed the tag below the first screen). */
   #page-home #home-score-hero .home-hero-main > :is(#home-index-strip, #home-operator-note, #home-hero-headline) { order: 1; }
   #page-home #home-score-hero #home-cross-assets > :is(.home-cross-assets__basis, .home-hero-tag, .home-rates-chip) { grid-column: 1 / -1; }
-  #page-home #home-score-hero #home-cross-assets > span:not([hidden]) { flex-wrap: nowrap; align-items: baseline; gap: 0 6px; min-width: 0; min-height: 36px; padding: 6px 0; border-inline-end: 0; white-space: nowrap; overflow: hidden; }
-  #page-home #home-score-hero #home-cross-assets > span:not([hidden]) > .sh-muted-text:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #page-home #home-score-hero #home-cross-assets > span:not([hidden]) { flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; min-height: 36px; padding: 6px 0; border-inline-end: 0; }
+  #page-home #home-score-hero #home-cross-assets > span[data-futures]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); align-self: start; row-gap: 2px; }
+  #page-home #home-score-hero #home-cross-assets [data-live-chg] { white-space: normal; overflow-wrap: anywhere; }
   #page-home #home-score-hero #home-cross-assets > span:not([hidden]) .sh-ink-figure { font-size: 14px; }
   #page-home #home-score-hero #home-cross-assets > span:not([hidden]) :is(.sh-semi-figure, .sh-soft-text, .aio-metric-delta) { font-size: 12px; }
 }
