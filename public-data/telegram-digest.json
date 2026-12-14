@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-14T02:21:51.155Z",
-  "attemptedAt": "2026-12-14T02:21:51.155Z",
-  "lastSuccessfulAt": "2026-12-14T02:21:51.155Z",
+  "generatedAt": "2026-12-14T02:51:54.611Z",
+  "attemptedAt": "2026-12-14T02:51:54.611Z",
+  "lastSuccessfulAt": "2026-12-14T02:51:54.611Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-30T02:21:45.770Z",
-  "until": "2026-12-14T02:21:45.770Z",
+  "since": "2026-11-30T02:51:49.751Z",
+  "until": "2026-12-14T02:51:49.751Z",
   "current24hWindow": {
     "start": "2026-12-12T23:00:00.000Z",
     "end": "2026-12-13T23:00:00.000Z",
@@ -85,9 +85,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1087,
+      "count": 1082,
       "freshCount": 18,
-      "eligibleTextCount": 1062,
+      "eligibleTextCount": 1057,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 856,
-      "freshCount": 37,
-      "eligibleTextCount": 854,
-      "selectedCount": 130,
+      "count": 855,
+      "freshCount": 39,
+      "eligibleTextCount": 853,
+      "selectedCount": 129,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73976
+      "lastPostId": 73980
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,41 +137,41 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2168,
-  "retainedItemCount": 417,
+  "count": 2162,
+  "retainedItemCount": 419,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2168,
-    "eligibleTextCount": 2140,
+    "observedCount": 2162,
+    "eligibleTextCount": 2134,
     "mediaOnlyCount": 28,
-    "mediaAttachedCount": 812,
-    "photoPostCount": 729,
+    "mediaAttachedCount": 809,
+    "photoPostCount": 727,
     "documentPostCount": 0,
     "imageOnlyCount": 9,
-    "highSignalCount": 485,
-    "broadSignalCount": 1001,
-    "selectedRawCount": 370,
-    "selectedEligibleCount": 370,
+    "highSignalCount": 486,
+    "broadSignalCount": 1000,
+    "selectedRawCount": 369,
+    "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 17.3,
     "selectedOfObservedPct": 17.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 641,
+    "market-note": 791,
+    "ai-policy": 182,
+    "semi": 640,
+    "earnings": 249,
+    "macro": 374,
     "power": 271,
-    "market-note": 794,
     "credit": 89,
-    "earnings": 248,
-    "flows": 61,
-    "geo": 221,
+    "flows": 59,
+    "geo": 220,
     "equity": 112,
     "healthcare": 91,
-    "ai-policy": 183,
-    "japan": 62,
-    "macro": 373,
+    "japan": 61,
     "kr-market": 93,
     "media-only": 28,
     "crypto": 4,
@@ -179,21 +179,22 @@
     "insider": 4
   },
   "tickerCounts": {
-    "NVDA": 315,
+    "NVDA": 316,
+    "AMD": 14,
+    "AVGO": 34,
+    "MRVL": 7,
     "AAPL": 18,
     "TSM": 59,
     "000660.KS": 33,
     "GS": 3,
     "MSFT": 58,
-    "MU": 40,
+    "MU": 39,
     "ORCL": 14,
     "AMZN": 69,
-    "AMD": 13,
-    "AVGO": 33,
     "BABA": 4,
     "CRWV": 8,
     "005930.KS": 31,
-    "GOOG": 52,
+    "GOOG": 51,
     "BLK": 3,
     "BX": 2,
     "WMT": 1,
@@ -248,7 +249,6 @@
     "WFC": 1,
     "TOL": 1,
     "QUBT": 1,
-    "MRVL": 6,
     "ALAB": 1,
     "009150.KS": 2,
     "NBIS": 1,
@@ -286,20 +286,20 @@
     "MA": 1
   },
   "themes": [
-    "Market Notes (794 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
-    "Semiconductors/Memory (641 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는 기존 v8 중심으로 공급할 계획. v9에 적용되는 Intel EMIB-T 패키징 기술의 양산 출하가...",
-    "Macro/Rates (373 posts in 14-day research window): 🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI...",
+    "Market Notes (791 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
+    "Semiconductors/Memory (640 posts in 14-day research window): >>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의...",
+    "Macro/Rates (374 posts in 14-day research window): 🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI...",
     "AI Power/Grid (271 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (248 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
-    "Geopolitics (221 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (183 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "Earnings/Corporate (249 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
+    "Geopolitics (220 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
+    "AI Policy/Export Controls (182 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (112 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 315,
-      "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
+      "count": 316,
+      "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     },
     {
       "key": "AMZN",
@@ -318,7 +318,7 @@
     },
     {
       "key": "GOOG",
-      "count": 52,
+      "count": 51,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회..."
     },
     {
@@ -328,18 +328,18 @@
     },
     {
       "key": "MU",
-      "count": 40,
+      "count": 39,
       "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
+    },
+    {
+      "key": "AVGO",
+      "count": 34,
+      "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     },
     {
       "key": "000660.KS",
       "count": 33,
       "text": ">>메모리 시장의 엇갈린 흐름…DRAM·NAND 차별화, AI가 바꾸는 생산능력과 공급 구조가 핵심 변수 (대만경제일보) •메모리 현물가격이 약세를 보이면서 내년 시장 전망 교차. DRAM은 AI 수요에..."
-    },
-    {
-      "key": "AVGO",
-      "count": 33,
-      "text": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이..."
     },
     {
       "key": "005930.KS",
@@ -352,9 +352,9 @@
       "text": ">>TSMC, 내년 설비투자 축소할까? JPMorgan 분석: 실적 발표 전 알아야 할 세 가지 (대만경제일보) •TSMC의 11월 매출 발표 이후 Goldman Sachs와 JPMorgan은 목표주가를 모두..."
     },
     {
-      "key": "ORCL",
+      "key": "AMD",
       "count": 14,
-      "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
+      "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     }
   ],
   "categories": [
@@ -364,7 +364,7 @@
       "topics": [
         "macro"
       ],
-      "count": 373,
+      "count": 374,
       "focus": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
     },
     {
@@ -373,7 +373,7 @@
       "topics": [
         "geo"
       ],
-      "count": 221,
+      "count": 220,
       "focus": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이..."
     },
     {
@@ -391,8 +391,8 @@
       "topics": [
         "semi"
       ],
-      "count": 641,
-      "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는 기존 v8 중심으로 공급할 계획. v9에 적용되는 Intel EMIB-T 패키징 기술의 양산 출하가..."
+      "count": 640,
+      "focus": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     },
     {
       "id": "optical",
@@ -418,7 +418,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 183,
+      "count": 182,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
@@ -454,7 +454,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 248,
+      "count": 249,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
@@ -464,7 +464,7 @@
         "healthcare"
       ],
       "count": 91,
-      "focus": ">>AI 열풍이 후퇴한 후 자금이 ‘Cloud 9’에 몰려! BofA Hartnett: 미국 경제가 ‘경착륙’할 경우 이들 종목이 최적 공매도 대상 •BofA의 Hartnett는 Costco, Walmart, Eli Lilly, Berkshire Hathaway, Apple, Procter & Gamble,..."
+      "focus": "일라이 릴리, 중국에 경구용 비만 치료제 출시 중국 공식 출시 및 유통: 일라이 릴리(Eli Lilly)는 12월 4일(금) 성명을 통해 경구용 비만 치료제를 중국에 공식 출시했다고 발표했습니다. 초기 물량은..."
     },
     {
       "id": "japan",
@@ -472,7 +472,7 @@
       "topics": [
         "japan"
       ],
-      "count": 62,
+      "count": 61,
       "focus": ">>신작 게임 흥행에 Switch 2 일본 판매량 전월비 1.7배 급증…PS5도 2배 증가 •인기 게임 소프트웨어 출시 효과로 11월 Nintendo Switch 2의 일본 판매량이 전월 대비 1.7배 급증하며 최근 6개월 만에 최고치를 기록. Sony의 PS5 판매량도 전월 대비 2배 증가 •일본 게임 전문 매체..."
     },
     {
@@ -481,7 +481,7 @@
       "topics": [
         "flows"
       ],
-      "count": 61,
+      "count": 59,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/11 (12월 누적) 1위: NVIDIA CORP (25.02%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -499,7 +499,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 794,
+      "count": 791,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •..."
     }
   ],
@@ -752,6 +752,27 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/73978",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73978",
+      "datetime": "2026-12-14T02:41:22.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "semi",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "MRVL"
+      ],
+      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를..."
+    },
     {
       "id": "HANAchina/73963",
       "channel": "HANAchina",
@@ -1708,30 +1729,45 @@
         "AZO",
         "BIDU"
       ]
-    },
-    {
-      "id": "HANAchina/73399",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73399",
-      "datetime": "2026-12-05T07:14:07.000Z",
-      "localDateKst": "2026-12-05",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>YMTC NAND 비트 출하량 전년비 약 50% 증가… 세계 3위, 어떻게 달성했나? (대만공상시보) •Counterpoint는 3일 발표한 보고서에서 올해 3분기 중국 메모리 업체 YMTC의 NAND...",
-      "lead": 1,
-      "tickers": [
-        "AAPL",
-        "SNDK",
-        "285A.T",
-        "005930.KS",
-        "000660.KS"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/73978",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73978",
+      "datetime": "2026-12-14T02:41:22.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "semi",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "MRVL"
+      ],
+      "summary": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를..."
+    },
+    {
+      "id": "HANAchina/73977",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73977",
+      "datetime": "2026-12-14T02:35:57.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 57,
+      "hasText": true,
+      "tickers": [],
+      "summary": "** 연준 다음 회의 이후 인민은행 움직임 시작 예상 •••••••••••••••••••••••••••••••••• >>2027년 1분기 전까지 구조적 금리 인하 여지…4월 이후 전면적 금리 인하 가능성..."
+    },
     {
       "id": "HANAchina/73976",
       "channel": "HANAchina",
@@ -2301,16 +2337,15 @@
       "datetime": "2026-12-13T05:20:05.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "semi",
         "ai-policy"
       ],
       "score": 85,
       "hasText": true,
+      "summary": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ],
-      "summary": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI..."
+      ]
     },
     {
       "id": "HANAchina/73936",
@@ -2319,7 +2354,7 @@
       "datetime": "2026-12-13T03:58:20.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "healthcare"
+        "market-note"
       ],
       "score": 65,
       "hasText": true,
@@ -2329,6 +2364,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>AI 열풍이 후퇴한 후 자금이 ‘Cloud 9’에 몰려! BofA Hartnett: 미국 경제가 ‘경착륙’할 경우 이들 종목이 최적 공매도 대상 •BofA의 Hartnett는 Costco, Walmart,...",
       "tickers": [],
       "listTickers": [
         "AAPL",
@@ -2339,8 +2375,7 @@
         "COST",
         "PG",
         "BIIB"
-      ],
-      "summary": ">>AI 열풍이 후퇴한 후 자금이 ‘Cloud 9’에 몰려! BofA Hartnett: 미국 경제가 ‘경착륙’할 경우 이들 종목이 최적 공매도 대상 •BofA의 Hartnett는 Costco, Walmart,..."
+      ]
     },
     {
       "id": "HANAchina/73933",
@@ -6315,39 +6350,6 @@
       ]
     },
     {
-      "id": "HANAchina/73727",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73727",
-      "datetime": "2026-12-10T01:25:33.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "earnings",
-        "ai-policy"
-      ],
-      "score": 54,
-      "hasText": true,
-      "summary": ">>브로드컴 CEO: 2027 회계연도 4개 프런티어 AI 모델 고객사에 서로 다른 XPU 대량 양산 버전 공급 예정 •브로드컴 CEO는 실적 발표에서 XPU 수요가 지속적으로 가속화되고 있으며, 각 프런티어...",
-      "lead": 2,
-      "tickers": [
-        "AVGO"
-      ]
-    },
-    {
-      "id": "HANAchina/73723",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73723",
-      "datetime": "2026-12-10T00:59:26.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "macro"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": ">>중국 초상증권 : 미 연준 금리 인상 사이클 후반부 진입, 가장 큰 충격은 이미 지났으며 내년 투표권 위원 교체로 매파 성향 약화 •점도표는 2~3차례 금리 인상을 제시했음. 점도표는 매파적이었지만 워시의...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21522",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21522",
@@ -8703,16 +8705,15 @@
       "datetime": "2026-12-13T05:20:05.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "semi",
         "ai-policy"
       ],
       "score": 85,
       "hasText": true,
+      "summary": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ],
-      "summary": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI..."
+      ]
     },
     {
       "id": "HANAchina/73936",
@@ -8721,7 +8722,7 @@
       "datetime": "2026-12-13T03:58:20.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "healthcare"
+        "market-note"
       ],
       "score": 65,
       "hasText": true,
@@ -8731,6 +8732,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>AI 열풍이 후퇴한 후 자금이 ‘Cloud 9’에 몰려! BofA Hartnett: 미국 경제가 ‘경착륙’할 경우 이들 종목이 최적 공매도 대상 •BofA의 Hartnett는 Costco, Walmart,...",
       "tickers": [],
       "listTickers": [
         "AAPL",
@@ -8741,8 +8743,7 @@
         "COST",
         "PG",
         "BIIB"
-      ],
-      "summary": ">>AI 열풍이 후퇴한 후 자금이 ‘Cloud 9’에 몰려! BofA Hartnett: 미국 경제가 ‘경착륙’할 경우 이들 종목이 최적 공매도 대상 •BofA의 Hartnett는 Costco, Walmart,..."
+      ]
     },
     {
       "id": "HANAchina/73933",
@@ -9015,12 +9016,26 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 100,
+    "pt": 101,
     "earnings": 16,
     "macro": 3,
     "event": 160
   },
   "signals": [
+    {
+      "kind": "pt",
+      "key": "pt|NVDA|BofA|2026-12-14",
+      "ticker": "NVDA",
+      "broker": "BofA",
+      "ptFrom": null,
+      "ptTo": 280,
+      "currency": "USD",
+      "direction": "hold",
+      "rating": "buy",
+      "ratingAction": null,
+      "date": "2026-12-14",
+      "post": "HANAchina/73978"
+    },
     {
       "kind": "pt",
       "key": "pt|RBLX|Piper Sandler|2026-12-12",
@@ -10766,6 +10781,19 @@
       "posts": [
         "HANAchina/73970"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|-|2026-12-14",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-14",
+      "at": "2026-12-14T02:41:22.000Z",
+      "post": "HANAchina/73978"
     },
     {
       "kind": "event",
@@ -13268,22 +13296,6 @@
       "event": "regulatory",
       "counterparty": null,
       "topic": "hearing",
-      "unconfirmed": false,
-      "date": "2026-12-08",
-      "at": "2026-12-08T00:27:19.000Z",
-      "post": "HANAchina/73560",
-      "posts": [
-        "HANAchina/73560"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|Commerce|2026-12-08",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": "Commerce",
-      "topic": "export",
       "unconfirmed": false,
       "date": "2026-12-08",
       "at": "2026-12-08T00:27:19.000Z",
