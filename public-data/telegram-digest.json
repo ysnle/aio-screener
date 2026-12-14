@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-14T01:51:56.327Z",
-  "attemptedAt": "2026-12-14T01:51:56.327Z",
-  "lastSuccessfulAt": "2026-12-14T01:51:56.327Z",
+  "generatedAt": "2026-12-14T02:21:51.155Z",
+  "attemptedAt": "2026-12-14T02:21:51.155Z",
+  "lastSuccessfulAt": "2026-12-14T02:21:51.155Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-30T01:51:52.186Z",
-  "until": "2026-12-14T01:51:52.186Z",
+  "since": "2026-11-30T02:21:45.770Z",
+  "until": "2026-12-14T02:21:45.770Z",
   "current24hWindow": {
     "start": "2026-12-12T23:00:00.000Z",
     "end": "2026-12-13T23:00:00.000Z",
@@ -85,9 +85,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1089,
+      "count": 1087,
       "freshCount": 18,
-      "eligibleTextCount": 1064,
+      "eligibleTextCount": 1062,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 227,
+      "count": 225,
       "freshCount": 20,
-      "eligibleTextCount": 226,
+      "eligibleTextCount": 224,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -112,12 +112,12 @@
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 856,
-      "freshCount": 38,
+      "freshCount": 37,
       "eligibleTextCount": 854,
       "selectedCount": 130,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73970
+      "lastPostId": 73976
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,53 +137,54 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2172,
-  "retainedItemCount": 416,
+  "count": 2168,
+  "retainedItemCount": 417,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2172,
-    "eligibleTextCount": 2144,
+    "observedCount": 2168,
+    "eligibleTextCount": 2140,
     "mediaOnlyCount": 28,
-    "mediaAttachedCount": 816,
-    "photoPostCount": 733,
+    "mediaAttachedCount": 812,
+    "photoPostCount": 729,
     "documentPostCount": 0,
     "imageOnlyCount": 9,
-    "highSignalCount": 487,
-    "broadSignalCount": 1002,
+    "highSignalCount": 485,
+    "broadSignalCount": 1001,
     "selectedRawCount": 370,
     "selectedEligibleCount": 370,
     "selectedRawCoveragePct": 17.3,
-    "selectedOfObservedPct": 17,
+    "selectedOfObservedPct": 17.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 643,
-    "power": 270,
-    "earnings": 249,
-    "flows": 62,
-    "market-note": 795,
+    "semi": 641,
+    "power": 271,
+    "market-note": 794,
+    "credit": 89,
+    "earnings": 248,
+    "flows": 61,
     "geo": 221,
     "equity": 112,
     "healthcare": 91,
     "ai-policy": 183,
     "japan": 62,
-    "macro": 376,
-    "kr-market": 94,
-    "credit": 90,
+    "macro": 373,
+    "kr-market": 93,
     "media-only": 28,
     "crypto": 4,
     "optical": 18,
     "insider": 4
   },
   "tickerCounts": {
+    "NVDA": 315,
+    "AAPL": 18,
     "TSM": 59,
     "000660.KS": 33,
     "GS": 3,
     "MSFT": 58,
-    "NVDA": 314,
     "MU": 40,
     "ORCL": 14,
     "AMZN": 69,
@@ -197,7 +198,6 @@
     "BX": 2,
     "WMT": 1,
     "WDAY": 1,
-    "AAPL": 17,
     "TSLA": 48,
     "PANW": 2,
     "CRWD": 4,
@@ -283,16 +283,14 @@
     "RBRK": 2,
     "6981.T": 1,
     "TRGP": 1,
-    "MA": 1,
-    "105560.KS": 1,
-    "316140.KS": 1
+    "MA": 1
   },
   "themes": [
-    "Market Notes (795 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
-    "Semiconductors/Memory (643 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는 기존 v8 중심으로 공급할 계획. v9에 적용되는 Intel EMIB-T 패키징 기술의 양산 출하가...",
-    "Macro/Rates (376 posts in 14-day research window): 🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI...",
-    "AI Power/Grid (270 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
-    "Earnings/Corporate (249 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
+    "Market Notes (794 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
+    "Semiconductors/Memory (641 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는 기존 v8 중심으로 공급할 계획. v9에 적용되는 Intel EMIB-T 패키징 기술의 양산 출하가...",
+    "Macro/Rates (373 posts in 14-day research window): 🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI...",
+    "AI Power/Grid (271 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (248 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
     "Geopolitics (221 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (183 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (112 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
@@ -300,7 +298,7 @@
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 314,
+      "count": 315,
       "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
     },
     {
@@ -350,7 +348,7 @@
     },
     {
       "key": "AAPL",
-      "count": 17,
+      "count": 18,
       "text": ">>TSMC, 내년 설비투자 축소할까? JPMorgan 분석: 실적 발표 전 알아야 할 세 가지 (대만경제일보) •TSMC의 11월 매출 발표 이후 Goldman Sachs와 JPMorgan은 목표주가를 모두..."
     },
     {
@@ -366,7 +364,7 @@
       "topics": [
         "macro"
       ],
-      "count": 376,
+      "count": 373,
       "focus": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
     },
     {
@@ -384,7 +382,7 @@
       "topics": [
         "credit"
       ],
-      "count": 90,
+      "count": 89,
       "focus": "코어위브(CoreWeave, CRWV) CFO 니틴 아그라왈 – 43억 달러 자금조달 관련 발언 코어위브가 성장을 위한 자금을 어떻게 조달하는지 이해하고 싶다면, 이번 주에 확정한 금융조달 조건이 좋은..."
     },
     {
@@ -393,7 +391,7 @@
       "topics": [
         "semi"
       ],
-      "count": 643,
+      "count": 641,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는 기존 v8 중심으로 공급할 계획. v9에 적용되는 Intel EMIB-T 패키징 기술의 양산 출하가..."
     },
     {
@@ -411,7 +409,7 @@
       "topics": [
         "power"
       ],
-      "count": 270,
+      "count": 271,
       "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
@@ -429,8 +427,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 94,
-      "focus": "No retained full-text sample; 94 observed posts in the 14-day research window."
+      "count": 93,
+      "focus": "No retained full-text sample; 93 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -456,7 +454,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 249,
+      "count": 248,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
@@ -483,7 +481,7 @@
       "topics": [
         "flows"
       ],
-      "count": 62,
+      "count": 61,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/11 (12월 누적) 1위: NVIDIA CORP (25.02%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -501,7 +499,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 795,
+      "count": 794,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •..."
     }
   ],
@@ -837,15 +835,15 @@
         "semi",
         "japan"
       ],
-      "lead": 4,
       "score": 100,
       "hasText": true,
+      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이...",
+      "lead": 4,
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ],
-      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이..."
+      ]
     },
     {
       "id": "HANAchina/73907",
@@ -1735,6 +1733,45 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73976",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73976",
+      "datetime": "2026-12-14T02:18:00.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "score": 64,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "**희토류 보릿고개 온다 •••••••••••••••••••••••••••••••••• >>미중 정상회담 핵심 쟁점 부상: 중국, 내년 희토류 수출 통제 강화…중국 외 가격 최대 100배 급등하며 AI 반도체..."
+    },
+    {
+      "id": "HANAchina/73972",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73972",
+      "datetime": "2026-12-14T02:00:57.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "credit"
+      ],
+      "score": 61,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "AAPL"
+      ],
+      "summary": ">>크리스마스 전에 11월 저점 하회할까? 나스닥에서 다시 나타난 위험 신호, 과거 네 차례 약세장에서만 관찰 •BTIG의 수석 기술 전략가 Jonathan Krinsky는 지난주 나스닥100지수에서 드문..."
+    },
+    {
       "id": "HANAchina/73970",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73970",
@@ -2317,15 +2354,15 @@
         "semi",
         "japan"
       ],
-      "lead": 4,
       "score": 100,
       "hasText": true,
+      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이...",
+      "lead": 4,
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ],
-      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이..."
+      ]
     },
     {
       "id": "HANAchina/73931",
@@ -2334,8 +2371,7 @@
       "datetime": "2026-12-13T02:58:34.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "credit",
-        "power"
+        "market-note"
       ],
       "score": 70,
       "hasText": true,
@@ -2345,8 +2381,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>AI주 급락 속 미국 가치주, 2000년 이후 가장 높은 상대수익률 기록 (중국언론) •AI 관련주가 급락하면서 저평가·안정적 경영을 특징으로 하는 가치주가 성장주 대비 2000년 이후 가장 큰..."
+      "summary": ">>AI주 급락 속 미국 가치주, 2000년 이후 가장 높은 상대수익률 기록 (중국언론) •AI 관련주가 급락하면서 저평가·안정적 경영을 특징으로 하는 가치주가 성장주 대비 2000년 이후 가장 큰...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73930",
@@ -2355,19 +2391,18 @@
       "datetime": "2026-12-13T02:55:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "power",
-        "equity"
+        "power"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
+      "summary": ">>미국 빅테크, 데이터센터 비밀유지협약 사용 중단 확산 •미국 주정부와 연방정부의 압박 및 데이터센터 건설에 대한 주민 반발로 빅테크들이 정부 관계자와의 비밀유지협약(NDA)을 폐기. Microsoft는...",
+      "lead": 1,
       "tickers": [
         "MSFT",
         "GOOG",
         "AMZN",
         "ORCL"
-      ],
-      "summary": ">>미국 빅테크, 데이터센터 비밀유지협약 사용 중단 확산 •미국 주정부와 연방정부의 압박 및 데이터센터 건설에 대한 주민 반발로 빅테크들이 정부 관계자와의 비밀유지협약(NDA)을 폐기. Microsoft는..."
+      ]
     },
     {
       "id": "HANAchina/73928",
@@ -6330,36 +6365,6 @@
       ]
     },
     {
-      "id": "HANAchina/73717",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73717",
-      "datetime": "2026-12-10T00:30:52.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>Timiraos : 점도표, 시장 예상보다 매파적…연준 인사들, 더 장기적인 인플레이션 억제전에 나설 준비 •Timiraos는 2년 동안 인플레이션이 좀처럼 진정되지 않고 있으며, 관세와 에너지 충격이...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73715",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73715",
-      "datetime": "2026-12-10T00:27:23.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "earnings",
-        "semi"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": ">>(상세) SEMI, 글로벌 반도체 장비 시장 전망 낙관적 (대만공상시보) •SEMI는 올해 글로벌 반도체 장비 매출이 전년 대비 35.1% 증가한 1,820억 달러로, 5년 연속 사상 최고치를 경신할...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71370",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71370",
@@ -8751,15 +8756,15 @@
         "semi",
         "japan"
       ],
-      "lead": 4,
       "score": 100,
       "hasText": true,
+      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이...",
+      "lead": 4,
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ],
-      "summary": ">>주간 글로벌 이벤트 - 마이애미 G20 정상회의·일본 및 유럽·영국 금리 결정·Oracle·Micron 실적 주목 •G20 정상회의 : 12월 14~15일 미국 마이애미에서 G20 정상회의 개최. 미국이..."
+      ]
     },
     {
       "id": "HANAchina/73931",
@@ -8768,8 +8773,7 @@
       "datetime": "2026-12-13T02:58:34.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "credit",
-        "power"
+        "market-note"
       ],
       "score": 70,
       "hasText": true,
@@ -8779,8 +8783,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>AI주 급락 속 미국 가치주, 2000년 이후 가장 높은 상대수익률 기록 (중국언론) •AI 관련주가 급락하면서 저평가·안정적 경영을 특징으로 하는 가치주가 성장주 대비 2000년 이후 가장 큰..."
+      "summary": ">>AI주 급락 속 미국 가치주, 2000년 이후 가장 높은 상대수익률 기록 (중국언론) •AI 관련주가 급락하면서 저평가·안정적 경영을 특징으로 하는 가치주가 성장주 대비 2000년 이후 가장 큰...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73930",
@@ -8789,19 +8793,18 @@
       "datetime": "2026-12-13T02:55:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "power",
-        "equity"
+        "power"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
+      "summary": ">>미국 빅테크, 데이터센터 비밀유지협약 사용 중단 확산 •미국 주정부와 연방정부의 압박 및 데이터센터 건설에 대한 주민 반발로 빅테크들이 정부 관계자와의 비밀유지협약(NDA)을 폐기. Microsoft는...",
+      "lead": 1,
       "tickers": [
         "MSFT",
         "GOOG",
         "AMZN",
         "ORCL"
-      ],
-      "summary": ">>미국 빅테크, 데이터센터 비밀유지협약 사용 중단 확산 •미국 주정부와 연방정부의 압박 및 데이터센터 건설에 대한 주민 반발로 빅테크들이 정부 관계자와의 비밀유지협약(NDA)을 폐기. Microsoft는..."
+      ]
     },
     {
       "id": "HANAchina/73928",
@@ -10759,7 +10762,10 @@
       "unconfirmed": false,
       "date": "2026-12-14",
       "at": "2026-12-14T01:41:33.000Z",
-      "post": "HANAchina/73970"
+      "post": "HANAchina/73970",
+      "posts": [
+        "HANAchina/73970"
+      ]
     },
     {
       "kind": "event",
