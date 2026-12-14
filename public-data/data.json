@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generatedAt": "2026-12-14T08:21:11.009Z",
+  "generatedAt": "2026-12-14T08:51:04.167Z",
   "source": "github-actions",
   "symbolsOk": 82,
   "symbolsFail": 0,
@@ -9,11 +9,11 @@
    "market-quotes": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "market-quotes",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z"
+     "generatedAt": "2026-12-14T08:51:04.167Z"
     },
     "batchLimit": null,
     "counts": {
@@ -35,7 +35,7 @@
      "transientFailed": 0,
      "legacyUnknown": 0
     },
-    "lastSuccessfulObservation": "2026-12-14T08:21:11.009Z",
+    "lastSuccessfulObservation": "2026-12-14T08:51:04.167Z",
     "publication": {
      "status": "SUCCESS",
      "reason": "every attempted target was updated",
@@ -48,38 +48,38 @@
    "news": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "news",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z"
+     "generatedAt": "2026-12-14T08:51:04.167Z"
     },
     "batchLimit": null,
     "counts": {
      "eligible": 44,
      "attempted": 44,
-     "updated": 42,
-     "retained": 1,
+     "updated": 43,
+     "retained": 0,
      "pendingEligible": 1
     },
     "thisBatch": {
-     "updated": 42,
+     "updated": 43,
      "terminalUnsupported": 0,
-     "transientFailed": 2,
-     "recorded": 2
+     "transientFailed": 1,
+     "recorded": 1
     },
     "ledger": {
-     "total": 2,
+     "total": 1,
      "terminalUnsupported": 0,
-     "transientFailed": 2,
+     "transientFailed": 1,
      "legacyUnknown": 0
     },
-    "lastSuccessfulObservation": "2026-12-14T08:21:11.009Z",
+    "lastSuccessfulObservation": "2026-12-14T08:51:04.167Z",
     "publication": {
      "status": "PARTIAL",
      "reason": "some attempted targets were not updated",
      "allowsPartial": true,
-     "basis": "counts are search feeds; the bundle holds 126 article(s), 71 collected this run",
+     "basis": "counts are search feeds; the bundle holds 126 article(s), 73 collected this run",
      "terminalExcludedFromBatchFailures": true,
      "generatedAtIsNotFreshness": true
     }
@@ -87,11 +87,11 @@
    "macro-fred": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "macro-fred",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z",
+     "generatedAt": "2026-12-14T08:51:04.167Z",
      "comparatorGaps": []
     },
     "batchLimit": null,
@@ -114,7 +114,7 @@
      "transientFailed": 0,
      "legacyUnknown": 0
     },
-    "lastSuccessfulObservation": "2026-12-14T08:21:11.009Z",
+    "lastSuccessfulObservation": "2026-12-14T08:51:04.167Z",
     "publication": {
      "status": "SUCCESS",
      "reason": "every attempted target was updated",
@@ -127,11 +127,11 @@
    "macro-bls": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "macro-bls",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z",
+     "generatedAt": "2026-12-14T08:51:04.167Z",
      "comparatorGaps": []
     },
     "batchLimit": null,
@@ -167,11 +167,11 @@
    "macro-bea": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "macro-bea",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z"
+     "generatedAt": "2026-12-14T08:51:04.167Z"
     },
     "batchLimit": null,
     "counts": {
@@ -193,7 +193,7 @@
      "transientFailed": 0,
      "legacyUnknown": 0
     },
-    "lastSuccessfulObservation": "2026-12-14T08:21:11.071Z",
+    "lastSuccessfulObservation": "2026-12-14T08:51:04.214Z",
     "publication": {
      "status": "SUCCESS",
      "reason": "every attempted target was updated",
@@ -206,22 +206,22 @@
    "treasury-curve": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "treasury-curve",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z"
+     "generatedAt": "2026-12-14T08:51:04.167Z"
     },
     "batchLimit": null,
     "counts": {
      "eligible": 1,
-     "attempted": 0,
-     "updated": 0,
-     "retained": 1,
+     "attempted": 1,
+     "updated": 1,
+     "retained": 0,
      "pendingEligible": 0
     },
     "thisBatch": {
-     "updated": 0,
+     "updated": 1,
      "terminalUnsupported": 0,
      "transientFailed": 0,
      "recorded": 0
@@ -232,10 +232,10 @@
      "transientFailed": 0,
      "legacyUnknown": 0
     },
-    "lastSuccessfulObservation": "2026-12-14T07:51:12.449Z",
+    "lastSuccessfulObservation": "2026-12-14T08:51:04.214Z",
     "publication": {
-     "status": "NOT_ATTEMPTED",
-     "reason": "no target was due in this batch",
+     "status": "SUCCESS",
+     "reason": "every attempted target was updated",
      "allowsPartial": true,
      "basis": "per-plane independent collection; retained eligible values stay published while a failed refresh keeps the previous artifact",
      "terminalExcludedFromBatchFailures": true,
@@ -245,11 +245,11 @@
    "surveys-aaii": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "surveys-aaii",
-    "runId": "fetch-data:2026-12-14T08:21:11.009Z",
-    "attemptedAt": "2026-12-14T08:21:11.009Z",
+    "runId": "fetch-data:2026-12-14T08:51:04.167Z",
+    "attemptedAt": "2026-12-14T08:51:04.167Z",
     "sourceRevision": null,
     "inputWatermarks": {
-     "generatedAt": "2026-12-14T08:21:11.009Z"
+     "generatedAt": "2026-12-14T08:51:04.167Z"
     },
     "batchLimit": null,
     "counts": {
@@ -299,8 +299,8 @@
   "fredLkgSource": null,
   "macroKeyCount": 61,
   "fredFetchedKeyCount": 23,
-  "fredAttemptedAt": "2026-12-14T08:21:11.065Z",
-  "fredLastSuccessfulAt": "2026-12-14T08:21:11.065Z",
+  "fredAttemptedAt": "2026-12-14T08:51:04.209Z",
+  "fredLastSuccessfulAt": "2026-12-14T08:51:04.209Z",
   "fredStatus": "complete",
   "fredExpectedSeriesCount": 23,
   "fredSuccessfulSeries": [
@@ -332,24 +332,24 @@
   "blsStatus": "cached-fresh",
   "blsSeriesCount": 8,
   "blsFailedSeries": [],
-  "blsAttemptedAt": "2026-12-14T08:21:11.071Z",
+  "blsAttemptedAt": "2026-12-14T08:51:04.213Z",
   "blsLastSuccessfulAt": "2026-12-14T04:51:18.488Z",
   "beaStatus": "ok",
-  "beaAttemptedAt": "2026-12-14T08:21:11.071Z",
-  "beaLastSuccessfulAt": "2026-12-14T08:21:11.071Z",
+  "beaAttemptedAt": "2026-12-14T08:51:04.214Z",
+  "beaLastSuccessfulAt": "2026-12-14T08:51:04.214Z",
   "beaReleaseAt": "2026-11-25T12:30:00.000Z",
   "beaNextReleaseAt": "2026-12-23T12:30:00.000Z",
-  "treasuryStatus": "cached-fresh",
-  "treasuryAttemptedAt": "2026-12-14T08:21:11.072Z",
-  "treasuryLastSuccessfulAt": "2026-12-14T07:51:12.449Z",
+  "treasuryStatus": "ok",
+  "treasuryAttemptedAt": "2026-12-14T08:51:04.214Z",
+  "treasuryLastSuccessfulAt": "2026-12-14T08:51:04.214Z",
   "treasuryObservedAt": "2026-12-11",
   "aaiiStatus": "current-reference",
-  "aaiiAttemptedAt": "2026-12-14T08:21:11.074Z",
+  "aaiiAttemptedAt": "2026-12-14T08:51:04.216Z",
   "aaiiFetchedAt": "2026-12-14T06:51:30.116Z",
   "aaiiObservedAt": "2026-12-09",
   "aaiiRelayUsed": true,
   "fredHyOasStatus": "cached-fresh",
-  "fredHyOasAttemptedAt": "2026-12-14T08:21:11.073Z",
+  "fredHyOasAttemptedAt": "2026-12-14T08:51:04.215Z",
   "fredHyOasLastSuccessfulAt": "2026-12-13T22:31:01.422Z",
   "fredHyOasObservedAt": "2026-12-10",
   "newsOk": true,
@@ -383,85 +383,85 @@
     "candidates": 107,
     "taken": 22,
     "passed": {
-     "same-event": 67,
+     "same-event": 69,
      "publisher-cap": 3,
      "entity-cap": 7,
      "tier3-one-subject": 5,
-     "entity-cap-bundle": 3
+     "entity-cap-bundle": 1
     },
     "eventSeats": 1
    },
    {
     "lane": "rates-credit",
     "seats": 20,
-    "candidates": 50,
+    "candidates": 67,
     "taken": 14,
     "passed": {
-     "same-event": 14,
+     "same-event": 16,
      "publisher-cap": 5,
-     "entity-cap-bundle": 3,
-     "tier3-one-subject": 10,
-     "tier3-share": 4
+     "tier3-one-subject": 13,
+     "entity-cap-bundle": 4,
+     "tier3-share": 15
     }
    },
    {
     "lane": "ai-semis",
     "seats": 20,
-    "candidates": 189,
+    "candidates": 187,
     "taken": 22,
     "passed": {
      "same-event": 34,
      "entity-cap": 2,
-     "publisher-cap": 3,
-     "lane-full": 118,
-     "tier3-one-subject": 10
+     "publisher-cap": 5,
+     "tier3-one-subject": 9,
+     "lane-full": 115
     },
-    "eventSeats": 6,
+    "eventSeats": 5,
     "leaderEventSeats": 2
    },
    {
     "lane": "companies",
     "seats": 28,
-    "candidates": 149,
+    "candidates": 143,
     "taken": 21,
     "passed": {
-     "same-event": 54,
+     "same-event": 53,
      "publisher-cap": 11,
      "mover-second-headline": 14,
-     "tier3-share": 49
+     "tier3-share": 44
     }
    },
    {
     "lane": "financials",
     "seats": 8,
-    "candidates": 22,
+    "candidates": 18,
     "taken": 4,
     "passed": {
-     "same-event": 10,
-     "tier3-one-subject": 3,
-     "publisher-cap": 4,
+     "same-event": 9,
+     "tier3-one-subject": 2,
+     "publisher-cap": 2,
      "entity-cap-bundle": 1
     }
    },
    {
     "lane": "energy-geo",
     "seats": 20,
-    "candidates": 77,
+    "candidates": 78,
     "taken": 18,
     "passed": {
-     "same-event": 38,
+     "same-event": 37,
      "publisher-cap": 6,
-     "tier3-one-subject": 13,
-     "entity-cap": 2
+     "tier3-one-subject": 14,
+     "entity-cap": 3
     }
    },
    {
     "lane": "healthcare",
     "seats": 6,
-    "candidates": 21,
+    "candidates": 22,
     "taken": 1,
     "passed": {
-     "same-event": 10,
+     "same-event": 11,
      "publisher-cap": 2,
      "tier3-one-subject": 7,
      "entity-cap-bundle": 1
@@ -485,7 +485,7 @@
     "parsed": 40,
     "inWindow": 8,
     "kept": 5,
-    "selected": 0,
+    "selected": 1,
     "dropped": {
      "low-quality-source": 3
     },
@@ -495,12 +495,12 @@
      "Simply Wall St": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 24245,
-    "selectedTotal": 2725
+    "runs": 1895,
+    "keptTotal": 24250,
+    "selectedTotal": 2726
    },
    {
     "source": "Google News - Wires",
@@ -514,12 +514,12 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 29779,
-    "selectedTotal": 7665
+    "runs": 1895,
+    "keptTotal": 29795,
+    "selectedTotal": 7679
    },
    {
     "source": "Google News - US markets",
@@ -537,80 +537,84 @@
      "scanx.trade": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 20829,
-    "selectedTotal": 1032
+    "runs": 1895,
+    "keptTotal": 20846,
+    "selectedTotal": 1034
    },
    {
     "source": "Google News - AI/Semis",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 18,
-    "kept": 5,
+    "inWindow": 16,
+    "kept": 6,
     "selected": 0,
     "dropped": {
-     "low-quality-source": 12,
+     "low-quality-source": 9,
      "not-article-filter": 1
     },
     "lowQualitySources": {
-     "TradingKey": 7,
+     "TradingKey": 4,
      "Simply Wall St": 4,
      "scanx.trade": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 14894,
+    "runs": 1895,
+    "keptTotal": 14900,
     "selectedTotal": 1663
    },
    {
     "source": "Google News - Geopolitics/Energy",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 12,
-    "kept": 10,
+    "inWindow": 13,
+    "kept": 11,
     "selected": 0,
     "dropped": {
      "no-market-topic": 2
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 32204,
+    "runs": 1895,
+    "keptTotal": 32215,
     "selectedTotal": 1020
    },
    {
     "source": "Google News - FX/Bonds",
-    "status": "error",
-    "parsed": 0,
-    "inWindow": 0,
-    "kept": 0,
-    "selected": 0,
-    "dropped": {},
-    "lowQualitySources": {},
-    "error": "HTTP 429",
-    "missStreak": 1,
-    "lastHealthyAt": "2026-12-14T07:51:12.401Z",
+    "status": "ok",
+    "parsed": 40,
+    "inWindow": 18,
+    "kept": 15,
+    "selected": 2,
+    "dropped": {
+     "low-quality-source": 3
+    },
+    "lowQualitySources": {
+     "Markets.com": 2,
+     "Vietnam.vn": 1
+    },
+    "missStreak": 0,
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 20146,
-    "selectedTotal": 2871
+    "runs": 1895,
+    "keptTotal": 20161,
+    "selectedTotal": 2873
    },
    {
     "source": "Google News - Credit/Funding",
     "status": "ok",
-    "parsed": 36,
-    "inWindow": 19,
-    "kept": 18,
+    "parsed": 37,
+    "inWindow": 21,
+    "kept": 20,
     "selected": 4,
     "dropped": {
      "low-quality-source": 1
@@ -619,38 +623,38 @@
      "BigGo Finance": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 9676,
-    "selectedTotal": 1961
+    "runs": 1895,
+    "keptTotal": 9696,
+    "selectedTotal": 1965
    },
    {
     "source": "Google News - Analyst/Earnings",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 16,
+    "inWindow": 17,
     "kept": 3,
     "selected": 1,
     "dropped": {
      "not-article-filter": 6,
      "no-market-topic": 2,
-     "low-quality-source": 5
+     "low-quality-source": 6
     },
     "lowQualitySources": {
-     "scanx.trade": 1,
+     "scanx.trade": 2,
      "Simply Wall St": 2,
      "TradingKey": 1,
      "Benzinga": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 9652,
-    "selectedTotal": 1210
+    "runs": 1895,
+    "keptTotal": 9655,
+    "selectedTotal": 1211
    },
    {
     "source": "Google News - Korea markets",
@@ -662,12 +666,12 @@
     "dropped": {},
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 28599,
-    "selectedTotal": 4079
+    "runs": 1895,
+    "keptTotal": 28602,
+    "selectedTotal": 4080
    },
    {
     "source": "연합뉴스",
@@ -681,12 +685,12 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 12801,
-    "selectedTotal": 2033
+    "runs": 1895,
+    "keptTotal": 12803,
+    "selectedTotal": 2034
    },
    {
     "source": "조선비즈",
@@ -700,12 +704,12 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-28T20:21:31.117Z",
     "countedSince": "2026-11-28T20:21:31.117Z",
-    "runs": 504,
-    "keptTotal": 6807,
-    "selectedTotal": 1868
+    "runs": 505,
+    "keptTotal": 6816,
+    "selectedTotal": 1872
    },
    {
     "source": "Google News - AI narrative/Memory",
@@ -719,34 +723,34 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 24559,
-    "selectedTotal": 2952
+    "runs": 1895,
+    "keptTotal": 24562,
+    "selectedTotal": 2953
    },
    {
     "source": "Google News - Positioning/Sovereign/Politics",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 21,
+    "inWindow": 19,
     "kept": 9,
     "selected": 2,
     "dropped": {
-     "no-market-topic": 11,
+     "no-market-topic": 9,
      "low-quality-source": 1
     },
     "lowQualitySources": {
      "Crypto Briefing": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-19T12:50:31.698Z",
     "countedSince": "2026-10-19T15:51:18.979Z",
-    "runs": 1894,
-    "keptTotal": 14661,
-    "selectedTotal": 3362
+    "runs": 1895,
+    "keptTotal": 14670,
+    "selectedTotal": 3364
    },
    {
     "source": "Google News - Energy/Commodities",
@@ -758,12 +762,12 @@
     "dropped": {},
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-29T14:21:30.514Z",
     "countedSince": "2026-10-29T14:21:30.514Z",
-    "runs": 1606,
-    "keptTotal": 24730,
-    "selectedTotal": 2490
+    "runs": 1607,
+    "keptTotal": 24740,
+    "selectedTotal": 2491
    },
    {
     "source": "Google News - Crypto",
@@ -777,27 +781,27 @@
     },
     "lowQualitySources": {
      "24/7 Wall St.": 1,
-     "stonex.com": 1,
-     "The Motley Fool": 1
+     "The Motley Fool": 1,
+     "stonex.com": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-29T14:21:30.514Z",
     "countedSince": "2026-10-29T14:21:30.514Z",
-    "runs": 1606,
-    "keptTotal": 19811,
-    "selectedTotal": 1731
+    "runs": 1607,
+    "keptTotal": 19818,
+    "selectedTotal": 1732
    },
    {
     "source": "Google News - Healthcare/Biotech",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 23,
+    "inWindow": 22,
     "kept": 13,
     "selected": 0,
     "dropped": {
-     "not-article-filter": 5,
      "low-quality-source": 3,
+     "not-article-filter": 4,
      "no-market-topic": 2
     },
     "lowQualitySources": {
@@ -805,33 +809,32 @@
      "MarketBeat": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-29T14:21:30.514Z",
     "countedSince": "2026-10-29T14:21:30.514Z",
-    "runs": 1606,
-    "keptTotal": 14952,
+    "runs": 1607,
+    "keptTotal": 14965,
     "selectedTotal": 1732
    },
    {
     "source": "Google News - Japan/China/Europe",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 3,
+    "inWindow": 2,
     "kept": 1,
     "selected": 0,
     "dropped": {
-     "low-quality-source": 2
+     "low-quality-source": 1
     },
     "lowQualitySources": {
-     "24/7 Wall St.": 1,
      "Crypto Briefing": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-10-29T14:21:30.514Z",
     "countedSince": "2026-10-29T14:21:30.514Z",
-    "runs": 1606,
-    "keptTotal": 13599,
+    "runs": 1607,
+    "keptTotal": 13600,
     "selectedTotal": 3220
    },
    {
@@ -850,31 +853,31 @@
      "TradingKey": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-03T12:55:11.996Z",
     "countedSince": "2026-11-03T12:55:11.996Z",
-    "runs": 1445,
-    "keptTotal": 21450,
-    "selectedTotal": 2047
+    "runs": 1446,
+    "keptTotal": 21461,
+    "selectedTotal": 2048
    },
    {
     "source": "Google News - Election sectors",
     "status": "ok",
     "parsed": 39,
-    "inWindow": 19,
-    "kept": 8,
+    "inWindow": 18,
+    "kept": 7,
     "selected": 1,
     "dropped": {
      "no-market-topic": 11
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-03T12:55:11.996Z",
     "countedSince": "2026-11-03T12:55:11.996Z",
-    "runs": 1445,
-    "keptTotal": 10295,
-    "selectedTotal": 1057
+    "runs": 1446,
+    "keptTotal": 10302,
+    "selectedTotal": 1058
    },
    {
     "source": "Google News - Company results",
@@ -891,24 +894,24 @@
      "Benzinga": 3
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 7807,
+    "runs": 557,
+    "keptTotal": 7816,
     "selectedTotal": 797
    },
    {
     "source": "Google News - Results reactions",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 17,
+    "inWindow": 18,
     "kept": 3,
     "selected": 1,
     "dropped": {
      "no-market-topic": 1,
      "low-quality-source": 9,
-     "not-article-filter": 4
+     "not-article-filter": 5
     },
     "lowQualitySources": {
      "Markets.com": 1,
@@ -916,35 +919,35 @@
      "Stocktwits": 3
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 5634,
-    "selectedTotal": 311
+    "runs": 557,
+    "keptTotal": 5637,
+    "selectedTotal": 312
    },
    {
     "source": "Google News - Banks/Financials",
     "status": "ok",
     "parsed": 40,
-    "inWindow": 15,
-    "kept": 11,
+    "inWindow": 8,
+    "kept": 5,
     "selected": 1,
     "dropped": {
      "no-market-topic": 1,
-     "low-quality-source": 3
+     "low-quality-source": 2
     },
     "lowQualitySources": {
-     "Benzinga": 2,
+     "Benzinga": 1,
      "24/7 Wall St.": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 7424,
-    "selectedTotal": 827
+    "runs": 557,
+    "keptTotal": 7429,
+    "selectedTotal": 828
    },
    {
     "source": "Google News - Wires: Chips/AI",
@@ -959,89 +962,89 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 17630,
-    "selectedTotal": 4515
+    "runs": 557,
+    "keptTotal": 17649,
+    "selectedTotal": 4525
    },
    {
     "source": "Google News - Wires: Companies",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 34,
+    "inWindow": 33,
     "kept": 15,
     "selected": 2,
     "dropped": {
-     "no-market-topic": 18,
+     "no-market-topic": 17,
      "not-article-filter": 1
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 13671,
-    "selectedTotal": 3667
+    "runs": 557,
+    "keptTotal": 13686,
+    "selectedTotal": 3669
    },
    {
     "source": "Google News - Wires: Energy/Commodities",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 35,
+    "inWindow": 33,
     "kept": 18,
     "selected": 5,
     "dropped": {
-     "no-market-topic": 15,
+     "no-market-topic": 13,
      "not-article-filter": 2
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 18843,
-    "selectedTotal": 5279
+    "runs": 557,
+    "keptTotal": 18861,
+    "selectedTotal": 5284
    },
    {
     "source": "Google News - Wires: Banks",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 38,
-    "kept": 16,
+    "inWindow": 36,
+    "kept": 17,
     "selected": 4,
     "dropped": {
-     "no-market-topic": 22
+     "no-market-topic": 19
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 17115,
-    "selectedTotal": 5409
+    "runs": 557,
+    "keptTotal": 17132,
+    "selectedTotal": 5413
    },
    {
     "source": "Google News - Wires: Credit/Bonds",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 10,
-    "kept": 5,
+    "inWindow": 9,
+    "kept": 6,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 5
+     "no-market-topic": 3
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 8678,
+    "runs": 557,
+    "keptTotal": 8684,
     "selectedTotal": 1844
    },
    {
@@ -1049,20 +1052,20 @@
     "status": "ok",
     "parsed": 100,
     "inWindow": 19,
-    "kept": 8,
+    "kept": 9,
     "selected": 1,
     "dropped": {
-     "no-market-topic": 10,
+     "no-market-topic": 9,
      "not-article-filter": 1
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 12359,
-    "selectedTotal": 1722
+    "runs": 557,
+    "keptTotal": 12368,
+    "selectedTotal": 1723
    },
    {
     "source": "Google News - Wires: Inflation previews",
@@ -1076,38 +1079,38 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-10T06:21:25.586Z",
     "countedSince": "2026-12-10T06:21:25.586Z",
-    "runs": 147,
-    "keptTotal": 3424,
+    "runs": 148,
+    "keptTotal": 3428,
     "selectedTotal": 51
    },
    {
     "source": "Google News - Wires: Fiscal/Trade/Regulation",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 11,
+    "inWindow": 10,
     "kept": 2,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 9
+     "no-market-topic": 8
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-10T06:21:25.586Z",
     "countedSince": "2026-12-10T06:21:25.586Z",
-    "runs": 147,
-    "keptTotal": 1168,
+    "runs": 148,
+    "keptTotal": 1170,
     "selectedTotal": 270
    },
    {
     "source": "Google News - Wires: Crypto",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 50,
-    "kept": 15,
+    "inWindow": 49,
+    "kept": 14,
     "selected": 1,
     "dropped": {
      "no-market-topic": 34,
@@ -1115,30 +1118,30 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 13881,
-    "selectedTotal": 2143
+    "runs": 557,
+    "keptTotal": 13895,
+    "selectedTotal": 2144
    },
    {
     "source": "Google News - Wires: AI labs/Big Tech",
     "status": "ok",
     "parsed": 100,
     "inWindow": 13,
-    "kept": 11,
+    "kept": 9,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 2
+     "no-market-topic": 4
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 7430,
+    "runs": 322,
+    "keptTotal": 7439,
     "selectedTotal": 243
    },
    {
@@ -1153,43 +1156,42 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 2857,
+    "runs": 322,
+    "keptTotal": 2861,
     "selectedTotal": 449
    },
    {
     "source": "Google News - AI set: openai",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 34,
-    "kept": 30,
-    "selected": 4,
+    "inWindow": 30,
+    "kept": 27,
+    "selected": 3,
     "dropped": {
-     "low-quality-source": 3,
-     "no-market-topic": 1
+     "no-market-topic": 1,
+     "low-quality-source": 2
     },
     "lowQualitySources": {
      "The Motley Fool": 1,
-     "Benzinga": 1,
-     "Crypto Briefing": 1
+     "Benzinga": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 9671,
-    "selectedTotal": 436
+    "runs": 322,
+    "keptTotal": 9698,
+    "selectedTotal": 439
    },
    {
     "source": "Google News - AI set: anthropic",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 20,
-    "kept": 16,
+    "inWindow": 21,
+    "kept": 17,
     "selected": 0,
     "dropped": {
      "no-market-topic": 3,
@@ -1199,62 +1201,62 @@
      "Crypto Briefing": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 10033,
+    "runs": 322,
+    "keptTotal": 10050,
     "selectedTotal": 290
    },
    {
     "source": "Google News - AI set: google",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 38,
-    "kept": 23,
+    "inWindow": 35,
+    "kept": 20,
     "selected": 1,
     "dropped": {
      "low-quality-source": 1,
-     "no-market-topic": 7,
-     "off-topic-filter": 7
+     "no-market-topic": 6,
+     "off-topic-filter": 8
     },
     "lowQualitySources": {
      "BigGo Finance": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 12065,
-    "selectedTotal": 437
+    "runs": 322,
+    "keptTotal": 12085,
+    "selectedTotal": 438
    },
    {
     "source": "Google News - AI set: meta",
     "status": "ok",
-    "parsed": 43,
+    "parsed": 44,
     "inWindow": 21,
-    "kept": 15,
+    "kept": 14,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 5,
+     "no-market-topic": 6,
      "low-quality-source": 1
     },
     "lowQualitySources": {
      "Vietnam.vn": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 5502,
+    "runs": 322,
+    "keptTotal": 5516,
     "selectedTotal": 125
    },
    {
     "source": "Google News - AI set: amazon",
     "status": "ok",
-    "parsed": 66,
+    "parsed": 67,
     "inWindow": 30,
     "kept": 13,
     "selected": 1,
@@ -1269,39 +1271,39 @@
      "Stocktwits": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 6167,
-    "selectedTotal": 127
+    "runs": 322,
+    "keptTotal": 6180,
+    "selectedTotal": 128
    },
    {
     "source": "Google News - AI set: microsoft",
     "status": "ok",
-    "parsed": 53,
+    "parsed": 54,
     "inWindow": 27,
-    "kept": 22,
+    "kept": 23,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 4,
+     "no-market-topic": 3,
      "low-quality-source": 1
     },
     "lowQualitySources": {
      "Simply Wall St": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 11588,
+    "runs": 322,
+    "keptTotal": 11611,
     "selectedTotal": 473
    },
    {
     "source": "Google News - AI set: apple",
     "status": "ok",
-    "parsed": 50,
+    "parsed": 49,
     "inWindow": 27,
     "kept": 17,
     "selected": 1,
@@ -1313,47 +1315,46 @@
      "Vietnam.vn": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 8896,
-    "selectedTotal": 207
+    "runs": 322,
+    "keptTotal": 8913,
+    "selectedTotal": 208
    },
    {
     "source": "Google News - AI set: spacex",
     "status": "ok",
     "parsed": 100,
-    "inWindow": 59,
-    "kept": 25,
+    "inWindow": 57,
+    "kept": 24,
     "selected": 2,
     "dropped": {
-     "no-market-topic": 26,
+     "no-market-topic": 24,
      "low-quality-source": 7,
-     "not-article-filter": 1
+     "not-article-filter": 2
     },
     "lowQualitySources": {
-     "The Motley Fool": 5,
-     "NextBigFuture.com": 1,
-     "Crypto Briefing": 1
+     "The Motley Fool": 6,
+     "NextBigFuture.com": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 6359,
-    "selectedTotal": 462
+    "runs": 322,
+    "keptTotal": 6383,
+    "selectedTotal": 464
    },
    {
     "source": "Google News - AI set: xai",
     "status": "ok",
-    "parsed": 58,
-    "inWindow": 28,
+    "parsed": 57,
+    "inWindow": 27,
     "kept": 23,
     "selected": 0,
     "dropped": {
-     "no-market-topic": 2,
+     "no-market-topic": 1,
      "low-quality-source": 3
     },
     "lowQualitySources": {
@@ -1362,11 +1363,11 @@
      "Stocktwits": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-04T03:51:04.842Z",
     "countedSince": "2026-12-04T03:51:04.842Z",
-    "runs": 321,
-    "keptTotal": 11542,
+    "runs": 322,
+    "keptTotal": 11565,
     "selectedTotal": 171
    },
    {
@@ -1382,12 +1383,12 @@
     },
     "lowQualitySources": {},
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-11-27T02:51:01.638Z",
     "countedSince": "2026-11-27T02:51:01.638Z",
-    "runs": 556,
-    "keptTotal": 4599,
-    "selectedTotal": 1114
+    "runs": 557,
+    "keptTotal": 4604,
+    "selectedTotal": 1115
    },
    {
     "source": "Federal Reserve",
@@ -1398,40 +1399,41 @@
     "selected": 0,
     "dropped": {},
     "lowQualitySources": {},
-    "missStreak": 114,
+    "missStreak": 115,
     "lastHealthyAt": "2026-12-10T22:51:00.765Z",
     "firstSeenAt": "2026-10-29T14:21:30.514Z",
     "countedSince": "2026-10-29T14:21:30.514Z",
-    "runs": 1606,
+    "runs": 1607,
     "keptTotal": 339,
     "selectedTotal": 215
    },
    {
     "source": "Google News - Movers",
     "status": "ok",
-    "parsed": 138,
-    "inWindow": 29,
+    "parsed": 142,
+    "inWindow": 30,
     "kept": 22,
     "selected": 2,
     "dropped": {
-     "other-company": 61,
-     "low-quality-source": 6,
+     "other-company": 63,
+     "low-quality-source": 7,
      "not-article-filter": 1
     },
     "lowQualitySources": {
      "scanx.trade": 1,
      "24/7 Wall St.": 2,
+     "TradingKey": 1,
      "Markets.com": 1,
      "Pluang": 1,
      "GuruFocus": 1
     },
     "missStreak": 0,
-    "lastHealthyAt": "2026-12-14T08:21:11.009Z",
+    "lastHealthyAt": "2026-12-14T08:51:04.167Z",
     "firstSeenAt": "2026-12-11T23:51:09.020Z",
     "countedSince": "2026-12-11T23:51:09.020Z",
-    "runs": 66,
-    "keptTotal": 1946,
-    "selectedTotal": 185
+    "runs": 67,
+    "keptTotal": 1968,
+    "selectedTotal": 187
    }
   ],
   "newsPublisherCount": 51,
@@ -1449,17 +1451,17 @@
   "newsScoreMin": 45,
   "newsScoreMax": 76,
   "marketSurveysStatus": "web-research-captured-reference",
-  "marketSurveysCheckedAt": "2026-12-14T08:21:11.074Z",
+  "marketSurveysCheckedAt": "2026-12-14T08:51:04.216Z",
   "marketSurveysWebResearchCheckedAt": "2026-08-21T15:00:00Z",
   "officialReferencesCheckedAt": "2026-12-14T04:52:13.397Z",
-  "elapsedMs": 21111,
-  "attemptedAt": "2026-12-14T08:21:11.009Z",
-  "artifactGeneratedAt": "2026-12-14T08:21:11.009Z",
+  "elapsedMs": 21448,
+  "attemptedAt": "2026-12-14T08:51:04.167Z",
+  "artifactGeneratedAt": "2026-12-14T08:51:04.167Z",
   "schema": 1,
   "headlineTranslation": {
-   "reused": 130,
-   "translated": 7,
-   "pending": 8,
+   "reused": 133,
+   "translated": 4,
+   "pending": 5,
    "provider": "shared-ai",
    "reason": null,
    "freeReason": "workers-ai-low-yield",
@@ -1478,17 +1480,17 @@
   "aiUsage": {
    "schemaVersion": "aio-pipeline-ai-usage.v1",
    "configured": true,
-   "sharedRequests": 9,
+   "sharedRequests": 3,
    "workersAiRequests": 1,
-   "inputTokens": 96771,
-   "outputTokens": 19429,
+   "inputTokens": 100221,
+   "outputTokens": 2872,
    "purposes": {
     "headline-translation": {
      "requests": 1,
      "ok": 1,
      "failures": {},
-     "inputTokens": 651,
-     "outputTokens": 117,
+     "inputTokens": 679,
+     "outputTokens": 600,
      "outcome": "translated"
     },
     "headline-translation:workers-ai": {
@@ -1497,12 +1499,12 @@
      "failures": {}
     },
     "market-analysis": {
-     "requests": 1,
-     "ok": 1,
+     "requests": 2,
+     "ok": 2,
      "failures": {},
-     "inputTokens": 49740,
-     "outputTokens": 983,
-     "outcome": "verified"
+     "inputTokens": 99542,
+     "outputTokens": 2272,
+     "outcome": "verified-after-retry"
     },
     "market-investigation": {
      "requests": 0,
@@ -1511,12 +1513,10 @@
      "outcome": "blocked-key-held"
     },
     "screen-reading": {
-     "requests": 7,
-     "ok": 7,
+     "requests": 0,
+     "ok": 0,
      "failures": {},
-     "inputTokens": 46380,
-     "outputTokens": 18329,
-     "outcome": "verified-after-retry"
+     "outcome": "blocked-key-held"
     },
     "slot-summary": {
      "requests": 0,
@@ -1527,10 +1527,10 @@
    }
   },
   "marketSnapshotPublished": true,
-  "marketSnapshotAttemptedAt": "2026-12-14T08:21:11.009Z",
-  "marketSnapshotPublishedAt": "2026-12-14T08:21:11.009Z",
-  "marketSnapshotAttemptRevision": "market-snapshot:2026-12-14T08:21:11.009Z:f94237f9",
-  "marketSnapshotLastSuccessfulAt": "2026-12-14T08:21:11.009Z",
+  "marketSnapshotAttemptedAt": "2026-12-14T08:51:04.167Z",
+  "marketSnapshotPublishedAt": "2026-12-14T08:51:04.167Z",
+  "marketSnapshotAttemptRevision": "market-snapshot:2026-12-14T08:51:04.167Z:3a8f6155",
+  "marketSnapshotLastSuccessfulAt": "2026-12-14T08:51:04.167Z",
   "marketSnapshotCoverage": {
    "required": 16,
    "observed": 16,
@@ -1538,24 +1538,24 @@
    "tier0Required": 16,
    "tier0Observed": 16
   },
-  "marketSnapshotRevision": "market-snapshot:2026-12-14T08:21:11.009Z:f94237f9",
+  "marketSnapshotRevision": "market-snapshot:2026-12-14T08:51:04.167Z:3a8f6155",
   "cycleId": "kst-0800-2026-12-13T23:00:00.000Z",
   "cycleStatus": "PUBLISHED",
   "marketCycleFreshnessSlaHours": 12,
   "cycleComponents": {
-   "marketSnapshotRevision": "market-snapshot:2026-12-14T08:21:11.009Z:f94237f9",
+   "marketSnapshotRevision": "market-snapshot:2026-12-14T08:51:04.167Z:3a8f6155",
    "marketSnapshotPublished": true,
    "quoteCount": 82,
    "requiredQuoteCount": 82,
-   "newsGeneratedAt": "2026-12-14T08:21:11.009Z",
+   "newsGeneratedAt": "2026-12-14T08:51:04.167Z",
    "newsCount": 126,
    "minimumNewsCount": 10,
    "historyCycleEnd": "2026-12-13T23:00:00.000Z",
    "historyUpdated": true,
    "telegramDigestExpected": true
   },
-  "cycleManifestRevision": "kst-0800-2026-12-13T23:00:00.000Z:market-snapshot:2026-12-14T08:21:11.009Z:f94237f9",
-  "cycleManifestAttemptRevision": "market-snapshot:2026-12-14T08:21:11.009Z:f94237f9",
+  "cycleManifestRevision": "kst-0800-2026-12-13T23:00:00.000Z:market-snapshot:2026-12-14T08:51:04.167Z:3a8f6155",
+  "cycleManifestAttemptRevision": "market-snapshot:2026-12-14T08:51:04.167Z:3a8f6155",
   "cycleBlockers": [],
   "fmpHasKey": false,
   "secFundamentalsOk": true,
@@ -1610,7 +1610,7 @@
    "sourceUrl": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
    "fetchedAt": "2026-12-14T04:51:18.488Z",
    "lastSuccessfulAt": "2026-12-14T04:51:18.488Z",
-   "attemptedAt": "2026-12-14T08:21:11.071Z",
+   "attemptedAt": "2026-12-14T08:51:04.213Z",
    "releaseAt": null,
    "status": "cached-fresh",
    "series": {
@@ -1867,15 +1867,15 @@
    "observedAt": "2026-10-01",
    "releasedAt": "2026-11-25T12:30:00.000Z",
    "nextReleaseAt": "2026-12-23T12:30:00.000Z",
-   "fetchedAt": "2026-12-14T08:21:11.071Z",
-   "lastSuccessfulAt": "2026-12-14T08:21:11.071Z",
+   "fetchedAt": "2026-12-14T08:51:04.214Z",
+   "lastSuccessfulAt": "2026-12-14T08:51:04.214Z",
    "values": {
     "pce": 3.8,
     "corePce": 3.3,
     "pceMoM": 0.3,
     "corePceMoM": null
    },
-   "attemptedAt": "2026-12-14T08:21:11.071Z"
+   "attemptedAt": "2026-12-14T08:51:04.214Z"
   },
   "_source_pce": "bea-official-primary",
   "_source_corePce": "bea-official-primary",
@@ -1890,12 +1890,12 @@
   "_source_hyOAS": "fred-official-public-csv",
   "_treasury": {
    "schemaVersion": "us-treasury-curve.v1",
-   "status": "cached-fresh",
+   "status": "ok",
    "source": "U.S. Treasury Daily Par Yield Curve Rates XML Feed",
    "sourceKind": "T1_OFFICIAL",
    "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612",
    "observedAt": "2026-12-11",
-   "fetchedAt": "2026-12-14T07:51:12.449Z",
+   "fetchedAt": "2026-12-14T08:51:04.214Z",
    "values": {
     "dgs2": 4.74,
     "dgs5": 4.73,
@@ -2042,8 +2042,8 @@
    ],
    "allowedUse": "official-observation-and-derived-same-date-spread",
    "decisionUse": false,
-   "attemptedAt": "2026-12-14T08:21:11.072Z",
-   "cacheHit": true
+   "attemptedAt": "2026-12-14T08:51:04.214Z",
+   "cacheHit": false
   },
   "dgs2": 4.74,
   "_asOf_dgs2": "2026-12-11",
@@ -2078,7 +2078,7 @@
    "unit": "percent",
    "allowedUse": "official-relay-observation-with-publication-lag",
    "decisionUse": false,
-   "attemptedAt": "2026-12-14T08:21:11.073Z",
+   "attemptedAt": "2026-12-14T08:51:04.215Z",
    "cacheHit": true
   },
   "t10y2yDelta": -0.01,
@@ -2115,7 +2115,7 @@
   "_asOf_coreCpiSa": "2026-11-01",
   "_source_cpiSa": "fred-official-primary",
   "_source_coreCpiSa": "fred-official-primary",
-  "_attemptedAt": "2026-12-14T08:21:11.065Z",
+  "_attemptedAt": "2026-12-14T08:51:04.209Z",
   "_successfulSeries": [
    "cpi",
    "coreCpi",
@@ -2194,29 +2194,29 @@
    "coreCpiSa"
   ],
   "_fetchedAt": {
-   "cpi": "2026-12-14T08:21:11.065Z",
-   "coreCpi": "2026-12-14T08:21:11.065Z",
+   "cpi": "2026-12-14T08:51:04.209Z",
+   "coreCpi": "2026-12-14T08:51:04.209Z",
    "cpiSa": "2026-12-14T04:51:18.484Z",
    "coreCpiSa": "2026-12-14T04:51:18.484Z",
-   "pce": "2026-12-14T08:21:11.065Z",
-   "corePce": "2026-12-14T08:21:11.065Z",
-   "fedRate": "2026-12-14T08:21:11.065Z",
-   "fedTargetLower": "2026-12-14T08:21:11.065Z",
-   "fedTargetUpper": "2026-12-14T08:21:11.065Z",
+   "pce": "2026-12-14T08:51:04.209Z",
+   "corePce": "2026-12-14T08:51:04.209Z",
+   "fedRate": "2026-12-14T08:51:04.209Z",
+   "fedTargetLower": "2026-12-14T08:51:04.209Z",
+   "fedTargetUpper": "2026-12-14T08:51:04.209Z",
    "unemployment": "2026-12-13T22:31:01.416Z",
    "nfp": "2026-12-13T22:31:01.416Z",
-   "housingStarts": "2026-12-14T08:21:11.065Z",
+   "housingStarts": "2026-12-14T08:51:04.209Z",
    "retailSales": "2026-12-13T22:31:01.416Z",
    "usWageGrowth": "2026-12-13T22:31:01.416Z",
-   "hyOAS": "2026-12-14T08:21:11.065Z",
-   "dgs2": "2026-12-14T08:21:11.065Z",
-   "dgs5": "2026-12-14T08:21:11.065Z",
-   "dgs10": "2026-12-14T08:21:11.065Z",
-   "dgs20": "2026-12-14T08:21:11.065Z",
-   "dgs30": "2026-12-14T08:21:11.065Z",
-   "t10y2y": "2026-12-14T08:21:11.065Z",
-   "realYield10": "2026-12-14T08:21:11.065Z",
-   "breakeven10": "2026-12-14T08:21:11.065Z"
+   "hyOAS": "2026-12-14T08:51:04.209Z",
+   "dgs2": "2026-12-14T08:51:04.209Z",
+   "dgs5": "2026-12-14T08:51:04.209Z",
+   "dgs10": "2026-12-14T08:51:04.209Z",
+   "dgs20": "2026-12-14T08:51:04.209Z",
+   "dgs30": "2026-12-14T08:51:04.209Z",
+   "t10y2y": "2026-12-14T08:51:04.209Z",
+   "realYield10": "2026-12-14T08:51:04.209Z",
+   "breakeven10": "2026-12-14T08:51:04.209Z"
   },
   "cpiDelta": null,
   "coreCpiDelta": null
@@ -2238,9 +2238,9 @@
   "rating": "extreme fear",
   "_source": "cnn",
   "sourceUrl": "https://www.cnn.com/markets/fear-and-greed",
-  "asOf": "2026-12-11T23:59:50+00:00",
+  "asOf": "2026-12-14T08:33:31+00:00",
   "previousScore": 24,
-  "previousWeek": 34,
+  "previousWeek": 31,
   "history": [
    {
     "observedAt": "2025-12-15T00:00:00.000Z",
@@ -3491,30 +3491,35 @@
     "observedAt": "2026-12-11T00:00:00.000Z",
     "score": 24.46,
     "rating": "extreme fear"
+   },
+   {
+    "observedAt": "2026-12-14T00:00:00.000Z",
+    "score": 24.46,
+    "rating": "extreme fear"
    }
   ],
-  "attemptedAt": "2026-12-14T08:21:11.067Z",
-  "fetchedAt": "2026-12-14T08:21:11.067Z",
+  "attemptedAt": "2026-12-14T08:51:04.210Z",
+  "fetchedAt": "2026-12-14T08:51:04.210Z",
   "status": "current-reference"
  },
  "providerCrossChecks": {
   "crypto": {
    "status": "ok",
-   "attemptedAt": "2026-12-14T08:21:11.073Z",
-   "fetchedAt": "2026-12-14T08:21:11.369Z",
+   "attemptedAt": "2026-12-14T08:51:04.215Z",
+   "fetchedAt": "2026-12-14T08:51:05.568Z",
    "source": "CoinGecko Simple Price API",
    "sourceKind": "independent-secondary",
    "sourceUrl": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_last_updated_at=true",
    "quotes": [
     {
      "symbol": "BTC-USD",
-     "price": 47253,
-     "observedAt": "2026-12-14T08:19:58.000Z"
+     "price": 46950,
+     "observedAt": "2026-12-14T08:50:33.000Z"
     },
     {
      "symbol": "ETH-USD",
-     "price": 1483.31,
-     "observedAt": "2026-12-14T08:19:58.000Z"
+     "price": 1472.54,
+     "observedAt": "2026-12-14T08:50:22.000Z"
     }
    ]
   },
@@ -3542,11 +3547,11 @@
     "unit": "KRW per USD",
     "allowedUse": "official-relay-observation-with-publication-lag",
     "decisionUse": false,
-    "attemptedAt": "2026-12-14T08:21:11.074Z",
+    "attemptedAt": "2026-12-14T08:51:04.216Z",
     "cacheHit": true
    },
    "tolerancePct": 5,
-   "attemptedAt": "2026-12-14T08:21:32.501Z",
+   "attemptedAt": "2026-12-14T08:51:25.896Z",
    "fetchedAt": "2026-12-13T22:31:01.424Z",
    "allowedUse": "reference-only-not-a-value-source",
    "decisionUse": false,
@@ -3559,7 +3564,7 @@
  },
  "marketSurveys": {
   "schemaVersion": "web-research-surveys.v2",
-  "checkedAt": "2026-12-14T08:21:11.074Z",
+  "checkedAt": "2026-12-14T08:51:04.216Z",
   "policy": "official-publisher-public-web; reference-only; no synthesis",
   "aaii": {
    "status": "current-reference",
@@ -3578,7 +3583,7 @@
    "allowedUse": "reference-only",
    "decisionUse": false,
    "note": "Official public percentages collected through a bounded text relay after the publisher blocked direct automation; reference-only and excluded from trading gates.",
-   "attemptedAt": "2026-12-14T08:21:11.074Z",
+   "attemptedAt": "2026-12-14T08:51:04.216Z",
    "cacheHit": true
   },
   "investorsIntelligence": {
@@ -3589,7 +3594,7 @@
    "allowedUse": "not-used",
    "note": "Official subscription page documents the survey but does not expose a current numeric reading without subscriber access."
   },
-  "automatedCheckedAt": "2026-12-14T08:21:11.074Z",
+  "automatedCheckedAt": "2026-12-14T08:51:04.216Z",
   "webResearchCheckedAt": "2026-08-21T15:00:00Z"
  },
  "officialWebReferences": null,
@@ -3600,7 +3605,7 @@
    "source": "WSJ",
    "guid": "CBMihgFBVV95cUxPTXZ5RUhVQ0E5b3FSa3VOSDF0OGVpcWs0bzhKUmhueWFlQS1MVWZXSFJPMlJ0NW94cnplQzFsVGo1STktbXJtX1M4WE9qWDdDNEZlbjRJTUhldDJhRldWeFI0bDBqNERmQXowUmZaSXpUbjJDQUp4ejJBZmRobnNFeFY0d3A2Zw",
    "sourceArticleId": "CBMihgFBVV95cUxPTXZ5RUhVQ0E5b3FSa3VOSDF0OGVpcWs0bzhKUmhueWFlQS1MVWZXSFJPMlJ0NW94cnplQzFsVGo1STktbXJtX1M4WE9qWDdDNEZlbjRJTUhldDJhRldWeFI0bDBqNERmQXowUmZaSXpUbjJDQUp4ejJBZmRobnNFeFY0d3A2Zw",
-   "fetchedAt": "2026-12-14T08:21:29.988Z",
+   "fetchedAt": "2026-12-14T08:51:23.221Z",
    "pubDate": "Sun, 13 Dec 2026 17:07:46 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -3627,7 +3632,7 @@
    "source": "Yahoo Finance",
    "guid": "CBMikwFBVV95cUxNYjhXcUNobGZWcXBPc2xpemVJRjk2Xy0tcjFVZFl2UGZxSEFpVzBnREhhQ2k3UDZIUWkxbk9hX0dScG9ocnN0azJyWi1HMmh0TjBRcWl0TlhSSzZZOUpHZ0pWWkNrR0FGVjhnZFVyQ2hiRllSV2tPOTNBNm5aSWFMVy1leFdEVmhCZmpvS3FVdVN3ckU",
    "sourceArticleId": "CBMikwFBVV95cUxNYjhXcUNobGZWcXBPc2xpemVJRjk2Xy0tcjFVZFl2UGZxSEFpVzBnREhhQ2k3UDZIUWkxbk9hX0dScG9ocnN0azJyWi1HMmh0TjBRcWl0TlhSSzZZOUpHZ0pWWkNrR0FGVjhnZFVyQ2hiRllSV2tPOTNBNm5aSWFMVy1leFdEVmhCZmpvS3FVdVN3ckU",
-   "fetchedAt": "2026-12-14T08:21:18.315Z",
+   "fetchedAt": "2026-12-14T08:51:11.887Z",
    "pubDate": "Sun, 13 Dec 2026 19:05:12 GMT",
    "topic": "energy",
    "lane": "energy-geo",
@@ -3717,7 +3722,7 @@
    "source": "Seeking Alpha",
    "guid": "CBMiuAFBVV95cUxQZERFbDBubkw4ZlFfeWR0dlI1N2NjZ1dOZFlGVFhOa0tETVpBcEVtUGtXSU9STjFOWlczN3JPbWlNWTlvYnl4TUprcDBoOFpXdVh0aXlPRzFnRFo3WUVhWUozOWVydHhNLWVqZzZOOExlNTljSnhjZndKZHNHTjR5ekZXaE9TZW9TN2VyeHJEczlHTU14R25XUnpLQWNtZ2pSbUg3bC05QWNObjRmbkpOQTgtOWtnek5R",
    "sourceArticleId": "CBMiuAFBVV95cUxQZERFbDBubkw4ZlFfeWR0dlI1N2NjZ1dOZFlGVFhOa0tETVpBcEVtUGtXSU9STjFOWlczN3JPbWlNWTlvYnl4TUprcDBoOFpXdVh0aXlPRzFnRFo3WUVhWUozOWVydHhNLWVqZzZOOExlNTljSnhjZndKZHNHTjR5ekZXaE9TZW9TN2VyeHJEczlHTU14R25XUnpLQWNtZ2pSbUg3bC05QWNObjRmbkpOQTgtOWtnek5R",
-   "fetchedAt": "2026-12-14T08:21:21.408Z",
+   "fetchedAt": "2026-12-14T08:51:14.974Z",
    "pubDate": "Sun, 13 Dec 2026 16:33:10 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -3753,7 +3758,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMiswFBVV95cUxQWklvMG8xSl84Vnc2eGduSzZQSVZET1B6bVFvVEFQM1J1X1ZobVJ2VzAzMTBFdjhxMktvcjNaamRmbDVob1M5R3YyeGwyOE9oSnhIVTJOc215TEZCRHZMZnJMaVg4NHVZS2RSdGJMbFdBTUxHdmQtWTVXNjBlT3EzR0RIWWF6VkdEZk1fZHpodlNUT1lQSHA4eV9wVGEyYjl3ZXdZNWdIUnJtbEU5QjRINGhDMA",
    "sourceArticleId": "CBMiswFBVV95cUxQWklvMG8xSl84Vnc2eGduSzZQSVZET1B6bVFvVEFQM1J1X1ZobVJ2VzAzMTBFdjhxMktvcjNaamRmbDVob1M5R3YyeGwyOE9oSnhIVTJOc215TEZCRHZMZnJMaVg4NHVZS2RSdGJMbFdBTUxHdmQtWTVXNjBlT3EzR0RIWWF6VkdEZk1fZHpodlNUT1lQSHA4eV9wVGEyYjl3ZXdZNWdIUnJtbEU5QjRINGhDMA",
-   "fetchedAt": "2026-12-14T08:21:22.402Z",
+   "fetchedAt": "2026-12-14T08:51:15.906Z",
    "pubDate": "Sun, 13 Dec 2026 19:03:03 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -3789,7 +3794,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxPR2dYNzJKR1NxTnZPSHJhdXRjUW1aVDlyWmJvOERsOFNPUEJwOGV5VzNIWnNPV2ZaWXZIQjBlb1c5Tk0wTUpYcFdIMUNhMEwxa01LcmxkUUt2TU5PcjV1bUZyQjZpbko1YWJxM29ndFROZVB2Yll6NWh2Qnk3dkpNdjFJZlM",
    "sourceArticleId": "CBMihAFBVV95cUxPR2dYNzJKR1NxTnZPSHJhdXRjUW1aVDlyWmJvOERsOFNPUEJwOGV5VzNIWnNPV2ZaWXZIQjBlb1c5Tk0wTUpYcFdIMUNhMEwxa01LcmxkUUt2TU5PcjV1bUZyQjZpbko1YWJxM29ndFROZVB2Yll6NWh2Qnk3dkpNdjFJZlM",
-   "fetchedAt": "2026-12-14T08:21:22.843Z",
+   "fetchedAt": "2026-12-14T08:51:16.323Z",
    "pubDate": "Sun, 13 Dec 2026 12:00:08 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -3816,7 +3821,7 @@
    "source": "CNBC",
    "guid": "CBMiekFVX3lxTFAzRHJjRTBCcXVBRW9DanRSUWVsTFFacm9UN2cxQ2tkOUEzX0lWTTh6bTNHczhOdkpVcG9wWkthNHdvdVJhTWRJNjRNQzFGWXEyNjBLaEhsQWVsSzdQT2VhRDZKZTB4eFpIOWluUXhzRjhNTmVBamdZS3RR0gF_QVVfeXFMT1JkcmdiRkN0R01lVWEtV0FlTVB4T01wZlBKWmJlNGpGQnMwSklHSVZiWXB5WHhLSS14bnhrUlFEb0YxVXdabk9lc2RpandEa3kySzNwenhscVJUT2FaQjM3MzFmb1lZdGFtY0NYT2szanN4WGpZRjNfVTdtVG9QSQ",
    "sourceArticleId": "CBMiekFVX3lxTFAzRHJjRTBCcXVBRW9DanRSUWVsTFFacm9UN2cxQ2tkOUEzX0lWTTh6bTNHczhOdkpVcG9wWkthNHdvdVJhTWRJNjRNQzFGWXEyNjBLaEhsQWVsSzdQT2VhRDZKZTB4eFpIOWluUXhzRjhNTmVBamdZS3RR0gF_QVVfeXFMT1JkcmdiRkN0R01lVWEtV0FlTVB4T01wZlBKWmJlNGpGQnMwSklHSVZiWXB5WHhLSS14bnhrUlFEb0YxVXdabk9lc2RpandEa3kySzNwenhscVJUT2FaQjM3MzFmb1lZdGFtY0NYT2szanN4WGpZRjNfVTdtVG9QSQ",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 06:00:01 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -3870,7 +3875,7 @@
    "source": "AP News",
    "guid": "CBMijgFBVV95cUxNRUh4YzRjMkt3NXFsdkJKWFJwaGFLT3lfVlZfR2FlbkpNbGhYT0FqaDZVUlRic2Z5bWFlbW9YLVR1Y0x2M3dqcXd2emtJTmFGcWkxaFB3SkFKZFBoY2FvT01vZUJhSjFiWHk2UGNvRnVMb084VEtRZXV0cGViWHh1NUV6UVktTWNIMW5NMjln",
    "sourceArticleId": "CBMijgFBVV95cUxNRUh4YzRjMkt3NXFsdkJKWFJwaGFLT3lfVlZfR2FlbkpNbGhYT0FqaDZVUlRic2Z5bWFlbW9YLVR1Y0x2M3dqcXd2emtJTmFGcWkxaFB3SkFKZFBoY2FvT01vZUJhSjFiWHk2UGNvRnVMb084VEtRZXV0cGViWHh1NUV6UVktTWNIMW5NMjln",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 17:28:00 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -3897,7 +3902,7 @@
    "source": "WSJ",
    "guid": "CBMipwFBVV95cUxOWFV4WFBEM2lnZ2F1MDVQYklRN1hTeDJWa2Q3cXVrN0ZjN3MzeHJkMzh6WHJmSEl3R0xac2VKQ2tDeUx5eG5XWFktb1BuRjdONVpsb09VZG9FZGF3QzJzcmZ3Sll3b2dkX3ZUNWFENmI3T3IyMTdzWmxHcmNIX01jTzJMQ0hwSHpsRHNLQmp3NUthMDJfYkJPRFo4MXdjdkIyZmxUSkZYWQ",
    "sourceArticleId": "CBMipwFBVV95cUxOWFV4WFBEM2lnZ2F1MDVQYklRN1hTeDJWa2Q3cXVrN0ZjN3MzeHJkMzh6WHJmSEl3R0xac2VKQ2tDeUx5eG5XWFktb1BuRjdONVpsb09VZG9FZGF3QzJzcmZ3Sll3b2dkX3ZUNWFENmI3T3IyMTdzWmxHcmNIX01jTzJMQ0hwSHpsRHNLQmp3NUthMDJfYkJPRFo4MXdjdkIyZmxUSkZYWQ",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 17:00:00 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -3924,7 +3929,7 @@
    "source": "CNBC",
    "guid": "CBMieEFVX3lxTE1YNk1iM0VJb2dQTXN2MFhQRlp5QTdWNDEwUFVJRS1nRWJvcU5pV1BGVkZKVWxPc1BzMTQ2WXNkUDdpS1BRWE9JZzc2YTJGVGRRMDIyZzZvY1dzSnF4YjUtYU4wemZuZVRKaWtIdVVhTXpkRVhTUV9UVNIBfkFVX3lxTE9Ic01TRUJKcWNuVXFBNzZqVmRiTkxMMlgwQndNc0tQZGVRV1NCalJraWxlT0VuMGFSN24wQnQwbWNJSE41aTVKZEdGS0JvRk0zMmxrX0tHTzdwQ3ZET2FJOTFXUE5SWnZOUjZtdFgxVTFMbXAtVTJGek9HeWxFUQ",
    "sourceArticleId": "CBMieEFVX3lxTE1YNk1iM0VJb2dQTXN2MFhQRlp5QTdWNDEwUFVJRS1nRWJvcU5pV1BGVkZKVWxPc1BzMTQ2WXNkUDdpS1BRWE9JZzc2YTJGVGRRMDIyZzZvY1dzSnF4YjUtYU4wemZuZVRKaWtIdVVhTXpkRVhTUV9UVNIBfkFVX3lxTE9Ic01TRUJKcWNuVXFBNzZqVmRiTkxMMlgwQndNc0tQZGVRV1NCalJraWxlT0VuMGFSN24wQnQwbWNJSE41aTVKZEdGS0JvRk0zMmxrX0tHTzdwQ3ZET2FJOTFXUE5SWnZOUjZtdFgxVTFMbXAtVTJGek9HeWxFUQ",
-   "fetchedAt": "2026-12-14T08:21:17.480Z",
+   "fetchedAt": "2026-12-14T08:51:11.059Z",
    "pubDate": "Sun, 13 Dec 2026 15:46:31 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -4022,7 +4027,7 @@
    "source": "CNBC",
    "guid": "CBMiigFBVV95cUxNdS01Y3ZvQWRWVjVXUlhwNmhDRU1lUTVmTWdMbFc5Q1JZT0dKRVV1ODZqcDlRSldTMHI0UUJXM1dvb1ZVNHVPaU13UzJuQ0VqVGJtcUczellsS1Z6ZjUySmtZdG80cVQ1VWJnelZhTF9icGlRT1V1QlJ6U1QzSlMtT0NqYnk0NVF5UUHSAY8BQVVfeXFMTnRCWXdQVDBLczI0c256dXVZeEtFU1E0a1JTOGxmZTQtVGh2emR6bmFEQU1ZSHZlLWxXVnFLS0RsZXFqbGFHQ1J2Q0p5M0ZoTVhqTklHUC05SzFraWJqZUlNVTdYeWU0dmljLVlTTkZIay1GUG9KT2RjQktyNEYxWEdmNDItVFNOSzZPUTdPVEE",
    "sourceArticleId": "CBMiigFBVV95cUxNdS01Y3ZvQWRWVjVXUlhwNmhDRU1lUTVmTWdMbFc5Q1JZT0dKRVV1ODZqcDlRSldTMHI0UUJXM1dvb1ZVNHVPaU13UzJuQ0VqVGJtcUczellsS1Z6ZjUySmtZdG80cVQ1VWJnelZhTF9icGlRT1V1QlJ6U1QzSlMtT0NqYnk0NVF5UUHSAY8BQVVfeXFMTnRCWXdQVDBLczI0c256dXVZeEtFU1E0a1JTOGxmZTQtVGh2emR6bmFEQU1ZSHZlLWxXVnFLS0RsZXFqbGFHQ1J2Q0p5M0ZoTVhqTklHUC05SzFraWJqZUlNVTdYeWU0dmljLVlTTkZIay1GUG9KT2RjQktyNEYxWEdmNDItVFNOSzZPUTdPVEE",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 22:47:31 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -4112,7 +4117,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMitgFBVV95cUxONWZQaW1xWUc0MFN0RUZ3RklLMVltWUl1RHo4QnRLMTVZS0lJQlJoSVRDRkZfaEdCTzFXZDFOLVpfYjU0ejJZNmlXN0FLRFdoNlQ2T2tmREhVZTBFSDF0azh0QmdpeWVHdEVocEphY0lyeERrY25mVmwxVGI4dm0tMGJmeXBOVjc0UkhwZFJjSXpMZHE2ZHprcF93dV9NSUdndFBXQ1Y1SHJySU5WZVk0WHZBc3FqUQ",
    "sourceArticleId": "CBMitgFBVV95cUxONWZQaW1xWUc0MFN0RUZ3RklLMVltWUl1RHo4QnRLMTVZS0lJQlJoSVRDRkZfaEdCTzFXZDFOLVpfYjU0ejJZNmlXN0FLRFdoNlQ2T2tmREhVZTBFSDF0azh0QmdpeWVHdEVocEphY0lyeERrY25mVmwxVGI4dm0tMGJmeXBOVjc0UkhwZFJjSXpMZHE2ZHprcF93dV9NSUdndFBXQ1Y1SHJySU5WZVk0WHZBc3FqUQ",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 19:51:12 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4184,7 +4189,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMitgFBVV95cUxPZ3UybWVjbnNkQ1o3WW9tRTV5X1FyZnRQZ3hPZkRaY3MtRWtLZ0VRdW9OM1pZZnJNNWtyVWVsVTNEd0NiRFVLdGtrMkFYZFF1MzhLclpVM1hHZ0pIbDNseUxuZ0ZlLWZ6OGV2aW9jQ0Y3VjhlaXhMX3FhVFJOMEZrd1VsTGtxM0gxYzhXYWM0dGdNdEJUS0FwZ1NGajVWYWpXZUlDNHlEbi1WMFBicEtPeHhnOVNuZw",
    "sourceArticleId": "CBMitgFBVV95cUxPZ3UybWVjbnNkQ1o3WW9tRTV5X1FyZnRQZ3hPZkRaY3MtRWtLZ0VRdW9OM1pZZnJNNWtyVWVsVTNEd0NiRFVLdGtrMkFYZFF1MzhLclpVM1hHZ0pIbDNseUxuZ0ZlLWZ6OGV2aW9jQ0Y3VjhlaXhMX3FhVFJOMEZrd1VsTGtxM0gxYzhXYWM0dGdNdEJUS0FwZ1NGajVWYWpXZUlDNHlEbi1WMFBicEtPeHhnOVNuZw",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 18:25:35 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -4220,7 +4225,7 @@
    "source": "CNBC",
    "guid": "CBMivwFBVV95cUxOeTZyZnhqbExjdVRnM2ZJVnhaNkgxZ3JNSmdkTnZFcTZYazNEOTVUZ1RRazAzZ2VIdnE4aWtWM1lZV0h5QkNSZG8tZEp2NTNjRFhLMWZMd3ZMRThqNVRsU1lRdVZRSGVrSHlsaTRhYWotYXVfTkx6dDhxZ1kyYVRlRlNCR0ZPZU50NWNkN2lyc2JYdHBKbDN2c0w1MDFmVThLbnZKQXBmVWFOWVBWcENYYUZVUkg2blRDdVg4R3dZaw",
    "sourceArticleId": "CBMivwFBVV95cUxOeTZyZnhqbExjdVRnM2ZJVnhaNkgxZ3JNSmdkTnZFcTZYazNEOTVUZ1RRazAzZ2VIdnE4aWtWM1lZV0h5QkNSZG8tZEp2NTNjRFhLMWZMd3ZMRThqNVRsU1lRdVZRSGVrSHlsaTRhYWotYXVfTkx6dDhxZ1kyYVRlRlNCR0ZPZU50NWNkN2lyc2JYdHBKbDN2c0w1MDFmVThLbnZKQXBmVWFOWVBWcENYYUZVUkg2blRDdVg4R3dZaw",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 17:33:08 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -4247,7 +4252,7 @@
    "source": "Reuters",
    "guid": "CBMiowFBVV95cUxNZWZSU09WRXdlc2VmbVNvemxjem1jNnYwWFFEUmxGUGQwTC15dG1qTWMzbHRmUlNudEJiMmRIWFF2Yk1fWWpacGpyd05zaEtWRjJ1X3hWWWdjSEJRcGRjNTE1aDcyNVFLRXVVT2R6VkxrLTZVMnVfOFBlZ1YySi1QX182OWNXcHhLX2VibDV0MTROSk9LaEMxSkktLWFFZ1AzTzhj",
    "sourceArticleId": "CBMiowFBVV95cUxNZWZSU09WRXdlc2VmbVNvemxjem1jNnYwWFFEUmxGUGQwTC15dG1qTWMzbHRmUlNudEJiMmRIWFF2Yk1fWWpacGpyd05zaEtWRjJ1X3hWWWdjSEJRcGRjNTE1aDcyNVFLRXVVT2R6VkxrLTZVMnVfOFBlZ1YySi1QX182OWNXcHhLX2VibDV0MTROSk9LaEMxSkktLWFFZ1AzTzhj",
-   "fetchedAt": "2026-12-14T08:21:21.913Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 17:21:53 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4310,7 +4315,7 @@
    "source": "Reuters",
    "guid": "CBMirAFBVV95cUxNVG43blFYM0VFNmFRUG5haVliNjJ2LV9BX1ppM0c3M0lnX3R1dFpaSW5uRlYyYmxTaTMtOTdaaUxYRFRXMjZaakN3ZHgyaVA4eGZsb2tlNGVyQ1NwQzZGd0k3Rno0Y0hXc0I0MmNzTmtQNHdDa3RxcHpwcHVaMWZFN0pYdjI3Ni1VZWhaSTUxeTBTUk8wMXd1TklQTzUybUJOY2ZSbUdDY1h1UGNi",
    "sourceArticleId": "CBMirAFBVV95cUxNVG43blFYM0VFNmFRUG5haVliNjJ2LV9BX1ppM0c3M0lnX3R1dFpaSW5uRlYyYmxTaTMtOTdaaUxYRFRXMjZaakN3ZHgyaVA4eGZsb2tlNGVyQ1NwQzZGd0k3Rno0Y0hXc0I0MmNzTmtQNHdDa3RxcHpwcHVaMWZFN0pYdjI3Ni1VZWhaSTUxeTBTUk8wMXd1TklQTzUybUJOY2ZSbUdDY1h1UGNi",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 16:46:35 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -4337,7 +4342,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMitAFBVV95cUxNVjBLaFcyZ1FFeEVrY3dTTDY1cVJXWjBLdkNpVnJld0huOThUcHZBQWhLMFFxQjlBM1VhZjNIWm1SbTdDVUtKVE0xRjZHYUJ0YXhrT1VTZ055d2oxcVliN3VtS0J1MVduM1g2TkdtV1VKWThFNjFUM296SGE3a3JhNDUxT3lsczJUcTFEWVp3dVJRbW53THRSS2hIczNlRDBoeXpQREV2dF9OYmx4RlJTdEY4SVY",
    "sourceArticleId": "CBMitAFBVV95cUxNVjBLaFcyZ1FFeEVrY3dTTDY1cVJXWjBLdkNpVnJld0huOThUcHZBQWhLMFFxQjlBM1VhZjNIWm1SbTdDVUtKVE0xRjZHYUJ0YXhrT1VTZ055d2oxcVliN3VtS0J1MVduM1g2TkdtV1VKWThFNjFUM296SGE3a3JhNDUxT3lsczJUcTFEWVp3dVJRbW53THRSS2hIczNlRDBoeXpQREV2dF9OYmx4RlJTdEY4SVY",
-   "fetchedAt": "2026-12-14T08:21:22.402Z",
+   "fetchedAt": "2026-12-14T08:51:15.906Z",
    "pubDate": "Sun, 13 Dec 2026 16:38:49 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -4364,7 +4369,7 @@
    "source": "CNBC",
    "guid": "CBMihgFBVV95cUxPNTZzeWwzMVZYZk1YUFVrOHFnek02Vnh4cFc5SkxBaWVNZGJKMFhIRndlUDlXSkJQZ1pPSl9FV2hCb3c5OUkxOVh2SlBMcVZLUlBiSDdGOUwyRW9VLVhQRG1CUjhESkgtYTlodEZtN2c3Q1RYeThsWDZZal9yV3h0QjUwUkdXUdIBiwFBVV95cUxPbElqR2hzMlpKMTFtekNPb3FvMmN1NkJyQ1dES1BfclRub0pOZjMtUjhGUnUxWXU3YnVub2ppcmotOG9rUFRfcVB0RUpsSHpWLVB4UE52bm1xSXJaeXZfV1gzVTljVGc0QUJXRlVVRk9Db24wcENpMnh6MnhYdy1xVTZZOWhXNjRQNTN3",
    "sourceArticleId": "CBMihgFBVV95cUxPNTZzeWwzMVZYZk1YUFVrOHFnek02Vnh4cFc5SkxBaWVNZGJKMFhIRndlUDlXSkJQZ1pPSl9FV2hCb3c5OUkxOVh2SlBMcVZLUlBiSDdGOUwyRW9VLVhQRG1CUjhESkgtYTlodEZtN2c3Q1RYeThsWDZZal9yV3h0QjUwUkdXUdIBiwFBVV95cUxPbElqR2hzMlpKMTFtekNPb3FvMmN1NkJyQ1dES1BfclRub0pOZjMtUjhGUnUxWXU3YnVub2ppcmotOG9rUFRfcVB0RUpsSHpWLVB4UE52bm1xSXJaeXZfV1gzVTljVGc0QUJXRlVVRk9Db24wcENpMnh6MnhYdy1xVTZZOWhXNjRQNTN3",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 13:40:33 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4414,7 +4419,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxNVWNaTmVRSThwdWhMQ2xQMDFQcHkxaEl4ekRqYXdjcmktX3BqZV9ydEtlMV9UTkdGeWpldnpacDBsZzN6VGZOT0k1b2w0LXFRS2hzTVpFZllPV0s3Zmd6c1p1c3BqT0FsYzQ4QVhMZnF5dmZwd0hSV3lRT0ZhdnhRaTZfdWk",
    "sourceArticleId": "CBMihAFBVV95cUxNVWNaTmVRSThwdWhMQ2xQMDFQcHkxaEl4ekRqYXdjcmktX3BqZV9ydEtlMV9UTkdGeWpldnpacDBsZzN6VGZOT0k1b2w0LXFRS2hzTVpFZllPV0s3Zmd6c1p1c3BqT0FsYzQ4QVhMZnF5dmZwd0hSV3lRT0ZhdnhRaTZfdWk",
-   "fetchedAt": "2026-12-14T08:21:25.713Z",
+   "fetchedAt": "2026-12-14T08:51:19.149Z",
    "pubDate": "Sun, 13 Dec 2026 12:00:08 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4441,7 +4446,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMiswFBVV95cUxPOWhQLTBlcTJ3T3V2RmxfclY2T1lVM083UXZYR1laV2VUX3Z0LXdMVlloa0I3TzMzbmx4aWFDd292RUNJaGVPRXROaG5qOXNVRndPa2l4am9xS0M3Y1BHdXlrTExNcFNSM3otYW40eEhKVFVTbE5UVDk3eWkzWFJVV1Fyc1RJNHo5VTRJZVBRS1JLZXlvVS1zSmF1LXZXXzFZUUY3LVRwUnlqOFJVUmh5S0hVbw",
    "sourceArticleId": "CBMiswFBVV95cUxPOWhQLTBlcTJ3T3V2RmxfclY2T1lVM083UXZYR1laV2VUX3Z0LXdMVlloa0I3TzMzbmx4aWFDd292RUNJaGVPRXROaG5qOXNVRndPa2l4am9xS0M3Y1BHdXlrTExNcFNSM3otYW40eEhKVFVTbE5UVDk3eWkzWFJVV1Fyc1RJNHo5VTRJZVBRS1JLZXlvVS1zSmF1LXZXXzFZUUY3LVRwUnlqOFJVUmh5S0hVbw",
-   "fetchedAt": "2026-12-14T08:21:22.845Z",
+   "fetchedAt": "2026-12-14T08:51:16.324Z",
    "pubDate": "Sun, 13 Dec 2026 10:38:51 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4513,7 +4518,7 @@
    "source": "AP News",
    "guid": "CBMijAFBVV95cUxObVA0M21rakJyU2JJd3hyd093QWVMZGtTWmVldGxXbkIzNVl3blMyczhULXpWQkNDcW5fd3dwdWoyWkN1YXIxM2taLVVKNk1sNjMzZzltNWpFR0wyS1JLN2dfZVgtUVZlRWp5LWN6SkgtenVFMEtkUTNqSU54MHFvbXZ4QUgtTmI0LXFnQg",
    "sourceArticleId": "CBMijAFBVV95cUxObVA0M21rakJyU2JJd3hyd093QWVMZGtTWmVldGxXbkIzNVl3blMyczhULXpWQkNDcW5fd3dwdWoyWkN1YXIxM2taLVVKNk1sNjMzZzltNWpFR0wyS1JLN2dfZVgtUVZlRWp5LWN6SkgtenVFMEtkUTNqSU54MHFvbXZ4QUgtTmI0LXFnQg",
-   "fetchedAt": "2026-12-14T08:21:22.845Z",
+   "fetchedAt": "2026-12-14T08:51:16.324Z",
    "pubDate": "Sun, 13 Dec 2026 07:02:00 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4540,7 +4545,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxNM2s0MXFEbktGVUM0UEQzbFpqWjNkbE5BRGtIWVpvS0YzSlZFQ3pzQ21QakFuQ2R2MWtzaUZ6RVYwSnhyM2g1MzJreVlhSHk1ZTNKQ1FFOTZQWmlTWlJCTnE0Q0dJaENrOGIxbE9xT1N4d2VxbktKbFZpOFUtdU00T2J6eEg",
    "sourceArticleId": "CBMihAFBVV95cUxNM2s0MXFEbktGVUM0UEQzbFpqWjNkbE5BRGtIWVpvS0YzSlZFQ3pzQ21QakFuQ2R2MWtzaUZ6RVYwSnhyM2g1MzJreVlhSHk1ZTNKQ1FFOTZQWmlTWlJCTnE0Q0dJaENrOGIxbE9xT1N4d2VxbktKbFZpOFUtdU00T2J6eEg",
-   "fetchedAt": "2026-12-14T08:21:22.844Z",
+   "fetchedAt": "2026-12-14T08:51:16.324Z",
    "pubDate": "Sun, 13 Dec 2026 05:14:09 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4567,7 +4572,7 @@
    "source": "Financial Times",
    "guid": "CBMicEFVX3lxTE1ndVBnLW1Qdm90cWxWOFNNLWhPWURqTFIxbHFhbUY2TDZhUW5vbkFmWmJrYzg2alBNQUMtdGFsTEFFQXcySnBiLTllUHdNV2NrMmVHNXpEMjFIQUtQYzRhclRCYkozeEl4SS1QZUgzUng",
    "sourceArticleId": "CBMicEFVX3lxTE1ndVBnLW1Qdm90cWxWOFNNLWhPWURqTFIxbHFhbUY2TDZhUW5vbkFmWmJrYzg2alBNQUMtdGFsTEFFQXcySnBiLTllUHdNV2NrMmVHNXpEMjFIQUtQYzRhclRCYkozeEl4SS1QZUgzUng",
-   "fetchedAt": "2026-12-14T08:21:24.258Z",
+   "fetchedAt": "2026-12-14T08:51:17.747Z",
    "pubDate": "Sun, 13 Dec 2026 05:01:49 GMT",
    "topic": "geo",
    "lane": "energy-geo",
@@ -4630,7 +4635,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxNR0tSS085Y2ZSM2p2S2hwdDB6MkFZY0owV3dMQVJoaGVMUzdmR3pZdEJZc0RYUFpCSFdhLTVwbnpCSVN5cmRJSzFVQ2otOE14YUVzOXk1VS1Yc0c5ZlRQeGRyeXFmQkZpSF80ZTN6N2ctLWwzZHJHMFNBVDY3SUtxbzJsY3U",
    "sourceArticleId": "CBMihAFBVV95cUxNR0tSS085Y2ZSM2p2S2hwdDB6MkFZY0owV3dMQVJoaGVMUzdmR3pZdEJZc0RYUFpCSFdhLTVwbnpCSVN5cmRJSzFVQ2otOE14YUVzOXk1VS1Yc0c5ZlRQeGRyeXFmQkZpSF80ZTN6N2ctLWwzZHJHMFNBVDY3SUtxbzJsY3U",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 21:42:57 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -4657,7 +4662,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxPMGtvMUFGNHZSSlFOOEtOcmJRWjdnX3dMcGI1RWZNLXo4bzBXOFM1SFY4M3hBMmNOdVVjcUcxc0xGeWs4T3EwV2FjTC1CdU51VVZOWGQ4VzZZT2tzUmhJZjZyU2ZxOXlmVlRpU3QwZjFkM1ByVlloRjdDT01xVDM4OHdCZHQ",
    "sourceArticleId": "CBMihAFBVV95cUxPMGtvMUFGNHZSSlFOOEtOcmJRWjdnX3dMcGI1RWZNLXo4bzBXOFM1SFY4M3hBMmNOdVVjcUcxc0xGeWs4T3EwV2FjTC1CdU51VVZOWGQ4VzZZT2tzUmhJZjZyU2ZxOXlmVlRpU3QwZjFkM1ByVlloRjdDT01xVDM4OHdCZHQ",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 21:00:07 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -4684,7 +4689,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMiswFBVV95cUxOcE5nNkFJcnVxRmtIbkJJOXR4RlpkNmFZZXBPbXlQUFFKaHQ3eE1LcGhkSXdyOFZ2RjJHbFlXTDhZWEtZYnV6elc0VGNTN056TW1yMXA2eHBPTG9zNklNTGlUc0duX21Rd29PdGJQQXBlRl8yWFBaRkEtN19BWFNQYkstSFJsQTBicVd2LTY1eHV1dk9rU1hUS3lKbTRTMUZHLVdpaUt4c3VNMkxyN05zWUtESQ",
    "sourceArticleId": "CBMiswFBVV95cUxOcE5nNkFJcnVxRmtIbkJJOXR4RlpkNmFZZXBPbXlQUFFKaHQ3eE1LcGhkSXdyOFZ2RjJHbFlXTDhZWEtZYnV6elc0VGNTN056TW1yMXA2eHBPTG9zNklNTGlUc0duX21Rd29PdGJQQXBlRl8yWFBaRkEtN19BWFNQYkstSFJsQTBicVd2LTY1eHV1dk9rU1hUS3lKbTRTMUZHLVdpaUt4c3VNMkxyN05zWUtESQ",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 16:50:20 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -4720,7 +4725,7 @@
    "source": "매일경제",
    "guid": "CBMiT0FVX3lxTE8wX0Y5MFdkZG9ZN2tnM2FvaDlTNllLTVg4RjVvNEstRjg3TVpjY1FxdkVlc3hTTU1YMlNSQk40N3RaemNWQ0o2TVcwb0JxQWs",
    "sourceArticleId": "CBMiT0FVX3lxTE8wX0Y5MFdkZG9ZN2tnM2FvaDlTNllLTVg4RjVvNEstRjg3TVpjY1FxdkVlc3hTTU1YMlNSQk40N3RaemNWQ0o2TVcwb0JxQWs",
-   "fetchedAt": "2026-12-14T08:21:20.942Z",
+   "fetchedAt": "2026-12-14T08:51:14.535Z",
    "pubDate": "Sun, 13 Dec 2026 08:27:56 GMT",
    "topic": "earnings",
    "lane": "companies",
@@ -4843,7 +4848,7 @@
    "source": "CNBC",
    "guid": "CBMieEFVX3lxTE1JMVMyeEQwYW5UX3RFRzUtZFJhSnE1MTV0OVhPSlJ2T08zNm1FMHBsMVZrQ0NqUUVITlE3bjFHZ2l0dUliUHZCLVlGR3NjSXRoUzRoc1hPUE9SeUFERE5JN2dMQjdlOE1mLUNUc0ljOTVucjVaUXc2YtIBfkFVX3lxTE00ZThYVHY3SFlHWE1uTTdUdHJoc29mN3VOVElfc09HOVl5MENmREY2VW5jeFE1X0RyUVcwQ2pwT2JTSWpVWlhZckNaVlhjOHBvTHJLcnY3aFhyaGNVVmNmZUNyM2RPSUtZR2hzT2N3WkFZdDhZbzg3Tk5XZkE1QQ",
    "sourceArticleId": "CBMieEFVX3lxTE1JMVMyeEQwYW5UX3RFRzUtZFJhSnE1MTV0OVhPSlJ2T08zNm1FMHBsMVZrQ0NqUUVITlE3bjFHZ2l0dUliUHZCLVlGR3NjSXRoUzRoc1hPUE9SeUFERE5JN2dMQjdlOE1mLUNUc0ljOTVucjVaUXc2YtIBfkFVX3lxTE00ZThYVHY3SFlHWE1uTTdUdHJoc29mN3VOVElfc09HOVl5MENmREY2VW5jeFE1X0RyUVcwQ2pwT2JTSWpVWlhZckNaVlhjOHBvTHJLcnY3aFhyaGNVVmNmZUNyM2RPSUtZR2hzT2N3WkFZdDhZbzg3Tk5XZkE1QQ",
-   "fetchedAt": "2026-12-14T08:21:17.846Z",
+   "fetchedAt": "2026-12-14T08:51:11.446Z",
    "pubDate": "Sun, 13 Dec 2026 13:37:55 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -4870,7 +4875,7 @@
    "source": "CNBC",
    "guid": "CBMif0FVX3lxTFBxME5jWUVFR2lKSURvSGZLNllmTnh6YmxTbUdpR3ZHeko2N0gtbWZYVzBWcHZwUlNkdkFBajRkeVJqODhLd09nTlBLUWZyQW5YblBjRmpab3NqWjVVS2tpWk1xaHV4cFZZUUtfTHIzcUlnSTE5c2NDeUZtX29keTDSAYQBQVVfeXFMUHkzd0FOemcwczRQRDljd2JQOTNXSW9iRVFCR09TMWw0TFdvb2hoTUg2cVhzWm5VblV1cmgyd3pQdndQOHNqeFlZb1dITEU3M1FvWExlQ185WTRsQ1pBcUZ1OGRkNFNFbVE2bXlMZFQ3ay1OMXVNVGx6elZZWVpkYllMNDFB",
    "sourceArticleId": "CBMif0FVX3lxTFBxME5jWUVFR2lKSURvSGZLNllmTnh6YmxTbUdpR3ZHeko2N0gtbWZYVzBWcHZwUlNkdkFBajRkeVJqODhLd09nTlBLUWZyQW5YblBjRmpab3NqWjVVS2tpWk1xaHV4cFZZUUtfTHIzcUlnSTE5c2NDeUZtX29keTDSAYQBQVVfeXFMUHkzd0FOemcwczRQRDljd2JQOTNXSW9iRVFCR09TMWw0TFdvb2hoTUg2cVhzWm5VblV1cmgyd3pQdndQOHNqeFlZb1dITEU3M1FvWExlQ185WTRsQ1pBcUZ1OGRkNFNFbVE2bXlMZFQ3ay1OMXVNVGx6elZZWVpkYllMNDFB",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 14:48:12 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -4897,7 +4902,7 @@
    "source": "조선비즈",
    "guid": "https://biz.chosun.com/stock/finance/2026/12/13/O7D5GT5TYVGZVMWZEZ5FIL4P64/",
    "sourceArticleId": "https://biz.chosun.com/stock/finance/2026/12/13/O7D5GT5TYVGZVMWZEZ5FIL4P64/",
-   "fetchedAt": "2026-12-14T08:21:17.011Z",
+   "fetchedAt": "2026-12-14T08:51:10.576Z",
    "pubDate": "Sun, 13 Dec 2026 05:57:38 +0000",
    "topic": "kr",
    "lane": "korea",
@@ -4923,7 +4928,7 @@
    "source": "AP News",
    "guid": "CBMipwFBVV95cUxNV3VGS05yQ2dXZVkxQUpibU52Rm16cVBYWkhkbzNyRjRIUWdORklaeUpaQm5HTUNoUzhvU2pWanI4VWY4TUJHbTZKcnF2M0FxLUpNY0UwN2I2S19YTkxuNWotUk9mNVc1M3BZMTYwS2hyMVJWSTVqZzlWMktFbHBEblc2Q0x2M2JFMzhIRkZxV0gzeTVfTGE5SUE3RHRuV3dpSzZMRDl2OA",
    "sourceArticleId": "CBMipwFBVV95cUxNV3VGS05yQ2dXZVkxQUpibU52Rm16cVBYWkhkbzNyRjRIUWdORklaeUpaQm5HTUNoUzhvU2pWanI4VWY4TUJHbTZKcnF2M0FxLUpNY0UwN2I2S19YTkxuNWotUk9mNVc1M3BZMTYwS2hyMVJWSTVqZzlWMktFbHBEblc2Q0x2M2JFMzhIRkZxV0gzeTVfTGE5SUE3RHRuV3dpSzZMRDl2OA",
-   "fetchedAt": "2026-12-14T08:21:23.313Z",
+   "fetchedAt": "2026-12-14T08:51:16.776Z",
    "pubDate": "Sun, 13 Dec 2026 17:37:00 GMT",
    "topic": "financials",
    "lane": "financials",
@@ -4948,6 +4953,13 @@
      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOcDdjQWpWRHZKZzFBVkJtQUVEbzA2N1pjU2JSNFR1QjR6MVpUQk1ZNGR1MHBQS2ljbE9OTGh5MFExVkNuV21vX1M1TC1hcmxiN0tmRUVzNGNkSnBEWU1RQjNfVjZhNFhRSzhMeV9PWklBcTI2WXRfRm8wdVhBdk1DYW4wczBuQkRyZnFkWFJzakFCYU9fQUhqM3lOcDB4Zw?oc=5",
      "tier": 2,
      "publishedAt": "2026-12-13T12:51:56.000Z"
+    },
+    {
+     "source": "ABC10",
+     "title": "Banks scramble to block a credit card rate cap as Washington eyes a crackdown",
+     "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPSGczelFTLXpXaG9yZ2NTNjJaeDFFOUNnMEt4eDViUVhXb2x1VlEtR2hqN1FOVUZ6b2t3blZDODE4U1c5ZGxLNVdkTVRwa25saUdhblQxVEdTRXE3S3NlTEJEY3BWeGNsMFNFUnBVY253N1lkT24wVnlSNjBBV2ZCWDZ2U2tMZ2lzNUxqWWJmZzJ1R1ZmYk1adjRUOGdMdjY0b0V6VThHM1dHT2U5QWFmS1hRcGpnbzFWUlBNMVp3SUtRM1UySXZxQzBUOGducUkzbm5BNGhOMDl4aUhBY2RSVTZJZEpzZXRzbnZob2Fn?oc=5",
+     "tier": 3,
+     "publishedAt": "2026-12-13T18:55:00.000Z"
     },
     {
      "source": "WHAS11",
@@ -4980,7 +4992,7 @@
    "source": "CNBC",
    "guid": "CBMidEFVX3lxTE5LaXRXSFhuZlM2RkR6ZW9Md3J0TG9XbEdPdVVpb29VLVB5aE95WmlKUGtoZEVzblRxTGdRb2xhcGhJNmgxYjhKdE1RWXMyOXp6MDczN0FBbzV4S2JCVlNySGo4WUY4bDdhb1A0aU5uaG1BNGk5",
    "sourceArticleId": "CBMidEFVX3lxTE5LaXRXSFhuZlM2RkR6ZW9Md3J0TG9XbEdPdVVpb29VLVB5aE95WmlKUGtoZEVzblRxTGdRb2xhcGhJNmgxYjhKdE1RWXMyOXp6MDczN0FBbzV4S2JCVlNySGo4WUY4bDdhb1A0aU5uaG1BNGk5",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 13:30:56 GMT",
    "topic": "financials",
    "lane": "financials",
@@ -5077,7 +5089,7 @@
    "source": "조선비즈",
    "guid": "https://biz.chosun.com/stock/stock_general/2026/12/14/CCIUKZIMLJCQRFKAEPENRFXKLE/",
    "sourceArticleId": "https://biz.chosun.com/stock/stock_general/2026/12/14/CCIUKZIMLJCQRFKAEPENRFXKLE/",
-   "fetchedAt": "2026-12-14T08:21:17.011Z",
+   "fetchedAt": "2026-12-14T08:51:10.576Z",
    "pubDate": "Sun, 13 Dec 2026 22:43:49 +0000",
    "topic": "kr",
    "lane": "korea",
@@ -5103,7 +5115,7 @@
    "source": "조선일보",
    "guid": "CBMiiAFBVV95cUxPbkl1ZnNVZWRQNDYzRV9veHdwQ3laVFVqRXBHYkR4YzlocUNuUVhSemhMdkllVUZkejFRRG53ODhCU2FlaDVsbmlKN0R0eG1KLXJfcjROTTh4c3cxUTZsNVhIS3NHRkR3YlZ0TVVvVUxTMkl2RU9Hc2dDeEpiaTNrT25KRkFJTlgy",
    "sourceArticleId": "CBMiiAFBVV95cUxPbkl1ZnNVZWRQNDYzRV9veHdwQ3laVFVqRXBHYkR4YzlocUNuUVhSemhMdkllVUZkejFRRG53ODhCU2FlaDVsbmlKN0R0eG1KLXJfcjROTTh4c3cxUTZsNVhIS3NHRkR3YlZ0TVVvVUxTMkl2RU9Hc2dDeEpiaTNrT25KRkFJTlgy",
-   "fetchedAt": "2026-12-14T08:21:27.266Z",
+   "fetchedAt": "2026-12-14T08:51:20.600Z",
    "pubDate": "Sun, 13 Dec 2026 15:33:06 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -5157,7 +5169,7 @@
    "source": "조선비즈",
    "guid": "https://biz.chosun.com/stock/stock_general/2026/12/13/GVTGEYZQHE4WGMRUHEYTMNJWG4/",
    "sourceArticleId": "https://biz.chosun.com/stock/stock_general/2026/12/13/GVTGEYZQHE4WGMRUHEYTMNJWG4/",
-   "fetchedAt": "2026-12-14T08:21:17.011Z",
+   "fetchedAt": "2026-12-14T08:51:10.576Z",
    "pubDate": "Sun, 13 Dec 2026 01:20:40 +0000",
    "topic": "kr",
    "lane": "korea",
@@ -5183,7 +5195,7 @@
    "source": "조선비즈",
    "guid": "https://biz.chosun.com/stock/stock_general/2026/12/13/GE4DCYLEMRRGKNZVMUYTCZDGGA/",
    "sourceArticleId": "https://biz.chosun.com/stock/stock_general/2026/12/13/GE4DCYLEMRRGKNZVMUYTCZDGGA/",
-   "fetchedAt": "2026-12-14T08:21:17.011Z",
+   "fetchedAt": "2026-12-14T08:51:10.576Z",
    "pubDate": "Sun, 13 Dec 2026 00:31:56 +0000",
    "topic": "kr",
    "lane": "korea",
@@ -5209,7 +5221,7 @@
    "source": "조선일보",
    "guid": "CBMiiAFBVV95cUxOYzJXVTJXWDNTMEFITFplNktQMWlsU0ZyU1V5dUV3RHZsNWRvazhaSmNacjVsb1N1Y0lrUkVqLXpaTXU0eHZCSW5lUmNqcjlEMEpPV2x2ZmE2bXA4cnpmVFVLUEUtU2N4c2xBbUVzZW5lQkhEOGMteGgwWjRMMXBJYUpkQ2FLbkpQ",
    "sourceArticleId": "CBMiiAFBVV95cUxOYzJXVTJXWDNTMEFITFplNktQMWlsU0ZyU1V5dUV3RHZsNWRvazhaSmNacjVsb1N1Y0lrUkVqLXpaTXU0eHZCSW5lUmNqcjlEMEpPV2x2ZmE2bXA4cnpmVFVLUEUtU2N4c2xBbUVzZW5lQkhEOGMteGgwWjRMMXBJYUpkQ2FLbkpQ",
-   "fetchedAt": "2026-12-14T08:21:28.244Z",
+   "fetchedAt": "2026-12-14T08:51:21.461Z",
    "pubDate": "Sat, 12 Dec 2026 23:20:26 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -5236,7 +5248,7 @@
    "source": "연합뉴스",
    "guid": "https://www.yna.co.kr/view/AKR20261213009000091",
    "sourceArticleId": "https://www.yna.co.kr/view/AKR20261213009000091",
-   "fetchedAt": "2026-12-14T08:21:16.858Z",
+   "fetchedAt": "2026-12-14T08:51:09.959Z",
    "pubDate": "Sun, 13 Dec 2026 08:04:37 +0900",
    "topic": "kr",
    "lane": "korea",
@@ -5288,7 +5300,7 @@
    "source": "Seeking Alpha",
    "guid": "CBMirwFBVV95cUxOd1g1cnFia181cWZCRUg4VmhMeVFCZ1IzVDl1M2FfcV9SeGJpelZVNmFWSDhScUt2UGladkhpSzYtUlF2YjVfUHgxMlpwbEhPZmZSRE9Hc29OV0xzTVNQalpsUzV4QjFnRzhURC1Bd2wxcWxHV1pxMXV6OEJDWXNxek9WTmFQLVVhTVNmTWpKVGk1WWcxX1BkS1gxOHZXdFRKQ0xoQUJPQVI5MjJsMkJR",
    "sourceArticleId": "CBMirwFBVV95cUxOd1g1cnFia181cWZCRUg4VmhMeVFCZ1IzVDl1M2FfcV9SeGJpelZVNmFWSDhScUt2UGladkhpSzYtUlF2YjVfUHgxMlpwbEhPZmZSRE9Hc29OV0xzTVNQalpsUzV4QjFnRzhURC1Bd2wxcWxHV1pxMXV6OEJDWXNxek9WTmFQLVVhTVNmTWpKVGk1WWcxX1BkS1gxOHZXdFRKQ0xoQUJPQVI5MjJsMkJR",
-   "fetchedAt": "2026-12-14T08:21:31.288Z",
+   "fetchedAt": "2026-12-14T08:51:24.913Z",
    "pubDate": "Sun, 13 Dec 2026 14:30:02 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -5400,7 +5412,7 @@
    "source": "KarloBag.eu",
    "guid": "CBMivgFBVV95cUxPRHFtUy1jU2E3Uk1oZ1N0bWk4N2Vudi00Uy1yNXIzVzd1VTR3Ukl6YXNJT3hUSHVkX19mQThIbDlhQmdBWnZvTm45eHNlS0w1M3N2ZlZXazdBUzJ1YWdxWlJpejVvTURPQzNpeFZpb3p6c3J4YXk3ZkR5bU12WWhyRkNuUW9ZTzFEdE5YYmpGalRnSTdvbGFua1RhSGxzN19zb2ZLZmNvNlNWLWdTYmJLanhQbi02aTRLQlNSWGFB",
    "sourceArticleId": "CBMivgFBVV95cUxPRHFtUy1jU2E3Uk1oZ1N0bWk4N2Vudi00Uy1yNXIzVzd1VTR3Ukl6YXNJT3hUSHVkX19mQThIbDlhQmdBWnZvTm45eHNlS0w1M3N2ZlZXazdBUzJ1YWdxWlJpejVvTURPQzNpeFZpb3p6c3J4YXk3ZkR5bU12WWhyRkNuUW9ZTzFEdE5YYmpGalRnSTdvbGFua1RhSGxzN19zb2ZLZmNvNlNWLWdTYmJLanhQbi02aTRLQlNSWGFB",
-   "fetchedAt": "2026-12-14T08:21:27.266Z",
+   "fetchedAt": "2026-12-14T08:51:20.600Z",
    "pubDate": "Sun, 13 Dec 2026 20:10:44 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -5427,7 +5439,7 @@
    "source": "Seeking Alpha",
    "guid": "CBMipAFBVV95cUxOV0FSSVRqRWpFaVJ1M2dYNUxKQ01vUFRNQWxmZFFvMXZGSUgybm1sZk1NbUhhRVplQ0x2NTkzM2NBWjgxbW9oWEtBWVNRc0FfV3ZtTVQ2WEp1cmpWWHcwX1J5c01xa0VZSER6WmI4YzgtaWRxTlMtVlk4Rmt1akpkQ3g2ZW04SGVqNkFmcktsZnpBaUV5d3JIYml0eFJWSTkxQmJlMw",
    "sourceArticleId": "CBMipAFBVV95cUxOV0FSSVRqRWpFaVJ1M2dYNUxKQ01vUFRNQWxmZFFvMXZGSUgybm1sZk1NbUhhRVplQ0x2NTkzM2NBWjgxbW9oWEtBWVNRc0FfV3ZtTVQ2WEp1cmpWWHcwX1J5c01xa0VZSER6WmI4YzgtaWRxTlMtVlk4Rmt1akpkQ3g2ZW04SGVqNkFmcktsZnpBaUV5d3JIYml0eFJWSTkxQmJlMw",
-   "fetchedAt": "2026-12-14T08:21:20.205Z",
+   "fetchedAt": "2026-12-14T08:51:13.752Z",
    "pubDate": "Sun, 13 Dec 2026 18:34:34 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -5508,7 +5520,7 @@
    "source": "آي-فون إسلام",
    "guid": "CBMi7AFBVV95cUxQcnhDbGdOMWtodkpEZGcxcDNMMTF5Q2lvaTJCQ0twRVVMa1h1YnNxbWVFUnU2Z2RyS043TmFYSzZ0VzVHeERhVUNzYWpvaUlVenBUYXFrMXhnU21LSmxlRFcxbTdKUHZIcFFXdTQ3OUFfdzNSMjU2S0lMOVRmVVZ5bk1LYk9TdWNpUGF4M1cxNmZNRHA2NlkxaklVNXFyNXBZU190QUJ6YXZIaXF6MkgxZi1LanlJZkZtRVpzU3ZfcDVjN2dhTGRuTkxRa0lvY3MzRDJudkhYNmRDTjFsWEpRcU1HNnhfMmlOb04xLQ",
    "sourceArticleId": "CBMi7AFBVV95cUxQcnhDbGdOMWtodkpEZGcxcDNMMTF5Q2lvaTJCQ0twRVVMa1h1YnNxbWVFUnU2Z2RyS043TmFYSzZ0VzVHeERhVUNzYWpvaUlVenBUYXFrMXhnU21LSmxlRFcxbTdKUHZIcFFXdTQ3OUFfdzNSMjU2S0lMOVRmVVZ5bk1LYk9TdWNpUGF4M1cxNmZNRHA2NlkxaklVNXFyNXBZU190QUJ6YXZIaXF6MkgxZi1LanlJZkZtRVpzU3ZfcDVjN2dhTGRuTkxRa0lvY3MzRDJudkhYNmRDTjFsWEpRcU1HNnhfMmlOb04xLQ",
-   "fetchedAt": "2026-12-14T08:21:29.615Z",
+   "fetchedAt": "2026-12-14T08:51:22.805Z",
    "pubDate": "Sun, 13 Dec 2026 08:29:58 GMT",
    "topic": "semi",
    "lane": "ai-semis",
@@ -5625,7 +5637,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMixgFBVV95cUxPMUgtbm9rWXZuRTVjWWNMb3ZRNVBSWUNabmZvckFyLXg5WUtMeU15X2RXblY1NUZrVnRyc1kwUmF5M21BT0pieE1YYWh4NlI5MnRHVzBnZzZORzExSDcyRkp3amtMemJNRHJFc0hiRmxsYVJjYl9pV2Ywd29ITTZ3MXl4MlA5QktoSVZNVTNTd2hxNEtrVU9VU2lJNzE4dFJZR2NHaUdZM2c5ei1kVS0yRklKWGhoeklOSHBoRXRyWGFBRXViLUE",
    "sourceArticleId": "CBMixgFBVV95cUxPMUgtbm9rWXZuRTVjWWNMb3ZRNVBSWUNabmZvckFyLXg5WUtMeU15X2RXblY1NUZrVnRyc1kwUmF5M21BT0pieE1YYWh4NlI5MnRHVzBnZzZORzExSDcyRkp3amtMemJNRHJFc0hiRmxsYVJjYl9pV2Ywd29ITTZ3MXl4MlA5QktoSVZNVTNTd2hxNEtrVU9VU2lJNzE4dFJZR2NHaUdZM2c5ei1kVS0yRklKWGhoeklOSHBoRXRyWGFBRXViLUE",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 15:00:02 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -5661,7 +5673,7 @@
    "source": "Financial Times",
    "guid": "CBMihAFBVV95cUxNRTR4ZXI2dGZZcXRvN3R4b3dla1AxaWJDRHZIN1J4MmVOMU1ONm95YkgzWHJaS0NlZURwakFYbm01T2FQbkthbTlDVjg1TGFLUGVQYnJodGQ4NmtiRUZ0X05xOFNUSlp5UXZCMUp1c2p1YW9lMFIxY2xINV9tZUtwYTBGSGY",
    "sourceArticleId": "CBMihAFBVV95cUxNRTR4ZXI2dGZZcXRvN3R4b3dla1AxaWJDRHZIN1J4MmVOMU1ONm95YkgzWHJaS0NlZURwakFYbm01T2FQbkthbTlDVjg1TGFLUGVQYnJodGQ4NmtiRUZ0X05xOFNUSlp5UXZCMUp1c2p1YW9lMFIxY2xINV9tZUtwYTBGSGY",
-   "fetchedAt": "2026-12-14T08:21:23.314Z",
+   "fetchedAt": "2026-12-14T08:51:16.777Z",
    "pubDate": "Sun, 13 Dec 2026 12:00:08 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -5751,7 +5763,7 @@
    "source": "헤럴드경제",
    "guid": "CBMiV0FVX3lxTE1zUlJjNFBHcXNUdWhMN21FUE9DS2czQ0NqWGp0U0FkT3MycGtiZWRlNTV1RzJGQkxXZVhBU1d2eDZpUWV6OGZiQWZKbVc2aV93ZjlqNzA3Zw",
    "sourceArticleId": "CBMiV0FVX3lxTE1zUlJjNFBHcXNUdWhMN21FUE9DS2czQ0NqWGp0U0FkT3MycGtiZWRlNTV1RzJGQkxXZVhBU1d2eDZpUWV6OGZiQWZKbVc2aV93ZjlqNzA3Zw",
-   "fetchedAt": "2026-12-14T07:21:05.682Z",
+   "fetchedAt": "2026-12-14T08:51:05.526Z",
    "pubDate": "Sun, 13 Dec 2026 09:40:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -5778,7 +5790,7 @@
    "source": "WSJ",
    "guid": "WP-WSJ-0004136211",
    "sourceArticleId": "WP-WSJ-0004136211",
-   "fetchedAt": "2026-12-14T08:21:30.349Z",
+   "fetchedAt": "2026-12-14T08:51:23.675Z",
    "pubDate": "Sun, 13 Dec 2026 18:00:00 GMT",
    "topic": "crypto",
    "lane": "crypto",
@@ -5805,7 +5817,7 @@
    "source": "CNBC",
    "guid": "CBMipAFBVV95cUxQTG1TSGN0Vk9rSEtNNl9Md2tqWDk5aDVUR01zVFA2VTNGSVg2UUhSTXpZSnhSWXVGUjI1S0F1cm1KWk9pRDBveHNqTU5iYmZ4ZFpFMDZBdXFZWGxVemc1RnJYdjFqdjM2VFdkNDc3MzJEeG1Jd00xZFVoSkk5aHlXOWhhbEtJeG5JbkVGUTFyMnI4azZSczJpRzJVREtIdmU2dV8yTdIBqgFBVV95cUxOUFp2S1M0aUVPMHhyVUZiS1QtX0JxWU1VTGtiSlFwQ050YXBDTllxN09TaVdkUzVfU1g2OUJyOGY3R0wxcU1lRzFhakZ1WkdGenlJa0ZHZzNJUnFYT3NGN0Ntd1pFakFiWURIeHRyMlRicURHZG9KWXRJQ0xkazQ2QzNCZ19BSHZDUDhhdERPY0VpbXRqNmNKX05xTDlpdVlwWjg2aGVydjN2dw",
    "sourceArticleId": "CBMipAFBVV95cUxQTG1TSGN0Vk9rSEtNNl9Md2tqWDk5aDVUR01zVFA2VTNGSVg2UUhSTXpZSnhSWXVGUjI1S0F1cm1KWk9pRDBveHNqTU5iYmZ4ZFpFMDZBdXFZWGxVemc1RnJYdjFqdjM2VFdkNDc3MzJEeG1Jd00xZFVoSkk5aHlXOWhhbEtJeG5JbkVGUTFyMnI4azZSczJpRzJVREtIdmU2dV8yTdIBqgFBVV95cUxOUFp2S1M0aUVPMHhyVUZiS1QtX0JxWU1VTGtiSlFwQ050YXBDTllxN09TaVdkUzVfU1g2OUJyOGY3R0wxcU1lRzFhakZ1WkdGenlJa0ZHZzNJUnFYT3NGN0Ntd1pFakFiWURIeHRyMlRicURHZG9KWXRJQ0xkazQ2QzNCZ19BSHZDUDhhdERPY0VpbXRqNmNKX05xTDlpdVlwWjg2aGVydjN2dw",
-   "fetchedAt": "2026-12-14T08:21:23.313Z",
+   "fetchedAt": "2026-12-14T08:51:16.777Z",
    "pubDate": "Sun, 13 Dec 2026 08:50:28 GMT",
    "topic": "healthcare",
    "lane": "healthcare",
@@ -5869,7 +5881,7 @@
    "source": "WSJ",
    "guid": "CBMivAFBVV95cUxNX1dMTTN3OXVkNU5Jd2pCR1NMdjZ4QjNzbVc2WVZTbUdwWkoxVTVZWUp1cnY4N3hkNkFJbUNIVFJENWtOSlFnWS0xN1hlZktNZEVrRlMwaDdKNThDLXFlLWNVLXlVNVhhY181NnQzZHYtcVRsMEtTNU1taFdENGZvUF82d3RWWTR3aVQtam02NGNNX3diMGVyaUJHell1dlFlQVd1T3hYaVpCSUZWbGJGd1NJWWE5ZXNDQnJlRA",
    "sourceArticleId": "CBMivAFBVV95cUxNX1dMTTN3OXVkNU5Jd2pCR1NMdjZ4QjNzbVc2WVZTbUdwWkoxVTVZWUp1cnY4N3hkNkFJbUNIVFJENWtOSlFnWS0xN1hlZktNZEVrRlMwaDdKNThDLXFlLWNVLXlVNVhhY181NnQzZHYtcVRsMEtTNU1taFdENGZvUF82d3RWWTR3aVQtam02NGNNX3diMGVyaUJHell1dlFlQVd1T3hYaVpCSUZWbGJGd1NJWWE5ZXNDQnJlRA",
-   "fetchedAt": "2026-12-14T08:21:21.912Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 01:00:00 GMT",
    "topic": "crypto",
    "lane": "crypto",
@@ -5949,7 +5961,7 @@
    "source": "The Verge",
    "guid": "CBMinAFBVV95cUxOXzNEckh1SXVQTGtqbTI4OXRuaHRPc25iV1NtSUxGdUUwZG9oOFM1NzRoNmpzMjRMeFFvRDZHbzVtTW1JWU5UcjZkS0ZiUVphNVdUNW5wbHdxRlkyYjFhQTZnY1BWSE5rWHJ5anNzWnZLZzQyOEpPY3FoWUl3SUY1RFkxSEdZYmsyc3AxZGk1RDljLVJmUlNpdm8taHI",
    "sourceArticleId": "CBMinAFBVV95cUxOXzNEckh1SXVQTGtqbTI4OXRuaHRPc25iV1NtSUxGdUUwZG9oOFM1NzRoNmpzMjRMeFFvRDZHbzVtTW1JWU5UcjZkS0ZiUVphNVdUNW5wbHdxRlkyYjFhQTZnY1BWSE5rWHJ5anNzWnZLZzQyOEpPY3FoWUl3SUY1RFkxSEdZYmsyc3AxZGk1RDljLVJmUlNpdm8taHI",
-   "fetchedAt": "2026-12-14T08:21:27.266Z",
+   "fetchedAt": "2026-12-14T08:51:20.600Z",
    "pubDate": "Sun, 13 Dec 2026 14:03:08 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -5976,7 +5988,7 @@
    "source": "매일경제",
    "guid": "CBMiT0FVX3lxTFBLeVRVNFF6SHhhVDBpaDExMy16SW1hb3Vid0ROM0VvNkZ5Wjc2R291R2htbHdrcVlEbk10eUhIV0dfS1NHZjhTTFRVakRMMUU",
    "sourceArticleId": "CBMiT0FVX3lxTFBLeVRVNFF6SHhhVDBpaDExMy16SW1hb3Vid0ROM0VvNkZ5Wjc2R291R2htbHdrcVlEbk10eUhIV0dfS1NHZjhTTFRVakRMMUU",
-   "fetchedAt": "2026-12-14T08:21:14.855Z",
+   "fetchedAt": "2026-12-14T08:51:08.083Z",
    "pubDate": "Sun, 13 Dec 2026 08:33:15 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -6003,7 +6015,7 @@
    "source": "매일경제",
    "guid": "CBMiT0FVX3lxTE9xYXJIQmVBbWNVbnZ4bEpiaWZWdG56SjBfd2J5bG5MeWZNdXFIVU5KSGtSaDRuVjJoVy05OXZaQVVRTDJtWTJRblpQdlVCYjQ",
    "sourceArticleId": "CBMiT0FVX3lxTE9xYXJIQmVBbWNVbnZ4bEpiaWZWdG56SjBfd2J5bG5MeWZNdXFIVU5KSGtSaDRuVjJoVy05OXZaQVVRTDJtWTJRblpQdlVCYjQ",
-   "fetchedAt": "2026-12-14T08:21:14.855Z",
+   "fetchedAt": "2026-12-14T08:51:08.083Z",
    "pubDate": "Sun, 13 Dec 2026 08:29:58 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -6066,7 +6078,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMirgFBVV95cUxOTFIxV1JCRm5LREJTT25ia3pGTll6R01HbGRwVTZQdVpaMHFiS3V4RlVieGlfM1hNbDhTYkJWOUNKa0JDY05mN1lmZnJIa0oyWjlGNGZKTEN6Q3l2REpRNElPVGhZVzcyajlIbVRiSW9WZ0xXc3FyNE1TWlNra1o2LWdDM01iSk1ub3dtODBOeHVORTBkRzJGeWpZVXRla1c5VWVMSlZWX2JYZS1KWEE",
    "sourceArticleId": "CBMirgFBVV95cUxOTFIxV1JCRm5LREJTT25ia3pGTll6R01HbGRwVTZQdVpaMHFiS3V4RlVieGlfM1hNbDhTYkJWOUNKa0JDY05mN1lmZnJIa0oyWjlGNGZKTEN6Q3l2REpRNElPVGhZVzcyajlIbVRiSW9WZ0xXc3FyNE1TWlNra1o2LWdDM01iSk1ub3dtODBOeHVORTBkRzJGeWpZVXRla1c5VWVMSlZWX2JYZS1KWEE",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 22:00:17 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6093,7 +6105,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMivgFBVV95cUxNZktxUE5LZTBicHI3SHZ4WjBSQmZ3RlNBeDVMNHlPZVVyb3VvTGVXLWdTcU4zRlRpSExmLWFEOUxvWnhWSTdBVzJZNFFHWHdOOFpVS3VaTWxGOW81TnM1c015cnZFTzUxNmgtN3A1dU81c0NkRmtDWVJQMmltVE1TbGkxMXUwM0lfcEt0WnF6ZTVFRlNsLVJ5cV9iMExUd0FnN2ZCcTZrWGo5c3VIU0NkcGoyVGN1WXNnWkFja2JB",
    "sourceArticleId": "CBMivgFBVV95cUxNZktxUE5LZTBicHI3SHZ4WjBSQmZ3RlNBeDVMNHlPZVVyb3VvTGVXLWdTcU4zRlRpSExmLWFEOUxvWnhWSTdBVzJZNFFHWHdOOFpVS3VaTWxGOW81TnM1c015cnZFTzUxNmgtN3A1dU81c0NkRmtDWVJQMmltVE1TbGkxMXUwM0lfcEt0WnF6ZTVFRlNsLVJ5cV9iMExUd0FnN2ZCcTZrWGo5c3VIU0NkcGoyVGN1WXNnWkFja2JB",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 20:00:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6156,7 +6168,7 @@
    "source": "CNBC",
    "guid": "CBMiqwFBVV95cUxPVkxKemFjemZ5MUdnMUNlLVh3ZDRrdXgxWFl3eUZuYzM1bEx3NkFXRU95MkVOa05RUXpwZV9mMjg4TkpKT3FJeUNqQ2R4ZXhCMU1WVWxDR1NxWWt3V3dCNUM2X0VLdWpmbVkzY0c0aTY5NHg3RlgyMDc0NTN3VllHRTAteWJ0R21HajVnbGo0TFZaN2MwN1FoR0RuQnNkTmE1ZG5lOVp2eXpSbDQ",
    "sourceArticleId": "CBMiqwFBVV95cUxPVkxKemFjemZ5MUdnMUNlLVh3ZDRrdXgxWFl3eUZuYzM1bEx3NkFXRU95MkVOa05RUXpwZV9mMjg4TkpKT3FJeUNqQ2R4ZXhCMU1WVWxDR1NxWWt3V3dCNUM2X0VLdWpmbVkzY0c0aTY5NHg3RlgyMDc0NTN3VllHRTAteWJ0R21HajVnbGo0TFZaN2MwN1FoR0RuQnNkTmE1ZG5lOVp2eXpSbDQ",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 15:40:54 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6183,7 +6195,7 @@
    "source": "CNBC",
    "guid": "CBMif0FVX3lxTE14SWxxYmJFWW5HMnJOZ0xZY1Z6dEZrYzNSR0h4dm5abXVkcGJheWJhVU5GWUdNeHBBX3RWR25aY185Z1IyMVBNNFZCUjFkQVdoQzVoV0lYc0VPR29GcllwNlZJZnpEa1B1MnF2VUQtclVMSGN0NGdlY0c5UlhZSTQ",
    "sourceArticleId": "CBMif0FVX3lxTE14SWxxYmJFWW5HMnJOZ0xZY1Z6dEZrYzNSR0h4dm5abXVkcGJheWJhVU5GWUdNeHBBX3RWR25aY185Z1IyMVBNNFZCUjFkQVdoQzVoV0lYc0VPR29GcllwNlZJZnpEa1B1MnF2VUQtclVMSGN0NGdlY0c5UlhZSTQ",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 13:32:24 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6237,7 +6249,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMitgFBVV95cUxOMnh3RWZDNVRVVXBGRTdFYm9ndTBVemNrRlFDd19OLTl5ZkU2QjBLOUtvQVJ5c3M2OFZtYTBwazlXamtBekRGTHVBd0VaYW15eUFJVGlIaVN5ejBkcXVnMjQ3YVJFenc2SnBqUW1aRGRoT0M1V0x1Vk9xWVlTOGxFOWl2Zk1fOUt4WnZfNld3ZmI2d1FTOHExR1VwWFBhdW1YdFQ1MEY5TkViMC12QU9QcDZQQ2Jhdw",
    "sourceArticleId": "CBMitgFBVV95cUxOMnh3RWZDNVRVVXBGRTdFYm9ndTBVemNrRlFDd19OLTl5ZkU2QjBLOUtvQVJ5c3M2OFZtYTBwazlXamtBekRGTHVBd0VaYW15eUFJVGlIaVN5ejBkcXVnMjQ3YVJFenc2SnBqUW1aRGRoT0M1V0x1Vk9xWVlTOGxFOWl2Zk1fOUt4WnZfNld3ZmI2d1FTOHExR1VwWFBhdW1YdFQ1MEY5TkViMC12QU9QcDZQQ2Jhdw",
-   "fetchedAt": "2026-12-14T08:21:23.313Z",
+   "fetchedAt": "2026-12-14T08:51:16.777Z",
    "pubDate": "Sun, 13 Dec 2026 12:15:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6264,7 +6276,7 @@
    "source": "WSJ",
    "guid": "CBMiowFBVV95cUxNV1ZtLVpzZlVUQW9KTHYyLWgxUmxEQ0hHcURhYlFSVXRKbE5KbXNIeENXaFVjUGZ5ZHBMMFVzbmg0ZlNRTnJCLTZ5Q1BxWlpBeFBuaTBKS3Vtb1I3UEJtcFpDZWdMS0lOdzMzTXF6eGJxZDJPa2M3NmprSFVzN0M3aVZKNnV4ZzBjODNTX09WczVyTUxMV1NDUlU3eHh3WVlXcTZN",
    "sourceArticleId": "CBMiowFBVV95cUxNV1ZtLVpzZlVUQW9KTHYyLWgxUmxEQ0hHcURhYlFSVXRKbE5KbXNIeENXaFVjUGZ5ZHBMMFVzbmg0ZlNRTnJCLTZ5Q1BxWlpBeFBuaTBKS3Vtb1I3UEJtcFpDZWdMS0lOdzMzTXF6eGJxZDJPa2M3NmprSFVzN0M3aVZKNnV4ZzBjODNTX09WczVyTUxMV1NDUlU3eHh3WVlXcTZN",
-   "fetchedAt": "2026-12-14T08:21:21.913Z",
+   "fetchedAt": "2026-12-14T08:51:15.445Z",
    "pubDate": "Sun, 13 Dec 2026 12:01:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6291,7 +6303,7 @@
    "source": "WSJ",
    "guid": "CBMioAFBVV95cUxPOFN1TW1VTWhKdjdQSVlDdHJvSjV4VzFLd2hWbzRCWTJXUzBTUFFCNGVkTTgxbXREeHUtRHk2RHBpalZkWjQyOWdPSjBwMkFPNC1vUkJad1g5VVgyWXZGNm9raFkyMlVJMUJjTjk2SjFoMVZPUUI3aXhKeV9fSkhoTEVDSk1yRmkya1RRTDNsNURZczhTT1ZxQjhhOF85NVdq",
    "sourceArticleId": "CBMioAFBVV95cUxPOFN1TW1VTWhKdjdQSVlDdHJvSjV4VzFLd2hWbzRCWTJXUzBTUFFCNGVkTTgxbXREeHUtRHk2RHBpalZkWjQyOWdPSjBwMkFPNC1vUkJad1g5VVgyWXZGNm9raFkyMlVJMUJjTjk2SjFoMVZPUUI3aXhKeV9fSkhoTEVDSk1yRmkya1RRTDNsNURZczhTT1ZxQjhhOF85NVdq",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 10:30:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6318,7 +6330,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMitgFBVV95cUxOVnBYOFF3S2txcVFiZEd6LW9PN0ZOOXhyOVFOcVpFVnNzQS1QcnhEX1F0QjIxcVFFQUltQm5nUF91R1hmUGg3UF8zS1h0OVBSX1p5ajNPZW14a2JvM1JQQUd6d2hwM3lYSEVVdmNLTXNEOFFPdGpPejZaMzZKaV96MUptSUR6X0tmb2NWYXVIbTdFR3o3Zl9nalZqMDd2bTI4YUJUM3dmTWViNWgwTkVvaUhvbll1dw",
    "sourceArticleId": "CBMitgFBVV95cUxOVnBYOFF3S2txcVFiZEd6LW9PN0ZOOXhyOVFOcVpFVnNzQS1QcnhEX1F0QjIxcVFFQUltQm5nUF91R1hmUGg3UF8zS1h0OVBSX1p5ajNPZW14a2JvM1JQQUd6d2hwM3lYSEVVdmNLTXNEOFFPdGpPejZaMzZKaV96MUptSUR6X0tmb2NWYXVIbTdFR3o3Zl9nalZqMDd2bTI4YUJUM3dmTWViNWgwTkVvaUhvbll1dw",
-   "fetchedAt": "2026-12-14T08:21:12.170Z",
+   "fetchedAt": "2026-12-14T08:51:06.065Z",
    "pubDate": "Sun, 13 Dec 2026 08:00:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6381,7 +6393,7 @@
    "source": "Bloomberg.com",
    "guid": "CBMisAFBVV95cUxPN2MyYWVCNGpiYV9TVG1yNF9PTnlWQlBpLUM2Sk9LeUNaTi02SHE3cEtrMU90Rm9MZkp3Qmhqd0VzTUtLQWdIMGFPS19NUGRSaS12SzdVdDV3MVdBS1FGMnFhV1BrdTkydmF4YUFycFdvY05TYzI1OEZNaDZ3c2pXZjBtT3hsTENKajJwN0pneHN0OTl0T0NCeDNwZTZWSnBCNVdDMzd0OXJWX3BhUTZ4QQ",
    "sourceArticleId": "CBMisAFBVV95cUxPN2MyYWVCNGpiYV9TVG1yNF9PTnlWQlBpLUM2Sk9LeUNaTi02SHE3cEtrMU90Rm9MZkp3Qmhqd0VzTUtLQWdIMGFPS19NUGRSaS12SzdVdDV3MVdBS1FGMnFhV1BrdTkydmF4YUFycFdvY05TYzI1OEZNaDZ3c2pXZjBtT3hsTENKajJwN0pneHN0OTl0T0NCeDNwZTZWSnBCNVdDMzd0OXJWX3BhUTZ4QQ",
-   "fetchedAt": "2026-12-14T08:21:22.844Z",
+   "fetchedAt": "2026-12-14T08:51:16.324Z",
    "pubDate": "Sun, 13 Dec 2026 02:38:00 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6435,7 +6447,7 @@
    "source": "Traders Union",
    "guid": "CBMijwFBVV95cUxNUTJocjVBZzZsbHJmQWhzU3dUVHduRnRuVGhGNXBTdkh2Z3JBcVVfNC1xa056R1dXYnFaN0p2RHI4cVpoa09BcEpIOFRjcnVUSWptM1FLS3RaMHZCUWV4QndLSE9ycmc5c3pTaDVwZks1SDd4U2FrVjB4SUQ4VTdTZGxHVFk4alphZWJIaVdxVQ",
    "sourceArticleId": "CBMijwFBVV95cUxNUTJocjVBZzZsbHJmQWhzU3dUVHduRnRuVGhGNXBTdkh2Z3JBcVVfNC1xa056R1dXYnFaN0p2RHI4cVpoa09BcEpIOFRjcnVUSWptM1FLS3RaMHZCUWV4QndLSE9ycmc5c3pTaDVwZks1SDd4U2FrVjB4SUQ4VTdTZGxHVFk4alphZWJIaVdxVQ",
-   "fetchedAt": "2026-12-14T08:21:14.855Z",
+   "fetchedAt": "2026-12-14T08:51:08.083Z",
    "pubDate": "Sun, 13 Dec 2026 16:06:10 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -6489,7 +6501,7 @@
    "source": "더페어",
    "guid": "CBMicEFVX3lxTFA0YnBGRTM2WHphWUlLUUtzcDhJLS1sbGxTLU1uNkFFRVpZVW0wc0ZEN25mZzdaZ0pYVUVUNWJGb3lYOXhJdlRoT3Brd2Jva20yZVpoOHZpNTFVLVp6MEVGaWNHN0s0UGZjZ1FUUHBvaWLSAXRBVV95cUxQTy1tQXNQM1pOUjFYNmI0ckFOUUNaYWhEemNsWi1fUXdaNHd2MG1uTE95Wng2RG5qTFNUQkQ5dUFFRHRxanJYZmU1SXB1SG5wRVg0clZBeERSWldJM0JLSUQ1THJIOXEtU2R4ODN1ZnJWSjlwSA",
    "sourceArticleId": "CBMicEFVX3lxTFA0YnBGRTM2WHphWUlLUUtzcDhJLS1sbGxTLU1uNkFFRVpZVW0wc0ZEN25mZzdaZ0pYVUVUNWJGb3lYOXhJdlRoT3Brd2Jva20yZVpoOHZpNTFVLVp6MEVGaWNHN0s0UGZjZ1FUUHBvaWLSAXRBVV95cUxQTy1tQXNQM1pOUjFYNmI0ckFOUUNaYWhEemNsWi1fUXdaNHd2MG1uTE95Wng2RG5qTFNUQkQ5dUFFRHRxanJYZmU1SXB1SG5wRVg0clZBeERSWldJM0JLSUQ1THJIOXEtU2R4ODN1ZnJWSjlwSA",
-   "fetchedAt": "2026-12-14T08:21:15.595Z",
+   "fetchedAt": "2026-12-14T08:51:08.781Z",
    "pubDate": "Sun, 13 Dec 2026 15:00:00 GMT",
    "topic": "kr",
    "lane": "korea",
@@ -6542,7 +6554,7 @@
    "source": "Business Standard",
    "guid": "CBMi0gFBVV95cUxPS3VIWGdGQjYyQS1iU3VVT0s1S3BISENsczVrZF9TamhfV0ZyTGVseXFaV3ZVempuTkI2b0dySS13eDF1RGlCSTVDTWFpb3l6cDZBVXRkTFQ2bE5EbkI1QlZyZ3FFb1lvbUZCMS1VR3NxWGNKQWlXV1ZvR2h1R2dBcVRVTlMxVXQ3M2ljcXRKc0NRSl9iUW9CTjd1aXUzWDdNMVFZOXZ1TTVCVWNuZnd3alZpMG9TNDQ0WWN2R2F3V1pITGNHRi15Y0FJVnNiTkp6U1HSAdcBQVVfeXFMTVhWM1c5OHY3OFM3RDBLVElnOEw5NllZdEItRW1uLWNONWhya3dSRnRGYldOS3l4NER2NUVHLUNTR2dIUUs2R2lWeFVQOXN1RmpzMkVLdVk3WGE2MzlJRTU4RlhYQ291bmZ4R2lPa0hzYWlNY2MzaUZnZW5MQ2JQdzlCZkNQYVp6RlZBVnhyc18weGU4cG4wRlpIa1Iwd0hEQjg0THNPaFNUaWJzaUYzRWlGSzlRbko1SDdEd25lZW00aE54RXM2dFNjZy1NYnkyQzR2TWp2d2s",
    "sourceArticleId": "CBMi0gFBVV95cUxPS3VIWGdGQjYyQS1iU3VVT0s1S3BISENsczVrZF9TamhfV0ZyTGVseXFaV3ZVempuTkI2b0dySS13eDF1RGlCSTVDTWFpb3l6cDZBVXRkTFQ2bE5EbkI1QlZyZ3FFb1lvbUZCMS1VR3NxWGNKQWlXV1ZvR2h1R2dBcVRVTlMxVXQ3M2ljcXRKc0NRSl9iUW9CTjd1aXUzWDdNMVFZOXZ1TTVCVWNuZnd3alZpMG9TNDQ0WWN2R2F3V1pITGNHRi15Y0FJVnNiTkp6U1HSAdcBQVVfeXFMTVhWM1c5OHY3OFM3RDBLVElnOEw5NllZdEItRW1uLWNONWhya3dSRnRGYldOS3l4NER2NUVHLUNTR2dIUUs2R2lWeFVQOXN1RmpzMkVLdVk3WGE2MzlJRTU4RlhYQ291bmZ4R2lPa0hzYWlNY2MzaUZnZW5MQ2JQdzlCZkNQYVp6RlZBVnhyc18weGU4cG4wRlpIa1Iwd0hEQjg0THNPaFNUaWJzaUYzRWlGSzlRbko1SDdEd25lZW00aE54RXM2dFNjZy1NYnkyQzR2TWp2d2s",
-   "fetchedAt": "2026-12-14T08:21:12.558Z",
+   "fetchedAt": "2026-12-14T08:51:06.508Z",
    "pubDate": "Sun, 13 Dec 2026 14:14:10 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6569,7 +6581,7 @@
    "source": "TradingView",
    "guid": "CBMizwFBVV95cUxQZWVtbE5QbllGb1o1TmhsaHpMdFJONTltNVZxNC1XVGN4VHRiNk12eXRZZ1I4bnd2MFlqWXYzMjRkT3MweDY3TUxTcDloY2R4ellzdks3UTdVTEpjaXl3QUg1MTdranVDUlFlZ2hGTE41ZU1NTHpUaV9KdzNEU1pZMDZsd3lCNldsX3UzWEFwXzNPYUZ3NzBpQURpN2NES3FqMHRuWTdVbFctSUVRS0k4b2dLRkRmQ3RRckkwVDBrbjVHbmRnVFB0cEU5aFNtVWM",
    "sourceArticleId": "CBMizwFBVV95cUxQZWVtbE5QbllGb1o1TmhsaHpMdFJONTltNVZxNC1XVGN4VHRiNk12eXRZZ1I4bnd2MFlqWXYzMjRkT3MweDY3TUxTcDloY2R4ellzdks3UTdVTEpjaXl3QUg1MTdranVDUlFlZ2hGTE41ZU1NTHpUaV9KdzNEU1pZMDZsd3lCNldsX3UzWEFwXzNPYUZ3NzBpQURpN2NES3FqMHRuWTdVbFctSUVRS0k4b2dLRkRmQ3RRckkwVDBrbjVHbmRnVFB0cEU5aFNtVWM",
-   "fetchedAt": "2026-12-14T08:21:12.559Z",
+   "fetchedAt": "2026-12-14T08:51:06.508Z",
    "pubDate": "Sun, 13 Dec 2026 14:00:33 GMT",
    "topic": "macro",
    "lane": "macro",
@@ -6650,7 +6662,7 @@
    "source": "Livemint",
    "guid": "CBMihgJBVV95cUxQcXNmSzBieERmSWpzbEFSa2VldWUzSWJWUHEzNFY4MmZMSjBDemVqN1Nyc29KVEdpbDF1bnRFcExzZ0c3R0h2WW5keGtLN1JWM3I3TVhFRTV2dnIyZUZ2bERxam9VamM5azlJcjA4NXdYbDRLYldGTDktZEdwaFYtR1MydHhCdmRKMnlnbmlxVW5QN0NpREJPYnRXMGRTSmNrWnNDeGxxRVVPZVZ2Y0F6Nzhna3IwekloYmZ2b3g5elhJTWpfRzlfbEFxeW5CMU9CbkR3Mk1zVUNwM09pQlQ3MnVDdzM5d3oydjJQb3hLZDlDT09CU2NpRWhNVElLcW9tNy1qWUFB0gGLAkFVX3lxTE9hM3IyemxUMXhZZ19KSElyQWJTTWIzNFY2UEFuVklBZ1h3bEh4VGFuVl9SQmR1aTlqWG51WUhhbjZteHMxLTNmYTJUQVE5M2NBNldCb3BXSjhXcThmM3RKcU5HV2xqRnR4cEc0WW4zWnRZZ1d3NzU0dlJLSE5UWEtSN1BvNENMQXJvTWlMZGhGeDBlNHd6VWdBV3NLZzk0U3BNT0RsUTQxSnZOZTFpRnBJN3R5cTZCaVhjWjRIcmtXcGp2SXdSNzgwejJLOTlzcTVWNFVFamZJYS1FVGFlME1wYlJrWVpBeWVWLUxqTWhuTDR2aHp5RUIyUXVMT2JkZ1h0OGh1Yl9hV3ExYw",
    "sourceArticleId": "CBMihgJBVV95cUxQcXNmSzBieERmSWpzbEFSa2VldWUzSWJWUHEzNFY4MmZMSjBDemVqN1Nyc29KVEdpbDF1bnRFcExzZ0c3R0h2WW5keGtLN1JWM3I3TVhFRTV2dnIyZUZ2bERxam9VamM5azlJcjA4NXdYbDRLYldGTDktZEdwaFYtR1MydHhCdmRKMnlnbmlxVW5QN0NpREJPYnRXMGRTSmNrWnNDeGxxRVVPZVZ2Y0F6Nzhna3IwekloYmZ2b3g5elhJTWpfRzlfbEFxeW5CMU9CbkR3Mk1zVUNwM09pQlQ3MnVDdzM5d3oydjJQb3hLZDlDT09CU2NpRWhNVElLcW9tNy1qWUFB0gGLAkFVX3lxTE9hM3IyemxUMXhZZ19KSElyQWJTTWIzNFY2UEFuVklBZ1h3bEh4VGFuVl9SQmR1aTlqWG51WUhhbjZteHMxLTNmYTJUQVE5M2NBNldCb3BXSjhXcThmM3RKcU5HV2xqRnR4cEc0WW4zWnRZZ1d3NzU0dlJLSE5UWEtSN1BvNENMQXJvTWlMZGhGeDBlNHd6VWdBV3NLZzk0U3BNT0RsUTQxSnZOZTFpRnBJN3R5cTZCaVhjWjRIcmtXcGp2SXdSNzgwejJLOTlzcTVWNFVFamZJYS1FVGFlME1wYlJrWVpBeWVWLUxqTWhuTDR2aHp5RUIyUXVMT2JkZ1h0OGh1Yl9hV3ExYw",
-   "fetchedAt": "2026-12-14T07:51:14.698Z",
+   "fetchedAt": "2026-12-14T08:51:07.730Z",
    "pubDate": "Sun, 13 Dec 2026 09:05:15 GMT",
    "topic": "fxbond",
    "lane": "rates-credit",
@@ -6703,7 +6715,7 @@
    "source": "Chosunbiz",
    "guid": "CBMigAFBVV95cUxOSGNqMV96U0o3ek43RlNUcTZmOEhEcHQ4T1l4SkF3YXpOT2MwUS1NZHVVeDh1Y0tGd0xNLUI0MkF5a0Y5b0loZG5KZWJBV1pWX195U3RPMUdQcER0d3k1WkdMbHFlaGxvWHlDLTFaOC1femxTOUNsRTdiN3R0OE0yMdIBlAFBVV95cUxQTmZwWXR0cWl6bWZWaUdvOEpxQ3dPNTVYR2szTXVkLXpGX1FuQlZndll1azg4eU5MZHd2aS1VNGV4cmVRU0ZsVWg3UGg2V2JWcGxGWXRYMnNFcWNGUU10c2lEZE8xdklaUmZyWnVwQ01PQ1RHSGZCaERCZU9TZUEyLXhyZmh1WHo3UGpPVTRqZWlJMW5R",
    "sourceArticleId": "CBMigAFBVV95cUxOSGNqMV96U0o3ek43RlNUcTZmOEhEcHQ4T1l4SkF3YXpOT2MwUS1NZHVVeDh1Y0tGd0xNLUI0MkF5a0Y5b0loZG5KZWJBV1pWX195U3RPMUdQcER0d3k1WkdMbHFlaGxvWHlDLTFaOC1femxTOUNsRTdiN3R0OE0yMdIBlAFBVV95cUxQTmZwWXR0cWl6bWZWaUdvOEpxQ3dPNTVYR2szTXVkLXpGX1FuQlZndll1azg4eU5MZHd2aS1VNGV4cmVRU0ZsVWg3UGg2V2JWcGxGWXRYMnNFcWNGUU10c2lEZE8xdklaUmZyWnVwQ01PQ1RHSGZCaERCZU9TZUEyLXhyZmh1WHo3UGpPVTRqZWlJMW5R",
-   "fetchedAt": "2026-12-14T08:21:15.289Z",
+   "fetchedAt": "2026-12-14T08:51:08.487Z",
    "pubDate": "Sun, 13 Dec 2026 22:44:00 GMT",
    "topic": "analyst",
    "lane": "companies",
@@ -6862,7 +6874,7 @@
    "source": "PrimeXBT",
    "guid": "CBMipAFBVV95cUxNX3U3a1VqbDY0NnpYYWlEdEpydW9rX29nWnJrWklNRDhEaWJmekxlbW43T2pfRVhzamtJQjRWbjFna2pPOS1zWkIwUTJKd1l1eG9XcDlaODN2d1JGRGEzWDRKSEtVRk5YcVRSSENWWmNPVGQteXhwZXh5Q051ck1xS2gwWFo5eVJveHhySXk0cTlhZ2c2Zm1ncl9BQ0l0ODRucFZJOA",
    "sourceArticleId": "CBMipAFBVV95cUxNX3U3a1VqbDY0NnpYYWlEdEpydW9rX29nWnJrWklNRDhEaWJmekxlbW43T2pfRVhzamtJQjRWbjFna2pPOS1zWkIwUTJKd1l1eG9XcDlaODN2d1JGRGEzWDRKSEtVRk5YcVRSSENWWmNPVGQteXhwZXh5Q051ck1xS2gwWFo5eVJveHhySXk0cTlhZ2c2Zm1ncl9BQ0l0ODRucFZJOA",
-   "fetchedAt": "2026-12-14T08:21:14.855Z",
+   "fetchedAt": "2026-12-14T08:51:08.083Z",
    "pubDate": "Sun, 13 Dec 2026 13:01:46 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -6889,7 +6901,7 @@
    "source": "bsinews.id",
    "guid": "CBMibEFVX3lxTE9sRms0ak0xMWRFNmdEQjNYSk5rSTZ1Z2xpcTZNcTE5M1BPSkxJZlNRaFJsR0lHQVdNLS01aVAxR18wQWhRQjBWcDFIY3Z6dlBpNVgySVV0TUFHOWZEZ25zWXlNYXZldUlCWFRvYg",
    "sourceArticleId": "CBMibEFVX3lxTE9sRms0ak0xMWRFNmdEQjNYSk5rSTZ1Z2xpcTZNcTE5M1BPSkxJZlNRaFJsR0lHQVdNLS01aVAxR18wQWhRQjBWcDFIY3Z6dlBpNVgySVV0TUFHOWZEZ25zWXlNYXZldUlCWFRvYg",
-   "fetchedAt": "2026-12-14T08:21:30.989Z",
+   "fetchedAt": "2026-12-14T08:51:24.674Z",
    "pubDate": "Sun, 13 Dec 2026 10:35:56 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -6917,7 +6929,7 @@
    "source": "THE ELEC, Korea Electronics Industry Media",
    "guid": "CBMiZ0FVX3lxTE5xcG5tc1J0RVJQSXJKeFJMQ0hjeU9WWHBNUlY5R3FrRWwzN2JRbC1FYzcwMDlpemo4WkdXVjYxVS12MUxkdE1kU1FCYmNGZXVFQlh1Um9vVWRHVXd3U3dOVWR6a05MRWM",
    "sourceArticleId": "CBMiZ0FVX3lxTE5xcG5tc1J0RVJQSXJKeFJMQ0hjeU9WWHBNUlY5R3FrRWwzN2JRbC1FYzcwMDlpemo4WkdXVjYxVS12MUxkdE1kU1FCYmNGZXVFQlh1Um9vVWRHVXd3U3dOVWR6a05MRWM",
-   "fetchedAt": "2026-12-14T08:21:19.850Z",
+   "fetchedAt": "2026-12-14T08:51:13.424Z",
    "pubDate": "Sun, 13 Dec 2026 22:20:40 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -6971,7 +6983,7 @@
    "source": "Mashable",
    "guid": "CBMifkFVX3lxTE9zbThkRUhUeEJldnJYc2JSTHQtbmh0VWZMQzlfN05RVlBDLUJ1cjk2OVB2N0pRNU1kUzAxbXBvQWNyY3hfSHdPWE5KN0diVkdmSDJleUc5U0xKOERqTjZZbDlZNEdDODJyUmxIajhJYmZkbENUYW9qeWUzZXp6Zw",
    "sourceArticleId": "CBMifkFVX3lxTE9zbThkRUhUeEJldnJYc2JSTHQtbmh0VWZMQzlfN05RVlBDLUJ1cjk2OVB2N0pRNU1kUzAxbXBvQWNyY3hfSHdPWE5KN0diVkdmSDJleUc5U0xKOERqTjZZbDlZNEdDODJyUmxIajhJYmZkbENUYW9qeWUzZXp6Zw",
-   "fetchedAt": "2026-12-14T08:21:18.730Z",
+   "fetchedAt": "2026-12-14T08:51:12.305Z",
    "pubDate": "Sun, 13 Dec 2026 13:49:56 GMT",
    "topic": "crypto",
    "lane": "crypto",
@@ -6998,7 +7010,7 @@
    "source": "TradingView",
    "guid": "CBMi0AFBVV95cUxOUmJzazRJcEZTVkoxWW94YTdjVmhEeW9TVC0xTmNzdU56b1BsQWxYYThoSVNrcE9tWm03VnJqVU94Z2RpWFZuRFZ1TWVrRF9UNlpGc2s5dW1mWkl4YmxfVkJTSmtkdzF5NUVpZ2tJRlVMZ3VLbG9BYVdCYUxjQUpzeXdCcmE5c09XR1V0VTlMWndXNllHT2wtOGhQQmZnQzIyVHNQbVdfRW1tUFpLQm9NN0lFWUx5ZVRJWksyTUR1M0c5YnZ3cHJ0VjlCRXBWeG4y",
    "sourceArticleId": "CBMi0AFBVV95cUxOUmJzazRJcEZTVkoxWW94YTdjVmhEeW9TVC0xTmNzdU56b1BsQWxYYThoSVNrcE9tWm03VnJqVU94Z2RpWFZuRFZ1TWVrRF9UNlpGc2s5dW1mWkl4YmxfVkJTSmtkdzF5NUVpZ2tJRlVMZ3VLbG9BYVdCYUxjQUpzeXdCcmE5c09XR1V0VTlMWndXNllHT2wtOGhQQmZnQzIyVHNQbVdfRW1tUFpLQm9NN0lFWUx5ZVRJWksyTUR1M0c5YnZ3cHJ0VjlCRXBWeG4y",
-   "fetchedAt": "2026-12-14T08:21:17.847Z",
+   "fetchedAt": "2026-12-14T08:51:11.446Z",
    "pubDate": "Sun, 13 Dec 2026 03:42:21 GMT",
    "topic": "credit",
    "lane": "rates-credit",
@@ -7025,7 +7037,7 @@
    "source": "Barron's",
    "guid": "CBMikwFBVV95cUxONmpJVHBHUy0takdteXJNUExjdE5EcmxIN2h4bG5TOE5GaGFhNTl2TlRONTJ5T0N1UVMzN1pOekRQNGlfOEFqajVXSTRyT09sTlJjR1NvX3RVeWVNVGlaaUZIVVlBWGlwZVRINzFlTXJEb2l5MzNOM2JOOG5oTkVKVWJsSURQRGJuNXZMZExkajZYUVU",
    "sourceArticleId": "CBMikwFBVV95cUxONmpJVHBHUy0takdteXJNUExjdE5EcmxIN2h4bG5TOE5GaGFhNTl2TlRONTJ5T0N1UVMzN1pOekRQNGlfOEFqajVXSTRyT09sTlJjR1NvX3RVeWVNVGlaaUZIVVlBWGlwZVRINzFlTXJEb2l5MzNOM2JOOG5oTkVKVWJsSURQRGJuNXZMZExkajZYUVU",
-   "fetchedAt": "2026-12-14T08:21:29.988Z",
+   "fetchedAt": "2026-12-14T08:51:23.221Z",
    "pubDate": "Sun, 13 Dec 2026 17:50:00 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -7079,7 +7091,7 @@
    "source": "Business Insider",
    "guid": "CBMijgFBVV95cUxQMld0c0dLd0RLQzA4MFMtUjF5VGhaQWJYNEYwUWlrU3FVZTZIOF9SQWJnNTFfYmdqMVhMMGVNT2hzSU44cU9sQml2bWQ1dnR3RzBnOTR4R2VFcVBfakZiR0E4bkxaOVlGRzZEQ1JqN2Q2LUJJcU4wZDBRLXdwRUNRaVRJUHdVNEtXM08zcGdn",
    "sourceArticleId": "CBMijgFBVV95cUxQMld0c0dLd0RLQzA4MFMtUjF5VGhaQWJYNEYwUWlrU3FVZTZIOF9SQWJnNTFfYmdqMVhMMGVNT2hzSU44cU9sQml2bWQ1dnR3RzBnOTR4R2VFcVBfakZiR0E4bkxaOVlGRzZEQ1JqN2Q2LUJJcU4wZDBRLXdwRUNRaVRJUHdVNEtXM08zcGdn",
-   "fetchedAt": "2026-12-14T08:21:28.955Z",
+   "fetchedAt": "2026-12-14T08:51:22.120Z",
    "pubDate": "Sun, 13 Dec 2026 13:00:00 GMT",
    "topic": "equity",
    "lane": "companies",
@@ -7268,7 +7280,7 @@
    "source": "Coinfomania",
    "guid": "CBMijAFBVV95cUxPVTR5d25tM1lBX19pSHFSQnIzbnp6LVVBakNhbGNkRjVuVXAzdXFEYWs0R1VPM0MxWU9ucGUxVm93Nk9ybUFoUFYzTUZYckhKQ3paaExkTHJVUnV5SU8wOTdMMzBBX005aVBOMHdaYlpoY1JETUNFQUdkd05kY3F0RTdBcFU4WmwxZm14VA",
    "sourceArticleId": "CBMijAFBVV95cUxPVTR5d25tM1lBX19pSHFSQnIzbnp6LVVBakNhbGNkRjVuVXAzdXFEYWs0R1VPM0MxWU9ucGUxVm93Nk9ybUFoUFYzTUZYckhKQ3paaExkTHJVUnV5SU8wOTdMMzBBX005aVBOMHdaYlpoY1JETUNFQUdkd05kY3F0RTdBcFU4WmwxZm14VA",
-   "fetchedAt": "2026-12-14T07:51:14.698Z",
+   "fetchedAt": "2026-12-14T08:51:07.730Z",
    "pubDate": "Sun, 13 Dec 2026 15:58:34 GMT",
    "topic": "fxbond",
    "lane": "rates-credit",
@@ -7319,6 +7331,23 @@
  ],
  "newsIntraday": [
   {
+   "title": "European Indexes Start Busy Central Bank Rate Decision Week Mostly Higher",
+   "link": "https://www.wsj.com/finance/stocks/nikkei-rises-2-0-tech-stocks-advance-843d0509?mod=rss_markets_main",
+   "source": "WSJ",
+   "publishedAt": "2026-12-14T08:35:00.000Z",
+   "topic": "macro",
+   "market": "us",
+   "tier": 1,
+   "sourceTierLabel": "major-press",
+   "score": 68,
+   "selectionReason": "base+20 | source-tier1+16 | recency+18 | macro-rates+14",
+   "contentDepth": "headline-only",
+   "provisional": true,
+   "feedSource": "WSJ",
+   "titleKo": "유럽 주가지수, 중앙은행 금리 결정 주간 초반 대체로 상승",
+   "tickerSeed": "1abb9fe05cec2fa2||"
+  },
+  {
    "title": "코스피 상승폭 축소에 국고채 금리 장기물은 하락(종합)",
    "link": "https://www.yna.co.kr/view/AKR20261214144851008",
    "source": "연합뉴스",
@@ -7336,7 +7365,7 @@
   },
   {
    "title": "Gold Slips on Rate-Hike Bets, With Focus on PPI Data",
-   "link": "https://www.wsj.com/finance/commodities-futures/gold-ticks-up-as-markets-weigh-rate-headwinds-against-haven-flows-87fb8df1?mod=rss_markets_main",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQdnB1M194YUNMRG5BeGJuQzRsbjBadHBWOTZsTWVZNl9QQmgxTzlIY3AtOG5uVVhpNjFFX3MxNTBMcnBMNmEyMEp0cjNFYTNCZkhsWFhiTmZaUVU2VDByWnJGRHNCTkVkY0FuVEVXdEFHWXdhaHJSWUpRM2dFWElQcDdRUHlYS1JnUUkxU2pHalBGODI5VEM4RkFZX2tub0Z2MERtdktVWHJQcWlsTnZ1WHZOWjRtNlh0MVlObnFZSQ?oc=5",
    "source": "WSJ",
    "publishedAt": "2026-12-14T07:55:00.000Z",
    "topic": "macro",
@@ -7347,43 +7376,26 @@
    "selectionReason": "base+20 | source-tier1+16 | recency+18 | macro-rates+14 | cross-subject+4 | fx-bonds-commodities+0",
    "contentDepth": "headline-only",
    "provisional": true,
-   "feedSource": "WSJ",
+   "feedSource": "Google News - Wires",
    "titleKo": "금리 인상 전망에 금값 하락, 물가 상승률 데이터에 주목",
    "tickerSeed": "92229810104a2722||"
   },
   {
-   "title": "Euro Unlikely to Sustain Gains on Upcoming ECB Decision",
-   "link": "https://www.wsj.com/finance/currencies/yen-consolidates-but-may-strengthen-amid-forex-intervention-risks-a5609219?mod=rss_markets_main",
-   "source": "WSJ",
-   "publishedAt": "2026-12-14T07:53:00.000Z",
-   "topic": "fxbond",
+   "title": "Oracle, Micron Results, Anthropic IPO Lockup Expiry To Keep Tech Investors Busy As Holidays Approach",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOam16bTVTdUEteXU2N2RlY2RnSjMzbzF0M2hGVDlXMVE1bmZva2k3UG9WVGRBRHotU1JmWXU3eWMzR2FwZ2J6R0Y5Z3c0T1A2YjNxX2lSaGNRUlVwandNMk8zQmd5UjJzb3lFM3Vfc0k1VlU0M2Y3dWl4VTVEaEJVSGZZcC1RUzFOM2hyOHlHZjN5OFM1OXdTaEJWc0dLWG9wdnc?oc=5",
+   "source": "Yahoo Finance",
+   "publishedAt": "2026-12-14T07:50:00.000Z",
+   "topic": "semi",
    "market": "us",
-   "tier": 1,
-   "sourceTierLabel": "major-press",
-   "score": 66,
-   "selectionReason": "base+20 | source-tier1+16 | recency+18 | fx-bonds-commodities+8 | cross-subject+4 | global-markets+0",
+   "tier": 2,
+   "sourceTierLabel": "reputable-secondary",
+   "score": 70,
+   "selectionReason": "base+20 | source-tier2+9 | recency+18 | ai-narrative-funding+13 | cross-subject+4 | ai-industry+0 | memory-cycle+0 | mega-cap+0 | event-capital+6",
    "contentDepth": "headline-only",
    "provisional": true,
-   "feedSource": "WSJ",
-   "titleKo": "유로, 임박한 ECB 결정 앞두고 상승세 유지 어려울 듯",
-   "tickerSeed": "6504107acd949b82||"
-  },
-  {
-   "title": "Stocks rise as traders hold out hope for ‘Santa rally’",
-   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNdC1QdE51aXFCeE5zcnE4TktkcFFvUW9qa1Vub2ZQRVJDc0RHMmtFblByLTZ4R3F5TG84Rm15bDEwRDRGM29OR1hBNTh4Yjl4WFVVUDcxSDFzZnQwcncwcGUtSVh6a2cwY1piVXduN3VzVS1sSGlLYnowVVYzTnhzdjZaUlo?oc=5",
-   "source": "Financial Times",
-   "publishedAt": "2026-12-14T07:52:30.000Z",
-   "topic": "macro",
-   "market": "us",
-   "tier": 1,
-   "sourceTierLabel": "major-press",
-   "score": 68,
-   "selectionReason": "base+20 | source-tier1+16 | recency+18 | market-general+4 | market-scope+10",
-   "contentDepth": "headline-only",
-   "provisional": true,
-   "feedSource": "Google News - Wires",
-   "titleKo": "트레이더들이 '산타 랠리'를 기대하면서 주가가 상승",
-   "tickerSeed": "7aab79f4866a8aa2||"
+   "feedSource": "Google News - AI narrative/Memory",
+   "titleKo": "오라클·마이크론 실적, 앤트로픽 IPO 보호예수 해제…연휴 앞두고 기술주 투자자 분주",
+   "tickerSeed": "72b8ba10c917b0a2|ORCL,MU|ORCL,MU"
   },
   {
    "title": "월가, 내년 S&P500 20%↑ 전망…\"금리인상 종료·기업실적 견인\"",
@@ -7400,6 +7412,23 @@
    "provisional": true,
    "feedSource": "연합뉴스",
    "tickerSeed": "686c5434162a6ce2||"
+  },
+  {
+   "title": "ECB And BOE Expected to Match Fed’s Hike, But Not Its Guidance",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQdzNNdWI5ZlVZYTFHLVFkeXF2TUJETkxtWjkwdUdaTEZRX3ozbGZYUHk5aHQ0UlVWdFNEUDNIdnFxQ0VnNGJMaE52eGFRbEU0T2xiSE41d3lkRTJSQlZuZTJuV0h0bjBaN2dtekZuZ21xNVRtSF9CYXU3amF6V2xlTUo3ZzJZX1liVXFtYlpjSFVtMGNGZGplMEVnOWxEajQyYm1VWTF6V213d0RsTnc?oc=5",
+   "source": "WSJ",
+   "publishedAt": "2026-12-14T07:20:00.000Z",
+   "topic": "macro",
+   "market": "us",
+   "tier": 1,
+   "sourceTierLabel": "major-press",
+   "score": 72,
+   "selectionReason": "base+20 | source-tier1+16 | recency+18 | macro-rates+14 | cross-subject+4 | earnings-guidance+0 | global-markets+0",
+   "contentDepth": "headline-only",
+   "provisional": true,
+   "feedSource": "Google News - Wires: Companies",
+   "titleKo": "ECB와 BOE, 연준의 금리 인상에 따라할 것으로 예상되지만 가이던스는 아니라고",
+   "tickerSeed": "ef5c26601bce38e2||"
   },
   {
    "title": "\"AI 거품 터지면 1.7조달러 손실…한국·대만에 최대 피해\"",
@@ -7482,23 +7511,6 @@
    "feedSource": "WSJ",
    "titleKo": "추가 연준 금리 인상 전망으로 2년 만에 최저치인 2년~10년 미 국채 금리 스프레드가 좁혀지고 있다",
    "tickerSeed": "320459303c55ba22||"
-  },
-  {
-   "title": "Deutsche Bank Closes Long in Two- to 10-Year Treasury Spread, Ready to Re-Enter",
-   "link": "https://www.wsj.com/finance/jgbs-fall-as-risk-on-sentiment-weighs-fe273555?mod=rss_markets_main",
-   "source": "WSJ",
-   "publishedAt": "2026-12-14T07:06:00.000Z",
-   "topic": "financials",
-   "market": "us",
-   "tier": 1,
-   "sourceTierLabel": "major-press",
-   "score": 64,
-   "selectionReason": "base+20 | source-tier1+16 | recency+18 | financials+10 | market-general+0",
-   "contentDepth": "headline-only",
-   "provisional": true,
-   "feedSource": "WSJ",
-   "titleKo": "Deutsche Bank, 2년~10년 미 국채 스프레드에서 롱 포지션 마감하고 재진입 준비 중이다",
-   "tickerSeed": "cbc666bcc9fbd3e2||"
   },
   {
    "title": "Asian Equities Rise as Tech Stocks Rebound",
@@ -7637,6 +7649,23 @@
    "tickerSeed": "f04f49b81e6994a2|NVDA|NVDA"
   },
   {
+   "title": "Taiwan Dollar Tests Decade-Long Link to Greenback on Stock Rout",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQdUtqNGg5bGF3QkMxSEFrdHlkYlFUYl9qSHlFbXZTUEhGRnoxd29ubl9YeGx2V1FnYjUzZHJXWkx5NDZWRTE2SU5NTnVRbUxNUjhubGJXMXpLVlFEb2pEQU9jSVRXRVdWYkI2MEFTME5mWXpBX0docXRDYnlaNHBCUGRMWk9LaUFMNEotd3JsSWg1TzEwak1iY1BIZVhRN1ZmM3JqTFJzYkEtcDUySUo3eUVDOEw?oc=5",
+   "source": "Bloomberg.com",
+   "publishedAt": "2026-12-14T05:44:00.000Z",
+   "topic": "fxbond",
+   "market": "us",
+   "tier": 1,
+   "sourceTierLabel": "major-press",
+   "score": 72,
+   "selectionReason": "base+20 | source-tier1+16 | recency+18 | fx-bonds-commodities+8 | market-general+0 | market-scope+10",
+   "contentDepth": "headline-only",
+   "provisional": true,
+   "feedSource": "Google News - Wires: Banks",
+   "titleKo": "대만 달러, 주가 급락으로 달러와의 10년간의 연계 테스트",
+   "tickerSeed": "b93d2a8c2e93b362||"
+  },
+  {
    "title": "Morning Bid: Fistful of central banks shoot it out with Nvidia",
    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1WTERCZlVWSnFsMHlPVnYtaTVUZnhlaXd3TlFaaGtYcDR5Wmg1Y0lBRXZUSTJiLUVGYlUtQU9XOW1UalRYMDVHamRuSlpvdTNJYlllNVFpcW5tME1DY2dKam5PdF82VGdzanhBSDMwRmNJQ2M4aExRVTNpZHdrSVU?oc=5",
    "source": "Reuters",
@@ -7669,23 +7698,6 @@
    "feedSource": "Google News - Wires: Chips/AI",
    "titleKo": "이전 모델의 실책 이후 OpenAI Astra 6.3, 강력한 출발과 함께 시작되고 있다",
    "tickerSeed": "18903ac0bb69c222||"
-  },
-  {
-   "title": "NYT says OpenAI accessed its articles 156,000 times despite bot restrictions",
-   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOblNNZWNUSUdNejZxWU9iY3NGdWhQS2FhY29kVnBTVFdTeWlXdkQ2Wl9nNE1NOHJNbUxXUG9NYklrNW93WGs1V3FULTJyZTZBaUpreEY5M1JLWUVEWWkwaTRYa0p2T0FDZG9CSGdFUXpielluWkMxWnAwQWloQm12RlZnLUF4RVhhMHJkR3BxU3VmRXBPM0x3aGdPTEdPb1Fqbnh6aFBOdk5EUE0xVkR2WjZmV1NFeGx0emJHM2thSkwya1E?oc=5",
-   "source": "Korea JoongAng Daily",
-   "publishedAt": "2026-12-14T05:18:48.000Z",
-   "topic": "semi",
-   "market": "us",
-   "tier": 2,
-   "sourceTierLabel": "reputable-secondary",
-   "score": 64,
-   "selectionReason": "base+20 | source-tier2+9 | recency+18 | ai-narrative-funding+13 | cross-subject+4 | ai-industry+0",
-   "contentDepth": "headline-only",
-   "provisional": true,
-   "feedSource": "Google News - Wires: AI labs/Big Tech",
-   "titleKo": "NYT, 오픈AI가 봇 제한에도 불구하고 기사에 15만 6,000회 접근했다고 밝혀",
-   "tickerSeed": "52b21268393598e2||"
   },
   {
    "title": "Weaker oil prices and pay outlook reduce prospect of BoE rate rise",
@@ -7722,25 +7734,8 @@
    "tickerSeed": "1e6674d41034ea62|NVDA|NVDA"
   },
   {
-   "title": "Anthropic CEO Says None of Its Models Are Too Risky to Release",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOVVpWd1RKZjRrNl9RMjVVbm1vMlJhSFJiTnZ4dGthVE5IM1JKWEE2QXQ5TWR2dHVHZ2NTcGVENklCTjJGWmNTVWZ1TGFfeWVPX0JCbzVJVXI5VGlaVUJfNW96MnNQZUtQUlQ3bUk3Wmh0M1BQbkh0YkJyS0M1b2dDbEhiSUNRN19xX1ByelJBWkxvM0psZ0I2bVlzS2t4SUZpZnR2S0dfUENLdHRkLUZsSWRsTQ?oc=5",
-   "source": "Bloomberg.com",
-   "publishedAt": "2026-12-14T04:43:00.000Z",
-   "topic": "semi",
-   "market": "us",
-   "tier": 1,
-   "sourceTierLabel": "major-press",
-   "score": 71,
-   "selectionReason": "base+20 | source-tier1+16 | recency+18 | ai-narrative-funding+13 | cross-subject+4 | ai-industry+0",
-   "contentDepth": "headline-only",
-   "provisional": true,
-   "feedSource": "Google News - AI narrative/Memory",
-   "titleKo": "앤트로픽 CEO \"자사 모델 중 공개하기에 너무 위험한 것은 없다\"",
-   "tickerSeed": "787529e0c894aaa2||"
-  },
-  {
    "title": "Anthropic CEO urges AI safety and protection of human decision-making",
-   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1lMWVvZTlWcXFfRmtUVTFFSTNfTklxOGVhUjQ3Zm9GZEhDelJnME15VjE2aExhTXNVcXJKdThRRkQyNnhaQTY0UU5WS29oWlczdWJQTXNBSVJZb2hoUlZfeGVxRjBxSlM5VTZRYWVDeVZpSDNRWHRWVU1n0gGOAUFVX3lxTE4tRWtFUjlCQy0wZEpaN2ZROFlZNnFwVllKNG9yMzZBRHp3UVZtbmZXV2dFYUxNcUNEWkFlLXJhdHRFc1k1Q3NrcEtIXzhYaExkV0tQX0d2V0pEMzRNV3ZFNzd6VmlidVhMVHA2eWhzeDVhdlZMNDRmSDZrMnVucGQzemhWVzRTNGNwZXdablE?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOLUVrRVI5QkMtMGRKWjdmUThZWTZxcFZZSjRvcjM2QUR6d1FWbW5mV1dnRWFMTXFDRFpBZS1yYXR0RXNZNUNza3BLSF84WGhMZFdLUF9HdldKRDM0TVd2RTc3elZpYnVYTFRwNnloc3g1YXZWTDQ0Zkg2azJ1bnBkM3poVlc0UzRjcGV3Wm5R0gGOAUFVX3lxTE4tRWtFUjlCQy0wZEpaN2ZROFlZNnFwVllKNG9yMzZBRHp3UVZtbmZXV2dFYUxNcUNEWkFlLXJhdHRFc1k1Q3NrcEtIXzhYaExkV0tQX0d2V0pEMzRNV3ZFNzd6VmlidVhMVHA2eWhzeDVhdlZMNDRmSDZrMnVucGQzemhWVzRTNGNwZXdablE?oc=5",
    "source": "Chosunbiz",
    "publishedAt": "2026-12-14T04:37:00.000Z",
    "topic": "semi",
@@ -7754,6 +7749,23 @@
    "feedSource": "Google News - AI set: anthropic",
    "titleKo": "Anthropic CEO, AI 안전성과 인간 의사결정 보호를 촉구",
    "tickerSeed": "2a46e56a55495902||"
+  },
+  {
+   "title": "Stocks rise as traders hold out hope for ‘Santa rally’",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNdC1QdE51aXFCeE5zcnE4TktkcFFvUW9qa1Vub2ZQRVJDc0RHMmtFblByLTZ4R3F5TG84Rm15bDEwRDRGM29OR1hBNTh4Yjl4WFVVUDcxSDFzZnQwcncwcGUtSVh6a2cwY1piVXduN3VzVS1sSGlLYnowVVYzTnhzdjZaUlo?oc=5",
+   "source": "Financial Times",
+   "publishedAt": "2026-12-14T04:16:25.000Z",
+   "topic": "macro",
+   "market": "us",
+   "tier": 1,
+   "sourceTierLabel": "major-press",
+   "score": 68,
+   "selectionReason": "base+20 | source-tier1+16 | recency+18 | market-general+4 | market-scope+10",
+   "contentDepth": "headline-only",
+   "provisional": true,
+   "feedSource": "Google News - Wires",
+   "titleKo": "트레이더들이 '산타 랠리'를 기대하면서 주가가 상승",
+   "tickerSeed": "7aab79f4866a8aa2||"
   },
   {
    "title": "'Finish it all up': Trump says U.S. could go on the 'offensive' against Iran",
@@ -7834,7 +7846,7 @@
   ],
   "macroBasis": "kst-0800-completed-24h",
   "retainSlots": 8,
-  "updatedAt": "2026-12-14T08:21:32.537Z",
+  "updatedAt": "2026-12-14T08:51:25.924Z",
   "slots": [
    {
     "id": "kst-slot-2026-12-14T03:00:00.000Z",
@@ -9446,7 +9458,7 @@
    "end": "2026-12-14T09:00:00.000Z",
    "label": "12/14 12:00~18:00",
    "endLabel": "18:00",
-   "updatedAt": "2026-12-14T08:21:32.537Z",
+   "updatedAt": "2026-12-14T08:51:25.924Z",
    "marks": {
     "market.index.kospi": {
      "label": "코스피",
@@ -9482,11 +9494,11 @@
     },
     "market.fx.usdkrw": {
      "label": "원/달러",
-     "value": 1322.91,
+     "value": 1324.52,
      "unit": "KRW/USD",
-     "observedAt": "2026-12-14T08:21:00.000Z",
+     "observedAt": "2026-12-14T08:50:57.000Z",
      "session": "CURRENT_SESSION",
-     "changePct": -0.15547301060957242
+     "changePct": -0.03396082274123021
     },
     "market.rates.us10y": {
      "label": "미 10년물",
@@ -9498,42 +9510,42 @@
     },
     "market.fx.dxy": {
      "label": "달러지수",
-     "value": 105.63,
+     "value": 105.663,
      "unit": "index",
-     "observedAt": "2026-12-14T08:11:08.000Z",
+     "observedAt": "2026-12-14T08:41:03.000Z",
      "session": "DELAYED_IN_SESSION"
     },
     "market.commodity.wti": {
      "label": "WTI",
-     "value": 77.65,
+     "value": 77.88,
      "unit": "USD/barrel",
-     "observedAt": "2026-12-14T08:11:01.000Z",
+     "observedAt": "2026-12-14T08:41:01.000Z",
      "session": "DELAYED_IN_SESSION",
-     "changePct": 0.582905530500885
+     "changePct": 0.8808330034180025
     },
     "market.commodity.gold": {
      "label": "금",
-     "value": 3715.8,
+     "value": 3710,
      "unit": "USD/oz",
-     "observedAt": "2026-12-14T08:11:02.000Z",
+     "observedAt": "2026-12-14T08:41:00.000Z",
      "session": "DELAYED_IN_SESSION",
-     "changePct": -0.7452507288449068
+     "changePct": -0.9001776747980574
     },
     "market.crypto.btc": {
      "label": "비트코인",
-     "value": 47230.1,
+     "value": 47036.67,
      "unit": "USD",
-     "observedAt": "2026-12-14T08:21:07.000Z",
+     "observedAt": "2026-12-14T08:50:59.000Z",
      "session": "CURRENT_SESSION",
-     "changePct": -0.7474364958408195
+     "changePct": -1.1539235318328995
     },
     "market.volatility.vix": {
      "label": "VIX",
-     "value": 23.25,
+     "value": 22.91,
      "unit": "index",
-     "observedAt": "2026-12-11T21:15:01.000Z",
-     "session": "MARKET_CLOSED",
-     "changePct": -11.361035433637138
+     "observedAt": "2026-12-14T08:36:01.000Z",
+     "session": "AFTER_HOURS",
+     "changePct": -1.4623655913978488
     }
    },
    "headlines": [
@@ -9749,30 +9761,30 @@
   "schemaVersion": "market-analysis.v2",
   "status": "verified",
   "reason": null,
-  "summary": "지금까지 살펴본 자료에 따르면, 직전 완료 세션에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고, 5거래일로는 -7.16%입니다. 보도된 이유는 중동 긴장 완화 기대와 알고리즘 매도가 겹쳤다는 것인데, 이는 12/12 리서치 채널 중계에 따른 해석입니다. 다음으로 반도체(SOXX)는 12/11 +3.89%였지만 5거래일로는 -2.80%이며, 나스닥 100은 12/11 +1.28%, 5거래일 -2.17%로 주도주 하락이 여전합니다. 장중 값으로 보면 나스닥 100 선물은 장중 17:11 KST 기준(지연 값) +0.69%로, 이는 마감 종가가 아닙니다. 시장 이야기상 주도주는 고점 대비 크게 내렸고, 시장 전체(S&P 500 고점 대비 -9.6%)는 그보다 덜 내려 쏠림 되돌림 진단이 유지됩니다. 신용 스프레드는 376bp로 5거래일 +28bp 확대 중이라 부담 상태입니다. 현재 가장 가까운 흐름은 「AI 투자 꺾임」이며 조건 충족은 3/4입니다. 대안인 「물가 둔화 + 고용 완만」은 2/4로 핵심 조건이 미충족입니다. 다음 발표는 12/16(수) 22:30 KST 소매판매이며, 이 발표가 고용 급랭 쪽 조건을 가를 것입니다. 선택지별로 보면 관망은 이익 하향이 몇 분기에 걸쳐 확인되는 경향이 있어 기회비용이 작고, 서두른 분할 접근은 하이일드 확대가 멈추기 전에는 손해가 클 수 있다는 비용 가설입니다. 이 해석이 틀렸다고 볼 반증은 나스닥 100이 11/20 종가 25,029를 지키고 SOXX가 50일선을 되찾으며 신저가보다 신고가가 많아지는 경우입니다. 다음 확인은 12/14(월) 장 마감 후 ORCL 실적과 12/17(목) MU 실적입니다.",
-  "full": "지금까지 살펴본 자료에 따르면, 직전 완료 세션에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고, 5거래일로는 -7.16%입니다. 보도된 이유는 중동 긴장 완화 기대와 알고리즘 매도가 겹쳤다는 것인데, 이는 12/12 리서치 채널 중계에 따른 해석입니다. 다음으로 반도체(SOXX)는 12/11 +3.89%였지만 5거래일로는 -2.80%이며, 나스닥 100은 12/11 +1.28%, 5거래일 -2.17%로 주도주 하락이 여전합니다. 장중 값으로 보면 나스닥 100 선물은 장중 17:11 KST 기준(지연 값) +0.69%로, 이는 마감 종가가 아닙니다. 시장 이야기상 주도주는 고점 대비 크게 내렸고, 시장 전체(S&P 500 고점 대비 -9.6%)는 그보다 덜 내려 쏠림 되돌림 진단이 유지됩니다. 신용 스프레드는 376bp로 5거래일 +28bp 확대 중이라 부담 상태입니다. 현재 가장 가까운 흐름은 「AI 투자 꺾임」이며 조건 충족은 3/4입니다. 대안인 「물가 둔화 + 고용 완만」은 2/4로 핵심 조건이 미충족입니다. 다음 발표는 12/16(수) 22:30 KST 소매판매이며, 이 발표가 고용 급랭 쪽 조건을 가를 것입니다. 선택지별로 보면 관망은 이익 하향이 몇 분기에 걸쳐 확인되는 경향이 있어 기회비용이 작고, 서두른 분할 접근은 하이일드 확대가 멈추기 전에는 손해가 클 수 있다는 비용 가설입니다. 이 해석이 틀렸다고 볼 반증은 나스닥 100이 11/20 종가 25,029를 지키고 SOXX가 50일선을 되찾으며 신저가보다 신고가가 많아지는 경우입니다. 다음 확인은 12/14(월) 장 마감 후 ORCL 실적과 12/17(목) MU 실적입니다.",
-  "oneLine": "지금까지 살펴본 자료에 따르면, 직전 완료 세션에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고, 5거래일로는 -7.16%입니다. 보도된 이유는 중동 긴장 완화 기대와 알고리즘 매도가 겹쳤다는 것인데, 이는 12/12 리서치 채널 중계에 따른 해석입니다. 다음으로 반도체(SOXX)는 12/11 +3.89%였지만 5거래일로는 -2.80%이며, 나스닥 100은 12/11 +1.28%, 5거래일 -2.17%로 주도주 하락이 여전합니다. 장중 값으로 보면 나스닥 100 선물은 장중 17:11 KST 기준(지연 값) +0.69%로, 이는 마감 종가가 아닙니다. 시장 이야기상 주도주는 고점 대비 크게 내렸고, 시장 전체(S&P 500 고점 대비 -9.6%)는 그보다 덜 내려 쏠림 되돌림 진단이 유지됩니다. 신용 스프레드는 376bp로 5거래일 +28bp 확대 중이라 부담 상태입니다. 현재 가장 가까운 흐름은 「AI 투자 꺾임」이며 조건 충족은 3/4입니다. 대안인 「물가 둔화 + 고용 완만」은 2/4로 핵심 조건이 미충족입니다. 다음 발표는 12/16(수) 22:30 KST 소매판매이며, 이 발표가 고용 급랭 쪽 조건을 가를 것입니다. 선택지별로 보면 관망은 이익 하향이 몇 분기에 걸쳐 확인되는 경향이 있어 기회비용이 작고, 서두른 분할 접근은 하이일드 확대가 멈추기 전에는 손해가 클 수 있다는 비용 가설입니다. 이 해석이 틀렸다고 볼 반증은 나스닥 100이 11/20 종가 25,029를 지키고 SOXX가 50일선을 되찾으며 신저가보다 신고가가 많아지는 경우입니다. 다음 확인은 12/14(월) 장 마감 후 ORCL 실적과 12/17(목) MU 실적입니다.",
+  "summary": "12/11 미국 증시에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고 5거래일 누적 -7.16%입니다. 보도된 이유는 두 갈래입니다. 12/11 매체 보도에 따르면 중동 긴장 완화 기대가 유가 하락 요인으로 꼽혔습니다. 같은 날 헤드라인에서 시장 전반의 위험 회피가 함께 언급되었으나, 원인을 단정하기는 이릅니다.\n반도체(SOXX)는 12/11 종가 +3.89%로 반등했지만 5거래일 누적은 -2.80%입니다. 나스닥 100은 12/11 종가 +1.28%, S&P 500은 +0.28%로 상승이 주도주에 몰렸고, 동일가중은 -0.2%로 폭은 넓지 않았습니다. 이는 소수 주도 흐름이 아직 시장 전체로 번지지 않았다는 뜻입니다.\n판정은 \"부담 우세\"이며 시장 폭은 중립입니다. 가장 많이 맞는 흐름은 'AI 투자 꺾임'(조건 충족 3/4)이고, 핵심 조건 중 일부만 채워졌습니다. 다음 발표는 12/16(수) 22:30 KST 소매판매입니다.\n'AI 투자 꺾임' 쪽으로 가면 이익과 고용이 함께 식으며 방어 업종이 상대적으로 버티는 구조입니다. 이 시나리오 아래 관망은 기회비용이 작고, 분할 접근은 하이일드 스프레드 확대가 멈추기 전까지 비용이 큽니다. 이는 과거 성과로 검증된 우위가 아니라 비용 가설입니다.\n금리는 10년물 4.88%로 20거래일 -22bp입니다. 금리 하락이 성장 기대에서 온 것인지, 경기 둔화에서 온 것인지에 따라 주식에 미치는 의미가 다릅니다.\n시장 이야기에서 반도체 저점(11/20) 뒤 반등은 12/11 종가 기준 14일째이며, 나스닥 100은 저점 종가 25,029를 지켜야 반등 실패를 피합니다. 현재 지수는 그 선보다 4.9% 위입니다.\n다음 확인은 12/14(월) 장 마감 후 Oracle 실적과 12/17(목) 장 마감 후 Micron 실적입니다. 이 해석이 틀렸다는 반증은 나스닥 100이 11/20 종가 아래로 마감하거나, 하이일드 스프레드가 450bp를 넘는 것입니다.",
+  "full": "12/11 미국 증시에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고 5거래일 누적 -7.16%입니다. 보도된 이유는 두 갈래입니다. 12/11 매체 보도에 따르면 중동 긴장 완화 기대가 유가 하락 요인으로 꼽혔습니다. 같은 날 헤드라인에서 시장 전반의 위험 회피가 함께 언급되었으나, 원인을 단정하기는 이릅니다.\n반도체(SOXX)는 12/11 종가 +3.89%로 반등했지만 5거래일 누적은 -2.80%입니다. 나스닥 100은 12/11 종가 +1.28%, S&P 500은 +0.28%로 상승이 주도주에 몰렸고, 동일가중은 -0.2%로 폭은 넓지 않았습니다. 이는 소수 주도 흐름이 아직 시장 전체로 번지지 않았다는 뜻입니다.\n판정은 \"부담 우세\"이며 시장 폭은 중립입니다. 가장 많이 맞는 흐름은 'AI 투자 꺾임'(조건 충족 3/4)이고, 핵심 조건 중 일부만 채워졌습니다. 다음 발표는 12/16(수) 22:30 KST 소매판매입니다.\n'AI 투자 꺾임' 쪽으로 가면 이익과 고용이 함께 식으며 방어 업종이 상대적으로 버티는 구조입니다. 이 시나리오 아래 관망은 기회비용이 작고, 분할 접근은 하이일드 스프레드 확대가 멈추기 전까지 비용이 큽니다. 이는 과거 성과로 검증된 우위가 아니라 비용 가설입니다.\n금리는 10년물 4.88%로 20거래일 -22bp입니다. 금리 하락이 성장 기대에서 온 것인지, 경기 둔화에서 온 것인지에 따라 주식에 미치는 의미가 다릅니다.\n시장 이야기에서 반도체 저점(11/20) 뒤 반등은 12/11 종가 기준 14일째이며, 나스닥 100은 저점 종가 25,029를 지켜야 반등 실패를 피합니다. 현재 지수는 그 선보다 4.9% 위입니다.\n다음 확인은 12/14(월) 장 마감 후 Oracle 실적과 12/17(목) 장 마감 후 Micron 실적입니다. 이 해석이 틀렸다는 반증은 나스닥 100이 11/20 종가 아래로 마감하거나, 하이일드 스프레드가 450bp를 넘는 것입니다.",
+  "oneLine": "12/11 미국 증시에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고 5거래일 누적 -7.16%입니다. 보도된 이유는 두 갈래입니다. 12/11 매체 보도에 따르면 중동 긴장 완화 기대가 유가 하락 요인으로 꼽혔습니다. 같은 날 헤드라인에서 시장 전반의 위험 회피가 함께 언급되었으나, 원인을 단정하기는 이릅니다.",
   "regime": {
    "label": "MODEL_SUMMARY",
    "status": "verified",
    "evidenceIds": [
     "market.index.spx:dd7ddfbe",
-    "market.volatility.vix:45c15f7d",
+    "market.volatility.vix:d433379a",
     "market.rates.us10y:00380a5e",
-    "market.fx.dxy:f51aa0c3",
-    "market.commodity.wti:c6e8d472",
-    "market.commodity.gold:2aafe95a",
+    "market.fx.dxy:70d4c9b1",
+    "market.commodity.wti:29040dfc",
+    "market.commodity.gold:c608f126",
     "market.index.kospi:43a789d3",
     "market.sector.semis:318089b1",
-    "market.futures.sp500:58d7c1fb",
-    "market.futures.nasdaq100:b16b0555",
+    "market.futures.sp500:22305859",
+    "market.futures.nasdaq100:c24e8e5f",
     "market.index.nikkei225:db083fd3",
-    "market.index.hangseng:ef57e4cb",
+    "market.index.hangseng:b33c8d66",
     "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
     "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
     "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
     "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-    "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+    "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
    ]
   },
   "drivers": [
@@ -9780,22 +9792,22 @@
     "label": "validated summary drivers",
     "evidenceIds": [
      "market.index.spx:dd7ddfbe",
-     "market.volatility.vix:45c15f7d",
+     "market.volatility.vix:d433379a",
      "market.rates.us10y:00380a5e",
-     "market.fx.dxy:f51aa0c3",
-     "market.commodity.wti:c6e8d472",
-     "market.commodity.gold:2aafe95a",
+     "market.fx.dxy:70d4c9b1",
+     "market.commodity.wti:29040dfc",
+     "market.commodity.gold:c608f126",
      "market.index.kospi:43a789d3",
      "market.sector.semis:318089b1",
-     "market.futures.sp500:58d7c1fb",
-     "market.futures.nasdaq100:b16b0555",
+     "market.futures.sp500:22305859",
+     "market.futures.nasdaq100:c24e8e5f",
      "market.index.nikkei225:db083fd3",
-     "market.index.hangseng:ef57e4cb",
+     "market.index.hangseng:b33c8d66",
      "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
      "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-     "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+     "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
     ]
    }
   ],
@@ -9804,22 +9816,22 @@
     "label": "validated summary risks",
     "evidenceIds": [
      "market.index.spx:dd7ddfbe",
-     "market.volatility.vix:45c15f7d",
+     "market.volatility.vix:d433379a",
      "market.rates.us10y:00380a5e",
-     "market.fx.dxy:f51aa0c3",
-     "market.commodity.wti:c6e8d472",
-     "market.commodity.gold:2aafe95a",
+     "market.fx.dxy:70d4c9b1",
+     "market.commodity.wti:29040dfc",
+     "market.commodity.gold:c608f126",
      "market.index.kospi:43a789d3",
      "market.sector.semis:318089b1",
-     "market.futures.sp500:58d7c1fb",
-     "market.futures.nasdaq100:b16b0555",
+     "market.futures.sp500:22305859",
+     "market.futures.nasdaq100:c24e8e5f",
      "market.index.nikkei225:db083fd3",
-     "market.index.hangseng:ef57e4cb",
+     "market.index.hangseng:b33c8d66",
      "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
      "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-     "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+     "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
     ]
    }
   ],
@@ -9828,147 +9840,156 @@
     "label": "monitor cited evidence",
     "evidenceIds": [
      "market.index.spx:dd7ddfbe",
-     "market.volatility.vix:45c15f7d",
+     "market.volatility.vix:d433379a",
      "market.rates.us10y:00380a5e",
-     "market.fx.dxy:f51aa0c3",
-     "market.commodity.wti:c6e8d472",
-     "market.commodity.gold:2aafe95a",
+     "market.fx.dxy:70d4c9b1",
+     "market.commodity.wti:29040dfc",
+     "market.commodity.gold:c608f126",
      "market.index.kospi:43a789d3",
      "market.sector.semis:318089b1",
-     "market.futures.sp500:58d7c1fb",
-     "market.futures.nasdaq100:b16b0555",
+     "market.futures.sp500:22305859",
+     "market.futures.nasdaq100:c24e8e5f",
      "market.index.nikkei225:db083fd3",
-     "market.index.hangseng:ef57e4cb",
+     "market.index.hangseng:b33c8d66",
      "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
      "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-     "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+     "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
     ]
    }
   ],
   "claims": [
    {
     "id": "market-summary-1",
-    "text": "지금까지 살펴본 자료에 따르면, 직전 완료 세션에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고, 5거래일로는 -7.16%입니다. 보도된 이유는 중동 긴장 완화 기대와 알고리즘 매도가 겹쳤다는 것인데, 이는 12/12 리서치 채널 중계에 따른 해석입니다. 다음으로 반도체(SOXX)는 12/11 +3.89%였지만 5거래일로는 -2.80%이며, 나스닥 100은 12/11 +1.28%, 5거래일 -2.17%로 주도주 하락이 여전합니다. 장중 값으로 보면 나스닥 100 선물은 장중 17:11 KST 기준(지연 값) +0.69%로, 이는 마감 종가가 아닙니다. 시장 이야기상 주도주는 고점 대비 크게 내렸고, 시장 전체(S&P 500 고점 대비 -9.6%)는 그보다 덜 내려 쏠림 되돌림 진단이 유지됩니다. 신용 스프레드는 376bp로 5거래일 +28bp 확대 중이라 부담 상태입니다. 현재 가장 가까운 흐름은 「AI 투자 꺾임」이며 조건 충족은 3/4입니다. 대안인 「물가 둔화 + 고용 완만」은 2/4로 핵심 조건이 미충족입니다. 다음 발표는 12/16(수) 22:30 KST 소매판매이며, 이 발표가 고용 급랭 쪽 조건을 가를 것입니다. 선택지별로 보면 관망은 이익 하향이 몇 분기에 걸쳐 확인되는 경향이 있어 기회비용이 작고, 서두른 분할 접근은 하이일드 확대가 멈추기 전에는 손해가 클 수 있다는 비용 가설입니다. 이 해석이 틀렸다고 볼 반증은 나스닥 100이 11/20 종가 25,029를 지키고 SOXX가 50일선을 되찾으며 신저가보다 신고가가 많아지는 경우입니다. 다음 확인은 12/14(월) 장 마감 후 ORCL 실적과 12/17(목) MU 실적입니다.",
+    "text": "12/11 미국 증시에서 가장 큰 움직임은 WTI 유가 하락입니다. WTI는 12/11 종가 기준 -5.75%였고 5거래일 누적 -7.16%입니다. 보도된 이유는 두 갈래입니다. 12/11 매체 보도에 따르면 중동 긴장 완화 기대가 유가 하락 요인으로 꼽혔습니다. 같은 날 헤드라인에서 시장 전반의 위험 회피가 함께 언급되었으나, 원인을 단정하기는 이릅니다.\n반도체(SOXX)는 12/11 종가 +3.89%로 반등했지만 5거래일 누적은 -2.80%입니다. 나스닥 100은 12/11 종가 +1.28%, S&P 500은 +0.28%로 상승이 주도주에 몰렸고, 동일가중은 -0.2%로 폭은 넓지 않았습니다. 이는 소수 주도 흐름이 아직 시장 전체로 번지지 않았다는 뜻입니다.\n판정은 \"부담 우세\"이며 시장 폭은 중립입니다. 가장 많이 맞는 흐름은 'AI 투자 꺾임'(조건 충족 3/4)이고, 핵심 조건 중 일부만 채워졌습니다. 다음 발표는 12/16(수) 22:30 KST 소매판매입니다.\n'AI 투자 꺾임' 쪽으로 가면 이익과 고용이 함께 식으며 방어 업종이 상대적으로 버티는 구조입니다. 이 시나리오 아래 관망은 기회비용이 작고, 분할 접근은 하이일드 스프레드 확대가 멈추기 전까지 비용이 큽니다. 이는 과거 성과로 검증된 우위가 아니라 비용 가설입니다.\n금리는 10년물 4.88%로 20거래일 -22bp입니다. 금리 하락이 성장 기대에서 온 것인지, 경기 둔화에서 온 것인지에 따라 주식에 미치는 의미가 다릅니다.\n시장 이야기에서 반도체 저점(11/20) 뒤 반등은 12/11 종가 기준 14일째이며, 나스닥 100은 저점 종가 25,029를 지켜야 반등 실패를 피합니다. 현재 지수는 그 선보다 4.9% 위입니다.\n다음 확인은 12/14(월) 장 마감 후 Oracle 실적과 12/17(목) 장 마감 후 Micron 실적입니다. 이 해석이 틀렸다는 반증은 나스닥 100이 11/20 종가 아래로 마감하거나, 하이일드 스프레드가 450bp를 넘는 것입니다.",
     "claimType": "summary",
     "evidenceIds": [
      "market.index.spx:dd7ddfbe",
-     "market.volatility.vix:45c15f7d",
+     "market.volatility.vix:d433379a",
      "market.rates.us10y:00380a5e",
-     "market.fx.dxy:f51aa0c3",
-     "market.commodity.wti:c6e8d472",
-     "market.commodity.gold:2aafe95a",
+     "market.fx.dxy:70d4c9b1",
+     "market.commodity.wti:29040dfc",
+     "market.commodity.gold:c608f126",
      "market.index.kospi:43a789d3",
      "market.sector.semis:318089b1",
-     "market.futures.sp500:58d7c1fb",
-     "market.futures.nasdaq100:b16b0555",
+     "market.futures.sp500:22305859",
+     "market.futures.nasdaq100:c24e8e5f",
      "market.index.nikkei225:db083fd3",
-     "market.index.hangseng:ef57e4cb",
+     "market.index.hangseng:b33c8d66",
      "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
      "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
      "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-     "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+     "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
     ],
     "status": "validated"
    }
   ],
   "evidenceIds": [
    "market.index.spx:dd7ddfbe",
-   "market.volatility.vix:45c15f7d",
+   "market.volatility.vix:d433379a",
    "market.rates.us10y:00380a5e",
-   "market.fx.dxy:f51aa0c3",
-   "market.commodity.wti:c6e8d472",
-   "market.commodity.gold:2aafe95a",
+   "market.fx.dxy:70d4c9b1",
+   "market.commodity.wti:29040dfc",
+   "market.commodity.gold:c608f126",
    "market.index.kospi:43a789d3",
    "market.sector.semis:318089b1",
-   "market.futures.sp500:58d7c1fb",
-   "market.futures.nasdaq100:b16b0555",
+   "market.futures.sp500:22305859",
+   "market.futures.nasdaq100:c24e8e5f",
    "market.index.nikkei225:db083fd3",
-   "market.index.hangseng:ef57e4cb",
+   "market.index.hangseng:b33c8d66",
    "market-analysis:macro.cpi:2026-11-01T00:00:00.000Z",
    "market-analysis:macro.fed-rate:2026-11-01T00:00:00.000Z",
    "market-analysis:macro.fed-target-upper:2026-12-13T00:00:00.000Z",
    "market-analysis:macro.nfp-mom:2026-11-01T00:00:00.000Z",
-   "market-analysis:fear-greed:2026-12-11T23:59:50.000Z"
+   "market-analysis:fear-greed:2026-12-14T08:33:31.000Z"
   ],
   "sentences": [
    {
-    "text": "지금까지 살펴본 자료에 따르면, 직전 완료 세션에서 가장 큰 움직임은 WTI 유가 하락입니다.",
+    "text": "12/11 미국 증시에서 가장 큰 움직임은 WTI 유가 하락입니다.",
     "evidenceIds": []
    },
    {
-    "text": "WTI는 12/11 종가 기준 -5.75%였고, 5거래일로는 -7.16%입니다.",
+    "text": "WTI는 12/11 종가 기준 -5.75%였고 5거래일 누적 -7.16%입니다.",
     "evidenceIds": []
    },
    {
-    "text": "보도된 이유는 중동 긴장 완화 기대와 알고리즘 매도가 겹쳤다는 것인데, 이는 12/12 리서치 채널 중계에 따른 해석입니다.",
-    "evidenceIds": [
-     "wti-close"
-    ]
-   },
-   {
-    "text": "다음으로 반도체(SOXX)는 12/11 +3.89%였지만 5거래일로는 -2.80%이며, 나스닥 100은 12/11 +1.28%, 5거래일 -2.17%로 주도주 하락이 여전합니다.",
-    "evidenceIds": [
-     "soxx-close",
-     "ndx-close"
-    ]
-   },
-   {
-    "text": "장중 값으로 보면 나스닥 100 선물은 장중 17:11 KST 기준(지연 값) +0.69%로, 이는 마감 종가가 아닙니다.",
-    "evidenceIds": [
-     "nq-intraday"
-    ]
-   },
-   {
-    "text": "시장 이야기상 주도주는 고점 대비 크게 내렸고, 시장 전체(S&P 500 고점 대비 -9.6%)는 그보다 덜 내려 쏠림 되돌림 진단이 유지됩니다.",
-    "evidenceIds": [
-     "regime-context"
-    ]
-   },
-   {
-    "text": "신용 스프레드는 376bp로 5거래일 +28bp 확대 중이라 부담 상태입니다.",
-    "evidenceIds": [
-     "hy-spread"
-    ]
-   },
-   {
-    "text": "현재 가장 가까운 흐름은 「AI 투자 꺾임」이며 조건 충족은 3/4입니다.",
+    "text": "보도된 이유는 두 갈래입니다.",
     "evidenceIds": []
    },
    {
-    "text": "대안인 「물가 둔화 + 고용 완만」은 2/4로 핵심 조건이 미충족입니다.",
+    "text": "12/11 매체 보도에 따르면 중동 긴장 완화 기대가 유가 하락 요인으로 꼽혔습니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "같은 날 헤드라인에서 시장 전반의 위험 회피가 함께 언급되었으나, 원인을 단정하기는 이릅니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "반도체(SOXX)는 12/11 종가 +3.89%로 반등했지만 5거래일 누적은 -2.80%입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "나스닥 100은 12/11 종가 +1.28%, S&P 500은 +0.28%로 상승이 주도주에 몰렸고, 동일가중은 -0.2%로 폭은 넓지 않았습니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "이는 소수 주도 흐름이 아직 시장 전체로 번지지 않았다는 뜻입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "판정은 \"부담 우세\"이며 시장 폭은 중립입니다.",
     "evidenceIds": [
      "regime-context"
     ]
    },
    {
-    "text": "다음 발표는 12/16(수) 22:30 KST 소매판매이며, 이 발표가 고용 급랭 쪽 조건을 가를 것입니다.",
-    "evidenceIds": [
-     "regime-context"
-    ]
+    "text": "가장 많이 맞는 흐름은 'AI 투자 꺾임'(조건 충족 3/4)이고, 핵심 조건 중 일부만 채워졌습니다.",
+    "evidenceIds": []
    },
    {
-    "text": "선택지별로 보면 관망은 이익 하향이 몇 분기에 걸쳐 확인되는 경향이 있어 기회비용이 작고, 서두른 분할 접근은 하이일드 확대가 멈추기 전에는 손해가 클 수 있다는 비용 가설입니다.",
-    "evidenceIds": [
-     "regime-context"
-    ]
+    "text": "다음 발표는 12/16(수) 22:30 KST 소매판매입니다.",
+    "evidenceIds": []
    },
    {
-    "text": "이 해석이 틀렸다고 볼 반증은 나스닥 100이 11/20 종가 25,029를 지키고 SOXX가 50일선을 되찾으며 신저가보다 신고가가 많아지는 경우입니다.",
-    "evidenceIds": [
-     "regime-context"
-    ]
+    "text": "'AI 투자 꺾임' 쪽으로 가면 이익과 고용이 함께 식으며 방어 업종이 상대적으로 버티는 구조입니다.",
+    "evidenceIds": []
    },
    {
-    "text": "다음 확인은 12/14(월) 장 마감 후 ORCL 실적과 12/17(목) MU 실적입니다.",
-    "evidenceIds": [
-     "market-drivers-next"
-    ]
+    "text": "이 시나리오 아래 관망은 기회비용이 작고, 분할 접근은 하이일드 스프레드 확대가 멈추기 전까지 비용이 큽니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "이는 과거 성과로 검증된 우위가 아니라 비용 가설입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "금리는 10년물 4.88%로 20거래일 -22bp입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "금리 하락이 성장 기대에서 온 것인지, 경기 둔화에서 온 것인지에 따라 주식에 미치는 의미가 다릅니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "시장 이야기에서 반도체 저점(11/20) 뒤 반등은 12/11 종가 기준 14일째이며, 나스닥 100은 저점 종가 25,029를 지켜야 반등 실패를 피합니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "현재 지수는 그 선보다 4.9% 위입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "다음 확인은 12/14(월) 장 마감 후 Oracle 실적과 12/17(목) 장 마감 후 Micron 실적입니다.",
+    "evidenceIds": []
+   },
+   {
+    "text": "이 해석이 틀렸다는 반증은 나스닥 100이 11/20 종가 아래로 마감하거나, 하이일드 스프레드가 450bp를 넘는 것입니다.",
+    "evidenceIds": []
    }
   ],
-  "generatedAt": "2026-12-14T08:21:45.646Z",
+  "generatedAt": "2026-12-14T08:51:47.168Z",
   "model": "claude-haiku-5-5",
   "validatorVersion": "market-analysis-validator.v3",
   "semanticStatus": "verified",
@@ -9982,7 +10003,7 @@
     "value": 7066.17,
     "unit": "index",
     "observedAt": "2026-12-11T21:39:52.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-11T21:39:52.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
@@ -9992,20 +10013,20 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.volatility.vix:45c15f7d",
+    "evidenceId": "market.volatility.vix:d433379a",
     "metricId": "market.vix",
     "canonicalMetricId": "market.volatility.vix",
     "label": "VIX",
-    "value": 23.25,
+    "value": 22.91,
     "unit": "index",
-    "observedAt": "2026-12-11T21:15:01.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-11T21:15:01.000Z",
+    "observedAt": "2026-12-14T08:36:01.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:36:01.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
     "allowedUse": "reference-only",
-    "session": "MARKET_CLOSED",
+    "session": "AFTER_HOURS",
     "status": "observed"
    },
    {
@@ -10016,7 +10037,7 @@
     "value": 4.883,
     "unit": "percent",
     "observedAt": "2026-12-11T19:59:55.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-11T19:59:55.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
@@ -10026,15 +10047,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.fx.dxy:f51aa0c3",
+    "evidenceId": "market.fx.dxy:70d4c9b1",
     "metricId": "market.dxy",
     "canonicalMetricId": "market.fx.dxy",
     "label": "DXY",
-    "value": 105.63,
+    "value": 105.663,
     "unit": "index",
-    "observedAt": "2026-12-14T08:11:08.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:11:08.000Z",
+    "observedAt": "2026-12-14T08:41:03.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:41:03.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10043,15 +10064,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.commodity.wti:c6e8d472",
+    "evidenceId": "market.commodity.wti:29040dfc",
     "metricId": "market.wti",
     "canonicalMetricId": "market.commodity.wti",
     "label": "WTI",
-    "value": 77.65,
+    "value": 77.88,
     "unit": "USD/barrel",
-    "observedAt": "2026-12-14T08:11:01.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:11:01.000Z",
+    "observedAt": "2026-12-14T08:41:01.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:41:01.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10060,15 +10081,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.commodity.gold:2aafe95a",
+    "evidenceId": "market.commodity.gold:c608f126",
     "metricId": "market.gold",
     "canonicalMetricId": "market.commodity.gold",
     "label": "Gold",
-    "value": 3715.8,
+    "value": 3710,
     "unit": "USD/oz",
-    "observedAt": "2026-12-14T08:11:02.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:11:02.000Z",
+    "observedAt": "2026-12-14T08:41:00.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:41:00.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10084,7 +10105,7 @@
     "value": 5131.24,
     "unit": "index",
     "observedAt": "2026-12-14T06:32:20.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-14T06:32:20.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
@@ -10101,7 +10122,7 @@
     "value": 133.75,
     "unit": "USD",
     "observedAt": "2026-12-11T21:00:00.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-11T21:00:00.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
@@ -10111,15 +10132,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.futures.sp500:58d7c1fb",
+    "evidenceId": "market.futures.sp500:22305859",
     "metricId": "market.sp500-futures",
     "canonicalMetricId": "market.futures.sp500",
     "label": "ES",
-    "value": 7126.5,
+    "value": 7112.75,
     "unit": "index",
-    "observedAt": "2026-12-14T08:11:08.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:11:08.000Z",
+    "observedAt": "2026-12-14T08:41:03.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:41:03.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10128,15 +10149,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.futures.nasdaq100:b16b0555",
+    "evidenceId": "market.futures.nasdaq100:c24e8e5f",
     "metricId": "market.nasdaq100-futures",
     "canonicalMetricId": "market.futures.nasdaq100",
     "label": "NQ",
-    "value": 26503.5,
+    "value": 26471.5,
     "unit": "index",
-    "observedAt": "2026-12-14T08:11:06.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:11:06.000Z",
+    "observedAt": "2026-12-14T08:41:03.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:41:03.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10152,7 +10173,7 @@
     "value": 58683.56,
     "unit": "index",
     "observedAt": "2026-12-14T06:45:03.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-14T06:45:03.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
@@ -10162,15 +10183,15 @@
     "status": "observed"
    },
    {
-    "evidenceId": "market.index.hangseng:ef57e4cb",
+    "evidenceId": "market.index.hangseng:b33c8d66",
     "metricId": "market.hangseng",
     "canonicalMetricId": "market.index.hangseng",
     "label": "HSI",
-    "value": 22318.45,
+    "value": 22332.37,
     "unit": "index",
-    "observedAt": "2026-12-14T08:06:08.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-14T08:06:08.000Z",
+    "observedAt": "2026-12-14T08:08:24.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:08:24.000Z",
     "source": "Yahoo chart",
     "sourceTier": "T3_PUBLIC_DELAYED",
     "sourceKind": "T3_PUBLIC_DELAYED",
@@ -10186,7 +10207,7 @@
     "unit": "percent",
     "basis": "전년 대비, 계절조정 전(NSA)",
     "observedAt": "2026-11-01T00:00:00.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-11-01T00:00:00.000Z",
     "source": "BLS Public Data API v1",
     "sourceTier": "T1_OFFICIAL",
@@ -10203,7 +10224,7 @@
     "unit": "percent",
     "basis": "실효 연방기금금리 월평균",
     "observedAt": "2026-11-01T00:00:00.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-11-01T00:00:00.000Z",
     "source": "FRED",
     "sourceTier": "T1_OFFICIAL",
@@ -10220,7 +10241,7 @@
     "unit": "percent",
     "basis": "연준 정책금리 목표 범위 상단(일간 공시, 범위 폭 0.25%p)",
     "observedAt": "2026-12-13T00:00:00.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-12-13T00:00:00.000Z",
     "source": "FRED",
     "sourceTier": "T1_OFFICIAL",
@@ -10237,7 +10258,7 @@
     "unit": "thousands",
     "basis": "전월 대비 증감, 천 명(1만 명 = 10천 명)",
     "observedAt": "2026-11-01T00:00:00.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
     "asOf": "2026-11-01T00:00:00.000Z",
     "source": "BLS Public Data API v1",
     "sourceTier": "T1_OFFICIAL",
@@ -10247,14 +10268,14 @@
     "freshness": "observed"
    },
    {
-    "evidenceId": "market-analysis:fear-greed:2026-12-11T23:59:50.000Z",
+    "evidenceId": "market-analysis:fear-greed:2026-12-14T08:33:31.000Z",
     "metricId": "sentiment.fear-greed",
     "label": "Fear&Greed",
     "value": 24,
     "unit": "score",
-    "observedAt": "2026-12-11T23:59:50.000Z",
-    "collectedAt": "2026-12-14T08:21:11.009Z",
-    "asOf": "2026-12-11T23:59:50.000Z",
+    "observedAt": "2026-12-14T08:33:31.000Z",
+    "collectedAt": "2026-12-14T08:51:04.167Z",
+    "asOf": "2026-12-14T08:33:31.000Z",
     "source": "cnn",
     "sourceTier": "public-api",
     "sourceKind": "public-api",
@@ -10454,7 +10475,7 @@
  },
  "screenReadings": {
   "schemaVersion": "screen-readings.v1",
-  "generatedAt": "2026-12-14T08:21:45.648Z",
+  "generatedAt": "2026-12-14T08:51:47.170Z",
   "readings": {
    "signal": {
     "status": "verified",
@@ -10619,7 +10640,7 @@
   "rightsStatus": "REVIEW_REQUIRED",
   "decisionUse": false,
   "completionGraceMinutes": 5,
-  "attemptedAt": "2026-12-14T08:21:11.009Z",
+  "attemptedAt": "2026-12-14T08:51:04.167Z",
   "generatedAt": "2026-12-11T23:51:09.931Z",
   "latestCompletedSession": "2026-12-11",
   "status": "CURRENT",
