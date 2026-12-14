@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-14T10:52:17.004Z",
-  "attemptedAt": "2026-12-14T10:52:17.004Z",
-  "lastSuccessfulAt": "2026-12-14T10:52:17.004Z",
+  "generatedAt": "2026-12-14T11:21:52.850Z",
+  "attemptedAt": "2026-12-14T11:21:52.850Z",
+  "lastSuccessfulAt": "2026-12-14T11:21:52.850Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-30T10:52:09.651Z",
-  "until": "2026-12-14T10:52:09.651Z",
+  "since": "2026-11-30T11:21:47.529Z",
+  "until": "2026-12-14T11:21:47.529Z",
   "current24hWindow": {
     "start": "2026-12-12T23:00:00.000Z",
     "end": "2026-12-13T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1070,
-      "freshCount": 20,
-      "eligibleTextCount": 1046,
+      "count": 1069,
+      "freshCount": 38,
+      "eligibleTextCount": 1045,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71682
+      "lastPostId": 71686
     },
     {
       "channel": "bornlupin",
@@ -111,9 +111,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 848,
+      "count": 846,
       "freshCount": 18,
-      "eligibleTextCount": 846,
+      "eligibleTextCount": 844,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -137,59 +137,59 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2147,
-  "retainedItemCount": 399,
+  "count": 2144,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2147,
-    "eligibleTextCount": 2120,
+    "observedCount": 2144,
+    "eligibleTextCount": 2117,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 805,
-    "photoPostCount": 723,
+    "mediaAttachedCount": 804,
+    "photoPostCount": 722,
     "documentPostCount": 0,
     "imageOnlyCount": 8,
-    "highSignalCount": 490,
-    "broadSignalCount": 998,
+    "highSignalCount": 491,
+    "broadSignalCount": 999,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 17.4,
-    "selectedOfObservedPct": 17.1,
+    "selectedOfObservedPct": 17.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "kr-market": 91,
-    "market-note": 784,
-    "semi": 640,
+    "market-note": 781,
+    "semi": 642,
+    "healthcare": 90,
+    "geo": 217,
+    "kr-market": 90,
     "equity": 113,
     "ai-policy": 185,
-    "geo": 218,
     "earnings": 248,
     "macro": 371,
     "power": 270,
     "japan": 63,
     "credit": 89,
     "flows": 60,
-    "healthcare": 89,
     "media-only": 27,
     "crypto": 4,
     "optical": 17,
     "insider": 4
   },
   "tickerCounts": {
+    "AMD": 16,
+    "GOOG": 54,
+    "AVGO": 35,
     "NVDA": 315,
-    "AMD": 15,
     "MSFT": 61,
     "META": 13,
-    "GOOG": 53,
     "005930.KS": 32,
     "000660.KS": 31,
     "AAPL": 19,
     "ORCL": 15,
     "GS": 4,
-    "AVGO": 34,
     "MRVL": 7,
     "TSM": 59,
     "MU": 38,
@@ -250,7 +250,7 @@
     "TOL": 1,
     "QUBT": 1,
     "ALAB": 1,
-    "009150.KS": 2,
+    "009150.KS": 1,
     "NBIS": 1,
     "AMGN": 1,
     "COP": 1,
@@ -285,12 +285,12 @@
     "TRGP": 1
   },
   "themes": [
-    "Market Notes (784 posts in 14-day research window): 🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국...",
-    "Semiconductors/Memory (640 posts in 14-day research window): 로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및...",
+    "Market Notes (781 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •...",
+    "Semiconductors/Memory (642 posts in 14-day research window): 로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및...",
     "Macro/Rates (371 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) • 나스닥100: 26,404.2 (+0.35%) • 러셀2000: 2,657.2 (+0.42%) • VIX: 22.40...",
     "AI Power/Grid (270 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Earnings/Corporate (248 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
-    "Geopolitics (218 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
+    "Geopolitics (217 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (185 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (113 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
@@ -317,7 +317,7 @@
     },
     {
       "key": "GOOG",
-      "count": 53,
+      "count": 54,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 11일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 하원은 트럼프 대통령의 대이란 전쟁 수행 권한을 제한하는 결의안을 가결. • 미국 하원 정보위원회..."
     },
     {
@@ -328,11 +328,11 @@
     {
       "key": "MU",
       "count": 38,
-      "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국..."
+      "text": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국 11월 생산자물가지수(PPI), 소매판매 및 근원 소매판매 발표 • 미국 12월 제조업·서비스업 PMI..."
     },
     {
       "key": "AVGO",
-      "count": 34,
+      "count": 35,
       "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     },
     {
@@ -352,7 +352,7 @@
     },
     {
       "key": "AMD",
-      "count": 15,
+      "count": 16,
       "text": ">>BofA, NVIDIA ‘매수’ 의견 및 목표주가 280달러 유지 •BofA의 Vivek Arya는 NVIDIA가 연기했던 3분기 10-Q 보고서를 제출한 이후에도 ‘매수’ 의견과 목표주가 280달러를 유지했음. 12월 11일 종가인 127.53달러 기준으로 약 120%의 상승 여력 •BofA는 NVIDIA의..."
     }
   ],
@@ -372,7 +372,7 @@
       "topics": [
         "geo"
       ],
-      "count": 218,
+      "count": 217,
       "focus": ">>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이..."
     },
     {
@@ -390,7 +390,7 @@
       "topics": [
         "semi"
       ],
-      "count": 640,
+      "count": 642,
       "focus": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및..."
     },
     {
@@ -426,7 +426,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 91,
+      "count": 90,
       "focus": ">>홍콩거래소, 2027년 3월 홍콩달러-위안화(홍콩) 선물 출시 예정 •홍콩거래소는 시장 준비 상황에 맞춰 2027년 3월 1일 홍콩달러-위안화(홍콩) 선물 계약을 출시할 계획이라고 발표 •신규 계약은 시장 참여자들에게 거래소에서 거래할 수 있는 수단을 제공해 투자자들이 홍콩달러와 역외 위안화 간 환율 위험을..."
     },
     {
@@ -462,7 +462,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 89,
+      "count": 90,
       "focus": "일라이 릴리, 중국에 경구용 비만 치료제 출시 중국 공식 출시 및 유통: 일라이 릴리(Eli Lilly)는 12월 4일(금) 성명을 통해 경구용 비만 치료제를 중국에 공식 출시했다고 발표했습니다. 초기 물량은..."
     },
     {
@@ -498,8 +498,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 784,
-      "focus": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국..."
+      "count": 781,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 12일 (토요일) 1. 미국 증시 마감 현황 • 다우 30: 48,993.88 (-0.31%) • S&P 500: 7,066.17 (+0.28%) •..."
     }
   ],
   "pageMap": {
@@ -856,7 +856,10 @@
       "datetime": "2026-12-13T21:04:26.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
@@ -866,12 +869,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국...",
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국..."
     },
     {
       "id": "bornlupin/21576",
@@ -1729,6 +1732,25 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/71684",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71684",
+      "datetime": "2026-12-14T11:06:45.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "AMD",
+        "GOOG",
+        "AVGO"
+      ],
+      "summary": "구글이 10세대 TPU(TPU v10)의 연산용 다이를 자체 개발하고 공급망 다변화를 추진하는 것으로 알려지면서 맞춤형 AI 반도체 시장에서 브로드컴, AMD, 마벨, 미디어텍 간 수주 경쟁이 심화될 전망...."
+    },
+    {
       "id": "insidertracking/71680",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71680",
@@ -2292,7 +2314,10 @@
       "datetime": "2026-12-13T21:04:26.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
@@ -2302,12 +2327,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국...",
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국..."
     },
     {
       "id": "insidertracking/71647",
@@ -2320,8 +2345,8 @@
       ],
       "score": 60,
       "hasText": true,
-      "summary": "블룸버그의 마크 거먼에 따르면 애플은 2027년 역대 최대 규모의 신제품 출시를 계획 중. 2027년은 아이폰 출시 20주년으로, 애플은 현재 판매 중인 거의 모든 기기를 업데이트할 계획. 주요 신제품 출시...",
-      "tickers": []
+      "tickers": [],
+      "summary": "블룸버그의 마크 거먼에 따르면 애플은 2027년 역대 최대 규모의 신제품 출시를 계획 중. 2027년은 아이폰 출시 20주년으로, 애플은 현재 판매 중인 거의 모든 기기를 업데이트할 계획. 주요 신제품 출시..."
     },
     {
       "id": "insidertracking/71645",
@@ -7189,29 +7214,6 @@
       ]
     },
     {
-      "id": "insidertracking/71318",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71318",
-      "datetime": "2026-12-09T12:10:47.000Z",
-      "localDateKst": "2026-12-09",
-      "tags": [
-        "semi",
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 · 양자컴퓨팅 • 델 테크놀로지스 (DELL) · 시스코 시스템즈 (CSCO) · 엔비디아 (NVDA) — 오픈AI가 GPT-6.2...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "GOOG",
-        "META",
-        "IONQ",
-        "017670.KS"
-      ]
-    },
-    {
       "id": "bornlupin/21506",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21506",
@@ -8371,7 +8373,10 @@
       "datetime": "2026-12-13T21:04:26.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
@@ -8381,12 +8386,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국...",
       "tickers": [
         "NVDA",
         "MU",
         "ORCL"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 주간 브리핑 > 2026년 12월 14일(월) ~ 12월 18일(금) 1. 이번 주 핵심 이벤트 • 미국 마이애미 G20 정상회의 및 트럼프 대통령·시진핑 중국 국가주석 회담 예정 • 미국..."
     },
     {
       "id": "insidertracking/71647",
@@ -8399,8 +8404,8 @@
       ],
       "score": 60,
       "hasText": true,
-      "summary": "블룸버그의 마크 거먼에 따르면 애플은 2027년 역대 최대 규모의 신제품 출시를 계획 중. 2027년은 아이폰 출시 20주년으로, 애플은 현재 판매 중인 거의 모든 기기를 업데이트할 계획. 주요 신제품 출시...",
-      "tickers": []
+      "tickers": [],
+      "summary": "블룸버그의 마크 거먼에 따르면 애플은 2027년 역대 최대 규모의 신제품 출시를 계획 중. 2027년은 아이폰 출시 20주년으로, 애플은 현재 판매 중인 거의 모든 기기를 업데이트할 계획. 주요 신제품 출시..."
     },
     {
       "id": "insidertracking/71645",
@@ -10754,7 +10759,8 @@
       "at": "2026-12-13T23:36:34.000Z",
       "post": "HANAchina/73963",
       "posts": [
-        "HANAchina/73963"
+        "HANAchina/73963",
+        "insidertracking/71684"
       ]
     },
     {
