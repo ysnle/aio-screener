@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-14T14:52:49.770Z",
-  "attemptedAt": "2026-12-14T14:52:49.770Z",
-  "lastSuccessfulAt": "2026-12-14T14:52:49.770Z",
+  "generatedAt": "2026-12-14T15:23:50.218Z",
+  "attemptedAt": "2026-12-14T15:23:50.218Z",
+  "lastSuccessfulAt": "2026-12-14T15:23:50.218Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-11-30T14:52:44.811Z",
-  "until": "2026-12-14T14:52:44.811Z",
+  "since": "2026-11-30T15:23:45.153Z",
+  "until": "2026-12-14T15:23:45.153Z",
   "current24hWindow": {
     "start": "2026-12-12T23:00:00.000Z",
     "end": "2026-12-13T23:00:00.000Z",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 830,
-      "freshCount": 18,
-      "eligibleTextCount": 828,
+      "count": 832,
+      "freshCount": 37,
+      "eligibleTextCount": 830,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 73995
+      "lastPostId": 73997
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2130,
-  "retainedItemCount": 394,
+  "count": 2132,
+  "retainedItemCount": 407,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2130,
-    "eligibleTextCount": 2103,
+    "observedCount": 2132,
+    "eligibleTextCount": 2105,
     "mediaOnlyCount": 27,
     "mediaAttachedCount": 802,
     "photoPostCount": 721,
     "documentPostCount": 0,
     "imageOnlyCount": 8,
-    "highSignalCount": 488,
-    "broadSignalCount": 992,
+    "highSignalCount": 489,
+    "broadSignalCount": 994,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 17.5,
@@ -160,12 +160,12 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "semi": 636,
+    "ai-policy": 186,
+    "earnings": 248,
     "power": 269,
-    "ai-policy": 185,
     "equity": 111,
-    "earnings": 247,
     "market-note": 778,
-    "semi": 635,
     "optical": 18,
     "credit": 87,
     "macro": 369,
@@ -179,11 +179,11 @@
     "insider": 4
   },
   "tickerCounts": {
+    "NVDA": 314,
     "META": 14,
     "AMZN": 69,
     "MRVL": 8,
     "COHR": 3,
-    "NVDA": 313,
     "MSFT": 62,
     "005930.KS": 32,
     "AMD": 16,
@@ -284,18 +284,18 @@
   },
   "themes": [
     "Market Notes (778 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •...",
-    "Semiconductors/Memory (635 posts in 14-day research window): 로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및...",
+    "Semiconductors/Memory (636 posts in 14-day research window): 로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및...",
     "Macro/Rates (369 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 14일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원의원들은 하워드 러트닉 상무장관에게 엔비디아의 첨단 반도체 수출에 대한 즉각적인 단속 강화를 요구할 예정이라고 워싱턴포스트가 보도. • 미국 우주·에너지·특허 관련 정부기관들이 새로운 AI 기반 사이버...",
-    "AI Power/Grid (269 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-    "Earnings/Corporate (247 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
+    "AI Power/Grid (269 posts in 14-day research window): >>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드...",
+    "Earnings/Corporate (248 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
     "Geopolitics (215 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (185 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "AI Policy/Export Controls (186 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (111 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 313,
+      "count": 314,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 14일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원의원들은 하워드 러트닉 상무장관에게 엔비디아의 첨단 반도체 수출에 대한 즉각적인 단속 강화를 요구할 예정이라고 워싱턴포스트가 보도. • 미국 우주·에너지·특허 관련 정부기관들이 새로운 AI 기반 사이버..."
     },
     {
@@ -388,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 635,
+      "count": 636,
       "focus": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다. 그러나 실제 데이터센터 투자 전망은 여전히 증가하고 있으며, 한국과 대만 기업들이 지배하는 고성능 메모리 및..."
     },
     {
@@ -407,7 +407,7 @@
         "power"
       ],
       "count": 269,
-      "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
+      "focus": ">>AI 데이터센터 건설 차질…신흥 클라우드 업체들의 자본지출 전망 약 40% 하향 •Microsoft, Meta Platforms, Anthropic 등 빅테크에 AI 컴퓨팅 파워를 제공하는 신흥 클라우드..."
     },
     {
       "id": "ai-policy",
@@ -415,7 +415,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 185,
+      "count": 186,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 247,
+      "count": 248,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
@@ -470,7 +470,7 @@
         "japan"
       ],
       "count": 61,
-      "focus": "No retained full-text sample; 61 observed posts in the 14-day research window."
+      "focus": ">>신작 게임 흥행에 Switch 2 일본 판매량 전월비 1.7배 급증…PS5도 2배 증가 •인기 게임 소프트웨어 출시 효과로 11월 Nintendo Switch 2의 일본 판매량이 전월 대비 1.7배 급증하며 최근 6개월 만에 최고치를 기록. Sony의 PS5 판매량도 전월 대비 2배 증가 •일본 게임 전문 매체..."
     },
     {
       "id": "flows",
@@ -876,13 +876,13 @@
       "datetime": "2026-12-13T23:36:34.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
+        "semi",
         "power",
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
       "score": 100,
       "hasText": true,
-      "summary": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-      "lead": 2,
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -891,7 +891,8 @@
         "MRVL",
         "2454.TW",
         "INTC"
-      ]
+      ],
+      "summary": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
       "id": "insidertracking/71649",
@@ -1725,6 +1726,39 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/73997",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73997",
+      "datetime": "2026-12-14T15:00:30.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 51,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>NVIDIA와 Ascend 950DT GPU 공동 학습, DeepSeek V4.1 Flash 최신 버전으로 업그레이드 •DeepSeek V4.1 Flash가 NVIDIA와 Ascend 950DT GPU를..."
+    },
+    {
+      "id": "HANAchina/73996",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/73996",
+      "datetime": "2026-12-14T14:58:39.000Z",
+      "localDateKst": "2026-12-14",
+      "tags": [
+        "ai-policy",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>9009억 달러 규모의 AI 연산 비용을 짊어진 Anthropic, ‘제2의 WeWork’가 될 것인가? •Bernstein이 Anthropic에 대해 처음으로 투자의견을 제시하면서, Anthropic의..."
+    },
+    {
       "id": "bornlupin/21593",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21593",
@@ -2267,7 +2301,7 @@
       "datetime": "2026-12-14T02:00:57.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "market-note"
+        "credit"
       ],
       "score": 61,
       "hasText": true,
@@ -2277,10 +2311,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>크리스마스 전에 11월 저점 하회할까? 나스닥에서 다시 나타난 위험 신호, 과거 네 차례 약세장에서만 관찰 •BTIG의 수석 기술 전략가 Jonathan Krinsky는 지난주 나스닥100지수에서 드문...",
       "tickers": [
         "AAPL"
-      ]
+      ],
+      "summary": ">>크리스마스 전에 11월 저점 하회할까? 나스닥에서 다시 나타난 위험 신호, 과거 네 차례 약세장에서만 관찰 •BTIG의 수석 기술 전략가 Jonathan Krinsky는 지난주 나스닥100지수에서 드문..."
     },
     {
       "id": "HANAchina/73970",
@@ -2290,14 +2324,16 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "power"
+        "power",
+        "earnings",
+        "flows"
       ],
       "score": 84,
       "hasText": true,
-      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당...",
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당..."
     },
     {
       "id": "bornlupin/21579",
@@ -2329,13 +2365,13 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 71,
       "hasText": true,
-      "summary": ">>중국 자체 AI 모델의 지속적인 고도화, 중국산 반도체와 네트워크 보안 수요 확대에 대응 (중신건투증권) •중신건투증권은 OpenAI와 Anthropic의 사전학습 손실 감소 속도가 빨라지고 있으며,...",
-      "lead": 2,
       "tickers": [
         "MSFT"
-      ]
+      ],
+      "summary": ">>중국 자체 AI 모델의 지속적인 고도화, 중국산 반도체와 네트워크 보안 수요 확대에 대응 (중신건투증권) •중신건투증권은 OpenAI와 Anthropic의 사전학습 손실 감소 속도가 빨라지고 있으며,..."
     },
     {
       "id": "bornlupin/21578",
@@ -2358,13 +2394,13 @@
       "datetime": "2026-12-13T23:36:34.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
+        "semi",
         "power",
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
       "score": 100,
       "hasText": true,
-      "summary": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-      "lead": 2,
       "tickers": [],
       "listTickers": [
         "AMD",
@@ -2373,7 +2409,8 @@
         "MRVL",
         "2454.TW",
         "INTC"
-      ]
+      ],
+      "summary": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
       "id": "HANAchina/73960",
@@ -2382,15 +2419,16 @@
       "datetime": "2026-12-13T23:32:12.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi"
+        "semi",
+        "flows"
       ],
+      "lead": 1,
       "score": 61,
       "hasText": true,
-      "summary": ">>파운드리·IC 설계 가격, 내년 1분기 추가 인상…반도체 수요 견조 (대만경제일보) •공급망에 따르면 TSMC의 내년 1분기 성숙공정 가격 인상률은 약 10%로 예상됨. IC 설계업체들도 원가 상승을...",
-      "lead": 1,
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": ">>파운드리·IC 설계 가격, 내년 1분기 추가 인상…반도체 수요 견조 (대만경제일보) •공급망에 따르면 TSMC의 내년 1분기 성숙공정 가격 인상률은 약 10%로 예상됨. IC 설계업체들도 원가 상승을..."
     },
     {
       "id": "bornlupin/21577",
@@ -2442,13 +2480,13 @@
       "datetime": "2026-12-13T23:00:54.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
+        "macro",
         "semi"
       ],
       "score": 79,
       "hasText": true,
-      "summary": ">>AI 열풍으로 주요국 PC 가격 사상 최고폭 상승…가격 인상 압력 다른 분야로도 확산 •AI 열풍에 따른 메모리 반도체 가격 상승으로 주요국의 PC 가격이 사상 최대 상승률을 기록함. FT에 따르면,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>AI 열풍으로 주요국 PC 가격 사상 최고폭 상승…가격 인상 압력 다른 분야로도 확산 •AI 열풍에 따른 메모리 반도체 가격 상승으로 주요국의 PC 가격이 사상 최대 상승률을 기록함. FT에 따르면,..."
     },
     {
       "id": "insidertracking/71649",
@@ -6669,38 +6707,6 @@
       ]
     },
     {
-      "id": "HANAchina/73739",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73739",
-      "datetime": "2026-12-10T02:49:40.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": ">>브로드컴 CEO Hock Tan: AI 연산 수요 지속적으로 강세, 프런티어 대형 모델 업체들의 자체 맞춤형 반도체 개발은 장기적 추세 •브로드컴 CEO Hock Tan은 2026 회계연도 4분기 및 연간...",
-      "lead": 1,
-      "tickers": [
-        "AVGO"
-      ]
-    },
-    {
-      "id": "HANAchina/73737",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73737",
-      "datetime": "2026-12-10T02:20:20.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>미국 반도체법안 MATCH의 두 가지 핵심 시점 이해: 12월 18일과 12월 22일 •Jefferies는 MATCH 법안의 입법 일정을 정리. 미국 상원은 12월 18일 회기를 종료하며, 그 전에...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71373",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71373",
@@ -9024,7 +9030,7 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 103,
+    "pt": 95,
     "earnings": 16,
     "macro": 3,
     "event": 160
@@ -10361,118 +10367,6 @@
       "post": "bornlupin/21356"
     },
     {
-      "kind": "pt",
-      "key": "pt|TSLA|CLSA|2026-11-30",
-      "ticker": "TSLA",
-      "broker": "CLSA",
-      "ptFrom": 400,
-      "ptTo": 520,
-      "currency": "USD",
-      "direction": "raise",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "bornlupin/21350"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|BE|UBS|2026-11-30",
-      "ticker": "BE",
-      "broker": "UBS",
-      "ptFrom": null,
-      "ptTo": 350,
-      "currency": "USD",
-      "direction": "hold",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "bornlupin/21351"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|CRM|Wells Fargo|2026-11-30",
-      "ticker": "CRM",
-      "broker": "Wells Fargo",
-      "ptFrom": 250,
-      "ptTo": 215,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": "hold",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|AVGO|BofA|2026-11-30",
-      "ticker": "AVGO",
-      "broker": "BofA",
-      "ptFrom": null,
-      "ptTo": 460,
-      "currency": "USD",
-      "direction": "hold",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|MCHP|BofA|2026-11-30",
-      "ticker": "MCHP",
-      "broker": "BofA",
-      "ptFrom": null,
-      "ptTo": 80,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|MRVL|Morgan Stanley|2026-11-30",
-      "ticker": "MRVL",
-      "broker": "Morgan Stanley",
-      "ptFrom": 300,
-      "ptTo": 196,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": null,
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|GRAB|Goldman Sachs|2026-11-30",
-      "ticker": "GRAB",
-      "broker": "Goldman Sachs",
-      "ptFrom": null,
-      "ptTo": 4.35,
-      "currency": "USD",
-      "direction": "hold",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|META|Citizens|2026-11-30",
-      "ticker": "META",
-      "broker": "Citizens",
-      "ptFrom": null,
-      "ptTo": 885,
-      "currency": "USD",
-      "direction": "hold",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-11-30",
-      "post": "insidertracking/70570"
-    },
-    {
       "kind": "earnings",
       "key": "earnings|PL|2026-12-11",
       "ticker": "PL",
@@ -10884,6 +10778,34 @@
       "posts": [
         "insidertracking/71694"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@Anthropic|deal|-|2026-12-14",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-14",
+      "at": "2026-12-14T14:58:39.000Z",
+      "post": "HANAchina/73996"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@Anthropic|results|-|2026-12-14",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "results",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-14",
+      "at": "2026-12-14T14:58:39.000Z",
+      "post": "HANAchina/73996"
     },
     {
       "kind": "event",
@@ -13319,32 +13241,6 @@
         "insidertracking/71155",
         "HANAchina/73559"
       ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|export|2026-12-08",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-08",
-      "at": "2026-12-07T21:05:05.000Z",
-      "post": "insidertracking/71156"
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|deal|OpenAI|2026-12-08",
-      "ticker": "NVDA",
-      "event": "deal",
-      "counterparty": "OpenAI",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-08",
-      "at": "2026-12-07T21:06:08.000Z",
-      "post": "insidertracking/71157"
     }
   ]
 }
