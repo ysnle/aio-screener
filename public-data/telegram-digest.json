@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-15T10:52:27.896Z",
-  "attemptedAt": "2026-12-15T10:52:27.896Z",
-  "lastSuccessfulAt": "2026-12-15T10:52:27.896Z",
+  "generatedAt": "2026-12-15T11:22:33.294Z",
+  "attemptedAt": "2026-12-15T11:22:33.294Z",
+  "lastSuccessfulAt": "2026-12-15T11:22:33.294Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-01T10:52:20.996Z",
-  "until": "2026-12-15T10:52:20.996Z",
+  "since": "2026-12-01T11:22:27.355Z",
+  "until": "2026-12-15T11:22:27.355Z",
   "current24hWindow": {
     "start": "2026-12-13T23:00:00.000Z",
     "end": "2026-12-14T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1053,
+      "count": 1054,
       "freshCount": 39,
-      "eligibleTextCount": 1033,
+      "eligibleTextCount": 1034,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71766
+      "lastPostId": 71767
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 823,
+      "count": 825,
       "freshCount": 35,
-      "eligibleTextCount": 821,
+      "eligibleTextCount": 823,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74054
+      "lastPostId": 74056
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2110,
-  "retainedItemCount": 413,
+  "count": 2113,
+  "retainedItemCount": 414,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2110,
-    "eligibleTextCount": 2087,
+    "observedCount": 2113,
+    "eligibleTextCount": 2090,
     "mediaOnlyCount": 23,
     "mediaAttachedCount": 794,
     "photoPostCount": 712,
     "documentPostCount": 0,
     "imageOnlyCount": 5,
-    "highSignalCount": 503,
-    "broadSignalCount": 1005,
+    "highSignalCount": 505,
+    "broadSignalCount": 1008,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
     "selectedRawCoveragePct": 17.6,
@@ -160,16 +160,16 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "macro": 379,
+    "power": 270,
+    "kr-market": 91,
+    "ai-policy": 200,
+    "equity": 113,
+    "semi": 636,
     "market-note": 757,
-    "semi": 635,
     "healthcare": 92,
-    "macro": 377,
-    "power": 269,
     "earnings": 251,
     "geo": 214,
-    "kr-market": 90,
-    "ai-policy": 198,
-    "equity": 112,
     "credit": 89,
     "flows": 53,
     "japan": 60,
@@ -179,8 +179,8 @@
     "insider": 2
   },
   "tickerCounts": {
+    "NVDA": 308,
     "TSLA": 44,
-    "NVDA": 307,
     "TSM": 58,
     "2454.TW": 3,
     "ASX": 2,
@@ -287,18 +287,18 @@
   },
   "themes": [
     "Market Notes (757 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 무료 개인 AI 에이전트 제미나이 출시. 이메일·일정 관리, 전화 통화, 가격 모니터링, 상품 구매 및...",
-    "Semiconductors/Memory (635 posts in 14-day research window): FT) 엔비디아, 아마존에 AI 칩 구매대금 최대 1년간 지급 유예 허용 엔비디아가 AI 반도체 시장 지배력을 유지하기 위해 주요 고객사들의 데이터센터 구축 초기 비용 부담을 줄여주는 파격적인 결제 조건을 제공한 것으로 확인 아마존과 메타에 파격적인 결제 조건 제공 아마존(AMZN) — 수백억 달러 규모의 최신...",
-    "Macro/Rates (377 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 15일 (화요일) 1. 미국 증시 선물 현황 다우: 48,860.70 (+0.74%) S&P500: 7,038.80 (+0.78%) 나스닥100: 26,113.10 (+0.62%) 러셀2000: 2,634.20 (+0.52%) VIX: 22.73...",
-    "AI Power/Grid (269 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Semiconductors/Memory (636 posts in 14-day research window): FT) 엔비디아, 아마존에 AI 칩 구매대금 최대 1년간 지급 유예 허용 엔비디아가 AI 반도체 시장 지배력을 유지하기 위해 주요 고객사들의 데이터센터 구축 초기 비용 부담을 줄여주는 파격적인 결제 조건을 제공한 것으로 확인 아마존과 메타에 파격적인 결제 조건 제공 아마존(AMZN) — 수백억 달러 규모의 최신...",
+    "Macro/Rates (379 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 15일 (화요일) 1. 미국 증시 선물 현황 다우: 48,860.70 (+0.74%) S&P500: 7,038.80 (+0.78%) 나스닥100: 26,113.10 (+0.62%) 러셀2000: 2,634.20 (+0.52%) VIX: 22.73...",
+    "AI Power/Grid (270 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Earnings/Corporate (251 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
     "Geopolitics (214 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (198 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
-    "Equity/Analyst (112 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
+    "AI Policy/Export Controls (200 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "Equity/Analyst (113 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 307,
+      "count": 308,
       "text": "FT) 엔비디아, 아마존에 AI 칩 구매대금 최대 1년간 지급 유예 허용 엔비디아가 AI 반도체 시장 지배력을 유지하기 위해 주요 고객사들의 데이터센터 구축 초기 비용 부담을 줄여주는 파격적인 결제 조건을 제공한 것으로 확인 아마존과 메타에 파격적인 결제 조건 제공 아마존(AMZN) — 수백억 달러 규모의 최신..."
     },
     {
@@ -364,7 +364,7 @@
       "topics": [
         "macro"
       ],
-      "count": 377,
+      "count": 379,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 15일 (화요일) 1. 미국 증시 선물 현황 다우: 48,860.70 (+0.74%) S&P500: 7,038.80 (+0.78%) 나스닥100: 26,113.10 (+0.62%) 러셀2000: 2,634.20 (+0.52%) VIX: 22.73..."
     },
     {
@@ -391,7 +391,7 @@
       "topics": [
         "semi"
       ],
-      "count": 635,
+      "count": 636,
       "focus": "FT) 엔비디아, 아마존에 AI 칩 구매대금 최대 1년간 지급 유예 허용 엔비디아가 AI 반도체 시장 지배력을 유지하기 위해 주요 고객사들의 데이터센터 구축 초기 비용 부담을 줄여주는 파격적인 결제 조건을 제공한 것으로 확인 아마존과 메타에 파격적인 결제 조건 제공 아마존(AMZN) — 수백억 달러 규모의 최신..."
     },
     {
@@ -409,7 +409,7 @@
       "topics": [
         "power"
       ],
-      "count": 269,
+      "count": 270,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -418,7 +418,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 198,
+      "count": 200,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
@@ -427,7 +427,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 90,
+      "count": 91,
       "focus": "•대만가권지수 -2.65% •외국인, 기관 동반 순매도"
     },
     {
@@ -436,7 +436,7 @@
       "topics": [
         "equity"
       ],
-      "count": 112,
+      "count": 113,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
     },
     {
@@ -1746,6 +1746,57 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74056",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74056",
+      "datetime": "2026-12-15T11:20:35.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "macro",
+        "power",
+        "kr-market"
+      ],
+      "lead": 1,
+      "score": 63,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>구리 가격, 1년 만에 최저치로 하락…AI 투자 지출 우려와 미 연준 금리 인상 전망이 이중 압박 •구리 가격이 장중 1년 만의 최저치까지 하락했으며, 9월 사상 최고치 이후 지속적인 하락세를 보이고..."
+    },
+    {
+      "id": "HANAchina/74055",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74055",
+      "datetime": "2026-12-15T11:18:44.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "ai-policy",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>궈밍치: OpenAI 첫 소비자용 AI 하드웨어 기기의 양산은 2027년 2분기 시작될 것으로 예상 •궈밍치에 따르면, OpenAI의 첫 소비자용 AI 하드웨어 기기와 관련해 몇 가지 추가 정보가 있음...."
+    },
+    {
+      "id": "insidertracking/71767",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71767",
+      "datetime": "2026-12-15T11:13:24.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "macro",
+        "semi",
+        "ai-policy"
+      ],
+      "score": 93,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "트럼프 대통령은 15일(현지시간) G20 정상회의 마지막 날, 시진핑과 무역 회담 및 비공개 만찬을 가질 예정. 올해 들어 네 번째 대면. 백악관은 이번 회동에서 큰 성과는 기대하기 어렵다는 입장. 트럼프..."
+    },
+    {
       "id": "insidertracking/71765",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71765",
@@ -2342,10 +2393,8 @@
       "datetime": "2026-12-15T01:24:19.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "earnings",
-        "macro"
+        "earnings"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2354,8 +2403,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "[中 11월 금융지표: 컨센서스 하회] •11월 신규 대출 2,200억 위안 (예상 2,000억 위안) •11월 M2 증가율 YoY+7.1% (예상 +7.1%/ 10월 +7.1%) •11월 M1 증가율..."
+      "summary": "[中 11월 금융지표: 컨센서스 하회] •11월 신규 대출 2,200억 위안 (예상 2,000억 위안) •11월 M2 증가율 YoY+7.1% (예상 +7.1%/ 10월 +7.1%) •11월 M1 증가율...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21607",
@@ -2409,12 +2458,12 @@
       "datetime": "2026-12-15T00:37:06.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>골드만삭스, 2027년 미국 경제성장률 전망 하향… 금융환경 긴축 영향 반영 •골드만삭스는 2027년 거시경제 전망을 발표한 지 한 달여 만에 최근 금융시장 변동성의 영향을 반영해 미국 경제성장률 전망을..."
+      "summary": ">>골드만삭스, 2027년 미국 경제성장률 전망 하향… 금융환경 긴축 영향 반영 •골드만삭스는 2027년 거시경제 전망을 발표한 지 한 달여 만에 최근 금융시장 변동성의 영향을 반영해 미국 경제성장률 전망을...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74011",
@@ -2712,11 +2761,11 @@
       "tags": [
         "geo"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "이스라엘군(IDF) 대변인 성명 조금 전 이스라엘 공군은 군 정보국의 지휘에 따라 레바논 베카 계곡 지역에 위치한 헤즈볼라 테러 조직의 지하 무기 저장시설들을 공습했습니다. 공습 대상에는 과거 미사일..."
+      "summary": "이스라엘군(IDF) 대변인 성명 조금 전 이스라엘 공군은 군 정보국의 지휘에 따라 레바논 베카 계곡 지역에 위치한 헤즈볼라 테러 조직의 지하 무기 저장시설들을 공습했습니다. 공습 대상에는 과거 미사일...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71724",
@@ -6657,38 +6706,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73785",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73785",
-      "datetime": "2026-12-10T22:32:26.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>닉 티미라오스 : 1월 추가 금리인상 기대에도 영향 없어…11월 CPI, 연준의 매파적 기조 공감대 바꾸지 못할 것 •연준 전문기자 닉 티미라오스는 11월 CPI가 연준의 매파적 기조에 대한 공감대를...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73784",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73784",
-      "datetime": "2026-12-10T22:30:43.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "power"
-      ],
-      "score": 84,
-      "hasText": true,
-      "summary": ">>Nscale 이사회, 웨스트버지니아 핵심 데이터센터 매각 검토…관계자 “최후의 수단” •Nscale 이사회가 웨스트버지니아에 위치한 핵심 데이터센터 매각을 검토하고 있음. 다만 관계자에 따르면...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "insidertracking/71461",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71461",
@@ -7177,30 +7194,6 @@
         "AMZN",
         "ORCL",
         "ADBE"
-      ]
-    },
-    {
-      "id": "insidertracking/71417",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71417",
-      "datetime": "2026-12-10T12:19:37.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) — 미라 무라티가 이끄는 싱킹 머신스 랩과 파트너십을 체결하고, 오픈웨이트 AI 모델 Inkling과 모델...",
-      "tickers": [
-        "NVDA",
-        "AMZN",
-        "PLTR"
       ]
     },
     {
@@ -8463,11 +8456,11 @@
       "tags": [
         "geo"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "이스라엘군(IDF) 대변인 성명 조금 전 이스라엘 공군은 군 정보국의 지휘에 따라 레바논 베카 계곡 지역에 위치한 헤즈볼라 테러 조직의 지하 무기 저장시설들을 공습했습니다. 공습 대상에는 과거 미사일..."
+      "summary": "이스라엘군(IDF) 대변인 성명 조금 전 이스라엘 공군은 군 정보국의 지휘에 따라 레바논 베카 계곡 지역에 위치한 헤즈볼라 테러 조직의 지하 무기 저장시설들을 공습했습니다. 공습 대상에는 과거 미사일...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71724",
@@ -11601,7 +11594,10 @@
       "unconfirmed": false,
       "date": "2026-12-15",
       "at": "2026-12-15T10:23:42.000Z",
-      "post": "insidertracking/71764"
+      "post": "insidertracking/71764",
+      "posts": [
+        "insidertracking/71764"
+      ]
     },
     {
       "kind": "event",
@@ -11619,6 +11615,32 @@
         "insidertracking/71765",
         "HANAchina/74054"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|Congress|2026-12-15",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "Congress",
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-15",
+      "at": "2026-12-15T11:13:24.000Z",
+      "post": "insidertracking/71767"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|SPCX|capital|ai-device|2026-12-15",
+      "ticker": "SPCX",
+      "event": "capital",
+      "counterparty": null,
+      "topic": "ai-device",
+      "unconfirmed": true,
+      "date": "2026-12-15",
+      "at": "2026-12-15T11:18:44.000Z",
+      "post": "HANAchina/74055"
     },
     {
       "kind": "event",
@@ -13688,38 +13710,6 @@
       "post": "HANAchina/73648",
       "posts": [
         "HANAchina/73648"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|000660.KS|capital|China|2026-12-09",
-      "ticker": "000660.KS",
-      "event": "capital",
-      "counterparty": "China",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-09",
-      "at": "2026-12-09T02:19:50.000Z",
-      "post": "insidertracking/71281",
-      "posts": [
-        "insidertracking/71281"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|000660.KS|capital|-|2026-12-09",
-      "ticker": "000660.KS",
-      "event": "capital",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-09",
-      "at": "2026-12-09T02:19:50.000Z",
-      "post": "insidertracking/71281",
-      "posts": [
-        "insidertracking/71281"
       ]
     }
   ]
