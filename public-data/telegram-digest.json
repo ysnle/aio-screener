@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-15T00:23:11.070Z",
-  "attemptedAt": "2026-12-15T00:23:11.070Z",
-  "lastSuccessfulAt": "2026-12-15T00:23:11.070Z",
+  "generatedAt": "2026-12-15T00:52:49.992Z",
+  "attemptedAt": "2026-12-15T00:52:49.992Z",
+  "lastSuccessfulAt": "2026-12-15T00:52:49.992Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-01T00:23:05.761Z",
-  "until": "2026-12-15T00:23:05.761Z",
+  "since": "2026-12-01T00:52:44.351Z",
+  "until": "2026-12-15T00:52:44.351Z",
   "current24hWindow": {
     "start": "2026-12-13T23:00:00.000Z",
     "end": "2026-12-14T23:00:00.000Z",
@@ -87,19 +87,19 @@
       "reachedKnown": true,
       "count": 1076,
       "freshCount": 39,
-      "eligibleTextCount": 1051,
+      "eligibleTextCount": 1052,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71739
+      "lastPostId": 71742
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 236,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 235,
       "selectedCount": 120,
       "error": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 826,
-      "freshCount": 37,
-      "eligibleTextCount": 824,
+      "count": 829,
+      "freshCount": 38,
+      "eligibleTextCount": 827,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74009
+      "lastPostId": 74012
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2138,
-  "retainedItemCount": 422,
+  "count": 2141,
+  "retainedItemCount": 420,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2138,
-    "eligibleTextCount": 2110,
-    "mediaOnlyCount": 28,
-    "mediaAttachedCount": 800,
-    "photoPostCount": 716,
+    "observedCount": 2141,
+    "eligibleTextCount": 2114,
+    "mediaOnlyCount": 27,
+    "mediaAttachedCount": 801,
+    "photoPostCount": 718,
     "documentPostCount": 0,
     "imageOnlyCount": 8,
-    "highSignalCount": 498,
-    "broadSignalCount": 1001,
+    "highSignalCount": 499,
+    "broadSignalCount": 1003,
     "selectedRawCount": 366,
     "selectedEligibleCount": 366,
     "selectedRawCoveragePct": 17.3,
@@ -160,25 +160,26 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 639,
-    "japan": 63,
+    "semi": 640,
+    "healthcare": 89,
     "market-note": 775,
-    "ai-policy": 193,
+    "macro": 370,
+    "ai-policy": 194,
+    "earnings": 253,
+    "japan": 63,
     "power": 270,
-    "earnings": 251,
     "geo": 217,
     "credit": 88,
-    "macro": 369,
-    "media-only": 28,
+    "media-only": 27,
     "equity": 112,
     "kr-market": 92,
-    "healthcare": 88,
     "optical": 19,
     "flows": 58,
     "crypto": 4,
     "insider": 3
   },
   "tickerCounts": {
+    "NKE": 1,
     "000660.KS": 31,
     "NVDA": 313,
     "GOOG": 61,
@@ -287,12 +288,12 @@
   },
   "themes": [
     "Market Notes (775 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •...",
-    "Semiconductors/Memory (639 posts in 14-day research window): 오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%...",
-    "Macro/Rates (369 posts in 14-day research window): 클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러...",
+    "Semiconductors/Memory (640 posts in 14-day research window): 오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%...",
+    "Macro/Rates (370 posts in 14-day research window): 클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러...",
     "AI Power/Grid (270 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-    "Earnings/Corporate (251 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
+    "Earnings/Corporate (253 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
     "Geopolitics (217 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (193 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
+    "AI Policy/Export Controls (194 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
     "Equity/Analyst (112 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
@@ -304,7 +305,7 @@
     {
       "key": "AMZN",
       "count": 71,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요 의제로 제시했으며 중국과 초지능 AI 안전장치 마련을 논의 중이라고 밝혀. • 연준 무살렘은 2028년..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요..."
     },
     {
       "key": "MSFT",
@@ -344,7 +345,7 @@
     {
       "key": "000660.KS",
       "count": 31,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요 의제로 제시했으며 중국과 초지능 AI 안전장치 마련을 논의 중이라고 밝혀. • 연준 무살렘은 2028년..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요..."
     },
     {
       "key": "ORCL",
@@ -364,7 +365,7 @@
       "topics": [
         "macro"
       ],
-      "count": 369,
+      "count": 370,
       "focus": "클라우드플레어( $NET ), 선도적인 AI 기업과 86억 달러 이상의 대규모 계약 체결 클라우드플레어는 고객사의 이름을 공개하지 않았습니다. - 계약 세부 내용 * CPU 인프라 공급 계약: 79억 달러 * 클라우드 서비스 계약: 7억 5,000만 달러 * 계약 기간: 7년 * 연평균 계약 규모: 12억 달러..."
     },
     {
@@ -391,7 +392,7 @@
       "topics": [
         "semi"
       ],
-      "count": 639,
+      "count": 640,
       "focus": "오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%..."
     },
     {
@@ -418,7 +419,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 193,
+      "count": 194,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드..."
     },
     {
@@ -454,7 +455,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 251,
+      "count": 253,
       "focus": "네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업..."
     },
     {
@@ -463,8 +464,8 @@
       "topics": [
         "healthcare"
       ],
-      "count": 88,
-      "focus": "No retained full-text sample; 88 observed posts in the 14-day research window."
+      "count": 89,
+      "focus": "No retained full-text sample; 89 observed posts in the 14-day research window."
     },
     {
       "id": "japan",
@@ -904,20 +905,19 @@
       "datetime": "2026-12-14T20:57:53.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "credit",
         "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요..."
+      ]
     },
     {
       "id": "insidertracking/71694",
@@ -993,14 +993,12 @@
       "datetime": "2026-12-14T04:21:35.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "MSFT",
@@ -1009,8 +1007,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다...."
+      ]
     },
     {
       "id": "HANAchina/73978",
@@ -1088,17 +1085,14 @@
       "datetime": "2026-12-13T11:40:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정...."
+      ]
     },
     {
       "id": "HANAchina/73933",
@@ -1747,6 +1741,35 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74012",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74012",
+      "datetime": "2026-12-15T00:37:06.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "macro"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>골드만삭스, 2027년 미국 경제성장률 전망 하향… 금융환경 긴축 영향 반영 •골드만삭스는 2027년 거시경제 전망을 발표한 지 한 달여 만에 최근 금융시장 변동성의 영향을 반영해 미국 경제성장률 전망을..."
+    },
+    {
+      "id": "HANAchina/74011",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74011",
+      "datetime": "2026-12-15T00:29:24.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "ai-policy",
+        "earnings"
+      ],
+      "score": 70,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>SoftBank, 위기로 치닫고 있다 •SoftBank가 OpenAI에 대한 대규모 투자로 심각한 재무 리스크에 직면했음. 부채 디폴트 보험 비용은 2009년 이후 최고 수준으로 상승했고, 주가는 고점..."
+    },
+    {
       "id": "insidertracking/71739",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71739",
@@ -2291,7 +2314,7 @@
       "datetime": "2026-12-14T21:01:38.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2301,8 +2324,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 15일 미장 마감 S&P 500 - 6,984.47 -1.16% 다우 30 - 48,499.43 -1.01% 나스닥 - 23,308.75 -1.18% 러셀 2000 - 2,631.22..."
+      "summary": "2026년 12월 15일 미장 마감 S&P 500 - 6,984.47 -1.16% 다우 30 - 48,499.43 -1.01% 나스닥 - 23,308.75 -1.18% 러셀 2000 - 2,631.22...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71699",
@@ -2311,18 +2334,16 @@
       "datetime": "2026-12-14T20:59:08.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 91,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 15일 트럼프 G20 정상회의 발언 · G20 정상회의에서 무역·전쟁·평화 문제를 논의할 것 · G20 정상들이 우호 관계를 강화할 기회를 모색할 것...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 15일 트럼프 G20 정상회의 발언 · G20 정상회의에서 무역·전쟁·평화 문제를 논의할 것 · G20 정상들이 우호 관계를 강화할 기회를 모색할 것..."
+      ]
     },
     {
       "id": "insidertracking/71698",
@@ -2331,20 +2352,19 @@
       "datetime": "2026-12-14T20:57:53.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "credit",
         "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요..."
+      ]
     },
     {
       "id": "HANAchina/73997",
@@ -2649,20 +2669,17 @@
       "datetime": "2026-12-14T05:03:36.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "geo",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "\"AI 토큰 가격 급반등…삼전닉스 메모리 수요 확대 기대\" 인공지능(AI) 토큰 가격이 이달 들어 반등한 점에 주목할 필요가 있다는 증권가 분석이 나온다. AI 기업의 수익화 가능성이 높아지면서...",
+      "lead": 1,
       "tickers": [
         "GOOG",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "\"AI 토큰 가격 급반등…삼전닉스 메모리 수요 확대 기대\" 인공지능(AI) 토큰 가격이 이달 들어 반등한 점에 주목할 필요가 있다는 증권가 분석이 나온다. AI 기업의 수익화 가능성이 높아지면서..."
+      ]
     },
     {
       "id": "insidertracking/71669",
@@ -2728,14 +2745,12 @@
       "datetime": "2026-12-14T04:21:35.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "MSFT",
@@ -2744,8 +2759,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다...."
+      ]
     },
     {
       "id": "bornlupin/21583",
@@ -2755,14 +2769,13 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "kr-market",
-        "power"
+        "kr-market"
       ],
-      "lead": 2,
       "score": 73,
       "hasText": true,
-      "tickers": [],
-      "summary": "모건스탠리: 반도체 슈퍼사이클 이후 한국의 다음 성장 동력, 코스피 10,000 시대 전망 1. AI 반도체 슈퍼사이클 지난달 한국 전체 수출의 절반 이상을 메모리 반도체가 차지. 2030년까지 글로벌..."
+      "summary": "모건스탠리: 반도체 슈퍼사이클 이후 한국의 다음 성장 동력, 코스피 10,000 시대 전망 1. AI 반도체 슈퍼사이클 지난달 한국 전체 수출의 절반 이상을 메모리 반도체가 차지. 2030년까지 글로벌...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/73984",
@@ -2803,7 +2816,7 @@
       "datetime": "2026-12-14T03:35:17.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 57,
       "hasText": true,
@@ -2813,8 +2826,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "토큰 가격은 크게 하락했지만, 사용량이 폭발적으로 증가하면서 전체 토큰 지출액은 오히려 3배로 증가 4월 이후 변화 토큰 사용량: 약 10배 증가 전체 토큰 지출액: 약 3배 증가 토큰당 가격: 약 70%..."
+      "summary": "토큰 가격은 크게 하락했지만, 사용량이 폭발적으로 증가하면서 전체 토큰 지출액은 오히려 3배로 증가 4월 이후 변화 토큰 사용량: 약 10배 증가 전체 토큰 지출액: 약 3배 증가 토큰당 가격: 약 70%...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21581",
@@ -2825,7 +2838,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
       "media": {
@@ -2834,10 +2846,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "중국산 AI 가속기 출하 급증과 HBM 공급 부족 전망 1. 중국산 AI 가속기 출하량 급증 모건스탠리 전망 기준 2027년: 460만 개 2028년: 660만 개 2028년 전년 대비 43.5% 증가...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "중국산 AI 가속기 출하 급증과 HBM 공급 부족 전망 1. 중국산 AI 가속기 출하량 급증 모건스탠리 전망 기준 2027년: 460만 개 2028년: 660만 개 2028년 전년 대비 43.5% 증가..."
+      ]
     },
     {
       "id": "HANAchina/73981",
@@ -2937,16 +2950,14 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "power",
-        "earnings",
-        "flows"
+        "power"
       ],
       "score": 84,
       "hasText": true,
+      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당...",
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당..."
+      ]
     },
     {
       "id": "bornlupin/21579",
@@ -2956,17 +2967,15 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "equity",
-        "flows"
+        "equity"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
+      "summary": "골드만삭스(Goldman Sachs) , SK하이닉스, 아시아 테크 투어 2026 긍정적인 2027년 전망 유지; 투자의견 매수(Buy) 골드만삭스는 '아시아 테크 투어'의 일환으로 12월 10일 서울에서...",
       "tickers": [
         "000660.KS",
         "GS"
-      ],
-      "summary": "골드만삭스(Goldman Sachs) , SK하이닉스, 아시아 테크 투어 2026 긍정적인 2027년 전망 유지; 투자의견 매수(Buy) 골드만삭스는 '아시아 테크 투어'의 일환으로 12월 10일 서울에서..."
+      ]
     },
     {
       "id": "HANAchina/73965",
@@ -2997,8 +3006,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "애플, 아이폰 20주년 맞아 사상 최대 규모의 신제품 공세 계획 사상 최대 신제품 출시 예고: 애플은 내년 아이폰 출시 20주년에 맞춰 역대 최대 규모의 신제품 출시 주기를 계획하고 있다. 차세대 OS..."
+      "summary": "애플, 아이폰 20주년 맞아 사상 최대 규모의 신제품 공세 계획 사상 최대 신제품 출시 예고: 애플은 내년 아이폰 출시 20주년에 맞춰 역대 최대 규모의 신제품 출시 주기를 계획하고 있다. 차세대 OS...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73963",
@@ -3048,18 +3057,14 @@
       "datetime": "2026-12-13T23:26:09.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "macro",
-        "earnings",
-        "flows"
+        "semi"
       ],
-      "lead": 1,
       "score": 93,
       "hasText": true,
+      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약...",
       "tickers": [
         "TSM"
-      ],
-      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약..."
+      ]
     },
     {
       "id": "insidertracking/71664",
@@ -3210,17 +3215,14 @@
       "datetime": "2026-12-13T11:40:37.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "로이터) 이번 G20 정상회의에서 주목해야 할 5가지 핵심 의제 세계 각국 정상들은 12월 14~15일 미국 플로리다주 트럼프 대통령의 도럴 골프 리조트에서 열리는 G20 정상회의에 참석할 예정...."
+      ]
     },
     {
       "id": "HANAchina/73951",
@@ -3325,14 +3327,12 @@
       "datetime": "2026-12-13T10:17:54.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "geo",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
-      "tickers": [],
-      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십..."
+      "summary": "백악관 공식) 트럼프, 초지능(SI) 시대 미국 사이버보안 강화 지시 국가안보 대통령 각서(NSPM-19) 1. 핵심 정책 방향 미국의 초지능(Super Intelligence) 기술 투자 및 글로벌 리더십...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73943",
@@ -3373,17 +3373,15 @@
       "datetime": "2026-12-13T08:22:57.000Z",
       "localDateKst": "2026-12-13",
       "tags": [
-        "semi",
-        "power",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "단독)삼성전자, 리벨리온에 2억 달러 투자한다 삼성의 국내 벤처 투자 최대 규모 내년 1분기 완료…기업가치 5조 SSIC 카탈리스트펀드 자금 활용 삼성전자가 국내 인공지능(AI) 반도체 스타트업 리벨리온에 약..."
+      ]
     },
     {
       "id": "insidertracking/71634",
@@ -3592,19 +3590,17 @@
       "localDateKst": "2026-12-13",
       "tags": [
         "semi",
-        "earnings",
-        "flows",
-        "healthcare"
+        "flows"
       ],
-      "lead": 1,
       "score": 77,
       "hasText": true,
+      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리...",
+      "lead": 2,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "J.P. Morgan: 글로벌 메모리 시장 장기 사이클 관점은 유효하며, AI가 사이클 전반의 높은 수익성을 견인 -2027년 공급 부족 이후 2028년 수급이 보다 균형을 이루는 흐름을 반영해 글로벌 메모리..."
+      ]
     },
     {
       "id": "HANAchina/73923",
@@ -4487,11 +4483,8 @@
       "datetime": "2026-12-12T00:47:21.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "macro",
-        "semi"
+        "market-note"
       ],
-      "lead": 1,
       "score": 88,
       "hasText": true,
       "media": {
@@ -4500,10 +4493,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "다음주 일정 14일: G20 정상회의( 트럼프, 시진핑 회담, 트럼프, 네덜란드 총리 회담(날짜 시간 미정), ~15일), 초지능 AI라운드 테이블, AI 마이애미 공동성명 발표 예정, 앤트로픽 러셀지수 편입...",
       "tickers": [
         "MU"
-      ],
-      "summary": "다음주 일정 14일: G20 정상회의( 트럼프, 시진핑 회담, 트럼프, 네덜란드 총리 회담(날짜 시간 미정), ~15일), 초지능 AI라운드 테이블, AI 마이애미 공동성명 발표 예정, 앤트로픽 러셀지수 편입..."
+      ]
     },
     {
       "id": "HANAchina/73859",
@@ -4560,14 +4553,13 @@
       "datetime": "2026-12-12T00:01:16.000Z",
       "localDateKst": "2026-12-12",
       "tags": [
-        "earnings",
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
-      "lead": 2,
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "WSJ 단독) 오픈AI, 4분기 매출 목표 미달… 신규 AI 모델 출시에 성장 회복 기대 오픈AI 경영진은 GPT-6.2 Astra에 대한 시장 반응이 부진했음을 인정하고, 신규 모델 출시를 통해 매출..."
+      "summary": "WSJ 단독) 오픈AI, 4분기 매출 목표 미달… 신규 AI 모델 출시에 성장 회복 기대 오픈AI 경영진은 GPT-6.2 Astra에 대한 시장 반응이 부진했음을 인정하고, 신규 모델 출시를 통해 매출...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73854",
@@ -6931,49 +6923,6 @@
       ]
     },
     {
-      "id": "HANAchina/73755",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73755",
-      "datetime": "2026-12-10T07:56:46.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "power",
-        "ai-policy"
-      ],
-      "score": 58,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 3,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>가장 직설적이고, 가장 직접적이며, 돌려 말하지 않고…” AI가 한 이 말에 2.9Wh의 전력이 소모됐을 가능성 •OpenAI가 ChatGPT와 Codex의 추론 단계에서 발생하는 전력 소비, 수자원...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73754",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73754",
-      "datetime": "2026-12-10T07:19:07.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "semi"
-      ],
-      "score": 60,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>달라진 홍콩 항셍테크지수 •구성종목 30개에서 50개로 확대 •하드테크, AI응용, 피지컬 AI 비중 상승 •본토 테크지수와 차별화 요인은 일부 희석 ++ •ASMPT ( 0522.HK ) : 반도체...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71393",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71393",
@@ -8733,7 +8682,7 @@
       "datetime": "2026-12-14T21:01:38.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8743,8 +8692,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 15일 미장 마감 S&P 500 - 6,984.47 -1.16% 다우 30 - 48,499.43 -1.01% 나스닥 - 23,308.75 -1.18% 러셀 2000 - 2,631.22..."
+      "summary": "2026년 12월 15일 미장 마감 S&P 500 - 6,984.47 -1.16% 다우 30 - 48,499.43 -1.01% 나스닥 - 23,308.75 -1.18% 러셀 2000 - 2,631.22...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71699",
@@ -8753,18 +8702,16 @@
       "datetime": "2026-12-14T20:59:08.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 91,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 15일 트럼프 G20 정상회의 발언 · G20 정상회의에서 무역·전쟁·평화 문제를 논의할 것 · G20 정상들이 우호 관계를 강화할 기회를 모색할 것...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 15일 트럼프 G20 정상회의 발언 · G20 정상회의에서 무역·전쟁·평화 문제를 논의할 것 · G20 정상들이 우호 관계를 강화할 기회를 모색할 것..."
+      ]
     },
     {
       "id": "insidertracking/71698",
@@ -8773,20 +8720,19 @@
       "datetime": "2026-12-14T20:57:53.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "credit",
         "macro",
-        "geo",
-        "semi"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 15일 🇺🇸 아메리카 • 트럼프 대통령은 G20 정상회의에서 연준의 통화정책이 미국 경제 성장을 저해하고 있다고 비판. 무역과 전쟁 종식, AI 규제 등을 주요..."
+      ]
     },
     {
       "id": "HANAchina/73997",
@@ -9091,20 +9037,17 @@
       "datetime": "2026-12-14T05:03:36.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "geo",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "\"AI 토큰 가격 급반등…삼전닉스 메모리 수요 확대 기대\" 인공지능(AI) 토큰 가격이 이달 들어 반등한 점에 주목할 필요가 있다는 증권가 분석이 나온다. AI 기업의 수익화 가능성이 높아지면서...",
+      "lead": 1,
       "tickers": [
         "GOOG",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "\"AI 토큰 가격 급반등…삼전닉스 메모리 수요 확대 기대\" 인공지능(AI) 토큰 가격이 이달 들어 반등한 점에 주목할 필요가 있다는 증권가 분석이 나온다. AI 기업의 수익화 가능성이 높아지면서..."
+      ]
     },
     {
       "id": "insidertracking/71669",
@@ -9170,14 +9113,12 @@
       "datetime": "2026-12-14T04:21:35.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "MSFT",
@@ -9186,8 +9127,7 @@
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "로이터: 아시아 반도체 기업을 아직 포기해서는 안 된다 1. 삼성전자·SK하이닉스, 역사상 최저 밸류에이션 10~11월 아시아 기술주 급락은 AI 설비투자가 급격히 위축될 것이라는 우려를 반영하고 있다...."
+      ]
     },
     {
       "id": "bornlupin/21583",
@@ -9197,14 +9137,13 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "kr-market",
-        "power"
+        "kr-market"
       ],
-      "lead": 2,
       "score": 73,
       "hasText": true,
-      "tickers": [],
-      "summary": "모건스탠리: 반도체 슈퍼사이클 이후 한국의 다음 성장 동력, 코스피 10,000 시대 전망 1. AI 반도체 슈퍼사이클 지난달 한국 전체 수출의 절반 이상을 메모리 반도체가 차지. 2030년까지 글로벌..."
+      "summary": "모건스탠리: 반도체 슈퍼사이클 이후 한국의 다음 성장 동력, 코스피 10,000 시대 전망 1. AI 반도체 슈퍼사이클 지난달 한국 전체 수출의 절반 이상을 메모리 반도체가 차지. 2030년까지 글로벌...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/73984",
@@ -9245,7 +9184,7 @@
       "datetime": "2026-12-14T03:35:17.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 57,
       "hasText": true,
@@ -9255,8 +9194,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "토큰 가격은 크게 하락했지만, 사용량이 폭발적으로 증가하면서 전체 토큰 지출액은 오히려 3배로 증가 4월 이후 변화 토큰 사용량: 약 10배 증가 전체 토큰 지출액: 약 3배 증가 토큰당 가격: 약 70%..."
+      "summary": "토큰 가격은 크게 하락했지만, 사용량이 폭발적으로 증가하면서 전체 토큰 지출액은 오히려 3배로 증가 4월 이후 변화 토큰 사용량: 약 10배 증가 전체 토큰 지출액: 약 3배 증가 토큰당 가격: 약 70%...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21581",
@@ -9267,7 +9206,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
       "media": {
@@ -9276,10 +9214,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "중국산 AI 가속기 출하 급증과 HBM 공급 부족 전망 1. 중국산 AI 가속기 출하량 급증 모건스탠리 전망 기준 2027년: 460만 개 2028년: 660만 개 2028년 전년 대비 43.5% 증가...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "중국산 AI 가속기 출하 급증과 HBM 공급 부족 전망 1. 중국산 AI 가속기 출하량 급증 모건스탠리 전망 기준 2027년: 460만 개 2028년: 660만 개 2028년 전년 대비 43.5% 증가..."
+      ]
     },
     {
       "id": "HANAchina/73981",
@@ -9379,16 +9318,14 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "power",
-        "earnings",
-        "flows"
+        "power"
       ],
       "score": 84,
       "hasText": true,
+      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당...",
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>반드시 답해야 할 질문: 2027년에도 연산 능력이 부족할까? (중국언론) •2027년에도 연산 능력은 여전히 부족할 전망임. 다만 경쟁의 핵심은 더 이상 GPU를 확보하는 것이 아니라 전력 1kWh당..."
+      ]
     },
     {
       "id": "bornlupin/21579",
@@ -9398,17 +9335,15 @@
       "localDateKst": "2026-12-14",
       "tags": [
         "semi",
-        "equity",
-        "flows"
+        "equity"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
+      "summary": "골드만삭스(Goldman Sachs) , SK하이닉스, 아시아 테크 투어 2026 긍정적인 2027년 전망 유지; 투자의견 매수(Buy) 골드만삭스는 '아시아 테크 투어'의 일환으로 12월 10일 서울에서...",
       "tickers": [
         "000660.KS",
         "GS"
-      ],
-      "summary": "골드만삭스(Goldman Sachs) , SK하이닉스, 아시아 테크 투어 2026 긍정적인 2027년 전망 유지; 투자의견 매수(Buy) 골드만삭스는 '아시아 테크 투어'의 일환으로 12월 10일 서울에서..."
+      ]
     },
     {
       "id": "HANAchina/73965",
@@ -9439,8 +9374,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "애플, 아이폰 20주년 맞아 사상 최대 규모의 신제품 공세 계획 사상 최대 신제품 출시 예고: 애플은 내년 아이폰 출시 20주년에 맞춰 역대 최대 규모의 신제품 출시 주기를 계획하고 있다. 차세대 OS..."
+      "summary": "애플, 아이폰 20주년 맞아 사상 최대 규모의 신제품 공세 계획 사상 최대 신제품 출시 예고: 애플은 내년 아이폰 출시 20주년에 맞춰 역대 최대 규모의 신제품 출시 주기를 계획하고 있다. 차세대 OS...",
+      "tickers": []
     },
     {
       "id": "HANAchina/73963",
@@ -9490,18 +9425,14 @@
       "datetime": "2026-12-13T23:26:09.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "semi",
-        "macro",
-        "earnings",
-        "flows"
+        "semi"
       ],
-      "lead": 1,
       "score": 93,
       "hasText": true,
+      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약...",
       "tickers": [
         "TSM"
-      ],
-      "summary": "파운드리·IC 설계 단가 내년 1분기에도 인상… 반도체 시장 수요 여전 가격 인상 동향 및 시장 의미 TSMC와 IC 설계 업계의 연쇄 인상: 공급망에 따르면 TSMC는 내년 1분기 성숙 공정 가격을 약..."
+      ]
     },
     {
       "id": "insidertracking/71664",
@@ -11442,6 +11373,20 @@
       "posts": [
         "HANAchina/74005"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@OpenAI|capital|-|2026-12-15",
+      "ticker": null,
+      "entity": "@OpenAI",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-15",
+      "at": "2026-12-15T00:29:24.000Z",
+      "post": "HANAchina/74011"
     },
     {
       "kind": "event",
@@ -13741,23 +13686,6 @@
       "post": "HANAchina/73687",
       "posts": [
         "HANAchina/73687"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|deal|-|2026-12-09",
-      "ticker": "NVDA",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-09",
-      "at": "2026-12-09T10:23:13.000Z",
-      "post": "insidertracking/71312",
-      "posts": [
-        "insidertracking/71312",
-        "bornlupin/21512"
       ]
     }
   ]
