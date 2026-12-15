@@ -1,6 +1,6 @@
 {
  "schemaVersion": "bigtech-cashflow.v1",
- "generatedAt": "2026-12-09T22:26:51.089Z",
+ "generatedAt": "2026-12-15T22:26:44.009Z",
  "source": "SEC EDGAR companyfacts (10-Q/10-K, us-gaap)",
  "method": "분기 = 10-Q 누계(3·6·9개월)의 차이, 4분기 = 10-K 연간 − 9개월 누계. 설비투자는 현금흐름표의 유형자산 취득(총액), 잉여현금흐름 = 영업현금흐름 − 설비투자. 회사 자체 정의(매각 대금·리스 차감 등)와 다를 수 있음.",
  "unit": "USD",
@@ -10,7 +10,7 @@
    "cik": 789019,
    "nameKo": "마이크로소프트",
    "group": "hyperscaler",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -145,7 +145,7 @@
    "cik": 1652044,
    "nameKo": "알파벳",
    "group": "hyperscaler",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -280,7 +280,7 @@
    "cik": 1018724,
    "nameKo": "아마존",
    "group": "hyperscaler",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -415,7 +415,7 @@
    "cik": 1326801,
    "nameKo": "메타",
    "group": "hyperscaler",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -550,23 +550,10 @@
    "cik": 1341439,
    "nameKo": "오라클",
    "group": "hyperscaler",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
-    {
-     "start": "2024-09-01",
-     "end": "2024-11-30",
-     "ocf": 1304000000,
-     "capex": 3970000000,
-     "fcf": -2666000000,
-     "basis": "ytd-difference",
-     "filed": "2025-12-11",
-     "concepts": {
-      "ocf": "NetCashProvidedByUsedInOperatingActivities",
-      "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
-     }
-    },
     {
      "start": "2024-12-01",
      "end": "2025-02-28",
@@ -613,7 +600,7 @@
      "capex": 12033000000,
      "fcf": -9967000000,
      "basis": "ytd-difference",
-     "filed": "2026-09-11",
+     "filed": "2026-12-15",
      "concepts": {
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
@@ -626,7 +613,7 @@
      "capex": 18635000000,
      "fcf": -11484000000,
      "basis": "ytd-difference",
-     "filed": "2026-03-11",
+     "filed": "2026-12-15",
      "concepts": {
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
@@ -657,35 +644,48 @@
       "ocf": "NetCashProvidedByUsedInOperatingActivities",
       "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
      }
+    },
+    {
+     "start": "2026-09-01",
+     "end": "2026-11-30",
+     "ocf": 6407000000,
+     "capex": 30825000000,
+     "fcf": -24418000000,
+     "basis": "ytd-difference",
+     "filed": "2026-12-15",
+     "concepts": {
+      "ocf": "NetCashProvidedByUsedInOperatingActivities",
+      "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
+     }
     }
    ],
    "ttm": {
-    "start": "2025-09-01",
-    "end": "2026-08-31",
-    "ocf": 46940000000,
-    "capex": 75660000000,
-    "fcf": -28720000000,
-    "capexToOcfPct": 161.1844908393694,
-    "filed": "2026-09-11"
+    "start": "2025-12-01",
+    "end": "2026-11-30",
+    "ocf": 51281000000,
+    "capex": 94452000000,
+    "fcf": -43171000000,
+    "capexToOcfPct": 184.18517579610383,
+    "filed": "2026-12-15"
    },
    "ttmYearAgo": {
-    "start": "2024-09-01",
-    "end": "2025-08-31",
-    "ocf": 21534000000,
-    "capex": 27414000000,
-    "fcf": -5880000000,
-    "capexToOcfPct": 127.30565617163556,
-    "filed": "2026-09-11"
+    "start": "2024-12-01",
+    "end": "2025-11-30",
+    "ocf": 22296000000,
+    "capex": 35477000000,
+    "fcf": -13181000000,
+    "capexToOcfPct": 159.1182274847506,
+    "filed": "2026-12-15"
    },
-   "capexYoyPct": 176,
-   "latestQuarterCapexYoyPct": 235.2
+   "capexYoyPct": 166.2,
+   "latestQuarterCapexYoyPct": 156.2
   },
   {
    "symbol": "AAPL",
    "cik": 320193,
    "nameKo": "애플",
    "group": "other",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -820,7 +820,7 @@
    "cik": 1045810,
    "nameKo": "엔비디아",
    "group": "other",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -955,7 +955,7 @@
    "cik": 1730168,
    "nameKo": "브로드컴",
    "group": "other",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -1090,7 +1090,7 @@
    "cik": 1318605,
    "nameKo": "테슬라",
    "group": "other",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -1225,7 +1225,7 @@
    "cik": 1769628,
    "nameKo": "코어위브",
    "group": "neocloud",
-   "fetchedAt": "2026-12-09T22:26:51.089Z",
+   "fetchedAt": "2026-12-15T22:26:44.009Z",
    "carried": false,
    "status": "ok",
    "quarters": [
@@ -1371,24 +1371,24 @@
    "GOOGL": "2026-09-30",
    "AMZN": "2026-09-30",
    "META": "2026-09-30",
-   "ORCL": "2026-08-31"
+   "ORCL": "2026-11-30"
   },
-  "endSpreadDays": 30,
+  "endSpreadDays": 61,
   "endRange": [
-   "2026-08-31",
-   "2026-09-30"
+   "2026-09-30",
+   "2026-11-30"
   ],
-  "ocf": 723756000000,
-  "capex": 691015000000,
-  "fcf": 32741000000,
-  "capexToOcfPct": 95.5,
+  "ocf": 728097000000,
+  "capex": 709807000000,
+  "fcf": 18290000000,
+  "capexToOcfPct": 97.5,
   "yearAgo": {
-   "ocf": 558262000000,
-   "capex": 357172000000,
-   "fcf": 201090000000,
-   "capexToOcfPct": 64
+   "ocf": 559024000000,
+   "capex": 365235000000,
+   "fcf": 193789000000,
+   "capexToOcfPct": 65.3
   },
-  "capexYoyPct": 93.5
+  "capexYoyPct": 94.3
  },
- "summary": "빅테크 5개사(MSFT·GOOGL·AMZN·META·ORCL) 최근 4분기 합계 설비투자 $691.0B ÷ 영업현금흐름 $723.8B = 95.5%, 잉여현금흐름 $32.7B — 1년 전 64%, 설비투자 +93.5%"
+ "summary": "빅테크 5개사(MSFT·GOOGL·AMZN·META·ORCL) 최근 4분기(분기 끝 9/30~11/30 혼재) 합계 설비투자 $709.8B ÷ 영업현금흐름 $728.1B = 97.5%, 잉여현금흐름 $18.3B — 1년 전 65.3%, 설비투자 +94.3%"
 }
