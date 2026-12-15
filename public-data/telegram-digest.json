@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-15T03:52:01.858Z",
-  "attemptedAt": "2026-12-15T03:52:01.858Z",
-  "lastSuccessfulAt": "2026-12-15T03:52:01.858Z",
+  "generatedAt": "2026-12-15T03:59:50.828Z",
+  "attemptedAt": "2026-12-15T03:59:50.828Z",
+  "lastSuccessfulAt": "2026-12-15T03:59:50.828Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-01T03:51:57.289Z",
-  "until": "2026-12-15T03:51:57.289Z",
+  "since": "2026-12-01T03:59:45.505Z",
+  "until": "2026-12-15T03:59:45.505Z",
   "current24hWindow": {
     "start": "2026-12-13T23:00:00.000Z",
     "end": "2026-12-14T23:00:00.000Z",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 818,
-      "freshCount": 15,
+      "freshCount": 33,
       "eligibleTextCount": 816,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74026
+      "lastPostId": 74027
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2123,
-  "retainedItemCount": 390,
+  "retainedItemCount": 400,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -152,7 +152,7 @@
     "documentPostCount": 0,
     "imageOnlyCount": 8,
     "highSignalCount": 499,
-    "broadSignalCount": 999,
+    "broadSignalCount": 1000,
     "selectedRawCount": 366,
     "selectedEligibleCount": 366,
     "selectedRawCoveragePct": 17.5,
@@ -160,14 +160,14 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 635,
+    "semi": 636,
+    "power": 270,
+    "healthcare": 89,
     "macro": 373,
     "earnings": 253,
     "ai-policy": 196,
-    "market-note": 762,
+    "market-note": 761,
     "credit": 88,
-    "power": 269,
-    "healthcare": 88,
     "japan": 62,
     "geo": 216,
     "media-only": 27,
@@ -179,6 +179,7 @@
     "insider": 3
   },
   "tickerCounts": {
+    "DB": 3,
     "NVDA": 311,
     "MSFT": 65,
     "GOOG": 63,
@@ -227,7 +228,6 @@
     "SMCI": 3,
     "MS": 4,
     "PLTR": 8,
-    "DB": 2,
     "MET": 1,
     "BCS": 1,
     "BE": 3,
@@ -286,10 +286,10 @@
     "JD": 1
   },
   "themes": [
-    "Market Notes (762 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 무료 개인 AI 에이전트 제미나이 출시. 이메일·일정 관리, 전화 통화, 가격 모니터링, 상품 구매 및...",
-    "Semiconductors/Memory (635 posts in 14-day research window): 오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%...",
+    "Market Notes (761 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 무료 개인 AI 에이전트 제미나이 출시. 이메일·일정 관리, 전화 통화, 가격 모니터링, 상품 구매 및...",
+    "Semiconductors/Memory (636 posts in 14-day research window): 오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%...",
     "Macro/Rates (373 posts in 14-day research window): GF Securities- 2027년 전망: AI 사이클 후반부 진입, 선별적 투자 유지 - 2027년에도 AI·반도체·하드웨어 업종에 대한 선별적 투자 전략 유지 현재 AI 산업은 사이클 후반부에 진입한 것으로 판단. 주요 우려 요인 AI 수요 및 주요 기업 합산 ARR(연간 반복 매출) 동남아시아 관련 리스크...",
-    "AI Power/Grid (269 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "AI Power/Grid (270 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Earnings/Corporate (253 posts in 14-day research window): 네비우스(NBIS) IR팀과의 그룹 컨퍼런스콜 주요 내용 방금 네비우스 IR팀과 40분간 그룹 컨퍼런스콜을 마쳤습니다. 대부분 3분기 실적 발표나 최근 콘퍼런스에서 들었던 내용이지만, 다시 한번 확인하고 사업...",
     "Geopolitics (216 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (196 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 · 양자컴퓨팅 • 알파벳 (GOOGL) — 딥마인드가 세포 내 단백질 활성화 및 신호 전달 과정을 예측하는 AI 모델 ‘알파폴드...",
@@ -391,7 +391,7 @@
       "topics": [
         "semi"
       ],
-      "count": 635,
+      "count": 636,
       "focus": "오라클(ORCL) Q2 2027 어닝콜 요약 긍정 요인: • 매출·클라우드 고성장. 2분기 매출은 220억달러로 38% 증가하며 가이던스를 약 10억달러 상회. 클라우드 매출은 143억달러로 80% 증가했으며 비GAAP EPS는 2.04달러로 가이던스 상회. • OCI 성장 폭발적. 클라우드 인프라 매출은 146%..."
     },
     {
@@ -409,7 +409,7 @@
       "topics": [
         "power"
       ],
-      "count": 269,
+      "count": 270,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -428,7 +428,7 @@
         "kr-market"
       ],
       "count": 91,
-      "focus": "No retained full-text sample; 91 observed posts in the 14-day research window."
+      "focus": ">>홍콩거래소, 2027년 3월 홍콩달러-위안화(홍콩) 선물 출시 예정 •홍콩거래소는 시장 준비 상황에 맞춰 2027년 3월 1일 홍콩달러-위안화(홍콩) 선물 계약을 출시할 계획이라고 발표 •신규 계약은 시장 참여자들에게 거래소에서 거래할 수 있는 수단을 제공해 투자자들이 홍콩달러와 역외 위안화 간 환율 위험을..."
     },
     {
       "id": "equity",
@@ -463,7 +463,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 88,
+      "count": 89,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Braveheart Bio · Lycia Therapeutics · Oruka Therapeutics · Rhythm Pharmaceuticals ·..."
     },
     {
@@ -499,7 +499,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 762,
+      "count": 761,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 무료 개인 AI 에이전트 제미나이 출시. 이메일·일정 관리, 전화 통화, 가격 모니터링, 상품 구매 및..."
     }
   ],
@@ -1737,6 +1737,25 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74027",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74027",
+      "datetime": "2026-12-15T03:58:13.000Z",
+      "localDateKst": "2026-12-15",
+      "tags": [
+        "semi",
+        "power",
+        "healthcare"
+      ],
+      "lead": 2,
+      "score": 64,
+      "hasText": true,
+      "tickers": [
+        "DB"
+      ],
+      "summary": ">>AI 병목 현상이 반도체에서 데이터센터로 이동할 가능성… 2029년부터 미국 데이터센터 용량이 보유 칩 규모를 따라가지 못할 전망 (Deutsche Bank) •Deutsche Bank는 데이터센터 건설에..."
+    },
+    {
       "id": "insidertracking/71743",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71743",
@@ -2031,12 +2050,12 @@
       "datetime": "2026-12-14T23:31:36.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>전해동 산업 조사: 중국 내 재고 연중 최저 수준, 하류 동 가공업체 관망세 뚜렷 •최근 기관 자료에 따르면 중국 내 구리 재고가 올해 들어 최저치를 기록했으며, 역사적으로도 낮은 수준에 머물고 있음....",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>전해동 산업 조사: 중국 내 재고 연중 최저 수준, 하류 동 가공업체 관망세 뚜렷 •최근 기관 자료에 따르면 중국 내 구리 재고가 올해 들어 최저치를 기록했으며, 역사적으로도 낮은 수준에 머물고 있음...."
     },
     {
       "id": "bornlupin/21601",
@@ -2134,15 +2153,16 @@
       "datetime": "2026-12-14T21:49:47.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "earnings"
+        "earnings",
+        "kr-market"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>Oracle (ORCL) FY2Q 실적 예상치 상회, 클라우드 인프라 매출 146% 급증 •매출 : 220.9억 달러 (+38% YoY, 예상 213.1억 달러) •클라우드 인프라 매출(IAAS) :...",
-      "lead": 1,
       "tickers": [
         "ORCL"
-      ]
+      ],
+      "summary": ">>Oracle (ORCL) FY2Q 실적 예상치 상회, 클라우드 인프라 매출 146% 급증 •매출 : 220.9억 달러 (+38% YoY, 예상 213.1억 달러) •클라우드 인프라 매출(IAAS) :..."
     },
     {
       "id": "HANAchina/74001",
@@ -2154,13 +2174,13 @@
         "ai-policy",
         "equity"
       ],
+      "lead": 2,
       "score": 69,
       "hasText": true,
-      "summary": ">>Google, Gemini AI 에이전트 출시… Meta·OpenAI와 정면 승부 •Google은 Gemini 에이전트가 사용자를 대신해 전화 통화, 서비스 예약, 할인 혜택 추적 및 자동 구매 결제 등을...",
-      "lead": 2,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>Google, Gemini AI 에이전트 출시… Meta·OpenAI와 정면 승부 •Google은 Gemini 에이전트가 사용자를 대신해 전화 통화, 서비스 예약, 할인 혜택 추적 및 자동 구매 결제 등을..."
     },
     {
       "id": "HANAchina/73998",
@@ -2170,13 +2190,14 @@
       "localDateKst": "2026-12-15",
       "tags": [
         "power",
-        "ai-policy"
+        "ai-policy",
+        "macro"
       ],
+      "lead": 2,
       "score": 90,
       "hasText": true,
-      "summary": ">>AI 금융 조달 비용 급등… Anthropic, 데이터센터 임대업체의 이자 비용 분담에 이례적으로 나서 •Anthropic은 TeraWulf가 조달한 52억 5,000만 달러 규모의 자금에 대해 일부 이자...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>AI 금융 조달 비용 급등… Anthropic, 데이터센터 임대업체의 이자 비용 분담에 이례적으로 나서 •Anthropic은 TeraWulf가 조달한 52억 5,000만 달러 규모의 자금에 대해 일부 이자..."
     },
     {
       "id": "insidertracking/71726",
@@ -2495,13 +2516,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": ">>NVIDIA와 Ascend 950DT GPU 공동 학습, DeepSeek V4.1 Flash 최신 버전으로 업그레이드 •DeepSeek V4.1 Flash가 NVIDIA와 Ascend 950DT GPU를...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA와 Ascend 950DT GPU 공동 학습, DeepSeek V4.1 Flash 최신 버전으로 업그레이드 •DeepSeek V4.1 Flash가 NVIDIA와 Ascend 950DT GPU를..."
     },
     {
       "id": "HANAchina/73996",
@@ -2510,13 +2531,14 @@
       "datetime": "2026-12-14T14:58:39.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>9009억 달러 규모의 AI 연산 비용을 짊어진 Anthropic, ‘제2의 WeWork’가 될 것인가? •Bernstein이 Anthropic에 대해 처음으로 투자의견을 제시하면서, Anthropic의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>9009억 달러 규모의 AI 연산 비용을 짊어진 Anthropic, ‘제2의 WeWork’가 될 것인가? •Bernstein이 Anthropic에 대해 처음으로 투자의견을 제시하면서, Anthropic의..."
     },
     {
       "id": "bornlupin/21593",
@@ -2725,13 +2747,14 @@
       "datetime": "2026-12-14T06:30:17.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "equity"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
-      "summary": ">>중국 AI 모델 호출량 33주 연속 미국 추월…토큰 가격은 1년 새 84% 하락 •12월 14일 LLM API 통합 플랫폼 OpenRouter가 플랫폼 내 모델별 주간 호출량 데이터를 업데이트. 12월...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국 AI 모델 호출량 33주 연속 미국 추월…토큰 가격은 1년 새 84% 하락 •12월 14일 LLM API 통합 플랫폼 OpenRouter가 플랫폼 내 모델별 주간 호출량 데이터를 업데이트. 12월..."
     },
     {
       "id": "bornlupin/21589",
@@ -2851,10 +2874,10 @@
       ],
       "score": 54,
       "hasText": true,
-      "summary": ">>변동성 장세의 ‘안전판’! Goldman Sachs, 중국 은행주 내년에도 시장 수익률 상회 전망…예상 총수익률 최대 8% •Goldman Sachs는 은행업종의 예상 총수익률이 약 8%에 달할 것으로...",
       "tickers": [
         "GS"
-      ]
+      ],
+      "summary": ">>변동성 장세의 ‘안전판’! Goldman Sachs, 중국 은행주 내년에도 시장 수익률 상회 전망…예상 총수익률 최대 8% •Goldman Sachs는 은행업종의 예상 총수익률이 약 8%에 달할 것으로..."
     },
     {
       "id": "bornlupin/21584",
@@ -6893,20 +6916,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/73767",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73767",
-      "datetime": "2026-12-10T10:28:03.000Z",
-      "localDateKst": "2026-12-10",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "**거시정책 톤은 지난주 정치국회의와 유사. 재정•내수 부양책 2025년대비 구체적이고 최적화 강조. 금리•지준율 카드 구체적으로 언급. 부동산•자본시장•기술자립•AI고용 등 강화 강조. 중국 내수주 관련...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71410",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71410",
@@ -8352,15 +8361,16 @@
       "datetime": "2026-12-14T21:49:47.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "earnings"
+        "earnings",
+        "kr-market"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>Oracle (ORCL) FY2Q 실적 예상치 상회, 클라우드 인프라 매출 146% 급증 •매출 : 220.9억 달러 (+38% YoY, 예상 213.1억 달러) •클라우드 인프라 매출(IAAS) :...",
-      "lead": 1,
       "tickers": [
         "ORCL"
-      ]
+      ],
+      "summary": ">>Oracle (ORCL) FY2Q 실적 예상치 상회, 클라우드 인프라 매출 146% 급증 •매출 : 220.9억 달러 (+38% YoY, 예상 213.1억 달러) •클라우드 인프라 매출(IAAS) :..."
     },
     {
       "id": "HANAchina/74001",
@@ -8372,13 +8382,13 @@
         "ai-policy",
         "equity"
       ],
+      "lead": 2,
       "score": 69,
       "hasText": true,
-      "summary": ">>Google, Gemini AI 에이전트 출시… Meta·OpenAI와 정면 승부 •Google은 Gemini 에이전트가 사용자를 대신해 전화 통화, 서비스 예약, 할인 혜택 추적 및 자동 구매 결제 등을...",
-      "lead": 2,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>Google, Gemini AI 에이전트 출시… Meta·OpenAI와 정면 승부 •Google은 Gemini 에이전트가 사용자를 대신해 전화 통화, 서비스 예약, 할인 혜택 추적 및 자동 구매 결제 등을..."
     },
     {
       "id": "HANAchina/73998",
@@ -8388,13 +8398,14 @@
       "localDateKst": "2026-12-15",
       "tags": [
         "power",
-        "ai-policy"
+        "ai-policy",
+        "macro"
       ],
+      "lead": 2,
       "score": 90,
       "hasText": true,
-      "summary": ">>AI 금융 조달 비용 급등… Anthropic, 데이터센터 임대업체의 이자 비용 분담에 이례적으로 나서 •Anthropic은 TeraWulf가 조달한 52억 5,000만 달러 규모의 자금에 대해 일부 이자...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>AI 금융 조달 비용 급등… Anthropic, 데이터센터 임대업체의 이자 비용 분담에 이례적으로 나서 •Anthropic은 TeraWulf가 조달한 52억 5,000만 달러 규모의 자금에 대해 일부 이자..."
     },
     {
       "id": "insidertracking/71726",
@@ -8713,13 +8724,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
-      "summary": ">>NVIDIA와 Ascend 950DT GPU 공동 학습, DeepSeek V4.1 Flash 최신 버전으로 업그레이드 •DeepSeek V4.1 Flash가 NVIDIA와 Ascend 950DT GPU를...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>NVIDIA와 Ascend 950DT GPU 공동 학습, DeepSeek V4.1 Flash 최신 버전으로 업그레이드 •DeepSeek V4.1 Flash가 NVIDIA와 Ascend 950DT GPU를..."
     },
     {
       "id": "HANAchina/73996",
@@ -8728,13 +8739,14 @@
       "datetime": "2026-12-14T14:58:39.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>9009억 달러 규모의 AI 연산 비용을 짊어진 Anthropic, ‘제2의 WeWork’가 될 것인가? •Bernstein이 Anthropic에 대해 처음으로 투자의견을 제시하면서, Anthropic의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>9009억 달러 규모의 AI 연산 비용을 짊어진 Anthropic, ‘제2의 WeWork’가 될 것인가? •Bernstein이 Anthropic에 대해 처음으로 투자의견을 제시하면서, Anthropic의..."
     },
     {
       "id": "bornlupin/21593",
@@ -8943,13 +8955,14 @@
       "datetime": "2026-12-14T06:30:17.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "equity"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
-      "summary": ">>중국 AI 모델 호출량 33주 연속 미국 추월…토큰 가격은 1년 새 84% 하락 •12월 14일 LLM API 통합 플랫폼 OpenRouter가 플랫폼 내 모델별 주간 호출량 데이터를 업데이트. 12월...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국 AI 모델 호출량 33주 연속 미국 추월…토큰 가격은 1년 새 84% 하락 •12월 14일 LLM API 통합 플랫폼 OpenRouter가 플랫폼 내 모델별 주간 호출량 데이터를 업데이트. 12월..."
     },
     {
       "id": "bornlupin/21589",
@@ -9069,10 +9082,10 @@
       ],
       "score": 54,
       "hasText": true,
-      "summary": ">>변동성 장세의 ‘안전판’! Goldman Sachs, 중국 은행주 내년에도 시장 수익률 상회 전망…예상 총수익률 최대 8% •Goldman Sachs는 은행업종의 예상 총수익률이 약 8%에 달할 것으로...",
       "tickers": [
         "GS"
-      ]
+      ],
+      "summary": ">>변동성 장세의 ‘안전판’! Goldman Sachs, 중국 은행주 내년에도 시장 수익률 상회 전망…예상 총수익률 최대 8% •Goldman Sachs는 은행업종의 예상 총수익률이 약 8%에 달할 것으로..."
     },
     {
       "id": "bornlupin/21584",
