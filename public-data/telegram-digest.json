@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-16T12:22:12.436Z",
-  "attemptedAt": "2026-12-16T12:22:12.436Z",
-  "lastSuccessfulAt": "2026-12-16T12:22:12.436Z",
-  "collectionStatus": "partial",
-  "successfulChannelCount": 2,
+  "generatedAt": "2026-12-16T12:52:25.326Z",
+  "attemptedAt": "2026-12-16T12:52:25.326Z",
+  "lastSuccessfulAt": "2026-12-16T12:52:25.326Z",
+  "collectionStatus": "ok",
+  "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-02T12:22:04.427Z",
-  "until": "2026-12-16T12:22:04.427Z",
+  "since": "2026-12-02T12:52:18.403Z",
+  "until": "2026-12-16T12:52:18.403Z",
   "current24hWindow": {
     "start": "2026-12-14T23:00:00.000Z",
     "end": "2026-12-15T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1021,
+      "count": 1025,
       "freshCount": 39,
-      "eligibleTextCount": 999,
+      "eligibleTextCount": 1003,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71850
+      "lastPostId": 71854
     },
     {
       "channel": "bornlupin",
@@ -104,19 +104,19 @@
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21630
+      "lastPostId": 21631
     },
     {
       "channel": "HANAchina",
-      "pages": 0,
+      "pages": 1,
       "reachedOlder": false,
-      "reachedKnown": false,
-      "count": 802,
-      "freshCount": 0,
-      "eligibleTextCount": 802,
+      "reachedKnown": true,
+      "count": 798,
+      "freshCount": 19,
+      "eligibleTextCount": 798,
       "selectedCount": 127,
-      "error": "fetch failed",
-      "failingSince": "2026-12-16T12:22:12.436Z",
+      "error": null,
+      "failingSince": null,
       "lastPostId": 74125
     },
     {
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2055,
-  "retainedItemCount": 404,
+  "retainedItemCount": 414,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -147,12 +147,12 @@
     "observedCount": 2055,
     "eligibleTextCount": 2032,
     "mediaOnlyCount": 23,
-    "mediaAttachedCount": 775,
-    "photoPostCount": 691,
+    "mediaAttachedCount": 776,
+    "photoPostCount": 692,
     "documentPostCount": 0,
     "imageOnlyCount": 5,
-    "highSignalCount": 498,
-    "broadSignalCount": 989,
+    "highSignalCount": 497,
+    "broadSignalCount": 987,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
     "selectedRawCoveragePct": 18.1,
@@ -160,42 +160,42 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 735,
+    "semi": 614,
+    "kr-market": 94,
+    "flows": 55,
     "power": 247,
-    "market-note": 734,
-    "ai-policy": 198,
+    "crypto": 4,
+    "earnings": 248,
+    "ai-policy": 197,
     "equity": 116,
-    "semi": 612,
     "media-only": 23,
-    "macro": 369,
-    "kr-market": 93,
-    "healthcare": 94,
+    "macro": 368,
+    "healthcare": 93,
     "credit": 84,
     "geo": 215,
-    "earnings": 247,
     "japan": 60,
     "optical": 16,
-    "flows": 54,
-    "insider": 4,
-    "crypto": 3
+    "insider": 4
   },
   "tickerCounts": {
+    "NVDA": 281,
     "GOOG": 72,
     "MSFT": 70,
     "MU": 39,
     "005930.KS": 36,
     "000660.KS": 33,
-    "NVDA": 280,
     "AVGO": 37,
-    "AMZN": 74,
+    "AMZN": 73,
     "TSLA": 48,
     "TSM": 60,
     "IT": 1,
     "EQIX": 1,
     "COHR": 5,
     "PLTR": 8,
-    "GS": 5,
+    "GS": 4,
     "BCS": 2,
-    "AAPL": 17,
+    "AAPL": 16,
     "DIS": 1,
     "AMC": 2,
     "WELL": 1,
@@ -280,30 +280,27 @@
     "VZ": 1,
     "ULTA": 1,
     "STX": 1,
-    "SNOW": 1,
-    "KO": 1,
-    "BAC": 1,
-    "AXP": 1
+    "SNOW": 1
   },
   "themes": [
-    "Market Notes (734 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업...",
-    "Semiconductors/Memory (612 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
-    "Macro/Rates (369 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 선물 현황 다우: 47,835.0 (+0.25%) S&P500: 6,941.3 (+0.69%) 나스닥100: 26,042.8 (+1.22%) 러셀2000: 2,596.0 (+0.40%) VIX: 23.63 (-1.25%)...",
+    "Market Notes (735 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업...",
+    "Semiconductors/Memory (614 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
+    "Macro/Rates (368 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 선물 현황 다우: 47,835.0 (+0.25%) S&P500: 6,941.3 (+0.69%) 나스닥100: 26,042.8 (+1.22%) 러셀2000: 2,596.0 (+0.40%) VIX: 23.63 (-1.25%)...",
+    "Earnings/Corporate (248 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를...",
     "AI Power/Grid (247 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-    "Earnings/Corporate (247 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를...",
     "Geopolitics (215 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (198 posts in 14-day research window): 블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은 그다음을 이을 기업용 킬러 애플리케이션을 찾는 데 어려움을 겪어왔다. 해커들이 그 해답을 제시했을지도...",
+    "AI Policy/Export Controls (197 posts in 14-day research window): 블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은 그다음을 이을 기업용 킬러 애플리케이션을 찾는 데 어려움을 겪어왔다. 해커들이 그 해답을 제시했을지도...",
     "Equity/Analyst (116 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 280,
+      "count": 281,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 선물 현황 다우: 47,835.0 (+0.25%) S&P500: 6,941.3 (+0.69%) 나스닥100: 26,042.8 (+1.22%) 러셀2000: 2,596.0 (+0.40%) VIX: 23.63 (-1.25%)..."
     },
     {
       "key": "AMZN",
-      "count": 74,
+      "count": 73,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 16일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 시진핑 중국 국가주석과의 회담에서 AI 안전장치 마련이 가장 중요한 의제가 될 수 있으며, 미국과 중국이 공동으로 AI 안전 규제를 마련할 가능성이 있다고 밝혀. • 트럼프 대통령은 시진핑 주석과..."
     },
     {
@@ -353,7 +350,7 @@
     },
     {
       "key": "AAPL",
-      "count": 17,
+      "count": 16,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •..."
     }
   ],
@@ -364,7 +361,7 @@
       "topics": [
         "macro"
       ],
-      "count": 369,
+      "count": 368,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 선물 현황 다우: 47,835.0 (+0.25%) S&P500: 6,941.3 (+0.69%) 나스닥100: 26,042.8 (+1.22%) 러셀2000: 2,596.0 (+0.40%) VIX: 23.63 (-1.25%)..."
     },
     {
@@ -391,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 612,
+      "count": 614,
       "focus": "엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회..."
     },
     {
@@ -418,7 +415,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 198,
+      "count": 197,
       "focus": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은 그다음을 이을 기업용 킬러 애플리케이션을 찾는 데 어려움을 겪어왔다. 해커들이 그 해답을 제시했을지도..."
     },
     {
@@ -427,7 +424,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 93,
+      "count": 94,
       "focus": "코스피 야간선물"
     },
     {
@@ -445,8 +442,8 @@
       "topics": [
         "crypto"
       ],
-      "count": 3,
-      "focus": "No retained full-text sample; 3 observed posts in the 14-day research window."
+      "count": 4,
+      "focus": "No retained full-text sample; 4 observed posts in the 14-day research window."
     },
     {
       "id": "earnings",
@@ -454,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 247,
+      "count": 248,
       "focus": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를..."
     },
     {
@@ -463,7 +460,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 94,
+      "count": 93,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Braveheart Bio · Lycia Therapeutics · Oruka Therapeutics · Rhythm Pharmaceuticals ·..."
     },
     {
@@ -481,7 +478,7 @@
       "topics": [
         "flows"
       ],
-      "count": 54,
+      "count": 55,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/11 (12월 누적) 1위: NVIDIA CORP (25.02%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -499,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 734,
+      "count": 735,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업..."
     }
   ],
@@ -1744,6 +1741,42 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/71852",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71852",
+      "datetime": "2026-12-16T12:33:56.000Z",
+      "localDateKst": "2026-12-16",
+      "tags": [
+        "semi",
+        "kr-market",
+        "flows"
+      ],
+      "score": 84,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "의회 조사 확대 속 젠슨 황 퇴임 확률 55% 기록 NYT에 따르면, 엔비디아 CEO 젠슨 황이 기밀 의회 청문회에서 외국인과의 추가적인 관계를 공개한 것으로 알려짐. 젠슨 황의 엔비디아 CEO 사임..."
+    },
+    {
+      "id": "bornlupin/21631",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21631",
+      "datetime": "2026-12-16T12:24:24.000Z",
+      "localDateKst": "2026-12-16",
+      "tags": [
+        "power",
+        "semi",
+        "crypto",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum..."
+    },
+    {
       "id": "insidertracking/71849",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71849",
@@ -1784,17 +1817,18 @@
       "datetime": "2026-12-16T11:31:29.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
+      "lead": 1,
       "score": 92,
       "hasText": true,
-      "summary": ">>SK하이닉스와 삼성전자, 차세대 메모리 기술 공개 •최근 열린 2026년 IEEE 국제전자소자회의(IEDM)에서 삼성전자와 SK하이닉스가 차세대 DRAM 기술 방안을 각각 공개함. 삼성전자는 이미 제작한...",
-      "lead": 1,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": ">>SK하이닉스와 삼성전자, 차세대 메모리 기술 공개 •최근 열린 2026년 IEEE 국제전자소자회의(IEDM)에서 삼성전자와 SK하이닉스가 차세대 DRAM 기술 방안을 각각 공개함. 삼성전자는 이미 제작한..."
     },
     {
       "id": "insidertracking/71839",
@@ -1854,9 +1888,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "•중국증시 미중회담 반응 밋밋 •로봇•태양광 강세, 반도체 보합 •11월 경제지표 발표 이후 소비주, 장기금리 동반 하락세 유지 •배당 컨셉 강세 유지, 연말 장세 차분",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": "•중국증시 미중회담 반응 밋밋 •로봇•태양광 강세, 반도체 보합 •11월 경제지표 발표 이후 소비주, 장기금리 동반 하락세 유지 •배당 컨셉 강세 유지, 연말 장세 차분"
     },
     {
       "id": "HANAchina/74122",
@@ -1869,8 +1902,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "**왕이도 참석했다는데.. AI 스타일 유지 **극한직업 중국 특파원 ••••••••••••••••••••••••••••••••• >>미중, 관세·희토류 등 무역 문제 휴전 연장 합의 여부에 중국 외교부...",
-      "tickers": []
+      "tickers": [],
+      "summary": "**왕이도 참석했다는데.. AI 스타일 유지 **극한직업 중국 특파원 ••••••••••••••••••••••••••••••••• >>미중, 관세·희토류 등 무역 문제 휴전 연장 합의 여부에 중국 외교부..."
     },
     {
       "id": "HANAchina/74121",
@@ -1883,8 +1916,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "**10년전에는 높은 포지션에서 초미의 관심사, 현재는 무관심(노포지션)이 맞는 해석 ~다만 중국 경기침체를 고른 응답자는 2%로, 6개 선택지 가운데 최하위",
-      "tickers": []
+      "tickers": [],
+      "summary": "**10년전에는 높은 포지션에서 초미의 관심사, 현재는 무관심(노포지션)이 맞는 해석 ~다만 중국 경기침체를 고른 응답자는 2%로, 6개 선택지 가운데 최하위"
     },
     {
       "id": "HANAchina/74119",
@@ -1893,8 +1926,11 @@
       "datetime": "2026-12-16T07:05:53.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro"
+        "macro",
+        "credit",
+        "geo"
       ],
+      "lead": 1,
       "score": 74,
       "hasText": true,
       "media": {
@@ -1903,9 +1939,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>경기침체 신호 재현 - 미국 국채 수익률곡선 역전, 시장은 우려해야 할까? •미국 국채 수익률곡선이 다시 역전에 근접하면서 시장의 경기침체 경계감이 급격히 높아지고 있음. 그러나 Deutsche Bank의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>경기침체 신호 재현 - 미국 국채 수익률곡선 역전, 시장은 우려해야 할까? •미국 국채 수익률곡선이 다시 역전에 근접하면서 시장의 경기침체 경계감이 급격히 높아지고 있음. 그러나 Deutsche Bank의..."
     },
     {
       "id": "HANAchina/74117",
@@ -1917,6 +1952,7 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 85,
       "hasText": true,
       "media": {
@@ -1925,12 +1961,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>OpenAI 자체 개발 칩의 에너지 효율, NVIDIA의 17배… GPT가 스스로 반도체를 설계하기 시작 •SemiAnalysis에 따르면, OpenAI의 첫 자체 개발 추론 칩인 Jalapeño는...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO"
-      ]
+      ],
+      "summary": ">>OpenAI 자체 개발 칩의 에너지 효율, NVIDIA의 17배… GPT가 스스로 반도체를 설계하기 시작 •SemiAnalysis에 따르면, OpenAI의 첫 자체 개발 추론 칩인 Jalapeño는..."
     },
     {
       "id": "insidertracking/71827",
@@ -2080,13 +2115,14 @@
       "datetime": "2026-12-16T04:18:08.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi"
+        "semi",
+        "japan"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "**예상대로 중국측 내용에는 새로운 합의사항은 없고, 트럼프 반도체 추가 수출 의향 발언, 대만•한반도 이슈 논의가 주목할 포인트 . 잔여 기간 허리펑 등 실무진과 미국측 실무진 미팅 여부 주목...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "**예상대로 중국측 내용에는 새로운 합의사항은 없고, 트럼프 반도체 추가 수출 의향 발언, 대만•한반도 이슈 논의가 주목할 포인트 . 잔여 기간 허리펑 등 실무진과 미국측 실무진 미팅 여부 주목..."
     },
     {
       "id": "HANAchina/74110",
@@ -2097,13 +2133,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "•미국 뉴욕주 검찰총장이 젠슨 황의 혼외정사 등 사건과 관련해 NVIDIA에 대한 조사에 착수 (WSJ)",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "•미국 뉴욕주 검찰총장이 젠슨 황의 혼외정사 등 사건과 관련해 NVIDIA에 대한 조사에 착수 (WSJ)"
     },
     {
       "id": "HANAchina/74109",
@@ -2114,11 +2150,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "•골드만삭스는 기존의 2027년 3월 금리 인상 전망을 수정해, 현재는 2027년 1월 연준이 기준금리를 25bp 인상할 것으로 예상",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "•골드만삭스는 기존의 2027년 3월 금리 인상 전망을 수정해, 현재는 2027년 1월 연준이 기준금리를 25bp 인상할 것으로 예상"
     },
     {
       "id": "HANAchina/74106",
@@ -2127,12 +2163,13 @@
       "datetime": "2026-12-16T04:01:13.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "market-note"
+        "semi",
+        "healthcare"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외..."
     },
     {
       "id": "HANAchina/74105",
@@ -2312,10 +2349,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 오버나잇"
+      ]
     },
     {
       "id": "HANAchina/74091",
@@ -2357,8 +2394,7 @@
       "localDateKst": "2026-12-16",
       "tags": [
         "semi",
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 55,
       "hasText": true,
@@ -2368,8 +2404,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 현황 (09:45) 전기·전자 대형주 약세 전력기기·전기장비 혼조 반도체 장비·소재 혼조 반도체 전반 약세 이차전지 하락 우세 자동차·부품 전반 약세 금융·지주사 약세 은행·금융지주 약세..."
+      "summary": "국장 히트맵 현황 (09:45) 전기·전자 대형주 약세 전력기기·전기장비 혼조 반도체 장비·소재 혼조 반도체 전반 약세 이차전지 하락 우세 자동차·부품 전반 약세 금융·지주사 약세 은행·금융지주 약세...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74089",
@@ -4517,13 +4553,12 @@
       "datetime": "2026-12-14T12:17:45.000Z",
       "localDateKst": "2026-12-14",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "모건스탠리, 앤트로픽( $ANT ) 커버리지 개시 , 비중확대(Overweight), 목표주가 175달러 1. 압도적인 컴퓨팅 인프라 확보가 핵심 경쟁력 스케일링 법칙(Scaling Laws)이 유효한 한,..."
+      "summary": "모건스탠리, 앤트로픽( $ANT ) 커버리지 개시 , 비중확대(Overweight), 목표주가 175달러 1. 압도적인 컴퓨팅 인프라 확보가 핵심 경쟁력 스케일링 법칙(Scaling Laws)이 유효한 한,...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71695",
@@ -7197,20 +7232,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/71505",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71505",
-      "datetime": "2026-12-11T10:42:19.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 77,
-      "hasText": true,
-      "summary": "오픈AI, 전문가도 수주 걸리는 분자 구조...수 시간 만에 분석 -. GPT-6.2 아스트라’, 전문 SW 없이 자체 분석 수행…신약 개발 연구 가속 기대 -. Ligo bioscience와 공동 개발한...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21552",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21552",
@@ -8297,20 +8318,6 @@
       "tickers": [
         "META"
       ]
-    },
-    {
-      "id": "bornlupin/21469",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21469",
-      "datetime": "2026-12-07T05:40:51.000Z",
-      "localDateKst": "2026-12-07",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 70,
-      "hasText": true,
-      "summary": "앤트로픽 CEO 다리오 아모데이 앤트로픽이 지지하는 5가지 AI 규제 방안 AI 모델에 대한 내부 위험 평가 의무적인 안전성 테스트 및 감사 직원 수준의 접근 권한을 가진 상주 평가자 배치 재귀적 자기...",
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -11552,7 +11559,8 @@
       "posts": [
         "insidertracking/71808",
         "HANAchina/74089",
-        "HANAchina/74093"
+        "HANAchina/74093",
+        "insidertracking/71852"
       ]
     },
     {
@@ -11695,7 +11703,10 @@
       "unconfirmed": false,
       "date": "2026-12-16",
       "at": "2026-12-16T11:31:29.000Z",
-      "post": "HANAchina/74125"
+      "post": "HANAchina/74125",
+      "posts": [
+        "HANAchina/74125"
+      ]
     },
     {
       "kind": "event",
@@ -11708,7 +11719,10 @@
       "unconfirmed": false,
       "date": "2026-12-16",
       "at": "2026-12-16T11:31:29.000Z",
-      "post": "HANAchina/74125"
+      "post": "HANAchina/74125",
+      "posts": [
+        "HANAchina/74125"
+      ]
     },
     {
       "kind": "event",
@@ -11721,7 +11735,10 @@
       "unconfirmed": false,
       "date": "2026-12-16",
       "at": "2026-12-16T12:18:03.000Z",
-      "post": "insidertracking/71849"
+      "post": "insidertracking/71849",
+      "posts": [
+        "insidertracking/71849"
+      ]
     },
     {
       "kind": "event",
@@ -11735,7 +11752,10 @@
       "unconfirmed": false,
       "date": "2026-12-16",
       "at": "2026-12-16T12:07:06.000Z",
-      "post": "bornlupin/21630"
+      "post": "bornlupin/21630",
+      "posts": [
+        "bornlupin/21630"
+      ]
     },
     {
       "kind": "event",
