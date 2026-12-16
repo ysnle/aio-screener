@@ -388,6 +388,8 @@ const calendars = await import('./lib/official-calendars.mjs');
   const eps = (surprisePct, label = '희석 EPS') => ({ metric: 'eps_diluted', label, value: `$${(1 + surprisePct / 100).toFixed(2)}`, estimate: { value: 1, surprisePct, basis: 'provider-consensus-reference' } });
   const brief = (surprisePct, close) => ({ kind: 'earnings', figures: [eps(280, '연간 희석 EPS'), eps(surprisePct)], reaction: { firstPct: close } });
   const briefs = [...Array.from({ length: 10 }, (_, i) => brief(5, i < 6 ? -2 : 1)), ...Array.from({ length: 4 }, () => brief(-5, -3))];
+  const flat = beatButFell(Array.from({ length: 8 }, () => brief(5, 0)));
+  check('Flat closes are neither gains nor losses after a beat', flat?.rose === 0 && flat.fell === 0 && flat.beats === 8);
   const beats = beatButFell(briefs);
   check('v59.70 호재 무반응: 10 beats, 6 fell, beside all reports', beats?.beats === 10 && beats.fell === 6 && beats.share === 60 && beats.reports === 14 && beats.allFell === 10, JSON.stringify(beats));
   const nine = beatButFell(briefs.filter((_, index) => index !== 9));

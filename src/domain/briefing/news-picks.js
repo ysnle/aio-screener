@@ -272,6 +272,7 @@ export function reportAboutMove(report, { session, market = 'US', change = null 
   const span = sessionNewsWindow(session, market);
   const ms = Date.parse(report?.at || '');
   if (!span || !Number.isFinite(ms) || ms <= span.start || ms > span.end) return null;
+  if (headlineEventKind(report) === 'opinion') return null;
   const text = `${report.title || ''} ${report.titleKo || ''}`;
   const up = UP_WORDS.test(text); const down = DOWN_WORDS.test(text);
   if (up === down) return null;

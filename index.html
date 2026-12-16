@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v61.11 — 올인원 투자 터미널</title>
+  <title>AIO Screener v61.12 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -58,6 +58,8 @@
   --color-border-muted: var(--gold-6);
   --color-accent: var(--gold-12);               /* ink accent: no brand hue */
   --color-accent-muted: var(--gold-a2);
+  --color-route: color-mix(in srgb, var(--green-12) 52%, var(--blue-12));
+  --color-route-muted: color-mix(in srgb, var(--color-route) 10%, transparent);
   --ink-rgb: 59,53,43;                          /* ink as r,g,b — rgba(var(--ink-rgb),a) follows the theme */
   /* Status: text role on page and card surfaces (AA), pale fill for chips and banners, strong fill for bars. Light text is a
      quarter of step 12 over step 11 so it clears 4.5:1 on step-3 chips (v59.70 screen review #25); dark keeps step 11. */
@@ -1958,6 +1960,7 @@ body.dark-theme {
   --ink-rgb: 232,226,217;
   --color-text-success: var(--green-11); --color-text-warning: var(--amber-11); --color-text-error: var(--red-11);
   --color-data-up: var(--red-11); --color-data-down: var(--blue-11);
+  --color-route: color-mix(in srgb, var(--green-11) 50%, var(--blue-11));
 }
 body.dark-theme canvas { filter:none; }
 /* .content/.sidebar/.topbar은 var(--color-background-body)/var(--color-background-surface) 참조라 위 토큰 재선언만으로 자동 전환됨.
@@ -4608,12 +4611,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=61.11" defer></script>
-  <script src="./js/aio-kr-data.js?v=61.11" defer></script>
-  <script src="./js/aio-pages.js?v=61.11" defer></script>
-  <script src="./js/aio-core.js?v=61.11" defer></script>
-  <script src="./js/aio-data.js?v=61.11" defer></script>
-  <script src="./js/aio-ui.js?v=61.11" defer></script>
+  <script src="./js/aio-workspace.js?v=61.12" defer></script>
+  <script src="./js/aio-kr-data.js?v=61.12" defer></script>
+  <script src="./js/aio-pages.js?v=61.12" defer></script>
+  <script src="./js/aio-core.js?v=61.12" defer></script>
+  <script src="./js/aio-data.js?v=61.12" defer></script>
+  <script src="./js/aio-ui.js?v=61.12" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4672,7 +4675,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.11</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.12</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

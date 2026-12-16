@@ -35,10 +35,12 @@ const JOB_ZONES = (inflationFirst, hiking = false) => [
     : { below: Infinity, tone: 'good', label: '강함', read: '물가가 목표 부근이라 강한 고용은 성장으로 읽힙니다' }
 ];
 
+const RETAIL_HOT = 0.5;
 const RETAIL_ZONES = (_inflationFirst, hiking = false) => [
-  { below: -0.5, tone: 'bad', label: '소비 위축', read: '기업 매출 전망이 내려갑니다' },
-  { below: 0, tone: 'neutral', label: '둔화', read: '한 달이면 잡음, 두 달 이어지면 둔화입니다' },
-  { below: 0.5, tone: 'good', label: '견조', read: '소비가 이익을 받칩니다' },
+  { below: -0.5, tone: 'bad', label: '소비 위축', read: '소비 관련 기업의 매출에 부담이 될 수 있습니다' },
+  { below: -0.05, tone: 'neutral', label: '감소', read: '한 달 감소만으로 소비 위축이 이어진다고 보기는 어렵습니다' },
+  { below: 0.05, tone: 'neutral', label: '보합', read: '판매액은 전월과 비슷합니다. 물가 변화가 포함돼 실제 구매량이 같았다는 뜻은 아닙니다' },
+  { below: RETAIL_HOT, tone: 'good', label: '증가', read: '판매액이 늘었습니다. 가격 상승과 판매량 증가를 구분해야 합니다' },
   { below: Infinity, tone: 'burden', label: '과열', read: hiking ? '수요 물가로 번지면 높은 금리가 더 오래 갑니다' : '수요 물가로 번지면 인하가 늦어집니다' }
 ];
 
@@ -80,7 +82,7 @@ export function releaseZones(id, macroHistory, { actuals = null, regime = undefi
     return band;
   }).filter((band) => band.to > band.from);
   const actual = (actuals || releaseActuals(macroHistory))[id] || null;
-  const raw = actual ? Number(spec.value(actual)) : NaN;
+  const raw = actual && spec.value(actual) != null ? Number(spec.value(actual)) : NaN;
   const value = Number.isFinite(raw) ? raw : null;
   let now = value == null ? null : zoneOf(zones, value);
   // The slowdown trigger needs both halves (macro-crossroads: payrolls under the cold line and unemployment +0.2%p);
@@ -93,7 +95,7 @@ export function releaseZones(id, macroHistory, { actuals = null, regime = undefi
   if (id === 'us-retail' && now?.label === '과열' && actual?.period) {
     // The previous calendar month only: with a month missing the change would span two months.
     const cpiMoM = monthChangeAt(seriesOf(macroHistory, 'cpiIndex'), actual.period);
-    if (cpiMoM != null && value - cpiMoM < spec.zones(inflationFirst, hiking)[2].below) now = { ...now, read: `명목으로는 과열 구간이지만 같은 달 소비자물가(+${cpiMoM.toFixed(2)}%)를 빼면 실질 약 ${value - cpiMoM >= 0 ? '+' : ''}${(value - cpiMoM).toFixed(1)}%라 수요 과열보다 가격 효과가 큽니다` };
+    if (cpiMoM != null && value - cpiMoM < RETAIL_HOT) now = { ...now, read: `명목으로는 과열 구간이지만 같은 달 소비자물가(+${cpiMoM.toFixed(2)}%)를 빼면 실질 약 ${value - cpiMoM >= 0 ? '+' : ''}${(value - cpiMoM).toFixed(1)}%라 수요 과열보다 가격 효과가 큽니다` };
   }
   return {
     id, name: spec.name, measure: spec.measure, unit: spec.unit, digits: spec.digits, range: spec.range, bands,

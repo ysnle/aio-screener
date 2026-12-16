@@ -89,7 +89,13 @@ export function summaryRows(brief) {
   // A withheld table amount (brief-figures.js) is not a face row; the brief's own block says it once beside the filing.
   const revenue = figures.find((figure) => figure?.metric === 'revenue' && !figure.withheld);
   if (revenue) out.push(row(revenue, '매출'));
-  for (const detail of Array.isArray(brief?.details) ? brief.details : []) if (detail?.label && detail.value) out.push(row(detail, String(detail.label).replace(/\s*\([^)]*\)/g, '').trim()));
+  for (const detail of Array.isArray(brief?.details) ? brief.details : []) {
+    if (!detail?.label || !detail.value) continue;
+    // A segment outlook in the call belongs in the detailed commentary, not alongside actual quarter revenue.
+    if (/\b(?:we (?:now )?(?:expect|forecast|anticipate|project)|is expected to|guidance for)\b/i.test(detail.quote || '') ||
+        /(?:전망|예상|계획)(?:했|합|하고|하였|입니다)/.test(detail.text || '')) continue;
+    out.push(row(detail, String(detail.label).replace(/\s*\([^)]*\)/g, '').trim()));
+  }
   for (const margin of figures.filter((figure) => figure?.metric === 'margin')) out.push({ label: String(margin.label || '이익률').replace(/^\d분기\s*/, ''), value: koreanReleaseText(margin.value), yoy: null, qoq: null });
   // A release with no segment rows (CRM 12/2) fills the table to four from its other core figures: a second revenue line,
   // EPS (the compared one first), then operating and free cash flow — one row per metric.

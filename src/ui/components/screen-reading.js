@@ -45,7 +45,15 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   }
   // The model's text is a face: its spreads and rate changes print in %p (ai-reading-text.js, one painter for AI blocks).
   const blocks = (reading.blocks || [reading.text]).map((text) => aiReadingParagraph(doc, text));
-  host.replaceChildren(head, ...blocks);
+  const more = doc.createElement('details');
+  more.className = 'screen-reading__more';
+  more.open = host.querySelector?.('.screen-reading__more')?.open === true;
+  if (blocks.length > 1) {
+    const summary = doc.createElement('summary');
+    summary.textContent = 'AI 해석의 근거와 추가 설명';
+    more.append(summary, ...blocks.slice(1));
+  }
+  host.replaceChildren(head, ...blocks.slice(0, 1), ...(blocks.length > 1 ? [more] : []));
   host.hidden = false;
   return true;
 }

@@ -181,6 +181,7 @@ check('v60.51 the 종목 header shows a report only when it is about the move, a
   // never on the face.
   // v60.86: the head is a sentence (stock-read-lead.js stockHead); with nothing else known it states the move alone.
   assert.equal(header('MU', 'Micron Technology', 19.04), '11/23 +19.0% 올랐습니다.', 'v60.51 MU: the move prints, no report line');
+  assert.equal(reportAboutMove({ title: "Shares fall. Here's one way to play it", at: '2026-11-23T18:00:00Z' }, { session: D, change: -2 }), null, 'A trading idea does not explain the fall');
   assert.equal(reportAboutMove({ title: 'Nvidia shares fall', at: '2026-11-23T18:00:00Z' }, { session: D, change: null })?.recap, false, 'v60.51 unknown move, before the close');
   assert.equal(reportAboutMove({ title: 'Nvidia shares fall', at: '2026-11-23T22:00:00Z' }, { session: D, change: null }), null, 'v60.51 unknown move, after the close');
 });
@@ -520,6 +521,10 @@ check('v60.86 day narrative of the 12/3 night: kinds line, next fork after the h
   assert.match(narrativeFor('home-ahead', narrative).join(' '), /^12\/4\(금\) 22:30 KST 고용보고서는 /, 'v60.86 the schedule block opens on the jobs fork');
   assert.ok(!narrativeFor('home-ahead', narrative).join(' ').includes('청문회'), 'v60.86 the schedule block does not repeat the head\'s next item');
   const crm = afterCloseReports(fixture('event-briefs.json'), '2026-12-02', { calendar: fixture('earnings-calendar.json'), day }).find((row) => row.sym === 'CRM');
+  const beforeOpen = { ...fixture('event-briefs.json').briefs.find((b) => b.symbol === 'CRM' && b.eventDate === '2026-12-02'), publishedAt: '2026-12-02T13:00:00Z', reaction: null };
+  const reportsAt = (hour) => afterCloseReports({ briefs: [beforeOpen] }, '2026-12-01', { calendar: fixture('earnings-calendar.json'), nowMs: Date.parse('2026-12-02T' + hour + ':00:00Z') });
+  assert.equal(reportsAt(12).length, 0);
+  assert.match(reportsAt(14)[0]?.when || '', /장 시작 전/);
   assert.ok(crm, 'v60.86 the Salesforce after-close row');
   assert.ok(crm.result.claims.flatMap((one) => one.figures).length <= 3, `v60.86 the report line keeps three figures at most: ${crm.result.text}`);
   assert.match(crm.result.text, /다음 분기 전망 부진/, 'v60.86 the reported reason stands for the guidance figure');

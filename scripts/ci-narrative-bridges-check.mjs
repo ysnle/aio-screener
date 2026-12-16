@@ -111,8 +111,9 @@ await checkAsync('v60.86 market faces: heads in %p, readings on the bare blocks,
   assert.equal(faceUnits('10년 금리는 20거래일 +13bp로'), '10년 금리는 20거래일 +0.13%p로', 'v60.86 a head reads a rate move in %p');
   assert.equal(faceUnits('-3bp, 1,250bp'), '-0.03%p, 12.50%p', 'v60.86 faceUnits keeps the sign and reads thousands');
   const { beatButFellSaid } = await import('../src/domain/briefing/event-aftermath.js');
+  assert.match(beatButFellSaid({ beats: 8, fell: 0, rose: 0 }), /절반 이하/);
   const said = beatButFellSaid({ beats: 13, fell: 12 });
-  assert.ok(figures(said).length <= 2 && /받쳐지지 않는/.test(said), `v60.86 the 발표 head is two figures and what they mean: ${said}`);
+  assert.ok(figures(said).length <= 2 && /주당순이익.*주가가 내린/.test(said), `v60.86 the 발표 head is two figures and what they mean: ${said}`);
   const { slotSummaryText } = await import('../src/ui/components/market-timeline.js');
   assert.equal(slotSummaryText({ summary: 'VIX -6.97%, WTI -0.89%로 움직였고, 이 시간대 주요 헤드라인 6건이 수집됐습니다.', moves: [{}] }), '', 'v60.86 a rule summary that only restates the chips is not drawn');
   assert.equal(slotSummaryText({ summary: '주요 지표는 직전 회차와 같은 값이었고, 이 시간대 주요 헤드라인 6건이 수집됐습니다.', moves: [] }), '', 'v60.86 a rule summary that says nothing moved is not drawn');

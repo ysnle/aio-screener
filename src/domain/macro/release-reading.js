@@ -69,6 +69,7 @@ const COMPONENT_MATCH = Object.freeze({
 function ledgerRelease(day, date, component) {
   const re = COMPONENT_MATCH[component];
   return (Array.isArray(day?.facts) ? day.facts : []).find((fact) => fact?.kind === 'release' && fact.date === date && re.test(String(fact.label || fact.id || ''))
+    && !(component === 'retail' && /근원|자동차 제외|\bcore\b|ex[- ]?autos?/i.test(fact.label || fact.id || ''))
     && !(component === 'cpi' && COMPONENT_MATCH.coreCpi.test(String(fact.label || fact.id || '')))) || null;
 }
 const num = readNumber;

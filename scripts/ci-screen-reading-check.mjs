@@ -374,7 +374,10 @@ await section('lane A: the other screens', async () => {
   const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const host = node('section');
   renderScreenReading({ documentRef: { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node }, root: { _aioScreenReadings: twoBlock }, screen: 'signal', shownBasis: '2026-11-18' });
-  check('v60.54 the painter draws the two blocks as two paragraphs under one tag', host.children.filter((child) => child.className === 'screen-reading__text').length === 2);
+  const [head, lead, more] = host.children;
+  check('Reading keeps the lead visible and the second paragraph accessible under its summary', head.tag === 'h3' && lead.className === 'screen-reading__text'
+    && more?.tag === 'details' && !more.open && more.children[0].tag === 'summary' && more.children[1].className === 'screen-reading__text'
+    && host.children.length === 3 && more.children.length === 2);
 });
 
 // Three kinds of 종목 (a profitable megacap, a loss-making small cap, a Korean listing with thin data), one chart and one portfolio.

@@ -183,7 +183,7 @@ export function renderBriefingDay({ documentRef: doc, root }) {
   // large moves no report or price explains, told as moves. The ledger's bookkeeping ("이유가
   // 확인되지 않은 큰 움직임 N건", how many facts it read) is not drawn.
   // The leaders' own events (company-events.js), grouped by theme, on the face.
-  const leaders = leaderEventsNode(doc, sessionDay || day, { grouped: true, limit: 12, className: 'br-day__leaders' });
+  const leaders = leaderEventsNode(doc, sessionDay || day, { grouped: true, limit: 12, perCompany: true, className: 'br-day__leaders', title: '기업별 주요 소식과 종가 등락' });
   if (leaders) folds.push(leaders);
   // The stories the five rows left out lead the raw table.
   const others = [...account.stories.filter((story) => !shown.has(story.id)).map((story) => `${story.title}: ${[story.line, ...story.why].filter(Boolean).join(' ')}`),

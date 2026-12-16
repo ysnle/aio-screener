@@ -21,6 +21,10 @@ import { buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { quoteStripBasis } from '../../domain/market/session/quote-strip-basis.js';
 import { quoteIsNow } from '../../domain/market/session/quote-now.js';
 import { shortDate } from '../../domain/content/date-labels.js';
+import { releaseWhen } from '../../domain/macro/release-reading.js';
+import { macroReleasesFor } from '../../domain/briefing/macro-releases.js';
+import { releaseEventReading } from '../../domain/briefing/session-events.js';
+import { MOVER_BY_SYMBOL } from '../../domain/briefing/market-movers.js';
 import { aheadTitle, factWhen } from '../../domain/briefing/schedule.js';
 import { withTopicParticle } from '../../domain/content/korean-particle.js';
 import { oneSessionDay } from '../../domain/market/day/one-session.js';
@@ -432,13 +436,44 @@ function aheadRow(doc, item, labels) {
       heading.append(button);
     });
   } else heading.textContent = item.title;
-  const phase = item.phase === 'reported' ? '발표' : item.phase ? '' : '예정';
+  const phase = item.phase === 'reported' ? '발표 완료' : item.phase ? '' : '예정';
   li.append(el(doc, 'span', [phase, item.when].filter(Boolean).join(' · '), 'home-ahead__when'), heading);
   if (item.detail) li.append(el(doc, 'b', item.detail, 'home-ahead__detail'));
   if (!item.phase && item.why && (item.kind === 'macro' || item.symbols?.length)) li.append(el(doc, 'span', item.why, 'home-ahead__result'));
+  const focus = !item.phase && item.symbols?.map((sym) => MOVER_BY_SYMBOL[sym]).find((mover) => mover?.aheadScenarios);
+  if (focus) {
+    li.classList.add('is-focus');
+    heading.prepend(el(doc, 'strong', '주목', 'home-ahead__focus'));
+    const scenarios = el(doc, 'details', null, 'home-ahead__cases');
+    scenarios.append(el(doc, 'summary', '실적에 따른 두 가지 시나리오'));
+    for (const text of focus.aheadScenarios) scenarios.append(el(doc, 'p', text));
+    li.append(scenarios);
+  }
   // A passed item's result in its first two clauses (watched-outcome.js outcomeLine); 브리핑's schedule prints it whole.
   if (item.result) { li.dataset.phase = item.phase; li.append(el(doc, 'span', item.whole ? item.result : item.result.split(', ').slice(0, 2).join(', '), 'home-ahead__result')); }
   return li;
+}
+
+// Only releases whose scheduled time has passed belong here. Keep a missing print distinct from a result.
+function recentPrints(doc, root, nowMs) {
+  const rows = macroReleasesFor(root, { nowMs }).slice(0, 3);
+  if (!rows.length) return null;
+  const list = el(doc, 'ul', null, 'home-ahead__list home-ahead__prints');
+  list.setAttribute('aria-label', '경제지표 발표 현황');
+  for (const row of rows) {
+    const li = el(doc, 'li', null, 'home-ahead__item');
+    const state = row.pending ? '공식 수치 대기' : row.missing ? '수치 미확인' : '발표 결과';
+    const month = row.period ? Number(row.period.slice(5, 7)) + '월 ' : '';
+    li.append(el(doc, 'span', (releaseWhen(row.id, row.date) || shortDate(row.date)) + ' · ' + state, 'home-ahead__when'),
+      el(doc, 'b', month + row.title, 'home-ahead__title'));
+    const figures = row.reading?.figures || row.items.slice(0, 2).map((x) => x.label + ' ' + x.valueText).join(' · ');
+    if (figures) li.append(el(doc, 'strong', figures, 'home-ahead__detail'));
+    const reaction = releaseEventReading(row.reading)?.text;
+    const reading = row.id === 'us-retail' && row.reading?.read ? row.reading.read : reaction || row.reading?.read || (row.id === 'us-retail' ? '소비가 약해지면 성장 둔화 우려가, 강하면 고금리가 이어질 부담이 커질 수 있습니다.' : '');
+    if (reading) li.append(el(doc, 'span', reading, 'home-ahead__result'));
+    list.append(li);
+  }
+  return list;
 }
 
 function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null) {
@@ -447,16 +482,21 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
   const calendar = root?.[EARNINGS_CALENDAR.key] || null;
   const story = build();
   const items = story.available ? homeAheadItems(story.week, HOME_AHEAD_LIMIT + 2, leaderAheadItems(calendar, { nowMs })) : [];
-  // The last session's after-close reports of S&P 500 members lead the results: their answer is the next session's (why-rows.js).
-  const reported = afterCloseReports(root?.[EVENT_BRIEFS.key] || null, root?.[MARKET_DAY.key]?.sessions?.us || null, { calendar, afterHours: root?._aioAfterHours || null, day: root?.[MARKET_DAY.key] || null })
+  // Before-open reports and the most recent close share the regular-session clock.
+  const reported = afterCloseReports(root?.[EVENT_BRIEFS.key] || null, root?.[MARKET_DAY.key]?.sessions?.us || null, { calendar, nowMs, afterHours: root?._aioAfterHours || null, day: root?.[MARKET_DAY.key] || null })
     .map((row) => ({ kind: 'earnings', when: '미국 ' + row.when, symbols: [row.sym], detail: row.detail, title: row.title, result: row.result.text, whole: true, phase: 'reported' }));
-  const passed = [...reported, ...items.filter((item) => item.phase && !reported.some((row) => row.title === item.title))];
+  // A passed macro print belongs to the release board above. Other events keep their own names and outcomes.
+  const passed = [...reported, ...items.filter((item) => item.kind === 'earnings' && item.phase &&
+    !reported.some((row) => row.title === item.title || (item.symbols?.length === 1 && row.symbols.includes(item.symbols[0]))))];
+  const events = items.filter((item) => item.kind === 'event' && item.phase);
   const next = items.filter((item) => !item.phase).slice(0, HOME_AHEAD_LIMIT);
   const names = universeNames(root || {});
   const tonight = tonightReports(calendar, { nowMs, names });
   // The title from the clock: '오늘 밤' only when a report or release is still ahead today in Korea (Saturday has none).
   const kstToday = new Date(nowMs + 9 * 3600000).toISOString().slice(0, 10);
-  const nodes = [title(doc, 'home-ahead-title', aheadTitle({ tonight: [tonight, ...next].some((item) => item && (item.day || item.date) === kstToday) }))];
+  const prints = recentPrints(doc, root, nowMs);
+  const nodes = [title(doc, 'home-ahead-title', prints || passed.length || events.length ? '주요 발표와 일정' : aheadTitle({ tonight: [tonight, ...next].some((item) => item && (item.day || item.date) === kstToday) }))];
+  if (prints) nodes.push(prints, link(doc, '지표 해석과 시장 반응 → 매크로', 'macro', 'releases'));
   // Tonight's one item as a sentence: the heaviest report of the next session or the first dated item, whichever is first;
   // the other one stays in the list.
   const first = tonightLead(tonight, next);
@@ -468,26 +508,32 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
   // "다음은" of its own — on 12/11 the head said 12/16 소매판매 while this line said 12/14 오라클 — and its first item stays
   // a list row unless it is the head's item.
   const headNamed = (item) => !!nextFact?.label && String(item?.title || '').includes(nextFact.label);
-  const said = first && !nextFact && !(fork && fork.includes(first.title)) ? first : null;
+  const said = first && first.kind !== 'earnings' && !nextFact && !(fork && fork.includes(first.title)) ? first : null;
   if (said) nodes.push(el(doc, 'p', `다음은 ${said.when} ${said.title}입니다.`, 'home-block__line home-ahead__tonight'));
-  const dropped = said || (first && headNamed(first) && !first.why ? first : null);
+  const dropped = said || (first && first.kind !== 'earnings' && headNamed(first) && !first.why ? first : null);
   if (fork) nodes.push(el(doc, 'p', fork, 'home-block__line home-ahead__next'));
-  if (passed.length) {
-    const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
-    done.setAttribute('aria-label', '지난 일정의 결과');
-    done.append(...passed.slice(0, 2).map((item) => aheadRow(doc, item)));
-    nodes.push(done);
-  }
   const rest = [...(tonight && tonight !== dropped && !next.some((item) => item.title === tonight.title || item.symbols?.includes(tonight.symbols[0])) ? [tonight] : []), ...next.filter((item) => item.title !== dropped?.title)]
     .sort((a, b) => String(a.day).localeCompare(b.day) || Number(/시각 미정/.test(a.when)) - Number(/시각 미정/.test(b.when)) || aheadKey(a).localeCompare(aheadKey(b)));
   if (rest.length) {
     const list = el(doc, 'ol', null, 'home-ahead__list');
     list.setAttribute('aria-label', '다음 일정');
     list.append(...rest.map((item) => aheadRow(doc, item, names)));
+    if (prints || passed.length) nodes.push(el(doc, 'h3', '다음 일정', 'home-ahead__section'));
     nodes.push(list);
   }
+  if (events.length) {
+    const past = el(doc, 'ol', null, 'home-ahead__list is-passed');
+    past.append(...events.map((item) => aheadRow(doc, item)));
+    nodes.push(el(doc, 'h3', '지난 행사', 'home-ahead__section'), past);
+  }
+  if (events.length || rest.length || fork || said) nodes.push(link(doc, '날짜별 전체 일정 → 브리핑', 'briefing'));
+  if (passed.length) {
+    const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
+    done.setAttribute('aria-label', '지난 일정의 결과');
+    done.append(...passed.slice(0, 2).map((item) => aheadRow(doc, item)));
+    nodes.push(el(doc, 'h3', '최근 실적 발표', 'home-ahead__section'), done, link(doc, '발표 수치와 주가 반응 → 뉴스', 'market-news', 'releases'));
+  }
   if (nodes.length === 1) { show(host, []); return next; }
-  nodes.push(link(doc, '날짜별 전체 일정 → 브리핑', 'briefing'));
   show(host, nodes);
   return next;
 }

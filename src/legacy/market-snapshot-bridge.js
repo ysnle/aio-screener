@@ -42,6 +42,9 @@ export function applyMarketSnapshotToLegacy(root = globalThis, snapshot, { sourc
   // owner calls this when either arrives (quote-basis.js reverify), and only the quotes whose change the close series
   // corrects are written again, and the snapshot readers are told only when one was.
   root._aioReapplyBridgedSnapshot = () => {
+    // A delayed history correction belongs to the snapshot it was computed for.
+    const current = root._aioMarketSnapshotMeta;
+    if (current && (current.marketSnapshotPublished === false || (current.revision && current.revision !== snapshot.revision))) return;
     let changed = 0;
     for (const published of snapshot.quotes || []) {
       const own = ownChange(published);

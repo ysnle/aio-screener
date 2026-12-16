@@ -63,46 +63,44 @@ export function eventAftermath(history = [], release = {}, { rule = AFTERMATH_RU
   };
 }
 
-/**
- * 뉴스 › 발표's head (DESIGN §6.1-1): the beatButFell record in two figures and what it says about the season — most
- * beats closing lower is a market where a good quarter alone does not hold the price up; otherwise the beats held. The
- * full counts with the all-report base stay the block's own rows.
- */
+// Count the first regular-session close, including unchanged prices. A trade is not a close.
+const firstClose = (brief) => brief?.reaction?.basis === 'latest-trade' ? null : brief?.reaction?.firstPct;
+const companyReport = (brief) => brief && brief.kind !== 'fomc' && brief.kind !== 'macro';
+
 export function beatButFellSaid(beats) {
   if (!beats?.beats) return '';
-  const most = beats.fell * 2 > beats.beats;
-  return most
-    ? `숫자가 좋아도 주가가 받쳐지지 않는 실적 시즌입니다. 예상을 넘긴 실적 ${beats.beats}건 중 ${beats.fell}건이 발표 뒤 첫 거래일에 내렸습니다.`
-    : `좋은 숫자가 주가로 이어지는 실적 시즌입니다. 예상을 넘긴 실적 ${beats.beats}건 중 ${beats.beats - beats.fell}건이 발표 뒤 첫 거래일에 올랐습니다.`;
+  const { beats: total, fell, rose } = beats;
+  if (fell * 2 > total) return `주당순이익이 예상을 웃돌아도 주가가 내린 경우가 더 많았습니다. 첫 거래일 종가 기준 ${total}건 중 ${fell}건이 하락했습니다.`;
+  if (rose * 2 > total) return `주당순이익이 예상을 웃돈 뒤 주가가 오른 경우가 더 많았습니다. 첫 거래일 종가 기준 ${total}건 중 ${rose}건이 상승했습니다.`;
+  return `주당순이익이 예상을 웃돈 뒤에도 주가가 오른 경우는 절반 이하였습니다. 첫 거래일 종가 기준 ${total}건 중 ${fell}건이 하락했습니다.`;
 }
 
-/**
- * 뉴스 › 발표's head on any season, not only one with eight beats: the beat record when beatButFell has one, else the
- * first-session reactions of the reports themselves (which way most closed), else that none has a reaction yet. Without
- * it the view fell back to 주요's day line (12/11: the mixed-day tilt clause stood as the head of both views).
- */
 export function releasesHeadSaid(briefs = []) {
-  const beats = beatButFell(briefs);
-  if (beats) return beatButFellSaid(beats);
-  const reports = (briefs || []).filter((brief) => brief && brief.kind !== 'fomc' && brief.kind !== 'macro');
+  const reports = (briefs || []).filter(companyReport);
   if (!reports.length) return '';
-  const moves = reports.map((brief) => (brief?.reaction?.basis === 'latest-trade' ? null : brief?.reaction?.firstPct)).filter((pct) => Number.isFinite(pct) && pct !== 0);
-  if (!moves.length) return `최근 실적 발표 ${reports.length}건은 아직 첫 거래일 반응 전입니다.`;
-  const up = moves.filter((pct) => pct > 0).length, down = moves.length - up;
-  if (up * 2 > moves.length) return `발표 뒤 첫 거래일에 오른 실적이 많았습니다. 반응이 나온 ${moves.length}건 중 ${up}건이 올랐습니다.`;
-  if (down * 2 > moves.length) return `발표 뒤 첫 거래일에 내린 실적이 많았습니다. 반응이 나온 ${moves.length}건 중 ${down}건이 내렸습니다.`;
-  return `발표 뒤 첫 거래일 반응이 오른 쪽과 내린 쪽으로 갈렸습니다. 반응이 나온 ${moves.length}건 중 ${up}건이 올랐습니다.`;
+  const beats = beatButFell(reports);
+  if (beats) return beatButFellSaid(beats);
+  const moves = reports.map(firstClose).filter(Number.isFinite);
+  if (!moves.length) return `최근 실적 발표 ${reports.length}건은 아직 첫 거래일 종가를 확인하지 못했습니다.`;
+  const up = moves.filter((pct) => pct > 0).length;
+  const down = moves.filter((pct) => pct < 0).length;
+  const flat = moves.length - up - down;
+  const head = up * 2 > moves.length ? '주가가 오른 경우가 더 많았습니다.'
+    : down * 2 > moves.length ? '주가가 내린 경우가 더 많았습니다.'
+    : flat * 2 > moves.length ? '주가가 보합으로 마감한 경우가 더 많았습니다.'
+    : '주가 반응이 갈렸습니다.';
+  return `실적 발표를 반영한 첫 거래일에 ${head} 종가 기준 상승 ${up}건, 하락 ${down}건, 보합 ${flat}건입니다.`;
 }
 
 /** Pure: the share of EPS beats that closed lower on the first session after the report, beside the share for all reports. */
 export function beatButFell(briefs = [], { minBeats = 8 } = {}) {
-  const rows = (briefs || []).filter((brief) => brief?.kind !== 'fomc' && brief?.kind !== 'macro').map((brief) => {
+  const rows = (briefs || []).filter(companyReport).map((brief) => {
     // The comparison the briefing line prints (figureSurprise) — an annual or 9-month row is not a beat.
     const figures = brief.figures || [];
     const pct = figures.filter((item) => item?.metric === 'eps_diluted').map((item) => figureSurprise(item, figures, { provisional: brief.status === 'provisional' })?.pct).find(Number.isFinite);
     // The first full session that traded on the report — an after-hours print (basis 'latest-trade') is not a close.
-    const reaction = brief?.reaction?.basis === 'latest-trade' ? null : brief?.reaction?.firstPct;
-    return pct != null && Number.isFinite(reaction) ? { beat: pct > 0, fell: reaction < 0 } : null;
+    const reaction = firstClose(brief);
+    return pct != null && Number.isFinite(reaction) ? { beat: pct > 0, fell: reaction < 0, rose: reaction > 0 } : null;
   }).filter(Boolean);
   const beats = rows.filter((row) => row.beat);
   if (beats.length < minBeats) return null;
@@ -113,7 +111,7 @@ export function beatButFell(briefs = [], { minBeats = 8 } = {}) {
   const base = showRates ? Math.round(allFell / rows.length * 100) : null;
   const smallSample = showRates && beats.length < 30 ? ' 호재 사례 표본이 적습니다.' : '';
   return {
-    beats: beats.length, fell, share, reports: rows.length, allFell, base,
-    text: `수집한 실적 발표 중 추정치를 넘긴 ${beats.length}건에서 발표를 반영한 첫 거래일 종가가 하락한 경우는 ${fell}건${showRates ? `(${share}%)` : ''}, 전체 ${rows.length}건에서는 ${allFell}건${showRates ? `(${base}%)` : ''}입니다.${smallSample}`,
+    beats: beats.length, fell, rose: beats.filter((row) => row.rose).length, share, reports: rows.length, allFell, base,
+    text: `첫 거래일 종가와 주당순이익 추정치가 있는 발표 중 예상을 넘긴 ${beats.length}건에서 발표를 반영한 첫 거래일 종가가 하락한 경우는 ${fell}건${showRates ? `(${share}%)` : ''}, 전체 ${rows.length}건에서는 ${allFell}건${showRates ? `(${base}%)` : ''}입니다.${smallSample}`,
   };
 }

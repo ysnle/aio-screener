@@ -77,6 +77,8 @@ try {
   if (boot.status !== 'MIGRATION_IN_PROGRESS') throw new Error(`unexpected architecture status: ${boot.status}`);
   if (!boot.navigationInstalled || !boot.hasNavigate) throw new Error(`typed navigation facade not installed: ${JSON.stringify(boot)}`);
   if (!boot.summaryBlocked) throw new Error('offline sentiment must remain blocked');
+  // The server fallback can paint before the canonical quote bridge publishes. Exercise the next revision only after both.
+  await page.waitForFunction(() => window._aioMarketSnapshotMeta?.marketSnapshotPublished === true && typeof window._aioReapplyBridgedSnapshot === 'function');
   await waitForTopbar('서버 ', 'initial snapshot', 15000);
   const quoteTopbar = await page.evaluate(() => {
     const el = document.getElementById('live-quote-ts');
@@ -103,6 +105,7 @@ try {
     marketSnapshotPublished: false,
     status: 'degraded'
   });
+  await page.evaluate(() => window._aioReapplyBridgedSnapshot());
   await waitForTopbar('스냅샷 미게시', 'unpublished snapshot');
   const unpublishedQuoteTopbar = await page.evaluate(() => {
     const el = document.getElementById('live-quote-ts');

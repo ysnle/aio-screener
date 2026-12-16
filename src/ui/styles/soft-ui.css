@@ -60,7 +60,7 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
 .nav-item::before, .nav-item::after { display: none !important; }
 .nav-item .nav-icon { display: none !important; }
 @media (hover: hover) { .nav-item:not(.active):hover { background: var(--sx-ink-a05) !important; } } /* v59.90: hover leaves the active item on its a08 fill */
-.nav-item.active { background: var(--sx-ink-a08); font-weight: 600; color: var(--color-text-primary); }
+.nav-item.active { background: var(--color-route-muted); font-weight: 600; color: var(--color-text-primary); }
 .nav-divider { display: none; }
 .sh-shell-sidebar-pad4 { padding: 0; }
 .sidebar-action-btn {
@@ -175,8 +175,8 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
    per line ("요/약", "차/트"). Tabs keep their words whole and the row scrolls sideways instead (≤743 below). */
 .aio-hub-tab { flex: 0 0 auto; }
 @media (hover: hover) { .sx-seg > button:hover, .aio-hub-tab:hover { color: var(--color-text-primary) !important; } }
-.sx-seg > [aria-pressed="true"], .sx-seg > [aria-current], .sx-seg > .is-active, .aio-hub-tab[aria-current="page"] { color: var(--color-text-primary) !important; font-weight: 600; }
-.sx-seg > [aria-pressed="true"], .sx-seg > [aria-current], .sx-seg > .is-active { background: var(--color-background-card) !important; box-shadow: none; }
+.sx-seg > [aria-pressed="true"], .sx-seg > [aria-current], .sx-seg > .is-active, .aio-hub-tab[aria-current="page"] { color: var(--color-route) !important; font-weight: 700; }
+.sx-seg > [aria-pressed="true"], .sx-seg > [aria-current], .sx-seg > .is-active { background: var(--color-background-card) !important; box-shadow: inset 0 -3px var(--color-route); }
 .aio-hub-tab[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .aio-hub-tab:focus-visible, .sx-seg > button:focus-visible { outline: var(--focus-outline-width) solid var(--color-text-primary); outline-offset: 1px; }
 .aio-hub-subject { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
@@ -221,6 +221,17 @@ details > summary { cursor: pointer; }
 /* v58.55: "이어서 볼 곳" links were white-space:nowrap (index.html), so a long label ran past the page edge when the
    column narrowed — CI caught it at 1024 beside the new iPad-landscape sidebar (sentiment, +9px with CI's CJK font).
    They wrap inside their column everywhere instead of per-page fixes. */
+/* Navigation and links share one hue, independent of market direction. */
+.sidebar .nav-item.active { box-shadow: inset 3px 0 var(--color-route); }
+.sidebar .nav-item.active .nav-hint { color: var(--color-route); }
+.page .flow-next-link, .page .leader-events__more { color: var(--color-route); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.page .flow-next-link:hover { text-decoration-thickness: 2px; }
+.page .screen-reading__more { margin-top: 10px; max-width: var(--page-reading-max); }
+.page .screen-reading__more > summary { width: fit-content; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--color-route); cursor: pointer; }
+.page .screen-reading__more[open] { border-top: 1px solid var(--color-border-muted); }
+.page :is(.rl-path-step, .rl-nav-item, .lu-gl-route, .masters-detail-tab, .atlas-layer-ticker):is(:hover, :focus-visible, [aria-pressed="true"], .is-active) { color: var(--color-route); }
+.page :is(.guide-jumps, .rl-paths) button { font-weight: 600; }
+.page table tbody tr:focus-within > td { background: var(--color-route-muted); }
 .page .flow-next-link { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
 
 /* ═══ 4. Chips, buttons, inputs ═════════════════════════════════════════ */

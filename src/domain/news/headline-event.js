@@ -16,7 +16,7 @@ export const isPromotionalTitle = (title) => PROMO.some((pattern) => pattern.tes
 export const OPINION_EN = /\b(?:thinks?|believes?|interview|podcast|op-ed)\b|\b(?:ceo|chief executive|founder|chairman|analyst|strategist|investor|billionaire)\b[^,;:]{0,40}\b(?:says?|said)\b/i;
 export const OPINION_KO = /(?<![가-힣])인터뷰(?:에서|서)?(?![가-힣])|(?:라고|다고)\s?말했다(?![가-힣])/;
 // A stance or a buy case: a firm turning bullish, a columnist's position, "you should".
-const VIEW_EN = /\b(?:turns? (?:bullish|bearish)|(?:is|are|stays?|remains?|gets?) (?:bullish|bearish)|here['’]s where i stand|i(?:['’]m| am) (?:buying|selling|bullish|bearish)|you should|should you|my (?:top|favou?rite) (?:stock|pick)|top picks?|best (?:stocks?|buys?)|commentary:)/i;
+const VIEW_EN = /\b(?:here[’']s (?:one way|how) to (?:play|trade|profit from)\b|turns? (?:bullish|bearish)|(?:is|are|stays?|remains?|gets?) (?:bullish|bearish)|here['’]s where i stand|i(?:['’]m| am) (?:buying|selling|bullish|bearish)|you should|should you|my (?:top|favou?rite) (?:stock|pick)|top picks?|best (?:stocks?|buys?)|commentary:)/i;
 const VIEW_KO = /(?:매수|매도)해야\s?(?:하는|할)|해야 하는 이유|(?<![가-힣])논평(?![가-힣])|강세\s?베팅|약세\s?베팅/;
 
 // "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds" is money raised or

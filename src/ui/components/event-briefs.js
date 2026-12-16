@@ -289,11 +289,11 @@ export function macroNode(doc, release, { reading: withReading = true } = {}) {
   box.dataset.kind = 'macro';
   const head = el(doc, 'p', null, 'event-brief__head');
   head.append(el(doc, 'strong', `${release.title}${release.period ? ` ${Number(release.period.slice(5, 7))}월분` : ''}`, 'event-brief__name'), doc.createTextNode(' '),
-    el(doc, 'span', `${shortDay(release.date)} 발표`, 'event-brief__when'));
+    el(doc, 'span', `${shortDay(release.date)} ${release.pending || release.missing ? "발표 일정" : "발표"}`, 'event-brief__when'));
   // The notice's age is the release owner's (release-reading.js PENDING_NOTICE_MAX_MS): past it the card names the release
   // day and says the figures were not received.
   if (release.pending || release.missing) {
-    box.append(head, el(doc, 'p', release.missing ? `${shortDay(release.date)} 발표분 공식 수치를 받지 못했습니다.` : '발표됐습니다. 공식 수치를 받는 중입니다.', 'event-brief__headline'));
+    box.append(head, el(doc, 'p', release.missing ? `${shortDay(release.date)} 발표분 공식 수치를 받지 못했습니다.` : '예정 시각이 지났습니다. 공식 수치는 아직 확인되지 않았습니다.', 'event-brief__headline'));
     return box;
   }
   // Where the number landed among the bands that are good, neutral, a burden or bad for stocks right now. The release
@@ -428,8 +428,8 @@ function flowsNode(doc, root, lead, briefs) {
   if (beats) {
     const rows = el(doc, 'dl', null, 'event-briefs__flows-counts');
     const rate = (n, of) => (beats.share != null ? `${of}건 중 ${n}건 (${Math.round(n / of * 100)}%)` : `${of}건 중 ${n}건`);
-    rows.append(el(doc, 'dt', '예상을 넘긴 실적, 첫 거래일 하락'), el(doc, 'dd', rate(beats.fell, beats.beats)),
-      el(doc, 'dt', '전체 실적, 첫 거래일 하락'), el(doc, 'dd', rate(beats.allFell, beats.reports)));
+    rows.append(el(doc, 'dt', '주당순이익 예상 상회 후 주가 하락'), el(doc, 'dd', rate(beats.fell, beats.beats)),
+      el(doc, 'dt', '예상치와 비교 가능한 전체 발표 후 주가 하락'), el(doc, 'dd', rate(beats.allFell, beats.reports)));
     rows.title = beats.text;
     box.append(rows);
   }

@@ -383,6 +383,17 @@ if (!bridgeSource.includes("policyKey: 'static_snapshot'") || !bridgeSource.incl
   applyMarketSnapshotToLegacy(win, { status: 'published', revision: 'r1', generatedAt: '2026-11-15T05:21:06.550Z', quotes: [
     { instrumentId: 'DX-Y.NYB', value: 103.411, previousValue: 103.17, changePct: 0.2336, observedAt: '2026-11-13T21:59:59.000Z', changeBasis: 'provider-previous-value' }
   ] });
+  // A late close correction may write and re-announce only the still-current, published snapshot.
+  for (const [revision, marketSnapshotPublished, expected] of [['r1', false, 0], ['r2', true, 0], ['r1', true, 1]]) {
+    const writes = [], notices = [];
+    const isolated = { _liveData: {}, dispatchEvent: (event) => notices.push(event.detail),
+      _aioSetLiveData(sym, quote) { writes.push(quote.pct); isolated._liveData[sym] = quote; return true; } };
+    applyMarketSnapshotToLegacy(isolated, { status: 'published', revision: 'r1', quotes: [{ instrumentId: 'SPY', value: 101, changePct: 2 }] });
+    isolated.AIO = { quoteBasis: { published: () => ({ pct: 1, previousClose: 100 }) } };
+    isolated._aioMarketSnapshotMeta = { revision, marketSnapshotPublished };
+    isolated._aioReapplyBridgedSnapshot();
+    if (writes.length !== expected + 1 || notices.length !== expected + 1 || writes.at(-1) !== (expected ? 1 : 2)) fail('Late snapshot correction crossed the publication boundary');
+  }
   const held = PriceStore.publishedChange('DX-Y.NYB', '2026-11-13T21:59:59.000Z');
   if (!held || held.pct !== 0.2336 || held.previousClose !== 103.17) fail(`v60.18 a live quote of the published close's own session replaced its change: ${JSON.stringify(held)}`);
   if (!PriceStore.publishedChange('DX-Y.NYB', null)) fail('v60.18 a live quote with no observation time cannot show it is newer than the published close');

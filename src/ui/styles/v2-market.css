@@ -328,7 +328,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 /* v61.02 (first-paint shift): the quadrant and factor cards fill at mount; the pair holds its measured height (12/11 session). */
 #page-macro > .mk-macro-top:has(#macro-axes:empty) { min-height: calc(881px * var(--held, 1)); }
 @media (max-width: 743px) { #page-macro > .mk-macro-top:has(#macro-axes:empty) { min-height: calc(1516px * var(--held, 1)); } }
-#page-macro .page-head #macro-board-basis, #page-fxbond .rates-headline { max-width: 72ch; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
+#page-macro .page-head #macro-board-basis:not([data-headline]), #page-fxbond .rates-headline { max-width: 72ch; font-size: var(--fs-reading); line-height: 1.6; color: var(--color-text-primary); }
 #page-fxbond .rates-headline { margin: 0 0 10px; font-weight: 600; }
 #page-fxbond .rates-fx-watch { margin: -4px 0 10px; font-size: var(--fs-meta, 13px); color: var(--color-text-secondary); }
 #page-fxbond .mk-curve-card > .story-tie { margin: 0 0 12px; }

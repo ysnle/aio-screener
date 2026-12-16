@@ -171,6 +171,10 @@ const { createKnowledgeCapabilityBatchLoader } = await load('src/ui/knowledge/ca
   const { RULES } = await load('src/domain/rules/thresholds.js');
   const { releaseZones } = await load('src/domain/macro/release-zones.js');
   const { buildMacroChapters } = await load('src/domain/macro/macro-chapters.js');
+  for (const mom of [-0.01, 0, 0.01]) {
+    const retail = releaseZones('us-retail', null, { actuals: { 'us-retail': { mom } }, regime: null }).latest;
+    if (retail?.tone !== 'neutral' || retail?.label !== '보합') fail('A retail print displayed as zero must be neutral');
+  }
   const edges = releaseZones('us-nfp', null, { actuals: {}, regime: null }).bands.map((band) => band.to);
   const P = RULES.payrollPrintK;
   if (![P.cold, P.slow, P.hot].every((line) => edges.includes(line)) || /below: \d/.test(readFileSync(path.join(root, 'src/domain/macro/release-zones.js'), 'utf8').split('const JOB_ZONES')[1].split('const RETAIL_ZONES')[0])) {

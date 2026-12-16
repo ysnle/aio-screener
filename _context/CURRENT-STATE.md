@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-16T17:57:00+09:00
+generated_from_build: 2026-12-16T22:48:00+09:00
 auto_refresh: true
 last_verified: 2026-12-16
 ---
@@ -11,14 +11,14 @@ last_verified: 2026-12-16
 
 ## Application
 
-- Version: `v61.11`
+- Version: `v61.12`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,773 lines / 370,315 bytes
+- App shell: 4,776 lines / 370,543 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,773 | 370,315 |
+| `index.html` | 4,776 | 370,543 |
 | `js/aio-core.js` | 9,007 | 560,995 |
 | `js/aio-data.js` | 4,033 | 279,130 |
 | `js/aio-ui.js` | 1,041 | 58,402 |

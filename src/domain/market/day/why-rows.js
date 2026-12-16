@@ -54,28 +54,32 @@ function reportOf(briefs, sym, asOf, calendar, afterHours) {
 const md = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
 /**
- * The S&P 500 members that reported after `asOf`'s close (their answer is the next session's), heaviest first:
+ * Confirmed S&P 500 reports around the last close, newest day first, then index weight:
  * [{ sym, name, when, title, result }] — `result` the plain result, the reaction so far and the guidance, said. 오늘's
  * 오늘 밤 block prints them as the last session's results (Salesforce 12/2 → 장전 -9.0% on 12/3).
  */
-export function afterCloseReports(briefs, asOf, { calendar = null, afterHours = null, limit = 2, day = null } = {}) {
+export function afterCloseReports(briefs, asOf, { calendar = null, afterHours = null, limit = 2, day = null, nowMs = Date.now() } = {}) {
   if (!asOf) return [];
   // Keep the result through its first regular close, only when the published reaction confirms the exact session.
   const all = Array.isArray(briefs?.briefs) ? briefs.briefs : [];
   const calendarRows = Array.isArray(calendar?.earnings) ? calendar.earnings : [];
   const dateOf = (brief) => String(brief.eventDate || '').slice(0, 10);
   const weight = (brief) => Number(calendarRows.find((row) => row?.symbol === brief.symbol && row.date === dateOf(brief))?.indexWeight) || 0;
-  const candidates = all.filter((brief) => brief?.kind === 'earnings' &&
-    (dateOf(brief) === asOf || (dateOf(brief) < asOf && brief.reaction?.basis === 'close' && brief.reaction.firstDate === asOf)) &&
-    weight(brief) > 0 && reportMoment(brief, calendar) === 'amc');
-  const latest = candidates.map(dateOf).sort().at(-1);
-  return candidates.filter((brief) => dateOf(brief) === latest).sort((a, b) => weight(b) - weight(a)).slice(0, limit)
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(nowMs);
+  const candidates = all.filter((brief) => {
+    if (brief?.kind !== 'earnings' || !(weight(brief) > 0)) return false;
+    const date = dateOf(brief);
+    const moment = reportMoment(brief, calendar);
+    if (moment === 'bmo') return (date === today || date === asOf) && Date.parse(brief.publishedAt) <= nowMs;
+    return moment === 'amc' && (date === asOf || (date < asOf && brief.reaction?.basis === 'close' && brief.reaction.firstDate === asOf));
+  });
+  return candidates.sort((a, b) => dateOf(b).localeCompare(dateOf(a)) || weight(b) - weight(a) || (b.figures?.length || 0) - (a.figures?.length || 0))
     .map((brief) => {
       const reportDay = dateOf(brief);
       const report = reportOf(briefs, brief.symbol, reportDay, calendar, afterHours);
       const summary = earningsSummary(brief, { calendar, afterHours });
       const guidance = summary?.parts?.guidance;
-      const detail = summary?.rows.filter((row) => row.value && row.value !== '-' && (row.metric === 'revenue' || !row.metric))
+      const detail = summary?.rows.filter((row) => row.value && row.value !== '-' && (row.metric === 'revenue' || (!row.metric && /[0-9]/.test(row.value) && !/[a-z]{4,}/i.test(row.value))))
         .slice(0, 2).map((row) => row.label + ' ' + row.value).join(' · ');
       const guided = guidance?.text ? guidance.text.split(', ')[0] : '';
       // A latest trade carries its time in Korea, so the next morning does not read it as now.
@@ -90,8 +94,8 @@ export function afterCloseReports(briefs, asOf, { calendar = null, afterHours = 
         guided && !guideReason ? { text: guided, claims: guidance.claims.filter((one) => one.figures.some((figure) => guided.includes(figureText(figure)))) } : NOTHING,
         guideReason ? say(`보도는 ${withObjectParticle(reason.word)} 이유로 꼽습니다`) : NOTHING], ', ');
       const name = brief.nameKo || brief.symbol;
-      return { sym: brief.symbol, name, when: `${md(reportDay)} 장 마감 뒤`, title: `${name} 실적`, detail, result };
-    }).filter((row) => row.result.text);
+      return { sym: brief.symbol, name, when: md(reportDay) + (reportMoment(brief, calendar) === 'bmo' ? ' 장 시작 전' : ' 장 마감 뒤'), title: `${name} 실적`, detail, result };
+    }).filter((row, i, rows) => row.result.text && rows.findIndex((r) => r.sym === row.sym && r.result.text) === i).slice(0, limit);
 }
 
 const RANKED = ['lead', 'major'];

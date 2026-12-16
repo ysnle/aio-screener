@@ -72,6 +72,8 @@ export default async function run({ root, load, fail }) {
     ok(read.source.url === brief.source.url && brief.figures[0].value === '$410,281', 'v61.04 the filing link stays and the stored artifact is not mutated');
     ok(readableBriefs(readableBriefs(file)).briefs[0].figures[0].withheld && readableBriefs({ ...file, briefs: [] }).briefs.length === 0, 'v61.04 the reader is idempotent');
     const rows = summaryRows(read);
+    const forecastRows = summaryRows({ ...read, details: [{ label: '부문 매출', value: '$10 billion', quote: 'We now expect revenue of $10 billion.' }, { label: '실제 매출', value: '$2 billion', quote: 'Revenue exceeded expectations.' }] });
+    ok(!forecastRows.some((r) => r.label === '부문 매출') && forecastRows.some((r) => r.label === '실제 매출'), 'A business outlook cannot be a quarterly actual');
     ok(!rows.some((row) => row.label === '매출' || /170|410|확인 중/.test(String(row.value))) && rows.some((row) => /0\.65/.test(String(row.value))), 'v61.04 a withheld row is left out of the face summary; the other rows stay', JSON.stringify(rows));
     ok(hasWithheldRows(read) && !hasWithheldRows(brief) && SCALE_PENDING_NOTE === '일부 금액은 표 단위 확인 중', 'v61.04 the brief block says the pending scale once, beside its filing link');
     const ui = (await import('node:fs')).readFileSync(`${root}/src/ui/components/event-briefs.js`, 'utf8');

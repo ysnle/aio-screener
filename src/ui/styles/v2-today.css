@@ -346,7 +346,7 @@
 #page-home .home-block__line { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 #page-home .home-block__link { align-self: flex-start; min-height: 32px; margin: 2px 0 0; font-size: 12px; }
 /* 1 어젯밤: the kicker, the shape sentence (the page's headline), the four index cards compact under it. */
-#page-home .home-headline__kicker { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+#page-home .home-headline__kicker { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 /* The page's head is the type scale's top step (28 over the blocks' 18): the day in one sentence, the verdict tie under it at body size. */
 #page-home .home-headline { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); max-width: 36ch; }
 #page-home .home-headline__tie { margin: 6px 0 0; max-width: 72ch; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); }
@@ -421,19 +421,25 @@
 /* 6 오늘 밤과 다음 일정: tonight's sentence, the passed results, the next dated items. */
 #page-home .home-ahead__tonight { font-weight: 600; }
 #page-home .home-ahead__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
-#page-home .home-ahead__list.is-passed { padding-bottom: 10px; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); }
+#page-home .home-ahead__section { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--color-border-muted); font-size: 18px; }
+#page-home .home-ahead__list { align-items: start; }
+#page-home .home-ahead__item.is-focus { border-color: var(--color-route); background: var(--color-route-muted); margin-block: -10px; padding-block: 10px; padding-inline-end: 12px; }
+#page-home .home-ahead__focus { display: inline-block; padding: 2px 7px; margin-right: 6px; border-radius: var(--radius-element); font-size: 12px; background: var(--color-route); color: var(--color-background-card); }
+#page-home .home-ahead__cases { font-size: 14px; line-height: 1.55; }
+#page-home .home-ahead__cases summary { color: var(--color-route); cursor: pointer; font-weight: 600; padding: 8px 0; }
+#page-home .home-ahead__cases p { margin: 4px 0 10px; }
 #page-home .home-ahead__item { display: grid; align-content: start; gap: 3px; padding-inline-start: 12px; border-inline-start: 2px solid rgba(var(--ink-rgb), .18); overflow-wrap: anywhere; }
 #page-home .is-passed .home-ahead__item { border-color: var(--color-text-secondary); }
-#page-home .home-ahead__detail { font-size: 13px; font-variant-numeric: tabular-nums; }
+#page-home .home-ahead__detail { font-size: 14px; font-variant-numeric: tabular-nums; }
 #page-home button.home-ahead__stock { color: inherit; font: inherit; min-height: 32px; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 @media (pointer: coarse) { #page-home button.home-ahead__stock { min-height: 44px; } }
 #page-home .home-ahead__when { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) {
-  #page-home .home-ahead__list:not(.is-passed) .home-ahead__when { min-height: 3.2em; line-height: 1.6; }
+  #page-home .home-ahead__list:not(.is-passed, .home-ahead__prints) .home-ahead__when { min-height: 3.2em; line-height: 1.6; }
   #page-home .home-ahead__title { display: flex; flex-wrap: wrap; column-gap: 4px; align-items: center; min-height: 32px; }
 }
-#page-home .home-ahead__title { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }
-#page-home .home-ahead__result { font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
+#page-home .home-ahead__title { font-size: 18px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }
+#page-home .home-ahead__result { font-size: 14px; line-height: 1.55; color: var(--color-text-secondary); }
 /* 7 내 종목과 조건부로 볼 것. */
 #page-home #home-daily-loop.home-block { padding: 20px var(--sx-card-pad-x); }
 #page-home #home-daily-loop > .home-block__title { margin: 0 0 4px; }

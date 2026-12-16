@@ -549,7 +549,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .leader-events__title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
 .leader-events__group { margin: 8px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
 .leader-events__list { list-style: none; margin: 0; padding: 0; }
-.leader-events__row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto 5.2em; align-items: baseline; column-gap: 12px; padding: 5px 0; border-top: 0.5px solid var(--color-border-muted); font-size: 12px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.leader-events__row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto minmax(8em, auto); align-items: baseline; column-gap: 12px; padding: 5px 0; border-top: 0.5px solid var(--color-border-muted); font-size: 12px; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .leader-events__sep { display: none; }
 .leader-events__date { grid-column: 1; color: var(--color-text-secondary); }
 .leader-events__line { grid-column: 2; min-width: 0; overflow-wrap: anywhere; color: var(--color-text-primary); }
@@ -558,8 +558,12 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .leader-events__move[data-tone="down"] { color: var(--color-data-down); }
 .leader-events__count { grid-column: 4; text-align: right; white-space: nowrap; color: var(--color-text-secondary); }
 /* "외 n건" (perCompany rows) is a fifth column on the row, not a grid item wrapped onto a line of its own. */
-.leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) auto 5.2em auto; }
+.leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) auto minmax(8em, auto) auto; }
 .leader-events__more { grid-column: 5; white-space: nowrap; color: var(--color-text-secondary); text-decoration: none; }
+@media (min-width: 900px) {
+  .br-day__leaders .leader-events__row, .br-day__leaders .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) 13em 11em 10em; }
+  .br-day__leaders .leader-events__more { text-align: right; text-decoration: underline; text-underline-offset: 3px; }
+}
 @media (hover: hover) { .leader-events__more:hover { color: var(--color-text-primary); text-decoration: underline; } }
 /* Touch: a centred layer takes the event link and "외 n건" to a 44px tap area; the row keeps its height. */
 @media (pointer: coarse) {
@@ -569,9 +573,9 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 }
 @media (max-width: 600px) {
   .leader-events__row, .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr); row-gap: 1px; }
-  .leader-events__move { grid-column: 2; grid-row: 2; justify-self: start; text-align: left; }
-  .leader-events__count { grid-column: 2; grid-row: 2; justify-self: end; }
-  .leader-events__more { grid-column: 2; grid-row: 2; justify-self: center; }
+  .leader-events__move { grid-column: 2; grid-row: 2; max-width: 51%; white-space: normal; justify-self: start; text-align: left; }
+  .leader-events__count { grid-column: 2; grid-row: 2; justify-self: end; white-space: normal; max-width: 47%; }
+  .leader-events__more { grid-column: 2; grid-row: 3; justify-self: start; align-content: center; min-height: 44px; }
 }
 
 /* v59.70: 데이터 출처와 읽는 범위 — one row per lens (question · basis · reading · limit · evidence screen). */

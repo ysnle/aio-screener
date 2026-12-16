@@ -63,7 +63,8 @@ export default async function run({ root, load, fail }) {
       const first = segmentsOf(text)[0]?.text || '';
       ok(!!first && headLength(first) <= HEAD_MAX_CHARS && countNumbers(first) <= 2, `v61.03 ${shape}: 발표 has a head sentence of its own within the head limit`, text);
     }
-    ok(/내린 실적이 많았습니다/.test(heads['down-broad']) && /오른 실적이 많았습니다/.test(heads['up-broad']) && /갈렸습니다/.test(heads.mixed) && /반응 전입니다/.test(heads.flat), 'v61.03 the head says which way the reports closed', JSON.stringify(heads));
+    ok(/주가가 내린/.test(heads['down-broad']) && /주가가 오른/.test(heads['up-broad']) && /갈렸습니다/.test(heads.mixed) && /종가를 확인하지 못/.test(heads.flat), 'v61.03 the head says which way the reports closed', JSON.stringify(heads));
+    ok(/보합/.test(releasesHeadSaid([brief(0), brief(0), brief(-1)])), 'Unchanged closes belong in the denominator');
     ok(releasesHeadSaid([]) === '', 'v61.03 no report, no head');
     ok(/releasesHeadSaid\(all\)/.test(source('src/ui/components/event-briefs.js')), 'v61.03 발표 paints releasesHeadSaid');
   });
