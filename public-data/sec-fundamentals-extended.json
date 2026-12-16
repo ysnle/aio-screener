@@ -1,14 +1,14 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-16T08:54:33.072Z",
+ "generatedAt": "2026-12-16T13:52:09.088Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3856,
+ "eligible": 3857,
  "stored": 3477,
- "attempted": 0,
+ "attempted": 1,
  "updated": 0,
  "failures": [
   {
@@ -2428,6 +2428,16 @@
    "retryPolicy": "manual-or-explicit-SEC_RECHECK_UNSUPPORTED"
   },
   {
+   "symbol": "LIS",
+   "status": "TERMINAL_UNSUPPORTED",
+   "reasonCode": "required-us-gaap-taxonomy-missing",
+   "reason": "required-us-gaap-taxonomy-missing; issuerTaxonomy=UNKNOWN",
+   "issuerTaxonomy": "UNKNOWN",
+   "filingForms": [],
+   "attemptedAt": "2026-12-16T13:51:54.328Z",
+   "retryPolicy": "manual-or-explicit-SEC_RECHECK_UNSUPPORTED"
+  },
+  {
    "symbol": "LMRI",
    "status": "TERMINAL_UNSUPPORTED",
    "reasonCode": "required-us-gaap-annual-concepts-unavailable",
@@ -4798,7 +4808,8 @@
   "YMAT",
   "YSS",
   "YSWY",
-  "ZKP"
+  "ZKP",
+  "LIS"
  ],
  "retryableFailures": [
   "AYA",
@@ -4820,42 +4831,42 @@
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
- "nextRefreshCandidates": 379,
+ "nextRefreshCandidates": 380,
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:49756879636",
-  "attemptedAt": "2026-12-16T08:54:21.510Z",
+  "runId": "gha:49810785429",
+  "attemptedAt": "2026-12-16T13:51:54.328Z",
   "sourceRevision": "sec-company-tickers:0ee6d8ecd9370f768c950d7c5da6b59457edff349d479245e23155d202744e97",
   "inputWatermarks": {
-   "universe": "2026-12-16T08:54:19.182Z",
-   "screener": "2026-12-15T22:31:41.332Z",
-   "previousArtifact": "2026-12-16T08:51:36.815Z"
+   "universe": "2026-12-16T13:51:51.747Z",
+   "screener": "2026-12-16T13:50:53.120Z",
+   "previousArtifact": "2026-12-16T08:54:33.072Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3856,
-   "attempted": 0,
+   "eligible": 3857,
+   "attempted": 1,
    "updated": 0,
    "retained": 3477,
-   "pendingEligible": 379
+   "pendingEligible": 380
   },
   "thisBatch": {
    "updated": 0,
-   "terminalUnsupported": 0,
+   "terminalUnsupported": 1,
    "transientFailed": 0,
-   "recorded": 0
+   "recorded": 1
   },
   "ledger": {
-   "total": 386,
-   "terminalUnsupported": 373,
+   "total": 387,
+   "terminalUnsupported": 374,
    "transientFailed": 13,
    "legacyUnknown": 0
   },
   "lastSuccessfulObservation": "2026-12-16T08:51:08.837Z",
   "publication": {
-   "status": "NOT_ATTEMPTED",
-   "reason": "no target was due in this batch",
+   "status": "NO_REFRESH_RETAINED",
+   "reason": "every attempted target failed; previously stored rows stay published",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -331026,8 +331037,8 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3813,
-  "eligible": 3856,
+  "classified": 3814,
+  "eligible": 3857,
   "passAttempted": 43,
   "passUpdated": 0,
   "passFailed": 0
@@ -343266,6 +343277,12 @@
    "description": "Misc Industrial & Commercial Machinery & Equipment",
    "cik": "0001307579",
    "observedAt": "2026-12-02T22:32:27.337Z"
+  },
+  "LIS": {
+   "sic": "2810",
+   "description": "Industrial Inorganic Chemicals",
+   "cik": "0001973276",
+   "observedAt": "2026-12-16T13:51:54.328Z"
   },
   "LITS": {
    "sic": "6199",
