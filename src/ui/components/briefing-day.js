@@ -19,7 +19,7 @@ import { leaderEventsNode } from './leader-events.js';
 import { dayCause, CAUSE_WORDS, NO_EVENT_REASONS } from '../../domain/market/day/day-cause.js';
 import { BRIEFING_REPORT_WORDS as W } from '../../domain/content/briefing-report-words.js';
 import { EVENT_BRIEFS, MARKET_DAY, INDEX_LONGRUN, EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
-import { reasonText } from '../../domain/news/reason-text.js';
+import { reasonText, reportTopic } from '../../domain/news/reason-text.js';
 import { headlineOriginal } from '../../domain/news/news-events.js';
 
 /** The rows 움직인 것 shows. */
@@ -67,7 +67,7 @@ export function companyCause(day, cause, what = '') {
 export function movedRows(day, account, { briefs = null, calendar = null, limit = MOVED_ROWS, nowMs = Date.now() } = {}) {
   const why = whyRows(day, { limit, briefs, calendar });
   const companies = why.map((row) => ({
-    key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: row.what.text, moreText: row.moreText, others: row.others,
+    key: row.sym ? `company:${row.sym}` : `asset:${row.asset}`, materiality: row.materiality, name: row.label, what: reasonText(row.what.text), moreText: row.moreText, others: row.others,
     after: row.after?.text || '', figure: row.move ? { text: say('{m}', { m: row.move }).text, dir: directionOf(row.change, 1) } : null,
     cause: companyCause(day, row.cause, row.what.text),
     action: row.listed === false ? {} : row.sym ? { ticker: row.sym } : { page: row.page, view: row.view } }));
@@ -116,7 +116,9 @@ function movedItem(doc, row) {
     const cause = el(doc, 'p', null, 'br-moved__cause');
     if (row.cause.text) cause.append(doc.createTextNode(row.cause.news ? `${row.cause.text} ` : row.cause.text));
     if (row.cause.news && row.cause.url) {
-      const a = el(doc, 'a', row.cause.title, 'br-moved__source');
+      const a = el(doc, 'a', row.what || row.cause.text ? '기사 원문' : reportTopic(row.cause.title), 'br-moved__source');
+      a.title = row.cause.title;
+      a.setAttribute('aria-label', row.name + ' · ' + row.cause.title);
       a.href = row.cause.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       cause.append(a);
     } else if (row.cause.news) {

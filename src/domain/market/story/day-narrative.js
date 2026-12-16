@@ -295,7 +295,7 @@ const NEXT_FORKS = Object.freeze([
 ]);
 const RANKED = Object.freeze(['lead', 'major']);
 /** next: the one '다음 확인' item after the session, not yet past at `nowMs` (schedule.js nextCheckFact). */
-export function nextOf(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
+export const nextOf = nextCheckFact;
 /** The first ranked release with a fork (고용·물가·FOMC) after the session, not yet past: what the rate path turns on. */
 export function nextForkOf(day, asOf, nowMs) {
   return (Array.isArray(day?.facts) ? day.facts : []).filter((fact) => fact?.kind === 'upcoming' && RANKED.includes(fact.rank) && fact.date > asOf && !(factReleaseMs(fact) <= nowMs)
@@ -324,10 +324,12 @@ const forkSaid = (fact, forked = null) => { const text = forkText(fact, forked);
  * the S&P 500 weights and screener rows the page holds, for the head's group shares (group-share.js).
  * @returns {{available: boolean, asOf?: string, what, why, where, changed, next, topics, bridges: Array<{id, said}>, rows?: object[]}}
  */
-export function dayNarrative({ opening = null, day = null, regime = null, briefs = null, calendar = null, nowMs = Date.now(), advanceRatio = null, indexWeights = null, screenerRows = null, bridge = {} } = {}) {
+export function dayNarrative({ events, opening = null, day = null, regime = null, briefs = null, calendar = null, nowMs = Date.now(), advanceRatio = null, indexWeights = null, screenerRows = null, bridge = {} } = {}) {
   if (!opening?.available || !opening.asOf) return { available: false, input: {}, what: NOTHING, head: NOTHING, shape: NOTHING, why: NOTHING, kinds: NOTHING, tilt: NOTHING, where: NOTHING, changed: NOTHING, changedReason: NOTHING, reflects: NOTHING, next: NOTHING, fork: NOTHING, topics: NOTHING, bridges: [] };
   const asOf = opening.asOf;
   const own = day?.sessions?.us === asOf ? day : null;
+  const nextFact = own ? nextOf(own, asOf, nowMs, events) : null;
+  const fork = own ? nextForkOf(own, asOf, nowMs) : null;
   const rows = own ? whyRows(own, { briefs, calendar, nowMs, limit: 6 }) : [];
   // A bridge pairs the day with the verdict: only a verdict of this very session (screen-tie.js regimeOf) — a verdict of
   // another date beside "하루는 버텼지만" pairs two different days.
@@ -348,9 +350,9 @@ export function dayNarrative({ opening = null, day = null, regime = null, briefs
     changed: changedSaid({ regime }),
     changedReason: changedSaid({ regime }, { named: false }),
     reflects: reflectsSaid(opening),
-    next: nextSaid(own ? nextOf(own, asOf, nowMs) : null, own ? nextForkOf(own, asOf, nowMs) : null),
-    fork: forkSaid(own ? nextOf(own, asOf, nowMs) : null, own ? nextForkOf(own, asOf, nowMs) : null),
-    nextFact: own ? nextOf(own, asOf, nowMs) : null,
+    next: nextSaid(nextFact, fork),
+    fork: forkSaid(nextFact, fork),
+    nextFact,
     bridges
   };
 }

@@ -30,8 +30,12 @@ export function serverScreenReading(root, screen) {
   // A reading published before the producer took publishers out of its attributions gets the same repair here, a wire
   // name sharing a bracket with a date included, and loses a raw field phrase the producer now blocks.
   const original = stripFieldPhrases(stripReadingPublishers(reading.text.trim()).text).trim();
+  // Leave the breadth tally to the board: older prose counted unobserved series.
+  const keepSentence = (sentence) => countNumbers(sentence) <= SENTENCE_NUMBER_LIMIT
+    && !sentence.includes('나눠 접근하는 쪽이 맞')
+    && !(screen === 'breadth' && /약화 신호[^.]*\d+개 중/.test(sentence));
   const blocks = original.split(/\n\s*\n/).map((block) => block.trim().split(/(?<=[.?!。])\s+/)
-    .filter(sentence => countNumbers(sentence) <= SENTENCE_NUMBER_LIMIT).join(' ')).filter(Boolean);
+    .filter(keepSentence).join(' ')).filter(Boolean);
   // Apply the publication limit to older snapshots too, before checking the minimum length.
   const text = blocks.join('\n\n');
   const size = blocks.join(' ').length;

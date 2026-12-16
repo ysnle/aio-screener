@@ -22,7 +22,7 @@ import { directionOf, changeText } from '../../domain/shared/number.js';
 import { sectorLabel } from '../../domain/screener/sector-label.js';
 import { breadthScopeOf } from '../../domain/market/breadth/screener-breadth.js';
 import { BREADTH_SPEED_METHOD, measureFace } from '../../domain/market/breadth/breadth-face.js';
-import { BREADTH_AXES, BREADTH_MARKER_RULES, BREADTH_MARKER_WORDS, breadthMarkers } from '../../domain/market/breadth/breadth-markers.js';
+import { BREADTH_AXES, BREADTH_MARKER_RULES, BREADTH_MARKER_WORDS, breadthMarkerCount, breadthMarkers } from '../../domain/market/breadth/breadth-markers.js';
 import { waitingRows } from '../../domain/shared/verdict.js';
 import { indicatorRow, kindFold, rawTable, setFoldBody } from './indicator-face.js';
 import { historyWaitText } from './data-state.js';
@@ -299,18 +299,18 @@ function paintMarkers(doc, read) {
   host.replaceChildren(...axes.map((axis) => {
     const box = el(doc, 'section', null, 'bb-markers__axis');
     box.dataset.axis = axis.key;
-    const lit = axis.shown.filter((row) => row.lit).length;
+    const counted = axis.shown.filter((row) => row.counted);
+    const lit = counted.filter((row) => row.lit).length;
     const title = el(doc, 'h3', axis.name, 'bb-markers__title');
-    title.append(el(doc, 'span', `신호 ${lit}/${axis.shown.length}`, 'bb-markers__tally'));
+    if (counted.length) title.append(el(doc, 'span', `신호 ${lit}/${counted.length}`, 'bb-markers__tally'));
     const list = el(doc, 'ul', null, 'bb-markers__list');
     for (const row of axis.shown) {
       const item = el(doc, 'li', null, 'bb-markers__item');
       item.dataset.marker = row.id;
       item.dataset.lit = String(row.lit);
-      // A marker outside the count says so on hover, not as a "(참고)" tag on the face.
       const name = el(doc, 'span', row.name, 'bb-markers__name');
       if (!row.counted) name.title = '신호 개수에는 넣지 않고 함께 보는 지표입니다.';
-      item.append(el(doc, 'span', row.label, `sx-chip sx-chip--sm sx-chip--${row.lit ? 'warn' : 'neutral'} bb-markers__state`), name);
+      item.append(el(doc, 'span', row.counted ? row.label : `참고 · ${row.label}`, `sx-chip sx-chip--sm sx-chip--${row.lit ? 'warn' : 'neutral'} bb-markers__state`), name);
       if (row.value) item.append(el(doc, 'span', row.value, 'bb-markers__value'));
       list.append(item);
     }
@@ -368,7 +368,7 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // the panel under it is each axis's markers with the numbers that lit them, then the condition that changes the word.
   const markers = regime.available ? breadthMarkers(inputs.history, { through: regime.asOf }) : null;
   // At most two figures in the head (DESIGN §1-2): the full count line stays on the markers panel.
-  set('breadth-read', !markers?.word ? '' : markers.lit ? `${markers.word} — 확인한 신호 ${markers.known}개 중 ${markers.lit}개 나타남` : `${markers.word} — 오르는 종목 수가 줄어드는 신호는 나타나지 않았습니다`);
+  set('breadth-read', !markers?.word ? '' : `${markers.word} — ${breadthMarkerCount(markers)}`);
   paintMarkers(doc, markers);
   paintSessionShare(doc, regime.available ? sessionAdvanceRatio(inputs.history, regime.asOf) : null, regime.asOf, scope);
   // How many stocks are in the fall and how deep (stock-falls.js, the screener rows on the verdict's close) is participation

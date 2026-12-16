@@ -23,8 +23,8 @@ const PATH_PLAIN = Object.freeze({
 
 // The result that would start a condition that is not moving yet, one clause with no figure.
 const PATH_TURN = Object.freeze({
-  disinflation: '물가 상승 속도가 내려오면 이 조건이 움직이기 시작합니다',
-  cooling: '고용이 식으면 이 조건이 움직이기 시작합니다'
+  disinflation: '근원 물가 상승세가 둔화하면 금리 인하의 근거가 강해집니다',
+  cooling: '고용이 식으면 경기 둔화를 막기 위한 금리 인하의 근거가 강해집니다'
 });
 
 // Who is buying the new supply. The latest note and bond auction of each tenor
@@ -76,13 +76,11 @@ export function ratesReleaseLine(recent, pricing = null) {
  * CROSSROAD_NAME), not the day's one 다음 확인. None pending → ''.
  */
 export function ratesWatchLine(paths = []) {
-  const md = (text) => { const m = String(text).match(/(\d{1,2})\/(\d{1,2})/); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
-  const rows = paths.filter((path) => path.ok === false && path.next).map((path) => ({ path, first: String(path.next).split(/,\s*/)[0] }))
-    .filter((row) => md(row.first) !== Infinity).sort((a, b) => md(a.first) - md(b.first));
-  const top = rows[0];
+  const top = paths.filter((path) => path.ok === false && path.nextRelease)
+    .sort((a, b) => a.nextRelease.atMs - b.nextRelease.atMs)[0];
   if (!top) return '';
-  const turn = PATH_TURN[top.path.id];
-  return `${CROSSROAD_NAME}: ${top.first}${turn ? ` — ${turn.replace('이 조건이', '금리가 내려갈 조건이')}` : ''}`;
+  const turn = PATH_TURN[top.id];
+  return `${CROSSROAD_NAME}: ${top.nextRelease.label}${turn ? ` — ${turn}` : ''}`;
 }
 
 export function renderRateHub({ documentRef: doc, root }) {

@@ -34,7 +34,7 @@ function chapterResearch(doc, chapter, research, funding = null) {
     for (const { label, value } of chapter.yields) rows.append(el(doc, 'dt', label), el(doc, 'dd', faceUnits(value)));
     nodes.push(el(doc, 'h4', '금리(수익률)', 'mx-ch__more-title'), rows);
   }
-  const block = research ? researchReferenceBlock(doc, research, { id: `mx-ch-research-${chapter.id}` }) : null;
+  const block = research ? researchReferenceBlock(doc, research, { compact: true, id: `mx-ch-research-${chapter.id}` }) : null;
   if (block) nodes.push(block);
   // Credit is one link of the AI funding chain (테마와 섹터); the chapter keeps its own rows and points there in one line.
   const pointer = chapter.id === 'credit' ? fundingChainPointer(doc, funding) : null;

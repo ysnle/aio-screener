@@ -354,6 +354,7 @@ const releaseWhy = (event, story, hiking = false) => (event.id === 'us-nfp'
     : hiking ? '고용이 식으면 추가 인상 압력이 줄고, 강하면 높은 금리가 더 오래 갑니다.' : '고용이 식으면 금리 인하 기대가 커지고, 강하면 금리 부담이 다시 커집니다.')
   : /\b(?:cpi|pce)\b/.test(String(event.id)) ? (hiking ? '근원 물가가 다시 오르면 추가 인상 압력이 커지고, 식으면 인상이 멈출 근거가 됩니다.' : '근원 물가가 다시 오르면 금리 인하 기대가 줄어듭니다.')
     : event.id === 'us-fed-rate' ? '금리 결정과 함께 앞으로의 경로 발언을 봅니다.'
+      : event.id === 'us-ppi' ? '생산자가 받는 가격이 오르면 물가 압력이 커질 수 있습니다. 소비자 가격에 그대로 반영되지는 않습니다.'
       : event.id === 'us-retail' ? '소비가 버티는지, 성장 걱정이 소비로 번지는지 봅니다.' : '결과에 따라 지금 시나리오가 바뀔 수 있습니다.');
 
 // v59.74 (weekly outlook review 11/7): every collected release in the window is listed (crossroads.events), not only the
@@ -424,6 +425,9 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
   const byWeight = (a, b) => (Number(b.indexWeight) || 0) - (Number(a.indexWeight) || 0);
   let reports = pending.filter((row) => Number(row.indexWeight) >= REPORT_WEIGHT_MIN || (MOVER_BY_SYMBOL[row.symbol] && Number(row.indexWeight) > 0)).sort(byWeight).slice(0, 3);
   if (!reports.length) reports = pending.filter((row) => Number(row.indexWeight) >= REPORT_WEIGHT_FALLBACK).sort(byWeight).slice(0, 2);
+  // A confirmed issuer sharing the same slot can be read alongside the lead, without displacing another session.
+  reports = reports.concat(pending.filter((row) => row.scheduleSource && Number(row.indexWeight) > 0 && !reports.includes(row)
+    && reports.some((lead) => lead.date === row.date && lead.hour === row.hour))).sort(byWeight);
   const storyOf = (row) => (storySymbols instanceof Map ? storySymbols.get(row.symbol) : null);
   const storyReports = pending.filter((row) => storyOf(row) && !reports.includes(row)).slice(0, 2);
   // Reports in the same session are one line: "AAPL · PLTR 실적 (S&P 500 비중 AAPL 7.7% · PLTR 0.7%)" — each weight inside its label.
@@ -449,12 +453,12 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
     const nameOf = (row) => (allKo ? MOVER_BY_SYMBOL[row.symbol].nameKo : row.symbol);
     const moment = earningsMoment({ date, session: hour });
     out.push({ kind: 'earnings', date, day: moment?.day || date, slot: moment?.slot ?? slotOf(rows[0]), when: moment?.text || dayLabel(date),
-      names: rows.map(nameOf).join(' · '),
+      names: rows.map(nameOf).join(' · '), symbols: rows.map((row) => row.symbol),
       title: `${rows.map(nameOf).join(' · ')} 실적 (S&P 500 비중 ${rows.length === 1 ? `${Number(rows[0].indexWeight).toFixed(1)}%`
         : rows.map((row) => `${nameOf(row)} ${Number(row.indexWeight).toFixed(1)}%`).join(' · ')})`,
       // Two report days printed the same sentence; the later one says it continues the question.
       // A mover with its own reason on the list (market-movers.js aheadWhy) says that, whatever the week's story.
-      why: rows.length === 1 && MOVER_BY_SYMBOL[rows[0].symbol]?.aheadWhy ? MOVER_BY_SYMBOL[rows[0].symbol].aheadWhy : !(aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]))
+      why: MOVER_BY_SYMBOL[rows[0].symbol]?.aheadWhy ? MOVER_BY_SYMBOL[rows[0].symbol].aheadWhy : !(aiStory && rows.some((row) => MOVER_BY_SYMBOL[row.symbol]))
         ? (fallbackWeek ? fallbackWhy(rows)
           : rows.reduce((sum, row) => sum + Number(row.indexWeight), 0) >= REPORT_WEIGHT_MIN ? '지수 비중이 커서 결과가 지수 방향에 바로 들어옵니다.' : '주도주 목록에 든 회사라 같은 업종 판단에 바로 쓰입니다.')
         : out.some((item) => item.kind === 'earnings' && item.ai) ? '앞 실적에서 나온 AI 투자 대비 수익 판단이 이어지는지, 다른 회사 가이던스로 한 번 더 확인합니다.'

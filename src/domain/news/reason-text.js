@@ -14,6 +14,16 @@ export function isKindOnlyReason(text) {
 /** The reason a cell prints: the text, or '' when it is kind-only. */
 export const reasonText = (text) => (isKindOnlyReason(text) ? '' : String(text).trim());
 
+// Keep the full article on the news page. Describe a reported postponement without attributing the stock move to it.
+export function reportTopic(title) {
+  const text = reasonText(title);
+  if (/부인|정정|반박|사실무근|아니|않았|오보/.test(text)) return text;
+  if (/(?:기능|출시|제품|모델)[^,.]{0,16}연기(?:했|된|됐|한다|$)/.test(text)) {
+    return /개인\s?정보\s?보호/.test(text) ? '개인정보 보호 관련 일정 연기 보도' : '제품 일정 연기 보도';
+  }
+  return text;
+}
+
 // The free headline model leaves a translation in the dictionary form of its last verb ("…5% 하락하다", "…타격을 입다"),
 // which no Korean headline uses; the producer's judge (market-narrative.mjs judgeKoreanTitle) catches only 말하다 and
 // its kin and marks those titleKoFailed. A finished past or present form (했다, 됐다, 한다, 입었다) is a headline.
@@ -47,6 +57,6 @@ export function lowQualityTranslation(ko, original = '', { failed = false } = {}
   const text = String(ko || '').trim();
   if (!/[가-힣]/.test(text) || /[가-힣]/.test(String(original || ''))) return false;
   if (!/[A-Za-z]/.test(String(original || ''))) return false;
-  if (failed || gluedLatinFragment(text)) return true;
+  if (failed || /(?:하며|되며|지며|면서)[.!…]?$/.test(text) || gluedLatinFragment(text)) return true;
   return DICTIONARY_END.test(text) && !FINISHED.test(text);
 }

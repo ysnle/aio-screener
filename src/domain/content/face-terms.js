@@ -23,7 +23,7 @@ export const FACE_TERMS = Object.freeze([
   Object.freeze({ id: 'ad-line', pattern: 'A/D\\s?라인', plain: '상승·하락 종목 누적선', mark: null }),
   Object.freeze({ id: 'on-off', pattern: '켜짐|꺼짐', plain: '신호 있음 / 없음', mark: null }),
   Object.freeze({ id: 'template', pattern: '템플릿', plain: '추세 조건', mark: null }),
-  Object.freeze({ id: 'base', pattern: '베이스(?!라인|\\s?다이)', plain: '바닥 다지기', mark: null }),
+  Object.freeze({ id: 'base', pattern: '(?<!데이터)베이스(?!라인|\\s?다이)', plain: '바닥 다지기', mark: null }),
   Object.freeze({ id: 'fake-break', pattern: '가짜 이탈', plain: '저점 회복', mark: null })
 ]);
 

@@ -10,6 +10,7 @@
 import { verdict } from '../../shared/verdict.js';
 import { signedText } from '../../shared/number.js';
 import { buildCloseSeries, closeBasis } from '../session/close-series.js';
+import { countOpenSessionsBetween } from '../session/market-calendar.js';
 import { equalWeightGap } from './equal-weight-gap.js';
 
 // 2118506055659573530: two or more of the four markers at once read 겉은 건강, 안은 약화; 70% or more of members over the
@@ -22,8 +23,6 @@ export const BREADTH_AXES = Object.freeze({ participation: '참여 폭', quality
 export const BREADTH_MARKER_WORDS = Object.freeze({ lit: '신호 있음', off: '신호 없음', weakInside: '겉은 건강, 안은 약화', some: '약화 신호 일부 나타남', none: '약화 신호 없음',
   broad: '시장 전체 상승 추세', narrow: '절반 넘게 장기 하락', middle: '중간' });
 
-/** The change over the last `span` sessions of a price series, in percent; null when the series is shorter. */
-const changePct = (series, span = R.window) => (series.length > span && series.at(-1 - span).value > 0 ? (series.at(-1).value / series.at(-1 - span).value - 1) * 100 : null);
 const pct = (value) => `${signedText(value, 1)}%`;
 const count = (value) => Math.round(value).toLocaleString('en-US');
 
@@ -53,30 +52,34 @@ export function breadthMarkers(history = [], { through = null } = {}) {
   const series = (field) => buildCloseSeries(rows, field, { through: basis });
   const spx = series('spx');
   if (spx.length <= R.window) return null;
-  const spxRet = changePct(spx);
-  const spxUp = (spxRet ?? 0) > 0;
-  const ad = series('advanceDecline');
-  const adSum = ad.length >= R.window ? ad.slice(-R.window).reduce((sum, point) => sum + point.value, 0) : null;
-  const highs = series('breadthNewHighs');
-  const highsThen = highs.length > R.window ? highs.at(-1 - R.window).value : null;
-  const highsChange = highsThen == null ? null : highs.at(-1).value - highsThen;
-  const rutRet = changePct(series('rut'));
-  // The equal-weight leg is the shared gap: both indexes between the same two sessions (equal-weight-gap.js).
-  const ew = equalWeightGap(rows, { through: basis, sessions: R.window });
+  // The index fixes both endpoints. Only a flow needs every intervening observation.
+  const start = spx.at(-1 - R.window), end = spx.at(-1);
+  if (countOpenSessionsBetween(start.date, end.date, 'US') !== R.window) return null;
+  const onDate = (field, date) => series(field).findLast((point) => point.date === date);
+  const spxRet = (end.value / start.value - 1) * 100;
+  const spxUp = spxRet > 0;
+  const ad = series('advanceDecline').filter(({ date }) => start.date < date && date <= end.date);
+  const adSum = ad.length === R.window ? ad.reduce((sum, point) => sum + point.value, 0) : null;
+  const highsThen = onDate('breadthNewHighs', start.date)?.value;
+  const highsNow = onDate('breadthNewHighs', end.date)?.value;
+  const highsChange = highsThen == null || highsNow == null ? null : highsNow - highsThen;
+  const rutThen = onDate('rut', start.date)?.value, rutNow = onDate('rut', end.date)?.value;
+  const rutRet = rutThen && rutNow ? (rutNow / rutThen - 1) * 100 : null;
+  const ew = equalWeightGap(rows, { through: end.date, sessions: R.window });
   const rspRet = ew?.equal ?? null;
-  const b200 = series('breadth200').at(-1) || null;
+  const b200 = onDate('breadth200', end.date);
   const index = `S&P 500 ${R.window}거래일 ${pct(spxRet)}`;
   const markers = [
     marker({ id: 'ad-divergence', axis: 'participation', name: '지수 상승 중 상승·하락 종목 누적선(A/D 라인) 하락', lit: adSum == null ? null : spxUp && adSum < 0, waiting: '상승-하락 종목 수 20거래일', card: 'ad',
       value: adSum == null ? '' : `상승-하락 종목 수 ${R.window}거래일 합 ${signedText(adSum, 0)}, ${index}` }),
     marker({ id: 'highs-shrinking', axis: 'participation', name: '지수 상승 중 52주 신고가 수 감소', lit: highsChange == null ? null : spxUp && highsChange < 0, waiting: '52주 신고가 종목 수 20거래일', card: 'hl',
-      value: highsChange == null ? '' : `52주 신고가 ${count(highsThen)} → ${count(highs.at(-1).value)}개, ${index}` }),
+      value: highsChange == null ? '' : `52주 신고가 ${count(highsThen)} → ${count(highsNow)}개, ${index}` }),
     marker({ id: 'sector-concentration', axis: 'participation', name: '1~2개 섹터 집중', lit: null, waiting: '섹터별 지수 기여 계열(섹터 ETF 일별 종가)' }),
     marker({ id: 'quality', axis: 'quality', name: '모멘텀 ETF 상대 약세(MTUM/SPY)', lit: null, counted: false, waiting: 'MTUM 일별 종가' }),
     marker({ id: 'small-lag', axis: 'risk', name: '소형주(러셀 2000) 대형주 대비 약세', lit: rutRet == null || spxRet == null ? null : rutRet < spxRet, waiting: '러셀 2000 종가 20거래일', card: 'rut',
       value: rutRet == null || spxRet == null ? '' : `러셀 2000 ${R.window}거래일 ${pct(rutRet)}, S&P 500 ${pct(spxRet)}` }),
     marker({ id: 'equal-weight-lag', axis: 'risk', name: '동일가중 S&P 500 시총가중 대비 약세', lit: ew ? ew.gapPp < 0 : null, counted: false, waiting: 'S&P 500 동일가중 종가 20거래일', card: 'rsp',
-      value: ew ? `동일가중 ${R.window}거래일 ${pct(ew.equal)}, 시총가중 ${pct(ew.cap)}` : '' })
+      value: ew ? `${ew.asOf === end.date ? '' : ew.asOf + ' 기준 · '}동일가중 ${R.window}거래일 ${pct(ew.equal)}, 시총가중 ${pct(ew.cap)}` : '' })
   ];
   const counted = markers.filter((row) => row.counted && row.known);
   const lit = counted.filter((row) => row.lit).length;
@@ -89,8 +92,8 @@ export function breadthMarkers(history = [], { through = null } = {}) {
     returns: Object.freeze({ spx: spxRet, rut: rutRet, rsp: rspRet }) });
 }
 
-/** The head's count line: "약화 신호 4개 중 확인된 3개 가운데 2개 나타남"; '' without a word. */
-export const breadthMarkerCount = (read) => (read?.word ? `약화 신호 ${read.total}개 중 확인된 ${read.known}개 가운데 ${read.lit}개 나타남` : '');
+/** The head's count line: "자료가 있는 약화 신호 3개 중 2개 해당"; '' without a word. */
+export const breadthMarkerCount = (read) => (read?.word ? `자료가 있는 약화 신호 ${read.known}개 중 ${read.lit}개 해당` : '');
 
 /** The count and each known marker as fact lines for the AI packet; markers waiting on data are left out. */
 export function breadthMarkerFactLines(read) {

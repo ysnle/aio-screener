@@ -15,6 +15,14 @@ export default async function run({ load, fail }) {
   // The index rises 0.2% a session; the A/D net, new highs, the Russell and the equal-weight are set per case.
   const rows = ({ adNet, highs, rutStep, rspStep, b200 = 65 }) => days.map((date, i) => ({ date, spx: 6000 * (1.002 ** i), rut: 2000 * (1 + rutStep) ** i, rsp: 180 * (1 + rspStep) ** i,
     advanceDecline: adNet, breadthNewHighs: highs(i), breadth200: b200 }));
+  const sample = rows({ adNet: -40, highs: (i) => 120 - i, rutStep: 0.001, rspStep: 0.001 });
+  const missing = (field, offset) => sample.map((row, i) => i === sample.length - offset ? { ...row, [field]: null } : row);
+  for (const [field, offset, id] of [['advanceDecline', 7, 'ad-divergence'], ['breadthNewHighs', 21, 'highs-shrinking'], ['rut', 1, 'small-lag']]) {
+    const mark = breadthMarkers(missing(field, offset))?.markers.find((row) => row.id === id);
+    ok(mark && !mark.known && !mark.value, 'Missing session must not shift the comparison for ' + id);
+  }
+  ok(!breadthMarkers(missing('spx', 5)), 'A skipped index session must not stretch the window');
+  ok(!breadthMarkers(missing('breadth200', 1)).b200, 'Do not present an earlier 200-day reading as current');
   const narrow = breadthMarkers(rows({ adNet: -40, highs: (i) => 120 - i, rutStep: 0.001, rspStep: 0.001 }));
   ok(narrow?.state === 'weak-inside' && narrow.lit === 3 && narrow.known === 3 && narrow.total === 4, `v60.71 three of the four markers lit while the index rises is 겉은 건강, 안은 약화: ${narrow?.state} ${narrow?.lit}/${narrow?.known}`);
   ok(narrow.markers.find((row) => row.id === 'sector-concentration').known === false, 'v60.71 the sector marker waits on its series and is not counted');

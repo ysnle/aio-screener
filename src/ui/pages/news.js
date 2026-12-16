@@ -331,7 +331,7 @@ function factLine(documentRef, fact) {
   return line;
 }
 
-function createNewsCard(documentRef, root, item, index, readArticle) {
+function createNewsCard(documentRef, root, item, index, readArticle, summaryOnly = false) {
   const card = documentRef.createElement('div');
   const tone = articleStatus(item);
   const link = safeUrl(item?.link);
@@ -463,7 +463,7 @@ function createNewsCard(documentRef, root, item, index, readArticle) {
     fold.addEventListener('click', (event) => event.stopPropagation());
     body.appendChild(fold);
   }
-  const fact = factLine(documentRef, read.fact);
+  const fact = factLine(documentRef, summaryOnly && read.fact?.summary ? { ...read.fact, text: read.fact.summary } : read.fact);
   if (fact) {
     if (read.fact.source === 'earnings' && earnings?.source) fact.title = earnings.source;
     body.appendChild(fact);
@@ -972,7 +972,7 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
   } else {
     // The 카테고리별 grouped view left with the type tabs — each card already names its topic, and the topic
     // chips narrow the list to one group.
-    displayed.forEach((item, index) => container.appendChild(createNewsCard(documentRef, root, item, index, readArticle)));
+    displayed.forEach((item, index) => container.appendChild(createNewsCard(documentRef, root, item, index, readArticle, true)));
   }
 
   const count = documentRef.getElementById('market-news-count');
@@ -1142,7 +1142,7 @@ function render({ documentRef, root, store, route }) {
     // 주요's lede under the head: the reason the session's reports gave and the next dated item (news-head.js), the latter
     // with its link to 브리핑, which owns the schedule.
     // One line (one block of the face), and only on 주요: the other views carry their own heads.
-    const ledeLines = !page?.dataset.view || page.dataset.view === 'main' ? newsHeadLines(root?.[MARKET_DAY.key] || null, { nowMs: Date.now() }) : [];
+    const ledeLines = !page?.dataset.view || page.dataset.view === 'main' ? newsHeadLines(root?.[MARKET_DAY.key] || null, { events: crossroadsForRoot(root)?.events }) : [];
     const extra = ledeLines.length ? [{ id: ledeLines.at(-1).id, label: '', said: say(ledeLines.map((line) => line.said.text).join(' ')) }] : [];
     import('../components/story-tie.js').then(({ renderStoryTie }) => {
       const tie = renderStoryTie({ documentRef, root, screen: 'news', context: { headBefore: 'news-status-strip', extra } });

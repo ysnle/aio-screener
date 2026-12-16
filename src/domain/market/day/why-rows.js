@@ -15,6 +15,7 @@ import { EVENT_WORDS, COMPANY_EVENT_KIND, isUnlistedSubject, moreEventsText } fr
 import { moverCauses } from './day-cause.js';
 import { causeOf, causeTopicOf } from './cause-topics.js';
 import { liveBasis } from './live-basis.js';
+import { reasonText } from '../../news/reason-text.js';
 import { moveReason, eventItems } from './move-reason.js';
 import { closeSessionMarket } from '../session/close-series.js';
 import { MOVER_BY_SYMBOL } from '../../briefing/market-movers.js';
@@ -59,27 +60,37 @@ const md = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
  */
 export function afterCloseReports(briefs, asOf, { calendar = null, afterHours = null, limit = 2, day = null } = {}) {
   if (!asOf) return [];
-  const weight = (sym) => Number((Array.isArray(calendar?.earnings) ? calendar.earnings : []).find((row) => row?.symbol === sym && row.date === asOf)?.indexWeight) || 0;
-  return (Array.isArray(briefs?.briefs) ? briefs.briefs : [])
-    .filter((brief) => brief?.kind === 'earnings' && String(brief.eventDate || '').slice(0, 10) === asOf && weight(brief.symbol) > 0 && reportMoment(brief, calendar) === 'amc')
-    .sort((a, b) => weight(b.symbol) - weight(a.symbol)).slice(0, limit)
+  // Keep the result through its first regular close, only when the published reaction confirms the exact session.
+  const all = Array.isArray(briefs?.briefs) ? briefs.briefs : [];
+  const calendarRows = Array.isArray(calendar?.earnings) ? calendar.earnings : [];
+  const dateOf = (brief) => String(brief.eventDate || '').slice(0, 10);
+  const weight = (brief) => Number(calendarRows.find((row) => row?.symbol === brief.symbol && row.date === dateOf(brief))?.indexWeight) || 0;
+  const candidates = all.filter((brief) => brief?.kind === 'earnings' &&
+    (dateOf(brief) === asOf || (dateOf(brief) < asOf && brief.reaction?.basis === 'close' && brief.reaction.firstDate === asOf)) &&
+    weight(brief) > 0 && reportMoment(brief, calendar) === 'amc');
+  const latest = candidates.map(dateOf).sort().at(-1);
+  return candidates.filter((brief) => dateOf(brief) === latest).sort((a, b) => weight(b) - weight(a)).slice(0, limit)
     .map((brief) => {
-      const report = reportOf(briefs, brief.symbol, asOf, calendar, afterHours);
-      const guidance = earningsSummary(brief, { calendar, afterHours })?.parts?.guidance;
+      const reportDay = dateOf(brief);
+      const report = reportOf(briefs, brief.symbol, reportDay, calendar, afterHours);
+      const summary = earningsSummary(brief, { calendar, afterHours });
+      const guidance = summary?.parts?.guidance;
+      const detail = summary?.rows.filter((row) => row.value && row.value !== '-' && (row.metric === 'revenue' || !row.metric))
+        .slice(0, 2).map((row) => row.label + ' ' + row.value).join(' · ');
       const guided = guidance?.text ? guidance.text.split(', ')[0] : '';
       // A latest trade carries its time in Korea, so the next morning does not read it as now.
-      const at = Date.parse(reportReaction(brief.reaction || null, afterHours, brief.symbol, { reportDay: asOf })?.extendedAt || '');
+      const at = Date.parse(reportReaction(brief.reaction || null, afterHours, brief.symbol, { reportDay })?.extendedAt || '');
       const kst = Number.isFinite(at) && !/^첫 거래일/.test(report.reaction.text || '') ? new Date(at + 9 * 3600000).toISOString() : '';
       const traded = kst ? say('{r}({d} {t} 체결)', { r: report.reaction, d: md(kst.slice(0, 10)), t: kst.slice(11, 16) }) : report.reaction;
       // What the reports say the price answered (cause-topics.js: "sinks 10% on weak … revenue forecast" → 다음 분기 전망 부진).
-      const reason = day ? subjectCause(day, brief.symbol, asOf) : null;
+      const reason = day ? subjectCause(day, brief.symbol, reportDay) : null;
       // A reported guidance reason stands for the guidance figure, so the line keeps three figures at most (DESIGN §1-2).
       const guideReason = reason?.topic?.startsWith('guidance');
       const result = sayJoin([report.said.text ? report.said : NOTHING, traded.text ? traded : NOTHING,
         guided && !guideReason ? { text: guided, claims: guidance.claims.filter((one) => one.figures.some((figure) => guided.includes(figureText(figure)))) } : NOTHING,
         guideReason ? say(`보도는 ${withObjectParticle(reason.word)} 이유로 꼽습니다`) : NOTHING], ', ');
       const name = brief.nameKo || brief.symbol;
-      return { sym: brief.symbol, name, when: `${md(asOf)} 장 마감 뒤`, title: `${name} 실적`, result };
+      return { sym: brief.symbol, name, when: `${md(reportDay)} 장 마감 뒤`, title: `${name} 실적`, detail, result };
     }).filter((row) => row.result.text);
 }
 
@@ -218,7 +229,9 @@ export function whyRows(day, { limit = WHY_ROWS, briefs = null, calendar = null,
     } else if (Number.isFinite(moved)) {
       const read = moveReason(day, entry.sym, { session: asOf, change: moved, attributed: attributed.get(entry.sym) || null });
       if (read.kind === 'none') continue;
-      what = say('{w}', { w: read.word });
+      // An article without a specific event label may still have an observed peer move.
+      const coMove = read.group ? read.group.label + ' 동반 ' + read.group.verb : '';
+      what = say('{w}', { w: reasonText(read.word) || coMove || read.word });
       reason = { kind: read.kind, word: read.word, cause: read.cause };
       also = read.also;
       const own = read.attributed ? attributed.get(entry.sym) : null;

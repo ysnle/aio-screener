@@ -75,7 +75,7 @@ export function fomcDecisionDate(effectiveDate) {
   const at = Date.parse(`${String(effectiveDate || '').slice(0, 10)}T00:00:00Z`);
   return Number.isFinite(at) ? new Date(at - 86400000).toISOString().slice(0, 10) : effectiveDate || null;
 }
-export const EVENT_NAMES = Object.freeze({ 'us-cpi': 'CPI (소비자물가)', 'us-nfp': '고용보고서', 'us-pce': 'PCE (연준 기준 물가)', 'us-fed-rate': 'FOMC 회의', 'us-retail': '소매판매', 'us-ism-mfg': 'ISM 제조업' });
+export const EVENT_NAMES = Object.freeze({ 'us-ppi': '생산자물가(PPI)', 'us-cpi': 'CPI (소비자물가)', 'us-nfp': '고용보고서', 'us-pce': 'PCE (연준 기준 물가)', 'us-fed-rate': 'FOMC 회의', 'us-retail': '소매판매', 'us-ism-mfg': 'ISM 제조업' });
 
 /** Upcoming official releases: the published schedule first, the curated calendar for the rest. */
 export function upcomingMacroEvents({ releases = {}, schedules = {}, nowMs = Date.now(), horizonDays = 45 } = {}) {
@@ -545,6 +545,13 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
   const oilFalling = has(s.oil20) && s.oil20 <= RULES.oil.fall20dPct;
   const p = s.policy;
   const policyLine = p ? `연준 ${p.changeDate ? `${md(p.changeDate)} ${p.change > 0 ? '인상' : '인하'}(${bpChange(p.change)}) 뒤 ` : ''}상단 ${fmt(p.upper, 2)}%${p.bill != null ? `, 3개월물 ${fmt(p.bill, 2)}%(${md(p.billDate)}) — ${p.bill > p.upper ? `목표 범위 상단보다 ${Math.round((p.bill - p.upper) * 100)}bp 높게 거래` : p.bill < p.lower ? `목표 범위 하단보다 ${Math.round((p.lower - p.bill) * 100)}bp 낮게 거래` : '목표 범위 안에서 거래'}${p.bill > p.upper || p.bill < p.lower ? '(국채 수급도 섞인 관측값이라 정책 예상으로 단정하지 않음)' : ''}` : ''}` : null;
+  // Preserve the release instant across the year boundary. The Korean label omits the year.
+  const calendar = (ids, recurring = '') => {
+    const releases = events.filter((event) => ids.includes(event.id) && Number.isFinite(event.atMs))
+      .sort((a, b) => a.atMs - b.atMs)
+      .map(({ when, name, atMs }) => ({ label: when + ' ' + name, atMs }));
+    return { nextRelease: releases[0] || null, next: [...releases.map((row) => row.label), recurring].filter(Boolean).join(', ') };
+  };
   const rateHub = {
     policy: policyLine,
     now: s.tnx ? `미 10년물 ${fmt(s.tnx.value, 2)}% (20거래일 ${bpChange(s.tnx20)})${s.pricing != null ? `, 2년물 − 기준금리 중간값 ${signed(s.pricing, 2, '%p')}` : ''}` : null,
@@ -553,12 +560,12 @@ export function buildMacroCrossroads({ read = null, macroHistory = null, history
     pathsDown: [
       { id: 'disinflation', label: '물가 둔화', ok: disinflating(s),
         stateText: inflationOf(s).state === 'mixed' ? '엇갈림' : null,
-        evidence: has(s.corePace) ? `근원 PCE 3개월 속도 ${fmt(s.corePace)}%, 1년 전 대비 ${fmt(s.coreYoy)}%${s.coreCpiPace != null ? `, 근원 CPI 3개월 속도 ${fmt(s.coreCpiPace)}%${s.coreCpiYoy != null ? `, 1년 전 대비 ${fmt(s.coreCpiYoy)}%` : ''}` : ''}${inflationOf(s).state === 'mixed' ? ` — ${[inflationOf(s).pce, inflationOf(s).cpi].map((row) => `${row.name}${row.month ? `(${row.month})` : ''} ${row.dir === 'up' ? '재가속' : '둔화'}`).join(', ')}: 두 지표가 엇갈려 둔화로 보지 않습니다` : ''}` : '물가 기록 대기', next: [when('us-cpi'), when('us-pce')].filter(Boolean).join(', ') },
+        evidence: has(s.corePace) ? `근원 PCE 3개월 속도 ${fmt(s.corePace)}%, 1년 전 대비 ${fmt(s.coreYoy)}%${s.coreCpiPace != null ? `, 근원 CPI 3개월 속도 ${fmt(s.coreCpiPace)}%${s.coreCpiYoy != null ? `, 1년 전 대비 ${fmt(s.coreCpiYoy)}%` : ''}` : ''}${inflationOf(s).state === 'mixed' ? ` — ${[inflationOf(s).pce, inflationOf(s).cpi].map((row) => `${row.name}${row.month ? `(${row.month})` : ''} ${row.dir === 'up' ? '재가속' : '둔화'}`).join(', ')}: 두 지표가 엇갈려 둔화로 보지 않습니다` : ''}` : '물가 기록 대기', ...calendar(['us-cpi', 'us-pce']) },
       { id: 'oil', label: '유가 하락', ok: oilSplit ? null : has(s.oil20) ? oilFalling && !(s.oilVsYear >= 10) : null, stateText: oilSplit ? OIL_PATH_WORDS.held.word : oilFalling && s.oilVsYear >= 10 ? OIL_PATH_WORDS.highAfterFall.word : has(s.oil20) && s.oil20 < 0 && !oilFalling ? OIL_PATH_WORDS.shallow.word : null,
         evidence: has(s.oil20) ? `WTI 20거래일 ${signed(s.oil20, 1, '%')}${has(s.brent20) ? `, 브렌트${s.brentBasis === 'futures' ? '' : ' 현물'} ${signed(s.brent20, 1, '%')}` : ''}${s.oilVsYear != null ? `, WTI 1년 평균 대비 ${signed(s.oilVsYear, 0, '%')}` : ''}${oilSplit ? (s.oilHeldKind === 'unconfirmed' ? ' — 브렌트가 WTI 움직임을 따라가지 않아 하락으로 보지 않습니다' : s.oilHeldKind === 'abnormal' ? ' — 같은 날 두 유가의 차이가 비정상이라 하락으로 보지 않습니다' : ' — 두 유가의 방향이 달라 하락으로 보지 않습니다') : s.oil20 < 0 && !oilFalling ? ` — 하락 폭이 전달 경로 기준(${RULES.oil.fall20dPct}%)에 못 미쳐 하락 진행으로 보지 않습니다` : oilFalling && s.oilVsYear >= 10 ? ' — 최근엔 내렸지만 1년 평균보다 아직 높아 물가 부담이 풀렸다고 보지 않습니다' : ''}` : '유가 기록 대기', next: '매일 유가 종가' },
       { id: 'cooling', label: '고용·경기 둔화', ok: s.growthState === 'unknown' ? null : s.growthState === 'burden' ? true : s.growthState === 'favorable' ? false : null,
         stateText: s.growthState === 'neutral' ? '채용만 둔화' : null,
-        evidence: has(s.sahm) ? `Sahm ${fmt(s.sahm, 2)}%p, 일자리 3개월 평균 ${s.payroll3 == null ? '—' : manPeople(s.payroll3)}${s.growthState === 'neutral' ? ' — 채용은 기준 아래지만 실업률은 아직 오르지 않았습니다(고용 축 중립)' : ''}` : '고용 기록 대기', next: [when('us-nfp'), '매주 목요일 실업수당 청구'].filter(Boolean).join(', ') }
+        evidence: has(s.sahm) ? `Sahm ${fmt(s.sahm, 2)}%p, 일자리 3개월 평균 ${s.payroll3 == null ? '—' : manPeople(s.payroll3)}${s.growthState === 'neutral' ? ' — 채용은 기준 아래지만 실업률은 아직 오르지 않았습니다(고용 축 중립)' : ''}` : '고용 기록 대기', ...calendar(['us-nfp'], '매주 목요일 실업수당 청구') }
     ],
     tension: null,
     caveat: '고용·경기 둔화로 금리가 내려가는 시나리오는 이익 둔화가 함께 오기 때문에 주식에 늘 좋은 것은 아닙니다 — 물가 둔화로 내려가는 시나리오와 구분해서 봅니다.'

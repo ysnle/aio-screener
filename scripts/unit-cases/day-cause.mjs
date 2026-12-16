@@ -70,6 +70,7 @@ export default async function run({ load, fail }) {
   // 7. A question, an explainer or a session check-in tells no event: held as 해설·요약, never a catalyst; a plain report
   //    of the same day (an English statement with a Korean translation) stays attributed.
   const explain = [
+    head('h-roundup', 'Here are the top analyst calls: Company A, Company B and more', ['ai-semis']),
     head('h-why', 'Why is Coherent stock surging today?', ['ai-semis'], { titleKo: '코어런트 주가가 오늘 급등하고 있는 이유는 무엇일까' }),
     head('h-midday', 'Stock Market Midday, Nov. 27: Tech Stocks Recover and Amazon Posts Black Friday Gains', ['ai-semis'], { titleKo: '주식시장 중간 점검, 11월 27일: 기술 주가 회복, 아마존 블랙 프라이데이 실적 상승' }),
     head('h-can', 'Can Record Black Friday Spending Lift Amazon Stock?', ['consumer'], { titleKo: '블랙 프라이데이 역대 최고 매출이 아마존 주가를 끌어올릴 수 있을까' }),
@@ -81,7 +82,7 @@ export default async function run({ load, fail }) {
   ];
   const explainDay = ledger({ tnx: 6, extra: explain, links: explain.map((row) => (row.id === 'h-curbs' ? { from: row.id, to: `stock:NVDA:${D}`, basis: 'subject' } : toSpx(row.id))) });
   const explained = new Map(dayCause(explainDay, D).candidates.filter((row) => row.kind === 'headline').map((row) => [row.id, row]));
-  for (const id of ['h-why', 'h-midday', 'h-can', 'h-ko-why']) {
+  for (const id of ['h-roundup', 'h-why', 'h-midday', 'h-can', 'h-ko-why']) {
     const row = explained.get(id);
     if (row?.result !== 'held' || row.reason !== 'explainer') fail(`v60.70 a question or session check-in is held as explainer: ${id} got ${row?.result}/${row?.reason}`);
   }

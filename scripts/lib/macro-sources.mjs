@@ -865,8 +865,8 @@ export function normalizeBlsSeriesResponse(payload, fetchedAt = new Date().toISO
 }
 
 // Bypass the cache five minutes after the scheduled print, unless it was already filled after that cutoff. `schedules` is the
-// macro-calendar.json `schedules` object (arrays of YYYY-MM-DD under 'us-cpi' / 'us-nfp').
-export const BLS_RELEASE_SCHEDULE_IDS = Object.freeze(['us-cpi', 'us-nfp']);
+// macro-calendar.json `schedules` object (arrays of YYYY-MM-DD under 'us-cpi' / 'us-ppi' / 'us-nfp').
+export const BLS_RELEASE_SCHEDULE_IDS = Object.freeze(['us-cpi', 'us-ppi', 'us-nfp']);
 export function blsReleaseCacheBypass(previousFetchedAtMs, nowMs, schedules = null) {
   if (!Number.isFinite(previousFetchedAtMs) || !Number.isFinite(nowMs) || !schedules || typeof schedules !== 'object') return false;
   return BLS_RELEASE_SCHEDULE_IDS.some((id) => (Array.isArray(schedules[id]) ? schedules[id] : []).some((date) => {

@@ -210,12 +210,15 @@ await section('screen and chat', async () => {
   const rootOf = (value) => ({ _aioMarketInvestigation: value });
   check(`v60.53 investigation: the screen admits the verified block on its own close only`, serverInvestigation(rootOf(block), { basis: US })?.verdict === GOOD.verdict && serverInvestigation(rootOf(block), { basis: '2031-03-13' }) === null
     && serverInvestigation(rootOf({ ...block, status: 'blocked' }), { basis: US }) === null && serverInvestigation({}, { basis: US }) === null);
-  const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, dataset: {}, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
+  const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, dataset: {}, children: [], setAttribute(key, value) { this[key] = value; }, append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const hosts = { 'briefing-investigation': node('section'), 'signal-investigation': node('section') };
   const doc = { getElementById: (id) => hosts[id] || null, createElement: node };
   const shown = renderMarketInvestigation({ documentRef: doc, root: rootOf(block), basis: US, mode: 'full' });
   const home = hosts['briefing-investigation']; // v60.85: the full investigation moved from 오늘 to 브리핑's 해설
   const fold = home.children.find((child) => child.tag === 'details');
+  const descendants = (item) => (item?.children || []).flatMap((child) => [child, ...descendants(child)]);
+  const sources = descendants(fold).filter((child) => child.tag === 'a');
+  check('Each investigation link names its report and opens the original', sources.length > 0 && sources.every((link) => link.href && link['aria-label']?.includes('원문')));
   check(`v60.53 investigation: 브리핑 paints the verdict first (v61.02: in face units), the paragraphs, and the leads and sources in one fold`,
     shown && !home.hidden && home.children[1].textContent === aiReadingFace(GOOD.verdict) && /0\.19%p/.test(home.children[1].textContent) && home.children.filter((child) => /investigation__paragraph/.test(child.className)).length === 2
       && fold?.children[1]?.children.some((li) => li.textContent.startsWith('단서: 미국 10년 금리')) && fold.children[1].children.some((li) => li.children?.[0]?.href === CITED), JSON.stringify(home.children.map((child) => child.className)));

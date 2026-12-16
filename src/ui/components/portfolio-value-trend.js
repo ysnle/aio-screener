@@ -121,7 +121,7 @@ export function renderPortfolioValueTrend({ documentRef: doc, root, surface, row
     format: (value) => signed(value)
   });
   const parts = [lead, chart];
-  const notes = [`${model.points.slice(0, -1).map((point) => point.label).join('·')} 전 수정 종가(배당 포함)를 이은 선, 지금 비중을 그대로 들고 있었다고 본 값이라 계좌 수익률과 다릅니다.${model.fxIncluded ? ' 기준 통화와 다른 종목은 원/달러 종가 변화를 더한 환율 포함 수익률입니다.' : ''}${model.indexFxIncluded ? ' S&P 500도 같은 원/달러 변화를 더해 계좌 통화로 맞췄습니다.' : ''}`];
+  const notes = [`${model.points.slice(0, -1).map((point) => point.label).join('·')} 전 수정 종가(배당 포함)를 이은 선, 지금 비중을 그대로 들고 있었다고 본 값이라 계좌 수익률과 다릅니다. 차이는 반올림 전 수익률로 계산합니다.${model.fxIncluded ? ' 기준 통화와 다른 종목은 원/달러 종가 변화를 더한 환율 포함 수익률입니다.' : ''}${model.indexFxIncluded ? ' S&P 500도 같은 원/달러 변화를 더해 계좌 통화로 맞췄습니다.' : ''}`];
   const dated = new Set(model.offDate.map(([symbol]) => symbol));
   const short = model.missing.filter((symbol) => !dated.has(symbol));
   if (dated.size) notes.unshift(`종가 날짜가 ${shortDate(model.asOf)}와 다른 ${offDateText(model.offDate)} 제외.`);

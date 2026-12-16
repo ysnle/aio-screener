@@ -281,6 +281,12 @@ await section('wiring', async () => {
   check('v60.31 the screen admits a verified reading only (blocked, too short, missing or another schema → none)',
     serverScreenReading({ _aioScreenReadings: block }, 'signal')?.text === GOOD && serverScreenReading({ _aioScreenReadings: block }, 'breadth') === null
       && serverScreenReading({ _aioScreenReadings: block }, 'macro') === null && serverScreenReading({}, 'signal') === null && serverScreenReading({ _aioScreenReadings: { ...block, schemaVersion: 'x' } }, 'signal') === null);
+  const repeated = { ...block.readings.signal, text: GOOD + ' 이 조건이 확인될 때마다 나눠 접근하는 쪽이 맞습니다.' };
+  check('Keep the supporting evidence without a stock recommendation from the old prompt',
+    serverScreenReading({ _aioScreenReadings: { ...block, readings: { signal: repeated } } }, 'signal')?.text === GOOD);
+  const oldCount = { ...block.readings.signal, text: GOOD + ' 시장 폭 약화 신호는 4개 중 0개입니다.' };
+  check('Older AI text cannot count missing breadth observations as inactive',
+    serverScreenReading({ _aioScreenReadings: { ...block, readings: { breadth: oldCount } } }, 'breadth')?.text === GOOD);
   // The component on a minimal document: text goes in as text, an off-basis or missing reading leaves the host empty and hidden.
   const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const host = node('section');

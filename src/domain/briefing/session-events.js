@@ -31,8 +31,8 @@ export const RELEASE_BIG_INDEX_PCT = 1;
 export const RELEASE_QUIET_BP = 3;
 
 const ACTION_WORDS = Object.freeze({ hike: '인상', cut: '인하', hold: '동결' });
-const RELEASE_MARKS = Object.freeze({ 'us-cpi': 'CPI', 'us-pce': 'PCE', 'us-nfp': '고용', 'us-retail': '소매판매' });
-const RELEASE_SUBJECT = Object.freeze({ 'us-cpi': '물가 수치', 'us-pce': '물가 수치', 'us-nfp': '고용 수치', 'us-retail': '소비 수치' });
+const RELEASE_MARKS = Object.freeze({ 'us-ppi': 'PPI', 'us-cpi': 'CPI', 'us-pce': 'PCE', 'us-nfp': '고용', 'us-retail': '소매판매' });
+const RELEASE_SUBJECT = Object.freeze({ 'us-ppi': '생산자물가', 'us-cpi': '물가 수치', 'us-pce': '물가 수치', 'us-nfp': '고용 수치', 'us-retail': '소비 수치' });
 const RELEASES_LINK = Object.freeze({ route: 'market-news', view: 'releases' });
 const dayOf = (value) => String(value || '').slice(0, 10);
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -284,7 +284,7 @@ export function eventsBetween({ from, to, briefs = null, releases = [], history 
   }
   for (const release of Array.isArray(releases) ? releases : []) {
     if (!inside(dayOf(release?.date)) || release.state !== 'in' || !RELEASE_MARKS[release.id]) continue;
-    out.push(eventOf('release', dayOf(release.date), { id: `release:${release.id}:${dayOf(release.date)}`, mark: RELEASE_MARKS[release.id], reading: releaseEventReading(release, { asOf: to }), title: release.name, asOf: to }));
+    out.push(eventOf('release', dayOf(release.date), { id: `release:${release.id}:${dayOf(release.date)}`, mark: release.id === 'us-ppi' && release.figures ? release.name + ' · ' + release.figures : RELEASE_MARKS[release.id], reading: releaseEventReading(release, { asOf: to }), title: release.name, asOf: to }));
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || b.weight - a.weight);
 }

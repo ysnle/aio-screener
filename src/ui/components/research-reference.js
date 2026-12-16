@@ -10,7 +10,7 @@ import { shortDate } from '../../domain/content/date-labels.js';
 import { researchReferenceView } from '../../data/research-reference.js';
 import { safeExternalHref } from '../knowledge/safe-external-link.js';
 
-function rowNode(doc, row) {
+function rowNode(doc, row, compact) {
   const li = el(doc, 'li', null, 'research-ref__row');
   li.dataset.research = row.id;
   const head = el(doc, 'span', null, 'research-ref__label');
@@ -26,7 +26,8 @@ function rowNode(doc, row) {
   // The face keeps the neutral date ("11/18 기준"); that no newer figure has been published yet is the date's hover, so
   // six rows of a section do not each print the same waiting word.
   if (row.stale) { date.textContent = `${row.date.text} 기준`; date.classList?.add?.('is-stale'); date.title = `${RESEARCH_WORDS.stale}: ${RESEARCH_WORDS.staleHover}`; }
-  if (row.note) li.append(doc.createTextNode(' — '), el(doc, 'span', row.note, 'research-ref__note'));
+  if (row.note && compact) li.title = [li.title, row.note].filter(Boolean).join(' · ');
+  else if (row.note) li.append(doc.createTextNode(' — '), el(doc, 'span', row.note, 'research-ref__note'));
   return li;
 }
 
@@ -54,7 +55,7 @@ function sourcesFold(doc, view) {
  * The block for a read model (researchReference / researchReferenceView), or null without a current row. `id` keeps one
  * block per place, `titles` prints each group's title above its rows (when more than one group shares the block).
  */
-export function researchReferenceBlock(doc, view, { id = null, titles = view?.groups?.length > 1 } = {}) {
+export function researchReferenceBlock(doc, view, { id = null, compact = false, titles = view?.groups?.length > 1 } = {}) {
   if (!doc || view?.state !== 'ok') return null;
   const box = el(doc, 'div', null, 'research-ref');
   if (id) box.id = id;
@@ -66,7 +67,7 @@ export function researchReferenceBlock(doc, view, { id = null, titles = view?.gr
     if (titles) box.append(el(doc, 'p', group.title, 'research-ref__group'));
     const list = el(doc, 'ul', null, 'research-ref__rows');
     list.setAttribute('aria-label', `${group.title}, ${RESEARCH_WORDS.kicker}`);
-    for (const row of group.rows) list.append(rowNode(doc, row));
+    for (const row of group.rows) list.append(rowNode(doc, row, compact));
     box.append(list);
   }
   const fold = sourcesFold(doc, view);

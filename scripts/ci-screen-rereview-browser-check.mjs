@@ -65,6 +65,10 @@ try {
     if (await preview.count()) {
       const ledger = direct.waitForResponse((response) => /market-day\.json/.test(response.url()), { timeout: 15000 }).then(() => true, () => false);
       await preview.click();
+      const sample = direct.locator('#pf-preview-note');
+      await sample.waitFor({ state: 'visible' });
+      check(await sample.evaluate((node) => node.getBoundingClientRect().bottom <= document.getElementById('pf-total-value').getBoundingClientRect().top),
+        'Sample disclosure must precede portfolio totals on ' + viewport.name);
       check(await ledger, `v60.61 portfolio ${viewport.name}: the sample preview requests the market-day ledger`);
       await direct.waitForSelector('#page-portfolio tr.pfp-cause', { timeout: 5000 }).catch(() => {});
       const detached = await direct.evaluate(() => [...document.querySelectorAll('#page-portfolio tr.pfp-cause')].filter((cause) => {

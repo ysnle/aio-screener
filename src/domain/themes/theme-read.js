@@ -265,7 +265,7 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   const leader = !cause && !member && !other && !together && ahead(day, top) ? leaderWhy(read, day, top, causeOf) : null;
   const name = read.labelOf(bottom);
   const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
-    : month?.laggards?.includes(bottom) ? say('{g} 20거래일로도 뒤처져 있어 빠지는 흐름이 이어지는 쪽이고, 그 흐름이 돌아서는지가 다음에 볼 것입니다.', { g: withTopicParticle(name) })
+    : month?.laggards?.includes(bottom) ? say('{g} 20거래일 수익률도 테마 전체보다 낮아 하루만의 약세로 보기 어렵습니다. 최근 5거래일 격차가 줄어드는지 확인할 때입니다.', { g: withTopicParticle(name) })
       : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음에 볼 것입니다.');
   return sayJoin([head, own, other, together, leader, tail].filter(Boolean), ' ');
 }

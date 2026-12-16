@@ -50,7 +50,7 @@ export const CONFLICT_PAIRS = Object.freeze([
     link: (x) => ({ route: 'signal', view: 'korea', label: `한국: ${x.foreign?.short || (x.wonStrong ? '원화 강세' : '외국인 순매수')} →` }) }),
   Object.freeze({ id: 'breadth-structure', a: '약화 신호 없음', b: "시장 구조 '동반 약세 전환 확인 중'", screens: Object.freeze(['breadth']),
     when: (x) => x.breadthSignalsOn === 0 && /동반 약세/.test(String(x.structureLead || '')),
-    said: () => '약화 신호는 지수가 오르는 동안에만 켜져, 지금 0개가 건강하다는 뜻은 아닙니다. 주도주가 꺾인 뒤 약세가 시장 전체로 번지는지가 다음 확인입니다.' }),
+    said: () => '참여 폭 신호가 없어도 안심하기 어렵습니다. 지수가 오를 때만 종목들이 뒤처지는지 보기 때문입니다. 약세가 더 번지는지 확인하세요.' }),
   // 투자 심리's head is the verdict against the gauge, so its pair comes first; the cooling pair is the 가격 온도 block's line.
   Object.freeze({ id: 'fear-greed-verdict', a: '공포·탐욕 지수 공포', b: '심리 판정 중립', screens: Object.freeze(['sentiment']),
     when: (x) => /공포/.test(String(x.fearGreedBand || '')) && x.sentimentState === 'neutral',

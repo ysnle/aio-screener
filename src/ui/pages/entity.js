@@ -619,7 +619,7 @@ function renderFundamentalEmpty(documentRef, unselected) {
   const root = documentRef.defaultView;
   renderDataState(host, {
     state: 'empty',
-    text: '고른 종목이 없습니다',
+    text: '종목을 고르면 공시에서 매출·이익과 실제로 들어온 현금의 흐름을 비교할 수 있습니다.',
     action: { label: '종목 고르기', haspopup: 'dialog', onClick: () => { if (!root?._aioOpenCommandSearch?.({ scope: 'stock' })) root?.showPage?.('ticker'); } },
   });
 }

@@ -8,7 +8,7 @@ import { readMarketOpening } from './market-story.js';
 import { reportHero, reportStanding, sessionSequence, weekRows, finePrint, dayName, briefingKicker } from '../../domain/briefing/briefing-report.js';
 import { closeBasis, buildCloseSeries } from '../../domain/market/session/close-series.js';
 import { claim, say } from '../../domain/shared/claim.js';
-import { dayNarrative, narrativeFor, nextOf } from '../../domain/market/story/day-narrative.js';
+import { dayNarrative, narrativeFor } from '../../domain/market/story/day-narrative.js';
 import { dayLargestMoves, dayMovesSaid, dayMovesWhy, headMoveRows } from '../../domain/market/story/day-moves.js';
 import { headShareInputs } from '../../data/selectors/interpretation.js';
 import { sessionAdvanceRatio } from '../../domain/market/story/session-shape.js';
@@ -414,7 +414,6 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   if (hero || history.length) { delete doc.getElementById('briefing-hero')?.dataset.pending; paintHero(doc, hero); }
   // The day ledger (loaded by readMarketOpening): its ranks decide which earnings reaction a week row may name.
   const day = root?.[MARKET_DAY.key] || null;
-  paintStanding(doc, reportStanding(opening, interpretation?.regime || null), opening?.asOf && day?.sessions?.us === opening.asOf ? nextOf(day, opening.asOf, nowMs) : null);
   const briefs = root?.[EVENT_BRIEFS.key] || null;
   const asOf = (opening?.available && opening.asOf) || read?.asOf || null;
   paintSequence(doc, sessionSequence(history, asOf));
@@ -423,8 +422,9 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   paintFine(doc, finePrint({ history, macroHistory: interpretation?.inputs?.macroHistory || root?._aioMacroHistory || null, credit: interpretation?.inputs?.credit || null, asOf, cross: opening?.available ? opening.cross : null, day, nowMs }));
   // The head: the state and the day narrative's why (day-narrative.js; the other clauses are 오늘's and 시장 상태's, no
   // figures) — and 이번 주's two sentences.
-  const narrative = dayNarrative({ opening, day, regime: interpretation?.regime || null, briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null, nowMs,
+  const narrative = dayNarrative({ events: interpretation?.crossroads?.events, opening, day, regime: interpretation?.regime || null, briefs, calendar: root?.[EARNINGS_CALENDAR.key] || null, nowMs,
     advanceRatio: sessionAdvanceRatio(history, asOf), ...headShareInputs(root) });
+  paintStanding(doc, reportStanding(opening, interpretation?.regime || null), narrative.nextFact);
   // How widely the session ran: the share of tracked stocks up and the sector ETFs of that same session (sector-moves.js).
   const sectors = sectorMoves(root?._serverDataMeta?.rotationHistory, nowMs);
   const breadth = hero ? breadthHead({ asOf: hero.asOf, direction: hero.direction, word: hero.word, advanceRatio: sessionAdvanceRatio(history, hero.asOf),

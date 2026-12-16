@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.07';
+const APP_VERSION = 'v61.08';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -4084,22 +4084,16 @@ window._aioStaleDays = function(baseDate, nowTs) {
 window.AIO_MACRO_CALENDAR = {
   version: 'v53.4',
   releases: {
-    // Data hygiene: the 2026-09-04 release is complete; keep it as
-    // lastRelease and point the visible calendar at the verified 2026-10-02
-    // BLS Employment Situation release instead of surfacing a past event.
     'us-nfp':       { name: 'BLS NFP',        frequency: 'monthly-first-friday', lastRelease: '2026-09-04', nextRelease: '2026-10-02', dataField: 'usUnemploy', source: 'BLS official schedule', sourceUrl: 'https://www.bls.gov/schedule/news_release/empsit.htm' },
+    'us-ppi':       { name: 'BLS PPI',        frequency: 'monthly-mid',          lastRelease: '2026-11-13', nextRelease: '2026-12-15', dataField: 'ppiFinalDemand', source: 'BLS official schedule', sourceUrl: 'https://www.bls.gov/schedule/news_release/ppi.htm' },
     'us-cpi':       { name: 'BLS CPI',        frequency: 'monthly-mid',          lastRelease: '2026-09-11', nextRelease: '2026-10-14', dataField: 'cpi', source: 'BLS official schedule', sourceUrl: 'https://www.bls.gov/schedule/news_release/cpi.htm' },
     'us-pce':       { name: 'BEA PCE',        frequency: 'monthly-end',          lastRelease: '2026-08-26', nextRelease: '2026-10-29', dataField: 'pce', source: 'BEA official schedule (reviewed 2026-10-01; P1356)', sourceUrl: 'https://www.bea.gov/news/schedule/' },
     'us-ism-mfg':   { name: 'ISM Mfg PMI',    frequency: 'official-first-business-day',  lastRelease: '2026-09-01', nextRelease: '2026-11-02', dataField: 'ismPmi', source: 'ISM official calendar', sourceUrl: 'https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/' },
     'us-ism-svc':   { name: 'ISM Services',   frequency: 'official-third-business-day',  lastRelease: '2026-09-03', nextRelease: '2026-10-05', dataField: 'ismSvc', source: 'ISM official calendar', sourceUrl: 'https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/' },
     'us-retail':    { name: 'Retail Sales',   frequency: 'monthly-mid',          lastRelease: '2026-09-16', nextRelease: '2026-10-15', dataField: 'retailSales', source: 'U.S. Census official schedule' },
     // P296/R77 보강: FOMC 회의 + fed-rate (signal 페이지 CP2 lastUpdated 메타용)
-    // v52.42 (P657/EF-03, WebSearch 재확인): 6/17 회의는 이미 지나 결과가 나왔으므로(3.50-3.75% 동결
-    // 유지, 확인됨) lastRelease로 승격. 7/28-29 회의도 종료되어 다음 결정일(9/16)로 이동.
     'us-fomc':      { name: 'FOMC 금리 결정',   frequency: 'every-6-7-weeks',      lastRelease: '2026-12-09', nextRelease: '2027-01-27', dataField: 'fomc', sepMeeting: null, source: 'Federal Reserve official calendar', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
     'us-fed-rate':  { name: 'Fed Funds Rate',  frequency: 'fomc-decision',        lastRelease: '2026-12-09', nextRelease: '2027-01-27', dataField: 'fedRate', source: 'FOMC 결정', sourceUrl: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
-    // 신규: 한국 BOK 금통위 (5/28 신현송 총재 첫 회의 → 다음 7/16)
-    // 기존 nextRelease '2026-07-10'은 오류 — 실제 다음 회의는 7/16.
     // 2026-12-10: 11/26 decision 3.00% -> 3.25% (bok.or.kr 기준금리 추이, checked 2026-12-10). BOK has not published the
     // 2027 meeting schedule, so nextRelease stays null (일정 확인 필요) instead of a guessed date.
     'kr-bok':       { name: 'BOK 금통위',      frequency: 'every-6-7-weeks',      lastRelease: '2026-11-26', nextRelease: null, dataField: 'bokRate', source: '한국은행 금통위', sourceUrl: 'https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755' },
@@ -4108,12 +4102,11 @@ window.AIO_MACRO_CALENDAR = {
   }
 };
 window.AIO_MACRO_OFFICIAL_SCHEDULES = {
-  // The producer (public-data/macro-calendar.json) is the primary source; these rows are the fallback. FRED's
-  // release/dates (producer window -45/+400 days) only carried dates through 2026-12 for CPI/NFP/PCE/retail as of
-  // 2026-12-10, so the 2027 rows below come from the agencies' own pages, checked 2026-12-10.
+  // Agency schedules fill dates missing from public-data/macro-calendar.json.
   // BLS empsit: https://www.bls.gov/schedule/news_release/empsit.htm (checked 2026-12-10, Dec 2026-Nov 2027 data months)
   'us-nfp': ['2026-07-02', '2026-08-07', '2026-09-04', '2026-10-02', '2026-11-06', '2026-12-04', '2027-01-08', '2027-02-05', '2027-03-05', '2027-04-02', '2027-05-07', '2027-06-04', '2027-07-02', '2027-08-06', '2027-09-03', '2027-10-08', '2027-11-05', '2027-12-03'],
   // BLS CPI: https://www.bls.gov/schedule/news_release/cpi.htm (checked 2026-12-10)
+  'us-ppi': ['2026-11-13', '2026-12-15', '2027-01-14', '2027-02-12', '2027-03-12', '2027-04-14', '2027-05-13', '2027-06-11', '2027-07-15', '2027-08-10', '2027-09-10', '2027-10-15', '2027-11-12', '2027-12-15'],
   'us-cpi': ['2026-07-14', '2026-08-12', '2026-09-11', '2026-10-14', '2026-11-10', '2026-12-10', '2027-01-13', '2027-02-11', '2027-03-10', '2027-04-13', '2027-05-12', '2027-06-10', '2027-07-14', '2027-08-11', '2027-09-14', '2027-10-14', '2027-11-10', '2027-12-10'],
   // BEA Personal Income and Outlays: https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics (BEA's
   // machine-readable schedule, linked from bea.gov/news/schedule; checked 2026-12-10, through the November 2027 data month)
@@ -4139,7 +4132,7 @@ window.AIO_MACRO_OFFICIAL_SCHEDULES = {
 // The date each hand-kept schedule above was last checked against its official calendar (from the notes above
 // and the commit that last changed the row). The expiry registry pairs it with the last date the row covers.
 window.AIO_MACRO_OFFICIAL_SCHEDULES_ASOF = {
-  'us-nfp': '2026-12-10', 'us-cpi': '2026-12-10', 'us-pce': '2026-12-10', 'us-ism-mfg': '2026-10-02', 'us-ism-svc': '2026-10-02',
+  'us-nfp': '2026-12-10', 'us-cpi': '2026-12-10', 'us-ppi': '2026-12-15', 'us-pce': '2026-12-10', 'us-ism-mfg': '2026-10-02', 'us-ism-svc': '2026-10-02',
   'us-retail': '2026-12-10', 'us-fomc': '2026-12-10', 'us-fed-rate': '2026-12-10', 'kr-bok': '2026-12-10'
 };
 

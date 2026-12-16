@@ -136,7 +136,7 @@ check('C3 브리핑 links the lead report to 뉴스 from the visible move', () =
   const brief = fakeDocument(['briefing-day', 'briefing-day-title', 'briefing-day-opening', 'briefing-day-stories', 'briefing-day-folds']);
   renderBriefingDay({ documentRef: brief, root: { [MARKET_DAY.key]: ledger(true), [EVENT_BRIEFS.key]: { briefs: [] }, [INDEX_LONGRUN.key]: {} } });
   const stories = brief.byId['briefing-day-stories'];
-  assert.match(faceText(stories), /엔비디아\s+보도\s+[+]31[.]5%\s+기사 → 뉴스/u, 'C3 visible Korean move and report link');
+  assert.match(faceText(stories), /엔비디아\s+반도체 동반 급등\s+[+]31[.]5%\s+기사 → 뉴스/u, 'C3 visible Korean move and report link');
   const link = stories.children.flatMap(row => row.children.flatMap(child => child.children))
     .find(node => node.dataset.action === 'showPage' && node.dataset.arg === 'market-news');
   assert.equal(link?.dataset.view, 'main');
@@ -742,7 +742,7 @@ check('v60.91 published completeness: a session without any cause, a missing pri
   const move = (sym, change, extra = {}) => ({ kind: 'stock-move', date: '2026-12-04', rank: 'lead', subjects: [sym], change, ...extra });
   const prices = ASSETS.map((asset) => price(asset.field));
   const now = Date.parse('2026-12-06T11:30:00Z');
-  const future = { 'us-retail': ['2026-12-16'], 'us-cpi': ['2026-12-10'], 'us-nfp': ['2027-01-08'], 'us-pce': ['2026-12-23'] };
+  const future = { 'us-ppi': ['2026-12-15'], 'us-retail': ['2026-12-16'], 'us-cpi': ['2026-12-10'], 'us-nfp': ['2027-01-08'], 'us-pce': ['2026-12-23'] };
   const macroCalendar = { schedules: { ...future, 'us-ism-svc': ['2026-12-03'], 'us-nfp': ['2026-12-04'] } };
   const sunday = publishedCompleteness({ now, macroCalendar, day: { sessions: { us: '2026-12-04' },
     facts: [...prices.filter((fact) => !['btc', 'eth'].includes(fact.asset)), move('NVDA', -7.8), move('AVGO', -7.8), move('ORCL', -9.4), { kind: 'release', id: 'release:macro|Unemployment Rate, 11월|2026-12-04', label: '미국 실업률', date: '2026-12-04', actual: 4 }] } });

@@ -14,6 +14,7 @@ const DAY = 24 * HOUR;
 const RANKED = new Set(['lead', 'major']);
 // A scheduled release and the words a result of it carries (a ledger release fact's label or id, or a headline).
 export const RELEASE_RESULT_WORDS = Object.freeze({
+  'us-ppi': /\bPPI\b|producer price|생산자물가/i,
   'us-cpi': /\bCPI\b|consumer price|소비자물가/i,
   'us-nfp': /payroll|jobs report|unemployment rate|고용보고서|비농업|실업률/i,
   'us-pce': /\bPCE\b|개인소비지출/i,

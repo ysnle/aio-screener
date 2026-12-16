@@ -20,7 +20,8 @@ export const MARKET_MOVERS = Object.freeze([
   { sym: 'TSM', tier: 1, nameKo: 'TSMC', newsNames: ['TSMC'], irDomains: ['tsmc.com'], foreignIssuer: true },
   { sym: 'ORCL', tier: 2, nameKo: '오라클', newsNames: ['Oracle'], irDomains: ['oracle.com'] },
   { sym: 'TSLA', tier: 1, nameKo: '테슬라', newsNames: ['Tesla'], irDomains: ['tesla.com'] },
-  { sym: 'MU', tier: 2, nameKo: '마이크론', newsNames: ['Micron'], irDomains: ['micron.com'] },
+  { sym: 'MU', tier: 2, nameKo: '마이크론', newsNames: ['Micron'], irDomains: ['micron.com'],
+    aheadWhy: '마이크론은 AI용 고대역폭 메모리(HBM) 수요가 실제 이익으로 이어지는지 매출과 다음 분기 매출총이익률 전망을 함께 봅니다.' },
   // Marvell's custom-chip guidance is read as the hyperscalers' AI spending one step down the chain. `aheadWhy` is the
   // week-ahead line of a mover whose report answers a question of its own.
   { sym: 'MRVL', tier: 2, nameKo: '마벨', newsNames: ['Marvell'], irDomains: ['marvell.com'],

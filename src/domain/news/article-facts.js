@@ -9,6 +9,7 @@
 // No join, no line.
 import { newsStoryLinks } from '../briefing/news-story-link.js';
 import { koreanReleaseText, latestBriefFor, provisionalWaiting, reportReaction } from '../briefing/event-briefs.js';
+import { resultSaid } from '../briefing/reaction-read.js';
 import { reactionSaid } from '../briefing/earnings-summary.js';
 import { stockReportMeaning } from '../entity/stock-report-tie.js';
 import { kstMinute } from '../content/kst-stamp.js';
@@ -31,7 +32,8 @@ function reportFact(brief, afterHours) {
   const r = reportReaction(brief.reaction || null, afterHours, brief.symbol, { reportDay: String(brief.eventDate || '').slice(0, 10) });
   const at = reaction && r?.basis === 'latest-trade' ? kstMinute(r.extendedAt) : '';
   const meaning = String(stockReportMeaning(brief, { afterHours, withReaction: false })?.text || '').replace(/\.$/, '');
-  return [reaction ? `${reaction}${at ? `, ${at} 체결` : ''}` : '', meaning].filter(Boolean).join(' · ');
+  const text = [reaction ? `${reaction}${at ? `, ${at} 체결` : ''}` : '', meaning].filter(Boolean).join(' · ');
+  return { text, summary: resultSaid(brief).text || meaning || text };
 }
 
 export function articleFactReader({ day = null, briefs = null, calendar = null, afterHours = null, nowMs = Date.now() } = {}) {
@@ -49,7 +51,7 @@ export function articleFactReader({ day = null, briefs = null, calendar = null, 
         // A report reads as the price's answer (event-briefs.js reportReaction, with a latest trade's time) and the result in
         // the words 종목 uses (stock-report-tie.js stockReportMeaning), never the release's own headline.
         const report = brief.kind === 'earnings' ? reportFact(brief, afterHours) : '';
-        if (report) return { kind: ARTICLE_FACT_KINDS.figure, text: report, source: 'brief' };
+        if (report?.text) return { kind: ARTICLE_FACT_KINDS.figure, ...report, source: 'brief' };
         const kind = Array.isArray(brief.figures) && brief.figures.length ? ARTICLE_FACT_KINDS.figure : ARTICLE_FACT_KINDS.report;
         return { kind, text: koreanReleaseText(brief.headline), source: 'brief' };
       }

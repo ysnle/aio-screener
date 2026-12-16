@@ -2,6 +2,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { MACRO_CALENDAR_RELEASES } from './lib/official-calendars.mjs';
 import { fileURLToPath } from 'node:url';
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -14,12 +15,16 @@ const LOOKAHEAD_DAYS = 400;
 
 // The IDs and names are taken from FRED's release catalogue. FOMC, BOK, ISM,
 // and non-release events use separately sourced annual official calendars.
-const RELEASES = [
-  { calendarId: 'us-retail', releaseId: 9, releaseName: 'Advance Monthly Sales for Retail and Food Services' },
-  { calendarId: 'us-cpi', releaseId: 10, releaseName: 'Consumer Price Index' },
-  { calendarId: 'us-nfp', releaseId: 50, releaseName: 'Employment Situation' },
-  { calendarId: 'us-pce', releaseId: 54, releaseName: 'Personal Income and Outlays' }
-];
+const RELEASE_NAMES = {
+  'us-retail': 'Advance Monthly Sales for Retail and Food Services',
+  'us-cpi': 'Consumer Price Index',
+  'us-ppi': 'Producer Price Index',
+  'us-nfp': 'Employment Situation',
+  'us-pce': 'Personal Income and Outlays'
+};
+const RELEASES = Object.entries(MACRO_CALENDAR_RELEASES).map(([calendarId, releaseId]) => ({
+  calendarId, releaseId, releaseName: RELEASE_NAMES[calendarId]
+}));
 const ANNUAL_CALENDARS = [
   {
     filePrefix: 'us-ism-mfg',

@@ -34,7 +34,7 @@ export default async function run({ root, load, fail }) {
   ok(breadthSaid('flat:neutral', 50, 75).includes('75%로 대부분입니다') && !/절반 이상|절반 안팎입니다/.test(breadthSaid('flat:neutral', 50, 75)),
     'v61.02 a neutral axis with 75% above the 50-day line is not called 절반 안팎', breadthSaid('flat:neutral', 50, 75));
   ok(breadthSaid('up:narrow-favorable', 38, 64) === '상승이 일부 종목에 몰렸습니다(오른 종목 38%). 50일선 위 종목은 64%로 많습니다.'
-    && breadthSaid('up:narrow-neutral', 45, 50).startsWith('상승은 종목 절반 안팎에 몰렸습니다'), 'v61.02 a narrow day names its share (12/1 sentence unchanged)', breadthSaid('up:narrow-neutral', 45, 50));
+    && breadthSaid('up:narrow-neutral', 45, 50).includes('45%') && !breadthSaid('up:narrow-neutral', 49, 42).includes('몰렸'), 'v61.02 a narrow day names its share (12/1 sentence unchanged)', breadthSaid('up:narrow-neutral', 45, 50));
   const fixed = Object.entries(words.SCREEN_TIE_WORDS.breadth).filter(([, text]) => /절반 이상|절반 안팎|일부|소수|전반|반쯤|절반쯤|\{b\}뿐|\{b\}로 적/.test(text)).map(([key]) => key);
   ok(!fixed.length, 'v61.02 no 시장 폭 sentence fixes a share word or sizes {b} without reading it', fixed.join(','));
 

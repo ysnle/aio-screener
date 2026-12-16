@@ -87,7 +87,8 @@ export function guidanceMidpoint(value) {
   if (!amounts.length || amounts.length > 2) return null;
   return amounts.length === 2 ? (amounts[0] + amounts[1]) / 2 : amounts[0];
 }
-export const isRevenueGuide = (row) => /매출/.test(row?.label || '') && !/총이익|이익률|마진/.test(row?.label || '');
+// Only period and accounting qualifiers may precede consolidated revenue. A product or region is a different metric.
+export const isRevenueGuide = (row) => /^(?:\s|FY|Q[1-4]|\d|년|회계연도|연간|분기|다음|이번|예상|가이던스|전망|GAAP|비|연결|전사|전체|총|순|total|net|consolidated)*(?:매출(?:액)?|revenues?)(?=$|\s|\(|성장률)/i.test(row?.label || '') && !/총이익|이익률|마진|margin/i.test(row.label);
 
 /**
  * The next quarter's revenue guidance row and the expectation it can be held against: { row, mid, estimate, vsPct } —

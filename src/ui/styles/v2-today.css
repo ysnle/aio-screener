@@ -367,7 +367,7 @@
 /* 2 왜: one row per company — the name (to its 종목), what happened, the move, the report. */
 #page-home .home-why__rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 0.5px solid rgba(var(--ink-rgb), 0.12); }
 #page-home .home-why__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); font-size: 14px; line-height: 1.5; }
-#page-home .home-why__name { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
+#page-home .home-why__name { flex: 0 1 auto; min-inline-size: 4em; max-inline-size: 30%; text-align: start; overflow-wrap: anywhere; min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); text-underline-offset: 3px; }
 #page-home .home-why__what { flex: 1 1 0; min-width: 0; color: var(--color-text-secondary); }
 /* v61.02: the event words link to their report — a link by its hover underline, in the row's text colour; inline padding
    lifts the tap box to 24px without moving the line (sized from the font). */
@@ -420,10 +420,18 @@
 #page-home .home-korea__note { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-secondary); }
 /* 6 오늘 밤과 다음 일정: tonight's sentence, the passed results, the next dated items. */
 #page-home .home-ahead__tonight { font-weight: 600; }
-#page-home .home-ahead__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; }
+#page-home .home-ahead__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
 #page-home .home-ahead__list.is-passed { padding-bottom: 10px; border-bottom: 0.5px solid rgba(var(--ink-rgb), 0.12); }
-#page-home .home-ahead__item { display: grid; align-content: start; gap: 2px; }
+#page-home .home-ahead__item { display: grid; align-content: start; gap: 3px; padding-inline-start: 12px; border-inline-start: 2px solid rgba(var(--ink-rgb), .18); overflow-wrap: anywhere; }
+#page-home .is-passed .home-ahead__item { border-color: var(--color-text-secondary); }
+#page-home .home-ahead__detail { font-size: 13px; font-variant-numeric: tabular-nums; }
+#page-home button.home-ahead__stock { color: inherit; font: inherit; min-height: 32px; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+@media (pointer: coarse) { #page-home button.home-ahead__stock { min-height: 44px; } }
 #page-home .home-ahead__when { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  #page-home .home-ahead__list:not(.is-passed) .home-ahead__when { min-height: 3.2em; line-height: 1.6; }
+  #page-home .home-ahead__title { display: flex; flex-wrap: wrap; column-gap: 4px; align-items: center; min-height: 32px; }
+}
 #page-home .home-ahead__title { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }
 #page-home .home-ahead__result { font-size: 12px; line-height: 1.55; color: var(--color-text-secondary); }
 /* 7 내 종목과 조건부로 볼 것. */

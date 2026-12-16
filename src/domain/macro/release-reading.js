@@ -8,14 +8,14 @@
 import { releaseZones } from './release-zones.js';
 import { monthIndex, seriesOf } from './macro-read.js';
 import { RULES } from '../rules/thresholds.js';
-import { formatKstWhen, releaseAtMs } from '../briefing/schedule.js';
+import { formatKstWhen, releaseAtMs, RELEASE_NAMES } from '../briefing/schedule.js';
 import { buildCloseSeries } from '../market/session/close-series.js';
 import { signedText, readNumber } from '../shared/number.js';
 import { isIsoDay as isoDay } from '../shared/session-date.js';
 
 const DAY = 86400000;
-export const RELEASE_NAMES = Object.freeze({ 'us-nfp': '고용보고서', 'us-cpi': '소비자물가(CPI)', 'us-pce': 'PCE 물가', 'us-retail': '소매판매' });
-const CLAUSE_NAMES = Object.freeze({ 'us-nfp': '고용', 'us-cpi': 'CPI', 'us-pce': 'PCE', 'us-retail': '소매판매' });
+export { RELEASE_NAMES };
+const CLAUSE_NAMES = Object.freeze({ 'us-nfp': '고용', 'us-ppi': 'PPI', 'us-cpi': 'CPI', 'us-pce': 'PCE', 'us-retail': '소매판매' });
 // A release the calendar says is out but whose figures are not in yet says so for this long; after it the card says the
 // figures were not received (with the release date), never "공식 수치는 다음 데이터 갱신 때" 18 days on.
 export const PENDING_NOTICE_MAX_MS = 2 * DAY;
@@ -101,6 +101,10 @@ function componentsOf(id, macroHistory, day, date) {
     const core = mom('corePceIndex');
     return core ? { period: core.period, list: [{ id: 'corePce', label: '근원 전월 대비', unit: 'mom', actual: core.value, previous: null, forecast: forecastOf('corePce') }] } : null;
   }
+  if (id === 'us-ppi') {
+    const price = mom('ppiFinalDemand');
+    return price ? { period: price.period, list: [{ id: 'ppi', label: '최종수요 전월 대비', unit: 'mom', actual: price.value, previous: null, forecast: null }] } : null;
+  }
   if (id === 'us-retail') {
     const retail = mom('retailSales');
     return retail ? { period: retail.period, list: [{ id: 'retail', label: '전월 대비', unit: 'mom', actual: retail.value, previous: null, forecast: forecastOf('retail') }] } : null;
@@ -109,7 +113,7 @@ function componentsOf(id, macroHistory, day, date) {
 }
 
 export const componentValue = (c) => valueText(c, c.actual);
-const valueText = (c, value) => (c.unit === 'k' ? man(value) : c.unit === '%' ? `${value.toFixed(1)}%` : pct(value, c.unit === 'mom' && c.id === 'retail' ? 1 : 2));
+const valueText = (c, value) => (c.unit === 'k' ? man(value) : c.unit === '%' ? `${value.toFixed(1)}%` : pct(value, c.unit === 'mom' && (c.id === 'retail' || c.id === 'ppi') ? 1 : 2));
 // "실업률 4.0%(예상 4.1%, 직전 4.1%)": the actual with the forecast and the previous print when known.
 export function componentText(c) {
   const around = [c.forecast != null ? `예상 ${valueText(c, c.forecast)}` : null, c.previous != null ? `직전 ${valueText(c, c.previous)}` : null].filter(Boolean);
@@ -190,7 +194,7 @@ export function releaseReading(id, { macroHistory = null, day = null, history = 
   const base = { id, name, date, when: releaseWhen(id, date), next };
   // The figures belong to this release when their month is the one it reports: one to two months before the release day.
   const gap = comps ? (Date.parse(date) - Date.parse(comps.period)) / DAY : NaN;
-  const matches = comps && gap > 28 && gap < 62;
+  const matches = comps && (id === 'us-ppi' ? monthIndex(date) - monthIndex(comps.period) === 1 : gap > 28 && gap < 62);
   // Figures of a later month than this release reports (a clock set back over newer data) are not this release's: no reading.
   const newer = comps && gap <= 28;
   if (newer) return null;

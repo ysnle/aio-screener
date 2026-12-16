@@ -15,6 +15,22 @@ export default async function run({ load, fail }) {
   const schedules = { 'us-nfp': ['2026-11-06', '2026-12-04'], 'us-retail': ['2026-11-17', '2026-12-16'] };
   const sat = Date.parse('2026-12-05T10:00:00Z');
 
+  const { nextCheckFact } = await load('src/domain/briefing/schedule.js');
+  const event = { id: 'us-ppi', name: '생산자물가', date: '2025-03-12' };
+  const clock = Date.parse('2025-03-12T12:30:00Z');
+  const next = (now) => nextCheckFact({ facts: [] }, '2025-03-11', now, [event]);
+  ok(next(clock - 1)?.event === event.id && !next(clock), 'PPI leaves the upcoming list at 08:30 Eastern');
+  const undated = { kind: 'upcoming', event: 'earnings', label: 'TEST', date: event.date, rank: 'minor' };
+  ok(nextCheckFact({ facts: [undated] }, '2025-03-11', clock - 1, [event]).event === event.id, 'a timed release precedes a report without a clock');
+  const rescheduled = { ...event, date: '2025-03-13' };
+  const old = { ...undated, event: event.id };
+  ok(nextCheckFact({ facts: [old] }, '2025-03-11', clock - 1, [rescheduled]).date === rescheduled.date, 'official date supersedes an earlier ledger date');
+  const price = (observations) => R.releaseReading(event.id, { schedules: { [event.id]: [event.date] }, nowMs: clock + 1,
+    macroHistory: { series: { ppiFinalDemand: { observations } } } });
+  ok(price([['2024-12-01', 99], ['2025-01-01', 100]])?.state === 'pending', 'prior PPI cannot fill a new release');
+  const print = price([['2025-01-01', 100], ['2025-02-01', 101]]);
+  ok(print?.state === 'in' && Math.abs(print.components[0].actual - 1) < 1e-6, 'final demand index change, adjacent months');
+
   // 1. Reconciliation: payrolls under the cold line with unemployment below forecast is 엇갈림, not 경기 침체 경계.
   const nfp = R.releaseReading('us-nfp', { macroHistory: mh, day, schedules, nowMs: sat });
   ok(nfp?.state === 'in' && nfp.kind === 'mixed', `release: the 12/4 jobs report reads as mixed (${nfp?.kind})`);

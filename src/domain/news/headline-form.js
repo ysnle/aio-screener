@@ -7,7 +7,7 @@ const LISTICLE_EN = /^\d+\s+.*\b(?:stocks?|picks?|etfs?)\b.*\bto \b(?:buy|own|ho
 // An English title that opens on an interrogative, or names an intraday check-in, a live page or a watch list ("Stock
 // Market Midday, Nov. 27"; a "rare midday statement" is an event and stays a report). A "Markets Wrap" title states the
 // session's move and its cause, so it stays a report.
-const EXPLAINER_EN = /^\b(?:why|what|how)\b|^here['’]s \b(?:why|what|how)\b|\b(?:stock market|markets?|stocks?) mid-?day\b|\bmid-?day \b(?:update|report|movers|recap|check|wrap)\b|\b(?:stock market today|live updates?|live coverage|stocks? to watch)\b/i;
+const EXPLAINER_EN = /^\b(?:why|what|how)\b|^here['’]s \b(?:why|what|how)\b|\b(?:stock market|markets?|stocks?) mid-?day\b|\bmid-?day \b(?:update|report|movers|recap|check|wrap)\b|\b(?:stock market today|live updates?|live coverage|(?:biggest|top|major) analyst calls(?=\s*[:：])|stocks? to watch)\b/i;
 // A Korean title that asks or explains: "이유는", "왜", a question ending ("…일까", "…할까", "사야 하나"), "중간 점검".
 const EXPLAINER_KO = /(?<![가-힣])(?:이유는|왜)(?![가-힣])|(?:일|을|할|릴|될|갈|볼|칠|낼|줄)까\s*[?？]?\s*$|(?<![가-힣])(?:사야|팔아야|해야)\s?하나\s*[?？]?\s*$|(?<![가-힣])중간\s?점검(?![가-힣])/;
 

@@ -20,7 +20,7 @@ export const FOMC_SEP_MEETINGS_PER_YEAR = 4;
 export const FED_POLICY_RATE_SOURCE = 'FRED DFEDTARL/DFEDTARU';
 export const FED_POLICY_RATE_MAX_AGE_DAYS = 5;
 export const ISM_RULE_BASIS = 'ISM release rule: manufacturing 1st, services 3rd US business day (January: 2nd/4th); federal holidays skipped';
-export const MACRO_CALENDAR_RELEASES = Object.freeze({ 'us-retail': 9, 'us-cpi': 10, 'us-nfp': 50, 'us-pce': 54 });
+export const MACRO_CALENDAR_RELEASES = Object.freeze({ 'us-retail': 9, 'us-cpi': 10, 'us-ppi': 46, 'us-nfp': 50, 'us-pce': 54 });
 
 export function missingUpcomingMacroDates(schedules, nowMs) {
   return Object.keys(MACRO_CALENDAR_RELEASES).filter((id) => {

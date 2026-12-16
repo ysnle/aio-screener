@@ -459,17 +459,15 @@ export function chartsConclusion(readings, confirmation = null) {
 // The boundary states in plain words for the lead sentence (the card heads keep INDEX_READ_WORDS; their definitions are
 // the method fold's).
 const LEAD_BOUNDARY = Object.freeze({ 'false-break': '한때 깨졌던 직전 저점을 되찾았습니다', attempt: '앞선 고점을 넘보고 있습니다', accepted: '앞선 고점 하나를 넘어 지키고 있습니다',
-  failed: '앞선 고점을 넘다 밀려났습니다', breakdown: '앞선 저점 아래로 내려갔습니다', flipped: '깨진 앞선 저점 아래에 머물러 있습니다' });
+  failed: '앞선 고점을 넘다 밀려났습니다', breakdown: '앞선 저점 아래로 내려갔습니다', flipped: '이전에 이탈한 지지선 아래에 있어 그 선이 반등의 걸림돌이 될 수 있습니다' });
 const LEAD_CONFIRM = Object.freeze({ up: '지수들이 함께 직전 고점을 넘어 상승이 확인됐습니다.', down: '지수들이 함께 직전 저점을 깨 하락이 확인됐습니다.',
   split: '지수끼리 방향이 갈려 추세는 아직 확인 전입니다.', inside: '어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다.' });
-// The market verdict (시장 상태's overall label) and what would change it, read from the charts' side.
-const LEAD_VERDICT = Object.freeze({ '부담 우세': '직전 고점을 넘는 지수가 나와야 바뀝니다', '다소 부담': '직전 고점을 넘는 지수가 나와야 바뀝니다',
-  '혼조': '직전 고점이나 저점을 먼저 넘는 쪽이 정합니다', '다소 양호': '직전 저점이 깨지면 바뀝니다', '양호 우세': '직전 저점이 깨지면 바뀝니다' });
+// Price levels describe technical confirmation. The multi-factor verdict belongs to 시장 상태.
+const LEAD_VERDICTS = new Set(['부담 우세', '다소 부담', '혼조', '다소 양호', '양호 우세']);
 
 /**
  * The 지수 view's lead: the cross-index confirmation (the head), then what the US index cards agree on — the line each last
- * crossed, grouped, the biggest group first — then the market verdict (`overall`, 시장 상태's label) with what would
- * change it from the charts' side. No figure: the cards carry them.
+ * crossed, grouped, the biggest group first — then the market verdict (`overall`, 시장 상태's label). No figure: the cards carry them.
  */
 export function chartsLeadLine(readings, confirmation, overall = null) {
   const us = (Array.isArray(readings) ? readings : []).filter((r) => r && closeSessionMarket(r.field) === 'US');
@@ -481,25 +479,25 @@ export function chartsLeadLine(readings, confirmation, overall = null) {
   if (!asOf || (!state && !tail)) return '';
   // The cross-index confirmation is the head's conclusion; the line the cards last crossed is the sentence after it.
   const crossed = state ? ` ${withTopicParticle(names.join('·'))} ${LEAD_BOUNDARY[state]}.` : '';
-  const verdict = LEAD_VERDICT[overall] ? ` 시장 판정은 '${overall}'이고, ${LEAD_VERDICT[overall]}.` : '';
+  const verdict = LEAD_VERDICTS.has(overall) ? ` 시장 판정은 '${overall}'입니다. 추세 외에 신용과 변동성도 영향을 줍니다.` : '';
   return `${md(asOf)} 종가로 ${tail || '추세 확인은 카드별로 다릅니다.'}${crossed}${laggardSaid(us.filter((r) => r.asOf === asOf))}${verdict}`;
 }
 
 /**
  * The lead's why: the US index furthest under its 50-day line when it sits at least twice as far as the next one — the
- * index pressing the rest (SOXX 12/2: -13.2% against -5.1% at most). No figure; '' when no index stands out.
+ * relative laggard (SOXX 12/2: -13.2% against -5.1% at most). No figure; '' when no index stands out.
  */
 function laggardSaid(readings) {
   const placed = readings.filter((r) => Number.isFinite(r.s50));
   const below = placed.filter((r) => r.s50 < 0).sort((a, b) => a.s50 - b.s50);
   const next = below.length ? placed.filter((r) => r !== below[0]).sort((a, b) => a.s50 - b.s50)[0] : null;
-  if (below.length && (!next || below[0].s50 <= next.s50 * 2 || next.s50 >= 0)) return ` ${withTopicParticle(below[0].label)} 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.`;
+  if (next && below[0].s50 <= next.s50 * 2) return ` ${withTopicParticle(below[0].label)} 50일선보다 가장 낮은 위치에 있습니다.`;
   // No single index stands out: the side of the 50-day line the cards share is the why (12/11: all three under it, the
   // head said only that no swing high was passed).
   if (placed.length < 2) return '';
-  if (below.length === placed.length) return ` 지수 ${placed.length}개가 모두 50일선 아래라, 50일선이 반등을 누르는 쪽입니다.`;
-  if (!below.length) return ` 지수 ${placed.length}개가 모두 50일선 위라, 50일선이 아래를 받치는 쪽입니다.`;
-  return ` 50일선 위 지수 ${placed.length - below.length}개, 아래 ${below.length}개로 갈려 한쪽으로 끌어가는 지수는 없습니다.`;
+  if (below.length === placed.length) return ` 비교 대상 ${placed.length}개 모두 50일선 아래라 중기 추세 회복을 확인하기 어렵습니다.`;
+  if (!below.length) return ` 비교 대상 ${placed.length}개 모두 50일선을 지키고 있습니다.`;
+  return ` 비교 대상 중 ${below.length}개는 50일선 아래이고 나머지는 그 선을 지켰습니다.`;
 }
 
 /**

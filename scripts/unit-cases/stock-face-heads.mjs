@@ -30,7 +30,15 @@ export default async function run({ load, fail }) {
   for (const name of ['Agentforce Apps', 'DS', 'DX']) ok(/[가-힣]/.test(segmentKoreanName({ name })), `v60.86 segment ${name} has a Korean name (${segmentKoreanName({ name })})`);
 
   // ── 재무 공시 and 개요: the verdicts in one sentence, the peer place with what it means ──
-  const { verdictHead } = await load('src/domain/fundamental/verdicts.js');
+  const { verdictHead, fundamentalVerdicts } = await load('src/domain/fundamental/verdicts.js');
+  const cashRead = (net, fcf, balance, shortTermInvestments = null) => fundamentalVerdicts({ symbol: 'TEST', marginCash: {
+    state: 'ready', periodEnd: '2025-12-31', label: 'FY2025', ladder: [{ id: 'net', value: net }], capital: { fcf }, cash: { net: balance, shortTermInvestments }
+  } })[0]?.said.text;
+  ok([-1e8, 0, 1e8].every((gap) => cashRead(15, 1e8, gap, 2e8).includes('단기투자자산')), 'The comparison includes short-term investments on either side of net debt');
+  const even = cashRead(0, 0, 0);
+  ok(even && !/적자|많습니다|적습니다/.test(even), 'Zero earnings, cash flow and debt gap are not losses or imbalances: ' + even);
+  ok(!cashRead(15, 1e8, -1e8).includes('보다 적습니다'), 'Net debt exactly equal to annual cash flow is not less');
+  ok(/설비투자/.test(cashRead(15, 1e8, 2e8)) && /설비투자/.test(cashRead(-1, -1e8, -2e8)), 'Both signs explain the comparable cash-flow calculation');
   ok(verdictHead([]) === '', 'v60.86 no verdict, no head sentence (never a "cannot" line)');
   const { peerValuationWord } = await load('src/domain/fundamental/stock-lens.js');
   const fact = { id: 'fwdPe', vsMedian: -1, rank: 5, n: 9, tied: false };

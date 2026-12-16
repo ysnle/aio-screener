@@ -552,6 +552,7 @@ body.dark-theme { --mk-neutral-bar: rgba(var(--ink-rgb), 0.22); }
 .screen-reading__ask { margin-top: 6px; }
 .investigation__verdict { font-weight: 600; }
 .screen-reading .investigation__paragraph { margin-top: 8px; }
+.investigation__list a { color: var(--color-text-primary); text-underline-offset: 3px; text-decoration: underline; }
 .investigation__list { margin: 6px 0 0; padding-left: 18px; }
 /* Rotation (rotation-block.js): 오늘's strip of group medians and 시장 상태's groups × windows heat rows. */
 .rotation-strip { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; font-size: 12px; }

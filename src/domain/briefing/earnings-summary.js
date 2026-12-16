@@ -22,7 +22,13 @@ const pct = (subject, measure, value, asOf, label, digits = 1) => claim({ subjec
 const subjectOf = (brief) => `stock:${String(brief?.symbol || '').toUpperCase()}`;
 const dayOf = (brief) => String(brief?.eventDate || '').slice(0, 10) || null;
 // The guide's face name (src/domain/content/face-terms.js: 가이던스 → 회사 전망).
-const GUIDE_NEXT_QUARTER = '다음 분기 매출 회사 전망';
+function quarterOutlook(row) {
+  const range = /^between (\d+(?:\.\d+)?)% and (\d+(?:\.\d+)?)% in USD$/i.exec(row.value);
+  if (range && /\bgrow(?:th)?\b/i.test(row.quote || '')) {
+    return say('다음 분기 매출 성장률 전망(달러 기준) {lo}~{hi}%', { lo: range[1], hi: range[2] });
+  }
+  return say('다음 분기 매출 회사 전망 {v}', { v: releaseValue(row.value) });
+}
 
 /** The brief with the calendar estimate filled at read time (a brief assembled before its calendar row was read). */
 export function filledBrief(stored, calendar = null) {
@@ -114,14 +120,16 @@ export function guidanceRead(brief, calendar = null) {
   const revenue = quarterRevenueFigure(brief);
   const reported = revenue ? guidanceMidpoint(String(revenue.value).split(/;\s*/)[0]) : null;
   const vsQuarter = mid && reported ? say('이번 분기 대비 {p}', { p: pct(subject, 'guidanceMidVsReported', (mid / reported - 1) * 100, day, '가이던스 중간값 / 이번 분기 매출') }) : NOTHING;
-  return sayJoin([say('{l} {v}', { l: GUIDE_NEXT_QUARTER, v: releaseValue(guide.value) }), vsQuarter, expectationSaid(next, subject, day)], ', ');
+  return sayJoin([quarterOutlook(guide), vsQuarter, expectationSaid(next, subject, day)], ', ');
 }
 
 /** What the release said about next: the guidance label when the brief states a direction, else its first guidance row. */
 export function guidanceSaid(brief) {
   const label = guidanceLabel(brief);
   if (label) return say(label);
-  const row = (Array.isArray(brief?.guidance) ? brief.guidance : []).find((item) => item?.label && item.value);
+  const quarter = nextQuarterGuide(brief);
+  if (quarter && /revenues?|in USD/i.test(quarter.row.label + ' ' + quarter.row.value)) return quarterOutlook(quarter.row);
+  const row = quarter?.row || (Array.isArray(brief?.guidance) ? brief.guidance : []).find((item) => item?.label && item.value);
   return row ? say(/가이던스|전망/.test(row.label) ? '{l} {v}' : '회사 전망 {l} {v}', { l: row.label, v: koreanReleaseText(row.value) }) : NOTHING;
 }
 
@@ -188,7 +196,7 @@ export function reactionGap(brief, { afterHours = null, calendar = null, reports
   const subject = subjectOf(brief);
   const reaction = reactionSaid(brief, afterHours, brief.symbol, day);
   const next = nextQuarterGuide(brief, calendar);
-  const guide = next ? sayJoin([say('{l} {v}', { l: GUIDE_NEXT_QUARTER, v: releaseValue(next.row.value) }), expectationSaid(next, subject, day)], ', ') : NOTHING;
+  const guide = next ? sayJoin([quarterOutlook(next.row), expectationSaid(next, subject, day)], ', ') : NOTHING;
   const lead = say('결과와 반대 방향의 반응: {r}.', { r: reaction });
   const said = sayJoin([lead, guide.text ? say('{g}.', { g: guide }) : NOTHING], ' ');
   const session = r?.firstDate || day;

@@ -260,7 +260,7 @@ export function peerValuationWord(read, { meaning = true } = {}) {
   if (!pe) return null;
   const peak = pe.vsMedian > 0 && read.peakEarnings;
   const light = pe.vsMedian > 0 && !peak, heavy = pe.vsMedian < 0;
-  if (peak) return `같은 업종 ${pe.n}곳 중 예상 이익 대비 주가가 ${pe.rank === 1 && !pe.tied ? '가장 낮' : `${pe.tied ? '공동 ' : ''}${pe.rank}번째로 낮`}지만, 이익이 크게 는다는 예상을 전제로 한 배수입니다.`;
+  if (peak) return `같은 업종 ${pe.n}곳 중 예상 이익 대비 주가가 ${pe.rank === 1 && !pe.tied ? '가장 낮' : `${pe.tied ? '공동 ' : ''}${pe.rank}번째로 낮`}지만, 이익이 크게 늘어난다는 가정이 들어 있습니다.`;
   // Above the median it is counted from the top ("5번째로 높아"), so the place and the burden read the same way.
   const place = pe.rank === 1 && !pe.tied ? '가장 낮' : pe.rank === pe.n && !pe.tied ? '가장 높' : heavy ? `${pe.tied ? '공동 ' : ''}${pe.n - pe.rank + 1}번째로 높` : `${pe.tied ? '공동 ' : ''}${pe.rank}번째로 낮`;
   // `meaning: false` (the head already says the burden, peerValuationMeaning): the place alone.

@@ -35,13 +35,16 @@ function healthVerdict(symbol, marginCash, history) {
   const sound = net > 0 && fcf > 0 && (debtYears == null || debtYears <= DEBT_YEARS_CARRIED) && !thinCash;
   const weak = net <= 0 && fcf <= 0;
   const parts = [
-    net > 0 ? say('매출의 {m}가 순이익으로 남고', { m: fig('netMargin', net, 'share', '순이익률') }) : say('순이익이 적자이고', {}),
-    fcf > 0 ? say('쓰고 남은 현금이 한 해 {f}입니다', { f: fig('freeCashFlow', fcf, 'usd', '잉여현금흐름') }) : say('번 현금보다 쓴 현금이 {f} 많습니다', { f: fig('freeCashFlow', -fcf, 'usd', '잉여현금 유출') })
+    net > 0 ? say('매출의 {m}가 순이익으로 남고', { m: fig('netMargin', net, 'share', '순이익률') }) : say(net < 0 ? '순손실이 났고' : '순이익은 없지만 손실도 없고', {}),
+    fcf === 0 ? say('영업현금흐름과 설비투자액이 같습니다', {})
+      : fcf > 0 ? say('영업현금흐름에서 설비투자액을 뺀 금액은 {f}입니다', { f: fig('freeCashFlow', fcf, 'usd', '잉여현금흐름') }) : say('영업현금흐름에서 설비투자를 빼면 {f}가 부족합니다', { f: fig('freeCashFlow', -fcf, 'usd', '잉여현금 유출') })
   ];
   const tail = [];
-  if (gap != null && gap >= 0) tail.push(say('현금이 장기부채보다 {n} 많습니다', { n: fig('netCash', gap, 'usd', '순현금') }));
-  else if (debtYears != null) tail.push(debtYears <= 1 ? say('장기부채가 현금보다 {n} 많지만 한 해 남는 현금보다 적습니다', { n: fig('netDebt', -gap, 'usd', '순부채') })
-    : say('장기부채가 현금보다 {n} 많아, 남는 현금으로 {y}치입니다', { n: fig('netDebt', -gap, 'usd', '순부채'), y: fig('netDebtYears', debtYears, 'years', '순부채 ÷ 잉여현금', 1) }));
+  const funds = marginCash.cash?.shortTermInvestments > 0 ? '현금과 단기투자자산의 합계' : '현금';
+  if (gap === 0) tail.push(say('장기부채는 {funds} 규모와 같습니다', { funds }));
+  else if (gap > 0) tail.push(say('{funds} 규모가 장기부채보다 {n} 큽니다', { funds, n: fig('netCash', gap, 'usd', '순현금') }));
+  else if (debtYears != null) tail.push(debtYears < 1 ? say('장기부채가 {funds}보다 {n} 많지만 한 해 남는 현금보다 적습니다', { funds, n: fig('netDebt', -gap, 'usd', '순부채') })
+    : say('장기부채가 {funds}보다 {n} 많아, 한 해 잉여현금흐름의 {y}치입니다', { funds, n: fig('netDebt', -gap, 'usd', '순부채'), y: fig('netDebtYears', debtYears, 'years', '순부채 ÷ 잉여현금', 1) }));
   if (thinCash) tail.push(say('들어온 현금이 장부 이익보다 적습니다(영업현금흐름 ÷ 순이익 {r})', { r: fig('cashRatio', ratio, 'ratio', '영업현금흐름 ÷ 순이익') }));
   if (overReturned) tail.push(say('남은 현금보다 많은 {r}를 자사주 매입·배당에 썼습니다', { r: fig('shareholderReturn', returned, 'usd', '주주환원') }));
   const said = sayJoin([say('{a}, {b}.', { a: parts[0], b: parts[1] }), ...tail.map((part) => say('{p}.', { p: part }))], ' ');

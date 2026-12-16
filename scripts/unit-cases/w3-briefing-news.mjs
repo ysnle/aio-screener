@@ -7,6 +7,19 @@ export default async function run({ root, load, fail }) {
   const ok = (cond, label, detail = '') => { if (!cond) fail(`${label}${detail ? ` (${detail})` : ''}`); };
   const source = (file) => readFileSync(path.join(root, file), 'utf8');
 
+  const { FACE_TERMS } = await load('src/domain/content/face-terms.js');
+  const baseTerm = new RegExp(FACE_TERMS.find(({ id }) => id === 'base').pattern);
+  ok(baseTerm.test('초기 베이스') && !baseTerm.test('기업용 데이터베이스'), '차트 용어와 데이터베이스 구분');
+
+  const { guidanceRead } = await load('src/domain/briefing/earnings-summary.js');
+  const segment = { label: '2분기 클라우드 매출 가이던스', value: '70%' };
+  const total = { label: '2분기 total revenues 가이던스(USD)', value: 'between 12% and 16% in USD', quote: 'Total revenues are expected to grow between 12% and 16% in USD.' };
+  for (const guidance of [[segment, total], [total, segment]]) {
+    const line = guidanceRead({ symbol: 'TEST', guidance }).text;
+    ok(line.includes('12~16%') && line.includes('달러') && !line.includes('70%'), '사업부와 전사 매출 전망 구분', line);
+  }
+  ok(!guidanceRead({ guidance: [segment] }).text, '사업부 단독 전망은 전사 전망으로 표시하지 않음');
+
   // A-04: the channel card said "실적은 예상 상회 7곳, 하회 0곳" while 발표's checked briefs put Costco and Adobe below the
   // estimate. The tally is counted from the rows the card prints (a mixed quarter in its own class), and a quarter a checked
   // brief summarises is the brief's, not the channel's.
@@ -35,6 +48,8 @@ export default async function run({ root, load, fail }) {
 
   // A-10: a reason that names only the kind of its source ("보도", "관련 보도", "외 5건") prints nothing.
   const rt = await load('src/domain/news/reason-text.js');
+  ok(rt.reportTopic('신제품 출시를 연기했다는 보도를 부인').includes('부인'), '발표 부인을 사실로 바꾸지 않음');
+  ok(rt.reportTopic('신제품 기능을 연기했다고 밝혔다').includes('연기') && rt.reportTopic('신제품 기능을 출시했다') === '신제품 기능을 출시했다', '발표와 연기 구별');
   ok(['보도', ' 관련 보도 ', '언론 보도 외 5건', '외 5건', '', null, '미확인 보도.'].every((text) => rt.isKindOnlyReason(text))
     && !['계약·제휴 보도', '금리 인상 우려 보도', '시장 전반 하락에 하드웨어·기기 동반 하락'].some((text) => rt.isKindOnlyReason(text)),
   'v61.02 a kind-only reason is no reason; a reason that names its subject is');
@@ -49,7 +64,7 @@ export default async function run({ root, load, fail }) {
   const untranslated = bd.companyCause(day, { title: '', link: 'https://n/1' });
   ok(untranslated?.news && untranslated.title === 'Nvidia stock sinks 5% as chips take a hit' && untranslated.text === '', 'v61.02 an untranslated linked report is a link to 뉴스 with its own headline as the hover');
   // A-10: a translation left in a verb's dictionary form (or failed by the producer's judge) shows its original beside it.
-  ok(rt.lowQualityTranslation('엔비디아 주식, 칩이 타격을 입어 5% 하락하다', 'Nvidia stock sinks 5%') && rt.lowQualityTranslation('업종 짓누르다', 'weigh on the sector')
+  ok(rt.lowQualityTranslation('엔비디아 주식, 칩이 타격을 입어 5% 하락하다', 'Nvidia stock sinks 5%') && rt.lowQualityTranslation('유가가 떨어지며', 'Oil drops') && rt.lowQualityTranslation('업종 짓누르다', 'weigh on the sector')
     && !rt.lowQualityTranslation('엔비디아 5% 하락했다', 'Nvidia sinks 5%') && !rt.lowQualityTranslation('매도세가 계속될 것으로 보인다', 'Selloff to continue')
     && !rt.lowQualityTranslation('코스피 하락하다', '코스피 하락') && rt.lowQualityTranslation('엔비디아 계약', 'Nvidia deal', { failed: true }),
   'v61.02 a dictionary-form or judge-failed translation is flagged; a finished headline or a Korean source is not');

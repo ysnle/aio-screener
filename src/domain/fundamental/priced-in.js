@@ -20,15 +20,15 @@ import { RULES } from '../rules/thresholds.js';
 
 /** The glossary entry the peak-earnings condition names (term-marks.js marks it on screen). */
 export const CYCLICAL_PER_TERM = '경기순환주의 PER 역설';
-export const PRICED_IN_STATES = Object.freeze({ ahead: '이익 감소를 먼저 반영', confirmed: '주가와 추정치가 함께 내려가는 중', leaning: '기대가 이미 가격에 있음', plain: '특별히 말할 것 없음' });
+export const PRICED_IN_STATES = Object.freeze({ ahead: '고점 대비 하락 · 하향 우세 아님', confirmed: '고점 대비 하락 · 하향 우세', leaning: '기대가 이미 가격에 있음', plain: '특별히 말할 것 없음' });
 /**
  * The state's meaning in one sentence without figures: the one reading of the price against the estimates that 종목 개요
  * (stock-earnings-tie.js) and 쟁점과 전망 (this module's lines) both say, so the two views cannot read the same move two ways.
  * `plain` has none (the month's direction speaks there).
  */
 export const PRICED_IN_MEANING = Object.freeze({
-  ahead: '주가는 고점에서 크게 내렸지만 이익 추정치는 내려가지 않아, 시장이 추정치보다 먼저 이익 감소를 반영하는 쪽입니다.',
-  confirmed: '주가 하락을 이익 추정치 하향이 뒤따르고 있어, 지금 배수는 아직 바닥 근거가 아닙니다.',
+  ahead: '주가는 고점보다 낮지만 최근 이익 전망은 하향이 상향보다 많지 않습니다. 주가가 같아도 예상 이익이 줄면 예상 PER은 높아집니다.',
+  confirmed: '이익 전망을 낮춘 건수가 더 많아, 지금 배수는 아직 바닥 근거가 아닙니다.',
   leaning: '고점 근처에서 이익 증가보다 높은 배수에 기대는 가격입니다.'
 });
 
@@ -65,12 +65,11 @@ export function buildPricedInRead(row, estimate, { now = Date.now() } = {}) {
   if (state === 'ahead') {
     const peak = peakEarningsCaution(view)
       ? say(' {growth.label} {growth}를 전제한 가격이라, 경기순환 업종이면 호황이 꺾이는지가 갈림입니다({term}).', { growth, term: CYCLICAL_PER_TERM }) : NOTHING;
-    const estimates = -net >= CONSENSUS_NET_REVISION_FLOOR ? '오히려 올라갔습니다' : '내려가지 않았습니다';
-    lines.push(say('{high.date} 종가는 {high.label} {high}인데 이익 추정치는 {estimates}({counts}). 시장이 추정치보다 먼저 이익 감소를 반영하고 있습니다.', { high, counts, estimates }),
+    lines.push(say('{high.date} 종가는 {high.label} {high}입니다. 이익 전망은 {counts}입니다. 주가 하락만으로 이익 감소를 단정할 수 없습니다.', { high, counts }),
       say('추정치대로면 {fpe.label} {fpe}로 {tpe.label} 이익 기준({tpe})보다 낮은 가격이고, 이익이 {cut.label}보다 {cut} 넘게 줄면 그렇지 않습니다.{peak}', { fpe, tpe, cut, peak }));
   } else if (state === 'confirmed') {
-    lines.push(say('{high.date} 종가는 {high.label} {high}이고, 이익 추정치도 내려가는 중입니다({counts}).', { high, counts }),
-      say('주가 하락을 추정치 하향이 뒤따르고 있어, {fpe.label} {fpe}({tpe.label} 이익으로 {tpe})는 아직 바닥 근거가 아닙니다.', { fpe, tpe }));
+    lines.push(say('{high.date} 종가는 {high.label} {high}입니다. 이익 전망은 {counts}입니다.', { high, counts }),
+      say('이익 전망을 낮춘 건수가 더 많아, {fpe.label} {fpe}({tpe.label} 이익으로 {tpe})는 아직 바닥 근거가 아닙니다.', { fpe, tpe }));
   } else if (state === 'leaning') {
     lines.push(say('{high.date} 종가는 {high.label} {high}로 고점 근처이고, PER은 {tpe.label} 4개 분기 이익으로 {tpe}입니다. {growth.label} 증가는 {growth}라, 이익보다 높은 배수에 기대는 가격입니다.', { high, tpe, growth }));
   } else {

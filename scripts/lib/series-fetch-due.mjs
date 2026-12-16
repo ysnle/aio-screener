@@ -13,7 +13,7 @@ export const SERIES_MIN_AGE_HOURS = Object.freeze({ daily: 3, weekly: 12, monthl
 export const RELEASE_PRINT_ET = '08:30';
 export const RELEASE_WATCH_HOURS = 12;
 export const SERIES_RELEASE_CALENDAR = Object.freeze({
-  CPIAUCSL: 'us-cpi', CPILFESL: 'us-cpi', CPIAUCNS: 'us-cpi', CPILFENS: 'us-cpi', CUSR0000SAH1: 'us-cpi', CUSR0000SASL2RS: 'us-cpi',
+  PPIFIS: 'us-ppi', CPIAUCSL: 'us-cpi', CPILFESL: 'us-cpi', CPIAUCNS: 'us-cpi', CPILFENS: 'us-cpi', CUSR0000SAH1: 'us-cpi', CUSR0000SASL2RS: 'us-cpi',
   PCEPI: 'us-pce', PCEPILFE: 'us-pce',
   UNRATE: 'us-nfp', PAYEMS: 'us-nfp', CES0500000003: 'us-nfp',
   RSAFS: 'us-retail',

@@ -22,8 +22,10 @@ export function formatPayrollChange(thousands) {
 
 // '직전' names the month of the print it shows: a held September CPI read as the latest release beside the next date.
 const printMonth = (snap, key) => { const month = Number(String(snap?._fieldTs?.[`macro_${key}`] || '').slice(5, 7)); return month ? `(${month}월분)` : ''; };
+export const RELEASE_NAMES = Object.freeze({ 'us-nfp': '고용보고서', 'us-ppi': '생산자물가(PPI)', 'us-cpi': '소비자물가(CPI)', 'us-pce': 'PCE 물가', 'us-retail': '소매판매' });
 const RELEASE_PROFILES = Object.freeze({
   'us-nfp': { label: '미국 고용보고서 (비농업 고용·실업률)', et: [8, 30], why: '고용이 강하면 금리를 높게 둘 근거가 커져 금리·달러 상승 요인', last: (snap) => formatPayrollChange(snap.nfp) != null && snap.unemployment != null ? `직전 ${formatPayrollChange(snap.nfp)}, 실업률 ${snap.unemployment}%` : null },
+  'us-ppi': { label: '미국 생산자물가 (PPI)', et: [8, 30], why: '생산자가 받는 가격의 변화로 물가 압력을 가늠합니다.', last: () => null },
   'us-cpi': { label: '미국 소비자물가 (CPI)', et: [8, 30], why: '예상보다 높으면 금리 상승·성장주 부담', last: (snap) => snap.cpi != null ? `직전 ${snap.cpi}%${printMonth(snap, 'cpi')}, 근원 ${snap.coreCpi ?? '—'}%${printMonth(snap, 'coreCpi')}` : null },
   'us-pce': { label: '미국 PCE 물가', et: [8, 30], why: '연준이 가장 중시하는 물가 지표', last: (snap) => snap.pce != null ? `직전 ${snap.pce}%${printMonth(snap, 'pce')}, 근원 ${snap.corePce ?? '—'}%${printMonth(snap, 'corePce')}` : null },
   'us-ism-mfg': { label: 'ISM 제조업 지수', et: [10, 0], why: '50 위면 제조업 확장, 경기 방향 확인', last: (snap) => snap.ismPmi != null ? `직전 ${snap.ismPmi}` : null },
@@ -146,18 +148,25 @@ const rankOrder = (fact) => { const at = NEXT_RANKS.indexOf(fact?.rank); return 
  * hour), the higher rank first. Ranked items (lead/major/minor) first; background rows only when nothing ranked is ahead.
  * 12/11: the head said 12/16 소매판매 (a ranked-first pick) while the block below said 12/14 오라클. null without an item.
  */
-export function nextCheckFact(day, asOf, nowMs = Date.now()) {
+export function nextCheckFact(day, asOf, nowMs = Date.now(), events = []) {
   const ahead = (Array.isArray(day?.facts) ? day.facts : [])
     .filter((fact) => fact?.kind === 'upcoming' && fact.label && isIsoDay(String(fact.date || '')) && fact.date > (asOf || '') && !(factReleaseMs(fact) <= nowMs))
     .sort(nextOrder);
-  return ahead.find((fact) => NEXT_RANKS.includes(fact.rank)) || ahead[0] || null;
+  // The official calendar can update before the day ledger. Keep the ledger row when both have the event.
+  const releases = (Array.isArray(events) ? events : []).filter(({ id, date, name }) => name && date > (asOf || '') && releaseAtMs(id, date) > nowMs)
+    .map(({ id, date, name }) => ({ id: `upcoming:${id}:${date}`, event: id, date, label: name, kind: 'upcoming' }));
+  const current = ahead.filter((fact) => !releases.some((release) => release.event === fact.event && release.date > fact.date));
+  const ranked = current.find((fact) => NEXT_RANKS.includes(fact.rank));
+  return [ranked, ...releases].filter(Boolean).sort(nextOrder)[0] || current[0] || null;
 }
 /** The order nextCheckFact reads upcoming items in (exported for the fork pick, which reads the same list). */
 export function nextOrder(a, b) {
   if (a.date !== b.date) return a.date.localeCompare(b.date);
   const ca = factClockMs(a), cb = factClockMs(b);
   if (ca != null && cb != null && ca !== cb) return ca - cb;
-  return rankOrder(a) - rankOrder(b) || Number(b.materiality || 0) - Number(a.materiality || 0) || (ca ?? Infinity) - (cb ?? Infinity);
+  if (ca == null && a.event === 'earnings' && cb != null) return 1;
+  if (cb == null && b.event === 'earnings' && ca != null) return -1;
+  return rankOrder(a) - rankOrder(b) || Number(b.materiality || 0) - Number(a.materiality || 0);
 }
 
 /** The schedule block's title from the clock: '오늘 밤과 다음 일정' only when an item falls later today (KST), else '다음 일정'. */

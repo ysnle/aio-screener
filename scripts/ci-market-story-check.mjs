@@ -791,7 +791,7 @@ await runSections('market-story', [
     assert.equal(spread.session?.shapeKey, 'broad-down', 'v60.95 the shape key is unchanged');
     // A second broad session in a row is the plain sentence again.
     const day4 = after(day3, '2026-11-27', { sox: 0.97, ndx: 0.985, spx: 0.988, rsp: 0.99, dow: 0.99 });
-    assert.equal(build(day4).session?.shape?.text, '시장 전체가 함께 내렸습니다.', 'v60.95 broad after broad');
+    assert.equal(build(day4).session?.shape?.text, '주도주와 동일가중 지수가 함께 내렸습니다.', 'v60.95 broad after broad');
   });
   check('v60.55 the session leads: its moves, what the signs say together, and the share of the rebound given back', () => {
     assert.deepEqual(gave.lines.map((line) => line.id).slice(0, 5), ['session', 'gathered', 'split', 'after-hours', 'lede'], 'v60.55 session-read');
@@ -833,9 +833,16 @@ await runSections('market-story', [
     assert.equal(said(quiet, 'session').text, '11/24 반도체(SOX) +0.3%, 나스닥 100 +0.2%, S&P 500 +0.1%, 동일가중 +0.1%.', 'v60.55 session-read');
     assert.equal(said(quiet, 'gathered').text, '', 'v60.55 session-read');
     // The head of a quiet day is a rule sentence, never the figure strip (DESIGN §6.2 (c)); the moves line stays figures.
-    assert.equal(quiet.session?.shape?.text, '뚜렷한 방향 없이 지수는 1% 안에서 움직인 날입니다.', 'v60.86 a quiet day still has a head sentence');
+    assert.equal(quiet.session?.shape?.text, '뚜렷한 방향 없이 나스닥 100은 1% 안에서 움직인 날입니다.', 'v60.86 a quiet day still has a head sentence');
+    for (const spx of [0.987, 1.013]) {
+      const outside = build(after(day1, '2026-11-24', { sox: 1.003, ndx: 1.002, spx, rsp: 1.001 }), { day: ledger('2026-11-24') });
+      assert.match(outside.session.shape.text, /S&P 500/, 'S&P 500 outside the band must be named even on a quiet Nasdaq day');
+      assert.doesNotMatch(outside.session.shape.text, /안에서 움직/);
+    }
+    const flatLeader = build(after(day1, '2026-11-24', { sox: 1.001, ndx: 0.9996, spx: 1.013, rsp: 1.001 }), { day: ledger('2026-11-24') });
+    assert.match(flatLeader.session.shape.text, /보합/, 'the shape and move strip agree at rounding precision');
     const semisOnly = build(after(day1, '2026-11-24', { sox: 1.039, ndx: 1.009, spx: 1.001, rsp: 1.001 }), { day: ledger('2026-11-24') });
-    assert.equal(semisOnly.session?.shape?.text, '반도체가 앞서 올랐고, 지수는 1% 안에서 움직인 날입니다.', 'v60.86 a semis-only day (12/3 live) has a head sentence');
+    assert.equal(semisOnly.session?.shape?.text, '반도체가 앞서 올랐고, 나스닥 100은 1% 안에서 움직인 날입니다.', 'v60.86 a semis-only day (12/3 live) has a head sentence');
     assert.equal(semisOnly.session?.shapeKey, null, 'v60.86 the quiet head adds no shape key (bridges read none)');
   });
   check('v60.85 a quiet Nasdaq-100 can still split: semis fell, the equal weight rose — the shape is said; a 0.0% move reads 보합 with its side', () => {

@@ -77,13 +77,13 @@ export default async function run({ root, load, fail }) {
   ok(repeated && !share.hidden, 'v61.02 the day share is said once: the head when it reads the same session, else its own line');
 
   // D5. "다음 확인" is the day's one item (schedule.js nextCheckFact); 매크로 and 금리와 환율 printed their own release under it.
-  const OWNERS = { 'src/ui/components/home-face.js': /nextCheckFact/, 'src/ui/components/briefing-report.js': /nextOf\(/, 'src/domain/market/story/day-narrative.js': /nextCheckFact/, 'src/domain/news/news-head.js': /nextCheckFact/ };
+  const OWNERS = { 'src/ui/components/home-face.js': /narrative\.nextFact/, 'src/ui/components/briefing-report.js': /narrative\.nextFact/, 'src/domain/market/story/day-narrative.js': /nextCheckFact/, 'src/domain/news/news-head.js': /nextCheckFact/ };
   const labelled = srcFiles('src').filter((rel) => rel !== 'src/domain/content/display-names.js' && /[`'"]다음 확인(?=[:은 ,])/.test(code(rel)));
-  const strays = labelled.filter((rel) => !OWNERS[rel] || !OWNERS[rel].test(read(rel)));
+  const strays = labelled.filter((rel) => !OWNERS[rel] || !OWNERS[rel].test(code(rel)));
   ok(!strays.length && labelled.length === Object.keys(OWNERS).length, 'v61.02 every face string starting "다음 확인" is printed by a nextCheckFact owner', `${strays.join(', ')} | ${labelled.join(', ')}`);
   const names = await load('src/domain/content/display-names.js');
   const { ratesWatchLine } = await load('src/ui/components/rate-hub.js');
-  ok(ratesWatchLine([{ id: 'disinflation', ok: false, next: '1/13(수) 22:30 KST CPI' }]).startsWith(`${names.CROSSROAD_NAME}: 1/13`), 'v61.02 금리와 환율\'s release that can change its condition is its 다음 갈림길');
+  ok(ratesWatchLine([{ id: 'disinflation', ok: false, nextRelease: { label: '1/13(수) 22:30 KST CPI', atMs: Date.UTC(2027, 0, 13, 13, 30) } }]).startsWith(`${names.CROSSROAD_NAME}: 1/13`), 'v61.02 금리와 환율\'s release that can change its condition is its 다음 갈림길');
 
   // D6. 시장 상태 › 한국: the 12/11 -5.4% session was judged by a five-session won window that ended 12/10.
   const { crossReadings } = await load('src/domain/market/regime/cross-readings.js');
@@ -124,6 +124,9 @@ export default async function run({ root, load, fail }) {
   const walk = (node) => { if (node?.className === 'br-earnings__reaction') cellsText.push(node.textContent); (node?.children || []).forEach(walk); };
   walk(edoc.getElementById('briefing-earnings-table'));
   ok(cellsText[0] === '-0.1% 장전 12/11 23:25', 'v61.02 a table value and its basis are separate words', JSON.stringify(cellsText));
+  const headline = '신규 서비스 출시';
+  const linked = home.whyRow(createFakeDocument(), { sym: 'NVDA', label: '엔비디아', what: { text: '보도' }, cause: { title: headline, link: 'https://example.test/report' }, move, change: -5.5 });
+  ok(linked.children.some((node) => node.tagName === 'A' && node.textContent === headline), 'A kind-only reason must give way to its actual report');
   const priced = home.whyRow(createFakeDocument(), { sym: 'ORCL', label: '오라클', what: { text: '장 마감 뒤 실적: 매출이 예상보다 낮음' }, move, change: -0.1, basis: '장전' });
   const num = priced.children.find((child) => child.className === 'home-why__num')?.textContent || '';
   ok(/% 장전$/.test(num), 'v61.02 오늘\'s why number and its basis are separate words', num);

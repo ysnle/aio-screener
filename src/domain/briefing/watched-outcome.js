@@ -13,6 +13,7 @@ import { resultSaid } from './reaction-read.js';
 import { provisionalWaiting } from './brief-read.js';
 // The parts are the earnings summary's (earnings-summary.js), so this line and the summary never word a report twice.
 import { filledBrief, guidanceSaid, reactionSaid, growthSaid } from './earnings-summary.js';
+import { RELEASE_NAMES } from './schedule.js';
 import { awaitingText } from '../fundamental/earnings-schedule.js';
 import { isIsoDay } from '../shared/session-date.js';
 
@@ -65,9 +66,9 @@ export function eventOutcome(event) {
  * printed items, else the awaiting wording. null when the board does not read this release (FOMC: its brief is 브리핑's).
  */
 export function releaseOutcome({ id, date }, releases = []) {
-  const row = (Array.isArray(releases) ? releases : []).find((item) => item?.id === id && item.date >= date) || null;
-  if (!row) return id && ['us-pce', 'us-cpi', 'us-nfp', 'us-retail'].includes(id) ? { phase: 'awaiting', said: say('발표됨') } : null;
-  if (row.pending || !row.items?.length) return { phase: 'awaiting', said: say('발표됨') };
+  const row = (Array.isArray(releases) ? releases : []).find((item) => item?.id === id && item.date === date) || null;
+  if (!row) return Object.hasOwn(RELEASE_NAMES, id) ? { phase: 'awaiting', said: say('발표 시각 경과 · 수치 확인 중') } : null;
+  if (row.pending || !row.items?.length) return { phase: 'awaiting', said: say('발표 시각 경과 · 수치 확인 중') };
   return { phase: 'result', said: sayJoin(row.items.slice(0, 2).map((item) => say('{l} {v}', { l: item.label, v: item.valueText })), ', ') };
 }
 

@@ -326,7 +326,7 @@ function scheduleFacts(macroCalendar, nowMs, previous = null) {
       const at = releaseAtMs(id, date) ?? Date.parse(`${date}T13:30:00Z`);
       if (!EVENT_NAMES[id] || !(at > nowMs && at <= nowMs + 10 * DAY)) continue;
       out.push({ id: `upcoming:${id}:${date}`, kind: 'upcoming', event: id, label: EVENT_NAMES[id], date, subjects: [],
-        topics: id === 'us-nfp' ? ['jobs', 'rates'] : ['us-cpi', 'us-pce'].includes(id) ? ['inflation', 'rates'] : ['rates', 'macro'], weight: 2 });
+        topics: id === 'us-nfp' ? ['jobs', 'rates'] : ['us-ppi', 'us-cpi', 'us-pce'].includes(id) ? ['inflation', 'rates'] : ['rates', 'macro'], weight: 2 });
     }
   }
   for (const event of SCHEDULED_EVENTS) {

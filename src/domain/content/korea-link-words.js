@@ -37,7 +37,7 @@ export const KOREA_LINK_WORDS = Object.freeze({
     'buy-week': '한 주 합은 순매수, 한 달 합은 아직 순매도입니다. 한 달 합까지 돌아서는지가 다음에 볼 것입니다.',
     // So-what: a rise foreign money sold into has the weaker footing (12/10 phone head carried no consequence).
     'sell-up': '코스피는 올랐지만 외국인이 판 상승이라, 오름세를 이어갈 힘은 아직 약한 쪽입니다. 외국인 매도가 멈추는지가 다음에 볼 것입니다.',
-    'sell-down': '외국인 순매도가 지수 하락과 같은 방향이고 한 달 합도 순매도라, 그 매도가 멈추는지가 다음에 볼 것입니다.',
+    'sell-down': '외국인은 이날도 최근 20거래일 합계로도 순매도해 코스피에 부담입니다. 다음 거래일에는 매도세가 줄어드는지 봅니다.',
     'buy-ongoing': '하루 순매수이고 한 달 합도 순매수라 지수를 받치는 쪽입니다. 한 주 합이 순매수인지가 다음에 볼 것입니다.',
     'sell-holding': '하루 순매도이고, 한 달 합은 아직 순매수입니다. 한 주 합까지 순매도로 돌아서는지가 다음에 볼 것입니다.'
   }),

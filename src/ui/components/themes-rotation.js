@@ -106,7 +106,7 @@ export function rotationWindowsLine(read) {
   const top5 = groups.filter((id) => s5.leaders?.includes(id)).sort((a, b) => (s5.rel[b] ?? -Infinity) - (s5.rel[a] ?? -Infinity))[0] || null;
   const lead20 = groups.filter((id) => s20.leaders?.includes(id));
   const names = (ids) => ids.map((id) => read.labelOf(id)).join('·');
-  const behind = groups.filter((id) => read.windows.every((item) => !item.cells?.[id] || item.laggards?.includes(id)) && read.windows.some((item) => item.cells?.[id]));
+  const behind = groups.filter((id) => read.windows.every((item) => item.cells?.[id] && item.laggards?.includes(id)));
   const parts = [];
   // Ahead of the reference is not up: a leader that fell over the window fell less, and no money "went" there.
   const rose = (w, id) => Number.isFinite(w.cells?.[id]?.median) && w.cells[id].median > 0;
@@ -116,6 +116,7 @@ export function rotationWindowsLine(read) {
   else if (top5 && lead20.includes(top5)) parts.push(rose(s5, top5) && rose(s20, top5)
     ? `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 테마 종목 전체보다 앞섰습니다.`
     : `5거래일과 20거래일 모두 ${withSubjectParticle(read.labelOf(top5))} 테마 종목 전체보다 앞서, 상대적으로 버틴 쪽입니다.`);
+  else if (lead20.length === 1 && s5.laggards?.includes(lead20[0])) parts.push(`${withTopicParticle(names(lead20))} 20거래일 동안 테마 전체를 앞섰지만 최근 5거래일은 뒤처졌습니다.`);
   else if (lead20.length) parts.push(`20거래일로 앞선 곳은 ${names(lead20)}입니다.`);
   if (behind.length) parts.push(`${withTopicParticle(names(behind))} 모든 기간에서 테마 종목 전체보다 뒤처졌습니다.`);
   return parts.join(' ');

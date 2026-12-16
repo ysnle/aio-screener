@@ -130,6 +130,20 @@ export function earningsCalendarDays(from, to) {
   return days;
 }
 // One row per symbol and date; a later (day-query) row fills fields the week row left empty.
+// A dated issuer notice can supersede a provider estimate. Never redate a result or another quarter.
+const ISSUER_NOTICES = [{
+  symbol: 'NKE', providerDate: '2026-12-16', date: '2026-12-17', hour: 'amc',
+  url: 'https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call'
+}];
+
+export function confirmedEarningsDates(rows, notices = ISSUER_NOTICES) {
+  return rows.map((row) => {
+    const notice = notices.find((n) => n.symbol === row?.symbol && (n.providerDate === row.date || n.date === row.date));
+    if (!notice || row.epsActual != null || row.revenueActual != null) return row;
+    return { ...row, date: notice.date, hour: notice.hour, scheduleSource: notice.url };
+  });
+}
+
 export function mergeEarningsRows(...lists) {
   const merged = new Map();
   for (const row of lists.flat()) {
@@ -223,7 +237,7 @@ async function main() {
       .then((d) => (Array.isArray(d?.earningsCalendar) ? d.earningsCalendar : null)).catch(() => null));
   }
   const { dayRows, earningsDayGaps, ipos, iposAvailable } = earningsQueryGaps({ days, dayResults, ipoResult });
-  const earnings = mergeEarningsRows(weekRows, dayRows);
+  const earnings = mergeEarningsRows(confirmedEarningsDates(weekRows), confirmedEarningsDates(dayRows));
   console.log(`[earnings-calendar] week query ${weekRows.length} rows, day queries ${dayRows.length} (${earningsDayGaps.length} failed), merged ${earnings.length}${iposAvailable ? '' : ', ipo query failed'}`);
   const sp500 = await readJsonIf(`${ROOT}/public-data/sp500-weights.json`);
   const universe = await readJsonIf(`${ROOT}/public-data/screener-universe.json`);
@@ -238,7 +252,7 @@ async function main() {
     if (rows) upcomingRows.push(...rows); else upcomingGaps.push(day);
   }
   const universeSymbols = new Set((Array.isArray(universe?.universe) ? universe.universe : []).map((row) => String(row?.sym || '').trim().toUpperCase().replace(/[./]/g, '-')).filter((sym) => sym && !/-(KS|KQ|T|TW)$/.test(sym)));
-  const upcoming = upcomingEarningsMap([...earnings, ...upcomingRows], universeSymbols.size ? universeSymbols : null, isoDay(now));
+  const upcoming = upcomingEarningsMap([...earnings, ...confirmedEarningsDates(upcomingRows)], universeSymbols.size ? universeSymbols : null, isoDay(now));
   console.log(`[earnings-calendar] upcoming ${upcomingDays.length} day queries (${upcomingGaps.length} failed), ${Object.keys(upcoming).length} universe listings dated`);
   // S&P 500 weight per row so the briefing schedule keeps the market-moving reports (META, TSLA, NFLX) when a
   // single session carries dozens of names; the screen used to keep the first six by clock time and name.
@@ -262,6 +276,7 @@ async function main() {
       symbol: row.symbol || null,
       date: row.date || null,
       hour: row.hour || null,
+      ...(row.scheduleSource ? { scheduleSource: row.scheduleSource } : {}),
       epsEstimate: typeof row.epsEstimate === 'number' ? row.epsEstimate : null,
       revenueEstimate: typeof row.revenueEstimate === 'number' ? row.revenueEstimate : null,
       indexWeight: indexWeightOf.has(row.symbol) ? indexWeightOf.get(row.symbol) : null,

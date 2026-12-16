@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-12
+last_verified: 2026-12-16
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,36 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3125 - v61.08 - 나스닥 100의 작은 변동을 지수 전체로 확대해 설명 (2026-12-16)
+
+- symptom/reproduction: 미국 12월 15일 S&P 500이 1.3% 내렸는데 홈에는 지수가 1% 안에서 움직인 날로 표시됐다.
+- root_cause: 주도주 지수의 변동폭만 보고 전체 시장의 움직임을 설명했다.
+- fix: S&P 500의 상승·하락 폭을 따로 확인하고 작은 움직임은 관측한 나스닥 100으로 범위를 한정한다.
+- violated_rule: C9 비교 대상과 관측 기준을 확인한다
+- prevention: scripts/ci-market-story-check.mjs에서 나스닥 100이 보합권이어도 S&P 500이 양방향으로 1%를 넘은 경우를 재현한다.
+- verification/residual: node scripts/ci-market-story-check.mjs 통과. 12/15 종가 화면에서 S&P 500과 나스닥 100의 하락 폭 비교를 확인했다.
+- files: src/domain/market/story/session-read.js, scripts/ci-market-story-check.mjs
+
+## P3124 - v61.08 - 클라우드 매출 성장 전망이 회사 전체 매출 전망으로 표시됨 (2026-12-15)
+
+- symptom/reproduction: 오라클의 달러 기준 다음 분기 전체 매출 성장률 36~40% 대신 클라우드 75~81%가 표시됐다.
+- root_cause: 한국어 매출만 찾는 조건이 영문 total revenues를 놓치고 사업부 매출을 선택했다.
+- fix: 기간과 회계 기준을 제외한 전체 매출 항목만 비교하고 공시 성장률의 통화 기준을 표시한다.
+- violated_rule: C9 수치의 비교 대상과 기준을 확인한다
+- prevention: scripts/unit-cases/w3-briefing-news.mjs에서 사업부 단독과 전체 매출의 두 배열 순서를 검사한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs 통과. 실제 공시로 홈의 달러 기준 36~40%와 클라우드 실적 별도 표시를 확인했다.
+- files: src/domain/briefing/earnings-summary.js, src/domain/briefing/reaction-read.js, scripts/unit-cases/w3-briefing-news.mjs
+
+## P3123 - v61.08 - 연말에 다음 물가 발표보다 다음 해 일정을 먼저 안내 (2026-12-14)
+
+- symptom/reproduction: 12월 PCE가 남았는데 금리 화면은 다음 1월 CPI를 먼저 안내했다.
+- root_cause: 종류별 고정 순서에서 첫 항목을 뽑고 연도가 빠진 표시 문자열로 정렬했다.
+- fix: 발표 시각을 보존해 조건 안과 조건 사이에서 같은 시간순을 쓴다.
+- violated_rule: C9 현재성은 관측 시각과 달력에서 나온다
+- prevention: scripts/unit-cases/macro-faces.mjs에서 두 해에 걸친 발표 순서와 조건 간 비교를 검사한다.
+- verification/residual: node scripts/ci-esm-core-unit-check.mjs 및 로컬 금리 화면에서 12/23 PCE가 1/13 CPI보다 먼저 표시됨을 확인했다.
+- files: src/domain/scenarios/macro-crossroads.js, src/ui/components/rate-hub.js, scripts/unit-cases/macro-faces.mjs
 
 ## P3122 - v61.04 - 자료 다시 시도가 성공하면 키보드 초점이 BODY로 사라짐 (2026-12-12)
 

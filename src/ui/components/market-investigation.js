@@ -38,6 +38,7 @@ function evidenceFold(doc, investigation) {
     const causeHref = safeExternalHref(cause.url);
     if (causeHref) {
       const link = el(doc, 'a', null, ' 원문');
+      link.setAttribute('aria-label', [cause.outlet, cause.claim, '원문 열기'].filter(Boolean).join(' · '));
       link.href = causeHref;
       link.rel = 'noopener noreferrer';
       link.target = '_blank';

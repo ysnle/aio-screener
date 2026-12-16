@@ -117,7 +117,7 @@ const pointOf = (read, id) => read.points.find((point) => point.id === id)?.text
   const fixed = (sym, price, fromHigh, trailingEps, fwdEps) => buildPricedInRead({ sym, _valuationPrice: price, factorSessionDate: '2026-11-20', pctFromCloseHigh52w: fromHigh },
     { sym, asOf: '2026-11-22T00:00:00Z', fwd: { from: '2026-12', to: '2027-09', eps: fwdEps, up4w: 0, down4w: 0 }, trailing: { eps: trailingEps } }, { now: Date.parse('2026-11-23T00:00:00Z') });
   const mu = fixed('MU', 200, -51, 25, 58.8);
-  check(mu?.state === 'ahead' && /^\d+\/\d+ 종가는 52주 종가 고점 대비 -51%인데 이익 추정치는 내려가지 않았습니다/.test(mu.lines[0].text) && mu.lines[0].text.includes('시장이 추정치보다 먼저 이익 감소를 반영하고 있습니다'), `v60.50 priced-in: MU does not read as the market pricing a fall ahead of the estimates (${mu?.state}: ${mu?.lines[0]?.text})`);
+  check(mu?.state === 'ahead' && mu.lines[0].text.includes('-51%') && mu.lines[0].text.includes('수정 없음') && !mu.lines[0].text.includes('반영하고 있습니다'), 'No earnings revisions cannot prove what a price decline reflects');
   const cut = (1 - 25 / 58.8) * 100;
   check(mu?.lines[1].text.startsWith(`추정치대로면 PER 3.4배로 직전 이익 기준(8.0배)보다 낮은 가격이고, 이익이 추정치보다 ${cut.toFixed(0)}% 넘게 줄면 그렇지 않습니다.`), `v60.50 priced-in: MU condition is not the exact cut ${cut.toFixed(1)}% (${mu?.lines[1]?.text})`);
   check(mu?.text.includes(`(${CYCLICAL_PER_TERM})`) && mu.term === CYCLICAL_PER_TERM && TERM_MARKS.some(([text, term]) => text === CYCLICAL_PER_TERM && term === CYCLICAL_PER_TERM), 'v60.50 priced-in: MU caution does not name the glossary term the screen marks');
@@ -130,7 +130,7 @@ const pointOf = (read, id) => read.points.find((point) => point.id === id)?.text
   // State 2 (confirmed): far below the high with down revisions ahead by the net floor.
   const cut2 = buildPricedInRead({ sym: 'CF', _valuationPrice: 50, factorSessionDate: '2026-11-20', pctFromCloseHigh52w: -45 },
     { sym: 'CF', asOf: '2026-11-22T00:00:00Z', fwd: { from: '2026-12', to: '2027-09', eps: 4, up4w: 1, down4w: 6 }, trailing: { eps: 5 } }, { now: Date.parse('2026-11-23T00:00:00Z') });
-  check(cut2?.state === 'confirmed' && cut2.lines[1].text === '주가 하락을 추정치 하향이 뒤따르고 있어, PER 12.5배(직전 이익으로 10.0배)는 아직 바닥 근거가 아닙니다.', `v60.50 priced-in: confirmed-fall wording (${cut2?.state}: ${cut2?.lines?.[1]?.text})`);
+  check(cut2?.state === 'confirmed' && cut2.lines[1].text === '이익 전망을 낮춘 건수가 더 많아, PER 12.5배(직전 이익으로 10.0배)는 아직 바닥 근거가 아닙니다.', `v60.50 priced-in: confirmed-fall wording (${cut2?.state}: ${cut2?.lines?.[1]?.text})`);
   check(priced('SNDK') === null, 'v60.50 priced-in: SNDK (pre-split EPS against a post-split close, PE_PLAUSIBLE_MIN) gets a priced-in line');
   check(priced('BA') === null, 'v60.50 priced-in: BA (loss over the last four quarters) gets a priced-in line');
   for (const sym of ['MU', 'NVDA', 'AAPL', 'KO', 'AVGO', 'MSFT']) {

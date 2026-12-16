@@ -304,7 +304,18 @@ check('v59.42 a name that already reported leaves the unconfirmed list with its 
 });
 
 // v59.70 (lens plan step 1): an estimate keeps the first run that saw it and the last run that saw it before an actual.
-const { stampEstimateSeen } = await import('./fetch-earnings-calendar.mjs');
+const { stampEstimateSeen, confirmedEarningsDates, mergeEarningsRows: mergeSchedule } = await import('./fetch-earnings-calendar.mjs');
+{
+  const notice = { symbol: 'TEST', providerDate: '2025-01-21', date: '2025-01-22', hour: 'amc', url: 'https://example.org/ir' };
+  const estimated = { symbol: notice.symbol, date: notice.providerDate, hour: 'bmo', epsEstimate: 2 };
+  const actual = { ...estimated, epsActual: 0 };
+  const later = { ...estimated, date: '2025-04-22' };
+  const [updated, held, untouched] = confirmedEarningsDates([estimated, actual, later], [notice]);
+  assert.deepEqual(updated, { ...estimated, date: notice.date, hour: notice.hour, scheduleSource: notice.url });
+  assert.equal(held, actual);
+  assert.equal(untouched, later);
+  assert.equal(mergeSchedule([updated], [{ ...estimated, date: notice.date }]).length, 1);
+}
 check('v59.70 estimate first/last seen times survive rewrites and stop at the report', () => {
   const t1 = '2026-11-01T00:00:00.000Z', t2 = '2026-11-02T00:00:00.000Z', t3 = '2026-11-03T00:00:00.000Z';
   const pre = { symbol: 'AAA', date: '2026-11-02', epsEstimate: 1, revenueEstimate: 10, epsActual: null, revenueActual: null };

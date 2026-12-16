@@ -42,7 +42,7 @@ function shapeOf(ndx, rsp, advanceRatio, sox = null, semisPending = false) {
   if (previousShape(ndx, rsp)?.startsWith(`leaders-`) && previousShape(ndx, rsp).endsWith(side)) {
     return { key: shape, said: say(lead < 0 ? '직전 세션에는 주도주가 더 내렸는데, 이번에는 시장 전체가 함께 내렸습니다.' : '직전 세션에는 주도주가 더 올랐는데, 이번에는 시장 전체가 함께 올랐습니다.') };
   }
-  return { key: shape, said: say(lead < 0 ? '시장 전체가 함께 내렸습니다.' : '시장 전체가 함께 올랐습니다.') };
+  return { key: shape, said: say(lead < 0 ? '주도주와 동일가중 지수가 함께 내렸습니다.' : '주도주와 동일가중 지수가 함께 올랐습니다.') };
 }
 // The shape of the session before, by the same rule: its one-session moves come out of the 1- and 2-session moves.
 function previousShape(ndx, rsp) {
@@ -69,7 +69,15 @@ function splitSaid(sox, ndx, rsp, advanceRatio) {
 function quietSaid(rows) {
   const semis = rows.sox?.moves?.[1], lead = rows.ndx?.moves?.[1];
   if (!Number.isFinite(lead) || Math.abs(lead) >= R.movePct) return NOTHING;
-  const band = `지수는 ${R.movePct}% 안에서 움직인 날입니다.`;
+  const spx = rows.spx?.moves?.[1];
+  if (Number.isFinite(spx) && Math.abs(spx) >= R.movePct) {
+    const rounded = Number(lead.toFixed(1));
+    const verb = spx < 0 ? '내렸습니다.' : '올랐습니다.';
+    if (Math.sign(rounded) === Math.sign(spx)) return say('S&P 500이 나스닥 100보다 더 ' + verb);
+    const other = rounded === 0 ? '보합이었고' : rounded < 0 ? '내렸지만' : '올랐지만';
+    return say('나스닥 100은 ' + other + ' S&P 500은 ' + verb);
+  }
+  const band = `나스닥 100은 ${R.movePct}% 안에서 움직인 날입니다.`;
   if (Number.isFinite(semis) && Math.abs(semis) >= R.movePct) return say(`반도체가 앞서 ${semis > 0 ? '올랐고' : '내렸고'}, ${band}`);
   return say(`뚜렷한 방향 없이 ${band}`);
 }

@@ -46,7 +46,7 @@ export const reportedIndexCause = (day, asOf) => reportedCause(day, asOf, { subj
 export const reportedCauseSaid = (reason, titles = '지수 기사 제목') => (reason ? say(`${titles}은 ${reason.down ? '하락' : '상승'} 이유로 ${withObjectParticle(reason.cause)} 꼽았습니다.`) : NOTHING);
 
 /** The next dated item after the session: the one '다음 확인' selector (schedule.js nextCheckFact). null without one. */
-export function newsNextItem(day, asOf, nowMs) { return nextCheckFact(day, asOf, nowMs); }
+export function newsNextItem(day, asOf, nowMs, events) { return nextCheckFact(day, asOf, nowMs, events); }
 const itemName = (fact) => (fact.event === 'earnings' ? `${fact.label} 실적` : fact.label);
 
 /**
@@ -61,13 +61,13 @@ export function newsReasonSaid(day, asOf) {
 }
 
 /** The lede lines: [{ id, label, said }] — the reported reason, then the next item. Each absent without its input. */
-export function newsHeadLines(day, { nowMs = Date.now() } = {}) {
+export function newsHeadLines(day, { events, nowMs = Date.now() } = {}) {
   const asOf = day?.sessions?.us;
   if (!asOf) return [];
   const reason = newsReasonSaid(day, asOf);
   const coverageOnly = !reason.text && Array.isArray(day.facts) && day.facts.some(fact => fact?.kind === 'headline' && fact.date === asOf);
   const meaning = coverageOnly ? say('보도 빈도만으로는 지수 등락에 미친 영향을 판단하기 어렵습니다.') : reason;
-  const next = newsNextItem(day, asOf, nowMs);
+  const next = newsNextItem(day, asOf, nowMs, events);
   // An earnings time reads "한국 12/15(화) 아침"; the line drops the country word the other 다음 lines do not carry.
   const when = next ? factWhen(next).replace(/^한국\s+/, '') : '';
   return [

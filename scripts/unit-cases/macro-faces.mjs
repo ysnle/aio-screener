@@ -16,9 +16,16 @@ export default async function run({ load, fail }) {
   const { assetsDayLine, fxMeaning, faceGauge, assetsWatch } = await load('src/ui/components/macro-board.js');
   ok(/는지$/.test(assetsWatch('rsp', 'btc')) && /는지$/.test(assetsWatch('tlt', 'btc')) && assetsWatch('dxy', 'btc') === '', 'v60.86 the 자산군 head names what to watch next from the same pair; no kind, no line');
   const { ratesWatchLine } = await load('src/ui/components/rate-hub.js');
-  const watchLine = ratesWatchLine([{ id: 'disinflation', ok: false, next: '12/10(목) 22:30 KST CPI, 12/23(수) 22:30 KST PCE' }, { id: 'oil', ok: true, next: '매일 유가 종가' }, { id: 'cooling', ok: false, next: '12/4(금) 22:30 KST 고용보고서' }]);
+  const { marketInterpretation } = await load('src/data/selectors/interpretation.js');
+  const pathsFor = (jobsDate) => marketInterpretation({
+    AIO_MACRO_OFFICIAL_SCHEDULES: { 'us-cpi': ['2027-01-13'], 'us-pce': ['2026-12-23'], 'us-nfp': [jobsDate] }
+  }, { nowMs: Date.parse('2026-12-01T00:00:00Z') }).crossroads.rateHub.pathsDown.map((path) => ({ ...path, ok: false }));
+  const acrossYear = pathsFor('2027-01-08');
+  const inflation = acrossYear.find((row) => row.id === 'disinflation');
+  ok(inflation.next.indexOf('PCE') >= 0 && inflation.next.indexOf('PCE') < inflation.next.indexOf('CPI') && ratesWatchLine(acrossYear).includes('PCE'), 'December release must precede January across and within paths');
+  const watchLine = ratesWatchLine(pathsFor('2026-12-04'));
   ok(/^다음 갈림길: 12\/4\(금\) 22:30 KST 고용보고서 — 고용이 식으면/.test(watchLine), `v60.86 the 금리 view's next check is the earliest release of a condition not yet moving (${watchLine})`);
-  ok(ratesWatchLine([{ id: 'cooling', ok: true, next: '12/4 고용' }]) === '', 'v60.86 every condition moving → no next-check line');
+  ok(ratesWatchLine(acrossYear.map((path) => ({ ...path, ok: true }))) === '', 'v60.86 every condition moving → no next-check line');
   const { WATCH_LINE } = await load('src/ui/components/krw-read.js');
   ok(['quiet', 'dollar', 'korea+', 'korea-', 'offset-', 'offset+', 'both'].every((key) => /는지$/.test(WATCH_LINE[key] || '')), 'v60.86 every won split carries its next question');
   // The credit gauge beside a %p headline draws its ticks in %p too.

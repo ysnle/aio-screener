@@ -3,11 +3,11 @@
 // 오늘 can lead with them beside the FOMC brief. Observed values only; no consensus is compared here
 // (the ledger's release forecasts, from channel signals, are read by the cause model: market/day/day-cause.js).
 import { buildMacroBoard, MACRO_GROUPS } from '../macro/indicators.js';
-import { componentValue, releaseReading } from '../macro/release-reading.js';
+import { componentValue, releaseReading, RELEASE_NAMES } from '../macro/release-reading.js';
 import { releaseAtMs } from './schedule.js';
 
 const DAY = 86400000;
-export const MACRO_RELEASE_TITLES = Object.freeze({ 'us-pce': 'PCE 물가', 'us-cpi': '소비자물가(CPI)', 'us-nfp': '고용보고서', 'us-retail': '소매판매' });
+export const MACRO_RELEASE_TITLES = RELEASE_NAMES;
 // Board items carry their release dates but not the calendar id; the registry has it.
 const RELEASE_OF = Object.freeze(Object.fromEntries(MACRO_GROUPS.flatMap((group) => group.items.map((item) => [item.id, item.release || null]))));
 

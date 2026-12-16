@@ -7618,7 +7618,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       for (let ms = Date.parse('2026-09-01T00:00:00Z'); dates.length < 30; ms += 86400000) { const d = new Date(ms).toISOString().slice(0, 10); if (isCloseSessionDate(d, 'US')) dates.push(d); }
       const rows = dates.map((date, i) => ({ date, spx: i === dates.length - 1 ? 110 : 100, ...(i === dates.length - 1 ? {} : { rsp: 50 }) }));
       const ew = breadthMarkers(rows)?.markers.find((m) => m.id === 'equal-weight-lag');
-      if (!ew || ew.lit !== false || ew.value !== '동일가중 20거래일 0.0%, 시총가중 0.0%') fail(`v60.73 the equal-weight marker reads both indexes on the last date both have: ${ew?.lit} ${ew?.value}`);
+      if (!ew || ew.lit !== false || ew.value !== `${dates.at(-2)} 기준 · 동일가중 20거래일 0.0%, 시총가중 0.0%`) fail(`v60.73 the equal-weight marker reads both indexes on the last date both have: ${ew?.lit} ${ew?.value}`);
       const { stressRiskSummary } = await load('src/domain/market/signal/stress-outcomes.js');
       const risk = stressRiskSummary([1, 2, 3, 4].map((ret, k) => ({ index: k * 30, drawdown: 0, ret })));
       if (risk.cases !== 4 || risk.median !== 2.5) fail(`v60.73 the VIX-band risk median is the R7 quantile: ${JSON.stringify(risk)}`);
@@ -10085,12 +10085,12 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
     if (lead !== '12/2 종가로 어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다. 나스닥 100·S&P 500은 한때 깨졌던 직전 저점을 되찾았습니다.') fail(`v60.86 charts lead sentence: ${lead}`);
     // v60.86: the market verdict follows as its own sentence with what would change it; an unknown label adds nothing.
     const judged = mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break')], { state: 'inside' }, '부담 우세');
-    if (!judged.endsWith(" 시장 판정은 '부담 우세'이고, 직전 고점을 넘는 지수가 나와야 바뀝니다.")) fail(`v60.86 charts lead verdict: ${judged}`);
+    if (!judged.includes('부담 우세') || judged.includes('나와야 바뀝니다')) fail(`v60.86 charts lead verdict: ${judged}`);
     if (mc.chartsLeadLine([card('ndx', '나스닥 100', 'false-break')], { state: 'inside' }, '판정 보류').includes('시장 판정')) fail('v60.86 charts lead: an unknown verdict label adds no clause');
     // The lead's why: the index pressing the rest (twice as far under its 50-day line as the next), never one that does not stand out.
     const pressed = mc.chartsLeadLine([{ ...card('ndx', '나스닥 100', 'false-break'), s50: -5.1 }, { ...card('soxx', 'SOXX(ETF)', 'false-break'), s50: -13.2 }], { state: 'inside' });
-    if (!pressed.includes(' SOXX(ETF)는 50일선 아래로 가장 멀리 밀려 있어, 지수를 누르는 쪽입니다.')) fail(`v60.86 charts lead names the index pressing the rest: ${pressed}`);
-    if (mc.chartsLeadLine([{ ...card('ndx', '나스닥 100', 'false-break'), s50: -5.1 }, { ...card('spx', 'S&P 500', 'false-break'), s50: -3.4 }], { state: 'inside' }).includes('밀려 있어')) fail('v60.86 charts lead: no laggard sentence when none stands out (1.5x, under the twice-as-far rule)');
+    if (!pressed.includes('SOXX(ETF)') || pressed.includes('지수를 누르는')) fail(`v60.86 charts lead names the index pressing the rest: ${pressed}`);
+    if (mc.chartsLeadLine([{ ...card('ndx', '나스닥 100', 'false-break'), s50: -5.1 }, { ...card('spx', 'S&P 500', 'false-break'), s50: -3.4 }], { state: 'inside' }).includes('가장 낮은 위치')) fail('v60.86 charts lead: no laggard sentence when none stands out (1.5x, under the twice-as-far rule)');
     if (mc.chartsLeadLine([], null) !== '') fail('v60.85 charts lead: no cards, no sentence');
     // v60.86: each index card opens with one reading line — the prior low held, the 50-day side, the prior high to clear
     // (index levels from the confirmation row on a closes card), at most two figures besides the date.

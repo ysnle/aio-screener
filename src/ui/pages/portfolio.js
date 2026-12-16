@@ -905,15 +905,15 @@ function syncEmptyState(documentRef, root, page, { empty, preview }) {
     const hide = empty && !(preview && PREVIEW_SHOWN.has(id));
     if (hide) { if (!node.hidden) { node.hidden = true; node.dataset.pfEmptyHidden = '1'; } } else if (node.dataset.pfEmptyHidden) { node.hidden = false; delete node.dataset.pfEmptyHidden; }
   }
-  const section = documentRef.getElementById('pf-holdings-table-section');
+  const hero = documentRef.getElementById('pf-hero');
   let note = documentRef.getElementById('pf-preview-note');
   if (!preview) { note?.remove(); return; }
-  if (!note && section) {
+  if (!note && hero) {
     note = documentRef.createElement('div');
     note.id = 'pf-preview-note';
     note.className = 'briefing-empty';
     note.setAttribute('role', 'status');
-    section.prepend(note);
+    hero.before(note);
   }
   if (!note) return;
   const stop = documentRef.createElement('button');
@@ -921,7 +921,7 @@ function syncEmptyState(documentRef, root, page, { empty, preview }) {
   stop.className = 'aio-btn-table';
   stop.textContent = '미리 보기 끝내기';
   stop.addEventListener('click', () => { root.__aioPortfolioPreview = false; rerenderPortfolio?.(); });
-  note.replaceChildren(documentRef.createTextNode(`예시 미리 보기 — ${PREVIEW_HOLDINGS.map(([symbol]) => symbol).join(', ')}를 최근 종가로 평가한 화면입니다. 저장되지 않고, 추천 구성이 아니며, 매수가가 없어 손익은 비워 둡니다. `), stop);
+  note.replaceChildren(documentRef.createTextNode('예시 포트폴리오입니다. 저장되지 않으며 매수가가 없어 총 손익은 계산하지 않습니다. '), stop);
 }
 
 // The hero's risk sentence (checks.js portfolioRiskLine) under 오늘 변화, on the face; the 점검 fold holds the cards.

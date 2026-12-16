@@ -46,7 +46,7 @@ export default async function run({ root, load, fail }) {
     'v61.02 every stage-words call passes the row figures');
 
   // 5. The Korean bridge follows the live KOSPI line in the regular session.
-  ok(/\(doc\.getElementById\('regime-kr-live'\) \|\| head\)\.after\(box\)/.test(read('src/ui/components/market-regime.js')), 'v61.02 the session bridge goes after #regime-kr-live when it exists');
+  ok(/\(doc\.getElementById\('regime-kr-live'\) \|\| head\)\.after\(box\)/.test(read('src/ui/components/regime-korea-cards.js')), 'v61.02 the session bridge goes after #regime-kr-live when it exists');
 
   // 6. One price-change form on the faces this stream converted (number.js changeText); exchange rates keep two decimals.
   const converted = ['home-index-strip', 'breadth-board', 'briefing-day', 'market-story', 'move-news', 'rotation-block', 'themes-rotation', 'ticker-context',
