@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-16T01:52:29.375Z",
-  "attemptedAt": "2026-12-16T01:52:29.375Z",
-  "lastSuccessfulAt": "2026-12-16T01:52:29.375Z",
+  "generatedAt": "2026-12-16T02:22:29.280Z",
+  "attemptedAt": "2026-12-16T02:22:29.280Z",
+  "lastSuccessfulAt": "2026-12-16T02:22:29.280Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-02T01:52:24.138Z",
-  "until": "2026-12-16T01:52:24.138Z",
+  "since": "2026-12-02T02:22:24.194Z",
+  "until": "2026-12-16T02:22:24.194Z",
   "current24hWindow": {
     "start": "2026-12-14T23:00:00.000Z",
     "end": "2026-12-15T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1034,
+      "count": 1040,
       "freshCount": 40,
-      "eligibleTextCount": 1014,
+      "eligibleTextCount": 1020,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71813
+      "lastPostId": 71819
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 234,
+      "count": 232,
       "freshCount": 20,
-      "eligibleTextCount": 233,
+      "eligibleTextCount": 231,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -117,7 +117,7 @@
       "selectedCount": 125,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74092
+      "lastPostId": 74097
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,48 +137,52 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2076,
-  "retainedItemCount": 413,
+  "count": 2080,
+  "retainedItemCount": 417,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2076,
-    "eligibleTextCount": 2054,
+    "observedCount": 2080,
+    "eligibleTextCount": 2058,
     "mediaOnlyCount": 22,
-    "mediaAttachedCount": 768,
-    "photoPostCount": 686,
+    "mediaAttachedCount": 775,
+    "photoPostCount": 690,
     "documentPostCount": 0,
     "imageOnlyCount": 4,
     "highSignalCount": 501,
-    "broadSignalCount": 1000,
+    "broadSignalCount": 999,
     "selectedRawCount": 365,
     "selectedEligibleCount": 365,
-    "selectedRawCoveragePct": 17.8,
-    "selectedOfObservedPct": 17.6,
+    "selectedRawCoveragePct": 17.7,
+    "selectedOfObservedPct": 17.5,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 624,
-    "earnings": 248,
+    "semi": 625,
+    "insider": 4,
+    "earnings": 249,
     "market-note": 745,
+    "geo": 216,
+    "power": 257,
+    "equity": 115,
+    "kr-market": 92,
+    "flows": 52,
     "media-only": 22,
-    "power": 256,
     "healthcare": 93,
     "macro": 372,
-    "geo": 215,
-    "kr-market": 91,
-    "ai-policy": 202,
-    "insider": 3,
+    "ai-policy": 201,
     "optical": 16,
     "japan": 60,
-    "flows": 51,
-    "equity": 114,
     "credit": 86,
     "crypto": 3
   },
   "tickerCounts": {
+    "IT": 1,
+    "MSFT": 69,
+    "AMZN": 78,
+    "EQIX": 1,
     "NVDA": 295,
     "TSM": 57,
     "COHR": 5,
@@ -187,15 +191,13 @@
     "005930.KS": 34,
     "GS": 5,
     "BCS": 2,
-    "AAPL": 20,
+    "AAPL": 19,
     "DIS": 1,
     "AMC": 2,
     "WELL": 1,
     "AHR": 2,
-    "AMZN": 77,
     "MU": 38,
     "ORCL": 22,
-    "MSFT": 69,
     "TSLA": 48,
     "000660.KS": 31,
     "MS": 6,
@@ -285,14 +287,14 @@
     "GFI": 1
   },
   "themes": [
-    "Market Notes (745 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 15일 (화요일) 1. 미국 증시 선물 현황 다우: 48,860.70 (+0.74%) S&P500: 7,038.80 (+0.78%) 나스닥100:...",
-    "Semiconductors/Memory (624 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업 고객은 실시간 소비자 데이터를 팔란티어 파운드리에 통합하고, 자체 데이터를 활용해 오픈웨이트 AI 모델을...",
-    "Macro/Rates (372 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가 · 트럼프, G20 공동성명인 ‘도라 선언(Dora Declaration)’ 발표 · G20, 글로벌...",
-    "AI Power/Grid (256 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-    "Earnings/Corporate (248 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를...",
-    "Geopolitics (215 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회 의원들은 하원 정보위원회 비공개 청문회에서 나온 젠슨 황의 증언을 면밀히 검토하며, 그의 행동이 잠재적인...",
-    "AI Policy/Export Controls (202 posts in 14-day research window): >>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI...",
-    "Equity/Analyst (114 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
+    "Market Notes (745 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가...",
+    "Semiconductors/Memory (625 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업 고객은 실시간 소비자 데이터를 팔란티어 파운드리에 통합하고, 자체 데이터를 활용해 오픈웨이트 AI 모델을...",
+    "Macro/Rates (372 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%...",
+    "AI Power/Grid (257 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Earnings/Corporate (249 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를...",
+    "Geopolitics (216 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회 의원들은 하원 정보위원회 비공개 청문회에서 나온 젠슨 황의 증언을 면밀히 검토하며, 그의 행동이 잠재적인...",
+    "AI Policy/Export Controls (201 posts in 14-day research window): >>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI...",
+    "Equity/Analyst (115 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
   ],
   "catalysts": [
     {
@@ -302,18 +304,18 @@
     },
     {
       "key": "AMZN",
-      "count": 77,
+      "count": 78,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 47,713.51 (-1.62%) • S&P 500: 6,893.46 (-1.30%) • 나스닥: 23,106.43 (-0.87%) • 러셀 2000: 2,587.30 (-1.27%) • VIX:..."
     },
     {
       "key": "MSFT",
       "count": 69,
-      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가 · 트럼프, G20 공동성명인 ‘도라 선언(Dora Declaration)’ 발표 · G20, 글로벌..."
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
     },
     {
       "key": "GOOG",
       "count": 68,
-      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가 · 트럼프, G20 공동성명인 ‘도라 선언(Dora Declaration)’ 발표 · G20, 글로벌..."
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
     },
     {
       "key": "TSM",
@@ -323,7 +325,7 @@
     {
       "key": "TSLA",
       "count": 48,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4% 상승하며 예상치인 0.2%를 상회해 기조적인 인플레이션 압력이 지속되는 모습. • 존 윌리엄스 뉴욕 연은..."
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
     },
     {
       "key": "MU",
@@ -352,7 +354,7 @@
     },
     {
       "key": "AAPL",
-      "count": 20,
+      "count": 19,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •..."
     }
   ],
@@ -364,7 +366,7 @@
         "macro"
       ],
       "count": 372,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가 · 트럼프, G20 공동성명인 ‘도라 선언(Dora Declaration)’ 발표 · G20, 글로벌..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
     },
     {
       "id": "geo",
@@ -372,7 +374,7 @@
       "topics": [
         "geo"
       ],
-      "count": 215,
+      "count": 216,
       "focus": "엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회 의원들은 하원 정보위원회 비공개 청문회에서 나온 젠슨 황의 증언을 면밀히 검토하며, 그의 행동이 잠재적인..."
     },
     {
@@ -390,7 +392,7 @@
       "topics": [
         "semi"
       ],
-      "count": 624,
+      "count": 625,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업 고객은 실시간 소비자 데이터를 팔란티어 파운드리에 통합하고, 자체 데이터를 활용해 오픈웨이트 AI 모델을..."
     },
     {
@@ -408,7 +410,7 @@
       "topics": [
         "power"
       ],
-      "count": 256,
+      "count": 257,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -417,7 +419,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 202,
+      "count": 201,
       "focus": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI..."
     },
     {
@@ -426,8 +428,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 91,
-      "focus": "코스피 야간선물 -1.6% 하락 마감"
+      "count": 92,
+      "focus": "No retained full-text sample; 92 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -435,7 +437,7 @@
       "topics": [
         "equity"
       ],
-      "count": 114,
+      "count": 115,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — AI 에이전트 뮤즈(Muse)의 서비스 지역이 전 세계 49개 국가 및 지역으로 확대. 유럽 출시..."
     },
     {
@@ -453,7 +455,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 248,
+      "count": 249,
       "focus": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를..."
     },
     {
@@ -480,7 +482,7 @@
       "topics": [
         "flows"
       ],
-      "count": 51,
+      "count": 52,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/11 (12월 누적) 1위: NVIDIA CORP (25.02%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -489,7 +491,7 @@
       "topics": [
         "insider"
       ],
-      "count": 3,
+      "count": 4,
       "focus": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2. 코히런트(COHR) 스티븐 팔류카 이사 11월 20~25일, 5,210만 달러 매수 평균 매수가..."
     },
     {
@@ -499,7 +501,7 @@
         "market-note"
       ],
       "count": 745,
-      "focus": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 15일 (화요일) 1. 미국 증시 선물 현황 다우: 48,860.70 (+0.74%) S&P500: 7,038.80 (+0.78%) 나스닥100:..."
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
     }
   ],
   "pageMap": {
@@ -839,18 +841,15 @@
       "datetime": "2026-12-15T21:06:34.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
+      ]
     },
     {
       "id": "insidertracking/71773",
@@ -859,21 +858,19 @@
       "datetime": "2026-12-15T21:05:00.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSLA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
+      ]
     },
     {
       "id": "bornlupin/21616",
@@ -1743,6 +1740,45 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74094",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74094",
+      "datetime": "2026-12-16T01:56:54.000Z",
+      "localDateKst": "2026-12-16",
+      "tags": [
+        "power",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 60,
+      "hasText": true,
+      "tickers": [
+        "MSFT",
+        "AMZN",
+        "EQIX"
+      ],
+      "summary": ">>데이터센터에 ‘에너지 소비세’ 부과! 민주당 내부에서 지지 확산 •민주당은 AI 데이터센터의 전력 소비량에 따라 누진세를 부과하는 방안을 추진하고 있음. 최대 전력 사용량이 20MW인 데이터센터에는..."
+    },
+    {
+      "id": "HANAchina/74093",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74093",
+      "datetime": "2026-12-16T01:54:27.000Z",
+      "localDateKst": "2026-12-16",
+      "tags": [
+        "semi",
+        "kr-market",
+        "flows"
+      ],
+      "lead": 1,
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>50일도 안 돼 반 토막 난 NVIDIA 주가 - 월가의 조언은 인내심뿐…“마지못해 보유” •NVIDIA 주가는 49거래일 만에 반 토막이 났으며, 시가총액은 약 2조9,000억 달러 증발했음. 30일..."
+    },
+    {
       "id": "HANAchina/74092",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74092",
@@ -2282,7 +2318,7 @@
       "datetime": "2026-12-15T21:09:12.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2292,8 +2328,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 16일 미장 마감 S&P 500 - 6,893.46 -1.30% 다우 30 - 47,713.51 -1.62% 나스닥 - 23,106.43 -0.87% 러셀 2000 - 2,587.30..."
+      "summary": "2026년 12월 16일 미장 마감 S&P 500 - 6,893.46 -1.30% 다우 30 - 47,713.51 -1.62% 나스닥 - 23,106.43 -0.87% 러셀 2000 - 2,587.30...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71774",
@@ -2302,18 +2338,15 @@
       "datetime": "2026-12-15T21:06:34.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
+      ]
     },
     {
       "id": "insidertracking/71773",
@@ -2322,21 +2355,19 @@
       "datetime": "2026-12-15T21:05:00.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSLA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
+      ]
     },
     {
       "id": "HANAchina/74077",
@@ -2686,14 +2717,13 @@
       "datetime": "2026-12-15T11:18:44.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "ai-policy",
-        "equity"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>궈밍치: OpenAI 첫 소비자용 AI 하드웨어 기기의 양산은 2027년 2분기 시작될 것으로 예상 •궈밍치에 따르면, OpenAI의 첫 소비자용 AI 하드웨어 기기와 관련해 몇 가지 추가 정보가 있음...."
+      "summary": ">>궈밍치: OpenAI 첫 소비자용 AI 하드웨어 기기의 양산은 2027년 2분기 시작될 것으로 예상 •궈밍치에 따르면, OpenAI의 첫 소비자용 AI 하드웨어 기기와 관련해 몇 가지 추가 정보가 있음....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71767",
@@ -2750,11 +2780,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "•중국 10년 국채 금리 1.5% 하회 (1.4920%) •중국 30년 국채 금리 1.9% 하회 (1.8920%) **은행•지방 신용 부진과 투자 수요 증가"
+      "summary": "•중국 10년 국채 금리 1.5% 하회 (1.4920%) •중국 30년 국채 금리 1.9% 하회 (1.8920%) **은행•지방 신용 부진과 투자 수요 증가",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71763",
@@ -2779,20 +2809,18 @@
       "datetime": "2026-12-15T09:27:57.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "semi",
-        "power",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": ">>AI ASIC 관련주 주목… 대만 기관 추천 2027년 반도체 6대 트렌드와 11개 추천 종목 (대만경제일보) •반도체 산업 성장세가 둔화되는 가운데, 기관투자자들은 2027년 AI ASIC 출하량이...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM",
         "2454.TW",
         "ASX"
-      ],
-      "summary": ">>AI ASIC 관련주 주목… 대만 기관 추천 2027년 반도체 6대 트렌드와 11개 추천 종목 (대만경제일보) •반도체 산업 성장세가 둔화되는 가운데, 기관투자자들은 2027년 AI ASIC 출하량이..."
+      ]
     },
     {
       "id": "insidertracking/71762",
@@ -7061,20 +7089,6 @@
       ]
     },
     {
-      "id": "HANAchina/73819",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73819",
-      "datetime": "2026-12-11T04:36:23.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "market-note"
-      ],
-      "score": 64,
-      "hasText": true,
-      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [김경환의 China Weekly] 중국 2027년 중요 이벤트와 투자 전략 자료: • 12월 이벤트가 미리 보여주는 2027년...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21551",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21551",
@@ -7087,22 +7101,6 @@
       "hasText": true,
       "summary": "메타 AI 비서 '뮤즈' 국내 출시 첫날 돌풍…27만 명 썼다 메타의 인공지능(AI) 에이전트 앱 '뮤즈'가 국내 출시 첫날 설치자 수 40만 명, 일간 사용자 수 27만 명을 기록한 것으로 나타났다. 국내...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73818",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73818",
-      "datetime": "2026-12-11T03:41:53.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "macro"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": ">>Deutsche Bank : AI 버블 붕괴 시 달러 하락폭, 닷컴 버블 당시보다 클 것 •Deutsche Bank는 현재 달러를 지탱하는 세 가지 구조적 요인인 매파적인 연준, 높은 유가, 자본 유입이...",
-      "tickers": [
-        "DB"
-      ]
     },
     {
       "id": "bornlupin/21550",
@@ -8628,7 +8626,7 @@
       "datetime": "2026-12-15T21:09:12.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8638,8 +8636,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 16일 미장 마감 S&P 500 - 6,893.46 -1.30% 다우 30 - 47,713.51 -1.62% 나스닥 - 23,106.43 -0.87% 러셀 2000 - 2,587.30..."
+      "summary": "2026년 12월 16일 미장 마감 S&P 500 - 6,893.46 -1.30% 다우 30 - 47,713.51 -1.62% 나스닥 - 23,106.43 -0.87% 러셀 2000 - 2,587.30...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71774",
@@ -8648,18 +8646,15 @@
       "datetime": "2026-12-15T21:06:34.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 16일 트럼프 G20 정상회의 · 트럼프, G20 다자간 협정 서명식 및 본회의 참석 · 트럼프, 이번 G20 정상회의가 중대한 성과를 거뒀다고 평가..."
+      ]
     },
     {
       "id": "insidertracking/71773",
@@ -8668,21 +8663,19 @@
       "datetime": "2026-12-15T21:05:00.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "macro"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSLA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
+      ]
     },
     {
       "id": "HANAchina/74077",
@@ -9012,14 +9005,13 @@
       "datetime": "2026-12-15T11:18:44.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "ai-policy",
-        "equity"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>궈밍치: OpenAI 첫 소비자용 AI 하드웨어 기기의 양산은 2027년 2분기 시작될 것으로 예상 •궈밍치에 따르면, OpenAI의 첫 소비자용 AI 하드웨어 기기와 관련해 몇 가지 추가 정보가 있음...."
+      "summary": ">>궈밍치: OpenAI 첫 소비자용 AI 하드웨어 기기의 양산은 2027년 2분기 시작될 것으로 예상 •궈밍치에 따르면, OpenAI의 첫 소비자용 AI 하드웨어 기기와 관련해 몇 가지 추가 정보가 있음....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71767",
@@ -9076,11 +9068,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "•중국 10년 국채 금리 1.5% 하회 (1.4920%) •중국 30년 국채 금리 1.9% 하회 (1.8920%) **은행•지방 신용 부진과 투자 수요 증가"
+      "summary": "•중국 10년 국채 금리 1.5% 하회 (1.4920%) •중국 30년 국채 금리 1.9% 하회 (1.8920%) **은행•지방 신용 부진과 투자 수요 증가",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71763",
@@ -9105,20 +9097,18 @@
       "datetime": "2026-12-15T09:27:57.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "semi",
-        "power",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": ">>AI ASIC 관련주 주목… 대만 기관 추천 2027년 반도체 6대 트렌드와 11개 추천 종목 (대만경제일보) •반도체 산업 성장세가 둔화되는 가운데, 기관투자자들은 2027년 AI ASIC 출하량이...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSM",
         "2454.TW",
         "ASX"
-      ],
-      "summary": ">>AI ASIC 관련주 주목… 대만 기관 추천 2027년 반도체 6대 트렌드와 11개 추천 종목 (대만경제일보) •반도체 산업 성장세가 둔화되는 가운데, 기관투자자들은 2027년 AI ASIC 출하량이..."
+      ]
     },
     {
       "id": "insidertracking/71762",
@@ -11607,7 +11597,8 @@
       "post": "insidertracking/71808",
       "posts": [
         "insidertracking/71808",
-        "HANAchina/74089"
+        "HANAchina/74089",
+        "HANAchina/74093"
       ]
     },
     {
