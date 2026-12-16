@@ -3,7 +3,7 @@
   "sourceSchemaVersion": "2.0",
   "artifactRole": "BOUNDED_PAGE_PROJECTION",
   "projectionPolicy": "Latest normalized annual facts reconciled for parent-company equity (P1402/P1449) plus PIT coverage counters; append-only PIT observations remain producer-side and are not shipped on the interactive path. Per-record uniform source/model restated by this header are trimmed; data serializes compactly (1 MiB bound headroom, P1470).",
-  "generatedAt": "2026-12-16T07:26:15.244Z",
+  "generatedAt": "2026-12-16T08:48:21.099Z",
   "source": "SEC EDGAR companyfacts",
   "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
   "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -14,24 +14,24 @@
   "domainReceipt": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "sec-fundamentals",
-    "runId": "gha:49743636723",
-    "attemptedAt": "2026-12-16T07:26:08.086Z",
+    "runId": "gha:49756879636",
+    "attemptedAt": "2026-12-16T08:48:19.596Z",
     "sourceRevision": "sec-company-tickers:0ee6d8ecd9370f768c950d7c5da6b59457edff349d479245e23155d202744e97",
     "inputWatermarks": {
       "universe": null,
       "screener": "2026-12-15T22:31:41.332Z",
-      "previousArtifact": "2026-12-16T03:04:48.716Z"
+      "previousArtifact": "2026-12-16T07:26:15.244Z"
     },
     "batchLimit": 24,
     "counts": {
       "eligible": 853,
-      "attempted": 1,
-      "updated": 1,
-      "retained": 843,
+      "attempted": 0,
+      "updated": 0,
+      "retained": 844,
       "pendingEligible": 9
     },
     "thisBatch": {
-      "updated": 1,
+      "updated": 0,
       "terminalUnsupported": 0,
       "transientFailed": 0,
       "recorded": 0
@@ -44,8 +44,8 @@
     },
     "lastSuccessfulObservation": "2026-12-16T07:26:08.086Z",
     "publication": {
-      "status": "SUCCESS",
-      "reason": "every attempted target was updated",
+      "status": "NOT_ATTEMPTED",
+      "reason": "no target was due in this batch",
       "allowsPartial": true,
       "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
       "terminalExcludedFromBatchFailures": true,
