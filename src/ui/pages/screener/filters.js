@@ -333,7 +333,7 @@ export function syncUniverseScopeControl(documentRef, root, state, listingMarket
   const extendedCount = extended?.status === 'loaded' ? rememberExtendedCount(root, extended.rows) : rememberExtendedCount(root);
   const [coreOption, extendedOption] = select.options;
   if (coreOption) coreOption.textContent = coreCount ? `기본 (${coreCount}종목)` : '기본';
-  if (extendedOption) extendedOption.textContent = `확장 — 러셀2000·나스닥 전체${extendedCount ? ` (+${extendedCount})` : ''}`;
+  if (extendedOption) extendedOption.textContent = `확장 — 러셀2000·나스닥${extendedCount ? ` (+${extendedCount})` : ''}`;
   const wrap = select.closest('label');
   if (wrap) wrap.hidden = listingMarket !== 'US';
   // The select is the reader's request; metadata says what has arrived (it lags while the shard downloads).
@@ -342,10 +342,21 @@ export function syncUniverseScopeControl(documentRef, root, state, listingMarket
   if (status) {
     const session = extended?.factorSessionDateByMarket?.US;
     status.textContent = requested !== 'extended' || listingMarket !== 'US' ? ''
-      : extended?.status === 'loaded' ? `확장 ${extended.rows}종목 포함, 가격 자료 ${session ? `${session.slice(5).replace('-', '/')} 종가` : '세션 미확인'}${extended.unfetched ? `, 가격 미수신 ${extended.unfetched}` : ''}${Number.isFinite(extended.fundamentalCoveragePct) ? `, 재무 자료 ${extended.fundamentalCoveragePct}%` : ''}`
+      : extended?.status === 'loaded' ? `확장 ${extended.rows}종목 포함 · 가격 ${extended.artifactRows ?? extended.rows}종목 중 ${session ? `${session.slice(5).replace('-', '/')} 종가 ${extended.sessionRows}종목` : '세션 미확인'}${Number.isFinite(extended.fundamentalCoveragePct) ? ` · 재무 ${extended.fundamentalCoveragePct}%` : ''}. 확장된 미국 종목 기준으로 백분위를 다시 계산합니다.`
         : extended?.status === 'deferred' || !extended ? '확장 종목을 불러오는 중입니다'
           : '확장 종목 파일을 받지 못해 기본 범위로 표시합니다';
     status.hidden = !status.textContent;
+    const gaps = documentRef.getElementById('scr-price-gaps');
+    if (gaps?.lastElementChild) {
+      const symbols = extended?.status === 'loaded' && !status.hidden ? extended.missingPrices || [] : [];
+      gaps.hidden = !symbols.length;
+      if (gaps.hidden) gaps.open = false;
+      const text = symbols.join(' · ');
+      if (gaps.lastElementChild.textContent !== text) {
+        gaps.firstElementChild.textContent = '가격 미수집 ' + symbols.length + '종목 · 순위 제외';
+        gaps.lastElementChild.textContent = text;
+      }
+    }
   }
   const coreOnly = metadata.universeScope === 'extended';
   for (const tabId of ['scr-tab-backtest', 'scr-tab-evidence']) {
@@ -677,7 +688,6 @@ export function createFiltersController(ctx) {
   // ranking, why some rows are not ranked, and the 확장 range status.
   const populationHolder = documentRef.getElementById('scr-population-holder');
   if (populationHolder && !documentRef.getElementById('scr-population-note')) {
-    const status = documentRef.createElement('p'); status.id = 'scr-universe-status'; status.setAttribute('aria-live', 'polite'); status.hidden = true;
     const note = documentRef.createElement('p'); note.id = 'scr-population-note'; note.setAttribute('aria-live', 'polite');
     // audit #3: why some of the population is not ranked — one folded line under the universe line.
     const excluded = documentRef.createElement('details'); excluded.id = 'scr-population-excluded'; excluded.className = 'scr-ranking-method'; excluded.hidden = true;
@@ -686,7 +696,7 @@ export function createFiltersController(ctx) {
     const summary = documentRef.createElement('summary'); summary.textContent = '순위가 계산되는 방식';
     const explanation = documentRef.createElement('p'); explanation.textContent = '모멘텀은 1개월·3개월·6개월 수익률을 40%·40%·20%로, 추세는 50일선·200일선 대비 거리를 60%·40%로 묶습니다. 각 팩터를 같은 시장의 업종 내 분포로 조정한 뒤 선택한 비중으로 합산합니다. 표본이 작은 업종은 같은 시장 전체 분포를 함께 씁니다. 높은 추세 값은 이동평균에서 멀다는 뜻도 있으므로 과열·변동폭과 함께 읽습니다. 3개월 수익률 정렬은 이 합산과 별도로 실제 수익률을 비교합니다. 필수 자료가 없거나 선택 조건을 통과하지 못하면 순위를 보류합니다.';
     method.append(summary, explanation);
-    populationHolder.append(status, note, excluded, method);
+    populationHolder.append(note, excluded, method);
   }
   // 종목 범위 — 기본 (core universe) by default; 확장 adds every Russell 2000 member and Nasdaq-listed common
   // stock from a separate shard that is downloaded only after this choice. The choice is remembered per reader.

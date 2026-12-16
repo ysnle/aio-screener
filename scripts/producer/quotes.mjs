@@ -469,11 +469,11 @@ export async function fetchCoinGeckoCrossCheck() {
 //     range=6mo로 일별 종가 배열을 1회 받아 history.json을 즉시 시드 → 차트 대기 제거.
 // Currency pairs quoted to four places keep them in history (a 2-place EUR/USD would print 1.15 for 1.1544).
 export const FOUR_PLACE_QUOTES = Object.freeze(new Set(['EURUSD=X', 'GBPUSD=X', 'CNY=X', 'AUDUSD=X']));
-export async function fetchHistory(symbol, range = '6mo') {
+export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2 } = {}) {
   for (const host of YAHOO_HOSTS) {
     try {
       const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=' + range + '&events=split,div';
-      const j = await fetchJSON(url, {}, 2);
+      const j = await fetchJSON(url, {}, triesPerHost);
       const res = j?.chart?.result?.[0];
       const ts = res?.timestamp;
       const q0 = res?.indicators?.quote?.[0];

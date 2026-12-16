@@ -176,7 +176,8 @@ async function seedPortfolio(handle) {
 }
 
 async function aiContext(page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
+    await window.__aioLoadMarketNowContext?.();
     const parts = [];
     try { if (typeof window._aioScreenBasisContext === 'function') parts.push(window._aioScreenBasisContext() || ''); } catch (_) { /* reader failed: empty */ }
     try { if (typeof window.__aioMarketNowContext === 'function') parts.push(window.__aioMarketNowContext('지금 오늘 시장 상황 한국 원달러 앞으로 전망') || ''); } catch (_) { /* reader failed: empty */ }

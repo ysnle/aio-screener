@@ -1,5 +1,5 @@
 // Prepare lower charts one viewport ahead. Once reached, refresh them in place.
-export function nearViewport(host, run) {
+export function nearViewport(host, run, margin = '100%') {
   if (!host) return;
   if (host.dataset.nearDone) { run(); return; }
   const fire = () => {
@@ -14,6 +14,6 @@ export function nearViewport(host, run) {
   host._aioNear?.disconnect();
   host._aioNear = new IO((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) fire();
-  }, { rootMargin: '0px 0px 100% 0px' });
+  }, { rootMargin: `0px 0px ${margin} 0px` });
   host._aioNear.observe(host);
 }

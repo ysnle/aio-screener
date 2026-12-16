@@ -600,6 +600,14 @@ try {
   if (technicalRoute.renderer !== 'native' || !technicalRoute.technicalShellEmpty || technicalRoute.slots !== 1 || !technicalRoute.slotOnCharts || technicalRoute.hubChartTab || technicalRoute.retiredScore || technicalRoute.stockChartForm !== 'installed' || technicalRoute.retiredTechnicalBlocks.length || !technicalRoute.candleTitle.trim() || technicalRoute.retiredCandle) throw new Error(`2026-11-19 technical → charts analysis slot surface failed: ${JSON.stringify(technicalRoute)}`);
   await page.evaluate(() => window.AIO_ARCH.navigate('signal'));
   await page.waitForFunction(() => document.getElementById('page-signal')?.dataset.aioArchitectureRoute === 'signal');
+  // Check actual paint with live quote state present. A failed async renderer used to leave the cross-market link empty.
+  await page.evaluate(() => { window._liveData ||= {}; });
+  await page.waitForFunction(() => document.querySelector('#regime-board [data-axis]'));
+  await page.evaluate(() => {
+    const watch = document.getElementById('regime-watch-title');
+    (watch.closest('section').hidden ? document.getElementById('regime-rebound') : watch).scrollIntoView();
+  });
+  await page.waitForFunction(() => document.querySelector('#regime-cross-list [data-arg="breadth"]'), null, { timeout: 15000 });
   // The 시장 상태 screen is the native six-axis regime board; the legacy signal dashboard
   // writer must not overwrite it (fence), and every axis states evidence and a flip condition.
   await page.waitForFunction(() => document.querySelectorAll('#regime-board [data-axis]').length >= 6, null, { timeout: 30000 });

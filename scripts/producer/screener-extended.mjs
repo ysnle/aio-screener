@@ -36,6 +36,9 @@ export function extendedRefreshDue({ previousShard = null, coreScreener = null, 
   if (coreData && Object.keys(expandShardRows(previousShard)).some((sym) => Object.prototype.hasOwnProperty.call(coreData, sym))) return { due: true, reason: 'core-universe-overlap' };
   const ageMs = nowMs - Date.parse(previousShard.asOf);
   if (!(ageMs < EXTENDED_REFRESH_MAX_AGE_MS)) return { due: true, reason: 'age-backstop' };
+  // One later same-session repair for a provider outage, never an endless retry of unavailable listings.
+  if (coreSession && coreSession === previousSession && previousShard.unfetchedSymbols?.length >= 20
+      && previousShard.repairSession !== coreSession && ageMs >= 3600000) return { due: true, reason: 'missing-block' };
   return { due: false, reason: `shard-current:${previousSession || 'unknown'}` };
 }
 
@@ -54,7 +57,7 @@ export function buildExtendedShardPayload({ data, syms, identityRows, membership
     factorComputedAt: computedAt,
     // The newest session's volume is the provider's provisional figure at factorComputedAt (US).
     volumeBasis: LATEST_SESSION_VOLUME_BASIS,
-    source: 'github-actions:yahoo-1y',
+    source: 'github-actions:yahoo-2y',
     universe: syms.length,
     ok,
     unfetchedSymbols: syms.filter((sym) => !data[sym]).sort(),
@@ -124,6 +127,24 @@ export function sicDescriptionMap(entries) {
   return Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
 }
 
+// A repair preserves whole factor + filing rows, including their original per-row observation times.
+export function extendedPricePlan(syms, previous, session, nowMs) {
+  const held = {};
+  const missing = new Set(previous?.unfetchedSymbols || []);
+  const age = nowMs - Date.parse(previous?.asOf);
+  if (missing.size && session && previous?.factorSessionDateByMarket?.US === session
+      && age >= 0 && age < EXTENDED_REFRESH_MAX_AGE_MS && isValidShard(previous)) {
+    const rows = expandShardRows(previous);
+    for (const sym of syms) {
+      const row = rows[sym];
+      if (!missing.has(sym) && row?.factorSessionDate === session) held[sym] = row;
+    }
+  }
+  const targets = syms.filter((sym) => !held[sym]);
+  targets.sort((a, b) => Number(missing.has(b)) - Number(missing.has(a)));
+  return { held, targets };
+}
+
 export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   let membership = null;
   try { membership = JSON.parse(await readFile(SCREENER_EXTENDED_UNIVERSE, 'utf8')); } catch { /* not produced yet */ }
@@ -141,10 +162,16 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   const assetType = Object.fromEntries(identityRows.map((row) => [row.sym, screenerAssetType(row)]));
   const concurrency = Math.max(1, Math.min(8, Number(process.env.SCREENER_EXTENDED_CONCURRENCY) || 5));
   const startedAt = Date.now();
-  const { data, results, ok, computedAt } = await _enrichPriceFactors(syms, { concurrency });
+  const session = core?.factorSessionDateByMarket?.US;
+  const { held, targets } = extendedPricePlan(syms, previous, session, nowMs);
+  const reused = Object.keys(held).length;
+  console.log('[extended] histories requested=%d same-session=%d', targets.length, reused);
+  const { data, results, computedAt } = await _enrichPriceFactors(targets, { concurrency, extended: true });
+  const ok = Object.keys(data).length + reused;
   console.log(`[fetch-data] extended price factors ${ok}/${syms.length} in ${Math.round((Date.now() - startedAt) / 1000)}s (concurrency ${concurrency}, due: ${due.reason})`);
   const secResult = await enrichSecFundamentals(syms, data, results, assetType, { ledgerPath: SEC_EXTENDED_LEDGER_PATH });
   mergeSecIntoFactorRows(data, secResult.data);
+  Object.assign(data, held);
   // No raw price is published. Ticker news is collected for the core only; the status says so per row.
   for (const sym in data) {
     if (data[sym] && 'price' in data[sym]) delete data[sym].price;
@@ -155,6 +182,7 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
     return { retained: !!previous, count: ok, universe: syms.length };
   }
   const payload = buildExtendedShardPayload({ data, syms, identityRows, membership, secResult, computedAt, ok });
+  if (reused) payload.repairSession = session;
   await atomicWriteFile(SCREENER_EXTENDED_OUT, JSON.stringify(payload));
   console.log(`[fetch-data] extended shard ${ok}/${syms.length} rows · fundamentals ${payload.fundamentalCount} (${payload.fundamentalCoveragePct}%) · US session ${payload.factorSessionDateByMarket.US || '-'}`);
   return { count: ok, universe: syms.length, asOf: payload.asOf };

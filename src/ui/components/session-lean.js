@@ -39,7 +39,6 @@ const LEAN_QUESTION = /우위|매수|매도|확률|가능성|유리|불리|앞�
 // currentRegime comes from the caller (market-regime.js) so this lazy chunk does not re-split the boot selectors.
 function exposeContextReaders(root, store, currentRegime) {
   if (!root || root.__aioMarketNowContext || typeof currentRegime !== 'function') return;
-  loadLeanValidation(root);
   root.__aioMarketNowContext = (text = '') => {
     const lean = () => { const regime = currentRegime(); return leanModel(root, regime?.available ? regime : null); };
     return [
@@ -55,10 +54,11 @@ function exposeContextReaders(root, store, currentRegime) {
 // input registration below, whoever asked first.
 const LEAN_VALIDATION_KEY = '_aioLeanValidation';
 function loadLeanValidation(root) {
-  if (!root || root[LEAN_VALIDATION_KEY] !== undefined) return;
+  if (!root || root[LEAN_VALIDATION_KEY] !== undefined) return root?.__aioLeanPending;
   root[LEAN_VALIDATION_KEY] = null;
   const settle = (status) => { root[LEAN_VALIDATION_KEY] = status || null; if (status) announceInput(root, LEAN_VALIDATION_KEY); };
-  loadArtifact(root, 'model-validation-status.json').then(settle, () => settle(null));
+  root.__aioLeanPending = loadArtifact(root, 'model-validation-status.json').then(settle, () => settle(null));
+  return root.__aioLeanPending;
 }
 
 // A painted block repaints when an input it reads lands, on the route its anchor sits in (src/ui/route-inputs.js).
@@ -258,4 +258,5 @@ export function paintMarketLean(doc, root, regime, anchor, rerender = null) {
 // 한국장 block is home-face.js's; the clock and the Korea↔US checks are 시장 상태 › 한국's.
 export function paintHome(doc, root, store, regime, rerender, currentRegime) {
   exposeContextReaders(root, store, currentRegime);
+  return loadLeanValidation(root);
 }

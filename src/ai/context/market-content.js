@@ -150,7 +150,7 @@ function scenarioRecordReady(root) {
   const waited = new Promise((resolve) => { timer = setTimeout(resolve, RECORD_WAIT_MS); });
   return Promise.race([Promise.all(missing.map((spec) => refreshSharedArtifact(root, spec).catch(() => null))), waited]).finally(() => clearTimeout(timer));
 }
-buildQuestionDomainContext.loadBlocks = (root = globalThis) => Promise.all([loadChoosingBlocks(), scenarioRecordReady(root)]).then(([blocks]) => blocks);
+buildQuestionDomainContext.loadBlocks = (root = globalThis) => Promise.all([loadChoosingBlocks(), scenarioRecordReady(root), root?.__aioLoadMarketNowContext?.()]).then(([blocks]) => blocks);
 
 // One breadth card as a chat line. The record's judged count includes unchanged names while the advance share's
 // denominator leaves them out, so the line names the denominator instead of setting the judged count beside the share as if

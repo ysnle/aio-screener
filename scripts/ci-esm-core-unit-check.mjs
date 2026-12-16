@@ -7937,7 +7937,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
   if (pf.priceFactorRow({ ...history, sym: '005930.KS' }, { computedAt: `${day(61)}T00:00:00.000Z`, sessionCalendars: new Map([['US', calendar]]) }).rets !== undefined) fail('v60.55 a Korean row is not dated on the US calendar');
   const producerSource = readFileSync(path.join(root, 'scripts/producer/screener.mjs'), 'utf8');
   const extendedSource = readFileSync(path.join(root, 'scripts/producer/screener-extended.mjs'), 'utf8');
-  if (!producerSource.includes('_enrichPriceFactors(syms, { recentReturns: true })') || !extendedSource.includes('_enrichPriceFactors(syms, { concurrency })')) fail('v60.55 only the core screener asks for rets; the extended shard keeps its call without them');
+  if (!producerSource.includes('_enrichPriceFactors(syms, { recentReturns: true })') || !/_enrichPriceFactors\(\w+, \{(?![^}]*recentReturns)[^}]+\}\)/.test(extendedSource)) fail('v60.55 only the core screener asks for rets; the extended shard keeps its call without them');
   // retDatesByMarket ends on the market's published session date.
   const byMarket = retDatesByMarketOf(new Map([['US', calendar], ['KR', calendar.slice(0, 10)]]), { US: day(58), KR: day(9) });
   if (byMarket.US?.length !== 20 || byMarket.US[19] !== day(58) || 'KR' in byMarket) fail(`v60.55 retDatesByMarket holds 20 dates ending on the session date, none for a short calendar: ${JSON.stringify(byMarket)}`);

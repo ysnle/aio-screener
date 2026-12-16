@@ -89,7 +89,7 @@ export function renderHomeRegime({ documentRef: doc, root, store = null }) {
   // The seven blocks (home-face.js, a lazy chunk): the session, why, the money, the rebound, 한국장, the schedule, the guide.
   if (!held) (homeFace ||= import('./home-face.js')).then((mod) => mod.renderHomeFace({ documentRef: doc, root, interpretation, regime })).catch(() => { homeFace = null; });
   // The AI context's session-bridge and lean readers (session-lean.js); 오늘 paints neither block.
-  (sessionLean ||= import('./session-lean.js')).then((mod) => mod.paintHome(doc, root, store, regime, () => renderHomeRegime({ documentRef: doc, root, store }), () => marketInterpretation(root, { store }).regime)).catch(() => { sessionLean = null; });
+  root.__aioLoadMarketNowContext = () => (sessionLean ||= import('./session-lean.js')).then((mod) => mod.paintHome(doc, root, store, regime, () => renderHomeRegime({ documentRef: doc, root, store }), () => marketInterpretation(root, { store }).regime)).catch(() => { sessionLean = null; });
   hero.dataset.aioRegimeRenderer = 'native';
   hero.dataset.state = regime.available ? 'regime' : 'pending';
   return regime;

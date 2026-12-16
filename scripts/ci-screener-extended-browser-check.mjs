@@ -26,10 +26,12 @@ const identityRows = source.map((row, index) => {
   data[sym] = factor;
   return { sym, name: `Extended Fixture ${index}`, sector: row.sector || null, index: index % 2 ? 'NASDAQ' : 'RUSSELL2000', membership: index % 2 ? ['NASDAQ'] : ['RUSSELL2000', 'NASDAQ'], exchange: 'NASDAQ' };
 });
+const missing = identityRows.at(-1).sym;
+delete data[missing];
 const shard = buildExtendedShardPayload({
   data, syms: identityRows.map((row) => row.sym), identityRows,
   membership: { generatedAt: core.asOf, meta: { sources: { r2000: { status: 'CURRENT', asOf: core.asOf.slice(0, 10) }, nasdaq: { status: 'CURRENT', asOf: core.asOf.slice(0, 10) } } }, coreMembership: { AAPL: ['NASDAQ'], NVDA: ['NASDAQ'] } },
-  secResult: { ok: 0, stored: 0, eligible: 0, model: 'sec-fy-normalized-v2', generatedAt: null }, computedAt: core.factorComputedAt, ok: identityRows.length, nowIso: core.asOf
+  secResult: { ok: 0, stored: 0, eligible: 0, model: 'sec-fy-normalized-v2', generatedAt: null }, computedAt: core.factorComputedAt, ok: Object.keys(data).length, nowIso: core.asOf
 });
 const shardBody = JSON.stringify(shard);
 const coreRowCount = new Set([...universe.map((row) => row.sym), ...Object.keys(core.data)]).size;
@@ -64,8 +66,7 @@ try {
     const defaultState = await page.evaluate(() => ({ scope: document.getElementById('scr-universe-scope').value, label: document.getElementById('scr-universe-scope').options[0].textContent, rows: window.AIO_ARCH.getScreenerState().rows.length }));
     if (defaultState.scope !== 'core' || !/^기본 \(\d+종목\)$/.test(defaultState.label) || defaultState.rows !== coreRowCount) fail(viewport.id, `default scope/label/rows wrong: ${JSON.stringify(defaultState)}`);
 
-    // 종목 범위 and 정렬 live in the 보기 panel under the condition row (every width), so the gate opens and
-    // closes it the way a reader does instead of typing into controls that are not on screen.
+    // Sorting remains in 보기. The population selector must work without opening it.
     const filterSheet = async (open) => {
       const isOpen = await page.evaluate(() => document.getElementById('scr-view-panel')?.hidden === false);
       if (open !== isOpen) {
@@ -74,7 +75,6 @@ try {
       }
     };
     // 확장
-    await filterSheet(true);
     await page.selectOption('#scr-universe-scope', 'extended');
     await page.waitForFunction((count) => window.AIO_ARCH.getScreenerState()?.metadata?.universeScope === 'extended' && window.AIO_ARCH.getScreenerState().rows.length === count, coreRowCount + identityRows.length, { timeout: 30000 });
     await page.waitForFunction(() => /확장 유니버스 기준/.test(document.getElementById('scr-population-note')?.textContent || ''), { timeout: 15000 });
@@ -95,6 +95,10 @@ try {
     });
     if (shardRequests !== 1) fail(viewport.id, `확장 should request the shard once, got ${shardRequests}`);
     if (extended.contract !== 'extended-universe' || !extended.allLabelled || extended.extendedRows !== identityRows.length || extended.rankedExtended < identityRows.length / 2) fail(viewport.id, `extended merge/ranking wrong: ${JSON.stringify(extended)}`);
+    const gap = page.locator('#scr-price-gaps');
+    await gap.locator('summary').click();
+    if ((await gap.locator('p').innerText()).trim() !== missing || !(await gap.isVisible())) fail(viewport.id, 'missing price disclosure differs from fixture');
+    await gap.locator('summary').click();
     if (!extended.option.includes(`(+${identityRows.length})`) || !/확장 \d+종목 포함/.test(extended.status) || extended.storage !== 'extended') fail(viewport.id, `extended label/status/storage wrong: ${JSON.stringify(extended)}`);
     if (extended.rankTitles.length && extended.rankTitles.some((id) => id !== 'extended-universe')) fail(viewport.id, `rank cells not labelled with the extended contract: ${extended.rankTitles.join(',')}`);
 
@@ -197,8 +201,8 @@ try {
     await page.waitForFunction(() => document.getElementById('scr-universe-scope')?.value === 'extended' && window.AIO_ARCH?.getScreenerState?.()?.metadata?.universeScope === 'extended', { timeout: 45000 });
     if (shardRequests < 1) fail(viewport.id, 'remembered 확장 did not load the shard on the screener');
     // 기본 restores the core population.
-    await filterSheet(true);
     await page.selectOption('#scr-universe-scope', 'core');
+    await gap.waitFor({ state: 'hidden' });
     await page.waitForFunction((count) => window.AIO_ARCH.getScreenerState()?.metadata?.universeScope === 'core' && window.AIO_ARCH.getScreenerState().rows.length === count, coreRowCount, { timeout: 30000 });
     const restored = await page.evaluate(() => ({ labelled: window.AIO_ARCH.getScreenerState().rows.some((row) => 'rankingUniverse' in row || 'universeTier' in row), contract: window.AIO_ARCH.getScreenerState().metadata.ranking?.contract, note: document.querySelector('#scr-tab-backtest > .scr-core-only-note')?.hidden !== false }));
     if (restored.labelled || restored.contract !== 'core-universe' || !restored.note) fail(viewport.id, `기본 did not restore the core view: ${JSON.stringify(restored)}`);

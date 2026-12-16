@@ -304,13 +304,18 @@ export const FACTOR_HISTORY_RANGE = '2y';
 
 // `recentReturns`: the core artifact asks for the per-stock `rets`; the extended shard (~4,200 rows read only under 확장)
 // does not carry them.
-export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns = false } = {}) {
+export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns = false, extended = false } = {}) {
   const computedAt = new Date().toISOString();
+  // Leave time inside the 40-minute Actions job for SEC, benchmarks, validation and publication.
+  // A second pass already retries both endpoints. Do not multiply retries on each host.
+  const stopAt = extended ? Date.now() + 25 * 60000 : Infinity;
+  let skipped = 0;
   const fetchOne = async (sym) => {
+    if (Date.now() >= stopAt) { skipped++; return null; }
     // Factors are labelled "세션 종가 기준", but a refresh 22 minutes after the
     // US open used the in-progress daily bar for returns, volume, ranges and VCP. Only bars whose session
     // has closed (isSessionComplete, the same guard the breadth path uses) enter any factor.
-    let fetched = await fetchHistory(_yhSym(sym), FACTOR_HISTORY_RANGE);
+    let fetched = await fetchHistory(_yhSym(sym), FACTOR_HISTORY_RANGE, extended ? { triesPerHost: 1 } : undefined);
     const providerMeta = fetched?.meta || null;
     const market = sessionSegmentOfSymbol(sym);
     let providerNullCloseDates = fetched?.nullCloseDates || [];
@@ -335,13 +340,15 @@ export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns
   // pass; a block of 20+ waits first so the throttle can lift.
   const priceMissing = (r) => !r || r.__error || !(Array.isArray(r.closes) && r.closes.length);
   const failedAt = results.map((r, i) => (priceMissing(r) ? i : -1)).filter((i) => i >= 0);
-  if (failedAt.length) {
+  if (extended) console.log('[extended] first pass missing=%d of %d', failedAt.length, syms.length);
+  if (failedAt.length && Date.now() < stopAt) {
     if (failedAt.length >= 20) await new Promise((resolve) => setTimeout(resolve, 45000));
     const retried = await mapLimit(failedAt.map((i) => syms[i]), 2, (sym) => fetchOne(sym).catch(() => null));
     let recovered = 0;
     failedAt.forEach((i, k) => { if (!priceMissing(retried[k])) { results[i] = retried[k]; recovered += 1; } });
     console.log(`[fetch-data] price factors retry: ${recovered}/${failedAt.length} recovered`);
   }
+  if (skipped) console.warn('::warning::extended price time budget reached; skipped attempts: ' + skipped);
   // non-USD traded value is converted session by session at that currency's daily USD
   // close (one 1y FX series per currency), so KR/JP/TW rows carry a USD figure with its basis instead of null.
   const quoteCurrencyOf = (r) => listingCurrencyOf(r?.sym, r?.providerMeta);

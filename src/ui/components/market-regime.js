@@ -392,7 +392,7 @@ export function whenView(doc, page, views, key, fn) {
 
 const FACE_PAIRS = Object.freeze(['trend-breadth', 'rates-credit']);
 function paintCrossReadings(doc, root, inputs) {
-  Promise.all([import('../../domain/market/regime/cross-readings.js'), import('../../data/shared-artifacts.js'), import('../../data/artifact-registry.js')]).then(([{ crossReadings }, { refreshSharedArtifact }, { MARKET_DAY }]) => {
+  Promise.all([import('../../domain/market/regime/cross-readings.js'), import('../../data/shared-artifacts.js'), import('../../data/artifact-registry.js'), import('../../domain/macro/fx-live-line.js')]).then(([{ crossReadings }, { refreshSharedArtifact }, { MARKET_DAY }, { FX_QUOTE_SYMBOL }]) => {
     const paint = () => {
       const host = doc.getElementById('regime-cross-list');
       const section = doc.getElementById('regime-cross');
@@ -464,12 +464,6 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
   // AI reading under the hero reads the verdict. The counter line under the rows left too: every axis it could name is a
   // row right above it.
   paintLeadershipLine(doc, 'regime-leaders', regime.available ? regime.leadershipVerdict : null, interpretation.flow, { flowOnFace: true });
-  // The base rate block (market-lean: today's VIX band against every day, the month-ahead tilt in its raw fold).
-  (sessionLean ||= import('./session-lean.js')).then((mod) => {
-    const base = doc.getElementById('regime-base');
-    const model = mod.paintMarketLean(doc, root, regime.available ? regime : null, doc.getElementById('regime-base-title'), () => renderRegimePage({ documentRef: doc, root, store }));
-    if (base) base.hidden = !model?.us?.available;
-  }).catch(() => { sessionLean = null; });
   heroSide(doc, regime, previous);
   if (regime.available) import('./market-story.js').then(({ renderMarketStory, renderSignalOpening }) => { renderSignalOpening({ documentRef: doc, root, interpretation, onWatch: (rebound) => {
     watchList(doc, root, interpretation, rebound);
@@ -543,7 +537,23 @@ export function renderRegimePage({ documentRef: doc, root, store = null }) {
     if (method) method.replaceWith(fresh); else if (next) next.insertAdjacentElement('beforebegin', fresh); else page.append(fresh);
     // v59.66 (phase 4): the indicators read in pairs — breadth against the trend, sentiment against volatility and
     // positioning, rates against credit, Korea against the won (a lazy chunk; market-day.json loads on first use).
-    if (regime.available) paintCrossReadings(doc, root, inputs);
+    // The two sections follow the price conditions. Prepare them together as those conditions approach.
+    const watch = doc.getElementById('regime-watch-title');
+    const anchor = watch?.closest('section')?.hidden ? doc.getElementById('regime-rebound') : watch;
+    let painted = false;
+    const paintPairs = () => {
+      if (!painted && regime.available) { painted = true; paintCrossReadings(doc, root, inputs); }
+    };
+    whenView(doc, page, VIEWS_OF.korea, 'kr-cross', paintPairs);
+    nearViewport(anchor, () => {
+      paintPairs();
+      // The base rate block (market-lean: today's VIX band against every day, the month-ahead tilt in its raw fold).
+      (sessionLean ||= import('./session-lean.js')).then((mod) => {
+        const base = doc.getElementById('regime-base');
+        const model = mod.paintMarketLean(doc, root, regime.available ? regime : null, doc.getElementById('regime-base-title'), () => renderRegimePage({ documentRef: doc, root, store }));
+        if (base) base.hidden = !model?.us?.available;
+      }).catch(() => { sessionLean = null; });
+    }, '25%');
     const radarHost = doc.getElementById('regime-radar-host');
     if (regime.available && radarHost) nearViewport(radarHost, () => {
       import('./regime-radar.js').then(({ renderRegimeRadar }) => {

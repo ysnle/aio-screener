@@ -526,3 +526,9 @@ body.dark-theme #page-screener .scr-chip-select.is-set { color: var(--color-back
 #screener-backtest-panel .scr-validation-table td { padding: 6px 0; vertical-align: top; overflow-wrap: anywhere; }
 #screener-backtest-panel .scr-validation-table tr + tr :is(th, td) { border-top: 0.5px solid var(--color-border); }
 #page-screener .scr-sym-reason__part { display: inline-block; }
+
+#page-screener .scr-scope-label:not([hidden]) { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; }
+#page-screener #scr-universe-scope { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+#page-screener :is(#scr-universe-status, #scr-price-gaps) { margin: 4px 0; line-height: 1.6; }
+#scr-price-gaps summary { cursor: pointer; font-size: 14px; padding: 6px 0; }
+#scr-price-gaps p { font-size: 14px; max-height: 12em; overflow: auto; overflow-wrap: anywhere; }
