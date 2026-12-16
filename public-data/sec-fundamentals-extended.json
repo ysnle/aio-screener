@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-16T08:51:36.815Z",
+ "generatedAt": "2026-12-16T08:54:33.072Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,8 +8,8 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3856,
  "stored": 3477,
- "attempted": 17,
- "updated": 17,
+ "attempted": 0,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -4824,24 +4824,24 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:49757360243",
-  "attemptedAt": "2026-12-16T08:51:08.837Z",
+  "runId": "gha:49756879636",
+  "attemptedAt": "2026-12-16T08:54:21.510Z",
   "sourceRevision": "sec-company-tickers:0ee6d8ecd9370f768c950d7c5da6b59457edff349d479245e23155d202744e97",
   "inputWatermarks": {
-   "universe": "2026-12-16T08:51:06.679Z",
+   "universe": "2026-12-16T08:54:19.182Z",
    "screener": "2026-12-15T22:31:41.332Z",
-   "previousArtifact": "2026-12-15T22:33:19.207Z"
+   "previousArtifact": "2026-12-16T08:51:36.815Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3856,
-   "attempted": 17,
-   "updated": 17,
-   "retained": 3460,
+   "attempted": 0,
+   "updated": 0,
+   "retained": 3477,
    "pendingEligible": 379
   },
   "thisBatch": {
-   "updated": 17,
+   "updated": 0,
    "terminalUnsupported": 0,
    "transientFailed": 0,
    "recorded": 0
@@ -4854,8 +4854,8 @@
   },
   "lastSuccessfulObservation": "2026-12-16T08:51:08.837Z",
   "publication": {
-   "status": "SUCCESS",
-   "reason": "every attempted target was updated",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -331028,8 +331028,8 @@
  "issuerSicCoverage": {
   "classified": 3813,
   "eligible": 3856,
-  "passAttempted": 94,
-  "passUpdated": 51,
+  "passAttempted": 43,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
