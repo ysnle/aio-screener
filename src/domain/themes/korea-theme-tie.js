@@ -12,6 +12,7 @@ const semisClaim = (us) => claim({ subject: 'sox', measure: 'change1d', asOf: us
 export const KOREA_THEME_TIE_WORDS = Object.freeze({
   pending: '한국 테마 단계는 {usDay} 미국 반도체 {m}를 아직 담지 않았습니다.',
   pendingNext: '{nd} 장에서 반도체 테마부터 단계가 바뀌는지 볼 차례입니다.',
+  delayed: '한국 테마는 {last} 종가 기준으로 {krDay} 장을 아직 반영하지 않았습니다.',
   reflected: '한국 테마는 {usDay} 미국 반도체 {m}를 {krDay} 장에 담았습니다.'
 });
 
@@ -19,10 +20,14 @@ export const KOREA_THEME_TIE_WORDS = Object.freeze({
  * The head lines from koreaSessionLink's result: [{ id, label, said }] — pending: what the stages do not carry yet and the
  * Korean session that first trades on it; reflected: the US session the stages already carry. [] without the link.
  */
-export function koreaThemeTie(link) {
+export function koreaThemeTie(link, themeClose = null) {
   if (!link?.us || !link?.kr || !Number.isFinite(link.us.move)) return [];
   const W = KOREA_THEME_TIE_WORDS;
   const slots = { usDay: shortDate(link.us.date), krDay: shortDate(link.kr.date), m: semisClaim(link.us) };
+  if (themeClose === '') return [];
+  if (themeClose && themeClose < link.kr.date) {
+    return [{ id: 'korea-theme-delayed', label: '', said: say(W.delayed, { last: shortDate(themeClose), krDay: slots.krDay }) }];
+  }
   if (link.state !== 'pending') return [{ id: 'korea-theme-reflected', label: '', said: say(W.reflected, slots) }];
   const next = nextKrSession(link.kr.date);
   return [

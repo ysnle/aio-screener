@@ -469,10 +469,23 @@ export async function fetchCoinGeckoCrossCheck() {
 //     range=6mo로 일별 종가 배열을 1회 받아 history.json을 즉시 시드 → 차트 대기 제거.
 // Currency pairs quoted to four places keep them in history (a 2-place EUR/USD would print 1.15 for 1.1544).
 export const FOUR_PLACE_QUOTES = Object.freeze(new Set(['EURUSD=X', 'GBPUSD=X', 'CNY=X', 'AUDUSD=X']));
-export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2 } = {}) {
+// For a delayed relative range, request the entire adjusted series through the target US session.
+// The right end is exclusive. Do not splice differently adjusted series or relabel an old close.
+export function historyWindow(range, through) {
+  if (!through || range !== '2y') return 'range=' + range;
+  const end = new Date(through + 'T00:00:00Z');
+  end.setUTCDate(end.getUTCDate() + 1);
+  const start = new Date(end);
+  start.setUTCFullYear(end.getUTCFullYear() - 2);
+  return 'period1=' + start.getTime() / 1000 + '&period2=' + end.getTime() / 1000;
+}
+
+export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2, through = null } = {}) {
+  const failures = [];
+  let latest = [];
   for (const host of YAHOO_HOSTS) {
     try {
-      const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=' + range + '&events=split,div';
+      const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&' + historyWindow(range, through) + '&events=split,div';
       const j = await fetchJSON(url, {}, triesPerHost);
       const res = j?.chart?.result?.[0];
       const ts = res?.timestamp;
@@ -491,9 +504,13 @@ export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2 } =
       if (!Array.isArray(ts) || !Array.isArray(closes)) throw new Error('no history arrays');
       // The row assembly is shared with the browser's out-of-universe read (src/domain/screener/price-factors.js).
       // The URL names events=div, so an absent dividend list is evidence of none (dividendFacts).
-      return dailyRowsFromYahooChart(res, { fetchedAt, closeDigits: FOUR_PLACE_QUOTES.has(symbol) ? 4 : 2, dividendEvents: true });
-    } catch (e) { /* 호스트 폴백 */ }
+      const rows = dailyRowsFromYahooChart(res, { fetchedAt, closeDigits: FOUR_PLACE_QUOTES.has(symbol) ? 4 : 2, dividendEvents: true });
+      if (!through || rows.at(-1)?.date === through) return rows;
+      if (rows.length && (!latest.length || rows.at(-1).date > latest.at(-1).date)) latest = rows;
+    } catch (e) { failures.push(e.status || e.name || 'unknown'); }
   }
+  if (latest.length) return latest;
+  if (through) console.log('[extended] no history %s through %s (%s)', symbol, through, failures.join('/'));
   return [];
 }
 

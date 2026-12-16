@@ -3,6 +3,7 @@
 // stock beyond the core). Runs without the network: canned IWM/nasdaqlisted/otherlisted samples, the membership floor
 // and retain-on-failure rule, the lossless row encoding, schema parity with core rows, the provider's lazy shard read
 // (the default view never requests it), the ranking contract label, the workflow job shape and every registration.
+import { historyWindow } from './producer/quotes.mjs';
 import { extendedPricePlan } from './producer/screener-extended.mjs';
 import { publishSetPaths } from './lib/data-publish-sets.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -189,6 +190,9 @@ const nowMs = Date.parse('2026-10-15T22:30:00Z');
   const session = '2026-10-15';
   const prior = { ...shard, asOf: new Date(nowMs).toISOString(), factorSessionDateByMarket: { US: session }, unfetchedSymbols: ['GAP'],
     data: { HELD: { factorSessionDate: session }, OLD: { factorSessionDate: '2026-10-14' }, EXIT: { factorSessionDate: session } } };
+  const window = new URLSearchParams(historyWindow('2y', session));
+  check('retry includes the requested close and no later session', Number(window.get('period2')) * 1000 === Date.parse(session) + 86400000
+    && Number(window.get('period1')) * 1000 === Date.parse('2024-10-16') && historyWindow('2y') === 'range=2y');
   const outage = { ...prior, asOf: new Date(nowMs - 3600000).toISOString(), unfetchedSymbols: Array.from({ length: 20 }, (_, i) => 'GAP' + i) };
   const due = (previousShard) => extendedRefreshDue({ previousShard, coreScreener: { factorSessionDateByMarket: { US: session } }, nowMs });
   check('a large gap gets one delayed repair per close', due(outage).reason === 'missing-block' && !due({ ...outage, repairSession: session }).due && !due({ ...outage, asOf: prior.asOf }).due);

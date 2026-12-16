@@ -90,7 +90,7 @@ export function whySaid(rows) {
 
 /**
  * kinds: the kinds of cause behind the rows, the top cause first, no names (오늘's 왜 block reads the rows themselves under
- * it): "오픈AI 매출 부진 보도·암호화폐 보안 우려 보도·실적이 그날 큰 움직임의 이유였습니다."
+ * it): "오픈AI 매출 부진 보도·암호화폐 보안 우려 보도·실적이 주요 변동 종목과 관련해 보도됐습니다."
  */
 export function kindsSaid(rows) {
   const clusters = causeClusters(rows);
@@ -100,15 +100,15 @@ export function kindsSaid(rows) {
   const kinds = named.filter((kind) => !named.some((other) => other !== kind && other.endsWith(` ${kind}`))).slice(0, WHY_MAX);
   if (!kinds.length) return NOTHING;
   // The sentence heads the rows under it: when most of them carry no reason ("뚜렷한 개별 소식 없이"), the kinds explain
-  // only some of the moves (12/6: "전망 상향·실적이 그날 큰 움직임의 이유였습니다" over four rows, three without a reason).
+  // only some of the moves (12/6: "전망 상향·실적이 주요 변동 종목과 관련해 보도됐습니다" over four rows, three without a reason).
   const explained = rows.filter((row) => reasonOf(row)).length;
   // A kind that is itself two reasons joined ("AI 자금 조달 우려와 금리 인상 우려 보도") beside bare kinds reads as one
   // phrase under a dot ("…우려 보도·제품·실적이", 12/10): the list is then set off with commas, the order kept.
   // A kind with its own dot ("계약·제휴") is set off the same way.
   const joined = kinds.join(kinds.some((kind) => /[와과] |·/.test(kind)) ? ', ' : '·');
   return explained * 2 < rows.length
-    ? say(`${withTopicParticle(joined)} 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.`)
-    : say(`${withSubjectParticle(joined)} 그날 큰 움직임의 이유였습니다.`);
+    ? say(`${withTopicParticle(joined)} 일부 종목과 관련된 소식입니다. 나머지는 개별 소식이 확인되지 않았습니다.`)
+    : say(`${withSubjectParticle(joined)} 주요 변동 종목과 관련해 보도됐습니다.`);
 }
 
 // The day's head: what happened — the groups that moved the index and the S&P 500 beside them ("반도체가 오르며 S&P 500은
@@ -204,7 +204,7 @@ export function tiltSaid(rows) {
   if (word && down >= TILT_SHARE) return say(told(-1) ? `큰 움직임은 ${word} 하락 쪽이라, 소식이 주가에 부담이 된 날입니다.` : `큰 움직임은 ${word} 하락 쪽이었습니다.`);
   if (word && 1 - down >= TILT_SHARE) return say(told(1) ? `큰 움직임은 ${word} 상승 쪽이라, 소식이 주가에 유리하게 작용한 날입니다.` : `큰 움직임은 ${word} 상승 쪽이었습니다.`);
   // Each tilt fits HEAD_MAX: it is 뉴스 › 주요's head when the day has no lead theme.
-  return say('큰 움직임은 오른 쪽과 내린 쪽이 섞여, 한쪽으로 부담이 쏠리지 않았습니다.');
+  return say('주요 종목과 자산의 상승·하락이 섞여 시장 전체의 방향을 판단하기 어렵습니다.');
 }
 
 // Topics of the market rather than of one company's report.

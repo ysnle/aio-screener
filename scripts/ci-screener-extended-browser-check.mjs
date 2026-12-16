@@ -28,11 +28,17 @@ const identityRows = source.map((row, index) => {
 });
 const missing = identityRows.at(-1).sym;
 delete data[missing];
+const short = identityRows.at(-3).sym;
+delete data[short];
+const delayed = identityRows.at(-2).sym;
+const olderDate = new Date(Date.parse(core.factorSessionDateByMarket.US) - 86400000).toISOString().slice(0, 10);
+data[delayed].factorSessionDate = olderDate;
 const shard = buildExtendedShardPayload({
   data, syms: identityRows.map((row) => row.sym), identityRows,
   membership: { generatedAt: core.asOf, meta: { sources: { r2000: { status: 'CURRENT', asOf: core.asOf.slice(0, 10) }, nasdaq: { status: 'CURRENT', asOf: core.asOf.slice(0, 10) } } }, coreMembership: { AAPL: ['NASDAQ'], NVDA: ['NASDAQ'] } },
   secResult: { ok: 0, stored: 0, eligible: 0, model: 'sec-fy-normalized-v2', generatedAt: null }, computedAt: core.factorComputedAt, ok: Object.keys(data).length, nowIso: core.asOf
 });
+shard.shortHistories = { [short]: { sessions: 5, through: olderDate } };
 const shardBody = JSON.stringify(shard);
 const coreRowCount = new Set([...universe.map((row) => row.sym), ...Object.keys(core.data)]).size;
 const fixtureEpoch = Date.parse(core.asOf) + 3600000;
@@ -97,7 +103,8 @@ try {
     if (extended.contract !== 'extended-universe' || !extended.allLabelled || extended.extendedRows !== identityRows.length || extended.rankedExtended < identityRows.length / 2) fail(viewport.id, `extended merge/ranking wrong: ${JSON.stringify(extended)}`);
     const gap = page.locator('#scr-price-gaps');
     await gap.locator('summary').click();
-    if ((await gap.locator('p').innerText()).trim() !== missing || !(await gap.isVisible())) fail(viewport.id, 'missing price disclosure differs from fixture');
+    const lines = (await gap.locator('p').innerText()).split('\n');
+    if (!lines[0].endsWith(' · ' + missing) || !lines[1]?.includes(short + '(5') || !lines.some((line) => line.startsWith(olderDate) && line.split(' · ').includes(delayed)) || !(await gap.isVisible())) fail(viewport.id, 'missing price disclosure differs from fixture');
     await gap.locator('summary').click();
     if (!extended.option.includes(`(+${identityRows.length})`) || !/확장 \d+종목 포함/.test(extended.status) || extended.storage !== 'extended') fail(viewport.id, `extended label/status/storage wrong: ${JSON.stringify(extended)}`);
     if (extended.rankTitles.length && extended.rankTitles.some((id) => id !== 'extended-universe')) fail(viewport.id, `rank cells not labelled with the extended contract: ${extended.rankTitles.join(',')}`);

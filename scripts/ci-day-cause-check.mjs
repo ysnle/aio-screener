@@ -717,8 +717,8 @@ check('v60.91 kinds line: a reason only a minority of the rows carry is said as 
   const none = (label) => ({ label, change: -4, materiality: 60, reason: { kind: 'none' } });
   const report = { label: '센티넬원', change: 9, materiality: 70, results: true, reason: { kind: 'report', cause: { topic: 'guidance-up', word: '전망 상향' } } };
   const caused = (label) => ({ label, change: -6, materiality: 60, reason: { kind: 'group', cause: { word: '오픈AI 매출 부진' } } });
-  assert.equal(kindsSaid([none('엔비디아'), report, none('마이크로소프트'), none('브로드컴')]).text, '전망 상향은 일부 움직임의 이유였고, 나머지는 뚜렷한 개별 소식이 없었습니다.');
-  assert.equal(kindsSaid([caused('엔비디아'), report, caused('브로드컴'), none('마이크로소프트')]).text, '오픈AI 매출 부진 보도·전망 상향이 그날 큰 움직임의 이유였습니다.');
+  assert.equal(kindsSaid([none('엔비디아'), report, none('마이크로소프트'), none('브로드컴')]).text, '전망 상향은 일부 종목과 관련된 소식입니다. 나머지는 개별 소식이 확인되지 않았습니다.');
+  assert.equal(kindsSaid([caused('엔비디아'), report, caused('브로드컴'), none('마이크로소프트')]).text, '오픈AI 매출 부진 보도·전망 상향이 주요 변동 종목과 관련해 보도됐습니다.');
 });
 
 // Bitcoin trades every day: its Saturday close is one session from Friday's.

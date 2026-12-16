@@ -363,15 +363,18 @@ function closeMinutesOn(date, segment, rule) {
   return close != null && regular != null ? rule.closeMinutes + (close - regular) : rule.closeMinutes;
 }
 
-export function isSessionComplete(date, segment, nowMs = Date.now()) {
+function completedSessionFilter(segment, nowMs) {
   const rule = SESSION_CLOSE_RULES[segment] || SESSION_CLOSE_RULES.us;
   const zone = rule.zone;
-  const closeMinutes = closeMinutesOn(date, SESSION_CLOSE_RULES[segment] ? segment : 'us', rule);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(nowMs)).map((part) => [part.type, part.value]));
   const today = `${parts.year}-${parts.month}-${parts.day}`;
-  if (date !== today) return date < today;
-  return Number(parts.hour) * 60 + Number(parts.minute) >= closeMinutes;
+  const closed = Number(parts.hour) * 60 + Number(parts.minute) >= closeMinutesOn(today, SESSION_CLOSE_RULES[segment] ? segment : 'us', rule);
+  return (date) => date === today ? closed : date < today;
+}
+
+export function isSessionComplete(date, segment, nowMs = Date.now()) {
+  return completedSessionFilter(segment, nowMs)(date);
 }
 
 // The provider's daily chart (one chart.result entry; the producer asks two years, the on-demand reader one) as dated rows, exactly as the producer's fetchHistory builds
@@ -464,11 +467,12 @@ export function completeDividendAdjustment(dates, closes, adjCloses, dividends) 
 // Only completed sessions enter any factor; the parallel arrays the factor row reads.
 // `dividends` defaults to the chart's own list; the KR close reconciliation rebuilds the rows, so the producer passes it.
 export function priceHistoryFromRows(sym, fetched, { providerMeta = null, nullCloseDates: providerNullCloseDates = [], closeReconciliation = null, market = sessionSegmentOfSymbol(sym), nowMs = Date.now(), dividends = fetched?.dividends, dividendEventsRequested = fetched?.dividendEventsRequested === true } = {}) {
-  const rows = (fetched || []).filter((row) => !row?.date || isSessionComplete(row.date, market, nowMs));
+  const completed = completedSessionFilter(market, nowMs);
+  const rows = (fetched || []).filter((row) => !row?.date || completed(row.date));
   const partialSessionDropped = (fetched || []).length - rows.length;
   const dividendFill = completeDividendAdjustment(rows.map((r) => r.date), rows.map((r) => r.close),
     rows.map((r) => (typeof r.adjClose === 'number' && Number.isFinite(r.adjClose) ? r.adjClose : null)), Array.isArray(dividends) ? dividends : []);
-  const nullCloseDates = (providerNullCloseDates || []).filter((date) => isSessionComplete(date, market, nowMs));
+  const nullCloseDates = (providerNullCloseDates || []).filter(completed);
   if (closeReconciliation) {
     closeReconciliation.providerMissingSessions = nullCloseDates;
     closeReconciliation.filledDates = closeReconciliation.filledDates.filter((date) => isSessionComplete(date, market, nowMs));

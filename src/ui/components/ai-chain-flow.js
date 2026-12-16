@@ -35,7 +35,7 @@ import { chainRowNode, fundingChainBlock, fundingChainFor } from './ai-funding-c
 import { creditRead } from '../../domain/macro/macro-chain.js';
 import { creditJudgement } from '../../domain/briefing/credit-reading.js';
 import { latestMarketInterpretation } from '../../data/selectors/interpretation.js';
-import { researchReferenceView } from '../../data/research-reference.js';
+import { bindMacroTopic } from './page-flow.js';
 
 // 매크로 › 신용's sentence from the same inputs that chapter reads (macro-chapters.js): the 시장 상태 credit axis state, else
 // the spread judgement's, the credit history and the researched credit rows. '' before any state is known.
@@ -44,7 +44,7 @@ function creditSentence(root) {
   const axis = latestMarketInterpretation(root)?.macroRead?.axes?.find((row) => row?.id === 'credit');
   const state = axis?.state || creditJudgement(macroHistory)?.state || 'unknown';
   if (state === 'unknown') return '';
-  return creditRead({ state, macroHistory, research: researchReferenceView(root, { groups: ['credit-single-name', 'credit-market'] }) }).text;
+  return creditRead({ state, macroHistory }).clause;
 }
 import { onRouteInputs } from '../route-inputs.js';
 import { AI_PROFIT_SHARE, aiProfitShareMethod, aiProfitShareSaid } from '../../domain/themes/ai-profit-share.js';
@@ -366,7 +366,9 @@ export function paintThemesAiChain(doc, root) {
   const judgedLinks = (kind?.judged || []).filter((id) => !(id === 'credit' && credit) && LINK_STATE[link(id)?.state])
     .map((id) => `${withTopicParticle(LINK_PLAIN[id] || W.links[id])} ${LINK_STATE[link(id).state]}`);
   const fundingRead = [...judgedLinks, credit].filter(Boolean).join(' ');
-  const funding = column(doc, '자금', [fundingRead ? el(doc, 'p', fundingRead, 'ai-chain__reading') : null, fundingChainBlock(doc, chain, { id: 'themes-ai-chain-funding' }) || el(doc, 'p', W.none, 'funding-chain__none')]);
+  const evidence = el(doc, 'button', '회사채 금리와 신용 위험 보기 →', 'flow-next-link');
+  bindMacroTopic(evidence, root, 'credit');
+  const funding = column(doc, '자금', [fundingRead ? el(doc, 'p', fundingRead, 'ai-chain__reading') : null, evidence, fundingChainBlock(doc, chain, { id: 'themes-ai-chain-funding' }) || el(doc, 'p', W.none, 'funding-chain__none')]);
   const grid = el(doc, 'div', null, 'fig-group ai-chain__grid');
   grid.append(price, orders, funding);
   const atlasMap = el(doc, 'button', 'AI 지도 보기 → 산업 지도', 'flow-next-link daily-card-more ai-chain__map-link');

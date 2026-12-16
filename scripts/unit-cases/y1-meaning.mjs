@@ -169,6 +169,6 @@ export default async function run({ load, fail }) {
     const why = whySaid(rows).text;
     ok(why.startsWith('큰 움직임 뒤에는 브로드컴 실적 발표') && !why.includes('입장 발표'), 'v61.04 why names the +8.7% row\'s cause first and not a -0.4% row\'s', why);
     const kinds = kindsSaid(rows).text;
-    ok(kinds.startsWith('실적 발표, 계약·제휴') && !kinds.includes('입장 발표') && kinds.includes('그날 큰 움직임의 이유였습니다'), 'v61.04 kinds counts the reasons the rows print', kinds);
+    ok(kinds.startsWith('실적 발표, 계약·제휴') && !kinds.includes('입장 발표') && kinds.includes('주요 변동 종목과 관련해 보도됐습니다'), 'v61.04 kinds counts the reasons the rows print', kinds);
   });
 }

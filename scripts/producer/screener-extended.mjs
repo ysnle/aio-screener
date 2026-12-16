@@ -166,7 +166,7 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   const { held, targets } = extendedPricePlan(syms, previous, session, nowMs);
   const reused = Object.keys(held).length;
   console.log('[extended] histories requested=%d same-session=%d', targets.length, reused);
-  const { data, results, computedAt } = await _enrichPriceFactors(targets, { concurrency, extended: true });
+  const { data, results, computedAt } = await _enrichPriceFactors(targets, { concurrency, extended: true, through: session });
   const ok = Object.keys(data).length + reused;
   console.log(`[fetch-data] extended price factors ${ok}/${syms.length} in ${Math.round((Date.now() - startedAt) / 1000)}s (concurrency ${concurrency}, due: ${due.reason})`);
   const secResult = await enrichSecFundamentals(syms, data, results, assetType, { ledgerPath: SEC_EXTENDED_LEDGER_PATH });
@@ -182,6 +182,9 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
     return { retained: !!previous, count: ok, universe: syms.length };
   }
   const payload = buildExtendedShardPayload({ data, syms, identityRows, membership, secResult, computedAt, ok });
+  // Some listings have prices but not enough observations for closesToFactors. Keep them out of the ranks.
+  payload.shortHistories = Object.fromEntries(results.filter((r) => r?.closes?.length && !data[r.sym])
+    .map((r) => [r.sym, { sessions: r.closes.length, through: r.dates.at(-1) }]));
   if (reused) payload.repairSession = session;
   await atomicWriteFile(SCREENER_EXTENDED_OUT, JSON.stringify(payload));
   console.log(`[fetch-data] extended shard ${ok}/${syms.length} rows · fundamentals ${payload.fundamentalCount} (${payload.fundamentalCoveragePct}%) · US session ${payload.factorSessionDateByMarket.US || '-'}`);

@@ -338,19 +338,7 @@ function learningPaths(doc) {
     card.append(head, el(doc, 'h2', 'rl-path-title', band.title), list);
     row.appendChild(card);
   }
-  // Screen review #30: on a phone the three cards scroll sideways and the next one peeks in at the edge,
-  // which read as a clipped card. The dots (phone only, CSS) say how many cards there are and which one is in view.
-  const wrap = el(doc, 'div', 'rl-paths-wrap');
-  const dots = el(doc, 'div', 'rl-paths-dots');
-  dots.setAttribute('aria-hidden', 'true');
-  [...row.children].forEach((_, index) => dots.appendChild(el(doc, 'span', index ? null : 'is-on')));
-  row.addEventListener('scroll', () => {
-    const step = row.children[1] ? row.children[1].offsetLeft - row.children[0].offsetLeft : 1;
-    const at = Math.min(dots.children.length - 1, Math.round(row.scrollLeft / step));
-    [...dots.children].forEach((dot, index) => dot.classList.toggle('is-on', index === at));
-  }, { passive: true });
-  wrap.append(row, dots);
-  return wrap;
+  return row;
 }
 
 export function renderConceptsPage(doc, { root, state, data, renderMap, mapAside, onLocal, onNavigate, onConcept }) {

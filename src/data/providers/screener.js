@@ -382,6 +382,14 @@ export function createScreenerProvider({
       const coreSymbolSet = new Set(coreSymbols);
       const extendedSymbols = [...extendedIdentity.keys()].filter((symbol) => !coreSymbolSet.has(symbol));
       const extendedSymbolSet = new Set(extendedSymbols);
+      const priceDates = new Map();
+      for (const symbol of extendedSymbols) {
+        if (!extendedData[symbol]) continue;
+        const date = extendedData[symbol].factorSessionDate || '';
+        if (!priceDates.has(date)) priceDates.set(date, []);
+        priceDates.get(date).push(symbol);
+      }
+      const targetDate = extendedArtifact?.factorSessionDateByMarket?.US;
       const symbols = extendedSymbols.length ? [...coreSymbols, ...extendedSymbols] : coreSymbols;
 
       let liveData = {};
@@ -794,12 +802,14 @@ export function createScreenerProvider({
             error: extendedError,
             rows: extendedSymbols.length,
             artifactRows: Object.keys(extendedData).length,
-            sessionRows: extendedSymbols.filter((sym) => extendedData[sym]?.factorSessionDate === extendedArtifact?.factorSessionDateByMarket?.US).length,
+            sessionRows: priceDates.get(targetDate)?.length || 0,
+            otherSessions: [...priceDates].filter(([date]) => date !== targetDate),
             asOf: extendedArtifact?.asOf || null,
             factorSessionDateByMarket: extendedArtifact?.factorSessionDateByMarket ? { ...extendedArtifact.factorSessionDateByMarket } : null,
             coverage: extendedArtifact?.coverage ? { ...extendedArtifact.coverage } : null,
             membership: extendedArtifact?.membership ? { ...extendedArtifact.membership } : null,
-            missingPrices: extendedArtifact?.unfetchedSymbols?.filter((symbol) => extendedSymbolSet.has(symbol)) || [],
+            shortHistories: Object.entries(extendedArtifact?.shortHistories || {}).filter(([symbol]) => extendedSymbolSet.has(symbol)),
+            missingPrices: extendedArtifact?.unfetchedSymbols?.filter((symbol) => extendedSymbolSet.has(symbol) && !extendedArtifact.shortHistories?.[symbol]) || [],
             unfetched: Array.isArray(extendedArtifact?.unfetchedSymbols) ? extendedArtifact.unfetchedSymbols.length : null,
             fundamentalCoveragePct: numberOrNull(extendedArtifact?.fundamentalCoveragePct),
             rankingContract: extendedArtifact?.rankingContract || null,

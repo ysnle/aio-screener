@@ -15,7 +15,7 @@ import { requestKrInvestorFlows, krInvestorFlowView } from '../../data/kr-invest
 import { themePlaybookForRoot } from '../components/theme-playbook.js';
 import { createSuppliedMaterialBridge } from '../knowledge/supplied-material-bridge.js';
 import { applyLegacyThemeDetailAddress, selectThemeDetail, takePendingThemeDetail } from '../navigation/theme-detail.js';
-import { renderRRGStatus, renderRRGCanvas, syncVerdictView } from './themes/rrg.js';
+import { krCloseSession, renderRRGStatus, renderRRGCanvas, syncVerdictView } from './themes/rrg.js';
 import { renderThemeDaySplits, renderKrThemeArtifact, krDetailPanelOf, syncKrLiveBlocks, renderKrCloseDetail, renderThemePerformanceBars, themeDetailDeepLink, renderThemes } from './themes/sectors.js';
 import { themeCriteriaSummary, renderThemeDetailTeach, renderThemeDetailSummary, renderThemeDetailComposition, renderThemeDetailLeaders } from './themes/detail.js';
 import { dirColor } from './themes/shared.js';
@@ -143,7 +143,7 @@ export function createThemesPage({ root = globalThis, documentRef, store, route 
           if (host.nextElementSibling !== anchor) anchor.insertAdjacentElement('beforebegin', host);
           // The session pair and the flows are 시장 상태 › 한국's (one owner per fact): this view says the same US session from
           // the theme list's seat (korea-theme-tie.js) — whether the stages under it carry it yet — and links there.
-          const lines = koreaThemeTie(koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) })).map((line) => openingLine(documentRef, line));
+          const lines = koreaThemeTie(koreaSessionLink({ history: root._aioHistory || [], flows: krInvestorFlowView(root) }), krCloseSession(store?.getState?.()?.screener?.rows || [])).map((line) => openingLine(documentRef, line));
           if (lines.length) {
             const link = documentRef.createElement('button');
             link.type = 'button'; link.className = 'flow-next-link'; Object.assign(link.dataset, { action: 'showPage', arg: 'signal', view: 'korea' }); link.textContent = '미국장과 한국장은 시장 상태에서 →';

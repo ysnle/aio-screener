@@ -262,7 +262,7 @@ export function creditRead({ state = 'unknown', macroHistory = null, research = 
   const key = CREDIT_MARKET[state] ? state : 'unknown';
   const ccc = creditRanges(macroHistory)?.ranges.find((range) => range.id === 'cccOas') || null;
   const cccHigh = ccc && ccc.pct >= 90 ? ccc : null;
-  const highs = (research?.rows || []).filter((row) => /CDS/.test(String(row.label || '')) && /최고/.test(String(row.record || '')));
+  const highs = (research?.rows || []).filter((row) => !row.stale && /CDS/.test(String(row.label || '')) && /최고/.test(String(row.record || '')));
   const names = [...new Set(highs.map((row) => String(row.label).split(' ')[0]))].slice(0, 2);
   const record = highs.length && highs.filter((row) => names.includes(String(row.label).split(' ')[0])).every((row) => /사상 최고/.test(row.record)) ? '사상 최고' : '최고 수준';
   // The record in plain words: "2023년 12월 이후 기록의 상위 1% 안" (not "자체 기록의 99% 위치").
@@ -273,5 +273,5 @@ export function creditRead({ state = 'unknown', macroHistory = null, research = 
   // The short form still says what it means for stocks (the 요약 row's so-what), never a bare state word.
   const plainSo = { favorable: '이라 주식에 부담이 작음', neutral: '이라 주식에 큰 부담은 아님' }[key] || '';
   if (!parts.length) return { state: key, text: `${market}입니다.`, clause: `${market}${plainSo}`, cccPct: ccc?.pct ?? null, names };
-  return { state: key, text: `${market}${key === 'burden' ? '이고' : '이지만'}, ${parts.join(' ')}.`, clause: `${market}, 위험 등급·AI 차입 기업은 경고라 AI 주식에는 부담`, cccPct: ccc?.pct ?? null, names };
+  return { state: key, text: `${market}${key === 'burden' ? '이고' : '이지만'}, ${parts.join(' ')}.`, clause: `${market}, ${[cccHigh && '저신용 회사채', names.length && 'AI 차입 기업'].filter(Boolean).join('·')}의 자금 조달은 부담`, cccPct: ccc?.pct ?? null, names };
 }

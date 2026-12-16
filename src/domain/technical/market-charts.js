@@ -461,7 +461,7 @@ export function chartsConclusion(readings, confirmation = null) {
 const LEAD_BOUNDARY = Object.freeze({ 'false-break': '한때 깨졌던 직전 저점을 되찾았습니다', attempt: '앞선 고점을 넘보고 있습니다', accepted: '앞선 고점 하나를 넘어 지키고 있습니다',
   failed: '앞선 고점을 넘다 밀려났습니다', breakdown: '앞선 저점 아래로 내려갔습니다', flipped: '이전에 이탈한 지지선 아래에 있어 그 선이 반등의 걸림돌이 될 수 있습니다' });
 const LEAD_CONFIRM = Object.freeze({ up: '지수들이 함께 직전 고점을 넘어 상승이 확인됐습니다.', down: '지수들이 함께 직전 저점을 깨 하락이 확인됐습니다.',
-  split: '지수끼리 방향이 갈려 추세는 아직 확인 전입니다.', inside: '어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다.' });
+  split: '지수별 고점 돌파·저점 이탈 신호가 엇갈립니다.', inside: '어느 지수도 직전 고점을 넘지 못해 추세는 아직 확인 전입니다.' });
 // Price levels describe technical confirmation. The multi-factor verdict belongs to 시장 상태.
 const LEAD_VERDICTS = new Set(['부담 우세', '다소 부담', '혼조', '다소 양호', '양호 우세']);
 

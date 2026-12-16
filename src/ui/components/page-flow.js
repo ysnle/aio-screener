@@ -32,3 +32,13 @@ export function renderNextSteps(doc, host) {
   host.hidden = true;
   return host;
 }
+
+// The same topic can be opened from 매크로 itself or before its chapters have rendered.
+export function bindMacroTopic(button, root, topic) {
+  button.type = 'button';
+  Object.assign(button.dataset, { action: 'showPage', arg: 'macro', view: 'topics' });
+  button.addEventListener('click', () => {
+    root.__aioMacroTopic = topic;
+    root.__aioMacroTopicPick?.(topic);
+  }, true);
+}

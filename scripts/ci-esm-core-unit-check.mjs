@@ -6878,6 +6878,11 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   const chart = fx.chartFixture('UFPT', { nowMs, name: 'UFP Technologies' }).chart.result[0];
   const built = od.buildOnDemandArtifactRow('UFPT', chart, { nowMs });
   const fetched = pf.dailyRowsFromYahooChart(chart, { fetchedAt: computedAt });
+  const cutoffRows = ['2026-11-25','2026-11-27','2026-11-30'].map((date) => ({ date, close: 1 }));
+  for (const [time, count] of [['18:14', 1], ['18:15', 2]]) {
+    const history = pf.priceHistoryFromRows('UFPT', cutoffRows, { market: 'us', nowMs: Date.parse('2026-11-27T' + time + ':00Z'), nullCloseDates: cutoffRows.map((r) => r.date) });
+    if (history.dates.length !== count || history.dates.join() !== history.nullCloseDates.join()) fail('early close cutoff differs for quoted and missing bars');
+  }
   const direct = pf.priceFactorRow(pf.priceHistoryFromRows('UFPT', fetched, { providerMeta: fetched.meta, nullCloseDates: fetched.nullCloseDates, market: 'us', nowMs }), { computedAt });
   if (!built.raw || JSON.stringify(built.raw) !== JSON.stringify(direct)) fail('v57.81 the on-demand factor row must equal the producer factor row for the same chart');
   // A synthetic published universe (same session) built through the same provider normalization.

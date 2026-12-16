@@ -342,18 +342,25 @@ export function syncUniverseScopeControl(documentRef, root, state, listingMarket
   if (status) {
     const session = extended?.factorSessionDateByMarket?.US;
     status.textContent = requested !== 'extended' || listingMarket !== 'US' ? ''
-      : extended?.status === 'loaded' ? `확장 ${extended.rows}종목 포함 · 가격 ${extended.artifactRows ?? extended.rows}종목 중 ${session ? `${session.slice(5).replace('-', '/')} 종가 ${extended.sessionRows}종목` : '세션 미확인'}${Number.isFinite(extended.fundamentalCoveragePct) ? ` · 재무 ${extended.fundamentalCoveragePct}%` : ''}. 확장된 미국 종목 기준으로 백분위를 다시 계산합니다.`
+      : extended?.status === 'loaded' ? `확장 ${extended.rows}종목 포함 · 가격 지표 ${extended.artifactRows ?? extended.rows}종목 중 ${session ? `${session.slice(5).replace('-', '/')} 종가 ${extended.sessionRows}종목` : '세션 미확인'}${Number.isFinite(extended.fundamentalCoveragePct) ? ` · 재무 ${extended.fundamentalCoveragePct}%` : ''}. 확장된 미국 종목 기준으로 백분위를 다시 계산합니다.`
         : extended?.status === 'deferred' || !extended ? '확장 종목을 불러오는 중입니다'
           : '확장 종목 파일을 받지 못해 기본 범위로 표시합니다';
     status.hidden = !status.textContent;
     const gaps = documentRef.getElementById('scr-price-gaps');
     if (gaps?.lastElementChild) {
-      const symbols = extended?.status === 'loaded' && !status.hidden ? extended.missingPrices || [] : [];
-      gaps.hidden = !symbols.length;
+      const loaded = extended?.status === 'loaded' && !status.hidden;
+      const symbols = loaded ? extended.missingPrices || [] : [];
+      const short = loaded ? extended.shortHistories || [] : [];
+      const others = loaded ? extended.otherSessions || [] : [];
+      const older = others.reduce((total, [, rows]) => total + rows.length, 0);
+      gaps.hidden = !(symbols.length || short.length || older);
       if (gaps.hidden) gaps.open = false;
-      const text = symbols.join(' · ');
+      const lines = others.map(([date, rows]) => (date || '기준일 미확인') + ' · ' + rows.join(' · '));
+      if (short.length) lines.unshift('이력 부족 · ' + short.map(([sym, row]) => sym + '(' + row.sessions + '거래일, ' + row.through + '까지)').join(' · '));
+      if (symbols.length) lines.unshift('가격 미수집 · ' + symbols.join(' · '));
+      const text = lines.join('\n');
       if (gaps.lastElementChild.textContent !== text) {
-        gaps.firstElementChild.textContent = '가격 미수집 ' + symbols.length + '종목 · 순위 제외';
+        gaps.firstElementChild.textContent = [symbols.length && '가격 미수집 ' + symbols.length + '종목', short.length && '이력 부족 ' + short.length + '종목', older && '기준일 차이 ' + older + '종목'].filter(Boolean).join(' · ');
         gaps.lastElementChild.textContent = text;
       }
     }

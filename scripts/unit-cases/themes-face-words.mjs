@@ -30,6 +30,8 @@ export default async function run({ load, fail }) {
   const { koreaThemeTie } = await load('src/domain/themes/korea-theme-tie.js');
   const { koreaSessionLink } = await load('src/domain/market/korea/korea-session-link.js');
   const pending = { state: 'pending', us: { date: '2026-12-10', move: -4.7 }, kr: { date: '2026-12-10', move: 1.7 } };
+  const lag = koreaThemeTie({ ...pending, state: 'reflected' }, '2026-12-09');
+  check(lag[0]?.id === 'korea-theme-delayed' && lag[0].said.text.includes('12/9') && lag[0].said.text.includes('12/10') && !koreaThemeTie(pending, '').length, 'theme close must precede a reflected claim');
   const tie = koreaThemeTie(pending).map((line) => line.said.text);
   check(tie.length === 2 && /아직 담지 않았습니다/.test(tie[0]) && /12\/11\(금\)/.test(tie[1]) && HEAD.next.test(tie[1]), 'v61.00 pending: the stages do not carry the US session yet, and the next Korean session is the check', tie);
   check(tie.every((text) => countNumbers(text) <= 3), 'v61.00 no tie sentence carries more than three figures', tie);

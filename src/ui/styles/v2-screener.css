@@ -531,4 +531,4 @@ body.dark-theme #page-screener .scr-chip-select.is-set { color: var(--color-back
 #page-screener #scr-universe-scope { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 #page-screener :is(#scr-universe-status, #scr-price-gaps) { margin: 4px 0; line-height: 1.6; }
 #scr-price-gaps summary { cursor: pointer; font-size: 14px; padding: 6px 0; }
-#scr-price-gaps p { font-size: 14px; max-height: 12em; overflow: auto; overflow-wrap: anywhere; }
+#scr-price-gaps p { white-space: pre-line; font-size: 14px; max-height: 12em; overflow: auto; overflow-wrap: anywhere; }

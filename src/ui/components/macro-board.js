@@ -21,7 +21,7 @@ import { MARKET_DAY } from '../../data/artifact-registry.js';
 import { macroNextSteps, ratesNextSteps, seriesOf } from '../../domain/macro/macro-read.js';
 import { REGIME_CRITERIA } from '../../domain/macro/quadrant-method.js';
 import { buildMacroChain } from '../../domain/macro/macro-chain.js';
-import { renderNextSteps } from './page-flow.js';
+import { bindMacroTopic, renderNextSteps } from './page-flow.js';
 import { latestMarketInterpretation, marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
 import { buildMacroBoard } from '../../domain/macro/indicators.js';
 import { buildRatesFx, fxLevelText, fxSideWord, signed, tenYearClose, tenYearSplitDriver, TEN_YEAR_SOURCE } from '../../domain/macro/rates-fx.js';
@@ -653,9 +653,7 @@ function renderRegime(doc, root, read) {
   // 2026-12-02 (DESIGN §1.6): the card is the map and its verdict. The factor tally is the page headline's (paintMacroHead,
   // over the rows beside this card); the rule that settles a held direction (r.decider) is the method fold's.
   const link = el(doc, 'button', '물가 주제에서 근거 보기 →', 'flow-next-link');
-  link.type = 'button';
-  Object.assign(link.dataset, { action: 'showPage', arg: 'macro', view: 'topics' });
-  link.addEventListener('click', () => { root.__aioMacroTopic = 'inflation'; root.__aioMacroTopicPick?.('inflation'); }, true);
+  bindMacroTopic(link, root, 'inflation');
   right.append(head, link);
   if (read.historyStatus !== 'ok') right.append(el(doc, 'p', '월별 기록 누적 중.', 'briefing-footnote'));
   const grid = el(doc, 'div', null, 'macro-overview');
@@ -712,9 +710,7 @@ function renderCommodities(doc, root) {
     if (meaning) box.append(el(doc, 'p', meaning, 'trend-card-change'));
     const topic = field === 'wti' ? 'oil' : 'metals';
     const go = el(doc, 'button', `${field === 'wti' ? '유가' : '금 · 은'} 주제에서 이유 보기 →`, 'flow-next-link');
-    go.type = 'button';
-    Object.assign(go.dataset, { action: 'showPage', arg: 'macro', view: 'topics' });
-    go.addEventListener('click', () => { root.__aioMacroTopic = topic; root.__aioMacroTopicPick?.(topic); }, true);
+    bindMacroTopic(go, root, topic);
     box.append(go);
     return box;
   };

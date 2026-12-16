@@ -23,7 +23,7 @@ export const SCREEN_TIE_SHAPES = Object.freeze({
   breadth: BY_SIDE, sentiment: BY_FALL_REACH, macro: BY_SIDE, fxbond: BY_SIDE, themes: BY_REACH, korea: BY_SIDE, charts: BY_SIDE
 });
 
-// The class a screen's sentence takes on a quiet stock session (no shape): 'flat' on every screen. A quiet session does not
+// The class a screen's sentence takes when the index pair has no classification (quiet or incomplete): 'flat' on every screen. A quiet session does not
 // remove a screen's own read (12/2: Nasdaq-100 -0.6% left the 금리 view with no rates sentence; QA-QUIET-DAY-HEADS-01: a
 // session inside ±1% left 시장 폭 with no head). A quiet session has no side, so 시장 폭 has no `narrow-` state on it.
 export const SCREEN_TIE_QUIET = Object.freeze({ breadth: 'flat', sentiment: 'flat', macro: 'flat', fxbond: 'flat', themes: 'flat', korea: 'flat', charts: 'flat' });
@@ -55,9 +55,9 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:narrow-favorable': '상승이 {uof}에 몰렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 많습니다.',
     'up:narrow-neutral': '나스닥 100은 올랐지만 S&P 500에서 오른 종목은 {a}였습니다. 50일선을 웃도는 종목은 {b}로 집계됐습니다.',
     'up:narrow-burden': '상승이 {uof}에 쏠렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 추세 바탕이 약한 편입니다.',
-    'flat:favorable': '지수는 크게 움직이지 않았고 종목 {b}가 50일선 위에 있습니다. 오른 종목은 {a}였습니다.',
-    'flat:neutral': '지수가 잔잔한 날, 50일선 위 종목은 {b}로 {bw}입니다. 오른 종목은 {a}입니다.',
-    'flat:burden': '지수는 잔잔했지만 추세 바탕이 약합니다. 50일선 위 종목은 {b}, 오른 종목은 {a}였습니다.'
+    'flat:favorable': '중기 추세를 받치는 종목이 많습니다. 50일선 위 종목은 {b}, 이날 오른 종목은 {a}였습니다.',
+    'flat:neutral': '50일선 위 종목은 {b}로 {bw}입니다. 오른 종목은 {a}입니다.',
+    'flat:burden': '중기 상승세를 받치는 종목이 적습니다. 50일선 위 종목은 {b}, 오른 종목은 {a}였습니다.'
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
@@ -72,9 +72,9 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:fear': '나스닥 100은 올랐지만 심리는 위축됐습니다. 그 이유는 지표 {n} 중 {f}가 공포 구간에 있다는 점입니다.',
     'up:even': '오른 날이고 심리도 한쪽으로 기울지 않았습니다. 공포 쪽이 심리 지표 {n} 중 {f}에 머문 것이 이유입니다.',
     'up:greed': '오른 날 심리가 들뜬 쪽으로 기울었습니다. 심리 지표 {n} 중 {g}가 과열 쪽까지 올라 있는 영향입니다.',
-    'flat:fear': '지수는 잔잔했어도 공포는 풀리지 않았습니다. 이유는 심리 지표 {n} 중 {f}가 공포 구간에 남은 데 있습니다.',
-    'flat:even': '지수도 심리도 한쪽으로 기울지 않은 날입니다. 공포 쪽이 심리 지표 {n} 중 {f}에 그쳐 어느 쪽도 주도하지 못했습니다.',
-    'flat:greed': '지수는 잔잔했지만 심리는 들뜬 쪽입니다. 심리 지표 {n} 중 {g}가 과열 쪽에 올라 있는 영향입니다.'
+    'flat:fear': '공포 신호가 투자 심리를 주도합니다. 심리 지표 {n} 중 {f}가 공포 구간입니다.',
+    'flat:even': '투자 심리는 중립입니다. 공포 쪽이 심리 지표 {n} 중 {f}에 그쳐 어느 쪽도 주도하지 못했습니다.',
+    'flat:greed': '투자 심리는 과열 쪽입니다. 심리 지표 {n} 중 {g}가 과열 쪽에 올라 있는 영향입니다.'
   }),
   // State: how the 2-year's gap to the policy midpoint moved over about a month (down · flat · up). {d}: that change.
   macro: Object.freeze({
@@ -84,9 +84,9 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:down': '금리 경로가 한 달 새 {d} 내려 금리 부담이 줄어든 가운데 주가가 올랐습니다.',
     'up:flat': '주가는 올랐고 금리 경로는 한 달 새 {d}로 거의 움직이지 않아, 상승이 정책 기대 변화 없이 나왔습니다.',
     'up:up': '주가는 올랐지만 금리 경로가 한 달 새 {d} 올라, 상승이 금리 부담을 안고 갑니다.',
-    'flat:down': '주가가 잔잔한 사이 금리 경로가 한 달 새 {d} 내려 금리 부담이 줄었습니다.',
-    'flat:flat': '주가도 금리 경로도 잔잔했습니다. 금리 경로는 한 달 새 {d}로 거의 그대로입니다.',
-    'flat:up': '주가는 잔잔했지만 금리 경로가 한 달 새 {d} 올라 인상 쪽 기대가 커졌습니다.'
+    'flat:down': '금리 경로가 한 달 새 {d} 내려 금리 부담이 줄었습니다.',
+    'flat:flat': '금리 경로는 한 달 새 {d}로 거의 그대로입니다.',
+    'flat:up': '금리 경로가 한 달 새 {d} 올라 인상 쪽 기대가 커졌습니다.'
   }),
   // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change. `day:` the
   // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second in words
@@ -121,8 +121,8 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'leadUp:none': '주도주가 더 올랐지만 미국 테마 {t} 중 선도 단계는 아직 비어 있습니다.',
     'broadUp:lead': '고르게 오른 날이고, 미국 테마 {t} 중 {n}가 선도 단계입니다.',
     'broadUp:none': '종목 전반이 올랐어도 미국 테마 {t} 중 선도 단계는 없어, 앞장선 테마가 아직 안 보입니다.',
-    'flat:lead': '지수가 잔잔한 날에도 미국 테마 {t} 중 {n}가 선도 단계를 지킵니다.',
-    'flat:none': '지수가 잔잔한 날, 미국 테마 {t} 중 선도 단계는 하나도 없어 앞장선 테마가 안 보입니다.'
+    'flat:lead': '미국 테마 {t} 중 {n}가 선도 단계입니다.',
+    'flat:none': '미국 테마 {t} 중 선도 단계는 하나도 없어 앞장선 테마가 안 보입니다.'
   }),
   // State: the Korean theme stages, read on a Korean session after the US one (lead · none). {t}, {n} as for 테마.
   korea: Object.freeze({
@@ -130,8 +130,8 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'down:none': '나스닥 100이 내린 뒤 한국 테마 {t} 중 선도 단계는 없어, 버팀목이 될 테마가 보이지 않습니다.',
     'up:lead': '나스닥 100이 오른 뒤 한국 테마 {t} 중 {n}가 코스피보다 앞선 선도 단계입니다.',
     'up:none': '나스닥 100이 오른 뒤에도 한국 테마 {t} 중 선도 단계는 없어, 한국 쪽 주도 흐름은 아직 비어 있습니다.',
-    'flat:lead': '나스닥 100이 크게 움직이지 않은 뒤 한국 테마 {t} 중 {n}가 코스피보다 앞선 선도 단계입니다.',
-    'flat:none': '나스닥 100이 크게 움직이지 않은 뒤 한국 테마 {t} 중 선도 단계는 없어, 한국 쪽 주도 흐름이 보이지 않습니다.'
+    'flat:lead': '한국 테마 {t} 중 {n}가 코스피보다 앞선 선도 단계입니다.',
+    'flat:none': '한국 테마 {t} 중 선도 단계는 없어, 한국 쪽 주도 흐름이 보이지 않습니다.'
   }),
   // State: the 나스닥 100 card's trend (above both lines · near the 50-day · pullback above the 200-day · under the 200-day).
   // {s50}, {s200}: the close against each line.
@@ -144,10 +144,10 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:near': '올랐어도 나스닥 100은 50일선 대비 {s50}로 아직 선 근처라, 추세 회복은 확인 전입니다.',
     'up:pullback': '오른 날 나스닥 100은 50일선 대비 {s50}로 아래지만, 200일선 대비 {s200}로 긴 추세는 살아 있습니다.',
     'up:under': '나스닥 100이 올랐어도 200일선 대비 {s200}로 아래라, 이번 상승은 긴 하락 추세 속 반등입니다.',
-    'flat:above': '잔잔한 날 나스닥 100은 50일선 대비 {s50}로 두 추세선 위를 지켰습니다.',
-    'flat:near': '잔잔한 날 나스닥 100은 50일선 대비 {s50}로 선 곁이라, 방향은 아직 갈리지 않았습니다.',
-    'flat:pullback': '잔잔한 날 나스닥 100은 50일선 아래({s50})지만 200일선 대비 {s200}로 긴 추세는 이어집니다.',
-    'flat:under': '잔잔한 날에도 나스닥 100은 200일선 대비 {s200}로 긴 추세선 아래에 머뭅니다.'
+    'flat:above': '나스닥 100은 50일선 대비 {s50}로 두 추세선 위를 지켰습니다.',
+    'flat:near': '나스닥 100은 50일선 대비 {s50}로 선 곁이라, 방향은 아직 갈리지 않았습니다.',
+    'flat:pullback': '나스닥 100은 50일선 아래({s50})지만 200일선 대비 {s200}로 긴 추세는 이어집니다.',
+    'flat:under': '나스닥 100은 200일선 대비 {s200}로 긴 추세선 아래에 머뭅니다.'
   })
 });
 

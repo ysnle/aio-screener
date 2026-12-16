@@ -17,6 +17,7 @@ import { round } from '../lib/producer-math.mjs';
 import { encodeScreenerArtifact, expandScreenerArtifact } from '../../src/data/screener-extended.js';
 import { _mean, backtestFactors } from '../lib/factors.mjs';
 import { BACKTEST_MIN_SERIES_CLOSES } from '../../src/domain/screener/model-fingerprint.js';
+import { latestCompletedSession } from '../../src/domain/market/session/market-calendar.js';
 import { isSessionComplete, sessionSegmentOfSymbol, listingCurrencyOf, priceHistoryFromRows, priceFactorRow, LATEST_SESSION_VOLUME_BASIS, RECENT_RETURN_SESSIONS } from '../../src/domain/screener/price-factors.js';
 import { indexReturnsByDate } from '../../src/domain/technical/follow-through.js';
 import { fetchJSON } from '../lib/producer-http.mjs';
@@ -304,20 +305,29 @@ export const FACTOR_HISTORY_RANGE = '2y';
 
 // `recentReturns`: the core artifact asks for the per-stock `rets`; the extended shard (~4,200 rows read only under 확장)
 // does not carry them.
-export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns = false, extended = false } = {}) {
+export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns = false, extended = false, through = null } = {}) {
   const computedAt = new Date().toISOString();
   // Leave time inside the 40-minute Actions job for SEC, benchmarks, validation and publication.
   // A second pass already retries both endpoints. Do not multiply retries on each host.
+  // Compare with each listing's own last settled session, including on the core run.
+  const now = Date.parse(computedAt);
+  const target = {};
+  for (const segment of ['us', 'kr']) {
+    const date = latestCompletedSession(segment.toUpperCase(), now)?.date;
+    if (date && isSessionComplete(date, segment, now)) target[segment] = date;
+  }
+  if (extended && through && through > (target.us || '')) target.us = through;
   const stopAt = extended ? Date.now() + 25 * 60000 : Infinity;
   let skipped = 0;
-  const fetchOne = async (sym) => {
+  const fetchOne = async (sym, retry = false) => {
     if (Date.now() >= stopAt) { skipped++; return null; }
     // Factors are labelled "세션 종가 기준", but a refresh 22 minutes after the
     // US open used the in-progress daily bar for returns, volume, ranges and VCP. Only bars whose session
     // has closed (isSessionComplete, the same guard the breadth path uses) enter any factor.
-    let fetched = await fetchHistory(_yhSym(sym), FACTOR_HISTORY_RANGE, extended ? { triesPerHost: 1 } : undefined);
-    const providerMeta = fetched?.meta || null;
     const market = sessionSegmentOfSymbol(sym);
+    const options = { triesPerHost: extended ? 1 : 2, through: retry ? target[market] : null };
+    let fetched = await fetchHistory(_yhSym(sym), FACTOR_HISTORY_RANGE, options);
+    const providerMeta = fetched?.meta || null;
     let providerNullCloseDates = fetched?.nullCloseDates || [];
     // The chart's dividends, read before the KR reconciliation rebuilds the rows.
     const dividends = Array.isArray(fetched?.dividends) ? fetched.dividends : [];
@@ -334,18 +344,24 @@ export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns
     // Shared with the browser's out-of-universe read (src/domain/screener/price-factors.js).
     return priceHistoryFromRows(sym, fetched, { providerMeta, nullCloseDates: providerNullCloseDates, closeReconciliation, market, dividendEventsRequested, dividends });
   };
-  const results = await mapLimit(syms, concurrency, fetchOne);
+  const results = await mapLimit(syms, concurrency, (sym) => fetchOne(sym));
   // 2026-10-19 data audit: the extended run lost one alphabetical block every time (STLN..UNFI 260, STKE..UNTY 265,
   // S–V on 10/17-18) — throttling late in the job, with nothing retrying it. Failed symbols get one slower second
   // pass; a block of 20+ waits first so the throttle can lift.
   const priceMissing = (r) => !r || r.__error || !(Array.isArray(r.closes) && r.closes.length);
-  const failedAt = results.map((r, i) => (priceMissing(r) ? i : -1)).filter((i) => i >= 0);
-  if (extended) console.log('[extended] first pass missing=%d of %d', failedAt.length, syms.length);
+  const delayed = (r) => r?.dates?.at(-1) < target[sessionSegmentOfSymbol(r?.sym)];
+  const failedAt = results.map((r, i) => (priceMissing(r) || delayed(r) ? i : -1)).filter((i) => i >= 0);
+  if (extended) console.log('[extended] first pass missing or delayed=%d of %d', failedAt.length, syms.length);
   if (failedAt.length && Date.now() < stopAt) {
-    if (failedAt.length >= 20) await new Promise((resolve) => setTimeout(resolve, 45000));
-    const retried = await mapLimit(failedAt.map((i) => syms[i]), 2, (sym) => fetchOne(sym).catch(() => null));
+    if (results.filter(priceMissing).length >= 20) await new Promise((resolve) => setTimeout(resolve, 45000));
+    const retried = await mapLimit(failedAt.map((i) => syms[i]), 2, (sym) => fetchOne(sym, true).catch(() => null));
     let recovered = 0;
-    failedAt.forEach((i, k) => { if (!priceMissing(retried[k])) { results[i] = retried[k]; recovered += 1; } });
+    failedAt.forEach((i, k) => {
+      const next = retried[k];
+      if (priceMissing(next) || (!priceMissing(results[i]) && next.dates.at(-1) <= results[i].dates.at(-1))) return;
+      results[i] = next;
+      recovered++;
+    });
     console.log(`[fetch-data] price factors retry: ${recovered}/${failedAt.length} recovered`);
   }
   if (skipped) console.warn('::warning::extended price time budget reached; skipped attempts: ' + skipped);

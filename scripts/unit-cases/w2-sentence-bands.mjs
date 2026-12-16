@@ -22,6 +22,15 @@ export default async function run({ root, load, fail }) {
 
   // 3. 시장 폭: the members that fell are sized from the advancing share — 6% up is 94% down, never "절반 이상".
   const words = await load('src/domain/content/screen-tie-words.js');
+  const { creditRead } = await load('src/domain/macro/macro-chain.js');
+  const expired = creditRead({ state: 'burden', research: { rows: [{ label: 'Sample CDS', record: '사상 최고', stale: true }] } });
+  ok(!expired.names.length && !expired.text.includes('Sample'), 'a stale issuer observation must not be described as current');
+  // A missing pair or small Nasdaq move says nothing about the magnitude of the S&P 500 move.
+  for (const [screen, templates] of Object.entries(words.SCREEN_TIE_WORDS)) {
+    for (const [key, text] of Object.entries(templates)) if (key.startsWith('flat:')) {
+      ok(!/잔잔|크게 움직이지 않/.test(text), 'unclassified session must not imply quiet indexes', screen + key);
+    }
+  }
   const share = (value, label) => claim({ subject: 'breadth', measure: label, asOf: '2026-12-10', figures: [{ value, unit: 'share', basis: label, label }] });
   const breadthSaid = (key, up, above) => {
     const slots = { a: share(up, '상승 종목'), b: share(above, '50일선 위 종목') };
