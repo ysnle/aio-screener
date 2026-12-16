@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-16T07:21:55.294Z",
+  "generatedAt": "2026-12-16T07:31:19.815Z",
   "dataRevision": "market-snapshot:2026-12-16T07:21:10.603Z:69a5c6d7",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
@@ -49,7 +49,7 @@
     },
     "fundamental-ranking": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-15T07:26:01.259Z",
+      "asOf": "2026-12-16T07:26:08.086Z",
       "missingReason": null,
       "sources": [
         "durable"
@@ -188,9 +188,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-16T07:21:10.603Z",
-        "ageHours": 0.01,
+        "ageHours": 0.17,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-16T07:21:55.294Z",
+        "evaluatedAt": "2026-12-16T07:31:19.815Z",
         "reason": null
       },
       "readiness": {
@@ -213,11 +213,11 @@
         "revision": "fast-quotes:d07734c5",
         "sourceSha": "9f827b3ba5df4e04de26936b34ef1e425b00ca7a",
         "observedAt": "2026-12-16T07:21:55.294Z",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-16T07:21:55.294Z"
+        "evidenceEvaluatedAt": "2026-12-16T07:31:19.815Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -280,11 +280,11 @@
         "providerSmokeBoundary": "blocking-deployment-workflow-only",
         "ready": true,
         "note": "Periodic live health observed; provider smoke remains a blocking deployment-workflow gate.",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-16T07:21:55.294Z"
+        "evidenceEvaluatedAt": "2026-12-16T07:31:19.815Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
