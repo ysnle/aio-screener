@@ -264,9 +264,9 @@ export function themeFlowSaid(read, { causeOf = null } = {}) {
   // why it moved, or that it carried the session.
   const leader = !cause && !member && !other && !together && ahead(day, top) ? leaderWhy(read, day, top, causeOf) : null;
   const name = read.labelOf(bottom);
-  const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 하루짜리 되돌림인지 지켜볼 자리입니다.', { g: withSubjectParticle(name) })
+  const tail = week?.leaders?.includes(bottom) ? say('5거래일로 보면 {g} 아직 테마 전체보다 위에 있어, 약세로 단정하기 어렵습니다. 격차가 줄어드는지 봅니다.', { g: withSubjectParticle(name) })
     : month?.laggards?.includes(bottom) ? say('{g} 20거래일 수익률도 테마 전체보다 낮아 하루만의 약세로 보기 어렵습니다. 최근 5거래일 격차가 줄어드는지 확인할 때입니다.', { g: withTopicParticle(name) })
-      : say('하루짜리 움직임인지, 5거래일 흐름으로 이어지는지가 다음에 볼 것입니다.');
+      : say('하루만으로 약세가 이어질지 판단하기 어렵습니다. 5거래일 수익률도 뒤처지는지 봅니다.');
   return sayJoin([head, own, other, together, leader, tail].filter(Boolean), ' ');
 }
 
@@ -346,10 +346,10 @@ function withinBandHead(read, day, { d, ids, bottom }) {
 
 /** What to check next after a within-band head: whether the group ahead also leads over five sessions. */
 function withinBandTail(read, day, top) {
-  if (!ahead(day, top)) return null;
+  if (!ahead(day, top)) return say('뚜렷한 우세가 없어 5거래일 수익률에서 차이가 벌어지는지 봅니다.');
   const week = read.windows.find((win) => win.id === 's5');
-  return week?.leaders?.includes(top) ? say('{g} 5거래일로도 테마 종목 전체보다 앞서 있어, 강세가 이어지는지 지켜볼 만합니다.', { g: withTopicParticle(read.labelOf(top)) })
-    : say('하루 강세가 5거래일 흐름으로 이어지는지 지켜볼 만합니다.');
+  return week?.leaders?.includes(top) ? say('{g} 5거래일 수익률도 테마 전체보다 높아 하루만의 강세로 보기 어렵습니다. 격차가 더 벌어지는지 봅니다.', { g: withTopicParticle(read.labelOf(top)) })
+    : say('하루 차이만으로 추세를 판단하기 어렵습니다. 5거래일 수익률도 테마 전체를 앞서는지 봅니다.');
 }
 
 /**

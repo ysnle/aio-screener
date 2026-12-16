@@ -63,7 +63,7 @@ function paintHero(doc, hero) {
  */
 export function briefingHead(hero, narrative, breadth = '', moves = '') {
   // `moves`: headMoves' { said, why } (a bare sentence carries no causes). Under the moves the second sentence is their
-  // own linked causes or nothing: the day's other causes answered a question the head did not ask (12/11 a Meta report).
+  // own linked causes or an explicit evidence gap: the day's other causes answered a question the head did not ask (12/11 a Meta report).
   const named = typeof moves === 'string' ? { said: moves, why: '' } : moves || {};
   const why = named.said ? named.why || '' : narrative?.why?.text || '';
   // The day's head sentence is 오늘's (home-face.js): a view never repeats another view's reading.
@@ -84,7 +84,8 @@ export function headMoves(opening, day, asOf) {
     return row?.asOf === asOf && Number.isFinite(row.moves?.[1]) ? { label: row.label, change: row.moves[1], family, rank } : null;
   }).filter(Boolean);
   const rows = headMoveRows(dayLargestMoves(day, asOf, { indexes, exclude: ['spx', 'ndx', 'sox', 'soxx'] }), asOf);
-  return { said: dayMovesSaid(rows, asOf), why: dayMovesWhy(rows) };
+  const said = dayMovesSaid(rows, asOf);
+  return { said, why: dayMovesWhy(rows) || (said ? '이 움직임을 설명할 직접적인 보도는 확인되지 않았습니다.' : '') };
 }
 
 // 시장 상태's verdict as a labelled link line ("시장 상태 판정: 부담 우세 →"): the verdict's sentences are 시장 상태's own, so

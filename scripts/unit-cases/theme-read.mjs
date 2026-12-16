@@ -98,7 +98,7 @@ export default async function run({ load, fail }) {
     ok(/^12\/2 반도체는 내렸습니다\(-2\.1%\)\./.test(notTo.text) && !/갔습니다/.test(notTo.text), 'v60.95 only a material leader is named', notTo.text);
     // Every tail ends on what to check next (C5), also when five and twenty sessions say nothing.
     const quiet = tr.themeFlowSaid({ ...read, windows: read.windows.filter((win) => win.id === 'd1') });
-    ok(/다음에 볼 것입니다\.$/.test(quiet.text), 'v60.86 the 요약 head without a longer-window tail still says what to check next', quiet.text);
+    ok(/5거래일.*뒤처지는지/.test(quiet.text), 'v60.86 the 요약 head without a longer-window tail still says what to check next', quiet.text);
   }
 
   // 시나리오: the lead scenario with its count, the burdened and favoured themes, and whether the month agreed.

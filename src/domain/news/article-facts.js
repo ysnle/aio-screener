@@ -7,6 +7,7 @@
 //      the card names (news-story-link.js) — 수치;
 //   4. the issuer's next report inside the next ten US sessions (earnings-calendar.json) — 일정.
 // No join, no line.
+import { faceUnits } from '../content/face-terms.js';
 import { newsStoryLinks } from '../briefing/news-story-link.js';
 import { koreanReleaseText, latestBriefFor, provisionalWaiting, reportReaction } from '../briefing/event-briefs.js';
 import { resultSaid } from '../briefing/reaction-read.js';
@@ -64,7 +65,7 @@ export function articleFactReader({ day = null, briefs = null, calendar = null, 
       // One shared session leads the line; moves of different sessions (a US close and the Korean one after it) each carry theirs.
       const when = sessions.length === 1 ? `${shortDate(sessions[0])} ` : '';
       const dated = (move) => (sessions.length > 1 && move.said.claims?.[0]?.asOf ? `${shortDate(move.said.claims[0].asOf)} ${move.said.text}` : move.said.text);
-      return { kind: ARTICLE_FACT_KINDS.figure, text: `관련 움직임 ${when}${tie.moves.map(dated).join(' · ')}`, source: 'ledger' };
+      return { kind: ARTICLE_FACT_KINDS.figure, text: `관련 움직임 ${when}${tie.moves.map(dated).map(faceUnits).join(' · ')}`, source: 'ledger' };
     }
     if (calendar) {
       for (const symbol of symbols) {

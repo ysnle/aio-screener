@@ -667,7 +667,8 @@ check('v60.86 briefing head: state word and the ledger why, two sentences, never
   const meta = { why: { text: '큰 움직임 뒤에는 메타 전망 상향 보도가 있었습니다.' } };
   assert.equal(briefingHead({ asOf: '2026-12-11', word: '소폭 상승' }, meta, '', moves), `${moves.said} 크립토/블록체인 하락 뒤에는 금리 인상 우려 보도가 있었습니다.`, 'v61.05 the head\'s why is the named moves\' linked cause');
   const bare = headMoves({ available: true, rows: {} }, { ...ledger, facts: ledger.facts.map(({ cause, ...fact }) => fact) }, '2026-12-11');
-  assert.equal(briefingHead({ asOf: '2026-12-11', word: '소폭 상승' }, meta, '', bare), bare.said, 'v61.05 no linked cause of a named move: no second sentence');
+  const unlinked = briefingHead({ asOf: '2026-12-11', word: '소폭 상승' }, meta, '', bare);
+  assert.ok(unlinked.startsWith(bare.said) && bare.why && unlinked.includes(bare.why) && !unlinked.includes('메타'), 'unlinked moves disclose the evidence gap without borrowing the day’s other cause');
   assert.doesNotMatch(source('src/ui/components/briefing-report.js'), /opening\?\.session\?\.shape/, 'v60.86 브리핑 does not print 오늘\'s shape sentence');
   const { weekSaid } = await import('../src/ui/components/briefing-report.js');
   const [week] = weekSaid({ asOf: '2026-12-02', change: 2.8, tnxChange: 18 }, [], '2026-12-02');
