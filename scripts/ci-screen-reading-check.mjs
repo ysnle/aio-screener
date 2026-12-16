@@ -288,7 +288,7 @@ await section('wiring', async () => {
   check('Older AI text cannot count missing breadth observations as inactive',
     serverScreenReading({ _aioScreenReadings: { ...block, readings: { breadth: oldCount } } }, 'breadth')?.text === GOOD);
   // The component on a minimal document: text goes in as text, an off-basis or missing reading leaves the host empty and hidden.
-  const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
+  const node = (tag) => ({ tag, dataset: {}, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const host = node('section');
   const doc = { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node };
   const html = `${GOOD} <b>굵게</b>`;
@@ -371,12 +371,12 @@ await section('lane A: the other screens', async () => {
     admitted?.blocks?.length === 2 && serverScreenReading({ _aioScreenReadings: twoBlock }, 'macro') === null, JSON.stringify(admitted));
   const threeBlock = { schemaVersion: SCREEN_READING_SCHEMA, readings: { signal: { status: 'verified', text: THREE, basis: '2026-11-18' } } };
   check('v60.55 the 시장 상태 gate admits its three-block reading', serverScreenReading({ _aioScreenReadings: threeBlock }, 'signal')?.blocks?.length === 3);
-  const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
+  const node = (tag) => ({ tag, dataset: {}, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const host = node('section');
   renderScreenReading({ documentRef: { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node }, root: { _aioScreenReadings: twoBlock }, screen: 'signal', shownBasis: '2026-11-18' });
   const [head, lead, more] = host.children;
   check('Reading keeps the lead visible and the second paragraph accessible under its summary', head.tag === 'h3' && lead.className === 'screen-reading__text'
-    && more?.tag === 'details' && !more.open && more.children[0].tag === 'summary' && more.children[1].className === 'screen-reading__text'
+    && more?.tag === 'details' && more.dataset.foldKind === 'evidence' && !more.open && more.children[0].tag === 'summary' && more.children[1].className === 'screen-reading__text'
     && host.children.length === 3 && more.children.length === 2);
 });
 

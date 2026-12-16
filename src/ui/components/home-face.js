@@ -445,6 +445,7 @@ function aheadRow(doc, item, labels) {
     li.classList.add('is-focus');
     heading.prepend(el(doc, 'strong', '주목', 'home-ahead__focus'));
     const scenarios = el(doc, 'details', null, 'home-ahead__cases');
+    scenarios.dataset.foldKind = 'method';
     scenarios.append(el(doc, 'summary', '실적에 따른 두 가지 시나리오'));
     for (const text of focus.aheadScenarios) scenarios.append(el(doc, 'p', text));
     li.append(scenarios);
