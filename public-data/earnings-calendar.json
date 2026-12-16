@@ -7,7 +7,7 @@
  "allowedUse": "reference-only",
  "weekStart": "2026-12-14",
  "weekEnd": "2026-12-21",
- "generatedAt": "2026-12-15T22:26:35.852Z",
+ "generatedAt": "2026-12-16T03:05:27.441Z",
  "largeCapCoverage": {
   "basis": "S&P 500 top 30 by index weight + universe ADR listings",
   "watchCount": 36,
@@ -86,16 +86,16 @@
     "accession": "0001551152-26-000033"
    },
    {
-    "symbol": "COST",
-    "date": "2026-12-10",
-    "source": "SEC EDGAR 8-K Item 2.02",
-    "accession": "0000909832-26-000181"
-   },
-   {
     "symbol": "CSCO",
     "date": "2026-11-12",
     "source": "SEC EDGAR 8-K Item 2.02",
     "accession": "0000858877-26-000170"
+   },
+   {
+    "symbol": "COST",
+    "date": "2026-12-10",
+    "source": "SEC EDGAR 8-K Item 2.02",
+    "accession": "0000909832-26-000181"
    },
    {
     "symbol": "PLTR",
@@ -151,7 +151,7 @@
   }
  },
  "upcomingWindow": {
-  "from": "2026-12-15",
+  "from": "2026-12-16",
   "to": "2027-01-22",
   "weeks": 6,
   "scope": "screener universe (US listings)",
@@ -160,18 +160,15 @@
  "upcomingGaps": [],
  "earningsDayGaps": [],
  "upcoming": {
-  "GIS": "2026-12-15|",
-  "HEI": "2026-12-15|amc",
-  "NDSN": "2026-12-15|amc",
   "FCEL": "2026-12-16|amc",
   "JBL": "2026-12-16|bmo",
   "LEN": "2026-12-16|amc",
-  "NKE": "2026-12-16|amc",
   "ACN": "2026-12-17|bmo",
   "CAG": "2026-12-17|",
   "CTAS": "2026-12-17|bmo",
   "FDS": "2026-12-17|bmo",
   "MU": "2026-12-17|amc",
+  "NKE": "2026-12-17|amc",
   "PAYX": "2026-12-17|",
   "CCL": "2026-12-18|bmo",
   "DRI": "2026-12-18|bmo",
@@ -443,7 +440,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-05T00:26:39.187Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "ORCL",
@@ -451,7 +448,7 @@
    "hour": "amc",
    "epsEstimate": 1.9322,
    "revenueEstimate": 21741804991,
-   "indexWeight": 0.31,
+   "indexWeight": 0.32,
    "epsActual": 2.04,
    "revenueActual": 22089000000,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
@@ -467,7 +464,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-05T00:26:39.187Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "RAC",
@@ -604,12 +601,12 @@
   {
    "symbol": "ATHR",
    "date": "2026-12-15",
-   "hour": null,
+   "hour": "amc",
    "epsEstimate": -0.0918,
    "revenueEstimate": 383520,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": -0.25,
+   "revenueActual": 870000,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
    "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
   },
@@ -635,7 +632,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "GIS",
@@ -647,7 +644,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "GNSS",
@@ -656,8 +653,8 @@
    "epsEstimate": 0.0714,
    "revenueEstimate": 18699996,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.14,
+   "revenueActual": 21380000,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
    "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
   },
@@ -668,8 +665,8 @@
    "epsEstimate": 1.6647,
    "revenueEstimate": 1446453673,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 1.77,
+   "revenueActual": 1459140000,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
    "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
   },
@@ -704,8 +701,8 @@
    "epsEstimate": 3.5324,
    "revenueEstimate": 845719230,
    "indexWeight": 0.03,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 3.52,
+   "revenueActual": 848120000,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
    "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
   },
@@ -719,7 +716,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "WOR",
@@ -728,8 +725,8 @@
    "epsEstimate": 0.7171,
    "revenueEstimate": 359545254,
    "indexWeight": null,
-   "epsActual": null,
-   "revenueActual": null,
+   "epsActual": 0.9,
+   "revenueActual": 381060000,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
    "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
   },
@@ -755,7 +752,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "BLIN",
@@ -767,7 +764,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "FCEL",
@@ -779,7 +776,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "JBL",
@@ -791,7 +788,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "LEN",
@@ -803,7 +800,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "MLKN",
@@ -815,19 +812,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
-  },
-  {
-   "symbol": "NKE",
-   "date": "2026-12-16",
-   "hour": "amc",
-   "epsEstimate": 0.3852,
-   "revenueEstimate": 11210844601,
-   "indexWeight": 0.07,
-   "epsActual": null,
-   "revenueActual": null,
-   "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "PKTX",
@@ -923,7 +908,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "AVO",
@@ -935,7 +920,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "BDL",
@@ -983,7 +968,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "CTAS",
@@ -995,7 +980,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "CTOR",
@@ -1007,7 +992,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "DFPH",
@@ -1055,7 +1040,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "IA",
@@ -1067,7 +1052,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "JL",
@@ -1091,7 +1076,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "LMNR",
@@ -1103,7 +1088,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "MB",
@@ -1135,11 +1120,24 @@
    "hour": "amc",
    "epsEstimate": 39.3884,
    "revenueEstimate": 63849053984,
-   "indexWeight": 1.4,
+   "indexWeight": 1.38,
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
+  },
+  {
+   "symbol": "NKE",
+   "date": "2026-12-17",
+   "hour": "amc",
+   "scheduleSource": "https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call",
+   "epsEstimate": 0.3852,
+   "revenueEstimate": 11210844601,
+   "indexWeight": 0.07,
+   "epsActual": null,
+   "revenueActual": null,
+   "estimateFirstSeenAt": "2026-12-16T03:05:32.102Z",
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "OTLK",
@@ -1151,7 +1149,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "PAYX",
@@ -1163,7 +1161,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "RYSMF",
@@ -1187,7 +1185,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "SODI",
@@ -1211,7 +1209,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "DRI",
@@ -1223,7 +1221,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-13T22:21:47.689Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "SIF",
@@ -1247,7 +1245,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "AIMUF",
@@ -1319,7 +1317,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "DPG",
@@ -1367,7 +1365,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "HTD",
@@ -1439,7 +1437,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "MWG",
@@ -1463,7 +1461,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "OPXS",
@@ -1475,7 +1473,7 @@
    "epsActual": null,
    "revenueActual": null,
    "estimateFirstSeenAt": "2026-12-12T07:27:06.599Z",
-   "estimateLastSeenAt": "2026-12-15T22:26:40.303Z"
+   "estimateLastSeenAt": "2026-12-16T03:05:32.102Z"
   },
   {
    "symbol": "PDT",
