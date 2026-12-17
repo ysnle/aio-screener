@@ -3,7 +3,7 @@
   "sourceSchemaVersion": "2.0",
   "artifactRole": "BOUNDED_PAGE_PROJECTION",
   "projectionPolicy": "Latest normalized annual facts reconciled for parent-company equity (P1402/P1449) plus PIT coverage counters; append-only PIT observations remain producer-side and are not shipped on the interactive path. Per-record uniform source/model restated by this header are trimmed; data serializes compactly (1 MiB bound headroom, P1470).",
-  "generatedAt": "2026-12-17T00:40:49.017Z",
+  "generatedAt": "2026-12-17T01:56:49.526Z",
   "source": "SEC EDGAR companyfacts",
   "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
   "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -14,13 +14,13 @@
   "domainReceipt": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "sec-fundamentals",
-    "runId": "gha:49943482082",
-    "attemptedAt": "2026-12-17T00:40:45.465Z",
+    "runId": "gha:49954972764",
+    "attemptedAt": "2026-12-17T01:56:47.083Z",
     "sourceRevision": "sec-company-tickers:d800509a6c337c9f2359bfb23d30218dd39121993213f5a0dd1296a670b464f6",
     "inputWatermarks": {
       "universe": null,
-      "screener": "2026-12-16T13:50:53.120Z",
-      "previousArtifact": "2026-12-17T00:33:21.081Z"
+      "screener": "2026-12-17T00:46:36.913Z",
+      "previousArtifact": "2026-12-17T00:40:49.017Z"
     },
     "batchLimit": 24,
     "counts": {
