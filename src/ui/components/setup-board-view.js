@@ -65,6 +65,9 @@ export function renderBreadthSetup({ documentRef: doc, rows }) {
     const share = board.judged ? Math.round(counts.template / board.judged * 100) : null;
     const line = share == null ? null : el(doc, 'p', `판정한 종목의 ${share}%가 상승 추세 조건을 모두 갖췄고, 그중 돌파 가격 가까이 온 종목은 ${counts.ready}개입니다.`, 'setup-board__read');
     nodes.push(title, ...(line ? [line] : []), grid);
+  } else {
+    nodes.push(el(doc, 'h2', W.templateLabel, 'breadth-group-title'),
+      el(doc, 'p', '같은 종가로 상승 추세 조건을 판정할 종목 자료가 없어 집계를 보류합니다.', 'setup-board__read'));
   }
   show(tilesHost, nodes);
   return board;

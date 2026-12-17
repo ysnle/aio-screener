@@ -108,7 +108,10 @@ function componentsOf(id, macroHistory, day, date) {
   }
   if (id === 'us-retail') {
     const retail = mom('retailSales');
-    return retail ? { period: retail.period, list: [{ id: 'retail', label: '전월 대비', unit: 'mom', actual: retail.value, previous: null, forecast: forecastOf('retail') }] } : null;
+    const [older, prior] = seriesOf(macroHistory, 'retailSales').slice(-3);
+    const previous = older?.value > 0 && prior && retail && monthIndex(prior.date) === monthIndex(retail.period) - 1
+      && monthIndex(prior.date) === monthIndex(older.date) + 1 ? (prior.value / older.value - 1) * 100 : null;
+    return retail ? { period: retail.period, list: [{ id: 'retail', label: '전월 대비', unit: 'mom', actual: retail.value, previous, forecast: forecastOf('retail') }] } : null;
   }
   return null;
 }
@@ -219,22 +222,25 @@ export function releaseReading(id, { macroHistory = null, day = null, history = 
     : kind === 'mixed' ? `일자리는 '${band?.label || '견조'}' 구간이지만 실업률이 ${pp(rate.actual - rate.previous, 1)} 올라 엇갈린 결과입니다`
       : kind === 'weak' ? `일자리 '${band?.label || '둔화'}'에 실업률도 올라 고용 둔화가 함께 확인됩니다`
         : band ? `'${band.label}' 구간 — ${band.read}` : '';
-  const reactionSaid = reactionRead(kind, reaction, payrollWeak);
+  const reactionSaid = id === 'us-retail' && reaction
+    ? '소매판매에는 물가 영향도 있어 실제 소비 흐름은 실질 소비지출로 확인해야 합니다'
+    : reactionRead(kind, reaction, payrollWeak);
   const month = monthName(comps.period);
   const kindWord = RELEASE_KIND_WORDS[kind] || band?.label || '';
+  const print = `${month} ${name}: ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}${kindWord ? ` — ${kindWord}` : ''}`;
   return {
     ...base, state: 'in', period: comps.period, components: list, kind, kindWord, band, figures, read, reaction, reactionSaid,
     // The 발표 view's head and the card's first line.
     // A short sentence (the head rank's 45 characters), the figures as the next, then why the release-day market moved or did not with it (12/10 CPI:
     // "'조금 높음'입니다: …%)." was no sentence and carried no why beside S&P 500 -2.91%).
-    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}. ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}였습니다.${headWhy(reaction, reactionSaid)}`,
+    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}. ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}였습니다.${id === 'us-retail' ? ' 물가 영향이 섞여 있어 구매량이 늘었는지는 실질 소비지출로 확인해야 합니다.' : headWhy(reaction, reactionSaid)}`,
     // The chapter's so-what clause (매크로 요약 고용 row): the components read together, no figure.
     summary: kind === 'mixed' && payrollWeak ? `${month} 고용은 일자리 ${payroll.actual < 0 ? '감소' : '부진'}와 실업률 하락으로 엇갈렸습니다`
       : kind === 'mixed' ? `${month} 고용은 일자리는 버텼지만 실업률이 올라 엇갈렸습니다`
         : kind === 'weak' ? `${month} 고용은 일자리 부진에 실업률도 올라 둔화가 확인됐습니다`
           : band ? `${month} ${name}는 '${band.label}' 구간입니다` : '',
     // One sentence another screen quotes (브리핑, 오늘, 금리): figures, the kind and the 10-year that day.
-    line: `${month} ${name}: ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}${kindWord ? ` — ${kindWord}` : ''}${reaction ? `. 발표일 10년 금리 ${pp(reaction.tnxBp / 100)}` : ''}.`,
+    print, line: `${print}${reaction ? `. 발표일 10년 금리 ${pp(reaction.tnxBp / 100)}` : ''}.`,
     // 금리와 환율's line: the 10-year on the release day and how the bond market took the print.
     rateLine: reaction ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))} ${name} 뒤 10년 금리는 하루 ${pp(reaction.tnxBp / 100)} — ${reactionSaid}.` : '',
     // At most 20 characters, for a bridge link ("11월 고용 엇갈림").
@@ -249,6 +255,37 @@ export function releaseReadings(input = {}, { withinDays = null } = {}) {
   return Object.keys(RELEASE_NAMES).map((id) => releaseReading(id, { ...input, nowMs })).filter(Boolean)
     .filter((row) => withinDays == null || nowMs - (releaseAtMs(row.id, row.date) ?? Date.parse(row.date)) <= withinDays * DAY)
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// A dated editorial reference only. No PMI feed, carry-forward, score or numeric series.
+const surveyNotes = new Map([
+  ['2026-12-16', {
+    period: '2026-11', available: '2026-12-16T14:55:00Z',
+    note: '12월 미국 종합 PMI 속보치는 53.7에서 51.3으로 내려갔습니다. 기업 활동은 여전히 확장 중이지만 공장 생산은 줄고 투입 비용은 올랐습니다.',
+    source: 'https://www.investing.com/news/economy-news/us-business-activity-slows-sharply-as-factory-output-contracts-survey-shows-5090427'
+  }]
+]);
+
+export function releaseBrief(reading, { day, asOf, nowMs }) {
+  const { date, reaction, components, period } = reading;
+  const closed = date <= asOf && reaction?.date === date;
+  const market = closed ? Number(date.slice(5, 7)) + '/' + Number(date.slice(8)) + ' 종가 기준 ' + reaction.text + '.' : '';
+  if (reading.id !== 'us-retail') return { text: reading.print + '.', market };
+  const retail = components[0];
+  const ref = surveyNotes.get(date);
+  const survey = ref?.period === period.slice(0, 7) && nowMs >= Date.parse(ref.available) ? ref : null;
+  const cooling = retail.previous != null && retail.actual < retail.previous && retail.actual < 0.05;
+  const together = survey && cooling ? '두 지표는 성장 둔화 쪽에 무게를 싣습니다. 다음 고용과 실질 소비가 버티면 이 해석은 약해집니다.' : '';
+  const split = day?.indexSplit;
+  const tech = split?.date === date && split.index === 'spx' && split.sectors?.find(row => row.sector === 'Information Technology');
+  const contribution = closed && reaction.spxPct > 0 && Number.isFinite(tech?.contribution) && tech.contribution > 0
+    ? '기술주가 지수 상승에 ' + pp(tech.contribution) + ' 기여했습니다.' : '';
+  return {
+    text: monthName(period) + ' 미국 소매판매(명목) ' + componentText(retail) + '.',
+    context: [survey?.note, together || reading.band?.read].filter(Boolean).join(' '),
+    market: [market, contribution, closed ? '하루 등락에는 다른 뉴스도 함께 반영됩니다.' : ''].filter(Boolean).join(' '),
+    source: survey?.source
+  };
 }
 
 /** The release that leads a screen now: the newest with figures in hand within RELEASE_LEAD_DAYS, or null. */

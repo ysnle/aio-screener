@@ -210,6 +210,22 @@ function faceRows(auto, researched) {
   return [...autoShown, ...researched.slice(0, FUNDING_FACE_ROWS - autoShown.length)];
 }
 
+// Corporate cash use and broad credit conditions have different observation dates and scopes.
+export function fundingContrast(cash, credit) {
+  if (!cash && !credit) return '';
+  const internal = {
+    tighter: '대형 기술사의 영업현금 중 설비투자 비중이 커졌습니다.',
+    easier: '대형 기술사의 영업현금 중 설비투자 비중이 줄었습니다.',
+    flat: '대형 기술사의 설비투자 비중 변화는 판정 기준 안에 있습니다.'
+  }[cash];
+  const external = {
+    tighter: '하이일드 시장의 신용 부담이 큽니다. 개별 기업의 발행 실패 여부는 발행 결과로 확인해야 합니다.',
+    easier: '하이일드 시장의 신용 여건은 양호한 편입니다. 개별 기업의 차환 가능성은 별도로 확인해야 합니다.',
+    flat: '하이일드 시장에서는 뚜렷한 부담이나 완화 신호가 없습니다.'
+  }[credit];
+  return [internal || '설비투자 비중의 전년 비교 자료가 부족합니다.', external || '하이일드 시장 판단은 보류합니다.'].join(' ');
+}
+
 /**
  * The chain: { links: [{ id, n, title, rows, face, state, stateWord, rule, empty }], said, ruleLines, sources, researchState }.
  * @param {object} input
@@ -243,7 +259,7 @@ export function aiFundingChain({ cashflow = null, macroHistory = null, research 
     easier ? say(`{e} ${W.states.easier}`, { e: count(easier, W.states.easier) }) : NOTHING
   ], ', ') : NOTHING;
   const sources = [...new Map(links.flatMap((link) => link.rows).filter((row) => row.kind === 'researched' && row.sourceUrl).map((row) => [row.sourceUrl, { name: row.sourceName || row.sourceUrl, url: row.sourceUrl }])).values()];
-  return Object.freeze({ links, said, ruleLines: links.filter((link) => link.rule).map((link) => `${link.n}. ${link.title}: ${link.rule}`), sources,
+  return Object.freeze({ links, said, contrast: fundingContrast(auto.cash.state, auto.credit.state), ruleLines: links.filter((link) => link.rule).map((link) => `${link.n}. ${link.title}: ${link.rule}`), sources,
     researchState: research ? 'loaded' : researchLoadState });
 }
 
@@ -260,7 +276,7 @@ export function fundingChainFactLines(input = {}) {
     return `${W.title} ${link.n}.${link.title}(${basis}; 기준일 ${row.asOf}): ${row.said.text}${row.note ? ` — ${row.note}` : ''}`;
   }));
   if (!rows.length) return [];
-  return [...(chain.said.text ? [`${W.title}(규칙 판정, 자동 집계 고리만): ${chain.said.text}`] : []), ...rows];
+  return [...(chain.said.text ? [`${W.title}(규칙 판정, 자동 집계 고리만): ${chain.said.text}`] : []), ...(chain.contrast ? [chain.contrast] : []), ...rows];
 }
 
 /**

@@ -562,6 +562,10 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 #page-macro .mx-ch__next dd { margin: 0; color: var(--color-text-primary); }
 #page-macro .mx-ch__more { margin: 0 -16px; }
 #page-macro .mx-ch__detail { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 4px 16px 0; font-size: 12px; line-height: 1.55; }
+@media (max-width: 600px) {
+  #page-macro .mx-ch__detail { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  #page-macro .mx-ch__detail dt:not(:first-child) { margin-top: 10px; }
+}
 #page-macro .mx-ch__detail dt { color: var(--color-text-secondary); }
 #page-macro .mx-ch__detail dd { margin: 0; font-variant-numeric: tabular-nums; }
 /* v59.70 (X bookmarks #4): credit tiers inside their own recorded range (macro-chapters.js rangeBands). */

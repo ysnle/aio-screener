@@ -57,7 +57,10 @@ export default async function run({ root, load, fail }) {
     const sample = [2, -1, 0.01, 8, null].map(ret1m => ({ factorSessionDate: '2026-01-06', ret1m }));
     sample.push({ factorSessionDate: '2026-01-05', ret1m: 99 }, { ret1m: 1 },
       { factorSessionDate: '2026-01-06', ret1m: 3, fieldReadiness: { fields: {} } });
+    sample.forEach((row, i) => { row.ret3m = [-5, 3, -4, null, 1, -8, -3, -1][i]; });
     const month = monthlyDistribution(sample);
+    ok(month.paired.measured === 3 && month.paired.recovery === 1 && month.paired.pullback === 1,
+      'matched month and quarter exclude stale, unavailable, and rounded-flat reversals', JSON.stringify(month));
     ok(month.measured === 4 && month.up === 2 && month.flat === 1 && month.down === 1 && month.middle === 1.005,
       'one close, one precision, unavailable and undated rows excluded', JSON.stringify(month));
     ok(monthlyDistribution([{ ret1m: 0 }]) === null, 'no dated observations means no comparison');

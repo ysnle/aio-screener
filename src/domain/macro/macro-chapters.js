@@ -211,7 +211,8 @@ function rates(macroHistory, events, history = [], earnings = null, clock = {}) 
   const mid = fedTargetRange(lower?.value, upper?.value, lower?.date, upper?.date)?.mid ?? null; // both bounds of one date
   // The 2-year leg is the one policy-path gap the 매크로 header and 시장 상태 story read (cross-market.js policyPathOf: the
   // 2-year against both bounds of its own date), so the chapter never prints a second 2-year gap beside them.
-  const path2 = policyPathOf(macroHistory, latest('dgs2')?.date || null)?.now || null;
+  const policy = policyPathOf(macroHistory, latest('dgs2')?.date || null);
+  const path2 = policy?.now || null;
   const legs = mid == null ? [] : [['6개월', latest('dgs6mo')], ['1년', latest('dgs1')]].filter(([, row]) => row).map(([name, row]) => [name, (row.value - mid) * 100])
     .concat(path2 ? [['2년', path2.gapBp]] : []);
   const gap2 = path2?.gapBp ?? null;
@@ -240,7 +241,10 @@ function rates(macroHistory, events, history = [], earnings = null, clock = {}) 
     // Levels are each series' own latest observation (12/3 breakeven 2.13% on 금리와 환율 beside 12/2 2.16% here, which was the
     // decomposition's common cut); the split above keeps its cut and names it.
     detail: [['10년 실질금리', levelOf('realYield10')], ['10년 기대인플레', levelOf('breakeven10')], ['기간 프리미엄', term ? `${term.to.toFixed(2)}% (${shortDay(term.date)}, 20거래일 ${bp(term.bp)})` : '—'], ['2년 (FRED)', two ? `${two.to.toFixed(2)}% (${shortDay(two.date)})` : '—'],
-      ...(path ? [[`정책금리 ${mid.toFixed(2)}% 대비 단기 금리`, path]] : []), ...(termSplit ? [['10년 변화 나누기', termSplit]] : []),
+      ...(path ? [[`정책금리 ${mid.toFixed(2)}% 대비 단기 금리`, path]] : []),
+      ...(policy?.breakdown.text ? [['금리 차가 달라진 이유', policy.breakdown.text + '. ' + policy.meaning + '.'],
+        ['다음 확인', '2년물에는 기간 프리미엄도 섞여 있어 인상 횟수로 환산할 수 없습니다. 금리가 내려도 신용 스프레드가 넓어진다면 경기 둔화에 따른 기업 부담을 함께 살펴야 합니다.']] : []),
+      ...(termSplit ? [['10년 변화 나누기', termSplit]] : []),
       ...(fall.state ? [[`금리 하락의 종류 (${fall.label})`, crossAssetLegsText(fall.legs)]] : [])]
   };
 }
@@ -487,7 +491,9 @@ function plumbing(macroHistory, nowMs = null) {
       reserves ? `준비금 ${BN(reserves.value)} (${shortDay(reserves.date)})` : null].filter(Boolean).join(' · '),
     next: '매일 SOFR · 매주 목요일 연준 대차대조표(TGA·준비금)',
     flip: `SOFR − IORB가 ${R.tensionAboveBp}bp를 넘는 날이 ${R.heldObservations}관측 이어지면 긴장, ${R.stressAtBp}bp 이상이 ${R.heldObservations}관측 이어지면 스트레스입니다. 역레포가 ${BN(R.rrpDepletedBn)} 이하로 ${R.heldObservations}관측 이어지면 완충 없음이고, 그때는 같은 TGA 증가가 SOFR − IORB를 평소의 ${R.bufferlessImpact} 밀어 올려(연구 추정) 한 주 ${BN(R.tgaWeekSurgeBn)} 넘는 증가를 위험으로 봅니다. TGA가 4주 ${BN(NET_LIQUIDITY_FLAT_BN)} 넘게 늘 때 준비금이 역레포보다 더 줄면 흡수, 역레포가 더 줄면 자리바꿈입니다.`,
-    detail: [['SOFR', sofr ? `${sofr.value.toFixed(2)}% (${shortDay(sofr.date)})` : '—'], ['IORB', spread ? `${spread.iorb.toFixed(2)}% (${shortDay(spread.date)})` : '자료 없음'],
+    detail: [['준비금과 정책금리', '재무부 계좌(TGA)가 늘 때는 준비금과 역레포가 각각 얼마나 줄었는지 함께 봅니다. 연준이 준비금 관리용으로 단기 국채를 사더라도 정책금리 인하를 뜻하지는 않습니다.'],
+      ['기업의 자금 조달', '하루짜리 자금 시장이 안정돼도 회사채 금리는 오를 수 있습니다. 신용 항목에서 국채 대비 추가 금리를 확인하세요.'],
+      ['SOFR', sofr ? `${sofr.value.toFixed(2)}% (${shortDay(sofr.date)})` : '—'], ['IORB', spread ? `${spread.iorb.toFixed(2)}% (${shortDay(spread.date)})` : '자료 없음'],
       ['SOFR이 IORB보다 높은 날 (연속)', spread ? `${read.heldAbove}관측` : '—'],
       ...(where && range ? [[`목표 범위 ${range.lower.toFixed(2)}–${range.upper.toFixed(2)}% 대비 SOFR`, where]] : []),
       ['역레포', rrp ? `${BN(rrp.value)} (${shortDay(rrp.date)})` : '—'], ['TGA', tga ? `${BN(tga.value)} (${shortDay(tga.date)}${tgaWeek ? `, 1주 ${signedBn(tgaWeek.changeBn)}` : ''})` : '—'],
@@ -558,7 +564,7 @@ const SO_WHAT = Object.freeze({
   rates: { burden: '금리가 올라 비싼 성장주 값을 깎는 구간입니다', neutral: '금리 쪽에서 주가에 더해진 부담은 크지 않습니다', favorable: '금리가 내려 성장주 값에 여유가 생깁니다', growthScare: '금리는 내렸지만 주가도 약해 경기 걱정 쪽입니다' },
   labor: { burden: '고용이 꺾여 경기민감주·소형주부터 부담입니다', neutral: '고용 증가가 느려지는 중이라 다음 발표가 갈림길입니다', favorable: '고용이 버텨 기업 매출의 바탕은 유지됩니다' },
   volatility: { burden: '시장 불안이 커져 주가가 크게 흔들리는 구간입니다', neutral: '불안은 보통 수준이라, 흔들림이 주가 방향을 바꿀 정도는 아닙니다', favorable: '불안이 가라앉아 위험 자산에 우호적입니다' },
-  plumbing: { calm: '단기 자금 시장이 원활해 자금 경색 신호는 없습니다', tension: '단기 자금 시장이 빡빡해지는 중이라, 빚을 낸 투자 자금의 비용이 오를 수 있습니다', stress: '단기 자금 시장이 빡빡합니다 — 하루짜리 자금 금리가 연준 기준보다 높아, 빚을 낸 투자 자금의 비용이 오르는 쪽입니다' },
+  plumbing: { calm: '하루짜리 자금 금리 차에서 지속적인 압박은 보이지 않습니다', tension: '단기 자금 시장이 빡빡해지는 중이라, 빚을 낸 투자 자금의 비용이 오를 수 있습니다', stress: '단기 자금 시장이 빡빡합니다 — 하루짜리 자금 금리가 연준 기준보다 높아, 빚을 낸 투자 자금의 비용이 오르는 쪽입니다' },
   growth: { up: '소비가 버텨 경기는 아직 꺾이지 않았습니다', flat: '소비는 늘었다기보다 버티는 정도라, 기업 매출 전망을 끌어올릴 힘은 약합니다', down: '소비가 줄어 경기 둔화 쪽 신호입니다' },
   metals: { quiet: '금은 금리·달러와 견줄 만큼 움직이지 않았습니다', rate: '금의 움직임은 실질금리로 설명됩니다 — 금리가 방향을 바꾸면 금도 따라 돌아설 쪽입니다', dollar: '금의 움직임은 달러로 설명됩니다 — 달러가 방향을 바꾸면 금도 따라 돌아설 쪽입니다',
     haven: '금리로 설명되지 않는 안전자산 수요가 붙었습니다', unwind: '금리·달러로 설명되지 않는 하락이라 포지션 정리 쪽으로 읽습니다(추정)' }

@@ -38,7 +38,7 @@ export const CAUSE_WORDS = Object.freeze({
   setAside: '원인 보류·제외',
   result: Object.freeze({ attributed: '귀속', held: '보류', excluded: '제외' }),
   reason: Object.freeze({
-    'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'in-line': '예상 부합',
+    'rates-with': '금리 같은 방향', 'rates-against': '금리 반대', 'rates-flat': '금리 변화 작음', 'rates-missing': '금리 자료 대기', 'no-forecast': '예상치 없음', 'direction-unknown': '금리 방향 판단 보류', 'in-line': '예상 부합',
     opinion: '발언', unconfirmed: '미확인 보도', explainer: '해설·요약', view: '견해·권유', 'no-event': '사건 없는 제목', 'two-way': '양방향 인용', 'release-held': '발표 귀속 보류', reported: '보도',
     'part-only': '하위 테마만', whole: '테마 전반', contribution: '지수 기여'
   }),
@@ -140,7 +140,7 @@ function releaseCandidate(day, fact, asOf) {
   // Each yield leg of the release's own session; a FRED 2-year a day behind is no leg (자료 대기), never a neighbour's value.
   const legs = RATE_LEGS.map((asset) => priceOf(day, asset, fact.date)).filter(Boolean)
     .map((leg) => ({ leg, way: Math.abs(leg.change) < CAUSE_LINES.rateLineBp ? 0 : Math.sign(leg.change) * side * surprise }));
-  const outcome = surprise === null || !side ? 'no-forecast' : surprise === 0 ? 'in-line' : !legs.length ? 'rates-missing'
+  const outcome = surprise === null ? 'no-forecast' : surprise === 0 ? 'in-line' : !side ? 'direction-unknown' : !legs.length ? 'rates-missing'
     : legs.some((row) => row.way < 0) && !legs.some((row) => row.way > 0) ? 'rates-against'
       : legs.some((row) => row.way > 0) && !legs.some((row) => row.way < 0) ? 'rates-with' : 'rates-flat';
   const alt = outcome === 'rates-against' ? leadSector(day, asOf) : null;

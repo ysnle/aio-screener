@@ -13,7 +13,7 @@ export default async function run({ root, load, fail }) {
   const { HYPERSCALERS } = await load('src/domain/fundamental/quarterly-cashflow.js');
   const { hyperscalerQuarters, capexPace, fcfTurn } = await load('src/domain/themes/ai-capex-quarters.js');
   const { aiDemandRead, drawdownKind, aiOrderRows } = await load('src/domain/briefing/ai-demand-read.js');
-  const { aiFundingChain } = await load('src/domain/themes/ai-funding-chain.js');
+  const { aiFundingChain, fundingContrast } = await load('src/domain/themes/ai-funding-chain.js');
   const { aiLayerRead } = await load('src/domain/themes/ai-layer-read.js');
 
   // ── which fall it is ──
@@ -56,6 +56,8 @@ export default async function run({ root, load, fail }) {
   const orderRows = aiOrderRows({ tw: tw(62.3), pace: capexPace(series) });
   check(orderRows.length === 2 && orderRows[1].record === '증가율 둔화' && orderRows.every((row) => row.asOf), 'the order column carries Taiwan revenue and the quarterly capex pace, each dated', orderRows.map((row) => row.said.text));
   const cashflow = { hyperscalers: { complete: true, members: [...HYPERSCALERS], endRange: ['2026-08-31', '2026-09-30'], ocf: 1, capex: 1, fcf: 0, capexToOcfPct: 50, yearAgo: { ocf: 1, capex: 1, fcf: 0, capexToOcfPct: 50 }, capexYoyPct: 0 }, issuers: bottoming };
+  check(!fundingContrast(null, null) && fundingContrast('tighter', 'easier') !== fundingContrast('easier', 'tighter')
+    && fundingContrast('tighter', null) !== fundingContrast('tighter', 'flat'), 'separate issuer cash pressure, credit and missing evidence');
   const cash = aiFundingChain({ cashflow, nowMs: NOW, researchLoadState: 'failed' }).links.find((link) => link.id === 'cash');
   check(cash.rows[1]?.id === 'fcf-quarter-group' && cash.rows[1].record === '바닥 통과' && cash.face.some((row) => row.id === 'fcf-quarter-group'), 'the cash link faces the quarterly free cash flow and its bottom word', cash.rows.map((row) => row.id));
 

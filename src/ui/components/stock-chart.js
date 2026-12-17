@@ -71,8 +71,9 @@ export function fallbackNextLine(checks = []) {
   const ok = (id) => checks.find((check) => check.id === id)?.ok ?? null;
   const rs = ok('relativeStrength'), above50 = ok('above50');
   const why = rs === true ? '6개월 성적이 지수보다 강해 추세를 받치는 쪽이고' : rs === false ? '6개월 성적이 지수보다 약해 추세를 누르는 쪽이고' : '';
-  const next = above50 === true ? '50일선을 지키는지가 다음에 볼 것입니다' : above50 === false ? '50일선을 되찾는지가 다음에 볼 것입니다' : '';
-  return why && next ? `${why}, ${next}.` : next ? `${next}.` : '';
+  if (why && above50 != null) return why + (above50 ? ', 50일선을 지키는지가 다음에 볼 것입니다.' : ', 50일선을 되찾는지가 다음에 볼 것입니다.');
+  const next = above50 === true ? '50일선 위에서 추세가 힘을 받는 구간이기 때문에 다음에는 이 선을 지키는지 봅니다' : above50 === false ? '50일선 아래에 있는 점이 부담이기 때문에 다음에는 이 선을 회복하는지 봅니다' : '';
+  return next ? `${next}.` : '';
 }
 
 // The published screener row for a symbol whose quote did not arrive: dated close, 50/200-day position, 1/3-month

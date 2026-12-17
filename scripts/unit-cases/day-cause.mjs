@@ -28,6 +28,8 @@ export default async function run({ load, fail }) {
   const links = [...['h-cpi', 'h-oil-up', 'h-oil-down'].map(toSpx), { from: 'h-says', to: `stock:NVDA:${D}`, basis: 'subject' }, { from: 'h-plain', to: `stock:MU:${D}`, basis: 'subject' }];
   const cold = ledger({ extra: heads, links });
   const model = dayCause(cold, D);
+  const reason = (actual, forecast) => dayCause({ ...cold, facts: [{ ...cpi, topics: ['macro'], actual, forecast }] }, D).candidates.find(row => row.kind === 'release')?.reason;
+  if (reason(0, 0) !== 'in-line' || reason(0, -0.1) !== 'direction-unknown' || reason(0, null) !== 'no-forecast') fail('separate zero, absent forecast and unknown rate direction');
   const release = model.candidates.find((row) => row.kind === 'release');
   if (release?.result !== 'held' || release.reason !== 'rates-against') fail(`hot CPI with both yields lower must be held as rates-against, got ${release?.result}/${release?.reason}`);
   if (release.checks[0].legs.map((leg) => leg.asset).join() !== 'tnx,dgs2') fail('the rates check reads the 10-year and the 2-year of the release session');

@@ -211,9 +211,9 @@ body:not(.aio-dev-mode) #page-screener .scr-dev-only { display: none; }
   }
   #page-screener .scr-sector-picks { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 3px; }
   #page-screener .scr-month-summary { grid-template-columns: 1fr auto; gap: 2px; }
-  #page-screener .scr-month-summary :is(svg, small) { grid-column: 1 / -1; }
-  #page-screener .scr-month-summary span { grid-area: 1 / 2; font-size: 12px; }
-  @media (max-width: 420px) { #page-screener .scr-month-summary span { grid-area: auto / 1 / auto / -1; } }
+  #page-screener .scr-month-summary :is(svg, small, strong:not(:first-child), span ~ span) { grid-column: 1 / -1; }
+  #page-screener .scr-month-summary svg + span { grid-area: 1 / 2; font-size: 12px; }
+  @media (max-width: 420px) { #page-screener .scr-month-summary svg + span { grid-area: auto / 1 / auto / -1; } }
   #page-screener .scr-why-idle :is(h3, progress, p) { display: none; }
   #page-screener .scr-sector-pick {
     display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 12px;

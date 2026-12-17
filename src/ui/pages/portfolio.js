@@ -202,7 +202,7 @@ function contributionNodes(documentRef, surface, history, root, day, first, max)
   const partial = day.rows.length < surface.rows.length || surface.valuationState === 'mixed-currency';
   // The head names what moved (the book, or the unit's holdings it was read on): "오늘 +1.0%입니다." alone was a figure,
   // not a sentence (12/8, a mixed book with no S&P 500 basis).
-  const subject = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목은` : '포트폴리오는';
+  const subject = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 자산은` : '포트폴리오는';
   // The book against S&P 500 on the same close, in words (its value is 시장 상태's): "S&P 500보다 더 내렸고".
   const spx = asOf && day.unit === 'USD' ? indexSessionMove(history || root?._aioHistory || [], SPX_INDEX, asOf) : null;
   const stem = spx ? relationStem(day.pct, spx.change) : '';
@@ -211,7 +211,7 @@ function contributionNodes(documentRef, surface, history, root, day, first, max)
   // and the dated basis follow as the lede.
   const driver = day.rows.length > 1 && directionOf(day.top.points, 1)
     ? ` 가장 크게 ${day.top.points > 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.` : '';
-  const said = say(`${asOf ? '{pct.date} 종가 기준' : '실시간 시세 기준'} ${subject} {pct}${versus}${driver}`, { pct, sym: day.top.symbol, top });
+  const said = say(`${asOf ? '{pct.date} 종가' : '실시간 시세 기준'} ${subject} {pct}${versus}${driver}`, { pct, sym: day.top.symbol, top });
   // Why that holding moved, in 종목 머리's words (stock-read-lead.js topHoldingWhy): the head's second sentence.
   const why = asOf && directionOf(day.top.points, 1) ? topHoldingWhy(root, day.top.symbol, asOf) : '';
   const lead = documentRef.createElement('p');

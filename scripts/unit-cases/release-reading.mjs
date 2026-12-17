@@ -3,6 +3,17 @@
 export default async function run({ load, fail }) {
   const ok = (cond, msg) => { if (!cond) fail(`v60.86 ${msg}`); };
   const R = await load('src/domain/macro/release-reading.js');
+  const noteDay = '2026-12-16';
+  const context = { asOf: noteDay, nowMs: Date.parse(noteDay + 'T22:00:00Z'), day: { indexSplit: { date: noteDay, index: 'spx', sectors: [{ sector: 'Information Technology', contribution: 0.62 }] } } };
+  const sale = { id: 'us-retail', date: noteDay, period: '2026-11-01', components: [{ id: 'retail', unit: 'mom', label: '판매', actual: 0, previous: 0.3 }], reaction: { date: noteDay, text: 'market', spxPct: 1 } };
+  const joint = R.releaseBrief(sale, context);
+  ok(joint.source && joint.market.includes('0.62') && joint.context, 'dated survey and matching sector contribution');
+  ok(!R.releaseBrief(sale, { ...context, nowMs: Date.parse(noteDay + 'T13:45:00Z'), asOf: '2026-12-15' }).source, 'no future survey');
+  ok(!R.releaseBrief({ ...sale, period: '2026-10-01' }, context).source && !R.releaseBrief(sale, { ...context, asOf: '2026-12-15' }).market, 'no other period or unclosed market');
+  const { policyPathOf } = await load('src/domain/market/story/cross-market.js');
+  const pair = (a,b) => ({ observations: [['2026-10-01', a], ['2026-11-02', b]] });
+  const pathCheck = policyPathOf({series:{dgs2:pair(5,4.9), fedTargetLower:pair(3.5,3.75), fedTargetUpper:pair(3.75,4)}}, '2026-11-02');
+  ok(pathCheck?.breakdown.text.includes('-10bp') && pathCheck.breakdown.text.includes('+25bp'), 'separate market yield from enacted policy change');
   const mh = { series: {
     payrolls: { observations: [['2026-08-01', 158990], ['2026-09-01', 159071], ['2026-10-01', 159215], ['2026-11-01', 159209]] },
     unemployment: { observations: [['2026-09-01', 4.2], ['2026-10-01', 4.1], ['2026-11-01', 4.0]] },

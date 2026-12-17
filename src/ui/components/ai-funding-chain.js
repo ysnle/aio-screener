@@ -75,12 +75,14 @@ export function fundingChainBlock(doc, chain, { id = null } = {}) {
   if (chain.said.text) box.append(el(doc, 'p', chain.said.text, 'ai-chain__reading funding-chain__said'));
   const list = el(doc, 'ol', null, 'funding-chain__links');
   list.append(...chain.links.map((link) => linkNode(doc, link)));
+  if (chain.contrast) box.append(el(doc, 'p', chain.contrast, 'ai-chain__reading'));
   box.append(list);
   const raw = chain.links.flatMap((link) => link.rows.map((row) => [`${link.n}. ${link.title} · ${row.label}${row.period ? ` ${row.period}` : ''}`,
     `${[row.value.text, row.change?.text, row.record].filter(Boolean).join(', ')} (${row.asOf}${row.kind === 'researched' ? `, ${RESEARCH_WORDS.mark}` : ''})`]));
   const folds = [
     kindFold(doc, 'raw-table', '고리별 전체 행', [rawTable(doc, raw, W.title)]),
     kindFold(doc, 'method', '상태 판정 규칙', [
+      el(doc, 'p', 'AI 사용량이 늘어도 단가가 떨어지면 매출 증가 폭은 작을 수 있습니다. 유료 매출과 영업현금이 설비투자를 따라가는지 확인하세요. 전사 현금흐름만으로 AI 투자 수익률을 계산할 수는 없습니다.', 'ai-chain__member-list'),
       ...chain.ruleLines.map((line) => el(doc, 'p', line, 'ai-chain__member-list')),
       el(doc, 'p', `상태는 ${W.auto} 행으로만 정합니다. ${RESEARCH_WORDS.mark} 행은 사람이 공개 자료에서 확인한 값으로, 행마다 기준일이 있고 판정에 넣지 않습니다.`, 'ai-chain__member-list')
     ]),

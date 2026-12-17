@@ -333,7 +333,19 @@ export function paintEventBlock(doc, events, story) {
     li.dataset.kind = event.kind;
     li.dataset.date = event.date;
     li.append(el(doc, 'b', `${shortDate(event.date)} ${event.title}`, 'br-events__title'));
-    if (event.reading?.text) li.append(doc.createTextNode(` ${faceUnits(event.reading.text)}`));
+    if (event.brief) {
+      const { text, context, source, market } = event.brief;
+      li.append(el(doc, 'p', faceUnits(text)));
+      if (context) li.append(el(doc, 'p', context));
+      if (source) {
+        const link = el(doc, 'a', 'PMI 보도 · Reuters', 'br-moved__source');
+        link.href = source;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        li.append(link);
+      }
+      if (market) li.append(el(doc, 'p', faceUnits(market)));
+    } else if (event.reading?.text) li.append(doc.createTextNode(` ${faceUnits(event.reading.text)}`));
     list.append(li);
   }
   // The move the story is tied to, in the ledger's cause words, and the story: its headline as the link to the original, or a
@@ -389,7 +401,17 @@ function paintEvents(doc, root, store, { asOf, week, history, briefs, day, macro
       const context = { briefs, releases: release.releaseReadings(release.releaseInputsOf(root, nowMs)), history, macroHistory, day, calendar: root?.[EARNINGS_CALENDAR.key] || null };
       const news = store?.getState?.()?.news?.items || root?._allNewsItems || [];
       const later = stories.selectIntradayNews(root?._serverNewsIntraday || [], { cycleEndMs: Date.parse(root?._serverDataMeta?.newsCycleEnd || ''), canonical: news, nowMs });
-      paintEventBlock(doc, events.sessionEvents({ asOf, ...context }).events, top.topCitedStory({ news, later, day, asOf }));
+      const items = events.sessionEvents({ asOf, ...context }).events;
+      const retail = context.releases.find(row => row.id === 'us-retail' && row.state === 'in');
+      const item = retail && items.find(event => event.id === 'release:' + retail.id + ':' + retail.date);
+      if (item) item.brief = release.releaseBrief(retail, { day, asOf, nowMs });
+      paintEventBlock(doc, items, top.topCitedStory({ news, later, day, asOf }));
+      const points = doc.getElementById('briefing-read-points');
+      const lead = release.leadReleaseReading(release.releaseInputsOf(root, nowMs));
+      if (lead && !(item && lead.id === retail.id) && points?.isConnected && !points.querySelector('.br-read__release')) {
+        const brief = release.releaseBrief(lead, { day, asOf, nowMs });
+        points.append(el(doc, 'li', faceUnits([brief.text, brief.market].filter(Boolean).join(' ')), 'br-read__release'));
+      }
       const monday = week?.rows?.[0]?.date;
       if (monday) paintWeekMarks(doc, events.eventMarksByDate(events.eventsBetween({ from: monday, to: asOf, ...context })));
     }).catch(() => {});
@@ -436,14 +458,6 @@ export function renderBriefingReport({ documentRef: doc, root, store = null, int
   if (headline && lead) { headline.textContent = lead; delete headline.dataset.pending; }
   const points = [narrative?.reflects?.text, ...weekSaid(sessionSequence(history, asOf), history, asOf)];
   doc.getElementById('briefing-read-points')?.replaceChildren(...points.filter(Boolean).map(text => el(doc, 'li', faceUnits(text))));
-  // Keep the release and the 10-year response together in the week. A late release must not move the close.
-  import('../../domain/macro/release-reading.js').then(({ leadReleaseReading, releaseInputsOf }) => {
-    const reading = leadReleaseReading(releaseInputsOf(root, nowMs));
-    const points = doc.getElementById('briefing-read-points');
-    if (!reading || !points?.isConnected || points.querySelector('.br-read__release')) return;
-    const release = [reading.line, reading.rateLine].filter(Boolean).join(' ');
-    if (release) points.append(el(doc, 'li', faceUnits(release), 'br-read__release'));
-  }).catch(() => {});
   paintEvents(doc, root, store, { asOf, week, history, briefs, day, macroHistory: interpretation?.inputs?.macroHistory || root?._aioMacroHistory || null, nowMs });
   // A report 움직인 것 already tells (its row carries the result and the reported reason) is not a second row here: on 12/3
   // C3AI, 세일즈포스 and 몽고DB stood in both and the page ran 3.4 screens.

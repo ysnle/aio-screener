@@ -1115,7 +1115,7 @@ export function openingFacts(opening) {
     // The cross-market rows: the state word is rule-decided (the 시장 상태 axis, the dollar leg), the clause a fixed word.
     ...(opening.cross || []).flatMap((row) => [
       fact('confirm', `다른 시장 ${row.label}(상태어는 규칙으로 정함, 바꾸지 말 것): ${row.word} — ${row.said.text}${row.since ? ` · 반등 저점 뒤 ${row.since.mark}` : ''} — 지금 뜻: ${row.meaning}`),
-      fact('confirm', row.path ? `다른 시장 금리 경로(2년물로 어림한 값이라 기간·위험 프리미엄이 섞임, 인상·인하 횟수 아님): ${row.path.word} — ${row.path.said.text} — 지금 뜻: ${row.path.meaning}` : ''),
+      fact('confirm', row.path ? `다른 시장 금리 경로(2년물로 어림한 값이라 기간·위험 프리미엄이 섞임, 인상·인하 횟수 아님): ${row.path.word} — ${row.path.said.text} ${row.path.breakdown?.text || ''} — 지금 뜻: ${row.path.meaning}` : ''),
       fact('confirm', row.next ? `다른 시장 금리 다음 확인(수집된 발표 일정): ${row.next.said.text}` : '')
     ]),
     fact('cause', said('lede') ? `요약: ${said('lede')}` : ''),

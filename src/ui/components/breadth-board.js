@@ -1,3 +1,4 @@
+import { renderBreadthSetup } from './setup-board-view.js';
 // 시장 폭 answers "is the index's move carried by most stocks": the head is the warning-marker count (breadth-markers.js —
 // how many of the source's markers are lit, on three axes: participation, quality, risk appetite) beside the 시장 상태
 // breadth verdict it shares with that board; the measures below are its evidence, each card that backs a marker carrying
@@ -468,9 +469,8 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
       if (next) next.insertAdjacentElement('beforebegin', method); else page.append(method);
     }
     renderNextSteps(doc, doc.getElementById('breadth-next'));
-    // The trend-template counts (setup-board-view.js), a chunk of their own so 매크로 and 금리와 환율, which share this page
-    // module, do not load it.
-    import('./setup-board-view.js').then(({ renderBreadthSetup }) => renderBreadthSetup({ documentRef: doc, rows: screenerRows(root) })).catch(() => {});
+    // Publish the participation and setup sections in the same render.
+    renderBreadthSetup({ documentRef: doc, rows: screenerRows(root) });
     for (const [metric, date] of opened) {
       const details = grid.querySelector(`[data-metric="${metric}"] details.breadth-drill`);
       if (!details) continue;

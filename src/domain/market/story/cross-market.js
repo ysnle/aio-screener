@@ -122,7 +122,16 @@ export function policyPathOf(macroHistory, asOf) {
   const word = POLICY_LEAN_WORDS[now.lean];
   const said = sayJoin([say('2년물 − 기준금리 중간값 {g}{at}', { g: gap(now, 'twoYearOverMid'), at: dated(now.date, asOf) }),
     before ? say(', {d}에는 {g}', { d: shortDate(before.date), g: gap(before, 'twoYearOverMidBefore') }) : NOTHING], '');
-  return { lean: now.lean, word, move, said, meaning: POLICY_PATH_MEANING[now.lean][move || 'flat'], now, before };
+  const change = (key, label) => figure('policy-path', key + 'Change', now.date,
+    Math.round((now[key] - before[key]) * 100), 'bp', label);
+  const breakdown = before ? say('{from}→{to} 미국 2년물 {yieldMove}, 정책금리 중간값 {policyMove}', {
+    from: shortDate(before.date), to: shortDate(now.date),
+    yieldMove: change('twoYear', '미국 2년물 변화'), policyMove: change('mid', '정책금리 중간값 변화')
+  }) : NOTHING;
+  const meaning = now.lean === 'hike' && move === 'down' && now.mid > before.mid
+    ? '이미 오른 정책금리도 금리 차를 좁혔습니다. 물가가 둔화하고 2년물이 더 내려가면 추가 인상 부담이 줄 수 있습니다'
+    : POLICY_PATH_MEANING[now.lean][move || 'flat'];
+  return { lean: now.lean, word, move, said, breakdown, meaning, now, before };
 }
 
 /** The first CPI or PCE release after the session in the collected calendar (`events`: { id, name, date }), as a said line. */

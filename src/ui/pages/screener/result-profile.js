@@ -27,6 +27,12 @@ function monthlySummary(doc, month, total) {
     el(doc, 'span', '상승 ' + month.up + ' · 보합 ' + month.flat + ' · 하락 ' + month.down),
     el(doc, 'small', month.basis + ' 종가 · ' + (month.measured === total ? '전체 ' : total + '종목 중 ') + month.measured + '종목 집계')
   );
+  const { measured, recovery, pullback } = month.paired;
+  if (measured) box.append(
+    el(doc, 'strong', '같은 종가로 본 3개월과 1개월 · ' + measured + '종목'),
+    el(doc, 'span', '3개월 하락 중 1개월 상승 ' + recovery + '종목'),
+    el(doc, 'span', '3개월 상승 중 1개월 하락 ' + pullback + '종목')
+  );
   return box;
 }
 
