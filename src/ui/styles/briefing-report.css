@@ -108,7 +108,7 @@
 #page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
 /* The report's headline is 뉴스's; the row links there (briefing-day.js companyCause). */
 #page-briefing .br-moved__news { appearance: none; background: none; border: 0; padding: calc(12px - 0.5em) 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); cursor: pointer; }
-#page-briefing .br-events__story a { padding-block: calc(12px - 0.5em); color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
+#page-briefing .br-events__item a.br-moved__source { padding-block: calc(12px - 0.5em); color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
 #page-briefing .br-day__more { margin-top: 12px; }
 /* v60.85 실적: one table — company, result, guidance, the price's answer. */
 #page-briefing .br-earnings { overflow-x: auto; }
