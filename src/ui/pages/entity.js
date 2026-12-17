@@ -437,12 +437,12 @@ function paintMemoEntry(documentRef, root, symbol) {
   line.textContent = first ? `내 메모: ${first.length > 60 ? `${first.slice(0, 59)}…` : first} →` : '메모 추가 →';
 }
 
-function summaryState(root, state) {
+export function summaryState(root, state) {
   const id = String(root?._currentTickerId || state?.id || '').trim().toUpperCase();
   const summary = root?._aioEntitySummaries?.[id];
   if (!summary) return state?.id === id ? state : { ...state, id, name: root?._currentTickerName || id, quote: null, history: [] };
   const live = root?._liveData?.[id]?.quoteEnvelope || root?._liveData?.[id];
-  const quote = live ? { ...live, value: live.price } : state?.quote;
+  const quote = live ? { ...live, value: live.price } : state?.id === id ? state.quote : null;
   const history = (state?.id === id && (state.history?.length || 0) > summary.history.length) ? state.history : summary.history;
   return { ...state, id, name: summary.name, quote, history };
 }

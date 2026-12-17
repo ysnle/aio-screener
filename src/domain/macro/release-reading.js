@@ -165,7 +165,7 @@ export function releaseDayReaction({ day = null, history = [], date } = {}) {
  * say the move's reason lies outside this release; a rate move says the release was taken that way. '' without a reaction.
  */
 function headWhy(reaction, reactionSaid) {
-  if (!reaction || !reactionSaid) return '';
+  if (!reaction || !reactionSaid) return ' 발표일 금리 반응이 확인되지 않아 시장에 미친 영향은 아직 판단하기 어렵습니다.';
   if (Math.abs(reaction.tnxBp) < RATE_DAY_MOVE_BP && Number.isFinite(reaction.spxPct) && Math.abs(reaction.spxPct) >= 1) {
     return ` 발표일 채권 금리가 거의 그대로여서, 그날 S&P 500 ${reaction.spxPct < 0 ? '하락' : '상승'}의 이유를 이 발표에서 찾기는 어렵습니다.`;
   }

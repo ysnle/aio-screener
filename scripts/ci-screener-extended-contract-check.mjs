@@ -78,6 +78,14 @@ const OTHER_SAMPLE = [
   'File Creation Time: 1014202614:01|||||||'
 ].join('\r\n');
 
+const instruments = parseIwmHoldings([
+  'Ticker,Name,Sector,Asset Class,Exchange',
+  'AAA,Alpha Inc CVR,Tech,Equity,NASDAQ',
+  'BBB,Beta Inc Escrow,Tech,Equity,NNQS',
+  'CCC,Gamma Equity Warrants,Tech,Equity,NASDAQ',
+  'DDD,CVR Energy Inc,Energy,Equity,NYSE'
+].join('\n'));
+check('IWM exchange labels do not turn rights into common stocks, issuer prefixes survive', same(instruments.rows.map(row => row.ticker), ['DDD']));
 const iwm = parseIwmHoldings(IWM_SAMPLE);
 check('v57.81 IWM holdings: equity rows only (cash, futures, money market and unlisted CVR dropped)', same(iwm.rows.map((row) => row.ticker), ['CRDO', 'MOGA', 'FN', 'HIMS']), JSON.stringify(iwm.rows.map((row) => row.ticker)));
 check('v57.81 IWM holdings: as-of date and GICS sector mapped to screener sector keys', iwm.asOf === '2026-10-14' && iwm.rows[0].sector === 'Technology' && iwm.rows[3].sector === 'Healthcare', JSON.stringify({ asOf: iwm.asOf, sectors: iwm.rows.map((row) => row.sector) }));
@@ -196,6 +204,10 @@ const nowMs = Date.parse('2026-10-15T22:30:00Z');
   const outage = { ...prior, asOf: new Date(nowMs - 3600000).toISOString(), unfetchedSymbols: Array.from({ length: 20 }, (_, i) => 'GAP' + i) };
   const due = (previousShard) => extendedRefreshDue({ previousShard, coreScreener: { factorSessionDateByMarket: { US: session } }, nowMs });
   check('a large gap gets one delayed repair per close', due(outage).reason === 'missing-block' && !due({ ...outage, repairSession: session }).due && !due({ ...outage, asOf: prior.asOf }).due);
+  const short = { sessions: 12, through: session };
+  const mixed = { ...outage, shortHistories: { GAP0: short } };
+  check('a short history already through the close is not a missing quote', !due(mixed).due);
+  check('a delayed short history may still recover', due({ ...mixed, shortHistories: { GAP0: { ...short, through: '2026-10-14' } } }).due);
   const plan = extendedPricePlan(['HELD','OLD','GAP','NEW'], prior, session, nowMs);
   check('repair keeps exact-session members only, gaps first', plan.targets.join() === 'GAP,OLD,NEW' && Object.keys(plan.held).join() === 'HELD');
   check('new close discards all cached rows', extendedPricePlan(['HELD'], prior, '2026-10-16', nowMs).targets.length === 1);

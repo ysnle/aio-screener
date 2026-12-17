@@ -226,12 +226,37 @@ export function showStockView({ root = globalThis, documentRef = root?.document,
 // no modal, no tour.
 export const GLOSSARY_HINT = '낱말 뜻 찾기';
 export const MENU_HINTS_KEY = 'aio_menu_hints_v1';
+const menuIcons = {
+  today: 'M3 10L12 3L21 10V21H15V14H9V21H3Z',
+  market: 'M2 12H7L10 4L14 20L17 12H22',
+  charts: 'M5 4V8M5 16V20M3 8H7V16H3ZM12 2V5M10 5H14V12H10ZM12 12V16M19 7V10M17 10H21V17H17ZM19 17V22',
+  themes: 'M3 3H12V13H3ZM16 3H21V13H16ZM3 17H21V21H3Z',
+  screener: 'M3 6H8M12 6H21M3 12H14M18 12H21M3 18H6M10 18H21M8 4V8H12V4ZM14 10V14H18V10ZM6 16V20H10V16Z',
+  stock: 'M3 21H21M5 21V4H14V21M14 10H19V21M8 8H10M8 12H10M8 16H10',
+  portfolio: 'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z',
+  learn: 'M4 4H8V20H4ZM11 4V20M14 5L18 4L22 19L18 20Z',
+  glossary: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+};
+
+function renderMenuIcon(doc, item, key) {
+  const slot = item.querySelector('.nav-icon');
+  if (!slot || slot.firstChild || !menuIcons[key]) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = doc.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = doc.createElementNS(ns, 'path');
+  path.setAttribute('d', menuIcons[key]);
+  svg.append(path);
+  slot.append(svg);
+}
+
 export function installMenuHints({ root = globalThis, documentRef = root?.document, storage = null } = {}) {
   const items = [...(documentRef?.querySelectorAll?.('.sidebar .nav-item') || [])];
   if (!items.length) return false;
   for (const item of items) {
     const hub = ROUTE_HUBS.find((entry) => entry.id === item.dataset?.hub);
     const text = hub?.hint || (item.dataset?.action === 'openGlossary' ? GLOSSARY_HINT : '');
+    renderMenuIcon(documentRef, item, hub?.id || 'glossary');
     if (!text || item.querySelector('.nav-hint')) continue;
     const id = `nav-hint-${hub?.id || 'glossary'}`;
     // The name stays the menu name (js/aio-ui.js names items '<label> 페이지' from the label text, which now holds the line).

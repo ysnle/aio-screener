@@ -24,7 +24,16 @@ const schemes = (arg('schemes') || 'light,dark').split(',');
 const outPath = resolve(root, '_artifacts', 'contrast-focus', 'report.json');
 
 function audit() {
-  const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [r, g, b, a]; };
+  // Chromium serializes color-mix(in srgb, ...) in unit channels, not 8-bit rgb().
+  // Ignoring this background compared text against the surface behind an opaque button.
+  const parse = (color) => {
+    const match = /^(rgba?|color)\((?:srgb )?([^)]+)\)$/.exec(color);
+    if (!match) return null;
+    const [r, g, b, a = 1] = match[2].split(/[ ,/]+/).filter(Boolean).map(Number);
+    if (![r, g, b, a].every(Number.isFinite)) return null;
+    return match[1] === 'color' ? [255 * r, 255 * g, 255 * b, a] : [r, g, b, a];
+  };
+  if (parse('color(srgb 0.2 0.4 0.6 / 0.5)').join() !== parse('rgba(51, 102, 153, 0.5)').join()) throw new Error('sRGB alpha conversion failed');
   const over = (top, bottom) => { const a = top[3]; return [0, 1, 2].map((k) => top[k] * a + bottom[k] * (1 - a)).concat(1); };
   const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
   const ratio = (a, b) => { const x = lum(a); const y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };

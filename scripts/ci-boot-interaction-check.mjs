@@ -157,9 +157,12 @@ async function verifyTapsBeforeModuleBoot(browserInstance) {
     await fixture.locator('#sidebar-theme-btn').click({ timeout: 5000 });
     const after = await fixture.evaluate(() => ({ page: document.querySelector('.page.active')?.id || '', hash: location.hash, dark: document.body.classList.contains('dark-theme'), domReady: window.__aioDomReady === true }));
     const themeToggled = after.dark !== before.dark;
+    await fixture.locator('.nav-item[data-arg="ticker"]').click({ timeout: 5000 });
+    const stockSearchReady = await fixture.locator('#ticker-search-open').isVisible()
+      && !await fixture.locator('#ticker-hero-price').isVisible();
     return {
-      passed: stalledRequests > 0 && !after.domReady && dispatchInstalled && switched && themeToggled,
-      stalledRequests, moduleBootHeld: !after.domReady, dispatchInstalled, landing: before.page, afterMenuTap: after.page, hash: after.hash, themeToggled
+      passed: stalledRequests > 0 && !after.domReady && dispatchInstalled && switched && themeToggled && stockSearchReady,
+      stalledRequests, moduleBootHeld: !after.domReady, dispatchInstalled, landing: before.page, afterMenuTap: after.page, hash: after.hash, themeToggled, stockSearchReady
     };
   } finally {
     release();

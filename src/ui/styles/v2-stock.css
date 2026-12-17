@@ -33,7 +33,26 @@
 /* v59.55: the no-company start block (ticker-start.js) — one labelled row per group under the search. */
 #page-ticker .ticker-start { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
 #page-ticker .ticker-start[hidden] { display: none; }
-#page-ticker .ticker-start-group { display: flex; flex-direction: column; gap: 6px; }
+#page-ticker .ticker-start-group { display: flex; flex-direction: column; gap: 12px; }
+#page-ticker .ticker-start .sh-wrap-row:has(.ticker-candidate) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px; align-items: stretch;
+}
+#page-ticker .ticker-candidate {
+  display: grid; grid-template-rows: auto 1fr auto auto auto; gap: 6px; padding: 16px;
+  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left; overflow-wrap: anywhere;
+  color: var(--color-text-primary); background: var(--color-background-card); cursor: pointer;
+  border: 1px solid var(--color-route-muted); border-radius: var(--radius-container);
+}
+#page-ticker .ticker-candidate:is(:hover, :focus-visible) { border-color: var(--color-route); }
+#page-ticker .ticker-candidate strong { color: var(--color-route); font-size: 18px; }
+#page-ticker .ticker-candidate small { color: var(--color-text-secondary); font-size: 12px; }
+@media (max-width: 743px) {
+  #page-ticker .ticker-candidate { grid-template: auto auto auto / minmax(0, 1fr) auto; padding: 12px; }
+  #page-ticker .ticker-candidate span:first-of-type { grid-area: 2 / 1; }
+  #page-ticker .ticker-candidate span:last-of-type { grid-area: 3 / 1; }
+  #page-ticker .ticker-candidate b, #page-ticker .ticker-candidate small { text-align: end; }
+  #page-ticker .ticker-start .sh-wrap-row:has(.ticker-candidate) { grid-template-columns: 1fr; }
+}
 #page-ticker .ticker-start-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
 #page-ticker .ticker-start .sh-wrap-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #page-ticker .v2-stock-search .q-chip {

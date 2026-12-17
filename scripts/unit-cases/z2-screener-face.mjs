@@ -1,3 +1,4 @@
+import { monthlyDistribution, resultProfile } from '../../src/domain/screener/result-profile.js';
 // The screener's first screen (stream z2): the face is the result line (pass count as the head, held count beside it, the
 // market switch at its end), one chip line ending in 조건 편집, the table's scope (찾기 · 섹터 · 보기), then the table;
 // the previous-session line, the compare tray, the 돌파 대기 board and the validation badge sit under the table. Beside
@@ -53,8 +54,15 @@ export default async function run({ root, load, fail }) {
     for (const id of ['scr-session-diff', 'scr-compare-tray', 'scr-setup-cards', 'scr-validation-banner']) {
       ok(at(`id="${id}"`) > split, `v61.05 #${id} sits under the table`, String(at(`id="${id}"`)));
     }
-    ok(/<p id="scr-why-idle" class="scr-why-idle">종목을 고르면 근거가 여기에 보입니다<\/p>/.test(tab) && at('id="scr-why-idle"') > at('id="scr-why-drawer"') && at('id="scr-why-idle"') < at('<!-- /scr-split -->'),
-      'v61.05 the evidence column has its idle line beside the drawer');
+    const sample = [2, -1, 0.01, 8, null].map(ret1m => ({ factorSessionDate: '2026-01-06', ret1m }));
+    sample.push({ factorSessionDate: '2026-01-05', ret1m: 99 }, { ret1m: 1 },
+      { factorSessionDate: '2026-01-06', ret1m: 3, fieldReadiness: { fields: {} } });
+    const month = monthlyDistribution(sample);
+    ok(month.measured === 4 && month.up === 2 && month.flat === 1 && month.down === 1 && month.middle === 1.005,
+      'one close, one precision, unavailable and undated rows excluded', JSON.stringify(month));
+    ok(monthlyDistribution([{ ret1m: 0 }]) === null, 'no dated observations means no comparison');
+    const counts = resultProfile([{sector:'B'}, {sector:'A'}, {}, {sector:'B'}]);
+    ok(JSON.stringify(counts) === JSON.stringify([['B',2],['A',1]]), 'filtered results count each sector once and omit unclassified rows');
   });
 
   // 3. Mounted on a wide screen: nothing is chosen for the reader, the arrows walk the rows and the evidence follows.

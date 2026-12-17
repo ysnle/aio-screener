@@ -368,7 +368,7 @@ export function themeNextLine(row, name) {
   return open ? `${withTopicParticle(name)} '${open}' 조건이 채워지는지가 다음 갈림길이고, 그 전까지는 '${stageWord(row.state)}' 단계가 이어지는 쪽입니다.` : '';
 }
 
-/** The 왜 block's day line: "12/2 하루 -3.1%는 엔비디아 의회 청문회(-3.2%) 쪽이 컸습니다." '' without a qualifying event. */
+/** The 왜 block's day line: "12/2 하루 -3.1%는 엔비디아 의회 청문회(-3.2%) 영향이 컸습니다." '' without a qualifying event. */
 export function themeDayCauseLine(root, store, themeId) {
   const detail = selectSelectedThemeDetail(store?.getState?.() || {});
   if (!detail || String(detail.id) !== String(themeId)) return '';
@@ -386,7 +386,7 @@ export function themeDayCauseLine(root, store, themeId) {
   // 등이 함께 내린 결과입니다.").
   if (cause.group) return cause.who ? `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 ${cause.who} 등이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`
     : `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}에 종목들이 함께 ${day.median < 0 ? '내린' : '오른'} 결과입니다.`;
-  return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}(${signedText(cause.move, 1)}%) 쪽이 컸습니다.`;
+  return `${shortSession(day.session)} 하루 ${signedText(day.median, 1)}%는 ${cause.name}(${signedText(cause.move, 1)}%) 영향이 컸습니다.`;
 }
 
 // A day the theme moved with the whole market (move-reason.js marketWide: the S&P 500 split and most sectors the same way)

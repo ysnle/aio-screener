@@ -1,3 +1,4 @@
+import { renderResultProfile } from './result-profile.js';
 // Screener results table: cells, rows, header, status line and the render pass.
 import { compileScreenDefinition } from '../../../domain/screener/screen-engine.js';
 import { syncScreenerNextLead } from '../../components/screener-read.js';
@@ -881,6 +882,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   const scoped = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope });
   // 새로 통과 pressed on the session line: the table keeps only those rows until it is pressed again.
   const filtered = sessionFocus ? scoped.filter((row) => sessionFocus.has(row.sym || row.symbol)) : scoped;
+  renderResultProfile(documentRef, filtered);
   const chosenDefinition = workbenchResult?.definition || preview?.definition || state?.screenDefinition;
   const presetOrder = documentRef.getElementById('scr-order')?.querySelector('option[value="screenRank"]');
   if (presetOrder && chosenDefinition?.ranking) {
@@ -1123,7 +1125,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     // One date per page (owner 2026-11-30): the topbar names the US close; the kicker speaks for another close or market
     // and keeps the whole line as its hover.
     const sameClose = listingMarket === 'US' && marketFactorSession && isPageClose(stampDay(marketFactorSession));
-    asOf.textContent = sameClose ? '' : full;
+    asOf.textContent = sameClose ? '' : marketFactorSession ? '순위 기준 · ' + full.replace(' 종가 기준', ' 종가') : full;
     asOf.title = full;
   }
   const provenance = page.querySelector('[data-screener-provenance]');

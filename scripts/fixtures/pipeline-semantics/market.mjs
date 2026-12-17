@@ -146,9 +146,14 @@ export const cases = [
     assert.match(buildMarketFlow({ rotationHistory: rotation(nine), nowMs }).line, /9개 업종 중/);
   } },
   { id: 'P17-TIMELINE-01', name: '변화가 없는 시간대 항목은 0.00%로 표시하지 않는다', run: async ({ load }) => {
-    const { formatSlotMove } = await load('src/domain/market/story/market-timeline.js');
+    const { formatSlotMove, timelineHeadText } = await load('src/domain/market/story/market-timeline.js');
+    const head = moves => timelineHeadText({ groups: [{ slots: [{ kstDate: '2020-01-01', endLabel: '12:00', moves: moves.map(formatSlotMove) }] }] });
+    assert.match(head([{ label: '금', change: -1 }, { label: '달러', change: 1 }]), /달러는 오르고 금은 내렸습니다/);
+    assert.match(head([{ label: '금', change: -1 }]), /금은 내렸습니다/);
+    assert.match(head([{ label: '금', change: 0 }]), /같았습니다/);
     assert.equal(formatSlotMove({ label: 'TEST', change: null }), null);
     assert.equal(formatSlotMove({ label: 'TEST', change: 0 }).text, '0.00%');
+    assert.equal(formatSlotMove({ label: 'TEST', change: -3.2, changeUnit: 'bp' }).text, '-0.0320%p');
   } },
   { id: 'P17-FXCARD-01', name: '기준일보다 오래된 원/달러 카드는 stale로 표시한다', run: async ({ load }) => {
     const { buildKoreaRegimeObservations } = await load('src/domain/market/regime/regime-scenarios.js');

@@ -37,7 +37,9 @@ export function extendedRefreshDue({ previousShard = null, coreScreener = null, 
   const ageMs = nowMs - Date.parse(previousShard.asOf);
   if (!(ageMs < EXTENDED_REFRESH_MAX_AGE_MS)) return { due: true, reason: 'age-backstop' };
   // One later same-session repair for a provider outage, never an endless retry of unavailable listings.
-  if (coreSession && coreSession === previousSession && previousShard.unfetchedSymbols?.length >= 20
+  // A recent listing can have the latest price and still lack enough sessions for factors.
+  const missing = previousShard.unfetchedSymbols?.filter(sym => previousShard.shortHistories?.[sym]?.through !== coreSession);
+  if (coreSession && coreSession === previousSession && missing?.length >= 20
       && previousShard.repairSession !== coreSession && ageMs >= 3600000) return { due: true, reason: 'missing-block' };
   return { due: false, reason: `shard-current:${previousSession || 'unknown'}` };
 }

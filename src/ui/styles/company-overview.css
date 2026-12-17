@@ -36,10 +36,21 @@
 .co-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px 20px; }
 .co-cell { display:flex; flex-direction:column; gap:6px; min-width:0; padding:12px 14px; border-radius:var(--radius-element); background:var(--sx-ink-a03); }
 .co-cell__title { margin:0; font-size:12px; font-weight:600; color:var(--color-text-secondary); }
-.co-block > .co-cell__title, .co-essay > .co-cell__title { margin-top:4px; }
+.co-block > .co-cell__title { margin-top:4px; }
 /* 사업 view: one body of headed paragraphs per section; a heading after a paragraph opens a new part. */
-.co-essay { display:flex; flex-direction:column; gap:6px; min-width:0; }
-.co-essay > .co-block__title:not(:first-child) { margin-top:14px; }
+.co-essay { display:grid; gap:20px 28px; min-width:0; }
+.co-essay .co-block__title { font-size:14px; color:var(--color-route); }
+#fund-company-report > .co-section,
+#page-ticker :is(#ticker-business, #ticker-outlook) > .co-section {
+  padding:var(--sx-card-pad-x); background:var(--color-background-card); border-radius:var(--radius-element);
+}
+#main-content #page-ticker:is([data-view="business"], [data-view="outlook"]) [data-headline] {
+  font-size:14px; line-height:1.55; border:0; padding-inline-start:0;
+}
+@media (min-width: 1200px) {
+  .co-essay:has(> :nth-child(2)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .co-essay > :last-child:nth-child(odd) { grid-column:1 / -1; }
+}
 .co-lead { margin:0; max-width:46em; font-size:14px; font-weight:600; line-height:1.7; overflow-wrap:anywhere; }
 .co-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 button.co-chip { cursor:pointer; border:1px solid var(--chart-grid); background:var(--color-background-card); color:var(--color-text-primary); font:inherit; font-size:12px; min-height:32px; }

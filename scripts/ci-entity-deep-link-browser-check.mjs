@@ -144,6 +144,12 @@ try {
   await page.goBack();
   await page.locator('#page-fundamental.active').waitFor();
   results.push({ route: 'ticker', form: 'cold fiscal to ticker address', sym: 'AAPL', hash: new URL(page.url()).hash, problems: [] });
+  // Another issuer within the same route must not inherit the previous display name.
+  await page.waitForFunction(() => window._currentTickerId === 'NVDA');
+  await page.evaluate(() => { window._currentTickerName = 'Prior issuer'; location.hash = '#fundamental?sym=MSFT'; });
+  await page.waitForFunction(() => document.querySelector('.aio-hub-subject strong')?.textContent === 'MSFT');
+  const identity = await page.evaluate(() => [window._currentTickerName, document.querySelector('.aio-hub-subject').innerText]);
+  if (identity.some(value => value?.includes('Prior issuer'))) failures.push('fiscal address retained prior name: ' + identity.join(' / '));
   await fiscal.close();
 } catch (error) { failures.push(error.stack || error.message); }
 finally { await closeAll({ browser, server }); }

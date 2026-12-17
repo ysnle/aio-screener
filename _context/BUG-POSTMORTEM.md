@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3126 - v61.13 - 펀드 보유 권리가 확장 보통주 목록과 수집 누락에 포함됨 (2026-12-16)
+
+- symptom/reproduction: 확장 종목의 미산출 24개에 CVR 2개와 에스크로, 주식 워런트가 섞여 있었다.
+- root_cause: IWM 보유 내역에서 자산 유형이 Equity이고 거래소가 있으면 보통주로 취급했다.
+- fix: 명칭 끝의 명시적 권리 유형을 걸러내며 발행사 이름 앞의 CVR은 보존한다.
+- violated_rule: C12 종목과 공시는 정확한 등록으로만 식별한다.
+- prevention: 거래소가 있는 세 종류의 권리와 정상 발행사를 섞은 CSV를 ci-screener-extended-contract-check에 추가했다.
+- verification/residual: 재현 입력에서 수정 전 네 행, 수정 후 보통주 한 행. 확장 계약 61개와 미국 상장 목록 검사 통과.
+- files: scripts/lib/extended-universe.mjs, scripts/ci-screener-extended-contract-check.mjs
+
 ## P3125 - v61.08 - 나스닥 100의 작은 변동을 지수 전체로 확대해 설명 (2026-12-16)
 
 - symptom/reproduction: 미국 12월 15일 S&P 500이 1.3% 내렸는데 홈에는 지수가 1% 안에서 움직인 날로 표시됐다.

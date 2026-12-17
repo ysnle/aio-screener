@@ -138,11 +138,14 @@ export function parseIwmHoldings(text) {
     // Equity rows only: cash, futures and money-market sweep rows are the fund's plumbing, not index members.
     if (String(cells[iClass]).trim().toLowerCase() !== 'equity') continue;
     const exchange = iExchange >= 0 ? String(cells[iExchange] || '').trim() : '';
-    // A delisted holding kept for a pending distribution (rights, CVRs) is reported with no market.
+    // The fund also reports pending distributions and warrants as Equity with a populated exchange.
+    // Match a terminal instrument description only: CVR Energy is an issuer.
+    const name = String(cells[iName] || '').trim();
+    if (/\s(?:CVR|Escrow|Equity Warrants?)$/i.test(name)) continue;
     if (/no market|unlisted/i.test(exchange)) continue;
     const ticker = String(cells[iTicker] || '').trim();
     if (!ticker || ticker === '-') continue;
-    rows.push({ ticker, name: String(cells[iName] || '').trim(), sector: normalizeSectorKey(cells[iSector]) || null, exchange: exchange || null });
+    rows.push({ ticker, name, sector: normalizeSectorKey(cells[iSector]) || null, exchange: exchange || null });
   }
   return { asOf, rows };
 }

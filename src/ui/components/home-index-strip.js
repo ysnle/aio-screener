@@ -154,18 +154,26 @@ export function closeFallback(history, spec) {
   // The week beside the day. On 11/7 the four cards read +0.3%~+3.5% (all up) for a week of S&P 500 -2.7%,
   // SOXX -13.1%; the week lived only on 브리핑 and 시장 상태. Five sessions back, the window of the verdict table's 5일 변화.
   const week = sessionPointBack(series, WEEK_SESSIONS, closeSessionMarket(spec.close) || 'US');
-  return { date: `${m}/${d}`, iso: last.date, closeLabel: spec.closeLabel, value: last.value, changePct: prev?.value ? (last.value / prev.value - 1) * 100 : null,
+  return { trend: series.slice(-20), date: `${m}/${d}`, iso: last.date, closeLabel: spec.closeLabel, value: last.value, changePct: prev?.value ? (last.value / prev.value - 1) * 100 : null,
     weekPct: week?.value ? (last.value / week.value - 1) * 100 : null };
 }
 
 const WEEK_SESSIONS = 5;
-/** The card's five-session line ("5거래일 -2.7%") from the published closes, or null when the history lacks them. */
-function weekLine(doc, root, spec) {
-  const pct = closeFallback(root?._aioHistory, spec)?.weekPct;
-  if (pct == null || !Number.isFinite(pct)) return null;
-  const line = el(doc, 'span', null, 'home-index-week');
-  line.append('5거래일 ', el(doc, 'b', changeText(pct), toneOf(pct)));
-  return line;
+function closeTrend(doc, trend) {
+  if (trend.length < 2) return null;
+  const values = trend.map(point => point.value);
+  const low = Math.min(...values), high = Math.max(...values);
+  const svg = svgNode(doc, 'svg', { viewBox: '0 0 200 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  const points = values.map((value, i) => {
+    const y = high === low ? 20 : 37 - 34 * (value - low) / (high - low);
+    return (200 * i / (values.length - 1)).toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  svg.append(svgNode(doc, 'polyline', { points, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }));
+  const plot = el(doc, 'span', null, 'home-close-trend');
+  const axis = el(doc, 'span', null, 'home-close-axis');
+  axis.append(el(doc, 'span', price(high)), el(doc, 'span', price(low)));
+  plot.append(svg, axis);
+  return plot;
 }
 
 function card(doc, root, spec, model, failed) {
@@ -201,11 +209,13 @@ function card(doc, root, spec, model, failed) {
       const box = el(doc, 'div', null, 'home-index-plot is-empty home-index-fallback');
       // v59.55 (owner 11/1, "쓸모없는 텍스트 다 없애"): the card shows the close and its date; the name repeated the card
       // title, and the missing-intraday note (every weekend, four times) stays in the label for screen readers only.
-      box.append(el(doc, 'strong', price(close.value), `home-index-last ${dir}`), ' ', el(doc, 'span', `${close.date} 종가`));
-      const week = weekLine(doc, root, spec);
-      if (week) box.append(week);
+      const trend = closeTrend(doc, close.trend);
+      const start = close.trend[0].date.slice(5).replace('-', '/');
+      box.append(el(doc, 'strong', price(close.value), 'home-index-last'));
+      if (trend) box.append(trend);
+      box.append(el(doc, 'span', (trend ? start + ' – ' : '') + close.date + ' 종가'));
       node.append(head, box);
-      node.setAttribute('aria-label', `${spec.label}, ${close.date} 종가 ${price(close.value)}${close.weekPct != null ? `, 5거래일 ${changeText(close.weekPct)}` : ''}. ${failed ? '장중 그래프는 받지 못했습니다' : '장중 그래프 불러오는 중'}. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`);
+      node.setAttribute('aria-label', `${spec.label}, ${close.date} 종가 ${price(close.value)}, ${waiting ? '대기' : close.changePct == null ? NO_PREVIOUS_CLOSE : changeText(close.changePct)}${close.weekPct != null ? `, 5거래일 ${changeText(close.weekPct)}` : ''}. ${failed ? '장중 그래프는 받지 못했습니다' : '장중 그래프 불러오는 중'}. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`);
       node.title = `누르면 ${shown} 차트${shown !== spec.closeSym ? ', 이 지수를 따르는 ETF' : ''}`;
       return node;
     }
@@ -231,9 +241,6 @@ function card(doc, root, spec, model, failed) {
   const times = el(doc, 'div', null, 'home-index-times');
   times.append(el(doc, 'span', clock(OPEN_MINUTE)), el(doc, 'span', clock(model.closeMinute || 960)), el(doc, 'span', spec.sym + ' $'));
   node.append(head, plot, times);
-  // While the session runs the published closes lag the live last price, so the week line waits for the close.
-  const week = model.open ? null : weekLine(doc, root, spec);
-  if (week) node.append(week);
   // The label names the instrument the card prints: the index and its close on the closed session, the ETF while it runs.
   node.setAttribute('aria-label', sameSession
     ? `${spec.closeLabel}, ${indexClose.date} 종가 ${price(indexClose.value)}, 전일 종가 대비 ${changeLabel}. 장중 흐름은 ${spec.sym} 5분봉. 누르면 ${shown} 차트로 이동${shown !== spec.closeSym ? '(이 지수를 따르는 ETF)' : ''}`
@@ -314,7 +321,7 @@ export async function renderHomeIndexStrip({ documentRef: doc, root }) {
       const fallback = basis ? null : closeFallback(root?._aioHistory, INDEX_STRIP[0]);
       const chip = basis ? (basis.open ? `${when} 진행 중` : basis.settled === false ? `${when} 뉴욕 ${basis.lastAt}까지` : `${when} 마감`) : fallback ? `${fallback.date} 종가` : '장중 그래프 없음';
       const gaps = models.filter((model) => model?.missing > 0).length;
-      const detail = basis ? `뉴욕 정규장 5분봉, 점선은 전일 종가, 시세는 지연될 수 있음${gaps ? ', 시세 제공처가 값 없이 보낸 5분봉 구간은 비워 둠' : ''}${basis.open ? ', 장중에는 5분마다 다시 읽음' : ''}` : '장중 5분봉을 받지 못해 발행된 일간 종가와 전일 대비 변화만 표시';
+      const detail = basis ? `뉴욕 정규장 5분봉, 점선은 전일 종가, 시세는 지연될 수 있음${gaps ? ', 시세 제공처가 값 없이 보낸 5분봉 구간은 비워 둠' : ''}${basis.open ? ', 장중에는 5분마다 다시 읽음' : ''}` : '발행된 최근 종가 흐름과 전일 대비 변화입니다. 각 그래프 오른쪽은 해당 기간의 최고·최저 종가입니다.';
       const grid = el(doc, 'div', null, 'home-index-grid');
       grid.append(...INDEX_STRIP.map((spec, i) => card(doc, root, spec, models[i], !models[i])));
       const legend = basis ? [el(doc, 'div', '뉴욕 시간 · ETF 5분봉' + (models.some((m) => m.previousClose != null) ? ' · 점선은 전일 종가' : ''), 'home-index-key')] : [];

@@ -134,7 +134,12 @@ function essay(doc, id, title, groups, lead = null) {
   if (!shown.length) return null;
   const box = section(doc, id, title);
   const body = el(doc, 'div', null, 'co-essay');
-  for (const [sub, ...nodes] of shown) body.append(...(sub ? [el(doc, 'h3', sub, 'co-block__title')] : []), ...nodes.filter(Boolean));
+  for (const [sub, ...nodes] of shown) {
+    const group = el(doc, 'div', null, 'co-block');
+    if (sub) group.append(el(doc, 'h3', sub, 'co-block__title'));
+    group.append(...nodes.filter(Boolean));
+    body.append(group);
+  }
   box.append(...[lead, body].filter(Boolean));
   return box;
 }
@@ -159,11 +164,11 @@ function businessSection(doc, { story, profile, freshness, inMap = false, earnin
     const comp = story.competition || {};
     const ai = story.aiChain || {};
     return [
-      dateLabel(essay(doc, 'business-detail', '무엇을 팔고 누구에게', [
+      dateLabel(essay(doc, 'business-detail', '제품과 고객', [
         ['무엇을 파나', ...what.map((text) => paragraph(doc, text))],
         ['누구에게 파나', paragraph(doc, sell.text), customers.length ? list(doc, customers) : null, paragraph(doc, sell.concentration, '고객 집중: ')],
         // The structures under the numbers read as part of the business (its targets are 쟁점과 전망's).
-        ['잘 안 보이는 구조', ...hood.flatMap((item) => [el(doc, 'h4', item.title, 'co-cell__title'), paragraph(doc, item.text)])]
+        ['사업을 움직이는 구조', ...hood.flatMap((item) => [el(doc, 'h4', item.title, 'co-cell__title'), paragraph(doc, item.text)])]
       ]), stale),
       essay(doc, 'business-money', '돈이 들어오는 길', [
         ['매출을 움직이는 것', paragraph(doc, flow.text),
@@ -172,7 +177,7 @@ function businessSection(doc, { story, profile, freshness, inMap = false, earnin
         ['', steps.length ? kindFold(doc, 'raw-table', `돈이 들어오는 길 ${steps.length}단계`, [rawTable(doc, steps.map((hop) => [`${hop.from} → ${hop.to}`, hop.what]), '돈이 들어오는 길')]) : null],
         ['회사가 밝힌 계획', paragraph(doc, st.goal), roadmap.length ? datedList(doc, roadmap) : null, paragraph(doc, st.vision)]
       ]),
-      essay(doc, 'business-compete', '경쟁과 밸류체인', [
+      essay(doc, 'business-compete', '생산과 경쟁 구도', [
         ['누가 만드나', paragraph(doc, make.text), makers.length ? list(doc, makers) : null],
         ['경쟁', pairOf(doc, [['지금 이기는 이유', comp.edge], ['점유율을 뺏길 수 있는 길', comp.threats]]), paragraph(doc, comp.text)],
         // A company on the AI map has its position under 밸류체인 안의 자리; one outside it reads it here.

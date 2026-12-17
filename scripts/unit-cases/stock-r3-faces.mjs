@@ -82,7 +82,10 @@ export default async function run({ load, fail }) {
 
   // ── 종목 price header without a price: the dated day move and its basis, never a dash ──
   const { createFakeDocument } = await import('../lib/fake-dom.mjs');
-  const { renderTickerHero } = await load('src/ui/pages/entity.js');
+  const { renderTickerHero, summaryState } = await load('src/ui/pages/entity.js');
+  const selected = { _currentTickerId: 'MSFT', _aioEntitySummaries: { MSFT: { name: 'Microsoft', history: [] } } };
+  const prior = { id: 'AAPL', quote: { value: 42 }, history: [1] };
+  if (summaryState(selected, prior).quote !== null || summaryState(selected, { ...prior, id: 'MSFT' }).quote !== prior.quote) fail('ticker summary: a quote belongs only to its issuer');
   const doc = createFakeDocument({ ids: ['ticker-hero-price', 'ticker-hero-chg'] });
   renderTickerHero(doc, { id: '005930.KS', quote: {} }, { _currentTickerId: '005930.KS', _aioGetCanonicalScreenerRows: () => [{ sym: '005930.KS', ret1d: 1.19, factorSessionDate: '2026-12-02' }] });
   const price = doc.getElementById('ticker-hero-price')?.textContent || '';

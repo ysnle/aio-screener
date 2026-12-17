@@ -1,3 +1,5 @@
+import { withTopicParticle } from '../../content/korean-particle.js';
+
 // 2026-10-19 cadence redesign: view model for the briefing's 시간대별 시황 (data.json `marketTimeline`, producer
 // scripts/lib/market-timeline.mjs). Slots end at 06:00 · 12:00 · 18:00 · 24:00 KST and are sealed once; the screen lists
 // the in-progress slot first, then the sealed ones newest first grouped by KST day, so a missed slot stays readable.
@@ -18,7 +20,7 @@ export function formatSlotMove(move) {
   const change = raw == null || raw === '' || typeof raw === 'boolean' ? NaN : Number(raw);
   if (!Number.isFinite(change)) return null;
   const sign = change > 0 ? '+' : change < 0 ? '-' : '';
-  return { label: String(move.label || ''), text: `${sign}${Math.abs(change).toFixed(2)}${move.changeUnit === 'bp' ? 'bp' : '%'}`, direction: change > 0 ? 'up' : change < 0 ? 'down' : 'flat' };
+  return { label: String(move.label || ''), text: `${sign}${move.changeUnit === 'bp' ? (Math.abs(change) / 100).toFixed(4) + '%p' : Math.abs(change).toFixed(2) + '%'}`, direction: change > 0 ? 'up' : change < 0 ? 'down' : 'flat' };
 }
 
 function headlineRow(row, nowMs) {
@@ -56,7 +58,15 @@ export function timelineHeadText(view) {
   const at = `${monthDay(slot.kstDate)} ${slot.endLabel} 회차`;
   if (slot.marksMissing) return `${at} 지표 기록이 없습니다.`;
   if (!slot.moves.length) return `${at} 지표는 직전 회차와 같았습니다.`;
-  return `${at} 지표 ${slot.moves.length}개가 움직였습니다.`;
+  // The producer orders changes by significance. Never compare a yield change in points to an asset return.
+  const up = slot.moves.find(move => move.direction === 'up' && move.label);
+  const down = slot.moves.find(move => move.direction === 'down' && move.label);
+  if (up && down) {
+    const pair = `${at} ${withTopicParticle(up.label)} 오르고 ${withTopicParticle(down.label)} 내렸습니다.`;
+    if (pair.length <= 45) return pair;
+  }
+  const lead = up || down;
+  return lead ? `${at} ${withTopicParticle(lead.label)} ${up ? '올랐습니다' : '내렸습니다'}.` : `${at} 지표는 직전 회차와 같았습니다.`;
 }
 
 export function buildMarketTimelineView(timeline, nowMs = Date.now()) {

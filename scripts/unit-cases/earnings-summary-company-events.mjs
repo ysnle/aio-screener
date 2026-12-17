@@ -1,7 +1,7 @@
 // v60.85 (owner 2026-12-02, US session 12/1): the earnings analysis summary of a brief (briefing/earnings-summary.js) and
 // the leaders' company events (market/day/company-events.js, market-day facts of kind 'company-event').
 export default async function run({ load, fail }) {
-  const { earningsSummary, summaryTable, guidanceMidpoint, questionSubject, questionAnswer } = await load('src/domain/briefing/earnings-summary.js');
+  const { summaryRows, earningsSummary, summaryTable, guidanceMidpoint, questionSubject, questionAnswer } = await load('src/domain/briefing/earnings-summary.js');
   // MRVL 12/1 as the re-verified brief holds it: revenue and both segment rows with the table's own growth columns.
   const brief = { kind: 'earnings', symbol: 'MRVL', nameKo: '마벨', eventDate: '2026-12-01', status: 'complete', publishedAt: '2026-12-01T21:06:11.000Z', source: { title: 'SEC 8-K EX-99.1' },
     reaction: { basis: 'latest-trade', baseDate: '2026-11-30', extendedPct: 0.6, extendedAt: '2026-12-02T00:59:55.000Z' },
@@ -12,6 +12,9 @@ export default async function run({ load, fail }) {
       { label: '통신 및 기타(Communications and other)', value: '$504.8 million; 전년 대비 (9)%, 전분기 대비 (11)%', text: '' },
       { label: '아틀라스(Atlas) 매출', value: '29% year-over-year', text: '' }],
     guidance: [{ label: '회계연도 2027년 4분기 매출', value: '$3.900 billion +/- 5%', text: '' }] };
+  const prose = { label: '사업 부문 성장', value: 'three of four end markets', text: '네 곳 중 세 곳이 성장했습니다.' };
+  const [words, amount] = summaryRows({ ...brief, figures: [], details: [prose, { ...prose, value: '15%' }] });
+  if (words.value !== prose.text || amount.value !== '15%') fail('qualitative rows use the Korean account without replacing amounts');
   const calendar = { earnings: [{ symbol: 'MRVL', date: '2026-12-01', epsEstimate: 1.1133, revenueEstimate: 3220033175 }] };
   const summary = earningsSummary(brief, { calendar });
   const table = summaryTable(summary).map((cells) => cells.join('|'));

@@ -127,6 +127,10 @@ await checkAsync('v60.86 market faces: heads in %p, readings on the bare blocks,
   const { assetsMeaning } = await import('../src/ui/components/macro-board.js');
   assert.match(assetsMeaning('rsp', 'btc'), /위험 선호가 넓게 살아나지 못한 구간입니다/, 'v60.86 the 자산군 head says what the ranking means for stocks');
   const { macroReleaseCards } = await import('../src/domain/briefing/macro-releases.js');
+  const older = { id: 'us-nfp', date: '2020-01-03' };
+  const recent = { id: 'us-cpi', date: '2020-01-10' };
+  assert.deepEqual(macroReleaseCards([older, recent]).map(row => row.id), ['us-cpi', 'us-nfp']);
+  assert.equal(macroReleaseCards([recent, { ...older, date: recent.date }])[0].id, 'us-nfp');
   const [card] = macroReleaseCards([{ id: 'us-cpi', items: [{ label: 'CPI 전년 대비', valueText: '+2.8%', targetText: '목표 2%보다 0.8%p 높음' }] }]);
   assert.ok(card.items[0].targetText === null && card.raw[0][1] === '목표 2%보다 0.8%p 높음', 'v60.86 the CPI comparator note is off the figure line');
   // The head names the next item (its pointer); the schedule block opens with what that item decides, never the item again.

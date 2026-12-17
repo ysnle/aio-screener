@@ -31,13 +31,17 @@ export function topPickGate(row) {
   return Object.freeze({ held: reasons.length > 0, reasons: Object.freeze(reasons), contraryCount: contrary.hits.length, hits: contrary.hits });
 }
 
-/** The top `limit` passed rows of `market` by percentile that clear the trend gate, as symbols. */
-export function topRankedPicks(rows, { market = 'US', limit = 5 } = {}) {
+/** The top `limit` passed rows of `market` by percentile that clear the trend gate. */
+export function topRankedRows(rows, { market = 'US', limit = 5 } = {}) {
   return (Array.isArray(rows) ? rows : [])
     .filter((row) => row?.screenStatus === 'passed' && readNumber(row.rank) != null && screenerMarket(row) === market && !topPickGate(row).held)
     // Percentile, then overall rank (missing last; two missing ranks are a tie, not Infinity − Infinity = NaN), then symbol.
     .sort((a, b) => readNumber(b.rank) - readNumber(a.rank) || byOverallRank(a, b) || compareStableText(symbolOf(a), symbolOf(b)))
-    .slice(0, limit)
+    .slice(0, limit);
+}
+
+export function topRankedPicks(rows, options) {
+  return topRankedRows(rows, options)
     .map(symbolOf)
     .filter(Boolean);
 }

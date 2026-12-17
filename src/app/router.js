@@ -282,7 +282,9 @@ function installRouteDeepLinks({ runtimeRoot, documentRef, activeRoute }) {
       setStockSubject({ root: runtimeRoot, documentRef, symbol: link.entityId });
       // Only 재무 공시 is an AI-context entity route (js/aio-core.js PAGES contextScope); 차트 shows the subject alone.
       if (link.routeId === 'fundamental' && String(runtimeRoot._currentTickerId || '').toUpperCase() !== link.entityId) {
+        // A direct issuer change has no resolved display name yet. Publish the new pair before notifying readers.
         runtimeRoot._currentTickerId = link.entityId;
+        runtimeRoot._currentTickerName = link.entityId;
         const EventConstructor = runtimeRoot.CustomEvent || globalThis.CustomEvent;
         if (typeof EventConstructor === 'function') events?.dispatchEvent?.(new EventConstructor('aio:entityChanged', { detail: { symbol: link.entityId, source: 'address' } }));
       }

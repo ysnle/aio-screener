@@ -35,7 +35,7 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
   background: var(--sx-sidebar-bg) !important;
   border-right: 0.5px solid rgba(var(--ink-rgb), 0.06) !important;
   padding: 22px 12px 16px;
-  gap: 18px;
+  gap: 12px;
   box-sizing: border-box;
 }
 .sidebar > * { flex-shrink: 0; }
@@ -49,16 +49,17 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
 /* v58.68 (owner 2026-10-23): a shortcut hint is noise where there is no keyboard (phone, tablet). */
 
 .nav-section { display: flex; flex-direction: column; gap: 2px; padding: 0; margin: 0; border: 0; }
-/* v60.75 (owner 2026-11-30): the groups have no printed label; the gap alone separates them (aria-label names each). */
-.nav-section + .nav-section { border-top: 0; margin-top: 16px; }
+.nav-section + .nav-section { border-top: 1px solid var(--sx-ink-a05); padding-top: 12px; }
 .nav-item {
-  min-height: 32px; height: auto; padding: 0 12px; margin: 0;
+  min-height: 40px; height: auto; gap: 10px; padding: 0 12px; margin: 0;
   display: flex; align-items: center; border-radius: var(--radius-element); border: 0;
   font-size: 14px; font-weight: 400; color: var(--color-text-primary);
   
 }
 .nav-item::before, .nav-item::after { display: none !important; }
-.nav-item .nav-icon { display: none !important; }
+.nav-item .nav-icon { flex: none; width: 20px; height: 20px; color: var(--color-route); }
+.nav-icon svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.logo .sh-shell-sidebar-grow::before { content: ""; width: 22px; height: 22px; align-self: center; background: var(--color-route); clip-path: polygon(0 100%,0 58%,24% 58%,24% 100%,38% 100%,38% 30%,62% 30%,62% 100%,76% 100%,76% 0,100% 0,100% 100%); }
 @media (hover: hover) { .nav-item:not(.active):hover { background: var(--sx-ink-a05) !important; } } /* v59.90: hover leaves the active item on its a08 fill */
 .nav-item.active { background: var(--color-route-muted); font-weight: 600; color: var(--color-text-primary); }
 .nav-divider { display: none; }
@@ -93,6 +94,11 @@ body.dark-theme .sidebar-footer .llm-panel { background: var(--white-a1); }
   min-height: 52px; padding: 14px 40px 0 !important;
 }
 .topbar #breadcrumb { display: none; }
+.topbar .page-section-index {
+  max-width: 18vw; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--color-route); background: var(--color-background-card); border-radius: var(--radius-element);
+  border: 1px solid var(--color-route-muted); cursor: pointer;
+}
 .topbar .topbar-actions-right { margin-left: auto; gap: 8px; }
 .topbar .aio-badge, #live-quote-ts { border-radius: var(--radius-full); }
 #topbar-live-badge { background: var(--sx-ink-a06); border: 0; height: 26px; padding: 0 10px; font-weight: 600; letter-spacing: 0; }
@@ -116,7 +122,7 @@ body.dark-theme .sidebar-footer .llm-panel { background: var(--white-a1); }
 /* v59.55 (owner 11/1, "오늘이 왼쪽으로 튀어나와"): boxes align with boxes, text with text — the header text starts on the
    cards' text column (the .sx-card inline padding), while the floating hub tabs, a box, keep the card edge. */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 0 !important; padding: 0 0 4px var(--page-text-x) !important; margin: 0 0 20px !important; }
-.page-head .page-section-index {
+:is(.page-head, #ticker-detail-name) .page-section-index {
   width: 5em; min-width: 5em; min-height: 44px; padding-inline: 8px; margin-inline-start: auto;
   color: var(--color-text-secondary); background: transparent; font-size: 14px;
   border: 1px solid var(--color-border); border-radius: var(--radius-inner);
@@ -190,7 +196,7 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
 /* Cards: no border, 20px radius, two-step shadow. Inner tiles: ink 3.5% fill, 12–16px radius. */
 .aio-card, .data-widget, .aio-widget, .kr-idx-card, .kr-theme-card, .sx-card {
   background: var(--color-background-card); border: 0; border-radius: var(--radius-container);
-  box-shadow:none;
+  box-shadow: 0 1px 3px var(--sx-ink-a05), inset 0 0 0 1px var(--sx-ink-a05);
 }
 .aio-card { padding: 20px 22px; }
 .aio-widget, .data-widget { padding: 16px 18px; margin-bottom: 14px; } /* v59.90: moved from index.html, where an important flag overrode the 20px 22px above */
@@ -222,13 +228,10 @@ details > summary { cursor: pointer; }
    column narrowed — CI caught it at 1024 beside the new iPad-landscape sidebar (sentiment, +9px with CI's CJK font).
    They wrap inside their column everywhere instead of per-page fixes. */
 /* Navigation and links share one hue, independent of market direction. */
-.sidebar .nav-item.active { box-shadow: inset 3px 0 var(--color-route); }
+.sidebar .nav-item.active { color: var(--color-route); box-shadow: inset 3px 0 var(--color-route); }
 .sidebar .nav-item.active .nav-hint { color: var(--color-route); }
 .page .flow-next-link, .page .leader-events__more { color: var(--color-route); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .page .flow-next-link:hover { text-decoration-thickness: 2px; }
-.page .screen-reading__more { margin-top: 10px; max-width: var(--page-reading-max); }
-.page .screen-reading__more > summary { width: fit-content; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--color-route); cursor: pointer; }
-.page .screen-reading__more[open] { border-top: 1px solid var(--color-border-muted); }
 .page :is(.rl-path-step, .rl-nav-item, .lu-gl-route, .masters-detail-tab, .atlas-layer-ticker):is(:hover, :focus-visible, [aria-pressed="true"], .is-active) { color: var(--color-route); }
 .page :is(.guide-jumps, .rl-paths) button { font-weight: 600; }
 .page table tbody tr:focus-within > td { background: var(--color-route-muted); }
@@ -269,7 +272,7 @@ details > summary { cursor: pointer; }
 /* ═══ 5. sx-* component library (3a) ═════════════════════════════════════ */
 :root { --sx-card-pad-x: 24px; }
 .sx-card { padding: 20px var(--sx-card-pad-x); }
-.sx-card--hero { border-radius: var(--radius-container); padding: 28px var(--sx-card-pad-x); box-shadow:none; }
+.sx-card--hero { border-radius: var(--radius-container); padding: 24px var(--sx-card-pad-x); }
 .sx-card--tile { border-radius: var(--radius-container); padding: 16px 20px; }
 .sx-card--flush { padding: 20px 8px 8px; }
 .sx-card__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 0 12px; }

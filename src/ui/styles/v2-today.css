@@ -9,7 +9,7 @@
 /* ═══ 1. 오늘 hero (2b) ══════════════════════════════════════════════════ */
 #page-home > #home-score-hero.home-hero {
   display: block; padding: 24px var(--sx-card-pad-x); margin: 0 0 16px; border: 0;
-} /* v60.85: one column — 다음 일정 left the hero for its own block */
+}
 #page-home .home-hero-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* The opening read leads (lede, fall bars, diagnosis — v2-market.css); the verdict word is a small tag. */
 #page-home .home-hero-lede { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; max-width: 62ch; }
@@ -334,10 +334,6 @@
   #page-home .home-index-head { flex-wrap: wrap; row-gap: 2px; }
 }
 /* QA 2026-11-07: the five-session change under each index card (the week beside the day). */
-#page-home .home-index-week { display: block; margin-top: 4px; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-#page-home .home-index-week b { font-weight: 600; }
-#page-home .home-index-week b.is-up { color: var(--color-data-up); }
-#page-home .home-index-week b.is-down { color: var(--color-data-down); }
 
 /* ═══ v60.85 오늘's seven blocks (DESIGN 2026-12-02 §4, home-face.js): a title, one sentence, one visual, one onward link. ═══ */
 #page-home > .home-block:not(#home-score-hero) { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding: 20px var(--sx-card-pad-x); border: 0; }
@@ -355,13 +351,35 @@
 /* UX-05: what changed since the last visit, one quiet line at the end of the head. */
 #page-home .home-headline__since { margin: 6px 0 0; color: var(--color-text-secondary); }
 #page-home #home-score-hero .home-index-strip { margin: 4px 0 0; }
-#page-home #home-score-hero .home-index-week { display: none; }
 /* A-15: one plot height in every state (loading, close fallback, 5-minute bars), so the cards do not grow when bars land. */
 #page-home #home-score-hero .home-index-plot.is-empty { height: 96px; min-height: 0; }
 #page-home #home-score-hero .home-index-card { --scale-width: 54px; gap: 4px; padding: 10px 8px 8px; background: var(--sx-ink-a03, var(--color-background-card)); }
-#page-home #home-score-hero .home-index-fallback { padding: 4px 0; }
+#page-home #home-score-hero .home-index-fallback { padding: 0; background: transparent; }
+#page-home .home-close-trend { display: flex; align-items: center; gap: 6px; color: var(--color-route); }
+#page-home .home-close-trend svg { width: 100%; min-width: 0; height: 40px; }
+#page-home .home-close-axis { display: grid; gap: 8px; text-align: end; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
 #page-home #home-score-hero .home-index-fallback strong { font-size: 18px; }
 #page-home #home-score-hero .home-cross-assets { margin: 12px 0 0; }
+@media (min-width: 1200px) {
+  #page-home #home-score-hero { container: opening / inline-size; }
+  @container opening (min-width: 820px) {
+    #page-home .home-hero-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: 16px 24px; }
+    #page-home .home-hero-main > :is(#home-index-strip, #home-operator-note, #home-hero-headline) { grid-column: 1 / -1; }
+    #page-home .home-hero-main > :is(#home-hero-desc, #home-hero-first) { grid-area: 1 / 1; }
+    #page-home #home-score-hero #home-cross-assets {
+      grid-area: 1 / 2; align-self: start; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+      border: 0; margin: 0; padding: 14px 16px; background: var(--color-route-muted); border-radius: var(--radius-container);
+    }
+    #page-home #home-cross-assets > span:not([hidden]) { flex-wrap: wrap; border: 0; padding: 6px 0; }
+    #page-home #home-cross-assets .home-hero-tag {
+      order: -1; display: grid; grid-template-columns: 1fr auto; text-align: start;
+      border-radius: 0; border-bottom: 1px solid var(--color-route-muted); padding: 0 0 12px; background: transparent;
+    }
+    #page-home .home-hero-tag .home-hero-counts { grid-column: 1 / -1; }
+    #page-home .home-hero-tag .home-hero-verdict { font-size: 18px; color: var(--color-route); }
+    #page-home .home-hero-tag .home-hero-verdict::after { content: ' →' / ''; }
+  }
+}
 /* The rates chip's "평소의 N배" on an unusual day: a small outlined tag beside the change. */
 #page-home .home-rates-chip__usual { padding: 0 6px; border-radius: var(--radius-element); box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.3); font-size: 12px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; }
 /* 2 왜: one row per company — the name (to its 종목), what happened, the move, the report. */
@@ -424,7 +442,7 @@
 #page-home .home-ahead__section { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--color-border-muted); font-size: 18px; }
 #page-home .home-ahead__list { align-items: start; }
 #page-home .home-ahead__item.is-focus { border-color: var(--color-route); background: var(--color-route-muted); margin-block: -10px; padding-block: 10px; padding-inline-end: 12px; }
-#page-home .home-ahead__focus { display: inline-block; padding: 2px 7px; margin-right: 6px; border-radius: var(--radius-element); font-size: 12px; background: var(--color-route); color: var(--color-background-card); }
+#page-home .home-ahead__focus { display: inline-block; padding: 2px 7px; margin-right: 6px; border: 1px solid currentColor; border-radius: var(--radius-element); font-size: 12px; color: var(--color-text-primary); }
 #page-home .home-ahead__cases { font-size: 14px; line-height: 1.55; }
 #page-home .home-ahead__cases summary { color: var(--color-route); cursor: pointer; font-weight: 600; padding: 8px 0; }
 #page-home .home-ahead__cases p { margin: 4px 0 10px; }

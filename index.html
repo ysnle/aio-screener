@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v61.12 — 올인원 투자 터미널</title>
+  <title>AIO Screener v61.13 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -44,23 +44,23 @@
      body.dark-theme; declared on body as well, so each var() re-resolves against the body's scale there. The dark
      theme only overrides the roles whose step differs (body.dark-theme block below). Palette (owner): ivory ink and
      paper, judgement green/amber/red, price direction red-up/blue-down. Legacy names further down are aliases. */
-  --color-background-body: var(--gold-2);       /* page */
-  --color-background-surface: var(--gold-2);    /* sidebar, top bar */
+  --color-background-body: color-mix(in srgb, var(--blue-3) 45%, var(--gold-2));       /* page */
+  --color-background-surface: var(--blue-1);    /* sidebar, top bar */
   --color-background-card: var(--gold-1);       /* card, panel, popover, input */
   --color-background-emphasized: var(--gold-3); /* hover, selected, drawer */
   --color-overlay: var(--black-a6);             /* modal scrim */
   --color-overlay-hover: var(--gold-a2);
   --color-overlay-pressed: var(--gold-a3);           /* press wash, composed over the resting fill */
-  --color-text-primary: var(--gold-12);
-  --color-text-secondary: var(--gold-11);       /* AA on gold-1/gold-2 */
+  --color-text-primary: rgb(var(--ink-rgb));
+  --color-text-secondary: rgb(75, 79, 85); /* the chart library also consumes this token as a literal */
   --color-border: var(--gold-7);
   --color-border-emphasized: var(--gold-8);
   --color-border-muted: var(--gold-6);
-  --color-accent: var(--gold-12);               /* ink accent: no brand hue */
+  --color-accent: var(--blue-12);
   --color-accent-muted: var(--gold-a2);
-  --color-route: color-mix(in srgb, var(--green-12) 52%, var(--blue-12));
+  --color-route: color-mix(in srgb, var(--green-11) 48%, var(--blue-12));
   --color-route-muted: color-mix(in srgb, var(--color-route) 10%, transparent);
-  --ink-rgb: 59,53,43;                          /* ink as r,g,b — rgba(var(--ink-rgb),a) follows the theme */
+  --ink-rgb: 29,51,84;                          /* ink as r,g,b — rgba(var(--ink-rgb),a) follows the theme */
   /* Status: text role on page and card surfaces (AA), pale fill for chips and banners, strong fill for bars. Light text is a
      quarter of step 12 over step 11 so it clears 4.5:1 on step-3 chips (v59.70 screen review #25); dark keeps step 11. */
   --color-text-success: color-mix(in srgb, var(--green-11) 75%, var(--green-12));
@@ -1957,6 +1957,7 @@ body.dark-theme {
   --color-background-body: var(--gold-1);
   --color-background-card: var(--gold-2);
   --color-overlay: var(--black-a8);
+  --color-text-secondary: var(--gold-11);
   --ink-rgb: 232,226,217;
   --color-text-success: var(--green-11); --color-text-warning: var(--amber-11); --color-text-error: var(--red-11);
   --color-data-up: var(--red-11); --color-data-down: var(--blue-11);
@@ -2516,29 +2517,26 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <!-- 2026-10-01 정보구조 통합(AGENTS.md): 19 라우트 → 8 화면. 같은 화면의 하위 라우트는 상단 탭
            (src/ui/navigation/route-hubs.js)으로 전환하고, 기존 라우트 id·딥링크는 그대로 유지한다. -->
       <div class="nav-section" role="group" aria-label="데일리">
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="home" data-hub="today" data-hub-routes="home briefing market-news" data-pass-el="1"><span class="nav-icon"></span><span class="label">오늘</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="home" data-hub="today" data-hub-routes="home briefing market-news" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">오늘</span></div>
       </div>
       <div class="nav-section" role="group" aria-label="시장">
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="signal" data-hub="market" data-hub-routes="signal breadth sentiment macro fxbond" data-pass-el="1"><span class="nav-icon"></span><span class="label">시장과 매크로</span></div>
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="charts" data-hub="charts" data-hub-routes="charts technical" data-pass-el="1"><span class="nav-icon"></span><span class="label">기술적 분석</span></div>
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="themes" data-hub="themes" data-hub-routes="themes theme-detail" data-pass-el="1"><span class="nav-icon"></span><span class="label">테마와 섹터</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="signal" data-hub="market" data-hub-routes="signal breadth sentiment macro fxbond" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">시장과 매크로</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="charts" data-hub="charts" data-hub-routes="charts technical" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">기술적 분석</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="themes" data-hub="themes" data-hub-routes="themes theme-detail" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">테마와 섹터</span></div>
       </div>
       <div class="nav-section" role="group" aria-label="종목 찾기">
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="screener" data-hub="screener" data-hub-routes="screener" data-pass-el="1"><span class="nav-icon"></span><span class="label">스크리너</span></div>
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="ticker" data-hub="stock" data-hub-routes="ticker fundamental" data-pass-el="1"><span class="nav-icon"></span><span class="label">종목</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="screener" data-hub="screener" data-hub-routes="screener" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">스크리너</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="ticker" data-hub="stock" data-hub-routes="ticker fundamental" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">종목</span></div>
       </div>
       <div class="nav-section" role="group" aria-label="내 투자">
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="portfolio" data-hub="portfolio" data-hub-routes="portfolio" data-pass-el="1"><span class="nav-icon"></span><span class="label">포트폴리오</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="portfolio" data-hub="portfolio" data-hub-routes="portfolio" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">포트폴리오</span></div>
       </div>
       <div class="nav-section" role="group" aria-label="리서치">
-        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="principles" data-hub="learn" data-hub-routes="principles atlas masters" data-pass-el="1"><span class="nav-icon"></span><span class="label">리서치 라이브러리</span></div>
-        <div class="nav-item" role="button" tabindex="0" aria-haspopup="dialog" data-action="openGlossary"><span class="nav-icon"></span><span class="label">용어 사전</span></div>
+        <div class="nav-item" role="button" tabindex="0" data-action="showPage" data-arg="principles" data-hub="learn" data-hub-routes="principles atlas masters" data-pass-el="1"><span class="nav-icon" aria-hidden="true"></span><span class="label">리서치 라이브러리</span></div>
+        <div class="nav-item" role="button" tabindex="0" aria-haspopup="dialog" data-action="openGlossary"><span class="nav-icon" aria-hidden="true"></span><span class="label">용어 사전</span></div>
       </div>
       <div class="nav-divider"></div>
 
-      <!-- v50.35: 피드백·게시판 버튼 제거 (사용자 요청 — 미사용·용량) -->
-
-      <!-- v40.6: 테마 토글 — 사이드바 하단에 통합 -->
       <div class="sh-shell-sidebar-pad4">
         <button data-action="toggleTheme" id="sidebar-theme-btn" class="sidebar-action-btn btn-ghost">
           <span id="sidebar-theme-label">다크 모드로 전환</span>
@@ -3121,7 +3119,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <h1 class="page-title">재무 공시</h1>
       
     </div>
-    <span id="fund-data-status" class="freshness-badge fb-static">● DATA 확인 대기</span>
+    <span id="fund-data-status" class="freshness-badge fb-static">공시 자료 확인 중</span>
   </div>
 
   <!-- P1436: 재무 공시의 결론 — SEC 10-K 연간 매출·순이익 추이와 주가와의 연결 (native fiscal-read.js) -->
@@ -3828,9 +3826,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div><!-- pf-main -->
   </div>
     <!-- ═══════════════ PAGE: TICKER (종목 상세) ═══════════════ -->
-  <div class="page" id="page-ticker" data-view="overview"><h1 class="sr-only" id="ticker-page-title">종목</h1><!-- v57.54: 화면 제목(보조기술용) — 보이는 종목 이름은 위 허브 줄이 맡는다 -->
+  <div class="page is-empty" id="page-ticker" data-view="overview"><h1 class="sr-only" id="ticker-page-title">종목</h1><!-- v57.54: 화면 제목(보조기술용) — 보이는 종목 이름은 위 허브 줄이 맡는다 -->
   <div class="sx-seg page-views" role="tablist" aria-label="종목 보기"><button type="button" role="tab" aria-selected="true" class="is-active" data-view="overview">개요</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="outlook">쟁점과 전망</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-view="business">사업</button></div><!-- 2026-11-21: 허브 줄이 이 보기들을 탭으로 보인다(route-hubs.js viewTabs) -->
-    <!-- v57.76: 검색이 먼저 — 종목을 고른 뒤 그 종목의 지금을 읽는다. v50.96: 직접 검색창 (page 진입 시에도 검색 가능) -->
     <div class="aio-section">
     <div class="aio-section-hd"><h2 class="aio-section-label sh-flush">종목 검색</h2></div>
     <div class="v2-stock-search">
@@ -4078,6 +4075,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <div id="scr-table-status" class="scr-table-status sx-meta"></div>
     <!-- 결과 테이블 + 오른쪽 근거 열(1200px 이상, 행을 고르기 전에는 빈 안내; 1199px 이하에서는 바텀 시트) -->
     <div class="scr-split">
+    <aside id="scr-why-idle" class="scr-why-idle" aria-label="검색 결과 구성"></aside>
     <div class="scr-split-main sx-card sx-card--flush">
     <div class="aio-table-scroll" role="region" tabindex="0" aria-label="스크리너 결과 표 가로 스크롤 영역">
       <table id="screener-results-table" class="aio-table is-mono is-compact sh-screener-results-table" aria-label="스크리너 결과 표">
@@ -4154,7 +4152,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <button type="button" class="sx-link" data-aio-screener-action="why-compare" aria-pressed="false" aria-controls="scr-compare-tray">비교 추가</button>
       </div>
     </aside>
-    <p id="scr-why-idle" class="scr-why-idle">종목을 고르면 근거가 여기에 보입니다</p>
     </div><!-- /scr-split -->
     <!-- Under the table: last-session diff (session-compare.js), compare tray, 돌파 대기, validation badge, folds. -->
     <div id="scr-session-diff" class="scr-session-diff" role="group" aria-label="지난 세션 비교" hidden></div>
@@ -4611,12 +4608,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=61.12" defer></script>
-  <script src="./js/aio-kr-data.js?v=61.12" defer></script>
-  <script src="./js/aio-pages.js?v=61.12" defer></script>
-  <script src="./js/aio-core.js?v=61.12" defer></script>
-  <script src="./js/aio-data.js?v=61.12" defer></script>
-  <script src="./js/aio-ui.js?v=61.12" defer></script>
+  <script src="./js/aio-workspace.js?v=61.13" defer></script>
+  <script src="./js/aio-kr-data.js?v=61.13" defer></script>
+  <script src="./js/aio-pages.js?v=61.13" defer></script>
+  <script src="./js/aio-core.js?v=61.13" defer></script>
+  <script src="./js/aio-data.js?v=61.13" defer></script>
+  <script src="./js/aio-ui.js?v=61.13" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4675,7 +4672,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.12</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.13</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

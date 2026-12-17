@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.12';
+const APP_VERSION = 'v61.13';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -1879,12 +1879,12 @@ if (typeof document !== 'undefined') {
     var describe = typeof window._aioDescribeQuoteCurrentness === 'function' ? window._aioDescribeQuoteCurrentness : null;
     return describe && observations.length ? describe({ observations: observations, nowMs: Date.now(), durableCount: durableCount }) : null;
   }
-  // One topbar chip per state — "LIVE 14:32", "지연 12분 전", "10/20 종가 기준",
+  // One topbar chip per state — "LIVE 14:32", "지연 12분 전", "미국장 10/20 종가",
   // "지난 시세 10/19 21:58", or the badge word alone when no time is known (미수신, 확인 중). No 서버 prefix, no count.
   function _aioQuoteChipText(state, badge, detail) {
     var head = String(detail || '').split(/ · |, /)[0].replace(/^서버\s+/, '').trim();
     var timed = /\d/.test(head);
-    if (state === 'close') { var md = head.match(/^(\d{1,2}\/\d{1,2})\s*마감$/); return md ? md[1] + ' 종가 기준' : '종가 기준'; }
+    if (state === 'close') { var md = head.match(/^(\d{1,2}\/\d{1,2})\s*마감$/); return md ? '미국장 ' + md[1] + ' 종가' : '미국장 종가'; }
     if (!timed) return String(badge || '');
     if (state === 'live') return 'LIVE ' + head.replace(/\s*기준$/, '');
     if (state === 'delayed') return '지연 ' + head;
@@ -1896,7 +1896,7 @@ if (typeof document !== 'undefined') {
     var delay = (state === 'close' || state === 'stale') && typeof window._aioCloseCollectionDelay === 'function' ? String(window._aioCloseCollectionDelay() || '') : ''; // an uncollected US close outranks a close/stale time (page-close.js)
     if (node) {
       node.textContent = delay ? delay + ' · ' + detail : detail;
-      // The topbar shows one chip (dot + data-compact, e.g. "10/20 종가 기준"); the full detail
+      // The topbar shows one chip (dot + data-compact, e.g. "미국장 10/20 종가"); the full detail
       // (server time, quote count, KR close) moves into the tap/hover basis card with the title.
       node.setAttribute('title', (delay ? delay + ' · ' : '') + detail + ' — ' + title);
       node.dataset.currentness = delay ? 'stale' : state; node.dataset.compact = delay || _aioQuoteChipText(state, badge, detail);

@@ -77,14 +77,14 @@ export function recentMacroReleases(input, { nowMs = Date.now(), days = 2 } = {}
 }
 
 /**
- * 매크로 › 발표's cards: the jobs report first (the release the rates read waits on), the rest newest first; an item's
+ * 매크로 › 발표's cards: newest first, with jobs first only among releases on the same day; an item's
  * target gap ("목표 2%보다 0.8%p 높음") leaves the face line for the card's raw rows (`raw`: [label, text]), so a figure
  * line carries the value and its change only.
  */
 export function macroReleaseCards(releases = []) {
   const rank = (row) => (row.id === 'us-nfp' ? 0 : 1);
   const gap = (item) => /^목표 /.test(String(item.targetText || ''));
-  return [...releases].sort((a, b) => rank(a) - rank(b)).map((row) => ({ ...row,
+  return [...releases].sort((a, b) => String(b.date || '').localeCompare(a.date || '') || rank(a) - rank(b)).map((row) => ({ ...row,
     items: (row.items || []).map((item) => (gap(item) ? { ...item, targetText: null } : item)),
     raw: (row.items || []).filter(gap).map((item) => [item.label, item.targetText]) }));
 }

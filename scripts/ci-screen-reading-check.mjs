@@ -373,11 +373,14 @@ await section('lane A: the other screens', async () => {
   check('v60.55 the 시장 상태 gate admits its three-block reading', serverScreenReading({ _aioScreenReadings: threeBlock }, 'signal')?.blocks?.length === 3);
   const node = (tag) => ({ tag, dataset: {}, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
   const host = node('section');
-  renderScreenReading({ documentRef: { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node }, root: { _aioScreenReadings: twoBlock }, screen: 'signal', shownBasis: '2026-11-18' });
-  const [head, lead, more] = host.children;
-  check('Reading keeps the lead visible and the second paragraph accessible under its summary', head.tag === 'h3' && lead.className === 'screen-reading__text'
-    && more?.tag === 'details' && more.dataset.foldKind === 'evidence' && !more.open && more.children[0].tag === 'summary' && more.children[1].className === 'screen-reading__text'
-    && host.children.length === 3 && more.children.length === 2);
+  for (const data of [twoBlock, threeBlock]) {
+    const expected = serverScreenReading({ _aioScreenReadings: data }, 'signal').blocks;
+    renderScreenReading({ documentRef: { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node }, root: { _aioScreenReadings: data }, screen: 'signal', shownBasis: '2026-11-18' });
+    const [head, ...paragraphs] = host.children;
+    check('The reading and all verified reasons remain visible in source order', head.tag === 'h3' && !host.hidden
+      && paragraphs.length === expected.length && paragraphs.every((p, i) => p.tag === 'p' && !p.hidden
+        && p.className === 'screen-reading__text' && p.textContent === aiReadingFace(expected[i])));
+  }
 });
 
 // Three kinds of 종목 (a profitable megacap, a loss-making small cap, a Korean listing with thin data), one chart and one portfolio.

@@ -150,7 +150,8 @@ try {
         check(await page.evaluate(() => document.getElementById('aio-basis-card')?.hidden === true), `${viewport.name}: a tap outside must close the basis card (v57.81)`);
       }
     }
-    await page.evaluate(() => { window.showPage('signal', null); document.getElementById('page-signal').dataset.view = 'all'; }); // every view of the page
+    await page.evaluate(() => window.showPage('signal', null));
+    await page.locator('#page-signal .page-views button[data-view="now"]').click();
     await page.waitForSelector('#regime-board .ind-row');
     check(await page.locator('#regime-board .ind-row').count() === 6, `${viewport.name}: six meaningful market axes absent (P1628)`);
     // v60.31 (안 A): one 지표 추이 card shows the picked axis's dated chart; the rows are never folded.
@@ -158,9 +159,20 @@ try {
     check(await page.locator('#regime-board details, #regime-board-watch details').count() === 0, `${viewport.name}: an indicator row is folded (v60.31)`);
     check(!await page.locator('#page-signal .regime-scenario-card').count(), `${viewport.name}: v60.36 the three market flows are 시장 폭's, not 시장 상태's`);
     check(!await page.locator('#regime-positioning').count(), `${viewport.name}: retired weekly positioning widget remains (P1628)`);
-    // The 한국 시장 card is the 한국 view's open section (summary line = latest KOSPI close).
-    check(await page.locator('#regime-kr-summary').isVisible() && await page.locator('#regime-board-kr [data-market="KR"]').count() >= 2 && await page.locator('#regime-kr-participation').isVisible(), `${viewport.name}: Korean index and participation consumers absent (P1628)`);
     await snap(page, `${viewport.name}-market-regime.png`, { fullPage: true });
+    await page.locator('#page-signal .page-views button[data-view="story"]').click();
+    await page.locator('#regime-depth-title').waitFor({ state: 'visible' });
+    await snap(page, `${viewport.name}-market-story.png`, { fullPage: true });
+    // Exercise the view change that starts the lazy participation module, then await its rendered output.
+    await page.locator('#page-signal .page-views button[data-view="korea"]').click();
+    // Summary, index rows and participation settle independently after the tab mounts.
+    await page.waitForFunction(() => {
+      const visible = selector => document.querySelector(selector)?.checkVisibility({ visibilityProperty: true });
+      return visible('#regime-kr-summary') && visible('#regime-kr-participation')
+        && document.querySelectorAll('#regime-board-kr [data-market="KR"]').length >= 2;
+    }, null, { timeout: 15000 });
+    check(await page.locator('#regime-kr-summary').isVisible() && await page.locator('#regime-board-kr [data-market="KR"]').count() >= 2 && await page.locator('#regime-kr-participation').isVisible(), `${viewport.name}: Korean index and participation consumers absent (P1628)`);
+    await snap(page, `${viewport.name}-market-korea.png`, { fullPage: true });
     // The three conditional market flows sit on 시장 폭 after its verdict.
     await page.evaluate(() => window.showPage('breadth', null));
     await page.waitForSelector('#page-breadth #regime-structure .regime-scenario-card', { timeout: 15000 }).catch(() => {});

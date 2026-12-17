@@ -62,7 +62,7 @@ export function slotSummaryText(slot) {
   return kept;
 }
 
-function slotBody(doc, slot) {
+function slotBody(doc, slot, mainTitles) {
   const body = el(doc, 'div', null, 'market-slot-body');
   const said = slot.summary ? slotSummaryText(slot) : '';
   if (said) {
@@ -80,7 +80,12 @@ function slotBody(doc, slot) {
     }
     body.append(moves);
   }
-  if (slot.headlines.length) body.append(headlineList(doc, slot.headlines));
+  if (slot.headlines.length) {
+    const unique = slot.headlines.filter(row => !mainTitles.has(row.title.trim()));
+    if (unique.length) body.append(headlineList(doc, unique));
+    const shared = slot.headlines.length - unique.length;
+    if (shared) body.append(el(doc, 'p', `주요 뉴스에 실린 기사 ${shared}건은 생략했습니다.`, 'market-slot-foot'));
+  }
   else {
     // No headlines in the slot; why (a failed fetch) is the hover, not face text.
     const empty = el(doc, 'p', '이 시간대 주요 헤드라인 없음', 'briefing-empty');
@@ -109,6 +114,7 @@ export function renderMarketTimeline({ documentRef: doc, root, nowMs = Date.now(
   const painted = host.querySelector('details.market-slot') != null;
   const nodes = [];
   if (view.overdue) nodes.push(el(doc, 'p', `${view.expectedEndLabel} 회차 집계가 늦어지고 있습니다. 아래는 직전까지 정리된 회차입니다.`, 'market-slot-overdue'));
+  const mainTitles = new Set(Array.from(doc.querySelectorAll?.('#news-important-list .news-item-link, #news-intraday .nws-intraday-link, #news-events .news-events__title') || [], node => node.textContent.trim()));
   let first = true;
   for (const group of view.groups) {
     nodes.push(el(doc, 'h3', group.label, 'market-slot-day'));
@@ -120,7 +126,7 @@ export function renderMarketTimeline({ documentRef: doc, root, nowMs = Date.now(
       const summary = el(doc, 'summary', null, 'market-slot-head');
       summary.append(el(doc, 'span', `${slot.endLabel} 회차`, 'market-slot-state'), el(doc, 'span', slot.label, 'market-slot-label'),
         el(doc, 'span', `헤드라인 ${slot.headlines.length}건`, 'market-slot-meta'));
-      details.append(summary, slotBody(doc, slot));
+      details.append(summary, slotBody(doc, slot, mainTitles));
       nodes.push(details);
     }
   }

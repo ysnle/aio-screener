@@ -457,7 +457,7 @@ function aheadRow(doc, item, labels) {
 
 // Only releases whose scheduled time has passed belong here. Keep a missing print distinct from a result.
 function recentPrints(doc, root, nowMs) {
-  const rows = macroReleasesFor(root, { nowMs }).slice(0, 3);
+  const rows = macroReleasesFor(root, { nowMs }).slice(0, 1);
   if (!rows.length) return null;
   const list = el(doc, 'ul', null, 'home-ahead__list home-ahead__prints');
   list.setAttribute('aria-label', '경제지표 발표 현황');
@@ -518,20 +518,20 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
   if (rest.length) {
     const list = el(doc, 'ol', null, 'home-ahead__list');
     list.setAttribute('aria-label', '다음 일정');
-    list.append(...rest.map((item) => aheadRow(doc, item, names)));
+    list.append(...rest.slice(0, 2).map((item) => aheadRow(doc, item, names)));
     if (prints || passed.length) nodes.push(el(doc, 'h3', '다음 일정', 'home-ahead__section'));
     nodes.push(list);
   }
   if (events.length) {
     const past = el(doc, 'ol', null, 'home-ahead__list is-passed');
-    past.append(...events.map((item) => aheadRow(doc, item)));
+    past.append(...events.slice(0, 1).map((item) => aheadRow(doc, item)));
     nodes.push(el(doc, 'h3', '지난 행사', 'home-ahead__section'), past);
   }
   if (events.length || rest.length || fork || said) nodes.push(link(doc, '날짜별 전체 일정 → 브리핑', 'briefing'));
   if (passed.length) {
     const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
     done.setAttribute('aria-label', '지난 일정의 결과');
-    done.append(...passed.slice(0, 2).map((item) => aheadRow(doc, item)));
+    done.append(...passed.slice(0, 1).map((item) => aheadRow(doc, item)));
     nodes.push(el(doc, 'h3', '최근 실적 발표', 'home-ahead__section'), done, link(doc, '발표 수치와 주가 반응 → 뉴스', 'market-news', 'releases'));
   }
   if (nodes.length === 1) { show(host, []); return next; }

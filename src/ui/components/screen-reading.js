@@ -1,4 +1,4 @@
-// The screen's AI reading (owner 2026-11-18, text architecture) — one or two open paragraphs right under its first verdict, with a small
+// The screen's AI reading (owner 2026-11-18, text architecture) — the verified paragraphs right under its first verdict, with a small
 // "AI 읽기" tag and the close it was written on. Shown only when the producer verified it and its basis is the close the
 // screen shows now. Without one the place holds the day narrative's rule clauses for the screen (`rule`, day-narrative.js
 // through story-tie.js), untagged — the screen still says what the day meant when the AI reading is empty — or, with
@@ -45,16 +45,7 @@ export function renderScreenReading({ documentRef: doc, root, screen, shownBasis
   }
   // The model's text is a face: its spreads and rate changes print in %p (ai-reading-text.js, one painter for AI blocks).
   const blocks = (reading.blocks || [reading.text]).map((text) => aiReadingParagraph(doc, text));
-  if (blocks.length > 1) {
-    const more = doc.createElement('details');
-    more.dataset.foldKind = 'evidence';
-    more.className = 'screen-reading__more';
-    more.open = host.querySelector?.('.screen-reading__more')?.open === true;
-    const summary = doc.createElement('summary');
-    summary.textContent = 'AI 해석의 근거와 추가 설명';
-    more.append(summary, ...blocks.slice(1));
-    host.replaceChildren(head, blocks[0], more);
-  } else host.replaceChildren(head, ...blocks);
+  host.replaceChildren(head, ...blocks);
   host.hidden = false;
   return true;
 }

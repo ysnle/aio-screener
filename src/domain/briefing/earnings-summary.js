@@ -94,7 +94,10 @@ export function summaryRows(brief) {
     // A segment outlook in the call belongs in the detailed commentary, not alongside actual quarter revenue.
     if (/\b(?:we (?:now )?(?:expect|forecast|anticipate|project)|is expected to|guidance for)\b/i.test(detail.quote || '') ||
         /(?:전망|예상|계획)(?:했|합|하고|하였|입니다)/.test(detail.text || '')) continue;
-    out.push(row(detail, String(detail.label).replace(/\s*\([^)]*\)/g, '').trim()));
+    // A qualitative English fragment has no amount to compare. Keep the release's Korean account when supplied.
+    const entry = row(detail, String(detail.label).replace(/\s*\([^)]*\)/g, '').trim());
+    if (/^[a-z ]+$/i.test(entry.value) && /[가-힣]/.test(detail.text || '')) entry.value = detail.text.trim();
+    out.push(entry);
   }
   for (const margin of figures.filter((figure) => figure?.metric === 'margin')) out.push({ label: String(margin.label || '이익률').replace(/^\d분기\s*/, ''), value: koreanReleaseText(margin.value), yoy: null, qoq: null });
   // A release with no segment rows (CRM 12/2) fills the table to four from its other core figures: a second revenue line,
