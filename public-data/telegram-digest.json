@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T09:52:12.239Z",
-  "attemptedAt": "2026-12-17T09:52:12.239Z",
-  "lastSuccessfulAt": "2026-12-17T09:52:12.239Z",
+  "generatedAt": "2026-12-17T10:21:51.105Z",
+  "attemptedAt": "2026-12-17T10:21:51.105Z",
+  "lastSuccessfulAt": "2026-12-17T10:21:51.105Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-03T09:52:06.596Z",
-  "until": "2026-12-17T09:52:06.596Z",
+  "since": "2026-12-03T10:21:42.157Z",
+  "until": "2026-12-17T10:21:42.157Z",
   "current24hWindow": {
     "start": "2026-12-15T23:00:00.000Z",
     "end": "2026-12-16T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1020,
-      "freshCount": 18,
-      "eligibleTextCount": 994,
+      "count": 1018,
+      "freshCount": 38,
+      "eligibleTextCount": 993,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71923
+      "lastPostId": 71924
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 781,
-      "freshCount": 39,
-      "eligibleTextCount": 781,
+      "count": 783,
+      "freshCount": 38,
+      "eligibleTextCount": 783,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74168
+      "lastPostId": 74172
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,21 +138,21 @@
     }
   ],
   "count": 2040,
-  "retainedItemCount": 402,
+  "retainedItemCount": 412,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
     "observedCount": 2040,
-    "eligibleTextCount": 2014,
-    "mediaOnlyCount": 26,
-    "mediaAttachedCount": 772,
-    "photoPostCount": 687,
+    "eligibleTextCount": 2015,
+    "mediaOnlyCount": 25,
+    "mediaAttachedCount": 770,
+    "photoPostCount": 685,
     "documentPostCount": 0,
-    "imageOnlyCount": 6,
-    "highSignalCount": 515,
-    "broadSignalCount": 1001,
+    "imageOnlyCount": 5,
+    "highSignalCount": 516,
+    "broadSignalCount": 1003,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.3,
@@ -160,32 +160,36 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 359,
-    "semi": 630,
+    "semi": 632,
+    "power": 248,
+    "market-note": 704,
+    "macro": 358,
     "ai-policy": 208,
-    "earnings": 252,
+    "earnings": 251,
     "healthcare": 95,
     "kr-market": 96,
-    "market-note": 703,
     "geo": 215,
     "credit": 82,
-    "power": 246,
     "insider": 4,
     "equity": 121,
-    "media-only": 26,
+    "media-only": 25,
     "flows": 54,
     "crypto": 4,
     "japan": 58,
     "optical": 16
   },
   "tickerCounts": {
+    "AAPL": 22,
+    "SNDK": 7,
+    "WDC": 3,
+    "STX": 2,
+    "SMCI": 4,
     "NVDA": 274,
     "MU": 47,
     "GOOG": 71,
     "AMZN": 76,
     "005930.KS": 41,
     "000660.KS": 36,
-    "AAPL": 21,
     "MSFT": 69,
     "AVGO": 45,
     "TSM": 63,
@@ -196,7 +200,6 @@
     "LSCC": 2,
     "CAT": 4,
     "PLTR": 9,
-    "SNDK": 6,
     "IONQ": 3,
     "AMD": 13,
     "IT": 1,
@@ -238,7 +241,6 @@
     "LYV": 1,
     "373220.KS": 3,
     "066570.KS": 2,
-    "SMCI": 3,
     "MET": 1,
     "BE": 2,
     "V": 1,
@@ -248,7 +250,6 @@
     "CIEN": 1,
     "SMTC": 1,
     "CRM": 1,
-    "WDC": 2,
     "SPGI": 1,
     "RIO": 1,
     "AVAV": 1,
@@ -279,15 +280,14 @@
     "NVO": 1,
     "005940.KS": 1,
     "VZ": 1,
-    "ULTA": 1,
-    "STX": 1
+    "ULTA": 1
   },
   "themes": [
-    "Market Notes (703 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 47,916.42 (+0.43%) • S&P 500: 6,974.08 (+1.17%) •...",
-    "Semiconductors/Memory (630 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
-    "Macro/Rates (359 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 17일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 상원은 최소 2042년까지 중국산 자동차를 금지하는 법안을 승인. • 미국과 콜롬비아는 상호무역협상에 사실상 합의. 콜롬비아는 미국산 농산물에 대한 잔여 관세와 비관세 장벽을 철폐하고 의약품 및 의료기기 승인...",
-    "Earnings/Corporate (252 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
-    "AI Power/Grid (246 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Market Notes (704 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 47,916.42 (+0.43%) • S&P 500: 6,974.08 (+1.17%) •...",
+    "Semiconductors/Memory (632 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
+    "Macro/Rates (358 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 17일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 상원은 최소 2042년까지 중국산 자동차를 금지하는 법안을 승인. • 미국과 콜롬비아는 상호무역협상에 사실상 합의. 콜롬비아는 미국산 농산물에 대한 잔여 관세와 비관세 장벽을 철폐하고 의약품 및 의료기기 승인...",
+    "Earnings/Corporate (251 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
+    "AI Power/Grid (248 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Geopolitics (215 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (208 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를...",
     "Equity/Analyst (121 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
@@ -350,7 +350,7 @@
     },
     {
       "key": "AAPL",
-      "count": 21,
+      "count": 22,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 14일 (월요일) 1. 미국 증시 선물 현황 • 다우: 49,274.8 (+0.57%) • S&P500: 7,106.5 (+0.57%) •..."
     }
   ],
@@ -361,7 +361,7 @@
       "topics": [
         "macro"
       ],
-      "count": 359,
+      "count": 358,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 17일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 상원은 최소 2042년까지 중국산 자동차를 금지하는 법안을 승인. • 미국과 콜롬비아는 상호무역협상에 사실상 합의. 콜롬비아는 미국산 농산물에 대한 잔여 관세와 비관세 장벽을 철폐하고 의약품 및 의료기기 승인..."
     },
     {
@@ -388,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 630,
+      "count": 632,
       "focus": "엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "power"
       ],
-      "count": 246,
+      "count": 248,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 252,
+      "count": 251,
       "focus": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출..."
     },
     {
@@ -496,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 703,
+      "count": 704,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 47,916.42 (+0.43%) • S&P 500: 6,974.08 (+1.17%) •..."
     }
   ],
@@ -1708,6 +1708,48 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/71924",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71924",
+      "datetime": "2026-12-17T09:56:52.000Z",
+      "localDateKst": "2026-12-17",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": "펭귄 솔루션스가 메모리 공급 부족과 인프라 비용 부담을 완화하기 위해 기존 DDR4 메모리를 AI 데이터센터에서 재활용할 수 있도록 설계된 CXL 메모리 카드를 공개한 이후 프리마켓에서 6% 상승 중."
+    },
+    {
+      "id": "HANAchina/74169",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74169",
+      "datetime": "2026-12-17T09:52:37.000Z",
+      "localDateKst": "2026-12-17",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "score": 85,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "AAPL",
+        "SNDK",
+        "WDC",
+        "STX",
+        "SMCI"
+      ],
+      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%..."
+    },
+    {
       "id": "HANAchina/74168",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74168",
@@ -2232,10 +2274,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 오버나잇"
     },
     {
       "id": "insidertracking/71900",
@@ -2246,11 +2288,11 @@
       "tags": [
         "power"
       ],
+      "lead": 1,
       "score": 63,
       "hasText": true,
-      "summary": "비즈니스 인사이더에 따르면 스페이스X는 텍사스주 스타베이스에 건설하는 240억 달러 규모의 AI 데이터센터 직원들에게 시간당 25~38달러의 임금을 지급할 계획. 연봉제 직원의 경우 연간 9만~15만 달러의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "비즈니스 인사이더에 따르면 스페이스X는 텍사스주 스타베이스에 건설하는 240억 달러 규모의 AI 데이터센터 직원들에게 시간당 25~38달러의 임금을 지급할 계획. 연봉제 직원의 경우 연간 9만~15만 달러의..."
     },
     {
       "id": "HANAchina/74140",
@@ -2376,8 +2418,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "국장 히트맵 (09:10) 반도체 대형주 강세 전기·전자 전반 상승 우세 전력기기·전기장비 강세 금융·지주사 강세 은행·금융지주 상승 우세 보험업 강세 이차전지 소재 일부 강세 제약·바이오 상승 우세...",
-      "tickers": []
+      "tickers": [],
+      "summary": "국장 히트맵 (09:10) 반도체 대형주 강세 전기·전자 전반 상승 우세 전력기기·전기장비 강세 금융·지주사 강세 은행·금융지주 상승 우세 보험업 강세 이차전지 소재 일부 강세 제약·바이오 상승 우세..."
     },
     {
       "id": "HANAchina/74134",
@@ -2490,7 +2532,7 @@
       "datetime": "2026-12-16T23:50:32.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 88,
       "hasText": true,
@@ -2500,13 +2542,13 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "지난 9월 나와 세계에서 가장 중요한 기술기업들의 수장들이 서명한 역사적인 ‘백악관 초지능 협약(White House Accord on Super Intelligence)’이 대성공을 거두고 있다. 앤트로픽,...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ]
+      ],
+      "summary": "지난 9월 나와 세계에서 가장 중요한 기술기업들의 수장들이 서명한 역사적인 ‘백악관 초지능 협약(White House Accord on Super Intelligence)’이 대성공을 거두고 있다. 앤트로픽,..."
     },
     {
       "id": "bornlupin/21644",
@@ -2626,11 +2668,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": "12월 17일 메타가 신규 AI 모델 Muse Video 2와 Muse Image 2를 공개. Muse Video 2는 최대 30초 길이의 영상 생성 가능.",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "12월 17일 메타가 신규 AI 모델 Muse Video 2와 Muse Image 2를 공개. Muse Video 2는 최대 30초 길이의 영상 생성 가능."
     },
     {
       "id": "insidertracking/71890",
@@ -2641,12 +2683,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "애플과 마이크론의 메모리 공급 계약에 대해 영상으로 정리했습니다.",
       "tickers": [
         "MU"
-      ]
+      ],
+      "summary": "애플과 마이크론의 메모리 공급 계약에 대해 영상으로 정리했습니다."
     },
     {
       "id": "bornlupin/21637",
@@ -2680,11 +2723,11 @@
       ],
       "score": 75,
       "hasText": true,
-      "summary": "소식통에 따르면 스페이스X가 브로드컴과 협력해 자체 AI 반도체를 개발 중이며, 해당 반도체의 생산은 TSMC에 위탁할 계획.",
       "tickers": [
         "AVGO",
         "TSM"
-      ]
+      ],
+      "summary": "소식통에 따르면 스페이스X가 브로드컴과 협력해 자체 AI 반도체를 개발 중이며, 해당 반도체의 생산은 TSMC에 위탁할 계획."
     },
     {
       "id": "bornlupin/21636",
@@ -2977,14 +3020,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": ">>Micron: Apple와 공동으로 애플 5G 모뎀용 메모리 솔루션 개발 •Micron Technology와 Apple이 장기 협력 관계를 확대한다고 발표함. 여기에는 Apple이 자체 개발한 5G 셀룰러...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": ">>Micron: Apple와 공동으로 애플 5G 모뎀용 메모리 솔루션 개발 •Micron Technology와 Apple이 장기 협력 관계를 확대한다고 발표함. 여기에는 Apple이 자체 개발한 5G 셀룰러..."
+      ]
     },
     {
       "id": "HANAchina/74126",
@@ -7323,20 +7366,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/71589",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71589",
-      "datetime": "2026-12-12T13:00:05.000Z",
-      "localDateKst": "2026-12-12",
-      "tags": [
-        "market-note"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": "최근 한국에도 출시된 메타의 AI 에이전트 뮤즈의 빠른 성장세와 차별화된 기능, 향후 메타의 새로운 성장 동력이 될 수 있을지 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이...",
-      "tickers": []
-    },
-    {
       "id": "HANAchina/73909",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73909",
@@ -7376,27 +7405,6 @@
         "TSM",
         "2454.TW"
       ]
-    },
-    {
-      "id": "HANAchina/73902",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73902",
-      "datetime": "2026-12-12T08:33:09.000Z",
-      "localDateKst": "2026-12-12",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 70,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 5,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>Anthropic 내부 기밀 모델 Model 7 노출… AI 자기 진화가 임계점에 도달, 초지능까지 불과 2년? (중국언론) •Anthropic의 정체불명 내부 모델 Model 7이 공개되면서 AI의...",
-      "lead": 1,
-      "tickers": []
     },
     {
       "id": "bornlupin/21568",
@@ -8317,12 +8325,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "애플과 마이크론의 메모리 공급 계약에 대해 영상으로 정리했습니다.",
       "tickers": [
         "MU"
-      ]
+      ],
+      "summary": "애플과 마이크론의 메모리 공급 계약에 대해 영상으로 정리했습니다."
     },
     {
       "id": "bornlupin/21637",
@@ -8356,11 +8365,11 @@
       ],
       "score": 75,
       "hasText": true,
-      "summary": "소식통에 따르면 스페이스X가 브로드컴과 협력해 자체 AI 반도체를 개발 중이며, 해당 반도체의 생산은 TSMC에 위탁할 계획.",
       "tickers": [
         "AVGO",
         "TSM"
-      ]
+      ],
+      "summary": "소식통에 따르면 스페이스X가 브로드컴과 협력해 자체 AI 반도체를 개발 중이며, 해당 반도체의 생산은 TSMC에 위탁할 계획."
     },
     {
       "id": "bornlupin/21636",
@@ -8653,14 +8662,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": ">>Micron: Apple와 공동으로 애플 5G 모뎀용 메모리 솔루션 개발 •Micron Technology와 Apple이 장기 협력 관계를 확대한다고 발표함. 여기에는 Apple이 자체 개발한 5G 셀룰러...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": ">>Micron: Apple와 공동으로 애플 5G 모뎀용 메모리 솔루션 개발 •Micron Technology와 Apple이 장기 협력 관계를 확대한다고 발표함. 여기에는 Apple이 자체 개발한 5G 셀룰러..."
+      ]
     },
     {
       "id": "HANAchina/74126",
@@ -11837,7 +11846,10 @@
       "unconfirmed": false,
       "date": "2026-12-17",
       "at": "2026-12-17T09:47:15.000Z",
-      "post": "HANAchina/74168"
+      "post": "HANAchina/74168",
+      "posts": [
+        "HANAchina/74168"
+      ]
     },
     {
       "kind": "event",
