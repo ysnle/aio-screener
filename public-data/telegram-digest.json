@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T02:52:23.162Z",
-  "attemptedAt": "2026-12-17T02:52:23.162Z",
-  "lastSuccessfulAt": "2026-12-17T02:52:23.162Z",
+  "generatedAt": "2026-12-17T03:22:39.272Z",
+  "attemptedAt": "2026-12-17T03:22:39.272Z",
+  "lastSuccessfulAt": "2026-12-17T03:22:39.272Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-03T02:52:16.109Z",
-  "until": "2026-12-17T02:52:16.109Z",
+  "since": "2026-12-03T03:22:33.902Z",
+  "until": "2026-12-17T03:22:33.902Z",
   "current24hWindow": {
     "start": "2026-12-15T23:00:00.000Z",
     "end": "2026-12-16T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1028,
+      "count": 1027,
       "freshCount": 40,
-      "eligibleTextCount": 1002,
+      "eligibleTextCount": 1001,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71906
+      "lastPostId": 71908
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 239,
-      "freshCount": 40,
-      "eligibleTextCount": 238,
+      "count": 238,
+      "freshCount": 20,
+      "eligibleTextCount": 237,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 784,
+      "count": 787,
       "freshCount": 39,
-      "eligibleTextCount": 784,
+      "eligibleTextCount": 787,
       "selectedCount": 126,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74143
+      "lastPostId": 74146
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,18 +137,18 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2051,
-  "retainedItemCount": 420,
+  "count": 2052,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2051,
-    "eligibleTextCount": 2024,
+    "observedCount": 2052,
+    "eligibleTextCount": 2025,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 777,
-    "photoPostCount": 692,
+    "mediaAttachedCount": 775,
+    "photoPostCount": 690,
     "documentPostCount": 0,
     "imageOnlyCount": 6,
     "highSignalCount": 512,
@@ -160,16 +160,16 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "credit": 82,
-    "semi": 628,
-    "ai-policy": 204,
-    "media-only": 27,
-    "market-note": 718,
-    "power": 246,
+    "macro": 364,
+    "market-note": 719,
+    "semi": 626,
+    "equity": 122,
+    "power": 247,
     "earnings": 252,
-    "healthcare": 95,
-    "macro": 363,
-    "equity": 120,
+    "healthcare": 96,
+    "credit": 82,
+    "ai-policy": 203,
+    "media-only": 27,
     "kr-market": 94,
     "geo": 213,
     "flows": 54,
@@ -179,15 +179,15 @@
     "insider": 3
   },
   "tickerCounts": {
-    "NVDA": 279,
-    "AVGO": 42,
+    "AVGO": 43,
+    "GOOG": 74,
+    "AMZN": 78,
+    "NVDA": 276,
     "RMBS": 1,
     "AAPL": 20,
     "MU": 44,
-    "AMZN": 77,
     "ORCL": 24,
     "MSFT": 71,
-    "GOOG": 73,
     "META": 16,
     "TSM": 63,
     "005930.KS": 39,
@@ -283,29 +283,29 @@
     "STX": 1
   },
   "themes": [
-    "Market Notes (718 posts in 14-day research window): 애널리스트 평가 (12월 16일) 투자의견 상향 • 캐터필러 (CAT) — 바클레이즈, Equalweight → Overweight 상향. 목표주가 $900 → $625 하향 (+14.9%) 목표주가 상향 •...",
-    "Semiconductors/Memory (628 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
-    "Macro/Rates (363 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를 기록했으며, 크라우드스트라이크·팔로알토 네트웍스·포티넷·지스케일러가 모델 테스트에 참여. • 알파벳...",
-    "Earnings/Corporate (252 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를...",
-    "AI Power/Grid (246 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Market Notes (719 posts in 14-day research window): 애널리스트 평가 (12월 16일) 투자의견 상향 • 캐터필러 (CAT) — 바클레이즈, Equalweight → Overweight 상향. 목표주가 $900 → $625 하향 (+14.9%) 목표주가 상향 •...",
+    "Semiconductors/Memory (626 posts in 14-day research window): 엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회...",
+    "Macro/Rates (364 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를 기록했으며, 크라우드스트라이크·팔로알토 네트웍스·포티넷·지스케일러가 모델 테스트에 참여. • 알파벳...",
+    "Earnings/Corporate (252 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
+    "AI Power/Grid (247 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Geopolitics (213 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
-    "AI Policy/Export Controls (204 posts in 14-day research window): 블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은 그다음을 이을 기업용 킬러 애플리케이션을 찾는 데 어려움을 겪어왔다. 해커들이 그 해답을 제시했을지도...",
-    "Equity/Analyst (120 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
+    "AI Policy/Export Controls (203 posts in 14-day research window): >>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI...",
+    "Equity/Analyst (122 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 279,
+      "count": 276,
       "text": ">>연산 인프라 금융 조달 돌파구 열리나? 골드만삭스, 새로운 구조 설계로 ‘젠슨 황의 5,000억 달러 신용공여’ 활성화…Anthropic의 170억 달러 조달이 첫 사례 •NVIDIA의 보증 한도가 최대 25%로 제한된 상황에서 골드만삭스와 Apollo가 부채를 여러 단계로 나누는 구조를 검토. 선순위 채권은..."
     },
     {
       "key": "AMZN",
-      "count": 77,
+      "count": 78,
       "text": "아마존 CEO 앤디 재시, All-In 인터뷰 “AWS는 2027년과 2028년 각각 40%의 매출 성장을 예상하며, 향후 10~20년 내 연매출 1조 달러를 돌파할 것으로 전망한다.” 1. AWS의 폭발적인 AI 성장 • AWS 출범 초기 3년간 연환산 매출은 5,700만 달러였지만, 생성형 AI 사업은 첫 3년..."
     },
     {
       "key": "GOOG",
-      "count": 73,
+      "count": 74,
       "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 17일 트럼프 행정부·AI 정책 · 트럼프 행정부, AI가 미국 경제와 고용시장에 미치는 영향을 추적하는 이니셔티브 출범 · 구글, 마이크로소프트,..."
     },
     {
@@ -330,7 +330,7 @@
     },
     {
       "key": "AVGO",
-      "count": 42,
+      "count": 43,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 15일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국과 인도는 G20 정상회의를 계기로 무역협상 타결을 발표. 인도는 향후 5년간 에너지, 항공기, 항공기..."
     },
     {
@@ -361,7 +361,7 @@
       "topics": [
         "macro"
       ],
-      "count": 363,
+      "count": 364,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를 기록했으며, 크라우드스트라이크·팔로알토 네트웍스·포티넷·지스케일러가 모델 테스트에 참여. • 알파벳..."
     },
     {
@@ -388,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 628,
+      "count": 626,
       "focus": "엔비디아 CEO 젠슨 황이 지난주 비공개 의회 청문회에서 기존에 인정했던 것보다 더 많은 외국인 여성과 성관계를 가졌다고 진술했으며, 이 가운데 최소 한 명은 대만에 있던 여성이라고 원문은 보도. 미국 의회..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "power"
       ],
-      "count": 246,
+      "count": 247,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -415,8 +415,8 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 204,
-      "focus": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은 그다음을 이을 기업용 킬러 애플리케이션을 찾는 데 어려움을 겪어왔다. 해커들이 그 해답을 제시했을지도..."
+      "count": 203,
+      "focus": ">>젠슨 황을 무너뜨리는 것은 시작에 불과한가? 향후 3개월간 대규모 대결, 목표는 오픈소스 모델 봉쇄! Microsoft가 불을 지폈고 Anthropic도 참전 (중국언론) •향후 3개월 동안 미국 AI..."
     },
     {
       "id": "kr-market",
@@ -425,7 +425,7 @@
         "kr-market"
       ],
       "count": 94,
-      "focus": "코스피 야간선물 3.4% 상승 마감"
+      "focus": "삼성이 미국에 첨단패키징 시설도 구축합니다 총 투자액 $133B 가운데 $75B는 테일러 팹 3기 건설에 쓰이는 데 첨단 로직 팹과 첨단 패키징 공장을 구축할 계획 About $75 ⁠billion will go towards building ​the new plants that will ​produce..."
     },
     {
       "id": "equity",
@@ -433,7 +433,7 @@
       "topics": [
         "equity"
       ],
-      "count": 120,
+      "count": 122,
       "focus": "앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
     },
     {
@@ -452,7 +452,7 @@
         "earnings"
       ],
       "count": 252,
-      "focus": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출 약 810억 달러였습니다. 전문가는 11월 말을 890억~910억 달러, 연말 목표 범위를..."
+      "focus": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출..."
     },
     {
       "id": "healthcare",
@@ -460,7 +460,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 95,
+      "count": 96,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Braveheart Bio · Lycia Therapeutics · Oruka Therapeutics · Rhythm Pharmaceuticals ·..."
     },
     {
@@ -488,7 +488,7 @@
         "insider"
       ],
       "count": 3,
-      "focus": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2. 코히런트(COHR) 스티븐 팔류카 이사 11월 20~25일, 5,210만 달러 매수 평균 매수가..."
+      "focus": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2...."
     },
     {
       "id": "market-note",
@@ -496,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 718,
+      "count": 719,
       "focus": "애널리스트 평가 (12월 16일) 투자의견 상향 • 캐터필러 (CAT) — 바클레이즈, Equalweight → Overweight 상향. 목표주가 $900 → $625 하향 (+14.9%) 목표주가 상향 •..."
     }
   ],
@@ -1128,18 +1128,14 @@
       "datetime": "2026-12-15T13:03:14.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro",
-        "credit",
-        "semi",
-        "earnings"
+        "macro"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "모건스탠리(Morgan Stanley) 미국 주식 전략 – 연준의 매파적 기조 정점 확인, 전저점 재테스트를 매수 기회로 활용 12월 FOMC를 통해 연준의 매파적 기조가 정점(Peak...",
       "tickers": [
         "MS"
-      ],
-      "summary": "모건스탠리(Morgan Stanley) 미국 주식 전략 – 연준의 매파적 기조 정점 확인, 전저점 재테스트를 매수 기회로 활용 12월 FOMC를 통해 연준의 매파적 기조가 정점(Peak..."
+      ]
     },
     {
       "id": "bornlupin/21615",
@@ -1149,20 +1145,19 @@
       "localDateKst": "2026-12-15",
       "tags": [
         "earnings",
-        "ai-policy",
-        "credit"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 100,
       "hasText": true,
+      "summary": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
+      "lead": 2,
       "tickers": [
         "MSFT",
         "AMZN"
       ],
       "relatedTickers": [
         "GOOG"
-      ],
-      "summary": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출..."
+      ]
     },
     {
       "id": "insidertracking/71768",
@@ -1716,6 +1711,66 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/71908",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71908",
+      "datetime": "2026-12-17T03:17:53.000Z",
+      "localDateKst": "2026-12-17",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": "블룸버그에 따르면 스콧 베센트 미국 재무장관은 12월 16일 마이애미에서 열린 미국 비즈니스 포럼에서 연준이 금리 결정 과정에서 선제적인 접근 방식을 취하지 않고 있으며, 과도한 금리 인상에 대한 우려가 최근..."
+    },
+    {
+      "id": "HANAchina/74146",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74146",
+      "datetime": "2026-12-17T02:54:59.000Z",
+      "localDateKst": "2026-12-17",
+      "tags": [
+        "semi",
+        "equity"
+      ],
+      "lead": 2,
+      "score": 71,
+      "hasText": true,
+      "tickers": [
+        "AVGO"
+      ],
+      "summary": "•일론 머스크, SpaceX와 Broadcom의 자체 칩 공동 개발 보도 부인"
+    },
+    {
+      "id": "HANAchina/74145",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74145",
+      "datetime": "2026-12-17T02:53:33.000Z",
+      "localDateKst": "2026-12-17",
+      "tags": [
+        "power",
+        "equity",
+        "earnings",
+        "healthcare"
+      ],
+      "lead": 2,
+      "score": 56,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "GOOG",
+        "AMZN"
+      ],
+      "summary": ">>Meta 데이터센터 건설 40% 지연…AI 인프라 ‘가장 신뢰도 높은’ 사업자도 업계의 구조적 리스크 노출 •Meta의 올해 2.1GW 연산능력 확장 목표는 한때 847MW가량 뒤처졌으며, 이는 전체..."
+    },
     {
       "id": "HANAchina/74143",
       "channel": "HANAchina",
@@ -2745,16 +2800,12 @@
       "datetime": "2026-12-16T12:24:24.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "power",
-        "semi",
-        "crypto",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum..."
+      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71849",
@@ -2779,16 +2830,15 @@
       "datetime": "2026-12-16T12:07:06.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
+      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은..."
+      ]
     },
     {
       "id": "HANAchina/74125",
@@ -2972,14 +3022,14 @@
       "datetime": "2026-12-16T05:19:20.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 69,
       "hasText": true,
+      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초..."
+      ]
     },
     {
       "id": "insidertracking/71826",
@@ -3062,8 +3112,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "메타 Muse 인도 출시"
+      "summary": "메타 Muse 인도 출시",
+      "tickers": []
     },
     {
       "id": "bornlupin/21627",
@@ -3072,14 +3122,13 @@
       "datetime": "2026-12-16T04:36:30.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi",
-        "japan"
+        "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도..."
+      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74111",
@@ -3136,13 +3185,12 @@
       "datetime": "2026-12-16T04:01:13.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi",
-        "healthcare"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외..."
+      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74105",
@@ -3153,13 +3201,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>TSMC, 텍사스에 226억 달러 투자해 신규 반도체 공장 건설…2억6,100만 달러 이상 보조금 확보 (대만공상시보) •TSMC는 텍사스주 브라조스 카운티에 총 226억 달러를 투자해 신규 반도체 제조...",
+      "lead": 1,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>TSMC, 텍사스에 226억 달러 투자해 신규 반도체 공장 건설…2억6,100만 달러 이상 보조금 확보 (대만공상시보) •TSMC는 텍사스주 브라조스 카운티에 총 226억 달러를 투자해 신규 반도체 제조..."
+      ]
     },
     {
       "id": "HANAchina/74104",
@@ -3170,14 +3218,13 @@
       "tags": [
         "macro",
         "kr-market",
-        "flows",
-        "japan"
+        "flows"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중국, 미국 국채 5개월 연속 순매도…10월 보유액 5,587억 달러로 18년여 만에 최저 (대만공상시보) •미국 재무부에 따르면 10월 외국인 투자자의 미국 국채 보유액은 9조 3,260억 달러로 전년비..."
+      "summary": ">>중국, 미국 국채 5개월 연속 순매도…10월 보유액 5,587억 달러로 18년여 만에 최저 (대만공상시보) •미국 재무부에 따르면 10월 외국인 투자자의 미국 국채 보유액은 9조 3,260억 달러로 전년비...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/74101",
@@ -3432,7 +3479,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -3441,8 +3487,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는..."
+      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21625",
@@ -3451,10 +3498,8 @@
       "datetime": "2026-12-16T00:04:42.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "insider",
-        "optical"
+        "insider"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
       "media": {
@@ -3463,11 +3508,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2....",
+      "lead": 1,
       "tickers": [
         "COHR",
         "PLTR"
-      ],
-      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2...."
+      ]
     },
     {
       "id": "bornlupin/21624",
@@ -3478,13 +3524,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할..."
+      ]
     },
     {
       "id": "bornlupin/21622",
@@ -3493,12 +3538,12 @@
       "datetime": "2026-12-15T23:36:28.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "앤트로픽, AI 에이전트 대규모 운영 결과 공개 앤트로픽은 지난 8개월간 사내에서 AI 에이전트를 대규모로 운영한 결과를 공개했습니다. 에이전트 팀의 규모를 확대하는 것이 AI의 문제 해결 능력을 향상시키는..."
+      "summary": "앤트로픽, AI 에이전트 대규모 운영 결과 공개 앤트로픽은 지난 8개월간 사내에서 AI 에이전트를 대규모로 운영한 결과를 공개했습니다. 에이전트 팀의 규모를 확대하는 것이 AI의 문제 해결 능력을 향상시키는...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74087",
@@ -3890,15 +3935,14 @@
       "datetime": "2026-12-15T13:41:48.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "ai-policy"
       ],
       "score": 74,
       "hasText": true,
+      "summary": "팔란티어( $PLTR ), 제타 글로벌( $ZETA ), 틸리움 포함 전략적 파트너십 확대 기업의 데이터 주권을 넘어 AI 모델 주권까지 확대 팔란티어와 제타 글로벌은 제타가 인수한 고객 데이터 플랫폼...",
       "tickers": [
         "PLTR"
-      ],
-      "summary": "팔란티어( $PLTR ), 제타 글로벌( $ZETA ), 틸리움 포함 전략적 파트너십 확대 기업의 데이터 주권을 넘어 AI 모델 주권까지 확대 팔란티어와 제타 글로벌은 제타가 인수한 고객 데이터 플랫폼..."
+      ]
     },
     {
       "id": "bornlupin/21619",
@@ -3909,7 +3953,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -3918,8 +3961,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국 11월 PPI PPI YoY: 5.7% (Est. 5.9%) PPI MoM: -0.1% (Est. -0.2%) Core PPI YoY: 4.9% (Est. 5.1%) Core PPI MoM: 0.4%..."
+      "summary": "미국 11월 PPI PPI YoY: 5.7% (Est. 5.9%) PPI MoM: -0.1% (Est. -0.2%) Core PPI YoY: 4.9% (Est. 5.1%) Core PPI MoM: 0.4%...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21618",
@@ -3928,12 +3972,12 @@
       "datetime": "2026-12-15T13:27:34.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "Argil AI CEO (빌 애크먼 추천 인사이트 글 ) 일론 머스크는 최근 이렇게 말했습니다. “우리는 이미 특이점(Singularity)에 진입했습니다.” 저도 그의 말에 동의합니다. 하지만 이것이..."
+      "summary": "Argil AI CEO (빌 애크먼 추천 인사이트 글 ) 일론 머스크는 최근 이렇게 말했습니다. “우리는 이미 특이점(Singularity)에 진입했습니다.” 저도 그의 말에 동의합니다. 하지만 이것이...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74064",
@@ -3958,17 +4002,15 @@
       "datetime": "2026-12-15T13:06:03.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "semi",
-        "macro",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 83,
       "hasText": true,
+      "summary": "모건스탠리(Morgan Stanley) , 반도체 및 AI 인프라에 대한 긍정적 시각 전환 반도체는 시장의 기대치가 얼마나 크게 낮아졌는지를 가장 명확하게 보여주는 섹터 중 하나. 모건스탠리는 지난 6월...",
+      "lead": 1,
       "tickers": [
         "MS"
-      ],
-      "summary": "모건스탠리(Morgan Stanley) , 반도체 및 AI 인프라에 대한 긍정적 시각 전환 반도체는 시장의 기대치가 얼마나 크게 낮아졌는지를 가장 명확하게 보여주는 섹터 중 하나. 모건스탠리는 지난 6월..."
+      ]
     },
     {
       "id": "bornlupin/21616",
@@ -3977,18 +4019,14 @@
       "datetime": "2026-12-15T13:03:14.000Z",
       "localDateKst": "2026-12-15",
       "tags": [
-        "macro",
-        "credit",
-        "semi",
-        "earnings"
+        "macro"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "모건스탠리(Morgan Stanley) 미국 주식 전략 – 연준의 매파적 기조 정점 확인, 전저점 재테스트를 매수 기회로 활용 12월 FOMC를 통해 연준의 매파적 기조가 정점(Peak...",
       "tickers": [
         "MS"
-      ],
-      "summary": "모건스탠리(Morgan Stanley) 미국 주식 전략 – 연준의 매파적 기조 정점 확인, 전저점 재테스트를 매수 기회로 활용 12월 FOMC를 통해 연준의 매파적 기조가 정점(Peak..."
+      ]
     },
     {
       "id": "bornlupin/21615",
@@ -3998,20 +4036,19 @@
       "localDateKst": "2026-12-15",
       "tags": [
         "earnings",
-        "ai-policy",
-        "credit"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 100,
       "hasText": true,
+      "summary": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
+      "lead": 2,
       "tickers": [
         "MSFT",
         "AMZN"
       ],
       "relatedTickers": [
         "GOOG"
-      ],
-      "summary": "Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출..."
+      ]
     },
     {
       "id": "HANAchina/74062",
@@ -4039,13 +4076,12 @@
         "semi",
         "earnings"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "베어드(Baird), 마이크론( $MU ), 투자의견 Outperform 등급, 목표주가 1,520달러 당사의 2028년 EPS 전망치를 기준으로 볼 때 마이크론의 주가는 여전히 저평가 되어 있습니다....",
       "tickers": [
         "MU"
-      ],
-      "summary": "베어드(Baird), 마이크론( $MU ), 투자의견 Outperform 등급, 목표주가 1,520달러 당사의 2028년 EPS 전망치를 기준으로 볼 때 마이크론의 주가는 여전히 저평가 되어 있습니다...."
+      ]
     },
     {
       "id": "bornlupin/21613",
@@ -4058,10 +4094,10 @@
       ],
       "score": 69,
       "hasText": true,
+      "summary": "JP모건, 알파벳( $GOOGL ) 2027년 탑픽 , 투자의견 비중확대(Overweight), 목표주가 375달러 투자자들에게 보낸 리서치 노트에서 제미나이 에이전트(Gemini Agent) 출시를 계기로...",
       "tickers": [
         "GOOG"
-      ],
-      "summary": "JP모건, 알파벳( $GOOGL ) 2027년 탑픽 , 투자의견 비중확대(Overweight), 목표주가 375달러 투자자들에게 보낸 리서치 노트에서 제미나이 에이전트(Gemini Agent) 출시를 계기로..."
+      ]
     },
     {
       "id": "HANAchina/74058",
@@ -7255,20 +7291,6 @@
       ]
     },
     {
-      "id": "insidertracking/71577",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71577",
-      "datetime": "2026-12-12T06:27:05.000Z",
-      "localDateKst": "2026-12-12",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "젤렌스키, 트럼프 대통령과 통화…미국의 지속적인 지원 촉구 볼로디미르 젤렌스키 우크라이나 대통령은 11일 저녁 트럼프 대통령과 중요한 통화를 진행했다고 밝힘. 우크라이나는 트럼프 대통령이 제안한 ‘연말연시...",
-      "tickers": []
-    },
-    {
       "id": "HANAchina/73882",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73882",
@@ -7327,47 +7349,6 @@
       "hasText": true,
       "summary": ">>시진핑 중국의 권력과 고독 (로이터) •시진핑 국가주석은 2027년 중국공산당 제21차 당대회를 앞두고 4연임이 유력한 상황임. 미국의 관세 압박을 견뎌내고 수출 증가를 이끌었으며, 대규모 숙청을 통해...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/73874",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73874",
-      "datetime": "2026-12-12T02:03:46.000Z",
-      "localDateKst": "2026-12-12",
-      "tags": [
-        "macro",
-        "japan"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>누가 진짜 시장을 움직이는가?…베센트의 엔화·미국 국채 시장 개입 모두 실패 •베센트는 “이제 내가 시장의 큰손”이라고 공언하며 엔화 공동 개입, 미국 국채 바이백 프로그램 확대, 강경 발언 등을 통해...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/73871",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73871",
-      "datetime": "2026-12-12T01:43:50.000Z",
-      "localDateKst": "2026-12-12",
-      "tags": [
-        "macro",
-        "semi"
-      ],
-      "score": 87,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>2026년 말 ‘연준과 NVIDIA’ vs 2018년 말 ‘연준과 Apple’ •Citi는 최신 보고서 「연준, 2018년을 떠올리게 하다」에서 현재 NVIDIA 상황을 2018년 4분기 Apple 사례와...",
-      "lead": 2,
-      "tickers": [
-        "NVDA",
-        "AAPL"
-      ]
     },
     {
       "id": "bornlupin/21568",
@@ -8850,16 +8831,12 @@
       "datetime": "2026-12-16T12:24:24.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "power",
-        "semi",
-        "crypto",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum..."
+      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71849",
@@ -8884,16 +8861,15 @@
       "datetime": "2026-12-16T12:07:06.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
+      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은..."
+      ]
     },
     {
       "id": "HANAchina/74125",
@@ -9077,14 +9053,14 @@
       "datetime": "2026-12-16T05:19:20.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 69,
       "hasText": true,
+      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초..."
+      ]
     },
     {
       "id": "insidertracking/71826",
@@ -9167,8 +9143,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "메타 Muse 인도 출시"
+      "summary": "메타 Muse 인도 출시",
+      "tickers": []
     },
     {
       "id": "bornlupin/21627",
@@ -9177,14 +9153,13 @@
       "datetime": "2026-12-16T04:36:30.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi",
-        "japan"
+        "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도..."
+      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74111",
@@ -9241,13 +9216,12 @@
       "datetime": "2026-12-16T04:01:13.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi",
-        "healthcare"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외..."
+      "summary": ">> 중국 국가발전개혁위원회 주임, 핵심 기술 개발 강조: 핵심 기술은 요청하거나 구매하거나 구걸해서 얻을 수 없어 •정잔제 주임은 중국 제조업이 규모는 크지만 경쟁력이 충분하지 않고 핵심 기술의 대외...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74105",
@@ -9258,13 +9232,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>TSMC, 텍사스에 226억 달러 투자해 신규 반도체 공장 건설…2억6,100만 달러 이상 보조금 확보 (대만공상시보) •TSMC는 텍사스주 브라조스 카운티에 총 226억 달러를 투자해 신규 반도체 제조...",
+      "lead": 1,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>TSMC, 텍사스에 226억 달러 투자해 신규 반도체 공장 건설…2억6,100만 달러 이상 보조금 확보 (대만공상시보) •TSMC는 텍사스주 브라조스 카운티에 총 226억 달러를 투자해 신규 반도체 제조..."
+      ]
     },
     {
       "id": "HANAchina/74104",
@@ -9275,14 +9249,13 @@
       "tags": [
         "macro",
         "kr-market",
-        "flows",
-        "japan"
+        "flows"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중국, 미국 국채 5개월 연속 순매도…10월 보유액 5,587억 달러로 18년여 만에 최저 (대만공상시보) •미국 재무부에 따르면 10월 외국인 투자자의 미국 국채 보유액은 9조 3,260억 달러로 전년비..."
+      "summary": ">>중국, 미국 국채 5개월 연속 순매도…10월 보유액 5,587억 달러로 18년여 만에 최저 (대만공상시보) •미국 재무부에 따르면 10월 외국인 투자자의 미국 국채 보유액은 9조 3,260억 달러로 전년비...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "HANAchina/74101",
@@ -9537,7 +9510,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -9546,8 +9518,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는..."
+      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21625",
@@ -9556,10 +9529,8 @@
       "datetime": "2026-12-16T00:04:42.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "insider",
-        "optical"
+        "insider"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
       "media": {
@@ -9568,11 +9539,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2....",
+      "lead": 1,
       "tickers": [
         "COHR",
         "PLTR"
-      ],
-      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2...."
+      ]
     },
     {
       "id": "bornlupin/21624",
@@ -9583,13 +9555,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할..."
+      ]
     },
     {
       "id": "bornlupin/21622",
@@ -9598,12 +9569,12 @@
       "datetime": "2026-12-15T23:36:28.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "앤트로픽, AI 에이전트 대규모 운영 결과 공개 앤트로픽은 지난 8개월간 사내에서 AI 에이전트를 대규모로 운영한 결과를 공개했습니다. 에이전트 팀의 규모를 확대하는 것이 AI의 문제 해결 능력을 향상시키는..."
+      "summary": "앤트로픽, AI 에이전트 대규모 운영 결과 공개 앤트로픽은 지난 8개월간 사내에서 AI 에이전트를 대규모로 운영한 결과를 공개했습니다. 에이전트 팀의 규모를 확대하는 것이 AI의 문제 해결 능력을 향상시키는...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74087",
@@ -11499,7 +11470,8 @@
       "post": "bornlupin/21637",
       "posts": [
         "bornlupin/21637",
-        "HANAchina/74131"
+        "HANAchina/74131",
+        "HANAchina/74146"
       ]
     },
     {
@@ -11759,7 +11731,10 @@
       "unconfirmed": true,
       "date": "2026-12-17",
       "at": "2026-12-17T02:46:47.000Z",
-      "post": "HANAchina/74143"
+      "post": "HANAchina/74143",
+      "posts": [
+        "HANAchina/74143"
+      ]
     },
     {
       "kind": "event",
