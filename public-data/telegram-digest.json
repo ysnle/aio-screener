@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T23:26:53.218Z",
-  "attemptedAt": "2026-12-17T23:26:53.218Z",
-  "lastSuccessfulAt": "2026-12-17T23:26:53.218Z",
+  "generatedAt": "2026-12-17T23:53:25.674Z",
+  "attemptedAt": "2026-12-17T23:53:25.674Z",
+  "lastSuccessfulAt": "2026-12-17T23:53:25.674Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-03T23:26:47.841Z",
-  "until": "2026-12-17T23:26:47.841Z",
+  "since": "2026-12-03T23:53:20.343Z",
+  "until": "2026-12-17T23:53:20.343Z",
   "current24hWindow": {
     "start": "2026-12-16T23:00:00.000Z",
     "end": "2026-12-17T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1023,
+      "count": 1024,
       "freshCount": 40,
-      "eligibleTextCount": 998,
+      "eligibleTextCount": 999,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 71981
+      "lastPostId": 71983
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 241,
-      "freshCount": 40,
-      "eligibleTextCount": 241,
+      "count": 239,
+      "freshCount": 20,
+      "eligibleTextCount": 239,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 783,
-      "freshCount": 36,
-      "eligibleTextCount": 783,
+      "count": 780,
+      "freshCount": 19,
+      "eligibleTextCount": 780,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2047,
-  "retainedItemCount": 413,
+  "count": 2043,
+  "retainedItemCount": 401,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2047,
-    "eligibleTextCount": 2022,
+    "observedCount": 2043,
+    "eligibleTextCount": 2018,
     "mediaOnlyCount": 25,
-    "mediaAttachedCount": 770,
-    "photoPostCount": 682,
+    "mediaAttachedCount": 768,
+    "photoPostCount": 680,
     "documentPostCount": 0,
     "imageOnlyCount": 5,
-    "highSignalCount": 518,
-    "broadSignalCount": 1013,
+    "highSignalCount": 515,
+    "broadSignalCount": 1009,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 18.2,
@@ -160,34 +160,34 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 647,
-    "flows": 57,
     "market-note": 705,
-    "credit": 81,
-    "power": 254,
+    "credit": 82,
+    "macro": 358,
+    "semi": 643,
+    "flows": 56,
+    "power": 253,
     "ai-policy": 207,
     "earnings": 253,
-    "healthcare": 97,
-    "macro": 357,
+    "healthcare": 96,
     "geo": 212,
     "kr-market": 101,
-    "equity": 117,
+    "equity": 116,
     "japan": 59,
     "insider": 4,
     "media-only": 25,
     "crypto": 4,
-    "optical": 16
+    "optical": 15
   },
   "tickerCounts": {
     "MU": 61,
-    "NVDA": 271,
+    "NVDA": 269,
     "AMD": 15,
     "MRNA": 1,
     "ANET": 1,
     "LSCC": 3,
     "005930.KS": 44,
     "000660.KS": 40,
-    "TSM": 64,
+    "TSM": 62,
     "AMZN": 73,
     "AAPL": 22,
     "SNDK": 5,
@@ -200,7 +200,7 @@
     "RMBS": 1,
     "ORCL": 24,
     "META": 16,
-    "TSLA": 38,
+    "TSLA": 37,
     "CAT": 4,
     "PLTR": 9,
     "IONQ": 2,
@@ -214,7 +214,7 @@
     "WELL": 1,
     "AHR": 2,
     "MS": 6,
-    "2454.TW": 3,
+    "2454.TW": 2,
     "ASX": 2,
     "COHU": 1,
     "DB": 3,
@@ -280,23 +280,22 @@
     "LLY": 1,
     "PFE": 1,
     "NVO": 1,
-    "005940.KS": 1,
-    "VZ": 1
+    "005940.KS": 1
   },
   "themes": [
     "Market Notes (705 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — AWS는 2027년 3월까지 모든 외부 공개 연결에 양자내성암호를 적용할 계획. 현재 AWS 서비스의...",
-    "Semiconductors/Memory (647 posts in 14-day research window): 마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제, 소비시장 부진이 단기 수요에 영향을 미치고 있음. 특히 DRAM보다 NAND에 미치는 영향이 큼. 중국...",
-    "Macro/Rates (357 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:...",
-    "AI Power/Grid (254 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
+    "Semiconductors/Memory (643 posts in 14-day research window): 마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제, 소비시장 부진이 단기 수요에 영향을 미치고 있음. 특히 DRAM보다 NAND에 미치는 영향이 큼. 중국...",
+    "Macro/Rates (358 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:...",
+    "AI Power/Grid (253 posts in 14-day research window): >>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
     "Earnings/Corporate (253 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
     "Geopolitics (212 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (207 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를...",
-    "Equity/Analyst (117 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
+    "Equity/Analyst (116 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 271,
+      "count": 269,
       "text": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:..."
     },
     {
@@ -316,7 +315,7 @@
     },
     {
       "key": "TSM",
-      "count": 64,
+      "count": 62,
       "text": ">>TSMC 한 종목이 대만 증시의 40% 이상 차지…학자, AI 호황 이면의 위험 경고 •대만 경제학자 리워창은 AI 투자 붐으로 수출과 경제성장, 증시가 호조를 보이고 있지만, 대외무역과 기술산업 의존도가 지나치게 높아지고 있다고 지적했음. 올해 3분기 수출의 GDP 대비 비중은 80.83%이며,..."
     },
     {
@@ -341,7 +340,7 @@
     },
     {
       "key": "TSLA",
-      "count": 38,
+      "count": 37,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 16일 🇺🇸 아메리카 • 미국의 11월 생산자물가지수(PPI)는 전년 대비 5.7% 상승하며 시장 예상치인 5.9%를 하회. 다만 근원 PPI는 전월 대비 0.4%..."
     },
     {
@@ -362,7 +361,7 @@
       "topics": [
         "macro"
       ],
-      "count": 357,
+      "count": 358,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:..."
     },
     {
@@ -380,7 +379,7 @@
       "topics": [
         "credit"
       ],
-      "count": 81,
+      "count": 82,
       "focus": ">>연산 인프라 금융 조달 돌파구 열리나? 골드만삭스, 새로운 구조 설계로 ‘젠슨 황의 5,000억 달러 신용공여’ 활성화…Anthropic의 170억 달러 조달이 첫 사례 •NVIDIA의 보증 한도가 최대..."
     },
     {
@@ -389,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 647,
+      "count": 643,
       "focus": "마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제, 소비시장 부진이 단기 수요에 영향을 미치고 있음. 특히 DRAM보다 NAND에 미치는 영향이 큼. 중국..."
     },
     {
@@ -398,7 +397,7 @@
       "topics": [
         "optical"
       ],
-      "count": 16,
+      "count": 15,
       "focus": "BofA, 코히런트( $COHR ) 투자의견 중립에서 매수로 상향, 목표주가 325달러 “코히런트는 가속화되는 광네트워킹 성장 사이클에 투자할 수 있는 가장 매력적인 기업 중 하나로, 투자의견을..."
     },
     {
@@ -407,7 +406,7 @@
       "topics": [
         "power"
       ],
-      "count": 254,
+      "count": 253,
       "focus": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는..."
     },
     {
@@ -434,7 +433,7 @@
       "topics": [
         "equity"
       ],
-      "count": 117,
+      "count": 116,
       "focus": "앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
     },
     {
@@ -461,7 +460,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 97,
+      "count": 96,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Braveheart Bio · Lycia Therapeutics · Oruka Therapeutics · Rhythm Pharmaceuticals ·..."
     },
     {
@@ -479,8 +478,8 @@
       "topics": [
         "flows"
       ],
-      "count": 57,
-      "focus": "No retained full-text sample; 57 observed posts in the 14-day research window."
+      "count": 56,
+      "focus": "No retained full-text sample; 56 observed posts in the 14-day research window."
     },
     {
       "id": "insider",
@@ -489,7 +488,7 @@
         "insider"
       ],
       "count": 4,
-      "focus": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2. 코히런트(COHR) 스티븐 팔류카 이사 11월 20~25일, 5,210만 달러 매수 평균 매수가..."
+      "focus": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2...."
     },
     {
       "id": "market-note",
@@ -1733,6 +1732,21 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/71982",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/71982",
+      "datetime": "2026-12-17T23:31:45.000Z",
+      "localDateKst": "2026-12-18",
+      "tags": [
+        "credit",
+        "macro"
+      ],
+      "score": 69,
+      "hasText": true,
+      "tickers": [],
+      "summary": "핀테크 기업 블록(Block)이 미 법무부와 3년짜리 기소유예 합의를 체결한 것으로 전해짐. 자금세탁방지 의무 위반 의혹이 배경이며 총 금전 부담액은 9억 6,400만 달러. 크레딧 공제 후 실제 납부액은 순..."
+    },
+    {
       "id": "HANAchina/74205",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74205",
@@ -2436,11 +2450,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>영국 중앙은행(BOE), 예상 밖 금리 동결…내년 2월 금리 인상 가능성 열어둬 •BOE가 근소한 표 차이로 기준금리를 4%로 동결하기로 결정해 시장 예상을 벗어났으며, 내년 2월 차기 회의에서 금리를..."
+      "summary": ">>영국 중앙은행(BOE), 예상 밖 금리 동결…내년 2월 금리 인상 가능성 열어둬 •BOE가 근소한 표 차이로 기준금리를 4%로 동결하기로 결정해 시장 예상을 벗어났으며, 내년 2월 차기 회의에서 금리를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71940",
@@ -2452,13 +2466,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 51,
       "hasText": true,
+      "summary": "내일 새벽 마이크론 실적 발표 예정입니다. 나머지 뉴스는 내일 새벽에 팔로우업 드리겠습니다. 좋은 저녁 보내세요!",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "내일 새벽 마이크론 실적 발표 예정입니다. 나머지 뉴스는 내일 새벽에 팔로우업 드리겠습니다. 좋은 저녁 보내세요!"
+      ]
     },
     {
       "id": "insidertracking/71939",
@@ -2467,16 +2481,14 @@
       "datetime": "2026-12-17T12:00:38.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "macro",
-        "semi",
-        "earnings"
+        "semi"
       ],
       "score": 73,
       "hasText": true,
+      "summary": "애널리스트 평가 및 목표주가 변경 투자의견 하향 • 마이크론 (MU) | 웰스파고 - 투자의견: 비중확대 → 중립 - 목표주가: $1,400 → $860 - 상승여력: 약 +4% - 2027년 하반기 이후...",
       "tickers": [
         "MU"
-      ],
-      "summary": "애널리스트 평가 및 목표주가 변경 투자의견 하향 • 마이크론 (MU) | 웰스파고 - 투자의견: 비중확대 → 중립 - 목표주가: $1,400 → $860 - 상승여력: 약 +4% - 2027년 하반기 이후..."
+      ]
     },
     {
       "id": "insidertracking/71938",
@@ -2530,7 +2542,6 @@
         "geo",
         "macro"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
       "media": {
@@ -2539,8 +2550,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>국제유가 이틀간 6% 급등, 중동 유조선 잇따라 피격…호르무즈 해협 밖 대체 항로도 안전하지 않은가? •이번 주는 이번 분쟁 이후 해운 피해가 가장 심각한 주간 중 하나가 됐음. 유조선 피격 범위가..."
+      "summary": ">>국제유가 이틀간 6% 급등, 중동 유조선 잇따라 피격…호르무즈 해협 밖 대체 항로도 안전하지 않은가? •이번 주는 이번 분쟁 이후 해운 피해가 가장 심각한 주간 중 하나가 됐음. 유조선 피격 범위가...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74176",
@@ -2551,13 +2563,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>NVIDIA 주가 반토막·소비재 업종 강세, 이번 미국 증시 매도세는 얼마나 광범위했나? •미국 AI 관련 주식은 10월 고점 이후 큰 폭으로 조정, NVIDIA 등 일부 종목은 50% 넘게 하락. 그러나...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA 주가 반토막·소비재 업종 강세, 이번 미국 증시 매도세는 얼마나 광범위했나? •미국 AI 관련 주식은 10월 고점 이후 큰 폭으로 조정, NVIDIA 등 일부 종목은 50% 넘게 하락. 그러나..."
+      ]
     },
     {
       "id": "HANAchina/74175",
@@ -2569,13 +2581,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 76,
       "hasText": true,
+      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상..."
+      ]
     },
     {
       "id": "HANAchina/74174",
@@ -2586,13 +2598,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)"
+      ]
     },
     {
       "id": "insidertracking/71933",
@@ -2634,10 +2646,8 @@
       "datetime": "2026-12-17T11:00:31.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "macro",
-        "credit"
+        "macro"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2646,8 +2656,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를..."
+      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71929",
@@ -2687,7 +2698,6 @@
       "datetime": "2026-12-17T09:52:37.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi",
         "power"
       ],
       "score": 85,
@@ -2698,14 +2708,15 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "SNDK",
         "WDC",
         "STX",
         "SMCI"
-      ],
-      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%..."
+      ]
     },
     {
       "id": "HANAchina/74168",
@@ -2717,13 +2728,13 @@
         "macro",
         "semi"
       ],
-      "lead": 2,
       "score": 83,
       "hasText": true,
+      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을...",
+      "lead": 2,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을..."
+      ]
     },
     {
       "id": "HANAchina/74167",
@@ -2732,12 +2743,12 @@
       "datetime": "2026-12-17T09:45:44.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스..."
+      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74166",
@@ -2750,14 +2761,14 @@
         "earnings",
         "semi"
       ],
-      "lead": 3,
       "score": 72,
       "hasText": true,
+      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가...",
+      "lead": 3,
       "tickers": [
         "NVDA",
         "MU"
-      ],
-      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가..."
+      ]
     },
     {
       "id": "insidertracking/71923",
@@ -2788,7 +2799,6 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 67,
       "hasText": true,
       "media": {
@@ -2797,8 +2807,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련..."
+      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74162",
@@ -3531,8 +3542,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다...."
+      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21642",
@@ -3551,10 +3563,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로..."
+      ]
     },
     {
       "id": "bornlupin/21640",
@@ -3566,13 +3579,12 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력..."
+      ]
     },
     {
       "id": "bornlupin/21639",
@@ -3583,11 +3595,10 @@
       "tags": [
         "healthcare"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합..."
+      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21638",
@@ -3598,13 +3609,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을..."
+      ]
     },
     {
       "id": "insidertracking/71891",
@@ -3646,17 +3656,16 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": "로이터 단독)스페이스X, 브로드컴과 자체 AI 반도체 개발 스페이스X(SPCX)가 브로드컴(AVGO)과 자체 AI 반도체를 공동 개발하고 있으며, 생산은 TSMC(TSM)에 위탁할 계획 ① 자체 AI 반도체...",
       "tickers": [
         "NVDA",
         "TSLA",
         "GOOG",
         "AVGO",
         "TSM"
-      ],
-      "summary": "로이터 단독)스페이스X, 브로드컴과 자체 AI 반도체 개발 스페이스X(SPCX)가 브로드컴(AVGO)과 자체 AI 반도체를 공동 개발하고 있으며, 생산은 TSMC(TSM)에 위탁할 계획 ① 자체 AI 반도체..."
+      ]
     },
     {
       "id": "insidertracking/71886",
@@ -3684,13 +3693,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "베선트 “중국에 엔비디아 H200 판매 허용” 스콧 베선트 미국 재무장관은 미국 기업들이 중국에 저사양 반도체를 판매하는 것이 미국에 유익하다고 강조. 엔비디아 H200급 이하의 AI 반도체는 중국 판매를...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "베선트 “중국에 엔비디아 H200 판매 허용” 스콧 베선트 미국 재무장관은 미국 기업들이 중국에 저사양 반도체를 판매하는 것이 미국에 유익하다고 강조. 엔비디아 H200급 이하의 AI 반도체는 중국 판매를..."
+      ]
     },
     {
       "id": "insidertracking/71883",
@@ -4000,14 +4009,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": "공식) 애플·마이크론, 미국산 메모리 공급을 위한 파트너십 확대 애플($AAPL)과 마이크론($MU)은 기존의 장기적인 파트너십을 확대하는 일련의 전략적 계약을 체결했다고 발표했습니다. - 마이크론은...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": "공식) 애플·마이크론, 미국산 메모리 공급을 위한 파트너십 확대 애플($AAPL)과 마이크론($MU)은 기존의 장기적인 파트너십을 확대하는 일련의 전략적 계약을 체결했다고 발표했습니다. - 마이크론은..."
+      ]
     },
     {
       "id": "insidertracking/71860",
@@ -4155,16 +4164,12 @@
       "datetime": "2026-12-16T12:24:24.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "power",
-        "semi",
-        "crypto",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum..."
+      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71849",
@@ -4189,16 +4194,15 @@
       "datetime": "2026-12-16T12:07:06.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
+      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은..."
+      ]
     },
     {
       "id": "HANAchina/74125",
@@ -4380,14 +4384,14 @@
       "datetime": "2026-12-16T05:19:20.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 69,
       "hasText": true,
+      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초..."
+      ]
     },
     {
       "id": "insidertracking/71826",
@@ -4470,8 +4474,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "메타 Muse 인도 출시"
+      "summary": "메타 Muse 인도 출시",
+      "tickers": []
     },
     {
       "id": "bornlupin/21627",
@@ -4480,14 +4484,13 @@
       "datetime": "2026-12-16T04:36:30.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "semi",
-        "japan"
+        "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도..."
+      "summary": "트럼프, 미국이 중국에 더 많은 반도체를 수출할 의향이 있다 시진핑 중국 국가주석은 마이애미 도럴 리조트에서 트럼프 미국 대통령이 주최한 만찬에 참석했다. 양국 정상은 미중 관계와 공동 관심사에 대해 심도...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74111",
@@ -4837,7 +4840,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -4846,8 +4848,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는..."
+      "summary": "앤트로픽(Anthropic) 경제지수 신규 발표 — 지금까지 AI는 업무에 어떤 변화를 가져왔을까? 미국에서는 AI가 생산성을 높이고 있는 것으로 보입니다. 소프트웨어나 은행업처럼 AI의 영향을 많이 받는...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21625",
@@ -4856,10 +4859,8 @@
       "datetime": "2026-12-16T00:04:42.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "insider",
-        "optical"
+        "insider"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
       "media": {
@@ -4868,11 +4869,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2....",
+      "lead": 1,
       "tickers": [
         "COHR",
         "PLTR"
-      ],
-      "summary": "60일간 미국 기술주 내부자 매수 TOP 30 내부자 매수 금액 순위 1. 팔란티어(PLTR) 피터 틸 이사 11월 20일, 1억 2,230만 달러 매수 평균 매수가 $143.81 / 이후 +22.3% 2...."
+      ]
     },
     {
       "id": "bornlupin/21624",
@@ -4883,13 +4885,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 CEO 젠슨 황, 내년 1월 CES 참석 예정 - 엔비디아(NVDA)의 CEO 젠슨 황이 2027년 1월 초 미국 라스베이거스에서 열리는 CES에 특별 초청 인사(Featured Guest)로 참석할..."
+      ]
     },
     {
       "id": "bornlupin/21622",
@@ -7038,21 +7039,6 @@
       ]
     },
     {
-      "id": "insidertracking/71679",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71679",
-      "datetime": "2026-12-14T07:47:01.000Z",
-      "localDateKst": "2026-12-14",
-      "tags": [
-        "equity"
-      ],
-      "score": 75,
-      "hasText": true,
-      "summary": "앤트로픽의 기록적인 기업공개(IPO) 주관에 참여한 투자은행들이 잇따라 분석 보고서를 발표하면서 매수 의견이 증가하는 추세. 월요일 상장 이후 리서치 보고서 발행 제한이 해제되면서 골드만삭스와 모건스탠리를...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "HANAchina/73989",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/73989",
@@ -9020,11 +9006,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>영국 중앙은행(BOE), 예상 밖 금리 동결…내년 2월 금리 인상 가능성 열어둬 •BOE가 근소한 표 차이로 기준금리를 4%로 동결하기로 결정해 시장 예상을 벗어났으며, 내년 2월 차기 회의에서 금리를..."
+      "summary": ">>영국 중앙은행(BOE), 예상 밖 금리 동결…내년 2월 금리 인상 가능성 열어둬 •BOE가 근소한 표 차이로 기준금리를 4%로 동결하기로 결정해 시장 예상을 벗어났으며, 내년 2월 차기 회의에서 금리를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71940",
@@ -9036,13 +9022,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 51,
       "hasText": true,
+      "summary": "내일 새벽 마이크론 실적 발표 예정입니다. 나머지 뉴스는 내일 새벽에 팔로우업 드리겠습니다. 좋은 저녁 보내세요!",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "내일 새벽 마이크론 실적 발표 예정입니다. 나머지 뉴스는 내일 새벽에 팔로우업 드리겠습니다. 좋은 저녁 보내세요!"
+      ]
     },
     {
       "id": "insidertracking/71939",
@@ -9051,16 +9037,14 @@
       "datetime": "2026-12-17T12:00:38.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "macro",
-        "semi",
-        "earnings"
+        "semi"
       ],
       "score": 73,
       "hasText": true,
+      "summary": "애널리스트 평가 및 목표주가 변경 투자의견 하향 • 마이크론 (MU) | 웰스파고 - 투자의견: 비중확대 → 중립 - 목표주가: $1,400 → $860 - 상승여력: 약 +4% - 2027년 하반기 이후...",
       "tickers": [
         "MU"
-      ],
-      "summary": "애널리스트 평가 및 목표주가 변경 투자의견 하향 • 마이크론 (MU) | 웰스파고 - 투자의견: 비중확대 → 중립 - 목표주가: $1,400 → $860 - 상승여력: 약 +4% - 2027년 하반기 이후..."
+      ]
     },
     {
       "id": "insidertracking/71938",
@@ -9114,7 +9098,6 @@
         "geo",
         "macro"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
       "media": {
@@ -9123,8 +9106,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>국제유가 이틀간 6% 급등, 중동 유조선 잇따라 피격…호르무즈 해협 밖 대체 항로도 안전하지 않은가? •이번 주는 이번 분쟁 이후 해운 피해가 가장 심각한 주간 중 하나가 됐음. 유조선 피격 범위가..."
+      "summary": ">>국제유가 이틀간 6% 급등, 중동 유조선 잇따라 피격…호르무즈 해협 밖 대체 항로도 안전하지 않은가? •이번 주는 이번 분쟁 이후 해운 피해가 가장 심각한 주간 중 하나가 됐음. 유조선 피격 범위가...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74176",
@@ -9135,13 +9119,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>NVIDIA 주가 반토막·소비재 업종 강세, 이번 미국 증시 매도세는 얼마나 광범위했나? •미국 AI 관련 주식은 10월 고점 이후 큰 폭으로 조정, NVIDIA 등 일부 종목은 50% 넘게 하락. 그러나...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA 주가 반토막·소비재 업종 강세, 이번 미국 증시 매도세는 얼마나 광범위했나? •미국 AI 관련 주식은 10월 고점 이후 큰 폭으로 조정, NVIDIA 등 일부 종목은 50% 넘게 하락. 그러나..."
+      ]
     },
     {
       "id": "HANAchina/74175",
@@ -9153,13 +9137,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 76,
       "hasText": true,
+      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상..."
+      ]
     },
     {
       "id": "HANAchina/74174",
@@ -9170,13 +9154,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)"
+      ]
     },
     {
       "id": "insidertracking/71933",
@@ -9218,10 +9202,8 @@
       "datetime": "2026-12-17T11:00:31.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "macro",
-        "credit"
+        "macro"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -9230,8 +9212,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를..."
+      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71929",
@@ -9271,7 +9254,6 @@
       "datetime": "2026-12-17T09:52:37.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi",
         "power"
       ],
       "score": 85,
@@ -9282,14 +9264,15 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "SNDK",
         "WDC",
         "STX",
         "SMCI"
-      ],
-      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%..."
+      ]
     },
     {
       "id": "HANAchina/74168",
@@ -9301,13 +9284,13 @@
         "macro",
         "semi"
       ],
-      "lead": 2,
       "score": 83,
       "hasText": true,
+      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을...",
+      "lead": 2,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을..."
+      ]
     },
     {
       "id": "HANAchina/74167",
@@ -9316,12 +9299,12 @@
       "datetime": "2026-12-17T09:45:44.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스..."
+      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74166",
@@ -9334,14 +9317,14 @@
         "earnings",
         "semi"
       ],
-      "lead": 3,
       "score": 72,
       "hasText": true,
+      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가...",
+      "lead": 3,
       "tickers": [
         "NVDA",
         "MU"
-      ],
-      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가..."
+      ]
     },
     {
       "id": "insidertracking/71923",
@@ -9372,7 +9355,6 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 67,
       "hasText": true,
       "media": {
@@ -9381,8 +9363,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련..."
+      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74162",
@@ -10115,8 +10098,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다...."
+      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21642",
@@ -10135,10 +10119,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로..."
+      ]
     },
     {
       "id": "bornlupin/21640",
@@ -10150,13 +10135,12 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력..."
+      ]
     },
     {
       "id": "bornlupin/21639",
@@ -10167,11 +10151,10 @@
       "tags": [
         "healthcare"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합..."
+      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21638",
@@ -10182,13 +10165,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을..."
+      ]
     },
     {
       "id": "insidertracking/71891",
