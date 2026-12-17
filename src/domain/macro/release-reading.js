@@ -223,7 +223,7 @@ export function releaseReading(id, { macroHistory = null, day = null, history = 
       : kind === 'weak' ? `일자리 '${band?.label || '둔화'}'에 실업률도 올라 고용 둔화가 함께 확인됩니다`
         : band ? `'${band.label}' 구간 — ${band.read}` : '';
   const reactionSaid = id === 'us-retail' && reaction
-    ? '소매판매에는 물가 영향도 있어 실제 소비 흐름은 실질 소비지출로 확인해야 합니다'
+    ? '소매판매에는 물가 영향도 있어 실제 구매량 변화는 아직 불분명합니다'
     : reactionRead(kind, reaction, payrollWeak);
   const month = monthName(comps.period);
   const kindWord = RELEASE_KIND_WORDS[kind] || band?.label || '';
@@ -233,7 +233,7 @@ export function releaseReading(id, { macroHistory = null, day = null, history = 
     // The 발표 view's head and the card's first line.
     // A short sentence (the head rank's 45 characters), the figures as the next, then why the release-day market moved or did not with it (12/10 CPI:
     // "'조금 높음'입니다: …%)." was no sentence and carried no why beside S&P 500 -2.91%).
-    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}. ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}였습니다.${id === 'us-retail' ? ' 물가 영향이 섞여 있어 구매량이 늘었는지는 실질 소비지출로 확인해야 합니다.' : headWhy(reaction, reactionSaid)}`,
+    head: `${month} ${name}${kindWord ? `는 ${kindWord === '엇갈림' ? '엇갈렸습니다' : `'${kindWord}'입니다`}` : '가 나왔습니다'}. ${list.map((c) => componentText({ ...c, previous: null })).join(', ')}였습니다.${id === 'us-retail' ? ' 물가 영향이 섞여 실제 구매량 변화를 판단하기 어렵습니다. 다음 단서는 실질 소비지출입니다.' : headWhy(reaction, reactionSaid)}`,
     // The chapter's so-what clause (매크로 요약 고용 row): the components read together, no figure.
     summary: kind === 'mixed' && payrollWeak ? `${month} 고용은 일자리 ${payroll.actual < 0 ? '감소' : '부진'}와 실업률 하락으로 엇갈렸습니다`
       : kind === 'mixed' ? `${month} 고용은 일자리는 버텼지만 실업률이 올라 엇갈렸습니다`
