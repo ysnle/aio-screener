@@ -78,15 +78,15 @@ export const SCREEN_TIE_WORDS = Object.freeze({
   }),
   // State: how the 2-year's gap to the policy midpoint moved over about a month (down · flat · up). {d}: that change.
   macro: Object.freeze({
-    'down:down': '주가가 내렸고 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 하락했습니다(변화 {d}).',
-    'down:flat': '주가가 내렸고 미국 2년물과 정책금리 중간값의 차이는 한 달 새 거의 그대로입니다(변화 {d}).',
-    'down:up': '주가가 내렸고 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 상승했습니다(변화 {d}).',
-    'up:down': '주가가 올랐고 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 하락했습니다(변화 {d}).',
-    'up:flat': '주가가 올랐고 미국 2년물과 정책금리 중간값의 차이는 한 달 새 거의 그대로입니다(변화 {d}).',
-    'up:up': '주가가 올랐고 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 상승했습니다(변화 {d}).',
-    'flat:down': '주가가 보합인 가운데 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 하락했습니다(변화 {d}).',
-    'flat:flat': '주가가 보합인 가운데 미국 2년물과 정책금리 중간값의 차이는 한 달 새 거의 그대로입니다(변화 {d}).',
-    'flat:up': '주가가 보합인 가운데 미국 2년물에서 정책금리 중간값을 뺀 값은 한 달 새 상승했습니다(변화 {d}).'
+    'down:down': '주가가 내렸고 미국 2년물과 정책금리 중간값의 차이도 한 달 새 하락했습니다({d}).',
+    'down:flat': '주가 하락과 달리 미국 2년물과 정책금리 중간값의 차이는 한 달 새 {d}로 거의 그대로입니다.',
+    'down:up': '주가가 밀린 가운데 미국 2년물과 정책금리 중간값의 차이는 한 달 새 {d} 상승했습니다.',
+    'up:down': '미국 2년물과 정책금리 중간값의 차이가 한 달 새 {d} 변한 가운데 주가는 올랐습니다.',
+    'up:flat': '주가는 올랐지만 미국 2년물과 정책금리 중간값의 차이는 한 달 새 {d}로 변화가 작았습니다.',
+    'up:up': '주가 상승과 함께 미국 2년물과 정책금리 중간값의 차이도 한 달 새 상승했습니다({d}).',
+    'flat:down': '주가가 보합인 가운데 미국 2년물과 정책금리 중간값의 차이는 한 달 새 {d} 하락했습니다.',
+    'flat:flat': '주가가 보합이고 미국 2년물과 정책금리 중간값의 차이도 한 달 새 {d}로 거의 움직이지 않았습니다.',
+    'flat:up': '미국 2년물과 정책금리 중간값의 차이가 한 달 새 {d} 올랐지만 주가는 보합이었습니다.'
   }),
   // State: the 금리 axis (favorable · neutral · growthScare · burden). {r}: the 10-year's 20-session change. `day:` the
   // 10-year's unusual session leads ({d} its change, {x} its multiple of a usual day), the 20-session read second in words
