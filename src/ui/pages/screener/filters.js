@@ -701,8 +701,17 @@ export function createFiltersController(ctx) {
     excluded.append(documentRef.createElement('summary'), documentRef.createElement('p'));
     const method = documentRef.createElement('details'); method.className = 'scr-ranking-method';
     const summary = documentRef.createElement('summary'); summary.textContent = '순위가 계산되는 방식';
-    const explanation = documentRef.createElement('p'); explanation.textContent = '모멘텀은 1개월·3개월·6개월 수익률을 40%·40%·20%로, 추세는 50일선·200일선 대비 거리를 60%·40%로 묶습니다. 각 팩터를 같은 시장의 업종 내 분포로 조정한 뒤 선택한 비중으로 합산합니다. 표본이 작은 업종은 같은 시장 전체 분포를 함께 씁니다. 높은 추세 값은 이동평균에서 멀다는 뜻도 있으므로 과열·변동폭과 함께 읽습니다. 3개월 수익률 정렬은 이 합산과 별도로 실제 수익률을 비교합니다. 필수 자료가 없거나 선택 조건을 통과하지 못하면 순위를 보류합니다.';
-    method.append(summary, explanation);
+    method.append(summary);
+    for (const text of [
+      '기본 모멘텀은 1개월·3개월·6개월 수익률을 각각 40%·40%·20%로 반영합니다. 추세는 50일선과 200일선에서 떨어진 거리를 60%·40%로 반영합니다.',
+      '일부 기간의 값이 없으면 남은 기간의 비중을 합계 100%로 다시 맞춥니다. 예를 들어 6개월 수익률만 없으면 1개월과 3개월이 각각 50%입니다.',
+      '각 항목을 같은 시장의 업종 안에서 비교하고 선택한 비중으로 합산합니다. 업종 표본이 작으면 시장 전체의 분포도 반영합니다.',
+      '백분위는 순위가 있는 전체 종목 안에서의 위치입니다. 조건은 후보를 좁히고, 열 제목으로 정렬하면 표시 순서만 달라집니다. 추세가 높아도 이동평균에서 지나치게 멀어진 경우가 있습니다.'
+    ]) {
+      const paragraph = documentRef.createElement('p');
+      paragraph.textContent = text;
+      method.append(paragraph);
+    }
     populationHolder.append(note, excluded, method);
   }
   // 종목 범위 — 기본 (core universe) by default; 확장 adds every Russell 2000 member and Nasdaq-listed common

@@ -158,6 +158,10 @@ if (errors.length) fail(errors.slice(0, 12).join('; '));
   const stored = readJson('public-data/history.json');
   const v2 = Array.isArray(stored) ? compactHistoryRows(history) : stored;
   const expanded = readHistoryRows(JSON.parse(JSON.stringify(v2)));
+  const deferred = readHistoryRows(JSON.parse(JSON.stringify(v2)), { deferMeta: true });
+  const priced = Object.freeze(deferred.find(row => Object.hasOwn(row, 'fieldMeta')));
+  if (priced.fieldMeta !== priced.fieldMeta || JSON.stringify(deferred) !== JSON.stringify(expanded))
+    fail('deferred browser history must preserve every observation and reuse its decoded metadata');
   let missing = 0;
   for (const row of expanded) for (const field of fields) {
     if (typeof row[field] !== 'number' || !Number.isFinite(row[field])) continue;

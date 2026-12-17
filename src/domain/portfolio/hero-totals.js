@@ -1,3 +1,4 @@
+import { stampDay } from '../shared/session-date.js';
 // The 포트폴리오 hero totals when the surface makes no single total (round 11, item C3). derivePortfolioSurface sums one
 // unit only and leaves the total null for a book that mixes units without a base currency, or that has a holding with no
 // price yet — so #pf-total-value, #pf-total-pnl and #pf-total-pnl-pct read "—" beside a table that priced the rest.
@@ -66,44 +67,38 @@ export function heroBasisText(basis = []) {
   return `${basis.map((item) => `${item.word} ${label(item)}`).join(' · ')} 기준`;
 }
 
-/**
- * 오늘 변화 (DESIGN §4 포트폴리오): each priced holding's day P&L in its own unit and its contribution to the book's day
- * move, in percentage points of the book before the move, read in one unit (a book that mixes units is read on one of
- * them, the rest in `left`; a converted row carries an FX move this does not split). Null without a moving row. Pure.
- * @returns {{ unit: string, pnl: number, pct: number, rows: Array<{ symbol: string, pct: number, pnl: number, points: number }>,
- *   top: object, left: string[] }|null}
- */
+/** A contribution denominator covers one currency and one close. Live changes stay separate. */
 export function portfolioDayMoves(surface) {
-  const moved = [];
+  const buckets = new Map();
   const left = [];
-  for (const row of Array.isArray(surface?.rows) ? surface.rows : []) {
-    const unit = row.valueUnit || row.currency || row.listingCurrency || null;
+  for (const row of surface?.rows || []) {
+    const unit = row.valueUnit || row.currency || row.listingCurrency;
     const symbol = row.listingSymbol || row.symbol;
-    // The table's rule (portfolio.js 하루 등락): a live quote's change with a stated basis, else the change of the completed
-    // close the row is valued on.
-    const own = row.dailyPctEligible === true && Number.isFinite(row.dailyPct) ? row.dailyPct
-      : row.sourceKind === 'completed-close' && Number.isFinite(row.closeChangePct) ? row.closeChangePct : null;
-    const pct = own != null && own > -100 && !row.convertedFrom ? own : null;
-    if (!(row.value > 0) || !unit || pct == null) { left.push(symbol); continue; }
-    moved.push({ symbol, unit, pct, pnl: row.value - row.value / (1 + pct / 100), before: row.value / (1 + pct / 100) });
+    const close = row.sourceKind === 'completed-close';
+    const asOf = close ? stampDay(row.closeDate) : null;
+    const pct = close ? row.closeChangePct : row.sourceKind === 'live-quote' && row.dailyPctEligible ? row.dailyPct : null;
+    if (!(row.value > 0) || !unit || !Number.isFinite(pct) || pct <= -100 || row.convertedFrom ||
+        (close && !asOf)) {
+      left.push(symbol);
+      continue;
+    }
+    const key = unit + ':' + (asOf || 'live');
+    if (!buckets.has(key)) buckets.set(key, { unit, asOf, moved: [] });
+    const before = row.value / (1 + pct / 100);
+    buckets.get(key).moved.push({ symbol, pct, before, pnl: row.value - before });
   }
-  const units = new Set(moved.map((row) => row.unit));
-  if (!units.size) return null;
-  // A book that mixes units is read on one of them (its rows add up only in one unit): the declared base currency when it
-  // moved, else the unit with the most moving holdings, dollars first on a tie. The other unit's holdings are `left`, so
-  // the head says what it covers (portfolio.js scope). A mixed book had no head at all (12/8, US and Korean holdings).
-  if (units.size > 1) {
-    const count = (unit) => moved.filter((row) => row.unit === unit).length;
-    const base = surface?.declaredBaseCurrency;
-    const unit = units.has(base) ? base : [...units].sort((a, b) => count(b) - count(a) || (b === 'USD') - (a === 'USD'))[0];
-    for (const row of moved.filter((item) => item.unit !== unit)) left.push(row.symbol);
-    moved.splice(0, moved.length, ...moved.filter((row) => row.unit === unit));
-  }
+  const preferred = surface?.declaredBaseCurrency;
+  const groups = [...buckets.values()].map(contributions).sort((a, b) =>
+    Number(b.unit === preferred) - Number(a.unit === preferred) || b.rows.length - a.rows.length ||
+    Number(b.unit === 'USD') - Number(a.unit === 'USD') || (b.asOf || 'live').localeCompare(a.asOf || 'live'));
+  return { groups, left };
+}
+
+function contributions({ unit, asOf, moved }) {
   const before = moved.reduce((sum, row) => sum + row.before, 0);
-  if (!(before > 0)) return null;
   const pnl = moved.reduce((sum, row) => sum + row.pnl, 0);
   const rows = moved.map(({ symbol, pct, pnl: own }) => Object.freeze({ symbol, pct, pnl: own, points: (own / before) * 100 }))
     .sort((a, b) => b.points - a.points);
   const top = rows.reduce((best, row) => (Math.abs(row.points) > Math.abs(best.points) ? row : best), rows[0]);
-  return { unit: moved[0].unit, pnl, pct: (pnl / before) * 100, rows, top, left };
+  return { unit, asOf, pnl, pct: (pnl / before) * 100, rows, top };
 }

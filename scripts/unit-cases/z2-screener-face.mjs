@@ -22,8 +22,8 @@ export default async function run({ root, load, fail }) {
   await section('1', async () => {
     const { faceCountParts } = await load('src/ui/pages/screener/table.js');
     const passed = faceCountParts({ status: 'ready', conditionPassed: 332, unavailable: 93, filtered: 332 });
-    ok(passed.value === '332' && passed.words === '종목이 조건을 통과했습니다.' && passed.held === '보류 93종목 (자료 부족)',
-      'v61.05 the face reads 332종목이 조건을 통과했습니다 with 보류 93종목 (자료 부족) beside it', JSON.stringify(passed));
+    ok(passed.value === '332' && passed.words === '종목이 조건을 통과했습니다.' && passed.held === '조건 판정 제외 93종목',
+      'v61.05 the face reads 332종목이 조건을 통과했습니다 with 조건 판정 제외 93종목 beside it', JSON.stringify(passed));
     ok(faceCountParts({ status: 'ready', conditionPassed: 332, unavailable: 0 }).held === '', 'v61.05 nothing held shows no held label');
     const unranked = faceCountParts({ status: 'ready', conditionPassed: 0, unavailable: 12, rankHeld: '순위 보류', filtered: 840 });
     ok(unranked.value === '840' && unranked.words === '종목을 순위 없이 보여 줍니다.' && unranked.held === '', 'v61.05 a market without ranks shows its listed count and no held label', JSON.stringify(unranked));

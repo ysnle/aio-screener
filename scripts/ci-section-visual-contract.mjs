@@ -102,7 +102,7 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   const order = all(outlookHost, (item) => item?.dataset?.companySection && item.parentElement === outlookHost).map((item) => item.dataset.companySection);
   check('v60.34 쟁점과 전망 leads with 쟁점 and its table, then the next report, the business and governance', order[0] === 'outlook' && ['watch', 'outlook-business', 'governance'].every((id) => order.includes(id)) && order.length <= 6
     && ['이야기가 유지된다는 읽기', '판가름할 것', '회사가 내는 신호'].every((title) => outlook.textContent.includes(title))
-    && ['잘 안 보이는 구조', '회사가 밝힌 계획'].every((title) => faceText(business).includes(title)), order.join(','));
+    && ['사업을 움직이는 구조', '회사가 밝힌 계획'].every((title) => faceText(business).includes(title)), order.join(','));
   // 실적과 현금 belongs to 재무 공시: the same story, drawn there with its cash bars, and absent from the overview.
   const reportHost = doc.createElement('div');
   // v60.86: a page without filed statements (a KRX listing, `head`) carries the research's account and 시장 예상 on its

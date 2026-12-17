@@ -2,7 +2,7 @@ import { createResourceBag } from '../../platform/lifecycle.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
 import { heroBasisText, portfolioDayMoves, portfolioHeroTotals } from '../../domain/portfolio/hero-totals.js';
 import { claim, say } from '../../domain/shared/claim.js';
-import { otherCloseLabel, pendingClose, pendingCloseText } from '../../domain/market/session/page-close.js';
+import { pendingClose, pendingCloseText } from '../../domain/market/session/page-close.js';
 import { onRouteInputs } from '../route-inputs.js';
 import { screenerRowsState, refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { MACRO_HISTORY, MARKET_DAY, EVENT_BRIEFS, EARNINGS_CALENDAR } from '../../data/artifact-registry.js';
@@ -24,7 +24,7 @@ import { installPlanCheck } from '../components/portfolio-plan-check.js';
 import { paintCashBox } from '../panels/portfolio-cash-entry.js';
 import { paintRiskFreeFill } from '../panels/portfolio-rf-fill.js';
 import { marketInterpretation, readMarketRegime } from '../../data/selectors/interpretation.js';
-import { signedText, signMark, directionColor, readNumber as finite } from '../../domain/shared/number.js';
+import { signedText, signMark, directionOf, directionColor, readNumber as finite } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { holdingMoveFacts } from '../../domain/portfolio/holding-moves.js';
 import { holdingCauseRow } from '../components/portfolio-move-cause.js';
@@ -177,47 +177,51 @@ function renderPortfolioHero(documentRef, surface) {
   }
 }
 
-// 오늘 변화 (DESIGN §4): one sentence — the day move and the holding that moved it most — and one bar per holding of its
-// contribution in percentage points (hero-totals.js portfolioDayMoves). A book that mixes units is read on one of them.
 function renderPortfolioDay(documentRef, surface, history = null, root = null) {
   const host = documentRef?.getElementById('pf-day');
   if (!host) return;
-  const day = surface?.readState === 'ready' ? portfolioDayMoves(surface) : null;
-  host.hidden = !day;
-  // The hero is 오늘 변화 when the day can be read; a book with no moving holding shows its totals only.
+  const { groups, left } = portfolioDayMoves(surface?.readState === 'ready' ? surface : null);
   const title = documentRef.getElementById('pf-hero-title');
-  if (title) title.textContent = day ? '오늘 변화' : '합계';
-  if (!day) { host.replaceChildren(); return; }
-  const closes = (portfolioHeroTotals(surface)?.basis || []).filter((item) => item.kind === 'close');
-  const asOf = closes.length === 1 && !(portfolioHeroTotals(surface)?.basis || []).some((item) => item.kind === 'quote') ? closes[0].date : null;
+  if (title) title.textContent = groups.length ? '하루 변화' : '합계';
+  host.hidden = !groups.length && !left.length;
+  const scale = Math.max(0.01, ...groups.map(group => Math.abs(group.top.points)));
+  const parts = groups.flatMap((day, i) => contributionNodes(documentRef, surface, history, root, day, i === 0, scale));
+  if (left.length) {
+    const missing = documentRef.createElement('p');
+    missing.textContent = '하루 변화 계산 제외 · ' + left.join(', ') + ' (가격·등락 자료 부족 또는 환산 종목)';
+    parts.push(missing);
+  }
+  host.replaceChildren(...parts);
+}
+
+function contributionNodes(documentRef, surface, history, root, day, first, max) {
+  const { asOf } = day;
   const pct = claim({ subject: 'portfolio:book', measure: 'dayReturn', asOf, figures: [{ value: day.pct, unit: 'pct', digits: 1 }] });
   const top = claim({ subject: `portfolio:${day.top.symbol}`, measure: 'dayContribution', asOf, figures: [{ value: day.top.points, unit: 'pp', digits: 1 }] });
   // A day read over part of the book (another unit, or a holding with no quote) says what it covers.
-  const partial = day.rows.length < (surface.holdingCount || 0) || surface.valuationState === 'mixed-currency';
+  const partial = day.rows.length < surface.rows.length || surface.valuationState === 'mixed-currency';
   // The head names what moved (the book, or the unit's holdings it was read on): "오늘 +1.0%입니다." alone was a figure,
   // not a sentence (12/8, a mixed book with no S&P 500 basis).
   const subject = partial ? `${CURRENCY_WORD[day.unit] || day.unit} 보유 종목은` : '포트폴리오는';
-  // A book read on one completed close is that session's move, dated, never "오늘"; the header is the dated-label owner's
-  // (otherCloseLabel: empty when the topbar's close is this one, else the date and any close still arriving).
-  const basis = asOf ? otherCloseLabel(asOf, '종가 기준', undefined, history) : '';
   // The book against S&P 500 on the same close, in words (its value is 시장 상태's): "S&P 500보다 더 내렸고".
   const spx = asOf && day.unit === 'USD' ? indexSessionMove(history || root?._aioHistory || [], SPX_INDEX, asOf) : null;
   const stem = spx ? relationStem(day.pct, spx.change) : '';
   const versus = spx ? `로 ${stem.startsWith('와') ? `${withAndParticle(SPX_INDEX.label)}${stem.slice(1)}` : `${SPX_INDEX.label}${stem}`}습니다.` : '입니다.';
   // The book's move is the head's one sentence (head-rank.js keeps one sentence at head rank); the holding that moved it
   // and the dated basis follow as the lede.
-  const said = say(`${asOf ? '{pct.date} 하루' : '오늘'} ${subject} {pct}${versus} 가장 크게 ${day.top.points >= 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.`, { pct, sym: day.top.symbol, top });
+  const driver = day.rows.length > 1 && directionOf(day.top.points, 1)
+    ? ` 가장 크게 ${day.top.points > 0 ? '끌어올린' : '끌어내린'} 종목은 {sym}({top})입니다.` : '';
+  const said = say(`${asOf ? '{pct.date} 종가 기준' : '실시간 시세 기준'} ${subject} {pct}${versus}${driver}`, { pct, sym: day.top.symbol, top });
   // Why that holding moved, in 종목 머리's words (stock-read-lead.js topHoldingWhy): the head's second sentence.
-  const why = topHoldingWhy(root, day.top.symbol, asOf);
+  const why = asOf && directionOf(day.top.points, 1) ? topHoldingWhy(root, day.top.symbol, asOf) : '';
   const lead = documentRef.createElement('p');
   lead.className = 'pf-day__lead';
-  lead.dataset.headline = ''; // the portfolio's head sentence (DESIGN §6.1-1)
-  lead.textContent = [said.text, why, basis ? `(${basis})` : ''].filter(Boolean).join(' ');
+  if (first) lead.dataset.headline = '';
+  lead.textContent = [said.text, why].filter(Boolean).join(' ');
   const bars = documentRef.createElement('div');
   bars.className = 'pf-day__bars';
   bars.setAttribute('role', 'img');
   bars.setAttribute('aria-label', `종목별 기여: ${day.rows.map((row) => `${row.symbol} ${signedText(row.points, 1, '%p')}`).join(', ')}`);
-  const max = Math.max(...day.rows.map((row) => Math.abs(row.points)), 0.01);
   for (const row of day.rows) {
     const line = documentRef.createElement('div');
     line.className = 'pf-day__row';
@@ -237,7 +241,7 @@ function renderPortfolioDay(documentRef, surface, history = null, root = null) {
     line.append(name, track, value);
     bars.append(line);
   }
-  host.replaceChildren(lead, bars);
+  return [lead, bars];
 }
 
 // The cause of the holding that moved the book most, as one sentence without figures (its row carries the move): the
@@ -245,9 +249,9 @@ function renderPortfolioDay(documentRef, surface, history = null, root = null) {
 function topHoldingWhy(root, symbol, asOf) {
   if (!root || !symbol) return '';
   const day = root[MARKET_DAY.key] || null;
-  const session = asOf || day?.sessions?.[/\.K[SQ]$/i.test(symbol) ? 'kr' : 'us'] || null;
+  const session = asOf;
   const cause = session ? stockCauseLine({ symbol, session, briefs: root[EVENT_BRIEFS.key] || null, calendar: root[EARNINGS_CALENDAR.key] || null, ledger: day, afterHours: root._aioAfterHours || null }) : null;
-  return cause ? holdingWhySentence(symbol, cause) : '';
+  return cause && !cause.after ? holdingWhySentence(symbol, cause) : '';
 }
 
 // P1449 (LC-45 residual): surface writers stopped hard-coding `$`. A KRW cash or KRW daily

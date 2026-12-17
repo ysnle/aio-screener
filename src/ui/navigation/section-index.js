@@ -8,7 +8,10 @@ export function installSectionIndex(root, doc) {
   const toolbar = doc.querySelector('.topbar .sh-shell-topbar-row');
   const wide = root.matchMedia?.('(min-width: 1200px)');
   let page, targets = [];
-  const title = node => node.innerText.trim().split('\n')[0];
+  // Fold titles often use a generic first line ("원자료 표") followed by their actual subject.
+  const title = node => node.matches('summary')
+    ? node.innerText.trim().replace(/\s+/g, ' ')
+    : node.innerText.trim().split('\n')[0];
   const pageHead = () => page?.querySelector('.page-head, #ticker-detail-name');
   function refresh() {
     const head = pageHead();
@@ -20,12 +23,26 @@ export function installSectionIndex(root, doc) {
       node.offsetHeight > 1 && !node.closest('[hidden], [aria-hidden="true"], details:not([open])') && title(node));
     targets = visible('h2');
     if (targets.length < 2) targets = visible('h2,h3');
-    if (targets.length < 2) { menu.remove(); return; }
+    const evidence = [...page.querySelectorAll('details[data-fold-kind] > summary')].filter(node =>
+      node.offsetHeight > 1 && !node.closest('[hidden], [aria-hidden="true"]') && title(node));
+    if (targets.length + evidence.length < 2) { menu.remove(); return; }
     targets.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    const headingCount = targets.length;
+    targets.push(...evidence);
     const docked = wide?.matches && toolbar;
     const labels = docked ? ['본문 바로가기', '맨 위로', ...targets.map(title)] : ['목차', ...targets.map(title)];
-    if (labels.length !== menu.length || labels.some((label, i) => menu.options[i].text !== label))
-      menu.replaceChildren(...labels.map(label => new root.Option(label)));
+    const split = headingCount + (docked ? 2 : 1);
+    if (labels.length !== menu.length || labels.some((label, i) => menu.options[i].text !== label) || menu.dataset.split !== String(split)) {
+      const options = labels.map(label => new root.Option(label));
+      if (evidence.length) {
+        const group = doc.createElement('optgroup');
+        group.label = '원자료·계산 방법·출처';
+        group.append(...options.splice(split));
+        options.push(group);
+      }
+      menu.replaceChildren(...options);
+      menu.dataset.split = String(split);
+    }
     const host = docked || head.querySelector(':scope > div > h1.page-title')?.parentElement || head;
     if (menu.parentNode !== host) host.append(menu);
   }
@@ -39,7 +56,8 @@ export function installSectionIndex(root, doc) {
     refresh();
     const target = docked && index === -1 ? pageHead() : titleAt(index) === label ? targets[index] : targets.find(node => title(node) === label);
     if (!target?.isConnected) return;
-    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+    if (target.matches('summary')) target.parentElement.open = true;
+    else if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: index < 0 ? 'start' : 'center' });
   };

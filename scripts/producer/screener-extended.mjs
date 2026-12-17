@@ -132,6 +132,7 @@ export function sicDescriptionMap(entries) {
 // A repair preserves whole factor + filing rows, including their original per-row observation times.
 export function extendedPricePlan(syms, previous, session, nowMs) {
   const held = {};
+  const short = {};
   const missing = new Set(previous?.unfetchedSymbols || []);
   const age = nowMs - Date.parse(previous?.asOf);
   if (missing.size && session && previous?.factorSessionDateByMarket?.US === session
@@ -140,11 +141,13 @@ export function extendedPricePlan(syms, previous, session, nowMs) {
     for (const sym of syms) {
       const row = rows[sym];
       if (!missing.has(sym) && row?.factorSessionDate === session) held[sym] = row;
+      const prior = previous.shortHistories?.[sym];
+      if (missing.has(sym) && prior?.through === session && prior.sessions > 0) short[sym] = prior;
     }
   }
-  const targets = syms.filter((sym) => !held[sym]);
+  const targets = syms.filter((sym) => !held[sym] && !short[sym]);
   targets.sort((a, b) => Number(missing.has(b)) - Number(missing.has(a)));
-  return { held, targets };
+  return { held, targets, short };
 }
 
 export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
@@ -165,7 +168,7 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   const concurrency = Math.max(1, Math.min(8, Number(process.env.SCREENER_EXTENDED_CONCURRENCY) || 5));
   const startedAt = Date.now();
   const session = core?.factorSessionDateByMarket?.US;
-  const { held, targets } = extendedPricePlan(syms, previous, session, nowMs);
+  const { held, targets, short } = extendedPricePlan(syms, previous, session, nowMs);
   const reused = Object.keys(held).length;
   console.log('[extended] histories requested=%d same-session=%d', targets.length, reused);
   const { data, results, computedAt } = await _enrichPriceFactors(targets, { concurrency, extended: true, through: session });
@@ -185,8 +188,8 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   }
   const payload = buildExtendedShardPayload({ data, syms, identityRows, membership, secResult, computedAt, ok });
   // Some listings have prices but not enough observations for closesToFactors. Keep them out of the ranks.
-  payload.shortHistories = Object.fromEntries(results.filter((r) => r?.closes?.length && !data[r.sym])
-    .map((r) => [r.sym, { sessions: r.closes.length, through: r.dates.at(-1) }]));
+  payload.shortHistories = { ...short, ...Object.fromEntries(results.filter((r) => r?.closes?.length && !data[r.sym])
+    .map((r) => [r.sym, { sessions: r.closes.length, through: r.dates.at(-1) }])) };
   if (reused) payload.repairSession = session;
   await atomicWriteFile(SCREENER_EXTENDED_OUT, JSON.stringify(payload));
   console.log(`[fetch-data] extended shard ${ok}/${syms.length} rows · fundamentals ${payload.fundamentalCount} (${payload.fundamentalCoveragePct}%) · US session ${payload.factorSessionDateByMarket.US || '-'}`);

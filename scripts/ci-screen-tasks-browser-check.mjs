@@ -46,7 +46,7 @@ const SCREENS = [
   // 사업 is the third view: the business account, the structures under the numbers, the company's plan and its place in
   // the value chain.
   { route: 'ticker', view: 'business', name: '종목 사업', symbol: 'NVDA', ready: /밸류체인 안의 자리/, read: [/NVIDIA/],
-    reasons: [/잘 안 보이는 구조/, /회사가 밝힌 계획/, /밸류체인 안의 자리/, /\d층 /, /사 주는 곳|공급하는 곳/] }
+    reasons: [/사업을 움직이는 구조/, /회사가 밝힌 계획/, /밸류체인 안의 자리/, /\d층 /, /사 주는 곳|공급하는 곳/] }
 ].filter((screen) => !only || only.has(screen.route));
 
 const failures = [];

@@ -126,16 +126,29 @@ function compactProfiledRows(list) {
 }
 
 /** history.json payload (v1 array, history.v2 or history.v3 object) → the v1 rows. Anything else is no rows. */
-export function readHistoryRows(payload) {
+export function readHistoryRows(payload, { deferMeta = false } = {}) {
   if (Array.isArray(payload)) return payload;
   if (payload && payload.schemaVersion === HISTORY_SCHEMA_V3 && Array.isArray(payload.rows)) return readProfiledRows(payload);
   if (!payload || payload.schemaVersion !== HISTORY_SCHEMA_V2 || !Array.isArray(payload.rows)) return [];
   const dictionary = payload.fieldDictionary || {};
+  function expand(fields) {
+    const result = {};
+    for (const [field, meta] of Object.entries(fields)) result[field] = expandMeta(dictionary[field], meta);
+    return result;
+  }
   return payload.rows.map((row) => {
     if (!row || typeof row !== 'object' || !row.fieldMeta) return row;
-    const fieldMeta = {};
-    for (const [field, meta] of Object.entries(row.fieldMeta)) fieldMeta[field] = expandMeta(dictionary[field], meta);
-    return { ...row, fieldMeta };
+    if (!deferMeta) return { ...row, fieldMeta: expand(row.fieldMeta) };
+    // Charts usually need prices alone. Decode provenance once on first access, even for frozen rows.
+    let packed = row.fieldMeta;
+    let decoded;
+    return { ...row, get fieldMeta() {
+      if (packed) {
+        decoded = expand(packed);
+        packed = null;
+      }
+      return decoded;
+    } };
   });
 }
 

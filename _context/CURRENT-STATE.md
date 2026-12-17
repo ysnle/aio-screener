@@ -1,8 +1,8 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-16T23:33:00+09:00
+generated_from_build: 2026-12-17T13:39:00+09:00
 auto_refresh: true
-last_verified: 2026-12-16
+last_verified: 2026-12-17
 ---
 
 # AIO Current State
@@ -11,7 +11,7 @@ last_verified: 2026-12-16
 
 ## Application
 
-- Version: `v61.13`
+- Version: `v61.14`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
 - App shell: 4,773 lines / 370,456 bytes
@@ -31,7 +31,7 @@ last_verified: 2026-12-16
 - Context documents: 31; preflight reads current state once; the AGENTS.md routing table names the rest.
 - Skills: 8; command wrappers: 8; agent profiles: 4.
 - Workflows: 18; CI scripts: 226.
-- Ledgers: latest rule R756; latest postmortem P3126; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
+- Ledgers: latest rule R756; latest postmortem P3127; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

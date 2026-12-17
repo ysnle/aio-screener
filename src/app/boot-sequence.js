@@ -14,7 +14,7 @@ function activePageId(window) { return String(window.document?.querySelector?.('
 
 export function installBootSequence(window = globalThis) {
   // js/aio-data.js _aioLoadHistory expands history.json through the one reader.
-  window.__aioReadHistoryRows = readHistoryRows;
+  window.__aioReadHistoryRows = payload => readHistoryRows(payload, { deferMeta: true });
   async function initV20DataEngine() {
     _aioBootPhase.quoteReady = false;
     console.log('[AIO v20] ═══════════════════════════════════════');

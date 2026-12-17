@@ -705,6 +705,20 @@ let tableStatusCompiled = { definition: null, compiled: null };
 // The newest session's US volume is the provider's figure at calculation time, which ran a few percent under the
 // final one (price-factors LATEST_SESSION_VOLUME_BASIS); the data-basis fold says so. The artifact's own statement
 // (metadata.volumeBasis) names the markets; an artifact without one is read with the producer's declared basis.
+function renderBasisRows(doc, host, entries) {
+  const list = doc.createElement('dl');
+  list.className = 'scr-basis-list';
+  for (const [name, value] of entries) {
+    if (!value) continue;
+    const term = doc.createElement('dt');
+    const detail = doc.createElement('dd');
+    term.textContent = name;
+    detail.textContent = value;
+    list.append(term, detail);
+  }
+  host.replaceChildren(list);
+}
+
 function provisionalVolumeNote(metadata, market) {
   const markets = Array.isArray(metadata?.volumeBasis?.markets) ? metadata.volumeBasis.markets : LATEST_SESSION_VOLUME_BASIS.markets;
   return markets.includes(market) ? '가장 최근 거래일의 거래량은 자료 제공처의 잠정치라, 다음 거래일 갱신 전까지 거래량 배수가 몇 % 낮게 나올 수 있습니다. ' : '';
@@ -723,7 +737,7 @@ export function faceCountParts({ status = null, conditionPassed = 0, unavailable
       // With no rank in this market nothing can pass a ranked screen; the list shows unranked and the status line says why.
       : rankHeld ? [String(filtered), '종목을 순위 없이 보여 줍니다.']
         : [String(conditionPassed), '종목이 조건을 통과했습니다.'];
-  const held = !sourcesPending && status !== 'unavailable' && !rankHeld && unavailable > 0 ? `보류 ${unavailable}종목 (자료 부족)` : '';
+  const held = !sourcesPending && status !== 'unavailable' && !rankHeld && unavailable > 0 ? `조건 판정 제외 ${unavailable}종목` : '';
   return { value, words, held };
 }
 function renderResultCount(documentRef, args) {
@@ -1156,10 +1170,17 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     const factorSessionDate = sessionByMarket
       ? (sessionByMarket[listingMarket] ? `${MARKET_LABELS[listingMarket] || listingMarket} ${String(sessionByMarket[listingMarket]).slice(0, 10)}` : '')
       : String(metadata.factorSessionDate || metadata.factorObservedAt || '').slice(0, 10);
-    const factorSessionLabel = factorSessionDate ? `팩터 ${factorSessionDate} 세션 종가 기준(일봉 바 시작 ${fmtDate(metadata.factorObservedAt)}, 관측시각 아님)` : '팩터 기준 세션 미확인';
+    const factorSessionLabel = factorSessionDate ? `${factorSessionDate} 세션 종가 기준` : '기준 거래일 미확인';
     // v58.74 (text audit): raw tokens (BLOCKED, n blockers, basis bar-start) and the provider name left the visible line;
     // the provider and the blocker count sit in the hover title.
-    provenance.textContent = `연구용 스냅샷, ${factorSessionLabel}, 수집 ${fmtDate(metadata.factorFetchedAt || metadata.asOf)}, 생성 ${fmtDate(metadata.asOf)}, ${sec}, ${universeNote}, ${researchNote}, ${validationNote}. 거래소 공식 집계가 아닙니다.`;
+    renderBasisRows(documentRef, provenance, [
+      ['순위 기준', factorSessionLabel],
+      ['일봉 시각', `바 시작 ${fmtDate(metadata.factorObservedAt)} (종가 관측시각 아님)`],
+      ['수집', fmtDate(metadata.factorFetchedAt || metadata.asOf)],
+      ['계산', fmtDate(metadata.asOf)],
+      ['종목 목록', universeNote], ['공시', sec], ['연구 자료', researchNote],
+      ['검증', validationNote + '. 거래소 공식 집계가 아닙니다.']
+    ]);
     provenance.title = `${metadata.source ? `출처: ${metadata.source}. ` : ''}${validation.blockers?.length ? `검증 미충족 요건 ${validation.blockers.length}개. ` : ''}${metadata.fundamentalCoverageScope ? `${metadata.fundamentalCoverageScope}, ` : ''}일봉 timestamp는 바 시작이며 종가 기반 팩터의 관측시각이 아닙니다. 세션 기준일·수집시각·생성시각을 분리해 표시합니다.`;
     provenance.dataset.sourceKind = 'reference';
     provenance.dataset.operationalUse = 'reference-only';
@@ -1202,9 +1223,18 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     ? `미리보기 정의 ${preview.definition?.screenId || '—'}(${String(preview.definition?.definitionHash || '').slice(0, 8)}), 조건 내장 ${previewConditions.builtin.length}개${previewConditions.builtin.length ? `: ${previewConditions.builtin.slice(0, 2).map(item => item.text).join(', ')}` : ''}${previewConditions.user.length ? `, 사용자 추가 ${previewConditions.user.length}개` : ''}, `
     : '';
   if (readiness) readiness.title = [previewNote ? previewNote.replace(/, $/, '') : null, previewConditions ? `내장 조건: ${previewConditions.builtin.map(item => item.text).join(', ') || '없음'} | 사용자 추가: ${previewConditions.user.map(item => item.text).join(', ') || '없음'}` : null, run?.runId ? `실행 ${String(run.runId).slice(0, 12)}` : null].filter(Boolean).join(' | ');
-  if (readiness) readiness.textContent = state?.status === 'unavailable'
-    ? '스크리너 자료를 받지 못해 결과와 검증 수치를 표시하지 않습니다.'
-    : `${state?.metadata?.artifactFreshnessStatus === 'stale' || state?.metadata?.factorFreshnessStatus === 'stale' ? '갱신 지연: 원자료는 기준일과 함께 표시하고 계산은 필드별로 확인합니다. ' : ''}${state?.metadata?.universeFreshnessStatus === 'stale' ? '종목 목록 최신성 확인 필요, ' : ''}종목 ${allRows.length}개 중 필수 자료 충족 ${readyCount}개, 조건 통과 ${passedCount}개, 자료 부족 ${unavailableCount}개(${MARKET_LABELS[listingMarket]} 범위), 지금 필터로 보이는 행 ${filtered.length}개. ${foreignNote}${identityNote}${provisionalVolumeNote(state?.metadata, listingMarket)}상대 순위는 연구용이며 매매 지시가 아닙니다.`;
+  if (readiness) {
+    if (state?.status === 'unavailable') readiness.textContent = '스크리너 자료를 받지 못해 결과와 검증 수치를 표시하지 않습니다.';
+    else renderBasisRows(documentRef, readiness, [
+      ['갱신 지연', [state?.metadata?.artifactFreshnessStatus, state?.metadata?.factorFreshnessStatus].includes('stale') ? '원자료는 기준일과 함께 표시합니다.' : ''],
+      ['자료 확인', `전체 ${allRows.length}종목 중 필수 자료 충족 ${readyCount}종목`],
+      ['순위', `${MARKET_LABELS[listingMarket]} ${marketRankedCount}종목 · 조건 판정 제외 ${unavailableCount}종목`],
+      ['현재 조건', `통과 ${passedCount}종목 · 표에 표시 ${filtered.length}종목`],
+      ['다른 시장', foreignNote], ['종목 식별', identityNote],
+      ['거래량', provisionalVolumeNote(state?.metadata, listingMarket)],
+      ['이용 범위', '상대 순위는 연구용이며 매매 지시가 아닙니다.']
+    ]);
+  }
   // LC-25: bind the executed judgment to the run that produced it and keep the table's display
   // scope separate. A preview is an unfixed run and is labeled as such; the pipeline entry and a
   // user run are different origins over the same artifact.

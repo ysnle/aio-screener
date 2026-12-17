@@ -176,6 +176,7 @@ input[aria-invalid="true"] { border-color: var(--color-text-error); }
 .pf-risk-line { font-size: 14px; line-height: 1.6; }
 .pf-risk-line.is-attention { color: var(--color-text-warning); }
 .pf-day__lead { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+.pf-day__bars + .pf-day__lead { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-border); }
 .pf-day__bars { display: grid; gap: 6px; }
 .pf-day__row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 12px; }
 .pf-day__name { font-weight: 600; }

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-16
+last_verified: 2026-12-17
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3127 - v61.14 - 서로 다른 통화의 종가를 모은 화면에서 하루 등락의 날짜가 사라짐 (2026-12-17)
+
+- symptom/reproduction: 미국 12/15, 한국 12/16 보유 예시에서 달러 종목만 오늘 변화로 표시되고 다음날 실적 소식이 함께 붙었다.
+- root_cause: 화면 전체의 종가 날짜 개수를 기준으로 한 통화의 거래일을 정했다.
+- fix: 통화와 거래일별로 묶고 장중 시세를 분리했다. 시점 이후 실적은 기여도 설명에서 제외한다.
+- violated_rule: C1 수치와 기준 시각을 함께 밝힌다.
+- prevention: portfolio-hero-totals에 두 통화·서로 다른 거래일·장중 시세와 기여도 합 검사를 추가했다.
+- verification/residual: 수정 전 혼합 사례 실패, 수정 후 단위 검사 통과 및 브라우저 예시 12/15 달러 +0.1%, 12/16 원화 +1.3% 분리 확인.
+- files: src/domain/portfolio/hero-totals.js, src/ui/pages/portfolio.js, scripts/unit-cases/portfolio-hero-totals.mjs
 
 ## P3126 - v61.13 - 펀드 보유 권리가 확장 보통주 목록과 수집 누락에 포함됨 (2026-12-16)
 

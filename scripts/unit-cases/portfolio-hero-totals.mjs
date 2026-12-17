@@ -2,8 +2,19 @@
 // basis per market ("미국 11/30 종가 · 한국 12/1 종가 기준"), every holding left out named; and the 금리·환율 원/달러
 // card's one level formatter and its current-price line (C1).
 export default async function run({ load, fail }) {
-  const { portfolioHeroTotals, heroBasisText } = await load('src/domain/portfolio/hero-totals.js');
+  const { portfolioHeroTotals, heroBasisText, portfolioDayMoves } = await load('src/domain/portfolio/hero-totals.js');
   const row = (symbol, value, cost, unit, extra = {}) => ({ symbol, listingSymbol: symbol, value, cost, valueUnit: unit, costUnit: unit, ...extra });
+  const closed = (sym, amount, pct, date, unit = 'USD') => row(sym, amount, 1, unit, { sourceKind: 'completed-close', closeDate: date, closeChangePct: pct });
+  const moves = portfolioDayMoves({ rows: [
+    closed('A', 110, 10, '2020-01-03'), closed('B', 180, -10, '2020-01-03'),
+    closed('C', 99, -1, '2020-01-02'), closed('D', 200, 0, '2020-01-06', 'KRW'),
+    row('E', 100, 1, 'USD', { sourceKind: 'live-quote', dailyPctEligible: true, dailyPct: 5 }),
+    closed('F', 100, -100, '2020-01-03'), closed('G', 110, 10, null)
+  ] });
+  if (moves.groups?.length !== 4 || moves.left.join() !== 'F,G') fail('day contributions must separate currencies, dates and live quotes, naming missing rows');
+  const primary = moves.groups?.[0];
+  if (primary?.asOf !== '2020-01-03' || Math.abs(primary.pct + 10 / 3) > 1e-8 ||
+      Math.abs(primary.rows.reduce((n,r) => n+r.points, 0) - primary.pct) > 1e-8 || primary.top.symbol !== 'B') fail('contributions sum to the prior-value weighted change of that close');
   const mixed = portfolioHeroTotals({ rows: [
     row('MSFT', 1062, 300, 'USD', { sourceKind: 'completed-close', closeDate: '2026-11-30' }),
     row('005930.KS', 760000, 200000, 'KRW', { sourceKind: 'completed-close', closeDate: '2026-12-01' }),
