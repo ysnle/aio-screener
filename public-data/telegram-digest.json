@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T16:22:32.123Z",
-  "attemptedAt": "2026-12-17T16:22:32.123Z",
-  "lastSuccessfulAt": "2026-12-17T16:22:32.123Z",
+  "generatedAt": "2026-12-17T16:52:40.690Z",
+  "attemptedAt": "2026-12-17T16:52:40.690Z",
+  "lastSuccessfulAt": "2026-12-17T16:52:40.690Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-03T16:22:20.958Z",
-  "until": "2026-12-17T16:22:20.958Z",
+  "since": "2026-12-03T16:52:33.027Z",
+  "until": "2026-12-17T16:52:33.027Z",
   "current24hWindow": {
     "start": "2026-12-15T23:00:00.000Z",
     "end": "2026-12-16T23:00:00.000Z",
@@ -108,11 +108,11 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 792,
-      "freshCount": 36,
+      "freshCount": 18,
       "eligibleTextCount": 792,
       "selectedCount": 129,
       "error": null,
@@ -138,7 +138,7 @@
     }
   ],
   "count": 2051,
-  "retainedItemCount": 396,
+  "retainedItemCount": 389,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -1730,7 +1730,7 @@
       "tickers": [
         "NVDA"
       ],
-      "summary": ">>미국 상무장관 러트닉: 트럼프 대통령이 NVIDIA 주식을 거래했다는 사실을 사전에 알지 못했음. •외국의 데이터센터 악용을 방지하기 위한 규정이 곧 발표될 예정 •다음 달 ‘칩 자체 비활성화(Chip..."
+      "summary": "•러트닉: 트럼프 대통령이 NVIDIA 주식을 거래했다는 사실을 사전에 알지 못했음. •외국의 데이터센터 악용을 방지하기 위한 규정이 곧 발표될 예정 •다음 달 ‘칩 자체 비활성화(Chip..."
     },
     {
       "id": "HANAchina/74194",
@@ -2087,13 +2087,13 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 76,
       "hasText": true,
+      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": ">>Micron 실적 금일 밤 발표: 순이익 700% 이상 증가 전망, 350억 달러 규모 자사주 매입 승인에 주목 •Micron이 실적 발표를 앞둔 가운데, 시장은 1분기 순이익이 YoY+700%이상..."
+      ]
     },
     {
       "id": "HANAchina/74174",
@@ -2104,13 +2104,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "•뉴욕주 법무장관 레티샤 제임스가 NVIDIA에 대한 조사에 착수 (워싱턴포스트)"
+      ]
     },
     {
       "id": "insidertracking/71933",
@@ -2152,10 +2152,8 @@
       "datetime": "2026-12-17T11:00:31.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "macro",
-        "credit"
+        "macro"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2164,8 +2162,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를..."
+      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71929",
@@ -2206,7 +2205,6 @@
       "datetime": "2026-12-17T09:52:37.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi",
         "power"
       ],
       "score": 85,
@@ -2217,14 +2215,15 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "SNDK",
         "WDC",
         "STX",
         "SMCI"
-      ],
-      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%..."
+      ]
     },
     {
       "id": "HANAchina/74168",
@@ -2236,13 +2235,13 @@
         "macro",
         "semi"
       ],
-      "lead": 2,
       "score": 83,
       "hasText": true,
+      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을...",
+      "lead": 2,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을..."
+      ]
     },
     {
       "id": "HANAchina/74167",
@@ -2251,12 +2250,12 @@
       "datetime": "2026-12-17T09:45:44.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스..."
+      "summary": ">>제프 딘·앤드루 응 등 AI 업계 거물 75명, 오픈소스 ‘실명제’ 저지 나서… 올트먼과 다리오가 보유한 AI가 더 위험하다는 주장 •AI 업계 리더 75명이 공동으로 TRACE 제안에 반대하며 오픈소스...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74166",
@@ -2269,14 +2268,14 @@
         "earnings",
         "semi"
       ],
-      "lead": 3,
       "score": 72,
       "hasText": true,
+      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가...",
+      "lead": 3,
       "tickers": [
         "NVDA",
         "MU"
-      ],
-      "summary": ">>Micron 실적 발표를 앞두고 나스닥 선물 +2% 상승, 기술주 개장 전 일제히 강세… NVIDIA 약 5% 상승, 유가 상승에 미 국채는 압박 •미국 증시는 반등세를 이어갔으나, 채권시장 약세와 유가..."
+      ]
     },
     {
       "id": "insidertracking/71923",
@@ -2307,7 +2306,6 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 67,
       "hasText": true,
       "media": {
@@ -2316,8 +2314,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련..."
+      "summary": ">>미국 하원이 국방수권법(NDAA)을 세 번째로 부결하면서 반도체 수출통제 관련 MATCH 조항의 향방에 시장의 관심이 집중되고 있음. •미국 하원이 NDAA를 세 차례 부결하면서 반도체 수출통제 관련...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74162",
@@ -2326,12 +2325,12 @@
       "datetime": "2026-12-17T08:23:11.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "•a16z는 2027년 기술 트렌드에 관한 46가지 전망을 통해 AI가 디지털 영역을 넘어 물리적 세계와 기업 운영 전반으로 확산될 것으로 전망함. 특히 AI 에이전트가 인간의 지시를 수행하는 수준을 넘어..."
+      "summary": "•a16z는 2027년 기술 트렌드에 관한 46가지 전망을 통해 AI가 디지털 영역을 넘어 물리적 세계와 기업 운영 전반으로 확산될 것으로 전망함. 특히 AI 에이전트가 인간의 지시를 수행하는 수준을 넘어...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74161",
@@ -2343,13 +2342,13 @@
         "semi",
         "kr-market"
       ],
-      "lead": 2,
       "score": 79,
       "hasText": true,
+      "summary": "•SK hynix가 20조 원(약 150억 달러) 규모의 자사주 매입을 완료 (연합뉴스)",
+      "lead": 2,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "•SK hynix가 20조 원(약 150억 달러) 규모의 자사주 매입을 완료 (연합뉴스)"
+      ]
     },
     {
       "id": "HANAchina/74157",
@@ -2360,7 +2359,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2369,8 +2367,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">> 12월 금리 인상 이후 연준 인사 발언 총정리…매파적 기조 강화, 비둘기파 발언은 보먼 부의장뿐 •월러, 윌리엄스, 쿡 등 여러 연준 인사들은 금융 여건의 긴축 정도가 충분하지 않다고 평가하며 내년 추가..."
+      "summary": ">> 12월 금리 인상 이후 연준 인사 발언 총정리…매파적 기조 강화, 비둘기파 발언은 보먼 부의장뿐 •월러, 윌리엄스, 쿡 등 여러 연준 인사들은 금융 여건의 긴축 정도가 충분하지 않다고 평가하며 내년 추가...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74153",
@@ -2382,13 +2381,13 @@
         "semi",
         "kr-market"
       ],
-      "lead": 2,
       "score": 84,
       "hasText": true,
+      "summary": ">>SK hynix, 차세대 HBM 설계 플랫폼 STCO 출시…소자 수준과 AI 시스템 연결 (중국언론 인용) •SK hynix가 메모리 칩의 기초 물리적 파라미터와 AI 서버의 실제 성능을 직접 연결하는...",
+      "lead": 2,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": ">>SK hynix, 차세대 HBM 설계 플랫폼 STCO 출시…소자 수준과 AI 시스템 연결 (중국언론 인용) •SK hynix가 메모리 칩의 기초 물리적 파라미터와 AI 서버의 실제 성능을 직접 연결하는..."
+      ]
     },
     {
       "id": "HANAchina/74152",
