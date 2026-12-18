@@ -1,8 +1,8 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-17T18:37:00+09:00
+generated_from_build: 2026-12-18T10:22:00+09:00
 auto_refresh: true
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 ---
 
 # AIO Current State
@@ -11,7 +11,7 @@ last_verified: 2026-12-17
 
 ## Application
 
-- Version: `v61.15`
+- Version: `v61.16`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
 - App shell: 4,773 lines / 370,456 bytes

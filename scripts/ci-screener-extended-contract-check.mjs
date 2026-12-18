@@ -204,6 +204,12 @@ const nowMs = Date.parse('2026-10-15T22:30:00Z');
   const outage = { ...prior, asOf: new Date(nowMs - 3600000).toISOString(), unfetchedSymbols: Array.from({ length: 20 }, (_, i) => 'GAP' + i) };
   const due = (previousShard) => extendedRefreshDue({ previousShard, coreScreener: { factorSessionDateByMarket: { US: session } }, nowMs });
   check('a large gap gets one delayed repair per close', due(outage).reason === 'missing-block' && !due({ ...outage, repairSession: session }).due && !due({ ...outage, asOf: prior.asOf }).due);
+  const delayed = { ...outage, asOf: new Date(nowMs - 3 * 3600000).toISOString(), repairSession: session };
+  check('a persistent gap after three hours gets one final recovery, also for legacy shards',
+    due(delayed).reason === 'missing-block-final' && !due({ ...delayed, repairAttempts: 2 }).due);
+  check('an already priced new issue does not trigger the final recovery',
+    !due({ ...delayed, shortHistories: { GAP0: { sessions: 12, through: session } } }).due);
+  check('a final pass is not due one millisecond early', !due({ ...delayed, asOf: new Date(nowMs - 3 * 3600000 + 1).toISOString() }).due);
   const short = { sessions: 12, through: session };
   const mixed = { ...outage, shortHistories: { GAP0: short } };
   check('a short history already through the close is not a missing quote', !due(mixed).due);

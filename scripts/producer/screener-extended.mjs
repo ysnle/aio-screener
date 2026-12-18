@@ -24,6 +24,16 @@ export const EXTENDED_SHARD_COVERAGE_FLOOR = 0.6;
 // backstop so a missed trigger heals within a day. Rows all describe one session, so no rotation is needed.
 export const EXTENDED_REFRESH_MAX_AGE_MS = 26 * 3600 * 1000;
 
+// Persist successful repair publications, including the legacy single-repair marker.
+// A forced operator run also consumes the current session's repair budget.
+const repairDelays = [3600000, 3 * 3600000];
+function repairsFor(shard, session) {
+  return session && shard?.repairSession === session ? (shard.repairAttempts || 1) : 0;
+}
+function quoteGaps(shard, session) {
+  return (shard.unfetchedSymbols || []).filter(sym => shard.shortHistories?.[sym]?.through !== session).length;
+}
+
 export function extendedRefreshDue({ previousShard = null, coreScreener = null, nowMs = Date.now(), force = false } = {}) {
   if (force) return { due: true, reason: 'forced' };
   if (!previousShard?.asOf || !isValidShard(previousShard)) return { due: true, reason: 'no-previous-shard' };
@@ -36,11 +46,11 @@ export function extendedRefreshDue({ previousShard = null, coreScreener = null, 
   if (coreData && Object.keys(expandShardRows(previousShard)).some((sym) => Object.prototype.hasOwnProperty.call(coreData, sym))) return { due: true, reason: 'core-universe-overlap' };
   const ageMs = nowMs - Date.parse(previousShard.asOf);
   if (!(ageMs < EXTENDED_REFRESH_MAX_AGE_MS)) return { due: true, reason: 'age-backstop' };
-  // One later same-session repair for a provider outage, never an endless retry of unavailable listings.
-  // A recent listing can have the latest price and still lack enough sessions for factors.
-  const missing = previousShard.unfetchedSymbols?.filter(sym => previousShard.shortHistories?.[sym]?.through !== coreSession);
-  if (coreSession && coreSession === previousSession && missing?.length >= 20
-      && previousShard.repairSession !== coreSession && ageMs >= 3600000) return { due: true, reason: 'missing-block' };
+  const attempts = repairsFor(previousShard, coreSession);
+  if (coreSession && coreSession === previousSession && attempts < repairDelays.length
+      && ageMs >= repairDelays[attempts] && quoteGaps(previousShard, coreSession) >= 20) {
+    return { due: true, reason: attempts ? 'missing-block-final' : 'missing-block' };
+  }
   return { due: false, reason: `shard-current:${previousSession || 'unknown'}` };
 }
 
@@ -190,7 +200,15 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   // Some listings have prices but not enough observations for closesToFactors. Keep them out of the ranks.
   payload.shortHistories = { ...short, ...Object.fromEntries(results.filter((r) => r?.closes?.length && !data[r.sym])
     .map((r) => [r.sym, { sessions: r.closes.length, through: r.dates.at(-1) }])) };
-  if (reused) payload.repairSession = session;
+  if (session && previous?.factorSessionDateByMarket?.US === session && previous.unfetchedSymbols?.length) {
+    payload.repairSession = session;
+    payload.repairAttempts = Math.min(repairDelays.length, repairsFor(previous, session) + 1);
+  }
+  const gaps = quoteGaps(payload, session);
+  const recovered = previous?.unfetchedSymbols?.filter(sym => data[sym]).length || 0;
+  const exhausted = gaps >= 20 && payload.repairAttempts === repairDelays.length;
+  console.log((exhausted ? '::warning::' : '') + '[extended] session=%s repairs=%d recovered=%d missing=%d short=%d',
+    session, payload.repairAttempts || 0, recovered, gaps, payload.unfetchedSymbols.length - gaps);
   await atomicWriteFile(SCREENER_EXTENDED_OUT, JSON.stringify(payload));
   console.log(`[fetch-data] extended shard ${ok}/${syms.length} rows · fundamentals ${payload.fundamentalCount} (${payload.fundamentalCoveragePct}%) · US session ${payload.factorSessionDateByMarket.US || '-'}`);
   return { count: ok, universe: syms.length, asOf: payload.asOf };

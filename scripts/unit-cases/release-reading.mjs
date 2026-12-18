@@ -6,6 +6,10 @@ export default async function run({ load, fail }) {
   const noteDay = '2026-12-16';
   const context = { asOf: noteDay, nowMs: Date.parse(noteDay + 'T22:00:00Z'), day: { indexSplit: { date: noteDay, index: 'spx', sectors: [{ sector: 'Information Technology', contribution: 0.62 }] } } };
   const sale = { id: 'us-retail', date: noteDay, period: '2026-11-01', components: [{ id: 'retail', unit: 'mom', label: '판매', actual: 0, previous: 0.3 }], reaction: { date: noteDay, text: 'market', spxPct: 1 } };
+  const ppi = actual => R.releaseBrief({ ...sale, id: 'us-ppi', figures: 'price', components: [{actual}],
+    reaction: { ...sale.reaction, tnxBp: -2 } }, context);
+  ok(new Set([-0.1, 0, 0.1].map(x => ppi(x).context)).size === 3 && !ppi(0).source && ppi(0).market.includes('market'),
+    'producer price direction is independent of the retail survey on the same date');
   const joint = R.releaseBrief(sale, context);
   ok(joint.source && joint.market.includes('0.62') && joint.context, 'dated survey and matching sector contribution');
   ok(!R.releaseBrief(sale, { ...context, nowMs: Date.parse(noteDay + 'T13:45:00Z'), asOf: '2026-12-15' }).source, 'no future survey');

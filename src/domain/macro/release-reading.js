@@ -270,7 +270,15 @@ export function releaseBrief(reading, { day, asOf, nowMs }) {
   const { date, reaction, components, period } = reading;
   const closed = date <= asOf && reaction?.date === date;
   const market = closed ? Number(date.slice(5, 7)) + '/' + Number(date.slice(8)) + ' 종가 기준 ' + reaction.text + '.' : '';
-  if (reading.id !== 'us-retail') return { text: reading.print + '.', market };
+  if (reading.id !== 'us-retail') {
+    const ppi = reading.id === 'us-ppi' ? components[0]?.actual : null;
+    const context = !Number.isFinite(ppi) ? reading.read
+      : ppi <= -0.05 ? '생산자 물가는 내렸습니다. 소비자 물가도 둔화하면 추가 인상 부담이 줄어들 근거가 강해집니다.'
+        : ppi >= 0.05 ? '생산자 물가는 올랐습니다. 기업이 비용을 흡수하면 이익률에, 판매가에 반영하면 소비자 물가에 부담이 됩니다.'
+          : '생산자 물가는 전월과 비슷합니다. 한 달 수치만으로 물가 압력이 사라졌다고 보기 어렵습니다.';
+    const muted = closed && Math.abs(reaction.tnxBp) < RATE_DAY_MOVE_BP && Math.abs(reaction.spxPct) >= 1;
+    return { text: reading.figures, context, market: muted ? market + ' 금리 변화가 작아 주가 움직임을 이 발표만으로 설명하기 어렵습니다.' : market };
+  }
   const retail = components[0];
   const ref = surveyNotes.get(date);
   const survey = ref?.period === period.slice(0, 7) && nowMs >= Date.parse(ref.available) ? ref : null;
@@ -281,7 +289,7 @@ export function releaseBrief(reading, { day, asOf, nowMs }) {
   const contribution = closed && reaction.spxPct > 0 && Number.isFinite(tech?.contribution) && tech.contribution > 0
     ? '기술주가 지수 상승에 ' + pp(tech.contribution) + ' 기여했습니다.' : '';
   return {
-    text: monthName(period) + ' 미국 소매판매(명목) ' + componentText(retail) + '.',
+    text: '명목 판매액 ' + componentText(retail),
     context: [survey?.note, together || reading.band?.read].filter(Boolean).join(' '),
     market: [market, contribution, closed ? '하루 등락에는 다른 뉴스도 함께 반영됩니다.' : ''].filter(Boolean).join(' '),
     source: survey?.source

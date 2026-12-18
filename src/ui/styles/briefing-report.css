@@ -108,6 +108,21 @@
 #page-briefing .br-moved__cause a { color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
 /* The report's headline is 뉴스's; the row links there (briefing-day.js companyCause). */
 #page-briefing .br-moved__news { appearance: none; background: none; border: 0; padding: calc(12px - 0.5em) 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); cursor: pointer; }
+#page-briefing .br-release {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 18px;
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--color-text-secondary);
+  background: rgba(var(--ink-rgb), 0.04);
+}
+#page-briefing .br-release dt { font-weight: 700; color: var(--color-text-secondary); }
+#page-briefing .br-release dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  #page-briefing .br-release { grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+  #page-briefing .br-release dt:not(:first-child) { margin-top: 8px; }
+}
 #page-briefing .br-events__item a.br-moved__source { padding-block: calc(12px - 0.5em); color: inherit; text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), 0.25); }
 #page-briefing .br-day__more { margin-top: 12px; }
 /* v60.85 실적: one table — company, result, guidance, the price's answer. */

@@ -335,8 +335,11 @@ export function paintEventBlock(doc, events, story) {
     li.append(el(doc, 'b', `${shortDate(event.date)} ${event.title}`, 'br-events__title'));
     if (event.brief) {
       const { text, context, source, market } = event.brief;
-      li.append(el(doc, 'p', faceUnits(text)));
-      if (context) li.append(el(doc, 'p', context));
+      const evidence = el(doc, 'dl', null, 'br-release');
+      for (const [label, line] of [['발표 수치', text], ['경기 해석', context], ['시장 반응', market]]) {
+        if (line) evidence.append(el(doc, 'dt', label), el(doc, 'dd', faceUnits(line)));
+      }
+      li.append(evidence);
       if (source) {
         const link = el(doc, 'a', 'PMI 보도 · Reuters', 'br-moved__source');
         link.href = source;
@@ -344,7 +347,6 @@ export function paintEventBlock(doc, events, story) {
         link.rel = 'noopener noreferrer';
         li.append(link);
       }
-      if (market) li.append(el(doc, 'p', faceUnits(market)));
     } else if (event.reading?.text) li.append(doc.createTextNode(` ${faceUnits(event.reading.text)}`));
     list.append(li);
   }
@@ -402,15 +404,20 @@ function paintEvents(doc, root, store, { asOf, week, history, briefs, day, macro
       const news = store?.getState?.()?.news?.items || root?._allNewsItems || [];
       const later = stories.selectIntradayNews(root?._serverNewsIntraday || [], { cycleEndMs: Date.parse(root?._serverDataMeta?.newsCycleEnd || ''), canonical: news, nowMs });
       const items = events.sessionEvents({ asOf, ...context }).events;
-      const retail = context.releases.find(row => row.id === 'us-retail' && row.state === 'in');
-      const item = retail && items.find(event => event.id === 'release:' + retail.id + ':' + retail.date);
-      if (item) item.brief = release.releaseBrief(retail, { day, asOf, nowMs });
+      const shown = new Set();
+      for (const reading of context.releases) {
+        if (reading.state !== 'in') continue;
+        const item = items.find(event => event.id === 'release:' + reading.id + ':' + reading.date);
+        if (!item) continue;
+        item.brief = release.releaseBrief(reading, { day, asOf, nowMs });
+        shown.add(reading.id);
+      }
       paintEventBlock(doc, items, top.topCitedStory({ news, later, day, asOf }));
       const points = doc.getElementById('briefing-read-points');
       const lead = release.leadReleaseReading(release.releaseInputsOf(root, nowMs));
-      if (lead && !(item && lead.id === retail.id) && points?.isConnected && !points.querySelector('.br-read__release')) {
+      if (lead && !shown.has(lead.id) && points?.isConnected && !points.querySelector('.br-read__release')) {
         const brief = release.releaseBrief(lead, { day, asOf, nowMs });
-        points.append(el(doc, 'li', faceUnits([brief.text, brief.market].filter(Boolean).join(' ')), 'br-read__release'));
+        points.append(el(doc, 'li', faceUnits([lead.name, brief.text, brief.context, brief.market].filter(Boolean).join(' ')), 'br-read__release'));
       }
       const monday = week?.rows?.[0]?.date;
       if (monday) paintWeekMarks(doc, events.eventMarksByDate(events.eventsBetween({ from: monday, to: asOf, ...context })));

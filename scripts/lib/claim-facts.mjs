@@ -334,7 +334,7 @@ export function consensusFacts(symbol, { estimate = null, row = null } = {}) {
   const price = known(row?.valuationPrice) ?? known(row?.pePrice) ?? known(row?.pbPrice);
   const fwdEps = readNumber(estimate.fwd.eps), trailingEps = readNumber(estimate.trailing.eps);
   const session = String(row?.factorSessionDate || '').slice(0, 10) || null;
-  const growth = trailingEps > 0 && fwdEps != null ? (fwdEps / trailingEps - 1) * 100 : null;
+  const growth = pctChange(fwdEps, trailingEps);
   const values = { price, fwdEps, trailingEps, fwdPe: price > 0 && fwdEps > 0 ? price / fwdEps : null, trailingPe: price > 0 && trailingEps > 0 ? price / trailingEps : null,
     growth, drop: growth == null ? null : -growth, ret1m: known(row?.ret1m), pctFrom52wHigh: known(row?.pctFrom52wHigh), reportedPe: known(row?.pe),
     // 이 주가가 반영하는 것 (priced-in.js): the close against its 52-week closing high, and the estimate cut that

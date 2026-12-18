@@ -17,6 +17,7 @@
 //     written outside the composer (day-account, fiscal-read, quarter-read: none; market-read: only its unconverted
 //     statements, never more).
 //   node scripts/ci-sentence-claim-replay-check.mjs [--verbose]
+import { strictEqual } from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot as ROOT, readJson } from './lib/repo-fs.mjs';
@@ -38,6 +39,12 @@ import { expandShardRow } from '../src/data/screener-extended.js';
 import { createScreenerProvider } from '../src/data/providers/screener.js';
 import { normalizeScreener } from '../src/data/normalize/screener.js';
 import { filerFacts, addPeerFacts, consensusFacts } from './lib/claim-facts.mjs';
+
+// Half a percentage point must not drift below the rounding boundary during the independent replay.
+for (const [eps, expected] of [[6.02, 7.5], [5.18, -7.5], [null, null]]) {
+  const estimate = { fwd: { eps }, trailing: { eps: 5.6 } };
+  strictEqual(consensusFacts('TEST', { estimate })['consensus:TEST'].values.growth, expected);
+}
 import { reconcileFiscalHistory, financialKind } from '../src/domain/fundamental/fiscal-read.js';
 import { buildEarningsQuality } from '../src/domain/fundamental/earnings-quality.js';
 import { buildAccrualRead } from '../src/domain/fundamental/analysis-read.js';
