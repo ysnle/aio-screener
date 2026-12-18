@@ -1,14 +1,14 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-18T01:09:32.513Z",
+ "generatedAt": "2026-12-18T01:56:41.358Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3856,
- "stored": 3476,
- "attempted": 13,
+ "eligible": 3855,
+ "stored": 3475,
+ "attempted": 0,
  "updated": 0,
  "failures": [
   {
@@ -4826,8 +4826,8 @@
   "SCZM",
   "TRBG"
  ],
- "pointInTimeCoverage": 3476,
- "pointInTimeAcceptedCoverage": 3476,
+ "pointInTimeCoverage": 3475,
+ "pointInTimeAcceptedCoverage": 3475,
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
@@ -4835,27 +4835,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:50197624484",
-  "attemptedAt": "2026-12-18T01:09:08.880Z",
+  "runId": "gha:50204298914",
+  "attemptedAt": "2026-12-18T01:56:25.630Z",
   "sourceRevision": "sec-company-tickers:d800509a6c337c9f2359bfb23d30218dd39121993213f5a0dd1296a670b464f6",
   "inputWatermarks": {
-   "universe": "2026-12-18T01:09:07.125Z",
+   "universe": "2026-12-18T01:56:23.735Z",
    "screener": "2026-12-17T22:48:48.405Z",
-   "previousArtifact": "2026-12-17T22:34:13.923Z"
+   "previousArtifact": "2026-12-18T01:09:32.513Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3856,
-   "attempted": 13,
+   "eligible": 3855,
+   "attempted": 0,
    "updated": 0,
-   "retained": 3476,
+   "retained": 3475,
    "pendingEligible": 380
   },
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 387,
@@ -4865,8 +4865,8 @@
   },
   "lastSuccessfulObservation": "2026-12-17T22:33:58.618Z",
   "publication": {
-   "status": "NO_REFRESH_RETAINED",
-   "reason": "every attempted target failed; previously stored rows stay published",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -327018,103 +327018,6 @@
    },
    "quarterHistory": "2024-12-31:597.1:98:d:153.9:351.2;2025-03-31:805.2:134.3:r:128.1:377.9;2025-06-30:439:27.5:r:145.2:260.8;2025-09-30:430.2:24.9:r:173:251.4;2025-12-31:635.6:104.9:d:172.4:389;2026-03-31:780.7:131:r:146.8:383.4;2026-06-30:452.8:38.2:r:157.9:282.1;2026-09-30:466.1:41:r:186.3:256.8"
   },
-  "ENVXW": {
-   "symbol": "ENVXW",
-   "cik": "0001828318",
-   "entityName": "Enovix Corp",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-28",
-   "observedAt": "2025-12-28",
-   "filedAt": "2026-02-25",
-   "acceptedAt": "2026-02-25T21:18:34.000Z",
-   "availableAt": "2026-11-13T00:27:55.000Z",
-   "transportFetchedAt": "2026-11-30T07:38:55.820Z",
-   "reportAgeDays": 337,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001828318-26-000006",
-    "netIncome": "0001828318-26-000006",
-    "equity": "0001828318-26-000006",
-    "sharesOutstanding": "0001828318-26-000072"
-   },
-   "operandAvailability": {
-    "revenue": "2026-02-25T21:18:34.000Z",
-    "netIncome": "2026-02-25T21:18:34.000Z",
-    "equity": "2026-02-25T21:18:34.000Z",
-    "sharesOutstanding": "2026-11-13T00:27:55.000Z",
-    "priorRevenue": "2026-02-25T21:18:34.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-02-25T21:18:34.000Z",
-    "margin": "2026-02-25T21:18:34.000Z",
-    "roe": "2026-02-25T21:18:34.000Z",
-    "pe": "2026-11-13T00:27:55.000Z",
-    "pb": "2026-11-13T00:27:55.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-11-30T07:38:55.820Z",
-   "form": "10-K",
-   "accession": "0001828318-26-000006",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": 31821000,
-   "netIncome": -156741000,
-   "equity": 271214000,
-   "equityBasis": "parent",
-   "sharesOutstanding": 212206365,
-   "sharesCheck": "consistent",
-   "sharesBasis": "dei-cover-latest",
-   "sharesObservedAt": "2026-11-06",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "Revenues",
-   "coverage": [
-    "revenue",
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "revGrowth",
-    "margin",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 345,
-    "acceptedTimeCount": 345,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": 37.9,
-   "margin": -492.6,
-   "roe": -60.5,
-   "peEarnings": {
-    "basis": "ttm",
-    "concept": "common",
-    "value": -158259000,
-    "through": "2026-10-04",
-    "availableAt": "2026-11-13T00:27:55.000Z",
-    "derivedQuarter": true
-   },
-   "roeBasis": "average-equity",
-   "equityPrior": 246741000,
-   "pbEquity": {
-    "value": 169069000,
-    "periodEnd": "2026-10-04"
-   },
-   "quarterHistory": "2024-12-29:9.717:-37.465:d:7.664:4.566;2025-03-30:5.098:-23.51:r:10.483:2.897;2025-06-29:7.468:-44.528:r:13.385:4.244;2025-09-28:7.99:-53.713:r:15.224:4.631;2025-12-28:11.265:-34.99:d:13.617:4.421;2026-04-05:7.6:-38.26:r:16.451:3.943;2026-07-05:9.024:-43.063:r:17.52:3.097;2026-10-04:11.039:-41.946:r:19.849:4.277"
-  },
   "FDGX": {
    "symbol": "FDGX",
    "cik": "0002068454",
@@ -330944,9 +330847,9 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3813,
-  "eligible": 3856,
-  "passAttempted": 40,
+  "classified": 3812,
+  "eligible": 3855,
+  "passAttempted": 43,
   "passUpdated": 0,
   "passFailed": 0
  },
@@ -337898,12 +337801,6 @@
    "description": "Miscellaneous Electrical Machinery, Equipment & Supplies",
    "cik": "0001828318",
    "observedAt": "2026-12-02T22:32:27.337Z"
-  },
-  "ENVXW": {
-   "sic": "3690",
-   "description": "Miscellaneous Electrical Machinery, Equipment & Supplies",
-   "cik": "0001828318",
-   "observedAt": "2026-11-30T07:37:35.265Z"
   },
   "EOCN": {
    "sic": "2834",
