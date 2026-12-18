@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-18T01:24:42.430Z",
-  "attemptedAt": "2026-12-18T01:24:42.430Z",
-  "lastSuccessfulAt": "2026-12-18T01:24:42.430Z",
+  "generatedAt": "2026-12-18T02:02:32.479Z",
+  "attemptedAt": "2026-12-18T02:02:32.479Z",
+  "lastSuccessfulAt": "2026-12-18T02:02:32.479Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-04T01:24:37.712Z",
-  "until": "2026-12-18T01:24:37.712Z",
+  "since": "2026-12-04T02:02:27.278Z",
+  "until": "2026-12-18T02:02:27.278Z",
   "current24hWindow": {
     "start": "2026-12-16T23:00:00.000Z",
     "end": "2026-12-17T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1024,
-      "freshCount": 39,
-      "eligibleTextCount": 1000,
+      "count": 1023,
+      "freshCount": 19,
+      "eligibleTextCount": 999,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -95,11 +95,11 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 241,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 241,
       "selectedCount": 120,
       "error": null,
@@ -111,9 +111,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 778,
+      "count": 775,
       "freshCount": 19,
-      "eligibleTextCount": 778,
+      "eligibleTextCount": 775,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -137,30 +137,30 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2043,
-  "retainedItemCount": 404,
+  "count": 2039,
+  "retainedItemCount": 384,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2043,
-    "eligibleTextCount": 2019,
+    "observedCount": 2039,
+    "eligibleTextCount": 2015,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 767,
-    "photoPostCount": 679,
+    "mediaAttachedCount": 764,
+    "photoPostCount": 676,
     "documentPostCount": 0,
     "imageOnlyCount": 4,
     "highSignalCount": 519,
     "broadSignalCount": 1015,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 18.2,
+    "selectedRawCoveragePct": 18.3,
     "selectedOfObservedPct": 18,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 701,
+    "market-note": 698,
     "semi": 650,
     "power": 258,
     "ai-policy": 209,
@@ -169,7 +169,7 @@
     "earnings": 256,
     "japan": 60,
     "credit": 83,
-    "macro": 356,
+    "macro": 355,
     "flows": 55,
     "geo": 212,
     "kr-market": 99,
@@ -180,7 +180,7 @@
   },
   "tickerCounts": {
     "NVDA": 271,
-    "TSLA": 38,
+    "TSLA": 37,
     "LLY": 2,
     "MU": 65,
     "AAPL": 23,
@@ -282,14 +282,14 @@
     "NVO": 1
   },
   "themes": [
-    "Market Notes (701 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — AWS는 2027년 3월까지 모든 외부 공개 연결에 양자내성암호를 적용할 계획. 현재 AWS 서비스의...",
+    "Market Notes (698 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와...",
     "Semiconductors/Memory (650 posts in 14-day research window): a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와 실물경제 전반으로 확장되는 해가 될 전망. 1. 피지컬 AI의 본격적인 개화 SpaceX와 테슬라에서 시작된...",
-    "Macro/Rates (356 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:...",
+    "Macro/Rates (355 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:...",
     "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
     "Earnings/Corporate (256 posts in 14-day research window): Anthropic 제3자 전문가 인터뷰: 2027년 매출 구성, 에이전트 토큰 폭발, 그리고 실제 성장의 원천 1. 런레이트(연환산 매출) 추이: 마지막으로 공개된 수치는 2026년 10월 기준 연환산 매출...",
     "Geopolitics (212 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (209 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를...",
-    "Equity/Analyst (117 posts in 14-day research window): 앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
+    "Equity/Analyst (117 posts in 14-day research window): 애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
   ],
   "catalysts": [
     {
@@ -339,7 +339,7 @@
     },
     {
       "key": "TSLA",
-      "count": 38,
+      "count": 37,
       "text": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와 실물경제 전반으로 확장되는 해가 될 전망. 1. 피지컬 AI의 본격적인 개화 SpaceX와 테슬라에서 시작된..."
     },
     {
@@ -360,7 +360,7 @@
       "topics": [
         "macro"
       ],
-      "count": 356,
+      "count": 355,
       "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) • 나스닥: 24,366.52 (+3.91%) • 러셀 2000: 2,667.82 (+2.34%) • VIX:..."
     },
     {
@@ -424,7 +424,7 @@
         "kr-market"
       ],
       "count": 99,
-      "focus": "코스피 야간선물 3.8% 상승중"
+      "focus": "No retained full-text sample; 99 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -433,7 +433,7 @@
         "equity"
       ],
       "count": 117,
-      "focus": "앤트로픽( $ANT ) 월가 12개 증권사 신규 커버리지 종합 12개 증권사 모두 매수(Buy) 의견 제시. 목표주가는 대부분 비슷하지만 각 증권사가 주목하는 성장 동력과 리스크에는 차이가 존재. 증권사별..."
+      "focus": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
     },
     {
       "id": "crypto",
@@ -495,8 +495,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 701,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 아마존 (AMZN) — AWS는 2027년 3월까지 모든 외부 공개 연결에 양자내성암호를 적용할 계획. 현재 AWS 서비스의..."
+      "count": 698,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와..."
     }
   ],
   "pageMap": {
@@ -843,13 +843,11 @@
       "datetime": "2026-12-17T20:36:10.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
         "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -858,8 +856,7 @@
         "AVGO",
         "MU",
         "SNDK"
-      ],
-      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
+      ]
     },
     {
       "id": "insidertracking/71956",
@@ -868,13 +865,11 @@
       "datetime": "2026-12-17T20:34:18.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -885,8 +880,7 @@
         "MU",
         "ORCL",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와..."
+      ]
     },
     {
       "id": "insidertracking/71941",
@@ -2178,10 +2172,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스...",
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스..."
+      ]
     },
     {
       "id": "insidertracking/71968",
@@ -2190,7 +2184,7 @@
       "datetime": "2026-12-17T21:00:49.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2200,8 +2194,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 18일 미장 마감 S&P 500 - 7,184.90 +3.02% 다우 30 - 48,900.98 +2.05% 나스닥 - 24,366.52 +3.91% 러셀 2000 - 2,667.82..."
+      "summary": "2026년 12월 18일 미장 마감 S&P 500 - 7,184.90 +3.02% 다우 30 - 48,900.98 +2.05% 나스닥 - 24,366.52 +3.91% 러셀 2000 - 2,667.82...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71964",
@@ -2210,7 +2204,6 @@
       "datetime": "2026-12-17T20:44:42.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "power",
         "earnings"
       ],
       "score": 53,
@@ -2221,8 +2214,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "퓨얼셀 에너지(FCEL) Q4 2026 어닝콜 요약 긍정 요인: • 제품 매출 성장. 4분기 제품 매출은 3,450만달러로 15% 증가. 한국향 출하와 FIT Energy 초기 공급이 기여했으며 30MW 주문..."
+      "summary": "퓨얼셀 에너지(FCEL) Q4 2026 어닝콜 요약 긍정 요인: • 제품 매출 성장. 4분기 제품 매출은 3,450만달러로 15% 증가. 한국향 출하와 FIT Energy 초기 공급이 기여했으며 30MW 주문...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71963",
@@ -2231,8 +2225,6 @@
       "datetime": "2026-12-17T20:43:42.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro",
-        "kr-market",
         "earnings"
       ],
       "score": 65,
@@ -2243,8 +2235,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "액센츄어(ACN) Q1 2027 어닝콜 요약 긍정 요인: • 견조한 매출·수주 성장. 1분기 매출은 194억달러로 현지통화 기준 5% 증가. 신규 수주는 215억달러, Book-to-Bill 1.1배를..."
+      "summary": "액센츄어(ACN) Q1 2027 어닝콜 요약 긍정 요인: • 견조한 매출·수주 성장. 1분기 매출은 194억달러로 현지통화 기준 5% 증가. 신규 수주는 215억달러, Book-to-Bill 1.1배를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71960",
@@ -2253,18 +2246,16 @@
       "datetime": "2026-12-17T20:39:38.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "ai-policy",
         "healthcare"
       ],
       "score": 74,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City...",
       "tickers": [
         "MRNA",
         "ANET",
         "LSCC"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
+      ]
     },
     {
       "id": "insidertracking/71959",
@@ -2273,15 +2264,12 @@
       "datetime": "2026-12-17T20:38:07.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "earnings",
-        "power",
-        "kr-market"
+        "earnings"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
-      "tickers": [],
-      "summary": "실적 발표 정리 (2026년 12월 18일) 카맥스 (KMX) FY2027 3분기 실적 • 매출: 66억8,000만 달러 (예상 66억3,000만 달러 / YoY +15.3%) • 조정 EPS: $0.76..."
+      "summary": "실적 발표 정리 (2026년 12월 18일) 카맥스 (KMX) FY2027 3분기 실적 • 매출: 66억8,000만 달러 (예상 66억3,000만 달러 / YoY +15.3%) • 조정 EPS: $0.76...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71958",
@@ -2290,13 +2278,11 @@
       "datetime": "2026-12-17T20:36:10.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
         "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2305,8 +2291,7 @@
         "AVGO",
         "MU",
         "SNDK"
-      ],
-      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
+      ]
     },
     {
       "id": "insidertracking/71956",
@@ -2315,13 +2300,11 @@
       "datetime": "2026-12-17T20:34:18.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2332,8 +2315,7 @@
         "MU",
         "ORCL",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와..."
+      ]
     },
     {
       "id": "insidertracking/71945",
@@ -3620,8 +3602,7 @@
       "datetime": "2026-12-17T00:01:31.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
@@ -3631,13 +3612,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "도널드 J. 트럼프 지난 9월 저와 세계에서 가장 중요한 기술 기업들의 수장들이 서명한 역사적인 ‘초지능(Super Intelligence)에 관한 백악관 협정’은 대단한 성공을 거두었습니다. 제가 이끄는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ],
-      "summary": "도널드 J. 트럼프 지난 9월 저와 세계에서 가장 중요한 기술 기업들의 수장들이 서명한 역사적인 ‘초지능(Super Intelligence)에 관한 백악관 협정’은 대단한 성공을 거두었습니다. 제가 이끄는..."
+      ]
     },
     {
       "id": "bornlupin/21645",
@@ -3649,13 +3630,12 @@
         "power",
         "equity"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
+      "summary": "루이지애나주, 메타 데이터센터용 신규 발전소 7기 건설 승인 루이지애나주 공공서비스위원회(LPSC)는 약 8시간에 걸친 논의 끝에 메타(META)의 리치랜드 패리시 데이터센터에 전력을 공급하기 위한...",
       "tickers": [
         "META"
-      ],
-      "summary": "루이지애나주, 메타 데이터센터용 신규 발전소 7기 건설 승인 루이지애나주 공공서비스위원회(LPSC)는 약 8시간에 걸친 논의 끝에 메타(META)의 리치랜드 패리시 데이터센터에 전력을 공급하기 위한..."
+      ]
     },
     {
       "id": "HANAchina/74131",
@@ -3713,13 +3693,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "마이클 버리가 하루 만에 엔비디아(NVDA) 풋옵션에서 콜옵션으로 전환 이번 포지션의 주된 목적은 AI 관련주의 급격한 반등에 대비하기 위한 것입니다. 버리는 수요일 자신의 서브스택 ‘Cassandra...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "마이클 버리가 하루 만에 엔비디아(NVDA) 풋옵션에서 콜옵션으로 전환 이번 포지션의 주된 목적은 AI 관련주의 급격한 반등에 대비하기 위한 것입니다. 버리는 수요일 자신의 서브스택 ‘Cassandra..."
+      ]
     },
     {
       "id": "bornlupin/21643",
@@ -3738,8 +3718,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다...."
+      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21642",
@@ -3758,10 +3739,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로..."
+      ]
     },
     {
       "id": "bornlupin/21640",
@@ -3773,13 +3755,12 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력..."
+      ]
     },
     {
       "id": "bornlupin/21639",
@@ -3790,11 +3771,10 @@
       "tags": [
         "healthcare"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합..."
+      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21638",
@@ -3805,13 +3785,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을..."
+      ]
     },
     {
       "id": "insidertracking/71891",
@@ -3853,17 +3832,16 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": "로이터 단독)스페이스X, 브로드컴과 자체 AI 반도체 개발 스페이스X(SPCX)가 브로드컴(AVGO)과 자체 AI 반도체를 공동 개발하고 있으며, 생산은 TSMC(TSM)에 위탁할 계획 ① 자체 AI 반도체...",
       "tickers": [
         "NVDA",
         "TSLA",
         "GOOG",
         "AVGO",
         "TSM"
-      ],
-      "summary": "로이터 단독)스페이스X, 브로드컴과 자체 AI 반도체 개발 스페이스X(SPCX)가 브로드컴(AVGO)과 자체 AI 반도체를 공동 개발하고 있으며, 생산은 TSMC(TSM)에 위탁할 계획 ① 자체 AI 반도체..."
+      ]
     },
     {
       "id": "insidertracking/71886",
@@ -3891,13 +3869,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "베선트 “중국에 엔비디아 H200 판매 허용” 스콧 베선트 미국 재무장관은 미국 기업들이 중국에 저사양 반도체를 판매하는 것이 미국에 유익하다고 강조. 엔비디아 H200급 이하의 AI 반도체는 중국 판매를...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "베선트 “중국에 엔비디아 H200 판매 허용” 스콧 베선트 미국 재무장관은 미국 기업들이 중국에 저사양 반도체를 판매하는 것이 미국에 유익하다고 강조. 엔비디아 H200급 이하의 AI 반도체는 중국 판매를..."
+      ]
     },
     {
       "id": "insidertracking/71883",
@@ -4207,14 +4185,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 80,
       "hasText": true,
+      "summary": "공식) 애플·마이크론, 미국산 메모리 공급을 위한 파트너십 확대 애플($AAPL)과 마이크론($MU)은 기존의 장기적인 파트너십을 확대하는 일련의 전략적 계약을 체결했다고 발표했습니다. - 마이크론은...",
+      "lead": 1,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": "공식) 애플·마이크론, 미국산 메모리 공급을 위한 파트너십 확대 애플($AAPL)과 마이크론($MU)은 기존의 장기적인 파트너십을 확대하는 일련의 전략적 계약을 체결했다고 발표했습니다. - 마이크론은..."
+      ]
     },
     {
       "id": "insidertracking/71860",
@@ -4362,16 +4340,12 @@
       "datetime": "2026-12-16T12:24:24.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "power",
-        "semi",
-        "crypto",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum..."
+      "summary": "윌리엄 블레어, 데이터센터 양자내성암호 전환 최대 수혜주 5개 선정 윌리엄 블레어(William Blair)는 수요일 투자자 노트를 통해 데이터센터의 양자내성암호(PQC·Post-Quantum...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71849",
@@ -4396,16 +4370,15 @@
       "datetime": "2026-12-16T12:07:06.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
+      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "블룸버그) AI, 마침내 차세대 킬러 애플리케이션을 찾았다 AI의 차세대 킬러 애플리케이션은 해킹과 사이버보안이 될 수 있다. 지난 2년간 코딩은 AI의 가장 큰 기업용 활용 분야였다 . 그러나 AI 기업들은..."
+      ]
     },
     {
       "id": "HANAchina/74125",
@@ -4587,14 +4560,14 @@
       "datetime": "2026-12-16T05:19:20.000Z",
       "localDateKst": "2026-12-16",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 69,
       "hasText": true,
+      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "[테슬라 FSD 유럽승인: Physical AI수익 창출 본격화] 안녕하세요. 삼성 모빌리티 임은영입니다. 12월 15일, 테슬라의 감독형 FSD가 EU 전역 승인 표결을 통과했습니다. 4월 네덜란드 최초..."
+      ]
     },
     {
       "id": "insidertracking/71826",
@@ -4677,8 +4650,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "메타 Muse 인도 출시"
+      "summary": "메타 Muse 인도 출시",
+      "tickers": []
     },
     {
       "id": "bornlupin/21627",
@@ -8539,10 +8512,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스...",
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스..."
+      ]
     },
     {
       "id": "insidertracking/71968",
@@ -8551,7 +8524,7 @@
       "datetime": "2026-12-17T21:00:49.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8561,8 +8534,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 18일 미장 마감 S&P 500 - 7,184.90 +3.02% 다우 30 - 48,900.98 +2.05% 나스닥 - 24,366.52 +3.91% 러셀 2000 - 2,667.82..."
+      "summary": "2026년 12월 18일 미장 마감 S&P 500 - 7,184.90 +3.02% 다우 30 - 48,900.98 +2.05% 나스닥 - 24,366.52 +3.91% 러셀 2000 - 2,667.82...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71964",
@@ -8571,7 +8544,6 @@
       "datetime": "2026-12-17T20:44:42.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "power",
         "earnings"
       ],
       "score": 53,
@@ -8582,8 +8554,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "퓨얼셀 에너지(FCEL) Q4 2026 어닝콜 요약 긍정 요인: • 제품 매출 성장. 4분기 제품 매출은 3,450만달러로 15% 증가. 한국향 출하와 FIT Energy 초기 공급이 기여했으며 30MW 주문..."
+      "summary": "퓨얼셀 에너지(FCEL) Q4 2026 어닝콜 요약 긍정 요인: • 제품 매출 성장. 4분기 제품 매출은 3,450만달러로 15% 증가. 한국향 출하와 FIT Energy 초기 공급이 기여했으며 30MW 주문...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71963",
@@ -8592,8 +8565,6 @@
       "datetime": "2026-12-17T20:43:42.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro",
-        "kr-market",
         "earnings"
       ],
       "score": 65,
@@ -8604,8 +8575,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "액센츄어(ACN) Q1 2027 어닝콜 요약 긍정 요인: • 견조한 매출·수주 성장. 1분기 매출은 194억달러로 현지통화 기준 5% 증가. 신규 수주는 215억달러, Book-to-Bill 1.1배를..."
+      "summary": "액센츄어(ACN) Q1 2027 어닝콜 요약 긍정 요인: • 견조한 매출·수주 성장. 1분기 매출은 194억달러로 현지통화 기준 5% 증가. 신규 수주는 215억달러, Book-to-Bill 1.1배를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/71960",
@@ -8614,18 +8586,16 @@
       "datetime": "2026-12-17T20:39:38.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "ai-policy",
         "healthcare"
       ],
       "score": 74,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City...",
       "tickers": [
         "MRNA",
         "ANET",
         "LSCC"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
+      ]
     },
     {
       "id": "insidertracking/71959",
@@ -8634,15 +8604,12 @@
       "datetime": "2026-12-17T20:38:07.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "earnings",
-        "power",
-        "kr-market"
+        "earnings"
       ],
-      "lead": 1,
       "score": 61,
       "hasText": true,
-      "tickers": [],
-      "summary": "실적 발표 정리 (2026년 12월 18일) 카맥스 (KMX) FY2027 3분기 실적 • 매출: 66억8,000만 달러 (예상 66억3,000만 달러 / YoY +15.3%) • 조정 EPS: $0.76..."
+      "summary": "실적 발표 정리 (2026년 12월 18일) 카맥스 (KMX) FY2027 3분기 실적 • 매출: 66억8,000만 달러 (예상 66억3,000만 달러 / YoY +15.3%) • 조정 EPS: $0.76...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71958",
@@ -8651,13 +8618,11 @@
       "datetime": "2026-12-17T20:36:10.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
         "equity"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8666,8 +8631,7 @@
         "AVGO",
         "MU",
         "SNDK"
-      ],
-      "summary": "애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
+      ]
     },
     {
       "id": "insidertracking/71956",
@@ -8676,13 +8640,11 @@
       "datetime": "2026-12-17T20:34:18.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8693,8 +8655,7 @@
         "MU",
         "ORCL",
         "SMCI"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와..."
+      ]
     },
     {
       "id": "insidertracking/71945",
@@ -9981,8 +9942,7 @@
       "datetime": "2026-12-17T00:01:31.000Z",
       "localDateKst": "2026-12-17",
       "tags": [
-        "semi",
-        "equity"
+        "market-note"
       ],
       "score": 88,
       "hasText": true,
@@ -9992,13 +9952,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "도널드 J. 트럼프 지난 9월 저와 세계에서 가장 중요한 기술 기업들의 수장들이 서명한 역사적인 ‘초지능(Super Intelligence)에 관한 백악관 협정’은 대단한 성공을 거두었습니다. 제가 이끄는...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG",
         "AMZN"
-      ],
-      "summary": "도널드 J. 트럼프 지난 9월 저와 세계에서 가장 중요한 기술 기업들의 수장들이 서명한 역사적인 ‘초지능(Super Intelligence)에 관한 백악관 협정’은 대단한 성공을 거두었습니다. 제가 이끄는..."
+      ]
     },
     {
       "id": "bornlupin/21645",
@@ -10010,13 +9970,12 @@
         "power",
         "equity"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
+      "summary": "루이지애나주, 메타 데이터센터용 신규 발전소 7기 건설 승인 루이지애나주 공공서비스위원회(LPSC)는 약 8시간에 걸친 논의 끝에 메타(META)의 리치랜드 패리시 데이터센터에 전력을 공급하기 위한...",
       "tickers": [
         "META"
-      ],
-      "summary": "루이지애나주, 메타 데이터센터용 신규 발전소 7기 건설 승인 루이지애나주 공공서비스위원회(LPSC)는 약 8시간에 걸친 논의 끝에 메타(META)의 리치랜드 패리시 데이터센터에 전력을 공급하기 위한..."
+      ]
     },
     {
       "id": "HANAchina/74131",
@@ -10074,13 +10033,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "마이클 버리가 하루 만에 엔비디아(NVDA) 풋옵션에서 콜옵션으로 전환 이번 포지션의 주된 목적은 AI 관련주의 급격한 반등에 대비하기 위한 것입니다. 버리는 수요일 자신의 서브스택 ‘Cassandra...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "마이클 버리가 하루 만에 엔비디아(NVDA) 풋옵션에서 콜옵션으로 전환 이번 포지션의 주된 목적은 AI 관련주의 급격한 반등에 대비하기 위한 것입니다. 버리는 수요일 자신의 서브스택 ‘Cassandra..."
+      ]
     },
     {
       "id": "bornlupin/21643",
@@ -10099,8 +10058,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다...."
+      "summary": "Intelligence (DesignArena) 메타의 Muse Video 2가 전 세계 동영상 생성 AI 모델 1위에 등극했습니다. 이에 따라 메타는 종합적으로 세계 1위 동영상 AI 연구기관이 되었습니다....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21642",
@@ -10119,10 +10079,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "미국 상무부 공식 발표 미국의 최첨단 반도체는 미국에서 생산될 것입니다. 삼성전자는 총 5개의 첨단 반도체 생산공장을 건설하기 위해 텍사스 반도체 투자 규모를 기존 370억 달러에서 1,330억 달러로..."
+      ]
     },
     {
       "id": "bornlupin/21640",
@@ -10134,13 +10095,12 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 2030년 DDR6 시대 진입 전망…LPDDR의 AI 서버 시장 진출로 세대교체 가속화 - digitimes AI 서버의 메모리 대역폭과 에너지 효율에 대한 요구가 지속적으로 높아지면서 저전력..."
+      ]
     },
     {
       "id": "bornlupin/21639",
@@ -10151,11 +10111,10 @@
       "tags": [
         "healthcare"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합..."
+      "summary": "일라이 릴리( $LLY ), 경구용 GLP-1 치료제 유럽서 제2형 당뇨병 치료 승인 - WSJ 일라이 릴리의 경구용 GLP-1 치료제 파운데이요(Foundayo, 성분명 오르포글리프론)가 유럽연합...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21638",
@@ -10166,13 +10125,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "삼성전자, 미국 텍사스 반도체 투자 1,330억 달러로 확대 - 로이터 삼성전자가 미국 텍사스주 반도체 투자 규모를 기존 대비 3배 이상인 최대 1,330억 달러(133B)로 확대하고, 반도체 공장 3곳을..."
+      ]
     },
     {
       "id": "insidertracking/71891",
