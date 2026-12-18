@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-18T10:22:01.360Z",
-  "attemptedAt": "2026-12-18T10:22:01.360Z",
-  "lastSuccessfulAt": "2026-12-18T10:22:01.360Z",
+  "generatedAt": "2026-12-18T10:53:22.851Z",
+  "attemptedAt": "2026-12-18T10:53:22.851Z",
+  "lastSuccessfulAt": "2026-12-18T10:53:22.851Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-04T10:21:55.847Z",
-  "until": "2026-12-18T10:21:55.847Z",
+  "since": "2026-12-04T10:53:17.072Z",
+  "until": "2026-12-18T10:53:17.072Z",
   "current24hWindow": {
     "start": "2026-12-16T23:00:00.000Z",
     "end": "2026-12-17T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 1019,
-      "freshCount": 38,
-      "eligibleTextCount": 995,
+      "count": 1015,
+      "freshCount": 19,
+      "eligibleTextCount": 991,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 240,
+      "count": 239,
       "freshCount": 20,
-      "eligibleTextCount": 240,
+      "eligibleTextCount": 239,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -137,38 +137,38 @@
       "lastPostId": 26057
     }
   ],
-  "count": 2034,
-  "retainedItemCount": 399,
+  "count": 2029,
+  "retainedItemCount": 389,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 2034,
-    "eligibleTextCount": 2010,
+    "observedCount": 2029,
+    "eligibleTextCount": 2005,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 760,
+    "mediaAttachedCount": 759,
     "photoPostCount": 671,
     "documentPostCount": 0,
     "imageOnlyCount": 4,
     "highSignalCount": 520,
-    "broadSignalCount": 1020,
+    "broadSignalCount": 1019,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
     "selectedRawCoveragePct": 18.4,
-    "selectedOfObservedPct": 18.1,
+    "selectedOfObservedPct": 18.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 690,
-    "earnings": 258,
+    "market-note": 687,
+    "earnings": 257,
     "semi": 651,
     "kr-market": 102,
     "healthcare": 97,
-    "power": 258,
+    "power": 257,
     "equity": 117,
     "geo": 217,
-    "macro": 359,
+    "macro": 358,
     "ai-policy": 201,
     "flows": 55,
     "credit": 85,
@@ -282,11 +282,11 @@
     "NVO": 1
   },
   "themes": [
-    "Market Notes (690 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와...",
+    "Market Notes (687 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •...",
     "Semiconductors/Memory (651 posts in 14-day research window): [메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한 실적을 발표 - 한편 차분기 가이던스의 경우 시장 기대 수준으로 제시되며 외형 성장 속도 둔화 우려에 동사...",
-    "Macro/Rates (359 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 18일 (금요일) 1. 미국 증시 선물 현황 다우: 48,949.3 (-0.05%) S&P500: 7,166.8 (-0.42%) 나스닥100: 27,137.6 (-0.98%) 러셀2000: 2,664.1 (-0.14%) VIX: 21.38 (+2.15%) 2....",
-    "Earnings/Corporate (258 posts in 14-day research window): 아마존 CEO 앤디 재시, All-In 인터뷰 “AWS는 2027년과 2028년 각각 40%의 매출 성장을 예상하며, 향후 10~20년 내 연매출 1조 달러를 돌파할 것으로 전망한다.” 1. AWS의 폭발적인...",
-    "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "Macro/Rates (358 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 18일 (금요일) 1. 미국 증시 선물 현황 다우: 48,949.3 (-0.05%) S&P500: 7,166.8 (-0.42%) 나스닥100: 27,137.6 (-0.98%) 러셀2000: 2,664.1 (-0.14%) VIX: 21.38 (+2.15%) 2....",
+    "Earnings/Corporate (257 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+    "AI Power/Grid (257 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
     "Geopolitics (217 posts in 14-day research window): >>미중 기술전쟁, 반도체에서 AI 데이터센터로 확산…대만 공급망도 선택 압박, 중소형 업체 타격 우려 (대만공상시보) •중국과 미국의 기술 갈등이 반도체를 넘어 AI 데이터센터 분야로 확대될 가능성이...",
     "AI Policy/Export Controls (201 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 사이버보안 특화 AI 모델 '제미나이 티타늄' 출시. 비교 대상 8개 사이버보안 벤치마크에서 모두 1위를...",
     "Equity/Analyst (117 posts in 14-day research window): 애널리스트 평가 (2026년 12월 18일) 투자의견 상향 • 퍼스트 솔라 (FSLR) GLJ 리서치 | Hold → Buy 목표주가: $161 → $176 상승여력: +20.3% - 최근 주가 하락에 따른..."
@@ -350,7 +350,7 @@
     {
       "key": "AAPL",
       "count": 23,
-      "text": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은 87%, FCF는 365억달러로 모두 강력한 실적 달성. • 2분기 추가 성장 전망. 2분기 매출 가이던스는..."
+      "text": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     }
   ],
   "categories": [
@@ -360,7 +360,7 @@
       "topics": [
         "macro"
       ],
-      "count": 359,
+      "count": 358,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 18일 (금요일) 1. 미국 증시 선물 현황 다우: 48,949.3 (-0.05%) S&P500: 7,166.8 (-0.42%) 나스닥100: 27,137.6 (-0.98%) 러셀2000: 2,664.1 (-0.14%) VIX: 21.38 (+2.15%) 2...."
     },
     {
@@ -405,7 +405,7 @@
       "topics": [
         "power"
       ],
-      "count": 258,
+      "count": 257,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -450,8 +450,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 258,
-      "focus": "아마존 CEO 앤디 재시, All-In 인터뷰 “AWS는 2027년과 2028년 각각 40%의 매출 성장을 예상하며, 향후 10~20년 내 연매출 1조 달러를 돌파할 것으로 전망한다.” 1. AWS의 폭발적인..."
+      "count": 257,
+      "focus": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     },
     {
       "id": "healthcare",
@@ -495,8 +495,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 690,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔로알토 네트웍스 (PANW) — AI 에이전트 및 비인간 계정 보안 전문기업 클러치 시큐리티 인수 추진. Prisma AIRS와..."
+      "count": 687,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •..."
     }
   ],
   "pageMap": {
@@ -845,19 +845,17 @@
       "datetime": "2026-12-18T00:10:56.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "earnings",
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+      "lead": 2,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
+      ]
     },
     {
       "id": "bornlupin/21663",
@@ -886,10 +884,7 @@
       "datetime": "2026-12-17T21:11:54.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -899,12 +894,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •...",
       "tickers": [
         "NVDA",
         "AMD",
         "MU"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •..."
+      ]
     },
     {
       "id": "insidertracking/71958",
@@ -2213,10 +2208,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 오버나잇"
+      ]
     },
     {
       "id": "bornlupin/21667",
@@ -2247,7 +2242,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2256,10 +2250,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아와 Mistral AI(유럽회사)가 함께 훈련시켜서 개발한 미스트랄 5 Flash, 5 Nano가 Grok 4.7따잇 사전학습은 엔비디아와 미스트랄이 함께 훈련시켰고, 사후학습은 미스트랄이 전적으로...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아와 Mistral AI(유럽회사)가 함께 훈련시켜서 개발한 미스트랄 5 Flash, 5 Nano가 Grok 4.7따잇 사전학습은 엔비디아와 미스트랄이 함께 훈련시켰고, 사후학습은 미스트랄이 전적으로..."
+      ]
     },
     {
       "id": "insidertracking/71985",
@@ -2269,8 +2263,7 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 55,
       "hasText": true,
@@ -2280,8 +2273,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 (09:45) 자동차·완성차 전반 강세 자동차 부품 급등 조선·중공업 강세 기계·장비 상승 우세 전력기기·전선 강세 반도체·전자 상승 우세 2차전지 상승 우세 IT 서비스 상승 우세 유통·물류..."
+      "summary": "국장 히트맵 (09:45) 자동차·완성차 전반 강세 자동차 부품 급등 조선·중공업 강세 기계·장비 상승 우세 전력기기·전선 강세 반도체·전자 상승 우세 2차전지 상승 우세 IT 서비스 상승 우세 유통·물류...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74208",
@@ -2377,19 +2370,17 @@
       "datetime": "2026-12-18T00:10:56.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "earnings",
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+      "lead": 2,
       "tickers": [
         "AAPL",
         "MU"
-      ],
-      "summary": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
+      ]
     },
     {
       "id": "bornlupin/21664",
@@ -2418,13 +2409,12 @@
       "datetime": "2026-12-17T23:31:45.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "credit",
-        "macro"
+        "credit"
       ],
       "score": 69,
       "hasText": true,
-      "tickers": [],
-      "summary": "핀테크 기업 블록(Block)이 미 법무부와 3년짜리 기소유예 합의를 체결한 것으로 전해짐. 자금세탁방지 의무 위반 의혹이 배경이며 총 금전 부담액은 9억 6,400만 달러. 크레딧 공제 후 실제 납부액은 순..."
+      "summary": "핀테크 기업 블록(Block)이 미 법무부와 3년짜리 기소유예 합의를 체결한 것으로 전해짐. 자금세탁방지 의무 위반 의혹이 배경이며 총 금전 부담액은 9억 6,400만 달러. 크레딧 공제 후 실제 납부액은 순...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74205",
@@ -2529,7 +2519,6 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2538,10 +2527,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론의 실적과 향후 전망을 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이 넣어드렸습니다.",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론의 실적과 향후 전망을 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이 넣어드렸습니다."
+      ]
     },
     {
       "id": "bornlupin/21662",
@@ -2569,10 +2559,7 @@
       "datetime": "2026-12-17T21:11:54.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2582,12 +2569,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •...",
       "tickers": [
         "NVDA",
         "AMD",
         "MU"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •..."
+      ]
     },
     {
       "id": "insidertracking/71972",
@@ -2597,7 +2584,6 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "power",
         "earnings"
       ],
       "score": 77,
@@ -2608,10 +2594,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Micron Technology (MU) 2027 회계연도 1분기 실적 요약 실적 • 매출 636.13억 달러, YoY +366.3%, QoQ +17.3%, 역대 최고 • GAAP EPS 41.19달러,...",
       "tickers": [
         "MU"
-      ],
-      "summary": "Micron Technology (MU) 2027 회계연도 1분기 실적 요약 실적 • 매출 636.13억 달러, YoY +366.3%, QoQ +17.3%, 역대 최고 • GAAP EPS 41.19달러,..."
+      ]
     },
     {
       "id": "bornlupin/21661",
@@ -2650,10 +2636,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스...",
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스..."
+      ]
     },
     {
       "id": "insidertracking/71968",
@@ -8364,7 +8350,6 @@
         "earnings",
         "semi"
       ],
-      "lead": 2,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8373,10 +8358,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론의 실적과 향후 전망을 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이 넣어드렸습니다.",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론의 실적과 향후 전망을 정리했습니다. 시간이 부족하신 분들을 위해 영상 설명란에 타임스탬프도 같이 넣어드렸습니다."
+      ]
     },
     {
       "id": "bornlupin/21662",
@@ -8404,10 +8390,7 @@
       "datetime": "2026-12-17T21:11:54.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8417,12 +8400,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •...",
       "tickers": [
         "NVDA",
         "AMD",
         "MU"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 18일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 48,900.98 (+2.05%) • S&P 500: 7,184.90 (+3.02%) •..."
+      ]
     },
     {
       "id": "insidertracking/71972",
@@ -8432,7 +8415,6 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "power",
         "earnings"
       ],
       "score": 77,
@@ -8443,10 +8425,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "Micron Technology (MU) 2027 회계연도 1분기 실적 요약 실적 • 매출 636.13억 달러, YoY +366.3%, QoQ +17.3%, 역대 최고 • GAAP EPS 41.19달러,...",
       "tickers": [
         "MU"
-      ],
-      "summary": "Micron Technology (MU) 2027 회계연도 1분기 실적 요약 실적 • 매출 636.13억 달러, YoY +366.3%, QoQ +17.3%, 역대 최고 • GAAP EPS 41.19달러,..."
+      ]
     },
     {
       "id": "bornlupin/21661",
@@ -8485,10 +8467,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스...",
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 2027회계연도 1분기 실적 발표 • 조정 주당순이익(EPS): 39.93달러 (예상치 38.38달러) • 조정 매출: 636억 1,000만 달러 (예상치 621억 6,000만 달러) 2분기 가이던스..."
+      ]
     },
     {
       "id": "insidertracking/71968",
