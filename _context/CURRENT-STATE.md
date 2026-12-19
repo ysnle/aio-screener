@@ -20,7 +20,7 @@ last_verified: 2026-12-18
 |---|---:|---:|
 | `index.html` | 4,759 | 368,672 |
 | `js/aio-core.js` | 9,010 | 561,330 |
-| `js/aio-data.js` | 4,036 | 279,328 |
+| `js/aio-data.js` | 4,033 | 279,322 |
 | `js/aio-ui.js` | 1,041 | 58,402 |
 | `src/ui/chat/panel.js` | 2,435 | 177,891 |
 | `js/aio-tests.js` | 5,375 | 427,222 |
