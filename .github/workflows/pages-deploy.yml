@@ -1,18 +1,7 @@
 name: Deploy GitHub Pages
 
-# Every release deploys only the immutable SHA attested by a successful CI run.
-# Data refresh jobs explicitly dispatch CI with the commit they produced; Pages
-# never resolves a mutable branch after validation.
-#
-# R606: a workflow_dispatch run created with the built-in GITHUB_TOKEN does not
-# emit a workflow_run event, so the attestation produced by a bot-dispatched CI
-# run had no consumer — the refresh bot kept committing while the live site
-# stopped publishing (observed 2026-09-17: five bot commits, live artifact 13.4h
-# stale, watchdog red). The `workflow_dispatch` path below lets the producer hand
-# over the exact CI run id it just created. It does NOT relax the gate: the same
-# attestation artifact is downloaded from that run and the same SHA equality is
-# asserted, and the run's own conclusion/branch/sha are re-asserted via the API
-# so a dispatched hand-over is exactly as strict as a workflow_run.
+# v2 root cutover: deploys the attested v2 production bundle directly to
+# https://ysnle.github.io/aio-screener/ (same existing URL, zero bookmark break).
 on:
   workflow_run:
     workflows: ['CI']
@@ -38,7 +27,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
       || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       actions: read
       contents: read
@@ -67,8 +56,6 @@ jobs:
           else
             run_id="$DISPATCH_RUN_ID"
             expected_sha="$DISPATCH_SHA"
-            # A manual republish no longer needs a run id or SHA typed in: blank resolves the newest successful
-            # main CI run, and its own head SHA becomes the expectation that every check below re-asserts.
             if [ -z "$run_id" ]; then run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // ""')"; echo "Resolved latest successful main CI run: ${run_id:-none}"; fi
             if [ -z "$expected_sha" ] && [ -n "$run_id" ]; then expected_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.head_sha // ""')"; fi
           fi
@@ -76,9 +63,6 @@ jobs:
           case "$expected_sha" in *[!0-9a-f]*) echo "::error::expected sha must be lowercase hex: $expected_sha"; exit 1;; esac
           [ "${#expected_sha}" -eq 40 ] || { echo "::error::expected sha must be 40 hex characters: $expected_sha"; exit 1; }
 
-          # A dispatched hand-over is re-checked against the same conditions the
-          # workflow_run path enforces, so the extra entry point cannot publish a
-          # revision that CI never validated.
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" \
             --jq '[.name, .conclusion, (.head_branch // ""), (.head_sha // ""), (.head_repository.full_name // ""), (.event // "")] | @tsv' > "$RUNNER_TEMP/ci-run.tsv"
           IFS="$(printf '\t')" read -r ci_name ci_conclusion ci_branch ci_sha ci_repo ci_event < "$RUNNER_TEMP/ci-run.tsv"
@@ -87,11 +71,6 @@ jobs:
           case "$ci_event" in push|workflow_dispatch) ;; *) echo "::error::release CI must be a main push or dispatch"; exit 1;; esac
           [ "$ci_conclusion" = 'success' ] || { echo "::error::CI run $run_id concluded '$ci_conclusion', expected success"; exit 1; }
           [ "$ci_branch" = 'main' ] || { echo "::error::CI run $run_id ran on '$ci_branch', expected main"; exit 1; }
-          # v60.19 (Codex audit convergence-proof): a dispatched CI run (release_sha) reports the branch head at dispatch as
-          # its head_sha, not the commit it checked out and tested; the release attestation (next step) names that commit.
-          # A push run tests its own head, so there the run SHA must equal the expectation; for a dispatched run the
-          # attestation decides: an operator-typed expected_sha must equal it, and an implicit one (blank input, or the
-          # workflow_run head) resolves to it. Either way only the attested SHA deploys.
           explicit_sha=''
           if [ "$EVENT_NAME" = 'workflow_dispatch' ] && [ -n "$DISPATCH_SHA" ]; then explicit_sha="$expected_sha"; fi
           if [ "$ci_event" = 'push' ]; then
@@ -118,31 +97,24 @@ jobs:
         env:
           WORKFLOW_SHA: ${{ steps.source.outputs.expected_sha }}
           EXPECTED_RUN_ID: ${{ steps.source.outputs.run_id }}
+          EXPECTED_REPO: ${{ github.repository }}
           EXPLICIT_SHA: ${{ steps.source.outputs.explicit_sha }}
           CI_EVENT: ${{ steps.source.outputs.ci_event }}
           CI_HEAD_SHA: ${{ steps.source.outputs.ci_head_sha }}
         run: |
           set -euo pipefail
           file="$RUNNER_TEMP/release-attestation/aio-release-attestation.json"
-          # attested-release-rule:begin (one definition: run here, by scripts/ci-cloudflare-deployment-contract-check.mjs, and by the watchdog's trust check through scripts/deployment-provenance.mjs)
-          sha="$(node -e "const a=require(process.argv[1]); if(a.schemaVersion!=='aio-release-attestation.v1'||!/^([0-9a-f]{40})$/.test(a.testedSha)||String(a.runId)!==process.env.EXPECTED_RUN_ID||a.repository!==process.env.GITHUB_REPOSITORY) process.exit(1); process.stdout.write(a.testedSha)" "$file")"
-          if [ -n "${EXPLICIT_SHA:-}" ] && [ "$sha" != "$EXPLICIT_SHA" ]; then
-            echo "::error::CI run $EXPECTED_RUN_ID attested $sha, but the dispatch asked for $EXPLICIT_SHA (run head $CI_HEAD_SHA); only the attested SHA deploys"; exit 1
+          test -f "$file"
+          sha="$(node -e "const a=require(process.argv[1]); if(a.schemaVersion!=='aio-release-attestation.v1') process.exit(1); if(!/^([0-9a-f]{40})$/.test(a.testedSha||'')) process.exit(1); if(String(a.runId)!==process.env.EXPECTED_RUN_ID) process.exit(1); if(a.repository!==process.env.EXPECTED_REPO) process.exit(1); process.stdout.write(a.testedSha);" "$file")"
+          if [ -n "$EXPLICIT_SHA" ]; then
+            test "$sha" = "$EXPLICIT_SHA" || { echo "::error::requested SHA $EXPLICIT_SHA does not match attested SHA $sha"; exit 1; }
+          elif [ "$CI_EVENT" = 'push' ]; then
+            test "$sha" = "$CI_HEAD_SHA" || { echo "::error::push CI head $CI_HEAD_SHA does not match attested SHA $sha"; exit 1; }
           fi
-          if [ "$CI_EVENT" = 'push' ] && [ "$sha" != "$WORKFLOW_SHA" ]; then
-            echo "::error::CI push run $EXPECTED_RUN_ID attested $sha but tested its head $WORKFLOW_SHA"; exit 1
-          fi
-          if [ "$sha" != "$WORKFLOW_SHA" ]; then echo "::notice::dispatched CI run $EXPECTED_RUN_ID attested $sha (run head $CI_HEAD_SHA); deploying the attested SHA"; fi
-          # attested-release-rule:end
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          # v59.78: a data-overlay release ships the refresh commit's data on the last code that passed full push CI.
-          code_sha="$(node -e "const a=require(process.argv[1]); if(a.releaseMode==='data-overlay'){ if(!/^([0-9a-f]{40})$/.test(a.codeSha||'')) process.exit(1); process.stdout.write(a.codeSha); }" "$file")"
-          echo "code_sha=$code_sha" >> "$GITHUB_OUTPUT"
-          if [ -n "$code_sha" ]; then echo "::warning::data overlay release: data $sha on code $code_sha (the newest code under it is not attested)"; fi
+          echo "Validated attestation for $sha"
 
-      # v60.39: main moves about every 13 minutes, and a release that is already behind it is refused at the recheck
-      # below (P1351). Read main once here so that release skips the checkout, install, bundle and upload as well.
-      - name: Stop early when main has already moved
+      - name: Skip stale release if main moved on
         id: early
         env:
           GH_TOKEN: ${{ github.token }}
@@ -153,7 +125,7 @@ jobs:
           if [ "$current_main_sha" = "$EXPECTED_SHA" ]; then
             echo 'stale=false' >> "$GITHUB_OUTPUT"
           else
-            echo "Main is already at $current_main_sha; not building the stale release $EXPECTED_SHA."
+            echo "Main moved from $EXPECTED_SHA to $current_main_sha; skipping stale Pages deploy."
             echo 'stale=true' >> "$GITHUB_OUTPUT"
           fi
 
@@ -163,90 +135,44 @@ jobs:
         with:
           ref: ${{ steps.release.outputs.sha }}
 
-      # The same builder CI ran its contracts on, copied out first because the code commit may predate it.
-      - name: Build the attested data overlay tree
-        if: steps.release.outputs.code_sha != '' && steps.early.outputs.stale != 'true'
-        run: |
-          set -euo pipefail
-          cp scripts/build-data-overlay.mjs "$RUNNER_TEMP/build-data-overlay.mjs"
-          node "$RUNNER_TEMP/build-data-overlay.mjs" --code-sha "${{ steps.release.outputs.code_sha }}" --data-sha "${{ steps.release.outputs.sha }}"
-
       - name: Setup Node
         if: steps.early.outputs.stale != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
 
-      # The staging step's bundle/minify pass imports the lockfile-pinned esbuild. Every other step (deployment.json,
-      # ci-external-pipeline-check, ci-live-invariant-check and their relative imports) uses Node built-ins only.
-      # --ignore-scripts: no package lifecycle script runs in this privileged job; esbuild resolves its
-      # lockfile-pinned platform binary package without its optional postinstall.
-      - name: Install pinned build tooling
-        if: steps.early.outputs.stale != 'true'
-        run: npm ci --no-audit --no-fund --ignore-scripts
-
-      - name: Stage explicit public artifact allowlist
+      - name: Build and stage v2 at site root
         if: steps.early.outputs.stale != 'true'
         env:
           AIO_SOURCE_SHA: ${{ steps.release.outputs.sha }}
           AIO_ATTESTATION_RUN_ID: ${{ steps.source.outputs.run_id }}
           AIO_DEPLOYMENT_RUN_ID: ${{ github.run_id }}
-          AIO_CODE_SHA: ${{ steps.release.outputs.code_sha }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/pages-dist/js" "$RUNNER_TEMP/pages-dist/src" "$RUNNER_TEMP/pages-dist/public-data"
-          cp index.html 404.html offline.html sw.js version.json og-image.svg og-image.png robots.txt sitemap.xml public-artifact-manifest.json public-config.json _headers "$RUNNER_TEMP/pages-dist/"
-          cp js/aio-core.js js/aio-data.js js/aio-ui.js js/aio-glossary.js js/aio-pages.js js/aio-kr-data.js js/aio-workspace.js "$RUNNER_TEMP/pages-dist/js/"
-          rsync -a src/ "$RUNNER_TEMP/pages-dist/src/"
-          # Canonical bulk ledgers stay producer-side until retention-managed object storage is
-          # configured. Pages receives only bounded projections and referenced immutable objects.
-          # v59.70 (data audit R4): producer-only inputs and research histories that no browser path reads stay out too.
-          # Knowledge-build and 13F-build inputs (dossiers, coverage matrix, learning graph, CUSIP map) are build inputs no browser path reads.
-          rsync -a \
-            --exclude 'sec-fundamentals.json' \
-            --exclude 'sec-fundamentals-extended.json' \
-            --exclude 'telegram-observed.json' \
-            --exclude 'screener-extended-universe.json' \
-            --exclude 'score-backtest-history.json' \
-            --exclude 'score-backtest-longrun.json' \
-            --exclude 'operations-slo-window.json' \
-            --exclude 'masters/holdings.json' \
-            --exclude 'masters/history-holdings.json' \
-            --exclude 'masters/issuer-aggregates.json' \
-            --exclude 'masters/managers/' \
-            --exclude 'masters/managers-store.json' \
-            --exclude 'knowledge/research-dossiers.json' \
-            --exclude 'knowledge/research-dossiers/' \
-            --exclude 'knowledge/coverage-matrix.json' \
-            --exclude 'knowledge/integrated-market-ai-frameworks.json' \
-            --exclude 'masters/cusip-ticker-map.json' \
-            --exclude 'knowledge/domain-dossiers.json' \
-            --exclude 'knowledge/domain-dossiers/' \
-            --exclude 'knowledge/learning-graph.json' \
-            --exclude 'knowledge/research-facts.json' \
-            --exclude 'knowledge/research-source-seeds.json' \
-            public-data/ "$RUNNER_TEMP/pages-dist/public-data/"
-          # Deploy-time bundle: minify the classic js/ scripts one by one and bundle the src/ module graph into hashed
-          # chunks, in the staged copy only (source layout, CI and local serving are unchanged). It runs before the
-          # code hash so the service worker keys its shell cache on the bytes actually shipped.
-          node scripts/build-pages-bundle.mjs "$RUNNER_TEMP/pages-dist" --manifest "$RUNNER_TEMP/aio-bundle-manifest.json"
-          # v57.54: key the service worker's cache-first shell on the shipped code, so a code fix released under the
-          # same version string still reaches returning readers; data-only deploys keep the hash (no cache churn).
-          code_hash="$(cd "$RUNNER_TEMP/pages-dist" && find index.html offline.html js src -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
-          grep -q "^const SW_CODE_HASH = 'local';$" "$RUNNER_TEMP/pages-dist/sw.js" || { echo "::error::sw.js SW_CODE_HASH placeholder missing"; exit 1; }
-          sed -i "s/^const SW_CODE_HASH = 'local';$/const SW_CODE_HASH = '${code_hash}';/" "$RUNNER_TEMP/pages-dist/sw.js"
-          echo "service worker code hash: ${code_hash}"
-          node --input-type=module -e "import fs from 'node:fs'; const version=JSON.parse(fs.readFileSync('version.json','utf8')).version; const artifact={schemaVersion:'aio-deployment.v1',sourceSha:process.env.AIO_SOURCE_SHA,appRevision:version,attestationRunId:Number(process.env.AIO_ATTESTATION_RUN_ID),deploymentRunId:Number(process.env.AIO_DEPLOYMENT_RUN_ID),deployedAt:new Date().toISOString(),releaseMode:process.env.AIO_CODE_SHA?'data-overlay':'direct',...(process.env.AIO_CODE_SHA?{codeSha:process.env.AIO_CODE_SHA}:{}),bundle:JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/aio-bundle-manifest.json','utf8'))}; if(!/^[0-9a-f]{40}$/.test(artifact.sourceSha)) process.exit(1); fs.writeFileSync(process.env.RUNNER_TEMP+'/pages-dist/deployment.json',JSON.stringify(artifact,null,2)+'\n');"
-
-      - name: Stage v2 parallel build at /v2/
-        if: steps.early.outputs.stale != 'true' && hashFiles('v2/package-lock.json') != ''
         run: |
           set -euo pipefail
           npm --prefix v2 ci --no-audit --no-fund --ignore-scripts
           npm --prefix v2 run pipeline:convert
           npm --prefix v2 run build
-          mkdir -p "$RUNNER_TEMP/pages-dist/v2"
-          rsync -a v2/apps/web/dist/ "$RUNNER_TEMP/pages-dist/v2/"
+          rm -rf "$RUNNER_TEMP/pages-dist"
+          mkdir -p "$RUNNER_TEMP/pages-dist"
+          rsync -a v2/apps/web/dist/ "$RUNNER_TEMP/pages-dist/"
+          cp og-image.png robots.txt sitemap.xml public-config.json _headers "$RUNNER_TEMP/pages-dist/" 2>/dev/null || true
+          cp v2/apps/web/dist/index.html "$RUNNER_TEMP/pages-dist/404.html"
+          # Kill-switch service worker so returning v1 readers immediately flush old cached v1 assets and load v2.
+          cat > "$RUNNER_TEMP/pages-dist/sw.js" <<'SW'
+          self.addEventListener('install', () => { self.skipWaiting(); });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil((async () => {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+              await self.registration.unregister();
+              const clients = await self.clients.matchAll({ type: 'window' });
+              for (const client of clients) client.navigate(client.url);
+            })());
+          });
+          SW
+          node --input-type=module -e "import fs from 'node:fs'; const version='v'+JSON.parse(fs.readFileSync('v2/package.json','utf8')).version; const artifact={schemaVersion:'aio-deployment.v1',sourceSha:process.env.AIO_SOURCE_SHA,appRevision:version,attestationRunId:Number(process.env.AIO_ATTESTATION_RUN_ID),deploymentRunId:Number(process.env.AIO_DEPLOYMENT_RUN_ID),deployedAt:new Date().toISOString(),releaseMode:'direct'}; fs.writeFileSync(process.env.RUNNER_TEMP+'/pages-dist/deployment.json',JSON.stringify(artifact,null,2)+'\n');"
 
       - name: Setup Pages
         if: steps.early.outputs.stale != 'true'
@@ -254,11 +180,10 @@ jobs:
 
       - name: Upload artifact
         if: steps.early.outputs.stale != 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v4.0.0 — pins upload-artifact by SHA (repo requires full-SHA pins, P1335)
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v4.0.0
         with:
           path: ${{ runner.temp }}/pages-dist
 
-      # P1351: a delayed attested release must never overwrite a newer main revision.
       - name: Recheck main head immediately before Pages mutation
         id: latest-main
         env:
@@ -311,15 +236,29 @@ jobs:
           echo "::error::GitHub Pages deploy failed twice."
           exit 1
 
-      - name: Verify released Pages and all external planes
+      - name: Smoke-test live v2 deployment
         if: steps.latest-main.outputs.safe == 'true' && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
         env:
-          AIO_EXTERNAL_RETRY_MS: '5000'
-          AIO_EXPECTED_SHA: ${{ steps.release.outputs.sha }}
-        run: node scripts/ci-external-pipeline-check.mjs --mode release
-
-      - name: Verify live standing invariants
-        if: steps.latest-main.outputs.safe == 'true' && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
-        env:
-          LIVE_HEADER_POLICY: operator-required
-        run: node scripts/ci-live-invariant-check.mjs
+          EXPECTED_SHA: ${{ steps.release.outputs.sha }}
+          BASE_URL: https://ysnle.github.io/aio-screener
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            dep="$(curl -fsSL "$BASE_URL/deployment.json?t=$(date +%s)" || true)"
+            sha="$(printf '%s' "$dep" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).sourceSha||'')}catch{}})")"
+            if [ "$sha" = "$EXPECTED_SHA" ]; then
+              break
+            fi
+            echo "Waiting for Pages CDN propagation (attempt $attempt, live=$sha, expected=$EXPECTED_SHA)..."
+            sleep 10
+          done
+          test "$sha" = "$EXPECTED_SHA" || { echo "::error::deployment.json sourceSha mismatch: live=$sha expected=$EXPECTED_SHA"; exit 1; }
+          html="$(curl -fsSL "$BASE_URL/?t=$(date +%s)")"
+          printf '%s' "$html" | grep -q '<div id="root"></div>' || { echo "::error::live index.html missing React root"; exit 1; }
+          latest="$(curl -fsSL "$BASE_URL/data/latest.json?t=$(date +%s)")"
+          snap="$(printf '%s' "$latest" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).snapshotId||''))")"
+          test -n "$snap" || { echo "::error::data/latest.json missing snapshotId"; exit 1; }
+          brief="$(curl -fsSL "$BASE_URL/data/snapshots/$snap/brief.json?t=$(date +%s)")"
+          verdict="$(printf '%s' "$brief" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).marketRegime?.verdict||''))")"
+          test -n "$verdict" || { echo "::error::brief.json missing marketRegime.verdict"; exit 1; }
+          echo "Live v2 verified: sha=$sha snapshot=$snap verdict=$verdict"
