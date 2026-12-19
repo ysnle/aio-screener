@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-18T22:32:46.711Z",
+ "generatedAt": "2026-12-19T01:02:27.595Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,8 +8,8 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3855,
  "stored": 3473,
- "attempted": 13,
- "updated": 11,
+ "attempted": 0,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -4588,6 +4588,7 @@
   "FBLL",
   "FCBM",
   "FDMM",
+  "FFM",
   "FGII",
   "FJDI",
   "FLSC",
@@ -4699,6 +4700,7 @@
   "NGEN",
   "NHIV",
   "NSAI",
+  "NTAQ",
   "NUCL",
   "NUR",
   "NVGS",
@@ -4832,9 +4834,7 @@
   "YMAT",
   "YSS",
   "YSWY",
-  "ZKP",
-  "FFM",
-  "NTAQ"
+  "ZKP"
  ],
  "retryableFailures": [
   "AYA",
@@ -4860,27 +4860,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:50401342121",
-  "attemptedAt": "2026-12-18T22:32:20.918Z",
+  "runId": "gha:50421539416",
+  "attemptedAt": "2026-12-19T01:02:16.498Z",
   "sourceRevision": "sec-company-tickers:cd9375d460014202dd9ba009ac0db514451d0a9d423211d676c4e727ba2b4375",
   "inputWatermarks": {
-   "universe": "2026-12-18T22:32:18.876Z",
-   "screener": "2026-12-18T22:31:40.561Z",
-   "previousArtifact": "2026-12-18T01:56:41.358Z"
+   "universe": "2026-12-19T01:02:14.757Z",
+   "screener": "2026-12-18T22:46:21.703Z",
+   "previousArtifact": "2026-12-18T22:32:46.711Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3855,
-   "attempted": 13,
-   "updated": 11,
-   "retained": 3462,
+   "attempted": 0,
+   "updated": 0,
+   "retained": 3473,
    "pendingEligible": 382
   },
   "thisBatch": {
-   "updated": 11,
-   "terminalUnsupported": 2,
+   "updated": 0,
+   "terminalUnsupported": 0,
    "transientFailed": 0,
-   "recorded": 2
+   "recorded": 0
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-18T22:32:20.918Z",
   "publication": {
-   "status": "PARTIAL",
-   "reason": "some attempted targets were not updated",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -330658,8 +330658,8 @@
  "issuerSicCoverage": {
   "classified": 3812,
   "eligible": 3855,
-  "passAttempted": 90,
-  "passUpdated": 47,
+  "passAttempted": 43,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
