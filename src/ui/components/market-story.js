@@ -71,7 +71,7 @@ function bars(doc, story, day = null) {
 function weekList(doc, root, story) {
   if (!story.week.length) return null;
   const box = el(doc, 'div', null, 'mk-story__week');
-  box.append(el(doc, 'h3', `${story.weekWord || '이번 주'} 판단을 바꿀 일정`, 'mk-story__sub'));
+  box.append(el(doc, 'h3', `${story.weekWord || '다가오는'} 판단을 바꿀 일정`, 'mk-story__sub'));
   const list = el(doc, 'ol', null, 'mk-watch__list');
   story.week.forEach((row, index) => {
     const item = el(doc, 'li', null, 'mk-watch__item');

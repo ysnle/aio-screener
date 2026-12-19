@@ -489,7 +489,7 @@ export function weekWordOf(week, nowMs) {
   const thisWeek = monday(new Date(nowMs + 9 * 3600000).toISOString().slice(0, 10));
   const offsets = new Set((Array.isArray(week) ? week : []).filter((item) => item.kind !== 'daily' && (item.day || item.date))
     .map((item) => Math.round((monday(item.day || item.date) - thisWeek) / (7 * 86400000))));
-  if (!offsets.size) return '이번 주';
+  if (!offsets.size) return '다가오는';
   if ([...offsets].every((offset) => offset <= 0)) return '이번 주';
   if ([...offsets].every((offset) => offset >= 2)) return '앞으로';
   if ([...offsets].every((offset) => offset >= 1)) return '다음 주';
