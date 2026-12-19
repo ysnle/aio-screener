@@ -2718,11 +2718,8 @@ const KR_TICKER_MAP = {
   '키사이트': 'KEYS', 'keysight': 'KEYS',
   '델': 'DELL', 'dell technologies': 'DELL',
   // AI 인프라 / 네오클라우드
-  '코어위브': 'CRWV', 'coreweave': 'CRWV',
-  '네비우스': 'NBIS', 'nebius': 'NBIS',
-  '세레브라스': 'CBRS', 'cerebras': 'CBRS',
-  '온다스': 'ONDS', 'ondas inc': 'ONDS', 'ondas holdings': 'ONDS',
-  '뉴스케일 파워': 'SMR', '뉴스케일파워': 'SMR', 'nuscale': 'SMR',
+  '코어위브': 'CRWV', 'coreweave': 'CRWV', '네비우스': 'NBIS', 'nebius': 'NBIS',
+  '세레브라스': 'CBRS', 'cerebras': 'CBRS', '온다스': 'ONDS', 'ondas inc': 'ONDS', 'ondas holdings': 'ONDS', '뉴스케일 파워': 'SMR', '뉴스케일파워': 'SMR', 'nuscale': 'SMR',
   // 일본 반도체 신규 등록 (키옥시아·TEL·후지쯔)
   '키옥시아': '285A.T', 'kioxia': '285A.T', 'kioxia holdings': '285A.T',
   '도쿄일렉트론': '8035.T', 'tokyo electron': '8035.T', 'tel semiconductor': '8035.T',

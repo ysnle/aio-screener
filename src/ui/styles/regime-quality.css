@@ -559,7 +559,7 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .leader-events__count { grid-column: 4; text-align: right; white-space: nowrap; color: var(--color-text-secondary); }
 /* "외 n건" (perCompany rows) is a fifth column on the row, not a grid item wrapped onto a line of its own. */
 .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) auto minmax(8em, auto) auto; }
-.leader-events__more { grid-column: 5; white-space: nowrap; color: var(--color-text-secondary); text-decoration: none; }
+.leader-events__more { grid-column: 5; display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; color: var(--color-text-secondary); text-decoration: none; }
 @media (min-width: 900px) {
   .br-day__leaders .leader-events__row, .br-day__leaders .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) 13em 11em 10em; }
   .br-day__leaders .leader-events__more { text-align: right; text-decoration: underline; text-underline-offset: 3px; }

@@ -491,6 +491,7 @@ export function weekWordOf(week, nowMs) {
     .map((item) => Math.round((monday(item.day || item.date) - thisWeek) / (7 * 86400000))));
   if (!offsets.size) return '이번 주';
   if ([...offsets].every((offset) => offset <= 0)) return '이번 주';
+  if ([...offsets].every((offset) => offset >= 2)) return '앞으로';
   if ([...offsets].every((offset) => offset >= 1)) return '다음 주';
   return '이번 주·다음 주';
 }

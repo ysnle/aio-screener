@@ -127,6 +127,9 @@ async function openListingPage(browser, { listing }) {
     if (/\/public-data\/us-listings\.json(?:\?|$)/.test(requestUrl)) {
       return listing === 'ok' ? route.fulfill({ status: 200, contentType: 'application/json', body: artifact }) : route.abort();
     }
+    if (/\/public-data\/screener-extended\.json(?:\?|$)/.test(requestUrl)) {
+      return route.abort();
+    }
     if (requestUrl.startsWith(`http://127.0.0.1:${port}/`)) return route.continue();
     if (new URL(requestUrl).hostname === LISTING_WORKER_HOST) {
       const { status, body } = sparkStub(requestUrl, quotes);
