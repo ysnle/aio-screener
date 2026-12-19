@@ -3,7 +3,7 @@
   "sourceSchemaVersion": "2.0",
   "artifactRole": "BOUNDED_PAGE_PROJECTION",
   "projectionPolicy": "Latest normalized annual facts reconciled for parent-company equity (P1402/P1449) plus PIT coverage counters; append-only PIT observations remain producer-side and are not shipped on the interactive path. Per-record uniform source/model restated by this header are trimmed; data serializes compactly (1 MiB bound headroom, P1470).",
-  "generatedAt": "2026-12-19T09:26:16.032Z",
+  "generatedAt": "2026-12-19T12:49:54.355Z",
   "source": "SEC EDGAR companyfacts",
   "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
   "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -14,27 +14,27 @@
   "domainReceipt": {
     "schemaVersion": "domain-receipt.v1",
     "domain": "sec-fundamentals",
-    "runId": "gha:50470591379",
-    "attemptedAt": "2026-12-19T09:26:13.514Z",
+    "runId": "gha:50489380206",
+    "attemptedAt": "2026-12-19T12:49:52.614Z",
     "sourceRevision": "sec-company-tickers:cd9375d460014202dd9ba009ac0db514451d0a9d423211d676c4e727ba2b4375",
     "inputWatermarks": {
       "universe": null,
-      "screener": "2026-12-19T05:55:34.200Z",
-      "previousArtifact": "2026-12-19T05:46:50.956Z"
+      "screener": "2026-12-19T09:31:29.655Z",
+      "previousArtifact": "2026-12-19T09:26:16.032Z"
     },
     "batchLimit": 24,
     "counts": {
       "eligible": 855,
-      "attempted": 2,
-      "updated": 1,
-      "retained": 844,
+      "attempted": 0,
+      "updated": 0,
+      "retained": 845,
       "pendingEligible": 10
     },
     "thisBatch": {
-      "updated": 1,
-      "terminalUnsupported": 1,
+      "updated": 0,
+      "terminalUnsupported": 0,
       "transientFailed": 0,
-      "recorded": 1
+      "recorded": 0
     },
     "ledger": {
       "total": 17,
@@ -44,8 +44,8 @@
     },
     "lastSuccessfulObservation": "2026-12-19T09:26:13.514Z",
     "publication": {
-      "status": "PARTIAL",
-      "reason": "some attempted targets were not updated",
+      "status": "NOT_ATTEMPTED",
+      "reason": "no target was due in this batch",
       "allowsPartial": true,
       "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
       "terminalExcludedFromBatchFailures": true,
