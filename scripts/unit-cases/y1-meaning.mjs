@@ -144,7 +144,9 @@ export default async function run({ load, fail }) {
     ok(small === '반도체가 오르며 S&P 500은 올랐지만 소형주(러셀 2000)는 내린 날입니다.', 'v61.04 breadth: the Russell 2000 is 소형주', small);
     ok(![fewer, equal, small].some((text) => /동일가중|급등/.test(text)) && [fewer, equal, small].every((text) => text.length <= 45), 'v61.04 breadth: no 동일가중 jargon, no 급등 for a 2.6% group, within HEAD_MAX');
     const large = headOf({ facts: [price('spx', -1.6, 'lead'), group('semiconductor', '반도체', -5.5, 'lead', syms('S', 50), { indexWeight: 13.49 })] }, D).text;
-    ok(large === '반도체가 급락하며 S&P 500도 급락한 날입니다.', 'v61.04 a lead move past the large-move rule is 급락', large);
+    ok(large === 'S&P 500과 반도체가 함께 급락했습니다.', 'the index and sector share one large-move verb', large);
+    const rally = headOf({ facts: [price('spx', 3.2, 'lead'), group('semiconductor', '반도체', 8.6, 'lead', syms('S', 50), { indexWeight: 13.49 })] }, D).text;
+    ok(rally === 'S&P 500과 반도체가 함께 급등했습니다.', 'a broad rally names both subjects without repeating 급등', rally);
   });
 
   // B. An earlier session's release is said in its own past with its date; it ranks below the session's own events.

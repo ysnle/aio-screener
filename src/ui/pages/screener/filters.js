@@ -13,6 +13,7 @@ import { RULES } from '../../../domain/rules/thresholds.js';
 import { openLayer } from '../../behaviors/layers.js';
 import { markRange } from '../../components/input-check.js';
 import { FILTER_LABELS, INDEX_CODE_LABELS, INDEX_LABELS, customRead, scopedRows, screenerRuntime, selectedValue } from './model.js';
+import { mountFlowSelect } from './result-profile.js';
 // The RSI inputs as one range: the table filter and the run preview (workbench.js) read the same bounds.
 export function readRsiRange(documentRef) {
   const read = (id) => { const value = Number.parseFloat(selectedValue(documentRef, id)); return Number.isFinite(value) ? value : null; };
@@ -423,7 +424,7 @@ export function installCustomConditions(documentRef) {
   text.type = 'text';
   text.id = 'scr-custom-text';
   text.setAttribute('aria-label', '조건을 문장으로 입력');
-  text.placeholder = '예: 5/10/20 정배열이면서 신고가, VCP 수렴, PER 20 이하 ROE 15% 이상';
+  text.placeholder = '예) PER 20 이하 ROE 15% 이상';
   const apply = el(documentRef, 'button', 'aio-btn-table', '문장으로 적용');
   apply.type = 'button';
   textRow.append(text, apply);
@@ -442,18 +443,19 @@ export function installCustomConditions(documentRef) {
   add.type = 'button';
   pickRow.append(select, add);
 
-  const recipes = el(documentRef, 'div', 'scr-custom-recipes');
-  recipes.append(el(documentRef, 'span', '', '빠른 시작'));
+  const recipes = el(documentRef, 'details', 'scr-recipes');
+  const recipeList = el(documentRef, 'div', 'scr-custom-recipes');
+  recipes.append(el(documentRef, 'summary', '', '예시로 맞춤 조건 바꾸기'), recipeList);
   CUSTOM_RECIPES.forEach((recipe, index) => {
     const button = el(documentRef, 'button', 'scr-custom-recipe', recipe.label);
     button.type = 'button';
     button.dataset.recipe = String(index);
-    recipes.append(button);
+    recipeList.append(button);
   });
   const list = el(documentRef, 'div', 'scr-custom-list');
   const note = el(documentRef, 'div', 'scr-custom-note');
   note.setAttribute('role', 'status');
-  host.append(recipes, pickRow, textRow, note);
+  host.append(textRow, note, pickRow, recipes);
   (chipRow || host).append(list);
 
   let current = parseConditionValue(input.value);
@@ -473,7 +475,9 @@ export function installCustomConditions(documentRef) {
   const buildChip = (condition) => {
     const chip = el(documentRef, 'span', 'scr-custom-chip');
     chip.dataset.chip = chipKey(condition);
-    const [before, after] = conditionTemplate(condition).split('{n}');
+    const template = conditionTemplate(condition);
+    const [before, after] = template.replace(/\s+\([^()]+\)$/, '').split('{n}');
+    chip.title = conditionLabel(condition);
     chip.append(before);
     if (after != null) {
       const value = el(documentRef, 'input');
@@ -505,6 +509,7 @@ export function installCustomConditions(documentRef) {
     current.forEach((condition) => {
       const chip = findIn('chip', chipKey(condition));
       if (!chip) return;
+      chip.title = conditionLabel(condition);
       const value = chip.querySelector('input[data-condition]');
       if (value) {
         if (documentRef.activeElement !== value && value.value !== String(condition.value)) value.value = String(condition.value);
@@ -519,6 +524,8 @@ export function installCustomConditions(documentRef) {
       // A condition whose own source file is on the way or failed has no count yet.
       const label = count.source?.state === 'loading' ? '불러오는 중' : count.source?.state === 'failed' ? '자료 못 받음' : count.withData ? `${count.pass}종목` : '자료 없음';
       if (em.textContent !== label) em.textContent = label;
+      em.hidden = !!count.withData && !['loading','failed'].includes(count.source?.state);
+      if (em.hidden) chip.title += ' · 이 조건만 적용하면 ' + label;
     });
   };
   const commit = (next) => {
@@ -544,6 +551,7 @@ export function installCustomConditions(documentRef) {
     parseNote = !parsed.conditions.length ? '알아들은 조건이 없습니다. 아래 목록에서 골라 주세요.'
       : [searchText ? `'${searchText}'는 조건으로 읽지 못해 이름·업종 검색에 넣었습니다(순위 표 위 검색칸에서 지울 수 있습니다).` : '',
         dropped.length ? `'${dropped.join(' ')}'는 읽지 못해 적용하지 않았습니다.` : ''].filter(Boolean).join(' ');
+    if (parsed.conditions.length) releaseSearch();
     if (searchText && parsed.conditions.length) {
       const search = documentRef.getElementById('scr-text-search');
       if (search) { search.value = searchText; searchFromPanel = searchText; search.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -564,6 +572,8 @@ export function installCustomConditions(documentRef) {
       parseNote = '';
       releaseSearch();
       commit(CUSTOM_RECIPES[Number(target.dataset.recipe)]?.conditions || []);
+      recipes.open = false;
+      recipes.querySelector('summary').focus();
     } else if (target.dataset?.remove) {
       const index = current.findIndex((condition) => condition.id === target.dataset.remove);
       commit(current.filter((condition) => condition.id !== target.dataset.remove));
@@ -605,7 +615,7 @@ export function installCustomConditions(documentRef) {
       const failed = [...new Set(counts.filter((item) => item.source?.state === 'failed').map((item) => item.source.reason))];
       // role=status: only touch the text when it changes so the count is not re-announced on every render.
       // 2026-10-18 bookmarks (volatility-base-rates): each added condition narrows the sample; the combination is not a tested rule.
-      const noteText = [current.length && shown != null ? `조건을 모두 만족하고 다른 필터도 통과한 종목 ${shown}개` : '',
+      const noteText = [current.length && shown != null ? `현재 표에 ${shown}종목` : '',
         // 하방 과확장 matched 110 stocks yet the default table showed 0 — 실행 통과만 (on by default)
         // keeps the table on the last run's passed set, and nothing said so.
         current.length && shown === 0 && passedOnlyApplied(documentRef) && counts.some((item) => item.pass > 0)
@@ -617,7 +627,8 @@ export function installCustomConditions(documentRef) {
       if (note.textContent !== noteText) note.textContent = noteText;
     },
     /** 조건 모두 지우기: the conditions and the search words they brought leave together. */
-    clear() { parseNote = ''; releaseSearch(); commit([]); },
+    resetDraft() { parseNote = ''; searchFromPanel = ''; text.value = ''; select.value = ''; },
+    clear() { parseNote = ''; text.value = ''; select.value = ''; releaseSearch(); commit([]); },
     dispose() {
       for (const node of [host, list]) { node.removeEventListener('click', onClick); node.removeEventListener('change', onChange); }
       host.removeEventListener('keydown', onKey);
@@ -636,6 +647,7 @@ export function resetAllChanges(values = {}) {
   if (String(v.search || '').trim()) out.push(`검색어 '${String(v.search).trim().slice(0, 40)}'`);
   if (v.index) out.push(`지수 ${v.index}`);
   if (v.sector) out.push(`섹터 ${v.sector}`);
+  if (v.flow) out.push(`수익률 흐름 ${v.flow}`);
   if (v.cap) out.push(`시가총액 ${v.cap}`);
   if (v.setup) out.push(`차트 패턴 ${v.setup}`);
   if (v.rsiMin || v.rsiMax) out.push(`RSI ${v.rsiMin || ''}~${v.rsiMax || ''}`);
@@ -650,6 +662,7 @@ export function resetAllChanges(values = {}) {
 function resetAllValues(documentRef, themeScope = null) {
   const shown = (id) => { const node = documentRef.getElementById(id); return node?.value ? (node.selectedOptions?.[0]?.textContent || node.value) : ''; };
   return {
+    flow: shown('scr-flow'),
     search: selectedValue(documentRef, 'scr-text-search'), index: shown('scr-market'), sector: shown('scr-sector'), cap: shown('scr-cap'), setup: shown('scr-setup'),
     rsiMin: selectedValue(documentRef, 'scr-rsi-min'), rsiMax: selectedValue(documentRef, 'scr-rsi-max'), mom: selectedValue(documentRef, 'scr-min-mom'), minRank: selectedValue(documentRef, 'scr-min-rank'),
     watchlistOnly: !!documentRef.getElementById('scr-watchlist-only')?.checked, passedOnly: documentRef.getElementById('scr-passed-only') ? !!documentRef.getElementById('scr-passed-only').checked : true,
@@ -691,6 +704,7 @@ export function resetAllControl(documentRef, place, themeScope = null) {
 /** The conditions block (chips, the in-place editor) and the bar under it: 표에서 찾기 (/), 시장, 섹터, 보기. */
 export function createFiltersController(ctx) {
   const { documentRef, root, store, page, bag, sortState, visibleLimit, selectedSymbols, compareSymbols, onUniverseScopeChange } = ctx;
+  mountFlowSelect(documentRef);
   // The population lines and the method fold sit under the table (#scr-population-holder): the counts behind the
   // ranking, why some rows are not ranked, and the 확장 range status.
   const populationHolder = documentRef.getElementById('scr-population-holder');
@@ -829,7 +843,7 @@ export function createFiltersController(ctx) {
       screenerRuntime.resetPreview = null;
       if (place === 'panel') actionNode?.closest?.('.scr-reset-preview')?.replaceWith(resetAllControl(documentRef, 'panel', null));
       ctx.themeScope = null;
-      ['scr-market', 'scr-sector', 'scr-cap', 'scr-text-search', 'scr-setup', 'scr-rsi-min', 'scr-rsi-max', 'scr-min-mom'].forEach((id) => { const field = documentRef.getElementById(id); if (field) field.value = ''; });
+      ['scr-market', 'scr-sector', 'scr-flow', 'scr-cap', 'scr-text-search', 'scr-setup', 'scr-rsi-min', 'scr-rsi-max', 'scr-min-mom'].forEach((id) => { const field = documentRef.getElementById(id); if (field) field.value = ''; });
       const rank = documentRef.getElementById('scr-min-rank'); if (rank) rank.value = '0';
       const watchlist = documentRef.getElementById('scr-watchlist-only'); if (watchlist) watchlist.checked = false;
       const passedOnly = documentRef.getElementById('scr-passed-only'); if (passedOnly) passedOnly.checked = true;
@@ -851,7 +865,7 @@ export function createFiltersController(ctx) {
       // The compare set holds one market's rows: switching empties it, and says so when it held something.
       const dropped = compareSymbols.size;
       selectedSymbols.clear(); compareSymbols.clear(); visibleLimit.value = 12; ctx.readSignature = '';
-      for (const id of ['scr-market', 'scr-sector']) { const field = documentRef.getElementById(id); if (field) { field.value = ''; delete field.dataset.aioValues; } }
+      for (const id of ['scr-market', 'scr-sector', 'scr-flow']) { const field = documentRef.getElementById(id); if (field) { field.value = ''; delete field.dataset.aioValues; } }
       ctx.fillControls(); ctx.rerender(); ctx.renderRead();
       if (dropped) ctx.showCompareNotice?.(`상장 시장을 바꿔 비교에 담은 ${dropped}종목을 비웠습니다. 비교는 한 시장 안에서만 합니다.`);
     } else if (event.target.matches?.('#scr-universe-scope')) {
@@ -862,6 +876,12 @@ export function createFiltersController(ctx) {
       for (const id of ['scr-market', 'scr-sector']) { const field = documentRef.getElementById(id); if (field) delete field.dataset.aioValues; }
       ctx.renderNow();
       Promise.resolve(onUniverseScopeChange?.(event.target.value)).catch(() => {});
+    } else if (event.target.matches?.('#scr-flow')) {
+      if (event.type !== 'change') return true;
+      const clearing = !event.target.value && documentRef.activeElement === event.target;
+      visibleLimit.value = 12;
+      ctx.renderNow();
+      if (clearing) documentRef.getElementById('scr-sector')?.focus();
     } else if (event.target.matches?.('#scr-order')) {
       sortState.column = event.target.value; sortState.ascending = event.target.value === 'screenRank';
       visibleLimit.value = 12; ctx.renderNow();

@@ -8,7 +8,7 @@
 - `macro-regime` — quadrant `#macro-regime`; `#macro-axes` lists each chapter head (`.mx-heads__row`) under 위험한가 / 버틸 만한가 / 어느 쪽으로 작용하나; chain `#macro-chain` (oil→inflation→Fed→rates→valuation).
 - `macro-chapters` — 주제별 shows one chapter at a time (`#macro-chapters .mx-ch[data-chapter]`): head axis row, 근거 chips (`.mx-ch__verdicts`), picture, next release and change condition (`.mx-ch__watch`, `.mx-ch__flip`), 숫자, and the official release cards as the chapter's raw-table fold (`details.macro-group-fold[data-fold=<chapter>]`). 자금 배관 adds the three tanks (`.mx-ch__tank`) and, once IORB is published, the SOFR − IORB bars with the dashed stress line (`.mx-ch__mark`).
 - `macro-board` — the 지표와 발표 view keeps the decades-long position cards in `#macro-board` and oil/gold in `#macro-commodities`.
-- `rates-yields` — published Treasury tenors in `#rates-yields .rates-yield` with `%` and `%p`, basis `#rates-basis`.
+- `rates-yields` — published Treasury tenors in `#rates-yields .rates-yield` with `%` and `%p`, basis `#rates-curve-basis`.
 - `rates-curve` — `#rates-curve`, `#rates-spreads`, levels `#rates-levels`, axes `#rates-axes`.
 - `rates-fx` — `#rates-fx-grid` (USD index, USDKRW, USDJPY); the 10-year yield is in the Treasury curve above. `그 밖의 통화` shows `시세 대기` locally.
 
@@ -30,7 +30,7 @@ Preconditions:
 - **Topic.** Open 고용 from its 요약 row. The visible chapter has next-release and change-condition rows, the 숫자 heading, and its 발표 지표 fold opens to a card grid.
 - **Funding.** Return to 요약 and open the short-term funding row. The chips name SOFR − IORB, three tank rows are drawn, the picture is the gauge (or the four-week split while IORB is missing).
 - **Indicators.** Open 지표와 발표. `#macro-board` has text and `#macro-commodities` has cards.
-- **Rates.** Tab `금리와 환율` → `page-fxbond`. Open the tenor table in `#rates-yields-fold`. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `%p`; `#rates-basis` matches `/종가|고시/`.
+- **Rates.** Tab `금리와 환율` → `page-fxbond`. Open the tenor table in `#rates-yields-fold`. At least 5 `#rates-yields .rates-yield`, visible text has `%` and `%p`. Compare the date in `#rates-curve-basis` with the curve's current legend. The shared close date can leave the page subtitle empty.
 - **Curve.** `#rates-curve` and `#rates-spreads` real text.
 - **FX.** Click the `환율` view. The visible `#rates-fx-grid` contains ≥3 cards.
 - **Proof.** `drive macro` evidence folder.

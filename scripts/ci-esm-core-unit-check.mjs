@@ -6902,6 +6902,22 @@ console.log(JSON.stringify({ ok: true, modules: ['store', 'lifecycle', 'router',
   if (peers.some((row) => !row)) fail('v57.81 fixture peers must normalize');
   const calls = { chart: [], json: [] };
   const listing = { UFPT: { listed: true, name: 'UFP Technologies', exchange: 'Q', etf: false, asOf: '2026-10-15', cik: '0000914156' }, HALO: { listed: true, name: 'Halozyme', exchange: 'Q', etf: false, asOf: '2026-10-15' } };
+  {
+    const { verifiedResearchListings } = await import('./lib/research-listings.mjs');
+    const directory = { schemaVersion: 'us-listings.v1', columns: { sym: ['CBRS','ONDS','GOOG','GOOGL'], name: ['Cerebras','Ondas','Alphabet C','Alphabet A'],
+      etf: '0100', cik: ['0002021728','0001646188','0000000001','0001652044'] } };
+    if (verifiedResearchListings(directory).map(row => row.sym).join() !== 'CBRS') fail('research listings must match exact class, CIK and non-fund status');
+    const read = (sym, factorSessionDate, cik = listing.UFPT.cik) => od.createOnDemandSymbolReader({
+      isListed: () => listing.UFPT, universeRows: () => peers, now: () => nowMs, fetchChart: () => null,
+      fetchPublished: () => ({ identity: { sym, name: listing.UFPT.name }, computedAt,
+        raw: { factorSessionDate, factorObservedAt: direct.factorObservedAt, ret1d: 1.25, pctSma200: null } }),
+      fetchJson: url => /companyfacts/.test(url) ? fx.companyFactsFixture({ cik, name: listing.UFPT.name }) : null
+    }).load('UFPT');
+    const published = await read('UFPT', direct.factorSessionDate);
+    if (published.row?.ret1d !== 1.25 || published.row?.pctSma200 != null || published.lastClose || published.placement || published.sec?.symbol !== 'UFPT') fail('published factors and SEC survive a failed chart without invented close, long history or placement');
+    const mismatch = await read('HALO', direct.factorSessionDate, '0000000001');
+    if (mismatch.row || mismatch.sec || (await read('UFPT','2001-01-02')).row) fail('a different class, issuer or stale extended session must not fill the current listing');
+  }
   const charts = { UFPT: chart, HALO: fx.chartFixture('HALO', { nowMs, drift: 0.0004 }).chart.result[0] };
   const toTransport = (result) => ({ meta: result.meta, timestamps: result.timestamp, closes: result.indicators.quote[0].close, highs: result.indicators.quote[0].high, lows: result.indicators.quote[0].low, volumes: result.indicators.quote[0].volume, adjCloses: result.indicators.adjclose[0].adjclose });
   const reader = od.createOnDemandSymbolReader({
@@ -9079,7 +9095,7 @@ await import('./fixtures/architecture-lifecycle-regressions.mjs');
       const fresh = staleEl.style.display;
       const saturday = Date.parse('2026-12-12T14:00:00Z');
       const weekend = publishedDataLag(new Date(saturday - 100 * 60000).toISOString(), saturday);
-      if (shown !== 'block' || !/^데이터가 12\/10 19:40 이후 갱신되지 않았습니다\. 뉴스·읽기·기록은 이 시각 기준입니다\.$/.test(shownText) || afterLive !== 'block'
+      if (shown !== 'block' || shownText !== '뉴스·해설·기록 갱신 지연 · 12/10 19:40 KST 기준' || afterLive !== 'block' || staleEl.dataset.place !== 'inline'
         || !/12-10 19:40 KST 이후 갱신 없음/.test(badgeText) || !/fb-stale/.test(badgeClass) || fresh !== 'none' || weekend?.late !== false)
         fail(`v60.99 published data lag shows one notice and badge: ${JSON.stringify({ shown, shownText, afterLive, badgeText, badgeClass, fresh, weekend })}`);
     } finally {

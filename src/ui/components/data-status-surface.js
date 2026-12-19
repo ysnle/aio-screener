@@ -23,11 +23,11 @@ export function publishedDataLag(at, now = Date.now()) {
   return { late: ageMin > PUBLISHED_LATE_MINUTES, atMs, ageMin };
 }
 
-/** "데이터가 12/10 14:30 이후 갱신되지 않았습니다. …" in KST. Fast quotes do not refresh news, readings or history, so the notice says what stays at that time. */
+/** Fast quotes do not refresh news, readings or history. Keep the notice short enough for a phone. */
 export function publishedDataNoticeText(atMs) {
   const d = new Date(atMs + 9 * 3600000);
   const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
-  return '데이터가 ' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hm + ' 이후 갱신되지 않았습니다. 뉴스·읽기·기록은 이 시각 기준입니다.';
+  return '뉴스·해설·기록 갱신 지연 · ' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hm + ' KST 기준';
 }
 
 export function installDataStatusSurface(window = globalThis, document = globalThis.document) {
@@ -93,11 +93,11 @@ export function installDataStatusSurface(window = globalThis, document = globalT
     }).join('\n');
   }
 
-  // A notice that appears after 오늘 has painted would push every block down the screen; it then sits over the
-  // foot of the screen (ui-states.css [data-place="overlay"]). Decided before the first paint, or while another screen is
-  // open, it takes its slot on top. The place is chosen when the notice appears and kept while it stays.
+  // The published-data timestamp belongs under the index strip. It can persist all day, so
+  // it must never float over a chart or a control. Transient notices keep their late placement.
   function _showNotice(el, display) {
-    if (el.style.display === 'none') {
+    if (el.dataset.notice === 'published-lag') el.dataset.place = 'inline';
+    else if (el.style.display === 'none') {
       var painted = false;
       try { painted = performance.getEntriesByName('first-contentful-paint').length > 0 && !!el.closest('.page.active'); } catch (_) {}
       el.dataset.place = painted ? 'overlay' : 'inline';

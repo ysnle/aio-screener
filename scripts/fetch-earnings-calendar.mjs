@@ -7,6 +7,7 @@
 // Without FINNHUB_API_KEY the artifact is preserved with status operator-key-required.
 
 import { readFile } from 'node:fs/promises';
+import { withResearchListings } from './lib/research-listings.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
 import { createSecClient, requireSecUserAgent } from './lib/sec-edgar.mjs';
@@ -241,6 +242,7 @@ async function main() {
   console.log(`[earnings-calendar] week query ${weekRows.length} rows, day queries ${dayRows.length} (${earningsDayGaps.length} failed), merged ${earnings.length}${iposAvailable ? '' : ', ipo query failed'}`);
   const sp500 = await readJsonIf(`${ROOT}/public-data/sp500-weights.json`);
   const universe = await readJsonIf(`${ROOT}/public-data/screener-universe.json`);
+  if (Array.isArray(universe?.universe)) universe.universe = await withResearchListings(universe.universe);
   // v58.75 (persona review): the weeks after this window, one weekday per call, paced; universe listings only.
   const upcomingDays = upcomingCalendarDays(to, from);
   const upcomingRows = [];

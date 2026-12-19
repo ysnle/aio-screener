@@ -26,6 +26,7 @@ export function serverScreenReading(root, screen) {
   const block = root?._aioScreenReadings;
   if (!block || block.schemaVersion !== SCREEN_READING_SCHEMA || !block.readings || typeof block.readings !== 'object') return null;
   const reading = block.readings[screen];
+  if (reading?.eventKey && !(reading.validUntil > Date.now())) return null;
   if (!reading || reading.status !== 'verified' || typeof reading.text !== 'string') return null;
   // A reading published before the producer took publishers out of its attributions gets the same repair here, a wire
   // name sharing a bracket with a date included, and loses a raw field phrase the producer now blocks.

@@ -38,10 +38,17 @@
 #page-market-news > .page-head { justify-content: flex-start; column-gap: 10px; }
 #page-market-news > .page-head > .news-collected-at { align-self: flex-end; margin: 0 0 7px 4px; font-size: var(--fs-sm); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #page-market-news > .page-head > #news-refresh-btn { align-self: flex-end; margin: 0 0 2px; }
-/* A phone keeps the three on one line: the title block gives way (its window line wraps), the time and the button keep theirs. */
+/* The article window gets a full line above the title, collection time and refresh action. */
 @media (max-width: 743px) {
-  #page-market-news > .page-head { flex-wrap: nowrap; }
-  #page-market-news > .page-head > div:has(> .page-title) { flex: 1 1 auto; min-width: 0; }
+  #page-market-news > .page-head { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; align-items: center; }
+  #page-market-news > .page-head > div:has(> .page-title) { display: contents; }
+  #page-market-news #news-window-label { grid-area: 1 / 1 / 2 / -1; }
+  #page-market-news > .page-head:has(.page-section-index) { grid-template-columns: 1fr auto auto auto; }
+  #page-market-news > .page-head > .news-collected-at { align-self: center; margin: 0; }
+  @media (max-width: 365px) {
+    #page-market-news > .page-head:has(.page-section-index) { grid-template-columns: 1fr auto auto; }
+    #page-market-news > .page-head:has(.page-section-index) > .news-collected-at { grid-area: 3 / 1 / 4 / -1; }
+  }
   #page-market-news > .page-head > #news-refresh-btn { flex: 0 0 auto; height: auto; min-height: 44px; margin-bottom: 0; }
 }
 /* The view tabs and the head sentence under them were flush; one 12px step between them. */
@@ -73,3 +80,12 @@
 #page-market-news .news-intraday-more { min-height: 32px; margin-top: 6px; font-size: var(--fs-sm); }
 /* A poor machine translation keeps its original beside it (src/domain/news/news-events.js originalBeside), on 뉴스 and 브리핑. */
 .news-item-original.is-beside { display: block; flex-basis: 100%; margin: 2px 0 4px; font-size: 12px; line-height: 1.45; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+#page-market-news .news-facets summary { color: var(--color-text-primary); font-size: 14px; cursor: pointer; padding-block: 10px; }
+#page-market-news .news-facets[open] summary { margin-bottom: 6px; }
+#page-market-news #news-clear { min-height: 44px; }
+@media (max-width: 600px) {
+  #page-market-news #news-feed-panel .news-feed-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+  #page-market-news #news-filter-toggles { grid-column: 1 / -1; }
+  #page-market-news #news-clear { grid-column: 1 / -1; justify-self: start; }
+  #page-market-news .news-facets summary { min-height: 44px; box-sizing: border-box; }
+}

@@ -130,7 +130,8 @@ body.dark-theme, :root:has(body.dark-theme) { color-scheme: dark; }
 #snapshot-stale-warning[data-tone="danger"] { background: var(--red-4); border-color: var(--red-6); color: var(--orange-11); }
 #snapshot-stale-warning[data-tone="warn"] { background: var(--gold-3); border-color: var(--amber-6); color: var(--amber-11); }
 #snapshot-stale-warning[data-tone="reference"] { background: var(--green-3); border-color: var(--blue-6); color: var(--color-text-primary); }
-#snapshot-stale-warning[data-tone="stale"] { background: var(--red-3); border-color: var(--red-6); color: var(--color-text-error); }
+#snapshot-stale-warning { margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-inner); font-size: 12px; font-weight: 600; }
+#snapshot-stale-warning[data-tone="stale"] { background: var(--color-warning-muted); color: var(--color-text-warning); }
 /* v61.02: a notice that appeared after 오늘 painted (data-status-surface.js _showNotice) floats over the screen's foot instead of
    pushing the blocks down; its tint is laid on the page colour (::before, under the text), above the phone tab bar. */
 #snapshot-stale-warning[data-place="overlay"] { position: fixed; z-index: 230; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; isolation: isolate; box-shadow: 0 6px 24px rgba(var(--ink-rgb), 0.18); }

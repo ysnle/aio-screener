@@ -95,6 +95,7 @@ export const NEWS_FEEDS = [
   // old query returned 3 items in 48 h and the watchdog reported the feed dead for 72 h; quoted phrases returned 54.
   { query: '"corporate bonds" OR "credit spreads" OR "high-yield bonds" OR "junk bonds" OR "investment-grade bonds" OR "bond sale" OR "rating downgrade" OR "data center financing" OR "AI capex" when:2d', source: 'Google News - Credit/Funding', topic: 'credit', country: 'global', tier: 1 },
   { query: 'upgrade OR downgrade OR price target OR analyst rating OR earnings guidance stock when:2d', source: 'Google News - Analyst/Earnings', topic: 'analyst', country: 'us', tier: 2 },
+  { query: '"Cerebras Systems" OR "Ondas Inc" OR "Nebius Group" OR "NuScale Power" OR "Arm Holdings" OR "Coherent Corp" OR "Alphabet Inc" when:2d', source: 'Google News - US companies', topic: 'tech', country: 'us', tier: 2 },
   // The ko/KR edition was queried with English terms and returned no in-cycle items.
   { query: '코스피 OR 코스닥 OR 삼성전자 OR SK하이닉스 OR 외국인 순매수 OR 원달러 환율 when:2d', source: 'Google News - Korea markets', topic: 'korea', country: 'kr', tier: 2 },
   // Google News indexed no Korean article after 08:00 KST by 09:56 on a -6% KOSPI morning. The
@@ -121,7 +122,7 @@ export const NEWS_FEEDS = [
   { query: '"oil prices" OR "natural gas" OR OPEC OR "energy stocks" OR "copper prices" OR "power prices" OR uranium when:2d', source: 'Google News - Energy/Commodities', topic: 'energy', country: 'global', tier: 2 },
   { query: 'bitcoin OR ethereum OR "crypto market" OR stablecoin OR "bitcoin ETF" when:2d', source: 'Google News - Crypto', topic: 'crypto', country: 'global', tier: 2 },
   { query: '"FDA approval" OR "FDA approves" OR biotech stocks OR drugmaker OR GLP-1 OR "Eli Lilly" OR "Novo Nordisk" when:2d', source: 'Google News - Healthcare/Biotech', topic: 'healthcare', country: 'us', tier: 2 },
-  { query: '"Bank of Japan" OR Nikkei OR "European Central Bank" OR "Stoxx 600" OR "China stocks" OR "Hang Seng" OR PBOC when:2d', source: 'Google News - Japan/China/Europe', topic: 'macro', country: 'global', tier: 1 },
+  { query: '"Bank of Japan" OR "BOJ rate" OR Nikkei OR "European Central Bank" OR "Stoxx 600" OR "China stocks" OR "Hang Seng" OR PBOC when:2d', source: 'Google News - Japan/China/Europe', topic: 'macro', country: 'global', tier: 1 },
   // The $115B Marvell-Lumentum all-stock deal (11/2) reached no screen. No feed asked for
   // corporate actions and no rule scored acquire/merger, so a deal headline could only win a seat as generic market news.
   // The election-sector trade (solar and healthcare names moving on midterm odds) had the same gap. One seat each.

@@ -166,7 +166,8 @@ export function headOf(day, asOf, { weights = null, rows = null, advanceRatio = 
   if (!pick.length) return NOTHING;
   const side = Math.sign(pick[0].change);
   const groups = pick.filter((fact) => Math.sign(fact.change) === side);
-  const [withVerb, butVerb] = VERB[sizeVerb(groups[0], GROUP_LARGE_PCT)];
+  const groupVerb = sizeVerb(groups[0], GROUP_LARGE_PCT);
+  const [withVerb, butVerb] = VERB[groupVerb];
   const flat = Math.abs(spx.change) < FLAT_PCT;
   const spxVerb = sizeVerb(spx, INDEX_LARGE_PCT);
   const together = !flat && Math.sign(spx.change) === side;
@@ -182,6 +183,8 @@ export function headOf(day, asOf, { weights = null, rows = null, advanceRatio = 
   ].filter(Boolean);
   const make = (names, lag = null) => (lag
     ? `${withSubjectParticle(names)} ${withVerb} S&P 500은 ${SPX_PAST[spxVerb]}지만 ${lag}`
+    : together && groupVerb === spxVerb
+    ? `S&P 500과 ${withSubjectParticle(names)} 함께 ${SPX_PAST[spxVerb]}습니다.`
     : `${withSubjectParticle(names)} ${together ? `${withVerb} S&P 500도` : `${butVerb} S&P 500은`} ${flat ? '보합으로 끝난' : SPX_SAID[spxVerb]} 날입니다.`);
   const all = groups.map(groupName).join('·'), first = groupName(groups[0]);
   const variants = [...lags.flatMap((lag) => [make(all, lag), make(first, lag)]), make(all), make(first)];

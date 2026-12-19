@@ -6,7 +6,9 @@ import { createSavedScreen, exportSavedScreen, importSavedScreen } from '../../.
 import { createScreenDefinition } from '../../../data/contracts/screener.js';
 import { finiteNumber as finite } from '../../../domain/shared/number.js';
 import { readRsiRange, screenConditions } from './filters.js';
+import { installScreenLibrary } from './library.js';
 import { BUILDER_FIELDS, FILTER_LABELS, RUN_CONDITION_FIELDS, SCREENER_COLUMN_REGISTRY, conditionSourceStates, customRead, scopedRows, selectedValue } from './model.js';
+import { screenPopulation } from '../../../domain/screener/result-profile.js';
 import { parseConditionValue, withConditionVerdicts } from '../../../domain/screener/custom-conditions.js';
 // The rows a run of `definition` judges: each with the table's verdicts for the definition's 맞춤 조건.
 const prepareConditionRows = (definition) => (rows) => withConditionVerdicts(rows, definition?.customConditions, customRead);
@@ -22,7 +24,7 @@ function renderPresetLesson(documentRef, root, editor, screenId, screenName) {
     block = documentRef.createElement('details');
     block.id = 'scr-preset-lesson';
     block.className = 'sx-disclosure scr-preset-lesson';
-    editor.prepend(block);
+    editor.querySelector('.scr-panel-foot')?.before(block);
   }
   block.hidden = false;
   const open = block.open;
@@ -257,15 +259,7 @@ export function createWorkbenchController(ctx) {
          if (outcomeLab) outcomeLab.textContent = state.outcomes?.length ? `실행 후 결과, ${state.outcomes.length}개 관측, 1/5/21/63거래일 후` : '실행 후 결과, 자동 추적 미연결, 보관 입력 재현만 지원';
          if (operationsState) operationsState.textContent = state.refreshPlan ? `데이터 갱신, 대기 ${state.refreshPlan.queued?.length || 0}건, 한도 차단 체크됨` : `데이터 갱신, ${state?.metadata?.asOf ? `${String(state.metadata.asOf).slice(0, 10)} 생성` : '미수신'}, 사용자 실행과 분리`;
        };
-       ctx.saveCurrentScreen = () => {
-         if (!ctx.activeDefinition || typeof workbench.setSavedScreens !== 'function') return;
-         const state = selectScreenerState(store.getState()) || {};
-         const saved = createSavedScreen({ definition: ctx.activeDefinition });
-         const current = Array.isArray(state.savedScreens) ? state.savedScreens : ctx.defaultScreens();
-         const next = [...current.filter((screen) => screen.definition?.screenId !== saved.definition.screenId), saved];
-         workbench.setSavedScreens(next);
-         if (ctx.workbenchStatus) ctx.workbenchStatus.textContent = `이번 세션에 조건 저장, ${saved.label}, 영구 보관은 실행 입력 보관 또는 JSON 내보내기`;
-       };
+       installScreenLibrary(ctx);
        ctx.buildVisualDefinition = () => {
          if (!ctx.activeDefinition) return null;
          const nodes = ctx.readBuilderConditions().flatMap((condition) => {
@@ -328,7 +322,8 @@ export function createWorkbenchController(ctx) {
          if (!ctx.activeResult && preview && ctx.workbenchStatus) {
            // Plain status; the definition id/hash stay on the element for audit, not in the sentence.
            const screenLabel = documentRef.getElementById('scr-screen-select')?.selectedOptions?.[0]?.textContent || preview.definition?.screenId || '선택한 조건';
-           ctx.workbenchStatus.textContent = `${screenLabel} 미리보기, 대상 ${scopedRows(preview.rows || [], selectedValue(documentRef, 'scr-listing-market') || 'US').length}종목 중 조건 통과 ${scopedRows(preview.rows || [], selectedValue(documentRef, 'scr-listing-market') || 'US').filter(row => row.screenStatus === 'passed').length}, 조건 판단 자료 부족 ${scopedRows(preview.rows || [], selectedValue(documentRef, 'scr-listing-market') || 'US').filter(row => row.screenStatus === 'unavailable').length}`;
+           const population = screenPopulation(scopedRows(preview.rows || [], selectedValue(documentRef, 'scr-listing-market') || 'US'));
+           ctx.workbenchStatus.textContent = `${screenLabel} 미리보기, 대상 ${population.total}종목 중 조건 통과 ${population.passed}, 조건 판단 자료 부족 ${population.unavailable}`;
            ctx.workbenchStatus.title = `${preview.definition?.screenId || '—'}, ${String(preview.definition?.definitionHash || '').slice(0, 8)}, 조건 실행을 누르면 이 입력으로 고정합니다`;
          }
   };
@@ -401,7 +396,7 @@ export function createWorkbenchController(ctx) {
            }
     } else if (action === 'screen-export') {
            if (!ctx.activeDefinition) ctx.activeDefinition = ctx.defaultScreens()[0]?.definition || null;
-           ctx.syncDefinitionEditor();
+           if (definitionEditor) definitionEditor.value = exportSavedScreen({ definition: ctx.buildVisualDefinition() });
            documentRef.getElementById('scr-developer-drawer')?.setAttribute('open', '');
            if (ctx.workbenchStatus) ctx.workbenchStatus.textContent = '개발자 영역에 ScreenDefinition을 내보냈습니다.';
     } else return false;

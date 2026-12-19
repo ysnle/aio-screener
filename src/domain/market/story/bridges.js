@@ -36,7 +36,7 @@ export const CONFLICT_PAIRS = Object.freeze([
     owner: 'breadth', clause: () => '주도주가 지수를 눌렀지만 종목 다수는 올랐습니다.', link: () => ({ route: 'breadth', view: null, label: '시장 폭: 자리 바꿈 →' }) }),
   Object.freeze({ id: 'day-verdict', a: '하루는 버팀', b: '판정 부담 쪽', screens: Object.freeze(['home']),
     when: (x) => up(x.shapeKey) && burdened(x.regime?.overall) && burdenNames(x.regime).length > 0,
-    said: (x) => `하루는 버텼지만 판정은 '${x.regime.overall}'입니다. ${withSubjectParticle(burdenNames(x.regime).join('·'))} 부담입니다.` }),
+    said: (x) => `하루 상승에도 ${withSubjectParticle(burdenNames(x.regime).join('·'))} 여전히 부담입니다.` }),
   Object.freeze({ id: 'rates-quadrant', a: '금리 상승·신용 차분(금리와 신용)', b: '실질금리 상승 = 긴축 부담(시장 이야기)', screens: Object.freeze(['signal-story']),
     when: (x) => x.ratesKind === 'real-up' && x.creditCalm === true,
     said: () => '금리 상승은 대부분 물가를 뺀 실질금리 쪽이라 성장주에 부담입니다. 신용은 차분해 경기 걱정으로 번지지는 않았습니다.' }),

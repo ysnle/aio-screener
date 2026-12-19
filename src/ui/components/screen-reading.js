@@ -1,4 +1,4 @@
-// The screen's AI reading (owner 2026-11-18, text architecture) — the verified paragraphs right under its first verdict, with a small
+// The screen's AI reading follows the verdict and supporting evidence, with a small
 // "AI 읽기" tag and the close it was written on. Shown only when the producer verified it and its basis is the close the
 // screen shows now. Without one the place holds the day narrative's rule clauses for the screen (`rule`, day-narrative.js
 // through story-tie.js), untagged — the screen still says what the day meant when the AI reading is empty — or, with

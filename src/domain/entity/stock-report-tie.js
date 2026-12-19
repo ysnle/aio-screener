@@ -7,7 +7,7 @@ import { say, sayJoin, NOTHING } from '../shared/claim.js';
 import { surprisePct } from '../shared/number.js';
 import { latestBriefFor, latestEarningsDay, reportReaction, reportMoment, latestTradeWord, reactionReasonOf } from '../briefing/event-briefs.js';
 import { guidanceLabel } from '../briefing/reaction-read.js';
-import { resultPlain, pctClaim, subjectOf, dayOf } from './report-result.js';
+import { resultPlain, pctClaim, subjectOf, dayOf, sidesOf } from './report-result.js';
 import { growthSaid } from '../briefing/earnings-summary.js';
 import { shortDate } from '../content/date-labels.js';
 import { kstMinute } from '../content/kst-stamp.js';
@@ -138,6 +138,13 @@ export function resultGap(brief, { afterHours = null, stem = false } = {}) {
   const result = resultPlain(brief);
   if (move == null) return NOTHING;
   const end = stem ? '고' : '습니다';
+  const sides = sidesOf(brief);
+  const decisive = sides.find(item => item.side !== 'inline');
+  if (decisive && sides.some(item => item.side === 'inline')) {
+    const subject = decisive.label === 'EPS' ? 'EPS는' : '매출은';
+    if (result.good && move <= -GAP_PCT) return say(`${subject} 예상을 웃돌았지만 주가는 내렸${end}`);
+    if (result.bad && move >= GAP_PCT) return say(`${subject} 예상에 못 미쳤지만 주가는 올랐${end}`);
+  }
   if (result.good && move <= -GAP_PCT) return say(`숫자는 예상보다 좋았는데 주가는 내렸${end}`);
   if (result.bad && move >= GAP_PCT) return say(`숫자는 예상에 못 미쳤는데 주가는 올랐${end}`);
   return NOTHING;

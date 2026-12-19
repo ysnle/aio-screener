@@ -21,7 +21,6 @@
   --sx-card-shadow: none;
   --sx-hero-shadow: none;
   --sx-float-shadow: var(--shadow-md);
-  --sx-sidebar-bg: var(--color-background-surface);
   --sx-ease: var(--ease-standard);
   --sx-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 1.75 14.75 14H1.25L8 1.75Z'/%3E%3Cpath d='M8 6.25v3.5M8 11.75v.25'/%3E%3C/svg%3E");
   --sx-dur: var(--dur-base);
@@ -32,7 +31,7 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
 .main, .content { background: var(--color-background-body); }
 
 .sidebar {
-  background: var(--sx-sidebar-bg) !important;
+  background: var(--color-background-surface) !important;
   border-right: 0.5px solid rgba(var(--ink-rgb), 0.06) !important;
   padding: 22px 12px 16px;
   gap: 12px;
@@ -57,7 +56,8 @@ body { background: var(--color-background-body); font-family: var(--font-sans); 
   
 }
 .nav-item::before, .nav-item::after { display: none !important; }
-.nav-item .nav-icon { flex: none; width: 20px; height: 20px; color: var(--color-route); }
+.nav-item .nav-icon { flex: none; width: 20px; height: 20px; color: var(--color-text-secondary); }
+.nav-item.active .nav-icon { color: var(--color-route); }
 .nav-icon svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .logo .sh-shell-sidebar-grow::before { content: ""; width: 22px; height: 22px; align-self: center; background: var(--color-route); clip-path: polygon(0 100%,0 58%,24% 58%,24% 100%,38% 100%,38% 30%,62% 30%,62% 100%,76% 100%,76% 0,100% 0,100% 100%); }
 @media (hover: hover) { .nav-item:not(.active):hover { background: var(--sx-ink-a05) !important; } } /* v59.90: hover leaves the active item on its a08 fill */
@@ -94,12 +94,10 @@ body.dark-theme .sidebar-footer .llm-panel { background: var(--white-a1); }
   min-height: 52px; padding: 14px 40px 0 !important;
 }
 .topbar #breadcrumb { display: none; }
-.topbar .page-section-index {
-  max-width: 18vw; min-height: 36px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600;
-  color: var(--color-route); background: var(--color-background-card); border-radius: var(--radius-element);
-  border: 1px solid var(--color-route-muted); cursor: pointer;
-}
 .topbar .topbar-actions-right { margin-left: auto; gap: 8px; }
+@media (min-width: 1200px) {
+  .topbar .topbar-actions-right { margin-inline-end: max(0px, (100% - var(--page-wide-max)) / 2); }
+}
 .topbar .aio-badge, #live-quote-ts { border-radius: var(--radius-full); }
 #topbar-live-badge { background: var(--sx-ink-a06); border: 0; height: 26px; padding: 0 10px; font-weight: 600; letter-spacing: 0; }
 #app-version-badge { background: transparent; border: 0; color: var(--color-text-secondary); font-weight: 500; text-transform: none; }
@@ -158,7 +156,7 @@ h2, .section-title, .widget-title, .aio-card-title, .section-header {
 /* The hub tab row floats right so the page header shares its line (2b/3b). */
 .aio-hub-tabs {
   float: right; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end;
-  border: 0; margin: 4px 0 12px 16px !important; padding: 0; position: relative; z-index: 2;
+  border: 0; margin: 4px max(0px, (100% - var(--page-wide-max)) / 2) 12px 16px !important; padding: 0; position: relative; z-index: 2;
 }
 .aio-hub-tabs[hidden] { display: none !important; }
 /* A page that opens with a full-width card (not its header) starts below the floating tabs instead of under them. */
@@ -564,6 +562,10 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
   /* Focus and scrollIntoView stop above the bar. The padding sits on #main-content, the element that scrolls (.app is
      fixed to the viewport); on html it never applied and 200% zoom left focused controls under the bar. */
   .content { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* At high zoom a focusable report table can be taller than the space between the header and tab bar. */
+  @media (max-height: 520px) {
+    .page .aio-table-scroll { max-height: calc(100dvh - var(--aio-tabbar-room) - 64px); overflow-y: auto; }
+  }
   /* First-users run 4 (phone #9): the boot status covered the topbar chip and 도움말; on phones it sits above the tab bar. */
   #aio-boot-loader { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin-top: 0; }
   #aio-first-visit-disclaimer { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -731,3 +733,15 @@ body.dark-theme #aio-first-visit-disclaimer { box-shadow:none; }
 .nav-item .nav-hint { display: none; }
 body.aio-menu-hints .nav-item .nav-hint { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--color-text-secondary); white-space: normal; }
 body.aio-menu-hints .sidebar .nav-item { padding-block: 6px; }
+.session-context { display: grid; grid-column: 1 / -1; min-width: 0; gap: 8px; margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--color-text-secondary); }
+.session-context[data-context="home"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.session-context > div { min-width: 0; padding-inline: 14px; border-inline-start: 2px solid var(--color-border); overflow-wrap: anywhere; }
+.session-context a, .session-context button { display: inline-flex; align-items: center; min-height: 32px; font: inherit; font-weight: 600; color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 4px; }
+.session-context button { background: none; border: 0; cursor: pointer; padding: 0 8px; }
+.session-context span { margin-inline-start: 8px; }
+@media (pointer: coarse) { .session-context :is(a,button) { min-height: 44px; } }
+#page-guide > .aio-section:has(.page-title) { margin-bottom: 0; }
+#page-guide .aio-section-hd { border: 0; padding: 0 0 10px; margin: 0; background: transparent; }
+#page-guide .aio-section-label { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#scr-load-more-wrap, #news-load-more-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+#news-load-more-wrap { margin-top: 16px; }

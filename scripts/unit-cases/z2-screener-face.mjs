@@ -1,4 +1,4 @@
-import { monthlyDistribution, resultProfile } from '../../src/domain/screener/result-profile.js';
+import { monthlyDistribution, resultProfile, screenPopulation } from '../../src/domain/screener/result-profile.js';
 // The screener's first screen (stream z2): the face is the result line (pass count as the head, held count beside it, the
 // market switch at its end), one chip line ending in 조건 편집, the table's scope (찾기 · 섹터 · 보기), then the table;
 // the previous-session line, the compare tray, the 돌파 대기 board and the validation badge sit under the table. Beside
@@ -58,12 +58,22 @@ export default async function run({ root, load, fail }) {
     sample.push({ factorSessionDate: '2026-01-05', ret1m: 99 }, { ret1m: 1 },
       { factorSessionDate: '2026-01-06', ret1m: 3, fieldReadiness: { fields: {} } });
     sample.forEach((row, i) => { row.ret3m = [-5, 3, -4, null, 1, -8, -3, -1][i]; });
-    const month = monthlyDistribution(sample);
-    ok(month.paired.measured === 3 && month.paired.recovery === 1 && month.paired.pullback === 1,
+    const { month, groups } = monthlyDistribution(sample);
+    const market = screenPopulation([{ ...sample[0], screenStatus: 'passed' }, { ...sample[5], screenStatus: 'unavailable' }, { screenStatus: 'rejected' }]);
+    ok(market.total === 3 && market.passed === 1 && market.unavailable === 1 && market.basis === sample[0].factorSessionDate,
+      'the listing basis and pass totals are independent of the table view');
+    ok(monthlyDistribution([sample[5]], market.basis).month === null, 'narrowing to an older row cannot move the market date backwards');
+    ok(month.paired === 3 && groups.flat.length === 1 && groups.flat[0] === sample[2],
       'matched month and quarter exclude stale, unavailable, and rounded-flat reversals', JSON.stringify(month));
     ok(month.measured === 4 && month.up === 2 && month.flat === 1 && month.down === 1 && month.middle === 1.005,
       'one close, one precision, unavailable and undated rows excluded', JSON.stringify(month));
-    ok(monthlyDistribution([{ ret1m: 0 }]) === null, 'no dated observations means no comparison');
+    ok(monthlyDistribution([{ ret1m: 0 }]).month === null, 'no dated observations means no comparison');
+    ok(groups.recovery.length === 1 && groups.recovery[0] === sample[0] && groups.pullback.length === 1 && groups.pullback[0] === sample[1],
+      'only current, ready, non-flat observations enter a reversal list');
+    const extra = [1, -1, 2].map(n => ({ factorSessionDate: '2026-01-06', ret1m: n, ret3m: n }));
+    const both = monthlyDistribution([...sample, ...extra]).groups;
+    ok(both.rising.length === 2 && both.rising[0] === extra[0] && both.rising[1] === extra[2] && both.falling[0] === extra[1],
+      'movement groups preserve table order and include rows beyond the visible page');
     const counts = resultProfile([{sector:'B'}, {sector:'A'}, {}, {sector:'B'}]);
     ok(JSON.stringify(counts) === JSON.stringify([['B',2],['A',1]]), 'filtered results count each sector once and omit unclassified rows');
   });

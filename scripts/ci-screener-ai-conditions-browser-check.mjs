@@ -135,7 +135,7 @@ try {
       if (!testCase.ids.every((id) => result.chips.some((chip) => chip.startsWith(id)))) fail(testCase.id, `screener chips ${JSON.stringify(result.chips)} do not show ${testCase.ids.join(', ')}`);
       const note = await page.evaluate(() => document.querySelector('.scr-custom-note')?.textContent || '');
       if (testCase.expect === 'applied' && !(Number(result.shown) > 0 && Number(result.shown) < baseline)) fail(testCase.id, `table shows ${result.shown} (before ${baseline}); the conditions did not narrow it`);
-      if (!/조건을 모두 만족하고 다른 필터도 통과한 종목 \d+개/.test(note)) fail(testCase.id, `condition panel note does not state the count: ${note.slice(0, 80)}`);
+      if (!result.shown || note.match(/현재 표에 (\d+)종목/)?.[1] !== result.shown) fail(testCase.id, `condition panel count differs from ${result.shown}: ${note.slice(0, 80)}`);
       if (testCase.expect === 'empty' && !result.emptyState) fail(testCase.id, 'a zero-row screen did not show the shared empty state');
       // The card itself must report the table's count. The panel swaps its messages on the page
       // change, so the card is read through the handle taken before 적용; it settles once the apply resolves.

@@ -146,7 +146,7 @@ const PERIOD_RE = /(?:(?<![\d,.$₩])(?:19|20)\d{2}(?![\d,.]|\s*(?:%|퍼센트|p
 
 /** The numeric tokens of `text` (commas removed), quarter ordinals and period labels skipped. */
 export function numberTokens(text) {
-  const cleaned = String(text ?? '').replace(ORDINAL_RE, ' ').replace(PERIOD_RE, ' ');
+  const cleaned = String(text ?? '').replace(/\bFQ[1-4]-(?:20)?\d{2}\b(?![.%\d]|\s*(?:million|billion|달러|억|조|원|%))/gi, ' ').replace(ORDINAL_RE, ' ').replace(PERIOD_RE, ' ');
   return [...cleaned.matchAll(NUMBER_RE)].map((m) => m[0].replace(/,/g, '').replace(/\.$/, '')).filter((token) => token !== '');
 }
 

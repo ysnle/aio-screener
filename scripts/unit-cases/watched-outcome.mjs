@@ -26,6 +26,9 @@ export default async function run({ load, fail }) {
   if (releaseOutcome({ id: 'us-cpi', date: '2026-12-10' }, [])?.phase !== 'awaiting' || releaseOutcome({ id: 'us-fed-rate', date: '2026-12-10' }, []) !== null) fail('watched: an unprinted release awaits; FOMC is not read here');
   // The week list: at 12/2 10:30 KST the 12/1 report is a result row (its question kept) and leaves the forward frame.
   const story = { concentration: { kind: 'flat' }, rates: null, credit: null, moves: { ndx: { pct: 1 } } };
+  const linked = weekAhead({ story, nowMs: Date.parse('2026-12-01T15:00:00Z'), storySymbols: new Map([['MU', '반도체']]),
+    calendar: { earnings: [{ ...calendar.earnings[0], symbol: 'MU', indexWeight: 0 }] } });
+  if (!linked.some(item => item.story && item.symbols?.join() === 'MU')) fail('a story-linked report must carry the issuer symbol independently of its title');
   const week = weekAhead({ story, nowMs: Date.parse('2026-12-02T01:30:00Z'), calendar, briefs: { briefs: [brief] }, events: [] });
   const row = week.find((item) => item.names === '마벨');
   if (row?.phase !== 'result' || !/맞춤형 AI 칩/.test(row.why) || !/EPS 예상 대비 -0\.3%/.test(row.outcome?.text || '')) fail(`watched: the week list keeps the report as a result row (got ${JSON.stringify(row)})`);

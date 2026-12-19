@@ -101,6 +101,21 @@ try {
       await page.evaluate((id) => window.showPage(id, null), route);
       await page.waitForTimeout(450);
       const found = await page.evaluate(collect, MIN_TARGET);
+      const orderIssues = await page.evaluate(() => {
+        const issues = [];
+        if (document.querySelector('.topbar .page-section-index')) issues.push('section menu in the global toolbar');
+        const page = document.querySelector('.page.active');
+        for (const [first, last] of [
+          ['#breadth-chart-grid', '#breadth-screen-reading'],
+          ['#sentiment-chart-grid', '#sentiment-screen-reading'],
+          ['#home-ahead ol:not(.is-passed)', '#home-ahead .home-ahead__recent']
+        ]) {
+          const a = page?.querySelector(first), b = page?.querySelector(last);
+          if (a && b && !(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) issues.push(first + ' must precede ' + last);
+        }
+        return issues;
+      });
+      if (orderIssues.length) failures.push({ message: `${viewport.name}/${route}: reading order`, detail: orderIssues });
       found.targets.forEach((entry) => offenders.push({ kind: 'target-size', viewport: viewport.name, route, ...entry }));
       found.empty.forEach((entry) => offenders.push({ kind: 'empty-structure', viewport: viewport.name, route, ...entry }));
     }

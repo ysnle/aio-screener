@@ -4,7 +4,11 @@ import { openFromNav, expectText, expectCount, visibleText } from '../lib/drive.
 const ROW = '#screener-results-body tr[data-aio-screener-ticker]';
 const RSI_CHIP = '#scr-active-filter-chips [data-aio-screener-action="clear-filter"][data-aio-screener-arg="scr-rsi-min"]';
 const tickers = (p) => p.$$eval(ROW, (r) => r.map((x) => x.dataset.aioScreenerTicker));
-const passed = (p) => p.evaluate(() => Number((document.querySelector('#scr-conditions .scr-result-count')?.textContent || '').match(/([\d,]+)종목 통과/)?.[1]?.replace(/,/g, '') ?? NaN));
+const passed = (p) => p.evaluate(() => {
+  const value = document.querySelector('#screener-result-count')?.textContent.trim().replace(/,/g, '');
+  if (!/^\d+$/.test(value)) throw new Error('No numeric screen result: ' + value);
+  return Number(value);
+});
 const headers = (p) => p.$$eval('#screener-results-table thead th', (cells) => cells.map((cell) => cell.textContent.trim()).join('|'));
 
 export default {
@@ -19,6 +23,40 @@ export default {
         if (/최신 거래일 기준이 아니어서 순위 판정을 보류/.test(empty)) throw new Error(`local screener artifact is older than the latest US session (all rows held): ${empty.trim().slice(0, 90)} — refresh public-data before driving`);
         throw error;
       });
+    }],
+    ['기간별 흐름 → 표 좁히기 → 전체 흐름 복원', async (p) => {
+      const before = await tickers(p);
+      const total = await passed(p);
+      const fold = p.locator('.scr-flow-fold');
+      if (!await fold.evaluate(node => node.open)) await fold.locator('summary').click();
+      const aligned = await fold.evaluate(node => {
+        const cells = Array.from(node.querySelector('.scr-flow-grid').children, el => el.getBoundingClientRect());
+        return [1, 2].every(i => [3, 6].every(offset => Math.abs(cells[i].left - cells[i + offset].left) < 1));
+      });
+      if (!aligned) throw new Error('Period headings do not match flow columns');
+      const pick = p.locator('.scr-flow-pick:not(:disabled)').first();
+      const group = await pick.getAttribute('value');
+      const count = Number((await pick.textContent()).match(/(\d+)종목/)?.[1]);
+      await pick.press('Enter');
+      const selected = await tickers(p);
+      if (await p.inputValue('#scr-flow') !== group || selected.length !== Math.min(count, 12) || await passed(p) !== total) {
+        throw new Error('Movement group changed the screen result or did not narrow the table');
+      }
+      const query = before.find(symbol => symbol.length >= 3 && !selected.includes(symbol));
+      if (query) {
+        await p.fill('#scr-text-search', query);
+        await p.dispatchEvent('#scr-text-search', 'change');
+        if (!(await tickers(p)).length) {
+          await expectText(p, '.scr-empty-cell', { pattern: /전체 흐름/ });
+          await p.click('.scr-empty-actions [data-aio-screener-arg="scr-flow"]');
+          if (await p.inputValue('#scr-text-search') !== query || !(await tickers(p)).includes(query)) throw new Error('Clearing the group lost the searched ticker');
+        }
+        await p.fill('#scr-text-search', '');
+        await p.dispatchEvent('#scr-text-search', 'change');
+      }
+      if (await p.inputValue('#scr-flow')) await p.selectOption('#scr-flow', '');
+      if ((await tickers(p)).join() !== before.join()) throw new Error('Flow reset lost the original sort or filters');
+      return { group, count, selected, total };
     }],
     ['조건 추가 → RSI 하한 칩 → Escape 복귀 → 칩 × 로 원래 행', async (p) => {
       const before = await tickers(p);

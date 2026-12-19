@@ -423,6 +423,8 @@ function demandLines(interpretation, context, basis) {
   const kind = drawdownKind({ demand, chain: aiFundingChain({ macroHistory: interpretation?.inputs?.macroHistory || null, nowMs, researchLoadState: 'failed' }) });
   return [aiDemandFactLine(demand), kind ? `AI 공급망 하락 유형(규칙 판정): ${kind.word}` : '', aiProfitShareFactLine()];
 }
+import { sessionContext } from '../../src/domain/briefing/session-context.js';
+
 export function buildScreenPacket(screen, interpretation, context = {}) {
   const spec = SCREEN_READING_SCREENS[screen];
   if (!spec) return null;
@@ -433,14 +435,18 @@ export function buildScreenPacket(screen, interpretation, context = {}) {
   const catalysts = CATALYST_SCREENS.includes(screen) && context.calendar ? leaderEarningsFactLines(context.calendar, { nowMs: Date.parse(`${facts.basis}T21:00:00Z`) }) : [];
   const demand = screen === 'themes' ? demandLines(interpretation, context, facts.basis) : [];
   const story = storyLinesOf(spec, interpretation, context);
-  const lines = [...facts.lines, ...story.lines, ...demand, ...catalysts].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const events = (screen === 'fxbond' ? ['fx','rates','assets'] : [screen]).flatMap(view => sessionContext(view, context));
+  const updates = [...new Set(events.map(row => [row.title, row.fact, row.note, row.outlook].filter((text,i,a) => text && a.indexOf(text) === i).join(' · ')))];
+  const eventKey = updates.length ? createHash('sha1').update(JSON.stringify(updates)).digest('hex').slice(0,16) : '';
+  const validUntil = events.length ? Math.min(...events.map(row => row.until)) : null;
+  const lines = [...facts.lines, ...story.lines, ...demand, ...catalysts, ...updates.map(text => '별도 시점 자료(종가 원인으로 소급 금지, 보도는 인용만) ' + text)].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
   const key = createHash('sha1').update(lines.join('\n')).digest('hex').slice(0, 16);
   // Not part of the key (the lines are): the windows of the packet's typed figures (period-mix check) and the S&P 500
   // advancers share of the US session the reading is about (breadth check; 한국 reads the Korean close, so none there).
   const figureWindows = claimFigureWindows(facts.claims, story.opening);
   const breadthSession = screen === 'korea' ? null : facts.session || facts.basis;
   const advancers = sessionAdvancers(historyOf(interpretation), breadthSession);
-  return { screen, basis: facts.basis, session: facts.session || null, lines, key, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
+  return { screen, basis: facts.basis, session: facts.session || null, lines, key, eventKey, validUntil, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
     stateCounts: (facts.stateCounts || []).filter((group) => group?.total > 0),
     figureWindows, breadth: advancers == null ? null : { session: breadthSession, advancers } };
 }

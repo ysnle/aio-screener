@@ -468,7 +468,7 @@ export function weekAhead({ calendar, nextEvent, decidingEvent = null, events = 
   for (const row of storyReports) {
     const moment = earningsMoment({ date: row.date, session: row.hour });
     out.push({ kind: 'earnings', date: row.date, day: moment?.day || row.date, slot: moment?.slot ?? slotOf(row), when: moment?.text || dayLabel(row.date),
-      names: row.symbol, title: `${row.symbol} 실적`, story: storyOf(row),
+      names: row.symbol, symbols: [row.symbol], title: `${row.symbol} 실적`, story: storyOf(row),
       why: `지금 많이 오가는 '${storyOf(row)}' 이야기의 당사자입니다. 그 이야기가 숫자로 맞는지 이 실적에서 확인합니다.`, ...reportOutcome([row], (item) => item.symbol) });
   }
   // One day's reports in session order — 장 전 before 장 마감 후 (QCOM after the close was listed first). Items sort by

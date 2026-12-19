@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AIO Screener v61.16 — 올인원 투자 터미널</title>
+  <title>AIO Screener v61.17 — 올인원 투자 터미널</title>
   <meta name="description" content="미국 시장과 주요 뉴스를 살피고, 조건에 맞는 종목을 찾고, 투자 근거와 거래 기록을 돌아보세요.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f4f0e8">
@@ -44,8 +44,8 @@
      body.dark-theme; declared on body as well, so each var() re-resolves against the body's scale there. The dark
      theme only overrides the roles whose step differs (body.dark-theme block below). Palette (owner): ivory ink and
      paper, judgement green/amber/red, price direction red-up/blue-down. Legacy names further down are aliases. */
-  --color-background-body: color-mix(in srgb, var(--blue-3) 45%, var(--gold-2));       /* page */
-  --color-background-surface: var(--blue-1);    /* sidebar, top bar */
+  --color-background-body: color-mix(in srgb, var(--blue-3) 24%, var(--gold-2));
+  --color-background-surface: var(--color-background-card);
   --color-background-card: var(--gold-1);       /* card, panel, popover, input */
   --color-background-emphasized: var(--gold-3); /* hover, selected, drawer */
   --color-overlay: var(--black-a6);             /* modal scrim */
@@ -1954,11 +1954,12 @@ body.dark-theme .scr-profile-btn.active { color:var(--color-background-body); }
 body.dark-theme {
   /* Dark theme: only the roles whose Radix step differs from light. Every other role and alias re-resolves on body
      against the dark scale (radix-colors.css), so nothing else is restated here. */
-  --color-background-body: var(--gold-1);
-  --color-background-card: var(--gold-2);
+  --color-background-body: color-mix(in srgb, var(--gold-1) 72%, var(--blue-1));
+  --color-background-card: color-mix(in srgb, var(--gold-2) 70%, var(--blue-2));
+  --color-background-emphasized: color-mix(in srgb, var(--gold-3) 78%, var(--blue-2));
   --color-overlay: var(--black-a8);
-  --color-text-secondary: var(--gold-11);
-  --ink-rgb: 232,226,217;
+  --color-text-secondary: rgb(177, 186, 193);
+  --ink-rgb: 231,236,239;
   --color-text-success: var(--green-11); --color-text-warning: var(--amber-11); --color-text-error: var(--red-11);
   --color-data-up: var(--red-11); --color-data-down: var(--blue-11);
   --color-route: color-mix(in srgb, var(--green-11) 50%, var(--blue-11));
@@ -2108,34 +2109,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
   top:50%;
   color:var(--color-accent);
   font-family:var(--font-mono);
-}
-/* v52.87 P702: 13개 아이보리 시안이 기본 정보구조다. 시안 밖 레거시/운영 패널은
-   일반 사용자 경로에 접힌 행으로도 남기지 않고, 명시적 개발자 모드에서만 복구한다. */
- /* P1327 → v57.81: user-content folds carry data-user-fold and show to everyone; inside them a widget without a source or against a product rule is data-dev-only *//* v52.88 P703: 시안 13면을 실제 기본 화면으로 고정한다. 운영 진단/중복 피드는
-   삭제하지 않고 개발자 모드에만 남겨 사용자 화면의 판단 밀도를 보존한다. *//* v57.71: #home-operator-note is "오늘의 한 문장" — user content, no longer an operator panel *//* v59.51 (run-6 #14): never the 데이터 출처 fold; the breadth and sentiment lines left — those pages keep no developer-only folds *//* P1257/LC-35 제품 결정(2026-09-25): 테마 페이지 숨김 구형 섹션을 분류했다 —
-   ① 퇴역(삭제): 시장 리더십 미러·섹터 ETF 20일 추이·테마 히트맵·대표 ETF 그리드(칩·상세와 중복되는 구형).
-   ② 공개 경로로 이전: 경기 사이클(리드 판정·재배치 계약)·섹터 퍼포먼스(네이티브 렌더러 계약).
-   ③ 개발자 번들로 이전: 세분화 테마 45·한국 28테마 통합 — v52.87 P702 고급 토글 경로 유지(계약 DOM 보존).
-   공개 문구는 공개 노출 범위만 약속한다. 구형 일괄 숨김 규칙 자체도 제거했다. */
-
-
-
-/* 4a 시안: 총손익·현금·노출규칙의 3열 요약. */
-
-
-/* 4c 시안은 첫 화면에 12개 후보만 보여주고 전체 결과는 점진 공개한다. */
-#scr-load-more-wrap { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; }
-
-#news-load-more-wrap { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; }
-
-/* v52.89 P704: 사용설명서·용어사전·한국 5면도 13면 시안의 조용한 정보 위계를 공유한다. */
-/* Layout review 2026-10-18: .page-head draws the header rule on every screen; this wrapper drew a second one 20px below it. */
-#page-guide > .aio-section:has(.page-title) { margin-bottom:0; }
-#page-guide .aio-section-hd {
-  border:0; padding:0 0 10px; margin:0; background:transparent;
-}
-#page-guide .aio-section-label {
-  font-family:var(--font-display); font-size:14px; font-weight:600; letter-spacing:0; text-transform:none;
 }
 .aio-comp-secondary,
 .masters-style-compare{margin:14px 0;border:0.5px solid var(--color-border-muted);border-radius:var(--radius-inner);padding:8px 12px;background:var(--surface-1)} .masters-style-compare>summary{cursor:pointer;font-weight:600;font-size:12px;color:var(--color-text-primary)} .masters-style-note{font-size:12px;color:var(--color-text-secondary);line-height:1.55;margin:8px 0} .masters-style-scroll{overflow-x:auto} .masters-style-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5} .masters-style-table th,.masters-style-table td{border-top:0.5px solid var(--color-border-muted);padding:6px 8px;text-align:left;vertical-align:top;color:var(--color-text-secondary)} .masters-style-table th{color:var(--color-text-primary);font-weight:600;white-space:nowrap}  .atlas-relation-line{margin:2px 0}
@@ -2709,7 +2682,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        intraday path in words (#home-hero-desc; #home-hero-first reserves space until the closes load), the four
        index cards, the rates chip (live futures chips only while CME trades) and the 시장 상태 verdict tag. -->
   <section id="home-score-hero" class="sx-card sx-card--hero home-hero home-block" aria-label="어젯밤">
-    <div id="snapshot-stale-warning" role="status" style="display:none;background:rgba(var(--ink-rgb),0.12);border:0.5px solid rgba(var(--ink-rgb),0.3);border-radius:var(--radius-inner);padding:8px 14px;margin-bottom:10px;font-size:12px;color:var(--color-text-warning);font-weight:600;text-align:center;" data-source-kind="snapshot" data-operational-use="reference-only"></div>
     <div class="home-hero-main">
       <div id="home-hero-desc" class="sx-lede home-hero-lede" data-pending></div>
       <div id="home-hero-first" class="sx-lede home-hero-lede" role="status">미국장 요약을 불러오는 중입니다.</div>
@@ -2727,6 +2699,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <div id="home-operator-note" style="display:none;"></div>
       <div id="home-hero-headline" class="home-hero-basis">종가 기록을 불러오는 중입니다.</div>
     </div>
+    <div id="snapshot-stale-warning" role="status" style="display:none" data-source-kind="snapshot" data-operational-use="reference-only"></div>
   </section>
   <!-- 2 왜 · 3 자금 쏠림 · 4 반등 단계 · 5 한국장 · 6 오늘 밤과 다음 일정 (home-face.js). -->
   <section id="home-why" class="sx-card home-block" aria-labelledby="home-why-title" hidden></section>
@@ -2832,8 +2805,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <div class="mk-sub-hero__body"><div class="bb-markers" id="breadth-markers" aria-label="시장 폭 표지" hidden></div>
     <p class="regime-flip mk-sub-hero__flip" id="breadth-flip"></p></div>
   </section>
-  <section class="screen-reading" id="breadth-screen-reading" aria-label="AI 읽기" hidden></section>
   <div class="trend-grid" id="breadth-chart-grid"></div>
+  <section class="screen-reading" id="breadth-screen-reading" aria-label="AI 읽기" hidden></section>
   <section class="bb-group setup-board" id="breadth-setup" aria-label="상승 추세 조건 통과 종목 수" hidden></section>
   <p class="bb-screener-link"><button type="button" class="flow-next-link" data-action="showPage" data-arg="screener">상승 추세 조건 통과 종목 → 스크리너</button></p>
   <nav class="flow-next" id="breadth-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
@@ -2857,7 +2830,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     </div>
     <div class="mk-fg-gauge" id="sentiment-gauge" hidden></div>
   </section>
-  <section class="screen-reading" id="sentiment-screen-reading" aria-label="AI 읽기" hidden></section>
   <section class="sx-card mk-senti-rows" aria-labelledby="sentiment-rows-title">
     <h2 class="sx-card__title" id="sentiment-rows-title">심리 지표</h2>
     <div class="regime-board regime-quality-board" id="sentiment-card-grid"></div>
@@ -2866,6 +2838,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <h2 class="sx-card__title" id="sentiment-charts-title">지표 추이</h2>
     <div class="trend-grid" id="sentiment-chart-grid"></div>
   </section>
+  <section class="screen-reading" id="sentiment-screen-reading" aria-label="AI 읽기" hidden></section>
   <nav class="flow-next" id="sentiment-next" aria-label="이어서 볼 곳" data-fold hidden></nav>
   </div><!-- fix: page-sentiment outer close -->
     <!-- ═══════════════ PAGE: BRIEFING (데일리 브리핑) ═══════════════ -->
@@ -3037,12 +3010,11 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
       <span class="briefing-h2-note" id="stock-chart-status"></span>
       <span class="regime-state is-unknown" id="stock-chart-state">판정 대기</span>
     </div>
-    <!-- The slot's answer first (stock-chart.js): the reading, then the weekly · daily · hourly trend; the chart and its display controls follow. -->
+    <div class="stock-chart-intervals sx-seg" id="stock-chart-intervals" role="group" aria-label="봉 주기"></div>
     <div class="stock-chart-reading" id="stock-chart-reading">
       <div class="chart-read" id="stock-chart-read"></div>
       <div class="stock-chart-mtf" id="stock-chart-mtf" role="group" aria-label="주기별 추세" hidden></div>
     </div>
-    <div class="stock-chart-intervals sx-seg" id="stock-chart-intervals" role="group" aria-label="봉 주기"></div>
     <div class="stock-chart-layout">
       <div>
         <div class="stock-chart-legend"><span class="lg-item"><span aria-hidden="true">━</span> 5·20·50·200 이동평균</span><span class="lg-item"><span aria-hidden="true">▬</span> 추세 구간</span><span class="lg-item"><span aria-hidden="true">▮</span> 매물대</span></div>
@@ -3142,8 +3114,8 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
     <!-- v52.73 아이보리 3f: 시안엔 없는 관심종목 스캔 — details로 압축 (개별 종목 딥다이브가 시안의 본 목적) -->
     <!-- v48.56: 어닝 캘린더 — EarningsHub 스타일 주간 그리드 (Finnhub + FMP + IPO) -->
-    <div class="aio-section" id="fund-earnings-calendar">
-    <div class="aio-section-hd"><span class="aio-section-label">어닝 캘린더</span></div>
+    <details class="aio-section ind-fold ind-fold--raw-table" id="fund-earnings-calendar" data-fold-kind="raw-table">
+    <summary class="ind-fold__summary"><span class="ind-fold__kind">원자료 표</span><span class="ind-fold__what">미국 기업 주간 실적 발표 일정</span></summary>
     <div class="sh-fund-earnings-calendar-panel">
       <div class="sh-fund-earnings-calendar-row">
         <div>
@@ -3162,7 +3134,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <div class="sh-fund-earnings-calendar-span-all">실적 발표 일정 불러오는 중…</div>
       </div>
     </div>
-    </div><!-- /aio-section 어닝캘린더 -->
+    </details><!-- /aio-section 어닝캘린더 -->
 
     <!-- v57.50 I26: the market-wide macro risk radar and earnings-surprise folds left this company screen (market events live on 데일리 브리핑 일정 · 거시 경제). -->
 
@@ -3900,15 +3872,19 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        group that flows as one wrapped control on a phone,
        the 수치 있음 / 내 종목 toggles, search and sort. The chips are drawn by the renderer; the rows, search and sort are static. -->
     <section class="news-feed-panel" id="news-feed-panel" aria-label="뉴스 거르기">
+      <details class="news-facets" data-fold-kind="controls">
+      <summary>지역·주제·종목 선택</summary>
       <div class="news-feed-filters">
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-region-label">지역</span><div class="news-feed-chips" id="news-filter-region" role="group" aria-labelledby="news-filter-region-label"></div></div>
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-topic-label">주제</span><div class="news-feed-chips" id="news-filter-topic" role="group" aria-labelledby="news-filter-topic-label"></div></div>
       <div class="news-feed-filter-row"><span class="news-feed-filter-label" id="news-filter-entity-label">종목·키워드</span><div class="news-feed-chips" id="news-filter-entity" role="group" aria-labelledby="news-filter-entity-label"></div></div>
       </div>
+      </details>
       <div class="news-feed-filter-row news-feed-tools">
         <div class="news-feed-chips" id="news-filter-toggles" role="group" aria-label="조건"></div>
         <label class="news-feed-search"><input type="search" id="news-filter-query" aria-label="기사 검색" placeholder="제목·매체·종목 검색" autocomplete="off" maxlength="80"></label>
         <label class="news-feed-sort"><span class="news-feed-filter-label">정렬</span><select id="news-filter-sort"><option value="score">중요도</option><option value="time" selected>최신</option></select></label>
+        <button type="button" class="sx-link" id="news-clear" hidden>필터 초기화</button>
       </div>
     </section>
 
@@ -4026,7 +4002,22 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
         <button type="button" id="scr-add-condition" class="scr-bar-button scr-add-condition" data-aio-screener-action="toggle-panel" data-aio-screener-arg="scr-condition-panel" aria-expanded="false" aria-controls="scr-condition-panel">조건 편집</button>
       </div>
       <div id="scr-condition-panel" class="scr-panel scr-condition-editor" role="region" aria-labelledby="scr-add-condition" hidden>
-        <div class="scr-panel-group"><h2 class="scr-panel-title">조건 화면</h2><select id="scr-screen-select" class="scr-chip-select scr-screen-select" aria-label="조건 화면"></select></div>
+        <div class="scr-panel-group scr-preset-row">
+          <label class="scr-panel-field">기본 전략<select id="scr-screen-select" class="scr-chip-select scr-screen-select" aria-label="조건 화면"></select></label>
+          <details class="scr-library" id="scr-library">
+            <summary>내 조건 저장·불러오기</summary>
+            <div class="scr-custom-row">
+              <input type="text" id="scr-save-name" aria-label="조건 이름" maxlength="40" placeholder="조건 이름" autocomplete="off">
+              <button type="button" class="aio-btn-table" data-aio-screener-action="screen-save">저장</button>
+            </div>
+            <div id="scr-saved-list"></div>
+            <p id="scr-save-note" role="status" class="scr-panel-note"></p>
+          </details>
+        </div>
+        <div class="scr-panel-group">
+          <h2 class="scr-panel-title">맞춤 조건</h2>
+          <section id="scr-custom" class="scr-custom" aria-label="맞춤 조건"><input type="hidden" id="scr-custom-conditions" value="[]"></section>
+        </div>
         <div class="scr-panel-group">
           <h2 class="scr-panel-title">가격·순위</h2>
           <div class="scr-panel-grid">
@@ -4040,13 +4031,9 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
             <label class="scr-panel-check"><input type="checkbox" id="scr-passed-only" checked>조건 통과만</label>
           </div>
         </div>
-        <div class="scr-panel-group">
-          <h2 class="scr-panel-title">맞춤 조건</h2>
-          <section id="scr-custom" class="scr-custom" aria-label="맞춤 조건"><input type="hidden" id="scr-custom-conditions" value="[]"></section>
-        </div>
         <div class="scr-panel-foot">
           <button type="button" class="sx-link" data-aio-screener-action="reset-all-preview" data-aio-screener-arg="panel">조건 모두 지우기</button>
-          <button type="button" class="sx-btn" data-aio-screener-action="close-panel" data-aio-screener-arg="scr-condition-panel">닫기</button>
+          <button type="button" class="sx-btn" data-aio-screener-action="close-panel" data-aio-screener-arg="scr-condition-panel">결과 보기</button>
         </div>
       </div>
     </section>
@@ -4171,7 +4158,6 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
           <span id="scr-workbench-status" role="status" class="sx-meta">실행 전 미리보기</span>
           <div class="scr-builder-row">
             <button type="button" class="sx-btn" data-aio-screener-action="screen-new">새 화면</button>
-            <button type="button" class="sx-btn" data-aio-screener-action="screen-save">저장</button>
             <button type="button" class="sx-btn sx-btn--primary" data-aio-screener-action="screen-run-visual">조건 실행</button>
           </div>
         </div>
@@ -4608,12 +4594,12 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
        보장하므로 core→data→ui→chat 상대 순서는 유지된다. 1단계(v51.99, P595/R275)에서 인라인
        블록의 최상위 모듈 심볼 참조 22곳을 전부 DOMContentLoaded 래핑/병합 패턴으로 방어 완료. -->
   <!-- R622: block A (workspace) runs first in the defer group; kr-data and pages follow it, as when they sat in <head>. -->
-  <script src="./js/aio-workspace.js?v=61.16" defer></script>
-  <script src="./js/aio-kr-data.js?v=61.16" defer></script>
-  <script src="./js/aio-pages.js?v=61.16" defer></script>
-  <script src="./js/aio-core.js?v=61.16" defer></script>
-  <script src="./js/aio-data.js?v=61.16" defer></script>
-  <script src="./js/aio-ui.js?v=61.16" defer></script>
+  <script src="./js/aio-workspace.js?v=61.17" defer></script>
+  <script src="./js/aio-kr-data.js?v=61.17" defer></script>
+  <script src="./js/aio-pages.js?v=61.17" defer></script>
+  <script src="./js/aio-core.js?v=61.17" defer></script>
+  <script src="./js/aio-data.js?v=61.17" defer></script>
+  <script src="./js/aio-ui.js?v=61.17" defer></script>
 
 
   <!-- P1136: 블록 A(사용자 상태·워크스페이스 1,992줄)는 js/aio-workspace.js로 이동했다. -->
@@ -4672,7 +4658,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
 
 <!-- v58.56 (re-audit #13): R1 release identity moved from the topbar to the page foot — the topbar keeps only what a reader
      uses (quote basis, 도움말, AI). bump-version still patches this element by its id. -->
-<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.16</span></p>
+<p class="sx-page-foot"><button type="button" data-action="_aioShowDisclaimer">면책 고지</button>, <button type="button" data-action="_aioOpenFeedback">오류 신고</button>, <span class="sx-page-foot-version" id="app-version-badge">v61.17</span></p>
 </div><!-- /content -->
 </div><!-- /main -->
 </div><!-- /app -->

@@ -27,6 +27,7 @@ import { marketInterpretation, readMarketRegime } from '../../data/selectors/int
 import { signedText, signMark, directionOf, directionColor, readNumber as finite } from '../../domain/shared/number.js';
 import { isIsoDay } from '../../domain/shared/session-date.js';
 import { holdingMoveFacts } from '../../domain/portfolio/holding-moves.js';
+import { sessionContext } from '../../domain/briefing/session-context.js';
 import { holdingCauseRow } from '../components/portfolio-move-cause.js';
 import { stockCauseLine, holdingWhySentence } from '../../domain/entity/stock-read-lead.js';
 import { indexSessionMove, relationStem } from '../../domain/entity/stock-session-tie.js';
@@ -241,7 +242,20 @@ function contributionNodes(documentRef, surface, history, root, day, first, max)
     line.append(name, track, value);
     bars.append(line);
   }
-  return [lead, bars];
+  const symbols = new Set(day.rows.map(row => row.symbol));
+  const briefs = root?.[EVENT_BRIEFS.key];
+  const active = Array.isArray(briefs?.briefs) ? briefs.briefs.filter(b => symbols.has(b.symbol)) : [];
+  const report = active.map(b => sessionContext('ticker', { symbol:b.symbol, briefs:{ briefs:[b] }, nowMs:Date.now() })[0])
+    .filter(Boolean).sort((a,b) => b.until-a.until)[0];
+  if (!report) return [lead, bars];
+  const source = documentRef.createElement('a');
+  source.href = report.url;
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  source.textContent = report.title + ' ↗';
+  const note = documentRef.createElement('p');
+  note.append(source, ' · ' + report.fact);
+  return [lead, bars, note];
 }
 
 // The cause of the holding that moved the book most, as one sentence without figures (its row carries the move): the

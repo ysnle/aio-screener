@@ -675,6 +675,12 @@ function renderFeedPanel(documentRef, { facets, controls, mine }) {
   if (query && documentRef.activeElement !== query && query.value !== controls.query) query.value = controls.query;
   const sort = documentRef?.getElementById('news-filter-sort');
   if (sort && sort.value !== controls.sortMode) sort.value = controls.sortMode;
+  const choice = Object.keys(FILTER_FIELDS).flatMap(name =>
+    facets[name].filter(chip => chip.pressed && chip.key !== 'all').map(chip => chip.label));
+  const summary = documentRef?.getElementById('news-feed-panel')?.querySelector('.news-facets summary');
+  if (summary) summary.textContent = choice.length ? '선택한 필터 · ' + choice.join(' · ') : '지역·주제·종목 선택';
+  const clear = documentRef?.getElementById('news-clear');
+  if (clear) clear.hidden = !choice.length && !controls.figureOnly && !controls.mineOnly && !controls.query;
   fitChipRows(documentRef, [...rows, toggles]);
 }
 
@@ -684,6 +690,14 @@ function bindFeedPanel(documentRef, root) {
   if (!panel) return () => {};
   const repaint = () => documentRef.dispatchEvent?.(new CustomEvent('aio:newsSurfaceInvalidated', { detail: { reason: 'news-feed-filter' } }));
   const onClick = (event) => {
+    if (event.target?.id === 'news-clear') {
+      root?.clearTimeout?.(timer);
+      resetNewsFeedFilter();
+      query.value = '';
+      query.focus({ preventScroll:true });
+      repaint();
+      return;
+    }
     const chip = event.target?.closest?.('button[data-feed-field]');
     if (!chip || !panel.contains(chip)) return;
     // first-users run-3 N#23: a disabled chip gave no reason on touch (a title never shows); a tap now says what to do.
@@ -699,6 +713,7 @@ function bindFeedPanel(documentRef, root) {
   let timer = null;
   const onQuery = (event) => {
     root?.clearTimeout?.(timer);
+    if (event.isComposing) return;
     const apply = () => { setNewsFeedFilter({ query: String(query.value || '').slice(0, 80) }); repaint(); };
     if (event.type === 'search') apply(); else timer = root?.setTimeout ? root.setTimeout(apply, 250) : apply();
   };
@@ -960,15 +975,6 @@ function appendMarketNews(documentRef, root, container, model, status, visibleLi
           ? `이 조건의 오늘 뉴스(08:00 KST까지 24시간)가 아직 없습니다, 이전 뉴스 ${outOfWindow}건은 기간 밖입니다.`
           : `현재 조건에서 08:00 KST까지 24시간, 중요도 기준 뉴스가 없습니다. ${describeNewsEmptyReason(model?.emptyReason)}${outOfWindow > 0 ? ` (수집 제외 항목 제외 후, 창 밖 이전 수집분 ${outOfWindow}건 제외)` : ''}${reviewFlagged > 0 ? `, 피드 분류로만 걸러진 항목 ${reviewFlagged}건은 기사별 검토가 필요합니다.` : ''}`);
     container.appendChild(empty);
-    if (describeNewsScope(controls).articles === '필터 적용') {
-      const reset = documentRef.createElement('button');
-      reset.type = 'button'; reset.textContent = '필터 초기화';
-      reset.addEventListener('click', () => {
-        resetNewsFeedFilter();
-        documentRef.dispatchEvent?.(new CustomEvent('aio:newsSurfaceInvalidated', { detail: { reason: 'news-feed-filter' } }));
-      });
-      empty.append(documentRef.createElement('br'), reset);
-    }
   } else {
     // The 카테고리별 grouped view left with the type tabs — each card already names its topic, and the topic
     // chips narrow the list to one group.
@@ -1270,7 +1276,7 @@ function render({ documentRef, root, store, route }) {
   appendMarketNews(documentRef, root, container, model, selectNewsStatus(state), visibleLimit, controls, search ? new Set() : new Set(important.map(newsKey)), readArticle, search);
   const timeline = renderMarketTimeline({ documentRef, root, nowMs }); // The six-hour slots moved here from 브리핑 (a closed fold)
   paintViewHead(documentRef, 'timeline', timeline?.available ? timelineHeadText(timeline) : '');
-  paintViewHead(documentRef, 'feed', feedHeadText(rows));
+  paintViewHead(documentRef, 'feed', filtered ? `조건에 맞는 기사 ${shownKeys.size + (search?.later?.length || 0)}건` : feedHeadText(rows));
   renderNextSteps(documentRef, documentRef.getElementById('news-next'), newsFlow({ countryFilter: controls.countryFilter }).next); // v57.77
   container.dataset.aioNewsRenderer = 'native';
 }

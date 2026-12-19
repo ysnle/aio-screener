@@ -165,15 +165,14 @@ function businessSection(doc, { story, profile, freshness, inMap = false, earnin
     const ai = story.aiChain || {};
     return [
       dateLabel(essay(doc, 'business-detail', '제품과 고객', [
-        ['무엇을 파나', ...what.map((text) => paragraph(doc, text))],
+        ['무엇을 파나', ...what.map((text) => paragraph(doc, text)),
+          bars ? el(doc, 'p', `사업부별 매출${earnings?.period ? `, ${String(earnings.period).replace(/\s*\(.*$/, '')}` : ''}`, 'co-figure-title') : null, bars],
         ['누구에게 파나', paragraph(doc, sell.text), customers.length ? list(doc, customers) : null, paragraph(doc, sell.concentration, '고객 집중: ')],
         // The structures under the numbers read as part of the business (its targets are 쟁점과 전망's).
         ['사업을 움직이는 구조', ...hood.flatMap((item) => [el(doc, 'h4', item.title, 'co-cell__title'), paragraph(doc, item.text)])]
       ]), stale),
       essay(doc, 'business-money', '돈이 들어오는 길', [
-        ['매출을 움직이는 것', paragraph(doc, flow.text),
-          bars ? el(doc, 'p', `사업부별 매출${earnings?.period ? `, ${String(earnings.period).replace(/\s*\(.*$/, '')}` : ''}`, 'co-figure-title') : null, bars,
-          paragraph(doc, flow.pricing, '과금 방식: ')],
+        ['매출을 움직이는 것', paragraph(doc, flow.text), paragraph(doc, flow.pricing, '과금 방식: ')],
         ['', steps.length ? kindFold(doc, 'raw-table', `돈이 들어오는 길 ${steps.length}단계`, [rawTable(doc, steps.map((hop) => [`${hop.from} → ${hop.to}`, hop.what]), '돈이 들어오는 길')]) : null],
         ['회사가 밝힌 계획', paragraph(doc, st.goal), roadmap.length ? datedList(doc, roadmap) : null, paragraph(doc, st.vision)]
       ]),

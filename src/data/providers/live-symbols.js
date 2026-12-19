@@ -149,6 +149,7 @@ export const LIVE_SYMBOLS = [
   'ALAB','CRDO','CSCO',                                        // DC Network
   'VRT','ETN','EME','CLS','HPE',                              // DC Infra
   'IREN','CRWV','NBIS','CIFR','WULF','CLSK',                  // Neocloud
+  'CBRS','ONDS','GOOG',
   'CRM','NOW','ADBE','INTU','WDAY','DDOG','SNOW','MDB','TTD',  // SaaS/AI Platform
   'NET','S','CYBR',                                            // Cybersec extra
   'XOM','CVX','COP','VLO','MPC','PSX','DVN','FANG','TPL','EOG','OXY',  // Oil major

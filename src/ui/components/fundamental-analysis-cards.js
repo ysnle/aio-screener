@@ -84,6 +84,7 @@ export function dupontCard(doc, history, { financial = false, fundamentals = nul
     if (op) strip.append(el(doc, 'span', op, 'v2-dupont-eq__op'));
   }
   card.append(el(doc, 'p', '순이익률 × 자산회전율 × 재무 레버리지 = ROE', 'v2-dupont-eq__formula'), strip);
+  card.append(el(doc, 'p', read.sentence, 'v2-analysis-lede'));
   // The two years side by side.
   if (read.columns.length === 2) {
     const [prev, now] = read.columns;
@@ -100,9 +101,8 @@ export function dupontCard(doc, history, { financial = false, fundamentals = nul
       body.append(tr);
     }
     table.append(body);
-    card.append(table);
+    card.append(kindFold(doc, 'raw-table', `ROE 구성 요인 비교 · ${prev.label}와 ${now.label}`, [table]));
   }
-  card.append(el(doc, 'p', read.sentence, 'v2-analysis-lede'));
   card.append(disclosure(doc, '듀폰 분해의 원리와 한계', [
     ['원리', 'ROE = 순이익 ÷ 자기자본을 순이익률(순이익 ÷ 매출) × 자산회전율(매출 ÷ 총자산) × 재무 레버리지(총자산 ÷ 자기자본)로 나눕니다. 같은 ROE라도 마진에서 오는지, 자산을 빨리 돌려서인지, 빚으로 자본을 줄여서인지에 따라 지속성과 위험이 다릅니다.'],
     ['지금 읽기', `${read.basis === 'average' ? '기초·기말 평균 총자산과 평균 자기자본을 썼습니다(재무 공시의 ROE와 같은 기준).' : read.basis === 'year-end' ? '평균을 만들 직전 해 자료가 없어 기말 값을 썼습니다.' : '직전 해 자료가 있는 해는 평균, 없는 해는 기말 값을 썼습니다(재무 공시의 ROE와 같은 규칙).'} 가장 크게 움직인 요인은 표에서 강조했습니다.`],
@@ -410,7 +410,9 @@ export function themePeerCard(doc, read, { onOpen = null } = {}) {
     body.append(tr);
   }
   table.append(body); region.append(table);
-  card.append(region, el(doc, 'p', '테마는 AIO의 투자 분류이며 사업 비중이 같다는 뜻은 아닙니다. 회계연도 마감 시점이 회사마다 달라, 차이가 큰 회사는 같은 시기로 읽지 않습니다. PER은 스크리너의 공시 이익 기준이며 적자 회사는 표시하지 않습니다. PSR은 시가총액을 최근 4개 분기 공시 매출로 나눈 값입니다.', 'theme-strength-basis'));
+  const note = el(doc, 'p', '같은 테마라도 사업 비중과 결산일이 다릅니다. PER은 공시 이익 기준이며 적자는 표시하지 않습니다. PSR은 시가총액을 최근 4개 분기 매출로 나눈 값입니다.', 'theme-strength-basis');
+  if (sides.length) card.append(kindFold(doc, 'raw-table', `${read.themeName} 기업별 성장률·수익성·주가 배수`, [region, note]));
+  else card.append(region, note);
   return card;
 }
 

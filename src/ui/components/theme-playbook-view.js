@@ -768,10 +768,11 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   // At head rank only the scenario's first sentence; right under it (the head's lede) the one line DESIGN §4 asks for — the
   // stage and the return basis, said on the month's top and bottom US theme; the scenario's reason and next check open the
   // map's reading.
-  const tie = playbook.rotation.scenarioTie || sentences[0];
+  const stage = stageReturnLine(usMonthEnds(playbook.themes));
+  const tie = playbook.rotation.scenarioTie || (stage ? '' : sentences[0]);
   const cut = firstSentenceEnd(tie);
   const scenarioRest = cut > 0 ? tie.slice(cut).trim() : '';
-  const lead = [cut > 0 ? tie.slice(0, cut).trim() : tie, stageReturnLine(usMonthEnds(playbook.themes))].filter(Boolean).join(' ');
+  const lead = [cut > 0 ? tie.slice(0, cut).trim() : tie, stage].filter(Boolean).join(' ');
   const mapRow = el(doc, 'div', null, 'tp-map-row');
   const mapSide = el(doc, 'div', null, 'tp-map-side');
   const rotationRead = faceSentences.filter((text) => text !== tie && !tie.includes(text)).join(' ');

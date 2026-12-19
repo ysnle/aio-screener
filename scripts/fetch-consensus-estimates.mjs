@@ -7,6 +7,7 @@
 // itself is the cursor — and stops after a run of consecutive failures (blocked), keeping every previous row.
 // Runs only in GitHub Actions (refresh-screener).
 import { readFile } from 'node:fs/promises';
+import { withResearchListings } from './lib/research-listings.mjs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
@@ -152,6 +153,7 @@ async function main() {
   let previous = null;
   try { previous = JSON.parse(await readFile(OUT, 'utf8')); } catch { /* first run */ }
   const universe = JSON.parse(await readFile(`${ROOT}/public-data/screener-universe.json`, 'utf8'));
+  universe.universe = await withResearchListings(universe.universe);
   const symbols = [...new Set((universe.universe || []).map((row) => String(row.sym || '').toUpperCase()).filter((sym) => sym && !/\.(?:KS|KQ|T|TW)$/.test(sym)))]; // US listings only (Tokyo/Taiwan rows were asked too)
   const rows = {};
   const keep = new Set(symbols);

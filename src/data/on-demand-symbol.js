@@ -7,6 +7,9 @@
 // symbol that is neither a registered name nor in the US listing directory is never fetched. A missing input stays
 // missing (no estimate); the placement is labelled as computed at its own time, outside the published ranking.
 import { isListedUsSymbol } from './us-listings.js';
+import { latestCompletedUsSession } from '../domain/market/session/market-calendar.js';
+import { loadJsonArtifact, stableFetcher } from './artifact-cache.js';
+import { EXTENDED_SHARD_URL, expandShardRow, isValidShard, shardIdentityRows } from './screener-extended.js';
 import { dailyRowsFromYahooChart, priceHistoryFromRows, priceFactorRow } from '../domain/screener/price-factors.js';
 import { normalizeSecCompanyFacts } from '../domain/fundamental/sec-normalize.js';
 import { reconcileSecRecord } from '../domain/fundamental/sec-report.js';
@@ -21,6 +24,16 @@ const MAX_ENTRIES = 40;
 const RETRY_AFTER_MS = 60_000;
 const SEC_FACTS_BASE = 'https://data.sec.gov/api/xbrl/companyfacts/CIK';
 const SEC_SUBMISSIONS_BASE = 'https://data.sec.gov/submissions/CIK';
+
+// Only a verified non-core listing requests the shared extended snapshot. No full-universe normalization.
+export async function readPublishedListing(root, id) {
+  const shard = await loadJsonArtifact(stableFetcher(root), EXTENDED_SHARD_URL, { maxBytes: 16 * 1024 * 1024 });
+  if (!isValidShard(shard) || !Object.hasOwn(shard.data, id)) return null;
+  const identity = shardIdentityRows(shard).find(item => item.sym === id);
+  const raw = expandShardRow(shard, shard.data[id]);
+  if (!identity || !raw?.factorSessionDate || raw.factorSessionDate !== shard.factorSessionDateByMarket?.US) return null;
+  return { identity, raw, computedAt: shard.factorComputedAt || shard.asOf };
+}
 
 // The factor families of the ranking model and the row inputs each one reads (factor-ranks.js momRaw … kalmanRaw).
 export const FACTOR_INPUTS = Object.freeze({
@@ -167,7 +180,7 @@ function queueFor(state) {
  * through the established relay, `universeRows()` the canonical published rows, `rankInputs()` the ranking inputs
  * the screener uses, `isKnown(id)` the registered-name check. All are injected so the reader is testable.
  */
-export function createOnDemandSymbolReader({ fetchChart, fetchJson = null, isListed = isListedUsSymbol, isKnown = () => false, universeRows = () => [], rankInputs = () => ({}), readLiveData = () => ({}), now = () => Date.now(), onRecord = () => {} } = {}) {
+export function createOnDemandSymbolReader({ fetchChart, fetchJson = null, fetchPublished = null, isListed = isListedUsSymbol, isKnown = () => false, universeRows = () => [], rankInputs = () => ({}), readLiveData = () => ({}), now = () => Date.now(), onRecord = () => {} } = {}) {
   const entries = new Map();
   const queueState = { active: 0, waiting: [] };
   const enqueue = queueFor(queueState);
@@ -205,22 +218,51 @@ export function createOnDemandSymbolReader({ fetchChart, fetchJson = null, isLis
     const listing = await Promise.resolve(isListed(id)).catch(() => ({ listed: false }));
     const known = (() => { try { return !!isKnown(id); } catch (_) { return false; } })();
     if (!listing?.listed && !known) return { ...base, status: 'not-listed', checkedAt: new Date(now()).toISOString() };
-    const response = await Promise.resolve(fetchChart(id)).catch(() => null);
-    const chartResult = chartResultFromTransport(response);
-    if (!chartResult) return { ...base, status: 'unavailable', reason: 'chart-unavailable', listing };
-    const etf = listing?.etf === true || String(chartResult.meta?.instrumentType || '').toUpperCase() === 'ETF';
+    const safe = (fn) => Promise.resolve().then(fn).catch(() => null);
+    const chart = safe(() => fetchChart(id));
     const cik = listing?.cik || null;
+    const facts = !listing?.etf && cik && typeof fetchJson === 'function' ? Promise.all([
+      safe(() => fetchJson(`${SEC_FACTS_BASE}${cik}.json`)),
+      safe(() => fetchJson(`${SEC_SUBMISSIONS_BASE}${cik}.json`))
+    ]) : null;
+    let published = null;
+    if (listing?.listed && !listing.etf && fetchPublished) {
+      const snapshot = await safe(() => fetchPublished(id));
+      const session = latestCompletedUsSession(now())?.date;
+      if (snapshot?.identity?.sym === id && session && snapshot.raw?.factorSessionDate === session) {
+        const { identity, raw, computedAt } = snapshot;
+        const classification = secClassification(identity);
+        const name = identity.name || listing.name;
+        const row = await safe(() => canonicalOnDemandRow(id, raw, { name, classification, computedAt, readLiveData, now }));
+        if (row) {
+          published = { ...base, status: 'ready', computedAt, listing, registeredName: known, name, classification, etf: false,
+            row, sessionDate: raw.factorSessionDate, barCount: null, lastClose: null, placement: null, sec: null, secStatus: 'not-read' };
+          const pending = entries.get(id);
+          if (pending?.promise && keyFor('ready', rows, inputs) === keyFor('ready', currentRows(), currentInputs())) {
+            pending.record = { ...published, status: 'loading' };
+            pending.universe = keyFor('ready', rows, inputs);
+            try { onRecord(pending.record); } catch (_) { /* keep independent transports running */ }
+          }
+        }
+      }
+    }
+    const chartResult = chartResultFromTransport(await chart);
+    const etf = listing?.etf === true || String(chartResult?.meta?.instrumentType || '').toUpperCase() === 'ETF';
     let secFacts = null, secSubmissions = null, secStatus = etf ? 'not-applicable' : cik ? 'not-read' : 'no-cik';
-    if (!etf && cik && typeof fetchJson === 'function') {
-      [secFacts, secSubmissions] = await Promise.all([
-        Promise.resolve(fetchJson(`${SEC_FACTS_BASE}${cik}.json`)).catch(() => null),
-        Promise.resolve(fetchJson(`${SEC_SUBMISSIONS_BASE}${cik}.json`)).catch(() => null)
-      ]);
+    if (!etf && facts) {
+      [secFacts, secSubmissions] = await facts;
+      if (secFacts?.cik != null && Number(secFacts.cik) !== Number(cik)) secFacts = null;
+      if (secSubmissions?.cik != null && Number(secSubmissions.cik) !== Number(cik)) secSubmissions = null;
       if (!secFacts) secStatus = 'unavailable';
     }
     const nowMs = now();
     const built = buildOnDemandArtifactRow(id, chartResult, { secFacts, secSubmissions, etf, nowMs });
-    if (!built.raw) return { ...base, status: 'unavailable', reason: 'too-few-completed-sessions', listing };
+    if (!built.raw || (published && built.raw.factorSessionDate < published.sessionDate)) {
+      const record = secFacts ? normalizeSecCompanyFacts(id, secFacts, null, secSubmissions) : null;
+      const sec = record ? secSummaryRecord(reconcileSecRecord(record)) : null;
+      const fallback = published || { ...base, status: 'unavailable', reason: chartResult ? 'too-few-completed-sessions' : 'chart-unavailable', listing };
+      return { ...fallback, sec, secStatus: sec ? 'ready' : secFacts ? 'no-annual-facts' : secStatus };
+    }
     const computedAt = new Date(nowMs).toISOString();
     // The directory's security name carries the share description ("… - Common Stock"); the issuer name is shown.
     const name = String(listing?.name || chartResult.meta?.longName || chartResult.meta?.shortName || '')
@@ -242,6 +284,7 @@ export function createOnDemandSymbolReader({ fetchChart, fetchJson = null, isLis
       const id = onDemandEligibleSymbol(symbol);
       const saved = id ? entries.get(id) : null;
       if (!saved?.record) return null;
+      if (saved.record.status === 'loading' && saved.universe !== keyFor('ready', currentRows(), currentInputs())) return null;
       return universeBound(saved.record.status) && !saved.promise && !isCurrent(saved) ? null : saved.record;
     },
     load(symbol) {

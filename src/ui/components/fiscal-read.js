@@ -528,14 +528,16 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   host.classList.add('fiscal-quality');
   let rows = [];
   try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
-  const row = rows.find((item) => item?.sym === symbol) || null;
+  const extra = root?._aioOnDemandSymbol?.(symbol);
+  const row = rows.find((item) => item?.sym === symbol) || (extra?.row?.sym === symbol ? extra.row : null);
   // Every render hands a repaint to up to five loads; their arrivals fold into one repaint of the newest render.
   const again = coalescedRepaint(host, 'fiscal-read', () => renderFiscalRead({ documentRef: doc, root, state }));
   const againSameSymbol = () => { if (doc.getElementById('fund-flow')?.dataset.fiscalSymbol === symbol) again(); };
   requestFiscalHistory(root, again, 'fiscal');
   const analysis = loadFundamentalAnalysis(againSameSymbol);
   const series = root?._aioSecFiscalHistory?.[symbol];
-  const fundamentals = series ? { ...(state?.fundamentals || {}), fiscalHistory: parseFiscalHistory(series) } : state?.fundamentals || null;
+  const annual = state?.fundamentals || (extra?.sec?.symbol === symbol ? extra.sec : null);
+  const fundamentals = series ? { ...(annual || {}), fiscalHistory: parseFiscalHistory(series) } : annual;
   const quarterText = root?._aioSecQuarterHistory?.[symbol];
   const debtBasis = debtBasisFor(root, symbol);
   const read = buildFiscalRead({ symbol, fundamentals, row, quarters: quarterText ? parseQuarterHistory(quarterText) : [], sic: issuerSic(root, symbol), debtBasis });
@@ -563,6 +565,15 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     // An ETF has no company filings at all; "not covered or not collected yet" read as a gap in the data.
     } else if (row && (row.sector === 'ETF' || row.index === 'ETF')) {
       host.append(emptyState(doc, { title: 'ETF는 기업 재무 공시가 없습니다', reason: `${symbol}${row.name ? ` (${row.name})` : ''} — 지수를 따르는 상장지수펀드라 매출·이익 대신 가격 흐름과 추종 지수로 읽습니다.`, next: '가격 흐름과 이동평균은 차트 화면에서 확인합니다.', compact: true }));
+    } else if (extra?.listing?.listed && /^\d{10}$/.test(extra.listing.cik)) {
+      const title = extra.secStatus === 'not-read' ? 'SEC 연간 공시 확인 중' : extra.secStatus === 'unavailable'
+        ? 'SEC 연간 공시를 받지 못했습니다' : '비교 가능한 연간 재무 기록이 없습니다';
+      host.append(emptyState(doc, { title, reason: extra.name || extra.listing.name || symbol, compact: true }));
+      const link = el(doc, 'a', `${symbol} 분기·연간 공시 원문 ↗`, 'aio-btn-table');
+      link.href = `https://www.sec.gov/edgar/browse/?CIK=${extra.listing.cik}&owner=exclude`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      host.append(link);
     } else if (root?._aioSecFiscalHistory === undefined) host.append(emptyState(doc, { title: '재무 기록을 불러오는 중입니다', reason: `${symbol} — 공시 재무 파일이 도착하면 여기에 그립니다.`, compact: true }));
     else if (root?._aioSecFiscalHistoryFailed) host.append(emptyState(doc, { title: '재무 파일을 받지 못했습니다', reason: `${symbol} — 연결이 느리거나 끊겨 공시 재무 파일이 도착하지 않았습니다.`, next: '1분 뒤 이 화면을 다시 열면 다시 받습니다.', compact: true }));
     else host.append(emptyState(doc, { title: 'SEC 연간 재무 기록이 없습니다', reason: `${symbol} — SEC 공시 대상이 아니거나 아직 수집되지 않은 종목입니다.`, next: 'ETF는 사업회사 재무와 구분합니다.', compact: true }));
@@ -663,10 +674,6 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     // conditions that quote that growth are 쟁점과 전망's table, beside the researched readings.
     const expectation = fiscalGroup(doc, '기대와 공시');
     const pairNode = analysisPair(doc, root, host, analysis, { symbol, fundamentals: state?.fundamentals || null, close, sector: row?.sector || null, series });
-    if (pairNode) {
-      pairNode.dataset.entitySection = 'value';
-      expectation.append(pairNode);
-    }
     // ③ The filing read as one row per finding (the 판정 사유) and the raw filing fields (#fund-native-sec-report,
     // written by entity.js) as the section's 원자료 표.
     const sec = fiscalSection(doc, 'sec', '공시가 말하는 것');
@@ -679,6 +686,11 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
     sec.append(list);
     if (rawReport) sec.append(rawReport);
     expectation.append(sec);
+    // Establish the filing facts before interpreting assumptions implied by the price.
+    if (pairNode) {
+      pairNode.dataset.entitySection = 'value';
+      expectation.append(pairNode);
+    }
     host.append(expectation);
     // 비교와 환경: the company's standing among named theme peers, then their table (the broad-sector percentile is its raw
     // table), and ④ the macro environments that favour or burden the company's themes.

@@ -41,6 +41,12 @@ export default async function run({ load, fail }) {
 
   // The owners, called as the screens call them (readMarketStory, home-ahead, renderBriefingRead) for the same clock.
   const root = rootFor();
+  const paired = { status: 'current-reference', weekEnd: '2026-12-07',
+    earnings: ['MSFT', 'MU'].map((symbol, i) => ({ symbol, date: '2026-12-01', hour: 'amc', epsEstimate: i + 1 })),
+    upcoming: { MSFT: '2026-12-01|amc', MU: '2026-12-01|amc' } };
+  const grouped = week.weekSchedule({ [reg.EARNINGS_CALENDAR.key]: paired, _aioSp500Names: { MSFT: 'Microsoft', MU: 'Micron' } }, { nowMs: Date.parse('2026-11-30T16:00:00Z') });
+  const reports = grouped.rows.filter(r => r.kind === 'earnings');
+  if (reports.length !== 1 || !reports[0].last?.includes('MSFT EPS 예상 1.00') || !reports[0].last.includes('MU EPS 예상 2.00')) fail('issuer attribution: ' + JSON.stringify(reports));
   const interpretation = marketInterpretation(root, { nowMs });
   const story = buildMarketStory({ ...marketStoryInput(root, interpretation, { briefs: root[reg.EVENT_BRIEFS.key], calendar, day: root[reg.MARKET_DAY.key] }), nowMs });
   const schedule = buildBriefingSchedule(briefingScheduleInput(root, { nowMs, earnings: calendar }));
@@ -53,10 +59,14 @@ export default async function run({ load, fail }) {
     fail(`v60.79 the chat's week list is 시장 상태's, item for item: ${JSON.stringify(storyItems.map((item) => item.title))} vs ${JSON.stringify(ownWeek.map((row) => row.title))}`);
   }
   if (!tool.ok || storyItems.filter((item) => item.kind !== 'daily').some((item) => !tool.text.includes(item.why))) fail(`v60.79 every dated week item reaches the tool text with its why: ${tool.text}`);
-  const named = new Set(ownWeek.flatMap((row) => row.symbols));
-  for (const item of leaders.filter((entry) => entry.symbols.some((sym) => !named.has(sym)))) {
-    if (!view.rows.some((row) => row.source === 'leaders' && row.date === item.date && row.why === item.why)) fail(`v60.79 오늘's leader report ${item.title} (${item.date}) is in the chat's week`);
+  for (const item of leaders) {
+    const expected = item.symbols.filter(sym => !ownWeek.some(row => row.kind === 'earnings' && row.date === item.date && row.symbols.includes(sym)));
+    if (expected.length && !view.rows.some(row => row.source === 'leaders' && row.date === item.date && row.why === item.why && row.symbols.join() === expected.join())) fail(`오늘's remaining reports ${expected.join()} (${item.date}) belong in the chat's week`);
   }
+  const { remainingLeaderReports } = await load('src/domain/briefing/leader-earnings.js');
+  const slot = { kind: 'earnings', date: '2026-01-08', symbols: ['AMD', 'MU'], names: 'AMD · 마이크론', title: 'AMD · 마이크론 실적' };
+  const [remainder] = remainingLeaderReports([{ ...slot, symbols: ['AMD'] }, { ...slot, kind: 'event' }], [slot]);
+  if (remainder?.symbols.join() !== 'MU' || remainder.title !== '마이크론 실적') fail('an unrelated hearing must not hide earnings and the title must match the surviving issuer');
   for (const row of schedule.filter((entry) => !entry.passed)) {
     if (!view.rows.some((own) => own.kstWhen === row.when && (own.title === row.label || own.source !== 'schedule'))) fail(`v60.79 the briefing schedule row ${row.label} (${row.when}) is in the chat's week at its Korean time`);
   }

@@ -410,7 +410,7 @@
 /* 3 자금 쏠림: the groups as one compact strip — name, the day's median, its bar, 20 sessions. */
 #page-home .rotation-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 #page-home .rotation-chips__cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 8px 10px; border-radius: var(--radius-element); background: var(--sx-ink-a03, transparent); font-size: 12px; }
-#page-home .rotation-chips__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+#page-home .rotation-chips__label { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; color: var(--color-text-primary); }
 #page-home .rotation-chips__value { font-size: 14px; font-variant-numeric: tabular-nums; }
 #page-home .rotation-chips__value.is-up { color: var(--color-data-up); }
 #page-home .rotation-chips__value.is-down { color: var(--color-data-down); }
@@ -436,7 +436,10 @@
 #page-home .home-korea__value { font-size: 18px; font-weight: 600; }
 #page-home .home-korea__chg { font-size: 12px; font-weight: 600; }
 #page-home .home-korea__note { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-secondary); }
-/* 6 오늘 밤과 다음 일정: tonight's sentence, the passed results, the next dated items. */
+/* Keep the next dates in view. Earlier figures stay available in chronological context. */
+#page-home .home-ahead__recent { border-top: 1px solid var(--color-border-muted); }
+#page-home .home-ahead__recent > summary { cursor: pointer; padding-block: 12px; font-size: 14px; font-weight: 600; }
+#page-home .home-ahead__recent > .home-ahead__list { margin-bottom: 12px; }
 #page-home .home-ahead__tonight { font-weight: 600; }
 #page-home .home-ahead__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
 #page-home .home-ahead__section { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--color-border-muted); font-size: 18px; }
@@ -453,7 +456,7 @@
 @media (pointer: coarse) { #page-home button.home-ahead__stock { min-height: 44px; } }
 #page-home .home-ahead__when { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) {
-  #page-home .home-ahead__list:not(.is-passed, .home-ahead__prints) .home-ahead__when { min-height: 3.2em; line-height: 1.6; }
+  #page-home .home-ahead__list:not(.is-passed, .home-ahead__prints) .home-ahead__when { line-height: 1.6; }
   #page-home .home-ahead__title { display: flex; flex-wrap: wrap; column-gap: 4px; align-items: center; min-height: 32px; }
 }
 #page-home .home-ahead__title { font-size: 18px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); }

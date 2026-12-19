@@ -1,5 +1,5 @@
 // Map: features/macro.md
-import { openFromNav, tabTo, expectText, expectCount, expectTabs } from '../lib/drive.mjs';
+import { openFromNav, tabTo, expectText, expectCount, expectTabs, visibleText } from '../lib/drive.mjs';
 import { hubForRoute } from '../../../../../src/ui/navigation/route-hubs.js';
 
 const marketHub = hubForRoute('macro');
@@ -48,7 +48,10 @@ export default {
     ['원자료 표 → 국채 5개 만기 (% · %p)', async (p) => {
       if (!(await p.locator('#rates-yields-fold').evaluate(el => el.open))) await p.click('#rates-yields-fold > summary');
       const r = await expectCount(p, '#rates-yields .rates-yield', 5);
-      return { ...r, ...(await expectText(p, '#rates-yields', { pattern: /%[\s\S]*%p/ })), ...(await expectText(p, '#rates-basis', { pattern: /종가|고시/ })) };
+      const basis = await expectText(p, '#rates-curve-basis', { pattern: /\d+\/\d+ 기준/ });
+      const date = await visibleText(p, '#rates-curve .rates-curve-key.is-now');
+      if (!date || !basis['#rates-curve-basis'].includes(date)) throw new Error('Curve date differs from the Treasury basis');
+      return { ...r, ...(await expectText(p, '#rates-yields', { pattern: /%[\s\S]*%p/ })), ...basis };
     }],
     ['곡선 · 스프레드', async (p) => ({ ...(await expectText(p, '#rates-curve')), ...(await expectText(p, '#rates-spreads')) })],
     ['환율 카드', async (p) => {

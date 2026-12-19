@@ -78,10 +78,12 @@ export function fallbackNextLine(checks = []) {
 
 // The published screener row for a symbol whose quote did not arrive: dated close, 50/200-day position, 1/3-month
 // returns and the setup verdict. null when the row is not in the universe or carries none of those.
-function screenerFallback(doc, root, sym, held, retry) {
+function screenerFallback(doc, root, sym, held, retry = null) {
   let rows = [];
   try { rows = typeof root?._aioGetCanonicalScreenerRows === 'function' ? root._aioGetCanonicalScreenerRows() || [] : []; } catch (_) { rows = []; }
-  const found = rows.find((item) => String(item?.sym || '').toUpperCase() === sym);
+  const extra = root?._aioOnDemandSymbol?.(sym);
+  const found = rows.find((item) => String(item?.sym || '').toUpperCase() === sym)
+    || (extra?.row?.sym === sym ? extra.row : null);
   if (!found) return null;
   const md = (date) => date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}` : null;
   const cells = [held ? ['마지막 종가', `${formatScreenerPrice(held.value, priceUnitOf(sym, held.currency || 'USD'))} (${md(held.date)})`] : null];
@@ -101,9 +103,10 @@ function screenerFallback(doc, root, sym, held, retry) {
   const checks = setup?.state || setup?.checks?.some((check) => check.ok != null) ? setup.checks : [];
   // The count in words (the rows below are the conditions), so the head keeps one figure.
   const metWord = !total ? '' : setup.met === 0 ? '하나도 갖추지 못했습니다' : setup.met === 1 ? '하나만 갖췄습니다' : setup.met === total ? '모두 갖췄습니다'
-    : setup.met * 2 < total ? '절반도 갖추지 못했습니다' : '절반 넘게 갖췄습니다';
+    : setup.met * 2 < total ? '절반도 갖추지 못했습니다' : setup.met * 2 === total ? '절반을 갖췄습니다' : '절반 넘게 갖췄습니다';
   // The head sentence is the position (HEAD_MAX_CHARS); the close it is read on and the checks met are the sentence after it.
-  const metText = metWord && checks.length ? `${SETUP_BOARD_WORDS.templateLabel}(오르는 종목이 갖춘 가격 조건)은 ${metWord}` : '';
+  const metText = setup?.unknown ? '자료가 부족해 상승 추세 판정을 보류합니다'
+    : metWord && checks.length ? `${SETUP_BOARD_WORDS.templateLabel}(오르는 종목이 갖춘 가격 조건)은 ${metWord}` : '';
   const second = [basis ? `${basis} 종가 기준` : '', metText].filter(Boolean).join(', ');
   // The head names the company in Korean (the registry's name, else the ticker): "엔비디아는", not "NVDA는".
   const nameKo = root?.AIO_TICKER_NAME_REGISTRY?.entries?.[sym]?.kr || sym;
@@ -115,11 +118,11 @@ function screenerFallback(doc, root, sym, held, retry) {
   box.append(head);
   // Why and what next, from the same checks: the six-month return against the index backs or presses the trend, and the
   // 50-day line is the next level to hold or win back (no figure; the cells below carry them).
-  const said = fallbackNextLine(checks);
+  const said = setup?.unknown ? '' : fallbackNextLine(checks);
   if (said) box.append(el(doc, 'p', said, 'stock-chart-fallback__next'));
   const event = sessionEventLine(root, sym, String(found.factorSessionDate || '').slice(0, 10));
   if (event) box.append(el(doc, 'p', event, 'stock-chart-fallback__event'));
-  const unmet = checks.filter((item) => item.ok !== true);
+  const unmet = checks.filter((item) => item.ok === false);
   if (unmet.length) {
     // The unmet checks as rows: what keeps the stock out of an uptrend (the head says how many it has).
     const table = el(doc, 'dl', null, 'stock-chart-fallback__checks');
@@ -133,6 +136,10 @@ function screenerFallback(doc, root, sym, held, retry) {
   const list = el(doc, 'dl', null, 'stock-chart-fallback__cells');
   for (const [label, value] of cells.filter(Boolean)) { const cell = el(doc, 'div'); cell.append(el(doc, 'dt', label), el(doc, 'dd', value)); list.append(cell); }
   box.append(list);
+  if (!retry) {
+    box.prepend(el(doc, 'p', `일봉 수신 중 · ${basis ? basis + ' ' : ''}종가 기준`, 'stock-chart-fallback__note'));
+    return box;
+  }
   const foot = el(doc, 'p', null, 'stock-chart-fallback__foot');
   const again = el(doc, 'button', '일봉 차트 다시 불러오기', 'aio-btn-table');
   again.type = 'button';
@@ -346,6 +353,11 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   if (!sym) return null;
   const set = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value; return node; };
   const spec = intervalSpec(interval || root.__aioStockChartInterval || '1d');
+  const changed = root.__aioStockChartDrawnSymbol !== sym || root.__aioStockChartInterval !== spec.id;
+  if (changed || !root.__aioStockChartInstance) {
+    setChartEmpty(doc, true);
+    set('stock-chart-state', '');
+  }
   root.__aioStockChartInterval = spec.id;
   set('stock-chart-title', `${sym} ${spec.label}봉`);
   renderIntervalButtons(doc, root, sym, spec.id);
@@ -368,32 +380,40 @@ export async function renderStockChart({ documentRef: doc, root, symbol, interva
   if (spec.id !== '1d') return renderIntervalChart({ doc, root, sym, spec, ticket: (root.__aioStockChartTicket = (root.__aioStockChartTicket || 0) + 1) });
   set('stock-chart-status', '불러오는 중…');
   // The reading waits on the bars: its place above the chart says so until they arrive, and the evidence under it is emptied.
-  readHost.replaceChildren(emptyState(doc, { title: `${sym} 일봉을 불러오는 중입니다`, reason: '시세 제공처에서 일봉을 받아오는 중입니다.', compact: true }));
+  readHost.replaceChildren(emptyState(doc, { title: `${sym} 일봉을 불러오는 중입니다`, compact: true }));
   panel.replaceChildren();
-  // Another symbol's candles and setup badge stayed under the new title until the new bars arrived (and
-  // past the 4 s slow notice); they are hidden at once. A redraw of the same symbol keeps its chart, without a flicker.
-  const otherSymbolShown = !!root.__aioStockChartInstance && root.__aioStockChartDrawnSymbol !== sym;
-  if (otherSymbolShown) {
-    setChartEmpty(doc, true);
-    const staleBadge = doc.getElementById('stock-chart-state');
-    if (staleBadge) { staleBadge.textContent = ''; staleBadge.className = 'regime-state is-neutral'; }
-  }
+  let preview = (changed || !root.__aioStockChartInstance) && screenerFallback(doc, root, sym, null);
+  if (preview) readHost.replaceChildren(preview);
   // A slower earlier request must not overwrite the symbol the user asked for last.
   const ticket = (root.__aioStockChartTicket = (root.__aioStockChartTicket || 0) + 1);
   root.__aioStockChartAnalysis = null;
   const pending = requestDailyChartPayload(root, sym);
+  let waiting = true;
+  if (!preview && /^[A-Z][A-Z0-9.-]{0,9}$/.test(sym)) {
+    const update = () => {
+      if (!waiting || preview || ticket !== root.__aioStockChartTicket) return;
+      preview = screenerFallback(doc, root, sym, null);
+      if (preview) readHost.replaceChildren(preview);
+    };
+    const refresh = (event) => { if (event.detail?.symbol === sym) update(); };
+    doc.addEventListener?.('aio:onDemandSymbol', refresh);
+    const cleanup = () => doc.removeEventListener?.('aio:onDemandSymbol', refresh);
+    Promise.resolve(root._aioRequestOnDemandSymbol?.(sym)).then(update, () => {}).finally(cleanup);
+  }
   const library = ensureChartLibrary(root);
   let slowTimer = null;
   const slow = new Promise((resolve) => { slowTimer = setTimeout(() => resolve('__slow__'), 4000); });
   const first = await Promise.race([pending, slow]);
   clearTimeout(slowTimer);
   if (ticket !== root.__aioStockChartTicket) return null;
-  if (first === '__slow__') {
+  if (first === '__slow__' && preview) set('stock-chart-status', '일봉 수신 지연');
+  if (first === '__slow__' && !preview) {
     set('stock-chart-status', `${sym} 시세 응답이 늦어 계속 시도 중입니다`);
-    if (!root.__aioStockChartInstance || otherSymbolShown) setChartEmpty(doc, true);
+    if (!root.__aioStockChartInstance || changed) setChartEmpty(doc, true);
     readHost.replaceChildren(emptyState(doc, { title: `${sym} 시세를 아직 받아오지 못했습니다`, reason: '시세 제공처나 AIO 시세 서버 응답이 늦어지고 있습니다.', next: '응답이 오면 차트가 나타납니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef: doc, root, symbol: sym }) } }));
   }
   let payload = await pending;
+  waiting = false;
   if (ticket !== root.__aioStockChartTicket) return null;
   let bars, droppedLive;
   // v59.74 (owner 2026-11-07, no stock left out): a Korean listing Yahoo returns short or empty falls back to the Naver
@@ -689,7 +709,7 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   const set = (id, value) => { const node = doc.getElementById(id); if (node) node.textContent = value; return node; };
   set('stock-chart-status', '불러오는 중…');
   root.__aioStockChartAnalysis = null;
-  readHost.replaceChildren(emptyState(doc, { title: `${sym} ${spec.label}봉을 불러오는 중입니다`, reason: '시세 제공처에서 봉 데이터를 받아오는 중입니다.', compact: true }));
+  readHost.replaceChildren(emptyState(doc, { title: `${sym} ${spec.label}봉을 불러오는 중입니다`, compact: true }));
   doc.getElementById('stock-chart-evidence')?.replaceChildren(); // the setup evidence is the daily chart's
   const library = ensureChartLibrary(root);
   const payload = await Promise.resolve().then(() => root._aioFetchYahooChartData?.(sym, spec.range, spec.interval)).catch(() => null);
@@ -710,7 +730,12 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
   }
   setChartEmpty(doc, false);
   const LWC = root.LightweightCharts;
-  if (!LWC?.createChart) { host.append(el(doc, 'div', '차트 라이브러리를 불러오지 못했습니다.', 'briefing-empty')); return null; }
+  if (!LWC?.createChart) {
+    setChartEmpty(doc,true);
+    set('stock-chart-status','');
+    readHost.replaceChildren(emptyState(doc, { title: '차트를 불러오지 못했습니다.', action: { label: '다시 시도', onClick: () => renderStockChart({ documentRef:doc, root, symbol:sym, interval:spec.id }) } }));
+    return null;
+  }
   const text = cssVar(root, '--text-secondary', '#544f46');
   const grid = cssVar(root, '--border-subtle', '#e8e2d9');
   const up = cssVar(root, '--candle-up', '#dc3e42');
@@ -769,6 +794,7 @@ async function renderIntervalChart({ doc, root, sym, spec, ticket }) {
 function renderIntervalButtons(doc, root, sym, active) {
   const group = doc.getElementById('stock-chart-intervals');
   if (!group) return;
+  const focused = !!doc.activeElement && group.contains?.(doc.activeElement);
   group.replaceChildren(...CHART_INTERVALS.map((spec) => {
     const button = el(doc, 'button', spec.label);
     button.type = 'button';
@@ -777,6 +803,7 @@ function renderIntervalButtons(doc, root, sym, active) {
     button.addEventListener('click', () => renderStockChart({ documentRef: doc, root, symbol: sym, interval: spec.id }));
     return button;
   }));
+  if (focused) group.querySelector('[aria-pressed="true"]')?.focus({ preventScroll:true });
   const legend = doc.querySelector('#stock-chart-section .stock-chart-legend');
   if (legend) {
     if (!legend.__aioDailyLegend) legend.__aioDailyLegend = [...legend.childNodes].map((node) => node.cloneNode(true));

@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-18T10:22:00+09:00
+generated_from_build: 2026-12-18T15:27:00+09:00
 auto_refresh: true
 last_verified: 2026-12-18
 ---
@@ -11,16 +11,16 @@ last_verified: 2026-12-18
 
 ## Application
 
-- Version: `v61.16`
+- Version: `v61.17`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,773 lines / 370,456 bytes
+- App shell: 4,759 lines / 368,672 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,773 | 370,456 |
-| `js/aio-core.js` | 9,007 | 561,012 |
-| `js/aio-data.js` | 4,033 | 279,130 |
+| `index.html` | 4,759 | 368,672 |
+| `js/aio-core.js` | 9,010 | 561,330 |
+| `js/aio-data.js` | 4,036 | 279,328 |
 | `js/aio-ui.js` | 1,041 | 58,402 |
 | `src/ui/chat/panel.js` | 2,435 | 177,891 |
 | `js/aio-tests.js` | 5,375 | 427,222 |

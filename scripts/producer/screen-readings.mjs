@@ -78,7 +78,7 @@ export async function genScreenReadings({ data = null, history = [], previous = 
   };
   // The long-run index tables (weekly, index-longrun.json) for the 시장 상태 opening's standing sentences, and this run's
   // data.json for the boards that read it directly (금리와 환율: macro), and the channels' relayed releases (매크로).
-  const context = { longrun: longrun !== undefined ? longrun : readPublishedLongrun(), data, telegram: telegram !== undefined ? telegram : readPublished('telegram-digest.json'),
+  const context = { nowMs, longrun: longrun !== undefined ? longrun : readPublishedLongrun(), data, telegram: telegram !== undefined ? telegram : readPublished('telegram-digest.json'),
     day: day !== undefined ? day : readPublished('market-day.json'), briefs: briefs !== undefined ? briefs : readPublished('event-briefs.json'),
     calendar: calendar !== undefined ? calendar : readPublished('earnings-calendar.json'), krFlows: readPublished('kr-investor-flows.json'),
     twRevenue: readPublished('tw-monthly-revenue.json'), bigtech: usableBigtechCashflow(readPublished('bigtech-cashflow.json'), { nowMs }) };
@@ -90,7 +90,7 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     if (!packet) { readings[screen] = { status: 'blocked', reason: 'packet-unavailable', text: null, basis: null, key: null, generatedAt, blockedSince }; outcomes[screen] = 'packet-unavailable'; continue; }
     // A screen read once per basis (뉴스: one closed bundle) keeps its verified reading while the basis stands.
     // …unless the prices beside it moved to another session (the ledger caught up after the reading was written).
-    const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null));
+    const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null) && (prior.eventKey || '') === packet.eventKey);
     if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
     if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < SCREEN_READING_PROVIDER_HOLD_MS) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
@@ -115,7 +115,8 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     }
     const estimatedUsd = estimateAiCostUsd(usage);
     if (answer.text && verdict && !verdict.issues.length) {
-      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, ...(packet.session ? { session: packet.session } : {}), key: packet.key, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd };
+      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, ...(packet.session ? { session: packet.session } : {}), key: packet.key, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd,
+        ...(packet.eventKey ? { eventKey: packet.eventKey, validUntil: packet.validUntil } : {}) };
       outcomes[screen] = retried ? 'verified-after-retry' : 'verified';
       continue;
     }

@@ -119,7 +119,7 @@
 .page .xr-pick.tp-theme-pick { padding: 6px 10px; font-size: var(--fs-base); }
 .page .tp-picker { margin-top: 0; }
 .page .tp-picker .xr-picks { gap: 2px; }
-.page .tp-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.page .tp-pick-name { min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: start; font-weight: 600; }
 .page .tp-pick-name .tp-row-flag { font-weight: 400; color: var(--color-text-secondary); }
 .page .tp-pick-stage-name { font-size: var(--fs-sm); color: var(--color-text-secondary); white-space: nowrap; }
 .page .tp-pick-ret { font-variant-numeric: tabular-nums; white-space: nowrap; }

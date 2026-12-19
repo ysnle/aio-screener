@@ -206,6 +206,9 @@ check('v59.42 selectors for 오늘 and 종목', () => {
 
 check('v59.42 number tokens skip quarter ordinals', () => {
   same(numberTokens('3분기 Q3 FY2026 매출 104.62조, +32%'), ['104.62', '32']);
+  same(numberTokens('FQ2-27 매출 $68.0 billion ± $1.5 billion'), ['68.0', '1.5']);
+  same(unverifiedNumbers('FQ2-27 매출 $69 billion', sourceNumberSet('$68 billion')), ['69']);
+  same(numberTokens('FQ2-27%'), ['2', '27']);
   eq(verifyQuotedItems([{ label: 'x', value: '$1', text: '', quote: 'not here' }], 'source').kept.length, 0);
 });
 

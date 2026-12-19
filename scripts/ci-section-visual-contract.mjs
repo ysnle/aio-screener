@@ -41,7 +41,7 @@ const visualIn = (node) => !!find(node, (item) => ['svg', 'canvas'].includes(tag
   await new Promise((done) => setTimeout(done, 300));
   check('v59.70 S15 재무 공시 renders on the fixture issuer', !error, error?.stack?.split('\n').slice(0, 3).join(' | '));
   const sections = all(host, (item) => item?.dataset?.entitySection);
-  check('v60.85 재무 공시 sections in order (DESIGN §4: industry numbers → cash → trend → valuation), one method fold last: industry, cash, trend, value, sec, peers, methods', sections.map((item) => item.dataset.entitySection).join(',') === 'industry,cash,trend,value,sec,peers,methods', sections.map((item) => item.dataset.entitySection).join(','));
+  check('v61.17 재무 공시 presents filing evidence before valuation assumptions and one method fold last', sections.map((item) => item.dataset.entitySection).join(',') === 'industry,cash,trend,sec,value,peers,methods', sections.map((item) => item.dataset.entitySection).join(','));
   const groups = [...host.children].filter((child) => tag(child) === 'section' && !child.dataset?.entitySection);
   check('v60.75 재무 공시 is three titled groups: 재무 흐름, 기대와 공시, 비교와 환경', groups.map((group) => tag(group.children[0]) === 'h2' ? group.children[0].textContent : '?').join(',') === '재무 흐름,기대와 공시,비교와 환경', groups.map((group) => group.children[0]?.textContent).join(','));
   const [trend, cash, sec] = ['trend', 'cash', 'sec'].map((id) => sections.find((item) => item.dataset.entitySection === id));

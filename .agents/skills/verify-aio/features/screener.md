@@ -1,8 +1,10 @@
 # 스크리너
 
-스크리너 ranks the research universe from the latest screener snapshot for one listing market. The conditions block `#scr-conditions` comes first: the 조건 화면 picker `#scr-screen-select`, the applied conditions as chips with `조건 추가`, and the pass count `N종목 통과, 자료 부족 N`. A bar under it narrows the table: `[표에서 찾기] [시장 ▾] [섹터 ▾] [보기 ▾]`. rows come 12 per page, each row has a Why drawer, and there is a path into the 종목 screen. The view tabs are `순위` and `사후 검증`.
+스크리너는 선택한 시장의 조건 통과 수와 판정 제외 수를 표시한다. 시장과 종목 범위는 상단에 있고, 조건 편집 아래의 표에서 찾기·섹터·보기와 기간별 흐름은 표의 표시 범위를 바꾼다. 실행한 조건과 사후 검증 대상은 유지된다.
 
 ## Sub-features
+
+- 수익률 흐름 — 같은 종가 기준으로 3개월과 최근 1개월을 비교한다. 두 기간이 모두 확인된 종목만 포함하며 보합은 따로 둔다. 좁은 화면에서는 흐름별 보기를 펼친다.
 
 - `screener-market` — `#scr-listing-market` is a `<select>` (미국 default / 한국); changing it resets selection, compare and the page limit.
 - `screener-rows` — ranked rows `#screener-results-body tr[data-aio-screener-ticker]`, 12 per page; `N개 더 보기` adds 12. The pass count is `#scr-conditions .scr-result-count`; `#scr-table-status` says how many rows the table shows and its order.
@@ -18,6 +20,8 @@
 - Deep link `#screener`.
 
 ## Driving it with verify-aio
+
+Open `.scr-flow-fold`, check column alignment, select a nonempty group by keyboard, compare the observed table size and pass count, and clear `#scr-flow` to restore the original list.
 
 Preconditions:
 

@@ -40,7 +40,7 @@ import { buildKoreaIndexSeries } from '../../domain/market/regime/regime-scenari
 import { krSeparateCheckTone } from '../../domain/market/korea/kr-separate-check.js';
 import { koreaSessionRead } from '../../domain/market/korea/korea-session-read.js';
 import { krxSessionPhase, usSessionPhase } from '../../domain/market/session/session-phase.js';
-import { leaderAheadItems, tonightReports, tonightLead, aheadKey } from '../../domain/briefing/leader-earnings.js';
+import { leaderAheadItems, remainingLeaderReports, tonightReports, tonightLead, aheadKey } from '../../domain/briefing/leader-earnings.js';
 import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
 import { universeNames } from '../../data/selectors/briefing-schedule-input.js';
 import { createStorageGateway } from '../../platform/storage.js';
@@ -77,16 +77,8 @@ const asLine = (item) => ({ symbols: item.symbols, kind: item.kind, day: item.da
  */
 export function homeAheadItems(week, limit = HOME_AHEAD_LIMIT, leaders = []) {
   const dated = (Array.isArray(week) ? week : []).filter((item) => item && item.kind !== 'daily' && item.date && item.when);
-  // A leader the week list would show without the leaders is left out of its line; the others of the same slot stay
-  // (the week names AMD, the leaders' line is "AMD · MU": MU is still coming).
-  const shown = new Set(dated.slice(0, limit).filter((row) => row.kind === 'earnings').flatMap((row) => String(row.names || row.title || '').split(' · ')));
-  const unnamed = (item) => {
-    const names = String(item.names).split(' · ');
-    const keep = names.map((name, index) => !shown.has(name) && !shown.has(item.symbols?.[index]));
-    if (keep.every(Boolean)) return item;
-    return keep.some(Boolean) ? { ...item, names: names.filter((_, index) => keep[index]).join(' · '), ...(item.symbols ? { symbols: item.symbols.filter((_, index) => keep[index]) } : {}) } : null;
-  };
-  const extra = (Array.isArray(leaders) ? leaders : []).filter((item) => item?.date && item.when && item.names).map(unnamed).filter(Boolean).slice(0, HOME_AHEAD_LEADER_LIMIT);
+  const reports = (Array.isArray(leaders) ? leaders : []).filter(item => item?.date && item.when && item.names);
+  const extra = remainingLeaderReports(dated.slice(0, limit), reports).slice(0, HOME_AHEAD_LEADER_LIMIT);
   const own = dated.slice(0, extra.length ? Math.max(2, limit + 1 - extra.length) : limit);
   // By the Korean minute each line prints (leader-earnings.js aheadKey: its "HH:MM KST" clock, else its slot) — a 04:00
   // KST FOMC decision sorted after a 06:00 morning report when only the slots were compared (12/10).
@@ -138,10 +130,8 @@ function paintHeadline(doc, root, opening, path, narrative, { nextFact = null, d
   const seq = ++headSeq;
   const attach = ([release, event, sinceLine]) => {
     if (seq !== headSeq || !host.isConnected) return;
-    // An earlier session's event (a release the day before) is a dated aside under the session's own lines, never the
-    // line right under the head.
-    const earlier = event?.dataset?.earlier === '1';
-    host.replaceChildren(kicker, line, ...(move ? [move] : []), ...(tie ? [el(doc, 'p', tie.said, 'home-headline__tie')] : []), ...(event && !earlier ? [event] : []), ...(next ? [next] : []), ...(release ? [release] : []), ...(event && earlier ? [event] : []), ...(sinceLine ? [sinceLine] : []));
+    const verdict = tie && el(doc, 'p', tie.said, 'home-headline__tie');
+    host.replaceChildren(...[kicker, line, verdict, move, event, next, release, sinceLine].filter(Boolean));
     host.dataset.asOf = opening.asOf;
     delete host.dataset.pending;
     host.hidden = false;
@@ -173,12 +163,10 @@ function eventNode(doc, root, opening, history, nowMs) {
     const { events: list } = events.sessionEvents({ asOf: opening.asOf, history, briefs: root?.[EVENT_BRIEFS.key] || null, releases: release.releaseReadings(release.releaseInputsOf(root, nowMs)),
       macroHistory: root?._aioMacroHistory || null, day, calendar: root?.[EARNINGS_CALENDAR.key] || null });
     const top = events.topEvent(list);
-    if (!top) return null;
+    // Previous sessions belong to the dated results and briefing, outside the current close.
+    if (!top || top.earlier) return null;
     const sentence = top.reading?.text ? firstSentence(top.reading.text) : '';
-    // An earlier release's sentence opens with its own date and name ("12/10 소비자물가(CPI) 발표일에 …"): no mark before it.
-    const node = el(doc, 'p', top.earlier && sentence ? sentence : `${shortDate(top.date)} ${top.mark}${sentence ? `: ${sentence}` : ''}`, `home-block__line ${top.earlier ? 'home-headline__since' : 'home-headline__event'}`);
-    if (top.earlier) node.dataset.earlier = '1';
-    return node;
+    return el(doc, 'p', `${shortDate(top.date)} ${top.mark}${sentence ? `: ${sentence}` : ''}`, 'home-block__line home-headline__event');
   }).catch(() => null);
 }
 
@@ -496,8 +484,7 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
   // The title from the clock: '오늘 밤' only when a report or release is still ahead today in Korea (Saturday has none).
   const kstToday = new Date(nowMs + 9 * 3600000).toISOString().slice(0, 10);
   const prints = recentPrints(doc, root, nowMs);
-  const nodes = [title(doc, 'home-ahead-title', prints || passed.length || events.length ? '주요 발표와 일정' : aheadTitle({ tonight: [tonight, ...next].some((item) => item && (item.day || item.date) === kstToday) }))];
-  if (prints) nodes.push(prints, link(doc, '지표 해석과 시장 반응 → 매크로', 'macro', 'releases'));
+  const nodes = [title(doc, 'home-ahead-title', next.length || tonight ? aheadTitle({ tonight: [tonight, ...next].some((item) => item && (item.day || item.date) === kstToday) }) : '최근 발표')];
   // Tonight's one item as a sentence: the heaviest report of the next session or the first dated item, whichever is first;
   // the other one stays in the list.
   const first = tonightLead(tonight, next);
@@ -519,21 +506,27 @@ function paintAhead(doc, root, interpretation, nowMs, narrative, nextFact = null
     const list = el(doc, 'ol', null, 'home-ahead__list');
     list.setAttribute('aria-label', '다음 일정');
     list.append(...rest.slice(0, 2).map((item) => aheadRow(doc, item, names)));
-    if (prints || passed.length) nodes.push(el(doc, 'h3', '다음 일정', 'home-ahead__section'));
     nodes.push(list);
   }
+  if (events.length || rest.length || fork || said) nodes.push(link(doc, '전체 일정 → 브리핑', 'briefing'));
+  const recent = [];
+  if (prints) recent.push(prints, link(doc, '지표 해석과 시장 반응 → 매크로', 'macro', 'releases'));
   if (events.length) {
     const past = el(doc, 'ol', null, 'home-ahead__list is-passed');
     past.append(...events.slice(0, 1).map((item) => aheadRow(doc, item)));
-    nodes.push(el(doc, 'h3', '지난 행사', 'home-ahead__section'), past);
+    recent.push(el(doc, 'h3', '지난 행사', 'home-ahead__section'), past);
   }
-  if (events.length || rest.length || fork || said) nodes.push(link(doc, '날짜별 전체 일정 → 브리핑', 'briefing'));
   if (passed.length) {
     const done = el(doc, 'ol', null, 'home-ahead__list is-passed');
     done.setAttribute('aria-label', '지난 일정의 결과');
     done.append(...passed.slice(0, 1).map((item) => aheadRow(doc, item)));
-    nodes.push(el(doc, 'h3', '최근 실적 발표', 'home-ahead__section'), done, link(doc, '발표 수치와 주가 반응 → 뉴스', 'market-news', 'releases'));
+    recent.push(el(doc, 'h3', '최근 실적 발표', 'home-ahead__section'), done, link(doc, '발표 수치와 주가 반응 → 뉴스', 'market-news', 'releases'));
   }
+  if (recent.length && (rest.length || said || fork)) {
+    const fold = el(doc, 'details', null, 'home-ahead__recent');
+    fold.append(el(doc, 'summary', '지난 발표와 결과'), ...recent);
+    nodes.push(fold);
+  } else nodes.push(...recent);
   if (nodes.length === 1) { show(host, []); return next; }
   show(host, nodes);
   return next;

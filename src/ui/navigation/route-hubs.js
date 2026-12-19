@@ -63,17 +63,10 @@ function pickButton(documentRef, root, label) {
 }
 
 function renderSubject(documentRef, nav, subject, root, routeId) {
+  // Both the overview search and the filings empty state already open the stock picker.
+  if (!subject) return;
   const box = documentRef.createElement('span');
   box.className = 'aio-hub-subject';
-  // v59.55 (alignment pass): on 개요 the page title already names the stock, so the subject line keeps only the way back
-  // and the pick of another; with no company the page's own search box invites one.
-  if (!subject && routeId === 'ticker') return;
-  if (!subject) {
-    // v59.70 (ui-states): the button alone; the sentence explaining the three tabs was help copy.
-    box.append(pickButton(documentRef, root, '종목 고르기'));
-    nav.appendChild(box);
-    return;
-  }
   if (routeId !== 'ticker') {
     const sym = documentRef.createElement('strong');
     sym.textContent = subject.symbol;
@@ -278,6 +271,12 @@ export function installMenuHints({ root = globalThis, documentRef = root?.docume
 
 export function installRouteHubTabs({ root = globalThis, documentRef = root.document, activeRoute = () => null, storage = null } = {}) {
   const disposeIndex = installSectionIndex(root, documentRef);
+  let closed = false, stopContext;
+  if (documentRef?.defaultView && root?.setTimeout) {
+    import('../components/session-context.js').then(({ installSessionContext }) => {
+      if (!closed) stopContext = installSessionContext(root, documentRef);
+    }).catch(error => root.console?.warn('session-context', error));
+  }
   const saved = root._aioLastOpenedSymbol ? null : readSavedStockSubject(root);
   if (saved) setStockSubject({ root, documentRef, symbol: saved.symbol, name: saved.name });
   const render = (event) => renderHubTabs({ documentRef, root, routeId: event?.detail?.routeId || activeRoute() });
@@ -295,6 +294,8 @@ export function installRouteHubTabs({ root = globalThis, documentRef = root.docu
   render();
   return () => {
     disposeIndex();
+    closed = true;
+    stopContext?.();
     target?.removeEventListener?.('aio:navigationCommitted', render);
     target?.removeEventListener?.('aio:subjectChanged', renderActive);
     target?.removeEventListener?.('aio:entityChanged', onEntity);

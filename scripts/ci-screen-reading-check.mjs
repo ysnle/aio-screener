@@ -72,6 +72,13 @@ const stub = (answers) => {
 const run = (options) => genScreenReadings({ interpretation: FIXTURE, calendar: null, nowMs: Date.parse('2026-11-19T00:30:00Z'), screens: ['signal'], ...options });
 
 await section('packet', async () => {
+  const nowMs = Date.parse('2026-11-19T00:30Z');
+  const bulletin = { kind:'headline', tier:1, titleKo:'시험 보도', at:new Date(nowMs).toISOString(), date:'2026-11-19', topics:['fx'], src:{source:'fixture',link:'https://example.org/story'} };
+  const macro = (at,topics) => buildScreenPacket('macro',FIXTURE,{nowMs:at,day:{facts:[{...bulletin, topics}]}});
+  const current = macro(nowMs,['inflation']);
+  check('news changes the relevant packet only after publication and expires even on the same close',
+    current.eventKey && current.key !== macro(nowMs,['energy']).key && !macro(nowMs,['breadth']).eventKey &&
+    !macro(nowMs-1,['inflation']).eventKey && !macro(current.validUntil,['inflation']).eventKey);
   const packet = buildScreenPacket('signal', FIXTURE);
   check('v60.31 the 시장 상태 packet carries the basis, the overall verdict with its counts and the six US axes (the Korean axis is counted apart)',
     packet?.basis === '2026-11-18' && packet.lines.some((line) => line.includes('부담 우세') && line.includes('6개 지표 중 양호 0 · 중립 4 · 부담 2')) && Object.keys(packet.axisStates).length === 6 && !packet.axisStates.korea, JSON.stringify(packet));

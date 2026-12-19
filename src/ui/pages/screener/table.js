@@ -1,4 +1,5 @@
 import { renderResultProfile } from './result-profile.js';
+import { monthlyDistribution, screenPopulation } from '../../../domain/screener/result-profile.js';
 // Screener results table: cells, rows, header, status line and the render pass.
 import { compileScreenDefinition } from '../../../domain/screener/screen-engine.js';
 import { syncScreenerNextLead } from '../../components/screener-read.js';
@@ -895,8 +896,13 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   screenerRuntime.themeStageRows = currentState.rows || rows;
   const scoped = filterAndSortRows(rows, documentRef, { readWatchlist, readAliases, sortState, readLiveData, themeScope });
   // 새로 통과 pressed on the session line: the table keeps only those rows until it is pressed again.
-  const filtered = sessionFocus ? scoped.filter((row) => sessionFocus.has(row.sym || row.symbol)) : scoped;
-  renderResultProfile(documentRef, filtered);
+  const candidates = sessionFocus ? scoped.filter((row) => sessionFocus.has(row.sym || row.symbol)) : scoped;
+  const scopeRows = scopedRows(rows, listingMarket);
+  const { passed: passedCount, unavailable: unavailableCount, basis } = screenPopulation(scopeRows);
+  const distribution = monthlyDistribution(candidates, basis);
+  const filtered = distribution.groups[selectedValue(documentRef, 'scr-flow')] || candidates;
+  const flowEmpty = candidates.length > 0 && !filtered.length;
+  renderResultProfile(documentRef, filtered, distribution, candidates.length);
   const chosenDefinition = workbenchResult?.definition || preview?.definition || state?.screenDefinition;
   const presetOrder = documentRef.getElementById('scr-order')?.querySelector('option[value="screenRank"]');
   if (presetOrder && chosenDefinition?.ranking) {
@@ -917,7 +923,6 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   screenerRuntime.columnFit = { fitted, columns: viewColumns, key: columnSetKey(visibleColumns) };
   screenerRuntime.consensusRoot = root;
   const custom = parseConditionValue(selectedValue(documentRef, 'scr-custom-conditions'));
-  const scopeRows = scopedRows(rows, listingMarket);
   // A condition the market has no data for (e.g. SEC financials for 한국) is greyed out instead of returning 0.
   // Forward PER loads on demand, so it stays offered for 미국 even before the estimates arrive.
   if (screenerRuntime.availableCache.rows !== scopeRows.length || screenerRuntime.availableCache.market !== listingMarket || screenerRuntime.availableCache.source !== rows || screenerRuntime.availableCache.signals !== root?.AIO_TELEGRAM_SIGNALS) {
@@ -993,9 +998,11 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
       // Say what the search ran over and offer the way back, instead of one dead sentence.
       const searchRaw = selectedValue(documentRef, 'scr-text-search').trim();
       const searchText = searchRaw.length > 40 ? `${searchRaw.slice(0, 40)}…` : searchRaw; // first-users run 4 (breaker #16): a 5,000-char query ran off-screen
-      const scopedMessage = state?.status !== 'unavailable' && !(capFilter && capHeld > 0) && searchText
-        ? `'${searchText}' — 지금 시장·섹터·조건 안에서는 찾지 못했습니다.`
-        : emptyMessage;
+      const scopedMessage = flowEmpty
+        ? `선택한 흐름에 해당하는 종목이 없습니다. 전체 흐름에서 ${candidates.length}종목을 볼 수 있습니다.`
+        : state?.status !== 'unavailable' && !(capFilter && capHeld > 0) && searchText
+          ? `'${searchText}' — 지금 시장·섹터·조건 안에서는 찾지 못했습니다.`
+          : emptyMessage;
       // The cell holds the shared data state — a skeleton while the rows or the factor file are on the way,
       // one line plus 다시 시도 when the read failed, one line plus the ways out when the conditions leave nothing.
       const stateCell = cell(documentRef, '', 'scr-empty-cell');
@@ -1019,7 +1026,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
           if (arg) button.dataset.aioScreenerArg = arg;
           return button;
         };
-        // The nearest way out undoes the search alone (market, sector, order and the screen stay).
+        if (flowEmpty) actions.appendChild(action('전체 흐름 보기', 'clear-filter', 'scr-flow'));
         if (searchText) actions.appendChild(action('검색어만 지우기', 'clear-filter', 'scr-text-search'));
         // run-5 (breaker #1): 'RSI 30 이하' matched 68 stocks, the table showed 0 inside 실행 통과만, and the only way out
         // ('모두 지우기') also deleted the condition. The narrower scope is offered first and keeps the condition.
@@ -1051,15 +1058,21 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   }
   const conditionPassed = filterRows(rows, documentRef, { readWatchlist, readAliases, conditionsOnly: true }).filter((row) => row.screenStatus === 'passed').length;
   const rankHeld = sessionLine?.table || null;
-  renderResultCount(documentRef, { status: state?.status, conditionPassed, unavailable: scopeRows.filter((row) => row.screenStatus === 'unavailable').length, sourcesPending, rankHeld, filtered: filtered.length });
+  renderResultCount(documentRef, { status: state?.status, conditionPassed, unavailable: unavailableCount, sourcesPending, rankHeld, filtered: filtered.length });
   renderTableStatus(documentRef, { status: state?.status, scopeRows, filtered, conditionPassed, definition: chosenDefinition, sortState, passedOnly: passedOnlyApplied(documentRef), rankHeld, readLiveData, onExplain });
   // The rows and the count are on screen: readers that changed a filter (the AI condition card) take the count from here,
   // with the state of the data behind it and the apply it answers.
+  const statusLine = documentRef.getElementById('scr-table-status');
+  if (statusLine) {
+    const query = documentRef.getElementById('scr-text-search')?.value?.trim().toUpperCase();
+    const match = filtered.length === 1 ? filtered[0] : query && filtered.find(row => (row.sym || row.symbol) === query);
+    statusLine.dataset.singleSymbol = match?.sym || match?.symbol || '';
+  }
   documentRef.dispatchEvent?.(new (documentRef.defaultView?.CustomEvent || CustomEvent)('aio:screener-filtered', { detail: filteredEventDetail({
     documentRef, state, listingMarket, count: filtered.length, sourcesPending, sourceStates, coverageCounts, rowsFailed: state?.status === 'unavailable' && screenerRowsState(root) === 'failed'
   }) }));
   const summary = documentRef.getElementById('scr-visible-summary');
-  if (summary) summary.textContent = sourcesPending ? `${MARKET_LABELS[listingMarket]}, 조건 자료 불러오는 중` : filtered.length ? `${MARKET_LABELS[listingMarket]}, ${filtered.length}종목 중 ${Math.min(visibleLimit.value, filtered.length)}개 표시` : `${MARKET_LABELS[listingMarket]}, 조건에 맞는 종목 없음`;
+  if (summary) summary.textContent = sourcesPending ? `${MARKET_LABELS[listingMarket]}, 조건 자료 불러오는 중` : filtered.length ? `${MARKET_LABELS[listingMarket]}, ${filtered.length}종목 중 ${Math.min(visibleLimit.value, filtered.length)}개 표시` : `${MARKET_LABELS[listingMarket]}, ${flowEmpty ? '선택한 흐름에 해당하는 종목 없음' : '조건에 맞는 종목 없음'}`;
   renderStaleNote(documentRef, body);
   const loadMore = documentRef.getElementById('scr-load-more-wrap');
   if (loadMore) {
@@ -1111,15 +1124,14 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     if (sessionLag) diagnostics.textContent += `, 가격 자료 ${sessionLag.session.slice(5).replace('-', '/')} 종가 기준, ${sessionLag.latest.slice(5).replace('-', '/')} ${sessionLag.label} 반영 대기`;
     diagnostics.title = `${weightsTitle}. 백분위는 같은 시장의 계산 가능한 종목끼리 비교합니다. 정렬과 조건, 표시 필터는 서로 다른 역할입니다. 데이터가 없거나 조건을 통과하지 못한 종목은 순위에서 제외합니다.`;
   }
-  const allRows = scopedRows(rows, listingMarket);
   const total = documentRef.getElementById('scr-kpi-total');
   const top = documentRef.getElementById('scr-kpi-top');
   const factorCount = documentRef.getElementById('scr-kpi-factors');
-  if (total) total.textContent = String(allRows.length);
+  if (total) total.textContent = String(scopeRows.length);
   const ranked = documentRef.getElementById('scr-kpi-ranked');
-  if (ranked) ranked.textContent = String(allRows.filter((row) => row.screenStatus === 'passed').length);
+  if (ranked) ranked.textContent = String(passedCount);
   if (top) {
-    top.textContent = String(allRows.filter((row) => row.screenStatus === 'passed' && finite(row.rank) != null && row.rank >= 80).length);
+    top.textContent = String(scopeRows.filter((row) => row.screenStatus === 'passed' && finite(row.rank) != null && row.rank >= 80).length);
     // 2026-10-14 audit #3: this count is the factor percentile ≥ 80, not a rank — name it so (index.html label follows).
     // The percentile is rounded (79.5 counts as 80), so this reads slightly above the reading's
     // 상위 20% by screen rank — a different order (selected screen, all markets). The label says which one it is.
@@ -1189,8 +1201,6 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   const run = workbenchResult?.run || preview?.run || state?.lastRun || {};
   const readinessResult = workbenchResult?.readiness || preview?.readiness || state?.readiness;
   const readyCount = Array.isArray(readinessResult?.records) ? readinessResult.records.filter(row => screenerMarket(row) === listingMarket && row.eligible).length : readinessResult?.eligibleCount ?? 0;
-  const passedCount = allRows.filter(row => row.screenStatus === 'passed').length;
-  const unavailableCount = allRows.filter(row => row.screenStatus === 'unavailable').length;
   const previewConditions = preview?.definition ? (() => {
     const items = screenConditions(preview.definition);
     return { builtin: items.filter((item) => item.own), user: items.filter((item) => item.origin === 'visual-builder') };
@@ -1204,16 +1214,16 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   // market's close is behind, the reason replaces the bare 0.
   // The face keeps the ranked count (the drawer's denominator); the chain behind it is the hover.
   if (kickerCounts) {
-    kickerCounts.textContent = state?.status === 'unavailable' || !allRows.length ? '' : sessionLine?.header || `${marketRankedCount}종목 순위`;
-    kickerCounts.title = state?.status === 'unavailable' || !allRows.length ? '' : `${readyCount === allRows.length ? '' : `${allRows.length}종목 중 `}${readyCount}종목 계산, ${marketRankedCount}종목 순위`;
+    kickerCounts.textContent = state?.status === 'unavailable' || !scopeRows.length ? '' : sessionLine?.header || `${marketRankedCount}종목 순위`;
+    kickerCounts.title = state?.status === 'unavailable' || !scopeRows.length ? '' : `${readyCount === scopeRows.length ? '' : `${scopeRows.length}종목 중 `}${readyCount}종목 계산, ${marketRankedCount}종목 순위`;
   }
   // 정적 유니버스가 MIC·assetType을 발행하지 않으면 식별 미확인 행이 남는다. 가격 조회
   // 성공과 식별 metadata 확인을 같은 것으로 읽지 않도록 미확인 수와 누락 필드를 함께 표시한다.
   // v58.74 (owner decision INTL, resolved on the recommended option): Tokyo/Taiwan listings stay in the table for their
   // theme context but are outside the US ranking population (factor-ranks 'foreign'); the count line says so.
-  const foreignRows = allRows.filter((row) => row.populationExclusion === 'foreign' || /\.(T|TWO?)$/i.test(String(row.sym || '')));
+  const foreignRows = scopeRows.filter((row) => row.populationExclusion === 'foreign' || /\.(T|TWO?)$/i.test(String(row.sym || '')));
   const foreignNote = foreignRows.length ? `해외 상장 ${foreignRows.length}개(${foreignRows.slice(0, 4).map((row) => row.sym).join(', ')})는 표에 남기되 미국 순위에서는 뺍니다. ` : '';
-  const identityGaps = allRows.filter((row) => row.identityValidation && row.identityValidation.ok === false);
+  const identityGaps = scopeRows.filter((row) => row.identityValidation && row.identityValidation.ok === false);
   const identityMissingFields = [...new Set(identityGaps.flatMap((row) => row.identityValidation.missing || []))];
   const IDENTITY_FIELD_NAMES = { mic_missing: '거래소', asset_type_missing: '자산 유형', currency_missing: '통화' };
   const identityNote = identityGaps.length
@@ -1227,7 +1237,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     if (state?.status === 'unavailable') readiness.textContent = '스크리너 자료를 받지 못해 결과와 검증 수치를 표시하지 않습니다.';
     else renderBasisRows(documentRef, readiness, [
       ['갱신 지연', [state?.metadata?.artifactFreshnessStatus, state?.metadata?.factorFreshnessStatus].includes('stale') ? '원자료는 기준일과 함께 표시합니다.' : ''],
-      ['자료 확인', `전체 ${allRows.length}종목 중 필수 자료 충족 ${readyCount}종목`],
+      ['자료 확인', `전체 ${scopeRows.length}종목 중 필수 자료 충족 ${readyCount}종목`],
       ['순위', `${MARKET_LABELS[listingMarket]} ${marketRankedCount}종목 · 조건 판정 제외 ${unavailableCount}종목`],
       ['현재 조건', `통과 ${passedCount}종목 · 표에 표시 ${filtered.length}종목`],
       ['다른 시장', foreignNote], ['종목 식별', identityNote],
@@ -1242,12 +1252,12 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
     : preview?.run ? 'preview'
       : state?.lastRun ? 'pipeline' : null;
   renderFunnel(documentRef, {
-    universe: allRows.length,
+    universe: scopeRows.length,
     ready: readyCount,
     passed: passedCount,
     unavailable: unavailableCount,
     filtered: filtered.length,
-    runRowCount: allRows.length,
+    runRowCount: scopeRows.length,
     runId: run?.runId,
     origin: runOrigin,
     passedOnly: passedOnlyApplied(documentRef)

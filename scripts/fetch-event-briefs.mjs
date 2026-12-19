@@ -17,6 +17,7 @@
 // or press-conference point whose figure is not in the fetched source is dropped. Each brief records its AI usage and
 // estimated cost on the Worker rate card; a brief costs about $0.003 without search and $0.015-0.02 with one search.
 import { readFile } from 'node:fs/promises';
+import { researchListings } from './lib/research-listings.mjs';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,7 +129,7 @@ export const AI_EARNINGS_SUBTHEMES = Object.freeze(['원전/독립발전', '원�
  * shared ticker-name table, read by koreanTickerNames(readTickerNameRegistry()) from scripts/lib/classic-registries.mjs);
  * without one the filed English name is used. A theme-only member carries the layer 'ai-chain'.
  */
-export function extendedMovers(index, kr = {}, { themes = [], universe = [] } = {}) {
+export function extendedMovers(index, kr = {}, { themes = [], universe = [], research = [] } = {}) {
   const nameOf = Object.fromEntries((Array.isArray(universe) ? universe : []).filter((row) => row?.sym).map((row) => [row.sym, row.name]));
   const short = (name) => String(name || '').replace(/,?\s+(Inc\.?|Incorporated|Corporation|Corp\.?|Holdings?( Co)?|Group Holding Ltd|Ltd\.?|plc|N\.V\.|Co\.?)$/i, '').trim();
   const out = new Map();
@@ -144,6 +145,9 @@ export function extendedMovers(index, kr = {}, { themes = [], universe = [] } = 
         out.set(sym, { sym, layer: 'ai-chain', name: nameOf[sym] });
       }
     }
+  }
+  for (const row of research) {
+    if (!out.has(row.sym) && !MOVER_BY_SYMBOL[row.sym]) out.set(row.sym, { sym: row.sym, name: row.name, layer: null });
   }
   return [...out.values()].map((row) => Object.freeze({ sym: row.sym, tier: 2, extended: true, layer: row.layer, nameKo: kr?.[row.sym] || short(row.name || row.sym), irDomains: [] }));
 }
@@ -931,7 +935,7 @@ async function main() {
   // A fixture manifest may carry the registry's source text as coreText; without it the fixture run has no Korean names.
   const extended = sources.manifest ? extendedMovers(sources.manifest.companyProfiles || null, sources.manifest.coreText ? koreanTickerNames(readTickerNameRegistry({ source: sources.manifest.coreText })) : {})
     : extendedMovers(await readJson(resolve(ROOT, 'public-data/company-profiles/index.json')), koreanTickerNames(readTickerNameRegistry({ rootDir: ROOT })),
-      { themes: loadThemeMaps(ROOT).usThemes, universe: (await readJson(resolve(ROOT, 'public-data/screener-universe.json')))?.universe || [] });
+      { themes: loadThemeMaps(ROOT).usThemes, universe: (await readJson(resolve(ROOT, 'public-data/screener-universe.json')))?.universe || [], research: await researchListings() });
   const artifact = await buildEventBriefs({ previous, sources, nowMs, fomcDecisions: macro?.schedules?.['us-fomc'] || [], earningsRows: calendar?.earnings || [], earningsSource: calendar?.source || null, earningsSourceUrl: calendar?.sourceUrl || null, extended });
   await atomicWriteFile(outPath, `${JSON.stringify(artifact)}\n`); // compact: indentation was 36% of the file
   console.log(`[event-briefs] ${artifact.briefs.length} briefs; status ${JSON.stringify(artifact.status)}; month AI ~$${artifact.costLedger.estimatedUsd}${artifact.errors.length ? `; errors: ${artifact.errors.join(' | ')}` : ''}`);

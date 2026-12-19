@@ -6,12 +6,16 @@ export default {
   steps: [
     ['nav 오늘 → 요약', (p) => openFromNav(p, '오늘', 'page-home')],
     ['허브 탭 3개', (p) => expectTabs(p, ['요약', '브리핑', '뉴스'])],
-    // Codex audit F12 → v58.79 (layout over captions): the close basis is the page date line and the tally the axis chips;
-    // the hero line speaks only for a held verdict. Check what each must carry, not one wording.
-    ['요약 판정 (날짜 줄 종가 기준 · 판정어)', async (p) => ({
-      ...(await expectText(p, '#home-date-label', { pattern: /미국 종가 기준/ })),
+    ['요약 날짜와 미국 정규장 기준 · 판정', async (p) => ({
+      ...(await expectText(p, '#home-date-label', { pattern: /\d+월\s*\d+일/ })),
+      ...(await expectText(p, '#home-hero-desc .home-headline__kicker', { pattern: /\d+\/\d+ 미국 정규장/ })),
       ...(await expectText(p, '#home-hero-total', { pattern: /^(?!판정 대기).+/ }))
     })],
+    ['발표와 일정의 실제 항목', async (p) => {
+      const item = await expectText(p, '#home-ahead li');
+      const issuers = await p.locator('#home-ahead button[aria-label*="종목 보기"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+      return { item, issuers };
+    }],
     // v58.80 F01 (P2089): the static shell requests the produced verdict first, preloads its one stylesheet, and leaves the
     // legacy scripts to the end of body, so the page and stylesheet win the first seconds. The served <head> is parsed, not the
     // live one: lazy chunks (aio-chat.js on idle or under webdriver, aio-qa-audits.js) are appended to document.head after boot.

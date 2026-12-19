@@ -223,6 +223,7 @@ export function installCompatibilityGlobals(root = globalThis) {
     fetchChart: (id) => (typeof window._fetchYahooChartData === 'function' ? window._fetchYahooChartData(id, '2y', '1d', { events: 'split,div' }) : null),
     fetchJson: (url) => (typeof window.fetchViaProxy === 'function' ? window.fetchViaProxy(url, { parseJson: true, timeout: 12000 }) : null),
     isListed: checkListed,
+    fetchPublished: (id) => module.readPublishedListing(window, id),
     isKnown: (id) => window._aioIsKnownTicker?.(id) === true,
     universeRows: () => window._aioGetCanonicalScreenerRows?.() || [],
     // The inputs the native screener's ranking run uses.

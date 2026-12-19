@@ -1,10 +1,65 @@
 import { el } from '../../components/dom.js';
 import { sectorLabel } from '../../../domain/screener/sector-label.js';
 
-import { monthlyDistribution, resultProfile } from '../../../domain/screener/result-profile.js';
+import { resultProfile } from '../../../domain/screener/result-profile.js';
 import { signedText } from '../../../domain/shared/number.js';
 
-function monthlySummary(doc, month, total) {
+const flows = {
+  rising: '3개월 상승 · 1개월 상승', pullback: '3개월 상승 · 1개월 하락',
+  recovery: '3개월 하락 · 1개월 상승', falling: '3개월 하락 · 1개월 하락',
+  flat: '한 기간 이상 보합'
+};
+
+export function mountFlowSelect(doc) {
+  const host = doc.getElementById('scr-table-status');
+  if (!host || doc.getElementById('scr-flow')) return;
+  const select = el(doc, 'select', null, 'scr-chip-select');
+  select.id = 'scr-flow';
+  select.hidden = true;
+  select.setAttribute('aria-label', '표의 수익률 흐름');
+  for (const [key, label] of Object.entries({ '': '전체 흐름 보기', ...flows })) {
+    const option = el(doc, 'option', label);
+    option.value = key;
+    select.append(option);
+  }
+  host.append(select);
+}
+
+function flowPicker(doc, groups, select) {
+  const grid = el(doc, 'div', null, 'scr-flow-grid');
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', '수익률 흐름별 종목 보기');
+  const pick = key => {
+    const count = groups[key].length;
+    const active = key === select.value;
+    const button = el(doc, 'button', (key === 'flat' ? '한 기간 이상 보합 ' : '') + count + '종목', 'scr-flow-pick');
+    button.type = 'button';
+    button.value = key;
+    button.disabled = !active && !count;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', flows[key] + ' ' + count + '종목' + (active ? ', 해제' : ' 보기'));
+    button.addEventListener('click', () => {
+      select.value = active ? '' : key;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      const fold = doc.querySelector('.scr-flow-fold');
+      if (!active && fold && doc.defaultView.matchMedia('(max-width: 1199px)').matches) {
+        fold.open = false;
+        select.focus({ preventScroll: true });
+        select.scrollIntoView({ block: 'start' });
+      } else {
+        doc.querySelector('.scr-flow-pick[value="' + key + '"]')?.focus({ preventScroll: true });
+      }
+    });
+    return button;
+  };
+  grid.append(el(doc, 'span', ''), el(doc, 'span', '1개월 상승'), el(doc, 'span', '1개월 하락'),
+    el(doc, 'span', '3개월 상승'), pick('rising'), pick('pullback'),
+    el(doc, 'span', '3개월 하락'), pick('recovery'), pick('falling'));
+  if (groups.flat.length || select.value === 'flat') grid.append(pick('flat'));
+  return grid;
+}
+
+function monthlySummary(doc, month, total, groups, flow, expanded) {
   const box = el(doc, 'div', null, 'scr-month-summary');
   const ns = 'http://www.w3.org/2000/svg';
   const bar = doc.createElementNS(ns, 'svg');
@@ -22,35 +77,43 @@ function monthlySummary(doc, month, total) {
     x += month[key];
   }
   box.append(
-    el(doc, 'strong', '1개월 수익률 중간값 ' + signedText(month.middle, 1, '%')),
+    el(doc, 'strong', (flow?.value ? '흐름 선택 전 ' : '') + '1개월 수익률 중간값 ' + signedText(month.middle, 1, '%')),
     bar,
     el(doc, 'span', '상승 ' + month.up + ' · 보합 ' + month.flat + ' · 하락 ' + month.down),
     el(doc, 'small', month.basis + ' 종가 · ' + (month.measured === total ? '전체 ' : total + '종목 중 ') + month.measured + '종목 집계')
   );
-  const { measured, recovery, pullback } = month.paired;
-  if (measured) box.append(
-    el(doc, 'strong', '같은 종가로 본 3개월과 1개월 · ' + measured + '종목'),
-    el(doc, 'span', '3개월 하락 중 1개월 상승 ' + recovery + '종목'),
-    el(doc, 'span', '3개월 상승 중 1개월 하락 ' + pullback + '종목')
-  );
+  if (month.paired && flow) {
+    const fold = el(doc, 'details', null, 'scr-flow-fold');
+    fold.open = expanded;
+    fold.append(el(doc, 'summary', '3개월 · 1개월 흐름별 보기 (' + month.paired + '종목)'), flowPicker(doc, groups, flow),
+      el(doc, 'small', `두 기간 비교 가능 ${month.paired}종목 · 최근 1개월은 3개월에 포함됩니다.`));
+    box.append(fold);
+  }
   return box;
 }
 
-export function renderResultProfile(doc, rows) {
+export function renderResultProfile(doc, rows, { month, groups }, total) {
   const host = doc.getElementById('scr-why-idle');
   const select = doc.getElementById('scr-sector');
   if (!host || !select) return;
   const choices = new Set(Array.from(select.options || select.children, option => option.value));
   const sectors = resultProfile(rows).filter(([key]) => choices.has(key)).slice(0, 5);
-  const month = monthlyDistribution(rows);
-  const signature = JSON.stringify([rows.length, select.value, sectors, month]);
+  const flow = doc.getElementById('scr-flow');
+  if (flow) flow.hidden = !flow.value;
+  const signature = JSON.stringify([rows.length, select.value, sectors, month, total, flow?.value, Object.values(groups).map(group => group.length)]);
   if (host.dataset.profile === signature) return;
   host.dataset.profile = signature;
-  const title = el(doc, 'h3', rows.length ? '결과 ' + rows.length.toLocaleString('ko-KR') + '종목 · ' + (sectors.length === 5 ? '상위 5개 섹터' : '섹터 구성') : '표시할 종목 없음');
-  host.replaceChildren(title);
-  if (month) host.append(monthlySummary(doc, month, rows.length));
+  const expanded = host.querySelector('.scr-flow-fold')?.open ?? !!doc.defaultView?.matchMedia?.('(min-width: 1200px)').matches;
+  const title = el(doc, 'h3', rows.length ? (flow?.value ? '선택한 흐름 ' : '결과 ') + rows.length.toLocaleString('ko-KR') + '종목 · ' + (sectors.length === 5 ? '상위 5개 섹터' : '섹터 구성') : '표시할 종목 없음');
+  host.replaceChildren();
+  if (month) host.append(monthlySummary(doc, month, total, groups, flow, expanded));
+  // On narrow screens the same disclosure keeps both breakdowns out of the way of the first results.
+  const fold = host.querySelector('.scr-flow-fold');
+  const breakdown = fold && sectors.length ? fold : host;
+  if (breakdown === fold) fold.querySelector('summary').textContent = '3개월·1개월 흐름과 섹터 구성';
+  breakdown.append(title);
   const picks = el(doc, 'div', null, 'scr-sector-picks');
-  if (sectors.length) host.append(picks);
+  if (sectors.length) breakdown.append(picks);
   for (const [key, count] of sectors) {
     const active = key === select.value;
     const name = sectorLabel(key) || key;

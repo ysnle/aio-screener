@@ -1,5 +1,5 @@
 
-const APP_VERSION = 'v61.16';
+const APP_VERSION = 'v61.17';
 
 // ═══ v30.3: 전역 에러 경계 — 런타임 에러/Promise rejection 자동 캐치 ═══
 // unhandledrejection만 유지 (window.onerror는 _aioLog 단일 핸들러로 통합 — 8862)
@@ -3328,7 +3328,10 @@ window.AIO_TICKER_NAME_REGISTRY = {
     'NVDA':  { en: 'NVIDIA',           kr: '엔비디아',     alt: ['nvidia', 'nvda'] },
     'AAPL':  { en: 'Apple',            kr: '애플',         alt: ['apple', 'aapl'] },
     'MSFT':  { en: 'Microsoft',        kr: '마이크로소프트', alt: ['microsoft', 'msft', 'ms'] },
-    'GOOGL': { en: 'Alphabet',         kr: '알파벳',       alt: ['google', 'alphabet', 'googl', 'goog'] },
+    'GOOGL': { en: 'Alphabet',         kr: '알파벳',       alt: ['google', 'alphabet', 'googl', '알파벳 A'] },
+    'GOOG':  { en: 'Alphabet Class C', kr: '알파벳 C', alt: ['goog', '알파벳C'] },
+    'CBRS':  { en: 'Cerebras Systems', kr: '세레브라스', alt: ['cbrs', 'cerebras', '세레브라스 시스템즈'] },
+    'ONDS':  { en: 'Ondas Inc.', kr: '온다스', alt: ['onds', 'ondas', '온다스 홀딩스'] },
     'AMZN':  { en: 'Amazon',           kr: '아마존',       alt: ['amazon', 'amzn'] },
     'META':  { en: 'Meta',             kr: '메타',         alt: ['meta', 'facebook'] },
     'TSLA':  { en: 'Tesla',            kr: '테슬라',       alt: ['tesla', 'tsla'] },

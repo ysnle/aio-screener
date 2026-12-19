@@ -5,12 +5,12 @@
 // and joins a row the week list and the briefing schedule both carry into one line.
 import { buildMarketStory } from '../../domain/market/story/market-story.js';
 import { buildBriefingSchedule } from '../../domain/briefing/schedule.js';
-import { leaderAheadItems } from '../../domain/briefing/leader-earnings.js';
+import { leaderAheadItems, remainingLeaderReports } from '../../domain/briefing/leader-earnings.js';
+import { sessionContext } from '../../domain/briefing/session-context.js';
 import { nextEarningsFor, whenText } from '../../domain/fundamental/earnings-schedule.js';
 import { latestReportDay } from '../../domain/entity/stock-report-tie.js';
 import { SCHEDULED_EVENTS, activeScheduledEvents, eventCaution } from '../../domain/briefing/scheduled-events.js';
 import { outcomeLine } from '../../domain/briefing/watched-outcome.js';
-import { MARKET_MOVERS } from '../../domain/briefing/market-movers.js';
 import { shortDate } from '../../domain/content/date-labels.js';
 import { isIsoDay, stampDay } from '../../domain/shared/session-date.js';
 import { marketInterpretation } from '../../data/selectors/interpretation.js';
@@ -22,7 +22,6 @@ import { EARNINGS_CALENDAR, EVENT_BRIEFS, MARKET_DAY } from '../../data/artifact
 /** A named company's events are looked for this many days ahead (and its last report brief this many days back). */
 export const SYMBOL_EVENT_DAYS = 14;
 const DAY_MS = 86400000;
-const SYMBOL_BY_NAME = new Map(MARKET_MOVERS.map((row) => [row.nameKo, row.sym]));
 
 /** Loads the artifacts the week reads (each one the screens also load); a failed load leaves what the page holds. */
 export function loadWeekInputs(root) {
@@ -30,20 +29,24 @@ export function loadWeekInputs(root) {
 }
 
 const calendarSnapshot = (root) => root?._aioEarningsSnapshot || (Array.isArray(root?.[EARNINGS_CALENDAR.key]?.earnings) ? root[EARNINGS_CALENDAR.key] : null);
-// The week list names a company by its Korean name when every company of the line has one (market-story.js), else by ticker.
-const symbolsOfNames = (names) => String(names || '').split(' · ').map((name) => SYMBOL_BY_NAME.get(name) || name).filter(Boolean);
 const scheduleEarnings = (row) => (row.kind === 'earnings' ? String(row.id).split(':')[1] : null);
 const scheduleDate = (row) => String(row.id).split(':').find((part) => isIsoDay(part)) || null;
 
 // The briefing-schedule row that is the same event as a week-list item: a registered event by its id, a release by its
 // US date (and whether it is the rate decision), a report by its symbol and date.
-function sameScheduleRow(item, schedule, registered) {
+function sameScheduleRow(item, schedule, registered, used) {
+  if (item.kind === 'earnings') {
+    const matches = schedule.filter(row => item.symbols.includes(scheduleEarnings(row)) && scheduleDate(row) === item.date);
+    for (const row of matches) used.add(row.id);
+    if (item.symbols.length === 1) return matches[0];
+    const values = matches.filter(row => row.last).map(row => `${scheduleEarnings(row)} ${row.last}`);
+    return { when: matches.every(row => row.when === matches[0].when) ? matches[0]?.when : null, last: values.join(' · ') };
+  }
   if (item.kind === 'event') return registered ? schedule.find((row) => row.id === registered.id) || null : null;
   if (item.kind === 'macro') {
     const found = schedule.filter((row) => row.kind === 'macro' && scheduleDate(row) === item.date && row.id.startsWith('macro:us-fomc:') === !!item.fed);
     return found.length === 1 ? found[0] : null;
   }
-  if (item.kind === 'earnings') return schedule.find((row) => item.symbols.includes(scheduleEarnings(row)) && scheduleDate(row) === item.date) || null;
   return null;
 }
 
@@ -63,18 +66,15 @@ export function weekSchedule(root, { nowMs = Date.now() } = {}) {
   for (const item of story.available ? story.week : []) {
     if (item.kind === 'daily') { rows.push({ source: 'week', kind: 'daily', date: '', usWhen: item.when, kstWhen: null, title: item.title, why: item.why, symbols: [] }); continue; }
     const registered = item.kind === 'event' ? SCHEDULED_EVENTS.find((event) => event.marketDate === item.date && (event.storyTitle || event.label) === item.title) || null : null;
-    const symbols = item.kind === 'earnings' ? symbolsOfNames(item.names) : [...(registered?.subjects || [])];
-    const same = sameScheduleRow({ ...item, symbols }, schedule, registered);
-    if (same) used.add(same.id);
+    const symbols = item.kind === 'earnings' ? item.symbols : [...(registered?.subjects || [])];
+    const same = sameScheduleRow({ ...item, symbols }, schedule, registered, used);
+    if (same?.id) used.add(same.id);
     rows.push({ source: 'week', kind: item.kind, date: item.date, usWhen: item.when, kstWhen: same?.when || null, title: item.title, why: item.why, symbols,
       caution: item.caution || same?.caution || null, checks: same?.checks || null, last: same?.last || null, result: outcomeLine(item) || null });
   }
-  const named = new Set(rows.flatMap((row) => row.symbols));
-  for (const item of leaders) {
-    const symbols = item.symbols.filter((sym) => !named.has(sym));
-    if (!symbols.length) continue;
-    const same = schedule.find((row) => symbols.includes(scheduleEarnings(row)) && scheduleDate(row) === item.date) || null;
-    if (same) used.add(same.id);
+  for (const item of remainingLeaderReports(rows, leaders)) {
+    const { symbols } = item;
+    const same = sameScheduleRow(item, schedule, null, used);
     rows.push({ source: 'leaders', kind: 'earnings', date: item.date, usWhen: item.when, kstWhen: same?.when || null, title: item.title, why: item.why, symbols, last: same?.last || null });
   }
   for (const row of schedule) {
@@ -84,7 +84,8 @@ export function weekSchedule(root, { nowMs = Date.now() } = {}) {
     rows.push({ source: 'schedule', kind: row.kind, date: scheduleDate(row) || '', usWhen: null, kstWhen: row.when, title: row.label, why: row.why || '',
       symbols: sym ? [sym] : [...(registered?.subjects || [])], caution: row.caution || null, checks: row.checks || null, last: row.last || null });
   }
-  return { available: rows.length > 0, rows, frame: story.available ? story.frame : null, story, leaders, schedule };
+  const updates = sessionContext('briefing', { nowMs, calendar, briefs:root?.[EVENT_BRIEFS.key], day:root?.[MARKET_DAY.key], data:{newsIntraday:root?._serverNewsIntraday} });
+  return { available: rows.length > 0 || updates.length > 0, rows, updates, frame: story.available ? story.frame : null, story, leaders, schedule };
 }
 
 // A company's brief of a report on `date` (event-briefs.json), its headline only.
@@ -103,9 +104,12 @@ function whenOf(row) {
 function rowLine(row, briefs) {
   const when = whenOf(row);
   const tags = row.symbols?.length ? ` [${row.symbols.join(', ')}]` : '';
-  const brief = row.symbols?.map((sym) => briefOf(briefs, sym, row.date)).find(Boolean);
+  const headlines = row.symbols?.flatMap(sym => {
+    const brief = briefOf(briefs, sym, row.date);
+    return brief ? [row.symbols.length > 1 ? `${sym} ${brief.headline}` : brief.headline] : [];
+  }).join(' · ');
   // A passed watched item says its result (or that it awaits one) before the question it carried.
-  return `- ${when} | ${row.title}${tags}${row.result ? ` — ${row.result}.` : ''} — ${row.why}${row.last ? ` (${row.last})` : ''}${row.caution ? ` ${row.caution}` : ''}${row.checks?.length ? ` 확인: ${row.checks.join(', ')}` : ''}${brief ? ` 실적 브리프: ${brief.headline}` : ''}`;
+  return `- ${when} | ${row.title}${tags}${row.result ? ` — ${row.result}.` : ''} — ${row.why}${row.last ? ` (${row.last})` : ''}${row.caution ? ` ${row.caution}` : ''}${row.checks?.length ? ` 확인: ${row.checks.join(', ')}` : ''}${headlines ? ` 실적 브리프: ${headlines}` : ''}`;
 }
 
 /** The week as tool text: the week list with its frame, the leaders' reports, then the rest of the briefing schedule. */
@@ -114,6 +118,7 @@ export function weekScheduleText(week, { briefs = null } = {}) {
   const part = (source) => week.rows.filter((row) => row.source === source);
   const dated = part('week').filter((row) => row.kind !== 'daily');
   const lines = ['【이번 주 일정 — 오늘 다음 일정·시장 상태 주간 목록·브리핑 일정과 같은 자료, 이유 문장은 화면 문장 그대로】'];
+  for (const row of week.updates || []) lines.push([row.title, row.fact, row.note, row.url].filter(Boolean).join(' · '));
   if (dated.length) lines.push('시장 상태 주간 목록(미국 날짜 · 한국 시간):', ...dated.map((row) => rowLine(row, briefs)));
   const frame = week.frame;
   if (frame) lines.push(`순서: ${frame.chain.join(' → ')}`, ...frame.criteria.map((item) => `판단 기준 · ${item.label}: ${item.text}`), `대응(조건부, 지시 아님): ${frame.conduct}`);

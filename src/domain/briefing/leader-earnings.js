@@ -43,6 +43,33 @@ export function leaderAheadItems(calendar, options = {}) {
   });
 }
 
+// A hearing or another day's report never consumes an earnings slot. Keep labels and symbols aligned.
+export function remainingLeaderReports(week, leaders) {
+  const shown = new Set();
+  const labels = new Set();
+  for (const row of week) {
+    if (row.kind !== 'earnings') continue;
+    if (row.symbols?.length) {
+      for (const sym of row.symbols) shown.add(row.date + ':' + sym);
+    } else {
+      // Display-only rows in earlier week lists have no issuer ID. Never infer one from a label.
+      for (const label of String(row.names || '').split(' · ')) labels.add(label);
+    }
+  }
+  const remaining = [];
+  for (const item of leaders) {
+    const names = item.names.split(' · ');
+    const keep = names.map((name, i) => !labels.has(name) && !labels.has(item.symbols?.[i]) &&
+      !shown.has(item.date + ':' + item.symbols?.[i]));
+    if (keep.every(Boolean)) remaining.push(item);
+    else if (keep.some(Boolean)) {
+      const rest = names.filter((_, i) => keep[i]).join(' · ');
+      remaining.push({ ...item, names: rest, title: rest + ' 실적', symbols: item.symbols?.filter((_, i) => keep[i]) });
+    }
+  }
+  return remaining;
+}
+
 /** How far ahead 오늘's "오늘 밤" reads the calendar: the next US session's reports, both sides of its close. */
 export const TONIGHT_HOURS = 24;
 /**

@@ -7,6 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { withResearchListings } from './lib/research-listings.mjs';
 import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { createSecClient, requireSecUserAgent } from './lib/sec-edgar.mjs';
 import { dirname } from 'node:path';
@@ -302,6 +303,9 @@ export function isSecTargetDue(row, { now, force = false, successor = null, rech
 
 export async function refreshSecFundamentals(priceHints = null, { scope = 'core', universePath = UNIVERSE_PATH, outPath = OUT, compact = false, requireRestored = true, batchLimit = null, sicBackfillLimit = 0 } = {}) {
   const universePayload = await readJSON(universePath, { universe: [] });
+  if (scope === 'core' && universePath === UNIVERSE_PATH && universePayload.universe?.length) {
+    universePayload.universe = await withResearchListings(universePayload.universe);
+  }
   const screener = expandScreenerArtifact(await readJSON(SCREENER_PATH, { data: {} }));
   let previousExists = true;
   let previous;

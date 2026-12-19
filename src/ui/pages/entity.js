@@ -140,7 +140,8 @@ export function lastPublishedClose(id, state, root) {
 export function rowSessionMove(id, root) {
   let rows = [];
   try { rows = root?._aioGetCanonicalScreenerRows?.() || []; } catch (_) { rows = []; }
-  const row = rows.find((item) => item?.sym === id);
+  const extra = root?._aioOnDemandSymbol?.(id)?.row;
+  const row = rows.find((item) => item?.sym === id) || (extra?.sym === id ? extra : null);
   const pct = finite(row?.ret1d);
   const date = String(row?.factorSessionDate || '').slice(0, 10);
   return pct != null && isIsoDay(date) ? { pct, date } : null;
@@ -189,6 +190,7 @@ export function renderTickerHero(documentRef, state, root) {
   // long name left the line under the symbol reading the symbol again (SOFI / SOFI).
   let screenerName = null;
   if (!isKr && id) { try { screenerName = (root?._aioGetCanonicalScreenerRows?.() || []).find((row) => row?.sym === id)?.name || null; } catch (_) { screenerName = null; } }
+  if (!screenerName && !isKr && id) screenerName = root?._aioOnDemandSymbol?.(id)?.name;
   const knownName = screenerName && String(screenerName).trim().toUpperCase() !== id ? String(screenerName).trim() : null;
   setText(documentRef, 'ticker-hero-fullname', id
     ? (krName ? id : (state?.name && state.name !== id ? state.name : listingName || knownName || (state?.id ? id : `${root?._currentTickerName || id}, ${root?._aioEntitySummaryStatus?.[id] === 'unavailable' ? '시세를 불러오지 못했습니다' : '시세 불러오는 중'}`)))
@@ -297,7 +299,8 @@ function renderOverview(documentRef, root, state, store = null) {
   if (!row && !kr && !onDemand && rows.length && typeof root?._aioRequestOnDemandSymbol === 'function') {
     Promise.resolve(root._aioRequestOnDemandSymbol(id)).then((settled) => { if (settled) again(); }).catch(() => {});
   }
-  const listingRow = row || (onDemand?.status === 'ready' ? onDemand.row : null) || {};
+  const listingRow = row || (onDemand?.row?.sym === id ? onDemand.row : null)
+    || (onDemand?.listing?.listed ? { sym: id, name: onDemand.listing.name, market: 'US', ...(onDemand.listing.etf ? { instrumentType: 'ETF' } : {}) } : {});
   const profile = businessProfileFor(id, listingRow, root?._aioEntitySummaries?.[id] || {});
   if (title) title.textContent = profile.name && profile.name !== id ? `종목, ${profile.name} (${id})` : `종목, ${id}`;
   // First-users run-6 #11: a retired or unknown symbol (FB, AAP) is one "no match" state, not a half-empty company page.
@@ -334,7 +337,8 @@ function renderOverview(documentRef, root, state, store = null) {
     marginCash: history.length ? buildMarginCashRead(history, { debtBasis: debtBasisFor(root, id), debtCurrent: debtCurrentFor(root, id) }) : null,
     story, financial: !!financialKind(id, listingRow.sector, issuerSic(root, id)), reportDay: latestReportDay(root?.[EVENT_BRIEFS.key] || null, id) });
   // A SEC record still on its way, a failed load and a confirmed absence read differently (data-state.js).
-  const secState = fundamentals ? 'ready' : onDemand?.status === 'ready' ? 'absent' : onDemand?.status === 'unavailable' ? 'failed'
+  const secState = fundamentals ? 'ready' : onDemand?.secStatus === 'not-read' ? 'loading' : onDemand?.secStatus === 'unavailable' ? 'failed'
+    : onDemand?.status === 'ready' ? 'absent' : onDemand?.status === 'unavailable' ? 'failed'
     : entityFundamentalsState(state, { requestedId: id });
   const moneyEmpty = etf ? 'ETF는 기업 재무 공시가 없습니다' : kr ? '한국 공시(DART) 재무 자료 없음'
     : secState === 'ready' ? '재무 자료 없음' : dataStateText(secState, '재무 기록');
@@ -372,6 +376,15 @@ function renderOverview(documentRef, root, state, store = null) {
     actions.push(watch);
   }
   actions.push(companyAskButton(documentRef, root, id, { fund: etf }));
+  if (!fundamentals && !etf && onDemand?.listing?.listed && /^\d{10}$/.test(onDemand.listing.cik)) {
+    const filings = documentRef.createElement('a');
+    filings.className = 'aio-btn-table';
+    filings.href = `https://www.sec.gov/edgar/browse/?CIK=${onDemand.listing.cik}&owner=exclude`;
+    filings.target = '_blank';
+    filings.rel = 'noopener noreferrer';
+    filings.textContent = 'SEC 공시 원문';
+    actions.push(filings);
+  }
   // 2 이번 실적 · 3 다음 실적 · 4 회사 소식 sit between the head and the company blocks (#ticker-now, made once).
   let nowHost = documentRef.getElementById('ticker-now');
   if (!nowHost) {
@@ -573,6 +586,7 @@ function renderTickerNavigation(documentRef, state, root) {
 
 // Why an out-of-universe listing has no SEC filing on screen (never an estimate in its place).
 const ON_DEMAND_SEC_STATUS = Object.freeze({
+  'not-read': '○ SEC 공시 확인 중',
   'no-cik': '○ 랭킹 대상 밖 종목, SEC 등록번호(CIK) 미확인 — 공시 미조회',
   unavailable: '○ 랭킹 대상 밖 종목, SEC 공시 조회 실패',
   'no-annual-facts': '○ 랭킹 대상 밖 종목, SEC 연간 공시 항목 없음',
