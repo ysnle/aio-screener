@@ -1,0 +1,389 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--status-good);
+  --color-good-bg: var(--status-good-bg);
+  --color-warn: var(--status-warn);
+  --color-warn-bg: var(--status-warn-bg);
+  --color-bad: var(--status-bad);
+  --color-bad-bg: var(--status-bad-bg);
+  --color-up: var(--dir-up);
+  --color-up-bg: var(--dir-up-bg);
+  --color-down: var(--dir-down);
+  --color-down-bg: var(--dir-down-bg);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  button,
+  a {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,
+  a,
+  select {
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  [data-theme="dark"] input[type="date"] {
+    color-scheme: dark;
+  }
+
+  [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    opacity: 0.9;
+    cursor: pointer;
+  }
+
+  [data-theme="light"] input[type="date"] {
+    color-scheme: light;
+  }
+
+  /* Prevent iOS auto-zoom on form controls */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+
+.kpi-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.025em;
+}
+
+/* Rock-solid CSS Grid responsive shell — NEVER collapses sidebar on desktop */
+.aio-shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-areas: "sidebar main";
+  background-color: var(--bg-canvas);
+}
+
+.aio-shell[data-sidebar="collapsed"] {
+  grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr);
+}
+
+.aio-sidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 30;
+}
+
+.aio-main-column {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.aio-topbar {
+  position: sticky;
+  top: 0;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 20px;
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 25;
+}
+
+.aio-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.aio-bottom-nav {
+  display: none;
+}
+
+/* Tablet: 768px - 1023px -> 64px compact icon rail */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .aio-shell,
+  .aio-shell[data-sidebar="collapsed"] {
+    grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr);
+  }
+
+  .aio-sidebar-label,
+  .aio-sidebar-section,
+  .aio-sidebar-footer-text,
+  .aio-sidebar-collapse-btn {
+    display: none;
+  }
+
+  .aio-sidebar-link {
+    justify-content: center;
+  }
+}
+
+/* Mobile: < 768px -> fixed 5-tab bottom bar with safe-area */
+@media (max-width: 767px) {
+  .aio-shell,
+  .aio-shell[data-sidebar="collapsed"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "main";
+  }
+
+  .aio-sidebar {
+    display: none;
+  }
+
+  .aio-topbar {
+    padding: 0 12px;
+    gap: 6px;
+  }
+
+  .aio-content {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .aio-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: var(--bottom-nav-h);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-subtle);
+    z-index: 40;
+  }
+}
+
+/* Card & Surface Utilities */
+.aio-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.aio-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--tabbar-h);
+  padding: 0 20px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  .aio-tabbar {
+    padding: 0 12px;
+  }
+}
+
+.aio-tabbar::-webkit-scrollbar {
+  display: none;
+}
+
+.aio-tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  transition: color 140ms ease;
+}
+
+.aio-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.aio-tab-btn[data-active="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.aio-tab-btn[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+/* Subtle horizontal scroll fade hint for wide tables on narrow viewports */
+.aio-table-scroll {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.aio-scroll-edge-right {
+  background: linear-gradient(to left, var(--bg-surface) 15%, transparent);
+}
+
+/* CLS-0 skeleton loading animation */
+@keyframes aio-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.aio-skeleton {
+  border-radius: var(--radius-tag);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--border-subtle) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: aio-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aio-skeleton {
+    animation: none;
+  }
+}
+
+/* Direction color helper classes */
+.text-dir-up {
+  color: var(--dir-up);
+}
+.text-dir-down {
+  color: var(--dir-down);
+}
+.text-dir-flat {
+  color: var(--dir-flat);
+}
+.bg-dir-up {
+  background-color: var(--dir-up-bg);
+}
+.bg-dir-down {
+  background-color: var(--dir-down-bg);
+}
+
+/* Clean subtle scrollbars */
+.aio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.aio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.aio-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+.aio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

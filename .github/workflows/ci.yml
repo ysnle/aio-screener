@@ -268,7 +268,8 @@ jobs:
       !cancelled() && github.event_name != 'pull_request' && github.ref_name == 'main'
       && needs.preflight.result == 'success' && needs.contracts.result == 'success'
       && (needs.browser.result == 'success' || (needs.browser.result == 'skipped' && needs.preflight.outputs.reduced_scope == 'true'))
-    needs: [preflight, contracts, browser]
+      && (needs.v2.result == 'success' || (needs.v2.result == 'skipped' && needs.preflight.outputs.reduced_scope == 'true'))
+    needs: [preflight, contracts, browser, v2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -341,3 +342,31 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 7
+
+  v2:
+    name: v2 Monorepo (typecheck, test, convert, build)
+    needs: preflight
+    if: needs.preflight.outputs.reduced_scope != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - name: Install v2 dependencies
+        run: npm --prefix v2 ci --no-audit --no-fund --ignore-scripts
+      - name: Typecheck v2 workspaces
+        run: npm --prefix v2 run typecheck
+      - name: Test v2 workspaces
+        run: npm --prefix v2 test
+      - name: Convert real public-data to v2 snapshots
+        run: npm --prefix v2 run pipeline:convert
+      - name: Build v2 production bundle
+        run: npm --prefix v2 run build

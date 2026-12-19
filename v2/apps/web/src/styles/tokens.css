@@ -1,0 +1,160 @@
+/* AIO Screener Design System v4 — Institutional Financial Terminal */
+
+:root {
+  color-scheme: light;
+
+  /* Core Neutral Palette (Light Mode — Cool Alabaster & Pure White) */
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f6;
+  --bg-elevated: #ffffff;
+  --surface-highlight: rgba(255, 255, 255, 0.8);
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-primary: #0f172a;
+  --text-secondary: #3f4c60;
+  --text-muted: #5b677a;
+
+  /* Institutional Navy Accent */
+  --accent: #132a4f;
+  --accent-hover: #0d1f3d;
+  --accent-soft: #e8eef7;
+  --accent-ink: #ffffff;
+
+  /* Verdict Status Colors (strictly separated from price direction!) */
+  --status-good: #0f6e3a;
+  --status-good-bg: #e7f6ed;
+  --status-good-border: #b6e0c7;
+
+  --status-warn: #a65304;
+  --status-warn-bg: #fef4e3;
+  --status-warn-border: #f3d29b;
+
+  --status-bad: #b42318;
+  --status-bad-bg: #feeceb;
+  --status-bad-border: #f2bfbc;
+
+  --status-muted: #475569;
+  --status-muted-bg: #eef2f6;
+  --status-muted-border: #d5dde7;
+
+  /* Price Direction Colors (Default: Korean Convention — Up Red, Down Blue) */
+  --dir-up: #c82b33;
+  --dir-up-bg: #fdecef;
+  --dir-down: #1858c8;
+  --dir-down-bg: #e8f0fd;
+  --dir-flat: #475569;
+
+  /* Typography */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-lg: 18px;
+  --text-2xl: 26px;
+
+  /* Radii */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  /* Shell Dimensions (Max 2-tier Chrome Budget: 48px + 40px = 88px) */
+  --topbar-h: 48px;
+  --tabbar-h: 40px;
+  --sidebar-w: 224px;
+  --sidebar-rail-w: 64px;
+  --bottom-nav-h: 56px;
+
+  /* Layered Elevation Shadows */
+  --shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.025);
+
+  /* Chart helpers */
+  --chart-grid: #e8edf3;
+  --chart-axis: #94a3b8;
+  --chart-ma20: #132a4f;
+  --chart-ma50: #c2610c;
+  --chart-ma200: #6d28d9;
+  --chart-volume-up: rgba(200, 43, 51, 0.28);
+  --chart-volume-down: rgba(24, 88, 200, 0.28);
+}
+
+/* Optional US Price Direction Convention (Green Up / Red Down) */
+:root[data-dir-palette="us"] {
+  --dir-up: #0f6e3a;
+  --dir-up-bg: #e7f6ed;
+  --dir-down: #c82b33;
+  --dir-down-bg: #fdecef;
+  --chart-volume-up: rgba(15, 110, 58, 0.28);
+  --chart-volume-down: rgba(200, 43, 51, 0.28);
+}
+
+/* Obsidian & Jewel-Toned Cobalt Dark Mode */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0b0f14;
+  --bg-surface: #121821;
+  --bg-subtle: #192230;
+  --bg-elevated: #171f2b;
+  --surface-highlight: rgba(255, 255, 255, 0.05);
+
+  --border-subtle: #232d3b;
+  --border-strong: #344256;
+
+  --text-primary: #edf2f7;
+  --text-secondary: #a8b5c8;
+  --text-muted: #8b9ab0;
+
+  /* Jewel-Toned Cobalt Primary Accent */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-ink: #ffffff;
+
+  --status-good: #34d399;
+  --status-good-bg: rgba(16, 185, 129, 0.12);
+  --status-good-border: rgba(52, 211, 153, 0.28);
+
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(251, 191, 36, 0.28);
+
+  --status-bad: #f87171;
+  --status-bad-bg: rgba(239, 68, 68, 0.13);
+  --status-bad-border: rgba(248, 113, 113, 0.3);
+
+  --status-muted: #a8b5c8;
+  --status-muted-bg: #192230;
+  --status-muted-border: #2c3849;
+
+  /* Dark Mode Korean Direction Palette */
+  --dir-up: #f87171;
+  --dir-up-bg: rgba(239, 68, 68, 0.14);
+  --dir-down: #60a5fa;
+  --dir-down-bg: rgba(59, 130, 246, 0.14);
+  --dir-flat: #94a3b8;
+
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.58), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --chart-grid: #1c2532;
+  --chart-axis: #7a8aa1;
+  --chart-ma20: #60a5fa;
+  --chart-ma50: #fbbf24;
+  --chart-ma200: #c084fc;
+  --chart-volume-up: rgba(248, 113, 113, 0.32);
+  --chart-volume-down: rgba(96, 165, 250, 0.32);
+}
+
+:root[data-theme="dark"][data-dir-palette="us"] {
+  --dir-up: #34d399;
+  --dir-up-bg: rgba(16, 185, 129, 0.14);
+  --dir-down: #f87171;
+  --dir-down-bg: rgba(239, 68, 68, 0.14);
+  --chart-volume-up: rgba(52, 211, 153, 0.32);
+  --chart-volume-down: rgba(248, 113, 113, 0.32);
+}

@@ -1,0 +1,302 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHorizontal, X } from 'lucide-react';
+import type { LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import { DEFAULT_PRESETS } from '@/lib/screener-presets';
+import { useVaultStore } from '@/store/vault';
+import { SignedPctText } from './StatusBadge';
+
+interface PaletteItem {
+  readonly id: string;
+  readonly group: 'recent' | 'jump' | 'stock' | 'screen' | 'glossary' | 'manager';
+  readonly title: string;
+  readonly subtitle: string;
+  readonly ret1d?: number | null;
+  readonly onSelect: () => void;
+}
+
+const GROUP_LABEL: Readonly<Record<PaletteItem['group'], string>> = {
+  recent: '최근 본 종목',
+  jump: '빠른 이동',
+  stock: '종목',
+  screen: '스크리너 프리셋',
+  glossary: '용어 사전',
+  manager: '13F 운용사',
+};
+
+interface CommandPaletteProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+  readonly stocks: readonly ScreenerStockRow[];
+  readonly library: LibrarySnapshot | null;
+}
+
+export function CommandPalette({ open, onClose, stocks, library }: CommandPaletteProps) {
+  const navigate = useNavigate();
+  const recentSymbols = useVaultStore((s) => s.recentSymbols);
+  const savedScreens = useVaultStore((s) => s.savedScreens);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setActiveIndex(0);
+      window.setTimeout(() => inputRef.current?.focus(), 10);
+    }
+  }, [open]);
+
+  const items = useMemo<PaletteItem[]>(() => {
+    const q = query.trim().toLowerCase();
+    const out: PaletteItem[] = [];
+
+    if (!q) {
+      for (const sym of recentSymbols.slice(0, 5)) {
+        const match = stocks.find((s) => s.symbol === sym);
+        out.push({
+          id: `recent-${sym}`,
+          group: 'recent',
+          title: sym,
+          subtitle: match?.name ?? '종목 워크스페이스',
+          ret1d: match?.ret1d,
+          onSelect: () => {
+            navigate(`/stock/${encodeURIComponent(sym)}`);
+            onClose();
+          },
+        });
+      }
+      const jumps: Array<{ id: string; title: string; subtitle: string; to: string }> = [
+        { id: 'jump-today', title: '브리핑', subtitle: '어젯밤 시장 요약 · 핵심 사건', to: '/today' },
+        { id: 'jump-market', title: '시장·테마', subtitle: '6축 판정 · 매크로 · RRG · AI 공급망', to: '/market' },
+        { id: 'jump-screener', title: '스크리너 워크벤치', subtitle: '3값 조건 필터 · 2세션 변화 추적', to: '/screener' },
+        { id: 'jump-portfolio', title: '포트폴리오', subtitle: '보유 현황 · FIFO 매매일지 · 백업', to: '/portfolio' },
+        { id: 'jump-library', title: '리서치', subtitle: '원리 글 · AI 아틀라스 · 13F 대가 보유', to: '/library' },
+      ];
+      for (const j of jumps) {
+        out.push({
+          id: j.id,
+          group: 'jump',
+          title: j.title,
+          subtitle: j.subtitle,
+          onSelect: () => {
+            navigate(j.to);
+            onClose();
+          },
+        });
+      }
+      return out;
+    }
+
+    const stockMatches = stocks
+      .filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
+      .slice(0, 8);
+    for (const s of stockMatches) {
+      out.push({
+        id: `stock-${s.symbol}`,
+        group: 'stock',
+        title: s.symbol,
+        subtitle: `${s.name}${s.sector ? ` · ${s.sector}` : ''}`,
+        ret1d: s.ret1d,
+        onSelect: () => {
+          navigate(`/stock/${encodeURIComponent(s.symbol)}`);
+          onClose();
+        },
+      });
+    }
+
+    const allScreens = [
+      ...DEFAULT_PRESETS.map((p) => ({ id: p.screenId, name: p.name, count: p.filtersAST.type === 'and' ? p.filtersAST.children.length : 1 })),
+      ...savedScreens.map((s) => ({ id: s.id, name: s.definition.name, count: 0 })),
+    ];
+    for (const sc of allScreens.filter((x) => x.name.toLowerCase().includes(q)).slice(0, 4)) {
+      out.push({
+        id: `screen-${sc.id}`,
+        group: 'screen',
+        title: sc.name,
+        subtitle: sc.count > 0 ? `기본 프리셋 · 조건 ${sc.count}개` : '저장된 조건',
+        onSelect: () => {
+          navigate(`/screener?preset=${encodeURIComponent(sc.id)}`);
+          onClose();
+        },
+      });
+    }
+
+    if (library) {
+      for (const g of library.glossary
+        .filter(
+          (x) =>
+            x.term.toLowerCase().includes(q) ||
+            x.definition.toLowerCase().includes(q) ||
+            x.aliases.some((a) => a.toLowerCase().includes(q)),
+        )
+        .slice(0, 5)) {
+        out.push({
+          id: `gloss-${g.term}`,
+          group: 'glossary',
+          title: g.term,
+          subtitle: g.definition.slice(0, 72),
+          onSelect: () => {
+            navigate(`/library?tab=principles&q=${encodeURIComponent(g.term)}`);
+            onClose();
+          },
+        });
+      }
+      for (const m of library.masters
+        .filter((x) => x.name.toLowerCase().includes(q) || x.firm.toLowerCase().includes(q))
+        .slice(0, 5)) {
+        out.push({
+          id: `mgr-${m.id}`,
+          group: 'manager',
+          title: m.firm,
+          subtitle: `${m.name} · ${m.holdingCount}종목`,
+          onSelect: () => {
+            navigate(`/library?tab=masters&manager=${encodeURIComponent(m.id)}`);
+            onClose();
+          },
+        });
+      }
+    }
+
+    return out;
+  }, [library, navigate, onClose, query, recentSymbols, savedScreens, stocks]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) => (items.length > 0 ? (prev + 1) % items.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) => (items.length > 0 ? (prev - 1 + items.length) % items.length : 0));
+      } else if (e.key === 'Enter') {
+        const current = items[activeIndex];
+        if (current) {
+          e.preventDefault();
+          current.onSelect();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeIndex, items, onClose, open]);
+
+  if (!open) return null;
+
+  const grouped = new Map<PaletteItem['group'], Array<{ item: PaletteItem; flatIndex: number }>>();
+  items.forEach((item, flatIndex) => {
+    const arr = grouped.get(item.group) ?? [];
+    arr.push({ item, flatIndex });
+    grouped.set(item.group, arr);
+  });
+
+  const iconFor = (group: PaletteItem['group']) => {
+    switch (group) {
+      case 'recent':
+        return <Clock className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'jump':
+        return <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'stock':
+        return <LineChart className="h-4 w-4 text-[var(--accent)]" />;
+      case 'screen':
+        return <SlidersHorizontal className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'glossary':
+        return <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'manager':
+        return <Building2 className="h-4 w-4 text-[var(--text-muted)]" />;
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[10vh]"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="통합 검색"
+    >
+      <div className="w-full max-w-[600px] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]">
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="종목 티커·회사명, 프리셋, 용어, 13F 운용사 검색"
+            className="w-full border-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="검색 닫기"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--radius-tag)] border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="aio-scroll max-h-[60vh] overflow-y-auto p-2">
+          {items.length === 0 ? (
+            <div className="px-4 py-8 text-center text-[13px] text-[var(--text-secondary)]">
+              <p className="m-0 font-medium text-[var(--text-primary)]">일치하는 결과가 없습니다</p>
+              <p className="mt-1 mb-0 text-[12px] text-[var(--text-muted)]">
+                다른 티커(예: NVDA, AAPL), 용어, 운용사 이름으로 검색해 보세요.
+              </p>
+            </div>
+          ) : (
+            Array.from(grouped.entries()).map(([group, entries]) => (
+              <div key={group} className="mb-2 last:mb-0">
+                <div className="px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[var(--text-muted)]">
+                  {GROUP_LABEL[group]}
+                </div>
+                {entries.map(({ item, flatIndex }) => {
+                  const selected = flatIndex === activeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(flatIndex)}
+                      onClick={item.onSelect}
+                      className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-control)] border-0 px-2.5 py-2 text-left transition-colors ${
+                        selected ? 'bg-[var(--bg-subtle)]' : 'bg-transparent hover:bg-[var(--bg-subtle)]'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {iconFor(item.group)}
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
+                            {item.title}
+                          </div>
+                          <div className="truncate text-[12px] text-[var(--text-secondary)]">
+                            {item.subtitle}
+                          </div>
+                        </div>
+                      </div>
+                      {item.ret1d !== undefined ? <SignedPctText value={item.ret1d} className="shrink-0 text-[12px]" /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-1.5 text-[11px] text-[var(--text-muted)]">
+          <span>↑↓ 이동 · Enter 선택 · Esc 닫기</span>
+          <span>AIO 통합 명령 팔레트</span>
+        </div>
+      </div>
+    </div>
+  );
+}
