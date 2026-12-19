@@ -340,7 +340,10 @@ function reactionNode(doc, read) {
   box.append(head);
   if (read.steps.length) {
     const facts = el(doc, 'p', null, 'reaction-read__facts');
-    read.steps.forEach((step) => facts.append(el(doc, 'span', step.value, step.hit ? 'is-hit' : '')));
+    read.steps.forEach((step) => {
+      const label = step.id === 'guidance' ? String(step.value || '').replace(/^가이던스/, '회사 전망') : step.value;
+      facts.append(el(doc, 'span', label, step.hit ? 'is-hit' : ''));
+    });
     box.append(facts);
   }
   return box;

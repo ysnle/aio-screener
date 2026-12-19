@@ -3,18 +3,10 @@ import { refreshSharedArtifact } from '../../data/shared-artifacts.js';
 import { sessionContext } from '../../domain/briefing/session-context.js';
 import { onRouteInputs } from '../route-inputs.js';
 
-// Position each reading next to the evidence it qualifies. Filtered feeds retain their own ordering.
+// Position each reading strictly on its single canonical owner view (one owner per fact).
 const slots = {
-  home: ['home','#home-score-hero'], briefing: ['briefing','#briefing-read'],
-  'market-news': {main:['news','#news-story'], releases:['releases','.page-views']},
-  signal: {now:['signal','.regime-summary'], story:['story','.page-views'], korea:['korea','.page-views']},
-  macro: {summary:['macro','.mk-macro-top'], topics:['macro','.page-views'], releases:['macro','.page-views']},
-  fxbond: {rates:['rates','#fxbond-story'], fx:['fx','#rates-fx-title'], assets:['assets','.page-views']},
-  breadth:['breadth','#breadth-hero'], sentiment:['sentiment','#sentiment-hero'],
-  charts:{indexes:['charts','#charts-search'], stocks:['stocks','#charts-search'], analysis:['ticker','#stock-chart-reading']},
-  themes:{summary:['themes','.page-views'], ai:['ai','.page-views'], korea:['korea','.page-views']},
-  ticker:{overview:['ticker','.ticker-head-section'],outlook:['outlook','.ticker-head-section'],business:['business','.ticker-head-section']},
-  fundamental:['fundamental','.page-head'], screener:['ticker','#scr-table-status']
+  macro: { summary: ['macro', '.mk-macro-top'] },
+  ticker: { overview: ['ticker', '.ticker-head-section'] },
 };
 const inputs = [MARKET_DAY, EVENT_BRIEFS, EARNINGS_CALENDAR];
 
