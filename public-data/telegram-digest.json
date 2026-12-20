@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-20T22:21:50.194Z",
-  "attemptedAt": "2026-12-20T22:21:50.194Z",
-  "lastSuccessfulAt": "2026-12-20T22:21:50.194Z",
+  "generatedAt": "2026-12-20T22:51:57.689Z",
+  "attemptedAt": "2026-12-20T22:51:57.689Z",
+  "lastSuccessfulAt": "2026-12-20T22:51:57.689Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-06T22:21:45.660Z",
-  "until": "2026-12-20T22:21:45.660Z",
+  "since": "2026-12-06T22:51:53.060Z",
+  "until": "2026-12-20T22:51:53.060Z",
   "current24hWindow": {
     "start": "2026-12-18T23:00:00.000Z",
     "end": "2026-12-19T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 980,
+      "count": 981,
       "freshCount": 40,
-      "eligibleTextCount": 956,
+      "eligibleTextCount": 958,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72124
+      "lastPostId": 72126
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 231,
+      "count": 230,
       "freshCount": 20,
-      "eligibleTextCount": 231,
+      "eligibleTextCount": 230,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -114,10 +114,10 @@
       "count": 760,
       "freshCount": 38,
       "eligibleTextCount": 760,
-      "selectedCount": 122,
+      "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74320
+      "lastPostId": 74324
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,54 +138,56 @@
     }
   ],
   "count": 1971,
-  "retainedItemCount": 420,
+  "retainedItemCount": 418,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
     "observedCount": 1971,
-    "eligibleTextCount": 1947,
-    "mediaOnlyCount": 24,
-    "mediaAttachedCount": 731,
-    "photoPostCount": 650,
+    "eligibleTextCount": 1948,
+    "mediaOnlyCount": 23,
+    "mediaAttachedCount": 730,
+    "photoPostCount": 648,
     "documentPostCount": 1,
-    "imageOnlyCount": 3,
-    "highSignalCount": 505,
+    "imageOnlyCount": 2,
+    "highSignalCount": 506,
     "broadSignalCount": 982,
-    "selectedRawCount": 362,
-    "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 18.6,
-    "selectedOfObservedPct": 18.4,
+    "selectedRawCount": 361,
+    "selectedEligibleCount": 361,
+    "selectedRawCoveragePct": 18.5,
+    "selectedOfObservedPct": 18.3,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
     "semi": 627,
-    "market-note": 667,
-    "geo": 211,
     "macro": 354,
-    "healthcare": 102,
-    "earnings": 247,
-    "kr-market": 91,
+    "kr-market": 92,
+    "earnings": 250,
+    "power": 256,
+    "healthcare": 103,
+    "ai-policy": 204,
+    "market-note": 668,
+    "geo": 210,
     "flows": 51,
-    "power": 257,
-    "ai-policy": 202,
     "credit": 90,
     "japan": 59,
-    "media-only": 24,
-    "equity": 110,
+    "media-only": 23,
+    "equity": 109,
     "insider": 4,
     "crypto": 3,
-    "optical": 13
+    "optical": 12
   },
   "tickerCounts": {
-    "NVDA": 261,
+    "MU": 78,
+    "005930.KS": 45,
+    "000660.KS": 37,
+    "TSM": 45,
+    "INTC": 2,
+    "NVMI": 1,
+    "NVDA": 259,
     "TSLA": 33,
     "MSFT": 66,
-    "MU": 77,
-    "TSM": 45,
-    "000660.KS": 36,
-    "005930.KS": 44,
     "SNDK": 5,
     "GOOG": 69,
     "2454.TW": 3,
@@ -205,14 +207,14 @@
     "009150.KS": 2,
     "NVO": 1,
     "LLY": 1,
-    "AAPL": 21,
+    "AAPL": 20,
     "MRNA": 1,
     "ANET": 1,
     "LSCC": 3,
     "WDC": 2,
     "STX": 1,
     "SMCI": 4,
-    "AVGO": 38,
+    "AVGO": 37,
     "RMBS": 1,
     "META": 16,
     "CAT": 4,
@@ -237,7 +239,7 @@
     "AWK": 2,
     "WTRG": 2,
     "MRVL": 3,
-    "BABA": 2,
+    "BABA": 1,
     "BLK": 1,
     "BX": 2,
     "WMT": 1,
@@ -265,7 +267,6 @@
     "AVAV": 1,
     "LULU": 1,
     "SNPS": 1,
-    "INTC": 1,
     "016360.KS": 1,
     "WFC": 1,
     "TOL": 1,
@@ -279,29 +280,28 @@
     "AMAT": 1,
     "ACMR": 1,
     "017670.KS": 1,
-    "RL": 1,
-    "C": 1
+    "RL": 1
   },
   "themes": [
-    "Market Notes (667 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에...",
-    "Semiconductors/Memory (627 posts in 14-day research window): 마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,...",
+    "Market Notes (668 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에...",
+    "Semiconductors/Memory (627 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비 40.9% 상승할 것으로 전망. 이는 9월 전망치인 31.5%보다 9.4%p 상향된 수치임. Gb당 평균가격은...",
     "Macro/Rates (354 posts in 14-day research window): >>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기 실질 GDP 확정치 발표. Bloomberg Economics는 헤드라인 PCE 상승률을 전년비...",
-    "AI Power/Grid (257 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "Earnings/Corporate (247 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
-    "Geopolitics (211 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
-    "AI Policy/Export Controls (202 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
-    "Equity/Analyst (110 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
+    "AI Power/Grid (256 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "Earnings/Corporate (250 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+    "Geopolitics (210 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
+    "AI Policy/Export Controls (204 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
+    "Equity/Analyst (109 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 261,
+      "count": 259,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
     },
     {
       "key": "MU",
-      "count": 77,
-      "text": "마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,..."
+      "count": 78,
+      "text": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비 40.9% 상승할 것으로 전망. 이는 9월 전망치인 31.5%보다 9.4%p 상향된 수치임. Gb당 평균가격은..."
     },
     {
       "key": "AMZN",
@@ -319,24 +319,24 @@
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 19일 🇺🇸 아메리카 • 연준 윌리엄스는 AI 투자 확대에 따른 수요 측 인플레이션 압력이 지속되고 있다며 추가 금리 인상과 긴축적인 통화정책이 필요하다고 밝혀...."
     },
     {
+      "key": "005930.KS",
+      "count": 45,
+      "text": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비 40.9% 상승할 것으로 전망. 이는 9월 전망치인 31.5%보다 9.4%p 상향된 수치임. Gb당 평균가격은..."
+    },
+    {
       "key": "TSM",
       "count": 45,
       "text": ">>TSMC 한 종목이 대만 증시의 40% 이상 차지…학자, AI 호황 이면의 위험 경고 •대만 경제학자 리워창은 AI 투자 붐으로 수출과 경제성장, 증시가 호조를 보이고 있지만, 대외무역과 기술산업 의존도가..."
     },
     {
-      "key": "005930.KS",
-      "count": 44,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 18일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 러트닉 상무장관은 엔비디아가 고객 검증 및 중국으로의 AI 반도체 불법 유출 방지 의무를 위반했을 경우..."
+      "key": "000660.KS",
+      "count": 37,
+      "text": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비 40.9% 상승할 것으로 전망. 이는 9월 전망치인 31.5%보다 9.4%p 상향된 수치임. Gb당 평균가격은..."
     },
     {
       "key": "AVGO",
-      "count": 38,
+      "count": 37,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 선물 현황 다우: 47,986.00 (+0.15%) S&P500: 7,005.80 (+0.47%) 나스닥100:..."
-    },
-    {
-      "key": "000660.KS",
-      "count": 36,
-      "text": "[메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한..."
     },
     {
       "key": "TSLA",
@@ -350,7 +350,7 @@
     },
     {
       "key": "AAPL",
-      "count": 21,
+      "count": 20,
       "text": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     }
   ],
@@ -370,7 +370,7 @@
       "topics": [
         "geo"
       ],
-      "count": 211,
+      "count": 210,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
     },
     {
@@ -389,7 +389,7 @@
         "semi"
       ],
       "count": 627,
-      "focus": "마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,..."
+      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비 40.9% 상승할 것으로 전망. 이는 9월 전망치인 31.5%보다 9.4%p 상향된 수치임. Gb당 평균가격은..."
     },
     {
       "id": "optical",
@@ -397,7 +397,7 @@
       "topics": [
         "optical"
       ],
-      "count": 13,
+      "count": 12,
       "focus": "BofA, 코히런트( $COHR ) 투자의견 중립에서 매수로 상향, 목표주가 325달러 “코히런트는 가속화되는 광네트워킹 성장 사이클에 투자할 수 있는 가장 매력적인 기업 중 하나로, 투자의견을..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "power"
       ],
-      "count": 257,
+      "count": 256,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -415,7 +415,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 202,
+      "count": 204,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,..."
     },
     {
@@ -424,8 +424,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 91,
-      "focus": "No retained full-text sample; 91 observed posts in the 14-day research window."
+      "count": 92,
+      "focus": "No retained full-text sample; 92 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -433,7 +433,7 @@
       "topics": [
         "equity"
       ],
-      "count": 110,
+      "count": 109,
       "focus": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 247,
+      "count": 250,
       "focus": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     },
     {
@@ -460,7 +460,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 102,
+      "count": 103,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -496,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 667,
+      "count": 668,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에..."
     }
   ],
@@ -749,6 +749,28 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/74324",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74324",
+      "datetime": "2026-12-20T22:46:44.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi",
+        "macro",
+        "kr-market",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MU",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
+    },
     {
       "id": "insidertracking/72106",
       "channel": "insidertracking",
@@ -1655,33 +1677,87 @@
         "AVGO",
         "MRVL"
       ]
-    },
-    {
-      "id": "HANAchina/73963",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/73963",
-      "datetime": "2026-12-13T23:36:34.000Z",
-      "localDateKst": "2026-12-14",
-      "tags": [
-        "power",
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>Google TPU v10 수주 경쟁 격화…MediaTek 성장동력 시험대 •Google은 9세대 TPU(v9)를 자체 데이터센터 구축에 우선 활용하고, OpenAI와 Anthropic 등 외부 고객에는...",
-      "lead": 2,
-      "tickers": [],
-      "listTickers": [
-        "AMD",
-        "GOOG",
-        "AVGO",
-        "MRVL",
-        "2454.TW",
-        "INTC"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/74324",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74324",
+      "datetime": "2026-12-20T22:46:44.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi",
+        "macro",
+        "kr-market",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MU",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
+    },
+    {
+      "id": "HANAchina/74323",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74323",
+      "datetime": "2026-12-20T22:44:32.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi",
+        "power",
+        "earnings",
+        "healthcare"
+      ],
+      "lead": 1,
+      "score": 77,
+      "hasText": true,
+      "tickers": [
+        "TSM",
+        "INTC",
+        "NVMI"
+      ],
+      "summary": ">>Intel, TSMC 위탁생산 확대…Nova Lake에 2nm N2P 공정 적용 추진 (대만경제일보) •Intel이 생산능력 부족으로 TSMC에 위탁생산 물량을 확대할 것으로 알려짐. 차세대 프로세서..."
+    },
+    {
+      "id": "insidertracking/72126",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72126",
+      "datetime": "2026-12-20T22:41:03.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 86,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "[美 상원, 대중국 AI 반도체 수출규제 강화 법안 만장일치 통과…21일 하원 표결 가능성] * 미국 상원, 반도체 수출규제 강화 법안 통과 - 12월 20일 미국 상원은 중국의 첨단 AI 반도체 접근을..."
+    },
+    {
+      "id": "HANAchina/74322",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74322",
+      "datetime": "2026-12-20T22:31:05.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "ai-policy",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 50,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>AI 모델 Token 사용량과 가격 동반 상승 (중국언론) •11월 12일~12월 6일 폐쇄형 모델의 Token 사용량은 약 6% 증가, 100만 Token당 가중평균 가격은 1.92달러에서 2.59달러로..."
+    },
     {
       "id": "insidertracking/72118",
       "channel": "insidertracking",
@@ -6911,53 +6987,6 @@
       ]
     },
     {
-      "id": "HANAchina/74104",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74104",
-      "datetime": "2026-12-16T03:55:40.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "macro",
-        "kr-market",
-        "flows"
-      ],
-      "score": 60,
-      "hasText": true,
-      "summary": ">>중국, 미국 국채 5개월 연속 순매도…10월 보유액 5,587억 달러로 18년여 만에 최저 (대만공상시보) •미국 재무부에 따르면 10월 외국인 투자자의 미국 국채 보유액은 9조 3,260억 달러로 전년비...",
-      "lead": 3,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74101",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74101",
-      "datetime": "2026-12-16T03:22:21.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "•탄산리튬 선물 8.98만위안 +6% •9만위안 회복 시도 •현물가격 8.81만위안 (+1.25만위안) **짐바브웨는 2027년 1월 1일부터 리튬 정광 수출을 전면 금지하고 황산리튬 등 고부가가치 가공제품만...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74100",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74100",
-      "datetime": "2026-12-16T03:14:39.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "•중국 플러스 전환, 반도체•광모듈•배터리 견인 •대만가권 +1% 플러스전환, 오전 -3% 낙폭 만회",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71821",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71821",
@@ -7206,20 +7235,6 @@
       },
       "summary": "알리 알자이디 이라크 총리가 12월 15일 이란의 지원을 받는 무장단체 카타이브 헤즈볼라의 제45·46·47여단과 알자지라 작전사령부에 해산 명령을 내림. 소속 대원들에게는 72시간 이내에 인민동원군(PMF)...",
       "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71786",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71786",
-      "datetime": "2026-12-15T21:21:54.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "market-note"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "금일 한국시간 (KST) 기준 경제지표 및 주요 일정 > 22:30 – 소매판매 (MoM) (11월) 22:30 – 근원 소매판매 (MoM) (11월) 23:45 – 제조업 구매관리자지수 (12월, 예비치)...",
       "tickers": []
     },
     {
@@ -10400,7 +10415,8 @@
       "at": "2026-12-20T21:14:29.000Z",
       "post": "insidertracking/72112",
       "posts": [
-        "insidertracking/72112"
+        "insidertracking/72112",
+        "insidertracking/72126"
       ]
     },
     {
@@ -10414,7 +10430,36 @@
       "unconfirmed": false,
       "date": "2026-12-21",
       "at": "2026-12-20T21:30:29.000Z",
-      "post": "insidertracking/72118"
+      "post": "insidertracking/72118",
+      "posts": [
+        "insidertracking/72118"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|China|2026-12-21",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "China",
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-21",
+      "at": "2026-12-20T22:41:03.000Z",
+      "post": "insidertracking/72126"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|MU|deal|005930.KS|2026-12-21",
+      "ticker": "MU",
+      "event": "deal",
+      "counterparty": "005930.KS",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-21",
+      "at": "2026-12-20T22:46:44.000Z",
+      "post": "HANAchina/74324"
     },
     {
       "kind": "event",
@@ -12977,40 +13022,6 @@
       "post": "bornlupin/21598",
       "posts": [
         "bornlupin/21598"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|capital|-|2026-12-15",
-      "ticker": "NVDA",
-      "event": "capital",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-15",
-      "at": "2026-12-14T23:10:48.000Z",
-      "post": "bornlupin/21598",
-      "posts": [
-        "bornlupin/21598",
-        "HANAchina/74045"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|deal|AVGO|2026-12-15",
-      "ticker": "GOOG",
-      "event": "deal",
-      "counterparty": "AVGO",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-15",
-      "at": "2026-12-14T23:10:48.000Z",
-      "post": "bornlupin/21598",
-      "posts": [
-        "bornlupin/21598",
-        "insidertracking/71748"
       ]
     }
   ]
