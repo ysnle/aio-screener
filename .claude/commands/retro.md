@@ -1,17 +1,15 @@
 # /retro
 
-Once a week (or after a long batch), look back over recent sessions in a **fresh context** and find the mistakes
-that keep coming back. One session sees its own errors; only a look across sessions shows the repeated class.
+Review the requested period for recurring failures. Default to read-only findings.
 
 ## How
-1. Spawn one read-only reviewer agent at low or medium effort (prompt shape: `.claude/skills/_shared/agent-prompt-anatomy.md`).
-   Give it only the window (default: the last 7 days) and the sources below.
+1. Select the requested window (default last 7 days).
 2. Sources, newest first:
    - `_artifacts/**/HANDOFF*.md` and `*RESPONSE*.md` dated inside the window
    - `git log --since=<window>` subjects and the CHANGELOG headings they touch
    - `_context/BUG-POSTMORTEM.md` entries added inside the window (search by P number range, never load it whole)
    - the user's feedback memories, when the harness has a memory directory
-3. It returns at most 10 rows, most frequent first: mistake class, two or more dated occurrences with evidence
+3. Report recurring classes, most frequent first: mistake class, two or more dated occurrences with evidence
    (file, P number or commit), what each time cost, the prevention level chosen (ladder below) and why the higher
    levels do not fit, verified/guessed. Look in these places: navigation (agent read the wrong file or too much),
    automated checks (missing, unwired or too lax), standing docs (AGENTS/CLAUDE/skill lines that were ignored, stale or no-ops),
@@ -23,14 +21,7 @@ that keep coming back. One session sees its own errors; only a look across sessi
    4. a doc/rule line, only for judgement calls nothing can check.
    A proposed gate must be shown failing on one recorded past occurrence. A rule whose mistake can no longer happen is a
    removal candidate.
-5. A class seen three times or more is a candidate for RULES promotion and a gate. Structure, gate and test fixes
-   (ladder 1–3) are the orchestrator's call under the delegation: apply them and report. A change to an owner decision
-   or a product rule waits for the owner.
-6. Compare the instruction sources (CLAUDE.md, AGENTS.md, skills, commands, the memory index) for two lines that make
-   two sessions act differently. Fix the ones that are plain staleness; list the ones that need the owner's word at the
-   end of `_context/OWNER-DECISIONS.md`.
-7. Close the loop: add one row to `_context/RETRO-LOG.md` (date, window, classes found, what was applied, what waits).
-   The session-start hook reads the last row's date and announces the next retro when it is more than seven days old.
+5. Rank prevention by recurrence and impact. Flag conflicting guidance with evidence. Apply changes and update `_context/RETRO-LOG.md` only for an authorized implementation.
 
 ## Rules for the reviewer
 - Read-only; no git writes; never run fetch-/build-/sync-/refresh-/generate-/bump-version/record-fix or `--write`.

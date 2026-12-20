@@ -30,4 +30,4 @@ Preconditions:
 ## Gotchas
 
 - A real answer spends the shared monthly AI budget ($20 incl. web search); `--send-ai` only when the answer itself is under test, and only on the Pages origin.
-- The degraded path costs nothing locally because `/health` fails before `/ai`.
+- Local drives intercept `/ai` before navigation. An attempted request fails the degraded-path assertion even when blocked.

@@ -11,7 +11,7 @@ Use this reference to select QA depth after code, data, UI, or workflow edits.
 
 ## Tier 2: Page Function Coverage
 
-Check all user-facing pages touched by the change and any shared navigation path. For broad edits, inspect the full page set, across the 8 navigation screens (오늘, 시장과 매크로, 기술적 분석, 테마와 섹터, 스크리너, 종목, 포트폴리오, 리서치 라이브러리; AGENTS.md information architecture) and chat surfaces — derive the route ids from `ROUTE_IDS` in `src/app/routes.js` (20 route ids; the `options` route is retired and `#options` aliases to `sentiment`).
+Check all user-facing pages touched by the change and any shared navigation path. For broad edits, inspect the full page set, including navigation and chat — derive the route ids from `ROUTE_IDS` in `src/app/routes.js` (the `options` route is retired and `#options` aliases to `sentiment`).
 
 ## Tier 3: Data Pipelines
 
@@ -75,6 +75,6 @@ For UI/UX-visible changes, run this tier before claiming the change works, not j
 
 A change to the chat (prompt, tools, answer pipeline, evidence or action gates, Worker relay) is judged by the pass rate of `node scripts/ai-chat-eval.mjs` against `architecture/ai-chat-question-set.json` before push, not by source-pinning gates alone. Compare overall, per-task and per-situation pass rates with the previous `_artifacts/ai-chat-eval/report.md` and read the failed-check excerpts.
 
-- The runner asks the real model and spends the shared AI budget (up to three requests per question, paced under the Worker's 20/minute limit, stops on a 429). Run it on purpose, once per change, never in CI. Use `--ids`/`--task`/`--situation` for a scoped rerun.
+- The runner asks the real model and spends the shared AI budget (up to three requests per question, paced under the Worker's 20/minute limit, stops on a 429). Use only with explicit spending authorization, never in CI. Otherwise use the dry check and report the live gap. Use `--ids`/`--task`/`--situation` for a scoped rerun.
 - `--base https://ysnle.github.io/aio-screener/` asks the deployed site; a local checkout works only when its exact origin is in the Worker's `AIO_DEV_ORIGINS` (the runner probes `/health` first and refuses otherwise). Name which one ran.
 - `--dry` resolves every figure and screen and validates the set with no model call; `scripts/ci-ai-chat-question-set-check.mjs` (core group) does the same against the committed data.

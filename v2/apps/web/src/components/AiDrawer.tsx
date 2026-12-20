@@ -1,43 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AlertTriangle, Lock, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
-import {
-  AiResponseEnvelopeSchema,
-  type AiBudgetStatus,
-  type AiRequestContext,
-  type DailyBrief,
-  type IsoDay,
-  type ObservationFact,
-} from '@aio/contracts';
-import { useVaultStore } from '@/store/vault';
+import { Lock, Send, Sparkles, X } from 'lucide-react';
+import type { AiRequestContext, DailyBrief, ScreenerStockRow } from '@aio/contracts';
+import { askSharedAi, SharedAiFailure, type SharedTransport } from '../data/shared-ai';
 import { StatusBadge } from './StatusBadge';
-
-const AI_WORKER_URL = ((import.meta.env.VITE_AI_WORKER_URL as string | undefined) ?? '').replace(/\/+$/, '');
 
 interface ChatMessage {
   readonly id: string;
   readonly role: 'user' | 'assistant' | 'system';
   readonly text: string;
-  readonly verified?: boolean;
-  readonly issuesCount?: number;
 }
 
 interface AiDrawerProps {
+  readonly stocks: readonly ScreenerStockRow[];
+  readonly transport?: SharedTransport;
   readonly open: boolean;
   readonly onClose: () => void;
   readonly brief: DailyBrief | null;
-  readonly asOf: IsoDay | null;
 }
 
-export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
+export function AiDrawer({ stocks, transport, open, onClose, brief }: AiDrawerProps) {
   const location = useLocation();
-  const tradesCount = useVaultStore((s) => s.trades.length);
-  const thesisCount = useVaultStore((s) => s.thesisNotes.length);
-
-  const [includePortfolio, setIncludePortfolio] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
-  const [budget, setBudget] = useState<AiBudgetStatus | null>(null);
+  const [budget, setBudget] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const routeContext = useMemo<{ workspace: AiRequestContext['workspace']; symbol: string | null }>(() => {
@@ -45,13 +33,13 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
     if (p.startsWith('/market')) return { workspace: 'market', symbol: null };
     if (p.startsWith('/screener')) return { workspace: 'screener', symbol: null };
     if (p.startsWith('/stock/')) {
-      const sym = decodeURIComponent(p.replace('/stock/', '').split('/')[0] ?? '');
-      return { workspace: 'stock', symbol: sym ? sym.toUpperCase() : null };
+      const candidate = p.split('/')[2]?.toUpperCase();
+      return { workspace: 'stock', symbol: stocks.find(row => row.symbol === candidate)?.symbol ?? null };
     }
     if (p.startsWith('/portfolio')) return { workspace: 'portfolio', symbol: null };
     if (p.startsWith('/library')) return { workspace: 'library', symbol: null };
     return { workspace: 'today', symbol: null };
-  }, [location.pathname]);
+  }, [location.pathname, stocks]);
 
   const promptChips = useMemo<string[]>(() => {
     if (routeContext.workspace === 'stock' && routeContext.symbol) {
@@ -97,22 +85,6 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
   }, [routeContext.symbol, routeContext.workspace]);
 
   useEffect(() => {
-    if (!open || !AI_WORKER_URL) return;
-    const ctrl = new AbortController();
-    fetch(`${AI_WORKER_URL}/ai/budget`, { signal: ctrl.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: unknown) => {
-        if (data && typeof data === 'object' && 'monthUtc' in data && 'limitUsd' in data) {
-          setBudget(data as AiBudgetStatus);
-        }
-      })
-      .catch(() => {
-        // Optional status endpoint; never block UI.
-      });
-    return () => ctrl.abort();
-  }, [open]);
-
-  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -123,78 +95,40 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
 
   const handleSend = async (rawText: string) => {
     const prompt = rawText.trim();
-    if (!prompt || sending) return;
+    if (!transport || !prompt || !brief || sending || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setQuestion('');
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', text: prompt };
     setMessages((prev) => [...prev, userMsg]);
 
-    if (!AI_WORKER_URL) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `s-${Date.now()}`,
-          role: 'system',
-          text: '현재는 실시간 AI 분석 서버와 연결되지 않은 읽기 전용 미리보기 상태입니다. 브리핑·시장·스크리너·종목·포트폴리오·리서치 데이터 기능은 모두 정상적으로 이용할 수 있습니다.',
-        },
-      ]);
-      return;
-    }
-
+    setBudget(null);
     setSending(true);
     try {
-      const facts: ObservationFact[] = brief ? brief.facts.slice(0, 40) : [];
-      const context: AiRequestContext = {
-        role: 'contextual_analyst',
-        workspace: routeContext.workspace,
-        symbol: routeContext.symbol,
-        sessionDate: asOf,
-        facts,
-        includePortfolio,
-        excludedFields: includePortfolio ? [] : ['trades', 'cashBalances', 'thesisNotes'],
-        maxSearches: 0,
-      };
-      const res = await fetch(`${AI_WORKER_URL}/ai`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, context }),
-      });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const raw: unknown = await res.json();
-      const parsed = AiResponseEnvelopeSchema.safeParse(raw);
-      if (!parsed.success) {
-        throw new Error('응답 스키마 검증 실패');
-      }
-      setBudget(parsed.data.budget);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          text: parsed.data.content,
-          verified: parsed.data.verified,
-          issuesCount: parsed.data.rejectedIssues.length,
-        },
-      ]);
+      const reply = await askSharedAi(transport, prompt, { ...routeContext, sessionDate: brief.session },
+        brief.facts, AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]));
+      if (controller.signal.aborted) return;
+      setBudget(reply.budget);
+      setMessages(prev => [...prev, { id: 'a-' + Date.now(), role: 'assistant', text: [brief.session + ' 미국 브리핑 기준 AI 해설', reply.text].join('\n') }]);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setMessages((prev) => [
         ...prev,
         {
           id: `e-${Date.now()}`,
           role: 'system',
-          text: `AI 분석 요청에 실패했습니다 (${err instanceof Error ? err.message : '오류'}). Worker 연결과 예산 원장 상태를 확인해 주세요.`,
+          text: err instanceof SharedAiFailure ? err.message : '답변을 확인할 수 없습니다.',
         },
       ]);
     } finally {
-      setSending(false);
+      pending.current = null;
+      if (!controller.signal.aborted) setSending(false);
     }
   };
 
   if (!open) return null;
 
-  const budgetTone =
-    !budget ? 'muted' : budget.warningLevel === 'warn_100' ? 'bad' : budget.warningLevel === 'warn_80' ? 'warn' : 'good';
+  const budgetTone = budget === 'exhausted' ? 'bad' : budget === 'low' ? 'warn' : 'muted';
 
   return (
     <div
@@ -218,7 +152,7 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
           <div className="flex items-center gap-2">
             <StatusBadge tone={budgetTone}>
               <span className="tabular">
-                {budget ? `$${budget.spentUsd.toFixed(2)} / $${budget.limitUsd.toFixed(0)}` : AI_WORKER_URL ? '예산 확인 중' : '연결 대기'}
+                {!transport ? '전송 꺼짐' : budget === 'exhausted' ? '예산 경고' : budget === 'low' ? '예산 주의' : '유료 API'}
               </span>
             </StatusBadge>
             <button
@@ -234,32 +168,17 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
 
         {/* Privacy & Worker Status */}
         <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-[12px]">
-          <label className="flex cursor-pointer items-center justify-between gap-2 text-[var(--text-primary)]">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <Lock className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-              내 포트폴리오·논지 데이터 포함
-            </span>
-            <input
-              type="checkbox"
-              checked={includePortfolio}
-              onChange={(e) => setIncludePortfolio(e.target.checked)}
-              className="h-4 w-4 accent-[var(--accent)]"
-            />
-          </label>
-          <p className="mt-1 mb-0 text-[11px] text-[var(--text-secondary)]">
-            {includePortfolio
-              ? `거래 ${tradesCount}건 · 논지 ${thesisCount}건 범위가 맥락에 포함됩니다.`
-              : '개인 거래·현금·논지는 전송에서 제외됩니다.'}
-          </p>
+          <Lock className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
+          개인 거래·현금·논지 기록은 자동으로 전송하지 않습니다.
         </div>
 
         {/* Messages */}
         <div className="aio-scroll flex-1 space-y-3 overflow-y-auto p-4">
-          {!AI_WORKER_URL ? (
+          {!transport ? (
             <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-[12px] text-[var(--text-secondary)]">
-              <p className="m-0 font-semibold text-[var(--text-primary)]">AI 분석 연결 대기 중</p>
+              <p className="m-0 font-semibold text-[var(--text-primary)]">비용 보호를 위해 AI 전송을 껐습니다</p>
               <p className="mt-1 mb-0 leading-relaxed">
-                공유 AI 분석 서버가 연결되면 월 예산 안내(UTC 기준 $20 경고, 차단 없음)와 함께 현재 화면 근거를 검증한 Claude 분석 응답이 표시됩니다.
+                기존 Claude API는 유료입니다. 월 20달러는 경고 기준이며 결제를 차단하지 않습니다. 질문과 화면 자료는 전송되지 않습니다.
               </p>
             </div>
           ) : null}
@@ -271,7 +190,7 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
                 <button
                   key={chip}
                   type="button"
-                  onClick={() => handleSend(chip)}
+                  onClick={() => setQuestion(chip)}
                   className="block w-full cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-[13px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
                 >
                   {chip}
@@ -291,21 +210,6 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
                 }`}
               >
                 <p className="m-0 whitespace-pre-wrap">{msg.text}</p>
-                {msg.role === 'assistant' ? (
-                  <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-                    {msg.verified ? (
-                      <>
-                        <ShieldCheck className="h-3.5 w-3.5 text-[var(--status-good)]" />
-                        <span>Fact 수치 검증 통과</span>
-                      </>
-                    ) : (
-                      <>
-                        <AlertTriangle className="h-3.5 w-3.5 text-[var(--status-warn)]" />
-                        <span>검증 보류 항목 {msg.issuesCount ?? 0}건</span>
-                      </>
-                    )}
-                  </div>
-                ) : null}
               </div>
             ))
           )}
@@ -322,9 +226,11 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
           <div className="flex items-end gap-2">
             <textarea
               value={question}
+              maxLength={1600}
+              aria-label="분석 질문"
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   void handleSend(question);
                 }
@@ -335,7 +241,7 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
             />
             <button
               type="submit"
-              disabled={sending || !question.trim()}
+              disabled={!transport || !brief || sending || !question.trim()}
               aria-label="질문 전송"
               className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border-0 bg-[var(--accent)] text-[var(--accent-ink)] disabled:cursor-not-allowed disabled:opacity-45"
             >
@@ -343,7 +249,7 @@ export function AiDrawer({ open, onClose, brief, asOf }: AiDrawerProps) {
             </button>
           </div>
           <p className="mt-1.5 mb-0 text-[11px] text-[var(--text-muted)]">
-            AI 응답은 현재 화면의 Fact 근거만 인용하며 매수·매도 주문을 제시하지 않습니다.
+            {transport ? '질문과 브리핑의 공개 자료만 전송됩니다.' : '예시 질문을 눌러 내용을 살펴볼 수 있습니다.'}
           </p>
         </form>
       </div>

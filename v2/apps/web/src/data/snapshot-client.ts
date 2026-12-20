@@ -170,7 +170,10 @@ export async function loadLatestPointer(signal?: AbortSignal): Promise<LatestPoi
 }
 
 export async function loadManifest(pointer: LatestPointer, signal?: AbortSignal): Promise<SnapshotManifest> {
-  const path = pointer.manifestPath || 'manifest.json';
+  const path = pointer.manifestPath;
+  if (!/^[\w-]+$/.test(pointer.snapshotId) || path !== 'snapshots/' + pointer.snapshotId + '/manifest.json') {
+    throw new SnapshotLoadError('schema', 'latest.json', '스냅샷 경로를 확인할 수 없습니다.');
+  }
   const res = await fetchValidatedJson(`manifest:${pointer.snapshotId}`, path, SnapshotManifestSchema, { signal });
   if (!res) throw new SnapshotLoadError('missing', path, '매니페스트 파일이 없습니다.');
   return res;
@@ -184,6 +187,11 @@ export interface BootstrapSnapshot {
 export async function loadBootstrap(signal?: AbortSignal): Promise<BootstrapSnapshot> {
   const pointer = await loadLatestPointer(signal);
   const manifest = await loadManifest(pointer, signal);
+  if (manifest.snapshotId !== pointer.snapshotId || manifest.usSession !== pointer.usSession ||
+      manifest.krSession !== pointer.krSession || manifest.publishedAt !== pointer.publishedAt) {
+    clearSnapshotCache();
+    throw new SnapshotLoadError('schema', 'latest.json', '서로 다른 시점의 자료입니다. 다시 불러와 주세요.');
+  }
   return { pointer, manifest };
 }
 
@@ -197,6 +205,7 @@ export async function loadBrief(snapshotId: string, signal?: AbortSignal): Promi
   const relPath = snapshotRelPath(snapshotId, 'brief.json');
   const res = await fetchValidatedJson(`brief:${snapshotId}`, relPath, DailyBriefSchema, { signal });
   if (!res) throw new SnapshotLoadError('missing', relPath, '브리핑 스냅샷이 없습니다.');
+  if (res.snapshotId !== snapshotId) throw new SnapshotLoadError('schema', relPath, '자료 시점이 일치하지 않습니다.');
   return res;
 }
 
@@ -211,15 +220,8 @@ export async function loadScreenerCore(snapshotId: string, signal?: AbortSignal)
   const relPath = snapshotRelPath(snapshotId, 'screener-core.json');
   const res = await fetchValidatedJson(`screener-core:${snapshotId}`, relPath, ScreenerSnapshotSchema, { signal });
   if (!res) throw new SnapshotLoadError('missing', relPath, '스크리너 스냅샷이 없습니다.');
+  if (res.snapshotId !== snapshotId) throw new SnapshotLoadError('schema', relPath, '자료 시점이 일치하지 않습니다.');
   return res;
-}
-
-export async function loadScreenerPrev(snapshotId: string, signal?: AbortSignal): Promise<ScreenerSnapshot | null> {
-  const relPath = snapshotRelPath(snapshotId, 'screener-prev.json');
-  return fetchValidatedJson(`screener-prev:${snapshotId}`, relPath, ScreenerSnapshotSchema, {
-    signal,
-    allowMissing: true,
-  });
 }
 
 export async function loadThemes(snapshotId: string, signal?: AbortSignal): Promise<ThemesSnapshot> {
@@ -245,6 +247,7 @@ export async function loadStockDossier(
   const relPath = snapshotRelPath(snapshotId, `stocks/${encodeURIComponent(norm)}.json`);
   const res = await fetchValidatedJson(`stock:${snapshotId}:${norm}`, relPath, StockDossierSchema, { signal });
   if (!res) throw new SnapshotLoadError('missing', relPath, `${norm} 종목 상세 파일이 없습니다.`);
+  if (res.symbol !== norm) throw new SnapshotLoadError('schema', relPath, '종목이 일치하지 않습니다.');
   return res;
 }
 

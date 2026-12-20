@@ -2531,9 +2531,7 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
             <span id="gh-sync-status" title="GitHub Pages 자동 업데이트 연결 상태">— 미설정</span>
           </div>
           <div class="llm-key-row aio-operator-control sh-shell-sidebar-mb4">
-            <input type="text" id="gh-repo-url" class="llm-key-input"
-              placeholder="username/repo-name"
-              title="GitHub 저장소 경로 (예: lee/aio-screener)">
+            <input type="text" id="gh-repo-url" class="llm-key-input" placeholder="username/repo-name" title="GitHub 저장소 경로 (예: lee/aio-screener)">
             <button class="llm-key-save sh-shell-sidebar-btn" data-action="saveGhRepo">설정</button>
           </div>
 
@@ -3065,7 +3063,9 @@ body.dark-theme .nav-item.active { color: var(--color-text-primary); }
     <div class="mk-rate-strip" id="rates-strip" aria-label="10년물 금리 분해와 테일러 준칙"></div>
   </details>
   <section class="briefing-block rates-block rates-fx-section" aria-labelledby="rates-fx-title">
-    <p class="rates-headline" id="rates-fx-headline" data-headline hidden></p>
+    <header class="rates-fx-summary">
+      <p class="rates-headline" id="rates-fx-headline" data-headline hidden></p>
+    </header>
     <h2 class="briefing-h2" id="rates-fx-title">달러, 원화, 엔화 — 최근 6개월</h2>
     <div class="regime-board" id="rates-axes"></div>
     <div class="trend-grid" id="rates-fx-grid"></div>

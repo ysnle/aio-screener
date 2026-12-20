@@ -1,3 +1,5 @@
+import { atReadTime } from '@aio/domain';
+import { observedPrevious } from './observed-sessions';
 import { useCallback, useEffect, useState } from 'react';
 import type {
   ColumnarHistory,
@@ -17,7 +19,6 @@ import {
   loadLibrary,
   loadMasterShard,
   loadScreenerCore,
-  loadScreenerPrev,
   loadStockDossier,
   loadThemes,
   SnapshotLoadError,
@@ -41,6 +42,7 @@ function useAsyncSnapshot<T>(
   loader: (signal: AbortSignal) => Promise<T>,
   metaPicker?: (data: T) => { asOf: IsoDay | null; freshness?: FreshnessStatus; partialNote?: string },
 ): DataResource<T> {
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{
     status: BoundaryState;
@@ -61,11 +63,12 @@ function useAsyncSnapshot<T>(
       return;
     }
     const controller = new AbortController();
-    setState((prev) => ({ ...prev, status: 'loading', error: null }));
+    setState({ status: 'loading', data: null, error: null, asOf: null });
 
     loader(controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
+        setLoadedKey(key);
         const meta = metaPicker ? metaPicker(data) : { asOf: null };
         const status: BoundaryState =
           meta.freshness === 'delayed' || meta.freshness === 'missing'
@@ -84,6 +87,7 @@ function useAsyncSnapshot<T>(
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
         if (err instanceof SnapshotLoadError && err.kind === 'aborted') return;
+        setLoadedKey(key);
         setState({
           status: 'error',
           data: null,
@@ -98,6 +102,7 @@ function useAsyncSnapshot<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, attempt]);
 
+  if (!key || loadedKey !== key) return { status: 'loading', data: null, asOf: null, error: null, retry };
   return { ...state, retry };
 }
 
@@ -113,7 +118,7 @@ export function useBriefData(snapshotId: string | null): DataResource<DailyBrief
     (signal) => loadBrief(snapshotId as string, signal),
     (brief) => ({
       asOf: brief.session,
-      freshness: brief.freshness,
+      freshness: atReadTime(brief.freshness, brief.session, Date.now()),
       partialNote: brief.marketRegime.counts.unknown > 0 ? `시장 판정 ${brief.marketRegime.counts.unknown}개 축 자료 부족` : undefined,
     }),
   );
@@ -130,22 +135,23 @@ export function useHistoryData(snapshotId: string | null): DataResource<Columnar
 export interface ScreenerPair {
   readonly core: ScreenerSnapshot;
   readonly prev: ScreenerSnapshot | null;
+  readonly prevKr: ScreenerSnapshot | null;
 }
 
 export function useScreenerData(snapshotId: string | null): DataResource<ScreenerPair> {
   return useAsyncSnapshot(
     snapshotId ? `screener:${snapshotId}` : null,
     async (signal) => {
-      const [core, prev] = await Promise.all([
-        loadScreenerCore(snapshotId as string, signal),
-        loadScreenerPrev(snapshotId as string, signal),
+      const core = await loadScreenerCore(snapshotId as string, signal);
+      const now = Date.now();
+      const [prev, prevKr] = await Promise.all([
+        observedPrevious(core, 'US', now), observedPrevious(core, 'KR', now),
       ]);
-      return { core, prev };
+      return { core, prev, prevKr };
     },
     (pair) => ({
       asOf: pair.core.asOf,
-      freshness: pair.core.freshness,
-      partialNote: pair.prev ? undefined : '직전 세션 스냅샷이 없어 신규/이탈 비교는 보류됩니다.',
+      freshness: atReadTime(pair.core.freshness, pair.core.asOf, Date.now()),
     }),
   );
 }

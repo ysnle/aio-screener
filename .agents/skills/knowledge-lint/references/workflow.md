@@ -6,7 +6,7 @@ Use this reference when checking `_context/`, rules, postmortems, QA, commands, 
 
 1. Postmortem-to-rule mapping: every repeated P-pattern should map to a rule or explicit reason.
 2. Rule-to-QA mapping: every executable rule should have a QA or CI gate when practical.
-3. Code reality: referenced files, functions, pages, and gates should exist, and each checkable rule or convention in an instruction file is marked against the code — **followed** (two examples), **contradicted** (the file and line where the code does otherwise, with a count) or **unverifiable**. Report only contradictions that change behaviour (commands, paths, order, data access, error handling, tests), not naming. A fresh subagent re-opens every cited line and drops what it cannot confirm. A contradicted line is edited to match the code unless it restates an `AGENTS.md` product decision or a `RULES.md` policy; then the code is the defect. (Agents follow a stale instruction file over the code in most choices unless told otherwise: Xu and Wu, arXiv 2610.30571.)
+3. Code reality: referenced files, functions, pages, and gates should exist, and each checkable rule or convention in an instruction file is marked against the code — **followed** (two examples), **contradicted** (the file and line where the code does otherwise, with a count) or **unverifiable**. Report only contradictions that change behaviour (commands, paths, order, data access, error handling, tests), not naming. Recheck material contradictions at HEAD before reporting. A contradicted line is edited to match the code unless it restates an `AGENTS.md` product decision or a `RULES.md` policy; then the code is the defect. (Agents follow a stale instruction file over the code in most choices unless told otherwise: Xu and Wu, arXiv 2610.30571.)
 4. Version/date currentness: current version and R1 surfaces should agree.
 5. Duplicate or contradictory rules: identify the active single source of truth.
 6. Catalog coverage: generated `_context/CONTEXT-CATALOG.json` must match every active `_context/*.md|json` file in both directions; the routing table in `AGENTS.md` stays a compact read router rather than a second file inventory.
@@ -21,16 +21,15 @@ Use this reference when checking `_context/`, rules, postmortems, QA, commands, 
 
 `node scripts/ci-knowledge-lint-check.mjs` mechanically covers generated catalog/current-state parity, frontmatter/currentness and frozen-fact/reasoning-echo checks across prescriptive surfaces. `node scripts/ci-workspace-contract-check.mjs` covers agent/hook/workflow topology and fixtures. Both run on push/PR. Passes 1, 2, 3, 5 and 7 plus semantic/source correctness still need session judgment; a mechanical PASS is never human or publication certification.
 
+## Changing instructions
+
+Use architecture/skill-eval-cases.json to select a matching task. Identify the source line, risk and smallest removable restriction. Separate permission boundaries, product decisions, parsed output formats and design tokens. Check model settings against the actual client or provider only where used.
+
+Compare one changed constraint at a time on the same prompt, input snapshot, model and measures. Check mustInclude against actual evidence and mustNotClaim against the response. Retain unrelated differences as limitations. Restore or narrow a harmful change. Without independent runs report only structural evidence and any directly observed task result.
+
 ## Report Contract
 
-Return a report with:
-
-- PASS/WARN/FAIL summary.
-- Findings grouped by lint pass.
-- Files and line references when available.
-- Auto-fixed items.
-- User-confirmation items.
-- Gates run and results.
+Summarize consequential drift, corrections, evidence and unresolved risks. Cite affected files. Separate mechanical checks from observed behavior.
 
 ## Closeout
 

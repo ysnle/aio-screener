@@ -1,3 +1,6 @@
+import { pagePanel, pageTab } from '@/components/page-tabs';
+import { briefSummary } from '../data/brief-summary';
+import { QuoteStrip } from '../components/QuoteStrip';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, HelpCircle } from 'lucide-react';
@@ -133,6 +136,7 @@ export function MarketPage({ briefResource, historyResource, themesResource }: M
 
   const history = historyResource.data;
   const brief = briefResource.data;
+  const summary = brief && briefSummary(brief, Date.now());
   const themes = themesResource.data;
 
   const macroMetrics = useMemo(() => {
@@ -330,9 +334,7 @@ export function MarketPage({ briefResource, historyResource, themesResource }: M
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={activeTab === id}
-            data-active={activeTab === id}
+            {...pageTab(id, activeTab)}
             onClick={() => setTab(id)}
             className="aio-tab-btn"
           >
@@ -341,7 +343,8 @@ export function MarketPage({ briefResource, historyResource, themesResource }: M
         ))}
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+      <div {...pagePanel(activeTab)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+        {activeTab === 'regime' && <QuoteStrip />}
         {activeTab === 'regime' ? (
           <DataBoundary
             status={briefResource.status}
@@ -365,9 +368,10 @@ export function MarketPage({ briefResource, historyResource, themesResource }: M
                         {brief.marketRegime.asOf ? `${formatShortDate(brief.marketRegime.asOf)} 기준` : ''}
                       </span>
                     </div>
+                    <div className="text-xs text-[var(--text-secondary)]">{summary?.label}</div>
                     <p className="m-0 text-[14px] text-[var(--text-secondary)]">
-                      {brief.batchAiSynthesis.status === 'verified' && brief.batchAiSynthesis.regimeNarrative
-                        ? brief.batchAiSynthesis.regimeNarrative
+                      {summary?.draft
+                        ? summary.draft.regimeNarrative
                         : `양호 ${brief.marketRegime.counts.favorable}축 · 중립 ${brief.marketRegime.counts.neutral}축 · 부담 ${brief.marketRegime.counts.burden}축 · 확인 불가 ${brief.marketRegime.counts.unknown}축으로 구성된 판정입니다.`}
                     </p>
                   </div>

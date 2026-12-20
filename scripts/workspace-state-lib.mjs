@@ -220,7 +220,7 @@ ${codeRows}
 
 ## Workspace
 
-- Context documents: ${state.workspace.contextDocuments}; preflight reads current state once; the AGENTS.md routing table names the rest.
+- Context documents: ${state.workspace.contextDocuments}; use the AGENTS.md routing table to select references.
 - Skills: ${state.workspace.skills}; command wrappers: ${state.workspace.commandWrappers}; agent profiles: ${state.workspace.agentProfiles}.
 - Workflows: ${state.workspace.workflows}; CI scripts: ${state.workspace.ciScripts}.
 - Ledgers: latest rule R${state.workspace.latestRule}; latest postmortem P${state.workspace.latestPostmortem}; open QA ${q.uniqueOpenIds} unique IDs (${q.openItems} rows, ${q.supersededOpenIds} explicitly superseded).
@@ -241,8 +241,8 @@ ${codeRows}
 
 ## Read Policy
 
-1. Read this file once at task start; the routing table in \`AGENTS.md\` names what each task reads next. Reuse unchanged context.
-2. Search \`RULES.md\`, \`BUG-POSTMORTEM.md\`, \`QA-CHECKLIST.md\`, and \`KNOWLEDGE-BASE.md\` for matching IDs/terms; do not load the full ledgers by default.
+1. Consult this file for workspace facts; the routing table in \`AGENTS.md\` names what each task reads next. Reuse unchanged context.
+2. For defects or policy questions search \`RULES.md\`, \`BUG-POSTMORTEM.md\`, \`QA-CHECKLIST.md\`, and \`KNOWLEDGE-BASE.md\` for matching IDs/terms; do not load the full ledgers by default.
 3. Use \`CONTEXT-CATALOG.json\` to locate current handoffs and historical snapshots.
 4. Re-run \`node scripts/ci-workspace-contract-check.mjs\` whenever docs, skills, agents, hooks, or workflows change.
 `;

@@ -11,7 +11,8 @@
 // or ci-structural-check.mjs already enforce at commit time — that would double-maintain the same
 // fact against two independently-drifting lists. See _context/RULES.md R290.
 
-import { createHash } from 'node:crypto';
+import { verifyV2Pages } from './lib/verify-v2-pages.mjs';
+import { readFileSync } from 'node:fs';
 import { evaluateLiveHeader, resolveLiveHeaderPolicy } from './live-header-policy.mjs';
 
 const BASE = String(process.env.AIO_LIVE_BASE || 'https://ysnle.github.io/aio-screener').replace(/\/$/, '');
@@ -45,46 +46,27 @@ async function fetchText(path) {
 }
 
 async function main() {
-  let html, core, data, ui, glossary, pages, krData, workspace, versionJson, deployment, publicConfig, indexResponse;
+  const indexResponse = await fetchResponse('index.html');
+  const live = await fetchText('deployment.json');
+  const expected = process.env.AIO_STAGED_DEPLOYMENT;
+  if (expected && live !== readFileSync(expected, 'utf8')) throw new Error('Live deployment differs from staged release');
+  const deployment = JSON.parse(live);
+  const version = 'v' + JSON.parse(readFileSync(new URL('../v2/package.json', import.meta.url))).version;
+  const configRevision = JSON.parse(readFileSync(new URL('../version.json', import.meta.url))).version;
+  check('live deployment exposes an exact source SHA', deployment?.schemaVersion === 'aio-deployment.v1' && /^[0-9a-f]{40}$/.test(deployment?.sourceSha || '') && deployment?.appRevision === version && Number.isInteger(deployment?.attestationRunId) && Number.isInteger(deployment?.deploymentRunId));
+  let publicConfig;
   try {
-    [indexResponse, core, data, ui, glossary, pages, krData, workspace] = await Promise.all([
-      fetchResponse('index.html'),
-      fetchText('js/aio-core.js'),
-      fetchText('js/aio-data.js'),
-      fetchText('js/aio-ui.js'),
-      fetchText('js/aio-glossary.js'),
-      fetchText('js/aio-pages.js'),
-      fetchText('js/aio-kr-data.js'),
-      fetchText('js/aio-workspace.js'),
-    ]);
-    html = await indexResponse.text();
-    versionJson = JSON.parse(await fetchText('version.json'));
-    deployment = JSON.parse(await fetchText('deployment.json'));
+    publicConfig = await verifyV2Pages(deployment, path => path === 'index.html' ? indexResponse : fetchResponse(path));
+  } catch (error) {
+    check('live v2 assets and snapshot (R280)', false, error.message);
     publicConfig = JSON.parse(await fetchText('public-config.json'));
-  } catch (e) {
-    console.error(`live-invariant-check: could not fetch deployed site — ${e.message}`);
-    process.exit(1);
-    return;
   }
-
-  // Predicate 1 (P572/R263 class): live index.html script cachebusters must match live
-  // version.json. Catches a deploy that published some assets but not others, or a CDN edge
-  // still serving an old index.html/js mix after a newer commit landed.
-  const version = versionJson.version;
-  check('live deployment exposes an exact source SHA', deployment?.schemaVersion === 'aio-deployment.v1' && /^[0-9a-f]{40}$/.test(deployment?.sourceSha || '') && deployment?.appRevision === version && Number.isInteger(deployment?.attestationRunId) && Number.isInteger(deployment?.deploymentRunId), JSON.stringify(deployment || {}));
-  const versionNum = String(version).replace(/^v/, '');
-  const staticBusters = [...html.matchAll(/<script\s+src="\.\/js\/aio-[^"]+\?v=([\d.]+)"/g)].map((m) => m[1]);
-  check(
-    'live index.html script cachebusters match live version.json',
-    staticBusters.length >= 5 && staticBusters.every((v) => v === versionNum),
-    `version.json=${version}, found busters=${staticBusters.join(',') || 'none'}`
-  );
 
   // Public AI is a consumer outcome: a fresh browser must discover the exact
   // healthy Worker route from the deployed config. v60.50: the route is the
   // operator's release-scoped decision (PUBLISHED, or DISABLED with a reason);
   // the Worker health probe below is what tells whether a published route works.
-  check('live public AI config matches the live app revision', publicConfig?.appRevision === version, `config=${publicConfig?.appRevision}, version=${version}`);
+  check('live public AI config matches the live app revision', publicConfig?.appRevision === configRevision, `config=${publicConfig?.appRevision}, expected=${configRevision}`);
   const liveWorkerUrl = String(publicConfig?.ai?.workerUrl || '').trim().replace(/\/+$/, '');
   const liveRoutePublished = /^https:\/\//i.test(liveWorkerUrl) && publicConfig?.ai?.routeStatus === 'PUBLISHED';
   const liveRouteDisabled = publicConfig?.ai?.routeStatus === 'DISABLED'
@@ -126,70 +108,10 @@ async function main() {
     else if (result.outcome === 'WARN') warn(`operator-required live response header ${name}`, false, `observed=${actual || 'missing'}; policy=${headerPolicy}`);
   }
 
-  // Predicate 2 (P605/R280 class): a source-correct repo could still ship a stale/mixed bundle.
-  // Bundled Pages deployments ship minified scripts (scripts/build-pages-bundle.mjs), and the cross-file
-  // name scan below cannot read minified one-line files. A bundled deployment therefore proves the
-  // stronger property directly: every served runtime file is byte-identical to the build that
-  // deployment.json records for the attested SHA (the name scan itself still runs on the source
-  // in ci-structural-check.mjs, and the build fails if minification drops a top-level name).
-  const bundle = deployment?.bundle;
-  if (bundle) {
-    const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
-    const served = {
-      'index.html': html,
-      'js/aio-core.js': core,
-      'js/aio-data.js': data,
-      'js/aio-ui.js': ui,
-      'js/aio-glossary.js': glossary,
-      'js/aio-pages.js': pages,
-      'js/aio-kr-data.js': krData,
-      'js/aio-workspace.js': workspace,
-    };
-    const bootModules = Array.isArray(bundle.bootModules) ? bundle.bootModules : [];
-    try {
-      for (const file of bootModules) served[file] = await fetchText(file);
-    } catch (error) {
-      check('live bundled boot modules are served (R280)', false, error?.message || String(error));
-    }
-    check('live deployment carries a bundle manifest for its boot set (R280)', bundle.schemaVersion === 'aio-pages-bundle.v1' && bootModules.includes(bundle.entry) && bundle.files && typeof bundle.files === 'object', JSON.stringify({ schemaVersion: bundle.schemaVersion, entry: bundle.entry, bootModules: bootModules.length }));
-    const drifted = Object.entries(served).filter(([file, text]) => bundle.files?.[file] !== sha256(text)).map(([file]) => file);
-    check('every LIVE runtime file is byte-identical to the attested build (R280, live re-check)', drifted.length === 0, drifted.join(', '));
-  }
-  // Unbundled deployments (no bundle manifest) keep the original re-run of the exact same cross-file
-  // top-level function shadow-declaration scan that ci-structural-check.mjs runs locally.
-  // Mirrors ci-structural-check.mjs's RUNTIME_SCRIPT_FILES set and TOP_LEVEL_FN_RE exactly;
-  // if that file's KNOWN_SHADOW_ALLOWLIST ever becomes non-empty, mirror it here too.
-  const RUNTIME_SCRIPT_FILES = bundle ? {} : {
-    'index.html': html,
-    'js/aio-core.js': core,
-    'js/aio-data.js': data,
-    'js/aio-ui.js': ui,
-    'js/aio-glossary.js': glossary,
-    'js/aio-pages.js': pages,
-    'js/aio-kr-data.js': krData,
-    'js/aio-workspace.js': workspace,
-  };
-  const TOP_LEVEL_FN_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
-  const fnOwners = new Map();
-  for (const [file, src] of Object.entries(RUNTIME_SCRIPT_FILES)) {
-    const namesInFile = new Set();
-    for (const m of src.matchAll(TOP_LEVEL_FN_RE)) namesInFile.add(m[1]);
-    for (const name of namesInFile) {
-      if (!fnOwners.has(name)) fnOwners.set(name, []);
-      fnOwners.get(name).push(file);
-    }
-  }
-  const shadowed = [...fnOwners.entries()].filter(([, files]) => files.length > 1);
-  check(
-    'no top-level function name is declared in more than one LIVE runtime script file (R280, live re-check)',
-    shadowed.length === 0,
-    shadowed.length ? shadowed.map(([name, files]) => `${name} in [${files.join(', ')}]`).join('; ') : ''
-  );
-
   if (errors.length) {
     console.error('Live invariant check failed:');
     for (const e of errors) console.error(`  - ${e}`);
-    process.exit(1);
+    process.exitCode = 1;
     return;
   }
   if (warnings.length) {
@@ -199,4 +121,4 @@ async function main() {
   console.log(`Live invariant check OK (${BASE}, version=${version}, headerPolicy=${headerPolicy}, warnings=${warnings.length}).`);
 }
 
-main();
+main().catch(error => { console.error('Live invariant check failed:', error.message); process.exitCode = 1; });

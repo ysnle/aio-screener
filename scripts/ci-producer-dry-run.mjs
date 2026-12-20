@@ -17,7 +17,7 @@ const check = (label, ok, detail = '') => { if (!ok) failures.push(`${label}${de
 
 const scratch = mkdtempSync(path.join(tmpdir(), 'aio-producer-dry-run-'));
 try {
-  for (const dir of ['scripts', 'src', 'architecture']) cpSync(path.join(root, dir), path.join(scratch, dir), { recursive: true });
+  for (const dir of ['scripts', 'src', 'architecture', 'content/calendar']) cpSync(path.join(root, dir), path.join(scratch, dir), { recursive: true });
   for (const file of ['package.json', 'public-config.json', 'version.json']) {
     try { cpSync(path.join(root, file), path.join(scratch, file)); } catch { /* optional */ }
   }

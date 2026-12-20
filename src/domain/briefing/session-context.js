@@ -12,6 +12,11 @@ const topics = {
   themes: ['ai-semis'], korea: ['korea'], charts: ['equity-us'], news: ['macro', 'equity-us']
 };
 const policy = {
+  briefing: '금리 결정일과 실제 적용일이 다릅니다.',
+  story: '엔화가 급등하면 엔화로 자금을 조달한 투자자의 매도 압력이 커질 수 있습니다.',
+  macroTopics: '일본의 금리 변화가 미국과의 금리 차, 달러·엔 환율에 어떻게 반영되는지 봅니다.',
+  macroReleases: '',
+  koreaThemes: '엔화가 원화보다 강해지면 일본 업체와 경쟁하는 수출 기업에 유리할 수 있습니다.',
   macro: '일본의 단기 조달 비용이 오르면 해외 자산을 보유하는 비용도 커질 수 있습니다.',
   rates: '일본 단기금리가 오르면 미국과의 금리 차가 좁아질 수 있습니다.',
   fx: '달러·엔 하락은 엔화 강세입니다. 금리 차 축소가 환율에도 나타나는지 볼 수 있습니다.',
@@ -24,6 +29,7 @@ const expiry = {
   signal: '만기 수급에 따른 변동과 추세 변화는 다음 거래일의 시장 폭으로 구분할 수 있습니다.'
 };
 const views = {
+  macroTopics: ['policy'], macroReleases: ['policy'], koreaThemes: ['policy'],
   home: ['policy', 'expiry', 'report'], briefing: ['policy', 'expiry', 'report'], news: ['policy', 'report'],
   releases: ['policy', 'report'], macro: ['policy'], fx: ['policy'], rates: ['policy'], korea: ['policy'],
   signal: ['expiry'], story: ['policy'], charts: ['expiry'], sentiment: ['expiry'], breadth: ['expiry'],
@@ -64,7 +70,7 @@ export function sessionContext(view, { nowMs, day, briefs, calendar, symbol = ''
   if (wanted.includes('policy')) {
     const start = Date.parse('2026-12-18T11:40Z'), until = Date.parse('2026-12-21T15:00Z');
     if (nowMs >= start && nowMs < until) rows.push({kind:'policy', title:'12/18 일본은행(BOJ)', fact:'정책금리 1.5%로 인상 결정 · 12/21 적용',
-      note:policy[view] || policy.macro, url:'https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf', until});
+      note:policy[view] ?? policy.macro, url:'https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf', until});
     else {
       const intraday = (Array.isArray(data?.newsIntraday) ? data.newsIntraday : [])
         .filter(n => n?.tier === 1 && n.titleKo && source(n.link) && inWindow(n.publishedAt,nowMs,24))

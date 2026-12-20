@@ -143,10 +143,13 @@ describe('3-valued screener engine (Invariant 9)', () => {
     expect(diff.comparable).toBe(true);
     if (!diff.comparable) return;
 
-    expect(diff.entered.map((e) => e.symbol).sort()).toEqual(['FP', 'UP']);
+    expect(diff.entered.map((e) => e.symbol).sort()).toEqual(['FP']);
     expect(diff.left.map((e) => e.symbol).sort()).toEqual(['PF']);
     expect(diff.toUnknown.map((e) => e.symbol).sort()).toEqual(['FU', 'PU']);
-    expect(diff.fromUnknown.map((e) => e.symbol).sort()).toEqual(['UF']);
+    expect(diff.fromUnknown.map((e) => e.symbol).sort()).toEqual(['UF', 'UP']);
+    expect(diff.fromUnknown.find(e => e.symbol === 'UP')).toMatchObject({
+      toState: 'pass', flips: [{ field: 'vs50', fromVerdict: 'unknown', toVerdict: 'pass' }],
+    });
     expect(diff.kept.sort()).toEqual(['FF', 'PP', 'UU']);
     expect(diff.universeAdded).toEqual(['NEW']);
     expect(diff.universeRemoved).toEqual(['GONE']);
@@ -162,9 +165,69 @@ describe('3-valued screener engine (Invariant 9)', () => {
     expect(buckets.length).toBe(9);
     expect(new Set(buckets).size).toBe(9);
 
-    // Reject same-session and weekend/holiday comparisons
+    // List inclusion/exclusion by policy must not turn missing observations into changes.
+    for (const nullPolicy of ['reject', 'pass'] as const) {
+      const definition = { ...def, nullPolicy };
+      const before = runScreen({ definition, rows: prevRows, snapshotId: 's1', market: 'US', asOf: prevRun.asOf });
+      const after = runScreen({ definition, rows: curRows, snapshotId: 's2', market: 'US', asOf: curRun.asOf });
+      expect(before.evaluations.find(e => e.symbol === 'UP')?.state).toBe(nullPolicy === 'pass' ? 'pass' : 'fail');
+      expect(diffScreenRuns(before, after)).toMatchObject({
+        entered: [{ symbol: 'FP' }], left: [{ symbol: 'PF' }],
+      });
+    }
+
+    // Reject same-session and reverse comparisons
     expect(diffScreenRuns(prevRun, prevRun)).toEqual({ comparable: false, why: 'same_session' });
     expect(diffScreenRuns(curRun, prevRun)).toEqual({ comparable: false, why: 'older_session' });
+    expect(diffScreenRuns({ ...prevRun, asOf: asIsoDay('2026-12-16')! }, curRun))
+      .toEqual({ comparable: false, why: 'missing' });
+  });
+
+  it.each(['and', 'or'] as const)('keeps decisive %s evidence when another input is missing', (type) => {
+    const definition: ScreenDefinition = {
+      screenId: 'mixed', version: 1, name: 'Mixed', nullPolicy: 'reject',
+      filtersAST: { type, children: [
+        { type: 'range', field: 'vs50', min: 0 },
+        { type: 'range', field: 'rsi', min: 50, nullPolicy: type === 'and' ? 'reject' : 'pass' },
+      ] },
+      ranking: { field: 'vs50', direction: 'desc' },
+    };
+    const direction = type === 'and' ? 1 : -1;
+    const run = (day: string, rows: ScreenRowData[]) => runScreen({
+      definition, rows, snapshotId: day, market: 'US', asOf: asIsoDay(day)!,
+    });
+    const before = run('2026-12-17', [
+      { symbol: 'KNOWN', vs50: -direction, rsi: null },
+      { symbol: 'MISSING', vs50: direction, rsi: null },
+    ]);
+    const after = run('2026-12-18', ['KNOWN', 'MISSING'].map(symbol =>
+      ({ symbol, vs50: direction, rsi: 50 + 5 * direction })));
+    expect(diffScreenRuns(before, after)).toMatchObject({
+      comparable: true,
+      [type === 'and' ? 'entered' : 'left']: [{ symbol: 'KNOWN', flips: [{ field: 'vs50' }] }],
+      fromUnknown: [{ symbol: 'MISSING' }],
+    });
+  });
+
+  it.each([
+    ['US', '2026-07-02', '2026-07-03', '2026-07-06'],
+    ['KR', '2026-02-27', '2026-03-02', '2026-03-03'],
+  ] as const)('honours %s holidays only in that market', (market, before, holiday, after) => {
+    const definition: ScreenDefinition = {
+      screenId: 'session', version: 1, name: 'Session', nullPolicy: 'unknown',
+      filtersAST: { type: 'range', field: 'vs50', min: 0 }, ranking: { field: 'vs50', direction: 'desc' },
+    };
+    const pair = (m: 'US' | 'KR', day: string) => {
+      const run = (date: string, vs50: number) => runScreen({
+        definition, rows: [{ symbol: 'A', vs50 }], snapshotId: date, market: m, asOf: asIsoDay(date)!,
+      });
+      return diffScreenRuns(run(day, -1), run(after, 1));
+    };
+    const other = market === 'US' ? 'KR' : 'US';
+    expect(pair(market, before)).toMatchObject({ comparable: true, entered: [{ symbol: 'A' }] });
+    expect(pair(market, holiday)).toEqual({ comparable: false, why: 'not_session' });
+    expect(pair(other, before)).toEqual({ comparable: false, why: 'missing' });
+    expect(pair(other, holiday)).toMatchObject({ comparable: true, entered: [{ symbol: 'A' }] });
   });
 });
 

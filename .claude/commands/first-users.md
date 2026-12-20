@@ -1,19 +1,17 @@
 # /first-users
 
-Send five first-time users through the app, one read-only subagent each, find every place they get confused, stuck or
-misled, fix the causes, then prove the fixes with a fresh run judged by an agent that did no fixing. Adapted from the
-LimestoneHQ launch-QA prompt (2026-10-25) for AIO's audience: family and friends, mostly not investment professionals.
+Test first-use journeys in fresh browser sessions. Use independent reviewers when available and authorized. Label simulated walkthroughs as such.
 
-## Settle before spawning (subagents cannot ask)
-- **First success** per persona, from the 9 screens. Default: read today's one-line market conclusion and open its chart
+## Success criteria
+- **First success** per persona, from _context/PRODUCT.md. Default: read today's one-line market conclusion and open its chart
   (오늘 → 시장 상태); search one US stock and read its chart and fundamentals (종목); add one holding (포트폴리오, local
-  storage only); ask the AI panel one question. Change these only with the owner's OK.
+  storage only); ask the AI panel one question. Adapt to the requested scope.
 - Surface: `node .claude/skills/verify-aio/scripts/verify-aio.mjs launch` (127.0.0.1:8791, committed `public-data/`).
   Quotes and AI answers are in their degraded local state there (CORS); a persona records that as "not tested", never as a
   pass. AI questions spend the shared budget only on the deployed origin, so locally they test the degraded path.
 
-## Personas (one subagent each, in parallel, read-only, low/medium effort)
-Each gets only the URL, its persona, its first success, its folder `_artifacts/first-users/run-N/<id>/` and the walkthrough
+## Personas
+Each walkthrough starts with only the URL, its persona, its first success, its folder `_artifacts/first-users/run-N/<id>/` and the walkthrough
 rules — no code, docs or hints.
 - `impatient` — skims, clicks the first thing that looks like progress, gives each screen 10 seconds, quits at the first
   error, endless loading text (`…불러오는 중입니다`) or unclear field.
@@ -30,24 +28,19 @@ rules — no code, docs or hints.
   two tabs. Flags crashes, duplicates, lost input, unescaped output and any ticker the app rewrites to another issuer.
 
 ## Walkthrough rules
-- From the first screen to first success, thinking aloud: what you expect before each action, what happened after.
-- Screenshot every screen as `NN-slug.png`. At each friction point log a one-line quote, the route, console errors,
+- From the first screen to first success, record the observed action and result.
+- For a full walkthrough screenshot each screen, otherwise capture the relevant states as `NN-slug.png`. At each friction point log a one-line quote, the route, console errors,
   failed requests and a severity: 4 blocker (cannot finish), 3 major, 2 minor, 1 cosmetic.
-- Stuck: try twice like a real person, then give up and record where. Stop at first success or 60 actions.
+- Record where progress stops. For a full benchmark use two attempts per blocker and a 60-action limit.
 - Never send messages, export files or touch anything outside the app. Write only in your folder.
 - End with: reached first success (yes/no), actions taken.
 
 ## Fix
 Merge the reports into one list, one item per root cause: blockers first, then by how many personas hit it, then severity.
-Give each its likely cause (file:line, via CODE-MAP and route owners). Fix causes, not symptoms, in one batch on `main`;
-change nothing unlisted. Wording that touches a product decision (disclaimer, scores, no-instruction policy) goes on a
-"needs the owner" list with a suggested rewrite. Run `qa-runner affected`, then record per AGENTS.
+Give each its likely cause (file:line, via CODE-MAP and route owners). For a review, report findings. For implementation, correct the responsible modules within scope and run affected QA.
 
 ## Verify
-Rerun all five as fresh subagents into `run-2/`. A judge subagent that did no fixing compares the run-1 list with both
-runs' screenshots and marks each item fixed, not fixed, not reached or new. Fixed means a run-2 screenshot shows the
-persona getting past it — screenshots beat notes. Anything still open: one more fix pass and `run-3`, then stop and list
-what is left for the owner.
+Repeat affected journeys in clean sessions. Compare screenshots and observable outcomes with the original failures. Fix and retest remaining regressions until verified or blocked. Record unreachable paths separately.
 
 ## Output
 `_artifacts/first-users/report.md`: what could not be tested (and why), a run-1 vs final scoreboard per persona, and the

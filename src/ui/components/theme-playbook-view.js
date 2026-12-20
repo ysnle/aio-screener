@@ -772,7 +772,7 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   const tie = playbook.rotation.scenarioTie || (stage ? '' : sentences[0]);
   const cut = firstSentenceEnd(tie);
   const scenarioRest = cut > 0 ? tie.slice(cut).trim() : '';
-  const lead = [cut > 0 ? tie.slice(0, cut).trim() : tie, stage].filter(Boolean).join(' ');
+  const lead = [cut > 0 ? tie.slice(0, cut).trim() : tie, stage, !tie && stage ? '6개월 수익률도 지수를 앞서는지 봅니다.' : ''].filter(Boolean).join(' ');
   const mapRow = el(doc, 'div', null, 'tp-map-row');
   const mapSide = el(doc, 'div', null, 'tp-map-side');
   const rotationRead = faceSentences.filter((text) => text !== tie && !tie.includes(text)).join(' ');

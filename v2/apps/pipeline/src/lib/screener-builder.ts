@@ -10,6 +10,7 @@ import {
 } from '@aio/contracts';
 import {
   FACTOR_RANKS_MODEL_VERSION,
+  gradeClose,
   computeFactorRanks,
   type FactorInputRow,
   type RankedFactorRow,
@@ -52,7 +53,6 @@ export interface ScreenerBuildRegistries {
 
 export interface BuiltScreenerBundle {
   readonly core: ScreenerSnapshot;
-  readonly prev: ScreenerSnapshot;
   readonly expandedBySymbol: ReadonlyMap<string, Record<string, unknown>>;
 }
 
@@ -141,23 +141,6 @@ function computeMarketCap(expanded: Record<string, unknown>): number | null {
   return null;
 }
 
-function compoundReturns(rets: readonly number[]): number | null {
-  if (rets.length === 0) return null;
-  let acc = 1;
-  for (const r of rets) {
-    if (!Number.isFinite(r) || r <= -100) return null;
-    acc *= 1 + r / 100;
-  }
-  return roundTo((acc - 1) * 100, 2);
-}
-
-function backOutPrevReturn(currentTotalPct: number | null, lastDayPct: number | null): number | null {
-  if (currentTotalPct === null || lastDayPct === null || lastDayPct <= -100) return null;
-  const prevFactor = (1 + currentTotalPct / 100) / (1 + lastDayPct / 100);
-  if (!Number.isFinite(prevFactor)) return null;
-  return roundTo((prevFactor - 1) * 100, 2);
-}
-
 function toFactorInput(row: ScreenerStockRow, rawExpanded: Record<string, unknown>): FactorInputRow {
   const fundamentalQuality = isRecord(rawExpanded.fundamentalQuality) ? rawExpanded.fundamentalQuality : null;
   const factorQuality = isRecord(rawExpanded.factorQuality) ? rawExpanded.factorQuality : null;
@@ -210,11 +193,13 @@ function buildFunnel(rows: readonly ScreenerStockRow[]): ScreenerFunnel {
 function applyRanks(
   rows: readonly ScreenerStockRow[],
   expandedBySymbol: ReadonlyMap<string, Record<string, unknown>>,
+  dates: Record<MarketCode, IsoDay | null>,
 ): ScreenerStockRow[] {
   const usInputs: FactorInputRow[] = [];
   const krInputs: FactorInputRow[] = [];
 
   for (const row of rows) {
+    if (row.asOf !== dates[row.market]) continue;
     const expanded = expandedBySymbol.get(row.symbol) ?? {};
     const input = toFactorInput(row, expanded);
     if (row.market === 'KR') krInputs.push(input);
@@ -240,30 +225,13 @@ function applyRanks(
   });
 }
 
-function resolvePreviousAsOf(file: V1ScreenerFile, latestUsSession: IsoDay): IsoDay {
-  const dates = file.retDatesByMarket?.US;
-  if (Array.isArray(dates) && dates.length >= 2) {
-    const candidate = asIsoDay(dates[dates.length - 2]);
-    if (candidate && candidate < latestUsSession) return candidate;
-  }
-  const dt = new Date(`${latestUsSession}T00:00:00Z`);
-  dt.setUTCDate(dt.getUTCDate() - 1);
-  while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) {
-    dt.setUTCDate(dt.getUTCDate() - 1);
-  }
-  return asIsoDay(dt.toISOString().slice(0, 10)) ?? latestUsSession;
-}
-
-/**
- * Joins v1 `screener.json` with `SCREENER_DB`, `KR_STOCK_DB`, `THEME_MAP`, and `KR_THEME_MAP`,
- * runs `@aio/domain` `computeFactorRanks` separately per market (US vs KR), and reconstructs
- * `screener-prev.json` from the 20-day `rets[]` trail for real 2-session diffing.
- */
+/** Rank the observed session only. Trailing returns cannot reconstruct yesterday’s factor inputs. */
 export function buildScreenerSnapshots(params: {
   readonly snapshotId: string;
   readonly screenerFile: V1ScreenerFile;
   readonly registries: ScreenerBuildRegistries;
   readonly fallbackAsOf: IsoDay;
+  readonly expectedSession?: IsoDay | null;
 }): BuiltScreenerBundle {
   const { snapshotId, screenerFile, registries, fallbackAsOf } = params;
   const data = screenerFile.data ?? {};
@@ -273,13 +241,14 @@ export function buildScreenerSnapshots(params: {
   }
   const { usThemesBySymbol, krThemesByCode } = buildThemeMembershipMaps(registries);
 
-  const usSession = asIsoDay(screenerFile.factorSessionDateByMarket?.US) ?? asIsoDay(screenerFile.asOf) ?? fallbackAsOf;
-  const krSession = asIsoDay(screenerFile.factorSessionDateByMarket?.KR) ?? usSession;
-  const previousAsOf = resolvePreviousAsOf(screenerFile, usSession);
+  // A full export timestamp can be Saturday even if the observations are from Friday.
+  const observed = asIsoDay(screenerFile.factorSessionDateByMarket?.US) ??
+    (screenerFile.asOf?.length === 10 ? asIsoDay(screenerFile.asOf) : null);
+  const usSession = observed ?? fallbackAsOf;
+  const krSession = asIsoDay(screenerFile.factorSessionDateByMarket?.KR);
 
   const expandedBySymbol = new Map<string, Record<string, unknown>>();
   const baseRows: ScreenerStockRow[] = [];
-  const prevBaseRows: ScreenerStockRow[] = [];
 
   for (const [rawSym, rawRow] of Object.entries(data)) {
     const symbol = rawSym.trim().toUpperCase();
@@ -309,7 +278,8 @@ export function buildScreenerSnapshots(params: {
     const rowAsOf =
       (market === 'KR' ? asIsoDay(expanded.observedAt) : asIsoDay(expanded.factorSessionDate)) ??
       asIsoDay(expanded.factorSessionDate) ??
-      (market === 'KR' ? krSession : usSession);
+      (market === 'KR' ? krSession : observed);
+    if (!rowAsOf) throw new Error('Missing market observation date for ' + symbol);
 
     const price =
       positiveOrNull(expanded.valuationPrice) ??
@@ -424,86 +394,9 @@ export function buildScreenerSnapshots(params: {
       ...(pbDeficit ? { pbDeficit } : {}),
     });
 
-    // Reconstruct previous completed trading session from `rets[]` (20-day trail ending at latest session).
-    const rawRets = Array.isArray(expanded.rets)
-      ? expanded.rets.filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
-      : [];
-    const lastDayRet = rawRets.length > 0 ? (rawRets.at(-1) ?? ret1d) : ret1d;
-    const prevRets = rawRets.length >= 2 ? rawRets.slice(0, -1) : [];
-    const prevRet1d = prevRets.length > 0 ? (prevRets.at(-1) ?? null) : null;
-    const prevRet1w =
-      prevRets.length >= 5
-        ? compoundReturns(prevRets.slice(-5))
-        : backOutPrevReturn(ret1w, lastDayRet);
-    const prevRet1m = backOutPrevReturn(ret1m, lastDayRet);
-    const prevRet3m = backOutPrevReturn(ret3m, lastDayRet);
-    const prevRet6m = backOutPrevReturn(ret6m, lastDayRet);
-    const prevRet12m = backOutPrevReturn(ret12m, lastDayRet);
-    const prevVs50 = backOutPrevReturn(vs50, lastDayRet);
-    const prevVs200 = backOutPrevReturn(vs200, lastDayRet);
-    const prevPrice =
-      price !== null && lastDayRet !== null && lastDayRet > -100
-        ? roundTo(price / (1 + lastDayRet / 100), market === 'KR' ? 0 : 2)
-        : price;
-    const prevMcap =
-      mcap !== null && lastDayRet !== null && lastDayRet > -100
-        ? mcap / (1 + lastDayRet / 100)
-        : mcap;
-
-    prevBaseRows.push({
-      symbol,
-      name,
-      market,
-      sector,
-      themes,
-      price: prevPrice,
-      ret1d: prevRet1d,
-      ret1w: prevRet1w,
-      ret1m: prevRet1m,
-      ret3m: prevRet3m,
-      ret6m: prevRet6m,
-      ret12m: prevRet12m,
-      vs50: prevVs50,
-      vs200: prevVs200,
-      range52,
-      pctFrom52wHigh: backOutPrevReturn(pctFrom52wHigh, lastDayRet),
-      pctFromCloseHigh52w: backOutPrevReturn(pctFromCloseHigh52w, lastDayRet),
-      rsi,
-      adrPct,
-      volatility,
-      rvol20,
-      mcap: prevMcap,
-      pe,
-      fpe,
-      pb,
-      roe,
-      opMargin,
-      netMargin: margin,
-      revGrowth,
-      fcfMargin,
-      vcpScore,
-      vcpStage,
-      breakoutAgo: breakoutAgo !== null ? breakoutAgo + 1 : null,
-      factorScores: emptyFactors,
-      rankPercentile: null,
-      cautionFlags: [],
-      asOf: previousAsOf,
-      ...(adjustedCloseStatus ? { adjustedCloseStatus } : {}),
-      fundamentalPeriodEnd,
-      ...(peOneOff ? { peOneOff } : {}),
-      ...(peLoss ? { peLoss } : {}),
-      ...(pbDeficit ? { pbDeficit } : {}),
-    });
   }
 
-  const rankedCoreRows = applyRanks(baseRows, expandedBySymbol).sort((a, b) => {
-    const ar = a.rankPercentile ?? -1;
-    const br = b.rankPercentile ?? -1;
-    if (ar !== br) return br - ar;
-    return a.symbol.localeCompare(b.symbol);
-  });
-
-  const rankedPrevRows = applyRanks(prevBaseRows, expandedBySymbol).sort((a, b) => {
+  const rankedCoreRows = applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
     const ar = a.rankPercentile ?? -1;
     const br = b.rankPercentile ?? -1;
     if (ar !== br) return br - ar;
@@ -515,24 +408,12 @@ export function buildScreenerSnapshots(params: {
     snapshotId,
     market: 'US',
     asOf: usSession,
-    previousAsOf,
+    previousAsOf: null,
     modelVersion: FACTOR_RANKS_MODEL_VERSION,
-    freshness: 'fresh',
+    freshness: gradeClose('US', observed, params.expectedSession === undefined ? fallbackAsOf : params.expectedSession),
     funnel: buildFunnel(rankedCoreRows),
     rows: rankedCoreRows,
   });
 
-  const prev = ScreenerSnapshotSchema.parse({
-    schemaVersion: SNAPSHOT_SCHEMA_VERSION,
-    snapshotId: `${snapshotId}-prev`,
-    market: 'US',
-    asOf: previousAsOf,
-    previousAsOf: null,
-    modelVersion: FACTOR_RANKS_MODEL_VERSION,
-    freshness: 'reference',
-    funnel: buildFunnel(rankedPrevRows),
-    rows: rankedPrevRows,
-  });
-
-  return { core, prev, expandedBySymbol };
+  return { core, expandedBySymbol };
 }

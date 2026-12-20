@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,7 +37,10 @@ const command = String(toolInput.command || '');
 const editTargets = [toolInput.file_path, toolInput.notebook_path, toolInput.path]
   .filter((value) => typeof value === 'string' && value.trim())
   .join('\n');
-const editText = [command, editTargets].filter(Boolean).join('\n') || command;
+const editCwd = input.cwd || process.cwd();
+const patchTargets = Array.from(command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm), match => match[1].trim());
+const targets = [...new Set([...editTargets.split('\n').filter(Boolean), ...patchTargets])];
+const relativeTargets = targets.map(target => relative(root, resolve(editCwd, target)).replace(/\\/g, '/'));
 const emit = (value) => process.stdout.write(JSON.stringify(value));
 const deny = (reason) => emit({
   hookSpecificOutput: {
@@ -53,7 +56,7 @@ if (mode === 'guard-command') {
   // its own options (`-C dir`, `-c k=v`, `--no-pager`), so `git -C . reset --hard` matches and a commit message that
   // mentions "push -f" does not.
   const segments = command.split(/[\n;&|]+/).map((part) => part.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+`;
+  const GIT = String.raw`\bgit(?:\.exe)?(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*\s+`;
   const gitBlocked = [
     [new RegExp(`${GIT}reset\\b.*\\s--hard\\b`, 'i'), 'git reset --hard can destroy uncommitted work.'],
     // The shared working tree belongs to the user; whole-tree discards are as destructive as reset --hard.
@@ -71,55 +74,21 @@ if (mode === 'guard-command') {
     [/\b(?:Remove-Item|del|rmdir)\b[^\n]*(?:C:\\|%USERPROFILE%|\$HOME)[^\n]*(?:-Recurse|\/s)/i, 'Broad recursive deletion is forbidden.']
   ];
   const match = gitBlocked.find(([pattern, , exempt]) => segments.some((segment) => pattern.test(segment) && !(exempt && exempt(segment)))) || blocked.find(([pattern]) => pattern.test(normalized));
+  // AIO requires a standalone push, including after a successful command.
+  const unquoted = command.replace(/"[^"]*"|'[^']*'/g, '""').replace(/\d?>&\d+/g, '').trim();
   if (match) deny(match[1]);
-  // Pushed conflict markers: the push ran after a failed step because `;` and `|` do not stop on failure.
-  // A push is its own command, or follows `&&`.
-  if (new RegExp(String.raw`[;|][^&]*${GIT}push\b`, 'i').test(command.replace(/"[^"]*"|'[^']*'/g, '""').replace(/\|\|/g, '&&'))) {
-    deny('git push after ";" or "|" runs even when the step before it failed. Run the push as its own command, or after "&&".');
+  else if (new RegExp(GIT + 'push\\b', 'i').test(unquoted) && /[;|&\n]/.test(unquoted)) {
+    deny('Run git push as a standalone command after verification.');
   }
   process.exit(0);
 }
 
 if (mode === 'guard-edit') {
-  const match = editText.match(/(?:^|[^A-Za-z0-9_-])((?:_backup|_archive)[\\/][^\s"']*)/i);
+  const match = relativeTargets.find(file => /(?:^|\/)(?:_backup|_archive)(?:\/|$)/i.test(file));
   if (match) {
-    deny(`Backup/archive evidence is read-only (${match[1]}). Create a new current document instead of mutating history.`);
+    deny(`Backup/archive evidence is read-only (${match}). Create a new current document instead of mutating history.`);
   }
   process.exit(0);
-}
-
-// Progressive-disclosure handoff pointer (claude-mem idea without its worker):
-// name the newest HANDOFF/RESPONSE docs under _artifacts so a new session reads
-// the latest cross-harness (Claude/Codex/Command Code) state instead of a
-// hand-pinned path that goes stale.
-function latestHandoffs(limit = 3) {
-  const base = join(root, '_artifacts');
-  const found = [];
-  const visit = (dir, depth) => {
-    let entries = [];
-    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) { if (depth < 2) visit(full, depth + 1); continue; }
-      if (!/(HANDOFF|RESPONSE|IMPLEMENTATION-REPORT)[^/\\]*\.md$/i.test(entry.name)) continue;
-      try { found.push({ path: relative(root, full).replace(/\\/g, '/'), mtime: statSync(full).mtimeMs }); } catch { /* unreadable */ }
-    }
-  };
-  visit(base, 0);
-  // A fresh clone (every cloud session) stamps all files with the clone time, so mtime ordering picked an
-  // arbitrary handoff. Order by the last commit that touched each file; mtime stays for files not yet committed.
-  const committed = new Map();
-  try {
-    let at = 0;
-    const log = execFileSync('git', ['log', '-n', '400', '--format=%x00%ct', '--name-only', '--', '_artifacts'], { cwd: root, encoding: 'utf8', timeout: 4000, maxBuffer: 8 * 1024 * 1024 });
-    for (const line of log.split(/\r?\n/)) {
-      if (line.startsWith('\u0000')) at = Number(line.slice(1)) * 1000;
-      else if (line && !committed.has(line)) committed.set(line, at);
-    }
-  } catch { /* no git history: keep mtimes */ }
-  for (const item of found) if (committed.has(item.path)) item.mtime = committed.get(item.path);
-  return found.sort((a, b) => b.mtime - a.mtime).slice(0, limit)
-    .map((item) => `${item.path} (${new Date(item.mtime).toISOString().slice(0, 10)})`);
 }
 
 // A cloud container starts without node_modules and with a Chromium revision that can lag the pinned
@@ -134,30 +103,15 @@ function cloudSetupNote() {
   }
 }
 
-// The learning loop: /retro reads the last week's sessions for mistakes that came back and writes one dated row to
-// _context/RETRO-LOG.md. A session that starts more than seven days after the last row is told the retro is due, so the
-// loop does not depend on anyone remembering it.
-function retroNote(now = Date.now()) {
-  let last = null;
-  try {
-    const rows = readFileSync(join(root, '_context', 'RETRO-LOG.md'), 'utf8').match(/^\| (20\d{2}-\d{2}-\d{2}) \|/gm) || [];
-    last = rows.map((row) => row.slice(2, 12)).sort().pop() || null;
-  } catch { /* no log yet */ }
-  const ageDays = last ? Math.floor((now - Date.parse(`${last}T00:00:00Z`)) / 86400000) : null;
-  if (last && ageDays <= 7) return '';
-  return ` Retro due (${last ? `last ${last}, ${ageDays} days ago` : 'never run'}): run /retro and record its row in _context/RETRO-LOG.md before the next long batch.`;
-}
-
 if (mode === 'session-start') {
   let state = {};
   try {
-    const text = readFileSync(join(root, '_context', 'CURRENT-STATE.md'), 'utf8');
     const version = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8')).version;
     const dirty = execFileSync('git', ['status', '--short'], { cwd: root, encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean);
     state = {
       hookSpecificOutput: {
         hookEventName: 'SessionStart',
-        additionalContext: `AIO preflight: ${version}; working tree ${dirty.length ? `dirty (${dirty.length} paths)` : 'clean'}.${cloudSetupNote()} Read _context/CURRENT-STATE.md once and reuse unchanged context. Search large ledgers only for matching terms. Existing dirty changes belong to the user. Automatic commit/deploy is forbidden. Current-state bytes loaded=${Buffer.byteLength(text, 'utf8')}.${(() => { const items = latestHandoffs(); return items.length ? ` Latest handoffs (read only when continuing prior work): ${items.join('; ')}.` : ''; })()}${retroNote()}`
+        additionalContext: `AIO preflight: ${version}; working tree ${dirty.length ? `dirty (${dirty.length} paths)` : 'clean'}.${cloudSetupNote()} Preserve existing changes. Automatic commit/deploy is forbidden.`
       }
     };
   } catch (error) {
@@ -168,17 +122,13 @@ if (mode === 'session-start') {
 }
 
 if (mode === 'post-edit') {
-  const patchTargets = Array.from(command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm), (match) => match[1].trim());
-  const targets = [...new Set([...editTargets.split('\n').filter(Boolean), ...patchTargets])];
-  const editCwd = input.cwd || process.cwd();
-  const relativeTargets = targets.map((target) => relative(root, resolve(editCwd, target)).replace(/\\/g, '/'));
   const touchesWorkspace = relativeTargets.some((file) => /^(?:AGENTS\.md$|CLAUDE\.md$|(?:_context|\.claude|\.codex|\.agents|\.github\/workflows)\/|scripts\/(?:ci-|generate-workspace|sync-agent|agent-hook))/.test(file));
   const touchesVersion = relativeTargets.some((file) => /^(?:index\.html|version\.json|sw\.js|js\/aio-core\.js|CHANGELOG\.md)$/.test(file));
   // Advisory only — a control character in the edited file is reported, never blocked. A
   // heredoc ate `\b` into U+0008 in reaction-read.js and CI preflight held every release until it was found.
   const controlWarnings = [];
   const { controlCharSites } = await import('./lib/control-chars.mjs');
-  for (const target of editTargets.split('\n').filter(Boolean)) {
+  for (const target of targets) {
     const file = resolve(editCwd, target);
     try {
       if (!existsSync(file) || statSync(file).size > 8 * 1024 * 1024) continue;
@@ -190,6 +140,7 @@ if (mode === 'post-edit') {
   // The first edit of a code file in a session shows the ledger entries that fixed it
   // before (scripts/prior-fixes.mjs), so a change starts from the earlier fixes instead of adding one more branch.
   let priorNote = '';
+  let remind = touchesWorkspace || touchesVersion;
   try {
     const { priorFixes, priorFixesText } = await import('./prior-fixes.mjs');
     const { tmpdir } = await import('node:os');
@@ -198,21 +149,23 @@ if (mode === 'post-edit') {
     const seenFile = join(seenDir, `${String(input.session_id || 'session').replace(/[^\w-]/g, '')}.json`);
     let seen = [];
     try { seen = JSON.parse(readFileSync(seenFile, 'utf8')); } catch { seen = []; }
-    const fresh = editTargets.split('\n').filter(Boolean).map((target) => relative(root, resolve(editCwd, target)).replace(/\\/g, '/'))
+    const fresh = relativeTargets
       .filter((file) => /^(?:src|js|scripts)\/.+\.m?js$/.test(file) && !/^scripts\/ci-/.test(file) && !seen.includes(file));
-    if (fresh.length) {
-      priorNote = priorFixesText(priorFixes(fresh, { root, limit: 5 }));
+    const marker = '@qa-reminder';
+    if (input.session_id && seen.includes(marker)) remind = false;
+    if (fresh.length || (remind && input.session_id)) {
+      if (fresh.length) priorNote = priorFixesText(priorFixes(fresh, { root, limit: 5 }));
       mkdirSync(seenDir, { recursive: true });
-      writeFileSync(seenFile, JSON.stringify([...seen, ...fresh].slice(-500)));
+      writeFileSync(seenFile, JSON.stringify([...seen, ...fresh, ...(remind && input.session_id ? [marker] : [])].slice(-500)));
     }
   } catch { /* advisory only: a missing ledger or tmpdir never blocks an edit */ }
   const messages = [];
   if (priorNote) messages.push(`AIO prior fixes for the file you just edited — read them before adding a branch (node scripts/prior-fixes.mjs <file>): ${priorNote}`);
   if (controlWarnings.length) messages.push(`AIO control-character warning (same rule as ci-control-char-check; a regex \\b written through a shell heredoc becomes U+0008): ${controlWarnings.join('; ')}. Fix with the Edit tool, then node --check.`);
-  if (touchesWorkspace || touchesVersion) messages.push('AIO closeout reminder: run qa-runner.mjs affected with the task session or explicit owned files after the edit batch. Intermediate edit state is allowed; reuse matching PASS evidence.');
+  if (remind) messages.push('Run qa-runner.mjs affected for this session or owned files after the batch.');
   if (messages.length) emit({
     systemMessage: messages.join(' '),
-    ...(controlWarnings.length || priorNote ? { hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: messages.filter((text) => !/closeout reminder/.test(text)).join(' ') } } : {})
+    ...(controlWarnings.length || priorNote ? { hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: messages.filter((text) => !/qa-runner\.mjs affected/.test(text)).join(' ') } } : {})
   });
   process.exit(0);
 }

@@ -1,3 +1,4 @@
+import { pagePanel, pageTab } from '@/components/page-tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Info, Search } from 'lucide-react';
@@ -168,9 +169,7 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={activeTab === id}
-            data-active={activeTab === id}
+            {...pageTab(id, activeTab)}
             onClick={() => setTab(id)}
             className="aio-tab-btn"
           >
@@ -179,7 +178,7 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
         ))}
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+      <div {...pagePanel(activeTab)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
         <DataBoundary
           status={libraryResource.status}
           error={libraryResource.error}

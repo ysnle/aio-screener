@@ -14,7 +14,7 @@ import { RESEARCH_WORDS } from './words.js';
 
 export const RESEARCH_REFERENCE_SCHEMA = 'research-reference.v1';
 // ai-financing, bank-lending and compute-price are the AI funding chain's researched links (domain/themes/ai-funding-chain.js).
-export const RESEARCH_GROUP_IDS = Object.freeze(['credit-single-name', 'credit-market', 'memory-price', 'fund-flows', 'ai-financing', 'bank-lending', 'compute-price', 'rates-policy']);
+export const RESEARCH_GROUP_IDS = Object.freeze(['credit-single-name', 'credit-market', 'memory-price', 'fund-flows', 'ai-financing', 'bank-lending', 'compute-price', 'rates-policy', 'issuer-quarter']);
 export const RESEARCH_KINDS = Object.freeze(['observed', 'forecast']);
 export const RESEARCH_STALE_DAYS = 10;
 export const RESEARCH_DROP_DAYS = 21;

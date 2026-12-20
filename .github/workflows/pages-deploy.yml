@@ -104,15 +104,23 @@ jobs:
         run: |
           set -euo pipefail
           file="$RUNNER_TEMP/release-attestation/aio-release-attestation.json"
-          test -f "$file"
-          sha="$(node -e "const a=require(process.argv[1]); if(a.schemaVersion!=='aio-release-attestation.v1') process.exit(1); if(!/^([0-9a-f]{40})$/.test(a.testedSha||'')) process.exit(1); if(String(a.runId)!==process.env.EXPECTED_RUN_ID) process.exit(1); if(a.repository!==process.env.EXPECTED_REPO) process.exit(1); process.stdout.write(a.testedSha);" "$file")"
-          if [ -n "$EXPLICIT_SHA" ]; then
-            test "$sha" = "$EXPLICIT_SHA" || { echo "::error::requested SHA $EXPLICIT_SHA does not match attested SHA $sha"; exit 1; }
-          elif [ "$CI_EVENT" = 'push' ]; then
-            test "$sha" = "$CI_HEAD_SHA" || { echo "::error::push CI head $CI_HEAD_SHA does not match attested SHA $sha"; exit 1; }
+          # attested-release-rule:begin (one definition: run here, by scripts/ci-cloudflare-deployment-contract-check.mjs, and by the watchdog's trust check through scripts/deployment-provenance.mjs)
+          sha="$(node -e "const a=require(process.argv[1]); if(a.schemaVersion!=='aio-release-attestation.v1'||!/^([0-9a-f]{40})$/.test(a.testedSha)||String(a.runId)!==process.env.EXPECTED_RUN_ID||a.repository!==process.env.GITHUB_REPOSITORY) process.exit(1); process.stdout.write(a.testedSha)" "$file")"
+          if [ -n "${EXPLICIT_SHA:-}" ] && [ "$sha" != "$EXPLICIT_SHA" ]; then
+            echo "::error::CI run $EXPECTED_RUN_ID attested $sha, but the dispatch asked for $EXPLICIT_SHA (run head $CI_HEAD_SHA); only the attested SHA deploys"; exit 1
           fi
+          if [ "$CI_EVENT" = 'push' ] && [ "$sha" != "$WORKFLOW_SHA" ]; then
+            echo "::error::CI push run $EXPECTED_RUN_ID attested $sha but tested its head $WORKFLOW_SHA"; exit 1
+          fi
+          if [ "$sha" != "$WORKFLOW_SHA" ]; then echo "::notice::dispatched CI run $EXPECTED_RUN_ID attested $sha (run head $CI_HEAD_SHA); deploying the attested SHA"; fi
+          # attested-release-rule:end
+          site="$(node -e "const {site}=require(process.argv[1]); if(!/^aio-v2-[a-f0-9]{64}-[1-9][0-9]*$/.test(site)) process.exit(1); process.stdout.write(site)" "$file")"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "Validated attestation for $sha"
+          # v59.78: a data-overlay release ships the refresh commit's data on the last code that passed full push CI.
+          code_sha="$(node -e "const a=require(process.argv[1]); if(a.releaseMode==='data-overlay'){ if(!/^([0-9a-f]{40})$/.test(a.codeSha||'')) process.exit(1); process.stdout.write(a.codeSha); }" "$file")"
+          echo "code_sha=$code_sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$code_sha" ]; then echo "::warning::data overlay release: data $sha on code $code_sha (the newest code under it is not attested)"; fi
 
       - name: Skip stale release if main moved on
         id: early
@@ -135,25 +143,41 @@ jobs:
         with:
           ref: ${{ steps.release.outputs.sha }}
 
+      - name: Build the attested data overlay tree
+        if: steps.release.outputs.code_sha != '' && steps.early.outputs.stale != 'true'
+        run: |
+          set -euo pipefail
+          cp scripts/build-data-overlay.mjs "$RUNNER_TEMP/build-data-overlay.mjs"
+          node "$RUNNER_TEMP/build-data-overlay.mjs" --code-sha "${{ steps.release.outputs.code_sha }}" --data-sha "${{ steps.release.outputs.sha }}"
+
       - name: Setup Node
         if: steps.early.outputs.stale != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-          cache: npm
-          cache-dependency-path: v2/package-lock.json
+          package-manager-cache: false
 
-      - name: Build and stage v2 at site root
+      - name: Retrieve the exact site built by the attested CI run
+        if: steps.early.outputs.stale != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.release.outputs.site }}
+          path: ${{ runner.temp }}/v2/apps/web/dist/
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+
+      - name: Verify and stage v2 at site root
         if: steps.early.outputs.stale != 'true'
         env:
+          V2_SITE: ${{ steps.release.outputs.site }}
+          AIO_CODE_SHA: ${{ steps.release.outputs.code_sha }}
           AIO_SOURCE_SHA: ${{ steps.release.outputs.sha }}
           AIO_ATTESTATION_RUN_ID: ${{ steps.source.outputs.run_id }}
           AIO_DEPLOYMENT_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          npm --prefix v2 ci --no-audit --no-fund --ignore-scripts
-          npm --prefix v2 run pipeline:convert
-          npm --prefix v2 run build
+          dist="$RUNNER_TEMP/v2/apps/web/dist"
+          test "$(node scripts/v2-site-id.mjs "$dist" "${V2_SITE##*-}")" = "$V2_SITE"
           rm -rf "$RUNNER_TEMP/pages-dist"
           mkdir -p "$RUNNER_TEMP/pages-dist"
           rsync -a --exclude 'public-data/' --exclude 'sec-fundamentals.json' --exclude 'masters/managers/' \
@@ -163,7 +187,7 @@ jobs:
             --include '/data/' --include '/data/latest.json' --include '/data/snapshots/' --include '/data/snapshots/*/' \
             --include '/data/snapshots/*/*.json' --include '/data/snapshots/*/stocks/' --include '/data/snapshots/*/stocks/*.json' \
             --include '/data/snapshots/*/masters/' --include '/data/snapshots/*/masters/*.json' --exclude '*' \
-            v2/apps/web/dist/ "$RUNNER_TEMP/pages-dist/"
+            "$dist/" "$RUNNER_TEMP/pages-dist/"
           cp 404.html og-image.png public-config.json "$RUNNER_TEMP/pages-dist/"
           for file in robots.txt sitemap.xml _headers; do
             if [ -f "$file" ]; then cp "$file" "$RUNNER_TEMP/pages-dist/"; fi
@@ -174,14 +198,16 @@ jobs:
           self.addEventListener('activate', (event) => {
             event.waitUntil((async () => {
               const keys = await caches.keys();
-              await Promise.all(keys.map((k) => caches.delete(k)));
+              await Promise.all(keys.filter((k) => /^aio-(?:shell|data)-/.test(k) || k === 'aio-chunks').map((k) => caches.delete(k)));
               await self.registration.unregister();
               const clients = await self.clients.matchAll({ type: 'window' });
               for (const client of clients) client.navigate(client.url);
             })());
           });
           SW
-          node --input-type=module -e "import fs from 'node:fs'; const version='v'+JSON.parse(fs.readFileSync('v2/package.json','utf8')).version; const artifact={schemaVersion:'aio-deployment.v1',sourceSha:process.env.AIO_SOURCE_SHA,appRevision:version,attestationRunId:Number(process.env.AIO_ATTESTATION_RUN_ID),deploymentRunId:Number(process.env.AIO_DEPLOYMENT_RUN_ID),deployedAt:new Date().toISOString(),releaseMode:'direct'}; fs.writeFileSync(process.env.RUNNER_TEMP+'/pages-dist/deployment.json',JSON.stringify(artifact,null,2)+'\n');"
+          node scripts/stage-v2-deployment.mjs "$RUNNER_TEMP/pages-dist" "$RUNNER_TEMP/release-attestation/aio-release-attestation.json"
+          # An older overlay stager may ignore the attestation argument. Require its receipt.
+          node -e "if (require(process.argv[1]).site !== process.env.V2_SITE) throw Error('Unverified Pages site')" "$RUNNER_TEMP/pages-dist/deployment.json"
 
       - name: Setup Pages
         if: steps.early.outputs.stale != 'true'
@@ -252,16 +278,18 @@ jobs:
           BASE_URL: https://ysnle.github.io/aio-screener
         run: |
           set -euo pipefail
+          staged="$(cat "$RUNNER_TEMP/pages-dist/deployment.json")"
           for attempt in 1 2 3 4 5 6; do
             dep="$(curl -fsSL "$BASE_URL/deployment.json?t=$(date +%s)" || true)"
             sha="$(printf '%s' "$dep" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).sourceSha||'')}catch{}})")"
-            if [ "$sha" = "$EXPECTED_SHA" ]; then
+            if [ "$sha" = "$EXPECTED_SHA" ] && [ "$dep" = "$staged" ]; then
               break
             fi
             echo "Waiting for Pages CDN propagation (attempt $attempt, live=$sha, expected=$EXPECTED_SHA)..."
             sleep 10
           done
           test "$sha" = "$EXPECTED_SHA" || { echo "::error::deployment.json sourceSha mismatch: live=$sha expected=$EXPECTED_SHA"; exit 1; }
+          test "$dep" = "$staged" || { echo "::error::live deployment differs from this staged release"; exit 1; }
           html="$(curl -fsSL "$BASE_URL/?t=$(date +%s)")"
           printf '%s' "$html" | grep -q '<div id="root"></div>' || { echo "::error::live index.html missing React root"; exit 1; }
           latest="$(curl -fsSL "$BASE_URL/data/latest.json?t=$(date +%s)")"
@@ -271,3 +299,17 @@ jobs:
           verdict="$(printf '%s' "$brief" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).marketRegime?.verdict||''))")"
           test -n "$verdict" || { echo "::error::brief.json missing marketRegime.verdict"; exit 1; }
           echo "Live v2 verified: sha=$sha snapshot=$snap verdict=$verdict"
+
+      - name: Verify released Pages and all external planes
+        if: steps.latest-main.outputs.safe == 'true' && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
+        env:
+          AIO_EXTERNAL_RETRY_MS: '5000'
+          AIO_EXPECTED_SHA: ${{ steps.release.outputs.sha }}
+        run: node scripts/ci-external-pipeline-check.mjs --mode release
+
+      - name: Verify live standing invariants
+        if: steps.latest-main.outputs.safe == 'true' && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
+        env:
+          AIO_STAGED_DEPLOYMENT: ${{ runner.temp }}/pages-dist/deployment.json
+          LIVE_HEADER_POLICY: operator-required
+        run: node scripts/ci-live-invariant-check.mjs

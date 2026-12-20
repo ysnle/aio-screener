@@ -44,10 +44,10 @@ export function installSessionContext(root, doc) {
         source.textContent = row.title + ' ↗';
         line.append(source);
         const text = doc.createElement('span');
-        const detail = row.kind === 'report' && ['business','outlook','fundamental'].includes(view);
+        const detail = row.kind === 'report' && ['business','outlook'].includes(view);
         text.textContent = detail && row.note ? row.note : id === 'home' && row.kind === 'expiry' ? '상품별 결제 시점 상이' : row.fact;
         line.append(text);
-        if (row.note && !detail && !['home','market-news','ticker'].includes(id) && !(id === 'charts' && view === 'ticker')) {
+        if (row.note && !detail && !['home','market-news','ticker','fundamental'].includes(id) && !(id === 'charts' && view === 'ticker')) {
           const note = doc.createElement('span');
           note.textContent = row.note;
           line.append(note);

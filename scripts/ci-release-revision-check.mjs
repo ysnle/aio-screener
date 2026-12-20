@@ -44,6 +44,11 @@ if (!errors.length) {
   const allowlist = json('public-artifact-manifest.json');
   const publicConfig = json('public-config.json');
   const pagesWorkflow = text('.github/workflows/pages-deploy.yml');
+  const ciWorkflow = text('.github/workflows/ci.yml');
+  check('Pages verifies the original CI build and never rebuilds a different snapshot',
+    ciWorkflow.includes('site: process.env.V2_SITE') && ciWorkflow.includes('scripts/v2-site-id.mjs')
+    && pagesWorkflow.includes('name: ${{ steps.release.outputs.site }}')
+    && pagesWorkflow.includes('node scripts/v2-site-id.mjs') && !pagesWorkflow.includes('npm --prefix v2'));
   const appVersion = core.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
   const swVersion = sw.match(/const SW_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
   const swBuild = sw.match(/const SW_BUILD\s*=\s*['"]([^'"]+)['"]/)?.[1];
@@ -104,11 +109,14 @@ if (!errors.length) {
     publicRuntimeScripts.every(file => Boolean(runtimeShellRe?.test(`/aio/${file}`)))
       && !sw.includes('./js/aio-tests.js'));
   // The deployed entry is Vite's v2 build. The classic runtime is still checked above.
-  const staging = pagesWorkflow.match(/rsync -a [^]*?v2\/apps\/web\/dist\/ "\$RUNNER_TEMP\/pages-dist\/"/)?.[0] || '';
+  const staging = pagesWorkflow.match(/rsync -a [^]*?"\$dist\/" "\$RUNNER_TEMP\/pages-dist\/"/)?.[0] || '';
   check('Pages stages only the v2 runtime and snapshot projections',
     ['/index.html', '/assets/*.js', '/assets/*.css', '/data/latest.json', '/data/snapshots/*/*.json',
       '/data/snapshots/*/stocks/*.json', '/data/snapshots/*/masters/*.json'].every(path => staging.includes("--include '" + path + "'"))
     && staging.includes("--exclude '*'") && !pagesWorkflow.includes('rsync -a js/'));
+  check('Pages validates the v2 runtime before upload', /v2\/apps\/web\/dist\//.test(pagesWorkflow)
+    && /node scripts\/stage-v2-deployment\.mjs [^\n]*pages-dist[\s\S]*actions\/upload-pages-artifact/.test(pagesWorkflow)
+    && !pagesWorkflow.includes('rsync -a js/'));
   check('Pages staging copies public AI config', pagesWorkflow.includes('public-config.json'));
   check('v60.21 Pages stages a Korean missing-page recovery link',
     allowlist.publicRootAllowlist.includes('404.html')

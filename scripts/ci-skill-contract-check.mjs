@@ -26,6 +26,24 @@ const check = (label, condition, detail = '') => {
   if (!condition) errors.push(label + (detail ? ': ' + detail : ''));
 };
 
+// R681: exercise the driver without a browser or a paid endpoint.
+const { default: panel } = await import('../.claude/skills/verify-aio/scripts/features/ai-panel.mjs');
+const { protectAi } = await import('../.claude/skills/verify-aio/scripts/lib/drive.mjs');
+for (const sendAi of [false, true]) {
+  let presses = 0;
+  const page = {
+    $$eval: async () => 0, fill: async () => {}, press: async () => { presses++; },
+    waitForFunction: async () => {}, evaluate: async () => 'fixture'
+  };
+  await panel.steps[2][1](page, { baseUrl: 'https://ysnle.github.io/aio-screener/', sendAi, context: { on() {} } });
+  check('R681 only explicit AI drive submits to a reachable Worker', presses === Number(sendAi));
+}
+let blocked = false;
+await protectAi({ route: async (matches, handler) => {
+  if (matches(new URL('https://worker.invalid/ai?x=1'))) await handler({ abort() { blocked = true; } });
+}}, false);
+check('R681 default drive intercepts AI before navigation', blocked);
+
 const skills = [
   'bug-fix',
   'data-refresh',
@@ -56,7 +74,7 @@ check('skill eval fixture gate exists', read('scripts/ci-skill-contract-check.mj
 const sharedContract = read('.claude/skills/_shared/operating-contract.md');
 check('v60.75 shared contract routes through AGENTS.md', sharedContract.includes('AGENTS.md'));
 check('shared contract links generated state', sharedContract.includes('_context/CURRENT-STATE.md'));
-check('v60.07 shared contract names bump-version as the owner of the R1 surfaces', /keep R1 as the surfaces that script patches/.test(sharedContract));
+check('R1 shared version command resolves to its owner', /node\s+scripts\/bump-version\.mjs\b/.test(sharedContract) && exists('scripts/bump-version.mjs'));
 check('shared contract owns skill gates', sharedContract.includes('ci-skill-contract-check.mjs') && sharedContract.includes('ci-workflow-compaction-check.mjs'));
 
 for (const skill of skills) {
@@ -69,12 +87,15 @@ for (const skill of skills) {
   const byteCount = Buffer.byteLength(text, 'utf8');
   check(`skill frontmatter name matches: ${skill}`, new RegExp(`^name:\\s*${skill}\\s*$`, 'm').test(text));
   check(`skill frontmatter description exists: ${skill}`, /^description:\s*.+$/m.test(text));
-  check(`skill has AIO operating contract: ${skill}`, /AIO Skill Operating Contract/.test(text));
   check(`skill has no frozen contract version: ${skill}`, !/AIO Skill Operating Contract v\d/.test(text));
   check(`skill links shared contract: ${skill}`, /\.claude\/skills\/_shared\/operating-contract\.md/.test(text));
   check(`skill is a concise router: ${skill}`, lineCount <= 90, `${lineCount} lines`);
   check(`skill stays below compaction threshold: ${skill}`, byteCount <= 12000, `${byteCount} bytes`);
-  check(`skill has reference loading map: ${skill}`, /Reference Loading Map/.test(text));
+  const ids = [...text.matchAll(/^\|\s*([A-Z]+\d+)\s*\|/gm)].map(match => match[1]);
+  check('Unique evaluation IDs in ' + skill, new Set(ids).size === ids.length, ids.join(', '));
+  for (const [, ref] of text.matchAll(/`((?:references|features)\/[\w./-]+\.md)`/g)) {
+    check('Resolvable reference in ' + skill + ': ' + ref, exists('.claude/skills/' + skill + '/' + ref));
+  }
 
   for (const ref of referencesForSkill[skill] || []) {
     const refPath = `.claude/skills/${skill}/${ref}`;

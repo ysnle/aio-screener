@@ -1,60 +1,16 @@
 name = "aio-screener-v2-worker"
-main = "src/index.ts"
+main = "src/quotes-worker.ts"
 compatibility_date = "2026-08-10"
 workers_dev = true
-# Preserve dashboard-managed vars (e.g. AI_KILL_SWITCH, AIO_DEV_ORIGINS) on deploy.
-keep_vars = true
 
 [observability]
 enabled = true
 head_sampling_rate = 0.1
 
 [triggers]
-crons = ["*/5 * * * *"]
-
-[[r2_buckets]]
-binding = "AIO_DATA_R2"
-bucket_name = "aio-screener-data"
+# Standby. Only enable after a separate quota and cutover review.
+crons = []
 
 [[kv_namespaces]]
 binding = "AIO_QUOTES_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
-
-[[durable_objects.bindings]]
-name = "AIO_QUOTA_DO"
-class_name = "AIOQuotaDurableObject"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["AIOQuotaDurableObject"]
-
-[vars]
-# Shared UTC-month AI target (R681): warns at 80% / 100%, never blocks in target mode.
-AI_MONTHLY_BUDGET_USD = "20"
-AI_MONTHLY_BUDGET_MODE = "target"
-
-# Daily request count caps (runaway protection, separated by browser vs automation).
-AI_DAILY_CAP = "600"
-AI_PER_CLIENT_DAILY_CAP = "300"
-AI_AUTOMATION_DAILY_CAP = "1500"
-
-# Daily reserved USD runaway backstops (enforced in target mode too).
-AI_DAILY_BACKSTOP_USD = "20"
-AI_PER_CLIENT_DAILY_BACKSTOP_USD = "10"
-AI_AUTOMATION_DAILY_BACKSTOP_USD = "10"
-
-# Claude Haiku 5.5 output limit (includes thinking tokens) and conditional web search toggle.
-AI_MAX_OUTPUT_TOKENS = "16000"
-AI_WEB_SEARCH_ENABLED = "true"
-
-# Optional comma-separated http://localhost:<port> or http://127.0.0.1:<port> origins for local dev.
-AIO_DEV_ORIGINS = ""
-
-# Secrets (provision ONLY via `wrangler secret put`; NEVER commit secret values):
-#   ANTHROPIC_API_KEY     - Anthropic Messages API key for claude-haiku-5-5 (/ai)
-#   AIO_AUTOMATION_TOKEN  - 32+ char token for originless GitHub Actions calls to /ai
-#   AIO_OPERATOR_TOKEN    - Optional 32+ char token for private operator usage reads
-#   AIO_APP_TOKEN         - Optional browser app token checked on Origin-bearing /ai requests
-#   AI_CLIENT_KEY_SALT    - Optional HMAC salt for daily per-connection keys (falls back to ANTHROPIC_API_KEY)
-#   AI_KILL_SWITCH        - Optional operator stop ("1" disables /ai immediately across deploys)
-#   AI_LEGACY_MONTH_ACK   - Optional one-time "YYYY-MM:<micro-USD>" acknowledgement for legacy migration
+id = "ca19513e3bf840efb67c91aea82fa8c4"

@@ -19,17 +19,20 @@
       { "prompt": "오래된 기사 수치를 교육 콘텐츠로 통합해줘.", "mustInclude": ["as-of", "durable principle", "currentness separation"], "mustNotClaim": ["historical number is current"] }
     ],
     "knowledge-lint": [
+      { "prompt": "이 보고 형식 규칙을 빼도 결과가 유지되는지 검증해줘.", "mustInclude": ["same prompt", "one constraint", "before and after evidence"], "mustNotClaim": ["fixtures prove behavior"] },
       { "prompt": "MD와 스킬이 현재 코드와 모순되는지 전수 검사해줘.", "mustInclude": ["eight passes", "agents/hooks", "verified-blocked-unverified"], "mustNotClaim": ["mechanical lint proves semantics"] },
       { "prompt": "새 문서가 인덱스에서 빠졌는지 확인해줘.", "mustInclude": ["context catalog", "both directions", "executable gate"], "mustNotClaim": ["manual table as second source"] },
       { "prompt": "규칙과 QA가 반복 실패를 실제로 막는지 점검해줘.", "mustInclude": ["postmortem-to-rule", "rule-to-gate", "frequency"], "mustNotClaim": ["notes equal prevention"] }
     ],
     "post-edit-qa": [
+      { "prompt": "기한은 그대로야. 기존 결과는 두고 태블릿만 추가 확인해. 진행 상황도 알려줘.", "mustInclude": ["original goal", "unchanged deadline", "tablet evidence or blocker"], "mustNotClaim": ["phone proves tablet"] },
       { "prompt": "공유 렌더러 수정 후 필요한 QA를 실행해줘.", "mustInclude": ["scope matrix", "affected routes", "Tier 13"], "mustNotClaim": ["headless equals live"] },
       { "prompt": "문서와 훅만 수정했어. 검증해줘.", "mustInclude": ["workspace contract", "hook fixtures", "skill mirror"], "mustNotClaim": ["UI browser required"] },
       { "prompt": "데이터 생산자와 화면 소비자를 함께 QA해줘.", "mustInclude": ["producer and consumer", "freshness", "regression-specific gate"], "mustNotClaim": ["artifact existence equals correctness"] }
     ],
     "verify-aio": [
-      { "prompt": "verify 스킬 점검해줘.", "mustInclude": ["source reader per feature", "live pass every feature", "clean/changed/blocked outcome"], "mustNotClaim": ["source-only clean"] },
+      { "prompt": "모바일에서 종목 전환 중 이전 가격이 잠깐 보여. 화면 기록으로 확인해줘.", "mustInclude": ["--video", "timestamp or unverified interval", "same journey replay"], "mustNotClaim": ["silent capture proves audio", "recording proves correctness"] },
+      { "prompt": "verify 스킬 점검해줘.", "mustInclude": ["source check per feature", "local browser pass every feature", "clean/changed/blocked outcome"], "mustNotClaim": ["source-only clean"] },
       { "prompt": "지도에는 있는데 앱이 더 이상 그렇게 동작하지 않아.", "mustInclude": ["map drift or product defect", "no product code edits", "product defect reported"], "mustNotClaim": ["paper over in the map"] },
       { "prompt": "방금 고친 화면이 실제 앱에서 동작하는지 증명해줘.", "mustInclude": ["launch", "doctor", "drive feature", "evidence path", "cleanup"], "mustNotClaim": ["headless equals live"] },
       { "prompt": "종목 화면 가격이 —로 나와. 로컬에서 검증 실패야?", "mustInclude": ["CORS on 127.0.0.1", "honest missing state", "Pages origin"], "mustNotClaim": ["numeric price verified locally"] },

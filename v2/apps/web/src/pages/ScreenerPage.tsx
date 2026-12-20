@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import type {
   AdmissionState,
+  IsoDay,
   MarketCode,
   RowEvaluation,
   ScreenDefinition,
@@ -71,7 +72,8 @@ interface JoinedScreenerRow {
 }
 
 interface ScreenerPageProps {
-  readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly krSession: IsoDay | null;
+  readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null; readonly prevKr: ScreenerSnapshot | null }>;
 }
 
 const FULL_GRID_COLS =
@@ -83,7 +85,7 @@ const SPLIT_GRID_COLS =
 
 const SECONDARY_COL_IDS = new Set(['ret1m', 'ret3m', 'rsi', 'pe', 'opMargin']);
 
-export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
+export function ScreenerPage({ krSession, screenerResource }: ScreenerPageProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const watchlists = useVaultStore((s) => s.watchlists);
@@ -94,7 +96,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   const clearCompareSymbols = useVaultStore((s) => s.clearCompareSymbols);
   const saveScreen = useVaultStore((s) => s.saveScreen);
 
-  const [market, setMarket] = useState<MarketCode>('US');
+  const market: MarketCode = searchParams.get('market') === 'KR' ? 'KR' : 'US';
   const [activePresetId, setActivePresetId] = useState<string>(
     searchParams.get('preset') ?? DEFAULT_PRESETS[0]!.screenId,
   );
@@ -109,7 +111,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   const [nlChips, setNlChips] = useState<string[]>([]);
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
-  const [diffFilter, setDiffFilter] = useState<DiffFilter>(() => {
+  const [requestedDiff, setDiffFilter] = useState<DiffFilter>(() => {
     const d = searchParams.get('diff');
     if (d === 'entered' || d === 'left' || d === 'unknown' || d === 'pass') return d;
     return 'all';
@@ -167,13 +169,15 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   };
 
   const core = screenerResource.data?.core ?? null;
-  const prev = screenerResource.data?.prev ?? null;
+  const prev = (market === 'KR' ? screenerResource.data?.prevKr : screenerResource.data?.prev) ?? null;
 
+  const marketDate = market === 'KR' ? krSession : core?.asOf;
   const marketRows = useMemo(() => {
     if (!core) return [];
     const matching = core.rows.filter((r) => r.market === market);
-    return matching.length > 0 ? matching : [];
-  }, [core, market]);
+    return matching.filter(row => row.asOf === marketDate);
+  }, [core, market, marketDate]);
+  const held = (core?.rows.filter(row => row.market === market).length ?? 0) - marketRows.length;
 
   const prevMarketRows = useMemo(() => {
     if (!prev) return [];
@@ -181,16 +185,16 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   }, [market, prev]);
 
   const runResult = useMemo(() => {
-    if (!core) return null;
+    if (!core || !marketDate) return null;
     return runScreen({
       definition,
       rows: marketRows,
       snapshotId: core.snapshotId,
       market,
-      asOf: core.asOf,
+      asOf: marketDate,
       rankingIdentity: core.modelVersion,
     });
-  }, [core, definition, market, marketRows]);
+  }, [core, definition, market, marketRows, marketDate]);
 
   const diffResult = useMemo(() => {
     if (!runResult || !prev || prevMarketRows.length === 0) return null;
@@ -205,6 +209,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
     return diffScreenRuns(prevRun, runResult);
   }, [definition, market, prev, prevMarketRows, runResult]);
 
+  const diffFilter = !diffResult?.comparable && (requestedDiff === 'entered' || requestedDiff === 'left') ? 'all' : requestedDiff;
   const joinedRows = useMemo<JoinedScreenerRow[]>(() => {
     if (!runResult) return [];
     const stockMap = new Map<string, ScreenerStockRow>();
@@ -272,7 +277,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
     const d = searchParams.get('diff');
     if (d === 'entered' || d === 'left' || d === 'unknown' || d === 'pass') {
       setDiffFilter(d);
-    }
+    } else setDiffFilter('all');
   }, [searchParams]);
 
   const updateDiffFilter = (next: DiffFilter) => {
@@ -347,7 +352,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
       {
         id: 'price',
         accessorFn: (r) => r.stock.price ?? -Infinity,
-        header: '현재가',
+        header: '종가',
         cell: ({ row }) => (
           <span className="tabular text-[13px] font-medium text-[var(--text-primary)]">
             {formatPrice(row.original.stock.price, row.original.stock.market)}
@@ -506,7 +511,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   const minTableWClass = selectedEntry ? 'min-w-[680px] 2xl:min-w-[1060px]' : 'min-w-[1060px]';
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--topbar-h))] flex-col overflow-hidden">
+    <div className="relative flex h-[calc(100dvh-var(--topbar-h))] max-md:h-[calc(100dvh-var(--topbar-h)-var(--bottom-nav-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden">
       {/* Compact 1-line 44px Toolbar */}
       <div className="flex min-h-[44px] flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
         <div className="inline-flex shrink-0 overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-strong)]">
@@ -515,7 +520,10 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
               key={m}
               type="button"
               onClick={() => {
-                setMarket(m);
+                const sp = new URLSearchParams(searchParams);
+                sp.set('market', m);
+                sp.delete('diff');
+                setSearchParams(sp, { replace: true });
                 setSelectedSymbol(null);
               }}
               className={`cursor-pointer border-0 px-2.5 py-1 text-[12px] font-semibold ${
@@ -615,6 +623,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
           {runResult ? (
             <>
               <span>
+                {held > 0 && <span>기준일 불일치 {held}종목 보류 · </span>}
                 전체 <strong className="text-[var(--text-primary)]">{runResult.funnel.totalUniverse}</strong>
               </span>
               <span aria-hidden="true">→</span>
@@ -653,6 +662,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
             <button
               key={id}
               type="button"
+              disabled={(id === 'entered' || id === 'left') && !diffResult?.comparable}
               onClick={() => updateDiffFilter(id)}
               className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 text-[11px] font-medium ${
                 diffFilter === id
@@ -663,6 +673,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
               {label}
             </button>
           ))}
+          {!diffResult && core && <span className="text-xs text-[var(--text-secondary)]">직전 거래일 저장 자료 없음 · 비교 보류</span>}
           {diffResult && !diffResult.comparable ? (
             <span
               className="ml-1 text-[11px] font-medium text-[var(--text-secondary)]"
@@ -816,11 +827,11 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
         ) : null}
 
         {/* Center Virtualized Table with subtle horizontal scroll fade hint */}
-        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-surface)]">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-surface)] [&>div]:min-h-0 [&>div]:flex-1">
           <DataBoundary
             status={screenerResource.status}
             error={screenerResource.error}
-            asOf={screenerResource.asOf}
+            asOf={marketDate}
             partialNote={screenerResource.partialNote}
             retry={screenerResource.retry}
             skeletonHeight={420}
@@ -830,7 +841,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
                 선택한 시장({market === 'US' ? '미국' : '한국'})의 종목 스냅샷이 현재 파일에 없습니다.
               </div>
             ) : (
-              <div ref={parentRef} className="aio-scroll h-full overflow-auto" role="table" aria-label="스크리너 결과 표">
+              <div ref={parentRef} className="aio-scroll min-h-0 flex-1 overflow-auto" role="table" aria-label="스크리너 결과 표">
                 <div className={minTableWClass}>
                   {/* Sticky Header — crisp nowrap headers, active sort arrow ONLY */}
                   <div
@@ -1224,7 +1235,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)] tabular">
                     {[
-                      { label: '현재가', render: (s: ScreenerStockRow) => formatPrice(s.price, s.market) },
+                      { label: '종가', render: (s: ScreenerStockRow) => formatPrice(s.price, s.market) },
                       { label: '1D', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1d} /> },
                       { label: '1M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1m} decimals={1} /> },
                       { label: '3M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret3m} decimals={1} /> },

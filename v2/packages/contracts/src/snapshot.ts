@@ -162,7 +162,9 @@ export const CatalystItemSchema = z.object({
   symbols: z.array(z.string().min(1)),
   source: z.string().min(1),
   sourceUrl: z.string().url().optional(),
-  publishedAt: IsoTimestampSchema,
+  // Old snapshots may contain a synthetic 21:00Z. No basis means unconfirmed.
+  publishedAt: IsoTimestampSchema.nullable(),
+  timeBasis: z.enum(['article', 'record', 'sec-acceptance', 'unknown']).optional(),
   verified: z.boolean(),
 });
 export type CatalystItem = z.infer<typeof CatalystItemSchema>;

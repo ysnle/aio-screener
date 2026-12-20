@@ -90,6 +90,23 @@ for (const command of ['git push origin main --force', 'git push -f origin main'
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
   check(`guard denies "${command}" (v59.93)`, /"permissionDecision":"deny"/.test(out.stdout || ''));
 }
+
+for (const command of ['git.exe push -f', 'git -C "C:/my dir" push -f', 'echo test; git push -f', 'git push origin main\ngit log -f', 'git commit -m "notes" && git push']) {
+  const out = runHook('guard-command', { cwd: root, tool_input: { command } });
+  let decision;
+  try { decision = JSON.parse(out.stdout).hookSpecificOutput.permissionDecision; } catch { /* invalid or missing reply */ }
+  check('P1340 compound push returns one denial: ' + command, out.status === 0 && decision === 'deny');
+}
+for (const [command, denied] of [
+  ['*** Update File: a.md\n+_archive/abc', false],
+  ['*** Add File: _archive/new.md', true],
+  ['*** Delete File: _backup/old.md', true],
+  ['*** Update File: a.md\n*** Move to: dir/../_archive/a.md', true]
+]) {
+  const out = runHook('guard-edit', { cwd: root, tool_input: { command } });
+  check('P1084 guard examines file paths: ' + command, out.status === 0 && (denied
+    ? JSON.parse(out.stdout || '{}').hookSpecificOutput?.permissionDecision === 'deny' : out.stdout === ''));
+}
 // A push chained with ";" or "|" runs after a failed step (the v57.82 conflict-marker push).
 for (const command of ['git merge origin/main; git push origin main', 'node scripts/qa-runner.mjs affected | tail -3; git push', 'git status | git push origin main']) {
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
@@ -97,9 +114,9 @@ for (const command of ['git merge origin/main; git push origin main', 'node scri
 }
 for (const command of ['set -e && git push origin main 2>&1 | tail -3', 'git commit -m "merge; git push later" && git push', 'git fetch origin || git push origin main']) {
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
-  check(`guard allows "${command}" (v60.07)`, !/deny/.test(out.stdout || ''));
+  check(`guard denies compound push "${command}" (v60.07)`, JSON.parse(out.stdout || '{}').hookSpecificOutput?.permissionDecision === 'deny');
 }
-for (const command of ['git push origin main', 'git push --follow-tags origin main', 'git push -u origin claude/thread', 'git reset --soft HEAD~1', 'git commit -m "notes" && git push', 'git push origin main\ngit log -f', 'git commit -m "fix: push origin main -f handling"']) {
+for (const command of ['git push origin main 2>&1', 'git push origin main', 'git push --follow-tags origin main', 'git push -u origin claude/thread', 'git reset --soft HEAD~1', 'git commit -m "fix: push origin main -f handling"']) {
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
   check(`guard allows "${command}" (v59.93)`, !/deny/.test(out.stdout || ''));
 }
@@ -129,6 +146,11 @@ check('destructive command hook fixture returns documented deny output', dangero
     writeFileSync(dirty, `const re = /${String.fromCharCode(8)}cut${String.fromCharCode(8)}/;\n`);
     writeFileSync(clean, 'const re = /\\bcut\\b/;\t\r\n');
     const warned = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_input: { file_path: dirty } });
+    const patched = runHook('post-edit', { cwd: root, tool_input: { command: '*** Update File: ' + dirty } });
+    check('P1084 patch target gets the same control warning', patched.status === 0 && /U\+0008/.test(patched.stdout));
+    const session = { cwd: root, session_id: 'test', tool_input: { file_path: 'AGENTS.md' } };
+    const advisory = () => runHook('post-edit', session, { TEMP: dir, TMP: dir, TMPDIR: dir });
+    check('P2612 show the QA reminder once per session', /qa-runner/.test(advisory().stdout) && advisory().stdout === '');
     const quiet = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_input: { file_path: clean } });
     check('v59.70 post-edit warns on a U+0008 in the edited file and does not block', warned.status === 0 && /control-character warning[^"]*line 1 U\+0008/.test(warned.stdout || '') && !/"deny"|"block"/.test(warned.stdout || ''), warned.stdout || warned.stderr);
     check('v59.70 post-edit stays silent on tab/CR/LF and a written \\b', quiet.status === 0 && quiet.stdout === '', quiet.stdout);
@@ -162,7 +184,7 @@ const advisoryPostEdit = runHook(
 );
 let advisoryOutput = {};
 try { advisoryOutput = JSON.parse(advisoryPostEdit.stdout || '{}'); } catch { advisoryOutput = {}; }
-check('PostToolUse fixture defers QA to task closeout without blocking the edit', advisoryPostEdit.status === 0 && /^AIO closeout reminder:/.test(String(advisoryOutput.systemMessage || '')), advisoryPostEdit.stderr || advisoryPostEdit.stdout);
+check('PostToolUse fixture defers QA to task closeout without blocking the edit', advisoryPostEdit.status === 0 && /qa-runner\.mjs\s+affected/.test(String(advisoryOutput.systemMessage || '')), advisoryPostEdit.stderr || advisoryPostEdit.stdout);
 
 // Every fixture above uses the Codex apply_patch shape, where the patch
 // text arrives in `tool_input.command`. Claude Code's Edit/Write tools send
@@ -182,15 +204,27 @@ check('Claude file_path edit fixture allows normal source edits', claudeSafeGuar
 const claudeAdvisory = runHook('post-edit', { cwd: join(root, 'scripts'), hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: '../_context/RULES.md', old_string: 'a', new_string: 'b' } });
 let claudeAdvisoryOutput = {};
 try { claudeAdvisoryOutput = JSON.parse(claudeAdvisory.stdout || '{}'); } catch { claudeAdvisoryOutput = {}; }
-check('Claude file_path post-edit fixture flags workspace surfaces', claudeAdvisory.status === 0 && /^AIO closeout reminder:/.test(String(claudeAdvisoryOutput.systemMessage || '')), claudeAdvisory.stderr || claudeAdvisory.stdout);
+check('Claude file_path post-edit fixture flags workspace surfaces', claudeAdvisory.status === 0 && /qa-runner\.mjs\s+affected/.test(String(claudeAdvisoryOutput.systemMessage || '')), claudeAdvisory.stderr || claudeAdvisory.stdout);
 const claudeVersionAdvisory = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: 'sw.js', old_string: 'a', new_string: 'b' } });
 let claudeVersionOutput = {};
 try { claudeVersionOutput = JSON.parse(claudeVersionAdvisory.stdout || '{}'); } catch { claudeVersionOutput = {}; }
-check('Claude file_path post-edit fixture flags version surfaces', /^AIO closeout reminder:/.test(String(claudeVersionOutput.systemMessage || '')));
+check('Claude file_path post-edit fixture flags version surfaces', /qa-runner\.mjs\s+affected/.test(String(claudeVersionOutput.systemMessage || '')));
 const claudeNoise = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: 'notes.txt', old_string: 'a', new_string: 'b' } });
 check('Claude file_path post-edit fixture stays silent on unrelated files', claudeNoise.status === 0 && claudeNoise.stdout === '', claudeNoise.stderr);
 
 const claudeSettings = JSON.parse(read('.claude/settings.json'));
+for (const settings of [hookConfig, claudeSettings]) {
+  for (const [event, mode, tools] of [
+    ['PreToolUse', 'guard-command', ['Bash', 'PowerShell']],
+    ['PreToolUse', 'guard-edit', ['Edit', 'Write', 'NotebookEdit']],
+    ['PostToolUse', 'post-edit', ['Edit', 'Write', 'NotebookEdit']]
+  ]) {
+    for (const tool of tools) {
+      check('P1084 ' + event + ' routes ' + tool + ' to ' + mode, settings.hooks[event].some(group =>
+        new RegExp(group.matcher).test(tool) && group.hooks.some(hook => hook.command.includes(mode))));
+    }
+  }
+}
 const claudeCommands = Object.values(claudeSettings.hooks || {})
   .flatMap((groups) => groups)
   .flatMap((group) => group.hooks || [])

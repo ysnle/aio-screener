@@ -33,7 +33,7 @@ Every refresh must produce or internally maintain a table with:
 
 | Field | Meaning |
 |-------|---------|
-| category | One of the 22 categories above |
+| category | One of the categories above |
 | file/surface | Specific file, object, function, or generated artifact |
 | current value/date | Value before refresh |
 | target value/date | Value after refresh or reason unchanged |

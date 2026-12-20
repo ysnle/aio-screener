@@ -78,7 +78,7 @@ export function instance(port) {
     writeFileSync(statePath, JSON.stringify({ pid: child.pid, port, startedAt: new Date().toISOString(), version: repoVersion(), logPath }, null, 2));
     const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
-      if (existsSync(logPath) && readFileSync(logPath, 'utf8').includes('AIO local server')) break;
+      if (!pidAlive(child.pid) || portOwners().includes(child.pid)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     console.log(`Launched pid ${child.pid} on ${baseUrl}/ (log ${logPath})`);

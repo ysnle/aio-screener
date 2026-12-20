@@ -1,21 +1,14 @@
 # /restate
 
-Before starting a non-trivial task, restate in your own words:
+Start with the latest request and relevant original feedback, reproduction or data. For uncertain causes, distinguish symptoms from hypotheses and test the simplest explanation. Choose the smallest solution that preserves the full outcome.
 
-1. **Goals** — what the user is ultimately trying to achieve (product outcome, not the literal request).
-2. **Problem** — the concrete problem this request solves, and for whom (family users / the operator).
-3. **Constraints you are honouring** — scope rules and standing decisions that apply (responsive desktop/tablet/phone, no deploy
-   without an explicit request, US-close basis, ledgers via `scripts/record-fix.mjs`, etc.).
-4. **What done looks like** — the observable result and how it will be verified.
-5. **Open questions** — only the ones whose answer changes what you will do.
-6. **Deeper, not bigger** (Felix Rieseberg, 2026-10-13) — for analysis, data or review work, answer before starting:
-   (a) what a top professional in this field would do here that the request does not ask for;
-   (b) the rawest material they would start from instead of what is already digested — the SEC filing, FRED/BLS series,
-   artifact or log, not a summary, handoff or earlier report;
-   (c) the specific methods and tools they would use — named methods (event study, non-overlapping sample, replay), not vocabulary;
-   (d) what, other than you or the user, would show the result is right — a gate that fails on the wrong answer, a replay, the live page.
-   Then restate the task as that deeper version. Describe the verb, not the noun ("get busy people to decide under uncertainty",
-   not "a report"), and do what a practitioner does rather than write in their voice. `anthropic-skills:be-ambitious` runs the
-   same step when it is installed.
+- **목표** — 누구에게 어떤 변화가 필요한가?
+- **맥락과 경계** — 어떤 원본·재현 조건·권한이 결과를 좌우하는가?
+- **산출물** — 무엇을 어디에 어떤 형태로 남길 것인가?
+- **검수 기준** — 어떤 명령이나 실제 사용 동작으로 성공과 실패를 구분하는가?
 
-Keep it under 20 lines. If a question in (5) blocks the work, ask it and stop; otherwise continue.
+Example — 종목 전환 후 이전 종목의 가격이 남지 않아야 한다. 시세 표시 모듈과 지연 응답 회귀 검사를 수정한다. A에서 B로 이동한 뒤 늦게 도착한 A 응답이 B의 가격과 기준일을 바꾸지 않는지 확인한다.
+
+For a long batch, record priorities, any deadline and a check per deliverable. At a handoff retain the last passing evidence, next failing case and unresolved decisions. On resumption verify that inputs still match. Keep work local unless publication is authorized.
+
+For a brief alone, return it. For authorized execution, continue from the brief and preserve completed work when the user steers.

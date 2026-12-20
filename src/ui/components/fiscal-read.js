@@ -2,6 +2,8 @@
 // and the connected reading (growth → profitability → earnings vs price → price vs results).
 import { buildFiscalRead, reconcileFiscalHistory, shareSplitBreaks, financialKind, parseFiscalHistory } from '../../domain/fundamental/fiscal-read.js';
 import { coalescedRepaint } from '../behaviors/coalesced-repaint.js';
+import { requestResearchReference, researchReferenceView } from '../../data/research-reference.js';
+import { researchReferenceBlock } from './research-reference.js';
 import { buildEarningsQuality, commitmentNote } from '../../domain/fundamental/earnings-quality.js';
 import { cashChainMethod, COMMITMENT_METHOD } from '../../domain/fundamental/cash-chain.js';
 import { figureText } from '../../domain/shared/claim.js';
@@ -556,6 +558,12 @@ export function renderFiscalRead({ documentRef: doc, root, state, close }) {
   host.replaceChildren(el(doc, 'h2', '재무 흐름', 'briefing-h2'));
   if (!read.available) {
     // 2026-10-13 review S12: a KRX listing is read from Korean filings (DART), not as "SEC 미수신".
+    if (symbol && !/\.K[SQ]$/.test(symbol)) {
+      requestResearchReference(root, againSameSymbol);
+      const filed = researchReferenceView(root, { groups: ['issuer-quarter'], entity: symbol });
+      const supplement = researchReferenceBlock(doc, filed, { titles: true });
+      if (supplement) host.append(supplement);
+    }
     if (/\.K[SQ]$/.test(symbol)) {
       host.append(emptyState(doc, { title: '한국 공시(DART) 재무', reason: '위 실적은 회사 발표 기준입니다. 연간 재무 원문은 한국 공시(DART) 사업보고서에 있습니다.', compact: true }));
       const dart = dartLink(doc, root?._aioKrFundamentals?.companies?.[symbol]);

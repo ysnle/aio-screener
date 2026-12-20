@@ -148,6 +148,8 @@ export const RowEvaluationSchema = z.object({
   decidingReason: z.string().nullable(),
   missingRequiredFields: z.array(z.string()),
   trace: z.array(LeafTraceSchema),
+  // Present only if a missing value was explicitly accepted or rejected for display.
+  observed: z.object({ state: AdmissionStateSchema, decidingReason: z.string().nullable() }).optional(),
 });
 export type RowEvaluation = z.infer<typeof RowEvaluationSchema>;
 

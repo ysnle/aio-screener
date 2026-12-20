@@ -1,31 +1,8 @@
 import type { WorkerEnv } from './env';
 import { isPlainRecord } from './http';
 
-export interface Tier0Instrument {
-  readonly instrumentId: string;
-  readonly metricId: string;
-  readonly unit: string;
-  readonly valueKind: 'index' | 'rate' | 'fx' | 'price';
-}
-
-export const TIER_0_INSTRUMENTS: readonly Tier0Instrument[] = Object.freeze([
-  { instrumentId: '^GSPC', metricId: 'market.index.spx', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^IXIC', metricId: 'market.index.nasdaq', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^DJI', metricId: 'market.index.dow', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^RUT', metricId: 'market.index.russell2000', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^VIX', metricId: 'market.volatility.vix', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^VIX3M', metricId: 'market.volatility.vix3m', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^KS11', metricId: 'market.index.kospi', unit: 'index', valueKind: 'index' },
-  { instrumentId: '^KQ11', metricId: 'market.index.kosdaq', unit: 'index', valueKind: 'index' },
-  { instrumentId: 'KRW=X', metricId: 'market.fx.usdkrw', unit: 'KRW/USD', valueKind: 'fx' },
-  { instrumentId: '^TNX', metricId: 'market.rates.us10y', unit: 'percent', valueKind: 'rate' },
-  { instrumentId: '^IRX', metricId: 'market.rates.us13w', unit: 'percent', valueKind: 'rate' },
-  { instrumentId: 'DX-Y.NYB', metricId: 'market.fx.dxy', unit: 'index', valueKind: 'index' },
-  { instrumentId: 'CL=F', metricId: 'market.commodity.wti', unit: 'USD/barrel', valueKind: 'price' },
-  { instrumentId: 'GC=F', metricId: 'market.commodity.gold', unit: 'USD/oz', valueKind: 'price' },
-  { instrumentId: 'BTC-USD', metricId: 'market.crypto.btc', unit: 'USD', valueKind: 'price' },
-  { instrumentId: 'ETH-USD', metricId: 'market.crypto.eth', unit: 'USD', valueKind: 'price' },
-]);
+import { TIER_0_INSTRUMENTS, type Tier0Instrument } from '@aio/contracts';
+export { TIER_0_INSTRUMENTS };
 
 export const FAST_QUOTE_FRESH_FLOOR = 12;
 const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'] as const;
@@ -105,7 +82,7 @@ export function gradeQuote(
 ): { quality: QuoteQuality; ageMs: number | null } {
   if (!observedAt) return { quality: 'UNAVAILABLE', ageMs: null };
   const parsed = Date.parse(observedAt);
-  if (!Number.isFinite(parsed)) return { quality: 'UNAVAILABLE', ageMs: null };
+  if (!Number.isFinite(parsed) || parsed > nowMs + 60_000) return { quality: 'UNAVAILABLE', ageMs: null };
   const ageMs = Math.max(0, nowMs - parsed);
   const quality: QuoteQuality =
     session === 'REGULAR' && ageMs <= 10 * 60 * 1000
@@ -184,6 +161,12 @@ async function fetchYahooQuote(
       const fetchedAt = new Date(nowMs).toISOString();
       const session = String(meta['marketState'] ?? 'UNKNOWN').toUpperCase();
       const { quality, ageMs } = gradeQuote(observedAt, session, nowMs);
+      // A successful HTTP response may contain an old or undated observation.
+      // Never use one to bootstrap KV or satisfy the minimum fresh coverage.
+      if (quality === 'STALE' || quality === 'UNAVAILABLE') {
+        lastError = 'quote_observation_out_of_range';
+        continue;
+      }
       const venueRaw = meta['fullExchangeName'] ?? meta['exchangeName'];
 
       return {
@@ -229,7 +212,12 @@ async function writeHeartbeatIfDue(
   if (!kv) return;
   const previous = await readSnapshotFromKv(env, 'quotes:heartbeat');
   const prevWrittenAt = typeof previous?.['writtenAt'] === 'string' ? Date.parse(previous['writtenAt']) : NaN;
-  const statusChanged = previous?.['status'] !== payload['status'];
+  // A changed snapshot is itself a successful heartbeat. Compare with that
+  // newer event before suppressing consecutive failure reports.
+  const latest = previous?.['status'] === 'failed' && payload['status'] === 'failed'
+    ? await readSnapshotFromKv(env, 'quotes:current') : null;
+  const recovered = typeof latest?.['attemptedAt'] === 'string' && Date.parse(latest['attemptedAt']) > prevWrittenAt;
+  const statusChanged = recovered || previous?.['status'] !== payload['status'];
   const due = !Number.isFinite(prevWrittenAt) || nowMs - prevWrittenAt >= HEARTBEAT_WRITE_INTERVAL_MS;
   if (!statusChanged && !due) return;
   await kv.put(
@@ -276,6 +264,7 @@ export async function publishFastQuotes(
     );
     if (!prior) continue;
     const { quality, ageMs } = gradeQuote(prior.observedAt, prior.session, nowMs);
+    if (quality === 'STALE' || quality === 'UNAVAILABLE') continue;
     carried.push({ ...prior, quality, delayedByMs: ageMs });
   }
 
@@ -284,7 +273,8 @@ export async function publishFastQuotes(
   const complete =
     fresh.length >= FAST_QUOTE_FRESH_FLOOR && uniqueIds.size === TIER_0_INSTRUMENTS.length;
   const revision = `fast-quotes:${fnv1aHex(
-    quotes.map((q) => [q.instrumentId, q.value, q.observedAt, q.previousValue, q.session, q.quality]),
+    [quotes.map(q => [q.instrumentId, q.value, q.observedAt, q.previousValue, q.session, q.quality]),
+      carried.map(q => q.instrumentId)],
   )}`;
 
   const snapshot: FastQuoteSnapshot = {
@@ -322,20 +312,20 @@ export async function publishFastQuotes(
   }
 
   const current = previousSnapshot ?? (await readSnapshotFromKv(env, 'quotes:current'));
+  if (typeof current?.['attemptedAt'] === 'string' && current['attemptedAt'] >= attemptedAt) {
+    return { ok: true, published: false, snapshotWritten: false, snapshot };
+  }
   const snapshotWritten = current?.['revision'] !== snapshot.revision;
   if (snapshotWritten) {
     await kv.put('quotes:current', JSON.stringify(snapshot), { expirationTtl: KV_TTL_SECONDS });
+    return { ok: true, published: true, snapshotWritten, snapshot };
   }
   await writeHeartbeatIfDue(
     env,
     {
       schemaVersion: 'fast-quotes-heartbeat.v2',
       checkedAt: attemptedAt,
-      publishedAt: snapshotWritten
-        ? attemptedAt
-        : typeof current?.['generatedAt'] === 'string'
-          ? current['generatedAt']
-          : null,
+      publishedAt: current?.['generatedAt'] ?? null,
       status: 'published',
       revision: snapshot.revision,
       coverage: snapshot.coverage,

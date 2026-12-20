@@ -13,7 +13,7 @@ handoffs. Adapted from pstack `/why` and `/recall` (2026-10-25): the sources are
 3. If the code looks defensive (a hold, a fallback, a stale guard, a retry, a latch), look for the incident it answers:
    the P entry whose symptom it prevents. A guard with no P/R reference is a finding, not a reason to delete it.
 
-## Reply (in Korean, this order)
+## Reply
 - **질문과 대상 코드** — file:line range.
 - **확인된 것** — each claim with its source (commit sha, P/R/QA id, CHANGELOG version, file:line).
 - **추정** — what the sources suggest but do not state, marked as such. Never promote an inference to a finding.
@@ -25,4 +25,4 @@ handoffs. Adapted from pstack `/why` and `/recall` (2026-10-25): the sources are
 ## Rules
 - Read-only. Recency bias is the common error: the last commit is often a merge or a sweep; trace the version tag in the
   comment back to its CHANGELOG entry.
-- When a doc and the code disagree, the code is what runs; say which doc is stale (CLAUDE.md, 2026-10-25).
+- Report material differences between observed behavior and policy.

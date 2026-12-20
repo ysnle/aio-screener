@@ -2935,7 +2935,7 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   const row = (month, date) => `<div class="row fomc-meeting"><div class="fomc-meeting__month col-xs-5"><strong>${month}</strong></div><div class="fomc-meeting__date col-xs-4">${date}</div></div>`;
   const panel = (year, rows) => `<div class="panel"><div class="panel-heading"><h4><a id="${year}">${year} FOMC Meetings</a></h4></div>${rows.map(([m, d]) => row(m, d)).join('')}<div class="panel-footer">* Meeting associated with a Summary of Economic Projections.</div></div>`;
   const y2026 = [['January', '27-28'], ['March', '17-18*'], ['April', '28-29'], ['June', '16-17*'], ['July', '28-29'], ['August', '22 (notation vote)'], ['September', '15-16*'], ['Oct/Nov', '31-1'], ['December', '8-9*']];
-  const y2027 = [['January', '26-27'], ['March', '16-17*'], ['April', '27-28'], ['June', '8-9*'], ['July', '27-28'], ['September', '14-15*'], ['October', '26-27'], ['December', '7-8*']];
+  const y2027 = [['January', '26-27'], ['March', '16-17*'], ['April', '27-28'], ['June', '8-9*'], ['July', '27-28'], ['September', '14-15*'], ['October', '26-27'], ['November', '16-17*']];
   const html = panel(2026, y2026) + panel(2027, y2027) + panel(2025, y2026.slice(0, 3));
   const now = Date.parse('2026-10-13T09:00:00Z');
   const parsed = parseFomcCalendarHtml(html);
@@ -2961,7 +2961,9 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
       pending.ok && next.length === 8 && next.every((event) => event.sep === null) && pending.events.filter((event) => event.date.startsWith('2026-') && event.sep === true).length === 4
         && pending.sepState?.[2026] === 'marked' && pending.sepState?.[2027] === 'not-yet-marked'
         && !partial.ok
-        && merged.fomc.accepted && merged.schedules['us-fomc'].includes('2027-12-08') && !Object.keys(merged.fomc.sep).some((date) => date.startsWith('2027-')), JSON.stringify({ pending: pending.reason, partial: partial.reason }));
+        && merged.fomc.accepted && merged.schedules['us-fomc'].includes('2027-11-17')
+        && !merged.schedules['us-fomc'].includes('2027-12-08') && !merged.schedules['us-fomc'].includes('2027-10-27')
+        && next.filter(event => event.calendarId === 'us-fomc').length === 7 && !Object.keys(merged.fomc.sep).some((date) => date.startsWith('2027-')), JSON.stringify({ pending: pending.reason, partial: partial.reason }));
     // From 2027-01-01 the 2027 panel is the current year. If the Fed has not marked its projection meetings yet, the
     // parse is accepted with sep unknown ('not-yet-marked') instead of rejected (a rejection froze the schedule on the
     // previous parse); a partly marked current year is still an anomaly.
@@ -2973,6 +2975,9 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
         && currentPending.ok && currentPending.years.join() === '2027' && currentPending.events.every((event) => event.sep === null)
         && !currentPartial.ok && /sep-count:1/.test(currentPartial.reason || ''), JSON.stringify({ currentUnmarked: currentUnmarked.reason, currentPending: currentPending.reason, currentPartial: currentPartial.reason }));
   }
+  check('2027 revised panel excludes the strategy meeting and refuses pre-revision dates',
+    selected.events.some(event => event.calendarId === 'us-fomc-strategy' && event.date === '2027-10-27')
+      && !selectFomcMeetings(parseFomcCalendarHtml(panel(2027, [...y2027.slice(0, 7), ['December', '7-8*']])), Date.parse('2027-01-04T00:00Z')).ok);
   const memory = new Map();
   let fetches = 0;
   const io = (text) => ({

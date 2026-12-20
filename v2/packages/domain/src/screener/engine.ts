@@ -15,7 +15,7 @@ import {
   type SessionDiffFlip,
   type SessionDiffResult,
 } from '@aio/contracts';
-import { resolveMarketCalendarSession } from '../calendar/sessions';
+import { countTradingSessionsBetween, resolveMarketCalendarSession } from '../calendar/sessions';
 
 export const SCREEN_ENGINE_VERSION = 'screen-engine.v8-ts' as const;
 
@@ -326,14 +326,34 @@ interface InternalEvalEntry {
   readonly decidingReason: string | null;
   readonly missingRequiredFields: string[];
   readonly trace: LeafTrace[];
+  readonly observed?: RowEvaluation['observed'];
+}
+
+// Keep AND/OR/NOT and hard gates intact. Only missing leaves are undecided.
+function observedCondition(node: ScreenConditionNode): ScreenConditionNode {
+  if (node.type === 'and' || node.type === 'or') return { ...node, children: node.children.map(observedCondition) };
+  if (node.type === 'not') return { ...node, child: observedCondition(node.child) };
+  return { ...node, nullPolicy: 'unknown' };
 }
 
 export function runScreen(params: RunScreenParams): ScreenRunResult {
   const compiled = compileScreenDefinition(params.definition);
   const modelFingerprint = screenModelFingerprint(params.definition, params.rankingIdentity ?? null);
 
+  let observedScreen: CompiledScreen | undefined;
   const rawEvals: InternalEvalEntry[] = params.rows.map((row, inputIndex) => {
     const res = compiled.evaluate(row);
+    let observed: RowEvaluation['observed'];
+    if (res.trace.some(t => t.missingPolicy === 'reject' || t.missingPolicy === 'pass')) {
+      observedScreen ??= compileScreenDefinition({
+        ...params.definition,
+        nullPolicy: 'unknown',
+        filtersAST: observedCondition(params.definition.filtersAST),
+        hardGates: (params.definition.hardGates ?? []).map(observedCondition),
+      });
+      const { state, decidingReason } = observedScreen.evaluate(row);
+      observed = { state, decidingReason };
+    }
     const rankScore = parseFiniteNumber(readField(row, params.definition.ranking.field));
     const rankingState: RowEvaluation['rankingState'] =
       res.state !== 'pass' ? 'not_requested' : rankScore === null ? 'unavailable' : 'ranked';
@@ -346,6 +366,7 @@ export function runScreen(params: RunScreenParams): ScreenRunResult {
       decidingReason: res.decidingReason,
       missingRequiredFields: [...res.missingRequiredFields],
       trace: [...res.trace],
+      observed,
     };
   });
 
@@ -384,6 +405,7 @@ export function runScreen(params: RunScreenParams): ScreenRunResult {
     decidingReason: entry.decidingReason,
     missingRequiredFields: entry.missingRequiredFields,
     trace: entry.trace,
+    ...(entry.observed ? { observed: entry.observed } : {}),
   }));
 
   const passed = rawEvals.filter((e) => e.state === 'pass').length;
@@ -438,8 +460,20 @@ export function runScreen(params: RunScreenParams): ScreenRunResult {
   };
 }
 
-function isClosedMarketDay(market: MarketCode, date: IsoDay): boolean {
-  return resolveMarketCalendarSession(market, date).status === 'closed';
+function isUnconfirmedSession(market: MarketCode, date: IsoDay): boolean {
+  return resolveMarketCalendarSession(market, date).status !== 'open';
+}
+
+// Explicit null policies control the single-day list. A policy-filled value
+// is not an observation for comparing sessions.
+function comparisonRow(row: RowEvaluation): RowEvaluation {
+  if (!row.trace.some(t => t.missingPolicy === 'reject' || t.missingPolicy === 'pass')) return row;
+  return {
+    ...row,
+    // Older runs lack the observed result. Hold their uncertain comparisons.
+    ...(row.observed ?? { state: 'unknown', decidingReason: null }),
+    trace: row.trace.map(t => t.missingPolicy ? { ...t, verdict: 'unknown' } : t),
+  };
 }
 
 function computeFlips(
@@ -477,16 +511,20 @@ export function diffScreenRuns(prev: ScreenRunResult, cur: ScreenRunResult): Ses
   if (prev.definitionHash !== cur.definitionHash) return { comparable: false, why: 'definition' };
   if (prev.modelFingerprint !== cur.modelFingerprint) return { comparable: false, why: 'model' };
   if (prev.market !== cur.market) return { comparable: false, why: 'market' };
-  if (isClosedMarketDay(prev.market, prev.asOf) || isClosedMarketDay(cur.market, cur.asOf)) {
+  if (isUnconfirmedSession(prev.market, prev.asOf) || isUnconfirmedSession(cur.market, cur.asOf)) {
     return { comparable: false, why: 'not_session' };
   }
   if (prev.asOf === cur.asOf) return { comparable: false, why: 'same_session' };
   if (cur.asOf < prev.asOf) return { comparable: false, why: 'older_session' };
 
+  if (countTradingSessionsBetween(prev.asOf, cur.asOf, cur.market) !== 1) {
+    return { comparable: false, why: 'missing' };
+  }
+
   const prevMap = new Map<string, RowEvaluation>();
-  for (const row of prev.evaluations) prevMap.set(row.symbol, row);
+  for (const row of prev.evaluations) prevMap.set(row.symbol, comparisonRow(row));
   const curMap = new Map<string, RowEvaluation>();
-  for (const row of cur.evaluations) curMap.set(row.symbol, row);
+  for (const row of cur.evaluations) curMap.set(row.symbol, comparisonRow(row));
 
   const entered: SessionDiffEntry[] = [];
   const left: SessionDiffEntry[] = [];
@@ -505,13 +543,13 @@ export function diffScreenRuns(prev: ScreenRunResult, cur: ScreenRunResult): Ses
     if (!cEval) continue;
     if (pEval.state === cEval.state) {
       kept.push(symbol);
-    } else if (cEval.state === 'pass') {
+    } else if (pEval.state === 'fail' && cEval.state === 'pass') {
       entered.push({
         symbol,
         fromState: pEval.state,
         toState: 'pass',
         reason: null,
-        flips: computeFlips(pEval, cEval, (from, to) => from !== 'pass' && to === 'pass'),
+        flips: computeFlips(pEval, cEval, (from, to) => from === 'fail' && to === 'pass'),
       });
     } else if (pEval.state === 'pass' && cEval.state === 'fail') {
       left.push({
@@ -530,13 +568,12 @@ export function diffScreenRuns(prev: ScreenRunResult, cur: ScreenRunResult): Ses
         flips: computeFlips(pEval, cEval, (from, to) => from !== 'unknown' && to === 'unknown'),
       });
     } else {
-      // pEval.state === 'unknown' && cEval.state === 'fail'
       fromUnknown.push({
         symbol,
         fromState: 'unknown',
-        toState: 'fail',
+        toState: cEval.state,
         reason: cEval.decidingReason,
-        flips: computeFlips(pEval, cEval, (from, to) => from === 'unknown' && to === 'fail'),
+        flips: computeFlips(pEval, cEval, (from, to) => from === 'unknown' && to !== 'unknown'),
       });
     }
   }

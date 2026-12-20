@@ -137,6 +137,7 @@ if (process.argv.includes('--write-baseline')) {
   const hits = [];
   for (const file of productFiles) {
     read(file).split('\n').forEach((line, index) => {
+      if (/\[DEBUG-[0-9a-f]{4}\]/i.test(line)) errors.push(file + ':' + (index + 1) + ' temporary diagnostic tag in product code');
       if (FILTER_LINE.test(line)) return;
       if (PICTOGRAPH.test(line.replace(ALLOWED, ''))) hits.push(`${file}:${index + 1}`);
     });

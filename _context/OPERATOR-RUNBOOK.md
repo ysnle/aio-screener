@@ -75,6 +75,7 @@ Settings → Secrets and variables → Actions → **Secrets**에 등록한다.
 
 | 이름 | 사용하는 워크플로 | 없을 때 결과 |
 |---|---|---|
+| `VITE_QUOTES_WORKER_URL` | `ci.yml` | v2 빌드에 포함되는 공개 시세 주소다. 비어 있거나 허용 목록과 다르면 시세 띠를 숨긴다. 주소 변경은 다음 빌드부터 반영된다. |
 | `SEC_USER_AGENT` | `refresh-data.yml`, `refresh-screener.yml` | SEC fair-access 정책상 필수다. 없으면 SEC 레인이 `operator_configuration_required`를 쓰고 **아무것도 수집하지 않은 채 통과**한다 — 조용한 결손이므로 가장 먼저 확인할 항목이다. |
 | `AIO_PROXY_URL` | `deploy-ai-proxy.yml`, `refresh-data.yml` | 기본값(`https://aio-proxy.zmfhd007.workers.dev`)으로 검증한다. 커스텀 도메인이면 반드시 설정한다. |
 | `AIO_FAST_QUOTES_URL` | `deploy-data-plane.yml` | 기본 Worker URL로 스모크 검사한다. |
@@ -154,3 +155,25 @@ Settings → Secrets and variables → Actions → **Secrets**에 등록한다.
 
 - 커밋·푸시·배포는 명시적 요청이 있을 때만 수행한다. 자동화도 이 경계를 지킨다.
 - 이 문서는 검증 가능한 사실만 담는다. 시크릿 값·토큰·계정 식별자는 절대 기록하지 않는다.
+
+## 9. 작업 분리와 릴리스 기록
+
+- Work on `main`. A job of several days or a structure change runs alone on a worktree branch (bump and record there; after the push fast-forward the local `main`). Parallel threads use branches with disjoint files and put record entries in `_artifacts/pending-records/<thread>/` (no bump or record-fix). Before a push: `git fetch origin`, merge `origin/main` (a conflict under `public-data/` takes main's file: only producers write there); push only with no unmerged paths or conflict markers, as its own command.
+- 다른 스레드와 병렬로 일할 때는 `bump-version`·`record-fix`를 돌리지 않고 기록 항목을 `_artifacts/pending-records/<스레드>/`에 둔다. 새 assertion은 다음 릴리스(현재 버전+1)를 인용한다. 통합 때 `node scripts/apply-pending-records.mjs --dry-run` 후 `--apply`로 그 릴리스에 한 번에 기록한다.
+- Versions: `node scripts/bump-version.mjs <version>` only (R1). Records: `node scripts/record-fix.mjs`; a P entry only when a wrong value reached users or the defect class is new, otherwise a change-only entry. The rule ledger is open: record-fix adds an R when the entry carries `r`, but a new defect first adds a case to its principle's gate.
+- New text pins on product source are refused (`ci-text-pin-ratchet-check`); checks state their own rows, never live values or expiring dates.
+- Every recurring failure ends in an executable gate (CI script, runtime audit or regression test); a QA row or rule counts as prevention only with its `verify_by` gate. A deploy-only failure class also gets a predicate in `ci-live-invariant-check.mjs`.
+- A batch that declares something complete and edits the gate that checks it re-derives the counts from source, says how, and fixes the declaration, never the gate.
+
+### 생성 파일 — 손으로 고치지 않는다
+
+- `.claude/agents/*`·`.codex/agents/*` ← `architecture/agent-profiles.json` → `node scripts/sync-agent-profiles.mjs`
+- `.agents/skills/` ← `.claude/skills/` → `node scripts/sync-agent-skills.mjs`
+- `_context/CURRENT-STATE.md`·`_context/CONTEXT-CATALOG.json` → `node scripts/generate-workspace-state.mjs --write`
+- `outcome-stamps.js` → `node scripts/build-outcome-stamps.mjs --write`
+- `*.expect.md` → `node scripts/ci-expect-output-check.mjs --update` (바뀐 출력 diff를 읽고 확인)
+
+### 환경 준비
+
+- 클라우드 환경의 의존성 또는 브라우저 준비가 필요할 때 `node scripts/cloud-session-setup.mjs`를 한 번 돌린다(세션 시작 안내가 필요 여부를 알려 준다).
+- 얕은 클론 여부는 `git rev-parse --is-shallow-repository`, 커밋 존재 여부는 `git cat-file -e`로 확인한다.

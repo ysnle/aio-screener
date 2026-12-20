@@ -11,7 +11,7 @@ Use this reference for any defect, regression, runtime error, broken UI path, st
 5. Add a negative-control check that fails on the pre-fix state when the defect can recur.
 6. Record through `record-fix`: a new P entry in `_context/BUG-POSTMORTEM.md` only when a wrong value reached users or the class is new; otherwise a change-only entry.
 7. Promote a repeated failure pattern to `_context/RULES.md` and QA when applicable.
-8. Bump version with R1 7-surface sync when versioned surfaces changed.
+8. Use the shared versioning contract for versioned changes.
 
 Do not require browser evidence for a non-UI defect. Do require browser interaction before claiming a visible UI defect is resolved; if browser control is unavailable, report runtime/static success and browser verification as BLOCKED.
 

@@ -1,14 +1,20 @@
 // Shared drive helpers and the per-feature runner for verify-aio.
 // Every assertion waits for an observable state; a step never passes on loading placeholders.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { evidenceRoot, repoVersion } from './instance.mjs';
 
 export const NAV = (label) => `.sidebar .nav-item[role="button"]:has(.label:text-is("${label}"))`;
 export const TAB = (label) => `#aio-hub-tabs button.aio-hub-tab:text-is("${label}")`;
 // Loading/placeholder copy the shell prints before data arrives. A text check must never accept these.
 export const PLACEHOLDER = /^(—|-|판정 대기|불러오는 중|.*불러오는 중입니다\.?|기록을 불러오는 중입니다\.?|종가 기록을 불러오는 중입니다\.?|순위 자료를 불러오는 중입니다\.?)$/;
-// Cross-origin provider calls are CORS-blocked from 127.0.0.1 (the Worker allows the Pages origin only).
+// R681: local origins may be enabled on the Worker. Block before any page loads.
+export async function protectAi(context, allowPaid) {
+  if (!allowPaid) {
+    await context.route(url => /\/ai\/?$/i.test(url.pathname), route => route.abort('blockedbyclient'));
+  }
+}
+
 export const NETWORK_NOISE = /CORS policy|Failed to load resource|net::ERR_|\[AIO:api\]/;
 
 export const activePage = (page) => page.evaluate(() => document.querySelector('.page.active')?.id || null);
@@ -89,10 +95,16 @@ export async function bootPage(context, baseUrl, viewport) {
 // tablet: iPad portrait (820x1180) — the desktop and phone runs alone do not show the one-column tablet layout (R669).
 export const VIEWPORTS = { desktop: { width: 1440, height: 1000 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
 
-export async function driveOne(browser, id, spec, { baseUrl, run, viewport, sendAi }) {
+export async function driveOne(browser, id, spec, { baseUrl, run, viewport, sendAi, video = false }) {
   const dir = join(evidenceRoot, run, `${id}-${viewport}`);
   mkdirSync(dir, { recursive: true });
-  const context = await browser.newContext({ viewport: VIEWPORTS[viewport] || VIEWPORTS.desktop, locale: 'ko-KR', serviceWorkers: 'block' });
+  const size = VIEWPORTS[viewport] || VIEWPORTS.desktop;
+  const context = await browser.newContext({
+    viewport: size, locale: 'ko-KR', serviceWorkers: 'block',
+    recordVideo: video ? { dir, size } : undefined
+  });
+  const recordings = [];
+  if (video) context.on('page', (p) => recordings.push(p.video()));
   const consoleErrors = [];
   const pageErrors = [];
   const failedLocal = [];
@@ -104,11 +116,13 @@ export async function driveOne(browser, id, spec, { baseUrl, run, viewport, send
   let ok = true;
   let page = null;
   try {
+    const allowPaid = sendAi === true && id === 'ai-panel' && new URL(baseUrl).origin === 'https://ysnle.github.io';
+    await protectAi(context, allowPaid);
     page = await bootPage(context, baseUrl, viewport);
     for (const [label, fn] of spec.steps) {
       const started = Date.now();
       try {
-        const observed = await fn(page, { sendAi, baseUrl, viewport, context });
+        const observed = await fn(page, { sendAi: allowPaid, baseUrl, viewport, context });
         steps.push({ step: label, ok: true, ms: Date.now() - started, observed });
       } catch (e) {
         ok = false;
@@ -126,11 +140,26 @@ export async function driveOne(browser, id, spec, { baseUrl, run, viewport, send
   } finally {
     await context.close();
   }
+  const videos = [];
+  if (video) {
+    try {
+      if (!recordings.length) throw new Error('No recorded page');
+      for (const recording of recordings) {
+        const path = await recording.path();
+        const bytes = statSync(path).size;
+        if (!bytes) throw new Error('Empty recording');
+        videos.push({ file: basename(path), bytes });
+      }
+    } catch (e) {
+      ok = false;
+      steps.push({ step: 'video', ok: false, error: e.message });
+    }
+  }
   if (failedLocal.length || pageErrors.length) ok = false;
   const unexpectedConsoleErrors = consoleErrors.filter((e) => !NETWORK_NOISE.test(e)).map((e) => e.slice(0, 300));
   const report = {
     feature: id, title: spec.title, viewport, ok, url: baseUrl, version: repoVersion(), finishedAt: new Date().toISOString(),
-    steps, pageErrors, unexpectedConsoleErrors, networkNoiseCount: consoleErrors.length - unexpectedConsoleErrors.length, failedLocalRequests: failedLocal
+    ...(video && { videos }), steps, pageErrors, unexpectedConsoleErrors, networkNoiseCount: consoleErrors.length - unexpectedConsoleErrors.length, failedLocalRequests: failedLocal
   };
   writeFileSync(join(dir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${id} [${viewport}] — ${steps.filter((s) => s.ok).length}/${spec.steps.length} steps, uncaught ${pageErrors.length}, unexpected console ${unexpectedConsoleErrors.length} (+${report.networkNoiseCount} CORS/network noise), local 4xx/5xx ${failedLocal.length} → ${dir}`);

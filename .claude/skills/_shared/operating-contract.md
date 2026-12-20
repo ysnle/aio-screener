@@ -1,49 +1,13 @@
 # AIO Skill Operating Contract
 
-Use this contract for every canonical AIO skill in `.claude/skills` and the tracked generated Codex mirror in `.agents/skills`. A skill is invoked by its own name; `.claude/commands` holds only commands with their own procedure.
+Use the goal, deliverable and acceptance criteria in AGENTS.md. Reuse _context/CURRENT-STATE.md and load only relevant references. A skill supplies domain checks within the user's request. Its examples and self-evals do not expand scope or require a separate report.
 
-## Canonical Surface
+## Evidence
 
-- Treat `.claude/skills` as the tracked single source of truth.
-- Treat `.agents/skills` as a tracked generated discovery mirror only. Never edit mirror content independently.
-- Materialize or refresh the mirror with `node scripts/sync-agent-skills.mjs`.
-- For skill/mirror/workspace changes, run `node scripts/sync-agent-skills.mjs --check` at closeout; absence or drift is a failure.
+- For defects, use `node scripts/prior-fixes.mjs <files>` to find the responsible module and regression cases.
+- Verify the requested outcome directly. Reuse passing evidence while its inputs remain valid. Fix related failures and rerun. For a changed scope, include newly affected checks.
+- Edit .claude/skills, generate .agents/skills with `node scripts/sync-agent-skills.mjs`, verify with `--check`. Run `node scripts/ci-skill-contract-check.mjs` and `node scripts/ci-workflow-compaction-check.mjs` for skill changes. Fixtures prove structure only.
+- Agent and hook changes need `node scripts/ci-workspace-contract-check.mjs`. Verify generated profiles with `node scripts/sync-agent-profiles.mjs --check`.
+- For versioned changes use `node scripts/bump-version.mjs <version>` and verify the resulting surfaces with `node scripts/ci-version-check.mjs`.
 
-## Mandatory Preflight
-
-1. Read the triggered `SKILL.md` completely.
-2. Follow AGENTS.md (its routing table names where each kind of task reads): read `_context/CURRENT-STATE.md` once. Reuse unchanged context.
-3. Load only the references needed for the current task; linked files are options, not a requirement to read them all.
-4. Infer scope, completion, and evidence from the user request. User instructions override skill guidance. Carry authorized implementation through verification and related fixes; do not stop for redundant approval.
-5. Route dated market-value updates to `data-refresh`, supplied research to `integrate`, defects to `bug-fix`, and verification to `post-edit-qa` when specialized guidance is needed. These are task boundaries, not an automatic skill chain: the primary workflow can run its required tests directly.
-6. Search large ledgers by relevant term/ID; never load RULES, BUG, QA, or KNOWLEDGE in full by default.
-7. Before changing a code file, run `node scripts/prior-fixes.mjs <files>` and read the entries it lists (the post-edit hook prints them on the first edit too). If the change repeats one of their classes, fix the owner those entries name or close the class with a behaviour gate; do not add one more branch beside them (v59.84 recurrence analysis).
-
-## Evidence Closeout
-
-Close every change with evidence, not notes only.
-
-- Code/data/doc changes require the relevant executable gate. Reuse passing evidence until a changed input, failure, or unresolved risk warrants rerunning it. Small reversible edits do not require new tests that mirror implementation.
-- Skill-facing edits require `node scripts/ci-skill-contract-check.mjs` and `node scripts/ci-workflow-compaction-check.mjs`.
-- Skill prompt/eval changes require `node scripts/ci-skill-contract-check.mjs`; fixture PASS does not count as an independent behavioral run.
-- Codex mirror changes require `node scripts/sync-agent-skills.mjs --check`.
-- Agent/hook/workspace changes require `node scripts/ci-workspace-contract-check.mjs` and `node scripts/sync-agent-profiles.mjs --check` when profiles changed.
-- Versioned changes use `node scripts/bump-version.mjs <version>` and keep R1 as the surfaces that script patches (its header lists them; `ci-version-check.mjs` verifies).
-- BUG/QA/RULES/CHANGELOG updates are required when the triggered skill says they are required.
-
-Use the strongest evidence actually available: static checks, runtime/headless checks, browser interaction, and external/live checks are distinct levels. Never promote one level to another in the final report.
-
-## Binary Self-Eval
-
-Use applicable checks at closeout; mark unrelated items N/A rather than expanding the task:
-
-| ID | Question |
-|----|----------|
-| SG1 | Are the next files to read explicit and minimal? |
-| SG2 | Does every repeated failure map to a binary eval or executable gate? |
-| SG3 | Did the change avoid adding stale parallel paths? |
-| SG4 | Are verified, blocked, and unverified surfaces separated? |
-| SG5 | If a document was added, moved or deleted, does the AGENTS.md routing table still point at real files? |
-| SG6 | Is the tracked `.agents` mirror present and synchronized? |
-| SG7 | Are current facts loaded from generated state instead of copied historical constants? |
-| SG8 | If behavior quality is claimed, did independent task-prompt execution actually run? |
+Report material gaps and limitations. Claims about model behavior need independent task runs.

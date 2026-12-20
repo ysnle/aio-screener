@@ -2,17 +2,9 @@
 
 Use this reference when writing the final QA report.
 
-## Required Sections
+## Result
 
-1. Summary with PASS/WARN/FAIL.
-2. Touched surfaces.
-3. Tier results.
-4. FAIL items requiring immediate fix.
-5. WARN items requiring user or future review.
-6. Fixed items.
-7. Gates run with exact command names.
-8. Unverified or blocked surfaces.
-9. Risk and how to revert (main has no PR template, so the report carries it): the riskiest path touched (REVIEW.md risk paths named), what a user would see if it is wrong, and the one step that undoes it (`git revert <sha>`, a flag, a redeploy).
+Lead with the outcome. Link the artifact or report and identify the checks that support it. Include meaningful limitations, failures and unresolved decisions. For risky changes describe user impact and rollback. Group related evidence and omit empty sections.
 
 ## Not Evidence (2026-10-28)
 

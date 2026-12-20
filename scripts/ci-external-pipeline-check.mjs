@@ -13,7 +13,8 @@ import { summarizeOperationalChecks, marketAnalysisDiagnostic, aiProviderRefusal
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
 const mode = args[args.indexOf('--mode') + 1] || 'observe';
-const localVersion = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8')).version;
+const localVersion = 'v' + JSON.parse(readFileSync(join(root, 'v2/package.json'), 'utf8')).version;
+const configRevision = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8')).version;
 const endpoints = JSON.parse(readFileSync(join(root, 'architecture', 'worker-endpoints.json'), 'utf8'));
 const proxyToml = readFileSync(join(root, 'worker', 'wrangler.proxy.toml'), 'utf8');
 const proxyExpectedRevision = proxyToml.match(/^AIO_APP_REVISION\s*=\s*"([^"]+)"/m)?.[1] || null;
@@ -64,18 +65,27 @@ async function observeOnce() {
   result.checks = [];
   result.warnings = [];
   result.observedAt = new Date().toISOString();
+  // V2 serves converted snapshots. Audit producer inputs at the exact deployed commit,
+  // independently of the CDN asset and snapshot hash checks in ci-live-invariant-check.
+  const release = fetchJson(pagesBase + '/deployment.json');
+  const source = async path => {
+    const { body } = await release;
+    const sha = path === 'v2/package.json' && body?.releaseMode === 'data-overlay' ? body.codeSha : body?.sourceSha;
+    if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('No exact release source for ' + path);
+    return fetchJson('https://raw.githubusercontent.com/ysnle/aio-screener/' + sha + '/' + path);
+  };
   const pageNames = ['version', 'deployment', 'config', 'data', 'screener', 'telegram', 'snapshot', 'operations', 'reconciliation'];
   // One missing artifact must not hide every other plane's diagnostics.
   const pagesPromise = Promise.allSettled([
-    fetchJson(`${pagesBase}/version.json`),
-    fetchJson(`${pagesBase}/deployment.json`),
+    source('v2/package.json').then(r => ({ ...r, body: { version: 'v' + r.body.version } })),
+    release,
     fetchJson(`${pagesBase}/public-config.json`),
-    fetchJson(`${pagesBase}/public-data/data.json`),
-    fetchJson(`${pagesBase}/public-data/screener.json`),
-    fetchJson(`${pagesBase}/public-data/telegram-digest.json`),
-    fetchJson(`${pagesBase}/public-data/market-snapshot.json`),
-    fetchJson(`${pagesBase}/public-data/operations-status.json`),
-    fetchJson(`${pagesBase}/public-data/reconciliation-status.json`)
+    source('public-data/data.json'),
+    source('public-data/screener.json'),
+    source('public-data/telegram-digest.json'),
+    source('public-data/market-snapshot.json'),
+    source('public-data/operations-status.json'),
+    source('public-data/reconciliation-status.json')
   ]);
   const proxyPromise = fetchJson(`${String(endpoints.proxy.baseUrl).replace(/\/$/, '')}${endpoints.proxy.healthPath || '/health'}`, { headers: { Origin: 'https://ysnle.github.io' } });
   const fastPromise = fetchJson(`${String(endpoints.fastQuotes.baseUrl).replace(/\/$/, '')}${endpoints.fastQuotes.healthPath || '/health'}`);
@@ -100,9 +110,9 @@ async function observeOnce() {
   // The single watch path. Every artifact a screen reads has a row in its workflow's live freshness ledger; the
   // screens grade the same row with the same freshnessState(), so the watchdog and the badge cannot disagree.
   const ledgerWorkflows = [...new Set(Object.values(ARTIFACT_FRESHNESS).filter((entry) => entry.ledger !== false).map((entry) => entry.workflow))];
-  const freshnessPromise = Promise.allSettled(ledgerWorkflows.map((workflow) => fetchJson(`${pagesBase}/${freshnessLedgerPath(workflow)}`)));
+  const freshnessPromise = Promise.allSettled(ledgerWorkflows.map((workflow) => source(freshnessLedgerPath(workflow))));
   // The day ledger and the release calendar, for what the published day is missing (published-completeness.mjs).
-  const completenessPromise = Promise.allSettled([fetchJson(`${pagesBase}/public-data/market-day.json`), fetchJson(`${pagesBase}/public-data/macro-calendar.json`)]);
+  const completenessPromise = Promise.allSettled([source('public-data/market-day.json'), source('public-data/macro-calendar.json')]);
   const [pages, proxy, fast, github, freshness, completenessInputs] = await Promise.allSettled([pagesPromise, proxyPromise, fastPromise, githubPromise, freshnessPromise, completenessPromise]);
   if (mode !== 'refresh-deploy' && freshness.status === 'fulfilled') {
     const nowMs = Date.now();
@@ -143,7 +153,7 @@ async function observeOnce() {
     result.pages = { version: version?.version || null, sourceSha: deployment?.sourceSha || null, attestationRunId: deployment?.attestationRunId || null, deploymentRunId: deployment?.deploymentRunId || null, configRevision: config?.appRevision || null, dataAgeMinutes: dataAge, screenerAgeMinutes: screenerAge, telegramAgeMinutes: telegramAge, snapshotRevision: snapshot?.revision || null, releaseMode: deployment?.releaseMode || 'direct', codeSha: deployment?.codeSha || null };
     check('pages-deployment-identity', deployment?.schemaVersion === 'aio-deployment.v1' && /^[0-9a-f]{40}$/.test(deployment?.sourceSha || '') && deployment?.appRevision === version?.version && Number.isInteger(deployment?.attestationRunId) && Number.isInteger(deployment?.deploymentRunId), JSON.stringify(result.pages));
     if (mode === 'release') check('pages-exact-expected-sha', !!process.env.AIO_EXPECTED_SHA && deployment?.sourceSha === process.env.AIO_EXPECTED_SHA, `live=${deployment?.sourceSha || 'missing'} expected=${process.env.AIO_EXPECTED_SHA || 'missing'}`);
-    check('pages-version-config', version?.version && config?.appRevision === version.version, `version=${version?.version || 'missing'} config=${config?.appRevision || 'missing'}`);
+    check('pages-version-config', version?.version && config?.appRevision === configRevision, `expected=${configRevision} config=${config?.appRevision || 'missing'}`);
     // A data-overlay release keeps the data current on the last code that passed full push CI; the newer code is
     // still unreleased, so this stays an error and names why.
     const overlayNote = deployment?.releaseMode === 'data-overlay' ? ` (data overlay on code ${String(deployment.codeSha || '').slice(0, 12)}: the newest code commit has no successful full push CI)` : '';
@@ -183,7 +193,7 @@ async function observeOnce() {
       check('pages-ai-reading-outage (v60.90)', !outage.analysisOut, outage.analysisOut ? `no fresh verified market reading for ${Math.round(outage.analysisMs / 3600000)} h: ${outage.reason}` : 'the market reading was verified within 12 h');
       if (outage.screens.length) result.warnings.push(`screen readings blocked for 24 h or more: ${outage.screens.join(', ')}`);
       // A refused request body is a code defect, not an outage of the page: it goes to the upkeep issue (held row).
-      const rejected = aiRequestRejections(data, await fetchJson(`${pagesBase}/public-data/event-briefs.json`).catch(() => null));
+      const rejected = aiRequestRejections(data, await source('public-data/event-briefs.json').catch(() => null));
       if (rejected.length) {
         result.warnings.push(`AI request refused as invalid: ${rejected.join('; ')}`);
         if (process.env.AIO_QA_HELD_CHECKS_FILE) appendFileSync(process.env.AIO_QA_HELD_CHECKS_FILE, `${JSON.stringify({ id: 'ai-request-rejected', cause: rejected.join('; ').slice(0, 400) })}\n`);

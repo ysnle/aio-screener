@@ -169,7 +169,7 @@ describe('convertColumnarHistory & latestValid', () => {
 });
 
 describe('buildScreenerSnapshots diff compatibility & range52 without price', () => {
-  it('uses matching modelVersion on prev snapshot and computes range52 algebraically', () => {
+  it('does not manufacture a previous session from returns and computes range52 algebraically', () => {
     const bundle = buildScreenerSnapshots({
       snapshotId: 'test-snap',
       fallbackAsOf: asIsoDay('2026-12-18')!,
@@ -194,7 +194,23 @@ describe('buildScreenerSnapshots diff compatibility & range52 without price', ()
         },
       },
     });
-    expect(bundle.prev.modelVersion).toBe(FACTOR_RANKS_MODEL_VERSION);
+    expect(bundle).not.toHaveProperty('prev');
+    expect(bundle.core.previousAsOf).toBeNull();
+    expect(bundle.core.freshness).toBe('fresh');
+    const old = buildScreenerSnapshots({
+      snapshotId: 'old', fallbackAsOf: asIsoDay('2026-12-18')!,
+      registries: { screenerDb: [], krStockDb: {}, themeMap: [], krThemeMap: {}, koreanNames: {} },
+      screenerFile: { asOf: '2020-01-10', data: { AAPL: { ret1d: 10, ret1m: 10, breakoutAgo: 0 } } },
+    });
+    expect(() => buildScreenerSnapshots({
+      snapshotId: 'undated', fallbackAsOf: asIsoDay('2026-12-18')!,
+      registries: { screenerDb: [], krStockDb: {}, themeMap: [], krThemeMap: {}, koreanNames: {} },
+      screenerFile: { asOf: '2026-12-19T01:00:00Z', data: { AAPL: { price: 10 } } },
+    })).toThrow('Missing market observation date');
+    expect(old.core.freshness).toBe('delayed');
+    expect(old.core.rows[0]?.breakoutAgo).toBe(0);
+    expect(old.core.previousAsOf).toBeNull();
+    expect(old).not.toHaveProperty('prev');
     expect(bundle.core.modelVersion).toBe(FACTOR_RANKS_MODEL_VERSION);
     const ibkr = bundle.core.rows.find((r) => r.symbol === 'IBKR');
     expect(ibkr?.price).toBeNull();

@@ -534,11 +534,24 @@ for (const retired of ['public-data/knowledge/quantitative-labs.json', 'public-d
       fomcEvents.every((event) => event.source === 'fed-official' && (typeof event.sep === 'boolean' || event.sep === null) && event.startDate < event.date)
         && (fomcEvents.length === 0 || ((macroCalendar.schedules?.['us-fomc'] || []).join() === fomcDates && (macroCalendar.schedules?.['us-fed-rate'] || []).join() === fomcDates)),
       `events=${fomcEvents.length}`);
-    const years = [...new Set(fomcEvents.map((event) => event.date.slice(0, 4)))];
+    const strategy = macroCalendar.events.filter(event => event?.calendarId === 'us-fomc-strategy');
+    const meetings = [...fomcEvents, ...strategy];
+    if (macroCalendar.meta?.policyRevision && meetings.some(e => e.date.startsWith('2027-'))) {
+      const expected = json('content/calendar/us-fomc-2027.json');
+      referenceCheck('2027 revised decision dates and strategy session match the annual source',
+        macroCalendar.meta.policyRevision === expected.revisionUrl &&
+        fomcEvents.filter(e => e.date.startsWith('2027-')).map(e => e.date).sort().join() === expected.dates.join() &&
+        strategy.map(e => e.date).join() === expected.strategyOnly.join(), fomcDates);
+    }
+    const years = [...new Set(meetings.map((event) => event.date.slice(0, 4)))].sort();
+    referenceCheck('2027 strategy meetings never enter the policy schedule',
+      strategy.every(event => event.date === '2027-10-27' && event.startDate === '2027-10-26'
+        && event.source === 'fed-official' && (event.sep === false || event.sep === null) && !fomcDates.includes(event.date)),
+      'strategy=' + strategy.length);
     // A later year the Fed has dated but not yet marked carries sep null on every meeting.
     const sepUnknown = (year) => year !== years[0] && fomcEvents.filter((event) => event.date.startsWith(year)).every((event) => event.sep === null);
     referenceCheck('P1731 every published FOMC year has 8 meetings with 4 SEP meetings (v60.14: or none marked yet, after the first year)',
-      years.every((year) => fomcEvents.filter((event) => event.date.startsWith(year)).length === 8 && (sepUnknown(year) || fomcEvents.filter((event) => event.date.startsWith(year) && event.sep === true).length === 4)),
+      years.every((year) => meetings.filter((event) => event.date.startsWith(year)).length === 8 && (sepUnknown(year) || fomcEvents.filter((event) => event.date.startsWith(year) && event.sep === true).length === 4)),
       years.join(','));
     referenceCheck('P1731 FOMC status is declared with its check time', ['ok', 'stale', 'unavailable'].includes(macroCalendar.meta?.fomcStatus)
       && (macroCalendar.meta?.fomcStatus === 'ok') === (macroCalendar.meta?.fomcReason == null), JSON.stringify(macroCalendar.meta));

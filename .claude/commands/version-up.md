@@ -4,7 +4,7 @@ Use the project script for version synchronization.
 
 ## Required Workflow
 
-1. Choose the next monotonically increasing version (R475; R2 is superseded): `v{major}.{patch}` with the canonical form enforced by `bump-version.mjs`; two-digit patches are valid.
+1. Choose the next monotonically increasing version (R475): `v{major}.{patch}` with the canonical form enforced by `bump-version.mjs`; two-digit patches are valid.
 2. Run `node scripts/bump-version.mjs vX.Y` with the bundled Node runtime when `node` is not on PATH.
 3. Write the change summary through `record-fix` (below): it writes `version.json.note` and the CHANGELOG bullets. Do not hand-edit either.
 4. Ensure `CHANGELOG.md` has the current version heading (created by `bump-version`).
@@ -12,7 +12,7 @@ Use the project script for version synchronization.
 
 ## Ledger Recording Flow (record-fix)
 
-Use this instead of hand-editing the P/R/QA/CHANGELOG/note surfaces. The existing steps above still apply.
+Use this instead of hand-editing the P/R/QA/CHANGELOG/note surfaces.
 
 1. `node scripts/bump-version.mjs vX.Y` (creates the `## vX.Y (date)` CHANGELOG heading with its placeholder).
 2. Write an `entry.json` (scratch location, not committed) with `version`, `date`, `p` {title, symptom, root_cause, fix, violated_rule, prevention, verification, files [repo-relative paths the fix changed]}, `r` {title, rule, validation} or null, `qa` [{id, text, verify_by, done}], `qa_section`, `changelog` [bullets] and `note` (`status` is retired and refused). Add `p` only when a wrong value reached users or the defect class is new. Use `{P}`/`{R}` in any text for the allocated ids; never hardcode them. A feature or cleanup (not a defect) omits `p` and `r`: it is a change-only entry that writes the CHANGELOG/note/version state and allocates no P id.

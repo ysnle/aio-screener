@@ -24,16 +24,19 @@ function segment(id) { return screener?.breadth?.segments?.[id] || {}; }
 function historyHas(...keys) { return history.length >= 3 && keys.every((key) => history.some((row) => hasNumber(row?.[key]))); }
 
 // Exercise the annual collector and candidate preview without network or writes.
-const annualCandidates = await collectAnnualOfficialSchedules('2026-09-28');
+const annualCandidates = await collectAnnualOfficialSchedules('2026-12-19');
 const fomc2027 = annualCandidates.byCalendarId['us-fomc']?.years?.find((year) => year.year === 2027);
 assert(annualCandidates.schedules['us-fomc']?.includes('2027-01-27') && fomc2027?.tentative === true,
   'official tentative 2027 FOMC schedule must be included with its status');
-assert(annualCandidates.missingFiles.some((file) => file.calendarId === 'kr-bok' && file.year === 2027)
-  && annualCandidates.missingFiles.some((file) => file.calendarId === 'us-ism-mfg' && file.year === 2027),
+const decisions = annualCandidates.schedules;
+assert(decisions['kr-bok']?.includes('2027-01-14') && decisions['kr-bok'].filter(day => day.startsWith('2027-')).length === 8
+  && decisions['us-fomc']?.includes('2027-11-17') && !decisions['us-fomc'].includes('2027-10-27')
+  && !decisions['us-fomc'].includes('2027-12-08'), 'annual candidates must preserve the revised 2027 policy decisions');
+assert(annualCandidates.missingFiles.some((file) => file.calendarId === 'us-ism-mfg' && file.year === 2027),
 'missing next-year official calendars must remain explicit instead of claiming full annual coverage');
-const previewProcess = spawnSync(process.execPath, ['scripts/preview-macro-calendar.mjs', '--fixture', '-', '--as-of', '2026-12-10'], {
+const previewProcess = spawnSync(process.execPath, ['scripts/preview-macro-calendar.mjs', '--fixture', '-', '--as-of', '2026-12-19'], {
   cwd: process.cwd(), encoding: 'utf8', input: JSON.stringify({
-    asOf: '2026-09-28', schedules: annualCandidates.schedules,
+    asOf: '2026-12-19', schedules: annualCandidates.schedules,
     sourceEvidence: { byCalendarId: annualCandidates.byCalendarId }
   })
 });

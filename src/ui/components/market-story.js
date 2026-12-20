@@ -537,7 +537,7 @@ function weekCause(story, by) {
   const ndx = by('ndx')?.pct, soxx = by('soxx')?.pct;
   const semis = Number.isFinite(ndx) && Number.isFinite(soxx) && (down ? soxx < ndx : soxx > ndx);
   // So-what: the index moved further than the equal weight, so the week's weight sits in the largest names.
-  return ` ${down ? '하락' : '상승'}은 ${semis ? '반도체와 대형 기술주' : '대형 기술주'}가 이끌었고, 동일가중은 그만큼 ${down ? '내리지' : '오르지'} 않아 ${down ? '하락' : '상승'}의 무게는 대형주 쪽입니다.`;
+  return ` ${down ? '하락' : '상승'}은 ${semis ? '반도체와 대형 기술주' : '대형 기술주'}가 이끌었습니다. 동일가중 지수보다 대형주 쪽이 더 움직였습니다. 다음에는 이 격차가 줄어드는지 봅니다.`;
 }
 
 export function renderMarketStory({ documentRef: doc, root, interpretation }) {

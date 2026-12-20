@@ -14,11 +14,11 @@ last_verified: 2026-12-18
 - Version: `v61.17`
 - Architecture: `hybrid-static-shell-native-esm`
 - Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,759 lines / 368,672 bytes
+- App shell: 4,759 lines / 368,698 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,759 | 368,672 |
+| `index.html` | 4,759 | 368,698 |
 | `js/aio-core.js` | 9,010 | 561,330 |
 | `js/aio-data.js` | 4,033 | 279,322 |
 | `js/aio-ui.js` | 1,041 | 58,402 |
@@ -28,7 +28,7 @@ last_verified: 2026-12-18
 
 ## Workspace
 
-- Context documents: 31; preflight reads current state once; the AGENTS.md routing table names the rest.
+- Context documents: 31; use the AGENTS.md routing table to select references.
 - Skills: 8; command wrappers: 8; agent profiles: 4.
 - Workflows: 18; CI scripts: 226.
 - Ledgers: latest rule R756; latest postmortem P3127; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
@@ -49,7 +49,7 @@ last_verified: 2026-12-18
 
 ## Read Policy
 
-1. Read this file once at task start; the routing table in `AGENTS.md` names what each task reads next. Reuse unchanged context.
-2. Search `RULES.md`, `BUG-POSTMORTEM.md`, `QA-CHECKLIST.md`, and `KNOWLEDGE-BASE.md` for matching IDs/terms; do not load the full ledgers by default.
+1. Consult this file for workspace facts; the routing table in `AGENTS.md` names what each task reads next. Reuse unchanged context.
+2. For defects or policy questions search `RULES.md`, `BUG-POSTMORTEM.md`, `QA-CHECKLIST.md`, and `KNOWLEDGE-BASE.md` for matching IDs/terms; do not load the full ledgers by default.
 3. Use `CONTEXT-CATALOG.json` to locate current handoffs and historical snapshots.
 4. Re-run `node scripts/ci-workspace-contract-check.mjs` whenever docs, skills, agents, hooks, or workflows change.

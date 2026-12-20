@@ -1,0 +1,134 @@
+import { briefSummary } from './brief-summary';
+import { expect, it, vi } from 'vitest';
+import { IsoDaySchema, IsoTimestampSchema, TIER_0_INSTRUMENTS, type ObservationFact } from '@aio/contracts';
+import { adaptQuotes, quoteEndpoint, readQuotes } from './fast-quotes';
+import { askSharedAi } from './shared-ai';
+
+const now = Date.UTC(2026, 6, 6, 15);
+const observedAt = new Date(now).toISOString();
+const quotes = TIER_0_INSTRUMENTS.map(def => ({ ...def, value: 103, observedAt, quality: 'CURRENT', session: 'REGULAR' }));
+const quality = { freshObserved: 15, retainedInstruments: ['^IXIC'] };
+const common = { quotes, status: 'published', coverage: { observed: 16, required: 16 }, generatedAt: observedAt };
+const legacy = { ...common, schemaVersion: 'market-snapshot-v2', quality };
+const isolated = { ...common, schemaVersion: 'fast-quotes-v2', coverage: { ...common.coverage, freshObserved: 15 }, retainedInstruments: quality.retainedInstruments };
+
+it('accepts the two public schemas, independently ages observations and rejects mixed data', () => {
+  expect(adaptQuotes(legacy, now)).toEqual(adaptQuotes(isolated, now));
+  expect(adaptQuotes(legacy, now)[0]?.status).toBe('최신');
+  expect(adaptQuotes(legacy, now)[1]?.status).toBe('지연');
+  expect(adaptQuotes(legacy, now + 660_000)[0]?.status).toBe('지연');
+  expect(adaptQuotes({ ...legacy, quotes: [{ ...quotes[0], observedAt: null }, ...quotes.slice(1)] }, now)[0]?.value).toBeNull();
+  for (const invalid of [{ status: 'failed' }, { quotes: quotes.slice(1) }, { quality: { ...quality, freshObserved: 11 } },
+    { quotes: [quotes[1], ...quotes.slice(1)] }, { quotes: [{ ...quotes[0], unit: 'percent' }, ...quotes.slice(1)] }]) {
+    expect(() => adaptQuotes({ ...legacy, ...invalid }, now)).toThrow();
+  }
+  expect(() => adaptQuotes(isolated, now + 86401_000)).toThrow();
+  expect(quoteEndpoint('https://aio-screener-data-plane.zmfhd007.workers.dev/')).toMatch(/\/quotes$/);
+  expect(quoteEndpoint('https://aio-screener-v2-worker.zmfhd007.workers.dev')).toMatch(/\/quotes$/);
+  expect(quoteEndpoint('https://other.example')).toBeNull();
+  expect(quoteEndpoint()).toBeNull();
+});
+
+const context = { workspace: 'stock' as const, symbol: 'NVDA', sessionDate: null, trades: ['private'] };
+const facts: ObservationFact[] = [{ id: 'a', label: '자료', observation: { kind: 'ok', value: 103, asOf: IsoDaySchema.parse('2026-07-06'), unit: 'index', source: 'test' } }];
+const message = (text: string) => ({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text }] });
+it('uses a single shared Worker request and keeps private data out', async () => {
+  const mock = vi.fn(async (_path: string, _init: RequestInit) => Response.json(message('자료가 부족합니다.'), { headers: { 'X-AIO-Budget-State': 'low' } }));
+  const input = facts.map(fact => ({ ...fact, account: 'private', observation: { ...fact.observation, extra: 'private' } }));
+  const reply = await askSharedAi(mock, '요약', context, input, new AbortController().signal);
+  expect(reply.budget).toBe('low');
+  expect(mock).toHaveBeenCalledTimes(1);
+  const [path, init] = mock.mock.calls[0]!;
+  expect(path).toBe('/ai');
+  expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'X-AIO-Idempotency-Key': expect.stringMatching(/^[a-f0-9-]{36}$/) });
+  expect(init.body).not.toContain('private');
+  expect(Object.keys(JSON.parse(String(init.body))).sort()).toEqual(['max_tokens', 'messages', 'stream', 'system']);
+});
+it('withholds unsupported numbers, orders and incomplete responses without retries', async () => {
+  for (const response of [Response.json(message('지금 매수하세요')), Response.json(message('상승 확률 92%')),
+    Response.json(message('현재 998877점입니다.')), Response.json({ content: [] }), new Response(null, { status: 429 })]) {
+    const mock = vi.fn(async () => response);
+    await expect(askSharedAi(mock, '요약', context, facts, new AbortController().signal)).rejects.toThrow();
+    expect(mock).toHaveBeenCalledTimes(1);
+  }
+});
+
+it('shares only identical pending AI inputs and keeps cancellation local', async () => {
+  const mock = vi.fn(async (_path: string, _init: RequestInit) => Response.json(message('자료가 부족합니다.')));
+  const first = new AbortController();
+  const run = (q = '요약', signal = new AbortController().signal) => askSharedAi(mock, q, context, facts, signal);
+  const one = run('요약', first.signal);
+  const two = run();
+  const other = run('다른 질문');
+  first.abort();
+  await expect(one).rejects.toMatchObject({ name: 'AbortError' });
+  await Promise.all([two, other]);
+  expect(mock).toHaveBeenCalledTimes(2);
+  expect(mock.mock.calls[0]![1].signal?.aborted).toBe(false);
+  await expect(run('요약', first.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  expect(mock).toHaveBeenCalledTimes(2);
+  await run();
+  expect(mock).toHaveBeenCalledTimes(3);
+  const ids = mock.mock.calls.map(([, init]) => new Headers(init.headers).get('X-AIO-Idempotency-Key'));
+  expect(new Set(ids).size).toBe(3);
+});
+
+it('never retries or echoes upstream diagnostics and clears failed flights', async () => {
+  for (const [status, detail, label] of [
+    [400, { message: 'Your credit balance is too low' }, '잔액'],
+    [402, { message: 'credit balance' }, '잔액'],
+    [400, { message: 'other' }, '분석 응답'],
+    [409, {}, '이미 접수'],
+    [429, { quotaReason: 'monthly-budget' }, '비용 한도'],
+    [429, { quotaReason: 'client-daily-cap' }, '사용 한도'],
+    [429, {}, '일시적'], [503, {}, '일시적'], [529, {}, '일시적'],
+  ] as const) {
+    const mock = vi.fn(async () => Response.json({ error: { ...detail, trace: 'private' } }, { status }));
+    const run = () => askSharedAi(mock, '요약', context, facts, new AbortController().signal);
+    const results = await Promise.allSettled([run(), run(), run()]);
+    for (const result of results) {
+      expect(result).toMatchObject({ status: 'rejected', reason: { message: expect.stringContaining(label) } });
+      if (result.status === 'rejected') expect(String(result.reason)).not.toContain('private');
+    }
+    expect(mock).toHaveBeenCalledTimes(1);
+    await expect(run()).rejects.toThrow(label);
+    expect(mock).toHaveBeenCalledTimes(2);
+  }
+});
+
+it('shares quote reads across remounts and does not reuse failures or stale grades', async () => {
+  const url = quoteEndpoint('https://aio-screener-data-plane.zmfhd007.workers.dev')!;
+  const request = vi.fn(async () => Response.json(legacy))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const run = () => readQuotes(url, request);
+  await expect(Promise.all([run(), run()])).rejects.toThrow();
+  expect(request).toHaveBeenCalledTimes(1);
+  const [a, b] = await Promise.all([run(), run()]);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(adaptQuotes(a, now)[0]?.status).toBe('최신');
+  expect(adaptQuotes(b, now + 601_000)[0]?.status).toBe('지연');
+  const old = { ...quotes[0], observedAt: new Date(now - 86401_000).toISOString() };
+  expect(adaptQuotes({ ...legacy, quotes: [old, ...quotes.slice(1)] }, now)[0]?.value).toBeNull();
+});
+
+it('distinguishes rule-based, AI and unavailable summaries despite a verified flag', () => {
+  const session = IsoDaySchema.parse('2026-07-06');
+  const generatedAt = IsoTimestampSchema.parse('2026-07-06T22:00:00Z');
+  const time = Date.parse(generatedAt);
+  const draft = {
+    status: 'verified' as const, generatedAt, model: 'deterministic-facts-v1', headline: '제목',
+    whySummary: '설명', regimeNarrative: '시장', citedFactIds: ['a'], rejectedReasons: [],
+  };
+  const brief = { session, generatedAt, facts, freshness: 'fresh' as const, batchAiSynthesis: draft };
+  expect(briefSummary(brief, time).label).toContain('규칙 기반');
+  expect(briefSummary({ ...brief, batchAiSynthesis: { ...draft, model: 'fixture-model' } }, time).label).toContain('AI 해설');
+  for (const patch of [
+    { generatedAt: null }, { generatedAt: IsoTimestampSchema.parse('2026-07-02T22:00Z') },
+    { generatedAt: IsoTimestampSchema.parse('2026-07-07T22:00Z') },
+    { status: 'unavailable' as const }, { citedFactIds: ['missing'] },
+  ]) {
+    expect(briefSummary({ ...brief, batchAiSynthesis: { ...draft, ...patch } }, time))
+      .toMatchObject({ draft: null, label: expect.stringContaining('대체 요약') });
+  }
+  expect(briefSummary(brief, time + 86400_000).draft).toBeNull();
+});

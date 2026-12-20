@@ -13,13 +13,15 @@ export default {
     }],
     ['추천 칩 표시', (p) => expectCount(p, '#ai-panel-chips .ai-chip', 1, 8000)],
     ['질문 입력 + Enter 전송', async (p, { baseUrl, sendAi, context }) => {
+      const local = ['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname);
+      if (!local && !sendAi) return { skipped: 'AI submission requires --send-ai on Pages' };
       const paid = [];
       context.on('request', (r) => { if (/\/ai(?:[?#]|$)/.test(r.url())) paid.push(r.url()); });
       const before = await p.$$eval('#ai-panel-msgs .ai-msg', (n) => n.length);
       await p.fill('#ai-panel-inp', 'PER이 뭐야?');
       await p.press('#ai-panel-inp', 'Enter');
-      if (baseUrl.includes('127.0.0.1') || baseUrl.includes('localhost')) {
-        // Local origin: the Worker /health preflight is CORS-rejected, so the send is short-circuited before any paid call.
+      if (local) {
+        // A configured dev Worker may be reachable. An attempted request still fails this degraded-path check.
         await p.waitForFunction((n) => {
           const m = [...document.querySelectorAll('#ai-panel-msgs .ai-msg.ai')];
           return document.querySelectorAll('#ai-panel-msgs .ai-msg').length > n && /응답할 준비가 되지 않았습니다/.test(m.at(-1)?.innerText || '');
@@ -29,7 +31,6 @@ export default {
         if (paid.length) throw new Error(`paid request sent while Worker unreachable: ${paid[0]}`);
         return { degradedNotice: (await visibleText(p, '#ai-panel-msgs')).slice(-120), inputKept: true, paidRequests: 0, sidebarStatus: await visibleText(p, '#llm-switch-label') };
       }
-      if (!sendAi) return { skipped: 'reachable Worker: answer costs shared budget; pass --send-ai' };
       await p.waitForFunction((n) => document.querySelectorAll('#ai-panel-msgs .ai-msg').length > n + 1, before, { timeout: 90000 });
       return { answer: (await visibleText(p, '#ai-panel-msgs')).slice(-300), paidRequests: paid.length };
     }],

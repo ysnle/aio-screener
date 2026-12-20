@@ -1,8 +1,62 @@
 {
   "schemaVersion": "research-reference.v1",
-  "checkedAt": "2026-11-27",
+  "checkedAt": "2026-12-19",
   "method": "자동 수집이 어려운 시장 조사 수치(개별 기업 신용, 메모리 계약가, 자금 흐름)를 주 1~2회 공개 자료에서 직접 확인해 기록합니다. 각 행은 자기 기준일을 가지며, 점수·순위·차트 계열에는 들어가지 않습니다. 기준일이 10일을 넘으면 갱신 전으로 표시하고 21일을 넘으면 본문에서 뺍니다. 기간 누계처럼 유효 기간을 따로 적은 행은 그 기간 동안 표시 없이 둡니다.",
   "groups": [
+    {
+      "id": "issuer-quarter",
+      "title": "분기 공시 · 미국 회계기준",
+      "items": [
+        {
+          "id": "cbrs-26q3-sales",
+          "label": "2026년 3분기 매출",
+          "entity": "CBRS",
+          "value": 0.210809,
+          "unit": "amountUsdBn",
+          "asOf": "2026-11-12",
+          "validDays": 80,
+          "note": "클라우드·서비스 매출이 전년 동기보다 늘어 하드웨어 매출 감소를 상쇄했습니다.",
+          "sourceName": "Cerebras Systems 2026년 3분기 10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm"
+        },
+        {
+          "id": "cbrs-26q3-loss",
+          "label": "2026년 3분기 영업손실",
+          "entity": "CBRS",
+          "value": 0.224149,
+          "unit": "amountUsdBn",
+          "asOf": "2026-11-12",
+          "validDays": 80,
+          "note": "영업손실이 매출보다 컸습니다. 회사가 별도로 제시한 조정 실적과 구분해 봐야 합니다.",
+          "sourceName": "Cerebras Systems 2026년 3분기 10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm"
+        },
+        {
+          "id": "onds-26q3-sales",
+          "label": "2026년 3분기 매출",
+          "entity": "ONDS",
+          "value": 0.167489,
+          "unit": "amountUsdBn",
+          "asOf": "2026-11-12",
+          "validDays": 80,
+          "note": "인수한 기업들이 매출 증가분의 대부분을 차지했습니다. 기존 사업의 성장률과 구분해야 합니다.",
+          "sourceName": "Ondas 2026년 3분기 10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526458517/onds-20260930.htm"
+        },
+        {
+          "id": "onds-26q3-loss",
+          "label": "2026년 3분기 영업손실",
+          "entity": "ONDS",
+          "value": 0.189506,
+          "unit": "amountUsdBn",
+          "asOf": "2026-11-12",
+          "validDays": 80,
+          "note": "매출이 늘었지만 영업손실도 전년 동기보다 커졌습니다.",
+          "sourceName": "Ondas 2026년 3분기 10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1646188/000119312526458517/onds-20260930.htm"
+        }
+      ]
+    },
     {
       "id": "credit-single-name",
       "title": "개별 기업 신용",

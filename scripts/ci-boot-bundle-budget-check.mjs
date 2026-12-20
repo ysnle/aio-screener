@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Boot-budget gate: bundles src/ exactly as the Pages deploy does (scripts/lib/pages-bundle-config.mjs) and fails when
+// Classic boot-budget gate: bundles src/ using the classic staging layout (scripts/lib/pages-bundle-config.mjs) and fails when
 // the boot module set grows past architecture/boot-budget.json or when a lazy-only input (a reference corpus) is
 // reachable from a boot entry (src/ui/actions/entry.js, src/app/bootstrap.js) through static imports. The deploy step only reports sizes; this gate keeps them.
 import fs from 'node:fs';
@@ -57,15 +57,24 @@ try {
     if (classic.rawBytes > classicBudget.rawBytes) failures.push(`classic boot scripts are ${classic.rawBytes} raw bytes minified, budget ${classicBudget.rawBytes}`);
     if (classic.gzipBytes > classicBudget.gzipBytes) failures.push(`classic boot scripts are ${classic.gzipBytes} gzip bytes minified, budget ${classicBudget.gzipBytes}`);
   }
-  // The measured layout is the deploy's only while the workflow copies what pages-bundle-config.mjs lists.
+  // Preserve classic size limits and check the active workflow's actual input boundary.
   const deploy = fs.readFileSync(path.join(root, '.github/workflows/pages-deploy.yml'), 'utf8');
   const rootCopy = /^\s*cp ((?:[\w.-]+ )+)"\$RUNNER_TEMP\/pages-dist\/"$/m.exec(deploy)?.[1].trim().split(/\s+/) || [];
   const jsCopy = /^\s*cp ((?:js\/[\w.-]+ )+)"\$RUNNER_TEMP\/pages-dist\/js\/"$/m.exec(deploy)?.[1].trim().split(/\s+/) || [];
   const excludes = [...deploy.matchAll(/--exclude '([^']+)'/g)].map((match) => match[1]);
   const same = (left, right) => left.length === right.length && [...left].sort().join('|') === [...right].sort().join('|');
-  if (!same(rootCopy, PAGES_ROOT_FILES)) failures.push(`pages-deploy.yml root files [${rootCopy.join(', ')}] differ from PAGES_ROOT_FILES`);
-  if (!same(jsCopy, GLOBAL_SCRIPTS)) failures.push(`pages-deploy.yml classic scripts [${jsCopy.join(', ')}] differ from GLOBAL_SCRIPTS`);
-  if (!same(excludes, PAGES_DATA_EXCLUDES)) failures.push(`pages-deploy.yml public-data excludes [${excludes.join(', ')}] differ from PAGES_DATA_EXCLUDES`);
+  if (deploy.includes('node scripts/stage-v2-deployment.mjs')) {
+    if (!same(rootCopy, ['404.html', 'og-image.png', 'public-config.json']) ||
+        !deploy.includes('for file in robots.txt sitemap.xml _headers; do')) failures.push('Unexpected v2 public root copies');
+    if (jsCopy.length || !deploy.includes('node scripts/v2-site-id.mjs') ||
+        !deploy.includes('"$dist/" "$RUNNER_TEMP/pages-dist/"')) failures.push('Pages must stage the verified v2 tree without classic scripts');
+    if (!excludes.includes('public-data/') || /\b(?:rsync|cp)\b.*\s(?:public-data|js|src)\b\//.test(deploy))
+      failures.push('Pages must exclude raw data and legacy source directories');
+  } else {
+    if (!same(rootCopy, PAGES_ROOT_FILES)) failures.push(`pages-deploy.yml root files [${rootCopy.join(', ')}] differ from PAGES_ROOT_FILES`);
+    if (!same(jsCopy, GLOBAL_SCRIPTS)) failures.push(`pages-deploy.yml classic scripts [${jsCopy.join(', ')}] differ from GLOBAL_SCRIPTS`);
+    if (!same(excludes, PAGES_DATA_EXCLUDES)) failures.push(`pages-deploy.yml public-data excludes [${excludes.join(', ')}] differ from PAGES_DATA_EXCLUDES`);
+  }
   // `--inputs N` lists the N source modules that put the most bytes into the boot set (what to move behind import()).
   const inputsArg = process.argv.indexOf('--inputs');
   if (inputsArg >= 0) {

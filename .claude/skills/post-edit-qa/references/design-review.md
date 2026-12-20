@@ -2,6 +2,8 @@
 
 Use for any change a user can see. Each item comes from an owner decision or a confirmed past defect; check it on the changed screen, or name it as not applicable in the QA report.
 
+Start from the reader, situation and screen question in _context/PRODUCT.md. Use a real reference when provided, respecting AIO's design tokens. Check the actual answer in the first viewport, then inspect desktop, tablet and phone captures for hierarchy, collisions and keyboard access. For motion use verify-aio --video and review playback.
+
 ## Reader and story
 
 - [ ] A beginner can say what the section means in one sentence after reading it; jargon has a plain gloss or a glossary link.
@@ -59,4 +61,4 @@ A block that looks right with today's data is checked with the realistic worst v
 
 ## Corrections become rules
 
-An owner correction on look, wording or behaviour is written down where the next change will meet it: a ratchet or gate when a violation can be matched in code, otherwise one line with its reason in `_context/DESIGN-TOKENS.md` (look) or `AGENTS.md` (product). Write the rule at the level of a class of component, with the owner's words and date, never a reason the owner did not give.
+For recurring user-visible failures, prefer an observable regression case. Keep lasting visual decisions in _context/DESIGN-TOKENS.md and product decisions in AGENTS.md. Keep one-off preferences scoped to their task.

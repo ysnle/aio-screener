@@ -43,8 +43,8 @@
   #page-market-news > .page-head { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; align-items: center; }
   #page-market-news > .page-head > div:has(> .page-title) { display: contents; }
   #page-market-news #news-window-label { grid-area: 1 / 1 / 2 / -1; }
-  #page-market-news > .page-head:has(.page-section-index) { grid-template-columns: 1fr auto auto auto; }
-  #page-market-news > .page-head > .news-collected-at { align-self: center; margin: 0; }
+  #page-market-news > .page-head:has(.page-section-index) { grid-template-columns: 1fr auto minmax(0, auto) auto; }
+  #page-market-news > .page-head > .news-collected-at { align-self: center; margin: 0; white-space: normal; word-break: keep-all; }
   @media (max-width: 365px) {
     #page-market-news > .page-head:has(.page-section-index) { grid-template-columns: 1fr auto auto; }
     #page-market-news > .page-head:has(.page-section-index) > .news-collected-at { grid-area: 3 / 1 / 4 / -1; }

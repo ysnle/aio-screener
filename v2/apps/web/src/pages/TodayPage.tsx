@@ -1,6 +1,8 @@
+import { pagePanel, pageTab } from '@/components/page-tabs';
+import { briefSummary } from '../data/brief-summary';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Plus, Search, ShieldCheck, SlidersHorizontal, Star } from 'lucide-react';
+import { ArrowRight, ExternalLink, Plus, Search, SlidersHorizontal, Star } from 'lucide-react';
 import type { DailyBrief, ScreenerSnapshot } from '@aio/contracts';
 import { diffScreenRuns, runScreen } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
@@ -24,12 +26,15 @@ import {
   isRealStockSymbol,
 } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
+import { catalystLabel } from '@/lib/catalyst-time';
 import { useVaultStore } from '@/store/vault';
 
 interface TodayPageProps {
   readonly briefResource: DataResource<DailyBrief>;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
 }
+
+const newsTimingNote = '시각은 뉴욕 기준입니다. 제목이 다루는 등락 기간과 종가 변동의 원인은 미확정입니다.';
 
 const AXIS_SHORT_LABEL: Readonly<Record<string, string>> = {
   trend: '추세',
@@ -80,7 +85,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
     if (!core) return null;
     const curRun = runScreen({
       definition: activeScreenDef,
-      rows: core.rows,
+      rows: core.rows.filter(row => row.market === core.market && row.asOf === core.asOf),
       snapshotId: core.snapshotId,
       market: core.market,
       asOf: core.asOf,
@@ -122,10 +127,11 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
 
   const chronologicalCalendar = useMemo(() => {
     if (!brief) return [];
-    return brief.calendarAhead
+    const upcoming = brief.calendarAhead
       .filter((e) => e.date >= brief.session)
-      .slice()
       .sort((a, b) => a.date.localeCompare(b.date));
+    const next = new Set(['US', 'KR'].map(m => upcoming.find(e => e.kind === 'central_bank' && e.market === m)));
+    return upcoming.filter((e, i) => i < 5 || next.has(e));
   }, [brief]);
 
   const newsCategories = useMemo(() => {
@@ -155,23 +161,20 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
     setSearchParams(next, { replace: true });
   };
 
+  const summary = brief && briefSummary(brief, Date.now());
   const heroHeadline = useMemo(() => {
     if (!brief) return '';
-    if (brief.batchAiSynthesis.status === 'verified' && brief.batchAiSynthesis.headline) {
-      return brief.batchAiSynthesis.headline;
-    }
+    if (summary?.draft) return summary.draft.headline;
     const { verdict, counts } = brief.marketRegime;
     return `${formatFullDate(brief.session)} 미국장 종가 기준 시장 상태는 '${verdict}' (양호 ${counts.favorable} · 중립 ${counts.neutral} · 부담 ${counts.burden}${counts.unknown > 0 ? ` · 미확인 ${counts.unknown}` : ''})입니다.`;
-  }, [brief]);
+  }, [brief, summary?.draft]);
 
   const heroSub = useMemo(() => {
     if (!brief) return '';
-    if (brief.batchAiSynthesis.status === 'verified' && brief.batchAiSynthesis.whySummary) {
-      return brief.batchAiSynthesis.whySummary;
-    }
+    if (summary?.draft) return summary.draft.whySummary;
     const lead = brief.topCatalysts[0];
-    return lead ? `주요 사건: ${lead.headline}` : '확인된 핵심 사건과 지표 판정을 아래에서 바로 점검할 수 있습니다.';
-  }, [brief]);
+    return lead ? `${catalystLabel(lead)} · ${lead.headline}` : '주요 보도와 지표 판정을 아래에서 확인할 수 있습니다.';
+  }, [brief, summary?.draft]);
 
   const verdictAccentColor = useMemo(() => {
     const v = brief?.marketRegime.verdict;
@@ -192,9 +195,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
       <div className="aio-tabbar" role="tablist" aria-label="브리핑 보기">
         <button
           type="button"
-          role="tab"
-          aria-selected={activeView === 'summary'}
-          data-active={activeView === 'summary'}
+          {...pageTab('summary', activeView)}
           onClick={() => setView('summary')}
           className="aio-tab-btn"
         >
@@ -202,9 +203,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={activeView === 'news'}
-          data-active={activeView === 'news'}
+          {...pageTab('news', activeView)}
           onClick={() => setView('news')}
           className="aio-tab-btn"
         >
@@ -213,7 +212,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
         </button>
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+      <div {...pagePanel(activeView)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
         <DataBoundary
           status={briefResource.status}
           error={briefResource.error}
@@ -275,12 +274,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                         })}
                       </div>
 
-                      {brief.batchAiSynthesis.status === 'verified' ? (
-                        <StatusBadge tone="accent" className="gap-1">
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                          원장 검증
-                        </StatusBadge>
-                      ) : null}
+                      <span className="text-xs text-[var(--text-secondary)]">{summary?.label}</span>
                     </div>
 
                     <h2 className="m-0 text-[20px] font-bold leading-[1.35] tracking-[-0.025em] text-[var(--text-primary)] sm:text-[22px]">
@@ -335,11 +329,9 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                               {code}
                             </span>
                           </div>
-                          {dateDiffers ? (
-                            <div className="tabular mt-0.5 text-[11px] text-[var(--status-warn)]">
-                              {formatShortDate(card.asOf)} 종가
-                            </div>
-                          ) : null}
+                          <div className={`tabular mt-0.5 text-[11px] ${dateDiffers ? 'text-[var(--status-warn)]' : 'text-[var(--text-muted)]'}`}>
+                            {formatShortDate(card.asOf)} 미국 정규장 종가
+                          </div>
                         </div>
                         <SignedPctText value={card.change1dPct} className="shrink-0 text-[13px] font-semibold" />
                       </div>
@@ -387,7 +379,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                 {/* Left: Editorial Ranked Top Catalysts */}
                 <section className="aio-card flex h-full flex-col p-4 sm:p-5">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">확인된 핵심 사건</h3>
+                    <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">주요 보도</h3>
                     <button
                       type="button"
                       onClick={() => setView('news')}
@@ -397,9 +389,10 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                     </button>
                   </div>
 
+                  <p className="mb-2 text-xs text-[var(--text-secondary)]">{newsTimingNote}</p>
                   {brief.topCatalysts.length === 0 ? (
                     <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-8 text-center text-[13px] text-[var(--text-secondary)]">
-                      검증된 핵심 사건이 아직 없습니다.
+                      표시할 보도가 없습니다.
                     </p>
                   ) : (
                     <ul className="m-0 flex flex-1 list-none flex-col justify-between divide-y divide-[var(--border-subtle)] p-0">
@@ -415,7 +408,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                               </span>
                               <span className="text-[var(--text-muted)]">{item.source}</span>
                               <span className="tabular text-[var(--text-muted)]">
-                                {formatShortDate(item.publishedAt.slice(0, 10))}
+                                {catalystLabel(item)}
                               </span>
                               {item.symbols.slice(0, 4).map((sym) =>
                                 isRealStockSymbol(sym) ? (
@@ -591,13 +584,13 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                   <section className="aio-card flex-1 p-4 sm:p-5">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">다가오는 주요 일정</h3>
-                      <span className="text-[11px] font-medium text-[var(--text-muted)]">일정순</span>
+                      <span className="text-[11px] font-medium text-[var(--text-muted)]">각 시장 현지 날짜</span>
                     </div>
                     {chronologicalCalendar.length === 0 ? (
                       <p className="m-0 text-[12px] text-[var(--text-secondary)]">예정된 공식 일정이 없습니다.</p>
                     ) : (
                       <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
-                        {chronologicalCalendar.slice(0, 5).map((ev) => (
+                        {chronologicalCalendar.map((ev) => (
                           <li key={ev.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
@@ -607,7 +600,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                                 <span className="tabular inline-flex shrink-0 items-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0 font-mono text-[10.5px] font-semibold text-[var(--text-secondary)]">
                                   {computeDDay(ev.date, brief.session)}
                                 </span>
-                                <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+                                <span className="min-w-0 text-[13px] font-medium text-[var(--text-primary)]">
                                   {ev.title}
                                 </span>
                                 {ev.importance === 'high' ? (
@@ -674,6 +667,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
 
           {brief && activeView === 'news' ? (
             <section className="aio-card p-4 sm:p-5">
+              <p className="mb-2 text-xs text-[var(--text-secondary)]">{newsTimingNote}</p>
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1 sm:max-w-[360px]">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
@@ -731,7 +725,7 @@ export function TodayPage({ briefResource, screenerResource }: TodayPageProps) {
                             {categoryLabelKo(item.category)}
                           </span>
                           <span className="text-[var(--text-secondary)]">{item.source}</span>
-                          <span className="tabular text-[var(--text-muted)]">{item.publishedAt.slice(0, 10)}</span>
+                          <span className="tabular text-[var(--text-muted)]">{catalystLabel(item)}</span>
                           {item.symbols.map((sym) =>
                             isRealStockSymbol(sym) ? (
                               <Link

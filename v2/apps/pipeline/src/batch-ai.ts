@@ -247,7 +247,7 @@ export function buildDeterministicSynthesis(params: {
 
   const cardSnippets: string[] = [];
   for (const card of indexCards.slice(0, 4)) {
-    if (card.change1dPct === null) continue;
+    if (card.asOf !== params.session || card.change1dPct === null) continue;
     const cleanSymbol = card.symbol.replace(/^\^/, '');
     cardSnippets.push(`${card.name} ${formatSignedPct(card.change1dPct)}`);
     citedFactIds.push(`index:${cleanSymbol}:1d`);
@@ -275,7 +275,7 @@ export function buildDeterministicSynthesis(params: {
   const whySummary =
     cardSnippets.length > 0
       ? `${params.session} 기준 ${cardSnippets.join(', ')} 마감했습니다.`
-      : `${params.session} 기준 주요 지수 종가 집계를 마쳤습니다.`;
+      : `${params.session} 기준 주요 지수의 당일 등락률은 확인되지 않았습니다.`;
   const regimeNarrative =
     `6개 축 판정 결과 양호 ${counts.favorable}개 지표, 중립 ${counts.neutral}개 지표, 부담 ${counts.burden}개 지표입니다.` +
     (regimeParts.length > 0 ? ` 주요 근거는 ${regimeParts.join(', ')} 수준입니다.` : '');

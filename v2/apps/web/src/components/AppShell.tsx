@@ -294,7 +294,7 @@ export function AppShell({
 
       <div className="aio-main-column">
         <header className="aio-topbar">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex min-w-0 items-center gap-2 max-[440px]:flex-col max-[440px]:items-start max-[440px]:gap-1 sm:gap-2.5">
             <h1 className="m-0 shrink-0 whitespace-nowrap text-[16px] font-bold leading-none tracking-[-0.02em] text-[var(--text-primary)]">
               {title}
             </h1>
@@ -330,12 +330,12 @@ export function AppShell({
                 aria-hidden="true"
               />
               <span className="tabular leading-none">
-                {hasError ? '오류' : asOf ? formatShortDate(asOf) : '—'}
+                {hasError ? '오류' : asOf ? formatShortDate(asOf) + ' ' + FRESHNESS_LABEL[effectiveFreshness] : '—'}
               </span>
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 max-[360px]:gap-0.5 sm:gap-2">
             <button
               type="button"
               onClick={onOpenSearch}

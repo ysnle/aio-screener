@@ -364,7 +364,30 @@ if (/javascript|index\.html|aio-core\.js|sw\.js/.test(coreTable)) fail('the core
   if (deadEntries.length) fail(`v59.98 precached script entries never answer the page's own request offline: ${deadEntries.join(', ')}`);
 }
 const deployYml = fs.readFileSync('.github/workflows/pages-deploy.yml', 'utf8');
-if (!/code_hash=.*find index\.html offline\.html js src -type f/.test(deployYml) || !/s\/\^const SW_CODE_HASH = 'local';\$\//.test(deployYml)) fail('v57.54 pages-deploy no longer stamps the shipped-code hash into sw.js');
+if (deployYml.includes('node scripts/stage-v2-deployment.mjs')) {
+  const source = deployYml.split(`sw.js" <<'SW'\n`)[1]?.split('\n          SW')[0];
+  if (!source) fail('Pages must stage the v1 retirement worker');
+  const handlers = {}, removed = [];
+  let installed = false, unregistered = false, refreshed = false, activation;
+  const vm = await import('node:vm');
+  vm.runInNewContext(source, {
+    self: {
+      addEventListener: (name, handler) => { handlers[name] = handler; },
+      skipWaiting: () => { installed = true; },
+      registration: { unregister: async () => { unregistered = true; } },
+      clients: { matchAll: async () => [{ url: '/aio-screener/', navigate: url => { refreshed = url === '/aio-screener/'; } }] },
+    },
+    caches: {
+      keys: async () => ['aio-shell-old', 'aio-data-old', 'aio-chunks', 'aio-screener-observed-v1-US', 'other'],
+      delete: async name => { removed.push(name); },
+    },
+  }, { timeout: 1000 });
+  handlers.install();
+  handlers.activate({ waitUntil: promise => { activation = promise; } });
+  await activation;
+  if (!installed || !unregistered || !refreshed || handlers.fetch ||
+      removed.sort().join(',') !== 'aio-chunks,aio-data-old,aio-shell-old') fail('Unsafe v1 cache retirement');
+} else if (!/code_hash=.*find index\.html offline\.html js src -type f/.test(deployYml) || !/s\/\^const SW_CODE_HASH = 'local';\$\//.test(deployYml)) fail('v57.54 pages-deploy no longer stamps the shipped-code hash into sw.js');
 
 console.log(`Service-worker cache policy OK: ${critical.length} critical assets; ${routedPaths.length} routed artifacts all have a client consumer; ${CORE_DATA_ARTIFACTS.length} consumed core artifacts are age-bounded with their own TTL; route modules are request-driven.`);
 }, 'code'],

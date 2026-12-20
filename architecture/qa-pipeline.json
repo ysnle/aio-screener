@@ -233,6 +233,11 @@
           "script": "scripts/ci-release-source-check.mjs",
           "inputs": [
             "scripts/ci-release-source-check.mjs",
+            "scripts/stage-v2-deployment.mjs",
+            "scripts/lib/verify-v2-pages.mjs",
+            "scripts/v2-site-id.mjs",
+            "v2/package.json",
+            "version.json",
             "scripts/resolve-release-source.mjs",
             "scripts/build-data-overlay.mjs",
             "scripts/lib/qa-live-data.mjs",

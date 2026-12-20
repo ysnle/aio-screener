@@ -1,3 +1,4 @@
+import { pagePanel, pageTab } from '@/components/page-tabs';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -19,13 +20,10 @@ import type {
   TradeRecord,
 } from '@aio/contracts';
 import {
-  computeConcentration,
-  computeHoldings,
+  valuePortfolio,
   inferListingCurrency,
   normalizeTrade,
-  realizeFifoTrades,
   resolveFxRate,
-  type PriceQuoteInput,
 } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { DivergingBarChart } from '@/components/charts/DivergingBarChart';
@@ -49,12 +47,13 @@ import { useVaultStore, type VaultImportResult } from '@/store/vault';
 type PortfolioTab = 'holdings' | 'journal' | 'theses';
 
 interface PortfolioPageProps {
+  readonly now: number;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
   readonly briefResource?: DataResource<DailyBrief>;
   readonly historyResource?: DataResource<ColumnarHistory>;
 }
 
-export function PortfolioPage({ screenerResource, briefResource, historyResource }: PortfolioPageProps) {
+export function PortfolioPage({ now, screenerResource, briefResource, historyResource }: PortfolioPageProps) {
   const examplePreview = useVaultStore((s) => s.examplePreview);
   const setExamplePreview = useVaultStore((s) => s.setExamplePreview);
   const baseCurrency = useVaultStore((s) => s.baseCurrency);
@@ -116,7 +115,8 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
   const activeFx = useMemo<FxLeg[]>(() => {
     const base = examplePreview ? EXAMPLE_FX_LEGS : storeFx;
     if (!liveUsdKrw) return [...base];
-    const observedAt = `${liveUsdKrw.asOf.slice(0, 10)}T21:00:00.000Z` as FxLeg['observedAt'];
+    // Date-only FX observations use the start of the UTC day for a conservative age bound.
+    const observedAt = `${liveUsdKrw.asOf.slice(0, 10)}T00:00:00.000Z` as FxLeg['observedAt'];
     return [
       { from: 'USD', to: 'KRW', rate: liveUsdKrw.rate, observedAt, source: liveUsdKrw.source },
       ...base,
@@ -133,86 +133,10 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
     return map;
   }, [screenerResource.data?.core.rows]);
 
-  const portfolioCalc = useMemo(() => {
-    const asOfMs = liveUsdKrw ? Date.parse(`${liveUsdKrw.asOf.slice(0, 10)}T21:00:00.000Z`) : Date.now();
-    const fifo = realizeFifoTrades(activeTrades);
-    const prices: Record<string, PriceQuoteInput | undefined> = {};
-    const sectors: Record<string, string | null | undefined> = {};
-    for (const [sym, row] of rowsBySymbol.entries()) {
-      if (row.price !== null) {
-        prices[sym] = {
-          price: row.price,
-          currency: row.market === 'KR' ? 'KRW' : 'USD',
-          asOf: row.asOf,
-        };
-      }
-      sectors[sym] = row.sector;
-    }
-
-    const holdings = computeHoldings(fifo.open, prices);
-    const concentration = computeConcentration(holdings, {
-      baseCurrency: displayCurrency,
-      fxLegs: activeFx,
-      asOfMs,
-      sectors,
-    });
-
-    const cashBase = activeCash.reduce((sum, c) => {
-      const fx = resolveFxRate(activeFx, c.currency, displayCurrency, asOfMs);
-      return fx.ok ? sum + c.amount * fx.rate : sum;
-    }, 0);
-    const totalEquity = concentration.totalValue + cashBase;
-    const cashWeightPct = totalEquity > 0 ? (cashBase / totalEquity) * 100 : null;
-
-    let dailyDeltaBase = 0;
-    const dailyContrib: Array<{ id: string; label: string; value: number; subLabel: string }> = [];
-    for (const pos of holdings) {
-      const row = rowsBySymbol.get(pos.symbol);
-      const ret1d = row?.ret1d;
-      const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, asOfMs);
-      if (pos.marketValue !== null && ret1d !== null && ret1d !== undefined && fx.ok && totalEquity > 0) {
-        const mvBase = pos.marketValue * fx.rate;
-        const prevMv = mvBase / (1 + ret1d / 100);
-        const diff = mvBase - prevMv;
-        dailyDeltaBase += diff;
-        dailyContrib.push({
-          id: pos.symbol,
-          label: pos.symbol,
-          value: (diff / totalEquity) * 100,
-          subLabel: `1D ${ret1d > 0 ? '+' : ''}${ret1d.toFixed(2)}%`,
-        });
-      }
-    }
-    dailyContrib.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
-
-    const totalUnrealizedBase = holdings.reduce((sum, pos) => {
-      if (pos.unrealizedPnl === null) return sum;
-      const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, asOfMs);
-      return fx.ok ? sum + pos.unrealizedPnl * fx.rate : sum;
-    }, 0);
-
-    let totalRealizedBase = 0;
-    for (const [curr, amt] of Object.entries(fifo.realizedPnlByCurrency)) {
-      if (typeof amt !== 'number') continue;
-      const fx = resolveFxRate(activeFx, curr as CurrencyCode, displayCurrency, asOfMs);
-      if (fx.ok) totalRealizedBase += amt * fx.rate;
-    }
-
-    return {
-      fifo,
-      holdings,
-      concentration,
-      cashBase,
-      totalEquity,
-      cashWeightPct,
-      dailyDeltaBase,
-      dailyDeltaPct: totalEquity > 0 ? (dailyDeltaBase / totalEquity) * 100 : null,
-      totalUnrealizedBase,
-      totalRealizedBase,
-      dailyContrib,
-      asOfMs,
-    };
-  }, [activeCash, activeFx, activeTrades, displayCurrency, liveUsdKrw, rowsBySymbol]);
+  const portfolioCalc = useMemo(
+    () => valuePortfolio(activeTrades, activeCash, rowsBySymbol, activeFx, displayCurrency, now),
+    [activeTrades, activeCash, rowsBySymbol, activeFx, displayCurrency, now],
+  );
 
   const handleImportFile = async (file: File) => {
     try {
@@ -282,8 +206,8 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
 
   return (
     <div className="flex flex-col">
-      <div className="aio-tabbar justify-between" role="tablist" aria-label="포트폴리오 탭">
-        <div className="flex h-full items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 md:px-5">
+        <div className="flex h-[var(--tabbar-h)] max-w-full items-center gap-1 overflow-x-auto" role="tablist" aria-label="포트폴리오 탭">
           {(
             [
               ['holdings', '보유 현황'],
@@ -294,11 +218,9 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
             <button
               key={id}
               type="button"
-              role="tab"
-              aria-selected={tab === id}
-              data-active={tab === id}
+              {...pageTab(id, tab)}
               onClick={() => setTab(id)}
-              className="aio-tab-btn"
+              className="aio-tab-btn max-[440px]:px-2!"
             >
               {label}
             </button>
@@ -306,10 +228,10 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
         </div>
 
         {/* USD / KRW Display Currency Toggle */}
-        <div className="flex shrink-0 items-center gap-2 pl-2">
+        <div className="ml-auto flex min-h-[var(--tabbar-h)] shrink-0 items-center gap-2 pl-2">
           {liveUsdKrw ? (
             <span className="hidden tabular text-[11px] text-[var(--text-muted)] md:inline">
-              환율 {formatNumber(liveUsdKrw.rate, 1)}원/$
+              환율 {formatNumber(liveUsdKrw.rate, 1)}원/$ · {liveUsdKrw.asOf}
             </span>
           ) : null}
           <div
@@ -321,6 +243,7 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
               <button
                 key={curr}
                 type="button"
+                aria-pressed={displayCurrency === curr}
                 onClick={() => setBaseCurrency(curr)}
                 className={`cursor-pointer rounded-[6px] border-0 px-2 py-0.5 font-mono text-[11px] font-semibold ${
                   displayCurrency === curr
@@ -335,7 +258,7 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 p-4 sm:p-5">
+      <div {...pagePanel(tab)} className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 p-4 sm:p-5">
         <input
           ref={fileInputRef}
           type="file"
@@ -463,7 +386,18 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
               ) : null}
             </div>
 
-            {/* Balanced 4-Card KPI Strip */}
+            {portfolioCalc.missing.length > 0 && (
+              <p role="status" className="m-0 text-sm text-[var(--status-warn)]">
+                일부 계산 보류 · {portfolioCalc.missing.join(' · ')}
+              </p>
+            )}
+            {portfolioCalc.holdings.length > 0 && (
+              <p className="m-0 text-xs text-[var(--text-muted)]">
+                {portfolioCalc.dailyDeltaPct === null
+                  ? '일간 비교 보류 · 같은 거래일의 종가와 수익률이 필요하며 거래·현금 변동이 있는 날은 제외합니다.'
+                  : '종가 기준 · 일간 변동은 환율과 현금 잔고를 고정한 가격 효과입니다.'}
+              </p>
+            )}
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="aio-card p-4">
                 <div className="text-[12px] text-[var(--text-secondary)]">총 평가액 ({displayCurrency})</div>
@@ -498,7 +432,9 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
                   {portfolioCalc.cashWeightPct !== null ? `${portfolioCalc.cashWeightPct.toFixed(1)}%` : '—'}
                 </div>
                 <div className="mt-1">
-                  {concentrationOver ? (
+                  {!portfolioCalc.showConcentration ? (
+                    <span>집중도 산정 보류</span>
+                  ) : concentrationOver ? (
                     <StatusBadge tone="bad">
                       <AlertTriangle className="h-3 w-3" />
                       집중도 초과 (최대 {topWeight.toFixed(1)}%)
@@ -528,7 +464,7 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
                           <th className="whitespace-nowrap py-2 pr-3 font-semibold">종목</th>
                           <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">수량</th>
                           <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">평균단가</th>
-                          <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">현재가</th>
+                          <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">종가</th>
                           <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">평가금액 ({displayCurrency})</th>
                           <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">수익률</th>
                           <th className="whitespace-nowrap pl-2 py-2 text-right font-semibold">비중</th>
@@ -536,7 +472,7 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
                       </thead>
                       <tbody className="divide-y divide-[var(--border-subtle)]">
                         {portfolioCalc.holdings.map((pos) => {
-                          const w = portfolioCalc.concentration.weights[pos.symbol];
+                          const w = portfolioCalc.showConcentration ? portfolioCalc.concentration.weights[pos.symbol] : null;
                           const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, portfolioCalc.asOfMs);
                           const mvDisplay = pos.marketValue !== null && fx.ok ? pos.marketValue * fx.rate : null;
                           return (
@@ -579,7 +515,7 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
                     <DivergingBarChart
                       items={portfolioCalc.dailyContrib}
                       unit="%p"
-                      emptyText="현재가 정보가 있는 보유 종목이 없습니다."
+                      emptyText="일간 수익 기여도를 비교할 자료가 없습니다."
                     />
                   </section>
 

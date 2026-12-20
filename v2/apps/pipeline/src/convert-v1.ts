@@ -16,7 +16,7 @@ import {
   type SnapshotFileEntry,
   type SnapshotManifest,
 } from '@aio/contracts';
-import { classifyMarketRegime } from '@aio/domain';
+import { classifyMarketRegime, gradeClose, latestCompletedSession } from '@aio/domain';
 import {
   koreanTickerNames,
   readClassicLiteral,
@@ -47,7 +47,6 @@ import {
   readJsonFile,
   readOptionalJsonFile,
   roundTo,
-  toIsoTimestampOrFallback,
   validHttpUrlOrUndefined,
   writeJsonFile,
 } from './lib/fs-utils';
@@ -68,6 +67,7 @@ import {
   type V1RotationItem,
   type V1Sp500WeightsFile,
 } from './lib/themes-builder';
+import { catalystTime } from './lib/catalyst-time';
 import { classifySourceTier, filterAndDedupeCatalysts } from './noise-filter';
 import { compressGzip, computeSha256Hex } from './r2-publish';
 
@@ -97,6 +97,7 @@ interface V1MacroHistoryFile {
 }
 
 interface V1MacroCalendarFile {
+  readonly schedules?: Readonly<Record<string, readonly string[]>>;
   readonly events?: readonly Record<string, unknown>[];
 }
 
@@ -199,7 +200,6 @@ const KR_SINGLE_STOCK_HEADLINE_RE = /^\[특징주\]|코스닥|코스피|신규\s
 function buildCatalysts(
   marketDay: V1MarketDayFile | null,
   dataFile: V1DataFile,
-  fallbackTs: string,
   knownSymbols: ReadonlySet<string>,
 ): CatalystItem[] {
   const candidates: Array<{ item: CatalystItem; priority: number }> = [];
@@ -246,7 +246,7 @@ function buildCatalysts(
         symbols: subjects,
         source,
         sourceUrl: validHttpUrlOrUndefined(src?.link),
-        publishedAt: toIsoTimestampOrFallback(fact.at, fallbackTs),
+        ...catalystTime(fact, 'ledger'),
         verified: qualityTier === 'primary',
       },
     });
@@ -288,7 +288,7 @@ function buildCatalysts(
         symbols,
         source,
         sourceUrl: validHttpUrlOrUndefined(row.link),
-        publishedAt: toIsoTimestampOrFallback(row.eventTime ?? row.pubDate, fallbackTs),
+        ...catalystTime(row, 'article'),
         verified: qualityTier === 'primary',
       },
     });
@@ -300,7 +300,6 @@ function buildCatalysts(
 
 const CALENDAR_LABELS: Readonly<Record<string, { readonly title: string; readonly kind: CalendarEvent['kind']; readonly market: CalendarEvent['market']; readonly importance: CalendarEvent['importance'] }>> = {
   'us-fomc': { title: 'FOMC 금리 결정', kind: 'central_bank', market: 'US', importance: 'high' },
-  'us-fed-rate': { title: '연준 기준금리 발표', kind: 'central_bank', market: 'US', importance: 'high' },
   'us-cpi': { title: '미국 CPI 발표', kind: 'macro', market: 'US', importance: 'high' },
   'us-pce': { title: '미국 PCE 물가 발표', kind: 'macro', market: 'US', importance: 'high' },
   'us-ppi': { title: '미국 PPI 발표', kind: 'macro', market: 'US', importance: 'medium' },
@@ -308,10 +307,10 @@ const CALENDAR_LABELS: Readonly<Record<string, { readonly title: string; readonl
   'us-retail': { title: '미국 소매판매', kind: 'macro', market: 'US', importance: 'medium' },
   'us-ism-mfg': { title: 'ISM 제조업 PMI', kind: 'macro', market: 'US', importance: 'medium' },
   'us-ism-svc': { title: 'ISM 서비스업 PMI', kind: 'macro', market: 'US', importance: 'medium' },
-  'kr-bok': { title: '한국은행 금융통화위원회', kind: 'central_bank', market: 'KR', importance: 'high' },
+  'kr-bok': { title: '한국은행 기준금리 결정', kind: 'central_bank', market: 'KR', importance: 'high' },
 };
 
-function buildCalendarAhead(params: {
+export function buildCalendarAhead(params: {
   readonly session: IsoDay;
   readonly macroCalendar: V1MacroCalendarFile | null;
   readonly earningsCalendar: V1EarningsCalendarFile | null;
@@ -329,40 +328,43 @@ function buildCalendarAhead(params: {
     events.push(evt);
   };
 
-  for (const row of params.macroCalendar?.events ?? []) {
-    const date = asIsoDay(row.date);
-    const calId = nonEmptyStringOrNull(row.calendarId);
-    if (!date || !calId) continue;
-    const spec = CALENDAR_LABELS[calId] ?? { title: calId, kind: 'macro' as const, market: 'US' as const, importance: 'medium' as const };
-    pushEvent({
-      id: `macro:${calId}:${date}`,
-      date,
-      market: spec.market,
-      kind: spec.kind,
-      title: spec.title,
-      importance: spec.importance,
-    });
+  // A pinned annual decision list is an allowlist, never a source of actual results.
+  const policyDates = new Map<string, Set<string>>();
+  for (const id of ['kr-bok', 'us-fomc']) {
+    const cal = readOptionalJsonFile<V1StaticCalendarFile>(join(params.staticCalendarDir, id + '-2027.json'));
+    if (cal?.calendarId === id && Array.isArray(cal.dates)) policyDates.set(id, new Set(cal.dates));
   }
-
+  // Reconcile both sources before sorting. Older artifacts still call the strategy meeting a decision.
+  const addDate = (id: string, raw: unknown, source: 'macro' | 'static') => {
+    const date = asIsoDay(raw);
+    const calId = id === 'us-fed-rate' ? 'us-fomc' : id;
+    if (!date || calId === 'us-fomc-strategy') return;
+    if (date.startsWith('2027-')) {
+      const official = policyDates.get(calId);
+      if (official && !official.has(date)) return;
+      if (calId === 'us-fomc' && /^2027-(10|12)-/.test(date)) return;
+      if (calId === 'kr-bok' && /^2027-(03|06|09|12)-/.test(date)) return;
+    }
+    const spec = CALENDAR_LABELS[calId] ?? {
+      title: calId, kind: 'macro' as const, market: calId.startsWith('kr-') ? 'KR' as const : 'US' as const, importance: 'medium' as const,
+    };
+    const tentative = calId === 'us-fomc' && date.startsWith('2027-');
+    pushEvent({ id: source + ':' + calId + ':' + date, date, ...spec, title: spec.title + (tentative ? ' (잠정)' : '') });
+  };
+  for (const row of params.macroCalendar?.events ?? []) {
+    const id = nonEmptyStringOrNull(row.calendarId);
+    if (id) addDate(id, row.date, 'macro');
+  }
+  for (const id of ['us-fomc', 'us-fed-rate', 'kr-bok']) {
+    for (const date of params.macroCalendar?.schedules?.[id] ?? []) addDate(id, date, 'macro');
+  }
   if (existsSync(params.staticCalendarDir)) {
     for (const fileName of readdirSync(params.staticCalendarDir)) {
       if (!fileName.endsWith('.json')) continue;
-      const staticCal = readOptionalJsonFile<V1StaticCalendarFile>(join(params.staticCalendarDir, fileName));
-      const calId = nonEmptyStringOrNull(staticCal?.calendarId);
-      if (!calId || !Array.isArray(staticCal?.dates)) continue;
-      const spec = CALENDAR_LABELS[calId] ?? { title: calId, kind: 'macro' as const, market: calId.startsWith('kr-') ? 'KR' as const : 'US' as const, importance: 'medium' as const };
-      for (const d of staticCal.dates) {
-        const date = asIsoDay(d);
-        if (!date) continue;
-        pushEvent({
-          id: `static:${calId}:${date}`,
-          date,
-          market: spec.market,
-          kind: spec.kind,
-          title: spec.title,
-          importance: spec.importance,
-        });
-      }
+      const cal = readOptionalJsonFile<V1StaticCalendarFile>(join(params.staticCalendarDir, fileName));
+      const id = nonEmptyStringOrNull(cal?.calendarId);
+      if (!id || !Array.isArray(cal?.dates)) continue;
+      for (const date of cal.dates) addDate(id, date, 'static');
     }
   }
 
@@ -393,9 +395,11 @@ function buildCalendarAhead(params: {
   }
 
   const impRank = (imp: CalendarEvent['importance']): number => (imp === 'high' ? 0 : imp === 'medium' ? 1 : 2);
-  return events
-    .sort((a, b) => a.date.localeCompare(b.date) || impRank(a.importance) - impRank(b.importance))
-    .slice(0, 40);
+  const ordered = events.sort((a, b) => a.date.localeCompare(b.date) || impRank(a.importance) - impRank(b.importance));
+  // Reserve space for the next decision in each market even during earnings season.
+  const next = new Set(['US', 'KR'].map(m => ordered.find(e => e.kind === 'central_bank' && e.market === m)).filter(Boolean));
+  const others = ordered.filter(e => !next.has(e)).slice(0, 40 - next.size);
+  return ordered.filter(e => next.has(e) || others.includes(e));
 }
 
 function main(): void {
@@ -550,8 +554,7 @@ function main(): void {
     ...screenerDb.map((r) => r.sym.toUpperCase()),
     ...Object.keys(v1Screener.data ?? {}).map((s) => s.toUpperCase()),
   ]);
-  const catalystFallbackTs = `${usSession}T21:00:00.000Z`;
-  const allCatalysts = buildCatalysts(v1MarketDay, v1Data, catalystFallbackTs, knownSymbols);
+  const allCatalysts = buildCatalysts(v1MarketDay, v1Data, knownSymbols);
   const topCatalysts = allCatalysts.slice(0, 12);
   const calendarAhead = buildCalendarAhead({
     session: usSession,
@@ -586,7 +589,7 @@ function main(): void {
     indexCards,
     facts,
     generatedAt,
-    v1Headline: v1TodayVerdict?.heroLine ?? null,
+    v1Headline: v1TodayVerdict?.asOf === usSession ? v1TodayVerdict.heroLine ?? null : null,
   });
   if (batchAiSynthesis.status !== 'verified') {
     batchAiSynthesis = buildDeterministicSynthesis({
@@ -599,8 +602,9 @@ function main(): void {
     });
   }
 
-  // Deterministic snapshotId anchored to session + content digest.
-  const snapshotSeed = computeSha256Hex(Buffer.from(`${usSession}:${history.dates.length}:${Object.keys(v1Screener.data ?? {}).length}`)).slice(0, 8);
+  // An intraday rebuild can change values without changing the row counts.
+  const expectedSession = latestCompletedSession('US', Date.parse(generatedAt))?.date ?? null;
+  const snapshotSeed = computeSha256Hex(Buffer.from(`${generatedAt}:${process.env.GITHUB_SHA ?? usSession}`)).slice(0, 16);
   const snapshotId = `${usSession}-${snapshotSeed}`;
   const snapshotDir = join(outRoot, 'snapshots', snapshotId);
 
@@ -610,7 +614,7 @@ function main(): void {
     session: usSession,
     krSession,
     generatedAt,
-    freshness: 'fresh',
+    freshness: gradeClose('US', spxAtSession?.asOf ?? null, expectedSession),
     marketRegime,
     indexCards,
     topCatalysts,
@@ -619,12 +623,13 @@ function main(): void {
     facts,
   });
 
-  // 5. Screener core + prev reconstructed snapshot.
+  // 5. Publish only the observed screener.
   const screenerBundle = buildScreenerSnapshots({
     snapshotId,
     screenerFile: v1Screener,
     registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },
     fallbackAsOf: usSession,
+    expectedSession,
   });
 
   // 6. Themes snapshot.
@@ -689,7 +694,6 @@ function main(): void {
   const histStats = recordFile('history.json', history, true);
   const briefStats = recordFile('brief.json', brief, true);
   const screenerStats = recordFile('screener-core.json', screenerBundle.core, true);
-  const screenerPrevStats = recordFile('screener-prev.json', screenerBundle.prev, false);
   const themesStats = recordFile('themes.json', themes, true);
   const libraryStats = recordFile('library.json', libraryBundle.library, true);
 
@@ -747,7 +751,6 @@ function main(): void {
   console.log(`  history.json      : ${formatKb(v1HistoryBytes)} → ${formatKb(histStats.raw)} (${pctSaved(v1HistoryBytes, histStats.raw)}) / gz ${formatKb(histStats.gz)} (${pctSaved(v1HistoryBytes, histStats.gz)})`);
   console.log(`  brief.json        : ${formatKb(v1BriefBytes)} → ${formatKb(briefStats.raw)} (${pctSaved(v1BriefBytes, briefStats.raw)}) / gz ${formatKb(briefStats.gz)} (${pctSaved(v1BriefBytes, briefStats.gz)})`);
   console.log(`  screener-core.json: ${formatKb(v1ScreenerBytes)} → ${formatKb(screenerStats.raw)} (${pctSaved(v1ScreenerBytes, screenerStats.raw)}) / gz ${formatKb(screenerStats.gz)} (${pctSaved(v1ScreenerBytes, screenerStats.gz)})`);
-  console.log(`  screener-prev.json: — → ${formatKb(screenerPrevStats.raw)} / gz ${formatKb(screenerPrevStats.gz)}`);
   console.log(`  themes.json       : — → ${formatKb(themesStats.raw)} / gz ${formatKb(themesStats.gz)}`);
   console.log(`  library.json      : — → ${formatKb(libraryStats.raw)} / gz ${formatKb(libraryStats.gz)}`);
   console.log(`  stocks/*.json (${dossiers.size}): — → ${formatKb(dossierRawTotal)} / gz ${formatKb(dossierGzTotal)}`);
@@ -755,4 +758,4 @@ function main(): void {
   console.log(`  manifest.json     : ${formatKb(manifestBuf.byteLength)} | latest.json: ${formatKb(pointerBuf.byteLength)}`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

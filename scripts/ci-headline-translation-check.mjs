@@ -75,6 +75,26 @@ const { translateDayHeadlines } = await load('scripts/build-market-day.mjs');
     check(`v60.85 ${file} marks titleKoFailed by judgeKoreanTitle`, /judgeKoreanTitle\(/.test(readFileSync(join(root, file), 'utf8')));
   }
 }
+{
+  const { translateHeadlines } = await load('scripts/producer/market-narrative.mjs');
+  const items = Array.from({ length: 3 }, () => ({ title: 'Stocks fall as yields rise' }));
+  let sent = [], paid = 0;
+  const receipt = await translateHeadlines(items, {
+    translate: async titles => { sent.push(...titles); return null; },
+    request: async () => { paid++; return { text: '["금리 상승에 주가 하락"]' }; },
+  });
+  check('duplicate feed titles use one free slot and one fallback slot', sent.length === 1 && paid === 1 &&
+    items.every(item => item.titleKo === '금리 상승에 주가 하락') && receipt.reused === 2);
+  const many = Array.from({ length: 35 }, (_, i) => ({ title: 'Stocks rise ' + i }));
+  sent = [];
+  await translateHeadlines(many, {
+    translate: async titles => {
+      sent.push(...titles);
+      return { translations: titles.map(t => t.endsWith(' 0') ? '' : '미국 증시 상승 ' + t.split(' ').at(-1)) };
+    },
+  });
+  check('later free batches do not retry rejected rows', sent.length === 35 && new Set(sent).size === 35);
+}
 const { buildDayAccount } = await load('src/domain/briefing/day-account.js');
 
 // ── 1. The producer lane.

@@ -21,9 +21,9 @@ import {
   positiveOrNull,
   readOptionalJsonFile,
   roundTo,
-  toIsoTimestampOrFallback,
   validHttpUrlOrUndefined,
 } from './fs-utils';
+import { catalystTime } from './catalyst-time';
 import { filterAndDedupeCatalysts } from '../noise-filter';
 
 export const PRIORITY_DOSSIER_SYMBOLS: readonly string[] = [
@@ -489,7 +489,7 @@ export function buildStockDossiers(params: {
       symbols: [sym],
       source: 'SEC/DART Official',
       sourceUrl: validHttpUrlOrUndefined(src?.url),
-      publishedAt: toIsoTimestampOrFallback(brief.publishedAt, params.generatedAt),
+      ...catalystTime(brief, 'filing'),
       verified: true,
     });
     briefsBySymbol.set(sym, list);

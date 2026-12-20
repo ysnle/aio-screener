@@ -49,7 +49,7 @@ const NON_TICKER_ACRONYMS = new Set<string>([
 
 // Matches numeric figures accompanied by explicit financial units (ignores structural windows like 50일선, 52주, 20거래일, S&P 500).
 const FINANCIAL_NUMBER_RE =
-  /([+\-−]?)\s*(\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%p|%|bp|bps|배|x(?![a-zA-Z])|달러|조원|억원|원|pt|포인트)?/g;
+  /([+\-−]?)\s*(\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%p|%|bp|bps|배|x(?![a-zA-Z])|달러|조원|억원|원|pt|포인트|점)?/g;
 
 function normalizeNumericUnit(dollarPrefix: boolean, rawUnit: string | undefined): UnitKind | 'any' {
   if (dollarPrefix || rawUnit === '달러') return 'usd';
@@ -60,7 +60,7 @@ function normalizeNumericUnit(dollarPrefix: boolean, rawUnit: string | undefined
   if (u === 'bp' || u === 'bps') return 'bp';
   if (u === '배' || u === 'x') return 'multiple';
   if (u === '원' || u === '조원' || u === '억원') return 'krw';
-  if (u === 'pt' || u === '포인트') return 'index';
+  if (u === 'pt' || u === '포인트' || u === '점') return 'index';
   return 'any';
 }
 

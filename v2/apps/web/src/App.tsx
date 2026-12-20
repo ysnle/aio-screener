@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
   useBootstrapData,
   useBriefData,
@@ -9,6 +9,7 @@ import {
   useThemesData,
   type DataResource,
 } from '@/data/hooks';
+import { atReadTime } from '@aio/domain';
 import { AppShell } from '@/components/AppShell';
 import { CommandPalette } from '@/components/CommandPalette';
 import { AiDrawer } from '@/components/AiDrawer';
@@ -93,19 +94,31 @@ function WorkspaceRouter() {
   const bootstrap = useBootstrapData();
   const snapshotId = bootstrap.data?.pointer.snapshotId ?? null;
 
+  const { pathname, search } = useLocation();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const tick = () => { if (!document.hidden) setNow(Date.now()); };
+    const timer = window.setInterval(tick, 60_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+
+  const market = pathname === '/market';
   const briefRaw = useBriefData(snapshotId);
-  const historyRaw = useHistoryData(snapshotId);
+  const historyRaw = useHistoryData(market || pathname === '/portfolio' ? snapshotId : null);
   const screenerRaw = useScreenerData(snapshotId);
-  const themesRaw = useThemesData(snapshotId);
-  const libraryRaw = useLibraryData(snapshotId);
+  const themesRaw = useThemesData(market ? snapshotId : null);
+  const libraryRaw = useLibraryData(paletteOpen || pathname === '/library' ? snapshotId : null);
 
   const briefResource = mergeBootstrapError(bootstrap, briefRaw);
   const historyResource = mergeBootstrapError(bootstrap, historyRaw);
   const screenerResource = mergeBootstrapError(bootstrap, screenerRaw);
   const themesResource = mergeBootstrapError(bootstrap, themesRaw);
   const libraryResource = mergeBootstrapError(bootstrap, libraryRaw);
-
-  const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
 
   const theme = useVaultStore((s) => s.theme);
@@ -126,23 +139,26 @@ function WorkspaceRouter() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const asOf =
-    bootstrap.data?.pointer.usSession ??
-    briefResource.data?.session ??
-    bootstrap.data?.pointer.krSession ??
-    null;
-
-  const hasBriefError = bootstrap.status === 'error' || briefResource.status === 'error';
-  const freshness = hasBriefError
-    ? 'missing'
-    : briefResource.data?.freshness ?? (bootstrap.status === 'loading' ? 'reference' : 'fresh');
+  const usePrices = ['/screener', '/portfolio', '/stock'].includes('/' + pathname.split('/')[1]);
+  const selected = pathname.startsWith('/stock/') ? pathname.split('/')[2]?.toUpperCase() : null;
+  const row = selected ? screenerResource.data?.core.rows.find(r => r.symbol === selected) : null;
+  const kr = row?.market === 'KR' || (pathname === '/screener' && new URLSearchParams(search).get('market') === 'KR');
+  const core = screenerResource.data?.core;
+  const brief = briefResource.data;
+  const resource = usePrices ? screenerResource : briefResource;
+  const asOf = selected ? row?.asOf ?? null : kr ? bootstrap.data?.pointer.krSession ?? null : resource.asOf;
+  const hasError = resource.status === 'error';
+  const source = kr ? (core?.rows.some(r => r.market === 'KR' && r.asOf === asOf) ? 'fresh' : 'missing')
+    : usePrices ? core?.freshness : brief?.freshness;
+  const freshness = hasError ? 'missing' : resource.status === 'loading' ? 'reference'
+    : source && asOf ? atReadTime(source, asOf, now, kr ? 'KR' : 'US') : 'missing';
 
   return (
     <>
       <AppShell
         asOf={asOf}
         freshness={freshness}
-        hasError={hasBriefError}
+        hasError={hasError}
         screenerRows={screenerResource.data?.core.rows ?? []}
         onOpenSearch={() => setPaletteOpen(true)}
         onOpenAi={() => setAiOpen(true)}
@@ -164,19 +180,19 @@ function WorkspaceRouter() {
                 />
               }
             />
-            <Route path="/screener" element={<ScreenerPage screenerResource={screenerResource} />} />
+            <Route path="/screener" element={<ScreenerPage krSession={bootstrap.data?.pointer.krSession ?? null} screenerResource={screenerResource} />} />
             <Route
               path="/stock"
-              element={<StockPage snapshotId={snapshotId} screenerResource={screenerResource} />}
+              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} />}
             />
             <Route
               path="/stock/:symbol"
-              element={<StockPage snapshotId={snapshotId} screenerResource={screenerResource} />}
+              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} />}
             />
             <Route
               path="/portfolio"
               element={
-                <PortfolioPage
+                <PortfolioPage now={now}
                   screenerResource={screenerResource}
                   briefResource={briefResource}
                   historyResource={historyResource}
@@ -200,10 +216,11 @@ function WorkspaceRouter() {
       />
 
       <AiDrawer
+        key={JSON.stringify([pathname, search, snapshotId, asOf])}
+        stocks={screenerResource.data?.core.rows ?? []}
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         brief={briefResource.data}
-        asOf={asOf}
       />
     </>
   );

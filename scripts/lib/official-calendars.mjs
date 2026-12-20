@@ -11,6 +11,8 @@
 //   holidays, not NYSE-only closures (ISM publishes on Good Friday).
 // - Fed policy rate: derived from the FRED target-range series already collected (DFEDTARL/DFEDTARU).
 
+import fed27 from '../../content/calendar/us-fomc-2027.json' with { type: 'json' };
+import bok27 from '../../content/calendar/kr-bok-2027.json' with { type: 'json' };
 import { readNumber } from '../../src/domain/shared/number.js';
 import { fomcStatementUrl, releaseAtMs } from '../../src/domain/briefing/schedule.js';
 export const FOMC_CALENDAR_URL = 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm';
@@ -92,6 +94,12 @@ export function parseFomcCalendarHtml(html) {
 function validateFomcYear(year, meetings, { sepPending = false } = {}) {
   if (!Array.isArray(meetings)) return `${year}-missing`;
   if (meetings.length !== FOMC_MEETINGS_PER_YEAR) return `${year}-meeting-count:${meetings.length}`;
+  // The revised 2027 panel has eight meetings, only seven policy decisions.
+  if (year === fed27.year) {
+    const expected = [...fed27.dates, ...fed27.strategyOnly].sort();
+    if (expected.some((day, i) => meetings[i]?.date !== day) ||
+        meetings.some(row => fed27.strategyOnly.includes(row.date) && row.sep)) return '2027-policy-panel-mismatch';
+  }
   const sepCount = meetings.filter((meeting) => meeting.sep).length;
   if (sepCount !== FOMC_SEP_MEETINGS_PER_YEAR && !(sepPending && sepCount === 0)) return `${year}-sep-count:${sepCount}`;
   for (let i = 0; i < meetings.length; i++) {
@@ -123,18 +131,30 @@ export function selectFomcMeetings(parsed, nowMs = Date.now()) {
   const events = published.flatMap((year) => {
     const sepKnown = years[year].some((meeting) => meeting.sep);
     sepState[year] = sepKnown ? FOMC_SEP_STATES.MARKED : FOMC_SEP_STATES.NOT_YET_MARKED;
-    return years[year].map((meeting) => ({ calendarId: 'us-fomc', date: meeting.date, startDate: meeting.startDate, source: 'fed-official', sep: sepKnown ? meeting.sep : null }));
+    return years[year].map((meeting) => ({
+      calendarId: fed27.strategyOnly.includes(meeting.date) ? 'us-fomc-strategy' : 'us-fomc',
+      date: meeting.date, startDate: meeting.startDate, source: 'fed-official', sep: sepKnown ? meeting.sep : null
+    }));
   });
   return { ok: true, reason: null, events, years: published, sepState };
 }
 
 // 12-hour recheck gate + last-known-good retention. `fetchHtml(url)` is called only when the previous check is older
 // than FOMC_RECHECK_MS (or absent). A failed fetch/parse keeps the previous fed-official events and records the reason.
+function normalizeFedMeetings(rows) {
+  // A cached pre-revision year must not supply a cancelled meeting or a partial decision calendar.
+  const panel = rows.filter(row => row.date?.startsWith('2027-')).sort((a, b) => a.date.localeCompare(b.date));
+  const usable = !validateFomcYear(2027, panel, { sepPending: true });
+  return rows.filter(row => !row.date?.startsWith('2027-') || usable)
+    .map(row => fed27.strategyOnly.includes(row.date) ? { ...row, calendarId: 'us-fomc-strategy' } : row);
+}
+
 export async function resolveFomcSchedule({ previous = null, fetchHtml, nowMs = Date.now() } = {}) {
   const prevMeta = previous?.meta || {};
-  const prevEvents = (Array.isArray(previous?.events) ? previous.events : []).filter((event) => event?.source === 'fed-official' && isoDate(event.date));
+  const cached = (Array.isArray(previous?.events) ? previous.events : []).filter((event) => event?.source === 'fed-official' && isoDate(event.date));
+  const prevEvents = normalizeFedMeetings(cached);
   const lastCheck = Date.parse(prevMeta.fomcCheckedAt || '');
-  if (prevEvents.length && Number.isFinite(lastCheck) && nowMs - lastCheck >= 0 && nowMs - lastCheck < FOMC_RECHECK_MS) {
+  if (prevEvents.length === cached.length && prevEvents.length && Number.isFinite(lastCheck) && nowMs - lastCheck >= 0 && nowMs - lastCheck < FOMC_RECHECK_MS) {
     return {
       fetched: false, events: prevEvents,
       meta: { fomcFetchedAt: prevMeta.fomcFetchedAt || null, fomcCheckedAt: prevMeta.fomcCheckedAt, fomcStatus: prevMeta.fomcStatus || 'ok', fomcReason: prevMeta.fomcReason || null, fomcYears: Array.isArray(prevMeta.fomcYears) ? prevMeta.fomcYears : [], fomcSourceUrl: FOMC_CALENDAR_URL }
@@ -232,8 +252,13 @@ export function buildMacroCalendarPayload({ nowMs = Date.now(), fredSchedules = 
     const kept = previous?.schedules?.[calendarId];
     if (Array.isArray(kept) && kept.length && !schedules[calendarId]) { schedules[calendarId] = kept; retained.push(calendarId); }
   }
-  const fomcEvents = Array.isArray(fomc?.events) ? fomc.events : [];
-  const events = [...fomcEvents, ...(Array.isArray(ismEvents) ? ismEvents : [])].sort((a, b) => a.date.localeCompare(b.date) || a.calendarId.localeCompare(b.calendarId));
+  const fomcEvents = normalizeFedMeetings(Array.isArray(fomc?.events) ? fomc.events : []);
+  const from = new Date(nowMs - 45 * DAY_MS).toISOString().slice(0, 10);
+  const through = new Date(nowMs + 400 * DAY_MS).toISOString().slice(0, 10);
+  const bokDates = bok27.dates.filter(date => from <= date && date <= through && nowMs >= Date.parse(bok27.verifiedAt));
+  const bokEvents = bokDates.map(date => ({ calendarId: 'kr-bok', date, source: 'bok-official', sourceUrl: bok27.revisionUrl }));
+  if (bokDates.length) schedules['kr-bok'] = bokDates;
+  const events = [...fomcEvents, ...bokEvents, ...(Array.isArray(ismEvents) ? ismEvents : [])].sort((a, b) => a.date.localeCompare(b.date) || a.calendarId.localeCompare(b.calendarId));
   const datesOf = (calendarId) => [...new Set(events.filter((event) => event.calendarId === calendarId).map((event) => event.date))].sort();
   if (fomcEvents.length) {
     schedules['us-fomc'] = datesOf('us-fomc');
@@ -249,7 +274,7 @@ export function buildMacroCalendarPayload({ nowMs = Date.now(), fredSchedules = 
   return {
     schemaVersion: 'macro-calendar.v1',
     generatedAt: new Date(nowMs).toISOString(),
-    source: 'FRED release dates (St. Louis Fed); Federal Reserve FOMC meeting calendar; ISM release rule',
+    source: 'FRED release dates (St. Louis Fed); Federal Reserve FOMC meeting calendar; Bank of Korea policy calendar; ISM release rule',
     sourceKind: 'T1_OFFICIAL',
     status: fredFailed.length || missingUpcoming.length || fomcMeta.fomcStatus !== 'ok' ? 'partial' : 'ok',
     failed: [...fredFailed],
@@ -258,7 +283,7 @@ export function buildMacroCalendarPayload({ nowMs = Date.now(), fredSchedules = 
     fredFailureReason,
     schedules,
     events,
-    meta: { ...fomcMeta, ismBasis: ISM_RULE_BASIS }
+    meta: { ...fomcMeta, policyRevision: fed27.revisionUrl, ismBasis: ISM_RULE_BASIS }
   };
 }
 

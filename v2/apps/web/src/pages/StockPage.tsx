@@ -1,3 +1,4 @@
+import { pagePanel, pageTab } from '@/components/page-tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -41,10 +42,10 @@ import {
   formatNumber,
   formatPct,
   formatPrice,
-  formatShortDate,
   isStrictTickerToken,
   VCP_STAGE_KO,
 } from '@/lib/format';
+import { catalystLabel } from '@/lib/catalyst-time';
 import { useVaultStore } from '@/store/vault';
 
 type StockTab = 'overview' | 'chart' | 'financials' | 'thesis';
@@ -52,11 +53,11 @@ type StockTab = 'overview' | 'chart' | 'financials' | 'thesis';
 const QUICK_SYMBOLS = ['NVDA', 'AAPL', 'MSFT', 'AVGO', 'TSM', '005930.KS'] as const;
 
 interface StockPageProps {
-  readonly snapshotId: string | null;
+  readonly manifest: import('@aio/contracts').SnapshotManifest | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
 }
 
-export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
+export function StockPage({ manifest, screenerResource }: StockPageProps) {
   const { symbol: rawParam } = useParams<{ symbol?: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,7 +65,10 @@ export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
   const activeTab: StockTab =
     rawTab === 'chart' || rawTab === 'financials' || rawTab === 'thesis' ? rawTab : 'overview';
 
-  const symbol = rawParam ? decodeURIComponent(rawParam).toUpperCase() : null;
+  const symbol = rawParam?.toUpperCase() ?? null;
+  const snapshotId = manifest?.snapshotId ?? null;
+  const entry = symbol ? manifest?.files['stocks/' + symbol + '.json'] : null;
+  const published = !!entry && entry.path === 'snapshots/' + snapshotId + '/stocks/' + symbol + '.json';
   const recordRecentSymbol = useVaultStore((s) => s.recordRecentSymbol);
   const toggleWatchSymbol = useVaultStore((s) => s.toggleWatchSymbol);
   const watchlists = useVaultStore((s) => s.watchlists);
@@ -84,17 +88,17 @@ export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
   const [falsification, setFalsification] = useState('');
   const [nextCheckDate, setNextCheckDate] = useState('');
 
-  useEffect(() => {
-    if (symbol) recordRecentSymbol(symbol);
-  }, [recordRecentSymbol, symbol]);
-
-  const dossierResource = useStockDossier(snapshotId, symbol);
+  const dossierResource = useStockDossier(published ? snapshotId : null, symbol);
 
   const screenerRows = screenerResource.data?.core.rows ?? [];
   const rowMatch: ScreenerStockRow | null = useMemo(
     () => (symbol ? screenerRows.find((r) => r.symbol.toUpperCase() === symbol) ?? null : null),
     [screenerRows, symbol],
   );
+
+  useEffect(() => {
+    if (symbol && (rowMatch || published)) recordRecentSymbol(symbol);
+  }, [recordRecentSymbol, symbol, rowMatch, published]);
 
   const isWatched = useMemo(
     () => (symbol ? watchlists.some((w) => w.symbols.includes(symbol)) : false),
@@ -214,13 +218,27 @@ export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
     );
   }
 
+  if (!published && !rowMatch) {
+    return (
+      <DataBoundary status={screenerResource.status} retry={screenerResource.retry} error={screenerResource.error}>
+        <section className="aio-card m-4 p-5">
+          <p>이번 자료에서 종목을 확인할 수 없습니다.</p>
+          <Link to="/stock">종목 다시 찾기</Link>
+        </section>
+      </DataBoundary>
+    );
+  }
   return (
     <StockDossierView
       symbol={symbol}
       activeTab={activeTab}
       setTab={setTab}
       rowMatch={rowMatch}
-      dossierResource={dossierResource}
+      dossierResource={activeTab === 'thesis' ? { ...dossierResource, status: 'ready' } :
+        published ? dossierResource : {
+          ...dossierResource, status: 'partial', asOf: rowMatch?.asOf ?? null,
+          partialNote: '이 종목의 상세 보고서는 아직 없습니다. 스크리너에서 확인된 지표만 표시합니다.',
+        }}
       isWatched={isWatched}
       heldQty={heldQty}
       onBack={() => navigate(-1)}
@@ -248,7 +266,7 @@ export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
           capturedMetrics: {
             price: rowMatch?.price ?? dossier?.reverseDcfInputs.price ?? null,
             opMargin: rowMatch?.opMargin ?? null,
-            pe: rowMatch?.pe ?? rowMatch?.fpe ?? null,
+            pe: rowMatch?.pe ?? null,
             fpe: rowMatch?.fpe ?? null,
             mcap: rowMatch?.mcap ?? null,
             vs50: rowMatch?.vs50 ?? null,
@@ -583,10 +601,10 @@ function StockDossierView(props: StockDossierViewProps) {
                 ) : null}
               </div>
               <div className="tabular text-[11px] text-[var(--text-muted)]">
-                {dossier?.asOf
-                  ? `${formatFullDate(dossier.asOf)} 종가 기준`
-                  : rowMatch
-                    ? `${formatFullDate(rowMatch.asOf)} 종가 기준`
+                {rowMatch?.price != null
+                  ? `${formatFullDate(rowMatch.asOf)} 종가 기준`
+                  : dossier
+                    ? `${formatFullDate(dossier.asOf)} 종가 기준`
                     : '기준일 확인 중'}
                 {dossier?.profile.exchange ? ` · ${dossier.profile.exchange}` : ''}
               </div>
@@ -640,9 +658,7 @@ function StockDossierView(props: StockDossierViewProps) {
             <button
               key={id}
               type="button"
-              role="tab"
-              aria-selected={activeTab === id}
-              data-active={activeTab === id}
+              {...pageTab(id, activeTab)}
               onClick={() => setTab(id)}
               className="aio-tab-btn"
             >
@@ -652,7 +668,7 @@ function StockDossierView(props: StockDossierViewProps) {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+      <div {...pagePanel(activeTab)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
         <DataBoundary
           status={dossierResource.status}
           error={dossierResource.error}
@@ -662,6 +678,23 @@ function StockDossierView(props: StockDossierViewProps) {
           skeletonCards={2}
           skeletonHeight={260}
         >
+          {!dossier && rowMatch && activeTab !== 'thesis' && (
+            <section className="aio-card p-4">
+              <h3 className="mt-0 text-sm">종가 기준 지표 · {formatFullDate(rowMatch.asOf)}</h3>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  ['1개월 수익률', formatPct(rowMatch.ret1m)],
+                  ['50일선 이격률', formatPct(rowMatch.vs50)],
+                  ['200일선 이격률', formatPct(rowMatch.vs200)],
+                  ['자기자본이익률', formatPct(rowMatch.roe)],
+                ].map(([label, value]) => (
+                  <div key={label}><dt className="text-xs">{label}</dt><dd className="m-0 font-semibold">{value}</dd></div>
+                ))}
+              </dl>
+              {activeTab === 'chart' && <p>가격 이력 없음</p>}
+              {activeTab === 'financials' && <p>공시 상세 자료 없음</p>}
+            </section>
+          )}
           {dossier && activeTab === 'overview' ? (
             <div className="flex flex-col gap-4">
               {/* 3-Column Executive Verdict Strip */}
@@ -830,7 +863,7 @@ function StockDossierView(props: StockDossierViewProps) {
                                 {categoryLabelKo(cat.category)}
                               </span>
                               <span>{cat.source}</span>
-                              <span className="tabular">{formatShortDate(cat.publishedAt.slice(0, 10))}</span>
+                              <span className="tabular">{catalystLabel(cat)}</span>
                             </div>
                             <div className="mt-1 flex items-start justify-between gap-2">
                               <span className="text-[13px] font-medium text-[var(--text-primary)]">{cat.headline}</span>
@@ -1437,7 +1470,7 @@ function StockDossierView(props: StockDossierViewProps) {
                             </div>
                           </div>
                           <div>
-                            <div className="text-[11px] text-[var(--text-muted)]">당시 P/E · 시총</div>
+                            <div className="text-[11px] text-[var(--text-muted)]">{typeof note.capturedMetrics['pe'] !== 'number' && snapPe !== null ? '당시 예상 P/E' : '당시 P/E'} · 시총</div>
                             <div className="tabular font-semibold text-[var(--text-primary)]">
                               {snapPe !== null ? `${formatNumber(snapPe, 1)}x` : '—'}
                               {' · '}

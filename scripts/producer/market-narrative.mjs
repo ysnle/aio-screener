@@ -489,29 +489,48 @@ export const isFaithfulKoreanTitle = (title, ko) => judgeKoreanTitle(title, ko, 
 // ' : Section : Outlet' / ' | Outlet' segments are the feed's labels, not the headline, and are not sent for translation.
 export const headlineForTranslation = (title) => stripColumnLabel(title).replace(/(?:\s+[:|]\s+[A-Z][\w.&'-]*(?:\s[A-Z][\w.&'-]*){0,2}){1,3}$/, '').trim().slice(0, 300);
 export async function translateHeadlines(items, { previous = [], request = null, translate = null } = {}) {
-  const first = await translateHeadlineBatch(items, { previous, request, translate });
-  const total = { ...first };
-  let last = first;
-  while (last.provider === 'workers-ai' && last.translated > 0 && total.pending + HEADLINE_TRANSLATION_MAX <= HEADLINE_TRANSLATION_RUN_MAX) {
-    last = await translateHeadlineBatch(items, { translate });
-    if (!last.pending) break;
+  const list = (Array.isArray(items) ? items : []).filter(item => typeof item?.title === 'string' && item.title.trim());
+  const known = new Map();
+  for (const item of [...(Array.isArray(previous) ? previous : []), ...list]) {
+    if (typeof item?.title === 'string' && item.titleKo && isFaithfulKoreanTitle(item.title, item.titleKo)) {
+      known.set(stripColumnLabel(item.title), stripTranslatedColumnLabel(item.title, item.titleKo));
+    }
+  }
+  let reused = 0;
+  const groups = new Map();
+  const reuse = (item, ko) => {
+    if (!ko || ko.length > 200 || !isFaithfulKoreanTitle(item.title, ko)) return false;
+    item.titleKo = ko;
+    reused++;
+    return true;
+  };
+  for (const item of list) {
+    if (hasHangul(item.title) || item.titleKo) continue;
+    // Use the full key. Two long titles can share the first 300 characters sent to the model.
+    const key = stripColumnLabel(item.title);
+    if (!key || reuse(item, known.get(key))) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  const queue = Array.from(groups.values(), group => group[0]).slice(0, HEADLINE_TRANSLATION_RUN_MAX);
+  const take = () => queue.splice(0, HEADLINE_TRANSLATION_MAX);
+  let last = await translateHeadlineBatch(take(), { request, translate });
+  const total = { ...last };
+  while (queue.length && last.provider === 'workers-ai' && last.translated > 0) {
+    last = await translateHeadlineBatch(take(), { translate });
     total.translated += last.translated;
     total.pending += last.pending;
     if (last.provider !== 'workers-ai') total.freeReason = last.freeReason || last.reason;
   }
-  return total;
-}
-async function translateHeadlineBatch(items, { previous = [], request = null, translate = null } = {}) {
-  const list = (Array.isArray(items) ? items : []).filter((item) => item && typeof item.title === 'string' && item.title.trim());
-  // A stored translation is reused under the cleaned title, without the column label its original carried.
-  const known = new Map((Array.isArray(previous) ? previous : []).filter((item) => item?.title && isFaithfulKoreanTitle(item.title, item.titleKo))
-    .map((item) => [stripColumnLabel(item.title), stripTranslatedColumnLabel(item.title, item.titleKo)]));
-  let reused = 0;
-  for (const item of list) {
-    if (hasHangul(item.title) || item.titleKo) continue;
-    if (known.has(item.title)) { item.titleKo = known.get(item.title); reused += 1; }
+  for (const [first, ...duplicates] of groups.values()) {
+    if (!first.titleKo) continue;
+    const ko = stripTranslatedColumnLabel(first.title, first.titleKo);
+    for (const item of duplicates) if (!item.titleKo) reuse(item, ko);
   }
-  const pending = list.filter((item) => !hasHangul(item.title) && !item.titleKo).slice(0, HEADLINE_TRANSLATION_MAX);
+  return { ...total, reused };
+}
+async function translateHeadlineBatch(pending, { request = null, translate = null } = {}) {
+  const reused = 0;
   const accept = (strings, targets = pending) => {
     let count = 0;
     targets.forEach((item, index) => {
