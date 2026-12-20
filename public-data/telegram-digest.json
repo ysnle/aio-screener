@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-20T20:21:46.192Z",
-  "attemptedAt": "2026-12-20T20:21:46.192Z",
-  "lastSuccessfulAt": "2026-12-20T20:21:46.192Z",
+  "generatedAt": "2026-12-20T21:22:56.734Z",
+  "attemptedAt": "2026-12-20T21:22:56.734Z",
+  "lastSuccessfulAt": "2026-12-20T21:22:56.734Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-06T20:21:42.565Z",
-  "until": "2026-12-20T20:21:42.565Z",
+  "since": "2026-12-06T21:22:52.278Z",
+  "until": "2026-12-20T21:22:52.278Z",
   "current24hWindow": {
     "start": "2026-12-18T23:00:00.000Z",
     "end": "2026-12-19T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 984,
-      "freshCount": 20,
-      "eligibleTextCount": 960,
+      "count": 977,
+      "freshCount": 39,
+      "eligibleTextCount": 953,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72107
+      "lastPostId": 72112
     },
     {
       "channel": "bornlupin",
@@ -137,41 +137,41 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1977,
-  "retainedItemCount": 392,
+  "count": 1970,
+  "retainedItemCount": 410,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1977,
-    "eligibleTextCount": 1953,
+    "observedCount": 1970,
+    "eligibleTextCount": 1946,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 736,
-    "photoPostCount": 651,
+    "mediaAttachedCount": 730,
+    "photoPostCount": 647,
     "documentPostCount": 1,
     "imageOnlyCount": 3,
     "highSignalCount": 507,
     "broadSignalCount": 986,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 18.5,
-    "selectedOfObservedPct": 18.3,
+    "selectedRawCoveragePct": 18.6,
+    "selectedOfObservedPct": 18.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 666,
-    "macro": 359,
-    "geo": 213,
-    "semi": 632,
-    "power": 258,
-    "ai-policy": 203,
+    "semi": 631,
+    "market-note": 663,
+    "macro": 355,
+    "geo": 210,
+    "kr-market": 92,
+    "flows": 52,
+    "power": 257,
+    "ai-policy": 202,
     "credit": 91,
     "japan": 60,
-    "earnings": 249,
-    "kr-market": 91,
-    "healthcare": 102,
-    "flows": 51,
+    "earnings": 246,
+    "healthcare": 101,
     "media-only": 24,
     "equity": 110,
     "insider": 4,
@@ -180,16 +180,17 @@
   },
   "tickerCounts": {
     "NVDA": 265,
+    "TSLA": 33,
+    "MSFT": 66,
     "MU": 77,
     "TSM": 46,
     "000660.KS": 36,
     "005930.KS": 44,
     "SNDK": 5,
-    "GOOG": 70,
+    "GOOG": 69,
     "2454.TW": 3,
     "AMZN": 75,
     "AMD": 14,
-    "MSFT": 64,
     "V": 2,
     "MS": 7,
     "ORCL": 24,
@@ -197,7 +198,6 @@
     "CRWV": 6,
     "267250.KS": 1,
     "003490.KS": 2,
-    "TSLA": 32,
     "OKTA": 2,
     "NFLX": 1,
     "EQIX": 2,
@@ -212,7 +212,7 @@
     "WDC": 2,
     "STX": 1,
     "SMCI": 4,
-    "AVGO": 39,
+    "AVGO": 38,
     "RMBS": 1,
     "META": 16,
     "CAT": 4,
@@ -229,7 +229,7 @@
     "ASX": 1,
     "COHU": 1,
     "DB": 3,
-    "ADBE": 8,
+    "ADBE": 7,
     "NKE": 1,
     "018260.KS": 2,
     "NET": 4,
@@ -283,13 +283,13 @@
     "C": 1
   },
   "themes": [
-    "Market Notes (666 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에...",
-    "Semiconductors/Memory (632 posts in 14-day research window): 마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,...",
-    "Macro/Rates (359 posts in 14-day research window): >>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기 실질 GDP 확정치 발표. Bloomberg Economics는 헤드라인 PCE 상승률을 전년비...",
-    "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "Earnings/Corporate (249 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
-    "Geopolitics (213 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
-    "AI Policy/Export Controls (203 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
+    "Market Notes (663 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에...",
+    "Semiconductors/Memory (631 posts in 14-day research window): 마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,...",
+    "Macro/Rates (355 posts in 14-day research window): >>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기 실질 GDP 확정치 발표. Bloomberg Economics는 헤드라인 PCE 상승률을 전년비...",
+    "AI Power/Grid (257 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "Earnings/Corporate (246 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+    "Geopolitics (210 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
+    "AI Policy/Export Controls (202 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
     "Equity/Analyst (110 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
   ],
   "catalysts": [
@@ -310,12 +310,12 @@
     },
     {
       "key": "GOOG",
-      "count": 70,
+      "count": 69,
       "text": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은 불과 2년 만에 매출 0에서 10억 달러 규모로 성장했지만, 전 세계 대부분은 아직 AI의 실질적인 영향을..."
     },
     {
       "key": "MSFT",
-      "count": 64,
+      "count": 66,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 19일 🇺🇸 아메리카 • 연준 윌리엄스는 AI 투자 확대에 따른 수요 측 인플레이션 압력이 지속되고 있다며 추가 금리 인상과 긴축적인 통화정책이 필요하다고 밝혀...."
     },
     {
@@ -330,7 +330,7 @@
     },
     {
       "key": "AVGO",
-      "count": 39,
+      "count": 38,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 선물 현황 다우: 47,986.00 (+0.15%) S&P500: 7,005.80 (+0.47%) 나스닥100:..."
     },
     {
@@ -340,7 +340,7 @@
     },
     {
       "key": "TSLA",
-      "count": 32,
+      "count": 33,
       "text": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
     },
     {
@@ -361,7 +361,7 @@
       "topics": [
         "macro"
       ],
-      "count": 359,
+      "count": 355,
       "focus": ">>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기 실질 GDP 확정치 발표. Bloomberg Economics는 헤드라인 PCE 상승률을 전년비..."
     },
     {
@@ -370,7 +370,7 @@
       "topics": [
         "geo"
       ],
-      "count": 213,
+      "count": 210,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
     },
     {
@@ -388,7 +388,7 @@
       "topics": [
         "semi"
       ],
-      "count": 632,
+      "count": 631,
       "focus": "마이크론 CEO 산제이 메흐로트라 CNBC 인터뷰 “2027년과 2028년 모두 DRAM 수요가 공급을 크게 초과할 것이며, HBM 시장은 2027년 2,000억 달러 규모로 약 3배 성장할 전망” 1. 데이터센터 수요, 기존 예상보다 더욱 강력 FY27 1분기 매출은 전년 동기 대비 4배 이상 증가했으며,..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "power"
       ],
-      "count": 258,
+      "count": 257,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -415,7 +415,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 203,
+      "count": 202,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,..."
     },
     {
@@ -424,8 +424,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 91,
-      "focus": "No retained full-text sample; 91 observed posts in the 14-day research window."
+      "count": 92,
+      "focus": "No retained full-text sample; 92 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -451,7 +451,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 249,
+      "count": 246,
       "focus": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     },
     {
@@ -460,7 +460,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 102,
+      "count": 101,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -478,7 +478,7 @@
       "topics": [
         "flows"
       ],
-      "count": 51,
+      "count": 52,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/18 1위: NVIDIA CORP (24.63%) 2위: ANTHROPIC PBC CL. A O.N. (11.63%)..."
     },
     {
@@ -496,7 +496,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 666,
+      "count": 663,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에..."
     }
   ],
@@ -1682,6 +1682,86 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72112",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72112",
+      "datetime": "2026-12-20T21:14:29.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 71,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에..."
+    },
+    {
+      "id": "insidertracking/72110",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72110",
+      "datetime": "2026-12-20T21:10:36.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러..."
+    },
+    {
+      "id": "insidertracking/72109",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72109",
+      "datetime": "2026-12-20T21:09:15.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "geo",
+        "kr-market",
+        "flows"
+      ],
+      "score": 67,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "MSFT"
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
+    },
+    {
+      "id": "insidertracking/72108",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72108",
+      "datetime": "2026-12-20T21:07:24.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "geo",
+        "semi"
+      ],
+      "score": 95,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "MSFT"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •..."
+    },
+    {
       "id": "HANAchina/74317",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74317",
@@ -2152,11 +2232,11 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
-      "summary": "가디 아이젠코트 이스라엘 총리는 12월 18일 이스라엘군(IDF)이 당분간 가자지구에 주둔하며 옐로라인(황색선)에서 철수하지 않을 것이라고 선언. 하마스와 팔레스타인 이슬라믹 지하드의 군사 및 통치 역량을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "가디 아이젠코트 이스라엘 총리는 12월 18일 이스라엘군(IDF)이 당분간 가자지구에 주둔하며 옐로라인(황색선)에서 철수하지 않을 것이라고 선언. 하마스와 팔레스타인 이슬라믹 지하드의 군사 및 통치 역량을..."
     },
     {
       "id": "insidertracking/72069",
@@ -7135,97 +7215,6 @@
       ]
     },
     {
-      "id": "insidertracking/71782",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71782",
-      "datetime": "2026-12-15T21:17:03.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "semi",
-        "optical"
-      ],
-      "score": 95,
-      "hasText": true,
-      "summary": "월가 애널리스트 평가 정리 투자의견 상향 • 마벨 테크놀로지 (MRVL) BofA: 중립 → 매수 • 코히어런트 (COHR) BofA: 중립 → 매수 • 레모네이드 (LMND) KBW: 시장수익률 상회로 상향...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "GOOG",
-        "AVGO",
-        "MU",
-        "MRVL",
-        "COHR",
-        "AAOI",
-        "ORCL"
-      ]
-    },
-    {
-      "id": "insidertracking/71781",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71781",
-      "datetime": "2026-12-15T21:16:22.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "semi"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": "엔비디아, 최고점 대비 50% 하락",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/71780",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71780",
-      "datetime": "2026-12-15T21:15:40.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 팔란티어 (PLTR) · 제타 글로벌 (ZETA) — 전략적 파트너십을 제타가 인수한 고객 데이터 플랫폼 틸리엄까지 확대. 기업...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "TSLA",
-        "AAPL",
-        "MSFT",
-        "GOOG",
-        "META",
-        "AMZN",
-        "ORCL",
-        "PLTR"
-      ]
-    },
-    {
-      "id": "insidertracking/71779",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71779",
-      "datetime": "2026-12-15T21:13:44.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 > 2026년 12월 16일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 47,713.51 (-1.62%) • S&P 500: 6,893.46 (-1.30%) •...",
-      "tickers": [
-        "NVDA",
-        "AMZN",
-        "MU",
-        "ORCL"
-      ]
-    },
-    {
       "id": "bornlupin/21621",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21621",
@@ -10360,6 +10349,46 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|@OpenAI|capital|-|2026-12-21",
+      "ticker": null,
+      "entity": "@OpenAI",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-21",
+      "at": "2026-12-20T21:07:24.000Z",
+      "post": "insidertracking/72108"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AI|regulatory|Congress|2026-12-21",
+      "ticker": "AI",
+      "event": "regulatory",
+      "counterparty": "Congress",
+      "topic": "export",
+      "unconfirmed": true,
+      "date": "2026-12-21",
+      "at": "2026-12-20T21:14:29.000Z",
+      "post": "insidertracking/72112"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|Congress|2026-12-21",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "Congress",
+      "topic": "hearing",
+      "unconfirmed": false,
+      "date": "2026-12-21",
+      "at": "2026-12-20T21:14:29.000Z",
+      "post": "insidertracking/72112"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|AAPL|product|-|2026-12-20",
       "ticker": "AAPL",
       "event": "product",
@@ -12969,57 +12998,6 @@
       "post": "bornlupin/21599",
       "posts": [
         "bornlupin/21599"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@Anthropic|deal|-|2026-12-15",
-      "ticker": null,
-      "entity": "@Anthropic",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-15",
-      "at": "2026-12-14T23:18:44.000Z",
-      "post": "bornlupin/21600",
-      "posts": [
-        "bornlupin/21600",
-        "bornlupin/21601",
-        "insidertracking/71750"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AI|deal|Anthropic|2026-12-15",
-      "ticker": "AI",
-      "event": "deal",
-      "counterparty": "Anthropic",
-      "topic": "ai-model",
-      "unconfirmed": false,
-      "date": "2026-12-15",
-      "at": "2026-12-14T23:24:56.000Z",
-      "post": "bornlupin/21601",
-      "posts": [
-        "bornlupin/21601"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AMZN|deal|-|2026-12-15",
-      "ticker": "AMZN",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-15",
-      "at": "2026-12-14T23:24:56.000Z",
-      "post": "bornlupin/21601",
-      "posts": [
-        "bornlupin/21601"
       ]
     }
   ]
