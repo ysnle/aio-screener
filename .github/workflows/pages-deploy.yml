@@ -156,9 +156,18 @@ jobs:
           npm --prefix v2 run build
           rm -rf "$RUNNER_TEMP/pages-dist"
           mkdir -p "$RUNNER_TEMP/pages-dist"
-          rsync -a v2/apps/web/dist/ "$RUNNER_TEMP/pages-dist/"
-          cp og-image.png robots.txt sitemap.xml public-config.json _headers "$RUNNER_TEMP/pages-dist/" 2>/dev/null || true
-          cp v2/apps/web/dist/index.html "$RUNNER_TEMP/pages-dist/404.html"
+          rsync -a --exclude 'public-data/' --exclude 'sec-fundamentals.json' --exclude 'masters/managers/' \
+            --exclude 'sec-fundamentals-extended.json' --exclude 'telegram-observed.json' --exclude 'screener-extended-universe.json' \
+            --exclude 'score-backtest-history.json' --exclude 'score-backtest-longrun.json' --exclude 'operations-slo-window.json' \
+            --include '/index.html' --include '/assets/' --include '/assets/*.js' --include '/assets/*.css' \
+            --include '/data/' --include '/data/latest.json' --include '/data/snapshots/' --include '/data/snapshots/*/' \
+            --include '/data/snapshots/*/*.json' --include '/data/snapshots/*/stocks/' --include '/data/snapshots/*/stocks/*.json' \
+            --include '/data/snapshots/*/masters/' --include '/data/snapshots/*/masters/*.json' --exclude '*' \
+            v2/apps/web/dist/ "$RUNNER_TEMP/pages-dist/"
+          cp 404.html og-image.png public-config.json "$RUNNER_TEMP/pages-dist/"
+          for file in robots.txt sitemap.xml _headers; do
+            if [ -f "$file" ]; then cp "$file" "$RUNNER_TEMP/pages-dist/"; fi
+          done
           # Kill-switch service worker so returning v1 readers immediately flush old cached v1 assets and load v2.
           cat > "$RUNNER_TEMP/pages-dist/sw.js" <<'SW'
           self.addEventListener('install', () => { self.skipWaiting(); });

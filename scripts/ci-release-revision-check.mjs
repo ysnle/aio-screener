@@ -103,7 +103,12 @@ if (!errors.length) {
   check('v59.98 service worker caches every runtime script by the runtime shell rule and no test bundle',
     publicRuntimeScripts.every(file => Boolean(runtimeShellRe?.test(`/aio/${file}`)))
       && !sw.includes('./js/aio-tests.js'));
-  check('Pages staging copies the explicit runtime list', publicRuntimeScripts.every(file => pagesWorkflow.includes(file)) && !pagesWorkflow.includes('rsync -a js/'));
+  // The deployed entry is Vite's v2 build. The classic runtime is still checked above.
+  const staging = pagesWorkflow.match(/rsync -a [^]*?v2\/apps\/web\/dist\/ "\$RUNNER_TEMP\/pages-dist\/"/)?.[0] || '';
+  check('Pages stages only the v2 runtime and snapshot projections',
+    ['/index.html', '/assets/*.js', '/assets/*.css', '/data/latest.json', '/data/snapshots/*/*.json',
+      '/data/snapshots/*/stocks/*.json', '/data/snapshots/*/masters/*.json'].every(path => staging.includes("--include '" + path + "'"))
+    && staging.includes("--exclude '*'") && !pagesWorkflow.includes('rsync -a js/'));
   check('Pages staging copies public AI config', pagesWorkflow.includes('public-config.json'));
   check('v60.21 Pages stages a Korean missing-page recovery link',
     allowlist.publicRootAllowlist.includes('404.html')
@@ -114,7 +119,7 @@ if (!errors.length) {
   check('v60.21 Open Graph and X use a staged 1200×630 PNG',
     allowlist.publicRootAllowlist.includes('og-image.png')
       && /\bcp\s+[^\r\n]*\bog-image\.png\b[^\r\n]*pages-dist/.test(pagesWorkflow)
-      && ['og:image', 'twitter:image'].every((name) => html.includes(`"${name}" content="https://ysnle.github.io/aio-screener/og-image.png"`))
+      && ['og:image', 'twitter:image'].every((name) => text('v2/apps/web/index.html').includes(`"${name}" content="https://ysnle.github.io/aio-screener/og-image.png"`))
       && shareImage.length >= 24 && shareImage.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
       && shareImage.readUInt32BE(16) === 1200 && shareImage.readUInt32BE(20) === 630);
   check('Pages allowlist excludes Worker source', Array.isArray(allowlist.excludedFromPagesArtifact) && allowlist.excludedFromPagesArtifact.includes('cloudflare-worker-proxy.js'));

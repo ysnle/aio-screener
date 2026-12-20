@@ -1916,6 +1916,7 @@
           "publishGuard": true,
           "script": "scripts/ci-release-revision-check.mjs",
           "inputs": [
+            "v2/apps/web/index.html",
             "public-data/**",
             "architecture/**",
             "scripts/**",
@@ -3104,6 +3105,15 @@
     }
   },
   "impactRules": [
+    {
+      "patterns": [
+        "v2/apps/web/index.html"
+      ],
+      "groups": [],
+      "gates": [
+        "release-revision"
+      ]
+    },
     {
       "patterns": [
         "scripts/lib/http-fetch.mjs",
