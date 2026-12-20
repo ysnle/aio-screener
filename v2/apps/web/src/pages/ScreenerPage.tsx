@@ -48,6 +48,8 @@ import {
   formatNumber,
   formatPct,
   formatPrice,
+  sectorLabelKo,
+  themeLabelKo,
 } from '@/lib/format';
 import {
   buildAstFromRangeRules,
@@ -72,7 +74,15 @@ interface JoinedScreenerRow {
 
 interface ScreenerPageProps {
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
+
+const PRESET_GUIDE_KO: Readonly<Record<string, string>> = {
+  'trend-leaders': '50·200일선 위 추세 유지 + 상대 모멘텀 상위 종목을 우선 점검합니다. 과열 이격(RSI 70+)과 추격 변동성에 유의하세요.',
+  'quality-compounders': '고수익·안정적 마진과 현금창출(FCF)이 뒷받침되는 종목군입니다. 밸류에이션(P/E)이 시장 기대를 과하게 반영했는지 함께 봅니다.',
+  'value-rebound': '저평가 구간에서 펀더멘털 훼손 여부를 가려내는 조건입니다. 적자·일회성 이익·추세 하회 플래그를 반드시 확인하세요.',
+  'vcp-breakout': '변동성 수축(VCP) 이후 피벗 근접/돌파 후보를 찾습니다. 돌파 시 거래량 배수(RVOL)와 시장 폭 동반 여부를 같이 점검합니다.',
+};
 
 const FULL_GRID_COLS =
   'grid-cols-[34px_32px_minmax(168px,1.5fr)_84px_72px_70px_70px_72px_102px_56px_64px_82px_84px_74px]';
@@ -83,7 +93,7 @@ const SPLIT_GRID_COLS =
 
 const SECONDARY_COL_IDS = new Set(['ret1m', 'ret3m', 'rsi', 'pe', 'opMargin']);
 
-export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
+export function ScreenerPage({ screenerResource, onAskAi }: ScreenerPageProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const watchlists = useVaultStore((s) => s.watchlists);
@@ -109,6 +119,8 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
   const [nlChips, setNlChips] = useState<string[]>([]);
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
+  const [sectorFilter, setSectorFilter] = useState('ALL');
+  const [themeFilter, setThemeFilter] = useState('ALL');
   const [diffFilter, setDiffFilter] = useState<DiffFilter>(() => {
     const d = searchParams.get('diff');
     if (d === 'entered' || d === 'left' || d === 'unknown' || d === 'pass') return d;
@@ -175,6 +187,20 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
     return matching.length > 0 ? matching : [];
   }, [core, market]);
 
+  const availableSectors = useMemo(
+    () =>
+      Array.from(
+        new Set(marketRows.map((r) => r.sector).filter((s): s is string => typeof s === 'string' && s.length > 0)),
+      ).sort(),
+    [marketRows],
+  );
+
+  const availableThemes = useMemo(
+    () =>
+      Array.from(new Set(marketRows.flatMap((r) => r.themes).filter((t) => t.length > 0))).sort(),
+    [marketRows],
+  );
+
   const prevMarketRows = useMemo(() => {
     if (!prev) return [];
     return prev.rows.filter((r) => r.market === market);
@@ -226,6 +252,8 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
     for (const ev of runResult.evaluations) {
       const stock = stockMap.get(ev.symbol.toUpperCase());
       if (!stock) continue;
+      if (sectorFilter !== 'ALL' && stock.sector !== sectorFilter) continue;
+      if (themeFilter !== 'ALL' && !stock.themes.includes(themeFilter)) continue;
       if (
         q &&
         !stock.symbol.toLowerCase().includes(q) &&
@@ -261,7 +289,7 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
       out.push({ stock, evaluation: ev, diffTag, diffReason });
     }
     return out;
-  }, [diffFilter, diffResult, marketRows, rules.length, runResult, searchText]);
+  }, [diffFilter, diffResult, marketRows, rules.length, runResult, searchText, sectorFilter, themeFilter]);
 
   const selectedEntry = useMemo(
     () => (selectedSymbol ? joinedRows.find((r) => r.stock.symbol === selectedSymbol) ?? null : null),
@@ -585,6 +613,33 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
           </button>
         </form>
 
+        {/* Sector & Theme Filters */}
+        <select
+          value={sectorFilter}
+          onChange={(e) => setSectorFilter(e.target.value)}
+          aria-label="섹터 필터"
+          className="h-7 max-w-[130px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)]"
+        >
+          <option value="ALL">전체 섹터</option>
+          {availableSectors.map((sec) => (
+            <option key={sec} value={sec}>{sectorLabelKo(sec)}</option>
+          ))}
+        </select>
+
+        {availableThemes.length > 0 ? (
+          <select
+            value={themeFilter}
+            onChange={(e) => setThemeFilter(e.target.value)}
+            aria-label="테마 필터"
+            className="h-7 max-w-[120px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)]"
+          >
+            <option value="ALL">전체 테마</option>
+            {availableThemes.slice(0, 40).map((th) => (
+              <option key={th} value={th}>{themeLabelKo(th)}</option>
+            ))}
+          </select>
+        ) : null}
+
         {/* Search */}
         <div className="relative w-[140px] shrink-0">
           <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
@@ -672,6 +727,24 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
             </span>
           ) : null}
         </div>
+      </div>
+
+      {/* Active Preset Strategy Interpretation Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1.5 text-[11.5px] text-[var(--text-secondary)]">
+        <span className="min-w-0 flex-1">
+          <strong className="mr-1.5 text-[var(--accent)]">{activePreset.name}</strong>
+          {PRESET_GUIDE_KO[activePresetId] ?? `${rules.length}개 조건을 모두 충족하는 종목을 평가합니다. 결측값은 추정하지 않고 '자료부족'으로 분리합니다.`}
+        </span>
+        {onAskAi ? (
+          <button
+            type="button"
+            onClick={() => onAskAi('signal', `현재 시장 상태에서 '${activePreset.name}' 스크리너 후보를 볼 때 주의할 리스크와 핵심 점검 지표를 정리해 줘`)}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            AI 조건 해설
+          </button>
+        ) : null}
       </div>
 
       {/* Main Split Workbench */}
@@ -991,6 +1064,32 @@ export function ScreenerPage({ screenerResource }: ScreenerPageProps) {
                 종목 워크스페이스 열기
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+
+              {/* Deterministic 1-line Stock Interpretation */}
+              <div className="flex items-start justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-2 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                <span>
+                  {(() => {
+                    const s = selectedEntry.stock;
+                    const parts: string[] = [];
+                    if (s.rankPercentile !== null) parts.push(`팩터 상위 ${Math.max(1, 100 - Math.round(s.rankPercentile))}%`);
+                    if (s.vs50 !== null) parts.push(`50일선 ${s.vs50 >= 0 ? '위' : '아래'}(${s.vs50 > 0 ? '+' : ''}${s.vs50.toFixed(1)}%)`);
+                    if (s.opMargin !== null) parts.push(`영업이익률 ${s.opMargin.toFixed(1)}%`);
+                    if (s.cautionFlags.length > 0) parts.push(`주의 ${s.cautionFlags.length}건`);
+                    return parts.length > 0 ? parts.join(' · ') : '핵심 지표 확인 대기';
+                  })()}
+                </span>
+                {onAskAi ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onAskAi(undefined, `${selectedEntry.stock.symbol}의 현재 팩터 강점과 주의해야 할 반증 포인트를 설명해 줘`)
+                    }
+                    className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    AI 해설
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             <div className="space-y-4 p-4">

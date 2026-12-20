@@ -31,10 +31,12 @@ import type { DataResource } from '@/data/hooks';
 import { DivergingBarChart } from '@/components/charts/DivergingBarChart';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
+  CAUTION_FLAG_KO,
   formatCurrencyAmount,
   formatFullDate,
   formatNumber,
   formatPrice,
+  formatShortDate,
   TRADE_REASON_KO,
 } from '@/lib/format';
 import { latestValid } from '@/lib/history';
@@ -198,6 +200,45 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
       if (fx.ok) totalRealizedBase += amt * fx.rate;
     }
 
+    // Health / trend / sector / earnings diagnostics for held positions
+    let above50 = 0;
+    let total50 = 0;
+    let above200 = 0;
+    let total200 = 0;
+    const sectorWeightMap = new Map<string, number>();
+    const cautionHoldings: Array<{ symbol: string; flags: string[] }> = [];
+
+    for (const pos of holdings) {
+      const row = rowsBySymbol.get(pos.symbol);
+      if (!row) continue;
+      if (row.vs50 !== null) {
+        total50 += 1;
+        if (row.vs50 > 0) above50 += 1;
+      }
+      if (row.vs200 !== null) {
+        total200 += 1;
+        if (row.vs200 > 0) above200 += 1;
+      }
+      const w = concentration.weights[pos.symbol] ?? 0;
+      const sec = row.sector ?? '미분류';
+      sectorWeightMap.set(sec, (sectorWeightMap.get(sec) ?? 0) + w);
+      if (row.cautionFlags.length > 0) {
+        cautionHoldings.push({ symbol: pos.symbol, flags: row.cautionFlags });
+      }
+    }
+
+    const sectorBreakdown = Array.from(sectorWeightMap.entries())
+      .map(([sector, weight]) => ({ sector, weight }))
+      .sort((a, b) => b.weight - a.weight);
+
+    const heldSymSet = new Set(holdings.map((h) => h.symbol.toUpperCase()));
+    const refDay = briefResource?.data?.session ?? '';
+    const refMs = refDay ? Date.parse(`${refDay}T00:00:00Z`) : 0;
+    const weekIso = refMs ? new Date(refMs + 7 * 86_400_000).toISOString().slice(0, 10) : '';
+    const upcomingEarnings = (briefResource?.data?.calendarAhead ?? []).filter(
+      (ev) => ev.kind === 'earnings' && ev.symbol && heldSymSet.has(ev.symbol.toUpperCase()) && (!weekIso || ev.date <= weekIso),
+    );
+
     return {
       fifo,
       holdings,
@@ -211,8 +252,17 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
       totalRealizedBase,
       dailyContrib,
       asOfMs,
+      diagnostics: {
+        above50,
+        total50,
+        above200,
+        total200,
+        sectorBreakdown,
+        cautionHoldings,
+        upcomingEarnings,
+      },
     };
-  }, [activeCash, activeFx, activeTrades, displayCurrency, liveUsdKrw, rowsBySymbol]);
+  }, [activeCash, activeFx, activeTrades, briefResource?.data?.calendarAhead, briefResource?.data?.session, displayCurrency, liveUsdKrw, rowsBySymbol]);
 
   const handleImportFile = async (file: File) => {
     try {
@@ -581,6 +631,73 @@ export function PortfolioPage({ screenerResource, briefResource, historyResource
                       unit="%p"
                       emptyText="현재가 정보가 있는 보유 종목이 없습니다."
                     />
+                  </section>
+
+                  {/* Portfolio Health & Market Alignment Diagnostics */}
+                  <section className="aio-card space-y-3 p-4 sm:p-5" aria-label="보유 종목 추세·위험 진단">
+                    <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">보유 종목 상태 · 위험 진단</h3>
+                    <div className="grid grid-cols-2 gap-2 tabular">
+                      <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
+                        <div className="text-[11px] text-[var(--text-muted)]">50일선 위 보유</div>
+                        <div className="mt-0.5 text-[16px] font-bold text-[var(--text-primary)]">
+                          {portfolioCalc.diagnostics.above50} / {portfolioCalc.diagnostics.total50}
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
+                        <div className="text-[11px] text-[var(--text-muted)]">200일선 위 보유</div>
+                        <div className="mt-0.5 text-[16px] font-bold text-[var(--text-primary)]">
+                          {portfolioCalc.diagnostics.above200} / {portfolioCalc.diagnostics.total200}
+                        </div>
+                      </div>
+                    </div>
+
+                    {portfolioCalc.diagnostics.sectorBreakdown.length > 0 ? (
+                      <div className="space-y-1.5">
+                        <div className="text-[11.5px] font-semibold text-[var(--text-secondary)]">섹터 비중</div>
+                        {portfolioCalc.diagnostics.sectorBreakdown.slice(0, 5).map((sb) => (
+                          <div key={sb.sector} className="grid grid-cols-[minmax(0,1fr)_110px_44px] items-center gap-2 text-[11.5px]">
+                            <span className="truncate text-[var(--text-primary)]">{sb.sector}</span>
+                            <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                              <div
+                                className="h-full rounded-full bg-[var(--accent)]"
+                                style={{ width: `${Math.min(100, sb.weight)}%` }}
+                              />
+                            </div>
+                            <span className="tabular text-right font-semibold text-[var(--text-secondary)]">
+                              {sb.weight.toFixed(1)}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {portfolioCalc.diagnostics.upcomingEarnings.length > 0 ? (
+                      <div className="rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-[11.5px] text-[var(--status-warn)]">
+                        <strong>7일 이내 실적 발표: </strong>
+                        {portfolioCalc.diagnostics.upcomingEarnings
+                          .map((e) => `${e.symbol} (${formatShortDate(e.date)})`)
+                          .join(', ')}
+                      </div>
+                    ) : null}
+
+                    {portfolioCalc.diagnostics.cautionHoldings.length > 0 ? (
+                      <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-2.5 text-[11.5px]">
+                        <div className="font-semibold text-[var(--text-primary)]">주의 표시 종목 점검</div>
+                        {portfolioCalc.diagnostics.cautionHoldings.map((ch) => (
+                          <div key={ch.symbol} className="flex flex-wrap items-center gap-1.5">
+                            <Link
+                              to={`/stock/${encodeURIComponent(ch.symbol)}`}
+                              className="font-mono font-bold text-[var(--accent)] no-underline hover:underline"
+                            >
+                              {ch.symbol}
+                            </Link>
+                            <span className="text-[var(--text-secondary)]">
+                              {ch.flags.map((f) => CAUTION_FLAG_KO[f] ?? f).join(' · ')}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
                   </section>
 
                   {!examplePreview ? (

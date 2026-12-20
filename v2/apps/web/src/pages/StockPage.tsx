@@ -54,9 +54,10 @@ const QUICK_SYMBOLS = ['NVDA', 'AAPL', 'MSFT', 'AVGO', 'TSM', '005930.KS'] as co
 interface StockPageProps {
   readonly snapshotId: string | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
-export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
+export function StockPage({ snapshotId, screenerResource, onAskAi }: StockPageProps) {
   const { symbol: rawParam } = useParams<{ symbol?: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -265,6 +266,7 @@ export function StockPage({ snapshotId, screenerResource }: StockPageProps) {
       }}
       onUpdateThesisStatus={updateThesisStatus}
       onDeleteThesis={deleteThesisNote}
+      onAskAi={onAskAi}
     />
   );
 }
@@ -297,6 +299,7 @@ interface StockDossierViewProps {
   readonly onAddThesis: (dossier: StockDossier | null) => void;
   readonly onUpdateThesisStatus: (id: string, status: ThesisNote['status']) => void;
   readonly onDeleteThesis: (id: string) => void;
+  readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
 function StockDossierView(props: StockDossierViewProps) {
@@ -814,6 +817,76 @@ function StockDossierView(props: StockDossierViewProps) {
                     </section>
                   ) : null}
 
+                  {/* Consensus Earnings & Surprise Card */}
+                  {dossier.consensus ? (
+                    <section className="aio-card space-y-3 p-4" aria-label="실적 컨센서스 및 서프라이즈">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                          실적 컨센서스 · 서프라이즈
+                        </h3>
+                        <span className="tabular text-[11px] text-[var(--text-muted)]">
+                          {dossier.consensus.asOf} 기준
+                          {dossier.consensus.analystsCount !== null ? ` · 최소 ${dossier.consensus.analystsCount}명 추정` : ''}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center tabular">
+                        <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
+                          <div className="text-[10.5px] text-[var(--text-muted)]">향후 4Q 예상 EPS</div>
+                          <div className="mt-0.5 text-[16px] font-bold text-[var(--text-primary)]">
+                            {dossier.consensus.fwdEps !== null ? `$${dossier.consensus.fwdEps.toFixed(2)}` : '—'}
+                          </div>
+                          {dossier.consensus.fwdLo !== null && dossier.consensus.fwdHi !== null ? (
+                            <div className="text-[10px] text-[var(--text-muted)]">
+                              ${dossier.consensus.fwdLo.toFixed(1)} ~ ${dossier.consensus.fwdHi.toFixed(1)}
+                            </div>
+                          ) : null}
+                        </div>
+                        <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
+                          <div className="text-[10.5px] text-[var(--text-muted)]">예상 EPS 성장률</div>
+                          <div className="mt-0.5 text-[16px] font-bold">
+                            <SignedPctText value={dossier.consensus.impliedGrowthPct} decimals={1} />
+                          </div>
+                          <div className="text-[10px] text-[var(--text-muted)]">
+                            직전 4Q {dossier.consensus.trailingEps !== null ? `$${dossier.consensus.trailingEps.toFixed(2)}` : '—'}
+                          </div>
+                        </div>
+                        <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
+                          <div className="text-[10.5px] text-[var(--text-muted)]">4주 추정치 변동</div>
+                          <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[13px] font-bold">
+                            <span className="text-[var(--status-good)]">↑{dossier.consensus.up4w ?? 0}</span>
+                            <span className="text-[var(--text-muted)]">/</span>
+                            <span className="text-[var(--status-bad)]">↓{dossier.consensus.down4w ?? 0}</span>
+                          </div>
+                          <div className="text-[10px] text-[var(--text-muted)]">상향 / 하향 건수</div>
+                        </div>
+                      </div>
+
+                      {dossier.consensus.history.length > 0 ? (
+                        <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                          <div className="text-[11px] font-semibold text-[var(--text-muted)]">최근 분기 실적 vs 예상</div>
+                          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                            {dossier.consensus.history.slice(0, 4).map((h) => (
+                              <div
+                                key={h.period}
+                                className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-[11px] tabular"
+                              >
+                                <div className="text-[var(--text-muted)]">{h.period}</div>
+                                <div className="font-bold text-[var(--text-primary)]">
+                                  {h.actual !== null ? `$${h.actual.toFixed(2)}` : '—'}
+                                  <span className="ml-1 font-normal text-[var(--text-muted)]">
+                                    / {h.consensus !== null ? `$${h.consensus.toFixed(2)}` : '—'}
+                                  </span>
+                                </div>
+                                <SignedPctText value={h.surprisePct} decimals={1} className="text-[10.5px] font-semibold" />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+
                   {/* Primary Verified Catalysts */}
                   <section className="aio-card flex-1 p-4">
                     <h3 className="mb-2 m-0 text-[15px] font-bold text-[var(--text-primary)]">검증된 주요 사건 · 공시</h3>
@@ -905,7 +978,42 @@ function StockDossierView(props: StockDossierViewProps) {
               </section>
 
               <aside className="aio-card flex flex-col gap-3 p-4 sm:p-5">
-                <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">기술적 위치 요약</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">기술적 위치 요약</h3>
+                  {props.onAskAi ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        props.onAskAi?.(
+                          'charts',
+                          `${symbol}의 이동평균선 위치, RSI, 지지·저항 구간을 종합적으로 해석해 줘`,
+                        )
+                      }
+                      className="cursor-pointer rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                    >
+                      AI 차트 해설
+                    </button>
+                  ) : null}
+                </div>
+                {tech ? (
+                  <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5 text-[12px] leading-relaxed text-[var(--text-primary)]">
+                    {[
+                      tech.trend ? `추세는 '${tech.trend.label}' 구간` : null,
+                      tech.alignment ? `이동평균 ${MA_ORDER_LABEL[tech.alignment]}` : null,
+                      tech.vs50 !== null ? `50일선 대비 ${tech.vs50 > 0 ? '+' : ''}${tech.vs50.toFixed(1)}%` : null,
+                      tech.rsi !== null
+                        ? tech.rsi >= 70
+                          ? `RSI ${Math.round(tech.rsi)}(단기 과열)`
+                          : tech.rsi <= 30
+                            ? `RSI ${Math.round(tech.rsi)}(과매도)`
+                            : `RSI ${Math.round(tech.rsi)}(중립)`
+                        : null,
+                      tech.vcp ? `VCP 단계: ${VCP_STAGE_KO[tech.vcp.vcpStage] ?? tech.vcp.vcpStage}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                ) : null}
                 {tech ? (
                   <div className="divide-y divide-[var(--border-subtle)] text-[13px]">
                     {[
@@ -1091,11 +1199,21 @@ function StockDossierView(props: StockDossierViewProps) {
                   </div>
                   <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-3.5">
                     {reverseDcf?.state === 'ready' ? (
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] text-[var(--text-secondary)]">향후 10년 내재 FCF 연평균 성장률</span>
-                        <span className="kpi-num text-[24px] font-bold text-[var(--accent)]">
-                          {(reverseDcf.impliedGrowth * 100).toFixed(1)}%
-                        </span>
+                      <div className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[12px] text-[var(--text-secondary)]">향후 10년 내재 FCF 연평균 성장률</span>
+                          <span className="kpi-num text-[24px] font-bold text-[var(--accent)]">
+                            {(reverseDcf.impliedGrowth * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                        {dossier.reverseDcfInputs.revenueCagr !== null ? (
+                          <p className="m-0 text-[11.5px] text-[var(--text-secondary)] tabular">
+                            과거 매출 CAGR {dossier.reverseDcfInputs.revenueCagr.toFixed(1)}% 대비{' '}
+                            {reverseDcf.impliedGrowth * 100 > dossier.reverseDcfInputs.revenueCagr
+                              ? '시장이 더 높은 성장을 선반영하고 있습니다.'
+                              : '과거 성장 속도보다 보수적인 기대가 반영되어 있습니다.'}
+                          </p>
+                        ) : null}
                       </div>
                     ) : reverseDcf?.state === 'above_range' ? (
                       <span className="text-[13px] font-medium text-[var(--status-warn)]">
@@ -1150,6 +1268,15 @@ function StockDossierView(props: StockDossierViewProps) {
                           {dupontLive.roe !== null ? `${(dupontLive.roe * 100).toFixed(1)}%` : '—'}
                         </span>
                       </div>
+                      <p className="m-0 text-[11.5px] text-[var(--text-muted)]">
+                        {(() => {
+                          const nm = dupontLive.netMargin ?? 0;
+                          const em = dupontLive.equityMultiplier ?? 0;
+                          if (nm >= 0.2) return '핵심 동력: 높은 순이익률(마진) 중심의 수익 구조입니다.';
+                          if (em >= 3.0) return '핵심 동력: 재무 레버리지 기여도가 높으므로 부채 부담을 함께 점검하세요.';
+                          return '마진·자산회전율·레버리지의 균형 여부를 전년 대비 추세와 비교하세요.';
+                        })()}
+                      </p>
                     </>
                   ) : (
                     <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-4 text-[12px] text-[var(--text-secondary)]">

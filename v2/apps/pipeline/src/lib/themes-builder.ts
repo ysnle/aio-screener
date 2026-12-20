@@ -7,6 +7,10 @@ import {
   type RrgPoint,
   type ScreenerStockRow,
   type SectorMetric,
+  type SectorTopMember,
+  type Sp500MapItem,
+  type SubThemeSummary,
+  type ThemeMemberRow,
   type ThemeSummary,
   type ThemesSnapshot,
 } from '@aio/contracts';
@@ -17,6 +21,10 @@ import type {
   ClassicThemeEntry,
 } from './registry-types';
 import { finiteOrNull, isRecord, medianOf, roundTo } from './fs-utils';
+import { buildAiSupplyChainDashboard } from './ai-chain-dashboard-builder';
+import { buildBreakoutRadar, buildCybersecurityTheme } from './breakout-radar-builder';
+import type { V1ScreenerExtendedFile } from './breadth-builder';
+import type { V1ConsensusEstimatesFile } from './dossiers-builder';
 
 export interface V1RotationItem {
   readonly rsRatio?: number;
@@ -175,11 +183,70 @@ export function buildThemesSnapshot(params: {
   readonly rotationItems: Readonly<Record<string, V1RotationItem>>;
   readonly rotationDetail: V1RotationDetailFile | null;
   readonly sp500Weights: V1Sp500WeightsFile | null;
+  readonly rawScreenerData?: Readonly<Record<string, Readonly<Record<string, unknown>>>> | null;
+  readonly consensusEstimates?: V1ConsensusEstimatesFile | null;
+  readonly twMonthlyRevenue?: Record<string, unknown> | null;
+  readonly bigtechCashflow?: Record<string, unknown> | null;
+  readonly hyOasBp?: number | null;
+  readonly us10yPct?: number | null;
+  readonly screenerExtended?: V1ScreenerExtendedFile | null;
+  readonly headlines?: readonly { readonly headline: string; readonly source: string; readonly date: string; readonly url?: string }[];
 }): ThemesSnapshot {
   const rowBySymbol = new Map<string, ScreenerStockRow>();
   for (const row of params.screenerRows) rowBySymbol.set(row.symbol, row);
 
-  const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
+const GICS_TO_KO: Readonly<Record<string, string>> = {
+  'Information Technology': '기술',
+  Financials: '금융',
+  Energy: '에너지',
+  'Health Care': '헬스케어',
+  Industrials: '산업재',
+  'Consumer Discretionary': '경기소비재',
+  'Consumer Staples': '필수소비재',
+  'Real Estate': '부동산',
+  Materials: '소재',
+  Utilities: '유틸리티',
+  Communication: '커뮤니케이션',
+  'Communication Services': '커뮤니케이션',
+};
+
+function toThemeMemberRow(r: ScreenerStockRow): ThemeMemberRow {
+  return {
+    symbol: r.symbol,
+    name: r.name,
+    market: r.market,
+    price: r.price,
+    ret1d: r.ret1d,
+    ret5d: r.ret1w,
+    ret20d: r.ret1m,
+    vs50: r.vs50,
+    rsi: r.rsi,
+    pe: r.pe ?? r.fpe,
+    opMargin: r.opMargin,
+    mcap: r.mcap,
+  };
+}
+
+function buildSpreadStats(rows: readonly ThemeMemberRow[]): {
+  strongestSymbol: string | null;
+  weakestSymbol: string | null;
+  spread5dPp: number | null;
+} {
+  const with5d = rows.filter((r): r is ThemeMemberRow & { ret5d: number } => r.ret5d !== null && Number.isFinite(r.ret5d));
+  if (with5d.length < 2) {
+    return { strongestSymbol: with5d[0]?.symbol ?? null, weakestSymbol: null, spread5dPp: null };
+  }
+  const sorted = with5d.slice().sort((a, b) => b.ret5d - a.ret5d);
+  const top = sorted[0]!;
+  const bot = sorted[sorted.length - 1]!;
+  return {
+    strongestSymbol: top.symbol,
+    weakestSymbol: bot.symbol,
+    spread5dPp: roundTo(top.ret5d - bot.ret5d, 2),
+  };
+}
+
+const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
     const memberSet = new Set<string>();
     for (const s of theme.leaders ?? []) memberSet.add(s.toUpperCase());
     for (const sub of theme.subThemes ?? []) {
@@ -200,6 +267,26 @@ export function buildThemesSnapshot(params: {
     const ret5dMedian = medianOf(matchedRows.map((r) => r.ret1w).filter((v): v is number => v !== null));
     const ret20dMedian = medianOf(matchedRows.map((r) => r.ret1m).filter((v): v is number => v !== null));
 
+    const memberRows = matchedRows
+      .map(toThemeMemberRow)
+      .sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
+    const spread = buildSpreadStats(memberRows);
+
+    const subThemes: SubThemeSummary[] = (theme.subThemes ?? []).map((sub) => {
+      const syms = sub.tickers.map((t) => t.toUpperCase());
+      const subMatched = syms
+        .map((s) => rowBySymbol.get(s))
+        .filter((r): r is ScreenerStockRow => r !== undefined);
+      const s5 = medianOf(subMatched.map((r) => r.ret1w).filter((v): v is number => v !== null));
+      const s20 = medianOf(subMatched.map((r) => r.ret1m).filter((v): v is number => v !== null));
+      return {
+        name: sub.name,
+        symbols: syms,
+        medianRet5d: s5 !== null ? roundTo(s5, 2) : null,
+        medianRet20d: s20 !== null ? roundTo(s20, 2) : null,
+      };
+    });
+
     return {
       id: theme.id,
       name: theme.nameKr,
@@ -212,6 +299,12 @@ export function buildThemesSnapshot(params: {
       pctAbove50d: computePctAbove50(matchedRows),
       strengthState,
       rrgTrail: trail,
+      etf: etfSym ?? null,
+      members: memberRows,
+      subThemes,
+      strongestSymbol: spread.strongestSymbol,
+      weakestSymbol: spread.weakestSymbol,
+      spread5dPp: spread.spread5dPp,
     };
   });
 
@@ -231,6 +324,10 @@ export function buildThemesSnapshot(params: {
     const ret1dMedian = medianOf(matchedRows.map((r) => r.ret1d).filter((v): v is number => v !== null));
     const ret5dMedian = medianOf(matchedRows.map((r) => r.ret1w).filter((v): v is number => v !== null));
     const ret20dMedian = medianOf(matchedRows.map((r) => r.ret1m).filter((v): v is number => v !== null));
+    const memberRows = matchedRows
+      .map(toThemeMemberRow)
+      .sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
+    const spread = buildSpreadStats(memberRows);
 
     return {
       id: `kr-${themeId}`,
@@ -244,15 +341,43 @@ export function buildThemesSnapshot(params: {
       pctAbove50d: computePctAbove50(matchedRows),
       strengthState: 'unknown',
       rrgTrail: [],
+      etf: null,
+      members: memberRows,
+      subThemes: [],
+      strongestSymbol: spread.strongestSymbol,
+      weakestSymbol: spread.weakestSymbol,
+      spread5dPp: spread.spread5dPp,
     };
   });
 
-  // Aggregate S&P 500 sector weights by GICS sector name.
+  // Aggregate S&P 500 sector weights & top constituents by GICS sector name.
   const weightByGics = new Map<string, number>();
+  const weightsBySym = new Map<string, number>();
+  const gicsBySym = new Map<string, string>();
+  const sp500Map: Sp500MapItem[] = [];
+
   for (const row of params.sp500Weights?.rows ?? []) {
-    if (!row.sector || typeof row.weight !== 'number' || !Number.isFinite(row.weight)) continue;
+    if (!row.sym || !row.sector || typeof row.weight !== 'number' || !Number.isFinite(row.weight)) continue;
+    const sym = row.sym.trim().toUpperCase();
     weightByGics.set(row.sector, (weightByGics.get(row.sector) ?? 0) + row.weight);
+    weightsBySym.set(sym, row.weight);
+    gicsBySym.set(sym, row.sector);
+    const scRow = rowBySymbol.get(sym);
+    sp500Map.push({
+      symbol: sym,
+      name: scRow?.name ?? sym,
+      sector: row.sector,
+      sectorKo: GICS_TO_KO[row.sector] ?? row.sector,
+      weightPct: roundTo(row.weight, 3),
+      price: scRow?.price ?? null,
+      ret1d: scRow?.ret1d ?? null,
+      ret5d: scRow?.ret1w ?? null,
+      ret20d: scRow?.ret1m ?? null,
+      ret3m: scRow?.ret3m ?? null,
+      mcap: scRow?.mcap ?? null,
+    });
   }
+  sp500Map.sort((a, b) => b.weightPct - a.weightPct);
 
   const sectorEntries: ClassicRrgSectorEntry[] =
     params.rrgSectors.length >= 11
@@ -292,6 +417,20 @@ export function buildThemesSnapshot(params: {
         ? roundTo((Math.max(validFpeCount, validPeCount) / secRows.length) * 100, 1)
         : 0;
 
+    const topMembers: SectorTopMember[] = gics
+      ? sp500Map
+          .filter((item) => item.sector === gics)
+          .slice(0, 8)
+          .map((item) => ({
+            symbol: item.symbol,
+            name: item.name,
+            weightPct: item.weightPct,
+            ret1d: item.ret1d,
+            ret5d: item.ret5d,
+            ret20d: item.ret20d,
+          }))
+      : [];
+
     return {
       id: etf.toLowerCase(),
       name: sec.name,
@@ -304,8 +443,13 @@ export function buildThemesSnapshot(params: {
       fwdPe: fpeMedian !== null ? roundTo(fpeMedian, 1) : null,
       coveragePct: Math.max(0, Math.min(100, coveragePct)),
       rrgTrail: extractTrail(params.rotationDetail, etf),
+      topMembers,
     };
   });
+
+  // Unused lookup guards kept quiet.
+  void weightsBySym;
+  void gicsBySym;
 
   const aiSupplyChain: AiSupplyLayer[] = AI_SUPPLY_CHAIN_LAYERS.map((layer) => {
     const matched = layer.symbols
@@ -324,13 +468,43 @@ export function buildThemesSnapshot(params: {
     };
   });
 
+  const aiSupplyChainDashboard = buildAiSupplyChainDashboard({
+    layerDefs: AI_SUPPLY_CHAIN_LAYERS,
+    rowBySymbol,
+    rawScreenerData: params.rawScreenerData,
+    consensusEstimates: params.consensusEstimates,
+    twMonthlyRevenue: params.twMonthlyRevenue,
+    bigtechCashflow: params.bigtechCashflow,
+    hyOasBp: params.hyOasBp,
+    us10yPct: params.us10yPct,
+  });
+
+  const cyberTheme = buildCybersecurityTheme({
+    rowBySymbol,
+    screenerExtended: params.screenerExtended,
+  });
+  const finalUsThemes = cyberTheme && !usThemes.some((t) => t.id === 'cybersecurity')
+    ? [...usThemes, cyberTheme].sort((a, b) => (b.ret5dMedian ?? -999) - (a.ret5dMedian ?? -999))
+    : usThemes;
+
+  const breakoutRadar = buildBreakoutRadar({
+    usThemes: finalUsThemes,
+    krThemes,
+    screenerRows: params.screenerRows,
+    screenerExtended: params.screenerExtended,
+    headlines: params.headlines ?? [],
+  });
+
   return ThemesSnapshotSchema.parse({
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     snapshotId: params.snapshotId,
     asOf: params.asOf,
-    usThemes,
+    usThemes: finalUsThemes,
     krThemes,
     sectors,
     aiSupplyChain,
+    ...(sp500Map.length > 0 ? { sp500Map } : {}),
+    aiSupplyChainDashboard,
+    breakoutRadar,
   });
 }

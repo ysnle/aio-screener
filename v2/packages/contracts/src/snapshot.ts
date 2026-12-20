@@ -164,6 +164,9 @@ export const CatalystItemSchema = z.object({
   sourceUrl: z.string().url().optional(),
   publishedAt: IsoTimestampSchema,
   verified: z.boolean(),
+  market: MarketCodeSchema.optional(),
+  summary: z.string().nullable().optional(),
+  eventKind: z.enum(['news', 'company_event', 'filing', 'analyst']).optional(),
 });
 export type CatalystItem = z.infer<typeof CatalystItemSchema>;
 
@@ -171,14 +174,435 @@ export const CalendarEventSchema = z.object({
   id: z.string().min(1),
   date: IsoDaySchema,
   market: MarketCodeSchema,
-  kind: z.enum(['macro', 'earnings', 'central_bank', 'holiday', 'auction', 'other']),
+  kind: z.enum(['macro', 'earnings', 'central_bank', 'holiday', 'auction', 'conference', 'corporate', 'filing', 'other']),
   title: z.string().min(1),
   importance: z.enum(['high', 'medium', 'low']),
   consensus: z.string().nullable().optional(),
   previous: z.string().nullable().optional(),
   actual: z.string().nullable().optional(),
+  timeKst: z.string().nullable().optional(),
+  symbol: z.string().nullable().optional(),
+  detail: z.string().nullable().optional(),
+  url: z.string().url().optional(),
 });
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
+
+export const ScreenReadingSchema = z.object({
+  status: z.enum(['verified', 'unavailable']),
+  text: z.string(),
+  basis: z.string().nullable().optional(),
+  generatedAt: IsoTimestampSchema.nullable().optional(),
+  model: z.string().nullable().optional(),
+});
+export type ScreenReading = z.infer<typeof ScreenReadingSchema>;
+
+export const MarketCommentarySchema = z.object({
+  status: z.enum(['verified', 'unavailable']),
+  generatedAt: IsoTimestampSchema.nullable().optional(),
+  model: z.string().nullable().optional(),
+  oneLine: z.string().nullable(),
+  paragraphs: z.array(z.string()),
+  diagnosis: z.string().nullable().optional(),
+  sessionLines: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        text: z.string(),
+      }),
+    )
+    .optional(),
+});
+export type MarketCommentary = z.infer<typeof MarketCommentarySchema>;
+
+export const ScenarioConditionSchema = z.object({
+  label: z.string(),
+  met: z.boolean().nullable(),
+});
+export type ScenarioCondition = z.infer<typeof ScenarioConditionSchema>;
+
+export const ScenarioItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  met: z.number().int(),
+  total: z.number().int(),
+  known: z.number().int(),
+  fit: z.string(),
+  conditions: z.array(ScenarioConditionSchema),
+  implication: z.string().nullable().optional(),
+});
+export type ScenarioItem = z.infer<typeof ScenarioItemSchema>;
+
+export const ScenarioStateSnapshotSchema = z.object({
+  asOf: IsoDaySchema.nullable(),
+  headline: z.string(),
+  leadId: z.string().nullable(),
+  nextEvent: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      date: IsoDaySchema,
+      when: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  pathsDown: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        ok: z.boolean().nullable(),
+      }),
+    )
+    .optional(),
+  items: z.array(ScenarioItemSchema),
+});
+export type ScenarioStateSnapshot = z.infer<typeof ScenarioStateSnapshotSchema>;
+
+export const BreadthIndexCardSchema = z.object({
+  id: z.enum(['sp500', 'nasdaq', 'russell2000']),
+  name: z.string(),
+  universeLabel: z.string(),
+  memberCount: z.number().int().nonnegative(),
+  sma20Pct: z.number().finite().nullable(),
+  sma50Pct: z.number().finite().nullable(),
+  sma200Pct: z.number().finite().nullable(),
+  sma20Delta1dPp: z.number().finite().nullable(),
+  sma50Delta1dPp: z.number().finite().nullable(),
+  sma200Delta1dPp: z.number().finite().nullable(),
+  sma50Delta5dPp: z.number().finite().nullable(),
+  sma50Range12m: z
+    .object({
+      min: z.number().finite(),
+      minDate: IsoDaySchema,
+      max: z.number().finite(),
+      maxDate: IsoDaySchema,
+    })
+    .nullable(),
+  advanceRatioPct: z.number().finite().nullable(),
+  advances: z.number().int().nonnegative().nullable(),
+  declines: z.number().int().nonnegative().nullable(),
+  up4Count: z.number().int().nonnegative().nullable(),
+  down4Count: z.number().int().nonnegative().nullable(),
+  eligible20: z.number().int().nonnegative(),
+  eligible50: z.number().int().nonnegative(),
+  eligible200: z.number().int().nonnegative(),
+  hasHistorySeries: z.boolean(),
+  bothSma50And200Pct: z.number().finite().nullable().optional(),
+  eligibleBoth50And200: z.number().int().nonnegative().optional(),
+});
+export type BreadthIndexCard = z.infer<typeof BreadthIndexCardSchema>;
+
+export const BreadthContributorItemSchema = z.object({
+  symbol: z.string(),
+  changePct: z.number().finite(),
+});
+export type BreadthContributorItem = z.infer<typeof BreadthContributorItemSchema>;
+
+export const LeaderTractionSchema = z.object({
+  eligible: z.number().int().nonnegative(),
+  above50And200Count: z.number().int().nonnegative(),
+  above50And200Pct: z.number().finite().nullable(),
+  near52wHighCount: z.number().int().nonnegative(),
+  near52wHighPct: z.number().finite().nullable(),
+  vcpReadyCount: z.number().int().nonnegative(),
+  summary: z.string(),
+});
+export type LeaderTraction = z.infer<typeof LeaderTractionSchema>;
+
+export const MarketBreadthSnapshotSchema = z.object({
+  asOf: IsoDaySchema,
+  indices: z.array(BreadthIndexCardSchema),
+  contributors: z
+    .object({
+      date: IsoDaySchema.nullable(),
+      up4: z.array(BreadthContributorItemSchema),
+      down4: z.array(BreadthContributorItemSchema),
+      newHighs: z.array(BreadthContributorItemSchema),
+      newLows: z.array(BreadthContributorItemSchema),
+    })
+    .optional(),
+  leaderTraction: LeaderTractionSchema.optional(),
+});
+export type MarketBreadthSnapshot = z.infer<typeof MarketBreadthSnapshotSchema>;
+
+export const MacroIndicatorCardSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  valueText: z.string(),
+  deltaText: z.string().nullable(),
+  targetOrExpectation: z.string().nullable(),
+  trendText: z.string().nullable(),
+  periodLabel: z.string().nullable(),
+  nextRelease: z.string().nullable(),
+  source: z.string().nullable(),
+  note: z.string(),
+  sparkline: z.array(z.number().finite()),
+});
+export type MacroIndicatorCard = z.infer<typeof MacroIndicatorCardSchema>;
+
+export const MacroBoardSnapshotSchema = z.object({
+  groups: z.array(
+    z.object({
+      id: z.enum(['policy', 'inflation', 'labor', 'activity']),
+      title: z.string(),
+      fact: z.string(),
+      items: z.array(MacroIndicatorCardSchema),
+    }),
+  ),
+  marketExpectations: z
+    .object({
+      fedTargetRange: z.string().nullable(),
+      us2yVsFedBp: z.number().finite().nullable(),
+      bei10yPct: z.number().finite().nullable(),
+      fiveYearForwardPct: z.number().finite().nullable(),
+      mich1yPct: z.number().finite().nullable(),
+      sepLongRunFedPct: z.number().finite().nullable(),
+      real10yPct: z.number().finite().nullable(),
+    })
+    .optional(),
+  recentAuctions: z
+    .array(
+      z.object({
+        date: IsoDaySchema,
+        tenor: z.number().int().positive(),
+        highYield: z.number().finite(),
+        bidToCover: z.number().finite(),
+        indirectPct: z.number().finite(),
+        btcGap: z.number().finite().nullable(),
+        read: z.string(),
+      }),
+    )
+    .optional(),
+  surveys: z
+    .object({
+      aaii: z
+        .object({
+          asOf: z.string(),
+          bullish: z.number().finite(),
+          neutral: z.number().finite(),
+          bearish: z.number().finite(),
+          spread: z.number().finite(),
+        })
+        .nullable(),
+      fearGreed: z
+        .object({
+          score: z.number().finite(),
+          rating: z.string(),
+          previousScore: z.number().finite().nullable(),
+          previousWeek: z.number().finite().nullable(),
+          asOf: z.string(),
+        })
+        .nullable(),
+    })
+    .optional(),
+});
+export type MacroBoardSnapshot = z.infer<typeof MacroBoardSnapshotSchema>;
+
+export const DailyMoverItemSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  changePct: z.number().finite(),
+  weekPct: z.number().finite().nullable(),
+  rvol: z.number().finite().nullable(),
+  indexBp: z.number().finite().nullable(),
+  sector: z.string().nullable(),
+  reasonTag: z.string().nullable(),
+});
+export type DailyMoverItem = z.infer<typeof DailyMoverItemSchema>;
+
+export const RallyTrackingSchema = z.object({
+  phase: z.enum(['none', 'attempt', 'confirmed']),
+  phaseLabel: z.string(),
+  rallyDay: z.number().int().nonnegative().nullable(),
+  distributionDays: z.number().int().nonnegative().nullable(),
+  lastFtdDate: IsoDaySchema.nullable(),
+  baseLowDate: IsoDaySchema.nullable(),
+  asOf: IsoDaySchema.nullable(),
+  summary: z.string(),
+});
+export type RallyTracking = z.infer<typeof RallyTrackingSchema>;
+
+export const MarketCheckpointSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  category: z.string(),
+  currentValue: z.string(),
+  threshold: z.string(),
+  status: z.enum(['pass', 'watch', 'alert']),
+  detail: z.string(),
+  linkTo: z.string(),
+});
+export type MarketCheckpoint = z.infer<typeof MarketCheckpointSchema>;
+
+export const CrossAssetDivergenceSchema = z.object({
+  status: z.enum(['aligned', 'diverging', 'stressed']),
+  headline: z.string(),
+  summary: z.string(),
+  signals: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      valueText: z.string(),
+      delta5dText: z.string().nullable(),
+      delta20dText: z.string().nullable(),
+      tone: z.enum(['good', 'warn', 'bad', 'muted']),
+      reading: z.string(),
+    }),
+  ),
+  oilToYieldChain: z
+    .object({
+      wti: z.number().finite().nullable(),
+      brent: z.number().finite().nullable(),
+      bei10y: z.number().finite().nullable(),
+      fiveYearForward: z.number().finite().nullable(),
+      termPremium10: z.number().finite().nullable(),
+      us10y: z.number().finite().nullable(),
+      wtiChg20dPct: z.number().finite().nullable(),
+      us10yChg20dBp: z.number().finite().nullable(),
+      tpChg20dBp: z.number().finite().nullable(),
+      chainVerdict: z.string(),
+    })
+    .optional(),
+});
+export type CrossAssetDivergence = z.infer<typeof CrossAssetDivergenceSchema>;
+
+export const NarrativeSampleSchema = z.object({
+  headline: z.string(),
+  source: z.string(),
+  date: z.string(),
+  category: z.string(),
+  url: z.string().url().optional(),
+});
+export type NarrativeSample = z.infer<typeof NarrativeSampleSchema>;
+
+export const InvestorFocusItemSchema = z.object({
+  id: z.string(),
+  topic: z.string(),
+  mentionCount: z.number().int().nonnegative(),
+  sharePct: z.number().finite().min(0).max(100),
+  bullCase: z.string(),
+  bearCase: z.string(),
+  nextTrigger: z.string(),
+  tone: z.enum(['positive', 'mixed', 'caution']),
+});
+export type InvestorFocusItem = z.infer<typeof InvestorFocusItemSchema>;
+
+export const PsychologyPulseSchema = z.object({
+  fearGreed: z
+    .object({
+      score: z.number().finite(),
+      rating: z.string(),
+      asOf: z.string(),
+      previousScore: z.number().finite().nullable(),
+      previousWeek: z.number().finite().nullable(),
+      history: z.array(z.object({ date: IsoDaySchema, score: z.number().finite() })),
+    })
+    .nullable(),
+  aaii: z
+    .object({
+      asOf: z.string(),
+      bullish: z.number().finite(),
+      neutral: z.number().finite(),
+      bearish: z.number().finite(),
+      spread: z.number().finite(),
+    })
+    .nullable(),
+  volStructure: z.object({
+    vix: z.number().finite().nullable(),
+    vix9d: z.number().finite().nullable(),
+    vix3m: z.number().finite().nullable(),
+    vvix: z.number().finite().nullable(),
+    move: z.number().finite().nullable(),
+    termState: z.enum(['contango', 'flat', 'backwardation', 'unknown']),
+    termLabel: z.string(),
+  }),
+  narrativeBalance: z.object({
+    corpusCount: z.number().int().nonnegative(),
+    positiveCount: z.number().int().nonnegative(),
+    negativeCount: z.number().int().nonnegative(),
+    neutralCount: z.number().int().nonnegative(),
+    positivePct: z.number().finite(),
+    negativePct: z.number().finite(),
+    neutralPct: z.number().finite(),
+    balanceScore: z.number().finite(),
+    stanceLabel: z.string(),
+    positiveSamples: z.array(NarrativeSampleSchema),
+    negativeSamples: z.array(NarrativeSampleSchema),
+  }),
+  investorFocus: z.array(InvestorFocusItemSchema),
+});
+export type PsychologyPulse = z.infer<typeof PsychologyPulseSchema>;
+
+export const ResearchReferenceRowSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  entity: z.string().nullable(),
+  displayValue: z.string(),
+  asOf: z.string().nullable(),
+  period: z.string().nullable(),
+  record: z.string().nullable(),
+  note: z.string(),
+  stale: z.boolean(),
+  sourceName: z.string().nullable(),
+  sourceUrl: z.string().url().optional(),
+});
+export type ResearchReferenceRow = z.infer<typeof ResearchReferenceRowSchema>;
+
+export const ResearchReferenceGroupSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  checkedAt: z.string().nullable(),
+  rows: z.array(ResearchReferenceRowSchema),
+});
+export type ResearchReferenceGroup = z.infer<typeof ResearchReferenceGroupSchema>;
+
+export const GlobalFxItemSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  value: z.number().finite(),
+  decimals: z.number().int().min(0).max(4),
+  asOf: IsoDaySchema,
+  chg5dPct: z.number().finite().nullable(),
+  chg20dPct: z.number().finite().nullable(),
+  chg60dPct: z.number().finite().nullable(),
+  range1yMin: z.number().finite().nullable(),
+  range1yMax: z.number().finite().nullable(),
+  range1yPct: z.number().finite().min(0).max(100).nullable(),
+  isNearExtreme: z.enum(['high', 'low', 'mid']),
+  sparkline: z.array(z.number().finite()),
+  note: z.string(),
+});
+export type GlobalFxItem = z.infer<typeof GlobalFxItemSchema>;
+
+export const SovereignRateItemSchema = z.object({
+  id: z.string(),
+  country: z.string(),
+  label: z.string(),
+  valuePct: z.number().finite(),
+  asOf: IsoDaySchema,
+  delta3mBp: z.number().finite().nullable(),
+});
+export type SovereignRateItem = z.infer<typeof SovereignRateItemSchema>;
+
+export const CentralBankHeadlineSchema = z.object({
+  headline: z.string(),
+  source: z.string(),
+  date: z.string(),
+  bank: z.enum(['Fed', 'BOJ', 'ECB', 'BOK', 'Global']),
+  url: z.string().url().optional(),
+});
+export type CentralBankHeadline = z.infer<typeof CentralBankHeadlineSchema>;
+
+export const GlobalFxBoardSchema = z.object({
+  currencies: z.array(GlobalFxItemSchema),
+  sovereignRates: z.array(SovereignRateItemSchema),
+  usJpSpreadBp: z.number().finite().nullable(),
+  usKrSpreadBp: z.number().finite().nullable(),
+  centralBankHeadlines: z.array(CentralBankHeadlineSchema),
+  summary: z.string(),
+});
+export type GlobalFxBoard = z.infer<typeof GlobalFxBoardSchema>;
 
 export const BatchAiSynthesisSchema = z.object({
   status: z.enum(['verified', 'rejected', 'unavailable']),
@@ -205,6 +629,18 @@ export const DailyBriefSchema = z.object({
   calendarAhead: z.array(CalendarEventSchema),
   batchAiSynthesis: BatchAiSynthesisSchema,
   facts: z.array(ObservationFactSchema),
+  marketCommentary: MarketCommentarySchema.optional(),
+  screenReadings: z.record(z.string(), ScreenReadingSchema).optional(),
+  scenarios: ScenarioStateSnapshotSchema.optional(),
+  marketBreadth: MarketBreadthSnapshotSchema.optional(),
+  macroBoard: MacroBoardSnapshotSchema.optional(),
+  notableMovers: z.array(DailyMoverItemSchema).optional(),
+  rallyTracking: RallyTrackingSchema.optional(),
+  checkpoints: z.array(MarketCheckpointSchema).optional(),
+  crossAssetDivergence: CrossAssetDivergenceSchema.optional(),
+  psychologyPulse: PsychologyPulseSchema.optional(),
+  researchReference: z.array(ResearchReferenceGroupSchema).optional(),
+  globalFxBoard: GlobalFxBoardSchema.optional(),
 });
 export type DailyBrief = z.infer<typeof DailyBriefSchema>;
 
@@ -385,6 +821,28 @@ export const DupontSnapshotSchema = z.object({
 });
 export type DupontSnapshot = z.infer<typeof DupontSnapshotSchema>;
 
+export const ConsensusEstimateSnapshotSchema = z.object({
+  asOf: z.string(),
+  fwdEps: z.number().finite().nullable(),
+  fwdHi: z.number().finite().nullable(),
+  fwdLo: z.number().finite().nullable(),
+  fwdPeriod: z.string().nullable(),
+  trailingEps: z.number().finite().nullable(),
+  impliedGrowthPct: z.number().finite().nullable(),
+  analystsCount: z.number().int().nonnegative().nullable(),
+  up4w: z.number().int().nonnegative().nullable(),
+  down4w: z.number().int().nonnegative().nullable(),
+  history: z.array(
+    z.object({
+      period: z.string(),
+      actual: z.number().finite().nullable(),
+      consensus: z.number().finite().nullable(),
+      surprisePct: z.number().finite().nullable(),
+    }),
+  ),
+});
+export type ConsensusEstimateSnapshot = z.infer<typeof ConsensusEstimateSnapshotSchema>;
+
 export const StockDossierSchema = z.object({
   schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
   symbol: z.string().min(1),
@@ -424,6 +882,7 @@ export const StockDossierSchema = z.object({
   dupont: DupontSnapshotSchema,
   filings: z.array(FilingRecordSchema),
   recentBars: z.array(OhlcvBarSchema),
+  consensus: ConsensusEstimateSnapshotSchema.optional(),
 });
 export type StockDossier = z.infer<typeof StockDossierSchema>;
 
@@ -433,6 +892,30 @@ export const RrgPointSchema = z.object({
   rsMomentum: z.number().finite(),
 });
 export type RrgPoint = z.infer<typeof RrgPointSchema>;
+
+export const ThemeMemberRowSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  market: MarketCodeSchema,
+  price: z.number().finite().nullable(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+  vs50: z.number().finite().nullable(),
+  rsi: z.number().finite().nullable(),
+  pe: z.number().finite().nullable(),
+  opMargin: z.number().finite().nullable(),
+  mcap: z.number().finite().nullable(),
+});
+export type ThemeMemberRow = z.infer<typeof ThemeMemberRowSchema>;
+
+export const SubThemeSummarySchema = z.object({
+  name: z.string(),
+  symbols: z.array(z.string()),
+  medianRet5d: z.number().finite().nullable(),
+  medianRet20d: z.number().finite().nullable(),
+});
+export type SubThemeSummary = z.infer<typeof SubThemeSummarySchema>;
 
 export const ThemeSummarySchema = z.object({
   id: z.string().min(1),
@@ -446,8 +929,24 @@ export const ThemeSummarySchema = z.object({
   pctAbove50d: z.number().finite().min(0).max(100).nullable(),
   strengthState: z.enum(['leading', 'improving', 'weakening', 'lagging', 'unknown']),
   rrgTrail: z.array(RrgPointSchema),
+  etf: z.string().nullable().optional(),
+  members: z.array(ThemeMemberRowSchema).optional(),
+  subThemes: z.array(SubThemeSummarySchema).optional(),
+  strongestSymbol: z.string().nullable().optional(),
+  weakestSymbol: z.string().nullable().optional(),
+  spread5dPp: z.number().finite().nullable().optional(),
 });
 export type ThemeSummary = z.infer<typeof ThemeSummarySchema>;
+
+export const SectorTopMemberSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  weightPct: z.number().finite().nullable(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+});
+export type SectorTopMember = z.infer<typeof SectorTopMemberSchema>;
 
 export const SectorMetricSchema = z.object({
   id: z.string().min(1),
@@ -461,8 +960,24 @@ export const SectorMetricSchema = z.object({
   fwdPe: z.number().finite().nullable(),
   coveragePct: z.number().finite().min(0).max(100),
   rrgTrail: z.array(RrgPointSchema),
+  topMembers: z.array(SectorTopMemberSchema).optional(),
 });
 export type SectorMetric = z.infer<typeof SectorMetricSchema>;
+
+export const Sp500MapItemSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  sector: z.string(),
+  sectorKo: z.string(),
+  weightPct: z.number().finite().nonnegative(),
+  price: z.number().finite().nullable(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+  ret3m: z.number().finite().nullable().optional(),
+  mcap: z.number().finite().nullable(),
+});
+export type Sp500MapItem = z.infer<typeof Sp500MapItemSchema>;
 
 export const AiSupplyLayerSchema = z.object({
   id: z.string().min(1),
@@ -475,6 +990,174 @@ export const AiSupplyLayerSchema = z.object({
 });
 export type AiSupplyLayer = z.infer<typeof AiSupplyLayerSchema>;
 
+export const AiChainLayerDetailSchema = z.object({
+  id: z.string(),
+  order: z.number().int().positive(),
+  name: z.string(),
+  description: z.string(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+  medianMargin: z.number().finite().nullable(),
+  revisionsUp: z.number().int().nonnegative(),
+  revisionsDown: z.number().int().nonnegative(),
+  revisionsMeasured: z.number().int().nonnegative(),
+  beatCount: z.number().int().nonnegative(),
+  beatMeasured: z.number().int().nonnegative(),
+  trailingPeMedian: z.number().finite().nullable(),
+  forwardPeMedian: z.number().finite().nullable(),
+  statusTag: z.enum(['compression', 'damage', 'confirmed', 'expected', 'neutral']),
+  statusLabel: z.string(),
+  members: z.array(
+    z.object({
+      symbol: z.string(),
+      name: z.string(),
+      market: MarketCodeSchema,
+      ret1d: z.number().finite().nullable(),
+      ret5d: z.number().finite().nullable(),
+      ret20d: z.number().finite().nullable(),
+      vs50: z.number().finite().nullable(),
+      vs200: z.number().finite().nullable(),
+      pe: z.number().finite().nullable(),
+      fpe: z.number().finite().nullable(),
+    }),
+  ),
+});
+export type AiChainLayerDetail = z.infer<typeof AiChainLayerDetailSchema>;
+
+export const AiBellwetherSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  role: z.string(),
+  price: z.number().finite().nullable(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+  vs50: z.number().finite().nullable(),
+  vs200: z.number().finite().nullable(),
+  pctFrom52wHigh: z.number().finite().nullable(),
+  supportNote: z.string().nullable(),
+  statusTone: z.enum(['good', 'warn', 'bad', 'muted']),
+  statusLabel: z.string(),
+});
+export type AiBellwether = z.infer<typeof AiBellwetherSchema>;
+
+export const AiSupplyChainDashboardSchema = z.object({
+  verdictTitle: z.string(),
+  verdictTone: z.enum(['good', 'warn', 'bad', 'neutral']),
+  verdictSummary: z.string(),
+  upLayers20d: z.number().int().nonnegative(),
+  downLayers20d: z.number().int().nonnegative(),
+  totalLayers: z.number().int().nonnegative(),
+  fundingNote: z.string().nullable(),
+  taiwanRevenue: z
+    .object({
+      latestMonth: z.string(),
+      tableDate: z.string().nullable(),
+      source: z.string().nullable(),
+      groups: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          codes: z.array(z.string()),
+          avgYoyPct: z.number().finite().nullable(),
+          avgMomPct: z.number().finite().nullable(),
+        }),
+      ),
+      companies: z.array(
+        z.object({
+          code: z.string(),
+          name: z.string(),
+          industry: z.string(),
+          month: z.string(),
+          momPct: z.number().finite().nullable(),
+          yoyPct: z.number().finite().nullable(),
+          ytdYoyPct: z.number().finite().nullable(),
+        }),
+      ),
+    })
+    .optional(),
+  bigtechCapex: z
+    .object({
+      summary: z.string(),
+      members: z.array(z.string()),
+      endRange: z.array(z.string()),
+      capexUsdBn: z.number().finite().nullable(),
+      ocfUsdBn: z.number().finite().nullable(),
+      fcfUsdBn: z.number().finite().nullable(),
+      capexToOcfPct: z.number().finite().nullable(),
+      yearAgoCapexToOcfPct: z.number().finite().nullable(),
+      capexYoyPct: z.number().finite().nullable(),
+      issuers: z.array(
+        z.object({
+          symbol: z.string(),
+          name: z.string(),
+          endDate: z.string().nullable(),
+          capexUsdBn: z.number().finite().nullable(),
+          ocfUsdBn: z.number().finite().nullable(),
+          fcfUsdBn: z.number().finite().nullable(),
+          capexToOcfPct: z.number().finite().nullable(),
+        }),
+      ),
+    })
+    .optional(),
+  bellwethers: z.array(AiBellwetherSchema),
+  layers: z.array(AiChainLayerDetailSchema),
+});
+export type AiSupplyChainDashboard = z.infer<typeof AiSupplyChainDashboardSchema>;
+
+export const SubThemeBreakoutItemSchema = z.object({
+  parentThemeId: z.string(),
+  parentThemeName: z.string(),
+  subThemeName: z.string(),
+  market: MarketCodeSchema,
+  memberCount: z.number().int().nonnegative(),
+  medianRet5d: z.number().finite().nullable(),
+  medianRet20d: z.number().finite().nullable(),
+  topSymbols: z.array(z.string()),
+});
+export type SubThemeBreakoutItem = z.infer<typeof SubThemeBreakoutItemSchema>;
+
+export const LeadingStockItemSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  market: MarketCodeSchema,
+  sector: z.string().nullable(),
+  themes: z.array(z.string()),
+  price: z.number().finite().nullable(),
+  ret1d: z.number().finite().nullable(),
+  ret5d: z.number().finite().nullable(),
+  ret20d: z.number().finite().nullable(),
+  ret3m: z.number().finite().nullable(),
+  vs50: z.number().finite().nullable(),
+  vs200: z.number().finite().nullable(),
+  pctFrom52wHigh: z.number().finite().nullable(),
+  rvol: z.number().finite().nullable(),
+  mcap: z.number().finite().nullable(),
+  classified: z.boolean(),
+  sourceUniverse: z.enum(['core', 'extended']),
+  roleHint: z.string().nullable().optional(),
+});
+export type LeadingStockItem = z.infer<typeof LeadingStockItemSchema>;
+
+export const BreakoutCatalystSchema = z.object({
+  headline: z.string(),
+  source: z.string(),
+  date: z.string(),
+  tag: z.string(),
+  url: z.string().url().optional(),
+});
+export type BreakoutCatalyst = z.infer<typeof BreakoutCatalystSchema>;
+
+export const BreakoutRadarSchema = z.object({
+  subThemeMovers: z.array(SubThemeBreakoutItemSchema),
+  leadingStocksUs: z.array(LeadingStockItemSchema),
+  leadingStocksKr: z.array(LeadingStockItemSchema),
+  unclassifiedBreakouts: z.array(LeadingStockItemSchema),
+  relatedCatalysts: z.array(BreakoutCatalystSchema),
+});
+export type BreakoutRadar = z.infer<typeof BreakoutRadarSchema>;
+
 export const ThemesSnapshotSchema = z.object({
   schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
   snapshotId: z.string().min(1),
@@ -483,6 +1166,9 @@ export const ThemesSnapshotSchema = z.object({
   krThemes: z.array(ThemeSummarySchema),
   sectors: z.array(SectorMetricSchema),
   aiSupplyChain: z.array(AiSupplyLayerSchema),
+  sp500Map: z.array(Sp500MapItemSchema).optional(),
+  aiSupplyChainDashboard: AiSupplyChainDashboardSchema.optional(),
+  breakoutRadar: BreakoutRadarSchema.optional(),
 });
 export type ThemesSnapshot = z.infer<typeof ThemesSnapshotSchema>;
 
@@ -535,6 +1221,101 @@ export const GlossaryTermSchema = z.object({
 });
 export type GlossaryTerm = z.infer<typeof GlossaryTermSchema>;
 
+export const AiSupplyPairSchema = z.object({
+  supplier: z.string(),
+  supplierName: z.string(),
+  supplierPrivate: z.boolean(),
+  buyer: z.string(),
+  buyerName: z.string(),
+  buyerPrivate: z.boolean(),
+  supplierLayer: z.number().int().min(1).max(7),
+  buyerLayer: z.number().int().min(1).max(7),
+  note: z.string().nullable(),
+});
+export type AiSupplyPair = z.infer<typeof AiSupplyPairSchema>;
+
+export const AiEcosystemAtlasSchema = z.object({
+  valueChainLayers: z.array(
+    z.object({
+      layer: z.number().int().min(1).max(7),
+      title: z.string(),
+      description: z.string(),
+      symbols: z.array(z.string()),
+      nodeCount: z.number().int().nonnegative(),
+    }),
+  ),
+  supplyPairs: z.array(AiSupplyPairSchema),
+  supplyTotal: z.number().int().nonnegative(),
+  datacenter: z.object({
+    capexAsOf: z.string(),
+    capexSource: z.string(),
+    leadTimesAsOf: z.string(),
+    leadTimesSource: z.string(),
+    stages: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        capexShare: z.number().finite(),
+        capexParts: z.string(),
+        leadTimes: z.array(z.object({ item: z.string(), minWeeks: z.number(), maxWeeks: z.number() })),
+        nextLabel: z.string().nullable(),
+        criticality: z.string().nullable(),
+      }),
+    ),
+    capexLayers: z.array(z.object({ id: z.string(), label: z.string(), share: z.number().finite(), parts: z.string() })),
+    leadTimes: z.array(z.object({ item: z.string(), minWeeks: z.number(), maxWeeks: z.number(), layer: z.string(), balanced: z.boolean().optional() })),
+  }),
+  capitalFlows: z.object({
+    reviewedAt: z.string(),
+    boundary: z.string(),
+    nodes: z.array(z.object({ id: z.string(), name: z.string(), listed: z.boolean(), role: z.string() })),
+    edges: z.array(
+      z.object({
+        id: z.string(),
+        from: z.string(),
+        to: z.string(),
+        kind: z.string(),
+        kindKo: z.string(),
+        what: z.string(),
+        amount: z.number().finite().nullable(),
+        unit: z.string().nullable(),
+        announced: z.string().nullable(),
+        status: z.string().nullable(),
+        sourceName: z.string().nullable(),
+        sourceUrl: z.string().url().optional(),
+      }),
+    ),
+  }),
+});
+export type AiEcosystemAtlas = z.infer<typeof AiEcosystemAtlasSchema>;
+
+export const InstitutionalOutlookReportSchema = z.object({
+  id: z.string(),
+  institution: z.string(),
+  title: z.string(),
+  publishedAt: z.string(),
+  url: z.string().url(),
+  categories: z.array(z.enum(['ai', 'rates', 'diversification', 'private'])),
+  sp500Target: z.string().nullable(),
+  epsForecast: z.string().nullable(),
+  ratesView: z.string(),
+  gdpInflationView: z.string(),
+  aiView: z.string(),
+  positioningTags: z.array(z.string()),
+  keyTakeaways: z.array(z.string()),
+  accessNote: z.string().nullable().optional(),
+});
+export type InstitutionalOutlookReport = z.infer<typeof InstitutionalOutlookReportSchema>;
+
+export const InstitutionalOutlooks2027Schema = z.object({
+  curatedAt: z.string(),
+  curatorNote: z.string(),
+  consensusThemes: z.array(z.object({ title: z.string(), countLabel: z.string(), summary: z.string() })),
+  divergences: z.array(z.object({ topic: z.string(), sideA: z.string(), sideB: z.string() })),
+  reports: z.array(InstitutionalOutlookReportSchema),
+});
+export type InstitutionalOutlooks2027 = z.infer<typeof InstitutionalOutlooks2027Schema>;
+
 export const LibrarySnapshotSchema = z.object({
   schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
   asOf: IsoDaySchema,
@@ -545,5 +1326,7 @@ export const LibrarySnapshotSchema = z.object({
   }),
   masters: z.array(MasterManagerSchema),
   glossary: z.array(GlossaryTermSchema),
+  aiEcosystem: AiEcosystemAtlasSchema.optional(),
+  institutionalOutlooks2027: InstitutionalOutlooks2027Schema.optional(),
 });
 export type LibrarySnapshot = z.infer<typeof LibrarySnapshotSchema>;

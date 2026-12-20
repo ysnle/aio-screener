@@ -4,6 +4,7 @@ import {
   StockDossierSchema,
   asIsoDay,
   type CatalystItem,
+  type ConsensusEstimateSnapshot,
   type DupontSnapshot,
   type FilingRecord,
   type FinancialPeriod,
@@ -54,6 +55,75 @@ export interface V1SecFiscalHistoryFile {
 
 export interface V1EventBriefsFile {
   readonly briefs?: readonly Record<string, unknown>[];
+}
+
+export interface V1ConsensusEstimatesFile {
+  readonly rows?: Readonly<
+    Record<
+      string,
+      {
+        readonly asOf?: string;
+        readonly fwd?: {
+          readonly from?: string;
+          readonly to?: string;
+          readonly eps?: number;
+          readonly hi?: number;
+          readonly lo?: number;
+          readonly minEstimates?: number;
+          readonly up4w?: number;
+          readonly down4w?: number;
+        };
+        readonly trailing?: {
+          readonly eps?: number;
+        };
+        readonly hist?: string;
+      }
+    >
+  >;
+}
+
+function buildConsensusSnapshot(
+  raw: NonNullable<V1ConsensusEstimatesFile['rows']>[string] | undefined,
+): ConsensusEstimateSnapshot | undefined {
+  if (!raw || !raw.asOf) return undefined;
+  const fwdEps = finiteOrNull(raw.fwd?.eps);
+  const trailingEps = finiteOrNull(raw.trailing?.eps);
+  const impliedGrowthPct =
+    fwdEps !== null && trailingEps !== null && trailingEps > 0
+      ? roundTo(((fwdEps - trailingEps) / trailingEps) * 100, 1)
+      : null;
+  const fwdPeriod =
+    raw.fwd?.from && raw.fwd?.to ? `${raw.fwd.from} ~ ${raw.fwd.to}` : raw.fwd?.to ?? raw.fwd?.from ?? null;
+
+  const history: ConsensusEstimateSnapshot['history'] = [];
+  if (typeof raw.hist === 'string' && raw.hist.trim().length > 0) {
+    for (const chunk of raw.hist.split(';').slice(0, 6)) {
+      const [periodRaw, actRaw, estRaw] = chunk.split(':');
+      const period = periodRaw?.trim() ?? '';
+      if (!period) continue;
+      const actual = finiteOrNull(actRaw !== undefined && actRaw !== '' ? Number(actRaw) : null);
+      const consensus = finiteOrNull(estRaw !== undefined && estRaw !== '' ? Number(estRaw) : null);
+      const surprisePct =
+        actual !== null && consensus !== null && Math.abs(consensus) > 0.0001
+          ? roundTo(((actual - consensus) / Math.abs(consensus)) * 100, 1)
+          : null;
+      history.push({ period, actual, consensus, surprisePct });
+    }
+  }
+
+  return {
+    asOf: raw.asOf.slice(0, 10),
+    fwdEps: fwdEps !== null ? roundTo(fwdEps, 2) : null,
+    fwdHi: finiteOrNull(raw.fwd?.hi) !== null ? roundTo(raw.fwd!.hi as number, 2) : null,
+    fwdLo: finiteOrNull(raw.fwd?.lo) !== null ? roundTo(raw.fwd!.lo as number, 2) : null,
+    fwdPeriod,
+    trailingEps: trailingEps !== null ? roundTo(trailingEps, 2) : null,
+    impliedGrowthPct,
+    analystsCount: finiteOrNull(raw.fwd?.minEstimates) !== null ? Math.round(raw.fwd!.minEstimates as number) : null,
+    up4w: finiteOrNull(raw.fwd?.up4w) !== null ? Math.round(raw.fwd!.up4w as number) : null,
+    down4w: finiteOrNull(raw.fwd?.down4w) !== null ? Math.round(raw.fwd!.down4w as number) : null,
+    history,
+  };
 }
 
 interface V1CompanyProfile {
@@ -454,6 +524,7 @@ export function buildStockDossiers(params: {
   readonly secSummary: V1SecSummaryFile | null;
   readonly secFiscalHistory: V1SecFiscalHistoryFile | null;
   readonly eventBriefs: V1EventBriefsFile | null;
+  readonly consensusEstimates?: V1ConsensusEstimatesFile | null;
   readonly allCatalysts: readonly CatalystItem[];
   readonly targetCount?: number;
 }): Map<string, StockDossier> {
@@ -633,6 +704,9 @@ export function buildStockDossiers(params: {
       dupont: buildDupontSnapshot(annual),
       filings,
       recentBars,
+      ...(buildConsensusSnapshot(params.consensusEstimates?.rows?.[symbol])
+        ? { consensus: buildConsensusSnapshot(params.consensusEstimates?.rows?.[symbol]) }
+        : {}),
     });
 
     dossiers.set(symbol, dossier);

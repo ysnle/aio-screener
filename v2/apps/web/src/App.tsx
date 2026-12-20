@@ -11,7 +11,7 @@ import {
 } from '@/data/hooks';
 import { AppShell } from '@/components/AppShell';
 import { CommandPalette } from '@/components/CommandPalette';
-import { AiDrawer } from '@/components/AiDrawer';
+import { AiDrawer, type AiOpenRequest } from '@/components/AiDrawer';
 import { TodayPage } from '@/pages/TodayPage';
 import { applyDocumentPreferences, useVaultStore } from '@/store/vault';
 
@@ -107,6 +107,12 @@ function WorkspaceRouter() {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiRequest, setAiRequest] = useState<AiOpenRequest | null>(null);
+
+  const openAiWithContext = (section?: string, prompt?: string) => {
+    setAiRequest({ section, prompt, nonce: Date.now() });
+    setAiOpen(true);
+  };
 
   const theme = useVaultStore((s) => s.theme);
   const dirPalette = useVaultStore((s) => s.dirPalette);
@@ -152,7 +158,13 @@ function WorkspaceRouter() {
             <Route path="/" element={<Navigate to="/today" replace />} />
             <Route
               path="/today"
-              element={<TodayPage briefResource={briefResource} screenerResource={screenerResource} />}
+              element={
+                <TodayPage
+                  briefResource={briefResource}
+                  screenerResource={screenerResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/market"
@@ -161,17 +173,33 @@ function WorkspaceRouter() {
                   briefResource={briefResource}
                   historyResource={historyResource}
                   themesResource={themesResource}
+                  onAskAi={openAiWithContext}
                 />
               }
             />
-            <Route path="/screener" element={<ScreenerPage screenerResource={screenerResource} />} />
+            <Route
+              path="/screener"
+              element={<ScreenerPage screenerResource={screenerResource} onAskAi={openAiWithContext} />}
+            />
             <Route
               path="/stock"
-              element={<StockPage snapshotId={snapshotId} screenerResource={screenerResource} />}
+              element={
+                <StockPage
+                  snapshotId={snapshotId}
+                  screenerResource={screenerResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/stock/:symbol"
-              element={<StockPage snapshotId={snapshotId} screenerResource={screenerResource} />}
+              element={
+                <StockPage
+                  snapshotId={snapshotId}
+                  screenerResource={screenerResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/portfolio"
@@ -185,7 +213,13 @@ function WorkspaceRouter() {
             />
             <Route
               path="/library"
-              element={<LibraryPage snapshotId={snapshotId} libraryResource={libraryResource} />}
+              element={
+                <LibraryPage
+                  snapshotId={snapshotId}
+                  libraryResource={libraryResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route path="*" element={<Navigate to="/today" replace />} />
           </Routes>
@@ -204,6 +238,7 @@ function WorkspaceRouter() {
         onClose={() => setAiOpen(false)}
         brief={briefResource.data}
         asOf={asOf}
+        request={aiRequest}
       />
     </>
   );

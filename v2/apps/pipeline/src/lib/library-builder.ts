@@ -20,6 +20,8 @@ import {
   readOptionalJsonFile,
   roundTo,
 } from './fs-utils';
+import { buildAiEcosystemAtlas } from './ai-ecosystem-builder';
+import { buildInstitutionalOutlooks2027 } from './institutional-outlooks-2027';
 
 export interface V1PrinciplesCatalog {
   readonly reviewedAt?: string;
@@ -698,6 +700,8 @@ export function buildLibraryBundle(params: {
 }): BuiltLibraryBundle {
   const nodeGuides = readOptionalJsonFile<V1NodeGuidesFile>(join(params.repoRoot, 'public-data', 'principles', 'node-guides.json'));
   const domainGuides = readOptionalJsonFile<V1DomainGuidesFile>(join(params.repoRoot, 'public-data', 'atlas', 'domain-guides.json'));
+  const companyGraph = readOptionalJsonFile<Record<string, unknown>>(join(params.repoRoot, 'public-data', 'company-profiles', 'graph.json'));
+  const capitalFlows = readOptionalJsonFile<Record<string, unknown>>(join(params.repoRoot, 'public-data', 'atlas', 'capital-flows.json'));
   const principles = buildPrinciples(
     params.principlesCatalog,
     params.lessonLibrary,
@@ -706,6 +710,12 @@ export function buildLibraryBundle(params: {
     params.asOf,
   );
   const atlas = buildAtlas(domainGuides, params.atlasPlayers, params.relationshipGuides);
+  const aiEcosystem = buildAiEcosystemAtlas({
+    companyGraph,
+    capitalFlows,
+    relationshipGuides: params.relationshipGuides,
+  });
+  const institutionalOutlooks2027 = buildInstitutionalOutlooks2027();
   const { masters, shards } = buildMasters({
     repoRoot: params.repoRoot,
     mastersIndex: params.mastersIndex,
@@ -720,6 +730,8 @@ export function buildLibraryBundle(params: {
     atlas,
     masters,
     glossary,
+    aiEcosystem,
+    institutionalOutlooks2027,
   });
 
   return { library, masterShards: shards };

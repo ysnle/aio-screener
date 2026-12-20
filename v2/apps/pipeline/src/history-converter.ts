@@ -98,6 +98,12 @@ const SERIES_META_DEFAULTS: Readonly<Record<string, Partial<SeriesMeta>>> = {
   coreCpi3m: { label: '근원 CPI 3개월 연율', unit: 'pct', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 2 },
   payroll3m: { label: '비농업 고용 3개월 평균(천명)', unit: 'count', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 1 },
   payrollPrior3m: { label: '비농업 고용 직전 3개월 평균(천명)', unit: 'count', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 1 },
+  fiveYearForward: { label: '5Y5Y 기대인플레이션', unit: 'pct', source: 'FRED T5YIFR', frequency: 'daily', market: 'US', decimals: 2 },
+  michInflation1y: { label: '미시간 1년 기대인플레이션', unit: 'pct', source: 'UMich / FRED', frequency: 'monthly', market: 'US', decimals: 1 },
+  sepLongRunFedFunds: { label: 'FOMC 장기 중립금리(SEP)', unit: 'pct', source: 'Federal Reserve', frequency: 'quarterly', market: 'US', decimals: 2 },
+  termPremium10: { label: '10년물 기간 프리미엄(ACM)', unit: 'pct', source: 'NY Fed / FRED', frequency: 'daily', market: 'US', decimals: 2 },
+  u6: { label: 'U-6 광의 실업률', unit: 'pct', source: 'BLS / FRED', frequency: 'monthly', market: 'US', decimals: 1 },
+  initialClaims: { label: '주간 신규 실업수당 청구', unit: 'count', source: 'DOL / FRED', frequency: 'weekly', market: 'US', decimals: 0 },
 };
 
 function inferUnit(rawUnit: unknown): UnitKind {
@@ -415,6 +421,14 @@ export function mergeMacroHistorySeries(
   const payrollsObs = extractValidObs(macroInput, 'payrolls');
   putSeries('payroll3m', computePayroll3mAvgObs(payrollsObs, 0), 1, 1, true);
   putSeries('payrollPrior3m', computePayroll3mAvgObs(payrollsObs, 3), 1, 1, true);
+
+  // Market expectation & labor slack series.
+  putSeries('fiveYearForward', extractValidObs(macroInput, 'fiveYearForward'), 2, 1, true);
+  putSeries('michInflation1y', extractValidObs(macroInput, 'michInflation1y'), 1, 1, true);
+  putSeries('sepLongRunFedFunds', extractValidObs(macroInput, 'sepLongRunFedFunds'), 2, 1, true);
+  putSeries('termPremium10', extractValidObs(macroInput, 'termPremium10'), 2, 1, true);
+  putSeries('u6', extractValidObs(macroInput, 'u6'), 1, 1, true);
+  putSeries('initialClaims', extractValidObs(macroInput, 'initialClaims'), 0, 1, true);
 
   // Fill commodities / FX only if missing from price history.
   for (const k of ['brent', 'wti', 'gold', 'dxy', 'usdkrw'] as const) {

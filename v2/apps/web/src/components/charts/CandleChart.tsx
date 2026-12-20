@@ -576,10 +576,24 @@ interface SeriesLineChartProps {
   readonly points: readonly LineSeriesPoint[];
   readonly height?: number;
   readonly decimals?: number;
+  readonly ma20Points?: readonly LineSeriesPoint[];
+  readonly ma50Points?: readonly LineSeriesPoint[];
+  readonly ma200Points?: readonly LineSeriesPoint[];
+  readonly supportPrice?: number | null;
+  readonly resistancePrice?: number | null;
 }
 
-/** TradingView Lightweight Charts line/area chart for index close series (no invented OHLC). */
-export function SeriesLineChart({ points, height = 168, decimals = 2 }: SeriesLineChartProps) {
+/** TradingView Lightweight Charts line/area chart for index close series with optional MA & swing overlays. */
+export function SeriesLineChart({
+  points,
+  height = 180,
+  decimals = 2,
+  ma20Points,
+  ma50Points,
+  ma200Points,
+  supportPrice = null,
+  resistancePrice = null,
+}: SeriesLineChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const theme = useVaultStore((s) => s.theme);
   const dirPalette = useVaultStore((s) => s.dirPalette);
@@ -663,6 +677,43 @@ export function SeriesLineChart({ points, height = 168, decimals = 2 }: SeriesLi
       priceFormat: { type: 'price', precision: decimals, minMove: decimals === 0 ? 1 : 0.01 },
     });
     area.setData(sortedPoints.map((p) => ({ time: p.time as Time, value: p.value })));
+
+    const addOverlay = (pts: readonly LineSeriesPoint[] | undefined, color: string) => {
+      if (!pts || pts.length < 2) return;
+      const line = chart.addLineSeries({
+        color,
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+      line.setData(pts.map((p) => ({ time: p.time as Time, value: p.value })));
+    };
+    addOverlay(ma20Points, readCssVar('--chart-ma20', '#132a4f'));
+    addOverlay(ma50Points, readCssVar('--chart-ma50', '#c2610c'));
+    addOverlay(ma200Points, readCssVar('--chart-ma200', '#6d28d9'));
+
+    if (supportPrice !== null && Number.isFinite(supportPrice)) {
+      area.createPriceLine({
+        price: supportPrice,
+        color: readCssVar('--status-good', '#0f6e3a'),
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: '지지',
+      });
+    }
+    if (resistancePrice !== null && Number.isFinite(resistancePrice)) {
+      area.createPriceLine({
+        price: resistancePrice,
+        color: readCssVar('--status-bad', '#b42318'),
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: '저항',
+      });
+    }
+
     chart.timeScale().fitContent();
 
     const obs = new ResizeObserver((entries) => {
@@ -675,7 +726,7 @@ export function SeriesLineChart({ points, height = 168, decimals = 2 }: SeriesLi
       obs.disconnect();
       chart.remove();
     };
-  }, [decimals, dirPalette, height, sortedPoints, theme]);
+  }, [decimals, dirPalette, height, ma200Points, ma20Points, ma50Points, resistancePrice, sortedPoints, supportPrice, theme]);
 
   if (sortedPoints.length < 2) {
     return (

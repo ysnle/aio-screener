@@ -291,14 +291,91 @@ export const CATEGORY_LABEL_KO: Readonly<Record<string, string>> = {
   earnings: '실적',
   market: '시장',
   tech: '테크',
+  technology: '기술',
   rates: '금리',
   policy: '정책',
   ai: 'AI',
   fx: '환율',
+  fxbond: '환율·채권',
+  financials: '금융',
+  finance: '금융',
+  geo: '지정학',
   commodities: '원자재',
   filing: '공시',
   news: '뉴스',
 };
+
+export const SECTOR_LABEL_KO: Readonly<Record<string, string>> = {
+  'Communication Services': '커뮤니케이션',
+  'Consumer': '소비재',
+  'Consumer Cyclical': '경기소비재',
+  'Consumer Discretionary': '경기소비재',
+  'Consumer Defensive': '필수소비재',
+  'Consumer Staples': '필수소비재',
+  'Energy': '에너지',
+  'Financials': '금융',
+  'Healthcare': '헬스케어',
+  'Industrials': '산업재',
+  'Materials': '소재',
+  'Real Estate': '리츠·부동산',
+  'Technology': '기술',
+  'Utilities': '유틸리티',
+};
+
+export const THEME_LABEL_KO: Readonly<Record<string, string>> = {
+  'ai-sw': 'AI 소프트웨어',
+  'ai_infra': 'AI 인프라',
+  'auto': '자동차',
+  'battery': '2차전지',
+  'bio': '바이오',
+  'comm': '커뮤니케이션',
+  'construction': '건설',
+  'consumer': '소비재',
+  'consumer_disc': '경기소비재',
+  'crypto': '가상자산',
+  'cybersecurity': '사이버보안',
+  'defense': '방산·항공우주',
+  'energy': '에너지',
+  'energy_kr': '에너지(한국)',
+  'finance': '금융',
+  'financials': '금융',
+  'global_adr': '글로벌 ADR',
+  'hardware': '하드웨어',
+  'healthcare': '헬스케어',
+  'hydrogen': '수소',
+  'industrials': '산업재',
+  'kbeauty': 'K-뷰티',
+  'kcontent': 'K-콘텐츠',
+  'kfood': 'K-푸드',
+  'logistics': '물류',
+  'materials': '소재',
+  'medtech_kr': '의료기기(한국)',
+  'nuclear': '원전',
+  'photonics': '광통신',
+  'photonics_kr': '광통신(한국)',
+  'power-grid': '전력망',
+  'reits': '리츠',
+  'retail': '유통',
+  'robot': '로봇',
+  'robotics': '로봇·자동화',
+  'semi': '반도체',
+  'semiconductor': '반도체',
+  'shipbuilding': '조선',
+  'software': '소프트웨어',
+  'staples': '필수소비재',
+  'steel_chem': '철강·화학',
+  'telecom': '통신',
+  'utilities': '유틸리티',
+  'wind_solar': '풍력·태양광',
+};
+
+export function sectorLabelKo(raw: string): string {
+  return SECTOR_LABEL_KO[raw] ?? raw;
+}
+
+export function themeLabelKo(raw: string): string {
+  return THEME_LABEL_KO[raw] ?? raw;
+}
 
 export function categoryLabelKo(raw: string): string {
   return CATEGORY_LABEL_KO[raw.toLowerCase()] ?? raw;
