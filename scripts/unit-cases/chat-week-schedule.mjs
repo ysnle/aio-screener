@@ -82,8 +82,16 @@ export default async function run({ load, fail }) {
   const leaderSyms = new Set(MARKET_MOVERS.map((row) => row.sym));
   const [sym, next] = Object.entries(calendar.upcoming || {}).map(([symbol, value]) => [symbol, String(value).split('|')[0]])
     .filter(([, date]) => date > today).sort(([a], [b]) => Number(leaderSyms.has(b)) - Number(leaderSyms.has(a)))[0] || [];
-  if (!sym) fail('v60.79 the committed earnings calendar has no upcoming report to test a named company on');
-  else {
+  // Always exercise both states, including weeks when the provider returned no dates.
+  const testAt = Date.parse('2026-11-30T16:00:00Z');
+  const testRoot = { [reg.EARNINGS_CALENDAR.key]: paired };
+  const dated = week.symbolEventLines(testRoot, ['MU'], { nowMs: testAt });
+  const expected = nextEarningsFor(paired, 'MU', { nowMs: testAt });
+  if (!expected || dated.length !== 1 || !dated[0].startsWith('- MU ') ||
+      !dated[0].includes('다음 실적 발표 ' + whenText(expected))) fail('named MU report: ' + dated);
+  const empty = { ...paired, earnings: [], upcoming: {} };
+  if (week.symbolEventLines({ [reg.EARNINGS_CALENDAR.key]: empty }, ['MU'], { nowMs: testAt }).length) fail('empty calendar invented a report');
+  if (sym) {
     const report = nextEarningsFor(calendar, sym, { nowMs, reportDay: latestReportDay(data('event-briefs.json'), sym, { nowMs }) });
     const lines = week.symbolEventLines(rootFor(), [sym], { nowMs });
     if (!report || lines.length !== 1 || !lines[0].includes(`다음 실적 발표 ${whenText(report)}`) || !lines[0].startsWith(`- ${sym} `)) fail(`v60.79 a named ${sym} (${next}) gets its next report line: ${lines.join(' / ')}`);

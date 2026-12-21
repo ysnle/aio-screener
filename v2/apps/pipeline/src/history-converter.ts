@@ -98,6 +98,12 @@ const SERIES_META_DEFAULTS: Readonly<Record<string, Partial<SeriesMeta>>> = {
   coreCpi3m: { label: '근원 CPI 3개월 연율', unit: 'pct', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 2 },
   payroll3m: { label: '비농업 고용 3개월 평균(천명)', unit: 'count', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 1 },
   payrollPrior3m: { label: '비농업 고용 직전 3개월 평균(천명)', unit: 'count', source: 'BLS / FRED (derived)', frequency: 'monthly', market: 'US', decimals: 1 },
+  fiveYearForward: { label: '5Y5Y 기대인플레이션', unit: 'pct', source: 'FRED T5YIFR', frequency: 'daily', market: 'US', decimals: 2 },
+  michInflation1y: { label: '미시간 1년 기대인플레이션', unit: 'pct', source: 'UMich / FRED', frequency: 'monthly', market: 'US', decimals: 1 },
+  sepLongRunFedFunds: { label: 'FOMC 장기 중립금리(SEP)', unit: 'pct', source: 'Federal Reserve', frequency: 'quarterly', market: 'US', decimals: 2 },
+  termPremium10: { label: '10년물 기간 프리미엄(ACM)', unit: 'pct', source: 'NY Fed / FRED', frequency: 'daily', market: 'US', decimals: 2 },
+  u6: { label: 'U-6 광의 실업률', unit: 'pct', source: 'BLS / FRED', frequency: 'monthly', market: 'US', decimals: 1 },
+  initialClaims: { label: '주간 신규 실업수당 청구', unit: 'count', source: 'DOL / FRED', frequency: 'weekly', market: 'US', decimals: 0 },
 };
 
 function inferUnit(rawUnit: unknown): UnitKind {
@@ -183,9 +189,13 @@ export function convertColumnarHistory(input: V1HistoryInput): ColumnarHistory {
     if (!isRecord(row)) continue;
     const day = asIsoDay(row.date);
     if (!day) continue;
+    const fields = isRecord(row.fieldMeta) ? row.fieldMeta : {};
     const existing = byDate.get(day) ?? {};
     for (const [key, value] of Object.entries(row)) {
       if (EXCLUDED_ROW_KEYS.has(key)) continue;
+      // A held quote belongs to its original session. Repeated dates must not count as trading days.
+      const field = fields[key];
+      if (isRecord(field) && field.observationRelation === 'carried-forward' && field.sessionDate !== day) continue;
       const num = finiteOrNull(value);
       if (num !== null) {
         candidateKeys.add(key);
@@ -250,6 +260,7 @@ function alignCarryForward(
   obs: readonly ObsPoint[],
   decimals: number,
   scale = 1,
+  daily = false,
 ): { column: Array<number | null>; asOf: IsoDay | undefined } {
   const column = new Array<number | null>(dates.length).fill(null);
   let p = -1;
@@ -259,7 +270,7 @@ function alignCarryForward(
     while (p + 1 < obs.length && obs[p + 1]!.date <= d) {
       p += 1;
     }
-    if (p >= 0) {
+    if (p >= 0 && (!daily || obs[p]!.date !== lastAsOf)) {
       column[i] = roundTo(obs[p]!.value * scale, decimals);
       lastAsOf = obs[p]!.date;
     }
@@ -292,7 +303,11 @@ function computeSahmGapObs(unemp: readonly ObsPoint[]): ObsPoint[] {
 function computeIndexRateObs(indexObs: readonly ObsPoint[], lagMonths: number, annualizeFactor: number): ObsPoint[] {
   const out: ObsPoint[] = [];
   for (let i = lagMonths; i < indexObs.length; i += 1) {
-    const base = indexObs[i - lagMonths]!.value;
+    const target = new Date(indexObs[i]!.date + 'T00:00:00Z');
+    target.setUTCMonth(target.getUTCMonth() - lagMonths, 1);
+    const month = target.toISOString().slice(0, 7);
+    const base = indexObs.find(point => point.date.startsWith(month))?.value;
+    if (base === undefined) continue;
     const curr = indexObs[i]!.value;
     if (!(base > 0) || !(curr > 0)) continue;
     const pct = ((curr / base) ** annualizeFactor - 1) * 100;
@@ -350,7 +365,7 @@ export function mergeMacroHistorySeries(
   const putSeries = (key: string, obs: readonly ObsPoint[], decimals: number, scale = 1, overwrite = false): void => {
     if (obs.length === 0) return;
     if (!overwrite && nextSeries[key]) return;
-    const { column, asOf } = alignCarryForward(dates, obs, decimals, scale);
+    const { column, asOf } = alignCarryForward(dates, obs, decimals, scale, SERIES_META_DEFAULTS[key]?.frequency === 'daily');
     if (!column.some((v) => v !== null)) return;
     nextSeries[key] = column;
     const def = SERIES_META_DEFAULTS[key];
@@ -416,6 +431,14 @@ export function mergeMacroHistorySeries(
   putSeries('payroll3m', computePayroll3mAvgObs(payrollsObs, 0), 1, 1, true);
   putSeries('payrollPrior3m', computePayroll3mAvgObs(payrollsObs, 3), 1, 1, true);
 
+  // Market expectation & labor slack series.
+  putSeries('fiveYearForward', extractValidObs(macroInput, 'fiveYearForward'), 2, 1, true);
+  putSeries('michInflation1y', extractValidObs(macroInput, 'michInflation1y'), 1, 1, true);
+  putSeries('sepLongRunFedFunds', extractValidObs(macroInput, 'sepLongRunFedFunds'), 2, 1, true);
+  putSeries('termPremium10', extractValidObs(macroInput, 'termPremium10'), 2, 1, true);
+  putSeries('u6', extractValidObs(macroInput, 'u6'), 1, 1, true);
+  putSeries('initialClaims', extractValidObs(macroInput, 'initialClaims'), 0, 1, true);
+
   // Fill commodities / FX only if missing from price history.
   for (const k of ['brent', 'wti', 'gold', 'dxy', 'usdkrw'] as const) {
     putSeries(k, extractValidObs(macroInput, k), 2, 1, false);
@@ -451,7 +474,8 @@ export function latestValid(
     if (through && day > through) continue;
     const val = column[i];
     if (typeof val === 'number' && Number.isFinite(val)) {
-      return { value: val, asOf: day, index: i };
+      const observed = history.meta[key]?.asOf;
+      return { value: val, asOf: observed && observed < day ? observed : day, index: i };
     }
   }
   return null;

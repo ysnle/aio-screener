@@ -137,6 +137,11 @@ const ISSUER_NOTICES = [{
   url: 'https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call'
 }];
 
+// Zero provider rows across the entire six-week window cannot establish a fresh calendar.
+export function hasEarningsCoverage(earnings, upcomingRows) {
+  return earnings.length > 0 || upcomingRows.some(row => row?.symbol && /^\d{4}-\d{2}-\d{2}$/.test(row.date));
+}
+
 export function confirmedEarningsDates(rows, notices = ISSUER_NOTICES) {
   return rows.map((row) => {
     const notice = notices.find((n) => n.symbol === row?.symbol && (n.providerDate === row.date || n.date === row.date));
@@ -254,6 +259,10 @@ async function main() {
     if (rows) upcomingRows.push(...rows); else upcomingGaps.push(day);
   }
   const universeSymbols = new Set((Array.isArray(universe?.universe) ? universe.universe : []).map((row) => String(row?.sym || '').trim().toUpperCase().replace(/[./]/g, '-')).filter((sym) => sym && !/-(KS|KQ|T|TW)$/.test(sym)));
+  if (!hasEarningsCoverage(earnings, upcomingRows)) {
+    console.warn('::warning::[earnings-calendar] Empty six-week response. Keeping previous dates and original timestamp.');
+    return;
+  }
   const upcoming = upcomingEarningsMap([...earnings, ...confirmedEarningsDates(upcomingRows)], universeSymbols.size ? universeSymbols : null, isoDay(now));
   console.log(`[earnings-calendar] upcoming ${upcomingDays.length} day queries (${upcomingGaps.length} failed), ${Object.keys(upcoming).length} universe listings dated`);
   // S&P 500 weight per row so the briefing schedule keeps the market-moving reports (META, TSLA, NFLX) when a

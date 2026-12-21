@@ -5,6 +5,8 @@ import { Info, Search } from 'lucide-react';
 import type { LibrarySnapshot } from '@aio/contracts';
 import { useMasterShard, type DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
+import { AiEcosystemAtlas } from '@/components/AiEcosystemAtlas';
+import { InstitutionalOutlooks2027 } from '@/components/InstitutionalOutlooks2027';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
   decodeHtmlEntities,
@@ -13,7 +15,7 @@ import {
   MASTER_ACTION_KO,
 } from '@/lib/format';
 
-type LibraryTab = 'principles' | 'atlas' | 'masters';
+type LibraryTab = 'principles' | 'atlas' | 'outlooks' | 'masters' | 'glossary';
 
 const ATLAS_LAYER_KO: Readonly<Record<number, string>> = {
   1: '전력·냉각·데이터센터 인프라',
@@ -66,13 +68,16 @@ function renderPrincipleBlocks(bodyMarkdown: string, summary: string) {
 interface LibraryPageProps {
   readonly snapshotId: string | null;
   readonly libraryResource: DataResource<LibrarySnapshot>;
+  readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
-export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
+export function LibraryPage({ snapshotId, libraryResource, onAskAi }: LibraryPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab: LibraryTab =
-    rawTab === 'atlas' || rawTab === 'masters' ? rawTab : 'principles';
+    rawTab === 'atlas' || rawTab === 'outlooks' || rawTab === 'masters' || rawTab === 'glossary'
+      ? rawTab
+      : 'principles';
 
   const library = libraryResource.data;
   const [principleQuery, setPrincipleQuery] = useState(searchParams.get('q') ?? '');
@@ -80,6 +85,8 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
   const [selectedLayer, setSelectedLayer] = useState<number | null>(null);
   const [managerSearch, setManagerSearch] = useState('');
   const [selectedManagerId, setSelectedManagerId] = useState<string>(searchParams.get('manager') ?? '');
+  const [glossaryQuery, setGlossaryQuery] = useState('');
+  const [glossaryCat, setGlossaryCat] = useState('ALL');
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -156,14 +163,35 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
     return data.topHoldings ?? [];
   }, [shardResource.data]);
 
+  const glossaryCategories = useMemo(() => {
+    if (!library) return [];
+    return Array.from(new Set(library.glossary.map((g) => g.category))).sort();
+  }, [library]);
+
+  const filteredGlossary = useMemo(() => {
+    if (!library) return [];
+    const q = glossaryQuery.trim().toLowerCase();
+    return library.glossary.filter((g) => {
+      if (glossaryCat !== 'ALL' && g.category !== glossaryCat) return false;
+      if (!q) return true;
+      return (
+        g.term.toLowerCase().includes(q) ||
+        g.definition.toLowerCase().includes(q) ||
+        g.aliases.some((a) => a.toLowerCase().includes(q))
+      );
+    });
+  }, [glossaryCat, glossaryQuery, library]);
+
   return (
     <div className="flex flex-col">
       <div className="aio-tabbar" role="tablist" aria-label="리서치 탭">
         {(
           [
             ['principles', `원리 글${library ? ` (${library.principles.length})` : ''}`],
-            ['atlas', 'AI 산업 아틀라스'],
+            ['atlas', 'AI 생태계 지도'],
+            ['outlooks', `2027 기관 전망${library?.institutionalOutlooks2027 ? ` (${library.institutionalOutlooks2027.reports.length})` : ''}`],
             ['masters', `대가 보유 종목 (13F)${library ? ` · ${library.masters.length}` : ''}`],
+            ['glossary', `용어 사전${library ? ` (${library.glossary.length})` : ''}`],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -261,7 +289,17 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
           ) : null}
 
           {library && activeTab === 'atlas' ? (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <div className="flex flex-col gap-5">
+              <AiEcosystemAtlas
+                eco={library.aiEcosystem}
+                onAskAi={onAskAi ? (p) => onAskAi('ai-chain', p) : undefined}
+              />
+
+              <details className="aio-card p-4">
+                <summary className="cursor-pointer text-[13.5px] font-bold text-[var(--text-primary)]">
+                  세부 기술 분류 디렉토리 (L1~L7 전체 {library.atlas.nodes.length}개 노드)
+                </summary>
+                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
               {/* Always-visible desktop domain index */}
               <aside className="aio-card flex flex-col gap-1 p-3 lg:sticky lg:top-[calc(var(--topbar-h)+16px)] lg:self-start">
                 <h2 className="m-0 px-2 py-1.5 text-[13px] font-bold text-[var(--text-primary)]">산업 계층 목차</h2>
@@ -343,6 +381,15 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
                   ))}
               </div>
             </div>
+              </details>
+            </div>
+          ) : null}
+
+          {library && activeTab === 'outlooks' ? (
+            <InstitutionalOutlooks2027
+              data={library.institutionalOutlooks2027}
+              onAskAi={onAskAi ? (p) => onAskAi('outlooks2027', p) : undefined}
+            />
           ) : null}
 
           {library && activeTab === 'masters' ? (
@@ -497,6 +544,84 @@ export function LibraryPage({ snapshotId, libraryResource }: LibraryPageProps) {
                   </section>
                 ) : null}
               </DataBoundary>
+            </div>
+          ) : null}
+          {library && activeTab === 'glossary' ? (
+            <div className="flex flex-col gap-4">
+              <section className="aio-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1 sm:max-w-[380px]">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    type="text"
+                    value={glossaryQuery}
+                    onChange={(e) => setGlossaryQuery(e.target.value)}
+                    placeholder="용어, 영문 약어, 설명 검색 (예: PCE, OAS, VCP, RRG)"
+                    className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-[13px]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setGlossaryCat('ALL')}
+                    className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-medium ${
+                      glossaryCat === 'ALL'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    전체 ({library.glossary.length})
+                  </button>
+                  {glossaryCategories.slice(0, 10).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setGlossaryCat(cat)}
+                      className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-medium ${
+                        glossaryCat === cat
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {filteredGlossary.length === 0 ? (
+                <div className="aio-card p-8 text-center text-[13px] text-[var(--text-secondary)]">
+                  검색 조건에 맞는 용어가 없습니다.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredGlossary.slice(0, 120).map((entry) => (
+                    <article
+                      key={`${entry.category}-${entry.term}`}
+                      className="aio-card flex flex-col gap-2 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="m-0 text-[14.5px] font-bold text-[var(--text-primary)]">{entry.term}</h3>
+                        <StatusBadge tone="muted" className="shrink-0 px-1.5 py-0 text-[10px]">
+                          {entry.category}
+                        </StatusBadge>
+                      </div>
+                      <p className="m-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                        {entry.definition}
+                      </p>
+                      {entry.example ? (
+                        <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-[11.5px] leading-snug text-[var(--text-muted)]">
+                          예: {entry.example}
+                        </p>
+                      ) : null}
+                      {entry.aliases.length > 0 ? (
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          관련어: {entry.aliases.slice(0, 4).join(', ')}
+                        </div>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           ) : null}
         </DataBoundary>

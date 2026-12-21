@@ -40,6 +40,19 @@ for (const path of ['.github/workflows/ci.yml', '.github/workflows/pages-deploy.
   try { load(read(path)); } catch (error) { errors.push(`${path} YAML parse: ${error.message}`); }
 }
 
+// Match the complete folded condition, including CI provenance and the manual main-only path.
+const proxyCondition = load(read('.github/workflows/deploy-ai-proxy.yml')).jobs.deploy.if.trim();
+const approvedProxyCondition = [
+  "(github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'",
+  "&& github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push'",
+  "&& github.event.workflow_run.head_repository.full_name == github.repository",
+  "&& github.event.workflow_run.head_sha != '' && vars.AIO_AI_PROXY_AUTO_DEPLOY_SHA == github.event.workflow_run.head_sha)",
+  "|| (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')",
+].join(' ');
+check('automatic AI proxy deployment requires explicit approval of the exact CI head', proxyCondition === approvedProxyCondition);
+check('automatic data plane deployment requires explicit approval before secret synchronization',
+  load(read('.github/workflows/deploy-data-plane.yml')).jobs.deploy.if.trim() ===
+    approvedProxyCondition.replace('AIO_AI_PROXY_AUTO_DEPLOY_SHA', 'AIO_DATA_PLANE_AUTO_DEPLOY_SHA'));
 check('manifest schema version', manifest.schemaVersion === 'aio-qa-pipeline.v1');
 check('fast profile is preflight-only', JSON.stringify(manifest.profiles?.fast) === JSON.stringify(['preflight']));
 check('preflight contains no browser startup', (manifest.groups?.preflight?.gates || []).every((gate) => !/(?:from ['"]playwright['"]|chromium\.launch|start-local-node)/.test(read(gate.script))));

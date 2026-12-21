@@ -18,7 +18,7 @@ const panel = [...fed, strategy].sort().map(date => ({
 }));
 const project = (session: string, macroCalendar: Parameters<typeof buildCalendarAhead>[0]['macroCalendar'], annual: boolean) =>
   buildCalendarAhead({ session: IsoDaySchema.parse(session), macroCalendar, staticCalendarDir: annual ? root : root + '/absent',
-    earningsCalendar: null, knownSymbols: new Set() }).map(e => CalendarEventSchema.parse(e));
+    earningsCalendar: null, scenarioState: null, marketDay: null, extendedSymbols: new Set(), macroObj: {}, knownSymbols: new Set() }).map(e => CalendarEventSchema.parse(e));
 
 describe('2027 policy decisions, local dates only', () => {
   for (const session of ['2027-01-04', '2027-10-01']) {

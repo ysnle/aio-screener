@@ -56,7 +56,7 @@ export interface BuiltScreenerBundle {
   readonly expandedBySymbol: ReadonlyMap<string, Record<string, unknown>>;
 }
 
-function expandRowDefaults(
+export function expandRowDefaults(
   raw: Readonly<Record<string, unknown>>,
   file: V1ScreenerFile,
 ): Record<string, unknown> {
@@ -121,7 +121,7 @@ function buildThemeMembershipMaps(registries: ScreenerBuildRegistries): {
   };
 }
 
-function detectMarket(symbol: string, expanded: Record<string, unknown>): MarketCode {
+export function detectMarket(symbol: string, expanded: Record<string, unknown>): MarketCode {
   if (/\.(KS|KQ)$/i.test(symbol)) return 'KR';
   if (expanded.listingMarket === 'KR' || expanded.currency === 'KRW') return 'KR';
   return 'US';

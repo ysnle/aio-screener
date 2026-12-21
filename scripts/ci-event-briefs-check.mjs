@@ -331,7 +331,13 @@ check('v59.70 estimate first/last seen times survive rewrites and stop at the re
 });
 
 // A failed day or IPO query is recorded, not published as an empty, current result.
-const { earningsQueryGaps, mergeEarningsRows } = await import('./fetch-earnings-calendar.mjs');
+const { earningsQueryGaps, mergeEarningsRows, hasEarningsCoverage } = await import('./fetch-earnings-calendar.mjs');
+check('empty provider window is not a refresh, a quiet week with dated future rows is valid', () => {
+  eq(hasEarningsCoverage([], []), false);
+  eq(hasEarningsCoverage([], [{}]), false);
+  eq(hasEarningsCoverage([], [{ symbol: 'MU', date: '2026-12-01' }]), true);
+  eq(hasEarningsCoverage([{ symbol: 'MU', date: '2026-12-01' }], []), true);
+});
 check('v59.94 a failed day query is listed in earningsDayGaps and its week rows survive', () => {
   const days = ['2026-11-09', '2026-11-10'];
   const weekRows = [{ symbol: 'AAA', date: '2026-11-09' }, { symbol: 'BBB', date: '2026-11-10' }];

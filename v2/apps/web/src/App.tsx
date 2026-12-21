@@ -12,7 +12,7 @@ import {
 import { atReadTime } from '@aio/domain';
 import { AppShell } from '@/components/AppShell';
 import { CommandPalette } from '@/components/CommandPalette';
-import { AiDrawer } from '@/components/AiDrawer';
+import { AiDrawer, type AiOpenRequest } from '@/components/AiDrawer';
 import { TodayPage } from '@/pages/TodayPage';
 import { applyDocumentPreferences, useVaultStore } from '@/store/vault';
 
@@ -120,6 +120,12 @@ function WorkspaceRouter() {
   const themesResource = mergeBootstrapError(bootstrap, themesRaw);
   const libraryResource = mergeBootstrapError(bootstrap, libraryRaw);
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiRequest, setAiRequest] = useState<AiOpenRequest | null>(null);
+
+  const openAiWithContext = (section?: string, prompt?: string) => {
+    setAiRequest({ section, prompt, nonce: Date.now() });
+    setAiOpen(true);
+  };
 
   const theme = useVaultStore((s) => s.theme);
   const dirPalette = useVaultStore((s) => s.dirPalette);
@@ -161,14 +167,20 @@ function WorkspaceRouter() {
         hasError={hasError}
         screenerRows={screenerResource.data?.core.rows ?? []}
         onOpenSearch={() => setPaletteOpen(true)}
-        onOpenAi={() => setAiOpen(true)}
+        onOpenAi={() => { setAiRequest(null); setAiOpen(true); }}
       >
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Navigate to="/today" replace />} />
             <Route
               path="/today"
-              element={<TodayPage briefResource={briefResource} screenerResource={screenerResource} />}
+              element={
+                <TodayPage
+                  briefResource={briefResource}
+                  screenerResource={screenerResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/market"
@@ -177,17 +189,18 @@ function WorkspaceRouter() {
                   briefResource={briefResource}
                   historyResource={historyResource}
                   themesResource={themesResource}
+                  onAskAi={openAiWithContext}
                 />
               }
             />
-            <Route path="/screener" element={<ScreenerPage krSession={bootstrap.data?.pointer.krSession ?? null} screenerResource={screenerResource} />} />
+            <Route path="/screener" element={<ScreenerPage krSession={bootstrap.data?.pointer.krSession ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />} />
             <Route
               path="/stock"
-              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} />}
+              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />}
             />
             <Route
               path="/stock/:symbol"
-              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} />}
+              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />}
             />
             <Route
               path="/portfolio"
@@ -201,7 +214,13 @@ function WorkspaceRouter() {
             />
             <Route
               path="/library"
-              element={<LibraryPage snapshotId={snapshotId} libraryResource={libraryResource} />}
+              element={
+                <LibraryPage
+                  snapshotId={snapshotId}
+                  libraryResource={libraryResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route path="*" element={<Navigate to="/today" replace />} />
           </Routes>
@@ -219,8 +238,9 @@ function WorkspaceRouter() {
         key={JSON.stringify([pathname, search, snapshotId, asOf])}
         stocks={screenerResource.data?.core.rows ?? []}
         open={aiOpen}
-        onClose={() => setAiOpen(false)}
+        onClose={() => { setAiRequest(null); setAiOpen(false); }}
         brief={briefResource.data}
+        request={aiRequest}
       />
     </>
   );

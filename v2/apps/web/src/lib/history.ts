@@ -24,7 +24,8 @@ export function latestValid(
     if (through && date > through) continue;
     const val = values[i];
     if (typeof val === 'number' && Number.isFinite(val)) {
-      return { value: val, asOf: date, index: i };
+      const observed = history.meta[key]?.asOf;
+      return { value: val, asOf: observed && observed < date ? observed : date, index: i };
     }
   }
   return null;
