@@ -14,6 +14,7 @@ import { createSecClient, requireSecUserAgent } from './lib/sec-edgar.mjs';
 import { SEC_TICKERS_URL, submissionsUrl, tickerCikMap, filingRowsWithItems, isResultsFiling } from './lib/sec-results-filings.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isIsoDay } from '../src/domain/shared/session-date.js';
 import { readNumber } from '../src/domain/shared/number.js';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
@@ -139,7 +140,7 @@ const ISSUER_NOTICES = [{
 
 // Zero provider rows across the entire six-week window cannot establish a fresh calendar.
 export function hasEarningsCoverage(earnings, upcomingRows) {
-  return earnings.length > 0 || upcomingRows.some(row => row?.symbol && /^\d{4}-\d{2}-\d{2}$/.test(row.date));
+  return earnings.length > 0 || upcomingRows.some(row => row?.symbol && isIsoDay(row.date));
 }
 
 export function confirmedEarningsDates(rows, notices = ISSUER_NOTICES) {
