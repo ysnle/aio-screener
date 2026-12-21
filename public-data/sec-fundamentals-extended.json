@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-21T09:33:31.644Z",
+ "generatedAt": "2026-12-21T22:33:33.067Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,7 +8,7 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3853,
  "stored": 3471,
- "attempted": 13,
+ "attempted": 0,
  "updated": 0,
  "failures": [
   {
@@ -4860,18 +4860,18 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:50769650069",
-  "attemptedAt": "2026-12-21T09:33:15.750Z",
-  "sourceRevision": "sec-company-tickers:cd9375d460014202dd9ba009ac0db514451d0a9d423211d676c4e727ba2b4375",
+  "runId": "gha:50914115086",
+  "attemptedAt": "2026-12-21T22:33:20.693Z",
+  "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-21T09:33:13.829Z",
-   "screener": "2026-12-21T09:32:17.511Z",
-   "previousArtifact": "2026-12-20T05:50:45.043Z"
+   "universe": "2026-12-21T22:33:18.774Z",
+   "screener": "2026-12-21T22:32:34.020Z",
+   "previousArtifact": "2026-12-21T09:33:31.644Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3853,
-   "attempted": 13,
+   "attempted": 0,
    "updated": 0,
    "retained": 3471,
    "pendingEligible": 382
@@ -4879,8 +4879,8 @@
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-20T05:50:24.606Z",
   "publication": {
-   "status": "NO_REFRESH_RETAINED",
-   "reason": "every attempted target failed; previously stored rows stay published",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -330482,7 +330482,7 @@
  "issuerSicCoverage": {
   "classified": 3810,
   "eligible": 3853,
-  "passAttempted": 40,
+  "passAttempted": 43,
   "passUpdated": 0,
   "passFailed": 0
  },
