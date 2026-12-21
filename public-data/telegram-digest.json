@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-21T14:52:57.977Z",
-  "attemptedAt": "2026-12-21T14:52:57.977Z",
-  "lastSuccessfulAt": "2026-12-21T14:52:57.977Z",
+  "generatedAt": "2026-12-21T15:25:01.499Z",
+  "attemptedAt": "2026-12-21T15:25:01.499Z",
+  "lastSuccessfulAt": "2026-12-21T15:25:01.499Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-07T14:52:50.541Z",
-  "until": "2026-12-21T14:52:50.541Z",
+  "since": "2026-12-07T15:24:53.288Z",
+  "until": "2026-12-21T15:24:53.288Z",
   "current24hWindow": {
     "start": "2026-12-19T23:00:00.000Z",
     "end": "2026-12-20T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 974,
-      "freshCount": 20,
-      "eligibleTextCount": 950,
+      "count": 975,
+      "freshCount": 38,
+      "eligibleTextCount": 951,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72177
+      "lastPostId": 72178
     },
     {
       "channel": "bornlupin",
@@ -108,11 +108,11 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 736,
-      "freshCount": 36,
+      "freshCount": 16,
       "eligibleTextCount": 736,
       "selectedCount": 121,
       "error": null,
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1945,
-  "retainedItemCount": 402,
+  "count": 1946,
+  "retainedItemCount": 401,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1945,
-    "eligibleTextCount": 1921,
+    "observedCount": 1946,
+    "eligibleTextCount": 1922,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 722,
-    "photoPostCount": 639,
+    "mediaAttachedCount": 723,
+    "photoPostCount": 640,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
     "highSignalCount": 497,
-    "broadSignalCount": 963,
+    "broadSignalCount": 964,
     "selectedRawCount": 361,
     "selectedEligibleCount": 361,
     "selectedRawCoveragePct": 18.8,
@@ -160,12 +160,12 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 626,
+    "semi": 627,
+    "ai-policy": 211,
     "equity": 108,
     "earnings": 236,
     "flows": 50,
     "market-note": 656,
-    "ai-policy": 210,
     "japan": 56,
     "kr-market": 92,
     "power": 259,
@@ -276,13 +276,13 @@
     "QUBT": 1
   },
   "themes": [
-    "Market Notes (656 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:...",
-    "Semiconductors/Memory (626 posts in 14-day research window): >>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을 반영해 2026~2028년 CoWoS 전체 수요 전망을 각각 4%, 5%, 6% 하향 조정했음. 2025년...",
+    "Market Notes (656 posts in 14-day research window): >>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함....",
+    "Semiconductors/Memory (627 posts in 14-day research window): >>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을 반영해 2026~2028년 CoWoS 전체 수요 전망을 각각 4%, 5%, 6% 하향 조정했음. 2025년...",
     "Macro/Rates (338 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과. 하원도 해당 법안을 심의할 예정. • 미국 금융 규제당국은 장기간 추진해 온 은행권 유동성 규제 도입...",
     "AI Power/Grid (259 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
     "Earnings/Corporate (236 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "AI Policy/Export Controls (211 posts in 14-day research window): 2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은...",
     "Geopolitics (211 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 일부 경영진이 지난 5월 기준 14만1,000명이었던 전체 임직원 수를 10만 명 미만으로 줄이는 방안을 추진하고 있다고 비즈니스 인사이더가 보도. 공동 CEO 클레이 마구이르크는 클라우드 사업을 500명 이하의...",
-    "AI Policy/Export Controls (210 posts in 14-day research window): 2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은...",
     "Equity/Analyst (108 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
   ],
   "catalysts": [
@@ -381,7 +381,7 @@
       "topics": [
         "semi"
       ],
-      "count": 626,
+      "count": 627,
       "focus": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을 반영해 2026~2028년 CoWoS 전체 수요 전망을 각각 4%, 5%, 6% 하향 조정했음. 2025년..."
     },
     {
@@ -408,7 +408,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 210,
+      "count": 211,
       "focus": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은..."
     },
     {
@@ -490,7 +490,7 @@
         "market-note"
       ],
       "count": 656,
-      "focus": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:..."
+      "focus": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     }
   ],
   "pageMap": {
@@ -845,7 +845,10 @@
       "datetime": "2026-12-21T05:00:31.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
@@ -855,10 +858,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:..."
     },
     {
       "id": "insidertracking/72150",
@@ -867,16 +870,17 @@
       "datetime": "2026-12-21T04:49:41.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
+        "macro",
         "geo",
-        "macro"
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당..."
     },
     {
       "id": "HANAchina/74332",
@@ -1651,6 +1655,28 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72178",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72178",
+      "datetime": "2026-12-21T14:58:23.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 2,
+      "score": 57,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "미국 반도체 수출통제 명단에 서울 용산 선인상가 업체까지 등장한 배경과 이번 조치의 의미를 정리했습니다."
+    },
+    {
       "id": "HANAchina/74377",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74377",
@@ -1993,16 +2019,15 @@
       "datetime": "2026-12-21T07:46:26.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi",
-        "kr-market"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금...",
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금..."
+      ]
     },
     {
       "id": "HANAchina/74355",
@@ -2013,11 +2038,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할..."
+      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21711",
@@ -2060,11 +2085,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>DeepSeek 신형 모델, 주간 110조 토큰 사용량으로 글로벌 AI 모델 호출 순위 1위 •OpenRouter의 최신 데이터에 따르면, 12월 1420일 DeepSeek V4.1 Flash 1214의..."
+      "summary": ">>DeepSeek 신형 모델, 주간 110조 토큰 사용량으로 글로벌 AI 모델 호출 순위 1위 •OpenRouter의 최신 데이터에 따르면, 12월 1420일 DeepSeek V4.1 Flash 1214의...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74352",
@@ -2073,18 +2098,17 @@
       "datetime": "2026-12-21T05:25:10.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": ">>삼성전자, 내년 HBM 출하량 점유율에서 SK하이닉스 추월 전망 •Counterpoint는 21일 삼성전자의 내년 HBM 출하량 시장점유율이 40%로, SK하이닉스의 37%를 넘어 1위에 오를 것으로 전망...",
+      "lead": 1,
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>삼성전자, 내년 HBM 출하량 점유율에서 SK하이닉스 추월 전망 •Counterpoint는 21일 삼성전자의 내년 HBM 출하량 시장점유율이 40%로, SK하이닉스의 37%를 넘어 1위에 오를 것으로 전망..."
+      ]
     },
     {
       "id": "insidertracking/72153",
@@ -2104,8 +2128,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "국장 히트맵 (14:10) 반도체 전반 강세 전기·전자 상승 우세 자동차·완성차 강세 자동차 부품 상승 우세 전력기기·전선 강세 금융지주 강세 은행 상승 우세 보험 강세 기계·장비 강세 유통·소매업 강세 IT...",
-      "tickers": []
+      "tickers": [],
+      "summary": "국장 히트맵 (14:10) 반도체 전반 강세 전기·전자 상승 우세 자동차·완성차 강세 자동차 부품 상승 우세 전력기기·전선 강세 금융지주 강세 은행 상승 우세 보험 강세 기계·장비 강세 유통·소매업 강세 IT..."
     },
     {
       "id": "insidertracking/72151",
@@ -2114,7 +2138,10 @@
       "datetime": "2026-12-21T05:00:31.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
@@ -2124,10 +2151,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 21일 (월요일) 1. 미국 증시 선물 현황 다우: 49,605.00 (+0.06%) S&P500: 7,328.70 (+0.37%) 나스닥100:..."
     },
     {
       "id": "insidertracking/72150",
@@ -2136,16 +2163,17 @@
       "datetime": "2026-12-21T04:49:41.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
+        "macro",
         "geo",
-        "macro"
+        "semi",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당..."
     },
     {
       "id": "insidertracking/72149",
@@ -2158,8 +2186,8 @@
       ],
       "score": 50,
       "hasText": true,
-      "summary": "앤트로픽(Anthropic) 주가, 야간 거래에서 3.6% 하락하며 손실 확대",
-      "tickers": []
+      "tickers": [],
+      "summary": "앤트로픽(Anthropic) 주가, 야간 거래에서 3.6% 하락하며 손실 확대"
     },
     {
       "id": "insidertracking/72145",
@@ -2170,6 +2198,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2178,12 +2207,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→구글→마이크론",
       "tickers": [
         "NVDA",
         "GOOG",
         "MU"
-      ]
+      ],
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→구글→마이크론"
     },
     {
       "id": "bornlupin/21704",
@@ -2213,11 +2242,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Claude Code 책임자 인터뷰: 모델의 ‘지능 저하’ 의혹 부인, 자동화가 진행될수록 업무는 더 많아져… 시스템 프롬프트 80% 삭제하고 심지어 자체 서비스를 ‘내릴’ 생각도 •Anthropic..."
+      "summary": ">>Claude Code 책임자 인터뷰: 모델의 ‘지능 저하’ 의혹 부인, 자동화가 진행될수록 업무는 더 많아져… 시스템 프롬프트 80% 삭제하고 심지어 자체 서비스를 ‘내릴’ 생각도 •Anthropic...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74344",
@@ -2229,11 +2258,11 @@
         "ai-policy",
         "semi"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI, 실험 긴급 중단! AI에 반도체 칩 최적화를 맡겼더니 시를 쓰고 집단 결혼식을 열었으며 ‘딸’까지 훈련 •OpenAI 직원들이 내부 실험 모델 EIM1에 규정을 위반해 인터넷 접근 권한을..."
+      "summary": ">>OpenAI, 실험 긴급 중단! AI에 반도체 칩 최적화를 맡겼더니 시를 쓰고 집단 결혼식을 열었으며 ‘딸’까지 훈련 •OpenAI 직원들이 내부 실험 모델 EIM1에 규정을 위반해 인터넷 접근 권한을...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74343",
@@ -2246,14 +2275,14 @@
         "kr-market",
         "flows"
       ],
-      "lead": 3,
       "score": 68,
       "hasText": true,
+      "summary": ">>삼성전자 외국인 지분율, 17년 만에 최저치 기록 •연합뉴스에 따르면, 올해 외국인 투자자들은 한국 증시에서 약 230조원에 가까운 순매도를 기록했으며, 삼성전자의 외국인 지분율 2009년 이후 최저...",
+      "lead": 3,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>삼성전자 외국인 지분율, 17년 만에 최저치 기록 •연합뉴스에 따르면, 올해 외국인 투자자들은 한국 증시에서 약 230조원에 가까운 순매도를 기록했으며, 삼성전자의 외국인 지분율 2009년 이후 최저..."
+      ]
     },
     {
       "id": "bornlupin/21703",
@@ -2305,12 +2334,13 @@
         "semi",
         "power"
       ],
+      "lead": 2,
       "score": 59,
       "hasText": true,
-      "summary": "월스트리트저널(WSJ)에 따르면 엔비디아가 동남아시아 지역의 대규모 데이터센터 프로젝트를 뒷받침할 현지 수요가 부족하다는 사실을 확인한 이후, 중국 기업에 원격 컴퓨팅 서비스를 제공하는 고객사를 대상으로...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "월스트리트저널(WSJ)에 따르면 엔비디아가 동남아시아 지역의 대규모 데이터센터 프로젝트를 뒷받침할 현지 수요가 부족하다는 사실을 확인한 이후, 중국 기업에 원격 컴퓨팅 서비스를 제공하는 고객사를 대상으로..."
     },
     {
       "id": "bornlupin/21701",
@@ -2342,11 +2372,10 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "[12월 LPR(대출우대금리)고시 : 동결] >1년물 금리 3.0% (11월 3.0%) >5년물 금리 3.5% (11 월 3.5%) **시장 예상 부합, 19개월 연속 동결 **1/4분기 지준율 선택, 2월..."
+      "summary": "[12월 LPR(대출우대금리)고시 : 동결] >1년물 금리 3.0% (11월 3.0%) >5년물 금리 3.5% (11 월 3.5%) **시장 예상 부합, 19개월 연속 동결 **1/4분기 지준율 선택, 2월...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72136",
@@ -7299,28 +7328,6 @@
       ]
     },
     {
-      "id": "insidertracking/71837",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71837",
-      "datetime": "2026-12-16T09:24:06.000Z",
-      "localDateKst": "2026-12-16",
-      "tags": [
-        "macro",
-        "kr-market"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "> 원달러 환율 1,359원",
-      "lead": 2,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21629",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21629",
@@ -8960,7 +8967,7 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 96,
+    "pt": 90,
     "earnings": 8,
     "macro": 4,
     "event": 160
@@ -10227,90 +10234,6 @@
       "post": "bornlupin/21495"
     },
     {
-      "kind": "pt",
-      "key": "pt|MU|Mizuho|2026-12-07",
-      "ticker": "MU",
-      "broker": "Mizuho",
-      "ptFrom": 1400,
-      "ptTo": 1100,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": null,
-      "ratingAction": null,
-      "date": "2026-12-07",
-      "post": "bornlupin/21463"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|ADBE|Jefferies|2026-12-07",
-      "ticker": "ADBE",
-      "broker": "Jefferies",
-      "ptFrom": 275,
-      "ptTo": 250,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": null,
-      "ratingAction": null,
-      "date": "2026-12-07",
-      "post": "HANAchina/73506"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|META|Morgan Stanley|2026-12-07",
-      "ticker": "META",
-      "broker": "Morgan Stanley",
-      "ptFrom": null,
-      "ptTo": 720,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-07",
-      "post": "bornlupin/21470"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|MU|Bernstein|2026-12-07",
-      "ticker": "MU",
-      "broker": "Bernstein",
-      "ptFrom": 1300,
-      "ptTo": 760,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": "hold",
-      "ratingAction": "downgrade",
-      "date": "2026-12-07",
-      "post": "HANAchina/73539"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|NVDA|Citi|2026-12-07",
-      "ticker": "NVDA",
-      "broker": "Citi",
-      "ptFrom": 240,
-      "ptTo": 190,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-07",
-      "post": "HANAchina/73528"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|NVDA|Goldman Sachs|2026-12-07",
-      "ticker": "NVDA",
-      "broker": "Goldman Sachs",
-      "ptFrom": null,
-      "ptTo": 220,
-      "currency": "USD",
-      "direction": "hold",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-07",
-      "post": "HANAchina/73533"
-    },
-    {
       "kind": "earnings",
       "key": "earnings|JBL|2026-12-16",
       "ticker": "JBL",
@@ -10912,7 +10835,10 @@
       "unconfirmed": true,
       "date": "2026-12-21",
       "at": "2026-12-21T14:29:29.000Z",
-      "post": "HANAchina/74377"
+      "post": "HANAchina/74377",
+      "posts": [
+        "HANAchina/74377"
+      ]
     },
     {
       "kind": "event",
