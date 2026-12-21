@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-21T03:22:10.393Z",
-  "attemptedAt": "2026-12-21T03:22:10.393Z",
-  "lastSuccessfulAt": "2026-12-21T03:22:10.393Z",
+  "generatedAt": "2026-12-21T03:52:11.401Z",
+  "attemptedAt": "2026-12-21T03:52:11.401Z",
+  "lastSuccessfulAt": "2026-12-21T03:52:11.401Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-07T03:22:06.384Z",
-  "until": "2026-12-21T03:22:06.384Z",
+  "since": "2026-12-07T03:52:07.456Z",
+  "until": "2026-12-21T03:52:07.456Z",
   "current24hWindow": {
     "start": "2026-12-19T23:00:00.000Z",
     "end": "2026-12-20T23:00:00.000Z",
@@ -82,24 +82,24 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 977,
-      "freshCount": 20,
+      "freshCount": 40,
       "eligibleTextCount": 953,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72141
+      "lastPostId": 72142
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 231,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 231,
       "selectedCount": 120,
       "error": null,
@@ -111,9 +111,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 742,
+      "count": 740,
       "freshCount": 18,
-      "eligibleTextCount": 742,
+      "eligibleTextCount": 740,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1950,
-  "retainedItemCount": 391,
+  "count": 1948,
+  "retainedItemCount": 398,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1950,
-    "eligibleTextCount": 1926,
+    "observedCount": 1948,
+    "eligibleTextCount": 1924,
     "mediaOnlyCount": 24,
     "mediaAttachedCount": 723,
     "photoPostCount": 639,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 507,
-    "broadSignalCount": 980,
+    "highSignalCount": 505,
+    "broadSignalCount": 978,
     "selectedRawCount": 360,
     "selectedEligibleCount": 360,
     "selectedRawCoveragePct": 18.7,
@@ -160,19 +160,19 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 625,
-    "power": 258,
     "market-note": 655,
+    "semi": 623,
+    "power": 258,
     "macro": 354,
     "ai-policy": 202,
     "credit": 89,
     "equity": 111,
-    "earnings": 244,
+    "earnings": 243,
     "geo": 212,
     "optical": 15,
     "healthcare": 100,
-    "japan": 58,
-    "kr-market": 91,
+    "japan": 57,
+    "kr-market": 90,
     "flows": 50,
     "media-only": 23,
     "insider": 4,
@@ -180,21 +180,21 @@
   },
   "tickerCounts": {
     "TSLA": 35,
-    "005930.KS": 45,
+    "005930.KS": 44,
     "066570.KS": 2,
-    "NVDA": 257,
+    "NVDA": 256,
     "8035.T": 1,
     "MSFT": 66,
     "TSM": 43,
     "2454.TW": 5,
     "RKLB": 1,
-    "MU": 78,
-    "000660.KS": 35,
+    "MU": 77,
+    "000660.KS": 34,
     "INTC": 2,
     "NVMI": 1,
     "SNDK": 5,
     "GOOG": 66,
-    "AMZN": 73,
+    "AMZN": 72,
     "AMD": 14,
     "V": 2,
     "MS": 7,
@@ -282,29 +282,29 @@
     "AMAT": 1
   },
   "themes": [
-    "Market Notes (655 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
-    "Semiconductors/Memory (625 posts in 14-day research window): OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를...",
+    "Market Notes (655 posts in 14-day research window): 모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은...",
+    "Semiconductors/Memory (623 posts in 14-day research window): OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를...",
     "Macro/Rates (354 posts in 14-day research window): >>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기...",
     "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "Earnings/Corporate (244 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
-    "Geopolitics (212 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
+    "Earnings/Corporate (243 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Geopolitics (212 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
     "AI Policy/Export Controls (202 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
     "Equity/Analyst (111 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 257,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
+      "count": 256,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
     },
     {
       "key": "MU",
-      "count": 78,
+      "count": 77,
       "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
     },
     {
       "key": "AMZN",
-      "count": 73,
+      "count": 72,
       "text": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은 불과 2년 만에 매출 0에서 10억 달러 규모로 성장했지만, 전 세계 대부분은 아직 AI의 실질적인 영향을..."
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "key": "005930.KS",
-      "count": 45,
+      "count": 44,
       "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
     },
     {
@@ -339,13 +339,13 @@
     },
     {
       "key": "000660.KS",
-      "count": 35,
+      "count": 34,
       "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
     },
     {
       "key": "ORCL",
       "count": 23,
-      "text": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI 연산 규제 강화로 논란이 커지자, 엔비디아는 수출 통제 준수 체계를 강화하겠다고 밝혔다. 이 과정에서 젠슨..."
+      "text": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI..."
     },
     {
       "key": "AAPL",
@@ -370,7 +370,7 @@
         "geo"
       ],
       "count": 212,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
     },
     {
       "id": "credit",
@@ -387,7 +387,7 @@
       "topics": [
         "semi"
       ],
-      "count": 625,
+      "count": 623,
       "focus": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를..."
     },
     {
@@ -423,8 +423,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 91,
-      "focus": "No retained full-text sample; 91 observed posts in the 14-day research window."
+      "count": 90,
+      "focus": "No retained full-text sample; 90 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -450,8 +450,8 @@
       "topics": [
         "earnings"
       ],
-      "count": 244,
-      "focus": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
+      "count": 243,
+      "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
       "id": "healthcare",
@@ -468,7 +468,7 @@
       "topics": [
         "japan"
       ],
-      "count": 58,
+      "count": 57,
       "focus": "앤트로픽, 삼성SDS·LG CNS·SK AX 손잡고 韓 기업용 AI 시장 공략 韓·日서 ‘클로드’ 리셀러 프로그램 출범 양국에서 9개사 참여 클로드 기업 판매망 확대 앤트로픽이 한국과 일본에서 현지 협력사를..."
     },
     {
@@ -496,7 +496,7 @@
         "market-note"
       ],
       "count": 655,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
+      "focus": "모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은..."
     }
   ],
   "pageMap": {
@@ -844,14 +844,17 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "market-note"
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
     },
     {
       "id": "bornlupin/21691",
@@ -960,17 +963,14 @@
       "datetime": "2026-12-19T09:48:50.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은...",
       "tickers": [
         "MS"
-      ],
-      "summary": "모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은..."
+      ]
     },
     {
       "id": "insidertracking/72059",
@@ -996,20 +996,17 @@
       "datetime": "2026-12-19T00:08:34.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "semi",
-        "geo",
-        "power",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "ORCL",
         "CRWV"
-      ],
-      "summary": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI..."
+      ]
     },
     {
       "id": "insidertracking/72030",
@@ -1213,18 +1210,16 @@
       "datetime": "2026-12-18T11:45:56.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "earnings",
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
+      ]
     },
     {
       "id": "insidertracking/72000",
@@ -1276,19 +1271,16 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "credit",
-        "power",
         "earnings"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "[메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한...",
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "[메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한..."
+      ]
     },
     {
       "id": "bornlupin/21667",
@@ -1297,18 +1289,15 @@
       "datetime": "2026-12-18T00:59:03.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와...",
       "tickers": [
         "TSLA",
         "LLY"
-      ],
-      "summary": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와..."
+      ]
     },
     {
       "id": "insidertracking/71984",
@@ -2214,8 +2203,10 @@
       "datetime": "2026-12-20T21:30:29.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo"
+        "geo",
+        "healthcare"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2224,9 +2215,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에..."
     },
     {
       "id": "insidertracking/72114",
@@ -2245,8 +2235,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
-      "tickers": []
+      "tickers": [],
+      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
     },
     {
       "id": "insidertracking/72112",
@@ -2257,13 +2247,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에..."
     },
     {
       "id": "insidertracking/72110",
@@ -2274,6 +2264,7 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2282,9 +2273,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러..."
     },
     {
       "id": "insidertracking/72109",
@@ -2293,7 +2283,9 @@
       "datetime": "2026-12-20T21:09:15.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo"
+        "geo",
+        "kr-market",
+        "flows"
       ],
       "score": 67,
       "hasText": true,
@@ -2303,10 +2295,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
       "tickers": [
         "MSFT"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
     },
     {
       "id": "insidertracking/72108",
@@ -2315,15 +2307,16 @@
       "datetime": "2026-12-20T21:07:24.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "geo",
+        "semi"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •..."
     },
     {
       "id": "HANAchina/74317",
@@ -2346,14 +2339,17 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "market-note"
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
     },
     {
       "id": "HANAchina/74312",
@@ -2381,11 +2377,11 @@
         "geo",
         "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막..."
     },
     {
       "id": "HANAchina/74311",
@@ -2891,9 +2887,10 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 97,
       "hasText": true,
+      "summary": "JP모건 1. 앤트로픽( $ANT ), 자체 ASIC 개발 및 삼성 파운드리 활용 앤트로픽의 자체 개발 ASIC이 업계 로드맵에 등장하기 시작. 브로드컴( $AVGO )이 설계 담당 삼성전자 파운드리...",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2902,8 +2899,7 @@
         "AVGO",
         "TSM",
         "005930.KS"
-      ],
-      "summary": "JP모건 1. 앤트로픽( $ANT ), 자체 ASIC 개발 및 삼성 파운드리 활용 앤트로픽의 자체 개발 ASIC이 업계 로드맵에 등장하기 시작. 브로드컴( $AVGO )이 설계 담당 삼성전자 파운드리..."
+      ]
     },
     {
       "id": "insidertracking/72061",
@@ -3009,17 +3005,14 @@
       "datetime": "2026-12-19T09:48:50.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은...",
       "tickers": [
         "MS"
-      ],
-      "summary": "모건스탠리, 2027년 시장을 결정할 10가지 핵심 신호 모건스탠리 각 사업부를 대표하는 전문가 10명이 선정한 2027년 주요 투자 테마와 시장 전망 1. 2027년은 한층 편안한 투자 환경 2027년은..."
+      ]
     },
     {
       "id": "HANAchina/74277",
@@ -3237,10 +3230,8 @@
       "datetime": "2026-12-19T00:53:53.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
       "media": {
@@ -3249,10 +3240,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "마이크론 $MU 자사주 매입에 대해 여러분이 알고 있는 사실은 12월 9일에 시작되어 어제까지 약 190억 달러어치를 매입했다는 것입니다. 하지만 여러분이 모를 수도 있는 사실은, 이 모든 자사주 매입이...",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 $MU 자사주 매입에 대해 여러분이 알고 있는 사실은 12월 9일에 시작되어 어제까지 약 190억 달러어치를 매입했다는 것입니다. 하지만 여러분이 모를 수도 있는 사실은, 이 모든 자사주 매입이..."
+      ]
     },
     {
       "id": "HANAchina/74262",
@@ -3281,20 +3273,17 @@
       "datetime": "2026-12-19T00:08:34.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "semi",
-        "geo",
-        "power",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "ORCL",
         "CRWV"
-      ],
-      "summary": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI..."
+      ]
     },
     {
       "id": "bornlupin/21679",
@@ -3303,19 +3292,16 @@
       "datetime": "2026-12-18T23:54:33.000Z",
       "localDateKst": "2026-12-19",
       "tags": [
-        "macro",
-        "semi",
-        "power",
-        "healthcare"
+        "market-note"
       ],
       "score": 84,
       "hasText": true,
+      "summary": "공식) 백악관, 한미 협력을 통한 미국 에너지 패권 강화 및 제조업 부흥 성과 발표 트럼프 대통령은 한국과의 긴밀한 관계를 바탕으로 공정무역을 실현하고 한미동맹을 현대화하는 한편, 미국의 에너지·조선·제조업...",
       "tickers": [
         "005930.KS",
         "267250.KS",
         "003490.KS"
-      ],
-      "summary": "공식) 백악관, 한미 협력을 통한 미국 에너지 패권 강화 및 제조업 부흥 성과 발표 트럼프 대통령은 한국과의 긴밀한 관계를 바탕으로 공정무역을 실현하고 한미동맹을 현대화하는 한편, 미국의 에너지·조선·제조업..."
+      ]
     },
     {
       "id": "bornlupin/21678",
@@ -3326,7 +3312,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
       "media": {
@@ -3335,8 +3320,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "다음주 일정 21일: 한국 ~20일 수출입 , 중국 인민은행 대출우대금리, 앤트로픽 나스닥100 편입, 나스닥100, S&P500, FTSE 지수 정기변경, 스페이스X 스타십 16차 발사 22일: 미국 12월..."
+      "summary": "다음주 일정 21일: 한국 ~20일 수출입 , 중국 인민은행 대출우대금리, 앤트로픽 나스닥100 편입, 나스닥100, S&P500, FTSE 지수 정기변경, 스페이스X 스타십 16차 발사 22일: 미국 12월...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72035",
@@ -3888,13 +3873,12 @@
       "datetime": "2026-12-18T11:51:58.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
-      "tickers": [],
-      "summary": "로이터 단독) JP모건, 양자내성암호 도입 목표 2027년 7월로 설정 1. JP모건, 양자내성암호(PQC) 도입 가속화 제이미 다이먼 JP모건 CEO는 이달 초 다른 은행 CEO들과의 비공개 회의에서..."
+      "summary": "로이터 단독) JP모건, 양자내성암호 도입 목표 2027년 7월로 설정 1. JP모건, 양자내성암호(PQC) 도입 가속화 제이미 다이먼 JP모건 CEO는 이달 초 다른 은행 CEO들과의 비공개 회의에서...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21673",
@@ -3904,17 +3888,14 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "equity",
-        "ai-policy",
-        "earnings"
+        "equity"
       ],
-      "lead": 2,
       "score": 86,
       "hasText": true,
+      "summary": "레이먼드 제임스, 엔비디아( $NVDA ) , 투자의견 강력 매수(Strong Buy) , 목표주가 350달러 하워드 러트닉 미국 상무부 장관은 엔비디아의 중국향 반도체 우회 유출 조사와 관련해 최근 상원...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "레이먼드 제임스, 엔비디아( $NVDA ) , 투자의견 강력 매수(Strong Buy) , 목표주가 350달러 하워드 러트닉 미국 상무부 장관은 엔비디아의 중국향 반도체 우회 유출 조사와 관련해 최근 상원..."
+      ]
     },
     {
       "id": "bornlupin/21672",
@@ -3923,18 +3904,16 @@
       "datetime": "2026-12-18T11:45:56.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "credit",
-        "power",
-        "ai-policy"
+        "earnings",
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
+      ]
     },
     {
       "id": "insidertracking/72012",
@@ -4164,19 +4143,16 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "semi",
-        "credit",
-        "power",
         "earnings"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "[메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한...",
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "[메리츠증권 반도체/디스플레이 김선우] Micron: FY1Q27리뷰 (1) 관성적 우려의 일시 마찰 구간 - 마이크론은 FY1Q27 실적 컨퍼런스 (=CY4Q26)를 통해 시장 기대치를 능가하는 견조한..."
+      ]
     },
     {
       "id": "HANAchina/74224",
@@ -4253,13 +4229,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
+      "summary": "베일리 기포드, 앤트로픽 지분 확대…엔비디아 강세 전망 유지 앤트로픽(ANT)의 초기 투자자인 영국 자산운용사 베일리 기포드(Baillie Gifford)가 앤트로픽 상장 이후 보유 지분을 추가로 확대....",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "베일리 기포드, 앤트로픽 지분 확대…엔비디아 강세 전망 유지 앤트로픽(ANT)의 초기 투자자인 영국 자산운용사 베일리 기포드(Baillie Gifford)가 앤트로픽 상장 이후 보유 지분을 추가로 확대...."
+      ]
     },
     {
       "id": "HANAchina/74217",
@@ -4320,14 +4295,13 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "macro",
-        "japan",
-        "kr-market"
+        "japan"
       ],
-      "lead": 2,
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": "일본은행(BOJ) 12월 금융정책결정회의 기준금리 1.25% → 1.50%로 25bp 인상 (시장 예상 1.50% 부합) 1995년 이후 최고 금리 수준. 1989년 이후 처음으로 연간 세 차례 금리 인상..."
+      "summary": "일본은행(BOJ) 12월 금융정책결정회의 기준금리 1.25% → 1.50%로 25bp 인상 (시장 예상 1.50% 부합) 1995년 이후 최고 금리 수준. 1989년 이후 처음으로 연간 세 차례 금리 인상...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "insidertracking/71994",
@@ -4450,18 +4424,15 @@
       "datetime": "2026-12-18T00:59:03.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와...",
       "tickers": [
         "TSLA",
         "LLY"
-      ],
-      "summary": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와..."
+      ]
     },
     {
       "id": "insidertracking/71987",
@@ -4531,16 +4502,15 @@
       "datetime": "2026-12-18T00:30:23.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "마이크론 어닝콜 이후 애널리스트콜도 진행했고 새로운 내용만 정리하면 이렇습니다 HBM 가격 올라도 범용 D램보다 수익성 낮음 2027년 1월 1일부터 적용되는 새로운 HBM 계약가가 범용 D램과의 수익성...",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론 어닝콜 이후 애널리스트콜도 진행했고 새로운 내용만 정리하면 이렇습니다 HBM 가격 올라도 범용 D램보다 수익성 낮음 2027년 1월 1일부터 적용되는 새로운 HBM 계약가가 범용 D램과의 수익성..."
+      ]
     },
     {
       "id": "HANAchina/74207",
@@ -4586,12 +4556,12 @@
       "datetime": "2026-12-18T00:12:36.000Z",
       "localDateKst": "2026-12-18",
       "tags": [
-        "japan"
+        "market-note"
       ],
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "메타 CTO 앤드루 보스워스 메타는 지난 10년 동안 스마트폰 다음에 무엇이 올 것인지 연구해 왔습니다. 현재 100가지 스타일의 안경을 보유하고 있으며, 획기적인 VR 기기도 출시를 앞두고 있습니다 하지만..."
+      "summary": "메타 CTO 앤드루 보스워스 메타는 지난 10년 동안 스마트폰 다음에 무엇이 올 것인지 연구해 왔습니다. 현재 100가지 스타일의 안경을 보유하고 있으며, 획기적인 VR 기기도 출시를 앞두고 있습니다 하지만...",
+      "tickers": []
     },
     {
       "id": "insidertracking/71984",
@@ -4620,17 +4590,15 @@
       "localDateKst": "2026-12-18",
       "tags": [
         "macro",
-        "semi",
-        "power",
-        "earnings"
+        "semi"
       ],
-      "lead": 2,
       "score": 76,
       "hasText": true,
+      "summary": "[한국투자증권 반도체/소부장 고영민, 김연준] 반도체 - [마이크론 FY1Q27] 25년 1월을 떠올리게 하는 일부 수요 약세? 대기 수요의 흡수! 우려 대비 양호하다는 안도 심리에서 반등 출발 마지막 인내의...",
+      "lead": 2,
       "tickers": [
         "MU"
-      ],
-      "summary": "[한국투자증권 반도체/소부장 고영민, 김연준] 반도체 - [마이크론 FY1Q27] 25년 1월을 떠올리게 하는 일부 수요 약세? 대기 수요의 흡수! 우려 대비 양호하다는 안도 심리에서 반등 출발 마지막 인내의..."
+      ]
     },
     {
       "id": "insidertracking/71982",
@@ -8474,8 +8442,10 @@
       "datetime": "2026-12-20T21:30:29.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo"
+        "geo",
+        "healthcare"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8484,9 +8454,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에..."
     },
     {
       "id": "insidertracking/72114",
@@ -8505,8 +8474,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
-      "tickers": []
+      "tickers": [],
+      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
     },
     {
       "id": "insidertracking/72112",
@@ -8517,13 +8486,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 71,
       "hasText": true,
-      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에..."
     },
     {
       "id": "insidertracking/72110",
@@ -8534,6 +8503,7 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -8542,9 +8512,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러..."
     },
     {
       "id": "insidertracking/72109",
@@ -8553,7 +8522,9 @@
       "datetime": "2026-12-20T21:09:15.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo"
+        "geo",
+        "kr-market",
+        "flows"
       ],
       "score": 67,
       "hasText": true,
@@ -8563,10 +8534,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
       "tickers": [
         "MSFT"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
     },
     {
       "id": "insidertracking/72108",
@@ -8575,15 +8546,16 @@
       "datetime": "2026-12-20T21:07:24.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "geo",
+        "semi"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •..."
     },
     {
       "id": "HANAchina/74317",
@@ -8606,14 +8578,17 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "market-note"
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
     },
     {
       "id": "HANAchina/74312",
@@ -8641,11 +8616,11 @@
         "geo",
         "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막..."
     },
     {
       "id": "HANAchina/74311",
@@ -10843,7 +10818,10 @@
       "unconfirmed": false,
       "date": "2026-12-21",
       "at": "2026-12-21T03:11:26.000Z",
-      "post": "bornlupin/21703"
+      "post": "bornlupin/21703",
+      "posts": [
+        "bornlupin/21703"
+      ]
     },
     {
       "kind": "event",
