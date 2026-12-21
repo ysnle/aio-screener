@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-21T02:52:14.885Z",
-  "attemptedAt": "2026-12-21T02:52:14.885Z",
-  "lastSuccessfulAt": "2026-12-21T02:52:14.885Z",
+  "generatedAt": "2026-12-21T03:22:10.393Z",
+  "attemptedAt": "2026-12-21T03:22:10.393Z",
+  "lastSuccessfulAt": "2026-12-21T03:22:10.393Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-07T02:52:08.646Z",
-  "until": "2026-12-21T02:52:08.646Z",
+  "since": "2026-12-07T03:22:06.384Z",
+  "until": "2026-12-21T03:22:06.384Z",
   "current24hWindow": {
     "start": "2026-12-19T23:00:00.000Z",
     "end": "2026-12-20T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 979,
-      "freshCount": 40,
-      "eligibleTextCount": 955,
+      "count": 977,
+      "freshCount": 20,
+      "eligibleTextCount": 953,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,22 +98,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 232,
+      "count": 231,
       "freshCount": 40,
-      "eligibleTextCount": 232,
+      "eligibleTextCount": 231,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21702
+      "lastPostId": 21703
     },
     {
       "channel": "HANAchina",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 746,
+      "count": 742,
       "freshCount": 18,
-      "eligibleTextCount": 746,
+      "eligibleTextCount": 742,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -137,40 +137,40 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1957,
-  "retainedItemCount": 404,
+  "count": 1950,
+  "retainedItemCount": 391,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1957,
-    "eligibleTextCount": 1933,
+    "observedCount": 1950,
+    "eligibleTextCount": 1926,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 726,
-    "photoPostCount": 642,
+    "mediaAttachedCount": 723,
+    "photoPostCount": 639,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 509,
-    "broadSignalCount": 985,
+    "highSignalCount": 507,
+    "broadSignalCount": 980,
     "selectedRawCount": 360,
     "selectedEligibleCount": 360,
-    "selectedRawCoveragePct": 18.6,
-    "selectedOfObservedPct": 18.4,
+    "selectedRawCoveragePct": 18.7,
+    "selectedOfObservedPct": 18.5,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 629,
+    "semi": 625,
     "power": 258,
-    "market-note": 657,
+    "market-note": 655,
     "macro": 354,
-    "ai-policy": 203,
+    "ai-policy": 202,
     "credit": 89,
-    "equity": 112,
-    "earnings": 246,
+    "equity": 111,
+    "earnings": 244,
     "geo": 212,
     "optical": 15,
-    "healthcare": 101,
+    "healthcare": 100,
     "japan": 58,
     "kr-market": 91,
     "flows": 50,
@@ -179,25 +179,26 @@
     "crypto": 3
   },
   "tickerCounts": {
-    "NVDA": 260,
+    "TSLA": 35,
+    "005930.KS": 45,
+    "066570.KS": 2,
+    "NVDA": 257,
     "8035.T": 1,
-    "MSFT": 67,
-    "TSM": 44,
+    "MSFT": 66,
+    "TSM": 43,
     "2454.TW": 5,
     "RKLB": 1,
     "MU": 78,
-    "005930.KS": 44,
     "000660.KS": 35,
-    "TSLA": 34,
     "INTC": 2,
     "NVMI": 1,
     "SNDK": 5,
     "GOOG": 66,
-    "AMZN": 74,
+    "AMZN": 73,
     "AMD": 14,
     "V": 2,
     "MS": 7,
-    "ORCL": 24,
+    "ORCL": 23,
     "VST": 1,
     "CRWV": 6,
     "267250.KS": 1,
@@ -215,7 +216,7 @@
     "LSCC": 3,
     "WDC": 2,
     "STX": 1,
-    "SMCI": 4,
+    "SMCI": 3,
     "AVGO": 37,
     "RMBS": 1,
     "META": 16,
@@ -255,8 +256,7 @@
     "KMB": 1,
     "285A.T": 1,
     "LYV": 1,
-    "373220.KS": 3,
-    "066570.KS": 1,
+    "373220.KS": 2,
     "MET": 1,
     "BE": 1,
     "COST": 1,
@@ -282,20 +282,20 @@
     "AMAT": 1
   },
   "themes": [
-    "Market Notes (657 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에...",
-    "Semiconductors/Memory (629 posts in 14-day research window): OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를...",
+    "Market Notes (655 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
+    "Semiconductors/Memory (625 posts in 14-day research window): OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를...",
     "Macro/Rates (354 posts in 14-day research window): >>주간 글로벌 이벤트 - 미국 11월 PCE·Anthropic 나스닥100 편입·반도체 수출규제 표결 및 크리스마스 랠리 주목 •미국 물가 및 경기지표 : 12월 23일 미국 11월 PCE 물가지수와 3분기...",
     "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "Earnings/Corporate (246 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
-    "Geopolitics (212 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초...",
-    "AI Policy/Export Controls (203 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
-    "Equity/Analyst (112 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
+    "Earnings/Corporate (244 posts in 14-day research window): 마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은...",
+    "Geopolitics (212 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
+    "AI Policy/Export Controls (202 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,...",
+    "Equity/Analyst (111 posts in 14-day research window): 미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 260,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
+      "count": 257,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
     },
     {
       "key": "MU",
@@ -304,12 +304,12 @@
     },
     {
       "key": "AMZN",
-      "count": 74,
+      "count": 73,
       "text": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은 불과 2년 만에 매출 0에서 10억 달러 규모로 성장했지만, 전 세계 대부분은 아직 AI의 실질적인 영향을..."
     },
     {
       "key": "MSFT",
-      "count": 67,
+      "count": 66,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함. 9월 중순 이후 투기등급 회사채 발행은 51%, 레버리지론은 81% 증가했음. 반면 투자등급 AI 회사채는..."
     },
     {
@@ -318,14 +318,14 @@
       "text": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은 불과 2년 만에 매출 0에서 10억 달러 규모로 성장했지만, 전 세계 대부분은 아직 AI의 실질적인 영향을..."
     },
     {
-      "key": "TSM",
-      "count": 44,
-      "text": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를..."
+      "key": "005930.KS",
+      "count": 45,
+      "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
     },
     {
-      "key": "005930.KS",
-      "count": 44,
-      "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
+      "key": "TSM",
+      "count": 43,
+      "text": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를..."
     },
     {
       "key": "AVGO",
@@ -333,18 +333,18 @@
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 17일 (목요일) 1. 미국 증시 선물 현황 다우: 47,986.00 (+0.15%) S&P500: 7,005.80 (+0.47%) 나스닥100:..."
     },
     {
+      "key": "TSLA",
+      "count": 35,
+      "text": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
+    },
+    {
       "key": "000660.KS",
       "count": 35,
       "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산 확대가 범용 D램 생산 여력을 잠식하면서 삼성전자와 SK하이닉스의 수혜가 지속될 것으로 봤다. 김동원..."
     },
     {
-      "key": "TSLA",
-      "count": 34,
-      "text": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
-    },
-    {
       "key": "ORCL",
-      "count": 24,
+      "count": 23,
       "text": "번스타인(Bernstein): “엔비디아, GPU를 파는 것보다 빌려주는 편이 더 큰 수익을 낼 수 있다” 1. 엔비디아가 GPU 임대를 검토하는 이유 최근 중국으로의 칩 우회 반입 의혹과 미국의 대중국 AI 연산 규제 강화로 논란이 커지자, 엔비디아는 수출 통제 준수 체계를 강화하겠다고 밝혔다. 이 과정에서 젠슨..."
     },
     {
@@ -370,7 +370,7 @@
         "geo"
       ],
       "count": 212,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할 예정이라고 밝혀. 중국의 개입 의혹에 대한 추가 조사 시간도 필요하다고 강조. • 미국 상원은 내년 초..."
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
     },
     {
       "id": "credit",
@@ -387,7 +387,7 @@
       "topics": [
         "semi"
       ],
-      "count": 629,
+      "count": 625,
       "focus": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로 확대되고 있다. 경쟁사 앤트로픽이 기업용 AI 시장에서 빠르게 부상하자 OpenAI는 새로운 시장 개척에 속도를..."
     },
     {
@@ -414,7 +414,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 203,
+      "count": 202,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 신규 AI 모델 Gemini Helium 출시. 오픈AI와 앤트로픽의 유사 모델 대비 25% 저렴하며,..."
     },
     {
@@ -432,7 +432,7 @@
       "topics": [
         "equity"
       ],
-      "count": 112,
+      "count": 111,
       "focus": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지..."
     },
     {
@@ -450,7 +450,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 246,
+      "count": 244,
       "focus": "마이크론(MU) Q1 2027 어닝콜 요약 긍정 요인: • 사상 최대 실적. 1분기 매출은 636억달러로 전분기 대비 17% 증가하며 사상 최대 기록. 비GAAP EPS는 39.93달러, 매출총이익률은..."
     },
     {
@@ -459,7 +459,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 101,
+      "count": 100,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -495,8 +495,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 657,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 19일 > 오전 7시~오후 6시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 향후 2년 이내에 쿠바에서 극적이고 긍정적인 변화가 발생할 수 있다고 밝혀. 쿠바에..."
+      "count": 655,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
     }
   ],
   "pageMap": {
@@ -844,17 +844,14 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
+      ]
     },
     {
       "id": "bornlupin/21691",
@@ -1341,16 +1338,15 @@
       "tags": [
         "semi",
         "credit",
-        "power",
-        "ai-policy"
+        "power"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제,...",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제,..."
+      ]
     },
     {
       "id": "insidertracking/71973",
@@ -1692,6 +1688,25 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "bornlupin/21703",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21703",
+      "datetime": "2026-12-21T03:11:26.000Z",
+      "localDateKst": "2026-12-21",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 84,
+      "hasText": true,
+      "tickers": [
+        "TSLA",
+        "005930.KS",
+        "066570.KS"
+      ],
+      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표..."
+    },
     {
       "id": "bornlupin/21702",
       "channel": "bornlupin",
@@ -2199,10 +2214,8 @@
       "datetime": "2026-12-20T21:30:29.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "healthcare"
+        "geo"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2211,8 +2224,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에..."
+      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72114",
@@ -2231,8 +2245,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
+      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72112",
@@ -2243,13 +2257,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에..."
+      ]
     },
     {
       "id": "insidertracking/72110",
@@ -2260,7 +2274,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -2269,8 +2282,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러..."
+      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72109",
@@ -2279,9 +2293,7 @@
       "datetime": "2026-12-20T21:09:15.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "kr-market",
-        "flows"
+        "geo"
       ],
       "score": 67,
       "hasText": true,
@@ -2291,10 +2303,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
       "tickers": [
         "MSFT"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
+      ]
     },
     {
       "id": "insidertracking/72108",
@@ -2303,16 +2315,15 @@
       "datetime": "2026-12-20T21:07:24.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 95,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •..."
+      ]
     },
     {
       "id": "HANAchina/74317",
@@ -2335,17 +2346,14 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
+      ]
     },
     {
       "id": "HANAchina/74312",
@@ -2373,11 +2381,11 @@
         "geo",
         "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막..."
+      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74311",
@@ -4681,16 +4689,15 @@
       "tags": [
         "semi",
         "credit",
-        "power",
-        "ai-policy"
+        "power"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제,...",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "마이크론( $MU ) FY2027 1분기 어닝콜 Q&A 세션 Q1. UBS – 중국 고객사들의 메모리 장기계약 해지 시도와 수출규제 영향은? A. 수출규제와 라이선스 요건, 데이터센터 규제 및 자금조달 문제,..."
+      ]
     },
     {
       "id": "HANAchina/74201",
@@ -8380,26 +8387,6 @@
       },
       "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 10일 ※ 매월 1-10일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대...",
       "tickers": []
-    },
-    {
-      "id": "bornlupin/21549",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21549",
-      "datetime": "2026-12-11T02:50:29.000Z",
-      "localDateKst": "2026-12-11",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 10일 ATH: 메모리/반도체장비/PCB/화장품 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 수출액...",
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -8487,10 +8474,8 @@
       "datetime": "2026-12-20T21:30:29.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "healthcare"
+        "geo"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8499,8 +8484,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에..."
+      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72114",
@@ -8519,8 +8505,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
+      "summary": "금주 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72112",
@@ -8531,13 +8517,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 71,
       "hasText": true,
+      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 의회가 중국에 대한 첨단 인공지능(AI) 반도체와 반도체 제조장비 수출 규제를 강화하기 위한 법안들을 추진 중. AI OVERWATCH 법안은 엔비디아를 비롯한 반도체 기업들이 중국 및 기타 우려 국가에..."
+      ]
     },
     {
       "id": "insidertracking/72110",
@@ -8548,7 +8534,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -8557,8 +8542,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러..."
+      "summary": "미국은 금리를 3%포인트 인하하는 것만으로 막대한 돈을 벌 수 있다! 연간 2조 달러(약 2,900조 원)의 수익 발생 1년 차: 2조 달러 2년 차: 2조 달러 3년 차: 2조 달러 4년 차: 2조 달러...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72109",
@@ -8567,9 +8553,7 @@
       "datetime": "2026-12-20T21:09:15.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "kr-market",
-        "flows"
+        "geo"
       ],
       "score": 67,
       "hasText": true,
@@ -8579,10 +8563,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및...",
       "tickers": [
         "MSFT"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 21일 트럼프·이스라엘 정상회담 · 가디 아이젠코트 이스라엘 총리, 화요일 트럼프 대통령과 정상회담 예정 · 아이젠코트, 트럼프와 솔직한 대화 및..."
+      ]
     },
     {
       "id": "insidertracking/72108",
@@ -8591,16 +8575,15 @@
       "datetime": "2026-12-20T21:07:24.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 95,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •...",
       "tickers": [
         "NVDA",
         "MSFT"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 오픈AI의 향후 사업 전망에 대한 불확실성이 확대되면서 대출기관들이 더욱 까다로운 자금 조달 조건을 요구하고 있다고 FT가 보도. •..."
+      ]
     },
     {
       "id": "HANAchina/74317",
@@ -8623,17 +8606,14 @@
       "datetime": "2026-12-20T13:07:41.000Z",
       "localDateKst": "2026-12-20",
       "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 > 오전 8시~오후 10시 기준 🇺🇸 아메리카 • 트럼프 대통령은 선거 부정 및 외국의 선거 개입 의혹에 관한 종합 보고서를 제출했으며 적절한 시기에 공개할..."
+      ]
     },
     {
       "id": "HANAchina/74312",
@@ -8661,11 +8641,11 @@
         "geo",
         "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막..."
+      "summary": "크리스마스 주간에 접어들면서 미국과 유럽 금융시장의 거래시간이 단축될 예정이지만, 주요 경제지표와 지정학적 변수에 따른 시장 변동성은 지속될 전망. 특히 연준의 1월 통화정책 회의 이전 마지막...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74311",
@@ -10851,6 +10831,19 @@
       "posts": [
         "HANAchina/74332"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|005930.KS|product|-|2026-12-21",
+      "ticker": "005930.KS",
+      "event": "product",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-21",
+      "at": "2026-12-21T03:11:26.000Z",
+      "post": "bornlupin/21703"
     },
     {
       "kind": "event",
@@ -13234,22 +13227,6 @@
       "ticker": "NVDA",
       "event": "statement",
       "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-15",
-      "at": "2026-12-14T21:06:46.000Z",
-      "post": "insidertracking/71705",
-      "posts": [
-        "insidertracking/71705"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|capital|BAC|2026-12-15",
-      "ticker": "NVDA",
-      "event": "capital",
-      "counterparty": "BAC",
       "topic": null,
       "unconfirmed": false,
       "date": "2026-12-15",
