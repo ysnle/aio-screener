@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T11:22:46.321Z",
-  "attemptedAt": "2026-12-22T11:22:46.321Z",
-  "lastSuccessfulAt": "2026-12-22T11:22:46.321Z",
+  "generatedAt": "2026-12-22T11:52:22.064Z",
+  "attemptedAt": "2026-12-22T11:52:22.064Z",
+  "lastSuccessfulAt": "2026-12-22T11:52:22.064Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-08T11:22:42.488Z",
-  "until": "2026-12-22T11:22:42.488Z",
+  "since": "2026-12-08T11:52:17.256Z",
+  "until": "2026-12-22T11:52:17.256Z",
   "current24hWindow": {
     "start": "2026-12-20T23:00:00.000Z",
     "end": "2026-12-21T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 970,
+      "count": 966,
       "freshCount": 40,
-      "eligibleTextCount": 943,
+      "eligibleTextCount": 939,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72242
+      "lastPostId": 72243
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 724,
-      "freshCount": 17,
+      "freshCount": 36,
       "eligibleTextCount": 724,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74425
+      "lastPostId": 74429
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,63 +137,64 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1923,
-  "retainedItemCount": 404,
+  "count": 1919,
+  "retainedItemCount": 416,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1923,
-    "eligibleTextCount": 1896,
+    "observedCount": 1919,
+    "eligibleTextCount": 1892,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 713,
-    "photoPostCount": 621,
+    "mediaAttachedCount": 712,
+    "photoPostCount": 620,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 484,
-    "broadSignalCount": 938,
+    "highSignalCount": 483,
+    "broadSignalCount": 935,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
     "selectedRawCoveragePct": 19.1,
-    "selectedOfObservedPct": 18.8,
+    "selectedOfObservedPct": 18.9,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 613,
+    "semi": 612,
+    "ai-policy": 227,
+    "macro": 339,
     "market-note": 646,
     "japan": 62,
-    "macro": 338,
     "geo": 217,
     "credit": 80,
-    "power": 249,
+    "power": 248,
     "healthcare": 96,
-    "kr-market": 88,
-    "ai-policy": 226,
-    "flows": 47,
-    "equity": 104,
-    "earnings": 224,
+    "kr-market": 85,
+    "flows": 46,
+    "equity": 103,
+    "earnings": 222,
     "media-only": 26,
     "optical": 13,
     "insider": 4,
     "crypto": 3
   },
   "tickerCounts": {
-    "NVDA": 241,
+    "NVDA": 242,
+    "009150.KS": 2,
+    "AMD": 17,
     "GOOG": 68,
-    "MU": 79,
-    "AMD": 16,
+    "MU": 78,
     "AVGO": 38,
     "PLTR": 12,
-    "MSFT": 62,
-    "AMZN": 71,
+    "MSFT": 61,
+    "AMZN": 70,
     "042700.KS": 1,
     "000660.KS": 34,
     "BCS": 3,
     "META": 17,
     "TSLA": 25,
     "T": 2,
-    "TSM": 40,
+    "TSM": 39,
     "AAPL": 19,
     "ZS": 1,
     "005930.KS": 43,
@@ -201,7 +202,7 @@
     "8035.T": 1,
     "2454.TW": 5,
     "RKLB": 1,
-    "INTC": 2,
+    "INTC": 1,
     "NVMI": 1,
     "SNDK": 5,
     "V": 2,
@@ -215,7 +216,6 @@
     "NFLX": 1,
     "EQIX": 2,
     "DLR": 1,
-    "009150.KS": 1,
     "NVO": 1,
     "LLY": 1,
     "MRNA": 1,
@@ -275,28 +275,28 @@
   },
   "themes": [
     "Market Notes (646 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
-    "Semiconductors/Memory (613 posts in 14-day research window): >>TrendForce : 수출 규제와 자금조달 압박으로 NVIDIA 2027년 고급 GPU 출하량 전망 50만 개 하향 •TrendForce는 NVIDIA의 2027년 고급 클라우드 GPU 출하량 전망을 기존 909.6만 개에서 859.6만 개로 하향 조정했음. 전년비 증가율 전망도 18.2%에서 11.7%로...",
-    "Macro/Rates (338 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한...",
-    "AI Power/Grid (249 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "AI Policy/Export Controls (226 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
-    "Earnings/Corporate (224 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Semiconductors/Memory (612 posts in 14-day research window): >>TrendForce : 수출 규제와 자금조달 압박으로 NVIDIA 2027년 고급 GPU 출하량 전망 50만 개 하향 •TrendForce는 NVIDIA의 2027년 고급 클라우드 GPU 출하량 전망을 기존 909.6만 개에서 859.6만 개로 하향 조정했음. 전년비 증가율 전망도 18.2%에서 11.7%로...",
+    "Macro/Rates (339 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한...",
+    "AI Power/Grid (248 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "AI Policy/Export Controls (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+    "Earnings/Corporate (222 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Geopolitics (217 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
-    "Equity/Analyst (104 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
+    "Equity/Analyst (103 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 241,
+      "count": 242,
       "text": ">>TrendForce : 수출 규제와 자금조달 압박으로 NVIDIA 2027년 고급 GPU 출하량 전망 50만 개 하향 •TrendForce는 NVIDIA의 2027년 고급 클라우드 GPU 출하량 전망을 기존 909.6만 개에서 859.6만 개로 하향 조정했음. 전년비 증가율 전망도 18.2%에서 11.7%로..."
     },
     {
       "key": "MU",
-      "count": 79,
+      "count": 78,
       "text": "애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
     },
     {
       "key": "AMZN",
-      "count": 71,
+      "count": 70,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
@@ -306,7 +306,7 @@
     },
     {
       "key": "MSFT",
-      "count": 62,
+      "count": 61,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     },
     {
@@ -316,7 +316,7 @@
     },
     {
       "key": "TSM",
-      "count": 40,
+      "count": 39,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
@@ -352,7 +352,7 @@
       "topics": [
         "macro"
       ],
-      "count": 338,
+      "count": 339,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 613,
+      "count": 612,
       "focus": ">>TrendForce : 수출 규제와 자금조달 압박으로 NVIDIA 2027년 고급 GPU 출하량 전망 50만 개 하향 •TrendForce는 NVIDIA의 2027년 고급 클라우드 GPU 출하량 전망을 기존 909.6만 개에서 859.6만 개로 하향 조정했음. 전년비 증가율 전망도 18.2%에서 11.7%로..."
     },
     {
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 249,
+      "count": 248,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 226,
+      "count": 227,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
@@ -415,7 +415,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 88,
+      "count": 85,
       "focus": "코스피 야간선물"
     },
     {
@@ -424,7 +424,7 @@
       "topics": [
         "equity"
       ],
-      "count": 104,
+      "count": 103,
       "focus": "애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
     },
     {
@@ -442,7 +442,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 224,
+      "count": 222,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -469,7 +469,7 @@
       "topics": [
         "flows"
       ],
-      "count": 47,
+      "count": 46,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/18 1위: NVIDIA CORP (24.63%) 2위: ANTHROPIC PBC CL. A O.N. (11.63%)..."
     },
     {
@@ -1642,6 +1642,43 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74429",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74429",
+      "datetime": "2026-12-22T11:45:51.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 55,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "009150.KS"
+      ],
+      "summary": ">>HBM만이 아니다…AI 칩도 기판 확보 경쟁 •NVIDIA의 핵심 패키지 기판 공급업체인 이비덴(IBIDEN)의 생산 일정이 2035년까지 예약됐으며, 신규 생산능력은 2028년에야 확보될 전망임. 납기..."
+    },
+    {
+      "id": "HANAchina/74428",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74428",
+      "datetime": "2026-12-22T11:42:02.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "semi",
+        "ai-policy"
+      ],
+      "lead": 2,
+      "score": 65,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD"
+      ],
+      "summary": ">>GPT-Ada, CUDA 우회해 NVIDIA의 가장 강력한 해자를 흔들까? •OpenAI가 AI를 활용해 GPU 프로그램을 자동으로 재작성하면서, 기존에는 상당한 엔지니어링 최적화 작업이 필요했던 AMD..."
+    },
+    {
       "id": "insidertracking/72242",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72242",
@@ -2042,7 +2079,8 @@
       "datetime": "2026-12-22T01:28:08.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "market-note"
+        "ai-policy",
+        "equity"
       ],
       "score": 68,
       "hasText": true,
@@ -2052,11 +2090,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>AI가 강해질수록 상승하는 사이버보안주…미국 사이버보안 ETF 사상 최고치 경신 •미국 증시의 3대 사이버보안 ETF가 장중 일제히 사상 최고치를 경신. HACK은 한때 2.5%, BUG는 3.6%,...",
       "tickers": [
         "MSFT",
         "AMZN"
-      ]
+      ],
+      "summary": ">>AI가 강해질수록 상승하는 사이버보안주…미국 사이버보안 ETF 사상 최고치 경신 •미국 증시의 3대 사이버보안 ETF가 장중 일제히 사상 최고치를 경신. HACK은 한때 2.5%, BUG는 3.6%,..."
     },
     {
       "id": "HANAchina/74399",
@@ -2065,13 +2103,14 @@
       "datetime": "2026-12-22T01:13:48.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro"
+        "macro",
+        "earnings"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>중국 CICC : 연준은 2018년의 실수를 반복할 것인가? •CICC는 2018년 연준이 경제 성장동력이 약화되는 상황에서도 관성적으로 금리를 인상하고 예정대로 양적긴축(QT)을 진행하면서 과도한 긴축을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국 CICC : 연준은 2018년의 실수를 반복할 것인가? •CICC는 2018년 연준이 경제 성장동력이 약화되는 상황에서도 관성적으로 금리를 인상하고 예정대로 양적긴축(QT)을 진행하면서 과도한 긴축을..."
     },
     {
       "id": "HANAchina/74397",
@@ -2082,11 +2121,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
-      "summary": ">>CEO 복귀 후 첫 인터뷰…젠슨 황, 오픈소스 AI 모델 옹호 •젠슨 황은 CEO 복귀 이후 첫 인터뷰에서 사이버보안 업무의 약 99%는 개방형 무료 모델을 활용해 수행해야 한다고 밝힘. 방어 측이 사실상...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>CEO 복귀 후 첫 인터뷰…젠슨 황, 오픈소스 AI 모델 옹호 •젠슨 황은 CEO 복귀 이후 첫 인터뷰에서 사이버보안 업무의 약 99%는 개방형 무료 모델을 활용해 수행해야 한다고 밝힘. 방어 측이 사실상..."
     },
     {
       "id": "HANAchina/74395",
@@ -2096,13 +2135,14 @@
       "localDateKst": "2026-12-22",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "japan"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": ">>미국 의회 상·하원, 반도체 수출통제 법안 통과…트럼프 서명 위해 백악관 송부 (중국언론 공식) •미국 의회 양당이 역사상 가장 엄격한 반도체 수출통제 법안을 만장일치로 통과시킴. 첨단 반도체 수출 승인...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 의회 상·하원, 반도체 수출통제 법안 통과…트럼프 서명 위해 백악관 송부 (중국언론 공식) •미국 의회 양당이 역사상 가장 엄격한 반도체 수출통제 법안을 만장일치로 통과시킴. 첨단 반도체 수출 승인..."
     },
     {
       "id": "insidertracking/72218",
@@ -2153,11 +2193,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "•CXMT 선행 PE 15.6배 •최근 SK하이닉스와 상관계수 점차 하락",
-      "lead": 1,
       "tickers": [
         "000660.KS"
-      ]
+      ],
+      "summary": "•CXMT 선행 PE 15.6배 •최근 SK하이닉스와 상관계수 점차 하락"
     },
     {
       "id": "HANAchina/74391",
@@ -2166,15 +2205,16 @@
       "datetime": "2026-12-21T23:58:47.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 66,
       "hasText": true,
-      "summary": ">>Barclays, 2027년 브렌트유 배럴당 88달러 전망…유가 상승 위험 우세 •Barclays는 2027년 브렌트유 가격 전망치인 88달러에 대해 상승 위험이 더 크다고 분석. 수요의 견조한 흐름과...",
-      "lead": 1,
       "tickers": [
         "BCS"
-      ]
+      ],
+      "summary": ">>Barclays, 2027년 브렌트유 배럴당 88달러 전망…유가 상승 위험 우세 •Barclays는 2027년 브렌트유 가격 전망치인 88달러에 대해 상승 위험이 더 크다고 분석. 수요의 견조한 흐름과..."
     },
     {
       "id": "bornlupin/21725",
@@ -2226,13 +2266,16 @@
       "datetime": "2026-12-21T23:34:32.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi"
+        "semi",
+        "geo",
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 85,
       "hasText": true,
-      "summary": ">>중국, 미국의 추가 AI 반도체 규제에 맞서 희토류·AI 공급망 통제 등 대응 카드 보유 (블룸버그) •Bloomberg는 미국의 추가적인 대중국 AI 반도체 규제가 추진되면서 미중 무역 휴전이 다시...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국, 미국의 추가 AI 반도체 규제에 맞서 희토류·AI 공급망 통제 등 대응 카드 보유 (블룸버그) •Bloomberg는 미국의 추가적인 대중국 AI 반도체 규제가 추진되면서 미중 무역 휴전이 다시..."
     },
     {
       "id": "bornlupin/21722",
@@ -2413,7 +2456,6 @@
       "tags": [
         "geo"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -2422,8 +2464,9 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을..."
+      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72197",
@@ -6659,38 +6702,6 @@
       ]
     },
     {
-      "id": "HANAchina/74192",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74192",
-      "datetime": "2026-12-17T14:07:56.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>미국 지난주 신규 실업수당 청구 건수 역사적 저점으로 하락…여러 주의 신청 시스템은 사이버 공격으로 차질 •미국의 지난주 신규 실업수당 청구 건수가 역사적 저점으로 하락함. 다만 잇따른 사이버 공격으로...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74191",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74191",
-      "datetime": "2026-12-17T13:18:12.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "semi"
-      ],
-      "score": 71,
-      "hasText": true,
-      "summary": ">>GPU 서버 ‘판매 대신 임대’ 모델이 현실화된다면, 누가 주문을 가져가고 누가 시장에서 밀려날까? •NVIDIA가 해외 지역 클라우드 서비스 업체를 대상으로 GPU를 판매하지 않고 임대만 하는 모델을...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "insidertracking/71940",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71940",
@@ -8337,7 +8348,6 @@
       "tags": [
         "geo"
       ],
-      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -8346,8 +8356,9 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을..."
+      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72197",
