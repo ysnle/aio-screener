@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-22T09:49:34.734Z",
+ "generatedAt": "2026-12-22T10:29:52.582Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,8 +8,8 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3850,
  "stored": 3468,
- "attempted": 19,
- "updated": 6,
+ "attempted": 0,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -4860,27 +4860,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51025406773",
-  "attemptedAt": "2026-12-22T09:49:06.673Z",
+  "runId": "gha:51032939481",
+  "attemptedAt": "2026-12-22T10:29:41.232Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-22T09:49:05.171Z",
+   "universe": "2026-12-22T10:29:39.127Z",
    "screener": "2026-12-22T03:08:06.232Z",
-   "previousArtifact": "2026-12-22T01:10:25.275Z"
+   "previousArtifact": "2026-12-22T09:49:34.734Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3850,
-   "attempted": 19,
-   "updated": 6,
-   "retained": 3462,
+   "attempted": 0,
+   "updated": 0,
+   "retained": 3468,
    "pendingEligible": 382
   },
   "thisBatch": {
-   "updated": 6,
+   "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-22T09:49:06.673Z",
   "publication": {
-   "status": "PARTIAL",
-   "reason": "some attempted targets were not updated",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -330149,8 +330149,8 @@
  "issuerSicCoverage": {
   "classified": 3807,
   "eligible": 3850,
-  "passAttempted": 93,
-  "passUpdated": 53,
+  "passAttempted": 44,
+  "passUpdated": 1,
   "passFailed": 0
  },
  "issuerSic": {
@@ -333212,7 +333212,7 @@
    "sic": "1000",
    "description": "Metal Mining",
    "cik": "0001929908",
-   "observedAt": "2026-11-22T07:32:50.147Z"
+   "observedAt": "2026-12-22T10:29:41.232Z"
   },
   "BMR": {
    "sic": "7372",
