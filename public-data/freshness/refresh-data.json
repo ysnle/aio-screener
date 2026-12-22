@@ -1,18 +1,18 @@
 {
  "schemaVersion": "aio-freshness.v1",
  "workflow": "refresh-data.yml",
- "writtenAt": "2026-12-22T14:54:10.009Z",
+ "writtenAt": "2026-12-22T15:17:51.160Z",
  "artifacts": {
   "data.json": {
    "expectedEveryMinutes": 30,
    "staleAfterMinutes": 720,
    "workflow": "refresh-data.yml",
    "producer": "scripts/fetch-data.mjs",
-   "producedAt": "2026-12-22T14:51:33.814Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:15:57.125Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -22,13 +22,13 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/producer/history.mjs",
    "producedAt": "2026-12-21T23:00:00.000Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": {
     "US": "2026-12-21",
     "KR": "2026-12-22"
    },
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -37,11 +37,11 @@
    "staleAfterMinutes": 1440,
    "workflow": "refresh-data.yml",
    "producer": "scripts/fetch-data.mjs",
-   "producedAt": "2026-12-22T14:51:33.814Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:15:57.125Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -51,10 +51,10 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/producer/macro-history.mjs",
    "producedAt": "2026-12-22T13:21:29.341Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "unchanged"
    }
   },
@@ -64,10 +64,10 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/fetch-data.mjs",
    "producedAt": "2026-12-21T23:21:14.799Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "unchanged"
    }
   },
@@ -77,10 +77,10 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/fetch-data.mjs",
    "producedAt": "2026-12-22T12:51:11.478Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "unchanged"
    }
   },
@@ -89,11 +89,11 @@
    "staleAfterMinutes": 720,
    "workflow": "refresh-data.yml",
    "producer": "scripts/fetch-telegram-digest.mjs",
-   "producedAt": "2026-12-22T14:53:55.884Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:17:32.130Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -102,12 +102,12 @@
    "staleAfterMinutes": 2880,
    "workflow": "refresh-data.yml",
    "producer": "scripts/refresh-web-research.mjs",
-   "producedAt": "2026-12-22T03:25:19.831Z",
-   "checkedAt": "2026-12-22T03:25:22.376Z",
+   "producedAt": "2026-12-22T15:17:49.042Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
-    "status": "not-written"
+    "at": "2026-12-22T15:17:51.160Z",
+    "status": "updated"
    }
   },
   "market-temperature.json": {
@@ -115,12 +115,12 @@
    "staleAfterMinutes": 5760,
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-market-temperature.mjs",
-   "producedAt": "2026-12-22T06:55:02.148Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:17:41.959Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
-    "status": "unchanged"
+    "at": "2026-12-22T15:17:51.160Z",
+    "status": "updated"
    }
   },
   "scenario-state.json": {
@@ -129,14 +129,14 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-scenario-state.mjs",
    "producedAt": "2026-12-22T14:54:08.709Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": {
     "US": "2026-12-21",
     "KR": "2026-12-22"
    },
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
-    "status": "updated"
+    "at": "2026-12-22T15:17:51.160Z",
+    "status": "unchanged"
    }
   },
   "today-verdict.json": {
@@ -145,12 +145,12 @@
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-scenario-state.mjs",
    "producedAt": "2026-12-21T23:04:47.102Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": {
     "US": "2026-12-21"
    },
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "unchanged"
    }
   },
@@ -159,14 +159,14 @@
    "staleAfterMinutes": 2880,
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-market-day.mjs",
-   "producedAt": "2026-12-22T14:54:09.353Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:17:50.540Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": {
     "US": "2026-12-21",
     "KR": "2026-12-22"
    },
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -179,7 +179,7 @@
    "checkedAt": "2026-12-22T14:22:58.097Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "not-written"
    }
   },
@@ -192,7 +192,7 @@
    "checkedAt": "2026-12-21T10:52:38.169Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "not-written"
    }
   },
@@ -205,7 +205,7 @@
    "checkedAt": "2026-12-16T01:23:54.443Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "not-written"
    }
   },
@@ -214,11 +214,11 @@
    "staleAfterMinutes": 1440,
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-reconciliation-status.mjs",
-   "producedAt": "2026-12-22T14:53:49.399Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:17:19.649Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -227,11 +227,11 @@
    "staleAfterMinutes": 1440,
    "workflow": "refresh-data.yml",
    "producer": "scripts/build-operations-status.mjs",
-   "producedAt": "2026-12-22T14:53:49.416Z",
-   "checkedAt": "2026-12-22T14:54:10.009Z",
+   "producedAt": "2026-12-22T15:17:19.661Z",
+   "checkedAt": "2026-12-22T15:17:51.160Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "updated"
    }
   },
@@ -244,7 +244,7 @@
    "checkedAt": "2026-12-22T09:22:39.824Z",
    "basisSession": null,
    "lastAttempt": {
-    "at": "2026-12-22T14:54:10.009Z",
+    "at": "2026-12-22T15:17:51.160Z",
     "status": "not-written"
    }
   }
