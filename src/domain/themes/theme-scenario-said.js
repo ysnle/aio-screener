@@ -29,7 +29,7 @@ export function themeScenarioSaid(crossroads, themes = []) {
   // a 20-session state is not the day ("달러 급등" led while the dollar index was -0.1% on 12/4).
   const day = lead.state !== 'tie' && crossroads?.leadDay ? say(crossroads.leadDay.text.replace(/[+-]?\d+(?:\.\d+)?%/, '{c}'), { c: claim({ subject: `scenario:${item.id}:day`, measure: 'change1d', asOf: crossroads.leadDay.date, figures: [{ value: crossroads.leadDay.change, unit: 'pct', basis: 'change1d', label: '하루' }] }) }) : NOTHING;
   const lead1 = sayJoin([first, day], ' ');
-  if (!head.length && !tail.length) return sayJoin([lead1, say('이 경우 뚜렷하게 유리하거나 불리한 미국 테마는 없습니다.')], ' ');
+  if (!head.length && !tail.length) return sayJoin([lead1, say('이 경우 뚜렷하게 유리하거나 불리한 미국 테마는 없습니다.'), nextSaid(lead.state, item)], ' ');
   const all = median(us.map(month));
   const favoured = tail.length ? median(tail.map(month)) : all;
   const burdened = head.length ? median(head.map(month)) : all;

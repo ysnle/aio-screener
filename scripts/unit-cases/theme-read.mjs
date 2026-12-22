@@ -108,4 +108,7 @@ export default async function run({ load, fail }) {
   ok(scenario.text === "지금 가장 가까운 시나리오는 '연착륙'입니다(조건 4개 중 3개). 이 시나리오는 반도체를 누르고 유틸리티를 받치는데, 실제 한 달 성적도 그렇게 나왔습니다. 남은 조건 하나가 채워지는지가 다음에 볼 것입니다.", 'v60.86 the 시나리오 head ends on what to check next (C5)', scenario.text);
   ok(countNumbers(segmentsOf(scenario.text)[0].text) <= 2, 'v60.86 the 시나리오 head keeps two figures', scenario.text);
   ok(tr.themeScenarioSaid({ available: true, held: true }, themes).text === '', 'v60.86 no lead scenario, no head');
+  const neutralThemes = [{ market: 'US', label: '반도체', ret1m: 1, wind: { lead: 'neutral' } }];
+  const neutralScenario = tr.themeScenarioSaid(crossroads, neutralThemes);
+  ok(/남은 조건 하나가 채워지는지가 다음에 볼 것입니다\.$/.test(neutralScenario.text), 'v61.18 scenario head keeps next check even when no US theme has head/tail wind', neutralScenario.text);
 }

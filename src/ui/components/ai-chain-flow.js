@@ -60,13 +60,13 @@ const fundingTag = (tight) => `${fundingWords(tight).join('·')} 부담 커진 �
 // The month's co-movement: the figures rose (the head says so), prices fell (the sentence before this one), and over the
 // same weeks the judged links tightened. No link is measured as the reason, so the sentence only sets it beside them.
 const fundingMeaning = (tight) => `${fundingWords(tight).join('와 ')} 부담도 커졌지만 주가에 미친 영향은 불분명합니다. 부담이 줄 때 주가도 회복하는지 봅니다.`;
-// Each meaning ends on what to watch next (DESIGN §6.2 C5: what, so-what, next); `noun` is the figures present.
+// Each meaning carries why, so-what and next (DESIGN §6.2 C5); `noun` is the figures present.
 const HEAD_MEANING = Object.freeze({
-  demand: (noun) => `${withSubjectParticle(noun)} 줄어든 이유와 다음 분기 회복 여부가 관건입니다.`,
-  price: (noun) => `${withAndParticle(noun)} 자금 쪽에 뚜렷한 부담은 없는, 가격만 내린 하락이고 ${withSubjectParticle(noun)} 이 속도를 지키는지가 다음에 볼 것입니다.`,
-  split: () => '매출과 투자 증가의 영향이 모든 분야에 나타나지는 않았습니다. 다음에는 약했던 분야도 회복하는지 확인하세요.',
-  together: (noun) => `${withAndParticle(noun)} 주가가 함께 올랐기 때문에 다음 분기에도 실적이 주가 상승을 뒷받침하는지 봅니다.`,
-  flat: () => '주가에 미친 영향은 불분명합니다. 다음 분기에 증가세로 돌아서는지 봅니다.'
+  demand: (noun) => `${withSubjectParticle(noun)} 줄어든 이유와 다음 분기 회복 여부가 부담을 가를 관건입니다.`,
+  price: (noun) => `${withAndParticle(noun)} 자금 쪽에 뚜렷한 부담은 없는, 가격만 내린 하락이라 자금 탓으로 보기 어렵고 ${withSubjectParticle(noun)} 이 속도를 지키는지가 다음에 볼 것입니다.`,
+  split: () => '매출과 투자 증가의 영향이 모든 분야에 나타나지는 않은 구간입니다. 다음에는 약했던 분야도 회복하는지 확인하세요.',
+  together: (noun) => `${withAndParticle(noun)} 주가가 함께 올랐기 때문에 추세가 유리한 쪽입니다. 다음 분기에도 실적이 주가 상승을 뒷받침하는지 봅니다.`,
+  flat: () => '주가에 미친 영향은 불분명해 방향을 단정하기 어렵습니다. 다음 분기에 증가세로 돌아서는지 봅니다.'
 });
 const LINK_PLAIN = Object.freeze({ capex: '투자', cash: '현금', funding: '빚 조달', credit: '회사채 가격', lending: '대출 여건', hardware: '장비 가격', rates: '금리와 유동성' });
 const LINK_STATE = Object.freeze({ tighter: '부담이 커졌습니다.', flat: '변화가 없습니다.', easier: '부담이 줄었습니다.', mixed: '신호가 엇갈립니다.' });

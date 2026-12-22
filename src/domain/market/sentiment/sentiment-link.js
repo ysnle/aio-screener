@@ -11,8 +11,10 @@ const STATE_WORD = Object.freeze({ favorable: '양호', neutral: '중립', burde
  * is counted by, sentiment-model.js). `c`: sentimentContributions. '' once it is already 부담 or without counts.
  */
 export function sentimentNextCheck(c) {
-  if (!c || c.overheated || !Number.isInteger(c.ready) || c.ready < 1 || !Number.isInteger(c.fear)) return '';
+  if (!c || !Number.isInteger(c.ready) || c.ready < 1) return '';
   const need = Math.floor(c.ready / 2) + 1;
+  if (c.overheated) return Number.isInteger(c.greed) ? `과열 쪽이 ${c.ready}개 중 ${c.greed}개라 심리가 들뜬 구간이고, ${need - 1}개 이하로 식는지가 다음 확인입니다.` : '';
+  if (!Number.isInteger(c.fear)) return '';
   // 부담 turns back when the fear side falls to half or fewer (12/10: 6 of 6 with no turn condition on the face).
   if (c.state === 'burden') return c.fear >= need ? `공포 쪽이 ${c.ready}개 중 ${c.fear}개라 심리는 부담이고, ${need - 1}개 이하로 줄어드는지가 다음 확인입니다.` : '';
   if (c.state !== 'neutral') return '';

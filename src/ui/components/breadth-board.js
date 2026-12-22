@@ -380,8 +380,8 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // distance; without a measured lever the rule's first sentence. The whole rule is in the raw table.
   const d = axis?.flipDistance;
   // The distance in plain words ("2%p 더 내리면 중립", distance-face.js); the signed label is the hover and the raw table's.
-  const flipNode = set('breadth-flip', d ? `판정이 바뀌는 조건: ${d.condition}${(d.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('')} · ${distanceFace(d)}`
-    : axis?.flip ? `판정이 바뀌는 조건: ${String(axis.flip).match(/^.+?[.](?=\s|$)/)?.[0] || axis.flip}` : '');
+  const flipNode = set('breadth-flip', d ? `판정이 바뀌는 조건(확인 기준): ${d.condition}${(d.also || []).map((also) => `, 함께 필요: ${also.condition}`).join('')} · ${distanceFace(d)}`
+    : axis?.flip ? `판정이 바뀌는 조건(확인 기준): ${String(axis.flip).match(/^.+?[.](?=\s|$)/)?.[0] || axis.flip}` : '');
   if (flipNode) flipNode.title = d?.label ? `시장 폭 → ${d.towardLabel} · ${d.label}` : '';
   // The three market flows read from breadth and leadership, after the verdict and its AI reading.
   renderMarketStructure({ documentRef: doc, root, interpretation, anchor: doc.getElementById('breadth-chart-grid') || state?.closest?.('section') || null });

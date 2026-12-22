@@ -71,6 +71,8 @@ export default async function run({ load, fail }) {
   const { sentimentNextCheck } = await load('src/domain/market/sentiment/sentiment-link.js');
   const nextCheck = sentimentNextCheck({ state: 'neutral', overheated: false, ready: 6, fear: 2 });
   ok(nextCheck === '심리가 중립인 이유는 공포 쪽이 6개 중 2개로 절반을 넘지 않아서이고, 4개가 되는지가 다음 확인입니다.' && sentimentNextCheck({ state: 'burden', ready: 6, fear: 4 }) === '공포 쪽이 6개 중 4개라 심리는 부담이고, 3개 이하로 줄어드는지가 다음 확인입니다.', 'v60.86 투자 심리 says why it is 중립 and what turns it; v61.00 부담 says what turns it back', nextCheck);
+  const greedCheck = sentimentNextCheck({ state: 'neutral', overheated: true, ready: 6, fear: 0, greed: 4 });
+  ok(greedCheck === '과열 쪽이 6개 중 4개라 심리가 들뜬 구간이고, 3개 이하로 식는지가 다음 확인입니다.', 'v61.18 투자 심리 overheated state keeps next check', greedCheck);
   const { sentimentMoveSaid } = await load('src/domain/market/sentiment/sentiment-link.js');
   const fgRows = [{ date: '2026-12-09', spx: 6800, fg: 28.6 }, { date: '2026-12-10', spx: 6602, fg: 24.2 }];
   ok(sentimentMoveSaid(fgRows, '2026-12-10') === '공포·탐욕 지수가 29에서 24로 내려간 것은 그날 S&P 500이 2.9% 내린 하락 때문입니다.' && sentimentMoveSaid(fgRows.map((row) => ({ ...row, fg: 30 })), '2026-12-10') === '', 'v61.00 투자 심리 head says why the gauge moved that session', sentimentMoveSaid(fgRows, '2026-12-10'));

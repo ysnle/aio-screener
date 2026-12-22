@@ -100,6 +100,9 @@ export default async function run({ root, load, fail }) {
   const cls = (name) => nodes.filter((node) => String(node.className || '').split(/\s+/).includes(name));
   const inFold = (node) => { for (let at = node.parentNode; at; at = at.parentNode) if (at.tagName?.toLowerCase?.() === 'details') return true; return false; };
   check(/(?:금리|빚|금리·빚) 부담 커진 때 하락|가격만 내린 하락|매출·투자 줄고 주가 하락|매출·주가 같은 방향|매출은 늘고 주가는 엇갈림|매출·투자 제자리/.test(cls('ai-chain__verdict')[0]?.textContent || ''), 'the card opens with which fall it is', cls('ai-chain__verdict')[0]?.textContent);
+  const { HEAD_ELEMENTS } = await load('scripts/lib/screen-structure.mjs');
+  const verdictText = cls('ai-chain__verdict')[0]?.textContent || '';
+  for (const [k, re] of Object.entries(HEAD_ELEMENTS)) check(re.test(verdictText), `v61.18 AI chain verdict satisfies C5 ${k}`, verdictText);
   // v60.86 (12/4): SOX -6.4% under "OpenAI fourth-quarter revenue weakness" was tagged a rates-and-debt fall ("수요가 아니라
   // 금리와 빚 부담이 주가를 누르는 하락"). The latest session's own headlines name its fall; the funding kind is the month's.
   const demandRead = await load('src/domain/briefing/ai-demand-read.js');
