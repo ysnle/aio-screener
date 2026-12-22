@@ -1,13 +1,13 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-22T10:29:52.582Z",
+ "generatedAt": "2026-12-22T22:34:23.252Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3850,
- "stored": 3468,
+ "eligible": 3849,
+ "stored": 3467,
  "attempted": 0,
  "updated": 0,
  "failures": [
@@ -4851,8 +4851,8 @@
   "SCZM",
   "TRBG"
  ],
- "pointInTimeCoverage": 3468,
- "pointInTimeAcceptedCoverage": 3468,
+ "pointInTimeCoverage": 3467,
+ "pointInTimeAcceptedCoverage": 3467,
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
@@ -4860,20 +4860,20 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51032939481",
-  "attemptedAt": "2026-12-22T10:29:41.232Z",
+  "runId": "gha:51186022390",
+  "attemptedAt": "2026-12-22T22:34:07.509Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-22T10:29:39.127Z",
-   "screener": "2026-12-22T03:08:06.232Z",
-   "previousArtifact": "2026-12-22T09:49:34.734Z"
+   "universe": "2026-12-22T22:34:05.113Z",
+   "screener": "2026-12-22T22:33:02.350Z",
+   "previousArtifact": "2026-12-22T10:29:52.582Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3850,
+   "eligible": 3849,
    "attempted": 0,
    "updated": 0,
-   "retained": 3468,
+   "retained": 3467,
    "pendingEligible": 382
   },
   "thisBatch": {
@@ -330044,113 +330044,16 @@
     "periodEnd": "2026-09-30"
    },
    "quarterHistory": "2024-12-31:0:-16.568:d::;2025-03-31::-17.655:r::;2025-06-30:0:-17.296:r::;2025-09-30:0:-19.595:r::;2025-12-31::-20.334:d::;2026-03-31::-18.891:r::;2026-06-30::-26.179:r::;2026-09-30::-10.939:r::"
-  },
-  "SES": {
-   "symbol": "SES",
-   "cik": "0001819142",
-   "entityName": "SES AI Corp",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-04",
-   "acceptedAt": "2026-03-04T22:16:00.000Z",
-   "availableAt": "2026-03-04T22:16:00.000Z",
-   "transportFetchedAt": "2026-12-18T22:32:26.645Z",
-   "reportAgeDays": 353,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001819142-26-000010",
-    "netIncome": "0001819142-26-000010",
-    "equity": "0001819142-26-000010",
-    "sharesOutstanding": "0001819142-26-000010"
-   },
-   "operandAvailability": {
-    "revenue": "2026-03-04T22:16:00.000Z",
-    "netIncome": "2026-03-04T22:16:00.000Z",
-    "equity": "2026-03-04T22:16:00.000Z",
-    "sharesOutstanding": "2026-03-04T22:16:00.000Z",
-    "priorRevenue": "2026-03-04T22:16:00.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-03-04T22:16:00.000Z",
-    "margin": "2026-03-04T22:16:00.000Z",
-    "roe": "2026-03-04T22:16:00.000Z",
-    "pe": "2026-03-04T22:16:00.000Z",
-    "pb": "2026-03-04T22:16:00.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-12-18T22:32:26.645Z",
-   "form": "10-K",
-   "accession": "0001819142-26-000010",
-   "accountingStandard": "US-GAAP",
-   "reportingCurrency": "USD",
-   "revenue": 21000000,
-   "netIncome": -73040000,
-   "equity": 214755000,
-   "equityBasis": "parent",
-   "sharesOutstanding": 330917166,
-   "sharesCheck": "consistent",
-   "sharesBasis": "weighted-diluted",
-   "sharesObservedAt": "2025-12-31",
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "RevenueFromContractWithCustomerExcludingAssessedTax",
-   "coverage": [
-    "revenue",
-    "netIncome",
-    "equity",
-    "sharesOutstanding",
-    "revGrowth",
-    "margin",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 229,
-    "acceptedTimeCount": 229,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": 929.4,
-   "margin": -347.8,
-   "roe": -29.6,
-   "peEarnings": {
-    "basis": "ttm",
-    "concept": "common",
-    "value": -60426000,
-    "through": "2026-09-30",
-    "availableAt": "2026-11-12T21:35:47.000Z",
-    "derivedQuarter": true
-   },
-   "roeBasis": "average-equity",
-   "equityPrior": 278310000,
-   "pbEquity": {
-    "value": 166397000,
-    "periodEnd": "2026-09-30"
-   },
-   "quarterHistory": "2024-12-31::-34.545:d:0.212:0.95;2025-03-31:5.793:-12.432:r:0.155:1.508;2025-06-30:3.527:-22.651:r:0.114:3.009;2025-09-30:7.118:-20.92:r:3.658:3.373;2025-12-31:4.562:-17.037:d:5.154:4.783;2026-03-31:6.711:-12.098:r:6.96:8.183;2026-06-30:5.072:-17.903:r:8.435:7.749;2026-09-30:6.64:-13.386:r:8.422:10.138"
   }
  },
  "scope": "extended",
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3807,
-  "eligible": 3850,
-  "passAttempted": 44,
-  "passUpdated": 1,
+  "classified": 3806,
+  "eligible": 3849,
+  "passAttempted": 43,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
@@ -348519,12 +348422,6 @@
    "description": "General Industrial Machinery & Equipment, NEC",
    "cik": "0001832483",
    "observedAt": "2026-11-30T22:34:21.055Z"
-  },
-  "SES": {
-   "sic": "3690",
-   "description": "Miscellaneous Electrical Machinery, Equipment & Supplies",
-   "cik": "0001819142",
-   "observedAt": "2026-12-18T22:32:20.918Z"
   },
   "SEV": {
    "sic": "3711",
