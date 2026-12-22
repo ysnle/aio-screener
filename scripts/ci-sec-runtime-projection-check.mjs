@@ -62,13 +62,20 @@ for (const token of ['reconcileSecRecord(record)', "from '../src/domain/fundamen
   const record = { equity: 100, observedAt: '2026-06-30', accession: 'a', pit: { observations: { equity: [{ periodEnd: '2026-06-30', accession: 'a', concept: 'StockholdersEquity', value: 80 }] } } };
   if (reconcileSecRecord(structuredClone(record))?.equity !== 80 || reconcileSecEquity(structuredClone(record))?.equity !== 80) fail('reconcileSecRecord must apply the parent-equity repair (reconcileSecEquity)');
   // P1449 deterministic incident fixture: Agilent FY2025 shipped -226M (AOCI-tagged NCI total)
-  // while the same filing's parent StockholdersEquity row held 6,741,000,000.
+  // while the same filing's parent StockholdersEquity row held 6,741,000,000 (alongside comparative FY2024 5,898,000,000).
   const agilentFixture = {
     symbol: 'A',
     equity: -226000000,
     observedAt: '2025-10-31',
     accession: '0001090872-25-000019',
-    pit: { observations: { equity: [{ periodEnd: '2025-10-31', accession: '0001090872-25-000019', concept: 'StockholdersEquity', value: 6741000000 }] } },
+    pit: {
+      observations: {
+        equity: [
+          { periodEnd: '2025-10-31', accession: '0001090872-25-000019', concept: 'StockholdersEquity', value: 6741000000 },
+          { periodEnd: '2024-10-31', accession: '0001090872-25-000019', concept: 'StockholdersEquity', value: 5898000000 },
+        ],
+      },
+    },
   };
   if (reconcileSecRecord(structuredClone(agilentFixture))?.equity !== 6741000000) {
     fail('P1449 fixture: Agilent FY2025 negative AOCI/NCI equity must reconcile to parent StockholdersEquity 6741000000');
@@ -85,21 +92,18 @@ for (const symbol of sourceSymbols) {
   if (projected?.equity !== reconciled?.equity || (projected?.equityConcept ?? undefined) !== (expectedConcept ?? undefined)) {
     fail(`${symbol} projection equity must equal reconcileSecEquity(source record): projected=${projected?.equity} reconciled=${reconciled?.equity}`);
   }
-  // P1449 live invariant: whenever Agilent's latest filing carries a same-filing parent
+  // P1449 live invariant: whenever Agilent's latest filing carries a same-period, same-filing parent
   // StockholdersEquity observation, the shipped projection must equal that parent row (not an NCI/AOCI mis-tag).
   if (symbol === 'A') {
-    const sameFilingParent = (canonical?.pit?.observations?.equity || []).filter(
+    const sameFilingParent = (canonical?.pit?.observations?.equity || []).find(
       (row) =>
+        row.periodEnd === canonical.observedAt &&
+        (!canonical.accession || row.accession === canonical.accession) &&
         row.concept === 'StockholdersEquity' &&
-        Number.isFinite(row.value) &&
-        ((canonical.accession && row.accession === canonical.accession) ||
-          (canonical.observedAt && row.periodEnd === canonical.observedAt)),
+        Number.isFinite(row.value),
     );
-    if (sameFilingParent.length > 0) {
-      const expectedParent = sameFilingParent[sameFilingParent.length - 1].value;
-      if (runtime.data.A.equity !== expectedParent) {
-        fail(`Agilent A shipped equity must equal same-filing parent StockholdersEquity ${expectedParent}: ${runtime.data.A.equity}`);
-      }
+    if (sameFilingParent && runtime.data.A.equity !== sameFilingParent.value) {
+      fail(`Agilent A shipped equity must equal same-filing parent StockholdersEquity ${sameFilingParent.value}: ${runtime.data.A.equity}`);
     }
   }
 }
