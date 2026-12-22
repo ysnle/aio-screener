@@ -57,7 +57,7 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:narrow-burden': '상승이 {uof}에 쏠렸습니다(오른 종목 {a}). 50일선 위 종목은 {b}로 추세 바탕이 약한 편입니다.',
     'flat:favorable': '중기 추세를 받치는 종목이 많습니다. 50일선 위 종목은 {b}, 이날 오른 종목은 {a}였습니다.',
     'flat:neutral': '50일선 위 종목은 {b}로 {bw}입니다. 오른 종목은 {a}입니다.',
-    'flat:burden': '중기 상승세를 받치는 종목이 적습니다. 50일선 위 종목은 {b}, 오른 종목은 {a}였습니다.'
+    'flat:burden': '중기 상승세를 받치는 종목이 적습니다. 오른 종목은 {a}였습니다. 50일선 위 종목이 {b}에서 늘어나는지 봅니다.'
   }),
   // State: the 심리 reference row (fear · even · greed). {n}: components read; {f} on the fear side; {g} on the greed side.
   sentiment: Object.freeze({
@@ -73,7 +73,7 @@ export const SCREEN_TIE_WORDS = Object.freeze({
     'up:even': '오른 날이고 심리도 한쪽으로 기울지 않았습니다. 공포 쪽이 심리 지표 {n} 중 {f}에 머문 것이 이유입니다.',
     'up:greed': '오른 날 심리가 들뜬 쪽으로 기울었습니다. 심리 지표 {n} 중 {g}가 과열 쪽까지 올라 있는 영향입니다.',
     'flat:fear': '공포 신호가 투자 심리를 주도합니다. 심리 지표 {n} 중 {f}가 공포 구간입니다.',
-    'flat:even': '투자 심리는 중립입니다. 공포 쪽이 심리 지표 {n} 중 {f}에 그쳐 어느 쪽도 주도하지 못했습니다.',
+    'flat:even': '투자 심리는 공포와 과열 사이에서 중립입니다. 심리 지표 {n} 중 공포 쪽이 {f}로 어느 쪽도 주도하지 못했습니다.',
     'flat:greed': '투자 심리는 과열 쪽입니다. 심리 지표 {n} 중 {g}가 과열 쪽에 올라 있는 영향입니다.'
   }),
   // State: how the 2-year's gap to the policy midpoint moved over about a month (down · flat · up). {d}: that change.

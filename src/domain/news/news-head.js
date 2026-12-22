@@ -57,7 +57,8 @@ const itemName = (fact) => (fact.event === 'earnings' ? `${fact.label} 실적` :
 export function newsReasonSaid(day, asOf) {
   const ledger = sessionIndexCause(day, asOf);
   if (ledger) return say(`보도가 꼽은 지수 ${ledger.change < 0 ? '하락' : '상승'} 이유는 ${ledger.word}입니다.`);
-  return reportedCauseSaid(reportedIndexCause(day, asOf));
+  const reported = reportedCauseSaid(reportedIndexCause(day, asOf));
+  return reported.text ? say(reported.text + ' 기사 제목만으로는 지수에 미친 영향을 가늠하기 어렵습니다.') : NOTHING;
 }
 
 /** The lede lines: [{ id, label, said }] — the reported reason, then the next item. Each absent without its input. */

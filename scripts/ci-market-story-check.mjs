@@ -833,7 +833,7 @@ await runSections('market-story', [
     assert.equal(said(quiet, 'session').text, '11/24 반도체(SOX) +0.3%, 나스닥 100 +0.2%, S&P 500 +0.1%, 동일가중 +0.1%.', 'v60.55 session-read');
     assert.equal(said(quiet, 'gathered').text, '', 'v60.55 session-read');
     // The head of a quiet day is a rule sentence, never the figure strip (DESIGN §6.2 (c)); the moves line stays figures.
-    assert.equal(quiet.session?.shape?.text, '뚜렷한 방향 없이 나스닥 100은 1% 안에서 움직인 날입니다.', 'v60.86 a quiet day still has a head sentence');
+    assert.equal(quiet.session?.shape?.text, '나스닥 100의 등락 폭이 1% 미만이기 때문에 방향을 단정하기 어렵습니다.', 'v60.86 a quiet day still has a head sentence');
     for (const spx of [0.987, 1.013]) {
       const outside = build(after(day1, '2026-11-24', { sox: 1.003, ndx: 1.002, spx, rsp: 1.001 }), { day: ledger('2026-11-24') });
       assert.match(outside.session.shape.text, /S&P 500/, 'S&P 500 outside the band must be named even on a quiet Nasdaq day');

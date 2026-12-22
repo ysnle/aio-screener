@@ -79,7 +79,7 @@ function quietSaid(rows) {
   }
   const band = `나스닥 100은 ${R.movePct}% 안에서 움직인 날입니다.`;
   if (Number.isFinite(semis) && Math.abs(semis) >= R.movePct) return say(`반도체가 앞서 ${semis > 0 ? '올랐고' : '내렸고'}, ${band}`);
-  return say(`뚜렷한 방향 없이 ${band}`);
+  return say(`나스닥 100의 등락 폭이 ${R.movePct}% 미만이기 때문에 방향을 단정하기 어렵습니다.`);
 }
 
 // The headline while the semiconductors' close is still being collected and the leaders-against-the-market rule cannot
