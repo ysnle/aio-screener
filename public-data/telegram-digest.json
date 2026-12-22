@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T09:22:28.126Z",
-  "attemptedAt": "2026-12-22T09:22:28.126Z",
-  "lastSuccessfulAt": "2026-12-22T09:22:28.126Z",
+  "generatedAt": "2026-12-22T09:52:43.287Z",
+  "attemptedAt": "2026-12-22T09:52:43.287Z",
+  "lastSuccessfulAt": "2026-12-22T09:52:43.287Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-08T09:22:22.701Z",
-  "until": "2026-12-22T09:22:22.701Z",
+  "since": "2026-12-08T09:52:39.390Z",
+  "until": "2026-12-22T09:52:39.390Z",
   "current24hWindow": {
     "start": "2026-12-20T23:00:00.000Z",
     "end": "2026-12-21T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 962,
-      "freshCount": 20,
-      "eligibleTextCount": 935,
+      "count": 966,
+      "freshCount": 40,
+      "eligibleTextCount": 939,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72228
+      "lastPostId": 72234
     },
     {
       "channel": "bornlupin",
@@ -111,9 +111,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 726,
+      "count": 725,
       "freshCount": 16,
-      "eligibleTextCount": 726,
+      "eligibleTextCount": 725,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
@@ -137,49 +137,51 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1917,
-  "retainedItemCount": 390,
+  "count": 1920,
+  "retainedItemCount": 408,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1917,
-    "eligibleTextCount": 1890,
+    "observedCount": 1920,
+    "eligibleTextCount": 1893,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 709,
-    "photoPostCount": 618,
+    "mediaAttachedCount": 713,
+    "photoPostCount": 621,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
     "highSignalCount": 481,
-    "broadSignalCount": 932,
+    "broadSignalCount": 933,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 19.2,
+    "selectedRawCoveragePct": 19.1,
     "selectedOfObservedPct": 18.9,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 607,
-    "geo": 214,
-    "market-note": 648,
+    "geo": 215,
+    "japan": 61,
+    "semi": 609,
+    "power": 249,
+    "healthcare": 96,
+    "kr-market": 88,
+    "market-note": 647,
     "macro": 337,
-    "power": 248,
     "ai-policy": 226,
-    "japan": 60,
-    "kr-market": 87,
     "flows": 47,
     "equity": 104,
     "earnings": 224,
     "media-only": 26,
     "optical": 13,
-    "healthcare": 95,
     "credit": 79,
     "insider": 4,
     "crypto": 3
   },
   "tickerCounts": {
-    "NVDA": 236,
+    "NVDA": 237,
+    "AMD": 15,
+    "AVGO": 38,
     "PLTR": 12,
     "GOOG": 67,
     "MSFT": 62,
@@ -190,12 +192,10 @@
     "META": 17,
     "MU": 78,
     "TSLA": 25,
-    "AMD": 14,
     "T": 2,
     "TSM": 40,
     "AAPL": 19,
     "ZS": 1,
-    "AVGO": 37,
     "005930.KS": 43,
     "066570.KS": 2,
     "8035.T": 1,
@@ -274,19 +274,19 @@
     "SNPS": 1
   },
   "themes": [
-    "Market Notes (648 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
-    "Semiconductors/Memory (607 posts in 14-day research window): >>Citrini의 2027년 27개 투자 기회: AI 인프라 수혜주 투자에서 벗어나 저가 스토리지와 소버린 AI 주목, HBM 장비와 광모듈은 공매도 •요약 : Citrini는 AI 연산 인프라에 대한 무조건적인 투자 수혜 국면이 끝나고, 2027년은 AI 산업의 옥석 가리기가 진행되는 ‘AI 선별의 해’가 될...",
+    "Market Notes (647 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
+    "Semiconductors/Memory (609 posts in 14-day research window): >>Citrini의 2027년 27개 투자 기회: AI 인프라 수혜주 투자에서 벗어나 저가 스토리지와 소버린 AI 주목, HBM 장비와 광모듈은 공매도 •요약 : Citrini는 AI 연산 인프라에 대한 무조건적인 투자 수혜 국면이 끝나고, 2027년은 AI 산업의 옥석 가리기가 진행되는 ‘AI 선별의 해’가 될...",
     "Macro/Rates (337 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한...",
-    "AI Power/Grid (248 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "AI Power/Grid (249 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
     "AI Policy/Export Controls (226 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
     "Earnings/Corporate (224 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Geopolitics (214 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
+    "Geopolitics (215 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
     "Equity/Analyst (104 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 236,
+      "count": 237,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한..."
     },
     {
@@ -321,7 +321,7 @@
     },
     {
       "key": "AVGO",
-      "count": 37,
+      "count": 38,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과...."
     },
     {
@@ -361,7 +361,7 @@
       "topics": [
         "geo"
       ],
-      "count": 214,
+      "count": 215,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 607,
+      "count": 609,
       "focus": ">>Citrini의 2027년 27개 투자 기회: AI 인프라 수혜주 투자에서 벗어나 저가 스토리지와 소버린 AI 주목, HBM 장비와 광모듈은 공매도 •요약 : Citrini는 AI 연산 인프라에 대한 무조건적인 투자 수혜 국면이 끝나고, 2027년은 AI 산업의 옥석 가리기가 진행되는 ‘AI 선별의 해’가 될..."
     },
     {
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 248,
+      "count": 249,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -415,8 +415,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 87,
-      "focus": "No retained full-text sample; 87 observed posts in the 14-day research window."
+      "count": 88,
+      "focus": "코스피 야간선물"
     },
     {
       "id": "equity",
@@ -451,7 +451,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 95,
+      "count": 96,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -460,7 +460,7 @@
       "topics": [
         "japan"
       ],
-      "count": 60,
+      "count": 61,
       "focus": "앤트로픽, 삼성SDS·LG CNS·SK AX 손잡고 韓 기업용 AI 시장 공략 韓·日서 ‘클로드’ 리셀러 프로그램 출범 양국에서 9개사 참여 클로드 기업 판매망 확대 앤트로픽이 한국과 일본에서 현지 협력사를..."
     },
     {
@@ -487,7 +487,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 648,
+      "count": 647,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
     }
   ],
@@ -1644,6 +1644,48 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72233",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72233",
+      "datetime": "2026-12-22T09:34:10.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "score": 63,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD"
+      ],
+      "summary": "미국 정부가 중국 기업의 미국 내 인공지능(AI) 컴퓨팅 자원 원격 접근을 차단하는 방안 추진. 하워드 러트닉 미국 상무장관은 중국 기업들이 미국 데이터센터의 AI 연산 능력에 원격으로 접근하지 못하도록 하는..."
+    },
+    {
+      "id": "insidertracking/72230",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72230",
+      "datetime": "2026-12-22T09:28:07.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 55,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "NVDA",
+        "AVGO"
+      ],
+      "summary": "브로드컴의 새로운 AI 반도체 ‘할라피뇨’와 엔비디아 루빈의 성능 비교, 향후 사업 확대 가능성까지 정리했습니다."
+    },
+    {
       "id": "HANAchina/74423",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74423",
@@ -2276,6 +2318,7 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -2284,9 +2327,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을..."
     },
     {
       "id": "insidertracking/72197",
@@ -2299,10 +2341,10 @@
       ],
       "score": 51,
       "hasText": true,
-      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘.",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘."
     },
     {
       "id": "insidertracking/72191",
@@ -7314,44 +7356,6 @@
       ]
     },
     {
-      "id": "insidertracking/71875",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71875",
-      "datetime": "2026-12-16T21:24:08.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "semi"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "미국 레딧 관심도 엔비디아→앤트로픽→마이크론",
-      "tickers": [
-        "NVDA",
-        "MU"
-      ]
-    },
-    {
-      "id": "insidertracking/71874",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71874",
-      "datetime": "2026-12-16T21:18:58.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "semi"
-      ],
-      "score": 67,
-      "hasText": true,
-      "summary": "트럼프 대통령, 미국과 중국 간 반도체 및 인공지능(AI) 분야 협력 가능성 시사. • 미국은 최첨단 반도체를 제외한 반도체 분야에서 중국과 협력할 의향 표명. • 트럼프 대통령은 시진핑 중국 국가주석과 북한...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21634",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21634",
@@ -8325,6 +8329,7 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -8333,9 +8338,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "이스라엘 베냐민 네타냐후 전 총리의 이란 관련 발언 > 이 정권은 반드시 사라져야 한다. 테헤란의 광신적인 정권이 존속하는 한, 아무리 심각한 타격을 입고 패배해 약화되더라도 대량살상무기 개발을 위한 노력을..."
     },
     {
       "id": "insidertracking/72197",
@@ -8348,10 +8352,10 @@
       ],
       "score": 51,
       "hasText": true,
-      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘.",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘."
     },
     {
       "id": "insidertracking/72191",
