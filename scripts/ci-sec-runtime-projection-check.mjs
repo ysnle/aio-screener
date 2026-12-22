@@ -61,6 +61,18 @@ for (const token of ['reconcileSecRecord(record)', "from '../src/domain/fundamen
   // The builder's reconcileSecRecord carries the parent-equity repair: a same-filing StockholdersEquity row replaces the total.
   const record = { equity: 100, observedAt: '2026-06-30', accession: 'a', pit: { observations: { equity: [{ periodEnd: '2026-06-30', accession: 'a', concept: 'StockholdersEquity', value: 80 }] } } };
   if (reconcileSecRecord(structuredClone(record))?.equity !== 80 || reconcileSecEquity(structuredClone(record))?.equity !== 80) fail('reconcileSecRecord must apply the parent-equity repair (reconcileSecEquity)');
+  // P1449 deterministic incident fixture: Agilent FY2025 shipped -226M (AOCI-tagged NCI total)
+  // while the same filing's parent StockholdersEquity row held 6,741,000,000.
+  const agilentFixture = {
+    symbol: 'A',
+    equity: -226000000,
+    observedAt: '2025-10-31',
+    accession: '0001090872-25-000019',
+    pit: { observations: { equity: [{ periodEnd: '2025-10-31', accession: '0001090872-25-000019', concept: 'StockholdersEquity', value: 6741000000 }] } },
+  };
+  if (reconcileSecRecord(structuredClone(agilentFixture))?.equity !== 6741000000) {
+    fail('P1449 fixture: Agilent FY2025 negative AOCI/NCI equity must reconcile to parent StockholdersEquity 6741000000');
+  }
 }
 for (const symbol of sourceSymbols) {
   const canonical = source.data[symbol];
@@ -73,11 +85,21 @@ for (const symbol of sourceSymbols) {
   if (projected?.equity !== reconciled?.equity || (projected?.equityConcept ?? undefined) !== (expectedConcept ?? undefined)) {
     fail(`${symbol} projection equity must equal reconcileSecEquity(source record): projected=${projected?.equity} reconciled=${reconciled?.equity}`);
   }
-  // P1449 incident pin: Agilent FY2025 shipped -226M (AOCI-tagged NCI total) while the same
-  // filing's parent StockholdersEquity row holds 6,741,000,000.
-  if (symbol === 'A' && canonical?.pit?.observations?.equity?.some((row) => row.concept === 'StockholdersEquity' && Number.isFinite(row.value))) {
-    if (runtime.data.A.equity !== 6741000000) {
-      fail(`Agilent A shipped equity must be the parent value 6741000000: ${runtime.data.A.equity}`);
+  // P1449 live invariant: whenever Agilent's latest filing carries a same-filing parent
+  // StockholdersEquity observation, the shipped projection must equal that parent row (not an NCI/AOCI mis-tag).
+  if (symbol === 'A') {
+    const sameFilingParent = (canonical?.pit?.observations?.equity || []).filter(
+      (row) =>
+        row.concept === 'StockholdersEquity' &&
+        Number.isFinite(row.value) &&
+        ((canonical.accession && row.accession === canonical.accession) ||
+          (canonical.observedAt && row.periodEnd === canonical.observedAt)),
+    );
+    if (sameFilingParent.length > 0) {
+      const expectedParent = sameFilingParent[sameFilingParent.length - 1].value;
+      if (runtime.data.A.equity !== expectedParent) {
+        fail(`Agilent A shipped equity must equal same-filing parent StockholdersEquity ${expectedParent}: ${runtime.data.A.equity}`);
+      }
     }
   }
 }
