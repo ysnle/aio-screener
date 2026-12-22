@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T20:52:02.085Z",
-  "attemptedAt": "2026-12-22T20:52:02.085Z",
-  "lastSuccessfulAt": "2026-12-22T20:52:02.085Z",
+  "generatedAt": "2026-12-22T21:25:56.060Z",
+  "attemptedAt": "2026-12-22T21:25:56.060Z",
+  "lastSuccessfulAt": "2026-12-22T21:25:56.060Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-08T20:51:58.621Z",
-  "until": "2026-12-22T20:51:58.621Z",
+  "since": "2026-12-08T21:25:50.360Z",
+  "until": "2026-12-22T21:25:50.360Z",
   "current24hWindow": {
     "start": "2026-12-20T23:00:00.000Z",
     "end": "2026-12-21T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 966,
-      "freshCount": 20,
-      "eligibleTextCount": 939,
+      "count": 946,
+      "freshCount": 40,
+      "eligibleTextCount": 919,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72248
+      "lastPostId": 72249
     },
     {
       "channel": "bornlupin",
@@ -137,70 +137,70 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1913,
-  "retainedItemCount": 388,
+  "count": 1893,
+  "retainedItemCount": 401,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1913,
-    "eligibleTextCount": 1886,
+    "observedCount": 1893,
+    "eligibleTextCount": 1866,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 712,
-    "photoPostCount": 619,
+    "mediaAttachedCount": 696,
+    "photoPostCount": 604,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 479,
-    "broadSignalCount": 929,
+    "highSignalCount": 471,
+    "broadSignalCount": 917,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 19.2,
-    "selectedOfObservedPct": 18.9,
+    "selectedRawCoveragePct": 19.4,
+    "selectedOfObservedPct": 19.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "power": 250,
-    "macro": 340,
-    "earnings": 221,
+    "credit": 78,
+    "macro": 334,
+    "geo": 217,
+    "semi": 600,
+    "power": 248,
+    "earnings": 217,
     "japan": 61,
-    "semi": 608,
-    "market-note": 646,
-    "geo": 220,
-    "ai-policy": 227,
-    "credit": 79,
-    "healthcare": 94,
-    "kr-market": 84,
+    "market-note": 642,
+    "ai-policy": 224,
+    "healthcare": 92,
+    "kr-market": 83,
     "flows": 45,
-    "equity": 100,
+    "equity": 98,
     "media-only": 26,
     "optical": 13,
     "insider": 4,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 236,
+    "GOOG": 69,
     "TSLA": 24,
-    "ORCL": 21,
-    "SMCI": 4,
-    "NVDA": 240,
+    "ORCL": 20,
+    "SMCI": 3,
     "AMD": 18,
     "PLTR": 13,
     "IONQ": 3,
-    "GOOG": 68,
     "009150.KS": 2,
-    "MU": 76,
-    "AVGO": 37,
-    "MSFT": 57,
-    "AMZN": 68,
+    "MU": 75,
+    "AVGO": 36,
+    "MSFT": 53,
+    "AMZN": 65,
     "042700.KS": 1,
     "000660.KS": 33,
     "BCS": 3,
-    "META": 16,
+    "META": 15,
     "T": 2,
     "TSM": 38,
     "AAPL": 19,
     "ZS": 1,
-    "005930.KS": 43,
+    "005930.KS": 42,
     "066570.KS": 2,
     "8035.T": 1,
     "2454.TW": 5,
@@ -237,7 +237,7 @@
     "ASX": 1,
     "COHU": 1,
     "DB": 2,
-    "ADBE": 6,
+    "ADBE": 5,
     "NKE": 1,
     "018260.KS": 2,
     "NET": 3,
@@ -268,50 +268,47 @@
     "SMTC": 1,
     "CRM": 1,
     "SPGI": 1,
-    "RIO": 1,
-    "AVAV": 1,
-    "LULU": 1,
-    "SNPS": 1
+    "RIO": 1
   },
   "themes": [
-    "Market Notes (646 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
-    "Semiconductors/Memory (608 posts in 14-day research window): 엔비디아( $NVDA ) 젠슨 황 인터뷰 ( No Priors ) 젠슨 황 × 개빈 베이커 1. GPU 임대 사업 도입 및 대규모 반복 매출 창출 이번 인터뷰에서 가장 중요한 변화는 엔비디아의 새로운 비즈니스 모델 입니다. 신뢰도가 높은 미국 및 글로벌 파트너에게는 기존처럼 GPU 판매 유지 수출통제 관련 우려가...",
-    "Macro/Rates (340 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Power/Grid (250 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "AI Policy/Export Controls (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
-    "Earnings/Corporate (221 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Geopolitics (220 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • SAP (SAP) — AI 기반 기업 경영계획 플랫폼 피그먼트(Pigment) 인수를 위한 독점 협상에 돌입. 인수 완료 시 SAP의 Business Data Cloud 및 AI 어시스턴트 Joule과 통합할 예정이며, 규제 승인 등을...",
-    "Equity/Analyst (100 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
+    "Market Notes (642 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
+    "Semiconductors/Memory (600 posts in 14-day research window): 엔비디아( $NVDA ) 젠슨 황 인터뷰 ( No Priors ) 젠슨 황 × 개빈 베이커 1. GPU 임대 사업 도입 및 대규모 반복 매출 창출 이번 인터뷰에서 가장 중요한 변화는 엔비디아의 새로운 비즈니스 모델 입니다. 신뢰도가 높은 미국 및 글로벌 파트너에게는 기존처럼 GPU 판매 유지 수출통제 관련 우려가...",
+    "Macro/Rates (334 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한...",
+    "AI Power/Grid (248 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "AI Policy/Export Controls (224 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+    "Geopolitics (217 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • SAP (SAP) — AI 기반 기업 경영계획 플랫폼 피그먼트(Pigment) 인수를 위한 독점 협상에 돌입. 인수 완료 시 SAP의 Business Data Cloud 및 AI 어시스턴트 Joule과 통합할 예정이며, 규제 승인 등을...",
+    "Earnings/Corporate (217 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Equity/Analyst (98 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 240,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • SAP (SAP) — AI 기반 기업 경영계획 플랫폼 피그먼트(Pigment) 인수를 위한 독점 협상에 돌입. 인수 완료 시 SAP의 Business Data Cloud 및 AI 어시스턴트 Joule과 통합할 예정이며, 규제 승인 등을..."
+      "count": 236,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외 정보기관의 위협에 대응하기 위해 AI 연구기업들과 협력 중인 것으로 전해져. 중국은 해당 협력을 비판했으며..."
     },
     {
       "key": "MU",
-      "count": 76,
+      "count": 75,
       "text": "애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
     },
     {
       "key": "GOOG",
-      "count": 68,
-      "text": "엔비디아( $NVDA ) 젠슨 황 인터뷰 ( No Priors ) 젠슨 황 × 개빈 베이커 1. GPU 임대 사업 도입 및 대규모 반복 매출 창출 이번 인터뷰에서 가장 중요한 변화는 엔비디아의 새로운 비즈니스 모델 입니다. 신뢰도가 높은 미국 및 글로벌 파트너에게는 기존처럼 GPU 판매 유지 수출통제 관련 우려가..."
+      "count": 69,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외 정보기관의 위협에 대응하기 위해 AI 연구기업들과 협력 중인 것으로 전해져. 중국은 해당 협력을 비판했으며..."
     },
     {
       "key": "AMZN",
-      "count": 68,
+      "count": 65,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
       "key": "MSFT",
-      "count": 57,
+      "count": 53,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     },
     {
       "key": "005930.KS",
-      "count": 43,
+      "count": 42,
       "text": "KB證 “메모리 품귀 2028년까지 간다…삼성전자·SK하이닉스 수혜 지속” KB증권은 글로벌 메모리 공급 부족이 2028년까지 이어질 것으로 전망했다 . AI 데이터센터 수요가 예상보다 강한 데다 HBM 생산..."
     },
     {
@@ -321,7 +318,7 @@
     },
     {
       "key": "AVGO",
-      "count": 37,
+      "count": 36,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과...."
     },
     {
@@ -336,7 +333,7 @@
     },
     {
       "key": "ORCL",
-      "count": 21,
+      "count": 20,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가 하락을 반영해 투자의견을 상향했으나, 대마초 사업 임차인의 신용도와 IQHQ 투자 관련 불확실성은 여전히 우려...."
     },
     {
@@ -352,8 +349,8 @@
       "topics": [
         "macro"
       ],
-      "count": 340,
-      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
+      "count": 334,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고 트럼프 대통령에게 송부. 해당 법안은 첨단 AI 반도체 수출에 대한 의회의 권한 확대, 반도체 밀수 방지를 위한..."
     },
     {
       "id": "geo",
@@ -361,7 +358,7 @@
       "topics": [
         "geo"
       ],
-      "count": 220,
+      "count": 217,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • SAP (SAP) — AI 기반 기업 경영계획 플랫폼 피그먼트(Pigment) 인수를 위한 독점 협상에 돌입. 인수 완료 시 SAP의 Business Data Cloud 및 AI 어시스턴트 Joule과 통합할 예정이며, 규제 승인 등을..."
     },
     {
@@ -370,8 +367,8 @@
       "topics": [
         "credit"
       ],
-      "count": 79,
-      "focus": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가 하락을 반영해 투자의견을 상향했으나, 대마초 사업 임차인의 신용도와 IQHQ 투자 관련 불확실성은 여전히 우려...."
+      "count": 78,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외 정보기관의 위협에 대응하기 위해 AI 연구기업들과 협력 중인 것으로 전해져. 중국은 해당 협력을 비판했으며..."
     },
     {
       "id": "semi",
@@ -379,7 +376,7 @@
       "topics": [
         "semi"
       ],
-      "count": 608,
+      "count": 600,
       "focus": "엔비디아( $NVDA ) 젠슨 황 인터뷰 ( No Priors ) 젠슨 황 × 개빈 베이커 1. GPU 임대 사업 도입 및 대규모 반복 매출 창출 이번 인터뷰에서 가장 중요한 변화는 엔비디아의 새로운 비즈니스 모델 입니다. 신뢰도가 높은 미국 및 글로벌 파트너에게는 기존처럼 GPU 판매 유지 수출통제 관련 우려가..."
     },
     {
@@ -397,7 +394,7 @@
       "topics": [
         "power"
       ],
-      "count": 250,
+      "count": 248,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -406,7 +403,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 227,
+      "count": 224,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
@@ -415,7 +412,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 84,
+      "count": 83,
       "focus": "코스피 야간선물"
     },
     {
@@ -424,7 +421,7 @@
       "topics": [
         "equity"
       ],
-      "count": 100,
+      "count": 98,
       "focus": "애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
     },
     {
@@ -442,7 +439,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 221,
+      "count": 217,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -451,7 +448,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 94,
+      "count": 92,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -487,7 +484,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 646,
+      "count": 642,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
     }
   ],
@@ -741,6 +738,26 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "insidertracking/72249",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72249",
+      "datetime": "2026-12-22T21:24:42.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GOOG"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외..."
+    },
+    {
       "id": "insidertracking/72246",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72246",
@@ -858,15 +875,18 @@
       "datetime": "2026-12-22T04:37:21.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고..."
     },
     {
       "id": "insidertracking/72188",
@@ -1454,24 +1474,6 @@
       ]
     },
     {
-      "id": "insidertracking/72014",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72014",
-      "datetime": "2026-12-18T11:55:27.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "semi",
-        "power"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 마이크론 (MU) — 7거래일 동안 약 190억 달러를 투입해 자사주 2,500만 주를 매입했으며, 이는 전체 발행주식의 약 2%에 해당....",
-      "tickers": [
-        "AMZN",
-        "MU"
-      ]
-    },
-    {
       "id": "bornlupin/21672",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21672",
@@ -1642,6 +1644,26 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/72249",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72249",
+      "datetime": "2026-12-22T21:24:42.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GOOG"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외..."
+    },
     {
       "id": "HANAchina/74439",
       "channel": "HANAchina",
@@ -2029,7 +2051,7 @@
       "datetime": "2026-12-22T07:04:07.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 51,
       "hasText": true,
@@ -2039,10 +2061,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "로이터에 따르면 바이트댄스, 알리바바, 텐센트 등 중국 기업들이 인텔의 크레센트 아일랜드 AI 칩 200만 개 이상을 구매하기로 약속했으며, 잠재적 계약 규모는 200억 달러를 초과할 가능성. 아직 확정...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "로이터에 따르면 바이트댄스, 알리바바, 텐센트 등 중국 기업들이 인텔의 크레센트 아일랜드 AI 칩 200만 개 이상을 구매하기로 약속했으며, 잠재적 계약 규모는 200억 달러를 초과할 가능성. 아직 확정..."
     },
     {
       "id": "HANAchina/74417",
@@ -2102,13 +2124,15 @@
       "datetime": "2026-12-22T05:26:03.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "ai-policy"
+        "ai-policy",
+        "geo",
+        "semi"
       ],
+      "lead": 1,
       "score": 67,
       "hasText": true,
-      "summary": "중국 상무부가 미국의 ‘2026년 수출통제 현대화법’에 대해 시장 원칙을 위반하는 조치라며, 미국이 이를 강행할 경우 단호한 대응 조치를 취하겠다고 경고. 중국 상무부 대변인은 미국 의회의 해당 법안 심의 및...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "중국 상무부가 미국의 ‘2026년 수출통제 현대화법’에 대해 시장 원칙을 위반하는 조치라며, 미국이 이를 강행할 경우 단호한 대응 조치를 취하겠다고 경고. 중국 상무부 대변인은 미국 의회의 해당 법안 심의 및..."
     },
     {
       "id": "bornlupin/21729",
@@ -2131,7 +2155,10 @@
       "datetime": "2026-12-22T04:54:28.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 97,
       "hasText": true,
@@ -2141,11 +2168,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 선물 현황 • 다우: 49,874.5 (+0.15%) • S&P500: 7,343.8 (-0.07%) • 나스닥100:...",
       "tickers": [
         "NVDA",
         "PLTR"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 선물 현황 • 다우: 49,874.5 (+0.15%) • S&P500: 7,343.8 (-0.07%) • 나스닥100:..."
     },
     {
       "id": "HANAchina/74408",
@@ -2183,15 +2210,18 @@
       "datetime": "2026-12-22T04:37:21.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 미국 의회는 중국을 대상으로 AI 반도체 수출 통제를 대폭 강화하는 MATCH Act를 최종 통과시키고..."
     },
     {
       "id": "HANAchina/74406",
@@ -2311,8 +2341,8 @@
       ],
       "score": 50,
       "hasText": true,
-      "summary": "앤트로픽이 12월 22일 인공지능(AI)의 자체 성능 개선 속도를 제한하는 새로운 통제 체계를 시범 운영했다고 발표. 앤트로픽은 최근 14일간 진행한 시범 운영에서 새로운 내부 최첨단 AI 모델을 안전성...",
-      "tickers": []
+      "tickers": [],
+      "summary": "앤트로픽이 12월 22일 인공지능(AI)의 자체 성능 개선 속도를 제한하는 새로운 통제 체계를 시범 운영했다고 발표. 앤트로픽은 최근 14일간 진행한 시범 운영에서 새로운 내부 최첨단 AI 모델을 안전성..."
     },
     {
       "id": "bornlupin/21727",
@@ -2573,10 +2603,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "백악관은 트럼프 대통령이 2027년 1월 11일 자정(동부 시간)부터 무연탄 수입품에 대해 100%의 관세를 부과할 것이라고 밝힘.",
-      "tickers": []
+      "tickers": [],
+      "summary": "백악관은 트럼프 대통령이 2027년 1월 11일 자정(동부 시간)부터 무연탄 수입품에 대해 100%의 관세를 부과할 것이라고 밝힘."
     },
     {
       "id": "insidertracking/72208",
@@ -2585,7 +2616,8 @@
       "datetime": "2026-12-21T21:45:02.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
       "score": 80,
       "hasText": true,
@@ -2595,8 +2627,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 하원, 중국 첨단 AI 반도체 수출 제한 법안 331대 0 만장일치 통과 미국 하원이 중국과 기타 수출 제한 대상 국가에 대한 첨단 인공지능(AI) 반도체 수출 규제를 강화하는 법안을 찬성 331표,...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미국 하원, 중국 첨단 AI 반도체 수출 제한 법안 331대 0 만장일치 통과 미국 하원이 중국과 기타 수출 제한 대상 국가에 대한 첨단 인공지능(AI) 반도체 수출 규제를 강화하는 법안을 찬성 331표,..."
     },
     {
       "id": "insidertracking/72200",
@@ -7118,28 +7150,6 @@
       ]
     },
     {
-      "id": "insidertracking/71902",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71902",
-      "datetime": "2026-12-17T02:24:46.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "엔비디아 오버나잇",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21650",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21650",
@@ -8299,10 +8309,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "백악관은 트럼프 대통령이 2027년 1월 11일 자정(동부 시간)부터 무연탄 수입품에 대해 100%의 관세를 부과할 것이라고 밝힘.",
-      "tickers": []
+      "tickers": [],
+      "summary": "백악관은 트럼프 대통령이 2027년 1월 11일 자정(동부 시간)부터 무연탄 수입품에 대해 100%의 관세를 부과할 것이라고 밝힘."
     },
     {
       "id": "insidertracking/72208",
@@ -8311,7 +8322,8 @@
       "datetime": "2026-12-21T21:45:02.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi"
+        "semi",
+        "power"
       ],
       "score": 80,
       "hasText": true,
@@ -8321,8 +8333,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 하원, 중국 첨단 AI 반도체 수출 제한 법안 331대 0 만장일치 통과 미국 하원이 중국과 기타 수출 제한 대상 국가에 대한 첨단 인공지능(AI) 반도체 수출 규제를 강화하는 법안을 찬성 331표,...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미국 하원, 중국 첨단 AI 반도체 수출 제한 법안 331대 0 만장일치 통과 미국 하원이 중국과 기타 수출 제한 대상 국가에 대한 첨단 인공지능(AI) 반도체 수출 규제를 강화하는 법안을 찬성 331표,..."
     },
     {
       "id": "insidertracking/72200",
@@ -10611,6 +10623,46 @@
       "surprise": 1000,
       "date": "2026-12-10",
       "post": "insidertracking/71423"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@OpenAI|deal|Anthropic|2026-12-23",
+      "ticker": null,
+      "entity": "@OpenAI",
+      "event": "deal",
+      "counterparty": "Anthropic",
+      "topic": "encryption",
+      "unconfirmed": false,
+      "date": "2026-12-23",
+      "at": "2026-12-22T21:24:42.000Z",
+      "post": "insidertracking/72249"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|export|2026-12-23",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": "export",
+      "unconfirmed": true,
+      "date": "2026-12-23",
+      "at": "2026-12-22T21:24:42.000Z",
+      "post": "insidertracking/72249"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|META|regulatory|lawsuit|2026-12-23",
+      "ticker": "META",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": "lawsuit",
+      "unconfirmed": false,
+      "date": "2026-12-23",
+      "at": "2026-12-22T21:24:42.000Z",
+      "post": "insidertracking/72249"
     },
     {
       "kind": "event",
@@ -13212,57 +13264,6 @@
       "post": "HANAchina/74191",
       "posts": [
         "HANAchina/74191"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@OpenAI|regulatory|ai-safety|2026-12-16",
-      "ticker": null,
-      "entity": "@OpenAI",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": "ai-safety",
-      "unconfirmed": false,
-      "date": "2026-12-16",
-      "at": "2026-12-15T21:05:00.000Z",
-      "post": "insidertracking/71773",
-      "posts": [
-        "insidertracking/71773"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@OpenAI|statement|ai-safety|2026-12-16",
-      "ticker": null,
-      "entity": "@OpenAI",
-      "event": "statement",
-      "counterparty": null,
-      "topic": "ai-safety",
-      "unconfirmed": false,
-      "date": "2026-12-16",
-      "at": "2026-12-15T21:06:34.000Z",
-      "post": "insidertracking/71774",
-      "posts": [
-        "insidertracking/71774"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@OpenAI|regulatory|-|2026-12-16",
-      "ticker": null,
-      "entity": "@OpenAI",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-16",
-      "at": "2026-12-15T21:06:34.000Z",
-      "post": "insidertracking/71774",
-      "posts": [
-        "insidertracking/71774"
       ]
     }
   ]
