@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T00:52:40.620Z",
-  "attemptedAt": "2026-12-22T00:52:40.620Z",
-  "lastSuccessfulAt": "2026-12-22T00:52:40.620Z",
+  "generatedAt": "2026-12-22T01:24:03.523Z",
+  "attemptedAt": "2026-12-22T01:24:03.523Z",
+  "lastSuccessfulAt": "2026-12-22T01:24:03.523Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-08T00:52:35.043Z",
-  "until": "2026-12-22T00:52:35.043Z",
+  "since": "2026-12-08T01:23:59.102Z",
+  "until": "2026-12-22T01:23:59.102Z",
   "current24hWindow": {
     "start": "2026-12-20T23:00:00.000Z",
     "end": "2026-12-21T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 980,
-      "freshCount": 40,
-      "eligibleTextCount": 952,
+      "count": 978,
+      "freshCount": 20,
+      "eligibleTextCount": 950,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 242,
+      "count": 241,
       "freshCount": 18,
-      "eligibleTextCount": 242,
+      "eligibleTextCount": 241,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 732,
-      "freshCount": 37,
-      "eligibleTextCount": 732,
+      "count": 738,
+      "freshCount": 38,
+      "eligibleTextCount": 738,
       "selectedCount": 121,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74394
+      "lastPostId": 74400
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,40 +137,40 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1954,
-  "retainedItemCount": 412,
+  "count": 1957,
+  "retainedItemCount": 404,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1954,
-    "eligibleTextCount": 1926,
+    "observedCount": 1957,
+    "eligibleTextCount": 1929,
     "mediaOnlyCount": 28,
     "mediaAttachedCount": 724,
     "photoPostCount": 633,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
     "highSignalCount": 493,
-    "broadSignalCount": 960,
+    "broadSignalCount": 962,
     "selectedRawCount": 361,
     "selectedEligibleCount": 361,
     "selectedRawCoveragePct": 18.7,
-    "selectedOfObservedPct": 18.5,
+    "selectedOfObservedPct": 18.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "media-only": 27,
+    "market-note": 659,
     "macro": 340,
-    "earnings": 233,
-    "ai-policy": 217,
-    "market-note": 658,
-    "semi": 625,
+    "earnings": 234,
+    "ai-policy": 219,
+    "equity": 107,
+    "semi": 626,
+    "japan": 59,
+    "media-only": 27,
     "power": 258,
-    "japan": 58,
     "geo": 216,
     "optical": 14,
-    "equity": 107,
     "healthcare": 97,
     "credit": 82,
     "kr-market": 90,
@@ -189,7 +189,7 @@
     "PLTR": 11,
     "TSLA": 26,
     "AMD": 15,
-    "AMZN": 77,
+    "AMZN": 76,
     "T": 2,
     "TSM": 43,
     "AAPL": 20,
@@ -276,12 +276,12 @@
     "WFC": 1
   },
   "themes": [
-    "Market Notes (658 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 일부 경영진이 지난 5월 기준 14만1,000명이었던 전체 임직원 수를 10만 명 미만으로 줄이는 방안을...",
-    "Semiconductors/Memory (625 posts in 14-day research window): >>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을 반영해 2026~2028년 CoWoS 전체 수요 전망을 각각 4%, 5%, 6% 하향 조정했음. 2025년...",
-    "Macro/Rates (340 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은 Artificial Analysis 지능지수에서 65점을 기록하며 GPT-6.3 Astra(61점)를 추월했으며,...",
+    "Market Notes (659 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
+    "Semiconductors/Memory (626 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이...",
+    "Macro/Rates (340 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
     "AI Power/Grid (258 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "Earnings/Corporate (233 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "AI Policy/Export Controls (217 posts in 14-day research window): 2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은...",
+    "Earnings/Corporate (234 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "AI Policy/Export Controls (219 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
     "Geopolitics (216 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
     "Equity/Analyst (107 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
   ],
@@ -289,7 +289,7 @@
     {
       "key": "NVDA",
       "count": 248,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은 Artificial Analysis 지능지수에서 65점을 기록하며 GPT-6.3 Astra(61점)를 추월했으며,..."
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
       "key": "MU",
@@ -298,8 +298,8 @@
     },
     {
       "key": "AMZN",
-      "count": 77,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은 Artificial Analysis 지능지수에서 65점을 기록하며 GPT-6.3 Astra(61점)를 추월했으며,..."
+      "count": 76,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
       "key": "GOOG",
@@ -355,7 +355,7 @@
         "macro"
       ],
       "count": 340,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은 Artificial Analysis 지능지수에서 65점을 기록하며 GPT-6.3 Astra(61점)를 추월했으며,..."
+      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
       "id": "geo",
@@ -373,7 +373,7 @@
         "credit"
       ],
       "count": 82,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥: 25,017.28 (+0.52%) • 러셀 2000: 2,692.74 (+0.21%) • VIX:..."
+      "focus": ">>AI 투자 회의론과 증시 급락, 대만 기업의 내년 해외 자금조달 난이도 상승 (대만경제일보) •대만 기업들은 올해 AI 투자 열풍에 힘입어 해외 자금조달 규모가 사상 최대치를 기록했으나, 최근 AI 투자..."
     },
     {
       "id": "semi",
@@ -381,8 +381,8 @@
       "topics": [
         "semi"
       ],
-      "count": 625,
-      "focus": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을 반영해 2026~2028년 CoWoS 전체 수요 전망을 각각 4%, 5%, 6% 하향 조정했음. 2025년..."
+      "count": 626,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이..."
     },
     {
       "id": "optical",
@@ -408,8 +408,8 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 217,
-      "focus": "2027년, AI 발전 속도 10배 가속화 현재 AI 산업의 1년은 과거 기술 사이클의 2~3년에 해당. 불과 1년 전 출시된 Claude Opus 4.5조차 다른 시대의 기술처럼 느껴지는 상황. 일부 기업은..."
+      "count": 219,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
       "id": "kr-market",
@@ -418,7 +418,7 @@
         "kr-market"
       ],
       "count": 90,
-      "focus": "코스피 야간선물은 -0.7% 하락 마감"
+      "focus": "No retained full-text sample; 90 observed posts in the 14-day research window."
     },
     {
       "id": "equity",
@@ -444,7 +444,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 233,
+      "count": 234,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -462,7 +462,7 @@
       "topics": [
         "japan"
       ],
-      "count": 58,
+      "count": 59,
       "focus": "앤트로픽, 삼성SDS·LG CNS·SK AX 손잡고 韓 기업용 AI 시장 공략 韓·日서 ‘클로드’ 리셀러 프로그램 출범 양국에서 9개사 참여 클로드 기업 판매망 확대 앤트로픽이 한국과 일본에서 현지 협력사를..."
     },
     {
@@ -489,8 +489,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 658,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 오라클 (ORCL) — 일부 경영진이 지난 5월 기준 14만1,000명이었던 전체 임직원 수를 10만 명 미만으로 줄이는 방안을..."
+      "count": 659,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
     }
   ],
   "pageMap": {
@@ -749,21 +749,19 @@
       "datetime": "2026-12-21T21:14:12.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "semi",
-        "power",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "META",
         "AMZN",
         "T"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
+      ]
     },
     {
       "id": "insidertracking/72187",
@@ -772,10 +770,7 @@
       "datetime": "2026-12-21T21:12:40.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -785,10 +780,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72179",
@@ -797,18 +792,16 @@
       "datetime": "2026-12-21T21:04:29.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "T"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이..."
+      ]
     },
     {
       "id": "HANAchina/74377",
@@ -1645,6 +1638,54 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74399",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74399",
+      "datetime": "2026-12-22T01:13:48.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "macro",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중국 CICC : 연준은 2018년의 실수를 반복할 것인가? •CICC는 2018년 연준이 경제 성장동력이 약화되는 상황에서도 관성적으로 금리를 인상하고 예정대로 양적긴축(QT)을 진행하면서 과도한 긴축을..."
+    },
+    {
+      "id": "HANAchina/74397",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74397",
+      "datetime": "2026-12-22T01:11:48.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 50,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>CEO 복귀 후 첫 인터뷰…젠슨 황, 오픈소스 AI 모델 옹호 •젠슨 황은 CEO 복귀 이후 첫 인터뷰에서 사이버보안 업무의 약 99%는 개방형 무료 모델을 활용해 수행해야 한다고 밝힘. 방어 측이 사실상..."
+    },
+    {
+      "id": "HANAchina/74395",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74395",
+      "datetime": "2026-12-22T01:02:26.000Z",
+      "localDateKst": "2026-12-22",
+      "tags": [
+        "semi",
+        "ai-policy",
+        "japan"
+      ],
+      "lead": 2,
+      "score": 57,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>미국 의회 상·하원, 반도체 수출통제 법안 통과…트럼프 서명 위해 백악관 송부 (중국언론 공식) •미국 의회 양당이 역사상 가장 엄격한 반도체 수출통제 법안을 만장일치로 통과시킴. 첨단 반도체 수출 승인..."
+    },
+    {
       "id": "insidertracking/72218",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72218",
@@ -1981,10 +2022,10 @@
       ],
       "score": 51,
       "hasText": true,
+      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘.",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘."
+      ]
     },
     {
       "id": "insidertracking/72191",
@@ -1995,7 +2036,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2004,11 +2044,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론",
       "tickers": [
         "NVDA",
         "MU"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론"
+      ]
     },
     {
       "id": "insidertracking/72190",
@@ -2017,11 +2057,11 @@
       "datetime": "2026-12-21T21:17:12.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 68,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -2030,8 +2070,7 @@
         "S",
         "COKE",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid..."
+      ]
     },
     {
       "id": "insidertracking/72189",
@@ -2040,13 +2079,12 @@
       "datetime": "2026-12-21T21:14:57.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi",
-        "power",
-        "equity",
         "earnings"
       ],
       "score": 85,
       "hasText": true,
+      "summary": "애널리스트 평가 투자의견 하향 • 네비우스 (NBIS) - 캔터 피츠제럴드 | Overweight → Neutral - 2026년 4분기 매출 추정치 15% 하향. - 2027년 매출 추정치 7% 하향. -...",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2056,8 +2094,7 @@
         "AMZN",
         "PLTR",
         "T"
-      ],
-      "summary": "애널리스트 평가 투자의견 하향 • 네비우스 (NBIS) - 캔터 피츠제럴드 | Overweight → Neutral - 2026년 4분기 매출 추정치 15% 하향. - 2027년 매출 추정치 7% 하향. -..."
+      ]
     },
     {
       "id": "insidertracking/72188",
@@ -2066,21 +2103,19 @@
       "datetime": "2026-12-21T21:14:12.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "semi",
-        "power",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "META",
         "AMZN",
         "T"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
+      ]
     },
     {
       "id": "insidertracking/72187",
@@ -2089,10 +2124,7 @@
       "datetime": "2026-12-21T21:12:40.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2102,10 +2134,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72183",
@@ -2114,7 +2146,7 @@
       "datetime": "2026-12-21T21:09:01.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2124,8 +2156,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 22일 미장 마감 S&P 500 - 7,349.16 +0.66% 다우 30 - 49,799.83 +0.45% 나스닥 - 25,017.28 +0.52% 러셀 2000 - 2,692.74..."
+      "summary": "2026년 12월 22일 미장 마감 S&P 500 - 7,349.16 +0.66% 다우 30 - 49,799.83 +0.45% 나스닥 - 25,017.28 +0.52% 러셀 2000 - 2,692.74...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72180",
@@ -2134,10 +2166,7 @@
       "datetime": "2026-12-21T21:06:13.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 88,
       "hasText": true,
@@ -2147,10 +2176,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 22일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란이 전쟁에서 크게 패배하고 있으며 항복하거나 협상하기를 간절히 원하고 있다고 주장 · 민주당이...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 22일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란이 전쟁에서 크게 패배하고 있으며 항복하거나 협상하기를 간절히 원하고 있다고 주장 · 민주당이..."
+      ]
     },
     {
       "id": "insidertracking/72179",
@@ -2159,18 +2188,16 @@
       "datetime": "2026-12-21T21:04:29.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "T"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이..."
+      ]
     },
     {
       "id": "HANAchina/74382",
@@ -2543,16 +2570,15 @@
       "datetime": "2026-12-21T07:46:26.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi",
-        "kr-market"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금...",
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금..."
+      ]
     },
     {
       "id": "HANAchina/74355",
@@ -2563,11 +2589,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할..."
+      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21711",
@@ -6545,27 +6571,6 @@
       ]
     },
     {
-      "id": "HANAchina/74173",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74173",
-      "datetime": "2026-12-17T11:00:31.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "macro"
-      ],
-      "score": 59,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>구리 가격, 1년래 최저치로 하락… 미국 창고에 82.3만톤 재고 적체, 관세 거래 무산되나? (중국언론) •COMEX 구리 재고는 고점인 83.7만톤에서 82.3만톤으로 감소. 미국이 내년에 구리 관세를...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71929",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71929",
@@ -6595,51 +6600,6 @@
       "hasText": true,
       "summary": "펭귄 솔루션스가 메모리 공급 부족과 인프라 비용 부담을 완화하기 위해 기존 DDR4 메모리를 AI 데이터센터에서 재활용할 수 있도록 설계된 CXL 메모리 카드를 공개한 이후 프리마켓에서 6% 상승 중.",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/74169",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74169",
-      "datetime": "2026-12-17T09:52:37.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "power"
-      ],
-      "score": 85,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>수치로 분석한 AI 거래의 ‘세 가지 미래’: 기본-하락-붕괴 시나리오 •Bernstein은 AI 하드웨어 기업의 밸류에이션을 평가하기 위해 기본 시나리오, 일반적인 하락 시나리오(데이터센터 출하량 20%...",
-      "lead": 1,
-      "tickers": [
-        "AAPL",
-        "SNDK",
-        "WDC",
-        "STX",
-        "SMCI"
-      ]
-    },
-    {
-      "id": "HANAchina/74168",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74168",
-      "datetime": "2026-12-17T09:47:15.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "macro",
-        "semi"
-      ],
-      "score": 83,
-      "hasText": true,
-      "summary": ">>NVIDIA는 얼마나 더 오래 ‘AI 중앙은행’ 역할을 할 수 있을까? (중국언론) •10월 말 기준 NVIDIA는 AI 생태계에 1,140억 달러를 투입했으며, 최대 1,500억 달러의 보증을...",
-      "lead": 2,
-      "tickers": [
-        "NVDA"
-      ]
     },
     {
       "id": "insidertracking/71923",
@@ -8393,10 +8353,10 @@
       ],
       "score": 51,
       "hasText": true,
+      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘.",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "마이클 버리는 엔비디아 콜 옵션을 매도했으며, 현재 해당 주식에 대한 어떤 포지션도 보유하고 있지 않다고 밝힘."
+      ]
     },
     {
       "id": "insidertracking/72191",
@@ -8407,7 +8367,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -8416,11 +8375,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론",
       "tickers": [
         "NVDA",
         "MU"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론"
+      ]
     },
     {
       "id": "insidertracking/72190",
@@ -8429,11 +8388,11 @@
       "datetime": "2026-12-21T21:17:12.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "power",
-        "healthcare"
+        "power"
       ],
       "score": 68,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -8442,8 +8401,7 @@
         "S",
         "COKE",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid..."
+      ]
     },
     {
       "id": "insidertracking/72189",
@@ -8452,13 +8410,12 @@
       "datetime": "2026-12-21T21:14:57.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "semi",
-        "power",
-        "equity",
         "earnings"
       ],
       "score": 85,
       "hasText": true,
+      "summary": "애널리스트 평가 투자의견 하향 • 네비우스 (NBIS) - 캔터 피츠제럴드 | Overweight → Neutral - 2026년 4분기 매출 추정치 15% 하향. - 2027년 매출 추정치 7% 하향. -...",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8468,8 +8425,7 @@
         "AMZN",
         "PLTR",
         "T"
-      ],
-      "summary": "애널리스트 평가 투자의견 하향 • 네비우스 (NBIS) - 캔터 피츠제럴드 | Overweight → Neutral - 2026년 4분기 매출 추정치 15% 하향. - 2027년 매출 추정치 7% 하향. -..."
+      ]
     },
     {
       "id": "insidertracking/72188",
@@ -8478,21 +8434,19 @@
       "datetime": "2026-12-21T21:14:12.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "semi",
-        "power",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "META",
         "AMZN",
         "T"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
+      ]
     },
     {
       "id": "insidertracking/72187",
@@ -8501,10 +8455,7 @@
       "datetime": "2026-12-21T21:12:40.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8514,10 +8465,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 22일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 49,799.83 (+0.45%) • S&P 500: 7,349.16 (+0.66%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72183",
@@ -8526,7 +8477,7 @@
       "datetime": "2026-12-21T21:09:01.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8536,8 +8487,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 22일 미장 마감 S&P 500 - 7,349.16 +0.66% 다우 30 - 49,799.83 +0.45% 나스닥 - 25,017.28 +0.52% 러셀 2000 - 2,692.74..."
+      "summary": "2026년 12월 22일 미장 마감 S&P 500 - 7,349.16 +0.66% 다우 30 - 49,799.83 +0.45% 나스닥 - 25,017.28 +0.52% 러셀 2000 - 2,692.74...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72180",
@@ -8546,10 +8497,7 @@
       "datetime": "2026-12-21T21:06:13.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 88,
       "hasText": true,
@@ -8559,10 +8507,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 22일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란이 전쟁에서 크게 패배하고 있으며 항복하거나 협상하기를 간절히 원하고 있다고 주장 · 민주당이...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 22일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란이 전쟁에서 크게 패배하고 있으며 항복하거나 협상하기를 간절히 원하고 있다고 주장 · 민주당이..."
+      ]
     },
     {
       "id": "insidertracking/72179",
@@ -8571,18 +8519,16 @@
       "datetime": "2026-12-21T21:04:29.000Z",
       "localDateKst": "2026-12-22",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "semi"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "T"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 22일 🇺🇸 아메리카 • 미국 하원은 중국의 첨단 AI 반도체 및 민감 기술 접근을 제한하는 수출 통제 법안에 대한 표결을 추진. 일부 매체에서 법안 통과 소식이..."
+      ]
     },
     {
       "id": "HANAchina/74382",
@@ -8955,16 +8901,15 @@
       "datetime": "2026-12-21T07:46:26.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi",
-        "kr-market"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금...",
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>한국 증시 3% 이상 상승, 증시안정기금 가동 확인…단일종목 레버리지 ETF 상장폐지 검토 (중국언론) •한국 증시안정기금이 가동에 들어간 것으로 확인. 금융감독원장은 월요일 금융기관들이 자발적으로 기금..."
+      ]
     },
     {
       "id": "HANAchina/74355",
@@ -8975,11 +8920,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할..."
+      "summary": ">>(요약) Omdia, 내년 DRAM 평균판매가격 40.9% 상승 전망 •Omdia는 12월 20일 발표한 최신 보고서에서 내년 DRAM ASP가 올해 Gb당 1.67달러에서 2.36달러로 40.9% 상승할...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21711",
