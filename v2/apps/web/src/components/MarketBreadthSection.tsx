@@ -455,7 +455,7 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
         <SmaHistoryLineChart
           points={sp500Points}
           title="S&P 500 이동평균선 위 종목 비율 추이"
-          subtitle="50% 점선 기준선 위/아래 구간을 통해 중기·장기 참여도 회복 여부를 확인합니다."
+          subtitle="50% 점선 기준선 위/아래로 중·장기 참여도 회복을 점검합니다. (시계열은 AIO 핵심 유니버스 누적 기준, 상단 3대 지수 카드는 전체 구성 종목 전수 계산 기준)"
         />
       </section>
 
@@ -609,6 +609,11 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
                     </div>
                   </div>
                 </div>
+              ) : null}
+              {(contributors.up4.length + contributors.down4.length) <= 3 && contributors.newHighs.length === 0 && contributors.newLows.length === 0 ? (
+                <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)]/70 px-3 py-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                  당일 ±4% 급등락 종목 수가 적어 지수 변동성이 억제된 숨 고르기 세션이었습니다. 좌측 7거래일 추이에서 확산·수축 전환 여부를 함께 확인하세요.
+                </p>
               ) : null}
             </div>
           ) : (

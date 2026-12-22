@@ -26,11 +26,17 @@ const EXTENDED_NAMES: Readonly<Record<string, { readonly name: string; readonly 
 };
 
 const CORE_ROLE_HINTS: Readonly<Record<string, string>> = {
-  FFIV: 'ADC·네트워크 보안',
-  AKAM: 'CDN·웹/API 보안',
-  CSCO: '네트워크·방화벽',
+  FFIV: 'ADC · 네트워크 보안',
+  AKAM: 'CDN · 웹/API 보안',
+  CSCO: '네트워크 · 방화벽',
+  NET: '클라우드 보안 · 엣지 네트워크',
+  PANW: '차세대 방화벽 · 보안 플랫폼',
+  CRWD: '엔드포인트 · 클라우드 보안',
+  FTNT: '방화벽 · 네트워크 보안',
+  ANET: 'AI 데이터센터 네트워킹',
+  LSCC: '저전력 FPGA · 인터페이스',
   HACK: '사이버보안 ETF',
-  GEN: '개인 보안SW',
+  GEN: '개인 보안 SW',
   RGTI: '양자컴퓨팅',
   IONQ: '양자컴퓨팅',
   QBTS: '양자컴퓨팅',
@@ -299,11 +305,11 @@ export function buildBreakoutRadar(params: {
     const key = h.headline.toLowerCase().slice(0, 48);
     if (seenHl.has(key)) continue;
     let tag: string | null = null;
-    if (/해킹|사이버|보안|파로알토|팔로알토|크라우드스트라이크|포티넷|cyber|hack|palo alto|crowdstrike|fortinet|cloudflare/i.test(h.headline)) {
+    if (/해킹|사이버|보안|파로알토|팔로알토|크라우드스트라이크|포티넷|\bcyber\w*|\bhack\w*|palo alto|crowdstrike|fortinet|cloudflare/i.test(h.headline)) {
       tag = '사이버보안·해킹';
-    } else if (/양자|quantum|ionq|rigetti/i.test(h.headline)) {
+    } else if (/양자|\bquantum\b|\bionq\b|\brigetti\b/i.test(h.headline)) {
       tag = '양자컴퓨팅';
-    } else if (/방산|드론|defense|무기|이스라엘/i.test(h.headline)) {
+    } else if (/방산|방위산업|군수|미사일|전투기|(?<![가-힣])드론|\bdefense\b|\bmissile\b|\bdrone\b/i.test(h.headline)) {
       tag = '방산';
     }
     if (!tag) continue;

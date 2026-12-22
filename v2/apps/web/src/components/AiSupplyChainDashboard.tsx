@@ -43,6 +43,10 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
     ...data.layers.map((l) => (l.ret20d !== null ? Math.abs(l.ret20d) : 0)),
   );
 
+  const hasForwardPe = data.layers.some((l) => l.forwardPeMedian !== null);
+  const hasBeats = data.layers.some((l) => l.beatMeasured > 0);
+  const colSpan = 5 + (hasBeats ? 1 : 0) + 1;
+
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Integrated Verdict Card */}
@@ -344,8 +348,8 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                 <th className="px-2 py-2 font-semibold">1개월 추이</th>
                 <th className="px-2 py-2 text-right font-semibold">1일</th>
                 <th className="px-2 py-2 text-right font-semibold">4주 이익전망(↑/↓)</th>
-                <th className="px-2 py-2 text-right font-semibold">직전 서프라이즈</th>
-                <th className="px-2 py-2 text-right font-semibold">PER (지난→향후)</th>
+                {hasBeats ? <th className="px-2 py-2 text-right font-semibold">직전 실적 상회</th> : null}
+                <th className="px-2 py-2 text-right font-semibold">{hasForwardPe ? 'PER (후행→선행)' : '후행 PER'}</th>
                 <th className="pl-2 py-2 text-right font-semibold">판독</th>
               </tr>
             </thead>
@@ -401,13 +405,31 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                           ? `${layer.revisionsUp} · ${layer.revisionsDown} / ${layer.revisionsMeasured}`
                           : '—'}
                       </td>
+                      {hasBeats ? (
+                        <td className="px-2 py-2.5 text-right text-[var(--text-secondary)]">
+                          {layer.beatMeasured > 0 ? (
+                            <span
+                              className={
+                                layer.beatCount / layer.beatMeasured >= 0.7
+                                  ? 'font-semibold text-[var(--status-good)]'
+                                  : 'text-[var(--text-secondary)]'
+                              }
+                            >
+                              {layer.beatCount}/{layer.beatMeasured} 상회
+                            </span>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      ) : null}
                       <td className="px-2 py-2.5 text-right text-[var(--text-secondary)]">
-                        {layer.beatMeasured > 0 ? `${layer.beatCount}/${layer.beatMeasured}` : '—'}
-                      </td>
-                      <td className="px-2 py-2.5 text-right text-[var(--text-secondary)]">
-                        {layer.trailingPeMedian !== null || layer.forwardPeMedian !== null
-                          ? `${layer.trailingPeMedian?.toFixed(1) ?? '—'}x → ${layer.forwardPeMedian?.toFixed(1) ?? '—'}x`
-                          : '—'}
+                        {hasForwardPe
+                          ? layer.trailingPeMedian !== null || layer.forwardPeMedian !== null
+                            ? `${layer.trailingPeMedian?.toFixed(1) ?? '—'}x → ${layer.forwardPeMedian?.toFixed(1) ?? '—'}x`
+                            : '—'
+                          : layer.trailingPeMedian !== null
+                            ? `${layer.trailingPeMedian.toFixed(1)}x`
+                            : '—'}
                       </td>
                       <td className="pl-2 py-2.5 text-right">
                         <StatusBadge tone={LAYER_TONE[layer.statusTag]} className="px-2 py-0 text-[10.5px]">
@@ -417,7 +439,7 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                     </tr>
                     {isOpen ? (
                       <tr key={`${layer.id}-exp`} className="bg-[var(--bg-subtle)]/40">
-                        <td colSpan={7} className="px-4 py-3">
+                        <td colSpan={colSpan} className="px-4 py-3">
                           <div className="flex flex-wrap gap-2">
                             {layer.members.map((m) => (
                               <Link

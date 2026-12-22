@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import type {
   ColumnarHistory,
   CrossAssetDivergence,
@@ -143,8 +143,14 @@ export function MacroIndicatorsBoard({
   researchReference,
 }: MacroIndicatorsBoardProps) {
   if (!board) return null;
+  const [refOpen, setRefOpen] = useState(false);
   const exp = board.marketExpectations;
   const oilChain = crossAssetDivergence?.oilToYieldChain;
+  const cleanRefGroups = (researchReference ?? [])
+    .map((g) => ({ ...g, rows: g.rows.filter((r) => r.displayValue && r.displayValue !== '—') }))
+    .filter((g) => g.rows.length > 0);
+  const totalRefRows = cleanRefGroups.reduce((sum, g) => sum + g.rows.length, 0);
+  const latestRefCheck = cleanRefGroups.map((g) => g.checkedAt).filter(Boolean).sort().at(-1) ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -438,65 +444,93 @@ export function MacroIndicatorsBoard({
         </section>
       ) : null}
 
-      {/* Weekly Hand-Researched Reference Board */}
-      {researchReference && researchReference.length > 0 ? (
+      {/* Weekly Hand-Researched Reference Board (Collapsible by default so live official macro stays primary) */}
+      {cleanRefGroups.length > 0 ? (
         <section className="aio-card p-4 sm:p-5" aria-label="주간 수동 리서치 참고 지표">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
-              <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                주간 리서치 참고 보드 (자동 수집 외 기관·산업 수치)
-              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                  주간 리서치 참고 보드 (기관·산업 수동 확인 수치)
+                </h3>
+                <StatusBadge tone="muted" className="px-2 py-0 text-[10.5px]">
+                  {cleanRefGroups.length}개 영역 · {totalRefRows}건
+                </StatusBadge>
+                {latestRefCheck ? (
+                  <span className="tabular text-[11px] text-[var(--text-muted)]">점검 {latestRefCheck}</span>
+                ) : null}
+              </div>
               <p className="mt-0.5 mb-0 text-[11.5px] text-[var(--text-muted)]">
-                개별 기업 CDS, AI 연산·메모리 계약가, 자금 흐름·포지셔닝처럼 무료 API가 없는 수치를 공개 자료에서 직접 확인한 날짜와 함께 기록합니다. 점수·차트에 섞지 않습니다.
+                개별 기업 CDS, AI 연산·메모리 가격, 주간 펀드 자금 흐름 등 자동 API 외 공개 자료를 날짜와 함께 보관합니다(점수·차트 미반영).
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setRefOpen((v) => !v)}
+              aria-expanded={refOpen}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]"
+            >
+              {refOpen ? (
+                <>
+                  <ChevronUp className="h-3.5 w-3.5" />
+                  참고 보드 접기
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                  참고 보드 펼치기
+                </>
+              )}
+            </button>
           </div>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {researchReference.map((group) => (
-              <div
-                key={group.id}
-                className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-3"
-              >
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <strong className="text-[13px] text-[var(--text-primary)]">{group.title}</strong>
-                  {group.checkedAt ? (
-                    <span className="tabular text-[10.5px] text-[var(--text-muted)]">점검 {group.checkedAt}</span>
-                  ) : null}
+          {refOpen ? (
+            <div className="mt-3.5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {cleanRefGroups.map((group) => (
+                <div
+                  key={group.id}
+                  className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-3"
+                >
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <strong className="text-[13px] text-[var(--text-primary)]">{group.title}</strong>
+                    {group.checkedAt ? (
+                      <span className="tabular text-[10.5px] text-[var(--text-muted)]">점검 {group.checkedAt}</span>
+                    ) : null}
+                  </div>
+                  <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
+                    {group.rows.map((row) => (
+                      <li key={row.id} className="flex items-start justify-between gap-2 py-2 text-[12px]">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-[var(--text-primary)]">{row.label}</span>
+                            {row.stale ? (
+                              <StatusBadge tone="warn" className="px-1.5 py-0 text-[9.5px]">갱신 전</StatusBadge>
+                            ) : null}
+                          </div>
+                          {row.note ? (
+                            <div className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">{row.note}</div>
+                          ) : null}
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--text-muted)]">
+                            {row.asOf ? <span className="tabular">{row.asOf}</span> : null}
+                            {row.period ? <span>{row.period}</span> : null}
+                            {row.sourceUrl ? (
+                              <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[var(--accent)] no-underline hover:underline">
+                                {row.sourceName ?? '출처'} <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            ) : row.sourceName ? (
+                              <span>{row.sourceName}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <span className="shrink-0 tabular font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
+                          {row.displayValue}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
-                  {group.rows.map((row) => (
-                    <li key={row.id} className="flex items-start justify-between gap-2 py-2 text-[12px]">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-[var(--text-primary)]">{row.label}</span>
-                          {row.stale ? (
-                            <StatusBadge tone="warn" className="px-1.5 py-0 text-[9.5px]">갱신 전</StatusBadge>
-                          ) : null}
-                        </div>
-                        {row.note ? (
-                          <div className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">{row.note}</div>
-                        ) : null}
-                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--text-muted)]">
-                          {row.asOf ? <span className="tabular">{row.asOf}</span> : null}
-                          {row.period ? <span>{row.period}</span> : null}
-                          {row.sourceUrl ? (
-                            <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[var(--accent)] no-underline hover:underline">
-                              {row.sourceName ?? '출처'} <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          ) : row.sourceName ? (
-                            <span>{row.sourceName}</span>
-                          ) : null}
-                        </div>
-                      </div>
-                      <span className="shrink-0 tabular font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
-                        {row.displayValue}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>

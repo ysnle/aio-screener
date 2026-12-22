@@ -63,6 +63,10 @@ export function ThemeExplorerSection({
     return all.filter((m) => allowed.has(m.symbol.toUpperCase()));
   }, [activeTheme, selectedSubTheme]);
 
+  const showMemberPe = useMemo(() => visibleMembers.some((m) => m.pe !== null), [visibleMembers]);
+  const showMemberOpMargin = useMemo(() => visibleMembers.some((m) => m.opMargin !== null), [visibleMembers]);
+  const showMemberMcap = useMemo(() => visibleMembers.some((m) => m.mcap !== null), [visibleMembers]);
+
   const divergingItems = useMemo(() => {
     return rankedThemes.slice(0, 14).map(({ theme, value }) => ({
       id: theme.id,
@@ -103,15 +107,76 @@ export function ThemeExplorerSection({
           </div>
         </section>
 
-        <section className="aio-card flex h-full flex-col p-4 sm:p-5">
-          <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">상대 회전 그래프 (RRG)</h3>
-          <RrgChartSvg
-            series={themes
-              .filter((t) => t.rrgTrail.length > 0)
-              .slice(0, 10)
-              .map((t) => ({ id: t.id, label: t.name, trail: t.rrgTrail }))}
-          />
-        </section>
+        {themes.some((t) => t.rrgTrail.length > 0) ? (
+          <section className="aio-card flex h-full flex-col p-4 sm:p-5">
+            <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">상대 회전 그래프 (RRG)</h3>
+            <RrgChartSvg
+              series={themes
+                .filter((t) => t.rrgTrail.length > 0)
+                .slice(0, 10)
+                .map((t) => ({ id: t.id, label: t.name, trail: t.rrgTrail }))}
+            />
+          </section>
+        ) : (
+          <section className="aio-card flex h-full flex-col p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">
+                {themeMarket === 'KR' ? '한국' : '미국'} 테마 내부 확산도 (50일선 위 비율)
+              </h3>
+              <span className="text-[11px] text-[var(--text-muted)]">50% 이상이면 테마 전반 확산</span>
+            </div>
+            <div className="flex flex-1 flex-col justify-center gap-2">
+              {rankedThemes.slice(0, 12).map(({ theme }) => {
+                const pct50 = theme.pctAbove50d;
+                const tone =
+                  pct50 === null
+                    ? 'var(--chart-axis)'
+                    : pct50 >= 65
+                      ? 'var(--status-good)'
+                      : pct50 >= 40
+                        ? 'var(--status-warn)'
+                        : 'var(--status-bad)';
+                const isSelected = theme.id === activeTheme?.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedThemeId(theme.id);
+                      setSelectedSubTheme('ALL');
+                    }}
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border px-2.5 py-1.5 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50'
+                        : 'border-transparent bg-[var(--bg-subtle)]/45 hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span className="w-[126px] shrink-0 truncate text-[12px] font-semibold text-[var(--text-primary)]">
+                      {theme.name}
+                    </span>
+                    <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                      <span className="absolute bottom-0 left-1/2 top-0 w-px bg-[var(--border-strong)]" />
+                      {pct50 !== null ? (
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${Math.max(4, Math.min(100, pct50))}%`, backgroundColor: tone }}
+                        />
+                      ) : null}
+                    </div>
+                    <span className="tabular w-[42px] shrink-0 text-right font-mono text-[11.5px] font-bold text-[var(--text-primary)]">
+                      {pct50 !== null ? `${pct50.toFixed(0)}%` : '—'}
+                    </span>
+                    <SignedPctText
+                      value={theme.ret20dMedian}
+                      decimals={1}
+                      className="w-[54px] shrink-0 text-right text-[11.5px]"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Selected Theme Member Drill-down */}
@@ -232,9 +297,9 @@ export function ThemeExplorerSection({
                     <th className="px-2 py-2 text-right font-semibold">1개월</th>
                     <th className="px-2 py-2 text-right font-semibold">50일선 괴리</th>
                     <th className="px-2 py-2 text-right font-semibold">RSI</th>
-                    <th className="px-2 py-2 text-right font-semibold">P/E</th>
-                    <th className="px-2 py-2 text-right font-semibold">영업이익률</th>
-                    <th className="pl-2 py-2 text-right font-semibold">시가총액</th>
+                    {showMemberPe ? <th className="px-2 py-2 text-right font-semibold">P/E</th> : null}
+                    {showMemberOpMargin ? <th className="px-2 py-2 text-right font-semibold">영업이익률</th> : null}
+                    {showMemberMcap ? <th className="pl-2 py-2 text-right font-semibold">시가총액</th> : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -246,7 +311,9 @@ export function ThemeExplorerSection({
                           className="flex items-center gap-2 no-underline"
                         >
                           <span className="font-mono font-bold text-[var(--accent)] hover:underline">{m.symbol}</span>
-                          <span className="max-w-[180px] truncate text-[var(--text-secondary)]">{m.name}</span>
+                          {m.name && m.name !== m.symbol ? (
+                            <span className="max-w-[180px] truncate text-[var(--text-secondary)]">{m.name}</span>
+                          ) : null}
                         </Link>
                       </td>
                       <td className="px-2 py-2 text-right font-medium text-[var(--text-primary)]">
@@ -257,11 +324,17 @@ export function ThemeExplorerSection({
                       <td className="px-2 py-2 text-right"><SignedPctText value={m.ret20d} decimals={1} /></td>
                       <td className="px-2 py-2 text-right"><SignedPctText value={m.vs50} decimals={1} /></td>
                       <td className="px-2 py-2 text-right">{m.rsi !== null ? Math.round(m.rsi) : '—'}</td>
-                      <td className="px-2 py-2 text-right">{m.pe !== null ? `${formatNumber(m.pe, 1)}x` : '—'}</td>
-                      <td className="px-2 py-2 text-right">{formatPct(m.opMargin, 1)}</td>
-                      <td className="pl-2 py-2 text-right text-[var(--text-secondary)]">
-                        {formatCompactMoney(m.mcap, m.market === 'KR' ? 'KRW' : 'USD')}
-                      </td>
+                      {showMemberPe ? (
+                        <td className="px-2 py-2 text-right">{m.pe !== null ? `${formatNumber(m.pe, 1)}x` : '—'}</td>
+                      ) : null}
+                      {showMemberOpMargin ? (
+                        <td className="px-2 py-2 text-right">{formatPct(m.opMargin, 1)}</td>
+                      ) : null}
+                      {showMemberMcap ? (
+                        <td className="pl-2 py-2 text-right text-[var(--text-secondary)]">
+                          {formatCompactMoney(m.mcap, m.market === 'KR' ? 'KRW' : 'USD')}
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>
@@ -271,7 +344,8 @@ export function ThemeExplorerSection({
         </section>
       ) : null}
 
-      {/* Expandable 11-Sector Table */}
+      {/* Expandable 11-Sector Table (US GICS SPDR sectors only) */}
+      {themeMarket === 'US' && sectors.length > 0 ? (
       <section className="aio-card p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -372,6 +446,7 @@ export function ThemeExplorerSection({
           </table>
         </div>
       </section>
+      ) : null}
     </div>
   );
 }

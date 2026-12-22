@@ -549,28 +549,98 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                     </div>
                   </div>
 
-                  {/* Rebound / FTD 6-stage Tracker with deduplicated descriptions */}
+                  {/* Rebound / FTD 6-stage Tracker reconciled with authoritative rallyTracking */}
                   <div className="aio-card flex flex-col gap-3 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">반등 · 확인 상승일(FTD)</h3>
                       {reboundInfo.hasHalfDayCaveat ? (
                         <StatusBadge tone="warn">반일장 주의</StatusBadge>
+                      ) : brief.rallyTracking ? (
+                        <StatusBadge
+                          tone={
+                            brief.rallyTracking.phase === 'confirmed'
+                              ? (brief.rallyTracking.distributionDays ?? 0) >= 6
+                                ? 'bad'
+                                : 'good'
+                              : brief.rallyTracking.phase === 'attempt'
+                                ? 'warn'
+                                : 'muted'
+                          }
+                        >
+                          {brief.rallyTracking.phaseLabel}
+                        </StatusBadge>
                       ) : null}
                     </div>
-                    {reboundInfo.tracker && reboundInfo.tracker.inEpisode ? (
+                    {brief.rallyTracking || (reboundInfo.tracker && reboundInfo.tracker.inEpisode) ? (
                       <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-[12px]">
-                        {reboundInfo.tracker.stages.map((st, idx) => {
-                          const valueDisplay =
-                            st.id === 'reentry'
-                              ? b200Rounded !== null
-                                ? `1차 확인 (현재 200일선 ${b200Rounded}%)`
-                                : '10개월선·변동성 대기'
-                              : st.id === 'persist'
-                                ? b200Rounded !== null
-                                  ? `확산 유지 (60%+ 기준, 현 ${b200Rounded}%)`
-                                  : '추세 안착 확인 대기'
-                                : st.valueText;
-                          return (
+                        {(() => {
+                          const rt = brief.rallyTracking;
+                          const distDays = rt?.distributionDays ?? null;
+                          const stages = [
+                            {
+                              id: 'low',
+                              name: '기준 저점',
+                              met: rt?.baseLowDate ? true : (reboundInfo.tracker?.stages[0]?.met ?? null),
+                              valueText: rt?.baseLowDate ?? reboundInfo.tracker?.stages[0]?.valueText ?? '—',
+                            },
+                            {
+                              id: 'attempt',
+                              name: '랠리 경과',
+                              met: rt?.rallyDay != null && rt.rallyDay >= 1 ? true : (reboundInfo.tracker?.stages[1]?.met ?? null),
+                              valueText:
+                                rt?.rallyDay != null
+                                  ? `저점 후 ${rt.rallyDay}일째`
+                                  : reboundInfo.tracker?.stages[1]?.valueText ?? '—',
+                            },
+                            {
+                              id: 'ftd',
+                              name: '확인 상승일(FTD)',
+                              met: rt
+                                ? rt.phase === 'confirmed'
+                                : (reboundInfo.tracker?.stages[2]?.met ?? null),
+                              valueText: rt
+                                ? rt.phase === 'confirmed'
+                                  ? `${rt.lastFtdDate ?? '확인'} · 분배일 ${distDays ?? '—'}일`
+                                  : '미확인 (대기)'
+                                : reboundInfo.tracker?.stages[2]?.valueText ?? '—',
+                            },
+                            {
+                              id: 'breadth',
+                              name: '시장 폭 확산',
+                              met:
+                                macroMetrics.breadth50?.value != null
+                                  ? macroMetrics.breadth50.value >= 50
+                                  : null,
+                              valueText:
+                                macroMetrics.breadth50?.value != null
+                                  ? `50일선 위 ${macroMetrics.breadth50.value.toFixed(1)}% (기준 50%)`
+                                  : '—',
+                            },
+                            {
+                              id: 'reentry',
+                              name: '중기 추세 회복',
+                              met: b200Rounded !== null ? b200Rounded >= 50 : null,
+                              valueText:
+                                b200Rounded !== null
+                                  ? `200일선 위 ${b200Rounded}%`
+                                  : '200일선 자료 대기',
+                            },
+                            {
+                              id: 'persist',
+                              name: '안착·분배 관리',
+                              met:
+                                distDays !== null && b200Rounded !== null
+                                  ? distDays <= 4 && b200Rounded >= 60
+                                  : null,
+                              valueText:
+                                distDays !== null
+                                  ? distDays >= 6
+                                    ? `분배 ${distDays}일 과다 · 선별 대응`
+                                    : `분배 ${distDays}일 · 60%+ 확산 대기`
+                                  : '추세 안착 확인 대기',
+                            },
+                          ];
+                          return stages.map((st, idx) => (
                             <li
                               key={st.id}
                               className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-1.5"
@@ -586,11 +656,11 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                                 {idx + 1}. {st.name}
                               </span>
                               <span className="tabular truncate text-right text-[11.5px] text-[var(--text-secondary)]">
-                                {valueDisplay}
+                                {st.valueText}
                               </span>
                             </li>
-                          );
-                        })}
+                          ));
+                        })()}
                       </ol>
                     ) : (
                       <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-6 text-center text-[12px] text-[var(--text-secondary)]">
@@ -747,7 +817,7 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                         label: '미국 10년물 금리',
                         sub: '장기 할인율 벤치마크',
                         v: macroMetrics.us10y,
-                        unit: 'pct' as const,
+                        unit: 'yield_pct' as const,
                         delta: formatDeltaTag(macroMetrics.us10yD20, 'bp', '20D'),
                       },
                       {
@@ -811,7 +881,9 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                               {item.v
                                 ? item.unit === 'krw_fx'
                                   ? formatNumber(item.v.value, 1)
-                                  : formatUnitValue(item.v.value, item.unit)
+                                  : item.unit === 'yield_pct'
+                                    ? `${item.v.value.toFixed(2)}%`
+                                    : formatUnitValue(item.v.value, item.unit)
                                 : '—'}
                             </div>
                             <div className="flex items-center justify-end gap-1.5 text-[10.5px] tabular">
@@ -865,8 +937,15 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                     <MacroQuadrantSvg
                       quadrant={macroMetrics.quadrant.quadrant}
                       label={macroMetrics.quadrant.label}
-                      hideUnplottedBadge
+                      hideUnplottedBadge={false}
                     />
+                    {macroMetrics.quadrant.quadrant === 'unplotted' ? (
+                      <p className="mt-1.5 mb-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)]/75 px-3 py-2 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                        {macroMetrics.pceYoy && macroMetrics.cpiYoy
+                          ? `근원 PCE(${macroMetrics.pceYoy.value.toFixed(1)}%)와 근원 CPI(${macroMetrics.cpiYoy.value.toFixed(1)}%)는 목표(2.0%)를 웃돌지만, 성장·고용 방향 신호가 엇갈려 사분면 확정을 보류합니다.`
+                          : '성장·물가 입력이 모두 확인될 때 사분면 위치를 확정합니다.'}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
                     <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2">

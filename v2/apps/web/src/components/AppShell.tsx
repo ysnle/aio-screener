@@ -9,6 +9,7 @@ import {
   LineChart,
   Moon,
   Newspaper,
+  RefreshCw,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -81,6 +82,8 @@ interface AppShellProps {
   readonly asOf: IsoDay | null;
   readonly freshness: FreshnessStatus;
   readonly hasError?: boolean;
+  readonly pendingUpdate?: boolean;
+  readonly onApplyUpdate?: () => void;
   readonly screenerRows?: readonly ScreenerStockRow[];
   readonly onOpenSearch: () => void;
   readonly onOpenAi: () => void;
@@ -91,6 +94,8 @@ export function AppShell({
   asOf,
   freshness,
   hasError = false,
+  pendingUpdate = false,
+  onApplyUpdate,
   screenerRows = [],
   onOpenSearch,
   onOpenAi,
@@ -177,12 +182,17 @@ export function AppShell({
             title="AIO Screener"
             className="flex min-w-0 items-center gap-2.5 text-[var(--text-primary)] no-underline"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] text-[12px] font-bold tracking-tight text-[var(--accent-ink)] shadow-sm">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] font-mono text-[12px] font-bold tracking-tight text-[var(--accent-ink)] ring-1 ring-inset ring-white/15">
               A
             </span>
             {!sidebarCollapsed ? (
-              <span className="aio-sidebar-label truncate text-[15px] font-bold tracking-[-0.02em]">
-                AIO Screener
+              <span className="aio-sidebar-label flex min-w-0 flex-col leading-none">
+                <span className="truncate text-[14px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                  AIO Screener
+                </span>
+                <span className="mt-0.5 truncate font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                  Research Desk
+                </span>
               </span>
             ) : null}
           </NavLink>
@@ -333,6 +343,17 @@ export function AppShell({
                 {hasError ? '오류' : asOf ? formatShortDate(asOf) + ' ' + FRESHNESS_LABEL[effectiveFreshness] : '—'}
               </span>
             </span>
+            {/* Live auto-refresh notification pill when a newer CI snapshot is published */}
+            {pendingUpdate && onApplyUpdate ? (
+              <button
+                type="button"
+                onClick={onApplyUpdate}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] transition-opacity hover:opacity-90"
+              >
+                <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                새 데이터 반영
+              </button>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 max-[360px]:gap-0.5 sm:gap-2">

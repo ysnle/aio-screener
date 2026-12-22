@@ -1,6 +1,14 @@
 import { atReadTime } from '@aio/domain';
 import { observedPrevious } from './observed-sessions';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  createSharedAiTransport,
+  probeSharedAiHealth,
+  resolveSharedAiEndpoint,
+  type ResolvedSharedAiEndpoint,
+  type SharedAiHealth,
+  type SharedTransport,
+} from './shared-ai';
 import type {
   ColumnarHistory,
   DailyBrief,
@@ -16,6 +24,7 @@ import {
   loadBootstrap,
   loadBrief,
   loadHistory,
+  loadLatestPointer,
   loadLibrary,
   loadMasterShard,
   loadScreenerCore,
@@ -197,4 +206,126 @@ export function useMasterShard(
       asOf: (shard.latestFilingDate ?? shard.reportDate ?? null) as IsoDay | null,
     }),
   );
+}
+
+const SNAPSHOT_POLL_BASE_MS = 5 * 60_000;
+const SNAPSHOT_POLL_MAX_BACKOFF_MS = 30 * 60_000;
+const VISIBILITY_RECHECK_MIN_GAP_MS = 3 * 60_000;
+
+/**
+ * Visibility-aware, backoff-safe snapshot pointer watcher for continuous auto-operation.
+ * Detects newly published GitHub Actions snapshots without hard page reloads or hidden-tab polling.
+ */
+export function useSnapshotFreshnessWatcher(
+  currentSnapshotId: string | null,
+  onReloadBootstrap: () => void,
+): { readonly pendingSnapshotId: string | null; readonly applyUpdate: () => void } {
+  const [pendingSnapshotId, setPendingSnapshotId] = useState<string | null>(null);
+  const lastCheckAtRef = useRef<number>(Date.now());
+  const failCountRef = useRef<number>(0);
+
+  useEffect(() => {
+    setPendingSnapshotId(null);
+    lastCheckAtRef.current = Date.now();
+    failCountRef.current = 0;
+  }, [currentSnapshotId]);
+
+  useEffect(() => {
+    if (!currentSnapshotId) return;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const delay = Math.min(
+        SNAPSHOT_POLL_MAX_BACKOFF_MS,
+        SNAPSHOT_POLL_BASE_MS * 2 ** Math.min(failCountRef.current, 3),
+      );
+      timer = window.setTimeout(() => {
+        void checkNow();
+      }, delay);
+    };
+
+    const checkNow = async () => {
+      if (cancelled) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        scheduleNext();
+        return;
+      }
+      lastCheckAtRef.current = Date.now();
+      try {
+        const ptr = await loadLatestPointer();
+        if (cancelled) return;
+        failCountRef.current = 0;
+        if (ptr.snapshotId && ptr.snapshotId !== currentSnapshotId) {
+          setPendingSnapshotId(ptr.snapshotId);
+        }
+      } catch {
+        failCountRef.current += 1;
+      }
+      scheduleNext();
+    };
+
+    const onVisibility = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        if (Date.now() - lastCheckAtRef.current >= VISIBILITY_RECHECK_MIN_GAP_MS) {
+          if (timer !== undefined) window.clearTimeout(timer);
+          void checkNow();
+        }
+      }
+    };
+
+    scheduleNext();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [currentSnapshotId]);
+
+  const applyUpdate = useCallback(() => {
+    setPendingSnapshotId(null);
+    onReloadBootstrap();
+  }, [onReloadBootstrap]);
+
+  return { pendingSnapshotId, applyUpdate };
+}
+
+/**
+ * Resolves the allowlisted shared AI Worker transport (production Pages origin or explicit env)
+ * and probes non-billable `/health` lazily when the AI drawer is opened.
+ */
+export function useSharedAiConnection(drawerOpen: boolean): {
+  readonly transport: SharedTransport | undefined;
+  readonly health: SharedAiHealth | null;
+} {
+  const [endpoint, setEndpoint] = useState<ResolvedSharedAiEndpoint | null>(null);
+  const [transport, setTransport] = useState<SharedTransport | undefined>(undefined);
+  const [health, setHealth] = useState<SharedAiHealth | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void resolveSharedAiEndpoint().then((resolved) => {
+      if (!active || !resolved) return;
+      setEndpoint(resolved);
+      setTransport(() => createSharedAiTransport(resolved.workerUrl));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen || !endpoint) return;
+    let active = true;
+    void probeSharedAiHealth(endpoint.healthUrl).then((res) => {
+      if (active) setHealth(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [drawerOpen, endpoint]);
+
+  return { transport, health };
 }

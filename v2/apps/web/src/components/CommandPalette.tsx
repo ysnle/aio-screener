@@ -4,11 +4,12 @@ import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHoriz
 import type { LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
 import { useVaultStore } from '@/store/vault';
+import { sectorLabelKo } from '@/lib/format';
 import { SignedPctText } from './StatusBadge';
 
 interface PaletteItem {
   readonly id: string;
-  readonly group: 'recent' | 'jump' | 'stock' | 'screen' | 'glossary' | 'manager';
+  readonly group: 'recent' | 'jump' | 'stock' | 'screen' | 'principle' | 'glossary' | 'manager';
   readonly title: string;
   readonly subtitle: string;
   readonly ret1d?: number | null;
@@ -20,6 +21,7 @@ const GROUP_LABEL: Readonly<Record<PaletteItem['group'], string>> = {
   jump: '빠른 이동',
   stock: '종목',
   screen: '스크리너 프리셋',
+  principle: '투자 원리 글',
   glossary: '용어 사전',
   manager: '13F 운용사',
 };
@@ -90,13 +92,23 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
 
     const stockMatches = stocks
       .filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const aSym = a.symbol.toLowerCase();
+        const bSym = b.symbol.toLowerCase();
+        const aScore = aSym === q ? 0 : aSym.startsWith(q) ? 1 : a.name.toLowerCase().startsWith(q) ? 2 : 3;
+        const bScore = bSym === q ? 0 : bSym.startsWith(q) ? 1 : b.name.toLowerCase().startsWith(q) ? 2 : 3;
+        return aScore - bScore;
+      })
       .slice(0, 8);
     for (const s of stockMatches) {
+      const displayName = s.name && s.name !== s.symbol ? s.name : '';
+      const sectorKo = s.sector ? sectorLabelKo(s.sector) : '';
+      const subParts = [displayName, sectorKo].filter(Boolean);
       out.push({
         id: `stock-${s.symbol}`,
         group: 'stock',
         title: s.symbol,
-        subtitle: `${s.name}${s.sector ? ` · ${s.sector}` : ''}`,
+        subtitle: subParts.length > 0 ? subParts.join(' · ') : s.market === 'KR' ? '한국 상장' : '미국 상장',
         ret1d: s.ret1d,
         onSelect: () => {
           navigate(`/stock/${encodeURIComponent(s.symbol)}`);
@@ -123,6 +135,25 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
     }
 
     if (library) {
+      for (const p of library.principles
+        .filter(
+          (x) =>
+            x.title.toLowerCase().includes(q) ||
+            x.summary.toLowerCase().includes(q) ||
+            x.category.toLowerCase().includes(q),
+        )
+        .slice(0, 4)) {
+        out.push({
+          id: `prin-${p.id}`,
+          group: 'principle',
+          title: p.title,
+          subtitle: `${p.category} · ${p.summary.slice(0, 64)}`,
+          onSelect: () => {
+            navigate(`/library?tab=principles&q=${encodeURIComponent(p.title)}`);
+            onClose();
+          },
+        });
+      }
       for (const g of library.glossary
         .filter(
           (x) =>
@@ -137,7 +168,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
           title: g.term,
           subtitle: g.definition.slice(0, 72),
           onSelect: () => {
-            navigate(`/library?tab=principles&q=${encodeURIComponent(g.term)}`);
+            navigate(`/library?tab=glossary&q=${encodeURIComponent(g.term)}`);
             onClose();
           },
         });
@@ -208,6 +239,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         return <LineChart className="h-4 w-4 text-[var(--accent)]" />;
       case 'screen':
         return <SlidersHorizontal className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'principle':
       case 'glossary':
         return <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />;
       case 'manager':

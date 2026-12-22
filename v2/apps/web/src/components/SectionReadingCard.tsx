@@ -9,6 +9,7 @@ export interface SectionReadingCardProps {
   readonly diagnosis?: string | null;
   readonly metaText?: string | null;
   readonly defaultExpanded?: boolean;
+  readonly previewCount?: number;
   readonly onAskAi?: () => void;
   readonly askAiLabel?: string;
   readonly className?: string;
@@ -26,6 +27,7 @@ export function SectionReadingCard({
   diagnosis = null,
   metaText = null,
   defaultExpanded = false,
+  previewCount = 1,
   onAskAi,
   askAiLabel = 'AI 해설 묻기',
   className = '',
@@ -34,17 +36,18 @@ export function SectionReadingCard({
   const cleanParagraphs = paragraphs.map((p) => p.trim()).filter((p) => p.length > 0);
   if (cleanParagraphs.length === 0) return null;
 
-  const first = cleanParagraphs[0]!;
-  const rest = cleanParagraphs.slice(1);
+  const visibleCount = Math.max(1, Math.min(previewCount, cleanParagraphs.length));
+  const lead = cleanParagraphs.slice(0, visibleCount);
+  const rest = cleanParagraphs.slice(visibleCount);
 
   return (
     <section
       className={`aio-card border-l-[3px] border-l-[var(--accent)] p-4 sm:px-5 sm:py-4 ${className}`}
       aria-label={title}
     >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="m-0 text-[14px] font-bold text-[var(--text-primary)]">{title}</h3>
+          <h3 className="m-0 text-[14.5px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">{title}</h3>
           <StatusBadge tone="accent" className="gap-1 px-2 py-0 text-[10.5px]">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
             {badgeLabel}
@@ -70,9 +73,20 @@ export function SectionReadingCard({
         ) : null}
       </div>
 
-      <p className="m-0 max-w-[88ch] text-[13.5px] leading-[1.7] text-[var(--text-primary)]">
-        {first}
-      </p>
+      <div className="space-y-2">
+        {lead.map((para, idx) => (
+          <p
+            key={idx}
+            className={`m-0 max-w-[86ch] leading-[1.72] ${
+              idx === 0
+                ? 'text-[13.5px] text-[var(--text-primary)]'
+                : 'text-[13px] text-[var(--text-secondary)]'
+            }`}
+          >
+            {para}
+          </p>
+        ))}
+      </div>
 
       {rest.length > 0 ? (
         <div className="mt-2.5">

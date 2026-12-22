@@ -232,7 +232,11 @@ function rangePosition252(macroHistory: V1MacroHistoryFile | null, seriesKey: st
   return hi > lo ? (curr - lo) / (hi - lo) : null;
 }
 
-function buildIndexCards(history: ColumnarHistory, session: IsoDay): IndexCard[] {
+function buildIndexCards(
+  history: ColumnarHistory,
+  usSession: IsoDay,
+  krSession: IsoDay | null = null,
+): IndexCard[] {
   const specs: readonly {
     readonly key: string;
     readonly symbol: string;
@@ -250,7 +254,8 @@ function buildIndexCards(history: ColumnarHistory, session: IsoDay): IndexCard[]
 
   const cards: IndexCard[] = [];
   for (const spec of specs) {
-    const latest = latestValid(history, spec.key, session);
+    const targetSession = spec.market === 'KR' && krSession ? krSession : usSession;
+    const latest = latestValid(history, spec.key, targetSession);
     if (!latest) continue;
     const d1 = pctChangeSessionsBack(history, spec.key, 1, latest.asOf);
     const d5 = pctChangeSessionsBack(history, spec.key, 5, latest.asOf);
@@ -389,7 +394,7 @@ function buildCatalysts(
   const usCandidates = candidates.filter((c) => c.item.market !== 'KR').sort((a, b) => b.priority - a.priority);
   const krCandidates = candidates.filter((c) => c.item.market === 'KR').sort((a, b) => b.priority - a.priority);
   const usDeduped = filterAndDedupeCatalysts(usCandidates.map((c) => c.item), 52);
-  const krDeduped = filterAndDedupeCatalysts(krCandidates.map((c) => c.item), 8);
+  const krDeduped = filterAndDedupeCatalysts(krCandidates.map((c) => c.item), 10);
   return [...usDeduped, ...krDeduped].map((item, idx) => ({ ...item, rank: idx + 1 }));
 }
 
@@ -408,12 +413,68 @@ const CALENDAR_LABELS: Readonly<Record<string, { readonly title: string; readonl
 const MACRO_DETAIL_HINT: Readonly<Record<string, string>> = {
   'us-pce': '연준 공식 물가 목표(2.0%) 기준 지표 · 금리·성장주 밸류에이션 직결',
   'us-cpi': '소비자 물가 및 주거비/슈퍼코어 추세 확인',
+  'us-ppi': '생산자 물가 · PCE 구성 항목 선행 점검',
   'us-nfp': '비농업 일자리 증감·실업률·시간당 임금 동시 발표',
+  'us-retail': '미국 소비 경기 및 실질 수요 탄력 점검',
   'us-fomc': '기준금리 결정 및 연준 의장 기자회견',
   'us-ism-mfg': '제조업 신규주문·가격·고용 지수(50 기준 확장/위축)',
   'us-ism-svc': '서비스업 경기 및 임금·물가 압력 점검',
   'kr-bok': '한국은행 기준금리 및 통화정책방향 결정',
 };
+
+const HOLIDAY_NAMES_KO: Readonly<Record<'US' | 'KR', Readonly<Record<string, string>>>> = {
+  US: {
+    '2026-01-01': '신정', '2026-01-19': '마틴 루서 킹 데이', '2026-02-16': '대통령의 날', '2026-04-03': '성금요일',
+    '2026-05-25': '메모리얼 데이', '2026-06-19': '준틴스', '2026-07-03': '독립기념일 대체휴일', '2026-09-07': '노동절',
+    '2026-11-26': '추수감사절', '2026-12-25': '성탄절',
+    '2027-01-01': '신정', '2027-01-18': '마틴 루서 킹 데이', '2027-02-15': '대통령의 날', '2027-03-26': '성금요일',
+    '2027-05-31': '메모리얼 데이', '2027-06-18': '준틴스 대체휴일', '2027-07-05': '독립기념일 대체휴일', '2027-09-06': '노동절',
+    '2027-11-25': '추수감사절', '2027-12-24': '성탄절 대체휴일',
+    '2028-01-17': '마틴 루서 킹 데이', '2028-02-21': '대통령의 날', '2028-04-14': '성금요일', '2028-05-29': '메모리얼 데이',
+    '2028-06-19': '준틴스', '2028-07-04': '독립기념일', '2028-09-04': '노동절', '2028-11-23': '추수감사절', '2028-12-25': '성탄절',
+  },
+  KR: {
+    '2026-01-01': '신정', '2026-02-16': '설 연휴', '2026-02-17': '설 연휴', '2026-02-18': '설 연휴', '2026-03-02': '삼일절 대체휴일',
+    '2026-05-01': '근로자의 날', '2026-05-05': '어린이날', '2026-05-25': '부처님오신날 대체휴일', '2026-06-03': '지방선거',
+    '2026-07-17': '제헌절', '2026-08-17': '광복절 대체휴일', '2026-09-24': '추석 연휴', '2026-09-25': '추석 연휴',
+    '2026-10-05': '개천절 대체휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절', '2026-12-31': '연말 휴장',
+    '2027-01-01': '신정', '2027-02-08': '설 연휴', '2027-02-09': '설 대체휴일', '2027-03-01': '삼일절', '2027-05-03': '근로자의 날 대체휴일',
+    '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-07-19': '제헌절 대체휴일', '2027-08-16': '광복절 대체휴일',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석 연휴', '2027-09-16': '추석 연휴', '2027-10-04': '개천절 대체휴일',
+    '2027-10-11': '한글날 대체휴일', '2027-12-27': '성탄절 대체휴일', '2027-12-31': '연말 휴장',
+  },
+};
+
+function halfDayTitleKo(iso: IsoDay): string {
+  const mmdd = iso.slice(5);
+  if (mmdd === '12-24') return '미국 증시 조기 마감 (성탄절 이브 반일장)';
+  if (mmdd === '07-03') return '미국 증시 조기 마감 (독립기념일 전일 반일장)';
+  if (mmdd.startsWith('11-')) return '미국 증시 조기 마감 (추수감사절 익일 반일장)';
+  return '미국 증시 조기 마감 (반일장)';
+}
+
+function isUsDstDate(iso: IsoDay): boolean {
+  const probe = new Date(`${iso}T17:00:00Z`);
+  const nyHour = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(probe),
+  );
+  return nyHour === 13; // 17:00Z = 13:00 EDT (UTC-4) vs 12:00 EST (UTC-5)
+}
+
+function standingReleaseTimeKst(calId: string, iso: IsoDay): string | null {
+  if (calId === 'kr-bok') return '10:00 KST';
+  const dst = isUsDstDate(iso);
+  if (calId === 'us-pce' || calId === 'us-cpi' || calId === 'us-ppi' || calId === 'us-nfp' || calId === 'us-retail') {
+    return dst ? '21:30 KST' : '22:30 KST';
+  }
+  if (calId === 'us-ism-mfg' || calId === 'us-ism-svc') {
+    return dst ? '23:00 KST' : '익일 00:00 KST';
+  }
+  if (calId === 'us-fomc') {
+    return dst ? '익일 03:00 KST' : '익일 04:00 KST';
+  }
+  return null;
+}
 
 function addDaysIso(iso: IsoDay, days: number): IsoDay {
   const dt = new Date(`${iso}T12:00:00Z`);
@@ -484,7 +545,7 @@ export function buildCalendarAhead(params: {
     const tentative = calId === 'us-fomc' && date.startsWith('2027-');
     const isScenarioNext = nextScenarioEvt?.id === calId && nextScenarioEvt?.date === date;
     const whenMatch = isScenarioNext && nextScenarioEvt?.when ? /(\d{2}:\d{2}\s*KST)/.exec(nextScenarioEvt.when) : null;
-    pushEvent({ previous: macroPreviousHint(calId), timeKst: whenMatch?.[1] ?? null, detail: MACRO_DETAIL_HINT[calId] ?? null,
+    pushEvent({ previous: macroPreviousHint(calId), timeKst: whenMatch?.[1] ?? standingReleaseTimeKst(calId, date), detail: MACRO_DETAIL_HINT[calId] ?? null,
       id: source + ':' + calId + ':' + date, date, ...spec, title: spec.title + (tentative ? ' (잠정)' : '') });
   };
   for (const row of params.macroCalendar?.events ?? []) {
@@ -504,14 +565,15 @@ export function buildCalendarAhead(params: {
     }
   }
 
-  // 4. US & KR market holidays / half-days in the next 14 days
-  for (let offset = 1; offset <= 14; offset += 1) {
+  // 4. US & KR market holidays / half-days in the next 30 days
+  for (let offset = 0; offset <= 30; offset += 1) {
     const d = addDaysIso(params.session, offset);
     const usCal = resolveMarketCalendarSession('US', d);
     const dayOfWeek = new Date(`${d}T12:00:00Z`).getUTCDay();
     if (dayOfWeek !== 0 && dayOfWeek !== 6) {
       if (usCal.status === 'closed') {
-        const reasonKo = usCal.reason && usCal.reason !== 'holiday' ? ` (${usCal.reason})` : '';
+        const holidayName = HOLIDAY_NAMES_KO.US[d];
+        const reasonKo = holidayName ? ` (${holidayName})` : '';
         pushEvent({
           id: `holiday:US:${d}`,
           date: d,
@@ -520,33 +582,35 @@ export function buildCalendarAhead(params: {
           title: `미국 증시 휴장${reasonKo}`,
           importance: 'high',
           timeKst: '전일 휴장',
-          detail: 'NYSE 정규장·애프터마켓 휴장',
+          detail: 'NYSE·Nasdaq 정규장 및 애프터마켓 휴장',
         });
       } else if (usCal.status === 'open' && usCal.halfDay) {
+        const closeKst = isUsDstDate(d) ? '익일 02:00 KST 마감' : '익일 03:00 KST 마감';
         pushEvent({
           id: `halfday:US:${d}`,
           date: d,
           market: 'US',
           kind: 'holiday',
-          title: '미국 증시 조기 마감 (반일장)',
-          importance: 'medium',
-          timeKst: '익일 03:00 KST 마감',
-          detail: '거래량 축소에 따른 변동성·FTD 판단 주의',
+          title: halfDayTitleKo(d),
+          importance: 'high',
+          timeKst: closeKst,
+          detail: '13:00 ET 조기 마감 · 거래량 축소에 따른 변동성·FTD 판단 유의',
         });
       }
     }
     const krCal = resolveMarketCalendarSession('KR', d);
     if (dayOfWeek !== 0 && dayOfWeek !== 6 && krCal.status === 'closed') {
-      const reasonKo = krCal.reason && krCal.reason !== 'holiday' ? ` (${krCal.reason})` : '';
+      const holidayName = HOLIDAY_NAMES_KO.KR[d];
+      const reasonKo = holidayName ? ` (${holidayName})` : '';
       pushEvent({
         id: `holiday:KR:${d}`,
         date: d,
         market: 'KR',
         kind: 'holiday',
         title: `한국 증시 휴장${reasonKo}`,
-        importance: 'medium',
+        importance: 'high',
         timeKst: '전일 휴장',
-        detail: 'KRX 정규장 휴장',
+        detail: 'KRX 정규장 휴장 · 해외 증시 변동은 익거래일 일괄 반영',
       });
     }
   }
@@ -626,8 +690,18 @@ export function buildCalendarAhead(params: {
     });
   }
 
+  const kindRank = (kind: CalendarEvent['kind']): number => {
+    if (kind === 'central_bank') return 0;
+    if (kind === 'macro') return 1;
+    if (kind === 'holiday') return 2;
+    if (kind === 'auction') return 3;
+    if (kind === 'corporate' || kind === 'conference' || kind === 'filing') return 4;
+    return 5;
+  };
   const impRank = (imp: CalendarEvent['importance']): number => (imp === 'high' ? 0 : imp === 'medium' ? 1 : 2);
-  const ordered = events.sort((a, b) => a.date.localeCompare(b.date) || impRank(a.importance) - impRank(b.importance));
+  const ordered = events.sort(
+    (a, b) => a.date.localeCompare(b.date) || kindRank(a.kind) - kindRank(b.kind) || impRank(a.importance) - impRank(b.importance),
+  );
   // Reserve space for the next decision in each market even during earnings season.
   const next = new Set(['US', 'KR'].map(m => ordered.find(e => e.kind === 'central_bank' && e.market === m)).filter(Boolean));
   const others = ordered.filter(e => !next.has(e)).slice(0, 100 - next.size);
@@ -917,7 +991,7 @@ function main(): void {
   });
 
   // 4. Build brief artifacts.
-  const indexCards = buildIndexCards(history, usSession);
+  const indexCards = buildIndexCards(history, usSession, krSession);
   const knownSymbols = new Set<string>([
     ...screenerDb.map((r) => r.sym.toUpperCase()),
     ...Object.keys(v1Screener.data ?? {}).map((s) => s.toUpperCase()),
@@ -929,7 +1003,7 @@ function main(): void {
   const allRawHeadlines = allCatalysts.flatMap(c => c.publishedAt ? [{ headline: c.headline, source: c.source, date: c.publishedAt.slice(0, 10), url: c.sourceUrl }] : []);
   // Reserve up to 4 US slots for extreme macro/FX (BOJ/yen/DXY) and surging theme (cyber/AI hacking) headlines
   const COVERAGE_RE = /해킹|사이버|보안|파로알토|팔로알토|cyber|hack|palo alto|crowdstrike|fortinet|\bboj\b|일본은행|엔화|달러\s*인덱스|dxy/i;
-  const topKr = allCatalysts.filter((c) => c.market === 'KR').slice(0, 8);
+  const topKr = allCatalysts.filter((c) => c.market === 'KR').slice(0, 10);
   const usPool = allCatalysts.filter((c) => c.market !== 'KR');
   const usCap = Math.max(0, 50 - topKr.length);
   const topUs = usPool.slice(0, usCap);
@@ -1079,13 +1153,26 @@ function main(): void {
     globalFxBoard,
   });
 
-  // 5. Publish only the observed screener.
+  // 5. Publish only the observed screener (hydrate verified history closes for ETFs like SOXX/SMH/RSP/TLT on matching session).
+  const historyCloseFallback = new Map<string, number>();
+  for (const [seriesKey, sym] of [
+    ['soxx', 'SOXX'],
+    ['smh', 'SMH'],
+    ['rsp', 'RSP'],
+    ['tlt', 'TLT'],
+  ] as const) {
+    const pt = latestValid(history, seriesKey, usSession);
+    if (pt && pt.asOf === usSession && Number.isFinite(pt.value) && pt.value > 0) {
+      historyCloseFallback.set(sym, roundTo(pt.value, 2));
+    }
+  }
   const screenerBundle = buildScreenerSnapshots({
     snapshotId,
     screenerFile: v1Screener,
     registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },
     fallbackAsOf: usSession,
     expectedSession,
+    historyCloseFallback,
   });
 
   // 6. Themes snapshot.

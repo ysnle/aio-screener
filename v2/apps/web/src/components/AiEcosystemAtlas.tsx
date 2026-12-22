@@ -545,7 +545,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
             </div>
 
             {/* Center Node */}
-            <div className="flex flex-col items-center justify-center rounded-[var(--radius-control)] border-2 border-[var(--accent)] bg-[var(--accent-soft)]/50 p-4 text-center">
+            <div className="flex flex-col items-center justify-center self-start rounded-[var(--radius-control)] border-2 border-[var(--accent)] bg-[var(--accent-soft)]/50 px-4 py-6 text-center lg:sticky lg:top-6">
               <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--accent)]">선택 허브</div>
               <div className="mt-1 text-[17px] font-bold text-[var(--text-primary)]">
                 {capNodeName.get(effectiveCompanyId)?.name ?? effectiveCompanyId}

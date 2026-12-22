@@ -6,6 +6,8 @@ import {
   useHistoryData,
   useLibraryData,
   useScreenerData,
+  useSharedAiConnection,
+  useSnapshotFreshnessWatcher,
   useThemesData,
   type DataResource,
 } from '@/data/hooks';
@@ -121,6 +123,8 @@ function WorkspaceRouter() {
   const libraryResource = mergeBootstrapError(bootstrap, libraryRaw);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiRequest, setAiRequest] = useState<AiOpenRequest | null>(null);
+  const aiConnection = useSharedAiConnection(aiOpen);
+  const snapshotUpdater = useSnapshotFreshnessWatcher(snapshotId, bootstrap.retry);
 
   const openAiWithContext = (section?: string, prompt?: string) => {
     setAiRequest({ section, prompt, nonce: Date.now() });
@@ -152,10 +156,25 @@ function WorkspaceRouter() {
   const core = screenerResource.data?.core;
   const brief = briefResource.data;
   const resource = usePrices ? screenerResource : briefResource;
-  const asOf = selected ? row?.asOf ?? null : kr ? bootstrap.data?.pointer.krSession ?? null : resource.asOf;
+  const observedKrAsOf = (() => {
+    if (!core) return null;
+    let latest: typeof core.asOf | null = null;
+    for (const r of core.rows) {
+      if (r.market === 'KR' && (!latest || r.asOf > latest)) latest = r.asOf;
+    }
+    return latest;
+  })();
+  const asOf = selected
+    ? row?.asOf ?? null
+    : kr
+      ? observedKrAsOf ?? bootstrap.data?.pointer.krSession ?? null
+      : resource.asOf;
   const hasError = resource.status === 'error';
-  const source = kr ? (core?.rows.some(r => r.market === 'KR' && r.asOf === asOf) ? 'fresh' : 'missing')
-    : usePrices ? core?.freshness : brief?.freshness;
+  const source = kr
+    ? (observedKrAsOf ? 'fresh' : 'missing')
+    : usePrices
+      ? core?.freshness
+      : brief?.freshness;
   const freshness = hasError ? 'missing' : resource.status === 'loading' ? 'reference'
     : source && asOf ? atReadTime(source, asOf, now, kr ? 'KR' : 'US') : 'missing';
 
@@ -165,6 +184,8 @@ function WorkspaceRouter() {
         asOf={asOf}
         freshness={freshness}
         hasError={hasError}
+        pendingUpdate={Boolean(snapshotUpdater.pendingSnapshotId)}
+        onApplyUpdate={snapshotUpdater.applyUpdate}
         screenerRows={screenerResource.data?.core.rows ?? []}
         onOpenSearch={() => setPaletteOpen(true)}
         onOpenAi={() => { setAiRequest(null); setAiOpen(true); }}
@@ -235,8 +256,10 @@ function WorkspaceRouter() {
       />
 
       <AiDrawer
-        key={JSON.stringify([pathname, search, snapshotId, asOf])}
+        key={snapshotId ?? 'boot'}
         stocks={screenerResource.data?.core.rows ?? []}
+        transport={aiConnection.transport}
+        health={aiConnection.health}
         open={aiOpen}
         onClose={() => { setAiRequest(null); setAiOpen(false); }}
         brief={briefResource.data}

@@ -1,3 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildCalendarAhead } from './convert-v1';
+import { buildAiSupplyChainDashboard } from './lib/ai-chain-dashboard-builder';
+import { buildLibraryBundle } from './lib/library-builder';
 import { buildMacroBoardSnapshot } from './lib/macro-board-builder';
 import { buildBreakoutRadar } from './lib/breakout-radar-builder';
 import { describe, expect, it } from 'vitest';
@@ -601,9 +607,10 @@ describe('3-index SMA breadth & S&P 500 map builder', () => {
     expect(snap.aiSupplyChainDashboard?.layers).toHaveLength(16);
   });
 
-  it('builds 17 attributed 2027 institutional outlooks and AI ecosystem atlas', () => {
+  it('builds 18 attributed 2027 institutional outlooks (including Citrini public preview) and AI ecosystem atlas', () => {
     const outlooks = buildInstitutionalOutlooks2027();
-    expect(outlooks.reports).toHaveLength(17);
+    expect(outlooks.reports).toHaveLength(18);
+    expect(outlooks.reports.some((r) => r.id === 'citrini-2027' && r.accessNote?.includes('페이월'))).toBe(true);
     expect(outlooks.reports.every((r) => r.url.startsWith('https://'))).toBe(true);
     expect(outlooks.consensusThemes.length).toBeGreaterThanOrEqual(3);
 
@@ -719,5 +726,128 @@ describe('period and market boundaries', () => {
       screenerExtended: null, headlines: [] });
     expect(result.leadingStocksUs.map(r => r.symbol)).toEqual(expect.arrayContaining(['A25', 'A26']));
     expect(result.leadingStocksKr.map(r => r.symbol)).toEqual(['A27']);
+  });
+
+  it('does not misclassify Korean card-loan (카드론) headlines as defense (방산)', () => {
+    const result = buildBreakoutRadar({
+      usThemes: [],
+      krThemes: [],
+      screenerRows: [],
+      screenerExtended: null,
+      headlines: [
+        { headline: '카드론 잔액 사상 최대…연체율 상승 우려', source: '한국경제', date: '2026-12-22' },
+        { headline: '방산주 강세, 군수 드론 수출 계약 확대', source: '연합뉴스', date: '2026-12-22' },
+      ],
+    });
+    expect(result.relatedCatalysts).toHaveLength(1);
+    expect(result.relatedCatalysts[0]?.tag).toBe('방산');
+    expect(result.relatedCatalysts[0]?.headline).toContain('방산주');
+  });
+
+  it('maps Korean theme slugs cleanly and elevates Dec 23 PCE, Dec 24 early close, and Dec 25 holidays', () => {
+    const cal = buildCalendarAhead({
+      session: asIsoDay('2026-12-21')!,
+      macroCalendar: { schedules: { 'us-pce': ['2026-12-23'] } },
+      earningsCalendar: { earnings: [{ date: '2026-12-23', symbol: 'TINY', epsEstimate: 0.1 }] },
+      scenarioState: null,
+      marketDay: null,
+      staticCalendarDir: '/absent',
+      knownSymbols: new Set(),
+      extendedSymbols: new Set(),
+      macroObj: { corePce: 3.3 },
+    });
+    const dec23 = cal.filter((e) => e.date === '2026-12-23');
+    expect(dec23[0]?.kind).toBe('macro');
+    expect(dec23[0]?.timeKst).toBe('22:30 KST');
+    const dec24 = cal.find((e) => e.date === '2026-12-24' && e.kind === 'holiday');
+    expect(dec24?.importance).toBe('high');
+    expect(dec24?.title).toContain('성탄절 이브');
+    const dec25 = cal.filter((e) => e.date === '2026-12-25' && e.kind === 'holiday');
+    expect(dec25).toHaveLength(2);
+    expect(dec25.every((e) => e.title.includes('성탄절') && e.importance === 'high')).toBe(true);
+
+    const th = buildThemesSnapshot({
+      snapshotId: 'snap-kr-slugs',
+      asOf: asIsoDay('2026-12-21')!,
+      screenerRows: [],
+      themeMap: [],
+      krThemeMap: {
+        medtech_kr: [{ code: '338220', name: '뷰노' }],
+        photonics_kr: [{ code: '218410', name: 'RFHIC' }],
+        'power-grid': [{ code: '267260', name: 'HD현대일렉트릭' }],
+        steel_chem: [{ code: '005490', name: 'POSCO홀딩스' }],
+        wind_solar: [{ code: '009830', name: '한화솔루션' }],
+      },
+      krStockDb: {},
+      rrgSectors: [],
+      rotationItems: {},
+      rotationDetail: null,
+      sp500Weights: null,
+    });
+    expect(th.krThemes.every((t) => !/[a-z_]/.test(t.name))).toBe(true);
+  });
+
+  it('parses string EPS beat history in AI supply chain dashboard and skips partial alphabetical 13F shards', () => {
+    const aiDash = buildAiSupplyChainDashboard({
+      layerDefs: [
+        { id: 'chips', order: 1, name: 'AI 칩', description: '가속기', symbols: ['NVDA', 'AVGO'] },
+      ],
+      rowBySymbol: new Map([
+        ['NVDA', { symbol: 'NVDA', name: '엔비디아', market: 'US', sector: 'Technology', themes: [], price: 141.44, ret1d: 0.16, ret1w: 14.4, ret1m: 5.0, ret3m: -5, ret12m: 20, vs50: -17.9, vs200: -28.8, range52: 50, rsi: 41, mcap: 3.4e12, pe: 40, fpe: null, opMargin: 60, revGrowth: 50, fcfMargin: 45, factorScores: { momentum: 50, trend: 50, lowvol: 50, value: 50, quality: 90, size: 100 }, rankPercentile: 80, cautionFlags: [], asOf: asIsoDay('2026-12-21')! }],
+        ['AVGO', { symbol: 'AVGO', name: '브로드컴', market: 'US', sector: 'Technology', themes: [], price: 399.79, ret1d: 2.4, ret1w: 15.1, ret1m: 15.5, ret3m: 10, ret12m: 40, vs50: 19.1, vs200: 8.5, range52: 80, rsi: 65, mcap: 1.8e12, pe: 55, fpe: null, opMargin: 40, revGrowth: 25, fcfMargin: 42, factorScores: { momentum: 80, trend: 80, lowvol: 50, value: 40, quality: 85, size: 99 }, rankPercentile: 90, cautionFlags: [], asOf: asIsoDay('2026-12-21')! }],
+      ]),
+      consensusEstimates: {
+        rows: {
+          NVDA: { hist: '2026-10:2.68:2.47;2026-07:2.22:2.09', fwd: { up4w: 10, down4w: 0 } },
+          AVGO: { hist: '2026-10:1.86:1.72', fwd: { up4w: 6, down4w: 1 } },
+        },
+      },
+    });
+    expect(aiDash.layers[0]?.beatCount).toBe(2);
+    expect(aiDash.layers[0]?.beatMeasured).toBe(2);
+    expect(aiDash.layers[0]?.statusTag).toBe('confirmed');
+
+    // Partial alphabetical 13F shard (fullRowCount > shard length) must not pollute top holdings.
+    const tmpDir = mkdtempSync(join(tmpdir(), 'aio-13f-'));
+    try {
+      mkdirSync(join(tmpDir, 'public-data', 'masters'), { recursive: true });
+      writeFileSync(
+        join(tmpDir, 'public-data', 'masters', 'giant.json'),
+        JSON.stringify({
+          holdings: [
+            { issuer: '22ND CENTURY GROUP INC', cusip: '90137F103', value: 2, shares: 1 },
+            { issuer: 'AAR CORP', cusip: '000361105', value: 500, shares: 10 },
+          ],
+        }),
+      );
+      const bundle = buildLibraryBundle({
+        repoRoot: tmpDir,
+        asOf: asIsoDay('2026-12-21')!,
+        principlesCatalog: null,
+        lessonLibrary: null,
+        atlasFoundations: null,
+        atlasPlayers: null,
+        relationshipGuides: null,
+        rawGlossary: [],
+        mastersIndex: { managers: [{ id: 'giant', displayName: 'Giant Asset Mgmt', profileType: 'LIVE_13F' }] },
+        holdingsSummary: {
+          managers: [{
+            id: 'giant',
+            cik: '0000000001',
+            latestAvailablePeriod: '2026-09-30',
+            verification: { parsedValueTotal: 1_000_000_000_000, reportedPositionCount: 5000, fullRowCount: 50000 },
+          }],
+          holdings: [
+            { managerId: 'giant', key: 'NVDA', issuer: 'NVIDIA CORP', tickerExact: 'NVDA', value: 400_000_000_000, shares: 3_000_000, priorShares: 2_900_000, action: 'INCREASED' },
+          ],
+          managerShards: { giant: { url: './public-data/masters/giant.json' } },
+        },
+      });
+      const shard = bundle.masterShards.get('giant');
+      expect(shard?.holdings).toHaveLength(1);
+      expect(shard?.holdings[0]?.symbol).toBe('NVDA');
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

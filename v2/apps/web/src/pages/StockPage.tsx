@@ -43,6 +43,8 @@ import {
   formatPct,
   formatPrice,
   isStrictTickerToken,
+  sectorLabelKo,
+  valueChainLayerKo,
   VCP_STAGE_KO,
 } from '@/lib/format';
 import { catalystLabel } from '@/lib/catalyst-time';
@@ -229,12 +231,21 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
       </DataBoundary>
     );
   }
+  const nameBySymbol = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of screenerRows) {
+      if (r.name && r.name !== r.symbol) map.set(r.symbol.toUpperCase(), r.name);
+    }
+    return map;
+  }, [screenerRows]);
+
   return (
     <StockDossierView
       symbol={symbol}
       activeTab={activeTab}
       setTab={setTab}
       rowMatch={rowMatch}
+      nameBySymbol={nameBySymbol}
       dossierResource={activeTab === 'thesis' ? { ...dossierResource, status: 'ready' } :
         published ? dossierResource : {
           ...dossierResource, status: 'partial', asOf: rowMatch?.asOf ?? null,
@@ -294,6 +305,7 @@ interface StockDossierViewProps {
   readonly activeTab: StockTab;
   readonly setTab: (tab: StockTab) => void;
   readonly rowMatch: ScreenerStockRow | null;
+  readonly nameBySymbol: ReadonlyMap<string, string>;
   readonly dossierResource: DataResource<StockDossier>;
   readonly isWatched: boolean;
   readonly heldQty: number;
@@ -326,6 +338,7 @@ function StockDossierView(props: StockDossierViewProps) {
     activeTab,
     setTab,
     rowMatch,
+    nameBySymbol,
     dossierResource,
     discountRatePct,
     setDiscountRatePct,
@@ -549,6 +562,23 @@ function StockDossierView(props: StockDossierViewProps) {
   );
 
   const finCurrency = dossier?.financials.currency ?? (market === 'KR' ? 'KRW' : 'USD');
+  const reverseDcfReasonKo = (
+    state: string | undefined,
+    raw: string | undefined,
+  ): string => {
+    if (state === 'scale_mismatch') return '공시 단위·통화 검증을 통과하지 못해 역 DCF 산출을 보류했습니다.';
+    if (state === 'fcf_negative') return '잉여현금흐름(FCF)이 0 이하라 역 DCF를 산출할 수 없습니다.';
+    if (state === 'financial_excluded') return '금융·은행 업종은 FCF 기반 역 DCF 적용 대상에서 제외됩니다.';
+    if (state === 'rate_below_terminal') return '할인율이 영구성장률보다 높아야 역 DCF를 산출할 수 있습니다.';
+    if (state === 'invalid_inputs') return '시가총액 또는 FCF 공시 자료가 부족해 역 DCF를 산출하지 않았습니다.';
+    if (!raw) return '입력 자료가 부족해 역 DCF를 산출하지 않았습니다.';
+    const lower = raw.toLowerCase();
+    if (lower.includes('scale check')) return '공시 단위·통화 검증을 통과하지 못해 역 DCF 산출을 보류했습니다.';
+    if (lower.includes('negative') || lower.includes('zero') || lower.includes('fcf')) {
+      return '잉여현금흐름(FCF)이 0 이하이거나 누락되어 역 DCF를 산출할 수 없습니다.';
+    }
+    return raw;
+  };
   const barsCount = dossier?.recentBars.length ?? 0;
   const priceChartTitle = barsCount >= 200 ? '1년 주가 추이' : `최근 ${barsCount}거래일 주가 추이`;
   const rsiValue = tech?.rsi ?? null;
@@ -557,13 +587,17 @@ function StockDossierView(props: StockDossierViewProps) {
   const renderChainToken = (raw: string) => {
     const trimmed = raw.trim();
     if (isStrictTickerToken(trimmed)) {
+      const upper = trimmed.toUpperCase();
+      const koName = nameBySymbol.get(upper);
+      const isKrTicker = /\.(KS|KQ)$/i.test(upper);
       return (
         <Link
           key={raw}
           to={`/stock/${encodeURIComponent(trimmed)}`}
-          className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent)] no-underline hover:border-[var(--accent)]"
+          className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] no-underline hover:border-[var(--accent)]"
         >
-          {trimmed}
+          <span className="font-mono font-semibold text-[var(--accent)]">{trimmed}</span>
+          {isKrTicker && koName ? <span className="text-[var(--text-secondary)]">{koName}</span> : null}
         </Link>
       );
     }
@@ -600,7 +634,7 @@ function StockDossierView(props: StockDossierViewProps) {
                   {dossier?.name ?? rowMatch?.name ?? ''}
                 </span>
                 {(dossier?.profile.sector ?? rowMatch?.sector) ? (
-                  <StatusBadge tone="muted">{dossier?.profile.sector ?? rowMatch?.sector}</StatusBadge>
+                  <StatusBadge tone="muted">{sectorLabelKo((dossier?.profile.sector ?? rowMatch?.sector)!)}</StatusBadge>
                 ) : null}
               </div>
               <div className="tabular text-[11px] text-[var(--text-muted)]">
@@ -778,7 +812,7 @@ function StockDossierView(props: StockDossierViewProps) {
                             to="/library?tab=atlas"
                             className="rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)] no-underline"
                           >
-                            {dossier.valueChain.layer}
+                            {valueChainLayerKo(dossier.valueChain.layer)}
                           </Link>
                         </div>
                       ) : null}
@@ -939,7 +973,11 @@ function StockDossierView(props: StockDossierViewProps) {
                               <span className="tabular">{catalystLabel(cat)}</span>
                             </div>
                             <div className="mt-1 flex items-start justify-between gap-2">
-                              <span className="text-[13px] font-medium text-[var(--text-primary)]">{cat.headline}</span>
+                              <span className="text-[13px] font-medium text-[var(--text-primary)]">
+                                {/^SEC\s+8-K\s+EX-99\.1$/i.test(cat.headline.trim())
+                                  ? 'SEC 8-K 주요사항 공시 (보도자료 EX-99.1)'
+                                  : cat.headline}
+                              </span>
                               {cat.sourceUrl ? (
                                 <a
                                   href={cat.sourceUrl}
@@ -1156,38 +1194,67 @@ function StockDossierView(props: StockDossierViewProps) {
                 ))}
               </section>
 
-              {/* 2×2 Financial Trend Charts */}
-              <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <FinancialMetricChart
-                  title={`매출 (${finCurrency})`}
-                  unit="money"
-                  currency={finCurrency}
-                  points={annualSorted.map((p) => ({ label: p.fiscalLabel, value: p.revenue }))}
-                />
-                <FinancialMetricChart
-                  title={`영업이익 (${finCurrency})`}
-                  unit="money"
-                  currency={finCurrency}
-                  points={annualSorted.map((p) => ({ label: p.fiscalLabel, value: p.operatingIncome }))}
-                />
-                <FinancialMetricChart
-                  title={`잉여현금흐름 FCF (${finCurrency})`}
-                  unit="money"
-                  currency={finCurrency}
-                  points={annualSorted.map((p) => ({
-                    label: p.fiscalLabel,
-                    value: p.operatingCashFlow !== null && p.capex !== null ? p.operatingCashFlow - p.capex : null,
-                  }))}
-                />
-                <FinancialMetricChart
-                  title="순이익률 (%)"
-                  unit="pct"
-                  points={annualSorted.map((p) => ({
-                    label: p.fiscalLabel,
-                    value: p.revenue && p.revenue > 0 && p.netIncome !== null ? (p.netIncome / p.revenue) * 100 : null,
-                  }))}
-                />
-              </section>
+              {/* 2×2 Financial Trend Charts (collapsed cleanly when annual disclosures are absent) */}
+              {annualSorted.length === 0 ? (
+                <section className="aio-card flex flex-wrap items-center justify-between gap-3 p-5">
+                  <div className="space-y-1">
+                    <div className="text-[14px] font-bold text-[var(--text-primary)]">
+                      연간 재무제표 공시 ({market === 'KR' ? 'K-IFRS · DART' : 'US-GAAP'}) 적재 대기
+                    </div>
+                    <p className="m-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+                      이 종목은 현재 스냅샷에 연간 손익·현금흐름 원자료가 연결되지 않아 매출·영업이익·FCF 추이와 역 DCF 산출을 보류했습니다. 개요 탭의 사업 밸류체인·쟁점과 차트 탭의 기술적 분석을 참고해 주세요.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTab('overview')}
+                      className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                    >
+                      개요 &amp; 쟁점 보기
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('chart')}
+                      className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent)] hover:opacity-90"
+                    >
+                      차트 분석 보기
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <FinancialMetricChart
+                    title={`매출 (${finCurrency})`}
+                    unit="money"
+                    currency={finCurrency}
+                    points={annualSorted.map((p) => ({ label: p.fiscalLabel, value: p.revenue }))}
+                  />
+                  <FinancialMetricChart
+                    title={`영업이익 (${finCurrency})`}
+                    unit="money"
+                    currency={finCurrency}
+                    points={annualSorted.map((p) => ({ label: p.fiscalLabel, value: p.operatingIncome }))}
+                  />
+                  <FinancialMetricChart
+                    title={`잉여현금흐름 FCF (${finCurrency})`}
+                    unit="money"
+                    currency={finCurrency}
+                    points={annualSorted.map((p) => ({
+                      label: p.fiscalLabel,
+                      value: p.operatingCashFlow !== null && p.capex !== null ? p.operatingCashFlow - p.capex : null,
+                    }))}
+                  />
+                  <FinancialMetricChart
+                    title="순이익률 (%)"
+                    unit="pct"
+                    points={annualSorted.map((p) => ({
+                      label: p.fiscalLabel,
+                      value: p.revenue && p.revenue > 0 && p.netIncome !== null ? (p.netIncome / p.revenue) * 100 : null,
+                    }))}
+                  />
+                </section>
+              )}
 
               {/* Reverse DCF + DuPont 3-Factor */}
               <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -1198,38 +1265,43 @@ function StockDossierView(props: StockDossierViewProps) {
                       {dossier.reverseDcfInputs.periodEnd ? `기준 ${dossier.reverseDcfInputs.periodEnd}` : ''}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 text-[12px]">
-                    <label className="flex flex-col gap-1">
-                      <span className="flex justify-between text-[var(--text-secondary)]">
-                        <span>할인율</span>
-                        <span className="tabular font-semibold text-[var(--text-primary)]">{discountRatePct.toFixed(1)}%</span>
-                      </span>
-                      <input
-                        type="range"
-                        min={5}
-                        max={16}
-                        step={0.5}
-                        value={discountRatePct}
-                        onChange={(e) => setDiscountRatePct(Number(e.target.value))}
-                        className="accent-[var(--accent)]"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="flex justify-between text-[var(--text-secondary)]">
-                        <span>영구성장률</span>
-                        <span className="tabular font-semibold text-[var(--text-primary)]">{terminalGrowthPct.toFixed(1)}%</span>
-                      </span>
-                      <input
-                        type="range"
-                        min={0.5}
-                        max={4.5}
-                        step={0.25}
-                        value={terminalGrowthPct}
-                        onChange={(e) => setTerminalGrowthPct(Number(e.target.value))}
-                        className="accent-[var(--accent)]"
-                      />
-                    </label>
-                  </div>
+                  {reverseDcf?.state === 'ready' ||
+                  reverseDcf?.state === 'above_range' ||
+                  reverseDcf?.state === 'below_range' ||
+                  reverseDcf?.state === 'rate_below_terminal' ? (
+                    <div className="grid grid-cols-2 gap-3 text-[12px]">
+                      <label className="flex flex-col gap-1">
+                        <span className="flex justify-between text-[var(--text-secondary)]">
+                          <span>할인율</span>
+                          <span className="tabular font-semibold text-[var(--text-primary)]">{discountRatePct.toFixed(1)}%</span>
+                        </span>
+                        <input
+                          type="range"
+                          min={5}
+                          max={16}
+                          step={0.5}
+                          value={discountRatePct}
+                          onChange={(e) => setDiscountRatePct(Number(e.target.value))}
+                          className="accent-[var(--accent)]"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="flex justify-between text-[var(--text-secondary)]">
+                          <span>영구성장률</span>
+                          <span className="tabular font-semibold text-[var(--text-primary)]">{terminalGrowthPct.toFixed(1)}%</span>
+                        </span>
+                        <input
+                          type="range"
+                          min={0.5}
+                          max={4.5}
+                          step={0.25}
+                          value={terminalGrowthPct}
+                          onChange={(e) => setTerminalGrowthPct(Number(e.target.value))}
+                          className="accent-[var(--accent)]"
+                        />
+                      </label>
+                    </div>
+                  ) : null}
                   <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-3.5">
                     {reverseDcf?.state === 'ready' ? (
                       <div className="space-y-1.5">
@@ -1258,7 +1330,7 @@ function StockDossierView(props: StockDossierViewProps) {
                       </span>
                     ) : (
                       <span className="text-[13px] text-[var(--text-secondary)]">
-                        산출 불가: {reverseDcf && 'reason' in reverseDcf ? reverseDcf.reason : '입력 자료가 부족합니다.'}
+                        {reverseDcfReasonKo(reverseDcf?.state, reverseDcf && 'reason' in reverseDcf ? reverseDcf.reason : undefined)}
                       </span>
                     )}
                   </div>

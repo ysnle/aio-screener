@@ -49,6 +49,7 @@ import {
   formatNumber,
   formatPct,
   formatPrice,
+  formatShortDate,
   sectorLabelKo,
   themeLabelKo,
 } from '@/lib/format';
@@ -183,13 +184,24 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
   const core = screenerResource.data?.core ?? null;
   const prev = (market === 'KR' ? screenerResource.data?.prevKr : screenerResource.data?.prev) ?? null;
 
-  const marketDate = market === 'KR' ? krSession : core?.asOf;
+  const observedMarketDate = useMemo<IsoDay | null>(() => {
+    if (!core) return null;
+    if (market === 'US') return core.asOf;
+    let latest: IsoDay | null = null;
+    for (const r of core.rows) {
+      if (r.market === 'KR' && (!latest || r.asOf > latest)) latest = r.asOf;
+    }
+    return latest;
+  }, [core, market]);
+
+  const marketDate = market === 'KR' ? (observedMarketDate ?? krSession) : core?.asOf;
+  const krSessionLag = Boolean(market === 'KR' && krSession && marketDate && marketDate < krSession);
   const marketRows = useMemo(() => {
-    if (!core) return [];
+    if (!core || !marketDate) return [];
     const matching = core.rows.filter((r) => r.market === market);
-    return matching.filter(row => row.asOf === marketDate);
+    return matching.filter((row) => row.asOf === marketDate);
   }, [core, market, marketDate]);
-  const held = (core?.rows.filter(row => row.market === market).length ?? 0) - marketRows.length;
+  const held = (core?.rows.filter((row) => row.market === market).length ?? 0) - marketRows.length;
 
   const availableSectors = useMemo(
     () =>
@@ -373,7 +385,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]" title="주의 표시 있음" />
               ) : null}
             </div>
-            <div className="truncate text-[11px] text-[var(--text-secondary)]">{row.original.stock.name}</div>
+            {row.original.stock.name && row.original.stock.name !== row.original.stock.symbol ? (
+              <div className="truncate text-[11px] text-[var(--text-secondary)]">{row.original.stock.name}</div>
+            ) : null}
           </div>
         ),
       },
@@ -497,11 +511,12 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
           if (diffTag === 'left') return <StatusBadge tone="bad" className="px-1.5 py-0 text-[11px]">이탈</StatusBadge>;
           if (evaluation.state === 'unknown') return <StatusBadge tone="muted" className="px-1.5 py-0 text-[11px]">자료부족</StatusBadge>;
           if (evaluation.state === 'fail') return <StatusBadge tone="bad" className="px-1.5 py-0 text-[11px]">제외</StatusBadge>;
+          if (!diffResult?.comparable) return <StatusBadge tone="good" className="px-1.5 py-0 text-[11px]">통과</StatusBadge>;
           return <StatusBadge tone="muted" className="px-1.5 py-0 text-[11px]">유지</StatusBadge>;
         },
       },
     ],
-    [compareSymbols, toggleCompareSymbol, toggleWatchSymbol, watchedSet],
+    [compareSymbols, diffResult?.comparable, toggleCompareSymbol, toggleWatchSymbol, watchedSet],
   );
 
   const table = useReactTable({
@@ -521,6 +536,28 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
     estimateSize: () => 45,
     overscan: 14,
   });
+
+  const hiddenSearchMatches = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q || joinedRows.length > 0) return [];
+    return marketRows
+      .filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const aExact = a.symbol.toLowerCase() === q ? 0 : a.symbol.toLowerCase().startsWith(q) ? 1 : 2;
+        const bExact = b.symbol.toLowerCase() === q ? 0 : b.symbol.toLowerCase().startsWith(q) ? 1 : 2;
+        return aExact - bExact;
+      })
+      .slice(0, 5);
+  }, [joinedRows.length, marketRows, searchText]);
+
+  useEffect(() => {
+    if (!builderOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBuilderOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [builderOpen]);
 
   const compareStocks = useMemo(() => {
     const all = core?.rows ?? [];
@@ -677,6 +714,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
         <div className="flex flex-wrap items-center gap-2 tabular text-[var(--text-secondary)]">
           {runResult ? (
             <>
+              {krSessionLag && marketDate && krSession ? (
+                <StatusBadge tone="warn" className="px-2 py-0 text-[10.5px]">
+                  한국 종목 {formatShortDate(marketDate)} 확정 기준 · {formatShortDate(krSession)} 갱신 대기
+                </StatusBadge>
+              ) : null}
               <span>
                 {held > 0 && <span>기준일 불일치 {held}종목 보류 · </span>}
                 전체 <strong className="text-[var(--text-primary)]">{runResult.funnel.totalUniverse}</strong>
@@ -760,11 +802,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
 
       {/* Main Split Workbench */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {/* Soft translucent click-to-close backdrop + Filter Drawer */}
+        {/* Light click-to-close backdrop (no blur so live table updates remain readable) + Filter Drawer */}
         {builderOpen ? (
           <>
             <div
-              className="absolute inset-0 z-10 bg-black/25 backdrop-blur-[1px]"
+              className="absolute inset-0 z-10 bg-black/10"
               onClick={() => setBuilderOpen(false)}
               aria-hidden="true"
             />
@@ -961,8 +1003,54 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
 
                   {/* Virtual Rows */}
                   {tableRows.length === 0 ? (
-                    <div className="p-10 text-center text-[13px] text-[var(--text-secondary)]">
-                      현재 조건·필터에 해당하는 종목이 없습니다.
+                    <div className="mx-auto max-w-[560px] p-10 text-center text-[13px] text-[var(--text-secondary)]">
+                      <p className="m-0 font-semibold text-[var(--text-primary)]">
+                        현재 조건·필터에 해당하는 종목이 없습니다.
+                      </p>
+                      {hiddenSearchMatches.length > 0 ? (
+                        <div className="mt-4 space-y-2.5 text-left">
+                          <p className="m-0 text-center text-[12px] text-[var(--text-muted)]">
+                            검색어 <strong>&ldquo;{searchText.trim()}&rdquo;</strong>에 일치하는 종목이 현재 &lsquo;{activePreset.name}&rsquo; 조건에서 제외되었습니다.
+                          </p>
+                          <div className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40">
+                            {hiddenSearchMatches.map((m) => (
+                              <div key={m.symbol} className="flex items-center justify-between gap-3 px-3 py-2">
+                                <div className="min-w-0">
+                                  <span className="font-mono font-bold text-[var(--text-primary)]">{m.symbol}</span>
+                                  {m.name && m.name !== m.symbol ? (
+                                    <span className="ml-2 text-[12px] text-[var(--text-secondary)]">{m.name}</span>
+                                  ) : null}
+                                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular">
+                                    50일선 {m.vs50 !== null ? `${m.vs50 > 0 ? '+' : ''}${m.vs50.toFixed(1)}%` : '—'} · 팩터 백분위{' '}
+                                    {m.rankPercentile !== null ? `${Math.round(m.rankPercentile)}` : '자료부족'}
+                                  </div>
+                                </div>
+                                <Link
+                                  to={`/stock/${encodeURIComponent(m.symbol)}`}
+                                  className="shrink-0 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent)] no-underline hover:opacity-90"
+                                >
+                                  종목 상세 →
+                                </Link>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="pt-1 text-center">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRules([]);
+                                setSectorFilter('ALL');
+                                setThemeFilter('ALL');
+                                setDiffFilter('all');
+                                setActivePresetId('custom-all');
+                              }}
+                              className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                            >
+                              프리셋 조건 해제하고 전체에서 보기
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
                   ) : (
                     <div className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
@@ -1041,8 +1129,10 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
                     </StatusBadge>
                   </div>
                   <p className="m-0 truncate text-[12px] text-[var(--text-secondary)]">
-                    {selectedEntry.stock.name}
-                    {selectedEntry.stock.sector ? ` · ${selectedEntry.stock.sector}` : ''}
+                    {selectedEntry.stock.name !== selectedEntry.stock.symbol ? selectedEntry.stock.name : ''}
+                    {selectedEntry.stock.sector
+                      ? `${selectedEntry.stock.name !== selectedEntry.stock.symbol ? ' · ' : ''}${sectorLabelKo(selectedEntry.stock.sector)}`
+                      : ''}
                   </p>
                 </div>
                 <button

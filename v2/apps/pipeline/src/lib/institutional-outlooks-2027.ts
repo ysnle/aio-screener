@@ -7,28 +7,28 @@ import type { InstitutionalOutlooks2027 } from '@aio/contracts';
  */
 export function buildInstitutionalOutlooks2027(): InstitutionalOutlooks2027 {
   return {
-    curatedAt: '2026-12-20',
+    curatedAt: '2026-12-22',
     curatorNote:
-      '공개 무료 리포트 17건을 직접 열람해 정리한 정적 리서치 참고 자료입니다. 지수 목표가·EPS 등 원문에 명시되지 않은 수치는 채워 넣지 않고 미제시(—)로 둡니다. Aurelion Research는 유료 페이월 이전 공개 요약만 반영했습니다.',
+      '공개 리포트 18건을 직접 열람해 정리한 정적 리서치 참고 자료입니다. 지수 목표가·EPS 등 원문에 명시되지 않은 수치는 채워 넣지 않고 미제시(—)로 둡니다. Aurelion Research와 Citrini Research는 유료 페이월 이전 공개 서문·요약만 반영했습니다.',
     consensusThemes: [
       {
         title: 'AI: 구축(Builder)에서 도입·수익화(Adopter)로',
-        countLabel: '14/17 기관 언급',
+        countLabel: '15/18 기관 언급',
         summary: '다수 기관이 하이퍼스케일러의 부채·CapEx 부담과 FCF 압박을 경계하며, GPU 단일 베타에서 실제 생산성 개선 기업과 전력·인프라·에이전틱 AI로 무게중심이 이동한다고 봅니다.',
       },
       {
         title: '집중도 완화 · 비미국/균형 분산',
-        countLabel: '12/17 기관 언급',
+        countLabel: '13/18 기관 언급',
         summary: 'S&P 500 상위 10개 종목 ~40% 집중에 대응해 동일가중, 헬스케어·산업재·에너지, 일본·신흥국·유럽 방산/인프라 등 광범위한 분산을 권고합니다.',
       },
       {
         title: '높아진 자본비용 · 5%대 장기금리 뉴노멀',
-        countLabel: '13/17 기관 언급',
+        countLabel: '13/18 기관 언급',
         summary: '재정 적자·에너지 충격·AI 자금 수요가 맞물려 미국채 10년물 ~5% 수준과 높은 Term Premium이 유지되며, 주식-채권 양의 상관관계 때문에 적극적 듀레이션·단기채 선택이 중요합니다.',
       },
       {
         title: '실물·인프라·사모신용(ABF) 비중 확대',
-        countLabel: '10/17 기관 언급',
+        countLabel: '10/18 기관 언급',
         summary: '전력망·데이터센터 물리 인프라, 변동금리 사모신용·자산담보금융(ABF), 세컨더리 등 현금흐름 담보 기반 대체자산이 대안으로 자주 꼽힙니다.',
       },
     ],
@@ -353,6 +353,25 @@ export function buildInstitutionalOutlooks2027(): InstitutionalOutlooks2027 {
           '5대 메가테마: 안보(Security), 신용 고도화, 역내 교역, 자본 경량화, 담보 기반 현금흐름.',
         ],
         accessNote: null,
+      },
+      {
+        id: 'citrini-2027',
+        institution: 'Citrini Research',
+        title: '27 Trades for 2027: New Trades for a New Year',
+        publishedAt: '2026-12-20',
+        url: 'https://www.citriniresearch.com/p/27-trades-for-2027',
+        categories: ['ai', 'diversification'],
+        sp500Target: null,
+        epsForecast: null,
+        ratesView: 'AI 설비투자 불확실성이 채권·부채시장과 정책 영역으로 확산될 가능성 점검',
+        gdpInflationView: '실물경제 확장·후기 사이클 혼재; AI 확산이 노동시장·거시 전반에 미치는 2차 파급 주목',
+        aiView: '순수 AI 인프라 성장 기대 정점 통과 경계 → 저변동·저평가 및 PQC(양자내성암호) 하드웨어 교체 등 선별 이동',
+        positioningTags: ['PQC 하드웨어 교체', '저변동·저평가 선별', 'AI 확산(Diffusion)', '방어주 과열 경계'],
+        keyTakeaways: [
+          '공개 서문·2026 회고 기준: 2026년 11월 이후 AI 인프라 순수 베타 기대 정점을 경계하며, 2027년은 AI 파급이 부채·노동·정책으로 번지는 차별화 국면으로 진단.',
+          '순환매 피로와 방어주 리스크를 함께 지적하며 PQC 하드웨어 교체 등 구조적 신규 테마 제시(27개 개별 트레이드 본문은 유료 구독 전용).',
+        ],
+        accessNote: '유료 페이월(공개 서문·2026 회고만 반영)',
       },
       {
         id: 'blackrock-private-2027',

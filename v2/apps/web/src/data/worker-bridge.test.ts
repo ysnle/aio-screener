@@ -2,7 +2,14 @@ import { briefSummary } from './brief-summary';
 import { expect, it, vi } from 'vitest';
 import { IsoDaySchema, IsoTimestampSchema, TIER_0_INSTRUMENTS, type ObservationFact } from '@aio/contracts';
 import { adaptQuotes, quoteEndpoint, readQuotes } from './fast-quotes';
-import { askSharedAi } from './shared-ai';
+import {
+  askSharedAi,
+  buildStockContextFacts,
+  parseBudgetHeaders,
+  probeSharedAiHealth,
+  resolveSharedAiEndpoint,
+  SharedAiFailure,
+} from './shared-ai';
 
 const now = Date.UTC(2026, 6, 6, 15);
 const observedAt = new Date(now).toISOString();
@@ -131,4 +138,147 @@ it('distinguishes rule-based, AI and unavailable summaries despite a verified fl
       .toMatchObject({ draft: null, label: expect.stringContaining('대체 요약') });
   }
   expect(briefSummary(brief, time + 86400_000).draft).toBeNull();
+});
+
+it('resolves shared AI Worker only on allowlisted production origin and fails closed elsewhere', async () => {
+  const pubConfigFetcher = vi.fn(async () =>
+    Response.json({
+      ai: {
+        workerUrl: 'https://aio-proxy.zmfhd007.workers.dev',
+        healthPath: '/health',
+        model: 'claude-haiku-5-5',
+        routeStatus: 'PUBLISHED',
+      },
+    }),
+  ) as unknown as typeof fetch;
+
+  // Local dev origin must fail closed without fetching
+  expect(await resolveSharedAiEndpoint({ origin: 'http://localhost:5173', fetcher: pubConfigFetcher })).toBeNull();
+  expect(pubConfigFetcher).not.toHaveBeenCalled();
+
+  // Production GitHub Pages origin resolves allowlisted Worker
+  const resolved = await resolveSharedAiEndpoint({ origin: 'https://ysnle.github.io', fetcher: pubConfigFetcher });
+  expect(resolved).toEqual({
+    workerUrl: 'https://aio-proxy.zmfhd007.workers.dev',
+    healthUrl: 'https://aio-proxy.zmfhd007.workers.dev/health',
+    model: 'claude-haiku-5-5',
+  });
+
+  // Unallowlisted workerUrl in config must be rejected
+  const evilFetcher = vi.fn(async () =>
+    Response.json({ ai: { workerUrl: 'https://evil.example', routeStatus: 'PUBLISHED' } }),
+  ) as unknown as typeof fetch;
+  expect(await resolveSharedAiEndpoint({ origin: 'https://ysnle.github.io', fetcher: evilFetcher })).toBeNull();
+});
+
+it('parses v2 Worker budget headers, error.code, multi-turn history, web search citations, and stock facts', async () => {
+  const headers = new Headers({
+    'X-AIO-Budget-Warning': 'warn_80',
+    'X-AIO-Budget-Spent-Usd': '16.250000',
+    'X-AIO-Budget-Limit-Usd': '20.000000',
+    'X-AIO-Budget-Month': '2026-12',
+    'X-AIO-Budget-Mode': 'target',
+    'X-AIO-Client-Remaining': '140',
+    'X-AIO-Client-Limit': '150',
+  });
+  expect(parseBudgetHeaders(headers)).toMatchObject({
+    state: 'low',
+    spentUsd: 16.25,
+    limitUsd: 20,
+    monthUtc: '2026-12',
+    mode: 'target',
+    clientRemaining: 140,
+    clientLimit: 150,
+  });
+
+  // Stock context facts allow verified stock numbers in AI replies
+  const stockFacts = buildStockContextFacts({
+    symbol: 'NVDA',
+    name: '엔비디아',
+    market: 'US',
+    sector: 'Technology',
+    themes: ['semi'],
+    price: 141.44,
+    ret1d: 0.16,
+    ret1w: 14.4,
+    ret1m: -3.0,
+    ret3m: -10,
+    ret12m: 20,
+    vs50: -17.9,
+    vs200: -28.8,
+    range52: 50,
+    rsi: 41,
+    mcap: 3.4e12,
+    pe: 40,
+    fpe: null,
+    opMargin: 60,
+    revGrowth: 50,
+    fcfMargin: 45,
+    factorScores: { momentum: 50, trend: 50, lowvol: 50, value: 50, quality: 90, size: 100 },
+    rankPercentile: 52,
+    cautionFlags: [],
+    asOf: IsoDaySchema.parse('2026-12-21'),
+  });
+
+  const mock = vi.fn(async (_path: string, _init: RequestInit) =>
+    Response.json(
+      {
+        type: 'message',
+        role: 'assistant',
+        stop_reason: 'max_tokens',
+        content: [
+          { type: 'thinking', thinking: 'internal' },
+          { type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'NVDA' } },
+          { type: 'web_search_tool_result', tool_use_id: 's1', content: [] },
+          {
+            type: 'text',
+            text: 'NVDA 종가는 $141.44이며 50일선 대비 -17.9% 구간입니다.',
+            citations: [{ title: 'Reuters', url: 'https://www.reuters.com/tech/nvda' }],
+          },
+        ],
+      },
+      { headers },
+    ),
+  );
+
+  const ans = await askSharedAi(
+    mock,
+    'NVDA 추세는?',
+    { workspace: 'stock', symbol: 'NVDA', sessionDate: IsoDaySchema.parse('2026-12-21') },
+    [...facts, ...stockFacts],
+    new AbortController().signal,
+    {
+      webSearch: true,
+      history: [
+        { role: 'user', content: '시장 폭은 어때?' },
+        { role: 'assistant', content: '중립 수준입니다.' },
+      ],
+    },
+  );
+
+  expect(ans.budget).toBe('low');
+  expect(ans.usedWebSearch).toBe(true);
+  expect(ans.truncated).toBe(true);
+  expect(ans.citations).toEqual([{ title: 'Reuters', url: 'https://www.reuters.com/tech/nvda' }]);
+  const sentBody = JSON.parse(String(mock.mock.calls[0]![1].body));
+  expect(sentBody.messages).toHaveLength(3);
+  expect(sentBody.tools).toEqual([{ type: 'web_search_20250305', name: 'web_search', max_uses: 2 }]);
+
+  // v2 Worker error.code='daily-cap' maps to rate_limit failure kind
+  const v2CapMock = vi.fn(async () =>
+    Response.json({ error: { type: 'rate_limit_error', code: 'daily-cap' } }, { status: 429 }),
+  );
+  await expect(
+    askSharedAi(v2CapMock, '요약', context, facts, new AbortController().signal),
+  ).rejects.toMatchObject({ name: 'SharedAiFailure', kind: 'rate_limit' } satisfies Partial<SharedAiFailure>);
+
+  // Health probe adapts live Worker JSON cleanly
+  const healthFetcher = vi.fn(async () =>
+    Response.json({ ok: true, aiConfigured: true, webSearchAvailable: true, budgetState: 'ok', model: 'claude-haiku-5-5' }),
+  ) as unknown as typeof fetch;
+  const health = await probeSharedAiHealth('https://aio-proxy.zmfhd007.workers.dev/health', {
+    fetcher: healthFetcher,
+    force: true,
+  });
+  expect(health).toMatchObject({ reachable: true, configured: true, webSearchAvailable: true, budgetState: 'ok' });
 });

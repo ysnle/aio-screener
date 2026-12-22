@@ -88,9 +88,9 @@ async function fetchValidatedJson<T>(
   cacheKey: string,
   relPath: string,
   schema: z.ZodType<T, z.ZodTypeDef, unknown>,
-  options: { readonly signal?: AbortSignal; readonly allowMissing?: boolean } = {},
+  options: { readonly signal?: AbortSignal; readonly allowMissing?: boolean; readonly bypassCache?: boolean } = {},
 ): Promise<T | null> {
-  if (cache.has(cacheKey)) {
+  if (!options.bypassCache && cache.has(cacheKey)) {
     return cache.get(cacheKey) as T;
   }
 
@@ -105,6 +105,7 @@ async function fetchValidatedJson<T>(
     try {
       response = await fetch(url, {
         signal: options.signal,
+        ...(options.bypassCache ? { cache: 'no-cache' as const } : {}),
         headers: { Accept: 'application/json' },
       });
     } catch (err) {
@@ -145,7 +146,9 @@ async function fetchValidatedJson<T>(
       throw new SnapshotLoadError('schema', relPath, `스키마 검증 실패 (${relPath}) — ${where}`);
     }
 
-    cache.set(cacheKey, parsed.data);
+    if (!options.bypassCache) {
+      cache.set(cacheKey, parsed.data);
+    }
     return parsed.data;
   };
 
@@ -164,7 +167,7 @@ export function clearSnapshotCache(): void {
 }
 
 export async function loadLatestPointer(signal?: AbortSignal): Promise<LatestPointer> {
-  const res = await fetchValidatedJson('latest', 'latest.json', LatestPointerSchema, { signal });
+  const res = await fetchValidatedJson('latest', 'latest.json', LatestPointerSchema, { signal, bypassCache: true });
   if (!res) throw new SnapshotLoadError('missing', 'latest.json', 'latest.json 포인터가 없습니다.');
   return res;
 }

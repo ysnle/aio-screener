@@ -240,8 +240,7 @@ export function PsychologyNarrativeSection({
                 공포 ↔ 긍정 내러티브 힘겨루기
               </h3>
               <StatusBadge tone={nar.balanceScore >= 20 ? 'good' : nar.balanceScore <= -20 ? 'bad' : 'warn'}>
-                {nar.stanceLabel} ({nar.balanceScore > 0 ? '+' : ''}
-                {nar.balanceScore})
+                {nar.stanceLabel} · 긍정 {nar.positivePct}% vs 경계 {nar.negativePct}%
               </StatusBadge>
             </div>
             <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-muted)]">
@@ -323,10 +322,15 @@ export function PsychologyNarrativeSection({
             </h3>
           </div>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {pulse.investorFocus.map((f, idx) => (
+            {pulse.investorFocus.map((f, idx) => {
+              const isOrphanLast =
+                pulse.investorFocus.length % 2 === 1 && idx === pulse.investorFocus.length - 1;
+              return (
               <article
                 key={f.id}
-                className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3.5"
+                className={`flex flex-col gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3.5 ${
+                  isOrphanLast ? 'lg:col-span-2' : ''
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -355,7 +359,8 @@ export function PsychologyNarrativeSection({
                   {f.nextTrigger}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       ) : null}

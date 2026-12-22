@@ -1,5 +1,5 @@
 import { pagePanel, pageTab } from '@/components/page-tabs';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -35,6 +35,7 @@ import {
   formatNumber,
   formatPrice,
   formatShortDate,
+  sectorLabelKo,
   TRADE_REASON_KO,
 } from '@/lib/format';
 import { latestValid } from '@/lib/history';
@@ -74,6 +75,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
 
   const [tab, setTab] = useState<PortfolioTab>('holdings');
   const [tradeModalOpen, setTradeModalOpen] = useState(false);
+  const [symbolSuggestOpen, setSymbolSuggestOpen] = useState(false);
   const [importNotice, setImportNotice] = useState<VaultImportResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -134,6 +136,31 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
     }
     return map;
   }, [screenerResource.data?.core.rows]);
+
+  useEffect(() => {
+    if (!tradeModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTradeModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tradeModalOpen]);
+
+  const tradeSymbolSuggestions = useMemo(() => {
+    const q = symbol.trim().toLowerCase();
+    const all = screenerResource.data?.core.rows ?? [];
+    if (!q) return [];
+    return all
+      .filter((r) => r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const aExact = a.symbol.toLowerCase() === q ? 0 : a.symbol.toLowerCase().startsWith(q) ? 1 : 2;
+        const bExact = b.symbol.toLowerCase() === q ? 0 : b.symbol.toLowerCase().startsWith(q) ? 1 : 2;
+        return aExact - bExact;
+      })
+      .slice(0, 6);
+  }, [screenerResource.data?.core.rows, symbol]);
+
+  const matchedTradeStock = rowsBySymbol.get(symbol.trim().toUpperCase()) ?? null;
 
   const portfolioCalc = useMemo(() => {
     const valuation = valuePortfolio(activeTrades, activeCash, rowsBySymbol, activeFx, displayCurrency, now);
@@ -390,6 +417,26 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 예시 포트폴리오 미리보기
               </button>
             </div>
+            <div className="mt-4 grid w-full max-w-[820px] grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-6 text-left sm:grid-cols-3">
+              <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
+                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">집중도 · 위험 진단</div>
+                <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                  단일 종목·섹터 쏠림 경보와 원/달러 환율 연동 평가금액을 자동 계산합니다.
+                </p>
+              </div>
+              <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
+                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">거래 원장 · 손익 복기</div>
+                <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                  매수·매도 사유와 당시 심리를 기록해 실현·미실현 손익과 판단 패턴을 점검합니다.
+                </p>
+              </div>
+              <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
+                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">투자 논지 · 반증 관리</div>
+                <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                  종목별 핵심 가설과 반증 기준, 다음 확인일을 기록해 원칙 있는 대응을 돕습니다.
+                </p>
+              </div>
+            </div>
           </section>
         ) : (
           <>
@@ -595,7 +642,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                         <div className="text-[11.5px] font-semibold text-[var(--text-secondary)]">섹터 비중</div>
                         {portfolioCalc.diagnostics.sectorBreakdown.slice(0, 5).map((sb) => (
                           <div key={sb.sector} className="grid grid-cols-[minmax(0,1fr)_110px_44px] items-center gap-2 text-[11.5px]">
-                            <span className="truncate text-[var(--text-primary)]">{sb.sector}</span>
+                            <span className="truncate text-[var(--text-primary)]">{sectorLabelKo(sb.sector)}</span>
                             <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                               <div
                                 className="h-full rounded-full bg-[var(--accent)]"
@@ -883,22 +930,55 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
             ) : null}
 
             <div className="grid grid-cols-2 gap-2.5 text-[12px]">
-              <label className="flex flex-col gap-1">
-                종목 티커
+              <label className="relative flex flex-col gap-1">
+                종목 티커·이름
                 <input
                   required
                   value={symbol}
+                  onFocus={() => setSymbolSuggestOpen(true)}
+                  onBlur={() => window.setTimeout(() => setSymbolSuggestOpen(false), 140)}
                   onChange={(e) => {
                     const next = e.target.value;
                     setSymbol(next);
+                    setSymbolSuggestOpen(true);
                     if (!tradeCurrencyManual) {
                       const inferred = inferListingCurrency(next.trim().toUpperCase());
                       if (inferred === 'KRW' || inferred === 'USD') setTradeCurrency(inferred);
                     }
                   }}
-                  placeholder="NVDA 또는 005930.KS"
+                  placeholder="NVDA, 삼성전자, 005930.KS"
                   className="h-9 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[13px]"
                 />
+                {symbolSuggestOpen && tradeSymbolSuggestions.length > 0 ? (
+                  <div className="aio-scroll absolute left-0 right-0 top-[62px] z-30 max-h-[200px] overflow-y-auto rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1 shadow-[var(--shadow-popover)]">
+                    {tradeSymbolSuggestions.map((s) => (
+                      <button
+                        key={s.symbol}
+                        type="button"
+                        onMouseDown={(ev) => {
+                          ev.preventDefault();
+                          setSymbol(s.symbol);
+                          setTradeCurrency(s.market === 'KR' ? 'KRW' : 'USD');
+                          setTradeCurrencyManual(false);
+                          setSymbolSuggestOpen(false);
+                        }}
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent px-2.5 py-1.5 text-left text-[12px] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <span className="min-w-0 truncate">
+                          <strong className="font-mono text-[var(--accent)]">{s.symbol}</strong>
+                          {s.name && s.name !== s.symbol ? (
+                            <span className="ml-1.5 text-[var(--text-secondary)]">{s.name}</span>
+                          ) : null}
+                        </span>
+                        {s.price !== null ? (
+                          <span className="tabular shrink-0 text-[11px] text-[var(--text-muted)]">
+                            {formatPrice(s.price, s.market)}
+                          </span>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </label>
               <label className="flex flex-col gap-1">
                 매수 / 매도
@@ -948,7 +1028,18 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 />
               </label>
               <label className="flex flex-col gap-1">
-                단가 ({tradeCurrency})
+                <span className="flex items-center justify-between gap-1">
+                  <span>단가 ({tradeCurrency})</span>
+                  {matchedTradeStock?.price != null ? (
+                    <button
+                      type="button"
+                      onClick={() => setPrice(String(matchedTradeStock.price))}
+                      className="cursor-pointer border-0 bg-transparent p-0 text-[10.5px] font-semibold text-[var(--accent)] hover:underline"
+                    >
+                      종가 {formatPrice(matchedTradeStock.price, matchedTradeStock.market)} 적용
+                    </button>
+                  ) : null}
+                </span>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-[12px] text-[var(--text-muted)]">
                     {currencyPrefix}

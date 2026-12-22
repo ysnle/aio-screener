@@ -80,17 +80,25 @@ export function LibraryPage({ snapshotId, libraryResource, onAskAi }: LibraryPag
       : 'principles';
 
   const library = libraryResource.data;
-  const [principleQuery, setPrincipleQuery] = useState(searchParams.get('q') ?? '');
+  const [principleQuery, setPrincipleQuery] = useState(rawTab !== 'glossary' ? (searchParams.get('q') ?? '') : '');
   const [selectedPrincipleId, setSelectedPrincipleId] = useState<string | null>(null);
   const [selectedLayer, setSelectedLayer] = useState<number | null>(null);
   const [managerSearch, setManagerSearch] = useState('');
   const [selectedManagerId, setSelectedManagerId] = useState<string>(searchParams.get('manager') ?? '');
-  const [glossaryQuery, setGlossaryQuery] = useState('');
+  const [glossaryQuery, setGlossaryQuery] = useState(rawTab === 'glossary' ? (searchParams.get('q') ?? '') : '');
   const [glossaryCat, setGlossaryCat] = useState('ALL');
 
   useEffect(() => {
     const q = searchParams.get('q');
-    if (q !== null) setPrincipleQuery(q);
+    const tabParam = searchParams.get('tab');
+    if (q !== null) {
+      if (tabParam === 'glossary') {
+        setGlossaryQuery(q);
+        setGlossaryCat('ALL');
+      } else {
+        setPrincipleQuery(q);
+      }
+    }
     const mgr = searchParams.get('manager');
     if (mgr) setSelectedManagerId(mgr);
   }, [searchParams]);

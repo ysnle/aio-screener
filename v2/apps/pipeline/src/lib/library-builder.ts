@@ -570,8 +570,9 @@ function buildMasters(params: {
       nonEmptyStringOrNull(row.cusip) ??
       nonEmptyStringOrNull(row.issuer);
 
-    // Aggregate manager sub-rows from diskShard by CUSIP+putCall+shareType so split
-    // multi-manager filings (e.g. Berkshire) never double-list or miscompute QoQ %.
+    // Aggregate manager sub-rows from diskShard only when the disk shard contains the full filing
+    // (or covers >=85% of total reported value). Partial 200-row shards are SEC XML alphabetical
+    // prefixes (0-9/A) and must not pollute value-ranked top holdings from holdings-summary.json.
     const aggregatedByKey = new Map<string, Record<string, unknown>>();
     const shardMeta = params.holdingsSummary?.managerShards?.[id];
     const diskRel = shardMeta?.url?.replace(/^\.\//, '');
@@ -579,8 +580,19 @@ function buildMasters(params: {
       const diskShard = readOptionalJsonFile<{ holdings?: Record<string, unknown>[] }>(
         join(params.repoRoot, diskRel),
       );
-      if (Array.isArray(diskShard?.holdings)) {
-        for (const row of diskShard.holdings) {
+      const shardRows = Array.isArray(diskShard?.holdings) ? diskShard.holdings : [];
+      const fullRowCount = finiteOrNull(sum?.verification?.fullRowCount);
+      const shardValueSum = shardRows.reduce(
+        (acc, r) => acc + (isRecord(r) && typeof r.value === 'number' && Number.isFinite(r.value) && r.value > 0 ? r.value : 0),
+        0,
+      );
+      const valueCoverage = totalValueUsd !== null && totalValueUsd > 0 ? shardValueSum / totalValueUsd : 0;
+      const shardIsCompleteEnough =
+        summaryRows.length === 0 ||
+        (fullRowCount !== null && fullRowCount > 0 && shardRows.length >= fullRowCount) ||
+        valueCoverage >= 0.85;
+      if (shardIsCompleteEnough) {
+        for (const row of shardRows) {
           if (!isRecord(row) || typeof row.value !== 'number' || !Number.isFinite(row.value) || row.value < 0) continue;
           const k = positionKeyOf(row);
           if (!k) continue;

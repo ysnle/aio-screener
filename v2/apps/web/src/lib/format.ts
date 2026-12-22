@@ -300,9 +300,23 @@ export const CATEGORY_LABEL_KO: Readonly<Record<string, string>> = {
   financials: '금융',
   finance: '금융',
   geo: '지정학',
+  geopolitics: '지정학',
   commodities: '원자재',
   filing: '공시',
   news: '뉴스',
+  equity: '주식',
+  equities: '주식',
+  stock: '주식',
+  stocks: '주식',
+  bond: '채권',
+  bonds: '채권',
+  etf: 'ETF',
+  defense: '방산',
+  healthcare: '헬스케어',
+  bio: '바이오',
+  cyber: '사이버보안',
+  cybersecurity: '사이버보안',
+  tech_ai: 'AI·테크',
 };
 
 export const SECTOR_LABEL_KO: Readonly<Record<string, string>> = {
@@ -379,6 +393,36 @@ export function themeLabelKo(raw: string): string {
 
 export function categoryLabelKo(raw: string): string {
   return CATEGORY_LABEL_KO[raw.toLowerCase()] ?? raw;
+}
+
+export const VALUE_CHAIN_LAYER_KO: Readonly<Record<string, string>> = {
+  'chips-compute': 'AI 연산 칩 · 가속기',
+  compute: 'AI 연산 칩 · 가속기',
+  gpu: 'GPU · 범용 AI 가속기',
+  asic: '커스텀 ASIC · XPU',
+  memory: 'HBM · 메모리 반도체',
+  foundry: '파운드리 (위탁생산)',
+  equipment: '반도체 장비 (WFE)',
+  materials: '웨이퍼 · 소재',
+  packaging: '첨단 패키징 · 테스트',
+  networking: '네트워킹 · 광통신',
+  optics: '광통신 · 인터커넥트',
+  servers: '서버 · OEM · EMS',
+  cloud: '클라우드 · 하이퍼스케일러',
+  hyperscaler: '클라우드 · 하이퍼스케일러',
+  models: '파운데이션 모델',
+  software: '데이터 · AI 소프트웨어',
+  security: '사이버보안 · 인프라 보안',
+  power: '전력 · 발전 · 송배전',
+  'power-grid': '전력망 · 변압기',
+  cooling: '냉각 · 열관리',
+  datacenter: '데이터센터 · 부동산',
+  devices: '엣지 · 디바이스 · OEM',
+  application: 'AI 애플리케이션',
+};
+
+export function valueChainLayerKo(raw: string): string {
+  return VALUE_CHAIN_LAYER_KO[raw.trim().toLowerCase()] ?? raw;
 }
 
 const NON_STOCK_TOKENS = new Set([

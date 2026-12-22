@@ -232,6 +232,7 @@ export function buildScreenerSnapshots(params: {
   readonly registries: ScreenerBuildRegistries;
   readonly fallbackAsOf: IsoDay;
   readonly expectedSession?: IsoDay | null;
+  readonly historyCloseFallback?: ReadonlyMap<string, number>;
 }): BuiltScreenerBundle {
   const { snapshotId, screenerFile, registries, fallbackAsOf } = params;
   const data = screenerFile.data ?? {};
@@ -286,7 +287,8 @@ export function buildScreenerSnapshots(params: {
       positiveOrNull(expanded.price) ??
       positiveOrNull(expanded.lastClose) ??
       positiveOrNull(expanded.close) ??
-      positiveOrNull(expanded.p);
+      positiveOrNull(expanded.p) ??
+      (market === 'US' && rowAsOf === usSession ? (params.historyCloseFallback?.get(symbol) ?? null) : null);
     const ret1d = finiteOrNull(expanded.ret1d);
     const ret1w = finiteOrNull(expanded.ret5d);
     const ret1m = finiteOrNull(expanded.ret1m);

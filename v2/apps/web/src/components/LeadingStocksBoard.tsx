@@ -152,7 +152,9 @@ export function LeadingStocksBoard({
                     ) : (
                       <span className="font-mono font-bold text-[var(--text-primary)]">{st.symbol}</span>
                     )}
-                    <span className="max-w-[140px] truncate text-[var(--text-secondary)]">{st.name}</span>
+                    {st.name && st.name !== st.symbol ? (
+                      <span className="max-w-[140px] truncate text-[var(--text-secondary)]">{st.name}</span>
+                    ) : null}
                   </div>
                 </td>
                 <td className="px-2 py-2">

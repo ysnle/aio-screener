@@ -693,13 +693,14 @@ export function SeriesLineChart({
     addOverlay(ma50Points, readCssVar('--chart-ma50', '#c2610c'));
     addOverlay(ma200Points, readCssVar('--chart-ma200', '#6d28d9'));
 
+    const tooCloseToLast = (lvl: number) => last > 0 && Math.abs(lvl - last) / last < 0.015;
     if (supportPrice !== null && Number.isFinite(supportPrice)) {
       area.createPriceLine({
         price: supportPrice,
         color: readCssVar('--status-good', '#0f6e3a'),
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
-        axisLabelVisible: true,
+        axisLabelVisible: !tooCloseToLast(supportPrice),
         title: '지지',
       });
     }
@@ -709,7 +710,7 @@ export function SeriesLineChart({
         color: readCssVar('--status-bad', '#b42318'),
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
-        axisLabelVisible: true,
+        axisLabelVisible: !tooCloseToLast(resistancePrice),
         title: '저항',
       });
     }

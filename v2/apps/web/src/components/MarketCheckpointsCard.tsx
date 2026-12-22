@@ -14,22 +14,19 @@ const STATUS_META = {
   pass: {
     label: '통과',
     icon: CheckCircle2,
-    border: 'border-[var(--status-good-border)]',
-    bg: 'bg-[var(--status-good-bg)]/45',
+    accentBar: 'var(--status-good)',
     badgeTone: 'good' as const,
   },
   watch: {
     label: '경계',
     icon: Eye,
-    border: 'border-[var(--status-warn-border)]',
-    bg: 'bg-[var(--status-warn-bg)]/40',
+    accentBar: 'var(--status-warn)',
     badgeTone: 'warn' as const,
   },
   alert: {
     label: '주의',
     icon: AlertCircle,
-    border: 'border-[var(--status-bad-border)]',
-    bg: 'bg-[var(--status-bad-bg)]/45',
+    accentBar: 'var(--status-bad)',
     badgeTone: 'bad' as const,
   },
 };
@@ -62,7 +59,7 @@ export function MarketCheckpointsCard({
             </div>
           </div>
           <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-muted)]">
-            어제와 오늘 무엇이 깨졌고 무엇이 유지됐는지 1분 안에 확인합니다. 각 타일을 누르면 근거 화면으로 이동합니다.
+            핵심 분기 지표의 통과·경계 여부를 한눈에 점검합니다. 각 카드를 누르면 상세 근거로 이동합니다.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -130,8 +127,8 @@ export function MarketCheckpointsCard({
         </div>
       ) : null}
 
-      {/* Checkpoint Tiles */}
-      <div className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${compact ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
+      {/* Checkpoint Tiles — restrained institutional cards with 2.5px left status hairline */}
+      <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${compact ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
         {list.map((cp) => {
           const meta = STATUS_META[cp.status];
           const Icon = meta.icon;
@@ -139,20 +136,29 @@ export function MarketCheckpointsCard({
             <Link
               key={cp.id}
               to={cp.linkTo}
-              className={`flex flex-col justify-between gap-1.5 rounded-[var(--radius-control)] border p-3 no-underline transition-colors hover:border-[var(--accent)] ${meta.border} ${meta.bg}`}
+              className="group relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 pl-4 no-underline transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]/35"
             >
+              <span
+                className="pointer-events-none absolute bottom-0 left-0 top-0 w-[3px]"
+                style={{ backgroundColor: meta.accentBar }}
+                aria-hidden="true"
+              />
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-[10.5px] font-medium text-[var(--text-muted)]">{cp.category}</div>
-                  <div className="truncate text-[12.5px] font-bold text-[var(--text-primary)]">{cp.label}</div>
+                  <div className="text-[10.5px] font-semibold tracking-[0.03em] text-[var(--text-muted)]">
+                    {cp.category}
+                  </div>
+                  <div className="mt-0.5 truncate text-[13px] font-bold text-[var(--text-primary)]">
+                    {cp.label}
+                  </div>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--bg-surface)]/80 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                <StatusBadge tone={meta.badgeTone} className="shrink-0 gap-1 px-1.5 py-0 text-[10px]">
                   <Icon className="h-3 w-3" />
                   {meta.label}
-                </span>
+                </StatusBadge>
               </div>
-              <div className="tabular text-[13.5px] font-bold text-[var(--text-primary)]">{cp.currentValue}</div>
-              <div className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              <div className="kpi-num text-[15px] font-bold text-[var(--text-primary)]">{cp.currentValue}</div>
+              <div className="text-[11.5px] leading-snug text-[var(--text-secondary)]">
                 <span className="text-[var(--text-muted)]">기준 {cp.threshold} · </span>
                 {cp.detail}
               </div>

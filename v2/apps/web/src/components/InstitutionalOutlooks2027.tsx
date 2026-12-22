@@ -11,7 +11,7 @@ interface InstitutionalOutlooks2027Props {
 type FilterCat = 'all' | 'ai' | 'rates' | 'diversification' | 'private';
 
 const CAT_LABELS: Readonly<Record<FilterCat, string>> = {
-  all: '전체 (17)',
+  all: '전체',
   ai: 'AI·설비투자',
   rates: '금리·채권',
   diversification: '분산·비미국',
@@ -56,7 +56,7 @@ export function InstitutionalOutlooks2027({ data, onAskAi }: InstitutionalOutloo
                 2027 OUTLOOK
               </span>
               <h2 className="m-0 text-[18px] font-bold text-[var(--text-primary)]">
-                글로벌 주요 17개 기관 · 2027년 투자 전망 종합
+                글로벌 주요 {data.reports.length}개 기관 · 2027년 투자 전망 종합
               </h2>
               <StatusBadge tone="muted">정리일 {data.curatedAt}</StatusBadge>
             </div>
@@ -66,7 +66,7 @@ export function InstitutionalOutlooks2027({ data, onAskAi }: InstitutionalOutloo
             <button
               type="button"
               onClick={() =>
-                onAskAi('BlackRock·PIMCO·KKR·Apollo·Invesco 등 17개 기관의 2027년 전망에서 공통 합의와 가장 크게 갈리는 쟁점(금리·AI·분산)을 현재 AIO 시장 상태와 연결해서 정리해 줘')
+                onAskAi(`BlackRock·PIMCO·KKR·Apollo·Invesco·Citrini 등 ${data.reports.length}개 기관의 2027년 전망에서 공통 합의와 가장 크게 갈리는 쟁점(금리·AI·분산)을 현재 AIO 시장 상태와 연결해서 정리해 줘`)
               }
               className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
             >
