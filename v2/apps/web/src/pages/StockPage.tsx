@@ -379,10 +379,29 @@ function StockDossierView(props: StockDossierViewProps) {
     const vs200 =
       rawMa200 !== null && rawMa200 > 0 ? ((last.close - rawMa200) / rawMa200) * 100 : (rowMatch?.vs200 ?? null);
     const adr = adrPctOf(bars) ?? rowMatch?.adrPct ?? null;
-    const rsi = rsiWilder(closes, 14) ?? rowMatch?.rsi ?? null;
+    // Only compute Wilder RSI from bars when sufficient warmup history exists (>=45 bars);
+    // otherwise use the full-history screener RSI so chart & screener never disagree.
+    const rsi = (bars.length >= 45 ? rsiWilder(closes, 14) : null) ?? rowMatch?.rsi ?? rsiWilder(closes, 14) ?? null;
     const alignment = maOrder([last.close, ma20, ma50, ma200]);
     const ext50 = extensionInAdr(vs50, adr);
-    const range52 = range52Position(bars);
+    // Never label a 20-day bar slice as 52-week high/low. Use full-year screener fields unless >=200 bars exist.
+    const range52 = (() => {
+      if (bars.length >= 200) return range52Position(bars);
+      const pctFromHigh = rowMatch?.pctFrom52wHigh ?? null;
+      const derivedHigh =
+        rowMatch?.high52w ??
+        (refPrice > 0 && pctFromHigh !== null && pctFromHigh > -99.5 ? refPrice / (1 + pctFromHigh / 100) : null);
+      const derivedLow = rowMatch?.low52w ?? null;
+      if (derivedHigh !== null || pctFromHigh !== null) {
+        return {
+          high: derivedHigh,
+          low: derivedLow,
+          pctFromHigh,
+          position: rowMatch?.range52 ?? null,
+        };
+      }
+      return null;
+    })();
     const trend = classifyTrend({ vs50, vs200, adrPct: adr });
     const vcp = detectVcp(bars);
     const swings = findSwingLevels(bars.slice(-180));
@@ -414,7 +433,7 @@ function StockDossierView(props: StockDossierViewProps) {
       vcp,
       levels,
     };
-  }, [dossier?.recentBars, rowMatch?.adrPct, rowMatch?.price, rowMatch?.rsi, rowMatch?.vs200, rowMatch?.vs50]);
+  }, [dossier?.recentBars, rowMatch?.adrPct, rowMatch?.high52w, rowMatch?.low52w, rowMatch?.pctFrom52wHigh, rowMatch?.price, rowMatch?.range52, rowMatch?.rsi, rowMatch?.vs200, rowMatch?.vs50]);
 
   // Reverse DCF computed live via @aio/domain
   const reverseDcf = useMemo(() => {
@@ -716,20 +735,45 @@ function StockDossierView(props: StockDossierViewProps) {
           skeletonHeight={260}
         >
           {!dossier && rowMatch && activeTab !== 'thesis' && (
-            <section className="aio-card p-4">
-              <h3 className="mt-0 text-sm">종가 기준 지표 · {formatFullDate(rowMatch.asOf)}</h3>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <section className="aio-card space-y-3 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                  종가 기준 핵심 지표 · {formatFullDate(rowMatch.asOf)}
+                </h3>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {rowMatch.pctFrom52wHigh !== null && rowMatch.pctFrom52wHigh !== undefined && rowMatch.pctFrom52wHigh >= -1.5 ? (
+                    <StatusBadge tone="good">52주 신고가 근접 ({rowMatch.pctFrom52wHigh.toFixed(1)}%)</StatusBadge>
+                  ) : null}
+                  {rowMatch.vs50 !== null && rowMatch.vs200 !== null ? (
+                    <StatusBadge tone={rowMatch.vs50 >= 0 && rowMatch.vs200 >= 0 ? 'good' : rowMatch.vs50 < 0 && rowMatch.vs200 < 0 ? 'bad' : 'warn'}>
+                      {rowMatch.vs50 >= 0 && rowMatch.vs200 >= 0 ? '50·200일선 상회' : rowMatch.vs50 < 0 && rowMatch.vs200 < 0 ? '50·200일선 하회' : '혼조 구간'}
+                    </StatusBadge>
+                  ) : null}
+                </div>
+              </div>
+              <dl className="m-0 grid grid-cols-2 gap-3 tabular sm:grid-cols-4">
                 {[
+                  ['1일 수익률', formatPct(rowMatch.ret1d)],
+                  ['1주 수익률', formatPct(rowMatch.ret1w)],
                   ['1개월 수익률', formatPct(rowMatch.ret1m)],
+                  ['52주 고점 대비', rowMatch.pctFrom52wHigh != null ? `${rowMatch.pctFrom52wHigh.toFixed(1)}%` : '—'],
                   ['50일선 이격률', formatPct(rowMatch.vs50)],
                   ['200일선 이격률', formatPct(rowMatch.vs200)],
-                  ['자기자본이익률', formatPct(rowMatch.roe)],
+                  ['RSI (14)', rowMatch.rsi !== null ? rowMatch.rsi.toFixed(1) : '—'],
+                  ['선행 P/E / 후행 P/E', rowMatch.fpe !== null ? `${rowMatch.fpe.toFixed(1)}x` : rowMatch.pe !== null ? `${rowMatch.pe.toFixed(1)}x` : '—'],
+                  ['영업이익률', formatPct(rowMatch.opMargin)],
+                  ['FCF 마진', formatPct(rowMatch.fcfMargin)],
+                  ['자기자본이익률(ROE)', formatPct(rowMatch.roe)],
+                  ['52주 범위 위치', rowMatch.range52 !== null ? `${rowMatch.range52.toFixed(0)}%` : '—'],
                 ].map(([label, value]) => (
-                  <div key={label}><dt className="text-xs">{label}</dt><dd className="m-0 font-semibold">{value}</dd></div>
+                  <div key={label} className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)]/70 p-2.5">
+                    <dt className="text-[11px] text-[var(--text-muted)]">{label}</dt>
+                    <dd className="m-0 mt-0.5 text-[14px] font-bold text-[var(--text-primary)]">{value}</dd>
+                  </div>
                 ))}
               </dl>
-              {activeTab === 'chart' && <p>가격 이력 없음</p>}
-              {activeTab === 'financials' && <p>공시 상세 자료 없음</p>}
+              {activeTab === 'chart' && <p className="m-0 text-[12px] text-[var(--text-muted)]">상세 일봉 차트 이력은 아직 연결되지 않았습니다.</p>}
+              {activeTab === 'financials' && <p className="m-0 text-[12px] text-[var(--text-muted)]">연간 재무제표 공시 상세는 아직 연결되지 않았습니다.</p>}
             </section>
           )}
           {dossier && activeTab === 'overview' ? (
@@ -1160,9 +1204,9 @@ function StockDossierView(props: StockDossierViewProps) {
                           '—'
                         ),
                       },
-                      { label: '52주 고가', val: tech.range52 ? formatPrice(tech.range52.high, market) : '—' },
-                      { label: '52주 저가', val: tech.range52 ? formatPrice(tech.range52.low, market) : '—' },
-                      { label: '고점 대비', val: <SignedPctText value={tech.range52?.pctFromHigh} decimals={1} /> },
+                      { label: '52주 고가', val: tech.range52?.high != null ? formatPrice(tech.range52.high, market) : '—' },
+                      { label: '52주 저가', val: tech.range52?.low != null ? formatPrice(tech.range52.low, market) : '—' },
+                      { label: '52주 고점 대비', val: <SignedPctText value={tech.range52?.pctFromHigh} decimals={1} /> },
                     ].map((item) => (
                       <div key={item.label} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
                         <span className="text-[var(--text-secondary)]">{item.label}</span>

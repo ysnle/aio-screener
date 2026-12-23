@@ -225,6 +225,47 @@ function applyRanks(
   });
 }
 
+function latestSecFcfMarginBySymbol(
+  rawData: Readonly<Record<string, string>> | undefined,
+): ReadonlyMap<string, number> {
+  const out = new Map<string, number>();
+  if (!rawData) return out;
+  for (const [sym, raw] of Object.entries(rawData)) {
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    let latestEnd = '';
+    let bestMargin: number | null = null;
+    for (const chunk of raw.split(';')) {
+      const parts = chunk.split(':');
+      const periodEnd = parts[0]?.trim() ?? '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd) || periodEnd < latestEnd) continue;
+      const rev = Number(parts[1]);
+      const ocf = Number(parts[4]);
+      const capex = Number(parts[5]);
+      if (Number.isFinite(rev) && rev > 0 && Number.isFinite(ocf) && Number.isFinite(capex)) {
+        const margin = ((ocf - capex) / rev) * 100;
+        if (Number.isFinite(margin) && margin >= -200 && margin <= 100) {
+          latestEnd = periodEnd;
+          bestMargin = roundTo(margin, 1);
+        }
+      }
+    }
+    if (bestMargin !== null) out.set(sym.trim().toUpperCase(), bestMargin);
+  }
+  return out;
+}
+
+function latestConsensusFwdEpsBySymbol(
+  rawRows: Readonly<Record<string, { readonly fwd?: { readonly eps?: number } }>> | undefined,
+): ReadonlyMap<string, number> {
+  const out = new Map<string, number>();
+  if (!rawRows) return out;
+  for (const [sym, row] of Object.entries(rawRows)) {
+    const eps = finiteOrNull(row?.fwd?.eps);
+    if (eps !== null && eps > 0) out.set(sym.trim().toUpperCase(), eps);
+  }
+  return out;
+}
+
 /** Rank the observed session only. Trailing returns cannot reconstruct yesterday’s factor inputs. */
 export function buildScreenerSnapshots(params: {
   readonly snapshotId: string;
@@ -233,8 +274,12 @@ export function buildScreenerSnapshots(params: {
   readonly fallbackAsOf: IsoDay;
   readonly expectedSession?: IsoDay | null;
   readonly historyCloseFallback?: ReadonlyMap<string, number>;
+  readonly secFiscalHistoryData?: Readonly<Record<string, string>>;
+  readonly consensusRows?: Readonly<Record<string, { readonly fwd?: { readonly eps?: number } }>>;
 }): BuiltScreenerBundle {
   const { snapshotId, screenerFile, registries, fallbackAsOf } = params;
+  const secFcfMarginBySymbol = latestSecFcfMarginBySymbol(params.secFiscalHistoryData);
+  const fwdEpsBySymbol = latestConsensusFwdEpsBySymbol(params.consensusRows);
   const data = screenerFile.data ?? {};
   const usDbMap = new Map<string, ClassicScreenerDbRow>();
   for (const row of registries.screenerDb) {
@@ -282,13 +327,22 @@ export function buildScreenerSnapshots(params: {
       (market === 'KR' ? krSession : observed);
     if (!rowAsOf) throw new Error('Missing market observation date for ' + symbol);
 
+    const derivedSessionClose = (() => {
+      const dv = positiveOrNull(expanded.dollarVolume);
+      const lv = positiveOrNull(expanded.lastVolume);
+      if (dv === null || lv === null || lv < 100) return null;
+      const ratio = dv / lv;
+      if (!Number.isFinite(ratio) || ratio <= 0) return null;
+      return roundTo(ratio, market === 'KR' ? 0 : 2);
+    })();
     const price =
       positiveOrNull(expanded.valuationPrice) ??
       positiveOrNull(expanded.price) ??
       positiveOrNull(expanded.lastClose) ??
       positiveOrNull(expanded.close) ??
       positiveOrNull(expanded.p) ??
-      (market === 'US' && rowAsOf === usSession ? (params.historyCloseFallback?.get(symbol) ?? null) : null);
+      (market === 'US' && rowAsOf === usSession ? (params.historyCloseFallback?.get(symbol) ?? null) : null) ??
+      derivedSessionClose;
     const ret1d = finiteOrNull(expanded.ret1d);
     const ret1w = finiteOrNull(expanded.ret5d);
     const ret1m = finiteOrNull(expanded.ret1m);
@@ -300,9 +354,27 @@ export function buildScreenerSnapshots(params: {
     const pctFrom52wHigh = finiteOrNull(expanded.pctFrom52wHigh);
     const pctFrom52wLow = finiteOrNull(expanded.pctFrom52wLow);
     const pctFromCloseHigh52w = finiteOrNull(expanded.pctFromCloseHigh52w);
+    const high52w = (() => {
+      const direct = positiveOrNull(expanded.high52w);
+      if (direct !== null) return roundTo(direct, market === 'KR' ? 0 : 2);
+      if (price !== null && pctFrom52wHigh !== null && pctFrom52wHigh > -99.5) {
+        const calc = price / (1 + pctFrom52wHigh / 100);
+        if (Number.isFinite(calc) && calc > 0) return roundTo(calc, market === 'KR' ? 0 : 2);
+      }
+      return null;
+    })();
+    const low52w = (() => {
+      const direct = positiveOrNull(expanded.low52w);
+      if (direct !== null) return roundTo(direct, market === 'KR' ? 0 : 2);
+      if (price !== null && pctFrom52wLow !== null && pctFrom52wLow > -99.5) {
+        const calc = price / (1 + pctFrom52wLow / 100);
+        if (Number.isFinite(calc) && calc > 0) return roundTo(calc, market === 'KR' ? 0 : 2);
+      }
+      return null;
+    })();
+    const rawHeavyDown = finiteOrNull(expanded.heavyDownDays25);
+    const heavyDownDays25 = rawHeavyDown !== null && rawHeavyDown >= 0 ? Math.trunc(rawHeavyDown) : null;
     const range52 = (() => {
-      const high52w = positiveOrNull(expanded.high52w);
-      const low52w = positiveOrNull(expanded.low52w);
       if (price !== null && high52w !== null && low52w !== null && high52w > low52w) {
         return clampOrNull(roundTo(((price - low52w) / (high52w - low52w)) * 100, 1), 0, 100);
       }
@@ -323,13 +395,19 @@ export function buildScreenerSnapshots(params: {
     const rvol20 = nonNegativeOrNull(expanded.rvol20);
     const mcap = computeMarketCap(expanded);
     const pe = finiteOrNull(expanded.pe);
-    const fpe = finiteOrNull(expanded.fpe) ?? finiteOrNull(expanded.fwdPe) ?? finiteOrNull(expanded.forwardPe);
+    const directFpe = finiteOrNull(expanded.fpe) ?? finiteOrNull(expanded.fwdPe) ?? finiteOrNull(expanded.forwardPe);
+    const fwdEps = fwdEpsBySymbol.get(symbol) ?? null;
+    const derivedFpe =
+      directFpe === null && price !== null && fwdEps !== null && fwdEps > 0
+        ? roundTo(price / fwdEps, 2)
+        : null;
+    const fpe = directFpe ?? (derivedFpe !== null && derivedFpe > 0 && derivedFpe <= 500 ? derivedFpe : null);
     const pb = finiteOrNull(expanded.pb);
     const roe = finiteOrNull(expanded.roe);
     const margin = finiteOrNull(expanded.margin);
     const opMargin = finiteOrNull(expanded.opMargin) ?? margin;
     const revGrowth = finiteOrNull(expanded.revGrowth);
-    const fcfMargin = finiteOrNull(expanded.fcfMargin);
+    const fcfMargin = finiteOrNull(expanded.fcfMargin) ?? secFcfMarginBySymbol.get(symbol) ?? null;
     const vcpScore = clampOrNull(expanded.vcpScore, 0, 100);
     const vcpStage = nonEmptyStringOrNull(expanded.vcpStage);
     const rawBreakout = finiteOrNull(expanded.breakoutAgo);
@@ -367,8 +445,11 @@ export function buildScreenerSnapshots(params: {
       vs50,
       vs200,
       range52,
+      high52w,
+      low52w,
       pctFrom52wHigh,
       pctFromCloseHigh52w,
+      heavyDownDays25,
       rsi,
       adrPct,
       volatility,

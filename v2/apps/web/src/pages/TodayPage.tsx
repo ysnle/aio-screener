@@ -8,6 +8,8 @@ import { diffScreenRuns, runScreen } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
 import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
+import { MarketFlowMap } from '@/components/MarketFlowMap';
+import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { WeeklyCalendarBoard } from '@/components/WeeklyCalendarBoard';
 import { SparklineSvg } from '@/components/charts/SparklineSvg';
@@ -37,7 +39,7 @@ interface TodayPageProps {
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
-const newsTimingNote = '기사 발행 시각은 뉴욕 기준이며, 단일 보도가 종가 변동의 확정 원인을 의미하지 않습니다.';
+const newsTimingNote = '미국 기사는 뉴욕, 한국 기사는 서울(KST) 기준이며, 단일 보도가 종가 변동의 확정 원인을 의미하지 않습니다.';
 
 const AXIS_SHORT_LABEL: Readonly<Record<string, string>> = {
   trend: '추세',
@@ -130,13 +132,22 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
     return map;
   }, [screenerResource.data?.core.rows]);
 
-  // Global Benchmark Strip: US core 4 (SPX, NDX, SOX, RUT) + KR KOSPI
+  // Global Benchmark Strip: US core 4 (SPX, NDX, SOX, RUT) + KR (KOSPI, KOSDAQ)
   const globalIndexStrip = useMemo(() => {
     if (!brief) return [];
-    const usCore = brief.indexCards.filter((c) => c.market === 'US' && c.symbol !== 'RSP').slice(0, 4);
-    const krCard = brief.indexCards.find((c) => c.market === 'KR');
-    return krCard ? [...usCore, krCard] : usCore;
+    const usOrder = ['^GSPC', '^NDX', '^SOX', '^RUT'];
+    const usCore = usOrder
+      .map((sym) => brief.indexCards.find((c) => c.symbol.toUpperCase() === sym))
+      .filter((c): c is DailyBrief['indexCards'][number] => Boolean(c));
+    const krCards = brief.indexCards.filter((c) => c.market === 'KR').slice(0, 2);
+    return [...usCore, ...krCards];
   }, [brief]);
+
+  const liveQuotesById = useMemo(() => {
+    const map = new Map<string, NonNullable<DailyBrief['liveSessionPulse']>['quotes'][number]>();
+    for (const q of brief?.liveSessionPulse?.quotes ?? []) map.set(q.id.toUpperCase(), q);
+    return map;
+  }, [brief?.liveSessionPulse]);
 
   const summaryNewsList = useMemo(() => {
     if (!brief) return [];
@@ -291,6 +302,7 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
                       <span className="tabular text-[11.5px] text-[var(--text-muted)]">
                         미국 {formatShortDate(brief.session)} 종가
                         {brief.krSession ? ` · 한국 ${formatShortDate(brief.krSession)} 종가` : ''}
+                        {brief.marketFlowMap?.krLiveAsOf ? ` (한국 ${formatShortDate(brief.marketFlowMap.krLiveAsOf)} 참고 포함)` : ''}
                       </span>
                     </div>
 
@@ -321,14 +333,16 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
                 </div>
               </section>
 
-              {/* 2. Unified Global Benchmark Strip (US 4 + KR KOSPI) */}
+              {/* 2. Unified Global Benchmark Strip (US 4 + KR KOSPI & KOSDAQ) */}
               <section
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
                 aria-label="주요 글로벌 지수"
               >
                 {globalIndexStrip.map((card) => {
                   const code = indexCodeOf(card.symbol, card.referenceProduct);
                   const isKr = card.market === 'KR';
+                  const liveOverlay = isKr ? liveQuotesById.get(card.symbol.toUpperCase()) : undefined;
+                  const hasNewerLive = Boolean(liveOverlay && liveOverlay.asOf > card.asOf);
                   const dateDiffers = card.asOf !== (isKr ? brief.krSession : brief.session);
                   const bearDrawdown = card.pctFrom52wHigh !== null && card.pctFrom52wHigh <= -20;
                   return (
@@ -363,17 +377,29 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
                       </div>
 
                       <div className="flex items-end justify-between gap-2">
-                        <div className="kpi-num text-[21px] font-bold leading-none text-[var(--text-primary)]">
+                        <div className="kpi-num text-[20px] font-bold leading-none text-[var(--text-primary)]">
                           {formatNumber(card.close, 2)}
                         </div>
                         <SparklineSvg
                           values={card.sparkline ?? []}
-                          width={96}
-                          height={36}
+                          width={84}
+                          height={34}
                           baseline="first"
                           trendValue={card.change20dPct}
                         />
                       </div>
+
+                      {hasNewerLive && liveOverlay ? (
+                        <div className="flex items-center justify-between gap-1.5 rounded-[var(--radius-control)] border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 px-2 py-1 text-[10.5px] tabular">
+                          <span className="font-semibold text-[var(--accent)]">
+                            {formatShortDate(liveOverlay.asOf)} {liveOverlay.statusLabel}
+                          </span>
+                          <span className="font-bold text-[var(--text-primary)]">
+                            {formatNumber(liveOverlay.value, 2)}
+                          </span>
+                          <SignedPctText value={liveOverlay.changePct} decimals={2} className="font-bold" />
+                        </div>
+                      ) : null}
 
                       <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--border-subtle)] pt-2">
                         <div className="flex flex-col">
@@ -400,23 +426,36 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
                 })}
               </section>
 
+              {/* 2.5 Cross-Market Causal Flow Map (US Close → Rates/FX/Oil → KR Pulse/Flows → Leadership) */}
+              <MarketFlowMap
+                flowMap={brief.marketFlowMap}
+                onAskAi={
+                  onAskAi
+                    ? () => onAskAi('signal', '미국장 마감, 금리·달러·유가, 한국장 수급, 주도 테마로 이어지는 현재 시장 흐름과 핵심 변수를 정리해 줘')
+                    : undefined
+                }
+              />
+
               {/* 3. Dedicated Full-Width Weekly Market Calendar (Mon-Fri Grid + 30d Agenda) */}
               <WeeklyCalendarBoard
                 events={brief.calendarAhead}
                 referenceSession={brief.session}
               />
 
-              {/* 4. Deep Market Commentary (2 lead paragraphs open: US close + KR close immediately visible) */}
+              {/* 3.5 Forward-Looking Scenarios & Upcoming Event Branches Preview */}
+              <ScenarioBoard scenarios={brief.scenarios} compact />
+
+              {/* 4. Deep Market Commentary (truthful scope label) */}
               {brief.marketCommentary?.status === 'verified' && brief.marketCommentary.paragraphs.length > 0 ? (
                 <SectionReadingCard
-                  title="시황 종합 분석 · 미국장 및 한국장 마감"
+                  title={`시황 종합 분석 · 미국 ${formatShortDate(brief.session)} 마감 기준`}
                   paragraphs={brief.marketCommentary.paragraphs}
                   diagnosis={brief.marketCommentary.diagnosis}
                   previewCount={2}
                   metaText={brief.marketCommentary.generatedAt ? `${formatShortDate(brief.marketCommentary.generatedAt.slice(0, 10))} 생성` : null}
                   onAskAi={
                     onAskAi
-                      ? () => onAskAi('signal', '미국장·한국장 마감 흐름과 내일 PCE·연말 휴장 일정에 따른 핵심 분기 조건을 정리해 줘')
+                      ? () => onAskAi('signal', '미국장·한국장 마감 흐름과 다가오는 공식 지표·연말 일정에 따른 핵심 분기 조건을 정리해 줘')
                       : undefined
                   }
                   askAiLabel="시황 AI 심화"

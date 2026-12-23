@@ -462,8 +462,19 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                   })}
                 </section>
 
-                {/* Scenario Crossroads Board */}
-                <ScenarioBoard scenarios={brief.scenarios} />
+                {/* Scenario Crossroads & Event-Branching Board */}
+                <ScenarioBoard
+                  scenarios={brief.scenarios}
+                  onAskAi={
+                    onAskAi
+                      ? () =>
+                          onAskAi(
+                            'signal',
+                            '현재 가장 유력한 시나리오와 대안 시나리오, 다가오는 공식 이벤트 결과별 파급 경로와 확인 조건을 비교 분석해 줘',
+                          )
+                      : undefined
+                  }
+                />
 
                 {/* Breadth, Sentiment & Fear/Greed */}
                 <section className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
@@ -491,7 +502,7 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
 
                   <div className="aio-card flex flex-col gap-3 p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">3대 지수 시장 폭 · 심리</h3>
+                      <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">미국·한국 시장 폭 · 심리</h3>
                       <button
                         type="button"
                         onClick={() => setTab('breadth')}
@@ -709,6 +720,8 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
               breadth={brief?.marketBreadth}
               history={history}
               reading={brief?.screenReadings?.breadth}
+              breadthAxis={brief?.marketRegime.axes.find((a) => a.axis === 'breadth')}
+              krFlows={brief?.krInvestorFlows}
               onAskAi={onAskAi ? (p) => onAskAi('breadth', p) : undefined}
             />
           </DataBoundary>

@@ -3,9 +3,49 @@ import { TIER_0_INSTRUMENTS } from '@aio/contracts';
 
 const legacy = 'https://aio-screener-data-plane.zmfhd007.workers.dev';
 const isolated = 'https://aio-screener-v2-worker.zmfhd007.workers.dev';
+const ALLOWED_PRODUCTION_ORIGINS = new Set(['https://ysnle.github.io']);
+
 export function quoteEndpoint(input?: string) {
   const base = input?.replace(/\/+$/, '');
   return base === legacy || base === isolated ? base + '/quotes' : null;
+}
+
+const fastConfigSchema = z.object({
+  marketData: z
+    .object({
+      fastQuotes: z
+        .object({
+          baseUrl: z.string().optional(),
+          enabled: z.boolean().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+
+/**
+ * Resolves the allowlisted fast-quotes endpoint from explicit `VITE_QUOTES_WORKER_URL`,
+ * or on the production GitHub Pages origin from `public-config.json`. Fails closed locally.
+ */
+export async function resolveFastQuotesEndpoint(options?: {
+  readonly explicitUrl?: string;
+  readonly origin?: string;
+  readonly fetcher?: typeof fetch;
+}): Promise<string | null> {
+  const direct = quoteEndpoint(options?.explicitUrl);
+  if (direct) return direct;
+  const origin = options?.origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  if (!ALLOWED_PRODUCTION_ORIGINS.has(origin)) return null;
+  const fetcher = options?.fetcher ?? fetch;
+  try {
+    const res = await fetcher('public-config.json', { credentials: 'omit', cache: 'no-store' });
+    if (!res.ok) return null;
+    const parsed = fastConfigSchema.safeParse(await res.json());
+    if (!parsed.success || parsed.data.marketData?.fastQuotes?.enabled !== true) return null;
+    return quoteEndpoint(parsed.data.marketData.fastQuotes.baseUrl);
+  } catch {
+    return null;
+  }
 }
 
 const metadata = z.object({

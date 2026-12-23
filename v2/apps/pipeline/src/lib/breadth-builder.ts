@@ -260,6 +260,14 @@ export function buildMarketBreadthSnapshot(params: {
     if (arr.includes('RUSSELL2000')) r2kSyms.add(upper);
   }
 
+  const krSyms = new Set<string>();
+  for (const [sym, raw] of Object.entries(params.screenerFile.data ?? {})) {
+    const upper = sym.trim().toUpperCase();
+    if (!upper || !raw || typeof raw !== 'object') continue;
+    const expanded = expandRowDefaults(raw as Record<string, unknown>, params.screenerFile);
+    if (detectMarket(upper, expanded) === 'KR') krSyms.add(upper);
+  }
+
   const indices: BreadthIndexCard[] = [
     computeIndexBreadth({
       id: 'sp500',
@@ -287,6 +295,18 @@ export function buildMarketBreadthSnapshot(params: {
       allRows,
       hasHistorySeries: false,
     }),
+    ...(krSyms.size > 0
+      ? [
+          computeIndexBreadth({
+            id: 'korea',
+            name: '한국 핵심 유니버스',
+            universeLabel: 'KOSPI·KOSDAQ 대표 종목',
+            symbols: krSyms,
+            allRows,
+            hasHistorySeries: false,
+          }),
+        ]
+      : []),
   ];
 
   const lastSession = params.breadthContributors?.sessions?.at(-1);

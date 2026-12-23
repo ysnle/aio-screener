@@ -57,6 +57,14 @@ import {
   buildResearchReference,
 } from './lib/market-pulse-builder';
 import {
+  buildKrInvestorFlows,
+  buildLiveSessionPulse,
+  buildMarketFlowMap,
+  enrichScenarioSnapshot,
+  type V1KrInvestorFlowsFile,
+  type V1MarketSnapshotFile,
+} from './lib/market-flow-builder';
+import {
   buildStockDossiers,
   type V1ConsensusEstimatesFile,
   type V1EventBriefsFile,
@@ -246,10 +254,13 @@ function buildIndexCards(
   }[] = [
     { key: 'spx', symbol: '^GSPC', name: 'S&P 500', market: 'US', referenceProduct: 'SPX 지수 (Yahoo)' },
     { key: 'ndx', symbol: '^NDX', name: 'NASDAQ 100', market: 'US', referenceProduct: 'NDX 지수 (Yahoo)' },
+    { key: 'nasdaq', symbol: '^IXIC', name: '나스닥 종합', market: 'US', referenceProduct: 'IXIC 지수 (Yahoo)' },
+    { key: 'dow', symbol: '^DJI', name: '다우존스 30', market: 'US', referenceProduct: 'DJI 지수 (Yahoo)' },
     { key: 'sox', symbol: '^SOX', name: 'PHLX 반도체', market: 'US', referenceProduct: 'SOX 지수 (Yahoo)' },
     { key: 'rut', symbol: '^RUT', name: 'Russell 2000', market: 'US', referenceProduct: 'RUT 지수 (Yahoo)' },
     { key: 'rsp', symbol: 'RSP', name: 'S&P 500 동일가중', market: 'US', referenceProduct: 'RSP ETF (Invesco)' },
     { key: 'kospi', symbol: '^KS11', name: 'KOSPI', market: 'KR', referenceProduct: 'KOSPI 지수 (KRX/Yahoo)' },
+    { key: 'kosdaq', symbol: '^KQ11', name: 'KOSDAQ', market: 'KR', referenceProduct: 'KOSDAQ 지수 (KRX/Yahoo)' },
   ];
 
   const cards: IndexCard[] = [];
@@ -392,7 +403,16 @@ function buildCatalysts(
   }
 
   const usCandidates = candidates.filter((c) => c.item.market !== 'KR').sort((a, b) => b.priority - a.priority);
-  const krCandidates = candidates.filter((c) => c.item.market === 'KR').sort((a, b) => b.priority - a.priority);
+  // Sort KR catalysts with newest session first (recency day bucket + priority) so today's KR session
+  // headlines always surface ahead of yesterday's KRX close headlines.
+  const krCandidates = candidates
+    .filter((c) => c.item.market === 'KR')
+    .sort((a, b) => {
+      const dayA = a.item.publishedAt ? a.item.publishedAt.slice(0, 10) : '';
+      const dayB = b.item.publishedAt ? b.item.publishedAt.slice(0, 10) : '';
+      if (dayA !== dayB) return dayB.localeCompare(dayA);
+      return b.priority - a.priority;
+    });
   const usDeduped = filterAndDedupeCatalysts(usCandidates.map((c) => c.item), 52);
   const krDeduped = filterAndDedupeCatalysts(krCandidates.map((c) => c.item), 10);
   return [...usDeduped, ...krDeduped].map((item, idx) => ({ ...item, rank: idx + 1 }));
@@ -402,6 +422,7 @@ const CALENDAR_LABELS: Readonly<Record<string, { readonly title: string; readonl
   'us-fomc': { title: 'FOMC 금리 결정', kind: 'central_bank', market: 'US', importance: 'high' },
   'us-cpi': { title: '미국 CPI 발표', kind: 'macro', market: 'US', importance: 'high' },
   'us-pce': { title: '미국 PCE 물가 발표', kind: 'macro', market: 'US', importance: 'high' },
+  'us-gdp': { title: '미국 GDP 성장률 발표', kind: 'macro', market: 'US', importance: 'high' },
   'us-ppi': { title: '미국 PPI 발표', kind: 'macro', market: 'US', importance: 'medium' },
   'us-nfp': { title: '미국 비농업 고용(NFP)', kind: 'macro', market: 'US', importance: 'high' },
   'us-retail': { title: '미국 소매판매', kind: 'macro', market: 'US', importance: 'medium' },
@@ -412,6 +433,7 @@ const CALENDAR_LABELS: Readonly<Record<string, { readonly title: string; readonl
 
 const MACRO_DETAIL_HINT: Readonly<Record<string, string>> = {
   'us-pce': '연준 공식 물가 목표(2.0%) 기준 지표 · 금리·성장주 밸류에이션 직결',
+  'us-gdp': '미국 실질 GDP 성장률 및 개인소비(PCE) 기여도 점검',
   'us-cpi': '소비자 물가 및 주거비/슈퍼코어 추세 확인',
   'us-ppi': '생산자 물가 · PCE 구성 항목 선행 점검',
   'us-nfp': '비농업 일자리 증감·실업률·시간당 임금 동시 발표',
@@ -464,7 +486,7 @@ function isUsDstDate(iso: IsoDay): boolean {
 function standingReleaseTimeKst(calId: string, iso: IsoDay): string | null {
   if (calId === 'kr-bok') return '10:00 KST';
   const dst = isUsDstDate(iso);
-  if (calId === 'us-pce' || calId === 'us-cpi' || calId === 'us-ppi' || calId === 'us-nfp' || calId === 'us-retail') {
+  if (calId === 'us-pce' || calId === 'us-gdp' || calId === 'us-cpi' || calId === 'us-ppi' || calId === 'us-nfp' || calId === 'us-retail') {
     return dst ? '21:30 KST' : '22:30 KST';
   }
   if (calId === 'us-ism-mfg' || calId === 'us-ism-svc') {
@@ -867,6 +889,8 @@ function main(): void {
   const v1TwMonthlyRevenue = readOptionalJsonFile<Record<string, unknown>>(join(publicDataDir, 'tw-monthly-revenue.json'));
   const v1BigtechCashflow = readOptionalJsonFile<Record<string, unknown>>(join(publicDataDir, 'bigtech-cashflow.json'));
   const v1ResearchReference = readOptionalJsonFile<Record<string, unknown>>(join(publicDataDir, 'research-reference.json'));
+  const v1MarketSnapshot = readOptionalJsonFile<V1MarketSnapshotFile>(join(publicDataDir, 'market-snapshot.json'));
+  const v1KrInvestorFlows = readOptionalJsonFile<V1KrInvestorFlowsFile>(join(publicDataDir, 'kr-investor-flows.json'));
 
   const screenerDb = readScreenerDb({ rootDir: repoRoot });
   const krStockDb = readKrStockDb({ rootDir: repoRoot });
@@ -1033,7 +1057,16 @@ function main(): void {
   const marketCommentary = matchesClose(commentary?.generatedAt) ? commentary : undefined;
   const screenReadings = Object.fromEntries(Object.entries(buildScreenReadingsMap(v1Data) ?? {})
     .filter(([, item]) => matchesClose(item.generatedAt)));
-  const scenarios = buildScenarioSnapshot(v1ScenarioState);
+  const scenarios = enrichScenarioSnapshot({
+    base: buildScenarioSnapshot(v1ScenarioState),
+    rawScenarioFile: v1ScenarioState as Record<string, unknown> | null,
+    calendarAhead,
+    macroObj,
+    history,
+    session: usSession,
+  });
+  const liveSessionPulse = buildLiveSessionPulse(v1MarketSnapshot, history);
+  const krInvestorFlows = buildKrInvestorFlows(v1KrInvestorFlows);
   const notableMovers = buildNotableMovers(v1MarketDay);
   const marketBreadth = buildMarketBreadthSnapshot({
     asOf: usSession,
@@ -1126,6 +1159,69 @@ function main(): void {
   const snapshotId = `${usSession}-${snapshotSeed}`;
   const snapshotDir = join(outRoot, 'snapshots', snapshotId);
 
+  // 5. Publish only the observed screener (hydrate verified history closes, SEC FCF margin, consensus Fwd P/E).
+  const historyCloseFallback = new Map<string, number>();
+  for (const [seriesKey, sym] of [
+    ['soxx', 'SOXX'],
+    ['smh', 'SMH'],
+    ['rsp', 'RSP'],
+    ['tlt', 'TLT'],
+  ] as const) {
+    const pt = latestValid(history, seriesKey, usSession);
+    if (pt && pt.asOf === usSession && Number.isFinite(pt.value) && pt.value > 0) {
+      historyCloseFallback.set(sym, roundTo(pt.value, 2));
+    }
+  }
+  const screenerBundle = buildScreenerSnapshots({
+    snapshotId,
+    screenerFile: v1Screener,
+    registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },
+    fallbackAsOf: usSession,
+    expectedSession,
+    historyCloseFallback,
+    secFiscalHistoryData: v1SecFiscalHistory?.data,
+    consensusRows: v1ConsensusEstimates?.rows,
+  });
+
+  // 6. Themes snapshot (pass KOSPI 5d/20d returns so KR themes get real relative strength states).
+  const kospiCard = indexCards.find((c) => c.symbol === '^KS11');
+  const themes = buildThemesSnapshot({
+    snapshotId,
+    asOf: usSession,
+    screenerRows: screenerBundle.core.rows,
+    themeMap,
+    krThemeMap,
+    krStockDb,
+    rrgSectors,
+    rotationItems: v1Data.rotationHistory?.items ?? {},
+    rotationDetail: v1RotationDetail,
+    sp500Weights: v1Sp500Weights,
+    rawScreenerData: v1Screener.data ?? null,
+    consensusEstimates: v1ConsensusEstimates,
+    twMonthlyRevenue: v1TwMonthlyRevenue,
+    bigtechCashflow: v1BigtechCashflow,
+    hyOasBp,
+    us10yPct: us10yLevelPct,
+    kospiRet5d: kospiCard?.change5dPct ?? null,
+    kospiRet20d: kospiCard?.change20dPct ?? null,
+    screenerExtended: v1ScreenerExtended,
+    headlines: allRawHeadlines,
+  });
+
+  const marketFlowMap = buildMarketFlowMap({
+    usSession,
+    krSession,
+    indexCards,
+    marketRegime,
+    rallyTracking,
+    crossAsset: crossAssetDivergence,
+    breadth: marketBreadth,
+    psychology: psychologyPulse,
+    livePulse: liveSessionPulse,
+    krFlows: krInvestorFlows,
+    themes,
+  });
+
   const brief = DailyBriefSchema.parse({
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     snapshotId,
@@ -1151,50 +1247,9 @@ function main(): void {
     psychologyPulse,
     ...(researchReference.length > 0 ? { researchReference } : {}),
     globalFxBoard,
-  });
-
-  // 5. Publish only the observed screener (hydrate verified history closes for ETFs like SOXX/SMH/RSP/TLT on matching session).
-  const historyCloseFallback = new Map<string, number>();
-  for (const [seriesKey, sym] of [
-    ['soxx', 'SOXX'],
-    ['smh', 'SMH'],
-    ['rsp', 'RSP'],
-    ['tlt', 'TLT'],
-  ] as const) {
-    const pt = latestValid(history, seriesKey, usSession);
-    if (pt && pt.asOf === usSession && Number.isFinite(pt.value) && pt.value > 0) {
-      historyCloseFallback.set(sym, roundTo(pt.value, 2));
-    }
-  }
-  const screenerBundle = buildScreenerSnapshots({
-    snapshotId,
-    screenerFile: v1Screener,
-    registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },
-    fallbackAsOf: usSession,
-    expectedSession,
-    historyCloseFallback,
-  });
-
-  // 6. Themes snapshot.
-  const themes = buildThemesSnapshot({
-    snapshotId,
-    asOf: usSession,
-    screenerRows: screenerBundle.core.rows,
-    themeMap,
-    krThemeMap,
-    krStockDb,
-    rrgSectors,
-    rotationItems: v1Data.rotationHistory?.items ?? {},
-    rotationDetail: v1RotationDetail,
-    sp500Weights: v1Sp500Weights,
-    rawScreenerData: v1Screener.data ?? null,
-    consensusEstimates: v1ConsensusEstimates,
-    twMonthlyRevenue: v1TwMonthlyRevenue,
-    bigtechCashflow: v1BigtechCashflow,
-    hyOasBp,
-    us10yPct: us10yLevelPct,
-    screenerExtended: v1ScreenerExtended,
-    headlines: allRawHeadlines,
+    ...(liveSessionPulse ? { liveSessionPulse } : {}),
+    ...(krInvestorFlows ? { krInvestorFlows } : {}),
+    marketFlowMap,
   });
 
   // 7. Library snapshot + per-manager shards.

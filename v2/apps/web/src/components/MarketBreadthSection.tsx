@@ -1,15 +1,31 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { BreadthIndexCard, ColumnarHistory, MarketBreadthSnapshot, ScreenReading } from '@aio/contracts';
+import type {
+  AxisAssessment,
+  BreadthIndexCard,
+  ColumnarHistory,
+  KrInvestorFlowSummary,
+  MarketBreadthSnapshot,
+  ScreenReading,
+} from '@aio/contracts';
 import { formatShortDate } from '@/lib/format';
 import { SectionReadingCard } from './SectionReadingCard';
-import { StatusBadge } from './StatusBadge';
+import { axisStateToTone, StatusBadge } from './StatusBadge';
 
 interface MarketBreadthSectionProps {
   readonly breadth: MarketBreadthSnapshot | undefined;
   readonly history: ColumnarHistory | null;
   readonly reading: ScreenReading | undefined;
+  readonly breadthAxis?: AxisAssessment;
+  readonly krFlows?: KrInvestorFlowSummary;
   readonly onAskAi?: (prompt: string) => void;
+}
+
+function fmtFlowEok(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return '—';
+  const sign = v > 0 ? '+' : '';
+  if (Math.abs(v) >= 10000) return `${sign}${(v / 10000).toFixed(2)}조`;
+  return `${sign}${v.toLocaleString('ko-KR')}억`;
 }
 
 function barColorOf(pct: number | null): string {
@@ -325,7 +341,14 @@ function BreadthGaugeCard({ card }: { readonly card: BreadthIndexCard }) {
   );
 }
 
-export function MarketBreadthSection({ breadth, history, reading, onAskAi }: MarketBreadthSectionProps) {
+export function MarketBreadthSection({
+  breadth,
+  history,
+  reading,
+  breadthAxis,
+  krFlows,
+  onAskAi,
+}: MarketBreadthSectionProps) {
   const [windowLen, setWindowLen] = useState<'6m' | '12m'>('6m');
   const sliceCount = windowLen === '6m' ? 126 : 252;
 
@@ -387,6 +410,12 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
           <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-[var(--accent)]">
             MARKET BREADTH
           </span>
+          {breadthAxis ? (
+            <StatusBadge tone={axisStateToTone(breadthAxis.state)}>
+              6축 공식 판정: {breadthAxis.label}
+              {breadthAxis.value !== null ? ` (${breadthAxis.value.toFixed(1)}%)` : ''}
+            </StatusBadge>
+          ) : null}
           {breadth ? (
             <span className="tabular text-[11.5px] text-[var(--text-muted)]">
               {breadth.asOf} 종가 기준 전수 계산
@@ -394,10 +423,10 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
           ) : null}
         </div>
         <h2 className="m-0 text-[19px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-          이동평균선 위 종목 비율 — S&amp;P 500 · 나스닥 종합 · IWM (일봉 SMA 20 · 50 · 200)
+          이동평균선 위 종목 비율 — 미국 3대 지수 · 한국 핵심 유니버스 (SMA 20 · 50 · 200)
         </h2>
         <p className="m-0 max-w-[92ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-          각 지수 구성 종목 중 종가가 단순이동평균(SMA) 위에 있는 종목의 비율입니다. 20일선은 단기 반등 확산, 50일선은 중기 참여도, 200일선은 장기 추세 체력을 보여 줍니다. 지수가 올라도 이 비율이 50% 아래에서 따라오지 못하면 소수 대형주가 끌어올린 좁은 반등으로 해석합니다.
+          각 지수 구성 종목 중 종가가 단순이동평균(SMA) 위에 있는 종목의 비율입니다. 20일선은 단기 반등 확산, 50일선은 중기 참여도, 200일선은 장기 추세 체력을 보여 줍니다. 6축 판정 기준은 60% 이상 양호 · 40~60% 중립 · 40% 미만 부담입니다.
         </p>
       </section>
 
@@ -405,12 +434,12 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
         <SectionReadingCard
           title="시장 폭 AI 종합 해석"
           paragraphs={reading.text.split(/\n+/).filter(Boolean)}
-          onAskAi={onAskAi ? () => onAskAi('현재 S&P 500·나스닥·러셀 2000의 시장 폭(SMA 20/50/200) 괴리가 의미하는 바와 확인해야 할 조건을 정리해 줘') : undefined}
+          onAskAi={onAskAi ? () => onAskAi('현재 S&P 500·나스닥·러셀 2000·한국 시장 폭(SMA 20/50/200) 괴리가 의미하는 바와 확인해야 할 조건을 정리해 줘') : undefined}
         />
       ) : null}
 
       {breadth && breadth.indices.length > 0 ? (
-        <section className="grid grid-cols-1 gap-3 lg:grid-cols-3" aria-label="3대 지수 시장 폭 카드">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4" aria-label="미국·한국 시장 폭 카드">
           {breadth.indices.map((idxCard) => (
             <BreadthGaugeCard key={idxCard.id} card={idxCard} />
           ))}
@@ -420,6 +449,84 @@ export function MarketBreadthSection({ breadth, history, reading, onAskAi }: Mar
           시장 폭 데이터를 불러오는 중입니다.
         </div>
       )}
+
+      {/* Korean Investor Flows (Foreign / Institution / Individual) */}
+      {krFlows && (krFlows.kospi || krFlows.kosdaq) ? (
+        <section className="aio-card space-y-3 p-4 sm:p-5" aria-label="한국 증시 투자자별 수급">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-[4px] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+                  한국 수급
+                </span>
+                <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                  코스피 · 코스닥 투자자별 순매수 추이 (단위: {krFlows.unit})
+                </h3>
+              </div>
+              <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-secondary)]">{krFlows.summary}</p>
+            </div>
+            <span className="tabular text-[11px] text-[var(--text-muted)]">
+              {krFlows.asOf} 확정 집계 · {krFlows.source}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 tabular">
+            {(
+              [
+                ['코스피 (KOSPI)', krFlows.kospi],
+                ['코스닥 (KOSDAQ)', krFlows.kosdaq],
+              ] as const
+            ).map(([label, bucket]) =>
+              bucket ? (
+                <div key={label} className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3">
+                  <div className="mb-2 flex items-center justify-between text-[12.5px] font-bold text-[var(--text-primary)]">
+                    <span>{label}</span>
+                    <span className="text-[11px] font-normal text-[var(--text-muted)]">{bucket.asOf}</span>
+                  </div>
+                  <table className="w-full border-collapse text-[12px]">
+                    <thead>
+                      <tr className="border-b border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                        <th className="py-1 text-left font-medium">투자자</th>
+                        <th className="py-1 text-right font-medium">1일</th>
+                        <th className="py-1 text-right font-medium">5일 누적</th>
+                        <th className="py-1 text-right font-medium">20일 누적</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {(
+                        [
+                          ['외국인', bucket.foreign1d, bucket.foreign5d, bucket.foreign20d],
+                          ['기관', bucket.institution1d, bucket.institution5d, bucket.institution20d],
+                          ['개인', bucket.individual1d, bucket.individual5d, bucket.individual20d],
+                        ] as const
+                      ).map(([inv, d1, d5, d20]) => (
+                        <tr key={inv}>
+                          <td className="py-1.5 font-semibold text-[var(--text-primary)]">{inv}</td>
+                          {[d1, d5, d20].map((val, idx) => (
+                            <td
+                              key={idx}
+                              className={`py-1.5 text-right font-semibold ${
+                                val === null
+                                  ? 'text-[var(--text-muted)]'
+                                  : val > 0
+                                    ? 'text-dir-up'
+                                    : val < 0
+                                      ? 'text-dir-down'
+                                      : 'text-[var(--text-primary)]'
+                              }`}
+                            >
+                              {fmtFlowEok(val)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null,
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {/* History Range Toggle + S&P 500 Multi-line SMA Chart */}
       <section className="aio-card space-y-4 p-4 sm:p-5">

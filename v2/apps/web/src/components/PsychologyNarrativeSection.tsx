@@ -217,16 +217,36 @@ export function PsychologyNarrativeSection({
                 </div>
               ))}
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 text-[12px] tabular">
-              <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2">
-                <span className="text-[var(--text-muted)]">VVIX</span>
-                <strong className="text-[var(--text-primary)]">{vol.vvix !== null ? vol.vvix.toFixed(1) : '—'}</strong>
+            <div className="mt-2.5 grid grid-cols-3 gap-2 text-[12px] tabular">
+              <div className="flex flex-col items-center justify-center rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2 py-2">
+                <span className="text-[10.5px] text-[var(--text-muted)]">VVIX</span>
+                <strong className="mt-0.5 text-[var(--text-primary)]">{vol.vvix !== null ? vol.vvix.toFixed(1) : '—'}</strong>
               </div>
-              <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2">
-                <span className="text-[var(--text-muted)]">MOVE(채권)</span>
-                <strong className="text-[var(--text-primary)]">{vol.move !== null ? vol.move.toFixed(1) : '—'}</strong>
+              <div className="flex flex-col items-center justify-center rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2 py-2">
+                <span className="text-[10.5px] text-[var(--text-muted)]">MOVE(채권)</span>
+                <strong className="mt-0.5 text-[var(--text-primary)]">{vol.move !== null ? vol.move.toFixed(1) : '—'}</strong>
+              </div>
+              <div
+                className="flex flex-col items-center justify-center rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2 py-2"
+                title="Cboe SKEW: 140 이상은 하방 꼬리위험 헤지 수요 확대 구간"
+              >
+                <span className="text-[10.5px] text-[var(--text-muted)]">SKEW</span>
+                <strong
+                  className={`mt-0.5 ${
+                    vol.skew != null && vol.skew >= 145 ? 'text-[var(--status-warn)]' : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  {vol.skew != null ? vol.skew.toFixed(1) : '—'}
+                </strong>
               </div>
             </div>
+            {vol.skew != null ? (
+              <p className="mt-2 mb-0 text-[11px] text-[var(--text-muted)]">
+                {vol.skew >= 145
+                  ? `SKEW ${vol.skew.toFixed(1)} — VIX 안정과 별개로 기관의 하방 꼬리위험(풋) 헤지 수요가 높은 구간입니다.`
+                  : `SKEW ${vol.skew.toFixed(1)} — 옵션 시장의 꼬리위험 경계 수준은 보통입니다.`}
+              </p>
+            ) : null}
           </div>
         </article>
       </div>

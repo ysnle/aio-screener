@@ -22,7 +22,7 @@ import type {
 } from './registry-types';
 import { finiteOrNull, isRecord, medianOf, roundTo } from './fs-utils';
 import { buildAiSupplyChainDashboard } from './ai-chain-dashboard-builder';
-import { buildBreakoutRadar, buildCybersecurityTheme } from './breakout-radar-builder';
+import { buildBreakoutRadar, buildCybersecurityTheme, buildHealthcareTheme } from './breakout-radar-builder';
 import type { V1ScreenerExtendedFile } from './breadth-builder';
 import type { V1ConsensusEstimatesFile } from './dossiers-builder';
 
@@ -204,6 +204,8 @@ export function buildThemesSnapshot(params: {
   readonly bigtechCashflow?: Record<string, unknown> | null;
   readonly hyOasBp?: number | null;
   readonly us10yPct?: number | null;
+  readonly kospiRet5d?: number | null;
+  readonly kospiRet20d?: number | null;
   readonly screenerExtended?: V1ScreenerExtendedFile | null;
   readonly headlines?: readonly { readonly headline: string; readonly source: string; readonly date: string; readonly url?: string }[];
 }): ThemesSnapshot {
@@ -344,6 +346,20 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
       .sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
     const spread = buildSpreadStats(memberRows);
 
+    const pctAbove50d = computePctAbove50(matchedRows);
+    const krBench5d = params.kospiRet5d ?? 0;
+    const krBench20d = params.kospiRet20d ?? 0;
+    const krStrengthState: ThemeSummary['strengthState'] = (() => {
+      if (ret5dMedian === null && ret20dMedian === null && pctAbove50d === null) return 'unknown';
+      const rel20 = ret20dMedian !== null ? ret20dMedian - krBench20d : 0;
+      const rel5 = ret5dMedian !== null ? ret5dMedian - krBench5d : 0;
+      const broad = (pctAbove50d ?? 0) >= 55;
+      if (rel20 >= 0 && rel5 >= 0 && broad) return 'leading';
+      if (rel5 > 0 && (rel20 < 0 || !broad)) return 'improving';
+      if (rel20 >= 0 && rel5 < 0) return 'weakening';
+      return 'lagging';
+    })();
+
     return {
       id: `kr-${themeId}`,
       name: KR_THEME_NAMES[themeId] ?? themeId,
@@ -353,8 +369,8 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
       ret1dMedian: ret1dMedian !== null ? roundTo(ret1dMedian, 2) : null,
       ret5dMedian: ret5dMedian !== null ? roundTo(ret5dMedian, 2) : null,
       ret20dMedian: ret20dMedian !== null ? roundTo(ret20dMedian, 2) : null,
-      pctAbove50d: computePctAbove50(matchedRows),
-      strengthState: 'unknown',
+      pctAbove50d,
+      strengthState: krStrengthState,
       rrgTrail: [],
       etf: null,
       members: memberRows,
@@ -498,9 +514,18 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
     rowBySymbol,
     screenerExtended: params.screenerExtended,
   });
-  const finalUsThemes = cyberTheme && !usThemes.some((t) => t.id === 'cybersecurity')
-    ? [...usThemes, cyberTheme].sort((a, b) => (b.ret5dMedian ?? -999) - (a.ret5dMedian ?? -999))
-    : usThemes;
+  const healthcareTheme = buildHealthcareTheme({
+    rowBySymbol,
+    screenerExtended: params.screenerExtended,
+  });
+  const extraUsThemes = [
+    ...(cyberTheme && !usThemes.some((t) => t.id === 'cybersecurity') ? [cyberTheme] : []),
+    ...(healthcareTheme && !usThemes.some((t) => t.id === 'healthcare') ? [healthcareTheme] : []),
+  ];
+  const finalUsThemes =
+    extraUsThemes.length > 0
+      ? [...usThemes, ...extraUsThemes].sort((a, b) => (b.ret5dMedian ?? -999) - (a.ret5dMedian ?? -999))
+      : usThemes;
 
   const breakoutRadar = buildBreakoutRadar({
     usThemes: finalUsThemes,

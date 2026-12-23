@@ -12,6 +12,8 @@ import { finiteOrNull, medianOf, nonEmptyStringOrNull, roundTo } from './fs-util
 
 export const CYBER_SW_SYMBOLS = ['PANW', 'CRWD', 'FTNT', 'ZS', 'S', 'NET', 'OKTA', 'RBRK', 'TENB', 'RPD', 'QLYS', 'CHKP'] as const;
 export const CYBER_HW_NET_SYMBOLS = ['FFIV', 'AKAM', 'CSCO', 'RDWR', 'ATEN', 'OSPN', 'NTCT', 'GEN', 'HACK'] as const;
+export const HEALTHCARE_PHARMA_SYMBOLS = ['LLY', 'ABBV', 'JNJ', 'MRK', 'AMGN', 'VRTX', 'GILD', 'REGN', 'BMY', 'PFE'] as const;
+export const HEALTHCARE_PROVIDER_MEDTECH_SYMBOLS = ['UNH', 'THC', 'HCA', 'WELL', 'AHR', 'ISRG', 'BSX', 'SYK', 'TMO', 'DHR', 'MDT', 'EW', 'GKOS', 'CDNA', 'XLV'] as const;
 const ALL_CYBER_SET = new Set<string>([...CYBER_SW_SYMBOLS, ...CYBER_HW_NET_SYMBOLS]);
 
 const EXTENDED_NAMES: Readonly<Record<string, { readonly name: string; readonly role: string }>> = {
@@ -23,6 +25,8 @@ const EXTENDED_NAMES: Readonly<Record<string, { readonly name: string; readonly 
   OSPN: { name: 'OneSpan', role: '하드웨어 인증·보안토큰' },
   CHKP: { name: 'Check Point', role: '방화벽·네트워크 보안' },
   NTCT: { name: 'NetScout', role: '네트워크 가시성·보안' },
+  GKOS: { name: 'Glaukos', role: '안과 의료기기' },
+  CDNA: { name: 'CareDx', role: '이식 진단·정밀의료' },
 };
 
 const CORE_ROLE_HINTS: Readonly<Record<string, string>> = {
@@ -178,6 +182,116 @@ export function buildCybersecurityTheme(params: {
     subThemes: [
       subGroup('클라우드·AI 보안 SW', CYBER_SW_SYMBOLS),
       subGroup('방화벽·네트워크·하드웨어 보안', CYBER_HW_NET_SYMBOLS),
+    ],
+    strongestSymbol: strongest?.symbol ?? null,
+    weakestSymbol: weakest?.symbol ?? null,
+    spread5dPp:
+      strongest?.ret5d != null && weakest?.ret5d != null
+        ? roundTo(strongest.ret5d - weakest.ret5d, 1)
+        : null,
+  };
+}
+
+/**
+ * Builds a standalone `헬스케어 · 의료·바이오` US theme covering large pharma,
+ * medtech, hospital operators, and healthcare REITs so defensive/new-high rotation
+ * in healthcare is surfaced directly beside tech/cyclical themes.
+ */
+export function buildHealthcareTheme(params: {
+  readonly rowBySymbol: ReadonlyMap<string, ScreenerStockRow>;
+  readonly screenerExtended: V1ScreenerExtendedFile | null | undefined;
+}): ThemeSummary | null {
+  const members: ThemeMemberRow[] = [];
+  const seen = new Set<string>();
+  const extData = params.screenerExtended?.data ?? {};
+  const extNames = new Map<string, string>();
+  for (const idRow of params.screenerExtended?.identity ?? []) {
+    const sym = typeof idRow.sym === 'string' ? idRow.sym.toUpperCase() : '';
+    const nm = nonEmptyStringOrNull((idRow as Record<string, unknown>).name);
+    if (sym && nm) extNames.set(sym, nm);
+  }
+
+  for (const sym of [...HEALTHCARE_PROVIDER_MEDTECH_SYMBOLS, ...HEALTHCARE_PHARMA_SYMBOLS]) {
+    if (seen.has(sym)) continue;
+    const core = params.rowBySymbol.get(sym);
+    if (core) {
+      seen.add(sym);
+      members.push(toMemberRow(core));
+      continue;
+    }
+    const ext = extData[sym];
+    if (!ext) continue;
+    seen.add(sym);
+    const dv = finiteOrNull(ext.dollarVolume);
+    const lv = finiteOrNull(ext.lastVolume);
+    const derivedPrice = dv !== null && lv !== null && lv >= 100 && dv > 0 ? roundTo(dv / lv, 2) : null;
+    members.push({
+      symbol: sym,
+      name: EXTENDED_NAMES[sym]?.name ?? extNames.get(sym) ?? sym,
+      market: 'US',
+      price: finiteOrNull(ext.valuationPrice) ?? derivedPrice,
+      ret1d: finiteOrNull(ext.ret1d) !== null ? roundTo(finiteOrNull(ext.ret1d)!, 2) : null,
+      ret5d: finiteOrNull(ext.ret5d) !== null ? roundTo(finiteOrNull(ext.ret5d)!, 2) : null,
+      ret20d: finiteOrNull(ext.ret1m) !== null ? roundTo(finiteOrNull(ext.ret1m)!, 2) : null,
+      vs50: finiteOrNull(ext.pctSma50) !== null ? roundTo(finiteOrNull(ext.pctSma50)!, 2) : null,
+      rsi: finiteOrNull(ext.rsi) !== null ? roundTo(finiteOrNull(ext.rsi)!, 1) : null,
+      pe: finiteOrNull(ext.pe),
+      opMargin: finiteOrNull(ext.margin) !== null ? roundTo(finiteOrNull(ext.margin)!, 1) : null,
+      mcap: finiteOrNull(ext.mcap),
+    });
+  }
+
+  if (members.length < 4) return null;
+  members.sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
+
+  const ret1dMedian = medianOf(members.map((m) => m.ret1d).filter((v): v is number => v !== null));
+  const ret5dMedian = medianOf(members.map((m) => m.ret5d).filter((v): v is number => v !== null));
+  const ret20dMedian = medianOf(members.map((m) => m.ret20d).filter((v): v is number => v !== null));
+  const with50 = members.filter((m) => m.vs50 !== null);
+  const above50 = with50.filter((m) => (m.vs50 ?? 0) > 0).length;
+  const pctAbove50d = with50.length > 0 ? roundTo((above50 / with50.length) * 100, 1) : null;
+
+  const subGroup = (name: string, list: readonly string[]) => {
+    const syms = list.filter((s) => seen.has(s));
+    const subRows = members.filter((m) => syms.includes(m.symbol));
+    return {
+      name,
+      symbols: syms,
+      medianRet5d: medianOf(subRows.map((m) => m.ret5d).filter((v): v is number => v !== null)),
+      medianRet20d: medianOf(subRows.map((m) => m.ret20d).filter((v): v is number => v !== null)),
+    };
+  };
+
+  const strengthState: ThemeSummary['strengthState'] =
+    (pctAbove50d ?? 0) >= 60 && (ret20dMedian ?? 0) >= 2
+      ? 'leading'
+      : (ret5dMedian ?? 0) > 0 && (pctAbove50d ?? 0) >= 45
+        ? 'improving'
+        : (pctAbove50d ?? 0) >= 50
+          ? 'weakening'
+          : 'lagging';
+
+  const ranked5d = members.filter((m) => m.ret5d !== null).sort((a, b) => (b.ret5d ?? 0) - (a.ret5d ?? 0));
+  const strongest = ranked5d[0] ?? null;
+  const weakest = ranked5d.at(-1) ?? null;
+
+  return {
+    id: 'healthcare',
+    name: '헬스케어 · 의료·바이오',
+    market: 'US',
+    memberCount: members.length,
+    leaders: members.slice(0, 6).map((m) => m.symbol),
+    ret1dMedian: ret1dMedian !== null ? roundTo(ret1dMedian, 2) : null,
+    ret5dMedian: ret5dMedian !== null ? roundTo(ret5dMedian, 2) : null,
+    ret20dMedian: ret20dMedian !== null ? roundTo(ret20dMedian, 2) : null,
+    pctAbove50d,
+    strengthState,
+    rrgTrail: [],
+    etf: 'XLV',
+    members,
+    subThemes: [
+      subGroup('병원·의료기기·헬스케어 리츠', HEALTHCARE_PROVIDER_MEDTECH_SYMBOLS),
+      subGroup('대형 제약·바이오', HEALTHCARE_PHARMA_SYMBOLS),
     ],
     strongestSymbol: strongest?.symbol ?? null,
     weakestSymbol: weakest?.symbol ?? null,

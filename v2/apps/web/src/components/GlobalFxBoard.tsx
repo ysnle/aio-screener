@@ -136,7 +136,9 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                 <div key={r.id} className="flex items-center justify-between rounded bg-[var(--bg-surface)] px-2.5 py-2">
                   <div>
                     <strong className="text-[var(--text-primary)]">{r.country}</strong>
-                    <span className="ml-1.5 text-[10.5px] text-[var(--text-muted)]">{r.asOf.slice(0, 7)}</span>
+                    <span className="ml-1.5 text-[10.5px] text-[var(--text-muted)]">
+                      {r.frequency === 'daily' ? `일간 ${r.asOf.slice(5)}` : `월간 공식 ${r.asOf.slice(0, 7)}`}
+                    </span>
                   </div>
                   <div className="text-right">
                     <span className="font-mono text-[13.5px] font-bold text-[var(--text-primary)]">

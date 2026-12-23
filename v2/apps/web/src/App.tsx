@@ -239,6 +239,7 @@ function WorkspaceRouter() {
                 <LibraryPage
                   snapshotId={snapshotId}
                   libraryResource={libraryResource}
+                  spxClose={brief?.indexCards.find((c) => c.symbol === '^GSPC')?.close ?? null}
                   onAskAi={openAiWithContext}
                 />
               }

@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
-import { adaptQuotes, quoteEndpoint, readQuotes } from '../data/fast-quotes';
+import { adaptQuotes, quoteEndpoint, readQuotes, resolveFastQuotesEndpoint } from '../data/fast-quotes';
 
-const endpoint = quoteEndpoint(import.meta.env.VITE_QUOTES_WORKER_URL);
-const labels = new Map([['^GSPC', 'S&P 500'], ['^IXIC', '나스닥 종합'], ['^VIX', 'VIX'], ['KRW=X', '달러당 원화']]);
+const explicitEndpoint = quoteEndpoint(import.meta.env.VITE_QUOTES_WORKER_URL);
+const labels = new Map([
+  ['^GSPC', 'S&P 500'],
+  ['^IXIC', '나스닥 종합'],
+  ['^VIX', 'VIX'],
+  ['^KS11', '코스피'],
+  ['^KQ11', '코스닥'],
+  ['KRW=X', '달러당 원화'],
+]);
 const clock = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
 });
@@ -10,7 +17,20 @@ const clock = new Intl.DateTimeFormat('ko-KR', {
 // Keep only the validated snapshot in this tab. Re-grade it against the clock on return.
 let last: { raw: unknown; next: number } | undefined;
 export function QuoteStrip() {
+  const [endpoint, setEndpoint] = useState<string | null>(explicitEndpoint);
   const [rows, setRows] = useState<ReturnType<typeof adaptQuotes> | null>();
+
+  useEffect(() => {
+    if (explicitEndpoint) return;
+    let alive = true;
+    void resolveFastQuotesEndpoint().then((url) => {
+      if (alive && url) setEndpoint(url);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!endpoint) return;
     let disposed = false;
@@ -47,13 +67,13 @@ export function QuoteStrip() {
       document.removeEventListener('visibilitychange', refresh);
       disposed = true;
     };
-  }, []);
+  }, [endpoint]);
   if (!endpoint) return null;
   return (
     <section aria-label="주요 시세" className="mb-4 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
-      <div className="mb-2 text-xs text-[var(--text-secondary)]">주요 시세 · Yahoo Finance · 한국 시간 · 종가 판정에 미반영</div>
+      <div className="mb-2 text-xs text-[var(--text-secondary)]">주요 실시간·지연 시세 · Yahoo Finance · 한국 시간 · 종가 판정에 미반영</div>
       {!rows ? <p className="m-0 text-sm">{rows === null ? '시세 없음 · 기존 종가 자료는 그대로 표시합니다.' : '시세 확인 중'}</p> :
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {rows.filter(q => labels.has(q.id)).map(q => (
             <div key={q.id} className="text-xs">
               {labels.get(q.id)} · {q.status}

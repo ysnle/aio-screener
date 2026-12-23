@@ -7,16 +7,27 @@ import {
   type CrossAssetDivergence,
   type GlobalFxBoard,
   type GlobalFxItem,
+  type IndexCard,
   type InvestorFocusItem,
   type IsoDay,
+  type IsoTimestamp,
+  type KrInvestorFlowBucket,
+  type KrInvestorFlowSummary,
+  type LiveSessionPulse,
+  type LiveSessionQuote,
   type MarketBreadthSnapshot,
   type MarketCheckpoint,
+  type MarketFlowMap,
+  type MarketFlowNode,
   type NarrativeSample,
   type PsychologyPulse,
   type RallyTracking,
+  type RegimeSummary,
   type ResearchReferenceGroup,
   type ResearchReferenceRow,
+  type ScenarioEventBranch,
   type SovereignRateItem,
+  type ThemesSnapshot,
 } from '@aio/contracts';
 import type { V1HistoryInput } from '../history-converter';
 import { latestValid, pctChangeSessionsBack, recentValidPoints, smaValid } from '../history-converter';
@@ -415,16 +426,48 @@ const POSITIVE_WORDS = [
   'rally', 'rallies', 'surge', 'surges', 'gain', 'gains', 'rise', 'rises', 'rebound', 'rebounds',
   'boost', 'beat', 'beats', 'record', 'upgrade', 'optimism', 'recovery', 'ease', 'eases',
   'easing', 'cooling', 'strong', 'breakout', 'tops', 'raises guidance', 'bullish', 'confidence',
-  '반등', '상승', '급등', '돌파', '회복', '상회', '호조', '신고가', '완화', '둔화', '신뢰', '강세', '사상 최대', '기대',
+  '반등', '상승', '급등', '돌파', '회복', '상회', '호조', '신고가', '완화', '신뢰', '강세', '사상 최대', '기대', '순매수',
 ];
 
 const NEGATIVE_WORDS = [
-  'fall', 'falls', 'drop', 'drops', 'slump', 'plunge', 'selloff', 'sell-off', 'tumble', 'fear',
+  'fall', 'falls', 'drop', 'drops', 'slump', 'plunge', 'selloff', 'sell-off', 'tumble', 'tumbles', 'fear',
   'risk', 'warn', 'warning', 'downgrade', 'miss', 'misses', 'cut', 'cuts', 'stall', 'stalls',
   'weak', 'tighten', 'tightening', 'inflation', 'spike', 'tariff', 'restriction', 'war', 'geopolitical',
   'default', 'stress', 'concern', 'drag', 'pressure', 'bubble', 'bearish', 'recession', 'layoff', 'delay',
-  '하락', '급락', '부담', '우려', '둔화', '위험', '긴축', '규제', '갈등', '경계', '실망', '약세', '압박', '축소', '하회', '충격', '인상',
+  'undermine', 'undermines', 'erode', 'erodes', 'shatter', 'shatters', 'weigh', 'weighs', 'curb', 'curbs',
+  '하락', '급락', '부담', '우려', '둔화', '위험', '긴축', '규제', '갈등', '경계', '실망', '약세', '압박',
+  '축소', '하회', '충격', '인상', '무너뜨리', '무너져', '무너졌', '훼손', '꺾', '반납', '이탈', '급감', '매도', '하향',
 ];
+
+const NEGATION_FLIP_RE =
+  /무너뜨리|무너져|무너졌|훼손|꺾[이였었]|반납|지우[며고]|실패|위협|발목|주춤|냉각|\b(?:undermin(?:e|es|ed|ing)|erod(?:e|es|ed|ing)|shatter(?:s|ed|ing)?|derail(?:s|ed|ing)?|dampen(?:s|ed|ing)?|erase(?:s|d)?|fail(?:s|ed|ing)?|stall(?:s|ed|ing)?|weigh(?:s|ed|ing)?\s+on|hits?\s+confidence|dents?)\b/i;
+
+function matchesSentimentWord(text: string, word: string): boolean {
+  if (/^[a-z0-9 -]+$/i.test(word)) {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+  }
+  return text.includes(word);
+}
+
+/**
+ * Negation-aware headline sentiment scorer so destructive framing of positive nouns
+ * (e.g., "시장 변동성이 미국 소비자 신뢰 회복을 무너뜨리고 있다") is classified negative.
+ */
+export function scoreHeadlineSentiment(rawText: string): { pos: number; neg: number; sign: -1 | 0 | 1 } {
+  const lower = rawText.toLowerCase();
+  let pos = 0;
+  let neg = 0;
+  for (const w of POSITIVE_WORDS) if (matchesSentimentWord(lower, w)) pos += 1;
+  for (const w of NEGATIVE_WORDS) if (matchesSentimentWord(lower, w)) neg += 1;
+  if (NEGATION_FLIP_RE.test(lower)) {
+    // Flip positive noun hits that sit inside a destructive/negating predicate.
+    neg += Math.max(1, pos);
+    pos = 0;
+  }
+  const sign: -1 | 0 | 1 = pos > neg ? 1 : neg > pos ? -1 : 0;
+  return { pos, neg, sign };
+}
 
 const FOCUS_BUCKETS: readonly {
   readonly id: string;
@@ -531,12 +574,13 @@ export function buildPsychologyPulse(params: {
         }
       : null;
 
-  // 3. Volatility Term Structure (VIX9D / VIX / VIX3M + VVIX + MOVE)
+  // 3. Volatility Term Structure (VIX9D / VIX / VIX3M + VVIX + MOVE + SKEW)
   const vix = latestValid(history, 'vix', session)?.value ?? null;
   const vix9d = latestValid(history, 'vix9d', session)?.value ?? null;
   const vix3m = latestValid(history, 'vix3m', session)?.value ?? null;
   const vvix = latestValid(history, 'vvix', session)?.value ?? null;
   const move = latestValid(history, 'move', session)?.value ?? null;
+  const skew = latestValid(history, 'skew', session)?.value ?? null;
   let termState: PsychologyPulse['volStructure']['termState'] = 'unknown';
   let termLabel = '기간구조 자료 없음';
   if (vix !== null && vix3m !== null && vix3m > 0) {
@@ -610,10 +654,7 @@ export function buildPsychologyPulse(params: {
   const bucketCounts = new Map<string, { total: number; pos: number; neg: number }>();
 
   for (const item of corpus) {
-    let p = 0;
-    let n = 0;
-    for (const w of POSITIVE_WORDS) if (item.rawText.includes(w)) p += 1;
-    for (const w of NEGATIVE_WORDS) if (item.rawText.includes(w)) n += 1;
+    const { pos: p, neg: n, sign: itemSign } = scoreHeadlineSentiment(item.rawText);
 
     const sample: NarrativeSample = {
       headline: item.headline,
@@ -623,14 +664,11 @@ export function buildPsychologyPulse(params: {
       ...(item.url ? { url: item.url } : {}),
     };
 
-    let itemSign = 0;
-    if (p > n) {
+    if (itemSign > 0) {
       posCount += 1;
-      itemSign = 1;
       posHits.push({ score: p - n, sample });
-    } else if (n > p) {
+    } else if (itemSign < 0) {
       negCount += 1;
-      itemSign = -1;
       negHits.push({ score: n - p, sample });
     } else {
       neuCount += 1;
@@ -690,6 +728,7 @@ export function buildPsychologyPulse(params: {
       vix3m: vix3m !== null ? roundTo(vix3m, 2) : null,
       vvix: vvix !== null ? roundTo(vvix, 2) : null,
       move: move !== null ? roundTo(move, 2) : null,
+      skew: skew !== null ? roundTo(skew, 2) : null,
       termState,
       termLabel,
     },
@@ -855,14 +894,26 @@ export function buildGlobalFxBoard(params: {
     };
   };
 
-  const usRate = extractLastObs('usLongRate');
+  const usDaily = latestValid(history, 'dgs10', session);
+  const usDailyDelta3m = deltaAbsSessionsBack(history, 'dgs10', 63, session);
+  const usMonthly = extractLastObs('usLongRate');
+  const usRate = usDaily
+    ? {
+        value: roundTo(usDaily.value, 2),
+        asOf: usDaily.asOf,
+        delta3mBp: usDailyDelta3m !== null ? Math.round(usDailyDelta3m * 100) : (usMonthly?.delta3mBp ?? null),
+        frequency: 'daily' as const,
+      }
+    : usMonthly
+      ? { ...usMonthly, frequency: 'monthly' as const }
+      : null;
   const jpRate = extractLastObs('jpLongRate');
   const krRate = extractLastObs('krLongRate');
 
   const sovereignRates: SovereignRateItem[] = [];
-  if (usRate) sovereignRates.push({ id: 'us', country: '미국', label: '미국 장기금리(10Y)', valuePct: usRate.value, asOf: usRate.asOf, delta3mBp: usRate.delta3mBp });
-  if (jpRate) sovereignRates.push({ id: 'jp', country: '일본', label: '일본 장기금리(JGB)', valuePct: jpRate.value, asOf: jpRate.asOf, delta3mBp: jpRate.delta3mBp });
-  if (krRate) sovereignRates.push({ id: 'kr', country: '한국', label: '한국 장기금리(KTB)', valuePct: krRate.value, asOf: krRate.asOf, delta3mBp: krRate.delta3mBp });
+  if (usRate) sovereignRates.push({ id: 'us', country: '미국', label: '미국 국채 10Y', valuePct: usRate.value, asOf: usRate.asOf, delta3mBp: usRate.delta3mBp, frequency: usRate.frequency });
+  if (jpRate) sovereignRates.push({ id: 'jp', country: '일본', label: '일본 장기금리(JGB)', valuePct: jpRate.value, asOf: jpRate.asOf, delta3mBp: jpRate.delta3mBp, frequency: 'monthly' });
+  if (krRate) sovereignRates.push({ id: 'kr', country: '한국', label: '한국 장기금리(KTB)', valuePct: krRate.value, asOf: krRate.asOf, delta3mBp: krRate.delta3mBp, frequency: 'monthly' });
 
   const usJpSpreadBp = usRate && jpRate ? Math.round((usRate.value - jpRate.value) * 100) : null;
   const usKrSpreadBp = usRate && krRate ? Math.round((usRate.value - krRate.value) * 100) : null;

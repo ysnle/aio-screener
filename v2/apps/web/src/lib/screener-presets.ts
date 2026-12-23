@@ -72,8 +72,8 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
     filtersAST: {
       type: 'and',
       children: [
-        { type: 'range', field: 'opMargin', min: 20 },
-        { type: 'range', field: 'fcfMargin', min: 15 },
+        { type: 'range', field: 'opMargin', min: 15 },
+        { type: 'range', field: 'fcfMargin', min: 10 },
         { type: 'range', field: 'revGrowth', min: 5 },
       ],
     },
@@ -87,7 +87,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
     filtersAST: {
       type: 'and',
       children: [
-        { type: 'range', field: 'fpe', min: 1, max: 18 },
+        { type: 'range', field: 'fpe', min: 1, max: 20 },
         { type: 'range', field: 'opMargin', min: 10 },
         { type: 'range', field: 'vs200', min: -15 },
       ],

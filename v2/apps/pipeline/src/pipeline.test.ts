@@ -28,7 +28,12 @@ import { buildScreenerSnapshots } from './lib/screener-builder';
 import { buildThemesSnapshot } from './lib/themes-builder';
 import { buildInstitutionalOutlooks2027 } from './lib/institutional-outlooks-2027';
 import { buildAiEcosystemAtlas } from './lib/ai-ecosystem-builder';
-import { buildGlobalFxBoard } from './lib/market-pulse-builder';
+import { buildGlobalFxBoard, scoreHeadlineSentiment } from './lib/market-pulse-builder';
+import {
+  buildKrInvestorFlows,
+  buildLiveSessionPulse,
+  enrichScenarioSnapshot,
+} from './lib/market-flow-builder';
 import { FACTOR_RANKS_MODEL_VERSION } from '@aio/domain';
 import { classifySourceTier, filterAndDedupeCatalysts, isLowQualityNoiseHeadline } from './noise-filter';
 import {
@@ -849,5 +854,116 @@ describe('period and market boundaries', () => {
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('classifies destructive framing of positive nouns as negative and hydrates ETF prices, FCF margin, Fwd P/E, KR pulse/flows, and scenario branches', () => {
+    // Regression: WSJ consumer confidence headline must never score positive.
+    expect(scoreHeadlineSentiment('시장 변동성이 미국 소비자 신뢰 회복을 무너뜨리고 있다').sign).toBe(-1);
+    expect(scoreHeadlineSentiment('Volatility undermines consumer confidence recovery').sign).toBe(-1);
+    expect(scoreHeadlineSentiment('코스피 2%대 강세, 외국인 순매수 전환').sign).toBe(1);
+
+    // Screener hydration: ETF close via dollarVolume/lastVolume, FCF margin via SEC, Fwd P/E via consensus, true 52w high.
+    const sc = buildScreenerSnapshots({
+      snapshotId: 'snap-test',
+      fallbackAsOf: asIsoDay('2026-12-22')!,
+      screenerFile: {
+        factorSessionDateByMarket: { US: '2026-12-22' },
+        data: {
+          IWM: {
+            ret1d: -0.75,
+            dollarVolume: 4181628807,
+            lastVolume: 15745270,
+            pctFrom52wHigh: -13,
+            pctFrom52wLow: 11.3,
+            heavyDownDays25: 5,
+          },
+          NVDA: {
+            valuationPrice: 134.93,
+            ret1d: -4.6,
+            margin: 62.5,
+            revGrowth: 93.3,
+            pctFrom52wHigh: -44.6,
+            pctFrom52wLow: 15,
+          },
+        },
+      },
+      registries: { screenerDb: [], krStockDb: {}, themeMap: [], krThemeMap: {}, koreanNames: {} },
+      secFiscalHistoryData: { NVDA: '2026-01-25:215938:120067:157293:102718:6042:8468:24300' },
+      consensusRows: { NVDA: { fwd: { eps: 14.39 } } },
+    });
+    const iwm = sc.core.rows.find((r) => r.symbol === 'IWM');
+    const nvda = sc.core.rows.find((r) => r.symbol === 'NVDA');
+    expect(iwm?.price).toBeCloseTo(265.58, 2);
+    expect(iwm?.heavyDownDays25).toBe(5);
+    expect(nvda?.fcfMargin).toBeCloseTo(44.8, 1);
+    expect(nvda?.fpe).toBeCloseTo(9.38, 1);
+    expect(nvda?.high52w).toBeCloseTo(243.56, 1);
+
+    // Live session pulse computes honest 12/23 KR delta vs 12/22 close without mutating history.
+    const hist = convertColumnarHistory({
+      rows: [
+        { date: '2026-12-21', spx: 7349.16, kospi: 5290.34, dgs10: 5.0 },
+        { date: '2026-12-22', spx: 7318.07, kospi: 5173.41, dgs10: 5.02 },
+      ],
+    });
+    const pulse = buildLiveSessionPulse(
+      {
+        generatedAt: '2026-12-23T06:21:15.186Z',
+        source: 'Yahoo Finance',
+        quotes: [
+          { instrumentId: '^KS11', value: 5228.25, observedAt: '2026-12-22T23:50:00Z', quality: 'DELAYED', session: 'DELAYED_IN_SESSION' },
+          { instrumentId: 'DX-Y.NYB', value: 105.4, observedAt: '2026-12-24T00:30:00Z', quality: 'DELAYED', session: 'DELAYED_IN_SESSION' },
+        ],
+      },
+      hist,
+    );
+    expect(pulse?.quotes[0]?.asOf).toBe('2026-12-23');
+    expect(pulse?.quotes[0]?.changePct).toBeCloseTo(1.06, 2);
+    expect(pulse?.quotes[1]?.asOf).toBe('2026-12-23');
+
+    // Positive rally headlines with 'despite'/'불구' must stay positive (not negated).
+    expect(scoreHeadlineSentiment('Stocks rally to record gain despite inflation').sign).toBe(1);
+    expect(scoreHeadlineSentiment('악재에도 불구하고 코스피 반등 강세').sign).toBe(1);
+
+    // KR investor flows aggregation
+    const flows = buildKrInvestorFlows({
+      source: 'KRX',
+      unit: '억원',
+      markets: {
+        kospi: {
+          investors: {
+            foreign: { series: [{ date: '2026-12-21', value: -4757 }, { date: '2026-12-22', value: -11368 }] },
+            institution: { series: [{ date: '2026-12-21', value: 13015 }, { date: '2026-12-22', value: 59 }] },
+            individual: { series: [{ date: '2026-12-21', value: -8689 }, { date: '2026-12-22', value: 10074 }] },
+          },
+        },
+      },
+    });
+    expect(flows?.kospi?.foreign1d).toBe(-11368);
+    expect(flows?.kospi?.foreign5d).toBe(-16125);
+
+    // Enriched scenario snapshot builds upcoming event branches & plain-language likelihood (no % odds)
+    const enriched = enrichScenarioSnapshot({
+      base: {
+        asOf: asIsoDay('2026-12-22')!,
+        headline: '테스트',
+        leadId: 'aibust',
+        items: [
+          { id: 'softland', title: '물가 둔화', met: 1, total: 4, known: 3, fit: '1/4', conditions: [] },
+          { id: 'aibust', title: 'AI 투자 꺾임', met: 2, total: 4, known: 4, fit: '2/4', conditions: [] },
+        ],
+      },
+      rawScenarioFile: { crossroads: { altId: 'softland' }, guide: { headline: '관망 우세', robust: 'wait', situation: [] } },
+      calendarAhead: [
+        { id: 'macro:us-pce:2026-12-23', date: asIsoDay('2026-12-23')!, market: 'US', kind: 'macro', title: '미국 PCE 물가 발표', importance: 'high', timeKst: '22:30 KST' },
+      ],
+      macroObj: { corePce: 3.3 },
+      history: hist,
+      session: asIsoDay('2026-12-22')!,
+    });
+    expect(enriched?.items[0]?.id).toBe('aibust');
+    expect(enriched?.items[0]?.likelihoodWord).toBe('가장 유력 (중심)');
+    expect(enriched?.items[0]?.likelihoodWord).not.toMatch(/%/);
+    expect(enriched?.eventBranches?.[0]?.branches).toHaveLength(3);
   });
 });

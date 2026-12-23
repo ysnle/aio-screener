@@ -232,13 +232,55 @@ export const ScenarioItemSchema = z.object({
   fit: z.string(),
   conditions: z.array(ScenarioConditionSchema),
   implication: z.string().nullable().optional(),
+  likelihoodWord: z.string().nullable().optional(),
+  transmission: z.string().nullable().optional(),
+  invalidation: z.string().nullable().optional(),
+  favoredApproach: z.string().nullable().optional(),
 });
 export type ScenarioItem = z.infer<typeof ScenarioItemSchema>;
+
+export const ScenarioEventBranchItemSchema = z.object({
+  id: z.string(),
+  outcomeLabel: z.string(),
+  trigger: z.string(),
+  tone: z.enum(['good', 'warn', 'bad']),
+  ratesFxImpact: z.string(),
+  equitySectorImpact: z.string(),
+  krImpact: z.string(),
+  watchMetric: z.string(),
+  generalStance: z.string(),
+});
+export type ScenarioEventBranchItem = z.infer<typeof ScenarioEventBranchItemSchema>;
+
+export const ScenarioEventBranchSchema = z.object({
+  eventId: z.string(),
+  eventTitle: z.string(),
+  date: IsoDaySchema,
+  timeKst: z.string().nullable(),
+  baselineContext: z.string(),
+  branches: z.array(ScenarioEventBranchItemSchema),
+});
+export type ScenarioEventBranch = z.infer<typeof ScenarioEventBranchSchema>;
+
+export const ScenarioGuideSummarySchema = z.object({
+  headline: z.string(),
+  robust: z.string().nullable(),
+  favoredActionLabel: z.string().nullable(),
+  situation: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      text: z.string(),
+    }),
+  ),
+});
+export type ScenarioGuideSummary = z.infer<typeof ScenarioGuideSummarySchema>;
 
 export const ScenarioStateSnapshotSchema = z.object({
   asOf: IsoDaySchema.nullable(),
   headline: z.string(),
   leadId: z.string().nullable(),
+  altId: z.string().nullable().optional(),
   nextEvent: z
     .object({
       id: z.string(),
@@ -257,12 +299,14 @@ export const ScenarioStateSnapshotSchema = z.object({
       }),
     )
     .optional(),
+  guide: ScenarioGuideSummarySchema.optional(),
+  eventBranches: z.array(ScenarioEventBranchSchema).optional(),
   items: z.array(ScenarioItemSchema),
 });
 export type ScenarioStateSnapshot = z.infer<typeof ScenarioStateSnapshotSchema>;
 
 export const BreadthIndexCardSchema = z.object({
-  id: z.enum(['sp500', 'nasdaq', 'russell2000']),
+  id: z.enum(['sp500', 'nasdaq', 'russell2000', 'korea']),
   name: z.string(),
   universeLabel: z.string(),
   memberCount: z.number().int().nonnegative(),
@@ -516,6 +560,7 @@ export const PsychologyPulseSchema = z.object({
     vix3m: z.number().finite().nullable(),
     vvix: z.number().finite().nullable(),
     move: z.number().finite().nullable(),
+    skew: z.number().finite().nullable().optional(),
     termState: z.enum(['contango', 'flat', 'backwardation', 'unknown']),
     termLabel: z.string(),
   }),
@@ -584,6 +629,7 @@ export const SovereignRateItemSchema = z.object({
   valuePct: z.number().finite(),
   asOf: IsoDaySchema,
   delta3mBp: z.number().finite().nullable(),
+  frequency: z.enum(['daily', 'monthly']).optional(),
 });
 export type SovereignRateItem = z.infer<typeof SovereignRateItemSchema>;
 
@@ -618,6 +664,75 @@ export const BatchAiSynthesisSchema = z.object({
 });
 export type BatchAiSynthesis = z.infer<typeof BatchAiSynthesisSchema>;
 
+export const LiveSessionQuoteSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  market: z.enum(['US', 'KR', 'GLOBAL']),
+  value: z.number().finite(),
+  priorClose: z.number().finite().nullable(),
+  changePct: z.number().finite().nullable(),
+  asOf: IsoDaySchema,
+  observedAt: IsoTimestampSchema.nullable(),
+  quality: z.string(),
+  session: z.string(),
+  statusLabel: z.enum(['최신', '지연', '참고']),
+  isIntraday: z.boolean(),
+});
+export type LiveSessionQuote = z.infer<typeof LiveSessionQuoteSchema>;
+
+export const LiveSessionPulseSchema = z.object({
+  generatedAt: IsoTimestampSchema,
+  source: z.string(),
+  quotes: z.array(LiveSessionQuoteSchema),
+});
+export type LiveSessionPulse = z.infer<typeof LiveSessionPulseSchema>;
+
+export const KrInvestorFlowBucketSchema = z.object({
+  asOf: IsoDaySchema,
+  foreign1d: z.number().finite().nullable(),
+  institution1d: z.number().finite().nullable(),
+  individual1d: z.number().finite().nullable(),
+  foreign5d: z.number().finite().nullable(),
+  institution5d: z.number().finite().nullable(),
+  individual5d: z.number().finite().nullable(),
+  foreign20d: z.number().finite().nullable(),
+  institution20d: z.number().finite().nullable(),
+  individual20d: z.number().finite().nullable(),
+});
+export type KrInvestorFlowBucket = z.infer<typeof KrInvestorFlowBucketSchema>;
+
+export const KrInvestorFlowSummarySchema = z.object({
+  asOf: IsoDaySchema,
+  source: z.string(),
+  unit: z.string(),
+  kospi: KrInvestorFlowBucketSchema.nullable(),
+  kosdaq: KrInvestorFlowBucketSchema.nullable(),
+  summary: z.string(),
+});
+export type KrInvestorFlowSummary = z.infer<typeof KrInvestorFlowSummarySchema>;
+
+export const MarketFlowNodeSchema = z.object({
+  id: z.enum(['us-close', 'macro-transmission', 'kr-pulse', 'leadership-rotation']),
+  step: z.number().int().positive(),
+  title: z.string(),
+  badge: z.string(),
+  tone: z.enum(['good', 'warn', 'bad', 'accent', 'muted']),
+  headline: z.string(),
+  bullets: z.array(z.string()),
+  linkTo: z.string(),
+  linkLabel: z.string(),
+});
+export type MarketFlowNode = z.infer<typeof MarketFlowNodeSchema>;
+
+export const MarketFlowMapSchema = z.object({
+  usSession: IsoDaySchema,
+  krSession: IsoDaySchema.nullable(),
+  krLiveAsOf: IsoDaySchema.nullable(),
+  headline: z.string(),
+  nodes: z.array(MarketFlowNodeSchema),
+});
+export type MarketFlowMap = z.infer<typeof MarketFlowMapSchema>;
+
 export const DailyBriefSchema = z.object({
   schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
   snapshotId: z.string().min(1),
@@ -643,6 +758,9 @@ export const DailyBriefSchema = z.object({
   psychologyPulse: PsychologyPulseSchema.optional(),
   researchReference: z.array(ResearchReferenceGroupSchema).optional(),
   globalFxBoard: GlobalFxBoardSchema.optional(),
+  liveSessionPulse: LiveSessionPulseSchema.optional(),
+  krInvestorFlows: KrInvestorFlowSummarySchema.optional(),
+  marketFlowMap: MarketFlowMapSchema.optional(),
 });
 export type DailyBrief = z.infer<typeof DailyBriefSchema>;
 
@@ -673,8 +791,11 @@ export const ScreenerStockRowSchema = z.object({
   vs50: z.number().finite().nullable(),
   vs200: z.number().finite().nullable(),
   range52: z.number().finite().min(0).max(100).nullable(),
+  high52w: z.number().finite().positive().nullable().optional(),
+  low52w: z.number().finite().positive().nullable().optional(),
   pctFrom52wHigh: z.number().finite().nullable().optional(),
   pctFromCloseHigh52w: z.number().finite().nullable().optional(),
+  heavyDownDays25: z.number().int().nonnegative().nullable().optional(),
   rsi: z.number().finite().min(0).max(100).nullable(),
   adrPct: z.number().finite().nonnegative().nullable().optional(),
   volatility: z.number().finite().nonnegative().nullable().optional(),

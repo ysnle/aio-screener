@@ -1,7 +1,7 @@
 import { briefSummary } from './brief-summary';
 import { expect, it, vi } from 'vitest';
 import { IsoDaySchema, IsoTimestampSchema, TIER_0_INSTRUMENTS, type ObservationFact } from '@aio/contracts';
-import { adaptQuotes, quoteEndpoint, readQuotes } from './fast-quotes';
+import { adaptQuotes, quoteEndpoint, readQuotes, resolveFastQuotesEndpoint } from './fast-quotes';
 import {
   askSharedAi,
   buildStockContextFacts,
@@ -281,4 +281,16 @@ it('parses v2 Worker budget headers, error.code, multi-turn history, web search 
     force: true,
   });
   expect(health).toMatchObject({ reachable: true, configured: true, webSearchAvailable: true, budgetState: 'ok' });
+
+  // Fast quotes endpoint resolves from public-config.json only on production origin and fails closed locally
+  const fastCfgFetcher = vi.fn(async () =>
+    Response.json({
+      marketData: { fastQuotes: { baseUrl: 'https://aio-screener-data-plane.zmfhd007.workers.dev', enabled: true } },
+    }),
+  ) as unknown as typeof fetch;
+  expect(await resolveFastQuotesEndpoint({ origin: 'http://localhost:5173', fetcher: fastCfgFetcher })).toBeNull();
+  expect(fastCfgFetcher).not.toHaveBeenCalled();
+  expect(await resolveFastQuotesEndpoint({ origin: 'https://ysnle.github.io', fetcher: fastCfgFetcher })).toBe(
+    'https://aio-screener-data-plane.zmfhd007.workers.dev/quotes',
+  );
 });

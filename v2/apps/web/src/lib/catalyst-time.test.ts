@@ -21,3 +21,11 @@ it('labels MU 12/17 +7.24% as a close preceding the 21:02 UTC SEC receipt', () =
   expect(receipt('2026-12-17T20:59:00Z')).not.toContain('접수 전');
   expect(receipt('2026-12-17T21:00:00Z')).not.toContain('접수 전');
 });
+
+it('formats Korean market headlines in KST Seoul wall clock with KRX session status', () => {
+  const kr = (value: string) =>
+    catalystLabel({ timeBasis: 'article', publishedAt: IsoTimestampSchema.parse(value), market: 'KR' });
+  expect(kr('2026-12-23T00:56:00Z')).toBe('기사 발행 2026-12-23 09:56 서울 · 정규장 중');
+  expect(kr('2026-12-23T06:35:00Z')).toBe('기사 발행 2026-12-23 15:35 서울 · 장 마감 후');
+  expect(kr('2026-12-25T01:00:00Z')).toBe('기사 발행 2026-12-25 10:00 서울 · 한국 휴장일');
+});
