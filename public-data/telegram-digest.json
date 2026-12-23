@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-23T07:22:36.579Z",
-  "attemptedAt": "2026-12-23T07:22:36.579Z",
-  "lastSuccessfulAt": "2026-12-23T07:22:36.579Z",
+  "generatedAt": "2026-12-23T07:51:50.788Z",
+  "attemptedAt": "2026-12-23T07:51:50.788Z",
+  "lastSuccessfulAt": "2026-12-23T07:51:50.788Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-09T07:22:31.107Z",
-  "until": "2026-12-23T07:22:31.107Z",
+  "since": "2026-12-09T07:51:46.777Z",
+  "until": "2026-12-23T07:51:46.777Z",
   "current24hWindow": {
     "start": "2026-12-21T23:00:00.000Z",
     "end": "2026-12-22T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 953,
-      "freshCount": 39,
+      "freshCount": 20,
       "eligibleTextCount": 927,
       "selectedCount": 120,
       "error": null,
@@ -95,25 +95,25 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 226,
-      "freshCount": 19,
-      "eligibleTextCount": 226,
+      "count": 227,
+      "freshCount": 38,
+      "eligibleTextCount": 227,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21738
+      "lastPostId": 21739
     },
     {
       "channel": "HANAchina",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 718,
+      "count": 714,
       "freshCount": 19,
-      "eligibleTextCount": 718,
+      "eligibleTextCount": 714,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
@@ -137,41 +137,41 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1897,
-  "retainedItemCount": 412,
+  "count": 1894,
+  "retainedItemCount": 406,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1897,
-    "eligibleTextCount": 1871,
+    "observedCount": 1894,
+    "eligibleTextCount": 1868,
     "mediaOnlyCount": 26,
     "mediaAttachedCount": 703,
     "photoPostCount": 605,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 473,
-    "broadSignalCount": 915,
+    "highSignalCount": 472,
+    "broadSignalCount": 914,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 19.3,
+    "selectedRawCoveragePct": 19.4,
     "selectedOfObservedPct": 19.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "ai-policy": 228,
+    "healthcare": 90,
     "geo": 222,
-    "market-note": 641,
-    "semi": 608,
+    "market-note": 640,
+    "semi": 607,
     "kr-market": 82,
     "flows": 48,
-    "ai-policy": 227,
     "japan": 63,
-    "macro": 329,
-    "power": 253,
+    "macro": 328,
+    "power": 252,
     "earnings": 212,
     "credit": 83,
-    "healthcare": 90,
     "equity": 96,
     "media-only": 25,
     "optical": 13,
@@ -185,7 +185,7 @@
     "ORCL": 21,
     "SPGI": 1,
     "RDDT": 1,
-    "NVDA": 236,
+    "NVDA": 235,
     "CRWD": 3,
     "AMZN": 65,
     "AMAT": 1,
@@ -274,11 +274,11 @@
     "CRM": 1
   },
   "themes": [
-    "Market Notes (641 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
-    "Semiconductors/Memory (608 posts in 14-day research window): 메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거...",
-    "Macro/Rates (329 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Power/Grid (253 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
-    "AI Policy/Export Controls (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "Market Notes (640 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
+    "Semiconductors/Memory (607 posts in 14-day research window): 메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거...",
+    "Macro/Rates (328 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
+    "AI Power/Grid (252 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
+    "AI Policy/Export Controls (228 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
     "Geopolitics (222 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 23일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란과의 분쟁을 마무리하는 데 매우 근접했다고 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란...",
     "Earnings/Corporate (212 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Equity/Analyst (96 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
@@ -286,7 +286,7 @@
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 236,
+      "count": 235,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
@@ -352,7 +352,7 @@
       "topics": [
         "macro"
       ],
-      "count": 329,
+      "count": 328,
       "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 608,
+      "count": 607,
       "focus": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 253,
+      "count": 252,
       "focus": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 227,
+      "count": 228,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -487,7 +487,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 641,
+      "count": 640,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:..."
     }
   ],
@@ -1646,6 +1646,21 @@
   ],
   "broadItems": [
     {
+      "id": "bornlupin/21739",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21739",
+      "datetime": "2026-12-23T07:22:05.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "ai-policy",
+        "healthcare"
+      ],
+      "score": 50,
+      "hasText": true,
+      "tickers": [],
+      "summary": "하버드 의대 데이비드 싱클레어 교수 “AI 덕분에 역노화 연구가 예상보다 40년 앞당겨졌다” “장수 산업에도 곧 ChatGPT의 순간이 찾아올 것이다.” 『노화의 종말(Lifespan)』의 저자이자 하버드..."
+    },
+    {
       "id": "HANAchina/74476",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74476",
@@ -2121,7 +2136,6 @@
         "geo",
         "semi"
       ],
-      "lead": 2,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2130,11 +2144,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AMD"
-      ],
-      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해..."
+      ]
     },
     {
       "id": "insidertracking/72274",
@@ -2143,8 +2158,7 @@
       "datetime": "2026-12-22T21:50:25.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "geo",
-        "power"
+        "geo"
       ],
       "score": 53,
       "hasText": true,
@@ -2154,8 +2168,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국이 오만만에서 파나마 선적 화물선 켄 G(KEN G, IMO 9515694)를 무력화. 해당 선박은 이란 남부 반다르아바스항에서 출항해 이란 항만에 대한 해상 봉쇄를 돌파하려 했던 것으로 알려짐. 켄 G는..."
+      "summary": "미국이 오만만에서 파나마 선적 화물선 켄 G(KEN G, IMO 9515694)를 무력화. 해당 선박은 이란 남부 반다르아바스항에서 출항해 이란 항만에 대한 해상 봉쇄를 돌파하려 했던 것으로 알려짐. 켄 G는...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72262",
@@ -2174,8 +2188,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
+      "summary": "금일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72260",
@@ -3616,18 +3630,19 @@
       "datetime": "2026-12-21T12:30:51.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "ai-policy",
+        "earnings"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1....",
       "tickers": [
         "AAPL",
         "MSFT",
         "AMZN",
         "PLTR",
         "ZS"
-      ]
+      ],
+      "summary": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1...."
     },
     {
       "id": "HANAchina/74369",
@@ -3823,16 +3838,17 @@
       "datetime": "2026-12-21T09:05:06.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "equity",
+        "earnings"
       ],
       "score": 52,
       "hasText": true,
-      "summary": "골드만삭스, 장기 투자 매력이 높은 대형주 8개 선정 골드만삭스는 구조적 성장 가능성, 경쟁우위, 수익성 개선 여력을 바탕으로 장기 투자 매력이 높은 대형주 8개를 선정했습니다. 상승 여력 대비 하락 위험을...",
       "tickers": [
         "GOOG",
         "META",
         "AMZN"
-      ]
+      ],
+      "summary": "골드만삭스, 장기 투자 매력이 높은 대형주 8개 선정 골드만삭스는 구조적 성장 가능성, 경쟁우위, 수익성 개선 여력을 바탕으로 장기 투자 매력이 높은 대형주 8개를 선정했습니다. 상승 여력 대비 하락 위험을..."
     },
     {
       "id": "HANAchina/74359",
@@ -3913,12 +3929,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
-      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의..."
     },
     {
       "id": "bornlupin/21710",
@@ -3929,11 +3946,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출..."
     },
     {
       "id": "HANAchina/74353",
@@ -4075,15 +4092,17 @@
       "datetime": "2026-12-21T04:05:46.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi"
+        "semi",
+        "ai-policy",
+        "earnings"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ]
+      ],
+      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를..."
     },
     {
       "id": "HANAchina/74345",
@@ -4145,14 +4164,15 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 84,
       "hasText": true,
-      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표...",
       "tickers": [
         "TSLA",
         "005930.KS",
         "066570.KS"
-      ]
+      ],
+      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표..."
     },
     {
       "id": "bornlupin/21702",
@@ -4163,6 +4183,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -4171,8 +4192,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대...",
-      "tickers": []
+      "tickers": [],
+      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대..."
     },
     {
       "id": "insidertracking/72141",
@@ -4209,8 +4230,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 20일 주요 ATH 품목: 디램/낸드/SSD/반도체장비/대형변압기 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월...",
-      "tickers": []
+      "tickers": [],
+      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 20일 주요 ATH 품목: 디램/낸드/SSD/반도체장비/대형변압기 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월..."
     },
     {
       "id": "HANAchina/74339",
@@ -4343,6 +4364,7 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
       "media": {
@@ -4351,8 +4373,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "마이카 캐럴(Micah Carroll) - OpenAI 안전성 연구팀 소속 연구원 OpenAI, 실험용 AI 모델이 스스로 목표를 설정하고 독자적인 프로젝트를 수행하는 현상 발견 외부 배포를 목적으로 하지...",
-      "tickers": []
+      "tickers": [],
+      "summary": "마이카 캐럴(Micah Carroll) - OpenAI 안전성 연구팀 소속 연구원 OpenAI, 실험용 AI 모델이 스스로 목표를 설정하고 독자적인 프로젝트를 수행하는 현상 발견 외부 배포를 목적으로 하지..."
     },
     {
       "id": "insidertracking/72135",
@@ -8254,24 +8276,6 @@
       "tickers": [
         "005930.KS"
       ]
-    },
-    {
-      "id": "bornlupin/21579",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21579",
-      "datetime": "2026-12-14T00:41:36.000Z",
-      "localDateKst": "2026-12-14",
-      "tags": [
-        "semi",
-        "equity"
-      ],
-      "score": 70,
-      "hasText": true,
-      "summary": "골드만삭스(Goldman Sachs) , SK하이닉스, 아시아 테크 투어 2026 긍정적인 2027년 전망 유지; 투자의견 매수(Buy) 골드만삭스는 '아시아 테크 투어'의 일환으로 12월 10일 서울에서...",
-      "tickers": [
-        "000660.KS",
-        "GS"
-      ]
     }
   ],
   "current24hItems": [
@@ -8434,7 +8438,6 @@
         "geo",
         "semi"
       ],
-      "lead": 2,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8443,11 +8446,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AMD"
-      ],
-      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해..."
+      ]
     },
     {
       "id": "insidertracking/72274",
@@ -8456,8 +8460,7 @@
       "datetime": "2026-12-22T21:50:25.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "geo",
-        "power"
+        "geo"
       ],
       "score": 53,
       "hasText": true,
@@ -8467,8 +8470,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국이 오만만에서 파나마 선적 화물선 켄 G(KEN G, IMO 9515694)를 무력화. 해당 선박은 이란 남부 반다르아바스항에서 출항해 이란 항만에 대한 해상 봉쇄를 돌파하려 했던 것으로 알려짐. 켄 G는..."
+      "summary": "미국이 오만만에서 파나마 선적 화물선 켄 G(KEN G, IMO 9515694)를 무력화. 해당 선박은 이란 남부 반다르아바스항에서 출항해 이란 항만에 대한 해상 봉쇄를 돌파하려 했던 것으로 알려짐. 켄 G는...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72262",
@@ -8487,8 +8490,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "금일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –..."
+      "summary": "금일 한국시간 (KST) 기준 경제지표 및 주요 일정 2026년 12월 23일 수요일 00:00 – CB 소비자신뢰지수 (12월) 22:30 – 근원 개인소비지출 물가지수 (YoY) (11월) 22:30 –...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72260",
