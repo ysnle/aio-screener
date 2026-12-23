@@ -778,7 +778,7 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   const scenarioRest = restParts.join(' ');
   const headPart = cut > 0 ? tie.slice(0, cut).trim() : tie;
   const nextPart = restNext || (!nextRe.test(`${headPart} ${stage}`) && stage ? '6개월 수익률도 지수를 앞서는지 봅니다.' : '');
-  const lead = [headPart, stage, nextPart].filter(Boolean).join(' ');
+  const lead = [headPart, stage].filter(Boolean).join(' ');
   const mapRow = el(doc, 'div', null, 'tp-map-row');
   const mapSide = el(doc, 'div', null, 'tp-map-side');
   const rotationRead = faceSentences.filter((text) => text !== tie && !tie.includes(text)).join(' ');
@@ -795,7 +795,8 @@ export function renderThemePlaybook({ documentRef: doc, root, store } = {}) {
   }
   const leadLine = el(doc, 'p', lead, 'xr-lead');
   leadLine.dataset.headline = ''; // 테마와 섹터 › 시나리오's head sentence (DESIGN §6.1-1)
-  host.replaceChildren(Object.assign(leadLine, { title: '수혜·부담은 테마 성격이 중심 시나리오에 유리한지 불리한지, 한 달 성적은 수혜 테마와 부담 테마의 1개월 수익률 중앙값 비교' }), rulesFold, mapRow, ...(usThemes.length ? stageList('US', usThemes) : []), ...(krLink ? [krLink] : []));
+  const nextLine = nextPart ? el(doc, 'p', nextPart, 'xr-basis') : null;
+  host.replaceChildren(Object.assign(leadLine, { title: '수혜·부담은 테마 성격이 중심 시나리오에 유리한지 불리한지, 한 달 성적은 수혜 테마와 부담 테마의 1개월 수익률 중앙값 비교' }), ...(nextLine ? [nextLine] : []), rulesFold, mapRow, ...(usThemes.length ? stageList('US', usThemes) : []), ...(krLink ? [krLink] : []));
   if (krHost) krHost.replaceChildren(...(krThemes.length ? stageList('KR', krThemes) : []));
   host.dataset.aioThemePlaybook = 'native';
   renderThemeStrengthMap(doc, root, playbook);
