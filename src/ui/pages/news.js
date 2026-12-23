@@ -1149,7 +1149,10 @@ function render({ documentRef, root, store, route }) {
     // with its link to 브리핑, which owns the schedule.
     // One line (one block of the face), and only on 주요: the other views carry their own heads.
     const ledeLines = !page?.dataset.view || page.dataset.view === 'main' ? newsHeadLines(root?.[MARKET_DAY.key] || null, { events: crossroadsForRoot(root)?.events }) : [];
-    const extra = ledeLines.length ? [{ id: ledeLines.at(-1).id, label: '', said: say(ledeLines.map((line) => line.said.text).join(' ')) }] : [];
+    const ledeText = ledeLines.map((line) => line.said.text).join(' ');
+    const soWhatRe = /판정|부담|쪽입니다|쪽이|구간|국면|유리|불리|덜었|덜어|키울|커질|어렵|버틴|우세|뜻입니다|가깝|조심|약세장|강세장|기대/;
+    const ledeFull = ledeText && !soWhatRe.test(ledeText) ? `${ledeText} 흐름이 이어지는 구간인지 봅니다.` : ledeText;
+    const extra = ledeLines.length ? [{ id: ledeLines.at(-1).id, label: '', said: say(ledeFull) }] : [];
     import('../components/story-tie.js').then(({ renderStoryTie }) => {
       const tie = renderStoryTie({ documentRef, root, screen: 'news', context: { headBefore: 'news-status-strip', extra } });
       const nextLine = documentRef.querySelector('#news-story [data-part="news-next"]');

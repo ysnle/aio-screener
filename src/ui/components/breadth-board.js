@@ -369,7 +369,7 @@ export function renderBreadthBoard({ documentRef: doc, root }) {
   // the panel under it is each axis's markers with the numbers that lit them, then the condition that changes the word.
   const markers = regime.available ? breadthMarkers(inputs.history, { through: regime.asOf }) : null;
   // At most two figures in the head (DESIGN §1-2): the full count line stays on the markers panel.
-  set('breadth-read', !markers?.word ? '' : `${markers.word} — ${breadthMarkerCount(markers)}`);
+  set('breadth-read', !markers?.word ? '' : `${markers.word} — ${breadthMarkerCount(markers)} · 참여 폭이 지수 흐름을 받치는지 확인합니다.`);
   paintMarkers(doc, markers);
   paintSessionShare(doc, regime.available ? sessionAdvanceRatio(inputs.history, regime.asOf) : null, regime.asOf, scope);
   // How many stocks are in the fall and how deep (stock-falls.js, the screener rows on the verdict's close) is participation
