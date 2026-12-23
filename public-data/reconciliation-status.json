@@ -13,13 +13,13 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-23T14:41:21.795Z",
-  "revision": "reconciliation:market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8:2fe08378",
+  "generatedAt": "2026-12-23T22:36:08.723Z",
+  "revision": "reconciliation:market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8:43fecbeb",
   "overall": "PARTIAL",
   "counts": {
     "PARTIAL": 12,
-    "MATCH": 6,
-    "BLOCKED": 4
+    "MATCH": 5,
+    "BLOCKED": 5
   },
   "categories": [
     {
@@ -28,7 +28,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: independent-provider-reconciliation.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -116,7 +116,7 @@
       "sourceClass": "OBSERVED",
       "reason": "All executable source, freshness, and scope checks passed.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -188,7 +188,7 @@
       "sourceClass": "OBSERVED",
       "reason": "All executable source, freshness, and scope checks passed.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -261,7 +261,7 @@
       "sourceClass": "UNAVAILABLE",
       "reason": "Put/call retired: Cboe terms forbid storing and redistributing its statistics; nothing is collected. Missing: redistribution-rights.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily",
         "mode": "retired-terms",
@@ -315,7 +315,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Public AAII observation is available but rights keep it reference-only. Missing: redistribution-rights-for-trading.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "weekly",
         "mode": "scheduled",
@@ -397,7 +397,7 @@
       "sourceClass": "UNAVAILABLE",
       "reason": "NAAIM retired: the official page shows only an undated three-month-delayed number that cannot be verified; inference forbidden. Missing: latest-public-reference, current-freshness, redistribution-rights-for-trading.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "weekly",
         "mode": "retired-unverifiable",
@@ -466,7 +466,7 @@
       "sourceClass": "UNAVAILABLE",
       "reason": "Subscriber Investors Intelligence data is unavailable and must not be synthesized. Missing: subscriber-current.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "weekly",
         "mode": "operator",
@@ -522,7 +522,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: official-exchange-breadth.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "6h",
         "mode": "derived",
@@ -571,14 +571,14 @@
             "id": "aio-us-universe-current",
             "status": "PASS",
             "sourceArtifact": "public-data/screener.json",
-            "observedAt": "2026-12-22T14:30:00.000Z",
+            "observedAt": "2026-12-23T14:30:00.000Z",
             "detail": null
           },
           {
             "id": "aio-us-universe-source-labelled",
             "status": "PASS",
             "sourceArtifact": "public-data/screener.json",
-            "observedAt": "2026-12-22T14:30:00.000Z",
+            "observedAt": "2026-12-23T14:30:00.000Z",
             "detail": null
           },
           {
@@ -597,7 +597,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: official-kr-exchange-breadth.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "6h",
         "mode": "derived",
@@ -666,14 +666,14 @@
             "id": "aio-kr-universe-current",
             "status": "PASS",
             "sourceArtifact": "public-data/screener.json",
-            "observedAt": "2026-12-22T00:00:00.000Z",
+            "observedAt": "2026-12-23T00:00:00.000Z",
             "detail": null
           },
           {
             "id": "aio-kr-universe-source-labelled",
             "status": "PASS",
             "sourceArtifact": "public-data/screener.json",
-            "observedAt": "2026-12-22T00:00:00.000Z",
+            "observedAt": "2026-12-23T00:00:00.000Z",
             "detail": null
           },
           {
@@ -688,11 +688,11 @@
     },
     {
       "categoryId": "breadth-history",
-      "status": "PARTIAL",
-      "sourceClass": "PARTIAL",
-      "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: mcclellan-advance-decline-source.",
+      "status": "BLOCKED",
+      "sourceClass": "UNAVAILABLE",
+      "reason": "No executable current-data check passed. Missing: durable-daily-breadth-history-60, mcclellan-advance-decline-source.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "6h",
         "mode": "derived",
@@ -728,7 +728,7 @@
         "remediation": "Keep AIO participation history distinct; add official exchange A-D before calculating McClellan."
       },
       "evidence": {
-        "observed": 1,
+        "observed": 0,
         "required": 2,
         "gate": "durable-daily-history",
         "rights": "REVIEW_REQUIRED",
@@ -737,10 +737,10 @@
         "checks": [
           {
             "id": "durable-daily-breadth-history-60",
-            "status": "PASS",
+            "status": "FAIL",
             "sourceArtifact": "public-data/history.json",
             "observedAt": "2026-12-23",
-            "detail": "rows=284"
+            "detail": "rows=1"
           },
           {
             "id": "mcclellan-advance-decline-source",
@@ -758,7 +758,7 @@
       "sourceClass": "OBSERVED",
       "reason": "All executable source, freshness, and scope checks passed.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily",
         "mode": "scheduled",
@@ -865,7 +865,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: independent-spread-reconciliation.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily",
         "mode": "scheduled",
@@ -949,7 +949,7 @@
       "sourceClass": "OBSERVED",
       "reason": "All executable source, freshness, and scope checks passed.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "release",
         "mode": "scheduled",
@@ -1033,7 +1033,7 @@
       "sourceClass": "OBSERVED",
       "reason": "All executable source, freshness, and scope checks passed.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "release",
         "mode": "scheduled",
@@ -1101,7 +1101,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: release-aware-ism.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "release",
         "mode": "scheduled",
@@ -1182,7 +1182,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: multi-central-bank-current-registry.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily-audit/event-refresh",
         "mode": "scheduled-and-operator",
@@ -1268,7 +1268,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: multi-agency-release-aware-calendar.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily-audit/event-refresh",
         "mode": "scheduled-and-static-registry",
@@ -1365,7 +1365,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: full-content-evidence.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -1453,7 +1453,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: settlement-vs-spot-contract.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -1544,7 +1544,7 @@
       "sourceClass": "PARTIAL",
       "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: non-us-major-indices-current.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -1612,11 +1612,11 @@
     },
     {
       "categoryId": "crypto",
-      "status": "MATCH",
-      "sourceClass": "OBSERVED",
-      "reason": "All executable source, freshness, and scope checks passed.",
+      "status": "PARTIAL",
+      "sourceClass": "PARTIAL",
+      "reason": "Some executable checks passed, but the category is not fully reconciled. Missing: independent-24x7-provider-reconciliation.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "30m",
         "mode": "scheduled",
@@ -1662,7 +1662,7 @@
         "remediation": "Retain the 2%/2-hour fail-closed comparison and obtain an approved provider before institutional promotion."
       },
       "evidence": {
-        "observed": 3,
+        "observed": 2,
         "required": 3,
         "gate": "current-history-provider-diversity",
         "rights": "REVIEW_REQUIRED",
@@ -1685,7 +1685,7 @@
           },
           {
             "id": "independent-24x7-provider-reconciliation",
-            "status": "PASS",
+            "status": "FAIL",
             "sourceArtifact": "public-data/data.json:providerCrossChecks.crypto",
             "observedAt": "2026-12-23T14:21:49.928Z",
             "detail": "CoinGecko comparison requires both assets within 2% of the canonical snapshot."
@@ -1699,7 +1699,7 @@
       "sourceClass": "UNAVAILABLE",
       "reason": "Korean licensed market data cannot be promoted without provider rights. Missing: approved-krx-koscom-rights.",
       "marketSnapshotRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
-      "checkedAt": "2026-12-23T14:41:21.795Z",
+      "checkedAt": "2026-12-23T22:36:08.723Z",
       "refresh": {
         "cadence": "daily",
         "mode": "operator-and-scheduled",
@@ -1790,6 +1790,7 @@
       "news",
       "commodities-fx",
       "global-indices",
+      "crypto",
       "kr-macro-vkospi-supply"
     ],
     "partialCategories": [
@@ -1797,14 +1798,14 @@
       "aaii",
       "us-breadth",
       "kr-breadth",
-      "breadth-history",
       "hy-oas",
       "retail-housing-ism",
       "central-bank-policy",
       "macro-calendar",
       "news",
       "commodities-fx",
-      "global-indices"
+      "global-indices",
+      "crypto"
     ],
     "operatorRequiredCategories": [
       "put-call",
@@ -1818,7 +1819,9 @@
       "investors-intelligence",
       "kr-macro-vkospi-supply"
     ],
-    "runtimeBlockedCategories": [],
+    "runtimeBlockedCategories": [
+      "breadth-history"
+    ],
     "sourceRegistry": {
       "categoryCount": 22,
       "dailyAuditCoverage": 22,

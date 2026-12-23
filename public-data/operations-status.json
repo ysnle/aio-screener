@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-23T14:41:21.871Z",
+  "generatedAt": "2026-12-23T22:36:08.801Z",
   "dataRevision": "market-snapshot:2026-12-23T14:21:49.608Z:6617a7f8",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
@@ -188,9 +188,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-23T14:21:49.608Z",
-        "ageHours": 0.33,
+        "ageHours": 8.24,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-23T14:41:21.871Z",
+        "evaluatedAt": "2026-12-23T22:36:08.801Z",
         "reason": null
       },
       "readiness": {
@@ -217,7 +217,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-23T14:41:21.871Z"
+        "evidenceEvaluatedAt": "2026-12-23T22:36:08.801Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -284,7 +284,7 @@
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-23T14:41:21.871Z"
+        "evidenceEvaluatedAt": "2026-12-23T22:36:08.801Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -328,8 +328,8 @@
     "overall": "PARTIAL",
     "counts": {
       "PARTIAL": 12,
-      "MATCH": 6,
-      "BLOCKED": 4
+      "MATCH": 5,
+      "BLOCKED": 5
     },
     "closure": {
       "complete": false,
@@ -349,6 +349,7 @@
         "news",
         "commodities-fx",
         "global-indices",
+        "crypto",
         "kr-macro-vkospi-supply"
       ],
       "partialCategories": [
@@ -356,14 +357,14 @@
         "aaii",
         "us-breadth",
         "kr-breadth",
-        "breadth-history",
         "hy-oas",
         "retail-housing-ism",
         "central-bank-policy",
         "macro-calendar",
         "news",
         "commodities-fx",
-        "global-indices"
+        "global-indices",
+        "crypto"
       ],
       "operatorRequiredCategories": [
         "put-call",
@@ -377,7 +378,9 @@
         "investors-intelligence",
         "kr-macro-vkospi-supply"
       ],
-      "runtimeBlockedCategories": [],
+      "runtimeBlockedCategories": [
+        "breadth-history"
+      ],
       "sourceRegistry": {
         "categoryCount": 22,
         "dailyAuditCoverage": 22,
