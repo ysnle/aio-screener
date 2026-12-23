@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-23T12:53:16.671Z",
-  "attemptedAt": "2026-12-23T12:53:16.671Z",
-  "lastSuccessfulAt": "2026-12-23T12:53:16.671Z",
+  "generatedAt": "2026-12-23T13:22:35.859Z",
+  "attemptedAt": "2026-12-23T13:22:35.859Z",
+  "lastSuccessfulAt": "2026-12-23T13:22:35.859Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-09T12:53:11.259Z",
-  "until": "2026-12-23T12:53:11.259Z",
+  "since": "2026-12-09T13:22:30.140Z",
+  "until": "2026-12-23T13:22:30.140Z",
   "current24hWindow": {
     "start": "2026-12-21T23:00:00.000Z",
     "end": "2026-12-22T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 948,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 922,
       "selectedCount": 120,
       "error": null,
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 227,
+      "count": 226,
       "freshCount": 19,
-      "eligibleTextCount": 227,
+      "eligibleTextCount": 226,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 710,
-      "freshCount": 19,
-      "eligibleTextCount": 710,
+      "count": 709,
+      "freshCount": 39,
+      "eligibleTextCount": 709,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74485
+      "lastPostId": 74488
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1885,
+  "count": 1883,
   "retainedItemCount": 410,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1885,
-    "eligibleTextCount": 1859,
+    "observedCount": 1883,
+    "eligibleTextCount": 1857,
     "mediaOnlyCount": 26,
     "mediaAttachedCount": 708,
     "photoPostCount": 608,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 466,
-    "broadSignalCount": 904,
+    "highSignalCount": 465,
+    "broadSignalCount": 902,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
     "selectedRawCoveragePct": 19.5,
@@ -160,18 +160,18 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 637,
     "semi": 600,
-    "earnings": 209,
+    "equity": 95,
+    "market-note": 635,
+    "earnings": 207,
     "geo": 223,
-    "equity": 94,
     "ai-policy": 225,
     "macro": 328,
     "healthcare": 90,
     "kr-market": 81,
-    "flows": 47,
+    "flows": 46,
     "japan": 62,
-    "power": 247,
+    "power": 245,
     "credit": 79,
     "media-only": 25,
     "optical": 13,
@@ -179,12 +179,15 @@
     "crypto": 2
   },
   "tickerCounts": {
-    "NVDA": 231,
+    "GOOG": 68,
+    "AVGO": 33,
+    "TSM": 37,
+    "005930.KS": 47,
+    "INTC": 2,
+    "NVDA": 230,
     "WMT": 2,
     "ACN": 1,
-    "GOOG": 67,
-    "MU": 77,
-    "005930.KS": 46,
+    "MU": 76,
     "000660.KS": 36,
     "ORCL": 20,
     "SPGI": 1,
@@ -200,27 +203,24 @@
     "AHR": 3,
     "TSLA": 23,
     "SMCI": 3,
-    "PLTR": 12,
+    "PLTR": 11,
     "IONQ": 2,
     "009150.KS": 2,
-    "AVGO": 33,
     "MSFT": 48,
     "042700.KS": 1,
     "BCS": 3,
     "META": 15,
     "T": 2,
-    "TSM": 36,
     "AAPL": 18,
     "ZS": 1,
     "066570.KS": 2,
     "8035.T": 1,
     "2454.TW": 5,
     "RKLB": 1,
-    "INTC": 1,
     "NVMI": 1,
     "SNDK": 5,
     "V": 2,
-    "MS": 6,
+    "MS": 5,
     "VST": 1,
     "CRWV": 3,
     "267250.KS": 1,
@@ -234,7 +234,7 @@
     "MRNA": 1,
     "ANET": 1,
     "LSCC": 3,
-    "WDC": 2,
+    "WDC": 1,
     "STX": 1,
     "RMBS": 1,
     "CAT": 4,
@@ -275,29 +275,29 @@
     "CRM": 1
   },
   "themes": [
-    "Market Notes (637 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
+    "Market Notes (635 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
     "Semiconductors/Memory (600 posts in 14-day research window): 메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거...",
     "Macro/Rates (328 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Power/Grid (247 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
+    "AI Power/Grid (245 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
     "AI Policy/Export Controls (225 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
     "Geopolitics (223 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 23일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란과의 분쟁을 마무리하는 데 매우 근접했다고 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란...",
-    "Earnings/Corporate (209 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Equity/Analyst (94 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
+    "Earnings/Corporate (207 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Equity/Analyst (95 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 231,
+      "count": 230,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
       "key": "MU",
-      "count": 77,
+      "count": 76,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
       "key": "GOOG",
-      "count": 67,
+      "count": 68,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외..."
     },
     {
@@ -312,18 +312,18 @@
     },
     {
       "key": "005930.KS",
-      "count": 46,
+      "count": 47,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
+    },
+    {
+      "key": "TSM",
+      "count": 37,
+      "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
       "key": "000660.KS",
       "count": 36,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
-    },
-    {
-      "key": "TSM",
-      "count": 36,
-      "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
       "key": "AVGO",
@@ -398,7 +398,7 @@
       "topics": [
         "power"
       ],
-      "count": 247,
+      "count": 245,
       "focus": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid..."
     },
     {
@@ -425,7 +425,7 @@
       "topics": [
         "equity"
       ],
-      "count": 94,
+      "count": 95,
       "focus": "애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
     },
     {
@@ -443,7 +443,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 209,
+      "count": 207,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -470,7 +470,7 @@
       "topics": [
         "flows"
       ],
-      "count": 47,
+      "count": 46,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/18 1위: NVIDIA CORP (24.63%) 2위: ANTHROPIC PBC CL. A O.N. (11.63%)..."
     },
     {
@@ -488,7 +488,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 637,
+      "count": 635,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:..."
     }
   ],
@@ -1647,6 +1647,28 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74488",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74488",
+      "datetime": "2026-12-23T12:56:43.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "semi",
+        "equity"
+      ],
+      "lead": 1,
+      "score": 87,
+      "hasText": true,
+      "tickers": [
+        "GOOG",
+        "AVGO",
+        "TSM",
+        "005930.KS",
+        "INTC"
+      ],
+      "summary": ">>AI 칩 패키징 기술 진화…삼성전자와 Broadcom, HBM 12단 적층 차세대 XPU 겨냥 •삼성전자와 Broadcom은 차세대 AI 칩 패널레벨 패키징 기술을 공동 추진하고 있음. Broadcom은..."
+    },
+    {
       "id": "bornlupin/21741",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21741",
@@ -1825,10 +1847,7 @@
       "datetime": "2026-12-23T05:12:40.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "macro",
-        "geo",
-        "power",
-        "earnings"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
@@ -1838,8 +1857,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 23일 (수요일) 1. 미국 증시 선물 현황 다우: 49,776.50 (-0.01%) S&P500: 7,305.30 (-0.17%) 나스닥100:..."
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 23일 (수요일) 1. 미국 증시 선물 현황 다우: 49,776.50 (-0.01%) S&P500: 7,305.30 (-0.17%) 나스닥100:...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72298",
@@ -1848,17 +1867,14 @@
       "datetime": "2026-12-23T05:06:14.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "semi"
       ],
       "score": 78,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수..."
+      ]
     },
     {
       "id": "HANAchina/74473",
@@ -1969,14 +1985,14 @@
       "datetime": "2026-12-23T00:48:56.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 56,
       "hasText": true,
-      "summary": ">>젠슨 황의 실수 인정과 칩 임대에만 주목하지 말라, AI의 새로운 판도를 결정할 인터뷰중 6분 (중국언론) •젠슨 황은 기업 사이버 보안의 99%를 오픈소스 ‘군집형 시스템’이 담당하도록 해 AI 자동화...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>젠슨 황의 실수 인정과 칩 임대에만 주목하지 말라, AI의 새로운 판도를 결정할 인터뷰중 6분 (중국언론) •젠슨 황은 기업 사이버 보안의 99%를 오픈소스 ‘군집형 시스템’이 담당하도록 해 AI 자동화..."
     },
     {
       "id": "insidertracking/72287",
@@ -1986,7 +2002,6 @@
       "localDateKst": "2026-12-23",
       "tags": [
         "semi",
-        "power",
         "healthcare"
       ],
       "score": 55,
@@ -1997,8 +2012,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "국장 히트맵 (09:05) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 금융지주 상승 우세 은행 강세 보험 전반 강세 제약·바이오 상승 우세 유통·소매업 강세 철강·금속 강세 증권 상승 우세..."
+      "summary": "국장 히트맵 (09:05) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 금융지주 상승 우세 은행 강세 보험 전반 강세 제약·바이오 상승 우세 유통·소매업 강세 철강·금속 강세 증권 상승 우세...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74457",
@@ -2007,13 +2022,13 @@
       "datetime": "2026-12-22T23:53:27.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "macro"
+        "macro",
+        "flows"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9.18만위안 기록. 생산량과 재고가 각 감소했으나 수요도...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9.18만위안 기록. 생산량과 재고가 각 감소했으나 수요도..."
     },
     {
       "id": "bornlupin/21733",
@@ -2059,11 +2074,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 인터뷰에서 중국 등 미국의 적대국에 대한 첨단 반도체 및 반도체 제조 장비 수출을 제한하는 법안에 회의적인 입장을 표명. 해당 법안은 이번 주 미국 의회에서 만장일치로..."
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 인터뷰에서 중국 등 미국의 적대국에 대한 첨단 반도체 및 반도체 제조 장비 수출을 제한하는 법안에 회의적인 입장을 표명. 해당 법안은 이번 주 미국 의회에서 만장일치로...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74456",
@@ -2075,6 +2090,7 @@
         "semi",
         "flows"
       ],
+      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2083,11 +2099,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "•CXMT vs SK하이닉스 •점차 차별화된 흐름을 예상 •중국은 1월 자체 수급 불안 vs 국산화 이벤트 연동 예상",
-      "lead": 2,
       "tickers": [
         "000660.KS"
-      ]
+      ],
+      "summary": "•CXMT vs SK하이닉스 •점차 차별화된 흐름을 예상 •중국은 1월 자체 수급 불안 vs 국산화 이벤트 연동 예상"
     },
     {
       "id": "bornlupin/21731",
@@ -2113,11 +2128,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고..."
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74453",
@@ -2128,11 +2143,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
-      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터..."
     },
     {
       "id": "HANAchina/74452",
@@ -2141,12 +2156,14 @@
       "datetime": "2026-12-22T22:50:19.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "market-note"
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 75,
       "hasText": true,
-      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,..."
     },
     {
       "id": "HANAchina/74451",
@@ -2158,11 +2175,11 @@
         "geo",
         "macro"
       ],
+      "lead": 2,
       "score": 62,
       "hasText": true,
-      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을..."
     },
     {
       "id": "HANAchina/74449",
@@ -2174,11 +2191,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다"
     },
     {
       "id": "insidertracking/72283",
@@ -2190,7 +2207,6 @@
         "semi",
         "power"
       ],
-      "lead": 2,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2199,10 +2215,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "디인포메이션, 엔비디아 AI 서버를 한국에서 중국으로 밀반출하기 위해 데이터센터 화재로 장비가 소실된 것처럼 위장하려 했다는 의혹 보도 밀수업자들은 한국과 폴란드, 그 밖의 동유럽 국가들을 중간 경유지로 고려",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "디인포메이션, 엔비디아 AI 서버를 한국에서 중국으로 밀반출하기 위해 데이터센터 화재로 장비가 소실된 것처럼 위장하려 했다는 의혹 보도 밀수업자들은 한국과 폴란드, 그 밖의 동유럽 국가들을 중간 경유지로 고려"
+      ]
     },
     {
       "id": "HANAchina/74446",
@@ -2262,7 +2278,6 @@
         "geo",
         "semi"
       ],
-      "lead": 2,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2271,11 +2286,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AMD"
-      ],
-      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해..."
+      ]
     },
     {
       "id": "insidertracking/72274",
@@ -6569,27 +6585,6 @@
       ]
     },
     {
-      "id": "HANAchina/74231",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74231",
-      "datetime": "2026-12-18T08:15:37.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "macro"
-      ],
-      "score": 62,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">> 하루 만에 유조선 8척 피격, 브렌트유 90달러 근접…골드만삭스, 유가 상승 테일리스크 재부상 경고 •24시간 동안 최소 8척의 유조선이 공격을 받으면서 브렌트유 가격이 3.6% 급등해 배럴당 90달러에...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/72001",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72001",
@@ -8267,11 +8262,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고..."
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74453",
@@ -8282,11 +8277,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
-      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터..."
     },
     {
       "id": "HANAchina/74452",
@@ -8295,12 +8290,14 @@
       "datetime": "2026-12-22T22:50:19.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "market-note"
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 75,
       "hasText": true,
-      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,..."
     },
     {
       "id": "HANAchina/74451",
@@ -8312,11 +8309,11 @@
         "geo",
         "macro"
       ],
+      "lead": 2,
       "score": 62,
       "hasText": true,
-      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을..."
     },
     {
       "id": "HANAchina/74449",
@@ -8328,11 +8325,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다"
     },
     {
       "id": "insidertracking/72283",
@@ -8344,7 +8341,6 @@
         "semi",
         "power"
       ],
-      "lead": 2,
       "score": 59,
       "hasText": true,
       "media": {
@@ -8353,10 +8349,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "디인포메이션, 엔비디아 AI 서버를 한국에서 중국으로 밀반출하기 위해 데이터센터 화재로 장비가 소실된 것처럼 위장하려 했다는 의혹 보도 밀수업자들은 한국과 폴란드, 그 밖의 동유럽 국가들을 중간 경유지로 고려",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "디인포메이션, 엔비디아 AI 서버를 한국에서 중국으로 밀반출하기 위해 데이터센터 화재로 장비가 소실된 것처럼 위장하려 했다는 의혹 보도 밀수업자들은 한국과 폴란드, 그 밖의 동유럽 국가들을 중간 경유지로 고려"
+      ]
     },
     {
       "id": "HANAchina/74446",
@@ -8416,7 +8412,6 @@
         "geo",
         "semi"
       ],
-      "lead": 2,
       "score": 65,
       "hasText": true,
       "media": {
@@ -8425,11 +8420,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AMD"
-      ],
-      "summary": "뉴욕타임스에 따르면 미국 정보당국이 최근 중동 지역의 미군 시설을 공격한 이란제 드론 내부에서 수출이 금지된 엔비디아 젯슨(Jetson) 반도체를 발견. 중개업자들이 말레이시아와 동남아시아, 중국을 경유해..."
+      ]
     },
     {
       "id": "insidertracking/72274",
@@ -10835,6 +10831,19 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|GOOG|deal|GOOGL|2026-12-23",
+      "ticker": "GOOG",
+      "event": "deal",
+      "counterparty": "GOOGL",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-23",
+      "at": "2026-12-23T12:56:43.000Z",
+      "post": "HANAchina/74488"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|@Anthropic|capital|-|2026-12-22",
       "ticker": null,
       "entity": "@Anthropic",
@@ -13185,23 +13194,6 @@
       "posts": [
         "HANAchina/74136",
         "HANAchina/74152"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@Anthropic|deal|ai-device|2026-12-17",
-      "ticker": null,
-      "entity": "@Anthropic",
-      "event": "deal",
-      "counterparty": null,
-      "topic": "ai-device",
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-17T01:13:29.000Z",
-      "post": "HANAchina/74137",
-      "posts": [
-        "HANAchina/74137"
       ]
     }
   ]
