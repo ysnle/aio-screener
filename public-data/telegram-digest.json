@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-23T13:22:35.859Z",
-  "attemptedAt": "2026-12-23T13:22:35.859Z",
-  "lastSuccessfulAt": "2026-12-23T13:22:35.859Z",
+  "generatedAt": "2026-12-23T13:55:46.930Z",
+  "attemptedAt": "2026-12-23T13:55:46.930Z",
+  "lastSuccessfulAt": "2026-12-23T13:55:46.930Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-09T13:22:30.140Z",
-  "until": "2026-12-23T13:22:30.140Z",
+  "since": "2026-12-09T13:55:41.621Z",
+  "until": "2026-12-23T13:55:41.621Z",
   "current24hWindow": {
     "start": "2026-12-21T23:00:00.000Z",
     "end": "2026-12-22T23:00:00.000Z",
@@ -82,37 +82,37 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 948,
-      "freshCount": 20,
-      "eligibleTextCount": 922,
+      "count": 953,
+      "freshCount": 40,
+      "eligibleTextCount": 927,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72320
+      "lastPostId": 72325
     },
     {
       "channel": "bornlupin",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 226,
-      "freshCount": 19,
+      "freshCount": 39,
       "eligibleTextCount": 226,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21741
+      "lastPostId": 21742
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 709,
-      "freshCount": 39,
+      "freshCount": 20,
       "eligibleTextCount": 709,
       "selectedCount": 122,
       "error": null,
@@ -137,54 +137,56 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1883,
-  "retainedItemCount": 410,
+  "count": 1888,
+  "retainedItemCount": 424,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1883,
-    "eligibleTextCount": 1857,
+    "observedCount": 1888,
+    "eligibleTextCount": 1862,
     "mediaOnlyCount": 26,
-    "mediaAttachedCount": 708,
-    "photoPostCount": 608,
+    "mediaAttachedCount": 709,
+    "photoPostCount": 609,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 465,
-    "broadSignalCount": 902,
+    "highSignalCount": 467,
+    "broadSignalCount": 905,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 19.5,
+    "selectedRawCoveragePct": 19.4,
     "selectedOfObservedPct": 19.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 600,
-    "equity": 95,
+    "kr-market": 82,
+    "macro": 330,
+    "earnings": 210,
+    "equity": 97,
+    "geo": 225,
+    "semi": 602,
+    "power": 246,
+    "ai-policy": 227,
     "market-note": 635,
-    "earnings": 207,
-    "geo": 223,
-    "ai-policy": 225,
-    "macro": 328,
     "healthcare": 90,
-    "kr-market": 81,
     "flows": 46,
     "japan": 62,
-    "power": 245,
     "credit": 79,
     "media-only": 25,
-    "optical": 13,
+    "optical": 12,
     "insider": 3,
     "crypto": 2
   },
   "tickerCounts": {
-    "GOOG": 68,
+    "NVDA": 232,
+    "AMD": 20,
+    "RKLB": 2,
+    "005930.KS": 49,
+    "GOOG": 69,
     "AVGO": 33,
     "TSM": 37,
-    "005930.KS": 47,
     "INTC": 2,
-    "NVDA": 230,
     "WMT": 2,
     "ACN": 1,
     "MU": 76,
@@ -195,7 +197,6 @@
     "CRWD": 2,
     "AMZN": 62,
     "AMAT": 1,
-    "AMD": 19,
     "RBRK": 1,
     "FTNT": 2,
     "WELL": 2,
@@ -216,7 +217,6 @@
     "066570.KS": 2,
     "8035.T": 1,
     "2454.TW": 5,
-    "RKLB": 1,
     "NVMI": 1,
     "SNDK": 5,
     "V": 2,
@@ -276,19 +276,19 @@
   },
   "themes": [
     "Market Notes (635 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
-    "Semiconductors/Memory (600 posts in 14-day research window): 메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거...",
-    "Macro/Rates (328 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Power/Grid (245 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
-    "AI Policy/Export Controls (225 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "Geopolitics (223 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 23일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란과의 분쟁을 마무리하는 데 매우 근접했다고 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란...",
-    "Earnings/Corporate (207 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Equity/Analyst (95 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
+    "Semiconductors/Memory (602 posts in 14-day research window): 메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거...",
+    "Macro/Rates (330 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오후 2시~오후 10시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 법안 서명 여부에 대해서도 신중한 입장을 표명. • 미국 CIA와 NSA는 중국의 AI...",
+    "AI Power/Grid (246 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid...",
+    "AI Policy/Export Controls (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "Geopolitics (225 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로 뉴욕타임스가 보도. 현재 AI 데이터센터에서 약 200만 개의 첨단 엔비디아 반도체를 사용하고 있으며,...",
+    "Earnings/Corporate (210 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Equity/Analyst (97 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 230,
-      "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
+      "count": 232,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로 뉴욕타임스가 보도. 현재 AI 데이터센터에서 약 200만 개의 첨단 엔비디아 반도체를 사용하고 있으며,..."
     },
     {
       "key": "MU",
@@ -297,8 +297,8 @@
     },
     {
       "key": "GOOG",
-      "count": 68,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 23일 🇺🇸 아메리카 • 미국 CIA는 중국의 AI 개발 관련 경제정보를 오픈AI, 앤트로픽 등 미국 AI 기업들과 공유하고 있으며, NSA도 암호화 기술 및 해외..."
+      "count": 69,
+      "text": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오후 2시~오후 10시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 법안 서명 여부에 대해서도 신중한 입장을 표명. • 미국 CIA와 NSA는 중국의 AI..."
     },
     {
       "key": "AMZN",
@@ -306,14 +306,14 @@
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
+      "key": "005930.KS",
+      "count": 49,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로 뉴욕타임스가 보도. 현재 AI 데이터센터에서 약 200만 개의 첨단 엔비디아 반도체를 사용하고 있으며,..."
+    },
+    {
       "key": "MSFT",
       "count": 48,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
-    },
-    {
-      "key": "005930.KS",
-      "count": 47,
-      "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
       "key": "TSM",
@@ -336,14 +336,14 @@
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     },
     {
+      "key": "AMD",
+      "count": 20,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로 뉴욕타임스가 보도. 현재 AI 데이터센터에서 약 200만 개의 첨단 엔비디아 반도체를 사용하고 있으며,..."
+    },
+    {
       "key": "ORCL",
       "count": 20,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
-    },
-    {
-      "key": "AMD",
-      "count": 19,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • SAP (SAP) — AI 기반 기업 경영계획 플랫폼 피그먼트(Pigment) 인수를 위한 독점 협상에 돌입. 인수 완료 시..."
     }
   ],
   "categories": [
@@ -353,8 +353,8 @@
       "topics": [
         "macro"
       ],
-      "count": 328,
-      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
+      "count": 330,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오후 2시~오후 10시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 법안 서명 여부에 대해서도 신중한 입장을 표명. • 미국 CIA와 NSA는 중국의 AI..."
     },
     {
       "id": "geo",
@@ -362,8 +362,8 @@
       "topics": [
         "geo"
       ],
-      "count": 223,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 23일 트럼프·이란 전쟁 관련 발언 · 트럼프, 이란과의 분쟁을 마무리하는 데 매우 근접했다고 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란..."
+      "count": 225,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로 뉴욕타임스가 보도. 현재 AI 데이터센터에서 약 200만 개의 첨단 엔비디아 반도체를 사용하고 있으며,..."
     },
     {
       "id": "credit",
@@ -380,7 +380,7 @@
       "topics": [
         "semi"
       ],
-      "count": 600,
+      "count": 602,
       "focus": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
@@ -389,7 +389,7 @@
       "topics": [
         "optical"
       ],
-      "count": 13,
+      "count": 12,
       "focus": "BofA, 코히런트( $COHR ) 투자의견 중립에서 매수로 상향, 목표주가 325달러 “코히런트는 가속화되는 광네트워킹 성장 사이클에 투자할 수 있는 가장 매력적인 기업 중 하나로, 투자의견을..."
     },
     {
@@ -398,7 +398,7 @@
       "topics": [
         "power"
       ],
-      "count": 245,
+      "count": 246,
       "focus": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · AvePoint · Cisco Systems · Cloudflare · Frequency Electronics · Grid..."
     },
     {
@@ -407,7 +407,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 225,
+      "count": 227,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -416,7 +416,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 81,
+      "count": 82,
       "focus": "코스피 야간선물"
     },
     {
@@ -425,7 +425,7 @@
       "topics": [
         "equity"
       ],
-      "count": 95,
+      "count": 97,
       "focus": "애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
     },
     {
@@ -443,7 +443,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 207,
+      "count": 210,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -741,6 +741,49 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "insidertracking/72322",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72322",
+      "datetime": "2026-12-23T13:28:31.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "RKLB",
+        "005930.KS"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로..."
+    },
+    {
+      "id": "insidertracking/72321",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72321",
+      "datetime": "2026-12-23T13:26:17.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GOOG",
+        "005930.KS"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오후 2시~오후 10시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄..."
+    },
     {
       "id": "bornlupin/21736",
       "channel": "bornlupin",
@@ -1419,68 +1462,6 @@
       ]
     },
     {
-      "id": "insidertracking/72030",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72030",
-      "datetime": "2026-12-18T22:13:23.000Z",
-      "localDateKst": "2026-12-19",
-      "tags": [
-        "flows",
-        "semi",
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/18 1위: NVIDIA CORP (24.63%) 2위: ANTHROPIC PBC CL. A O.N. (11.63%)...",
-      "lead": 1,
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "GOOG",
-        "META",
-        "ORCL",
-        "BE",
-        "GOOGL",
-        "MA",
-        "PANW",
-        "AMGN",
-        "FTNT",
-        "SNOW",
-        "NET",
-        "GTLB",
-        "APP",
-        "QQQ",
-        "IVZ",
-        "OKTA"
-      ]
-    },
-    {
-      "id": "insidertracking/72026",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72026",
-      "datetime": "2026-12-18T22:07:06.000Z",
-      "localDateKst": "2026-12-19",
-      "tags": [
-        "equity"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "미국 증시 주요 애널리스트 평가 투자의견 상향 • 카맥스 (KMX) • 웰스파고 (WFC) • 액센츄어 (ACN) • 웨이페어 (W) 목표주가 상향 • 테슬라 (TSLA) 시포트 글로벌 | Buy 유지...",
-      "tickers": [
-        "NVDA",
-        "TSLA",
-        "GOOG",
-        "MU",
-        "OKTA"
-      ]
-    },
-    {
       "id": "HANAchina/74238",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74238",
@@ -1646,6 +1627,87 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/72324",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72324",
+      "datetime": "2026-12-23T13:30:53.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "macro",
+        "earnings"
+      ],
+      "score": 57,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "경제 지표 발표 미국 근원 개인소비지출 물가지수 (Core PCE Price Index YoY, 11월) ㆍ실제치(Actual): 확인 불가 ㆍ예상치(Forecast): 확인 불가 ㆍ이전치(Previous):..."
+    },
+    {
+      "id": "insidertracking/72322",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72322",
+      "datetime": "2026-12-23T13:28:31.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "RKLB",
+        "005930.KS"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로..."
+    },
+    {
+      "id": "insidertracking/72321",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72321",
+      "datetime": "2026-12-23T13:26:17.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "power"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GOOG",
+        "005930.KS"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오후 2시~오후 10시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄..."
+    },
+    {
+      "id": "bornlupin/21742",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21742",
+      "datetime": "2026-12-23T13:26:02.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "semi",
+        "ai-policy",
+        "equity",
+        "earnings"
+      ],
+      "score": 87,
+      "hasText": true,
+      "tickers": [],
+      "summary": "제프리스, 앤트로픽 탑픽, 목표주가 165달러 제프리스는 앤트로픽(Anthropic)이 Opus 5.6과 Sonnet 5.6을 출시한 이후에도 최선호주(Top Pick)로 재확인하고, 매수(Buy) 의견과..."
+    },
     {
       "id": "HANAchina/74488",
       "channel": "HANAchina",
@@ -1847,7 +1909,10 @@
       "datetime": "2026-12-23T05:12:40.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "power",
+        "earnings"
       ],
       "score": 75,
       "hasText": true,
@@ -1857,8 +1922,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 23일 (수요일) 1. 미국 증시 선물 현황 다우: 49,776.50 (-0.01%) S&P500: 7,305.30 (-0.17%) 나스닥100:...",
-      "tickers": []
+      "tickers": [],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 > 2026년 12월 23일 (수요일) 1. 미국 증시 선물 현황 다우: 49,776.50 (-0.01%) S&P500: 7,305.30 (-0.17%) 나스닥100:..."
     },
     {
       "id": "insidertracking/72298",
@@ -1867,14 +1932,17 @@
       "datetime": "2026-12-23T05:06:14.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi"
+        "macro",
+        "geo",
+        "semi",
+        "japan"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수...",
       "tickers": [
         "005930.KS"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 23일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미국 의회가 통과시킨 대중국 반도체 수출 통제 법안이 미국 반도체 산업에 피해를 줄 수..."
     },
     {
       "id": "HANAchina/74473",
@@ -1924,14 +1992,14 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 73,
       "hasText": true,
+      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에...",
+      "lead": 1,
       "tickers": [
         "ORCL",
         "SPGI"
-      ],
-      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에..."
+      ]
     },
     {
       "id": "bornlupin/21737",
@@ -1985,14 +2053,14 @@
       "datetime": "2026-12-23T00:48:56.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 56,
       "hasText": true,
+      "summary": ">>젠슨 황의 실수 인정과 칩 임대에만 주목하지 말라, AI의 새로운 판도를 결정할 인터뷰중 6분 (중국언론) •젠슨 황은 기업 사이버 보안의 99%를 오픈소스 ‘군집형 시스템’이 담당하도록 해 AI 자동화...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황의 실수 인정과 칩 임대에만 주목하지 말라, AI의 새로운 판도를 결정할 인터뷰중 6분 (중국언론) •젠슨 황은 기업 사이버 보안의 99%를 오픈소스 ‘군집형 시스템’이 담당하도록 해 AI 자동화..."
+      ]
     },
     {
       "id": "insidertracking/72287",
@@ -2002,6 +2070,7 @@
       "localDateKst": "2026-12-23",
       "tags": [
         "semi",
+        "power",
         "healthcare"
       ],
       "score": 55,
@@ -2012,8 +2081,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "국장 히트맵 (09:05) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 금융지주 상승 우세 은행 강세 보험 전반 강세 제약·바이오 상승 우세 유통·소매업 강세 철강·금속 강세 증권 상승 우세...",
-      "tickers": []
+      "tickers": [],
+      "summary": "국장 히트맵 (09:05) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 금융지주 상승 우세 은행 강세 보험 전반 강세 제약·바이오 상승 우세 유통·소매업 강세 철강·금속 강세 증권 상승 우세..."
     },
     {
       "id": "HANAchina/74457",
@@ -2022,13 +2091,13 @@
       "datetime": "2026-12-22T23:53:27.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "macro",
-        "flows"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9.18만위안 기록. 생산량과 재고가 각 감소했으나 수요도..."
+      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9.18만위안 기록. 생산량과 재고가 각 감소했으나 수요도...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21733",
@@ -2074,11 +2143,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 인터뷰에서 중국 등 미국의 적대국에 대한 첨단 반도체 및 반도체 제조 장비 수출을 제한하는 법안에 회의적인 입장을 표명. 해당 법안은 이번 주 미국 의회에서 만장일치로...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 인터뷰에서 중국 등 미국의 적대국에 대한 첨단 반도체 및 반도체 제조 장비 수출을 제한하는 법안에 회의적인 입장을 표명. 해당 법안은 이번 주 미국 의회에서 만장일치로..."
     },
     {
       "id": "HANAchina/74456",
@@ -2090,7 +2159,6 @@
         "semi",
         "flows"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2099,10 +2167,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "•CXMT vs SK하이닉스 •점차 차별화된 흐름을 예상 •중국은 1월 자체 수급 불안 vs 국산화 이벤트 연동 예상",
+      "lead": 2,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "•CXMT vs SK하이닉스 •점차 차별화된 흐름을 예상 •중국은 1월 자체 수급 불안 vs 국산화 이벤트 연동 예상"
+      ]
     },
     {
       "id": "bornlupin/21731",
@@ -2128,11 +2197,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고..."
     },
     {
       "id": "HANAchina/74453",
@@ -2143,11 +2212,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터..."
+      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74452",
@@ -2156,14 +2225,12 @@
       "datetime": "2026-12-22T22:50:19.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,..."
+      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74451",
@@ -2175,11 +2242,11 @@
         "geo",
         "macro"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을..."
+      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74449",
@@ -2191,11 +2258,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다"
+      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "insidertracking/72283",
@@ -3329,15 +3396,17 @@
       "localDateKst": "2026-12-22",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "macro",
+        "japan"
       ],
+      "lead": 2,
       "score": 98,
       "hasText": true,
-      "summary": "미국 하원, 대규모 반도체 수출통제 법안 만장일치 통과…트럼프에게 송부 Reuters 1. 미국 하원, 찬성 331표·반대 0표로 통과 미국 하원은 엔비디아와 젠슨 황 CEO를 둘러싼 의혹이 커지면서 중국의...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 하원, 대규모 반도체 수출통제 법안 만장일치 통과…트럼프에게 송부 Reuters 1. 미국 하원, 찬성 331표·반대 0표로 통과 미국 하원은 엔비디아와 젠슨 황 CEO를 둘러싼 의혹이 커지면서 중국의..."
     },
     {
       "id": "HANAchina/74387",
@@ -3370,9 +3439,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "SemiAnalysis 앤스로픽의 Claude Opus 5.6 출시를 축하합니다! Claude Opus 5.6은 GDPx 벤치마크에서 33.7%를 기록하며 GPT-Ada(33.6%)와 사실상 동등한 성능을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "SemiAnalysis 앤스로픽의 Claude Opus 5.6 출시를 축하합니다! Claude Opus 5.6은 GDPx 벤치마크에서 33.7%를 기록하며 GPT-Ada(33.6%)와 사실상 동등한 성능을..."
     },
     {
       "id": "HANAchina/74386",
@@ -3771,18 +3839,19 @@
       "datetime": "2026-12-21T12:30:51.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "ai-policy",
+        "earnings"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1....",
       "tickers": [
         "AAPL",
         "MSFT",
         "AMZN",
         "PLTR",
         "ZS"
-      ]
+      ],
+      "summary": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1...."
     },
     {
       "id": "HANAchina/74369",
@@ -3978,16 +4047,17 @@
       "datetime": "2026-12-21T09:05:06.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "market-note"
+        "equity",
+        "earnings"
       ],
       "score": 52,
       "hasText": true,
-      "summary": "골드만삭스, 장기 투자 매력이 높은 대형주 8개 선정 골드만삭스는 구조적 성장 가능성, 경쟁우위, 수익성 개선 여력을 바탕으로 장기 투자 매력이 높은 대형주 8개를 선정했습니다. 상승 여력 대비 하락 위험을...",
       "tickers": [
         "GOOG",
         "META",
         "AMZN"
-      ]
+      ],
+      "summary": "골드만삭스, 장기 투자 매력이 높은 대형주 8개 선정 골드만삭스는 구조적 성장 가능성, 경쟁우위, 수익성 개선 여력을 바탕으로 장기 투자 매력이 높은 대형주 8개를 선정했습니다. 상승 여력 대비 하락 위험을..."
     },
     {
       "id": "HANAchina/74359",
@@ -4068,12 +4138,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
-      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의..."
     },
     {
       "id": "bornlupin/21710",
@@ -4084,11 +4155,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출..."
     },
     {
       "id": "HANAchina/74353",
@@ -4230,15 +4301,17 @@
       "datetime": "2026-12-21T04:05:46.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi"
+        "semi",
+        "ai-policy",
+        "earnings"
       ],
       "score": 95,
       "hasText": true,
-      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ]
+      ],
+      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를..."
     },
     {
       "id": "HANAchina/74345",
@@ -4300,14 +4373,15 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 84,
       "hasText": true,
-      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표...",
       "tickers": [
         "TSLA",
         "005930.KS",
         "066570.KS"
-      ]
+      ],
+      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표..."
     },
     {
       "id": "bornlupin/21702",
@@ -4318,6 +4392,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -4326,8 +4401,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대...",
-      "tickers": []
+      "tickers": [],
+      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대..."
     },
     {
       "id": "insidertracking/72141",
@@ -7095,59 +7170,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/71963",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71963",
-      "datetime": "2026-12-17T20:43:42.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "earnings"
-      ],
-      "score": 65,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "액센츄어(ACN) Q1 2027 어닝콜 요약 긍정 요인: • 견조한 매출·수주 성장. 1분기 매출은 194억달러로 현지통화 기준 5% 증가. 신규 수주는 215억달러, Book-to-Bill 1.1배를...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/71960",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71960",
-      "datetime": "2026-12-17T20:39:38.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "healthcare"
-      ],
-      "score": 74,
-      "hasText": true,
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City...",
-      "tickers": [
-        "MRNA",
-        "ANET",
-        "LSCC"
-      ]
-    },
-    {
-      "id": "insidertracking/71959",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71959",
-      "datetime": "2026-12-17T20:38:07.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "earnings"
-      ],
-      "score": 61,
-      "hasText": true,
-      "summary": "실적 발표 정리 (2026년 12월 18일) 카맥스 (KMX) FY2027 3분기 실적 • 매출: 66억8,000만 달러 (예상 66억3,000만 달러 / YoY +15.3%) • 조정 EPS: $0.76...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21660",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21660",
@@ -8233,22 +8255,6 @@
         "005930.KS",
         "000660.KS"
       ]
-    },
-    {
-      "id": "bornlupin/21583",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21583",
-      "datetime": "2026-12-14T04:11:25.000Z",
-      "localDateKst": "2026-12-14",
-      "tags": [
-        "semi",
-        "kr-market"
-      ],
-      "score": 73,
-      "hasText": true,
-      "summary": "모건스탠리: 반도체 슈퍼사이클 이후 한국의 다음 성장 동력, 코스피 10,000 시대 전망 1. AI 반도체 슈퍼사이클 지난달 한국 전체 수출의 절반 이상을 메모리 반도체가 차지. 2030년까지 글로벌...",
-      "lead": 2,
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -8262,11 +8268,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 2,
       "score": 57,
       "hasText": true,
-      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": "월스트리트저널에 따르면 트럼프 대통령이 의회에서 통과된 AI 반도체 수출통제 법안이 미국 반도체 산업에 피해를 줄 수 있다고 경고. 트럼프 대통령은 해당 법안의 승인 여부를 묻는 질문에 “지켜보겠습니다”라고..."
     },
     {
       "id": "HANAchina/74453",
@@ -8277,11 +8283,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터..."
+      "summary": ">>Anthropic의 양자컴퓨터 공격 대응 암호화폐 연구에 비트코인 7% 이상 급등 •Anthropic이 GitHub에 디지털 지갑의 양자컴퓨터 공격 대응을 위한 보안 연구를 공개하고, 미래의 양자컴퓨터...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74452",
@@ -8290,14 +8296,12 @@
       "datetime": "2026-12-22T22:50:19.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,..."
+      "summary": ">>대만 11월 수출주문액 1,309.8억 달러로 사상 최고치… 전년비 79.4% 증가, 22개월 연속 증가 (대만경제일보) •대만 경제부, 11월 수출주문액은 1,309.8억 달러로 사상 최고치를 기록,...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74451",
@@ -8309,11 +8313,11 @@
         "geo",
         "macro"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을..."
+      "summary": ">>중동 정세 악화 : 후티 반군, 사우디에 3차례 공격했다고 발표… 이란은 유조선 2척 화재 주장, 국제유가 +4% 급등 •CCTV 뉴스에 따르면, 예멘 후티 반군은 사우디아라비아에 세 차례 공격을...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74449",
@@ -8325,11 +8329,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다"
+      "summary": "•트럼프 대통령은 반도체 수출통제 법안에 회의적인 입장을 보이며, 해당 법안이 미국 반도체 산업에 피해를 줄 수 있다고 밝혔음 •••••••••••••••••••••••••••••••••• **나는 노력중이다",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "insidertracking/72283",
@@ -9443,15 +9447,17 @@
       "localDateKst": "2026-12-22",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "macro",
+        "japan"
       ],
+      "lead": 2,
       "score": 98,
       "hasText": true,
-      "summary": "미국 하원, 대규모 반도체 수출통제 법안 만장일치 통과…트럼프에게 송부 Reuters 1. 미국 하원, 찬성 331표·반대 0표로 통과 미국 하원은 엔비디아와 젠슨 황 CEO를 둘러싼 의혹이 커지면서 중국의...",
-      "lead": 2,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "미국 하원, 대규모 반도체 수출통제 법안 만장일치 통과…트럼프에게 송부 Reuters 1. 미국 하원, 찬성 331표·반대 0표로 통과 미국 하원은 엔비디아와 젠슨 황 CEO를 둘러싼 의혹이 커지면서 중국의..."
     },
     {
       "id": "HANAchina/74387",
@@ -9484,9 +9490,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "SemiAnalysis 앤스로픽의 Claude Opus 5.6 출시를 축하합니다! Claude Opus 5.6은 GDPx 벤치마크에서 33.7%를 기록하며 GPT-Ada(33.6%)와 사실상 동등한 성능을...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "SemiAnalysis 앤스로픽의 Claude Opus 5.6 출시를 축하합니다! Claude Opus 5.6은 GDPx 벤치마크에서 33.7%를 기록하며 GPT-Ada(33.6%)와 사실상 동등한 성능을..."
     },
     {
       "id": "HANAchina/74386",
@@ -10557,7 +10562,8 @@
       "at": "2026-12-22T21:24:42.000Z",
       "post": "insidertracking/72249",
       "posts": [
-        "insidertracking/72249"
+        "insidertracking/72249",
+        "insidertracking/72321"
       ]
     },
     {
@@ -10574,7 +10580,8 @@
       "post": "insidertracking/72249",
       "posts": [
         "insidertracking/72249",
-        "insidertracking/72257"
+        "insidertracking/72257",
+        "insidertracking/72321"
       ]
     },
     {
@@ -10693,7 +10700,8 @@
       "at": "2026-12-22T23:13:28.000Z",
       "post": "bornlupin/21731",
       "posts": [
-        "bornlupin/21731"
+        "bornlupin/21731",
+        "insidertracking/72321"
       ]
     },
     {
@@ -10710,7 +10718,8 @@
       "at": "2026-12-22T23:13:28.000Z",
       "post": "bornlupin/21731",
       "posts": [
-        "bornlupin/21731"
+        "bornlupin/21731",
+        "bornlupin/21742"
       ]
     },
     {
@@ -10839,7 +10848,49 @@
       "unconfirmed": true,
       "date": "2026-12-23",
       "at": "2026-12-23T12:56:43.000Z",
-      "post": "HANAchina/74488"
+      "post": "HANAchina/74488",
+      "posts": [
+        "HANAchina/74488"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|VST|deal|-|2026-12-23",
+      "ticker": "VST",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-23",
+      "at": "2026-12-23T13:28:31.000Z",
+      "post": "insidertracking/72322"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|005930.KS|deal|INTC|2026-12-23",
+      "ticker": "005930.KS",
+      "event": "deal",
+      "counterparty": "INTC",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-23",
+      "at": "2026-12-23T13:28:31.000Z",
+      "post": "insidertracking/72322"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|Congress|2026-12-23",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "Congress",
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-23",
+      "at": "2026-12-23T13:28:31.000Z",
+      "post": "insidertracking/72322"
     },
     {
       "kind": "event",
@@ -13145,55 +13196,6 @@
       "post": "bornlupin/21649",
       "posts": [
         "bornlupin/21649"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AMZN|deal|-|2026-12-17",
-      "ticker": "AMZN",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-17T00:18:53.000Z",
-      "post": "bornlupin/21649",
-      "posts": [
-        "bornlupin/21649"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|deal|SpaceX|2026-12-17",
-      "ticker": "GOOG",
-      "event": "deal",
-      "counterparty": "SpaceX",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-16T23:54:19.000Z",
-      "post": "HANAchina/74131",
-      "posts": [
-        "HANAchina/74131"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AAPL|product|-|2026-12-17",
-      "ticker": "AAPL",
-      "event": "product",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-17T01:11:26.000Z",
-      "post": "HANAchina/74136",
-      "posts": [
-        "HANAchina/74136",
-        "HANAchina/74152"
       ]
     }
   ]
