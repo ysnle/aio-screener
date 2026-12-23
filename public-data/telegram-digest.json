@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T23:54:45.858Z",
-  "attemptedAt": "2026-12-22T23:54:45.858Z",
-  "lastSuccessfulAt": "2026-12-22T23:54:45.858Z",
+  "generatedAt": "2026-12-23T00:56:02.823Z",
+  "attemptedAt": "2026-12-23T00:56:02.823Z",
+  "lastSuccessfulAt": "2026-12-23T00:56:02.823Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-08T23:54:39.317Z",
-  "until": "2026-12-22T23:54:39.317Z",
+  "since": "2026-12-09T00:55:58.563Z",
+  "until": "2026-12-23T00:55:58.563Z",
   "current24hWindow": {
     "start": "2026-12-21T23:00:00.000Z",
     "end": "2026-12-22T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 967,
+      "count": 966,
       "freshCount": 39,
-      "eligibleTextCount": 940,
+      "eligibleTextCount": 939,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72286
+      "lastPostId": 72289
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 225,
-      "freshCount": 38,
-      "eligibleTextCount": 225,
+      "count": 224,
+      "freshCount": 19,
+      "eligibleTextCount": 224,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 730,
+      "count": 723,
       "freshCount": 37,
-      "eligibleTextCount": 730,
+      "eligibleTextCount": 723,
       "selectedCount": 122,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74457
+      "lastPostId": 74458
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,52 +137,53 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1922,
-  "retainedItemCount": 420,
+  "count": 1913,
+  "retainedItemCount": 411,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1922,
-    "eligibleTextCount": 1895,
+    "observedCount": 1913,
+    "eligibleTextCount": 1886,
     "mediaOnlyCount": 27,
-    "mediaAttachedCount": 715,
-    "photoPostCount": 618,
+    "mediaAttachedCount": 711,
+    "photoPostCount": 614,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 481,
-    "broadSignalCount": 932,
+    "highSignalCount": 479,
+    "broadSignalCount": 929,
     "selectedRawCount": 362,
     "selectedEligibleCount": 362,
-    "selectedRawCoveragePct": 19.1,
-    "selectedOfObservedPct": 18.8,
+    "selectedRawCoveragePct": 19.2,
+    "selectedOfObservedPct": 18.9,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 339,
-    "flows": 45,
-    "market-note": 644,
     "semi": 615,
-    "ai-policy": 230,
+    "market-note": 639,
+    "power": 254,
+    "healthcare": 94,
+    "macro": 337,
+    "flows": 45,
+    "ai-policy": 229,
     "earnings": 217,
     "japan": 62,
-    "power": 253,
-    "geo": 227,
-    "equity": 101,
+    "geo": 226,
+    "equity": 99,
     "credit": 84,
-    "healthcare": 93,
-    "kr-market": 83,
+    "kr-market": 82,
     "media-only": 26,
     "optical": 13,
     "insider": 4,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 241,
+    "AMZN": 65,
     "AMAT": 1,
     "005930.KS": 43,
     "000660.KS": 34,
-    "NVDA": 240,
     "AMD": 19,
     "RBRK": 1,
     "FTNT": 2,
@@ -190,16 +191,15 @@
     "THC": 1,
     "AHR": 3,
     "GOOG": 68,
-    "TSLA": 24,
+    "TSLA": 23,
     "ORCL": 20,
     "SMCI": 3,
     "PLTR": 12,
     "IONQ": 3,
     "009150.KS": 2,
     "MU": 75,
-    "AVGO": 36,
-    "MSFT": 50,
-    "AMZN": 64,
+    "AVGO": 35,
+    "MSFT": 49,
     "042700.KS": 1,
     "BCS": 3,
     "META": 15,
@@ -244,7 +244,7 @@
     "ADBE": 5,
     "NKE": 1,
     "018260.KS": 2,
-    "NET": 3,
+    "NET": 2,
     "YUM": 2,
     "AWK": 2,
     "WTRG": 2,
@@ -270,23 +270,22 @@
     "CIEN": 1,
     "SMTC": 1,
     "CRM": 1,
-    "SPGI": 1,
-    "RIO": 1
+    "SPGI": 1
   },
   "themes": [
-    "Market Notes (644 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가...",
+    "Market Notes (639 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가...",
     "Semiconductors/Memory (615 posts in 14-day research window): 엔비디아( $NVDA ) 젠슨 황 인터뷰 ( No Priors ) 젠슨 황 × 개빈 베이커 1. GPU 임대 사업 도입 및 대규모 반복 매출 창출 이번 인터뷰에서 가장 중요한 변화는 엔비디아의 새로운 비즈니스 모델 입니다. 신뢰도가 높은 미국 및 글로벌 파트너에게는 기존처럼 GPU 판매 유지 수출통제 관련 우려가...",
-    "Macro/Rates (339 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Power/Grid (253 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-    "AI Policy/Export Controls (230 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
-    "Geopolitics (227 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
+    "Macro/Rates (337 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
+    "AI Power/Grid (254 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
+    "AI Policy/Export Controls (229 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은...",
+    "Geopolitics (226 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당...",
     "Earnings/Corporate (217 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Equity/Analyst (101 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
+    "Equity/Analyst (99 posts in 14-day research window): 애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 240,
+      "count": 241,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥: 24,745.98 (-1.08%) • 러셀 2000: 2,676.87 (-0.70%) • VIX:..."
     },
     {
@@ -301,12 +300,12 @@
     },
     {
       "key": "AMZN",
-      "count": 64,
+      "count": 65,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
       "key": "MSFT",
-      "count": 50,
+      "count": 49,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     },
     {
@@ -321,7 +320,7 @@
     },
     {
       "key": "AVGO",
-      "count": 36,
+      "count": 35,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과...."
     },
     {
@@ -331,7 +330,7 @@
     },
     {
       "key": "TSLA",
-      "count": 24,
+      "count": 23,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     },
     {
@@ -352,7 +351,7 @@
       "topics": [
         "macro"
       ],
-      "count": 339,
+      "count": 337,
       "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
@@ -361,7 +360,7 @@
       "topics": [
         "geo"
       ],
-      "count": 227,
+      "count": 226,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 21일 🇺🇸 아메리카 • 미국 민주당 하원 지도부는 이란과의 전쟁 종식 및 트럼프 행정부의 관세 철폐를 포함한 새 의회의 '100시간 의제'를 발표. 상원 민주당..."
     },
     {
@@ -397,7 +396,7 @@
       "topics": [
         "power"
       ],
-      "count": 253,
+      "count": 254,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는..."
     },
     {
@@ -406,7 +405,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 230,
+      "count": 229,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
@@ -415,7 +414,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 83,
+      "count": 82,
       "focus": "코스피 야간선물 -0.16% 마감"
     },
     {
@@ -424,7 +423,7 @@
       "topics": [
         "equity"
       ],
-      "count": 101,
+      "count": 99,
       "focus": "애널리스트 평가 목표주가 상향 • 일라이 릴리 (LLY) - 트루이스트 | Buy 유지 - 목표주가: $1,612 → $1,708 - 상승여력: +30.4% - 메디케어 약가 인하 압력에도 Foundayo와..."
     },
     {
@@ -451,7 +450,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 93,
+      "count": 94,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Adaptive Biotechnologies · Alkermes · Braveheart Bio · CareDx · CeriBell · City..."
     },
     {
@@ -487,7 +486,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 644,
+      "count": 639,
       "focus": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     }
   ],
@@ -1199,18 +1198,15 @@
       "localDateKst": "2026-12-21",
       "tags": [
         "semi",
-        "ai-policy",
-        "optical",
-        "power"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 100,
       "hasText": true,
+      "summary": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로...",
       "tickers": [
         "TSM",
         "2454.TW"
-      ],
-      "summary": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로..."
+      ]
     },
     {
       "id": "bornlupin/21693",
@@ -1662,6 +1658,44 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74458",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74458",
+      "datetime": "2026-12-23T00:48:56.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "semi"
+      ],
+      "score": 56,
+      "hasText": true,
+      "tickers": [
+        "NVDA"
+      ],
+      "summary": ">>젠슨 황의 실수 인정과 칩 임대에만 주목하지 말라, AI의 새로운 판도를 결정할 인터뷰중 6분 •젠슨 황은 기업 사이버 보안의 99%를 오픈소스 ‘군집형 시스템’이 담당하도록 해 AI 자동화 공격에..."
+    },
+    {
+      "id": "insidertracking/72287",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72287",
+      "datetime": "2026-12-23T00:06:53.000Z",
+      "localDateKst": "2026-12-23",
+      "tags": [
+        "semi",
+        "power",
+        "healthcare"
+      ],
+      "score": 55,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "국장 히트맵 (09:05) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 금융지주 상승 우세 은행 강세 보험 전반 강세 제약·바이오 상승 우세 유통·소매업 강세 철강·금속 강세 증권 상승 우세..."
+    },
+    {
       "id": "HANAchina/74457",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74457",
@@ -1674,7 +1708,7 @@
       "score": 52,
       "hasText": true,
       "tickers": [],
-      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9만 1,850위안을 기록. 생산량과 재고가 각각 감소했으나..."
+      "summary": ">>중국 리튬 가격 지지력 확보, 짐바브웨 수출 금지 세부 방안 주목 (중신건투증권) •주간 탄산리튬 현물가격은 전주 대비 7.3% 상승한 톤당 9.18만위안 기록. 생산량과 재고가 각 감소했으나 수요도..."
     },
     {
       "id": "bornlupin/21733",
@@ -2275,8 +2309,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
+      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다....",
+      "tickers": []
     },
     {
       "id": "insidertracking/72246",
@@ -2587,11 +2621,11 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>TrendForce: AI 네트워크 업그레이드로 네트워크 통신 ASIC의 칩렛화 추진…고속 인터커넥트·첨단 패키징 수요 증가 •TrendForce는 AI 데이터센터의 지속적인 확장이 네트워크 통신 칩의..."
+      "summary": ">>TrendForce: AI 네트워크 업그레이드로 네트워크 통신 ASIC의 칩렛화 추진…고속 인터커넥트·첨단 패키징 수요 증가 •TrendForce는 AI 데이터센터의 지속적인 확장이 네트워크 통신 칩의...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74413",
@@ -3738,13 +3772,12 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라 자체 반도체 공장 건설 비용 급증… 테라팹 R&D 시설 투자액 최대 80억 달러 - digitimes 테슬라가 미국 텍사스주 오스틴 기가팩토리에 구축하는 자체 반도체 생산시설 테라팹(Terafab)의..."
+      ]
     },
     {
       "id": "bornlupin/21710",
@@ -3755,11 +3788,11 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출..."
+      "summary": "블룸버그) AI발 반도체 수요에 힘입어 한국 12월 초 수출 호조 지속 글로벌 인공지능(AI) 수요가 반도체 수출을 견인하면서 한국의 12월 초 수출이 강력한 성장세를 이어갔다. 연말로 접어들면서도 수출...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74353",
@@ -3901,17 +3934,15 @@
       "datetime": "2026-12-21T04:05:46.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "semi",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
       "score": 95,
       "hasText": true,
+      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를...",
       "tickers": [
         "MSFT",
         "GOOG"
-      ],
-      "summary": "대만 증시 급등 속 보안주 강세, 리왕 목표가 4,100대만달러 상향 주가 및 시장 동향 대만 증시가 1,000포인트 넘게 급등한 가운데, 반도체 IP 기업 리왕(eMemory)이 3,815대만달러 상한가를..."
+      ]
     },
     {
       "id": "HANAchina/74345",
@@ -3973,15 +4004,14 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 84,
       "hasText": true,
+      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표...",
       "tickers": [
         "TSLA",
         "005930.KS",
         "066570.KS"
-      ],
-      "summary": "[단독] 삼성전자 로봇손, CES 2027 최고혁신상 다섯 손가락 관절 정밀 제어 기술 갤럭시 폴더블폰 초정밀 가공 기술 접목 내년 CES서 자체 개발 휴머노이드 첫선 美 CTA, 내달 4일 추가 수상작 발표..."
+      ]
     },
     {
       "id": "bornlupin/21702",
@@ -3992,7 +4022,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -4001,8 +4030,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대..."
+      "summary": "(TRASS-BF) 반도체 수출 | 2026년 12월 20일 ※ 매월 1-20일까지 데이터 기준 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월 집계 이후 기준 역대...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72141",
@@ -4039,8 +4068,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 20일 주요 ATH 품목: 디램/낸드/SSD/반도체장비/대형변압기 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월..."
+      "summary": "(TRASS-BF) 잠정 수출 | 2026년 12월 20일 주요 ATH 품목: 디램/낸드/SSD/반도체장비/대형변압기 ※ Y/Y는 전년 대비, M/M은 전월 대비 수출액 증감률 ※ ATH는 2016년 1월...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74339",
@@ -4173,7 +4202,6 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
       "media": {
@@ -4182,8 +4210,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "마이카 캐럴(Micah Carroll) - OpenAI 안전성 연구팀 소속 연구원 OpenAI, 실험용 AI 모델이 스스로 목표를 설정하고 독자적인 프로젝트를 수행하는 현상 발견 외부 배포를 목적으로 하지..."
+      "summary": "마이카 캐럴(Micah Carroll) - OpenAI 안전성 연구팀 소속 연구원 OpenAI, 실험용 AI 모델이 스스로 목표를 설정하고 독자적인 프로젝트를 수행하는 현상 발견 외부 배포를 목적으로 하지...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72135",
@@ -4213,15 +4241,13 @@
       "localDateKst": "2026-12-21",
       "tags": [
         "semi",
-        "macro",
-        "earnings",
-        "japan"
+        "macro"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
-      "tickers": [],
-      "summary": "12월 중순 수출액 789억달러 '역대최대'…반도체 237.3%↑ 우리나라 최대 수출 품목인 반도체 수출 호조의 영향으로 12월 중순 수출이 1년 전보다 80% 이상 늘었다. 관세청이 21일 발표한..."
+      "summary": "12월 중순 수출액 789억달러 '역대최대'…반도체 237.3%↑ 우리나라 최대 수출 품목인 반도체 수출 호조의 영향으로 12월 중순 수출이 1년 전보다 80% 이상 늘었다. 관세청이 21일 발표한...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21698",
@@ -4232,11 +4258,10 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": "[속보]이달 1~20일 수출 789억달러, 역대 최대…반도체, 전체의 49.8% [속보]12월1~20일 수출 789억달러 '역대 최대'…반도체 393억 달러 또 신기록"
+      "summary": "[속보]이달 1~20일 수출 789억달러, 역대 최대…반도체, 전체의 49.8% [속보]12월1~20일 수출 789억달러 '역대 최대'…반도체 393억 달러 또 신기록",
+      "tickers": []
     },
     {
       "id": "bornlupin/21697",
@@ -4245,11 +4270,8 @@
       "datetime": "2026-12-20T23:58:24.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "ai-policy",
-        "semi",
-        "optical"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 98,
       "hasText": true,
       "media": {
@@ -4258,11 +4280,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "OpenAI 하드웨어 출시 로드맵 및 수혜 예상 기업 OpenAI는 2027년 5종, 2028년 4종 등 총 9종의 AI 하드웨어 출시를 추진 중인 것으로 알려짐. 2027년 출시 예정 ① 도넛(Donut),...",
+      "lead": 1,
       "tickers": [
         "TSM",
         "2454.TW"
-      ],
-      "summary": "OpenAI 하드웨어 출시 로드맵 및 수혜 예상 기업 OpenAI는 2027년 5종, 2028년 4종 등 총 9종의 AI 하드웨어 출시를 추진 중인 것으로 알려짐. 2027년 출시 예정 ① 도넛(Donut),..."
+      ]
     },
     {
       "id": "bornlupin/21696",
@@ -4272,18 +4295,15 @@
       "localDateKst": "2026-12-21",
       "tags": [
         "semi",
-        "ai-policy",
-        "optical",
-        "power"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 100,
       "hasText": true,
+      "summary": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로...",
       "tickers": [
         "TSM",
         "2454.TW"
-      ],
-      "summary": "OpenAI, ‘도넛’부터 스마트폰·AI 안경까지 9종의 하드웨어 출시 추진…미디어텍·TSMC 등 대만 기업 13곳 수혜 기대 글로벌 AI 패권 경쟁이 클라우드 컴퓨팅과 AI 모델에서 소비자용 디바이스로..."
+      ]
     },
     {
       "id": "bornlupin/21695",
@@ -4292,15 +4312,14 @@
       "datetime": "2026-12-20T23:41:33.000Z",
       "localDateKst": "2026-12-21",
       "tags": [
-        "power",
-        "equity"
+        "market-note"
       ],
       "score": 77,
       "hasText": true,
+      "summary": "모건스탠리 — 2027년 우주산업 전망 더 높은 궤도를 향해 (Seeking Higher Orbits) 우주산업 투자의견 Attractive(매력적) 유지 2026년은 스페이스X가 우주산업의 방향을 결정한...",
       "tickers": [
         "RKLB"
-      ],
-      "summary": "모건스탠리 — 2027년 우주산업 전망 더 높은 궤도를 향해 (Seeking Higher Orbits) 우주산업 투자의견 Attractive(매력적) 유지 2026년은 스페이스X가 우주산업의 방향을 결정한..."
+      ]
     },
     {
       "id": "bornlupin/21694",
@@ -6566,20 +6585,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/74213",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74213",
-      "datetime": "2026-12-18T02:31:24.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "market-note"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": ">>중신증권 : NDAA 추진 또다시 난항, MATCH 시행 시점은 지켜봐야…국산 대체 내러티브 •CITIC 증권은 미국 2027 회계연도 국방수권법안(NDAA)의 심의 규칙이 다시 통과되지 못했으며,...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/71992",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/71992",
@@ -7088,28 +7093,6 @@
       "summary": "러트닉 상무장관 청문회 관련 정리 - 2026년 12월 18일 미국 상원 은행위원회 청문회 · 하워드 러트닉 미국 상무장관, 상원 은행위원회 청문회 출석 · 팀 스콧 상원 은행위원장이 청문회 주재 · 트럼프...",
       "tickers": [
         "NVDA"
-      ]
-    },
-    {
-      "id": "insidertracking/71941",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/71941",
-      "datetime": "2026-12-17T20:11:14.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "power"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 18일 🇺🇸 아메리카 • 미국 의회는 중국산 자동차의 미국 시장 진입을 금지하는 법안을 통과. 러트닉 상무장관은 중국 고객의 미국 데이터센터 원격 이용을 제한하는...",
-      "tickers": [],
-      "listTickers": [
-        "NVDA",
-        "AMD",
-        "GOOG",
-        "MU",
-        "005930.KS",
-        "000660.KS"
       ]
     },
     {
@@ -8804,26 +8787,6 @@
       "summary": "•WTI 원유 84.13달러(+3.0%) •브렌크유 91.3달러(+3.0%) • 유가 상승폭 계속 확대 •현지시간 22일 예멘 후티 반군은 사우디 주도 연합군의 공격에 대응해 세 차례 군사작전을 실시했다고..."
     },
     {
-      "id": "insidertracking/72247",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72247",
-      "datetime": "2026-12-22T12:06:40.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "geo"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "video",
-        "photoCount": 0,
-        "videoCount": 1,
-        "documents": []
-      },
-      "tickers": [],
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
-    },
-    {
       "id": "insidertracking/72246",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72246",
@@ -9132,11 +9095,11 @@
         "semi",
         "power"
       ],
-      "lead": 1,
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>TrendForce: AI 네트워크 업그레이드로 네트워크 통신 ASIC의 칩렛화 추진…고속 인터커넥트·첨단 패키징 수요 증가 •TrendForce는 AI 데이터센터의 지속적인 확장이 네트워크 통신 칩의..."
+      "summary": ">>TrendForce: AI 네트워크 업그레이드로 네트워크 통신 ASIC의 칩렛화 추진…고속 인터커넥트·첨단 패키징 수요 증가 •TrendForce는 AI 데이터센터의 지속적인 확장이 네트워크 통신 칩의...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74413",
