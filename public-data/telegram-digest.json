@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-24T08:51:58.922Z",
-  "attemptedAt": "2026-12-24T08:51:58.922Z",
-  "lastSuccessfulAt": "2026-12-24T08:51:58.922Z",
+  "generatedAt": "2026-12-24T09:22:39.312Z",
+  "attemptedAt": "2026-12-24T09:22:39.312Z",
+  "lastSuccessfulAt": "2026-12-24T09:22:39.312Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-10T08:51:54.349Z",
-  "until": "2026-12-24T08:51:54.349Z",
+  "since": "2026-12-10T09:22:34.136Z",
+  "until": "2026-12-24T09:22:34.136Z",
   "current24hWindow": {
     "start": "2026-12-22T23:00:00.000Z",
     "end": "2026-12-23T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 938,
+      "count": 936,
       "freshCount": 38,
-      "eligibleTextCount": 914,
+      "eligibleTextCount": 912,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72380
+      "lastPostId": 72384
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 692,
-      "freshCount": 37,
-      "eligibleTextCount": 692,
+      "count": 689,
+      "freshCount": 38,
+      "eligibleTextCount": 689,
       "selectedCount": 123,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74529
+      "lastPostId": 74530
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,42 +137,42 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1853,
-  "retainedItemCount": 418,
+  "count": 1848,
+  "retainedItemCount": 421,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1853,
-    "eligibleTextCount": 1829,
+    "observedCount": 1848,
+    "eligibleTextCount": 1824,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 710,
+    "mediaAttachedCount": 709,
     "photoPostCount": 606,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 454,
-    "broadSignalCount": 874,
+    "highSignalCount": 453,
+    "broadSignalCount": 871,
     "selectedRawCount": 363,
     "selectedEligibleCount": 363,
-    "selectedRawCoveragePct": 19.8,
+    "selectedRawCoveragePct": 19.9,
     "selectedOfObservedPct": 19.6,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
     "market-note": 637,
-    "geo": 229,
-    "semi": 578,
-    "power": 237,
-    "macro": 317,
+    "japan": 60,
+    "semi": 576,
+    "healthcare": 90,
+    "kr-market": 81,
+    "geo": 228,
+    "power": 235,
+    "macro": 316,
     "ai-policy": 227,
-    "healthcare": 89,
-    "earnings": 188,
+    "earnings": 186,
     "credit": 80,
     "optical": 12,
-    "kr-market": 81,
     "equity": 93,
-    "japan": 59,
     "flows": 45,
     "media-only": 23,
     "insider": 3,
@@ -180,7 +180,7 @@
   },
   "tickerCounts": {
     "AVGO": 26,
-    "TSM": 33,
+    "TSM": 32,
     "009150.KS": 3,
     "NVDA": 224,
     "005930.KS": 48,
@@ -275,12 +275,12 @@
   },
   "themes": [
     "Market Notes (637 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
-    "Semiconductors/Memory (578 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로...",
-    "Macro/Rates (317 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)...",
-    "AI Power/Grid (237 posts in 14-day research window): 샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는...",
-    "Geopolitics (229 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Semiconductors/Memory (576 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로...",
+    "Macro/Rates (316 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)...",
+    "AI Power/Grid (235 posts in 14-day research window): 샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는...",
+    "Geopolitics (228 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "AI Policy/Export Controls (227 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "Earnings/Corporate (188 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (186 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Equity/Analyst (93 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
   ],
   "catalysts": [
@@ -321,7 +321,7 @@
     },
     {
       "key": "TSM",
-      "count": 33,
+      "count": 32,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
@@ -352,7 +352,7 @@
       "topics": [
         "macro"
       ],
-      "count": 317,
+      "count": 316,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)..."
     },
     {
@@ -361,7 +361,7 @@
       "topics": [
         "geo"
       ],
-      "count": 229,
+      "count": 228,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -379,7 +379,7 @@
       "topics": [
         "semi"
       ],
-      "count": 578,
+      "count": 576,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로..."
     },
     {
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 237,
+      "count": 235,
       "focus": "샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는..."
     },
     {
@@ -416,7 +416,7 @@
         "kr-market"
       ],
       "count": 81,
-      "focus": "•위안화 환율은 SOX를 약 9개월 선행 •향후 3-6개월 글로벌 성장주 바닥 구간"
+      "focus": "코스피 야간선물"
     },
     {
       "id": "equity",
@@ -442,7 +442,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 188,
+      "count": 186,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 89,
+      "count": 90,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
     },
     {
@@ -460,7 +460,7 @@
       "topics": [
         "japan"
       ],
-      "count": 59,
+      "count": 60,
       "focus": "앤트로픽, 삼성SDS·LG CNS·SK AX 손잡고 韓 기업용 AI 시장 공략 韓·日서 ‘클로드’ 리셀러 프로그램 출범 양국에서 9개사 참여 클로드 기업 판매망 확대 앤트로픽이 한국과 일본에서 현지 협력사를..."
     },
     {
@@ -1629,6 +1629,20 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72384",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72384",
+      "datetime": "2026-12-24T09:13:34.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "japan"
+      ],
+      "score": 55,
+      "hasText": true,
+      "tickers": [],
+      "summary": "12월 24일 소프트뱅크가 스페이스X와 차세대 위성 통신 서비스인 스타링크 모바일 V2(Starlink Mobile V2) 이용 계약을 체결. 소프트뱅크는 스타링크 모바일 V2가 일본에서 정식 상용화된 이후..."
+    },
+    {
       "id": "HANAchina/74527",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74527",
@@ -2157,13 +2171,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%"
+      ]
     },
     {
       "id": "insidertracking/72340",
@@ -2174,7 +2188,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -2183,10 +2196,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X"
+      ]
     },
     {
       "id": "insidertracking/72339",
@@ -7097,28 +7110,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/72000",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72000",
-      "datetime": "2026-12-18T05:26:15.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 18일 (금요일) 1. 미국 증시 선물 현황 다우: 48,949.3 (-0.05%) S&P500: 7,166.8 (-0.42%) 나스닥100:...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21671",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21671",
@@ -8294,13 +8285,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%"
+      ]
     },
     {
       "id": "insidertracking/72340",
@@ -8311,7 +8302,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8320,10 +8310,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X"
+      ]
     },
     {
       "id": "insidertracking/72339",
@@ -9963,6 +9953,19 @@
       "posts": [
         "HANAchina/74522"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|SPCX|deal|-|2026-12-24",
+      "ticker": "SPCX",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-24",
+      "at": "2026-12-24T09:13:34.000Z",
+      "post": "insidertracking/72384"
     },
     {
       "kind": "event",
@@ -12421,22 +12424,6 @@
       "post": "insidertracking/71883",
       "posts": [
         "insidertracking/71883"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AVGO|deal|SpaceX|2026-12-17",
-      "ticker": "AVGO",
-      "event": "deal",
-      "counterparty": "SpaceX",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:35:33.000Z",
-      "post": "insidertracking/71886",
-      "posts": [
-        "insidertracking/71886"
       ]
     }
   ]
