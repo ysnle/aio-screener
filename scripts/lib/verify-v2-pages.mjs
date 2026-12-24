@@ -8,6 +8,17 @@ const validDay = day => typeof day === 'string' && isIsoDay(day);
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const arrays = (data, names) => names.every(name => Array.isArray(data[name]));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+// A second deploy of the same commit has different provenance. Never accept a SHA-only match.
+export async function readDeployment(read, expected, retries, delayMs) {
+  if (expected == null) return read('deployment.json');
+  for (let attempt = 0; ; attempt++) {
+    const live = await read(`deployment.json?t=${Date.now()}-${attempt}`);
+    if (live === expected) return live;
+    if (!(attempt < retries)) throw new Error('Live deployment differs from staged release');
+    await new Promise(resolve => setTimeout(resolve, delayMs));
+  }
+}
+
 // Cross-check the actual converted payloads, not the producer's publication clock.
 // Missing inputs can be disclosed as held. Conflicting prices for one close cannot.
 export function marketCoverage(pointer, brief, history, screener) {

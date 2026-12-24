@@ -11,7 +11,7 @@
 // or ci-structural-check.mjs already enforce at commit time — that would double-maintain the same
 // fact against two independently-drifting lists. See _context/RULES.md R290.
 
-import { verifyV2Pages } from './lib/verify-v2-pages.mjs';
+import { readDeployment, verifyV2Pages } from './lib/verify-v2-pages.mjs';
 import { readFileSync } from 'node:fs';
 import { evaluateLiveHeader, resolveLiveHeaderPolicy } from './live-header-policy.mjs';
 
@@ -46,10 +46,9 @@ async function fetchText(path) {
 }
 
 async function main() {
-  const indexResponse = await fetchResponse('index.html');
-  const live = await fetchText('deployment.json');
   const expected = process.env.AIO_STAGED_DEPLOYMENT;
-  if (expected && live !== readFileSync(expected, 'utf8')) throw new Error('Live deployment differs from staged release');
+  const live = await readDeployment(fetchText, expected ? readFileSync(expected, 'utf8') : null, RETRIES, RETRY_MS);
+  const indexResponse = await fetchResponse('index.html');
   const deployment = JSON.parse(live);
   const version = 'v' + JSON.parse(readFileSync(new URL('../v2/package.json', import.meta.url))).version;
   const configRevision = JSON.parse(readFileSync(new URL('../version.json', import.meta.url))).version;

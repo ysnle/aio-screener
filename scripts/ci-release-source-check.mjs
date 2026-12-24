@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { marketCoverage, verifyV2Pages } from './lib/verify-v2-pages.mjs';
+import { marketCoverage, readDeployment, verifyV2Pages } from './lib/verify-v2-pages.mjs';
 import { decideReleaseSource, firstParentChain, sourceCommitOf } from './resolve-release-source.mjs';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,6 +12,17 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 {
+  const first = '{"sourceSha":"same","deploymentRunId":1}';
+  const next = '{"sourceSha":"same","deploymentRunId":2}';
+  const requests = new Set();
+  assert.equal(await readDeployment(path => {
+    requests.add(path);
+    return requests.size === 1 ? first : next;
+  }, next, 1, 0), next);
+  assert.equal(requests.size, 2);
+  await assert.rejects(readDeployment(() => first, next, 1, 0), /differs from staged/);
+  assert.equal(await readDeployment(path => path, null, 1, 0), 'deployment.json');
+
   const usSession = '2026-12-23', krSession = '2026-12-24';
   const brief = { indexCards: [{ symbol: '^GSPC', asOf: usSession, close: 100 },
     { symbol: '^KS11', asOf: krSession, close: 201 }], topCatalysts: [] };
