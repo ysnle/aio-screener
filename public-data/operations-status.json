@@ -23,7 +23,7 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-24T06:23:38.728Z",
+  "generatedAt": "2026-12-24T06:54:25.941Z",
   "dataRevision": "market-snapshot:2026-12-24T06:21:11.503Z:d7e080ea",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "overall": "CURRENT",
@@ -49,7 +49,7 @@
     },
     "fundamental-ranking": {
       "availability": "AVAILABLE",
-      "asOf": "2026-12-23T06:37:24.796Z",
+      "asOf": "2026-12-24T06:48:38.996Z",
       "missingReason": null,
       "sources": [
         "durable"
@@ -188,9 +188,9 @@
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-24T06:21:11.503Z",
-        "ageHours": 0.04,
+        "ageHours": 0.55,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-24T06:23:38.728Z",
+        "evaluatedAt": "2026-12-24T06:54:25.941Z",
         "reason": null
       },
       "readiness": {
@@ -213,11 +213,11 @@
         "revision": "fast-quotes:09c04ea2",
         "sourceSha": "da61c05dc411edb545c00d31ac78aa8545b00307",
         "observedAt": "2026-12-24T06:23:38.728Z",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-24T06:23:38.728Z"
+        "evidenceEvaluatedAt": "2026-12-24T06:54:25.941Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -280,11 +280,11 @@
         "providerSmokeBoundary": "blocking-deployment-workflow-only",
         "ready": true,
         "note": "Periodic live health observed; provider smoke remains a blocking deployment-workflow gate.",
-        "source": "periodic-live-health",
-        "observationStatus": "SUCCESS",
+        "source": "last-observed-live-health",
+        "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
         "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-24T06:23:38.728Z"
+        "evidenceEvaluatedAt": "2026-12-24T06:54:25.941Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -327,9 +327,9 @@
     "categoryCount": 22,
     "overall": "PARTIAL",
     "counts": {
-      "PARTIAL": 11,
+      "PARTIAL": 12,
       "MATCH": 6,
-      "BLOCKED": 5
+      "BLOCKED": 4
     },
     "closure": {
       "complete": false,
@@ -356,6 +356,7 @@
         "aaii",
         "us-breadth",
         "kr-breadth",
+        "breadth-history",
         "hy-oas",
         "retail-housing-ism",
         "central-bank-policy",
@@ -376,9 +377,7 @@
         "investors-intelligence",
         "kr-macro-vkospi-supply"
       ],
-      "runtimeBlockedCategories": [
-        "breadth-history"
-      ],
+      "runtimeBlockedCategories": [],
       "sourceRegistry": {
         "categoryCount": 22,
         "dailyAuditCoverage": 22,
