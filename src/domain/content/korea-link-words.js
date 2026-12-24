@@ -32,7 +32,7 @@ export const KOREA_LINK_WORDS = Object.freeze({
   // Every meaning ends on what to check next (DESIGN §6.2 C5: the 한국 view's first screen carries its next check).
   meaning: Object.freeze({
     // A sum's sign is a sum, not a run: "한 달 이어진 매도" was said from a negative 20-session sum alone.
-    'buy-early': '하루 순매수이고, 한 주와 한 달 합은 아직 순매도입니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
+    'buy-early': '하루 순매수로는 매도세가 꺾였다고 보기 어렵습니다. 한 주와 한 달 합은 아직 순매도입니다. 한 주 합이 순매수로 돌아서는지가 확인 지점입니다.',
     'buy-turning': '한 주 합이 이날 순매수로 돌아섰고, 한 달 합은 아직 순매도입니다. 한 달 합까지 돌아서는지가 다음에 볼 것입니다.',
     'buy-week': '한 주 합은 순매수, 한 달 합은 아직 순매도입니다. 한 달 합까지 돌아서는지가 다음에 볼 것입니다.',
     // So-what: a rise foreign money sold into has the weaker footing (12/10 phone head carried no consequence).

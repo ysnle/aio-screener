@@ -219,6 +219,7 @@ function mapContributors(
  */
 export function buildMarketBreadthSnapshot(params: {
   readonly asOf: IsoDay;
+  readonly krSession: IsoDay | null;
   readonly history: ColumnarHistory;
   readonly screenerFile: V1ScreenerFile;
   readonly screenerExtended: V1ScreenerExtendedFile | null;
@@ -229,8 +230,22 @@ export function buildMarketBreadthSnapshot(params: {
   for (const [sym, row] of Object.entries(params.screenerExtended?.data ?? {})) {
     allRows.set(sym.toUpperCase(), row);
   }
-  for (const [sym, row] of Object.entries(params.screenerFile.data ?? {})) {
-    allRows.set(sym.toUpperCase(), row);
+  // Use the screener's observation basis. A held core row must not re-enter via extended data.
+  const krSyms = new Set<string>();
+  for (const [sym, raw] of Object.entries(params.screenerFile.data ?? {})) {
+    const upper = sym.trim().toUpperCase();
+    if (!upper || !raw || typeof raw !== 'object') continue;
+    const row = expandRowDefaults(raw, params.screenerFile);
+    const market = detectMarket(upper, row);
+    const session = market === 'KR' ? params.krSession : params.asOf;
+    const day = (market === 'KR' ? asIsoDay(row.observedAt) : null) ??
+      asIsoDay(row.factorSessionDate) ?? asIsoDay(params.screenerFile.factorSessionDateByMarket?.[market]);
+    if (!session || (day && day !== session)) {
+      allRows.delete(upper);
+      continue;
+    }
+    if (market === 'KR') krSyms.add(upper);
+    allRows.set(upper, raw);
   }
 
   const sp500Syms = new Set<string>();
@@ -258,14 +273,6 @@ export function buildMarketBreadthSnapshot(params: {
       : (rawMem as { readonly membership?: readonly string[] } | undefined)?.membership ?? [];
     if (arr.includes('NASDAQ')) nasdaqSyms.add(upper);
     if (arr.includes('RUSSELL2000')) r2kSyms.add(upper);
-  }
-
-  const krSyms = new Set<string>();
-  for (const [sym, raw] of Object.entries(params.screenerFile.data ?? {})) {
-    const upper = sym.trim().toUpperCase();
-    if (!upper || !raw || typeof raw !== 'object') continue;
-    const expanded = expandRowDefaults(raw as Record<string, unknown>, params.screenerFile);
-    if (detectMarket(upper, expanded) === 'KR') krSyms.add(upper);
   }
 
   const indices: BreadthIndexCard[] = [
@@ -327,6 +334,7 @@ export function buildMarketBreadthSnapshot(params: {
   let leaderVcpReady = 0;
   for (const [symbol, raw] of Object.entries(params.screenerFile.data ?? {})) {
     if (!raw || typeof raw !== 'object') continue;
+    if (!allRows.has(symbol.trim().toUpperCase())) continue;
     const row = expandRowDefaults(raw as Record<string, unknown>, params.screenerFile);
     if (detectMarket(symbol.toUpperCase(), row) !== 'US') continue;
     const r3 = finiteOrNull(row.ret3m);

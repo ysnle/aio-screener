@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-17
+last_verified: 2026-12-24
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3128 - v61.18 - 한국 시장 폭과 스크리너가 다른 거래일의 종목을 집계 (2026-12-24)
+
+- symptom/reproduction: 12월 24일 스크리너는 238개 종목을 반영했지만 브리핑은 23일 종가 한 건을 더한 239개로 참여도를 표시했다.
+- root_cause: 시장 폭과 테마 계산에 스크리너의 거래일 보류 조건이 없었다.
+- fix: 시장별 종가 기준일과 일치하는 종목을 집계하고 원본 종목의 개별 조회는 유지한다.
+- violated_rule: R670 종가 기준과 미확인 관측 보류
+- prevention: 서로 다른 거래일의 두 종목을 투입해 전날 값이 분모와 이동평균 비율에 들어오면 실패시킨다.
+- verification/residual: v2 pipeline.test.ts의 혼합 거래일 사례가 수정 전 2종목 50%, 수정 후 1종목 0%로 통과했다.
+- files: v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/breadth-builder.ts, v2/apps/pipeline/src/pipeline.test.ts
 
 ## P3127 - v61.14 - 서로 다른 통화의 종가를 모은 화면에서 하루 등락의 날짜가 사라짐 (2026-12-17)
 

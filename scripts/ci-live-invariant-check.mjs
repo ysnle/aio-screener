@@ -56,7 +56,11 @@ async function main() {
   check('live deployment exposes an exact source SHA', deployment?.schemaVersion === 'aio-deployment.v1' && /^[0-9a-f]{40}$/.test(deployment?.sourceSha || '') && deployment?.appRevision === version && Number.isInteger(deployment?.attestationRunId) && Number.isInteger(deployment?.deploymentRunId));
   let publicConfig;
   try {
-    publicConfig = await verifyV2Pages(deployment, path => path === 'index.html' ? indexResponse : fetchResponse(path));
+    publicConfig = await verifyV2Pages(deployment, path => path === 'index.html' ? indexResponse : fetchResponse(path), report => {
+      console.log('[live-market]', JSON.stringify(report));
+      for (const detail of report.warnings) warn('live market coverage', false, detail);
+      for (const detail of report.conflicts) check('conflicting live close', false, detail);
+    });
   } catch (error) {
     check('live v2 assets and snapshot (R280)', false, error.message);
     publicConfig = JSON.parse(await fetchText('public-config.json'));

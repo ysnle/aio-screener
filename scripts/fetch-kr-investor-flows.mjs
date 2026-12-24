@@ -82,9 +82,13 @@ export function sessionsToRead(previous, nowMs) {
  * every refresh-data cycle (30 minutes) with --if-due: no request until a final session is missing.
  */
 export function krFlowsDue(previous, nowMs) {
-  const have = new Set(Object.values(previous?.markets || {}).flatMap((m) => (m?.investors?.foreign?.series || []).map((p) => p.date)));
-  const latest = sessionsToRead(null, nowMs).at(-1) || null;
-  return latest && !have.has(latest) ? latest : null;
+  const latest = sessionsToRead(null, nowMs).at(-1);
+  if (!latest) return null;
+  // A single foreign flow cannot certify the other market or investor groups.
+  const complete = Object.keys(MARKETS).every(market => INVESTORS.every(({ id }) =>
+    previous?.markets?.[market]?.investors?.[id]?.series?.some(point =>
+      point.date === latest && Number.isFinite(point.value))));
+  return complete ? null : latest;
 }
 
 /** Merged rows per market (new rows replace the same date) → the artifact payload. */

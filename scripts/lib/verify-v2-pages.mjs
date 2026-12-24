@@ -8,7 +8,36 @@ const validDay = day => typeof day === 'string' && isIsoDay(day);
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const arrays = (data, names) => names.every(name => Array.isArray(data[name]));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-export async function verifyV2Pages(deployment, fetchResponse) {
+// Cross-check the actual converted payloads, not the producer's publication clock.
+// Missing inputs can be disclosed as held. Conflicting prices for one close cannot.
+export function marketCoverage(pointer, brief, history, screener) {
+  const warnings = [], conflicts = [], coverage = {};
+  const indices = { US: { '^GSPC': 'spx', '^IXIC': 'nasdaq', '^NDX': 'ndx', '^DJI': 'dow', '^SOX': 'sox', '^RUT': 'rut' },
+    KR: { '^KS11': 'kospi', '^KQ11': 'kosdaq' } };
+  for (const [market, day] of [['US', pointer.usSession], ['KR', pointer.krSession]]) {
+    if (!day) continue;
+    const offset = history.dates.indexOf(day);
+    const rows = screener.rows.filter(row => row.market === market);
+    const matched = rows.filter(row => row.asOf === day).length;
+    coverage[market] = { day, matched, held: rows.length - matched };
+    if (!matched) warnings.push(`${market} screener has no rows for ${day}`);
+    for (const [symbol, field] of Object.entries(indices[market])) {
+      const card = brief.indexCards.find(item => item.symbol === symbol);
+      const close = history.series[field]?.[offset];
+      if (card?.asOf !== day || !Number.isFinite(card.close) || !Number.isFinite(close)) {
+        warnings.push(`${symbol} missing card or history close for ${day}`);
+      } else if (Math.round(card.close * 100) !== Math.round(close * 100)) {
+        conflicts.push(`${symbol} ${day} card=${card.close} history=${close}`);
+      }
+    }
+  }
+  const times = brief.topCatalysts.map(item => Date.parse(item.publishedAt)).filter(Number.isFinite);
+  const latestNews = times.length ? new Date(Math.max(...times)).toISOString() : null;
+  if (!latestNews) warnings.push('No dated news in the published brief');
+  return { coverage, latestNews, warnings, conflicts };
+}
+
+export async function verifyV2Pages(deployment, fetchResponse, observeMarket) {
   if (deployment.appRevision !== 'v' + revision('v2/package.json')) throw new Error('Unexpected v2 app revision');
   const files = deployment.bundle?.files;
   if (deployment.bundle?.schemaVersion !== 'aio-v2-assets.v1' || !files) throw new Error('Missing v2 release asset manifest');
@@ -46,11 +75,13 @@ export async function verifyV2Pages(deployment, fetchResponse) {
     throw new Error('Live snapshot identity mismatch');
   }
   const required = ['brief.json', 'history.json', 'screener-core.json', 'themes.json', 'library.json'];
+  const payloads = {};
   await Promise.all(required.map(async name => {
     const entry = snapshot.files?.[name];
     if (entry?.required !== true || entry.path !== 'snapshots/' + id + '/' + name) throw new Error('Invalid snapshot path: ' + name);
     const bytes = await read('data/' + entry.path, entry.sha256);
     const data = JSON.parse(bytes);
+    if (observeMarket && ['brief.json', 'history.json', 'screener-core.json'].includes(name)) payloads[name] = data;
     // History and library have no snapshotId. History and screener dates may
     // legitimately differ from the market-day session (macro dates or a late feed).
     const scoped = ['brief.json', 'screener-core.json', 'themes.json'].includes(name);
@@ -71,5 +102,6 @@ export async function verifyV2Pages(deployment, fetchResponse) {
       throw new Error('Incomplete snapshot: ' + name);
     }
   }));
+  if (observeMarket) observeMarket(marketCoverage(pointer, payloads['brief.json'], payloads['history.json'], payloads['screener-core.json']));
   return publicConfig;
 }

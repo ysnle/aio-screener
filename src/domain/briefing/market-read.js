@@ -1338,7 +1338,7 @@ export function buildMarketRegime(input = {}) {
         : state === 'favorable' ? `50일선·200일선 위 비율 중 하나라도 ${RULES.breadth.broadAtLeast}% 아래면 중립, ${RULES.breadth.weakBelow}% 아래면 부담`
           : `50일선·200일선 위 종목 비율이 모두 ${RULES.breadth.broadAtLeast}% 이상이면 양호, 하나라도 ${RULES.breadth.weakBelow}% 아래면 부담`;
     axes.push(axis('breadth', state, [
-      ['20일선 위 종목 (단기)', b20 == null ? null : `${fmt(b20, 0)}%`],
+      ['20일선 위 종목 (단기)', b20 == null ? '자료 없음' : `${fmt(b20, 0)}%`],
       ['50일선 위 종목 (중기)', b50 == null ? null : `${fmt(b50, breadthDigits(b50))}%${recordText(rec50)}`],
       ['200일선 위 종목 (장기)', b200 == null ? null : `${fmt(b200, breadthDigits(b200))}%${recordText(rec200)}`],
       ['마감일 상승 종목 비율(보합 제외)', advPct == null ? null : `${fmt(advPct, 0)}%`],

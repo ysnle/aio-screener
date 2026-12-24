@@ -501,10 +501,12 @@ describe('3-index SMA breadth & S&P 500 map builder', () => {
     });
     const res = buildMarketBreadthSnapshot({
       asOf: asIsoDay('2026-12-18')!,
+      krSession: asIsoDay('2026-12-18')!,
       history,
       screenerFile: {
         data: {
-          '005930.KS': { ret3m: 30, pctSma50: -2, pctSma200: -2 },
+          '005930.KS': { observedAt: '2026-12-18', ret3m: 30, pctSma50: -2, pctSma200: -2 },
+          '000660.KS': { observedAt: '2026-12-17', pctSma50: 5, pctSma200: 3 },
           AAPL: { ret3m: 20, pctSma20: 2.0, pctSma50: 5.0, pctSma200: 10.0, ret1d: 1.5 },
           MSFT: { pctSma20: -1.0, pctSma50: -2.0, pctSma200: 3.0, ret1d: -0.5 },
         },
@@ -528,6 +530,7 @@ describe('3-index SMA breadth & S&P 500 map builder', () => {
       },
       breadthContributors: null,
     });
+    expect(res.indices.find(i => i.id === 'korea')).toMatchObject({ memberCount: 1, sma50Pct: 0, sma200Pct: 0 });
     expect(res.leaderTraction).toMatchObject({ eligible: 1, above50And200Count: 1 });
 
     const sp = res.indices.find((i) => i.id === 'sp500')!;

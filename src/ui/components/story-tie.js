@@ -63,6 +63,14 @@ export function renderStoryTie({ documentRef: doc, root, screen, context = {}, n
   const shownHead = head ? { ...head, said: { ...head.said, text: faceUnits(head.said.text) } } : head;
   const faceNode = shownHead ? openingLine(doc, shownHead) : null;
   // `head`: the line is the view's head where the page places the block itself (금리와 환율 › 금리, market.js).
+  // A short history can leave both the day narrative and the bridges empty.
+  if (screen === 'breadth' && headAt && !faceNode && !bridges.length) {
+    const axis = interpretation?.regime?.axes?.find((row) => row.id === 'breadth');
+    const text = axis?.verdictLabel && axis.state !== 'unknown'
+      ? `이동평균선 위 종목 비율로 본 시장 폭 판정은 ${axis.verdictLabel}입니다.`
+      : '종목별 기록이 부족해 시장 폭을 판단하기 어렵습니다.';
+    bridges.push(el(doc, 'p', text + ' 지수 흐름을 여러 종목이 받치는지 확인합니다.', 'opening-line'));
+  }
   const lines = [...(faceNode ? [faceNode] : []), ...bridges, ...(context.extra || []).map((line) => openingLine(doc, line))];
   // Without a face line or a day clause (시장 폭 on a quiet day), the first bridge is the view's head.
   if (lines.length && (headAt || context.head)) lines[0].dataset.headline = '';

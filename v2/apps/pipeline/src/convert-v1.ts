@@ -1069,6 +1069,7 @@ function main(): void {
   const krInvestorFlows = buildKrInvestorFlows(v1KrInvestorFlows);
   const notableMovers = buildNotableMovers(v1MarketDay);
   const marketBreadth = buildMarketBreadthSnapshot({
+    krSession,
     asOf: usSession,
     history,
     screenerFile: v1Screener,
@@ -1188,7 +1189,7 @@ function main(): void {
   const themes = buildThemesSnapshot({
     snapshotId,
     asOf: usSession,
-    screenerRows: screenerBundle.core.rows,
+    screenerRows: screenerBundle.core.rows.filter(row => row.asOf === (row.market === 'KR' ? krSession : usSession)),
     themeMap,
     krThemeMap,
     krStockDb,

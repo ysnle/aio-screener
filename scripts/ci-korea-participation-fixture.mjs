@@ -176,13 +176,21 @@ assert.deepEqual(payload.missingInvestors, [], 'v59.70 no investor type is missi
 {
   const { krFlowsDue } = await import('./fetch-kr-investor-flows.mjs');
   const row = (date) => ({ date, individual: 1, foreign: 1, institution: 1 });
-  const through1202 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-01'), row('2026-12-02')] } });
+  const complete = (...dates) => buildKrInvestorFlows({ rowsByMarket: { kospi: dates.map(row), kosdaq: dates.map(row) } });
+  const through1202 = complete('2026-12-01', '2026-12-02');
   assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T07:25:00Z')), null, '2026-12-03 at 16:25 KST the 12/3 session is not final yet: nothing due');
   assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T09:20:00Z')), '2026-12-03', '2026-12-03 after 18:00 KST the 12/3 session is due');
   assert.equal(krFlowsDue(through1202, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', '2026-12-03 the 13:44Z state (file through 12/2) is a missing session');
-  const through1203 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-02'), row('2026-12-03')] } });
+  const through1203 = complete('2026-12-02', '2026-12-03');
+  for (const market of ['kospi', 'kosdaq']) {
+    for (const investor of ['individual', 'foreign', 'institution']) {
+      const partial = structuredClone(through1203);
+      partial.markets[market].investors[investor].series.pop();
+      assert.equal(krFlowsDue(partial, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', `retry missing ${market} ${investor}`);
+    }
+  }
   assert.equal(krFlowsDue(through1203, Date.parse('2026-12-03T13:44:00Z')), null, '2026-12-03 once read, later cycles read nothing');
-  const through1204 = buildKrInvestorFlows({ rowsByMarket: { kospi: [row('2026-12-03'), row('2026-12-04')] } });
+  const through1204 = complete('2026-12-03', '2026-12-04');
   assert.equal(krFlowsDue(through1204, Date.parse('2026-12-05T03:00:00Z')), null, '2026-12-03 a weekend after a read Friday is not due');
   assert.equal(krFlowsDue(null, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', '2026-12-03 no artifact: due');
   const refreshData = readFileSync(new URL('../.github/workflows/refresh-data.yml', import.meta.url), 'utf8');

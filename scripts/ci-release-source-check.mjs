@@ -4,12 +4,28 @@
 import assert from 'node:assert/strict';
 import { readFileSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { verifyV2Pages } from './lib/verify-v2-pages.mjs';
+import { marketCoverage, verifyV2Pages } from './lib/verify-v2-pages.mjs';
 import { decideReleaseSource, firstParentChain, sourceCommitOf } from './resolve-release-source.mjs';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+
+{
+  const usSession = '2026-12-23', krSession = '2026-12-24';
+  const brief = { indexCards: [{ symbol: '^GSPC', asOf: usSession, close: 100 },
+    { symbol: '^KS11', asOf: krSession, close: 201 }], topCatalysts: [] };
+  const history = { dates: [usSession, krSession], series: { spx: [100, null], kospi: [200, 201] } };
+  const inspect = () => marketCoverage({ usSession, krSession }, brief, history, { rows: [
+    { market: 'KR', asOf: usSession }, { market: 'KR', asOf: krSession }] });
+  assert.deepEqual(inspect().conflicts, []);
+  assert.equal(inspect().coverage.KR.held, 1);
+  assert.ok(inspect().warnings.some(message => message.includes('No dated news')));
+  history.series.kospi[1] = 200;
+  assert.match(inspect().conflicts[0], /KS11/);
+  brief.topCatalysts.push({ publishedAt: '2026-12-24T07:02:30-05:00' });
+  assert.equal(inspect().latestNews, '2026-12-24T12:02:30.000Z');
+}
 import { fileURLToPath } from 'node:url';
 import { PRODUCER_WRITTEN_PATHS } from './lib/data-publish-sets.mjs';
 import { failureBlocks } from './lib/qa-live-data.mjs';

@@ -35,6 +35,7 @@ import { createPersonalProviderTransport } from '../data/providers/personal-tran
 import { describeSharedConnection } from '../domain/ai/shared-connection.js';
 import { isKnownSymbol, resolveHoldingInput, resolveRegisteredName, searchCandidates } from '../domain/instruments/resolve-name.js';
 import { hasFinalConsonant } from '../domain/content/korean-particle.js';
+import { faceUnits } from '../domain/content/face-terms.js';
 import { stripEvidenceIds } from '../domain/briefing/evidence-text.js';
 import { releaseAtMs, formatKstWhen } from '../domain/briefing/schedule.js';
 import { groupNewsStories, isNewsRevision, newsArticleKey, resolveNewsIssuers } from '../domain/news/stories.js';
@@ -314,7 +315,7 @@ export function installCompatibilityGlobals(root = globalThis) {
   // registries above — never at boot. Exact symbol only; listed:null means it could not be checked (never accept).
   window._aioCheckUsListing = (symbol) => isListedUsSymbol(symbol);
   // The legacy analysis sink and macro calendar read these native rules (one owner each).
-  window._aioStripEvidenceIds = stripEvidenceIds;
+  window._aioStripEvidenceIds = (text) => faceUnits(stripEvidenceIds(text));
   window._aioMacroReleaseNotYet = (key, date, nowMs, today) => {
     const at = releaseAtMs(key, date);
     return Number.isFinite(at) ? at > nowMs : date >= today;

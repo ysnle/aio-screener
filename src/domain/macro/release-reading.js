@@ -172,6 +172,7 @@ function headWhy(reaction, reactionSaid) {
   if (Math.abs(reaction.tnxBp) < RATE_DAY_MOVE_BP && Number.isFinite(reaction.spxPct) && Math.abs(reaction.spxPct) >= 1) {
     return ` 발표일 채권 금리가 거의 그대로여서, 그날 S&P 500 ${reaction.spxPct < 0 ? '하락' : '상승'}의 이유를 이 발표에서 찾기는 어렵습니다.`;
   }
+  if (Math.abs(reaction.tnxBp) < RATE_DAY_MOVE_BP) return ' 발표일 채권 금리가 거의 그대로여서 금리에 미친 영향은 뚜렷하지 않습니다.';
   return ` 발표일 ${reactionSaid}.`;
 }
 
