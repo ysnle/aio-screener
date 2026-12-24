@@ -16,7 +16,8 @@
 //   H4 no loss     — every observed (session, value) survives as the owner value, a revision, or a held row.
 //   H5 provisional — a session with a firm read on record has a firm owner (the provisional close yielded, value and
 //                    relation), and a provisional read never changes a firm owner's value.
-//   B1 backfill    — a bar never overwrites a completed record of its own session and always replaces another session's.
+//   B1 backfill    — a bar preserves an exact close for its session and replaces another session's.
+//   B2 upgrade     — a daily close supersedes an hourly approximation, including when their values agree.
 //                    A carried-forward placeholder is another session's value, so a bar always replaces it; a
 //                    provisional close is no completed record, so a bar always replaces it too.
 //                    A bar equal to the record in value and in everything but its check time is the same
@@ -91,6 +92,9 @@ const VARIANTS = [
   ] },
   { label: '잠정 읽기가 확정 값을 고침', expect: ['H5'], chart: false, replacements: [
     ['const provisionalRead = isProvisionalClose(meta) && !isProvisionalClose(ownerMeta);', 'const provisionalRead = false;'],
+  ] },
+  { label: '시간봉 근삿값을 일봉이 대체하지 못함', expect: ['B2'], chart: false, replacements: [
+    ['&& !upgrade && meta?.valueBasis', '&& meta?.valueBasis'],
   ] },
   { label: '백필이 잠정 종가를 남김', expect: ['B1'], chart: false, replacements: [
     ['if (!carried && !offSession && !provisional && readNumber', 'if (!carried && !offSession && readNumber'],
@@ -252,6 +256,15 @@ function explore({ holdRepeatedSessions, mergeBackfillBars }, chart, variant) {
       if (completed && sessionOf(prior) === DATES[i] && row[FIELD] !== prior[FIELD]) note('B1:backfill:same-session-overwritten', before, merged);
       if (completed && sessionOf(prior) !== DATES[i] && row[FIELD] !== value) note('B1:backfill:other-session-kept', before, merged);
       if (provisionalPrior && row[FIELD] !== value) note('B1:backfill:provisional-kept', before, merged);
+      if (completed && sessionOf(prior) === DATES[i]) {
+        const approx = clone(prior);
+        approx.fieldMeta[FIELD].closeApproximate = true;
+        const upgraded = [clone(approx)];
+        mergeBackfillBars(upgraded, { [DATES[i]]: bar }, [FIELD]);
+        transitions++;
+        if (upgraded[0][FIELD] !== value || upgraded[0].fieldMeta[FIELD].closeApproximate)
+          note('B2:backfill:approximation-kept', [approx], upgraded);
+      }
     }
   }
   return { violations, states, transitions };

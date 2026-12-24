@@ -434,6 +434,30 @@ if (!/const officialDate = String\(officialFx\?\.observedAt/.test(fetchDataSourc
 // completed record of the bar's own session still wins.
 {
   const { mergeBackfillBars } = await import('./producer/history.mjs');
+  const { backfillCloseMeta, hasRecordedCoreClose } = await import('./producer/history.mjs');
+  const intraday = Date.parse('2026-12-23T19:21:10Z');
+  const quotes = { '^GSPC': { observedMarketSession: 'CURRENT_SESSION' } };
+  const saved = { date: '2026-12-23', spx: 7300, fieldMeta: { spx: {
+    ...backfillCloseMeta('2026-12-22'), observationRelation: 'carried-forward', observedAt: '2026-12-22T21:10:00Z'
+  } } };
+  if (!hasRecordedCoreClose([saved], intraday, quotes) || hasRecordedCoreClose([], intraday, quotes)
+      || hasRecordedCoreClose([saved], intraday, {}) || hasRecordedCoreClose([saved], intraday + 3 * 3600000, quotes))
+    fail('reuse a saved core close only during the next open session');
+  for (const override of [{ closeApproximate: true }, { sessionDate: '2026-12-21' }, { marketSession: 'CURRENT_SESSION' }]) {
+    const row = { ...saved, fieldMeta: { spx: { ...saved.fieldMeta.spx, ...override } } };
+    if (hasRecordedCoreClose([row], intraday, quotes)) fail('unverified core close accepted');
+  }
+  for (const approximate of [false, true]) {
+    const date = '2026-12-23';
+    const rows = [{ date, fieldMeta: {} }];
+    const evidence = backfillCloseMeta(date, approximate);
+    mergeBackfillBars(rows, { [date]: { vvix: 90, fieldMeta: { vvix: evidence } } }, ['vvix']);
+    const meta = rows[0].fieldMeta.vvix;
+    if (meta.marketSession !== 'COMPLETED' || meta.valueBasis !== 'latest-completed-close' ||
+        meta.sessionDate !== date || !!meta.closeApproximate !== approximate) fail('VVIX backfill lost close evidence');
+    mergeBackfillBars(rows, { [date]: { vvix: 91, fieldMeta: { vvix: backfillCloseMeta(date) } } }, ['vvix']);
+    if (rows[0].vvix !== (approximate ? 91 : 90)) fail('only an approximate backfill may yield to a daily close');
+  }
   const morningCut = { observedAt: '2026-10-20T13:30:00.000Z', valueBasis: 'previous-completed-close', observationRelation: 'previous-completed-close', sessionDate: '2026-10-20' };
   const closeRecord = { observedAt: '2026-10-22T20:31:48.000Z', valueBasis: 'provider-current-value', observationRelation: 'latest-completed-close' };
   const hist = [

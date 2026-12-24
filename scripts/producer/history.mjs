@@ -184,6 +184,14 @@ export function heldUsSessionFields(hist, nowMs = Date.now(), lookbackDays = 10,
 const AUX_HIST_SYMBOLS = Object.freeze(['^SOX', '^MOVE', '^SKEW', '^VIX9D', 'EURUSD=X', 'GBPUSD=X', 'CNY=X', 'AUDUSD=X']);
 const AUX_HIST_FIELDS = new Set(AUX_HIST_SYMBOLS.map((sym) => HIST_SYMBOLS[sym]));
 
+// Both callers have checked session completion. An hourly substitute stays replaceable.
+export function backfillCloseMeta(sessionDate, approximate = false) {
+  return {
+    sessionDate, marketSession: 'COMPLETED', valueBasis: 'latest-completed-close',
+    ...(approximate ? { closeApproximate: true } : {}),
+  };
+}
+
 async function backfillHistory(hist, syms = Object.keys(HIST_SYMBOLS)) {
   const byDate = {};
   const results = await mapLimit(syms, 4, async (sym) => ({ sym, rows: await fetchHistory(sym, '1y') }));
@@ -216,9 +224,8 @@ async function backfillHistory(hist, syms = Object.keys(HIST_SYMBOLS)) {
         // Every history fieldMeta must declare how the timestamp was obtained.
         // This backfill lane published neither marker, so a row it wrote last would fail
         // the artifact gate that requires an observation relation on every market field.
-        observationRelation: 'latest-completed-close',
+        ...backfillCloseMeta(sessionDate), observationRelation: 'latest-completed-close',
         observedAtSource: row.observedAt ? 'provider-current' : 'unavailable',
-        sessionDate, // The bar's own session (its open stamp's local date)
       };
     }
     // A US session the daily chart lists with an empty close takes that session's last hourly close, marked
@@ -236,7 +243,7 @@ async function backfillHistory(hist, syms = Object.keys(HIST_SYMBOLS)) {
       byDate[date].fieldMeta[field] = {
         observedAt: filled.openAt, fetchedAt: new Date().toISOString(), lastSuccessfulAt: new Date().toISOString(),
         source: 'Yahoo chart (60m)', sourceKind: 'T3_PUBLIC_DELAYED', allowedUse: 'research-history',
-        observationRelation: 'latest-completed-close', observedAtSource: 'provider-current', sessionDate: date, closeApproximate: true,
+        ...backfillCloseMeta(date, true), observationRelation: 'latest-completed-close', observedAtSource: 'provider-current',
       };
     }
   }
@@ -292,7 +299,8 @@ export function mergeBackfillBars(hist, byDate, fields = HIST_FIELDS) {
         const barSession = byDate[date].fieldMeta?.[f]?.sessionDate || date;
         // A provisional close (the 17:00 ET print) is not its session's completed record; the bar replaces it.
         const provisional = isProvisionalClose(meta);
-        if (!carried && !offSession && !provisional && readNumber(existing[f]) != null && meta?.valueBasis && (!ownSession || ownSession === barSession)) continue;
+        const upgrade = meta?.closeApproximate && byDate[date].fieldMeta?.[f]?.valueBasis === 'latest-completed-close' && !byDate[date].fieldMeta[f].closeApproximate;
+        if (!carried && !offSession && !provisional && readNumber(existing[f]) != null && !upgrade && meta?.valueBasis && (!ownSession || ownSession === barSession)) continue;
         // The same bar read again (same value, same observation) keeps the stamp it was first checked at. Every
         // cycle used to restamp ~250 old rows' check time while 0-3 values changed, so each commit rewrote the whole file.
         if (existing[f] === byDate[date][f] && sameObservation(meta, byDate[date].fieldMeta?.[f])) continue;
@@ -852,6 +860,25 @@ export function continuousReopenPrint(symbol, observedAt) {
 //     차트가 하드코딩 시드 배열에 의존하는 근본 원인. 하루 1건(같은 날은 최신값으로 upsert =
 //     마지막 실행이 종가에 가까움)씩 핵심 지표를 append → 시간이 지나면 사이트가 자체 실데이터 사용.
 // 핵심 심볼(SPX/VIX) 없으면 스킵(널 레코드 오염 방지). ~420일(14개월) cap.
+// An intraday feed may offer only approximate previous closes for both indices.
+// The same UTC bucket already holds the exact prior close from the morning run.
+// The sparse upsert preserves that evidence without stamping a new observation.
+export function hasRecordedCoreClose(hist, nowMs, quotes) {
+  const session = latestCompletedUsSession(nowMs)?.date;
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  if (!session || session >= today) return false;
+  const row = hist.find((item) => item.date === today);
+  return [['^GSPC', 'spx'], ['^VIX', 'vix']].some(([symbol, field]) => {
+    const quote = quotes[symbol];
+    const meta = row?.fieldMeta?.[field];
+    return ['CURRENT_SESSION', 'DELAYED_IN_SESSION'].includes(quote?.observedMarketSession)
+      && histValueWithinPlausibility(field, row?.[field]) && Number.isFinite(row?.[field])
+      && meta?.marketSession === 'COMPLETED' && !meta.closeApproximate
+      && ['latest-completed-close', 'previous-completed-close'].includes(meta.valueBasis)
+      && meta.sessionDate === session && Date.parse(meta.observedAt) <= nowMs;
+  });
+}
+
 export async function updateHistory(data, marketSnapshot = null, officialFx = null) {
   try {
     const snapshotBySym = new Map((marketSnapshot?.quotes || []).map((row) => [row.instrumentId, row]));
@@ -927,7 +954,10 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
       console.warn(`[fetch-data] history: ${field}(${symbol})=${value} 이 타당 범위 밖 — 관측으로 기록하지 않음`);
       return null;
     };
-    if (pick('^GSPC') === null && pick('^VIX') === null) {
+    let hist = [];
+    try { hist = readHistoryRows(JSON.parse(await readFile(HIST, 'utf8'))); } catch { /* 최초 실행 */ } // v1 or history.v2
+    if (pick('^GSPC') === null && pick('^VIX') === null &&
+        !hasRecordedCoreClose(hist, Date.parse(data.meta?.generatedAt || '') || Date.now(), bySymQuote)) {
       console.warn('[fetch-data] history: 핵심 심볼(SPX/VIX) 없음 — 히스토리 갱신 스킵');
       return null;
     }
@@ -992,8 +1022,6 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
       fg: fgCurrent ? data.fearGreed.score : null,
       fieldMeta,
     };
-    let hist = [];
-    try { hist = readHistoryRows(JSON.parse(await readFile(HIST, 'utf8'))); } catch { /* 최초 실행 */ } // v1 or history.v2
     // CNN publishes a dated historical series in the same response as the
     // current Fear & Greed value. Backfill those observations with their real
     // dates instead of waiting 60 future refresh cycles or inventing history.
