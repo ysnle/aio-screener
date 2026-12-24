@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-24T00:52:36.821Z",
-  "attemptedAt": "2026-12-24T00:52:36.821Z",
-  "lastSuccessfulAt": "2026-12-24T00:52:36.821Z",
+  "generatedAt": "2026-12-24T01:24:42.793Z",
+  "attemptedAt": "2026-12-24T01:24:42.793Z",
+  "lastSuccessfulAt": "2026-12-24T01:24:42.793Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-10T00:52:31.006Z",
-  "until": "2026-12-24T00:52:31.006Z",
+  "since": "2026-12-10T01:24:38.173Z",
+  "until": "2026-12-24T01:24:38.173Z",
   "current24hWindow": {
     "start": "2026-12-22T23:00:00.000Z",
     "end": "2026-12-23T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 947,
-      "freshCount": 38,
+      "freshCount": 18,
       "eligibleTextCount": 922,
       "selectedCount": 120,
       "error": null,
@@ -104,20 +104,20 @@
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21753
+      "lastPostId": 21754
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 705,
-      "freshCount": 39,
-      "eligibleTextCount": 705,
+      "count": 704,
+      "freshCount": 38,
+      "eligibleTextCount": 704,
       "selectedCount": 123,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74505
+      "lastPostId": 74509
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1878,
-  "retainedItemCount": 426,
+  "count": 1877,
+  "retainedItemCount": 413,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1878,
-    "eligibleTextCount": 1853,
+    "observedCount": 1877,
+    "eligibleTextCount": 1852,
     "mediaOnlyCount": 25,
-    "mediaAttachedCount": 717,
-    "photoPostCount": 614,
+    "mediaAttachedCount": 718,
+    "photoPostCount": 615,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
     "highSignalCount": 463,
-    "broadSignalCount": 896,
+    "broadSignalCount": 897,
     "selectedRawCount": 363,
     "selectedEligibleCount": 363,
     "selectedRawCoveragePct": 19.6,
@@ -160,33 +160,33 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "ai-policy": 233,
-    "semi": 596,
+    "semi": 598,
+    "healthcare": 89,
+    "optical": 12,
+    "earnings": 199,
+    "kr-market": 84,
+    "market-note": 634,
+    "ai-policy": 232,
     "geo": 231,
-    "market-note": 637,
-    "earnings": 198,
-    "macro": 321,
-    "power": 243,
-    "healthcare": 88,
+    "macro": 320,
+    "power": 242,
     "credit": 79,
     "equity": 96,
-    "kr-market": 82,
     "japan": 62,
     "flows": 46,
     "media-only": 24,
-    "optical": 11,
     "insider": 3,
     "crypto": 2
   },
   "tickerCounts": {
+    "NVDA": 229,
+    "000660.KS": 40,
     "OKTA": 2,
     "TSLA": 25,
-    "000660.KS": 39,
-    "NVDA": 228,
     "AAPL": 19,
     "GOOG": 70,
     "MU": 76,
-    "AVGO": 29,
+    "AVGO": 28,
     "AMD": 21,
     "RKLB": 2,
     "005930.KS": 49,
@@ -274,20 +274,20 @@
     "SMTC": 1
   },
   "themes": [
-    "Market Notes (637 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:...",
-    "Semiconductors/Memory (596 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할...",
-    "Macro/Rates (321 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를 보호하면서 미국 내 생산시설 확대를 위한 중국과의 협의를 지속할 방침. • 미국의 11월 개인소비지출(PCE)...",
-    "AI Power/Grid (243 posts in 14-day research window): 샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는...",
-    "AI Policy/Export Controls (233 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "Geopolitics (231 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한 공격과 관련해 긴급한 사안은 없다고 발언 - N12 · 이스라엘 당국자, 향후 수주 내 이란에 대한 공격은 없을...",
-    "Earnings/Corporate (198 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Market Notes (634 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
+    "Semiconductors/Memory (598 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로...",
+    "Macro/Rates (320 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
+    "AI Power/Grid (242 posts in 14-day research window): 샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는...",
+    "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "Geopolitics (231 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Earnings/Corporate (199 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Equity/Analyst (96 posts in 14-day research window): 애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 228,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할..."
+      "count": 229,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
       "key": "MU",
@@ -297,7 +297,7 @@
     {
       "key": "GOOG",
       "count": 70,
-      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한 공격과 관련해 긴급한 사안은 없다고 발언 - N12 · 이스라엘 당국자, 향후 수주 내 이란에 대한 공격은 없을..."
+      "text": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
       "key": "AMZN",
@@ -316,8 +316,8 @@
     },
     {
       "key": "000660.KS",
-      "count": 39,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할..."
+      "count": 40,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
       "key": "TSM",
@@ -326,18 +326,18 @@
     },
     {
       "key": "AVGO",
-      "count": 29,
+      "count": 28,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과...."
     },
     {
       "key": "TSLA",
       "count": 25,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할..."
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
       "key": "AMD",
       "count": 21,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할..."
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
       "key": "ORCL",
@@ -352,8 +352,8 @@
       "topics": [
         "macro"
       ],
-      "count": 321,
-      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를 보호하면서 미국 내 생산시설 확대를 위한 중국과의 협의를 지속할 방침. • 미국의 11월 개인소비지출(PCE)..."
+      "count": 320,
+      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
       "id": "geo",
@@ -362,7 +362,7 @@
         "geo"
       ],
       "count": 231,
-      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한 공격과 관련해 긴급한 사안은 없다고 발언 - N12 · 이스라엘 당국자, 향후 수주 내 이란에 대한 공격은 없을..."
+      "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
       "id": "credit",
@@ -371,7 +371,7 @@
         "credit"
       ],
       "count": 79,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥: 25,028.96 (+1.14%) • 러셀 2000: 2,688.78 (+0.45%) • VIX:..."
+      "focus": ">>AI 투자 회의론과 증시 급락, 대만 기업의 내년 해외 자금조달 난이도 상승 (대만경제일보) •대만 기업들은 올해 AI 투자 열풍에 힘입어 해외 자금조달 규모가 사상 최대치를 기록했으나, 최근 AI 투자..."
     },
     {
       "id": "semi",
@@ -379,8 +379,8 @@
       "topics": [
         "semi"
       ],
-      "count": 596,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표. 지속적인 보안 침투 테스트 및 취약점 검증 기술을 자체 Cortex 플랫폼과 Unit 42 서비스에 통합할..."
+      "count": 598,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로..."
     },
     {
       "id": "optical",
@@ -388,8 +388,8 @@
       "topics": [
         "optical"
       ],
-      "count": 11,
-      "focus": "No retained full-text sample; 11 observed posts in the 14-day research window."
+      "count": 12,
+      "focus": "No retained full-text sample; 12 observed posts in the 14-day research window."
     },
     {
       "id": "power",
@@ -397,7 +397,7 @@
       "topics": [
         "power"
       ],
-      "count": 243,
+      "count": 242,
       "focus": "샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만, OpenAI의 안전에 대한 약속은 정부가 AI를 규제하는지 여부나 규제 방식에 달려 있지 않습니다. 우리는..."
     },
     {
@@ -406,7 +406,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 233,
+      "count": 232,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -415,8 +415,8 @@
       "topics": [
         "kr-market"
       ],
-      "count": 82,
-      "focus": "코스피 야간선물 1.6% 상승 마감"
+      "count": 84,
+      "focus": "•위안화 환율은 SOX를 약 9개월 선행 •향후 3-6개월 글로벌 성장주 바닥 구간"
     },
     {
       "id": "equity",
@@ -442,7 +442,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 198,
+      "count": 199,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -451,7 +451,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 88,
+      "count": 89,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
     },
     {
@@ -487,8 +487,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 637,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 23일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 49,781.23 (-0.04%) • S&P 500: 7,318.07 (-0.42%) • 나스닥:..."
+      "count": 634,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     }
   ],
   "pageMap": {
@@ -747,20 +747,17 @@
       "datetime": "2026-12-23T21:27:56.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
       "tickers": [
         "NVDA",
         "AMD",
         "TSLA",
         "000660.KS"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
+      ]
     },
     {
       "id": "insidertracking/72334",
@@ -769,10 +766,7 @@
       "datetime": "2026-12-23T21:26:15.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -782,10 +776,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72329",
@@ -794,9 +788,7 @@
       "datetime": "2026-12-23T21:19:03.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
@@ -806,11 +798,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
+      ]
     },
     {
       "id": "insidertracking/72328",
@@ -819,18 +811,15 @@
       "datetime": "2026-12-23T21:17:53.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를..."
+      ]
     },
     {
       "id": "insidertracking/72322",
@@ -1641,6 +1630,64 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74509",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74509",
+      "datetime": "2026-12-24T01:12:45.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "semi",
+        "healthcare"
+      ],
+      "lead": 2,
+      "score": 52,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 3,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": ">>모건스탠리 연간 헤지펀드 보고서: 평균 수익률 2.2%, 메모리 반도체에 대한 극단적 쏠림과 대규모 이탈, 현재 제약·바이오 업종에 극단적 비중 확대 •모건스탠리의 연말 보고서는 2026년 헤지펀드 시장의..."
+    },
+    {
+      "id": "HANAchina/74508",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74508",
+      "datetime": "2026-12-24T01:08:53.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "semi",
+        "optical",
+        "earnings"
+      ],
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중지이노라이트 : 2027년 실제 출하량은 계속 빠른 증가세를 유지할 것으로 예상 •중지이노라이트는 12월 23일 컨콜에서 업계 전체 관점에서 볼 때 일부 고객사의 2027년 가이던스 조정이 업계 광모듈..."
+    },
+    {
+      "id": "bornlupin/21754",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21754",
+      "datetime": "2026-12-24T01:08:00.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "semi",
+        "kr-market",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 68,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "000660.KS"
+      ],
+      "summary": "로이터) SK하이닉스, AI·반도체 산업에 100억 달러 투자 SK하이닉스는 2027년 AI 및 반도체 산업의 투자 기회를 확보하기 위해 외부 운용 펀드를 통해 100억 달러(약 13조4,000억원)를 투자..."
+    },
+    {
       "id": "HANAchina/74504",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74504",
@@ -1659,7 +1706,7 @@
         "documents": []
       },
       "tickers": [],
-      "summary": ">>메모리늬 ‘극단적인 쏠림’과 ‘처참한 상황’ (중국언론) •헤지펀드의 메모리 익스포저 변화. 연초 3.8%에서 최고 12.6%까지 상승했으며, 12월 중순에는 2.6%로 하락 •정점이었던 6월 말에는 단..."
+      "summary": ">>메모리 포지션의 ‘극단적인 쏠림’과 ‘처참한 상황’ (중국언론) •헤지펀드의 메모리 익스포저 변화. 연초 3.8%에서 최고 12.6%까지 상승했으며, 12월 중순에는 2.6%로 하락 •정점이었던 6월..."
     },
     {
       "id": "HANAchina/74503",
@@ -1901,8 +1948,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "로이터에 따르면 스페이스X가 우크라이나에서 무인기(UAV)의 스타링크 위성통신 무단 사용 사례를 대규모로 적발. 스페이스X에 따르면 상당수의 무인기가 계약서에 명시된 군용 단말기 대신 일반 소매점에서 구매한..."
+      "summary": "로이터에 따르면 스페이스X가 우크라이나에서 무인기(UAV)의 스타링크 위성통신 무단 사용 사례를 대규모로 적발. 스페이스X에 따르면 상당수의 무인기가 계약서에 명시된 군용 단말기 대신 일반 소매점에서 구매한...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72341",
@@ -1913,13 +1960,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%"
+      ]
     },
     {
       "id": "insidertracking/72340",
@@ -1930,7 +1977,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -1939,10 +1985,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X"
+      ]
     },
     {
       "id": "insidertracking/72339",
@@ -1951,10 +1997,11 @@
       "datetime": "2026-12-23T21:30:21.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "healthcare"
+        "market-note"
       ],
       "score": 60,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Concentra Holdings Parent · Glaukos · Haemonetics · Relay Therapeutics ·...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -1969,8 +2016,7 @@
         "THC",
         "COKE",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Concentra Holdings Parent · Glaukos · Haemonetics · Relay Therapeutics ·..."
+      ]
     },
     {
       "id": "insidertracking/72337",
@@ -1979,18 +2025,16 @@
       "datetime": "2026-12-23T21:28:21.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "earnings"
+        "equity"
       ],
       "score": 73,
       "hasText": true,
+      "summary": "애널리스트 평가 투자의견 상향 • 스페이스X (SPCX) - 에르스테 그룹 | Buy로 상향 - AI 인프라 사업의 성장 잠재력을 긍정적으로 평가. 목표주가 상향 • 스페이스X (SPCX) - 스티펠 -...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AVGO"
-      ],
-      "summary": "애널리스트 평가 투자의견 상향 • 스페이스X (SPCX) - 에르스테 그룹 | Buy로 상향 - AI 인프라 사업의 성장 잠재력을 긍정적으로 평가. 목표주가 상향 • 스페이스X (SPCX) - 스티펠 -..."
+      ]
     },
     {
       "id": "insidertracking/72336",
@@ -1999,20 +2043,17 @@
       "datetime": "2026-12-23T21:27:56.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
       "tickers": [
         "NVDA",
         "AMD",
         "TSLA",
         "000660.KS"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
+      ]
     },
     {
       "id": "insidertracking/72334",
@@ -2021,10 +2062,7 @@
       "datetime": "2026-12-23T21:26:15.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2034,10 +2072,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72330",
@@ -2046,7 +2084,7 @@
       "datetime": "2026-12-23T21:22:57.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2056,8 +2094,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 24일 미장 마감 S&P 500 - 7,378.44 +0.82% 다우 30 - 50,106.46 +0.65% 나스닥 - 25,028.96 +1.14% 러셀 2000 - 2,688.78..."
+      "summary": "2026년 12월 24일 미장 마감 S&P 500 - 7,378.44 +0.82% 다우 30 - 50,106.46 +0.65% 나스닥 - 25,028.96 +1.14% 러셀 2000 - 2,688.78...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72329",
@@ -2066,9 +2104,7 @@
       "datetime": "2026-12-23T21:19:03.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
@@ -2078,11 +2114,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
+      ]
     },
     {
       "id": "bornlupin/21743",
@@ -2106,18 +2142,15 @@
       "datetime": "2026-12-23T21:17:53.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를..."
+      ]
     },
     {
       "id": "HANAchina/74492",
@@ -2542,14 +2575,14 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 73,
       "hasText": true,
+      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에...",
+      "lead": 1,
       "tickers": [
         "ORCL",
         "SPGI"
-      ],
-      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에..."
+      ]
     },
     {
       "id": "bornlupin/21737",
@@ -6797,41 +6830,6 @@
       ]
     },
     {
-      "id": "HANAchina/74255",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74255",
-      "datetime": "2026-12-18T21:29:25.000Z",
-      "localDateKst": "2026-12-19",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>미국 중장기 국채, 6년간 5차례 단기채 수익률 하회…40여 년 만에 최악의 상대 성과, 반전 기회 오나? •미국 중장기 국채는 올해도 현금성 자산 수익률을 밑돌 전망, 6년 동안 5차례 단기 자산보다...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74253",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74253",
-      "datetime": "2026-12-18T21:26:31.000Z",
-      "localDateKst": "2026-12-19",
-      "tags": [
-        "market-note"
-      ],
-      "score": 95,
-      "hasText": true,
-      "summary": ">>AI 버블, 과거 인프라 투자 버블의 전철 밟나? Bernstein, 200년 역사에서 도출한 5가지 핵심 질문 •Bernstein은 19세기 철도 투자 열풍부터 2000년 전후 인터넷·광섬유 버블까지 약...",
-      "tickers": [
-        "NVDA",
-        "AMZN",
-        "NFLX",
-        "EQIX",
-        "DLR"
-      ]
-    },
-    {
       "id": "insidertracking/72015",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72015",
@@ -8217,23 +8215,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "bornlupin/21594",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21594",
-      "datetime": "2026-12-14T21:10:18.000Z",
-      "localDateKst": "2026-12-15",
-      "tags": [
-        "earnings"
-      ],
-      "score": 97,
-      "hasText": true,
-      "summary": "오라클(ORCL) FY27 2분기 실적 (시간외 +4.5%) 매출: 220.9억 달러 (예상 213.2억 달러), YoY +38% 조정 EPS: 2.04달러 (예상 1.89달러), YoY -10% RPO:...",
-      "tickers": [
-        "GOOG",
-        "ORCL"
-      ]
     }
   ],
   "current24hItems": [
@@ -8308,8 +8289,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "로이터에 따르면 스페이스X가 우크라이나에서 무인기(UAV)의 스타링크 위성통신 무단 사용 사례를 대규모로 적발. 스페이스X에 따르면 상당수의 무인기가 계약서에 명시된 군용 단말기 대신 일반 소매점에서 구매한..."
+      "summary": "로이터에 따르면 스페이스X가 우크라이나에서 무인기(UAV)의 스타링크 위성통신 무단 사용 사례를 대규모로 적발. 스페이스X에 따르면 상당수의 무인기가 계약서에 명시된 군용 단말기 대신 일반 소매점에서 구매한...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72341",
@@ -8320,13 +8301,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%",
+      "lead": 1,
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 증권거래위원회(SEC) 공시에 따르면 마이크론이 2026년 12월 18일 기준 울프스피드의 지분 9.6%를 경영권 참여 목적 없이 보유하고 있다고 신고. 울프스피드 애프터 +2%"
+      ]
     },
     {
       "id": "insidertracking/72340",
@@ -8337,7 +8318,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
       "media": {
@@ -8346,10 +8326,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→스페이스X"
+      ]
     },
     {
       "id": "insidertracking/72339",
@@ -8358,10 +8338,11 @@
       "datetime": "2026-12-23T21:30:21.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "healthcare"
+        "market-note"
       ],
       "score": 60,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Concentra Holdings Parent · Glaukos · Haemonetics · Relay Therapeutics ·...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -8376,8 +8357,7 @@
         "THC",
         "COKE",
         "AHR"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 헬스케어 · Axogen · Concentra Holdings Parent · Glaukos · Haemonetics · Relay Therapeutics ·..."
+      ]
     },
     {
       "id": "insidertracking/72337",
@@ -8386,18 +8366,16 @@
       "datetime": "2026-12-23T21:28:21.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "earnings"
+        "equity"
       ],
       "score": 73,
       "hasText": true,
+      "summary": "애널리스트 평가 투자의견 상향 • 스페이스X (SPCX) - 에르스테 그룹 | Buy로 상향 - AI 인프라 사업의 성장 잠재력을 긍정적으로 평가. 목표주가 상향 • 스페이스X (SPCX) - 스티펠 -...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AVGO"
-      ],
-      "summary": "애널리스트 평가 투자의견 상향 • 스페이스X (SPCX) - 에르스테 그룹 | Buy로 상향 - AI 인프라 사업의 성장 잠재력을 긍정적으로 평가. 목표주가 상향 • 스페이스X (SPCX) - 스티펠 -..."
+      ]
     },
     {
       "id": "insidertracking/72336",
@@ -8406,20 +8384,17 @@
       "datetime": "2026-12-23T21:27:56.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "equity"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
       "tickers": [
         "NVDA",
         "AMD",
         "TSLA",
         "000660.KS"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
+      ]
     },
     {
       "id": "insidertracking/72334",
@@ -8428,10 +8403,7 @@
       "datetime": "2026-12-23T21:26:15.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "credit",
-        "macro",
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8441,10 +8413,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72330",
@@ -8453,7 +8425,7 @@
       "datetime": "2026-12-23T21:22:57.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -8463,8 +8435,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "2026년 12월 24일 미장 마감 S&P 500 - 7,378.44 +0.82% 다우 30 - 50,106.46 +0.65% 나스닥 - 25,028.96 +1.14% 러셀 2000 - 2,688.78..."
+      "summary": "2026년 12월 24일 미장 마감 S&P 500 - 7,378.44 +0.82% 다우 30 - 50,106.46 +0.65% 나스닥 - 25,028.96 +1.14% 러셀 2000 - 2,688.78...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72329",
@@ -8473,9 +8445,7 @@
       "datetime": "2026-12-23T21:19:03.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 100,
       "hasText": true,
@@ -8485,11 +8455,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
+      ]
     },
     {
       "id": "bornlupin/21743",
@@ -8513,18 +8483,15 @@
       "datetime": "2026-12-23T21:17:53.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를..."
+      ]
     },
     {
       "id": "HANAchina/74492",
@@ -8949,14 +8916,14 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 73,
       "hasText": true,
+      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에...",
+      "lead": 1,
       "tickers": [
         "ORCL",
         "SPGI"
-      ],
-      "summary": ">>Oracle은 자금이 충분하다고 하지만, 투자금을 회수할 수 있을지는 ‘OpenAI에 달려 있음’ •S&P Global Ratings는 OpenAI가 Oracle의 수주잔고에서 차지하는 비중이 약 절반에..."
+      ]
     },
     {
       "id": "bornlupin/21737",
