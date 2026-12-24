@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-24T11:54:01.366Z",
-  "attemptedAt": "2026-12-24T11:54:01.366Z",
-  "lastSuccessfulAt": "2026-12-24T11:54:01.366Z",
+  "generatedAt": "2026-12-24T12:22:31.644Z",
+  "attemptedAt": "2026-12-24T12:22:31.644Z",
+  "lastSuccessfulAt": "2026-12-24T12:22:31.644Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-10T11:53:57.727Z",
-  "until": "2026-12-24T11:53:57.727Z",
+  "since": "2026-12-10T12:22:25.563Z",
+  "until": "2026-12-24T12:22:25.563Z",
   "current24hWindow": {
     "start": "2026-12-22T23:00:00.000Z",
     "end": "2026-12-23T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 936,
-      "freshCount": 20,
-      "eligibleTextCount": 912,
+      "count": 932,
+      "freshCount": 39,
+      "eligibleTextCount": 908,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72391
+      "lastPostId": 72394
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 689,
-      "freshCount": 16,
+      "freshCount": 33,
       "eligibleTextCount": 689,
       "selectedCount": 123,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74540
+      "lastPostId": 74541
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,42 +137,42 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1848,
-  "retainedItemCount": 394,
+  "count": 1844,
+  "retainedItemCount": 421,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1848,
-    "eligibleTextCount": 1824,
+    "observedCount": 1844,
+    "eligibleTextCount": 1820,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 713,
-    "photoPostCount": 609,
+    "mediaAttachedCount": 709,
+    "photoPostCount": 605,
     "documentPostCount": 2,
     "imageOnlyCount": 2,
-    "highSignalCount": 453,
-    "broadSignalCount": 871,
+    "highSignalCount": 451,
+    "broadSignalCount": 870,
     "selectedRawCount": 363,
     "selectedEligibleCount": 363,
     "selectedRawCoveragePct": 19.9,
-    "selectedOfObservedPct": 19.6,
+    "selectedOfObservedPct": 19.7,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 637,
-    "semi": 578,
-    "power": 236,
-    "earnings": 189,
-    "japan": 62,
+    "market-note": 640,
+    "macro": 312,
+    "geo": 226,
+    "semi": 574,
+    "japan": 63,
+    "power": 233,
+    "earnings": 188,
     "healthcare": 92,
     "ai-policy": 228,
-    "geo": 229,
-    "kr-market": 81,
-    "macro": 314,
+    "kr-market": 80,
     "credit": 80,
     "optical": 12,
-    "equity": 89,
+    "equity": 88,
     "flows": 45,
     "media-only": 23,
     "insider": 3,
@@ -185,25 +185,25 @@
     "MTCH": 1,
     "TSLA": 28,
     "LLY": 2,
-    "AVGO": 26,
+    "AVGO": 25,
     "009150.KS": 3,
-    "NVDA": 223,
+    "NVDA": 221,
     "005930.KS": 48,
-    "000660.KS": 40,
+    "000660.KS": 39,
     "OKTA": 2,
     "AAPL": 18,
     "GOOG": 69,
     "MU": 75,
-    "AMD": 21,
+    "AMD": 20,
     "RKLB": 2,
     "INTC": 2,
     "WMT": 2,
     "ACN": 1,
-    "ORCL": 20,
+    "ORCL": 19,
     "SPGI": 1,
     "RDDT": 1,
     "CRWD": 2,
-    "AMZN": 60,
+    "AMZN": 58,
     "AMAT": 1,
     "RBRK": 1,
     "FTNT": 2,
@@ -211,7 +211,7 @@
     "THC": 1,
     "AHR": 3,
     "SMCI": 3,
-    "PLTR": 11,
+    "PLTR": 9,
     "IONQ": 2,
     "MSFT": 44,
     "042700.KS": 1,
@@ -249,7 +249,7 @@
     "ASX": 1,
     "COHU": 1,
     "DB": 2,
-    "ADBE": 3,
+    "ADBE": 2,
     "NKE": 1,
     "018260.KS": 2,
     "NET": 2,
@@ -272,24 +272,22 @@
     "MET": 1,
     "BE": 1,
     "COST": 1,
-    "PL": 1,
-    "CIEN": 1,
-    "SMTC": 1
+    "PL": 1
   },
   "themes": [
-    "Market Notes (637 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
-    "Semiconductors/Memory (578 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로...",
-    "Macro/Rates (314 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)...",
-    "AI Power/Grid (236 posts in 14-day research window): >>모건스탠리 2027 로봇 산업 연감 (3): 컴퓨팅파워 병목이 대형 AI 모델의 응용 분야 진출을 촉진, 피지컬 AI가 빅테크의 궁극적인 소비자 시장 진입구로 부상 •모건스탠리는 전력, 자본, 안전 및...",
-    "Geopolitics (229 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Market Notes (640 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표....",
+    "Semiconductors/Memory (574 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로...",
+    "Macro/Rates (312 posts in 14-day research window): 🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)...",
+    "AI Power/Grid (233 posts in 14-day research window): >>모건스탠리 2027 로봇 산업 연감 (3): 컴퓨팅파워 병목이 대형 AI 모델의 응용 분야 진출을 촉진, 피지컬 AI가 빅테크의 궁극적인 소비자 시장 진입구로 부상 •모건스탠리는 전력, 자본, 안전 및...",
     "AI Policy/Export Controls (228 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "Earnings/Corporate (189 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Geopolitics (226 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Earnings/Corporate (188 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (92 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 223,
+      "count": 221,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)..."
     },
     {
@@ -304,7 +302,7 @@
     },
     {
       "key": "AMZN",
-      "count": 60,
+      "count": 58,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — 신규 AI 모델 Claude Opus 5.6 및 Sonnet 5.6 출시. Opus 5.6은..."
     },
     {
@@ -319,7 +317,7 @@
     },
     {
       "key": "000660.KS",
-      "count": 40,
+      "count": 39,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)..."
     },
     {
@@ -334,17 +332,17 @@
     },
     {
       "key": "AVGO",
-      "count": 26,
+      "count": 25,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 21일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국 상원은 중국의 미국 첨단기술 접근을 제한하기 위한 역대 가장 강력한 수출 통제 법안을 만장일치로 통과...."
     },
     {
       "key": "AMD",
-      "count": 21,
+      "count": 20,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
       "key": "ORCL",
-      "count": 20,
+      "count": 19,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     }
   ],
@@ -355,7 +353,7 @@
       "topics": [
         "macro"
       ],
-      "count": 314,
+      "count": 312,
       "focus": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100: 27,885.40 (+0.07%) 러셀2000: 2,694.80 (+0.22%) VIX: 18.85 (-0.82%)..."
     },
     {
@@ -364,7 +362,7 @@
       "topics": [
         "geo"
       ],
-      "count": 229,
+      "count": 226,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -382,7 +380,7 @@
       "topics": [
         "semi"
       ],
-      "count": 578,
+      "count": 574,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 스페이스X가 2027년 약 2,500억 달러 규모의 엔비디아 반도체를 구매할 것으로..."
     },
     {
@@ -400,7 +398,7 @@
       "topics": [
         "power"
       ],
-      "count": 236,
+      "count": 233,
       "focus": ">>모건스탠리 2027 로봇 산업 연감 (3): 컴퓨팅파워 병목이 대형 AI 모델의 응용 분야 진출을 촉진, 피지컬 AI가 빅테크의 궁극적인 소비자 시장 진입구로 부상 •모건스탠리는 전력, 자본, 안전 및..."
     },
     {
@@ -418,7 +416,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 81,
+      "count": 80,
       "focus": "코스피 야간선물"
     },
     {
@@ -427,7 +425,7 @@
       "topics": [
         "equity"
       ],
-      "count": 89,
+      "count": 88,
       "focus": "애널리스트 평가 투자의견 상향 • 하트포드 파이낸셜 (HIG) 목표주가 상향 • 테슬라 (TSLA) - 파이퍼 샌들러 | Buy 유지 - 목표주가: $475 → $490 - 상승여력: +26.4% • 비스트라..."
     },
     {
@@ -445,7 +443,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 189,
+      "count": 188,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -463,7 +461,7 @@
       "topics": [
         "japan"
       ],
-      "count": 62,
+      "count": 63,
       "focus": "앤트로픽, 삼성SDS·LG CNS·SK AX 손잡고 韓 기업용 AI 시장 공략 韓·日서 ‘클로드’ 리셀러 프로그램 출범 양국에서 9개사 참여 클로드 기업 판매망 확대 앤트로픽이 한국과 일본에서 현지 협력사를..."
     },
     {
@@ -490,7 +488,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 637,
+      "count": 640,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     }
   ],
@@ -1632,6 +1630,57 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72394",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72394",
+      "datetime": "2026-12-24T12:21:33.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "market-note"
+      ],
+      "score": 55,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "오픈AI가 첫 하드웨어 제품 출시를 앞두고 자체 오프라인 매장 설립을 추진하는 것으로 보이는 채용 공고를 게시했으며, 해당 직무에 최대 연봉 42만 3,000달러와 주식 보상을 제시. 채용 공고에 따르면..."
+    },
+    {
+      "id": "insidertracking/72393",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72393",
+      "datetime": "2026-12-24T12:20:51.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "japan"
+      ],
+      "score": 99,
+      "hasText": true,
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 > 오후 2시~오후 9시 20분 기준 🇺🇸 아메리카 • EU의 러시아산 LNG 수입 금지 조치로 미국이 약 450억 달러 규모의 경제적 수혜를 기대하고..."
+    },
+    {
+      "id": "insidertracking/72392",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72392",
+      "datetime": "2026-12-24T11:56:36.000Z",
+      "localDateKst": "2026-12-24",
+      "tags": [
+        "market-note"
+      ],
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": "앤트로픽의 도서 대량 구매 프로젝트인 ‘프로젝트 파나마(Project Panama)’가 동아시아까지 확대되면서 850톤 이상의 종이책을 구매한 사실이 확인됨. 보도에 따르면, 대한출판문화협회가 최근 발표한..."
+    },
+    {
       "id": "HANAchina/74540",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74540",
@@ -1885,10 +1934,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "엔비디아 오버나잇"
     },
     {
       "id": "HANAchina/74517",
@@ -1897,12 +1946,13 @@
       "datetime": "2026-12-24T02:12:43.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "market-note"
+        "credit",
+        "macro"
       ],
       "score": 74,
       "hasText": true,
-      "summary": ">>미국 채권시장, 향후 3년간 사상 최대 규모의 정크본드 만기 도래 •오크트리캐피털은 향후 3년간 미국에서 약 1.7조 달러 규모의 투기등급 부채가 만기 도래할 것으로 경고. 이 가운데 약 절반은...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 채권시장, 향후 3년간 사상 최대 규모의 정크본드 만기 도래 •오크트리캐피털은 향후 3년간 미국에서 약 1.7조 달러 규모의 투기등급 부채가 만기 도래할 것으로 경고. 이 가운데 약 절반은..."
     },
     {
       "id": "HANAchina/74516",
@@ -1915,9 +1965,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>미국 가계의 주식 보유 규모, 이미 닷컴 버블 당시 수준을 상회 (골드만삭스) •골드만삭스에 따르면 미국 가계 자산에서 주식이 차지하는 비중은 54%에 달하고, GDP 대비 주식 보유 규모는 231%로 두...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 가계의 주식 보유 규모, 이미 닷컴 버블 당시 수준을 상회 (골드만삭스) •골드만삭스에 따르면 미국 가계 자산에서 주식이 차지하는 비중은 54%에 달하고, GDP 대비 주식 보유 규모는 231%로 두..."
     },
     {
       "id": "HANAchina/74509",
@@ -1929,6 +1978,7 @@
         "semi",
         "healthcare"
       ],
+      "lead": 2,
       "score": 52,
       "hasText": true,
       "media": {
@@ -1937,9 +1987,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>모건스탠리 연간 헤지펀드 보고서: 평균 수익률 2.2%, 메모리 반도체에 대한 극단적 쏠림과 대규모 이탈, 현재 제약·바이오 업종에 극단적 비중 확대 •모건스탠리의 연말 보고서는 2026년 헤지펀드 시장의...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>모건스탠리 연간 헤지펀드 보고서: 평균 수익률 2.2%, 메모리 반도체에 대한 극단적 쏠림과 대규모 이탈, 현재 제약·바이오 업종에 극단적 비중 확대 •모건스탠리의 연말 보고서는 2026년 헤지펀드 시장의..."
     },
     {
       "id": "HANAchina/74508",
@@ -1948,13 +1997,14 @@
       "datetime": "2026-12-24T01:08:53.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
+        "semi",
+        "optical",
         "earnings"
       ],
       "score": 60,
       "hasText": true,
-      "summary": ">>중지이노라이트 : 2027년 실제 출하량은 계속 빠른 증가세를 유지할 것으로 예상 •중지이노라이트는 12월 23일 컨콜에서 업계 전체 관점에서 볼 때 일부 고객사의 2027년 가이던스 조정이 업계 광모듈...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중지이노라이트 : 2027년 실제 출하량은 계속 빠른 증가세를 유지할 것으로 예상 •중지이노라이트는 12월 23일 컨콜에서 업계 전체 관점에서 볼 때 일부 고객사의 2027년 가이던스 조정이 업계 광모듈..."
     },
     {
       "id": "bornlupin/21754",
@@ -1985,6 +2035,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
       "media": {
@@ -1993,9 +2044,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>메모리 포지션의 ‘극단적인 쏠림’과 ‘처참한 상황’ (중국언론) •헤지펀드의 메모리 익스포저 변화. 연초 3.8%에서 최고 12.6%까지 상승했으며, 12월 중순에는 2.6%로 하락 •정점이었던 6월...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>메모리 포지션의 ‘극단적인 쏠림’과 ‘처참한 상황’ (중국언론) •헤지펀드의 메모리 익스포저 변화. 연초 3.8%에서 최고 12.6%까지 상승했으며, 12월 중순에는 2.6%로 하락 •정점이었던 6월..."
     },
     {
       "id": "HANAchina/74503",
@@ -2005,8 +2055,10 @@
       "localDateKst": "2026-12-24",
       "tags": [
         "semi",
+        "geo",
         "ai-policy"
       ],
+      "lead": 1,
       "score": 72,
       "hasText": true,
       "media": {
@@ -2015,9 +2067,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>트럼프, 반도체 법안 거부권 행사할까? •‘수출통제 현대화법안‘에 대해 트럼프는 1월 1일 또는 2일까지 법안에 서명하거나 의회로 돌려보내야 함 •해당 법안은 상·하원에서 모두 만장일치로 통과됐지만,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>트럼프, 반도체 법안 거부권 행사할까? •‘수출통제 현대화법안‘에 대해 트럼프는 1월 1일 또는 2일까지 법안에 서명하거나 의회로 돌려보내야 함 •해당 법안은 상·하원에서 모두 만장일치로 통과됐지만,..."
     },
     {
       "id": "bornlupin/21753",
@@ -2060,7 +2111,8 @@
       "localDateKst": "2026-12-24",
       "tags": [
         "semi",
-        "power"
+        "power",
+        "healthcare"
       ],
       "score": 55,
       "hasText": true,
@@ -2070,8 +2122,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "국장 히트맵 (09:10) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 자동차 부품 상승 우세 금융지주 상승 우세 은행 대체로 강세 IT 서비스 강세 인터넷·플랫폼 상승 우세 전력기기 상승...",
-      "tickers": []
+      "tickers": [],
+      "summary": "국장 히트맵 (09:10) 반도체 대형주 강세 전기·전자 상승 우세 자동차·완성차 강세 자동차 부품 상승 우세 금융지주 상승 우세 은행 대체로 강세 IT 서비스 강세 인터넷·플랫폼 상승 우세 전력기기 상승..."
     },
     {
       "id": "bornlupin/21751",
@@ -2127,12 +2179,12 @@
       "datetime": "2026-12-23T23:20:17.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "market-note"
+        "geo"
       ],
       "score": 50,
       "hasText": true,
-      "summary": "볼로디미르 젤렌스키 우크라이나 대통령은 수요일 악시오스와의 인터뷰에서 러시아가 크리스마스 휴전을 앞두고 우크라이나에 대한 대규모 공격을 계획하고 있다고 트럼프 대통령에게 경고하며 개입을 요청했다고 밝힘....",
-      "tickers": []
+      "tickers": [],
+      "summary": "볼로디미르 젤렌스키 우크라이나 대통령은 수요일 악시오스와의 인터뷰에서 러시아가 크리스마스 휴전을 앞두고 우크라이나에 대한 대규모 공격을 계획하고 있다고 트럼프 대통령에게 경고하며 개입을 요청했다고 밝힘...."
     },
     {
       "id": "HANAchina/74498",
@@ -7056,52 +7108,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/72004",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72004",
-      "datetime": "2026-12-18T08:26:01.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "geo"
-      ],
-      "score": 67,
-      "hasText": true,
-      "summary": "이란 경제는 약 10개월간의 전쟁과 미국 해상 봉쇄로 원유 수출이 사실상 막혔지만 완전히 붕괴하지는 않았다는 것이 로이터 분석의 요지임. 시험대는 내년 초로, 선적 후 약 2개월 지연되는 과거 원유 대금...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/72003",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72003",
-      "datetime": "2026-12-18T08:20:01.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 54,
-      "hasText": true,
-      "summary": "12월 18일 모건스탠리의 연구 보고서에 따르면 앤트로픽은 현재 전체 컴퓨팅 자원의 약 75%를 AI 모델 학습에 투입하고 있으며, 2028년에는 해당 비중이 80%까지 상승할 전망. 반면 앤트로픽에 컴퓨팅...",
-      "lead": 1,
-      "tickers": [
-        "GOOG"
-      ]
-    },
-    {
-      "id": "insidertracking/72001",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72001",
-      "datetime": "2026-12-18T06:32:43.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "market-note"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": "12월 18일 JP모건 연구소의 최신 조사에 따르면 미국 개인투자자들의 포트폴리오에서 AI 관련 주식이 차지하는 평균 비중은 34%에 달하며, 채권 등 고정수익 자산을 제외하면 40%를 상회. 젊은 투자자들의...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21671",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21671",
@@ -9802,7 +9808,8 @@
       "posts": [
         "insidertracking/72328",
         "bornlupin/21746",
-        "HANAchina/74498"
+        "HANAchina/74498",
+        "insidertracking/72393"
       ]
     },
     {
@@ -9969,6 +9976,74 @@
       "posts": [
         "HANAchina/74540"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@Anthropic|regulatory|-|2026-12-24",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-24",
+      "at": "2026-12-24T11:56:36.000Z",
+      "post": "insidertracking/72392"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@Anthropic|deal|-|2026-12-24",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-24",
+      "at": "2026-12-24T11:56:36.000Z",
+      "post": "insidertracking/72392"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|META|regulatory|-|2026-12-24",
+      "ticker": "META",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-24",
+      "at": "2026-12-24T12:20:51.000Z",
+      "post": "insidertracking/72393"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@OpenAI|product|-|2026-12-24",
+      "ticker": null,
+      "entity": "@OpenAI",
+      "event": "product",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-24",
+      "at": "2026-12-24T12:21:33.000Z",
+      "post": "insidertracking/72394"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AAPL|deal|OpenAI|2026-12-24",
+      "ticker": "AAPL",
+      "event": "deal",
+      "counterparty": "OpenAI",
+      "topic": "ai-device",
+      "unconfirmed": false,
+      "date": "2026-12-24",
+      "at": "2026-12-24T12:21:33.000Z",
+      "post": "insidertracking/72394"
     },
     {
       "kind": "event",
@@ -12328,89 +12403,6 @@
       "post": "insidertracking/71869",
       "posts": [
         "insidertracking/71869"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@OpenAI|product|ai-safety|2026-12-17",
-      "ticker": null,
-      "entity": "@OpenAI",
-      "event": "product",
-      "counterparty": null,
-      "topic": "ai-safety",
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:14:33.000Z",
-      "post": "insidertracking/71869",
-      "posts": [
-        "insidertracking/71869"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|regulatory|GOOGL|2026-12-17",
-      "ticker": "GOOG",
-      "event": "regulatory",
-      "counterparty": "GOOGL",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:14:33.000Z",
-      "post": "insidertracking/71869",
-      "posts": [
-        "insidertracking/71869",
-        "insidertracking/71871"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|product|GOOGL|2026-12-17",
-      "ticker": "GOOG",
-      "event": "product",
-      "counterparty": "GOOGL",
-      "topic": "ai-model",
-      "unconfirmed": false,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:16:38.000Z",
-      "post": "insidertracking/71871",
-      "posts": [
-        "insidertracking/71871"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AI|deal|China|2026-12-17",
-      "ticker": "AI",
-      "event": "deal",
-      "counterparty": "China",
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:18:58.000Z",
-      "post": "insidertracking/71874",
-      "posts": [
-        "insidertracking/71874"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|-|2026-12-17",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-17",
-      "at": "2026-12-16T21:31:18.000Z",
-      "post": "insidertracking/71883",
-      "posts": [
-        "insidertracking/71883",
-        "HANAchina/74174"
       ]
     }
   ]
