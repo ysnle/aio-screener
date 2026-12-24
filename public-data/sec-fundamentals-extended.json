@@ -1,15 +1,15 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-23T22:37:15.996Z",
+ "generatedAt": "2026-12-24T02:08:26.132Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
  "allowedUse": "research/reference; normalized annual filing facts, not analyst estimates or live TTM",
  "model": "sec-fy-normalized-v2",
- "eligible": 3848,
- "stored": 3466,
- "attempted": 16,
- "updated": 3,
+ "eligible": 3845,
+ "stored": 3465,
+ "attempted": 0,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -4851,36 +4851,36 @@
   "SCZM",
   "TRBG"
  ],
- "pointInTimeCoverage": 3466,
- "pointInTimeAcceptedCoverage": 3466,
+ "pointInTimeCoverage": 3465,
+ "pointInTimeAcceptedCoverage": 3465,
  "batchLimit": 600,
  "backfillExtra": 0,
  "unsupportedRecheckPolicy": "SEC_RECHECK_UNSUPPORTED=1 required for explicit recheck; terminal unsupported rows remain auditable and out of normal batches",
- "nextRefreshCandidates": 382,
+ "nextRefreshCandidates": 380,
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51452892069",
-  "attemptedAt": "2026-12-23T22:37:00.194Z",
+  "runId": "gha:51487269059",
+  "attemptedAt": "2026-12-24T02:08:13.386Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-23T22:36:58.120Z",
-   "screener": "2026-12-23T22:36:04.683Z",
-   "previousArtifact": "2026-12-22T23:43:01.765Z"
+   "universe": "2026-12-24T02:08:11.401Z",
+   "screener": "2026-12-23T23:39:26.433Z",
+   "previousArtifact": "2026-12-23T22:37:15.996Z"
   },
   "batchLimit": 600,
   "counts": {
-   "eligible": 3848,
-   "attempted": 16,
-   "updated": 3,
-   "retained": 3463,
-   "pendingEligible": 382
+   "eligible": 3845,
+   "attempted": 0,
+   "updated": 0,
+   "retained": 3465,
+   "pendingEligible": 380
   },
   "thisBatch": {
-   "updated": 3,
+   "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-23T22:37:00.194Z",
   "publication": {
-   "status": "PARTIAL",
-   "reason": "some attempted targets were not updated",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -157010,92 +157010,6 @@
    "roe": -5.9,
    "roeBasis": "average-equity",
    "equityPrior": 19411100000
-  },
-  "BRAG": {
-   "symbol": "BRAG",
-   "cik": "0001867834",
-   "entityName": "Bragg Gaming Group Inc.",
-   "source": "SEC EDGAR companyfacts",
-   "sourceTier": "T1_OFFICIAL",
-   "sourceKind": "T1_OFFICIAL",
-   "rightsId": "PUBLIC_REFERENCE",
-   "model": "sec-fy-normalized-v2",
-   "availabilityModel": "sec-pit-availability.v1",
-   "periodType": "FY",
-   "fiscalPeriodEnd": "2025-12-31",
-   "observedAt": "2025-12-31",
-   "filedAt": "2026-03-31",
-   "acceptedAt": "2026-03-31T17:57:49.000Z",
-   "availableAt": "2026-03-31T17:57:49.000Z",
-   "transportFetchedAt": "2026-12-03T22:38:21.715Z",
-   "reportAgeDays": 338,
-   "reportRecency": "recent-fy",
-   "accessionByField": {
-    "revenue": "0001104659-26-037580",
-    "netIncome": "0001104659-26-037580",
-    "equity": "0001104659-26-037580",
-    "sharesOutstanding": null
-   },
-   "operandAvailability": {
-    "revenue": "2026-03-31T17:57:49.000Z",
-    "netIncome": "2026-03-31T17:57:49.000Z",
-    "equity": "2026-03-31T17:57:49.000Z",
-    "sharesOutstanding": null,
-    "priorRevenue": "2026-03-31T17:57:49.000Z"
-   },
-   "derivedAvailability": {
-    "revGrowth": "2026-03-31T17:57:49.000Z",
-    "margin": "2026-03-31T17:57:49.000Z",
-    "roe": "2026-03-31T17:57:49.000Z",
-    "pe": "2026-03-31T17:57:49.000Z",
-    "pb": "2026-03-31T17:57:49.000Z"
-   },
-   "allowedUse": "research-relative-ranking-only",
-   "qualityStatus": "CURRENT",
-   "quality": {
-    "status": "CURRENT",
-    "stale": false,
-    "decisionUse": false,
-    "allowedUse": "reference"
-   },
-   "fetchedAt": "2026-12-03T22:38:21.715Z",
-   "form": "40-F",
-   "accession": "0001104659-26-037580",
-   "accountingStandard": "IFRS",
-   "reportingCurrency": "EUR",
-   "reportedAmounts": {
-    "currency": "EUR",
-    "revenue": 106074000,
-    "netIncome": -8115000,
-    "equity": 62702000
-   },
-   "revenue": null,
-   "netIncome": null,
-   "equity": null,
-   "equityBasis": "including-noncontrolling-interest",
-   "sharesOutstanding": null,
-   "sharesCheck": "reporting-currency-differs",
-   "sharesBasis": null,
-   "sharesObservedAt": null,
-   "normalizerVersion": "sec-normalizer.2026-11-30",
-   "revenueConcept": "Revenue",
-   "coverage": [
-    "revGrowth",
-    "margin",
-    "roe"
-   ],
-   "pit": {
-    "schemaVersion": "sec-pit-facts.v1",
-    "status": "accepted-time-partial",
-    "observationCount": 132,
-    "acceptedTimeCount": 132,
-    "observationsDropped": "extended-ledger-compact"
-   },
-   "revGrowth": 4,
-   "margin": -7.7,
-   "roe": -11.9,
-   "roeBasis": "average-equity",
-   "equityPrior": 73499000
   },
   "BWAY": {
    "symbol": "BWAY",
@@ -329959,10 +329873,10 @@
  "recordPolicy": "compact: normalized annual record without point-in-time observation arrays",
  "issuerSicPolicy": "SEC submissions sic per issuer; recorded on every submissions read plus a SIC-only pass of up to 800 issuers (missing first, then older than 30 days); a failed read keeps the previous code",
  "issuerSicCoverage": {
-  "classified": 3805,
-  "eligible": 3848,
-  "passAttempted": 45,
-  "passUpdated": 5,
+  "classified": 3802,
+  "eligible": 3845,
+  "passAttempted": 43,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
@@ -332444,12 +332358,6 @@
    "cik": "0001328581",
    "observedAt": "2026-11-30T07:37:35.265Z"
   },
-  "BCCQ": {
-   "sic": "3760",
-   "description": "Guided Missiles & Space Vehicles & Parts",
-   "cik": "0002128045",
-   "observedAt": "2026-12-15T22:32:29.238Z"
-  },
   "BCDA": {
    "sic": "2836",
    "description": "Biological Products, (No Diagnostic Substances)",
@@ -333211,12 +333119,6 @@
    "description": "State Commercial Banks",
    "cik": "0001913971",
    "observedAt": "2026-12-02T22:32:27.337Z"
-  },
-  "BRAG": {
-   "sic": "7377",
-   "description": "Services-Computer Rental & Leasing",
-   "cik": "0001867834",
-   "observedAt": "2026-12-03T22:34:10.113Z"
   },
   "BRAI": {
    "sic": "7374",
@@ -347023,12 +346925,6 @@
    "description": "Services-Prepackaged Software",
    "cik": "0000797542",
    "observedAt": "2026-11-30T07:37:35.265Z"
-  },
-  "RACC": {
-   "sic": "2834",
-   "description": "Pharmaceutical Preparations",
-   "cik": "0002118032",
-   "observedAt": "2026-12-18T22:32:20.918Z"
   },
   "RACD": {
    "sic": "6770",
