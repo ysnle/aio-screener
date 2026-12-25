@@ -87,14 +87,14 @@ export function buildScreenerBreadthModel(rows = [], { history = [], market = 'U
   const activeRows = alignedRows.length ? alignedRows : safeRows;
 
   const cleanHistory = (Array.isArray(history) ? history : [])
-    .filter((entry) => entry && typeof entry.date === 'string' && (finite(entry.breadth20) != null || finite(entry.breadth50) != null || finite(entry.breadth200) != null))
-    .map((entry) => ({
-      date: entry.date.slice(0, 10),
-      breadth20: finite(entry.breadth20),
-      breadth50: finite(entry.breadth50),
-      breadth200: finite(entry.breadth200),
-      spx: finite(entry.spx),
-      advanceRatio: finite(entry.advanceRatio)
+    .filter((pt) => pt && typeof pt.date === 'string' && (finite(pt.breadth20) != null || finite(pt.breadth50) != null || finite(pt.breadth200) != null))
+    .map((pt) => ({
+      date: pt.date.slice(0, 10),
+      breadth20: finite(pt.breadth20),
+      breadth50: finite(pt.breadth50),
+      breadth200: finite(pt.breadth200),
+      spx: finite(pt.spx),
+      advanceRatio: finite(pt.advanceRatio)
     }));
   const windowSize = Math.max(20, Math.min(260, Number(rangeDays) || 126));
   const series = market === 'US' && cleanHistory.length >= 2 ? cleanHistory.slice(-windowSize) : [];
@@ -252,11 +252,11 @@ export function buildStockTrendModel(row = {}, { dates = null, readField = null 
     value: round1(rowValue(row, win.key, readField))
   })).filter((item) => item.value != null);
 
-  const sma200Slope = round1(finite(row.sma200Rise21Pct));
-  const rvol20 = round1(finite(row.rvol20));
-  const margin = round1(finite(row.margin));
-  const priorMargin = round1(finite(row._marginPriorFyMedian));
-  const priorMarginYears = finite(row._marginPriorFyYears);
+  const sma200Slope = round1(rowValue(row, 'sma200Rise21Pct', readField));
+  const rvol20 = round1(rowValue(row, 'rvol20', readField));
+  const margin = round1(rowValue(row, 'margin', readField));
+  const priorMargin = round1(rowValue(row, '_marginPriorFyMedian', readField));
+  const priorMarginYears = rowValue(row, '_marginPriorFyYears', readField);
   const marginDeltaPp = margin != null && priorMargin != null ? round1(margin - priorMargin) : null;
 
   const parts = [];

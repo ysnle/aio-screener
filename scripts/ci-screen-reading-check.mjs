@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCREEN_READING_IDS, SCREEN_READING_RULES, SCREEN_READING_SCHEMA, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, unsupportedFigures, validateScreenReading } from './lib/screen-reading.mjs';
-import { genScreenReadings, screenReadingsOutcome, SCREEN_READING_PROVIDER_ATTEMPTS, SCREEN_READING_PROVIDER_HOLD_MS } from './producer/screen-readings.mjs';
+import { genScreenReadings, screenReadingsOutcome, SCREEN_READING_PROVIDER_ATTEMPTS, SCREEN_READING_PROVIDER_HOLD_MS, SCREEN_READING_VALIDATION_HOLD_MS } from './producer/screen-readings.mjs';
 import { SHARED_AI_PURPOSES, requestSharedAnalysis, sharedAiPurpose } from './lib/ai-shared-analysis.mjs';
 import { estimateAiCostUsd } from '../src/domain/briefing/event-briefs.js';
 import { interpretationFromArtifacts } from './lib/market-interpretation-inputs.mjs';
@@ -194,7 +194,7 @@ await section('producer', async () => {
   const heldRun = await run({ request: held.request, previous: blocked.result });
   check('v60.31 ⑥ a key the validator blocked is not asked again', held.prompts.length === 0 && heldRun.result.readings.signal.status === 'blocked' && heldRun.outcomes.signal === 'blocked-key-held');
   const laterAsk = stub([answer(GOOD)]);
-  const laterRun = await run({ request: laterAsk.request, previous: blocked.result, nowMs: Date.parse('2026-11-19T00:30:00Z') + SCREEN_READING_PROVIDER_HOLD_MS });
+  const laterRun = await run({ request: laterAsk.request, previous: blocked.result, nowMs: Date.parse('2026-11-19T00:30:00Z') + SCREEN_READING_VALIDATION_HOLD_MS });
   check('v60.95 a key the validator blocked is asked again once the hold has passed', laterAsk.prompts.length === 1 && laterRun.result.readings.signal.status === 'verified');
   // Four figures in one sentence: style. One rewrite is asked for; the reading is published either way.
   const DENSE = GOOD.replace('-4.25% 아래입니다. VIX는', '-4.25% 아래이고 VIX는');
@@ -278,12 +278,12 @@ await section('producer', async () => {
 });
 
 await section('wiring', async () => {
-  check('v60.31 screen-reading is a registered shared-AI purpose on the analysis profile with a lower output ceiling',
-    SHARED_AI_PURPOSES['screen-reading']?.profile === 'analysis' && sharedAiPurpose('screen-reading')?.maxOutputTokens === 6000 && SHARED_AI_PURPOSES['screen-reading'].owner === 'scripts/producer/screen-readings.mjs');
+  check('v60.31 screen-reading is a registered shared-AI purpose on the analysis profile with a lower output ceiling and disabled thinking',
+    SHARED_AI_PURPOSES['screen-reading']?.profile === 'analysis' && sharedAiPurpose('screen-reading')?.maxOutputTokens === 2000 && sharedAiPurpose('screen-reading')?.thinking === 'disabled' && SHARED_AI_PURPOSES['screen-reading'].owner === 'scripts/producer/screen-readings.mjs');
   let body = null;
   const env = { AIO_AUTOMATION_TOKEN: 'x'.repeat(40), AI_PROXY_URL: 'https://worker.invalid/' };
   await requestSharedAnalysis('fixture', { env, purpose: 'screen-reading', fetchImpl: async (url, options) => { body = JSON.parse(options.body); return new Response('{}', { status: 500 }); } });
-  check('v60.31 the screen-reading request body asks for 6000 output tokens (the market reading keeps its profile ceiling)', body?.max_tokens === 6000, JSON.stringify(body));
+  check('v60.31 the screen-reading request body asks for 2000 output tokens with thinking disabled (the market reading keeps its profile ceiling)', body?.max_tokens === 2000 && body?.thinking?.type === 'disabled', JSON.stringify(body));
   const block = { schemaVersion: SCREEN_READING_SCHEMA, readings: { signal: { status: 'verified', text: GOOD, basis: '2026-11-18' }, breadth: { status: 'blocked', text: null, basis: '2026-11-18' }, macro: { status: 'verified', text: '짧다', basis: '2026-11-18' } } };
   check('v60.31 the screen admits a verified reading only (blocked, too short, missing or another schema → none)',
     serverScreenReading({ _aioScreenReadings: block }, 'signal')?.text === GOOD && serverScreenReading({ _aioScreenReadings: block }, 'breadth') === null

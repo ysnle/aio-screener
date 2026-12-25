@@ -71,8 +71,8 @@ export default async function run({ load, fail }) {
   const krBreadth = buildScreenerBreadthModel(rows, { history, market: 'KR', rangeDays: 63, basis: '2026-12-18' });
   ok(krBreadth.hasHistory === false && krBreadth.series.length === 0 && krBreadth.maBars.length === 3, 'KR market keeps filtered MA bars without misattributing US history');
 
-  // 3. Normalizer preserves rets array for the 20-day chart.
+  // 3. Normalizer keeps scalar ROC/MA fields while obeying v60.55 (browser screener rows do not carry 1,100 rets arrays).
   const { normalizeScreener } = await load('src/data/normalize/screener.js');
-  const [norm] = normalizeScreener({ rows: [{ sym: 'NVDA', rets: [-1.5, 2.5, 0.5] }] }).rows;
-  ok(Array.isArray(norm.rets) && norm.rets.length === 3 && norm.rets[1] === 2.5, 'normalizeScreener preserves finite rets array', JSON.stringify(norm.rets));
+  const [norm] = normalizeScreener({ rows: [{ sym: 'NVDA', ret1d: 2.5, ret5d: 10.7, pctSma50: -18.9, rets: [-1.5, 2.5, 0.5] }] }).rows;
+  ok(!('rets' in norm) && norm.ret1d === 2.5 && norm.ret5d === 10.7 && norm.pctSma50 === -18.9, 'normalizeScreener preserves ROC/MA fields and omits rets per v60.55', JSON.stringify(norm));
 }
