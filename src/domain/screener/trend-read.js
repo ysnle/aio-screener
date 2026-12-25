@@ -158,13 +158,13 @@ export function buildScreenerBreadthModel(rows = [], { history = [], market = 'U
     const stance = b50.pct >= 60 && b200.pct >= 60
       ? '중기·장기 추세 모두 절반을 크게 웃돌고 있습니다'
       : b50.pct >= 50 && b200.pct < 50
-        ? '중기(50일선)는 절반을 넘겼지만 장기(200일선) 위 종목은 아직 절반 아래입니다'
+        ? '중기선은 절반을 넘겼지만 장기선 위 종목은 아직 절반 아래입니다'
         : b50.pct < 50 && b200.pct >= 50
-          ? '장기 추세는 절반을 유지하지만 단기·중기(50일선) 탄력은 눌려 있습니다'
-          : '50일선·200일선 위 종목이 모두 절반 아래로 추세 체력이 약한 구간입니다';
-    readingParts.push(`표시된 ${activeRows.length}종목 중 50일선 위 ${b50.pct.toFixed(1)}%, 200일선 위 ${b200.pct.toFixed(1)}%로 ${stance}.`);
+          ? '장기 추세는 절반을 유지하지만 중기선 탄력은 눌려 있습니다'
+          : '중기·장기선 위 종목이 모두 절반 아래로 추세 체력이 약한 구간입니다';
+    readingParts.push(`중기선 위 ${b50.pct.toFixed(1)}%, 장기선 위 ${b200.pct.toFixed(1)}%로 ${stance}.`);
   } else if (b20?.pct != null) {
-    readingParts.push(`표시된 ${activeRows.length}종목 중 20일선 위는 ${b20.pct.toFixed(1)}%입니다.`);
+    readingParts.push(`단기선 위 비중은 ${b20.pct.toFixed(1)}%입니다.`);
   }
 
   if (b50?.history && b50.history.prev1 != null && b50.history.delta1d != null) {
@@ -174,8 +174,8 @@ export function buildScreenerBreadthModel(rows = [], { history = [], market = 'U
       : h.lowStreak
         ? (h.lowStreak.allWindow ? `최근 ${series.length}거래일 중 가장 낮습니다` : `${shortDate(h.lowStreak.sinceDate)} 이후 가장 낮습니다`)
         : `기간 범위(${h.min.toFixed(1)}~${h.max.toFixed(1)}%) 안에 있습니다`;
-    const d5 = h.delta5d != null ? `, 5일 전 대비 ${signedText(h.delta5d, 1, '%p')}` : '';
-    readingParts.push(`미국 유니버스 50일선 위 비율은 ${h.prev1.toFixed(1)}% → ${h.latest.toFixed(1)}%(${signedText(h.delta1d, 1, '%p')}${d5})로 ${streakNote}.`);
+    readingParts.push(`미국 중기선 위 비율은 ${h.prev1.toFixed(1)}% → ${h.latest.toFixed(1)}%(${signedText(h.delta1d, 1, '%p')})입니다.`);
+    readingParts.push(h.delta5d != null ? `주간 변화는 ${signedText(h.delta5d, 1, '%p')}이며 ${streakNote}.` : `${streakNote}.`);
   }
 
   const h5 = horizons.find((item) => item.key === 'ret5d');
@@ -188,7 +188,7 @@ export function buildScreenerBreadthModel(rows = [], { history = [], market = 'U
         : h5.median >= 0 && h3m.median >= 0
           ? '단기·중기 수익률 중간값이 모두 플러스입니다'
           : '단기·중기 수익률 중간값이 모두 마이너스입니다';
-    readingParts.push(`수익률 중간값은 5일 ${signedText(h5.median, 1, '%')} · 3개월 ${signedText(h3m.median, 1, '%')}로 ${shift}.`);
+    readingParts.push(`단기 수익률 중간값은 ${signedText(h5.median, 1, '%')}, 중기 중간값은 ${signedText(h3m.median, 1, '%')}로 ${shift}.`);
   }
 
   const reading = readingParts.length ? `${dateTag ? `${dateTag} 읽기: ` : '읽기: '}${readingParts.join(' ')}` : '';
@@ -271,24 +271,22 @@ export function buildStockTrendModel(row = {}, { dates = null, readField = null 
         : r5 < 0 && r3m > 0
           ? '중기 상승 추세 안에서 단기 되돌림이 진행 중입니다'
           : '단기·중기 모두 하락 압력이 이어지고 있습니다';
-    const midNote = r1m != null ? ` · 1개월 ${signedText(r1m, 1, '%')}` : '';
-    parts.push(`5일 ${signedText(r5, 1, '%')}${midNote} · 3개월 ${signedText(r3m, 1, '%')}로 ${momentumShape}.`);
+    const midNote = r1m != null ? `, 월간 ${signedText(r1m, 1, '%')}` : '';
+    parts.push(`단기 ${signedText(r5, 1, '%')}${midNote}, 중기 ${signedText(r3m, 1, '%')}로 ${momentumShape}.`);
   }
 
   if (daily.length >= 5 && periodCum != null) {
-    parts.push(`최근 ${daily.length}거래일 중 ${upDays}일 상승·${downDays}일 하락(누적 ${signedText(periodCum, 1, '%')})했습니다.`);
+    parts.push(`최근 ${daily.length}거래일 중 상승 ${upDays}일, 누적 ${signedText(periodCum, 1, '%')}입니다.`);
   }
 
-  const extras = [];
   if (sma200Slope != null) {
     const dir = Math.abs(sma200Slope) < 0.2 ? '보합' : sma200Slope > 0 ? '우상향' : '우하향';
-    extras.push(`200일선 21일 기울기 ${signedText(sma200Slope, 1, '%')}(${dir})`);
+    parts.push(`200일선 21일 기울기는 ${signedText(sma200Slope, 1, '%')}로 ${dir} 흐름입니다.`);
   }
-  if (rvol20 != null && rvol20 >= 1.5) extras.push(`거래량 20일 평균의 ${rvol20.toFixed(1)}배`);
+  if (rvol20 != null && rvol20 >= 1.5) parts.push(`거래량은 최근 평균의 ${rvol20.toFixed(1)}배입니다.`);
   if (marginDeltaPp != null && priorMarginYears) {
-    extras.push(`순이익률(${margin.toFixed(1)}%)은 과거 ${priorMarginYears}년 중앙값(${priorMargin.toFixed(1)}%) 대비 ${signedText(marginDeltaPp, 1, '%p')}`);
+    parts.push(`순이익률(${margin.toFixed(1)}%)은 과거 중앙값 대비 ${signedText(marginDeltaPp, 1, '%p')}입니다.`);
   }
-  if (extras.length) parts.push(`${extras.join(', ')}.`);
 
   const available = roc.length > 0 || daily.length > 0 || ma.length > 0;
   return {
