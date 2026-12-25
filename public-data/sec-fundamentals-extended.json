@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-24T22:33:20.316Z",
+ "generatedAt": "2026-12-25T02:06:19.632Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,8 +8,8 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3845,
  "stored": 3465,
- "attempted": 9,
- "updated": 8,
+ "attempted": 13,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -553,7 +553,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001826836.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -635,7 +635,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0002072188.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -703,7 +703,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001732379.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -711,7 +711,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001929908.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -867,7 +867,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001821866.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -1662,7 +1662,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0000825202.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -2532,7 +2532,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001784930.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -2852,7 +2852,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001526475.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3132,7 +3132,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001569650.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3245,7 +3245,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001492165.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3405,7 +3405,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001608741.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -3685,7 +3685,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001548536.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4070,7 +4070,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0002088375.json",
-   "attemptedAt": "2026-12-23T22:37:00.194Z",
+   "attemptedAt": "2026-12-25T02:06:06.420Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4860,27 +4860,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51678054037",
-  "attemptedAt": "2026-12-24T22:33:02.317Z",
+  "runId": "gha:51705347737",
+  "attemptedAt": "2026-12-25T02:06:06.420Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-24T22:33:00.841Z",
-   "screener": "2026-12-24T22:32:08.667Z",
-   "previousArtifact": "2026-12-24T02:08:26.132Z"
+   "universe": "2026-12-25T02:06:05.015Z",
+   "screener": "2026-12-24T23:23:28.103Z",
+   "previousArtifact": "2026-12-24T22:33:20.316Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3845,
-   "attempted": 9,
-   "updated": 8,
-   "retained": 3457,
+   "attempted": 13,
+   "updated": 0,
+   "retained": 3465,
    "pendingEligible": 380
   },
   "thisBatch": {
-   "updated": 8,
-   "terminalUnsupported": 1,
-   "transientFailed": 0,
-   "recorded": 1
+   "updated": 0,
+   "terminalUnsupported": 0,
+   "transientFailed": 13,
+   "recorded": 13
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-24T22:33:02.317Z",
   "publication": {
-   "status": "PARTIAL",
-   "reason": "some attempted targets were not updated",
+   "status": "NO_REFRESH_RETAINED",
+   "reason": "every attempted target failed; previously stored rows stay published",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -329829,8 +329829,8 @@
  "issuerSicCoverage": {
   "classified": 3802,
   "eligible": 3845,
-  "passAttempted": 45,
-  "passUpdated": 2,
+  "passAttempted": 40,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
