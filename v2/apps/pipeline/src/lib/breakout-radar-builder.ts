@@ -9,6 +9,7 @@ import type {
 } from '@aio/contracts';
 import type { V1ScreenerExtendedFile } from './breadth-builder';
 import { finiteOrNull, medianOf, nonEmptyStringOrNull, roundTo } from './fs-utils';
+import { isLowQualityNoiseHeadline } from '../noise-filter';
 
 export const CYBER_SW_SYMBOLS = ['PANW', 'CRWD', 'FTNT', 'ZS', 'S', 'NET', 'OKTA', 'RBRK', 'TENB', 'RPD', 'QLYS', 'CHKP'] as const;
 export const CYBER_HW_NET_SYMBOLS = ['FFIV', 'AKAM', 'CSCO', 'RDWR', 'ATEN', 'OSPN', 'NTCT', 'GEN', 'HACK'] as const;
@@ -128,7 +129,7 @@ export function buildCybersecurityTheme(params: {
       vs50: finiteOrNull(ext.pctSma50) !== null ? roundTo(finiteOrNull(ext.pctSma50)!, 2) : null,
       rsi: finiteOrNull(ext.rsi) !== null ? roundTo(finiteOrNull(ext.rsi)!, 1) : null,
       pe: null,
-      opMargin: finiteOrNull(ext.margin) !== null ? roundTo(finiteOrNull(ext.margin)!, 1) : null,
+      opMargin: finiteOrNull(ext.opMargin) !== null ? roundTo(finiteOrNull(ext.opMargin)!, 1) : null,
       mcap: null,
     });
   }
@@ -407,8 +408,11 @@ export function buildBreakoutRadar(params: {
   }
   extCandidates.sort((a, b) => (b.ret20d ?? -999) - (a.ret20d ?? -999));
 
-  // Combine core unclassified + known security/extended liquid movers cleanly
-  const unclassifiedBreakouts = [...coreUnclassified, ...extCandidates.slice(0, 10)]
+  // Combine core unclassified + notable extended-universe breakouts (tab: 미분류·확장 급등)
+  const unclassifiedBreakouts = [
+    ...coreUnclassified,
+    ...extCandidates.slice(0, 10),
+  ]
     .sort((a, b) => (b.ret20d ?? -999) - (a.ret20d ?? -999))
     .slice(0, 20);
 
@@ -416,6 +420,7 @@ export function buildBreakoutRadar(params: {
   const seenHl = new Set<string>();
   const relatedCatalysts: BreakoutCatalyst[] = [];
   for (const h of params.headlines) {
+    if (isLowQualityNoiseHeadline(h.headline)) continue;
     const key = h.headline.toLowerCase().slice(0, 48);
     if (seenHl.has(key)) continue;
     let tag: string | null = null;

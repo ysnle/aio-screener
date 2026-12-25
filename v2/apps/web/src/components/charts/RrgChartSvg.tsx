@@ -84,7 +84,16 @@ function resolveLabelOverlaps(
 
 export function RrgChartSvg({ series, onSelect }: RrgChartSvgProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const withTrail = useMemo(() => series.filter((s) => s.trail.length > 0), [series]);
+  const withTrail = useMemo(
+    () =>
+      series
+        .map((s) => ({
+          ...s,
+          trail: s.trail.filter((pt) => Number.isFinite(pt.rsRatio) && Number.isFinite(pt.rsMomentum)),
+        }))
+        .filter((s) => s.trail.length > 0),
+    [series],
+  );
 
   const layout = useMemo(() => {
     if (withTrail.length === 0) return null;

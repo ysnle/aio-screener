@@ -34,12 +34,12 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
           <div className="flex flex-wrap gap-1.5 text-[11px] tabular">
             {data.usJpSpreadBp !== null ? (
               <StatusBadge tone={data.usJpSpreadBp >= 200 ? 'bad' : 'warn'}>
-                미·일 금리차 +{data.usJpSpreadBp}bp
+                미·일 금리차 {data.usJpSpreadBp > 0 ? '+' : ''}{data.usJpSpreadBp}bp
               </StatusBadge>
             ) : null}
             {data.usKrSpreadBp !== null ? (
               <StatusBadge tone="muted">
-                미·한 금리차 +{data.usKrSpreadBp}bp
+                미·한 금리차 {data.usKrSpreadBp > 0 ? '+' : ''}{data.usKrSpreadBp}bp
               </StatusBadge>
             ) : null}
           </div>

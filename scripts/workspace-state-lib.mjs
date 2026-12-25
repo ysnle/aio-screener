@@ -7,7 +7,7 @@ const LEDGER_CONTEXT = new Set(['RULES.md', 'BUG-POSTMORTEM.md', 'QA-CHECKLIST.m
 const TARGETED_CONTEXT = new Set(['CODE-MAP.md', 'QA-PIPELINE-ARCHITECTURE.md', 'OPERATOR-RUNBOOK.md', 'OWNER-DECISIONS.md']);
 // v60.75: live documents without frontmatter that code, gates or hooks read. Anything not named in a set falls back
 // to historical-snapshot, which is how PRODUCT.md and these were mis-classed as history before.
-const REFERENCE_CONTEXT = new Set(['PRODUCT.md', 'ROADMAP.md', 'DESIGN-TOKENS.md', 'STATE-MACHINES.md', 'RETRO-LOG.md']);
+const REFERENCE_CONTEXT = new Set(['PRODUCT.md', 'ROADMAP.md', 'DESIGN-TOKENS.md', 'STATE-MACHINES.md', 'RETRO-LOG.md', 'THREAT-MODEL.md']);
 
 export const readUtf8 = (root, path) => readFileSync(join(root, path), 'utf8');
 const lineCount = (text) => text.split(/\r?\n/).length - (text.endsWith('\n') ? 1 : 0);

@@ -83,4 +83,45 @@ describe('verifyAiProse (Invariants 1, 3, 4, 5)', () => {
     const verifiedRate = verifyAiProse('과거 유사 사례에서 21거래일 상승 확률 66%였습니다.', SAMPLE_FACTS);
     expect(verifiedRate.verified).toBe(true);
   });
+
+  it('handles KR .KS and dot-class tickers, scale suffixes, unsigned sign flips, and Korean conjugated sizing', () => {
+    const extFacts: ObservationFact[] = [
+      ...SAMPLE_FACTS,
+      { id: 'sec-price', label: '삼성전자 종가', symbol: '005930.KS', observation: ok(58000, { asOf: d, unit: 'krw' }) },
+      { id: 'brk-price', label: '버크셔 종가', symbol: 'BRK.B', observation: ok(462.5, { asOf: d, unit: 'usd' }) },
+      {
+        id: 'no-base-rate',
+        label: '기준율 누락 비율',
+        observation: ok(68, { asOf: d, unit: 'pct' }),
+        isHistoricalRate: true,
+        sampleSize: 25,
+      },
+    ];
+
+    const validKr = verifyAiProse('2026-12-18 기준 005930.KS와 BRK.B는 각각 $462.50 수준입니다.', extFacts);
+    expect(validKr.verified).toBe(true);
+
+    // Scale suffix $185.5B must NOT match plain $185.5 price fact!
+    const badScale = verifyAiProse('NVDA 매출은 $185.5B입니다.', extFacts);
+    expect(badScale.verified).toBe(false);
+    expect(badScale.rejectedIssues.some((i) => i.issue === 'unmatched_number')).toBe(true);
+
+    // Unsigned directional sign flip: S&P 500 is -1.25% but prose claims 1.25% 상승
+    const unsignedFlip = verifyAiProse('S&P 500은 1.25% 상승했습니다.', extFacts);
+    expect(unsignedFlip.verified).toBe(false);
+    expect(unsignedFlip.rejectedIssues.some((i) => i.issue === 'sign_mismatch')).toBe(true);
+
+    // Conjugated Korean sizing order blocked; negated disclaimer allowed
+    const sizingOrder = verifyAiProse('NVDA 비중을 15%로 늘려 두는 편이 좋습니다.', extFacts);
+    expect(sizingOrder.verified).toBe(false);
+    expect(sizingOrder.rejectedIssues.some((i) => i.issue === 'trade_order')).toBe(true);
+
+    const negatedDisclaimer = verifyAiProse('현재 구간은 단정적인 매수 시점이 아닙니다.', extFacts);
+    expect(negatedDisclaimer.rejectedIssues.some((i) => i.issue === 'trade_order')).toBe(false);
+
+    // Historical rate missing baseRatePct must fail R698
+    const missingBaseRate = verifyAiProse('유사 국면 상승 확률 68%입니다.', extFacts);
+    expect(missingBaseRate.verified).toBe(false);
+    expect(missingBaseRate.rejectedIssues.some((i) => i.issue === 'invented_odds')).toBe(true);
+  });
 });

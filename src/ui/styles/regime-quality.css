@@ -122,7 +122,6 @@ button[data-basis], a[data-basis] { cursor: pointer; }
 .regime-radar-table dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
 [data-basis]:focus-visible, .regime-radar-value:focus-visible { outline: 2px solid var(--color-accent, var(--blue-8)); outline-offset: 2px; border-radius: var(--radius-inner); }
 /* P1651: latest completed KRX session line under the US regime summary. */
-.home-kr-line{font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin:0 0 7px}
 /* v58.68: the AI·semiconductor leaders' verdict line under the six-axis verdict (오늘 and 시장 상태). */
 .leaders-line { margin: 4px 0 10px; padding: 8px 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .leaders-line[data-state="break"], .leaders-line[data-state="weak"] { border-left-color: var(--color-text-warning); }
@@ -195,11 +194,10 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .page .xr-section { margin-bottom: 30px; }
 .page .xr-lead { font-size: 18px; line-height: 1.7; font-weight: 600; color: var(--color-text-primary); margin: 6px 0 8px; }
 .page .xr-lead--bridge { font-size: 14px; font-weight: 400; line-height: 1.7; margin-top: -4px; }
-.page .xr-basis, .page .xr-caveat { font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); margin: 6px 0 14px; }
+.page .xr-basis { font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); margin: 6px 0 14px; }
 .page .xr-reading { font-size: 14px; line-height: 1.75; color: var(--color-text-secondary); margin: 8px 0; }
 /* Layout review 2026-10-18: reading paragraphs keep the page's 920px measure (.flow-lead) instead of running the full width. */
 .page :is(.xr-lead, .xr-basis, .xr-caveat, .xr-reading) { max-width: 920px; }
-.page .xr-tension { font-size: 14px; line-height: 1.75; color: var(--color-text-primary); margin: 10px 0; padding: 10px 14px;  background: var(--color-background-emphasized); border-radius: var(--radius-inner); }
 .page .xr-h3 { font-size: 14px; margin: 18px 0 6px; color: var(--color-text-primary); }
 .page .xr-h4 { font-size: 14px; margin: 16px 0 6px; color: var(--color-text-primary); }
 .page .xr-map { margin: 8px 0 18px; }
@@ -549,34 +547,14 @@ body.dark-theme .sector-map .is-na { background: var(--gold-3); color: var(--gol
 .leader-events__title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
 .leader-events__group { margin: 8px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-secondary); }
 .leader-events__list { list-style: none; margin: 0; padding: 0; }
-.leader-events__row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto minmax(8em, auto); align-items: baseline; column-gap: 12px; padding: 5px 0; border-top: 0.5px solid var(--color-border-muted); font-size: 12px; line-height: 1.55; font-variant-numeric: tabular-nums; }
-.leader-events__sep { display: none; }
-.leader-events__date { grid-column: 1; color: var(--color-text-secondary); }
-.leader-events__line { grid-column: 2; min-width: 0; overflow-wrap: anywhere; color: var(--color-text-primary); }
-.leader-events__move { grid-column: 3; text-align: right; white-space: nowrap; font-weight: 600; color: var(--color-text-primary); }
-.leader-events__move[data-tone="up"] { color: var(--color-data-up); }
-.leader-events__move[data-tone="down"] { color: var(--color-data-down); }
-.leader-events__count { grid-column: 4; text-align: right; white-space: nowrap; color: var(--color-text-secondary); }
 /* "외 n건" (perCompany rows) is a fifth column on the row, not a grid item wrapped onto a line of its own. */
-.leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) auto minmax(8em, auto) auto; }
-.leader-events__more { grid-column: 5; display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; color: var(--color-text-secondary); text-decoration: none; }
-@media (min-width: 900px) {
-  .br-day__leaders .leader-events__row, .br-day__leaders .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr) 13em 11em 10em; }
-  .br-day__leaders .leader-events__more { text-align: right; text-decoration: underline; text-underline-offset: 3px; }
-}
-@media (hover: hover) { .leader-events__more:hover { color: var(--color-text-primary); text-decoration: underline; } }
+
+
 /* Touch: a centred layer takes the event link and "외 n건" to a 44px tap area; the row keeps its height. */
 @media (pointer: coarse) {
   :is(a.leader-events__line, .leader-events__more) { position: relative; }
-  .leader-events__more::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-  a.leader-events__line::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
 }
-@media (max-width: 600px) {
-  .leader-events__row, .leader-events__row:has(> .leader-events__more) { grid-template-columns: 3.4em minmax(0, 1fr); row-gap: 1px; }
-  .leader-events__move { grid-column: 2; grid-row: 2; max-width: 51%; white-space: normal; justify-self: start; text-align: left; }
-  .leader-events__count { grid-column: 2; grid-row: 2; justify-self: end; white-space: normal; max-width: 47%; }
-  .leader-events__more { grid-column: 2; grid-row: 3; justify-self: start; align-content: center; min-height: 44px; }
-}
+
 
 /* v59.70: 데이터 출처와 읽는 범위 — one row per lens (question · basis · reading · limit · evidence screen). */
 .page-sources .page-lenses { list-style: none; margin: 8px 0 12px; padding: 0 var(--sx-card-pad-x, 22px); display: grid; gap: 10px; }

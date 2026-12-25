@@ -14,7 +14,7 @@ import {
   type ScreenerStockRow,
   type StockDossier,
 } from '@aio/contracts';
-import { checkSecScale, computeDupont } from '@aio/domain';
+import { checkSecScale, computeDupont, resolveMarketCalendarSession } from '@aio/domain';
 import {
   finiteOrNull,
   isRecord,
@@ -312,14 +312,21 @@ function toStringArray(value: unknown): string[] {
   return [];
 }
 
-function recentTradingDates(asOf: IsoDay, count: number): IsoDay[] {
+function recentTradingDates(asOf: IsoDay, count: number, market: 'US' | 'KR' = 'US'): IsoDay[] {
   const dates: IsoDay[] = [];
-  const dt = new Date(`${asOf}T00:00:00Z`);
-  while (dates.length < count) {
-    const day = dt.getUTCDay();
-    if (day !== 0 && day !== 6) {
-      const iso = asIsoDay(dt.toISOString().slice(0, 10));
-      if (iso) dates.push(iso);
+  const dt = new Date(`${asOf}T12:00:00Z`);
+  let guard = 0;
+  while (dates.length < count && guard < count * 4 + 30) {
+    guard += 1;
+    const iso = asIsoDay(dt.toISOString().slice(0, 10));
+    if (iso) {
+      const res = resolveMarketCalendarSession(market, iso);
+      if (res.status === 'open') {
+        dates.push(iso);
+      } else if (res.status === 'unknown') {
+        const day = dt.getUTCDay();
+        if (day !== 0 && day !== 6) dates.push(iso);
+      }
     }
     dt.setUTCDate(dt.getUTCDate() - 1);
   }
@@ -328,13 +335,15 @@ function recentTradingDates(asOf: IsoDay, count: number): IsoDay[] {
 
 /**
  * Reconstructs recent OHLCV bars from screener `rets[]` (20 daily percentage returns)
- * anchored strictly to the latest verified close/VWAP price (`valuationPrice` or
- * `dollarVolume30d / avgVolume30d`). Returns `[]` if no verified anchor price exists.
+ * anchored strictly to the latest verified close price (`valuationPrice` or `dollarVolume / lastVolume`).
+ * Returns `[]` if no verified anchor price exists.
  */
 function buildRecentBarsFromReturns(
   expanded: Record<string, unknown> | undefined,
   anchorPrice: number | null,
   asOf: IsoDay,
+  market: 'US' | 'KR',
+  retDates?: readonly IsoDay[] | null,
 ): OhlcvBar[] {
   if (!expanded || anchorPrice === null || !(anchorPrice > 0)) return [];
   const rawRets = Array.isArray(expanded.rets)
@@ -351,7 +360,10 @@ function buildRecentBarsFromReturns(
     closes[i] = Number.isFinite(prev) && prev > 0 ? prev : nextClose;
   }
 
-  const dates = recentTradingDates(asOf, closes.length);
+  const dates =
+    retDates && retDates.length >= closes.length
+      ? retDates.slice(-closes.length)
+      : recentTradingDates(asOf, closes.length, market);
   const adrPct = positiveOrNull(expanded.adrPct) ?? 2.0;
   const halfWickRatio = Math.min(0.04, (adrPct / 100) * 0.25);
   const lastVolume = positiveOrNull(expanded.lastVolume) ?? 0;
@@ -526,6 +538,7 @@ export function buildStockDossiers(params: {
   readonly eventBriefs: V1EventBriefsFile | null;
   readonly consensusEstimates?: V1ConsensusEstimatesFile | null;
   readonly allCatalysts: readonly CatalystItem[];
+  readonly retDatesByMarket?: Readonly<Record<string, readonly IsoDay[]>>;
   readonly targetCount?: number;
 }): Map<string, StockDossier> {
   const targetCount = Math.max(60, params.targetCount ?? 80);
@@ -608,12 +621,18 @@ export function buildStockDossiers(params: {
     const anchorPrice =
       row.price ??
       (() => {
-        const dv = positiveOrNull(expanded?.dollarVolume30d);
-        const av = positiveOrNull(expanded?.avgVolume30d);
-        return dv !== null && av !== null ? roundTo(dv / av, 2) : null;
+        const dv = positiveOrNull(expanded?.dollarVolume);
+        const lv = positiveOrNull(expanded?.lastVolume);
+        return dv !== null && lv !== null ? roundTo(dv / lv, row.market === 'KR' ? 0 : 2) : null;
       })();
 
-    const recentBars = buildRecentBarsFromReturns(expanded, anchorPrice, row.asOf);
+    const recentBars = buildRecentBarsFromReturns(
+      expanded,
+      anchorPrice,
+      row.asOf,
+      row.market,
+      params.retDatesByMarket?.[row.market],
+    );
     const myThemes = new Set(row.themes);
     const peers = params.screenerRows
       .filter((p) => p.symbol !== symbol && p.market === row.market)

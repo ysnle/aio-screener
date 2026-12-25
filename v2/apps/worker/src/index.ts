@@ -1,4 +1,4 @@
-import { handleAi } from './ai-route';
+import { handleAi, handleAiBudget } from './ai-route';
 import { AI_ROUTE_PATH } from './budget';
 import {
   handleHealth,
@@ -31,6 +31,9 @@ const worker = {
     const url = new URL(request.url);
     if (url.pathname === AI_ROUTE_PATH) {
       return handleAi(request, env, origin);
+    }
+    if (url.pathname === `${AI_ROUTE_PATH}/budget`) {
+      return handleAiBudget(request, env, origin);
     }
     if (url.pathname === '/data/latest.json') {
       return handleLatestPointer(request, env, origin);

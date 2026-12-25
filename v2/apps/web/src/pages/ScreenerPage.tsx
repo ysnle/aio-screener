@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 import type {
   AdmissionState,
+  ColumnarHistory,
+  DailyBrief,
   IsoDay,
   MarketCode,
   RowEvaluation,
@@ -35,10 +37,19 @@ import type {
   ScreenerSnapshot,
   ScreenerStockRow,
 } from '@aio/contracts';
-import { diffScreenRuns, runScreen } from '@aio/domain';
+import {
+  buildScreenerTrendOverview,
+  buildStockTrendRead,
+  diffScreenRuns,
+  runScreen,
+} from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
 import { FactorBar, Range52Bar } from '@/components/charts/MiniBarCharts';
+import {
+  ScreenerTrendOverviewPanel,
+  StockTrendInspectorSection,
+} from '@/components/charts/ScreenerTrendPanel';
 import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
   CAUTION_FLAG_DESC_KO,
@@ -77,14 +88,16 @@ interface JoinedScreenerRow {
 interface ScreenerPageProps {
   readonly krSession: IsoDay | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null; readonly prevKr: ScreenerSnapshot | null }>;
+  readonly historyResource?: DataResource<ColumnarHistory>;
+  readonly briefResource?: DataResource<DailyBrief>;
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
 const PRESET_GUIDE_KO: Readonly<Record<string, string>> = {
-  'trend-leaders': '50·200일선 위 추세 유지 + 상대 모멘텀 상위 종목을 우선 점검합니다. 과열 이격(RSI 70+)과 추격 변동성에 유의하세요.',
-  'quality-compounders': '고수익·안정적 마진과 현금창출(FCF)이 뒷받침되는 종목군입니다. 밸류에이션(P/E)이 시장 기대를 과하게 반영했는지 함께 봅니다.',
-  'value-rebound': '저평가 구간에서 펀더멘털 훼손 여부를 가려내는 조건입니다. 적자·일회성 이익·추세 하회 플래그를 반드시 확인하세요.',
-  'vcp-breakout': '변동성 수축(VCP) 이후 피벗 근접/돌파 후보를 찾습니다. 돌파 시 거래량 배수(RVOL)와 시장 폭 동반 여부를 같이 점검합니다.',
+  'preset-balanced-top': '추세·모멘텀·수익성·저변동을 종합한 팩터 상위권 종목을 고릅니다. 특정 지표 하나에 치우치지 않은 후보를 먼저 훑어볼 때 적합합니다.',
+  'preset-trend-breakout': '50·200일선 위에서 52주 고점권(75%+)에 근접했고 과열(RSI 75)이 지나치지 않은 추세 강세 종목을 추립니다.',
+  'preset-quality-profit': '순이익률 15%+, 자기자본이익률(ROE) 15%+, 매출 성장 5%+를 모두 충족하는 수익성·자본효율 우수 기업군입니다.',
+  'preset-value': 'P/E 1~18배·순이익률 10%+이면서 장기 추세(200일선 -15% 이상)에서 과도하게 이탈하지 않은 저평가 후보를 점검합니다.',
 };
 
 const FULL_GRID_COLS =
@@ -96,7 +109,7 @@ const SPLIT_GRID_COLS =
 
 const SECONDARY_COL_IDS = new Set(['ret1m', 'ret3m', 'rsi', 'pe', 'opMargin']);
 
-export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerPageProps) {
+export function ScreenerPage({ krSession, onAskAi, screenerResource, historyResource, briefResource }: ScreenerPageProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const watchlists = useVaultStore((s) => s.watchlists);
@@ -132,6 +145,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [trendCollapsed, setTrendCollapsed] = useState(false);
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingState>([{ id: 'rankPercentile', desc: true }]);
 
@@ -312,6 +326,35 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
     () => (selectedSymbol ? joinedRows.find((r) => r.stock.symbol === selectedSymbol) ?? null : null),
     [joinedRows, selectedSymbol],
   );
+
+  const prevStockMap = useMemo(() => {
+    const map = new Map<string, ScreenerStockRow>();
+    for (const r of prevMarketRows) map.set(r.symbol.toUpperCase(), r);
+    return map;
+  }, [prevMarketRows]);
+
+  const trendOverview = useMemo(
+    () =>
+      buildScreenerTrendOverview({
+        rows: joinedRows.map((r) => r.stock),
+        market,
+        history: historyResource?.data ?? null,
+        marketBreadth: briefResource?.data?.marketBreadth ?? null,
+        asOf: marketDate ?? null,
+      }),
+    [briefResource?.data?.marketBreadth, historyResource?.data, joinedRows, market, marketDate],
+  );
+
+  const selectedStockTrend = useMemo(() => {
+    if (!selectedEntry) return null;
+    const prevStock = prevStockMap.get(selectedEntry.stock.symbol.toUpperCase()) ?? null;
+    const retDates = core?.retDatesByMarket?.[selectedEntry.stock.market] ?? null;
+    return buildStockTrendRead({
+      stock: selectedEntry.stock,
+      prevStock,
+      retDates,
+    });
+  }, [core?.retDatesByMarket, prevStockMap, selectedEntry]);
 
   useEffect(() => {
     const d = searchParams.get('diff');
@@ -800,6 +843,15 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
         ) : null}
       </div>
 
+      {/* Result-Set Trend Health, Multi-Horizon Medians & Breadth Chart (Collapsible) */}
+      {marketRows.length > 0 ? (
+        <ScreenerTrendOverviewPanel
+          overview={trendOverview}
+          collapsed={trendCollapsed}
+          onToggleCollapsed={() => setTrendCollapsed((v) => !v)}
+        />
+      ) : null}
+
       {/* Main Split Workbench */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Light click-to-close backdrop (no blur so live table updates remain readable) + Filter Drawer */}
@@ -1194,6 +1246,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource }: ScreenerP
             </div>
 
             <div className="space-y-4 p-4">
+              {/* Rate-of-Change, 20-Session Trajectory & Concise Analytical Reading */}
+              {selectedStockTrend ? <StockTrendInspectorSection trend={selectedStockTrend} /> : null}
+
               {/* 6-Factor Breakdown Bars */}
               <section>
                 <div className="mb-2 flex items-center justify-between">

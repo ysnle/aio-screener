@@ -81,7 +81,7 @@ export const EXAMPLE_FX_LEGS: readonly FxLeg[] = [
     from: 'USD',
     to: 'KRW',
     rate: 1445,
-    observedAt: '2026-12-18T22:00:00Z' as FxLeg['observedAt'],
+    observedAt: new Date(Date.now() - 3_600_000).toISOString() as FxLeg['observedAt'],
     source: 'example-reference',
   },
 ];

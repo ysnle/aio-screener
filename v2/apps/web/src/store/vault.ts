@@ -145,11 +145,19 @@ export const useVaultStore = create<VaultState>()(
         const now = new Date().toISOString() as Watchlist['updatedAt'];
         set((s) => {
           const lists = s.watchlists.length > 0 ? s.watchlists : [makeDefaultWatchlist()];
+          const existsAnywhere = lists.some((w) => w.symbols.some((x) => x.trim().toUpperCase() === sym));
+          if (existsAnywhere) {
+            return {
+              watchlists: lists.map((w) => {
+                const filtered = w.symbols.filter((x) => x.trim().toUpperCase() !== sym);
+                return filtered.length === w.symbols.length ? w : { ...w, symbols: filtered, updatedAt: now };
+              }),
+            };
+          }
           const first = lists[0] ?? makeDefaultWatchlist();
-          const exists = first.symbols.includes(sym);
           const nextFirst: Watchlist = {
             ...first,
-            symbols: exists ? first.symbols.filter((x) => x !== sym) : [sym, ...first.symbols],
+            symbols: [sym, ...first.symbols],
             updatedAt: now,
           };
           return { watchlists: [nextFirst, ...lists.slice(1)] };
@@ -158,7 +166,7 @@ export const useVaultStore = create<VaultState>()(
 
       isWatched: (rawSym) => {
         const sym = rawSym.trim().toUpperCase();
-        return get().watchlists.some((w) => w.symbols.includes(sym));
+        return get().watchlists.some((w) => w.symbols.some((x) => x.trim().toUpperCase() === sym));
       },
 
       recordRecentSymbol: (rawSym) => {
@@ -264,6 +272,11 @@ export const useVaultStore = create<VaultState>()(
       deleteSavedScreen: (id) => set((s) => ({ savedScreens: s.savedScreens.filter((x) => x.id !== id) })),
 
       importVaultJson: (raw) => {
+        const isDeclaredV2 =
+          typeof raw === 'object' &&
+          raw !== null &&
+          !Array.isArray(raw) &&
+          (raw as Record<string, unknown>)['schemaVersion'] === 'aio-vault.v2';
         const v2 = UserVaultBackupV2Schema.safeParse(raw);
         if (v2.success) {
           const data = v2.data;
@@ -273,13 +286,22 @@ export const useVaultStore = create<VaultState>()(
               : get().theme;
           const nextDir: DirPalette = data.preferences?.colorConvention ?? get().dirPalette;
           applyDocumentPreferences(nextTheme, nextDir);
+          const normalizedTrades = data.trades.map((t) => ({ ...t, symbol: t.symbol.trim().toUpperCase() }));
+          const normalizedTheses = data.thesisNotes.map((n) => ({ ...n, symbol: n.symbol.trim().toUpperCase() }));
+          const normalizedWatchlists =
+            data.watchlists.length > 0
+              ? data.watchlists.map((w) => ({
+                  ...w,
+                  symbols: [...new Set(w.symbols.map((sym) => sym.trim().toUpperCase()).filter(Boolean))],
+                }))
+              : [makeDefaultWatchlist()];
           set({
             examplePreview: false,
-            trades: data.trades,
+            trades: normalizedTrades,
             cashBalances: data.cashBalances,
             fxLegs: data.fxLegs,
-            thesisNotes: data.thesisNotes,
-            watchlists: data.watchlists.length > 0 ? data.watchlists : [makeDefaultWatchlist()],
+            thesisNotes: normalizedTheses,
+            watchlists: normalizedWatchlists,
             savedScreens: data.savedScreens,
             rules: data.rules,
             theme: nextTheme,
@@ -289,8 +311,16 @@ export const useVaultStore = create<VaultState>()(
           return {
             ok: true,
             source: 'v2',
-            message: `v2 백업을 복원했습니다 (거래 ${data.trades.length}건, 관심목록 ${data.watchlists.length}개, 논지 ${data.thesisNotes.length}건).`,
+            message: `v2 백업을 복원했습니다 (거래 ${normalizedTrades.length}건, 관심목록 ${normalizedWatchlists.length}개, 논지 ${normalizedTheses.length}건).`,
             warnings: [],
+          };
+        }
+        if (isDeclaredV2) {
+          return {
+            ok: false,
+            source: 'invalid',
+            message: '손상된 v2 백업 파일입니다. 기존 데이터를 보호하기 위해 복원을 중단했습니다.',
+            warnings: v2.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'root'}: ${i.message}`),
           };
         }
 
@@ -309,7 +339,9 @@ export const useVaultStore = create<VaultState>()(
           trades: b.trades,
           cashBalances: b.cashBalances,
           fxLegs: b.fxLegs,
-          watchlists: b.watchlists.length > 0 ? b.watchlists : get().watchlists,
+          thesisNotes: [],
+          savedScreens: [],
+          watchlists: b.watchlists.length > 0 ? b.watchlists : [makeDefaultWatchlist()],
           rules: b.rules,
         });
         return {
@@ -355,6 +387,27 @@ export const useVaultStore = create<VaultState>()(
     }),
     {
       name: 'aio-v2-vault',
+      merge: (persistedState, currentState) => {
+        if (!persistedState || typeof persistedState !== 'object') return currentState;
+        const p = persistedState as Partial<VaultState>;
+        const safeWatchlists =
+          Array.isArray(p.watchlists) && p.watchlists.length > 0
+            ? p.watchlists.filter((w): w is Watchlist => Boolean(w && typeof w.id === 'string' && Array.isArray(w.symbols)))
+            : currentState.watchlists;
+        return {
+          ...currentState,
+          ...p,
+          trades: Array.isArray(p.trades) ? p.trades : currentState.trades,
+          cashBalances: Array.isArray(p.cashBalances) ? p.cashBalances : currentState.cashBalances,
+          fxLegs: Array.isArray(p.fxLegs) ? p.fxLegs : currentState.fxLegs,
+          thesisNotes: Array.isArray(p.thesisNotes) ? p.thesisNotes : currentState.thesisNotes,
+          watchlists: safeWatchlists.length > 0 ? safeWatchlists : currentState.watchlists,
+          savedScreens: Array.isArray(p.savedScreens) ? p.savedScreens : currentState.savedScreens,
+          recentSymbols: Array.isArray(p.recentSymbols) ? p.recentSymbols : currentState.recentSymbols,
+          compareSymbols: Array.isArray(p.compareSymbols) ? p.compareSymbols : currentState.compareSymbols,
+          rules: p.rules && typeof p.rules === 'object' ? p.rules : currentState.rules,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           applyDocumentPreferences(state.theme, state.dirPalette);

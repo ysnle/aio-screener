@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { freemem } from 'node:os';
 import { createHash } from 'node:crypto';
-import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
+import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
@@ -117,14 +117,21 @@ const maxStaticJobs = positiveInteger(option('--jobs') || process.env.AIO_QA_JOB
 const localBrowserJobs = freemem() < 6 * 1024 ** 3 ? 1 : 2;
 const maxBrowserJobs = Math.min(4, positiveInteger(option('--browser-jobs') || process.env.AIO_QA_BROWSER_JOBS, process.env.CI === 'true' ? 1 : localBrowserJobs));
 
+const globRegexCache = new Map();
 function globRegex(pattern) {
-  const escaped = String(pattern)
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replaceAll('**', '\u0000')
-    .replaceAll('*', '[^/]*')
-    .replaceAll('?', '[^/]')
-    .replaceAll('\u0000', '.*');
-  return new RegExp(`^${escaped}$`);
+  const key = String(pattern);
+  let compiled = globRegexCache.get(key);
+  if (!compiled) {
+    const escaped = key
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+      .replaceAll('**', '\u0000')
+      .replaceAll('*', '[^/]*')
+      .replaceAll('?', '[^/]')
+      .replaceAll('\u0000', '.*');
+    compiled = new RegExp(`^${escaped}$`);
+    globRegexCache.set(key, compiled);
+  }
+  return compiled;
 }
 
 const matches = (file, patterns = []) => patterns.some((pattern) => globRegex(pattern).test(file));
@@ -165,9 +172,46 @@ const validateSelectedFiles = (files, label) => {
   return [...new Set(files)].sort();
 };
 const fileDigests = new Map();
+// Stat-keyed SHA-256 cache for local runs: avoids re-reading and re-hashing thousands of untouched files
+// on every session-start and affected run. Strictly bypassed under CI, --no-cache, and candidate mode,
+// and never trusts entries modified within the last 2 seconds (racy-mtime guard).
+const statDigestCachePath = join(cacheDir, 'stat-digest-cache.json');
+const useStatDigestCache = !noCache && profile !== 'candidate';
+const statCacheCutoffMs = Date.now() - 2000;
+const statDigestCache = useStatDigestCache ? readJsonLogged(statDigestCachePath, { schemaVersion: 'aio-qa-stat-digests.v1', files: {} }, 'stat digest cache') : null;
+const statDigestFiles = statDigestCache?.schemaVersion === 'aio-qa-stat-digests.v1' && statDigestCache.files && typeof statDigestCache.files === 'object' ? statDigestCache.files : {};
+let statDigestDirty = false;
+function flushStatDigestCache() {
+  if (!useStatDigestCache || !statDigestDirty) return;
+  try {
+    writeJsonAtomic(statDigestCachePath, { schemaVersion: 'aio-qa-stat-digests.v1', files: statDigestFiles });
+    statDigestDirty = false;
+  } catch { /* non-fatal: next run simply hashes directly */ }
+}
 const fileDigest = (file) => {
   if (!fileDigests.has(file)) {
-    try { fileDigests.set(file, createHash('sha256').update(readFileSync(join(root, file))).digest('hex')); }
+    const fullPath = join(root, file);
+    if (useStatDigestCache) {
+      try {
+        const st = statSync(fullPath);
+        const cached = statDigestFiles[file];
+        if (Array.isArray(cached) && cached.length === 4 && cached[0] === st.size && cached[1] === st.mtimeMs && cached[2] === st.ctimeMs && st.mtimeMs < statCacheCutoffMs) {
+          fileDigests.set(file, cached[3]);
+          return cached[3];
+        }
+        const digest = createHash('sha256').update(readFileSync(fullPath)).digest('hex');
+        fileDigests.set(file, digest);
+        if (st.mtimeMs < statCacheCutoffMs) {
+          statDigestFiles[file] = [st.size, st.mtimeMs, st.ctimeMs, digest];
+          statDigestDirty = true;
+        }
+        return digest;
+      } catch {
+        fileDigests.set(file, null);
+        return null;
+      }
+    }
+    try { fileDigests.set(file, createHash('sha256').update(readFileSync(fullPath)).digest('hex')); }
     catch { fileDigests.set(file, null); }
   }
   return fileDigests.get(file);
@@ -180,6 +224,7 @@ const outputStagingDir = join(runsDir, '.failure-output-staging', runId);
 
 if (profile === 'session-start') {
   const baseline = Object.fromEntries(allFiles.map((file) => [file, fileDigest(file)]));
+  flushStatDigestCache();
   writeJsonAtomic(sessionPath, { schemaVersion: 'aio-qa-session.v1', sessionId, createdAt: new Date().toISOString(), gitHead: gitOutput(['rev-parse', 'HEAD']).trim() || null, files: baseline });
   console.log(`[qa] SESSION ${sessionId} captured ${Object.keys(baseline).length} files at ${sessionPath}`);
   process.exit(0);
@@ -506,6 +551,7 @@ if (duplicateIds.length) {
 }
 
 if (listOnly || explain) {
+  flushStatDigestCache();
   console.log(JSON.stringify({ profile, groups: selectedGroups, changeSource, changedFiles: changed, dataRun, propertyRun, dataRunSkipped, gates: selectedGates.map(({ id, group, phase, kind, script, inputClass }) => ({ id, group, phase, kind, script, inputClass })) }, null, 2));
   process.exit(0);
 }
@@ -1031,6 +1077,7 @@ if (targets.boot?.status === 'TARGET_MISS') console.log(`[qa] TARGET_MISS boot p
 // survives any later run overwriting last-run.json.
 writeJsonAtomic(runReportPath, report);
 writeJsonAtomic(reportPath, report);
+flushStatDigestCache();
 
 // P1265/E2-C6 P0 — 커밋 후보 결속: 이 런이 실제로 통과시킨 파일 hash를 남긴다.
 // `candidate`는 커밋 후보가 이 검증 트리와 같은지 확인한다.

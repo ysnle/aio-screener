@@ -35,8 +35,8 @@ function parseBeatStats(histStr: unknown): { beat: number; measured: number } {
   const first = parts[0]?.trim();
   if (!first) return { beat: 0, measured: 0 };
   const [, actualRaw, estRaw] = first.split(':');
-  const actual = actualRaw !== undefined && actualRaw !== '' ? finiteOrNull(Number(actualRaw)) : null;
-  const est = estRaw !== undefined && estRaw !== '' ? finiteOrNull(Number(estRaw)) : null;
+  const actual = actualRaw !== undefined && actualRaw.trim() !== '' ? finiteOrNull(Number(actualRaw)) : null;
+  const est = estRaw !== undefined && estRaw.trim() !== '' ? finiteOrNull(Number(estRaw)) : null;
   if (actual === null || est === null) return { beat: 0, measured: 0 };
   return { beat: actual > est ? 1 : 0, measured: 1 };
 }

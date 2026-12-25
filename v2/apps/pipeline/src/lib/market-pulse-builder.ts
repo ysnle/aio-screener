@@ -31,6 +31,7 @@ import {
 } from '@aio/contracts';
 import type { V1HistoryInput } from '../history-converter';
 import { latestValid, pctChangeSessionsBack, recentValidPoints, smaValid } from '../history-converter';
+import { isLowQualityNoiseHeadline } from '../noise-filter';
 import { finiteOrNull, isRecord, nonEmptyStringOrNull, roundTo } from './fs-utils';
 
 function deltaAbsSessionsBack(
@@ -393,8 +394,8 @@ export function buildCheckpoints(params: {
       category: '외환·유동성',
       currentValue: dxy !== null ? dxy.toFixed(2) : '—',
       threshold: '105 이하 안정',
-      status: dxy === null ? 'watch' : dxy <= 104 ? 'pass' : dxy <= 106.5 ? 'watch' : 'alert',
-      detail: dxy !== null && dxy > 105 ? '강달러 저항선 돌파 여부 점검' : '신흥국·미국 대형주 환율 부담 제한',
+      status: dxy === null ? 'watch' : dxy <= 104 ? 'pass' : dxy <= 105 ? 'watch' : 'alert',
+      detail: dxy !== null && dxy > 105 ? '강달러 저항선(105) 상회 상태' : '신흥국·미국 대형주 환율 부담 제한',
       linkTo: '/market?tab=macro',
     },
     {
@@ -403,7 +404,7 @@ export function buildCheckpoints(params: {
       category: '원자재',
       currentValue: wti !== null ? `$${wti.toFixed(1)}` : '—',
       threshold: '$80 하회 시 부담 완화',
-      status: wti === null ? 'watch' : wti < 75 ? 'pass' : wti < 82 ? 'watch' : 'alert',
+      status: wti === null ? 'watch' : wti < 75 ? 'pass' : wti < 80 ? 'watch' : 'alert',
       detail: crossAsset.oilToYieldChain?.chainVerdict ?? '에너지발 인플레 압력 확인',
       linkTo: '/market?tab=macro',
     },
@@ -606,7 +607,7 @@ export function buildPsychologyPulse(params: {
     const titleKo = nonEmptyStringOrNull(fact.titleKo);
     const titleEn = nonEmptyStringOrNull(fact.title);
     const headline = titleKo ?? titleEn;
-    if (!headline) continue;
+    if (!headline || isLowQualityNoiseHeadline(headline) || (titleEn && isLowQualityNoiseHeadline(titleEn))) continue;
     const norm = headline.toLowerCase().slice(0, 60);
     if (seen.has(norm)) continue;
     seen.add(norm);
@@ -631,7 +632,7 @@ export function buildPsychologyPulse(params: {
     const titleKo = nonEmptyStringOrNull(raw.titleKo);
     const titleEn = nonEmptyStringOrNull(raw.title);
     const headline = titleKo ?? titleEn;
-    if (!headline) continue;
+    if (!headline || isLowQualityNoiseHeadline(headline) || (titleEn && isLowQualityNoiseHeadline(titleEn))) continue;
     const norm = headline.toLowerCase().slice(0, 60);
     if (seen.has(norm)) continue;
     seen.add(norm);
@@ -749,16 +750,31 @@ export function buildPsychologyPulse(params: {
   };
 }
 
-function formatRefValue(value: unknown, unit: unknown): string {
+function formatRefValue(value: unknown, unit: unknown, range?: unknown): string {
   if (typeof value === 'string') return value;
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
   const u = typeof unit === 'string' ? unit : '';
-  if (u === 'bp') return `${value.toFixed(0)}bp`;
-  if (u === 'pct') return `${value.toFixed(1)}%`;
-  if (u === 'amountUsdBn') return `$${value.toLocaleString('en-US')}B`;
-  if (u === 'usdPerHour') return `$${value.toFixed(2)}/h`;
-  if (u === 'usd') return `$${value.toLocaleString('en-US')}`;
-  return u ? `${value} ${u}` : String(value);
+  const fmtOne = (v: number): string => {
+    if (u === 'bp') return `${v.toFixed(0)}bp`;
+    if (u === 'pct') return `${v.toFixed(1)}%`;
+    if (u === 'qoqPct') return `${v > 0 ? '+' : ''}${v.toFixed(0)}% QoQ`;
+    if (u === 'amountUsdBn' || u === 'usdBn') return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}B`;
+    if (u === 'usdPerHour') return `$${v.toFixed(2)}/h`;
+    if (u === 'usd') return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US')}`;
+    if (u === 'count') return `${v}`;
+    return u ? `${v} ${u}` : String(v);
+  };
+  if (typeof value === 'number' && Number.isFinite(value)) return fmtOne(value);
+  if (Array.isArray(range) && range.length >= 2) {
+    const lo = finiteOrNull(range[0]);
+    const hi = finiteOrNull(range[1]);
+    if (lo !== null && hi !== null) {
+      if (u === 'pct') return `${lo.toFixed(1)}~${hi.toFixed(1)}%`;
+      if (u === 'qoqPct') return `${lo > 0 ? '+' : ''}${lo}~${hi > 0 ? '+' : ''}${hi}% QoQ`;
+      if (u === 'count') return `${lo}~${hi}`;
+      return `${fmtOne(lo)}~${fmtOne(hi)}`;
+    }
+  }
+  return '—';
 }
 
 function daysBetweenIso(a: string | null, b: string): number | null {
@@ -794,7 +810,7 @@ export function buildResearchReference(
         id,
         label,
         entity: nonEmptyStringOrNull(r.entity),
-        displayValue: formatRefValue(r.value, r.unit),
+        displayValue: formatRefValue(r.value, r.unit, r.range),
         asOf: rowAsOf,
         period: nonEmptyStringOrNull(r.period),
         record: nonEmptyStringOrNull(r.record),

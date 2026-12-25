@@ -82,6 +82,15 @@ export function ThemeExplorerSection({
     }));
   }, [rankedThemes]);
 
+  const rrgSeries = useMemo(
+    () =>
+      themes
+        .filter((t) => t.rrgTrail.length > 0)
+        .slice(0, 10)
+        .map((t) => ({ id: t.id, label: t.name, trail: t.rrgTrail })),
+    [themes],
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <LeadingStocksBoard
@@ -107,14 +116,16 @@ export function ThemeExplorerSection({
           </div>
         </section>
 
-        {themes.some((t) => t.rrgTrail.length > 0) ? (
+        {rrgSeries.length > 0 ? (
           <section className="aio-card flex h-full flex-col p-4 sm:p-5">
             <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">상대 회전 그래프 (RRG)</h3>
             <RrgChartSvg
-              series={themes
-                .filter((t) => t.rrgTrail.length > 0)
-                .slice(0, 10)
-                .map((t) => ({ id: t.id, label: t.name, trail: t.rrgTrail }))}
+              series={rrgSeries}
+              onSelect={(id) => {
+                setSelectedThemeId(id);
+                setSelectedSubTheme('ALL');
+                requestAnimationFrame(() => drilldownRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+              }}
             />
           </section>
         ) : (
@@ -283,7 +294,7 @@ export function ThemeExplorerSection({
 
           {visibleMembers.length === 0 ? (
             <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-6 text-center text-[12.5px] text-[var(--text-secondary)]">
-              현재 스냅샷에 매칭된 구성 종목이 없습니다.
+              현재 데이터에 연결된 구성 종목이 없습니다.
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -346,106 +357,116 @@ export function ThemeExplorerSection({
 
       {/* Expandable 11-Sector Table (US GICS SPDR sectors only) */}
       {themeMarket === 'US' && sectors.length > 0 ? (
-      <section className="aio-card p-4 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">11개 섹터 현황 (클릭 시 대표 종목)</h3>
-            {hiddenCols.length > 0 ? (
-              <span className="text-[11px] text-[var(--text-muted)]">
-                자동 숨김 열: {hiddenCols.join(', ')}
-              </span>
-            ) : null}
+        <section className="aio-card p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">11개 섹터 현황 (클릭 시 대표 종목)</h3>
+              {hiddenCols.length > 0 ? (
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  자동 숨김 열: {hiddenCols.join(', ')}
+                </span>
+              ) : null}
+            </div>
           </div>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-[13px]">
-            <thead>
-              <tr className="border-b border-[var(--border-subtle)] text-left text-[12px] text-[var(--text-secondary)]">
-                <th className="whitespace-nowrap py-2 pr-3 font-semibold">섹터</th>
-                <th className="whitespace-nowrap py-2 px-2 font-semibold">ETF</th>
-                <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">비중</th>
-                <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">1D</th>
-                <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">5D</th>
-                <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">1개월</th>
-                <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">50일선 괴리</th>
-                {showFwdPe ? (
-                  <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">선행 P/E</th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {sectors.map((sec) => {
-                const isExpanded = expandedSectorId === sec.id;
-                const hasTop = (sec.topMembers?.length ?? 0) > 0;
-                const colSpan = showFwdPe ? 8 : 7;
-                return (
-                  <Fragment key={sec.id}>
-                    <tr
-                      onClick={() => hasTop && setExpandedSectorId(isExpanded ? null : sec.id)}
-                      className={`${hasTop ? 'cursor-pointer' : ''} hover:bg-[var(--bg-subtle)]`}
-                    >
-                      <td className="py-2 pr-3 font-medium text-[var(--text-primary)]">
-                        <button type="button" disabled={!hasTop} aria-expanded={hasTop ? isExpanded : undefined} className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-inherit">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] text-left text-[12px] text-[var(--text-secondary)]">
+                  <th className="whitespace-nowrap py-2 pr-3 font-semibold">섹터</th>
+                  <th className="whitespace-nowrap py-2 px-2 font-semibold">ETF</th>
+                  <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">비중</th>
+                  <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">1D</th>
+                  <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">5D</th>
+                  <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">1개월</th>
+                  <th className="whitespace-nowrap py-2 px-2 text-right font-semibold">50일선 괴리</th>
+                  {showFwdPe ? (
+                    <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">선행 P/E</th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {sectors.map((sec) => {
+                  const isExpanded = expandedSectorId === sec.id;
+                  const hasTop = (sec.topMembers?.length ?? 0) > 0;
+                  const colSpan = showFwdPe ? 8 : 7;
+                  return (
+                    <Fragment key={sec.id}>
+                      <tr
+                        onClick={() => hasTop && setExpandedSectorId(isExpanded ? null : sec.id)}
+                        className={`${hasTop ? 'cursor-pointer' : ''} hover:bg-[var(--bg-subtle)]`}
+                      >
+                        <td className="py-2 pr-3 font-medium text-[var(--text-primary)]">
                           {hasTop ? (
-                            isExpanded ? (
-                              <ChevronUp className="h-3.5 w-3.5 text-[var(--accent)]" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                            )
-                          ) : null}
-                          {sec.name}
-                        </button>
-                      </td>
-                      <td className="py-2 px-2 font-mono text-[12px] font-semibold text-[var(--accent)]">{sec.etf}</td>
-                      <td className="tabular py-2 px-2 text-right text-[var(--text-secondary)]">
-                        {sec.weightPct !== null ? `${sec.weightPct.toFixed(1)}%` : '—'}
-                      </td>
-                      <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret1d} /></td>
-                      <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret5d} /></td>
-                      <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret20d} /></td>
-                      <td className="py-2 px-2 text-right"><SignedPctText value={sec.vs50} decimals={1} /></td>
-                      {showFwdPe ? (
-                        <td className="tabular py-2 pl-2 text-right text-[var(--text-primary)]">
-                          {sec.fwdPe !== null ? `${sec.fwdPe.toFixed(1)}x` : '—'}
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedSectorId(isExpanded ? null : sec.id);
+                              }}
+                              className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left font-medium text-[var(--text-primary)]"
+                            >
+                              {isExpanded ? (
+                                <ChevronUp className="h-3.5 w-3.5 text-[var(--accent)]" />
+                              ) : (
+                                <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                              )}
+                              {sec.name}
+                            </button>
+                          ) : (
+                            sec.name
+                          )}
                         </td>
-                      ) : null}
-                    </tr>
-                    {isExpanded && sec.topMembers ? (
-                      <tr className="bg-[var(--bg-subtle)]/55">
-                        <td colSpan={colSpan} className="px-4 py-3">
-                          <div className="mb-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
-                            {sec.name} 시총 상위 대표 종목 (S&amp;P 500 비중 기준)
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {sec.topMembers.map((tm) => (
-                              <Link
-                                key={tm.symbol}
-                                to={`/stock/${encodeURIComponent(tm.symbol)}`}
-                                className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[12px] no-underline hover:border-[var(--accent)]"
-                              >
-                                <div className="min-w-0">
-                                  <div className="font-mono font-bold text-[var(--accent)]">{tm.symbol}</div>
-                                  <div className="truncate text-[10.5px] text-[var(--text-muted)]">
-                                    {tm.weightPct !== null ? `비중 ${tm.weightPct.toFixed(2)}%` : tm.name}
-                                  </div>
-                                </div>
-                                <div className="text-right tabular">
-                                  <SignedPctText value={tm.ret1d} decimals={1} className="block text-[11.5px] font-semibold" />
-                                  <SignedPctText value={tm.ret5d} decimals={1} className="block text-[10px]" />
-                                </div>
-                              </Link>
-                            ))}
-                          </div>
+                        <td className="py-2 px-2 font-mono text-[12px] font-semibold text-[var(--accent)]">{sec.etf}</td>
+                        <td className="tabular py-2 px-2 text-right text-[var(--text-secondary)]">
+                          {sec.weightPct !== null ? `${sec.weightPct.toFixed(1)}%` : '—'}
                         </td>
+                        <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret1d} /></td>
+                        <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret5d} /></td>
+                        <td className="py-2 px-2 text-right"><SignedPctText value={sec.ret20d} /></td>
+                        <td className="py-2 px-2 text-right"><SignedPctText value={sec.vs50} decimals={1} /></td>
+                        {showFwdPe ? (
+                          <td className="tabular py-2 pl-2 text-right text-[var(--text-primary)]">
+                            {sec.fwdPe !== null ? `${sec.fwdPe.toFixed(1)}x` : '—'}
+                          </td>
+                        ) : null}
                       </tr>
-                    ) : null}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                      {isExpanded && sec.topMembers ? (
+                        <tr className="bg-[var(--bg-subtle)]/55">
+                          <td colSpan={colSpan} className="px-4 py-3">
+                            <div className="mb-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                              {sec.name} 시총 상위 대표 종목 (S&amp;P 500 비중 기준)
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              {sec.topMembers.map((tm) => (
+                                <Link
+                                  key={tm.symbol}
+                                  to={`/stock/${encodeURIComponent(tm.symbol)}`}
+                                  className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[12px] no-underline hover:border-[var(--accent)]"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="font-mono font-bold text-[var(--accent)]">{tm.symbol}</div>
+                                    <div className="truncate text-[10.5px] text-[var(--text-muted)]">
+                                      {tm.weightPct !== null ? `비중 ${tm.weightPct.toFixed(2)}%` : tm.name}
+                                    </div>
+                                  </div>
+                                  <div className="text-right tabular">
+                                    <SignedPctText value={tm.ret1d} decimals={1} className="block text-[11.5px] font-semibold" />
+                                    <SignedPctText value={tm.ret5d} decimals={1} className="block text-[10px]" />
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ) : null}
     </div>
   );

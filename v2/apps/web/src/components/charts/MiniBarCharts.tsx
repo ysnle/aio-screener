@@ -89,77 +89,97 @@ export function FinancialMetricChart({
 
   const max = Math.max(0, ...validVals);
   const min = Math.min(0, ...validVals);
-  const span = max - min || 1;
-  const zeroRatio = (max - 0) / span; // fraction from top
-
+  const allZero = max === 0 && min === 0;
+  const span = allZero ? 1 : max - min;
   const fmt = (v: number | null) =>
     v === null ? '—' : unit === 'money' ? formatCompactMoney(v, currency) : formatPct(v, 1);
   const latest = points[points.length - 1]?.value ?? null;
 
+  const W = 360;
+  const H = 134;
+  const padT = 20;
+  const padB = 34;
+  const padX = 8;
+  const plotH = H - padT - padB;
+  const plotW = W - padX * 2;
+  const zeroY = allZero ? padT + plotH / 2 : padT + (max / span) * plotH;
+  const slotW = plotW / Math.max(1, points.length);
+  const barW = Math.max(12, Math.min(44, slotW * 0.62));
+
   return (
     <div className="aio-card p-4">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
         <span className="text-[12.5px] font-semibold text-[var(--text-secondary)]">{title}</span>
         <span className="kpi-num text-[15px] font-bold text-[var(--text-primary)]">{fmt(latest)}</span>
       </div>
-      <div className="relative flex h-[112px] items-end gap-2 border-b border-[var(--border-subtle)] pt-5 pb-1">
-        {min < 0 ? (
-          <div
-            className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[var(--border-strong)]"
-            style={{ top: `calc(20px + ${zeroRatio * 100}% * 0.8)` }}
-            aria-hidden="true"
-          />
-        ) : null}
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-[134px] w-full select-none"
+        role="img"
+        aria-label={`${title} 추이`}
+      >
+        <line
+          x1={padX}
+          y1={zeroY}
+          x2={W - padX}
+          y2={zeroY}
+          stroke={min < 0 ? 'var(--border-strong)' : 'var(--border-subtle)'}
+          strokeWidth={1}
+          strokeDasharray={min < 0 ? '3 3' : undefined}
+        />
         {points.map((pt, idx) => {
           const val = pt.value;
+          const cx = padX + idx * slotW + slotW / 2;
+          const x = cx - barW / 2;
+          const isLatest = idx === points.length - 1;
           if (val === null) {
             return (
-              <div
-                key={`${pt.label}-${idx}`}
-                className="flex h-full flex-1 flex-col items-center justify-end gap-1 pb-1"
-                title={`${pt.label}: 공시 자료 없음`}
-              >
-                <span className="text-[10px] font-medium text-[var(--text-muted)]">—</span>
-                <div className="h-[2px] w-[60%] rounded-full bg-[var(--border-subtle)]" />
-              </div>
+              <g key={`${pt.label}-${idx}`}>
+                <title>{`${pt.label}: 공시 자료 없음`}</title>
+                <line x1={x} y1={zeroY} x2={x + barW} y2={zeroY} stroke="var(--border-strong)" strokeWidth={2} />
+                <text x={cx} y={zeroY - 5} textAnchor="middle" fontSize={9.5} fill="var(--text-muted)">
+                  —
+                </text>
+                <text x={cx} y={H - 4} textAnchor="middle" fontSize={10} fill="var(--text-muted)" className="tabular">
+                  {pt.label}
+                </text>
+              </g>
             );
           }
-          const topFrac = val >= 0 ? (max - val) / span : zeroRatio;
-          const barH = Math.max(4, (Math.abs(val) / span) * 100);
+          const hRaw = (Math.abs(val) / span) * plotH;
+          const barH = val === 0 ? 2 : Math.max(3, hRaw);
+          const y = val > 0 ? zeroY - barH : val < 0 ? zeroY : zeroY - 1;
+          const labelY = val >= 0 ? Math.max(12, y - 5) : Math.min(H - 18, y + barH + 11);
           return (
-            <div
-              key={`${pt.label}-${idx}`}
-              className="relative h-full flex-1"
-              title={`${pt.label}: ${fmt(val)}`}
-            >
-              <div
-                className="absolute left-[14%] right-[14%] rounded-t-[3px] transition-all"
-                style={{
-                  top: `${topFrac * 100}%`,
-                  height: `${barH}%`,
-                  borderRadius: val >= 0 ? '3px 3px 0 0' : '0 0 3px 3px',
-                  backgroundColor: val >= 0 ? 'var(--accent)' : 'var(--status-bad)',
-                  opacity: idx === points.length - 1 ? 0.96 : 0.58,
-                }}
+            <g key={`${pt.label}-${idx}`}>
+              <title>{`${pt.label}: ${fmt(val)}`}</title>
+              <rect
+                x={x}
+                y={y}
+                width={barW}
+                height={barH}
+                rx={val === 0 ? 1 : 2.5}
+                fill={val >= 0 ? 'var(--accent)' : 'var(--status-bad)'}
+                opacity={isLatest ? 0.96 : 0.58}
+              />
+              <text
+                x={cx}
+                y={labelY}
+                textAnchor="middle"
+                fontSize={9.5}
+                fontWeight={600}
+                fill="var(--text-secondary)"
+                className="tabular"
               >
-                <span
-                  className="tabular absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold text-[var(--text-secondary)]"
-                  style={{ top: val >= 0 ? -15 : 'calc(100% + 2px)' }}
-                >
-                  {fmt(val)}
-                </span>
-              </div>
-            </div>
+                {fmt(val)}
+              </text>
+              <text x={cx} y={H - 4} textAnchor="middle" fontSize={10} fill="var(--text-muted)" className="tabular">
+                {pt.label}
+              </text>
+            </g>
           );
         })}
-      </div>
-      <div className="mt-1.5 flex gap-2 text-center text-[10.5px] text-[var(--text-muted)]">
-        {points.map((pt, idx) => (
-          <span key={`${pt.label}-${idx}`} className="tabular flex-1 truncate font-medium">
-            {pt.label}
-          </span>
-        ))}
-      </div>
+      </svg>
     </div>
   );
 }

@@ -3,7 +3,8 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "@aio/contracts": ["../../packages/contracts/src/index.ts"]
+      "@aio/contracts": ["../../packages/contracts/src/index.ts"],
+      "@aio/domain": ["../../packages/domain/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts"]

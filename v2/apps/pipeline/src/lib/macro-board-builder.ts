@@ -196,7 +196,10 @@ function buildCardFromSeries(params: {
   readonly fallbackDelta?: number | null;
   readonly fallbackAsOf?: IsoDay | null;
   readonly peopleUnit?: boolean;
+  readonly frequency?: 'monthly' | 'weekly';
 }): MacroIndicatorCard {
+  const freq = params.frequency ?? 'monthly';
+  const comparePrefix = freq === 'weekly' ? '전주 대비' : '전월 대비';
   const last = params.series.at(-1);
   const weekly = params.id === 'initialClaims';
   const prev = last ? lagged(params.series, last.date, 1, weekly) : null;
@@ -485,6 +488,7 @@ export function buildMacroBoardSnapshot(params: {
       unit: '천 건',
       digits: 0,
       deltaUnit: '천 건',
+      frequency: 'weekly',
       source: 'DOL / FRED',
       note: '고용 둔화 전환을 가장 빠르게 포착하는 고빈도 지표입니다.',
       session: params.session,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type {
   AxisAssessment,
@@ -8,6 +8,7 @@ import type {
   MarketBreadthSnapshot,
   ScreenReading,
 } from '@aio/contracts';
+import { THRESHOLDS } from '@aio/domain';
 import { formatShortDate } from '@/lib/format';
 import { SectionReadingCard } from './SectionReadingCard';
 import { axisStateToTone, StatusBadge } from './StatusBadge';
@@ -30,8 +31,8 @@ function fmtFlowEok(v: number | null): string {
 
 function barColorOf(pct: number | null): string {
   if (pct === null) return 'var(--chart-axis)';
-  if (pct >= 50) return 'var(--status-good)';
-  if (pct >= 35) return 'var(--status-warn)';
+  if (pct >= THRESHOLDS.breadth.broadAtLeast) return 'var(--status-good)';
+  if (pct >= THRESHOLDS.breadth.weakBelow) return 'var(--status-warn)';
   return 'var(--status-bad)';
 }
 
@@ -66,6 +67,10 @@ function SmaHistoryLineChart({
   const [show20, setShow20] = useState(true);
   const [show50, setShow50] = useState(true);
   const [show200, setShow200] = useState(true);
+
+  useEffect(() => {
+    setHoverIdx(null);
+  }, [points.length]);
 
   const W = 720;
   const H = 220;
@@ -109,7 +114,8 @@ function SmaHistoryLineChart({
     return ticks;
   }, [points.length]);
 
-  const activePt = hoverIdx !== null ? points[hoverIdx] : points.at(-1) ?? null;
+  const safeHoverIdx = hoverIdx !== null && hoverIdx >= 0 && hoverIdx < points.length ? hoverIdx : null;
+  const activePt = safeHoverIdx !== null ? points[safeHoverIdx] : points.at(-1) ?? null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -160,7 +166,12 @@ function SmaHistoryLineChart({
           onMouseMove={(e) => {
             if (points.length < 2) return;
             const rect = e.currentTarget.getBoundingClientRect();
-            const relX = ((e.clientX - rect.left) / rect.width) * W - PAD.left;
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const scale = Math.min(rect.width / W, rect.height / H);
+            if (!(scale > 0)) return;
+            const offsetX = (rect.width - W * scale) / 2;
+            const svgX = (e.clientX - rect.left - offsetX) / scale;
+            const relX = svgX - PAD.left;
             const idx = Math.max(0, Math.min(points.length - 1, Math.round((relX / plotW) * (points.length - 1))));
             setHoverIdx(idx);
           }}
@@ -209,25 +220,25 @@ function SmaHistoryLineChart({
             <path d={buildPath((p) => p.sma20)} fill="none" stroke="#2563eb" strokeWidth="1.9" />
           ) : null}
 
-          {hoverIdx !== null ? (
+          {safeHoverIdx !== null && activePt ? (
             <>
               <line
-                x1={xOf(hoverIdx)}
-                x2={xOf(hoverIdx)}
+                x1={xOf(safeHoverIdx)}
+                x2={xOf(safeHoverIdx)}
                 y1={PAD.top}
                 y2={H - PAD.bottom}
                 stroke="var(--text-muted)"
                 strokeDasharray="3 3"
                 strokeWidth={1}
               />
-              {show20 && points[hoverIdx]?.sma20 !== null ? (
-                <circle cx={xOf(hoverIdx)} cy={yOf(points[hoverIdx]!.sma20!)} r={4} fill="#2563eb" stroke="#fff" strokeWidth={1.5} />
+              {show20 && typeof activePt.sma20 === 'number' ? (
+                <circle cx={xOf(safeHoverIdx)} cy={yOf(activePt.sma20)} r={4} fill="#2563eb" stroke="#fff" strokeWidth={1.5} />
               ) : null}
-              {show50 && points[hoverIdx]?.sma50 !== null ? (
-                <circle cx={xOf(hoverIdx)} cy={yOf(points[hoverIdx]!.sma50!)} r={4} fill="#d97706" stroke="#fff" strokeWidth={1.5} />
+              {show50 && typeof activePt.sma50 === 'number' ? (
+                <circle cx={xOf(safeHoverIdx)} cy={yOf(activePt.sma50)} r={4} fill="#d97706" stroke="#fff" strokeWidth={1.5} />
               ) : null}
-              {show200 && points[hoverIdx]?.sma200 !== null ? (
-                <circle cx={xOf(hoverIdx)} cy={yOf(points[hoverIdx]!.sma200!)} r={4} fill="#7c3aed" stroke="#fff" strokeWidth={1.5} />
+              {show200 && typeof activePt.sma200 === 'number' ? (
+                <circle cx={xOf(safeHoverIdx)} cy={yOf(activePt.sma200)} r={4} fill="#7c3aed" stroke="#fff" strokeWidth={1.5} />
               ) : null}
             </>
           ) : null}
@@ -334,7 +345,7 @@ function BreadthGaugeCard({ card }: { readonly card: BreadthIndexCard }) {
             {card.sma50Range12m.max.toFixed(1)}% ({formatShortDate(card.sma50Range12m.maxDate)})
           </div>
         ) : (
-          <div>현재 스냅샷 전수 계산 기준 (일별 누적 시계열은 S&amp;P 500 우선 적재)</div>
+          <div>최신 데이터 전수 계산 기준 (일별 누적 시계열은 S&amp;P 500 우선 적재)</div>
         )}
       </div>
     </article>

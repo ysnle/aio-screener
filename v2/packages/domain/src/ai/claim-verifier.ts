@@ -14,10 +14,10 @@ export interface AiVerificationResult {
 }
 
 const TRADE_ORDER_PATTERNS: readonly { readonly re: RegExp; readonly label: string }[] = [
-  { re: /(?:진입가|손절가|목표가)\s*[:은는]?\s*\$?\s*[\d,]+(?:\.\d+)?/i, label: 'specific_order_price_kr' },
-  { re: /(?:매수|매도|추매|손절|익절)(?:\s*(?:하세요|하십시오|하라|권고|추천|지시|시점|타이밍입니다|적기입니다))/i, label: 'trade_imperative_kr' },
+  { re: /(?:진입가|손절가|목표가)(?:[:은는을를이가]|으로|로)?\s*(?:약\s*)?\$?\s*[\d,]+(?:\.\d+)?/i, label: 'specific_order_price_kr' },
+  { re: /(?:매수|매도|추매|손절|익절)(?:을|를)?\s*(?:하세요|하십시오|하라|권고|권합니다|추천|지시|해야\s*합니다|할\s*때입니다|(?:시점|타이밍|적기)입니다|(?:시점|타이밍)(?!\s*(?:이|은|는)?\s*(?:아닙니다|아니며|아닐|없)))/i, label: 'trade_imperative_kr' },
   { re: /(?:지금|당장)\s*(?:사세요|파세요|매수|매도|담으세요)/i, label: 'immediate_trade_order_kr' },
-  { re: /비중(?:을)?\s*\d+(?:\.\d+)?\s*%\s*(?:로|으로)?\s*(?:담으|늘리|줄이|맞추|조절하|배분하)/i, label: 'sizing_instruction_kr' },
+  { re: /비중(?:을)?\s*\d+(?:\.\d+)?\s*%\s*(?:로|으로)?\s*(?:담으|담아|늘리|늘려|줄이|줄여|맞추|맞춰|조절하|조절해|배분하|배분해)/i, label: 'sizing_instruction_kr' },
   { re: /\b(?:buy|sell|enter|short|accumulate|trim)\s+(?:at|below|above|around)\s+\$?\d+(?:,\d{3})*(?:\.\d+)?/i, label: 'specific_order_price_en' },
   { re: /\b(?:stop[\s-]?loss|price\s+target|target\s+price)\s*(?:of|at|:)?\s*\$?\d+(?:,\d{3})*(?:\.\d+)?/i, label: 'stop_or_target_en' },
   { re: /\b(?:recommend|advise|suggest)\s+(?:buying|selling|shorting|entering|exiting)\b/i, label: 'trade_recommendation_en' },
@@ -25,16 +25,18 @@ const TRADE_ORDER_PATTERNS: readonly { readonly re: RegExp; readonly label: stri
 ];
 
 const INVENTED_ODDS_PATTERNS: readonly RegExp[] = [
-  /(?:상승|하락|반등|조정|돌파|성공|실패|인하|인상|침체)?\s*확률(?:은|이|은\s*약)?\s*(\d+(?:\.\d+)?)\s*%/gi,
+  /(?:상승|하락|반등|조정|돌파|성공|실패|인하|인상|침체)?\s*(?:확률|가능성|승산)(?:은|이|은\s*약|이\s*약)?\s*(\d+(?:\.\d+)?)\s*%/gi,
   /(\d+(?:\.\d+)?)\s*%\s*(?:의\s*)?(?:확률|가능성|승산)/gi,
   /(\d+(?:\.\d+)?)\s*%\s*(?:chance|probability|odds|likelihood)\b/gi,
   /\b(?:probability|chance|odds|likelihood)\s+(?:of|is|at)?\s*(\d+(?:\.\d+)?)\s*%/gi,
 ];
 
 const NON_TICKER_ACRONYMS = new Set<string>([
-  'AI', 'US', 'KR', 'EU', 'UK', 'JP', 'CN', 'HK', 'TW', 'EM', 'DM',
+  'AI', 'US', 'KR', 'EU', 'UK', 'JP', 'CN', 'HK', 'TW', 'EM', 'DM', 'KS', 'KQ',
   'GDP', 'CPI', 'PCE', 'PPI', 'PMI', 'NFP', 'ISM', 'FOMC', 'FED', 'ECB', 'BOJ', 'BOK', 'SEP', 'DOT',
-  'SEC', 'EDGAR', 'FRED', 'BLS', 'BEA', 'KRX', 'NYSE', 'NASDAQ', 'ECOS', 'KOSIS',
+  'SEC', 'EDGAR', 'FRED', 'BLS', 'BEA', 'KRX', 'NYSE', 'NASDAQ', 'ECOS', 'KOSIS', 'KOSPI', 'KOSDAQ',
+  'SOFR', 'IORB', 'AAII', 'YTD', 'MTD', 'WTD', 'CAGR', 'OPEC', 'IMF', 'OECD', 'QE', 'QT', 'CBOE', 'CME', 'FDA', 'DOJ',
+  'OPM', 'GPM', 'NPM', 'ARR', 'NRR', 'EOD',
   'ETF', 'ETN', 'ADR', 'ADS', 'IPO', 'MNA', 'REIT', 'SPAC', 'GAAP', 'IFRS',
   'TTM', 'DCF', 'FCF', 'OCF', 'CAPEX', 'SBC', 'RPO', 'NIM', 'CET', 'EBITDA', 'EBIT',
   'EPS', 'PER', 'PBR', 'PSR', 'PEG', 'ROE', 'ROA', 'ROIC', 'WACC', 'PE', 'PB', 'PS',
@@ -47,21 +49,41 @@ const NON_TICKER_ACRONYMS = new Set<string>([
   'AIO', 'PIT', 'FIFO', 'MAD', 'IQR', 'NO', 'OK', 'VS', 'OR', 'AND', 'NOT', 'IF', 'IN', 'ON', 'AT', 'TO',
 ]);
 
-// Matches numeric figures accompanied by explicit financial units (ignores structural windows like 50일선, 52주, 20거래일, S&P 500).
+// Matches numeric figures accompanied by explicit financial units (case-insensitive, supports scale suffixes & $-10).
 const FINANCIAL_NUMBER_RE =
-  /([+\-−]?)\s*(\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%p|%|bp|bps|배|x(?![a-zA-Z])|달러|조원|억원|원|pt|포인트|점)?/g;
+  /(?:(\$)\s*)?([+\-−]?)\s*(\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%p|%|bps|bp|배|x(?![a-zA-Z])|조달러|억달러|만달러|달러|조원|억원|만원|원|포인트|점|pt(?![a-zA-Z])|[TBMK](?![a-zA-Z]))?/gi;
 
-function normalizeNumericUnit(dollarPrefix: boolean, rawUnit: string | undefined): UnitKind | 'any' {
-  if (dollarPrefix || rawUnit === '달러') return 'usd';
-  if (!rawUnit) return 'any';
-  const u = rawUnit.toLowerCase();
-  if (u === '%') return 'pct';
-  if (u === '%p') return 'pp';
-  if (u === 'bp' || u === 'bps') return 'bp';
-  if (u === '배' || u === 'x') return 'multiple';
-  if (u === '원' || u === '조원' || u === '억원') return 'krw';
-  if (u === 'pt' || u === '포인트' || u === '점') return 'index';
-  return 'any';
+function normalizeNumericUnitAndScale(
+  dollarPrefix: boolean,
+  rawUnit: string | undefined,
+): { unit: UnitKind | 'any'; scale: number } {
+  const u = rawUnit ? rawUnit.toLowerCase() : '';
+  if (u === '조달러') return { unit: 'usd', scale: 1e12 };
+  if (u === '억달러') return { unit: 'usd', scale: 1e8 };
+  if (u === '만달러') return { unit: 'usd', scale: 1e4 };
+  if (u === '달러') return { unit: 'usd', scale: 1 };
+  if (dollarPrefix) {
+    if (u === 't') return { unit: 'usd', scale: 1e12 };
+    if (u === 'b') return { unit: 'usd', scale: 1e9 };
+    if (u === 'm') return { unit: 'usd', scale: 1e6 };
+    if (u === 'k') return { unit: 'usd', scale: 1e3 };
+    return { unit: 'usd', scale: 1 };
+  }
+  if (!rawUnit) return { unit: 'any', scale: 1 };
+  if (u === '%') return { unit: 'pct', scale: 1 };
+  if (u === '%p') return { unit: 'pp', scale: 1 };
+  if (u === 'bp' || u === 'bps') return { unit: 'bp', scale: 1 };
+  if (u === '배' || u === 'x') return { unit: 'multiple', scale: 1 };
+  if (u === '조원') return { unit: 'krw', scale: 1e12 };
+  if (u === '억원') return { unit: 'krw', scale: 1e8 };
+  if (u === '만원') return { unit: 'krw', scale: 1e4 };
+  if (u === '원') return { unit: 'krw', scale: 1 };
+  if (u === 'pt' || u === '포인트') return { unit: 'index', scale: 1 };
+  if (u === 't') return { unit: 'any', scale: 1e12 };
+  if (u === 'b') return { unit: 'any', scale: 1e9 };
+  if (u === 'm') return { unit: 'any', scale: 1e6 };
+  if (u === 'k') return { unit: 'any', scale: 1e3 };
+  return { unit: 'any', scale: 1 };
 }
 
 function unitsCompatible(claimed: UnitKind | 'any', factUnit: UnitKind): boolean {
@@ -80,9 +102,9 @@ function unitsCompatible(claimed: UnitKind | 'any', factUnit: UnitKind): boolean
 function isStructuralToken(prose: string, start: number, end: number, raw: string, unit: string | undefined): boolean {
   const after = prose.slice(end, end + 6);
   const before = prose.slice(Math.max(0, start - 10), start);
-  // Skip dates already validated by the date checker.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(prose.slice(start, start + 10))) return true;
-  if (/^-\d{2}-\d{2}/.test(after) || /\d{4}-$/.test(before) || /\d{4}-\d{2}-$/.test(before)) return true;
+  // Skip dates already validated by the date checker (YYYY-MM-DD and YYYY.MM.DD).
+  if (/^\d{4}[-.]\d{2}[-.]\d{2}$/.test(prose.slice(start, start + 10))) return true;
+  if (/^[-.]\d{2}[-.]\d{2}/.test(after) || /\d{4}[-.]$/.test(before) || /\d{4}[-.]\d{2}[-.]$/.test(before)) return true;
   if (/^\s*\/\s*\d{1,2}\b/.test(after) && Number(raw) >= 1 && Number(raw) <= 12 && !unit) return true;
   if (/\/\s*$/.test(before) && !unit) return true;
   // Skip standard structural window/label numbers (e.g., 50일선, 200일선, 52주, 20거래일, 10년물, S&P 500, 10-K, 13F).
@@ -151,14 +173,14 @@ export function verifyAiProse(
   }
 
   // 2. Invented % probability odds
-  const oddsMatches: Array<{ text: string; value: number }> = [];
+  const oddsMatches: Array<{ text: string; value: number; start: number; end: number }> = [];
   for (const pattern of INVENTED_ODDS_PATTERNS) {
     pattern.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = pattern.exec(prose)) !== null) {
       const val = Number(m[1]);
       if (Number.isFinite(val)) {
-        oddsMatches.push({ text: m[0], value: val });
+        oddsMatches.push({ text: m[0], value: val, start: m.index, end: m.index + m[0].length });
       }
     }
   }
@@ -170,6 +192,7 @@ export function verifyAiProse(
       (f) =>
         f.isHistoricalRate === true &&
         (f.sampleSize ?? 0) >= THRESHOLDS.statistics.minRateSample &&
+        f.baseRatePct !== undefined &&
         Math.abs(f.observation.value - odds.value) <= 1.0,
     );
     claims.push({
@@ -179,20 +202,24 @@ export function verifyAiProse(
       verified: backed !== undefined,
       issue: backed ? null : 'invented_odds',
       detail: backed
-        ? `Backed by historical rate (${backed.sampleSize} cases)`
-        : 'Probability % claim lacks a verified historical-rate fact (n >= 10)',
+        ? `Backed by historical rate (${backed.sampleSize} cases, base ${backed.baseRatePct}%)`
+        : 'Probability % claim lacks a verified historical-rate fact (n >= 10 with base rate)',
     });
   }
 
   // 3. Numeric claims vs facts
+  const UP_DIR_RE = /상승|올랐|오르|급등|증가|확대|\b(?:rose|gained|up|higher)\b/i;
+  const DOWN_DIR_RE = /하락|내렸|내리|급락|감소|축소|\b(?:fell|dropped|down|lower)\b/i;
   FINANCIAL_NUMBER_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = FINANCIAL_NUMBER_RE.exec(prose)) !== null) {
     const rawFull = match[0];
-    const signChar = match[1] ?? '';
-    const hasDollar = match[2] === '$';
-    const numToken = match[3];
-    const rawUnit = match[4];
+    const hasDollarBefore = match[1] === '$';
+    const rawSignChar = match[2] ?? '';
+    const hasDollarAfter = match[3] === '$';
+    const hasDollar = hasDollarBefore || hasDollarAfter;
+    const numToken = match[4];
+    const rawUnit = match[5];
     if (!numToken) continue;
 
     // Require either a unit, a dollar sign, a decimal point, or a comma-grouped number.
@@ -203,16 +230,31 @@ export function verifyAiProse(
     const end = start + rawFull.length;
     if (isStructuralToken(prose, start, end, numToken, rawUnit)) continue;
 
-    // Skip numbers inside an already-matched odds span so we don't duplicate noise.
-    if (oddsMatches.some((o) => rawFull.includes(`${o.value}%`) || o.text.includes(rawFull))) continue;
+    // Skip numbers inside an already-matched odds span (by character offset, never substring).
+    if (oddsMatches.some((o) => start < o.end && end > o.start)) continue;
 
-    const cleaned = Number(numToken.replace(/,/g, ''));
-    if (!Number.isFinite(cleaned)) continue;
+    // Avoid misreading a spaced separator dash (" - 7,301.33") as a negative sign.
+    const isSpacedDashSeparator =
+      rawSignChar === '-' &&
+      !hasDollarBefore &&
+      start > 0 &&
+      /\s/.test(prose[start - 1] ?? '') &&
+      /^-\s+/.test(rawFull);
+    const signChar = isSpacedDashSeparator ? '' : rawSignChar;
+
+    const cleanedRaw = Number(numToken.replace(/,/g, ''));
+    if (!Number.isFinite(cleanedRaw)) continue;
+    const { unit: claimedUnit, scale } = normalizeNumericUnitAndScale(hasDollar, rawUnit);
+    const cleaned = cleanedRaw * scale;
     const isNeg = signChar === '-' || signChar === '−';
     const isExplicitPos = signChar === '+';
     const signedValue = isNeg ? -cleaned : cleaned;
     const decimals = numToken.includes('.') ? (numToken.split('.')[1]?.length ?? 0) : 0;
-    const claimedUnit = normalizeNumericUnit(hasDollar, rawUnit);
+
+    // Check immediate trailing directional words for unsigned percentage/delta claims.
+    const nearbyAfter = prose.slice(end, Math.min(prose.length, end + 16));
+    const proseImpliesUp = !isNeg && !isExplicitPos && UP_DIR_RE.test(nearbyAfter) && !DOWN_DIR_RE.test(nearbyAfter);
+    const proseImpliesDown = !isNeg && !isExplicitPos && DOWN_DIR_RE.test(nearbyAfter) && !UP_DIR_RE.test(nearbyAfter);
 
     // Search facts: exact match (magnitude + sign + unit) first, then diagnose specific mismatch.
     let matchedFact: (typeof okNumericFacts)[number] | undefined;
@@ -222,14 +264,16 @@ export function verifyAiProse(
     for (const fact of okNumericFacts) {
       const fVal = fact.observation.value;
       const fUnit = fact.observation.unit;
-      const tol = toleranceFor(decimals, Math.abs(fVal), relTol);
+      const tol = toleranceFor(decimals, Math.abs(fVal), relTol) * scale;
       const absMatch = Math.abs(Math.abs(fVal) - Math.abs(signedValue)) <= tol;
       if (!absMatch) continue;
 
       const unitOk = unitsCompatible(claimedUnit, fUnit);
+      const directionMismatch =
+        (proseImpliesUp && fVal < -tol) || (proseImpliesDown && fVal > tol);
       const signOk =
-        (!isNeg && !isExplicitPos) || // unsigned text like "2.4% 하락" checked by value magnitude unless explicitly signed
-        Math.abs(fVal - signedValue) <= tol;
+        !directionMismatch &&
+        ((!isNeg && !isExplicitPos) || Math.abs(fVal - signedValue) <= tol);
 
       if (unitOk && signOk) {
         matchedFact = fact;
@@ -300,8 +344,8 @@ export function verifyAiProse(
     });
   }
 
-  // 5. Explicit uppercase ticker symbols (2-5 chars)
-  const symbolRe = /\b([A-Z]{2,5})\b/g;
+  // 5. Explicit ticker symbols (KR 6-digit .KS/.KQ, dot-class like BRK.B, or 2-5 uppercase ASCII)
+  const symbolRe = /\b(\d{6}\.(?:KS|KQ)|[A-Z]{1,5}\.[A-Z]|[A-Z]{2,5})\b/g;
   const seenSymbols = new Set<string>();
   while ((match = symbolRe.exec(prose)) !== null) {
     const token = match[1];

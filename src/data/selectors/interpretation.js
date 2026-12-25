@@ -39,12 +39,22 @@ export function afterHoursRegularMoves(root, afterHours) {
   return Object.fromEntries(screenerRowsForRoot(root).filter((row) => wanted.has(row?.sym) && readNumber(row.ret1d) != null).map((row) => [row.sym, readNumber(row.ret1d)]));
 }
 
+const themeLabelCache = new WeakMap();
+function themeLabelsFor(usThemes) {
+  let cached = themeLabelCache.get(usThemes);
+  if (!cached || cached.length !== usThemes.length) {
+    cached = { length: usThemes.length, labels: Object.fromEntries(usThemes.map((theme) => [theme.id, theme.nameKr])) };
+    themeLabelCache.set(usThemes, cached);
+  }
+  return cached.labels;
+}
+
 export function themeMapsForRoot(root) {
   const usThemes = Array.isArray(root?.THEME_MAP) ? root.THEME_MAP : [];
   return {
     usThemes,
     krThemeMap: root?.KR_THEME_MAP && typeof root.KR_THEME_MAP === 'object' ? root.KR_THEME_MAP : null,
-    labels: Object.fromEntries(usThemes.map((theme) => [theme.id, theme.nameKr]))
+    labels: usThemes.length ? themeLabelsFor(usThemes) : {}
   };
 }
 
@@ -85,12 +95,22 @@ export function collectInterpretationInputs(root, { store = null, nowMs = Date.n
 // release horizon move on days, not milliseconds).
 const MINUTE = 60 * 1000;
 const cache = new WeakMap();
+const jsonKeyCache = new WeakMap();
+function cachedJsonKey(value) {
+  if (!value || typeof value !== 'object') return JSON.stringify(value ?? null);
+  let key = jsonKeyCache.get(value);
+  if (key === undefined) {
+    key = JSON.stringify(value);
+    jsonKeyCache.set(value, key);
+  }
+  return key;
+}
 function signature(root, input) {
   const { market, macro, outcomes, previous, screenerRows, rotationHistory, indexEarnings, nowMs } = input;
   // Raw artifact references from `root` (the collected input wraps a missing one in a fresh {} or []). An empty
   // history reads as null: before history.json arrived each call got its own [] and rebuilt the whole pipeline
   // (four of nine boot builds).
-  return [market.history?.length ? market.history : null, market.macroHistory, JSON.stringify(market.credit), JSON.stringify(market.rates), JSON.stringify(market.breadthSp500 || null),
+  return [market.history?.length ? market.history : null, market.macroHistory, JSON.stringify(market.credit), JSON.stringify(market.rates), cachedJsonKey(market.breadthSp500 || null),
     macro, root.AIO_MACRO_CALENDAR, root.AIO_MACRO_OFFICIAL_SCHEDULES, outcomes, previous, screenerRows.length ? screenerRows : null, screenerRows.length,
     root.THEME_MAP, root.KR_THEME_MAP, rotationHistory, indexEarnings.weights, indexEarnings.consensus, Math.floor(nowMs / MINUTE)];
 }

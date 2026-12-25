@@ -56,7 +56,16 @@ const sessionFixtures = [
   ['KRW=X', '2026-10-25T21:19:00.000Z', '2026-10-25T21:20:42.000Z', 'CURRENT_SESSION', 'REGULAR'],
   ['CL=F', '2026-10-25T22:19:00.000Z', '2026-10-25T22:20:45.000Z', 'CURRENT_SESSION', 'REGULAR'],
   ['CL=F', '2026-10-23T20:59:58.000Z', '2026-10-25T21:20:45.000Z', 'MARKET_CLOSED', 'REGULAR'],
-  ['KRW=X', '2026-10-24T10:00:00.000Z', '2026-10-24T12:00:00.000Z', 'MARKET_CLOSED', 'REGULAR']
+  ['KRW=X', '2026-10-24T10:00:00.000Z', '2026-10-24T12:00:00.000Z', 'MARKET_CLOSED', 'REGULAR'],
+  // US exchange holiday (Christmas Day 2026-12-25) & half-day early close (Christmas Eve 2026-12-24 13:45 ET):
+  // CME/ICE futures & DXY hold the 12/24 early close as MARKET_CLOSED, stay CURRENT_SESSION on reopen prints,
+  // and still fail closed as STALE_UNEXPECTED when older than CLOSED_VENUE_MAX_AGE_MS.
+  ['DX-Y.NYB', '2026-12-24T18:44:59.000Z', '2026-12-24T21:50:00.000Z', 'MARKET_CLOSED', 'REGULAR'],
+  ['CL=F', '2026-12-24T18:44:59.000Z', '2026-12-25T05:50:00.000Z', 'MARKET_CLOSED', 'REGULAR'],
+  ['GC=F', '2026-12-24T18:44:59.000Z', '2026-12-25T05:50:00.000Z', 'MARKET_CLOSED', 'REGULAR'],
+  ['DX-Y.NYB', '2026-12-24T18:44:59.000Z', '2026-12-25T05:50:00.000Z', 'MARKET_CLOSED', 'REGULAR'],
+  ['CL=F', '2026-11-26T23:18:00.000Z', '2026-11-26T23:20:00.000Z', 'CURRENT_SESSION', 'REGULAR'],
+  ['CL=F', '2026-12-20T18:44:59.000Z', '2026-12-25T05:50:00.000Z', 'STALE_UNEXPECTED', 'REGULAR']
 ];
 for (const [instrumentId, observedAt, now, expected, providerSession] of sessionFixtures) {
   const actual = deriveMarketSession({ instrumentId, observedAt, providerSession, now: Date.parse(now) });

@@ -24,10 +24,12 @@ import { AiSupplyChainDashboard } from '@/components/AiSupplyChainDashboard';
 import { GlobalFxBoard } from '@/components/GlobalFxBoard';
 import { MacroIndicatorsBoard } from '@/components/MacroIndicatorsBoard';
 import { MarketBreadthSection } from '@/components/MarketBreadthSection';
+import { DisclosureCard } from '@/components/DisclosureCard';
 import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
 import { PsychologyNarrativeSection } from '@/components/PsychologyNarrativeSection';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
+import { TermTip, type TermKey } from '@/components/TermTip';
 import { ThemeExplorerSection } from '@/components/ThemeExplorerSection';
 import {
   axisStateToTone,
@@ -176,12 +178,12 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
     const sahm = readFirstValid(history, ['sahmGap', 'sahm']);
     const sofrSpread = readFirstValid(history, ['sofrIorb', 'sofr_iorb']);
     const pceYoy =
-      readFirstValid(history, ['corePceYoy', 'core_pce_yoy']) ??
-      readBriefFact(brief, ['macro:core_pce']);
+      readBriefFact(brief, ['macro:core_pce']) ??
+      readFirstValid(history, ['corePceYoy', 'core_pce_yoy']);
     const pce3m = readFirstValid(history, ['corePce3m', 'core_pce_3m']);
     const cpiYoy =
-      readFirstValid(history, ['coreCpiYoy', 'core_cpi_yoy']) ??
-      readBriefFact(brief, ['macro:core_cpi']);
+      readBriefFact(brief, ['macro:core_cpi']) ??
+      readFirstValid(history, ['coreCpiYoy', 'core_cpi_yoy']);
     const cpi3m = readFirstValid(history, ['coreCpi3m', 'core_cpi_3m']);
     const payroll3m = readFirstValid(history, ['payroll3m', 'payrolls3m']);
     const payrollPrev = readFirstValid(history, ['payrollPrior3m', 'payrollsPrior3m']);
@@ -280,14 +282,16 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
     for (let i = 0; i < history.dates.length; i += 1) {
       const d = history.dates[i];
       const c = spxVals[i];
-      if (d && typeof c === 'number' && Number.isFinite(c)) {
-        const v = volVals[i];
-        bars.push({
-          date: d,
-          close: c,
-          volume: typeof v === 'number' && Number.isFinite(v) ? v : null,
-        });
-      }
+      if (!d || typeof c !== 'number' || !Number.isFinite(c)) continue;
+      const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+      if (dow === 0 || dow === 6) continue;
+      if (brief?.session && d > brief.session) continue;
+      const v = volVals[i];
+      bars.push({
+        date: d,
+        close: c,
+        volume: typeof v === 'number' && Number.isFinite(v) ? v : null,
+      });
     }
     const recentBars = bars.slice(-90);
     const hasHalfDayCaveat = recentBars.slice(-10).some((b) => {
@@ -302,7 +306,7 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
       breadth200Pct: macroMetrics.breadth200?.value ?? null,
     });
     return { tracker, hasHalfDayCaveat };
-  }, [history, macroMetrics.breadth200]);
+  }, [brief?.session, history, macroMetrics.breadth200]);
 
   const selectedThemes = useMemo(() => {
     if (!themes) return [];
@@ -360,16 +364,38 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
           >
             {brief ? (
               <div className="flex flex-col gap-4">
-                {/* Overall Verdict Header */}
-                <section className="aio-card flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <StatusBadge tone={verdictToTone(brief.marketRegime.verdict)}>
-                        종합 판정: {brief.marketRegime.verdict}
-                      </StatusBadge>
-                      <span className="tabular text-[12px] text-[var(--text-muted)]">
-                        {brief.marketRegime.asOf ? `${formatShortDate(brief.marketRegime.asOf)} 기준` : ''}
-                      </span>
+                {/* Overall Verdict Header + 6-Axis Quick Visual Strip */}
+                <section
+                  className="aio-card relative overflow-hidden p-5"
+                  style={{
+                    borderLeftWidth: '4px',
+                    borderLeftColor:
+                      brief.marketRegime.verdict === '우호'
+                        ? 'var(--status-good)'
+                        : brief.marketRegime.verdict === '부담'
+                          ? 'var(--status-bad)'
+                          : brief.marketRegime.verdict === '중립'
+                            ? 'var(--status-warn)'
+                            : 'var(--chart-axis)',
+                  }}
+                >
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge tone={verdictToTone(brief.marketRegime.verdict)} className="px-2.5 py-0.5 font-semibold">
+                          종합 판정 · {brief.marketRegime.verdict}
+                        </StatusBadge>
+                        <span className="tabular text-[12px] text-[var(--text-muted)]">
+                          {brief.marketRegime.asOf ? `${formatShortDate(brief.marketRegime.asOf)} 미국 종가 기준` : ''}
+                        </span>
+                      </div>
+                      <div className="tabular flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+                        <span>양호 <strong className="text-[var(--status-good)]">{brief.marketRegime.counts.favorable}</strong></span>
+                        <span>·</span>
+                        <span>중립 <strong className="text-[var(--text-primary)]">{brief.marketRegime.counts.neutral}</strong></span>
+                        <span>·</span>
+                        <span>부담 <strong className="text-[var(--status-bad)]">{brief.marketRegime.counts.burden}</strong></span>
+                      </div>
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">{summary?.label}</div>
                     <p className="m-0 text-[14px] text-[var(--text-secondary)]">
@@ -377,21 +403,39 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                         ? summary.draft.regimeNarrative
                         : `양호 ${brief.marketRegime.counts.favorable}축 · 중립 ${brief.marketRegime.counts.neutral}축 · 부담 ${brief.marketRegime.counts.burden}축 · 확인 불가 ${brief.marketRegime.counts.unknown}축으로 구성된 판정입니다.`}
                     </p>
+
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+                      {brief.marketRegime.axes.map((ax) => {
+                        const dot =
+                          ax.state === 'favorable'
+                            ? 'var(--status-good)'
+                            : ax.state === 'burden'
+                              ? 'var(--status-bad)'
+                              : ax.state === 'neutral'
+                                ? 'var(--status-warn)'
+                                : 'var(--chart-axis)';
+                        return (
+                          <div
+                            key={ax.axis}
+                            className="flex items-center justify-between gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-1.5 text-[11.5px]"
+                          >
+                            <span className="inline-flex min-w-0 items-center gap-1.5">
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />
+                              <span className="truncate font-semibold text-[var(--text-primary)]">
+                                {AXIS_NAME_KO[ax.axis] ?? ax.axis}
+                              </span>
+                            </span>
+                            <span className="tabular shrink-0 font-medium text-[var(--text-secondary)]">
+                              {ax.value !== null ? formatUnitValue(ax.value, ax.unit) : ax.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </section>
 
-                {/* Full Daily Checkpoints + Rally/FTD/Distribution Days */}
-                <MarketCheckpointsCard
-                  checkpoints={brief.checkpoints}
-                  rallyTracking={brief.rallyTracking}
-                  onAskAi={
-                    onAskAi
-                      ? () => onAskAi('checkpoints', '오늘 핵심 체크포인트(FTD·분배일·200일선·금리·달러·유가)와 반등 지속 조건을 설명해 줘')
-                      : undefined
-                  }
-                />
-
-                {/* Verified AI Reading for Regime */}
+                {/* Verified AI Reading for Regime — interpretation right below verdict */}
                 {brief.screenReadings?.signal?.status === 'verified' ? (
                   <SectionReadingCard
                     title="시장 상태 AI 판독"
@@ -404,63 +448,90 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                   />
                 ) : null}
 
-                {/* 6-Axis Verdict Board */}
-                <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="6축 판정판">
-                  {brief.marketRegime.axes.map((ax) => {
-                    const barPct =
-                      ax.value === null
-                        ? null
-                        : ax.state === 'favorable'
-                          ? 78
+                {/* Full Daily Checkpoints + Rally/FTD/Distribution Days */}
+                <MarketCheckpointsCard
+                  checkpoints={brief.checkpoints}
+                  rallyTracking={brief.rallyTracking}
+                  onAskAi={
+                    onAskAi
+                      ? () => onAskAi('checkpoints', '오늘 핵심 체크포인트(FTD·분배일·200일선·금리·달러·유가)와 반등 지속 조건을 설명해 줘')
+                      : undefined
+                  }
+                />
+
+                {/* 6-Axis Verdict Board — collapsible on mobile with clear conclusion header */}
+                <DisclosureCard
+                  title="6축 세부 판정 · 전환 조건"
+                  summary={`양호 ${brief.marketRegime.counts.favorable} · 중립 ${brief.marketRegime.counts.neutral} · 부담 ${brief.marketRegime.counts.burden} — 각 지표가 다음 단계로 바뀌기까지 남은 거리를 확인합니다.`}
+                  mobileCollapsed
+                  defaultOpen
+                >
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="6축 판정판">
+                    {brief.marketRegime.axes.map((ax) => {
+                      const barPct =
+                        ax.value === null
+                          ? null
+                          : ax.state === 'favorable'
+                            ? 78
+                            : ax.state === 'burden'
+                              ? 24
+                              : 50;
+                      const toneColor =
+                        ax.state === 'favorable'
+                          ? 'var(--status-good)'
                           : ax.state === 'burden'
-                            ? 24
-                            : 50;
-                    const toneColor =
-                      ax.state === 'favorable'
-                        ? 'var(--status-good)'
-                        : ax.state === 'burden'
-                          ? 'var(--status-bad)'
-                          : ax.state === 'neutral'
-                            ? 'var(--status-warn)'
-                            : 'var(--chart-axis)';
-                    return (
-                      <div key={ax.axis} className="aio-card flex flex-col gap-2.5 p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[15px] font-bold text-[var(--text-primary)]">
-                            {AXIS_NAME_KO[ax.axis] ?? ax.axis}
-                          </span>
-                          <StatusBadge tone={axisStateToTone(ax.state)}>{ax.label}</StatusBadge>
-                        </div>
-
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="kpi-num text-[22px] font-bold text-[var(--text-primary)]">
-                            {formatUnitValue(ax.value, ax.unit)}
-                          </span>
-                          <span className="tabular text-[12px] text-[var(--text-secondary)]">
-                            기준 {formatUnitValue(ax.threshold, ax.unit)}
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                            {barPct !== null ? (
-                              <div
-                                className="h-full rounded-full transition-all"
-                                style={{ width: `${barPct}%`, backgroundColor: toneColor, opacity: 0.88 }}
-                              />
-                            ) : null}
+                            ? 'var(--status-bad)'
+                            : ax.state === 'neutral'
+                              ? 'var(--status-warn)'
+                              : 'var(--chart-axis)';
+                      const axisTip: TermKey | null =
+                        ax.axis === 'breadth'
+                          ? 'breadth'
+                          : ax.axis === 'credit'
+                            ? 'hyOas'
+                            : ax.axis === 'rates'
+                              ? 'us10y'
+                              : null;
+                      return (
+                        <div key={ax.axis} className="flex flex-col gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-3.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1 text-[14.5px] font-bold text-[var(--text-primary)]">
+                              {AXIS_NAME_KO[ax.axis] ?? ax.axis}
+                              {axisTip ? <TermTip term={axisTip} /> : null}
+                            </span>
+                            <StatusBadge tone={axisStateToTone(ax.state)}>{ax.label}</StatusBadge>
                           </div>
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-                            <span className="truncate">{AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.decidedBy}</span>
-                            <span className="tabular shrink-0 font-medium text-[var(--text-secondary)]">
-                              전환 거리 {formatUnitDelta(ax.distanceToFlip, ax.unit)}
+
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="kpi-num text-[22px] font-bold text-[var(--text-primary)]">
+                              {formatUnitValue(ax.value, ax.unit)}
+                            </span>
+                            <span className="tabular text-[12px] text-[var(--text-secondary)]">
+                              기준 {formatUnitValue(ax.threshold, ax.unit)}
                             </span>
                           </div>
+
+                          <div className="space-y-1.5">
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                              {barPct !== null ? (
+                                <div
+                                  className="h-full rounded-full transition-all"
+                                  style={{ width: `${barPct}%`, backgroundColor: toneColor, opacity: 0.88 }}
+                                />
+                              ) : null}
+                            </div>
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                              <span className="truncate">{AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.decidedBy}</span>
+                              <span className="tabular shrink-0 font-medium text-[var(--text-secondary)]">
+                                전환 거리 {formatUnitDelta(ax.distanceToFlip, ax.unit)}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </section>
+                      );
+                    })}
+                  </div>
+                </DisclosureCard>
 
                 {/* Scenario Crossroads & Event-Branching Board */}
                 <ScenarioBoard
@@ -738,59 +809,68 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
           >
             <div className="flex flex-col gap-4">
               {/* Macro / FX-Bond AI Reading Toggle Card */}
-              {(brief?.screenReadings?.macro?.status === 'verified' || brief?.screenReadings?.fxbond?.status === 'verified') ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-1.5">
-                    {brief?.screenReadings?.macro?.status === 'verified' ? (
-                      <button
-                        type="button"
-                        onClick={() => setMacroReadingView('macro')}
-                        className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
-                          macroReadingView === 'macro'
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                        }`}
-                      >
-                        거시·물가 해석
-                      </button>
-                    ) : null}
-                    {brief?.screenReadings?.fxbond?.status === 'verified' ? (
-                      <button
-                        type="button"
-                        onClick={() => setMacroReadingView('fxbond')}
-                        className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
-                          macroReadingView === 'fxbond'
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                        }`}
-                      >
-                        금리·환율 해석
-                      </button>
-                    ) : null}
+              {(() => {
+                const hasMacroReading = brief?.screenReadings?.macro?.status === 'verified';
+                const hasFxBondReading = brief?.screenReadings?.fxbond?.status === 'verified';
+                if (!hasMacroReading && !hasFxBondReading) return null;
+                const effectiveView: 'macro' | 'fxbond' =
+                  macroReadingView === 'macro' && !hasMacroReading
+                    ? 'fxbond'
+                    : macroReadingView === 'fxbond' && !hasFxBondReading
+                      ? 'macro'
+                      : macroReadingView;
+                const readingText =
+                  effectiveView === 'macro'
+                    ? brief?.screenReadings?.macro?.text ?? ''
+                    : brief?.screenReadings?.fxbond?.text ?? '';
+                return (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      {hasMacroReading ? (
+                        <button
+                          type="button"
+                          onClick={() => setMacroReadingView('macro')}
+                          className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
+                            effectiveView === 'macro'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          거시·물가 해석
+                        </button>
+                      ) : null}
+                      {hasFxBondReading ? (
+                        <button
+                          type="button"
+                          onClick={() => setMacroReadingView('fxbond')}
+                          className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
+                            effectiveView === 'fxbond'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          금리·환율 해석
+                        </button>
+                      ) : null}
+                    </div>
+                    <SectionReadingCard
+                      title={effectiveView === 'macro' ? '매크로 AI 종합 해석' : '금리 · 채권 · 환율 AI 해석'}
+                      paragraphs={readingText.split(/\n+/).filter(Boolean)}
+                      onAskAi={
+                        onAskAi
+                          ? () =>
+                              onAskAi(
+                                effectiveView,
+                                effectiveView === 'macro'
+                                  ? '현재 물가·고용·금리 기대치 조합이 주식 밸류에이션에 주는 영향과 다음 발표 시나리오를 분석해 줘'
+                                  : '현재 국채 수익률 곡선과 달러·엔·원 환율 흐름이 위험자산에 주는 신호를 설명해 줘',
+                              )
+                          : undefined
+                      }
+                    />
                   </div>
-                  <SectionReadingCard
-                    title={macroReadingView === 'macro' ? '매크로 AI 종합 해석' : '금리 · 채권 · 환율 AI 해석'}
-                    paragraphs={(
-                      (macroReadingView === 'macro'
-                        ? brief?.screenReadings?.macro?.text
-                        : brief?.screenReadings?.fxbond?.text) ?? ''
-                    )
-                      .split(/\n+/)
-                      .filter(Boolean)}
-                    onAskAi={
-                      onAskAi
-                        ? () =>
-                            onAskAi(
-                              macroReadingView,
-                              macroReadingView === 'macro'
-                                ? '현재 물가·고용·금리 기대치 조합이 주식 밸류에이션에 주는 영향과 다음 발표 시나리오를 분석해 줘'
-                                : '현재 국채 수익률 곡선과 달러·엔·원 환율 흐름이 위험자산에 주는 신호를 설명해 줘',
-                            )
-                        : undefined
-                    }
-                  />
-                </div>
-              ) : null}
+                );
+              })()}
 
               {/* 3 Question Groups WITH Change Rates (5D/20D) & Context */}
               <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -838,14 +918,18 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                         sub: '연준 목표 2.0% 기준 지표',
                         v: macroMetrics.pceYoy,
                         unit: 'pct' as const,
-                        delta: macroMetrics.pceYoy ? `목표 대비 ${(macroMetrics.pceYoy.value - 2).toFixed(1)}%p` : null,
+                        delta: macroMetrics.pceYoy
+                          ? `목표 대비 ${macroMetrics.pceYoy.value - 2 > 0 ? '+' : ''}${(macroMetrics.pceYoy.value - 2).toFixed(1)}%p`
+                          : null,
                       },
                       {
                         label: '근원 CPI 전년비',
                         sub: '소비자 물가 변동 추이',
                         v: macroMetrics.cpiYoy,
                         unit: 'pct' as const,
-                        delta: macroMetrics.cpiYoy ? `목표 대비 ${(macroMetrics.cpiYoy.value - 2).toFixed(1)}%p` : null,
+                        delta: macroMetrics.cpiYoy
+                          ? `목표 대비 ${macroMetrics.cpiYoy.value - 2 > 0 ? '+' : ''}${(macroMetrics.cpiYoy.value - 2).toFixed(1)}%p`
+                          : null,
                       },
                     ],
                   },
@@ -1061,7 +1145,7 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
                         </div>
 
                         <p className="m-0 text-[11px] text-[var(--text-muted)]">
-                          3M·1Y·2Y·5Y·30Y 만기별 금리 시계열이 스냅샷에 적재되면 수익률 곡선이 자동으로 그려집니다.
+                          3M·1Y·2Y·5Y·30Y 만기별 금리 시계열이 데이터에 반영되면 수익률 곡선이 자동으로 그려집니다.
                         </p>
                       </div>
                     )}

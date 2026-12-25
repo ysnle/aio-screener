@@ -87,13 +87,13 @@ interface DistStats {
 }
 
 function sampleStats(values: readonly number[]): DistStats {
-  if (values.length === 0) return { mu: 0, sd: 1 };
+  if (values.length === 0) return { mu: 0, sd: 0 };
   const mu = mean(values);
-  if (values.length === 1) return { mu, sd: 1 };
+  if (values.length === 1) return { mu, sd: 0 };
   let sumSq = 0;
   for (const v of values) sumSq += (v - mu) * (v - mu);
   const sd = Math.sqrt(sumSq / (values.length - 1));
-  return { mu, sd: Number.isFinite(sd) && sd > 0 ? sd : 1 };
+  return { mu, sd: Number.isFinite(sd) && sd > 0 ? sd : 0 };
 }
 
 function guardedStats(values: readonly number[]): DistStats {
@@ -117,6 +117,7 @@ function guardedStats(values: readonly number[]): DistStats {
 
 function winsorizedZ(value: number | null, stats: DistStats): number | null {
   if (value === null || !Number.isFinite(value)) return null;
+  if (!(stats.sd > 0)) return 0;
   const z = (value - stats.mu) / stats.sd;
   if (!Number.isFinite(z)) return null;
   return Math.max(-3, Math.min(3, z));
@@ -182,12 +183,15 @@ function rawValue(row: FactorInputRow, def: ValueDefinition): number | null {
   const parts: number[] = [];
   if (!row.peOneOff && isFiniteNumber(row.pe) && row.pe > 0) {
     parts.push(Math.min(0.2, 1 / row.pe) / 0.2);
-  } else if (row.pe === null && (row.peLoss === true || (isFiniteNumber(row.netMargin) && row.netMargin < 0))) {
+  } else if (
+    (isFiniteNumber(row.pe) && row.pe <= 0) ||
+    (row.pe === null && (row.peLoss === true || (isFiniteNumber(row.netMargin) && row.netMargin < 0)))
+  ) {
     parts.push(0);
   }
   if (isFiniteNumber(row.pb) && row.pb > 0) {
     parts.push(Math.min(2.0, 1 / row.pb) / 2.0);
-  } else if (row.pb === null && row.pbDeficit === true) {
+  } else if ((isFiniteNumber(row.pb) && row.pb <= 0) || (row.pb === null && row.pbDeficit === true)) {
     parts.push(0);
   }
   return parts.length > 0 ? mean(parts) : null;
@@ -217,8 +221,10 @@ function buildCautionFlags(
   const flags: string[] = [];
   const T = THRESHOLDS.technical;
   if (row.peOneOff) flags.push('pe_one_off');
-  if (row.peLoss || (isFiniteNumber(row.netMargin) && row.netMargin < 0)) flags.push('pe_loss');
-  if (row.pbDeficit) flags.push('pb_deficit');
+  if (row.peLoss || (isFiniteNumber(row.pe) && row.pe <= 0) || (isFiniteNumber(row.netMargin) && row.netMargin < 0)) {
+    flags.push('pe_loss');
+  }
+  if (row.pbDeficit || (isFiniteNumber(row.pb) && row.pb <= 0)) flags.push('pb_deficit');
   if (isFiniteNumber(row.rsi) && row.rsi >= T.rsi.overbought) flags.push('rsi_overbought');
   if (isFiniteNumber(row.rsi) && row.rsi <= T.rsi.oversold) flags.push('rsi_oversold');
   if (isFiniteNumber(row.vs50) && isFiniteNumber(row.adrPct) && row.adrPct > 0) {
@@ -227,7 +233,10 @@ function buildCautionFlags(
   if (isFiniteNumber(row.ret5d) && isFiniteNumber(row.adrPct) && row.adrPct > 0) {
     if (row.ret5d < -T.recentDropAdr * row.adrPct) flags.push('recent_drop');
   }
-  if (row.fundamentalFresh === false || (row.pe === null && row.pb === null && row.roe === null)) {
+  if (
+    row.fundamentalFresh === false ||
+    (row.pe === null && row.pb === null && row.roe === null && !row.peLoss && !row.pbDeficit && !isFiniteNumber(row.netMargin))
+  ) {
     flags.push('missing_fundamentals');
   }
   if (eligibility === 'insufficient_row_coverage' || missingFactors.length > 0) {
@@ -427,13 +436,14 @@ export function computeFactorRanks(
       let stats = universeStats;
       if (sectorKey !== null) {
         if (groupVals.length >= S.minSectorObservations) {
-          stats = guardedStats(groupVals);
+          const secStats = guardedStats(groupVals);
+          stats = secStats.sd > 0 ? secStats : { mu: secStats.mu, sd: universeStats.sd };
         } else if (groupVals.length >= 2) {
           const secStats = guardedStats(groupVals);
           const blend = groupVals.length / S.minSectorObservations;
           stats = {
             mu: blend * secStats.mu + (1 - blend) * universeStats.mu,
-            sd: blend * secStats.sd + (1 - blend) * universeStats.sd,
+            sd: secStats.sd > 0 ? blend * secStats.sd + (1 - blend) * universeStats.sd : universeStats.sd,
           };
         }
       }

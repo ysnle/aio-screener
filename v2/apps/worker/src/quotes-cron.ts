@@ -7,6 +7,8 @@ export { TIER_0_INSTRUMENTS };
 export const FAST_QUOTE_FRESH_FLOOR = 12;
 const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'] as const;
 const MAX_QUOTE_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_CLOSED_QUOTE_AGE_MS = 96 * 60 * 60 * 1000; // Covers 3-day holiday weekends (Fri close -> Tue open)
+const CLOSED_MARKET_STATES = new Set(['CLOSED', 'POST', 'POSTPOST', 'PRE', 'PREPRE']);
 const HEARTBEAT_WRITE_INTERVAL_MS = 15 * 60 * 1000;
 const KV_TTL_SECONDS = 7 * 24 * 60 * 60;
 const QUOTE_FETCH_TIMEOUT_MS = 9_000;
@@ -84,14 +86,18 @@ export function gradeQuote(
   const parsed = Date.parse(observedAt);
   if (!Number.isFinite(parsed) || parsed > nowMs + 60_000) return { quality: 'UNAVAILABLE', ageMs: null };
   const ageMs = Math.max(0, nowMs - parsed);
+  const upperSession = session.toUpperCase();
+  const isClosedLike = CLOSED_MARKET_STATES.has(upperSession);
   const quality: QuoteQuality =
-    session === 'REGULAR' && ageMs <= 10 * 60 * 1000
+    upperSession === 'REGULAR' && ageMs <= 10 * 60 * 1000
       ? 'CURRENT'
-      : session === 'CLOSED' && ageMs <= MAX_QUOTE_AGE_MS
+      : isClosedLike && ageMs <= MAX_CLOSED_QUOTE_AGE_MS
         ? 'CLOSED_CURRENT'
         : ageMs <= 2 * 60 * 60 * 1000
           ? 'DELAYED'
-          : 'STALE';
+          : ageMs <= MAX_QUOTE_AGE_MS && upperSession !== 'REGULAR'
+            ? 'DELAYED'
+            : 'STALE';
   return { quality, ageMs };
 }
 
@@ -146,13 +152,13 @@ async function fetchYahooQuote(
       const closes = rawCloses.filter(
         (item): item is number => typeof item === 'number' && Number.isFinite(item) && item > 0,
       );
-      const fallbackPrev = Number(meta['chartPreviousClose'] ?? meta['previousClose']);
+      const fallbackPrev = Number(meta['regularMarketPreviousClose'] ?? meta['previousClose']);
       const priorClose = closes.length >= 2 ? closes[closes.length - 2] : undefined;
       const previousValue =
-        priorClose !== undefined && Number.isFinite(priorClose)
-          ? priorClose
-          : Number.isFinite(fallbackPrev) && fallbackPrev > 0
-            ? fallbackPrev
+        Number.isFinite(fallbackPrev) && fallbackPrev > 0
+          ? fallbackPrev
+          : priorClose !== undefined && Number.isFinite(priorClose)
+            ? priorClose
             : null;
       const marketTime = Number(meta['regularMarketTime']);
       const observedAt = Number.isFinite(marketTime) && marketTime > 0

@@ -1,7 +1,7 @@
 // research-only setup labels and TradingView evidence derived from the published screener factors.
 // This is deliberately not a trading signal. It exposes the user's relative-strength
 // pullback and climax-top framework without inventing benchmark, volume, or intraday data.
-import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../research/reference-index.js';
+import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../research/claim-ids.js';
 import { NATHAN_PREVIOUS_THREADS_FRAMEWORK_IDS, NATHAN_ANALYSIS_PROTOCOL } from '../research/nathan-framework-ids.js';
 import { RULES } from '../rules/thresholds.js';
 import { finiteNumber as finite } from '../shared/number.js';

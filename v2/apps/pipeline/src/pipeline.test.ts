@@ -125,10 +125,10 @@ describe('convertColumnarHistory & latestValid', () => {
       },
       rows: [
         {
-          date: '2026-12-19', // Saturday: SPX carried forward, breadth null
+          date: '2026-12-19', // Saturday: SPX carried forward, breadth null — MUST be stripped!
           spx: 7301.33,
           breadth50: null,
-          fieldMeta: { spx: { huge: 'blob' } },
+          fieldMeta: { spx: { observationRelation: 'carried-forward', huge: 'blob' } },
           seriesMode: 'snapshot',
         },
         {
@@ -140,21 +140,22 @@ describe('convertColumnarHistory & latestValid', () => {
         {
           date: '2026-12-18',
           spx: 7301.33,
-          breadth50: 43.2,
+          breadth50: null,
           fieldMeta: { spx: { huge: 'blob' } },
         },
       ],
     });
 
-    expect(converted.dates).toEqual(['2026-12-17', '2026-12-18', '2026-12-19']);
+    // Saturday row with only non-crypto carried-forward values is dropped!
+    expect(converted.dates).toEqual(['2026-12-17', '2026-12-18']);
     expect('fieldMeta' in converted.series).toBe(false);
     expect('emptySeries' in converted.series).toBe(false);
-    expect(converted.series.breadth50).toEqual([36.4, 43.2, null]);
+    expect(converted.series.breadth50).toEqual([36.4, null]);
 
-    // Raw final cell is null on Saturday, but latestValid returns Friday's real breadth!
+    // Raw final cell is null on Friday, so latestValid falls back to Thursday's real breadth!
     const breadth = latestValid(converted, 'breadth50');
-    expect(breadth?.value).toBe(43.2);
-    expect(breadth?.asOf).toBe('2026-12-18');
+    expect(breadth?.value).toBe(36.4);
+    expect(breadth?.asOf).toBe('2026-12-17');
 
     const spxChange = pctChangeSessionsBack(converted, 'spx', 1, asIsoDay('2026-12-18'));
     expect(spxChange).not.toBeNull();
@@ -182,13 +183,13 @@ describe('convertColumnarHistory & latestValid', () => {
     const base = convertColumnarHistory({
       rows: [
         { date: '2026-10-01', spx: 7000 },
-        { date: '2026-11-01', spx: 7100 },
+        { date: '2026-11-02', spx: 7100 }, // Monday trading session
         { date: '2026-12-18', spx: 7301.33 },
       ],
     });
     const merged = mergeMacroHistorySeries(base, {
       series: {
-        dgs10: { observations: [['2026-11-01', 4.9], ['2026-12-18', 4.98]] },
+        dgs10: { observations: [['2026-11-02', 4.9], ['2026-12-18', 4.98]] },
         hyOas: { observations: [['2026-12-17', 3.71]] },
         sofr: { observations: [['2026-12-17', 4.17]] },
         iorb: { observations: [['2026-12-17', 4.15]] },

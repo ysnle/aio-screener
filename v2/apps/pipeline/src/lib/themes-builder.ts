@@ -335,7 +335,8 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
         matchedRows.push(row);
         if (leaders.length < 6) leaders.push(row.symbol);
       } else if (leaders.length < 6 && params.krStockDb[code]) {
-        leaders.push(`${code}.KS`);
+        const suffix = params.krStockDb[code]?.market === 'KOSDAQ' ? '.KQ' : '.KS';
+        leaders.push(`${code}${suffix}`);
       }
     }
     const ret1dMedian = medianOf(matchedRows.map((r) => r.ret1d).filter((v): v is number => v !== null));
@@ -438,14 +439,13 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
     const etfRow = rowBySymbol.get(etf);
     const rot = isRecord(params.rotationItems[etf]) ? params.rotationItems[etf] : undefined;
 
-    const validPeCount = secRows.filter((r) => r.pe !== null && r.pe > 0).length;
     const validFpeCount = secRows.filter((r) => r.fpe !== null && r.fpe > 0).length;
     const fpeMedian = medianOf(secRows.map((r) => r.fpe).filter((v): v is number => v !== null && v > 0));
     const ret20dMedian = medianOf(secRows.map((r) => r.ret1m).filter((v): v is number => v !== null));
     const vs50Median = medianOf(secRows.map((r) => r.vs50).filter((v): v is number => v !== null));
     const coveragePct =
       secRows.length > 0
-        ? roundTo((Math.max(validFpeCount, validPeCount) / secRows.length) * 100, 1)
+        ? roundTo((validFpeCount / secRows.length) * 100, 1)
         : 0;
 
     const topMembers: SectorTopMember[] = gics
@@ -462,13 +462,14 @@ const usThemes: ThemeSummary[] = params.themeMap.map((theme) => {
           }))
       : [];
 
+    const rotAligned = rot && asIsoDay(rot.sessionDate) === params.asOf ? rot : undefined;
     return {
       id: etf.toLowerCase(),
       name: sec.name,
       etf,
       weightPct: weight !== undefined ? roundTo(weight, 2) : null,
-      ret1d: finiteOrNull(rot?.dailyPct) !== null ? roundTo(rot?.dailyPct as number, 2) : (etfRow?.ret1d ?? null),
-      ret5d: finiteOrNull(rot?.weeklyPct) !== null ? roundTo(rot?.weeklyPct as number, 2) : (etfRow?.ret1w ?? null),
+      ret1d: finiteOrNull(rotAligned?.dailyPct) !== null ? roundTo(rotAligned?.dailyPct as number, 2) : (etfRow?.ret1d ?? null),
+      ret5d: finiteOrNull(rotAligned?.weeklyPct) !== null ? roundTo(rotAligned?.weeklyPct as number, 2) : (etfRow?.ret1w ?? null),
       ret20d: etfRow?.ret1m ?? (ret20dMedian !== null ? roundTo(ret20dMedian, 2) : null),
       vs50: etfRow?.vs50 ?? (vs50Median !== null ? roundTo(vs50Median, 2) : null),
       fwdPe: fpeMedian !== null ? roundTo(fpeMedian, 1) : null,

@@ -257,6 +257,19 @@
   box-shadow: var(--shadow-card);
 }
 
+.aio-card-interactive {
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.aio-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .aio-card-interactive:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
 .aio-tabbar {
   display: flex;
   align-items: center;
@@ -271,7 +284,9 @@
 
 @media (max-width: 767px) {
   .aio-tabbar {
-    padding: 0 12px;
+    padding: 0 28px 0 12px;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
   }
 }
 

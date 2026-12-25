@@ -160,7 +160,20 @@ export function dcfValue(
   terminalGrowth: number,
   years: number = THRESHOLDS.fundamental.reverseDcf.defaultYears,
 ): number | null {
-  if (!Number.isFinite(fcf) || !(discountRate > terminalGrowth) || years <= 0) return null;
+  if (
+    !Number.isFinite(fcf) ||
+    !Number.isFinite(growth) ||
+    !Number.isFinite(discountRate) ||
+    !Number.isFinite(terminalGrowth) ||
+    !(discountRate > terminalGrowth) ||
+    !(discountRate > -1) ||
+    !(terminalGrowth > -1) ||
+    !Number.isInteger(years) ||
+    years <= 0 ||
+    years > 100
+  ) {
+    return null;
+  }
   let value = 0;
   let cash = fcf;
   for (let t = 1; t <= years; t += 1) {
@@ -225,8 +238,17 @@ export function solveReverseDcf(request: ReverseDcfRequest): ReverseDcfResult {
   const terminalGrowth = request.terminalGrowth ?? D.defaultTerminalGrowth;
   const years = request.years ?? D.defaultYears;
 
-  if (!Number.isFinite(discountRate) || !Number.isFinite(terminalGrowth) || !(discountRate > terminalGrowth)) {
+  if (
+    !Number.isFinite(discountRate) ||
+    !Number.isFinite(terminalGrowth) ||
+    !(discountRate > terminalGrowth) ||
+    !(discountRate > -1) ||
+    !(terminalGrowth > -1)
+  ) {
     return { state: 'rate_below_terminal', reason: 'Discount rate must strictly exceed terminal growth' };
+  }
+  if (!Number.isInteger(years) || years <= 0 || years > 100) {
+    return { state: 'invalid_inputs', reason: 'Projection years must be a positive integer (1-100)' };
   }
 
   const f = (g: number): number | null => {
@@ -302,6 +324,14 @@ export function computeDupont(
   const assetTurnover = latest.revenue / assets;
   const equityMultiplier = assets / equity;
   const roe = netMargin * assetTurnover * equityMultiplier;
+  const driver: 'margin' | 'turnover' | 'leverage' =
+    netMargin < 0 || netMargin >= 0.2
+      ? 'margin'
+      : equityMultiplier >= 3.0
+        ? 'leverage'
+        : assetTurnover >= 1.2
+          ? 'turnover'
+          : 'margin';
 
   return {
     state: 'ready',
@@ -310,6 +340,7 @@ export function computeDupont(
     assetTurnover,
     equityMultiplier,
     roe,
+    driver,
   };
 }
 
@@ -362,15 +393,21 @@ export function evaluateFundamentalVerdict(input: FundamentalVerdictInput): read
     const capex = isFiniteNumber(input.latest.capex) ? input.latest.capex : null;
     const fcf = ocf !== null && capex !== null ? ocf - capex : null;
     if (fcf !== null) {
-      const cash = isFiniteNumber(input.latest.cash) ? input.latest.cash : 0;
+      const hasCash = isFiniteNumber(input.latest.cash);
       const sti = isFiniteNumber(input.latest.shortTermInvestments) ? input.latest.shortTermInvestments : 0;
       const debt = isFiniteNumber(input.latest.longTermDebt) ? input.latest.longTermDebt : null;
-      const netCash = debt !== null ? cash + sti - debt : null;
+      const netCash = hasCash && debt !== null ? (input.latest.cash as number) + sti - debt : null;
       const debtYears = netCash !== null && netCash < 0 && fcf > 0 ? -netCash / fcf : null;
-      const cashRatio = input.latest.netIncome > 0 && ocf !== null && ocf > 0 ? ocf / input.latest.netIncome : null;
+      const cashRatio = input.latest.netIncome > 0 && ocf !== null ? ocf / input.latest.netIncome : null;
       const thinCash = cashRatio !== null && cashRatio < F.cashRatioLow;
 
-      const sound = netMarginPct > 0 && fcf > 0 && (debtYears === null || debtYears <= F.debtYearsCarried) && !thinCash;
+      const balanceVerified = netCash !== null;
+      const sound =
+        netMarginPct > 0 &&
+        fcf > 0 &&
+        balanceVerified &&
+        (debtYears === null || debtYears <= F.debtYearsCarried) &&
+        !thinCash;
       const weak = netMarginPct <= 0 && fcf <= 0;
       out.push({
         id: 'health',

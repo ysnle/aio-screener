@@ -69,12 +69,16 @@ export function classifyMacroQuadrant(inputs: MacroQuadrantInputs): MacroQuadran
 
   if (sahm !== null && sahm >= G.sahmWatchAt) {
     growth = 'slowdown';
+  } else if (pay3 !== null && pay3 < G.payrollStallK) {
+    growth = 'slowdown';
   } else if (payrollDrop !== null && payrollDrop > G.payrollSlowdownK && !nearPayrollCut) {
     growth = 'slowdown';
   } else if (
     !nearPayrollCut &&
-    (sahm === null || sahm < G.sahmWatchAt) &&
-    (payrollDrop === null || payrollDrop <= G.payrollSlowdownK) &&
+    sahm !== null &&
+    sahm < G.sahmWatchAt &&
+    payrollDrop !== null &&
+    payrollDrop <= G.payrollSlowdownK &&
     pay3 !== null &&
     pay3 >= G.payrollSolidK
   ) {
@@ -190,7 +194,16 @@ export function evaluateCrossAssetSignals(inputs: CrossAssetInputs): CrossAssetE
       id: 'credit_oas',
       value: oas,
       unit: 'bp',
-      tone: oas === null ? 'unknown' : oas >= C.widen20dBp * C.stress20dMultiple ? 'burden' : oas >= C.widen20dBp ? 'neutral' : oas <= C.calm5dBp ? 'favorable' : 'neutral',
+      tone:
+        oas === null
+          ? 'unknown'
+          : oas >= C.widen20dBp * C.stress20dMultiple
+            ? 'burden'
+            : oas >= C.widen20dBp
+              ? 'neutral'
+              : oas <= -C.calm5dBp
+                ? 'favorable'
+                : 'neutral',
       summary: oas === null ? '자료 없음' : oas >= C.widen20dBp ? '스프레드 확대' : oas <= -C.calm5dBp ? '스프레드 축소' : '안정',
     },
     {

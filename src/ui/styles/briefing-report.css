@@ -89,7 +89,6 @@
 #page-briefing .br-seq__date { color: var(--color-text-secondary); }
 
 /* 움직인 것: a timeline — rank and weight on the left, a dot on the line, title, context, the indented why. */
-#page-briefing .briefing-day-evidence { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
 #page-briefing :is(.br-day__more, .briefing-day-fold) > summary { font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
 /* v60.85 움직인 것 (briefing-day.js movedRows): five rows — name, what happened, one number, one cause phrase. */
 #page-briefing h2.br-section__head { display: block; margin: 0 0 12px; }

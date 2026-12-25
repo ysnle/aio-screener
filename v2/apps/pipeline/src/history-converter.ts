@@ -8,7 +8,11 @@ import {
   type SeriesMeta,
   type UnitKind,
 } from '@aio/contracts';
+import { resolveMarketCalendarSession } from '@aio/domain';
 import { finiteOrNull, isRecord, roundTo } from './lib/fs-utils';
+
+const CRYPTO_24_7_KEYS = new Set<string>(['btc', 'eth', 'btcUsd', 'ethUsd']);
+const KR_SERIES_KEYS = new Set<string>(['kospi', 'kosdaq', 'usdkrw']);
 
 export interface V1HistoryInput {
   readonly schemaVersion?: string;
@@ -187,27 +191,41 @@ export function convertColumnarHistory(input: V1HistoryInput): ColumnarHistory {
 
   for (const row of rawRows) {
     if (!isRecord(row)) continue;
-    const day = asIsoDay(row.date);
-    if (!day) continue;
-    const fields = isRecord(row.fieldMeta) ? row.fieldMeta : {};
-    const existing = byDate.get(day) ?? {};
+    const rowDay = asIsoDay(row.date);
+    if (!rowDay) continue;
+    const fieldMeta = isRecord(row.fieldMeta) ? row.fieldMeta : null;
     for (const [key, value] of Object.entries(row)) {
       if (EXCLUDED_ROW_KEYS.has(key)) continue;
-      // A held quote belongs to its original session. Repeated dates must not count as trading days.
-      const field = fields[key];
-      if (isRecord(field) && field.observationRelation === 'carried-forward' && field.sessionDate !== day) continue;
       const num = finiteOrNull(value);
-      if (num !== null) {
-        candidateKeys.add(key);
-        existing[key] = num;
-      } else if (!(key in existing)) {
-        existing[key] = null;
+      if (num === null) continue;
+      const cellMeta = fieldMeta && isRecord(fieldMeta[key]) ? fieldMeta[key] : null;
+      if (
+        cellMeta &&
+        ((cellMeta.observationRelation === 'carried-forward' && cellMeta.sessionDate !== rowDay) ||
+          cellMeta.provisional === true ||
+          cellMeta.allowedUse === 'reference-only')
+      ) {
+        continue;
       }
+      const targetDay = (cellMeta ? asIsoDay(cellMeta.sessionDate) : null) ?? rowDay;
+      if (!CRYPTO_24_7_KEYS.has(key)) {
+        const dow = new Date(`${targetDay}T12:00:00Z`).getUTCDay();
+        if (dow === 0 || dow === 6) continue;
+        const mkt: MarketCode = KR_SERIES_KEYS.has(key) ? 'KR' : 'US';
+        const cal = resolveMarketCalendarSession(mkt, targetDay);
+        if (cal.status === 'closed') continue;
+      }
+      candidateKeys.add(key);
+      const bucket = byDate.get(targetDay) ?? {};
+      bucket[key] = num;
+      byDate.set(targetDay, bucket);
     }
-    byDate.set(day, existing);
   }
 
-  const dates = Array.from(byDate.keys()).sort((a, b) => a.localeCompare(b));
+  const dates = Array.from(byDate.entries())
+    .filter(([, bucket]) => Object.values(bucket).some((v) => v !== null))
+    .map(([d]) => d)
+    .sort((a, b) => a.localeCompare(b));
   const lastDate = dates.at(-1);
   if (!lastDate) {
     throw new Error('Cannot convert empty history.json: no valid ISO dates found');

@@ -1,7 +1,9 @@
 import { el } from '../../components/dom.js';
 import { sectorLabel } from '../../../domain/screener/sector-label.js';
-
+import { readRowNumber } from '../../../data/contracts/screener.js';
 import { resultProfile } from '../../../domain/screener/result-profile.js';
+import { buildScreenerBreadthModel } from '../../../domain/screener/trend-read.js';
+import { buildScreenerBreadthPanel } from '../../components/screener-trend-panel.js';
 import { signedText } from '../../../domain/shared/number.js';
 
 const flows = {
@@ -92,7 +94,7 @@ function monthlySummary(doc, month, total, groups, flow, expanded) {
   return box;
 }
 
-export function renderResultProfile(doc, rows, { month, groups }, total) {
+export function renderResultProfile(doc, rows, { month, groups }, total, { root = null, market = 'US', basis = null } = {}) {
   const host = doc.getElementById('scr-why-idle');
   const select = doc.getElementById('scr-sector');
   if (!host || !select) return;
@@ -100,7 +102,10 @@ export function renderResultProfile(doc, rows, { month, groups }, total) {
   const sectors = resultProfile(rows).filter(([key]) => choices.has(key)).slice(0, 5);
   const flow = doc.getElementById('scr-flow');
   if (flow) flow.hidden = !flow.value;
-  const signature = JSON.stringify([rows.length, select.value, sectors, month, total, flow?.value, Object.values(groups).map(group => group.length)]);
+  const rangeDays = Number(host.dataset.trendRange) || 126;
+  const history = Array.isArray(root?._aioHistory) ? root._aioHistory : [];
+  const histTail = history.length ? `${history.length}:${history[history.length - 1]?.date || ''}` : '0';
+  const signature = JSON.stringify([rows.length, select.value, sectors, month, total, flow?.value, Object.values(groups).map(group => group.length), market, basis, rangeDays, histTail]);
   if (host.dataset.profile === signature) return;
   host.dataset.profile = signature;
   const expanded = host.querySelector('.scr-flow-fold')?.open ?? !!doc.defaultView?.matchMedia?.('(min-width: 1200px)').matches;
@@ -110,7 +115,24 @@ export function renderResultProfile(doc, rows, { month, groups }, total) {
   // On narrow screens the same disclosure keeps both breakdowns out of the way of the first results.
   const fold = host.querySelector('.scr-flow-fold');
   const breakdown = fold && sectors.length ? fold : host;
-  if (breakdown === fold) fold.querySelector('summary').textContent = '3개월·1개월 흐름과 섹터 구성';
+  if (breakdown === fold) fold.querySelector('summary').textContent = '3개월·1개월 흐름, 추세 체력과 섹터 구성';
+  if (rows.length) {
+    const breadthModel = buildScreenerBreadthModel(rows, {
+      history,
+      market,
+      rangeDays,
+      basis: basis || month?.basis || null,
+      readField: (row, key) => readRowNumber(row, key, 'display')
+    });
+    const breadthPanel = buildScreenerBreadthPanel(doc, breadthModel, {
+      onRangeChange: (nextDays) => {
+        host.dataset.trendRange = String(nextDays);
+        host.dataset.profile = '';
+        renderResultProfile(doc, rows, { month, groups }, total, { root, market, basis });
+      }
+    });
+    if (breadthPanel) breakdown.append(breadthPanel);
+  }
   breakdown.append(title);
   const picks = el(doc, 'div', null, 'scr-sector-picks');
   if (sectors.length) breakdown.append(picks);

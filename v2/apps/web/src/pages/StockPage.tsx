@@ -1,6 +1,6 @@
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CalendarClock,
@@ -26,6 +26,7 @@ import {
   MA_ORDER_LABEL,
   maOrder,
   range52Position,
+  realizeFifoTrades,
   rsiWilder,
   smaLast,
   solveReverseDcf,
@@ -35,6 +36,7 @@ import { DataBoundary } from '@/components/DataBoundary';
 import { CandleChart, PriceLineChart, type PriceLevelLine } from '@/components/charts/CandleChart';
 import { FinancialMetricChart } from '@/components/charts/MiniBarCharts';
 import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
+import { TermTip } from '@/components/TermTip';
 import {
   categoryLabelKo,
   formatCompactMoney,
@@ -54,6 +56,20 @@ type StockTab = 'overview' | 'chart' | 'financials' | 'thesis';
 
 const QUICK_SYMBOLS = ['NVDA', 'AAPL', 'MSFT', 'AVGO', 'TSM', '005930.KS'] as const;
 
+const REVERSE_DCF_STATE_KO: Readonly<Record<string, string>> = {
+  financial_excluded: '금융·은행·보험·리츠 업종은 현금흐름 구조상 역 DCF 적용 대상에서 제외됩니다.',
+  scale_mismatch: '재무 단위 검증이 완료되지 않아 역 DCF 산출을 보류합니다.',
+  invalid_inputs: '잉여현금흐름(FCF) 또는 시가총액 자료가 부족합니다.',
+  fcf_negative: '잉여현금흐름(FCF)이 0 이하(적자)여서 역 DCF를 산출할 수 없습니다.',
+  rate_below_terminal: '할인율은 영구성장률보다 높아야 합니다.',
+};
+
+function localizeReverseDcfReason(state: string | undefined, raw: string | null | undefined): string {
+  if (raw && /[가-힣]/.test(raw)) return raw;
+  if (state && REVERSE_DCF_STATE_KO[state]) return REVERSE_DCF_STATE_KO[state];
+  return '입력 자료가 부족하거나 산출 조건을 충족하지 않습니다.';
+}
+
 interface StockPageProps {
   readonly manifest: import('@aio/contracts').SnapshotManifest | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
@@ -63,6 +79,7 @@ interface StockPageProps {
 export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProps) {
   const { symbol: rawParam } = useParams<{ symbol?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab: StockTab =
@@ -100,6 +117,16 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
   );
 
   useEffect(() => {
+    setHypothesis('');
+    setFalsification('');
+    setNextCheckDate('');
+    setDiscountRatePct(9.0);
+    setTerminalGrowthPct(2.5);
+    setShowAnnualTable(false);
+    setShowFilings(false);
+  }, [symbol]);
+
+  useEffect(() => {
     if (symbol && (rowMatch || published)) recordRecentSymbol(symbol);
   }, [recordRecentSymbol, symbol, rowMatch, published]);
 
@@ -110,9 +137,10 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
 
   const heldQty = useMemo(() => {
     if (!symbol) return 0;
-    return trades
-      .filter((t) => t.symbol.toUpperCase() === symbol)
-      .reduce((sum, t) => sum + (t.side === 'buy' ? t.qty : -t.qty), 0);
+    const symTrades = trades.filter((t) => t.symbol.toUpperCase() === symbol);
+    if (symTrades.length === 0) return 0;
+    const fifo = realizeFifoTrades(symTrades);
+    return fifo.open.reduce((sum, lot) => sum + lot.qty, 0);
   }, [symbol, trades]);
 
   const setTab = (tab: StockTab) => {
@@ -242,6 +270,7 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
   return (
     <StockDossierView
       symbol={symbol}
+      hasDossier={published}
       activeTab={activeTab}
       setTab={setTab}
       rowMatch={rowMatch}
@@ -253,7 +282,14 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
         }}
       isWatched={isWatched}
       heldQty={heldQty}
-      onBack={() => navigate(-1)}
+      onBack={() => {
+        const from = (location.state as { from?: string } | null)?.from;
+        if (typeof window !== 'undefined' && window.history.length > 1) {
+          navigate(-1);
+        } else {
+          navigate(from ?? '/screener');
+        }
+      }}
       onToggleWatch={() => toggleWatchSymbol(symbol)}
       discountRatePct={discountRatePct}
       setDiscountRatePct={setDiscountRatePct}
@@ -302,6 +338,7 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
 
 interface StockDossierViewProps {
   readonly symbol: string;
+  readonly hasDossier: boolean;
   readonly activeTab: StockTab;
   readonly setTab: (tab: StockTab) => void;
   readonly rowMatch: ScreenerStockRow | null;
@@ -359,6 +396,8 @@ function StockDossierView(props: StockDossierViewProps) {
     if (bars.length === 0) return null;
     const closes = bars.map((b) => b.close);
     const last = bars[bars.length - 1]!;
+    const hasFullHistory = bars.length >= 240;
+    const hasMediumHistory = bars.length >= 60;
     const ma20 = smaLast(closes, 20);
     const rawMa50 = smaLast(closes, 50);
     const rawMa200 = smaLast(closes, 200);
@@ -378,7 +417,7 @@ function StockDossierView(props: StockDossierViewProps) {
     const vs50 = rawMa50 !== null && rawMa50 > 0 ? ((last.close - rawMa50) / rawMa50) * 100 : (rowMatch?.vs50 ?? null);
     const vs200 =
       rawMa200 !== null && rawMa200 > 0 ? ((last.close - rawMa200) / rawMa200) * 100 : (rowMatch?.vs200 ?? null);
-    const adr = adrPctOf(bars) ?? rowMatch?.adrPct ?? null;
+    const adr = (bars.length >= 45 ? adrPctOf(bars) : null) ?? rowMatch?.adrPct ?? adrPctOf(bars) ?? null;
     // Only compute Wilder RSI from bars when sufficient warmup history exists (>=45 bars);
     // otherwise use the full-history screener RSI so chart & screener never disagree.
     const rsi = (bars.length >= 45 ? rsiWilder(closes, 14) : null) ?? rowMatch?.rsi ?? rsiWilder(closes, 14) ?? null;
@@ -402,7 +441,13 @@ function StockDossierView(props: StockDossierViewProps) {
       }
       return null;
     })();
-    const trend = classifyTrend({ vs50, vs200, adrPct: adr });
+    const trend = classifyTrend({
+      vs50,
+      vs200,
+      adrPct: adr,
+      ret5d: rowMatch?.ret1w ?? null,
+      positionOnly: rowMatch?.ret1w === null || rowMatch?.ret1w === undefined,
+    });
     const vcp = detectVcp(bars);
     const swings = findSwingLevels(bars.slice(-180));
 
@@ -417,8 +462,14 @@ function StockDossierView(props: StockDossierViewProps) {
     if (nearRes) levels.push({ price: nearRes.price, label: '저항', kind: 'resistance' });
     if (vcp?.pivot) levels.push({ price: vcp.pivot, label: '피벗', kind: 'pivot' });
 
+    const pctFromHigh = range52?.pctFromHigh ?? null;
+    const pctFromHighIs52w =
+      bars.length >= 200 || (rowMatch?.pctFrom52wHigh !== null && rowMatch?.pctFrom52wHigh !== undefined);
+
     return {
       last,
+      barsLength: bars.length,
+      hasFullHistory,
       ma20,
       ma50,
       ma200,
@@ -429,11 +480,13 @@ function StockDossierView(props: StockDossierViewProps) {
       alignment,
       ext50,
       range52,
+      pctFromHigh,
+      pctFromHighIs52w,
       trend,
       vcp,
       levels,
     };
-  }, [dossier?.recentBars, rowMatch?.adrPct, rowMatch?.high52w, rowMatch?.low52w, rowMatch?.pctFrom52wHigh, rowMatch?.price, rowMatch?.range52, rowMatch?.rsi, rowMatch?.vs200, rowMatch?.vs50]);
+  }, [dossier?.recentBars, rowMatch?.adrPct, rowMatch?.high52w, rowMatch?.low52w, rowMatch?.pctFrom52wHigh, rowMatch?.price, rowMatch?.range52, rowMatch?.ret1w, rowMatch?.rsi, rowMatch?.vs200, rowMatch?.vs50]);
 
   // Reverse DCF computed live via @aio/domain
   const reverseDcf = useMemo(() => {
@@ -535,7 +588,9 @@ function StockDossierView(props: StockDossierViewProps) {
           : opMarginVal !== null
             ? opMarginVal >= 15
               ? '고마진'
-              : '보통'
+              : opMarginVal >= 5
+                ? '보통'
+                : '낮음'
             : '미확인',
     };
 
@@ -549,9 +604,11 @@ function StockDossierView(props: StockDossierViewProps) {
             ? `상한 ${(reverseDcf.bound * 100).toFixed(0)}%+`
             : reverseDcf?.state === 'below_range'
               ? `하한 ${(reverseDcf.bound * 100).toFixed(0)}%-`
-              : rowMatch?.pe !== null && rowMatch?.pe !== undefined
-                ? `P/E ${rowMatch.pe.toFixed(1)}x`
-                : '산출 불가',
+              : reverseDcf?.state === 'financial_excluded'
+                ? '금융업 적용 제외'
+                : rowMatch?.pe !== null && rowMatch?.pe !== undefined
+                  ? `P/E ${rowMatch.pe.toFixed(1)}x`
+                  : '산출 불가',
       tone:
         reverseDcf?.state === 'ready'
           ? reverseDcf.impliedGrowth > 0.25
@@ -561,7 +618,11 @@ function StockDossierView(props: StockDossierViewProps) {
               : 'neutral'
           : reverseDcf?.state === 'above_range'
             ? 'burden'
-            : 'neutral',
+            : reverseDcf?.state === 'below_range'
+              ? 'favorable'
+              : reverseDcf?.state === 'financial_excluded'
+                ? 'unknown'
+                : 'neutral',
       badge:
         reverseDcf?.state === 'ready'
           ? reverseDcf.impliedGrowth > 0.25
@@ -569,7 +630,13 @@ function StockDossierView(props: StockDossierViewProps) {
             : reverseDcf.impliedGrowth < 0.08
               ? '보수적 기대'
               : '중간 기대'
-          : '참고',
+          : reverseDcf?.state === 'above_range'
+            ? '매우 높은 기대'
+            : reverseDcf?.state === 'below_range'
+              ? '하한 미만'
+              : reverseDcf?.state === 'financial_excluded'
+                ? '적용 제외'
+                : '참고',
     };
 
     return [healthCard, profitabilityCard, expectationCard];
@@ -725,6 +792,129 @@ function StockDossierView(props: StockDossierViewProps) {
       </div>
 
       <div {...pagePanel(activeTab)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
+        {activeTab !== 'thesis' && (dossierResource.status === 'error' || !props.hasDossier) && rowMatch ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--accent-soft)]/50 px-4 py-3 text-[12.5px] text-[var(--text-secondary)]">
+              <span>
+                <strong className="text-[var(--text-primary)]">{symbol}</strong>은 아직 개별 상세 분석 리포트(일봉·재무 원자료·공시)가 생성되지 않아{' '}
+                <strong>스크리너 최신 스냅샷({formatFullDate(rowMatch.asOf)})</strong> 기준으로 요약 표시합니다.
+              </span>
+              {props.onAskAi ? (
+                <button
+                  type="button"
+                  onClick={() => props.onAskAi?.(undefined, `${symbol} (${rowMatch.name})의 핵심 사업·실적 쟁점과 현재 주가 위치를 요약해 줘`)}
+                  className="shrink-0 cursor-pointer rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                >
+                  AI로 종목 조사
+                </button>
+              ) : null}
+            </div>
+
+            {(() => {
+              const rowTrend = classifyTrend({
+                vs50: rowMatch.vs50,
+                vs200: rowMatch.vs200,
+                adrPct: rowMatch.adrPct,
+                ret5d: rowMatch.ret1w,
+                positionOnly: rowMatch.ret1w === null,
+              });
+              return (
+                <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <div className="aio-card flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-medium text-[var(--text-muted)]">종합 팩터 백분위</div>
+                      <div className="kpi-num mt-0.5 text-[20px] font-bold text-[var(--text-primary)]">
+                        {rowMatch.rankPercentile !== null ? `${Math.round(rowMatch.rankPercentile)}백분위` : '자료 부족'}
+                      </div>
+                    </div>
+                    <StatusBadge tone={rowMatch.rankPercentile !== null && rowMatch.rankPercentile >= 70 ? 'good' : 'muted'}>
+                      {rowMatch.rankPercentile !== null ? `상위 ${Math.max(1, 100 - Math.round(rowMatch.rankPercentile))}%` : '미산출'}
+                    </StatusBadge>
+                  </div>
+
+                  <div className="aio-card flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-medium text-[var(--text-muted)]">기술적 위치</div>
+                      <div className="mt-0.5 text-[18px] font-bold text-[var(--text-primary)]">
+                        {rowTrend?.label ?? '판정 대기'}
+                      </div>
+                    </div>
+                    <StatusBadge tone={rowTrend ? axisStateToTone(rowTrend.tone) : 'muted'}>
+                      {rowMatch.vs50 !== null ? `50일선 ${rowMatch.vs50 > 0 ? '+' : ''}${rowMatch.vs50.toFixed(1)}%` : '참고'}
+                    </StatusBadge>
+                  </div>
+
+                  <div className="aio-card flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-medium text-[var(--text-muted)]">밸류에이션 · 수익성</div>
+                      <div className="tabular mt-0.5 text-[18px] font-bold text-[var(--text-primary)]">
+                        {rowMatch.pe !== null
+                          ? `P/E ${rowMatch.pe.toFixed(1)}x`
+                          : rowMatch.fpe !== null
+                            ? `선행 P/E ${rowMatch.fpe.toFixed(1)}x`
+                            : 'P/E 없음'}
+                      </div>
+                    </div>
+                    <StatusBadge tone="muted">
+                      {rowMatch.netMargin != null ? `순이익률 ${rowMatch.netMargin.toFixed(1)}%` : '요약'}
+                    </StatusBadge>
+                  </div>
+                </section>
+              );
+            })()}
+
+            <section className="aio-card p-4 sm:p-5">
+              <h3 className="mb-3 m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                {activeTab === 'chart'
+                  ? '스크리너 기술적 지표 요약'
+                  : activeTab === 'financials'
+                    ? '스크리너 밸류에이션 · 재무 지표 요약'
+                    : '스크리너 핵심 지표 요약'}
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 tabular">
+                {[
+                  { label: '1D 등락', node: <SignedPctText value={rowMatch.ret1d} /> },
+                  { label: '1W 등락', node: <SignedPctText value={rowMatch.ret1w} decimals={1} /> },
+                  { label: '1M 등락', node: <SignedPctText value={rowMatch.ret1m} decimals={1} /> },
+                  { label: '3M 등락', node: <SignedPctText value={rowMatch.ret3m} decimals={1} /> },
+                  { label: '50일선 괴리', node: <SignedPctText value={rowMatch.vs50} decimals={1} /> },
+                  { label: '200일선 괴리', node: <SignedPctText value={rowMatch.vs200} decimals={1} /> },
+                  { label: 'RSI (14)', node: rowMatch.rsi !== null ? rowMatch.rsi.toFixed(1) : '—' },
+                  { label: '일평균 변동폭 (ADR)', node: rowMatch.adrPct != null ? `${rowMatch.adrPct.toFixed(2)}%` : '—' },
+                  { label: '52주 위치', node: rowMatch.range52 !== null ? `${Math.round(rowMatch.range52)}%` : '—' },
+                  { label: '52주 고점 대비', node: <SignedPctText value={rowMatch.pctFrom52wHigh} decimals={1} /> },
+                  { label: 'P/E (후행)', node: rowMatch.pe !== null ? `${rowMatch.pe.toFixed(1)}x` : '—' },
+                  { label: '선행 P/E', node: rowMatch.fpe !== null ? `${rowMatch.fpe.toFixed(1)}x` : '—' },
+                  { label: 'ROE', node: formatPct(rowMatch.roe, 1) },
+                  { label: '순이익률', node: formatPct(rowMatch.netMargin, 1) },
+                  { label: '영업이익률', node: formatPct(rowMatch.opMargin, 1) },
+                  { label: '매출 성장률', node: <SignedPctText value={rowMatch.revGrowth} decimals={1} /> },
+                ].map((m) => (
+                  <div key={m.label} className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-3 py-2">
+                    <div className="text-[11px] text-[var(--text-muted)]">{m.label}</div>
+                    <div className="mt-0.5 text-[14px] font-bold text-[var(--text-primary)]">{m.node}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-muted)]">
+                <span>
+                  {activeTab === 'chart'
+                    ? '일봉 캔들 차트와 지지·저항선은 개별 상세 리포트가 생성된 종목에서 확인할 수 있습니다.'
+                    : activeTab === 'financials'
+                      ? '5개년 재무 표·SEC 공시·역 DCF 모델은 개별 상세 리포트가 생성된 종목에서 확인할 수 있습니다.'
+                      : '내 논지 & 복기 탭에서는 리포트 생성 여부와 관계없이 바로 투자 가설을 기록할 수 있습니다.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTab('thesis')}
+                  className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold text-[var(--accent)] hover:underline"
+                >
+                  내 논지 기록하기 →
+                </button>
+              </div>
+            </section>
+          </div>
+        ) : activeTab !== 'thesis' ? (
         <DataBoundary
           status={dossierResource.status}
           error={dossierResource.error}
@@ -734,7 +924,7 @@ function StockDossierView(props: StockDossierViewProps) {
           skeletonCards={2}
           skeletonHeight={260}
         >
-          {!dossier && rowMatch && activeTab !== 'thesis' && (
+          {!dossier && rowMatch && (
             <section className="aio-card space-y-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
@@ -794,7 +984,10 @@ function StockDossierView(props: StockDossierViewProps) {
 
                 <div className="aio-card flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <div className="text-[11.5px] font-medium text-[var(--text-muted)]">시장 기대치 · Reverse DCF</div>
+                    <div className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)]">
+                      <span>시장 기대치 · Reverse DCF</span>
+                      <TermTip term="reverseDcf" />
+                    </div>
                     <div className="tabular mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
                       {fundamentalTrio[2]!.value}
                     </div>
@@ -806,7 +999,10 @@ function StockDossierView(props: StockDossierViewProps) {
 
                 <div className="aio-card flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <div className="text-[11.5px] font-medium text-[var(--text-muted)]">기술적 위치</div>
+                    <div className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)]">
+                      <span>기술적 위치</span>
+                      <TermTip term="vs50" align="right" />
+                    </div>
                     <div className="mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
                       {tech?.trend?.label ?? '데이터 대기'}
                     </div>
@@ -854,7 +1050,7 @@ function StockDossierView(props: StockDossierViewProps) {
                           <span className="w-16 shrink-0 font-medium text-[var(--text-muted)]">공급망 층</span>
                           <Link
                             to="/library?tab=atlas"
-                            className="rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)] no-underline"
+                            className="rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)] no-underline hover:border-[var(--accent)]"
                           >
                             {valueChainLayerKo(dossier.valueChain.layer)}
                           </Link>
@@ -891,24 +1087,24 @@ function StockDossierView(props: StockDossierViewProps) {
                 <div className="flex flex-col gap-4">
                   {/* Bull / Bear */}
                   <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="aio-card border-[var(--status-good-border)] p-4">
-                      <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--status-good)]">강세 근거 (Bull)</h3>
+                    <div className="aio-card border-t-[3px] border-t-[var(--status-good)] p-4">
+                      <h3 className="mb-2.5 m-0 text-[13.5px] font-bold text-[var(--status-good)]">강세 논리</h3>
                       {dossier.thesisAngles.bull.length === 0 ? (
                         <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 강세 쟁점이 없습니다.</p>
                       ) : (
-                        <ul className="m-0 list-disc space-y-1.5 pl-4 text-[13px] leading-snug text-[var(--text-primary)]">
+                        <ul className="m-0 list-disc space-y-2 pl-4 text-[13px] leading-relaxed text-[var(--text-primary)]">
                           {dossier.thesisAngles.bull.map((b, i) => (
                             <li key={i}>{b}</li>
                           ))}
                         </ul>
                       )}
                     </div>
-                    <div className="aio-card border-[var(--status-bad-border)] p-4">
-                      <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--status-bad)]">약세 근거 (Bear)</h3>
+                    <div className="aio-card border-t-[3px] border-t-[var(--status-bad)] p-4">
+                      <h3 className="mb-2.5 m-0 text-[13.5px] font-bold text-[var(--status-bad)]">약세 · 리스크 논리</h3>
                       {dossier.thesisAngles.bear.length === 0 ? (
                         <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 약세 쟁점이 없습니다.</p>
                       ) : (
-                        <ul className="m-0 list-disc space-y-1.5 pl-4 text-[13px] leading-snug text-[var(--text-primary)]">
+                        <ul className="m-0 list-disc space-y-2 pl-4 text-[13px] leading-relaxed text-[var(--text-primary)]">
                           {dossier.thesisAngles.bear.map((b, i) => (
                             <li key={i}>{b}</li>
                           ))}
@@ -1200,6 +1396,10 @@ function StockDossierView(props: StockDossierViewProps) {
                           <StatusBadge tone={tech.vcp.vcpScore >= 60 ? 'good' : 'muted'}>
                             {VCP_STAGE_KO[tech.vcp.vcpStage] ?? tech.vcp.vcpStage} ({tech.vcp.vcpScore}점)
                           </StatusBadge>
+                        ) : rowMatch?.vcpScore !== null && rowMatch?.vcpScore !== undefined ? (
+                          <StatusBadge tone={rowMatch.vcpScore >= 60 ? 'good' : 'muted'}>
+                            점수 {Math.round(rowMatch.vcpScore)}점
+                          </StatusBadge>
                         ) : (
                           '—'
                         ),
@@ -1421,6 +1621,7 @@ function StockDossierView(props: StockDossierViewProps) {
                         {(() => {
                           const nm = dupontLive.netMargin ?? 0;
                           const em = dupontLive.equityMultiplier ?? 0;
+                          if (nm < 0) return '순이익률이 적자 구간이므로 본업 수익성 회복과 현금흐름 방어를 우선 점검하세요.';
                           if (nm >= 0.2) return '핵심 동력: 높은 순이익률(마진) 중심의 수익 구조입니다.';
                           if (em >= 3.0) return '핵심 동력: 재무 레버리지 기여도가 높으므로 부채 부담을 함께 점검하세요.';
                           return '마진·자산회전율·레버리지의 균형 여부를 전년 대비 추세와 비교하세요.';
@@ -1505,6 +1706,11 @@ function StockDossierView(props: StockDossierViewProps) {
                   {showFilings ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </button>
                 {showFilings ? (
+                  dossier.filings.length === 0 ? (
+                    <p className="m-0 border-t border-[var(--border-subtle)] px-4 py-4 text-[12px] text-[var(--text-muted)]">
+                      연결된 최근 공시 내역이 없습니다.
+                    </p>
+                  ) : (
                   <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] p-0">
                     {dossier.filings.map((f) => (
                       <li
@@ -1533,12 +1739,15 @@ function StockDossierView(props: StockDossierViewProps) {
                       </li>
                     ))}
                   </ul>
+                  )
                 ) : null}
               </section>
             </div>
           ) : null}
+        </DataBoundary>
+        ) : null}
 
-          {activeTab === 'thesis' ? (
+        {activeTab === 'thesis' ? (
             <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]">
               {/* New Thesis Form */}
               <form
@@ -1626,7 +1835,7 @@ function StockDossierView(props: StockDossierViewProps) {
                         <CalendarClock className="mb-2 h-4 w-4 text-[var(--status-good)]" aria-hidden="true" />
                         <div className="text-[13px] font-bold text-[var(--text-primary)]">3. 점검 시점</div>
                         <p className="mt-1 mb-0 text-[12px] leading-snug text-[var(--text-secondary)]">
-                          다음 실적 발표나 10-Q 공시 일정을 점검일로 지정해 스냅샷 대비 변화를 복기합니다.
+                          다음 실적 발표나 10-Q 공시 일정을 점검일로 지정해 당시 기록과 현재 지표를 나란히 복기합니다.
                         </p>
                       </div>
                     </div>
@@ -1647,6 +1856,8 @@ function StockDossierView(props: StockDossierViewProps) {
                           : null;
                     const snapMcap =
                       typeof note.capturedMetrics['mcap'] === 'number' ? note.capturedMetrics['mcap'] : null;
+                    const snapVs50 =
+                      typeof note.capturedMetrics['vs50'] === 'number' ? note.capturedMetrics['vs50'] : null;
                     const curPrice = rowMatch?.price ?? dossier?.reverseDcfInputs.price ?? null;
                     const priceDelta =
                       snapPrice && curPrice && snapPrice > 0 ? ((curPrice - snapPrice) / snapPrice) * 100 : null;
@@ -1691,7 +1902,7 @@ function StockDossierView(props: StockDossierViewProps) {
                           </div>
                         ) : null}
 
-                        <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] sm:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] sm:grid-cols-5">
                           <div>
                             <div className="text-[11px] text-[var(--text-muted)]">당시 → 현재 주가</div>
                             <div className="tabular font-semibold text-[var(--text-primary)]">
@@ -1701,6 +1912,10 @@ function StockDossierView(props: StockDossierViewProps) {
                           <div>
                             <div className="text-[11px] text-[var(--text-muted)]">변동</div>
                             <SignedPctText value={priceDelta} className="text-[13px]" />
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-[var(--text-muted)]">당시 50일선 괴리</div>
+                            <SignedPctText value={snapVs50} decimals={1} className="text-[13px]" />
                           </div>
                           <div>
                             <div className="text-[11px] text-[var(--text-muted)]">당시 영업이익률</div>
@@ -1728,7 +1943,6 @@ function StockDossierView(props: StockDossierViewProps) {
               </section>
             </div>
           ) : null}
-        </DataBoundary>
       </div>
     </div>
   );

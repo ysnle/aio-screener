@@ -47,18 +47,20 @@ export function evaluateCreditState(input: CreditInputs): CreditJudgement {
     return { state: 'burden', decidedBy: 'fast5', value: d5, threshold: C.widen5dBp, distanceToFlip: C.widen5dBp - d5 };
   }
   if (hy20Stress) {
-    const decidedBy = input.hy20StressLatched === true && (d20 === null || d20 < C.widen20dBp * C.stress20dMultiple) ? 'held20' : 'record20';
+    const isHeld = input.hy20StressLatched === true && (d20 === null || d20 < C.widen20dBp * C.stress20dMultiple);
+    const decidedBy = isHeld ? 'held20' : 'record20';
+    const threshold = isHeld ? C.widen20dBp : C.widen20dBp * C.stress20dMultiple;
     return {
       state: 'burden',
       decidedBy,
       value: d20,
-      threshold: C.widen20dBp,
-      distanceToFlip: d20 !== null ? C.widen20dBp - d20 : null,
+      threshold,
+      distanceToFlip: d20 !== null ? threshold - d20 : null,
     };
   }
 
   const widening20 = d20 !== null && d20 >= C.widen20dBp;
-  if (hyBp < C.tightBelowBp && d5 !== null && d5 <= C.calm5dBp && !widening20 && !lowerRated) {
+  if (hyBp < C.tightBelowBp && d5 !== null && d5 <= C.calm5dBp && d20 !== null && !widening20 && !lowerRated) {
     return { state: 'favorable', decidedBy: 'calm', value: hyBp, threshold: C.tightBelowBp, distanceToFlip: C.tightBelowBp - hyBp };
   }
   if (widening20) {
@@ -72,6 +74,9 @@ export function evaluateCreditState(input: CreditInputs): CreditJudgement {
       threshold: C.cccGap60dBp,
       distanceToFlip: isFiniteNumber(input.cccGap60dBp) ? C.cccGap60dBp - input.cccGap60dBp : null,
     };
+  }
+  if (hyBp < C.tightBelowBp && d5 !== null && d5 > C.calm5dBp) {
+    return { state: 'neutral', decidedBy: 'edge', value: d5, threshold: C.calm5dBp, distanceToFlip: C.calm5dBp - d5 };
   }
   return { state: 'neutral', decidedBy: 'edge', value: hyBp, threshold: C.tightBelowBp, distanceToFlip: C.tightBelowBp - hyBp };
 }
@@ -149,14 +154,15 @@ function assessTrend(input: MarketRegimeInputs['trend'], asOf: IsoDay | null): A
     };
   }
   if (vs200 < -T.bufferPct || (vs200 < 0 && vs50 < 0 && sma50 < sma200)) {
+    const threshold = vs200 < -T.bufferPct ? -T.bufferPct : 0;
     return {
       axis: 'trend',
       state: 'burden',
       label: STATE_LABEL.burden,
       decidedBy: 'below_200d_trend',
       value: round2(vs200),
-      threshold: -T.bufferPct,
-      distanceToFlip: round2(-T.bufferPct - vs200),
+      threshold,
+      distanceToFlip: round2(threshold - vs200),
       unit: 'pct',
       asOf,
     };
@@ -253,27 +259,59 @@ function assessVolatility(input: MarketRegimeInputs['volatility'], asOf: IsoDay 
     vix >= V.spikeFloor;
 
   if (vix >= V.stressAt || (ratio !== null && ratio >= V.invertedRatioAt) || spike || (input.latchedStress === true && vix >= V.calmBelow + V.calmBufferPt)) {
-    const decidedBy =
-      vix >= V.stressAt
-        ? 'vix_stress_level'
-        : ratio !== null && ratio >= V.invertedRatioAt
-          ? 'term_inverted'
-          : spike
-            ? 'vix_spike_5d'
-            : 'held_stress_latch';
+    if (vix >= V.stressAt) {
+      return {
+        axis: 'volatility',
+        state: 'burden',
+        label: STATE_LABEL.burden,
+        decidedBy: 'vix_stress_level',
+        value: round2(vix),
+        threshold: V.stressAt,
+        distanceToFlip: round2(V.stressAt - vix),
+        unit: 'index',
+        asOf,
+      };
+    }
+    if (ratio !== null && ratio >= V.invertedRatioAt) {
+      return {
+        axis: 'volatility',
+        state: 'burden',
+        label: STATE_LABEL.burden,
+        decidedBy: 'term_inverted',
+        value: round2(ratio),
+        threshold: V.invertedRatioAt,
+        distanceToFlip: round2(V.invertedRatioAt - ratio),
+        unit: 'ratio',
+        asOf,
+      };
+    }
+    if (spike && isFiniteNumber(input.vix5dChangePct)) {
+      return {
+        axis: 'volatility',
+        state: 'burden',
+        label: STATE_LABEL.burden,
+        decidedBy: 'vix_spike_5d',
+        value: round1(input.vix5dChangePct),
+        threshold: V.spike5dPct,
+        distanceToFlip: round1(V.spike5dPct - input.vix5dChangePct),
+        unit: 'pct',
+        asOf,
+      };
+    }
+    const latchExit = V.calmBelow + V.calmBufferPt;
     return {
       axis: 'volatility',
       state: 'burden',
       label: STATE_LABEL.burden,
-      decidedBy,
+      decidedBy: 'held_stress_latch',
       value: round2(vix),
-      threshold: V.stressAt,
-      distanceToFlip: round2(V.stressAt - vix),
+      threshold: latchExit,
+      distanceToFlip: round2(latchExit - vix),
       unit: 'index',
       asOf,
     };
   }
-  if (vix < V.calmBelow && (ratio === null || ratio < V.calmRatioBelow)) {
+  if (vix < V.calmBelow && ratio !== null && ratio < V.calmRatioBelow) {
     return {
       axis: 'volatility',
       state: 'favorable',
@@ -340,11 +378,26 @@ function assessRates(input: MarketRegimeInputs['rates'], asOf: IsoDay | null): A
     input.spx20dPct <= R.growthScareSpx20dPct;
 
   if (d20 >= R.move20dBp || highRange || growthScare) {
+    if (!growthScare && d20 < R.move20dBp && highRange && isFiniteNumber(input.us10yRangePosition)) {
+      const posPct = round1(input.us10yRangePosition * 100);
+      const cutPct = round1(R.rangeHighAt * 100);
+      return {
+        axis: 'rates',
+        state: 'burden',
+        label: STATE_LABEL.burden,
+        decidedBy: 'yield_high_range',
+        value: posPct,
+        threshold: cutPct,
+        distanceToFlip: round1(cutPct - posPct),
+        unit: 'pct',
+        asOf,
+      };
+    }
     return {
       axis: 'rates',
       state: 'burden',
       label: STATE_LABEL.burden,
-      decidedBy: growthScare ? 'growth_scare_drop' : d20 >= R.move20dBp ? 'yield_surge_20d' : 'yield_high_range',
+      decidedBy: growthScare ? 'growth_scare_drop' : 'yield_surge_20d',
       value: round1(d20),
       threshold: growthScare ? -R.move20dBp : R.move20dBp,
       distanceToFlip: round1((growthScare ? -R.move20dBp : R.move20dBp) - d20),
@@ -444,14 +497,29 @@ function assessLeadership(input: MarketRegimeInputs['leadership'], asOf: IsoDay 
       asOf,
     };
   }
+  if (!isFiniteNumber(gap) && adv === null) {
+    return {
+      axis: 'leadership',
+      state: 'unknown',
+      label: STATE_LABEL.unknown,
+      decidedBy: 'missing_leadership',
+      value: null,
+      threshold: -L.semisLagRsp5dPp,
+      distanceToFlip: null,
+      unit: 'pp',
+      asOf,
+    };
+  }
   return {
     axis: 'leadership',
     state: 'favorable',
     label: STATE_LABEL.favorable,
     decidedBy: 'leadership_holding',
-    value: isFiniteNumber(gap) ? round2(gap) : adv,
-    threshold: -L.semisLagRsp5dPp,
-    distanceToFlip: isFiniteNumber(gap) ? round2(-L.semisLagRsp5dPp - gap) : null,
+    value: isFiniteNumber(gap) ? round2(gap) : round2(adv as number),
+    threshold: isFiniteNumber(gap) ? -L.semisLagRsp5dPp : L.advanceRatioWeakBelow,
+    distanceToFlip: isFiniteNumber(gap)
+      ? round2(-L.semisLagRsp5dPp - gap)
+      : round2(L.advanceRatioWeakBelow - (adv as number)),
     unit: isFiniteNumber(gap) ? 'pp' : 'ratio',
     asOf,
   };
@@ -560,8 +628,17 @@ export function evaluateReboundStages(inputs: ReboundTrackerInputs): ReboundTrac
     inputs.realizedVolUnderMedian,
     b200 !== null ? b200 > S.b200ReentryAbove : null,
   ];
-  const reentryMet = reentryParts.some((p) => p === null) ? null : reentryParts.every((p) => p === true);
-  const persistMet = reentryMet === null || b200 === null ? null : reentryMet && b200 > S.b200PersistAbove;
+  const reentryMet: boolean | null = reentryParts.some((p) => p === false)
+    ? false
+    : reentryParts.some((p) => p === null)
+      ? null
+      : true;
+  const persistParts: Array<boolean | null> = [reentryMet, b200 !== null ? b200 > S.b200PersistAbove : null];
+  const persistMet: boolean | null = persistParts.some((p) => p === false)
+    ? false
+    : persistParts.some((p) => p === null)
+      ? null
+      : true;
 
   const stages: ReboundStageItem[] = [
     { id: 'decline', name: '하락', met: true, valueText: last.lowDate ?? '—' },

@@ -23,7 +23,7 @@ export interface SectionReadingCardProps {
 export function SectionReadingCard({
   title,
   paragraphs,
-  badgeLabel = '원장 검증 해석',
+  badgeLabel = '사실 기반 해석',
   diagnosis = null,
   metaText = null,
   defaultExpanded = false,

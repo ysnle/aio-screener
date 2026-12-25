@@ -40,8 +40,9 @@ export function MacroQuadrantSvg({
     py: cy - (Math.max(-1, Math.min(1, pt.y)) * innerH) / 2,
   });
 
+  const cleanTrail = trail.filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
   const currentPos = QUADRANT_POS[quadrant];
-  const pts = trail.length > 0 ? trail.map(toPx) : currentPos ? [toPx(currentPos)] : [];
+  const pts = cleanTrail.length > 0 ? cleanTrail.map(toPx) : currentPos ? [toPx(currentPos)] : [];
   const lastPt = pts[pts.length - 1];
 
   return (

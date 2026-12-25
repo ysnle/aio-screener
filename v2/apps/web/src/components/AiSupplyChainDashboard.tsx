@@ -259,7 +259,9 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                   ${bt.capexUsdBn?.toFixed(1) ?? '—'}B
                 </div>
                 {bt.capexYoyPct !== null ? (
-                  <div className="text-[10.5px] text-[var(--status-warn)]">YoY +{bt.capexYoyPct.toFixed(1)}%</div>
+                  <div className="text-[10.5px] text-[var(--status-warn)]">
+                    YoY {bt.capexYoyPct > 0 ? '+' : ''}{bt.capexYoyPct.toFixed(1)}%
+                  </div>
                 ) : null}
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
@@ -270,7 +272,17 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
                 <div className="text-[10.5px] text-[var(--text-muted)]">CapEx / OCF</div>
-                <div className="kpi-num mt-0.5 text-[16px] font-bold text-[var(--status-bad)]">
+                <div
+                  className="kpi-num mt-0.5 text-[16px] font-bold"
+                  style={{
+                    color:
+                      bt.capexToOcfPct !== null && bt.capexToOcfPct >= 100
+                        ? 'var(--status-bad)'
+                        : bt.capexToOcfPct !== null && bt.capexToOcfPct >= 75
+                          ? 'var(--status-warn)'
+                          : 'var(--status-good)',
+                  }}
+                >
                   {bt.capexToOcfPct?.toFixed(1) ?? '—'}%
                 </div>
                 {bt.yearAgoCapexToOcfPct !== null ? (
@@ -286,42 +298,45 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
             </div>
 
             <div className="space-y-2">
-              {bt.issuers.map((it) => {
-                const ratio = it.capexToOcfPct ?? 0;
-                const clamped = Math.max(0, Math.min(130, ratio));
-                const barTone = ratio >= 100 ? 'var(--status-bad)' : ratio >= 75 ? 'var(--status-warn)' : 'var(--status-good)';
-                return (
-                  <Link
-                    key={it.symbol}
-                    to={`/stock/${encodeURIComponent(it.symbol)}`}
-                    className="block rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 no-underline hover:border-[var(--accent)]"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] tabular">
-                      <div>
-                        <strong className="font-mono text-[var(--text-primary)]">{it.symbol}</strong>{' '}
-                        <span className="text-[var(--text-secondary)]">{it.name}</span>
-                        {it.endDate ? <span className="ml-1.5 text-[10.5px] text-[var(--text-muted)]">{it.endDate}</span> : null}
+              {(() => {
+                const maxScale = Math.max(130, ...bt.issuers.map((x) => Math.ceil((x.capexToOcfPct ?? 0) / 10) * 10));
+                return bt.issuers.map((it) => {
+                  const ratio = it.capexToOcfPct ?? 0;
+                  const clamped = Math.max(0, Math.min(maxScale, ratio));
+                  const barTone = ratio >= 100 ? 'var(--status-bad)' : ratio >= 75 ? 'var(--status-warn)' : 'var(--status-good)';
+                  return (
+                    <Link
+                      key={it.symbol}
+                      to={`/stock/${encodeURIComponent(it.symbol)}`}
+                      className="block rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 no-underline hover:border-[var(--accent)]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] tabular">
+                        <div>
+                          <strong className="font-mono text-[var(--text-primary)]">{it.symbol}</strong>{' '}
+                          <span className="text-[var(--text-secondary)]">{it.name}</span>
+                          {it.endDate ? <span className="ml-1.5 text-[10.5px] text-[var(--text-muted)]">{it.endDate}</span> : null}
+                        </div>
+                        <div className="flex items-center gap-3 text-[11.5px]">
+                          <span className="text-[var(--text-secondary)]">CapEx ${it.capexUsdBn?.toFixed(1) ?? '—'}B</span>
+                          <span className="text-[var(--text-muted)]">FCF ${it.fcfUsdBn?.toFixed(1) ?? '—'}B</span>
+                          <strong style={{ color: barTone }}>{it.capexToOcfPct?.toFixed(1) ?? '—'}%</strong>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3 text-[11.5px]">
-                        <span className="text-[var(--text-secondary)]">CapEx ${it.capexUsdBn?.toFixed(1) ?? '—'}B</span>
-                        <span className="text-[var(--text-muted)]">FCF ${it.fcfUsdBn?.toFixed(1) ?? '—'}B</span>
-                        <strong style={{ color: barTone }}>{it.capexToOcfPct?.toFixed(1) ?? '—'}%</strong>
+                      <div className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                        <span
+                          className="absolute bottom-0 top-0 w-[1.5px] bg-[var(--border-strong)]"
+                          style={{ left: `${(100 / maxScale) * 100}%` }}
+                          title="100% 기준선"
+                        />
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${(clamped / maxScale) * 100}%`, backgroundColor: barTone }}
+                        />
                       </div>
-                    </div>
-                    <div className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                      <span
-                        className="absolute bottom-0 top-0 w-[1.5px] bg-[var(--border-strong)]"
-                        style={{ left: `${(100 / 130) * 100}%` }}
-                        title="100% 기준선"
-                      />
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${(clamped / 130) * 100}%`, backgroundColor: barTone }}
-                      />
-                    </div>
-                  </Link>
-                );
-              })}
+                    </Link>
+                  );
+                });
+              })()}
             </div>
           </section>
         ) : null}
@@ -365,7 +380,15 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                       className="cursor-pointer hover:bg-[var(--bg-subtle)]"
                     >
                       <td className="py-2.5 pr-2">
-                        <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedLayerId((prev) => (prev === layer.id ? null : layer.id));
+                          }}
+                          className="flex w-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left"
+                        >
                           {isOpen ? (
                             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
                           ) : (
@@ -378,7 +401,7 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                             <button type="button" aria-expanded={isOpen} className="border-0 bg-transparent p-0 text-left font-semibold text-[var(--text-primary)]">{layer.name}</button>
                             <div className="text-[10.5px] text-[var(--text-muted)]">{layer.description}</div>
                           </div>
-                        </div>
+                        </button>
                       </td>
                       <td className="px-2 py-2.5">
                         <div className="flex items-center gap-2">
@@ -402,7 +425,7 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                       </td>
                       <td className="px-2 py-2.5 text-right text-[var(--text-secondary)]">
                         {layer.revisionsMeasured > 0
-                          ? `${layer.revisionsUp} · ${layer.revisionsDown} / ${layer.revisionsMeasured}`
+                          ? `↑${layer.revisionsUp} · ↓${layer.revisionsDown} / ${layer.revisionsMeasured}`
                           : '—'}
                       </td>
                       {hasBeats ? (
@@ -425,7 +448,7 @@ export function AiSupplyChainDashboard({ data, onAskAi }: AiSupplyChainDashboard
                       <td className="px-2 py-2.5 text-right text-[var(--text-secondary)]">
                         {hasForwardPe
                           ? layer.trailingPeMedian !== null || layer.forwardPeMedian !== null
-                            ? `${layer.trailingPeMedian?.toFixed(1) ?? '—'}x → ${layer.forwardPeMedian?.toFixed(1) ?? '—'}x`
+                            ? `${layer.trailingPeMedian !== null ? `${layer.trailingPeMedian.toFixed(1)}x` : '—'} → ${layer.forwardPeMedian !== null ? `${layer.forwardPeMedian.toFixed(1)}x` : '—'}`
                             : '—'
                           : layer.trailingPeMedian !== null
                             ? `${layer.trailingPeMedian.toFixed(1)}x`

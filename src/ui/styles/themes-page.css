@@ -3,8 +3,6 @@
    Old inline 10/11/12px read --fs-xs/sm/base: the sizes index.html's [style*=font-size] rules rendered them at. */
 
 /* Sub-theme strength bars (theme-strength board): the bar grows from a zero line */
-.page .thp-strength-bar { position: absolute; top: 0; }
-.page .thp-strength-zero { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--color-border); }
 
 /* v59.51 (content audit): an open theme is a view of its own — the list sections step aside while the panel shows a theme. */
 #page-themes[data-theme-detail="open"] > :not(#theme-detail-panel) { display: none !important; }
@@ -63,7 +61,6 @@
 
 /* Theme detail: section headings, bodies and empty states */
 .page .thp-detail-heading { font-size: var(--fs-base); font-weight: 600; color: var(--color-text-secondary); margin: 8px 0 4px; }
-.page .thp-detail-heading.thp-detail-heading--loose { margin: 8px 0 6px; }
 .page .thp-detail-body { font-size: var(--fs-sm); line-height: 1.7; color: var(--color-text-secondary); }
 .page .thp-detail-empty { font-size: var(--fs-sm); color: var(--color-text-secondary); }
 

@@ -3,6 +3,7 @@ export * from './calendar/sessions';
 export * from './calendar/freshness';
 export * from './screener/engine';
 export * from './screener/factors';
+export * from './screener/trend-read';
 export * from './market/regime';
 export * from './market/macro';
 export * from './fundamental/valuation';

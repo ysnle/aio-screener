@@ -703,7 +703,7 @@ export function AiDrawer({ stocks, transport, health, open, onClose, brief, requ
               aria-label="분석 질문"
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                   e.preventDefault();
                   void handleSend(question);
                 }

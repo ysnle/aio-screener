@@ -1,5 +1,7 @@
 // Screener inspector: why a row ranked where it did, its range and excess bars, compare tray.
 import { signedBar, signedScale } from '../../components/signed-bar.js';
+import { renderStockTrendPanel } from '../../components/screener-trend-panel.js';
+import { buildStockTrendModel } from '../../../domain/screener/trend-read.js';
 import { overlapSentence } from '../../../domain/screener/factor-overlap.js';
 import { selectScreenerState } from '../../../state/selectors/screener.js';
 import { SCREENER_FIELD_REGISTRY, readRowNumber } from '../../../data/contracts/screener.js';
@@ -62,6 +64,29 @@ function renderWhyRange(documentRef, row) {
   const part = (value) => { const node = documentRef.createElement('span'); node.textContent = value; return node; };
   legend.append(part(`저점 대비 ${returnText(row.pctFrom52wLow)}`), part(`${Math.round(position * 100)}% 지점`), part(`장중 고점 대비 ${returnText(row.pctFrom52wHigh)}`));
   host.replaceChildren(bar, legend);
+}
+
+function renderWhyTrend(documentRef, row, { dates = null } = {}) {
+  const excess = documentRef.getElementById('scr-why-excess');
+  if (!excess?.parentElement) return;
+  let section = documentRef.getElementById('scr-why-trend');
+  let host = documentRef.getElementById('scr-why-trend-body');
+  if (!section) {
+    section = documentRef.createElement('section');
+    section.className = 'scr-why-section';
+    section.id = 'scr-why-trend';
+    section.setAttribute('aria-labelledby', 'scr-why-trend-title');
+    const heading = documentRef.createElement('h4');
+    heading.id = 'scr-why-trend-title';
+    heading.textContent = '지표 변화율 · 20거래일 추이';
+    host = documentRef.createElement('div');
+    host.id = 'scr-why-trend-body';
+    section.append(heading, host);
+    excess.parentElement.insertBefore(section, excess);
+  }
+  const model = buildStockTrendModel(row, { dates, readField: (item, key) => readRowNumber(item, key, 'display') });
+  section.hidden = !model.available;
+  renderStockTrendPanel(documentRef, host, model);
 }
 
 function renderExcessBars(documentRef, row, benchmark) {
@@ -274,6 +299,7 @@ export function createInspectorController(ctx) {
            ((flags) => (flags.length ? `${flags.join(', ')}.` : null))([missing.length ? `빠진 필수값 ${missing.length}개` : null, cautionText(record) || null,
              filterContrary.length ? `등록한 반대 조건 ${filterContrary.length}개` : null, row.screenStatus === 'unavailable' ? '판정 보류' : null].filter(Boolean))
          ].filter(Boolean).join(' '));
+         renderWhyTrend(documentRef, row, { dates: inspectState.metadata?.retDatesByMarket?.[rowMarket] || null });
          renderExcessBars(documentRef, row, benchmark);
          renderWhyRange(documentRef, row);
          const factorList = documentRef.getElementById('scr-why-factor-list');

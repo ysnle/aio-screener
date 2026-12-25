@@ -111,7 +111,7 @@ function WorkspaceRouter() {
 
   const market = pathname === '/market';
   const briefRaw = useBriefData(snapshotId);
-  const historyRaw = useHistoryData(market || pathname === '/portfolio' ? snapshotId : null);
+  const historyRaw = useHistoryData(market || pathname === '/portfolio' || pathname === '/screener' ? snapshotId : null);
   const screenerRaw = useScreenerData(snapshotId);
   const themesRaw = useThemesData(market ? snapshotId : null);
   const libraryRaw = useLibraryData(paletteOpen || pathname === '/library' ? snapshotId : null);
@@ -214,7 +214,18 @@ function WorkspaceRouter() {
                 />
               }
             />
-            <Route path="/screener" element={<ScreenerPage krSession={bootstrap.data?.pointer.krSession ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />} />
+            <Route
+              path="/screener"
+              element={
+                <ScreenerPage
+                  krSession={bootstrap.data?.pointer.krSession ?? null}
+                  screenerResource={screenerResource}
+                  historyResource={historyResource}
+                  briefResource={briefResource}
+                  onAskAi={openAiWithContext}
+                />
+              }
+            />
             <Route
               path="/stock"
               element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />}

@@ -93,8 +93,14 @@ function TreasuryFourTenorChart({ history }: { readonly history: ColumnarHistory
         className="h-[200px] w-full"
         onMouseLeave={() => setHoverIdx(null)}
         onMouseMove={(e) => {
+          if (points.length < 2) return;
           const rect = e.currentTarget.getBoundingClientRect();
-          const relX = ((e.clientX - rect.left) / rect.width) * W - PAD.l;
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const scale = Math.min(rect.width / W, rect.height / H);
+          if (!(scale > 0)) return;
+          const offsetX = (rect.width - W * scale) / 2;
+          const svgX = (e.clientX - rect.left - offsetX) / scale;
+          const relX = svgX - PAD.l;
           const idx = Math.max(0, Math.min(points.length - 1, Math.round((relX / pw) * (points.length - 1))));
           setHoverIdx(idx);
         }}
@@ -353,6 +359,7 @@ export function MacroIndicatorsBoard({
                         width={64}
                         height={24}
                         baseline="first"
+                        color="var(--accent)"
                       />
                     ) : null}
                   </div>

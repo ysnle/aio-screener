@@ -334,7 +334,13 @@ export function MastersExplorer({
   }, [managerSearch, managerSort, masters, styleFilter]);
 
   const selectedManager = useMemo(() => {
-    return masters.find((m) => m.id === selectedManagerId) ?? filteredManagers[0] ?? masters[0] ?? null;
+    return (
+      filteredManagers.find((m) => m.id === selectedManagerId) ??
+      filteredManagers[0] ??
+      masters.find((m) => m.id === selectedManagerId) ??
+      masters[0] ??
+      null
+    );
   }, [filteredManagers, masters, selectedManagerId]);
 
   const resolvedCompareManager = useMemo(() => {

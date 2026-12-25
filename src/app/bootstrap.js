@@ -143,7 +143,7 @@ import { CAPABILITY_MANIFEST_VERSION, getCapability, getCapabilityManifest, audi
 import { coalesceMicrotask, createDeferredTaskQueue, yieldToMain } from '../platform/lifecycle.js';
 import { renderPageSources } from '../ui/components/page-sources.js';
 import { syncHomeQuoteRow } from '../ui/components/home-kpi-trend.js';
-import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../domain/research/reference-index.js';
+import { SUPPLIED_MATERIAL_CLAIM_IDS } from '../domain/research/claim-ids.js';
 import { loadResearchCorpus } from '../domain/research/corpus-loader.js';
 import { coreReadsSettled, createCriticalDataGate, ROWS_FIRST_ROUTES } from './critical-data-gate.js';
 import { loadFreshnessLedgers, readArtifactFreshness } from '../data/freshness.js';

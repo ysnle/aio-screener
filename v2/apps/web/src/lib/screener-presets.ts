@@ -40,7 +40,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-balanced-top',
     version: 1,
-    name: '균형 상위',
+    name: '꾸준한 우량 추세',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -51,7 +51,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-trend-breakout',
     version: 1,
-    name: '추세 돌파',
+    name: '신고가 · 돌파 후보',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -67,32 +67,32 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-quality-profit',
     version: 1,
-    name: '고수익 퀄리티',
+    name: '고수익 · 탄탄한 실적',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
       children: [
-        { type: 'range', field: 'opMargin', min: 15 },
-        { type: 'range', field: 'fcfMargin', min: 10 },
+        { type: 'range', field: 'netMargin', min: 15 },
+        { type: 'range', field: 'roe', min: 15 },
         { type: 'range', field: 'revGrowth', min: 5 },
       ],
     },
-    ranking: { field: 'opMargin', direction: 'desc' },
+    ranking: { field: 'roe', direction: 'desc' },
   },
   {
     screenId: 'preset-value',
     version: 1,
-    name: '저평가 가치',
+    name: '저평가 · 가치 점검',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
       children: [
-        { type: 'range', field: 'fpe', min: 1, max: 20 },
-        { type: 'range', field: 'opMargin', min: 10 },
+        { type: 'range', field: 'pe', min: 1, max: 18 },
+        { type: 'range', field: 'netMargin', min: 10 },
         { type: 'range', field: 'vs200', min: -15 },
       ],
     },
-    ranking: { field: 'fpe', direction: 'asc' },
+    ranking: { field: 'pe', direction: 'asc' },
   },
 ];
 
@@ -101,6 +101,7 @@ export interface EditableRangeRule {
   readonly field: string;
   readonly min: number | null;
   readonly max: number | null;
+  readonly inclusive?: boolean;
 }
 
 export function extractRangeRules(node: ScreenConditionNode): EditableRangeRule[] {
@@ -112,6 +113,7 @@ export function extractRangeRules(node: ScreenConditionNode): EditableRangeRule[
         field: curr.field,
         min: curr.min ?? null,
         max: curr.max ?? null,
+        ...(curr.inclusive === false ? { inclusive: false } : {}),
       });
     } else if (curr.type === 'and') {
       for (const child of curr.children) walk(child);
@@ -129,6 +131,7 @@ export function buildAstFromRangeRules(rules: readonly EditableRangeRule[]): Scr
       field: r.field,
       ...(r.min !== null ? { min: r.min } : {}),
       ...(r.max !== null ? { max: r.max } : {}),
+      ...(r.inclusive === false ? { inclusive: false } : {}),
     }));
   return { type: 'and', children };
 }
@@ -139,19 +142,22 @@ export function describeConditionNode(node: {
   negated?: boolean;
   min?: number | null;
   max?: number | null;
+  inclusive?: boolean;
   values?: string[];
 }): string {
   const meta = SCREENER_FIELD_MAP[node.field];
   const label = meta?.label ?? node.field;
   const unit = meta && meta.unit !== 'USD/KRW' ? meta.unit : '';
   const prefix = node.negated ? '제외: ' : '';
+  const ge = node.inclusive === false ? '>' : '≥';
+  const le = node.inclusive === false ? '<' : '≤';
   if (node.type === 'exists') return `${prefix}${label} 값 존재`;
   if (node.type === 'enum') return `${prefix}${label} ∈ ${(node.values ?? []).join(', ')}`;
   if (node.min != null && node.max != null) {
     return `${prefix}${label} ${node.min}${unit} ~ ${node.max}${unit}`;
   }
-  if (node.min != null) return `${prefix}${label} ≥ ${node.min}${unit}`;
-  if (node.max != null) return `${prefix}${label} ≤ ${node.max}${unit}`;
+  if (node.min != null) return `${prefix}${label} ${ge} ${node.min}${unit}`;
+  if (node.max != null) return `${prefix}${label} ${le} ${node.max}${unit}`;
   return `${prefix}${label}`;
 }
 
@@ -184,16 +190,16 @@ export function compileKoreanQueryToRules(rawQuery: string): NaturalQueryCompila
     });
   };
 
-  const pushRule = (field: string, min: number | null, max: number | null, chip: string): void => {
-    rules.push({ id: `nl-${rules.length}-${field}`, field, min, max });
+  const pushRule = (field: string, min: number | null, max: number | null, chip: string, inclusive = true): void => {
+    rules.push({ id: `nl-${rules.length}-${field}`, field, min, max, ...(inclusive ? {} : { inclusive: false }) });
     chips.push(chip);
   };
 
-  // Moving average position shortcuts
-  consume(/50일선\s*(위|이상|상회)/g, () => pushRule('vs50', 0, null, '50일선 괴리 ≥ 0%'));
-  consume(/50일선\s*(아래|이하|하회)/g, () => pushRule('vs50', null, 0, '50일선 괴리 ≤ 0%'));
-  consume(/200일선\s*(위|이상|상회)/g, () => pushRule('vs200', 0, null, '200일선 괴리 ≥ 0%'));
-  consume(/200일선\s*(아래|이하|하회)/g, () => pushRule('vs200', null, 0, '200일선 괴리 ≤ 0%'));
+  // Moving average position shortcuts (digit boundary prevents "150일선" matching "50일선")
+  consume(/(?<!\d)50일선\s*(위|이상|상회)/g, () => pushRule('vs50', 0, null, '50일선 괴리 ≥ 0%'));
+  consume(/(?<!\d)50일선\s*(아래|이하|하회)/g, () => pushRule('vs50', null, 0, '50일선 괴리 ≤ 0%'));
+  consume(/(?<!\d)200일선\s*(위|이상|상회)/g, () => pushRule('vs200', 0, null, '200일선 괴리 ≥ 0%'));
+  consume(/(?<!\d)200일선\s*(아래|이하|하회)/g, () => pushRule('vs200', null, 0, '200일선 괴리 ≤ 0%'));
 
   // Numeric comparator rules
   const fieldPatterns: Array<{ regex: RegExp; field: string; label: string; unit: string; scale?: number }> = [
@@ -203,15 +209,16 @@ export function compileKoreanQueryToRules(rawQuery: string): NaturalQueryCompila
     { regex: /ROE\s*(-?\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/gi, field: 'roe', label: 'ROE', unit: '%' },
     { regex: /FCF\s*마진\s*(-?\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/gi, field: 'fcfMargin', label: 'FCF 마진', unit: '%' },
     { regex: /매출\s*성장률?\s*(-?\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/g, field: 'revGrowth', label: '매출 성장률', unit: '%' },
-    { regex: /(?:선행|포워드|Fwd)?\s*P\/?E(?:R)?\s*(\d+(?:\.\d+)?)\s*(?:배|x)?\s*(이하|미만|이상|초과)/gi, field: 'fpe', label: '선행 P/E', unit: 'x' },
+    { regex: /(?:선행|포워드|Fwd)\s*P\/?E(?:R)?\s*(\d+(?:\.\d+)?)\s*(?:배|x)?\s*(이하|미만|이상|초과)/gi, field: 'fpe', label: '선행 P/E', unit: 'x' },
+    { regex: /(?:후행\s*)?P\/?E(?:R)?\s*(\d+(?:\.\d+)?)\s*(?:배|x)?\s*(이하|미만|이상|초과)/gi, field: 'pe', label: 'P/E', unit: 'x' },
     { regex: /P\/?B(?:R)?\s*(\d+(?:\.\d+)?)\s*(?:배|x)?\s*(이하|미만|이상|초과)/gi, field: 'pb', label: 'P/B', unit: 'x' },
     { regex: /백분위\s*(\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/g, field: 'rankPercentile', label: '백분위', unit: '%' },
     { regex: /52주\s*위치?\s*(\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/g, field: 'range52', label: '52주 위치', unit: '%' },
     { regex: /VCP\s*(\d+(?:\.\d+)?)\s*점?\s*(이하|미만|이상|초과)/gi, field: 'vcpScore', label: 'VCP', unit: '점' },
     { regex: /1개월\s*수익률?\s*(-?\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/g, field: 'ret1m', label: '1개월 수익률', unit: '%' },
     { regex: /3개월\s*수익률?\s*(-?\d+(?:\.\d+)?)\s*%?\s*(이하|미만|이상|초과)/g, field: 'ret3m', label: '3개월 수익률', unit: '%' },
-    { regex: /시총\s*(\d+(?:\.\d+)?)\s*억\s*달러\s*(이상|이하)/g, field: 'mcap', label: '시총', unit: 'USD', scale: 1e8 },
-    { regex: /시총\s*(\d+(?:\.\d+)?)\s*조\s*(이상|이하)/g, field: 'mcap', label: '시총', unit: 'KRW', scale: 1e12 },
+    { regex: /시총\s*(\d+(?:\.\d+)?)\s*억\s*달러\s*(이상|이하|미만|초과)/g, field: 'mcap', label: '시총', unit: 'USD', scale: 1e8 },
+    { regex: /시총\s*(\d+(?:\.\d+)?)\s*조원?\s*(이상|이하|미만|초과)/g, field: 'mcap', label: '시총', unit: 'KRW', scale: 1e12 },
   ];
 
   for (const fp of fieldPatterns) {
@@ -220,20 +227,22 @@ export function compileKoreanQueryToRules(rawQuery: string): NaturalQueryCompila
       const op = m[2] ?? '';
       if (!Number.isFinite(rawNum)) return;
       const val = rawNum * (fp.scale ?? 1);
+      const unitStr = fp.unit === 'USD' ? '억$' : fp.unit === 'KRW' ? '조원' : fp.unit;
+      const inclusive = op !== '미만' && op !== '초과';
       if (op === '이하' || op === '미만') {
-        pushRule(fp.field, null, val, `${fp.label} ≤ ${rawNum}${fp.unit === 'USD' ? '억$' : fp.unit === 'KRW' ? '조원' : fp.unit}`);
+        pushRule(fp.field, null, val, `${fp.label} ${inclusive ? '≤' : '<'} ${rawNum}${unitStr}`, inclusive);
       } else {
-        pushRule(fp.field, val, null, `${fp.label} ≥ ${rawNum}${fp.unit === 'USD' ? '억$' : fp.unit === 'KRW' ? '조원' : fp.unit}`);
+        pushRule(fp.field, val, null, `${fp.label} ${inclusive ? '≥' : '>'} ${rawNum}${unitStr}`, inclusive);
       }
     });
   }
 
-  // Qualitative shortcuts
-  consume(/고수익|고마진/g, () => pushRule('opMargin', 20, null, '영업이익률 ≥ 20%'));
-  consume(/저평가/g, () => pushRule('fpe', 1, 18, '선행 P/E 1~18x'));
-  consume(/신고가\s*근접/g, () => pushRule('range52', 85, null, '52주 위치 ≥ 85%'));
-  consume(/과매도/g, () => pushRule('rsi', null, 30, 'RSI ≤ 30'));
-  consume(/정배열|강한\s*추세/g, () => {
+  // Qualitative shortcuts (guarded against trailing negation like "과매도 아닌", "저평가 제외")
+  consume(/(?:고수익|고마진)(?!\s*(?:아닌|아님|제외))/g, () => pushRule('netMargin', 15, null, '순이익률 ≥ 15%'));
+  consume(/저평가(?!\s*(?:아닌|아님|제외))/g, () => pushRule('pe', 1, 18, 'P/E 1~18x'));
+  consume(/신고가\s*근접(?!\s*(?:아닌|아님|제외))/g, () => pushRule('range52', 85, null, '52주 위치 ≥ 85%'));
+  consume(/과매도(?!\s*(?:아닌|아님|제외))/g, () => pushRule('rsi', null, 30, 'RSI ≤ 30'));
+  consume(/(?:정배열|강한\s*추세)(?!\s*(?:아닌|아님|제외))/g, () => {
     pushRule('vs50', 0, null, '50일선 ≥ 0%');
     pushRule('vs200', 0, null, '200일선 ≥ 0%');
   });

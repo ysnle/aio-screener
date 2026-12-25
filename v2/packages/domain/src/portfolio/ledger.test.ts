@@ -177,4 +177,40 @@ describe('FIFO multi-currency portfolio ledger', () => {
     expect(migrated.backup?.watchlists[0]?.symbols).toEqual(['NVDA', 'TSM']);
     expect(migrated.backup?.cashBalances).toHaveLength(2);
   });
+
+  it('rejects corrupt v2 or unrelated arbitrary JSON, migrates array journal, and prevents ambiguousQty double-counting', () => {
+    expect(migrateV1VaultBackup({ schemaVersion: 'aio-vault.v2', trades: 'corrupt' }).ok).toBe(false);
+    expect(migrateV1VaultBackup({ hello: 'world' }).ok).toBe(false);
+
+    const arrJournal = migrateV1VaultBackup(
+      {
+        journal: [{ id: 'j1', date: '2026-10-01', symbol: 'NVDA', side: 'buy', qty: 3, price: 130 }],
+        notes: { NVDA: 'legacy note' },
+      },
+      '2026-12-18T22:00:00Z',
+    );
+    expect(arrJournal.ok).toBe(true);
+    expect(arrJournal.backup?.trades).toHaveLength(1);
+    expect(arrJournal.warnings.length).toBeGreaterThan(0);
+
+    // 1 untimed buy of 10 shares + 2 untimed sells of 10 shares on same day:
+    // total ambiguousQty across both sells must not exceed the 10-share pending buy!
+    const multiSell = realizeFifoTrades([
+      trade({ id: 'b1', date: '2026-11-02', symbol: 'NVDA', side: 'buy', qty: 10, price: 100 }),
+      trade({ id: 's1', date: '2026-11-02', symbol: 'NVDA', side: 'sell', qty: 10, price: 105 }),
+      trade({ id: 's2', date: '2026-11-02', symbol: 'NVDA', side: 'sell', qty: 10, price: 106 }),
+    ]);
+    const totalAmbig = multiSell.sells.reduce((sum, s) => sum + s.ambiguousQty, 0);
+    const totalNoBuy = multiSell.sells.reduce((sum, s) => sum + s.noBuyQty, 0);
+    expect(totalAmbig).toBe(10);
+    expect(totalNoBuy).toBe(10);
+
+    // Same-day HH:MM and HH:MM:00 compare equal and break tie by seq
+    const hhmm = realizeFifoTrades([
+      trade({ id: 'b1', date: '2026-11-03', time: '09:30', seq: 1, symbol: 'MSFT', side: 'buy', qty: 4, price: 400 }),
+      trade({ id: 's1', date: '2026-11-03', time: '09:30:00', seq: 2, symbol: 'MSFT', side: 'sell', qty: 4, price: 410 }),
+    ]);
+    expect(hhmm.sells[0]?.status).toBe('full');
+    expect(hhmm.realizedPnlByCurrency.USD).toBe(40);
+  });
 });

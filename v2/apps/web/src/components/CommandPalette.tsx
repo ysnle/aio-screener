@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import { sectorLabelKo } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
 import { useVaultStore } from '@/store/vault';
-import { sectorLabelKo } from '@/lib/format';
 import { SignedPctText } from './StatusBadge';
 
 interface PaletteItem {
@@ -71,9 +71,9 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
       const jumps: Array<{ id: string; title: string; subtitle: string; to: string }> = [
         { id: 'jump-today', title: '브리핑', subtitle: '어젯밤 시장 요약 · 핵심 사건', to: '/today' },
         { id: 'jump-market', title: '시장·테마', subtitle: '6축 판정 · 매크로 · RRG · AI 공급망', to: '/market' },
-        { id: 'jump-screener', title: '스크리너 워크벤치', subtitle: '3값 조건 필터 · 2세션 변화 추적', to: '/screener' },
-        { id: 'jump-portfolio', title: '포트폴리오', subtitle: '보유 현황 · FIFO 매매일지 · 백업', to: '/portfolio' },
-        { id: 'jump-library', title: '리서치', subtitle: '원리 글 · AI 아틀라스 · 13F 대가 보유', to: '/library' },
+        { id: 'jump-screener', title: '스크리너 워크벤치', subtitle: '조건 필터 · 전일 대비 변화 추적', to: '/screener' },
+        { id: 'jump-portfolio', title: '포트폴리오', subtitle: '보유 현황 · 매매일지 · 백업', to: '/portfolio' },
+        { id: 'jump-library', title: '리서치', subtitle: '원리 글 · AI 생태계 지도 · 13F 대가 보유', to: '/library' },
       ];
       for (const j of jumps) {
         out.push({
@@ -209,6 +209,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         e.preventDefault();
         setActiveIndex((prev) => (items.length > 0 ? (prev - 1 + items.length) % items.length : 0));
       } else if (e.key === 'Enter') {
+        if (e.isComposing || e.keyCode === 229) return;
         const current = items[activeIndex];
         if (current) {
           e.preventDefault();
@@ -326,7 +327,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
 
         <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-1.5 text-[11px] text-[var(--text-muted)]">
           <span>↑↓ 이동 · Enter 선택 · Esc 닫기</span>
-          <span>AIO 통합 명령 팔레트</span>
+          <span>AIO 통합 검색</span>
         </div>
       </div>
     </div>

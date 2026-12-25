@@ -17,6 +17,7 @@ export const AiRequestContextSchema = z.object({
   facts: z.array(ObservationFactSchema),
   includePortfolio: z.boolean(),
   excludedFields: z.array(z.string()),
+  portfolioSummary: z.string().max(1500).nullable().optional(),
   maxSearches: z.number().int().min(0).max(2).default(0),
 });
 export type AiRequestContext = z.infer<typeof AiRequestContextSchema>;

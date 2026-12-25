@@ -103,7 +103,19 @@ export function PsychologyNarrativeSection({
             <div className="flex items-center justify-between gap-2">
               <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">CNN 공포·탐욕 지수</h3>
               {fg ? (
-                <StatusBadge tone={fg.score <= 35 ? 'bad' : fg.score >= 65 ? 'good' : 'warn'}>
+                <StatusBadge
+                  tone={
+                    fg.score < 25
+                      ? 'bad'
+                      : fg.score < 45
+                        ? 'warn'
+                        : fg.score <= 55
+                          ? 'muted'
+                          : fg.score <= 75
+                            ? 'good'
+                            : 'warn'
+                  }
+                >
                   {fgRatingKo(fg.rating)}
                 </StatusBadge>
               ) : null}
@@ -362,7 +374,7 @@ export function PsychologyNarrativeSection({
                   </StatusBadge>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
-                  <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.min(100, f.sharePct * 2.5)}%` }} />
+                  <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.min(100, f.sharePct)}%` }} />
                 </div>
                 <div className="grid grid-cols-1 gap-2 text-[11.5px] sm:grid-cols-2">
                   <div className="rounded bg-[var(--bg-surface)] p-2">

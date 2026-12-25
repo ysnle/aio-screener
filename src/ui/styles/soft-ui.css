@@ -228,7 +228,7 @@ details > summary { cursor: pointer; }
 /* Navigation and links share one hue, independent of market direction. */
 .sidebar .nav-item.active { color: var(--color-route); box-shadow: inset 3px 0 var(--color-route); }
 .sidebar .nav-item.active .nav-hint { color: var(--color-route); }
-.page .flow-next-link, .page .leader-events__more { color: var(--color-route); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.page .flow-next-link { color: var(--color-route); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .page .flow-next-link:hover { text-decoration-thickness: 2px; }
 .page :is(.rl-path-step, .rl-nav-item, .lu-gl-route, .masters-detail-tab, .atlas-layer-ticker):is(:hover, :focus-visible, [aria-pressed="true"], .is-active) { color: var(--color-route); }
 .page :is(.guide-jumps, .rl-paths) button { font-weight: 600; }

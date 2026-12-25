@@ -8,6 +8,7 @@ Use `.claude/skills/_shared/operating-contract.md`. This skill proves user-visib
 ## References
 
 - Read `features/README.md` first (baseline, conventions, proof rules, index), then only the feature files the change touches.
+- For non-UI domains (`worker/`, `scripts/producer/`, boot bundle, workspace), also check `references/domain-verify-routing.md`.
 - CLI: `scripts/verify-aio.mjs`. Lifecycle in `scripts/lib/instance.mjs`, shared waits/runner in `scripts/lib/drive.mjs`, one driver per map file in `scripts/features/<id>.mjs` (first line `// Map: features/<id>.md`).
 - All commands below run from the repo root as `node .claude/skills/verify-aio/scripts/verify-aio.mjs <command>`.
 

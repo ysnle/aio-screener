@@ -110,6 +110,22 @@ function scheduledSession(symbol, observedMs, nowMs) {
     // with the previous day's and refused the refresh.
     const nowNy = zoneParts(nowMs, 'America/New_York');
     if (nowNy?.weekday === 'Fri' && minuteOfDay(nowNy) >= 17 * 60) return 'MARKET_CLOSED';
+    // US futures and DXY (CME/ICE) close all day on full US exchange holidays (Christmas Day, New Year's Day,
+    // Good Friday) and halt early (~13:00-13:45 ET) on NYSE half-days (Christmas Eve, Black Friday). A print
+    // within 2h is an active Globex/reopen print and stays live; once prints stop for >2h on a holiday or after a
+    // half-day early halt, treat the venue as MARKET_CLOSED so CLOSED_VENUE_MAX_AGE_MS validates the prior close
+    // instead of failing closed as STALE_UNEXPECTED.
+    const isUsFuturesOrDxy = /(?:(?:CL|BZ|GC|SI|ES|NQ)=F$|DX-Y\.NYB$)/i.test(symbol);
+    if (isUsFuturesOrDxy) {
+      const nowDateNy = dateInTimezone(nowMs, 'America/New_York');
+      const usToday = resolveMarketCalendarSession({ market: 'US', date: nowDateNy });
+      if (usToday?.reason === 'holiday' && nowMs - observedMs > 2 * HOUR_MS) return 'MARKET_CLOSED';
+      if (usToday?.halfDay && nowNy && minuteOfDay(nowNy) >= 13 * 60 + 30 && nowMs - observedMs > 2 * HOUR_MS) {
+        if (dateInTimezone(observedMs, 'America/New_York') === nowDateNy && observedNy && minuteOfDay(observedNy) >= 12 * 60 + 30) {
+          return 'MARKET_CLOSED';
+        }
+      }
+    }
     return null;
   }
   if (!isKorea && !isUsSession && !asia) return null;

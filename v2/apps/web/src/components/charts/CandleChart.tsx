@@ -49,10 +49,12 @@ function formatTickDate(time: Time): string {
   return '';
 }
 
+const EMPTY_PRICE_LEVELS: readonly PriceLevelLine[] = [];
+
 export function CandleChart({
   bars,
   height = 420,
-  priceLevels = [],
+  priceLevels = EMPTY_PRICE_LEVELS,
   showMaControls = true,
   decimals = 2,
   ma50Ref = null,
@@ -164,7 +166,7 @@ export function CandleChart({
       borderVisible: false,
       wickUpColor: up,
       wickDownColor: down,
-      priceFormat: { type: 'price', precision: decimals, minMove: decimals === 0 ? 1 : 0.01 },
+      priceFormat: { type: 'price', precision: decimals, minMove: Math.pow(10, -decimals) },
     });
     candleSeries.setData(
       sortedBars.map((b) => ({
@@ -187,11 +189,13 @@ export function CandleChart({
         scaleMargins: { top: 0.8, bottom: 0 },
       });
       volumeSeries.setData(
-        sortedBars.map((b) => ({
-          time: b.time as Time,
-          value: b.volume,
-          color: b.close >= b.open ? volUp : volDown,
-        })),
+        sortedBars
+          .filter((b) => Number.isFinite(b.volume) && b.volume >= 0)
+          .map((b) => ({
+            time: b.time as Time,
+            value: b.volume,
+            color: b.close >= b.open ? volUp : volDown,
+          })),
       );
     }
 
@@ -656,17 +660,26 @@ export function SeriesLineChart({
 
     const isUp = last > first;
     const isDown = last < first;
+    const isUsPalette = dirPalette === 'us';
     const topFill =
       theme === 'dark'
         ? isUp
-          ? 'rgba(248,113,113,0.16)'
+          ? isUsPalette
+            ? 'rgba(52,211,153,0.16)'
+            : 'rgba(248,113,113,0.16)'
           : isDown
-            ? 'rgba(96,165,250,0.18)'
+            ? isUsPalette
+              ? 'rgba(248,113,113,0.16)'
+              : 'rgba(96,165,250,0.18)'
             : 'rgba(59,130,246,0.18)'
         : isUp
-          ? 'rgba(200,43,51,0.14)'
+          ? isUsPalette
+            ? 'rgba(15,122,74,0.14)'
+            : 'rgba(200,43,51,0.14)'
           : isDown
-            ? 'rgba(24,88,200,0.14)'
+            ? isUsPalette
+              ? 'rgba(200,43,51,0.14)'
+              : 'rgba(24,88,200,0.14)'
             : 'rgba(19,42,79,0.12)';
 
     const area = chart.addAreaSeries({
@@ -674,12 +687,22 @@ export function SeriesLineChart({
       topColor: topFill,
       bottomColor: 'rgba(0,0,0,0)',
       lineWidth: 2,
-      priceFormat: { type: 'price', precision: decimals, minMove: decimals === 0 ? 1 : 0.01 },
+      priceFormat: { type: 'price', precision: decimals, minMove: Math.pow(10, -decimals) },
     });
     area.setData(sortedPoints.map((p) => ({ time: p.time as Time, value: p.value })));
 
     const addOverlay = (pts: readonly LineSeriesPoint[] | undefined, color: string) => {
       if (!pts || pts.length < 2) return;
+      const byTime = new Map<string, number>();
+      for (const p of pts) {
+        if (typeof p.value === 'number' && Number.isFinite(p.value)) {
+          byTime.set(p.time, p.value);
+        }
+      }
+      const clean = Array.from(byTime.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([time, value]) => ({ time: time as Time, value }));
+      if (clean.length < 2) return;
       const line = chart.addLineSeries({
         color,
         lineWidth: 1,
@@ -687,7 +710,7 @@ export function SeriesLineChart({
         lastValueVisible: false,
         crosshairMarkerVisible: false,
       });
-      line.setData(pts.map((p) => ({ time: p.time as Time, value: p.value })));
+      line.setData(clean);
     };
     addOverlay(ma20Points, readCssVar('--chart-ma20', '#132a4f'));
     addOverlay(ma50Points, readCssVar('--chart-ma50', '#c2610c'));

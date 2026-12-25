@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Flame, Newspaper } from 'lucide-react';
 import type { BreakoutRadar, MarketCode } from '@aio/contracts';
-import { formatPrice, formatSignedPct, themeLabelKo } from '@/lib/format';
+import { formatPrice, formatSignedPct, sectorLabelKo, themeLabelKo } from '@/lib/format';
 import { SignedPctText, StatusBadge } from './StatusBadge';
 
 interface LeadingStocksBoardProps {
@@ -19,23 +19,33 @@ export function LeadingStocksBoard({
   onSelectSubTheme,
 }: LeadingStocksBoardProps) {
   const [tab, setTab] = useState<StockTab>('20d');
+  const effectiveTab: StockTab = market === 'KR' && tab === 'unclassified' ? '20d' : tab;
+
+  const baseList = radar ? (market === 'KR' ? radar.leadingStocksKr : radar.leadingStocksUs) : [];
+  const unclassifiedList = radar?.unclassifiedBreakouts ?? [];
+
+  const rows = useMemo(() => {
+    if (effectiveTab === 'unclassified' && market === 'US') return unclassifiedList;
+    const key = effectiveTab === '1d' ? 'ret1d' : effectiveTab === '5d' ? 'ret5d' : 'ret20d';
+    const copy = baseList.filter((row) => Number.isFinite(row[key]));
+    if (effectiveTab === '1d') copy.sort((a, b) => (b.ret1d ?? -999) - (a.ret1d ?? -999));
+    else if (effectiveTab === '5d') copy.sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
+    else copy.sort((a, b) => (b.ret20d ?? -999) - (a.ret20d ?? -999));
+    return copy.slice(0, 16);
+  }, [baseList, effectiveTab, market, unclassifiedList]);
 
   if (!radar) return null;
 
-  const baseList = market === 'KR' ? radar.leadingStocksKr : radar.leadingStocksUs;
-
-  const rows = (() => {
-    if (tab === 'unclassified' && market === 'US') return radar.unclassifiedBreakouts;
-    const key = tab === '1d' ? 'ret1d' : tab === '5d' ? 'ret5d' : 'ret20d';
-    const copy = baseList.filter(row => Number.isFinite(row[key]));
-    if (tab === '1d') copy.sort((a, b) => (b.ret1d ?? -999) - (a.ret1d ?? -999));
-    else if (tab === '5d') copy.sort((a, b) => (b.ret5d ?? -999) - (a.ret5d ?? -999));
-    else copy.sort((a, b) => (b.ret20d ?? -999) - (a.ret20d ?? -999));
-    return copy.slice(0, 16);
-  })();
-
-  const topSubs = radar.subThemeMovers.filter((s) => (s.medianRet20d ?? 0) > 0).slice(0, 6);
-  const weakSubs = radar.subThemeMovers.filter((s) => (s.medianRet20d ?? 0) < 0).slice(0, 3);
+  const topSubs = radar.subThemeMovers
+    .filter((s) => (s.medianRet20d ?? 0) > 0)
+    .slice()
+    .sort((a, b) => (b.medianRet20d ?? -999) - (a.medianRet20d ?? -999))
+    .slice(0, 6);
+  const weakSubs = radar.subThemeMovers
+    .filter((s) => (s.medianRet20d ?? 0) < 0)
+    .slice()
+    .sort((a, b) => (a.medianRet20d ?? 999) - (b.medianRet20d ?? 999))
+    .slice(0, 3);
 
   return (
     <section className="aio-card p-4 sm:p-5" aria-label="주도 하위 테마 및 주도 종목 레이더">
@@ -107,7 +117,7 @@ export function LeadingStocksBoard({
               type="button"
               onClick={() => setTab(id)}
               className={`cursor-pointer rounded-[6px] border-0 px-2.5 py-1 font-semibold ${
-                tab === id
+                effectiveTab === id
                   ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
                   : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
@@ -165,7 +175,7 @@ export function LeadingStocksBoard({
                       <StatusBadge tone="muted" className="px-1.5 py-0 text-[9.5px]">미분류</StatusBadge>
                     ) : null}
                     {st.roleHint ? (
-                      <span className="text-[11px] font-medium text-[var(--text-primary)]">{st.roleHint}</span>
+                      <span className="text-[11px] font-medium text-[var(--text-primary)]">{sectorLabelKo(st.roleHint)}</span>
                     ) : st.themes.length > 0 ? (
                       st.themes.slice(0, 2).map((t) => (
                         <span
@@ -176,7 +186,9 @@ export function LeadingStocksBoard({
                         </span>
                       ))
                     ) : (
-                      <span className="text-[11px] text-[var(--text-muted)]">{st.sector ?? '—'}</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">
+                        {st.sector ? sectorLabelKo(st.sector) : '—'}
+                      </span>
                     )}
                   </div>
                 </td>

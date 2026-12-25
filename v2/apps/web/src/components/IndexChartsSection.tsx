@@ -42,8 +42,13 @@ function findSwingSupportResistance(pts: readonly LineSeriesPoint[], span = 5): 
     for (let k = i - span; k <= i + span; k += 1) {
       if (k === i) continue;
       const other = pts[k]!.value;
-      if (other >= val) isHigh = false;
-      if (other <= val) isLow = false;
+      if (k < i) {
+        if (other > val) isHigh = false;
+        if (other < val) isLow = false;
+      } else {
+        if (other >= val) isHigh = false;
+        if (other <= val) isLow = false;
+      }
       if (!isHigh && !isLow) break;
     }
     if (isLow) lows.push(val);
@@ -103,9 +108,11 @@ export function IndexChartsSection({ indexCards, history, reading, onAskAi }: In
         for (let i = 0; i < history.dates.length; i += 1) {
           const d = history.dates[i];
           const v = col[i];
-          if (d && typeof v === 'number' && Number.isFinite(v)) {
-            allPts.push({ time: d, value: v });
-          }
+          if (!d || typeof v !== 'number' || !Number.isFinite(v)) continue;
+          const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+          if (dow === 0 || dow === 6) continue;
+          if (card.asOf && d > card.asOf) continue;
+          allPts.push({ time: d, value: v });
         }
       }
 

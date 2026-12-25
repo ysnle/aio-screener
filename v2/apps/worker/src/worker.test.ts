@@ -907,4 +907,88 @@ describe('CORS allowlist & /ai route flow', () => {
     // 17,000,000 seed + (200 * 0.1 + 50 * 0.5 = 45) micro-USD = 17.000045
     expect(status.budget.spentUsd).toBe(17.000045);
   });
+
+  it('serves GET /ai/budget and verifies v2 contextual POST /ai while honoring includePortfolio privacy', async () => {
+    const { state } = createMockStorage();
+    const quota = new AIOQuotaDurableObject(state, {
+      ANTHROPIC_API_KEY: 'sk-ant-test',
+      AI_MONTHLY_BUDGET_USD: '20',
+      AI_MONTHLY_BUDGET_MODE: 'target',
+      AI_DAILY_BACKSTOP_USD: '20',
+      AI_PER_CLIENT_DAILY_BACKSTOP_USD: '10',
+    });
+    const env: WorkerEnv = {
+      AIO_QUOTA_DO: createDoNamespace(quota),
+      ANTHROPIC_API_KEY: 'sk-ant-test',
+      AIO_AUTOMATION_TOKEN: VALID_AUTOMATION_TOKEN,
+      AI_MONTHLY_BUDGET_USD: '20',
+      AI_MONTHLY_BUDGET_MODE: 'target',
+    };
+
+    const budgetRes = await worker.fetch(
+      new Request('https://worker.example/ai/budget', {
+        headers: { Origin: 'https://ysnle.github.io' },
+      }),
+      env,
+    );
+    expect(budgetRes.status).toBe(200);
+    const budgetJson = (await budgetRes.json()) as { limitUsd: number; blocked: boolean };
+    expect(budgetJson.limitUsd).toBe(20);
+    expect(budgetJson.blocked).toBe(false);
+
+    const capturedBodies: Array<Record<string, unknown>> = [];
+    const upstreamMock = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      capturedBodies.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+      return new Response(
+        JSON.stringify({
+          type: 'message',
+          role: 'assistant',
+          id: 'msg_v2_ctx',
+          model: AI_MODEL,
+          stop_reason: 'end_turn',
+          content: [{ type: 'text', text: '2026-12-18 기준 S&P 500은 7,301.33입니다.' }],
+          usage: { input_tokens: 150, output_tokens: 40 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', upstreamMock);
+
+    const ctxRes = await worker.fetch(
+      new Request('https://worker.example/ai', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://ysnle.github.io',
+          'content-type': 'application/json',
+          [AI_HEADERS.idempotencyKey]: 'v2-ctx-req-01',
+        },
+        body: JSON.stringify({
+          prompt: '오늘 시장 요약해 줘',
+          context: {
+            role: 'contextual_analyst',
+            workspace: 'today',
+            sessionDate: '2026-12-18',
+            includePortfolio: false,
+            excludedFields: ['portfolio'],
+            portfolioSummary: 'PRIVATE_HOLDING_SECRET_999',
+            facts: [
+              {
+                id: 'spx-close',
+                label: 'S&P 500 종가',
+                observation: { kind: 'ok', value: 7301.33, asOf: '2026-12-18', unit: 'index' },
+              },
+            ],
+          },
+        }),
+      }),
+      env,
+    );
+
+    expect(ctxRes.status).toBe(200);
+    const envBody = (await ctxRes.json()) as { verified: boolean; content: string; rejectedIssues: unknown[] };
+    expect(envBody.verified).toBe(true);
+    expect(envBody.rejectedIssues).toHaveLength(0);
+    // Server must NOT forward portfolioSummary when includePortfolio is false!
+    expect(JSON.stringify(capturedBodies[0])).not.toContain('PRIVATE_HOLDING_SECRET_999');
+  });
 });

@@ -453,12 +453,6 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 }
 .aio-page-advanced-toggle[open] > summary:after { content: ''; transform: translateY(-30%) rotate(-135deg); }
 .aio-page-advanced-body { padding: 0 var(--sx-card-pad-x) 16px; }
-.aio-comp-secondary { border: 0; border-top: 0.5px solid var(--color-border); border-radius: 0; padding: 0; background: none; }
-.aio-comp-secondary > summary { padding: 14px 3px 14px 0; }
-.aio-comp-secondary > summary:after {
-  content: ''; width: 7px; height: 7px; border: solid var(--color-text-secondary); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); font-size: 0;
-}
-.aio-comp-secondary[open] > summary:after { content: ''; transform: translateY(2px) rotate(-135deg); }
 #pf-holdings-table-section { padding-inline: var(--sx-card-pad-x) !important; }
 @media (max-width: 743px) {
   /* The empty state was a 134px cell inside the 680px scroller; it spans the card instead. */
@@ -468,7 +462,6 @@ details.news-card > summary::after { margin-left: auto; height: 7px; background:
 
 /* v59.55 (alignment pass, audits 2 and 4): text on the card text column on every screen. */
 #page-market-news #news-event-briefs { background: var(--color-background-card); border-radius: var(--radius-container); padding: 20px var(--sx-card-pad-x) 12px; margin: 0 0 16px; }
-#page-breadth .bb-group--participation > :is(h2, h3, p, .sx-card__head, .bb-group__head) { padding-inline: var(--sx-card-pad-x); }
 .page .temp-group { display: flex; flex-direction: column; }
 .page .temp-group-grid { flex: 1; align-items: stretch; }
 .masters-change-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; }

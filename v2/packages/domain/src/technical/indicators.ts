@@ -36,7 +36,7 @@ export const MA_ORDER_LABEL = {
 
 /** Simple moving average with strict null propagation (missing value yields null, never 0). */
 export function smaSeries(values: readonly (number | null)[], period: number): Array<number | null> {
-  if (period <= 0) return values.map(() => null);
+  if (!Number.isInteger(period) || period <= 0) return values.map(() => null);
   return values.map((_, index) => {
     if (index + 1 < period) return null;
     let sum = 0;
@@ -50,7 +50,7 @@ export function smaSeries(values: readonly (number | null)[], period: number): A
 }
 
 export function smaLast(values: readonly (number | null)[], period: number): number | null {
-  if (period <= 0 || values.length < period) return null;
+  if (!Number.isInteger(period) || period <= 0 || values.length < period) return null;
   let sum = 0;
   for (let i = values.length - period; i < values.length; i += 1) {
     const v = values[i];
@@ -62,7 +62,7 @@ export function smaLast(values: readonly (number | null)[], period: number): num
 
 /** Exponential moving average seeded with SMA of first `period` finite values. */
 export function emaSeries(values: readonly (number | null)[], period: number): Array<number | null> {
-  if (period <= 0) return values.map(() => null);
+  if (!Number.isInteger(period) || period <= 0) return values.map(() => null);
   const k = 2 / (period + 1);
   let prev: number | null = null;
   const seed: number[] = [];
@@ -87,13 +87,13 @@ export function emaLast(values: readonly (number | null)[], period: number): num
 /** Wilder's RSI(14) series. A perfectly flat series returns 50 (neutral), not 100. */
 export function rsiSeriesWilder(closes: readonly number[], period = 14): Array<number | null> {
   const out: Array<number | null> = closes.map(() => null);
-  if (period <= 0 || closes.length <= period) return out;
+  if (!Number.isInteger(period) || period <= 0 || closes.length <= period) return out;
   let gain = 0;
   let loss = 0;
   for (let i = 1; i <= period; i += 1) {
     const curr = closes[i];
     const prev = closes[i - 1];
-    if (curr === undefined || prev === undefined) return out;
+    if (!isFiniteNumber(curr) || !isFiniteNumber(prev)) return out;
     const d = curr - prev;
     if (d >= 0) gain += d;
     else loss -= d;
@@ -105,7 +105,7 @@ export function rsiSeriesWilder(closes: readonly number[], period = 14): Array<n
   for (let i = period + 1; i < closes.length; i += 1) {
     const curr = closes[i];
     const prev = closes[i - 1];
-    if (curr === undefined || prev === undefined) break;
+    if (!isFiniteNumber(curr) || !isFiniteNumber(prev)) break;
     const d = curr - prev;
     gain = (gain * (period - 1) + Math.max(d, 0)) / period;
     loss = (loss * (period - 1) + Math.max(-d, 0)) / period;
@@ -115,8 +115,11 @@ export function rsiSeriesWilder(closes: readonly number[], period = 14): Array<n
 }
 
 export function rsiWilder(closes: readonly (number | null)[], period = 14): number | null {
+  if (!Number.isInteger(period) || period <= 0 || closes.length === 0) return null;
+  const last = closes.at(-1);
+  if (!isFiniteNumber(last) || last <= 0) return null;
   const nums = closes.filter((v): v is number => isFiniteNumber(v) && v > 0);
-  if (period <= 0 || nums.length < period + 1) return null;
+  if (nums.length < period + 1) return null;
   return rsiSeriesWilder(nums, period).at(-1) ?? null;
 }
 
@@ -129,30 +132,40 @@ export function trueRanges(bars: readonly OhlcvBar[]): number[] {
 }
 
 export function atrWilder(bars: readonly OhlcvBar[], period = THRESHOLDS.technical.atrPeriod): number | null {
-  if (bars.length < period + 1) return null;
+  if (!Number.isInteger(period) || period <= 0 || bars.length < period + 1) return null;
   const ranges = trueRanges(bars).slice(1);
+  if (ranges.some((r) => !Number.isFinite(r) || r < 0)) return null;
   let atr = ranges.slice(0, period).reduce((sum, v) => sum + v, 0) / period;
   for (let i = period; i < ranges.length; i += 1) {
     const r = ranges[i];
     if (r === undefined) break;
     atr = (atr * (period - 1) + r) / period;
   }
-  return atr;
+  return Number.isFinite(atr) ? atr : null;
 }
 
 export function adrPctOf(
   bars: readonly OhlcvBar[],
   period = THRESHOLDS.technical.adrPeriod,
 ): number | null {
-  if (bars.length === 0) return null;
+  if (!Number.isInteger(period) || period <= 0 || bars.length === 0) return null;
   const windowBars = bars.slice(-period);
   const pcts: number[] = [];
   for (const bar of windowBars) {
-    if (bar.high > 0 && bar.low > 0 && bar.high >= bar.low && bar.close > 0) {
+    if (
+      isFiniteNumber(bar.high) &&
+      isFiniteNumber(bar.low) &&
+      isFiniteNumber(bar.close) &&
+      bar.high > 0 &&
+      bar.low > 0 &&
+      bar.high >= bar.low &&
+      bar.close > 0
+    ) {
       pcts.push(((bar.high - bar.low) / bar.close) * 100);
     }
   }
-  return pcts.length > 0 ? pcts.reduce((sum, v) => sum + v, 0) / pcts.length : null;
+  const minRequired = Math.min(period, 5);
+  return pcts.length >= minRequired ? pcts.reduce((sum, v) => sum + v, 0) / pcts.length : null;
 }
 
 export function extensionInAdr(pctFromMa: number | null, adrPct: number | null): number | null {
@@ -193,7 +206,7 @@ export function classifyTrend(input: {
   const dropBroken =
     hasAdr && isFiniteNumber(input.ret5d) && input.ret5d < -T.recentDropAdr * (input.adrPct as number);
 
-  if (hasAdr && Math.abs(vs50) < T.nearLineAdr * (input.adrPct as number)) {
+  if (hasAdr && Math.abs(vs50) < T.nearLineAdr * (input.adrPct as number) && vs200 >= 0 && !dropBroken) {
     return { id: 'near50', tone: 'neutral', label: '50일선 부근' };
   }
   if (!input.positionOnly && (!hasAdr || !isFiniteNumber(input.ret5d))) {
@@ -226,7 +239,7 @@ export function range52Position(
   bars: readonly OhlcvBar[],
   sessions = THRESHOLDS.technical.rangeSessions,
 ): Range52Position | null {
-  if (bars.length === 0) return null;
+  if (!Number.isInteger(sessions) || sessions <= 0 || bars.length === 0) return null;
   const windowBars = bars.slice(-sessions);
   const last = windowBars.at(-1);
   if (!last || last.close <= 0) return null;
@@ -270,8 +283,8 @@ export function findSwingLevels(
       if (k === i) continue;
       const peer = bars[k];
       if (!peer) continue;
-      if (peer.high >= center.high) isHigh = false;
-      if (peer.low <= center.low) isLow = false;
+      if (k < i ? peer.high >= center.high : peer.high > center.high) isHigh = false;
+      if (k < i ? peer.low <= center.low : peer.low < center.low) isLow = false;
       if (!isHigh && !isLow) break;
     }
     if (isHigh) highs.push({ index: i, time: center.time, price: center.high });
@@ -327,9 +340,9 @@ export function detectVcp(bars: readonly OhlcvBar[]): VcpDetectionResult | null 
     s50 !== null &&
     s150 !== null &&
     s200 !== null &&
-    price > s150 &&
-    s150 > s200 &&
     price > s50 &&
+    s50 > s150 &&
+    s150 > s200 &&
     pct52 !== null &&
     pct52 >= -THRESHOLDS.technical.stage2NearHighPct;
 
@@ -414,6 +427,7 @@ export function detectVcp(bars: readonly OhlcvBar[]): VcpDetectionResult | null 
     closes.slice(Math.max(0, n - 1 - B.crossSessions), n - 1).some((c) => c <= pivot);
   const upDay = prevClose !== undefined && prevClose > 0 && price > prevClose;
   const breakout =
+    stage2 &&
     pivot !== null &&
     price > pivot &&
     crossed &&
@@ -421,6 +435,7 @@ export function detectVcp(bars: readonly OhlcvBar[]): VcpDetectionResult | null 
     upDay &&
     heavy;
   const pivotDown =
+    stage2 &&
     !breakout &&
     pivot !== null &&
     price > pivot &&
@@ -430,12 +445,18 @@ export function detectVcp(bars: readonly OhlcvBar[]): VcpDetectionResult | null 
   const extended = pivot !== null && price > pivot * (1 + B.maxAbovePct / 100);
 
   let score = 0;
-  if (stage2) score += 25;
-  if (run.length >= 2) score += Math.min(20, run.length * 7);
-  if (valid) score += 20;
-  if (volumeDrying) score += 15;
-  if (nearPivot) score += 10;
-  if (breakout) score += 10;
+  if (stage2) {
+    score += 25;
+    if (run.length >= 2) score += Math.min(20, run.length * 7);
+    if (valid) score += 20;
+    if (volumeDrying) score += 15;
+    if (nearPivot) score += 10;
+    if (breakout) score += 10;
+  } else {
+    if (run.length >= 2) score += Math.min(10, run.length * 4);
+    if (valid) score += 10;
+    if (volumeDrying) score += 5;
+  }
 
   const vcpStage: VcpDetectionResult['vcpStage'] = !stage2
     ? 'not_stage2'

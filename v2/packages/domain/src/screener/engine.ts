@@ -42,7 +42,9 @@ function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
   const obj = value as Record<string, unknown>;
-  const keys = Object.keys(obj).sort();
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',')}}`;
 }
 
@@ -126,7 +128,7 @@ function evaluateLeaf(
   const num = parseFiniteNumber(raw);
   if (num === null) {
     return {
-      result: { state: 'unknown', reason: `${node.field}:not_numeric`, decidedByMissing: true },
+      result: evaluateNullPolicy(node.field, policy),
       actual: null,
       missingPolicy: policy,
     };
@@ -235,11 +237,10 @@ function collectFields(definition: ScreenDefinition): Set<string> {
 
 export function screenModelFingerprint(definition: ScreenDefinition, rankingIdentity: string | null = null): string {
   const fields = collectFields(definition);
+  const readsFactor = (f: string): boolean =>
+    f === 'rankPercentile' || f === 'rank' || f === 'factorScores' || f.startsWith('factorScores.');
   const readsRank =
-    fields.has('rankPercentile') ||
-    fields.has('rank') ||
-    definition.ranking.field === 'rankPercentile' ||
-    definition.ranking.field === 'rank';
+    [...fields].some(readsFactor) || readsFactor(definition.ranking.field);
   return stableHash({
     engine: SCREEN_ENGINE_VERSION,
     ranking: readsRank ? rankingIdentity : null,
@@ -251,6 +252,7 @@ export function definitionHashOf(definition: ScreenDefinition): string {
     screenId: definition.screenId,
     version: definition.version,
     nullPolicy: definition.nullPolicy,
+    minCoverage: definition.minCoverage ?? null,
     filtersAST: definition.filtersAST,
     hardGates: definition.hardGates ?? [],
     requiredFields: definition.requiredFields ?? [],
@@ -341,7 +343,16 @@ export function runScreen(params: RunScreenParams): ScreenRunResult {
   const modelFingerprint = screenModelFingerprint(params.definition, params.rankingIdentity ?? null);
 
   let observedScreen: CompiledScreen | undefined;
-  const rawEvals: InternalEvalEntry[] = params.rows.map((row, inputIndex) => {
+  const seenSymbols = new Set<string>();
+  const dedupedRows: ScreenRowData[] = [];
+  for (const row of params.rows) {
+    const sym = row.symbol.trim().toUpperCase();
+    if (seenSymbols.has(sym)) continue;
+    seenSymbols.add(sym);
+    dedupedRows.push(row);
+  }
+
+  const rawEvals: InternalEvalEntry[] = dedupedRows.map((row, inputIndex) => {
     const res = compiled.evaluate(row);
     let observed: RowEvaluation['observed'];
     if (res.trace.some(t => t.missingPolicy === 'reject' || t.missingPolicy === 'pass')) {
@@ -508,6 +519,9 @@ function computeFlips(
  */
 export function diffScreenRuns(prev: ScreenRunResult, cur: ScreenRunResult): SessionDiffResult {
   if (!prev || !cur) return { comparable: false, why: 'missing' };
+  if (prev.status === 'blocked' || cur.status === 'blocked' || prev.status === 'unavailable' || cur.status === 'unavailable') {
+    return { comparable: false, why: 'missing' };
+  }
   if (prev.definitionHash !== cur.definitionHash) return { comparable: false, why: 'definition' };
   if (prev.modelFingerprint !== cur.modelFingerprint) return { comparable: false, why: 'model' };
   if (prev.market !== cur.market) return { comparable: false, why: 'market' };

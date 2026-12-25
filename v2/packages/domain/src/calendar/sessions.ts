@@ -70,13 +70,13 @@ export const KRX_CALENDARS: Readonly<Record<number, AnnualExchangeCalendar>> = {
     2026,
     ['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-02', '2026-05-01', '2026-05-05', '2026-05-25', '2026-06-03', '2026-07-17', '2026-08-17', '2026-09-24', '2026-09-25', '2026-10-05', '2026-10-09', '2026-12-25', '2026-12-31'],
     {},
-    { '2026-11-19': { open: '10:00', close: '16:30' } },
+    { '2026-01-02': { open: '10:00', close: '15:30' }, '2026-11-19': { open: '10:00', close: '16:30' } },
   ),
   2027: createCalendar(
     2027,
     ['2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27', '2027-12-31'],
     {},
-    { '2027-01-04': { open: '10:00', close: '15:30' } },
+    { '2027-01-04': { open: '10:00', close: '15:30' }, '2027-11-18': { open: '10:00', close: '16:30' } },
   ),
 };
 
@@ -182,14 +182,14 @@ export function resolveMarketCalendarSession(market: MarketCode, date: string): 
   if (!isIsoDay(date)) {
     return { market, date: null, status: 'unknown', reason: 'calendar-unavailable', timezone: defaults.timezone };
   }
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (weekday === 0 || weekday === 6) {
+    return { market, date, status: 'closed', reason: 'weekend', timezone: defaults.timezone };
+  }
   const year = Number(date.slice(0, 4));
   const calendar = registryFor(market)[year];
   if (!calendar) {
     return { market, date, status: 'unknown', reason: 'calendar-unavailable', timezone: defaults.timezone };
-  }
-  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-  if (weekday === 0 || weekday === 6) {
-    return { market, date, status: 'closed', reason: 'weekend', timezone: defaults.timezone };
   }
   if (calendar.holidays.includes(date)) {
     return { market, date, status: 'closed', reason: 'holiday', timezone: defaults.timezone };
@@ -303,9 +303,10 @@ export function usSessionPhase(nowMs: number): SessionPhase {
   if (day.status !== 'open') return 'futures_only';
   const open = minuteOf(day.open);
   const close = minuteOf(day.close);
+  const afterEnd = day.halfDay ? 1020 : 1200;
   if (minute >= open && minute < close) return 'open';
   if (minute >= 240 && minute < open) return 'pre';
-  if (minute >= close && minute < 1200) return 'after';
+  if (minute >= close && minute < afterEnd) return 'after';
   return 'futures_only';
 }
 
@@ -380,11 +381,13 @@ export function sessionLagGrade(
   options: { readonly maxLag?: number; readonly graceMs?: number } = {},
 ): SessionLagGrade | null {
   if (!Number.isFinite(nowMs) || !sessionDate || !isIsoDay(sessionDate)) return null;
-  const todayWall = market === 'KR' ? kstWallClock(nowMs).date : nyWallClock(nowMs).date;
-  if (sessionDate > todayWall) return 'invalid';
+  const resolvedSession = resolveMarketCalendarSession(market, sessionDate);
+  if (resolvedSession.status === 'closed') return 'invalid';
+  if (resolvedSession.status === 'unknown') return null;
   const latest = latestCompletedSession(market, nowMs);
   if (!latest) return null;
-  const lag = sessionDate >= latest.date ? 0 : countTradingSessionsBetween(sessionDate, latest.date, market);
+  if (sessionDate > latest.date) return 'invalid';
+  const lag = sessionDate === latest.date ? 0 : countTradingSessionsBetween(sessionDate, latest.date, market);
   if (lag === 0) return 'current';
   const maxLag = options.maxLag ?? THRESHOLDS.screener.maxLagSessions;
   const graceMs = options.graceMs ?? THRESHOLDS.screener.sessionGraceMs;
@@ -439,6 +442,11 @@ export function ftdRallyDayCount(
   let phase: FtdPhase = 'none';
   let lowIndex = -1;
   let ftdIndex = -1;
+  let validCount = 0;
+  let lowValidCount = -1;
+  let prevValidClose: number | null = null;
+  let prevValidVol: number | null = null;
+  let prevValidDate: IsoDay | undefined;
 
   const isHalfDay = (date: string | undefined): boolean => {
     if (!date) return false;
@@ -458,24 +466,29 @@ export function ftdRallyDayCount(
         followThrough: false,
         failed: false,
         eroded: false,
-        lowDate: null,
-        lowClose: null,
+        lowDate: lowIndex >= 0 ? bars[lowIndex]?.date ?? null : null,
+        lowClose: lowIndex >= 0 ? bars[lowIndex]?.close ?? null : null,
         ftdDate: ftdIndex >= 0 ? bars[ftdIndex]?.date ?? null : null,
         gainPct: null,
-        warmedUp: i + 1 >= rules.lookbackSessions,
+        warmedUp: validCount >= rules.lookbackSessions,
         shortSession: null,
       });
       continue;
     }
 
+    validCount += 1;
+
     let high = -Infinity;
-    const windowStart = Math.max(0, i - rules.lookbackSessions + 1);
-    for (let j = windowStart; j <= i; j += 1) {
+    let seenValid = 0;
+    for (let j = i; j >= 0 && seenValid < rules.lookbackSessions; j -= 1) {
       const c = bars[j]?.close;
-      if (c !== null && c !== undefined && Number.isFinite(c) && c > high) high = c;
+      if (c !== null && c !== undefined && Number.isFinite(c) && c > 0) {
+        if (c > high) high = c;
+        seenValid += 1;
+      }
     }
 
-    const prevClose = i > 0 ? bars[i - 1]?.close ?? null : null;
+    const prevClose = prevValidClose;
     const gainPct =
       prevClose !== null && Number.isFinite(prevClose) && prevClose > 0
         ? ((close - prevClose) / prevClose) * 100
@@ -489,21 +502,24 @@ export function ftdRallyDayCount(
       if (high > 0 && ((close - high) / high) * 100 <= -rules.correctionPct) {
         phase = 'attempt';
         lowIndex = i;
+        lowValidCount = validCount;
         ftdIndex = -1;
       }
     } else if (currentLowClose !== null && close < currentLowClose) {
       failed = phase === 'confirmed';
       phase = 'attempt';
       lowIndex = i;
+      lowValidCount = validCount;
       ftdIndex = -1;
     } else if (close >= high) {
       phase = 'none';
       lowIndex = -1;
+      lowValidCount = -1;
       ftdIndex = -1;
     } else if (phase === 'attempt') {
-      const day = i - lowIndex;
+      const day = validCount - lowValidCount;
       const vol = bar.volume;
-      const prevVol = i > 0 ? bars[i - 1]?.volume ?? null : null;
+      const prevVol = prevValidVol;
       if (
         day >= rules.minDay &&
         gainPct !== null &&
@@ -521,6 +537,7 @@ export function ftdRallyDayCount(
     }
 
     const inEpisode = phase !== 'none' && lowIndex >= 0;
+    const daySinceLow = inEpisode ? validCount - lowValidCount : null;
     const ftdPreClose = ftdIndex > 0 ? bars[ftdIndex - 1]?.close ?? null : null;
     const ftdDate = ftdIndex >= 0 ? bars[ftdIndex]?.date ?? null : null;
     const eroded =
@@ -532,15 +549,15 @@ export function ftdRallyDayCount(
 
     const shortSession = isHalfDay(bar.date)
       ? bar.date
-      : i > 0 && isHalfDay(bars[i - 1]?.date)
-        ? bars[i - 1]?.date ?? null
+      : isHalfDay(prevValidDate)
+        ? prevValidDate ?? null
         : null;
 
     const lowBar = inEpisode ? bars[lowIndex] : undefined;
     out.push({
       date: bar.date,
       phase,
-      day: inEpisode ? i - lowIndex : null,
+      day: daySinceLow,
       followThrough,
       failed,
       eroded,
@@ -548,9 +565,13 @@ export function ftdRallyDayCount(
       lowClose: lowBar?.close ?? null,
       ftdDate,
       gainPct: gainPct === null ? null : Math.round(gainPct * 100) / 100,
-      warmedUp: i + 1 >= rules.lookbackSessions,
-      shortSession: followThrough || (inEpisode && i - lowIndex >= rules.minDay) ? shortSession : null,
+      warmedUp: validCount >= rules.lookbackSessions,
+      shortSession: followThrough || (daySinceLow !== null && daySinceLow >= rules.minDay) ? shortSession : null,
     });
+
+    prevValidClose = close;
+    prevValidVol = bar.volume;
+    prevValidDate = bar.date;
   }
 
   return out;

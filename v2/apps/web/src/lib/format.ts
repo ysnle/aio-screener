@@ -13,33 +13,45 @@ export function formatPrice(
   marketOrCurrency: MarketCode | CurrencyCode = 'US',
 ): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.abs(value);
   if (marketOrCurrency === 'KR' || marketOrCurrency === 'KRW') {
-    return `${Math.round(value).toLocaleString('ko-KR')}원`;
+    return `${sign}${Math.round(abs).toLocaleString('ko-KR')}원`;
   }
   if (marketOrCurrency === 'JPY') {
-    return `¥${Math.round(value).toLocaleString('en-US')}`;
+    return `${sign}¥${Math.round(abs).toLocaleString('en-US')}`;
   }
   if (marketOrCurrency === 'EUR') {
-    return `€${formatNumber(value, 2)}`;
+    return `${sign}€${formatNumber(abs, 2)}`;
   }
-  return `$${formatNumber(value, value >= 1000 ? 2 : value >= 1 ? 2 : 4)}`;
+  if (marketOrCurrency === 'GBP') {
+    return `${sign}£${formatNumber(abs, 2)}`;
+  }
+  const dec = abs === 0 || abs >= 1 ? 2 : 4;
+  if (marketOrCurrency === 'HKD' || marketOrCurrency === 'TWD' || marketOrCurrency === 'CNY') {
+    return `${sign}${marketOrCurrency} ${formatNumber(abs, dec)}`;
+  }
+  return `${sign}$${formatNumber(abs, dec)}`;
 }
 
 export function formatSignedPct(value: number | null | undefined, decimals = 2): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(decimals)}%`;
+  const normalized = Math.abs(value) < 0.5 * 10 ** -decimals ? 0 : value;
+  const sign = normalized > 0 ? '+' : '';
+  return `${sign}${normalized.toFixed(decimals)}%`;
 }
 
 export function formatPct(value: number | null | undefined, decimals = 1): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  return `${value.toFixed(decimals)}%`;
+  const normalized = Math.abs(value) < 0.5 * 10 ** -decimals ? 0 : value;
+  return `${normalized.toFixed(decimals)}%`;
 }
 
 export function formatSignedValue(value: number | null | undefined, decimals = 1, suffix = ''): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(decimals)}${suffix}`;
+  const normalized = Math.abs(value) < 0.5 * 10 ** -decimals ? 0 : value;
+  const sign = normalized > 0 ? '+' : '';
+  return `${sign}${normalized.toFixed(decimals)}${suffix}`;
 }
 
 export function formatUnitValue(value: number | null | undefined, unit: UnitKind): string {
@@ -56,9 +68,9 @@ export function formatUnitValue(value: number | null | undefined, unit: UnitKind
     case 'ratio':
       return `${value.toFixed(2)}`;
     case 'usd':
-      return formatCompactMoney(value, 'USD');
+      return Math.abs(value) < 1000 ? formatPrice(value, 'USD') : formatCompactMoney(value, 'USD');
     case 'krw':
-      return formatCompactMoney(value, 'KRW');
+      return Math.abs(value) < 1e4 ? formatPrice(value, 'KRW') : formatCompactMoney(value, 'KRW');
     case 'price':
       return formatNumber(value, 2);
     case 'index':
@@ -391,38 +403,62 @@ export function themeLabelKo(raw: string): string {
   return THEME_LABEL_KO[raw] ?? raw;
 }
 
-export function categoryLabelKo(raw: string): string {
-  return CATEGORY_LABEL_KO[raw.toLowerCase()] ?? raw;
-}
-
 export const VALUE_CHAIN_LAYER_KO: Readonly<Record<string, string>> = {
-  'chips-compute': 'AI 연산 칩 · 가속기',
+  'chips-compute': 'AI 칩 · 연산(GPU/ASIC)',
+  'compute-chips': 'AI 칩 · 연산(GPU/ASIC)',
   compute: 'AI 연산 칩 · 가속기',
   gpu: 'GPU · 범용 AI 가속기',
   asic: '커스텀 ASIC · XPU',
-  memory: 'HBM · 메모리 반도체',
-  foundry: '파운드리 (위탁생산)',
+  foundry: '파운드리 · 반도체 제조',
+  'foundry-equipment': '파운드리 · 반도체 장비',
+  'semi-equipment': '반도체 장비 · 소재',
   equipment: '반도체 장비 (WFE)',
   materials: '웨이퍼 · 소재',
   packaging: '첨단 패키징 · 테스트',
+  memory: '메모리 · HBM',
+  'memory-hbm': '메모리 · HBM',
   networking: '네트워킹 · 광통신',
+  'networking-optics': '네트워킹 · 광통신',
   optics: '광통신 · 인터커넥트',
   servers: '서버 · OEM · EMS',
+  'power-cooling': '전력 · 냉각 인프라',
+  power: '전력 · 발전 · 송배전',
+  'power-grid': '전력망 · 발전',
+  cooling: '냉각 · 열관리',
+  'energy-nuclear': '원전 · 에너지',
+  'cloud-hyperscaler': '클라우드 · 하이퍼스케일러',
   cloud: '클라우드 · 하이퍼스케일러',
   hyperscaler: '클라우드 · 하이퍼스케일러',
+  datacenter: '데이터센터 · 서버',
+  'datacenter-infra': '데이터센터 · 인프라',
+  'ai-models': '파운데이션 모델',
   models: '파운데이션 모델',
+  'ai-software': 'AI 소프트웨어 · 응용',
   software: '데이터 · AI 소프트웨어',
-  security: '사이버보안 · 인프라 보안',
-  power: '전력 · 발전 · 송배전',
-  'power-grid': '전력망 · 변압기',
-  cooling: '냉각 · 열관리',
-  datacenter: '데이터센터 · 부동산',
-  devices: '엣지 · 디바이스 · OEM',
   application: 'AI 애플리케이션',
+  'enterprise-sw': '엔터프라이즈 소프트웨어',
+  cybersecurity: '사이버보안',
+  security: '사이버보안 · 인프라 보안',
+  'robotics-edge': '로봇 · 엣지 AI',
+  limited: '제한적 AI 노출',
+  'ai-adopter': 'AI 도입 기업',
+  'ai-exposed': 'AI 연관 노출',
+  'semicap-foundry': '반도체 장비 · 파운드리',
+  'cooling-electrical': '냉각 · 전력 설비',
+  'power-energy': '전력 · 에너지',
+  devices: '단말기 · 엣지 기기',
+  'software-applications': '소프트웨어 · 응용',
+  'cloud-infrastructure': '클라우드 인프라',
+  'models-platforms': 'AI 모델 · 플랫폼',
 };
 
 export function valueChainLayerKo(raw: string): string {
-  return VALUE_CHAIN_LAYER_KO[raw.trim().toLowerCase()] ?? raw;
+  const key = raw.trim().toLowerCase();
+  return VALUE_CHAIN_LAYER_KO[key] ?? raw;
+}
+
+export function categoryLabelKo(raw: string): string {
+  return CATEGORY_LABEL_KO[raw.toLowerCase()] ?? raw;
 }
 
 const NON_STOCK_TOKENS = new Set([
@@ -450,11 +486,11 @@ const NON_STOCK_TOKENS = new Set([
   'US2Y',
 ]);
 
-/** True only for real navigable stock ticker symbols (US letters or 6-digit KR `.KS`/`.KQ`). */
+/** True only for real navigable stock ticker symbols (US, KR `.KS`/`.KQ`, or international `.T`/`.TW`/`.HK`). */
 export function isRealStockSymbol(raw: string): boolean {
   const s = raw.trim().toUpperCase();
   if (!s || NON_STOCK_TOKENS.has(s)) return false;
-  return /^(?:[A-Z]{1,5}(?:\.[A-Z])?|\d{6}\.(?:KS|KQ))$/.test(s);
+  return /^(?:[A-Z]{1,5}(?:[.-][A-Z])?|[A-Z0-9]{6}\.(?:KS|KQ)|\d{4}\.(?:T|TW|HK))$/.test(s);
 }
 
 /** Strict exact-ticker matcher for value chain pills (`upstream`/`downstream`). */
@@ -485,8 +521,11 @@ export function formatUnitDelta(value: number | null | undefined, unit: UnitKind
     case 'bp':
       return `${sign}${Math.round(value)}bp`;
     case 'index':
-    case 'price':
       return `${sign}${value.toFixed(1)}pt`;
+    case 'price':
+      return `${sign}${value.toFixed(2)}`;
+    case 'ratio':
+      return `${sign}${value.toFixed(2)}`;
     case 'multiple':
       return `${sign}${value.toFixed(1)}x`;
     default:

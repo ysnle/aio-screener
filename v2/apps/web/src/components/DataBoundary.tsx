@@ -60,7 +60,7 @@ export function DataBoundary({
           <div>
             <p className="m-0 text-[14px] font-semibold text-[var(--status-bad)]">데이터를 불러오지 못했습니다</p>
             <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-secondary)]">
-              {error ?? '스냅샷 파일 또는 네트워크 상태를 확인해 주세요.'}
+              {error ?? '데이터 파일 또는 네트워크 상태를 확인해 주세요.'}
             </p>
           </div>
         </div>

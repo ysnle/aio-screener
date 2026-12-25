@@ -12,6 +12,7 @@ import {
 import type { WorkerEnv } from './env';
 import {
   SECURITY_HEADERS,
+  enforceRateLimit,
   errorResponse,
   getCorsHeaders,
   jsonResponse,
@@ -19,6 +20,17 @@ import {
 } from './http';
 import { getQuotaStub } from './quota-do';
 import { FAST_QUOTE_FRESH_FLOOR, TIER_0_INSTRUMENTS, type FastQuoteRow, type FastQuoteSnapshot } from './quotes-cron';
+
+const HEALTH_RATE_LIMIT_PER_MINUTE = 60;
+const healthRateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const CLOSED_SESSION_STATES = new Set(['CLOSED', 'POST', 'POSTPOST', 'PRE', 'PREPRE']);
+const CLOSED_QUOTE_MAX_AGE_MS = 96 * 60 * 60 * 1000;
+let healthDoMemo: {
+  dayKey: string;
+  authorityReady: boolean;
+  budgetWarningLevel: string | null;
+  expiresAtMs: number;
+} | null = null;
 
 export const LATEST_CACHE_CONTROL = 'public, max-age=30, must-revalidate';
 export const SNAPSHOT_IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -167,7 +179,9 @@ function evaluateQuotesStaleness(snapshot: FastQuoteSnapshot, nowMs: number) {
   const perQuote = snapshot.quotes.map((quote: FastQuoteRow) => {
     const obsMs = quote.observedAt ? Date.parse(quote.observedAt) : NaN;
     const ageMs = Number.isFinite(obsMs) ? Math.max(0, nowMs - obsMs) : null;
-    const stale = ageMs === null || ageMs > 24 * 60 * 60 * 1000 || quote.quality === 'STALE' || quote.quality === 'UNAVAILABLE';
+    const isClosedLike = CLOSED_SESSION_STATES.has(quote.session.toUpperCase());
+    const maxAge = isClosedLike ? CLOSED_QUOTE_MAX_AGE_MS : 24 * 60 * 60 * 1000;
+    const stale = ageMs === null || ageMs > maxAge || quote.quality === 'STALE' || quote.quality === 'UNAVAILABLE';
     const delayed = !stale && (quote.quality === 'DELAYED' || (quote.session === 'REGULAR' && ageMs > 10 * 60 * 1000));
     if (stale) staleCount += 1;
     else if (delayed) delayedCount += 1;
@@ -242,6 +256,18 @@ export async function handleHealth(
 ): Promise<Response> {
   const blocked = guardOriginAndMethod(request, origin, env);
   if (blocked) return blocked;
+  const clientIp = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (
+    !(await enforceRateLimit(
+      env.RATE_LIMIT_DATA,
+      healthRateLimitMap,
+      HEALTH_RATE_LIMIT_PER_MINUTE,
+      clientIp,
+      nowMs,
+    ))
+  ) {
+    return errorResponse('Too many health checks', 429, origin, env, { 'Retry-After': '60' }, 'rate_limit');
+  }
 
   let r2Status: Record<string, unknown> = { bound: Boolean(env.AIO_DATA_R2), ok: false };
   if (env.AIO_DATA_R2) {
@@ -316,29 +342,41 @@ export async function handleHealth(
   let budgetWarningLevel: string | null = null;
   let authorityReady = false;
   if (quotaBound && env.AIO_QUOTA_DO) {
-    try {
-      const stub = getQuotaStub(env);
-      const dayKey = `claude:${new Date(nowMs).toISOString().slice(0, 10)}`;
-      const [healthRes, statusRes] = await Promise.all([
-        stub.fetch('https://aio-authority.internal/health'),
-        stub.fetch('https://aio-quota.internal/status', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ dayKey, monthlyCapMicroUsd }),
-        }),
-      ]);
-      if (healthRes.ok) {
-        const healthBody = (await healthRes.json()) as { ready?: unknown };
-        authorityReady = healthBody.ready === true;
-      }
-      if (statusRes.ok) {
-        const statusBody = (await statusRes.json()) as { budget?: { warningLevel?: unknown } };
-        if (typeof statusBody.budget?.warningLevel === 'string') {
-          budgetWarningLevel = statusBody.budget.warningLevel;
+    const dayKey = `claude:${new Date(nowMs).toISOString().slice(0, 10)}`;
+    if (healthDoMemo && healthDoMemo.dayKey === dayKey && nowMs < healthDoMemo.expiresAtMs) {
+      authorityReady = healthDoMemo.authorityReady;
+      budgetWarningLevel = healthDoMemo.budgetWarningLevel;
+    } else {
+      try {
+        const stub = getQuotaStub(env);
+        const [healthRes, statusRes] = await Promise.all([
+          stub.fetch('https://aio-authority.internal/health'),
+          stub.fetch('https://aio-quota.internal/status', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ dayKey, monthlyCapMicroUsd }),
+          }),
+        ]);
+        if (healthRes.ok) {
+          const healthBody = (await healthRes.json()) as { ready?: unknown };
+          authorityReady = healthBody.ready === true;
         }
+        if (statusRes.ok) {
+          const statusBody = (await statusRes.json()) as { budget?: { warningLevel?: unknown } };
+          if (typeof statusBody.budget?.warningLevel === 'string') {
+            budgetWarningLevel = statusBody.budget.warningLevel;
+          }
+        }
+        healthDoMemo = {
+          dayKey,
+          authorityReady,
+          budgetWarningLevel,
+          expiresAtMs: nowMs + (authorityReady ? 20_000 : 5_000),
+        };
+      } catch {
+        authorityReady = false;
+        healthDoMemo = { dayKey, authorityReady: false, budgetWarningLevel: null, expiresAtMs: nowMs + 5_000 };
       }
-    } catch {
-      authorityReady = false;
     }
   }
 

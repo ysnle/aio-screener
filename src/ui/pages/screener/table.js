@@ -902,7 +902,7 @@ export function render({ documentRef, root = globalThis, store, readLiveData, re
   const distribution = monthlyDistribution(candidates, basis);
   const filtered = distribution.groups[selectedValue(documentRef, 'scr-flow')] || candidates;
   const flowEmpty = candidates.length > 0 && !filtered.length;
-  renderResultProfile(documentRef, filtered, distribution, candidates.length);
+  renderResultProfile(documentRef, filtered, distribution, candidates.length, { root, market: listingMarket, basis });
   const chosenDefinition = workbenchResult?.definition || preview?.definition || state?.screenDefinition;
   const presetOrder = documentRef.getElementById('scr-order')?.querySelector('option[value="screenRank"]');
   if (presetOrder && chosenDefinition?.ranking) {

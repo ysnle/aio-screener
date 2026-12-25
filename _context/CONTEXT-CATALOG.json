@@ -7,7 +7,7 @@
     "targeted": "Search or read only when the task touches the named domain.",
     "explicitOnly": "Point-in-time evidence; never load by default or treat as current state."
   },
-  "documentCount": 31,
+  "documentCount": 32,
   "documents": [
     {
       "path": "_context/BUG-POSTMORTEM.md",
@@ -240,6 +240,16 @@
       "readPolicy": "targeted",
       "bytes": 21070,
       "lines": 198,
+      "lastVerified": null,
+      "autoRefresh": false
+    },
+    {
+      "path": "_context/THREAT-MODEL.md",
+      "title": "AIO 위협 모델 (Threat Model)",
+      "kind": "reference",
+      "readPolicy": "targeted",
+      "bytes": 3896,
+      "lines": 33,
       "lastVerified": null,
       "autoRefresh": false
     },

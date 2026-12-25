@@ -244,10 +244,21 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
       .filter((x): x is { sectorKo: string; ret: number } => x.ret !== null)
       .sort((a, b) => b.ret - a.ret);
 
-    const contrib = withRet.map((r) => {
+    // Period-start normalized contribution (bp) matching capWeighted denominator
+    let contribDen = 0;
+    const contribRaw: Array<{ symbol: string; ret: number; w0: number }> = [];
+    for (const r of withRet) {
       const ret = valueOf(r)!;
-      return { symbol: r.symbol, ret, bp: (r.weightPct / 100) * ret * 100 };
-    });
+      if (ret <= -100 || r.weightPct <= 0) continue;
+      const w0 = horizon === '1d' ? r.weightPct : r.weightPct / (1 + ret / 100);
+      contribDen += w0;
+      contribRaw.push({ symbol: r.symbol, ret, w0 });
+    }
+    const contrib = contribRaw.map((c) => ({
+      symbol: c.symbol,
+      ret: c.ret,
+      bp: contribDen > 0 ? (c.w0 / contribDen) * c.ret * 100 : 0,
+    }));
 
     return {
       up,
@@ -261,8 +272,14 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
       concentrationGap,
       bestSector: sectorRets[0] ?? null,
       worstSector: sectorRets.at(-1) ?? null,
-      topPos: contrib.slice().sort((a, b) => b.bp - a.bp).slice(0, 3),
-      topNeg: contrib.slice().sort((a, b) => a.bp - b.bp).slice(0, 3),
+      topPos: contrib
+        .filter((c) => c.bp > 0)
+        .sort((a, b) => b.bp - a.bp)
+        .slice(0, 3),
+      topNeg: contrib
+        .filter((c) => c.bp < 0)
+        .sort((a, b) => a.bp - b.bp)
+        .slice(0, 3),
     };
   }, [activeRows, horizon, items, sectors]);
 
@@ -429,32 +446,36 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
               <span className="text-dir-down tabular">{formatSignedPct(analytics.worstSector.ret)}</span>
             </span>
           ) : null}
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[var(--text-muted)]">기여 상위:</span>
-            {analytics.topPos.map((c) => (
-              <button
-                key={c.symbol}
-                type="button"
-                onClick={() => navigate(`/stock/${encodeURIComponent(c.symbol)}`)}
-                className="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-dir-up hover:underline"
-              >
-                {c.symbol}(+{c.bp.toFixed(0)}bp)
-              </button>
-            ))}
-          </span>
-          <span className="hidden flex-wrap items-center gap-1.5 sm:flex">
-            <span className="text-[var(--text-muted)]">하위:</span>
-            {analytics.topNeg.map((c) => (
-              <button
-                key={c.symbol}
-                type="button"
-                onClick={() => navigate(`/stock/${encodeURIComponent(c.symbol)}`)}
-                className="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-dir-down hover:underline"
-              >
-                {c.symbol}({c.bp.toFixed(0)}bp)
-              </button>
-            ))}
-          </span>
+          {analytics.topPos.length > 0 ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[var(--text-muted)]">기여 상위:</span>
+              {analytics.topPos.map((c) => (
+                <button
+                  key={c.symbol}
+                  type="button"
+                  onClick={() => navigate(`/stock/${encodeURIComponent(c.symbol)}`)}
+                  className="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-dir-up hover:underline"
+                >
+                  {c.symbol}(+{c.bp.toFixed(0)}bp)
+                </button>
+              ))}
+            </span>
+          ) : null}
+          {analytics.topNeg.length > 0 ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[var(--text-muted)]">하위:</span>
+              {analytics.topNeg.map((c) => (
+                <button
+                  key={c.symbol}
+                  type="button"
+                  onClick={() => navigate(`/stock/${encodeURIComponent(c.symbol)}`)}
+                  className="cursor-pointer border-0 bg-transparent p-0 font-mono font-semibold text-dir-down hover:underline"
+                >
+                  {c.symbol}({c.bp.toFixed(0)}bp)
+                </button>
+              ))}
+            </span>
+          ) : null}
         </div>
 
         {/* Normalized period legend */}

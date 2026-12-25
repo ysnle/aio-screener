@@ -91,8 +91,15 @@ export function asSymbolId(value: unknown): SymbolId | null {
   return cleaned as SymbolId;
 }
 
+const ISO_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
 export function isIsoTimestamp(value: unknown): value is IsoTimestamp {
-  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+  return (
+    typeof value === 'string' &&
+    ISO_TIMESTAMP_RE.test(value) &&
+    isIsoDay(value.slice(0, 10)) &&
+    Number.isFinite(Date.parse(value))
+  );
 }
 
 export const IsoDaySchema = z.string().refine(isIsoDay, {

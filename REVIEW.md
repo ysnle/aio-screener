@@ -1,6 +1,6 @@
 # AIO 리뷰 기준
 
-리뷰어(cstack, `.claude/agents/code-reviewer.md`, Codex)가 이 저장소에서 무엇을 결함으로 보고 어떻게 보고하는지 정한다. 제품 결정은 `AGENTS.md`, 정책은 `_context/RULES.md`가 정본이고, 이 문서는 리뷰 관점만 담는다. 사람 시간은 리뷰 시간과 나쁜 변경을 고치는 시간을 합쳐 센다(Claude Code 팀 리뷰 방식, 2026-10).
+리뷰어(cstack, `.claude/agents/code-reviewer.md`, Codex)가 이 저장소에서 무엇을 결함으로 보고 어떻게 보고하는지 정한다. 제품 결정은 `AGENTS.md`, 위협 경계와 의도적 비대상은 `_context/THREAT-MODEL.md`, 정책은 `_context/RULES.md`가 정본이고, 이 문서는 리뷰 관점만 담는다. 사람 시간은 리뷰 시간과 나쁜 변경을 고치는 시간을 합쳐 센다(Claude Code 팀 리뷰 방식, 2026-10).
 
 ## 이 저장소에서 실패란
 
@@ -21,6 +21,12 @@
 - `scripts/bump-version.mjs`, `scripts/record-fix.mjs` — 원장·버전 기록
 - `.claude/settings*.json`, `scripts/agent-hook.mjs` — 에이전트 권한
 - `AGENTS.md`의 Product decisions
+
+### 경로 위험도별 리뷰 Effort · PR Stewarding · 설명 아티팩트
+
+- **Effort 차등화**: 단순 문구·스타일·단일 화면 뷰 변경은 `low` effort 빠른 리뷰로 돌리고, 위 위험 경로·코어 도메인·데이터 파이프라인 변경은 `medium`/`high` effort 독립 리뷰를 적용한다. `_context/THREAT-MODEL.md` §3의 비대상 항목은 Important로 올리지 않는다.
+- **PR Stewarding (`.claude/commands/steward-pr.md`)**: PR을 연 뒤 CI 실패 수정·리뷰 코멘트 반영·`rerun-failed` 재검증은 에이전트가 머지 가능 상태까지 자율적으로 마무리한다. 단, 위 위험 경로와 최종 `push`/병합·배포 승인은 소유자가 유지한다.
+- **설명 아티팩트**: 구조 변경이나 복잡한 상태 전이를 담은 PR에는 텍스트 요약 대신 흐름도·상태 전이 표 또는 `verify-aio --video` 클립을 붙여 소유자 리뷰 시간을 줄인다.
 
 ## 보지 않는 것
 

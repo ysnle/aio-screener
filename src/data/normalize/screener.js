@@ -94,6 +94,7 @@ export function normalizeScreenerRow(row, rowCache = null) {
     ret6m: finite(row?.ret6m),
     ret12m: finite(row?.ret12m),
     // The last 20 sessions' daily returns, dated by factorSessionDate (null before the producer publishes them).
+    rets: Array.isArray(row?.rets) && row.rets.length ? row.rets.map(finite).filter((v) => v != null) : null,
     vol: finite(row?.vol),
     rvol20: finite(row?.rvol20 ?? row?.rvol),
     benchmarkRet: finite(row?.benchmarkRet),

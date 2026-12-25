@@ -24,8 +24,9 @@
 // update the oracle and variants, run, then `--sync` (commit the covered change first).
 // v60.85: ^NDX, ^SOX (settled 17:15:59 ET) and RSP joined the sweep with the shared US session lists
 // (market-calendar.js US_CASH_INDEX, US_SESSION_FUND); before, they fell to the continuous-quote branch.
-// Out of scope: FX/futures/commodities (weekday oracle in scripts/lib/market-session-sweep.mjs), ^VIX/^TNX/^IRX
-// extended hours, Tokyo/Hong Kong (no holiday calendar by design), PRE/POST provider hints, quoteQuality.
+// Out of scope: FX/futures/commodities (weekday oracle in scripts/lib/market-session-sweep.mjs; US holiday and
+// half-day early-halt closures for CME/ICE futures & DXY are covered by fixtures in ci-market-snapshot-contract-check),
+// ^VIX/^TNX/^IRX extended hours, Tokyo/Hong Kong (no holiday calendar by design), PRE/POST provider hints, quoteQuality.
 import * as snapshot from './build-market-snapshot.mjs';
 import * as calendar from '../src/domain/market/session/market-calendar.js';
 import { importVariant, verifyCoverage } from './lib/model-check-kit.mjs';

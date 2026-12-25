@@ -18,15 +18,21 @@ const sources = [
   ...walk('js').filter((file) => file.endsWith('.js') && !file.endsWith('aio-tests.js')).map(read),
 ].join('\n');
 
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Single-pass index of exact identifier tokens and dynamic class/id prefixes built at runtime
+// ('is-' + state, `tile--${tone}`): O(TotalSourceBytes) instead of O(N_selectors * TotalSourceBytes).
+const exactTokens = new Set();
+for (const match of sources.matchAll(/[\w-]+/g)) exactTokens.add(match[0]);
+const dynamicPrefixes = new Set();
+for (const match of sources.matchAll(/(?<![\w-])([A-Za-z_][\w-]*[-_])(?:\$\{|['"`]\s*\+|['"`]\s*,|['"`]\s*\))/g)) {
+  dynamicPrefixes.add(match[1]);
+}
 const known = new Map();
 function referenced(name) {
   if (known.has(name)) return known.get(name);
-  let found = new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`).test(sources);
+  let found = exactTokens.has(name);
   for (let at = 0; !found && at < name.length - 1; at += 1) {
     if (name[at] !== '-' && name[at] !== '_') continue;
-    const prefix = escape(name.slice(0, at + 1));
-    found = new RegExp(`(?<![\\w-])${prefix}(?:\\$\\{|['"\`]\\s*\\+|['"\`]\\s*,|['"\`]\\s*\\))`).test(sources);
+    found = dynamicPrefixes.has(name.slice(0, at + 1));
   }
   known.set(name, found);
   return found;

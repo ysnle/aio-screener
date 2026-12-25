@@ -8,6 +8,8 @@ interface SparklineSvgProps {
   readonly baseline?: 'prev' | 'first';
   /** Optional explicit trend sign to force color (e.g. 20D return). */
   readonly trendValue?: number | null;
+  /** Optional explicit stroke color (use for non-price macro indicators like inflation/unemployment). */
+  readonly color?: string;
 }
 
 export function SparklineSvg({
@@ -17,6 +19,7 @@ export function SparklineSvg({
   className = '',
   baseline = 'first',
   trendValue,
+  color,
 }: SparklineSvgProps) {
   const gradId = useId();
   const nums = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
@@ -45,7 +48,8 @@ export function SparklineSvg({
 
   const min = Math.min(...nums);
   const max = Math.max(...nums);
-  const span = max - min || 1;
+  const isFlat = max === min;
+  const span = isFlat ? 1 : max - min;
   const padX = 4;
   const padR = 7; // room for glowing end-dot
   const padY = 6;
@@ -53,14 +57,14 @@ export function SparklineSvg({
   const innerH = height - padY * 2;
 
   const toX = (i: number) => padX + (i / (nums.length - 1)) * innerW;
-  const toY = (v: number) => padY + innerH - ((v - min) / span) * innerH;
+  const toY = (v: number) => (isFlat ? padY + innerH / 2 : padY + innerH - ((v - min) / span) * innerH);
 
   const first = nums[0]!;
   const prev = nums[nums.length - 2] ?? first;
   const last = nums[nums.length - 1]!;
   const refVal = baseline === 'first' ? first : prev;
   const dirBasis = typeof trendValue === 'number' && Number.isFinite(trendValue) ? trendValue : last - refVal;
-  const strokeColor = dirBasis > 0 ? 'var(--dir-up)' : dirBasis < 0 ? 'var(--dir-down)' : 'var(--dir-flat)';
+  const strokeColor = color ?? (dirBasis > 0 ? 'var(--dir-up)' : dirBasis < 0 ? 'var(--dir-down)' : 'var(--dir-flat)');
 
   const path = nums.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
   const endX = toX(nums.length - 1);

@@ -150,6 +150,8 @@ export interface MasterHoldingOutput {
   readonly changePct: number | null;
   readonly status?: string;
   readonly activity?: string;
+  readonly putCall?: 'Call' | 'Put';
+  readonly shareType?: string;
 }
 
 export interface MasterShardOutput {
@@ -633,6 +635,10 @@ function buildMasters(params: {
         const changePct = priorShares !== null && priorShares > 0 ? roundTo(((shares - priorShares) / priorShares) * 100, 1) : null;
         const weightPct = totalValueUsd !== null && totalValueUsd > 0 ? roundTo((valueUsd / totalValueUsd) * 100, 2) : null;
         const actionLabel = mapHoldingAction(nonEmptyStringOrNull(h.action));
+        const rawPutCall = nonEmptyStringOrNull(h.putCall)?.toLowerCase();
+        const putCall: 'Call' | 'Put' | undefined =
+          rawPutCall === 'call' ? 'Call' : rawPutCall === 'put' ? 'Put' : undefined;
+        const shareType = nonEmptyStringOrNull(h.shareType) ?? undefined;
 
         return {
           rank: idx + 1,
@@ -645,6 +651,8 @@ function buildMasters(params: {
           weightPct,
           changePct,
           ...(actionLabel ? { status: actionLabel, activity: actionLabel } : {}),
+          ...(putCall ? { putCall } : {}),
+          ...(shareType ? { shareType } : {}),
         };
       });
 

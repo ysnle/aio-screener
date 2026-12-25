@@ -816,6 +816,7 @@ export const ScreenerStockRowSchema = z.object({
   rankPercentile: z.number().finite().min(0).max(100).nullable(),
   cautionFlags: z.array(z.string()),
   asOf: IsoDaySchema,
+  rets: z.array(z.number().finite()).max(20).optional(),
   adjustedCloseStatus: z.enum(['complete', 'partial', 'raw']).optional(),
   fundamentalPeriodEnd: IsoDaySchema.nullable().optional(),
   peOneOff: z.boolean().optional(),
@@ -864,6 +865,7 @@ export const ScreenerSnapshotSchema = z.object({
   modelVersion: z.string().min(1),
   freshness: FreshnessStatusSchema,
   funnel: ScreenerFunnelSchema,
+  retDatesByMarket: z.record(z.string(), z.array(IsoDaySchema)).optional(),
   rows: z.array(ScreenerStockRowSchema),
 });
 export type ScreenerSnapshot = z.infer<typeof ScreenerSnapshotSchema>;

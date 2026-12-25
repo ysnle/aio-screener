@@ -30,6 +30,7 @@ AIO는 가족과 지인을 위한 한국어 투자 리서치 터미널이다. �
 | Open work | `_context/ROADMAP.md`, open `- [ ]` rows in `QA-CHECKLIST.md` |
 | State machines, design tokens | `_context/STATE-MACHINES.md`, `_context/DESIGN-TOKENS.md` |
 | Workflows, deploy lanes, operator steps | `_context/OPERATOR-RUNBOOK.md` |
+| Threat model & security scope | `_context/THREAT-MODEL.md` |
 | Review | `REVIEW.md` |
 | 녹음·화면 기록 분석 | `.claude/skills/verify-aio/features/README.md`의 기록 검수 |
 | Delegation | `.claude/skills/_shared/agent-prompt-anatomy.md` |

@@ -100,6 +100,10 @@ import {
 } from './lib/library-builder';
 import { buildScreenerSnapshots, type V1ScreenerFile } from './lib/screener-builder';
 import {
+  filterSessionAlignedScreenReadings,
+  reconcileNotableMovers,
+} from './lib/brief-coherence';
+import {
   buildThemesSnapshot,
   type V1RotationDetailFile,
   type V1RotationItem,
@@ -587,8 +591,8 @@ export function buildCalendarAhead(params: {
     }
   }
 
-  // 4. US & KR market holidays / half-days in the next 30 days
-  for (let offset = 0; offset <= 30; offset += 1) {
+  // 4. US & KR market holidays / half-days in the next 45 days
+  for (let offset = 0; offset <= 45; offset += 1) {
     const d = addDaysIso(params.session, offset);
     const usCal = resolveMarketCalendarSession('US', d);
     const dayOfWeek = new Date(`${d}T12:00:00Z`).getUTCDay();
@@ -976,6 +980,28 @@ function main(): void {
   const us10yLevelPct =
     dgs10Latest?.value ?? finiteOrNull(macroObj.dgs10) ?? latestValid(history, 'tnx', usSession)?.value ?? null;
 
+  // Compute 60-session hysteresis latches from cleaned trading-session history
+  let breadthLatchedWeak = false;
+  for (const pt of recentValidPoints(history, 'breadth50', 60, usSession)) {
+    if (pt.value < 40) breadthLatchedWeak = true;
+    else if (pt.value >= 45) breadthLatchedWeak = false;
+  }
+  let volLatchedStress = false;
+  for (const pt of recentValidPoints(history, 'vix', 60, usSession)) {
+    if (pt.value >= 25) volLatchedStress = true;
+    else if (pt.value < 19) volLatchedStress = false;
+  }
+  let hy20StressLatched = false;
+  const hyObsAll = (v1MacroHistory?.series?.hyOas?.observations ?? [])
+    .map((pair) => ({ date: asIsoDay(pair[0]), value: finiteOrNull(pair[1]) }))
+    .filter((p): p is { date: IsoDay; value: number } => p.date !== null && p.value !== null);
+  const hyStart = Math.max(20, hyObsAll.length - 60);
+  for (let i = hyStart; i < hyObsAll.length; i += 1) {
+    const d20Bp = (hyObsAll[i]!.value - hyObsAll[i - 20]!.value) * 100;
+    if (d20Bp >= 50) hy20StressLatched = true;
+    else if (d20Bp < 25) hy20StressLatched = false;
+  }
+
   const marketRegime = classifyMarketRegime({
     asOf: usSession,
     trend: {
@@ -986,17 +1012,20 @@ function main(): void {
     },
     breadth: {
       pctAbove50: latestValid(history, 'breadth50', usSession)?.value ?? null,
+      latchedWeak: breadthLatchedWeak,
     },
     volatility: {
       vix: vixLatest?.value ?? null,
       vix3m: vix3mLatest?.value ?? null,
       vix5dChangePct: vix5d,
+      latchedStress: volLatchedStress,
     },
     credit: {
       asOf: hyOasAsOf,
       hyOasBp,
       hyDelta5dBp,
       hyDelta20dBp,
+      hy20StressLatched,
       cccGap60dBp,
     },
     rates: {
@@ -1035,7 +1064,14 @@ function main(): void {
   const bonusItems: CatalystItem[] = [];
   for (const h of usPool.slice(usCap)) {
     if (bonusItems.length >= 4) break;
-    if (COVERAGE_RE.test(h.headline) && !existingKeys.has(h.headline.toLowerCase().slice(0, 42))) bonusItems.push(h);
+    if (
+      COVERAGE_RE.test(h.headline) &&
+      !/코스피|코스닥|한국은행|금통위|삼성전자|SK하이닉스|원\/달러|국내\s*증시/i.test(h.headline) &&
+      !existingKeys.has(h.headline.toLowerCase().slice(0, 42))
+    ) {
+      existingKeys.add(h.headline.toLowerCase().slice(0, 42));
+      bonusItems.push(h);
+    }
   }
   const trimmedUs = bonusItems.length > 0 ? [...topUs.slice(0, Math.max(0, usCap - bonusItems.length)), ...bonusItems] : topUs;
   const topCatalysts = [...trimmedUs, ...topKr].map((item, idx) => ({ ...item, rank: idx + 1 }));
@@ -1279,6 +1315,7 @@ function main(): void {
     eventBriefs: v1EventBriefs,
     consensusEstimates: v1ConsensusEstimates,
     allCatalysts,
+    retDatesByMarket: screenerBundle.core.retDatesByMarket,
     targetCount: 80,
   });
 

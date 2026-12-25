@@ -21,6 +21,7 @@ import type {
   ClassicScreenerDbRow,
   ClassicThemeEntry,
 } from './registry-types';
+import type { V1ConsensusEstimatesFile } from './dossiers-builder';
 import {
   clampOrNull,
   finiteOrNull,
@@ -405,19 +406,25 @@ export function buildScreenerSnapshots(params: {
     const pb = finiteOrNull(expanded.pb);
     const roe = finiteOrNull(expanded.roe);
     const margin = finiteOrNull(expanded.margin);
-    const opMargin = finiteOrNull(expanded.opMargin) ?? margin;
+    const opMargin = finiteOrNull(expanded.opMargin);
     const revGrowth = finiteOrNull(expanded.revGrowth);
     const fcfMargin = finiteOrNull(expanded.fcfMargin) ?? secFcfMarginBySymbol.get(symbol) ?? null;
     const vcpScore = clampOrNull(expanded.vcpScore, 0, 100);
     const vcpStage = nonEmptyStringOrNull(expanded.vcpStage);
     const rawBreakout = finiteOrNull(expanded.breakoutAgo);
-    const breakoutAgo = rawBreakout !== null && rawBreakout >= 0 ? Math.trunc(rawBreakout) : null;
+    // In v1, breakoutAgo === 10 (BREAKOUT_SCAN_SESSIONS) is a sentinel for "no breakout in last 10 sessions".
+    const breakoutAgo = rawBreakout !== null && rawBreakout >= 0 && rawBreakout < 10 ? Math.trunc(rawBreakout) : null;
     const fundamentalPeriodEnd = asIsoDay(expanded.fundamentalPeriodEnd);
     const adjustedCloseStatus = deriveAdjustedStatus(expanded.adjustedCloseStatus);
 
     const peOneOff = expanded.peOneOff === true || undefined;
     const peLoss = expanded.peLoss === true || (margin !== null && margin < 0) || undefined;
     const pbDeficit = expanded.pbDeficit === true || (pb !== null && pb < 0) || undefined;
+
+    const rawRets = Array.isArray(expanded.rets)
+      ? expanded.rets.filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+      : [];
+    const recentRets = rawRets.length > 0 ? rawRets.slice(-20).map((v) => roundTo(v, 2)) : undefined;
 
     const emptyFactors = {
       momentum: null,
@@ -470,13 +477,13 @@ export function buildScreenerSnapshots(params: {
       rankPercentile: null,
       cautionFlags: [],
       asOf: rowAsOf,
+      ...(recentRets ? { rets: recentRets } : {}),
       ...(adjustedCloseStatus ? { adjustedCloseStatus } : {}),
       fundamentalPeriodEnd,
       ...(peOneOff ? { peOneOff } : {}),
       ...(peLoss ? { peLoss } : {}),
       ...(pbDeficit ? { pbDeficit } : {}),
     });
-
   }
 
   const rankedCoreRows = applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
@@ -485,6 +492,13 @@ export function buildScreenerSnapshots(params: {
     if (ar !== br) return br - ar;
     return a.symbol.localeCompare(b.symbol);
   });
+
+  const retDatesByMarket: Record<string, IsoDay[]> = {};
+  for (const [mKey, rawDates] of Object.entries(screenerFile.retDatesByMarket ?? {})) {
+    if (!Array.isArray(rawDates)) continue;
+    const valid = rawDates.map((d) => asIsoDay(d)).filter((d): d is IsoDay => d !== null).slice(-20);
+    if (valid.length > 0) retDatesByMarket[mKey.toUpperCase()] = valid;
+  }
 
   const core = ScreenerSnapshotSchema.parse({
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
@@ -495,6 +509,7 @@ export function buildScreenerSnapshots(params: {
     modelVersion: FACTOR_RANKS_MODEL_VERSION,
     freshness: gradeClose('US', observed, params.expectedSession === undefined ? fallbackAsOf : params.expectedSession),
     funnel: buildFunnel(rankedCoreRows),
+    ...(Object.keys(retDatesByMarket).length > 0 ? { retDatesByMarket } : {}),
     rows: rankedCoreRows,
   });
 

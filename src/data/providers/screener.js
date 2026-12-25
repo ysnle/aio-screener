@@ -572,6 +572,7 @@ export function createScreenerProvider({
           ret3m: finite(factor.ret3m),
           ret6m: finite(factor.ret6m),
           ret12m: finite(factor.ret12m), // 12-1 momentum input (shadow record), absent before the 2y factor history
+          rets: Array.isArray(factor.rets) ? factor.rets.map(finite).filter((v) => v != null) : null,
           vol: finite(factor.vol),
           rvol20: finite(factor.rvol20 ?? factor.rvol),
           benchmarkRet: finite(factor.benchmarkRet) ?? (market === 'US' && symbol !== 'SPY' && usBenchmarkRet3m != null && usBenchmarkSession && factor.factorSessionDate === usBenchmarkSession ? usBenchmarkRet3m : null),
@@ -846,6 +847,7 @@ export function createScreenerProvider({
           conditionalEvidence: artifact.conditionalEvidence || null,
           dataLineage: artifact.dataLineage || null,
           breadth: artifact.breadth || null,
+          retDatesByMarket: artifact.retDatesByMarket || null,
           source: artifact.source || 'public-data/screener.json',
           contractVersion: 'screener-workbench.v1',
           fieldRegistryVersion: SCREENER_FIELD_REGISTRY.version,

@@ -57,6 +57,17 @@ function removeStatements(source, names) {
   return { text: crlf ? out.replace(/\n/g, '\r\n') : out, removed, missing: names.filter((n) => !removed.includes(n)) };
 }
 
+function countTokens(text) {
+  const counts = new Map();
+  const re = /[\w$]+/g;
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const token = match[0];
+    counts.set(token, (counts.get(token) || 0) + 1);
+  }
+  return counts;
+}
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'self-test') {
   const fixture = '// keep\nfunction keep() { return used(); }\n// dead helper\nfunction dead() {\n  return `x${1}`;\n}\nvar used = function() { return /}/.test("}"); };\nwindow.AIO.x = 1;\nvar hook = function() { return 1; }\n_aioPageBus.register(\'k\', \'aio:pageShown\', function() { hook(); });\n';
@@ -67,6 +78,10 @@ if (mode === 'self-test') {
   const sameLine = removeStatements('var dead = function() {}; window.sideEffect();\n', ['dead']).text;
   const adjacent = removeStatements('function dead() {} function keep() {}\n', ['dead']).text;
   const leading = removeStatements('window.sideEffect(); function dead() {}\n', ['dead']).text;
+  const tokenCounts = countTokens('foo.foo $bar _baz foo');
+  if (tokenCounts.get('foo') !== 3 || tokenCounts.get('$bar') !== 1 || tokenCounts.get('_baz') !== 1) {
+    throw new Error('dead-code self-test failed: token index mismatch');
+  }
   if (!sameLine.includes('window.sideEffect();') || !adjacent.includes('function keep() {}') || !leading.includes('window.sideEffect();')) {
     throw new Error('P1347: removing a statement must preserve same-line neighbours');
   }
@@ -84,7 +99,20 @@ if (mode === 'self-test') {
   if (result.missing.length) process.exitCode = 1;
 } else if (mode === 'report') {
   const targets = args.length ? args : readdirSync(join(root, 'js')).filter((f) => f.endsWith('.js') && f !== 'aio-tests.js').map((f) => `js/${f}`);
-  const corpus = walk(root).map((path) => [relative(root, path).replace(/\\/g, '/'), readFileSync(path, 'utf8')]);
+  // Single-pass inverted token index across the repository: O(TotalBytes + N_statements) instead of
+  // O(N_statements * M_files * FileSize) repeated full-file regex scans.
+  const inverted = new Map();
+  const corpus = [];
+  for (const fullPath of walk(root)) {
+    const rel = relative(root, fullPath).replace(/\\/g, '/');
+    const body = readFileSync(fullPath, 'utf8');
+    corpus.push([rel, body]);
+    for (const [token, count] of countTokens(body)) {
+      let entries = inverted.get(token);
+      if (!entries) { entries = []; inverted.set(token, entries); }
+      entries.push([rel, count]);
+    }
+  }
   const rules = readFileSync(join(root, '_context', 'RULES.md'), 'utf8');
   const rows = [];
   for (const target of targets) {
@@ -92,12 +120,23 @@ if (mode === 'self-test') {
     for (const st of statements(text)) {
       const leaf = st.name.split('.').pop();
       if (leaf.length < 4) continue;
-      const re = new RegExp(`(^|[^\\w$])${leaf.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
-      const own = (text.slice(st.a, st.b).match(re) || []).length;
-      const refs = corpus.map(([path, body]) => [path, (body.match(re) || []).length - (path === target ? own : 0)]).filter(([, n]) => n > 0);
+      const body = text.slice(st.a, st.b);
+      let refs;
+      if (/^[\w$]+$/.test(leaf)) {
+        const own = countTokens(body).get(leaf) || 0;
+        const entries = inverted.get(leaf) || [];
+        refs = [];
+        for (const [path, total] of entries) {
+          const n = total - (path === target ? own : 0);
+          if (n > 0) refs.push([path, n]);
+        }
+      } else {
+        const re = new RegExp(`(^|[^\\w$])${leaf.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
+        const own = (body.match(re) || []).length;
+        refs = corpus.map(([path, src]) => [path, (src.match(re) || []).length - (path === target ? own : 0)]).filter(([, n]) => n > 0);
+      }
       const runtime = refs.filter(([path]) => !/^scripts\/|aio-tests\.js$/.test(path));
       if (runtime.length) continue;
-      const body = text.slice(st.a, st.b);
       // `x = register(...)` / `x = (function(){...})()` runs at load: removing it removes the side effect.
       const sideEffect = /^[^=]*=\s*(?:new\s+)?(?!function\b|async\b)[\w$.]+\s*\(|^[^=]*=\s*\(\s*(?:async\s+)?function[\s\S]*\}\s*\)\s*\(/.test(body);
       rows.push({ file: target, name: st.name, lines: body.split('\n').length, onlyIn: refs.map(([path]) => path), rule: rules.includes(leaf), sideEffect });

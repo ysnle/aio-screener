@@ -22,7 +22,9 @@ import type {
 import {
   valuePortfolio,
   inferListingCurrency,
+  kstWallClock,
   normalizeTrade,
+  realizeFifoTrades,
   resolveFxRate,
 } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
@@ -44,6 +46,7 @@ import {
   EXAMPLE_FX_LEGS,
   EXAMPLE_THESIS_NOTES,
   EXAMPLE_TRADES,
+  EXAMPLE_WATCHLISTS,
 } from '@/lib/sample-data';
 import { useVaultStore, type VaultImportResult } from '@/store/vault';
 
@@ -55,6 +58,25 @@ interface PortfolioPageProps {
   readonly briefResource?: DataResource<DailyBrief>;
   readonly historyResource?: DataResource<ColumnarHistory>;
 }
+
+const TRADE_ERROR_KO: Readonly<Record<string, string>> = {
+  symbol: '올바른 종목 티커를 입력해 주세요.',
+  date: '올바른 거래일을 선택해 주세요.',
+  side: '매수 또는 매도를 선택해 주세요.',
+  qty: '수량은 0보다 큰 숫자여야 합니다.',
+  qty_small: '수량이 최소 입력 기준보다 작습니다.',
+  price: '단가는 0보다 큰 숫자여야 합니다.',
+  fee: '수수료는 0 이상의 숫자여야 합니다.',
+  currency: '통화(USD/KRW)를 확인해 주세요.',
+  currency_unrecognized: '지원하지 않는 통화입니다.',
+  currency_required: '통화를 선택해 주세요.',
+};
+
+const CONCENTRATION_KIND_KO: Readonly<Record<string, string>> = {
+  holding: '단일 종목',
+  top3: '상위 3종목',
+  sector: '단일 섹터',
+};
 
 export function PortfolioPage({ now, screenerResource, briefResource, historyResource }: PortfolioPageProps) {
   const examplePreview = useVaultStore((s) => s.examplePreview);
@@ -85,7 +107,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [tradeCurrency, setTradeCurrency] = useState<CurrencyCode>('USD');
   const [tradeCurrencyManual, setTradeCurrencyManual] = useState(false);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() => kstWallClock(Date.now()).date);
   const [qty, setQty] = useState('');
   const [price, setPrice] = useState('');
   const [fee, setFee] = useState('0');
@@ -93,6 +115,18 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const [note, setNote] = useState('');
   const [cashInput, setCashInput] = useState('');
   const [cashCurrency, setCashCurrency] = useState<CurrencyCode>('USD');
+
+  useEffect(() => {
+    if (!tradeModalOpen) {
+      setFormError(null);
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTradeModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tradeModalOpen]);
 
   const displayCurrency: 'USD' | 'KRW' = baseCurrency === 'KRW' ? 'KRW' : 'USD';
 
@@ -115,6 +149,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const activeTrades = examplePreview ? EXAMPLE_TRADES : storeTrades;
   const activeCash = examplePreview ? EXAMPLE_CASH : storeCash;
   const activeTheses = examplePreview ? EXAMPLE_THESIS_NOTES : storeTheses;
+  const activeWatchlists = examplePreview ? EXAMPLE_WATCHLISTS : watchlists;
 
   const activeFx = useMemo<FxLeg[]>(() => {
     const base = examplePreview ? EXAMPLE_FX_LEGS : storeFx;
@@ -138,7 +173,10 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   }, [screenerResource.data?.core.rows]);
 
   useEffect(() => {
-    if (!tradeModalOpen) return;
+    if (!tradeModalOpen) {
+      setFormError(null);
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setTradeModalOpen(false);
     };
@@ -185,7 +223,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
         if (row.vs200 > 0) above200 += 1;
       }
       const w = concentration.weights[pos.symbol] ?? 0;
-      const sec = row.sector ?? '미분류';
+      const sec = row.sector ? sectorLabelKo(row.sector) : '미분류';
       sectorWeightMap.set(sec, (sectorWeightMap.get(sec) ?? 0) + w);
       if (row.cautionFlags.length > 0) {
         cautionHoldings.push({ symbol: pos.symbol, flags: row.cautionFlags });
@@ -197,15 +235,26 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
       .sort((a, b) => b.weight - a.weight);
 
     const heldSymSet = new Set(holdings.map((h) => h.symbol.toUpperCase()));
+    const todayKst = kstWallClock(Date.now()).date;
     const refDay = briefResource?.data?.session ?? '';
-    const refMs = refDay ? Date.parse(`${refDay}T00:00:00Z`) : 0;
-    const weekIso = refMs ? new Date(refMs + 7 * 86_400_000).toISOString().slice(0, 10) : '';
+    const anchorDay = refDay && refDay > todayKst ? refDay : todayKst;
+    const anchorMs = Date.parse(`${anchorDay}T00:00:00Z`);
+    const weekIso = Number.isFinite(anchorMs) ? new Date(anchorMs + 7 * 86_400_000).toISOString().slice(0, 10) : '';
     const upcomingEarnings = (briefResource?.data?.calendarAhead ?? []).filter(
-      (ev) => ev.kind === 'earnings' && ev.symbol && heldSymSet.has(ev.symbol.toUpperCase()) && (!weekIso || ev.date <= weekIso),
+      (ev) =>
+        ev.kind === 'earnings' &&
+        ev.symbol &&
+        heldSymSet.has(ev.symbol.toUpperCase()) &&
+        ev.date >= anchorDay &&
+        (!weekIso || ev.date <= weekIso),
     );
+
+    const fifo = realizeFifoTrades(activeTrades);
+    const fifoAnomalies = fifo.sells.filter((s) => s.ambiguousQty > 0 || s.noBuyQty > 0);
 
     return {
       ...valuation,
+      fifoAnomalies,
       diagnostics: {
         above50,
         total50,
@@ -240,7 +289,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aio-vault-v2-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aio-vault-v2-${kstWallClock(Date.now()).date}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -249,10 +298,14 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
     e.preventDefault();
     setFormError(null);
     const sym = symbol.trim().toUpperCase();
+    const sameDayMaxSeq = storeTrades
+      .filter((t) => t.symbol.toUpperCase() === sym && t.date === date)
+      .reduce((max, t) => Math.max(max, typeof t.seq === 'number' ? t.seq : 0), 0);
     const res = normalizeTrade(
       {
         id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         date,
+        seq: sameDayMaxSeq + 1,
         symbol: sym,
         side,
         qty,
@@ -265,7 +318,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
       { strictEntry: true },
     );
     if (!res.ok) {
-      setFormError(`입력값을 확인해 주세요 (${res.error}).`);
+      setFormError(TRADE_ERROR_KO[res.error] ?? `입력값을 확인해 주세요 (${res.error}).`);
       return;
     }
     addTrade(res.trade);
@@ -280,8 +333,10 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   };
 
   const topWeight = portfolioCalc.concentration.topWeightPct;
-  const concentrationOver = portfolioCalc.concentration.alerts.some((a) => a.severity === 'over');
-  const concentrationWatch = portfolioCalc.concentration.alerts.some((a) => a.severity === 'watch');
+  const topConcentrationAlert =
+    portfolioCalc.concentration.alerts.find((a) => a.severity === 'over') ??
+    portfolioCalc.concentration.alerts.find((a) => a.severity === 'watch') ??
+    null;
   const currencyPrefix = tradeCurrency === 'KRW' ? '₩' : '$';
 
   return (
@@ -382,13 +437,13 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
           </div>
         ) : null}
 
-        {/* Empty State with 3 Clear Actions */}
+        {/* Empty State with 3 Clear Actions + Value Preview */}
         {isEmpty ? (
-          <section className="aio-card flex flex-col items-center gap-5 px-6 py-12 text-center">
+          <section className="aio-card flex flex-col items-center gap-6 px-6 py-10 text-center sm:py-12">
             <div className="space-y-1.5">
               <h2 className="m-0 text-[22px] font-bold text-[var(--text-primary)]">내 포트폴리오 시작하기</h2>
-              <p className="m-0 max-w-[460px] text-[13px] text-[var(--text-secondary)]">
-                거래 기록·현금·논지는 모두 이 브라우저에만 저장됩니다. 기존 AIO v1 백업 JSON을 그대로 복원할 수도 있습니다.
+              <p className="m-0 max-w-[480px] text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+                거래 기록·현금·논지는 외부 서버로 전송되지 않고 이 브라우저에만 안전하게 저장됩니다. 기존 AIO v1 백업 JSON도 그대로 불러올 수 있습니다.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -532,16 +587,14 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                   {portfolioCalc.cashWeightPct !== null ? `${portfolioCalc.cashWeightPct.toFixed(1)}%` : '—'}
                 </div>
                 <div className="mt-1">
-                  {!portfolioCalc.showConcentration ? (
-                    <span>집중도 산정 보류</span>
-                  ) : concentrationOver ? (
-                    <StatusBadge tone="bad">
-                      <AlertTriangle className="h-3 w-3" />
-                      집중도 초과 (최대 {topWeight.toFixed(1)}%)
-                    </StatusBadge>
-                  ) : concentrationWatch ? (
-                    <StatusBadge tone="warn">
-                      집중도 주의 (최대 {topWeight.toFixed(1)}%)
+                  {!portfolioCalc.showConcentration || portfolioCalc.concentration.status === 'unavailable' ? (
+                    <StatusBadge tone="muted">집중도 확인 불가 (환율·시세 누락)</StatusBadge>
+                  ) : topConcentrationAlert ? (
+                    <StatusBadge tone={topConcentrationAlert.severity === 'over' ? 'bad' : 'warn'}>
+                      {topConcentrationAlert.severity === 'over' ? <AlertTriangle className="h-3 w-3" /> : null}
+                      {CONCENTRATION_KIND_KO[topConcentrationAlert.kind] ?? topConcentrationAlert.kind}{' '}
+                      {topConcentrationAlert.severity === 'over' ? '초과' : '주의'} ({topConcentrationAlert.weightPct.toFixed(1)}% /{' '}
+                      {topConcentrationAlert.thresholdPct}%)
                     </StatusBadge>
                   ) : (
                     <StatusBadge tone="good">
@@ -552,6 +605,28 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 </div>
               </div>
             </section>
+
+            {/* FIFO / Valuation Integrity Warnings */}
+            {(portfolioCalc.fifoAnomalies.length > 0 || portfolioCalc.concentration.heldSymbols.length > 0) ? (
+              <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3.5 py-2.5 text-[12px] text-[var(--status-warn)]">
+                {portfolioCalc.fifoAnomalies.length > 0 ? (
+                  <div>
+                    <strong>매매 순서·수량 점검 필요: </strong>
+                    {portfolioCalc.fifoAnomalies
+                      .map((a) =>
+                        `${a.symbol}(${a.date})${a.noBuyQty > 0 ? ` 매수 기록 없는 매도 ${a.noBuyQty}주` : ''}${a.ambiguousQty > 0 ? ` 당일 순서 미확정 ${a.ambiguousQty}주` : ''}`,
+                      )
+                      .join(', ')}
+                  </div>
+                ) : null}
+                {portfolioCalc.concentration.heldSymbols.length > 0 ? (
+                  <div>
+                    <strong>평가 비중 보류 종목(시세·환율 누락): </strong>
+                    {portfolioCalc.concentration.heldSymbols.join(', ')}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             {tab === 'holdings' ? (
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -697,7 +772,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                           upsertCashBalance({
                             currency: cashCurrency,
                             amount: amt,
-                            asOf: new Date().toISOString().slice(0, 10) as TradeRecord['date'],
+                            asOf: kstWallClock(Date.now()).date as TradeRecord['date'],
                           });
                           setCashInput('');
                         }}
@@ -791,7 +866,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
 
                 <section className="aio-card p-4 sm:p-5">
                   <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">
-                    FIFO 실현손익 내역 ({portfolioCalc.fifo.closed.length}건)
+                    선입선출(FIFO) 실현손익 내역 ({portfolioCalc.fifo.closed.length}건)
                   </h3>
                   {portfolioCalc.fifo.closed.length === 0 ? (
                     <p className="m-0 text-[12px] text-[var(--text-secondary)]">청산된 로트가 없습니다.</p>
@@ -858,12 +933,14 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 </section>
 
                 <section className="aio-card p-4 sm:p-5">
-                  <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">관심 목록</h3>
-                  {watchlists.flatMap((w) => w.symbols).length === 0 ? (
+                  <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">
+                    {examplePreview ? '예시 관심 목록' : '관심 목록'}
+                  </h3>
+                  {activeWatchlists.flatMap((w) => w.symbols).length === 0 ? (
                     <p className="m-0 text-[12px] text-[var(--text-secondary)]">등록된 관심 종목이 없습니다.</p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
-                      {Array.from(new Set(watchlists.flatMap((w) => w.symbols))).map((sym) => {
+                      {Array.from(new Set(activeWatchlists.flatMap((w) => w.symbols))).map((sym) => {
                         const row = rowsBySymbol.get(sym.toUpperCase());
                         return (
                           <Link

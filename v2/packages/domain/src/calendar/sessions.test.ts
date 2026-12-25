@@ -159,4 +159,31 @@ describe('ftdRallyDayCount (rally-attempt.v2)', () => {
     expect(pts[6]?.phase).toBe('confirmed');
     expect(pts[6]?.eroded).toBe(true);
   });
+
+  it('rejects weekend/holiday and in-progress dates in sessionLagGrade and ignores null bars in FTD count', () => {
+    // 2026-12-18 15:00 EST (US regular session still open): latest completed is 2026-12-17, so 2026-12-18 is invalid!
+    const inSession = Date.parse('2026-12-18T20:00:00Z');
+    expect(sessionLagGrade('US', '2026-12-18', inSession)).toBe('invalid');
+    // Saturday 2026-12-19 is a closed exchange day -> invalid
+    expect(sessionLagGrade('US', '2026-12-19', Date.parse('2026-12-20T12:00:00Z'))).toBe('invalid');
+    // Unregistered year weekend is still deterministically closed
+    expect(resolveMarketCalendarSession('US', '2030-06-01').status).toBe('closed');
+
+    // Null-close bars inside rally must NOT advance rally Day count
+    const dates = openSessionDatesBetween('2026-11-01', '2026-11-20', { market: 'US' });
+    const barsWithNull: IndexBarForFtd[] = [
+      { date: dates[0]!, close: 100, volume: 100 },
+      { date: dates[1]!, close: 93, volume: 150 }, // Day 0
+      { date: dates[2]!, close: null, volume: null }, // missing bar -> must NOT increment day!
+      { date: dates[3]!, close: 93.5, volume: 120 }, // Day 1
+      { date: dates[4]!, close: 94.0, volume: 130 }, // Day 2
+      { date: dates[5]!, close: 96.0, volume: 200 }, // Day 3 (+2.1% on higher vol, still < Day 4!)
+      { date: dates[6]!, close: 98.0, volume: 250 }, // Day 4 -> FTD!
+    ];
+    const pts = ftdRallyDayCount(barsWithNull);
+    expect(pts[5]?.day).toBe(3);
+    expect(pts[5]?.followThrough).toBe(false);
+    expect(pts[6]?.day).toBe(4);
+    expect(pts[6]?.followThrough).toBe(true);
+  });
 });

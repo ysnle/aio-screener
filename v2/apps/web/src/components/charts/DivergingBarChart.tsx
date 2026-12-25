@@ -15,7 +15,8 @@ interface DivergingBarChartProps {
 }
 
 export function DivergingBarChart({ items, unit = '%', emptyText = '표시할 항목이 없습니다.' }: DivergingBarChartProps) {
-  if (items.length === 0) {
+  const validItems = items.filter((item) => Number.isFinite(item.value));
+  if (validItems.length === 0) {
     return (
       <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-6 text-center text-[12px] text-[var(--text-secondary)]">
         {emptyText}
@@ -23,15 +24,16 @@ export function DivergingBarChart({ items, unit = '%', emptyText = '표시할 �
     );
   }
 
-  const maxAbs = Math.max(0.5, ...items.map((item) => Math.abs(item.value)));
+  const maxAbs = Math.max(0.5, ...validItems.map((item) => Math.abs(item.value)));
 
   return (
     <div className="flex flex-col gap-2">
-      {items.map((item) => {
-        const pctWidth = Math.min(100, (Math.abs(item.value) / maxAbs) * 100);
+      {validItems.map((item) => {
+        const pctWidth = item.value === 0 ? 0 : Math.min(100, (Math.abs(item.value) / maxAbs) * 100);
         const positive = item.value >= 0;
         const barColor = item.value > 0 ? 'var(--dir-up)' : item.value < 0 ? 'var(--dir-down)' : 'var(--dir-flat)';
-        const formatted = unit === '%' ? formatSignedPct(item.value, 2) : `${item.value > 0 ? '+' : ''}${item.value.toFixed(2)}${unit}`;
+        const safeVal = Math.abs(item.value) < 1e-9 ? 0 : item.value;
+        const formatted = unit === '%' ? formatSignedPct(safeVal, 2) : `${safeVal > 0 ? '+' : ''}${safeVal.toFixed(2)}${unit}`;
 
         const content = (
           <>

@@ -41,7 +41,7 @@ function residue(qty: number): number {
 
 export function inferListingCurrency(symbol: string): CurrencyCode | null {
   const sym = symbol.trim().toUpperCase();
-  if (/^\d+$/.test(sym)) return 'KRW';
+  if (/^\d{6}$/.test(sym)) return 'KRW';
   if (/\.(KS|KQ)$/i.test(sym)) return 'KRW';
   if (/\.T$/i.test(sym)) return 'JPY';
   if (/\.HK$/i.test(sym)) return 'HKD';
@@ -52,7 +52,7 @@ export function inferListingCurrency(symbol: string): CurrencyCode | null {
 
 export function inferListingMarket(symbol: string): MarketCode | null {
   const sym = symbol.trim().toUpperCase();
-  if (/^\d+$/.test(sym) || /\.(KS|KQ)$/i.test(sym)) return 'KR';
+  if (/^\d{6}$/.test(sym) || /\.(KS|KQ)$/i.test(sym)) return 'KR';
   if (/\.(?:[A-Z]{2,}|[F-Z])$/i.test(sym)) return null;
   return 'US';
 }
@@ -159,11 +159,12 @@ export function resolveFxRate(
   | { readonly ok: true; readonly rate: number; readonly inverted: boolean; readonly leg: FxLeg | null }
   | { readonly ok: false; readonly reason: 'rate_not_declared' | 'rate_observed_after_cut' | 'rate_stale' } {
   if (from === to) return { ok: true, rate: 1, inverted: false, leg: null };
+  if (!Number.isFinite(asOfMs)) return { ok: false, reason: 'rate_not_declared' };
 
   const candidates = legs
     .filter((leg) => (leg.from === from && leg.to === to) || (leg.from === to && leg.to === from))
     .map((leg) => ({ leg, ms: Date.parse(leg.observedAt), inverted: leg.from !== from }))
-    .filter((item) => Number.isFinite(item.ms) && item.leg.rate > 0)
+    .filter((item) => Number.isFinite(item.ms) && Number.isFinite(item.leg.rate) && item.leg.rate > 0)
     .sort((a, b) => b.ms - a.ms || Number(a.inverted) - Number(b.inverted));
 
   if (candidates.length === 0) return { ok: false, reason: 'rate_not_declared' };
@@ -228,15 +229,30 @@ export interface FifoLedgerResult {
   readonly realizedPnlByCurrency: Readonly<Partial<Record<CurrencyCode, number>>>;
 }
 
-const sameDayBefore = (buy: TradeRecord, sell: TradeRecord): boolean =>
-  buy.time !== null && sell.time !== null && buy.time !== sell.time
-    ? buy.time < sell.time
-    : buy.seq !== null && sell.seq !== null
-      ? buy.seq < sell.seq
-      : false;
+function clockToSeconds(clock: string | null): number | null {
+  if (!clock) return null;
+  const parts = clock.split(':');
+  if (parts.length < 2) return null;
+  const h = Number(parts[0]);
+  const m = Number(parts[1]);
+  const s = parts.length >= 3 ? Number(parts[2]) : 0;
+  if (!Number.isFinite(h) || !Number.isFinite(m) || !Number.isFinite(s)) return null;
+  return h * 3600 + m * 60 + s;
+}
 
-const sameDayAfter = (buy: TradeRecord, sell: TradeRecord): boolean =>
-  buy.time !== null && sell.time !== null && buy.time > sell.time;
+const sameDayBefore = (buy: TradeRecord, sell: TradeRecord): boolean => {
+  const bt = clockToSeconds(buy.time);
+  const st = clockToSeconds(sell.time);
+  if (bt !== null && st !== null && bt !== st) return bt < st;
+  return buy.seq !== null && sell.seq !== null ? buy.seq < sell.seq : false;
+};
+
+const sameDayAfter = (buy: TradeRecord, sell: TradeRecord): boolean => {
+  const bt = clockToSeconds(buy.time);
+  const st = clockToSeconds(sell.time);
+  if (bt !== null && st !== null && bt !== st) return bt > st;
+  return buy.seq !== null && sell.seq !== null ? buy.seq > sell.seq : false;
+};
 
 function tidy(value: number): number {
   return Number.isFinite(value) ? Math.round(value * 1e9) / 1e9 : value;
@@ -277,13 +293,18 @@ export function realizeFifoTrades(trades: readonly TradeRecord[]): FifoLedgerRes
     const sortedDates = [...days.keys()].sort();
 
     for (const date of sortedDates) {
-      const dayRows = (days.get(date) ?? []).slice().sort(
-        (a, b) =>
-          (a.trade.time ?? '').localeCompare(b.trade.time ?? '') ||
-          (a.trade.seq ?? 0) - (b.trade.seq ?? 0) ||
-          a.index - b.index,
-      );
-      const pendingBuys = dayRows.filter((r) => r.trade.side === 'buy');
+      const dayRows = (days.get(date) ?? []).slice().sort((a, b) => {
+        const at = clockToSeconds(a.trade.time) ?? Number.POSITIVE_INFINITY;
+        const bt = clockToSeconds(b.trade.time) ?? Number.POSITIVE_INFINITY;
+        if (at !== bt) return at - bt;
+        const as = a.trade.seq ?? Number.POSITIVE_INFINITY;
+        const bs = b.trade.seq ?? Number.POSITIVE_INFINITY;
+        if (as !== bs) return as - bs;
+        return a.index - b.index;
+      });
+      const pendingBuys = dayRows
+        .filter((r) => r.trade.side === 'buy')
+        .map((r) => ({ ...r, ambiguousLeft: r.trade.qty }));
       const daySells = dayRows.filter((r) => r.trade.side === 'sell');
 
       for (const { trade: sell } of daySells) {
@@ -340,11 +361,18 @@ export function realizeFifoTrades(trades: readonly TradeRecord[]): FifoLedgerRes
           matchedQty = sell.qty;
           left = 0;
         }
-        const unknownQty = pendingBuys
-          .filter((row) => !sameDayAfter(row.trade, sell))
-          .reduce((sum, row) => sum + row.trade.qty, 0);
-        const ambiguousQty = tidy(Math.min(left, unknownQty));
-        const noBuyQty = tidy(left - ambiguousQty);
+        let ambRemaining = left;
+        let ambiguousQtyRaw = 0;
+        for (const row of pendingBuys) {
+          if (ambRemaining <= 0) break;
+          if (sameDayAfter(row.trade, sell) || row.ambiguousLeft <= 0) continue;
+          const take = Math.min(ambRemaining, row.ambiguousLeft);
+          row.ambiguousLeft = tidy(row.ambiguousLeft - take);
+          ambRemaining = tidy(ambRemaining - take);
+          ambiguousQtyRaw += take;
+        }
+        const ambiguousQty = tidy(ambiguousQtyRaw);
+        const noBuyQty = tidy(Math.max(0, left - ambiguousQty));
 
         sells.push({
           id: sell.id,
@@ -533,10 +561,13 @@ export function computeConcentration(
     bySymbol.set(item.symbol, (bySymbol.get(item.symbol) ?? 0) + item.value);
   }
 
+  const heldSet = new Set(heldSymbols);
   const weightEntries: Array<{ symbol: string; weightPct: number }> = [];
   for (const [symbol, value] of bySymbol.entries()) {
     const pct = (value / totalValue) * 100;
-    weights[symbol] = Math.round(pct * 100) / 100;
+    if (!heldSet.has(symbol)) {
+      weights[symbol] = Math.round(pct * 100) / 100;
+    }
     weightEntries.push({ symbol, weightPct: pct });
   }
   weightEntries.sort((a, b) => b.weightPct - a.weightPct);
@@ -613,6 +644,25 @@ export function migrateV1VaultBackup(
   rawInput: unknown,
   exportedAtIso = new Date().toISOString(),
 ): VaultMigrationResult {
+  if (!rawInput || typeof rawInput !== 'object' || Array.isArray(rawInput)) {
+    return {
+      ok: false,
+      backup: null,
+      droppedTrades: 0,
+      duplicateIds: 0,
+      warnings: ['Invalid v1 backup JSON structure'],
+    };
+  }
+  const rawRecord = rawInput as Record<string, unknown>;
+  if (rawRecord['schemaVersion'] === 'aio-vault.v2') {
+    return {
+      ok: false,
+      backup: null,
+      droppedTrades: 0,
+      duplicateIds: 0,
+      warnings: ['Corrupted aio-vault.v2 backup cannot be downgraded via v1 migration'],
+    };
+  }
   const parsed = V1VaultBackupRawSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
@@ -624,6 +674,30 @@ export function migrateV1VaultBackup(
     };
   }
   const root = parsed.data;
+  const hasV1Marker =
+    root.format === 'aio-backup' ||
+    root.version === 1 ||
+    root.version === '1' ||
+    root.contents !== undefined ||
+    root.trades !== undefined ||
+    root.journal !== undefined ||
+    root.positions !== undefined ||
+    root.cash !== undefined ||
+    root.cashBalances !== undefined ||
+    root.fxLegs !== undefined ||
+    root.watchlist !== undefined ||
+    root.watchlists !== undefined ||
+    root.rules !== undefined ||
+    root.notes !== undefined;
+  if (!hasV1Marker) {
+    return {
+      ok: false,
+      backup: null,
+      droppedTrades: 0,
+      duplicateIds: 0,
+      warnings: ['Unrecognized backup JSON: no v1 backup fields found'],
+    };
+  }
   const data = root.contents ? { ...root, ...root.contents } : root;
   const warnings: string[] = [];
   const journalObj = data.journal && !Array.isArray(data.journal) ? data.journal : undefined;
@@ -631,8 +705,16 @@ export function migrateV1VaultBackup(
   const rawTrades =
     (Array.isArray(data.trades) ? data.trades : undefined) ??
     tradesObj?.trades ??
+    (Array.isArray(data.journal) ? data.journal : undefined) ??
     journalObj?.trades ??
     [];
+  if (
+    data.notes !== undefined &&
+    ((Array.isArray(data.notes) && data.notes.length > 0) ||
+      (!Array.isArray(data.notes) && Object.keys(data.notes).length > 0))
+  ) {
+    warnings.push('Legacy v1 notes field was skipped during v2 migration.');
+  }
   const seenIds = new Set<string>();
   const trades: TradeRecord[] = [];
   let droppedTrades = 0;

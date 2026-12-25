@@ -1,4 +1,3 @@
-import { renderNewsProgress } from '../ui/components/news-progress.js';
 import { getNewsSurfaceControls } from '../ui/components/news-controls.js';
 import { createFundamentalSearch } from '../ui/components/fundamental-search.js';
 import { bindRefreshProgress, createGlobalRefresh } from '../ui/components/refresh-progress.js';
@@ -8,9 +7,15 @@ import { registerActions } from '../ui/actions/registry.js';
 export function installLegacyScreenBridges(root, documentRef) {
   // The 한국 거시 기준일 badges (_aioRenderKrMacroFreshnessBadges) left with the 한국 거시 fold.
   const at = { documentRef, root };
-  // 뉴스: collection progress; the last step fetchAllNews reported is painted now.
-  root._aioRenderNewsProgress = (state, d) => renderNewsProgress({ documentRef: d || documentRef, state });
-  root._aioRenderNewsProgress(root._aioNewsProgressState);
+  // 뉴스: collection progress; loads on first non-empty progress state so non-news landings do not pay for it.
+  let newsProgressLoader = null;
+  root._aioRenderNewsProgress = (state, d) => {
+    if (!state) return;
+    (newsProgressLoader ||= import('../ui/components/news-progress.js').catch((err) => { newsProgressLoader = null; throw err; }))
+      .then((m) => m.renderNewsProgress({ documentRef: d || documentRef, state }))
+      .catch(() => {});
+  };
+  if (root._aioNewsProgressState) root._aioRenderNewsProgress(root._aioNewsProgressState);
   // 뉴스: the filter panel's state, read by the news selection entry points (news.js sets it).
   root.AIO = root.AIO || {};
   root.AIO.getNewsSurfaceControls = getNewsSurfaceControls;

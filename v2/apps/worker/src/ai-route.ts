@@ -1,11 +1,19 @@
-import type { AiBudgetStatus } from '@aio/contracts';
+import {
+  AiRequestContextSchema,
+  AiResponseEnvelopeSchema,
+  type AiBudgetStatus,
+  type AiRequestContext,
+} from '@aio/contracts';
+import { verifyAiProse } from '@aio/domain';
 import {
   AI_API_VERSION,
   AI_MAX_OUTPUT_TOKENS_LIMIT,
+  AI_MODEL,
   AI_REQUEST_MAX_BYTES,
   AI_UPSTREAM_URL,
   aiBudgetMode,
   aiDailyBackstops,
+  aiMonthlyBudgetMicroUsd,
   prepareAiBudget,
   quotaInteger,
   verifiedAiCharge,
@@ -44,6 +52,83 @@ const AI_LONG_DEADLINE_MS = 120_000;
 const AI_DEEP_DEADLINE_MS = 180_000;
 
 const aiRateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const budgetRateLimitMap = new Map<string, { count: number; resetTime: number }>();
+let budgetMemo: { dayKey: string; status: AiBudgetStatus; expiresAtMs: number } | null = null;
+
+function buildContextualAnthropicBody(prompt: string, context: AiRequestContext): Record<string, unknown> {
+  const safeFacts = context.facts.slice(0, 40).map((f) => ({
+    id: f.id,
+    label: f.label,
+    ...(f.symbol ? { symbol: f.symbol } : {}),
+    observation: f.observation,
+  }));
+  // Privacy contract: NEVER include portfolioSummary unless includePortfolio === true.
+  const portfolioBlock =
+    context.includePortfolio && context.portfolioSummary
+      ? `\n\n[사용자 포트폴리오 요약 (동의됨)]\n${context.portfolioSummary}`
+      : '';
+  const system = [
+    '당신은 AIO Screener의 한국어 투자 리서치 분석 도우미입니다.',
+    '규칙: 1) 아래 제공된 검증 사실(facts) 수치와 날짜만 인용하고 임의의 숫자를 지어내지 마세요.',
+    '2) 진입가·손절가·목표가·비중(%)이나 매수/매도 지시, 임의의 확률(%)을 제시하지 마세요.',
+    '3) 핵심 결론 → 근거 수치 → 주의/반증 조건 순으로 간결하게 한국어로 답하세요.',
+    `화면 맥락: workspace=${context.workspace}${context.symbol ? `, symbol=${context.symbol}` : ''}${context.sessionDate ? `, session=${context.sessionDate}` : ''}`,
+    `[검증 사실 목록]\n${JSON.stringify(safeFacts)}${portfolioBlock}`,
+  ].join('\n');
+
+  return {
+    model: AI_MODEL,
+    max_tokens: 1600,
+    stream: false,
+    system,
+    messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
+  };
+}
+
+export async function handleAiBudget(
+  request: Request,
+  env: Partial<WorkerEnv>,
+  origin: string,
+  nowMs = Date.now(),
+): Promise<Response> {
+  if (origin && !resolveAllowedOrigin(origin, env)) {
+    return errorResponse('Origin not allowed', 403, origin, env);
+  }
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { ...getCorsHeaders(origin, env), ...SECURITY_HEADERS } });
+  }
+  if (request.method !== 'GET') {
+    return errorResponse('GET required', 405, origin, env);
+  }
+  if (!env.AIO_QUOTA_DO) {
+    return errorResponse('atomic AI quota is not configured', 503, origin, env, {}, 'quota_unavailable');
+  }
+  const clientIp = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (!(await enforceRateLimit(env.RATE_LIMIT_DATA, budgetRateLimitMap, 60, clientIp, nowMs))) {
+    return errorResponse('Too many budget requests', 429, origin, env, { 'Retry-After': '60' }, 'rate_limit');
+  }
+  const dayKey = `claude:${new Date(nowMs).toISOString().slice(0, 10)}`;
+  const cors = getCorsHeaders(origin, env, EXPOSED_AI_HEADERS);
+  if (budgetMemo && budgetMemo.dayKey === dayKey && nowMs < budgetMemo.expiresAtMs) {
+    return jsonResponse(budgetMemo.status, 200, { ...cors, 'Cache-Control': 'no-store' });
+  }
+  try {
+    const stub = getQuotaStub(env);
+    const monthlyCapMicroUsd = aiMonthlyBudgetMicroUsd(env);
+    const statusRes = await stub.fetch('https://aio-quota.internal/status', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ dayKey, monthlyCapMicroUsd }),
+    });
+    if (!statusRes.ok) return errorResponse('AI budget status unavailable', 503, origin, env);
+    const body = (await statusRes.json()) as { budget?: AiBudgetStatus };
+    if (!body.budget) return errorResponse('AI budget status unavailable', 503, origin, env);
+    budgetMemo = { dayKey, status: body.budget, expiresAtMs: nowMs + 20_000 };
+    return jsonResponse(body.budget, 200, { ...cors, 'Cache-Control': 'no-store' });
+  } catch {
+    return errorResponse('AI budget status unavailable', 503, origin, env);
+  }
+}
 
 const EXPOSED_AI_HEADERS = [
   AI_HEADERS.maxTokens,
@@ -339,6 +424,22 @@ export async function handleAi(
     return errorResponse('JSON object required', 400, origin, env);
   }
 
+  let contextualRequest: { prompt: string; context: AiRequestContext } | null = null;
+  let anthropicPayload: Record<string, unknown> = parsedBody;
+  if (typeof parsedBody['prompt'] === 'string' && isPlainRecord(parsedBody['context'])) {
+    const promptStr = parsedBody['prompt'].trim();
+    if (!promptStr) return errorResponse('prompt must be non-empty', 400, origin, env);
+    const ctxParsed = AiRequestContextSchema.safeParse(parsedBody['context']);
+    if (!ctxParsed.success) {
+      return errorResponse('invalid AI context payload', 400, origin, env);
+    }
+    const sanitizedContext: AiRequestContext = ctxParsed.data.includePortfolio
+      ? ctxParsed.data
+      : { ...ctxParsed.data, portfolioSummary: null, excludedFields: ['trades', 'cashBalances', 'thesisNotes'] };
+    contextualRequest = { prompt: promptStr, context: sanitizedContext };
+    anthropicPayload = buildContextualAnthropicBody(promptStr, sanitizedContext);
+  }
+
   let budget: PreparedAiBudget;
   let cap: number;
   let clientCap: number;
@@ -352,7 +453,7 @@ export async function handleAi(
     );
     quotaInteger(env.AI_MAX_OUTPUT_TOKENS, 4_000, AI_MAX_OUTPUT_TOKENS_LIMIT);
     backstops = aiDailyBackstops(env);
-    budget = prepareAiBudget(parsedBody, env);
+    budget = prepareAiBudget(anthropicPayload, env);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'invalid AI request';
     const isConfigError = /configuration|monthly AI budget/.test(message);
@@ -473,6 +574,38 @@ export async function handleAi(
         monthlyCapMicroUsd: budget.monthlyCapMicroUsd,
       });
     });
+    if (contextualRequest && upstream.ok) {
+      const upstreamJson = (await upstream.json()) as {
+        model?: string;
+        content?: Array<{ type?: string; text?: string }>;
+        usage?: { server_tool_use?: { web_search_requests?: number } };
+      };
+      const textParts = Array.isArray(upstreamJson.content)
+        ? upstreamJson.content
+            .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
+            .map((b) => b.text as string)
+        : [];
+      const content = textParts.join('\n\n').trim();
+      const verification = verifyAiProse(content, contextualRequest.context.facts, {
+        allowedSymbols: contextualRequest.context.symbol ? [contextualRequest.context.symbol] : [],
+        allowedDates: contextualRequest.context.sessionDate ? [contextualRequest.context.sessionDate] : [],
+      });
+      const rawSearches = Number(upstreamJson.usage?.server_tool_use?.web_search_requests ?? 0);
+      const searchCount = Number.isFinite(rawSearches) ? Math.max(0, Math.min(2, Math.trunc(rawSearches))) : 0;
+      const envelope = AiResponseEnvelopeSchema.parse({
+        schemaVersion: 'ai-envelope.v2',
+        role: contextualRequest.context.role,
+        model: typeof upstreamJson.model === 'string' && upstreamJson.model ? upstreamJson.model : budget.body.model,
+        generatedAt: new Date(nowMs).toISOString(),
+        content,
+        claims: verification.claims,
+        verified: verification.verified,
+        rejectedIssues: verification.rejectedIssues,
+        budget: reservation.budget,
+        searchCount,
+      });
+      return jsonResponse(envelope, 200, { ...metaHeaders, 'Cache-Control': 'no-store' });
+    }
     const responseHeaders = new Headers(metaHeaders);
     responseHeaders.set('Content-Type', upstream.headers.get('content-type') ?? 'application/json');
     const upstreamRetryAfter = upstream.headers.get('retry-after');

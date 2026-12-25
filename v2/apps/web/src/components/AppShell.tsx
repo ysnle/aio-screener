@@ -180,6 +180,7 @@ export function AppShell({
           <NavLink
             to="/today"
             title="AIO Screener"
+            aria-label="AIO Screener 홈"
             className="flex min-w-0 items-center gap-2.5 text-[var(--text-primary)] no-underline"
           >
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] font-mono text-[12px] font-bold tracking-tight text-[var(--accent-ink)] ring-1 ring-inset ring-white/15">
@@ -217,6 +218,7 @@ export function AppShell({
                 to={item.to}
                 end={item.to === '/today'}
                 title={item.label}
+                aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={`aio-sidebar-link flex items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-[14px] no-underline ${
                   active
@@ -244,9 +246,16 @@ export function AppShell({
               </div>
               <div className="flex flex-col gap-0.5">
                 {sidebarStocks.items.map(({ symbol, watched, row }) => {
-                  const symActive =
-                    location.pathname.toUpperCase() === `/STOCK/${symbol}` ||
-                    location.pathname.toUpperCase().startsWith(`/STOCK/${encodeURIComponent(symbol)}`);
+                  let activeRouteSym: string | null = null;
+                  if (location.pathname.toUpperCase().startsWith('/STOCK/')) {
+                    const seg = location.pathname.slice('/stock/'.length).split('/')[0] ?? '';
+                    try {
+                      activeRouteSym = decodeURIComponent(seg).toUpperCase();
+                    } catch {
+                      activeRouteSym = seg.toUpperCase();
+                    }
+                  }
+                  const symActive = activeRouteSym === symbol.toUpperCase();
                   return (
                     <NavLink
                       key={symbol}
@@ -284,6 +293,7 @@ export function AppShell({
           <NavLink
             to="/library"
             title="리서치"
+            aria-label="리서치"
             aria-current={isLibraryActive ? 'page' : undefined}
             className={`aio-sidebar-link flex items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-[14px] no-underline ${
               isLibraryActive

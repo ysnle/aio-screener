@@ -28,8 +28,8 @@ last_verified: 2026-12-24
 
 ## Workspace
 
-- Context documents: 31; use the AGENTS.md routing table to select references.
-- Skills: 8; command wrappers: 8; agent profiles: 4.
+- Context documents: 32; use the AGENTS.md routing table to select references.
+- Skills: 8; command wrappers: 10; agent profiles: 4.
 - Workflows: 18; CI scripts: 226.
 - Ledgers: latest rule R756; latest postmortem P3128; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
