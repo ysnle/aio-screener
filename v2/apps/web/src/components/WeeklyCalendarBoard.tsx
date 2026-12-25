@@ -1,9 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Clock, ExternalLink, ListFilter } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  ListFilter,
+  Plus,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { CalendarEvent, IsoDay } from '@aio/contracts';
 import { kstWallClock } from '@aio/domain';
 import { computeDDay, formatShortDate, isRealStockSymbol } from '@/lib/format';
+import { useVaultStore } from '@/store/vault';
 import { StatusBadge } from './StatusBadge';
 
 interface WeeklyCalendarBoardProps {
@@ -79,8 +91,25 @@ function formatDayBadge(targetIso: string, todayKst: IsoDay): { text: string; to
 }
 
 export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyCalendarBoardProps) {
-  const [viewMode, setViewMode] = useState<'week' | '30d'>('week');
+  const [viewMode, setViewMode] = useState<'week' | 'month' | '30d'>('week');
   const [showMinorEarnings, setShowMinorEarnings] = useState(false);
+  const [addFormOpen, setAddFormOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDate, setNewDate] = useState<string>('');
+  const [newSymbol, setNewSymbol] = useState('');
+
+  const watchlists = useVaultStore((s) => s.watchlists);
+  const personalEvents = useVaultStore((s) => s.personalEvents);
+  const addPersonalEvent = useVaultStore((s) => s.addPersonalEvent);
+  const deletePersonalEvent = useVaultStore((s) => s.deletePersonalEvent);
+
+  const watchedSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const w of watchlists) {
+      for (const sym of w.symbols) s.add(sym.trim().toUpperCase());
+    }
+    return s;
+  }, [watchlists]);
 
   const todayKst = useMemo<IsoDay>(() => {
     const kst = kstWallClock(nowMs ?? Date.now()).date;
@@ -88,61 +117,147 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
     return kst >= referenceSession ? kst : referenceSession;
   }, [nowMs, referenceSession]);
 
+  const [monthCursor, setMonthCursor] = useState<{ year: number; month: number }>(() => ({
+    year: Number(todayKst.slice(0, 4)),
+    month: Number(todayKst.slice(5, 7)), // 1..12
+  }));
+  const [selectedMonthDay, setSelectedMonthDay] = useState<IsoDay>(todayKst);
+
+  // Merge official events with user's local personal events
+  const mergedEvents = useMemo<readonly CalendarEvent[]>(() => {
+    const custom: CalendarEvent[] = personalEvents.map((pe) => ({
+      id: `personal:${pe.id}`,
+      date: pe.date,
+      market: pe.symbol && /\.(KS|KQ)$/.test(pe.symbol) ? 'KR' : 'US',
+      kind: 'other',
+      title: pe.title,
+      importance: 'high',
+      symbol: pe.symbol ?? null,
+      detail: pe.memo ?? '내 일정',
+    }));
+    return [...events, ...custom];
+  }, [events, personalEvents]);
+
+  const isPersonalEvent = (ev: CalendarEvent) => ev.id.startsWith('personal:');
+  const isWatchedEvent = (ev: CalendarEvent) =>
+    Boolean(ev.symbol && watchedSet.has(ev.symbol.toUpperCase()));
+
   const weekStart = useMemo(() => mondayOfWeek(todayKst), [todayKst]);
   const weekDays = useMemo(() => {
     const all7 = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
     const weekdays = all7.slice(0, 5);
     const sat = all7[5]!;
     const sun = all7[6]!;
-    const hasSat = events.some((e) => e.date === sat && (showMinorEarnings || isCoreEvent(e)));
-    const hasSun = events.some((e) => e.date === sun && (showMinorEarnings || isCoreEvent(e)));
+    const hasSat = mergedEvents.some((e) => e.date === sat && (showMinorEarnings || isCoreEvent(e) || isWatchedEvent(e)));
+    const hasSun = mergedEvents.some((e) => e.date === sun && (showMinorEarnings || isCoreEvent(e) || isWatchedEvent(e)));
     return [...weekdays, ...(hasSat ? [sat] : []), ...(hasSun ? [sun] : [])];
-  }, [events, showMinorEarnings, weekStart]);
+  }, [mergedEvents, showMinorEarnings, weekStart, watchedSet]);
 
   const weekEnd = addDays(weekStart, 6);
 
   const weekEventsAll = useMemo(
-    () => sortEvents(events.filter((e) => e.date >= weekStart && e.date <= weekEnd)),
-    [events, weekEnd, weekStart],
+    () => sortEvents(mergedEvents.filter((e) => e.date >= weekStart && e.date <= weekEnd)),
+    [mergedEvents, weekEnd, weekStart],
   );
 
   const minorCountThisWeek = useMemo(
-    () => weekEventsAll.filter((e) => !isCoreEvent(e)).length,
-    [weekEventsAll],
+    () => weekEventsAll.filter((e) => !isCoreEvent(e) && !isWatchedEvent(e)).length,
+    [weekEventsAll, watchedSet],
   );
 
   // Headline upcoming highlights (today or later within next 10 days: macro, central bank, holiday)
   const keyHighlights = useMemo(() => {
     const cutoff10 = addDays(todayKst, 10);
     return sortEvents(
-      events.filter(
+      mergedEvents.filter(
         (e) =>
           e.date >= todayKst &&
           e.date <= cutoff10 &&
           (e.kind === 'central_bank' || e.kind === 'macro' || e.kind === 'holiday'),
       ),
     ).slice(0, 4);
-  }, [events, todayKst]);
+  }, [mergedEvents, todayKst]);
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const d of weekDays) map.set(d, []);
     for (const ev of weekEventsAll) {
-      if (!showMinorEarnings && !isCoreEvent(ev)) continue;
+      if (!showMinorEarnings && !isCoreEvent(ev) && !isWatchedEvent(ev)) continue;
       const bucket = map.get(ev.date);
       if (bucket) bucket.push(ev);
     }
     return map;
-  }, [showMinorEarnings, weekDays, weekEventsAll]);
+  }, [showMinorEarnings, weekDays, weekEventsAll, watchedSet]);
+
+  // Monthly 6-week Mon..Sun grid cells
+  const monthGrid = useMemo(() => {
+    const firstIso = `${monthCursor.year}-${String(monthCursor.month).padStart(2, '0')}-01` as IsoDay;
+    const gridStart = mondayOfWeek(firstIso);
+    const cells: { date: IsoDay; inMonth: boolean; items: CalendarEvent[] }[] = [];
+    const byDate = new Map<string, CalendarEvent[]>();
+    for (const ev of mergedEvents) {
+      if (!showMinorEarnings && !isCoreEvent(ev) && !isWatchedEvent(ev)) continue;
+      const arr = byDate.get(ev.date) ?? [];
+      arr.push(ev);
+      byDate.set(ev.date, arr);
+    }
+    for (let i = 0; i < 42; i += 1) {
+      const d = addDays(gridStart, i);
+      const inMonth = Number(d.slice(0, 4)) === monthCursor.year && Number(d.slice(5, 7)) === monthCursor.month;
+      cells.push({ date: d, inMonth, items: sortEvents(byDate.get(d) ?? []) });
+    }
+    // Trim trailing 6th week if completely outside current month
+    const lastWeekInMonth = cells.slice(35).some((c) => c.inMonth);
+    return lastWeekInMonth ? cells : cells.slice(0, 35);
+  }, [mergedEvents, monthCursor.month, monthCursor.year, showMinorEarnings, watchedSet]);
+
+  const selectedMonthItems = useMemo(
+    () =>
+      sortEvents(
+        mergedEvents.filter(
+          (e) =>
+            e.date === selectedMonthDay &&
+            (showMinorEarnings || isCoreEvent(e) || isWatchedEvent(e)),
+        ),
+      ),
+    [mergedEvents, selectedMonthDay, showMinorEarnings, watchedSet],
+  );
 
   const upcoming30d = useMemo(() => {
     const cutoff30 = addDays(todayKst, 30);
     return sortEvents(
-      events.filter((e) => e.date >= todayKst && e.date <= cutoff30 && (showMinorEarnings || isCoreEvent(e))),
+      mergedEvents.filter(
+        (e) =>
+          e.date >= todayKst &&
+          e.date <= cutoff30 &&
+          (showMinorEarnings || isCoreEvent(e) || isWatchedEvent(e)),
+      ),
     );
-  }, [events, showMinorEarnings, todayKst]);
+  }, [mergedEvents, showMinorEarnings, todayKst, watchedSet]);
 
   const weekRangeLabel = `${formatShortDate(weekStart)}(월) – ${formatShortDate(addDays(weekStart, 4))}(금)`;
+
+  const shiftMonth = (delta: number) => {
+    setMonthCursor((prev) => {
+      const dt = new Date(Date.UTC(prev.year, prev.month - 1 + delta, 1));
+      return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1 };
+    });
+  };
+
+  const handleAddPersonal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetDate = (newDate || selectedMonthDay || todayKst) as IsoDay;
+    if (!newTitle.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return;
+    addPersonalEvent({
+      date: targetDate,
+      title: newTitle.trim(),
+      symbol: newSymbol.trim().toUpperCase() || undefined,
+    });
+    setNewTitle('');
+    setNewSymbol('');
+    setAddFormOpen(false);
+    setSelectedMonthDay(targetDate);
+  };
 
   return (
     <section className="aio-card p-4 sm:p-5" aria-label="주간 시장 캘린더 및 주요 일정">
@@ -164,6 +279,22 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setNewDate((prev) => prev || selectedMonthDay || todayKst);
+              setAddFormOpen((v) => !v);
+            }}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border px-2.5 py-1 text-[11.5px] font-semibold ${
+              addFormOpen
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+            }`}
+          >
+            <Plus className="h-3 w-3" aria-hidden="true" />
+            내 일정 추가
+          </button>
+
           {minorCountThisWeek > 0 ? (
             <button
               type="button"
@@ -182,7 +313,8 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
           <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5 text-[11.5px]">
             {(
               [
-                ['week', '주간 캘린더'],
+                ['week', '주간'],
+                ['month', '월간'],
                 ['30d', '향후 30일'],
               ] as const
             ).map(([mode, label]) => (
@@ -202,6 +334,54 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
           </div>
         </div>
       </div>
+
+      {/* Inline Personal Event Quick-Add Form */}
+      {addFormOpen ? (
+        <form
+          onSubmit={handleAddPersonal}
+          className="mb-3.5 flex flex-wrap items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-subtle)]/65 p-2.5 text-[12px]"
+        >
+          <input
+            type="date"
+            value={newDate || todayKst}
+            onChange={(e) => setNewDate(e.target.value)}
+            aria-label="내 일정 날짜"
+            required
+            className="h-8 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 font-mono text-[12px] text-[var(--text-primary)]"
+          />
+          <input
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="내 일정 제목 (예: NVDA 실적 리뷰, 리밸런싱 점검)"
+            aria-label="내 일정 제목"
+            required
+            className="h-8 min-w-[200px] flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[12px] text-[var(--text-primary)]"
+          />
+          <input
+            type="text"
+            value={newSymbol}
+            onChange={(e) => setNewSymbol(e.target.value)}
+            placeholder="종목(선택, 예: NVDA)"
+            aria-label="관련 종목"
+            className="h-8 w-[124px] rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 font-mono text-[12px] text-[var(--text-primary)]"
+          />
+          <button
+            type="submit"
+            className="h-8 cursor-pointer rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-3 text-[12px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+          >
+            저장
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddFormOpen(false)}
+            aria-label="내 일정 입력 닫기"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </form>
+      ) : null}
 
       {/* Pinned Key Highlights Ribbon (shown above the Mon-Fri grid; omitted in 30d agenda to prevent row duplication) */}
       {viewMode === 'week' && keyHighlights.length > 0 ? (
@@ -321,12 +501,29 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
                           className="rounded-[6px] border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)] px-2 py-1.5"
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <StatusBadge tone={km.tone} className="px-1.5 py-0 text-[9.5px]">
-                              {km.label}
-                            </StatusBadge>
-                            <span className="font-mono text-[10px] font-semibold text-[var(--text-muted)]">
-                              {ev.market}
-                            </span>
+                            <div className="flex items-center gap-1">
+                              <StatusBadge tone={isPersonalEvent(ev) ? 'good' : km.tone} className="px-1.5 py-0 text-[9.5px]">
+                                {isPersonalEvent(ev) ? '내 일정' : km.label}
+                              </StatusBadge>
+                              {isWatchedEvent(ev) ? (
+                                <Star className="h-3 w-3 fill-[var(--status-warn)] text-[var(--status-warn)]" aria-label="관심 종목" />
+                              ) : null}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <span className="font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+                                {ev.market}
+                              </span>
+                              {isPersonalEvent(ev) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => deletePersonalEvent(ev.id.replace('personal:', ''))}
+                                  aria-label="내 일정 삭제"
+                                  className="inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:text-[var(--status-bad)]"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              ) : null}
+                            </div>
                           </div>
                           <div className="mt-1 text-[12px] font-semibold leading-snug text-[var(--text-primary)]">
                             {ev.symbol && isRealStockSymbol(ev.symbol) ? (
@@ -361,8 +558,161 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
             );
           })}
         </div>
+      ) : viewMode === 'month' ? (
+        /* View Mode 2: Monthly 4-Color Layer Grid + Selected Day Agenda */
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                aria-label="이전 달"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="tabular min-w-[96px] text-center font-mono text-[13.5px] font-bold text-[var(--text-primary)]">
+                {monthCursor.year}년 {monthCursor.month}월
+              </span>
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                aria-label="다음 달"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMonthCursor({ year: Number(todayKst.slice(0, 4)), month: Number(todayKst.slice(5, 7)) });
+                  setSelectedMonthDay(todayKst);
+                }}
+                className="ml-1 cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                오늘
+              </button>
+            </div>
+
+            {/* 4-Color Legend */}
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[var(--accent)]" />거시·중앙은행</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[var(--status-warn)]" />실적</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[var(--status-good)]" />내 일정</span>
+              <span className="inline-flex items-center gap-1"><Star className="h-2.5 w-2.5 fill-[var(--status-warn)] text-[var(--status-warn)]" />관심종목</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[var(--text-muted)]">
+            {['월', '화', '수', '목', '금', '토', '일'].map((d) => (
+              <div key={d} className="py-1">{d}</div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {monthGrid.map((cell) => {
+              const isToday = cell.date === todayKst;
+              const isSelected = cell.date === selectedMonthDay;
+              const hasMacro = cell.items.some((e) => !isPersonalEvent(e) && (e.kind === 'macro' || e.kind === 'central_bank' || e.kind === 'holiday'));
+              const hasEarn = cell.items.some((e) => e.kind === 'earnings');
+              const hasPersonal = cell.items.some((e) => isPersonalEvent(e));
+              const hasWatched = cell.items.some((e) => isWatchedEvent(e));
+              return (
+                <button
+                  key={cell.date}
+                  type="button"
+                  onClick={() => setSelectedMonthDay(cell.date)}
+                  className={`flex min-h-[54px] cursor-pointer flex-col items-start justify-between rounded-[var(--radius-control)] border p-1.5 text-left transition-colors ${
+                    isSelected
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]/55'
+                      : isToday
+                        ? 'border-[var(--accent)]/60 bg-[var(--bg-surface)]'
+                        : cell.inMonth
+                          ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]'
+                          : 'border-transparent bg-[var(--bg-subtle)]/35 opacity-45'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span
+                      className={`tabular font-mono text-[11.5px] font-semibold ${
+                        isToday ? 'text-[var(--accent)] font-bold' : 'text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {Number(cell.date.slice(8, 10))}
+                    </span>
+                    {cell.items.length > 0 ? (
+                      <span className="tabular font-mono text-[9.5px] text-[var(--text-muted)]">
+                        {cell.items.length}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {hasMacro ? <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> : null}
+                    {hasEarn ? <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-warn)]" /> : null}
+                    {hasPersonal ? <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-good)]" /> : null}
+                    {hasWatched ? <Star className="h-2.5 w-2.5 fill-[var(--status-warn)] text-[var(--status-warn)]" /> : null}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Date Detail List */}
+          <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="tabular font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
+                {selectedMonthDay} ({WEEKDAY_KO[weekdayOf(selectedMonthDay)]}) 일정 ({selectedMonthItems.length}건)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewDate(selectedMonthDay);
+                  setAddFormOpen(true);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[11.5px] font-semibold text-[var(--accent)] hover:underline"
+              >
+                <Plus className="h-3 w-3" />이 날짜에 내 일정 추가
+              </button>
+            </div>
+            {selectedMonthItems.length === 0 ? (
+              <p className="m-0 text-[12px] text-[var(--text-muted)]">예정된 공식·개인 일정이 없습니다.</p>
+            ) : (
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[12.5px]">
+                {selectedMonthItems.map((ev) => {
+                  const km = KIND_META[ev.kind] ?? KIND_META.other!;
+                  return (
+                    <li key={ev.id} className="flex items-center justify-between gap-2 rounded bg-[var(--bg-surface)] px-2.5 py-1.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <StatusBadge tone={isPersonalEvent(ev) ? 'good' : km.tone} className="px-1.5 py-0 text-[10px]">
+                          {isPersonalEvent(ev) ? '내 일정' : km.label}
+                        </StatusBadge>
+                        {isWatchedEvent(ev) ? (
+                          <Star className="h-3 w-3 shrink-0 fill-[var(--status-warn)] text-[var(--status-warn)]" />
+                        ) : null}
+                        <span className="truncate font-semibold text-[var(--text-primary)]">{ev.title}</span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                        {ev.timeKst ? <span className="tabular">{ev.timeKst}</span> : null}
+                        {isPersonalEvent(ev) ? (
+                          <button
+                            type="button"
+                            onClick={() => deletePersonalEvent(ev.id.replace('personal:', ''))}
+                            aria-label="내 일정 삭제"
+                            className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:text-[var(--status-bad)]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
       ) : (
-        /* View Mode 2: 30-Day Chronological Agenda */
+        /* View Mode 3: 30-Day Chronological Agenda */
         <div className="aio-scroll max-h-[340px] overflow-y-auto pr-1">
           {upcoming30d.length === 0 ? (
             <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-6 text-center text-[12.5px] text-[var(--text-secondary)]">

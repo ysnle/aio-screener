@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWorkspaceState } from './workspace-state-lib.mjs';
+import { collectAiOpsHealth } from './ai-ops-health.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -132,12 +133,20 @@ export function formatMarkdown(report) {
     `- **Classic Boot Scripts**: ${report.boot.classicRawBytes?.toLocaleString() ?? '?'} B raw / ${report.boot.classicGzipBytes?.toLocaleString() ?? '?'} B gzip`,
     `- **Unused CSS**: ${report.css.rules} rules, ${report.css.selectors} selectors, ${report.css.bytes.toLocaleString()} bytes`,
     `- **Classic Dead Code**: ${report.deadCode.skipped ? 'skipped' : `${report.deadCode.candidates} candidates (${report.deadCode.lines} lines)`}`,
+    `- **AI Operations Health**: ${report.aiOps ? `[${report.aiOps.status.toUpperCase()}] ${report.aiOps.screenReadings.verified}/${report.aiOps.screenReadings.total} readings verified (${report.aiOps.screenReadings.blocked} blocked), batch spend ${report.aiOps.activeMonth || 'n/a'} $${report.aiOps.budgetSummary.trackedBatchUsd.toFixed(4)} (${report.aiOps.budgetSummary.trackedBatchPercent}% of $${report.aiOps.budgetSummary.softTargetUsd} target)` : 'unavailable'}`,
     `- **Git Worktrees (${report.worktrees.total ?? 0})**: main=${report.worktrees.counts?.main || 0}, prunable=${report.worktrees.counts?.prunable || 0}, clean-merged=${report.worktrees.counts?.['clean-merged'] || 0}, clean-unmerged=${report.worktrees.counts?.['clean-unmerged'] || 0}, dirty=${report.worktrees.counts?.dirty || 0}`,
     ''
   ];
   if (report.boot.topInputs?.length) {
     lines.push('## Top Boot Module Inputs (Next Lazy-Split Candidates)', '');
     for (const item of report.boot.topInputs) lines.push(`- \`${item.file}\` — ${item.bytes.toLocaleString()} B`);
+    lines.push('');
+  }
+  if (report.aiOps && (report.aiOps.alerts.length || report.aiOps.warnings.length)) {
+    lines.push('## AI Operations & Token Efficiency Flags', '');
+    for (const item of report.aiOps.alerts) lines.push(`- [ALERT] ${item}`);
+    for (const item of report.aiOps.warnings) lines.push(`- [WARN] ${item}`);
+    for (const item of report.aiOps.recommendations) lines.push(`- [TIP] ${item}`);
     lines.push('');
   }
   const safePrune = (report.worktrees.items || []).filter((w) => w.status === 'prunable' || w.status === 'clean-merged');
@@ -205,6 +214,7 @@ function main() {
     boot: auditBootBudget(),
     css: auditUnusedCss(),
     deadCode: auditDeadCode(),
+    aiOps: collectAiOpsHealth(root),
     worktrees: args.has('--prune-safe') ? auditWorktrees() : worktrees,
     ...(pruned.length ? { pruned } : {})
   };

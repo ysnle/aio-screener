@@ -84,6 +84,8 @@
   button,
   a,
   select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
   }
 
@@ -192,11 +194,15 @@
   display: none;
 }
 
-/* Tablet: 768px - 1023px -> 64px compact icon rail */
+.aio-sidebar-rail-label {
+  display: none;
+}
+
+/* Tablet (iPad Portrait): 768px - 1023px -> 68px icon+caption rail */
 @media (max-width: 1023px) and (min-width: 768px) {
   .aio-shell,
   .aio-shell[data-sidebar="collapsed"] {
-    grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr);
+    grid-template-columns: 68px minmax(0, 1fr);
   }
 
   .aio-sidebar-label,
@@ -206,8 +212,25 @@
     display: none;
   }
 
+  .aio-sidebar-rail-label {
+    display: block;
+    font-size: 10px;
+    line-height: 1.1;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
   .aio-sidebar-link {
+    flex-direction: column;
     justify-content: center;
+    gap: 2px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    min-height: 52px;
+  }
+
+  .aio-topbar {
+    padding: 0 16px;
   }
 }
 
@@ -224,7 +247,7 @@
   }
 
   .aio-topbar {
-    padding: 0 12px;
+    padding: 0 10px;
     gap: 6px;
   }
 
@@ -247,6 +270,20 @@
     border-top: 1px solid var(--border-subtle);
     z-index: 40;
   }
+}
+
+/* Smooth offscreen paint skip on tall scroll pages without affecting overlays */
+.aio-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+.aio-no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.aio-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Card & Surface Utilities */
@@ -346,6 +383,8 @@
 .aio-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 .aio-scroll::-webkit-scrollbar {
@@ -409,21 +448,4 @@
 }
 .bg-dir-down {
   background-color: var(--dir-down-bg);
-}
-
-/* Clean subtle scrollbars */
-.aio-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-.aio-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.aio-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--border-strong);
-  border-radius: 999px;
-}
-.aio-scroll::-webkit-scrollbar-track {
-  background: transparent;
 }

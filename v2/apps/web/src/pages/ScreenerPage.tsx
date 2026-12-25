@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   flexRender,
@@ -135,6 +135,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const [nlChips, setNlChips] = useState<string[]>([]);
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
+  const deferredSearchText = useDeferredValue(searchText);
   const [sectorFilter, setSectorFilter] = useState('ALL');
   const [themeFilter, setThemeFilter] = useState('ALL');
   const [requestedDiff, setDiffFilter] = useState<DiffFilter>(() => {
@@ -145,11 +146,15 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [trendCollapsed, setTrendCollapsed] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [trendCollapsed, setTrendCollapsed] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerWidth < 1024,
+  );
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingState>([{ id: 'rankPercentile', desc: true }]);
 
   const parentRef = useRef<HTMLDivElement | null>(null);
+  const mobileParentRef = useRef<HTMLDivElement | null>(null);
 
   const watchedSet = useMemo(() => {
     const s = new Set<string>();
@@ -278,7 +283,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       for (const k of diffResult.kept) keptSet.add(k);
     }
 
-    const q = searchText.trim().toLowerCase();
+    const q = deferredSearchText.trim().toLowerCase();
     const out: JoinedScreenerRow[] = [];
     for (const ev of runResult.evaluations) {
       const stock = stockMap.get(ev.symbol.toUpperCase());
@@ -320,7 +325,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       out.push({ stock, evaluation: ev, diffTag, diffReason });
     }
     return out;
-  }, [diffFilter, diffResult, marketRows, rules.length, runResult, searchText, sectorFilter, themeFilter]);
+  }, [deferredSearchText, diffFilter, diffResult, marketRows, rules.length, runResult, sectorFilter, themeFilter]);
 
   const selectedEntry = useMemo(
     () => (selectedSymbol ? joinedRows.find((r) => r.stock.symbol === selectedSymbol) ?? null : null),
@@ -580,8 +585,15 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     overscan: 14,
   });
 
+  const mobileCardVirtualizer = useVirtualizer({
+    count: tableRows.length,
+    getScrollElement: () => mobileParentRef.current,
+    estimateSize: () => 96,
+    overscan: 10,
+  });
+
   const hiddenSearchMatches = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
+    const q = deferredSearchText.trim().toLowerCase();
     if (!q || joinedRows.length > 0) return [];
     return marketRows
       .filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
@@ -645,7 +657,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto">
+        <div className="aio-no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto max-md:order-last max-md:w-full">
           {DEFAULT_PRESETS.map((preset) => (
             <button
               key={preset.screenId}
@@ -672,8 +684,23 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          조건 빌더
+          <span>조건</span>
           <span className="tabular rounded bg-[var(--bg-subtle)] px-1 text-[11px]">{rules.length}</span>
+        </button>
+
+        {/* Mobile secondary filter toggle (Natural Language + Sector + Theme) */}
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          aria-expanded={mobileFiltersOpen}
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 text-[12px] font-medium md:hidden ${
+            mobileFiltersOpen || sectorFilter !== 'ALL' || themeFilter !== 'ALL' || nlChips.length > 0
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          필터
         </button>
 
         {/* Natural Language Filter Input */}
@@ -682,7 +709,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             e.preventDefault();
             applyNaturalQuery();
           }}
-          className="flex min-w-[200px] flex-1 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5"
+          className={`${mobileFiltersOpen ? 'flex w-full' : 'hidden'} min-w-[200px] flex-1 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 md:flex`}
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <input
@@ -706,7 +733,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           value={sectorFilter}
           onChange={(e) => setSectorFilter(e.target.value)}
           aria-label="섹터 필터"
-          className="h-7 max-w-[130px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)]"
+          className={`${mobileFiltersOpen ? 'block' : 'hidden'} h-7 max-w-[130px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)] md:block`}
         >
           <option value="ALL">전체 섹터</option>
           {availableSectors.map((sec) => (
@@ -719,7 +746,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             value={themeFilter}
             onChange={(e) => setThemeFilter(e.target.value)}
             aria-label="테마 필터"
-            className="h-7 max-w-[120px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)]"
+            className={`${mobileFiltersOpen ? 'block' : 'hidden'} h-7 max-w-[120px] shrink-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11.5px] text-[var(--text-primary)] md:block`}
           >
             <option value="ALL">전체 테마</option>
             {availableThemes.slice(0, 40).map((th) => (
@@ -729,7 +756,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         ) : null}
 
         {/* Search */}
-        <div className="relative w-[140px] shrink-0">
+        <div className="relative min-w-[110px] flex-1 sm:w-[140px] sm:flex-none">
           <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
             type="text"
@@ -747,7 +774,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
-          비교함
+          <span className="hidden sm:inline">비교함</span>
           <span className="tabular font-bold text-[var(--accent)]">{compareSymbols.length}</span>
         </button>
       </div>
@@ -1008,7 +1035,139 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                 선택한 시장({market === 'US' ? '미국' : '한국'})의 종목 스냅샷이 현재 파일에 없습니다.
               </div>
             ) : (
-              <div ref={parentRef} className="aio-scroll min-h-0 flex-1 overflow-auto" role="table" aria-label="스크리너 결과 표">
+              <>
+                {/* Mobile Virtualized Card List (< 768px — zero horizontal scroll, 1-tap inspector) */}
+                <div className="flex min-h-0 flex-1 flex-col md:hidden">
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 py-1.5 text-[11.5px]">
+                    <span className="tabular font-medium text-[var(--text-secondary)]">
+                      표시 <strong className="text-[var(--text-primary)]">{tableRows.length}</strong>종목
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                      <span>정렬</span>
+                      <select
+                        aria-label="모바일 정렬 기준"
+                        value={sorting[0]?.id ?? 'rankPercentile'}
+                        onChange={(e) => setSorting([{ id: e.target.value, desc: true }])}
+                        className="h-7 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                      >
+                        <option value="rankPercentile">팩터 백분위</option>
+                        <option value="ret1d">1D 등락률</option>
+                        <option value="ret1m">1개월 등락률</option>
+                        <option value="ret3m">3개월 등락률</option>
+                        <option value="vs50">50일선 괴리</option>
+                        <option value="rsi">RSI(14)</option>
+                        <option value="opMargin">영업이익률</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div ref={mobileParentRef} className="aio-scroll min-h-0 flex-1 overflow-y-auto px-2.5 py-2" role="list" aria-label="모바일 스크리너 종목 목록">
+                    {tableRows.length === 0 ? (
+                      <div className="p-8 text-center text-[13px] text-[var(--text-secondary)]">
+                        현재 조건·필터에 해당하는 종목이 없습니다.
+                      </div>
+                    ) : (
+                      <div className="relative" style={{ height: `${mobileCardVirtualizer.getTotalSize()}px` }}>
+                        {mobileCardVirtualizer.getVirtualItems().map((vRow) => {
+                          const row = tableRows[vRow.index];
+                          if (!row) return null;
+                          const st = row.original.stock;
+                          const ev = row.original.evaluation;
+                          const isSelected = selectedSymbol === st.symbol;
+                          const isWatched = watchedSet.has(st.symbol.toUpperCase());
+                          const isCompared = compareSymbols.includes(st.symbol);
+                          return (
+                            <div
+                              key={`m-${row.id}`}
+                              role="listitem"
+                              style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: `${vRow.size - 8}px`,
+                                transform: `translateY(${vRow.start}px)`,
+                              }}
+                              onClick={() => setSelectedSymbol(st.symbol)}
+                              className={`flex cursor-pointer flex-col justify-between rounded-[var(--radius-control)] border px-3 py-2 transition-colors ${
+                                isSelected
+                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50'
+                                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] active:bg-[var(--bg-subtle)]'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2">
+                                  <button
+                                    type="button"
+                                    aria-label={isWatched ? `${st.symbol} 관심 해제` : `${st.symbol} 관심 등록`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleWatchSymbol(st.symbol);
+                                    }}
+                                    className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)]"
+                                  >
+                                    <Star
+                                      className={`h-4 w-4 ${isWatched ? 'fill-[var(--status-warn)] text-[var(--status-warn)]' : ''}`}
+                                    />
+                                  </button>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-mono text-[14px] font-bold text-[var(--text-primary)]">
+                                        {st.symbol}
+                                      </span>
+                                      <StatusBadge tone={axisStateToTone(ev.state)} className="px-1.5 py-0 text-[9.5px]">
+                                        {ev.state === 'pass' ? '통과' : ev.state === 'fail' ? '제외' : '부족'}
+                                      </StatusBadge>
+                                    </div>
+                                    <div className="truncate text-[11.5px] text-[var(--text-secondary)]">
+                                      {st.name}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0 text-right tabular">
+                                  <div className="text-[13.5px] font-bold text-[var(--text-primary)]">
+                                    {formatPrice(st.price, st.market)}
+                                  </div>
+                                  <SignedPctText value={st.ret1d} className="text-[12px] font-semibold" />
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-1.5 text-[11px] tabular text-[var(--text-secondary)]">
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                                  <span>
+                                    50일 <SignedPctText value={st.vs50} decimals={1} className="text-[11px]" />
+                                  </span>
+                                  <span>RSI {st.rsi !== null ? Math.round(st.rsi) : '—'}</span>
+                                  <span className="font-semibold text-[var(--text-primary)]">
+                                    팩터 {st.rankPercentile !== null ? `${Math.round(st.rankPercentile)}%` : '—'}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleCompareSymbol(st.symbol);
+                                  }}
+                                  className={`shrink-0 cursor-pointer rounded border px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                                    isCompared
+                                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                                      : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                                  }`}
+                                >
+                                  {isCompared ? '비교중' : '+비교'}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Tablet & Desktop Virtualized Table (>= 768px) */}
+                <div ref={parentRef} className="aio-scroll hidden min-h-0 flex-1 overflow-auto md:block" role="table" aria-label="스크리너 결과 표">
                 <div className={minTableWClass}>
                   {/* Sticky Header — crisp nowrap headers, active sort arrow ONLY */}
                   <div
@@ -1152,18 +1311,25 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                   )}
                 </div>
               </div>
+              </>
             )}
           </DataBoundary>
-          {/* Mobile / narrow horizontal scroll fade affordance */}
-          <div className="aio-scroll-edge-right pointer-events-none absolute bottom-0 right-0 top-0 w-6 xl:hidden" aria-hidden="true" />
+          {/* Tablet horizontal scroll fade affordance */}
+          <div className="aio-scroll-edge-right pointer-events-none absolute bottom-0 right-0 top-0 hidden w-6 md:block xl:hidden" aria-hidden="true" />
         </div>
 
-        {/* Right Evidence Inspector (400px, sticky CTA + rich 2×3 summary + caution explanations) */}
+        {/* Right Evidence Inspector (inline on >= xl, crisp full-height slide-over on iPad/Mobile) */}
         {selectedEntry ? (
-          <aside
-            className="aio-scroll flex w-full max-w-[400px] shrink-0 flex-col overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] max-lg:absolute max-lg:bottom-0 max-lg:right-0 max-lg:top-0 max-lg:z-20 max-lg:shadow-[var(--shadow-popover)]"
-            aria-label="종목 근거 인스펙터"
-          >
+          <>
+            <div
+              className="fixed inset-0 z-40 bg-black/30 xl:hidden"
+              onClick={() => setSelectedSymbol(null)}
+              aria-hidden="true"
+            />
+            <aside
+              className="aio-scroll flex w-full max-w-[400px] shrink-0 flex-col overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] max-xl:fixed max-xl:bottom-0 max-xl:right-0 max-xl:top-0 max-xl:z-50 max-xl:shadow-[var(--shadow-popover)] max-md:inset-0 max-md:max-w-none max-md:border-l-0"
+              aria-label="종목 근거 인스펙터"
+            >
             {/* Sticky Top Bar with ALWAYS-VISIBLE Workspace CTA */}
             <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               <div className="flex items-start justify-between gap-2">
@@ -1403,6 +1569,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               ) : null}
             </div>
           </aside>
+          </>
         ) : null}
       </div>
 

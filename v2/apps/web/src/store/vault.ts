@@ -5,6 +5,7 @@ import {
   type CashBalance,
   type CurrencyCode,
   type FxLeg,
+  type IsoDay,
   type PortfolioRules,
   type SavedScreen,
   type ScreenDefinition,
@@ -17,6 +18,27 @@ import { migrateV1VaultBackup } from '@aio/domain';
 
 export type ThemeMode = 'light' | 'dark';
 export type DirPalette = 'kr' | 'us';
+
+export interface ScrapItem {
+  readonly id: string;
+  readonly kind: 'news' | 'research' | 'filing' | 'principle';
+  readonly headline: string;
+  readonly summaryLines?: readonly string[];
+  readonly source: string;
+  readonly sourceUrl?: string;
+  readonly date: string;
+  readonly symbols: readonly string[];
+  readonly savedAt: string;
+}
+
+export interface PersonalCalendarEvent {
+  readonly id: string;
+  readonly date: IsoDay;
+  readonly title: string;
+  readonly symbol?: string;
+  readonly memo?: string;
+  readonly createdAt: string;
+}
 
 export interface VaultImportResult {
   readonly ok: boolean;
@@ -40,6 +62,8 @@ export interface VaultState {
   rules: PortfolioRules;
   recentSymbols: string[];
   compareSymbols: string[];
+  scraps: ScrapItem[];
+  personalEvents: PersonalCalendarEvent[];
 
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -69,6 +93,12 @@ export interface VaultState {
 
   saveScreen: (definition: ScreenDefinition) => void;
   deleteSavedScreen: (id: string) => void;
+
+  toggleScrap: (item: Omit<ScrapItem, 'savedAt'>) => void;
+  removeScrap: (id: string) => void;
+  isScrapped: (id: string) => boolean;
+  addPersonalEvent: (event: Omit<PersonalCalendarEvent, 'id' | 'createdAt'>) => void;
+  deletePersonalEvent: (id: string) => void;
 
   importVaultJson: (raw: unknown) => VaultImportResult;
   exportVaultV2Json: () => UserVaultBackupV2;
@@ -116,6 +146,8 @@ export const useVaultStore = create<VaultState>()(
       rules: DEFAULT_RULES,
       recentSymbols: [],
       compareSymbols: [],
+      scraps: [],
+      personalEvents: [],
 
       setTheme: (theme) => {
         applyDocumentPreferences(theme, get().dirPalette);
@@ -271,6 +303,50 @@ export const useVaultStore = create<VaultState>()(
 
       deleteSavedScreen: (id) => set((s) => ({ savedScreens: s.savedScreens.filter((x) => x.id !== id) })),
 
+      toggleScrap: (item) => {
+        const cleanId = item.id.trim();
+        if (!cleanId) return;
+        set((s) => {
+          if (s.scraps.some((x) => x.id === cleanId)) {
+            return { scraps: s.scraps.filter((x) => x.id !== cleanId) };
+          }
+          const next: ScrapItem = {
+            ...item,
+            id: cleanId,
+            symbols: item.symbols.map((sym) => sym.trim().toUpperCase()).filter(Boolean),
+            savedAt: new Date().toISOString(),
+          };
+          return { scraps: [next, ...s.scraps].slice(0, 120) };
+        });
+      },
+
+      removeScrap: (id) => set((s) => ({ scraps: s.scraps.filter((x) => x.id !== id) })),
+
+      isScrapped: (id) => get().scraps.some((x) => x.id === id),
+
+      addPersonalEvent: (payload) => {
+        const title = payload.title.trim();
+        if (!title) return;
+        const sym = payload.symbol?.trim().toUpperCase() || undefined;
+        const memo = payload.memo?.trim() || undefined;
+        const next: PersonalCalendarEvent = {
+          id: `pe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          date: payload.date,
+          title,
+          ...(sym ? { symbol: sym } : {}),
+          ...(memo ? { memo } : {}),
+          createdAt: new Date().toISOString(),
+        };
+        set((s) => ({
+          personalEvents: [next, ...s.personalEvents]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(0, 100),
+        }));
+      },
+
+      deletePersonalEvent: (id) =>
+        set((s) => ({ personalEvents: s.personalEvents.filter((x) => x.id !== id) })),
+
       importVaultJson: (raw) => {
         const isDeclaredV2 =
           typeof raw === 'object' &&
@@ -383,6 +459,8 @@ export const useVaultStore = create<VaultState>()(
           savedScreens: [],
           rules: DEFAULT_RULES,
           compareSymbols: [],
+          scraps: [],
+          personalEvents: [],
         }),
     }),
     {
@@ -405,6 +483,8 @@ export const useVaultStore = create<VaultState>()(
           savedScreens: Array.isArray(p.savedScreens) ? p.savedScreens : currentState.savedScreens,
           recentSymbols: Array.isArray(p.recentSymbols) ? p.recentSymbols : currentState.recentSymbols,
           compareSymbols: Array.isArray(p.compareSymbols) ? p.compareSymbols : currentState.compareSymbols,
+          scraps: Array.isArray(p.scraps) ? p.scraps : currentState.scraps,
+          personalEvents: Array.isArray(p.personalEvents) ? p.personalEvents : currentState.personalEvents,
           rules: p.rules && typeof p.rules === 'object' ? p.rules : currentState.rules,
         };
       },

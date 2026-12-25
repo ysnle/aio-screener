@@ -1,0 +1,374 @@
+import {
+  ok,
+  type AiRequestContext,
+  type DailyBrief,
+  type NewsArchiveSnapshot,
+  type ObservationFact,
+  type ScreenerStockRow,
+  type StockDossier,
+  type ThemesSnapshot,
+  type TradeRecord,
+} from '@aio/contracts';
+import { realizeFifoTrades } from '@aio/domain';
+import { sectorLabelKo } from '../lib/format';
+import { buildStockContextFacts } from './shared-ai';
+
+export interface ActiveAiContextPacket {
+  readonly facts: readonly ObservationFact[];
+  readonly contextSummary: string;
+  readonly allowedDates: readonly string[];
+  readonly allowedSymbols: readonly string[];
+  readonly connectedSources: readonly string[];
+}
+
+export interface BuildRichAiContextParams {
+  readonly prompt: string;
+  readonly workspace: AiRequestContext['workspace'];
+  readonly brief: DailyBrief;
+  readonly newsArchive?: NewsArchiveSnapshot | null;
+  readonly themes?: ThemesSnapshot | null;
+  readonly stocks: readonly ScreenerStockRow[];
+  readonly activeStock: ScreenerStockRow | null;
+  readonly activeDossier?: StockDossier | null;
+  readonly includePortfolioStructure?: boolean;
+  readonly trades?: readonly TradeRecord[];
+}
+
+function buildDossierFacts(dossier: StockDossier | null | undefined): ObservationFact[] {
+  if (!dossier) return [];
+  const facts: ObservationFact[] = [];
+  const sym = dossier.symbol.toUpperCase();
+  const add = (
+    id: string,
+    label: string,
+    val: number | null | undefined,
+    unit: 'usd' | 'krw' | 'pct' | 'multiple' | 'score',
+    asOf = dossier.asOf,
+  ) => {
+    if (val === null || val === undefined || !Number.isFinite(val)) return;
+    facts.push({
+      id: `dossier:${sym}:${id}`,
+      label: `${dossier.name || sym} ${label}`,
+      symbol: sym,
+      observation: ok(Number(val.toFixed(2)), { asOf, unit, source: 'stock-dossier' }),
+    });
+  };
+  const dcf = dossier.reverseDcfInputs;
+  add('fcf', '잉여현금흐름(FCF)', dcf.fcf, dossier.market === 'KR' ? 'krw' : 'usd');
+  add('mcap', '시가총액', dcf.marketValue, dossier.market === 'KR' ? 'krw' : 'usd');
+  if (dcf.revenueCagr !== null) add('revCagr', '매출 CAGR', dcf.revenueCagr * 100, 'pct');
+  if (dossier.dupont.state === 'ready' && dossier.dupont.roe !== null) {
+    add('roe', 'DuPont ROE', dossier.dupont.roe * 100, 'pct');
+  }
+  if (dossier.consensus?.impliedGrowthPct !== null && dossier.consensus?.impliedGrowthPct !== undefined) {
+    add('epsGrowth', '컨센서스 EPS 성장률', dossier.consensus.impliedGrowthPct, 'pct');
+  }
+  const latestAnnual = dossier.financials.annual[0];
+  if (latestAnnual) {
+    const label = latestAnnual.fiscalLabel;
+    add('rev', `연간 매출(${label})`, latestAnnual.revenue, dossier.market === 'KR' ? 'krw' : 'usd', latestAnnual.periodEnd);
+    if (latestAnnual.revenue && latestAnnual.revenue > 0 && latestAnnual.operatingIncome !== null) {
+      add('opm', `영업이익률(${label})`, (latestAnnual.operatingIncome / latestAnnual.revenue) * 100, 'pct', latestAnnual.periodEnd);
+    }
+    if (latestAnnual.revenue && latestAnnual.revenue > 0 && latestAnnual.netIncome !== null) {
+      add('netm', `순이익률(${label})`, (latestAnnual.netIncome / latestAnnual.revenue) * 100, 'pct', latestAnnual.periodEnd);
+    }
+  }
+  return facts;
+}
+
+function buildTemperatureFacts(brief: DailyBrief): ObservationFact[] {
+  const mt = brief.marketTemperature;
+  if (!mt) return [];
+  const facts: ObservationFact[] = [];
+  for (const m of mt.markets.slice(0, 3)) {
+    facts.push({
+      id: `temp:${m.id}`,
+      label: `${m.label} 시장 온도`,
+      observation: ok(m.tempScore, { asOf: m.asOf, unit: 'score', source: 'market-temperature' }),
+    });
+  }
+  return facts;
+}
+
+function buildPortfolioStructureSummary(
+  trades: readonly TradeRecord[],
+  stocks: readonly ScreenerStockRow[],
+): string | null {
+  if (trades.length === 0) return null;
+  const fifo = realizeFifoTrades(trades);
+  if (fifo.open.length === 0) return null;
+  const rowMap = new Map<string, ScreenerStockRow>();
+  for (const r of stocks) rowMap.set(r.symbol.toUpperCase(), r);
+
+  // Privacy-safe: compute ONLY relative weights (%) and health counts, NEVER emit currency amounts or cost basis!
+  const qtyBySym = new Map<string, number>();
+  for (const lot of fifo.open) {
+    const sym = lot.symbol.toUpperCase();
+    qtyBySym.set(sym, (qtyBySym.get(sym) ?? 0) + lot.qty);
+  }
+  const vals: Array<{ sym: string; val: number; row?: ScreenerStockRow }> = [];
+  let total = 0;
+  for (const [sym, qty] of qtyBySym.entries()) {
+    const row = rowMap.get(sym);
+    if (!row || row.price === null || row.price <= 0) continue;
+    // Use rough USD-normalized weight proxy only when all same currency, else mark count-only
+    const v = qty * row.price * (row.market === 'KR' ? 1 / 1400 : 1);
+    vals.push({ sym, val: v, row });
+    total += v;
+  }
+  if (vals.length === 0 || total <= 0) return null;
+  vals.sort((a, b) => b.val - a.val);
+
+  const topHoldings = vals
+    .slice(0, 6)
+    .map((x) => `${x.sym} ${((x.val / total) * 100).toFixed(1)}%`)
+    .join(', ');
+
+  const secMap = new Map<string, number>();
+  let above50 = 0;
+  let total50 = 0;
+  for (const x of vals) {
+    const w = (x.val / total) * 100;
+    const sec = x.row?.sector ? sectorLabelKo(x.row.sector) : '기타';
+    secMap.set(sec, (secMap.get(sec) ?? 0) + w);
+    if (x.row?.vs50 !== null && x.row?.vs50 !== undefined) {
+      total50 += 1;
+      if (x.row.vs50 > 0) above50 += 1;
+    }
+  }
+  const topSectors = Array.from(secMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([sec, w]) => `${sec} ${w.toFixed(1)}%`)
+    .join(', ');
+
+  return `사용자 포트폴리오 구조(금액 제외·비중만 동의 제공): 총 ${vals.length}종목 | 상위 비중: ${topHoldings} | 섹터 비중: ${topSectors} | 50일선 상회 비율: ${above50}/${total50}`;
+}
+
+export function buildRichWorkspaceContext(params: BuildRichAiContextParams): ActiveAiContextPacket {
+  const {
+    prompt,
+    workspace,
+    brief,
+    newsArchive,
+    themes,
+    stocks,
+    activeStock,
+    activeDossier,
+    includePortfolioStructure = false,
+    trades = [],
+  } = params;
+
+  const connectedSources: string[] = ['브리핑 원장'];
+  const summaryParts: string[] = [];
+  const extraFacts: ObservationFact[] = [];
+  const allowedDates = new Set<string>([brief.session]);
+  const allowedSymbols = new Set<string>();
+
+  for (const card of brief.indexCards) {
+    allowedDates.add(card.asOf);
+    allowedSymbols.add(card.symbol.replace(/^\^/, ''));
+  }
+
+  // 1. Core Market Regime & Rally & Scenarios
+  summaryParts.push(
+    `[시장 상태 · ${brief.session}] ${brief.marketRegime.verdict} (양호 ${brief.marketRegime.counts.favorable} · 중립 ${brief.marketRegime.counts.neutral} · 부담 ${brief.marketRegime.counts.burden})`,
+  );
+  if (brief.rallyTracking) {
+    summaryParts.push(`반등 추적: ${brief.rallyTracking.phaseLabel} — ${brief.rallyTracking.summary}`);
+  }
+  if (brief.scenarios?.headline) {
+    summaryParts.push(`시나리오: ${brief.scenarios.headline}`);
+  }
+
+  // 2. Market Temperature (5 global indices + transparent components)
+  if (brief.marketTemperature && brief.marketTemperature.markets.length > 0) {
+    connectedSources.push('시장온도 5지수');
+    extraFacts.push(...buildTemperatureFacts(brief));
+    const tempLine = brief.marketTemperature.markets
+      .slice(0, 4)
+      .map((m) => `${m.label} ${m.tempScore.toFixed(0)}°(${m.stateLabel})`)
+      .join(' · ');
+    summaryParts.push(`[글로벌 시장 온도] ${tempLine}`);
+  }
+
+  // 3. Breadth summary (if available)
+  if (brief.marketBreadth && brief.marketBreadth.indices.length > 0) {
+    connectedSources.push('시장 폭');
+    const bLine = brief.marketBreadth.indices
+      .map((idx) => `${idx.name} 50일↑ ${idx.sma50Pct !== null ? `${idx.sma50Pct.toFixed(1)}%` : '—'}`)
+      .join(' · ');
+    summaryParts.push(`[시장 폭] ${bLine}`);
+  }
+
+  // 4. Calendar Ahead
+  const topEvents = (brief.calendarAhead ?? [])
+    .filter((e) => e.importance === 'high' || e.kind === 'macro' || e.kind === 'holiday' || e.kind === 'central_bank')
+    .slice(0, 6);
+  if (topEvents.length > 0) {
+    for (const e of topEvents) allowedDates.add(e.date);
+    summaryParts.push(
+      '[핵심 일정] ' +
+        topEvents.map((e) => `${e.date} ${e.title}${e.timeKst ? `(${e.timeKst})` : ''}`).join(' / '),
+    );
+  }
+
+  // 5. 7-Day Cumulative News Archive + Trend Keywords + AIO PICKs
+  if (newsArchive && newsArchive.items.length > 0) {
+    connectedSources.push(`7일 뉴스 ${newsArchive.totalCount}건`);
+    for (const d of newsArchive.days) allowedDates.add(d.date);
+    const trends = newsArchive.trendKeywords
+      .slice(0, 5)
+      .map((t) => `${t.rank}.${t.keyword}(${t.count}건)`)
+      .join(', ');
+    if (trends) summaryParts.push(`[최근 7일 화두] ${trends}`);
+
+    // Match query/stock-relevant recent stories first, then fill with AIO PICKs
+    const qTokens = prompt
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length >= 2);
+    const symUpper = activeStock?.symbol.toUpperCase() ?? null;
+    const matchedNews = newsArchive.items
+      .filter((it) => {
+        if (symUpper && it.symbols.includes(symUpper)) return true;
+        if (qTokens.length === 0) return false;
+        const hay = `${it.headline} ${(it.summaryLines ?? []).join(' ')}`.toLowerCase();
+        return qTokens.some((tok) => hay.includes(tok));
+      })
+      .slice(0, 4);
+    const chosenNews = matchedNews.length > 0 ? matchedNews : newsArchive.picks.slice(0, 4);
+    if (chosenNews.length > 0) {
+      summaryParts.push(
+        '[관련 최근 7일 소식]\n' +
+          chosenNews
+            .map(
+              (n) =>
+                `- (${n.localDateKst}) ${n.headline}${n.summaryLines?.[0] ? ` — ${n.summaryLines[0]}` : ''}`,
+            )
+            .join('\n'),
+      );
+    }
+  }
+
+  // 6. Themes & AI Supply Chain Snapshot (when loaded)
+  if (themes && (workspace === 'market' || /테마|섹터|공급망|ai|반도체|주도|대만|capex/i.test(prompt))) {
+    connectedSources.push('테마·AI공급망');
+    const leadUs = [...themes.usThemes]
+      .filter((t) => t.ret5dMedian !== null)
+      .sort((a, b) => (b.ret5dMedian ?? -999) - (a.ret5dMedian ?? -999))
+      .slice(0, 4)
+      .map((t) => `${t.name}(5D ${t.ret5dMedian! > 0 ? '+' : ''}${t.ret5dMedian!.toFixed(1)}%)`)
+      .join(', ');
+    if (leadUs) summaryParts.push(`[주도 미국 테마] ${leadUs}`);
+    const capex = themes.aiSupplyChainDashboard?.bigtechCapex;
+    if (capex?.summary) summaryParts.push(`[빅테크 AI CapEx] ${capex.summary}`);
+  }
+
+  // 7. Active / Mentioned Stock + Full StockDossier (Reverse DCF, SEC Briefs, Value Chain!)
+  if (activeStock) {
+    connectedSources.push(`${activeStock.symbol} 지표`);
+    allowedSymbols.add(activeStock.symbol.toUpperCase());
+    allowedDates.add(activeStock.asOf);
+    extraFacts.push(...buildStockContextFacts(activeStock));
+    summaryParts.push(
+      `[대상 종목] ${activeStock.symbol} (${activeStock.name}, ${activeStock.market}, 기준일 ${activeStock.asOf}, 50일선 ${activeStock.vs50?.toFixed(1) ?? '—'}%, RSI ${activeStock.rsi !== null ? Math.round(activeStock.rsi) : '—'})`,
+    );
+  }
+  if (activeDossier && (!activeStock || activeDossier.symbol.toUpperCase() === activeStock.symbol.toUpperCase())) {
+    connectedSources.push(`${activeDossier.symbol} 상세보고서`);
+    allowedSymbols.add(activeDossier.symbol.toUpperCase());
+    extraFacts.push(...buildDossierFacts(activeDossier));
+    const dossierNotes: string[] = [];
+    if (activeDossier.profile.summary) {
+      dossierNotes.push(`사업 요약: ${activeDossier.profile.summary.slice(0, 200)}`);
+    }
+    if (activeDossier.valueChain.layer || activeDossier.valueChain.peers.length > 0) {
+      const vc = [
+        activeDossier.valueChain.layer ? `위치=${activeDossier.valueChain.layer}` : null,
+        activeDossier.valueChain.peers.length > 0 ? `경쟁·비교=${activeDossier.valueChain.peers.slice(0, 4).join(',')}` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      if (vc) dossierNotes.push(`밸류체인: ${vc}`);
+    }
+    if (activeDossier.thesisAngles.bull.length > 0 || activeDossier.thesisAngles.bear.length > 0) {
+      const bull = activeDossier.thesisAngles.bull[0];
+      const bear = activeDossier.thesisAngles.bear[0];
+      if (bull) dossierNotes.push(`긍정 포인트: ${bull.slice(0, 90)}`);
+      if (bear) dossierNotes.push(`반증·리스크: ${bear.slice(0, 90)}`);
+    }
+    if (activeDossier.consensus && (activeDossier.consensus.up4w !== null || activeDossier.consensus.down4w !== null)) {
+      dossierNotes.push(
+        `4주 EPS 추정치 상향 ${activeDossier.consensus.up4w ?? 0}건 / 하향 ${activeDossier.consensus.down4w ?? 0}건`,
+      );
+    }
+    if (activeDossier.filings.length > 0) {
+      const latestFiling = activeDossier.filings[0]!;
+      allowedDates.add(latestFiling.filedAt);
+      dossierNotes.push(
+        `최근 공시(${latestFiling.filedAt} ${latestFiling.form}): ${latestFiling.summary?.slice(0, 120) || latestFiling.accession}`,
+      );
+    }
+    if (dossierNotes.length > 0) summaryParts.push(`[상세 보고서] ${dossierNotes.join(' | ')}`);
+  }
+
+  // 8. Opt-in Privacy-Safe Portfolio Structure (weights & sector ratio ONLY, never dollar/won amounts!)
+  if (includePortfolioStructure) {
+    const pfLine = buildPortfolioStructureSummary(trades, stocks);
+    if (pfLine) {
+      connectedSources.push('포트폴리오 구조(비중만)');
+      summaryParts.push(`[포트폴리오 구조] ${pfLine}`);
+      for (const t of trades) allowedSymbols.add(t.symbol.toUpperCase());
+    }
+  }
+
+  // Merge & dedupe facts cleanly (capped at 48 inside askSharedAi)
+  const factMap = new Map<string, ObservationFact>();
+  for (const f of [...extraFacts, ...brief.facts]) {
+    if (!factMap.has(f.id)) factMap.set(f.id, f);
+  }
+
+  return {
+    facts: Array.from(factMap.values()).slice(0, 48),
+    contextSummary: summaryParts.join('\n').slice(0, 3_600),
+    allowedDates: Array.from(allowedDates),
+    allowedSymbols: Array.from(allowedSymbols),
+    connectedSources,
+  };
+}
+
+export function buildSmartFollowUpChips(params: {
+  readonly workspace: AiRequestContext['workspace'];
+  readonly activeSymbol: string | null;
+  readonly lastReplyText: string;
+}): readonly string[] {
+  const { workspace, activeSymbol, lastReplyText } = params;
+  if (activeSymbol) {
+    return [
+      `${activeSymbol}의 핵심 반증 조건 3가지와 리스크만 추려줘`,
+      `최근 7일 ${activeSymbol} 관련 뉴스·공시 흐름 요약해 줘`,
+      `현재 시장 국면에서 ${activeSymbol} 추세 위치를 어떻게 해석할까?`,
+    ];
+  }
+  if (/금리|pce|cpi|물가|연준|fomc/i.test(lastReplyText)) {
+    return [
+      '다음 물가·FOMC 발표 시나리오별 확인 지표를 표로 정리해 줘',
+      '현재 글로벌 시장 온도(5대 지수)와 국채금리 흐름을 연결해 줘',
+      '이 거시 환경에서 강한 테마와 부담 받는 섹터는?',
+    ];
+  }
+  if (workspace === 'screener') {
+    return [
+      '현재 시장 상태에서 피해야 할 주의 표시(플래그) 3가지는?',
+      '50일선 위 고수익 종목과 저평가 종목 중 지금 어느 쪽 근거가 더 유리해?',
+      '최근 7일 화두와 연결되는 주도 섹터를 정리해 줘',
+    ];
+  }
+  return [
+    '지금 판단이 바뀌는 핵심 전환 조건(반증 조건)만 3줄로 정리해 줘',
+    '최근 7일 핵심 화두(AIO PICK)가 시장 방향에 주는 시사점은?',
+    '글로벌 5대 지수 시장 온도와 과거 기저율 관점에서 현재 위치를 짚어줘',
+  ];
+}

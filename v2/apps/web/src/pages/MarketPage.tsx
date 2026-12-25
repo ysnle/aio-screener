@@ -24,6 +24,7 @@ import { AiSupplyChainDashboard } from '@/components/AiSupplyChainDashboard';
 import { GlobalFxBoard } from '@/components/GlobalFxBoard';
 import { MacroIndicatorsBoard } from '@/components/MacroIndicatorsBoard';
 import { MarketBreadthSection } from '@/components/MarketBreadthSection';
+import { MarketTemperatureCard } from '@/components/MarketTemperatureCard';
 import { DisclosureCard } from '@/components/DisclosureCard';
 import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
 import { PsychologyNarrativeSection } from '@/components/PsychologyNarrativeSection';
@@ -770,11 +771,16 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
             skeletonCards={3}
             skeletonHeight={220}
           >
-            <PsychologyNarrativeSection
-              pulse={brief?.psychologyPulse}
-              reading={brief?.screenReadings?.sentiment}
-              onAskAi={onAskAi ? (p) => onAskAi('sentiment', p) : undefined}
-            />
+            <div className="flex flex-col gap-4">
+              {brief?.marketTemperature ? (
+                <MarketTemperatureCard board={brief.marketTemperature} />
+              ) : null}
+              <PsychologyNarrativeSection
+                pulse={brief?.psychologyPulse}
+                reading={brief?.screenReadings?.sentiment}
+                onAskAi={onAskAi ? (p) => onAskAi('sentiment', p) : undefined}
+              />
+            </div>
           </DataBoundary>
         ) : null}
 

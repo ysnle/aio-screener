@@ -733,6 +733,139 @@ export const MarketFlowMapSchema = z.object({
 });
 export type MarketFlowMap = z.infer<typeof MarketFlowMapSchema>;
 
+export const NewsSourceKindSchema = z.enum(['wire', 'telegram', 'filing', 'kr']);
+export type NewsSourceKind = z.infer<typeof NewsSourceKindSchema>;
+
+export const NewsArchiveItemSchema = z.object({
+  id: z.string().min(1),
+  localDateKst: IsoDaySchema,
+  weekdayKo: z.enum(['일', '월', '화', '수', '목', '금', '토']),
+  publishedAt: IsoTimestampSchema.nullable(),
+  timeBasis: z.enum(['article', 'record', 'sec-acceptance', 'unknown']).optional(),
+  headline: z.string().min(1),
+  summaryLines: z.array(z.string().min(1)).max(4).optional(),
+  source: z.string().min(1),
+  sourceKind: NewsSourceKindSchema,
+  sourceUrl: z.string().url().optional(),
+  category: z.string().min(1),
+  symbols: z.array(z.string().min(1)),
+  market: MarketCodeSchema,
+  tier: z.enum(['lead', 'major', 'minor']),
+  verified: z.boolean(),
+  isPick: z.boolean(),
+  pickReason: z.string().nullable().optional(),
+  importanceScore: z.number().finite(),
+});
+export type NewsArchiveItem = z.infer<typeof NewsArchiveItemSchema>;
+
+export const TrendKeywordItemSchema = z.object({
+  rank: z.number().int().positive(),
+  keyword: z.string().min(1),
+  query: z.string().min(1),
+  count: z.number().int().positive(),
+  category: z.string().min(1),
+  linkedSymbols: z.array(z.string().min(1)).max(5),
+});
+export type TrendKeywordItem = z.infer<typeof TrendKeywordItemSchema>;
+
+export const NewsArchiveDaySummarySchema = z.object({
+  date: IsoDaySchema,
+  weekdayKo: z.enum(['일', '월', '화', '수', '목', '금', '토']),
+  inCurrentWeek: z.boolean(),
+  count: z.number().int().nonnegative(),
+  pickCount: z.number().int().nonnegative(),
+});
+export type NewsArchiveDaySummary = z.infer<typeof NewsArchiveDaySummarySchema>;
+
+export const NewsArchiveSnapshotSchema = z.object({
+  schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
+  snapshotId: z.string().min(1),
+  asOf: IsoDaySchema,
+  windowStart: IsoDaySchema,
+  windowEnd: IsoDaySchema,
+  currentWeekStart: IsoDaySchema,
+  currentWeekEnd: IsoDaySchema,
+  totalCount: z.number().int().nonnegative(),
+  days: z.array(NewsArchiveDaySummarySchema),
+  picks: z.array(NewsArchiveItemSchema),
+  trendKeywords: z.array(TrendKeywordItemSchema),
+  items: z.array(NewsArchiveItemSchema),
+});
+export type NewsArchiveSnapshot = z.infer<typeof NewsArchiveSnapshotSchema>;
+
+export const MarketTempComponentSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  score: z.number().finite(),
+  raw: z.number().finite().nullable(),
+});
+export type MarketTempComponent = z.infer<typeof MarketTempComponentSchema>;
+
+export const MarketTempOutcomeBucketSchema = z.object({
+  n: z.number().int().nonnegative(),
+  mean: z.number().finite().nullable(),
+  median: z.number().finite().nullable(),
+  p10: z.number().finite().nullable(),
+  hitRate: z.number().finite().nullable(),
+});
+export type MarketTempOutcomeBucket = z.infer<typeof MarketTempOutcomeBucketSchema>;
+
+export const MarketTempMarketSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  symbol: z.string().min(1),
+  region: z.enum(['us', 'kr', 'jp']),
+  asOf: IsoDaySchema,
+  close: z.number().finite().nullable(),
+  change1dPct: z.number().finite().nullable(),
+  tempScore: z.number().finite().min(0).max(100),
+  state: z.enum(['cold', 'hot', 'none']),
+  stateLabel: z.string().min(1),
+  coldSignals: z.number().int().nonnegative(),
+  hotSignals: z.number().int().nonnegative(),
+  streakDays: z.number().int().nonnegative(),
+  components: z.array(MarketTempComponentSchema),
+  weekAgo: z
+    .object({
+      date: IsoDaySchema,
+      state: z.enum(['cold', 'hot', 'none']),
+      coldSignals: z.number().int().nonnegative(),
+      hotSignals: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .optional(),
+  monthAgo: z
+    .object({
+      date: IsoDaySchema,
+      state: z.enum(['cold', 'hot', 'none']),
+      coldSignals: z.number().int().nonnegative(),
+      hotSignals: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .optional(),
+  historyStart: IsoDaySchema.nullable().optional(),
+  outcomes: z
+    .object({
+      cold21: MarketTempOutcomeBucketSchema.nullable(),
+      cold63: MarketTempOutcomeBucketSchema.nullable(),
+      hot21: MarketTempOutcomeBucketSchema.nullable(),
+      hot63: MarketTempOutcomeBucketSchema.nullable(),
+      base21: MarketTempOutcomeBucketSchema.nullable(),
+      base63: MarketTempOutcomeBucketSchema.nullable(),
+    })
+    .nullable()
+    .optional(),
+});
+export type MarketTempMarket = z.infer<typeof MarketTempMarketSchema>;
+
+export const MarketTemperatureBoardSchema = z.object({
+  asOf: IsoDaySchema,
+  sourceLabel: z.string().min(1),
+  formulaNote: z.string().min(1),
+  markets: z.array(MarketTempMarketSchema),
+});
+export type MarketTemperatureBoard = z.infer<typeof MarketTemperatureBoardSchema>;
+
 export const DailyBriefSchema = z.object({
   schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
   snapshotId: z.string().min(1),
@@ -761,6 +894,17 @@ export const DailyBriefSchema = z.object({
   liveSessionPulse: LiveSessionPulseSchema.optional(),
   krInvestorFlows: KrInvestorFlowSummarySchema.optional(),
   marketFlowMap: MarketFlowMapSchema.optional(),
+  trendKeywords: z.array(TrendKeywordItemSchema).optional(),
+  aioPicks: z.array(NewsArchiveItemSchema).optional(),
+  marketTemperature: MarketTemperatureBoardSchema.optional(),
+  newsArchiveSummary: z
+    .object({
+      totalCount: z.number().int().nonnegative(),
+      windowStart: IsoDaySchema,
+      windowEnd: IsoDaySchema,
+      pickCount: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type DailyBrief = z.infer<typeof DailyBriefSchema>;
 

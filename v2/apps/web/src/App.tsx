@@ -5,6 +5,7 @@ import {
   useBriefData,
   useHistoryData,
   useLibraryData,
+  useNewsArchiveData,
   useScreenerData,
   useSharedAiConnection,
   useSnapshotFreshnessWatcher,
@@ -13,11 +14,13 @@ import {
 } from '@/data/hooks';
 import { atReadTime } from '@aio/domain';
 import { AppShell } from '@/components/AppShell';
-import { CommandPalette } from '@/components/CommandPalette';
-import { AiDrawer, type AiOpenRequest } from '@/components/AiDrawer';
+import type { AiOpenRequest } from '@/components/AiDrawer';
 import { TodayPage } from '@/pages/TodayPage';
 import { applyDocumentPreferences, useVaultStore } from '@/store/vault';
 
+const CommandPalette = lazy(() => import('@/components/CommandPalette').then((m) => ({ default: m.CommandPalette })));
+const AiDrawer = lazy(() => import('@/components/AiDrawer').then((m) => ({ default: m.AiDrawer })));
+const ScrapsDrawer = lazy(() => import('@/components/ScrapsDrawer').then((m) => ({ default: m.ScrapsDrawer })));
 const MarketPage = lazy(() => import('@/pages/MarketPage').then((m) => ({ default: m.MarketPage })));
 const ScreenerPage = lazy(() => import('@/pages/ScreenerPage').then((m) => ({ default: m.ScreenerPage })));
 const StockPage = lazy(() => import('@/pages/StockPage').then((m) => ({ default: m.StockPage })));
@@ -110,18 +113,22 @@ function WorkspaceRouter() {
   }, []);
 
   const market = pathname === '/market';
+  const onToday = pathname === '/' || pathname === '/today';
+  const [scrapsOpen, setScrapsOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const briefRaw = useBriefData(snapshotId);
+  const newsArchiveRaw = useNewsArchiveData(onToday || aiOpen ? snapshotId : null);
   const historyRaw = useHistoryData(market || pathname === '/portfolio' || pathname === '/screener' ? snapshotId : null);
   const screenerRaw = useScreenerData(snapshotId);
-  const themesRaw = useThemesData(market ? snapshotId : null);
+  const themesRaw = useThemesData(market || aiOpen ? snapshotId : null);
   const libraryRaw = useLibraryData(paletteOpen || pathname === '/library' ? snapshotId : null);
 
   const briefResource = mergeBootstrapError(bootstrap, briefRaw);
+  const newsArchiveResource = mergeBootstrapError(bootstrap, newsArchiveRaw);
   const historyResource = mergeBootstrapError(bootstrap, historyRaw);
   const screenerResource = mergeBootstrapError(bootstrap, screenerRaw);
   const themesResource = mergeBootstrapError(bootstrap, themesRaw);
   const libraryResource = mergeBootstrapError(bootstrap, libraryRaw);
-  const [aiOpen, setAiOpen] = useState(false);
   const [aiRequest, setAiRequest] = useState<AiOpenRequest | null>(null);
   const aiConnection = useSharedAiConnection(aiOpen);
   const snapshotUpdater = useSnapshotFreshnessWatcher(snapshotId, bootstrap.retry);
@@ -188,6 +195,7 @@ function WorkspaceRouter() {
         onApplyUpdate={snapshotUpdater.applyUpdate}
         screenerRows={screenerResource.data?.core.rows ?? []}
         onOpenSearch={() => setPaletteOpen(true)}
+        onOpenScraps={() => setScrapsOpen(true)}
         onOpenAi={() => { setAiRequest(null); setAiOpen(true); }}
       >
         <Suspense fallback={<RouteFallback />}>
@@ -198,6 +206,7 @@ function WorkspaceRouter() {
               element={
                 <TodayPage
                   briefResource={briefResource}
+                  newsArchiveResource={newsArchiveResource}
                   screenerResource={screenerResource}
                   onAskAi={openAiWithContext}
                 />
@@ -228,11 +237,29 @@ function WorkspaceRouter() {
             />
             <Route
               path="/stock"
-              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />}
+              element={
+                <StockPage
+                  key={pathname}
+                  manifest={bootstrap.data?.manifest ?? null}
+                  screenerResource={screenerResource}
+                  calendarAhead={brief?.calendarAhead ?? []}
+                  referenceSession={brief?.session ?? null}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/stock/:symbol"
-              element={<StockPage key={pathname} manifest={bootstrap.data?.manifest ?? null} screenerResource={screenerResource} onAskAi={openAiWithContext} />}
+              element={
+                <StockPage
+                  key={pathname}
+                  manifest={bootstrap.data?.manifest ?? null}
+                  screenerResource={screenerResource}
+                  calendarAhead={brief?.calendarAhead ?? []}
+                  referenceSession={brief?.session ?? null}
+                  onAskAi={openAiWithContext}
+                />
+              }
             />
             <Route
               path="/portfolio"
@@ -260,23 +287,41 @@ function WorkspaceRouter() {
         </Suspense>
       </AppShell>
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        stocks={screenerResource.data?.core.rows ?? []}
-        library={libraryResource.data}
-      />
+      {paletteOpen ? (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            stocks={screenerResource.data?.core.rows ?? []}
+            library={libraryResource.data}
+          />
+        </Suspense>
+      ) : null}
 
-      <AiDrawer
-        key={snapshotId ?? 'boot'}
-        stocks={screenerResource.data?.core.rows ?? []}
-        transport={aiConnection.transport}
-        health={aiConnection.health}
-        open={aiOpen}
-        onClose={() => { setAiRequest(null); setAiOpen(false); }}
-        brief={briefResource.data}
-        request={aiRequest}
-      />
+      {scrapsOpen ? (
+        <Suspense fallback={null}>
+          <ScrapsDrawer open={scrapsOpen} onClose={() => setScrapsOpen(false)} />
+        </Suspense>
+      ) : null}
+
+      {aiOpen ? (
+        <Suspense fallback={null}>
+          <AiDrawer
+            key={snapshotId ?? 'boot'}
+            snapshotId={snapshotId}
+            manifest={bootstrap.data?.manifest ?? null}
+            stocks={screenerResource.data?.core.rows ?? []}
+            transport={aiConnection.transport}
+            health={aiConnection.health}
+            open={aiOpen}
+            onClose={() => { setAiRequest(null); setAiOpen(false); }}
+            brief={briefResource.data}
+            newsArchive={newsArchiveResource.data}
+            themes={themesResource.data}
+            request={aiRequest}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

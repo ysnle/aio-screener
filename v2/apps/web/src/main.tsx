@@ -13,3 +13,11 @@ createRoot(rootEl).render(
     <App />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw-v2.js').catch(() => {
+      // Service worker registration is progressive enhancement only.
+    });
+  });
+}

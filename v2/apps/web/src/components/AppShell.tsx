@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
+  Bookmark,
   BookOpen,
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  Download,
   LineChart,
   Moon,
   Newspaper,
@@ -86,6 +88,7 @@ interface AppShellProps {
   readonly onApplyUpdate?: () => void;
   readonly screenerRows?: readonly ScreenerStockRow[];
   readonly onOpenSearch: () => void;
+  readonly onOpenScraps?: () => void;
   readonly onOpenAi: () => void;
   readonly children: ReactNode;
 }
@@ -98,6 +101,7 @@ export function AppShell({
   onApplyUpdate,
   screenerRows = [],
   onOpenSearch,
+  onOpenScraps,
   onOpenAi,
   children,
 }: AppShellProps) {
@@ -107,13 +111,21 @@ export function AppShell({
   const sidebarCollapsed = useVaultStore((s) => s.sidebarCollapsed);
   const watchlists = useVaultStore((s) => s.watchlists);
   const recentSymbols = useVaultStore((s) => s.recentSymbols);
+  const scrapsCount = useVaultStore((s) => s.scraps.length);
   const toggleTheme = useVaultStore((s) => s.toggleTheme);
   const toggleDirPalette = useVaultStore((s) => s.toggleDirPalette);
   const toggleSidebar = useVaultStore((s) => s.toggleSidebar);
   const [isMac, setIsMac] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
 
   useEffect(() => {
     setIsMac(typeof navigator !== 'undefined' && /mac/i.test(navigator.platform));
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
 
   const title = workspaceTitleOf(location.pathname);
@@ -228,6 +240,7 @@ export function AppShell({
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                 {!sidebarCollapsed ? <span className="aio-sidebar-label truncate">{item.label}</span> : null}
+                <span className="aio-sidebar-rail-label">{item.shortLabel}</span>
               </NavLink>
             );
           })}
@@ -303,6 +316,7 @@ export function AppShell({
           >
             <BookOpen className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             {!sidebarCollapsed ? <span className="aio-sidebar-label truncate">리서치</span> : null}
+            <span className="aio-sidebar-rail-label">리서치</span>
           </NavLink>
           {!sidebarCollapsed ? (
             <p className="aio-sidebar-footer-text mt-2 mb-0 px-2.5 text-[11px] leading-snug text-[var(--text-secondary)] opacity-80">
@@ -366,13 +380,44 @@ export function AppShell({
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 max-[360px]:gap-0.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {installPrompt ? (
+              <button
+                type="button"
+                onClick={() => {
+                  void installPrompt.prompt();
+                  setInstallPrompt(null);
+                }}
+                title="홈 화면에 앱으로 설치"
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 text-[11.5px] font-semibold text-[var(--accent)] hover:border-[var(--accent)] sm:h-8"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">앱 설치</span>
+              </button>
+            ) : null}
+            {onOpenScraps ? (
+              <button
+                type="button"
+                onClick={onOpenScraps}
+                title="내 스크랩함"
+                aria-label={`내 스크랩함 (${scrapsCount}건)`}
+                className="relative inline-flex h-9 min-w-[36px] cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 text-[12px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:h-8"
+              >
+                <Bookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden md:inline">스크랩</span>
+                {scrapsCount > 0 ? (
+                  <span className="tabular rounded-full bg-[var(--accent)] px-1.5 py-0 font-mono text-[10px] font-bold leading-4 text-[var(--accent-ink)]">
+                    {scrapsCount}
+                  </span>
+                ) : null}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={onOpenSearch}
               title="통합 검색"
               aria-label="통합 검색 열기"
-              className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 text-[12px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:px-2.5"
+              className="inline-flex h-9 min-w-[36px] cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 text-[12px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:h-8 sm:px-2.5"
             >
               <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">검색</span>
@@ -385,7 +430,7 @@ export function AppShell({
               to="/library"
               title="리서치"
               aria-label="리서치 열기"
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border md:hidden ${
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border md:hidden ${
                 isLibraryActive
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
@@ -399,7 +444,7 @@ export function AppShell({
               onClick={onOpenAi}
               title="AI 도우미"
               aria-label="AI 도우미 열기"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:px-2.5"
+              className="inline-flex h-9 min-w-[36px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:h-8 sm:px-2.5"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
               <span className="hidden sm:inline">AI 도우미</span>
@@ -414,7 +459,7 @@ export function AppShell({
                   : '현재: 미국식(상승 초록·하락 빨강) — 클릭 시 한국식 전환'
               }
               aria-label="등락 색상 관행 전환"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] min-[420px]:inline-flex sm:h-8"
             >
               <span
                 className="h-2 w-2 rounded-full"
@@ -434,7 +479,7 @@ export function AppShell({
               onClick={toggleTheme}
               title={theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환'}
               aria-label={theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환'}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:h-8 sm:w-8"
             >
               {theme === 'light' ? (
                 <Moon className="h-4 w-4" aria-hidden="true" />

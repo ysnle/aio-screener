@@ -33,8 +33,11 @@ const INPUT_MICRO_USD_PER_TOKEN = 0.1;
 const OUTPUT_MICRO_USD_PER_TOKEN = 0.5;
 const LONG_INPUT_MICRO_USD_PER_TOKEN = 0.5;
 const LONG_OUTPUT_MICRO_USD_PER_TOKEN = 2.5;
-// A one-hour cache write is 2x input, the dearest cache rate; cache reads are settled at the full input rate.
+// A one-hour cache write is 2x input (worst rate for unrequested cache receipts); bounded 5-minute ephemeral
+// system-block caching writes at 1.25x input and reads at 0.1x input (90% savings on repeated multi-turn prompts).
 const CACHE_WRITE_MULTIPLIER = 2;
+const CACHE_WRITE_5M_MULTIPLIER = 1.25;
+const CACHE_READ_5M_MULTIPLIER = 0.1;
 const tokenRates = longPrompt => longPrompt ? [LONG_INPUT_MICRO_USD_PER_TOKEN, LONG_OUTPUT_MICRO_USD_PER_TOKEN] : [INPUT_MICRO_USD_PER_TOKEN, OUTPUT_MICRO_USD_PER_TOKEN];
 const EFFORTS = ['low', 'medium', 'high'];
 // Higher effort is never admitted with search: the searched turns repeat inside one reservation.
@@ -100,6 +103,31 @@ function checkBlock(block, role) {
   if (block.type === 'tool_use' && (!identifier(block.name) || typeof block.id !== 'string' || !record(block.input))) throw new Error('invalid tool call');
 }
 
+function checkSystemPrompt(system) {
+  if (typeof system === 'string') return { promptCaching: false };
+  if (!Array.isArray(system) || system.length < 1 || system.length > 2) {
+    throw new Error('text system prompt or up to 2 bounded system text blocks required');
+  }
+  let cacheBreakpoints = 0;
+  for (const block of system) {
+    if (!record(block) || block.type !== 'text' || typeof block.text !== 'string') {
+      throw new Error('system blocks must be plain text blocks');
+    }
+    if (!onlyKeys(block, ['type', 'text', 'cache_control'])) {
+      throw new Error('unsupported system block parameter');
+    }
+    if (block.cache_control !== undefined) {
+      // Strictly 5-minute ephemeral only (no `ttl: '1h'` 2x rate).
+      if (!onlyKeys(block.cache_control, ['type']) || block.cache_control.type !== 'ephemeral') {
+        throw new Error('only default 5-minute ephemeral system prompt caching is supported');
+      }
+      cacheBreakpoints += 1;
+    }
+  }
+  if (cacheBreakpoints > 1) throw new Error('at most one system prompt cache breakpoint is supported');
+  return { promptCaching: cacheBreakpoints === 1 };
+}
+
 export function prepareAiBudget(requestBody, env = {}) {
   if (!record(requestBody)) throw new Error('JSON object required');
   const body = { ...requestBody, model: requestBody.model ?? AI_MODEL };
@@ -108,7 +136,7 @@ export function prepareAiBudget(requestBody, env = {}) {
   if (!onlyKeys(body, allowed)) throw new Error('unsupported AI request parameter: no safe cost bound');
   const maximum = quotaInteger(env.AI_MAX_OUTPUT_TOKENS, 4000, AI_MAX_OUTPUT_TOKENS_LIMIT);
   body.max_tokens = Math.min(maximum, quotaInteger(body.max_tokens, maximum));
-  if (body.system !== undefined && typeof body.system !== 'string') throw new Error('text system prompt required');
+  const systemCheck = body.system !== undefined ? checkSystemPrompt(body.system) : { promptCaching: false };
   if (body.stream !== undefined && typeof body.stream !== 'boolean') throw new Error('boolean stream required');
   if (body.thinking !== undefined && (!onlyKeys(body.thinking, ['type']) || !['adaptive', 'disabled'].includes(body.thinking.type))) throw new Error('unsupported thinking configuration');
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 64) throw new Error('1 to 64 messages required');
@@ -151,13 +179,16 @@ export function prepareAiBudget(requestBody, env = {}) {
   const effort = searchToolCount ? (SEARCH_EFFORTS.includes(config.effort) ? config.effort : 'low') : (config.effort || 'low');
   body.output_config = { ...config, effort };
   const text = JSON.stringify(body);
-  if (/"cache_control"\s*:/.test(text)) throw new Error('prompt caching is outside the shared budget protocol');
+  // Refuse cache_control anywhere outside the validated 5-minute system prompt block (never on messages or tools).
+  const nonSystemText = JSON.stringify({ messages: body.messages, tools: body.tools });
+  if (/"cache_control"\s*:/.test(nonSystemText)) throw new Error('prompt caching is only supported on a bounded system block');
   const bytes = new TextEncoder().encode(text).byteLength;
   if (bytes > AI_REQUEST_MAX_BYTES) throw new Error('AI request exceeds the budgeted text limit');
   const inputTokenUpperBound = bytes + 8192 + body.messages.length * 1024 + (body.tools?.length || 0) * 4096;
   let longPromptPricing = inputTokenUpperBound > LONG_PROMPT_TOKENS;
   const [textInputRate, textOutputRate] = tokenRates(longPromptPricing);
-  const textReservationMicroUsd = Math.ceil(inputTokenUpperBound * textInputRate + body.max_tokens * textOutputRate);
+  const cacheWriteReserveFactor = systemCheck.promptCaching ? CACHE_WRITE_5M_MULTIPLIER : 1;
+  const textReservationMicroUsd = Math.ceil(inputTokenUpperBound * textInputRate * cacheWriteReserveFactor + body.max_tokens * textOutputRate);
   let reservationMicroUsd = textReservationMicroUsd, billedInputTokenUpperBound = inputTokenUpperBound;
   if (searchToolCount) {
     const calls = searchTool.max_uses;
@@ -165,12 +196,12 @@ export function prepareAiBudget(requestBody, env = {}) {
     longPromptPricing = turnContextUpperBound > LONG_PROMPT_TOKENS;
     billedInputTokenUpperBound = (1 + calls) * turnContextUpperBound;
     const [inputRate, outputRate] = tokenRates(longPromptPricing);
-    reservationMicroUsd = Math.ceil(calls * WEB_SEARCH_FEE_MICRO_USD_PER_CALL + billedInputTokenUpperBound * inputRate + body.max_tokens * outputRate);
+    reservationMicroUsd = Math.ceil(calls * WEB_SEARCH_FEE_MICRO_USD_PER_CALL + billedInputTokenUpperBound * inputRate * cacheWriteReserveFactor + body.max_tokens * outputRate);
   }
   // searchReserveMicroUsd = the search-attributable part (fees + repeated turns + content); > 0 marks a searched budget.
   const searchReserveMicroUsd = searchToolCount ? Math.max(1, reservationMicroUsd - textReservationMicroUsd) : 0;
   return { body, reservationMicroUsd, monthlyCapMicroUsd: aiMonthlyBudgetMicroUsd(env), inputTokenUpperBound, billedInputTokenUpperBound, longPromptPricing,
-    searchCalls: searchToolCount ? searchTool.max_uses : 0, searchReserveMicroUsd, accountingBasis: 'conservative-reservation-and-verified-usage-not-invoice', pricingAsOf: PRICING_AS_OF };
+    promptCaching: systemCheck.promptCaching, searchCalls: searchToolCount ? searchTool.max_uses : 0, searchReserveMicroUsd, accountingBasis: 'conservative-reservation-and-verified-usage-not-invoice', pricingAsOf: PRICING_AS_OF };
 }
 
 // The approved id and a dated snapshot of it (id-YYYYMMDD) are one priced model. Any other id is never priced by assumption.
@@ -203,6 +234,8 @@ export function verifiedAiCharge(message, budget) {
   // A searched receipt adds up every turn of the server loop, so its prompt total can pass 100k when no single turn did;
   // it then settles at the long-prompt rates (conservative).
   const [inputRate, outputRate] = tokenRates(budget.longPromptPricing === true || prompt > LONG_PROMPT_TOKENS);
-  const amount = Math.max(1, Math.ceil(calls * WEB_SEARCH_FEE_MICRO_USD_PER_CALL + (input + cacheRead + cacheWrite * CACHE_WRITE_MULTIPLIER) * inputRate + output * outputRate));
+  const cacheWriteRate = budget.promptCaching === true ? CACHE_WRITE_5M_MULTIPLIER : CACHE_WRITE_MULTIPLIER;
+  const cacheReadRate = budget.promptCaching === true ? CACHE_READ_5M_MULTIPLIER : 1;
+  const amount = Math.max(1, Math.ceil(calls * WEB_SEARCH_FEE_MICRO_USD_PER_CALL + (input + cacheRead * cacheReadRate + cacheWrite * cacheWriteRate) * inputRate + output * outputRate));
   return amount <= budget.reservationMicroUsd ? amount : null;
 }

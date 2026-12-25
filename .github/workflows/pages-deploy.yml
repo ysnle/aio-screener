@@ -183,7 +183,9 @@ jobs:
           rsync -a --exclude 'public-data/' --exclude 'sec-fundamentals.json' --exclude 'masters/managers/' \
             --exclude 'sec-fundamentals-extended.json' --exclude 'telegram-observed.json' --exclude 'screener-extended-universe.json' \
             --exclude 'score-backtest-history.json' --exclude 'score-backtest-longrun.json' --exclude 'operations-slo-window.json' \
-            --include '/index.html' --include '/assets/' --include '/assets/*.js' --include '/assets/*.css' \
+            --include '/index.html' --include '/manifest.webmanifest' --include '/sw-v2.js' \
+            --include '/icon.svg' --include '/apple-touch-icon.png' --include '/icon-192.png' --include '/icon-512.png' \
+            --include '/assets/' --include '/assets/*.js' --include '/assets/*.css' \
             --include '/data/' --include '/data/latest.json' --include '/data/snapshots/' --include '/data/snapshots/*/' \
             --include '/data/snapshots/*/*.json' --include '/data/snapshots/*/stocks/' --include '/data/snapshots/*/stocks/*.json' \
             --include '/data/snapshots/*/masters/' --include '/data/snapshots/*/masters/*.json' --exclude '*' \

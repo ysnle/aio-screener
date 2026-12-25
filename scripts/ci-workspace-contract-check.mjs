@@ -243,10 +243,13 @@ check('agent profile generator exists', exists('scripts/sync-agent-profiles.mjs'
 check('skill eval fixtures exist', exists('architecture/skill-eval-cases.json'));
 check('skill eval fixture gate exists', read('scripts/ci-skill-contract-check.mjs').includes("['skill-evals'"));
 check('portable Codex skill discovery surface is materialized', exists('.agents/skills/knowledge-lint/SKILL.md'));
-for (const file of ['.codex/agents/accessibility-auditor.toml', '.codex/agents/code-reviewer.toml', '.codex/agents/performance-analyzer.toml', '.codex/agents/qa-auditor.toml', '.claude/agents/accessibility-auditor.md', '.claude/agents/code-reviewer.md', '.claude/agents/performance-analyzer.md', '.claude/agents/qa-auditor.md']) {
-  const text = read(file);
-  check(`${file} reads generated current state`, /_context\/CURRENT-STATE\.md/.test(text));
-  check(`${file} has no frozen model or historical count`, !/(model:\s*sonnet|model\s*=|39,?000|21개|204개|R1~R18|버전 6곳)/i.test(text));
+const agentProfileNames = Object.keys(JSON.parse(read('architecture/agent-profiles.json')).profiles || {});
+for (const name of agentProfileNames) {
+  for (const file of [`.codex/agents/${name}.toml`, `.claude/agents/${name}.md`]) {
+    const text = read(file);
+    check(`${file} reads generated current state`, /_context\/CURRENT-STATE\.md/.test(text));
+    check(`${file} has no frozen model or historical count`, !/(model:\s*sonnet|model\s*=|39,?000|21개|204개|R1~R18|버전 6곳)/i.test(text));
+  }
 }
 
 const ci = read('.github/workflows/ci.yml');

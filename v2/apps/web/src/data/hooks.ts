@@ -15,6 +15,7 @@ import type {
   FreshnessStatus,
   IsoDay,
   LibrarySnapshot,
+  NewsArchiveSnapshot,
   ScreenerSnapshot,
   StockDossier,
   ThemesSnapshot,
@@ -27,6 +28,7 @@ import {
   loadLatestPointer,
   loadLibrary,
   loadMasterShard,
+  loadNewsArchive,
   loadScreenerCore,
   loadStockDossier,
   loadThemes,
@@ -130,6 +132,14 @@ export function useBriefData(snapshotId: string | null): DataResource<DailyBrief
       freshness: atReadTime(brief.freshness, brief.session, Date.now()),
       partialNote: brief.marketRegime.counts.unknown > 0 ? `시장 판정 ${brief.marketRegime.counts.unknown}개 축 자료 부족` : undefined,
     }),
+  );
+}
+
+export function useNewsArchiveData(snapshotId: string | null): DataResource<NewsArchiveSnapshot | null> {
+  return useAsyncSnapshot(
+    snapshotId ? `news-archive:${snapshotId}` : null,
+    (signal) => loadNewsArchive(snapshotId as string, signal),
+    (archive) => ({ asOf: archive?.asOf ?? null }),
   );
 }
 

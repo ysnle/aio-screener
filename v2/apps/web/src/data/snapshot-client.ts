@@ -4,6 +4,7 @@ import {
   DailyBriefSchema,
   LatestPointerSchema,
   LibrarySnapshotSchema,
+  NewsArchiveSnapshotSchema,
   ScreenerSnapshotSchema,
   SnapshotManifestSchema,
   StockDossierSchema,
@@ -12,6 +13,7 @@ import {
   type DailyBrief,
   type LatestPointer,
   type LibrarySnapshot,
+  type NewsArchiveSnapshot,
   type ScreenerSnapshot,
   type SnapshotManifest,
   type StockDossier,
@@ -265,6 +267,17 @@ export async function loadBrief(snapshotId: string, signal?: AbortSignal): Promi
   const res = await fetchValidatedJson(`brief:${snapshotId}`, relPath, DailyBriefSchema, { signal });
   if (!res) throw new SnapshotLoadError('missing', relPath, '브리핑 데이터가 아직 준비되지 않았습니다.');
   if (res.snapshotId !== snapshotId) throw new SnapshotLoadError('schema', relPath, '자료 시점이 일치하지 않습니다.');
+  return res;
+}
+
+export async function loadNewsArchive(snapshotId: string, signal?: AbortSignal): Promise<NewsArchiveSnapshot | null> {
+  const relPath = snapshotRelPath(snapshotId, 'news-archive.json');
+  const res = await fetchValidatedJson(`news-archive:${snapshotId}`, relPath, NewsArchiveSnapshotSchema, {
+    signal,
+    allowMissing: true,
+  });
+  if (!res) return null;
+  if (res.snapshotId !== snapshotId) return null;
   return res;
 }
 

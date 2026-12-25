@@ -16,11 +16,10 @@ import { softenReaderDuty } from '../lib/market-analysis-validate.mjs';
 import { SCREEN_READING_IDS, SCREEN_READING_SCHEMA, SCREEN_READING_SCREENS, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, normalizeScreenReading, validateScreenReading } from '../lib/screen-reading.mjs';
 
 export const SCREEN_READING_PROVIDER_ATTEMPTS = 3;
-// A key the provider failed on, or whose answer the validator blocked, is left alone for this long after its last attempt,
-// then asked again (a blocked answer is one draw of the model: 매크로 stayed blocked as too long for ten hours). Held for good, the
-// screens blocked during the 2026-12-03..06 provider outage stayed blocked through the weekend after the provider
-// recovered, because the weekend's inputs (and so the key) did not change.
+// Transient provider failures retry after 3h; deterministic validator blocks wait 12h so an unchanged failing packet
+// does not burn 8x/day retries across consecutive hourly runs while still recovering once the day's facts shift.
 export const SCREEN_READING_PROVIDER_HOLD_MS = 3 * 3600000;
+export const SCREEN_READING_VALIDATION_HOLD_MS = 12 * 3600000;
 // The published long-run tables, read once per run; absent (before the first weekly run) the opening falls back to the record.
 const readPublished = (file) => { try { return JSON.parse(readFileSync(new URL(`../../public-data/${file}`, import.meta.url), 'utf8')); } catch (_) { return null; } };
 const readPublishedLongrun = () => readPublished('index-longrun.json');
@@ -92,7 +91,8 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     // …unless the prices beside it moved to another session (the ledger caught up after the reading was written).
     const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null) && (prior.eventKey || '') === packet.eventKey);
     if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
-    if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < SCREEN_READING_PROVIDER_HOLD_MS) {
+    const holdMs = prior?.reason === 'validation-failed' ? SCREEN_READING_VALIDATION_HOLD_MS : SCREEN_READING_PROVIDER_HOLD_MS;
+    if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
     }
     if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt, blockedSince }; outcomes[screen] = 'run-request-cap'; continue; }

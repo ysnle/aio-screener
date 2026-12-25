@@ -423,6 +423,7 @@ async function healthResponse(origin, env, method = 'GET', appToken = '', client
       appTokenRequired: !!env?.AIO_APP_TOKEN,
       appTokenAccepted,
       paidWebSearchEnabled: paidWebSearchEnabled(env),
+      promptCaching: true,
       // P1759: 'ok' | 'low' (<20% of the month left) | 'exhausted' | 'unknown'. In low/exhausted the Worker
       // removes hosted web search from new requests itself; webSearchAvailable is what a client should gate on.
       budgetState,
@@ -746,7 +747,10 @@ function budgetSaverVariant(budget, env) {
   const keep = functions.length ? { tools: functions,
     ...(toolChoice?.type === 'auto' || toolChoice?.type === 'none' || (toolChoice?.type === 'tool' && functions.some(tool => tool.name === toolChoice.name)) ? { tool_choice: toolChoice } : {}) } : {};
   const note = '\n[예산 절약 모드] 이번 답변은 웹 검색 없이 제공된 자료와 앱 자료 도구만으로 작성하세요. 최신 사실이 필요한데 자료에 없으면 확인되지 않았다고 밝히세요.';
-  return prepareAiBudget({ ...rest, ...keep, system: (typeof rest.system === 'string' ? rest.system : '') + note }, env);
+  const nextSystem = Array.isArray(rest.system)
+    ? [...rest.system.slice(0, 1), { type: 'text', text: (rest.system[1]?.text || '') + note }]
+    : (typeof rest.system === 'string' ? rest.system : '') + note;
+  return prepareAiBudget({ ...rest, ...keep, system: nextSystem }, env);
 }
 
 function aiAdmissionHeaders(reservation) {

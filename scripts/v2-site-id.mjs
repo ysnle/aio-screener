@@ -11,7 +11,7 @@ function scan(dir = '') {
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
     const name = dir + entry.name;
     if (entry.isDirectory()) scan(name + '/');
-    else if (entry.isFile() && /^(?:index\.html|assets\/[\w.-]+\.(?:js|css)|data\/(?:latest|snapshots\/[\w-]+\/(?:manifest|brief|history|screener-core|themes|library|(?:stocks|masters)\/[\w.^-]+))\.json)$/.test(name)) {
+    else if (entry.isFile() && /^(?:index\.html|manifest\.webmanifest|sw-v2\.js|icon\.svg|apple-touch-icon\.png|icon-(?:192|512)\.png|assets\/[\w.-]+\.(?:js|css)|data\/(?:latest|snapshots\/[\w-]+\/(?:manifest|brief|news-archive|history|screener-core|themes|library|(?:stocks|masters)\/[\w.^-]+))\.json)$/.test(name)) {
       paths.push(name);
     } else throw new Error('Unexpected CI site member: ' + name);
   }

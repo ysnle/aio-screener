@@ -18,9 +18,16 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'lightweight-charts': ['lightweight-charts'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('lightweight-charts')) return 'lightweight-charts';
+            if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) return 'react-vendor';
+            if (id.includes('zod')) return 'zod-vendor';
+            if (id.includes('@tanstack')) return 'tanstack-vendor';
+            if (id.includes('lucide-react')) return 'icons-vendor';
+            if (id.includes('zustand')) return 'state-vendor';
+          }
+          return undefined;
         },
       },
     },

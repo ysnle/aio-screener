@@ -272,15 +272,57 @@ it('parses v2 Worker budget headers, error.code, multi-turn history, web search 
     askSharedAi(v2CapMock, '요약', context, facts, new AbortController().signal),
   ).rejects.toMatchObject({ name: 'SharedAiFailure', kind: 'rate_limit' } satisfies Partial<SharedAiFailure>);
 
-  // Health probe adapts live Worker JSON cleanly
+  // Health probe adapts live Worker JSON cleanly (including promptCaching advertisement)
   const healthFetcher = vi.fn(async () =>
-    Response.json({ ok: true, aiConfigured: true, webSearchAvailable: true, budgetState: 'ok', model: 'claude-haiku-5-5' }),
+    Response.json({
+      ok: true,
+      aiConfigured: true,
+      webSearchAvailable: true,
+      budgetState: 'ok',
+      model: 'claude-haiku-5-5',
+      ai: { promptCaching: true },
+    }),
   ) as unknown as typeof fetch;
   const health = await probeSharedAiHealth('https://aio-proxy.zmfhd007.workers.dev/health', {
     fetcher: healthFetcher,
     force: true,
   });
-  expect(health).toMatchObject({ reachable: true, configured: true, webSearchAvailable: true, budgetState: 'ok' });
+  expect(health).toMatchObject({
+    reachable: true,
+    configured: true,
+    webSearchAvailable: true,
+    promptCaching: true,
+    budgetState: 'ok',
+  });
+
+  // Bounded 5m ephemeral Prompt Caching pins rules + facts in system[0] and surfaces cacheReadTokens
+  const cachedMock = vi.fn(async (_path: string, _init: RequestInit) =>
+    Response.json(
+      {
+        type: 'message',
+        role: 'assistant',
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: '자료가 부족합니다.' }],
+        usage: { input_tokens: 120, output_tokens: 40, cache_read_input_tokens: 1850 },
+      },
+      { headers },
+    ),
+  );
+  const cachedAns = await askSharedAi(
+    cachedMock,
+    '캐시 검증',
+    context,
+    facts,
+    new AbortController().signal,
+    { usePromptCaching: true, contextSummary: '[시장 상태] 중립' },
+  );
+  const cachedBody = JSON.parse(String(cachedMock.mock.calls[0]![1].body));
+  expect(Array.isArray(cachedBody.system)).toBe(true);
+  expect(cachedBody.system).toHaveLength(2);
+  expect(cachedBody.system[0].cache_control).toEqual({ type: 'ephemeral' });
+  expect(cachedBody.system[1].cache_control).toBeUndefined();
+  expect(JSON.parse(cachedBody.messages[0].content).facts).toBeUndefined();
+  expect(cachedAns.cacheReadTokens).toBe(1850);
 
   // Fast quotes endpoint resolves from public-config.json only on production origin and fails closed locally
   const fastCfgFetcher = vi.fn(async () =>

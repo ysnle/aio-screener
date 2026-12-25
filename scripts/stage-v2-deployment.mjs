@@ -31,10 +31,14 @@ const assets = readdirSync(join(out, 'assets')).filter(file => /\.(js|css)$/.tes
 if (!assets.some(file => file.endsWith('.js'))) throw new Error('No v2 entry scripts');
 const files = ['index.html', 'sw.js', 'public-config.json', 'data/latest.json', 'data/' + pointer.manifestPath, ...assets];
 // Fail closed even when the web build copied unexpected files from public/.
-const allowed = new Set([...files, '404.html', 'og-image.png', 'robots.txt', 'sitemap.xml', '_headers']);
+const allowed = new Set([
+  ...files,
+  '404.html', 'og-image.png', 'robots.txt', 'sitemap.xml', '_headers',
+  'manifest.webmanifest', 'sw-v2.js', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
+]);
 const manifest = json('data/' + pointer.manifestPath);
 for (const [name, entry] of Object.entries(manifest.files)) {
-  if (!/^(?:(?:brief|history|screener-core|screener-prev|themes|library)|(?:stocks|masters)\/[\w.^-]+)\.json$/.test(name) ||
+  if (!/^(?:(?:brief|news-archive|history|screener-core|screener-prev|themes|library)|(?:stocks|masters)\/[\w.^-]+)\.json$/.test(name) ||
       entry.path !== 'snapshots/' + pointer.snapshotId + '/' + name) throw new Error('Unexpected snapshot member: ' + name);
   const file = 'data/' + entry.path;
   const bytes = readFileSync(join(out, file));

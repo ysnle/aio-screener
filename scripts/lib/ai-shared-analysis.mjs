@@ -59,9 +59,10 @@ export const SHARED_AI_PURPOSES = Object.freeze({
   'market-analysis': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs', maxOutputTokens: 4000, thinking: 'disabled' },
   'headline-translation': { profile: 'analysis', owner: 'scripts/producer/market-narrative.mjs' },
   'slot-summary': { profile: 'analysis', owner: 'scripts/lib/market-timeline.mjs' },
-  // One 130–230 character paragraph per screen. The ceiling keeps the analysis profile's room to think over a
-  // ~300-token answer, and lowers the Worker's per-request reservation (max_tokens x output price) to match.
-  'screen-reading': { profile: 'analysis', owner: 'scripts/producer/screen-readings.mjs', maxOutputTokens: 6000 },
+  // One 130–230 character paragraph per screen. Adaptive thinking on Claude Haiku 5.5 blew 5.5–6.5K output tokens
+  // per screen (Dec 2026: 7.07M output tokens / $4.86) and caused too-long validation blocks. Disabling thinking
+  // matches market-analysis (5/5 verified at ~1K output) and cuts screen-reading spend by ~90%.
+  'screen-reading': { profile: 'analysis', owner: 'scripts/producer/screen-readings.mjs', maxOutputTokens: 2000, thinking: 'disabled' },
   'market-investigation': { profile: 'investigation', owner: 'scripts/producer/market-investigation.mjs' },
   'event-brief-earnings': { profile: 'structured', owner: 'scripts/fetch-event-briefs.mjs' },
   'event-brief-fomc-statement': { profile: 'structured', owner: 'scripts/fetch-event-briefs.mjs' },

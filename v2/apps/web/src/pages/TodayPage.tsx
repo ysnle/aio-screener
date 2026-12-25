@@ -1,17 +1,23 @@
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { briefSummary } from '../data/brief-summary';
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Plus, Search, SlidersHorizontal, Star } from 'lucide-react';
-import type { DailyBrief, ScreenerSnapshot } from '@aio/contracts';
+import { ArrowRight, ExternalLink, Plus, SlidersHorizontal, Star } from 'lucide-react';
+import type { DailyBrief, NewsArchiveSnapshot, ScreenerSnapshot } from '@aio/contracts';
 import { diffScreenRuns, runScreen } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
 import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
 import { MarketFlowMap } from '@/components/MarketFlowMap';
+import { MarketTemperatureCard } from '@/components/MarketTemperatureCard';
+import { MorningBriefStrip } from '@/components/MorningBriefStrip';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { WeeklyCalendarBoard } from '@/components/WeeklyCalendarBoard';
+
+const NewsArchiveSection = lazy(() =>
+  import('@/components/NewsArchiveSection').then((m) => ({ default: m.NewsArchiveSection })),
+);
 import { SparklineSvg } from '@/components/charts/SparklineSvg';
 import {
   axisStateToTone,
@@ -35,6 +41,7 @@ import { useVaultStore } from '@/store/vault';
 
 interface TodayPageProps {
   readonly briefResource: DataResource<DailyBrief>;
+  readonly newsArchiveResource?: DataResource<NewsArchiveSnapshot | null>;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
@@ -65,17 +72,16 @@ function indexCodeOf(symbol: string, fallback: string): string {
   return fallback.split(/\s+/)[0] ?? symbol.replace('^', '');
 }
 
-export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPageProps) {
+export function TodayPage({ briefResource, newsArchiveResource, screenerResource, onAskAi }: TodayPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeView = searchParams.get('view') === 'news' ? 'news' : 'summary';
+  const initialNewsQuery = searchParams.get('q') ?? '';
+  const initialOnlyMyNews = searchParams.get('filter') === 'my_stocks';
 
   const watchlists = useVaultStore((s) => s.watchlists);
   const toggleWatchSymbol = useVaultStore((s) => s.toggleWatchSymbol);
   const savedScreens = useVaultStore((s) => s.savedScreens);
   const [summaryNewsMarket, setSummaryNewsMarket] = useState<'all' | 'US' | 'KR'>('all');
-  const [newsQuery, setNewsQuery] = useState('');
-  const [newsCategory, setNewsCategory] = useState('all');
-  const [newsMarket, setNewsMarket] = useState<'all' | 'US' | 'KR'>('all');
 
   const watchedSymbols = useMemo(() => {
     const set = new Set<string>();
@@ -168,31 +174,19 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
     [brief],
   );
 
-  const newsCategories = useMemo(() => {
-    if (!brief) return [];
-    return Array.from(new Set(brief.topCatalysts.map((c) => c.category)));
-  }, [brief]);
-
-  const filteredNews = useMemo(() => {
-    if (!brief) return [];
-    const q = newsQuery.trim().toLowerCase();
-    return brief.topCatalysts.filter((item) => {
-      if (newsMarket !== 'all' && (item.market ?? 'US') !== newsMarket) return false;
-      if (newsCategory !== 'all' && item.category !== newsCategory) return false;
-      if (!q) return true;
-      return (
-        item.headline.toLowerCase().includes(q) ||
-        item.source.toLowerCase().includes(q) ||
-        categoryLabelKo(item.category).toLowerCase().includes(q) ||
-        item.symbols.some((s) => s.toLowerCase().includes(q))
-      );
-    });
-  }, [brief, newsCategory, newsMarket, newsQuery]);
-
-  const setView = (view: 'summary' | 'news') => {
+  const setView = (view: 'summary' | 'news', opts?: { readonly q?: string; readonly filter?: string }) => {
     const next = new URLSearchParams(searchParams);
-    if (view === 'summary') next.delete('view');
-    else next.set('view', 'news');
+    if (view === 'summary') {
+      next.delete('view');
+      next.delete('q');
+      next.delete('filter');
+    } else {
+      next.set('view', 'news');
+      if (opts?.q) next.set('q', opts.q);
+      else next.delete('q');
+      if (opts?.filter) next.set('filter', opts.filter);
+      else next.delete('filter');
+    }
     setSearchParams(next, { replace: true });
   };
 
@@ -235,8 +229,12 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
           onClick={() => setView('news')}
           className="aio-tab-btn"
         >
-          전체 뉴스
-          {brief ? <span className="tabular text-[11px] text-[var(--text-muted)]">{brief.topCatalysts.length}</span> : null}
+          주간 뉴스
+          {brief ? (
+            <span className="tabular text-[11px] text-[var(--text-muted)]">
+              {newsArchiveResource?.data?.totalCount ?? brief.newsArchiveSummary?.totalCount ?? brief.topCatalysts.length}
+            </span>
+          ) : null}
         </button>
       </div>
 
@@ -252,6 +250,25 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
         >
           {brief && activeView === 'summary' ? (
             <div className="flex flex-col gap-4">
+              {/* 0. Morning 30-Second Brief Strip + 7-Day Trend Keywords + 1-Click Share */}
+              <MorningBriefStrip
+                brief={brief}
+                newsArchive={newsArchiveResource?.data ?? null}
+                rowsBySymbol={rowsBySymbol}
+                screenDiff={
+                  screenDiffSummary
+                    ? {
+                        name: screenDiffSummary.name,
+                        passed: screenDiffSummary.passed,
+                        enteredCount: screenDiffSummary.diff.comparable ? screenDiffSummary.diff.entered.length : null,
+                        leftCount: screenDiffSummary.diff.comparable ? screenDiffSummary.diff.left.length : null,
+                      }
+                    : null
+                }
+                onSelectTrendKeyword={(q) => setView('news', { q })}
+                onOpenMyNews={() => setView('news', { filter: 'my_stocks' })}
+              />
+
               {/* 1. Executive Desk Verdict Header */}
               <section className="aio-card relative overflow-hidden p-5 sm:px-6 sm:py-5">
                 <span
@@ -473,6 +490,11 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
                     : undefined
                 }
               />
+
+              {/* 5.4 Transparent Global Market Temperature (1991~2026 5-Index Board) */}
+              {brief.marketTemperature ? (
+                <MarketTemperatureCard board={brief.marketTemperature} compact />
+              ) : null}
 
               {/* 5.5 Extreme FX & Macro Signal Ribbon */}
               {brief.globalFxBoard && brief.globalFxBoard.currencies.some((c) => c.isNearExtreme !== 'mid') ? (
@@ -829,157 +851,22 @@ export function TodayPage({ briefResource, screenerResource, onAskAi }: TodayPag
           ) : null}
 
           {brief && activeView === 'news' ? (
-            <div className="flex flex-col gap-4">
-              <p className="m-0 text-xs text-[var(--text-muted)]">{newsTimingNote}</p>
-              {brief.screenReadings?.news?.status === 'verified' ? (
-                <SectionReadingCard
-                  title="뉴스 흐름 AI 핵심 요약"
-                  paragraphs={brief.screenReadings.news.text.split(/\n+/).filter(Boolean)}
-                  onAskAi={
-                    onAskAi
-                      ? () => onAskAi('news', '오늘 주요 뉴스들이 시장 방향과 핵심 섹터에 주는 영향을 정리해 줘')
-                      : undefined
-                  }
-                />
-              ) : null}
-
-              <section className="aio-card p-4 sm:p-5">
-                <div className="mb-4 flex flex-col gap-3">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="relative flex-1 sm:max-w-[360px]">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
-                      <input
-                        type="text"
-                        value={newsQuery}
-                        onChange={(e) => setNewsQuery(e.target.value)}
-                        placeholder="헤드라인, 종목 티커, 출처 검색"
-                        className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-[13px] text-[var(--text-primary)]"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5 text-[11.5px]">
-                        {(
-                          [
-                            ['all', '전체'],
-                            ['US', '미국'],
-                            ['KR', '한국'],
-                          ] as const
-                        ).map(([m, label]) => (
-                          <button
-                            key={m}
-                            type="button"
-                            onClick={() => setNewsMarket(m)}
-                            className={`cursor-pointer rounded-[6px] border-0 px-2.5 py-1 font-semibold ${
-                              newsMarket === m
-                                ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
-                                : 'bg-transparent text-[var(--text-muted)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                      <span className="tabular text-[12px] text-[var(--text-muted)]">
-                        {filteredNews.length}건 표시
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setNewsCategory('all')}
-                      className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[12px] font-medium ${
-                        newsCategory === 'all'
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                      }`}
-                    >
-                      전체 주제
-                    </button>
-                    {newsCategories.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setNewsCategory(cat)}
-                        className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[12px] font-medium ${
-                          newsCategory === cat
-                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                        }`}
-                      >
-                        {categoryLabelKo(cat)}
-                      </button>
-                    ))}
-                  </div>
+            <Suspense
+              fallback={
+                <div className="space-y-3">
+                  <div className="aio-skeleton h-28 w-full" />
+                  <div className="aio-skeleton h-64 w-full" />
                 </div>
-
-                {filteredNews.length === 0 ? (
-                  <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-8 text-center text-[13px] text-[var(--text-secondary)]">
-                    검색 조건에 맞는 뉴스·사건이 없습니다.
-                  </p>
-                ) : (
-                  <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
-                    {filteredNews.map((item, idx) => (
-                      <li key={item.id} className="flex items-start gap-3 py-3">
-                        <span className="tabular mt-0.5 w-6 shrink-0 font-mono text-[12px] font-semibold text-[var(--text-muted)]">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                            {item.market === 'KR' ? (
-                              <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--accent-soft)] px-2 py-0 text-[10px] font-semibold text-[var(--accent)]">
-                                한국
-                              </span>
-                            ) : null}
-                            {!(item.market === 'KR' && (item.category.toLowerCase() === 'kr' || item.category.toLowerCase() === 'korea')) ? (
-                              <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0 text-[10.5px] font-semibold text-[var(--text-secondary)]">
-                                {categoryLabelKo(item.category)}
-                              </span>
-                            ) : null}
-                            <span className="font-medium text-[var(--text-secondary)]">{item.source}</span>
-                            <span className="tabular text-[var(--text-muted)]">{catalystLabel(item)}</span>
-                            {item.symbols.map((sym) =>
-                              isRealStockSymbol(sym) ? (
-                                <Link
-                                  key={sym}
-                                  to={`/stock/${encodeURIComponent(sym)}`}
-                                  className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0 font-mono text-[10px] font-semibold text-[var(--accent)] no-underline hover:border-[var(--accent)]"
-                                >
-                                  {sym}
-                                </Link>
-                              ) : (
-                                <span
-                                  key={sym}
-                                  className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0 font-mono text-[10px] font-medium text-[var(--text-secondary)]"
-                                >
-                                  {sym}
-                                </span>
-                              ),
-                            )}
-                          </div>
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="text-[14px] font-medium leading-snug text-[var(--text-primary)]">{item.headline}</span>
-                            {item.sourceUrl ? (
-                              <a
-                                href={item.sourceUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex shrink-0 items-center gap-0.5 text-[12px] text-[var(--accent)] no-underline hover:underline"
-                              >
-                                원문
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            ) : null}
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
+              }
+            >
+              <NewsArchiveSection
+                brief={brief}
+                archive={newsArchiveResource?.data ?? null}
+                initialQuery={initialNewsQuery}
+                initialOnlyMyStocks={initialOnlyMyNews}
+                onAskAi={onAskAi}
+              />
+            </Suspense>
           ) : null}
         </DataBoundary>
       </div>

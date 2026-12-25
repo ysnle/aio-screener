@@ -7,13 +7,12 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  Search,
   ShieldAlert,
   Star,
   Target,
   Trash2,
 } from 'lucide-react';
-import type { ScreenerSnapshot, ScreenerStockRow, StockDossier, ThesisNote } from '@aio/contracts';
+import type { CalendarEvent, IsoDay, ScreenerSnapshot, ScreenerStockRow, StockDossier, ThesisNote } from '@aio/contracts';
 import {
   adrPctOf,
   classifyTrend,
@@ -33,6 +32,7 @@ import {
 } from '@aio/domain';
 import { useStockDossier, type DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
+import { StockTileExplorer } from '@/components/StockTileExplorer';
 import { CandleChart, PriceLineChart, type PriceLevelLine } from '@/components/charts/CandleChart';
 import { FinancialMetricChart } from '@/components/charts/MiniBarCharts';
 import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
@@ -54,8 +54,6 @@ import { useVaultStore } from '@/store/vault';
 
 type StockTab = 'overview' | 'chart' | 'financials' | 'thesis';
 
-const QUICK_SYMBOLS = ['NVDA', 'AAPL', 'MSFT', 'AVGO', 'TSM', '005930.KS'] as const;
-
 const REVERSE_DCF_STATE_KO: Readonly<Record<string, string>> = {
   financial_excluded: '금융·은행·보험·리츠 업종은 현금흐름 구조상 역 DCF 적용 대상에서 제외됩니다.',
   scale_mismatch: '재무 단위 검증이 완료되지 않아 역 DCF 산출을 보류합니다.',
@@ -73,10 +71,12 @@ function localizeReverseDcfReason(state: string | undefined, raw: string | null 
 interface StockPageProps {
   readonly manifest: import('@aio/contracts').SnapshotManifest | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly calendarAhead?: readonly CalendarEvent[];
+  readonly referenceSession?: IsoDay | null;
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
-export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProps) {
+export function StockPage({ manifest, onAskAi, screenerResource, calendarAhead = [], referenceSession = null }: StockPageProps) {
   const { symbol: rawParam } = useParams<{ symbol?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -98,7 +98,6 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
   const updateThesisStatus = useVaultStore((s) => s.updateThesisStatus);
   const deleteThesisNote = useVaultStore((s) => s.deleteThesisNote);
 
-  const [pickerQuery, setPickerQuery] = useState('');
   const [discountRatePct, setDiscountRatePct] = useState(9.0);
   const [terminalGrowthPct, setTerminalGrowthPct] = useState(2.5);
   const [showAnnualTable, setShowAnnualTable] = useState(false);
@@ -151,101 +150,12 @@ export function StockPage({ manifest, onAskAi, screenerResource }: StockPageProp
 
   // Stock Picker view when no symbol is selected (/stock)
   if (!symbol) {
-    const q = pickerQuery.trim().toLowerCase();
-    const matched = q
-      ? screenerRows
-          .filter((r) => r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q))
-          .slice(0, 12)
-      : screenerRows
-          .filter((r) => r.rankPercentile !== null)
-          .slice()
-          .sort((a, b) => (b.rankPercentile ?? 0) - (a.rankPercentile ?? 0))
-          .slice(0, 12);
-
     return (
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 p-5">
-        <section className="aio-card p-6">
-          <h2 className="m-0 text-[22px] font-bold text-[var(--text-primary)]">종목 워크스페이스 선택</h2>
-          <p className="mt-1 mb-4 text-[13px] text-[var(--text-secondary)]">
-            개요·쟁점, 차트·기술적 분석, 재무·공시·역 DCF, 내 논지 기록을 한 주소에서 통합 확인합니다.
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const clean = pickerQuery.trim().toUpperCase();
-              if (clean) navigate(`/stock/${encodeURIComponent(clean)}`);
-            }}
-            className="flex gap-2"
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                value={pickerQuery}
-                onChange={(e) => setPickerQuery(e.target.value)}
-                placeholder="티커 또는 회사명 검색 (예: NVDA, AAPL, 005930.KS)"
-                className="h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-[14px]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="h-10 cursor-pointer rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-            >
-              열기
-            </button>
-          </form>
-
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[12px] text-[var(--text-muted)]">빠른 선택</span>
-            {QUICK_SYMBOLS.map((sym) => (
-              <Link
-                key={sym}
-                to={`/stock/${encodeURIComponent(sym)}`}
-                className="rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-[12px] font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                {sym}
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="aio-card p-5">
-          <h3 className="mb-3 m-0 text-[15px] font-bold text-[var(--text-primary)]">
-            {q ? `검색 결과 (${matched.length})` : '팩터 상위 종목'}
-          </h3>
-          {matched.length === 0 ? (
-            <p className="m-0 text-[13px] text-[var(--text-secondary)]">일치하는 종목이 없습니다.</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {matched.map((r) => (
-                <Link
-                  key={r.symbol}
-                  to={`/stock/${encodeURIComponent(r.symbol)}`}
-                  className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] p-3 no-underline hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)]"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[14px] font-bold text-[var(--text-primary)]">{r.symbol}</span>
-                      {r.market === 'KR' ? (
-                        <span className="rounded bg-[var(--accent-soft)] px-1 py-0 text-[10px] font-semibold text-[var(--accent)]">
-                          한국
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="truncate text-[12px] text-[var(--text-secondary)]">{r.name}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="tabular text-[13px] font-semibold text-[var(--text-primary)]">
-                      {formatPrice(r.price, r.market)}
-                    </div>
-                    <SignedPctText value={r.ret1d} className="text-[12px]" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+      <StockTileExplorer
+        rows={screenerRows}
+        calendarAhead={calendarAhead}
+        referenceSession={referenceSession}
+      />
     );
   }
 

@@ -1,9 +1,10 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   DailyBriefSchema,
   LatestPointerSchema,
+  NewsArchiveSnapshotSchema,
   SNAPSHOT_SCHEMA_VERSION,
   SnapshotManifestSchema,
   asIsoDay,
@@ -15,6 +16,7 @@ import {
   type IsoDay,
   type LatestPointer,
   type MarketCommentary,
+  type NewsArchiveSnapshot,
   type ScenarioStateSnapshot,
   type ScreenReading,
   type SnapshotFileEntry,
@@ -56,6 +58,11 @@ import {
   buildRallyTracking,
   buildResearchReference,
 } from './lib/market-pulse-builder';
+import {
+  buildMarketTemperatureBoard,
+  buildNewsArchiveSnapshot,
+  type V1TelegramDigestFile,
+} from './lib/news-archive-builder';
 import {
   buildKrInvestorFlows,
   buildLiveSessionPulse,
@@ -895,6 +902,18 @@ function main(): void {
   const v1ResearchReference = readOptionalJsonFile<Record<string, unknown>>(join(publicDataDir, 'research-reference.json'));
   const v1MarketSnapshot = readOptionalJsonFile<V1MarketSnapshotFile>(join(publicDataDir, 'market-snapshot.json'));
   const v1KrInvestorFlows = readOptionalJsonFile<V1KrInvestorFlowsFile>(join(publicDataDir, 'kr-investor-flows.json'));
+  const v1TelegramDigest = readOptionalJsonFile<V1TelegramDigestFile>(join(publicDataDir, 'telegram-digest.json'));
+  const v1MarketTemperature = readOptionalJsonFile<Record<string, unknown>>(join(publicDataDir, 'market-temperature.json'));
+
+  let previousNewsArchive: NewsArchiveSnapshot | null = null;
+  const prevPointer = readOptionalJsonFile<LatestPointer>(join(outRoot, 'latest.json'));
+  if (prevPointer?.snapshotId) {
+    const rawPrevArchive = readOptionalJsonFile<unknown>(join(outRoot, 'snapshots', prevPointer.snapshotId, 'news-archive.json'));
+    if (rawPrevArchive) {
+      const parsedPrev = NewsArchiveSnapshotSchema.safeParse(rawPrevArchive);
+      if (parsedPrev.success) previousNewsArchive = parsedPrev.data;
+    }
+  }
 
   const screenerDb = readScreenerDb({ rootDir: repoRoot });
   const krStockDb = readKrStockDb({ rootDir: repoRoot });
@@ -1259,6 +1278,21 @@ function main(): void {
     themes,
   });
 
+  const newsArchive = buildNewsArchiveSnapshot({
+    snapshotId,
+    usSession,
+    krSession,
+    topCatalysts,
+    marketDayFacts: v1MarketDay?.facts as readonly Record<string, unknown>[] | undefined,
+    dataNews: v1Data.news as readonly Record<string, unknown>[] | undefined,
+    dataNewsIntraday: v1Data.newsIntraday as readonly Record<string, unknown>[] | undefined,
+    telegramDigest: v1TelegramDigest,
+    eventBriefs: v1EventBriefs as { readonly briefs?: readonly Record<string, unknown>[] } | null,
+    previousArchive: previousNewsArchive,
+    knownSymbols,
+  });
+  const marketTemperature = buildMarketTemperatureBoard(v1MarketTemperature, usSession);
+
   const brief = DailyBriefSchema.parse({
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     snapshotId,
@@ -1287,6 +1321,15 @@ function main(): void {
     ...(liveSessionPulse ? { liveSessionPulse } : {}),
     ...(krInvestorFlows ? { krInvestorFlows } : {}),
     marketFlowMap,
+    ...(newsArchive.trendKeywords.length > 0 ? { trendKeywords: newsArchive.trendKeywords } : {}),
+    ...(newsArchive.picks.length > 0 ? { aioPicks: newsArchive.picks } : {}),
+    ...(marketTemperature ? { marketTemperature } : {}),
+    newsArchiveSummary: {
+      totalCount: newsArchive.totalCount,
+      windowStart: newsArchive.windowStart,
+      windowEnd: newsArchive.windowEnd,
+      pickCount: newsArchive.picks.length,
+    },
   });
 
   // 7. Library snapshot + per-manager shards.
@@ -1338,6 +1381,7 @@ function main(): void {
 
   const histStats = recordFile('history.json', history, true);
   const briefStats = recordFile('brief.json', brief, true);
+  const newsArchiveStats = recordFile('news-archive.json', newsArchive, false);
   const screenerStats = recordFile('screener-core.json', screenerBundle.core, true);
   const themesStats = recordFile('themes.json', themes, true);
   const libraryStats = recordFile('library.json', libraryBundle.library, true);
@@ -1379,6 +1423,16 @@ function main(): void {
   });
   const pointerBuf = writeJsonFile(join(outRoot, 'latest.json'), pointer);
 
+  // Prune stale local snapshot directories so repeated conversions never bloat Vite dist/.
+  const snapshotsRoot = join(outRoot, 'snapshots');
+  if (existsSync(snapshotsRoot)) {
+    for (const entry of readdirSync(snapshotsRoot, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name !== snapshotId) {
+        rmSync(join(snapshotsRoot, entry.name), { recursive: true, force: true });
+      }
+    }
+  }
+
   // 10. Compression report vs v1 sources.
   const v1HistoryBytes = fileSizeSafe(join(publicDataDir, 'history.json'));
   const v1BriefBytes = fileSizeSafe(join(publicDataDir, 'data.json')) + fileSizeSafe(join(publicDataDir, 'market-day.json'));
@@ -1395,6 +1449,7 @@ function main(): void {
   console.log('\n[pipeline] Size comparison (v1 raw → v2 raw / v2 gzip):');
   console.log(`  history.json      : ${formatKb(v1HistoryBytes)} → ${formatKb(histStats.raw)} (${pctSaved(v1HistoryBytes, histStats.raw)}) / gz ${formatKb(histStats.gz)} (${pctSaved(v1HistoryBytes, histStats.gz)})`);
   console.log(`  brief.json        : ${formatKb(v1BriefBytes)} → ${formatKb(briefStats.raw)} (${pctSaved(v1BriefBytes, briefStats.raw)}) / gz ${formatKb(briefStats.gz)} (${pctSaved(v1BriefBytes, briefStats.gz)})`);
+  console.log(`  news-archive.json : — → ${formatKb(newsArchiveStats.raw)} / gz ${formatKb(newsArchiveStats.gz)} (${newsArchive.totalCount} items, ${newsArchive.windowStart}..${newsArchive.windowEnd})`);
   console.log(`  screener-core.json: ${formatKb(v1ScreenerBytes)} → ${formatKb(screenerStats.raw)} (${pctSaved(v1ScreenerBytes, screenerStats.raw)}) / gz ${formatKb(screenerStats.gz)} (${pctSaved(v1ScreenerBytes, screenerStats.gz)})`);
   console.log(`  themes.json       : — → ${formatKb(themesStats.raw)} / gz ${formatKb(themesStats.gz)}`);
   console.log(`  library.json      : — → ${formatKb(libraryStats.raw)} / gz ${formatKb(libraryStats.gz)}`);

@@ -120,7 +120,9 @@ async function main() {
     ['text format', { ...body, text: { format: { type: 'json_object' } } }], ['instructions', { ...body, instructions: 'x' }], ['input', { ...body, input: 'x' }],
     ['parallel_tool_calls', { ...body, tools: [fnTool(1)], parallel_tool_calls: true }], ['metadata', { ...body, metadata: { user_id: 'x' } }], ['stop_sequences', { ...body, stop_sequences: ['x'] }],
     ['container', { ...body, container: 'c' }], ['mcp_servers', { ...body, mcp_servers: [] }], ['inference_geo', { ...body, inference_geo: 'us' }], ['context_management', { ...body, context_management: {} }],
-    ['system as cached blocks', { ...body, system: [{ type: 'text', text: 'x', cache_control: { type: 'ephemeral' } }] }],
+    ['system block with 1h ttl', { ...body, system: [{ type: 'text', text: 'x', cache_control: { type: 'ephemeral', ttl: '1h' } }] }],
+    ['system with 3 blocks', { ...body, system: [{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }, { type: 'text', text: 'c' }] }],
+    ['system with 2 cache breakpoints', { ...body, system: [{ type: 'text', text: 'a', cache_control: { type: 'ephemeral' } }, { type: 'text', text: 'b', cache_control: { type: 'ephemeral' } }] }],
     ['max_tokens 0', { ...body, max_tokens: 0 }], ['max_tokens 1.1', { ...body, max_tokens: 1.1 }], ['stream not boolean', { ...body, stream: 'yes' }],
     ['no messages', { ...body, messages: [] }], ['65 messages', { ...body, messages: Array.from({ length: 65 }, () => userText) }],
     ['system role in messages', { ...body, messages: [{ role: 'system', content: 'x' }, userText] }], ['developer role', { ...body, messages: [{ role: 'developer', content: 'x' }, userText] }],
@@ -171,6 +173,16 @@ async function main() {
     admits('tool_choice shape is admitted ' + JSON.stringify(choice), () => prepareAiBudget({ ...body, tools: [fnTool(1)], tool_choice: choice }));
   }
   admits('a strict-less custom tool without description is admitted', () => prepareAiBudget({ ...body, tools: [{ name: 'get_fact', input_schema: { type: 'object', properties: {} } }] }));
+  {
+    const cachedSysBody = { ...body, system: [{ type: 'text', text: 'cached rules', cache_control: { type: 'ephemeral' } }, { type: 'text', text: 'turn context' }] };
+    const cachedBudget = admits('bounded 5m ephemeral system prompt caching is admitted with 1.25x write reserve', () => prepareAiBudget(cachedSysBody));
+    check('cached system budget sets promptCaching=true and reserves 1.25x input bound',
+      cachedBudget?.promptCaching === true && cachedBudget.reservationMicroUsd === Math.ceil(cachedBudget.inputTokenUpperBound * IN * 1.25 + 64 * OUT));
+    const cachedReadCharge = verifiedAiCharge(usageResponse({ usage: usage({ input_tokens: 16, cache_read_input_tokens: 1000, cache_creation_input_tokens: 0, output_tokens: 8 }) }), cachedBudget);
+    check('cached system read settles at 0.1x input rate (90% savings)', cachedReadCharge === Math.ceil((16 + 1000 * 0.1) * IN + 8 * OUT), cachedReadCharge);
+    const cachedWriteCharge = verifiedAiCharge(usageResponse({ usage: usage({ input_tokens: 16, cache_read_input_tokens: 0, cache_creation_input_tokens: 1000, output_tokens: 8 }) }), cachedBudget);
+    check('cached system write settles at 1.25x input rate', cachedWriteCharge === Math.ceil((16 + 1000 * 1.25) * IN + 8 * OUT), cachedWriteCharge);
+  }
 
   // ── Settlement from a JSON receipt ───────────────────────────────────────────────────────────────
   const charge = verifiedAiCharge(usageResponse(), budget);
