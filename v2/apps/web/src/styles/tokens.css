@@ -3,24 +3,24 @@
 :root {
   color-scheme: light;
 
-  /* Core Neutral Palette (Light Mode — Warm Architectural Alabaster & Crisp Paper White) */
-  --bg-canvas: #f5f4f0;
+  /* Core Neutral Palette (Light Mode — Mist & Paper) */
+  --bg-canvas: #f3f6f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #eeece6;
+  --bg-subtle: #eef3f5;
   --bg-elevated: #ffffff;
   --surface-highlight: rgba(255, 255, 255, 0.85);
 
-  --border-subtle: #e4e1d9;
-  --border-strong: #cfc9bd;
+  --border-subtle: #dce5e9;
+  --border-strong: #c1d0d8;
 
-  --text-primary: #121721;
-  --text-secondary: #3f4858;
-  --text-muted: #646e7d;
+  --text-primary: #172d3d;
+  --text-secondary: #3f5667;
+  --text-muted: #536979;
 
-  /* Institutional Oxford Navy Accent */
-  --accent: #142b52;
-  --accent-hover: #0d1f3c;
-  --accent-soft: #e9eef6;
+  /* Deep teal */
+  --accent: #175b62;
+  --accent-hover: #10444b;
+  --accent-soft: #e3f2f0;
   --accent-ink: #ffffff;
 
   /* Verdict Status Colors (strictly separated from price direction!) */
@@ -37,7 +37,7 @@
   --status-bad-border: #ecc0bc;
 
   --status-muted: #4b5563;
-  --status-muted-bg: #eeece6;
+  --status-muted-bg: #eef3f5;
   --status-muted-border: #d8d3c9;
 
   /* Price Direction Colors (Default: Korean Convention — Up Crimson, Down Cobalt) */
@@ -49,21 +49,21 @@
 
   /* Typography */
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: "Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-lg: 18px;
   --text-2xl: 26px;
 
   /* Architectural Radii */
-  --radius-tag: 4px;
-  --radius-control: 7px;
-  --radius-card: 10px;
+  --radius-tag: 6px;
+  --radius-control: 9px;
+  --radius-card: 15px;
   --radius-pill: 999px;
 
-  /* Shell Dimensions (Max 2-tier Chrome Budget: 48px + 40px = 88px) */
-  --topbar-h: 48px;
-  --tabbar-h: 40px;
+  /* Shell Dimensions (Header and page tabs) */
+  --topbar-h: 54px;
+  --tabbar-h: 44px;
   --sidebar-w: 226px;
   --sidebar-rail-w: 64px;
   --bottom-nav-h: 56px;
@@ -73,9 +73,9 @@
   --shadow-card: 0 1px 2px rgba(18, 23, 33, 0.035), 0 4px 14px rgba(18, 23, 33, 0.02);
 
   /* Chart helpers */
-  --chart-grid: #eceae3;
-  --chart-axis: #8c95a4;
-  --chart-ma20: #142b52;
+  --chart-grid: #e4ebef;
+  --chart-axis: #566c7b;
+  --chart-ma20: #175b62;
   --chart-ma50: #b85d0b;
   --chart-ma200: #6d28d9;
   --chart-volume-up: rgba(196, 40, 48, 0.25);
@@ -98,24 +98,24 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #0a0d12;
-  --bg-surface: #11161f;
-  --bg-subtle: #171f2c;
-  --bg-elevated: #161d29;
+  --bg-canvas: #101820;
+  --bg-surface: #17232e;
+  --bg-subtle: #1e2e3b;
+  --bg-elevated: #1f303f;
   --surface-highlight: rgba(255, 255, 255, 0.045);
 
-  --border-subtle: #202938;
-  --border-strong: #313e54;
+  --border-subtle: #2a3c4a;
+  --border-strong: #425968;
 
   --text-primary: #eff2f6;
   --text-secondary: #a6b2c4;
-  --text-muted: #7f8da3;
+  --text-muted: #a0b4c4;
 
-  /* Refined Sapphire-Cobalt Accent */
-  --accent: #5b9bff;
-  --accent-hover: #3b82f6;
-  --accent-soft: rgba(91, 155, 255, 0.13);
-  --accent-ink: #ffffff;
+  /* Sea glass */
+  --accent: #76d3ca;
+  --accent-hover: #a1e5dc;
+  --accent-soft: rgba(118, 211, 202, 0.13);
+  --accent-ink: #102a32;
 
   --status-good: #34d399;
   --status-good-bg: rgba(16, 185, 129, 0.11);
@@ -130,7 +130,7 @@
   --status-bad-border: rgba(248, 113, 113, 0.28);
 
   --status-muted: #a6b2c4;
-  --status-muted-bg: #171f2c;
+  --status-muted-bg: #1e2e3b;
   --status-muted-border: #2a3547;
 
   /* Dark Mode Korean Direction Palette */
@@ -144,7 +144,7 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.035);
 
   --chart-grid: #1b2330;
-  --chart-axis: #7a8aa1;
+  --chart-axis: #a1b5c5;
   --chart-ma20: #60a5fa;
   --chart-ma50: #f5b942;
   --chart-ma200: #c084fc;

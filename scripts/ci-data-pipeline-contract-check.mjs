@@ -14,6 +14,7 @@ import { percentileRank01, spearman } from './lib/rank-statistics.mjs';
 import { SHARED_AI_MODEL, SHARED_AI_PROFILES as ANALYSIS_PROFILES, extractMessageText, requestSharedAnalysis, resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
 import { AI_ROUTE_PATH } from '../src/domain/ai/worker-contract.js';
 import { marketAnalysisDiagnostic, aiProviderRefusal, aiReadingOutage, summarizeOperationalChecks, workflowCadence, operationalSummary, WATCHDOG_THRESHOLDS } from './lib/operational-health.mjs';
+import { screenerSessionErrors } from '../src/domain/market/day/recent-returns.js';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Core row encoding
 import { parseHoldings } from './fetch-sp500-weights.mjs';
 import { softenReaderDuty } from './lib/market-analysis-validate.mjs';
@@ -2528,7 +2529,7 @@ check('v57.81 us-listings producer runs, validates and is staged in refresh-scre
   && !workflowPublishes('refresh-data.yml', 'public-data/us-listings.json') && !/us-listings/.test(read('.github/workflows/refresh-data.yml')));
 check('getScreenerSymbols reads screener-universe.json, not source-text regex', /screener-universe\.json/.test(fetchData) && !/src\.indexOf\('\\n\];'/.test(fetchData));
 // Drift check: public-data/screener-universe.json must be exactly what
-// scripts/sync-screener-universe.mjs would regenerate from js/aio-data.js's current SCREENER_DB
+// scripts/sync-screener-universe.mjs would regenerate from the current SCREENER_DB registry
 // right now — catches "edited SCREENER_DB, forgot to re-run the sync script" before it ships.
 // The clock-shift runs below move a child's wall clock through the shared preload (also ci-clock-shift-check's).
 const shiftedClockEnv = (days) => days ? { ...process.env, AIO_CLOCK_OFFSET_MS: String(days * 864e5),
@@ -3771,6 +3772,20 @@ console.log('Data pipeline contract check OK: Actions -> public-data -> runtime 
 }, 'code'],
 ['published-screener', async () => {
 const producedScreeners = expandScreenerArtifact(JSON.parse(read('public-data/screener.json')));
+{
+  const published = Date.parse(producedScreeners.asOf);
+  const problems = screenerSessionErrors(producedScreeners, published);
+  check('the published screener sessions agree with their return calendars', !problems.length, problems.join(', '));
+  const dates = { US: '2026-12-23', KR: '2026-12-24' };
+  const probe = (sessions, calendars) => screenerSessionErrors(
+    { factorSessionDateByMarket: sessions, retDatesByMarket: calendars }, Date.parse('2026-12-24T10:00:00Z'),
+  );
+  check('independent US and KR closes can differ', !probe(dates, { US: [dates.US], KR: [dates.KR] }).length);
+  check('stale US and future KR return dates cannot pass the publication gate',
+    probe(dates, { US: ['2026-12-22'], KR: ['2026-12-25'] }).length === 2);
+  check('missing, impossible and future sessions cannot pass',
+    probe({ US: '2026-02-30', KR: '2026-12-25' }).length === 2 && probe({ US: dates.US }).length === 1);
+}
 const producedRows = Object.values(producedScreeners.data || {}).filter((row) => row && row.factorBarStart);
 if (producedRows.length) {
   check('P1170 D04 produced rows carry a session date and an explicit bar-start basis',

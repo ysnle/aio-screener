@@ -110,7 +110,8 @@ export function LibraryPage({ snapshotId, libraryResource, spxClose, onAskAi }: 
             onClick={() => setTab(id)}
             className="aio-tab-btn"
           >
-            {label}
+            <span className="sm:hidden" aria-hidden="true">{{principles:'원리',atlas:'AI 지도',outlooks:'전망',masters:'13F',glossary:'용어'}[id]}</span>
+            <span className="max-sm:sr-only">{label}</span>
           </button>
         ))}
       </div>

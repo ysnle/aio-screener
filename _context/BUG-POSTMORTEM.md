@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-24
+last_verified: 2026-12-26
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3129 - v61.19 - 휴장 후 달러지수 관측에서 이력과 시세의 종가 선택이 갈려 갱신 중단 (2026-12-26)
+
+- symptom/reproduction: 12월 26일 시장 갱신의 history-time 검사에서 DXY 106.37과 106.064가 달라 게시가 중단됐다.
+- root_cause: 시장 종료 상태만으로 이전 종가와 현재값을 비교한 검사에는 이력의 야간 재개·개장 전 관측 판정이 없었다.
+- fix: 관측 시각의 종가 선택 함수를 공유하고 재개 시각은 이전 종가 근거까지 확인한다. 불일치 시 시각과 두 기준을 함께 기록한다.
+- violated_rule: R670 확정 종가의 기준일과 관측 근거
+- prevention: 휴장일 전후 야간 시각과 금요일 종가, 재개 이전 시각을 구분하는 history-time 회귀 검사
+- verification/residual: Actions 51927426526에서 게시 전 실패 확인. 동일 관측 시각의 MARKET_CLOSED 경계 검사 추가. 실데이터 게시 결과는 Actions에서 확인한다.
+- files: scripts/producer/history.mjs, scripts/ci-history-field-time-contract-check.mjs
 
 ## P3128 - v61.18 - 한국 시장 폭과 스크리너가 다른 거래일의 종목을 집계 (2026-12-24)
 

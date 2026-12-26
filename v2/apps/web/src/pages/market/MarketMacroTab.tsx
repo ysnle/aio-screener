@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { ColumnarHistory, DailyBrief } from '@aio/contracts';
 import { MacroQuadrantSvg } from '@/components/charts/MacroQuadrantSvg';
 import { YieldCurveSvg } from '@/components/charts/MiniBarCharts';
@@ -11,6 +10,8 @@ import { formatNumber, formatShortDate, formatUnitValue } from '@/lib/format';
 import { CROSS_IMPLICATION_KO, formatDeltaTag, type MacroMetrics } from './use-market-metrics';
 
 interface MarketMacroTabProps {
+  readonly macroReadingView: 'macro' | 'fxbond';
+  readonly setMacroReadingView: (value: 'macro' | 'fxbond') => void;
   readonly brief: DailyBrief | null;
   readonly history: ColumnarHistory | null;
   readonly macroMetrics: MacroMetrics;
@@ -18,12 +19,13 @@ interface MarketMacroTabProps {
 }
 
 export function MarketMacroTab({
+  macroReadingView,
+  setMacroReadingView,
   brief,
   history,
   macroMetrics,
   onAskAi,
 }: MarketMacroTabProps) {
-  const [macroReadingView, setMacroReadingView] = useState<'macro' | 'fxbond'>('macro');
 
   const hasMacroReading = brief?.screenReadings?.macro?.status === 'verified';
   const hasFxBondReading = brief?.screenReadings?.fxbond?.status === 'verified';
@@ -47,6 +49,7 @@ export function MarketMacroTab({
             {hasMacroReading ? (
               <button
                 type="button"
+                aria-pressed={effectiveView === 'macro'}
                 onClick={() => setMacroReadingView('macro')}
                 className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
                   effectiveView === 'macro'
@@ -60,6 +63,7 @@ export function MarketMacroTab({
             {hasFxBondReading ? (
               <button
                 type="button"
+                aria-pressed={effectiveView === 'fxbond'}
                 onClick={() => setMacroReadingView('fxbond')}
                 className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
                   effectiveView === 'fxbond'
@@ -93,8 +97,8 @@ export function MarketMacroTab({
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {[
           {
-            q: '위험한가?',
-            desc: '신용·변동성·단기 자금 긴장 점검',
+            q: '금융시장 긴장도',
+            desc: '신용·변동성·단기 자금',
             items: [
               {
                 label: 'HY 신용 스프레드',
@@ -120,8 +124,8 @@ export function MarketMacroTab({
             ],
           },
           {
-            q: '버틸 만한가?',
-            desc: '물가·금리·고용 둔화 압력 점검',
+            q: '경기 둔화 압력',
+            desc: '물가·금리·고용',
             items: [
               {
                 label: '미국 10년물 금리',
@@ -151,8 +155,8 @@ export function MarketMacroTab({
             ],
           },
           {
-            q: '어느 쪽으로 작용하나?',
-            desc: '달러·원화·원자재 압력 방향',
+            q: '환율과 원자재 흐름',
+            desc: '달러·원화·국제 유가',
             items: [
               {
                 label: '달러 인덱스 (DXY)',

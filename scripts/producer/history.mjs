@@ -855,6 +855,12 @@ export function continuousReopenPrint(symbol, observedAt) {
   return !['Fri', 'Sat'].includes(day) && nyParts(at).minute >= reopenMinute;
 }
 
+// An observation keeps its own session boundary after a weekend or holiday halt.
+export function requiresPreviousClose(symbol, observedAt, session) {
+  return ['CURRENT_SESSION', 'DELAYED_IN_SESSION'].includes(session)
+    || usPreOpenIndexPrint(symbol, observedAt) || continuousReopenPrint(symbol, observedAt);
+}
+
 // ── WO-7 (ops): 일별 히스토리 축적 (public-data/history.json) ──
 // 왜: data.json은 매 실행 덮어쓰기라 과거가 안 남는다. 52주 VIX(IV Rank)·breadth 사이클·F&G 추이
 //     차트가 하드코딩 시드 배열에 의존하는 근본 원인. 하루 1건(같은 날은 최신값으로 upsert =
@@ -901,7 +907,7 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
       // VIX-family indices also print in Cboe's extended hours; a weekday print before the 09:30 ET open
       // is that session's pre-open value, not a completed close (10/12 07:01 ET VIX 15.48 was filed as one).
       // An evening reopen print of a futures/FX/DXY session is the same case (continuousReopenPrint).
-      const preOpenPrint = !isOpenPoint && (usPreOpenIndexPrint(q.symbol, q.observedAt) || continuousReopenPrint(q.symbol, q.observedAt));
+      const preOpenPrint = !isOpenPoint && requiresPreviousClose(q.symbol, q.observedAt, session);
       // An hourly stand-in for an empty daily bar (quotes.mjs previousCloseApproximate) prices the change, not history.
       const usePreviousClose = (isOpenPoint || preOpenPrint) && Number.isFinite(previousClose) && previousClose > 0 && !q.previousCloseApproximate;
       // In session without a previous close there is no completed close to record; the
@@ -943,6 +949,11 @@ export async function updateHistory(data, marketSnapshot = null, officialFx = nu
         ...(effectiveUsePreviousClose ? { notTaken: isOpenPoint ? 'classified-in-session' : 'pre-open-print' } : {}),
       };
       bySymQuote[q.symbol] = bySymQuoteEntry;
+      if (q.symbol === 'DX-Y.NYB') {
+        console.log('[history-close]', JSON.stringify({ symbol: q.symbol, observedAt: q.observedAt, session,
+          snapshotAt: snapshotRow?.observedAt, basis: bySymQuoteEntry.valueBasis, price: q.regularMarketPrice,
+          previousClose, history: bySym[q.symbol] }));
+      }
     }
     const pick = (s) => (typeof bySym[s] === 'number' && isFinite(bySym[s])) ? round(bySym[s], FOUR_PLACE_QUOTES.has(s) ? 4 : 2) : null;
     // P1246 (품질 경계): 히스토리에 실릴 값은 선언된 타당 범위 안에 있어야 한다. 범위 밖 값은 관측이

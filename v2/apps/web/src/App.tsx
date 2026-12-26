@@ -1,5 +1,5 @@
-import { Component, Suspense, lazy, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Component, Suspense, lazy, useLayoutEffect, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+import { HashRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import {
   useBootstrapData,
   useBriefData,
@@ -100,6 +100,14 @@ function WorkspaceRouter() {
   const snapshotId = bootstrap.data?.pointer.snapshotId ?? null;
 
   const { pathname, search } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    // Let history restore Back/Forward positions. Filters only replace the query.
+    if (navigation === 'PUSH') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.querySelector('main')?.focus({ preventScroll: true });
+    }
+  }, [pathname, navigation]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -204,7 +212,7 @@ function WorkspaceRouter() {
             <Route
               path="/today"
               element={
-                <TodayPage
+                <TodayPage now={now}
                   briefResource={briefResource}
                   newsArchiveResource={newsArchiveResource}
                   screenerResource={screenerResource}

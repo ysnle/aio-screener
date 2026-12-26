@@ -1,14 +1,8 @@
-# AIO verification map
+# AIO V2 browser verification
 
-This directory is the maintained source for verifying what an AIO Screener user can see and do. Read this index before driving, then use the matching feature file as the recipe. `drive <id>` in `scripts/verify-aio.mjs` implements each file's `Driving` section; when they disagree, the map is the spec and the script is the drift to fix.
-
-## Baseline preconditions
-
-- Instance launched by this skill: `node .claude/skills/verify-aio/scripts/verify-aio.mjs launch` (default `http://127.0.0.1:8791/`).
-- `doctor` reports PASS for state, pid, port owner, served version = checkout `version.json`, and the versioned shell title.
-- Data is the checkout's `public-data/` snapshot (US close basis); nothing is seeded or mutated except the portfolio drive's own browser storage.
-- Every drive opens a fresh browser context, so there is no carry-over between features.
-- `check` passes (map <-> driver parity) before any live pass.
+Use npm run verify:browser -- --out .cache/browser-proof to inspect the built site.
+The driver exercises briefing, market, screener, stock, portfolio, library and offline AI.
+The remaining V1 feature maps are archives. Their launch, route registry and selectors are retired.
 
 ## 기록 검수
 

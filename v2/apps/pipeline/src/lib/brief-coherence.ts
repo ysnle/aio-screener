@@ -40,13 +40,11 @@ export function reconcileNotableMovers(params: {
     }
   }
 
-  const dayUsSession = asIsoDay(marketDay?.sessions?.us);
   const fromMarketDay = (marketDay?.facts ?? [])
     .filter((f) => {
       if (f.kind !== 'stock-move') return false;
-      const factDate = asIsoDay(f.date);
-      if (factDate !== null) return factDate === usSession;
-      return dayUsSession === usSession;
+      // A ledger can contain several sessions. Its envelope cannot date a fact.
+      return asIsoDay(f.date) === usSession;
     })
     .sort((a, b) => ((b.materiality as number) || 0) - ((a.materiality as number) || 0))
     .slice(0, limit)
@@ -55,27 +53,17 @@ export function reconcileNotableMovers(params: {
       const rawChg = finiteOrNull(f.change);
       if (!sym || rawChg === null) return [];
       const row = sameSessionBySymbol.get(sym);
-      const diverged = row !== undefined && row.ret1d !== null && Math.abs(row.ret1d - rawChg) > 0.25;
-      const changePct = diverged && row?.ret1d !== null ? roundTo(row.ret1d, 2) : roundTo(rawChg, 2);
-      const weekPct =
-        diverged && row?.ret1w !== null
-          ? roundTo(row.ret1w, 2)
-          : finiteOrNull(f.week) !== null
-            ? roundTo(f.week as number, 2)
-            : row?.ret1w !== null && row?.ret1w !== undefined
-              ? roundTo(row.ret1w, 2)
-              : null;
-      const rvol =
-        diverged && row?.rvol20 !== null && row?.rvol20 !== undefined
-          ? roundTo(row.rvol20, 2)
-          : finiteOrNull(f.rvol) !== null
-            ? roundTo(f.rvol as number, 2)
-            : row?.rvol20 !== null && row?.rvol20 !== undefined
-              ? roundTo(row.rvol20, 2)
-              : null;
+      const diverged = row?.ret1d != null && roundTo(row.ret1d, 2) !== roundTo(rawChg, 2);
+      const changePct = roundTo(row?.ret1d ?? rawChg, 2);
+      const week = diverged ? row?.ret1w : finiteOrNull(f.week) ?? row?.ret1w;
+      const volume = diverged ? row?.rvol20 : finiteOrNull(f.rvol) ?? row?.rvol20;
+      const weekPct = week == null ? null : roundTo(week, 2);
+      const rvol = volume == null ? null : roundTo(volume, 2);
       const whyArr = Array.isArray(f.why) ? f.why.filter((x): x is string => typeof x === 'string') : [];
       return [
         {
+          asOf: usSession,
+          source: diverged ? 'screener' : 'market-day',
           symbol: sym,
           name: nonEmptyStringOrNull(f.label) ?? row?.name ?? sym,
           changePct,
@@ -83,7 +71,7 @@ export function reconcileNotableMovers(params: {
           rvol,
           indexBp: !diverged && finiteOrNull(f.indexBp) !== null ? roundTo(f.indexBp as number, 1) : null,
           sector: nonEmptyStringOrNull(f.sector) ?? row?.sector ?? null,
-          reasonTag: whyArr[0] ?? (nonEmptyStringOrNull(f.rank) === 'lead' ? '핵심' : null),
+          reasonTag: diverged ? null : whyArr[0] ?? (nonEmptyStringOrNull(f.rank) === 'lead' ? '핵심' : null),
         },
       ];
     });
@@ -99,6 +87,8 @@ export function reconcileNotableMovers(params: {
     })
     .slice(0, Math.min(limit, 8))
     .map((row) => ({
+      asOf: usSession,
+      source: 'screener' as const,
       symbol: row.symbol,
       name: row.name,
       changePct: roundTo(row.ret1d!, 2),
@@ -134,7 +124,7 @@ export function filterSessionAlignedScreenReadings(
       status: 'verified',
       text,
       basis,
-      generatedAt: val?.generatedAt ? toIsoTimestampOrFallback(val.generatedAt, new Date().toISOString()) : null,
+      generatedAt: val?.generatedAt && Number.isFinite(Date.parse(val.generatedAt)) ? toIsoTimestampOrFallback(val.generatedAt, val.generatedAt) : null,
       model: nonEmptyStringOrNull(val?.model),
     };
   }

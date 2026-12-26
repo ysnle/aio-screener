@@ -4,7 +4,15 @@ import type { MarketCode, ScreenerStockRow, StockDossier, ThesisNote } from '@ai
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import { formatCompactMoney, formatFullDate, formatNumber, formatPct, formatPrice } from '@/lib/format';
 
+export function useThesisDraft() {
+  const [hypothesis, setHypothesis] = useState('');
+  const [falsification, setFalsification] = useState('');
+  const [nextCheckDate, setNextCheckDate] = useState('');
+  return { hypothesis, setHypothesis, falsification, setFalsification, nextCheckDate, setNextCheckDate };
+}
+
 interface StockThesisTabProps {
+  readonly draft: ReturnType<typeof useThesisDraft>;
   readonly symbol: string;
   readonly market: MarketCode;
   readonly rowMatch: ScreenerStockRow | null;
@@ -20,6 +28,7 @@ interface StockThesisTabProps {
 }
 
 export function StockThesisTab({
+  draft,
   symbol,
   market,
   rowMatch,
@@ -29,9 +38,7 @@ export function StockThesisTab({
   onUpdateThesisStatus,
   onDeleteThesis,
 }: StockThesisTabProps) {
-  const [hypothesis, setHypothesis] = useState('');
-  const [falsification, setFalsification] = useState('');
-  const [nextCheckDate, setNextCheckDate] = useState('');
+  const { hypothesis, setHypothesis, falsification, setFalsification, nextCheckDate, setNextCheckDate } = draft;
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]">
@@ -89,7 +96,7 @@ export function StockThesisTab({
           type="submit"
           className="mt-1 h-9 cursor-pointer rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
         >
-          논지 저장 (브라우저 로컬)
+          이 기기에 논지 저장
         </button>
       </form>
 
@@ -99,14 +106,14 @@ export function StockThesisTab({
           <div className="aio-card flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
             <div>
               <div className="mb-1 flex items-center gap-2">
-                <StatusBadge tone="accent">작성 가이드</StatusBadge>
+                <StatusBadge tone="accent">기록 예시</StatusBadge>
                 <span className="text-[12px] text-[var(--text-muted)]">{symbol} 기록 0건</span>
               </div>
               <h3 className="m-0 text-[17px] font-bold text-[var(--text-primary)]">
-                논지 기록 가이드 (3가지 핵심 점검)
+                나중에 판단을 돌아볼 때
               </h3>
               <p className="mt-1 mb-0 text-[13px] text-[var(--text-secondary)]">
-                좋은 투자 기록은 사후 합리화를 막아 줍니다. 왼쪽 양식에 아래 3가지를 짧고 명확하게 남겨 보세요.
+                당시 기대와 실제 결과를 비교할 수 있도록 세 가지를 남겨 두세요.
               </p>
             </div>
 
@@ -115,27 +122,27 @@ export function StockThesisTab({
                 <Target className="mb-2 h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 <div className="text-[13px] font-bold text-[var(--text-primary)]">1. 시장과의 차이</div>
                 <p className="mt-1 mb-0 text-[12px] leading-snug text-[var(--text-secondary)]">
-                  역 DCF가 반영한 기대치보다 실적·현금흐름이 높거나 낮을 구체적 근거를 적습니다.
+                  실적이 주가에 반영된 기대보다 좋거나 나쁠 이유를 적습니다.
                 </p>
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 p-3.5">
                 <ShieldAlert className="mb-2 h-4 w-4 text-[var(--status-warn)]" aria-hidden="true" />
                 <div className="text-[13px] font-bold text-[var(--text-primary)]">2. 반증 조건</div>
                 <p className="mt-1 mb-0 text-[12px] leading-snug text-[var(--text-secondary)]">
-                  영업이익률·성장률·공급망 지표 중 어떤 숫자가 깨지면 가설을 철회할지 미리 정합니다.
+                  예상과 달리 영업이익률이나 성장률이 떨어지는 등 판단을 바꿀 조건을 적습니다.
                 </p>
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 p-3.5">
                 <CalendarClock className="mb-2 h-4 w-4 text-[var(--status-good)]" aria-hidden="true" />
                 <div className="text-[13px] font-bold text-[var(--text-primary)]">3. 점검 시점</div>
                 <p className="mt-1 mb-0 text-[12px] leading-snug text-[var(--text-secondary)]">
-                  다음 실적 발표나 10-Q 공시 일정을 점검일로 지정해 당시 기록과 현재 지표를 나란히 복기합니다.
+                  다음 실적 발표일처럼 결과를 확인할 수 있는 날을 정합니다.
                 </p>
               </div>
             </div>
 
             <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-[12px] text-[var(--text-muted)]">
-              기록한 모든 논지는 현재 브라우저에만 저장되며, 포트폴리오 화면의 &apos;v2 백업 내보내기&apos;로 언제든 보관할 수 있습니다.
+              기록한 모든 논지는 현재 브라우저에만 저장되며, 포트폴리오 화면의 ‘백업 내보내기’로 언제든 보관할 수 있습니다.
             </div>
           </div>
         ) : (

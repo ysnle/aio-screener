@@ -2,12 +2,10 @@ import {
   asIsoDay,
   type CatalystItem,
   type ColumnarHistory,
-  type DailyMoverItem,
   type IndexCard,
   type IsoDay,
   type MarketCommentary,
   type ScenarioStateSnapshot,
-  type ScreenReading,
 } from '@aio/contracts';
 import {
   latestValid,
@@ -346,25 +344,6 @@ export function buildMarketCommentary(
   };
 }
 
-export function buildScreenReadingsMap(dataFile: V1DataFile): Record<string, ScreenReading> | undefined {
-  const rawReadings = dataFile.screenReadings?.readings;
-  if (!rawReadings) return undefined;
-  const out: Record<string, ScreenReading> = {};
-  for (const [key, val] of Object.entries(rawReadings)) {
-    const text = nonEmptyStringOrNull(val?.text);
-    const observed = catalystTime({ publishedAt: val?.generatedAt }, 'article').publishedAt;
-    if (!observed || !text || val?.status !== 'verified') continue;
-    out[key] = {
-      status: 'verified',
-      text,
-      basis: nonEmptyStringOrNull(val?.basis),
-      generatedAt: observed,
-      model: nonEmptyStringOrNull(val?.model),
-    };
-  }
-  return Object.keys(out).length > 0 ? out : undefined;
-}
-
 export function buildScenarioSnapshot(raw: V1ScenarioStateFile | null): ScenarioStateSnapshot | undefined {
   const cr = raw?.crossroads;
   if (!cr || !Array.isArray(cr.items) || cr.items.length === 0) return undefined;
@@ -411,29 +390,4 @@ export function buildScenarioSnapshot(raw: V1ScenarioStateFile | null): Scenario
     }),
     items,
   };
-}
-
-export function buildNotableMovers(marketDay: V1MarketDayFile | null): DailyMoverItem[] {
-  return (marketDay?.facts ?? [])
-    .filter((f) => f.kind === 'stock-move')
-    .sort((a, b) => ((b.materiality as number) || 0) - ((a.materiality as number) || 0))
-    .slice(0, 10)
-    .flatMap((f) => {
-      const sym = Array.isArray(f.subjects) && typeof f.subjects[0] === 'string' ? f.subjects[0].toUpperCase() : null;
-      const chg = finiteOrNull(f.change);
-      if (!sym || chg === null) return [];
-      const whyArr = Array.isArray(f.why) ? f.why.filter((x): x is string => typeof x === 'string') : [];
-      return [
-        {
-          symbol: sym,
-          name: nonEmptyStringOrNull(f.label) ?? sym,
-          changePct: roundTo(chg, 2),
-          weekPct: finiteOrNull(f.week) !== null ? roundTo(f.week as number, 2) : null,
-          rvol: finiteOrNull(f.rvol) !== null ? roundTo(f.rvol as number, 2) : null,
-          indexBp: finiteOrNull(f.indexBp) !== null ? roundTo(f.indexBp as number, 1) : null,
-          sector: nonEmptyStringOrNull(f.sector),
-          reasonTag: whyArr[0] ?? (nonEmptyStringOrNull(f.rank) === 'lead' ? '핵심' : null),
-        },
-      ];
-    });
 }

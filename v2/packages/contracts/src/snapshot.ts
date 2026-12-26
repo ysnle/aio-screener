@@ -446,6 +446,9 @@ export const MacroBoardSnapshotSchema = z.object({
 export type MacroBoardSnapshot = z.infer<typeof MacroBoardSnapshotSchema>;
 
 export const DailyMoverItemSchema = z.object({
+  // Optional for old snapshots. A reader must not date an undated move by the file date.
+  asOf: IsoDaySchema.optional(),
+  source: z.enum(['market-day', 'screener']).optional(),
   symbol: z.string(),
   name: z.string(),
   changePct: z.number().finite(),

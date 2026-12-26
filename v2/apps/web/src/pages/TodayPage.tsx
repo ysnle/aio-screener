@@ -2,14 +2,13 @@ import { pagePanel, pageTab } from '@/components/page-tabs';
 import { briefSummary } from '../data/brief-summary';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Plus, SlidersHorizontal, Star } from 'lucide-react';
+import { ExternalLink, Plus, Star } from 'lucide-react';
 import type { DailyBrief, NewsArchiveSnapshot, ScreenerSnapshot } from '@aio/contracts';
-import { diffScreenRuns, runScreen } from '@aio/domain';
+import { screenSession, assessScreen, screenLink } from '@/lib/screen-session';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
-import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
+import { BriefingLead } from '@/components/BriefingLead';
 import { MarketFlowMap } from '@/components/MarketFlowMap';
-import { MarketTemperatureCard } from '@/components/MarketTemperatureCard';
 import { MorningBriefStrip } from '@/components/MorningBriefStrip';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
@@ -18,19 +17,14 @@ import { WeeklyCalendarBoard } from '@/components/WeeklyCalendarBoard';
 const NewsArchiveSection = lazy(() =>
   import('@/components/NewsArchiveSection').then((m) => ({ default: m.NewsArchiveSection })),
 );
-import { SparklineSvg } from '@/components/charts/SparklineSvg';
 import {
-  axisStateToTone,
   SignedPctText,
   StatusBadge,
-  verdictToTone,
 } from '@/components/StatusBadge';
 import {
-  AXIS_NAME_KO,
   categoryLabelKo,
   DIFF_WHY_KO,
   formatFullDate,
-  formatNumber,
   formatPrice,
   formatShortDate,
   isRealStockSymbol,
@@ -40,39 +34,18 @@ import { catalystLabel } from '@/lib/catalyst-time';
 import { useVaultStore } from '@/store/vault';
 
 interface TodayPageProps {
+  readonly now: number;
   readonly briefResource: DataResource<DailyBrief>;
   readonly newsArchiveResource?: DataResource<NewsArchiveSnapshot | null>;
-  readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null; readonly prevKr: ScreenerSnapshot | null }>;
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
 
 const newsTimingNote = '미국 기사는 뉴욕, 한국 기사는 서울(KST) 기준이며, 단일 보도가 종가 변동의 확정 원인을 의미하지 않습니다.';
 
-const AXIS_SHORT_LABEL: Readonly<Record<string, string>> = {
-  trend: '추세',
-  breadth: '폭',
-  volatility: '변동',
-  credit: '신용',
-  rates: '금리',
-  leadership: '주도',
-};
-
 const QUICK_WATCH_CHIPS = ['NVDA', 'MSFT', 'AAPL', 'AVGO', '005930.KS'] as const;
 
-function indexCodeOf(symbol: string, fallback: string): string {
-  const s = symbol.toUpperCase();
-  if (s === '^GSPC') return 'SPX';
-  if (s === '^NDX') return 'NDX';
-  if (s === '^SOX') return 'SOX';
-  if (s === '^RUT') return 'RUT';
-  if (s === '^KS11') return 'KOSPI';
-  if (s === '^KQ11') return 'KOSDAQ';
-  if (s === '^IXIC') return 'IXIC';
-  if (s === '^DJI') return 'DJI';
-  return fallback.split(/\s+/)[0] ?? symbol.replace('^', '');
-}
-
-export function TodayPage({ briefResource, newsArchiveResource, screenerResource, onAskAi }: TodayPageProps) {
+export function TodayPage({ now, briefResource, newsArchiveResource, screenerResource, onAskAi }: TodayPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeView = searchParams.get('view') === 'news' ? 'news' : 'summary';
   const initialNewsQuery = searchParams.get('q') ?? '';
@@ -94,38 +67,18 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
   const activeScreenDef = savedScreens[0]?.definition ?? DEFAULT_PRESETS[0]!;
 
   const screenDiffSummary = useMemo(() => {
-    const core = screenerResource.data?.core;
-    if (!core) return null;
-    const curRun = runScreen({
-      definition: activeScreenDef,
-      rows: core.rows.filter((row) => row.market === core.market && row.asOf === core.asOf),
-      snapshotId: core.snapshotId,
-      market: core.market,
-      asOf: core.asOf,
-      rankingIdentity: core.modelVersion,
-    });
-    const prev = screenerResource.data?.prev;
-    if (!prev) {
-      return {
-        name: activeScreenDef.name,
-        passed: curRun.funnel.passed,
-        unknown: curRun.funnel.unknown,
-        diff: { comparable: false as const, why: 'missing' as const },
-      };
-    }
-    const prevRun = runScreen({
-      definition: activeScreenDef,
-      rows: prev.rows,
-      snapshotId: prev.snapshotId,
-      market: prev.market,
-      asOf: prev.asOf,
-      rankingIdentity: prev.modelVersion,
-    });
+    const data = screenerResource.data;
+    if (!data) return null;
+    const market = activeScreenDef.market ?? 'US';
+    const current = screenSession(data.core, market);
+    const previous = screenSession(market === 'KR' ? data.prevKr : data.prev, market);
+    const { run, diff } = assessScreen(activeScreenDef, current, previous);
+    if (!run) return null;
     return {
-      name: activeScreenDef.name,
-      passed: curRun.funnel.passed,
-      unknown: curRun.funnel.unknown,
-      diff: diffScreenRuns(prevRun, curRun),
+      name: (market === 'KR' ? '한국 ' : '미국 ') + activeScreenDef.name + ' · ' + formatShortDate(current.date),
+      passed: run.funnel.passed,
+      unknown: run.funnel.unknown,
+      diff: diff ?? { comparable: false as const, why: 'missing' as const },
     };
   }, [activeScreenDef, screenerResource.data]);
 
@@ -137,23 +90,6 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
     }
     return map;
   }, [screenerResource.data?.core.rows]);
-
-  // Global Benchmark Strip: US core 4 (SPX, NDX, SOX, RUT) + KR (KOSPI, KOSDAQ)
-  const globalIndexStrip = useMemo(() => {
-    if (!brief) return [];
-    const usOrder = ['^GSPC', '^NDX', '^SOX', '^RUT'];
-    const usCore = usOrder
-      .map((sym) => brief.indexCards.find((c) => c.symbol.toUpperCase() === sym))
-      .filter((c): c is DailyBrief['indexCards'][number] => Boolean(c));
-    const krCards = brief.indexCards.filter((c) => c.market === 'KR').slice(0, 2);
-    return [...usCore, ...krCards];
-  }, [brief]);
-
-  const liveQuotesById = useMemo(() => {
-    const map = new Map<string, NonNullable<DailyBrief['liveSessionPulse']>['quotes'][number]>();
-    for (const q of brief?.liveSessionPulse?.quotes ?? []) map.set(q.id.toUpperCase(), q);
-    return map;
-  }, [brief?.liveSessionPulse]);
 
   const summaryNewsList = useMemo(() => {
     if (!brief) return [];
@@ -188,29 +124,25 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
       else next.delete('filter');
     }
     setSearchParams(next, { replace: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById('page-tab-' + view)?.focus({ preventScroll: true });
   };
 
-  const summary = brief && briefSummary(brief, Date.now());
+  const movers = (brief?.notableMovers ?? []).filter(m => m.asOf === brief?.session && m.source);
+  const summary = brief && briefSummary(brief, now);
   const heroHeadline = useMemo(() => {
     if (!brief) return '';
-    if (summary?.draft) return summary.draft.headline;
+    if (summary?.draft?.headline) return summary.draft.headline;
     const { verdict, counts } = brief.marketRegime;
     return `${formatFullDate(brief.session)} 미국장 종가 기준 시장 상태는 '${verdict}' (양호 ${counts.favorable} · 중립 ${counts.neutral} · 부담 ${counts.burden}${counts.unknown > 0 ? ` · 미확인 ${counts.unknown}` : ''})입니다.`;
   }, [brief, summary?.draft]);
 
   const heroSub = useMemo(() => {
     if (!brief) return '';
-    if (summary?.draft) return summary.draft.whySummary;
+    if (summary?.draft?.whySummary) return summary.draft.whySummary;
     const lead = brief.topCatalysts[0];
     return lead ? `${catalystLabel(lead)} · ${lead.headline}` : '주요 보도와 지표 판정을 아래에서 확인할 수 있습니다.';
   }, [brief, summary?.draft]);
-
-  const verdictAccentColor = useMemo(() => {
-    const v = brief?.marketRegime.verdict;
-    if (v === '우호') return 'var(--status-good)';
-    if (v === '부담') return 'var(--status-bad)';
-    return 'var(--status-warn)';
-  }, [brief?.marketRegime.verdict]);
 
   return (
     <div className="flex flex-col">
@@ -250,200 +182,22 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
         >
           {brief && activeView === 'summary' ? (
             <div className="flex flex-col gap-4">
-              {/* 0. Morning 30-Second Brief Strip + 7-Day Trend Keywords + 1-Click Share */}
+              <BriefingLead brief={brief} headline={heroHeadline} reason={heroSub} now={now}
+                screen={screenDiffSummary && {
+                  name: screenDiffSummary.name,
+                  count: screenDiffSummary.passed,
+                  path: screenLink(activeScreenDef, 'pass'),
+                }}
+              />
+
               <MorningBriefStrip
                 brief={brief}
                 newsArchive={newsArchiveResource?.data ?? null}
                 rowsBySymbol={rowsBySymbol}
-                screenDiff={
-                  screenDiffSummary
-                    ? {
-                        name: screenDiffSummary.name,
-                        passed: screenDiffSummary.passed,
-                        enteredCount: screenDiffSummary.diff.comparable ? screenDiffSummary.diff.entered.length : null,
-                        leftCount: screenDiffSummary.diff.comparable ? screenDiffSummary.diff.left.length : null,
-                      }
-                    : null
-                }
                 onSelectTrendKeyword={(q) => setView('news', { q })}
                 onOpenMyNews={() => setView('news', { filter: 'my_stocks' })}
               />
 
-              {/* 1. Executive Desk Verdict Header */}
-              <section className="aio-card relative overflow-hidden p-5 sm:px-6 sm:py-5">
-                <span
-                  className="pointer-events-none absolute bottom-0 left-0 top-0 w-[3.5px]"
-                  style={{ backgroundColor: verdictAccentColor }}
-                  aria-hidden="true"
-                />
-                <div className="flex flex-col justify-between gap-4 pl-2 lg:flex-row lg:items-center">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge tone={verdictToTone(brief.marketRegime.verdict)} className="px-2.5 py-0.5 font-semibold">
-                        시장 국면 · {brief.marketRegime.verdict}
-                      </StatusBadge>
-
-                      {/* Labeled 6-axis inline indicator strip */}
-                      <div
-                        className="inline-flex flex-wrap items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
-                        aria-label="6축 요약 지표"
-                      >
-                        {brief.marketRegime.axes.map((ax) => {
-                          const dotColor =
-                            ax.state === 'favorable'
-                              ? 'var(--status-good)'
-                              : ax.state === 'burden'
-                                ? 'var(--status-bad)'
-                                : ax.state === 'neutral'
-                                  ? 'var(--status-warn)'
-                                  : 'var(--chart-axis)';
-                          return (
-                            <span
-                              key={ax.axis}
-                              title={`${AXIS_NAME_KO[ax.axis] ?? ax.axis}: ${ax.label}`}
-                              className="inline-flex items-center gap-1 whitespace-nowrap"
-                            >
-                              <span
-                                className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: dotColor }}
-                                aria-hidden="true"
-                              />
-                              <span className="font-medium text-[var(--text-secondary)]">
-                                {AXIS_SHORT_LABEL[ax.axis] ?? ax.axis}
-                              </span>
-                            </span>
-                          );
-                        })}
-                      </div>
-
-                      <span className="tabular text-[11.5px] text-[var(--text-muted)]">
-                        미국 {formatShortDate(brief.session)} 종가
-                        {brief.krSession ? ` · 한국 ${formatShortDate(brief.krSession)} 종가` : ''}
-                        {brief.marketFlowMap?.krLiveAsOf ? ` (한국 ${formatShortDate(brief.marketFlowMap.krLiveAsOf)} 참고 포함)` : ''}
-                      </span>
-                    </div>
-
-                    <h2 className="m-0 text-[21px] font-bold leading-[1.35] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[23px]">
-                      {heroHeadline}
-                    </h2>
-                    <p className="m-0 max-w-[78ch] text-[13.5px] leading-[1.68] text-[var(--text-secondary)]">
-                      {heroSub}
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <Link
-                      to="/screener"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-3.5 text-[13px] font-semibold text-[var(--accent-ink)] no-underline hover:bg-[var(--accent-hover)]"
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                      스크리너 열기
-                    </Link>
-                    <Link
-                      to="/market"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] no-underline hover:bg-[var(--bg-subtle)]"
-                    >
-                      시장 판정판
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </section>
-
-              {/* 2. Unified Global Benchmark Strip (US 4 + KR KOSPI & KOSDAQ) */}
-              <section
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
-                aria-label="주요 글로벌 지수"
-              >
-                {globalIndexStrip.map((card) => {
-                  const code = indexCodeOf(card.symbol, card.referenceProduct);
-                  const isKr = card.market === 'KR';
-                  const liveOverlay = isKr ? liveQuotesById.get(card.symbol.toUpperCase()) : undefined;
-                  const hasNewerLive = Boolean(liveOverlay && liveOverlay.asOf > card.asOf);
-                  const dateDiffers = card.asOf !== (isKr ? brief.krSession : brief.session);
-                  const bearDrawdown = card.pctFrom52wHigh !== null && card.pctFrom52wHigh <= -20;
-                  return (
-                    <Link
-                      key={card.symbol}
-                      to="/market?tab=indices"
-                      className="aio-card flex flex-col justify-between gap-2.5 p-4 no-underline transition-colors hover:border-[var(--border-strong)]"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[13.5px] font-bold text-[var(--text-primary)]">
-                              {card.name}
-                            </span>
-                            <span
-                              title={card.referenceProduct}
-                              className="shrink-0 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-[var(--text-secondary)]"
-                            >
-                              {code}
-                            </span>
-                            {isKr ? (
-                              <span className="shrink-0 rounded-[4px] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[9.5px] font-semibold leading-none text-[var(--accent)]">
-                                한국
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className={`tabular mt-0.5 text-[11px] ${dateDiffers ? 'text-[var(--status-warn)]' : 'text-[var(--text-muted)]'}`}>
-                            {formatShortDate(card.asOf)} 종가
-                          </div>
-                        </div>
-                        <SignedPctText value={card.change1dPct} className="shrink-0 text-[13px] font-bold" />
-                      </div>
-
-                      <div className="flex items-end justify-between gap-2">
-                        <div className="kpi-num text-[20px] font-bold leading-none text-[var(--text-primary)]">
-                          {formatNumber(card.close, 2)}
-                        </div>
-                        <SparklineSvg
-                          values={card.sparkline ?? []}
-                          width={84}
-                          height={34}
-                          baseline="first"
-                          trendValue={card.change20dPct}
-                        />
-                      </div>
-
-                      {hasNewerLive && liveOverlay ? (
-                        <div className="flex items-center justify-between gap-1.5 rounded-[var(--radius-control)] border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 px-2 py-1 text-[10.5px] tabular">
-                          <span className="font-semibold text-[var(--accent)]">
-                            {formatShortDate(liveOverlay.asOf)} {liveOverlay.statusLabel}
-                          </span>
-                          <span className="font-bold text-[var(--text-primary)]">
-                            {formatNumber(liveOverlay.value, 2)}
-                          </span>
-                          <SignedPctText value={liveOverlay.changePct} decimals={2} className="font-bold" />
-                        </div>
-                      ) : null}
-
-                      <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--border-subtle)] pt-2">
-                        <div className="flex flex-col">
-                          <span className="text-[10px] font-medium text-[var(--text-muted)]">5D</span>
-                          <SignedPctText value={card.change5dPct} decimals={1} className="text-[11.5px] font-semibold" />
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="text-[10px] font-medium text-[var(--text-muted)]">20D</span>
-                          <SignedPctText value={card.change20dPct} decimals={1} className="text-[11.5px] font-semibold" />
-                        </div>
-                        <div className="flex flex-col items-end">
-                          <span className="text-[10px] font-medium text-[var(--text-muted)]">고점 대비</span>
-                          <span
-                            className={`tabular text-[11.5px] font-semibold ${
-                              bearDrawdown ? 'text-[var(--status-warn)]' : 'text-[var(--text-primary)]'
-                            }`}
-                          >
-                            {card.pctFrom52wHigh !== null ? `${card.pctFrom52wHigh.toFixed(1)}%` : '—'}
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </section>
-
-              {/* 2.5 Cross-Market Causal Flow Map (US Close → Rates/FX/Oil → KR Pulse/Flows → Leadership) */}
               <MarketFlowMap
                 flowMap={brief.marketFlowMap}
                 onAskAi={
@@ -453,16 +207,12 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                 }
               />
 
-              {/* 3. Dedicated Full-Width Weekly Market Calendar (Mon-Fri Grid + 30d Agenda) */}
-              <WeeklyCalendarBoard
-                events={brief.calendarAhead}
-                referenceSession={brief.session}
-              />
+              <div id="brief-calendar" tabIndex={-1} aria-label="주간 일정" role="region">
+                <WeeklyCalendarBoard nowMs={now} events={brief.calendarAhead} referenceSession={brief.session} />
+              </div>
 
-              {/* 3.5 Forward-Looking Scenarios & Upcoming Event Branches Preview */}
               <ScenarioBoard scenarios={brief.scenarios} compact />
 
-              {/* 4. Deep Market Commentary (truthful scope label) */}
               {brief.marketCommentary?.status === 'verified' && brief.marketCommentary.paragraphs.length > 0 ? (
                 <SectionReadingCard
                   title={`시황 종합 분석 · 미국 ${formatShortDate(brief.session)} 마감 기준`}
@@ -479,24 +229,6 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                 />
               ) : null}
 
-              {/* 5. Daily Go/No-Go Checkpoints Strip */}
-              <MarketCheckpointsCard
-                checkpoints={brief.checkpoints}
-                rallyTracking={brief.rallyTracking}
-                compact
-                onAskAi={
-                  onAskAi
-                    ? () => onAskAi('checkpoints', '오늘의 핵심 분기 체크포인트(FTD·분배일·200일선·VIX·10년물·DXY·WTI) 통과/경계 상태를 종합 해석해 줘')
-                    : undefined
-                }
-              />
-
-              {/* 5.4 Transparent Global Market Temperature (1991~2026 5-Index Board) */}
-              {brief.marketTemperature ? (
-                <MarketTemperatureCard board={brief.marketTemperature} compact />
-              ) : null}
-
-              {/* 5.5 Extreme FX & Macro Signal Ribbon */}
               {brief.globalFxBoard && brief.globalFxBoard.currencies.some((c) => c.isNearExtreme !== 'mid') ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-[12px]">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -524,19 +256,18 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                 </div>
               ) : null}
 
-              {/* 5.6 Notable Session Movers Strip */}
-              {brief.notableMovers && brief.notableMovers.length > 0 ? (
+              {movers.length > 0 ? (
                 <section className="aio-card p-4" aria-label="오늘의 핵심 변동 종목">
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <h3 className="m-0 text-[14px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                      세션 특징 · 주도 종목 ({formatShortDate(brief.session)})
+                      {movers.every(m => m.source === 'screener') ? '미국 종목 등락 · 스크리너 참고' : '주요 종목 등락'} ({formatShortDate(brief.session)})
                     </h3>
                     <Link to="/market?tab=themes" className="text-[12px] font-medium text-[var(--accent)] no-underline hover:underline">
                       S&amp;P 500 지도 보기 →
                     </Link>
                   </div>
                   <div className="flex gap-2 overflow-x-auto pb-1">
-                    {brief.notableMovers.slice(0, 8).map((m) => (
+                    {movers.slice(0, 8).map((m) => (
                       <Link
                         key={m.symbol}
                         to={`/stock/${encodeURIComponent(m.symbol)}`}
@@ -554,6 +285,7 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                             ) : null}
                           </div>
                           <div className="tabular mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                            {m.source === 'screener' ? '스크리너 참고 ' : ''}
                             {m.indexBp !== null ? `기여 ${m.indexBp > 0 ? '+' : ''}${m.indexBp.toFixed(0)}bp` : ''}
                             {m.indexBp !== null && m.rvol !== null ? ' · ' : ''}
                             {m.rvol !== null ? `거래량 ${m.rvol.toFixed(1)}x` : ''}
@@ -564,12 +296,16 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                     ))}
                   </div>
                 </section>
-              ) : null}
+              ) : (
+                <div className="aio-card flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[13px]">
+                  <span>주요 종목 등락 · {formatShortDate(brief.session)} 기준일과 일치하는 자료 없음</span>
+                  <Link className="font-semibold text-[var(--accent)]" to="/market?tab=themes">종목 지도 보기 →</Link>
+                </div>
+              )}
 
-              {/* 6. Balanced 2-Column Editorial News Desk & Personal Workbench */}
               <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)]">
                 {/* Left: Editorial Ranked Top Catalysts with US/KR Quick Filter */}
-                <section className="aio-card flex flex-col p-4 sm:p-5">
+                <section id="brief-news" tabIndex={-1} aria-label="주요 보도" className="aio-card flex flex-col p-4 sm:p-5">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <h3 className="m-0 text-[15.5px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
@@ -603,7 +339,7 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                       onClick={() => setView('news')}
                       className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-[var(--accent)] hover:underline"
                     >
-                      전체 {brief.topCatalysts.length}건 보기 →
+                      주간 뉴스 보기 →
                     </button>
                   </div>
 
@@ -677,7 +413,6 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                   )}
                 </section>
 
-                {/* Right Column: Screener Diff + Watchlist + 6-Axis Compact Matrix */}
                 <div className="flex flex-col gap-4">
                   {/* Screener 2-Session Diff */}
                   <section className="aio-card p-4 sm:p-5">
@@ -686,10 +421,10 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                         스크리너 변화
                       </h3>
                       <Link
-                        to="/screener"
+                        to={screenLink(activeScreenDef)}
                         className="text-[12px] font-medium text-[var(--accent)] no-underline hover:underline"
                       >
-                        워크벤치 →
+                        조건 보기 →
                       </Link>
                     </div>
                     {screenDiffSummary ? (
@@ -706,7 +441,7 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                         {screenDiffSummary.diff.comparable ? (
                           <div className="grid grid-cols-3 gap-2">
                             <Link
-                              to="/screener?diff=entered"
+                              to={screenLink(activeScreenDef, 'entered')}
                               className="rounded-[var(--radius-control)] border border-[var(--status-good-border)] bg-[var(--status-good-bg)]/60 p-2.5 text-center no-underline hover:opacity-90"
                             >
                               <div className="text-[11px] font-medium text-[var(--status-good)]">신규 통과</div>
@@ -715,7 +450,7 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                               </div>
                             </Link>
                             <Link
-                              to="/screener?diff=left"
+                              to={screenLink(activeScreenDef, 'left')}
                               className="rounded-[var(--radius-control)] border border-[var(--status-bad-border)] bg-[var(--status-bad-bg)]/60 p-2.5 text-center no-underline hover:opacity-90"
                             >
                               <div className="text-[11px] font-medium text-[var(--status-bad)]">이탈</div>
@@ -724,12 +459,12 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                               </div>
                             </Link>
                             <Link
-                              to="/screener?diff=unknown"
+                              to={screenLink(activeScreenDef, 'unknown')}
                               className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5 text-center no-underline hover:border-[var(--border-strong)]"
                             >
-                              <div className="text-[11px] font-medium text-[var(--text-secondary)]">자료부족 전환</div>
+                              <div className="text-[11px] font-medium text-[var(--text-secondary)]">자료 부족</div>
                               <div className="kpi-num text-[20px] font-bold text-[var(--text-primary)]">
-                                {screenDiffSummary.diff.toUnknown.length}
+                                {screenDiffSummary.unknown}
                               </div>
                             </Link>
                           </div>
@@ -752,7 +487,7 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                         관심 종목 현황
                       </h3>
                       <Link
-                        to="/portfolio"
+                        to="/portfolio?tab=theses"
                         className="text-[12px] font-medium text-[var(--accent)] no-underline hover:underline"
                       >
                         관리
@@ -807,44 +542,6 @@ export function TodayPage({ briefResource, newsArchiveResource, screenerResource
                     )}
                   </section>
 
-                  {/* Compact 6-Axis Snapshot Matrix */}
-                  <section className="aio-card p-4 sm:p-5">
-                    <div className="mb-3 flex items-center justify-between">
-                      <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                        시장 6축 진단
-                      </h3>
-                      <Link to="/market?tab=regime" className="text-[12px] font-medium text-[var(--accent)] no-underline hover:underline">
-                        전환 조건 →
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {brief.marketRegime.axes.map((ax) => (
-                        <div
-                          key={ax.axis}
-                          className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 p-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-                              {AXIS_NAME_KO[ax.axis] ?? ax.axis}
-                            </span>
-                            <StatusBadge tone={axisStateToTone(ax.state)} className="px-1.5 py-0 text-[10px]">
-                              {ax.label}
-                            </StatusBadge>
-                          </div>
-                          <div className="kpi-num mt-1.5 text-[14.5px] font-bold text-[var(--text-primary)]">
-                            {ax.value !== null ? ax.value.toFixed(ax.unit === 'bp' ? 0 : 1) : '—'}
-                            {ax.value !== null && ax.unit === 'pct'
-                              ? '%'
-                              : ax.value !== null && ax.unit === 'bp'
-                                ? 'bp'
-                                : ax.value !== null && ax.unit === 'pp'
-                                  ? '%p'
-                                  : ''}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
                 </div>
               </div>
             </div>

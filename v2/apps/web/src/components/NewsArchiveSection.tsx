@@ -285,8 +285,7 @@ export function NewsArchiveSection({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
         <span>
-          최근 7일(월~일 누적 · {archive ? `${formatShortDate(archive.windowStart)} – ${formatShortDate(archive.windowEnd)}` : brief.session})
-          소식을 보관해 며칠 지나쳐도 흐름을 이어서 확인할 수 있습니다.
+          뉴스 수록 기간　{archive ? `${formatShortDate(archive.windowStart)} – ${formatShortDate(archive.windowEnd)}` : brief.session}
         </span>
         {trendKeywords.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1">
@@ -327,15 +326,12 @@ export function NewsArchiveSection({
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
               <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                AIO PICK · 놓치지 말아야 할 핵심 소식
+                이번 주 주요 소식
               </h3>
               <StatusBadge tone="accent" className="px-2 py-0 text-[10.5px]">
                 {picks.length}건 선별
               </StatusBadge>
             </div>
-            <span className="text-[11.5px] text-[var(--text-muted)]">
-              하루·이틀 쉬어도 이 카드부터 보면 이번 주 핵심 맥락이 잡힙니다
-            </span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

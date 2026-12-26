@@ -66,6 +66,7 @@ export async function translateDayHeadlines(day, { previous = null, translate = 
     let result = null;
     try { result = await translate(pending.map((fact) => fact.title.slice(0, 300))); } catch (_) { result = null; }
     if (Array.isArray(result?.translations) && result.translations.length === pending.length) {
+      reason = result.reason || null;
       pending.forEach((fact, index) => {
         const ko = headlineStyle(typeof result.translations[index] === 'string' ? result.translations[index].replace(/\s+/g, ' ').trim() : '');
         if (ko.length <= 200 && isFaithfulKoreanTitle(fact.title, ko)) { fact.titleKo = ko; translated += 1; }

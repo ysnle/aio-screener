@@ -27,6 +27,22 @@ export function recentReturnsRowErrors(row = {}) {
   return row.rets.every((value) => value === null || (typeof value === 'number' && Number.isFinite(value))) ? [] : ['rets values must be finite numbers or null'];
 }
 
+/** A published return calendar ends on its own market's close, not the export date. */
+export function screenerSessionErrors(payload, generated) {
+  const errors = [];
+  for (const market of ['US', 'KR']) {
+    const session = payload.factorSessionDateByMarket?.[market];
+    const dates = payload.retDatesByMarket?.[market];
+    if (typeof session !== 'string' || !isIsoDay(session) ||
+        !Number.isFinite(generated) || Date.parse(session + 'T00:00:00Z') > generated) {
+      errors.push(market + ' factor session missing, invalid or later than publication');
+    } else if (Array.isArray(dates) && dates.length && dates.at(-1) !== session) {
+      errors.push(market + ' recent return dates disagree with the published session');
+    }
+  }
+  return errors;
+}
+
 /** Problems with the artifact's `retDatesByMarket` (empty when absent or well formed). */
 export function recentReturnDatesErrors(retDatesByMarket) {
   if (retDatesByMarket === undefined) return [];

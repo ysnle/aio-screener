@@ -17,6 +17,8 @@ const TRADE_ERROR_KO: Readonly<Record<string, string>> = {
 };
 
 interface TradeEntryModalProps {
+  readonly open: boolean;
+  readonly onDiscard: () => void;
   readonly storeTrades: readonly TradeRecord[];
   readonly rowsBySymbol: ReadonlyMap<string, ScreenerStockRow>;
   readonly allRows: readonly ScreenerStockRow[];
@@ -25,6 +27,8 @@ interface TradeEntryModalProps {
 }
 
 export function TradeEntryModal({
+  open,
+  onDiscard,
   storeTrades,
   rowsBySymbol,
   allRows,
@@ -45,12 +49,13 @@ export function TradeEntryModal({
   const [symbolSuggestOpen, setSymbolSuggestOpen] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [open, onClose]);
 
   const tradeSymbolSuggestions = useMemo(() => {
     const q = symbol.trim().toLowerCase();
@@ -96,8 +101,10 @@ export function TradeEntryModal({
       return;
     }
     onAddTrade(res.trade);
-    onClose();
+    onDiscard();
   };
+
+  if (!open) return null;
 
   return (
     <div
@@ -111,7 +118,7 @@ export function TradeEntryModal({
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[460px] space-y-3 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-popover)]"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-[460px] space-y-3 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-popover)]"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">거래 기록 추가</h2>
@@ -300,7 +307,7 @@ export function TradeEntryModal({
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={onDiscard}
             className="h-9 cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-[13px] hover:bg-[var(--bg-subtle)]"
           >
             취소

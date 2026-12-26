@@ -40,7 +40,19 @@ for (const wf of workflowFiles) {
   const n = countControlChars(text);
   if (n > 0) errors.push(`${wf}: 제어문자 ${n}건 발견 (workflow YAML은 0건 필수)`);
   try {
-    loadAll(text);
+    // Validate literal Node entry points as well as YAML syntax, including block scripts.
+    for (const doc of loadAll(text)) {
+      for (const job of Object.values(doc?.jobs ?? {})) {
+        for (const step of job.steps ?? []) {
+          for (const line of (step.run ?? '').split('\n')) {
+            if (line.trimStart().startsWith('#')) continue;
+            for (const [, script] of line.matchAll(/\bnode\s+(?:\.\/)?(scripts\/[\w./-]+\.mjs)\b/g)) {
+              if (!existsSync(join(root, script))) errors.push(wf + ': missing Node entry point ' + script);
+            }
+          }
+        }
+      }
+    }
   } catch (e) {
     errors.push(`${wf}: YAML 파싱 실패 — ${e.message.split('\n')[0]}`);
   }

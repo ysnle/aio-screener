@@ -359,7 +359,7 @@ export function InstitutionalOutlooks2027({ data, spxClose, onAskAi }: Instituti
                     onClick={() => setSelectedTag(active ? null : tag)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-medium ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                     }`}
                   >
@@ -570,7 +570,7 @@ export function InstitutionalOutlooks2027({ data, spxClose, onAskAi }: Instituti
                         onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
                         className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 text-[10.5px] font-medium ${
                           selectedTag === tag
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                         }`}
                       >

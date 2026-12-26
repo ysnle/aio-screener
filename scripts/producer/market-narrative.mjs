@@ -551,7 +551,7 @@ async function translateHeadlineBatch(pending, { request = null, translate = nul
       const translated = accept(free.translations);
       if (translated >= Math.ceil(pending.length * 0.8)) return { reused, translated, pending: pending.length, provider: 'workers-ai', model: free.model || null, reason: null };
       freeKept = translated;
-      freeReason = 'workers-ai-low-yield';
+      freeReason = free.reason || 'workers-ai-low-yield';
     } else freeReason = free?.reason || 'workers-ai-unavailable';
   }
   const rest = pending.filter((item) => !item.titleKo);

@@ -39,7 +39,7 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
   } : null);
   const workersTranslate = (purpose) => (configured ? async (titles) => {
     const result = await requestWorkersAiTranslation(titles, { env });
-    count(`${purpose}:workers-ai`, Array.isArray(result?.translations), result?.reason);
+    count(`${purpose}:workers-ai`, Array.isArray(result?.translations) && !result.reason, result?.reason);
     return result;
   } : null);
   // A step that decided without a request (reused, not due, not configured) records that outcome too.

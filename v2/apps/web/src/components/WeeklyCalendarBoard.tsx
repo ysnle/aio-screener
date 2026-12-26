@@ -82,6 +82,14 @@ function sortEvents(list: readonly CalendarEvent[]): CalendarEvent[] {
   });
 }
 
+export function upcomingHighlights(events: readonly CalendarEvent[], today: IsoDay) {
+  const end = addDays(today, 10);
+  return sortEvents(events.filter(event =>
+    event.date >= today && event.date <= end &&
+    (event.kind === 'central_bank' || event.kind === 'macro' || event.kind === 'holiday')
+  )).slice(0, 4);
+}
+
 function formatDayBadge(targetIso: string, todayKst: IsoDay): { text: string; tone: 'accent' | 'warn' | 'muted' } {
   const dday = computeDDay(targetIso, todayKst);
   if (dday === 'D-Day') return { text: '오늘', tone: 'accent' };
@@ -166,17 +174,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
   );
 
   // Headline upcoming highlights (today or later within next 10 days: macro, central bank, holiday)
-  const keyHighlights = useMemo(() => {
-    const cutoff10 = addDays(todayKst, 10);
-    return sortEvents(
-      mergedEvents.filter(
-        (e) =>
-          e.date >= todayKst &&
-          e.date <= cutoff10 &&
-          (e.kind === 'central_bank' || e.kind === 'macro' || e.kind === 'holiday'),
-      ),
-    ).slice(0, 4);
-  }, [mergedEvents, todayKst]);
+  const keyHighlights = useMemo(() => upcomingHighlights(events, todayKst), [events, todayKst]);
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
@@ -267,12 +265,10 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <h3 className="m-0 text-[15px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-              주간 시장 캘린더 · 핵심 일정
+              주요 일정
             </h3>
           </div>
-          <span className="tabular rounded-[var(--radius-tag)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
-            {weekRangeLabel}
-          </span>
+
           <span className="tabular text-[11.5px] text-[var(--text-muted)]">
             기준 {formatShortDate(todayKst)}({WEEKDAY_KO[weekdayOf(todayKst)]}) KST
           </span>
@@ -386,6 +382,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
       {/* Pinned Key Highlights Ribbon (shown above the Mon-Fri grid; omitted in 30d agenda to prevent row duplication) */}
       {viewMode === 'week' && keyHighlights.length > 0 ? (
         <div className="mb-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <h4 className="col-span-full m-0 text-[13px] font-semibold text-[var(--text-secondary)]">오늘부터 열흘 뒤까지 · 휴장과 경제 지표</h4>
           {keyHighlights.map((ev) => {
             const badge = formatDayBadge(ev.date, todayKst);
             const km = KIND_META[ev.kind] ?? KIND_META.other!;
@@ -433,6 +430,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
         </div>
       ) : null}
 
+      {viewMode === 'week' && <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">이번 주　{weekRangeLabel}</h4>}
       {/* View Mode 1: Mon-Fri Institutional Weekly Calendar Grid */}
       {viewMode === 'week' ? (
         <div

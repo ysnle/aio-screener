@@ -41,7 +41,13 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
   const setTab = (tab: MarketTab) => {
     const next = new URLSearchParams(searchParams);
     next.set('tab', tab);
-    if (tab !== 'themes') next.delete('sub');
+    // Keep the user's subview and time window while comparing tabs.
+    setSearchParams(next, { replace: true });
+  };
+
+  const selectView = (key: 'period' | 'reading', value: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set(key, value);
     setSearchParams(next, { replace: true });
   };
 
@@ -78,7 +84,8 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
             onClick={() => setTab(id)}
             className="aio-tab-btn"
           >
-            {label}
+            <span className="sm:hidden" aria-hidden="true">{{regime:'상태',sentiment:'심리',breadth:'시장 폭',macro:'거시',themes:'테마',indices:'지수'}[id]}</span>
+            <span className="max-sm:sr-only">{label}</span>
           </button>
         ))}
       </div>
@@ -159,6 +166,8 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
             skeletonHeight={220}
           >
             <MarketMacroTab
+              macroReadingView={searchParams.get('reading') === 'fxbond' ? 'fxbond' : 'macro'}
+              setMacroReadingView={(reading) => selectView('reading', reading)}
               brief={brief}
               history={history}
               macroMetrics={macroMetrics}
@@ -178,6 +187,8 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
           >
             {themes ? (
               <MarketThemesTab
+                themeHorizon={searchParams.get('period') === '20d' ? '20d' : '5d'}
+                setThemeHorizon={(period) => selectView('period', period)}
                 brief={brief}
                 themes={themes}
                 themeSub={themeSub}
@@ -199,6 +210,7 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
           >
             {brief ? (
               <IndexChartsSection
+                selectedSymbol={searchParams.get('index')}
                 indexCards={brief.indexCards}
                 history={history}
                 reading={brief.screenReadings?.charts}

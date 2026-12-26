@@ -24,7 +24,14 @@ export interface PortfolioDiagnostics {
   readonly upcomingEarnings: readonly DailyBrief['calendarAhead'][number][];
 }
 
+export function useCashDraft() {
+  const [cashInput, setCashInput] = useState('');
+  const [cashCurrency, setCashCurrency] = useState<CurrencyCode>('USD');
+  return { cashInput, setCashInput, cashCurrency, setCashCurrency };
+}
+
 interface PortfolioHoldingsTabProps {
+  readonly draft: ReturnType<typeof useCashDraft>;
   readonly valuation: PortfolioValuation;
   readonly diagnostics: PortfolioDiagnostics;
   readonly activeFx: readonly FxLeg[];
@@ -34,6 +41,7 @@ interface PortfolioHoldingsTabProps {
 }
 
 export function PortfolioHoldingsTab({
+  draft,
   valuation,
   diagnostics,
   activeFx,
@@ -41,8 +49,7 @@ export function PortfolioHoldingsTab({
   examplePreview,
   onUpsertCash,
 }: PortfolioHoldingsTabProps) {
-  const [cashInput, setCashInput] = useState('');
-  const [cashCurrency, setCashCurrency] = useState<CurrencyCode>('USD');
+  const { cashInput, setCashInput, cashCurrency, setCashCurrency } = draft;
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -179,10 +186,11 @@ export function PortfolioHoldingsTab({
 
         {!examplePreview ? (
           <section className="aio-card p-4">
-            <h3 className="mb-2 m-0 text-[14px] font-bold text-[var(--text-primary)]">현금 잔고 업데이트</h3>
+            <h3 className="mb-2 m-0 text-[14px] font-bold text-[var(--text-primary)]">현금 잔액 설정</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!cashInput.trim()) return;
                 const amt = Number(cashInput);
                 if (!Number.isFinite(amt) || amt < 0) return;
                 onUpsertCash({
@@ -195,6 +203,7 @@ export function PortfolioHoldingsTab({
               className="flex flex-wrap gap-2"
             >
               <select
+                aria-label="현금 통화"
                 value={cashCurrency}
                 onChange={(e) => setCashCurrency(e.target.value as CurrencyCode)}
                 className="h-8 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[12px]"
@@ -208,16 +217,23 @@ export function PortfolioHoldingsTab({
                 step="any"
                 value={cashInput}
                 onChange={(e) => setCashInput(e.target.value)}
+                required
+                aria-label="현금 금액"
                 placeholder="현금 금액"
-                className="tabular h-8 flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[12px]"
+                className="tabular h-9 min-w-0 flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[12px]"
               />
               <button
                 type="submit"
-                className="h-8 cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                disabled={!cashInput.trim()}
+                className="h-9 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
               >
                 적용
               </button>
             </form>
+            <p className="mt-2 text-[12px] text-[var(--text-muted)]" aria-live="polite">
+              {cashInput.trim() === '' ? '선택한 통화의 전체 잔액을 입력하세요.' :
+                '적용하면 기존 ' + cashCurrency + ' 잔액이 ' + formatCurrencyAmount(Number(cashInput), cashCurrency) + '로 바뀝니다.'}
+            </p>
           </section>
         ) : null}
       </div>

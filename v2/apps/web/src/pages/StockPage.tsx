@@ -22,7 +22,7 @@ import { StockChartTab } from './stock/StockChartTab';
 import { StockFinancialsTab } from './stock/StockFinancialsTab';
 import { StockOverviewTab } from './stock/StockOverviewTab';
 import { StockCloseSummaryCard, StockScreenerFallbackView } from './stock/StockScreenerFallbackView';
-import { StockThesisTab } from './stock/StockThesisTab';
+import { StockThesisTab, useThesisDraft } from './stock/StockThesisTab';
 import {
   buildFundamentalTrio,
   computeLiveDupont,
@@ -226,6 +226,7 @@ interface StockDossierViewProps {
 }
 
 function StockDossierView(props: StockDossierViewProps) {
+  const draft = useThesisDraft();
   const {
     symbol,
     activeTab,
@@ -269,7 +270,7 @@ function StockDossierView(props: StockDossierViewProps) {
   return (
     <div className="flex flex-col">
       {/* Sticky 64px Unified Symbol Header */}
-      <div className="sticky top-[var(--topbar-h)] z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="aio-stock-head sticky top-[var(--topbar-h)] z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex min-h-[64px] w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -278,7 +279,7 @@ function StockDossierView(props: StockDossierViewProps) {
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              이전 화면
+              <span className="max-sm:sr-only">이전 화면</span>
             </button>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -289,7 +290,7 @@ function StockDossierView(props: StockDossierViewProps) {
                   {dossier?.name ?? rowMatch?.name ?? ''}
                 </span>
                 {(dossier?.profile.sector ?? rowMatch?.sector) ? (
-                  <StatusBadge tone="muted">{sectorLabelKo((dossier?.profile.sector ?? rowMatch?.sector)!)}</StatusBadge>
+                  <StatusBadge className="max-sm:hidden" tone="muted">{sectorLabelKo((dossier?.profile.sector ?? rowMatch?.sector)!)}</StatusBadge>
                 ) : null}
               </div>
               <div className="tabular text-[11px] text-[var(--text-muted)]">
@@ -311,7 +312,7 @@ function StockDossierView(props: StockDossierViewProps) {
               <div className="mt-0.5 flex items-center justify-end gap-2.5 text-[12px]">
                 <SignedPctText value={rowMatch?.ret1d} />
                 {rowMatch?.mcap ? (
-                  <span className="tabular text-[var(--text-secondary)]">
+                  <span className="tabular text-[var(--text-secondary)] max-sm:hidden">
                     시총 {formatCompactMoney(rowMatch.mcap, market === 'KR' ? 'KRW' : 'USD')}
                   </span>
                 ) : null}
@@ -325,6 +326,7 @@ function StockDossierView(props: StockDossierViewProps) {
             <button
               type="button"
               onClick={props.onToggleWatch}
+              aria-pressed={props.isWatched}
               className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border px-2.5 text-[12px] font-medium ${
                 props.isWatched
                   ? 'border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn)]'
@@ -332,7 +334,7 @@ function StockDossierView(props: StockDossierViewProps) {
               }`}
             >
               <Star className={`h-3.5 w-3.5 ${props.isWatched ? 'fill-current' : ''}`} />
-              관심
+              <span className="max-sm:sr-only">{props.isWatched ? '관심 해제' : '관심 추가'}</span>
             </button>
           </div>
         </div>
@@ -354,7 +356,8 @@ function StockDossierView(props: StockDossierViewProps) {
               onClick={() => setTab(id)}
               className="aio-tab-btn"
             >
-              {label}
+              <span className="sm:hidden" aria-hidden="true">{{overview:'개요',chart:'차트',financials:'재무·공시',thesis:'내 논지'}[id]}</span>
+              <span className="max-sm:sr-only">{label}</span>
             </button>
           ))}
         </div>
@@ -426,6 +429,7 @@ function StockDossierView(props: StockDossierViewProps) {
 
         {activeTab === 'thesis' ? (
           <StockThesisTab
+            draft={draft}
             key={symbol}
             symbol={symbol}
             market={market}

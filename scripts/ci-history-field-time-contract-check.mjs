@@ -7,6 +7,7 @@ import { holdRepeatedSessions, continuousReopenPrint, mergeMacroLastKnownGood, n
 import { readHistoryRows, compactHistoryRows, HISTORY_SCHEMA_V2, HISTORY_SCHEMA_V3, HISTORY_WRITE_SCHEMA } from '../src/domain/market/indices/history-rows.js';
 import { artifactBasisSession, artifactContractDrift, artifactProducedAt, sameExceptVolatile, ARTIFACT_FRESHNESS } from '../src/data/contracts/artifact-freshness.js';
 import * as macroSources from './lib/macro-sources.mjs';
+import { requiresPreviousClose } from './producer/history.mjs';
 import { observationSessionDate } from '../src/domain/market/session/history-session.js';
 
 const readText = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -141,10 +142,16 @@ for (const [field, symbol] of Object.entries(fieldSymbols)) {
   // v58.71 (live 2026-10-23 03:53Z): Yahoo left BTC's 10/22 daily close empty, the snapshot published previousValue null,
   // and Number(null) = 0 made this check refuse the refresh ("84011.97 != 0"). A missing value has nothing to compare.
   const numberOrNaN = (value) => (value == null || value === '' ? NaN : Number(value));
-  const expected = ['CURRENT_SESSION','DELAYED_IN_SESSION','PREMARKET','AFTER_HOURS'].includes(session) || ['CURRENT_SESSION','DELAYED_IN_SESSION'].includes(quote.session) ? numberOrNaN(quote.previousValue) : numberOrNaN(quote.value);
+  const previous = requiresPreviousClose(symbol, quote.observedAt, session)
+    || ['PREMARKET','AFTER_HOURS'].includes(session) || ['CURRENT_SESSION','DELAYED_IN_SESSION'].includes(quote.session);
+  const expected = numberOrNaN(previous ? quote.previousValue : quote.value);
+  if (continuousReopenPrint(symbol, quote.observedAt) && Number.isFinite(expected)
+      && latest.fieldMeta?.[field]?.valueBasis !== 'previous-completed-close') {
+    errors.push('evening reopen print used as a completed close: ' + symbol);
+  }
   const tolerance = 0.02;
   if (Number.isFinite(expected) && Math.abs(Number(latest[field]) - expected) > tolerance) {
-    errors.push(`latest row ${latest.date} field ${field}: ${latest[field]} != ${symbol} completed value ${expected} (${quote.session})`);
+    errors.push(`latest row ${latest.date} field ${field}: ${latest[field]} != ${symbol} completed value ${expected} (${quote.session}, observed=${quote.observedAt}, expectedBasis=${previous ? 'previous' : 'latest'}, historyBasis=${latest.fieldMeta?.[field]?.valueBasis})`);
   }
 }
 
@@ -314,6 +321,11 @@ if (!fixtureColumns[0].includes('breadth200,') || !fixtureColumns[0].includes('m
   if (rows[0].usdkrw !== 1341.63 || owned[1].dow !== 52495.88 || flip.revised.length || flip.held.length !== 2) fail(`v58.71 a replaced value or a previous-close read does not flip the owner back: ${JSON.stringify(flip)}`);
   // An evening reopen print of futures/FX/DXY is not a completed close; a Friday settle print is.
   if (!continuousReopenPrint('CL=F', '2026-10-11T23:01:22Z') || !continuousReopenPrint('DX-Y.NYB', '2026-10-04T23:26:48Z') || continuousReopenPrint('CL=F', '2026-10-09T20:59:58Z') || continuousReopenPrint('^GSPC', '2026-10-11T23:01:22Z')) fail('v57.81 a Sunday-evening futures/DXY print belongs to a session that has not completed');
+}
+// A holiday halt can change the snapshot state without changing the observed print.
+for (const [stamp, previous] of [['2026-12-24T20:11:02Z', false], ['2026-12-24T23:11:02Z', true],
+  ['2026-12-25T00:00:00Z', true], ['2026-12-25T22:01:00Z', false]]) {
+  if (requiresPreviousClose('DX-Y.NYB', stamp, 'MARKET_CLOSED') !== previous) fail('DXY holiday observation boundary: ' + stamp);
 }
 // The published won rows as written before sessionDate existed. The 10/12 row carries
 // the 10/9 bar (the 10/8 backfill row's own stamp and value) and the 10/14 and 10/15 rows share the 10/14 23:00Z stamp

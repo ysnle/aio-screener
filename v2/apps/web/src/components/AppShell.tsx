@@ -1,3 +1,4 @@
+import fontLicense from 'pretendard/dist/LICENSE.txt?raw';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
@@ -320,7 +321,10 @@ export function AppShell({
           </NavLink>
           {!sidebarCollapsed ? (
             <p className="aio-sidebar-footer-text mt-2 mb-0 px-2.5 text-[11px] leading-snug text-[var(--text-secondary)] opacity-80">
-              투자 참고용 · 매매 지시 아님
+              투자 판단을 위한 참고 자료
+              <a className="mt-1 block w-fit text-[var(--text-muted)] underline-offset-4 hover:underline"
+                href={'data:text/plain;charset=utf-8,' + encodeURIComponent(fontLicense)}
+                download="Pretendard-OFL.txt">서체 이용 조건</a>
             </p>
           ) : null}
         </div>
@@ -490,7 +494,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="aio-content">{children}</main>
+        <main className="aio-content" tabIndex={-1}>{children}</main>
       </div>
 
       <nav className="aio-bottom-nav" aria-label="모바일 내비게이션">

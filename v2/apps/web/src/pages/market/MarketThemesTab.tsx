@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { DailyBrief, MarketCode, ThemesSnapshot } from '@aio/contracts';
 import { Sp500Treemap } from '@/components/charts/Sp500Treemap';
 import { AiSupplyChainDashboard } from '@/components/AiSupplyChainDashboard';
@@ -8,6 +8,8 @@ import { ThemeExplorerSection } from '@/components/ThemeExplorerSection';
 export type ThemeSubTab = 'map' | 'ai-chain' | 'korea';
 
 interface MarketThemesTabProps {
+  readonly themeHorizon: '5d' | '20d';
+  readonly setThemeHorizon: (value: '5d' | '20d') => void;
   readonly brief: DailyBrief | null;
   readonly themes: ThemesSnapshot;
   readonly themeSub: ThemeSubTab;
@@ -16,13 +18,14 @@ interface MarketThemesTabProps {
 }
 
 export function MarketThemesTab({
+  themeHorizon,
+  setThemeHorizon,
   brief,
   themes,
   themeSub,
   onSelectThemeSub,
   onAskAi,
 }: MarketThemesTabProps) {
-  const [themeHorizon, setThemeHorizon] = useState<'5d' | '20d'>('5d');
   const themeMarket: MarketCode = themeSub === 'korea' ? 'KR' : 'US';
 
   const selectedThemes = useMemo(
@@ -45,7 +48,7 @@ export function MarketThemesTab({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+        <div className="inline-flex max-w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
           {(
             [
               ['map', 'S&P 500 MAP · 미국 테마'],
@@ -56,6 +59,8 @@ export function MarketThemesTab({
             <button
               key={id}
               type="button"
+              aria-label={label}
+              aria-pressed={themeSub === id}
               onClick={() => onSelectThemeSub(id)}
               className={`cursor-pointer border-0 px-3 py-1.5 text-[12px] font-semibold ${
                 themeSub === id
@@ -63,16 +68,18 @@ export function MarketThemesTab({
                   : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
               }`}
             >
-              {label}
+              <span className="sm:hidden">{id === 'map' ? '미국 테마' : id === 'ai-chain' ? 'AI 공급망' : '한국 테마'}</span>
+              <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </div>
         {themeSub !== 'ai-chain' ? (
-          <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div role="group" aria-label="테마 수익률 기간" className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             {([['5d', '1주(5일)'], ['20d', '1개월']] as const).map(([h, label]) => (
               <button
                 key={h}
                 type="button"
+                aria-pressed={themeHorizon === h}
                 onClick={() => setThemeHorizon(h)}
                 className={`cursor-pointer border-0 px-3 py-1.5 text-[12px] font-medium ${
                   themeHorizon === h

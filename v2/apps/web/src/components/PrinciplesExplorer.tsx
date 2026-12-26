@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -115,6 +115,15 @@ export function PrinciplesExplorer({
   initialQuery = '',
   onAskAi,
 }: PrinciplesExplorerProps) {
+  const reader = useRef<HTMLElement>(null);
+  const readArticle = (id: string) => {
+    setSelectedId(id);
+    requestAnimationFrame(() => {
+      reader.current?.scrollTo({ top: 0 });
+      reader.current?.focus({ preventScroll: true });
+      reader.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
   const [query, setQuery] = useState(initialQuery);
   const [activeTrack, setActiveTrack] = useState<string>('all');
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
@@ -187,7 +196,7 @@ export function PrinciplesExplorer({
             <div className="flex flex-wrap items-center gap-2">
               <BookOpen className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
               <h2 className="m-0 text-[17px] font-bold text-[var(--text-primary)]">
-                투자 원리 학습 지도 · 검증 완료 {principles.length}편
+                투자 원리 읽기
               </h2>
               {activeTrack !== 'all' || activeCategory !== 'ALL' ? (
                 <button
@@ -198,12 +207,12 @@ export function PrinciplesExplorer({
                   }}
                   className="cursor-pointer rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]"
                 >
-                  전체 보기 초기화
+                  전체 보기
                 </button>
               ) : null}
             </div>
             <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-secondary)]">
-              처음이라면 <strong>01 입문·시장의 뼈대</strong>부터 순서대로, 특정 주제가 궁금하면 아래 4단계 코스 카드를 눌러 바로 필터링하세요.
+              처음이라면 ‘입문’부터, 관심 있는 분야가 있다면 주제별로 읽어보세요.
             </p>
           </div>
           <span className="tabular text-[12px] font-semibold text-[var(--text-secondary)]">
@@ -212,20 +221,21 @@ export function PrinciplesExplorer({
         </div>
 
         {/* 4 Visual Learning Track Cards */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
           {trackCounts.map((tr) => {
             const Icon = tr.icon;
             const selected = activeTrack === tr.id;
             return (
               <button
                 key={tr.id}
+                aria-pressed={selected}
                 type="button"
                 onClick={() => {
                   setActiveTrack(selected ? 'all' : tr.id);
                   setActiveCategory('ALL');
                   setSelectedId(null);
                 }}
-                className={`flex cursor-pointer flex-col justify-between gap-2 rounded-[var(--radius-control)] border p-3.5 text-left transition-all ${
+                className={`flex cursor-pointer flex-col justify-between gap-2 rounded-[var(--radius-control)] border p-2.5 sm:p-3.5 text-left transition-all ${
                   selected
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50 shadow-xs'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 hover:border-[var(--border-strong)]'
@@ -235,12 +245,12 @@ export function PrinciplesExplorer({
                   <div className="flex items-center gap-2">
                     <span
                       className="inline-flex h-6 w-6 items-center justify-center rounded-md text-white"
-                      style={{ backgroundColor: tr.color }}
+                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
                     >
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <span className="font-mono text-[11px] font-bold text-[var(--text-muted)]">
-                      STEP {tr.step}
+                      {tr.step}
                     </span>
                   </div>
                   <span className="tabular rounded-[var(--radius-pill)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-primary)]">
@@ -249,38 +259,17 @@ export function PrinciplesExplorer({
                 </div>
                 <div>
                   <div className="text-[13.5px] font-bold text-[var(--text-primary)]">{tr.title}</div>
-                  <p className="mt-0.5 mb-0 text-[11.5px] leading-snug text-[var(--text-secondary)]">{tr.desc}</p>
+                  <p className="mt-0.5 mb-0 hidden text-[13px] leading-snug lg:block text-[var(--text-secondary)]">{tr.desc}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        {/* Proportional Category Distribution Bar */}
-        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
-          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-            {categoryCounts.map(([cat, count]) => {
-              const pct = principles.length > 0 ? (count / principles.length) * 100 : 0;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  title={`${cat}: ${count}편 (${pct.toFixed(0)}%)`}
-                  onClick={() => {
-                    setActiveCategory(activeCategory === cat ? 'ALL' : cat);
-                    setActiveTrack('all');
-                    setSelectedId(null);
-                  }}
-                  style={{
-                    width: `${pct}%`,
-                    backgroundColor: CAT_COLORS[cat] ?? 'var(--accent)',
-                    opacity: activeCategory === 'ALL' || activeCategory === cat ? 0.92 : 0.25,
-                  }}
-                  className="h-full cursor-pointer border-0 p-0 transition-opacity"
-                />
-              );
-            })}
-          </div>
+        <details className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+          <summary className="cursor-pointer text-[13px] font-semibold text-[var(--accent)]">
+            세부 주제 {activeCategory === 'ALL' ? '선택' : '· ' + activeCategory}
+          </summary>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             <button
               type="button"
@@ -290,7 +279,7 @@ export function PrinciplesExplorer({
               }}
               className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 font-semibold ${
                 activeCategory === 'ALL' && activeTrack === 'all'
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
               }`}
             >
@@ -320,7 +309,7 @@ export function PrinciplesExplorer({
               </button>
             ))}
           </div>
-        </div>
+        </details>
       </section>
 
       {/* Master-Detail Editorial Reader */}
@@ -332,19 +321,30 @@ export function PrinciplesExplorer({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="원리 제목·요약·주제 검색"
+              aria-label="투자 원리 검색"
+              placeholder="제목, 요약, 주제 검색"
               className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-2.5 text-[12.5px]"
             />
           </div>
 
-          <div className="aio-scroll max-h-[46vh] flex-1 space-y-1 overflow-y-auto pr-1.5 lg:max-h-none">
+          <select
+            className="h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 lg:hidden"
+            aria-label="읽을 글 선택"
+            value={activeArticle?.id ?? ''}
+            disabled={!activeArticle}
+            onChange={(event) => readArticle(event.target.value)}
+          >
+            {!activeArticle && <option value="">검색 결과 없음</option>}
+            {filtered.map((p, index) => <option key={p.id} value={p.id}>{index + 1}. {p.title}</option>)}
+          </select>
+          <div className="aio-scroll hidden flex-1 space-y-1 overflow-y-auto pr-1.5 lg:block">
             {filtered.map((entry, idx) => {
               const isSelected = activeArticle?.id === entry.id;
               return (
                 <button
                   key={entry.id}
                   type="button"
-                  onClick={() => setSelectedId(entry.id)}
+                  onClick={() => readArticle(entry.id)}
                   className={`flex w-full cursor-pointer items-start gap-2.5 rounded-[var(--radius-control)] border px-2.5 py-2 text-left transition-colors ${
                     isSelected
                       ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -378,7 +378,7 @@ export function PrinciplesExplorer({
           </div>
         </aside>
 
-        <article className="aio-card aio-scroll flex min-h-0 flex-col justify-between overflow-y-auto p-5 sm:p-7">
+        <article ref={reader} tabIndex={-1} className="aio-card aio-scroll flex min-h-0 flex-col justify-between overflow-y-auto p-5 sm:p-7">
           {activeArticle ? (
             <div className="max-w-[70ch] space-y-5">
               <header className="space-y-3 border-b border-[var(--border-subtle)] pb-4">
@@ -461,7 +461,7 @@ export function PrinciplesExplorer({
                   <button
                     type="button"
                     disabled={activeIdx <= 0}
-                    onClick={() => activeIdx > 0 && setSelectedId(filtered[activeIdx - 1]!.id)}
+                    onClick={() => activeIdx > 0 && readArticle(filtered[activeIdx - 1]!.id)}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[var(--bg-subtle)]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
@@ -473,7 +473,7 @@ export function PrinciplesExplorer({
                   <button
                     type="button"
                     disabled={activeIdx < 0 || activeIdx >= filtered.length - 1}
-                    onClick={() => activeIdx < filtered.length - 1 && setSelectedId(filtered[activeIdx + 1]!.id)}
+                    onClick={() => activeIdx < filtered.length - 1 && readArticle(filtered[activeIdx + 1]!.id)}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[var(--bg-subtle)]"
                   >
                     다음 원리
@@ -491,7 +491,7 @@ export function PrinciplesExplorer({
                         <button
                           key={rel.id}
                           type="button"
-                          onClick={() => setSelectedId(rel.id)}
+                          onClick={() => readArticle(rel.id)}
                           className="flex cursor-pointer flex-col gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-2.5 text-left hover:border-[var(--accent)]"
                         >
                           <span className="text-[12.5px] font-bold leading-snug text-[var(--text-primary)]">

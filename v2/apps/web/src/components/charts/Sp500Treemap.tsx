@@ -382,7 +382,7 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="티커·종목 강조"
+              placeholder="종목 찾기"
               aria-label="지도 내 종목 검색"
               className="h-8 w-[140px] rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-6 text-[12px] text-[var(--text-primary)]"
             />

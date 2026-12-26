@@ -7,6 +7,7 @@ import { axisStateToTone, SignedPctText, StatusBadge } from './StatusBadge';
 import { formatNumber, formatShortDate } from '@/lib/format';
 
 interface IndexChartsSectionProps {
+  readonly selectedSymbol?: string | null;
   readonly indexCards: readonly IndexCard[];
   readonly history: ColumnarHistory | null;
   readonly reading: ScreenReading | undefined;
@@ -90,7 +91,7 @@ function buildOneLineSummary(params: {
   return parts.length > 0 ? parts.join(' · ') : `${params.name} 종가 기준 추이입니다.`;
 }
 
-export function IndexChartsSection({ indexCards, history, reading, onAskAi }: IndexChartsSectionProps) {
+export function IndexChartsSection({ selectedSymbol, indexCards, history, reading, onAskAi }: IndexChartsSectionProps) {
   const [range, setRange] = useState<'63' | '126' | '252'>('126');
   const [showMa20, setShowMa20] = useState(true);
   const [showMa50, setShowMa50] = useState(true);
@@ -100,7 +101,11 @@ export function IndexChartsSection({ indexCards, history, reading, onAskAi }: In
   const rangeCount = Number(range);
 
   const analyzedCards = useMemo(() => {
-    return indexCards.map((card) => {
+    // Bring the selected chart to the first position without changing the snapshot.
+    const cards = selectedSymbol
+      ? [...indexCards].sort((a, b) => Number(b.symbol === selectedSymbol) - Number(a.symbol === selectedSymbol))
+      : indexCards;
+    return cards.map((card) => {
       const seriesKey = resolveIndexHistoryKey(card.symbol, card.referenceProduct);
       const col = history?.series[seriesKey];
       const allPts: LineSeriesPoint[] = [];
@@ -179,7 +184,7 @@ export function IndexChartsSection({ indexCards, history, reading, onAskAi }: In
         summaryLine,
       };
     });
-  }, [history, indexCards, rangeCount]);
+  }, [history, indexCards, rangeCount, selectedSymbol]);
 
   return (
     <div className="flex flex-col gap-4">

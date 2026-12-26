@@ -3,7 +3,7 @@ import { expandScreenerArtifact } from '../src/data/screener-extended.js'; // Co
 import { readNumber } from '../src/domain/shared/number.js';
 import { LATEST_SESSION_VOLUME_BASIS } from '../src/domain/screener/price-factors.js';
 import { rowFactContractErrors } from '../src/domain/screener/row-facts-contract.js';
-import { recentReturnDatesErrors, recentReturnsRowErrors } from '../src/domain/market/day/recent-returns.js';
+import { recentReturnDatesErrors, recentReturnsRowErrors, screenerSessionErrors } from '../src/domain/market/day/recent-returns.js';
 
 const path = process.argv[2] || 'public-data/screener.json';
 const payload = expandScreenerArtifact(JSON.parse(await readFile(path, 'utf8')));
@@ -95,6 +95,7 @@ for (let i = 0; i < rows.length; i++) {
 // The per-stock daily returns and their date lists (src/domain/market/day/recent-returns.js); a file before them has neither.
 // They are returns only: the raw-price check above still covers every row.
 errors.push(...recentReturnDatesErrors(payload.retDatesByMarket));
+errors.push(...screenerSessionErrors(payload, generated));
 // The margin/revenue-growth basis and the dividend facts (src/domain/screener/row-facts-contract.js).
 for (const [sym, row] of Object.entries(payload.data || {})) {
   const problems = [...rowFactContractErrors(row || {}), ...recentReturnsRowErrors(row || {})];

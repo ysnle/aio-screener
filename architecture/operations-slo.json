@@ -1,6 +1,6 @@
 {
   "schemaVersion": "operations-slo-v1",
-  "appRevision": "v61.18",
+  "appRevision": "v61.19",
   "generatedAt": "2026-07-29T20:18:00+09:00",
   "targets": {
     "artifactSuccessRate30d": 0.995,
@@ -72,7 +72,7 @@
         "report": "_artifacts/route-soak-report.json"
       },
       "evidenceStatus": "REMEASURE_REQUIRED",
-      "reason": "Source revision changed from v61.17 to v61.18; route-soak evidence remains historical until rerun."
+      "reason": "Source revision changed from v61.18 to v61.19; route-soak evidence remains historical until rerun."
     },
     "visualStateMatrix": {
       "status": "contracted",

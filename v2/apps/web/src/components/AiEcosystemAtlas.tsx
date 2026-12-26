@@ -459,7 +459,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
                     onClick={() => setSelectedLayerPair(active ? null : hw.key)}
                     className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 font-semibold ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                     }`}
                   >
@@ -862,7 +862,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
                     onClick={() => setSelectedCompanyId(c.id)}
                     className={`inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-[11.5px] font-semibold ${
                       active
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                     }`}
                   >

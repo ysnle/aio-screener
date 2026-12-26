@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Download,
@@ -31,7 +32,7 @@ import {
   EXAMPLE_WATCHLISTS,
 } from '@/lib/sample-data';
 import { useVaultStore, type VaultImportResult } from '@/store/vault';
-import { PortfolioHoldingsTab, type PortfolioDiagnostics } from './portfolio/PortfolioHoldingsTab';
+import { PortfolioHoldingsTab, useCashDraft, type PortfolioDiagnostics } from './portfolio/PortfolioHoldingsTab';
 import { PortfolioJournalTab } from './portfolio/PortfolioJournalTab';
 import { PortfolioThesesTab } from './portfolio/PortfolioThesesTab';
 import { TradeEntryModal } from './portfolio/TradeEntryModal';
@@ -68,8 +69,19 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const exportVaultV2Json = useVaultStore((s) => s.exportVaultV2Json);
   const clearAllUserData = useVaultStore((s) => s.clearAllUserData);
 
-  const [tab, setTab] = useState<PortfolioTab>('holdings');
-  const [tradeModalOpen, setTradeModalOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const rawTab = params.get('tab');
+  const tab: PortfolioTab = rawTab === 'journal' || rawTab === 'theses' ? rawTab : 'holdings';
+  const setTab = (id: PortfolioTab) => {
+    const next = new URLSearchParams(params);
+    if (id === 'holdings') next.delete('tab');
+    else next.set('tab', id);
+    setParams(next, { replace: true });
+  };
+  const cashDraft = useCashDraft();
+  // Escape and backdrop dismissal suspend the draft. Explicit cancel/save discard it.
+  const [tradeState, setTradeState] = useState<'closed' | 'editing' | 'suspended'>('closed');
+  const resetTrade = () => setTradeState('closed');
   const [importNotice, setImportNotice] = useState<VaultImportResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -184,6 +196,10 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
       const text = await file.text();
       const raw: unknown = JSON.parse(text);
       const result = importVaultJson(raw);
+      if (result.ok) {
+        resetTrade();
+        cashDraft.setCashInput('');
+      }
       setImportNotice(result);
     } catch {
       setImportNotice({
@@ -312,18 +328,18 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
         ) : null}
 
         {/* Empty State with 3 Clear Actions + Value Preview */}
-        {isEmpty ? (
+        {isEmpty && tab !== 'theses' ? (
           <section className="aio-card flex flex-col items-center gap-6 px-6 py-10 text-center sm:py-12">
             <div className="space-y-1.5">
               <h2 className="m-0 text-[22px] font-bold text-[var(--text-primary)]">내 포트폴리오 시작하기</h2>
               <p className="m-0 max-w-[480px] text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
-                거래 기록·현금·논지는 외부 서버로 전송되지 않고 이 브라우저에만 안전하게 저장됩니다. 기존 AIO v1 백업 JSON도 그대로 불러올 수 있습니다.
+                기록은 이 브라우저에만 저장됩니다. 기기를 바꾸기 전에는 백업을 내려받으세요.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setTradeModalOpen(true)}
+                onClick={() => setTradeState('editing')}
                 className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
               >
                 <Plus className="h-4 w-4" />
@@ -335,7 +351,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
                 <Upload className="h-4 w-4" />
-                v1/v2 백업 가져오기
+                백업 가져오기
               </button>
               <button
                 type="button"
@@ -350,19 +366,19 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
                 <div className="text-[12.5px] font-bold text-[var(--text-primary)]">집중도 · 위험 진단</div>
                 <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                  단일 종목·섹터 쏠림 경보와 원/달러 환율 연동 평가금액을 자동 계산합니다.
+                  어느 종목과 업종에 자산이 몰려 있는지 확인합니다.
                 </p>
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
-                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">거래 원장 · 손익 복기</div>
+                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">거래 내역과 손익</div>
                 <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                  매수·매도 사유와 당시 심리를 기록해 실현·미실현 손익과 판단 패턴을 점검합니다.
+                  거래 이유와 손익을 함께 보며 지난 판단을 돌아봅니다.
                 </p>
               </div>
               <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5">
-                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">투자 논지 · 반증 관리</div>
+                <div className="text-[12.5px] font-bold text-[var(--text-primary)]">투자 이유와 점검일</div>
                 <p className="mt-1 mb-0 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                  종목별 핵심 가설과 반증 기준, 다음 확인일을 기록해 원칙 있는 대응을 돕습니다.
+                  어떤 변화가 생기면 판단을 다시 살펴볼지 기록합니다.
                 </p>
               </div>
             </div>
@@ -374,7 +390,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setTradeModalOpen(true)}
+                  onClick={() => setTradeState('editing')}
                   className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-3 text-[12px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -395,7 +411,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                     className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    v2 백업 내보내기
+                    백업 내보내기
                   </button>
                 ) : null}
               </div>
@@ -405,6 +421,8 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                   type="button"
                   onClick={() => {
                     if (window.confirm('저장된 거래·현금·논지·관심목록을 모두 삭제할까요?')) {
+                      cashDraft.setCashInput('');
+                      resetTrade();
                       clearAllUserData();
                     }
                   }}
@@ -415,95 +433,105 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
               ) : null}
             </div>
 
-            {valuation.missing.length > 0 && (
-              <p role="status" className="m-0 text-sm text-[var(--status-warn)]">
-                일부 계산 보류 · {valuation.missing.join(' · ')}
-              </p>
-            )}
-            {valuation.holdings.length > 0 && (
-              <p className="m-0 text-xs text-[var(--text-muted)]">
-                {valuation.dailyDeltaPct === null
-                  ? '일간 비교 보류 · 같은 거래일의 종가와 수익률이 필요하며 거래·현금 변동이 있는 날은 제외합니다.'
-                  : '종가 기준 · 일간 변동은 환율과 현금 잔고를 고정한 가격 효과입니다.'}
-              </p>
-            )}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="aio-card p-4">
-                <div className="text-[12px] text-[var(--text-secondary)]">총 평가액 ({displayCurrency})</div>
-                <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
-                  {formatCurrencyAmount(valuation.totalEquity, displayCurrency)}
-                </div>
-                <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  보유 {valuation.holdings.length}종목 · 현금 {formatCurrencyAmount(valuation.cashBase, displayCurrency)}
-                </div>
-              </div>
-              <div className="aio-card p-4">
-                <div className="text-[12px] text-[var(--text-secondary)]">일간 변동 (추정)</div>
-                <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
-                  {formatCurrencyAmount(valuation.dailyDeltaBase, displayCurrency)}
-                </div>
-                <div className="mt-1 text-[12px]">
-                  <SignedPctText value={valuation.dailyDeltaPct} />
-                </div>
-              </div>
-              <div className="aio-card p-4">
-                <div className="text-[12px] text-[var(--text-secondary)]">누적 평가손익</div>
-                <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
-                  {formatCurrencyAmount(valuation.totalUnrealizedBase, displayCurrency)}
-                </div>
-                <div className="tabular mt-1 text-[11px] text-[var(--text-muted)]">
-                  실현손익 {formatCurrencyAmount(valuation.totalRealizedBase, displayCurrency)}
-                </div>
-              </div>
-              <div className="aio-card p-4">
-                <div className="text-[12px] text-[var(--text-secondary)]">현금 비중</div>
-                <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
-                  {valuation.cashWeightPct !== null ? `${valuation.cashWeightPct.toFixed(1)}%` : '—'}
-                </div>
-                <div className="mt-1">
-                  {!valuation.showConcentration || valuation.concentration.status === 'unavailable' ? (
-                    <StatusBadge tone="muted">집중도 확인 불가 (환율·시세 누락)</StatusBadge>
-                  ) : topConcentrationAlert ? (
-                    <StatusBadge tone={topConcentrationAlert.severity === 'over' ? 'bad' : 'warn'}>
-                      {topConcentrationAlert.severity === 'over' ? <AlertTriangle className="h-3 w-3" /> : null}
-                      {CONCENTRATION_KIND_KO[topConcentrationAlert.kind] ?? topConcentrationAlert.kind}{' '}
-                      {topConcentrationAlert.severity === 'over' ? '초과' : '주의'} ({topConcentrationAlert.weightPct.toFixed(1)}% /{' '}
-                      {topConcentrationAlert.thresholdPct}%)
-                    </StatusBadge>
-                  ) : (
-                    <StatusBadge tone="good">
-                      <ShieldCheck className="h-3 w-3" />
-                      집중도 양호 (최대 {topWeight.toFixed(1)}% / 25%)
-                    </StatusBadge>
-                  )}
-                </div>
-              </div>
-            </section>
+            {!isEmpty && tab === 'holdings' && (
+              <>
+                {valuation.missing.length > 0 && (
+                  <p role="status" className="m-0 text-sm text-[var(--status-warn)]">
+                    일부 계산 보류 · {valuation.missing.join(' · ')}
+                  </p>
+                )}
+                {valuation.holdings.length > 0 && (
+                  <p className="m-0 text-xs text-[var(--text-muted)]">
+                    {valuation.dailyDeltaPct === null
+                      ? '일간 비교 보류 · 같은 거래일의 종가와 수익률이 필요하며 거래·현금 변동이 있는 날은 제외합니다.'
+                      : '종가 기준 · 일간 변동은 환율과 현금 잔고를 고정한 가격 효과입니다.'}
+                  </p>
+                )}
+                <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="aio-card p-4">
+                    <div className="text-[12px] text-[var(--text-secondary)]">총 평가액 ({displayCurrency})</div>
+                    <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
+                      {formatCurrencyAmount(valuation.totalEquity, displayCurrency)}
+                    </div>
+                    <div className="mt-1 text-[11px] text-[var(--text-muted)]">
+                      보유 {valuation.holdings.length}종목 · 현금 {formatCurrencyAmount(valuation.cashBase, displayCurrency)}
+                    </div>
+                  </div>
+                  <div className="aio-card p-4">
+                    <div className="text-[12px] text-[var(--text-secondary)]">일간 변동 (추정)</div>
+                    <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
+                      {formatCurrencyAmount(valuation.dailyDeltaBase, displayCurrency)}
+                    </div>
+                    <div className="mt-1 text-[12px]">
+                      <SignedPctText value={valuation.dailyDeltaPct} />
+                    </div>
+                  </div>
+                  <div className="aio-card p-4">
+                    <div className="text-[12px] text-[var(--text-secondary)]">누적 평가손익</div>
+                    <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
+                      {formatCurrencyAmount(valuation.totalUnrealizedBase, displayCurrency)}
+                    </div>
+                    <div className="tabular mt-1 text-[11px] text-[var(--text-muted)]">
+                      실현손익 {formatCurrencyAmount(valuation.totalRealizedBase, displayCurrency)}
+                    </div>
+                  </div>
+                  <div className="aio-card p-4">
+                    <div className="text-[12px] text-[var(--text-secondary)]">현금 비중</div>
+                    <div className="kpi-num mt-1 text-[24px] font-bold text-[var(--text-primary)]">
+                      {valuation.cashWeightPct !== null ? `${valuation.cashWeightPct.toFixed(1)}%` : '—'}
+                    </div>
+                    <div className="mt-1">
+                      {!valuation.showConcentration || valuation.concentration.status === 'unavailable' ? (
+                        <StatusBadge tone="muted">집중도 확인 불가 (환율·시세 누락)</StatusBadge>
+                      ) : topConcentrationAlert ? (
+                        <StatusBadge tone={topConcentrationAlert.severity === 'over' ? 'bad' : 'warn'}>
+                          {topConcentrationAlert.severity === 'over' ? <AlertTriangle className="h-3 w-3" /> : null}
+                          {CONCENTRATION_KIND_KO[topConcentrationAlert.kind] ?? topConcentrationAlert.kind}{' '}
+                          {topConcentrationAlert.severity === 'over' ? '초과' : '주의'} ({topConcentrationAlert.weightPct.toFixed(1)}% /{' '}
+                          {topConcentrationAlert.thresholdPct}%)
+                        </StatusBadge>
+                      ) : (
+                        <StatusBadge tone="good">
+                          <ShieldCheck className="h-3 w-3" />
+                          집중도 양호 (최대 {topWeight.toFixed(1)}% / 25%)
+                        </StatusBadge>
+                      )}
+                    </div>
+                  </div>
+                </section>
 
-            {/* FIFO / Valuation Integrity Warnings */}
-            {(fifoAnomalies.length > 0 || valuation.concentration.heldSymbols.length > 0) ? (
-              <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3.5 py-2.5 text-[12px] text-[var(--status-warn)]">
-                {fifoAnomalies.length > 0 ? (
-                  <div>
-                    <strong>매매 순서·수량 점검 필요: </strong>
-                    {fifoAnomalies
-                      .map((a) =>
-                        `${a.symbol}(${a.date})${a.noBuyQty > 0 ? ` 매수 기록 없는 매도 ${a.noBuyQty}주` : ''}${a.ambiguousQty > 0 ? ` 당일 순서 미확정 ${a.ambiguousQty}주` : ''}`,
-                      )
-                      .join(', ')}
+              </>
+            )}
+
+            {tab !== 'theses' && !isEmpty && (
+              <>
+                {/* FIFO / Valuation Integrity Warnings */}
+                {(fifoAnomalies.length > 0 || valuation.concentration.heldSymbols.length > 0) ? (
+                  <div className="space-y-1 rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3.5 py-2.5 text-[12px] text-[var(--status-warn)]">
+                    {fifoAnomalies.length > 0 ? (
+                      <div>
+                        <strong>매매 순서·수량 점검 필요: </strong>
+                        {fifoAnomalies
+                          .map((a) =>
+                            `${a.symbol}(${a.date})${a.noBuyQty > 0 ? ` 매수 기록 없는 매도 ${a.noBuyQty}주` : ''}${a.ambiguousQty > 0 ? ` 당일 순서 미확정 ${a.ambiguousQty}주` : ''}`,
+                          )
+                          .join(', ')}
+                      </div>
+                    ) : null}
+                    {valuation.concentration.heldSymbols.length > 0 ? (
+                      <div>
+                        <strong>평가 비중 보류 종목(시세·환율 누락): </strong>
+                        {valuation.concentration.heldSymbols.join(', ')}
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
-                {valuation.concentration.heldSymbols.length > 0 ? (
-                  <div>
-                    <strong>평가 비중 보류 종목(시세·환율 누락): </strong>
-                    {valuation.concentration.heldSymbols.join(', ')}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+              </>
+            )}
 
             {tab === 'holdings' ? (
               <PortfolioHoldingsTab
+                draft={cashDraft}
                 valuation={valuation}
                 diagnostics={diagnostics}
                 activeFx={activeFx}
@@ -525,6 +553,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
             {tab === 'theses' ? (
               <PortfolioThesesTab
                 theses={activeTheses}
+                today={kstWallClock(now).date}
                 watchlists={activeWatchlists}
                 rowsBySymbol={rowsBySymbol}
                 examplePreview={examplePreview}
@@ -534,15 +563,15 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
         )}
       </div>
 
-      {tradeModalOpen ? (
-        <TradeEntryModal
-          storeTrades={storeTrades}
-          rowsBySymbol={rowsBySymbol}
-          allRows={allRows}
-          onAddTrade={addTrade}
-          onClose={() => setTradeModalOpen(false)}
-        />
-      ) : null}
+      {tradeState !== 'closed' && <TradeEntryModal
+        open={tradeState === 'editing'}
+        onDiscard={resetTrade}
+        storeTrades={storeTrades}
+        rowsBySymbol={rowsBySymbol}
+        allRows={allRows}
+        onAddTrade={addTrade}
+        onClose={() => setTradeState('suspended')}
+      />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "pretendard/dist/web/variable/pretendardvariable.css";
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
@@ -178,7 +179,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 20px;
-  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  background-color: var(--bg-surface);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
@@ -214,8 +215,8 @@
 
   .aio-sidebar-rail-label {
     display: block;
-    font-size: 10px;
-    line-height: 1.1;
+    font-size: 11px;
+    line-height: 1.25;
     margin-top: 2px;
     white-space: nowrap;
   }
@@ -311,7 +312,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: var(--tabbar-h);
+  min-height: var(--tabbar-h);
   padding: 0 20px;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -336,7 +337,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 100%;
+  min-height: var(--tabbar-h);
   padding: 0 12px;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -354,7 +355,7 @@
 
 .aio-tab-btn[data-active="true"] {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .aio-tab-btn[data-active="true"]::after {
@@ -448,4 +449,58 @@
 }
 .bg-dir-down {
   background-color: var(--dir-down-bg);
+}
+
+/* Reading hierarchy shared by the briefing and market views. */
+html { scroll-padding-block: calc(var(--topbar-h) + 12px) 16px; }
+.aio-content:focus { outline: none; }
+.aio-content h2, .aio-content h3 { text-wrap: balance; }
+.aio-content p { text-wrap: pretty; }
+.aio-sidebar-link { min-height: 44px; }
+.aio-sidebar-link[aria-current="page"] svg { stroke-width: 2.3; }
+.aio-sidebar-link[aria-current="page"] { box-shadow: inset 3px 0 var(--accent); }
+.aio-verdict {
+  background: linear-gradient(108deg, var(--bg-surface) 30%, color-mix(in srgb, var(--accent-soft) 60%, var(--bg-surface)));
+}
+.aio-verdict h2 { line-height: 1.38; letter-spacing: -.035em; }
+.aio-verdict p { letter-spacing: -.012em; }
+.aio-card summary { list-style-position: inside; }
+@media (max-width: 767px) {
+  html { scroll-padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom,0px) + 12px); }
+  .aio-content :is(input:not([type="checkbox"],[type="radio"]),textarea,select) { font-size: 16px; }
+  .aio-content .aio-tab-btn { padding-inline: 10px; }
+  .aio-bottom-nav { background-color: var(--bg-surface); }
+  .aio-verdict h2 { font-size: 20px; }
+  .aio-verdict p { font-size: 14px; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .aio-content button:active:not(:disabled) { opacity: .8; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+.aio-content:has(.aio-screener) { padding-bottom: 0; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .aio-sidebar nav { padding-inline: 4px; }
+  .aio-sidebar-link { padding-inline: 2px; }
+}
+@media (max-width: 639px) {
+  .aio-tabbar {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 10px;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .aio-content .aio-tabbar .aio-tab-btn { padding: 0 6px; flex: 1 0 auto; justify-content: center; }
+  .aio-stock-head > div:first-child { gap: 6px; padding-inline: 10px; }
+  .aio-stock-head > div:first-child > div { gap: 6px; }
+  .aio-stock-head > div:first-child > div:first-child { flex: 1; }
+  .aio-stock-head h2, .aio-stock-head .kpi-num { font-size: 17px; }
+  .aio-stock-head button:not([role]) { min-width: 36px; min-height: 36px; justify-content: center; }
+  [aria-label="종목 핵심 요약"] { gap: 6px; }
+  [aria-label="종목 핵심 요약"] > div { padding: 10px 14px; }
+  [aria-label="종목 핵심 요약"] > div > div { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; }
+  [aria-label="종목 핵심 요약"] .truncate { font-size: 15px; }
 }

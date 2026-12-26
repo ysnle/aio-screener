@@ -45,12 +45,12 @@ export function MarketCheckpointsCard({
   const alertCount = (checkpoints ?? []).filter((c) => c.status === 'alert').length;
 
   return (
-    <section className="aio-card p-4 sm:p-5" aria-label="오늘의 핵심 분기 체크포인트">
+    <section className="aio-card p-4 sm:p-5" aria-label="시장을 바꿀 주요 지표">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-              오늘의 핵심 분기 체크포인트
+              시장을 바꿀 주요 지표
             </h3>
             <div className="flex items-center gap-1.5 text-[11px] tabular">
               <StatusBadge tone="good" className="px-1.5 py-0">통과 {passCount}</StatusBadge>
@@ -59,7 +59,7 @@ export function MarketCheckpointsCard({
             </div>
           </div>
           <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-muted)]">
-            핵심 분기 지표의 통과·경계 여부를 한눈에 점검합니다. 각 카드를 누르면 상세 근거로 이동합니다.
+            지표를 선택하면 기준과 근거를 볼 수 있습니다.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export function MarketCheckpointsCard({
             <button
               type="button"
               onClick={onAskAi}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[13px] font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               체크포인트 해석
@@ -104,7 +104,7 @@ export function MarketCheckpointsCard({
             </span>
             <span className="text-[var(--text-muted)]">·</span>
             <span className="tabular text-[var(--text-secondary)]">
-              분배일(25일){' '}
+              최근 25일 중 매도 압력이 컸던 날{' '}
               <strong
                 className={
                   (rallyTracking.distributionDays ?? 0) >= 6
@@ -118,11 +118,11 @@ export function MarketCheckpointsCard({
               </strong>
             </span>
             {rallyTracking.lastFtdDate ? (
-              <span className="tabular text-[var(--text-muted)]">· 직전 FTD {rallyTracking.lastFtdDate}</span>
+              <span className="tabular text-[var(--text-muted)]">· 직전 반등 확인일 {rallyTracking.lastFtdDate}</span>
             ) : null}
           </div>
           {!compact ? (
-            <p className="m-0 text-[11.5px] text-[var(--text-secondary)]">{rallyTracking.summary}</p>
+            <p className="m-0 text-[13px] text-[var(--text-secondary)]">{rallyTracking.summary}</p>
           ) : null}
         </div>
       ) : null}
@@ -158,7 +158,7 @@ export function MarketCheckpointsCard({
                 </StatusBadge>
               </div>
               <div className="kpi-num text-[15px] font-bold text-[var(--text-primary)]">{cp.currentValue}</div>
-              <div className="text-[11.5px] leading-snug text-[var(--text-secondary)]">
+              <div className="text-[13px] leading-snug text-[var(--text-secondary)]">
                 <span className="text-[var(--text-muted)]">기준 {cp.threshold} · </span>
                 {cp.detail}
               </div>

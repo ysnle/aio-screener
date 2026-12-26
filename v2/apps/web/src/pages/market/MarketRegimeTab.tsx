@@ -40,7 +40,7 @@ export function MarketRegimeTab({
     <div className="flex flex-col gap-4">
       {/* Overall Verdict Header + 6-Axis Quick Visual Strip */}
       <section
-        className="aio-card relative overflow-hidden p-5"
+        className="aio-card aio-verdict relative overflow-hidden p-5"
         style={{
           borderLeftWidth: '4px',
           borderLeftColor:
@@ -71,13 +71,14 @@ export function MarketRegimeTab({
               <span>부담 <strong className="text-[var(--status-bad)]">{brief.marketRegime.counts.burden}</strong></span>
             </div>
           </div>
-          <div className="text-xs text-[var(--text-secondary)]">{summary.label}</div>
-          <p className="m-0 text-[14px] text-[var(--text-secondary)]">
+          <h2 className="m-0 text-[21px] font-semibold leading-snug">미국 시장은 {brief.marketRegime.verdict} {brief.marketRegime.verdict === '중립' ? '상태입니다' : '국면입니다'}</h2>
+          <p className="m-0 max-w-[74ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {summary.draft
               ? summary.draft.regimeNarrative
               : `양호 ${brief.marketRegime.counts.favorable}축 · 중립 ${brief.marketRegime.counts.neutral}축 · 부담 ${brief.marketRegime.counts.burden}축 · 확인 불가 ${brief.marketRegime.counts.unknown}축으로 구성된 판정입니다.`}
           </p>
 
+          <div className="text-xs text-[var(--text-muted)]">{summary.label}</div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
             {brief.marketRegime.axes.map((ax) => {
               const dot =

@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, type SetStateAction, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   flexRender,
@@ -29,9 +29,8 @@ import type {
 import {
   buildScreenerTrendOverview,
   buildStockTrendRead,
-  diffScreenRuns,
-  runScreen,
 } from '@aio/domain';
+import { assessScreen, screenSession } from '@/lib/screen-session';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
 import { ScreenerTrendOverviewPanel } from '@/components/charts/ScreenerTrendPanel';
@@ -85,16 +84,23 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const saveScreen = useVaultStore((s) => s.saveScreen);
 
   const market: MarketCode = searchParams.get('market') === 'KR' ? 'KR' : 'US';
-  const [activePresetId, setActivePresetId] = useState<string>(
-    searchParams.get('preset') ?? DEFAULT_PRESETS[0]!.screenId,
-  );
-  const [rules, setRules] = useState<EditableRangeRule[]>(() => {
-    const found =
-      DEFAULT_PRESETS.find((p) => p.screenId === (searchParams.get('preset') ?? DEFAULT_PRESETS[0]!.screenId)) ??
-      DEFAULT_PRESETS[0]!;
-    return extractRangeRules(found.filtersAST);
+  const saved = useVaultStore(s => s.savedScreens);
+  const presets = useMemo(() => [
+    ...DEFAULT_PRESETS,
+    ...saved.map(s => s.definition).filter(d => !d.market || d.market === market),
+  ], [saved, market]);
+  const requested = searchParams.get('preset');
+  const activePreset = presets.find(p => p.screenId === requested) ?? DEFAULT_PRESETS[0]!;
+  const [edits, setEdits] = useState<{ preset: ScreenDefinition; rules: EditableRangeRule[]; policy: 'unknown' | 'reject' } | null>(null);
+  const edit = edits?.preset === activePreset ? edits : null;
+  const activePresetId = edit ? 'custom' : activePreset.screenId;
+  const rules = useMemo(() => edit?.rules ?? extractRangeRules(activePreset.filtersAST), [edit, activePreset]);
+  const nullPolicy = edit?.policy ?? (activePreset.nullPolicy === 'reject' ? 'reject' : 'unknown');
+  const setRules = (change: SetStateAction<EditableRangeRule[]>) => setEdits(previous => {
+    const current = previous?.preset === activePreset ? previous.rules : rules;
+    return { preset: activePreset, rules: typeof change === 'function' ? change(current) : change, policy: nullPolicy };
   });
-  const [nullPolicy, setNullPolicy] = useState<'unknown' | 'reject'>('unknown');
+  const setNullPolicy = (policy: 'unknown' | 'reject') => setEdits({ preset: activePreset, rules, policy });
   const [nlQuery, setNlQuery] = useState('');
   const [nlChips, setNlChips] = useState<string[]>([]);
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
@@ -102,11 +108,8 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const deferredSearchText = useDeferredValue(searchText);
   const [sectorFilter, setSectorFilter] = useState('ALL');
   const [themeFilter, setThemeFilter] = useState('ALL');
-  const [requestedDiff, setDiffFilter] = useState<DiffFilter>(() => {
-    const d = searchParams.get('diff');
-    if (d === 'entered' || d === 'left' || d === 'unknown' || d === 'pass') return d;
-    return 'all';
-  });
+  const diff = searchParams.get('diff');
+  const requestedDiff: DiffFilter = diff === 'entered' || diff === 'left' || diff === 'unknown' || diff === 'pass' ? diff : 'all';
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -128,30 +131,19 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     return s;
   }, [watchlists]);
 
-  const activePreset = useMemo(
-    () => DEFAULT_PRESETS.find((p) => p.screenId === activePresetId) ?? DEFAULT_PRESETS[0]!,
-    [activePresetId],
-  );
-
-  const definition = useMemo<ScreenDefinition>(
-    () => ({
-      screenId: activePresetId,
-      version: 1,
-      name: activePreset.name,
-      market,
-      nullPolicy,
-      filtersAST: buildAstFromRangeRules(rules),
-      ranking: activePreset.ranking,
-    }),
-    [activePreset.name, activePreset.ranking, activePresetId, market, nullPolicy, rules],
-  );
+  const definition = useMemo<ScreenDefinition>(() => edit ? {
+    ...activePreset, screenId: activePresetId, name: '직접 설정', market, nullPolicy,
+    filtersAST: buildAstFromRangeRules(rules),
+  } : { ...activePreset, market }, [activePreset, activePresetId, edit, market, nullPolicy, rules]);
 
   const applyPreset = (preset: ScreenDefinition) => {
-    setActivePresetId(preset.screenId);
-    setRules(extractRangeRules(preset.filtersAST));
+    setEdits(null);
     setNlChips([]);
     setNlUnmatched([]);
-    setDiffFilter('all');
+    const next = new URLSearchParams(searchParams);
+    next.set('preset', preset.screenId);
+    next.delete('diff');
+    setSearchParams(next, { replace: true });
   };
 
   const applyNaturalQuery = () => {
@@ -159,7 +151,6 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     setNlChips(compiled.chips);
     setNlUnmatched(compiled.unmatched);
     if (compiled.rules.length > 0) {
-      setActivePresetId('custom-nl');
       setRules(compiled.rules);
     }
   };
@@ -167,24 +158,12 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const core = screenerResource.data?.core ?? null;
   const prev = (market === 'KR' ? screenerResource.data?.prevKr : screenerResource.data?.prev) ?? null;
 
-  const observedMarketDate = useMemo<IsoDay | null>(() => {
-    if (!core) return null;
-    if (market === 'US') return core.asOf;
-    let latest: IsoDay | null = null;
-    for (const r of core.rows) {
-      if (r.market === 'KR' && (!latest || r.asOf > latest)) latest = r.asOf;
-    }
-    return latest;
-  }, [core, market]);
-
-  const marketDate = market === 'KR' ? (observedMarketDate ?? krSession) : core?.asOf;
+  const current = useMemo(() => screenSession(core, market), [core, market]);
+  const previous = useMemo(() => screenSession(prev, market), [prev, market]);
+  const { rows: marketRows, held } = current;
+  const prevMarketRows = previous.rows;
+  const marketDate = current.date ?? (market === 'KR' ? krSession : null);
   const krSessionLag = Boolean(market === 'KR' && krSession && marketDate && marketDate < krSession);
-  const marketRows = useMemo(() => {
-    if (!core || !marketDate) return [];
-    const matching = core.rows.filter((r) => r.market === market);
-    return matching.filter((row) => row.asOf === marketDate);
-  }, [core, market, marketDate]);
-  const held = (core?.rows.filter((row) => row.market === market).length ?? 0) - marketRows.length;
 
   const availableSectors = useMemo(
     () =>
@@ -199,35 +178,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     [marketRows],
   );
 
-  const prevMarketRows = useMemo(() => {
-    if (!prev) return [];
-    return prev.rows.filter((r) => r.market === market);
-  }, [market, prev]);
-
-  const runResult = useMemo(() => {
-    if (!core || !marketDate) return null;
-    return runScreen({
-      definition,
-      rows: marketRows,
-      snapshotId: core.snapshotId,
-      market,
-      asOf: marketDate,
-      rankingIdentity: core.modelVersion,
-    });
-  }, [core, definition, market, marketRows, marketDate]);
-
-  const diffResult = useMemo(() => {
-    if (!runResult || !prev || prevMarketRows.length === 0) return null;
-    const prevRun = runScreen({
-      definition,
-      rows: prevMarketRows,
-      snapshotId: prev.snapshotId,
-      market,
-      asOf: prev.asOf,
-      rankingIdentity: prev.modelVersion,
-    });
-    return diffScreenRuns(prevRun, runResult);
-  }, [definition, market, prev, prevMarketRows, runResult]);
+  const { run: runResult, diff: diffResult } = useMemo(
+    () => assessScreen(definition, current, previous), [current, definition, previous],
+  );
 
   const diffFilter = !diffResult?.comparable && (requestedDiff === 'entered' || requestedDiff === 'left') ? 'all' : requestedDiff;
   const joinedRows = useMemo<JoinedScreenerRow[]>(() => {
@@ -324,15 +277,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     });
   }, [core?.retDatesByMarket, prevStockMap, selectedEntry]);
 
-  useEffect(() => {
-    const d = searchParams.get('diff');
-    if (d === 'entered' || d === 'left' || d === 'unknown' || d === 'pass') {
-      setDiffFilter(d);
-    } else setDiffFilter('all');
-  }, [searchParams]);
-
   const updateDiffFilter = (next: DiffFilter) => {
-    setDiffFilter(next);
     const sp = new URLSearchParams(searchParams);
     if (next === 'all') sp.delete('diff');
     else sp.set('diff', next);
@@ -400,9 +345,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const minTableWClass = selectedEntry ? 'min-w-[680px] 2xl:min-w-[1060px]' : 'min-w-[1060px]';
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--topbar-h))] max-md:h-[calc(100dvh-var(--topbar-h)-var(--bottom-nav-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden">
+    <div className="aio-screener aio-scroll relative flex h-[calc(100dvh-var(--topbar-h))] max-md:h-[calc(100dvh-var(--topbar-h)-var(--bottom-nav-h)-env(safe-area-inset-bottom))] flex-col overflow-y-auto [&>*]:shrink-0">
       {/* Compact 1-line 44px Toolbar */}
-      <div className="flex min-h-[44px] flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
+      <div className="flex min-h-[44px] flex-wrap items-center gap-2 max-md:gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
         <div className="inline-flex shrink-0 overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-strong)]">
           {(['US', 'KR'] as const).map((m) => (
             <button
@@ -411,6 +356,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               onClick={() => {
                 const sp = new URLSearchParams(searchParams);
                 sp.set('market', m);
+                if (activePreset.market && activePreset.market !== m) sp.delete('preset');
                 sp.delete('diff');
                 setSearchParams(sp, { replace: true });
                 setSelectedSymbol(null);
@@ -427,7 +373,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         </div>
 
         <div className="aio-no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto max-md:order-last max-md:w-full">
-          {DEFAULT_PRESETS.map((preset) => (
+          {presets.map((preset) => (
             <button
               key={preset.screenId}
               type="button"
@@ -525,13 +471,14 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         ) : null}
 
         {/* Search */}
-        <div className="relative min-w-[110px] flex-1 sm:w-[140px] sm:flex-none">
+        <div className="relative min-w-[85px] flex-1 max-md:order-1 max-md:basis-3/5 sm:w-[140px] sm:flex-none">
           <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
             type="text"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="티커·이름"
+            aria-label="종목 이름 또는 티커 검색"
+            placeholder="종목 이름 또는 티커"
             className="h-7 w-full rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-7 pr-2 text-[12px]"
           />
         </div>
@@ -540,7 +487,8 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         <button
           type="button"
           onClick={() => setCompareOpen(true)}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          aria-label={`비교함 열기 · ${compareSymbols.length}종목`}
+          className="max-md:ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">비교함</span>
@@ -564,7 +512,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               </span>
               <span aria-hidden="true">→</span>
               <span>
-                평가가능 <strong className="text-[var(--text-primary)]">{runResult.funnel.evaluable}</strong>
+                평가 가능 <strong className="text-[var(--text-primary)]">{runResult.funnel.evaluable}</strong>
               </span>
               <span aria-hidden="true">→</span>
               <span>
@@ -574,7 +522,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               </span>
             </>
           ) : (
-            <span>모집단 계산 중…</span>
+            <span>종목을 확인하고 있습니다…</span>
           )}
           {nlChips.map((chip) => (
             <StatusBadge key={chip} tone="accent" className="px-1.5 py-0 text-[11px]">
@@ -590,6 +538,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           {(
             [
               ['all', '전체'],
+              ['pass', '통과'],
               ['entered', `신규 통과${diffResult && diffResult.comparable ? ` ${diffResult.entered.length}` : ''}`],
               ['left', `이탈${diffResult && diffResult.comparable ? ` ${diffResult.left.length}` : ''}`],
               ['unknown', `자료부족${runResult ? ` ${runResult.funnel.unknown}` : ''}`],
@@ -599,6 +548,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               key={id}
               type="button"
               disabled={(id === 'entered' || id === 'left') && !diffResult?.comparable}
+              aria-pressed={diffFilter === id}
               onClick={() => updateDiffFilter(id)}
               className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 text-[11px] font-medium ${
                 diffFilter === id
@@ -609,7 +559,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               {label}
             </button>
           ))}
-          {!diffResult && core && <span className="text-xs text-[var(--text-secondary)]">직전 거래일 저장 자료 없음 · 비교 보류</span>}
+          {!diffResult && core && <span className="text-xs text-[var(--text-secondary)]">직전 거래일 자료가 없어 비교를 보류합니다.</span>}
           {diffResult && !diffResult.comparable ? (
             <span
               className="ml-1 text-[11px] font-medium text-[var(--text-secondary)]"
@@ -623,14 +573,16 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
       {/* Active Preset Strategy Interpretation Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1.5 text-[11.5px] text-[var(--text-secondary)]">
-        <span className="min-w-0 flex-1">
-          <strong className="mr-1.5 text-[var(--accent)]">{activePreset.name}</strong>
+        <details className="min-w-0 flex-1 text-[13px]">
+          <summary className="cursor-pointer font-semibold text-[var(--accent)]">{definition.name} · 선정 기준</summary>
+          <p className="mt-1 max-w-[68ch] pb-1">
           {PRESET_GUIDE_KO[activePresetId] ?? `${rules.length}개 조건을 모두 충족하는 종목을 평가합니다. 결측값은 추정하지 않고 '자료부족'으로 분리합니다.`}
-        </span>
+          </p>
+        </details>
         {onAskAi ? (
           <button
             type="button"
-            onClick={() => onAskAi('signal', `현재 시장 상태에서 '${activePreset.name}' 스크리너 후보를 볼 때 주의할 리스크와 핵심 점검 지표를 정리해 줘`)}
+            onClick={() => onAskAi('signal', `현재 시장 상태에서 '${definition.name}' 스크리너 후보를 볼 때 주의할 리스크와 핵심 점검 지표를 정리해 줘`)}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -649,7 +601,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       ) : null}
 
       {/* Main Split Workbench */}
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-[min(18rem,55dvh)] flex-1 overflow-hidden">
         {builderOpen ? (
           <ScreenerFilterBuilderDrawer
             rules={rules}
@@ -660,7 +612,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               saveScreen({
                 ...definition,
                 screenId: `saved-${Date.now()}`,
-                name: `${activePreset.name} (저장)`,
+                name: `${definition.name} (저장)`,
               });
             }}
             onClose={() => setBuilderOpen(false)}
@@ -868,7 +820,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                         {hiddenSearchMatches.length > 0 ? (
                           <div className="mt-4 space-y-2.5 text-left">
                             <p className="m-0 text-center text-[12px] text-[var(--text-muted)]">
-                              검색어 <strong>&ldquo;{searchText.trim()}&rdquo;</strong>에 일치하는 종목이 현재 &lsquo;{activePreset.name}&rsquo; 조건에서 제외되었습니다.
+                              검색어 <strong>&ldquo;{searchText.trim()}&rdquo;</strong>에 일치하는 종목이 현재 &lsquo;{definition.name}&rsquo; 조건에서 제외되었습니다.
                             </p>
                             <div className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40">
                               {hiddenSearchMatches.map((m) => (
@@ -899,8 +851,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                                   setRules([]);
                                   setSectorFilter('ALL');
                                   setThemeFilter('ALL');
-                                  setDiffFilter('all');
-                                  setActivePresetId('custom-all');
+                                  updateDiffFilter('all');
                                 }}
                                 className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                               >
@@ -973,7 +924,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             isWatched={watchedSet.has(selectedEntry.stock.symbol)}
             onToggleWatch={toggleWatchSymbol}
             onOpenCompare={(sym) => {
-              toggleCompareSymbol(sym);
+              if (!compareSymbols.includes(sym)) toggleCompareSymbol(sym);
               setCompareOpen(true);
             }}
             onOpenThesis={(sym) => navigate(`/stock/${encodeURIComponent(sym)}?tab=thesis`)}

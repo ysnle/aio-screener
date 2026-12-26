@@ -3,6 +3,7 @@
 // this file. Importing this module is side-effect free so policy edges can be
 // covered by the static-database expiry gate.
 
+import { CLASSIC_TABLE_FILES } from './lib/classic-registries.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,7 +145,7 @@ export function formatUniverseReviewIssue(review) {
     '',
     '### Required human review',
     '',
-    'A person must review official primary sources before editing the canonical `SCREENER_DB` in `js/aio-data.js`. If a membership change is warranted, make that human-reviewed change there and regenerate `public-data/screener-universe.json` with `scripts/sync-screener-universe.mjs`. This workflow does not fetch external values, suggest constituents, or alter membership. This reminder does not waive, satisfy, or soften the existing hard expiry gate.',
+    'A person must review official primary sources before editing the canonical `SCREENER_DB` in `' + CLASSIC_TABLE_FILES.SCREENER_DB + '`. If a membership change is warranted, make that human-reviewed change there and regenerate `public-data/screener-universe.json` through GitHub Actions with `scripts/sync-screener-universe.mjs`. This workflow does not fetch external values, suggest constituents, or alter membership. This reminder does not waive, satisfy, or soften the existing hard expiry gate.',
     '',
   ].join('\n');
 }

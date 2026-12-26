@@ -5,6 +5,7 @@
 // asserting zero uncaught page errors, zero unexpected console errors, zero local 4xx/5xx,
 // and zero horizontal overflow across all 6 routes and interactive panels.
 import http from 'node:http';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,6 @@ import { chromium } from 'playwright';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'v2', 'apps', 'web', 'dist');
-const publicDataDir = path.join(root, 'v2', 'apps', 'web', 'public', 'data');
 const proofArg = process.argv.indexOf('--out');
 const outDir = proofArg > 0 && process.argv[proofArg + 1] ? path.resolve(process.argv[proofArg + 1]) : null;
 if (outDir) fs.mkdirSync(outDir, { recursive: true });
@@ -41,10 +41,9 @@ function startStaticServer() {
       const safePath = path.posix.normalize(urlPath).replace(/^\/+/, '');
       let filePath = path.join(distDir, safePath);
 
-      if (safePath.startsWith('data/')) {
-        const distCandidate = path.join(distDir, safePath);
-        const pubCandidate = path.join(publicDataDir, safePath.slice('data/'.length));
-        filePath = fs.existsSync(distCandidate) && fs.statSync(distCandidate).isFile() ? distCandidate : pubCandidate;
+      if (safePath.startsWith('data/') && !fs.existsSync(filePath)) {
+        res.writeHead(404).end('Missing snapshot');
+        return;
       } else if (!safePath || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         if (/\.[a-z0-9]+$/i.test(safePath)) {
           res.writeHead(404);
@@ -129,9 +128,10 @@ const browser = await chromium.launch({ headless: true });
 try {
   // === 1. DESKTOP (1440x900) FULL INTERACTIVE JOURNEY ===
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
-  await ctx.route(/workers\.dev|anthropic\.com|finnhub\.io|yahoo\.com/i, (r) => r.abort());
+  await ctx.route('**/*', (r) => r.request().url().startsWith(baseUrl + '/') ? r.continue() : r.abort('blockedbyclient'));
   const page = await ctx.newPage();
   const trackers = attachTrackers(page, baseUrl);
+  page.setDefaultTimeout(10000);
   const go = (p, route) => p.goto(`${baseUrl}/#${route}`, { waitUntil: 'networkidle' });
 
   await record('desktop: TodayPage (/) loads with real snapshot data', async () => {
@@ -141,8 +141,38 @@ try {
     const bodyText = await page.evaluate(() => document.body.innerText);
     if (!/시장|브리핑|종가/.test(bodyText)) throw new Error('TodayPage missing core Korean headings');
     await checkNoOverflow(page, 'desktop TodayPage');
+    const loaded = await page.evaluate(async () => {
+      const faces = await document.fonts.load('14px "Pretendard Variable"', '시장 브리핑');
+      return faces.length > 0 && faces.every((face) => face.status === 'loaded');
+    });
+    assert.ok(loaded, 'Local Korean typeface did not load');
     await shot(page, 'desktop-today.png');
     return `textLen=${bodyText.length}`;
+  });
+
+  await record('briefing: switch horizon, jump to evidence, retain context on Back', async () => {
+    const group = page.getByRole('group', { name: '지수 등락 기준' });
+    const option = group.getByRole('button', { name: '20일', exact: true });
+    const target = page.locator('.bench-line').nth(2);
+    const indexName = await target.locator('strong').innerText();
+    await option.click();
+    await page.waitForURL(/horizon=change20dPct/);
+    await group.getByRole('button', { name: '20일', exact: true, pressed: true }).waitFor();
+    assert.equal(await option.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.bench-line').count(), 6);
+    await page.getByRole('button', { name: '주요 보도' }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'brief-news');
+    await page.getByRole('button', { name: /주요 일정/ }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'brief-calendar');
+    await target.click();
+    await page.waitForURL(/tab=indices/);
+    const chart = page.locator('[aria-label="대표 지수 차트"] article h3').first();
+    await chart.waitFor();
+    assert.equal((await chart.innerText()).trim(), indexName);
+    await page.goBack();
+    await group.getByRole('button', { name: '20일', exact: true, pressed: true }).waitFor();
+    assert.equal(await option.getAttribute('aria-pressed'), 'true');
+    await shot(page, 'desktop-horizon.png');
   });
 
   await record('desktop: MarketPage (/market) all 6 tabs & theme subtabs', async () => {
@@ -172,6 +202,21 @@ try {
     return '6 tabs + 3 theme subtabs verified';
   });
 
+  await record('market: keep the return period, restore briefing at the top', async () => {
+    const select = (name) => page.getByRole('tab', { name }).click();
+    await select('테마·섹터');
+    await page.getByRole('group', { name: '테마 수익률 기간' }).getByRole('button', { name: '1개월', exact: true }).click();
+    await select('시장 폭');
+    await select('테마·섹터');
+    const chart = page.getByText(/테마 중앙값 등락.*1달/).first();
+    await chart.waitFor();
+    await chart.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => window.scrollY > 0));
+    await page.locator('nav a[href="#/today"]:visible').first().click();
+    await page.getByRole('tab', { name: /브리핑/ }).waitFor();
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+  });
+
   await record('desktop: ScreenerPage (/screener) table, inspector, builder drawer, compare modal', async () => {
     await go(page, '/screener');
     await page.waitForSelector('[role="table"]', { timeout: 10000 });
@@ -191,6 +236,10 @@ try {
     await page.getByRole('button', { name: '비교함 닫기' }).click();
     await page.waitForFunction(() => !document.querySelector('[aria-label="종목 비교함"]'), { timeout: 5000 });
 
+    const compare = page.locator('[aria-label="종목 근거 인스펙터"]').getByRole('button', { name: '비교' });
+    await compare.click();
+    assert.equal(await page.getByRole('button', { name: /비교 제외$/ }).count(), 1);
+    await page.getByRole('button', { name: '비교함 닫기' }).click();
     await page.getByRole('button', { name: '한국', exact: true }).click();
     await page.waitForTimeout(300);
     await page.getByRole('button', { name: '미국', exact: true }).click();
@@ -209,6 +258,15 @@ try {
       await page.waitForTimeout(250);
     }
     await page.locator('textarea').first().fill('테스트 투자 가설: AI 데이터센터 수요 지속');
+    const fields = page.locator('main textarea,main input[type=date]');
+    await fields.nth(1).fill('테스트 반증 조건');
+    await fields.nth(2).fill('2020-01-15');
+    await page.getByRole('tab', { name: /차트/ }).click();
+    await fields.first().waitFor({ state: 'detached' });
+    await page.getByRole('tab', { name: /논지/ }).click();
+    await fields.nth(2).waitFor();
+    assert.deepEqual(await fields.evaluateAll((nodes) => nodes.map((n) => n.value)),
+      ['테스트 투자 가설: AI 데이터센터 수요 지속', '테스트 반증 조건', '2020-01-15']);
     await page.getByRole('button', { name: /논지 저장/ }).click();
     await page.waitForFunction(() => document.body.innerText.includes('테스트 투자 가설'), { timeout: 5000 });
 
@@ -224,9 +282,41 @@ try {
     return 'NVDA 4 tabs + thesis save + KR stock + fallback view + missing state verified';
   });
 
+  await record('briefing: reopen a saved KR screen and inspect a due thesis', async () => {
+    await go(page, '/screener?market=KR');
+    await page.getByRole('button', { name: /조건/ }).first().click();
+    const builder = page.locator('[aria-label="조건 빌더"]');
+    await builder.getByLabel('최소값').first().fill('81');
+    await builder.getByRole('button', { name: '저장', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('table').waitFor();
+    const count = await page.locator('main strong').evaluateAll(nodes =>
+      nodes.find(el => el.parentElement.textContent.trim().startsWith('통과 '))?.textContent);
+    assert.match(count ?? '', /^\d+$/);
+    await go(page, '/');
+    const nav = page.getByRole('navigation', { name: '브리핑에서 이어보기' });
+    const link = nav.getByRole('link', { name: /한국 직접 설정/ });
+    await link.waitFor();
+    assert.ok((await link.innerText()).includes(count + '종목 통과'));
+    await link.click();
+    await page.waitForURL(/market=KR.*preset=saved-.*diff=pass/);
+    await page.getByRole('button', { name: '통과', exact: true, pressed: true }).waitFor();
+    await page.getByRole('button', { name: /조건/ }).first().click();
+    assert.equal(await builder.getByLabel('최소값').first().inputValue(), '81');
+    await page.keyboard.press('Escape');
+    await page.goBack();
+    await nav.getByRole('link', { name: /점검일이 된 논지 1건/ }).click();
+    await page.getByText(/점검일 도래/).waitFor();
+    await page.getByText(/판단을 바꿀 조건 · 테스트 반증 조건/).waitFor();
+    await shot(page, 'desktop-review.png');
+  });
+
   await record('desktop: PortfolioPage (/portfolio) preview, 3 tabs, USD/KRW toggle, TradeEntryModal + Escape', async () => {
     await go(page, '/portfolio');
     await page.waitForFunction(() => document.body.innerText.includes('포트폴리오'), { timeout: 10000 });
+    await page.getByRole('tab', { name: /논지 · 관심/ }).click();
+    await page.getByText('테스트 투자 가설: AI 데이터센터 수요 지속', { exact: true }).first().waitFor();
+    await page.getByRole('tab', { name: '보유 현황' }).click();
     await page.getByRole('button', { name: '예시 포트폴리오 미리보기' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('보유 종목'), { timeout: 5000 });
     await shot(page, 'desktop-portfolio.png');
@@ -248,6 +338,37 @@ try {
     await page.waitForFunction(() => !document.querySelector('[aria-label="거래 기록 추가"]'), { timeout: 5000 });
     await checkNoOverflow(page, 'desktop PortfolioPage');
     return 'preview + 3 tabs + currency toggle + TradeEntryModal + Escape verified';
+  });
+
+  await record('portfolio: keep drafts and reject blank balances, allow explicit zero', async () => {
+    await page.getByRole('button', { name: '거래 기록', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: '거래 기록 추가' });
+    assert.equal(await dialog.locator('input').first().inputValue(), 'NVDA');
+    const numbers = dialog.locator('input[type=number]');
+    await numbers.nth(0).fill('1');
+    await numbers.nth(1).fill('100');
+    await dialog.locator('[type=submit]').click();
+    await page.getByRole('tab', { name: '보유 현황' }).click();
+    const amount = page.getByLabel('현금 금액');
+    const currency = page.getByLabel('현금 통화');
+    const apply = page.getByRole('button', { name: '적용', exact: true });
+    await amount.fill('123');
+    await apply.click();
+    await page.getByText(/현금 \$123\.00/).first().waitFor();
+    assert.ok(await apply.isDisabled());
+    await currency.selectOption('KRW');
+    await amount.fill('10000');
+    await page.getByRole('tab', { name: /매매일지/ }).click();
+    await amount.waitFor({ state: 'detached' });
+    await page.getByRole('tab', { name: '보유 현황' }).click();
+    assert.equal(await currency.inputValue(), 'KRW');
+    assert.equal(await amount.inputValue(), '10000');
+    await shot(page, 'cash-draft.png');
+    await page.reload();
+    await page.getByText(/현금 \$123\.00/).first().waitFor();
+    await amount.fill('0');
+    await apply.click();
+    await page.getByText(/현금 \$0\.00/).first().waitFor();
   });
 
   await record('desktop: LibraryPage (/library) MastersExplorer filter, compare panel, holdings table', async () => {
@@ -284,12 +405,9 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[aria-label="AI 리서치 도우미"]'), { timeout: 5000 });
 
-    const themeBtn = page.locator('button[aria-label*="테마"], button[title*="테마"], button[aria-label*="다크"], button[title*="다크"]').first();
-    if (await themeBtn.count()) {
-      await themeBtn.click();
-      await page.waitForTimeout(200);
-      await shot(page, 'desktop-today-dark.png');
-    }
+    await page.getByRole('button', { name: '다크 모드로 전환' }).click();
+    await page.locator('html[data-theme="dark"]').waitFor();
+    await shot(page, 'desktop-today-dark.png');
     return 'AiDrawer + offline reply + wide toggle + Escape + theme switch verified';
   });
 
@@ -303,7 +421,7 @@ try {
 
   // === 2. TABLET (820x1180 iPad portrait) ===
   const tabCtx = await browser.newContext({ viewport: { width: 820, height: 1180 }, serviceWorkers: 'block' });
-  await tabCtx.route(/workers\.dev|anthropic\.com|finnhub\.io|yahoo\.com/i, (r) => r.abort());
+  await tabCtx.route('**/*', (r) => r.request().url().startsWith(baseUrl + '/') ? r.continue() : r.abort('blockedbyclient'));
   const tabPage = await tabCtx.newPage();
   const tabTrackers = attachTrackers(tabPage, baseUrl);
 
@@ -325,7 +443,7 @@ try {
 
   // === 3. PHONE (390x844) ===
   const mobCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await mobCtx.route(/workers\.dev|anthropic\.com|finnhub\.io|yahoo\.com/i, (r) => r.abort());
+  await mobCtx.route('**/*', (r) => r.request().url().startsWith(baseUrl + '/') ? r.continue() : r.abort('blockedbyclient'));
   const mobPage = await mobCtx.newPage();
   const mobTrackers = attachTrackers(mobPage, baseUrl);
 
@@ -348,6 +466,25 @@ try {
       throw new Error(JSON.stringify(mobTrackers));
     }
     return '6 routes + mobile virtualized cards + inspector, 0 overflow, 0 errors';
+  });
+  await record('small phone (320x568): expanded criteria and trends leave results reachable', async () => {
+    await mobPage.setViewportSize({ width: 320, height: 568 });
+    await mobPage.goto(baseUrl + '/#/screener', { waitUntil: 'networkidle' });
+    await mobPage.reload({ waitUntil: 'networkidle' });
+    const criteria = mobPage.locator('.aio-screener summary').first();
+    await criteria.click({ timeout: 5000 });
+    const expand = mobPage.getByRole('button', { name: /추이 패널 펼치기/ });
+    if (await expand.isVisible()) await expand.click();
+    const list = mobPage.getByRole('list', { name: '모바일 스크리너 종목 목록' });
+    const first = list.getByRole('listitem').first();
+    await first.waitFor({ timeout: 5000 });
+    assert.ok(await list.evaluate(el => el.clientHeight >= 160), 'Mobile results list collapsed');
+    await first.scrollIntoViewIfNeeded();
+    await checkNoOverflow(mobPage, 'small phone /screener');
+    await shot(mobPage, 'small-phone-expanded.png');
+    await first.click({ timeout: 5000 });
+    await mobPage.waitForSelector('[aria-label="종목 근거 인스펙터"]', { timeout: 5000 });
+    if (Object.values(mobTrackers).some(errors => errors.length)) throw new Error(JSON.stringify(mobTrackers));
   });
   await mobCtx.close();
 } finally {

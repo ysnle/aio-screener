@@ -500,6 +500,7 @@ const scenarios = [
       ...base,
       impactRules: [
         { patterns: ['worker/**'], groups: ['cloudflare'], gates: ['data-plane'] },
+        { patterns: ['v2/apps/web/index.html'], gates: ['data-plane'] },
         { patterns: ['public-data/**'], groups: ['data'] }
       ],
       groups: {
@@ -512,6 +513,10 @@ const scenarios = [
       },
       profiles: { test: ['preflight'] }
     }, null, 2));
+    const gateOnly = await run('affected', '--files', 'v2/apps/web/index.html', '--list');
+    if (gateOnly.status !== 0 || JSON.parse(gateOnly.stdout).gates.map(g => g.id).sort().join(',') !== 'data-plane,preflight') {
+      fail('a gates-only rule must not add an undefined group', gateOnly);
+    }
     const workerEdit = await run('affected', '--files', 'worker/data-plane.js', '--list');
     if (workerEdit.status !== 0) fail('gate-level impact affected selection failed', workerEdit);
     const workerGates = JSON.parse(workerEdit.stdout).gates.map((gate) => gate.id).sort();

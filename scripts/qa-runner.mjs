@@ -419,7 +419,7 @@ if (requestedGroup) {
   const productChanges = changed.filter((file) => !directScripts.has(file));
   const impacted = manifest.impactRules
     .filter((rule) => productChanges.some((file) => matches(file, rule.patterns)))
-    .flatMap((rule) => rule.groups)
+    .flatMap((rule) => rule.groups ?? [])
     .filter((group) => group !== 'external');
   // P1265/E2-C6 P1: gate-level impact entries add specific gates without widening to
   // their whole group — this is how a single-owner gate stays reachable from sibling

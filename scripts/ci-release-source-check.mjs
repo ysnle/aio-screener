@@ -139,6 +139,8 @@ for (const codeSha of ['', sha(2)]) {
   const put = (file, text) => writeFileSync(join(out, file), text);
   mkdirSync(join(out, 'assets'));
   put('assets/app.js', 'export {};');
+  const font = 'assets/PretendardVariable-ab1_X-2.woff2';
+  put(font, 'test font');
   put('index.html', '<div id="root"></div><script type="module" src="./assets/app.js"></script>');
   put('sw.js', 'self.skipWaiting();');
   const configRevision = JSON.parse(readFileSync(new URL('../version.json', import.meta.url))).version;
@@ -188,6 +190,10 @@ for (const codeSha of ['', sha(2)]) {
   assert.equal(deployment.codeSha, codeSha || undefined);
   const verify = () => verifyV2Pages(deployment, path => new Response(readFileSync(join(out, path))));
   await verify();
+  assert.ok(deployment.bundle.files[font]);
+  await assert.rejects(verifyV2Pages(deployment, path => new Response(
+    path === font ? 'changed' : readFileSync(join(out, path))
+  )), /Live release mismatch: assets\/PretendardVariable/);
   const response = path => new Response(readFileSync(join(out, path)));
   await assert.rejects(verifyV2Pages({ ...deployment, appRevision: 'v0' }, response), /app revision/);
   await assert.rejects(verifyV2Pages(deployment, () => new Response(null, { status: 404 })), /HTTP 404/);

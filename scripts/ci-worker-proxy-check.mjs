@@ -266,6 +266,14 @@ async function main() {
     } });
     check('v57.61 the translation client sends at most 20 titles per request and keeps order', JSON.stringify(sizes) === '[20,10]' && chunked.translations?.length === 30 && chunked.translations[29] === '번역 Headline 29', { sizes, n: chunked.translations?.length });
     check('v59.74 the translation client sends the shared market glossary', /oil prices → 유가/.test(sentGlossary || '') && /earnings → 실적/.test(sentGlossary || ''), sentGlossary);
+    let calls = 0;
+    const partial = await requestWorkersAiTranslation(titles(41), { env: clientEnv, fetchImpl: async (_url, init) => {
+      if (++calls > 1) return Response.json({ error: 'workers-ai-failed' }, { status: 503 });
+      return Response.json({ translations: JSON.parse(init.body).titles.map(t => '번역 ' + t) });
+    } });
+    check('a failed chunk preserves earlier translation positions and stops without another request',
+      calls === 2 && partial.translations?.length === 41 && partial.translations[19] === '번역 Headline 19'
+      && partial.translations.slice(20).every(v => v === null) && partial.reason === 'workers-ai-http-503-workers-ai-failed', { calls });
     const failedClient = await requestWorkersAiTranslation(titles(2), { env: clientEnv, fetchImpl: async () => Response.json({ error: 'workers-ai-unparsed:count-mismatch', detail: MODEL_TEXT }, { status: 503 }) });
     check('v57.61 the translation client logs the Worker code only', failedClient.translations === null && failedClient.reason === 'workers-ai-http-503-workers-ai-unparsed:count-mismatch', failedClient);
   }

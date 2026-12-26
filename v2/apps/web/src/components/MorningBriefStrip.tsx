@@ -9,7 +9,6 @@ import {
   Newspaper,
   Plus,
   Share2,
-  SlidersHorizontal,
   Star,
 } from 'lucide-react';
 import type {
@@ -27,12 +26,6 @@ interface MorningBriefStripProps {
   readonly brief: DailyBrief;
   readonly newsArchive: NewsArchiveSnapshot | null;
   readonly rowsBySymbol: ReadonlyMap<string, ScreenerStockRow>;
-  readonly screenDiff: {
-    readonly name: string;
-    readonly passed: number;
-    readonly enteredCount: number | null;
-    readonly leftCount: number | null;
-  } | null;
   readonly onSelectTrendKeyword: (query: string) => void;
   readonly onOpenMyNews: () => void;
 }
@@ -91,7 +84,6 @@ export function MorningBriefStrip({
   brief,
   newsArchive,
   rowsBySymbol,
-  screenDiff,
   onSelectTrendKeyword,
   onOpenMyNews,
 }: MorningBriefStripProps) {
@@ -199,7 +191,7 @@ export function MorningBriefStrip({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
             <Flame className="h-3 w-3" aria-hidden="true" />
-            최근 7일 화두
+            최근 7일 주요 주제
           </span>
           {trends.slice(0, 5).map((t) => (
             <button
@@ -309,7 +301,7 @@ export function MorningBriefStrip({
                 to={`/stock/${encodeURIComponent(myPulse.best.symbol)}`}
                 className="inline-flex items-center gap-1 text-[var(--text-secondary)] no-underline hover:text-[var(--accent)]"
               >
-                <span>최강</span>
+                <span>등락률 상위</span>
                 <strong className="font-mono text-[var(--text-primary)]">{myPulse.best.symbol}</strong>
                 <SignedPctText value={myPulse.best.ret1d} className="text-[11.5px] font-semibold" />
               </Link>
@@ -320,7 +312,7 @@ export function MorningBriefStrip({
                 to={`/stock/${encodeURIComponent(myPulse.worst.symbol)}`}
                 className="inline-flex items-center gap-1 text-[var(--text-secondary)] no-underline hover:text-[var(--accent)]"
               >
-                <span>최약</span>
+                <span>등락률 하위</span>
                 <strong className="font-mono text-[var(--text-primary)]">{myPulse.worst.symbol}</strong>
                 <SignedPctText value={myPulse.worst.ret1d} className="text-[11.5px] font-semibold" />
               </Link>
@@ -356,9 +348,9 @@ export function MorningBriefStrip({
           <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
               <Star className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-              내 아침 30초 브리핑
+              관심 종목 소식
             </span>
-            <span className="text-[11.5px]">관심 종목을 담아두면 매일 간밤 등락·관련 뉴스·실적 D-Day를 여기에 모아드립니다.</span>
+            <span className="text-[11.5px]">관심 종목을 추가하면 등락과 뉴스, 실적 일정을 모아 볼 수 있습니다.</span>
             <button
               type="button"
               onClick={() => applyStarterPack(US_STARTER_PACK)}
@@ -378,20 +370,6 @@ export function MorningBriefStrip({
           </div>
         )}
 
-        {screenDiff ? (
-          <Link
-            to="/screener?diff=entered"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-0.5 text-[11.5px] text-[var(--text-secondary)] no-underline hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            <SlidersHorizontal className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-            <span className="font-medium text-[var(--text-primary)]">{screenDiff.name}</span>
-            <span className="tabular">
-              통과 <strong>{screenDiff.passed}</strong>
-              {screenDiff.enteredCount !== null ? ` · 신규 +${screenDiff.enteredCount}` : ''}
-              {screenDiff.leftCount !== null ? ` · 이탈 -${screenDiff.leftCount}` : ''}
-            </span>
-          </Link>
-        ) : null}
       </div>
     </section>
   );

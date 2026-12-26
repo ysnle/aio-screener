@@ -74,7 +74,7 @@ export function StockOverviewTab({
         <div className="aio-card flex items-center justify-between gap-3 p-4">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)]">
-              <span>시장 기대치 · Reverse DCF</span>
+              <span>주가에 반영된 성장 기대</span>
               <TermTip term="reverseDcf" />
             </div>
             <div className="tabular mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
@@ -129,7 +129,7 @@ export function StockOverviewTab({
           </section>
 
           <section className="aio-card flex-1 space-y-3 p-4 sm:p-5">
-            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">사업 개요 및 밸류체인</h3>
+            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">사업과 공급망</h3>
             <p className="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
               {dossier.profile.summary || '등록된 사업 요약이 없습니다.'}
             </p>
@@ -177,7 +177,7 @@ export function StockOverviewTab({
           {/* Bull / Bear */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="aio-card border-t-[3px] border-t-[var(--status-good)] p-4">
-              <h3 className="mb-2.5 m-0 text-[13.5px] font-bold text-[var(--status-good)]">강세 논리</h3>
+              <h3 className="mb-2.5 m-0 text-[15px] font-semibold text-[var(--status-good)]">긍정적인 근거</h3>
               {dossier.thesisAngles.bull.length === 0 ? (
                 <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 강세 쟁점이 없습니다.</p>
               ) : (
@@ -189,7 +189,7 @@ export function StockOverviewTab({
               )}
             </div>
             <div className="aio-card border-t-[3px] border-t-[var(--status-bad)] p-4">
-              <h3 className="mb-2.5 m-0 text-[13.5px] font-bold text-[var(--status-bad)]">약세 · 리스크 논리</h3>
+              <h3 className="mb-2.5 m-0 text-[15px] font-semibold text-[var(--status-bad)]">위험 요인</h3>
               {dossier.thesisAngles.bear.length === 0 ? (
                 <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 약세 쟁점이 없습니다.</p>
               ) : (
@@ -204,7 +204,7 @@ export function StockOverviewTab({
 
           {dossier.thesisAngles.issues.length > 0 ? (
             <section className="aio-card p-4">
-              <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">핵심 점검 쟁점</h3>
+              <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">다음에 확인할 사항</h3>
               <ul className="m-0 list-disc space-y-1 pl-4 text-[13px] text-[var(--text-secondary)]">
                 {dossier.thesisAngles.issues.map((item, i) => (
                   <li key={i}>{item}</li>

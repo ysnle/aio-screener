@@ -66,6 +66,9 @@ describe('reconcileNotableMovers', () => {
     expect(movers[0]?.changePct).toBe(0.72);
     expect(movers[0]?.weekPct).toBe(2.95);
     expect(movers[0]?.rvol).toBe(0.42);
+    expect(movers[0]?.asOf).toBe('2026-12-24');
+    expect(movers[0]?.indexBp).toBeNull();
+    expect(movers[0]?.source).toBe('screener');
   });
 
   it('drops prior-session market-day movers and falls back to same-session screener rows', () => {
@@ -88,6 +91,19 @@ describe('reconcileNotableMovers', () => {
     });
     expect(movers).toHaveLength(1);
     expect(movers[0]?.changePct).toBe(0.72);
+    expect(movers[0]?.source).toBe('screener');
+    expect(movers[0]?.asOf).toBe('2026-12-24');
+  });
+
+  it('does not date an undated move by the ledger session or substitute an older row', () => {
+    expect(reconcileNotableMovers({
+      usSession: asIsoDay('2026-12-24')!,
+      marketDay: {
+        sessions: { us: '2026-12-24' },
+        facts: [{ kind: 'stock-move', subjects: ['NVDA'], change: 4.36 }],
+      },
+      screenerRows: [makeScreenerRow('NVDA', 4.36, '2026-12-23')],
+    })).toEqual([]);
   });
 });
 

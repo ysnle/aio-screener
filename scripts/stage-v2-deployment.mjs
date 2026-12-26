@@ -27,7 +27,7 @@ const pointer = json('data/latest.json');
 if (!pointer.snapshotId || !/^[\w-]+$/.test(pointer.snapshotId) || pointer.manifestPath !== 'snapshots/' + pointer.snapshotId + '/manifest.json') {
   throw new Error('Invalid snapshot pointer');
 }
-const assets = readdirSync(join(out, 'assets')).filter(file => /\.(js|css)$/.test(file)).map(file => 'assets/' + file);
+const assets = readdirSync(join(out, 'assets')).filter(file => /^(?:[\w.-]+\.(?:js|css)|PretendardVariable-[\w-]+\.woff2)$/.test(file)).map(file => 'assets/' + file);
 if (!assets.some(file => file.endsWith('.js'))) throw new Error('No v2 entry scripts');
 const files = ['index.html', 'sw.js', 'public-config.json', 'data/latest.json', 'data/' + pointer.manifestPath, ...assets];
 // Fail closed even when the web build copied unexpected files from public/.

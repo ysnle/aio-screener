@@ -56,7 +56,7 @@ export async function verifyV2Pages(deployment, fetchResponse, observeMarket) {
   if (!id || !/^[\w-]+$/.test(id)) throw new Error('Invalid release snapshot');
   const manifestPath = 'snapshots/' + id + '/manifest.json';
   const fixed = ['index.html', 'public-config.json', 'sw.js', 'data/latest.json', 'data/' + manifestPath];
-  const chunks = Object.keys(files).filter(path => /^assets\/[\w.-]+\.(?:js|css)$/.test(path));
+  const chunks = Object.keys(files).filter(path => /^assets\/(?:[\w.-]+\.(?:js|css)|PretendardVariable-[\w-]+\.woff2)$/.test(path));
   const read = async (path, expected) => {
     if (!/^[a-f0-9]{64}$/.test(expected || '')) throw new Error('Missing digest for ' + path);
     const response = await fetchResponse(path);

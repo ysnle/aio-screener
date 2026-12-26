@@ -153,7 +153,7 @@ export function GlossaryExplorer({
               onQueryChange(e.target.value);
               setVisibleLimit(60);
             }}
-            placeholder="용어, 영문 약어, 설명 검색 (예: PCE, OAS, VCP, RRG, PER)"
+            placeholder="용어, 약어, 설명 검색"
             aria-label="용어 사전 검색"
             className="h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-9 text-[13px]"
           />

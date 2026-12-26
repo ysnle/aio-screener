@@ -14,7 +14,7 @@ import {
   type SnapshotFileEntry,
   type SnapshotManifest,
 } from '@aio/contracts';
-import { gradeClose, latestCompletedSession } from '@aio/domain';
+import { gradeClose, kstWallClock, latestCompletedSession } from '@aio/domain';
 import {
   koreanTickerNames,
   readGlossary,
@@ -42,9 +42,7 @@ import {
   buildCatalysts,
   buildIndexCards,
   buildMarketCommentary,
-  buildNotableMovers,
   buildScenarioSnapshot,
-  buildScreenReadingsMap,
   selectTopCatalysts,
   type V1DataFile,
   type V1EarningsCalendarFile,
@@ -54,6 +52,7 @@ import {
   type V1ScenarioStateFile,
   type V1TodayVerdictFile,
 } from './lib/brief-sections-builder';
+import { filterSessionAlignedScreenReadings, reconcileNotableMovers } from './lib/brief-coherence';
 import { buildCalendarAhead } from './lib/calendar-ahead-builder';
 import {
   buildStockDossiers,
@@ -230,7 +229,16 @@ function main(): void {
   const commentary = buildMarketCommentary(v1Data, v1TodayVerdict);
   const marketCommentary = matchesClose(commentary?.generatedAt) ? commentary : undefined;
   const screenReadings = Object.fromEntries(
-    Object.entries(buildScreenReadingsMap(v1Data) ?? {}).filter(([, item]) => matchesClose(item.generatedAt)),
+    Object.entries(filterSessionAlignedScreenReadings(
+      v1Data.screenReadings?.readings, { usSession, krSession },
+    ) ?? {}).filter(([key, item]) => {
+      if (!item.generatedAt || item.generatedAt > generatedAt || !item.basis) return false;
+      if (key === 'korea') return item.basis === krSession &&
+        latestCompletedSession('KR', Date.parse(item.generatedAt))?.date === krSession;
+      return matchesClose(item.generatedAt) && (key === 'news'
+        ? item.basis <= kstWallClock(Date.parse(item.generatedAt)).date
+        : item.basis === usSession);
+    }),
   );
   const scenarios = enrichScenarioSnapshot({
     base: buildScenarioSnapshot(v1ScenarioState),
@@ -242,7 +250,6 @@ function main(): void {
   });
   const liveSessionPulse = buildLiveSessionPulse(v1MarketSnapshot, history);
   const krInvestorFlows = buildKrInvestorFlows(v1KrInvestorFlows);
-  const notableMovers = buildNotableMovers(v1MarketDay);
   const marketBreadth = buildMarketBreadthSnapshot({
     krSession,
     asOf: usSession,
@@ -359,6 +366,10 @@ function main(): void {
     historyCloseFallback,
     secFiscalHistoryData: v1SecFiscalHistory?.data,
     consensusRows: v1ConsensusEstimates?.rows,
+  });
+
+  const notableMovers = reconcileNotableMovers({
+    marketDay: v1MarketDay, usSession, screenerRows: screenerBundle.core.rows,
   });
 
   // 6. Themes snapshot (pass KOSPI 5d/20d returns so KR themes get real relative strength states).

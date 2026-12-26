@@ -18,7 +18,7 @@ export function MarketFlowMap({ flowMap, onAskAi }: MarketFlowMapProps) {
           <div className="flex flex-wrap items-center gap-2">
             <GitCommitHorizontal className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <h3 className="m-0 text-[15.5px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-              글로벌 시장 흐름 · 현상 연쇄 지도
+              미국장 마감부터 한국 시장까지
             </h3>
             <span className="tabular rounded-[var(--radius-tag)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
               미국 {flowMap.usSession.slice(5)} 종가
@@ -40,7 +40,7 @@ export function MarketFlowMap({ flowMap, onAskAi }: MarketFlowMapProps) {
             onClick={onAskAi}
             className="cursor-pointer rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-[11.5px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
           >
-            시장 흐름 AI 심화
+            AI로 흐름 살펴보기
           </button>
         ) : null}
       </div>

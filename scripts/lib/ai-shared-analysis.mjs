@@ -366,6 +366,12 @@ export async function requestWorkersAiTranslation(titles, { env = process.env, f
   const list = Array.isArray(titles) ? titles : [];
   const translations = [];
   let model = null;
+  // Stop at the first failed chunk. Keep validated positions eligible for reuse,
+  // leaving the remainder empty so a recovery never shifts a title to another story.
+  const partial = (reason) => ({
+    translations: translations.length ? [...translations, ...Array(list.length - translations.length).fill(null)] : null,
+    model, reason,
+  });
   for (let start = 0; start < list.length; start += WORKERS_AI_TRANSLATE_CHUNK) {
     const chunk = list.slice(start, start + WORKERS_AI_TRANSLATE_CHUNK);
     const controller = new AbortController();
@@ -381,12 +387,12 @@ export async function requestWorkersAiTranslation(titles, { env = process.env, f
       const body = await response.json().catch(() => null);
       if (!response.ok || !Array.isArray(body?.translations) || body.translations.length !== chunk.length) {
         const code = typeof body?.error === 'string' && /^[a-z0-9:-]{1,48}$/.test(body.error) ? `-${body.error}` : '';
-        return { translations: null, reason: `workers-ai-http-${response.status}${code}` };
+        return partial(`workers-ai-http-${response.status}${code}`);
       }
       translations.push(...body.translations);
       model = model || body.model || null;
     } catch (error) {
-      return { translations: null, reason: error?.name === 'AbortError' ? 'workers-ai-timeout' : 'workers-ai-error' };
+      return partial(error?.name === 'AbortError' ? 'workers-ai-timeout' : 'workers-ai-error');
     } finally { clearTimeout(timeout); }
   }
   return { translations, model, reason: null };

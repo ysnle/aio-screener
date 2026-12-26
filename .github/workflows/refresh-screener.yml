@@ -184,7 +184,6 @@ jobs:
       - name: Validate screener workbench contract and blocked promotion boundary
         run: |
           node scripts/ci-screener-workbench-contract.mjs
-          node scripts/ci-page-data-timeline-contract-check.mjs
           node scripts/ci-candidate-archive-check.mjs # P1465
 
       - name: Write the freshness ledger (v59.70)
