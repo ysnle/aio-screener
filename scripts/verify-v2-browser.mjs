@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Live Chromium Playwright verification for the v2 React SPA against the local
 // built bundle (`v2/apps/web/dist`) and converted snapshot (`v2/apps/web/public/data`).
+// --live checks the public Pages release with isolated storage, blocking off-site AI requests.
 // Runs desktop (1440x900, light+dark), tablet (820x1180) and phone (390x844) journeys,
 // asserting zero uncaught page errors, zero unexpected console errors, zero local 4xx/5xx,
 // and zero horizontal overflow across all 6 routes and interactive panels.
@@ -13,11 +14,12 @@ import { chromium } from 'playwright';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'v2', 'apps', 'web', 'dist');
+const live = process.argv.includes('--live');
 const proofArg = process.argv.indexOf('--out');
 const outDir = proofArg > 0 && process.argv[proofArg + 1] ? path.resolve(process.argv[proofArg + 1]) : null;
 if (outDir) fs.mkdirSync(outDir, { recursive: true });
 
-if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+if (!live && !fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('[verify-v2-browser] Missing v2/apps/web/dist/index.html — run `npm --prefix v2 run build` first.');
   process.exit(2);
 }
@@ -122,7 +124,9 @@ async function checkNoOverflow(page, label) {
   return overflow;
 }
 
-const { server, baseUrl } = await startStaticServer();
+const { server, baseUrl } = live
+  ? { server: null, baseUrl: 'https://ysnle.github.io/aio-screener' }
+  : await startStaticServer();
 const browser = await chromium.launch({ headless: true });
 
 try {
@@ -393,7 +397,11 @@ try {
     await page.getByRole('button', { name: /AI/i }).first().click();
     await page.waitForSelector('[aria-label="AI 리서치 도우미"]', { timeout: 5000 });
 
+    if (live) await page.getByText('Worker 연결 점검', { exact: true }).waitFor();
     await page.locator('[aria-label="AI 리서치 도우미"] button').filter({ hasText: /화두|온도|일정/ }).first().click();
+    // The live app resolves a published transport. A blocked request offers the
+    // user a local summary explicitly; localhost starts in local-only mode.
+    if (live) await page.getByRole('button', { name: '원장 기반 검증 요약 보기' }).click();
     await page.waitForFunction(() => {
       const dlg = document.querySelector('[aria-label="AI 리서치 도우미"]');
       return dlg && dlg.textContent && dlg.textContent.includes('복사');
@@ -489,11 +497,11 @@ try {
   await mobCtx.close();
 } finally {
   await browser.close();
-  server.close();
+  server?.close();
 }
 
 if (outDir) {
-  fs.writeFileSync(path.join(outDir, 'summary.json'), `${JSON.stringify({ ok: !hasFailure, results }, null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, 'summary.json'), `${JSON.stringify({ ok: !hasFailure, target: live ? baseUrl : 'local', results }, null, 2)}\n`);
 }
 console.log(`\nLIVE BROWSER SUMMARY: ${results.filter((r) => r.status === 'PASS').length}/${results.length} PASS`);
 if (hasFailure) process.exit(1);

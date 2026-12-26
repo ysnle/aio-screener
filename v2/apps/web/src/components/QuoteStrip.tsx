@@ -69,12 +69,15 @@ export function QuoteStrip() {
     };
   }, [endpoint]);
   if (!endpoint) return null;
+  const visible = rows?.filter(q => labels.has(q.id));
   return (
     <section aria-label="주요 시세" className="mb-4 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
       <div className="mb-2 text-xs text-[var(--text-secondary)]">주요 실시간·지연 시세 · Yahoo Finance · 한국 시간 · 종가 판정에 미반영</div>
-      {!rows ? <p className="m-0 text-sm">{rows === null ? '시세 없음 · 기존 종가 자료는 그대로 표시합니다.' : '시세 확인 중'}</p> :
+      {visible && !visible.some(q => q.value !== null) ? (
+        <p className="m-0 text-sm text-[var(--text-secondary)]">시세 없음 · 최근 24시간 이내의 유효한 시세가 없어 직전 거래일 종가 기준으로 분석을 표시합니다.</p>
+      ) : !visible ? <p className="m-0 text-sm">{rows === null ? '시세 없음 · 기존 종가 자료는 그대로 표시합니다.' : '시세 확인 중'}</p> :
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {rows.filter(q => labels.has(q.id)).map(q => (
+          {visible.map(q => (
             <div key={q.id} className="text-xs">
               {labels.get(q.id)} · {q.status}
               <strong className="block text-base tabular-nums">{q.value?.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) ?? '—'}</strong>

@@ -1579,6 +1579,15 @@ export const WORKERS_AI_TRANSLATE_MAX_TITLES = 20;
 // stops every AI path, and a runaway caller (a loop in a workflow) is cut at WORKERS_AI_TRANSLATE_PER_MINUTE calls.
 export const WORKERS_AI_TRANSLATE_PER_MINUTE = 30;
 const workersAiRateLimitMap = new Map();
+// Preserve only a bounded category for the producer. Provider messages can contain titles or prompts.
+function translationFailureCode(error) {
+  const detail = String(error?.message || error);
+  if (/quota|daily (?:free )?(?:allocation|limit)|neuron.*exceed/i.test(detail)) return 'workers-ai-quota';
+  if (Number(error?.status) === 429 || /rate limit|too many requests/i.test(detail)) return 'workers-ai-rate-limit';
+  if (error?.name === 'TimeoutError' || /timed? ?out/i.test(detail)) return 'workers-ai-timeout';
+  if (workersAiModelUnavailable(error)) return 'workers-ai-unavailable';
+  return 'workers-ai-failed';
+}
 async function handleWorkersAiTranslate(request, env) {
   // Token first: an anonymous caller sees 404 for every method, like /_ops/ai-usage.
   if (!await matchesOperatorToken(env?.AIO_AUTOMATION_TOKEN, request.headers.get(AI_HEADERS.automationToken))) return privateOperatorResponse(null, 404);
@@ -1630,8 +1639,8 @@ async function handleWorkersAiTranslate(request, env) {
     // An empty or non-string item is a failed translation, not a blank title: fail so the caller falls back.
     if (translations.some((item) => !item)) return privateOperatorResponse({ error: 'workers-ai-unparsed:empty-item', model }, 503);
     return privateOperatorResponse({ model, translations });
-  } catch (_) {
-    return privateOperatorResponse({ error: 'workers-ai-failed', model }, 503);
+  } catch (error) {
+    return privateOperatorResponse({ error: translationFailureCode(error), model }, 503);
   }
 }
 

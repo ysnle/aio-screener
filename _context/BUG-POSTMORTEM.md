@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3130 - v61.20 - 선행 작업이 끝나기 전 스크리너와 시장 갱신이 서로의 대기를 취소 (2026-12-26)
+
+- symptom/reproduction: 시장 수집 중 두 실행을 예약하자 스크리너 본 작업은 취소되고 확장 종목만 게시됐다.
+- root_cause: 같은 그룹의 기본 대기 한도는 1개였다. 실행 중 취소를 꺼도 대기 중인 작업은 교체됐다.
+- fix: 두 작업 모두 같은 잠금에 순서대로 대기하고 대기가 끝난 뒤 main의 최신 데이터를 읽는다.
+- violated_rule: R670 확정 종가 갱신과 근거 연결
+- prevention: 두 워크플로의 작업별 잠금, 대기 설정, 체크아웃을 YAML로 검증한다.
+- verification/residual: Actions 51957361142에서 취소 확인. 재발 방지 계약과 실제 후속 실행으로 검증한다.
+- files: .github/workflows/refresh-data.yml, .github/workflows/refresh-screener.yml, scripts/ci-qa-pipeline-contract-check.mjs
+
 ## P3129 - v61.19 - 휴장 후 달러지수 관측에서 이력과 시세의 종가 선택이 갈려 갱신 중단 (2026-12-26)
 
 - symptom/reproduction: 12월 26일 시장 갱신의 history-time 검사에서 DXY 106.37과 106.064가 달라 게시가 중단됐다.

@@ -755,6 +755,15 @@ check('Pages downloads and validates the CI attestation', /actions\/download-art
 check('Pages has no mutable branch checkout or refresh-deploy bypass', !/ref:\s*\$\{\{[^\r\n]*head_branch/.test(pagesSource) && !/--mode refresh-deploy/.test(pagesSource));
 check('Pages has post-deploy external verification', /--mode release/.test(pagesSource));
 check('external workflow observations use scoped Actions read token', [pagesSource, watchdogSource].every((source) => /actions:\s*read/.test(source) && /GITHUB_TOKEN:\s*\$\{\{ github\.token \}\}/.test(source)));
+for (const [workflow, job] of [['refresh-data', 'refresh'], ['refresh-screener', 'refresh-screener']]) {
+  const writer = load(read(`.github/workflows/${workflow}.yml`)).jobs[job];
+  const lock = writer.concurrency;
+  const checkout = writer.steps.find(step => step.uses?.startsWith('actions/checkout@'));
+  check(`${job} reads main after waiting for the previous writer`,
+    checkout?.with?.ref === "${{ github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}");
+  check(`${job} waits for both market and screener writes without replacing a pending job`,
+    lock?.group === 'refresh-data' && lock.queue === 'max' && lock['cancel-in-progress'] === false);
+}
 check('Pages deployment is serialized without cancellation', /concurrency:[\s\S]*?cancel-in-progress:\s*false/.test(pagesSource));
 check('watchdog uses aggregate watchdog profile', /qa-runner\.mjs watchdog --no-cache/.test(watchdogSource));
 check('watchdog preserves failure while uploading rolling SLO evidence', /continue-on-error:\s*true/.test(watchdogSource) && /build-operations-slo-window\.mjs/.test(watchdogSource) && /retention-days:\s*90/.test(watchdogSource) && /steps\.qa\.outcome != 'success'/.test(watchdogSource));

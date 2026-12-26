@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2026-12-26T18:31:00+09:00
+generated_from_build: 2026-12-26T23:08:00+09:00
 auto_refresh: true
 last_verified: 2026-12-26
 ---
@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 ## Application
 
-- Version: `v61.19`
+- Version: `v61.20`
 - Architecture: `v2-react-ts-monorepo-plus-actions-producers`
 - Active routes: 6 (source: `v2/apps/web/src/App.tsx`)
 - App shell: 23 lines / 1,245 bytes
@@ -20,7 +20,7 @@ last_verified: 2026-12-26
 |---|---:|---:|
 | `v2/apps/web/src/App.tsx` | 345 | 12,838 |
 | `v2/apps/pipeline/src/convert-v1.ts` | 594 | 26,322 |
-| `cloudflare-worker-proxy.js` | 1,808 | 115,608 |
+| `cloudflare-worker-proxy.js` | 1,817 | 116,244 |
 | `worker/data-plane.js` | 572 | 40,463 |
 | `scripts/fetch-data.mjs` | 394 | 34,105 |
 
@@ -29,7 +29,7 @@ last_verified: 2026-12-26
 - Context documents: 30; use the AGENTS.md routing table to select references.
 - Skills: 8; command wrappers: 10; agent profiles: 5.
 - Workflows: 16; CI scripts: 110.
-- Ledgers: latest rule R756; latest postmortem P3129; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
+- Ledgers: latest rule R756; latest postmortem P3130; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

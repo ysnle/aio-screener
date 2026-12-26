@@ -164,6 +164,10 @@ await section('investigation conclusion', async () => {
 });
 
 await section('producer', async () => {
+  const skipped = await run({ request: async () => ({ skipped: true, reason: 'provider-http-400-credit-balance-exhausted' }) });
+  check('a skipped screen does not count as a call, attempt or ledger debit', skipped.requests === 0
+    && skipped.result.readings.signal.status === 'blocked' && skipped.result.readings.signal.attempts === 0
+    && Object.values(skipped.result.ledger).every(row => !row.requests));
   const one = stub([answer(GOOD)]);
   const verified = await run({ request: one.request });
   const reading = verified.result.readings.signal;

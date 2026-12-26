@@ -11,7 +11,7 @@ on:
   schedule:
     - cron: '17,47 * * * *'
     # Daily 13D/G·13F and outcomes lane. :33 keeps it off the :17/:47 cron that shares the refresh-data
-    # concurrency group (a newer pending run cancels an older pending one). It is a trigger, not the only
+    # concurrency group (both writers wait for the same lock). It is a trigger, not the only
     # one: the lane also runs whenever its last poll is more than 20 h old (see "Decide daily lane").
     - cron: '33 7 * * *'
   # P1377: the data-plane Worker cron dispatches with trigger=scheduler every 30 min because
@@ -91,6 +91,8 @@ jobs:
     # converge job below, which used to hold this lock for 5-9 minutes and delay the next refresh slot.
     concurrency:
       group: refresh-data
+      # Both writers must wait behind a running refresh without replacing one another.
+      queue: max
       cancel-in-progress: false
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
@@ -107,6 +109,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Read the previous writer's commit after acquiring the shared lock.
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -241,8 +246,7 @@ jobs:
           key: telegram-lineage-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Restore daily-lane poll marker
-        # The daily cron is best-effort and its pending run can be cancelled by a newer one in the same
-        # concurrency group, so the lane is also due by age. filing-discovery.json's generatedAt only moves
+        # The daily cron is best-effort, so the lane is also due by age. filing-discovery.json's generatedAt only moves
         # when the SEC evidence changes (semantic writes), so it alone would keep the lane "due" on every
         # 30-minute cycle after a quiet day; this marker records the last successfully published poll.
         id: daily-lane-marker

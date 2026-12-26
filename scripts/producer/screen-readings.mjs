@@ -66,10 +66,11 @@ export async function genScreenReadings({ data = null, history = [], previous = 
   const maxRequests = screens.length * 2;
   let requests = 0;
   const ask = async (prompt) => {
-    requests += 1;
     let answer = null;
     try { answer = await request(prompt); } catch (_) { answer = { text: null, reason: 'provider-error' }; }
     const usage = { inputTokens: Number(answer?.usage?.inputTokens) || 0, outputTokens: Number(answer?.usage?.outputTokens) || 0 };
+    if (answer?.skipped) return { text: null, reason: answer.reason, usage, skipped: true };
+    requests += 1;
     const row = (ledger[month] ||= { requests: 0, inputTokens: 0, outputTokens: 0, estimatedUsd: 0 });
     row.requests += 1; row.inputTokens += usage.inputTokens; row.outputTokens += usage.outputTokens;
     row.estimatedUsd = Math.round((row.estimatedUsd + estimateAiCostUsd(usage)) * 1e5) / 1e5;
@@ -122,7 +123,7 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     }
     // Blocked: no text, a reason code (and the validator's codes, never the rejected text).
     const provider = !answer.text;
-    const attempts = provider ? (prior?.key === packet.key ? Number(prior.attempts) || 0 : 0) + 1 : undefined;
+    const attempts = provider ? (prior?.key === packet.key ? Number(prior.attempts) || 0 : 0) + (answer.skipped ? 0 : 1) : undefined;
     readings[screen] = { status: 'blocked', text: null, basis: packet.basis, key: packet.key, generatedAt, blockedSince, model: SHARED_AI_MODEL,
       reason: provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'validation-failed',
       ...(provider ? { attempts } : { issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),

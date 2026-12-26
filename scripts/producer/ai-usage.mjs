@@ -11,8 +11,13 @@ const REASON = /^[a-z0-9:-]{1,64}$/;
 export function createAiUsage({ env = process.env, fetchImpl = undefined } = {}) {
   const configured = !!resolveSharedAiConfig(env);
   const steps = {};
+  // A billing refusal applies to this account, not an individual prompt.
+  // Stop only this run's paid lane. A new receipt probes again after a top-up.
+  let creditRefusal = null;
+  const skipPaid = () => ({ text: null, payload: null, usage: null, skipped: true, reason: creditRefusal });
   const step = (purpose) => (steps[purpose] ||= { requests: 0, ok: 0, failures: {} });
   const count = (purpose, ok, reason, usage = null) => {
+    if (reason === 'provider-http-400-credit-balance-exhausted') creditRefusal = reason;
     const row = step(purpose);
     row.requests += 1;
     // Token counts per step (the provider's usage block; counts only). Input tokens per request is the cost
@@ -26,19 +31,21 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
   };
   // Returns null when the Worker is not configured, so each step keeps its own "not configured" path.
   const shared = (purpose) => (configured ? async (prompt) => {
+    if (creditRefusal) return skipPaid();
     const result = await requestSharedAnalysis(prompt, { env, purpose, ...(fetchImpl ? { fetchImpl } : {}) });
     count(purpose, !!result?.text, result?.reason, result?.usage || null);
     return result;
   } : null);
   // A whole Messages response (the investigation's tool rounds read tool calls and citations from it).
   const sharedResponse = (purpose) => (configured ? async (body) => {
+    if (creditRefusal) return skipPaid();
     const result = await postSharedAi(body, { env, purpose, ...(fetchImpl ? { fetchImpl } : {}) });
     const usage = result.payload ? sharedAiUsage(result.payload) : null;
     count(purpose, !!result.payload, result.reason, usage);
     return { ...result, usage };
   } : null);
   const workersTranslate = (purpose) => (configured ? async (titles) => {
-    const result = await requestWorkersAiTranslation(titles, { env });
+    const result = await requestWorkersAiTranslation(titles, { env, fetchImpl });
     count(`${purpose}:workers-ai`, Array.isArray(result?.translations) && !result.reason, result?.reason);
     return result;
   } : null);

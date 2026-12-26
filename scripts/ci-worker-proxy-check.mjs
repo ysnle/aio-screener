@@ -243,6 +243,12 @@ async function main() {
     const empty = await worker.fetch(translate(titles(2)), aiEnv({ response: '["번역 0", ""]' }));
     const nonString = await worker.fetch(translate(titles(2)), aiEnv({ response: ['번역 0', 7] }));
     const thrown = await worker.fetch(translate(titles(2)), aiEnv(() => { throw new Error(MODEL_TEXT); }));
+    for (const [message, category] of [['daily free allocation exceeded', 'quota'], ['Too many requests', 'rate-limit'], ['timeout', 'timeout'], ['model not found', 'unavailable']]) {
+      const response = await worker.fetch(translate(titles(2)), aiEnv(() => { throw new Error(message + ' ' + MODEL_TEXT); }));
+      const body = await response.text();
+      check('translation diagnostic: ' + category, response.status === 503 && JSON.parse(body).error === 'workers-ai-' + category
+        && !body.includes(MODEL_TEXT) && !body.includes(message + ' '));
+    }
     const failures = [truncated, mismatch, empty, nonString, thrown];
     const failureBodies = await Promise.all(failures.map((r) => r.text()));
     check('v57.61 translate fails (503) on a truncated, short, empty-item, non-string or thrown reply', failures.every((r) => r.status === 503), failures.map((r) => r.status));

@@ -515,6 +515,23 @@ check('P1421 refresh workflow fetches market data with official optional secrets
   // v59.59 (AI lane refactor): one transport and one profile table; the run receipt carries token counts per step.
   const { SHARED_AI_PROFILES, sharedAiPurpose, buildSharedTextBody } = await import('./lib/ai-shared-analysis.mjs');
   const { createAiUsage } = await import('./producer/ai-usage.mjs');
+  {
+    let calls = 0;
+    const fetchImpl = async (url) => {
+      if (String(url).endsWith('/workers-ai/translate')) return Response.json({ translations: ['제목'] });
+      if (++calls === 1) return Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low.' } }, { status: 400 });
+      return Response.json(complete);
+    };
+    const run = createAiUsage({ env, fetchImpl });
+    const refusal = await run.shared('headline-translation')('fixture');
+    const screen = await run.shared('screen-reading')('fixture');
+    const investigation = await run.sharedResponse('market-investigation')({});
+    const free = await run.workersTranslate('headline-translation')(['fixture']);
+    const next = await createAiUsage({ env, fetchImpl }).shared('market-analysis')('fixture');
+    check('a credit refusal suppresses only remaining paid calls of the same run',
+      calls === 2 && run.receipt().sharedRequests === 1 && screen.skipped && investigation.skipped
+      && refusal.reason === screen.reason && free.translations?.[0] === '제목' && next.text === '검증된 시장 요약');
+  }
   const counted = { ...complete, usage: { input_tokens: 11700, output_tokens: 640 } };
   const usage = createAiUsage({ env, fetchImpl: async () => new Response(JSON.stringify(counted), { status: 200 }) });
   await usage.shared('market-analysis')('fixture');
