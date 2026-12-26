@@ -23,10 +23,10 @@
     "UNAVAILABLE",
     "UNKNOWN"
   ],
-  "generatedAt": "2026-12-25T07:11:36.808Z",
+  "generatedAt": "2026-12-26T01:58:39.971Z",
   "dataRevision": "market-snapshot:2026-12-24T20:21:12.846Z:a09e15fb",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
-  "overall": "CURRENT",
+  "overall": "BLOCKED",
   "overallBasis": {
     "planes": [
       "durable"
@@ -40,33 +40,33 @@
   },
   "featureAvailability": {
     "market-breadth": {
-      "availability": "AVAILABLE",
+      "availability": "UNAVAILABLE",
       "asOf": "2026-12-24T20:21:12.846Z",
-      "missingReason": null,
+      "missingReason": "durable-market-cycle-stale",
       "sources": [
         "durable"
       ]
     },
     "fundamental-ranking": {
-      "availability": "AVAILABLE",
+      "availability": "DEGRADED",
       "asOf": "2026-12-24T06:48:38.996Z",
-      "missingReason": null,
+      "missingReason": "durable-market-cycle-unavailable",
       "sources": [
         "durable"
       ]
     },
     "quotes": {
-      "availability": "AVAILABLE",
+      "availability": "DEGRADED",
       "asOf": "2026-12-24T20:23:21.643Z",
-      "missingReason": null,
+      "missingReason": "fast-quote-health-not-current",
       "sources": [
         "fast"
       ]
     },
     "ai-chat": {
-      "availability": "AVAILABLE",
+      "availability": "DEGRADED",
       "asOf": "2026-12-24T20:23:21.643Z",
-      "missingReason": null,
+      "missingReason": "ai-shared-proxy-not-ready",
       "sources": [
         "fast"
       ]
@@ -169,8 +169,8 @@
   },
   "planes": {
     "durable": {
-      "status": "CURRENT",
-      "statusCode": "CONFIGURED_HEALTHY",
+      "status": "BLOCKED",
+      "statusCode": "CONFIGURED_BROKEN",
       "source": "github-actions",
       "lastSuccessfulAt": "2026-12-24T20:21:12.846Z",
       "coverage": {
@@ -182,32 +182,32 @@
         "tier1Observed": 3
       },
       "freshness": {
-        "fresh": true,
-        "withinSla": true,
+        "fresh": false,
+        "withinSla": false,
         "coverageComplete": true,
         "quoteQualityComplete": true,
         "blockedQuotes": [],
         "generatedAt": "2026-12-24T20:21:12.846Z",
-        "ageHours": 10.84,
+        "ageHours": 29.62,
         "maxAgeHours": 12,
-        "evaluatedAt": "2026-12-25T07:11:36.808Z",
-        "reason": null
+        "evaluatedAt": "2026-12-26T01:58:39.971Z",
+        "reason": "market-cycle-freshness-sla-exceeded"
       },
       "readiness": {
         "secretConfigured": "OPERATOR_REQUIRED",
         "workflowWired": "CURRENT",
-        "lastCallSucceeded": "CURRENT",
-        "dataCurrent": "CURRENT",
+        "lastCallSucceeded": "BLOCKED",
+        "dataCurrent": "BLOCKED",
         "licensedForUse": "REVIEW_REQUIRED"
       }
     },
     "fast": {
       "status": "OPERATOR_REQUIRED",
-      "statusCode": "CONFIGURED_HEALTHY",
+      "statusCode": "STALE",
       "scheduler": "cloudflare-cron",
       "endpoint": "https://aio-screener-data-plane.zmfhd007.workers.dev",
       "health": {
-        "status": "CURRENT",
+        "status": "UNKNOWN",
         "statusCode": 200,
         "coverage": "16/16",
         "revision": "fast-quotes:e14e2a88",
@@ -216,8 +216,8 @@
         "source": "last-observed-live-health",
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
-        "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-25T07:11:36.808Z"
+        "evidenceFresh": false,
+        "evidenceEvaluatedAt": "2026-12-26T01:58:39.971Z"
       },
       "soak": {
         "requiredDays": 0,
@@ -228,7 +228,7 @@
         "secretConfigured": "OPERATOR_REQUIRED",
         "workflowWired": "CURRENT",
         "lastCallSucceeded": "CURRENT",
-        "dataCurrent": "CURRENT",
+        "dataCurrent": "UNKNOWN",
         "licensedForUse": "REVIEW_REQUIRED"
       }
     },
@@ -260,13 +260,13 @@
       }
     },
     "publicChat": {
-      "status": "CURRENT",
-      "statusCode": "CONFIGURED_HEALTHY",
+      "status": "NO_ROUTE",
+      "statusCode": "STALE",
       "personalKey": "UNSUPPORTED",
-      "sharedWorker": "CURRENT",
+      "sharedWorker": "OPERATOR_REQUIRED",
       "workerEndpoint": "https://aio-proxy.zmfhd007.workers.dev",
       "health": {
-        "status": "CURRENT",
+        "status": "OPERATOR_REQUIRED",
         "statusCode": 200,
         "observedAt": "2026-12-24T20:23:21.643Z",
         "revision": "v61.18",
@@ -283,8 +283,8 @@
         "source": "last-observed-live-health",
         "observationStatus": "NOT_ATTEMPTED",
         "observationError": null,
-        "evidenceFresh": true,
-        "evidenceEvaluatedAt": "2026-12-25T07:11:36.808Z"
+        "evidenceFresh": false,
+        "evidenceEvaluatedAt": "2026-12-26T01:58:39.971Z"
       },
       "scheduledAnalysisDoesNotImplyChat": true
     }
@@ -318,10 +318,10 @@
   },
   "reconciliation": {
     "tier0": {
-      "status": "MATCH",
+      "status": "BLOCKED",
       "artifact": "market-snapshot:2026-12-24T20:21:12.846Z:a09e15fb",
-      "uiEvidence": "same-revision-contract",
-      "observedAtComplete": true
+      "uiEvidence": null,
+      "observedAtComplete": false
     },
     "artifact": "public-data/reconciliation-status.json",
     "categoryCount": 22,
@@ -469,5 +469,10 @@
     },
     "rawProducerClaimGate": "not_applicable_for_quote_plane"
   },
-  "blockers": []
+  "blockers": [
+    "durable_tier0_publish_blocked",
+    "durable_market_cycle_stale",
+    "fast_plane_soak_and_rights_review_required",
+    "ai_proxy_deploy_or_readiness_required"
+  ]
 }
