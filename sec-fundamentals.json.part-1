@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-26T01:52:50.749Z",
+ "generatedAt": "2026-12-26T14:11:32.480Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,7 +8,7 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 855,
  "stored": 845,
- "attempted": 0,
+ "attempted": 1,
  "updated": 0,
  "failures": [
   {
@@ -98,7 +98,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001103838.json",
-   "attemptedAt": "2026-12-25T07:04:51.229Z",
+   "attemptedAt": "2026-12-26T14:11:29.382Z",
    "retryAfterMs": 86400000
   },
   {
@@ -238,18 +238,18 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51880023251",
-  "attemptedAt": "2026-12-26T01:52:48.473Z",
+  "runId": "gha:51959219796",
+  "attemptedAt": "2026-12-26T14:11:29.382Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
    "universe": null,
-   "screener": "2026-12-25T22:31:28.387Z",
-   "previousArtifact": "2026-12-25T22:26:13.850Z"
+   "screener": "2026-12-26T01:58:35.485Z",
+   "previousArtifact": "2026-12-26T01:52:50.749Z"
   },
   "batchLimit": 24,
   "counts": {
    "eligible": 855,
-   "attempted": 0,
+   "attempted": 1,
    "updated": 0,
    "retained": 845,
    "pendingEligible": 10
@@ -257,8 +257,8 @@
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 0,
-   "recorded": 0
+   "transientFailed": 1,
+   "recorded": 1
   },
   "ledger": {
    "total": 17,
@@ -268,8 +268,8 @@
   },
   "lastSuccessfulObservation": "2026-12-24T06:48:38.996Z",
   "publication": {
-   "status": "NOT_ATTEMPTED",
-   "reason": "no target was due in this batch",
+   "status": "NO_REFRESH_RETAINED",
+   "reason": "every attempted target failed; previously stored rows stay published",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -1088363,5 +1088363,3 @@
        "periodEnd": "2024-09-30",
        "filedAt": "2024-11-12",
        "acceptedAt": "2024-11-12T12:01:57.000Z",
-       "effectiveAt": "2024-11-12T12:01:57.000Z",
-       "form": "10-K",
