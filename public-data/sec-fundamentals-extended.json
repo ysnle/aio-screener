@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-26T06:53:43.817Z",
+ "generatedAt": "2026-12-26T13:55:36.001Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,7 +8,7 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3845,
  "stored": 3465,
- "attempted": 13,
+ "attempted": 0,
  "updated": 0,
  "failures": [
   {
@@ -4860,18 +4860,18 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:51911142512",
-  "attemptedAt": "2026-12-26T06:53:30.230Z",
+  "runId": "gha:51957361142",
+  "attemptedAt": "2026-12-26T13:55:22.992Z",
   "sourceRevision": "sec-company-tickers:960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
   "inputWatermarks": {
-   "universe": "2026-12-26T06:53:27.620Z",
+   "universe": "2026-12-26T13:55:20.858Z",
    "screener": "2026-12-26T01:58:35.485Z",
-   "previousArtifact": "2026-12-25T02:06:19.632Z"
+   "previousArtifact": "2026-12-26T06:53:43.817Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3845,
-   "attempted": 13,
+   "attempted": 0,
    "updated": 0,
    "retained": 3465,
    "pendingEligible": 380
@@ -4879,8 +4879,8 @@
   "thisBatch": {
    "updated": 0,
    "terminalUnsupported": 0,
-   "transientFailed": 13,
-   "recorded": 13
+   "transientFailed": 0,
+   "recorded": 0
   },
   "ledger": {
    "total": 389,
@@ -4890,8 +4890,8 @@
   },
   "lastSuccessfulObservation": "2026-12-24T22:33:02.317Z",
   "publication": {
-   "status": "NO_REFRESH_RETAINED",
-   "reason": "every attempted target failed; previously stored rows stay published",
+   "status": "NOT_ATTEMPTED",
+   "reason": "no target was due in this batch",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -329829,8 +329829,8 @@
  "issuerSicCoverage": {
   "classified": 3802,
   "eligible": 3845,
-  "passAttempted": 41,
-  "passUpdated": 1,
+  "passAttempted": 43,
+  "passUpdated": 0,
   "passFailed": 0
  },
  "issuerSic": {
