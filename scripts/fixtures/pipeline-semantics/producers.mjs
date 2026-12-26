@@ -260,8 +260,9 @@ export const cases = [
         return [...dups];
       };
       assert.deepEqual(repeated("{ entries: {\n  'SMR': { en: 'NuScale' },\n  NVDA: { en: 'NVIDIA' },\n  'SMR': { en: 'NuScale Power' },\n} }"), ['SMR'], 'the scan finds a synthetic repeat');
-      const text = literalText(classicSource('AIO_TICKER_NAME_REGISTRY'), 'AIO_TICKER_NAME_REGISTRY');
-      assert.ok(text && text.length > 1000, 'the registry literal is found');
-      assert.deepEqual(repeated(text), [], 'repeated registry keys (delete the earlier line; the app uses the last)');
+      const raw = classicSource('AIO_TICKER_NAME_REGISTRY');
+      const text = literalText(raw, 'AIO_TICKER_NAME_REGISTRY') || raw;
+      assert.ok(text && text.length > 1000, 'the registry source is found');
+      assert.deepEqual(repeated(text), [], 'repeated registry keys (delete the earlier line; JSON/object keeps only the last)');
   } },
 ];

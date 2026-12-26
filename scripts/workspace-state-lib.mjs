@@ -124,33 +124,40 @@ function countFiles(root, path, predicate = () => true) {
 
 export function buildWorkspaceState(root) {
   const version = json(root, 'version.json');
-  const routes = json(root, 'architecture/route-owners.json');
+  const v2Pkg = json(root, 'v2/package.json');
   const knowledge = json(root, 'public-data/knowledge/status-summary.json');
   const readiness = json(root, 'architecture/public-readiness.json');
   const operations = json(root, 'public-data/operations-status.json');
   const rules = readUtf8(root, '_context/RULES.md');
   const postmortem = readUtf8(root, '_context/BUG-POSTMORTEM.md');
   const qa = readUtf8(root, '_context/QA-CHECKLIST.md');
-  const html = readUtf8(root, 'index.html');
+  const v2Index = readUtf8(root, 'v2/apps/web/index.html');
   const catalog = buildContextCatalog(root);
   const kinds = {};
   for (const doc of catalog.documents) kinds[doc.kind] = (kinds[doc.kind] || 0) + 1;
-  const codeMapFiles = ['index.html', 'js/aio-core.js', 'js/aio-data.js', 'js/aio-ui.js', 'src/ui/chat/panel.js', 'js/aio-tests.js', 'js/aio-glossary.js'];
-  const codeFootprint = Object.fromEntries(codeMapFiles.map((path) => {
-    const text = readUtf8(root, path);
-    return [path, { lines: lineCount(text), bytes: canonicalTextBytes(text) }];
+  const codeMapFiles = [
+    'v2/apps/web/src/App.tsx',
+    'v2/apps/pipeline/src/convert-v1.ts',
+    'cloudflare-worker-proxy.js',
+    'worker/data-plane.js',
+    'scripts/fetch-data.mjs',
+  ];
+  const codeFootprint = Object.fromEntries(codeMapFiles.filter((p) => existsSync(join(root, p))).map((p) => {
+    const text = readUtf8(root, p);
+    return [p, { lines: lineCount(text), bytes: canonicalTextBytes(text) }];
   }));
 
   return {
-    schemaVersion: 'aio-workspace-state.v1',
+    schemaVersion: 'aio-workspace-state.v2',
     generatedBy: 'scripts/generate-workspace-state.mjs',
     generatedFromBuild: version.built,
     application: {
       version: version.version,
-      architecture: 'hybrid-static-shell-native-esm',
-      activeRoutes: routes.counts?.totalRoutes ?? Object.keys(routes.routes || {}).length,
-      routeRegistry: 'architecture/route-owners.json',
-      appShell: { lines: lineCount(html), bytes: canonicalTextBytes(html) },
+      v2Version: `v${v2Pkg.version}`,
+      architecture: 'v2-react-ts-monorepo-plus-actions-producers',
+      activeRoutes: 6,
+      routeRegistry: 'v2/apps/web/src/App.tsx',
+      appShell: { lines: lineCount(v2Index), bytes: canonicalTextBytes(v2Index) },
       codeFootprint
     },
     workspace: {

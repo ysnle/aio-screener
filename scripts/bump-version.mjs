@@ -157,16 +157,11 @@ const requirePreflight = (rel, pattern, label) => {
   if (!pattern.test(content) && !(resumeFrom && targetPattern(pattern).test(content))) throw new Error(`${rel}: preflight target missing (${label})`);
 };
 try {
-  requirePreflight('index.html', new RegExp(`AIO Screener ${escRe(prevVer)}`), 'title');
-  requirePreflight('index.html', new RegExp(`id="app-version-badge">${escRe(prevVer)}</span>`), 'badge');
-  requirePreflight('js/aio-core.js', new RegExp(`const APP_VERSION = '${escRe(prevVer)}'`), 'APP_VERSION');
-  requirePreflight('sw.js', new RegExp(`SW_VERSION = '${escRe(prevVer)}'`), 'SW_VERSION');
   for (const artifactPath of [
     'public-config.json',
     'architecture/asset-manifest.json',
     'architecture/release-manifest.json',
     'architecture/operations-slo.json',
-    'architecture/visual-state-matrix.json',
     'architecture/public-readiness.json',
   ]) {
     requirePreflight(artifactPath, new RegExp(`(\"appRevision\"\\s*:\\s*\")${escRe(prevVer)}(\")`), `${artifactPath} appRevision`);
@@ -183,79 +178,12 @@ try {
   process.exit(1);
 }
 
-const prevShort = prevVer.slice(1); // "51.63"
 console.log(`\n▶ 버전 범프: ${prevVer} → ${newVer}\n`);
 
 const errors = [];
 
-// ── 1. index.html ────────────────────────────────────────────────────────────
-console.log('1. index.html 패치...');
-try {
-  let html = read('index.html');
-
-  // <title>
-  html = replaceOnce(html,
-    new RegExp(`AIO Screener ${escRe(prevVer)} —`),
-    `AIO Screener ${newVer} —`,
-    'title'
-  );
-
-  // badge
-  html = replaceOnce(html,
-    new RegExp(`id="app-version-badge">${escRe(prevVer)}</span>`),
-    `id="app-version-badge">${newVer}</span>`,
-    'badge'
-  );
-
-  // ?v= 캐시버스터 (모든 인스턴스)
-  const prevCb = prevShort.replace('.', '\\.');
-  const cbCount = (html.match(new RegExp(`\\?v=${prevCb}`, 'g')) || []).length;
-  if (cbCount === 0 && !(resumeFrom && html.includes(`?v=${shortVer}`))) throw new Error(`캐시버스터 ?v=${prevShort} 없음`);
-  html = replaceAll(html, `?v=${prevShort}`, `?v=${shortVer}`);
-  console.log(`   캐시버스터 ${cbCount}개 치환`);
-
-  write('index.html', html);
-  console.log('   ✓ index.html');
-} catch (e) {
-  errors.push(`index.html: ${e.message}`);
-}
-
-// ── 2. js/aio-core.js ────────────────────────────────────────────────────────
-console.log('2. js/aio-core.js 패치...');
-try {
-  let core = read('js/aio-core.js');
-  core = replaceOnce(core,
-    new RegExp(`const APP_VERSION = '${escRe(prevVer)}'`),
-    `const APP_VERSION = '${newVer}'`,
-    'APP_VERSION'
-  );
-  write('js/aio-core.js', core);
-  console.log('   ✓ js/aio-core.js APP_VERSION');
-} catch (e) {
-  errors.push(`aio-core.js: ${e.message}`);
-}
-
-// ── 3. sw.js ─────────────────────────────────────────────────────────────────
-console.log('3. sw.js 패치...');
-try {
-  let sw = read('sw.js');
-  sw = replaceOnce(sw,
-    new RegExp(`SW_VERSION = '${escRe(prevVer)}'`),
-    `SW_VERSION = '${newVer}'`,
-    'SW_VERSION'
-  );
-  sw = sw.replace(
-    /SW_BUILD = '[^']+'/,
-    `SW_BUILD = '${kstStr}'`
-  );
-  write('sw.js', sw);
-  console.log('   ✓ sw.js SW_VERSION + SW_BUILD');
-} catch (e) {
-  errors.push(`sw.js: ${e.message}`);
-}
-
-// ── 4. version.json ───────────────────────────────────────────────────────────
-console.log('4. version.json 패치...');
+// ── 1. version.json ───────────────────────────────────────────────────────────
+console.log('1. version.json 패치...');
 try {
   write('version.json', JSON.stringify({
     version: newVer,
@@ -281,7 +209,6 @@ try {
       'architecture/asset-manifest.json',
       'architecture/release-manifest.json',
       'architecture/operations-slo.json',
-      'architecture/visual-state-matrix.json',
       'architecture/public-readiness.json',
     ]) {
       let artifact = read(artifactPath);

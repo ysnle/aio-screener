@@ -1,4 +1,3 @@
-import { readScreenerPageSource } from './lib/screener-page-source.mjs'; // The page is split under src/ui/pages/screener/
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
@@ -30,8 +29,6 @@ import { createSavedScreen, decodeScreenSharePayload, encodeScreenSharePayload, 
 import { createScreenerProvider, snapshotIdentityRows } from '../src/data/providers/screener.js';
 import { createPublicationPolicy, evaluatePublicationSet } from '../src/data/providers/publication-set.js';
 import { evaluateQuoteContract } from '../src/data/providers/quote-contract.js';
-import { filterRows, liveRow, sortRows, extensionMultiple, forwardPe, capFilterValue, visibleRank } from '../src/ui/pages/screener.js';
-import { conditionMargins, conditionMarginText } from '../src/ui/pages/screener/model.js';
 import { EXTENDED_MIN_DOLLAR_VOLUME_30D, computeFactorRanks, rankingPopulationExclusion } from '../src/domain/screener/factor-ranks.js';
 import { FUNDAMENTAL_MAX_PERIOD_AGE_DAYS } from '../src/domain/fundamental/period.js';
 import { RULES } from '../src/domain/rules/thresholds.js';
@@ -204,13 +201,6 @@ async function run() {
   try { replayScreenRun({ ...reloaded, rows: [{ ...reloaded.rows[0], ret3m: -999 }] }); } catch (_) { tamperRejected = true; }
   assert(tamperRejected, 'G-SCR-REPLAY: modified inputs cannot reuse a recorded result');
   {
-    // v60.52: the Why text reads the engine's own verdicts (explainAdmission), so every node type is worded and a row's
-    // reason never contradicts its pass/unknown/rejected state. `exists price.rsi14` used to read "별도 조건 없이" for both rows.
-    const reasonOf = (filtersAST, row, extra = {}) => {
-      const custom = createScreenDefinition({ screenId: 'custom-reason', name: 'custom', objective: 'contract-test', filtersAST, ranking: { field: 'rank', direction: 'desc' }, ...extra });
-      return { status: runScreen({ definition: custom, rows: [row] }).rows[0].screenStatus, text: conditionMarginText(conditionMargins(custom, row)) };
-    };
-    const have = { sym: 'HAS', rsi: 55, rank: 80, ret3m: 5, vcpStage: 'near_pivot' };
     const lack = { sym: 'NONE', rsi: null, rank: 70, ret3m: -3, vcpStage: 'base' };
     const exists = { type: 'exists', field: 'price.rsi14' };
     for (const [nullPolicy, expected, pass] of [['reject', 'rejected', false], ['pass', 'passed', true], ['unknown', 'unknown', null]]) {
@@ -227,19 +217,6 @@ async function run() {
         }
       }
     }
-    const passed = reasonOf(exists, have);
-    const unknown = reasonOf(exists, lack);
-    assert(passed.status === 'passed' && passed.text.startsWith('통과한 조건: RSI(14) 값 있음'), `v60.52 a custom exists condition names the passed field, so a passing row's reason is never blank: ${JSON.stringify(passed)}`);
-    assert(unknown.status === 'unavailable' && unknown.text.includes('판정 못 한 조건: RSI(14)(값 없음)'), `v60.52 a custom exists condition names the missing field on an unknown row, so "unknown" is never worded as passed: ${JSON.stringify(unknown)}`);
-    const trees = [exists, { type: 'range', field: 'price.ret3m', min: 0 }, { type: 'range', field: 'price.ret3m', min: 0, nullPolicy: 'pass' }, { type: 'enum', field: 'technical.vcpStage', values: ['near_pivot'] },
-      { type: 'not', child: exists }, { type: 'or', children: [{ type: 'range', field: 'price.ret3m', min: 0 }, exists] }, { type: 'and', children: [{ type: 'not', child: { type: 'range', field: 'price.ret3m', max: 0 } }, exists] }];
-    for (const tree of trees) for (const row of [have, lack, { sym: 'BARE', rank: 50 }]) {
-      const { status, text } = reasonOf(tree, row);
-      const says = { passed: /통과한 조건/, rejected: /못 넘은 조건/, unavailable: /판정 못 한 조건/ }[status];
-      assert(!text.includes('별도 조건 없이') && says.test(text), `v60.52 the stated reason agrees with the engine state (${status}) for ${JSON.stringify(tree)} on ${row.sym}, never "별도 조건 없이": ${text}`);
-    }
-    const required = reasonOf({ type: 'and', children: [] }, lack, { requiredFields: ['price.rsi14'] });
-    assert(required.status === 'unavailable' && required.text.includes('RSI(14)(값 없음)'), `v60.52 a missing required field is named, never "별도 조건 없이" on an unknown row: ${JSON.stringify(required)}`);
   }
   for (const malformed of [{ hardGates: 'invalid' }, { requiredFields: {} }, { filtersAST: { type: 'and', children: {} } }, { ranking: { fields: ['price.volatility', 'rank'], direction: 'desc' } }]) {
     assert(!validateScreenDefinition({ ...definition, ...malformed }).ok, 'G-SCR-DEFINITION: malformed shapes and mixed ranking units are rejected', malformed);
@@ -257,15 +234,6 @@ async function run() {
   assert(incompleteResult.run.eligibleCount === 0 && incompleteResult.run.passed === 0 && incompleteResult.unavailable[0]?.symbol === 'GAP' && incompleteResult.readiness.records[0]?.missingFields.includes('quality.roe'), 'G-SCR-READINESS: any missing required field blocks pass and rank eligibility');
   const publicField = { value: 12, observedAt: '2026-08-12T00:00:00.000Z', now: Date.parse('2026-08-12T01:00:00.000Z'), freshnessBudgetMs: 86400000, rights: 'REVIEW_REQUIRED', sourceKind: 'T3_PUBLIC_DELAYED' };
   assert(classifyFieldStatus(publicField) === 'DELAYED' && classifyFieldStatus({ ...publicField, rights: 'UNKNOWN' }) === 'BLOCKED_RIGHTS' && classifyFieldStatus({ ...publicField, now: publicField.now + 2 * 86400000 }) === 'STALE' && classifyFieldStatus({ ...publicField, value: null, lastGood: true }) === 'MISSING', 'G-SCR-RESEARCH: rights review is not missing data; unknown rights, stale and missing remain distinct');
-  const queryDocument = (query) => ({ getElementById: (id) => ({ value: id === 'scr-text-search' ? query : '', checked: false }) });
-  const queryRows = [{ sym: 'NVDA', name: 'NVIDIA', signal: 'BUY' }, { sym: 'QQQ', name: 'Nasdaq ETF', memo: 'NVDA exposure', signal: 'HOLD' }];
-  const queryAliases = () => ({ nvda: ['NVDA'], 매수: 'BUY' });
-  assert(filterRows(queryRows, queryDocument('NVDA'), { readAliases: queryAliases }).map((row) => row.sym).join(',') === 'NVDA' && filterRows(queryRows, queryDocument('매수'), { readAliases: queryAliases }).length === 0, 'G-SCR-SEARCH: alias-only queries do not match every row; retired structure-class aliases (S03, provider signal is always null) no longer filter');
-  // 'MS' showed only Morgan Stanley (hidden by a filter, so nothing) and 'NV' matched letters inside other names.
-  const tickerRows = [{ sym: 'MS', name: 'Morgan Stanley', sector: 'Financials' }, { sym: 'MSFT', name: 'Microsoft', sector: 'Technology' }, { sym: 'NVDA', name: 'NVIDIA', sector: 'Technology' }, { sym: 'MU', name: 'Micron Technology', sector: 'Technology' }, { sym: 'AAPL', name: 'Apple Inc.', sector: 'Technology' }];
-  const techDocument = (query) => ({ getElementById: (id) => ({ value: id === 'scr-text-search' ? query : id === 'scr-sector' ? 'Technology' : '', checked: false }) });
-  assert(filterRows(tickerRows, techDocument('MS')).map((row) => row.sym).join(',') === 'MSFT' && filterRows(tickerRows, techDocument('NV')).map((row) => row.sym).join(',') === 'NVDA'
-    && filterRows(tickerRows, techDocument('apple')).map((row) => row.sym).join(',') === 'AAPL', 'v58.52 G-SCR-SEARCH: a short Latin query is a ticker prefix or a name word start, applied inside the other filters');
   const presetsA = createDefaultScreenDefinitions();
   const presetsB = createDefaultScreenDefinitions();
   // v58.75 (persona review): 돌파 관찰 split into 피벗 근접·거래 적은 순 and 돌파·거래 증가 — seven presets.
@@ -349,31 +317,9 @@ async function run() {
   // A modelled cost scenario is a measured fact of the backtest, not a blocker to pin; the universe and live-parity blockers are.
   assert(model.status === 'BLOCKED' && model.pointInTimeUniverse === false && model.liveBacktestParity === false, 'G-SCR-09: model validation remains explicitly blocked');
   assert(validationGate.status === 'BLOCKED' && validationGate.pointInTimeUniverse === false, 'G-SCR-09: persistent validation gate is fail-closed');
-  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const provider = fs.readFileSync(path.join(root, 'src/data/providers/screener.js'), 'utf8');
-  assert(page.includes('scr-definition-editor') && page.includes('scr-readiness-preview') && page.includes('scr-run-history') && page.includes('scr-outcome-lab'), 'G-SCR-UI: workbench adapter controls are present');
-  const screenerUi = readScreenerPageSource();
-  const screenerOrchestrator = fs.readFileSync(path.join(root, 'src/data/orchestrators/screener.js'), 'utf8');
   assert(provider.includes('buildFieldReadiness') && provider.includes('fieldObservations'), 'G-SCR-PIPELINE: provider emits field-level readiness and observations');
   assert(provider.includes('rightsByField') && provider.includes('resolveFieldRights') && provider.includes('sourceKindByField'), 'G-SCR-RIGHTS: provider resolves explicit rights/source kind per field before readiness');
-  // The unpriced rendered rows are asked from the quote owner itself (bounded per request); the scheduler path
-  // skipped them while a scheduled quote run was in flight. Behaviour: ci-screener-presentation-check.mjs.
-  assert(screenerUi.includes('__aioQuoteDemand') && screenerUi.includes('QUOTE_REQUEST_LIMIT') && screenerUi.includes('registerLiveSymbol') && !screenerUi.includes('runScheduledRefresh'), 'G-SCR-LIVE: rendered screener rows register bounded live-quote demand');
-  assert(page.includes('screener-factor-confidence') && page.includes('screener-factor-diagnostics') && screenerUi.includes('미래 수익률 확률 아님') && screenerUi.includes('dataset.decisionEligible'), 'G-SCR-FACTOR-UX: confidence and research-only diagnostics are visible and cannot masquerade as return probability');
-  assert(['factorCoverage', 'confidenceMeaning', 'sectorNeutrality', 'outlierDiagnostics', 'turnoverStability', 'researchBoundary'].every((field) => screenerOrchestrator.includes(field)), 'G-SCR-FACTOR-LINEAGE: factor diagnostics survive ranker-to-UI metadata projection');
-  // P1210 (LC-40): the Why drawer compared `screenRankingState === 'available'` while the engine only
-  // emits ranked/unavailable/not-requested, so a ranked row was permanently titled '순위 계산 보류'.
-  assert(!/screenRankingState === 'available'/.test(screenerUi) && screenerUi.includes("rankingState === 'ranked'"), 'P1210 G-SCR-WHY-VOCAB: Why must read the engine ranking vocabulary, not a state it never emits');
-  // v61.02: the Why drawer names the rank basis through row-record.js rankBasisText and the on-screen order as '지금 조건 화면 순서'.
-  assert(screenerUi.includes('rankBasisText') && screenerUi.includes('지금 조건 화면 순서'), 'P1210 G-SCR-WHY-RANK: the ordinal display rank and the raw factor rank must be named distinctly');
-  // P1211 (LC-25): the executed judgment (run rowCount denominator) and the table display scope must
-  // not be shown as one population.
-  assert(page.includes('scr-funnel-passed-denom') && page.includes('scr-funnel-runid') && page.includes('scr-funnel-scope-note'), 'P1211 G-SCR-FUNNEL: funnel must expose the run denominator, run id and a scope note');
-  assert(screenerUi.includes('runRowCount') && screenerUi.includes('scr-funnel-scope-note'), 'P1211 G-SCR-FUNNEL-DENOM: the funnel must bind the executed denominator and label the display scope');
-  // P1212 (LC-41): a missing diagnostic must not render as a measured zero.
-  assert(screenerUi.includes('countOrNull') && !/Number\.isFinite\(Number\(turnover\.turnoverPct\)\)/.test(screenerUi), 'P1212 G-SCR-MISSING: null diagnostics must not be promoted to 0 by Number()');
-  // P1213 (LC-42): per-row quote freshness must not be inherited from the global LIVE badge.
-  assert(screenerUi.includes('quoteFreshness') && screenerUi.includes('전역 LIVE에 상속하지 않음'), 'P1213 G-SCR-QUOTE-FRESH: the price cell must carry its own observedAt/freshness context');
 
   const providerArtifact = {
     asOf: '2026-08-25T12:00:00.000Z',
@@ -436,9 +382,6 @@ async function run() {
   }).readCurrent();
   const oldOutput = await readFixture();
   const oldRow = oldOutput.rows[0];
-  const numericFilterDocument = id => ({ getElementById: key => ({ value: key === id ? '0' : '', checked: false }) });
-  assert(filterRows([oldRow], numericFilterDocument('scr-rsi-min')).length === 0
-    && filterRows([oldRow], numericFilterDocument('scr-min-mom')).length === 0, 'G-SCR-DISPLAY: visible stale RSI/return cannot satisfy table calculation filters');
   assert(oldOutput.rows.length === 1 && oldOutput.status === 'partial' && oldOutput.metadata.warnings.includes('SCREENER_ARTIFACT_STALE'), 'G-SCR-DISPLAY: stale artifacts retain identifiable rows and an explicit warning');
   assert(fieldValueForPurpose(oldRow, 'price.ret3m') === 2 && calculationRow(oldRow).ret3m === null && calculationRow(oldRow).roe === 12, 'G-SCR-DISPLAY: stale price factors are reference-visible while fresh fundamentals remain independently calculable');
   // The artifact's volume basis and a row's P/B equity date reach the page: the provider copied named fields one by one
@@ -774,46 +717,6 @@ async function run() {
     }).readCurrent({ signal: batchAbort.signal });
   } catch (error) { cancelledBatch = error.name === 'AbortError'; }
   assert(cancelledBatch, 'G-SCR-SNAPSHOT: cancelled preparation does not publish partial rows');
-  assert(filterRows([krCurrency], capDocument('MEGA')).length === 0, 'G-SCR-UNITS: native currency display cannot satisfy USD cap filter');
-  assert(filterRows([{ sym: 'MISSING', mcap: null }, { sym: 'SMALL', mcap: 1 }], capDocument('SMALL')).map(row => row.sym).join(',') === 'SMALL', 'G-SCR-FILTER: missing market cap does not become a small cap');
-  assert(filterRows([{ sym: 'BOUNDARY', mcap: 10 }], capDocument('MID')).length === 0, 'G-SCR-FILTER: market-cap buckets do not overlap at 10 billion');
-
-  // G-SCR-RENDER: sortRows computes each row's key once (and reads a single display value for non-live columns); the
-  // order must equal the per-comparison comparator over the full display row (liveRow) it replaced — price and 시총
-  // with a live overlay (one quote in a conflicting currency), the gated registry fields, factors, rank and 확장배수.
-  {
-    const sortSymbols = Object.keys(artifact.data).slice(0, 80);
-    const sortUniverse = { meta: { currentness: 'CURRENT', lastBulkUpdate: artifact.asOf, staleAfterDays: 30 }, universe: sortSymbols.map((sym) => ({ sym, name: sym, sector: artifact.data[sym]?.sector || null, index: 'SP500' })) };
-    const sortArtifact = { ...artifact, data: Object.fromEntries(sortSymbols.map((sym) => [sym, artifact.data[sym]])) };
-    const sortSource = (await createScreenerProvider({
-      httpClient: { requestJson: async (url) => ({ ok: true, data: url.includes('screener-universe') ? sortUniverse : sortArtifact }) },
-      clock: { now: () => Date.parse(artifact.asOf) + 3600000 }
-    }).readCurrent()).rows;
-    const scored = computeFactorRanks({ rows: sortSource.map(calculationRow), now: Date.parse(artifact.asOf) + 3600000 });
-    const bySym = new Map((scored.rows || []).map((row) => [row.sym, row]));
-    const sortInput = sortSource.map((row, index) => ({ ...row, ...(bySym.get(row.sym) || {}), sym: row.sym, symbol: row.symbol, screenStatus: index % 9 === 0 ? 'rejected' : index % 7 === 0 ? 'unavailable' : 'passed', adrPct: index % 5 ? 2 + (index % 4) : null }));
-    const sortLive = Object.fromEntries(sortInput.slice(0, 30).map((row, index) => [row.sym, { price: 50 + (index % 6), currency: index === 3 ? 'KRW' : 'USD', marketCap: index * 7e9, marketCapCurrency: 'USD', observedAt: artifact.asOf }]));
-    const readSortLive = () => sortLive;
-    const referenceSort = (rows, column, ascending) => rows.map((row) => ({ row, view: liveRow(row, readSortLive) })).sort(({ view: a }, { view: b }) => {
-      const factorColumn = ['momentum', 'trend', 'lowvol', 'value', 'quality', 'kalman'].includes(column);
-      let av = factorColumn ? a.factorScores?.[column] : a[column];
-      let bv = factorColumn ? b.factorScores?.[column] : b[column];
-      if (column === 'price') { av = a.price; bv = b.price; }
-      if (column === 'extension') { av = extensionMultiple(a); bv = extensionMultiple(b); }
-      if (column === 'fwdPe') { av = forwardPe(a); bv = forwardPe(b); }
-      if (column === 'mcap') { av = capFilterValue(a); bv = capFilterValue(b); }
-      if (column === 'rank') { av = visibleRank(a); bv = visibleRank(b); }
-      const missing = (value) => value == null || value === '' || (typeof value === 'number' && !Number.isFinite(value));
-      if (missing(av) || missing(bv)) return missing(av) === missing(bv) ? 0 : missing(av) ? 1 : -1;
-      if (typeof av === 'string') av = av.toUpperCase();
-      if (typeof bv === 'string') bv = bv.toUpperCase();
-      const comparison = av > bv ? 1 : av < bv ? -1 : 0;
-      return ascending ? comparison : -comparison;
-    }).map((entry) => entry.row.sym).join(',');
-    const sortColumns = ['rank', 'screenRank', 'price', 'mcap', 'extension', 'fwdPe', 'ret1m', 'ret3m', 'ret6m', 'rsi', 'pctSma50', 'pctFrom52wHigh', 'vcpScore', 'pe', 'roe', 'sym', 'name', 'sector', 'momentum', 'trend', 'lowvol', 'value', 'quality', 'kalman'];
-    const sortMismatches = sortColumns.flatMap((column) => [true, false].filter((ascending) => sortRows(sortInput, column, ascending, readSortLive).map((row) => row.sym).join(',') !== referenceSort(sortInput, column, ascending)).map((ascending) => `${column}:${ascending ? 'asc' : 'desc'}`));
-    assert(sortSource.length === sortSymbols.length && !sortMismatches.length, 'G-SCR-RENDER: precomputed sort keys keep the display-row comparator order for every sortable column', { rows: sortSource.length, mismatches: sortMismatches });
-  }
 
   // ── P1171 (15 D05): instrument registry ─────────────────────────────────────────────────────
   // The published universe carries only sym/name/sector/index/memo, so MIC/assetType/share class

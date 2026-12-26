@@ -8,9 +8,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 export const BUMP_SANDBOX_FILES = Object.freeze([
-  'index.html', 'js/aio-core.js', 'sw.js', 'version.json', 'CHANGELOG.md', 'public-config.json',
+  'version.json', 'CHANGELOG.md', 'public-config.json',
   'architecture/asset-manifest.json', 'architecture/release-manifest.json', 'architecture/operations-slo.json',
-  'architecture/visual-state-matrix.json', 'architecture/public-readiness.json', 'worker/wrangler.proxy.toml'
+  'architecture/public-readiness.json', 'worker/wrangler.proxy.toml'
 ]);
 const PUBLIC_DATA_MAX_BYTES = 512 * 1024;
 

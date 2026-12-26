@@ -18,7 +18,7 @@ function usage() {
 }
 
 function parseArgs(argv) {
-  const args = { fixture: null, source: path.join(repoRoot, 'js', 'aio-core.js'), asOf: null };
+  const args = { fixture: null, source: path.join(repoRoot, 'content', 'registries', 'manual-references.json'), asOf: null };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === '--help' || key === '-h') return { ...args, help: true };
@@ -236,8 +236,16 @@ async function main() {
   const fixture = JSON.parse(fixtureText);
   if (!isRecord(fixture)) throw new Error('fixture must be a JSON object');
   const asOf = parseIsoDate(args.asOf || fixture.asOf, 'asOf');
-  const registryObject = readObjectLiteral(sourceText, 'AIO_MACRO_CALENDAR');
-  const currentSchedules = readObjectLiteral(sourceText, 'AIO_MACRO_OFFICIAL_SCHEDULES');
+  let registryObject;
+  let currentSchedules;
+  if (sourcePath.endsWith('.json')) {
+    const parsed = JSON.parse(sourceText);
+    registryObject = parsed.macroCalendar;
+    currentSchedules = parsed.macroOfficialSchedules;
+  } else {
+    registryObject = readObjectLiteral(sourceText, 'AIO_MACRO_CALENDAR');
+    currentSchedules = readObjectLiteral(sourceText, 'AIO_MACRO_OFFICIAL_SCHEDULES');
+  }
   const result = createPreview({ registry: registryObject, currentSchedules, fixture, asOf });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }

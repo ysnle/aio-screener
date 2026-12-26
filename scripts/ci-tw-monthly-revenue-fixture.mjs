@@ -143,8 +143,6 @@ assert.equal(twRevenueLine(file, 'ASX')?.text, '대만 월 매출 2026년 10월 
 assert.equal(twRevenueLine(file, 'NVDA'), null, 'v60.59 tw-stock-line a listing with no Taiwan company has no line');
 assert.equal(twRevenueLine({ ...file, status: 'not-collected' }, 'TSM'), null, 'v60.59 tw-stock-line the 수집 전 marker has no line');
 assert.equal(twRevenueLine(null, 'TSM'), null, 'v60.59 tw-stock-line no file');
-const entity = await readFile(new URL('../src/ui/pages/entity.js', import.meta.url), 'utf8');
-assert.match(entity, /twRevenueLine\(/, 'v60.59 tw-stock-line the 종목 overview reads the line');
 }, 'code'],
 // The committed artifact always parses as the schema (the 수집 전 marker until the first Actions run).
 ['committed-artifact', async () => {

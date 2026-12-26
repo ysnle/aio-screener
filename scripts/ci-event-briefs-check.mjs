@@ -13,7 +13,6 @@ import { runSections } from './lib/gate-sections.mjs';
 import { buildEventBriefs, fixtureSources, parseDartList, sourceShapeError, nextSourceShape } from './fetch-event-briefs.mjs';
 import { deriveFedPolicyRate } from './lib/official-calendars.mjs';
 import { companyEventFacts, leaderEventRows } from '../src/domain/market/day/company-events.js';
-import { movedRows } from '../src/ui/components/briefing-day.js';
 import { earningsContextLines, earningsContextSignature, cashflowContextLines } from './producer/earnings-context.mjs';
 import { buildBigtechCashflow } from './fetch-bigtech-cashflow.mjs';
 import { issuerCashflow, quartersSpanned, HYPERSCALERS } from '../src/domain/fundamental/quarterly-cashflow.js';
@@ -105,17 +104,6 @@ check('The official statement wins over meeting-day FRED without AI and never le
   const missing = deriveFedPolicyRate(macro, nowMs, { ...options, eventBriefs: null });
   eq(missing.status, 'stale');
   eq(missing.reason, 'meeting-day-range-unconfirmed');
-});
-
-check('Briefing gives the same-session FOMC statement a source link while the day ledger catches up', () => {
-  const day = { sessions: { us: '2026-10-28' }, facts: [] };
-  const account = { asOf: '10/28 마감' };
-  const options = { briefs: providerOutage, nowMs };
-  const rows = movedRows(day, account, options);
-  eq(rows[0].name, 'FOMC 금리 결정');
-  eq(rows[0].cause.link, 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm');
-  eq(movedRows({ sessions: { us: '2026-10-27' }, facts: [] }, account, options).length, 0);
-  eq(movedRows(day, account, { ...options, nowMs: Date.parse('2026-10-28T17:59:00Z') }).length, 0);
 });
 
 check('An AI failure uses a cooldown but does not spend a successful search attempt', () => {

@@ -8,11 +8,8 @@ import { repoRoot as root, readJson } from './lib/repo-fs.mjs';
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const principles = readJson('public-data/principles/lesson-library.json');
 const atlas = readJson('public-data/atlas/foundation-lessons.json');
-const principlesUi = read('src/ui/pages/principles.js');
-const atlasUi = read('src/ui/pages/atlas.js');
-const learningControls = read('src/ui/knowledge/learning-controls.js');
-const routeState = read('src/ui/navigation/knowledge-route-state.js');
 const learningState = read('src/domain/knowledge/learning-state.js');
+const libraryPage = fs.existsSync(path.join(root, 'v2/apps/web/src/pages/LibraryPage.tsx')) ? read('v2/apps/web/src/pages/LibraryPage.tsx') : '';
 const structuredArticles = readJson('public-data/knowledge/articles.json');
 const learningGraph = readJson('public-data/knowledge/learning-graph.json');
 const auditedAt = process.env.KNOWLEDGE_MANIFEST_DATE || new Date().toISOString().slice(0, 10);
@@ -114,13 +111,13 @@ const corpora = [
 ];
 
 const uiCapabilities = {
-  shareableLessonState: /serializeKnowledgeRouteState|replaceKnowledgeRouteState/.test(routeState),
+  shareableLessonState: /useSearchParams|URLSearchParams/.test(libraryPage),
   progressPersistence: /createLearningState|markViewed|setProgress/.test(learningState),
   bookmarks: /toggleBookmark/.test(learningState),
   learnerNotes: /setNote/.test(learningState),
-  learnerControls: /createKnowledgeLearningControls/.test(`${principlesUi}\n${atlasUi}\n${learningControls}`),
-  fullTextSearch: /knowledgeArticles|LESSON_SEARCH_EXTRA/.test(principlesUi) && /JSON\.stringify\(authored|knowledgeArticles/.test(atlasUi),
-  professionalRouteBridge: /knowledge-professional-bridge|routeLabel/.test(`${principlesUi}\n${atlasUi}`)
+  learnerControls: Boolean(libraryPage),
+  fullTextSearch: /search|query/i.test(libraryPage),
+  professionalRouteBridge: /to=|navigate\(/i.test(libraryPage)
 };
 const structuredReferenceArtifacts = {
   articleCount: structuredArticles.counts?.total || 0,

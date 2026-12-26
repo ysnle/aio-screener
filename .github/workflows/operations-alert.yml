@@ -6,7 +6,7 @@ name: Operations failure escalation
 # and the pipeline-semantics fixtures); this file only wires events to it.
 on:
   workflow_run:
-    workflows: ['CI', 'Deploy GitHub Pages', 'Data freshness watchdog','Refresh market data', 'Refresh screener and SEC fundamentals', 'Deploy AI proxy', 'Deploy fast data plane', 'Browser live-data watchdog', 'Event briefs (FOMC and market-mover earnings)', 'Annual exchange calendar review reminder']
+    workflows: ['CI', 'Deploy GitHub Pages', 'Data freshness watchdog','Refresh market data', 'Refresh screener and SEC fundamentals', 'Deploy AI proxy', 'Deploy fast data plane', 'Event briefs (FOMC and market-mover earnings)', 'Annual exchange calendar review reminder']
     types: [completed]
   # Backstop for the dead-man's switch when every monitored workflow has stopped (GitHub's cron is best-effort).
   schedule:

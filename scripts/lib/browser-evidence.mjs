@@ -2,7 +2,17 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, isAbsolute } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROUTE_HUBS, hubForRoute } from '../../src/ui/navigation/route-hubs.js';
+
+const ROUTE_HUBS = Object.freeze([
+  { id: 'today', routes: [{ id: 'today' }] },
+  { id: 'market', routes: [{ id: 'market' }] },
+  { id: 'screener', routes: [{ id: 'screener' }] },
+  { id: 'themes', routes: [{ id: 'themes' }] },
+  { id: 'stock', routes: [{ id: 'stock' }] },
+  { id: 'portfolio', routes: [{ id: 'portfolio' }] },
+  { id: 'library', routes: [{ id: 'library' }] },
+]);
+const hubForRoute = (route) => ROUTE_HUBS.find((hub) => hub.routes.some((r) => r.id === route)) || null;
 export const evidenceDigest = (value) => createHash('sha256').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
 const hash = (value) => /^[a-f0-9]{64}$/.test(value || '');
 const statuses = new Set(['observed', 'blocked', 'failed', 'unverified', 'excluded']);
@@ -12,10 +22,10 @@ const safePath = (path) => typeof path === 'string' && path && !isAbsolute(path)
 export function browserEvidenceTarget(root) {
   const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout?.trim() || '';
   const files = [...new Set(git(['ls-files', '--cached', '--others', '--exclude-standard']).split(/\r?\n/))]
-    .filter((file) => /^(src\/|js\/|scripts\/|architecture\/|public-data\/|index.html$|sw.js$|version.json$|public-config.json$)/.test(file) && existsSync(resolve(root, file))).sort();
+    .filter((file) => /^(v2\/|src\/|scripts\/|architecture\/|public-data\/|version.json$|public-config.json$)/.test(file) && existsSync(resolve(root, file))).sort();
   return { gitHead: git(['rev-parse', 'HEAD']), version: JSON.parse(readFileSync(resolve(root, 'version.json'), 'utf8')).version,
     contentDigest: evidenceDigest(files.map((file) => [file, evidenceDigest(readFileSync(resolve(root, file)))])),
-    digestScope: 'src, js, scripts, architecture, public-data, index.html, sw.js, version.json, public-config.json' };
+    digestScope: 'v2, src, scripts, architecture, public-data, version.json, public-config.json' };
 }
 
 export function createBrowserEvidence({ root, runId, providerVersion, environment, fixture, operation }) {

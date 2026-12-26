@@ -1,7 +1,7 @@
 {
   "name": "aio-screener-ci",
   "private": true,
-  "description": "CI-only tooling (no app runtime dependency — index.html is a dependency-free static SPA).",
+  "description": "CI, data producer, and browser verification tooling for AIO Screener (v2 lives under v2/).",
   "type": "module",
   "scripts": {
     "qa": "node scripts/qa-runner.mjs affected",
@@ -9,7 +9,8 @@
     "qa:contracts": "node scripts/qa-runner.mjs contracts --no-cache",
     "qa:retry": "node scripts/qa-runner.mjs rerun-failed",
     "qa:full": "node scripts/qa-runner.mjs full --no-cache",
-    "qa:external": "node scripts/qa-runner.mjs external --no-cache"
+    "qa:external": "node scripts/qa-runner.mjs external --no-cache",
+    "verify:browser": "node scripts/verify-v2-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runInNewContext } from 'node:vm';
+import { readManualReferences } from './lib/manual-reference-expiry.mjs';
 import { TIER_0_INSTRUMENTS } from '../src/data/contracts/market-snapshot.js';
 import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { latestFedStatementRate } from './lib/official-calendars.mjs';
@@ -202,29 +202,6 @@ function officialFedCalendarSources(calendarFomc, calendarRate) {
 
 function policyRatesEligible(fomcRegistryAligned, bokPolicyEvidence) {
   return fomcRegistryAligned === true && bokPolicyEvidence?.valid === true;
-}
-
-function extractManualReference(coreRuntime) {
-  const start = coreRuntime.indexOf('const AIO_MANUAL_REFERENCE = Object.freeze({');
-  const end = coreRuntime.indexOf('\n});', start);
-  if (start < 0 || end <= start) return null;
-  const sandbox = { window: {} };
-  try {
-    runInNewContext(`${coreRuntime.slice(start, end + 4)}\nwindow.AIO_MANUAL_REFERENCE = AIO_MANUAL_REFERENCE;`, sandbox, { timeout: 1000 });
-    return sandbox.window.AIO_MANUAL_REFERENCE || null;
-  } catch (_) {
-    return null;
-  }
-}
-
-function hasBokSnapshotWiring(coreRuntime) {
-  const start = coreRuntime.indexOf('const DATA_SNAPSHOT = {');
-  const end = coreRuntime.indexOf('\n};', start);
-  if (start < 0 || end <= start) return false;
-  const block = coreRuntime.slice(start, end);
-  const fieldTimes = block.match(/_fieldTs\s*:\s*\{([^}]*)\}/)?.[1] || '';
-  return /\bbok_rate\s*:\s*AIO_MANUAL_REFERENCE\.bokPolicy\.asOf/.test(fieldTimes)
-    && /\bbokRate\s*:\s*AIO_MANUAL_REFERENCE\.bokPolicy\.value/.test(block);
 }
 
 function shouldCaptureSnapshotDiagnostic({ marketFetchOutcome, attemptStatus, currentCyclePublished, snapshotFreshness }) {
@@ -700,8 +677,7 @@ const snapshot = json('public-data/market-snapshot.json');
 const snapshotStatus = json('public-data/market-snapshot-status.json');
 const screener = json('public-data/screener.json');
 const history = readHistoryRows(json('public-data/history.json'));
-const dataRuntime = read('js/aio-data.js') + '\n' + read('src/data/server-data-loader.js');
-const coreRuntime = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
+const manualRefs = readManualReferences({ rootDir: root });
 const rows = [];
 
 function ageDays(value) {
@@ -757,11 +733,6 @@ for (const name of ['failedAttempt', 'publishedCycle', 'futurePublishedCycle', '
     throw new Error(`runtime cycle fixture mismatch (staleWeekendCycle): ${JSON.stringify(assessed)}`);
   }
 }
-if (!/var _liveCoreEligible = window\._serverDataMeta\.liveCoreEligible/.test(dataRuntime)
-  || !/if \(_liveCoreEligible && \(!isFinite\(_existingSnapshotMs\)/.test(dataRuntime)) {
-  throw new Error('runtime cycle regression: loader publication/clock gate is missing');
-}
-
 const quote = (symbol) => (snapshot.quotes || []).find((row) => row.instrumentId === symbol) || null;
 const macro = data.macro || {};
 const snapshotAudit = assessPublishedSnapshot({ dataArtifact: data, snapshotArtifact: snapshot, statusArtifact: snapshotStatus });
@@ -814,35 +785,21 @@ const cpiObservation = macro._bls?.series?.cpi?.observedAt;
 const cpiComparisonBlocked = cpiGap && cpiObservation && (!macro._asOf_cpi || cpiObservation > macro._asOf_cpi);
 add('E1', 'CPI / PCE', pceReleaseAt, 'monthly', `CPI=${macro.cpi ?? '—'} (obs ${macro._asOf_cpi || '—'}, ${macro._freshness_cpi || 'unknown'}${cpiComparisonBlocked ? `; ${cpiObservation} year-over-year comparison unavailable: no ${cpiGap.missingPeriod} observation` : ''}) PCE=${macro.pce ?? '—'} (obs ${macro._asOf_pce || '—'}) corePCE=${macro.corePce ?? '—'} BEA=${bea.status || 'unavailable'} source=${macro._source_pce || macro._source || 'unknown'}`, pceForced || (cpiComparisonBlocked ? 'BLOCKED' : null));
 add('E2', 'Employment / wages / retail / housing', officialMacroFetchAt, 'monthly', `unemployment=${macro.unemployment ?? '—'} wage=${macro.usWageGrowth ?? '—'}; observation period is retained separately from fetch freshness`);
-// Derive the audit from the user-visible FOMC registry. A copied July
-// date made E3/E4 report STALE after the September decision was already shown.
-const eventStart = coreRuntime.indexOf('window.AIO_EVENT_FRESHNESS_REGISTRY = {');
-const eventEnd = coreRuntime.indexOf('\n};', eventStart);
-let fomc = null;
-if (eventStart >= 0 && eventEnd > eventStart) {
-  const sandbox = { window: {} };
-  runInNewContext(coreRuntime.slice(eventStart, eventEnd + 3), sandbox, { timeout: 1000 });
-  fomc = sandbox.window.AIO_EVENT_FRESHNESS_REGISTRY?.fomc || null;
-}
-const calendarFomc = coreRuntime.match(/'us-fomc':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*'([^']+)'[^}]*?sourceUrl:\s*'([^']+)'/);
-const calendarRate = coreRuntime.match(/'us-fed-rate':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*'([^']+)'[^}]*?sourceUrl:\s*'([^']+)'/);
-const calendarBokMatch = coreRuntime.match(/'kr-bok':\s*\{[^}]*lastRelease:\s*'([^']+)'\s*,\s*nextRelease:\s*(?:'([^']+)'|null)[^}]*sourceUrl:\s*'([^']+)'/);
-const calendarBok = calendarBokMatch
-  ? { lastRelease: calendarBokMatch[1], nextRelease: calendarBokMatch[2] ?? null, sourceUrl: calendarBokMatch[3] }
+const fomc = manualRefs.eventFreshnessRegistry?.fomc || null;
+const calReleases = manualRefs.macroCalendar?.releases || {};
+const calFomcRow = calReleases['us-fomc'] || null;
+const calRateRow = calReleases['us-fed-rate'] || null;
+const calBokRow = calReleases['kr-bok'] || null;
+const calendarFomc = calFomcRow ? [null, calFomcRow.lastRelease, calFomcRow.nextRelease, calFomcRow.sourceUrl] : null;
+const calendarRate = calRateRow ? [null, calRateRow.lastRelease, calRateRow.nextRelease, calRateRow.sourceUrl] : null;
+const calendarBok = calBokRow
+  ? { lastRelease: calBokRow.lastRelease, nextRelease: calBokRow.nextRelease ?? null, sourceUrl: calBokRow.sourceUrl }
   : null;
-// The official BOK meeting schedule (hand table, bok.or.kr) — decision dates, kept apart from the rate change table.
-const bokMeetings = (() => {
-  const start = coreRuntime.indexOf('window.AIO_MACRO_OFFICIAL_SCHEDULES = {');
-  const end = start < 0 ? -1 : coreRuntime.indexOf('\n};', start);
-  if (start < 0 || end < 0) return [];
-  const sandbox = { window: {} };
-  try { runInNewContext(coreRuntime.slice(start, end + 3), sandbox, { timeout: 1000 }); } catch (_) { return []; }
-  return Array.isArray(sandbox.window.AIO_MACRO_OFFICIAL_SCHEDULES?.['kr-bok']) ? sandbox.window.AIO_MACRO_OFFICIAL_SCHEDULES['kr-bok'] : [];
-})();
-const manualReference = extractManualReference(coreRuntime);
+const bokMeetings = Array.isArray(manualRefs.macroOfficialSchedules?.['kr-bok']) ? manualRefs.macroOfficialSchedules['kr-bok'] : [];
+const manualReference = manualRefs.manualReference || null;
 const bokPolicy = manualReference?.bokPolicy || null;
 const legacyBokEvidence = assessBokPolicyEvidence(bokPolicy, calendarBok, {
-  snapshotWired: hasBokSnapshotWiring(coreRuntime),
+  snapshotWired: Boolean(bokPolicy?.asOf && bokPolicy?.value != null),
   nowMs: now,
   meetings: bokMeetings
 });
@@ -880,9 +837,8 @@ add('G2', 'Global indices', quote('^GSPC')?.observedAt, 'daily', `SPX=${quote('^
 add('G3', 'Crypto', quote('BTC-USD')?.observedAt, 'daily', `BTC=${quote('BTC-USD')?.value ?? '—'} ETH=${quote('ETH-USD')?.value ?? '—'}`);
 
 const sourceChecks = {
-  fetchKrNaverQuotes: /async function fetchKrNaverQuotes\(/.test(read('src/data/providers/naver-kr.js')),
-  renderKrThemePerfBars: /renderKrThemePerfBars/.test(read('js/aio-kr-data.js')),
-  themeCatalystRetired: /KR_THEME_CATALYSTS_META[\s\S]{0,120}status:'unavailable'/.test(read('js/aio-kr-data.js'))
+  krMarketRegistry: fs.existsSync(path.join(root, 'content/registries/kr-market.json')),
+  v2PipelineConverter: fs.existsSync(path.join(root, 'v2/apps/pipeline/src/convert-v1.ts')),
 };
 const unknownSessions = (snapshot.quotes || []).filter((row) => !row.session || row.session === 'UNKNOWN');
 const dynamicOk = Object.values(sourceChecks).every(Boolean);

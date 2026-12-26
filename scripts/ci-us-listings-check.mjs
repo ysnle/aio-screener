@@ -126,15 +126,6 @@ check('v57.96 name candidates leave out warrants, rights and SPAC units, keep pa
   assert.deepEqual(client.searchUsListingNames(index, 'energy transfer').map((pick) => pick.symbol), ['ET'], 'partnership common units stay, a rights line goes');
   assert.equal(client.isDerivativeListingName('Plains All American Pipeline, L.P. - Common Units representing'), false);
 });
-check('v57.96 refused watchlist and holding names show listing candidates through one native owner (v58.76: price alerts retired)', () => {
-  const compat = read('src/app/compatibility-globals.js');
-  assert.match(compat, /window\._aioListingNameSuggestion = \(raw\) =>/);
-  assert.match(compat, /window\._aioToastWithNameHint = \(raw, message\) =>/);
-  assert.match(read('js/aio-workspace.js'), /else window\._aioToastWithNameHint\(ticker, ticker \+ ': 등록 종목·미국 상장 목록에서 찾지 못한 티커입니다/);
-  assert.match(read('js/aio-workspace.js'), /window\._aioToastWithNameHint\(pfRawTicker \|\| ticker, '"' \+ \(pfRawTicker \|\| ticker\) \+ '" 검증되지 않은 티커라 저장하지 않았습니다/, 'v57.96 a refused holding names its listing candidates through the shared toast');
-  assert.doesNotMatch(read('src/ui/chat/panel.js'), /function _aioAddAlert\b/);
-});
-
 const response = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null }, json: async () => JSON.parse(body), text: async () => body });
 const originalFetch = globalThis.fetch;
 await checkAsync('v57.81 isListedUsSymbol: listed through the lazy artifact, one request for many checks', async () => {
@@ -162,10 +153,9 @@ await checkAsync('v57.81 isListedUsSymbol: missing, offline or reshaped artifact
 globalThis.fetch = originalFetch;
 client.resetUsListingsCache();
 
-// 5. Wiring: producer, workflow, registries; not on the boot path.
+// 5. Wiring: producer, workflow, registries.
 const producer = read('scripts/build-us-listings.mjs');
 const workflow = read('.github/workflows/refresh-screener.yml');
-const workspace = read('js/aio-workspace.js');
 check('v57.81 producer keeps the previous artifact on any failure and refreshes daily', () => {
   assert.match(producer, /validateListing\(/);
   assert.match(producer, /previous file kept/);
@@ -182,17 +172,6 @@ check('v57.81 refresh-screener runs the producer with the SEC User-Agent and sta
 check('v57.81 lineage freshness policy and size budget registered', () => {
   assert.match(read('scripts/ci-data-lineage-audit.mjs'), /'us-listings\.json': \{ kind: 'exchange-listing-reference', timestamp: \['generatedAt'\], maxAgeHours: 24 \* 4 \}/);
   assert.match(read('scripts/ci-artifact-size-headroom-check.mjs'), /id: 'us-listings', bytes: size\('public-data\/us-listings\.json'\)/);
-});
-check('v57.81 the listing is not on the boot path (no preload, no precache, no boot fetch)', () => {
-  for (const rel of ['index.html', 'sw.js', 'src/app/bootstrap.js', 'js/aio-core.js', 'js/aio-data.js']) assert.ok(!read(rel).includes('us-listings.json'), `${rel} references us-listings.json`);
-  const compat = read('src/app/compatibility-globals.js');
-  assert.match(compat, /window\._aioCheckUsListing = \(symbol\) => isListedUsSymbol\(symbol\);/);
-});
-check('v57.81 portfolio entry: unknown symbols go through the listing; unavailable is not saved', () => {
-  const body = workspace.slice(workspace.indexOf('async function addPortfolioPosition'), workspace.indexOf('function removePosition'));
-  assert.match(body, /await window\._aioCheckUsListing\(pfListingSym\)/);
-  assert.match(body, /pfListing\.listed == null\) \{ showToast\([^;]*불러오지 못해 저장하지 않았습니다[^;]*\); return; \}/);
-  assert.match(body, /if \(pfListing\.listed === true\) \{ ticker = pfListingSym; isKnown = true; \}/);
 });
 
 // 6. Published artifact (absent until the first Actions run).
@@ -217,7 +196,7 @@ if (existsSync(outPath)) {
     const { readScreenerDb } = await load('scripts/lib/classic-registries.mjs');
     const published = JSON.parse(readFileSync(outPath, 'utf8'));
     const still = delistedInUniverse(published, readScreenerDb({ rootDir: root }));
-    assert.deepEqual(still, [], `remove from js/aio-data.js SCREENER_DB, then node scripts/sync-screener-universe.mjs: ${still.join(', ')}`);
+    assert.deepEqual(still, [], `remove from content/registries/screener-db.json, then node scripts/sync-screener-universe.mjs: ${still.join(', ')}`);
     assert.deepEqual(delistedInUniverse({ meta: { coverage: { coreMissing: ['AES', 'tech'] } } }, [{ sym: 'AES' }, { sym: 'TECH' }, { sym: 'AAPL' }]), ['AES', 'TECH']);
   });
 } else {

@@ -12,25 +12,23 @@ last_verified: 2026-12-24
 ## Application
 
 - Version: `v61.18`
-- Architecture: `hybrid-static-shell-native-esm`
-- Active routes: 20 (source: `architecture/route-owners.json`)
-- App shell: 4,759 lines / 368,698 bytes
+- Architecture: `v2-react-ts-monorepo-plus-actions-producers`
+- Active routes: 6 (source: `v2/apps/web/src/App.tsx`)
+- App shell: 34 lines / 1,770 bytes
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `index.html` | 4,759 | 368,698 |
-| `js/aio-core.js` | 9,010 | 561,330 |
-| `js/aio-data.js` | 4,033 | 279,322 |
-| `js/aio-ui.js` | 1,041 | 58,402 |
-| `src/ui/chat/panel.js` | 2,435 | 177,891 |
-| `js/aio-tests.js` | 5,375 | 427,222 |
-| `js/aio-glossary.js` | 430 | 125,984 |
+| `v2/apps/web/src/App.tsx` | 337 | 12,446 |
+| `v2/apps/pipeline/src/convert-v1.ts` | 583 | 25,708 |
+| `cloudflare-worker-proxy.js` | 1,808 | 115,608 |
+| `worker/data-plane.js` | 572 | 40,463 |
+| `scripts/fetch-data.mjs` | 394 | 34,105 |
 
 ## Workspace
 
-- Context documents: 32; use the AGENTS.md routing table to select references.
+- Context documents: 30; use the AGENTS.md routing table to select references.
 - Skills: 8; command wrappers: 10; agent profiles: 5.
-- Workflows: 18; CI scripts: 226.
+- Workflows: 16; CI scripts: 110.
 - Ledgers: latest rule R756; latest postmortem P3128; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 

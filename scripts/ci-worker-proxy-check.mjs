@@ -319,6 +319,21 @@ async function main() {
     } finally { globalThis.fetch = realFetch; }
   }
 
+  // ── Worker cache lifetimes (migrated from retired SW cache-policy gate) ────
+  {
+    const dataPlane = readFileSync(new URL('../worker/data-plane.js', import.meta.url), 'utf8');
+    const proxyTtl = source.match(/const _cacheTtl = _isNews \? (\d+) : (\d+);/);
+    check('QA-CRED-16 proxy Worker news/quote _cacheTtl stays 1800s / 120s and feeds browser Cache-Control',
+      !!proxyTtl && Number(proxyTtl[1]) === 1800 && Number(proxyTtl[2]) === 120
+        && /'Cache-Control': response\.ok && !hollow \? `public, max-age=\$\{_cacheTtl\}` : 'no-store'/.test(source),
+      proxyTtl?.slice(1));
+    const dpHeader = dataPlane.match(/'Cache-Control': status === 200 \? 'public, max-age=(\d+), stale-while-revalidate=(\d+)' : 'no-store'/);
+    const kvTtl = dataPlane.match(/const PUBLIC_READ_CACHE_TTL_SECONDS = (\d+);/);
+    check('QA-CRED-16 data-plane Worker /quotes max-age (30s), SWR (120s), and KV read cacheTtl (30s) agree',
+      !!dpHeader && !!kvTtl && Number(dpHeader[1]) === 30 && Number(dpHeader[2]) === 120 && Number(kvTtl[1]) === 30,
+      { header: dpHeader?.slice(1), kvTtl: kvTtl?.[1] });
+  }
+
   if (errors.length) {
     console.error('Worker proxy contract failed:');
     errors.forEach((error) => console.error(' - ' + error));

@@ -64,12 +64,8 @@ const macro = await import('./producer/macro-history.mjs');
 // R4: producer-only files stay off Pages; the unread score backtest is rebuilt at most daily.
 {
   const pages = read('.github/workflows/pages-deploy.yml');
-  const manifest = JSON.parse(read('public-artifact-manifest.json'));
-  const sw = read('sw.js');
   for (const file of ['sec-fundamentals-extended.json', 'telegram-observed.json', 'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json', 'operations-slo-window.json']) {
     check(`v59.70 R4 Pages excludes producer-only ${file}`, pages.includes(`--exclude '${file}'`));
-    check(`v59.70 R4 the public artifact manifest lists ${file} as excluded`, manifest.excludedFromPagesArtifact.includes(`public-data/${file}`));
-    check(`v59.70 R4 the service worker never precaches excluded ${file}`, !sw.includes(file));
   }
   const fetchData = read('scripts/fetch-data.mjs');
   const due = fetchData.match(/export function scoreBacktestDue\([\s\S]*?\n\}/)?.[0];
@@ -238,7 +234,7 @@ const calendars = await import('./lib/official-calendars.mjs');
   const code = (dir) => fs.readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) => entry.isDirectory()
     ? (entry.name === 'node_modules' || entry.name === 'fixtures' ? [] : code(`${dir}/${entry.name}`)) : /\.(?:m?js)$/.test(entry.name) ? [`${dir}/${entry.name}`] : []);
   const CBOE_CALL = /cboe\.com\/data\/mktstat|cdn\.cboe\.com|TOTAL PUT\/CALL RATIO|_lastPutCallPayload\s*=|putCallOk\s*:|\bputCall\s*:\s*(?:putCall|data\.putCall)/;
-  const hits = [...code('scripts'), ...code('src'), ...code('js'), 'cloudflare-worker-proxy.js'].filter((rel) => rel !== 'scripts/ci-data-audit-contract-check.mjs')
+  const hits = [...code('scripts'), ...code('src'), 'cloudflare-worker-proxy.js'].filter((rel) => rel !== 'scripts/ci-data-audit-contract-check.mjs')
     .filter((rel) => read(rel).split('\n').some((line) => !/^\s*(?:\/\/|\*)/.test(line) && CBOE_CALL.test(line)));
   check('v59.70 Cboe: no code calls Cboe or publishes put/call', hits.length === 0, hits.join(', '));
   // ui-states' 11/4 report: the credit axis, its fields and the cross readings still took put/call. The credit state must not
@@ -287,17 +283,16 @@ const calendars = await import('./lib/official-calendars.mjs');
   // cross-asset moves, earnings reactions, the money-flow growth basket and market-day facts read SOXX; the smh history
   // column stays data only. A domain or UI module that reads the 'smh' field again fails. listing-close.js is outside the
   // rule: it maps each listing to its own close column (the SMH page's own fallback close), never a semiconductor gauge.
-  const { INDEX_STRIP } = await import('../src/ui/components/home-index-strip.js');
   const { LEVEL_FIELDS } = await import('../src/domain/market/indices/index-levels.js');
   const { CHART_INDEXES } = await import('../src/domain/technical/market-charts.js');
-  check('v59.70 SOXX: the home semiconductor card, index levels and charts are SOXX', INDEX_STRIP.some((row) => row.sym === 'SOXX' && row.close === 'sox' /* v60.85: the card prints the SOX index the sentences name; SOXX draws its spark */) && !INDEX_STRIP.some((row) => row.sym === 'SMH')
-    && LEVEL_FIELDS.some(([field]) => field === 'soxx') && CHART_INDEXES.some(([field]) => field === 'soxx') && ![...LEVEL_FIELDS, ...CHART_INDEXES].some(([field]) => field === 'smh'));
+  check('v59.70 SOXX: index levels and charts are SOXX',
+    LEVEL_FIELDS.some(([field]) => field === 'soxx') && CHART_INDEXES.some(([field]) => field === 'soxx') && ![...LEVEL_FIELDS, ...CHART_INDEXES].some(([field]) => field === 'smh'));
   const SMH_FIELD = /['"]smh['"]|\.smh\b|\bsmh\s*:/;
   const jsFiles = (dir) => fs.readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) => entry.isDirectory()
     ? jsFiles(`${dir}/${entry.name}`) : /\.(?:m?js)$/.test(entry.name) ? [`${dir}/${entry.name}`] : []);
-  const smhReads = [...jsFiles('src/domain'), ...jsFiles('src/ui')].filter((rel) => !/^src\/domain\/(?:research|knowledge)\/|history-session\.js$|session\/listing-close\.js$/.test(rel))
+  const smhReads = jsFiles('src/domain').filter((rel) => !/^src\/domain\/(?:research|knowledge)\/|history-session\.js$|session\/listing-close\.js$/.test(rel))
     .flatMap((rel) => read(rel).split('\n').map((line, index) => ({ rel, line, index })).filter(({ line }) => !/^\s*(?:\/\/|\*)/.test(line) && SMH_FIELD.test(line)).map(({ rel, index }) => `${rel}:${index + 1}`));
-  check('v59.70 SOXX: no screen reads the smh history column', smhReads.length === 0, smhReads.join(', '));
+  check('v59.70 SOXX: no domain module reads the smh history column', smhReads.length === 0, smhReads.join(', '));
   check('v59.70 SOXX: the 무슨 일이 있었나 semiconductor bar is SOXX (v60.85: named by its fund symbol, display-names.js seriesName)', bars.some((bar) => bar.id === 'soxx' && bar.label === 'SOXX(ETF)') && !bars.some((bar) => bar.id === 'smh'), JSON.stringify(bars.map((bar) => bar.id)));
 }
 

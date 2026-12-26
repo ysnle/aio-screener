@@ -131,10 +131,7 @@ check('v59.70 2 the day account passes over the untranslated report', !cited.som
 // with no date, while 오늘's 오늘의 핵심 labelled the same cards "11/16 마감". One label, from the account, on both screens.
 {
   const dated = buildDayAccount({ facts, links: [], sessions: { us: '2026-11-16' } });
-  const read = (file) => readFileSync(join(root, file), 'utf8');
-  // v60.85: 오늘의 핵심 left 오늘; 브리핑 is the one screen printing the account's label.
-  const usesLabel = ['src/ui/components/briefing-day.js'].filter((file) => /account\.asOf\b/.test(read(file)));
-  check('v60.26 the day account carries the one dated label 브리핑 prints', dated.asOf === '11/16 마감' && usesLabel.length === 1, JSON.stringify({ asOf: dated.asOf, usesLabel }));
+  check('v60.26 the day account carries the one dated label', dated.asOf === '11/16 마감', JSON.stringify({ asOf: dated.asOf }));
 }
 
 report();

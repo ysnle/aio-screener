@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const write = process.argv.includes('--write');
 const BASELINE_PATH = '_context/patch-comment-baseline.json';
-const SCAN = ['src', 'js'];
+const SCAN = ['src'];
 const TAG = /\b(?:v(?:5[2-9]|[6-9]\d)\.\d{1,2}|P[1-9]\d{3})\b/;
 
 /** Comment lines (// … and lines inside /* … *\/ blocks) that name a release or a P id. */

@@ -57,11 +57,11 @@ function resolveTarget(argv) {
     const name = symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = `(function\\*?\\s+${name}\\b|\\b(const|let|var)\\s+${name}\\s*=|^\\s*${name}\\s*\\(.*\\)\\s*\\{)`;
     let hits = '';
-    try { hits = git('grep', '-n', '-E', pattern, '--', 'src', 'js', 'scripts', 'index.html', 'worker'); } catch { hits = ''; }
-    // git grep sorts by path; the product definition in src/ wins over a same-named helper in a gate script.
-    const rank = (hit) => ['src/', 'js/', 'worker/', 'index.html', 'scripts/'].findIndex((prefix) => hit.startsWith(prefix));
+    try { hits = git('grep', '-n', '-E', pattern, '--', 'src', 'v2', 'scripts', 'worker'); } catch { hits = ''; }
+    // git grep sorts by path; the product definition in src/ or v2/ wins over a same-named helper in a gate script.
+    const rank = (hit) => ['src/', 'v2/', 'worker/', 'scripts/'].findIndex((prefix) => hit.startsWith(prefix));
     const first = hits.split('\n').filter(Boolean).sort((a, b) => rank(a) - rank(b))[0];
-    if (!first) throw new Error(`no definition of ${symbol} found in src/ js/ scripts/ index.html worker/`);
+    if (!first) throw new Error(`no definition of ${symbol} found in src/ v2/ scripts/ worker/`);
     const [file, line] = first.split(':');
     const start = Number(line);
     return { file, start: commentStart(file, start), end: definitionEnd(file, start), symbol };

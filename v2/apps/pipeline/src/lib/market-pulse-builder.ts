@@ -7,27 +7,16 @@ import {
   type CrossAssetDivergence,
   type GlobalFxBoard,
   type GlobalFxItem,
-  type IndexCard,
   type InvestorFocusItem,
   type IsoDay,
-  type IsoTimestamp,
-  type KrInvestorFlowBucket,
-  type KrInvestorFlowSummary,
-  type LiveSessionPulse,
-  type LiveSessionQuote,
   type MarketBreadthSnapshot,
   type MarketCheckpoint,
-  type MarketFlowMap,
-  type MarketFlowNode,
   type NarrativeSample,
   type PsychologyPulse,
   type RallyTracking,
-  type RegimeSummary,
   type ResearchReferenceGroup,
   type ResearchReferenceRow,
-  type ScenarioEventBranch,
   type SovereignRateItem,
-  type ThemesSnapshot,
 } from '@aio/contracts';
 import type { V1HistoryInput } from '../history-converter';
 import { latestValid, pctChangeSessionsBack, recentValidPoints, smaValid } from '../history-converter';
@@ -203,12 +192,15 @@ export function buildCrossAssetDivergence(
       ? `${summaryParts.join(' · ')} — 위험자산 반등과 별개로 금리·달러·유가에서 긴축 경계감이 남아 있어 지속성을 확인해야 합니다.`
       : `${summaryParts.join(' · ')} — 교차자산 간 금융여건 신호를 함께 점검합니다.`;
 
+  const dgs3m5d = deltaAbsSessionsBack(history, 'dgs3mo', 5, through);
+  const dgs2_5d = deltaAbsSessionsBack(history, 'dgs2', 5, through);
+
   const signals: CrossAssetDivergence['signals'] = [
     {
       id: 'dgs3mo',
       label: '미국채 3개월',
       valueText: dgs3m !== null ? `${dgs3m.toFixed(2)}%` : '—',
-      delta5dText: fmtSignedBp(deltaAbsSessionsBack(history, 'dgs3mo', 5, through) !== null ? deltaAbsSessionsBack(history, 'dgs3mo', 5, through)! * 100 : null),
+      delta5dText: fmtSignedBp(dgs3m5d !== null ? dgs3m5d * 100 : null),
       delta20dText: fmtSignedBp(dgs3m20d !== null ? dgs3m20d * 100 : null),
       tone: dgs3m20d !== null && dgs3m20d > 0.1 ? 'bad' : 'muted',
       reading: dgs3m20d !== null && dgs3m20d > 0.1 ? '단기 정책금리 경계 상승' : '단기물 박스권',
@@ -217,7 +209,7 @@ export function buildCrossAssetDivergence(
       id: 'dgs2',
       label: '미국채 2년',
       valueText: dgs2 !== null ? `${dgs2.toFixed(2)}%` : '—',
-      delta5dText: fmtSignedBp(deltaAbsSessionsBack(history, 'dgs2', 5, through) !== null ? deltaAbsSessionsBack(history, 'dgs2', 5, through)! * 100 : null),
+      delta5dText: fmtSignedBp(dgs2_5d !== null ? dgs2_5d * 100 : null),
       delta20dText: fmtSignedBp(dgs2_20d !== null ? dgs2_20d * 100 : null),
       tone: dgs2_20d !== null && dgs2_20d > 0.15 ? 'bad' : dgs2 !== null && dgs2 > 4.7 ? 'warn' : 'muted',
       reading: dgs2 !== null && dgs2 > 4.7 ? '인상·고금리 장기화 반영' : '정책 민감도 안정',
@@ -868,15 +860,18 @@ export function buildGlobalFxBoard(params: {
     const isNearExtreme: GlobalFxItem['isNearExtreme'] =
       rangePct >= 88 ? 'high' : rangePct <= 12 ? 'low' : 'mid';
     const note = isNearExtreme === 'high' ? meta.highNote : isNearExtreme === 'low' ? meta.lowNote : meta.midNote;
+    const chg5dRaw = pctChangeSessionsBack(history, meta.id, 5, session);
+    const chg20dRaw = pctChangeSessionsBack(history, meta.id, 20, session);
+    const chg60dRaw = pctChangeSessionsBack(history, meta.id, 60, session);
     currencies.push({
       id: meta.id,
       label: meta.label,
       value: roundTo(last.value, meta.decimals),
       decimals: meta.decimals,
       asOf: last.asOf,
-      chg5dPct: pctChangeSessionsBack(history, meta.id, 5, session) !== null ? roundTo(pctChangeSessionsBack(history, meta.id, 5, session)!, 2) : null,
-      chg20dPct: pctChangeSessionsBack(history, meta.id, 20, session) !== null ? roundTo(pctChangeSessionsBack(history, meta.id, 20, session)!, 2) : null,
-      chg60dPct: pctChangeSessionsBack(history, meta.id, 60, session) !== null ? roundTo(pctChangeSessionsBack(history, meta.id, 60, session)!, 2) : null,
+      chg5dPct: chg5dRaw !== null ? roundTo(chg5dRaw, 2) : null,
+      chg20dPct: chg20dRaw !== null ? roundTo(chg20dRaw, 2) : null,
+      chg60dPct: chg60dRaw !== null ? roundTo(chg60dRaw, 2) : null,
       range1yMin: roundTo(min, meta.decimals),
       range1yMax: roundTo(max, meta.decimals),
       range1yPct: Math.max(0, Math.min(100, rangePct)),

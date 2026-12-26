@@ -7,23 +7,12 @@ import { runSections } from './lib/gate-sections.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const atlas = read('src/ui/pages/atlas.js');
-// 2026-10-05 리서치 라이브러리: the atlas renders through one contents·document·connections shell; reading text
-// lives in story modules, and sources/freshness/discovery chips are verified here rather than shown to readers.
-const industryView = read('src/ui/knowledge/industry-view.js');
-const routeHubs = read('src/ui/navigation/route-hubs.js');
 const { FOUNDATION_STORIES, FOUNDATION_HIDDEN_MODULES } = await import('../src/domain/knowledge/foundation-stories.js');
 const { readAtlasCopySource, readIndustryStories } = await import('./lib/research-content.mjs');
 const { INDUSTRY_NODE_STORIES, INDUSTRY_DOMAIN_STORIES } = readIndustryStories();
 const atlasCopy = readAtlasCopySource();
-const capabilityLoader = read('src/ui/knowledge/capability-loader.js');
 const suppliedMaterials = read('src/domain/research/supplied-materials.js');
-const principles = read('src/ui/pages/principles.js');
-const index = read('index.html');
-const core = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
 const routes = read('src/app/routes.js');
-const slices = read('src/app/vertical-slices.js');
-const bootstrap = read('src/app/bootstrap.js');
 const data = JSON.parse(read('public-data/atlas/index.json'));
 const research = JSON.parse(read('public-data/atlas/source-packets.json'));
 const foundations = JSON.parse(read('public-data/atlas/foundations.json'));
@@ -61,35 +50,24 @@ await runSections('atlas-contract', [
 ['atlas', async () => {
 const required = [
   ['route', routes.includes("'atlas'")],
-  ['slice', slices.includes("vs13-atlas")],
-  ['bootstrap dynamic import', bootstrap.includes("loader: () => import('../ui/pages/atlas.js')")],
-  ['bootstrap mount', bootstrap.includes("modules.atlas")],
-  ['index page', index.includes('id="page-atlas"')],
-  ['index content sink', index.includes('data-atlas-content')],
-  ['Korean industry-map name', routeHubs.includes("{ id: 'atlas', label: '산업 지도' }") && core.includes("label: '산업 지도'") && read('content/research/principles/catalog.json').includes('"routeLabel": "산업 지도 열기"') && !/AI 시대 지식 지도/.test(index + core + principles + atlas) && !index.includes('>AI Era Atlas</') && !core.includes("label: 'AI Era Atlas'")],
-  ['factory', atlas.includes('export function createAtlasPage')],
+  ['Korean industry-map label in catalog', read('content/research/principles/catalog.json').includes('"routeLabel": "산업 지도 열기"')],
   ['reference-connected state', data.status === 'REFERENCE_CONNECTED' && data.researchArtifact === 'public-data/atlas/source-packets.json'],
   ['telegram discovery boundary', data.telegram.role === 'DISCOVERY'],
-  ['player/product reference registry', atlas.includes('PLAYER_PRODUCT_URL') && industryView.includes('function rolesBlock') && industryView.includes('기업별 역할과 위치') && data.playerProductArtifact === 'public-data/atlas/player-product-registry.json' && playerProduct.status === 'ROLE_REFERENCE_ONLY'],
-  ['evidence reconciled but not shown as reader chrome', atlas.includes('createEvidenceRegistry') && atlas.includes('evidenceById') && atlas.includes('const stripReferenceChrome') && !/atlas-reference-source-link|출처/.test(industryView)],
-  ['capability-level artifact loading', atlas.includes('createKnowledgeCapabilityBatchLoader') && capabilityLoader.includes('loadKnowledgeCapabilities') && !atlas.includes('Promise.all([')],
-  ['no current promotion', atlas.includes('publishedCurrentClaims') || data.publishedCurrentClaims === 0],
-  ['domain source packets', atlas.includes('DOMAIN_PACKETS_URL') && atlas.includes('domainPackets') && data.domainSourcePacketArtifact === 'public-data/atlas/domain-source-packets.json'],
-  ['domain claim ledger', atlas.includes('DOMAIN_CLAIMS_URL') && atlas.includes('claimLedger') && data.domainClaimLedgerArtifact === 'public-data/atlas/domain-claim-ledger.json'],
-  ['taxonomy node coverage', atlas.includes('TAXONOMY_COVERAGE_URL') && atlas.includes('nodeCoverage') && data.taxonomyNodeCoverageArtifact === 'public-data/atlas/taxonomy-node-coverage.json'],
-  ['deep taxonomy', atlas.includes('DEEP_TAXONOMY_URL') && atlas.includes('createDeepTaxonomyView') && data.deepTaxonomyArtifact === 'public-data/atlas/deep-taxonomy.json'],
-  ['telegram discovery digest stays out of the reading surface', atlas.includes('TELEGRAM_REFERENCE_URL') && data.telegramReferenceArtifact === 'public-data/telegram-digest.json' && !/텔레그램|Telegram/.test(industryView)],
-  ['player/product currentness overlay', atlas.includes('PLAYER_PRODUCT_CURRENTNESS_URL') && atlas.includes('mergePlayerProductCurrentness') && data.playerProductCurrentnessArtifact === 'public-data/atlas/player-product-currentness.json'],
-  ['dated primary evidence ledger', atlas.includes('CURRENT_EVIDENCE_LEDGER_URL') && data.currentEvidenceLedgerArtifact === 'public-data/atlas/current-evidence-ledger.json'],
-  ['supplied material bridge', atlas.includes('createSuppliedMaterialBridge') && suppliedMaterials.includes('market-principles') && suppliedMaterials.includes('institutional-flow') && suppliedMaterials.includes('ai-era-economics')],
-  ['relationship guide consumer', atlas.includes('KNOWLEDGE_RELATIONSHIP_GUIDES_URL') && industryView.includes('function renderRelationshipGuide') && industryView.includes("'관계 가이드'") && data.relationshipGuideArtifact === 'public-data/knowledge/relationship-guides.json'],
-  ['safe dom', atlas.includes('replaceChildren') && !atlas.includes('innerHTML')]
+  ['player/product reference registry', data.playerProductArtifact === 'public-data/atlas/player-product-registry.json' && playerProduct.status === 'ROLE_REFERENCE_ONLY'],
+  ['no current promotion', data.publishedCurrentClaims === 0],
+  ['domain source packets', data.domainSourcePacketArtifact === 'public-data/atlas/domain-source-packets.json'],
+  ['domain claim ledger', data.domainClaimLedgerArtifact === 'public-data/atlas/domain-claim-ledger.json'],
+  ['taxonomy node coverage', data.taxonomyNodeCoverageArtifact === 'public-data/atlas/taxonomy-node-coverage.json'],
+  ['deep taxonomy', data.deepTaxonomyArtifact === 'public-data/atlas/deep-taxonomy.json'],
+  ['telegram discovery artifact', data.telegramReferenceArtifact === 'public-data/telegram-digest.json'],
+  ['player/product currentness overlay', data.playerProductCurrentnessArtifact === 'public-data/atlas/player-product-currentness.json'],
+  ['dated primary evidence ledger', data.currentEvidenceLedgerArtifact === 'public-data/atlas/current-evidence-ledger.json'],
+  ['supplied material bridge', suppliedMaterials.includes('market-principles') && suppliedMaterials.includes('institutional-flow') && suppliedMaterials.includes('ai-era-economics')],
+  ['relationship guide artifact', data.relationshipGuideArtifact === 'public-data/knowledge/relationship-guides.json']
 ];
-if (/^import\s+\{[^\n]*createAtlasPage[^\n]*from\s+['"]\.\.\/ui\/pages\/atlas\.js['"]/m.test(bootstrap)) errors.push('atlas page returned to the initial static module graph');
 required.forEach(([label, ok]) => { if (!ok) errors.push(label); });
 if (data.packets !== 11 || data.reviewedNodes !== 0 || data.candidateNodes !== 12 || data.taxonomyDomains !== 19 || data.taxonomyNodes !== 95 || data.evidenceClaims !== 14 || data.primarySources !== 23 || data.foundationLayers !== 7 || data.foundationModules !== 48) errors.push('reference data counts');
-if (!atlas.includes('renderIndustryPage') || !atlas.includes('RESEARCH_URL') || !atlas.includes('FOUNDATIONS_URL') || !atlas.includes('FOUNDATIONS_LESSONS_URL') || !atlas.includes('DOMAIN_GUIDES_URL') || !atlas.includes('createDomainGuide') || !industryView.includes('createResearchShell')) errors.push('research view connection');
-if (!atlas.includes('ATLAS_CONCEPT_GUIDES') || !atlas.includes('loadArtifactUrl(root, INDUSTRY_STORIES_URL') || !industryView.includes('foundationStory(state.selectedModuleId)') || !industryView.includes("'산업 지도'") || !industryView.includes("'AI 기초'") || atlasCopy.FOUNDATION_LAYER_DISPLAY?.F0?.title !== '문제·학습·시스템의 공통 언어') errors.push('user-facing atlas explanations, complete foundation layers, or discovery boundary');
+if (atlasCopy.FOUNDATION_LAYER_DISPLAY?.F0?.title !== '문제·학습·시스템의 공통 언어') errors.push('foundation layer display copy drifted');
 if (foundations.status !== 'REFERENCE_CONNECTED' || foundations.layers.length !== 7 || foundations.moduleIndex.length !== 48 || foundations.publication !== 'EDUCATIONAL_REFERENCE_ONLY' || foundations.lessonContract?.visualizationStatus !== 'CONCEPT_FRAME_CONNECTED' || foundations.lessonContract?.shortFormStatus !== 'AUTHORED_REFERENCE_CONNECTED' || foundations.lessonContract?.shortFormArtifact !== 'public-data/atlas/foundation-lessons.json' || foundations.lessonContract?.longFormStatus !== 'AUTHORED_REFERENCE_CONNECTED') errors.push('curriculum artifact counts or publication boundary');
 if (data.foundationLessonArtifact !== 'public-data/atlas/foundation-lessons.json' || data.authoredFoundationLessons !== 48 || foundationLessons.status !== 'REFERENCE_CONNECTED' || foundationLessons.publication !== 'EDUCATIONAL_REFERENCE_ONLY' || foundationLessons.shortFormStatus !== 'AUTHORED_REFERENCE_CONNECTED' || ![SOURCE_PRESERVED_STATUS, SEMANTIC_REFERENCE_STATUS].includes(foundationLessons.longFormStatus) || foundationAuthoringContract.mode !== foundationLessons.longFormStatus || foundationLessons.lessons.length !== 48 || foundationLessons.authoringContract?.coverage !== '48/48 modules have an authored definition, mechanism, example, failure boundary, question, visualization and direct sourceIds linkage; sourceCoverage remains a compatibility audit map' || Object.keys(foundationLessons.sourceCoverage || {}).length !== 18 || foundationLessons.sourceCatalog?.length !== 22) errors.push('authored foundation lesson artifact counts or publication boundary');
 if (foundationAuthoringContract.failures.length) errors.push(`foundation authoring contract: ${foundationAuthoringContract.failures.join('; ')}`);
@@ -114,7 +92,6 @@ const invalidRepresentativeMappings = taxonomyCoverage.nodes.filter((node) => {
 if (invalidConnectedTaxonomyNodes.length || invalidFlowBoundaryNodes.length || unresolvedTaxonomySources.length || invalidRepresentativeMappings.length) errors.push(`taxonomy reconciliation integrity: disconnected=${invalidConnectedTaxonomyNodes.length}, invalidFlowBoundary=${invalidFlowBoundaryNodes.length}, unresolvedSources=${unresolvedTaxonomySources.length}, invalidRepresentatives=${invalidRepresentativeMappings.length}`);
 const unresolvedDomainClaimSources = domainClaims.claims.flatMap((claim) => (claim.sourceIds || []).filter((sourceId) => !atlasSourceIds.has(sourceId)).map((sourceId) => `${claim.id}:${sourceId}`));
 if (domainClaims.claims.some((claim) => claim.currentnessPolicy !== 'NOT_APPLICABLE_STRUCTURAL_REFERENCE') || unresolvedDomainClaimSources.length) errors.push(`domain structural-claim integrity: currentness=${domainClaims.claims.filter((claim) => claim.currentnessPolicy !== 'NOT_APPLICABLE_STRUCTURAL_REFERENCE').length}, unresolvedSources=${unresolvedDomainClaimSources.length}`);
-if (!industryView.includes('산업 지도를 불러오는 중입니다.') || atlas.includes('source seed') || /data-atlas-value="[^"]*">[a-z-]+</.test(industryView)) errors.push('taxonomy loading state or internal-id presentation contract');
 const deepBranchCount = deepTaxonomy.topics.reduce((sum, topic) => sum + (topic.branches?.length || 0), 0);
 const deepAnchorIds = new Set(deepTaxonomy.topics.flatMap((topic) => topic.anchorNodeIds || []));
 const deepCorpus = JSON.stringify(deepTaxonomy);
@@ -143,7 +120,7 @@ if (data.deepTaxonomyTopics !== 10 || data.deepTaxonomyBranches !== 50 || data.d
   if (literalFour(fixtures[2][0])) errors.push('v60.18 telegram fixture: the literal-4 rule unexpectedly accepts the post-retirement digest');
 }
 if (data.referencePlayers !== 21 || data.referenceProducts !== 22 || data.referenceSources !== 23 || playerProduct.players.length !== 21 || playerProduct.products.length !== 22 || playerProduct.sources.length !== 23 || playerProduct.publication !== 'EDUCATIONAL_REFERENCE_ONLY') errors.push('player/product registry counts or publication boundary');
-if (data.playerProductCurrentnessArtifact !== 'public-data/atlas/player-product-currentness.json' || data.currentnessPlayers !== 21 || data.currentnessProducts !== 22 || currentness.status !== 'REFERENCE_CURRENTNESS_CONNECTED' || currentness.players.length !== 21 || currentness.products.length !== 22 || currentness.products.some((product) => !product.productionStatus || !product.asOf || !product.statusBasis) || currentness.freshnessStatus !== 'CADENCE_JUDGED_AT_RUNTIME' || currentness.coverage?.officialCheckedRows !== 43 || currentness.coverage?.currentNumericClaims !== 0 || currentness.coverage?.productionVolumeClaims !== 0 || currentness.coverage?.generationSpecificVerifiedClaims !== 0 || currentness.coverage?.financialClaims !== 0 || !atlas.includes('mergePlayerProductCurrentness')) errors.push('player/product currentness coverage or freshness boundary');
+if (data.playerProductCurrentnessArtifact !== 'public-data/atlas/player-product-currentness.json' || data.currentnessPlayers !== 21 || data.currentnessProducts !== 22 || currentness.status !== 'REFERENCE_CURRENTNESS_CONNECTED' || currentness.players.length !== 21 || currentness.products.length !== 22 || currentness.products.some((product) => !product.productionStatus || !product.asOf || !product.statusBasis) || currentness.freshnessStatus !== 'CADENCE_JUDGED_AT_RUNTIME' || currentness.coverage?.officialCheckedRows !== 43 || currentness.coverage?.currentNumericClaims !== 0 || currentness.coverage?.productionVolumeClaims !== 0 || currentness.coverage?.generationSpecificVerifiedClaims !== 0 || currentness.coverage?.financialClaims !== 0) errors.push('player/product currentness coverage or freshness boundary');
 // Codex audit F17: one currentness policy — the artifact carries dates and points at the runtime cadence; it does
 // not keep its own review window beside knowledge-cadence.js.
 {
@@ -244,83 +221,12 @@ for (const product of playerProduct.products) {
   if (product.productionStatus !== null || product.asOf !== null) invalidReferenceEdges.push(`product:${product.productId}:currentness`);
 }
 if (invalidReferenceEdges.length) errors.push(`player/product reference edges invalid: ${invalidReferenceEdges.join(',')}`);
-if (!atlas.includes('article identity mismatch') || !atlas.includes('validateCurrentObservationsArtifact') || !atlas.includes('applySafeExternalLink')) errors.push('atlas runtime artifact identity/schema/URL safety gates are missing');
-// A player listed on a node with no product mapped there is company-level role context, not a
-// supplier of that node. The role block groups the two apart, shows the registry's own boundary, keeps the production
-// stage hidden (the boundary withholds it), and shows registry ids in Korean.
+// Value-chain layer domain/story-layer mapping integrity (pure domain contract).
 {
-  const { rolesBlock, ROLE_LABELS, PRODUCT_CATEGORY_LABELS } = await import('../src/ui/knowledge/industry-view.js');
-  const registry = JSON.parse(read('public-data/atlas/player-product-registry.json'));
-  const missingRoles = [...new Set(registry.players.flatMap((player) => player.roleIds || []))].filter((id) => !ROLE_LABELS[id]);
-  const missingCategories = [...new Set(registry.products.map((product) => product.category).filter(Boolean))].filter((id) => !PRODUCT_CATEGORY_LABELS[id]);
-  if (missingRoles.length || missingCategories.length) errors.push(`P1524 registry ids without a Korean label: ${[...missingRoles, ...missingCategories].join(', ')}`);
-  const makeNode = (tag) => ({ tag, className: '', textContent: '', dataset: {}, children: [], appendChild(child) { this.children.push(child); return child; }, append(...kids) { kids.forEach((kid) => this.children.push(kid)); }, setAttribute() {} });
-  const doc = { createElement: makeNode, createTextNode: (text) => ({ tag: '#text', textContent: text, children: [] }) };
-  const textOf = (node) => (node.textContent || '') + (node.children || []).map(textOf).join('');
-  const groups = (nodeId) => {
-    const block = rolesBlock(doc, { id: nodeId }, registry);
-    const found = { product: [], reference: [], text: block ? textOf(block) : '', listText: '' };
-    (block?.children || []).filter((child) => /rl-role-group/.test(child.className)).forEach((group) => {
-      const kind = /rl-role-product/.test(group.className) ? 'product' : 'reference';
-      found[kind] = group.children[1].children.map((li) => li.dataset.atlasPlayerId || li.dataset.atlasProductId);
-      found.listText += textOf(group);
-    });
-    return found;
-  };
-  const cxl = groups('memory-cxl');
-  const photonic = groups('future-photonic-compute');
-  const equipment = groups('resources-industrial-equipment');
-  const rareEarths = groups('resources-rare-earths');
-  if (cxl.product.length || !cxl.reference.includes('kioxia') || !cxl.reference.includes('sandisk')) errors.push('P1524 KIOXIA and Sandisk on the CXL node must read as company-level role reference, not a supplier');
-  if (photonic.product.length || !photonic.reference.includes('ibm')) errors.push('P1524 IBM on the photonic-compute node must read as company-level role reference, not a supplier');
-  if (!rareEarths.product.some((id) => /mp-materials/.test(id))) errors.push('P1524 a registry product mapped to a node must appear in the product group');
-  // A rare-earth materials product is not industrial equipment (turbines, transformers, pumps).
-  if ([...equipment.product, ...equipment.reference].some((id) => /mp-materials/.test(id))) errors.push('P1593 MP Materials must not be linked to the industrial-equipment node');
-  if (!/직접 공급을 뜻하지 않습니다/.test(cxl.text) || !/현재 매출·출하·점유율·양산 여부를 나타내지 않습니다/.test(cxl.text)) errors.push('P1524 the role block must say what the list is not: reference roles are not direct supply and carry no current revenue, share or production claim');
-  if (/출처|REFERENCE_ONLY|ROLE_REFERENCE|1차/.test(cxl.text + photonic.text + equipment.text)) errors.push('P1524 the role block must not show source or review copy to the reader');
-  if (/nand manufacturer|ssd provider|quantum platform provider/.test(cxl.text + photonic.text)) errors.push('P1524 role ids must be shown in Korean');
-  // P1531 (owner decision, agent-recommended): the registry's problemSolved text is English. The page shows a Korean
-  // line from a code table keyed by productId and never falls back to the English registry text.
-  const { PRODUCT_PROBLEM_LABELS } = await import('../src/ui/knowledge/industry-view.js');
-  const productIds = registry.products.map((product) => product.productId);
-  const unlabeled = productIds.filter((id) => !/[가-힣]/.test(PRODUCT_PROBLEM_LABELS?.[id] || ''));
-  const orphaned = Object.keys(PRODUCT_PROBLEM_LABELS || {}).filter((id) => !productIds.includes(id));
-  if (unlabeled.length || orphaned.length) errors.push(`P1531 product problem lines out of step with the registry (missing Korean: ${unlabeled.join(', ') || 'none'}; unknown ids: ${orphaned.join(', ') || 'none'})`);
-  const shownLines = ['memory-cxl', 'future-photonic-compute', 'semiconductor-equipment'].map((id) => groups(id).listText).join(' ');
-  const englishLeak = registry.products.filter((product) => product.problemSolved && shownLines.includes(product.problemSolved));
-  if (englishLeak.length) errors.push(`P1531 the English registry problemSolved text must not reach the reader: ${englishLeak.map((product) => product.productId).join(', ')}`);
-  const mpNodes = registry.products.find((product) => product.productId === 'mp-materials-rare-earth-magnetics')?.taxonomyNodeIds || [];
-  const mpText = mpNodes.map((id) => groups(id).listText).join(' ');
-  if (!/희토류/.test(mpText)) errors.push('P1531 a product mapped to a node must show its Korean line in the product group');
-  const everyText = registry.products.flatMap((product) => product.taxonomyNodeIds || []).map((id) => groups(id).listText).join(' ');
-  if (/MATURE|RAMP|ROADMAP_OPTION|MIXED_BY_GENERATION|양산/.test(everyText)) errors.push('P1524 the role block must not show production stage (withheld by the registry boundary)');
-}
-// The value-chain layer card shows a ticker only for an exact listing. Every curated US pair
-// (ticker, CIK) must appear as that exact pair in the SEC-CIK listing file, every KRX code (with its name) in the KR screener universe, every
-// mapped player in the registry, and every layer domain in the taxonomy.
-{
-  const { ATLAS_PLAYER_LISTINGS } = await import('../src/ui/pages/atlas.js');
-  const { VALUE_CHAIN_LAYERS } = await import('../src/domain/knowledge/value-chain-layers.js');
-  const listings = JSON.parse(read('public-data/us-listings.json')).columns;
-  const cikBySymbol = new Map(listings.sym.map((sym, index) => [sym, listings.cik[index]]));
-  const registryPlayers = new Set((JSON.parse(read('public-data/atlas/player-product-registry.json')).players || []).map((player) => player.playerId));
-  const krUniverse = new Map((JSON.parse(read('public-data/screener-universe.json')).universe || []).map((row) => [row.sym, row.name]));
-  for (const [playerId, listing] of Object.entries(ATLAS_PLAYER_LISTINGS)) {
-    if (!registryPlayers.has(playerId)) errors.push(`v58.56 atlas ticker for unknown registry player ${playerId}`);
-    if (listing.cik && cikBySymbol.get(listing.ticker) !== listing.cik) errors.push(`v58.56 atlas ticker ${listing.ticker} is not listed with CIK ${listing.cik}`);
-    if (listing.krCode && (listing.ticker !== `${listing.krCode}.KS` || !listing.krName || krUniverse.get(listing.ticker) !== listing.krName)) errors.push(`v58.56 atlas KRX code ${listing.krCode} is not listed as ${listing.krName} in the KR universe`);
-    if (!listing.cik && !listing.krCode) errors.push(`v58.56 atlas ticker ${listing.ticker} has no exact listing key`);
-  }
-  const domainIds = new Set((research.taxonomyDomains || []).map((domain) => domain.id));
-  VALUE_CHAIN_LAYERS.flatMap((layer) => layer.domains).forEach((id) => { if (!domainIds.has(id)) errors.push(`v58.56 value-chain layer names unknown domain ${id}`); });
-}
-// The layer card's companies come from the company stories' AI layer through one table. Every story layer is
-// mapped to an atlas layer or listed as outside it, and with today's stories every layer, the model layer too, names a
-// company (the hand registry alone left 모델 empty and 클라우드·데이터센터 with one or two names).
-{
-  const { valueChainLayerPlayers } = await import('../src/ui/pages/atlas.js');
   const { PROFILE_LAYER_TO_ATLAS, PROFILE_LAYERS_OUTSIDE_ATLAS, VALUE_CHAIN_LAYERS } = await import('../src/domain/knowledge/value-chain-layers.js');
   const { AI_LAYERS } = await import('../src/domain/entity/company-story.js');
+  const domainIds = new Set((research.taxonomyDomains || []).map((domain) => domain.id));
+  VALUE_CHAIN_LAYERS.flatMap((layer) => layer.domains).forEach((id) => { if (!domainIds.has(id)) errors.push(`v58.56 value-chain layer names unknown domain ${id}`); });
   if (!PROFILE_LAYER_TO_ATLAS || !PROFILE_LAYERS_OUTSIDE_ATLAS) errors.push('v60.28 atlas must export the story-layer table (PROFILE_LAYER_TO_ATLAS)');
   else {
     const layerNs = new Set(VALUE_CHAIN_LAYERS.map((layer) => layer.n));
@@ -330,17 +236,6 @@ if (!atlas.includes('article identity mismatch') || !atlas.includes('validateCur
       if (mapped && !layerNs.has(PROFILE_LAYER_TO_ATLAS[id])) errors.push(`v60.28 story layer ${id} maps to unknown atlas layer ${PROFILE_LAYER_TO_ATLAS[id]}`);
     }
     for (const id of [...Object.keys(PROFILE_LAYER_TO_ATLAS), ...PROFILE_LAYERS_OUTSIDE_ATLAS]) if (!AI_LAYERS.some(([known]) => known === id)) errors.push(`v60.28 atlas table names unknown story layer ${id}`);
-  }
-  const profiles = JSON.parse(read('public-data/company-profiles/index.json')).profiles || [];
-  const registry = JSON.parse(read('public-data/atlas/player-product-registry.json'));
-  for (const layer of VALUE_CHAIN_LAYERS) {
-    const rows = valueChainLayerPlayers(layer, research, registry, profiles);
-    if (!rows.length) errors.push(`v60.28 value-chain layer ${layer.n} ${layer.title} names no company`);
-    if (rows.some((row) => !row.label || !row.name)) errors.push(`v60.28 value-chain layer ${layer.n} has a company row without a label`);
-    const expected = profiles.filter((profile) => PROFILE_LAYER_TO_ATLAS?.[profile.layer] === layer.n).map((profile) => String(profile.symbol).toUpperCase());
-    const shown = new Set(rows.map((row) => row.symbol).filter(Boolean));
-    const missing = expected.filter((symbol) => !shown.has(symbol));
-    if (missing.length) errors.push(`v60.28 value-chain layer ${layer.n} leaves out story companies ${missing.slice(0, 5).join(', ')}`);
   }
 }
 report({ route: 'atlas', packets: data.packets, candidateNodes: data.candidateNodes, taxonomyDomains: data.taxonomyDomains, taxonomyNodes: data.taxonomyNodes, deepTopics: data.deepTaxonomyTopics, deepBranches: data.deepTaxonomyBranches, deepAnchors: data.deepTaxonomyAnchors, evidenceClaims: data.evidenceClaims, primarySources: data.primarySources, status: data.status, reviewedAt: data.reviewedAt });

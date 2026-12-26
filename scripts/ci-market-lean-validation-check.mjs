@@ -16,7 +16,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createFakeDocument } from './lib/fake-dom.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const moduleArg = process.argv.indexOf('--module');
@@ -46,17 +45,6 @@ const temperatures = { none: null, coldUp: { retained: [], markets: { spx: body(
 const regimes = [null];
 for (let f = 0; f <= 6; f += 1) for (let b = 0; b + f <= 6; b += 1) regimes.push({ available: true, sufficient: true, asOf: '2026-11-13', counts: { favorable: f, neutral: 6 - f - b, burden: b, unknown: 0 } });
 
-let session = null;
-try { session = await import(pathToFileURL(path.join(ROOT, 'src/ui/components/session-lean.js')).href); } catch (error) { failures.push(`session-lean.js does not load offline: ${error.message}`); }
-const painted = (input, verdict) => {
-  if (!session || moduleArg > 0) return '';
-  const doc = createFakeDocument();
-  const anchor = doc.getElementById('regime-leaders');
-  const root = { _aioHistory: [{ date: '2026-11-13', vix: 19.3 }], _aioStressOutcomes: null, _aioMarketTemperature: input.temperature, _aioLeanValidation: verdict, __aioSharedArtifacts: {} };
-  const model = session.paintMarketLean(doc, root, input.regime, anchor);
-  return model?.us?.available ? doc.getElementById('home-lean').textContent : '';
-};
-
 let surfaces = 0, spokenSeen = 0;
 for (const [name, verdict] of Object.entries(verdicts)) {
   for (const [tName, temperature] of Object.entries(temperatures)) {
@@ -67,7 +55,7 @@ for (const [name, verdict] of Object.entries(verdicts)) {
       const key = model.us.ruleKey ?? model.us.key;
       const where = `${name}/${tName}/${regime ? `${regime.counts.favorable}-${regime.counts.neutral}-${regime.counts.burden}` : 'no-regime'} key ${key}`;
       const texts = { label: model.us.label, read: model.us.read, basis: model.us.basis, flip: model.us.flip, frequency: model.us.frequency,
-        kr: model.kr.available ? `${model.kr.label} ${model.kr.read}` : '', ai: lean.renderMarketLeanContext(model), card: painted(input, verdict) };
+        kr: model.kr.available ? `${model.kr.label} ${model.kr.read}` : '', ai: lean.renderMarketLeanContext(model) };
       surfaces += 1;
       const ok = allowed(verdict, key);
       for (const [surface, text] of Object.entries(texts)) {
@@ -84,20 +72,18 @@ for (const [name, verdict] of Object.entries(verdicts)) {
         spokenSeen += 1;
         check(DIRECTION_WORD.test(model.us.label) || /엇갈림/.test(model.us.label), `v60.19 ${where}: a passing verdict did not speak the direction (${model.us.label})`);
         check(key === 'mixed' || /과거 같은 판정 뒤 21거래일 상승 \d+% \(평소 \d+%, 사례 \d+개/.test(model.us.frequency || ''), `v60.19 ${where}: the spoken direction has no past frequency and sample size beside it (${model.us.frequency})`);
-        if (texts.card) check(texts.card.includes(model.us.frequency || model.us.label), `v60.19 ${where}: the painted card drops the frequency`);
       }
     }
   }
 }
 check(spokenSeen > 0, 'v60.19 the passing verdict never spoke a direction (positive control)');
 
-// v60.19 (owner-approved VIX-band risk line): beside the six-axis state the card prints the published record's share of
+// v60.19 (owner-approved VIX-band risk line): beside the six-axis state the model computes the published record's share of
 // −5% drawdowns within 21 sessions for today's band, the base rate and the case count; until the weekly lane publishes
-// those fields it prints 없음; the fold says the count did not pass its held-out validation. Unit + rendered copy.
-if (session && moduleArg <= 0) {
+// those fields it prints 없음.
+if (moduleArg <= 0) {
   const { vixBandRecord, vixBandRiskLine } = await import(pathToFileURL(path.join(ROOT, 'src/domain/market/signal/vix-band-record.js')).href);
   const { stressOutcomesFingerprint } = await import(pathToFileURL(path.join(ROOT, 'src/domain/scenarios/outcome-fingerprints.js')).href);
-  const { STRESS_OUTCOMES } = await import(pathToFileURL(path.join(ROOT, 'src/data/artifact-registry.js')).href);
   const record = { status: 'current', fingerprint: stressOutcomesFingerprint(), from: '1990-01-02', to: '2026-11-13', all: { 21: { hitRate: 64, n: 9000 } }, allRisk: { cases: 420, drawdownCases: 60, drawdownShare: 14.3 },
     bands: [{ id: 'normal', label: '15~20', horizons: { 21: { hitRate: 63, nEff: 136, n: 2856 } }, risk: { cases: 118, drawdownCases: 10, drawdownShare: 8.5 } }, { id: 'stress', label: '30~40', horizons: { 21: { hitRate: 60, nEff: 30 } }, risk: { cases: 21, drawdownCases: 6, drawdownShare: 28.6 } }, { id: 'panic', label: '40 이상', horizons: { 21: { hitRate: 70, nEff: 9.9 } }, risk: { cases: 7, drawdownCases: 3, drawdownShare: 42.9 } }] };
   const line = (vix, rec = record) => vixBandRiskLine(vixBandRecord(rec, vix));
@@ -113,19 +99,6 @@ if (session && moduleArg <= 0) {
   const old = { ...record, bands: record.bands.map(({ risk, ...band }) => band), allRisk: undefined };
   check(line(19.3, old)?.state === 'missing' && /없음/.test(line(19.3, old).text) && line(19.3, { ...record, fingerprint: 'stress-outcomes:older' })?.state === 'missing' && line(null) === null,
     'v60.19 a record without the drawdown fields, or from another definition, reads 없음; no VIX close, no line');
-  const paint = (stress) => {
-    const doc = createFakeDocument();
-    const root = { _aioHistory: [{ date: '2026-11-13', vix: 19.3 }], [STRESS_OUTCOMES.key]: stress, _aioMarketTemperature: null, _aioLeanValidation: null, __aioSharedArtifacts: {} };
-    session.paintMarketLean(doc, root, regimes.at(-1), doc.getElementById('regime-leaders'));
-    return doc.getElementById('home-lean')?.textContent || '';
-  };
-  const card = paint(record), none = paint(null);
-  // Review v60.19 A5: the fold's sentence on the count's risk read comes from the published verdict
-  // (model-validation-status.json marketLean.risk); with none on file it says there is no published validation yet.
-  check(card.includes(line(19.3).text) && card.includes('부담 수로 다음 한 달 깊은 하락이 잦은지 가르는 읽기는 아직 공개된 과거 검증 결과가 없습니다.') && !/통과하지 못했습니다/.test(card)
-    && /양호 \d · 중립 \d · 부담 \d/.test(card) && !DIRECTION_WORD.test(card),
-    `v60.19 the painted card carries the risk line, the validation sentence and the count as a state: ${card.slice(0, 400)}`);
-  check(/낙폭 기록: 없음/.test(none), `v60.19 without the published fields the card says 없음: ${none.slice(0, 300)}`);
   const riskBlock = (status) => ({ ...block('FAIL', false, false).marketLean, risk: { ruleVersion: 'market-lean.v1', horizon: 21, status, criterion: { drawdownPct: -5, lowBurden: 0, highBurdenMin: 2, minEffectiveN: 30, level: 0.95 },
     heldOut: { from: '2020-08-03', to: '2026-10-14', highCases: 48, lowCases: 41, point: 11.2, ci: [-1.31, 23.9] } } });
   const noteOf = (verdict) => String(lean.buildMarketLean({ regime: regimes.at(-1), validation: verdict }).us.countNote || '');
@@ -133,26 +106,6 @@ if (session && moduleArg <= 0) {
     && /을 통과했습니다\.$/.test(noteOf({ marketLean: riskBlock('PASS') })) && /아직 공개된 과거 검증 결과가 없습니다/.test(noteOf({ marketLean: riskBlock('NOT_RUN') }))
     && /아직 공개된/.test(noteOf({ marketLean: { ...riskBlock('FAIL'), risk: { ...riskBlock('FAIL').risk, ruleVersion: 'market-lean.v0' } } })),
     `review v60.19 the risk sentence states the published status, held-out span and criterion: ${noteOf({ marketLean: riskBlock('FAIL') })}`);
-  // Review v60.19 A6: the AI context reader asks for the verdict first (no repaint); the card painted while that request is
-  // in flight repaints when it lands.
-  {
-    let release;
-    const gate = new Promise((resolve) => { release = resolve; });
-    const verdict = block('PASS', true, true);
-    // The card repaints through the one landing signal (src/ui/route-inputs.js): the root is an event target and the
-    // card's anchor sits in the active 시장 상태 page.
-    const doc = createFakeDocument();
-    const page = doc.createElement('section'); page.id = 'page-signal'; page.className = 'page active';
-    const anchor = doc.getElementById('regime-leaders'); page.append(anchor);
-    const root = Object.assign(new EventTarget(), { _aioHistory: [{ date: '2026-11-13', vix: 19.3 }], __aioSharedArtifacts: {}, document: { querySelector: (sel) => (sel === '.page.active' ? page : null) },
-      fetch: async () => { await gate; const text = JSON.stringify(verdict); return { ok: true, status: 200, headers: { get: () => String(text.length) }, text: async () => text, json: async () => verdict }; } });
-    let repaints = 0;
-    session.paintHome(doc, root, null, regimes.at(-1), () => {}, () => regimes.at(-1));
-    session.paintMarketLean(doc, root, regimes.at(-1), anchor, () => { repaints += 1; });
-    release();
-    for (let i = 0; i < 20 && !repaints; i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
-    check(repaints === 1 && root._aioLeanValidation?.marketLean?.status === 'PASS', `review v60.19 a card painted after the context reader's request repaints once when the verdict lands (repaints ${repaints})`);
-  }
 }
 // Review v60.19 A7: why an unspoken key carries no direction word, case by case.
 {

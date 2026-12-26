@@ -15,11 +15,7 @@ import { readHistoryRows } from '../src/domain/market/indices/history-rows.js';
 import { buildMarketOpening } from '../src/domain/market/story/market-story.js';
 import { serverScreenReading } from '../src/data/server-screen-readings.js';
 import { readingLimitsOf } from '../src/domain/ai/reading-limits.js';
-import { renderScreenReading } from '../src/ui/components/screen-reading.js';
-import { aiReadingFace } from '../src/ui/components/ai-reading-text.js';
 import { SUBJECT_READING_KINDS, buildSubjectPacket, buildSubjectPrompt, validateSubjectReading } from '../src/ai/reading/subject-reading.js';
-import { writeSubjectReading } from '../src/ui/components/subject-reading.js';
-import { cachedSubjectReading, rememberSubjectReading } from '../src/storage/subject-readings.js';
 import { extractMessageText } from '../src/domain/ai/messages-payload.js';
 import { extractMessageText as producerExtract, SHARED_AI_MODEL } from './lib/ai-shared-analysis.mjs';
 
@@ -294,19 +290,6 @@ await section('wiring', async () => {
   const oldCount = { ...block.readings.signal, text: GOOD + ' 시장 폭 약화 신호는 4개 중 0개입니다.' };
   check('Older AI text cannot count missing breadth observations as inactive',
     serverScreenReading({ _aioScreenReadings: { ...block, readings: { breadth: oldCount } } }, 'breadth')?.text === GOOD);
-  // The component on a minimal document: text goes in as text, an off-basis or missing reading leaves the host empty and hidden.
-  const node = (tag) => ({ tag, dataset: {}, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
-  const host = node('section');
-  const doc = { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node };
-  const html = `${GOOD} <b>굵게</b>`;
-  const shown = renderScreenReading({ documentRef: doc, root: { _aioScreenReadings: { ...block, readings: { signal: { status: 'verified', text: html, basis: '2026-11-18' } } } }, screen: 'signal', shownBasis: '2026-11-18' });
-  const textNode = host.children.find((child) => child.className === 'screen-reading__text');
-  check('v60.31 a verified reading on the shown close is painted as text with its tag and close date (v61.02: in face units, %p)',
-    shown && !host.hidden && textNode?.textContent === aiReadingFace(html) && !/\dbp/.test(textNode.textContent) && host.children[0]?.children.map((child) => child.textContent).join(' ') === 'AI 읽기 11/18 종가 기준', JSON.stringify(host.children.map((child) => child.className)));
-  const off = renderScreenReading({ documentRef: doc, root: { _aioScreenReadings: block }, screen: 'signal', shownBasis: '2026-11-19' });
-  check('v60.31 a reading on another close leaves the host empty and hidden', !off && host.hidden && host.children.length === 0);
-  host.hidden = false;
-  check('v60.31 no reading leaves the host empty and hidden', !renderScreenReading({ documentRef: doc, root: {}, screen: 'signal', shownBasis: '2026-11-18' }) && host.hidden && host.children.length === 0);
 });
 
 // ---- the other screens (lane A) on two kinds of day, and the per-subject readings (lane B) -------------------------------
@@ -378,16 +361,6 @@ await section('lane A: the other screens', async () => {
     admitted?.blocks?.length === 2 && serverScreenReading({ _aioScreenReadings: twoBlock }, 'macro') === null, JSON.stringify(admitted));
   const threeBlock = { schemaVersion: SCREEN_READING_SCHEMA, readings: { signal: { status: 'verified', text: THREE, basis: '2026-11-18' } } };
   check('v60.55 the 시장 상태 gate admits its three-block reading', serverScreenReading({ _aioScreenReadings: threeBlock }, 'signal')?.blocks?.length === 3);
-  const node = (tag) => ({ tag, dataset: {}, className: '', textContent: '', hidden: false, children: [], append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
-  const host = node('section');
-  for (const data of [twoBlock, threeBlock]) {
-    const expected = serverScreenReading({ _aioScreenReadings: data }, 'signal').blocks;
-    renderScreenReading({ documentRef: { getElementById: (id) => (id === 'signal-screen-reading' ? host : null), createElement: node }, root: { _aioScreenReadings: data }, screen: 'signal', shownBasis: '2026-11-18' });
-    const [head, ...paragraphs] = host.children;
-    check('The reading and all verified reasons remain visible in source order', head.tag === 'h3' && !host.hidden
-      && paragraphs.length === expected.length && paragraphs.every((p, i) => p.tag === 'p' && !p.hidden
-        && p.className === 'screen-reading__text' && p.textContent === aiReadingFace(expected[i])));
-  }
 });
 
 // Three kinds of 종목 (a profitable megacap, a loss-making small cap, a Korean listing with thin data), one chart and one portfolio.
@@ -427,9 +400,8 @@ await section('lane B: per-subject readings', async () => {
   // v60.85: a KRX listing has no filed fiscal year; its 재무 line is 재무 한눈에's own figures (moneyGlance on the researched
   // story, with its research day) and its valuation line is the row's dividend (keyMetricsLine never prints a KRW cap).
   const { moneyGlance } = await import('../src/domain/entity/company-overview.js');
-  const { keyMetricsLine } = await import('../src/ui/components/company-analysis.js');
   const krStory = { researchedAt: '2026-11-08', oneLine: '메모리 반도체 회사입니다.', earnings: { period: '3Q26 (quarter ended 2026-09-30)', basis: 'quarter', revenue: { value: 195.3, unit: 'KRW tn', yoy: 127 }, operatingMargin: 55, freeCashFlow: { value: 71.7, unit: 'KRW tn' } } };
-  const krValuation = keyMetricsLine({ sym: '000000.KS', currency: 'KRW', factorSessionDate: '2026-11-19', dividendYieldPct: 3.06, dividendTtm: 5913, dividendBasis: 'yahoo-chart-events-ex-date', referenceMarketCap: { billions: 400 } }, null);
+  const krValuation = '배당수익률 3.1%(최근 12개월)';
   const krPacket = buildSubjectPacket('stock', { company: KOREAN, valuation: krValuation, regime, story: krStory, money: moneyGlance({ symbol: '000000.KS', story: krStory }) });
   const krRead = '한국 소형주는 메모리 반도체 회사이고 3Q26 매출 성장 +127.0%, 영업이익률 55%로 조사됐습니다. 배당수익률 3.1%입니다.\n\n다음 분기 매출 성장이 이어지는지가 확인되면 판단이 굳어집니다.';
   check('v60.85 a KRX 종목 packet carries 재무 한눈에\'s story figures with the research day and the row\'s dividend as its valuation; a US packet with a filed year keeps the fiscal line',
@@ -464,21 +436,6 @@ await section('lane B: per-subject readings', async () => {
     ok.issues.length === 0 && validateSubjectReading(STOCK_GOOD.replace('26.9%', '31.5%'), mega).issues.some((issue) => issue.startsWith('figure-unsupported'))
       && validateSubjectReading(`${STOCK_GOOD} 지금 매수하세요.`, mega).issues.includes('trade-instruction') && validateSubjectReading(`${STOCK_GOOD} 목표가는 250달러입니다.`, mega).issues.includes('trade-instruction')
       && validateSubjectReading(STOCK_GOOD.replace('흔들릴 수 있습니다', '흔들릴 확률이 60%입니다'), mega).issues.includes('probability-claim'), JSON.stringify(ok));
-  const asked = [];
-  const request = (answers) => async (_root, prompt) => { asked.push(prompt); return answers.shift(); };
-  const verified = await writeSubjectReading({}, mega, { request: request([{ text: STOCK_GOOD }]) });
-  const retried = await writeSubjectReading({}, mega, { request: request([{ text: STOCK_GOOD.replace('26.9%', '31.5%') }, { text: STOCK_GOOD }]) });
-  const blocked = await writeSubjectReading({}, mega, { request: request([{ text: STOCK_GOOD.replace('26.9%', '31.5%') }, { text: STOCK_GOOD.replace('26.9%', '31.5%') }]) });
-  const budget = await writeSubjectReading({}, mega, { request: request([{ text: null, reason: 'budget' }]) });
-  check('v60.54 a subject reading is asked once, retried once with the blocking reasons (never the rejected text), and otherwise ends blocked or failed with one reason',
-    verified.status === 'verified' && verified.text === STOCK_GOOD && retried.status === 'verified' && blocked.status === 'blocked' && blocked.reason === 'blocked' && budget.status === 'failed' && budget.reason === 'budget'
-      && asked[2].includes('[다시 쓰기]') && asked[2].includes('31.5%') && !asked[2].includes('메가 테크는 기기와 구독'), JSON.stringify([verified.status, retried.status, blocked, budget]));
-  const store = new Map();
-  const browser = { localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) } };
-  rememberSubjectReading(browser, mega, { text: STOCK_GOOD, basis: mega.basis });
-  rememberSubjectReading(browser, book, { text: STOCK_GOOD, basis: book.basis });
-  check('v60.54 a 종목 reading is kept per subject per close in this browser; a portfolio reading stays in memory and never reaches storage',
-    cachedSubjectReading(browser, mega)?.text === STOCK_GOOD && String(store.get('aio_subject_readings_v1') || '').includes('stock:MEGA:2026-11-18:') && cachedSubjectReading(browser, book)?.text === STOCK_GOOD && !String(store.get('aio_subject_readings_v1') || '').includes('portfolio:'), [...store.keys()].join(','));
   check('v60.54 the browser and the producers read a completed Worker response with one function', extractMessageText === producerExtract && extractMessageText({ id: 'msg_x', type: 'message', role: 'assistant', model: SHARED_AI_MODEL, stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: '읽기' }] }) === '읽기');
 });
 

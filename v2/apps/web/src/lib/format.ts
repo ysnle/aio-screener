@@ -1,4 +1,4 @@
-import type { AxisState, CurrencyCode, FreshnessStatus, MarketCode, UnitKind } from '@aio/contracts';
+import type { CurrencyCode, FreshnessStatus, MarketCode, UnitKind } from '@aio/contracts';
 
 export function formatNumber(value: number | null | undefined, decimals = 2): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
@@ -45,13 +45,6 @@ export function formatPct(value: number | null | undefined, decimals = 1): strin
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
   const normalized = Math.abs(value) < 0.5 * 10 ** -decimals ? 0 : value;
   return `${normalized.toFixed(decimals)}%`;
-}
-
-export function formatSignedValue(value: number | null | undefined, decimals = 1, suffix = ''): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const normalized = Math.abs(value) < 0.5 * 10 ** -decimals ? 0 : value;
-  const sign = normalized > 0 ? '+' : '';
-  return `${sign}${normalized.toFixed(decimals)}${suffix}`;
 }
 
 export function formatUnitValue(value: number | null | undefined, unit: UnitKind): string {
@@ -212,13 +205,6 @@ export const AXIS_DECIDED_BY_KO: Readonly<Record<string, string>> = {
   below_200d_trend: '200일 이동평균선 하회(추세 약세)',
 };
 
-export const AXIS_STATE_LABEL: Readonly<Record<AxisState, string>> = {
-  favorable: '양호',
-  neutral: '중립',
-  burden: '부담',
-  unknown: '확인 불가',
-};
-
 export const FACTOR_NAME_KO: Readonly<Record<string, string>> = {
   momentum: '모멘텀',
   trend: '추세',
@@ -272,14 +258,6 @@ export const TRADE_REASON_KO: Readonly<Record<string, string>> = {
   stop: '손실 관리',
   target: '목표 달성',
   other: '기타',
-};
-
-export const TRADE_MOOD_KO: Readonly<Record<string, string>> = {
-  plan: '계획대로',
-  fomo: '추격(FOMO)',
-  fear: '두려움',
-  revenge: '만회 심리',
-  bored: '지루함',
 };
 
 export const DIFF_WHY_KO: Readonly<Record<string, string>> = {

@@ -281,14 +281,11 @@ for (const workflow of new Set(Object.values(DATA_PUBLISH_SETS).map((set) => set
       certified > 0 && job.indexOf('uses: actions/setup-node@') < certified && (firstProducer < 0 || certified < firstProducer), `certified=${certified} firstProducer=${firstProducer}`);
   }
 }
-// The publisher is the only way a workflow commits, so its public-data/ rule covers every data commit. The one
-// other commit is the browser test pin (architecture/browser-data-fixture.json), which watchdog-browser.yml re-pins.
-const OWN_COMMIT_WORKFLOWS = { 'watchdog-browser.yml': 'architecture/browser-data-fixture.json' };
+// The publisher is the only way a workflow commits, so its public-data/ rule covers every data commit.
 for (const file of readdirSync(join(root, '.github/workflows')).filter((name) => /\.ya?ml$/.test(name))) {
   const text = read(`.github/workflows/${file}`);
   if (!/\bgit (?:-c \S+ )*commit\b/.test(text)) continue;
-  check(`v60.50 ${file} commits only through scripts/publish-data-commit.mjs`, file in OWN_COMMIT_WORKFLOWS
-    && [...text.matchAll(/\bgit add ([^\n]+)/g)].every((match) => match[1].trim() === OWN_COMMIT_WORKFLOWS[file]));
+  check(`v60.50 ${file} commits only through scripts/publish-data-commit.mjs`, false, 'direct git commit found in workflow');
 }
 for (const [file, spec] of Object.entries(ARTIFACT_FRESHNESS)) {
   check(`v59.85 ${file} is committed by a publish set of ${spec.workflow}`, workflowPublishes(spec.workflow, `public-data/${file}`), `sets: ${publishSetsForWorkflow(spec.workflow).join(', ') || 'none'}`);

@@ -30,18 +30,12 @@ const UA = {
   'accept-language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
 };
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FALLBACK_PAGE_IDS = ['home','signal','breadth','sentiment','briefing','technical','macro','fxbond','fundamental','themes','theme-detail','portfolio','ticker','market-news','screener','guide'];
-function loadRequiredPageIds() {
-  try {
-    const owners = JSON.parse(readFileSync(join(ROOT, 'architecture/route-owners.json'), 'utf8'));
-    const ids = Object.keys(owners.routes || {});
-    if (ids.length) return ids;
-  } catch (e) {
-    console.warn(`[fetch-telegram-digest] route SSOT read failed (using fallback): ${e.message}`);
-  }
-  return FALLBACK_PAGE_IDS;
-}
-const REQUIRED_PAGE_IDS = loadRequiredPageIds();
+const REQUIRED_PAGE_IDS = [
+  'home', 'signal', 'breadth', 'sentiment', 'briefing', 'charts',
+  'macro', 'fxbond', 'fundamental', 'themes', 'theme-detail', 'portfolio',
+  'ticker', 'market-news', 'principles', 'masters', 'atlas', 'guide',
+  'screener', 'technical',
+];
 const PAGE_TOPIC_MAP = {
   home:['kr-market','macro','credit','semi','ai-policy','equity','geo','earnings','flows','insider'],
   signal:['kr-market','equity','semi','macro','geo','credit','earnings','flows','insider'],

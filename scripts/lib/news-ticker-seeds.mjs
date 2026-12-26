@@ -3,9 +3,8 @@
 // the rows it publishes. scripts/ci-news-ticker-seed-model-check.mjs holds the committed stamp to the fingerprint.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { repoRoot } from './repo-fs.mjs';
-import { literalText, readClassicLiteral } from './classic-registries.mjs';
+import { readNewsTickerConfig, readTickerNameRegistry } from './classic-registries.mjs';
 import { verdictModelFiles } from './verdict-model.mjs';
 import { definitionFingerprint } from '../../src/domain/shared/definition-fingerprint.js';
 import { articleTickers } from '../../src/domain/news/article-tickers.js';
@@ -16,15 +15,14 @@ import { NEWS_TICKER_SEED_MODEL } from '../../src/domain/news/ticker-seed-model.
 export const NEWS_TICKER_SEED_ENTRIES = Object.freeze(['src/domain/news/article-tickers.js', 'src/domain/news/stories.js', 'src/domain/news/ticker-seed.js']);
 const MODEL_FILE = 'src/domain/news/ticker-seed-model.js'; // the stamp itself is not an input of the stamp
 
-/** The tables the shell hands the readings: KNOWN_TICKERS (a `new Set([...])`), KR_TICKER_MAP, the registry entries. */
+/** The tables the ticker readings use: knownTickers, krTickerMap, ticker-name registry entries. */
 export function readNewsTickerTables(root = repoRoot) {
-  const dataSource = readFileSync(path.join(root, 'js/aio-data.js'), 'utf8');
-  const knownText = literalText(dataSource.replace(/\bKNOWN_TICKERS\s*=\s*new Set\(\s*\[/, 'KNOWN_TICKERS = ['), 'KNOWN_TICKERS');
-  if (knownText == null) throw new Error('KNOWN_TICKERS: `new Set([` assignment not found in js/aio-data.js');
-  const knownTickers = vm.runInNewContext(`(${knownText})`, {});
+  const newsCfg = readNewsTickerConfig({ rootDir: root });
+  const knownTickers = newsCfg.knownTickers;
   if (!Array.isArray(knownTickers) || !knownTickers.length) throw new Error('KNOWN_TICKERS: empty or not an array');
-  const nameMap = readClassicLiteral('KR_TICKER_MAP', { file: 'js/aio-data.js', rootDir: root });
-  const registry = readClassicLiteral('AIO_TICKER_NAME_REGISTRY', { rootDir: root });
+  const nameMap = newsCfg.krTickerMap;
+  if (!nameMap || typeof nameMap !== 'object' || !Object.keys(nameMap).length) throw new Error('KR_TICKER_MAP: empty');
+  const registry = readTickerNameRegistry({ rootDir: root });
   return { knownTickers, nameMap, entries: registry.entries || {} };
 }
 

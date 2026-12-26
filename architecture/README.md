@@ -1,22 +1,20 @@
-# AIO architecture rebuild
+# AIO architecture contracts
 
-This directory is the executable contract for the strangler migration from the
-classic `js/` layer to native ESM. The target shape is `target-architecture.md`;
-the open entropy items are `architecture-entropy.md`.
+This directory holds the executable contracts, fixtures, and ADRs governing
+AIO's product boundaries, trust planes, data continuity, and QA pipeline. The
+target shape is `target-architecture.md`; the open entropy items are
+`architecture-entropy.md`.
 
-The current release keeps the GitHub Pages shell. Code under `src/` is a native
-ESM strangler layer over a legacy-first boot path. The route registry currently
-contains 20 routes (`ROUTE_IDS` in `src/app/routes.js`) and records lifecycle/renderer/data ownership separately from
-chart, narrative, storage and producer retirement. A route is not fully native
-until every applicable surface is native or explicitly not applicable and its
-legacy writer is removed. `fullNativeOwner` is therefore the completion signal;
-lifecycle/renderer counts alone are not.
+The classic v1 browser shell (`index.html`, `js/*`, `sw.js`, `offline.html`)
+has been retired. The active production frontend and snapshot converter live in
+the `v2/` TypeScript monorepo (`v2/apps/web`, `v2/apps/pipeline`,
+`v2/packages/contracts`, `v2/packages/domain`, plus standby `v2/apps/worker`).
+Static registries formerly embedded in `js/*.js` live as pure JSON under
+`content/registries/*.json`, while surviving ESM modules under `src/` back the
+live `scripts/` data producers, Cloudflare Workers (`cloudflare-worker-proxy.js`,
+`worker/*`), and CI contract gates.
 
-`window.AIO_ARCH` is still a transitional compatibility API, not a certified
-minimal read-only facade. Native runtime readers also still adapt legacy globals.
-The target direction remains source adapter → validation → canonical evidence
-store → selector/view model → route UI, with no UI fetch/storage/private-global
-access after each vertical slice is retired.
+Historical route/layer migration documents below remain as reference records.
 
 Files in this directory are release inputs, not a progress diary:
 

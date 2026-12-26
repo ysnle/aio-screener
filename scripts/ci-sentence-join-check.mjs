@@ -2,7 +2,7 @@
 // Sentence joins that print ".," or ".." on screen. The 시장 상태 outlook printed "주도 섹터·테마는 테마 화면에서
 // 확인합니다., 상대강도는 몇 주 늦게 반영" and "…확인합니다.. 선도였지만": a sentence that ends with its own period was
 // joined to the next part by ", " or by a part that starts with ". ". The text is built in many places, so this reads the
-// Korean string literals of product code (src/**, js/*) and follows the joins a static read can see:
+// Korean string literals of product code (src/**) and follows the joins a static read can see:
 //   chain     — a literal ending in "." followed by `+ <operand>` (up to four operands) where the operand is a literal, a
 //               parenthesised ternary or a same-file `const` whose literal starts with ", " or ". ";
 //   interp    — a template piece ending in "." directly before `${name}` where `name` is such a const;
@@ -38,7 +38,6 @@ function listFiles() {
     }
   };
   walk(path.join(ROOT, 'src'));
-  for (const name of fs.readdirSync(path.join(ROOT, 'js'))) if (name.endsWith('.js')) out.push(path.join(ROOT, 'js', name));
   return out.sort();
 }
 

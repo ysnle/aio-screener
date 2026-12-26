@@ -7,8 +7,8 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const roots = ['js', 'scripts', 'src', 'worker'];
-const rootFiles = ['cloudflare-worker-proxy.js', 'sw.js'];
+const roots = ['scripts', 'src', 'worker'];
+const rootFiles = ['cloudflare-worker-proxy.js'];
 const files = [...rootFiles];
 const packageFiles = [];
 

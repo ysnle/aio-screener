@@ -20,12 +20,7 @@
       "knowledge",
       "workspace",
       "cloudflare",
-      "browser-unit",
-      "browser-runtime",
-      "browser-knowledge",
-      "browser-resilience",
-      "browser-viewport",
-      "browser-surface"
+      "daily"
     ],
     "external": [
       "external"
@@ -182,14 +177,9 @@
       "status": "manual-diagnostic",
       "replacement": "scripts/ci-live-invariant-check.mjs",
       "reason": "Manual /health and /quotes diagnostic documented in worker/README.md; retained because the scheduled external health check does not replace its quote-payload assertions."
-    },
-    {
-      "script": "scripts/ci-reflection-browser-sweep.mjs",
-      "status": "manual-diagnostic",
-      "replacement": "scripts/ci-reflection-sweep-check.mjs",
-      "reason": "Browser tier of the reflection sweep (every route x 8 clock points, per-artifact 3 s delays, mocked live quotes): one clock point took 130 s locally (2026-12-04), so a full run is roughly 20-40 min and does not fit a push CI browser shard; run on demand against the pinned data, its ratchet is scripts/reflection-browser-baseline.json. The node tier (reflection-sweep, group daily) runs on every source push."
     }
   ],
+  "manualDiagnostics": [],
   "groups": {
     "preflight": {
       "phase": 0,
@@ -199,32 +189,27 @@
       ],
       "gates": [
         {
+          "id": "qa-runner-behavior",
+          "inputClass": "code",
+          "script": "scripts/ci-qa-runner-behavior-check.mjs",
+          "inputs": [
+            "scripts/qa-runner.mjs",
+            "scripts/fixtures/**",
+            "package.json",
+            "package-lock.json"
+          ]
+        },
+        {
           "id": "syntax",
           "inputClass": "code",
           "script": "scripts/ci-syntax-check.mjs",
           "timeoutMs": 60000,
           "inputs": [
-            "js/**",
+            "content/registries/**",
             "scripts/**",
             "src/**",
             "worker/**",
-            "cloudflare-worker-proxy.js",
-            "sw.js"
-          ]
-        },
-        {
-          "id": "workflow-yaml",
-          "inputClass": "code",
-          "script": "scripts/ci-control-char-check.mjs"
-        },
-        {
-          "id": "generated-content",
-          "inputClass": "code",
-          "script": "scripts/ci-generated-content-check.mjs",
-          "inputs": [
-            "src/ui/styles/**",
-            "index.html",
-            "scripts/ci-generated-content-check.mjs"
+            "cloudflare-worker-proxy.js"
           ]
         },
         {
@@ -247,156 +232,26 @@
           ]
         },
         {
-          "id": "version",
+          "id": "workspace-contract",
           "inputClass": "code",
-          "script": "scripts/ci-version-check.mjs",
-          "remedy": "node scripts/bump-version.mjs <version>",
+          "script": "scripts/ci-workspace-contract-check.mjs",
           "inputs": [
+            "scripts/**",
             "version.json",
-            "index.html",
-            "js/aio-core.js",
-            "sw.js",
+            "content/registries/**",
+            "architecture/**",
+            "_context/**",
+            ".agents/**",
+            ".claude/**",
+            ".codex/**",
+            ".github/**",
+            "public-data/knowledge/status-summary.json",
+            "public-data/operations-status.json",
+            "AGENTS.md",
             "CLAUDE.md",
-            "CHANGELOG.md",
-            "_context/**",
-            "architecture/**",
-            "public-config.json",
-            "scripts/bump-version.mjs",
-            "worker/wrangler.proxy.toml"
-          ]
-        },
-        {
-          "id": "product-charter",
-          "inputClass": "code",
-          "script": "scripts/ci-product-charter-contract-check.mjs",
-          "inputs": [
-            "**",
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json"
-          ]
-        },
-        {
-          "id": "architecture",
-          "inputClass": "code",
-          "script": "scripts/ci-architecture-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "_context/**",
-            "scripts/**",
-            "public-data/**",
-            "_headers",
-            "src/app/**",
-            "architecture/route-owners.json",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
-            "src/data/page-completeness.js"
-          ]
-        },
-        {
-          "id": "action-registry",
-          "inputClass": "code",
-          "script": "scripts/ci-action-registry-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "architecture/action-registry-baseline.json",
-            "scripts/ci-action-registry-check.mjs"
-          ]
-        },
-        {
-          "id": "section-visual-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-section-visual-contract.mjs",
-          "inputs": [
-            "index.html",
-            "src/ui/pages/entity.js",
-            "src/ui/components/fiscal-read.js",
-            "src/ui/components/company-overview.js",
-            "src/ui/components/fundamental-analysis-*.js",
-            "src/domain/entity/**",
-            "src/domain/instruments/**",
-            "src/domain/fundamental/**",
-            "src/domain/briefing/day-account.js",
-            "scripts/lib/fake-dom.mjs",
-            "scripts/ci-section-visual-contract.mjs"
-          ]
-        },
-        {
-          "id": "fold-kind",
-          "inputClass": "code",
-          "script": "scripts/ci-fold-kind-check.mjs",
-          "inputs": [
-            "index.html",
-            "src/ui/components/market-regime.js",
-            "src/ui/components/indicator-face.js",
-            "src/ui/components/stress-outcomes.js",
-            "src/ui/components/distribution-strip.js",
-            "src/ui/components/correction-base-rate.js",
-            "src/ui/components/korea-participation.js",
-            "src/ui/components/regime-radar.js",
-            "src/ui/components/screen-reading.js",
-            "src/ui/components/page-sources.js",
-            "src/ui/knowledge/ai-map-view.js",
-            "src/ui/components/node-graph.js",
-            "src/ui/pages/entity.js",
-            "src/ui/components/company-overview.js",
-            "src/ui/components/company-analysis.js",
-            "src/ui/components/ticker-start.js",
-            "src/ui/components/fiscal-read.js",
-            "src/ui/components/fundamental-analysis-cards.js",
-            "src/ui/components/stock-lens-cards.js",
-            "scripts/ci-fold-kind-check.mjs"
-          ]
-        },
-        {
-          "id": "capital-flows-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-capital-flows-contract-check.mjs",
-          "inputs": [
-            "public-data/atlas/capital-flows.json",
-            "public-data/us-listings.json",
-            "public-data/company-profiles/index.json",
-            "src/domain/knowledge/ai-map.js",
-            "src/ui/knowledge/ai-map-view.js",
-            "src/ui/pages/atlas.js",
-            "scripts/ci-capital-flows-contract-check.mjs"
-          ]
-        },
-        {
-          "id": "ai-chat-question-set",
-          "inputClass": "code",
-          "script": "scripts/ci-ai-chat-question-set-check.mjs",
-          "inputs": [
-            "architecture/ai-chat-question-set.json",
-            "architecture/route-owners.json",
-            "scripts/lib/ai-chat-eval.mjs",
-            "scripts/lib/classic-registries.mjs",
-            "public-data/history.json",
-            "public-data/screener.json",
-            "public-data/screener-universe.json",
-            "public-data/data.json",
-            "js/aio-pages.js",
-            "js/aio-kr-data.js",
-            "src/domain/screener/custom-conditions.js",
-            "src/domain/screener/row-presentation.js",
-            "src/domain/market/session/close-series.js",
-            "src/data/screener-extended.js",
-            "src/data/providers/screener.js",
-            "scripts/ci-ai-chat-question-set-check.mjs"
+            "architecture/agent-profiles.json",
+            "architecture/skill-eval-cases.json",
+            "architecture/qa-pipeline.json"
           ]
         },
         {
@@ -406,10 +261,32 @@
           "script": "scripts/ci-metric-consistency-check.mjs",
           "inputs": [
             "src/domain/**",
-            "src/ui/components/home-face.js",
             "public-data/history.json",
             "public-data/macro-history.json",
             "scripts/ci-metric-consistency-check.mjs"
+          ]
+        },
+        {
+          "id": "workflow-yaml",
+          "inputClass": "code",
+          "script": "scripts/ci-control-char-check.mjs"
+        },
+        {
+          "id": "version",
+          "inputClass": "code",
+          "script": "scripts/ci-version-check.mjs",
+          "remedy": "node scripts/bump-version.mjs <version>",
+          "inputs": [
+            "version.json",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "CLAUDE.md",
+            "CHANGELOG.md",
+            "_context/**",
+            "architecture/**",
+            "public-config.json",
+            "scripts/bump-version.mjs",
+            "worker/wrangler.proxy.toml"
           ]
         },
         {
@@ -422,34 +299,10 @@
             "scripts/fetch-data.mjs",
             "scripts/producer/market-narrative.mjs",
             "src/domain/briefing/day-account.js",
-            "src/ui/components/briefing-day.js",
-            "src/ui/components/home-face.js",
             "public-data/data.json",
             "public-data/market-day.json",
             "public-data/event-briefs.json",
             "scripts/ci-headline-translation-check.mjs"
-          ]
-        },
-        {
-          "id": "native-decision",
-          "inputClass": "code",
-          "script": "scripts/ci-native-decision-evidence-check.mjs",
-          "inputs": [
-            "src/**"
-          ]
-        },
-        {
-          "id": "route-registry",
-          "inputClass": "code",
-          "script": "scripts/generate-route-registry.mjs",
-          "args": [
-            "--check"
-          ],
-          "inputs": [
-            "js/aio-core.js",
-            "src/app/routes.js",
-            "architecture/route-owners.json",
-            "architecture/golden-routes.json"
           ]
         },
         {
@@ -463,8 +316,7 @@
           "inputs": [
             "scripts/**",
             "version.json",
-            "index.html",
-            "js/**",
+            "content/registries/**",
             "architecture/**",
             "_context/**",
             ".agents/**",
@@ -476,54 +328,27 @@
           ]
         },
         {
-          "id": "workspace-contract",
+          "id": "product-charter",
           "inputClass": "code",
-          "script": "scripts/ci-workspace-contract-check.mjs",
+          "script": "scripts/ci-product-charter-contract-check.mjs",
           "inputs": [
-            "scripts/**",
-            "version.json",
-            "index.html",
-            "js/**",
+            "**",
+            "public-data/**",
             "architecture/**",
-            "_context/**",
-            ".agents/**",
-            ".claude/**",
-            ".codex/**",
-            ".github/**",
-            "public-data/knowledge/status-summary.json",
-            "public-data/operations-status.json",
-            "AGENTS.md",
-            "CLAUDE.md",
-            "public-artifact-manifest.json",
-            "architecture/agent-profiles.json",
-            "architecture/skill-eval-cases.json",
-            "architecture/qa-pipeline.json"
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json"
           ]
         },
         {
-          "id": "qa-runner-behavior",
+          "id": "generated-content",
           "inputClass": "code",
-          "script": "scripts/ci-qa-runner-behavior-check.mjs",
+          "script": "scripts/ci-generated-content-check.mjs",
           "inputs": [
-            "scripts/qa-runner.mjs",
-            "scripts/fixtures/**",
-            "src/ui/navigation/route-hubs.js",
-            "src/ui/navigation/section-index.js",
-            "src/data/stock-subject-store.js",
-            "package.json",
-            "package-lock.json"
-          ]
-        },
-        {
-          "id": "display-names",
-          "inputClass": "code",
-          "script": "scripts/ci-display-names-check.mjs",
-          "remedy": "A spelling src/domain/content/display-names.js BANNED_SPELLINGS retires came back: print the name through display-names.js (fundName, the index's own name) instead of a literal; the per-rule counts in scripts/display-names-baseline.json may only fall",
-          "inputs": [
-            "src/**",
-            "scripts/ci-display-names-check.mjs",
-            "scripts/display-names-baseline.json",
-            "architecture/route-owners.json"
+            "scripts/ci-generated-content-check.mjs"
           ]
         }
       ]
@@ -532,234 +357,63 @@
       "phase": 1,
       "kind": "static",
       "inputs": [
-        "index.html",
-        "js/**",
+        "content/registries/**",
         "src/**",
-        "sw.js",
         "version.json",
         "public-config.json",
-        "public-artifact-manifest.json",
         "architecture/**",
         "scripts/**",
         "_headers"
       ],
       "gates": [
         {
-          "id": "market-session",
-          "inputClass": "code",
-          "script": "scripts/ci-market-session-contract-check.mjs"
-        },
-        {
-          "id": "phone-override-specificity",
-          "inputClass": "code",
-          "script": "scripts/ci-phone-override-specificity-check.mjs",
-          "remedy": "v59.70 (screen review #1): a phone layout rule lost the cascade; repeat the winning rule's selector (or out-rank it) inside the phone media query instead of a shorter selector"
-        },
-        {
-          "id": "search-surface",
-          "inputClass": "code",
-          "script": "scripts/ci-search-surface-contract.mjs",
-          "remedy": "v59.70 (wave2-f S23, D4): one command search (#aio-command-input) plus the screener table filter; a new search box joins the command search as a scope, and a new shortcut needs its own row in SHELL_KEY_BINDINGS"
-        },
-        {
-          "id": "event-briefs",
+          "id": "data-pipeline",
           "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-event-briefs-check.mjs",
-          "remedy": "v59.42 event briefs: the producer runs on scripts/fixtures/event-briefs only; a dropped-figure or basis failure means a number now reaches a brief without being in its fetched source"
-        },
-        {
-          "id": "news-ranking",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-news-ranking-check.mjs",
-          "remedy": "v60.18 news ranking: score by subject (strongest rule + one cross-subject bonus), session recency, the day's scheduled release; floors hold seats but do not go first; publish in rank order; carry the closed intraday slot"
-        },
-        {
-          "id": "telegram-channels",
-          "inputClass": "data",
-          "publishGuard": false,
-          "propertySections": true,
-          "script": "scripts/ci-telegram-channels-check.mjs",
-          "remedy": "v60.18 Telegram registry: an active channel failing for 72h is fixed or retired in CHANNEL_CATALOG (retired:{since,reason}); collection status counts active channels only"
-        },
-        {
-          "id": "ai-spelled-terms",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-ai-spelled-terms-check.mjs",
-          "remedy": "v60.18 provider text enters through splitMarketSentence; a newly observed Hangul spelling of a Latin name joins normalizeSpelledLatinTerms"
-        },
-        {
-          "id": "market-reading-week",
-          "inputClass": "code",
-          "script": "scripts/ci-market-reading-week-fixture.mjs",
-          "remedy": "v60.18 AI market reading on the stored 11/10-11/13 inputs: an outage keeps the last reading this run still verifies, moves come from MARKET_MOVE_METRICS by size against their own volatility, slot ids never reach the text, a signed number's direction word matches its sign, and the published (citation-stripped) text is well formed"
-        },
-        {
-          "id": "screen-reading",
-          "inputClass": "code",
-          "script": "scripts/ci-screen-reading-check.mjs",
-          "remedy": "v60.31 per-screen AI reading: packets come from the shared interpretation (title, state label, evidence, flip, basis; never the axis read or a (참고) row) and register in SCREEN_READING_SCREENS; the validator blocks only unsupported figures/dates, contradicted state labels, orders, % probabilities, label leaks, non-Korean and over-length text; a same-key verified or validator-blocked reading is never asked again"
-        },
-        {
-          "id": "market-investigation",
-          "inputClass": "code",
-          "script": "scripts/ci-market-investigation-check.mjs",
-          "remedy": "v60.53 market investigation: leads come from the market-day ledger at its own lead tier and from rule words that changed since the previous session (RULES.investigation caps), never from a named day; tool rounds stay inside the Worker's admission contract; body figures and dates must be in the leads or tool results and news/official causes must cite a document the search returned; interpretation only warns; same-key reuse, held blocked keys and the monthly budget stop calls"
-        },
-        {
-          "id": "boot-budget",
-          "inputClass": "code",
-          "script": "scripts/ci-boot-bundle-budget-check.mjs",
-          "remedy": "move the new static import behind import(); a budget raise in architecture/boot-budget.json needs a reason in the commit"
-        },
-        {
-          "id": "csp-meta",
-          "inputClass": "code",
-          "script": "scripts/ci-csp-meta-check.mjs",
-          "remedy": "after editing an inline <script> in index.html: node scripts/ci-csp-meta-check.mjs --write; a new CDN script needs its exact package path in the script's SCRIPT_HOSTS"
-        },
-        {
-          "id": "inline-style-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-inline-style-ratchet-check.mjs",
-          "remedy": "style through a class in src/ui/styles (tokens: index.html :root, layout-primitives.css); after a shrink run --write"
-        },
-        {
-          "id": "design-token-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-design-token-ratchet-check.mjs",
-          "remedy": "v59.88 design tokens (_context/DESIGN-TOKENS.md): corners use var(--radius-inner|element|container|full), text 12·14·18·28px, and a rule is replaced rather than out-ranked with !important; after a shrink run --write"
-        },
-        {
-          "id": "shared-primitive-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-shared-primitive-ratchet-check.mjs",
-          "remedy": "import finiteNumber/readNumber/isFiniteNumber from src/domain/shared/number.js and isoDay/stampDay/latestSessionRows from src/domain/shared/session-date.js instead of a local copy; after a shrink run --write"
-        },
-        {
-          "id": "regex-term-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-regex-term-ratchet-check.mjs",
-          "remedy": "bound each keyword: \\b(?:CPI|PCE)\\b, (?<![A-Za-z])AI(?![A-Za-z]), (?<![가-힣])이란, 유가(?!증권); after a shrink run --write"
-        },
-        {
-          "id": "instruction-text-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-instruction-text-ratchet-check.mjs",
-          "remedy": "R724: say what the cost depends on ('분할 접근의 비용은 … 전에 큽니다'), not when to act ('… 뒤가 맞습니다'); show mapped levels and distances, never a price formatter around arithmetic; after a shrink run --write"
-        },
-        {
-          "id": "research-reference-index",
-          "inputClass": "code",
-          "script": "scripts/build-research-reference-index.mjs",
-          "remedy": "node scripts/build-research-reference-index.mjs",
-          "args": [
-            "--check"
-          ]
-        },
-        {
-          "id": "decomposition",
-          "inputClass": "code",
-          "script": "scripts/ci-decomp-hotspot-check.mjs",
-          "remedy": "shrink: node scripts/ci-decomp-hotspot-check.mjs --write; growth needs --allow-growth + justification"
-        },
-        {
-          "id": "esm-core",
-          "inputClass": "code",
-          "script": "scripts/ci-esm-core-unit-check.mjs"
-        },
-        {
-          "id": "render-boundary",
-          "inputClass": "code",
-          "script": "scripts/ci-render-boundary-fixture.mjs",
-          "remedy": "v59.70: a gauge value that rounds to zero prints no sign (src/ui/components/gauge-bar.js uses signedText); SVG labels that would overlap call dodgeSvgLabels (src/ui/components/svg-label-dodge.js) after drawing"
-        },
-        {
-          "id": "quant-reference",
-          "inputClass": "code",
-          "script": "scripts/ci-quant-reference-check.mjs",
-          "remedy": "each failing case names its formula and reference source; fix the module, not the expected value",
+          "publishGuard": true,
+          "script": "scripts/ci-data-pipeline-contract-check.mjs",
           "inputs": [
-            "src/domain/**",
-            "scripts/ci-quant-reference-check.mjs"
-          ]
-        },
-        {
-          "id": "expect-output",
-          "inputClass": "code",
-          "script": "scripts/ci-expect-output-check.mjs",
-          "remedy": "node scripts/ci-expect-output-check.mjs --update, then review the .expect.md diff",
-          "inputs": [
-            "src/domain/**",
-            "scripts/fixtures/expect/**",
-            "scripts/ci-expect-output-check.mjs"
-          ]
-        },
-        {
-          "id": "pipeline-semantics",
-          "inputClass": "code",
-          "script": "scripts/ci-pipeline-semantics-check.mjs",
-          "remedy": "node scripts/ci-pipeline-semantics-check.mjs --only <area>; each case names the review finding it guards",
-          "inputs": [
+            "content/registries/**",
             "src/**",
-            "js/**",
-            "scripts/*.mjs",
-            "scripts/lib/**",
-            "scripts/producer/**",
-            "scripts/fixtures/pipeline-semantics/**",
-            "scripts/operations-alert/**",
-            "scripts/fixtures/quote-providers/**",
-            "scripts/fixtures/price-store/**",
-            ".github/workflows/**"
+            "version.json",
+            "public-config.json",
+            "architecture/**",
+            "scripts/**",
+            "_headers",
+            ".github/workflows/refresh-data.yml",
+            ".github/workflows/refresh-screener.yml",
+            ".github/workflows/data-watchdog.yml",
+            ".github/workflows/event-briefs.yml",
+            ".github/workflows/ci.yml",
+            ".github/workflows/pages-deploy.yml",
+            ".github/workflows/codeql.yml",
+            ".gitignore",
+            "public-data/sec-fundamentals-summary.json",
+            "public-data/sec-fiscal-history.json",
+            "public-data/screener-universe.json",
+            "public-data/screener.json",
+            "public-data/data.json",
+            "public-data/structural-data-research.json"
           ]
         },
         {
-          "id": "refresh-scheduler-model",
+          "id": "crash-replay-check",
           "inputClass": "code",
-          "script": "scripts/ci-refresh-scheduler-model-check.mjs",
-          "inputs": [
-            "src/app/refresh-scheduler.js",
-            "src/data/providers/live-quotes.js",
-            "scripts/ci-refresh-scheduler-model-check.mjs",
-            "scripts/lib/model-check-kit.mjs",
-            "architecture/model-check-coverage.json"
-          ]
+          "script": "scripts/ci-crash-replay-check.mjs"
         },
         {
-          "id": "state-machine-regression",
-          "inputClass": "code",
-          "script": "scripts/ci-state-machine-regression-check.mjs",
-          "remedy": "each case names the _context/STATE-MACHINES.md finding (SM-xx) it guards; fix the transition, not the expected state",
+          "id": "lookahead-check",
+          "inputClass": "property",
+          "script": "scripts/ci-lookahead-check.mjs",
           "inputs": [
-            "src/app/refresh-scheduler.js",
-            "js/aio-data.js",
-            "js/aio-core.js",
-            "src/ui/chat/panel.js",
-            "src/data/on-demand-symbol.js",
-            "src/data/server-data-loader.js",
-            "src/data/quote-demand.js",
-            "src/data/providers/live-quotes.js",
-            "scripts/ci-state-machine-regression-check.mjs"
-          ]
-        },
-        {
-          "id": "data-boundary-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-data-boundary-fixture.mjs",
-          "remedy": "a screen reads an artifact through src/data/artifact-registry.js and grades a session through market-calendar sessionLagGrade/latestCompletedSession; a pinned value that moved is a behavior change, not a fixture to refresh",
-          "inputs": [
-            "src/data/artifact-registry.js",
-            "src/data/shared-artifacts.js",
-            "src/data/contracts/artifact-freshness.js",
-            "src/domain/market/session/market-calendar.js",
-            "src/domain/shared/freshness-policy.js",
-            "src/ui/components/session-lag.js",
-            "src/domain/screener/row-presentation.js",
-            "src/domain/market/sentiment/market-temperature.js",
-            "src/domain/masters/filing-deadline.js",
-            "scripts/ci-data-boundary-fixture.mjs"
+            "content/registries/**",
+            "src/**",
+            "version.json",
+            "public-config.json",
+            "architecture/**",
+            "scripts/**",
+            "_headers",
+            "public-data/history.json",
+            "public-data/macro-history.json"
           ]
         },
         {
@@ -774,20 +428,21 @@
           ]
         },
         {
-          "id": "page-decision-reference",
+          "id": "market-session",
           "inputClass": "code",
-          "script": "scripts/ci-page-decision-reference-check.mjs"
+          "script": "scripts/ci-market-session-contract-check.mjs"
         },
         {
-          "id": "rotation-history",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-rotation-history-check.mjs"
+          "id": "market-lean-validation",
+          "inputClass": "code",
+          "script": "scripts/ci-market-lean-validation-check.mjs",
+          "remedy": "v60.19 시장 기울기: a direction word (매수/매도/방어/우위) appears only for a direction model-validation-status.json marketLean passed, with its past frequency beside it; the backtest harness (scripts/backtest-market-lean.mjs) replays through the live functions on the trailing 420 rows"
         },
         {
-          "id": "fundamental-watchlist-timeline",
+          "id": "screen-reading",
           "inputClass": "code",
-          "script": "scripts/ci-fundamental-watchlist-timeline-check.mjs"
+          "script": "scripts/ci-screen-reading-check.mjs",
+          "remedy": "v60.31 per-screen AI reading: packets come from the shared interpretation (title, state label, evidence, flip, basis; never the axis read or a (참고) row) and register in SCREEN_READING_SCREENS; the validator blocks only unsupported figures/dates, contradicted state labels, orders, % probabilities, label leaks, non-Korean and over-length text; a same-key verified or validator-blocked reading is never asked again"
         },
         {
           "id": "artifact-cache",
@@ -795,111 +450,26 @@
           "script": "scripts/ci-artifact-cache-check.mjs"
         },
         {
-          "id": "service-worker-cache-policy",
+          "id": "pipeline-semantics",
           "inputClass": "code",
-          "script": "scripts/ci-service-worker-cache-policy-check.mjs",
+          "script": "scripts/ci-pipeline-semantics-check.mjs",
+          "remedy": "node scripts/ci-pipeline-semantics-check.mjs --only <area>; each case names the review finding it guards",
           "inputs": [
-            "sw.js",
-            "scripts/build-pages-bundle.mjs",
-            "scripts/lib/pages-bundle-config.mjs",
-            "index.html",
-            "offline.html",
-            "js/**",
             "src/**",
-            "public-data/**",
-            ".github/workflows/pages-deploy.yml",
-            "public-data/principles/reference-curriculum.json",
-            "architecture/golden-routes.json",
-            "src/ui/knowledge/reference-curriculum.js",
-            "src/ui/pages/principles.js",
-            "src/ui/chat/panel.js",
-            "js/aio-glossary.js",
-            "cloudflare-worker-proxy.js",
-            "worker/data-plane.js",
-            "public-config.json"
+            "content/registries/**",
+            "scripts/*.mjs",
+            "scripts/lib/**",
+            "scripts/producer/**",
+            "scripts/fixtures/pipeline-semantics/**",
+            "scripts/operations-alert/**",
+            ".github/workflows/**"
           ]
         },
         {
-          "id": "ai-intelligence",
+          "id": "sentence-join",
           "inputClass": "code",
-          "script": "scripts/ci-ai-intelligence-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "public-data/knowledge/ai-retrieval-index.json",
-            "public-data/scenario-outcomes.json",
-            "public-data/scenario-state.json",
-            "public-data/principles/lesson-library.json",
-            "public-data/atlas/foundation-lessons.json",
-            "public-data/knowledge/nathan-frameworks.json",
-            "public-data/knowledge/integrated-market-ai-frameworks.json"
-          ]
-        },
-        {
-          "id": "ai-evidence",
-          "inputClass": "code",
-          "script": "scripts/ci-ai-evidence-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "cloudflare-worker-proxy.js",
-            "worker/**"
-          ]
-        },
-        {
-          "id": "domain-parity",
-          "inputClass": "code",
-          "script": "scripts/ci-domain-parity-check.mjs"
-        },
-        {
-          "id": "research-model",
-          "inputClass": "code",
-          "script": "scripts/ci-research-model-contract-check.mjs"
-        },
-        {
-          "id": "research-validation",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-research-validation-check.mjs"
-        },
-        {
-          "id": "research-flow",
-          "inputClass": "code",
-          "script": "scripts/ci-research-flow-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "public-data/knowledge/nathan-frameworks.json"
-          ]
-        },
-        {
-          "id": "proxy-continuity",
-          "inputClass": "code",
-          "script": "scripts/ci-proxy-continuity-check.mjs"
+          "script": "scripts/ci-sentence-join-check.mjs",
+          "remedy": "v60.28: a sentence that ends in a period is not joined with ', ' or '. ' — strip the period at the join or join whole sentences with a space"
         },
         {
           "id": "data-continuity",
@@ -907,7 +477,8 @@
           "publishGuard": true,
           "script": "scripts/ci-data-continuity-check.mjs",
           "inputs": [
-            "js/aio-data.js",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
             "public-data/data.json",
             "public-data/history.json",
             "public-data/market-snapshot.json",
@@ -915,7 +486,6 @@
             "public-data/screener.json",
             "public-data/structural-data-research.json",
             "public-data/telegram-digest.json",
-            "public-data/telegram-observed.json",
             "public-config.json",
             ".github/workflows/refresh-data.yml",
             ".github/workflows/refresh-screener.yml",
@@ -954,199 +524,69 @@
           ]
         },
         {
-          "id": "desktop-continuity",
+          "id": "interpretation-boundary-check",
           "inputClass": "code",
-          "script": "scripts/ci-desktop-continuity-check.mjs"
+          "script": "scripts/ci-interpretation-boundary-check.mjs"
         },
         {
-          "id": "storage-migration",
+          "id": "market-reading-week",
           "inputClass": "code",
-          "script": "scripts/ci-storage-migration-check.mjs"
+          "script": "scripts/ci-market-reading-week-fixture.mjs",
+          "remedy": "v60.18 AI market reading on the stored 11/10-11/13 inputs: an outage keeps the last reading this run still verifies, moves come from MARKET_MOVE_METRICS by size against their own volatility, slot ids never reach the text, a signed number's direction word matches its sign, and the published (citation-stripped) text is well formed"
         },
         {
-          "id": "csp",
-          "inputClass": "code",
-          "script": "scripts/ci-csp-ratchet-check.mjs"
-        },
-        {
-          "id": "structural",
-          "inputClass": "code",
-          "script": "scripts/ci-structural-check.mjs"
-        },
-        {
-          "id": "qa-surface-boundary",
-          "inputClass": "code",
-          "script": "scripts/ci-qa-surface-boundary-check.mjs",
-          "remedy": "v59.70 P2: an audit only QA entry points call goes in js/aio-qa-audits.js (loaded by AIO.loadQaAudits()); the allowlist only shrinks"
-        },
-        {
-          "id": "published-artifacts",
+          "id": "event-briefs",
           "inputClass": "data",
           "publishGuard": false,
-          "script": "scripts/ci-published-artifacts-check.mjs",
-          "inputs": [
-            "public-data/telegram-digest.json",
-            "public-data/telegram-observed.json",
-            "public-data/screener.json",
-            "public-data/user-research-digest.json",
-            "js/aio-data.js",
-            "src/data/screener-extended.js",
-            "scripts/ci-published-artifacts-check.mjs"
-          ]
+          "script": "scripts/ci-event-briefs-check.mjs",
+          "remedy": "v59.42 event briefs: the producer runs on scripts/fixtures/event-briefs only; a dropped-figure or basis failure means a number now reaches a brief without being in its fetched source"
         },
         {
-          "id": "ai-chat-reliability",
+          "id": "research-reference",
           "inputClass": "data",
           "publishGuard": false,
-          "script": "scripts/ci-ai-chat-reliability-contract-check.mjs",
+          "script": "scripts/ci-research-reference-check.mjs",
           "inputs": [
-            "index.html",
-            "js/**",
             "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
             "scripts/**",
-            "_headers",
-            "cloudflare-worker-proxy.js",
-            "public-data/operations-status.json"
+            "public-data/research-reference.json"
           ]
         },
         {
-          "id": "data-pipeline",
+          "id": "research-validation",
           "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-data-pipeline-contract-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            ".github/workflows/refresh-data.yml",
-            ".github/workflows/refresh-screener.yml",
-            ".github/workflows/data-watchdog.yml",
-            ".github/workflows/event-briefs.yml",
-            ".github/workflows/ci.yml",
-            ".github/workflows/pages-deploy.yml",
-            ".github/workflows/watchdog-browser.yml",
-            ".github/workflows/codeql.yml",
-            ".gitignore",
-            "public-data/sec-fundamentals.json",
-            "public-data/sec-fundamentals-summary.json",
-            "public-data/sec-fiscal-history.json",
-            "public-data/screener-universe.json",
-            "public-data/screener.json",
-            "public-data/data.json",
-            "public-data/structural-data-research.json"
-          ]
+          "publishGuard": false,
+          "script": "scripts/ci-research-validation-check.mjs"
         },
         {
-          "id": "page-timeline",
+          "id": "market-investigation",
           "inputClass": "code",
-          "script": "scripts/ci-page-data-timeline-contract-check.mjs"
+          "script": "scripts/ci-market-investigation-check.mjs",
+          "remedy": "v60.53 market investigation: leads come from the market-day ledger at its own lead tier and from rule words that changed since the previous session (RULES.investigation caps), never from a named day; tool rounds stay inside the Worker's admission contract; body figures and dates must be in the leads or tool results and news/official causes must cite a document the search returned; interpretation only warns; same-key reuse, held blocked keys and the monthly budget stop calls"
         },
         {
-          "id": "reference-adoption-contract",
+          "id": "move-size-word",
           "inputClass": "code",
-          "script": "scripts/ci-reference-adoption-contract-check.mjs",
-          "inputs": [
-            "src/**",
-            "js/**",
-            "scripts/lib/browser-evidence.mjs",
-            "scripts/ci-reference-adoption-contract-check.mjs"
-          ]
+          "script": "scripts/ci-move-size-word-check.mjs",
+          "remedy": "v60.19 one materiality vocabulary: a size word (급등/급락/큰 폭/소폭/보합권/크게 …) is the grade of src/domain/market/session/move-size.js (the move against its own volatility); a sentence that compares against a policy line names the line instead"
         },
         {
-          "id": "conditional-native-search",
+          "id": "regex-term-ratchet",
           "inputClass": "code",
-          "script": "scripts/ci-native-search-check.mjs"
+          "script": "scripts/ci-regex-term-ratchet-check.mjs",
+          "remedy": "bound each keyword: \\b(?:CPI|PCE)\\b, (?<![A-Za-z])AI(?![A-Za-z]), (?<![가-힣])이란, 유가(?!증권); after a shrink run --write"
         },
         {
-          "id": "entity-summary-fixture",
+          "id": "korea-participation-fixture",
           "inputClass": "code",
-          "script": "scripts/ci-entity-summary-fixture.mjs"
+          "script": "scripts/ci-korea-participation-fixture.mjs"
         },
         {
-          "id": "screener-market-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-market-fixture.mjs"
-        },
-        {
-          "id": "screener-presentation",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-presentation-check.mjs"
-        },
-        {
-          "id": "screener-rank-redesign",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-rank-redesign-check.mjs"
-        },
-        {
-          "id": "stock-reading-defects",
-          "inputClass": "code",
-          "script": "scripts/ci-stock-reading-defects-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**"
-          ]
-        },
-        {
-          "id": "stock-producer-leftovers",
-          "inputClass": "code",
-          "script": "scripts/ci-stock-producer-leftovers-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**",
-            "js/aio-data.js"
-          ]
-        },
-        {
-          "id": "market-reading-defects",
-          "inputClass": "code",
-          "script": "scripts/ci-market-reading-defects-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**"
-          ]
-        },
-        {
-          "id": "market-story",
-          "inputClass": "code",
-          "script": "scripts/ci-market-story-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**",
-            "index.html",
-            "public-data/history.json",
-            "public-data/macro-history.json"
-          ]
-        },
-        {
-          "id": "day-cause",
-          "inputClass": "code",
-          "script": "scripts/ci-day-cause-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**"
-          ]
-        },
-        {
-          "id": "narrative-bridges",
-          "inputClass": "code",
-          "script": "scripts/ci-narrative-bridges-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**",
-            "index.html"
-          ]
+          "id": "news-ranking",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-news-ranking-check.mjs",
+          "remedy": "v60.18 news ranking: score by subject (strongest rule + one cross-subject bonus), session recency, the day's scheduled release; floors hold seats but do not go first; publish in rank order; carry the closed intraday slot"
         },
         {
           "id": "news-ticker-seed-model",
@@ -1155,40 +595,58 @@
           "inputs": [
             "src/**",
             "scripts/**",
-            "js/aio-data.js",
-            "js/aio-core.js",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
             "public-data/data.json"
           ],
           "remedy": "The news ticker seed stamp (src/domain/news/ticker-seed-model.js) follows the ticker readings (article-tickers.js, stories.js, ticker-seed.js) and the KNOWN_TICKERS / KR_TICKER_MAP / AIO_TICKER_NAME_REGISTRY tables; commit the value the gate prints. Until the producer runs with the new stamp the browser reads tickers locally."
         },
         {
-          "id": "judgement-rule-redesign",
+          "id": "research-model",
           "inputClass": "code",
-          "script": "scripts/ci-judgement-rule-redesign-check.mjs"
+          "script": "scripts/ci-research-model-contract-check.mjs"
         },
         {
-          "id": "chat-screen-tool",
+          "id": "ai-spelled-terms",
           "inputClass": "data",
           "publishGuard": false,
-          "script": "scripts/ci-chat-screen-tool-check.mjs"
+          "script": "scripts/ci-ai-spelled-terms-check.mjs",
+          "remedy": "v60.18 provider text enters through splitMarketSentence; a newly observed Hangul spelling of a Latin name joins normalizeSpelledLatinTerms"
         },
         {
-          "id": "chart-scenarios-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-chart-scenarios-fixture.mjs"
-        },
-        {
-          "id": "chart-layers-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-chart-layers-fixture.mjs"
-        },
-        {
-          "id": "scenario-guidance-fixture",
+          "id": "rotation-history",
           "inputClass": "data",
           "publishGuard": false,
-          "script": "scripts/ci-scenario-guidance-fixture.mjs",
-          "liveData": "content",
-          "watchdog": true
+          "script": "scripts/ci-rotation-history-check.mjs"
+        },
+        {
+          "id": "expect-output",
+          "inputClass": "code",
+          "script": "scripts/ci-expect-output-check.mjs",
+          "remedy": "node scripts/ci-expect-output-check.mjs --update, then review the .expect.md diff",
+          "inputs": [
+            "src/domain/**",
+            "scripts/fixtures/expect/**",
+            "scripts/ci-expect-output-check.mjs"
+          ]
+        },
+        {
+          "id": "tw-monthly-revenue-fixture",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-tw-monthly-revenue-fixture.mjs"
+        },
+        {
+          "id": "quant-reference",
+          "inputClass": "code",
+          "script": "scripts/ci-quant-reference-check.mjs",
+          "remedy": "each failing case names its formula and reference source; fix the module, not the expected value",
+          "inputs": [
+            "src/domain/**",
+            "scripts/ci-quant-reference-check.mjs"
+          ]
         },
         {
           "id": "index-longrun",
@@ -1203,134 +661,32 @@
           ]
         },
         {
-          "id": "decision-frame-check",
-          "inputClass": "code",
-          "script": "scripts/ci-decision-frame-check.mjs",
-          "remedy": "v60.19 판단 틀: every scenario-like card and the AI read one frame (src/domain/scenarios/decision-frame.js) — likelihood beside base and n, payoff beside an ordinary day, cash and index as opportunity cost, past drawdown when wrong, and the favoured side's ground (비용 가설 unless the record backs it)"
-        },
-        {
-          "id": "interpretation-boundary-check",
-          "inputClass": "code",
-          "script": "scripts/ci-interpretation-boundary-check.mjs"
-        },
-        {
-          "id": "route-inputs-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-route-inputs-ratchet-check.mjs",
-          "remedy": "Round 11 arrival-order independence: a block repaints through onRouteInputs (src/ui/route-inputs.js) on the keys loaders announce (src/data/input-landed.js), not through its own aio:historyLoaded / aio:serverDataLoaded / aio:liveQuotes listener or a per-artifact .then(changed => render) chain; the per-file counts in scripts/route-inputs-ratchet.json may only fall (lower them with --update)",
-          "inputs": [
-            "src/ui/**",
-            "scripts/ci-route-inputs-ratchet-check.mjs",
-            "scripts/route-inputs-ratchet.json"
-          ]
-        },
-        {
-          "id": "crash-replay-check",
-          "inputClass": "code",
-          "script": "scripts/ci-crash-replay-check.mjs"
-        },
-        {
-          "id": "market-lean-validation",
-          "inputClass": "code",
-          "script": "scripts/ci-market-lean-validation-check.mjs",
-          "remedy": "v60.19 시장 기울기: a direction word (매수/매도/방어/우위) appears only for a direction model-validation-status.json marketLean passed, with its past frequency beside it; the backtest harness (scripts/backtest-market-lean.mjs) replays through the live functions on the trailing 420 rows"
-        },
-        {
-          "id": "move-size-word",
-          "inputClass": "code",
-          "script": "scripts/ci-move-size-word-check.mjs",
-          "remedy": "v60.19 one materiality vocabulary: a size word (급등/급락/큰 폭/소폭/보합권/크게 …) is the grade of src/domain/market/session/move-size.js (the move against its own volatility); a sentence that compares against a policy line names the line instead"
-        },
-        {
-          "id": "lookahead-check",
-          "inputClass": "property",
-          "script": "scripts/ci-lookahead-check.mjs",
-          "inputs": [
-            "index.html",
-            "js/**",
-            "src/**",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-artifact-manifest.json",
-            "architecture/**",
-            "scripts/**",
-            "_headers",
-            "public-data/history.json",
-            "public-data/macro-history.json"
-          ]
-        },
-        {
-          "id": "codex-structure-regression-fixture",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-codex-structure-regression-fixture.mjs"
-        },
-        {
-          "id": "architecture-audit-regression-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-architecture-audit-regression-fixture.mjs",
-          "inputs": [
-            "js/**",
-            "src/**",
-            "scripts/ci-architecture-audit-regression-fixture.mjs",
-            "public-data/sec-fundamentals-summary.json"
-          ]
-        },
-        {
-          "id": "fiscal-quality-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-fiscal-quality-fixture.mjs"
-        },
-        {
-          "id": "korea-participation-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-korea-participation-fixture.mjs"
-        },
-        {
-          "id": "tw-monthly-revenue-fixture",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-tw-monthly-revenue-fixture.mjs"
-        },
-        {
-          "id": "research-reference",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-research-reference-check.mjs",
-          "inputs": [
-            "src/**",
-            "scripts/**",
-            "public-data/research-reference.json"
-          ]
-        },
-        {
           "id": "13f-figi-ticker-fixture",
           "inputClass": "code",
           "script": "scripts/ci-13f-figi-ticker-fixture.mjs"
         },
         {
-          "id": "regime-scenarios-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-regime-scenarios-fixture.mjs"
+          "id": "published-artifacts",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-published-artifacts-check.mjs",
+          "inputs": [
+            "public-data/telegram-digest.json",
+            "public-data/screener.json",
+            "public-data/user-research-digest.json",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "src/data/screener-extended.js",
+            "scripts/ci-published-artifacts-check.mjs"
+          ]
         },
         {
-          "id": "ui-vocabulary",
-          "inputClass": "code",
-          "script": "scripts/ci-ui-vocabulary-check.mjs",
-          "remedy": "v57.54: use the preferred term from architecture/ui-vocabulary.json; after fixes run node scripts/ci-ui-vocabulary-check.mjs --prune-baseline"
-        },
-        {
-          "id": "glossary-vocabulary",
-          "inputClass": "code",
-          "script": "scripts/ci-glossary-vocabulary-check.mjs",
-          "remedy": "v60.28: a word a screen prints (or a screener column label) needs a glossary entry, a COLUMN_TERMS mapping or a PLAIN_COLUMN_LABELS declaration"
-        },
-        {
-          "id": "sentence-join",
-          "inputClass": "code",
-          "script": "scripts/ci-sentence-join-check.mjs",
-          "remedy": "v60.28: a sentence that ends in a period is not joined with ', ' or '. ' — strip the period at the join or join whole sentences with a space"
+          "id": "telegram-channels",
+          "inputClass": "data",
+          "publishGuard": false,
+          "propertySections": true,
+          "script": "scripts/ci-telegram-channels-check.mjs",
+          "remedy": "v60.18 Telegram registry: an active channel failing for 72h is fixed or retired in CHANNEL_CATALOG (retired:{since,reason}); collection status counts active channels only"
         }
       ]
     },
@@ -1343,165 +699,20 @@
         "scripts/**",
         "src/data/**",
         "src/domain/**",
-        "src/state/**",
-        "js/aio-data.js",
+        "content/registries/screener-db.json",
+        "content/registries/themes.json",
         "version.json"
       ],
       "gates": [
         {
-          "id": "sentence-claim-replay",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-sentence-claim-replay-check.mjs",
-          "remedy": "v60.30: a converted sentence's claim disagreed with the stored facts on some historical session — fix the producer's word or figure choice (src/domain/shared/claim.js vocabulary), never the validator"
-        },
-        {
-          "id": "macro-calendar-review",
+          "id": "market-session-model",
           "inputClass": "code",
-          "script": "scripts/ci-macro-calendar-review-contract-check.mjs",
+          "script": "scripts/ci-market-session-model-check.mjs",
+          "timeoutMs": 300000,
           "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-core.js",
-            "js/aio-data.js",
-            "version.json",
-            ".github/workflows/macro-calendar-review.yml"
-          ]
-        },
-        {
-          "id": "official-references",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-official-references-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "worker/ai-budget.mjs",
-            ".github/workflows/refresh-data.yml"
-          ]
-        },
-        {
-          "id": "data-audit-contract",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-data-audit-contract-check.mjs",
-          "inputs": [
-            "scripts/fetch-data.mjs",
-            "scripts/producer/**",
-            "scripts/lib/official-calendars.mjs",
-            "scripts/lib/market-interpretation-inputs.mjs",
-            "scripts/build-validation-gates.mjs",
-            "src/data/contracts/evidence.js",
-            "src/data/selectors/**",
-            "src/domain/market/interpretation/**",
-            "src/domain/market/breadth/breadth.js",
-            "src/domain/market/korea/korea-participation.js",
-            "js/aio-core.js",
-            "js/aio-pages.js",
-            "architecture/validation-gate-criteria.json",
-            "architecture/fixtures/factor-ranks-golden.json",
-            "public-data/screener-validation-gate.json",
-            "public-data/model-validation-status.json",
-            "public-data/factor-backtest-longrun.json",
-            "public-artifact-manifest.json",
-            "scripts/fetch-kr-investor-flows.mjs",
-            ".github/workflows/pages-deploy.yml",
-            "index.html",
-            "sw.js",
-            "scripts/build-scenario-outcomes.mjs",
-            "scripts/lib/yahoo-chart.mjs",
-            "src/domain/briefing/**",
-            "src/domain/macro/**",
-            "src/domain/market/**",
-            "src/domain/market/day/**",
-            "src/domain/scenarios/correction-base-rates.js",
-            "src/domain/technical/market-charts.js",
-            "src/ui/**"
-          ]
-        },
-        {
-          "id": "screener-workbench",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-screener-workbench-contract.mjs"
-        },
-        {
-          "id": "screener-extended",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-screener-extended-contract-check.mjs",
-          "timeoutMs": 120000,
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            ".github/workflows/refresh-screener.yml",
-            "version.json"
-          ]
-        },
-        {
-          "id": "conditional-evidence",
-          "inputClass": "code",
-          "script": "scripts/ci-conditional-evidence-contract.mjs"
-        },
-        {
-          "id": "market-snapshot",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-market-snapshot-contract-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "src/ai/time/market-session.js",
+            "scripts/build-market-snapshot.mjs",
             "src/domain/market/session/market-calendar.js",
-            "src/data/market-snapshot-loader.js",
-            "src/legacy/market-snapshot-bridge.js",
-            ".github/workflows/refresh-data.yml"
-          ],
-          "watchdog": true
-        },
-        {
-          "id": "history-time",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-history-field-time-contract-check.mjs"
-        },
-        {
-          "id": "history-access",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-history-access-check.mjs",
-          "inputs": [
-            "src/domain/market/indices/history-rows.js",
-            "scripts/**",
-            "src/**",
-            "js/aio-data.js",
-            "public-data/history.json"
-          ]
-        },
-        {
-          "id": "history-session-model",
-          "inputClass": "code",
-          "script": "scripts/ci-history-session-model-check.mjs",
-          "inputs": [
-            "scripts/producer/history.mjs",
-            "src/domain/market/session/history-session.js",
-            "src/domain/market/session/market-calendar.js",
-            "scripts/ci-history-session-model-check.mjs",
+            "scripts/ci-market-session-model-check.mjs",
             "scripts/lib/model-check-kit.mjs",
             "architecture/model-check-coverage.json"
           ]
@@ -1521,17 +732,315 @@
           ]
         },
         {
-          "id": "market-session-model",
+          "id": "sentence-claim-replay",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-sentence-claim-replay-check.mjs",
+          "remedy": "v60.30: a converted sentence's claim disagreed with the stored facts on some historical session — fix the producer's word or figure choice (src/domain/shared/claim.js vocabulary), never the validator"
+        },
+        {
+          "id": "producer-dry-run",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-producer-dry-run.mjs"
+        },
+        {
+          "id": "history-session-model",
           "inputClass": "code",
-          "script": "scripts/ci-market-session-model-check.mjs",
-          "timeoutMs": 300000,
+          "script": "scripts/ci-history-session-model-check.mjs",
           "inputs": [
-            "scripts/build-market-snapshot.mjs",
+            "scripts/producer/history.mjs",
+            "src/domain/market/session/history-session.js",
             "src/domain/market/session/market-calendar.js",
-            "scripts/ci-market-session-model-check.mjs",
+            "scripts/ci-history-session-model-check.mjs",
             "scripts/lib/model-check-kit.mjs",
             "architecture/model-check-coverage.json"
           ]
+        },
+        {
+          "id": "screener-extended",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-screener-extended-contract-check.mjs",
+          "timeoutMs": 120000,
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            ".github/workflows/refresh-screener.yml",
+            "version.json"
+          ]
+        },
+        {
+          "id": "data-lineage",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-data-lineage-audit.mjs",
+          "liveData": "content",
+          "cache": false,
+          "remedy": "Freshness SLA is wall-clock (R634 strict). If only data age failed: git pull (bot refreshes hourly) or run the data-refresh skill — not a code defect.",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            "src/ai/time/market-session.js",
+            "src/domain/market/session/market-calendar.js"
+          ],
+          "watchdog": true
+        },
+        {
+          "id": "sec-store-previous",
+          "inputClass": "code",
+          "script": "scripts/ci-sec-store-previous-check.mjs",
+          "inputs": [
+            "scripts/sec-fundamentals-store.mjs",
+            "scripts/lib/sec-ledger-store.mjs",
+            "scripts/lib/sec-ledger.mjs",
+            "scripts/ci-sec-store-previous-check.mjs"
+          ]
+        },
+        {
+          "id": "sec-ledger-store",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-sec-ledger-store-check.mjs",
+          "inputs": [
+            "scripts/lib/sec-ledger-store.mjs",
+            "scripts/lib/sec-ledger.mjs",
+            "scripts/sec-fundamentals-store.mjs",
+            "scripts/lib/http-fetch.mjs",
+            "scripts/ci-sec-ledger-store-check.mjs",
+            "public-data/sec-fundamentals-summary.manifest.json"
+          ]
+        },
+        {
+          "id": "market-snapshot",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-market-snapshot-contract-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            "src/ai/time/market-session.js",
+            "src/domain/market/session/market-calendar.js",
+            "src/data/market-snapshot-loader.js",
+            ".github/workflows/refresh-data.yml"
+          ],
+          "watchdog": true
+        },
+        {
+          "id": "history-time",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-history-field-time-contract-check.mjs"
+        },
+        {
+          "id": "data-audit-contract",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-data-audit-contract-check.mjs",
+          "inputs": [
+            "scripts/fetch-data.mjs",
+            "scripts/producer/**",
+            "scripts/lib/official-calendars.mjs",
+            "scripts/lib/market-interpretation-inputs.mjs",
+            "scripts/build-validation-gates.mjs",
+            "src/data/contracts/evidence.js",
+            "src/data/selectors/**",
+            "src/domain/market/interpretation/**",
+            "src/domain/market/breadth/breadth.js",
+            "src/domain/market/korea/korea-participation.js",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/themes.json",
+            "architecture/validation-gate-criteria.json",
+            "architecture/fixtures/factor-ranks-golden.json",
+            "public-data/screener-validation-gate.json",
+            "public-data/model-validation-status.json",
+            "public-data/factor-backtest-longrun.json",
+            "scripts/fetch-kr-investor-flows.mjs",
+            ".github/workflows/pages-deploy.yml",
+            "scripts/build-scenario-outcomes.mjs",
+            "scripts/lib/yahoo-chart.mjs",
+            "src/domain/briefing/**",
+            "src/domain/macro/**",
+            "src/domain/market/**",
+            "src/domain/market/day/**",
+            "src/domain/scenarios/correction-base-rates.js",
+            "src/domain/technical/market-charts.js"
+          ]
+        },
+        {
+          "id": "candidate-archive",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-candidate-archive-check.mjs"
+        },
+        {
+          "id": "history-access",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-history-access-check.mjs",
+          "inputs": [
+            "src/domain/market/indices/history-rows.js",
+            "scripts/**",
+            "src/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "public-data/history.json"
+          ]
+        },
+        {
+          "id": "artifact-semantics",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-artifact-semantics-check.mjs",
+          "inputs": [
+            "public-data/data.json",
+            "public-data/history.json",
+            "public-data/market-snapshot.json",
+            "public-data/operations-status.json",
+            "public-data/macro-calendar.json",
+            "scripts/lib/official-calendars.mjs",
+            "src/domain/market/signal/trading-score.js",
+            "src/data/contracts/operations.js",
+            "scripts/fetch-data.mjs",
+            "scripts/producer/**",
+            "scripts/lib/producer-source.mjs",
+            "scripts/lib/producer-math.mjs",
+            "scripts/lib/producer-http.mjs",
+            "scripts/lib/macro-sources.mjs",
+            "scripts/lib/news-selection.mjs",
+            "scripts/lib/factors.mjs",
+            "scripts/lib/market-analysis-validate.mjs",
+            "scripts/lib/market-analysis-prompt.mjs",
+            "scripts/lib/telegram-signals.mjs",
+            "scripts/build-operations-status.mjs",
+            "architecture/fixtures/trading-score-golden.json"
+          ]
+        },
+        {
+          "id": "artifact-refresh-path",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-artifact-refresh-path-check.mjs",
+          "inputs": [
+            "src/**",
+            "content/registries/**",
+            "public-data/*.json",
+            "src/data/contracts/artifact-freshness.js",
+            "scripts/write-freshness-ledger.mjs",
+            "scripts/ci-data-lineage-audit.mjs",
+            "scripts/lib/data-publish-sets.mjs",
+            ".github/workflows/refresh-data.yml",
+            ".github/workflows/refresh-screener.yml",
+            ".github/workflows/event-briefs.yml"
+          ]
+        },
+        {
+          "id": "company-profile-contract",
+          "inputClass": "code",
+          "script": "scripts/ci-company-profile-contract-check.mjs",
+          "inputs": [
+            "public-data/company-profiles/**",
+            "src/domain/entity/company-story.js",
+            "scripts/ci-company-profile-contract-check.mjs",
+            "scripts/sync-company-profiles.mjs",
+            "src/domain/entity/company-debate.js",
+            "src/domain/entity/company-graph.js",
+            "src/domain/entity/company-aliases.js",
+            "src/domain/entity/industry-links.js",
+            "public-data/atlas/industry-stories.json"
+          ]
+        },
+        {
+          "id": "manual-reference-expiry",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-manual-reference-expiry-check.mjs",
+          "cache": false,
+          "inputs": [
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "src/data/macro-calendar.js",
+            "src/data/shared-artifacts.js",
+            "src/data/artifact-cache.js",
+            "src/data/artifact-registry.js",
+            "src/domain/market/session/market-calendar.js",
+            "public-data/data.json",
+            "public-data/macro-calendar.json",
+            "public-data/official-references.json",
+            "public-data/structural-data-research.json",
+            "scripts/ci-web-research-contract-check.mjs"
+          ],
+          "watchdog": true
+        },
+        {
+          "id": "screener-workbench",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-screener-workbench-contract.mjs"
+        },
+        {
+          "id": "static-data",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-static-data-contract-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/kr-market.json"
+          ],
+          "watchdog": true
+        },
+        {
+          "id": "data-refresh",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-data-refresh-audit.mjs",
+          "liveData": "content",
+          "cache": false,
+          "remedy": "Freshness SLA is wall-clock (R634 strict). If only data age failed: git pull (bot refreshes hourly) or run the data-refresh skill — not a code defect.",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "content/registries/kr-market.json",
+            "version.json",
+            ".github/workflows/refresh-data.yml",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json"
+          ],
+          "watchdog": {
+            "args": []
+          }
         },
         {
           "id": "data-plane",
@@ -1543,8 +1052,8 @@
             "scripts/**",
             "src/data/**",
             "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
             "version.json",
             "worker/data-plane.js",
             "worker/wrangler.example.toml",
@@ -1553,6 +1062,43 @@
             ".github/workflows/data-watchdog.yml",
             ".github/workflows/refresh-data.yml",
             "src/platform/http.js"
+          ]
+        },
+        {
+          "id": "refresh-integrity",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-refresh-artifact-integrity-check.mjs"
+        },
+        {
+          "id": "official-references",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-official-references-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "worker/ai-budget.mjs",
+            ".github/workflows/refresh-data.yml"
+          ]
+        },
+        {
+          "id": "macro-calendar-review",
+          "inputClass": "code",
+          "script": "scripts/ci-macro-calendar-review-contract-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            ".github/workflows/macro-calendar-review.yml"
           ]
         },
         {
@@ -1566,13 +1112,142 @@
             "scripts/**",
             "src/data/**",
             "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
             "version.json",
             "public-config.json",
             "_headers"
           ],
           "watchdog": true
+        },
+        {
+          "id": "reconciliation",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-reconciliation-contract-check.mjs",
+          "watchdog": true
+        },
+        {
+          "id": "release-revision",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-release-revision-check.mjs",
+          "inputs": [
+            "v2/apps/web/index.html",
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "public-config.json",
+            ".github/workflows/pages-deploy.yml"
+          ]
+        },
+        {
+          "id": "operations-slo",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-operations-slo-window-check.mjs"
+        },
+        {
+          "id": "13f-semantic-noop",
+          "inputClass": "code",
+          "script": "scripts/ci-13f-semantic-hash-check.mjs",
+          "inputs": [
+            "public-data/masters/**",
+            "public-data/objects/masters/**",
+            "scripts/lib/13f-semantic-hash.mjs",
+            "scripts/lib/13f-discovery.mjs",
+            "scripts/ci-13f-semantic-hash-check.mjs",
+            "scripts/collect-13f-discovery.mjs",
+            "scripts/collect-13f-reference.mjs",
+            "scripts/collect-13f-history-index.mjs",
+            "scripts/collect-13f-history-rows.mjs",
+            "scripts/build-13f-issuer-aggregates.mjs",
+            "scripts/build-13f-reference-ticker-index.mjs",
+            "scripts/build-masters-runtime-artifacts.mjs",
+            ".github/workflows/refresh-data.yml"
+          ]
+        },
+        {
+          "id": "artifact-headroom",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-artifact-size-headroom-check.mjs",
+          "watchdog": true
+        },
+        {
+          "id": "source-registry",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-source-registry-contract-check.mjs",
+          "watchdog": true
+        },
+        {
+          "id": "professional-gap",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-professional-data-gap-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json"
+          ],
+          "watchdog": true
+        },
+        {
+          "id": "sec-runtime-projection",
+          "inputClass": "data",
+          "publishGuard": true,
+          "script": "scripts/ci-sec-runtime-projection-check.mjs"
+        },
+        {
+          "id": "us-listings",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-us-listings-check.mjs",
+          "inputs": [
+            "scripts/lib/us-listings.mjs",
+            "scripts/fixtures/us-listings/**",
+            "scripts/build-us-listings.mjs",
+            "src/data/us-listings.js",
+            "src/data/artifact-cache.js",
+            "src/data/artifact-registry.js",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            ".github/workflows/refresh-screener.yml",
+            "scripts/ci-data-lineage-audit.mjs",
+            "scripts/ci-artifact-size-headroom-check.mjs",
+            "public-data/us-listings.json"
+          ]
+        },
+        {
+          "id": "13f-currentness",
+          "inputClass": "code",
+          "script": "scripts/ci-13f-currentness-check.mjs",
+          "inputs": [
+            "public-data/**",
+            "architecture/**",
+            "scripts/**",
+            "src/data/**",
+            "src/domain/**",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "version.json",
+            ".github/workflows/refresh-data.yml"
+          ]
         },
         {
           "id": "operations-alert-policy",
@@ -1610,227 +1285,8 @@
             "public-data/operations-status.json",
             "architecture/worker-endpoints.json",
             "src/data/market-snapshot-loader.js",
-            "src/legacy/market-snapshot-bridge.js",
             "scripts/build-operations-status.mjs",
             "scripts/ci-fast-plane-consumer-gate.mjs"
-          ]
-        },
-        {
-          "id": "operations-slo",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-operations-slo-window-check.mjs"
-        },
-        {
-          "id": "reconciliation",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-reconciliation-contract-check.mjs",
-          "watchdog": true
-        },
-        {
-          "id": "source-registry",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-source-registry-contract-check.mjs",
-          "watchdog": true
-        },
-        {
-          "id": "professional-gap",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-professional-data-gap-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "js/aio-workspace.js",
-            "src/ui/components/portfolio-backtest-lab.js"
-          ],
-          "watchdog": true
-        },
-        {
-          "id": "data-lineage",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-data-lineage-audit.mjs",
-          "liveData": "content",
-          "cache": false,
-          "remedy": "Freshness SLA is wall-clock (R634 strict). If only data age failed: git pull (bot refreshes hourly) or run the data-refresh skill — not a code defect.",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "src/ai/time/market-session.js",
-            "src/domain/market/session/market-calendar.js"
-          ],
-          "watchdog": true
-        },
-        {
-          "id": "sec-runtime-projection",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-sec-runtime-projection-check.mjs"
-        },
-        {
-          "id": "sec-ledger-store",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-sec-ledger-store-check.mjs",
-          "inputs": [
-            "scripts/lib/sec-ledger-store.mjs",
-            "scripts/lib/sec-ledger.mjs",
-            "scripts/sec-fundamentals-store.mjs",
-            "scripts/lib/http-fetch.mjs",
-            "scripts/ci-sec-ledger-store-check.mjs",
-            "public-data/sec-fundamentals-summary.manifest.json"
-          ]
-        },
-        {
-          "id": "sec-store-previous",
-          "inputClass": "code",
-          "script": "scripts/ci-sec-store-previous-check.mjs",
-          "inputs": [
-            "scripts/sec-fundamentals-store.mjs",
-            "scripts/lib/sec-ledger-store.mjs",
-            "scripts/lib/sec-ledger.mjs",
-            "scripts/ci-sec-store-previous-check.mjs"
-          ]
-        },
-        {
-          "id": "candidate-archive",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-candidate-archive-check.mjs"
-        },
-        {
-          "id": "us-listings",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-us-listings-check.mjs",
-          "inputs": [
-            "scripts/lib/us-listings.mjs",
-            "scripts/fixtures/us-listings/**",
-            "scripts/build-us-listings.mjs",
-            "src/data/us-listings.js",
-            "src/data/artifact-cache.js",
-            "src/data/artifact-registry.js",
-            "src/app/compatibility-globals.js",
-            "src/app/bootstrap.js",
-            "js/aio-workspace.js",
-            "src/ui/chat/panel.js",
-            "js/aio-core.js",
-            "js/aio-data.js",
-            "index.html",
-            "sw.js",
-            ".github/workflows/refresh-screener.yml",
-            "scripts/ci-data-lineage-audit.mjs",
-            "scripts/ci-artifact-size-headroom-check.mjs",
-            "public-data/us-listings.json"
-          ]
-        },
-        {
-          "id": "review-integrity",
-          "inputClass": "code",
-          "script": "scripts/ci-review-integrity-unit-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "js/aio-workspace.js",
-            "src/ui/components/portfolio-risk-metrics.js",
-            "js/aio-kr-data.js",
-            "js/aio-glossary.js",
-            "version.json",
-            "src/ui/pages/screener.js",
-            "src/ui/components/macro-board.js"
-          ]
-        },
-        {
-          "id": "static-data",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-static-data-contract-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
-            "js/aio-ui.js",
-            "src/ui/pages/market.js",
-            "index.html",
-            "src/ui/chat/panel.js",
-            "js/aio-kr-data.js"
-          ],
-          "watchdog": true
-        },
-        {
-          "id": "artifact-refresh-path",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-artifact-refresh-path-check.mjs",
-          "inputs": [
-            "src/**",
-            "js/**",
-            "index.html",
-            "sw.js",
-            "public-data/*.json",
-            "src/data/contracts/artifact-freshness.js",
-            "scripts/write-freshness-ledger.mjs",
-            "scripts/ci-data-lineage-audit.mjs",
-            "scripts/lib/data-publish-sets.mjs",
-            ".github/workflows/refresh-data.yml",
-            ".github/workflows/refresh-screener.yml",
-            ".github/workflows/event-briefs.yml"
-          ]
-        },
-        {
-          "id": "artifact-semantics",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-artifact-semantics-check.mjs",
-          "inputs": [
-            "public-data/data.json",
-            "public-data/history.json",
-            "public-data/market-snapshot.json",
-            "public-data/operations-status.json",
-            "public-data/macro-calendar.json",
-            "scripts/lib/official-calendars.mjs",
-            "src/domain/market/signal/trading-score.js",
-            "src/data/contracts/operations.js",
-            "scripts/fetch-data.mjs",
-            "scripts/producer/**",
-            "scripts/lib/producer-source.mjs",
-            "scripts/lib/producer-math.mjs",
-            "scripts/lib/producer-http.mjs",
-            "scripts/lib/macro-sources.mjs",
-            "scripts/lib/news-selection.mjs",
-            "scripts/lib/factors.mjs",
-            "scripts/lib/market-analysis-validate.mjs",
-            "scripts/lib/market-analysis-prompt.mjs",
-            "scripts/lib/telegram-signals.mjs",
-            "scripts/build-operations-status.mjs",
-            "architecture/fixtures/trading-score-golden.json"
           ]
         },
         {
@@ -1840,164 +1296,13 @@
           "script": "scripts/ci-static-db-expiry-check.mjs",
           "cache": false,
           "inputs": [
-            "js/aio-core.js",
-            "js/aio-data.js",
-            "js/aio-kr-data.js",
-            "index.html",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "content/registries/screener-db.json",
+            "content/registries/themes.json",
+            "content/registries/kr-market.json",
             "public-data/screener-universe.json",
-            "scripts/build-universe-review.mjs",
-            "js/aio-qa-audits.js"
-          ]
-        },
-        {
-          "id": "manual-reference-expiry",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-manual-reference-expiry-check.mjs",
-          "cache": false,
-          "inputs": [
-            "js/aio-core.js",
-            "js/aio-data.js",
-            "src/data/server-data-loader.js",
-            "js/aio-ui.js",
-            "src/data/macro-calendar.js",
-            "src/data/shared-artifacts.js",
-            "src/data/artifact-cache.js",
-            "src/data/artifact-registry.js",
-            "src/domain/market/session/market-calendar.js",
-            "src/ui/components/daily-loop.js",
-            "src/ui/components/briefing-read.js",
-            "src/ui/pages/market.js",
-            "public-data/data.json",
-            "public-data/macro-calendar.json",
-            "public-data/official-references.json",
-            "public-data/structural-data-research.json",
-            "scripts/ci-web-research-contract-check.mjs"
-          ],
-          "watchdog": true
-        },
-        {
-          "id": "data-refresh",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-data-refresh-audit.mjs",
-          "liveData": "content",
-          "cache": false,
-          "remedy": "Freshness SLA is wall-clock (R634 strict). If only data age failed: git pull (bot refreshes hourly) or run the data-refresh skill — not a code defect.",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "js/aio-kr-data.js",
-            "version.json",
-            "index.html",
-            ".github/workflows/refresh-data.yml",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js"
-          ],
-          "watchdog": {
-            "args": []
-          }
-        },
-        {
-          "id": "refresh-integrity",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-refresh-artifact-integrity-check.mjs"
-        },
-        {
-          "id": "producer-dry-run",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-producer-dry-run.mjs"
-        },
-        {
-          "id": "release-revision",
-          "inputClass": "data",
-          "publishGuard": true,
-          "script": "scripts/ci-release-revision-check.mjs",
-          "inputs": [
-            "v2/apps/web/index.html",
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "index.html",
-            "js/aio-core.js",
-            "sw.js",
-            "public-artifact-manifest.json",
-            "public-config.json",
-            ".github/workflows/pages-deploy.yml"
-          ]
-        },
-        {
-          "id": "13f-currentness",
-          "inputClass": "code",
-          "script": "scripts/ci-13f-currentness-check.mjs",
-          "inputs": [
-            "public-data/**",
-            "architecture/**",
-            "scripts/**",
-            "src/data/**",
-            "src/domain/**",
-            "src/state/**",
-            "js/aio-data.js",
-            "version.json",
-            "index.html",
-            ".github/workflows/refresh-data.yml",
-            "src/ui/pages/masters.js",
-            "src/ui/pages/masters-views.js"
-          ]
-        },
-        {
-          "id": "13f-semantic-noop",
-          "inputClass": "code",
-          "script": "scripts/ci-13f-semantic-hash-check.mjs",
-          "inputs": [
-            "public-data/masters/**",
-            "public-data/objects/masters/**",
-            "scripts/lib/13f-semantic-hash.mjs",
-            "scripts/lib/13f-discovery.mjs",
-            "scripts/ci-13f-semantic-hash-check.mjs",
-            "scripts/collect-13f-discovery.mjs",
-            "scripts/collect-13f-reference.mjs",
-            "scripts/collect-13f-history-index.mjs",
-            "scripts/collect-13f-history-rows.mjs",
-            "scripts/build-13f-issuer-aggregates.mjs",
-            "scripts/build-13f-reference-ticker-index.mjs",
-            "scripts/build-masters-runtime-artifacts.mjs",
-            ".github/workflows/refresh-data.yml"
-          ]
-        },
-        {
-          "id": "artifact-headroom",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-artifact-size-headroom-check.mjs",
-          "watchdog": true
-        },
-        {
-          "id": "company-profile-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-company-profile-contract-check.mjs",
-          "inputs": [
-            "public-data/company-profiles/**",
-            "src/domain/entity/company-story.js",
-            "scripts/ci-company-profile-contract-check.mjs",
-            "scripts/sync-company-profiles.mjs",
-            "src/domain/entity/company-debate.js",
-            "src/domain/entity/company-graph.js",
-            "src/domain/entity/company-aliases.js",
-            "src/domain/entity/industry-links.js",
-            "public-data/atlas/industry-stories.json"
+            "scripts/build-universe-review.mjs"
           ]
         }
       ]
@@ -2011,12 +1316,6 @@
         "public-data/atlas/**",
         "public-data/masters/**",
         "src/domain/knowledge/**",
-        "src/ui/pages/principles.js",
-        "src/ui/pages/atlas.js",
-        "src/ui/pages/masters.js",
-        "src/ui/pages/masters-views.js",
-        "src/ui/knowledge/**",
-        "src/ui/behaviors/**",
         "content/research/**",
         "scripts/**",
         "_context/**",
@@ -2033,42 +1332,6 @@
           "timeoutMs": 180000
         },
         {
-          "id": "research-content-source",
-          "inputClass": "code",
-          "script": "scripts/ci-research-content-source.mjs",
-          "inputs": [
-            "content/research/**",
-            "public-data/knowledge/search-index.json",
-            "public-data/principles/**",
-            "public-data/atlas/**",
-            "src/ui/pages/principles.js",
-            "src/ui/pages/atlas.js",
-            "src/ui/knowledge/knowledge-search.js",
-            "src/data/artifact-registry.js",
-            "src/domain/knowledge/**",
-            "scripts/lib/research-content.mjs",
-            "scripts/lib/research-content-fingerprint.mjs",
-            "scripts/build-research-content.mjs",
-            "scripts/ci-research-content-source.mjs",
-            "architecture/research-content-baseline.json"
-          ]
-        },
-        {
-          "id": "research-heading-wording",
-          "inputClass": "code",
-          "script": "scripts/ci-research-heading-wording.mjs",
-          "inputs": [
-            "content/research/**",
-            "public-data/atlas/source-packets.json",
-            "src/domain/knowledge/**",
-            "src/domain/research/**",
-            "src/ui/knowledge/**",
-            "scripts/lib/fake-dom.mjs",
-            "scripts/lib/research-content.mjs",
-            "scripts/ci-research-heading-wording.mjs"
-          ]
-        },
-        {
           "id": "knowledge-corpus",
           "inputClass": "code",
           "script": "scripts/ci-knowledge-corpus-check.mjs",
@@ -2078,17 +1341,34 @@
             "public-data/atlas/**",
             "public-data/masters/**",
             "src/domain/knowledge/**",
-            "src/ui/pages/principles.js",
-            "src/ui/pages/atlas.js",
-            "src/ui/pages/masters.js",
-            "src/ui/pages/masters-views.js",
-            "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
             "_context/**",
-            "src/ai/retrieval/knowledge.js",
-            "js/aio-glossary.js",
-            "index.html"
+            "content/registries/glossary.json"
+          ]
+        },
+        {
+          "id": "masters-contract",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-masters-contract-check.mjs",
+          "inputs": [
+            "src/domain/masters/**",
+            "src/domain/instruments/**",
+            "public-data/knowledge/**",
+            "public-data/principles/**",
+            "public-data/atlas/**",
+            "public-data/masters/**",
+            "src/domain/knowledge/**",
+            "content/research/**",
+            "scripts/**",
+            "_context/**",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
+            "src/app/routes.js",
+            "architecture/route-owners.json",
+            "scripts/lib/masters-manager-store.mjs",
+            "scripts/split-masters-manager-rows.mjs"
           ]
         },
         {
@@ -2109,88 +1389,16 @@
             "public-data/atlas/**",
             "public-data/masters/**",
             "src/domain/knowledge/**",
-            "src/ui/pages/principles.js",
-            "src/ui/pages/atlas.js",
-            "src/ui/pages/masters.js",
-            "src/ui/pages/masters-views.js",
-            "src/ui/knowledge/**",
             "content/research/**",
             "scripts/**",
             "_context/**",
-            "src/ui/navigation/route-hubs.js",
             "src/domain/research/supplied-materials.js",
-            "index.html",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
+            "content/registries/ticker-names.json",
+            "content/registries/manual-references.json",
             "src/app/routes.js",
-            "src/app/vertical-slices.js",
-            "src/app/bootstrap.js",
             "public-data/telegram-digest.json",
             "public-data/us-listings.json",
             "public-data/screener-universe.json"
-          ]
-        },
-        {
-          "id": "principles-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-principles-contract-check.mjs",
-          "inputs": [
-            "public-data/knowledge/**",
-            "public-data/principles/**",
-            "public-data/atlas/**",
-            "public-data/masters/**",
-            "src/domain/knowledge/**",
-            "src/ui/pages/principles.js",
-            "src/ui/pages/atlas.js",
-            "src/ui/pages/masters.js",
-            "src/ui/pages/masters-views.js",
-            "src/ui/knowledge/**",
-            "content/research/**",
-            "scripts/**",
-            "_context/**",
-            "index.html",
-            "src/app/routes.js",
-            "src/app/vertical-slices.js",
-            "src/app/bootstrap.js",
-            "src/domain/research/supplied-materials.js",
-            "sw.js",
-            "architecture/golden-routes.json",
-            "architecture/route-owners.json"
-          ]
-        },
-        {
-          "id": "masters-contract",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-masters-contract-check.mjs",
-          "inputs": [
-            "src/domain/masters/**",
-            "src/domain/instruments/**",
-            "public-data/knowledge/**",
-            "public-data/principles/**",
-            "public-data/atlas/**",
-            "public-data/masters/**",
-            "src/domain/knowledge/**",
-            "src/ui/pages/principles.js",
-            "src/ui/pages/atlas.js",
-            "src/ui/pages/masters.js",
-            "src/ui/pages/masters-views.js",
-            "src/ui/knowledge/**",
-            "content/research/**",
-            "scripts/**",
-            "_context/**",
-            "index.html",
-            "js/aio-core.js",
-            "js/aio-qa-audits.js",
-            "src/app/routes.js",
-            "src/app/vertical-slices.js",
-            "src/app/bootstrap.js",
-            "sw.js",
-            "architecture/golden-routes.json",
-            "architecture/route-owners.json",
-            "scripts/lib/masters-manager-store.mjs",
-            "scripts/split-masters-manager-rows.mjs",
-            "public-data/masters/managers/**"
           ]
         }
       ]
@@ -2213,11 +1421,6 @@
       ],
       "gates": [
         {
-          "id": "knowledge-lint",
-          "inputClass": "code",
-          "script": "scripts/ci-knowledge-lint-check.mjs"
-        },
-        {
           "id": "publish-data-commit",
           "inputClass": "code",
           "script": "scripts/ci-publish-data-commit-check.mjs",
@@ -2230,6 +1433,100 @@
             ".github/workflows/refresh-data.yml",
             ".github/workflows/refresh-screener.yml",
             ".github/workflows/event-briefs.yml"
+          ]
+        },
+        {
+          "id": "qa-pipeline-contract",
+          "inputClass": "code",
+          "script": "scripts/ci-qa-pipeline-contract-check.mjs",
+          "inputs": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".agents/**",
+            ".claude/**",
+            ".codex/**",
+            ".github/**",
+            "_context/**",
+            "architecture/agent-profiles.json",
+            "architecture/skill-eval-cases.json",
+            "architecture/qa-pipeline.json",
+            "scripts/**",
+            "architecture/operations-alert-policy.json"
+          ]
+        },
+        {
+          "id": "refresh-origin-live-data",
+          "inputClass": "data",
+          "publishGuard": false,
+          "script": "scripts/ci-refresh-origin-live-data-check.mjs",
+          "remedy": "A gate that asserts live public-data content declares liveData: \"content\" and gets a watchdog-local twin; a clock-bound code contract moves to a fixed clock.",
+          "inputs": [
+            "architecture/qa-pipeline.json",
+            "scripts/qa-runner.mjs",
+            "scripts/lib/qa-live-data.mjs",
+            "scripts/lib/qa-failure-cause.mjs",
+            "scripts/ci-refresh-origin-live-data-check.mjs",
+            "scripts/ci-reconciliation-contract-check.mjs",
+            "public-data/reconciliation-status.json",
+            "scripts/ci-data-pipeline-contract-check.mjs",
+            "scripts/ci-knowledge-lint-check.mjs",
+            "_context/**",
+            "src/domain/market/**",
+            "src/domain/shared/**",
+            ".github/workflows/**"
+          ]
+        },
+        {
+          "id": "record-fix",
+          "inputClass": "code",
+          "script": "scripts/ci-record-fix-check.mjs"
+        },
+        {
+          "id": "knowledge-lint",
+          "inputClass": "code",
+          "script": "scripts/ci-knowledge-lint-check.mjs"
+        },
+        {
+          "id": "artifact-image",
+          "inputClass": "code",
+          "script": "scripts/ci-artifact-image-check.mjs",
+          "remedy": "Keep screenshots out of git: _artifacts images are ignored. A deliberate small reference image takes git add -f and --allow <path>; an untracked baseline entry takes --prune.",
+          "inputs": [
+            ".gitignore",
+            "architecture/artifact-image-baseline.json",
+            "scripts/ci-artifact-image-check.mjs"
+          ]
+        },
+        {
+          "id": "patch-comment-ratchet",
+          "inputClass": "code",
+          "script": "scripts/ci-patch-comment-ratchet-check.mjs",
+          "inputs": [
+            "src/**",
+            "content/registries/**",
+            "scripts/ci-patch-comment-ratchet-check.mjs",
+            "_context/patch-comment-baseline.json"
+          ]
+        },
+        {
+          "id": "skill-contract",
+          "inputClass": "code",
+          "script": "scripts/ci-skill-contract-check.mjs"
+        },
+        {
+          "id": "agent-skills",
+          "inputClass": "code",
+          "script": "scripts/sync-agent-skills.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        {
+          "id": "text-pin-ratchet",
+          "inputClass": "code",
+          "script": "scripts/ci-text-pin-ratchet-check.mjs",
+          "inputs": [
+            "_context/text-pin-baseline.json"
           ]
         },
         {
@@ -2250,27 +1547,6 @@
             "architecture/governance-markers.json",
             "scripts/**",
             "version.json"
-          ]
-        },
-        {
-          "id": "skill-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-skill-contract-check.mjs"
-        },
-        {
-          "id": "agent-profiles",
-          "inputClass": "code",
-          "script": "scripts/sync-agent-profiles.mjs",
-          "args": [
-            "--check"
-          ]
-        },
-        {
-          "id": "agent-skills",
-          "inputClass": "code",
-          "script": "scripts/sync-agent-skills.mjs",
-          "args": [
-            "--check"
           ]
         },
         {
@@ -2295,101 +1571,11 @@
           ]
         },
         {
-          "id": "record-fix",
+          "id": "agent-profiles",
           "inputClass": "code",
-          "script": "scripts/ci-record-fix-check.mjs"
-        },
-        {
-          "id": "text-pin-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-text-pin-ratchet-check.mjs",
-          "inputs": [
-            "scripts/ci-*.mjs",
-            "_context/text-pin-baseline.json"
-          ]
-        },
-        {
-          "id": "patch-comment-ratchet",
-          "inputClass": "code",
-          "script": "scripts/ci-patch-comment-ratchet-check.mjs",
-          "inputs": [
-            "src/**",
-            "js/**",
-            "scripts/ci-patch-comment-ratchet-check.mjs",
-            "_context/patch-comment-baseline.json"
-          ]
-        },
-        {
-          "id": "browser-data-fixture",
-          "inputClass": "code",
-          "script": "scripts/ci-browser-data-fixture-check.mjs",
-          "inputs": [
-            "architecture/browser-data-fixture.json",
-            "scripts/browser-data-fixture.mjs",
-            "scripts/ci-browser-data-fixture-check.mjs",
-            "scripts/lib/schema-fingerprint.mjs",
-            "scripts/lib/pages-bundle-config.mjs",
-            "scripts/lib/cli-args.mjs",
-            "scripts/start-local-node.mjs",
-            ".github/workflows/ci.yml",
-            ".github/workflows/watchdog-browser.yml",
-            ".github/workflows/operations-alert.yml",
-            ".github/actions/setup-browser-gates/action.yml"
-          ]
-        },
-        {
-          "id": "qa-pipeline-contract",
-          "inputClass": "code",
-          "script": "scripts/ci-qa-pipeline-contract-check.mjs",
-          "inputs": [
-            "AGENTS.md",
-            "CLAUDE.md",
-            ".agents/**",
-            ".claude/**",
-            ".codex/**",
-            ".github/**",
-            "_context/**",
-            "architecture/agent-profiles.json",
-            "architecture/skill-eval-cases.json",
-            "architecture/qa-pipeline.json",
-            "scripts/**",
-            "architecture/operations-alert-policy.json",
-            "js/aio-tests.js"
-          ]
-        },
-        {
-          "id": "artifact-image",
-          "inputClass": "code",
-          "script": "scripts/ci-artifact-image-check.mjs",
-          "remedy": "Keep screenshots out of git: _artifacts images are ignored. A deliberate small reference image takes git add -f and --allow <path>; an untracked baseline entry takes --prune.",
-          "inputs": [
-            "_artifacts/**",
-            ".gitignore",
-            "architecture/artifact-image-baseline.json",
-            "scripts/ci-artifact-image-check.mjs"
-          ]
-        },
-        {
-          "id": "refresh-origin-live-data",
-          "inputClass": "data",
-          "publishGuard": false,
-          "script": "scripts/ci-refresh-origin-live-data-check.mjs",
-          "remedy": "A gate that asserts live public-data content declares liveData: \"content\" and gets a watchdog-local twin; a clock-bound code contract moves to a fixed clock.",
-          "inputs": [
-            "architecture/qa-pipeline.json",
-            "scripts/qa-runner.mjs",
-            "scripts/lib/qa-live-data.mjs",
-            "scripts/lib/qa-failure-cause.mjs",
-            "scripts/ci-refresh-origin-live-data-check.mjs",
-            "scripts/ci-reconciliation-contract-check.mjs",
-            "public-data/reconciliation-status.json",
-            "scripts/ci-data-pipeline-contract-check.mjs",
-            "scripts/ci-esm-core-unit-check.mjs",
-            "scripts/ci-knowledge-lint-check.mjs",
-            "_context/**",
-            "src/domain/market/**",
-            "src/domain/shared/**",
-            ".github/workflows/**"
+          "script": "scripts/sync-agent-profiles.mjs",
+          "args": [
+            "--check"
           ]
         }
       ]
@@ -2398,7 +1584,7 @@
       "phase": 1,
       "kind": "static",
       "inputs": [
-        "js/**",
+        "content/registries/**",
         "src/**",
         "scripts/fetch-data.mjs",
         "scripts/producer/**",
@@ -2438,32 +1624,49 @@
           ]
         },
         {
+          "id": "cloudflare-deployment",
+          "inputClass": "code",
+          "script": "scripts/ci-cloudflare-deployment-contract-check.mjs",
+          "inputs": [
+            "content/registries/**",
+            "src/**",
+            "scripts/fetch-data.mjs",
+            "scripts/producer/**",
+            "cloudflare-worker-proxy.js",
+            "worker/**",
+            ".github/workflows/ci.yml",
+            ".github/workflows/deploy-ai-proxy.yml",
+            ".github/workflows/deploy-data-plane.yml",
+            "architecture/worker-endpoints.json",
+            "scripts/resolve-worker-rollback-version.mjs",
+            "scripts/worker-deploy-impact.mjs",
+            "src/data/contracts/market-snapshot.js",
+            "src/data/contracts/source-kind.js",
+            "scripts/ci-worker-ai-contract-check.mjs",
+            "scripts/ci-ai-budget-scope-check.mjs",
+            "scripts/lib/ai-shared-analysis.mjs",
+            "scripts/build-operations-status.mjs",
+            "public-config.json",
+            ".github/workflows/refresh-data.yml",
+            "scripts/ci-worker-proxy-check.mjs",
+            "scripts/operations-alert/collect-observations.mjs",
+            "scripts/ci-operations-alert-source-check.mjs",
+            "scripts/ci-data-plane-contract-check.mjs",
+            "scripts/ci-cloudflare-deployment-contract-check.mjs",
+            ".github/workflows/pages-deploy.yml"
+          ]
+        },
+        {
           "id": "worker-ai-contract",
           "inputClass": "code",
           "script": "scripts/ci-worker-ai-contract-check.mjs"
-        },
-        {
-          "id": "extension-api-runtime",
-          "inputClass": "code",
-          "script": "scripts/ci-extension-api-runtime-check.mjs",
-          "inputs": [
-            "js/aio-data.js",
-            "src/ui/chat/panel.js",
-            "js/aio-ui.js",
-            "js/aio-core.js",
-            "index.html",
-            "cloudflare-worker-proxy.js",
-            "src/data/providers/personal-transport.js",
-            "src/app/bootstrap.js",
-            "scripts/ci-extension-api-runtime-check.mjs"
-          ]
         },
         {
           "id": "ai-budget-scope",
           "inputClass": "code",
           "script": "scripts/ci-ai-budget-scope-check.mjs",
           "inputs": [
-            "js/**",
+            "content/registries/**",
             "src/**",
             "cloudflare-worker-proxy.js",
             ".github/workflows/**",
@@ -2498,525 +1701,6 @@
             "architecture/operations-alert-policy.json",
             "architecture/worker-endpoints.json"
           ]
-        },
-        {
-          "id": "cloudflare-deployment",
-          "inputClass": "code",
-          "script": "scripts/ci-cloudflare-deployment-contract-check.mjs",
-          "inputs": [
-            "js/**",
-            "src/**",
-            "scripts/fetch-data.mjs",
-            "scripts/producer/**",
-            "cloudflare-worker-proxy.js",
-            "worker/**",
-            ".github/workflows/ci.yml",
-            ".github/workflows/deploy-ai-proxy.yml",
-            ".github/workflows/deploy-data-plane.yml",
-            "architecture/worker-endpoints.json",
-            "scripts/resolve-worker-rollback-version.mjs",
-            "scripts/worker-deploy-impact.mjs",
-            "src/data/contracts/market-snapshot.js",
-            "src/data/contracts/source-kind.js",
-            "scripts/ci-worker-ai-contract-check.mjs",
-            "scripts/ci-ai-budget-scope-check.mjs",
-            "scripts/lib/ai-shared-analysis.mjs",
-            "scripts/build-operations-status.mjs",
-            "public-config.json",
-            ".github/workflows/refresh-data.yml",
-            "scripts/ci-worker-proxy-check.mjs",
-            "scripts/operations-alert/collect-observations.mjs",
-            "scripts/ci-operations-alert-source-check.mjs",
-            "scripts/ci-data-plane-contract-check.mjs",
-            "scripts/ci-cloudflare-deployment-contract-check.mjs",
-            ".github/workflows/pages-deploy.yml"
-          ]
-        }
-      ]
-    },
-    "browser-unit": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "headless",
-          "inputClass": "code",
-          "script": "scripts/ci-headless-tests.mjs",
-          "args": [
-            "--shard=1/1"
-          ],
-          "timeoutMs": 180000
-        }
-      ]
-    },
-    "browser-runtime": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "browser-ai-public",
-          "inputClass": "code",
-          "script": "scripts/ci-ai-chat-public-route-browser-check.mjs",
-          "timeoutMs": 120000
-        },
-        {
-          "id": "browser-contrast-focus",
-          "inputClass": "code",
-          "script": "scripts/ci-contrast-focus-browser-check.mjs",
-          "timeoutMs": 600000,
-          "remedy": "v59.70 (screen review #2, #4, #25, #26): text under WCAG AA on its painted background, a link in the browser's default colour, a fold row with no open marker, or a keyboard focus with no ring; report in _artifacts/contrast-focus/report.json"
-        },
-        {
-          "id": "browser-chat-ui-state",
-          "inputClass": "code",
-          "script": "scripts/ci-chat-ui-state-browser-check.mjs",
-          "timeoutMs": 120000,
-          "usesLocalServer": false
-        },
-        {
-          "id": "browser-chat-response-layout",
-          "inputClass": "code",
-          "script": "scripts/ci-chat-response-layout-browser-check.mjs",
-          "timeoutMs": 120000,
-          "usesLocalServer": false
-        },
-        {
-          "id": "browser-market-epoch",
-          "inputClass": "code",
-          "script": "scripts/ci-page-market-epoch-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-screener-refresh",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-auto-refresh-browser-check.mjs",
-          "timeoutMs": 120000
-        },
-        {
-          "id": "browser-screener-extended",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-extended-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-screener-controls",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-controls-contract.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-theme-screener-review",
-          "inputClass": "code",
-          "script": "scripts/ci-theme-screener-review-check.mjs",
-          "timeoutMs": 240000
-        },
-        {
-          "id": "browser-screener-ai-conditions",
-          "inputClass": "code",
-          "script": "scripts/ci-screener-ai-conditions-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-boot",
-          "inputClass": "code",
-          "script": "scripts/ci-boot-interaction-check.mjs",
-          "timeoutMs": 120000,
-          "exclusive": true
-        },
-        {
-          "id": "browser-architecture",
-          "inputClass": "code",
-          "script": "scripts/ci-architecture-browser-check.mjs",
-          "timeoutMs": 300000
-        },
-        {
-          "id": "browser-vertical",
-          "inputClass": "code",
-          "script": "scripts/ci-vertical-slice-browser-check.mjs",
-          "timeoutMs": 300000
-        }
-      ]
-    },
-    "browser-knowledge": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "artifact-budget",
-          "inputClass": "code",
-          "script": "scripts/ci-three-page-artifact-budget-check.mjs",
-          "timeoutMs": 180000,
-          "exclusive": true
-        },
-        {
-          "id": "browser-atlas",
-          "inputClass": "code",
-          "script": "scripts/ci-atlas-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-principles",
-          "inputClass": "code",
-          "script": "scripts/ci-principles-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-masters",
-          "inputClass": "code",
-          "script": "scripts/ci-masters-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-user-journey",
-          "inputClass": "code",
-          "script": "scripts/ci-user-journey-quality-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-reference-adoption",
-          "inputClass": "code",
-          "script": "scripts/ci-reference-adoption-browser-check.mjs",
-          "timeoutMs": 180000,
-          "cache": false,
-          "evidence": true,
-          "inputs": [
-            "src/**",
-            "js/**",
-            "scripts/**",
-            "architecture/**",
-            "index.html",
-            "sw.js",
-            "version.json",
-            "public-config.json",
-            "public-data/**"
-          ]
-        },
-        {
-          "id": "browser-theme-research",
-          "inputClass": "code",
-          "script": "scripts/ci-theme-research-browser-check.mjs",
-          "timeoutMs": 180000,
-          "cache": false,
-          "evidence": true,
-          "inputs": [
-            "src/**",
-            "js/**",
-            "scripts/**",
-            "architecture/**",
-            "index.html",
-            "sw.js",
-            "version.json",
-            "public-data/**"
-          ]
-        },
-        {
-          "id": "browser-learning-flow",
-          "inputClass": "code",
-          "script": "scripts/ci-three-page-learning-flow-check.mjs",
-          "timeoutMs": 180000
-        }
-      ]
-    },
-    "browser-resilience": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "browser-route-soak",
-          "inputClass": "code",
-          "script": "scripts/ci-route-soak-check.mjs",
-          "timeoutMs": 300000
-        },
-        {
-          "id": "browser-sa02",
-          "inputClass": "code",
-          "script": "scripts/ci-sa-02-outage-browser-fixture.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-sa03",
-          "inputClass": "code",
-          "script": "scripts/ci-sa-03-sw-controller-fixture.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-offline-shell",
-          "inputClass": "code",
-          "script": "scripts/ci-service-worker-offline-browser-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-sa04",
-          "inputClass": "code",
-          "script": "scripts/ci-sa-04-boot-network-budget.mjs",
-          "timeoutMs": 180000,
-          "exclusive": true
-        },
-        {
-          "id": "browser-history-v2",
-          "inputClass": "code",
-          "script": "scripts/ci-history-v2-browser-fixture.mjs",
-          "timeoutMs": 180000
-        }
-      ]
-    },
-    "browser-viewport": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/lib/atomic-write.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "browser-viewport",
-          "inputClass": "code",
-          "script": "scripts/ci-viewport-matrix-check.mjs",
-          "env": {
-            "AIO_VIEWPORT_FULL_INIT": "1"
-          },
-          "timeoutMs": 600000,
-          "weight": 2
-        },
-        {
-          "id": "browser-responsive",
-          "inputClass": "code",
-          "script": "scripts/ci-responsive-browser-check.mjs",
-          "timeoutMs": 300000,
-          "weight": 2
-        },
-        {
-          "id": "browser-screen-rereview",
-          "inputClass": "code",
-          "script": "scripts/ci-screen-rereview-browser-check.mjs",
-          "inputs": [
-            "src/ui/**",
-            "scripts/lib/browser-gate.mjs",
-            "scripts/ci-screen-rereview-browser-check.mjs"
-          ],
-          "timeoutMs": 300000,
-          "weight": 1
-        },
-        {
-          "id": "browser-entity-quality",
-          "inputClass": "code",
-          "script": "scripts/ci-entity-quality-browser-check.mjs",
-          "timeoutMs": 300000,
-          "weight": 2
-        },
-        {
-          "id": "browser-chart-scale",
-          "inputClass": "code",
-          "script": "scripts/ci-chart-scale-browser-check.mjs",
-          "inputs": [
-            "src/ui/components/home-index-strip.js",
-            "src/ui/components/market-candles.js",
-            "src/ui/components/stock-chart.js",
-            "src/ui/components/stock-chart-layers.js",
-            "src/ui/components/page-sources.js",
-            "src/ui/styles/chart-quality.css",
-            "scripts/lib/browser-gate.mjs",
-            "scripts/ci-chart-scale-browser-check.mjs"
-          ],
-          "timeoutMs": 300000,
-          "weight": 1,
-          "remedy": "v60.31 chart-scale: index-strip candles sit at their 5-minute time slot; a compact candle card has no fixed 76px axis and no library logo (attribution in the charts 데이터 출처 fold); candle charts use PRICE_SCALE (entireTextOnly) from stock-chart.js; candle cards share subgrid rows"
-        },
-        {
-          "id": "browser-screen-tasks",
-          "inputClass": "code",
-          "script": "scripts/ci-screen-tasks-browser-check.mjs",
-          "inputs": [
-            "index.html",
-            "src/ui/pages",
-            "src/ui/components",
-            "src/ui/styles",
-            "scripts/lib/browser-gate.mjs",
-            "scripts/ci-screen-tasks-browser-check.mjs"
-          ],
-          "timeoutMs": 300000,
-          "weight": 1,
-          "remedy": "v60.31 screen-tasks: a reader lost something on a screen (verdict on the first screen, reasons with folds closed, folds named 원자료 표/계산 방법/데이터 출처 and opened from the keyboard, views of their own, 390px fit, the screen's own job); fix the screen, never pin an id or position here"
-        },
-        {
-          "id": "browser-touch-ergonomics",
-          "inputClass": "code",
-          "script": "scripts/ci-touch-ergonomics-browser-check.mjs",
-          "timeoutMs": 180000,
-          "remedy": "v57.81: touch rules live in src/ui/styles/responsive.css under @media (pointer: coarse); inputs 16px, primary navigation and page buttons 44px, targets 24px, text 11px. Zoom focus: the tab bar's reserved space (scroll-padding and padding) sits on #main-content, the scroll owner, and short viewports drop the bar (soft-ui.css). Topbar overlap: the quote chip column must shrink (min-width 0) and wrap"
-        },
-        {
-          "id": "browser-out-of-universe-ticker",
-          "inputClass": "code",
-          "script": "scripts/ci-out-of-universe-ticker-browser-check.mjs",
-          "timeoutMs": 300000,
-          "weight": 1
-        },
-        {
-          "id": "browser-entity-deep-link",
-          "inputClass": "code",
-          "script": "scripts/ci-entity-deep-link-browser-check.mjs",
-          "timeoutMs": 240000,
-          "weight": 1,
-          "remedy": "v59.70: a 종목 deep link (#technical/AAPL, #fundamental?sym=MSFT) must open that company on that hub tab; the boot route (src/app/bootstrap.js resolveInitialRoute) and the router (parseRouteDeepLink) read the same path and query forms"
-        },
-        {
-          "id": "browser-screen-structure",
-          "inputClass": "code",
-          "script": "scripts/ci-screen-structure-check.mjs",
-          "timeoutMs": 600000,
-          "weight": 2,
-          "remedy": "A screen state got worse than scripts/screen-structure-baseline.json (blocks, fold height, numbers per sentence, navigation layers, phone sideways scroll, retired display names) or a state in its `rebuilt` array broke a DESIGN §1 hard limit: fix the screen; lower the baseline only with --update-baseline after a deliberate improvement"
-        },
-        {
-          "id": "browser-face-words",
-          "inputClass": "code",
-          "script": "scripts/ci-screen-structure-check.mjs",
-          "args": [
-            "--face-words"
-          ],
-          "timeoutMs": 600000,
-          "weight": 2,
-          "remedy": "DESIGN §6.2 face words on the pinned data with the AI readings emptied: a face term without a gloss on its view (src/domain/content/face-terms.js), a view with no head sentence or more than one ([data-headline]), a head that is not a rule sentence, a market view's first screen missing what/why/so-what/next, or one reading sentence on two views (scripts/lib/screen-structure.mjs crossViewDuplicates): fix the screen's owner; there is no baseline"
-        }
-      ]
-    },
-    "browser-surface": {
-      "phase": 2,
-      "kind": "browser",
-      "inputs": [
-        "index.html",
-        "js/**",
-        "src/**",
-        "public-data/**",
-        "sw.js",
-        "version.json",
-        "public-config.json",
-        "architecture/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "package.json",
-        "package-lock.json"
-      ],
-      "gates": [
-        {
-          "id": "browser-critical",
-          "inputClass": "code",
-          "script": "scripts/ci-critical10-human-surface-check.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-vault",
-          "inputClass": "code",
-          "script": "scripts/ci-portfolio-vault-e2e.mjs",
-          "timeoutMs": 180000
-        },
-        {
-          "id": "browser-legacy-writers",
-          "inputClass": "code",
-          "script": "scripts/ci-legacy-writer-probe.mjs",
-          "timeoutMs": 300000,
-          "remedy": "v59.70 L0: a new js/aio-*.js writer on a route belongs in src/; after moving writers out, node scripts/ci-legacy-writer-probe.mjs --write tightens the allowlist"
-        },
-        {
-          "id": "browser-a11y",
-          "inputClass": "code",
-          "script": "scripts/ci-accessibility-matrix-check.mjs",
-          "timeoutMs": 300000
-        },
-        {
-          "id": "browser-ui-render-hygiene",
-          "inputClass": "code",
-          "script": "scripts/ci-ui-render-hygiene-check.mjs",
-          "timeoutMs": 300000,
-          "remedy": "v57.54: give the target 24x24 CSS px (or a name to the empty heading/summary); after fixes run node scripts/ci-ui-render-hygiene-check.mjs --prune-baseline"
-        },
-        {
-          "id": "browser-rendered-copy-lint",
-          "inputClass": "code",
-          "script": "scripts/ci-rendered-copy-lint-check.mjs",
-          "timeoutMs": 300000,
-          "remedy": "v58.74: fix the template (shared signedText, korean-particle helpers, plain words for internal tokens); after fixes run node scripts/ci-rendered-copy-lint-check.mjs --prune-baseline"
-        },
-        {
-          "id": "browser-secondary-text-budget",
-          "inputClass": "code",
-          "script": "scripts/ci-secondary-text-budget-check.mjs",
-          "timeoutMs": 300000,
-          "remedy": "v58.79: move the new caption, basis or hint line into the section frame (as-of chip, its hover, or the frame's one fold; src/ui/components/section-frame.js) instead of adding text; after cuts run node scripts/ci-secondary-text-budget-check.mjs --tighten"
         }
       ]
     },
@@ -3047,7 +1731,7 @@
       "inputs": [
         "scripts/**",
         "src/**",
-        "js/**",
+        "content/registries/**",
         "public-data/**",
         "architecture/**"
       ],
@@ -3059,14 +1743,6 @@
           "timeoutMs": 720000,
           "exclusive": true,
           "remedy": "A fixture dated from the real clock reached a session calendar or freshness window: date its rows on sessions (previousHistorySession) or pass the check a fixed clock; never change product code to pass."
-        },
-        {
-          "id": "reflection-sweep",
-          "inputClass": "code",
-          "script": "scripts/ci-reflection-sweep-check.mjs",
-          "timeoutMs": 900000,
-          "exclusive": true,
-          "remedy": "A reader threw, read the wall clock although given nowMs, or an invariant count (I1-I7, R) rose over scripts/reflection-sweep-baseline.json: rerun with --report for the examples, fix the reader that owns the fact; lower the baseline only with --update-baseline after a fix"
         }
       ]
     },
@@ -3114,7 +1790,6 @@
       "patterns": [
         "v2/apps/web/index.html"
       ],
-      "groups": [],
       "gates": [
         "release-revision"
       ]
@@ -3131,35 +1806,11 @@
     },
     {
       "patterns": [
-        "architecture/ai-chat-question-set.json",
-        "architecture/route-owners.json",
-        "scripts/lib/ai-chat-eval.mjs",
-        "scripts/lib/classic-registries.mjs",
-        "public-data/history.json",
-        "public-data/screener.json",
-        "public-data/screener-universe.json",
-        "public-data/data.json",
-        "js/aio-pages.js",
-        "js/aio-kr-data.js",
-        "src/domain/screener/custom-conditions.js",
-        "src/domain/screener/row-presentation.js",
-        "src/domain/market/session/close-series.js",
-        "src/data/screener-extended.js",
-        "src/data/providers/screener.js"
-      ],
-      "groups": [],
-      "gates": [
-        "ai-chat-question-set"
-      ]
-    },
-    {
-      "patterns": [
         "scripts/publish-data-commit.mjs",
         "scripts/lib/data-publish-sets.mjs",
         "scripts/lib/json-same-except.mjs",
         "scripts/ci-publish-data-commit-check.mjs"
       ],
-      "groups": [],
       "gates": [
         "publish-data-commit",
         "artifact-refresh-path"
@@ -3167,44 +1818,18 @@
     },
     {
       "patterns": [
-        "_artifacts/**",
         ".gitignore",
         "architecture/artifact-image-baseline.json"
       ],
-      "groups": [],
       "gates": [
         "artifact-image"
       ]
     },
     {
       "patterns": [
-        "public-data/**",
-        "architecture/browser-data-fixture.json",
-        "scripts/browser-data-fixture.mjs",
-        "scripts/lib/schema-fingerprint.mjs",
-        "scripts/lib/pages-bundle-config.mjs",
-        "scripts/lib/cli-args.mjs",
-        "scripts/start-local-node.mjs",
-        ".github/workflows/ci.yml",
-        ".github/workflows/watchdog-browser.yml",
-        ".github/workflows/operations-alert.yml",
-        ".github/actions/setup-browser-gates/action.yml"
-      ],
-      "groups": [],
-      "gates": [
-        "browser-data-fixture"
-      ]
-    },
-    {
-      "patterns": [
         "content/research/**",
-        "architecture/research-content-baseline.json",
         "scripts/lib/research-content.mjs",
-        "scripts/lib/research-content-fingerprint.mjs",
         "scripts/build-research-content.mjs",
-        "scripts/ci-research-content-source.mjs",
-        "scripts/ci-research-heading-wording.mjs",
-        "scripts/lib/fake-dom.mjs",
         "public-data/atlas/source-packets.json"
       ],
       "groups": [
@@ -3213,51 +1838,9 @@
     },
     {
       "patterns": [
-        "index.html",
-        "js/aio-ui.js",
-        "js/aio-core.js",
-        "src/ui/components/color-theme.js",
-        "src/ui/components/stock-chart.js",
-        "src/domain/research/packet-20261011.js",
-        "src/domain/research/supplied-materials.js",
-        "src/domain/knowledge/learning-core.js",
-        "scripts/ci-theme-research-browser-check.mjs"
-      ],
-      "groups": [],
-      "gates": [
-        "browser-theme-research"
-      ]
-    },
-    {
-      "patterns": [
-        "src/domain/news/stories.js",
-        "src/data/research-snapshots.js",
-        "src/ui/components/research-snapshots.js",
-        "src/ui/pages/news.js",
-        "src/domain/briefing/schedule.js",
-        "src/ui/components/briefing-read.js",
-        "src/domain/fundamental/sec-report.js",
-        "src/ui/pages/entity.js",
-        "src/ui/pages/themes.js",
-        "scripts/lib/browser-evidence.mjs",
-        "scripts/ci-reference-adoption-contract-check.mjs",
-        "scripts/ci-reference-adoption-browser-check.mjs"
-      ],
-      "groups": [],
-      "gates": [
-        "reference-adoption-contract",
-        "browser-reference-adoption"
-      ]
-    },
-    {
-      "patterns": [
-        "index.html",
-        "js/**",
-        "src/ui/chat/**",
+        "content/registries/**",
         "src/ai/**",
         "src/data/**",
-        "src/app/bootstrap.js",
-        "scripts/ci-extension-api-runtime-check.mjs",
         "scripts/fetch-data.mjs",
         "scripts/producer/**",
         "scripts/lib/producer-source.mjs",
@@ -3288,12 +1871,6 @@
       "groups": [
         "core",
         "data",
-        "browser-unit",
-        "browser-runtime",
-        "browser-knowledge",
-        "browser-resilience",
-        "browser-viewport",
-        "browser-surface",
         "watchdog-local"
       ]
     },
@@ -3331,11 +1908,9 @@
         "scripts/ci-reconciliation-contract-check.mjs",
         "public-data/reconciliation-status.json",
         "scripts/ci-data-pipeline-contract-check.mjs",
-        "scripts/ci-esm-core-unit-check.mjs",
         "src/domain/market/**",
         "src/domain/shared/**"
       ],
-      "groups": [],
       "gates": [
         "refresh-origin-live-data"
       ]
@@ -3353,7 +1928,6 @@
         "_context/rule-gap-manifest.json",
         "_context/open-item-baseline.json",
         "scripts/apply-pending-records.mjs",
-        "_artifacts/pending-records/**",
         "version.json"
       ],
       "groups": [
@@ -3374,7 +1948,6 @@
         ".github/workflows/refresh-data.yml",
         ".github/workflows/refresh-screener.yml",
         ".github/workflows/macro-calendar-review.yml",
-        ".github/workflows/watchdog-browser.yml",
         ".github/workflows/codeql.yml",
         ".gitignore"
       ],
@@ -3393,8 +1966,7 @@
         "worker/data-plane.js",
         "worker/wrangler.proxy.toml",
         "worker/wrangler.example.toml",
-        "scripts/resolve-worker-rollback-version.mjs",
-        "architecture/deployment-convergence.json"
+        "scripts/resolve-worker-rollback-version.mjs"
       ],
       "groups": [
         "core",
@@ -3412,28 +1984,18 @@
         "public-data/atlas/**",
         "public-data/masters/**",
         "src/domain/knowledge/**",
-        "src/ui/pages/principles.js",
-        "src/ui/pages/atlas.js",
-        "src/ui/pages/masters.js",
-        "src/ui/pages/masters-views.js",
         "public-data/company-profiles/index.json",
         "src/domain/instruments/listing-market.js",
         "src/domain/market/session/session-time.js",
-        "src/ui/knowledge/**",
-        "src/ui/behaviors/listbox.js",
         "content/research/**"
       ],
       "groups": [
-        "knowledge",
-        "browser-knowledge",
-        "browser-unit",
-        "browser-viewport"
+        "knowledge"
       ]
     },
     {
       "patterns": [
         "public-data/**",
-        "scripts/fetch-*.mjs",
         "scripts/producer/**",
         "scripts/lib/producer-source.mjs",
         "scripts/lib/producer-math.mjs",
@@ -3446,75 +2008,35 @@
         "scripts/lib/telegram-signals.mjs",
         "scripts/write-freshness-ledger.mjs",
         ".github/workflows/event-briefs.yml",
-        "scripts/sync-*.mjs",
         "src/data/**",
         "src/domain/**",
-        "src/state/**",
-        "js/aio-data.js",
-        "js/aio-workspace.js",
-        "src/ui/components/portfolio-risk-metrics.js",
-        "js/aio-kr-data.js",
-        "js/aio-glossary.js"
+        "content/registries/screener-db.json",
+        "content/registries/themes.json",
+        "content/registries/kr-market.json",
+        "content/registries/glossary.json"
       ],
       "groups": [
         "data",
-        "core",
-        "browser-unit",
-        "browser-runtime"
+        "core"
       ]
     },
     {
       "patterns": [
-        "index.html",
-        "js/**",
+        "content/registries/**",
         "src/app/**",
         "src/platform/**",
-        "src/storage/**",
-        "src/legacy/**",
-        "scripts/start-local-node.mjs",
-        "scripts/lib/browser-gate.mjs",
-        "scripts/desktop-qa-config.mjs",
-        "sw.js",
         "public-config.json"
       ],
       "groups": [
-        "core",
-        "browser-unit",
-        "browser-runtime",
-        "browser-resilience",
-        "browser-viewport",
-        "browser-surface",
-        "browser-knowledge"
+        "core"
       ]
     },
     {
       "patterns": [
-        "scripts/lib/atomic-write.mjs"
-      ],
-      "groups": [],
-      "gates": [
-        "browser-viewport",
-        "browser-responsive",
-        "browser-entity-quality",
-        "browser-touch-ergonomics",
-        "browser-out-of-universe-ticker",
-        "browser-entity-deep-link",
-        "browser-screen-structure",
-        "browser-face-words"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/**",
         "src/ai/**"
       ],
       "groups": [
-        "core",
-        "browser-unit",
-        "browser-runtime",
-        "browser-resilience",
-        "browser-viewport",
-        "browser-surface"
+        "core"
       ]
     },
     {
@@ -3554,24 +2076,11 @@
         "scripts/*atlas*.mjs",
         "scripts/*principles*.mjs",
         "scripts/*masters*.mjs",
-        "scripts/lib/masters-manager-store.mjs",
-        "scripts/enrich-knowledge-*.mjs"
+        "scripts/lib/masters-manager-store.mjs"
       ],
       "groups": [
         "knowledge",
         "workspace"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/pages/masters.js",
-        "src/ui/pages/masters-views.js"
-      ],
-      "groups": [
-        "data"
-      ],
-      "gates": [
-        "13f-currentness"
       ]
     },
     {
@@ -3610,7 +2119,6 @@
     {
       "patterns": [
         "scripts/*data*.mjs",
-        "scripts/fetch-*.mjs",
         "scripts/producer/**",
         "scripts/*screener*.mjs",
         "scripts/*market*.mjs",
@@ -3731,7 +2239,6 @@
         "scripts/ci-index-longrun-check.mjs",
         "public-data/index-longrun.json"
       ],
-      "groups": [],
       "gates": [
         "index-longrun",
         "artifact-refresh-path"
@@ -3743,7 +2250,7 @@
         "scripts/lib/market-interpretation-inputs.mjs",
         "scripts/build-validation-gates.mjs",
         "scripts/build-scenario-outcomes.mjs",
-        "js/aio-pages.js",
+        "content/registries/themes.json",
         "architecture/validation-gate-criteria.json"
       ],
       "groups": [
@@ -3759,15 +2266,11 @@
         "scripts/lib/atomic-write.mjs",
         "scripts/lib/13f-semantic-hash.mjs",
         "scripts/build-13f-issuer-aggregates.mjs",
-        "scripts/lib/principles-stories*.mjs",
         "scripts/lib/research-content.mjs",
         "scripts/lib/repo-fs.mjs",
         "scripts/build-research-content.mjs",
         "content/research/**",
-        "scripts/lib/principles-worked*.mjs",
         "scripts/lib/knowledge-authoring-contract.mjs",
-        "src/data/knowledge/learning-state-store.js",
-        "src/ui/navigation/knowledge-route-state.js",
         "src/platform/lifecycle.js",
         "src/app/routes.js",
         "src/data/artifact-cache.js",
@@ -3778,9 +2281,6 @@
         "src/domain/shared/*.js",
         "src/domain/research/*.js",
         "src/platform/http.js",
-        "src/platform/storage.js",
-        "src/ui/navigation/route-hubs.js",
-        "src/data/stock-subject-store.js",
         "src/domain/market/indices/history-meta.js",
         "src/domain/macro/fed-target-range.js"
       ],
@@ -3795,17 +2295,15 @@
     },
     {
       "patterns": [
-        "js/aio-core.js",
-        "js/aio-data.js",
-        "js/aio-ui.js",
+        "content/registries/ticker-names.json",
+        "content/registries/manual-references.json",
+        "content/registries/screener-db.json",
+        "content/registries/themes.json",
         "src/data/macro-calendar.js",
         "src/data/shared-artifacts.js",
         "src/data/artifact-cache.js",
         "src/data/artifact-registry.js",
         "src/domain/market/session/market-calendar.js",
-        "src/ui/components/daily-loop.js",
-        "src/ui/components/briefing-read.js",
-        "src/ui/pages/market.js",
         "public-data/data.json",
         "public-data/macro-calendar.json",
         "public-data/official-references.json",
@@ -3813,7 +2311,6 @@
         "scripts/ci-web-research-contract-check.mjs",
         ".github/workflows/data-watchdog.yml"
       ],
-      "groups": [],
       "gates": [
         "manual-reference-expiry"
       ]
@@ -3822,7 +2319,6 @@
       "patterns": [
         "scripts/lib/official-calendars.mjs"
       ],
-      "groups": [],
       "gates": [
         "artifact-semantics"
       ]
@@ -3869,16 +2365,13 @@
     },
     {
       "patterns": [
-        "index.html",
-        "js/aio-core.js",
-        "sw.js",
+        "content/registries/ticker-names.json",
+        "content/registries/manual-references.json",
         "public-config.json",
-        "public-artifact-manifest.json",
         ".github/workflows/pages-deploy.yml",
         "_headers",
         "src/ai/time/market-session.js",
-        "src/domain/market/session/market-calendar.js",
-        "src/legacy/market-snapshot-bridge.js"
+        "src/domain/market/session/market-calendar.js"
       ],
       "groups": [
         "data",
@@ -3887,7 +2380,7 @@
     },
     {
       "patterns": [
-        "js/aio-kr-data.js"
+        "content/registries/kr-market.json"
       ],
       "groups": [
         "data"
@@ -3895,23 +2388,8 @@
     },
     {
       "patterns": [
-        "package.json",
-        "package-lock.json"
-      ],
-      "groups": [
-        "browser-unit",
-        "browser-runtime",
-        "browser-knowledge",
-        "browser-resilience",
-        "browser-viewport",
-        "browser-surface"
-      ]
-    },
-    {
-      "patterns": [
         "worker/ai-budget.mjs"
       ],
-      "groups": [],
       "gates": [
         "official-references"
       ]
@@ -3920,7 +2398,6 @@
       "patterns": [
         "CHANGELOG.md"
       ],
-      "groups": [],
       "gates": [
         "ledger-integrity"
       ]
@@ -3929,7 +2406,6 @@
       "patterns": [
         ".github/workflows/data-watchdog.yml"
       ],
-      "groups": [],
       "gates": [
         "data-pipeline",
         "data-plane"
@@ -3939,7 +2415,6 @@
       "patterns": [
         ".github/workflows/event-briefs.yml"
       ],
-      "groups": [],
       "gates": [
         "data-pipeline"
       ]
@@ -3948,95 +2423,8 @@
       "patterns": [
         "src/platform/http.js"
       ],
-      "groups": [],
       "gates": [
         "data-plane"
-      ]
-    },
-    {
-      "patterns": [
-        "js/aio-workspace.js",
-        "src/ui/components/portfolio-backtest-lab.js"
-      ],
-      "groups": [],
-      "gates": [
-        "professional-gap"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/pages/screener.js"
-      ],
-      "groups": [],
-      "gates": [
-        "review-integrity"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/components/macro-board.js"
-      ],
-      "groups": [],
-      "gates": [
-        "review-integrity"
-      ]
-    },
-    {
-      "patterns": [
-        "js/aio-qa-audits.js"
-      ],
-      "groups": [],
-      "gates": [
-        "static-data",
-        "static-db-expiry",
-        "data-refresh",
-        "atlas-contract",
-        "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
-        "js/aio-ui.js"
-      ],
-      "groups": [],
-      "gates": [
-        "static-data"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/pages/market.js"
-      ],
-      "groups": [],
-      "gates": [
-        "static-data"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/chat/panel.js"
-      ],
-      "groups": [],
-      "gates": [
-        "static-data"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ai/retrieval/knowledge.js"
-      ],
-      "groups": [],
-      "gates": [
-        "knowledge-corpus"
-      ]
-    },
-    {
-      "patterns": [
-        "src/ui/navigation/route-hubs.js"
-      ],
-      "groups": [],
-      "gates": [
-        "atlas-contract"
       ]
     },
     {
@@ -4044,7 +2432,6 @@
         "public-data/us-listings.json",
         "public-data/screener-universe.json"
       ],
-      "groups": [],
       "gates": [
         "atlas-contract"
       ]
@@ -4053,73 +2440,26 @@
       "patterns": [
         "src/domain/research/supplied-materials.js"
       ],
-      "groups": [],
       "gates": [
-        "atlas-contract",
-        "principles-contract"
+        "atlas-contract"
       ]
     },
     {
       "patterns": [
-        "index.html"
+        "content/registries/ticker-names.json",
+        "content/registries/manual-references.json"
       ],
-      "groups": [],
-      "gates": [
-        "atlas-contract",
-        "principles-contract",
-        "masters-contract",
-        "knowledge-corpus"
-      ]
-    },
-    {
-      "patterns": [
-        "js/aio-core.js"
-      ],
-      "groups": [],
       "gates": [
         "atlas-contract",
         "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
-        "offline.html"
-      ],
-      "groups": [],
-      "gates": [
-        "service-worker-cache-policy"
       ]
     },
     {
       "patterns": [
         "src/app/routes.js"
       ],
-      "groups": [],
       "gates": [
         "atlas-contract",
-        "principles-contract",
-        "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
-        "src/app/vertical-slices.js"
-      ],
-      "groups": [],
-      "gates": [
-        "atlas-contract",
-        "principles-contract",
-        "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
-        "src/app/bootstrap.js"
-      ],
-      "groups": [],
-      "gates": [
-        "atlas-contract",
-        "principles-contract",
         "masters-contract"
       ]
     },
@@ -4127,46 +2467,22 @@
       "patterns": [
         "public-data/telegram-digest.json"
       ],
-      "groups": [],
       "gates": [
         "atlas-contract"
       ]
     },
     {
       "patterns": [
-        "sw.js"
-      ],
-      "groups": [],
-      "gates": [
-        "principles-contract",
-        "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
-        "architecture/golden-routes.json"
-      ],
-      "groups": [],
-      "gates": [
-        "principles-contract",
-        "masters-contract"
-      ]
-    },
-    {
-      "patterns": [
         "architecture/route-owners.json"
       ],
-      "groups": [],
       "gates": [
-        "principles-contract",
         "masters-contract"
       ]
     },
     {
       "patterns": [
-        "js/aio-glossary.js"
+        "content/registries/glossary.json"
       ],
-      "groups": [],
       "gates": [
         "knowledge-corpus"
       ]
@@ -4175,7 +2491,6 @@
       "patterns": [
         "version.json"
       ],
-      "groups": [],
       "gates": [
         "workflow-compaction",
         "workspace-contract"
@@ -4183,10 +2498,8 @@
     },
     {
       "patterns": [
-        "architecture/operations-alert-policy.json",
-        "js/aio-tests.js"
+        "architecture/operations-alert-policy.json"
       ],
-      "groups": [],
       "gates": [
         "qa-pipeline-contract"
       ]
@@ -4199,20 +2512,15 @@
         "src/data/us-listings.js",
         "src/data/artifact-cache.js",
         "src/data/artifact-registry.js",
-        "src/app/compatibility-globals.js",
-        "src/app/bootstrap.js",
-        "js/aio-workspace.js",
-        "src/ui/chat/panel.js",
-        "js/aio-core.js",
-        "js/aio-data.js",
-        "index.html",
-        "sw.js",
+        "content/registries/ticker-names.json",
+        "content/registries/manual-references.json",
+        "content/registries/screener-db.json",
+        "content/registries/themes.json",
         ".github/workflows/refresh-screener.yml",
         "scripts/ci-data-lineage-audit.mjs",
         "scripts/ci-artifact-size-headroom-check.mjs",
         "public-data/us-listings.json"
       ],
-      "groups": [],
       "gates": [
         "us-listings"
       ]
@@ -4222,9 +2530,7 @@
         "scripts/lib/model-check-kit.mjs",
         "architecture/model-check-coverage.json"
       ],
-      "groups": [],
       "gates": [
-        "refresh-scheduler-model",
         "artifact-cache-model",
         "ai-ledger-model",
         "history-session-model",
@@ -4236,9 +2542,55 @@
       "patterns": [
         "scripts/lib/lane-quarantine.mjs"
       ],
-      "groups": [],
       "gates": [
         "narrative-lifecycle-model"
+      ]
+    },
+    {
+      "patterns": [
+        "content/registries/**"
+      ],
+      "groups": [
+        "core",
+        "data",
+        "knowledge"
+      ]
+    },
+    {
+      "patterns": [
+        "v2/**"
+      ],
+      "groups": [
+        "core",
+        "data"
+      ]
+    },
+    {
+      "patterns": [
+        "scripts/fetch-kr-investor-flows.mjs",
+        "scripts/sync-company-profiles.mjs"
+      ],
+      "groups": [
+        "data"
+      ]
+    },
+    {
+      "patterns": [
+        "scripts/lib/principles-stories-a-d.mjs",
+        "scripts/lib/principles-stories-e-h.mjs",
+        "scripts/lib/principles-stories-i-k.mjs",
+        "scripts/lib/principles-stories-l-m.mjs",
+        "scripts/lib/principles-stories-n-o.mjs",
+        "scripts/lib/principles-stories.mjs",
+        "scripts/lib/principles-worked-a-h.mjs",
+        "scripts/lib/principles-worked-i-o.mjs",
+        "scripts/lib/principles-worked.mjs"
+      ],
+      "groups": [
+        "knowledge"
+      ],
+      "gates": [
+        "knowledge-generated-parity"
       ]
     }
   ]

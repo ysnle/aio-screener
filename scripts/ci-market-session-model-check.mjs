@@ -40,9 +40,15 @@ const MIN = 60000;
 
 const fmt = (timeZone) => new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const ZONES = { US: fmt('America/New_York'), KR: fmt('Asia/Seoul') };
+const localCache = { US: new Map(), KR: new Map() };
 function local(market, ms) {
+  const cache = localCache[market];
+  let hit = cache.get(ms);
+  if (hit) return hit;
   const p = Object.fromEntries(ZONES[market].formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, minute: Number(p.hour) * 60 + Number(p.minute) };
+  hit = { date: `${p.year}-${p.month}-${p.day}`, minute: Number(p.hour) * 60 + Number(p.minute) };
+  cache.set(ms, hit);
+  return hit;
 }
 // The UTC instant of a wall-clock minute on `date` in the market's zone (DST aware: guess, then correct).
 function instant(market, date, minute) {
@@ -54,9 +60,14 @@ function instant(market, date, minute) {
   return guess;
 }
 const hhmm = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
+const sessionCache = { US: new Map(), KR: new Map() };
 function session(market, date) {
+  const cache = sessionCache[market];
+  if (cache.has(date)) return cache.get(date);
   const day = calendar.resolveMarketCalendarSession({ market, date });
-  return day.status === 'open' ? { open: hhmm(day.open), close: hhmm(day.close) } : null;
+  const value = day.status === 'open' ? { open: hhmm(day.open), close: hhmm(day.close) } : null;
+  cache.set(date, value);
+  return value;
 }
 
 // What the provider holds at `nowMs`: a live print `delay` minutes behind inside the session, otherwise the latest
@@ -142,34 +153,50 @@ const VARIANTS = [
   { label: '개장 직후 지연 지수 종가 분기 제거', replacements: [["if (last.inSession) return 'PREVIOUS_CLOSE_EXPECTED';", '']] }
 ];
 
+// Precompute oracle samples once across all windows (10-min steps for baseline, every 3rd step = 30-min for variants).
+// Every run exercises the exact same (nowMs, instrument, provider) inputs and invariants without redoing calendar math.
+const CASES_10 = [];
+for (const [from, to] of WINDOWS) {
+  for (let stepIdx = 0, nowMs = Date.parse(from); nowMs < Date.parse(to); stepIdx += 1, nowMs += 10 * MIN) {
+    const nowIso = new Date(nowMs).toISOString();
+    const on30 = stepIdx % 3 === 0;
+    for (const instrument of INSTRUMENTS) {
+      const print = sample(instrument.market, nowMs, instrument);
+      if (!print) continue;
+      const observedIso = new Date(print.observedMs).toISOString();
+      const stuck = print.live ? stuckPrint(instrument.market, nowMs) : null;
+      const stuckIso = stuck == null ? null : new Date(stuck).toISOString();
+      CASES_10.push({ id: instrument.id, nowMs, nowIso, observedIso, live: print.live, scene: print.scene, stuckIso, on30 });
+    }
+  }
+}
+const CASES_30 = CASES_10.filter((c) => c.on30);
+const LIVE_PROVIDERS = ['REGULAR', null];
+const CLOSED_PROVIDERS = ['REGULAR', 'CLOSED', null];
+
 function sweep(derive, stepMinutes = 10) {
+  const cases = stepMinutes === 30 ? CASES_30 : CASES_10;
   const found = new Map();
   let checked = 0;
-  for (const [from, to] of WINDOWS) {
-    for (let nowMs = Date.parse(from); nowMs < Date.parse(to); nowMs += stepMinutes * MIN) {
-      for (const instrument of INSTRUMENTS) {
-        const print = sample(instrument.market, nowMs, instrument);
-        if (!print) continue;
-        for (const provider of print.live ? ['REGULAR', null] : ['REGULAR', 'CLOSED', null]) {
-          checked += 1;
-          const got = derive({ instrumentId: instrument.id, observedAt: new Date(print.observedMs).toISOString(), providerSession: provider, now: nowMs });
-          if ((print.live ? IN : DONE).has(got)) continue;
-          const row = { id: instrument.id, invariant: print.live ? 'S1' : 'S2', scene: print.scene };
-          const key = knownKey(row);
-          if (!found.has(key)) found.set(key, { ...row, provider: provider || 'none', got, now: new Date(nowMs).toISOString(), observedAt: new Date(print.observedMs).toISOString(), count: 0 });
-          found.get(key).count += 1;
-        }
-        if (print.live) {
-          const stuck = stuckPrint(instrument.market, nowMs);
-          if (stuck == null) continue;
-          checked += 1;
-          const got = derive({ instrumentId: instrument.id, observedAt: new Date(stuck).toISOString(), providerSession: 'REGULAR', now: nowMs });
-          if (got === 'STALE_UNEXPECTED') continue;
-          const key = knownKey({ id: instrument.id, invariant: 'S3', scene: 'session' });
-          if (!found.has(key)) found.set(key, { id: instrument.id, invariant: 'S3', scene: 'session', provider: 'REGULAR', got, now: new Date(nowMs).toISOString(), observedAt: new Date(stuck).toISOString(), count: 0 });
-          found.get(key).count += 1;
-        }
-      }
+  for (const c of cases) {
+    const providers = c.live ? LIVE_PROVIDERS : CLOSED_PROVIDERS;
+    const expected = c.live ? IN : DONE;
+    for (const provider of providers) {
+      checked += 1;
+      const got = derive({ instrumentId: c.id, observedAt: c.observedIso, providerSession: provider, now: c.nowMs });
+      if (expected.has(got)) continue;
+      const row = { id: c.id, invariant: c.live ? 'S1' : 'S2', scene: c.scene };
+      const key = knownKey(row);
+      if (!found.has(key)) found.set(key, { ...row, provider: provider || 'none', got, now: c.nowIso, observedAt: c.observedIso, count: 0 });
+      found.get(key).count += 1;
+    }
+    if (c.stuckIso != null) {
+      checked += 1;
+      const got = derive({ instrumentId: c.id, observedAt: c.stuckIso, providerSession: 'REGULAR', now: c.nowMs });
+      if (got === 'STALE_UNEXPECTED') continue;
+      const key = knownKey({ id: c.id, invariant: 'S3', scene: 'session' });
+      if (!found.has(key)) found.set(key, { id: c.id, invariant: 'S3', scene: 'session', provider: 'REGULAR', got, now: c.nowIso, observedAt: c.stuckIso, count: 0 });
+      found.get(key).count += 1;
     }
   }
   return { checked, found };

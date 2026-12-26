@@ -3,8 +3,6 @@ import {
   ObservationFactSchema,
   ok,
   type AiRequestContext,
-  type DailyBrief,
-  type IsoDay,
   type ObservationFact,
   type ScreenerStockRow,
 } from '@aio/contracts';
@@ -371,14 +369,6 @@ export function buildStockContextFacts(stock: ScreenerStockRow | null | undefine
   addNum('opMargin', '영업이익률', stock.opMargin, 'pct');
   addNum('rank', '팩터 백분위', stock.rankPercentile, 'score');
   return facts;
-}
-
-export function buildCalendarContextDates(brief: DailyBrief | null): string[] {
-  if (!brief) return [];
-  const dates = new Set<string>([brief.session]);
-  for (const card of brief.indexCards) dates.add(card.asOf);
-  for (const ev of (brief.calendarAhead ?? []).slice(0, 14)) dates.add(ev.date);
-  return Array.from(dates);
 }
 
 async function failure(response: Response): Promise<SharedAiFailure> {

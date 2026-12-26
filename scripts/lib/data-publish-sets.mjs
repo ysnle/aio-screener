@@ -38,6 +38,18 @@ export const EVENT_BRIEFS_STAGED_CHECK = 'AIO_QA_DATA_RUN=1 node scripts/ci-even
 export const DATA_ROOT = 'public-data/';
 export const outsideDataRoot = (paths) => paths.filter((path) => !String(path).startsWith(DATA_ROOT));
 
+// Public-data paths excluded from GitHub Pages deployment (producer-only ledgers & offline dossiers).
+export const PAGES_DATA_EXCLUDES = Object.freeze([
+  'sec-fundamentals.json', 'sec-fundamentals-extended.json', 'telegram-observed.json',
+  'screener-extended-universe.json', 'score-backtest-history.json', 'score-backtest-longrun.json',
+  'operations-slo-window.json', 'masters/holdings.json', 'masters/history-holdings.json',
+  'masters/issuer-aggregates.json', 'masters/managers/', 'masters/managers-store.json',
+  'knowledge/research-dossiers.json', 'knowledge/research-dossiers/', 'knowledge/coverage-matrix.json',
+  'knowledge/integrated-market-ai-frameworks.json', 'masters/cusip-ticker-map.json',
+  'knowledge/domain-dossiers.json', 'knowledge/domain-dossiers/', 'knowledge/learning-graph.json',
+  'knowledge/research-facts.json', 'knowledge/research-source-seeds.json'
+]);
+
 export const DATA_PUBLISH_SETS = Object.freeze({
   'refresh-data': Object.freeze({
     workflow: 'refresh-data.yml',
@@ -199,10 +211,9 @@ export const DATA_PUBLISH_SETS = Object.freeze({
  * (public-data/knowledge, principles, atlas page copy) on the older code, and CI failed knowledge-generated-parity on every
  * data commit of 11/19 (15 runs).
  */
-export const PRODUCER_WRITTEN_PATHS = Object.freeze([...new Set([
-  ...Object.values(DATA_PUBLISH_SETS).flatMap((set) => [...set.required, ...set.optional]),
-  'architecture/browser-data-fixture.json',
-])].sort());
+export const PRODUCER_WRITTEN_PATHS = Object.freeze([...new Set(
+  Object.values(DATA_PUBLISH_SETS).flatMap((set) => [...set.required, ...set.optional])
+)].sort());
 
 /** Every path a set may stage (required + optional). */
 export const publishSetPaths = (id) => {

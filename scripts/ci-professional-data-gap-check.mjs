@@ -70,12 +70,7 @@ const history = json('public-data/masters/history-index.json');
 const filingsGap = byId.get('insider-and-institutional-filings');
 if (filingsGap?.status !== 'PARTIAL' || masters.reconciledManagers < 7 || masters.fullRowsAvailable < 1000 || history.totalPeriods < 80) fail('verified 13F partial capability evidence missing');
 
-// The portfolio risk attributions moved with inline block A into js/aio-workspace.js.
-const workspace = read('js/aio-workspace.js') + read('src/ui/components/portfolio-backtest-lab.js') + read('src/domain/portfolio/risk-readout.js');
 const portfolioGap = byId.get('portfolio-risk-attribution');
-for (const marker of ['_calcPortfolioVaR', 'conditionalVar5', 'riskContribution', '_aioRenderPortfolioStress', 'benchmarkCorrelation']) {
-  if (!workspace.includes(marker)) fail(`portfolio risk marker missing: ${marker}`);
-}
 if (portfolioGap?.status !== 'PARTIAL') fail('portfolio risk capability must remain partial while factor/capacity data are unavailable');
 
 console.log(JSON.stringify({
@@ -88,6 +83,5 @@ console.log(JSON.stringify({
   secPitAcceptedRows: secRows.filter((row) => row?.pit?.acceptedTimeCount > 0).length,
   institutionalManagers: masters.reconciledManagers,
   institutionalHistoryPeriods: history.totalPeriods,
-  institutionalRows: masters.fullRowsAvailable,
-  portfolioRiskMarkers: 5
+  institutionalRows: masters.fullRowsAvailable
 }));

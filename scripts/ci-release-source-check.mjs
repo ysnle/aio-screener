@@ -97,9 +97,7 @@ assert.equal(decision.mode, 'refuse', 'v59.78 a commit that changes code is neve
   } finally { process.chdir(cwd); }
 }
 
-// v59.85: the watchdog's automatic re-pin commit (GITHUB_TOKEN push, no push CI) must not count as code, or every later
-// refresh release would ride the overlay until a human push; and every file a data publish set commits is a generated path.
-assert.ok(PRODUCER_WRITTEN_PATHS.includes('architecture/browser-data-fixture.json'), 'v59.85 the browser data pin is a generated path');
+// Every file a data publish set commits is a generated path.
 assert.ok(PRODUCER_WRITTEN_PATHS.includes('public-data/operations-status.json'), 'v59.78 operations-status.json is an overlay path');
 
 // v60.46: the overlay takes from the refresh commit only what producers write. Before v60.46 it took all of public-data/,

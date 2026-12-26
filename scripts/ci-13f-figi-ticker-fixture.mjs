@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { classifyFigiResult, normalizeFigiTicker, selectQueries, mergeEntries, collectDisplayedCusips, buildFigiArtifact, FIGI_MAP_SCHEMA } from './collect-13f-figi-tickers.mjs';
 import { buildReferenceTickerMap, resolveExactTicker, cleanIssuerName, isNonCommonTitle } from '../src/domain/instruments/ticker-exact.js';
-import { createSecurityLookup } from '../src/ui/pages/masters.js';
 
 const common = (ticker, extra = {}) => ({ ticker, exchCode: 'US', marketSector: 'Equity', securityType2: 'Common Stock', name: 'APPLE INC', ...extra });
 assert.deepEqual(classifyFigiResult({ data: [common('AAPL')] }), { s: 'EXACT', t: 'AAPL', n: 'APPLE INC' }, 'v58.56 one US common-stock ticker is exact');
@@ -54,16 +53,5 @@ assert.equal(cleanIssuerName('SLM CORP'), 'SLM Corp.', 'v58.56 short symbols sta
 assert.equal(cleanIssuerName('Alcoa Corp'), 'Alcoa Corp', 'v58.56 mixed-case names are kept as filed');
 assert.equal(cleanIssuerName('AT&T INC'), 'AT&T Inc.');
 assert.equal(cleanIssuerName('UNION PAC CORP'), 'Union Pacific Corp.');
-
-const row = (cusip, issuer, titleOfClass = 'COM', extra = {}) => ({ cusipNormalized: cusip, issuer, titleOfClass, ...extra });
-const before = createSecurityLookup({ holdings: [] }, referenceMaster);
-assert.equal(before.tickerOf(row('060505104', 'BANK OF AMER CORP')), 'BAC', 'v58.56 before the first build: exact reference entries');
-assert.equal(before.nameOf(row('060505104', 'BANK OF AMER CORP')), 'Bank of America Corp.', 'v58.56 an exact match uses the crosswalk name');
-assert.equal(before.tickerOf(row('02079K107', 'ALPHABET INC', 'CAP STK CL C')), null);
-assert.equal(before.tickerOf(row('999999999', 'APPLE INC')), null, 'v58.56 no match by name');
-const after = createSecurityLookup({ holdings: [], tickerExactPolicy: { sources: [] } }, referenceMaster);
-assert.equal(after.tickerOf(row('02079K107', 'ALPHABET INC', 'CAP STK CL C', { tickerExact: 'GOOG' })), 'GOOG', 'v58.56 builder-embedded ticker is used');
-assert.equal(after.tickerOf(row('060505104', 'BANK OF AMER CORP')), null, 'v58.56 after the build, a row without tickerExact has no exact match');
-assert.equal(after.tickerOf(row('1', 'X', 'COM', { tickerExact: 'not a ticker' })), null);
 
 console.log(JSON.stringify({ ok: true, check: '13f-figi-ticker-fixture', referenceExact: reference.size }));

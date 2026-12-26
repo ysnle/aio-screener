@@ -1034,7 +1034,12 @@ for (const phase of phases) {
     for (const gate of gates) results.push({ id: gate.id, group: gate.group, phase, kind: gate.kind, status: 'SKIP', durationMs: 0, blockedBy });
     continue;
   }
-  const phaseResults = await runPool(gates, browserPhase ? maxBrowserJobs : (externalPhase ? 2 : maxStaticJobs));
+  // Longest-Processing-Time-first (LPT) ordering within static non-exclusive phases cuts tail drag
+  // when heavy gates (model checks, runner behavior) would otherwise start after fast gates finish.
+  const orderedGates = !browserPhase && !externalPhase && !gates.some((gate) => gate.exclusive)
+    ? [...gates].sort((a, b) => (Number(successCache.gates[b.id]?.durationMs) || 0) - (Number(successCache.gates[a.id]?.durationMs) || 0))
+    : gates;
+  const phaseResults = await runPool(orderedGates, browserPhase ? maxBrowserJobs : (externalPhase ? 2 : maxStaticJobs));
   results.push(...phaseResults);
   if (!keepGoing) blockedBy = [...blockedBy, ...phaseResults.filter((result) => result.status === 'FAIL').map((result) => result.id)];
 }

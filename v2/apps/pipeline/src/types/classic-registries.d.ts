@@ -14,5 +14,6 @@ declare module '*scripts/lib/classic-registries.mjs' {
   export function readKrThemeMap(options?: ReadOptions): Record<string, import('../lib/registry-types').ClassicKrThemeMember[]>;
   export function readKrStockDb(options?: ReadOptions): Record<string, import('../lib/registry-types').ClassicKrStockEntry>;
   export function readTickerNameRegistry(options?: ReadOptions): import('../lib/registry-types').ClassicTickerNameRegistry;
+  export function readGlossary(options?: ReadOptions): unknown[];
   export function koreanTickerNames(registry: import('../lib/registry-types').ClassicTickerNameRegistry | null | undefined): Record<string, string>;
 }

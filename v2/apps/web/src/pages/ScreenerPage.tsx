@@ -5,34 +5,23 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
-  type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowUp,
-  ArrowUpRight,
-  CheckCircle2,
   GitCompareArrows,
-  HelpCircle,
-  Plus,
   Search,
   SlidersHorizontal,
   Sparkles,
   Star,
-  Trash2,
-  X,
-  XCircle,
 } from 'lucide-react';
 import type {
-  AdmissionState,
   ColumnarHistory,
   DailyBrief,
   IsoDay,
   MarketCode,
-  RowEvaluation,
   ScreenDefinition,
   ScreenerSnapshot,
   ScreenerStockRow,
@@ -45,20 +34,10 @@ import {
 } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { DataBoundary } from '@/components/DataBoundary';
-import { FactorBar, Range52Bar } from '@/components/charts/MiniBarCharts';
-import {
-  ScreenerTrendOverviewPanel,
-  StockTrendInspectorSection,
-} from '@/components/charts/ScreenerTrendPanel';
+import { ScreenerTrendOverviewPanel } from '@/components/charts/ScreenerTrendPanel';
 import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
-  CAUTION_FLAG_DESC_KO,
-  CAUTION_FLAG_KO,
   DIFF_WHY_KO,
-  FACTOR_NAME_KO,
-  formatCompactMoney,
-  formatNumber,
-  formatPct,
   formatPrice,
   formatShortDate,
   sectorLabelKo,
@@ -68,22 +47,23 @@ import {
   buildAstFromRangeRules,
   compileKoreanQueryToRules,
   DEFAULT_PRESETS,
-  describeConditionNode,
   extractRangeRules,
-  SCREENER_FIELDS,
   type EditableRangeRule,
 } from '@/lib/screener-presets';
 import { useVaultStore } from '@/store/vault';
-
-type DiffFilter = 'all' | 'entered' | 'left' | 'unknown' | 'pass';
-type RowDiffTag = 'entered' | 'left' | 'to_unknown' | 'kept_pass' | 'other';
-
-interface JoinedScreenerRow {
-  readonly stock: ScreenerStockRow;
-  readonly evaluation: RowEvaluation;
-  readonly diffTag: RowDiffTag;
-  readonly diffReason: string | null;
-}
+import {
+  buildScreenerColumns,
+  FULL_GRID_COLS,
+  PRESET_GUIDE_KO,
+  SECONDARY_COL_IDS,
+  SPLIT_GRID_COLS,
+  type DiffFilter,
+  type JoinedScreenerRow,
+  type RowDiffTag,
+} from './screener/screener-columns';
+import { ScreenerFilterBuilderDrawer } from './screener/ScreenerFilterBuilderDrawer';
+import { ScreenerEvidenceInspector } from './screener/ScreenerEvidenceInspector';
+import { ScreenerCompareModal } from './screener/ScreenerCompareModal';
 
 interface ScreenerPageProps {
   readonly krSession: IsoDay | null;
@@ -92,22 +72,6 @@ interface ScreenerPageProps {
   readonly briefResource?: DataResource<DailyBrief>;
   readonly onAskAi?: (section?: string, prompt?: string) => void;
 }
-
-const PRESET_GUIDE_KO: Readonly<Record<string, string>> = {
-  'preset-balanced-top': '추세·모멘텀·수익성·저변동을 종합한 팩터 상위권 종목을 고릅니다. 특정 지표 하나에 치우치지 않은 후보를 먼저 훑어볼 때 적합합니다.',
-  'preset-trend-breakout': '50·200일선 위에서 52주 고점권(75%+)에 근접했고 과열(RSI 75)이 지나치지 않은 추세 강세 종목을 추립니다.',
-  'preset-quality-profit': '순이익률 15%+, 자기자본이익률(ROE) 15%+, 매출 성장 5%+를 모두 충족하는 수익성·자본효율 우수 기업군입니다.',
-  'preset-value': 'P/E 1~18배·순이익률 10%+이면서 장기 추세(200일선 -15% 이상)에서 과도하게 이탈하지 않은 저평가 후보를 점검합니다.',
-};
-
-const FULL_GRID_COLS =
-  'grid-cols-[34px_32px_minmax(168px,1.5fr)_84px_72px_70px_70px_72px_102px_56px_64px_82px_84px_74px]';
-
-// Smart compact column layout when the right Evidence Inspector is open (keeps 백분위 & 상태 always visible!)
-const SPLIT_GRID_COLS =
-  'grid-cols-[32px_28px_minmax(146px,1.4fr)_82px_68px_68px_98px_82px_72px] 2xl:grid-cols-[34px_32px_minmax(168px,1.5fr)_84px_72px_70px_70px_72px_102px_56px_64px_82px_84px_74px]';
-
-const SECONDARY_COL_IDS = new Set(['ret1m', 'ret3m', 'rsi', 'pe', 'opMargin']);
 
 export function ScreenerPage({ krSession, onAskAi, screenerResource, historyResource, briefResource }: ScreenerPageProps) {
   const navigate = useNavigate();
@@ -231,8 +195,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   );
 
   const availableThemes = useMemo(
-    () =>
-      Array.from(new Set(marketRows.flatMap((r) => r.themes).filter((t) => t.length > 0))).sort(),
+    () => Array.from(new Set(marketRows.flatMap((r) => r.themes).filter((t) => t.length > 0))).sort(),
     [marketRows],
   );
 
@@ -376,194 +339,15 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     setSearchParams(sp, { replace: true });
   };
 
-  const columns = useMemo<ColumnDef<JoinedScreenerRow>[]>(
-    () => [
-      {
-        id: 'watch',
-        header: () => <span className="sr-only">관심</span>,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const sym = row.original.stock.symbol;
-          const active = watchedSet.has(sym);
-          return (
-            <button
-              type="button"
-              aria-label={active ? `${sym} 관심 해제` : `${sym} 관심 등록`}
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleWatchSymbol(sym);
-              }}
-              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:text-[var(--status-warn)]"
-            >
-              <Star className={`h-3.5 w-3.5 ${active ? 'fill-[var(--status-warn)] text-[var(--status-warn)]' : ''}`} />
-            </button>
-          );
-        },
-      },
-      {
-        id: 'compare',
-        header: () => <span className="sr-only">비교</span>,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const sym = row.original.stock.symbol;
-          const checked = compareSymbols.includes(sym);
-          return (
-            <input
-              type="checkbox"
-              checked={checked}
-              aria-label={`${sym} 비교함 담기`}
-              onClick={(e) => e.stopPropagation()}
-              onChange={() => toggleCompareSymbol(sym)}
-              className="h-3.5 w-3.5 cursor-pointer accent-[var(--accent)]"
-            />
-          );
-        },
-      },
-      {
-        id: 'symbol',
-        accessorFn: (r) => r.stock.symbol,
-        header: '종목',
-        cell: ({ row }) => (
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
-                {row.original.stock.symbol}
-              </span>
-              {row.original.stock.cautionFlags.length > 0 ? (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]" title="주의 표시 있음" />
-              ) : null}
-            </div>
-            {row.original.stock.name && row.original.stock.name !== row.original.stock.symbol ? (
-              <div className="truncate text-[11px] text-[var(--text-secondary)]">{row.original.stock.name}</div>
-            ) : null}
-          </div>
-        ),
-      },
-      {
-        id: 'price',
-        accessorFn: (r) => r.stock.price ?? -Infinity,
-        header: '종가',
-        cell: ({ row }) => (
-          <span className="tabular text-[13px] font-medium text-[var(--text-primary)]">
-            {formatPrice(row.original.stock.price, row.original.stock.market)}
-          </span>
-        ),
-      },
-      {
-        id: 'ret1d',
-        accessorFn: (r) => r.stock.ret1d ?? -Infinity,
-        header: '1D',
-        cell: ({ row }) => <SignedPctText value={row.original.stock.ret1d} className="text-[12px]" />,
-      },
-      {
-        id: 'ret1m',
-        accessorFn: (r) => r.stock.ret1m ?? -Infinity,
-        header: '1M',
-        cell: ({ row }) => <SignedPctText value={row.original.stock.ret1m} decimals={1} className="text-[12px]" />,
-      },
-      {
-        id: 'ret3m',
-        accessorFn: (r) => r.stock.ret3m ?? -Infinity,
-        header: '3M',
-        cell: ({ row }) => <SignedPctText value={row.original.stock.ret3m} decimals={1} className="text-[12px]" />,
-      },
-      {
-        id: 'vs50',
-        accessorFn: (r) => r.stock.vs50 ?? -Infinity,
-        header: '50일선',
-        cell: ({ row }) => <SignedPctText value={row.original.stock.vs50} decimals={1} className="text-[12px]" />,
-      },
-      {
-        id: 'range52',
-        accessorFn: (r) => r.stock.range52 ?? -Infinity,
-        header: '52주 위치',
-        cell: ({ row }) => <Range52Bar value={row.original.stock.range52} />,
-      },
-      {
-        id: 'rsi',
-        accessorFn: (r) => r.stock.rsi ?? -Infinity,
-        header: 'RSI',
-        cell: ({ row }) => {
-          const rsi = row.original.stock.rsi;
-          return (
-            <span
-              className={`tabular text-[12px] ${
-                rsi !== null && rsi >= 70
-                  ? 'font-semibold text-[var(--status-warn)]'
-                  : rsi !== null && rsi <= 30
-                    ? 'font-semibold text-[var(--accent)]'
-                    : 'text-[var(--text-primary)]'
-              }`}
-            >
-              {rsi !== null ? Math.round(rsi) : '—'}
-            </span>
-          );
-        },
-      },
-      {
-        id: 'pe',
-        accessorFn: (r) => r.stock.pe ?? r.stock.fpe ?? Infinity,
-        header: 'P/E',
-        cell: ({ row }) => {
-          const val = row.original.stock.pe ?? row.original.stock.fpe;
-          return (
-            <span
-              className="tabular text-[12px] text-[var(--text-primary)]"
-              title={row.original.stock.pe !== null ? '후행 P/E' : row.original.stock.fpe !== null ? '선행 P/E' : undefined}
-            >
-              {val !== null ? `${val.toFixed(1)}x` : '—'}
-            </span>
-          );
-        },
-      },
-      {
-        id: 'opMargin',
-        accessorFn: (r) => r.stock.opMargin ?? -Infinity,
-        header: '영업이익률',
-        cell: ({ row }) => (
-          <span className="tabular text-[12px] text-[var(--text-primary)]">
-            {formatPct(row.original.stock.opMargin, 1)}
-          </span>
-        ),
-      },
-      {
-        id: 'rankPercentile',
-        accessorFn: (r) => r.stock.rankPercentile ?? -Infinity,
-        header: '백분위',
-        cell: ({ row }) => {
-          const p = row.original.stock.rankPercentile;
-          if (p === null) return <span className="text-[12px] text-[var(--text-muted)]">—</span>;
-          return (
-            <div className="flex items-center gap-1.5">
-              <div className="h-1.5 w-10 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                <div
-                  className="h-full rounded-full bg-[var(--accent)] opacity-85"
-                  style={{ width: `${Math.max(0, Math.min(100, p))}%` }}
-                />
-              </div>
-              <span className="tabular w-6 text-right text-[12px] font-semibold text-[var(--text-primary)]">
-                {Math.round(p)}
-              </span>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'diff',
-        accessorFn: (r) =>
-          r.diffTag === 'entered' ? 3 : r.diffTag === 'left' ? 2 : r.evaluation.state === 'unknown' ? 1 : 0,
-        header: '상태',
-        cell: ({ row }) => {
-          const { diffTag, evaluation } = row.original;
-          if (diffTag === 'entered') return <StatusBadge tone="good" className="px-1.5 py-0 text-[11px]">신규</StatusBadge>;
-          if (diffTag === 'left') return <StatusBadge tone="bad" className="px-1.5 py-0 text-[11px]">이탈</StatusBadge>;
-          if (evaluation.state === 'unknown') return <StatusBadge tone="muted" className="px-1.5 py-0 text-[11px]">자료부족</StatusBadge>;
-          if (evaluation.state === 'fail') return <StatusBadge tone="bad" className="px-1.5 py-0 text-[11px]">제외</StatusBadge>;
-          if (!diffResult?.comparable) return <StatusBadge tone="good" className="px-1.5 py-0 text-[11px]">통과</StatusBadge>;
-          return <StatusBadge tone="muted" className="px-1.5 py-0 text-[11px]">유지</StatusBadge>;
-        },
-      },
-    ],
+  const columns = useMemo(
+    () =>
+      buildScreenerColumns({
+        watchedSet,
+        compareSymbols,
+        comparable: Boolean(diffResult?.comparable),
+        onToggleWatch: toggleWatchSymbol,
+        onToggleCompare: toggleCompareSymbol,
+      }),
     [compareSymbols, diffResult?.comparable, toggleCompareSymbol, toggleWatchSymbol, watchedSet],
   );
 
@@ -603,16 +387,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         return aExact - bExact;
       })
       .slice(0, 5);
-  }, [joinedRows.length, marketRows, searchText]);
-
-  useEffect(() => {
-    if (!builderOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setBuilderOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [builderOpen]);
+  }, [deferredSearchText, joinedRows.length, marketRows]);
 
   const compareStocks = useMemo(() => {
     const all = core?.rows ?? [];
@@ -620,12 +395,6 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       .map((sym) => all.find((r) => r.symbol === sym))
       .filter((r): r is ScreenerStockRow => Boolean(r));
   }, [compareSymbols, core?.rows]);
-
-  const verdictIcon = (v: AdmissionState) => {
-    if (v === 'pass') return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-good)]" />;
-    if (v === 'fail') return <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--status-bad)]" />;
-    return <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
-  };
 
   const gridColsClass = selectedEntry ? SPLIT_GRID_COLS : FULL_GRID_COLS;
   const minTableWClass = selectedEntry ? 'min-w-[680px] 2xl:min-w-[1060px]' : 'min-w-[1060px]';
@@ -881,143 +650,21 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
       {/* Main Split Workbench */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {/* Light click-to-close backdrop (no blur so live table updates remain readable) + Filter Drawer */}
         {builderOpen ? (
-          <>
-            <div
-              className="absolute inset-0 z-10 bg-black/10"
-              onClick={() => setBuilderOpen(false)}
-              aria-hidden="true"
-            />
-            <aside
-              className="aio-scroll absolute bottom-0 left-0 top-0 z-20 flex w-[328px] max-w-[92vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]"
-              aria-label="조건 빌더"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5">
-                <h2 className="m-0 text-[14px] font-bold text-[var(--text-primary)]">조건 빌더</h2>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      saveScreen({
-                        ...definition,
-                        screenId: `saved-${Date.now()}`,
-                        name: `${activePreset.name} (저장)`,
-                      });
-                    }}
-                    className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    저장
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBuilderOpen(false)}
-                    aria-label="조건 빌더 닫기"
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 space-y-3 overflow-y-auto p-3">
-                <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2 text-[12px]">
-                  <span className="font-medium text-[var(--text-secondary)]">결측값 처리 정책</span>
-                  <select
-                    value={nullPolicy}
-                    onChange={(e) => setNullPolicy(e.target.value === 'reject' ? 'reject' : 'unknown')}
-                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[12px]"
-                  >
-                    <option value="unknown">자료부족 유지</option>
-                    <option value="reject">제외 처리</option>
-                  </select>
-                </div>
-
-                {rules.map((rule, idx) => (
-                  <div key={rule.id} className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] p-2.5">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <select
-                        value={rule.field}
-                        onChange={(e) => {
-                          const field = e.target.value;
-                          setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, field } : r)));
-                        }}
-                        className="flex-1 rounded-[var(--radius-tag)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[12px] font-medium"
-                      >
-                        {SCREENER_FIELDS.map((f) => (
-                          <option key={f.key} value={f.key}>
-                            {f.label}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => setRules((prev) => prev.filter((_, i) => i !== idx))}
-                        aria-label="조건 삭제"
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--status-bad-bg)] hover:text-[var(--status-bad)]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-[12px]">
-                      <label className="flex flex-col gap-0.5 text-[11px] text-[var(--text-muted)]">
-                        최소값
-                        <input
-                          type="number"
-                          step="any"
-                          value={rule.min ?? ''}
-                          placeholder="제한 없음"
-                          onChange={(e) => {
-                            const v = e.target.value.trim();
-                            const parsed = v === '' ? null : Number(v);
-                            setRules((prev) =>
-                              prev.map((r, i) =>
-                                i === idx ? { ...r, min: parsed !== null && Number.isFinite(parsed) ? parsed : null } : r,
-                              ),
-                            );
-                          }}
-                          className="tabular h-7 rounded-[var(--radius-tag)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[12px] text-[var(--text-primary)]"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-0.5 text-[11px] text-[var(--text-muted)]">
-                        최대값
-                        <input
-                          type="number"
-                          step="any"
-                          value={rule.max ?? ''}
-                          placeholder="제한 없음"
-                          onChange={(e) => {
-                            const v = e.target.value.trim();
-                            const parsed = v === '' ? null : Number(v);
-                            setRules((prev) =>
-                              prev.map((r, i) =>
-                                i === idx ? { ...r, max: parsed !== null && Number.isFinite(parsed) ? parsed : null } : r,
-                              ),
-                            );
-                          }}
-                          className="tabular h-7 rounded-[var(--radius-tag)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[12px] text-[var(--text-primary)]"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRules((prev) => [
-                      ...prev,
-                      { id: `r-${Date.now()}`, field: 'opMargin', min: 15, max: null },
-                    ])
-                  }
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-dashed border-[var(--border-strong)] bg-transparent px-3 py-2 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  조건 추가
-                </button>
-              </div>
-            </aside>
-          </>
+          <ScreenerFilterBuilderDrawer
+            rules={rules}
+            nullPolicy={nullPolicy}
+            onChangeNullPolicy={setNullPolicy}
+            onChangeRules={setRules}
+            onSave={() => {
+              saveScreen({
+                ...definition,
+                screenId: `saved-${Date.now()}`,
+                name: `${activePreset.name} (저장)`,
+              });
+            }}
+            onClose={() => setBuilderOpen(false)}
+          />
         ) : null}
 
         {/* Center Virtualized Table with subtle horizontal scroll fade hint */}
@@ -1168,149 +815,149 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
                 {/* Tablet & Desktop Virtualized Table (>= 768px) */}
                 <div ref={parentRef} className="aio-scroll hidden min-h-0 flex-1 overflow-auto md:block" role="table" aria-label="스크리너 결과 표">
-                <div className={minTableWClass}>
-                  {/* Sticky Header — crisp nowrap headers, active sort arrow ONLY */}
-                  <div
-                    role="row"
-                    className={`sticky top-0 z-10 grid ${gridColsClass} items-center border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-2 text-[11.5px] font-semibold text-[var(--text-secondary)]`}
-                  >
-                    {table.getHeaderGroups()[0]?.headers.map((header) => {
-                      const canSort = header.column.getCanSort();
-                      const sorted = header.column.getIsSorted();
-                      const isNumeric = !['watch', 'compare', 'symbol', 'diff'].includes(header.id);
-                      const hiddenOnSplit = Boolean(selectedEntry) && SECONDARY_COL_IDS.has(header.id);
-                      return (
-                        <div
-                          key={header.id}
-                          role="columnheader"
-                          className={`whitespace-nowrap px-1 ${isNumeric ? 'text-right' : 'text-left'} ${
-                            hiddenOnSplit ? 'hidden 2xl:block' : ''
-                          }`}
-                        >
-                          {canSort ? (
-                            <button
-                              type="button"
-                              onClick={header.column.getToggleSortingHandler()}
-                              className={`group inline-flex cursor-pointer items-center gap-0.5 whitespace-nowrap border-0 bg-transparent p-0 text-[11.5px] font-semibold ${
-                                sorted ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                              }`}
-                            >
-                              <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
-                              {sorted === 'asc' ? (
-                                <ArrowUp className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                              ) : sorted === 'desc' ? (
-                                <ArrowDown className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                              ) : (
-                                <ArrowDown className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-35" aria-hidden="true" />
-                              )}
-                            </button>
-                          ) : (
-                            flexRender(header.column.columnDef.header, header.getContext())
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Virtual Rows */}
-                  {tableRows.length === 0 ? (
-                    <div className="mx-auto max-w-[560px] p-10 text-center text-[13px] text-[var(--text-secondary)]">
-                      <p className="m-0 font-semibold text-[var(--text-primary)]">
-                        현재 조건·필터에 해당하는 종목이 없습니다.
-                      </p>
-                      {hiddenSearchMatches.length > 0 ? (
-                        <div className="mt-4 space-y-2.5 text-left">
-                          <p className="m-0 text-center text-[12px] text-[var(--text-muted)]">
-                            검색어 <strong>&ldquo;{searchText.trim()}&rdquo;</strong>에 일치하는 종목이 현재 &lsquo;{activePreset.name}&rsquo; 조건에서 제외되었습니다.
-                          </p>
-                          <div className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40">
-                            {hiddenSearchMatches.map((m) => (
-                              <div key={m.symbol} className="flex items-center justify-between gap-3 px-3 py-2">
-                                <div className="min-w-0">
-                                  <span className="font-mono font-bold text-[var(--text-primary)]">{m.symbol}</span>
-                                  {m.name && m.name !== m.symbol ? (
-                                    <span className="ml-2 text-[12px] text-[var(--text-secondary)]">{m.name}</span>
-                                  ) : null}
-                                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular">
-                                    50일선 {m.vs50 !== null ? `${m.vs50 > 0 ? '+' : ''}${m.vs50.toFixed(1)}%` : '—'} · 팩터 백분위{' '}
-                                    {m.rankPercentile !== null ? `${Math.round(m.rankPercentile)}` : '자료부족'}
-                                  </div>
-                                </div>
-                                <Link
-                                  to={`/stock/${encodeURIComponent(m.symbol)}`}
-                                  className="shrink-0 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent)] no-underline hover:opacity-90"
-                                >
-                                  종목 상세 →
-                                </Link>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="pt-1 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRules([]);
-                                setSectorFilter('ALL');
-                                setThemeFilter('ALL');
-                                setDiffFilter('all');
-                                setActivePresetId('custom-all');
-                              }}
-                              className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                            >
-                              프리셋 조건 해제하고 전체에서 보기
-                            </button>
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <div className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
-                      {rowVirtualizer.getVirtualItems().map((vRow) => {
-                        const row = tableRows[vRow.index];
-                        if (!row) return null;
-                        const isSelected = selectedSymbol === row.original.stock.symbol;
+                  <div className={minTableWClass}>
+                    {/* Sticky Header — crisp nowrap headers, active sort arrow ONLY */}
+                    <div
+                      role="row"
+                      className={`sticky top-0 z-10 grid ${gridColsClass} items-center border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-2 text-[11.5px] font-semibold text-[var(--text-secondary)]`}
+                    >
+                      {table.getHeaderGroups()[0]?.headers.map((header) => {
+                        const canSort = header.column.getCanSort();
+                        const sorted = header.column.getIsSorted();
+                        const isNumeric = !['watch', 'compare', 'symbol', 'diff'].includes(header.id);
+                        const hiddenOnSplit = Boolean(selectedEntry) && SECONDARY_COL_IDS.has(header.id);
                         return (
                           <div
-                            key={row.id}
-                            role="row"
-                            tabIndex={0}
-                            onClick={() => setSelectedSymbol(row.original.stock.symbol)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setSelectedSymbol(row.original.stock.symbol);
-                              }
-                            }}
-                            className={`absolute left-0 right-0 grid ${gridColsClass} cursor-pointer items-center border-b border-[var(--border-subtle)] px-2 text-[13px] transition-colors ${
-                              isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-subtle)]'
+                            key={header.id}
+                            role="columnheader"
+                            className={`whitespace-nowrap px-1 ${isNumeric ? 'text-right' : 'text-left'} ${
+                              hiddenOnSplit ? 'hidden 2xl:block' : ''
                             }`}
-                            style={{
-                              height: `${vRow.size}px`,
-                              transform: `translateY(${vRow.start}px)`,
-                            }}
                           >
-                            {row.getVisibleCells().map((cell) => {
-                              const isNumeric = !['watch', 'compare', 'symbol', 'diff'].includes(cell.column.id);
-                              const hiddenOnSplit = Boolean(selectedEntry) && SECONDARY_COL_IDS.has(cell.column.id);
-                              return (
-                                <div
-                                  key={cell.id}
-                                  role="cell"
-                                  className={`px-1 ${isNumeric ? 'flex justify-end text-right' : 'min-w-0'} ${
-                                    hiddenOnSplit ? 'hidden 2xl:flex' : ''
-                                  }`}
-                                >
-                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                </div>
-                              );
-                            })}
+                            {canSort ? (
+                              <button
+                                type="button"
+                                onClick={header.column.getToggleSortingHandler()}
+                                className={`group inline-flex cursor-pointer items-center gap-0.5 whitespace-nowrap border-0 bg-transparent p-0 text-[11.5px] font-semibold ${
+                                  sorted ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                }`}
+                              >
+                                <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
+                                {sorted === 'asc' ? (
+                                  <ArrowUp className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                                ) : sorted === 'desc' ? (
+                                  <ArrowDown className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                                ) : (
+                                  <ArrowDown className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-35" aria-hidden="true" />
+                                )}
+                              </button>
+                            ) : (
+                              flexRender(header.column.columnDef.header, header.getContext())
+                            )}
                           </div>
                         );
                       })}
                     </div>
-                  )}
+
+                    {/* Virtual Rows */}
+                    {tableRows.length === 0 ? (
+                      <div className="mx-auto max-w-[560px] p-10 text-center text-[13px] text-[var(--text-secondary)]">
+                        <p className="m-0 font-semibold text-[var(--text-primary)]">
+                          현재 조건·필터에 해당하는 종목이 없습니다.
+                        </p>
+                        {hiddenSearchMatches.length > 0 ? (
+                          <div className="mt-4 space-y-2.5 text-left">
+                            <p className="m-0 text-center text-[12px] text-[var(--text-muted)]">
+                              검색어 <strong>&ldquo;{searchText.trim()}&rdquo;</strong>에 일치하는 종목이 현재 &lsquo;{activePreset.name}&rsquo; 조건에서 제외되었습니다.
+                            </p>
+                            <div className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40">
+                              {hiddenSearchMatches.map((m) => (
+                                <div key={m.symbol} className="flex items-center justify-between gap-3 px-3 py-2">
+                                  <div className="min-w-0">
+                                    <span className="font-mono font-bold text-[var(--text-primary)]">{m.symbol}</span>
+                                    {m.name && m.name !== m.symbol ? (
+                                      <span className="ml-2 text-[12px] text-[var(--text-secondary)]">{m.name}</span>
+                                    ) : null}
+                                    <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular">
+                                      50일선 {m.vs50 !== null ? `${m.vs50 > 0 ? '+' : ''}${m.vs50.toFixed(1)}%` : '—'} · 팩터 백분위{' '}
+                                      {m.rankPercentile !== null ? `${Math.round(m.rankPercentile)}` : '자료부족'}
+                                    </div>
+                                  </div>
+                                  <Link
+                                    to={`/stock/${encodeURIComponent(m.symbol)}`}
+                                    className="shrink-0 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent)] no-underline hover:opacity-90"
+                                  >
+                                    종목 상세 →
+                                  </Link>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="pt-1 text-center">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRules([]);
+                                  setSectorFilter('ALL');
+                                  setThemeFilter('ALL');
+                                  setDiffFilter('all');
+                                  setActivePresetId('custom-all');
+                                }}
+                                className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                              >
+                                프리셋 조건 해제하고 전체에서 보기
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
+                        {rowVirtualizer.getVirtualItems().map((vRow) => {
+                          const row = tableRows[vRow.index];
+                          if (!row) return null;
+                          const isSelected = selectedSymbol === row.original.stock.symbol;
+                          return (
+                            <div
+                              key={row.id}
+                              role="row"
+                              tabIndex={0}
+                              onClick={() => setSelectedSymbol(row.original.stock.symbol)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setSelectedSymbol(row.original.stock.symbol);
+                                }
+                              }}
+                              className={`absolute left-0 right-0 grid ${gridColsClass} cursor-pointer items-center border-b border-[var(--border-subtle)] px-2 text-[13px] transition-colors ${
+                                isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-subtle)]'
+                              }`}
+                              style={{
+                                height: `${vRow.size}px`,
+                                transform: `translateY(${vRow.start}px)`,
+                              }}
+                            >
+                              {row.getVisibleCells().map((cell) => {
+                                const isNumeric = !['watch', 'compare', 'symbol', 'diff'].includes(cell.column.id);
+                                const hiddenOnSplit = Boolean(selectedEntry) && SECONDARY_COL_IDS.has(cell.column.id);
+                                return (
+                                  <div
+                                    key={cell.id}
+                                    role="cell"
+                                    className={`px-1 ${isNumeric ? 'flex justify-end text-right' : 'min-w-0'} ${
+                                      hiddenOnSplit ? 'hidden 2xl:flex' : ''
+                                    }`}
+                                  >
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
               </>
             )}
           </DataBoundary>
@@ -1318,367 +965,32 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           <div className="aio-scroll-edge-right pointer-events-none absolute bottom-0 right-0 top-0 hidden w-6 md:block xl:hidden" aria-hidden="true" />
         </div>
 
-        {/* Right Evidence Inspector (inline on >= xl, crisp full-height slide-over on iPad/Mobile) */}
+        {/* Right Evidence Inspector */}
         {selectedEntry ? (
-          <>
-            <div
-              className="fixed inset-0 z-40 bg-black/30 xl:hidden"
-              onClick={() => setSelectedSymbol(null)}
-              aria-hidden="true"
-            />
-            <aside
-              className="aio-scroll flex w-full max-w-[400px] shrink-0 flex-col overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] max-xl:fixed max-xl:bottom-0 max-xl:right-0 max-xl:top-0 max-xl:z-50 max-xl:shadow-[var(--shadow-popover)] max-md:inset-0 max-md:max-w-none max-md:border-l-0"
-              aria-label="종목 근거 인스펙터"
-            >
-            {/* Sticky Top Bar with ALWAYS-VISIBLE Workspace CTA */}
-            <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[18px] font-bold text-[var(--text-primary)]">
-                      {selectedEntry.stock.symbol}
-                    </span>
-                    <StatusBadge tone={axisStateToTone(selectedEntry.evaluation.state)}>
-                      {selectedEntry.evaluation.state === 'pass'
-                        ? '통과'
-                        : selectedEntry.evaluation.state === 'fail'
-                          ? '제외'
-                          : '자료부족'}
-                    </StatusBadge>
-                  </div>
-                  <p className="m-0 truncate text-[12px] text-[var(--text-secondary)]">
-                    {selectedEntry.stock.name !== selectedEntry.stock.symbol ? selectedEntry.stock.name : ''}
-                    {selectedEntry.stock.sector
-                      ? `${selectedEntry.stock.name !== selectedEntry.stock.symbol ? ' · ' : ''}${sectorLabelKo(selectedEntry.stock.sector)}`
-                      : ''}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSymbol(null)}
-                  aria-label="인스펙터 닫기"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="kpi-num text-[22px] font-bold text-[var(--text-primary)]">
-                  {formatPrice(selectedEntry.stock.price, selectedEntry.stock.market)}
-                </span>
-                <div className="flex items-center gap-3">
-                  <SignedPctText value={selectedEntry.stock.ret1d} className="text-[14px] font-semibold" />
-                  <span className="tabular text-[12px] text-[var(--text-secondary)]">
-                    시총 {formatCompactMoney(selectedEntry.stock.mcap, selectedEntry.stock.market === 'KR' ? 'KRW' : 'USD')}
-                  </span>
-                </div>
-              </div>
-
-              <Link
-                to={`/stock/${encodeURIComponent(selectedEntry.stock.symbol)}`}
-                state={{ from: '/screener' }}
-                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-3 text-[13px] font-semibold text-[var(--accent-ink)] no-underline hover:bg-[var(--accent-hover)]"
-              >
-                종목 워크스페이스 열기
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-
-              {/* Deterministic 1-line Stock Interpretation */}
-              <div className="flex items-start justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-2 text-[11.5px] leading-snug text-[var(--text-secondary)]">
-                <span>
-                  {(() => {
-                    const s = selectedEntry.stock;
-                    const parts: string[] = [];
-                    if (s.rankPercentile !== null) parts.push(`팩터 상위 ${Math.max(1, 100 - Math.round(s.rankPercentile))}%`);
-                    if (s.vs50 !== null) parts.push(`50일선 ${s.vs50 >= 0 ? '위' : '아래'}(${s.vs50 > 0 ? '+' : ''}${s.vs50.toFixed(1)}%)`);
-                    if (s.opMargin !== null) parts.push(`영업이익률 ${s.opMargin.toFixed(1)}%`);
-                    if (s.cautionFlags.length > 0) parts.push(`주의 ${s.cautionFlags.length}건`);
-                    return parts.length > 0 ? parts.join(' · ') : '핵심 지표 확인 대기';
-                  })()}
-                </span>
-                {onAskAi ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onAskAi(undefined, `${selectedEntry.stock.symbol}의 현재 팩터 강점과 주의해야 할 반증 포인트를 설명해 줘`)
-                    }
-                    className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[var(--accent)] hover:underline"
-                  >
-                    AI 해설
-                  </button>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="space-y-4 p-4">
-              {/* Rate-of-Change, 20-Session Trajectory & Concise Analytical Reading */}
-              {selectedStockTrend ? <StockTrendInspectorSection trend={selectedStockTrend} /> : null}
-
-              {/* 6-Factor Breakdown Bars */}
-              <section>
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="m-0 text-[13px] font-bold text-[var(--text-primary)]">6팩터 상대 점수</h3>
-                  <span className="tabular text-[12px] font-semibold text-[var(--text-secondary)]">
-                    종합 {selectedEntry.stock.rankPercentile !== null ? `${Math.round(selectedEntry.stock.rankPercentile)}백분위` : '산출 불가'}
-                  </span>
-                </div>
-                <div className="space-y-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-3">
-                  {(['momentum', 'trend', 'lowvol', 'value', 'quality', 'kalman'] as const).map((k) => (
-                    <FactorBar
-                      key={k}
-                      label={FACTOR_NAME_KO[k] ?? k}
-                      value={selectedEntry.stock.factorScores[k]}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* Exact Leaf-by-Leaf Condition Trace */}
-              <section>
-                <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">조건별 판정 근거</h3>
-                {selectedEntry.evaluation.trace.length === 0 ? (
-                  <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
-                    적용된 조건이 없습니다.
-                  </p>
-                ) : (
-                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                    {selectedEntry.evaluation.trace.map((leaf, i) => (
-                      <li
-                        key={`${leaf.field}-${i}`}
-                        className="flex items-start justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] px-2.5 py-2 text-[12px]"
-                      >
-                        <div className="flex min-w-0 items-start gap-1.5">
-                          {verdictIcon(leaf.verdict)}
-                          <span className="text-[var(--text-primary)]">
-                            {describeConditionNode(leaf)}
-                          </span>
-                        </div>
-                        <span className="tabular shrink-0 font-semibold text-[var(--text-secondary)]">
-                          {typeof leaf.actualValue === 'number'
-                            ? formatNumber(leaf.actualValue, 1)
-                            : leaf.actualValue === null
-                              ? '결측'
-                              : String(leaf.actualValue)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              {/* Quick Actions */}
-              <div className="grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => toggleWatchSymbol(selectedEntry.stock.symbol)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-2 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                >
-                  <Star
-                    className={`h-3.5 w-3.5 ${watchedSet.has(selectedEntry.stock.symbol) ? 'fill-[var(--status-warn)] text-[var(--status-warn)]' : ''}`}
-                  />
-                  관심
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    toggleCompareSymbol(selectedEntry.stock.symbol);
-                    setCompareOpen(true);
-                  }}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-2 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                >
-                  <GitCompareArrows className="h-3.5 w-3.5" />
-                  비교
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/stock/${encodeURIComponent(selectedEntry.stock.symbol)}?tab=thesis`)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-2 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                >
-                  논지
-                </button>
-              </div>
-
-              {/* 2×3 Core Metric Summary Grid (eliminates bottom empty void!) */}
-              <section className="border-t border-[var(--border-subtle)] pt-3">
-                <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">핵심 지표 요약</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    {
-                      label: '52주 위치',
-                      node:
-                        selectedEntry.stock.range52 !== null
-                          ? `${Math.round(selectedEntry.stock.range52)}%`
-                          : '—',
-                    },
-                    {
-                      label: '50일선 대비',
-                      node: <SignedPctText value={selectedEntry.stock.vs50} decimals={1} className="text-[13px]" />,
-                    },
-                    {
-                      label: '200일선 대비',
-                      node: <SignedPctText value={selectedEntry.stock.vs200} decimals={1} className="text-[13px]" />,
-                    },
-                    {
-                      label: 'P/E',
-                      node: (() => {
-                        const peVal = selectedEntry.stock.pe ?? selectedEntry.stock.fpe;
-                        return peVal !== null ? `${peVal.toFixed(1)}x` : '—';
-                      })(),
-                    },
-                    {
-                      label: '영업이익률',
-                      node: formatPct(selectedEntry.stock.opMargin, 1),
-                    },
-                    {
-                      label: '매출성장률',
-                      node: <SignedPctText value={selectedEntry.stock.revGrowth} decimals={1} className="text-[13px]" />,
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-3 py-2"
-                    >
-                      <div className="text-[10.5px] font-medium text-[var(--text-muted)]">{item.label}</div>
-                      <div className="tabular mt-0.5 text-[13.5px] font-bold text-[var(--text-primary)]">{item.node}</div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* Caution Flags Explainer Card */}
-              {selectedEntry.stock.cautionFlags.length > 0 ? (
-                <section className="rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-bold text-[var(--status-warn)]">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    주의 표시 해설 ({selectedEntry.stock.cautionFlags.length}건)
-                  </div>
-                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[11.5px] leading-snug text-[var(--text-primary)]">
-                    {selectedEntry.stock.cautionFlags.map((flag) => (
-                      <li key={flag} className="space-y-0.5">
-                        <div className="font-semibold text-[var(--status-warn)]">
-                          {CAUTION_FLAG_KO[flag] ?? flag}
-                        </div>
-                        {CAUTION_FLAG_DESC_KO[flag] ? (
-                          <div className="text-[var(--text-secondary)]">{CAUTION_FLAG_DESC_KO[flag]}</div>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </div>
-          </aside>
-          </>
+          <ScreenerEvidenceInspector
+            entry={selectedEntry}
+            stockTrend={selectedStockTrend}
+            isWatched={watchedSet.has(selectedEntry.stock.symbol)}
+            onToggleWatch={toggleWatchSymbol}
+            onOpenCompare={(sym) => {
+              toggleCompareSymbol(sym);
+              setCompareOpen(true);
+            }}
+            onOpenThesis={(sym) => navigate(`/stock/${encodeURIComponent(sym)}?tab=thesis`)}
+            onClose={() => setSelectedSymbol(null)}
+            onAskAi={onAskAi}
+          />
         ) : null}
       </div>
 
       {/* Multi-Stock Comparison Drawer (up to 5 stocks) */}
       {compareOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setCompareOpen(false);
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="종목 비교함"
-        >
-          <div className="w-full max-w-[820px] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-              <h2 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                종목 비교함 ({compareStocks.length} / 5)
-              </h2>
-              <div className="flex items-center gap-2">
-                {compareStocks.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={clearCompareSymbols}
-                    className="cursor-pointer border-0 bg-transparent text-[12px] text-[var(--text-secondary)] hover:text-[var(--status-bad)]"
-                  >
-                    전체 비우기
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => setCompareOpen(false)}
-                  aria-label="비교함 닫기"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {compareStocks.length === 0 ? (
-              <div className="px-6 py-10 text-center text-[13px] text-[var(--text-secondary)]">
-                표 왼쪽의 체크박스로 최대 5개 종목을 담아 나란히 비교할 수 있습니다.
-              </div>
-            ) : (
-              <div className="overflow-x-auto p-4">
-                <table className="w-full border-collapse text-[13px]">
-                  <thead>
-                    <tr className="border-b border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)]">
-                      <th className="whitespace-nowrap py-2 pr-3 text-left font-semibold">지표</th>
-                      {compareStocks.map((s) => (
-                        <th key={s.symbol} className="min-w-[120px] py-2 px-2 text-right font-semibold">
-                          <div className="flex items-center justify-end gap-1">
-                            <Link
-                              to={`/stock/${encodeURIComponent(s.symbol)}`}
-                              onClick={() => setCompareOpen(false)}
-                              className="font-mono text-[var(--accent)] no-underline hover:underline"
-                            >
-                              {s.symbol}
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => removeCompareSymbol(s.symbol)}
-                              aria-label={`${s.symbol} 비교 제외`}
-                              className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[var(--text-muted)] hover:bg-[var(--status-bad-bg)] hover:text-[var(--status-bad)]"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                          <div className="truncate text-[11px] font-normal text-[var(--text-muted)]">{s.name}</div>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)] tabular">
-                    {[
-                      { label: '종가', render: (s: ScreenerStockRow) => formatPrice(s.price, s.market) },
-                      { label: '1D', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1d} /> },
-                      { label: '1M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1m} decimals={1} /> },
-                      { label: '3M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret3m} decimals={1} /> },
-                      { label: '50일선 괴리', render: (s: ScreenerStockRow) => <SignedPctText value={s.vs50} decimals={1} /> },
-                      { label: 'RSI(14)', render: (s: ScreenerStockRow) => (s.rsi !== null ? Math.round(s.rsi) : '—') },
-                      {
-                        label: 'P/E',
-                        render: (s: ScreenerStockRow) => {
-                          const v = s.pe ?? s.fpe;
-                          return v !== null ? `${v.toFixed(1)}x` : '—';
-                        },
-                      },
-                      { label: '영업이익률', render: (s: ScreenerStockRow) => formatPct(s.opMargin, 1) },
-                      { label: 'FCF 마진', render: (s: ScreenerStockRow) => formatPct(s.fcfMargin, 1) },
-                      { label: '매출 성장률', render: (s: ScreenerStockRow) => formatPct(s.revGrowth, 1) },
-                      { label: '팩터 백분위', render: (s: ScreenerStockRow) => (s.rankPercentile !== null ? `${Math.round(s.rankPercentile)}%` : '—') },
-                    ].map((metric) => (
-                      <tr key={metric.label}>
-                        <td className="whitespace-nowrap py-2 pr-3 font-medium text-[var(--text-secondary)]">{metric.label}</td>
-                        {compareStocks.map((s) => (
-                          <td key={s.symbol} className="py-2 px-2 text-right text-[var(--text-primary)]">
-                            {metric.render(s)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
+        <ScreenerCompareModal
+          stocks={compareStocks}
+          onRemove={removeCompareSymbol}
+          onClear={clearCompareSymbols}
+          onClose={() => setCompareOpen(false)}
+        />
       ) : null}
     </div>
   );

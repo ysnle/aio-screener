@@ -82,9 +82,6 @@ for (const command of ['git checkout -- .', 'git restore .', 'git restore --work
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
   check(`guard denies "${command}" (P1340)`, /"permissionDecision":"deny"/.test(out.stdout || ''));
 }
-// The reachability tooling lives in the repo (not a session scratchpad) and its splitter/remover stay correct.
-const deadCodeSelfTest = spawnSync(process.execPath, [join(root, 'scripts', 'dead-code.mjs'), 'self-test'], { cwd: root, encoding: 'utf8', timeout: 15_000 });
-check('dead-code tooling self-test passes (P1342)', deadCodeSelfTest.status === 0, deadCodeSelfTest.stderr);
 // The guard matched one spelling per command; these forced pushes and whole-tree discards passed it.
 for (const command of ['git push origin main --force', 'git push -f origin main', 'git push --force-with-lease', 'git push --force-with-lease=main origin main', 'git push origin +main', 'git -C . reset --hard HEAD', 'git restore --source=HEAD .', 'git -C . restore .']) {
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
@@ -129,7 +126,7 @@ for (const command of ['git restore --staged .', 'git restore -S .', 'git restor
   const out = runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command } });
   check(`v59.94 guard allows ${JSON.stringify(command)}`, !/deny/.test(out.stdout || ''));
 }
-check('guard allows a single-path checkout (P1340)', !/deny/.test(runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command: 'git checkout -- js/aio-core.js' } }).stdout || ''));
+check('guard allows a single-path checkout (P1340)', !/deny/.test(runHook('guard-command', { cwd: root, hook_event_name: 'PreToolUse', tool_input: { command: 'git checkout -- scripts/fetch-data.mjs' } }).stdout || ''));
 let dangerousOutput = {};
 try { dangerousOutput = JSON.parse(dangerousHook.stdout || '{}'); } catch { dangerousOutput = {}; }
 check('destructive command hook fixture returns documented deny output', dangerousHook.status === 0 && dangerousOutput.hookSpecificOutput?.hookEventName === 'PreToolUse' && dangerousOutput.hookSpecificOutput?.permissionDecision === 'deny');
@@ -199,13 +196,13 @@ const claudeBackupGuard = runHook('guard-edit', { cwd: root, hook_event_name: 'P
 let claudeBackupOutput = {};
 try { claudeBackupOutput = JSON.parse(claudeBackupGuard.stdout || '{}'); } catch { claudeBackupOutput = {}; }
 check('Claude file_path write fixture denies backup mutation', claudeBackupOutput.hookSpecificOutput?.permissionDecision === 'deny');
-const claudeSafeGuard = runHook('guard-edit', { cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'src/app/bootstrap.js', old_string: 'a', new_string: 'b' } });
+const claudeSafeGuard = runHook('guard-edit', { cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'scripts/fetch-data.mjs', old_string: 'a', new_string: 'b' } });
 check('Claude file_path edit fixture allows normal source edits', claudeSafeGuard.status === 0 && claudeSafeGuard.stdout === '', claudeSafeGuard.stderr);
 const claudeAdvisory = runHook('post-edit', { cwd: join(root, 'scripts'), hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: '../_context/RULES.md', old_string: 'a', new_string: 'b' } });
 let claudeAdvisoryOutput = {};
 try { claudeAdvisoryOutput = JSON.parse(claudeAdvisory.stdout || '{}'); } catch { claudeAdvisoryOutput = {}; }
 check('Claude file_path post-edit fixture flags workspace surfaces', claudeAdvisory.status === 0 && /qa-runner\.mjs\s+affected/.test(String(claudeAdvisoryOutput.systemMessage || '')), claudeAdvisory.stderr || claudeAdvisory.stdout);
-const claudeVersionAdvisory = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: 'sw.js', old_string: 'a', new_string: 'b' } });
+const claudeVersionAdvisory = runHook('post-edit', { cwd: root, hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: 'version.json', old_string: 'a', new_string: 'b' } });
 let claudeVersionOutput = {};
 try { claudeVersionOutput = JSON.parse(claudeVersionAdvisory.stdout || '{}'); } catch { claudeVersionOutput = {}; }
 check('Claude file_path post-edit fixture flags version surfaces', /qa-runner\.mjs\s+affected/.test(String(claudeVersionOutput.systemMessage || '')));
@@ -259,7 +256,7 @@ check('push/PR CI runs the canonical QA manifest', /qa-runner\.mjs/.test(ci) && 
 check('push/PR CI runs workspace contract', qaScripts.includes('scripts/ci-workspace-contract-check.mjs'));
 check('push/PR CI runs knowledge lint', qaScripts.includes('scripts/ci-knowledge-lint-check.mjs'));
 check('push/PR CI runs skill eval fixtures', qaScripts.includes('scripts/ci-skill-contract-check.mjs'));
-check('push/PR CI runs reference curriculum boundary contract', qaScripts.includes('scripts/ci-service-worker-cache-policy-check.mjs') && read('scripts/ci-service-worker-cache-policy-check.mjs').includes("['reference-curriculum'"));
+check('push/PR CI runs knowledge corpus contract', qaScripts.includes('scripts/ci-knowledge-corpus-check.mjs'));
 check('failure escalation workflow exists', exists('.github/workflows/operations-alert.yml'));
 const operationsAlert = read('.github/workflows/operations-alert.yml');
 check('operations alert monitors each required workflow', ['CI', 'Data freshness watchdog'].every((name) => operationsAlert.includes(`'${name}'`)));

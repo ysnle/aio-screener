@@ -20,7 +20,7 @@ function sources(directory) {
   });
 }
 const production = [
-  ...sources('js'), ...sources('src'), ...sources('.github/workflows'),
+  ...sources('src'), ...sources('.github/workflows'),
   ...PRODUCER_SOURCE_FILES, 'scripts/lib/ai-shared-analysis.mjs'
 ];
 const contractFile = 'src/domain/ai/worker-contract.js'; // names the upstream the Worker calls; nothing else may

@@ -123,7 +123,7 @@ if (mode === 'session-start') {
 
 if (mode === 'post-edit') {
   const touchesWorkspace = relativeTargets.some((file) => /^(?:AGENTS\.md$|CLAUDE\.md$|(?:_context|\.claude|\.codex|\.agents|\.github\/workflows)\/|scripts\/(?:ci-|generate-workspace|sync-agent|agent-hook))/.test(file));
-  const touchesVersion = relativeTargets.some((file) => /^(?:index\.html|version\.json|sw\.js|js\/aio-core\.js|CHANGELOG\.md)$/.test(file));
+  const touchesVersion = relativeTargets.some((file) => /^(?:version\.json|CHANGELOG\.md)$/.test(file));
   // Advisory only — a control character in the edited file is reported, never blocked. A
   // heredoc ate `\b` into U+0008 in reaction-read.js and CI preflight held every release until it was found.
   const controlWarnings = [];
@@ -150,7 +150,7 @@ if (mode === 'post-edit') {
     let seen = [];
     try { seen = JSON.parse(readFileSync(seenFile, 'utf8')); } catch { seen = []; }
     const fresh = relativeTargets
-      .filter((file) => /^(?:src|js|scripts)\/.+\.m?js$/.test(file) && !/^scripts\/ci-/.test(file) && !seen.includes(file));
+      .filter((file) => /^(?:src|scripts|v2\/(?:apps|packages)\/[^/]+\/src)\/.+\.(?:m?js|tsx?)$/.test(file) && !/^scripts\/ci-/.test(file) && !seen.includes(file));
     const marker = '@qa-reminder';
     if (input.session_id && seen.includes(marker)) remind = false;
     if (fresh.length || (remind && input.session_id)) {

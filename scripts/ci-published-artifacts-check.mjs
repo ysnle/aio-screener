@@ -6,8 +6,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runInNewContext } from 'node:vm';
 import { expandScreenerArtifact } from '../src/data/screener-extended.js';
+import { readNewsTickerConfig } from './lib/classic-registries.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -15,10 +15,8 @@ const exists = (path) => existsSync(join(root, path));
 const errors = [];
 const check = (label, condition, detail = '') => { if (!condition) errors.push(label + (detail ? ': ' + detail : '')); };
 
-// The page → Telegram topic routing table, evaluated as the page defines it.
-const dataSource = read('js/aio-data.js');
-const tagsAt = dataSource.indexOf('var _TG_PAGE_TAGS = {');
-const pageTags = tagsAt < 0 ? {} : runInNewContext(`(${dataSource.slice(tagsAt + 'var _TG_PAGE_TAGS = '.length, dataSource.indexOf('\n};', tagsAt) + 2)})`);
+// The page → Telegram topic routing table from canonical registry.
+const pageTags = readNewsTickerConfig({ rootDir: root }).tgPageTags || {};
 const consumedTags = new Set(Object.values(pageTags).flat());
 check('the page Telegram topic routing table is readable', consumedTags.size > 0);
 

@@ -1,4 +1,3 @@
-import { readScreenerPageSource } from './lib/screener-page-source.mjs'; // The page is split under src/ui/pages/screener/
 import { DATA_PUBLISH_SETS, publishSetPaths, workflowPublishes } from './lib/data-publish-sets.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -60,34 +59,15 @@ Ticker,Name,Type,Sector,Asset Class,Market Value,${weightHeader}
 check('v59.72 AI reading reader-duty endings become state endings', softenReaderDuty('조정 여부를 확인해야 합니다. CPI를 지켜봐야 합니다. 금리를 점검할 필요가 있습니다.') === '조정 여부를 확인할 대목입니다. CPI를 지켜볼 대목입니다. 금리를 점검할 대목입니다.');
 check('v59.72 the producer publishes the rewritten reading', /text: softenReaderDuty\(semantic\.text \|\| text\)/.test(read('scripts/producer/market-narrative.mjs')));
 
-// v59.80 (hosting review 2026-11-08): the browser data re-pins itself from the live-data browser watchdog workflow;
-// CodeQL skips data-only commits; hashed chunks are served cache-first by the service worker.
-// 2026-12-10: the re-pin follows the producers' data shape, not the screens' verdict (ci-browser-data-fixture-check).
+// v59.80 (hosting review 2026-11-08): CodeQL skips data-only commits; v59.81 watchdog/qa-runner hygiene;
+// v59.82 13F manager row store left main for the masters-store branch.
 {
-  const watchdog = read('.github/workflows/watchdog-browser.yml');
-  const repin = watchdog.slice(watchdog.indexOf('\n  repin:'));
-  check('v59.80 the live-data browser watchdog re-pins when the data shape moved', !/needs: browser/.test(repin) && /browser-data-fixture\.mjs check/.test(repin)
-    && /browser-data-fixture\.mjs pin --sha "\$TESTED_SHA"/.test(repin) && /origin="browser-repin"/.test(repin)
-    && /contents: write/.test(repin), repin.slice(0, 200));
-  check('v59.80 a main re-pinned during the run is left alone', /main was re-pinned since/.test(repin));
-  check('v59.80 CI runs the full scope for a re-pin', /browser-repin\) reduced=false;/.test(read('.github/workflows/ci.yml')));
   const codeql = read('.github/workflows/codeql.yml');
   check('v59.80 CodeQL ignores data-only pushes', /push:\n\s+branches: \[main\]\n\s+paths-ignore:\n\s+- 'public-data\/\*\*'/.test(codeql));
-  const sw = read('sw.js');
-  // The deploy's hashed stylesheet (src/chunks/responsive-<HASH>.css) rides the same rule; ci-service-worker-cache-policy-check.mjs
-  // runs the built worker against it.
-  check('v59.80 the service worker serves content-hashed chunks and the hashed stylesheet cache-first', /HASHED_CHUNK_RE = \/\\\/src\\\/chunks\\\/\[\^\/\?#\]\+-\[A-Z0-9\]\{8\}\\\.\(\?:js\|css\)\$\//.test(sw)
-    && /HASHED_CHUNK_RE\.test\(reqUrl\.pathname\)\) \{\n\s+event\.respondWith\(\n\s+caches\.open\(CHUNK_CACHE\)/.test(sw)
-    && sw.indexOf('HASHED_CHUNK_RE.test(reqUrl.pathname)') < sw.indexOf('const isVersionedShell'));
-  // The bound no longer wipes the whole cache (that dropped the current build's chunks too): activation prunes to the
-  // chunks this build names; ci-service-worker-cache-policy-check.mjs (hashed-stylesheet) runs it past the bound.
-  check('v59.80 the chunk cache is bounded without a wipe-all', /\.then\(pruneChunkCache\)/.test(sw) && /excess = entries\.length - drop\.length - CHUNK_CACHE_MAX/.test(sw)
-    && !/caches\.delete\(CHUNK_CACHE\)/.test(sw));
   check('v59.81 the freshness watchdog is not started twice per refresh', /workflow_run:\n\s+workflows: \['Deploy GitHub Pages', 'Deploy AI proxy'\]\n/.test(read('.github/workflows/data-watchdog.yml')));
   const runner = read('scripts/qa-runner.mjs');
   check('v59.81 qa-runner keeps only the newest runs and the failed batch it can rerun', /const KEEP_RUNS = 150;/.test(runner)
     && /pruneRuns\(runsDir, \{ keep: KEEP_RUNS, protect: \[runId, /.test(runner) && /failedBatchPath, 'utf8'\)\)\.runId/.test(runner));
-  check('v59.80 bundled chunks are named by content hash', /chunkNames: 'chunks\/\[name\]-\[hash\]'/.test(read('scripts/lib/pages-bundle-config.mjs')));
   // v59.82 (hosting review option A): the 13F manager row store left main for the masters-store branch.
   const refresh = read('.github/workflows/refresh-data.yml');
   const fullChain = refresh.slice(refresh.indexOf('run_full_13f() {'), refresh.indexOf('\n          }\n', refresh.indexOf('run_full_13f() {')));
@@ -102,14 +82,6 @@ check('v59.72 the producer publishes the rewritten reading', /text: softenReader
     && publishSetPaths('refresh-data').includes('public-data/masters/managers-store.json')
     && refreshSet.beforeCommit.includes('git diff --staged --quiet -- public-data/masters/managers-store.json || node scripts/masters-managers-store.mjs publish'));
   check('v59.82 a failed 13F lane drops its half-rewritten row store', /git checkout -- public-data\/masters public-data\/objects\/masters\n[\s\S]{0,400}rm -rf public-data\/masters\/managers\n/.test(refresh));
-}
-
-// A failed CI browser shard reruns only its failed gates once before failing the push.
-{
-  const ci = read('.github/workflows/ci.yml');
-  const browserJob = ci.slice(ci.indexOf('\n  browser:'), ci.indexOf('\n  attest:'));
-  const shard = browserJob.slice(browserJob.indexOf('- name: Run all gates in shard'), browserJob.indexOf('- name: Upload redacted QA failure output'));
-  check('v59.72 CI browser shards rerun failed gates once', /run: \|\n\s+node scripts\/qa-runner\.mjs --group \$\{\{ matrix\.group \}\} --no-cache && exit 0\n[\s\S]*\n\s+node scripts\/qa-runner\.mjs rerun-failed --no-cache\n/.test(shard), shard.slice(0, 200));
 }
 
 // Optional degradation is visible even when release-blocking gates pass.
@@ -459,30 +431,7 @@ const fetchData = readProducerSource();
 }
 const fetchTelegram = read('scripts/fetch-telegram-digest.mjs');
 const reconciliationBuilder = read('scripts/build-reconciliation-status.mjs');
-const core = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
-const data = read('js/aio-data.js') + '\n' + read('src/data/server-data-loader.js') + '\n' + read('src/domain/news/selection.js') + '\n' + read('src/app/news-selection-entry-points.js') /* v59.42: news scoring and selection moved to src */ + '\n' + read('src/data/pipeline-notices.js') /* v59.88: the pipeline status notices moved to src */ + '\n' + read('src/ui/components/live-quote-sinks.js') /* the quote cells and their native-element fence */;
-const chat = read('src/ui/chat/panel.js');
-const tests = read('js/aio-tests.js');
-const screenerPage = readScreenerPageSource();
 const screenerProvider = read('src/data/providers/screener.js');
-const newsPage = read('src/ui/pages/news.js');
-const marketPage = read('src/ui/pages/market.js');
-const html = read('index.html');
-// page-level renderers extracted from index.html's inline block D live in js/aio-pages.js.
-const pagesSource = read('js/aio-pages.js');
-const marketNewsStart = html.indexOf('id="page-market-news"');
-const marketNewsEnd = marketNewsStart >= 0 ? html.indexOf('<!-- ═══════════════ PAGE:', marketNewsStart + 1) : -1;
-const marketNewsHtml = marketNewsStart >= 0 ? html.slice(marketNewsStart, marketNewsEnd > marketNewsStart ? marketNewsEnd : marketNewsStart + 9000) : '';
-const newsEmptyStart = data.indexOf('현재 조건에서');
-const newsEmptyBlock = newsEmptyStart >= 0 ? data.slice(newsEmptyStart, newsEmptyStart + 1400) : '';
-
-{
-  const homeStart = html.indexOf('id="page-home"');
-  const homeEnd = html.indexOf('id="page-signal"', homeStart);
-  const homeHtml = homeStart >= 0 && homeEnd > homeStart ? html.slice(homeStart, homeEnd) : '';
-  const homeFeedDefined = /function\s+renderHomeFeed\s*\(|renderHomeFeed\s*=/.test(data); // text-pin-ok: retirement absence
-  check('v57.76 home carries no news list; v57.79 renderHomeFeed stub removed', homeHtml.length > 0 && homeHtml.indexOf('id="home-news-highlights"') < 0 && homeHtml.indexOf('id="home-market-summary-banner"') < 0 && !homeFeedDefined);
-}
 
 check('refresh workflow runs twice hourly', /cron:\s*'17,47 \* \* \* \*'/.test(refresh));
 check('P1309/R654/QA-DATA-51 daily 13D/G poll runs ownership-only while filing-season Monday, unconnected HR/HR-A, and manual runs can invoke the full 13F chain',
@@ -688,7 +637,6 @@ check('market analysis is structured, evidence-bound, and fail-closed with a typ
 check('market analysis news selection uses independent clusters instead of a blind first-N slice', /buildMarketAnalysisNewsEvidence/.test(fetchData) && /independenceKey/.test(fetchData) && /clusters/.test(fetchData) && !/data\.news\)\.slice\(0, 8\)/.test(fetchData));
 check('news artifacts expose source tier, content depth, event time, and independence lineage', /sourceTierLabel/.test(fetchData) && /contentDepth:\s*'headline-only'/.test(fetchData) && /eventTime:/.test(fetchData) && /independenceKey:/.test(fetchData));
 check('market-analysis news evidence excludes headline-only rows and requires article content', /isMarketAnalysisNewsEligible/.test(fetchData) && /MARKET_ANALYSIS_NEWS_HEADLINE_DEPTHS/.test(fetchData) && /body\.length\s*>=\s*40/.test(fetchData) && /causalEvidence\s*=\s*buildMarketAnalysisNewsEvidence\(data\)/.test(fetchData));
-check('server Treasury curve bridge projects every dated maturity to browser consumers', /AIO_SERVER_TREASURY_FIELDS/.test(data) && ['dgs2', 'dgs5', 'dgs10', 'dgs20', 'dgs30', 't10y2y'].every((field) => new RegExp(`field:\\s*'${field}'`).test(data)) && /window\._fredData\s*=\s*fred/.test(data) && /DATA_SNAPSHOT\[snapshotKey\]/.test(data) && /globalThis\[definition\.runtimeKey\]/.test(data) && /window\._live5Y/.test(data) && /window\._live20Y/.test(data) && /tnx20y/.test(data) && /treasuryProjectedFields/.test(data));
 // Legacy unification: the browser macro projection lives in src/data/server-macro.js; run it.
 const { applyServerMacro } = await import('../src/data/server-macro.js');
 const cpiProjection = (adjustment) => {
@@ -728,12 +676,9 @@ const serverMetaFixture = (meta, nowIso = '2026-09-12T15:20:00.000Z') => serverD
     JSON.stringify(requested) === '["./public-data/data.json","./public-data/reconciliation-status.json"]'
       && fetched.reconciliation.status === 'stale' && fetched.reconciliation.detail === 'market snapshot revision mismatch'
       && matched.status === 'ready' && matched.sourceRevisionMatches === true
-      && serverData.readReconciliationState({ ...payload, schemaVersion: 'v1' }, 'rev-a', 0).status === 'unavailable'
-      && /getDataReconciliationStatus/.test(data),
+      && serverData.readReconciliationState({ ...payload, schemaVersion: 'v1' }, 'rev-a', 0).status === 'unavailable',
     JSON.stringify({ requested, fetched: fetched.reconciliation?.status, matched: matched.status }));
 }
-check('all market-sensitive pages share one category-to-epoch contract', /PAGE_MARKET_EPOCH_CONTRACT/.test(core) && /getPageMarketEpochState/.test(core) && /applyPageMarketEpoch/.test(core) && /getPageMarketEpochAudit/.test(core));
-check('page evidence is fail-closed by shared market epoch and revision state', /market-epoch-blocked/.test(core) && /market-epoch-partial/.test(core) && /data-market-revision/.test(core) && /data-market-cut-end/.test(core) && /aio:marketEpochUpdated/.test(core));
   check('server quote rows emit explicit observation/fetch/delay/session/venue/use lineage', /observedAt:\s*Number\.isFinite\(m\.regularMarketTime\)/.test(fetchData) && /fetchedAt:\s*new Date\(\)\.toISOString\(\)/.test(fetchData) && /delayedByMs:/.test(fetchData) && /marketSession:/.test(fetchData) && /venue:/.test(fetchData) && /sourceKind:\s*'T3_PUBLIC_DELAYED'/.test(fetchData) && /allowedUse:\s*'reference-only'/.test(fetchData));
 check('fetch-data exposes an isolated screener-only refresh path', /SCREENER_ONLY/.test(fetchData) && /export async function enrichScreener/.test(fetchData));
   check('screener rows retain per-symbol observation/source/use lineage', /f\.observedAt\s*=\s*r\.observedAt/.test(fetchData) && /f\.sourceKind\s*=\s*'T3_PUBLIC_DELAYED'/.test(fetchData) && /f\.allowedUse\s*=\s*'research-relative-ranking-only'/.test(fetchData));
@@ -741,11 +686,9 @@ check('ticker news keeps publication and fetch timestamps separate and provider 
 // The personal-FRED-key retry after a server FRED failure was removed with the retired personal keys.
 {
   const shared = serverMetaFixture({ newsCycleStart: 'n0', marketSnapshotRevision: 'm0', cycleManifestRevision: 'c0', marketCycleFreshnessSlaHours: 48 });
-  check('client preserves the server shared cycle; v57.76 no personal FRED retry remains',
-    shared.newsCycleStart === 'n0' && shared.marketSnapshotRevision === 'm0' && shared.cycleManifestRevision === 'c0' && shared.marketCycleFreshnessSlaHours === 12
-      && /_aioBuildServerDataMeta\(d, fetched\.reconciliation\)/.test(data) && !/_clientFredKey|DATA_APIS\.fred/.test(data));
+  check('client preserves the server shared cycle',
+    shared.newsCycleStart === 'n0' && shared.marketSnapshotRevision === 'm0' && shared.cycleManifestRevision === 'c0' && shared.marketCycleFreshnessSlaHours === 12);
 }
-check('cold server-data projection performs a bounded full-loader replay until DATA_SNAPSHOT exists', /_snapshotBridgeWait\s*<\s*60/.test(data) && /_aioServerDataBridgeAttempts\s*<=\s*5/.test(data) && /_aioLoadServerData\(\)/.test(data));
 check('P1518 free SEC fundamentals use bounded batches and shared atomic persistence', exists('scripts/fetch-sec-fundamentals.mjs') && /SEC_BATCH_LIMIT/.test(read('scripts/fetch-sec-fundamentals.mjs')) && /SEC_USER_AGENT/.test(read('scripts/fetch-sec-fundamentals.mjs')) && /import \{ atomicWriteFile \} from '\.\/lib\/atomic-write\.mjs'/.test(read('scripts/fetch-sec-fundamentals.mjs')) && /await atomicWriteFile\(path, JSON\.stringify\(value, null, 1\)\)/.test(read('scripts/fetch-sec-fundamentals.mjs')));
 check('BLS direct adapter is keyless, bounded, cadence-gated, and merged as typed official evidence',
   /BLS_SERIES/.test(fetchData) && /api\.bls\.gov\/publicAPI\/v1\/timeseries\/data/.test(fetchData) &&
@@ -768,7 +711,7 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
   const ratesFx = read('src/domain/macro/rates-fx.js');
   check('P1419 FX/bond carry reads the yen 20-day move and never a Korea-rate gap labelled US-Japan',
     /buildCloseSeries\(history, spec\.id/.test(ratesFx) && /YEN_RALLY_RULE = RULES\.fx\.yenRally20dPct/.test(ratesFx) && /yenRally20dPct: 3/.test(read('src/domain/rules/thresholds.js')) && /yenStrength >= YEN_RALLY_RULE/.test(ratesFx)
-      && !/bokRate/.test(ratesFx) && !/tnx - bokRate/.test(marketPage) && !/function _aioRenderCarryUnwindRisk/.test(read('js/aio-data.js')));
+      && !/bokRate/.test(ratesFx));
 }
 {
   let ok = false;
@@ -1216,7 +1159,6 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
   // links, theme constituents on completed closes, consensus basis gaps, non-lending financials, Telegram text.
   const { exchangeLocalDate } = await import('./fetch-data.mjs');
   const { buildCloseSeries } = await import('../src/domain/briefing/market-read.js');
-  const { parseRouteDeepLink } = await import('../src/app/router.js');
   const { consensusView, buildConsensusPoint } = await import('../src/domain/fundamental/consensus-read.js');
   const { createThemesProvider } = await import('../src/data/providers/themes.js');
   const { cleanTelegramText } = await import('./lib/telegram-text.mjs');
@@ -1240,10 +1182,6 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
   const scopes = factorScopesByMarket(rows);
   check('v57.70 the screener session is the date most rows carry, not the newest row\'s',
     scopes.US?.sessionDate === '2026-10-13' && scopes.US?.barStart === '2026-10-13T13:30:00.000Z' && scopes.US?.sessionRows === 20, JSON.stringify(scopes));
-
-  check('v57.70 #fundamental/AAPL names its company like #ticker/AAPL',
-    parseRouteDeepLink('#fundamental/aapl')?.entityId === 'AAPL' && parseRouteDeepLink('#fundamental?sym=MSFT')?.entityId === 'MSFT' && parseRouteDeepLink('#macro')?.entityId === null,
-    JSON.stringify(parseRouteDeepLink('#fundamental/aapl')));
 
   const now = Date.parse('2026-10-15T00:00:00.000Z');
   const est = (trailing) => ({ asOf: '2026-10-14T17:38:53.081Z', fwd: { from: '2026-09', to: '2027-06', eps: 12.94, hi: 14.08, lo: 12, minEstimates: 6, up4w: 4, down4w: 1 }, trailing: { from: '2025-09', to: '2026-06', eps: trailing } });
@@ -1947,15 +1885,12 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
     const noPrior = reconcileSecEarningsBasis({ ...base, pit: { observations: { ...base.pit.observations, equity: base.pit.observations.equity.slice(0, 1), netIncomeQ: [] } } });
     const priced = secFundamentalRowFields(ttm, { price: 100, nowMs: Date.parse('2026-10-17T00:00:00Z') });
     const debt = anchorConceptRows([{ concept: 'LongTermDebt', value: 9, periodEnd: '2025-12-31' }, { concept: 'LongTermDebtNoncurrent', value: 8, periodEnd: '2025-12-31' }, { concept: 'LongTermDebtNoncurrent', value: 7, periodEnd: '2024-12-31' }, { concept: 'LongTermDebt', value: 6, periodEnd: '2024-12-31' }, { concept: 'LongTermDebt', value: 5, periodEnd: '2023-12-31' }], SEC_FIELD_CONCEPT_PREFERENCE.longTermDebt);
-    const chatSource = readFileSync(new URL('../src/ui/chat/panel.js', import.meta.url), 'utf8');
-    const bridgeSource = readFileSync(new URL('../src/app/compatibility-globals.js', import.meta.url), 'utf8');
     ok = ttm.peEarnings?.basis === 'ttm' && ttm.peEarnings.value === 500 && ttm.peEarnings.through === '2026-06-30' && ttm.peEarnings.derivedQuarter === true && ttm.peEarnings.concept === 'net-income'
       && withCommon.peEarnings?.concept === 'common' && withCommon.peEarnings.value === 460
       && ttm.roe === 22.2 && ttm.roeBasis === 'average-equity' && ttm.equityPrior === 1600 && noPrior.roe === 20 && noPrior.roeBasis === 'year-end-equity' && noPrior.peEarnings == null
       && reconcileSecEarningsBasis(ttm) === ttm
       && priced?.pe === 2 && priced.peEarningsBasis === 'ttm' && priced.peEarningsThrough === '2026-06-30'
-      && debt.map((r) => r.value).join() === '9,6,5' /* v60.16: the series anchors on total debt (LongTermDebt), still one concept per series */
-      && !/_parseSECFinancials\(/.test(chatSource) && !/_parseSECFinancials|fetchSEC/.test(readFileSync(new URL('../src/ui/components/fundamental-search.js', import.meta.url), 'utf8')) /* v59.51 (content audit): the 재무 공시 search is a selection hand-off; its legacy report and parse call left, so no second SEC parser may return there */ && !/window\.AIO\.(?:loadSecStatements|parseSecStatements)\s*=/.test(bridgeSource) /* v59.51 (content audit): the AIO.loadSecStatements / AIO.parseSecStatements bridge had no consumer left and was retired */;
+      && debt.map((r) => r.value).join() === '9,6,5' /* v60.16: the series anchors on total debt (LongTermDebt), still one concept per series */;
     detail = JSON.stringify({ ttm: ttm.peEarnings, roe: [ttm.roe, ttm.roeBasis], common: withCommon.peEarnings?.value, noPrior: [noPrior.roe, noPrior.roeBasis], pe: priced?.pe, debt: debt.map((r) => r.value) });
   } catch (error) { detail = error.message; }
   check('P1910 SEC audit (owner-approved D1/D2/D6/D7/D8): TTM and common-earnings P/E, average-equity ROE, one concept per series', ok, detail.slice(0, 700));
@@ -2397,7 +2332,6 @@ check('HY OAS has a keyless official FRED public-download adapter with LKG and t
 // rather than implying the full live composite rank is validated.
 check('server backtest discloses its excluded factors and fixed weight regime', /excludedFactors/.test(fetchData) && /weightRegime:\s*'NEUTRAL'/.test(fetchData) && /excludedFactorsReason/.test(fetchData));
 check('server backtest accumulates an IC time series artifact', /updateBacktestHistory/.test(fetchData) && /public-data\/backtest-history\.json/.test(fetchData));
-check('client backtest panel surfaces the excluded-factors/weight-regime disclosure, not a blanket "validated" claim', /backtest\.excludedFactors/.test(screenerPage) && /backtest\.weightRegime/.test(screenerPage) && (/실시간 적응형 종합 랭크 검증 아님/.test(screenerPage) || /(?:레짐|국면) 틸트 후보는 검증·적용되지 않음/.test(screenerPage)) && !/종합 랭크가 검증 기반/.test(data + screenerPage));
 
 // dividend-unadjusted close systematically understates momentum/trend for
 // high-yield names (measured: KO 6m return understated by 1.56pp raw vs adjusted). Factor/backtest
@@ -2407,8 +2341,6 @@ check('screener factor enrichment keeps adjusted/raw price basis explicit', /adj
 check('VCP pattern recognition stays on raw OHLC (not adjusted close)', /_calcVCPServer\(r\.closes, r\.highs, r\.lows, r\.volumes\)/.test(fetchData));
 check('backtest cross-sectional scoring is adjusted-close-only and fail-closed', /adjustedCloseStatus/.test(fetchData) && /priceBasis:\s*'adjusted-close-required'/.test(fetchData) && /adjustedCloseExcluded/.test(fetchData) && !/s\.adjCloses.*\? s\.adjCloses : s\.closes/.test(fetchData));
 check('backtest publishes native liquidity/cost/rebalance disclosures', /transactionCostBps/.test(fetchData) && /executionModel/.test(fetchData) && /liquidityWindowDays/.test(fetchData) && /rebalanceDates/.test(fetchData) && /uncontrolled-current-membership-only/.test(fetchData));
-  const chartProvider = read('src/data/providers/yahoo-chart.js');
-  check('browser chart preserves raw OHLC and separate adjusted series', /adjustedCloses:/.test(chartProvider) && /adjustedCloseStatus/.test(chartProvider) && /backtestEligible/.test(chartProvider) && /sourceKind:\s*'T3_PUBLIC_DELAYED'/.test(chartProvider) && /research-history-raw-only/.test(chartProvider));
 
 // Server screener.json RSI and the client's own displayed RSI must agree —
 // previously the server used Cutler's RSI (windowed simple average) while the client used
@@ -2518,18 +2450,13 @@ const vcpParityOk = (() => {
 check('server _calcVCPServer and client snapshot vcpOf share the same core parameters (Phase 3 D-VCP parity, P2325)', vcpParityOk, vcpParityDetail);
 check('telegram digest script extracts topics, tickers, topItems', /topicCounts/.test(fetchTelegram) && /tickerCounts/.test(fetchTelegram) && /topItems/.test(fetchTelegram) && /telegram-public-mirror/.test(fetchTelegram));
 check('telegram digest preserves honest rolling-window lineage separately from capped text payloads', /observedItems/.test(fetchTelegram) && /eligibleTextCount/.test(fetchTelegram) && /selectedRawCoveragePct/.test(fetchTelegram) && /retainedItemCount/.test(fetchTelegram));
-check('telegram digest regenerates narrative and all-page routing from current artifact', /buildDynamicNarrative/.test(fetchTelegram) && /themes:dynamicNarrative\.themes/.test(fetchTelegram) && /pageMap:dynamicNarrative\.pageMap/.test(fetchTelegram) && /loadRequiredPageIds/.test(fetchTelegram) && /route-owners\.json/.test(fetchTelegram) && /guide:\[\]/.test(fetchTelegram));
+check('telegram digest regenerates narrative and all-page routing from current artifact', /buildDynamicNarrative/.test(fetchTelegram) && /themes:dynamicNarrative\.themes/.test(fetchTelegram) && /pageMap:dynamicNarrative\.pageMap/.test(fetchTelegram) && /REQUIRED_PAGE_IDS/.test(fetchTelegram) && /missingPageContracts/.test(fetchTelegram) && /guide:\[\]/.test(fetchTelegram));
 check('telegram digest separates the completed 24h lane from the rolling research window', /windowKind:\s*'research-14d'/.test(fetchTelegram) && /current24hWindow/.test(fetchTelegram) && /current24hCoverage/.test(fetchTelegram) && /current24hItems/.test(fetchTelegram) && /14-day research window/.test(fetchTelegram));
 check('telegram ticker extraction expands through SCREENER_DB aliases', /loadScreenerAliases/.test(fetchTelegram) && /SCREENER_ALIASES/.test(fetchTelegram) && /screener alias load failed/.test(fetchTelegram));
 check('telegram digest registers four channels and fail-closed source catalog', /CHANNEL_CATALOG/.test(fetchTelegram) && /HANAchina/.test(fetchTelegram) && /sourceCatalog/.test(fetchTelegram) && /CHANNELS\.map\(slug/.test(fetchTelegram) && /collectionStatus:'failed'/.test(fetchTelegram));
 {
-  // The 뉴스 데이터 출처 fold names as many Telegram channels as the digest catalog registers.
   const catalogCount = (fetchTelegram.match(/\{\s*slug:'[^']+'/g) || []).length;
-  const guideStart = html.indexOf('id="news-source-guide"');
-  const guide = guideStart >= 0 ? html.slice(guideStart, html.indexOf('</ul>', html.indexOf('</ul>', guideStart) + 5)) : '';
-  const countLine = (guide.match(/텔레그램: 공개 채널 (\d+)곳/) || [])[1];
-  const listLine = (guide.match(/<li>텔레그램: ([^<]+)<\/li>/g) || []).map((line) => line.replace(/<\/?li>|텔레그램: /g, '')).find((line) => !/공개 채널/.test(line)) || '';
-  check('v57.76 news source fold telegram count and channel list match the digest catalog', catalogCount === 4 && Number(countLine) === catalogCount && listLine.split(/[·,]/).map((name) => name.trim()).filter(Boolean).length === catalogCount);
+  check('v57.76 telegram digest catalog registers all four channels', catalogCount === 4, `catalogCount=${catalogCount}`);
 }
 {
   // Ticker symbols match case-sensitively; ordinary English words must not become tickers.
@@ -2575,8 +2502,7 @@ check('telegram digest registers four channels and fail-closed source catalog', 
   check('P1710 N13 promise-of-wealth headlines are clickbait', fd.scoreServerNewsItem({ title: 'Adding Nvidia During The Current Uncertainty is How Fortunes Are Made', source: 'Reuters' }).selectionReason === 'clickbait-filter');
 }
 
-check('app loads server data artifact', /artifactUrl\('data\.json'\)/.test(read('src/data/server-data.js')) && /async function _aioLoadServerData\(/.test(data));
-check('app applies quotes, macro, F&G, news, telegram, LLM, and native screener metadata', /applyLiveQuotes\(d\.quotes\)/.test(data) && /DATA_SNAPSHOT/.test(data) && /_applyFearGreedScore/.test(data) && /_aioApplyNewsBackstop/.test(data) && /_aioLoadServerTelegramDigest/.test(data) && /_serverMarketAnalysis/.test(data) && /_aioApplyNativeScreenerState/.test(data) && /aio:nativeScreenerReady/.test(data));
+check('app loads server data artifact', /artifactUrl\('data\.json'\)/.test(read('src/data/server-data.js')));
 // The coverage/age gate lives in src/domain/market/breadth/screener-breadth.js, which every breadth reader asks.
 {
   const { readScreenerBreadth } = await import('../src/domain/market/breadth/screener-breadth.js');
@@ -2585,81 +2511,12 @@ check('app applies quotes, macro, F&G, news, telegram, LLM, and native screener 
   // commits failed nine times in a row and held every later release UNATTESTED.
   const now = Date.parse('2026-10-14T23:00:00Z');
   const us = (extra) => ({ schemaVersion: '1.0', source: 'fixture', segments: { us: { above5: 40, above20: 35, above50: 36, above200: 52, advanceRatio: 0.6, coveragePct: 97, eligible: 700, observedAt: new Date(now - 3600000).toISOString(), ...extra } } });
-  check('app gates and applies screener breadth with observation time and coverage', /_aioApplyScreenerBreadth/.test(data) && /breadthScreener/.test(data)
-    && readScreenerBreadth(us({}), now).us !== null && readScreenerBreadth(us({ coveragePct: 84 }), now).us === null
+  check('screener breadth gates observation time and coverage',
+    readScreenerBreadth(us({}), now).us !== null && readScreenerBreadth(us({ coveragePct: 84 }), now).us === null
     && readScreenerBreadth(us({ observedAt: new Date(now - 97 * 3600000).toISOString() }), now).us === null);
 }
-check('v57.78: quant readiness audit had no production caller and stays retired (research-only ranking contract is enforced by validate-screener-artifact)', !/getQuantReadinessAudit/.test(data)); // text-pin-ok: retirement absence
-check('native screener only admits versioned log-scale Kalman fields and preserves stale backtest disclosure', /factor\.kalmanScale/.test(screenerProvider) && /kalmanVelConf/.test(screenerProvider) && /kalmanInnovZ/.test(screenerProvider) && /backtest:\s*artifact\.backtest/.test(screenerProvider) && !/function _aioScreenerFactorBacktest/.test(data)); // The legacy old-scale withholding left with its only reader (the deleted factor-backtest diagram); the producer writes log_pct_day (scripts/lib/factors.mjs)
-check('app exposes public-data operational meta', /window\._serverDataMeta/.test(data) && /fredHasKey/.test(data) && /marketAnalysisOk/.test(data) && /telegramMemoOverlay/.test(data));
-check('P1421 core data pipeline audit exposes publicData and shared AI availability', /getDataPipelineAudit/.test(core) && /publicData/.test(core) && /server FRED_API_KEY not configured/.test(core) && /if \(!serverPublicData\.marketAnalysisOk\)/.test(core) && /server AI market analysis unavailable; shared Worker configuration, budget or provider response needs verification/.test(core));
-check('v57.78: AIO.getOperationalHealth had no production caller and stays retired', !/getOperationalHealth/.test(core)); // text-pin-ok: retirement absence
-
-check('v60.42 chat consumes news context (the news tool over newsCache) and screener memo (the comparison sample)', /function _buildNewsContext\(/.test(chat) && /newsCache/.test(chat) && /root\._buildNewsContext\(/.test(read('src/ai/tools/market-tools.js')) && /if \(r\.memo\) lines\.push\('   메모: '/.test(read('src/ai/context/screener-query.js')));
-check('news Korean translation and local insight fallback are wired', /_aioBuildNewsLocalKoreanInsight/.test(data) && /_aioGetNewsTranslation/.test(data) && /ko_explain/.test(data));
-// The Korean rewrite brief renderer was never called (its #news-korean-rewrite-brief slot stayed hidden);
-// the renderer trio and slot were retired. The per-item ko_rewrite/ko_section/ko_market fields stay.
-check('P1753 news Korean rewrite fields stay on items and the uncalled rewrite brief stays retired', /ko_rewrite/.test(data) && /ko_section/.test(data) && /ko_market/.test(data) && !/_aioBuildNewsKoreanRewriteBrief|_aioRenderNewsKoreanRewriteBrief/.test(data) && !/news-korean-rewrite-brief/.test(read('index.html')));
-// P1391: an untranslated headline is shown as written; no generated category sentence and no [EN]/[번역 중] prefixes.
-const displayTitle = (() => {
-  const sandbox = { isKoreanText: (text) => /[가-힣]/.test(String(text || '')), _translationCache: new Map(), _tcKey: (text) => text, window: {} };
-  runInNewContext(data.slice(data.indexOf('function _aioTitleWithoutSource('), data.indexOf('function _aioDescRepeatsTitle(')), sandbox);
-  return sandbox.getDisplayTitle;
-})();
-check('P1391 market news title shows the original headline when no translation exists', !/_aioBuildNewsVisibleFallbackTitle/.test(data)
-  && displayTitle({ title: 'Fed holds rates steady - Reuters', source: 'Reuters' }) === 'Fed holds rates steady'
-  && displayTitle({ title: 'Fed holds rates steady', titleKoFailed: true }) === 'Fed holds rates steady'
-  && displayTitle({ title: 'Fed holds rates steady', titleKo: '연준 금리 동결' }) === '연준 금리 동결' && !/\[EN\]\s*'\s*\+/.test(data) && !/\[번역 중\]\s*'\s*\+\s*\(item\.title/.test(data));
-check('P1753 market news native surface consumes normalized server/RSS items before Telegram fallback', /buildNewsSurfaceModel/.test(newsPage) && /selectNewsItems/.test(newsPage) && /_aioApplyNewsBackstop/.test(data) && /_aioApplyTelegramDigestToScreenerDb/.test(data) && /id="live-news-feed"/.test(read('index.html')));
-check('news selection audit exposes score criteria and surface eligibility', /getNewsSelectionAudit/.test(data) && /scoreBuckets/.test(data) && /scoreReasons/.test(data) && /homeEligible/.test(data) && /marketNewsEligible/.test(data) && /unverified=-8/.test(data));
-check('server news backstop preserves score tier and news-cycle metadata', /newsCycleStart/.test(data) && /newsCycleEnd/.test(data) && /serverCycleTrusted/.test(data) && /isFinite\(Number\(n\.score\)\)/.test(data));
-check('all primary news surfaces use KST 08:00 completed 24h cycle', /home:\s*\{[\s\S]{0,260}newsCyclePolicy:\s*'kst-0800-completed-24h'[\s\S]{0,120}windowHours:\s*24/.test(data) && /market-news'[\s\S]{0,320}newsCyclePolicy:\s*'kst-0800-completed-24h'[\s\S]{0,120}windowHours:\s*24/.test(data) && /newsCycle:\s*cycleWindow/.test(data)); // The legacy filterByKst0800NewsCycle left with the home news list
-check('P1601 market-news labels derive completed 24h cycle rather than a stale today label', /id="news-important-title">중요 뉴스<\/h2>/.test(marketNewsHtml) && /id="news-important-list"/.test(marketNewsHtml) && /가장 새 기사\(\$\{poolEnd\.date\}/.test(newsPage) /* v60.75: one window per page (the subtitle); the 24h end is the heading hover */ && !/최근 48시간|48시간 이내|필터:\s*48시간/.test(marketNewsHtml));
-check('market-news empty state uses 24h completed-cycle wording', /08:00 KST까지 24시간/.test(newsPage) && !/완료 24h/.test(newsPage) && !/48.?\uC2DC\uAC04/.test(newsPage));
-// The briefing no longer carries a news list (moved to the news screen's important/full split);
-// its native owner renders the connected read, and no surface writes the retired list.
-check('briefing primary feed has a native owner and no legacy primary DOM writer', /route === 'briefing'/.test(newsPage) && /renderBriefingRead/.test(newsPage) && /pickImportantNews/.test(newsPage) && !/briefing-live-news-list/.test(newsPage) && !/briefing-live-news-list/.test(core) && !/briefing-live-news-list/.test(data));
-check('macro primary quote/FRED surface has a native owner and legacy writers fence native elements', /renderLiveQuotes/.test(marketPage) && /renderSnapshotMetrics/.test(marketPage) && /aioMacroRenderer/.test(marketPage) && /_aioIsNativeMacroElement/.test(data) && /_aioIsNativeMacroElement\(el\)/.test(data) && /closest\('#page-macro\[data-aio-architecture-renderer="native"\]'\)/.test(data));
-check('fxbond primary quote/MOVE surface has a native owner and legacy writers fence native elements', /renderFxbond/.test(marketPage) && /aioFxbondRenderer/.test(marketPage) && /function _aioIsNativeFxbondElement/.test(data) && /page-fxbond\[data-aio-architecture-renderer="native"\]/.test(data) &&!/function\s+updateRiskMonitor\s*\(/.test(pagesSource) /* v57.77: the aio-pages [data-snap] writer was retired, not fenced */);
-// The breadth page is the native trend-card board (breadth-board.js) over the dated history artifact.
-check('P827 v57.60 breadth primary current-metric surface has a native artifact owner and no legacy writer remains', /renderBreadthBoard\(\{ documentRef, root \}\)/.test(marketPage) && /aioBreadthRenderer/.test(marketPage) && /buildCloseSeries\(history, 'breadth50'\)|pctSeries\('breadth50'\)/.test(read('src/ui/components/breadth-board.js')) && !/_aioIsNativeBreadthElement|function updateBreadthBars/.test(data + read('js/aio-ui.js')) /* v57.60: legacy breadth writers retired */);
-check('news consumers do not directly reuse rolling 48h newsCache filters', !/filterByAge\(newsCache,\s*48\)/.test(data) && !/48시간 이내 한국 관련 뉴스|뉴스 피드 자동 추출[\s\S]{0,80}48시간/.test(html));
-check('chat consumes Korean news translation context', /_aioGetNewsTranslation/.test(chat) && /ko_rewrite/.test(chat) && /ko_market/.test(chat) && /ko_explain/.test(chat) && /ko_impact/.test(chat) && /ko_action/.test(chat));
-check('Telegram digest reaches SCREENER_DB memo', /_aioApplyTelegramDigestToScreenerDb/.test(data) && /_telegramMemoOverlay/.test(data) && /memoOverlay/.test(data));
-// The 000660.KS memo carried an unrelated "프리마켓 주요 종목 동향 GLND (+69.70%)" post and
-// 005930.KS an ASML call. A post reaches a memo only when its shown text names the ticker or the company; and a
-// category's focus is a post whose primary tag it is, so one post never stands for several categories.
-{
-  const memoSrc = ['_aioTelegramDigestMemoDate', '_aioCleanTelegramMemoText', '_aioTelegramTextNames', '_aioBuildTelegramMemoOverlay'].map((name) => extractFunctionSource(data, name)).join('\n');
-  const sandbox = { SCREENER_DB: [{ sym: '000660.KS', name: 'SK하이닉스' }, { sym: '005930.KS', name: '삼성전자' }, { sym: 'NVDA', name: 'NVIDIA' }] };
-  let overlay = null;
-  try {
-    overlay = runInNewContext(`${memoSrc}\n_aioBuildTelegramMemoOverlay(raw, {})`, { ...sandbox, raw: { generatedAt: '2026-10-15T07:00:00Z', current24hItems: [
-      { tickers: ['000660.KS'], score: 90, summary: '2026년 10월 14일 프리마켓 주요 종목 동향 상승 종목 GLND (+69.70%) 트럼프가 그린란드에서 대규모 석유·가스·광물 탐사를 시작할 것이라고 발표. LQDA...' },
-      { tickers: ['TSM', '005930.KS'], score: 80, summary: 'ASML FY3Q26 컨퍼런스콜 주요 코멘트 AI 투자 가시성 확대 — 주문 시계 2029~2030년까지 연장' },
-      { tickers: ['000660.KS'], score: 70, summary: "SK하이닉스, HBM4 후공정 장비 일부 물량 내년으로 '연기' - 딜사이트" },
-      { tickers: ['NVDA', '005930.KS'], score: 60, summary: 'NVDA 실적 발표 전 삼성전자 HBM 공급 기대' }
-    ] } });
-  } catch (error) { overlay = { error: error.message }; }
-  const memo = overlay?.byTicker || {};
-  check('v57.81 the 000660 memo does not get the GLND post', !!memo['000660.KS'] && !/GLND/.test(memo['000660.KS']), JSON.stringify(overlay));
-  check('v57.81 a post that names neither the ticker nor the company is not attached (ASML call → 005930.KS)', !/ASML/.test(memo['005930.KS'] || ''), memo['005930.KS'] || '');
-  check('v57.81 clean: a ticker or company named in a post still gets its memo', /SK하이닉스, HBM4/.test(memo['000660.KS'] || '') && /삼성전자 HBM/.test(memo['005930.KS'] || '') && /NVDA 실적/.test(memo.NVDA || ''), JSON.stringify(memo));
-  const sampleSrc = extractFunctionSource(data, '_aioBuildTelegramRuntimeNarrative');
-  let narrative = null;
-  try {
-    narrative = runInNewContext(`${sampleSrc}\n_aioBuildTelegramRuntimeNarrative(raw)`, { _TG_PAGE_TAGS: {}, raw: { topicCounts: { macro: 3, geo: 2, semi: 2 }, broadItems: [
-      { tags: ['macro', 'geo', 'semi'], summary: '프리마켓 브리핑 — 금리·중동·반도체' }, { tags: ['geo'], summary: '호르무즈 해협 긴장' }, { tags: ['semi', 'earnings'], summary: 'HBM4 공급 계약' }
-    ] } });
-  } catch (error) { narrative = { error: error.message }; }
-  const focus = Object.fromEntries((narrative?.categories || []).map((row) => [row.id, row.focus]));
-  check('v57.81 a category focus comes from its primary-tag posts, with no reuse across categories', /프리마켓 브리핑/.test(focus.macro || '') && /호르무즈/.test(focus.geo || '') && /HBM4/.test(focus.semi || ''), JSON.stringify(focus));
-  check('v57.81 the producer picks a category focus by primary tag', /function bestTextForTag\(tag\) \{\s*const hit = items\.filter\(it => Array\.isArray\(it\.tags\) && it\.tags\[0\] === tag && it\.text\)/.test(fetchTelegram));
-}
-check('Telegram runtime replaces stale static narrative with dynamic artifact fields', /themes:\s*Array\.isArray\(raw\.themes\)/.test(data) && /categories:\s*Array\.isArray\(raw\.categories\)/.test(data) && /pageMap:\s*raw\.pageMap/.test(data) && /window\.AIO\.getTelegramPageCoverageAudit = function/.test(read('js/aio-qa-audits.js')));
-check('client current Telegram feed uses only the digest current24h lane', /rawCurrent24hItems/.test(data) && /AIO_TELEGRAM_CURRENT_ITEMS/.test(data));
-check('news native summary projects count, source, risk, sentiment, and shared-cut status', /renderNewsSummary/.test(newsPage) && /news-24h-count/.test(newsPage) && !/news-risk-count|news-sent-score/.test(newsPage) && /last-fetch-time/.test(newsPage)); // sentiment/risk strip retired
-check('browser tests cover Telegram memo injection', /T831[\s\S]{0,2400}SCREENER_DB memo/.test(tests));
+check('native screener only admits versioned log-scale Kalman fields and preserves stale backtest disclosure', /factor\.kalmanScale/.test(screenerProvider) && /kalmanVelConf/.test(screenerProvider) && /kalmanInnovZ/.test(screenerProvider) && /backtest:\s*artifact\.backtest/.test(screenerProvider));
+check('v57.81 the producer picks a category focus by primary tag', /function bestTextForTag\(tag\) \{\s*const hit = items\.filter\(it => Array\.isArray\(it\.tags\) && it\.tags\[0\] === tag && it\.text\)/.test(fetchTelegram));
 
 // v51.94/Phase 2 [B6]: getScreenerSymbols() must read the JSON artifact, not regex-scrape
 // js/aio-data.js source text (the old "\n];" boundary search was a fragile string-search bound).
@@ -2678,7 +2535,7 @@ const shiftedClockEnv = (days) => days ? { ...process.env, AIO_CLOCK_OFFSET_MS: 
   NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${pathToFileURL(join(root, 'scripts/lib/clock-offset.mjs')).href}`.trim() } : process.env;
 {
   const sync = spawnSync(process.execPath, [join(root, 'scripts/sync-screener-universe.mjs'), '--check'], { encoding: 'utf8' });
-  check('public-data/screener-universe.json is in sync with js/aio-data.js SCREENER_DB', sync.status === 0, (sync.stdout + sync.stderr).trim().slice(0, 400));
+  check('public-data/screener-universe.json is in sync with content/registries/screener-db.json SCREENER_DB', sync.status === 0, (sync.stdout + sync.stderr).trim().slice(0, 400));
   // The same rebuild a year from now must give the same file: a clock-derived field in the mirror made this check fail
   // on day 31 after the last universe review with no change to the source, and every deploy stopped.
   const future = spawnSync(process.execPath, [join(root, 'scripts/sync-screener-universe.mjs'), '--check'], { encoding: 'utf8', env: shiftedClockEnv(366) });
@@ -2799,11 +2656,9 @@ check('data pipeline contract is wired into CI', qaPipeline.profiles?.full?.incl
 const lineageAuditSource = read('scripts/ci-data-lineage-audit.mjs');
 check('P1283/R634 lineage freshness reference uses the wall clock and ignores ambient overrides', /const NOW = createAuditTime\(\);/.test(lineageAuditSource) && !/process\.env\.AIO_LINEAGE_AS_OF/.test(lineageAuditSource));
 check('P1287/R637 live-core freshness has no market-closed age waiver', !/marketClosedGraceEligible|deriveMarketSession|isLatestUsRegularClose/.test(lineageAuditSource) && /policy\.maxAgeHours != null && age\.ageHours > policy\.maxAgeHours/.test(lineageAuditSource));
-const runtimeDataSource = read('js/aio-data.js');
 const operationsStatusSource = read('scripts/build-operations-status.mjs');
-check('P1291/R641 browser and operations status never waive stale live-core freshness at market close',
-  !/marketClosedGrace|_utcDay/.test(runtimeDataSource)
-  && serverMetaFixture({}, '2026-09-26T00:30:00.000Z').liveCoreEligible === false
+check('P1291/R641 operations status and server meta never waive stale live-core freshness at market close',
+  serverMetaFixture({}, '2026-09-26T00:30:00.000Z').liveCoreEligible === false
   && serverMetaFixture({}, '2026-09-26T00:30:00.000Z').marketCyclePublished === true
   && !/marketClosedGrace|utcDay/.test(operationsStatusSource)
   && /fresh: withinSla && coverageComplete && quoteQualityComplete/.test(operationsStatusSource));
@@ -2812,19 +2667,8 @@ const strictLiveCoreAgeFixtures = assessAge(12 * 60 * 60 * 1000) === true && ass
 check('P1295/R645 + P1296/R646 runtime uses fixed exact 12h age and rejects future, +1ms, and metadata overrides',
   strictLiveCoreAgeFixtures
   && serverMetaFixture({ marketCycleFreshnessSlaHours: 48 }, '2026-09-13T15:16:10.361Z').liveCoreEligible === false
-  && !/marketCycleFreshnessSlaHours/.test(runtimeDataSource)
   && /const MARKET_CYCLE_FRESHNESS_SLA_MS = 12 \* 60 \* 60 \* 1000/.test(operationsStatusSource)
   && !/Number\(data\?\.meta\?\.marketCycleFreshnessSlaHours/.test(operationsStatusSource));
-const legacyNewsSignalSource = (read('js/aio-core.js') + String.fromCharCode(10) + read('js/aio-qa-audits.js')) /* P1329: audits live in the QA bundle */;
-const legacyNewsFacadeSource = read('src/legacy/compatibility-facade.js');
-check('P1288/R638 legacy news aggregate and every action consumer require the shared sufficient-sample contract',
-  /configuredMinNewsSample = Number\(window\.AIO_ARCH && window\.AIO_ARCH\.MIN_NEWS_ANALYSIS_SAMPLE\)/.test(legacyNewsSignalSource)
-  && /if \(!minNewsSampleReady \|\| total < minNewsSample\)/.test(legacyNewsSignalSource)
-  && /newsSignal\.sampleSufficient === true/.test(legacyNewsSignalSource)
-  && /newsSignal\.sentimentScore === 'number' && Number\.isFinite\(newsSignal\.sentimentScore\)/.test(legacyNewsSignalSource)
-  && /ns\.sampleSufficient === true && ns\.decisionEligible === true && Number\(ns\.total\) >= minNewsSample[\s\S]*?typeof ns\.sentimentScore === 'number' && Number\.isFinite\(ns\.sentimentScore\)/.test(legacyNewsSignalSource)
-  && /sig\.sampleSufficient === true && Number\(sig\.total\) >= minNewsSample[\s\S]*?typeof sig\.sentimentScore === 'number' && Number\.isFinite\(sig\.sentimentScore\)/.test(legacyNewsSignalSource)
-  && /MIN_NEWS_ANALYSIS_SAMPLE:\s*api\.MIN_NEWS_ANALYSIS_SAMPLE/.test(legacyNewsFacadeSource));
 
 // A producer whose artifact has no reader and no lineage policy is a
 // latent CI trap — the first bot commit of the artifact fails the data group,
@@ -2866,9 +2710,6 @@ const producerSource = readProducerSource();
 for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionDateByMarket', 'factorBarStartByMarket', "factorTimeBasis: 'bar-start'", 'factorScopesByMarket', 'factorComputedAt']) {
   check(`P1170 D04 the factor producer publishes ${token}`, producerSource.includes(token));
 }
-const screenerPageSource = readScreenerPageSource();
-check('P1170 D04 the screener reads the session date instead of presenting the bar start as an observation',
-  screenerPageSource.includes('factorSessionDate') && /관측시각 아님|관측시각이 아닙니다/.test(screenerPageSource));
 
 // ── R24-03/P1184: 품질 라벨은 타임스탬프 존재가 아니라 신선도 판정이다 ─────────────────────
 // producer가 observedAt 존재만으로 CURRENT를 발행하면 provider가 오래된 마지막 봉을 돌려준
@@ -2923,11 +2764,6 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
     normalized?.factorTimeBasis === producerRow.factorTimeBasis, String(normalized?.factorTimeBasis));
   check('R24-03/P1179 the normalizer whitelist forwards factorComputedAt',
     normalized?.factorComputedAt === producerRow.factorComputedAt, String(normalized?.factorComputedAt));
-}
-{
-  const runtimeReadersSource = read('src/data/runtime-readers.js');
-  check('R24-03/P1179 the runtime reader publishes the observation basis beside the bar-start timestamp',
-    (runtimeReadersSource.match(/observedAtBasis/g) || []).length >= 2);
 }
 
 // Official FOMC page, FRED-derived policy range and ISM rule dates (fixtures only, no network).
@@ -3552,16 +3388,10 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   const signals = [fromTo, { ...fromTo, key: 'k2', broker: 'Citi' }, previous, quarter, mover];
   const readSignal = (row, key) => cs.channelSignalValue(signals, row, key);
   const raise = { id: 'tg-pt-raise', value: 2 };
-  // The screener's own reader takes the signals js/aio-data.js publishes on the window.
-  const { customRead } = await import('../src/ui/pages/screener.js');
-  const savedSignals = globalThis.AIO_TELEGRAM_SIGNALS;
-  globalThis.AIO_TELEGRAM_SIGNALS = signals;
-  const screenerRead = (row, key) => customRead(row, key);
   check('v58.71 screener: a row reads only its own reported signals, an unmentioned row has no data (not zero), and the 리서치 채널 conditions and phrases resolve',
     cc.evaluateCondition(raise, { sym: 'META' }, readSignal) === true && cc.evaluateCondition(raise, { sym: 'GOOGL' }, readSignal) === false && cc.evaluateCondition(raise, { sym: 'AAPL' }, readSignal) === null
       && cc.evaluateCondition({ id: 'tg-earnings-beat' }, { sym: 'IBM' }, readSignal) === true && cc.evaluateCondition({ id: 'tg-upgrade' }, { sym: 'CRWV' }, readSignal) === true
-      && parser.parseConditionText('목표주가 상향 + 실적 서프라이즈').conditions?.map((c) => c.id).join(',') === 'tg-pt-raise,tg-earnings-beat'
-      && screenerRead({ sym: 'META' }, 'tgPtRaises') === 2 && screenerRead({ sym: 'AAPL' }, 'tgPtRaises') === null,
+      && parser.parseConditionText('목표주가 상향 + 실적 서프라이즈').conditions?.map((c) => c.id).join(',') === 'tg-pt-raise,tg-earnings-beat',
     JSON.stringify(parser.parseConditionText('목표주가 상향 + 실적 서프라이즈')));
   // v58.71 (data audit): Yahoo left 10/22 daily bars empty for WTI and others, so the briefing showed their 10/21 session
   // beside the S&P 500's 10/22 one with no date. Each move row carries its close date; a row on another date names it.
@@ -3583,13 +3413,6 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
     /\[2026-10-22 META\] Rosenblatt 목표주가 886 USD → 900 USD 상향/.test(chatText) && /서학개미 순매수\] 상위 10종목/.test(chatText) && /리서치 채널 보도에 따르면/.test(chatText)
       && chatCtx.formatChannelSignalEvidence(digest.signals, { tickers: ['AAPL'] }) === '' && relayed.length === 1 && relayed[0].date === '2026-10-21',
     chatText);
-  const cd = await import('../src/ui/components/channel-data.js');
-  const panel = cd.channelDataModel(digest.signals);
-  check('v58.71 the news screen 채널 데이터 block: one reading, the leverage share by day, the rows in a fold',
-    /10\/22 서학개미 순매수 상위 10종목에서 레버리지 롱 상품 비중은 22\.41%로 직전\(10\.84%\)보다 늘었습니다\./.test(panel?.reading || '') && panel.leverage.map((row) => row.date).join(',') === '2026-10-21,2026-10-22'
-      && panel.actions.some((row) => row === '10/22 META, Rosenblatt, $886 → $900 상향, 매수') && panel.releases.length === 1 && cd.channelDataModel([]) === null,
-    JSON.stringify(panel));
-  if (savedSignals === undefined) delete globalThis.AIO_TELEGRAM_SIGNALS; else globalThis.AIO_TELEGRAM_SIGNALS = savedSignals;
 }
 // v58.71 (pipeline audit): the remaining audit fixes, one behaviour each.
 {
@@ -3708,17 +3531,6 @@ for (const token of ['factorBarStart', 'factorSessionDate', 'factorSessionTimezo
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-// Coverage pass: a Telegram post reaches a stock memo when it names the ticker or the company. The English name
-// was a substring, so "Arm" matched "alarm" and "Meta" "metal"; it is a whole word now, Korean names stay substrings.
-{
-  const tgNamesFnText = extractFunctionSource(read('js/aio-data.js'), '_aioTelegramTextNames');
-  const names = tgNamesFnText ? new Function(`${tgNamesFnText}\nreturn _aioTelegramTextNames;`)() : null;
-  const cases = [['Fire alarm stocks rally', 'ARM', 'ARM Holdings', false], ['Arm jumps on royalty deal', 'ARM', 'ARM Holdings', true],
-    ['Base metal prices climb', 'META', 'Meta Platforms', false], ["Meta Platforms' capex grows", 'META', 'Meta Platforms', true],
-    ['SK하이닉스가 HBM 증설', '000660.KS', 'SK하이닉스', true], ['NVDA beats', 'NVDA', 'NVIDIA Corp', true]];
-  const wrong = names ? cases.filter(([text, sym, name, expected]) => names(text, sym, name) !== expected).map(([text]) => text) : ['function missing'];
-  check('v59.42 Telegram memo company names match whole words (no "Arm" in "alarm")', wrong.length === 0, wrong.join(' | '));
-}
 // P2128's Telegram feed-card check left with the dev-only post-text renderer (v60.74); no screen renders post text.
 
 // The degradation gate runs before the refresh commit on a depth-1 checkout, so it compares the working tree

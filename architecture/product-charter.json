@@ -108,7 +108,7 @@
     { "domain": "data-provenance-freshness-and-rights", "reviewStatus": "AUDITED", "implementationStatus": "GUARDRAILS_COMPLETE_PROJECTION_MIGRATION_OPEN", "evidence": ["src/data/contracts/source-registry.js", "evidencePolicy"] },
     { "domain": "ai-privacy-and-security", "reviewStatus": "AUDITED", "implementationStatus": "GUARDRAILS_COMPLETE_OPERATOR_REVIEW_OPEN", "evidence": ["aiBoundary", "architecture/public-readiness.json"] },
     { "domain": "performance-loading-and-runtime-lifecycle", "reviewStatus": "AUDITED", "implementationStatus": "ROOT_CAUSE_CONFIRMED_MIGRATION_OPEN", "evidence": ["architecture/operations-slo.json", "architecture/retirement-manifest.json"] },
-    { "domain": "accessibility", "reviewStatus": "AUDITED", "implementationStatus": "AUTOMATED_COMPLETE_MANUAL_OPEN", "evidence": ["architecture/public-readiness.json", "_artifacts/accessibility-matrix-audit.json"] },
+    { "domain": "accessibility", "reviewStatus": "AUDITED", "implementationStatus": "AUTOMATED_COMPLETE_MANUAL_OPEN", "evidence": ["architecture/public-readiness.json"] },
     { "domain": "qa-verification-and-test-economics", "reviewStatus": "AUDITED", "implementationStatus": "REDESIGNED_INCREMENTAL", "evidence": ["architecture/qa-pipeline.json", "_context/QA-PIPELINE-ARCHITECTURE.md"] },
     { "domain": "internal-automation-loop", "reviewStatus": "AUDITED", "implementationStatus": "SOURCE_CONTRACTED_REMOTE_OBSERVATION_OPEN", "evidence": ["AGENTS.md", "architecture/qa-pipeline.json"] },
     { "domain": "knowledge-skills-and-workspace", "reviewStatus": "AUDITED", "implementationStatus": "STRUCTURAL_CONTRACTS_COMPLETE_HUMAN_SEMANTIC_REVIEW_OPEN", "evidence": ["_context/CONTEXT-CATALOG.json", "architecture/skill-eval-cases.json"] },

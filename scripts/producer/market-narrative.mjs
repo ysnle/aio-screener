@@ -118,7 +118,7 @@ export function publishedMarketInterpretation(data, history = [], published = re
   const input = marketAnalysisRegimeInput(data, history, published('macro-history.json'), { nowMs });
   const state = published('scenario-state.json');
   const interpretation = interpretationFromArtifacts({ data, history, macroHistory: input.macroHistory, calendar: published('macro-calendar.json'), outcomes: published('scenario-outcomes.json'), previous: state,
-    screener: published('screener.json'), themeMaps: readJsonOnce(`${REPO_ROOT}/js/aio-pages.js`, () => loadThemeMaps(REPO_ROOT)),
+    screener: published('screener.json'), themeMaps: readJsonOnce(`${REPO_ROOT}/content/registries/themes.json`, () => loadThemeMaps(REPO_ROOT)),
     consensus: published('consensus-estimates.json'), nowMs: input.now });
   return { input, state, interpretation };
 }

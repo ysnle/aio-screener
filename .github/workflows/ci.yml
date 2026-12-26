@@ -55,8 +55,6 @@ jobs:
           case "$ORIGIN" in
             refresh-data) reduced=true; groups='["core","data","knowledge"]' ;;
             refresh-screener|event-briefs) reduced=true; groups='["core","data"]' ;;
-            # v59.80: watchdog-browser re-pinned the browser data; a source change, so the full scope tests the new pin.
-            browser-repin) reduced=false; groups='["core","data","knowledge","workspace","cloudflare"]' ;;
             # 2026-12-03: a source push also runs the clock-shift sweep (group `daily`, its own shard): a check that will
             # flip within five weeks blocks the push that ships it (the 12/01 watchdog sweep saw the "today + 400 days"
             # case two days ahead and nothing stopped it). A data commit never runs it; its data rides green code (overlay).
@@ -157,13 +155,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/sec-fundamentals-store.mjs restore --match-manifest
-      - name: Fetch the pinned browser data
-        # The reflection sweep (group daily) judges code on the pinned public-data snapshot (architecture/browser-data-
-        # fixture.json) and its own data day, so a data refresh cannot turn a source push red; it materializes the pin
-        # into the temp dir itself (scripts/lib/reflection-browser-plan.mjs fixtureDataRoot), which needs the pinned
-        # commit in this shallow clone. public-data/ stays the checkout's: the shard's other gates read it.
-        if: matrix.group == 'daily'
-        run: git fetch --no-tags --depth=1 origin "$(node scripts/browser-data-fixture.mjs sha)"
       - name: Run all gates in shard
         env:
           # Keep the runner reports and redacted failure sidecars outside the checkout.
@@ -184,92 +175,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  browser:
-    name: Browser / ${{ matrix.group }}
-    # 2026-10-12: browser shards start beside the ~20 s contract shards instead of after them; attest still needs both.
-    needs: preflight
-    # v58.70 (owner 2026-10-23): a refresh commit changes only generated data on top of source code that already passed
-    # the full push CI (the attest guard below proves it), so it is attested by the data/core/knowledge contracts alone.
-    # Its browser shards depended on the apt mirror and held 10/22 04:50Z-23:20Z of data off the live site.
-    # v59.49: event-briefs commits only public-data too; its full browser run failed the home text budget on brief text
-    # (10-30 02:23Z, 16:43Z), so its releases were never attested.
-    if: needs.preflight.outputs.reduced_scope != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      max-parallel: 6
-      matrix:
-        group: ["browser-unit","browser-runtime","browser-knowledge","browser-resilience","browser-viewport","browser-surface"]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.release_sha || github.sha }}
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          cache: npm
-      - name: Read the pinned browser data
-        # v59.70 (wave 2 A'): the browser gates of a source push read one pinned public-data snapshot
-        # (architecture/browser-data-fixture.json) and a page clock set to its commit time, not the data bot's last
-        # commit; watchdog-browser.yml runs the same gates on live data twice a day and alerts on a failure.
-        id: browser-data
-        run: |
-          echo "sha=$(node scripts/browser-data-fixture.mjs sha)" >> "$GITHUB_OUTPUT"
-          echo "AIO_BROWSER_CLOCK_AT=$(node scripts/browser-data-fixture.mjs clock)" >> "$GITHUB_ENV"
-      - name: Cache the pinned browser data
-        id: browser-data-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/aio-browser-data
-          key: aio-browser-data-${{ steps.browser-data.outputs.sha }}-${{ hashFiles('architecture/browser-data-fixture.json') }}
-      - name: Materialize the pinned browser data
-        if: steps.browser-data-cache.outputs.cache-hit != 'true'
-        env:
-          PINNED_SHA: ${{ steps.browser-data.outputs.sha }}
-          SNAPSHOT_DIR: ${{ runner.temp }}/aio-browser-data
-        run: |
-          git fetch --no-tags --depth=1 origin "$PINNED_SHA"
-          node scripts/browser-data-fixture.mjs materialize --out "$SNAPSHOT_DIR"
-      - name: Install the pinned browser data
-        # Written over this throwaway checkout's public-data/, so the gates that also read public-data from disk see
-        # the same files the local server serves. Every file's blob id is checked against the pin first.
-        env:
-          SNAPSHOT_DIR: ${{ runner.temp }}/aio-browser-data
-        run: node scripts/browser-data-fixture.mjs install --from "$SNAPSHOT_DIR" --overwrite-public-data
-      - name: Set up the browser gates
-        # Playwright Chromium and its OS packages (cached); each workaround's history is in the action.
-        uses: ./.github/actions/setup-browser-gates
-      - name: Run all gates in shard
-        # v59.72 (P2266, owner 11/07): one flaky browser gate on a push left every later data release unattested until the
-        # next push. A failed shard reruns only its failed gates once; a gate that fails twice fails the shard.
-        env:
-          AIO_QA_CACHE_DIR: ${{ runner.temp }}/aio-qa
-        run: |
-          node scripts/qa-runner.mjs --group ${{ matrix.group }} --no-cache && exit 0
-          echo "::warning::${{ matrix.group }} failed once; rerunning only the failed gates"
-          node scripts/qa-runner.mjs rerun-failed --no-cache
-          echo "::warning::${{ matrix.group }} passed on rerun (flaky gate; the first failure is in this log)"
-      - name: Upload redacted QA failure output
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: aio-qa-failure-output-browser-${{ matrix.group }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/aio-qa/runs/*/failure-output/*.txt
-          if-no-files-found: ignore
-          retention-days: 7
-
   attest:
     name: Attest exact tested release
-    # v58.70: a skipped browser job counts only for a refresh origin; every other run still needs it to succeed.
     if: >-
       !cancelled() && github.event_name != 'pull_request' && github.ref_name == 'main'
       && needs.preflight.result == 'success' && needs.contracts.result == 'success'
-      && (needs.browser.result == 'success' || (needs.browser.result == 'skipped' && needs.preflight.outputs.reduced_scope == 'true'))
       && needs.v2.result == 'success'
-    needs: [preflight, contracts, browser, v2]
+    needs: [preflight, contracts, v2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

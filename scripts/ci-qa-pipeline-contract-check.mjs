@@ -22,7 +22,6 @@ const operationsAlertSourceCheck = read('scripts/ci-operations-alert-source-chec
 const operationsStatusSource = read('scripts/build-operations-status.mjs');
 const operationsStatusCheckSource = read('scripts/ci-operations-status-check.mjs');
 const runnerSource = read('scripts/qa-runner.mjs');
-const headlessSource = read('scripts/ci-headless-tests.mjs');
 const knowledgeParitySource = read('scripts/ci-knowledge-generated-parity-check.mjs');
 const principlesLessonParitySource = read('scripts/ci-knowledge-corpus-check.mjs');
 const macroCalendarReviewContractSource = read('scripts/ci-macro-calendar-review-contract-check.mjs');
@@ -56,7 +55,7 @@ check('automatic data plane deployment requires explicit approval before secret 
 check('manifest schema version', manifest.schemaVersion === 'aio-qa-pipeline.v1');
 check('fast profile is preflight-only', JSON.stringify(manifest.profiles?.fast) === JSON.stringify(['preflight']));
 check('preflight contains no browser startup', (manifest.groups?.preflight?.gates || []).every((gate) => !/(?:from ['"]playwright['"]|chromium\.launch|start-local-node)/.test(read(gate.script))));
-check('full profile contains every browser shard', ['browser-unit', 'browser-runtime', 'browser-knowledge', 'browser-resilience', 'browser-viewport', 'browser-surface'].every((group) => manifest.profiles?.full?.includes(group)));
+check('full profile covers every static contract group', ['preflight', 'core', 'data', 'knowledge', 'workspace', 'cloudflare', 'daily'].every((group) => manifest.profiles?.full?.includes(group)));
 check('watchdog profile covers local and external state', ['watchdog-local', 'external'].every((group) => manifest.profiles?.watchdog?.includes(group)));
 const principlesLessonParityGate = (manifest.groups?.knowledge?.gates || []).find((gate) => gate.id === 'knowledge-corpus');
 const macroCalendarReviewGate = (manifest.groups?.data?.gates || []).find((gate) => gate.id === 'macro-calendar-review');
@@ -381,10 +380,7 @@ for (const [groupName, group] of Object.entries(manifest.groups || {})) {
     if ('weight' in gate) check(`v57.60 ${groupName}/${gate.id} weight is a positive integer on a browser gate`, Number.isInteger(gate.weight) && gate.weight >= 1 && group.kind === 'browser');
   }
 }
-check('v57.60 heavy multi-page browser gates declare pool weight 2', ['browser-viewport', 'browser-responsive', 'browser-entity-quality'].every((id) => Object.values(manifest.groups).flatMap((group) => group.gates).find((gate) => gate.id === id)?.weight === 2));
 check('v57.60 qa-runner pool budgets summed gate weight, not job count', /const gateWeight = \(gate\) =>/.test(runnerSource) && /activeWeight \+ weight > concurrency/.test(runnerSource) && /activeWeight -= weight/.test(runnerSource));
-const browserGateHelperSource = read('scripts/lib/browser-gate.mjs');
-check('v57.60 shared browser-gate server start has no assume-ready fallback', /export function startLocalServer/.test(browserGateHelperSource) && /export async function closeAll/.test(browserGateHelperSource) && !/setTimeout\(\s*(?:readyOnce|done|settle\(\))/.test(browserGateHelperSource));
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 check(`gate ids are globally unique: ${[...new Set(duplicateIds)].join(', ')}`, duplicateIds.length === 0);
 
@@ -405,14 +401,14 @@ const gateInputContracts = [
   {
     id: 'static-db-expiry',
     group: 'data',
-    inputs: ['js/aio-core.js', 'js/aio-data.js', 'js/aio-kr-data.js', 'index.html', 'public-data/screener-universe.json', 'scripts/build-universe-review.mjs'],
+    inputs: ['content/registries/screener-db.json', 'content/registries/kr-market.json', 'content/registries/manual-references.json', 'public-data/screener-universe.json', 'scripts/build-universe-review.mjs'],
     impactPaths: ['scripts/build-universe-review.mjs']
   },
   {
     id: 'data-continuity',
     group: 'core',
-    inputs: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js'],
-    impactPaths: ['js/aio-data.js', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js']
+    inputs: ['content/registries/screener-db.json', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js'],
+    impactPaths: ['content/registries/screener-db.json', 'public-data/data.json', 'public-data/history.json', 'public-data/market-snapshot.json', 'public-data/reconciliation-status.json', 'public-data/screener.json', 'public-data/structural-data-research.json', 'public-data/telegram-digest.json', 'public-config.json', '.github/workflows/refresh-data.yml', '.github/workflows/refresh-screener.yml', 'scripts/fetch-data.mjs', 'scripts/backtest-trading-score.mjs', 'scripts/build-market-snapshot.mjs', 'scripts/build-operations-status.mjs', 'scripts/build-reconciliation-status.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/build-13f-issuer-aggregates.mjs', 'scripts/build-13f-reference-ticker-index.mjs', 'scripts/build-masters-runtime-artifacts.mjs', 'scripts/lib/refresh-continuity.mjs', 'scripts/lib/atomic-write.mjs', 'src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/contracts/market-snapshot.js', 'src/data/contracts/operations.js', 'src/data/contracts/reconciliation.js', 'src/data/contracts/source-registry.js', 'src/domain/market/signal/trading-score.js']
   },
   {
     id: '13f-semantic-noop',
@@ -434,13 +430,13 @@ for (const contract of gateInputContracts) {
 }
 
 const literalDependencyContracts = [
-  { id: 'market-snapshot', paths: ['src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/market-snapshot-loader.js', 'src/legacy/market-snapshot-bridge.js', '.github/workflows/refresh-data.yml'] },
+  { id: 'market-snapshot', paths: ['src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js', 'src/data/market-snapshot-loader.js', '.github/workflows/refresh-data.yml'] },
   { id: 'operations-status', paths: ['_headers'] },
   { id: 'data-lineage', paths: ['src/ai/time/market-session.js', 'src/domain/market/session/market-calendar.js'] },
   { id: '13f-semantic-noop', paths: ['scripts/lib/13f-semantic-hash.mjs', 'scripts/lib/13f-discovery.mjs', '.github/workflows/refresh-data.yml'] },
-  { id: 'data-refresh', paths: ['index.html'] },
-  { id: 'release-revision', paths: ['index.html', 'js/aio-core.js', 'sw.js', 'public-artifact-manifest.json', 'public-config.json', '.github/workflows/pages-deploy.yml'] },
-  { id: '13f-currentness', paths: ['index.html', '.github/workflows/refresh-data.yml', 'src/ui/pages/masters.js'] }
+  { id: 'data-refresh', paths: ['content/registries/manual-references.json'] },
+  { id: 'release-revision', paths: ['version.json', 'public-config.json', '.github/workflows/pages-deploy.yml'] },
+  { id: '13f-currentness', paths: ['.github/workflows/refresh-data.yml'] }
 ];
 for (const contract of literalDependencyContracts) {
   const gate = gateById.get(contract.id);
@@ -475,7 +471,7 @@ check(`P1173 every declared gate input can select the gate that depends on it ($
 // The doc's own case, kept as a named canary: a producer of the data plane whose edit selects only browser
 // groups means the data gates that declare it never run for that change.
 check('P1173 a data producer edit selects the gates that declare it', manifest.impactRules.some((rule) => rule.groups?.includes('data')
-  && (rule.patterns || []).some((pattern) => impactPatternCovers(pattern, 'js/aio-kr-data.js'))), 'js/aio-kr-data.js must reach the data group');
+  && (rule.patterns || []).some((pattern) => impactPatternCovers(pattern, 'content/registries/kr-market.json'))), 'content/registries/kr-market.json must reach the data group');
 
 // v59.70 (2nd batch A): browser servers take a port from the OS (freePort() / startLocalServer(0), scripts/lib/browser-gate.mjs).
 // One fixed default per gate (8938 and the rest) kept a single run apart, but two sessions running gates at once failed each
@@ -524,11 +520,8 @@ check('v60.46 CI passes --data-run exactly when the scope is reduced',
   && (ciSource.match(/\$DATA_RUN_FLAG/g) || []).length === 2
   && /qa-runner\.mjs --group \$\{\{ matrix\.group \}\} \$DATA_RUN_FLAG --no-cache/.test(ciSource));
 check('contract matrix waits for preflight', /contracts:[\s\S]*?needs:\s*preflight/.test(ciSource));
-// The browser matrix starts beside the contract matrix after the cheap preflight (public repo, free minutes;
-// the attest job still requires both), which removes the contracts wait from every push's wall time.
-check('P1664 browser matrix waits for preflight', /browser:[\s\S]*?needs:\s*preflight/.test(ciSource));
 check('contract matrix aggregates shard failures', /contracts:[\s\S]*?fail-fast:\s*false/.test(ciSource));
-check('browser matrix aggregates shard failures', /browser:[\s\S]*?fail-fast:\s*false/.test(ciSource));
+check('v2 monorepo job waits for preflight', /v2:[\s\S]*?needs:\s*preflight/.test(ciSource));
 
 const workflowJobBlock = (jobName) => {
   const lines = ciSource.split(/\r?\n/);
@@ -550,7 +543,7 @@ const workflowStepBlock = (jobSource, stepName) => {
 const qaFailureUploadPins = [...new Set([...ciSource.matchAll(/uses:\s*actions\/upload-artifact@([0-9a-f]{40})\b/g)].map((match) => match[1]))];
 check('v57.54 CI pins actions/upload-artifact to one immutable full commit SHA', qaFailureUploadPins.length === 1 && !/uses:\s*actions\/upload-artifact@(?![0-9a-f]{40}\b)/.test(ciSource));
 const qaFailureUploadSha = qaFailureUploadPins[0] || '(unpinned)';
-for (const jobName of ['preflight', 'contracts', 'browser']) {
+for (const jobName of ['preflight', 'contracts']) {
   const source = workflowJobBlock(jobName);
   const qaRunStepName = jobName === 'preflight' ? 'Run aggregate preflight' : 'Run all gates in shard';
   const qaRunStep = workflowStepBlock(source, qaRunStepName);
@@ -603,23 +596,19 @@ check('v57.92 W06 default convergence branch propagates a settled CI failure',
       && /permissions:\s*\n\s*contents: read\s*\n\s*actions: read/.test(attestJob));
 }
 {
-  // Refresh commits are attested by the data/core/knowledge contracts; the browser shards
-  // (apt mirror) run only for source pushes, and attest accepts a skipped browser job only for a refresh origin.
-  // event-briefs is a refresh origin too (it commits public-data/event-briefs.json only).
-  const browserJob = ciSource.slice(ciSource.indexOf('\n  browser:'), ciSource.indexOf('\n  attest:'));
-  const attestHead = ciSource.slice(ciSource.indexOf('\n  attest:'), ciSource.indexOf('    steps:', ciSource.indexOf('\n  attest:')));
+  // Refresh commits are attested by the data/core/knowledge contracts and the v2 build.
   // The refresh origins are named once, in the preflight scope step; every job reads its reduced_scope output.
+  const attestHead = ciSource.slice(ciSource.indexOf('\n  attest:'), ciSource.indexOf('    steps:', ciSource.indexOf('\n  attest:')));
   const scopeStep = ciSource.match(/- name: Resolve validation scope([\s\S]*?)(?=\n      - name:)/)?.[1] || '';
-  check('v58.70 refresh-origin CI skips the browser shards and attest accepts that skip only for a refresh origin',
+  check('v58.70 refresh-origin CI scopes contract groups and attest requires preflight, contracts and v2',
     /refresh-data\) reduced=true; groups='\["core","data","knowledge"\]'/.test(scopeStep)
       && /refresh-screener\|event-briefs\) reduced=true; groups='\["core","data"\]'/.test(scopeStep)
       && /\*\) reduced=false; groups='\["core","data","knowledge","workspace","cloudflare","daily"\]'/.test(scopeStep)
       && /reduced_scope: \$\{\{ steps\.scope\.outputs\.reduced_scope \}\}/.test(ciSource)
       && /group: \$\{\{ fromJSON\(needs\.preflight\.outputs\.contract_groups\) \}\}/.test(ciSource)
-      && /if: needs\.preflight\.outputs\.reduced_scope != 'true'/.test(browserJob)
       && !/inputs\.origin (==|!=) '/.test(ciSource)
       && /needs\.preflight\.result == 'success' && needs\.contracts\.result == 'success'/.test(attestHead)
-      && /needs\.browser\.result == 'success' \|\| \(needs\.browser\.result == 'skipped' && needs\.preflight\.outputs\.reduced_scope == 'true'\)/.test(attestHead)
+      && /needs\.v2\.result == 'success'/.test(attestHead)
       && /github\.event_name != 'pull_request' && github\.ref_name == 'main'/.test(attestHead));
   // A producer runs, before its push, the groups this scope step will run on that commit. The map is declared
   // once (originScopes) and must equal the scope step; each producer must call the profile for its own origin.
@@ -789,37 +778,6 @@ for (const file of workflowDir) {
 }
 check(`every workflow job declares timeout-minutes: ${unboundedJobs.join(', ')}`, unboundedJobs.length === 0);
 
-check('viewport matrix executes real route lifecycle by default', /FULL_INIT\s*=\s*process\.env\.AIO_VIEWPORT_FULL_INIT\s*!==\s*['"]0['"]/.test(read('scripts/ci-viewport-matrix-check.mjs')));
-// Scheduler/cache behavior is executed by ci-qa-runner-behavior-check.mjs.
-check('timing-sensitive browser gates remain exclusive', ['browser-boot', 'browser-sa04', 'artifact-budget'].every((id) => Object.values(manifest.groups).flatMap((group) => group.gates).find((gate) => gate.id === id)?.exclusive === true));
-const headlessGates = manifest.groups?.['browser-unit']?.gates || [];
-check('headless registry stays ordered until group isolation is proven',
-  headlessGates.length === 1
-  && headlessGates[0].args?.[0] === '--shard=1/1'
-  && headlessGates[0].script === 'scripts/ci-headless-tests.mjs'
-  && headlessGates[0].timeoutMs <= 180000);
-check('failed headless groups have an independent rerun lifecycle',
-  headlessSource.includes('AIO_FAILED_GROUPS=')
-  && runnerSource.includes('`--groups=${failedGroups}`'));
-// The rest of the retired headless-group-lifecycle gate — the group registry and exact group selection.
-const testsSource = read('js/aio-tests.js');
-const headlessGroupIds = [...testsSource.matchAll(/\{ id:'(G\d{3})', name:/g)].map((match) => match[1]);
-check(`QA-GOV-RETIRE-01 headless group registry has 90+ unique G### ids (total=${headlessGroupIds.length})`, headlessGroupIds.length >= 90 &&new Set(headlessGroupIds).size === headlessGroupIds.length);
-check('QA-GOV-RETIRE-01 browser assertions are attributable to an exact selectable group',
-  testsSource.includes("entry = { label: label, ok: ok, detail: detail || '', groupId: _activeTestGroupId }")
-  && testsSource.includes('function _selectTestGroups(options)')
-  && testsSource.includes('UNKNOWN_TEST_GROUPS:')
-  && testsSource.includes('getTestGroupRegistry'));
-check('QA-GOV-RETIRE-01 headless runner selects exact groups and writes a failure report',
-  headlessSource.includes("value.startsWith('--groups=')")
-  && /runResult\?\.selection\?\.mode|result\?\.selection\?\.mode/.test(headlessSource)
-  && headlessSource.includes('failure report=')
-  && runnerSource.includes("profile === 'rerun-failed'")
-  && runnerSource.includes('AIO_FAILED_GROUPS='));
-check('headless failures keep exact test details in stdout and a local report',
-  headlessSource.includes('FAILURE_LEDGER_JSON=')
-  && headlessSource.includes('writeQaReport')
-  && headlessSource.includes('groupResults'));
 check('runner streams long-gate progress and terminates Windows child trees', /\[qa-progress\]/.test(runnerSource) && /taskkill\.exe/.test(runnerSource) && /['"]\/T['"]/.test(runnerSource));
 
 // Direct literal reads must participate in the content cache key.
@@ -929,10 +887,10 @@ for (const group of Object.values(manifest.groups)) {
     rmSync(dir, { recursive: true, force: true });
   }
 
-  // (c) P2749 negative control.
-  const aiIntelligence = allGates.get('ai-intelligence');
-  check('v60.50 P2749 negative control: ai-intelligence (the Monday VIX fixture) is a code gate, absent from every lane\'s data run',
-    aiIntelligence?.inputClass === 'code' && Object.values(laneSelections).every((gates) => !gates.some((gate) => gate.id === 'ai-intelligence')));
+  // (c) P2749 negative control: a code gate must never be selected by any lane's data run.
+  const codeGateSample = allGates.get('qa-pipeline-contract');
+  check('v60.50 P2749 negative control: code gate is absent from every lane\'s data run',
+    codeGateSample?.inputClass === 'code' && Object.values(laneSelections).every((gates) => !gates.some((gate) => gate.id === 'qa-pipeline-contract')));
 
   // (d) 2026-12-03 negative control: from 12/02 21:22Z every refresh-data run failed 16 hours on the lookahead warm-up (a code
   // property over history depth). No lane's data run selects it; refresh-data's property report does, in a step that

@@ -19,10 +19,11 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const errors = [];
 const check = (label, ok, detail = '') => { if (!ok) errors.push(`${label}${detail ? `: ${detail}` : ''}`); };
 
-// 1. Runtime readers: src/**, js/* (tests excluded), index.html, sw.js.
-const runtimeFiles = walkFiles('src', { exts: ['.js'] });
-for (const name of readdirSync(join(root, 'js'))) if (name.endsWith('.js') && name !== 'aio-tests.js') runtimeFiles.push(`js/${name}`);
-runtimeFiles.push('index.html', 'sw.js');
+// 1. Runtime readers: src/** and v2/apps/pipeline/**.
+const runtimeFiles = [
+  ...walkFiles('src', { exts: ['.js'] }),
+  ...walkFiles('v2/apps/pipeline/src', { exts: ['.ts'] }),
+];
 const readers = new Map();
 for (const file of runtimeFiles) {
   // Readers name most artifacts by registry id (artifactUrl / loadArtifact / the registry's descriptors).
@@ -172,7 +173,6 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
   const OWN_CLOCK_READERS = new Map([
     ['scripts/lib/market-analysis-validate.mjs', 'the AI candidate written in this run'],
     ['scripts/lib/market-interpretation-inputs.mjs', 'the instant the interpretation is read at, so the same files give the same reading; no age limit'],
-    ['src/ai/context/daily-readings.js', 'fallback only while the ledger grade is unknown'],
     ['scripts/lib/market-timeline.mjs', 'data.json, rewritten every run'],
     ['scripts/lib/published-completeness.mjs', 'orders the reading against the session close, no age limit'],
     ['scripts/lib/verdict-model.mjs', 'orders the record against its inputs, no age limit'],
@@ -180,14 +180,11 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
     ['scripts/producer/macro-history.mjs', 'its own previous write'],
     ['scripts/producer/market-narrative.mjs', 'the AI reading written by this producer'],
     ['scripts/producer/screen-readings.mjs', 'the hold after its own failed attempt'],
-    ['src/app/bootstrap.js', 'orders two snapshots, no age limit'],
     ['src/data/contracts/operations.js', 'validity of the field'],
     ['src/data/contracts/reconciliation.js', 'validity of the field'],
     ['src/data/market-snapshot-loader.js', 'market-snapshot.json, rewritten every run'],
     ['src/domain/market/sentiment/market-temperature.js', 'fallback only while the ledger grade is unknown'],
-    ['src/domain/news/refresh-notice.js', 'the collection time the refresh toast and the 뉴스 title print, no liveness'],
     ['src/domain/screener/validation-records.js', 'a hand-kept study dated by its own expiry'],
-    ['src/ui/pages/news.js', 'the page model built in the browser'],
   ]);
   const clockFiles = ['src', 'scripts/lib', 'scripts/producer'].flatMap((dir) => walkFiles(dir, { exts: ['.js', '.mjs'] }))
     .filter((rel) => /Date\.parse\([^)]*generatedAt/.test(read(rel)));

@@ -18,9 +18,9 @@ const READ = /(?:readFile(?:Sync)?|JSON\.parse|readJson|readIf|json|artifact|rea
 const URL_READ = /url\s*=\s*['"]\.\/public-data\/history\.json['"]/;
 const EXPANDS = /readHistoryRows|expandHistoryRows|__aioReadHistoryRows/;
 const SKIP = new Set(['src/domain/market/indices/history-rows.js', 'scripts/ci-history-access-check.mjs']);
-const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'], skip: ['node_modules', 'fixtures'] });
+const walk = (dir, exts = ['.js', '.mjs']) => (fs.existsSync(path.join(root, dir)) ? walkFiles(dir, { exts, skip: ['node_modules', 'fixtures'] }) : []);
 const readers = [];
-for (const rel of [...walk('scripts'), ...walk('src'), ...walk('js')]) {
+for (const rel of [...walk('scripts'), ...walk('src'), ...walk('v2/apps/pipeline/src', ['.ts'])]) {
   if (SKIP.has(rel)) continue;
   const code = fs.readFileSync(path.join(root, rel), 'utf8').split('\n').filter((line) => !/^\s*(?:\/\/|\*)/.test(line)).join('\n');
   // A path variable (historyPath, HIST, INPUT_PATHS.history) counts only in a file that names this artifact.
@@ -46,7 +46,7 @@ for (const rel of [...walk('scripts'), ...walk('src'), ...walk('js')]) {
   check('v59.70 R2 replay: `Array.isArray(history) ? history : history.rows` after a history.json read fails', scan("const history = readHistoryRows(JSON.parse(readFileSync('../public-data/history.json')));\nconst rows = Array.isArray(history) ? history : history.rows || [];"));
   check('v59.70 R2 replay: rows straight from readHistoryRows pass', !scan("const rows = readHistoryRows(JSON.parse(readFileSync('../public-data/history.json')));\nconst n = rows.length;"));
 }
-check('v59.70 R2 the reader scan found the known readers (producers, gates, the browser loader)', readers.length >= 15 && readers.includes('js/aio-data.js') && readers.includes('scripts/producer/history.mjs'), readers.join(', '));
+check('v59.70 R2 the reader scan found the known readers (producers, gates, pipeline)', readers.length >= 8 && readers.includes('scripts/producer/history.mjs'), readers.join(', '));
 
 // (2) Both shapes read the same rows; the compact file round-trips exactly.
 const published = JSON.parse(fs.readFileSync(path.join(root, 'public-data/history.json'), 'utf8'));

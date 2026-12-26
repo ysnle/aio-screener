@@ -363,7 +363,7 @@ check('v57.81 operations status publishes the extended availability', /'screener
 check('v57.81 static-data contract keeps the shard research-only and price-free', /screener-extended\.json/.test(read('scripts/ci-static-data-contract-check.mjs')));
 const qa = json('architecture/qa-pipeline.json');
 const gateScripts = Object.values(qa.groups || {}).flatMap((group) => (group.gates || []).map((gate) => gate.script));
-check('v57.81 extended gates are registered in qa-pipeline.json', gateScripts.includes('scripts/ci-screener-extended-contract-check.mjs') && gateScripts.includes('scripts/ci-screener-extended-browser-check.mjs'));
+check('v57.81 extended gate is registered in qa-pipeline.json', gateScripts.includes('scripts/ci-screener-extended-contract-check.mjs'));
 
 if (failures.length) {
   console.error(`Screener extended contract FAIL (${failures.length}):\n - ${failures.join('\n - ')}`);

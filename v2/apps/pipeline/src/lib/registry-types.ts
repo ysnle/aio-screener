@@ -20,24 +20,10 @@ export interface ClassicThemeEntry {
   }[];
 }
 
-export interface ClassicSubThemeEntry {
-  readonly id: string;
-  readonly name?: string;
-  readonly tickers: readonly string[];
-  readonly etf?: string;
-}
-
 export interface ClassicRrgSectorEntry {
   readonly sym: string;
   readonly name: string;
   readonly color?: string;
-}
-
-export interface ClassicRrgSubsectorEntry {
-  readonly sym: string;
-  readonly name?: string;
-  readonly benchmark?: string;
-  readonly referenceOnly?: boolean;
 }
 
 export interface ClassicKrThemeMember {
@@ -50,9 +36,4 @@ export interface ClassicKrStockEntry {
   readonly market?: string;
   readonly sector?: string;
   readonly themes?: readonly string[];
-}
-
-export interface ClassicTickerNameRegistry {
-  readonly version?: string;
-  readonly entries: Readonly<Record<string, { readonly en?: string; readonly kr?: string; readonly alt?: readonly string[] }>>;
 }

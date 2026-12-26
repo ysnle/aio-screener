@@ -1,0 +1,435 @@
+import { AlertCircle, CheckCircle2, HelpCircle } from 'lucide-react';
+import type { ColumnarHistory, DailyBrief } from '@aio/contracts';
+import { briefSummary } from '@/data/brief-summary';
+import { FearGreedGauge } from '@/components/charts/FearGreedGauge';
+import { DisclosureCard } from '@/components/DisclosureCard';
+import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
+import { ScenarioBoard } from '@/components/ScenarioBoard';
+import { SectionReadingCard } from '@/components/SectionReadingCard';
+import { TermTip, type TermKey } from '@/components/TermTip';
+import { axisStateToTone, StatusBadge, verdictToTone } from '@/components/StatusBadge';
+import {
+  AXIS_DECIDED_BY_KO,
+  AXIS_NAME_KO,
+  formatShortDate,
+  formatUnitDelta,
+  formatUnitValue,
+} from '@/lib/format';
+import { useReboundInfo, type MacroMetrics } from './use-market-metrics';
+
+interface MarketRegimeTabProps {
+  readonly brief: DailyBrief;
+  readonly history: ColumnarHistory | null;
+  readonly macroMetrics: MacroMetrics;
+  readonly onOpenBreadth: () => void;
+  readonly onAskAi?: (section?: string, prompt?: string) => void;
+}
+
+export function MarketRegimeTab({
+  brief,
+  history,
+  macroMetrics,
+  onOpenBreadth,
+  onAskAi,
+}: MarketRegimeTabProps) {
+  const summary = briefSummary(brief, Date.now());
+  const reboundInfo = useReboundInfo(brief.session, history, macroMetrics.breadth200?.value ?? null);
+  const b200Rounded = macroMetrics.breadth200 ? Math.round(macroMetrics.breadth200.value) : null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Overall Verdict Header + 6-Axis Quick Visual Strip */}
+      <section
+        className="aio-card relative overflow-hidden p-5"
+        style={{
+          borderLeftWidth: '4px',
+          borderLeftColor:
+            brief.marketRegime.verdict === '우호'
+              ? 'var(--status-good)'
+              : brief.marketRegime.verdict === '부담'
+                ? 'var(--status-bad)'
+                : brief.marketRegime.verdict === '중립'
+                  ? 'var(--status-warn)'
+                  : 'var(--chart-axis)',
+        }}
+      >
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge tone={verdictToTone(brief.marketRegime.verdict)} className="px-2.5 py-0.5 font-semibold">
+                종합 판정 · {brief.marketRegime.verdict}
+              </StatusBadge>
+              <span className="tabular text-[12px] text-[var(--text-muted)]">
+                {brief.marketRegime.asOf ? `${formatShortDate(brief.marketRegime.asOf)} 미국 종가 기준` : ''}
+              </span>
+            </div>
+            <div className="tabular flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+              <span>양호 <strong className="text-[var(--status-good)]">{brief.marketRegime.counts.favorable}</strong></span>
+              <span>·</span>
+              <span>중립 <strong className="text-[var(--text-primary)]">{brief.marketRegime.counts.neutral}</strong></span>
+              <span>·</span>
+              <span>부담 <strong className="text-[var(--status-bad)]">{brief.marketRegime.counts.burden}</strong></span>
+            </div>
+          </div>
+          <div className="text-xs text-[var(--text-secondary)]">{summary.label}</div>
+          <p className="m-0 text-[14px] text-[var(--text-secondary)]">
+            {summary.draft
+              ? summary.draft.regimeNarrative
+              : `양호 ${brief.marketRegime.counts.favorable}축 · 중립 ${brief.marketRegime.counts.neutral}축 · 부담 ${brief.marketRegime.counts.burden}축 · 확인 불가 ${brief.marketRegime.counts.unknown}축으로 구성된 판정입니다.`}
+          </p>
+
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+            {brief.marketRegime.axes.map((ax) => {
+              const dot =
+                ax.state === 'favorable'
+                  ? 'var(--status-good)'
+                  : ax.state === 'burden'
+                    ? 'var(--status-bad)'
+                    : ax.state === 'neutral'
+                      ? 'var(--status-warn)'
+                      : 'var(--chart-axis)';
+              return (
+                <div
+                  key={ax.axis}
+                  className="flex items-center justify-between gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-1.5 text-[11.5px]"
+                >
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />
+                    <span className="truncate font-semibold text-[var(--text-primary)]">
+                      {AXIS_NAME_KO[ax.axis] ?? ax.axis}
+                    </span>
+                  </span>
+                  <span className="tabular shrink-0 font-medium text-[var(--text-secondary)]">
+                    {ax.value !== null ? formatUnitValue(ax.value, ax.unit) : ax.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Verified AI Reading for Regime — interpretation right below verdict */}
+      {brief.screenReadings?.signal?.status === 'verified' ? (
+        <SectionReadingCard
+          title="시장 상태 AI 판독"
+          paragraphs={brief.screenReadings.signal.text.split(/\n+/).filter(Boolean)}
+          onAskAi={
+            onAskAi
+              ? () => onAskAi('signal', '현재 6축 판정에서 중립·부담 축이 전환되기 위한 구체적인 조건을 정리해 줘')
+              : undefined
+          }
+        />
+      ) : null}
+
+      {/* Full Daily Checkpoints + Rally/FTD/Distribution Days */}
+      <MarketCheckpointsCard
+        checkpoints={brief.checkpoints}
+        rallyTracking={brief.rallyTracking}
+        onAskAi={
+          onAskAi
+            ? () => onAskAi('checkpoints', '오늘 핵심 체크포인트(FTD·분배일·200일선·금리·달러·유가)와 반등 지속 조건을 설명해 줘')
+            : undefined
+        }
+      />
+
+      {/* 6-Axis Verdict Board — collapsible on mobile with clear conclusion header */}
+      <DisclosureCard
+        title="6축 세부 판정 · 전환 조건"
+        summary={`양호 ${brief.marketRegime.counts.favorable} · 중립 ${brief.marketRegime.counts.neutral} · 부담 ${brief.marketRegime.counts.burden} — 각 지표가 다음 단계로 바뀌기까지 남은 거리를 확인합니다.`}
+        mobileCollapsed
+        defaultOpen
+      >
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="6축 판정판">
+          {brief.marketRegime.axes.map((ax) => {
+            const barPct =
+              ax.value === null
+                ? null
+                : ax.state === 'favorable'
+                  ? 78
+                  : ax.state === 'burden'
+                    ? 24
+                    : 50;
+            const toneColor =
+              ax.state === 'favorable'
+                ? 'var(--status-good)'
+                : ax.state === 'burden'
+                  ? 'var(--status-bad)'
+                  : ax.state === 'neutral'
+                    ? 'var(--status-warn)'
+                    : 'var(--chart-axis)';
+            const axisTip: TermKey | null =
+              ax.axis === 'breadth'
+                ? 'breadth'
+                : ax.axis === 'credit'
+                  ? 'hyOas'
+                  : ax.axis === 'rates'
+                    ? 'us10y'
+                    : null;
+            return (
+              <div key={ax.axis} className="flex flex-col gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[14.5px] font-bold text-[var(--text-primary)]">
+                    {AXIS_NAME_KO[ax.axis] ?? ax.axis}
+                    {axisTip ? <TermTip term={axisTip} /> : null}
+                  </span>
+                  <StatusBadge tone={axisStateToTone(ax.state)}>{ax.label}</StatusBadge>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="kpi-num text-[22px] font-bold text-[var(--text-primary)]">
+                    {formatUnitValue(ax.value, ax.unit)}
+                  </span>
+                  <span className="tabular text-[12px] text-[var(--text-secondary)]">
+                    기준 {formatUnitValue(ax.threshold, ax.unit)}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                    {barPct !== null ? (
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${barPct}%`, backgroundColor: toneColor, opacity: 0.88 }}
+                      />
+                    ) : null}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                    <span className="truncate">{AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.decidedBy}</span>
+                    <span className="tabular shrink-0 font-medium text-[var(--text-secondary)]">
+                      전환 거리 {formatUnitDelta(ax.distanceToFlip, ax.unit)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </DisclosureCard>
+
+      {/* Scenario Crossroads & Event-Branching Board */}
+      <ScenarioBoard
+        scenarios={brief.scenarios}
+        onAskAi={
+          onAskAi
+            ? () =>
+                onAskAi(
+                  'signal',
+                  '현재 가장 유력한 시나리오와 대안 시나리오, 다가오는 공식 이벤트 결과별 파급 경로와 확인 조건을 비교 분석해 줘',
+                )
+            : undefined
+        }
+      />
+
+      {/* Breadth, Sentiment & Fear/Greed */}
+      <section className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
+        <div className="aio-card flex flex-col items-center justify-center gap-2 p-4">
+          <FearGreedGauge
+            value={macroMetrics.fearGreed?.value ?? null}
+            label="공포·탐욕 지수"
+            asOf={macroMetrics.fearGreed?.asOf}
+          />
+          {brief.macroBoard?.surveys?.fearGreed ? (
+            <div className="flex items-center gap-3 text-[11.5px] text-[var(--text-secondary)] tabular">
+              {brief.macroBoard.surveys.fearGreed.previousScore !== null ? (
+                <span>
+                  전일 {Math.round(brief.macroBoard.surveys.fearGreed.previousScore)}
+                </span>
+              ) : null}
+              {brief.macroBoard.surveys.fearGreed.previousWeek !== null ? (
+                <span>
+                  1주 전 {Math.round(brief.macroBoard.surveys.fearGreed.previousWeek)}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="aio-card flex flex-col gap-3 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">미국·한국 시장 폭 · 심리</h3>
+            <button
+              type="button"
+              onClick={onOpenBreadth}
+              className="cursor-pointer border-0 bg-transparent p-0 text-[11.5px] font-semibold text-[var(--accent)] hover:underline"
+            >
+              상세 차트 →
+            </button>
+          </div>
+          <div className="space-y-2.5 text-[13px]">
+            {(brief.marketBreadth?.indices ?? []).map((idx) => (
+              <div
+                key={idx.id}
+                className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2 last:border-b-0 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium text-[var(--text-primary)]">{idx.name} (SMA50)</div>
+                  <div className="tabular text-[11px] text-[var(--text-muted)]">
+                    SMA20 {idx.sma20Pct?.toFixed(1) ?? '—'}% · SMA200 {idx.sma200Pct?.toFixed(1) ?? '—'}%
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="tabular font-bold text-[var(--text-primary)]">
+                    {idx.sma50Pct !== null ? `${idx.sma50Pct.toFixed(1)}%` : '—'}
+                  </span>
+                  <StatusBadge
+                    tone={
+                      idx.sma50Pct === null
+                        ? 'muted'
+                        : idx.sma50Pct >= 50
+                          ? 'good'
+                          : idx.sma50Pct >= 35
+                            ? 'warn'
+                            : 'bad'
+                    }
+                  >
+                    {idx.sma50Pct === null ? '없음' : idx.sma50Pct >= 50 ? '양호' : idx.sma50Pct >= 35 ? '주의' : '약세'}
+                  </StatusBadge>
+                </div>
+              </div>
+            ))}
+
+            {brief.macroBoard?.surveys?.aaii ? (
+              <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-2 text-[11.5px] tabular">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[var(--text-secondary)]">AAII 개인 투자심리</span>
+                  <span className="text-[var(--text-muted)]">참고 · {brief.macroBoard.surveys.aaii.asOf}</span>
+                </div>
+                <div className="mt-1 flex items-center justify-between text-[var(--text-primary)]">
+                  <span>강세 {brief.macroBoard.surveys.aaii.bullish}%</span>
+                  <span>중립 {brief.macroBoard.surveys.aaii.neutral}%</span>
+                  <span>약세 {brief.macroBoard.surveys.aaii.bearish}%</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Rebound / FTD 6-stage Tracker reconciled with authoritative rallyTracking */}
+        <div className="aio-card flex flex-col gap-3 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">반등 · 확인 상승일(FTD)</h3>
+            {reboundInfo.hasHalfDayCaveat ? (
+              <StatusBadge tone="warn">반일장 주의</StatusBadge>
+            ) : brief.rallyTracking ? (
+              <StatusBadge
+                tone={
+                  brief.rallyTracking.phase === 'confirmed'
+                    ? (brief.rallyTracking.distributionDays ?? 0) >= 6
+                      ? 'bad'
+                      : 'good'
+                    : brief.rallyTracking.phase === 'attempt'
+                      ? 'warn'
+                      : 'muted'
+                }
+              >
+                {brief.rallyTracking.phaseLabel}
+              </StatusBadge>
+            ) : null}
+          </div>
+          {brief.rallyTracking || (reboundInfo.tracker && reboundInfo.tracker.inEpisode) ? (
+            <ol className="m-0 flex list-none flex-col gap-1.5 p-0 text-[12px]">
+              {(() => {
+                const rt = brief.rallyTracking;
+                const distDays = rt?.distributionDays ?? null;
+                const stages = [
+                  {
+                    id: 'low',
+                    name: '기준 저점',
+                    met: rt?.baseLowDate ? true : (reboundInfo.tracker?.stages[0]?.met ?? null),
+                    valueText: rt?.baseLowDate ?? reboundInfo.tracker?.stages[0]?.valueText ?? '—',
+                  },
+                  {
+                    id: 'attempt',
+                    name: '랠리 경과',
+                    met: rt?.rallyDay != null && rt.rallyDay >= 1 ? true : (reboundInfo.tracker?.stages[1]?.met ?? null),
+                    valueText:
+                      rt?.rallyDay != null
+                        ? `저점 후 ${rt.rallyDay}일째`
+                        : reboundInfo.tracker?.stages[1]?.valueText ?? '—',
+                  },
+                  {
+                    id: 'ftd',
+                    name: '확인 상승일(FTD)',
+                    met: rt
+                      ? rt.phase === 'confirmed'
+                      : (reboundInfo.tracker?.stages[2]?.met ?? null),
+                    valueText: rt
+                      ? rt.phase === 'confirmed'
+                        ? `${rt.lastFtdDate ?? '확인'} · 분배일 ${distDays ?? '—'}일`
+                        : '미확인 (대기)'
+                      : reboundInfo.tracker?.stages[2]?.valueText ?? '—',
+                  },
+                  {
+                    id: 'breadth',
+                    name: '시장 폭 확산',
+                    met:
+                      macroMetrics.breadth50?.value != null
+                        ? macroMetrics.breadth50.value >= 50
+                        : null,
+                    valueText:
+                      macroMetrics.breadth50?.value != null
+                        ? `50일선 위 ${macroMetrics.breadth50.value.toFixed(1)}% (기준 50%)`
+                        : '—',
+                  },
+                  {
+                    id: 'reentry',
+                    name: '중기 추세 회복',
+                    met: b200Rounded !== null ? b200Rounded >= 50 : null,
+                    valueText:
+                      b200Rounded !== null
+                        ? `200일선 위 ${b200Rounded}%`
+                        : '200일선 자료 대기',
+                  },
+                  {
+                    id: 'persist',
+                    name: '안착·분배 관리',
+                    met:
+                      distDays !== null && b200Rounded !== null
+                        ? distDays <= 4 && b200Rounded >= 60
+                        : null,
+                    valueText:
+                      distDays !== null
+                        ? distDays >= 6
+                          ? `분배 ${distDays}일 과다 · 선별 대응`
+                          : `분배 ${distDays}일 · 60%+ 확산 대기`
+                        : '추세 안착 확인 대기',
+                  },
+                ];
+                return stages.map((st, idx) => (
+                  <li
+                    key={st.id}
+                    className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2.5 py-1.5"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                      {st.met === true ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-good)]" />
+                      ) : st.met === false ? (
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[var(--status-warn)]" />
+                      ) : (
+                        <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                      )}
+                      {idx + 1}. {st.name}
+                    </span>
+                    <span className="tabular truncate text-right text-[11.5px] text-[var(--text-secondary)]">
+                      {st.valueText}
+                    </span>
+                  </li>
+                ));
+              })()}
+            </ol>
+          ) : (
+            <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-6 text-center text-[12px] text-[var(--text-secondary)]">
+              현재 활성화된 하락·반등 추적 에피소드가 없거나 거래량 시계열이 비어 있습니다.
+            </div>
+          )}
+          {reboundInfo.hasHalfDayCaveat ? (
+            <p className="m-0 text-[11px] text-[var(--status-warn)]">
+              최근 구간에 NYSE 반일장(조기 마감)이 포함되어 거래량 증가 판단에 유의해야 합니다.
+            </p>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  );
+}

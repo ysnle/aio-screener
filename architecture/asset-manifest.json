@@ -1,24 +1,21 @@
 {
-  "schemaVersion": "asset-manifest-v1",
+  "schemaVersion": "asset-manifest-v2",
   "appRevision": "v61.18",
   "evidenceRevision": "evidence-contract:v1+inferred-claim:v1+reconciliation:v2+page-timeline:v1",
   "workerRevision": "sw:v61.18",
   "immutableRuntime": [
-    "index.html",
-    "js/aio-core.js",
-    "js/aio-data.js",
-    "js/aio-ui.js",
-    "js/aio-chat.js",
-    "js/aio-glossary.js",
-    "js/aio-pages.js",
-    "js/aio-kr-data.js",
-    "js/aio-workspace.js",
+    "v2/apps/web/index.html",
+    "v2/apps/web/src/**",
+    "v2/packages/contracts/src/**",
+    "v2/packages/domain/src/**",
+    "v2/apps/pipeline/src/**",
+    "content/registries/*.json",
     "src/**/*.js"
   ],
   "rollback": {
     "strategy": "revision-pinned",
     "appDataIndependent": true,
     "workerCacheIndependent": true,
-    "lastKnownGood": "v53.17"
+    "lastKnownGood": "v61.18"
   }
 }

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { asIsoDay, type IsoDay, type IsoTimestamp } from '@aio/contracts';
+import type { IsoTimestamp } from '@aio/contracts';
 
 export function readJsonFile<T>(filePath: string): T {
   return JSON.parse(readFileSync(filePath, 'utf8')) as T;
@@ -45,10 +45,6 @@ export function nonEmptyStringOrNull(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
-}
-
-export function validIsoDayOrNull(value: unknown): IsoDay | null {
-  return asIsoDay(value);
 }
 
 export function validHttpUrlOrUndefined(value: unknown): string | undefined {

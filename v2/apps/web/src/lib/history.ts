@@ -109,22 +109,3 @@ export function extractSeriesTail(
   }
   return out.reverse();
 }
-
-export function seriesRangePosition(
-  history: ColumnarHistory | null | undefined,
-  key: string,
-  lookback = 252,
-  through?: IsoDay,
-): number | null {
-  const tail = extractSeriesTail(history, key, lookback, through);
-  if (tail.length < 10) return null;
-  let min = Infinity;
-  let max = -Infinity;
-  for (const pt of tail) {
-    if (pt.value < min) min = pt.value;
-    if (pt.value > max) max = pt.value;
-  }
-  const last = tail[tail.length - 1];
-  if (!last || max <= min) return null;
-  return (last.value - min) / (max - min);
-}

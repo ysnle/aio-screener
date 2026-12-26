@@ -13,16 +13,13 @@ import { MANUAL_ARTIFACTS, ARTIFACT_FRESHNESS } from '../src/data/contracts/arti
 import { ARTIFACTS, RESEARCH_REFERENCE } from '../src/data/artifact-registry.js';
 import { shortDate } from '../src/domain/content/date-labels.js';
 import { RESEARCH_WORDS } from '../src/domain/research/words.js';
-import { researchReferenceBlock } from '../src/ui/components/research-reference.js';
 import { claim, figureRangeText, say } from '../src/domain/shared/claim.js';
 import { unclaimedFigures } from './lib/claim-validate.mjs';
 import { aiFundingChain, FUNDING_CHAIN_LINK_IDS, FUNDING_CHAIN_RESEARCH_GROUPS, fundingChainFactLines, marketReadingFundingLines } from '../src/domain/themes/ai-funding-chain.js';
 import { FUNDING_CHAIN_WORDS } from '../src/domain/content/funding-chain-words.js';
-import { fundingChainBlock, fundingChainPointer } from '../src/ui/components/ai-funding-chain.js';
 import { buildBigtechCashflow } from './fetch-bigtech-cashflow.mjs';
 import { BIGTECH_ISSUERS, HYPERSCALERS } from '../src/domain/fundamental/quarterly-cashflow.js';
 import { buildMacroChapters, creditYields } from '../src/domain/macro/macro-chapters.js';
-import { createFakeDocument } from './lib/fake-dom.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -98,21 +95,6 @@ check('v60.59 the stock page keeps only its own ticker\'s rows', entityView.rows
 const lines = researchFactLines(artifact([item({})]), { nowMs: NOW });
 check('v60.59 an AI fact line is dated, names its basis and says it is outside the scores', lines.length === 1 && lines[0].includes(`기준일 ${dayBefore(2)}`) && /점수에 넣지 않음/.test(lines[0]) && /오라클 5년 CDS 120bp/.test(lines[0]), lines[0]);
 
-// ── Rendering: labelled, dated, sources folded, nothing for no row ─────────
-{
-  const doc = createFakeDocument();
-  const view = researchReference(artifact([item({ asOf: dayBefore(RESEARCH_STALE_DAYS + 2) })]), { nowMs: NOW });
-  const block = researchReferenceBlock(doc, view);
-  const text = block?.textContent || '';
-  // v60.75: the kicker moved from the face to the block's name and hover (owner 2026-11-30, secondary labels cut).
-  check('v60.59 the block says the rows are researched with their own dates', block?.getAttribute?.('aria-label') === RESEARCH_WORDS.kicker && !text.startsWith(RESEARCH_WORDS.kicker), text);
-  check('v60.86 a stale row shows value, change (v61.02: in %p) and a neutral dated label; 갱신 전 is the date\'s hover, not face text', /1\.20%p · .*대비 \+0\.20%p · \d+\/\d+ 기준 — 조달 부담/.test(text) && !/\dbp/.test(text) && !text.includes(RESEARCH_WORDS.stale)
-    && /^갱신 전: /.test(block?.querySelector?.('.research-ref__date')?.title || ''), text);
-  const fold = block?.querySelector?.('details');
-  check('v60.59 sources sit in a 데이터 출처 fold, not on the face', fold?.dataset?.foldKind === 'sources' && /공개 자료/.test(fold.textContent) && !/공개 자료/.test(text.slice(0, text.indexOf('데이터 출처'))));
-  check('v60.59 no current row renders nothing (no empty frame)', researchReferenceBlock(doc, researchReference(empty, { nowMs: NOW })) === null);
-}
-
 // ── Formats through the claim layer: ranges and signed flows ───────────────
 {
   const range = (unit, lo, hi, digits) => figureRangeText({ unit, value: lo, digits }, { unit, value: hi, digits });
@@ -167,17 +149,6 @@ check('v60.59 an AI fact line is dated, names its basis and says it is outside t
   const reading = marketReadingFundingLines({ cashflow, macroHistory, research, nowMs: NOW });
   check('v60.59 the market reading gets the chain plus the groups it does not carry, no researched row twice', reading.filter((line) => line.includes('오라클 5년 CDS')).length === 1
     && reading.filter((line) => line.includes('주식형 펀드 자금')).length === 1 && !FUNDING_CHAIN_RESEARCH_GROUPS.includes('fund-flows'), reading.join('\n'));
-  // Rendering: seven numbered links, the empty one says so, the researched rows carry the quiet mark.
-  const doc = createFakeDocument();
-  const block = fundingChainBlock(doc, chain, { id: 'fc' });
-  const links = block?.querySelectorAll?.('.funding-chain__link') || [];
-  check('v60.59 the block draws seven numbered links in order', links.length === 7 && [...links].map((li) => li.dataset.link).join() === FUNDING_CHAIN_LINK_IDS.join());
-  check('v60.59 the empty link prints 확인된 자료 없음 and no state tag', /확인된 자료 없음/.test([...links][4]?.textContent || '') && !([...links][4]?.querySelector?.('.funding-chain__state')));
-  check('v60.59 a researched row carries the 조사 mark, an automated one does not', [...block.querySelectorAll('.funding-chain__row')].every((row) => (row.dataset.kind === 'researched') === !!row.querySelector('.funding-chain__mark')));
-  check('v60.59 the folds are a raw table, the method and the sources', [...block.querySelectorAll('details')].map((fold) => fold.dataset.foldKind).join() === 'raw-table,method,sources');
-  check('v60.59 nothing loaded draws no block and no pointer', fundingChainBlock(doc, aiFundingChain({ nowMs: NOW })) === null && fundingChainPointer(doc, aiFundingChain({ nowMs: NOW })) === null);
-  check('v60.59 the pointer on other screens is one line with the chain\'s count and a way to 테마와 섹터', /^AI 자금 조달 사슬: 자동 집계 고리 4개 중 1개 부담 커짐/.test(fundingChainPointer(doc, chain)?.textContent || '')
-    && fundingChainPointer(doc, chain)?.querySelector?.('button')?.dataset?.arg === 'themes');
   // 매크로's credit chapter: the yields slot is empty-safe until the producer publishes the effective yields.
   check('v60.59 the credit chapter\'s yields slot is empty without the series and filled with them', creditYields(null).length === 0 && creditYields(macroHistory).length === 0
     && creditYields({ series: { ...macroHistory.series, hyYield: seriesOf(8, 0.01) } })[0]?.value === '8.29% (20거래일 +20bp)', JSON.stringify(creditYields({ series: { ...macroHistory.series, hyYield: seriesOf(8, 0.01) } })));
@@ -187,7 +158,7 @@ check('v60.59 an AI fact line is dated, names its basis and says it is outside t
 
 // ── Boundary: who reads the read model ─────────────────────────────────────
 // The funding chain reads the rows to show them and to keep them out of its state words (asserted above).
-const READERS = new Set(['src/domain/research/reference.js', 'src/domain/themes/ai-funding-chain.js', 'src/data/research-reference.js', 'src/ui/components/research-reference.js', 'scripts/ci-research-reference-check.mjs']);
+const READERS = new Set(['src/domain/research/reference.js', 'src/domain/themes/ai-funding-chain.js', 'scripts/ci-research-reference-check.mjs']);
 const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] });
 const importers = [...walk('src'), ...walk('scripts')].filter((path) => /domain\/research\/reference\.js['"]/.test(read(path)) && !READERS.has(relative(root, join(root, path)).replace(/\\/g, '/')));
 // The AI market-reading producer may import researchFactLines; nothing that scores, ranks or charts may.

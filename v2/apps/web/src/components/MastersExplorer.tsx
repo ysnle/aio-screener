@@ -7,22 +7,28 @@ import {
   PieChart,
   Search,
   Sparkles,
-  Users,
 } from 'lucide-react';
-import type { LibrarySnapshot } from '@aio/contracts';
 import { useMasterShard } from '@/data/hooks';
-import type { MasterShard } from '@/data/snapshot-client';
 import { DataBoundary } from '@/components/DataBoundary';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
   decodeHtmlEntities,
   formatCompactMoney,
   formatFullDate,
-  MASTER_ACTION_KO,
 } from '@/lib/format';
-
-type MasterSummary = LibrarySnapshot['masters'][number];
-type HoldingRow = MasterShard['holdings'][number];
+import {
+  actionBadgeTone,
+  ConcentrationDonutSvg,
+  getStyleGroup,
+  getStyleMeta,
+  normalizeShardHoldings,
+  STYLE_GROUPS,
+  type ManagerSort,
+  type MasterSummary,
+  type StyleGroupId,
+} from './masters/masters-utils';
+import { MastersComparePanel } from './masters/MastersComparePanel';
+import { MastersHoldingsTable } from './masters/MastersHoldingsTable';
 
 interface MastersExplorerProps {
   readonly snapshotId: string | null;
@@ -30,256 +36,6 @@ interface MastersExplorerProps {
   readonly selectedManagerId: string;
   readonly onSelectManager: (id: string) => void;
   readonly onAskAi?: (prompt: string) => void;
-}
-
-type StyleGroupId = 'all' | 'legend' | 'activist' | 'tech' | 'quant' | 'giant';
-type ActionBucket = 'new' | 'increased' | 'held' | 'reduced' | 'unknown';
-type ActionFilter = 'all' | 'buy' | 'reduced' | 'held';
-type ManagerSort = 'aum' | 'focused' | 'name';
-
-const STYLE_GROUPS: readonly {
-  readonly id: StyleGroupId;
-  readonly label: string;
-  readonly color: string;
-  readonly hint: string;
-}[] = [
-  { id: 'all', label: '전체', color: 'var(--accent)', hint: '전체 13F 공시 기관' },
-  { id: 'legend', label: '전설·매크로', color: '#2563eb', hint: '가치·거시 장기 투자자' },
-  { id: 'activist', label: '행동주의·집중', color: '#7c3aed', hint: '소수 종목 집중·지배구조' },
-  { id: 'tech', label: '테크·성장·AI', color: '#0d9488', hint: 'AI·소프트웨어·성장주' },
-  { id: 'quant', label: '퀀트·멀티', color: '#d97706', hint: '시스템·멀티전략 헤지펀드' },
-  { id: 'giant', label: '초대형 패시브·은행', color: '#64748b', hint: '초대형 자산운용사·IB' },
-];
-
-const MANAGER_STYLE_MAP: Readonly<Record<string, Exclude<StyleGroupId, 'all'>>> = {
-  // 초대형 패시브·은행
-  'blackrock-inc': 'giant',
-  'vanguard-group': 'giant',
-  'state-street-investment-management': 'giant',
-  'jpmorgan-chase': 'giant',
-  'goldman-sachs-group': 'giant',
-  citigroup: 'giant',
-  'fidelity-fmr': 'giant',
-  'capital-international-investors': 'giant',
-  't-rowe-price': 'giant',
-  'wellington-management': 'giant',
-  'dimensional-fund-advisors': 'giant',
-  // 전설·매크로
-  'berkshire-hathaway': 'legend',
-  'duquesne-family-office': 'legend',
-  'bridgewater-associates': 'legend',
-  'soros-fund-management': 'legend',
-  'appaloosa-management': 'legend',
-  'oaktree-capital-management': 'legend',
-  'baupost-group': 'legend',
-  'scion-asset-management': 'legend',
-  'fisher-asset-management': 'legend',
-  'harvard-management-company': 'legend',
-  // 행동주의·집중
-  'pershing-square': 'activist',
-  'trian-fund-management': 'activist',
-  'third-point': 'activist',
-  'elliott-investment-management': 'activist',
-  'starboard-value': 'activist',
-  'valueact-holdings': 'activist',
-  'tci-fund-management': 'activist',
-  // 퀀트·멀티
-  'citadel-advisors': 'quant',
-  'millennium-management': 'quant',
-  'renaissance-technologies': 'quant',
-  'two-sigma-investments': 'quant',
-  'tudor-investment': 'quant',
-  // 테크·성장·AI
-  'tiger-global-management': 'tech',
-  'viking-global-investors': 'tech',
-  'ark-investment-management': 'tech',
-  'situational-awareness': 'tech',
-  'mark-minervini': 'tech',
-};
-
-function getStyleGroup(managerId: string): Exclude<StyleGroupId, 'all'> {
-  return MANAGER_STYLE_MAP[managerId] ?? 'legend';
-}
-
-function getStyleMeta(groupId: Exclude<StyleGroupId, 'all'>) {
-  return STYLE_GROUPS.find((g) => g.id === groupId) ?? STYLE_GROUPS[1]!;
-}
-
-interface NormalizedHolding {
-  readonly key: string;
-  readonly rank: number;
-  readonly symbol: string;
-  readonly name: string;
-  readonly cusip: string;
-  readonly valueUsd: number | null;
-  readonly weightPct: number | null;
-  readonly changePct: number | null;
-  readonly actionBucket: ActionBucket;
-  readonly actionLabel: string;
-}
-
-function classifyAction(h: HoldingRow): { bucket: ActionBucket; label: string } {
-  const raw = (h.action ?? h.activity ?? h.status ?? '').trim();
-  const upper = raw.toUpperCase();
-
-  if (upper === 'NEW' || raw === '신규' || raw.includes('신규')) {
-    return { bucket: 'new', label: '신규' };
-  }
-  if (
-    upper === 'ADDED' ||
-    upper === 'INCREASED' ||
-    raw === '확대' ||
-    raw === '증액' ||
-    raw === '추가' ||
-    raw.includes('확대') ||
-    raw.includes('증액')
-  ) {
-    return { bucket: 'increased', label: raw === '증액' ? '증액' : '확대' };
-  }
-  if (
-    upper === 'REDUCED' ||
-    upper === 'SOLD' ||
-    raw === '축소' ||
-    raw === '감액' ||
-    raw === '매도' ||
-    raw.includes('축소') ||
-    raw.includes('매도')
-  ) {
-    return { bucket: 'reduced', label: upper === 'SOLD' || raw === '매도' ? '전량매도' : '축소' };
-  }
-  if (upper === 'HELD' || upper === 'UNCHANGED' || raw === '유지') {
-    return { bucket: 'held', label: '유지' };
-  }
-
-  const chg = h.changePct ?? h.deltaPct ?? null;
-  if (typeof chg === 'number' && Number.isFinite(chg)) {
-    if (chg > 0.5) return { bucket: 'increased', label: '확대' };
-    if (chg < -0.5) return { bucket: 'reduced', label: '축소' };
-    return { bucket: 'held', label: '유지' };
-  }
-
-  const mapped = MASTER_ACTION_KO[upper];
-  if (mapped) return { bucket: 'unknown', label: mapped };
-  return { bucket: 'unknown', label: raw || '—' };
-}
-
-function normalizeShardHoldings(
-  shard: MasterShard | null,
-  fallbackTotalUsd: number | null,
-): readonly NormalizedHolding[] {
-  if (!shard) return [];
-  const rawRows = shard.holdings.length > 0 ? shard.holdings : (shard.topHoldings ?? []);
-  const totalUsd = shard.totalValueUsd ?? fallbackTotalUsd ?? null;
-
-  return rawRows.map((h, i) => {
-    const symbol = (h.symbol ?? h.ticker ?? '').trim().toUpperCase();
-    const cusip = (h.cusip ?? '').trim().toUpperCase();
-    const name = decodeHtmlEntities(h.name ?? h.issuer ?? '—');
-    const valueUsd = h.valueUsd ?? h.value ?? null;
-    const weightPct =
-      h.weightPct ??
-      h.weight ??
-      (valueUsd !== null && totalUsd !== null && totalUsd > 0 ? (valueUsd / totalUsd) * 100 : null);
-    const changePct = h.changePct ?? h.deltaPct ?? null;
-    const { bucket, label } = classifyAction(h);
-    const key = symbol || cusip || name.toUpperCase();
-
-    return {
-      key,
-      rank: h.rank ?? i + 1,
-      symbol,
-      name,
-      cusip,
-      valueUsd,
-      weightPct,
-      changePct,
-      actionBucket: bucket,
-      actionLabel: label,
-    };
-  });
-}
-
-function actionBadgeTone(bucket: ActionBucket): 'accent' | 'good' | 'warn' | 'muted' {
-  switch (bucket) {
-    case 'new':
-      return 'accent';
-    case 'increased':
-      return 'good';
-    case 'reduced':
-      return 'warn';
-    default:
-      return 'muted';
-  }
-}
-
-function ConcentrationDonutSvg({
-  top5Pct,
-  top6to10Pct,
-  restPct,
-}: {
-  readonly top5Pct: number;
-  readonly top6to10Pct: number;
-  readonly restPct: number;
-}) {
-  const r = 46;
-  const cx = 62;
-  const cy = 62;
-  const circ = 2 * Math.PI * r;
-
-  const segments = [
-    { label: 'Top 5', pct: Math.max(0, Math.min(100, top5Pct)), color: '#2563eb' },
-    { label: 'Top 6~10', pct: Math.max(0, Math.min(100 - top5Pct, top6to10Pct)), color: '#0d9488' },
-    { label: '기타', pct: Math.max(0, restPct), color: '#94a3b8' },
-  ];
-
-  let offset = 0;
-
-  return (
-    <svg
-      viewBox="0 0 124 124"
-      className="h-[118px] w-[118px] shrink-0"
-      role="img"
-      aria-label={`상위 5종목 집중도 ${top5Pct.toFixed(1)}%, 상위 6~10종목 ${top6to10Pct.toFixed(1)}%, 기타 ${restPct.toFixed(1)}%`}
-    >
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--bg-subtle)" strokeWidth={14} />
-      {segments.map((seg) => {
-        if (seg.pct <= 0.1) return null;
-        const len = (seg.pct / 100) * circ;
-        const dashOffset = -offset;
-        offset += len;
-        return (
-          <circle
-            key={seg.label}
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke={seg.color}
-            strokeWidth={14}
-            strokeDasharray={`${len} ${circ - len}`}
-            strokeDashoffset={dashOffset}
-            transform={`rotate(-90 ${cx} ${cy})`}
-          />
-        );
-      })}
-      <text
-        x={cx}
-        y={cy - 4}
-        textAnchor="middle"
-        className="fill-[var(--text-primary)] font-mono text-[15px] font-bold"
-      >
-        {top5Pct.toFixed(0)}%
-      </text>
-      <text
-        x={cx}
-        y={cy + 13}
-        textAnchor="middle"
-        className="fill-[var(--text-muted)] text-[9.5px] font-semibold"
-      >
-        Top 5 집중도
-      </text>
-    </svg>
-  );
 }
 
 export function MastersExplorer({
@@ -292,11 +48,6 @@ export function MastersExplorer({
   const [styleFilter, setStyleFilter] = useState<StyleGroupId>('all');
   const [managerSearch, setManagerSearch] = useState('');
   const [managerSort, setManagerSort] = useState<ManagerSort>('aum');
-  const [holdingSearch, setHoldingSearch] = useState('');
-  const [actionFilter, setActionFilter] = useState<ActionFilter>('all');
-  const [showAllRows, setShowAllRows] = useState(false);
-
-  // Side-by-side comparison mode
   const [compareMode, setCompareMode] = useState(false);
   const [compareManagerId, setCompareManagerId] = useState<string>('');
 
@@ -310,8 +61,7 @@ export function MastersExplorer({
       giant: 0,
     };
     for (const m of masters) {
-      const g = getStyleGroup(m.id);
-      counts[g] += 1;
+      counts[getStyleGroup(m.id)] += 1;
     }
     return counts;
   }, [masters]);
@@ -349,7 +99,6 @@ export function MastersExplorer({
       const found = masters.find((m) => m.id === compareManagerId);
       if (found) return found;
     }
-    // Default smart peer: Druckenmiller, or Situational Awareness if Druckenmiller is selected
     const preferredOrder = [
       'duquesne-family-office',
       'situational-awareness',
@@ -376,12 +125,6 @@ export function MastersExplorer({
     [primaryShard.data, selectedManager?.totalValueUsd],
   );
 
-  const compareRows = useMemo(
-    () => normalizeShardHoldings(compareShard.data, resolvedCompareManager?.totalValueUsd ?? null),
-    [compareShard.data, resolvedCompareManager?.totalValueUsd],
-  );
-
-  // Concentration & action stats for primary manager
   const portfolioStats = useMemo(() => {
     const top10 = primaryRows.slice(0, 10);
     const top5Pct = primaryRows.slice(0, 5).reduce((sum, r) => sum + (r.weightPct ?? 0), 0);
@@ -401,7 +144,6 @@ export function MastersExplorer({
 
     const concentrationLabel =
       top5Pct >= 60 ? '초집중 베팅형' : top5Pct >= 35 ? '핵심 집중형' : '광범위 분산형';
-
     const maxTopWeight = Math.max(...top10.map((r) => r.weightPct ?? 0), 1);
 
     return {
@@ -419,75 +161,6 @@ export function MastersExplorer({
     };
   }, [primaryRows]);
 
-  // Overlap calculation for 2-manager comparison
-  const comparisonOverlap = useMemo(() => {
-    if (!compareMode || primaryRows.length === 0 || compareRows.length === 0) {
-      return { overlaps: [], compareTop5Pct: 0 };
-    }
-    // Aggregate by normalized key (handles multiple share classes / entries cleanly)
-    const mapB = new Map<string, { row: NormalizedHolding; totalWeight: number }>();
-    for (const r of compareRows) {
-      const prev = mapB.get(r.key);
-      if (prev) {
-        mapB.set(r.key, { row: prev.row, totalWeight: prev.totalWeight + (r.weightPct ?? 0) });
-      } else {
-        mapB.set(r.key, { row: r, totalWeight: r.weightPct ?? 0 });
-      }
-    }
-
-    const seen = new Set<string>();
-    const overlaps: {
-      readonly key: string;
-      readonly symbol: string;
-      readonly name: string;
-      readonly weightA: number;
-      readonly weightB: number;
-      readonly actionA: string;
-      readonly actionB: string;
-    }[] = [];
-
-    for (const rA of primaryRows) {
-      if (seen.has(rA.key)) continue;
-      const matchB = mapB.get(rA.key);
-      if (matchB) {
-        seen.add(rA.key);
-        const totalWeightA = primaryRows
-          .filter((x) => x.key === rA.key)
-          .reduce((s, x) => s + (x.weightPct ?? 0), 0);
-        overlaps.push({
-          key: rA.key,
-          symbol: rA.symbol || matchB.row.symbol,
-          name: rA.name,
-          weightA: totalWeightA,
-          weightB: matchB.totalWeight,
-          actionA: rA.actionLabel,
-          actionB: matchB.row.actionLabel,
-        });
-      }
-    }
-
-    overlaps.sort((a, b) => b.weightA + b.weightB - (a.weightA + a.weightB));
-    const compareTop5Pct = compareRows.slice(0, 5).reduce((s, r) => s + (r.weightPct ?? 0), 0);
-    return { overlaps, compareTop5Pct };
-  }, [compareMode, compareRows, primaryRows]);
-
-  // Filtered full holdings table
-  const filteredHoldings = useMemo(() => {
-    const q = holdingSearch.trim().toLowerCase();
-    return primaryRows.filter((r) => {
-      if (actionFilter === 'buy' && r.actionBucket !== 'new' && r.actionBucket !== 'increased') return false;
-      if (actionFilter === 'reduced' && r.actionBucket !== 'reduced') return false;
-      if (actionFilter === 'held' && r.actionBucket !== 'held') return false;
-      if (!q) return true;
-      return (
-        r.symbol.toLowerCase().includes(q) ||
-        r.name.toLowerCase().includes(q) ||
-        r.cusip.toLowerCase().includes(q)
-      );
-    });
-  }, [actionFilter, holdingSearch, primaryRows]);
-
-  const displayedHoldings = showAllRows ? filteredHoldings : filteredHoldings.slice(0, 40);
   const selectedStyle = selectedManager ? getStyleMeta(getStyleGroup(selectedManager.id)) : STYLE_GROUPS[1]!;
 
   return (
@@ -586,12 +259,7 @@ export function MastersExplorer({
               <button
                 key={m.id}
                 type="button"
-                onClick={() => {
-                  onSelectManager(m.id);
-                  setShowAllRows(false);
-                  setHoldingSearch('');
-                  setActionFilter('all');
-                }}
+                onClick={() => onSelectManager(m.id)}
                 className={`flex cursor-pointer flex-col justify-between gap-1.5 rounded-[var(--radius-control)] border p-2.5 text-left transition-all ${
                   isSelected
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/70 shadow-xs'
@@ -720,7 +388,6 @@ export function MastersExplorer({
 
             {/* Visual Grid: Top-10 Horizontal Bar Chart + Concentration Donut & Action Breakdown */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              {/* Left: WOLF-Style Top 10 Horizontal Weight Bar Chart */}
               <section className="aio-card flex flex-col gap-3 p-4 sm:p-5 lg:col-span-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h4 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
@@ -810,7 +477,6 @@ export function MastersExplorer({
                 )}
               </section>
 
-              {/* Right: Concentration Donut + Quarterly Activity Stacked Bar */}
               <div className="flex flex-col gap-4 lg:col-span-5">
                 <section className="aio-card flex flex-col gap-3 p-4 sm:p-5">
                   <div className="flex items-center gap-2">
@@ -938,285 +604,23 @@ export function MastersExplorer({
               </div>
             </div>
 
-            {/* 3. Side-by-Side 2-Manager Comparison Panel */}
             {compareMode && resolvedCompareManager ? (
-              <section className="aio-card border-2 border-[var(--accent)]/40 p-4 sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                    <h4 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                      두 대가의 공통 보유 종목 비교
-                    </h4>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[12px] font-semibold text-[var(--text-secondary)]">비교 대상:</span>
-                    <select
-                      value={resolvedCompareManager.id}
-                      onChange={(e) => setCompareManagerId(e.target.value)}
-                      aria-label="비교할 두 번째 운용사 선택"
-                      className="h-8 max-w-[300px] rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[12.5px] font-semibold text-[var(--text-primary)]"
-                    >
-                      {masters
-                        .filter((m) => m.id !== selectedManager.id)
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {decodeHtmlEntities(m.firm)} — {decodeHtmlEntities(m.name)}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Paired KPI comparison strip */}
-                <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-[var(--radius-control)] border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 p-3">
-                    <div className="text-[11px] font-bold text-[var(--accent)]">기준 기관 A</div>
-                    <div className="text-[14px] font-bold text-[var(--text-primary)]">
-                      {decodeHtmlEntities(selectedManager.firm)}
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-3 text-[12px] tabular text-[var(--text-secondary)]">
-                      <span>AUM {formatCompactMoney(selectedManager.totalValueUsd, 'USD')}</span>
-                      <span>{selectedManager.holdingCount.toLocaleString('en-US')}종목</span>
-                      <span>Top 5 {portfolioStats.top5Pct.toFixed(1)}%</span>
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--radius-control)] border border-[var(--status-good)]/35 bg-[var(--status-good-bg)]/50 p-3">
-                    <div className="text-[11px] font-bold text-[var(--status-good)]">비교 기관 B</div>
-                    <div className="text-[14px] font-bold text-[var(--text-primary)]">
-                      {decodeHtmlEntities(resolvedCompareManager.firm)}
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-3 text-[12px] tabular text-[var(--text-secondary)]">
-                      <span>AUM {formatCompactMoney(resolvedCompareManager.totalValueUsd, 'USD')}</span>
-                      <span>{resolvedCompareManager.holdingCount.toLocaleString('en-US')}종목</span>
-                      <span>
-                        Top 5 {compareShard.status === 'ready' ? `${comparisonOverlap.compareTop5Pct.toFixed(1)}%` : '…'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <DataBoundary
-                  status={compareShard.status}
-                  error={compareShard.error}
-                  asOf={compareShard.asOf}
-                  retry={compareShard.retry}
-                  skeletonHeight={120}
-                >
-                  {comparisonOverlap.overlaps.length === 0 ? (
-                    <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3.5 py-4 text-center text-[12.5px] text-[var(--text-secondary)]">
-                      공개된 상위 보유 범위에서 두 기관이 공통으로 보유한 종목이 없습니다 — 서로 다른 섹터·스타일에 집중하고 있습니다.
-                    </p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      <div className="text-[12px] font-semibold text-[var(--text-secondary)]">
-                        공통 보유 종목 <strong className="text-[var(--text-primary)]">{comparisonOverlap.overlaps.length}개</strong> 발견 (합산 비중 순)
-                      </div>
-                      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                        {comparisonOverlap.overlaps.slice(0, 12).map((ov) => {
-                          const scaleMax = Math.max(ov.weightA, ov.weightB, 5);
-                          return (
-                            <div
-                              key={ov.key}
-                              className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3"
-                            >
-                              <div className="mb-2 flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-1.5">
-                                  {ov.symbol ? (
-                                    <Link
-                                      to={`/stock/${encodeURIComponent(ov.symbol)}`}
-                                      className="font-mono text-[12.5px] font-bold text-[var(--accent)] no-underline hover:underline"
-                                    >
-                                      {ov.symbol}
-                                    </Link>
-                                  ) : null}
-                                  <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">
-                                    {ov.name}
-                                  </span>
-                                </div>
-                              </div>
-                              <div className="space-y-1.5 text-[11.5px] tabular">
-                                <div className="flex items-center gap-2">
-                                  <span className="w-6 shrink-0 font-bold text-[var(--accent)]">A</span>
-                                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-surface)]">
-                                    <div
-                                      className="h-full rounded-full bg-[#2563eb]"
-                                      style={{ width: `${Math.max(4, (ov.weightA / scaleMax) * 100)}%` }}
-                                    />
-                                  </div>
-                                  <span className="w-[44px] text-right font-mono font-semibold text-[var(--text-primary)]">
-                                    {ov.weightA.toFixed(1)}%
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="w-6 shrink-0 font-bold text-[var(--status-good)]">B</span>
-                                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-surface)]">
-                                    <div
-                                      className="h-full rounded-full bg-[#0d9488]"
-                                      style={{ width: `${Math.max(4, (ov.weightB / scaleMax) * 100)}%` }}
-                                    />
-                                  </div>
-                                  <span className="w-[44px] text-right font-mono font-semibold text-[var(--text-primary)]">
-                                    {ov.weightB.toFixed(1)}%
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </DataBoundary>
-              </section>
+              <MastersComparePanel
+                masters={masters}
+                primaryManager={selectedManager}
+                compareManager={resolvedCompareManager}
+                primaryRows={primaryRows}
+                primaryTop5Pct={portfolioStats.top5Pct}
+                compareShard={compareShard}
+                onChangeCompareManager={setCompareManagerId}
+              />
             ) : null}
 
-            {/* 4. Searchable & Action-Filterable Full Holdings Table */}
-            <section className="aio-card p-4 sm:p-5">
-              <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-baseline gap-2">
-                  <h4 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                    전체 공시 보유 종목 표 ({filteredHoldings.length}건)
-                  </h4>
-                  <span className="tabular text-[11.5px] text-[var(--text-muted)]">
-                    샤드 수록 {primaryRows.length}건
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-1" role="group" aria-label="매매 변동 필터">
-                    {(
-                      [
-                        ['all', '전체'],
-                        ['buy', '신규·확대'],
-                        ['reduced', '축소'],
-                        ['held', '유지'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setActionFilter(id)}
-                        className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-[11.5px] font-semibold ${
-                          actionFilter === id
-                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="relative w-[190px]">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-                    <input
-                      type="text"
-                      value={holdingSearch}
-                      onChange={(e) => setHoldingSearch(e.target.value)}
-                      placeholder="티커·종목명 검색"
-                      aria-label="보유 종목 검색"
-                      className="h-8 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-2.5 text-[12px]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {displayedHoldings.length === 0 ? (
-                <p className="m-0 py-6 text-center text-[13px] text-[var(--text-secondary)]">
-                  필터 조건에 맞는 보유 종목이 없습니다.
-                </p>
-              ) : (
-                <>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[660px] border-collapse text-[13px] tabular">
-                      <thead>
-                        <tr className="border-b border-[var(--border-subtle)] text-left text-[12px] text-[var(--text-secondary)]">
-                          <th className="whitespace-nowrap py-2 pr-2 font-semibold">#</th>
-                          <th className="whitespace-nowrap px-2 py-2 font-semibold">종목</th>
-                          <th className="whitespace-nowrap px-2 py-2 font-semibold">발행사</th>
-                          <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">평가액 (USD)</th>
-                          <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">비중</th>
-                          <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">전기 대비</th>
-                          <th className="whitespace-nowrap pl-2 py-2 text-right font-semibold">변동 구분</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border-subtle)]">
-                        {displayedHoldings.map((h, i) => {
-                          const wt = h.weightPct ?? 0;
-                          return (
-                            <tr key={`${h.rank}-${h.key}-${i}`} className="hover:bg-[var(--bg-subtle)]">
-                              <td className="py-2 pr-2 font-mono text-[11.5px] text-[var(--text-muted)]">
-                                {h.rank}
-                              </td>
-                              <td className="px-2 py-2 font-mono font-bold">
-                                {h.symbol ? (
-                                  <Link
-                                    to={`/stock/${encodeURIComponent(h.symbol)}`}
-                                    className="text-[var(--accent)] no-underline hover:underline"
-                                  >
-                                    {h.symbol}
-                                  </Link>
-                                ) : (
-                                  <span className="text-[var(--text-muted)]">—</span>
-                                )}
-                              </td>
-                              <td className="max-w-[260px] truncate px-2 py-2 text-[var(--text-primary)]">
-                                {h.name}
-                              </td>
-                              <td className="px-2 py-2 text-right font-medium">
-                                {formatCompactMoney(h.valueUsd, 'USD')}
-                              </td>
-                              <td className="px-2 py-2 text-right">
-                                <div className="inline-flex items-center justify-end gap-2">
-                                  <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[var(--bg-subtle)] sm:block">
-                                    <div
-                                      className="h-full rounded-full bg-[var(--accent)]"
-                                      style={{
-                                        width: `${Math.min(100, (wt / portfolioStats.maxTopWeight) * 100)}%`,
-                                      }}
-                                    />
-                                  </div>
-                                  <span className="w-[46px] text-right text-[var(--text-secondary)]">
-                                    {h.weightPct !== null ? `${h.weightPct.toFixed(2)}%` : '—'}
-                                  </span>
-                                </div>
-                              </td>
-                              <td className="px-2 py-2 text-right">
-                                <SignedPctText value={h.changePct} decimals={1} />
-                              </td>
-                              <td className="pl-2 py-2 text-right">
-                                {h.actionLabel !== '—' ? (
-                                  <StatusBadge
-                                    tone={actionBadgeTone(h.actionBucket)}
-                                    className="px-1.5 py-0 text-[11px]"
-                                  >
-                                    {h.actionLabel}
-                                  </StatusBadge>
-                                ) : (
-                                  <span className="text-[12px] text-[var(--text-muted)]">—</span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  {filteredHoldings.length > 40 ? (
-                    <div className="mt-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => setShowAllRows((v) => !v)}
-                        className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                      >
-                        {showAllRows
-                          ? '상위 40건만 접기'
-                          : `나머지 ${filteredHoldings.length - 40}건 모두 보기`}
-                      </button>
-                    </div>
-                  ) : null}
-                </>
-              )}
-            </section>
+            <MastersHoldingsTable
+              key={selectedManager.id}
+              rows={primaryRows}
+              maxTopWeight={portfolioStats.maxTopWeight}
+            />
           </div>
         ) : null}
       </DataBoundary>

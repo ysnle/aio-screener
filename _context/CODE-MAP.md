@@ -5,16 +5,29 @@ confidence: high
 auto_refresh: true
 target_version: version.json
 size_table_policy: historical-snapshot
-target_file: index.html + js/*.js + src/**/*.js + worker/*.js
-personal_provider_boundary: P1423 — src/data/providers/personal-transport.js owns FMP contracts, abort cleanup and weighted Twelve Data reservations; src/app/bootstrap.js injects quota/storage; js/aio-data.js retains thin callers.
+target_file: v2/** + content/registries/*.json + src/**/*.js + scripts/**/*.mjs + worker/*.js
+personal_provider_boundary: v1 classic browser shell (`index.html`, `js/*`, `sw.js`, `_artifacts/*`) retired; registries extracted to `content/registries/*.json` and `scripts/lib/manual-reference-expiry.mjs`.
 target_lines: refreshed after P892 gate
 current_override: P958 keeps user-supplied market commentary reference-only, blocks missing macro transmission variables rather than substituting proxies, composes cancellation/focus ownership, and separates screener factor/SEC provenance; P950 detail-loading boundary and SEC/knowledge review gates remain active
 current_checkpoint: P963 correlated public-AI browser request plus ticker empty-state/accessibility truth, route-owned native hydration, cancellation/focus ownership, full-row semantic separation, bounded LRU reuse and failed-detail recovery
 ---
 
+> **현재 코드베이스 구조 (v1 브라우저 셸 퇴역 이후)**:
+> - **`v2/` (React/TypeScript 모노레포 — 프로덕션 앱 & 스냅샷 파이프라인)**:
+>   - `v2/apps/web/`: Vite + React SPA (`pages/{Today,Market,Screener,Stock,Portfolio,Library}Page.tsx` 및 하위 모듈 `pages/{stock,market,screener,portfolio}/`, `components/{masters,ai}/`)
+>   - `v2/apps/pipeline/`: `public-data/` + `content/registries/*.json` → v2 immutable snapshot 변환기 (`convert-v1.ts` 및 `src/lib/*-builder.ts`)
+>   - `v2/packages/{contracts,domain}/`: Zod 스냅샷 스키마·순수 도메인 계산(레짐·스크리너·포트폴리오·기술적 분석·시장온도)
+>   - `v2/apps/worker/`: 차세대 Worker 대기 코드
+> - **`content/registries/*.json`**: 기존 `js/*.js`에서 분리된 순수 JSON 레지스트리(`glossary.json`, `kr-market.json`, `manual-references.json`, `news-tickers.json`, `screener-db.json`, `themes.json`, `ticker-names.json`)
+> - **`src/` (생존 400개 ESM 모듈)**: 라이브 데이터 프로듀서(`scripts/`), Cloudflare Worker(`worker/`, `cloudflare-worker-proxy.js`), 계약 검증 게이트가 직접 사용하는 도메인·데이터·AI 계약 모듈
+> - **`scripts/` & `worker/`**: GitHub Actions 데이터 수집/빌드/검증 파이프라인, `scripts/lib/manual-reference-expiry.mjs`, 라이브 Cloudflare Worker
+> - **퇴역 완료**: `index.html`, `js/*`, `sw.js`, `offline.html`, `og-image.svg`, `public-artifact-manifest.json`, `_artifacts/*`, v1 브라우저 전용 `src/` 모듈(~630개)
+>
+> 아래 v54.57~v59.69 섹션은 역사적 감사 문맥으로 보존되며, 현재 버전·파일 크기는 생성된 [CURRENT-STATE.md](CURRENT-STATE.md)를 우선한다.
+
 > **v54.57 당시 기록 (P761~P964)**: v53.7 KR 5페이지 통합 이후의 ESM architecture/data-plane 경계, native macro transmission and AI inference/deal-loop reference lenses, explicit `REFERENCE`/`BLOCKED` promotion boundaries, and the P954~P964 research-integration, cancellation, focus, screener-provenance, route-ownership, ticker empty-state, portfolio missingness, theme-detail interaction, visible-surface hygiene, correlated browser-request verification and workspace-governance rules are reflected. 아래 historical 표는 감사 문맥이며 수정 전에는 생성된 CURRENT-STATE와 현재 `rg -n` 결과를 우선한다.
 
-> 현재 버전·파일 크기는 [CURRENT-STATE.md](CURRENT-STATE.md)를 사용한다. 아래 v54.57 표와 후속 함수 위치는 과거 탐색 자료이며 현재 코드 검증 완료를 뜻하지 않는다. 실제 수정 범위는 함수명 검색으로 다시 찾는다. 전수 감사 진행률은 `../_artifacts/exhaustive-audit-20260831/coverage-summary.json`에 별도 기록한다.
+> 현재 버전·파일 크기는 [CURRENT-STATE.md](CURRENT-STATE.md)를 사용한다. 아래 v54.57 표와 후속 함수 위치는 과거 탐색 자료이며 현재 코드 검증 완료를 뜻하지 않는다. 실제 수정 범위는 함수명 검색으로 다시 찾는다.
 
 ## Historical file-size table (v54.57, 2026-08-23)
 

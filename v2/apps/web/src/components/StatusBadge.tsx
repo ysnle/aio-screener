@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { directionClass, formatSignedPct, formatSignedValue } from '@/lib/format';
+import { directionClass, formatSignedPct } from '@/lib/format';
 
 export type StatusTone = 'good' | 'warn' | 'bad' | 'muted' | 'accent';
 
@@ -51,21 +51,6 @@ export function SignedPctText({ value, decimals = 2, className = '' }: SignedPct
   return (
     <span className={`tabular font-medium ${directionClass(value)} ${className}`}>
       {formatSignedPct(value, decimals)}
-    </span>
-  );
-}
-
-interface SignedValueTextProps {
-  readonly value: number | null | undefined;
-  readonly decimals?: number;
-  readonly suffix?: string;
-  readonly className?: string;
-}
-
-export function SignedValueText({ value, decimals = 1, suffix = '', className = '' }: SignedValueTextProps) {
-  return (
-    <span className={`tabular font-medium ${directionClass(value)} ${className}`}>
-      {formatSignedValue(value, decimals, suffix)}
     </span>
   );
 }

@@ -124,8 +124,9 @@ if (process.argv.includes('--write-baseline')) {
   const PICTOGRAPH = /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u;
   const ALLOWED = /[↔↗↙▶◀★☆☰]/gu;
   const FILTER_LINE = /_AIO_PICTOGRAPH_RE|replace\(\/\[\\u\{1F300\}|if \(\/\^\(받\\\)|if \(\/\^\[📍|PICTOGRAPH|redCount = \(txt\.match/;
-  const productFiles = ['index.html'];
-  for (const dir of ['js', 'src']) {
+  const productFiles = [];
+  for (const dir of ['src']) {
+    if (!existsSync(join(root, dir))) continue;
     (function walk(rel) {
       for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
         const next = `${rel}/${entry.name}`;

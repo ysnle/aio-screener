@@ -12,7 +12,6 @@ const MARKET_PRINCIPLES_CATALOG = (await import('./lib/research-content.mjs')).r
 const { createClaimRegistry, createEvidenceRegistry, unresolvedEvidenceIds } = await import('../src/domain/knowledge/evidence.js');
 const { EDGE_TYPES, inspectKnowledgeGraph, normalizeKnowledgeEdge, normalizeKnowledgeEdges } = await import('../src/domain/knowledge/graph.js');
 const { loadKnowledgeCapabilities } = await import('../src/data/knowledge/load-capabilities.js');
-const { safeExternalHref } = await import('../src/ui/knowledge/safe-external-link.js');
 
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
@@ -99,37 +98,6 @@ assert(primaryResearchSource?.publishedAt === '2026-06-04', 'Evidence view model
 assert(primaryResearchSource?.verification === 'opened_primary_source', 'Evidence view model must preserve source verification');
 assert(Boolean(primaryResearchSource?.scope), 'Evidence view model must preserve source scope');
 assert(!('byId' in evidence), 'Evidence registry must not expose its mutable Map index');
-assert(safeExternalHref('https://www.sec.gov/Archives/test')?.startsWith('https://www.sec.gov/'), 'HTTPS source URL must be allowed');
-for (const unsafeUrl of ['javascript:alert(1)', 'data:text/html,test', 'http://example.com', 'not a url', '']) assert(safeExternalHref(unsafeUrl) === null, `Unsafe URL must be rejected: ${unsafeUrl}`);
-// v60.99: the screens that link data-supplied addresses (news rows, report causes, research and funding-chain sources,
-// event-brief articles) set every href from this one rule. An `x.href = <name>` passes only when <name> was produced by
-// safeExternalHref (or news.js's safeUrl, which is that rule) in the statements just before; a raw field
-// (`row.cause.link`, `source.url`) fails, as all eight sinks did before.
-{
-  const { readFileSync } = await import('node:fs');
-  const SINK_FILES = ['src/ui/components/home-face.js', 'src/ui/components/market-investigation.js', 'src/ui/components/research-reference.js',
-    'src/ui/components/ai-funding-chain.js', 'src/ui/components/event-briefs.js', 'src/ui/pages/news.js'];
-  const unchecked = [];
-  for (const file of SINK_FILES) {
-    const lines = readFileSync(`${root}/${file}`, 'utf8').split('\n');
-    lines.forEach((line, index) => {
-      for (const match of line.matchAll(/\.href\s*=\s*([^;]+);/g)) {
-        const value = match[1].trim();
-        const name = /^[A-Za-z_$][\w$]*$/.test(value) ? value : null;
-        // The enclosing top-level function, from its first line to the sink.
-        let start = index;
-        while (start > 0 && !/^(?:export\s+)?(?:async\s+)?function\b/.test(lines[start])) start -= 1;
-        const scope = lines.slice(start, index + 1).join('\n');
-        const produced = name && (new RegExp(`(?:const|let|var)\\s+${name}\\s*=[^;]*\\b(?:safeExternalHref|safeUrl)\\(`).test(scope)
-          || new RegExp(`safeExternalHref\\([^\\n]*\\.forEach\\(\\(${name}\\b`).test(scope));
-        if (!produced) unchecked.push(`${file}:${index + 1} ${match[0].trim()}`);
-      }
-    });
-  }
-  const newsSource = readFileSync(`${root}/src/ui/pages/news.js`, 'utf8');
-  assert(/const safeUrl = \(value\) => safeExternalHref\(value\) \|\| '';/.test(newsSource) && !/function safeUrl\(/.test(newsSource), 'news.js safeUrl must be the one external-link rule, not a copy');
-  assert(!unchecked.length, `data-supplied hrefs must pass safeExternalHref: ${unchecked.join(' | ')}`);
-}
 // A dated source (publishedAt, or a year in its id/title) must point at that release, not at a page that always
 // shows the latest one — WEB-BLS-CPI-2026-06 cited June 2026 CPI figures through cpi.htm?lv=true, which shows whatever
 // month is newest. Offline shape rule only; network liveness is scripts/report-knowledge-source-liveness.mjs (not a gate).
@@ -323,7 +291,7 @@ assert.equal(artifact.integrationAudit?.find((row) => row.id === 'market-princip
 assert.equal(artifact.integrationAudit?.find((row) => row.id === 'ai-era-foundations')?.inventory, 48);
 assert.equal(artifact.integrationAudit?.find((row) => row.id === 'structural-frameworks')?.inventory, 28);
 assert.equal(artifact.integrationAudit?.find((row) => row.id === 'current-supplied-manuscript')?.checks?.rawDocumentReplay, false);
-assert(read('src/ai/retrieval/knowledge.js').includes("integrated-frameworks"), 'AI retrieval must allow the integrated framework surface');
+assert.equal(readJson('public-data/knowledge/ai-retrieval-index.json').counts?.integratedFrameworks, 29, 'AI retrieval index must include all 29 integrated frameworks');
 console.log(JSON.stringify({ status: 'PASS', frameworks: frameworks.length, principles: 12, atlas: 17, datedScene: artifact.datedScene.status, identityReplay: false, rankingMutation: false }, null, 2));
 }, 'code'],
 // ── section ontology (was ci-knowledge-ontology-contract.mjs) ──
@@ -451,39 +419,8 @@ if (failures.length) process.exit(1);
 ['learning-state', async () => {
 
 const { default: assert } = await import('node:assert/strict');
-const { knowledgeTargetHash, navigateKnowledgeTarget, parseKnowledgeRouteState, parseKnowledgeTargetContext, serializeKnowledgeRouteState } = await import('../src/ui/navigation/knowledge-route-state.js');
 const { createLearningState } = await import('../src/domain/knowledge/learning-state.js');
 
-const location = { href: 'https://aio-screener.local/?mode=graph&node=compute&path=ai&step=2#principles', pathname: '/', search: '?mode=graph&node=compute&path=ai&step=2', hash: '#principles' };
-const parsed = parseKnowledgeRouteState(location);
-assert.equal(parsed.mode, 'graph');
-assert.equal(parsed.node, 'compute');
-assert.equal(parsed.step, 2);
-const serialized = serializeKnowledgeRouteState(location, { mode: 'tree', node: 'ai-era', lesson: 'A1', step: 0 });
-// A research page's selection lives in its own hash query; an old ?mode=…#route link is read once and moved.
-assert.equal(serialized, '/#principles?mode=tree&node=ai-era&step=0&lesson=A1', 'v60.28 knowledge route state lives in the hash query (1)');
-{
-  const { knowledgeRouteHref } = await import('../src/ui/navigation/knowledge-route-state.js');
-  const atlasOld = { href: 'https://aio-screener.local/?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain#atlas', pathname: '/', search: '?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain', hash: '#atlas' };
-  assert.equal(parseKnowledgeRouteState(atlasOld).node, 'cloud-hyperscaler', 'an old ?mode=…#atlas link still opens its node', 'v60.28 knowledge route state lives in the hash query (2)');
-  assert.equal(serializeKnowledgeRouteState(atlasOld, { mode: 'taxonomy', node: 'cloud-hyperscaler', domain: 'domain-cloud-platform', view: 'domain' }, { page: 'atlas' }), '/#atlas?mode=taxonomy&node=cloud-hyperscaler&domain=domain-cloud-platform&view=domain', 'atlas state moves out of location.search', 'v60.28 knowledge route state lives in the hash query (3)');
-  const atlasNew = { href: 'https://aio-screener.local/#atlas?mode=taxonomy&node=hbm&knowledgeNode=compute-gpu', pathname: '/', search: '', hash: '#atlas?mode=taxonomy&node=hbm&knowledgeNode=compute-gpu' };
-  assert.equal(parseKnowledgeRouteState(atlasNew).node, 'hbm', 'v60.28 knowledge route state lives in the hash query (4)');
-  assert.equal(serializeKnowledgeRouteState(atlasNew, { mode: 'taxonomy', node: 'gpu' }, { page: 'atlas' }), '/#atlas?knowledgeNode=compute-gpu&mode=taxonomy&node=gpu', 'other hash keys (arrival context) stay', 'v60.28 knowledge route state lives in the hash query (5)');
-  // Leaving the page: a plain #guide address carries no atlas key, and a late atlas write does not reach it.
-  const guide = { href: 'https://aio-screener.local/#guide', pathname: '/', search: '', hash: '#guide' };
-  assert.equal(serializeKnowledgeRouteState(guide, { mode: 'taxonomy', node: 'gpu' }, { page: 'atlas' }), '/#guide', 'v60.28 knowledge route state lives in the hash query (6)');
-  assert.equal(parseKnowledgeRouteState({ href: 'https://aio-screener.local/#principles?mode=frames&node=bank', pathname: '/', search: '?mode=taxonomy&node=stale', hash: '#principles?mode=frames&node=bank' }).node, 'bank', 'the hash query wins over a stale search part', 'v60.28 knowledge route state lives in the hash query (7)');
-  assert.equal(knowledgeRouteHref({ root: { location: { pathname: '/aio-screener/', search: '?mode=taxonomy&node=x' } }, page: 'principles', params: { mode: 'concept', node: 'roic' } }), '/aio-screener/#principles?mode=concept&node=roic', 'v60.28 knowledge route state lives in the hash query (8)');
-}
-assert.equal(knowledgeTargetHash({ routeId: 'not-a-route', conceptId: 'x' }), '');
-assert.equal(parseKnowledgeTargetContext({ root: { _aioPendingRouteHash: '#not-a-route?knowledgeNode=x' }, locationLike: location }), null);
-const parsedTarget = parseKnowledgeTargetContext({ root: { _aioPendingRouteHash: '#ticker?knowledgeNode=valuation&return=%5B1%2C2%5D' }, locationLike: location });
-assert.equal(parsedTarget.routeId, 'ticker');
-assert.equal(parsedTarget.returnContext, null);
-let shown = null;
-assert.equal(navigateKnowledgeTarget({ root: { showPage: (route) => { shown = route; } }, target: { routeId: 'not-a-route' } }), false);
-assert.equal(shown, null);
 const store = new Map();
 const storage = { getItem: (key) => store.get(key) || null, setItem: (key, value) => store.set(key, value) };
 const learning = createLearningState({ storage, now: () => '2026-08-11T00:00:00.000Z' });
@@ -501,15 +438,14 @@ learning.markViewed('__proto__');
 assert.equal(Object.getPrototypeOf(learning.snapshot().progress), Object.prototype);
 const reloaded = createLearningState({ storage, now: () => '2026-08-11T00:00:00.000Z' }).snapshot();
 assert.equal(reloaded.progress['principles:A1'].viewed, true);
-console.log(JSON.stringify({ status: 'PASS', serialized, persisted: Boolean(reloaded.notes['principles:A1']) }, null, 2));
+console.log(JSON.stringify({ status: 'PASS', persisted: Boolean(reloaded.notes['principles:A1']) }, null, 2));
 }, 'code'],
 // ── section route-targets (was ci-knowledge-route-bridge-contract.mjs) ──
 ['route-targets', async () => {
 
-// The route-bridge facade (src/domain/knowledge/route-bridge.js) had no product caller and was removed. This gate now
-// checks the published route-targets artifact itself against the live route registry (src/app/routes.js).
 const { default: assert } = await import('node:assert/strict');
 const { isRouteId } = await import('../src/app/routes.js');
+const ROUTE_ALIASES = Object.freeze({ technical: 'charts' });
 
 const artifact = readJson('public-data/knowledge/route-targets.json');
 assert.equal(artifact.counts.articleTargets, 188);
@@ -519,16 +455,12 @@ assert.equal(artifact.scenarios.length, 18);
 assert.equal(artifact.scenarios.some((scenario) => /mobile|tablet|touch/i.test(String(scenario.persona || ''))), false, 'desktop-only knowledge scenarios must not restore mobile personas');
 const byArticle = new Map(artifact.targets.map((target) => [target.articleId, target]));
 assert.equal(byArticle.size, artifact.targets.length, 'route targets must have unique article ids');
-// The destination a link opens (a retired name resolves the way the address does) must list the metric id the link
-// carries and every part of its period; otherwise the arrival note has nothing to say about it.
 const { ROUTE_METRICS, periodLabelFor } = await import('../src/domain/knowledge/route-metrics.js');
-const { parseRouteDeepLink } = await import('../src/app/router.js');
-const { knowledgeTargetHash } = await import('../src/ui/navigation/knowledge-route-state.js');
 const unlisted = [];
 for (const target of artifact.targets) {
   if (target.routeId) assert(isRouteId(target.routeId), `unsupported route ${target.routeId}`);
   assert(target.metric && target.timeframe, `${target.articleId}: metric/timeframe context missing`);
-  const destination = parseRouteDeepLink(knowledgeTargetHash(target))?.routeId;
+  const destination = ROUTE_ALIASES[target.routeId] || target.routeId;
   if (!(ROUTE_METRICS[destination] || []).includes(target.metricId)) unlisted.push(`${target.articleId} → ${destination} metric ${target.metricId ?? '(no id)'}`);
   if (!periodLabelFor(target.timeframe)) unlisted.push(`${target.articleId} → ${destination} period ${target.timeframe}`);
 }
@@ -537,17 +469,6 @@ assert.equal(artifact.targets.filter((target) => target.articleId.startsWith('pr
 assert.equal(artifact.targets.filter((target) => target.articleId.startsWith('nathan-frameworks:')).length, 28, 'all Nathan framework articles must have route targets');
 for (const scenario of artifact.scenarios) assert(byArticle.has(scenario.articleId), `scenario target missing ${scenario.articleId}`);
 console.log(JSON.stringify({ status: 'PASS', targets: artifact.targets.length, articleTargets: artifact.counts.articleTargets, compatibilityTargets: artifact.counts.compatibilityTargets }, null, 2));
-}, 'code'],
-// ── section renderer (was ci-knowledge-renderer-contract.mjs) ──
-['renderer', async () => {
-
-const { default: assert } = await import('node:assert/strict');
-{
-  // The connected-concepts list shows which way a relation points (the map aside used to print the relation word alone).
-  const principles = (await import('node:fs')).readFileSync(new URL('../src/ui/pages/principles.js', import.meta.url), 'utf8');
-  assert.ok(/edge\.from === node\.id \? '→' : '←'\} \$\{edge\.relation/.test(principles), 'v58.84 the connected-concepts list must show the relation direction');
-}
-console.log(JSON.stringify({ status: 'PASS', renderers: 1 }, null, 2));
 }, 'code'],
 // ── section coverage (was ci-knowledge-full-corpus-coverage.mjs) ──
 ['coverage', async () => {
@@ -750,7 +671,6 @@ if (failures.length) process.exit(1);
 
 const { default: assert } = await import('node:assert/strict');
 const { default: fs } = await import('node:fs');
-const { validateCurrentObservationsArtifact } = await import('../src/ui/knowledge/current-observations.js');
 
 const path = 'public-data/knowledge/current-observations.json';
 const artifact = JSON.parse(fs.readFileSync(path, 'utf8'));
@@ -758,18 +678,61 @@ assert.equal(artifact.schema, 'knowledge-current-observations.v1');
 assert.equal(artifact.status, 'CONNECTED_WITH_BOUNDARY');
 assert.ok(artifact.boundary);
 assert.ok(Array.isArray(artifact.observations) && artifact.observations.length >= 8);
-assert.equal(validateCurrentObservationsArtifact(artifact), true);
-assert.equal(validateCurrentObservationsArtifact(null), false);
-assert.equal(validateCurrentObservationsArtifact({ observations: [{ id: 'bad' }] }), false);
 const ids = new Set();
 for (const row of artifact.observations) {
   assert.equal(ids.has(row.id), false, `duplicate observation id: ${row.id}`);
   ids.add(row.id);
+  assert.ok(row.label && row.displayValue != null && row.observedAt && row.source, `${row.id} missing core observation fields`);
   assert.ok(row.sourceUrl.startsWith('https://'), `${row.id} source URL must be https`);
   assert.ok(['principles', 'atlas'].every((page) => row.pageTargets.includes(page)), `${row.id} must reach both learning pages`);
   assert.ok(['reference-only', 'current-context'].includes(row.allowedUse), `${row.id} has invalid allowedUse`);
 }
 console.log(JSON.stringify({ status: 'PASS', observations: artifact.observations.length, pages: ['principles', 'atlas'] }, null, 2));
+}, 'code'],
+// ── section reference-curriculum (migrated from retired SW gate) ──
+['reference-curriculum', async () => {
+const { readFileSync } = await import('node:fs');
+const { dirname, join } = await import('node:path');
+const { fileURLToPath } = await import('node:url');
+const { isRouteId } = await import('../src/app/routes.js');
+
+const repoDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const readFile = (p) => readFileSync(join(repoDir, p), 'utf8');
+const artifact = JSON.parse(readFile('public-data/principles/reference-curriculum.json'));
+const glossary = readFile('content/registries/glossary.json');
+const errors = [];
+const check = (label, condition) => { if (!condition) errors.push(label); };
+
+check('schema/status/publication boundary', artifact.schemaVersion === 'market-learning-curriculum.v1' && artifact.status === 'REFERENCE_CONNECTED' && artifact.publication === 'EDUCATIONAL_REFERENCE_ONLY');
+check('boundary excludes securities, prices, targets, forecasts and instructions', /특정 종목/.test(artifact.boundary) && /가격/.test(artifact.boundary) && /목표가/.test(artifact.boundary) && /전망/.test(artifact.boundary) && /매매 지시/.test(artifact.boundary));
+check('six-step decision loop is stable', JSON.stringify((artifact.decisionLoop || []).map((item) => item.id)) === JSON.stringify(['claim', 'evidence', 'response', 'exposure', 'invalidation', 'journal']));
+check('0~10 stage sequence is complete', artifact.stages?.length === 11 && artifact.stages.every((stage, index) => stage.number === index && stage.id === `stage-${String(index).padStart(2, '0')}`));
+const sources = new Map((artifact.sourceNotes || []).map((source) => [source.id, source]));
+check('nine unique public article sources', sources.size === 9 && [...sources.values()].every((source) => /^https:\/\/x\.com\/blazingbees\/status\/\d+$/.test(source.url)));
+const lessons = (artifact.stages || []).flatMap((stage) => stage.lessons || []);
+check('every stage has questions and lessons', artifact.stages?.every((stage) => stage.questions?.length >= 2 && stage.lessons?.length >= 1));
+check('every lesson has observable framework/mechanism/invalidation', lessons.every((lesson) => lesson.id && lesson.title && lesson.framework && lesson.mechanism && lesson.invalidation));
+check('every lesson source resolves', lessons.every((lesson) => lesson.sourceIds?.length && lesson.sourceIds.every((sourceId) => sources.has(sourceId))));
+check('every route bridge resolves and carries metric/timeframe', lessons.every((lesson) => isRouteId(lesson.routeTarget?.routeId) && lesson.routeTarget?.metric && lesson.routeTarget?.timeframe));
+const forbiddenKeys = new Set(['price', 'targetPrice', 'forecast', 'brokerTiming', 'leverageThreshold', 'signal', 'ticker', 'symbol', 'recommendation']);
+const keyStack = [artifact];
+let forbiddenKey = null;
+while (keyStack.length && !forbiddenKey) {
+  const value = keyStack.pop();
+  if (!value || typeof value !== 'object') continue;
+  for (const [key, child] of Object.entries(value)) {
+    if (forbiddenKeys.has(key)) { forbiddenKey = key; break; }
+    keyStack.push(child);
+  }
+}
+check('artifact has no live/trade payload fields', forbiddenKey === null);
+check('glossary contains the integrated educational vocabulary', ['예측보다 대응', '논점 무효화', '주도주', '에코챔버', '지수 바스켓', '반대매매'].every((term) => glossary.includes(term)));
+if (errors.length) {
+  console.error('Reference curriculum contract failed:');
+  errors.forEach((error) => console.error(` - ${error}`));
+  process.exit(1);
+}
+console.log(JSON.stringify({ ok: true, stages: artifact.stages.length, lessons: lessons.length, sources: sources.size, publication: artifact.publication }));
 }, 'code'],
 // ── section review (was ci-knowledge-review-check.mjs) ──
 ['review', async () => {
@@ -780,8 +743,6 @@ const { readFileSync } = await import('node:fs');
 const { DOMAIN_RELATIONS, RELATION_TYPES, nodeCategory, typedRelations } = await import('../src/domain/knowledge/atlas-relations.js');
 const { CONCEPT_CORE, conceptAliasIndex } = await import('../src/domain/knowledge/concept-core.js');
 const { COLUMN_FRAME, KEY_ISSUES, LESSONS, PATHS, lessonById } = await import('../src/domain/knowledge/learning-core.js');
-const { mergeConceptCore } = await import('../src/ui/knowledge/glossary-merge.js');
-const { searchKnowledgeIndex } = await import('../src/ui/knowledge/knowledge-search.js');
 const { KNOWLEDGE_CADENCE, isOverdue } = await import('../src/domain/knowledge/knowledge-cadence.js');
 const { STYLE_FRAMES, groupManagersByStyle } = await import('../src/domain/masters/style-frames.js');
 
@@ -805,11 +766,8 @@ if (label('memory-nand', 'memory-enterprise-ssd') !== '이것이 들어가는 �
   || label('package-2-5d', 'package-interposer') !== '구성 요소' || label('compute-gpu', 'compute-precision') !== '성능 속성'
   || (neighbours.get('network-optical-module') || []).some((item) => item.id === 'network-silicon-photonics' && item.type === 'component')) fail('P1593 relation direction/type: part→whole labels or technology-basis typing regressed');
 if (nodeCategory('accelerator') !== '기술·부품' || nodeCategory('technical') === '제품·수익모델') fail('P1471 node categories must be one consistent classification');
-const atlas = read('src/ui/pages/atlas.js');
-if (/domainChains/.test(atlas.slice(atlas.indexOf('function mergeTaxonomyRelationships'), atlas.indexOf('function relationList'))) || /`상류: \$\{/.test(atlas)) fail('P1471 the atlas must not derive 상류/하류 from list order');
-
 // Corrected glossary definitions and one concept source.
-const glossary = read('js/aio-glossary.js');
+const glossary = read('content/registries/glossary.json');
 const mustNot = [/롱=매수\(수익 무한\)/, /외국인 매수=긍정적 신호/, /PER 낮음 \+ ROE 15%↑ \+ 배당 3%↑ = 저평가 우수 기업/, /확률보다 비율이 중요/, /시장에 풀린 돈의 양/, /시장이 예상하는 미래 물가상승률\.'/, /지지선 이탈=급락/, /만기까지 보유했을 때의 총 수익률\./, /0~100\)\. 75↑ 환경 우호/, /15% 이상=우수 기업/];
 for (const pattern of mustNot) if (pattern.test(glossary)) fail(`P1472 a corrected glossary claim returned: ${pattern}`);
 for (const marker of ['회귀분석으로 추정한 계수', '연율 할인율', '단일 종목 ETF는', '가중평균 보통주 수', '맥컬리 듀레이션', 'IV Percentile = 최근 1년 중', '유동성 위험에 대한 보상|위험 프리미엄', '연 4회 나옵니다']) {
@@ -817,14 +775,16 @@ for (const marker of ['회귀분석으로 추정한 계수', '연율 할인율',
 }
 const aliasIndex = conceptAliasIndex();
 for (const term of ['hbm', '포토닉스', 'roic', 'nim', '합산비율', 'ffo', '신주', '기간 프리미엄']) if (!aliasIndex.has(term)) fail(`P1472 concept core lacks ${term}`);
-const legacy = [{ term: '복리 효과(Compound Interest)', cat: '배경지식', def: 'old' }];
-const merged = mergeConceptCore(legacy);
-if (merged.replaced !== 1 || legacy[0].def === 'old' || legacy.length !== 1 + CONCEPT_CORE.length - 1) fail('P1472 concept core must replace a legacy entry of the same concept and add the rest');
 
-// Unified search finds the surfaces that explain a term.
+// Unified search index holds the surfaces that explain a term.
 const index = json('public-data/knowledge/search-index.json');
+const indexHasTerm = (query, expectedId) => {
+  const q = query.toLowerCase();
+  return (index.entries || []).some((entry) => entry.id === expectedId
+    && [entry.title, ...(entry.keys || []), entry.text].some((field) => String(field || '').toLowerCase().includes(q)));
+};
 for (const [query, expected] of [['HBM', 'frame:memory-optics'], ['포토닉스', 'atlas:network-silicon-photonics'], ['ROIC', 'atlas:economics-roic'], ['합산비율', 'frame:insurance']]) {
-  if (!searchKnowledgeIndex(index, query).some((entry) => entry.id === expected)) fail(`P1474 search for ${query} must reach ${expected}`);
+  if (!indexHasTerm(query, expected)) fail(`P1474 search index for ${query} must contain ${expected}`);
 }
 
 // Frames are complete and written as research notes.
@@ -836,9 +796,6 @@ if (PATHS.some((path) => path.lessons.some((id) => !lessonById(id))) || KEY_ISSU
 const capex = lessonById('capex-roic');
 if (!capex.example.steps.some((step) => /ROIC = 80 ÷ 1,000 = 8%/.test(step))) fail('P1473 capex-roic worked calculation drifted');
 if (COLUMN_FRAME.corrections.length !== 6 || COLUMN_FRAME.quotes.length !== 3) fail('P1473 column corrections drifted');
-const principles = read('src/ui/pages/principles.js');
-const conceptsView = read('src/ui/knowledge/concepts-view.js');
-if (!/!sharedRoute\.mode \|\| sharedRoute\.mode === 'frames' \? 'frames'/.test(principles) || !/\{ id: 'frames', title: '분석 노트' \}/.test(conceptsView) || /15·30·45분|잠깐 멈춰 생각해 볼 질문|호기심을 따라가는|체크포인트/.test(principles + conceptsView) || /15분 ·|30분 ·|45분 ·/.test(atlas)) fail('P1473 the library must open on 분석 노트 without course-style labels');
 
 // Lessons carry topic-matched sources; chapter-wide facts no longer land on unrelated lessons.
 const library = json('public-data/principles/lesson-library.json');
@@ -861,10 +818,6 @@ if (KNOWLEDGE_CADENCE.principle.maxAgeDays !== null || isOverdue('company-role',
 const catalog = json('public-data/masters/manager-catalog.json');
 const groups = groupManagersByStyle(catalog.managers);
 if ([...groups.values()].flat().length !== catalog.managers.length || STYLE_FRAMES.some((frame) => !frame.blind)) fail('P1479 every catalog manager must map to a style that states what 13F cannot show');
-
-// Guide consistency.
-const html = read('index.html');
-if (/SIGNAL 점수는 시장 환경/.test(html) || /기관급 스윙트레이딩/.test(html) || /source-aware 시세/.test(html) || /3개 독립 지표/.test(html) || /금리 결정 \+ 점도표\(향후 금리 전망\) 발표/.test(html)) fail('P1476 guide still carries retired or overstated copy');
 
 // Reading standard — every lesson, AI-foundation module, industry node, domain overview and dictionary
 // page carries reading text within the block/length limits, with no question outside the opening scene.

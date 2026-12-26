@@ -136,20 +136,9 @@ check('v58.83 long-run universe ranks US rows by price × shares and skips KR or
   check('v60.16 one-session horizons keep the plain Fisher interval', JSON.stringify(spearmanWithEffectiveCI(pairs, 1).ci95) === JSON.stringify(spearmanWithEffectiveCI(pairs, 1).ci95NaiveIid));
 }
 
-// The validation view reads the US-only IC series when the record carries it, names the pooled one otherwise,
-// and dates the gate by its evidence (the long-run study), not by the day the judgement was recomputed.
+// Long-run study staleness window check.
 {
-  const { readValidationState } = await import('../src/ui/components/screener-validation.js');
   const { longrunStudyAge, LONGRUN_STALE_AFTER_DAYS } = await import('./backtest-factors-longrun.mjs');
-  const dates = ['2026-08-17', '2026-09-16'];
-  const backtest = { rebalanceDates: dates, rebalancesCounted: 2, quantileSpreadNet: -0.3, netHitRate: 50, icByDate: { composite: [0.05, 0.07] }, icCompositeDates: dates };
-  const gate = JSON.parse(await readFile(new URL('../public-data/screener-validation-gate.json', import.meta.url), 'utf8'));
-  const root = { _aioScreenerValidationGate: gate };
-  const pooledRead = readValidationState({ metadata: { backtest }, root });
-  const marketRead = readValidationState({ metadata: { backtest: { ...backtest, icBasis: 'pooled-markets', icByMarket: { US: { dates, icByDate: { composite: [0.11, -0.02] } }, KR: { dates, icByDate: { composite: [-0.2, 0.3] } } } } }, root });
-  check('v60.16 the per-date IC of the US view is the US-only series when present, and the pooled series is named as pooled', marketRead.icScope === '미국 종목만' && marketRead.points.map((p) => p.ic).join() === '0.11,-0.02'
-    && pooledRead.icScope === '미국·한국 합산' && pooledRead.points.map((p) => p.ic).join() === '0.05,0.07', { market: marketRead.points, pooled: pooledRead.points });
-  check('v60.16 the validation gate is dated by its evidence study', pooledRead.gateEvidenceAt === String(gate.evidenceGeneratedAt).slice(0, 10) && pooledRead.gateObservedAt === String(gate.observedAt).slice(0, 10), { evidence: pooledRead.gateEvidenceAt, judged: pooledRead.gateObservedAt });
   const study = JSON.parse(await readFile(new URL('../public-data/factor-backtest-longrun.json', import.meta.url), 'utf8'));
   const at = Date.parse(study.generatedAt);
   check('v60.16 the long-run study states its age against the 120-day window', LONGRUN_STALE_AFTER_DAYS === 120 && longrunStudyAge(study, at + 119 * 86400000).stale === false

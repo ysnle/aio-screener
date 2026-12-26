@@ -65,7 +65,7 @@ export function scanSource(text) {
   return findings;
 }
 
-const SCAN_ROOTS = ['src', 'scripts/lib', 'scripts/producer', 'js'];
+const SCAN_ROOTS = ['src', 'scripts/lib', 'scripts/producer'];
 const EXCLUDE = new Set(['src/domain/market/session/move-size.js']);
 const walk = (dir) => walkFiles(dir, { exts: ['.js', '.mjs'] }).filter((rel) => !EXCLUDE.has(rel));
 

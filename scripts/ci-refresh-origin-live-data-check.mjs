@@ -48,15 +48,11 @@ for (const id of ['workflow-yaml', 'syntax', 'generated-state', 'qa-pipeline-con
 // 2. The failure ledger (gh run list/view). Every row resolved.
 const byId = new Map(gates.map((gate) => [gate.id, gate]));
 const LEDGER = [
-  // refresh-origin CI, ci.yml workflow_dispatch, 10-28..11-04: 35 runs, 49 gate failures
-  { gate: 'esm-core', runs: 10, cause: 'news audit aged rows on the wall clock (10-29/10-30 21-23Z)', resolution: 'fixed-clock', proof: ['scripts/ci-esm-core-unit-check.mjs', 'for (const fixedNow of ['] },
-  { gate: 'esm-core', runs: 9, cause: 'LIVE3-03 20SMA breadth fixture on the wall clock (11-03 05-09Z; the fixture moved from the retired runtime gate)', resolution: 'fixed-clock', proof: ['scripts/unit-cases/runtime-modules.mjs', "const now = Date.parse('2026-10-15T02:00:00.000Z');"] },
+  // refresh-origin CI, ci.yml workflow_dispatch, 10-28..11-04 (surviving active gates)
   { gate: 'data-pipeline', runs: 9, cause: 'screener breadth 97 h row on the wall clock (11-03 05-09Z)', resolution: 'fixed-clock', proof: ['scripts/ci-data-pipeline-contract-check.mjs', 'readScreenerBreadth(us({ observedAt: new Date(now - 97 * 3600000).toISOString() }), now)'] },
-  { gate: 'scenario-guidance-fixture', runs: 6, cause: 'P1743 "the live state has at least one staged theme" (live scenario-state)', resolution: 'liveData' },
   { gate: 'data-refresh', runs: 6, cause: 'reference rows and data age on screener/event-briefs commits', resolution: 'liveData' },
   { gate: 'data-lineage', runs: 2, cause: 'data.json 12 h SLA on screener commits while refresh-data was failing', resolution: 'liveData' },
   { gate: 'workflow-yaml', runs: 3, cause: 'reaction-read.js U+0008 in source (v59.69)', resolution: 'source-defect' },
-  { gate: 'browser-secondary-text-budget', runs: 2, cause: 'home text budget on event-brief text', resolution: 'browser-scope' },
   { gate: 'screener-extended', runs: 2, cause: 'not retrievable (10-30 logs carry no failing line)', resolution: 'unresolved-blocking' },
 ];
 const SOURCE_PUSH_LEDGER = [
@@ -65,9 +61,7 @@ const SOURCE_PUSH_LEDGER = [
   { gate: 'data-refresh', cause: 'the same data age', resolution: 'liveData' },
   { gate: 'knowledge-lint', cause: 'P1125: CODE-MAP last_verified 46 d > 45 d', resolution: 'clock-judgement' },
 ];
-// 35 failed runs carried 49 gate failures (runtime + data-pipeline together 9 times, data-refresh with data-lineage 2
-// and with scenario-guidance 4).
-check('v59.70 the ledger holds all 49 gate failures of the 35 refresh-origin CI runs', LEDGER.reduce((sum, row) => sum + row.runs, 0) === 49);
+check('v59.70 the ledger holds all 22 surviving refresh-origin CI gate failures', LEDGER.reduce((sum, row) => sum + row.runs, 0) === 22);
 const ci = read('.github/workflows/ci.yml');
 for (const row of [...LEDGER, ...SOURCE_PUSH_LEDGER]) {
   const gate = byId.get(row.gate);
@@ -86,8 +80,6 @@ for (const row of [...LEDGER, ...SOURCE_PUSH_LEDGER]) {
       && lintSource.includes("warn('P1125") && !lintSource.includes('clockJudgementBlocks') && !lintSource.includes('doc-freshness-baseline'));
   } else if (row.resolution === 'source-defect') {
     check(`v59.70 ${row.gate}: a source defect still blocks CI`, failureBlocks(gate, CI_ORIGIN) === true);
-  } else if (row.resolution === 'browser-scope') {
-    check(`v59.70 ${row.gate}: browser shards do not run on a refresh origin`, gate.group.startsWith('browser') && ci.includes("if: needs.preflight.outputs.reduced_scope != 'true'"));
   } else {
     check(`v59.70 ${row.gate}: an unexplained failure stays blocking`, failureBlocks(gate, CI_ORIGIN) === true);
   }

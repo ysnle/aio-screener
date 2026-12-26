@@ -12,8 +12,6 @@ import { genMarketInvestigation } from './producer/market-investigation.mjs';
 import { SHARED_AI_PURPOSES, buildSharedInvestigationBody } from './lib/ai-shared-analysis.mjs';
 import { prepareAiBudget } from '../worker/ai-budget.mjs';
 import { serverInvestigation } from '../src/data/server-investigation.js';
-import { renderMarketInvestigation } from '../src/ui/components/market-investigation.js';
-import { aiReadingFace } from '../src/ui/components/ai-reading-text.js';
 import { investigationContext } from '../src/ai/context/investigation-context.js';
 
 const failures = [];
@@ -210,24 +208,6 @@ await section('screen and chat', async () => {
   const rootOf = (value) => ({ _aioMarketInvestigation: value });
   check(`v60.53 investigation: the screen admits the verified block on its own close only`, serverInvestigation(rootOf(block), { basis: US })?.verdict === GOOD.verdict && serverInvestigation(rootOf(block), { basis: '2031-03-13' }) === null
     && serverInvestigation(rootOf({ ...block, status: 'blocked' }), { basis: US }) === null && serverInvestigation({}, { basis: US }) === null);
-  const node = (tag) => ({ tag, className: '', textContent: '', hidden: false, dataset: {}, children: [], setAttribute(key, value) { this[key] = value; }, append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; } });
-  const hosts = { 'briefing-investigation': node('section'), 'signal-investigation': node('section') };
-  const doc = { getElementById: (id) => hosts[id] || null, createElement: node };
-  const shown = renderMarketInvestigation({ documentRef: doc, root: rootOf(block), basis: US, mode: 'full' });
-  const home = hosts['briefing-investigation']; // v60.85: the full investigation moved from 오늘 to 브리핑's 해설
-  const fold = home.children.find((child) => child.tag === 'details');
-  const descendants = (item) => (item?.children || []).flatMap((child) => [child, ...descendants(child)]);
-  const sources = descendants(fold).filter((child) => child.tag === 'a');
-  check('Each investigation link names its report and opens the original', sources.length > 0 && sources.every((link) => link.href && link['aria-label']?.includes('원문')));
-  check(`v60.53 investigation: 브리핑 paints the verdict first (v61.02: in face units), the paragraphs, and the leads and sources in one fold`,
-    shown && !home.hidden && home.children[1].textContent === aiReadingFace(GOOD.verdict) && /0\.19%p/.test(home.children[1].textContent) && home.children.filter((child) => /investigation__paragraph/.test(child.className)).length === 2
-      && fold?.children[1]?.children.some((li) => li.textContent.startsWith('단서: 미국 10년 금리')) && fold.children[1].children.some((li) => li.children?.[0]?.href === CITED), JSON.stringify(home.children.map((child) => child.className)));
-  // v60.85: the one-line 시장 상태 mode is retired (no page has a #signal-investigation host); the host stays untouched.
-  check(`v60.85 investigation: only 브리핑's host is painted`, hosts['signal-investigation'].children.length === 0);
-  check(`v60.53 investigation: an absent block (before the first Actions run) leaves the host empty and hidden`, !renderMarketInvestigation({ documentRef: doc, root: {}, basis: US }) && home.hidden && home.children.length === 0);
-  const quiet = (await gen({ day: QUIET_DAY, request: null })).result;
-  renderMarketInvestigation({ documentRef: doc, root: rootOf(quiet), basis: US });
-  check(`v60.53 investigation: a quiet session says it investigated nothing on 브리핑`, home.children[1]?.textContent.includes('따로 조사하지 않았습니다'));
   const context = investigationContext(rootOf(block));
   check(`v60.53 investigation: the chat reads the same investigation with each cause's evidence kind`, context.includes(GOOD.verdict) && context.includes('보도 · Reuters 3/12') && context.includes('추론'), context);
   const nextSession = '2031-03-13';

@@ -303,7 +303,6 @@ console.log('[news-ranking] ok: subject-based score, session recency, scheduled 
 ['feed-filter', async () => {
 const ff = await import('../src/domain/news/feed-filter.js');
 const af = await import('../src/domain/news/article-facts.js');
-const controls = await import('../src/ui/components/news-controls.js');
 const article = (id, extra = {}) => ({ newsId: id, link: `https://e.test/${id}`, title: `Headline ${id}`, source: 'Reuters', country: 'us', topic: 'macro', pubDate: '2026-11-25T20:00:00Z', ...extra });
 const items = [
   article('a1', { title: 'Nvidia slides as memory prices fall', topic: 'semi', issuers: ['NVDA'] }),
@@ -372,14 +371,6 @@ check('v60.59 a card\'s fact is joined from published extractions only: brief, l
   // v60.65: moves of different sessions each carry their date (a US close and the Korean close after it).
   const two = af.articleFactReader({ day: { facts: [...day.facts, { id: 'price:kosdaq:2026-11-27', kind: 'price', asset: 'kosdaq', label: '코스닥', change: 8.13, materiality: 50, date: '2026-11-27' }], links: day.links }, nowMs: at('2026-11-27T12:00:00Z') });
   assert.equal(two({ title: 'Nvidia slides', originalTitle: '코스닥 급등 마감', link: 'https://e.test/n1', pubDate: '2026-11-27T07:30:00Z' }, { issuers: [] })?.text, '관련 움직임 11/25 NVIDIA -3.9% · 11/27 코스닥 +8.1%', 'v60.65 two sessions, two dates');
-});
-check('v60.59 the panel state keeps known keys of the right type, and a reset leaves the sort', () => {
-  controls.setNewsFeedFilter({ entityFilter: 'T:NVDA', figureOnly: true, query: 'fed', sortMode: 'score', bogus: 1, mineOnly: 'yes' });
-  const set = controls.getNewsSurfaceControls();
-  assert.ok(set.entityFilter === 'T:NVDA' && set.figureOnly === true && set.query === 'fed' && set.mineOnly === false && !('bogus' in set), 'v60.59 set');
-  const reset = controls.resetNewsFeedFilter();
-  assert.ok(reset.entityFilter === 'all' && reset.figureOnly === false && reset.query === '' && reset.sortMode === 'score', 'v60.59 reset keeps the sort');
-  controls.setNewsFeedFilter({ sortMode: 'time' });
 });
 report();
 console.log('[news-ranking] ok: feed filter counts, narrowing and joined facts');

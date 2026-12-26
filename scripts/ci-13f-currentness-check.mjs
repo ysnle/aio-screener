@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const fail = (message) => { throw new Error(`[13f-currentness] ${message}`); };
 
-for (const file of ['scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/resolve-13f-prior-filings.mjs', 'index.html']) {
+for (const file of ['scripts/collect-13f-discovery.mjs', 'scripts/collect-13f-reference.mjs', 'scripts/collect-13f-history-index.mjs', 'scripts/collect-13f-history-rows.mjs', 'scripts/resolve-13f-prior-filings.mjs']) {
   assertNoPlaceholderSecUserAgents(read(file), file);
 }
 
@@ -72,11 +72,6 @@ if ((workflow.match(/name: Refresh weekly SEC 13F and daily 13D-G discovery/g) |
   || !/else[\s\S]*run_full_13f/.test(mastersWorkflowStep)
   || !/steps\.masters\.outcome == 'success' \|\| steps\.masters\.outcome == 'skipped'/.test(workflow)) {
   fail('P1309/R654/QA-DATA-51 must keep daily ownership-only polling and run full 13F rows during filing-season Mondays, for unconnected HR/HR-A filings, or by explicit dispatch');
-}
-const mastersPage = read('src/ui/pages/masters.js') + read('src/ui/pages/masters-views.js'); // View builders split out of the page
-// The 13D/G list keeps an as-of label ("… 확인 기준") in reader language instead of the artifact wording.
-if (!mastersPage.includes('${ownershipAsOf} 확인 기준') || mastersPage.includes('SEC 온라인 현재성 발견')) {
-  fail('P1309/R654/QA-DATA-51 must label last published SEC artifacts with an as-of date instead of claiming a fresh online poll');
 }
 const secClient = read('scripts/lib/sec-edgar.mjs');
 if (!/requestQueue/.test(secClient)) fail('SEC client requests are not serialized under the fair-access rate limit');

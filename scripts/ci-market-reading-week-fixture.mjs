@@ -18,8 +18,7 @@ import * as moves from './lib/market-analysis-moves.mjs';
 import { genMarketAnalysis, marketDriversContext, priorSessionMoveLines, MARKET_ANALYSIS_REJECTIONS_OUT } from './producer/market-narrative.mjs';
 import { buildMarketDay } from '../src/domain/market/day/facts.js';
 import * as rejections from './lib/market-analysis-rejections.mjs';
-import { DATA_PUBLISH_SETS } from './lib/data-publish-sets.mjs';
-import { PAGES_DATA_EXCLUDES } from './lib/pages-bundle-config.mjs';
+import { DATA_PUBLISH_SETS, PAGES_DATA_EXCLUDES } from './lib/data-publish-sets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fx = JSON.parse(readFileSync(join(root, 'scripts/fixtures/market-analysis-week-20261115.json'), 'utf8'));
@@ -278,7 +277,7 @@ await section('rejection log', async () => {
   const refreshWorkflow = readFileSync(join(root, '.github/workflows/refresh-data.yml'), 'utf8');
   const upload = /- name: Upload rejected AI reading attempts[\s\S]*?path: \$\{\{ runner\.temp \}\}\/market-analysis-rejections\.json[\s\S]*?retention-days: (\d+)/.exec(refreshWorkflow);
   const registered = [JSON.stringify(DATA_PUBLISH_SETS), PAGES_DATA_EXCLUDES.join('|'), readFileSync(join(root, '.github/workflows/pages-deploy.yml'), 'utf8'),
-    readFileSync(join(root, 'public-artifact-manifest.json'), 'utf8'), readFileSync(join(root, 'scripts/ci-data-lineage-audit.mjs'), 'utf8')].some((text) => text.includes('market-analysis-rejections'));
+    readFileSync(join(root, 'scripts/ci-data-lineage-audit.mjs'), 'utf8')].some((text) => text.includes('market-analysis-rejections'));
   check('v60.18 the rejection log is written outside the repository and uploaded as a short-retention Actions artifact, never published',
     (outside.startsWith('..') || isAbsolute(outside)) && basename(MARKET_ANALYSIS_REJECTIONS_OUT) === 'market-analysis-rejections.json'
       && !!upload && Number(upload[1]) <= 7 && !registered && !existsSync(join(root, 'public-data', 'market-analysis-rejections.json')), `${MARKET_ANALYSIS_REJECTIONS_OUT} upload=${upload?.[1]} registered=${registered}`);

@@ -67,14 +67,10 @@ export function findings(file, css) {
 }
 
 export function scan() {
-  const files = readdirSync(join(root, 'src/ui/styles')).filter((n) => n.endsWith('.css')).sort().map((n) => `src/ui/styles/${n}`);
+  const stylesDir = join(root, 'v2/apps/web/src/styles');
+  const files = readdirSync(stylesDir).filter((n) => n.endsWith('.css')).sort().map((n) => `v2/apps/web/src/styles/${n}`);
   const all = [];
   for (const file of files) all.push(...findings(file, readFileSync(join(root, file), 'utf8')));
-  const html = readFileSync(join(root, 'index.html'), 'utf8');
-  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
-    const offset = html.slice(0, m.index).split('\n').length - 1;
-    for (const f of findings('index.html', m[1])) all.push({ ...f, line: f.line + offset });
-  }
   return all;
 }
 

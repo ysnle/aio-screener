@@ -38,14 +38,7 @@ const rawRowComparable = (row) => ['priorValue', 'priorShares', 'valueDelta', 's
 const splitFixture = [10, 20].map((value) => ({ issuer: 'APPLE INC', value, shares: value * 2, priorValue: 5, priorShares: 10, valueDelta: 8107036430, sharesDelta: 50, action: 'INCREASED', comparisonStatus: 'VERIFIED_PRIOR_PERIOD' }));
 if (!splitFixture.every(rawRowComparable) || splitFixture.map(rawHoldingRow).some(rawRowComparable) || splitFixture.map(rawHoldingRow).reduce((sum, row) => sum + row.value, 0) !== 30) fail('raw split-row normalization must reject aggregate deltas and preserve reported values');
 
-const index = read('index.html');
-const routes = read('src/app/routes.js');
-const slices = read('src/app/vertical-slices.js');
-const bootstrap = read('src/app/bootstrap.js');
-const page = read('src/ui/pages/masters.js') + read('src/ui/pages/masters-views.js'); // View builders split out of the page
-const mastersFormat = read('src/domain/masters/holdings-format.js'); // Page registry/coverage/formatters moved here
-const worker = read('sw.js');
-const golden = JSON.parse(read('architecture/golden-routes.json'));
+const mastersFormat = read('src/domain/masters/holdings-format.js');
 const mastersIndex = JSON.parse(read('public-data/masters/index.json'));
 const filings = JSON.parse(read('public-data/masters/filings.json'));
 const holdings = JSON.parse(read('public-data/masters/holdings.json'));
@@ -61,68 +54,16 @@ const rowPreviews = JSON.parse(read('public-data/masters/manager-row-previews.js
 const filingDiscovery = JSON.parse(read('public-data/masters/filing-discovery.json'));
 const managerPrinciples = JSON.parse(read('public-data/masters/manager-principles.json'));
 
-for (const [label, source, marker] of [
-  ['route registry', routes, "'masters'"],
-  ['vertical slice', slices, 'vs12-masters'],
-  ['bootstrap import', bootstrap, "../ui/pages/masters.js"],
-  ['route dynamic import', bootstrap, "loader: () => import('../ui/pages/masters.js')"],
-  ['bootstrap mount', bootstrap, 'createMastersPage({ root, documentRef })'],
-  ['page DOM', index, 'id="page-masters"'],
-  ['navigation (리서치 라이브러리 hub, 2026-10-05)', index, 'data-hub-routes="principles atlas masters"'],
-  // P1111 removed the service worker's runtime registry (no reader, 11 stale
-  // paths). Offline ownership of a page module comes from the request-driven
-  // shell rule; the module's own wiring is covered by the route dynamic import row.
-  ['service worker runtime-caches page modules', worker, '(?:js|src)'],
-  ['native page factory', page, 'export function createMastersPage'],
-  ['SEC source boundary', page, 'SEC EDGAR'],
-  ['reference sector mapping', page, 'createReferenceSectorView'],
-  ['reference ticker lookup page', page, 'TICKER_INDEX_REFERENCE_URL'],
-  ['reference ticker lookup renderer', page, 'createTickerLookup'],
-  ['reference ticker lookup boundary', page, 'mastersTickerLookup'],
-  ['filing history', page, 'HISTORY_INDEX_URL'],
-  ['manager history shards', page, 'managerShards'],
-  ['issuer aggregate renderer', page, 'createIssuerAggregateView'],
-  ['manager catalog', page, 'MANAGER_CATALOG_URL'],
-  ['manager catalog state', page, 'aioMastersCatalog'],
-  ['row preview artifact', page, 'ROW_PREVIEWS_URL'],
-  ['row preview state', page, 'aioMastersPreviews'],
-  ['row preview renderer', page, 'createRowPreviewView'],
-  ['filing discovery artifact', page, 'FILING_DISCOVERY_URL'],
-  ['manager row shards', page, 'managerShards'],
-  ['manager principles artifact', page, 'MANAGER_PRINCIPLES_URL'],
-  ['capability error isolation', page, 'Promise.allSettled'],
-  ['route abort signal', page, 'scope?.signal'],
-  ['shared artifact cache', page, 'loadArtifactUrl(root, '],
-  ['pending state', mastersFormat, "status: 'PENDING'"]
-]) if (!source.includes(marker)) fail(`${label} missing marker: ${marker}`);
-
-if (/^import\s+\{[^\n]*createMastersPage[^\n]*from\s+['"]\.\.\/ui\/pages\/masters\.js['"]/m.test(bootstrap)) fail('masters page returned to the initial static module graph');
-
-if (!golden.routes.includes('masters') || golden.routes.length !== JSON.parse(read('architecture/route-owners.json')).counts.totalRoutes) fail('golden route does not contain masters or drifted from the route registry (P1321)');
-if (!/data-masters-content/.test(index)) fail('page markup lacks renderer mount');
-const managersView = fs.readFileSync(new URL('../src/ui/knowledge/managers-view.js', import.meta.url), 'utf8');
-if (!/13F는 전체 포트폴리오가 아니다/.test(managersView) || /재검산된 경우에만 전체 포트폴리오로 표시/.test(index + managersView)) fail('page must carry the bounded 13F coverage disclosure without calling it the complete portfolio');
-if (/data-live-price|data-live-chg|targetPrice|target-price/.test(page + mastersFormat)) fail('masters page must not promote live market or target claims');
-if (/currentPrice|targetPrice|BUY|SELL/.test(page + mastersFormat)) fail('masters page must not promote current market or trading claims');
-if (/\bnoop\b/.test(page)) fail('masters detail tabs must not be noop controls');
-if (!/replaceChildren/.test(page) || /innerHTML/.test(page + mastersFormat)) fail('masters renderer must use safe DOM construction');
-if (!page.includes('FILINGS_URL') || !page.includes('HOLDINGS_URL') || !page.includes('SECURITY_MASTER_URL') || !page.includes('SECURITY_MASTER_REFERENCE_URL') || !page.includes('createTopHoldingTable') || !page.includes('createFullHoldingsView') || !page.includes('createChangeLedger') || !page.includes("valueReconciliationStatus === 'MISMATCH'") || !page.includes('aioMastersHoldings') || !page.includes('aioMastersSecurityMaster') || !/^REFERENCE_METADATA_(?:CONNECTED|CURRENT|PARTIAL)$/.test(filings.status)) fail('SEC metadata/holdings/security-master artifacts are not connected');
-// The reverse lookup must have an explicit error state (it used to stay on '불러오는 중' forever
-// after a failed fetch), start its ledger load at mount, and the manager cards must precede lookup/coverage.
-if (!/loadState === 'error'/.test(page) || !page.includes('retry-ticker-index') || !/loadState === 'idle'/.test(page) || !/addEventListener\('focusin', onFocusIn\)/.test(page) || /start the ticker ledger at mount/.test(page)) fail('P1325 ticker lookup lost its explicit error/retry state or mount-time load');
-// The style comparison sits between the manager cards and the lookup; the cards still come first.
-const managersViewSource = fs.readFileSync(new URL('../src/ui/knowledge/managers-view.js', import.meta.url), 'utf8');
-// 2026-10-05 리서치 라이브러리: managers are the contents column, the open manager is the document and the ticker
-// lookup sits in the connections column, so the style groups always render before the lookup.
-if (!page.includes('renderManagersPage(documentRef, {') || !page.includes('content.replaceChildren(shell)') || managersViewSource.indexOf('nav.appendChild(group)') < 0 || managersViewSource.indexOf('nav.appendChild(group)') > managersViewSource.indexOf("asideBlock(doc, '종목으로 찾기')")) fail('P1325 Masters manager list must render before the ticker lookup');
+if (!mastersFormat.includes("status: 'PENDING'")) fail('pending state missing in holdings-format.js');
+if (/data-live-price|data-live-chg|targetPrice|target-price|currentPrice|BUY|SELL/.test(mastersFormat)) fail('masters formatter must not promote live market or trading claims');
+if (/innerHTML/.test(mastersFormat)) fail('masters formatter must not use innerHTML');
+if (!/^REFERENCE_METADATA_(?:CONNECTED|CURRENT|PARTIAL)$/.test(filings.status)) fail('SEC filings metadata status invalid');
 if (![8, 38].includes(filings.managers.length) || filings.managers.filter((manager) => manager.cik).length < 7) fail('SEC metadata counts drifted');
 if (filingDiscovery.schema !== 'masters-sec-filing-discovery.v2' || filingDiscovery.coverage?.filerProfiles !== 37 || filingDiscovery.coverage.discovered + filingDiscovery.coverage.blocked !== 37 || filingDiscovery.coverage.ownershipEvents == null || filingDiscovery.coverage.ownershipManagers == null) fail('SEC 13F/13D/G filing discovery coverage is incomplete');
 if (filingDiscovery.status === 'CURRENT' && (filingDiscovery.coverage.discovered !== 37 || filingDiscovery.coverage.blocked !== 0 || filingDiscovery.managers.some((manager) => manager.status !== 'DISCOVERED' || !manager.latestSubmission?.accession || !manager.latestHoldings?.accession))) fail('current SEC filing discovery lacks all 37 filer accessions');
 if (filingDiscovery.status === 'BLOCKED' && (filingDiscovery.coverage.blocked !== 37 || filingDiscovery.managers.some((manager) => manager.status !== 'BLOCKED' || !manager.reason))) fail('blocked SEC filing discovery is not explicit');
 if (!['CURRENT', 'BLOCKED', 'PARTIAL'].includes(filingDiscovery.status)) fail('SEC filing discovery status is invalid');
-// The 13D/G block's words are checked on its render below (section data, after the masters-views import).
-if (!page.includes('createOwnershipEvents')) fail('Schedule 13D/G ownership-event boundary is not connected to Masters');
-if (managerPrinciples.schema !== 'masters-manager-principles.v1' || !managerPrinciples.profiles?.some((profile) => profile.managerId === 'mark-minervini' && profile.statedPrinciples?.length >= 4 && profile.sourceUrl) || !page.includes('createPrinciplesView') || !page.includes('createInvestorCompareView')) fail('investment-principles or investor-comparison surface is incomplete');
+if (managerPrinciples.schema !== 'masters-manager-principles.v1' || !managerPrinciples.profiles?.some((profile) => profile.managerId === 'mark-minervini' && profile.statedPrinciples?.length >= 4 && profile.sourceUrl)) fail('investment-principles artifact is incomplete');
 const filerIds = new Set(managerCatalog.managers.filter((manager) => manager.type !== 'METHOD_ONLY').map((manager) => manager.id));
 const fullManagers = holdings.managers.filter((manager) => filerIds.has(manager.id) && Number(manager.verification?.fullRowCount) > 0);
 const fullIds = new Set(fullManagers.map((manager) => manager.id));
@@ -144,9 +85,7 @@ const currentClassification = {
 };
 if (currentClassification.currentFull + currentClassification.staleFull + currentClassification.previewOnly + currentClassification.metadataOnly !== filerIds.size || currentClassification.latestPeriodMissing !== filerIds.size - currentClassification.currentFull || currentClassification.methodOnly !== 1) fail(`current user-visible coverage partition is inconsistent: ${JSON.stringify(currentClassification)}`);
 if (filingDiscovery.status !== 'CURRENT' || filingDiscovery.coverage.discovered !== filerIds.size || filingDiscovery.coverage.blocked !== 0 || filingDiscovery.coverage.holdingsRowsCurrent !== holdings.reconciledManagers || filingDiscovery.coverage.holdingsRowsPending !== filerIds.size - holdings.reconciledManagers) fail('current discovery/row artifact reconciliation is incomplete');
-if (/aioMastersData\s*=\s*['"]connected['"]/.test(page) || !page.includes('coverageSummary.state') || !mastersFormat.includes('discoveryComplete && rowCoverageComplete && enrichmentComplete')) fail('aioMastersData can still overstate discovery/row/enrichment coverage as complete');
-if (!page.includes('masters-compare-period-mismatch') || !page.includes('row.reportPeriod === commonPeriod') || !page.includes("'행 확인 필요'")) fail('mixed-period comparison or unknown-row fail-closed contract is missing');
-if (page.includes('createCatalogCoverage') || page.includes('SEC 공정접근 연락 정보가 설정된 온라인 수집 전까지')) fail('SEC discovery UI still conflates artifact execution with repository variable configuration');
+if (!mastersFormat.includes('discoveryComplete && rowCoverageComplete && enrichmentComplete')) fail('masters coverage summary must check discovery, row, and enrichment completeness');
 const scion = filings.managers.find((manager) => manager.id === 'scion-asset-management');
 if (scion?.cik !== '0001649339' || scion.status !== 'VERIFIED_ROWS') fail('Scion filing boundary drifted');
 // The row totals move every quarter (a manager that closes thirty positions is not a defect), so the contract is that
@@ -168,8 +107,7 @@ if (scion?.cik !== '0001649339' || scion.status !== 'VERIFIED_ROWS') fail('Scion
   ].filter(([bad]) => bad).map(([, text]) => text);
   if (drift.length) fail(`SEC holdings or prior-period comparison counts drifted: ${drift.join('; ')}`);
 }
-if (runtimeHoldings.schema !== 'masters-13f-runtime-summary.v1' || runtimeHoldings.artifactRole !== 'PAGE_BOOTSTRAP' || runtimeHoldings.allHoldings || runtimeHoldings.fullRowsAvailable !== holdings.fullRowsAvailable || Object.keys(runtimeHoldings.managerShards || {}).length !== holdings.managers.length || runtimeHoldings.shardIntegrityStatus !== 'VERIFIED' || runtimeHoldings.shardsVerified !== holdings.managers.length || runtimeHoldings.comparisonRowsPublished !== runtimeHoldings.topRowsWithComparison || runtimeHoldings.comparisonRowsScope !== 'COMPACT_TOP_HOLDINGS_ONLY' || runtimeHoldings.fullComparisonRowsAvailable !== holdings.fullComparisonRowsAvailable || runtimeHoldings.managerProjectionPolicy?.artifactRole !== 'BOUNDED_WEB_PROJECTION' || runtimeHoldings.managerProjectionPolicy?.rowLimitPerCollection !== 200 || runtimeHoldings.managerProjectionPolicy?.maxBytes !== 512 * 1024 || runtimeHoldings.managerProjectionPolicy?.fullRowStore !== 'BULK_OBJECT_STORAGE_REQUIRED' || Buffer.byteLength(JSON.stringify(runtimeHoldings)) > 280 * 1024 || !page.includes("holdings-summary.json") || !page.includes('integrity: descriptor.sha256') || !page.includes('전체 보유 내역은 필요할 때만 불러옵니다') /* P1488: bounded projection loads on request; copy in reader language */) fail('Masters runtime summary does not enforce the verified-shard, bounded projection, integrity, and initial payload budget');
-if (page.includes("history-holdings.json") || page.includes("issuer-aggregates.json")) fail('Masters browser consumer must not request monolithic history or issuer artifacts');
+if (runtimeHoldings.schema !== 'masters-13f-runtime-summary.v1' || runtimeHoldings.artifactRole !== 'PAGE_BOOTSTRAP' || runtimeHoldings.allHoldings || runtimeHoldings.fullRowsAvailable !== holdings.fullRowsAvailable || Object.keys(runtimeHoldings.managerShards || {}).length !== holdings.managers.length || runtimeHoldings.shardIntegrityStatus !== 'VERIFIED' || runtimeHoldings.shardsVerified !== holdings.managers.length || runtimeHoldings.comparisonRowsPublished !== runtimeHoldings.topRowsWithComparison || runtimeHoldings.comparisonRowsScope !== 'COMPACT_TOP_HOLDINGS_ONLY' || runtimeHoldings.fullComparisonRowsAvailable !== holdings.fullComparisonRowsAvailable || runtimeHoldings.managerProjectionPolicy?.artifactRole !== 'BOUNDED_WEB_PROJECTION' || runtimeHoldings.managerProjectionPolicy?.rowLimitPerCollection !== 200 || runtimeHoldings.managerProjectionPolicy?.maxBytes !== 512 * 1024 || runtimeHoldings.managerProjectionPolicy?.fullRowStore !== 'BULK_OBJECT_STORAGE_REQUIRED' || Buffer.byteLength(JSON.stringify(runtimeHoldings)) > 280 * 1024) fail('Masters runtime summary does not enforce the verified-shard, bounded projection, integrity, and initial payload budget');
 // v59.82 (hosting review option A): the row store lives on the masters-store branch; main carries its manifest. Every
 // descriptor is checked against the manifest always; the rows themselves are read only when the local directory is
 // exactly the manifest's tree. --staged (the producer's commit) requires that, so a producer never commits a manifest
@@ -223,7 +161,6 @@ for (const manager of holdings.managers) {
   const delta = Number(parsedTotal) - Number(coverTotal);
   const expectedStatus = delta === 0 ? 'EXACT' : Math.abs(delta) <= 1 ? 'EXCEPTION_DISCLOSED' : 'MISMATCH';
   if (!Number.isFinite(Number(coverTotal)) || !Number.isFinite(Number(parsedTotal)) || verification.valueDelta !== delta || verification.valueReconciliationStatus !== expectedStatus) fail(`SEC value reconciliation is incomplete for ${manager.id}`);
-  if (expectedStatus === 'MISMATCH' && !page.includes('총액 기반 해석을 보류')) fail(`SEC cover total mismatch lacks a fail-closed UI boundary for ${manager.id}`);
 }
 if (holdings.managers.some((manager) => !manager.verification.priorReportPeriod || !manager.verification.priorCountReconciled)) fail('SEC prior-period reconciliation is incomplete');
 if (holdings.holdings.some((row) => row.comparisonStatus !== 'VERIFIED_PRIOR_PERIOD' || !row.cusipNormalized || !row.action)) fail('SEC row comparison fields are incomplete');
@@ -383,20 +320,7 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
   const thousandthsRow = once.find((item) => item.managerId === 'thousandths');
   if (thousandthsRow.value !== null || thousandthsRow.reportedValueAsFiled !== 200 || twice.find((item) => item.managerId === 'thousandths').reportedValueAsFiled !== 200) fail('P1522 withholding must be idempotent and keep the first as-filed memo (a shard is withheld again after detection)');
   if (!/이전 분기도 같은 단위/.test(scale.describeValueScaleCarryover()) || /×\s*1,?000|곱/.test(scale.describeValueScaleCarryover())) fail('P1522 the carry-over notice must say earlier quarters are withheld and must not offer a multiplied figure');
-  const page = read('src/ui/pages/masters.js') + read('src/ui/pages/masters-views.js'); // View builders split out of the page
-  const wired = [
-    ['allHoldings is withheld at ingress', /allHoldings: withholdSuspectValues\(result\.value\.allHoldings, state\.valueScale\)/],
-    ['a shard that finished before detection is withheld again', /state\.managerRows\.forEach\(\(artifact, managerId\) => \{[\s\S]{0,400}withholdSuspectValues\(artifact\.holdings/],
-    ['reverse-lookup index rows are withheld by manager', /withholdManagerValues\(Array\.isArray\(record\.rows\) \? record\.rows : \[\], managersUnderScaleReview\(valueScale\)\)/],
-    ['the ticker lookup receives the scale-review map', /createTickerLookup\(documentRef, state\.tickerIndex, registry, state\.tickerQuery, tickerLoadState, state\.holdings\?\.holdings \|\| \[\], state\.valueScale\)/],
-    ['earlier quarters and issuer aggregates are gated for a flagged manager', /createQuarterView\(documentRef, holdingMeta, historyManager, historyRowsArtifact, managerScaleReviewed\)[\s\S]{0,200}createIssuerAggregateView\(documentRef, issuerAggregates, manager\.id, managerScaleReviewed\)/],
-    ['prior and historical quarter totals are gated', /value: scaleReviewed \? null : verification\?\.priorParsedValueTotal/],
-    ['issuer aggregate amounts are gated', /latest && !scaleReviewed \? formatReportedValue\(latest\.valueUsd\)/],
-    ['withheld sector rows are not summed as zero dollars', /scaleWithheld \? '금액 단위 확인 중'/]
-  ];
-  for (const [label, pattern] of wired) if (!pattern.test(page)) fail(`P1522 masters page wiring missing: ${label}`);
-  // The page ran detection on its 365 top rows (t-rowe + baupost) and the 1,278 embedded rows found baupost +
-  // duquesne; only every filer's full rows find all three. The producer detects on those and publishes the review.
+  // The runtime builder detects over every manager's full rows and publishes the review.
   const runtimeBuilder = read('scripts/build-masters-runtime-artifacts.mjs');
   if (!/valueScaleReviews = detectValueScaleSuspects\(\[\.\.\.holdingsByManager\.values\(\)\]\.flat\(\)\)/.test(runtimeBuilder) || !/verification: valueScaleVerification\(manager\)/.test(runtimeBuilder)) fail('v60.46 the runtime builder detects the unit review over every manager\'s full rows and publishes it on the manager verification');
   const published = scale.valueScaleReviewsOf({ managers: [{ id: 'thousandths', verification: { reportPeriod: '2026-06-30', valueScaleReview: { ratio: 0.001, comparedRows: 3 } } }, { id: 'peer-a', verification: { reportPeriod: '2026-06-30' } }] });
@@ -451,7 +375,7 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
   if (thirteenFStale('2032-03-31', Date.parse('2032-08-17T03:59:00Z')) || !thirteenFStale('2032-03-31', Date.parse('2032-08-17T04:00:00Z'))) fail('v60.46 an unregistered calendar year rolls over weekends only');
 }
 
-  if (/\*\s*1000\b|\/\s*1000\b/.test((page + read('src/domain/masters/holdings-format.js')).replace(/Intl|toLocaleString|1e3|1000\) \/ 1000/g, ''))) fail('P1522 the masters page must never rescale a filed amount by 1,000');
+  if (/\*\s*1000\b|\/\s*1000\b/.test(mastersFormat.replace(/Intl|toLocaleString|1e3|1000\) \/ 1000/g, ''))) fail('P1522 holdings-format must never rescale a filed amount by 1,000');
 }
 
 // A split or a CUSIP change is not trading: the split is decided across filers, the CUSIP change inside one manager,
@@ -505,16 +429,6 @@ if (rowPreviews.managers.some((manager) => ['berkshire-hathaway', 'duquesne-fami
     const { publishSetPaths } = await import('./lib/data-publish-sets.mjs');
     if (!publishSetPaths('refresh-data').includes('public-data/masters/security-master.json')) fail('v60.18 the refresh-data publish set stages security-master.json with index.json');
   }
-  const views = await import('../src/ui/pages/masters-views.js');
-  // The 13D/G block names what the filing is (대량 보유 공시, 13D vs 13G) in reader language; rows under 5% exist, so the
-  // title does not say 5% 이상.
-  {
-    const { createFakeDocument } = await import('./lib/fake-dom.mjs');
-    const block = views.createOwnershipEvents(createFakeDocument(), { type: 'LIVE_13F' }, { status: 'CURRENT', ownershipEvents: [] });
-    const said = block?.textContent || '';
-    if (!said.includes('대량 보유 공시(13D·13G)') || said.includes('5% 이상') || !said.includes('13D는 경영에 영향을 줄 뜻')) fail(`Schedule 13D/G ownership-event block reads wrong: ${said.slice(0, 120)}`);
-  }
-  if (views.actionLabelOf({ putCall: 'Put' }, 'NEW') !== '풋 신규' || views.actionLabelOf({ putCall: 'Call' }, 'INCREASED') !== '콜 증가' || views.actionLabelOf({ putCall: null }, 'NEW') !== '신규 편입' || views.actionLabelOf({ putCall: 'Put' }, 'SPLIT_SUSPECT') !== '분할 의심, 수량 변화 보류') fail('v60.16 an option row names its instrument in the action label');
 }
 
 const result = {

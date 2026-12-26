@@ -42,13 +42,6 @@ for (const [market, year, calendar] of [
     phases(usSessionPhase, ['2029-01-03T15:00:00Z', '2029-01-06T15:00:00Z']) === 'unknown,closed' && phases(krxSessionPhase, ['2028-01-03T02:00:00Z', '2028-01-08T02:00:00Z']) === 'unknown,closed');
   check('v60.74 a Date and an epoch give the same phase, an invalid instant is unknown',
     usSessionPhase(new Date('2026-11-27T15:00:00Z')) === 'open' && krxSessionPhase(new Date('2026-11-27T01:00:00Z')) === 'open' && usSessionPhase(NaN) === 'unknown' && krxSessionPhase('x') === 'unknown');
-  const { installMarketSessionGlobals } = await import('../src/app/market-session-globals.js');
-  const shell = {};
-  installMarketSessionGlobals(shell);
-  check('v60.74 the classic session globals are the module clock with the classic Date argument',
-    shell._getUsSession(new Date('2027-11-26T18:00:00Z')) === 'after' && shell._getKrxSession(new Date('2027-05-03T02:00:00Z')) === 'closed'
-      && ['open', 'pre', 'after', 'futures_only', 'closed', 'unknown'].includes(shell._getUsSession())
-      && JSON.stringify(shell._aioMarketCalendarYears()) === JSON.stringify({ KRX: Object.keys(MARKET_CALENDAR_REGISTRY.KRX).map(Number), NYSE: Object.keys(MARKET_CALENDAR_REGISTRY.NYSE).map(Number) }));
   const { latestCompletedUsSession } = await import('../src/domain/market/session/market-calendar.js');
   const usLast = (iso) => latestCompletedUsSession(Date.parse(iso), { requirePrevious: false })?.date ?? null;
   check('v60.74 the latest US session skips a holiday, waits for the 13:00 early close, crosses into registered 2028 and is unknown in 2029',

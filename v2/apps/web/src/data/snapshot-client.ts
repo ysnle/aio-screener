@@ -60,7 +60,6 @@ export const MasterHoldingRowSchema = z
     shareType: z.string().optional(),
   })
   .passthrough();
-export type MasterHoldingRow = z.infer<typeof MasterHoldingRowSchema>;
 
 export const MasterShardSchema = z
   .object({

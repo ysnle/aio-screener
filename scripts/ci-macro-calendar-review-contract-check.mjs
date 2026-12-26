@@ -105,8 +105,7 @@ const previewRun = (schedules) => {
     { encoding: 'utf8', input: JSON.stringify({ asOf: '2026-10-19', schedules }) });
   try { return JSON.parse(run.stdout || '{}'); } catch { return {}; }
 };
-const shippedSchedules = JSON.parse(readFileSync('js/aio-core.js', 'utf8')
-  .match(/window\.AIO_MACRO_OFFICIAL_SCHEDULES = (\{[\s\S]*?\n\});/)[1].replace(/\/\/.*$/gm, '').replace(/'/g, '"'));
+const shippedSchedules = JSON.parse(readFileSync('content/registries/manual-references.json', 'utf8')).macroOfficialSchedules;
 const historyOnlyPreview = previewRun({ 'us-cpi': shippedSchedules['us-cpi'].filter((date) => date >= '2026-09-01').concat('2026-01-13') });
 const collectorStep = workflow.slice(workflow.indexOf('- name: Collect official FRED and annual-calendar candidates'))
   .split('\n      - name:')[0];
