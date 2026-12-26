@@ -610,16 +610,22 @@ const scenarios = [
 const CONCURRENCY = Math.max(1, Math.min(4, Number(process.env.AIO_QA_JOBS) || 4));
 try {
   let cursor = 0;
+  let firstError = null;
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, scenarios.length) }, async () => {
-    while (cursor < scenarios.length) {
+    while (!firstError && cursor < scenarios.length) {
       const idx = cursor++;
-      await scenarios[idx]();
+      try {
+        await scenarios[idx]();
+      } catch (error) {
+        if (!firstError) firstError = error;
+      }
     }
   }));
+  if (firstError) throw firstError;
   console.log('QA runner behavior OK: phase barriers, failed-only retry, content cache invalidation, task scope, test dependencies, bounded concurrency, exclusive timing gates, failed-batch preservation, corrupt cache/report causes, concurrent run isolation and commit-candidate binding.');
 } catch (error) {
   console.error(error?.message || String(error));
   process.exitCode = 1;
 } finally {
-  rmSync(temp, { recursive: true, force: true });
+  rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 }
