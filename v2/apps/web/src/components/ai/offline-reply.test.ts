@@ -32,6 +32,7 @@ const BRIEF = {
     counts: { favorable: 1, neutral: 5, burden: 0, unknown: 0 },
     axes: [{ axis: 'breadth', label: '중립', value: 54.8 }],
   },
+  indexCards: [{ symbol: '^GSPC', asOf: '2026-12-24', name: 'S&P 500', close: 7430.93, change1dPct: 0.71, change5dPct: -1.2, change20dPct: null }],
   calendarAhead: [
     { date: '2026-12-31', market: 'KR', kind: 'holiday', importance: 'high', title: '한국 증시 휴장', timeKst: null, detail: '연말 휴장' },
   ],
@@ -40,6 +41,20 @@ const BRIEF = {
 } as unknown as DailyBrief;
 
 describe('offline-reply', () => {
+  it('uses the requested index, date and period, and never substitutes a missing change', () => {
+    const reply = (prompt: string) => buildVerifiedOfflineReply({
+      prompt, brief: BRIEF, stocks: STOCKS, workspace: 'today', sectionHint: undefined, activeSymbol: null,
+    })!.text;
+    expect(reply('직전 미국장 종가 기준 S&P 500 방향')).toContain('2026-12-24 종가 7,430.93 · 전 거래일 대비 0.71% 상승');
+    expect(reply('S&P500 5거래일 수익률')).toContain('1.20% 하락');
+    expect(reply('S&P 500 20일 등락')).toContain('변동률 미확인');
+    expect(reply('S&P 500 25일 수익률')).not.toContain('1.20%');
+    expect(reply('코스피 종가')).toContain('종가 자료가 없습니다');
+    expect(reply('코스피 5거래일 수익률')).toContain('종가 자료가 없습니다');
+    expect(reply('S&P 500 동일가중(RSP) 5거래일 수익률')).not.toContain('1.20%');
+    expect(reply('S&P 500 12월 5일 종가')).not.toContain('1.20%');
+    expect(reply('현재 시장 상태')).toContain('시장 폭');
+  });
   it('matches stocks by exact ticker word boundary or Korean name', () => {
     expect(findMentionedStock('NVDA 추세 어때?', STOCKS, null)?.symbol).toBe('NVDA');
     expect(findMentionedStock('엔비디아 최근 실적 요약해 줘', STOCKS, null)?.symbol).toBe('NVDA');

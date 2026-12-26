@@ -123,6 +123,7 @@ function WorkspaceRouter() {
   const market = pathname === '/market';
   const onToday = pathname === '/' || pathname === '/today';
   const [scrapsOpen, setScrapsOpen] = useState(false);
+  const [creditBlocked, setCreditBlocked] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const briefRaw = useBriefData(snapshotId);
   const newsArchiveRaw = useNewsArchiveData(onToday || aiOpen ? snapshotId : null);
@@ -319,6 +320,8 @@ function WorkspaceRouter() {
             snapshotId={snapshotId}
             manifest={bootstrap.data?.manifest ?? null}
             stocks={screenerResource.data?.core.rows ?? []}
+            creditBlocked={creditBlocked}
+            setCreditBlocked={setCreditBlocked}
             transport={aiConnection.transport}
             health={aiConnection.health}
             open={aiOpen}

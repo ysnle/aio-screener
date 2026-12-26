@@ -50,6 +50,8 @@ interface AiDrawerProps {
   readonly snapshotId?: string | null;
   readonly manifest?: SnapshotManifest | null;
   readonly stocks: readonly ScreenerStockRow[];
+  readonly creditBlocked: boolean;
+  readonly setCreditBlocked: (blocked: boolean) => void;
   readonly transport?: SharedTransport;
   readonly health?: SharedAiHealth | null;
   readonly open: boolean;
@@ -77,6 +79,8 @@ export function AiDrawer({
   snapshotId = null,
   manifest = null,
   stocks,
+  creditBlocked,
+  setCreditBlocked,
   transport,
   health,
   open,
@@ -262,7 +266,7 @@ export function AiDrawer({
           role: 'assistant',
           text: offline.text,
           promptText: prompt,
-          sourceTag: `${offline.verifiedLabel} · ${brief.session} 기준`,
+          sourceTag: offline.datedInText ? offline.verifiedLabel : `${offline.verifiedLabel} · ${brief.session} 기준`,
           liveTurn: false,
         },
       ]);
@@ -277,7 +281,7 @@ export function AiDrawer({
       id: `u-${Date.now()}-${Math.random()}`,
       role: 'user',
       text: prompt,
-      liveTurn: Boolean(transport),
+      liveTurn: Boolean(transport && !creditBlocked),
     };
 
     const recentHistory: AiHistoryTurn[] = messages
@@ -289,7 +293,7 @@ export function AiDrawer({
 
     setMessages((prev) => [...prev, userMsg]);
 
-    if (!transport) {
+    if (!transport || creditBlocked) {
       appendOfflineSummary(prompt, opts?.sectionHint);
       return;
     }
@@ -353,6 +357,10 @@ export function AiDrawer({
       ]);
     } catch (err) {
       if (controller.signal.aborted) return;
+      if (err instanceof SharedAiFailure && err.kind === 'credit') {
+        setCreditBlocked(true);
+        setWebSearchOptIn(false);
+      }
       const errMsg = err instanceof SharedAiFailure ? err.message : '답변을 확인할 수 없습니다.';
       setMessages((prev) => [
         ...prev,
@@ -381,7 +389,7 @@ export function AiDrawer({
   if (!open) return null;
 
   const effectiveBudgetState = budgetMeta?.state ?? health?.budgetState ?? null;
-  const budgetTone =
+  const budgetTone = creditBlocked ? 'warn' :
     !transport
       ? 'muted'
       : effectiveBudgetState === 'exhausted'
@@ -392,7 +400,7 @@ export function AiDrawer({
             ? 'warn'
             : 'good';
 
-  const statusPillLabel = !transport
+  const statusPillLabel = creditBlocked ? '원장 요약' : !transport
     ? '스냅샷 검증 모드'
     : health?.reachable === false
       ? 'Worker 연결 점검'
@@ -410,7 +418,7 @@ export function AiDrawer({
       ? `$${budgetMeta.spentUsd.toFixed(2)} / $${budgetMeta.limitUsd.toFixed(0)} (${budgetMeta.monthUtc ?? 'UTC'})`
       : null;
 
-  const webSearchEligible = Boolean(transport && health?.webSearchAvailable !== false && !budgetMeta?.webSearchRemoved);
+  const webSearchEligible = Boolean(transport && !creditBlocked && health?.webSearchAvailable !== false && !budgetMeta?.webSearchRemoved);
 
   return (
     <div
@@ -524,7 +532,14 @@ export function AiDrawer({
 
         {/* Messages */}
         <div className="aio-scroll flex-1 space-y-3 overflow-y-auto p-4">
-          {!transport ? (
+          {creditBlocked ? (
+            <div role="status" className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-2 text-xs leading-relaxed">
+              AI 응답이 중단되어 다음 질문부터 저장된 자료로 요약합니다.
+              <button type="button" className="ml-1 cursor-pointer border-0 bg-transparent text-[var(--accent)] underline" onClick={() => setCreditBlocked(false)}>
+                다음 질문에서 AI 다시 시도
+              </button>
+            </div>
+          ) : !transport ? (
             <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-3 text-[12px] text-[var(--text-secondary)]">
               <p className="m-0 font-semibold text-[var(--text-primary)]">원장 통합 검증 모드 (로컬/미리보기)</p>
               <p className="mt-1 mb-0 leading-relaxed">
@@ -671,7 +686,7 @@ export function AiDrawer({
             </button>
           </div>
           <p className="mt-1.5 mb-0 text-[11px] text-[var(--text-muted)]">
-            {transport
+            {transport && !creditBlocked
               ? '현재 화면의 검증 원장만 전송하며 매매 지시·근거 없는 확률을 자동 차단합니다.'
               : '질문은 기기 안에서만 처리하며 저장된 원장·7일 뉴스·종목 보고서를 요약합니다.'}
           </p>

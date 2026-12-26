@@ -6,7 +6,7 @@ import type {
   StockDossier,
   ThemesSnapshot,
 } from '@aio/contracts';
-import { CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
+import { AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
 
 export const WORKSPACE_LABEL_KO: Readonly<Record<AiRequestContext['workspace'], string>> = {
   today: '브리핑',
@@ -90,7 +90,7 @@ export function buildVerifiedOfflineReply(params: {
   readonly activeDossier?: StockDossier | null;
   readonly sectionHint: string | undefined;
   readonly workspace: AiRequestContext['workspace'];
-}): { text: string; verifiedLabel: string } | null {
+}): { text: string; verifiedLabel: string; datedInText?: boolean } | null {
   const { prompt, brief, newsArchive, themes, stocks, activeSymbol, activeDossier, sectionHint, workspace } = params;
   if (!brief) return null;
   const q = prompt.toLowerCase();
@@ -116,6 +116,45 @@ export function buildVerifiedOfflineReply(params: {
       ].join('\n'),
       verifiedLabel: '시장 온도 원장(1991~2026) 요약',
     };
+  }
+
+  // Use only the named benchmark and the requested horizon. Never infer the
+  // Nasdaq composite from Nasdaq 100, or substitute an ETF or another session.
+  if (/종가|방향|등락|수익률|변동률/.test(q)) {
+    const equalWeight = /동일\s*가중|\brsp\b/.test(q);
+    const ids = new Set<string>();
+    const benchmarks: [RegExp, string][] = [
+      [/s\s*&\s*p\s*500(?!\d)/g, equalWeight ? 'RSP' : '^GSPC'],
+      [/(?:나스닥|nasdaq)[ -]*100(?!\d)/g, '^NDX'],
+      [/나스닥\s*종합/g, '^IXIC'],
+      [/다우존스\s*30(?!\d)/g, '^DJI'],
+      [/(?:필라델피아|phlx)\s*반도체/g, '^SOX'],
+      [/(?:러셀|russell)\s*2000(?!\d)/g, '^RUT'],
+      [/코스피|kospi/g, '^KS11'],
+      [/코스닥|kosdaq/g, '^KQ11'],
+    ];
+    let stripped = q;
+    for (const [pattern, symbol] of benchmarks) {
+      const rest = stripped.replace(pattern, ' ');
+      if (rest !== stripped) ids.add(symbol);
+      stripped = rest;
+    }
+    const periods = [...stripped.matchAll(/(\d+)\s*(?:거래)?일/g)];
+    const horizon = periods.length ? Number(periods[0]?.[1]) : 1;
+    if (ids.size && (periods.length > 1 || ![1, 5, 20].includes(horizon)
+        || /[0-9]|어제|지난주|작년|전월|연초|지난달|주간|월간|년간/.test(stripped.replace(/\d+\s*(?:거래)?일/g, '')))) {
+      return { text: '현재 저장된 지수 자료에서는 직전 종가와 1일, 5거래일, 20거래일 등락률만 확인할 수 있습니다.', verifiedLabel: '지수 종가 요약', datedInText: true };
+    }
+    const rows = (brief.indexCards ?? []).filter(c => ids.has(c.symbol)).map(c => {
+      const pct = horizon === 20 ? c.change20dPct : horizon === 5 ? c.change5dPct : c.change1dPct;
+      const move = pct === null ? '변동률 미확인' : pct === 0 ? '보합'
+        : (Math.abs(pct) < 0.01 ? '0.01% 미만' : Math.abs(pct).toFixed(2) + '%') + (pct > 0 ? ' 상승' : ' 하락');
+      return c.name + ' · ' + c.asOf + ' 종가 ' + formatNumber(c.close, 2) + ' · ' + (horizon === 1 ? '전 거래일' : horizon + '거래일 전') + ' 대비 ' + move;
+    });
+    if (ids.size) {
+      if (rows.length < ids.size) rows.push('일부 요청 지수의 종가 자료가 없습니다.');
+      return { text: rows.join('\n\n'), verifiedLabel: '지수 종가 요약', datedInText: true };
+    }
   }
 
   if (/7일|화두|트렌드|핵심\s*소식|pick|이번\s*주.*뉴스/.test(q) && newsArchive && newsArchive.items.length > 0) {
@@ -261,7 +300,7 @@ export function buildVerifiedOfflineReply(params: {
   }
 
   const { verdict, counts, axes } = brief.marketRegime;
-  const lines = axes.map((a) => `- **${a.axis}:** ${a.label} (${a.value ?? '—'})`).join('\n');
+  const lines = axes.map((a) => `- **${AXIS_NAME_KO[a.axis] ?? a.axis}:** ${a.label} (${formatUnitValue(a.value, a.unit)})`).join('\n');
   return {
     text: `### 현재 시장 판정: ${verdict}\n양호 ${counts.favorable} · 중립 ${counts.neutral} · 부담 ${counts.burden} · 미확인 ${counts.unknown}\n\n${lines}`,
     verifiedLabel: '원장 사실 요약',
