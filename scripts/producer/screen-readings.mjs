@@ -14,7 +14,7 @@ import { estimateAiCostUsd } from '../../src/domain/briefing/event-briefs.js'; /
 import { insideWindow } from '../lib/ai-cadence.mjs';
 import { SHARED_AI_MODEL } from '../lib/ai-shared-analysis.mjs';
 import { softenReaderDuty } from '../lib/market-analysis-validate.mjs';
-import { SCREEN_READING_IDS, SCREEN_READING_SCHEMA, SCREEN_READING_SCREENS, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, normalizeScreenReading, validateScreenReading } from '../lib/screen-reading.mjs';
+import { SCREEN_READING_IDS, SCREEN_READING_SCHEMA, SCREEN_READING_SCREENS, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, normalizeScreenReading, reflowScreenReading, validateScreenReading } from '../lib/screen-reading.mjs';
 
 export const SCREEN_READING_PROVIDER_ATTEMPTS = 3;
 // Transient provider failures retry after 3h; deterministic validator blocks wait 12h so an unchanged failing packet
@@ -66,7 +66,7 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
   const month = monthOf(generatedAt);
   const maxRequests = screens.length * 2;
   let requests = 0;
-  const ask = async (prompt) => {
+  const ask = async (prompt, packet) => {
     let answer = null;
     try { answer = await request(prompt); } catch (_) { answer = { text: null, reason: 'provider-error' }; }
     const usage = { inputTokens: Number(answer?.usage?.inputTokens) || 0, outputTokens: Number(answer?.usage?.outputTokens) || 0 };
@@ -75,7 +75,7 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
     const row = (ledger[month] ||= { requests: 0, inputTokens: 0, outputTokens: 0, estimatedUsd: 0 });
     row.requests += 1; row.inputTokens += usage.inputTokens; row.outputTokens += usage.outputTokens;
     row.estimatedUsd = Math.round((row.estimatedUsd + estimateAiCostUsd(usage)) * 1e5) / 1e5;
-    return { text: answer?.text ? normalizeScreenReading(softenReaderDuty(answer.text)) : null, reason: answer?.reason || null, usage };
+    return { text: answer?.text ? reflowScreenReading(normalizeScreenReading(softenReaderDuty(answer.text)), packet) : null, reason: answer?.reason || null, usage };
   };
   // The long-run index tables (weekly, index-longrun.json) for the 시장 상태 opening's standing sentences, and this run's
   // data.json for the boards that read it directly (금리와 환율: macro), and the channels' relayed releases (매크로).
@@ -102,21 +102,21 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
       }
     }
     const holdMs = prior?.reason === 'validation-failed' ? SCREEN_READING_VALIDATION_HOLD_MS : SCREEN_READING_PROVIDER_HOLD_MS;
-    if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
+    if (prior?.status === 'blocked' && (prior.reason !== 'validation-failed' || prior.formatVersion === 2) && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
     }
     if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt, blockedSince }; outcomes[screen] = 'run-request-cap'; continue; }
     const prompt = buildScreenReadingPrompt(packet);
     const usage = { inputTokens: 0, outputTokens: 0 };
     const add = (more) => { usage.inputTokens += more.inputTokens; usage.outputTokens += more.outputTokens; };
-    let answer = await ask(prompt);
+    let answer = await ask(prompt, packet);
     add(answer.usage);
     let verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
     let retried = false;
     // The validator already removes dense sentences. Retry only when the remaining text fails.
     if (answer.text && verdict.issues.length && requests < maxRequests) {
       retried = true;
-      answer = await ask(buildScreenReadingRetryPrompt(prompt, { issues: [...verdict.issues, ...(verdict.style || [])] }));
+      answer = await ask(buildScreenReadingRetryPrompt(prompt, { issues: [...verdict.issues, ...(verdict.style || [])] }), packet);
       add(answer.usage);
       verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
     }
@@ -132,7 +132,7 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
     const attempts = provider ? (prior?.key === packet.key ? Number(prior.attempts) || 0 : 0) + (answer.skipped ? 0 : 1) : undefined;
     readings[screen] = { status: 'blocked', text: null, basis: packet.basis, key: packet.key, generatedAt, blockedSince, model: SHARED_AI_MODEL,
       reason: provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'validation-failed',
-      ...(provider ? { attempts } : { issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),
+      ...(provider ? { attempts } : { formatVersion: 2, issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),
       usage, estimatedUsd };
     outcomes[screen] = provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'blocked';
   }

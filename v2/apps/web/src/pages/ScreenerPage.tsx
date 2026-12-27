@@ -266,7 +266,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       if (margin !== null) {
         measured += 1;
         if (margin > 0) profitable += 1;
-        else lossMaking += 1;
+        else if (margin < 0) lossMaking += 1;
       }
       const fcf = r.stock.fcfMargin;
       if (typeof fcf === 'number' && Number.isFinite(fcf)) {
@@ -276,19 +276,19 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     }
     const profitablePct = measured > 0 ? Math.round((profitable / measured) * 1000) / 10 : null;
     const lossPct = measured > 0 ? Math.round((lossMaking / measured) * 1000) / 10 : null;
-    const basisLabel = usedOpMargin >= measured / 2 && usedOpMargin > 0 ? '영업흑자' : '순이익 흑자';
+    const basisLabel = usedOpMargin === measured ? '영업흑자' : usedOpMargin === 0 ? '순이익 흑자' : '흑자(영업이익률 우선, 없으면 순이익률)';
     return { measured, profitable, lossMaking, profitablePct, lossPct, fcfMeasured, fcfPositive, basisLabel };
   }, [baseJoinedRows, diffFilter, rules.length]);
 
   const joinedRows = useMemo(
     () =>
-      onlyProfitable
+      onlyProfitable && qualityBreadth.measured > 0
         ? baseJoinedRows.filter((r) => {
-            const m = r.stock.opMargin ?? r.stock.netMargin ?? null;
-            return typeof m === 'number' && m > 0;
+            const m = Number.isFinite(r.stock.opMargin) ? r.stock.opMargin : r.stock.netMargin;
+            return typeof m === 'number' && Number.isFinite(m) && m > 0;
           })
         : baseJoinedRows,
-    [baseJoinedRows, onlyProfitable],
+    [baseJoinedRows, onlyProfitable, qualityBreadth.measured],
   );
 
   const selectedEntry = useMemo(
@@ -628,10 +628,10 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           </p>
         </details>
         <div className="flex flex-wrap items-center gap-1.5">
-          {qualityBreadth.measured > 0 ? (
+          {qualityBreadth.measured > 0 || onlyProfitable ? (
             <div className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-2 py-0.5 text-[11px] tabular">
               <span className="text-[var(--text-secondary)]">
-                수익성 폭: {qualityBreadth.basisLabel}{' '}
+                수익성 확인 {qualityBreadth.measured}개 · {qualityBreadth.basisLabel}{' '}
                 <strong className="text-[var(--status-good)]">{qualityBreadth.profitable}</strong>
                 {qualityBreadth.profitablePct !== null ? ` (${qualityBreadth.profitablePct.toFixed(0)}%)` : ''}
                 {' · '}적자{' '}
@@ -655,7 +655,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                     : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                흑자만 보기
+                {onlyProfitable ? '흑자 필터 해제' : '흑자만 보기'}
               </button>
             </div>
           ) : null}

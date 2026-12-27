@@ -1,3 +1,4 @@
+import { visibleBarCount } from './chart-workbench-types';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import {
   ColorType,
@@ -86,33 +87,17 @@ function formatTickDate(time: Time, includeYear: boolean): string {
   if (typeof time === 'string') {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(time);
     if (!m || !m[1] || !m[2] || !m[3]) return time;
-    return includeYear ? `${m[1].slice(2)}/${m[2]}` : `${m[2]}/${m[3]}`;
+    return includeYear ? `${m[1].slice(2)}/${m[2]}/${m[3]}` : `${m[2]}/${m[3]}`;
   }
   if (typeof time === 'object' && time !== null && 'month' in time && 'day' in time) {
     const mm = String(time.month).padStart(2, '0');
     const dd = String(time.day).padStart(2, '0');
-    if (includeYear && 'year' in time) return `${String(time.year).slice(2)}/${mm}`;
+    if (includeYear && 'year' in time) return `${String(time.year).slice(2)}/${mm}/${dd}`;
     return `${mm}/${dd}`;
   }
   return '';
 }
 
-function barsForRange(rangeKey: ChartRangeKey, timeframe: '1D' | '1W' | '1M', total: number): number {
-  if (rangeKey === 'MAX') return total;
-  const dailyCount =
-    rangeKey === '3M'
-      ? 65
-      : rangeKey === '6M'
-        ? 130
-        : rangeKey === '1Y'
-          ? 255
-          : rangeKey === '3Y'
-            ? 760
-            : 1265;
-  if (timeframe === '1D') return Math.min(total, dailyCount);
-  if (timeframe === '1W') return Math.min(total, Math.max(12, Math.round(dailyCount / 5)));
-  return Math.min(total, Math.max(6, Math.round(dailyCount / 21)));
-}
 
 export function WorkbenchCandleCanvas({
   bars,
@@ -258,7 +243,7 @@ export function WorkbenchCandleCanvas({
     const resistanceColor = readCssVar('--status-bad', '#b42318');
     const pivotColor = readCssVar('--status-warn', '#a65304');
     const accentColor = readCssVar('--accent', '#2563eb');
-    const includeYear = rangeKey === '3Y' || rangeKey === '5Y' || rangeKey === 'MAX' || timeframe !== '1D';
+    const includeYear = bars.length > (timeframe === '1D' ? 250 : timeframe === '1W' ? 52 : 12);
 
     const commonOpts = {
       layout: {
@@ -287,7 +272,7 @@ export function WorkbenchCandleCanvas({
       ...commonOpts,
       width: mainEl.clientWidth || 640,
       height,
-      rightPriceScale: {
+      rightPriceScale: { minimumWidth: 78,
         borderColor: border,
         mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
         scaleMargins: { top: 0.08, bottom: hasMeaningfulVolume ? 0.22 : 0.1 },
@@ -570,6 +555,12 @@ export function WorkbenchCandleCanvas({
 
     // Optional synced RSI sub-pane
     const subCharts: IChartApi[] = [];
+    // RSI and MACD start after their warm-up periods. Give each pane the
+    // same logical index for each date, without fabricating indicator values.
+    const alignDates = (chart: IChartApi) => {
+      chart.addLineSeries({ lineVisible: false, lastValueVisible: false, priceLineVisible: false })
+        .setData(bars.map(bar => ({ time: bar.time as Time })));
+    };
     if (showRsi && rsi && rsiRef.current) {
       const rsiClean = rsi.series.filter((p): p is { time: OhlcvBar['time']; value: number } => p !== null);
       if (rsiClean.length >= 2) {
@@ -577,7 +568,7 @@ export function WorkbenchCandleCanvas({
           ...commonOpts,
           width: rsiRef.current.clientWidth || mainEl.clientWidth || 640,
           height: 112,
-          rightPriceScale: { borderColor: border, scaleMargins: { top: 0.12, bottom: 0.12 } },
+          rightPriceScale: { minimumWidth: 78, borderColor: border, scaleMargins: { top: 0.12, bottom: 0.12 } },
           handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true },
           handleScale: { pinch: true, mouseWheel: true },
         });
@@ -603,6 +594,7 @@ export function WorkbenchCandleCanvas({
             })),
           );
         }
+        alignDates(rsiChart);
         subCharts.push(rsiChart);
       }
     }
@@ -613,7 +605,7 @@ export function WorkbenchCandleCanvas({
         ...commonOpts,
         width: macdRef.current.clientWidth || mainEl.clientWidth || 640,
         height: 112,
-        rightPriceScale: { borderColor: border, scaleMargins: { top: 0.14, bottom: 0.14 } },
+        rightPriceScale: { minimumWidth: 78, borderColor: border, scaleMargins: { top: 0.14, bottom: 0.14 } },
         handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true },
         handleScale: { pinch: true, mouseWheel: true },
       });
@@ -646,11 +638,12 @@ export function WorkbenchCandleCanvas({
         });
         sigLine.setData(sigPoints.map((p) => ({ time: p.time as Time, value: p.signal as number })));
       }
+      alignDates(macdChart);
       subCharts.push(macdChart);
     }
 
     // Visible range + overlay sync + sub-chart timeScale sync
-    const visibleCount = barsForRange(rangeKey, timeframe, bars.length);
+    const visibleCount = visibleBarCount(bars, rangeKey);
     const applyInitialRange = (chart: IChartApi) => {
       if (visibleCount >= bars.length) {
         chart.timeScale().fitContent();

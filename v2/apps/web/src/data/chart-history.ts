@@ -69,7 +69,7 @@ export async function resolveChartProxyBase(options?: {
   if (typeof fetcher !== 'function') return null;
   try {
     const res = await fetcher('./public-config.json', {
-      signal: options?.signal ?? AbortSignal.timeout(4_000),
+      signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(4_000)]) : AbortSignal.timeout(4_000),
       credentials: 'omit',
       headers: { Accept: 'application/json' },
     });
@@ -119,11 +119,6 @@ function formatEpochInTimezone(epochSeconds: number, timeZone: string | null): I
   return asIsoDay(date.toISOString().slice(0, 10));
 }
 
-function roundBarVal(value: number, currency: string | null): number {
-  if (currency === 'KRW' || Math.abs(value) >= 10_000) return Math.round(value);
-  return Math.round(value * 100) / 100;
-}
-
 /** Parses Yahoo Finance v8 `/chart/` JSON into clean, timezone-normalized OHLCV bars. */
 export function parseYahooChartResponse(
   raw: unknown,
@@ -153,10 +148,10 @@ export function parseYahooChartResponse(
   const metaObj = first.meta ?? {};
   const tz = typeof metaObj.exchangeTimezoneName === 'string' ? metaObj.exchangeTimezoneName : null;
   const currency = typeof metaObj.currency === 'string' ? metaObj.currency : null;
-  const symbol =
-    typeof metaObj.symbol === 'string' && metaObj.symbol.trim()
-      ? metaObj.symbol.trim().toUpperCase()
-      : fallbackSymbol.trim().toUpperCase();
+  const symbol = typeof metaObj.symbol === 'string' ? metaObj.symbol.trim().toUpperCase() : '';
+  if (!symbol || symbol !== fallbackSymbol.trim().toUpperCase()) return null;
+  const resolution = { '5y_1d': '1d', '10y_1wk': '1wk', max_1mo: '1mo' }[preset];
+  if (metaObj.dataGranularity && metaObj.dataGranularity !== resolution) return null;
   const name =
     (typeof metaObj.longName === 'string' && metaObj.longName.trim()) ||
     (typeof metaObj.shortName === 'string' && metaObj.shortName.trim()) ||
@@ -177,24 +172,11 @@ export function parseYahooChartResponse(
     if (typeof ts !== 'number' || typeof c !== 'number' || !Number.isFinite(c) || c <= 0) continue;
     const iso = formatEpochInTimezone(ts, tz);
     if (!iso) continue;
-    const oRaw = typeof opens[i] === 'number' && Number.isFinite(opens[i] as number) && (opens[i] as number) > 0
-      ? (opens[i] as number)
-      : c;
-    const hRaw = typeof highs[i] === 'number' && Number.isFinite(highs[i] as number) && (highs[i] as number) > 0
-      ? (highs[i] as number)
-      : Math.max(oRaw, c);
-    const lRaw = typeof lows[i] === 'number' && Number.isFinite(lows[i] as number) && (lows[i] as number) > 0
-      ? (lows[i] as number)
-      : Math.min(oRaw, c);
-    const vRaw = typeof volumes[i] === 'number' && Number.isFinite(volumes[i] as number) && (volumes[i] as number) >= 0
-      ? Math.round(volumes[i] as number)
-      : 0;
-
-    const open = roundBarVal(oRaw, currency);
-    const close = roundBarVal(c, currency);
-    const high = Math.max(roundBarVal(hRaw, currency), open, close);
-    const low = Math.max(0.0001, Math.min(roundBarVal(lRaw, currency), open, close));
-    deduped.set(iso, { time: iso, open, high, low, close, volume: vRaw });
+    const open = opens[i], high = highs[i], low = lows[i], volume = volumes[i];
+    if (typeof open !== 'number' || typeof high !== 'number' || typeof low !== 'number' || typeof volume !== 'number'
+      || ![open, high, low, volume].every(Number.isFinite) || low <= 0 || volume < 0
+      || high < Math.max(open, c) || low > Math.min(open, c)) continue;
+    deduped.set(iso, { time: iso, open, high, low, close: c, volume });
   }
 
   const bars = Array.from(deduped.values()).sort((a, b) => a.time.localeCompare(b.time));
@@ -259,7 +241,10 @@ export async function fetchMultiYearChartHistory(
     options?.proxyBase !== undefined
       ? allowlistedDataProxyBase(options.proxyBase)
       : await resolveChartProxyBase({ fetcher: options?.fetcher, signal: options?.signal });
-  if (!proxyBase) return null;
+  if (!proxyBase || options?.signal?.aborted) return null;
+  // Config lookup can yield while another chart starts the same request.
+  const started = inflight.get(key);
+  if (started) return started;
 
   const fetcher = options?.fetcher ?? globalThis.fetch;
   if (typeof fetcher !== 'function') return null;
@@ -274,7 +259,8 @@ export async function fetchMultiYearChartHistory(
         credentials: 'omit',
         redirect: 'error',
         referrerPolicy: 'no-referrer',
-        signal: options?.signal ?? AbortSignal.timeout(10_000),
+        // A shared download outlives its first subscriber. Each hook cancels its own render.
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) return null;
       const json = (await res.json().catch(() => null)) as unknown;

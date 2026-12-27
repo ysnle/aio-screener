@@ -50,11 +50,11 @@ export function computeTargetWeightRebalance(params: {
     const targetWeightPct =
       typeof rawTarget === 'number' && Number.isFinite(rawTarget) && rawTarget >= 0
         ? rawTarget
-        : Math.round(currentWeightPct * 10) / 10;
+        : currentWeightPct;
     targetSum += targetWeightPct;
     const deltaWeightPp = targetWeightPct - currentWeightPct;
     const targetAmount = (targetWeightPct / 100) * totalEquity;
-    const deltaAmount = targetAmount - val;
+    const deltaAmount = targetWeightPct === currentWeightPct ? 0 : targetAmount - val;
     const estimatedShares =
       item.currentPriceDisplay !== null && item.currentPriceDisplay > 0
         ? deltaAmount / item.currentPriceDisplay
@@ -71,7 +71,7 @@ export function computeTargetWeightRebalance(params: {
   });
 
   const cashCurrentPct = (safeCash / totalEquity) * 100;
-  const cashDeltaAmount = (safeCashTarget / 100) * totalEquity - safeCash;
+  const cashDeltaAmount = safeCashTarget === cashCurrentPct ? 0 : (safeCashTarget / 100) * totalEquity - safeCash;
   const roundedSum = Math.round(targetSum * 10) / 10;
   const remainingPct = Math.round((100 - roundedSum) * 10) / 10;
 
@@ -79,7 +79,7 @@ export function computeTargetWeightRebalance(params: {
     totalEquity,
     targetSumPct: roundedSum,
     remainingPct,
-    isValidSum: Math.abs(remainingPct) <= 0.1,
+    isValidSum: Math.abs(100 - targetSum) < 1e-8,
     rows,
     cashCurrentPct: Math.round(cashCurrentPct * 10) / 10,
     cashTargetPct: Math.round(safeCashTarget * 10) / 10,

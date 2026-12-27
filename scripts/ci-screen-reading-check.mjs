@@ -168,6 +168,10 @@ await section('producer', async () => {
   check('a skipped screen does not count as a call, attempt or ledger debit', skipped.requests === 0
     && skipped.result.readings.signal.status === 'blocked' && skipped.result.readings.signal.attempts === 0
     && Object.values(skipped.result.ledger).every(row => !row.requests));
+  const split = stub([answer(GOOD.replaceAll('. ', '.\n\n'))]);
+  const reflowed = await run({ request: split.request });
+  check('extra paragraph breaks cost no retry and preserve every word',
+    reflowed.requests === 1 && reflowed.result.readings.signal.text?.replaceAll('\n\n', ' ') === GOOD);
   const one = stub([answer(GOOD)]);
   const verified = await run({ request: one.request });
   const reading = verified.result.readings.signal;

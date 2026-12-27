@@ -16,6 +16,7 @@
 import { createHash } from 'node:crypto';
 import { isIsoDay } from '../../src/domain/shared/session-date.js';
 import { ARTIFACT_FRESHNESS, ledgerFileState, unchangedArtifactUsable } from '../../src/data/contracts/artifact-freshness.js';
+import { readingLimitsOf } from '../../src/domain/ai/reading-limits.js';
 import { BIGTECH_OWN_CLOCK_MAX_AGE_MS } from '../../src/data/bigtech-cashflow.js';
 import { readNumber as finite, signedText } from '../../src/domain/shared/number.js';
 import { analysisInterpretationWarnings, axisStateClaimIssues, breadthClaimIssues, claimFigureWindows, periodMixIssues, placeholderLeakIssues, PROMPT_SECTION_LABEL, publishedTextIssues, sessionAdvancers, sessionMoveIssues, validateAnalysisAdmission } from './market-analysis-validate.mjs';
@@ -464,7 +465,9 @@ export const SCREEN_READING_RULES = READING_RULES;
 export function buildScreenReadingPrompt(packet) {
   const spec = SCREEN_READING_SCREENS[packet?.screen];
   const tied = spec?.storyGuide && (packet?.lines || []).some((line) => line.startsWith('시장 이야기 ')) ? spec.storyGuide : '';
-  return buildReadingPrompt({ name: spec?.name || '', guide: [spec?.guide, tied].filter(Boolean).join('\n'), lines: packet?.lines || [] });
+  const { blocks } = readingLimitsOf(packet?.screen);
+  const format = `최종 원고는 공백 포함 총 ${blocks * 180}자 이내로 씁니다. 문단은 최대 ${blocks}개입니다. 첫 문단은 결론과 핵심 근거, 마지막 문단은 결론이 바뀔 조건을 담습니다. 항목별로 문단을 나누지 마세요.`;
+  return buildReadingPrompt({ name: spec?.name || '', guide: [spec?.guide, tied, format].filter(Boolean).join('\n'), lines: packet?.lines || [] });
 }
 export const buildScreenReadingRetryPrompt = buildReadingRetryPrompt;
 
@@ -589,3 +592,21 @@ export function validateScreenReading(text, packet) {
 
 /** The model's answer as at most two blocks (reading-core.js normalizeReading). */
 export const normalizeScreenReading = normalizeReading;
+
+// Repair paragraph breaks only. Never drop a sentence or truncate a condition.
+// The caller still validates the complete result with the original packet.
+export function reflowScreenReading(text, packet) {
+  const limits = readingLimitsOf(packet.screen);
+  const blocks = text.split('\n\n');
+  if (blocks.length <= limits.blocks || blocks.join(' ').length > limits.chars) return text;
+  while (blocks.length > limits.blocks) {
+    let best = -1, size = Infinity;
+    for (let i = 1; i < blocks.length; i++) {
+      const length = blocks[i - 1].length + 1 + blocks[i].length;
+      if (length <= 230 && length < size) { best = i; size = length; }
+    }
+    if (best < 0) return text;
+    blocks.splice(best - 1, 2, blocks[best - 1] + ' ' + blocks[best]);
+  }
+  return blocks.join('\n\n');
+}

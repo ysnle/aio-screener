@@ -267,6 +267,13 @@ try {
     await fields.nth(2).fill('2020-01-15');
     await page.getByRole('tab', { name: /차트/ }).click();
     await fields.first().waitFor({ state: 'detached' });
+    const periods = page.getByRole('group', { name: '차트 기간', exact: true });
+    const frames = page.getByRole('group', { name: '차트 주기', exact: true });
+    await periods.getByRole('button', { name: '최대 · 월봉', exact: true }).click();
+    await frames.getByRole('button', { name: '월봉', exact: true, pressed: true }).waitFor();
+    await frames.getByRole('button', { name: '일봉', exact: true }).click();
+    await periods.getByRole('button', { name: '5년', exact: true, pressed: true }).waitFor();
+    await shot(page, 'desktop-workbench.png');
     await page.getByRole('tab', { name: /논지/ }).click();
     await fields.nth(2).waitFor();
     assert.deepEqual(await fields.evaluateAll((nodes) => nodes.map((n) => n.value)),

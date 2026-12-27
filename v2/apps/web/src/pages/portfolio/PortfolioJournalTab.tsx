@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import type { ScreenerStockRow, TradeRecord } from '@aio/contracts';
+import type { TradeRecord } from '@aio/contracts';
 import type { valuePortfolio } from '@aio/domain';
 
 type PortfolioValuation = ReturnType<typeof valuePortfolio>;
@@ -9,7 +9,7 @@ import { formatCurrencyAmount, formatPrice, TRADE_REASON_KO } from '@/lib/format
 interface PortfolioJournalTabProps {
   readonly trades: readonly TradeRecord[];
   readonly closedLots: PortfolioValuation['fifo']['closed'];
-  readonly rowsBySymbol: ReadonlyMap<string, ScreenerStockRow>;
+  readonly holdings: PortfolioValuation['holdings'];
   readonly examplePreview: boolean;
   readonly onDeleteTrade: (id: string) => void;
 }
@@ -71,7 +71,7 @@ function renderPlanProximity(tr: TradeRecord, currentPrice: number | null) {
 export function PortfolioJournalTab({
   trades,
   closedLots,
-  rowsBySymbol,
+  holdings,
   examplePreview,
   onDeleteTrade,
 }: PortfolioJournalTabProps) {
@@ -90,7 +90,7 @@ export function PortfolioJournalTab({
                 <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">가격</th>
                 <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">수수료</th>
                 <th className="whitespace-nowrap px-2 py-2 font-semibold">사유</th>
-                <th className="whitespace-nowrap px-2 py-2 font-semibold">계획가 대비</th>
+                <th className="whitespace-nowrap px-2 py-2 font-semibold">내 계획과 종가 비교</th>
                 <th className="whitespace-nowrap px-2 py-2 font-semibold">메모</th>
                 {!examplePreview ? <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">삭제</th> : null}
               </tr>
@@ -100,7 +100,8 @@ export function PortfolioJournalTab({
                 .slice()
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map((tr) => {
-                  const curPrice = rowsBySymbol.get(tr.symbol.toUpperCase())?.price ?? null;
+                  const position = holdings.find(pos => pos.symbol === tr.symbol.toUpperCase() && pos.currency === tr.currency);
+                  const curPrice = position?.marketValue != null ? position.currentPrice : null;
                   return (
                     <tr key={tr.id}>
                       <td className="py-2 pr-3 text-[var(--text-secondary)]">{tr.date}</td>

@@ -380,11 +380,7 @@ export function useChartHistory(
       return;
     }
     const controller = new AbortController();
-    setState((prev) => ({
-      key: reqKey,
-      status: 'loading',
-      data: prev.data?.meta.symbol === normalized ? prev.data : null,
-    }));
+    setState({ key: reqKey, status: 'loading', data: null });
 
     void fetchMultiYearChartHistory(normalized, preset, { signal: controller.signal }).then((payload) => {
       if (controller.signal.aborted) return;
@@ -401,6 +397,6 @@ export function useChartHistory(
   }, [normalized, preset, reqKey]);
 
   if (!reqKey) return { status: 'idle', data: null, retry };
-  if (state.key !== reqKey) return { status: 'loading', data: state.data, retry };
+  if (state.key !== reqKey) return { status: 'loading', data: null, retry };
   return { status: state.status, data: state.data, retry };
 }

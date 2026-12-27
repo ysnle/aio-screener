@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3133 - v61.22 - 장기 차트의 봉 주기와 기준일 불일치 (2026-12-27)
+
+- symptom/reproduction: 최대 기간에서 월봉으로 일간 변동성을 계산하고 선택 기간이 짧으면 전체 낙폭을 AI에 전달했다.
+- root_cause: 조회 간격과 표시 주기가 독립적이며 직전 조회와 다른 기간의 값으로 대체했다.
+- fix: 종목과 주기를 검증하고 금액·시세를 계산 전에 반올림하지 않는다. 검증된 비교 기준이 없으면 판단을 보류한다.
+- violated_rule: R670 종가 기준과 관측 사실 유지
+- prevention: 최대 기간과 일봉 전환, 미완성 봉, 목표 비중 초기화, 가격 지표 누락을 검사한다.
+- verification/residual: V2 차트·리밸런싱 단위 검사와 실제 화면 전환 검증
+- files: v2/apps/web/src/components/charts/StockChartWorkbench.tsx, v2/apps/web/src/data/chart-history.ts, v2/packages/domain/src/portfolio/rebalance.ts
+
 ## P3132 - v61.22 - 검증 실패가 예정된 갱신에서도 AI 비용 발생 (2026-12-27)
 
 - symptom/reproduction: 시세나 히스토리가 빠진 갱신과 사소한 관측 시각 변경에 유료 분석이 반복됐다.

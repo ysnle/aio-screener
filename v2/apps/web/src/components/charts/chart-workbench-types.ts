@@ -1,6 +1,19 @@
 import type { IsoDay, ObservationFact } from '@aio/contracts';
 
 export type ChartRangeKey = '3M' | '6M' | '1Y' | '3Y' | '5Y' | 'MAX';
+/** One calendar window for candles, indicators, risk statistics and AI facts. */
+export function visibleBarCount(bars: readonly { time: IsoDay }[], range: ChartRangeKey): number {
+  const last = bars.at(-1);
+  if (!last || range === 'MAX') return bars.length;
+  const months = { '3M': 3, '6M': 6, '1Y': 12, '3Y': 36, '5Y': 60 }[range];
+  const end = new Date(last.time + 'T00:00:00Z');
+  const year = end.getUTCFullYear(), month = end.getUTCMonth() - months;
+  const day = Math.min(end.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  const cutoff = new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+  const first = bars.findIndex(bar => bar.time > cutoff);
+  return first < 0 ? bars.length : bars.length - first;
+}
+
 export type ChannelToolMode = 'none' | 'auto' | '3M' | '6M' | '1Y';
 export type MaPeriod = 5 | 10 | 20 | 50 | 100 | 150 | 200;
 

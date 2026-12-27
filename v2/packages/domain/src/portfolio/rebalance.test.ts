@@ -27,6 +27,17 @@ describe('computeTargetWeightRebalance', () => {
     expect(res!.cashDeltaAmount).toBeCloseTo(0, 2);
   });
 
+  it('reset has zero turnover and rejects a 99.9 percent allocation', () => {
+    const input = {
+      totalEquity: 100000, cashBase: 66667, targetCashPct: 66.667,
+      items: [{ symbol: 'ABC', currentValue: 33333, currentPriceDisplay: 100 }], targetWeightsPct: {},
+    };
+    const reset = computeTargetWeightRebalance(input)!;
+    expect(reset.rows[0]!.deltaAmount).toBe(0);
+    expect(reset.isValidSum).toBe(true);
+    expect(computeTargetWeightRebalance({ ...input, targetCashPct: 66.6, targetWeightsPct: { ABC: 33.3 } })?.isValidSum).toBe(false);
+  });
+
   it('reports remaining percentage when target sum does not equal 100%', () => {
     const res = computeTargetWeightRebalance({
       totalEquity: 50_000,

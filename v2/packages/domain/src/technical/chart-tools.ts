@@ -1448,7 +1448,7 @@ export function computePerformanceRiskMatrix(
     const cur = monthEnds[i]!;
     const base = i > 0 ? monthEnds[i - 1]!.close : cur.firstOpen;
     if (!(base > 0)) continue;
-    const pct = Math.round(((cur.close - base) / base) * 1000) / 10;
+    const pct = ((cur.close - base) / base) * 100;
     let row = byYear.get(cur.year);
     if (!row) {
       row = Array.from({ length: 12 }, () => null);
@@ -1473,7 +1473,7 @@ export function computePerformanceRiskMatrix(
       }
       return {
         year,
-        months,
+        months: months.map(value => value === null ? null : Math.round(value * 10) / 10),
         annualPct: count > 0 ? Math.round((compound - 1) * 1000) / 10 : null,
       };
     });

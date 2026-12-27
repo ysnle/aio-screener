@@ -68,6 +68,18 @@ describe('multi-year chart history loader', () => {
     expect(parsed!.meta.asOf).toBe('2024-12-26');
   });
 
+  it('preserves sub-cent prices and rejects mismatched or incomplete bars', () => {
+    const parse = (symbol = 'ABC', volume: number[] = [10], dataGranularity = '1d') =>
+      parseYahooChartResponse({ chart: { result: [{
+        meta: { symbol, dataGranularity }, timestamp: [1734964200],
+        indicators: { quote: [{ open: [0.004], high: [0.005], low: [0.003], close: [0.0045], volume }] },
+      }] } }, 'ABC', '5y_1d');
+    expect(parse()?.bars[0]?.low).toBe(0.003);
+    expect(parse('XYZ')).toBeNull();
+    expect(parse('ABC', [])).toBeNull();
+    expect(parse('ABC', [10], '1mo')).toBeNull();
+  });
+
   it('fails closed on non-production origin unless explicit proxy is allowlisted', async () => {
     expect(await resolveChartProxyBase({ origin: 'http://localhost:5173' })).toBeNull();
     expect(

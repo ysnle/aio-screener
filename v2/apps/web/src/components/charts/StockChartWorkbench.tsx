@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Download, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
 import {
-  asIsoDay,
   ok,
   type MarketCode,
   type ObservationFact,
@@ -46,6 +45,7 @@ import {
   type ChannelToolMode,
   type ChartAiContextPayload,
   type ChartHoverReadout,
+  visibleBarCount,
   type ChartRangeKey,
   type MaPeriod,
 } from './chart-workbench-types';
@@ -96,7 +96,7 @@ export function StockChartWorkbench({
   initialRangeKey = '1Y',
   onAskAi,
 }: StockChartWorkbenchProps) {
-  const [timeframe, setTimeframe] = useState<ChartTimeframe>('1D');
+  const [timeframe, setTimeframe] = useState<ChartTimeframe>(initialRangeKey === 'MAX' ? '1M' : '1D');
   const [rangeKey, setRangeKey] = useState<ChartRangeKey>(initialRangeKey);
   const [logScale, setLogScale] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -123,13 +123,8 @@ export function StockChartWorkbench({
 
   // Fetch 5Y daily by default; upgrade to 10Y weekly or MAX monthly when user picks MAX / long monthly
   const fetchPreset: ChartHistoryPreset =
-    rangeKey === 'MAX' && timeframe === '1M'
-      ? 'max_1mo'
-      : rangeKey === 'MAX'
-        ? timeframe === '1W'
-          ? '10y_1wk'
-          : 'max_1mo'
-        : '5y_1d';
+    rangeKey === 'MAX' && timeframe === '1M' ? 'max_1mo'
+      : rangeKey === 'MAX' && timeframe === '1W' ? '10y_1wk' : '5y_1d';
 
   const remoteHistory = useChartHistory(symbol, fetchPreset, true);
   // Keep 5Y daily cached separately when switching back from MAX
@@ -162,40 +157,9 @@ export function StockChartWorkbench({
   }, [rawBars, remoteHistory.data?.meta.preset, timeframe]);
 
   // Effective visible window slice for tools like Volume Profile
-  const visibleSliceForTools = useMemo(() => {
-    if (rangeKey === 'MAX') return activeBars;
-    const count =
-      timeframe === '1D'
-        ? rangeKey === '3M'
-          ? 65
-          : rangeKey === '6M'
-            ? 130
-            : rangeKey === '1Y'
-              ? 255
-              : rangeKey === '3Y'
-                ? 760
-                : 1265
-        : timeframe === '1W'
-          ? rangeKey === '3M'
-            ? 14
-            : rangeKey === '6M'
-              ? 26
-              : rangeKey === '1Y'
-                ? 52
-                : rangeKey === '3Y'
-                  ? 156
-                  : 260
-          : rangeKey === '3M'
-            ? 6
-            : rangeKey === '6M'
-              ? 8
-              : rangeKey === '1Y'
-                ? 12
-                : rangeKey === '3Y'
-                  ? 36
-                  : 60;
-    return activeBars.slice(-Math.min(activeBars.length, count));
-  }, [activeBars, rangeKey, timeframe]);
+  const visibleSliceForTools = useMemo(
+    () => activeBars.slice(-visibleBarCount(activeBars, rangeKey)), [activeBars, rangeKey],
+  );
 
   // Compute all MA series once on activeBars
   const maSeriesMap = useMemo(() => {
@@ -211,10 +175,14 @@ export function StockChartWorkbench({
     } as const satisfies Record<MaPeriod, readonly (number | null)[]>;
   }, [activeBars]);
 
-  // Core stock technicals computed on daily bars (or activeBars when daily unavailable)
+  // A weekly or monthly series cannot stand in for a daily moving average.
   const tech = useMemo(
-    () => computeStockTechnicals(usingRemote && remoteDaily.data ? remoteDaily.data.bars : rawBars, rowMatch),
-    [rawBars, remoteDaily.data, rowMatch, usingRemote],
+    () => {
+      const daily = fetchPreset === '5y_1d' ? rawBars : remoteDaily.data?.bars ?? fallbackBars;
+      return daily.length && !isCloseOnly && daily.at(-1)?.time === activeBars.at(-1)?.time
+        ? computeStockTechnicals(daily, rowMatch) : null;
+    },
+    [activeBars, fallbackBars, fetchPreset, isCloseOnly, rawBars, remoteDaily.data, rowMatch],
   );
 
   const tfLabel = TIMEFRAME_LABEL[timeframe];
@@ -275,20 +243,19 @@ export function StockChartWorkbench({
     [activeBars, showMacd],
   );
   const ichimoku = useMemo(
-    () => (showIchimoku ? computeIchimokuCloud(activeBars) : null),
-    [activeBars, showIchimoku],
+    () => (showIchimoku && !isCloseOnly ? computeIchimokuCloud(activeBars) : null),
+    [activeBars, isCloseOnly, showIchimoku],
   );
   const volumeProfile = useMemo(
-    () => (showVolumeProfile ? computeVolumeProfile(visibleSliceForTools, 24) : null),
-    [showVolumeProfile, visibleSliceForTools],
+    () => (showVolumeProfile && !isCloseOnly ? computeVolumeProfile(visibleSliceForTools, 24) : null),
+    [isCloseOnly, showVolumeProfile, visibleSliceForTools],
   );
-  const adxResult = useMemo(() => computeAdx(activeBars, 14), [activeBars]);
-  const squeezeResult = useMemo(() => computeVolatilitySqueeze(activeBars, 20), [activeBars]);
-  const obvResult = useMemo(() => computeObv(activeBars, 20), [activeBars]);
+  const adxResult = useMemo(() => isCloseOnly ? null : computeAdx(activeBars, 14), [activeBars, isCloseOnly]);
+  const squeezeResult = useMemo(() => isCloseOnly ? null : computeVolatilitySqueeze(activeBars, 20), [activeBars, isCloseOnly]);
+  const obvResult = useMemo(() => isCloseOnly ? null : computeObv(activeBars, 20), [activeBars, isCloseOnly]);
   const riskMatrix = useMemo(() => {
-    const sourceBars = visibleSliceForTools.length >= 30 ? visibleSliceForTools : activeBars;
-    return computePerformanceRiskMatrix(sourceBars, timeframe);
-  }, [activeBars, timeframe, visibleSliceForTools]);
+    return computePerformanceRiskMatrix(visibleSliceForTools, timeframe);
+  }, [timeframe, visibleSliceForTools]);
 
   const handleSaveChartPng = () => {
     const canvas = screenshotRef.current?.();
@@ -416,11 +383,8 @@ export function StockChartWorkbench({
   // Build verified numeric ObservationFacts from ALL active chart tools for AI interpretation
   const handleAskAiWithChartContext = () => {
     if (!onAskAi) return;
-    const asOf =
-      remoteMeta?.asOf ??
-      activeBars.at(-1)?.time ??
-      rowMatch?.asOf ??
-      asIsoDay(new Date().toISOString().slice(0, 10))!;
+    const asOf = activeBars.at(-1)?.time;
+    if (!asOf) return;
     const unit = isIndex ? 'price' : market === 'KR' ? 'krw' : 'usd';
     const extraFacts: ObservationFact[] = [];
     const addFact = (id: string, label: string, val: number | null | undefined, u: 'usd' | 'krw' | 'pct' | 'score' | 'price') => {
@@ -429,7 +393,7 @@ export function StockChartWorkbench({
         id: `chart:${symbol}:${id}`,
         label: `${symbol} ${label}`,
         symbol,
-        observation: ok(Number(val.toFixed(2)), { asOf, unit: u, source: usingRemote ? 'yahoo-chart-ondemand' : 'stock-snapshot' }),
+        observation: ok(val, { asOf, unit: u, source: usingRemote ? 'yahoo-chart-ondemand' : 'stock-snapshot' }),
       });
     };
 
@@ -463,7 +427,7 @@ export function StockChartWorkbench({
       addFact('adx14', 'ADX(14) 추세 강도', adxResult.adx, 'score');
     }
     if (riskMatrix) {
-      addFact('mdd', '기간 최대낙폭(MDD)', riskMatrix.mddPct, 'pct');
+      addFact('mdd', `최대낙폭 (${riskMatrix.startDate} ~ ${riskMatrix.endDate})`, riskMatrix.mddPct, 'pct');
     }
 
     const activeTools = [
@@ -535,10 +499,10 @@ export function StockChartWorkbench({
             ) : remoteHistory.status === 'loading' ? (
               <StatusBadge tone="muted">다년 일봉 불러오는 중</StatusBadge>
             ) : activeBars.length > 0 ? (
-              <span title={isCloseOnly ? '배포 환경에서 5년·10년·최대 OHLCV 캔들로 자동 전환됩니다.' : undefined}>
+              <span>
                 <StatusBadge tone="muted">
                   {isCloseOnly
-                    ? `스냅샷 종가 ${activeBars.length}봉`
+                    ? `종가만 확인 · ${activeBars.length}봉`
                     : `스냅샷 ${activeBars.length}봉 참고`}
                 </StatusBadge>
               </span>
@@ -568,7 +532,11 @@ export function StockChartWorkbench({
                 <button
                   key={tf}
                   type="button"
-                  onClick={() => setTimeframe(tf)}
+                  aria-pressed={timeframe === tf}
+                  onClick={() => {
+                    if (tf === '1D' && rangeKey === 'MAX') setRangeKey('5Y');
+                    setTimeframe(tf);
+                  }}
                   className={`cursor-pointer rounded-[5px] border-0 px-2.5 py-1 font-semibold ${
                     timeframe === tf
                       ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
@@ -586,14 +554,18 @@ export function StockChartWorkbench({
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setRangeKey(key)}
+                  aria-pressed={rangeKey === key}
+                  onClick={() => {
+                    if (key === 'MAX' && timeframe === '1D') setTimeframe('1M');
+                    setRangeKey(key);
+                  }}
                   className={`cursor-pointer rounded-[5px] border-0 px-2 py-1 font-medium ${
                     rangeKey === key
                       ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs'
                       : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {label}
+                  {key === 'MAX' ? (timeframe === '1W' ? '10년' : '최대 · 월봉') : label}
                 </button>
               ))}
             </div>
@@ -1002,7 +974,7 @@ export function StockChartWorkbench({
         <aside className="aio-card flex flex-col gap-3.5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">구조 진단 · 기술적 위치</h3>
-            {onAskAi ? (
+            {onAskAi && activeBars.length > 0 ? (
               <button
                 type="button"
                 onClick={handleAskAiWithChartContext}

@@ -5,6 +5,7 @@ export type AlignmentKind =
   | 'aligned_caution'
   | 'price_ahead_macro_burden'
   | 'macro_calm_price_lagging'
+  | 'insufficient'
   | 'mixed';
 
 export interface AxisGroupSummary {
@@ -70,6 +71,16 @@ export function computeTrendMacroAlignment(axes: readonly AxisAssessment[]): Tre
     axes.filter((a) => MACRO_AXES.has(a.axis)),
   );
 
+  const incomplete = [priceGroup, macroGroup].filter(group => group.favorable + group.neutral + group.burden < 2);
+  if (incomplete.length) {
+    const missing = incomplete.length === 2 ? '가격과 매크로' : incomplete[0] === priceGroup ? '가격' : '매크로';
+    return {
+      kind: 'insufficient', badge: '자료 부족', tone: 'muted',
+      headline: missing + ' 지표가 부족해 두 흐름을 비교하기 어렵습니다',
+      explanation: '각 그룹의 세 지표 중 두 개 이상을 확인하면 두 흐름이 같은 방향인지 비교합니다.',
+      priceGroup, macroGroup,
+    };
+  }
   const priceStrong = priceGroup.favorable >= 2 && priceGroup.burden === 0;
   const priceWeak = priceGroup.burden >= 2 || (priceGroup.burden >= 1 && priceGroup.favorable === 0);
   const macroStrong = macroGroup.favorable >= 2 && macroGroup.burden === 0;
@@ -131,7 +142,7 @@ export function computeTrendMacroAlignment(axes: readonly AxisAssessment[]): Tre
     kind: 'mixed',
     badge: '혼조 · 횡보 유의',
     tone: 'muted',
-    headline: '가격 추세와 매크로 축이 모두 중립·혼조 구간에 머물러 있습니다',
+    headline: '가격과 매크로 지표가 한 방향을 가리키지 않습니다',
     explanation:
       '명확한 단방향 추세가 나오기 전까지는 추세 지표가 잦은 신호 교차(휩소)를 낼 수 있습니다. 다가오는 공식 매크로 일정과 주도 업종 방향성을 함께 확인하세요.',
     priceGroup,

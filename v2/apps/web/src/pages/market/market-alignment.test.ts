@@ -19,6 +19,11 @@ function makeAxis(axis: AxisAssessment['axis'], state: AxisAssessment['state']):
 }
 
 describe('computeTrendMacroAlignment', () => {
+  it('withholds a verdict without both groups', () => {
+    expect(computeTrendMacroAlignment([]).kind).toBe('insufficient');
+    expect(computeTrendMacroAlignment([makeAxis('credit', 'burden')]).kind).toBe('insufficient');
+  });
+
   it('identifies aligned favorable when both price and macro groups are healthy', () => {
     const res = computeTrendMacroAlignment([
       makeAxis('trend', 'favorable'),

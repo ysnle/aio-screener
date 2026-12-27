@@ -63,7 +63,7 @@ export function PortfolioHoldingsTab({
   const rebalanceItems = useMemo(() => {
     return valuation.holdings.map((pos) => {
       const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, valuation.asOfMs);
-      const currentValue = pos.marketValue !== null && fx.ok ? pos.marketValue * fx.rate : 0;
+      const currentValue = pos.marketValue !== null && fx.ok ? pos.marketValue * fx.rate : null;
       const currentPriceDisplay = pos.currentPrice !== null && fx.ok ? pos.currentPrice * fx.rate : null;
       return { symbol: pos.symbol, currentValue, currentPriceDisplay };
     });
@@ -73,6 +73,8 @@ export function PortfolioHoldingsTab({
     if (valuation.totalEquity === null || valuation.totalEquity <= 0 || rebalanceItems.length === 0) {
       return null;
     }
+    const items = rebalanceItems.flatMap(item => item.currentValue === null ? [] : [{ ...item, currentValue: item.currentValue }]);
+    if (items.length !== rebalanceItems.length || valuation.cashBase === null) return null;
     const targets: Record<string, number> = {};
     for (const item of rebalanceItems) {
       const raw = targetWeightInputs[item.symbol];
@@ -81,7 +83,7 @@ export function PortfolioHoldingsTab({
         if (Number.isFinite(parsed) && parsed >= 0) targets[item.symbol] = parsed;
       }
     }
-    const defaultCashPct = valuation.cashWeightPct ?? 0;
+    const defaultCashPct = (valuation.cashBase / valuation.totalEquity) * 100;
     const parsedCash =
       targetCashInput !== null && targetCashInput.trim() !== '' ? Number(targetCashInput) : defaultCashPct;
     const targetCashPct = Number.isFinite(parsedCash) && parsedCash >= 0 ? parsedCash : defaultCashPct;
@@ -89,7 +91,7 @@ export function PortfolioHoldingsTab({
     return computeTargetWeightRebalance({
       totalEquity: valuation.totalEquity,
       cashBase: valuation.cashBase ?? 0,
-      items: rebalanceItems,
+      items,
       targetWeightsPct: targets,
       targetCashPct,
     });
@@ -171,8 +173,8 @@ export function PortfolioHoldingsTab({
 
       {rebalanceCalc ? (
         <DisclosureCard
-          title="목표 비중 리밸런싱 계산기 (사용자 입력 기준)"
-          summary={`총 평가액 ${formatCurrencyAmount(rebalanceCalc.totalEquity, displayCurrency)} 기준 목표 비중(%)을 입력하면 필요 증감 금액과 대략 수량을 계산합니다.`}
+          title="내 목표 비중과 비교"
+          summary={`총 평가액 ${formatCurrencyAmount(rebalanceCalc.totalEquity, displayCurrency)} 에서 직접 입력한 비중과 현재 보유액의 차이를 계산합니다.`}
           defaultOpen={false}
         >
           <div className="space-y-3">
