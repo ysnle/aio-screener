@@ -171,6 +171,7 @@ check('v59.70 readArtifactFreshness reads the workflow ledger the watchdog reads
 // (ledgerFileState, unchangedArtifactUsable); a file that parses an artifact clock is listed here with what it reads it for.
 {
   const OWN_CLOCK_READERS = new Map([
+    ['scripts/lib/ai-cadence.mjs', 'expiry of a verified reading from its original generation, independent of feed freshness'],
     ['scripts/lib/market-analysis-validate.mjs', 'the AI candidate written in this run'],
     ['scripts/lib/market-interpretation-inputs.mjs', 'the instant the interpretation is read at, so the same files give the same reading; no age limit'],
     ['scripts/lib/market-timeline.mjs', 'data.json, rewritten every run'],

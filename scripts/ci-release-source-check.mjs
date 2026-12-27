@@ -61,6 +61,11 @@ assert.equal(decision.testedOn, sha(3), 'v59.78 release-source contract');
 decision = decideReleaseSource({ chain, sourceSha: sha(5), pushRuns: table({ [sha(5)]: running, [sha(8)]: green }) });
 assert.equal(decision.mode, 'wait', 'v59.78 a push CI still running is awaited, not refused (11/07 03:01Z race)');
 
+const timedOut = (past) => decideReleaseSource({ chain, sourceSha: sha(5), pushRuns: table({ [sha(5)]: running, [sha(8)]: past }), waitExpired: true });
+assert.equal(timedOut(green).mode, 'overlay', 'a pending push must not strand fresh data after the wait');
+assert.equal(timedOut(green).codeSha, sha(8), 'only green first-parent code is eligible after timeout');
+assert.equal(timedOut(red).mode, 'refuse', 'the timeout never approves untested code');
+
 decision = decideReleaseSource({ chain, sourceSha: sha(5), pushRuns: table({ [sha(5)]: red, [sha(8)]: green }) });
 assert.equal(decision.mode, 'overlay', 'v59.78 red code: the data rides on the newest code that passed');
 assert.equal(decision.codeSha, sha(8), 'v59.78 release-source contract');

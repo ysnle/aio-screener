@@ -27,14 +27,14 @@ export function monthlyPipelineUsage(receipt, prior, generatedAt) {
 export const AI_USAGE_SCHEMA = 'aio-pipeline-ai-usage.v1';
 const REASON = /^[a-z0-9:-]{1,64}$/;
 
-export function createAiUsage({ env = process.env, fetchImpl = undefined } = {}) {
+export function createAiUsage({ publishable = true, env = process.env, fetchImpl = undefined } = {}) {
   const configured = !!resolveSharedAiConfig(env);
   const steps = {};
   // A billing refusal applies to this account, not an individual prompt.
   // Stop only this run's paid lane. A new receipt probes again after a top-up.
   // A scheduled run can also encounter a paid batch whose publication failed.
   // Only skip paid requests; data collection and Workers AI continue independently.
-  let paidHold = env.AIO_UNPUBLISHED_BATCH === 'true' ? 'unpublished-batch-cooldown' : null;
+  let paidHold = !publishable ? 'cycle-incomplete' : env.AIO_UNPUBLISHED_BATCH === 'true' ? 'unpublished-batch-cooldown' : null;
   const skipPaid = () => ({ text: null, payload: null, usage: null, skipped: true, reason: paidHold });
   const step = (purpose) => (steps[purpose] ||= { requests: 0, ok: 0, failures: {} });
   const count = (purpose, ok, reason, usage = null) => {

@@ -440,13 +440,18 @@ export function buildScreenPacket(screen, interpretation, context = {}) {
   const eventKey = updates.length ? createHash('sha1').update(JSON.stringify(updates)).digest('hex').slice(0,16) : '';
   const validUntil = events.length ? Math.min(...events.map(row => row.until)) : null;
   const lines = [...facts.lines, ...story.lines, ...demand, ...catalysts, ...updates.map(text => '별도 시점 자료(종가 원인으로 소급 금지, 보도는 인용만) ' + text)].map((line) => String(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
+  // The opening story is secondary context shared by several screens. A change
+  // there alone may be coalesced only if the text validates against the new packet.
+  const coreKey = createHash('sha256').update(JSON.stringify([screen, facts.basis, facts.session,
+    facts.lines.filter(line => !String(line).startsWith('시장 이야기 ')), demand, catalysts,
+    eventKey, validUntil, statesOf(facts.axes || []), facts.diagnosis, facts.rebound])).digest('hex').slice(0, 32);
   const key = createHash('sha1').update(lines.join('\n')).digest('hex').slice(0, 16);
   // Not part of the key (the lines are): the windows of the packet's typed figures (period-mix check) and the S&P 500
   // advancers share of the US session the reading is about (breadth check; 한국 reads the Korean close, so none there).
   const figureWindows = claimFigureWindows(facts.claims, story.opening);
   const breadthSession = screen === 'korea' ? null : facts.session || facts.basis;
   const advancers = sessionAdvancers(historyOf(interpretation), breadthSession);
-  return { screen, basis: facts.basis, session: facts.session || null, lines, key, eventKey, validUntil, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
+  return { screen, basis: facts.basis, session: facts.session || null, lines, key, coreKey, eventKey, validUntil, axisStates: statesOf(facts.axes || []), axes: titledStates(facts.axes || []), diagnosis: facts.diagnosis || null, rebound: facts.rebound || null,
     stateCounts: (facts.stateCounts || []).filter((group) => group?.total > 0),
     figureWindows, breadth: advancers == null ? null : { session: breadthSession, advancers } };
 }

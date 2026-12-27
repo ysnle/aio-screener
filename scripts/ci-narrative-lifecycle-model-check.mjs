@@ -41,6 +41,8 @@
 //                   calls the model instead of reusing the verified reading, and reopens a blocked attempt; the same
 //                   schedule reuses. Checked as one scenario (scheduleScenario below) on a dated history, since the
 //                   exploration's empty history leaves no close for the next report to follow.
+//   N11 cadence — an unchanged close with a new evidence id is rechecked without resetting age.
+//                 Expiry or a corrected close must re-open the call even within one sentence day.
 // Model answers (events): good, bad-good, bad-bad, salvage, empty (no text, e.g. HTTP 429) and throws (AbortError).
 // Not an event here: a validator that throws (review v60.19 B6) ends the run in the plain fallback (reason
 // validator-error) with no reading kept, which no invariant above can be broken by; ci-market-reading-week-fixture
@@ -91,6 +93,9 @@ const VARIANTS = [
   // The schedule left out of the reuse signature: a moved report date reuses the reading written before the move.
   { label: '일정 키를 재사용 서명에서 뺌', expect: ['N10'], chart: false, scenario: true, module: 'scripts/producer/market-narrative.mjs', replacements: [
     [", scheduleKey ? `sk:${scheduleKey}` : ''].filter(Boolean)", '].filter(Boolean)'],
+  ] },
+  { label: '재검증 시 생성 시각을 갱신', expect: ['N11'], chart: false, scenario: true, module: 'scripts/producer/market-narrative.mjs', replacements: [
+    ['semantic: checked }), generatedAt: previous.generatedAt,', 'semantic: checked }), generatedAt: new Date(nowMs).toISOString(),'],
   ] },
   // An interpretation finding made blocking again: the seed answer is retried and not published.
   { label: '해석 문장을 다시 막음', expect: ['N8'], chart: false, seed: true, module: 'scripts/producer/market-narrative.mjs', replacements: [],
@@ -295,13 +300,15 @@ const calendarOn = (date) => ({ earnings: [{ symbol: 'AAPL', date, hour: 'amc', 
 const SCHEDULE_ANSWERS = { good: [`${GOOD} 아직 중심 흐름을 정하기 이르다.`], 'bad-bad': [BAD, BAD] };
 async function scheduleScenario({ genMarketAnalysis, applyMarketAnalysis }) {
   const violations = new Map();
-  const run = async (previous, nowMs, provider, calendar) => {
+  const run = async (previous, nowMs, provider, calendar, version = 0, correction = false) => {
     const answers = [...SCHEDULE_ANSWERS[provider]];
     let calls = 0;
     const request = async () => { calls++; return { text: answers.shift() ?? null }; };
     clockMs = nowMs;
     const data = { meta: { generatedAt: new RealDate(nowMs).toISOString() }, news: [], macro: {} };
-    const out = await genMarketAnalysis(data, snapshotFor(0), { previous, request, nowMs, history: SCHEDULE_HISTORY, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: calendar,
+    const snap = snapshotFor(version);
+    if (correction) snap.quotes[0].value += 1;
+    const out = await genMarketAnalysis(data, snap, { windowMs: 3600000, previous, request, nowMs, history: SCHEDULE_HISTORY, narrative: { text: '', signature: 'fixture', themes: [] }, earnings: calendar,
       eventBriefs: null, bigtechCashflow: null, fundingInputs: null, recordRejections: null });
     applyMarketAnalysis(data, out, { previous, nowMs });
     return { published: data.marketAnalysis, calls };
@@ -312,6 +319,13 @@ async function scheduleScenario({ genMarketAnalysis, applyMarketAnalysis }) {
   if (first.published?.status !== 'verified') violations.set('N10-scenario-not-verified', { count: 1, example: { detail: first.published?.reason } });
   const same = await run(first.published, t1, 'good', calendarOn('2026-10-14'));
   if (same.calls !== 0) violations.set('N10-same-schedule-not-reused', { count: 1, example: { detail: same.calls } });
+  const updated = await run(first.published, t1, 'good', calendarOn('2026-10-14'), 1);
+  if (updated.calls || updated.published?.generatedAt !== first.published?.generatedAt
+    || !updated.published?.metricEvidence?.some(row => row.evidenceId === 'market.index.spx:v1'))
+    violations.set('N11-recheck', { count: 1, example: { detail: updated.calls } });
+  const changed = await run(first.published, t1, 'good', calendarOn('2026-10-14'), 1, true);
+  const expired = await run(updated.published, t2, 'good', calendarOn('2026-10-14'), 2);
+  if (!changed.calls || !expired.calls) violations.set('N11-reopen', { count: 1, example: { detail: expired.calls } });
   const moved = await run(first.published, t1, 'good', calendarOn('2026-10-15'));
   if (moved.calls === 0) violations.set('N10-moved-schedule-reused', { count: 1, example: { detail: moved.published?.generatedAt } });
   // A blocked attempt: the same schedule makes no call (N4), a moved report date reopens it.
@@ -392,5 +406,5 @@ if (dir) {
     ],
   });
 }
-console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10'],
+console.log(JSON.stringify({ ok: true, depth: DEPTH, runs: real.runs, states: real.states, outcomes: Object.fromEntries(real.outcomes), invariants: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11'],
   seed: { runs: realSeed.runs, outcomes: Object.fromEntries(realSeed.outcomes) }, variants: variantResults.map(({ variant, broken }) => ({ variant, broken })), synced: sync, chartEdges: chart.edgeCount() }));

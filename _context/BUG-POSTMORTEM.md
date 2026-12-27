@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3132 - v61.22 - 검증 실패가 예정된 갱신에서도 AI 비용 발생 (2026-12-27)
+
+- symptom/reproduction: 시세나 히스토리가 빠진 갱신과 사소한 관측 시각 변경에 유료 분석이 반복됐다.
+- root_cause: 발행 조건을 유료 호출 뒤에 판정하고 근거 식별자가 바뀔 때 원문의 유효성을 다시 확인하지 않았다.
+- fix: 갱신 조건을 먼저 판정한다. 월 지출 속도에 맞춰 같은 근거의 검증된 글만 재사용하고, 시세 대량 누락과 인증 대기에 복구 경로를 둔다.
+- violated_rule: R681 월 경고 예산과 지출 확인
+- prevention: 시세 공급 중단, 인증 시간 초과, 월 경계, 근거 변경과 원문 생성 시각 불변을 검사한다.
+- verification/residual: 12월 갱신 실패 167건 로그 대조 및 모의 호출 회귀 검사
+- files: scripts/producer/market-narrative.mjs, scripts/producer/ai-usage.mjs, scripts/fetch-data.mjs, scripts/lib/ai-cadence.mjs, scripts/producer/quotes.mjs, scripts/resolve-release-source.mjs
+
 ## P3131 - v61.21 - 시장 분석 등 유료 자동화 일부가 월 비용 보고에서 누락 (2026-12-27)
 
 - symptom/reproduction: 화면 해설과 이벤트 비용만 합쳐 갱신 자동화 비용을 과소 표시했다.

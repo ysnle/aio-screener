@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { usableBigtechCashflow } from './earnings-context.mjs';
 import { estimateAiCostUsd } from '../../src/domain/briefing/event-briefs.js'; // the Worker's rate card, one copy
+import { insideWindow } from '../lib/ai-cadence.mjs';
 import { SHARED_AI_MODEL } from '../lib/ai-shared-analysis.mjs';
 import { softenReaderDuty } from '../lib/market-analysis-validate.mjs';
 import { SCREEN_READING_IDS, SCREEN_READING_SCHEMA, SCREEN_READING_SCREENS, buildScreenPacket, buildScreenReadingPrompt, buildScreenReadingRetryPrompt, normalizeScreenReading, validateScreenReading } from '../lib/screen-reading.mjs';
@@ -46,7 +47,7 @@ function carryLedger(previous) {
  * @param {object} [options.interpretation] the shared interpretation (fixture seam; production builds it from the published artifacts)
  * @param {string[]} [options.screens]
  */
-export async function genScreenReadings({ data = null, history = [], previous = null, request = null, nowMs = Date.now(), interpretation = undefined, screens = SCREEN_READING_IDS, longrun = undefined, telegram = undefined, day = undefined, briefs = undefined, calendar = undefined } = {}) {
+export async function genScreenReadings({ windowMs = 0, data = null, history = [], previous = null, request = null, nowMs = Date.now(), interpretation = undefined, screens = SCREEN_READING_IDS, longrun = undefined, telegram = undefined, day = undefined, briefs = undefined, calendar = undefined } = {}) {
   const generatedAt = new Date(nowMs).toISOString();
   const held = previous?.schemaVersion === SCREEN_READING_SCHEMA && previous.readings && typeof previous.readings === 'object' ? previous.readings : {};
   const ledger = carryLedger(previous?.schemaVersion === SCREEN_READING_SCHEMA ? previous : null);
@@ -92,6 +93,14 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     // …unless the prices beside it moved to another session (the ledger caught up after the reading was written).
     const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null) && (prior.eventKey || '') === packet.eventKey);
     if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
+    if (prior?.status === 'verified' && prior.text && prior.model === SHARED_AI_MODEL
+      && prior.coreKey && prior.coreKey === packet.coreKey && insideWindow(prior, nowMs, windowMs)
+      && (!prior.eventKey || prior.validUntil > nowMs)) {
+      const checked = validateScreenReading(prior.text, packet);
+      if (!checked.issues.length && checked.text === prior.text) {
+        readings[screen] = prior; outcomes[screen] = 'reused'; continue;
+      }
+    }
     const holdMs = prior?.reason === 'validation-failed' ? SCREEN_READING_VALIDATION_HOLD_MS : SCREEN_READING_PROVIDER_HOLD_MS;
     if (prior?.status === 'blocked' && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
@@ -113,7 +122,7 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     }
     const estimatedUsd = estimateAiCostUsd(usage);
     if (answer.text && verdict && !verdict.issues.length) {
-      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, ...(packet.session ? { session: packet.session } : {}), key: packet.key, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd,
+      readings[screen] = { status: 'verified', text: verdict.text || answer.text, basis: packet.basis, ...(packet.session ? { session: packet.session } : {}), key: packet.key, coreKey: packet.coreKey, generatedAt, model: SHARED_AI_MODEL, warnings: verdict.warnings, usage, estimatedUsd,
         ...(packet.eventKey ? { eventKey: packet.eventKey, validUntil: packet.validUntil } : {}) };
       outcomes[screen] = retried ? 'verified-after-retry' : 'verified';
       continue;

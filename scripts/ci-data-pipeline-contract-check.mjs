@@ -517,6 +517,44 @@ check('P1421 refresh workflow fetches market data with official optional secrets
   const costs = spawnSync(process.execPath, [join(root, 'scripts/ai-ops-health.mjs'), '--self-test'], { encoding: 'utf8' });
   check('operations reports aggregate batch costs and keep dollar amounts out of public summaries', costs.status === 0, costs.stderr);
   const { createAiUsage, monthlyPipelineUsage } = await import('./producer/ai-usage.mjs');
+  {
+    const { automationWindowMs, pacingWindowMs, insideWindow, eventHeadlines } = await import('./lib/ai-cadence.mjs');
+    const { default: endpoints } = await import('../architecture/worker-endpoints.json', { with: { type: 'json' } });
+    const nowMs = Date.parse('2026-12-16T12:00:00Z');
+    const hour = 3600000;
+    const usage = { schemaVersion: 'aio-operator-ai-usage.v1', usageMonthUtc: '2026-12', monthlyBudgetMicroUsd: 20000000, monthlyReservedMicroUsd: 5000000, monthlyPastSpendUnknown: false };
+    const news = ['정기 칼럼', '속보 기준금리 동결', 'FOMC decision'].map(title => ({ title, publishedAt: '2026-12-16T11:00:00Z' }));
+    check('ordinary feed rotation is coalesced, event reports reopen analysis', eventHeadlines(news).length === 2);
+    const pace = patch => pacingWindowMs({ ...usage, ...patch }, nowMs) / hour;
+    check('shared UTC ledger paces redundant work with headroom and never imposes a stop',
+      pace({}) === 2 && pace({ monthlyReservedMicroUsd: 7500000 }) === 4 && pace({ monthlyReservedMicroUsd: 24000000 }) === 6
+      && pace({ monthlyPastSpendUnknown: true }) === 4 && pace({ usageMonthUtc: '2026-11' }) === 4
+      && !insideWindow({ generatedAt: '2026-12-16T13:00:00Z' }, nowMs, hour));
+    let reads = 0;
+    const fetchImpl = async (url, opts) => {
+      if (url === endpoints.proxy.baseUrl + endpoints.proxy.operatorAiUsagePath && opts.redirect === 'error'
+        && opts.headers['X-AIO-Automation-Token'] === env.AIO_AUTOMATION_TOKEN) reads++;
+      return Response.json(usage);
+    };
+    const invoke = AI_PROXY_URL => automationWindowMs({ env: { ...env, GITHUB_ACTIONS: 'true', AI_PROXY_URL }, nowMs, fetchImpl });
+    check('only the fixed private Worker endpoint receives credentials',
+      await invoke(endpoints.proxy.baseUrl) === 2 * hour && await invoke('https://elsewhere.invalid') === 4 * hour && reads === 1);
+    const { collectVerifiedQuotes } = await import('./producer/quotes.mjs');
+    const raw = Array.from({ length: 82 }, (_, i) => ({ item: 'fixture' + i, __error: true }));
+    let paused = false, attempts = 0;
+    const options = { twelveDataKey: '', log() {}, warn() {}, delay: async () => { paused = true; },
+      readQuote: async symbol => {
+        ++attempts;
+        if (!paused) throw Error('temporary outage');
+        return { symbol, regularMarketPrice: symbol === 'fixture4' ? 900 : 100, regularMarketPreviousClose: 100 };
+      } };
+    const recovery = await collectVerifiedQuotes(raw, options);
+    check('a widespread outage gets one recovery pass and an unconfirmed large move is still rejected',
+      recovery.quotes.length === 81 && recovery.failed.join() === 'fixture4' && attempts === 164);
+    attempts = 0;
+    const outage = await collectVerifiedQuotes(raw, { ...options, readQuote: async () => { ++attempts; return null; } });
+    check('a persistent outage stops after three probes', attempts === 85 && outage.quotes.length === 0);
+  }
   const batch = { purposes: { 'market-analysis': { requests: 2, inputTokens: 1000000 }, 'screen-reading': { outputTokens: 1000000 } } };
   const dec = monthlyPipelineUsage(batch, null, '2026-12-30T00:00:00Z');
   const twice = monthlyPipelineUsage(batch, dec, '2026-12-31T23:59:00Z');
@@ -531,6 +569,12 @@ check('P1421 refresh workflow fetches market data with official optional secrets
       if (++calls === 1) return Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low.' } }, { status: 400 });
       return Response.json(complete);
     };
+    const partial = createAiUsage({ env, fetchImpl, publishable: false });
+    const skipAnalysis = await partial.shared('market-analysis')('fixture');
+    const skipTools = await partial.sharedResponse('market-investigation')({});
+    const freeDuringHold = await partial.workersTranslate('headline-translation')(['fixture']);
+    check('an incomplete cycle buys no analysis even before a cooldown exists',
+      skipAnalysis.reason === 'cycle-incomplete' && skipTools.skipped && freeDuringHold.translations?.length && calls === 0);
     const held = createAiUsage({ env: { ...env, AIO_UNPUBLISHED_BATCH: 'true' }, fetchImpl });
     const skipped = await held.shared('market-analysis')('fixture');
     const toolsHeld = await held.sharedResponse('market-investigation')({});

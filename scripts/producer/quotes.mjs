@@ -517,13 +517,13 @@ export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2, th
 // Verification pass — quotes that failed or moved beyond the sanity band are retried once, and (v51.92/Phase 2
 // [B1]) core ETFs Yahoo still could not serve fall back to Twelve Data. Without TWELVE_DATA_API_KEY the fallback is
 // inert (same pattern as FRED/FMP). Split out of fetch-data.mjs main (pipeline redesign, 2026-10-19).
-export async function collectVerifiedQuotes(quotesRaw, { twelveDataKey = process.env.TWELVE_DATA_API_KEY, log = console.log, warn = console.warn } = {}) {
+export async function collectVerifiedQuotes(quotesRaw, { readQuote = fetchQuote, delay = ms => new Promise(resolve => setTimeout(resolve, ms)), twelveDataKey = process.env.TWELVE_DATA_API_KEY, log = console.log, warn = console.warn } = {}) {
   const pass1 = quotesRaw.filter(q => _quoteOk(q));
   const toRetry = quotesRaw.filter(q => !_quoteOk(q)).map(q => q && q.symbol ? q.symbol : (q && q.item)).filter(Boolean);
   let pass2 = [];
   if (toRetry.length) {
     log(`[fetch-data] verify-retry: ${toRetry.length}개 재시도 (에러 또는 비정상 변동폭): ${toRetry.join(',')}`);
-    const retried = await mapLimit(toRetry, 3, sym => fetchQuote(sym).catch(() => ({ __error: true, item: sym })));
+    const retried = await mapLimit(toRetry, 3, sym => readQuote(sym).catch(() => ({ __error: true, item: sym })));
     pass2 = retried.filter(q => _quoteOk(q));
     // v58.71 (pipeline audit): a real move beyond the band (MSTR, COIN, PLTR on earnings) failed the retry the same way and
     // the symbol went missing for the run. Two independent reads that agree on the price and the previous close are a
@@ -540,7 +540,23 @@ export async function collectVerifiedQuotes(quotesRaw, { twelveDataKey = process
     }
     log(`[fetch-data] verify-result: ${pass2.length}/${toRetry.length} 복구`);
   }
-  const yahooFailed = toRetry.filter(s => !pass2.find(q => q && q.symbol === s));
+  // A widespread outage often spans both immediate reads. Pause once and probe
+  // before sending more traffic. Never accept an unconfirmed outlier on this path.
+  const missing = [...new Set(toRetry)].filter(s => !pass2.some(q => q.symbol === s));
+  if (missing.length >= 20) {
+    await delay(12000);
+    const deadline = Date.now() + 75000;
+    const recover = async symbol => {
+      if (Date.now() >= deadline) return null;
+      const q = await readQuote(symbol).catch(() => null);
+      return q?.symbol === symbol && _quoteOk(q) ? q : null;
+    };
+    const probe = (await mapLimit(missing.slice(0, 3), 2, recover)).filter(Boolean);
+    const rest = probe.length ? (await mapLimit(missing.slice(3), 2, recover)).filter(Boolean) : [];
+    pass2.push(...probe, ...rest);
+    log(`[fetch-data] delayed recovery: ${probe.length + rest.length}/${missing.length}`);
+  }
+  const yahooFailed = missing.filter(s => !pass2.some(q => q.symbol === s));
   const tdEligible = yahooFailed.filter(s => TWELVE_DATA_ETF_FALLBACK_SYMBOLS.has(s));
   let pass3 = [];
   if (twelveDataKey && tdEligible.length) {

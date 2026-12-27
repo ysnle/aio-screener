@@ -44,7 +44,7 @@ export function firstParentChain(sha) {
  * newest code commit in it, `pushRuns(sha)` the main push CI runs on a commit ({ status, conclusion }).
  * Returns { mode: 'direct'|'overlay'|'wait'|'refuse', codeSha, testedOn, reason }.
  */
-export function decideReleaseSource({ chain, sourceSha, pushRuns }) {
+export function decideReleaseSource({ chain, sourceSha, pushRuns, waitExpired = false }) {
   const refreshSha = chain[0];
   const sourceIndex = chain.indexOf(sourceSha);
   if (!sourceSha || sourceSha === refreshSha || sourceIndex < 0) {
@@ -58,8 +58,8 @@ export function decideReleaseSource({ chain, sourceSha, pushRuns }) {
     }
   }
   const active = treesame.find((candidate) => pushRuns(candidate).some((run) => ACTIVE.has(run.status)));
-  if (active) return { mode: 'wait', codeSha: null, testedOn: null, reason: `full push CI for ${active.slice(0, 12)} is still running` };
-  // The newest code is red (or was never pushed through CI). Ride on the newest code commit that passed.
+  if (active && !waitExpired) return { mode: 'wait', codeSha: null, testedOn: null, reason: `full push CI for ${active.slice(0, 12)} is still running` };
+  // The newest code is unverified (including a push still pending at the deadline). Ride on the newest code commit that passed.
   for (const candidate of chain.slice(sourceIndex + 1)) {
     if (pushRuns(candidate).some((run) => run.status === 'completed' && run.conclusion === 'success')) {
       return { mode: 'overlay', codeSha: candidate, testedOn: candidate, reason: `code ${sourceSha.slice(0, 12)} has no successful full push CI; data rides on ${candidate.slice(0, 12)}, the newest code that passed` };
@@ -99,17 +99,17 @@ async function main() {
   if (!token || !repository) throw new Error('GH_TOKEN and GITHUB_REPOSITORY are required');
   const verify = value('--verify-code-sha');
   const deadline = Date.now() + (verify ? 0 : Number(value('--wait-min') ?? 15)) * 60000;
+  if (!Number.isFinite(deadline)) throw new Error('Invalid release wait interval');
   const pollMs = Number(value('--poll-ms') || 30000);
   const sourceSha = sourceCommitOf(sha);
   const chain = firstParentChain(sha);
   let decision;
   for (;;) {
-    decision = decideReleaseSource({ chain, sourceSha, pushRuns: await listMainPushRuns(repository, token) });
-    if (decision.mode !== 'wait' || Date.now() >= deadline) break;
+    decision = decideReleaseSource({ chain, sourceSha, pushRuns: await listMainPushRuns(repository, token), waitExpired: Date.now() >= deadline });
+    if (decision.mode !== 'wait') break;
     console.log(`[release-source] waiting: ${decision.reason}`);
     await new Promise((resolveSleep) => setTimeout(resolveSleep, pollMs));
   }
-  if (decision.mode === 'wait') decision = { ...decision, mode: 'refuse', reason: `${decision.reason}; gave up waiting (the next refresh cycle retries)` };
   if (verify) {
     // Attest re-check: preflight's overlay choice stays valid when its code commit still has its successful push CI and
     // sits on this release's first-parent line; a direct choice needs the direct rule to hold now.

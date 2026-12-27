@@ -1,6 +1,7 @@
 // Market reading lane: regime/scenario context for the prompt, headline translation and the verified market analysis.
 // Split out of scripts/fetch-data.mjs (pipeline redesign, 2026-10-19); fetch-data.mjs keeps the run order and re-exports
 // every name it exported before.
+import { eventHeadlines, insideWindow, marketReviewKey } from '../lib/ai-cadence.mjs';
 import { sessionNoticeText, sessionNotices } from '../../src/domain/market/session/session-notice.js';
 import { readFile } from 'node:fs/promises';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -574,7 +575,7 @@ function readEarningsCalendar() {
   try { return JSON.parse(readFileSync(EARNINGS_CALENDAR_OUT, 'utf8')); } catch (_) { return null; }
 }
 
-export async function genMarketAnalysis(data, snapshot = null, { previous = null, request = null, nowMs = Date.now(), history = null, narrative = null, earnings = undefined, eventBriefs = undefined, bigtechCashflow = undefined, fundingInputs = undefined, published = readPublished, recordRejections = appendMarketAnalysisRejections, validator = validateMarketAnalysisText } = {}) {
+export async function genMarketAnalysis(data, snapshot = null, { windowMs = 0, previous = null, request = null, nowMs = Date.now(), history = null, narrative = null, earnings = undefined, eventBriefs = undefined, bigtechCashflow = undefined, fundingInputs = undefined, published = readPublished, recordRejections = appendMarketAnalysisRejections, validator = validateMarketAnalysisText } = {}) {
   const metricEvidence = buildMarketAnalysisEvidence(data, { snapshot });
   const newsEvidence = buildMarketAnalysisNewsEvidence(data);
   const keep = { previous, nowMs }; // Every fallback carries the last verified reading forward
@@ -603,7 +604,9 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
   const earningsInput = earnings === undefined ? readEarningsCalendar() : earnings;
   const scheduleLines = [nextEarningsLine(earningsInput, earningsCloseDate), upcomingPoliticalLine(nowMs), sessionScheduleLine(nowMs)].filter(Boolean).join(' / ');
   const scheduleKey = scheduleLines ? createHash('sha1').update(scheduleLines).digest('hex').slice(0, 12) : '';
-  const inputSignature = [narrativeContext.signature || '', afterHoursKey ? `ah:${afterHoursKey}` : '', earningsKey ? `er:${earningsKey}` : '', investigationKey, scheduleKey ? `sk:${scheduleKey}` : ''].filter(Boolean).join('|') || narrativeContext.signature;
+  const alerts = eventHeadlines((Array.isArray(data?.newsIntraday) ? data.newsIntraday : []).slice(0, NEWS_INTRADAY_MAX));
+  const alertKey = alerts.length ? createHash('sha256').update(JSON.stringify(alerts)).digest('hex').slice(0, 16) : '';
+  const inputSignature = [narrativeContext.signature || '', alertKey ? 'alerts:' + alertKey : '', afterHoursKey ? `ah:${afterHoursKey}` : '', earningsKey ? `er:${earningsKey}` : '', investigationKey, scheduleKey ? `sk:${scheduleKey}` : ''].filter(Boolean).join('|') || narrativeContext.signature;
   const reused = sentenceDayOpen ? null : reusableMarketAnalysis(previous, { metricEvidence, newsEvidence, headlineContext, narrativeSignature: inputSignature, nowMs });
   if (reused) {
     console.log(`[fetch-data] marketAnalysis evidence and headlines unchanged — reusing verified analysis from ${reused.generatedAt} (no AI call)`);
@@ -719,6 +722,22 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
       }
       return { ...buildMarketAnalysisFallback(data, reason, metricEvidence, newsEvidence, { ...keep, contradicted: true }), ...carry };
     };
+    const reviewKey = marketReviewKey({ metricEvidence, changeOf, closedSessions: MARKET_ANALYSIS_CLOSED_SESSIONS,
+      intradayRows, largeMoveDirection, inflationLine, newsEvidence, headlineContext,
+      materialIntraday: largeMove || intradayRows.some(row => !row.always) ? intradayLines : '',
+      inputSignature, cashflowLines, fundingLines });
+    // Never slide the generation clock. A changed live print in the same move band
+    // still has to pass the full validator, then bind the claims to today's evidence.
+    if (!sentenceDayOpen && previous?.reviewKey === reviewKey && previous.model === model
+      && previous.status === 'verified' && previous.semanticStatus === 'verified' && !previous.semanticIssues?.length
+      && !previous.retained && !previous.blockedAttemptKey && previous.full && insideWindow(previous, nowMs, windowMs)) {
+      const checked = validate(previous.full);
+      if (checked.ok && !checked.issues?.length && (!checked.text || checked.text === previous.full)) {
+        return { ...buildStructuredMarketAnalysis({ data, text: previous.full, model, status: 'verified',
+          reason: null, metricEvidence, newsEvidence, semantic: checked }), generatedAt: previous.generatedAt,
+          reviewKey, narrativeSignature: inputSignature, narrativeThemes: previous.narrativeThemes };
+      }
+    }
     const result = await ask(prompt);
     if (!result.text) return retainOrFallback(result.reason || 'provider-empty');
     let { body: text, sentence: sentenceCandidate } = splitMarketSentence(result.text);
@@ -754,7 +773,7 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
     if (rejected.length && typeof recordRejections === 'function') recordRejections(rejected, { nowMs, inputKey: attemptKey, contextKey: createHash('sha1').update(String(regimeContext || '')).digest('hex').slice(0, 16) });
     if (!text || !semantic.ok) return { ...retainOrFallback(semantic.issues.join(',')), blockedAttemptKey: attemptKey };
     return { ...buildStructuredMarketAnalysis({ data, text: softenReaderDuty(semantic.text || text), model, status: 'verified', reason: null, metricEvidence, newsEvidence, semantic }), ...(salvaged ? { salvaged } : {}), sentenceCandidate, largeMove, largeMoveDirection,
-      narrativeSignature: inputSignature, narrativeThemes: narrativeContext.themes.map(({ id, label, telegramCount, recentCount, tickerCount }) => ({ id, label, telegramCount, recentCount, tickerCount })) };
+      reviewKey, narrativeSignature: inputSignature, narrativeThemes: narrativeContext.themes.map(({ id, label, telegramCount, recentCount, tickerCount }) => ({ id, label, telegramCount, recentCount, tickerCount })) };
   } catch (error) {
     // Review v60.19 B6: retainOrFallback re-runs the validator on the kept reading; when the validator itself threw, it
     // throws again here and fetch-data has no guard, so one validator bug failed the whole refresh. That second throw

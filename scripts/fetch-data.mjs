@@ -23,6 +23,7 @@ import { deriveFedPolicyRate } from './lib/official-calendars.mjs';
 import { collectRotationHistory } from './lib/rotation-history.mjs';
 import { resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
 import { createAiUsage, monthlyPipelineUsage, marketAnalysisOutcome } from './producer/ai-usage.mjs';
+import { automationWindowMs } from './lib/ai-cadence.mjs';
 import { genScreenReadings, screenReadingsOutcome } from './producer/screen-readings.mjs';
 import { genMarketInvestigation } from './producer/market-investigation.mjs';
 import { sealMarketTimeline, summarizeMarketTimeline } from './lib/market-timeline.mjs';
@@ -74,7 +75,6 @@ export function scoreBacktestDue(lastBuiltMs, nowMs = Date.now()) {
 
 async function main() {
   const t0 = Date.now();
-  const aiUsage = createAiUsage();
   console.log(`[fetch-data] ${SYMBOLS.length} 심볼(핵심 ${CORE_SYMBOLS.length}) + FRED + F&G 수집 시작`);
 
   // `previous` (the whole previous data.json) lives in main scope; the receipts read it outside the read block.
@@ -187,6 +187,17 @@ async function main() {
   // M01: append this cycle's completed close first, so the narrative's regime context reads the same session the
   // published history (and therefore the screen) will show.
   const histInfo = await updateHistory(data, marketSnapshotForConsumers, fredDexkous);
+  const cyclePublication = deriveCyclePublication({
+    marketSnapshotPublished: !!marketSnapshotInfo.published,
+    quoteCount: quotes.length,
+    requiredQuoteCount: CORE_SYMBOLS.length,
+    newsCount: data.meta.newsCount,
+    historyUpdated: !!histInfo
+  });
+  // These blockers already fail promotion. Never buy prose for an unpublishable candidate.
+  const aiUsage = createAiUsage({ publishable: cyclePublication.complete });
+  const windowMs = cyclePublication.complete ? await automationWindowMs() : 0;
+  if (!cyclePublication.complete) console.warn('[fetch-data] AI preflight: ' + cyclePublication.blockers.join(','));
   // 2026-10-19 cadence: slots ending 06/12/18/24 KST are sealed once (never overwritten); their new headlines share the
   // translation call below, and one short slot summary follows the macro reading.
   let timelineRun = { timeline: previous?.marketTimeline || null, sealed: [], newHeadlines: [] };
@@ -239,13 +250,13 @@ async function main() {
     aiUsage.note('market-investigation', 'error');
     console.warn(`[fetch-data] market investigation kept previous: ${error?.message || error}`);
   }
-  const marketAnalysis = await genMarketAnalysis(data, marketSnapshotForConsumers, { previous: previous?.marketAnalysis || null, request: aiUsage.shared('market-analysis') });
+  const marketAnalysis = await genMarketAnalysis(data, marketSnapshotForConsumers, { windowMs, previous: previous?.marketAnalysis || null, request: aiUsage.shared('market-analysis') });
   applyMarketAnalysis(data, marketAnalysis, { previous: previous?.marketAnalysis || null });
   aiUsage.note('market-analysis', marketAnalysisOutcome(marketAnalysis, aiUsage.receipt().purposes['market-analysis']));
   // One AI reading per screen, called only when that screen's fact packet changed; a screen
   // whose reading is missing or blocked shows its facts alone.
   try {
-    const screenRun = await genScreenReadings({ data, history: timelineHistory, previous: previous?.screenReadings || null, request: aiUsage.shared('screen-reading') });
+    const screenRun = await genScreenReadings({ windowMs, data, history: timelineHistory, previous: previous?.screenReadings || null, request: aiUsage.shared('screen-reading') });
     data.screenReadings = screenRun.result;
     aiUsage.note('screen-reading', screenReadingsOutcome(screenRun));
     console.log(`[fetch-data] screen readings: ${Object.entries(screenRun.outcomes).map(([screen, outcome]) => `${screen} ${outcome}`).join(', ')} (${screenRun.requests} requests)`);
@@ -259,6 +270,9 @@ async function main() {
     .catch((error) => `summary-error:${String(error?.message || error).slice(0, 80)}`);
   aiUsage.note('slot-summary', data.meta.marketTimelineSummary || 'not-due');
   data.meta.aiUsage = aiUsage.receipt();
+  // Preserve token counts even when the later promotion gate rejects this run.
+  const { sharedRequests, inputTokens, outputTokens } = data.meta.aiUsage;
+  console.log('[fetch-data] AI receipt ' + JSON.stringify({ sharedRequests, inputTokens, outputTokens }));
   data.meta.aiUsage.monthly = monthlyPipelineUsage(data.meta.aiUsage, previous?.meta?.aiUsage?.monthly, data.meta.generatedAt);
   console.log(`[fetch-data] market timeline: sealed ${timelineRun.sealed.length ? timelineRun.sealed.join(',') : 'none'}; summary ${data.meta.marketTimelineSummary || 'not-due'}`);
   applySnapshotCycleMeta(data.meta, { marketSnapshotInfo, marketSnapshotForConsumers, quoteCount: quotes.length, requiredQuoteCount: CORE_SYMBOLS.length });
@@ -298,13 +312,6 @@ async function main() {
     data.providerCrossChecks.fx = histInfo?.fxCrossCheck
       || compareUsdKrwCrossCheck({ provider: null, official: fredDexkous, attemptedAt });
   }
-  const cyclePublication = deriveCyclePublication({
-    marketSnapshotPublished: !!marketSnapshotInfo.published,
-    quoteCount: quotes.length,
-    requiredQuoteCount: CORE_SYMBOLS.length,
-    newsCount: data.meta.newsCount,
-    historyUpdated: !!histInfo
-  });
   data.meta.cycleStatus = cyclePublication.status;
   data.meta.cycleBlockers = [...cyclePublication.blockers];
   data.meta.cycleComponents = {
