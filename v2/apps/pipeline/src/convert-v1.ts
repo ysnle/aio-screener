@@ -35,6 +35,7 @@ import {
 } from './history-converter';
 import {
   buildMarketBreadthSnapshot,
+  tradableExtended,
   type V1BreadthContributorsFile,
   type V1ScreenerExtendedFile,
 } from './lib/breadth-builder';
@@ -136,7 +137,8 @@ function main(): void {
   const v1SecSummary = readOptionalJsonFile<V1SecSummaryFile>(join(publicDataDir, 'sec-fundamentals-summary.json'));
   const v1SecFiscalHistory = readOptionalJsonFile<V1SecFiscalHistoryFile>(join(publicDataDir, 'sec-fiscal-history.json'));
   const v1EventBriefs = readOptionalJsonFile<V1EventBriefsFile>(join(publicDataDir, 'event-briefs.json'));
-  const v1ScreenerExtended = readOptionalJsonFile<V1ScreenerExtendedFile>(join(publicDataDir, 'screener-extended.json'));
+  const rawExtended = readOptionalJsonFile<V1ScreenerExtendedFile>(join(publicDataDir, 'screener-extended.json'));
+  const v1ScreenerExtended = tradableExtended(rawExtended);
   const v1BreadthContributors = readOptionalJsonFile<V1BreadthContributorsFile>(join(publicDataDir, 'breadth-contributors.json'));
   const v1TreasuryAuctions = readOptionalJsonFile<V1TreasuryAuctionsFile>(join(publicDataDir, 'treasury-auctions.json'));
   const v1ScenarioState = readOptionalJsonFile<V1ScenarioStateFile>(join(publicDataDir, 'scenario-state.json'));
@@ -205,7 +207,7 @@ function main(): void {
     ...Object.keys(v1Screener.data ?? {}).map((s) => s.toUpperCase()),
   ]);
   const extendedSymbols = new Set<string>(
-    Object.keys(v1ScreenerExtended?.data ?? {}).map((s) => s.toUpperCase()),
+    Object.keys(rawExtended?.data ?? {}).map((s) => s.toUpperCase()),
   );
   const allCatalysts = buildCatalysts(v1MarketDay, v1Data, knownSymbols);
   const allRawHeadlines = allCatalysts.flatMap((c) =>
@@ -359,6 +361,7 @@ function main(): void {
   }
   const screenerBundle = buildScreenerSnapshots({
     shortHistories: v1ScreenerExtended?.shortHistories,
+    tradingHalts: v1ScreenerExtended?.tradingHalts,
     snapshotId,
     screenerFile: v1Screener,
     registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },

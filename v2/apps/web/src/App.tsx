@@ -180,8 +180,9 @@ function WorkspaceRouter() {
     }
     return latest;
   })();
+  const short = selected && !row ? core?.shortHistories?.find(item => item.symbol === selected) : null;
   const asOf = selected
-    ? row?.asOf ?? null
+    ? row?.asOf ?? short?.through ?? null
     : kr
       ? observedKrAsOf ?? bootstrap.data?.pointer.krSession ?? null
       : resource.asOf;

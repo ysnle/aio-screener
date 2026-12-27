@@ -6,12 +6,14 @@ import {
   type ColumnarHistory,
   type IsoDay,
   type MarketBreadthSnapshot,
+  type ScreenerSnapshot,
 } from '@aio/contracts';
 import { finiteOrNull, roundTo } from './fs-utils';
 import { detectMarket, expandRowDefaults, type V1ScreenerFile } from './screener-builder';
 import type { V1Sp500WeightsFile } from './themes-builder';
 
 export interface V1ScreenerExtendedFile {
+  readonly tradingHalts?: ScreenerSnapshot['tradingHalts'];
   readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
   readonly identity?: readonly {
     readonly sym?: string;
@@ -19,6 +21,18 @@ export interface V1ScreenerExtendedFile {
   }[];
   readonly coreMembership?: Readonly<Record<string, readonly string[] | { readonly membership?: readonly string[] }>>;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+}
+
+// Keep membership and notices intact, but never let a vendor's repeated flat
+// bars on a suspended listing enter breadth, theme returns or breakout lists.
+export function tradableExtended(file: V1ScreenerExtendedFile | null) {
+  const excluded = new Set(file?.tradingHalts?.rows.map(row => row.symbol));
+  if (!file || !excluded.size) return file;
+  return {
+    ...file,
+    data: Object.fromEntries(Object.entries(file.data ?? {}).filter(([symbol]) => !excluded.has(symbol))),
+    shortHistories: Object.fromEntries(Object.entries(file.shortHistories ?? {}).filter(([symbol]) => !excluded.has(symbol))),
+  };
 }
 
 export interface V1BreadthContributorsFile {

@@ -4,7 +4,7 @@
 // and retain-on-failure rule, the lossless row encoding, schema parity with core rows, the provider's lazy shard read
 // (the default view never requests it), the ranking contract label, the workflow job shape and every registration.
 import { historyWindow } from './producer/quotes.mjs';
-import { extendedPricePlan } from './producer/screener-extended.mjs';
+import { currentNasdaqHalts, extendedPricePlan, retainNasdaqHalts } from './producer/screener-extended.mjs';
 import { publishSetPaths } from './lib/data-publish-sets.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -78,6 +78,20 @@ const OTHER_SAMPLE = [
   'File Creation Time: 1014202614:01|||||||'
 ].join('\r\n');
 
+const notice = (symbol, resume) => '<item><ndaq:IssueSymbol>' + symbol + '</ndaq:IssueSymbol><ndaq:HaltDate>02/22/2019</ndaq:HaltDate>' + resume + '</item>';
+const notices = '<channel><pubDate>Sun, 27 Dec 2026 07:03:37 GMT</pubDate><ndaq:numItems>3</ndaq:numItems>' +
+  notice('SVA', '<ndaq:ResumptionDate />') + notice('SVAQ', '<ndaq:ResumptionDate>12/24/2026</ndaq:ResumptionDate>') + notice('OTHER', '<ndaq:ResumptionDate />') + '</channel>';
+const readNotices = (feed, day = 27) => currentNasdaqHalts(feed, new Set(['SVA', 'SVAQ']), Date.UTC(2026, 11, day, 8));
+check('Nasdaq notices require an exact member symbol and no resumption date', same(readNotices(notices).rows, [{ symbol: 'SVA', since: '2019-02-22' }]));
+const retainedNotices = retainNasdaqHalts(readNotices(notices), new Set(['SVA']));
+check('during a failed recheck the previous halt remains dated and only applies to existing members',
+  retainedNotices.retained && retainedNotices.checkedAt === readNotices(notices).checkedAt && retainedNotices.rows[0].symbol === 'SVA' &&
+  !retainNasdaqHalts(retainedNotices, new Set()).rows.length && retainNasdaqHalts(null, new Set()) === null);
+for (const [feed, day] of [[notices, 29], [notices.replace('<ndaq:ResumptionDate />', ''), 27], [notices.split('</channel>')[0], 27]]) {
+  let rejected = false;
+  try { readNotices(feed, day); } catch { rejected = true; }
+  check('unavailable or stale notices cannot certify trading ' + day, rejected);
+}
 const instruments = parseIwmHoldings([
   'Ticker,Name,Sector,Asset Class,Exchange',
   'AAA,Alpha Inc CVR,Tech,Equity,NASDAQ',

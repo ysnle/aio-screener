@@ -156,6 +156,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   };
 
   const core = screenerResource.data?.core ?? null;
+  const short = core?.shortHistories ?? [];
+  const notices = core?.tradingHalts;
+  const halts = notices?.rows ?? [];
   const prev = (market === 'KR' ? screenerResource.data?.prevKr : screenerResource.data?.prev) ?? null;
 
   const current = useMemo(() => screenSession(core, market), [core, market]);
@@ -934,18 +937,37 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         ) : null}
       </div>
 
-      {market === 'US' && core?.shortHistories?.length ? (
+      {market === 'US' && core && (short.length || halts.length || notices === null) ? (
         <details className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[13px] text-[var(--text-secondary)]">
-          <summary className="cursor-pointer py-3">미국 확장 종목 중 거래 이력이 짧은 {core.shortHistories.length}개</summary>
-          <p>가격 지표를 계산하려면 종가가 최소 30거래일분 필요합니다. 날짜는 마지막으로 확인한 종가 기준입니다.</p>
-          <ul className="my-3 grid max-h-48 gap-2 overflow-auto sm:grid-cols-2 lg:grid-cols-3">
-            {core.shortHistories.map(item => (
-              <li key={item.symbol} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--bg-base)] px-3 py-2 tabular-nums">
-                <strong className="text-[var(--text-primary)]">{item.symbol}</strong>
-                <span>{item.sessions}거래일 · {item.through}{item.through < core.asOf ? ' · 지연' : ''}</span>
-              </li>
-            ))}
-          </ul>
+          <summary className="cursor-pointer py-3">
+            미국 확장 종목 · 이력 부족 {short.length}개
+            {notices ? ' · 거래정지 공시 ' + halts.length + '개' + (notices.retained ? ' (확인 지연)' : '') : notices === null ? ' · 정지 공시 확인 불가' : ''}
+          </summary>
+          <div className="max-h-64 overflow-y-auto pb-4">
+            {halts.length > 0 && <>
+              <p>나스닥 거래정지 목록에 재개일이 없어 가격 지표에서 제외했습니다. · {notices?.checkedAt.slice(0, 10)} 확인</p>
+              <div className="my-3 flex flex-wrap gap-2">
+                {halts.map(item => (
+                  <Link key={item.symbol} className="rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-[var(--text-primary)] hover:underline" to={'/stock/' + encodeURIComponent(item.symbol)}>
+                    {item.symbol}
+                  </Link>
+                ))}
+              </div>
+            </>}
+            {short.length > 0 && <>
+              <p>가격 지표에는 종가가 최소 30거래일분 필요합니다. 각 종목의 마지막 종가 기준일을 표시합니다.</p>
+              <ul className="my-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {short.map(item => (
+                  <li key={item.symbol}>
+                    <Link className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 tabular-nums hover:underline" to={'/stock/' + encodeURIComponent(item.symbol)}>
+                      <strong className="text-[var(--text-primary)]">{item.symbol}</strong>
+                      <span>{item.sessions}거래일 · {item.through}{item.through < core.asOf ? ' · 지연' : ''}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>}
+          </div>
         </details>
       ) : null}
 

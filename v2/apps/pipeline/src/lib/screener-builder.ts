@@ -272,6 +272,7 @@ export function buildScreenerSnapshots(params: {
   readonly snapshotId: string;
   readonly screenerFile: V1ScreenerFile;
   readonly registries: ScreenerBuildRegistries;
+  readonly tradingHalts?: ScreenerSnapshot['tradingHalts'];
   readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
   readonly fallbackAsOf: IsoDay;
   readonly expectedSession?: IsoDay | null;
@@ -508,6 +509,7 @@ export function buildScreenerSnapshots(params: {
       && !screenerFile.data?.[symbol] ? [{ symbol, through, sessions: obs.sessions }] : [];
   });
   const core = ScreenerSnapshotSchema.parse({
+    tradingHalts: params.tradingHalts,
     ...(shortHistories.length ? { shortHistories } : {}),
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     snapshotId,

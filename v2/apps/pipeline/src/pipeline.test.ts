@@ -205,6 +205,23 @@ describe('convertColumnarHistory & latestValid', () => {
   });
 });
 
+describe('Nasdaq halt coverage', () => {
+  it('keeps the notice and excludes the halted symbol even if the vendor repeats a flat close', async () => {
+    const { tradableExtended } = await import('./lib/breadth-builder');
+    const { ScreenerSnapshotSchema } = await import('@aio/contracts');
+    const tradingHalts = ScreenerSnapshotSchema.shape.tradingHalts.parse({
+      checkedAt: '2026-12-27T07:03:37.000Z', rows: [{ symbol: 'SVA', since: '2019-02-22' }],
+    });
+    const before = { data: { SVA: { ret1d: 0 }, SVAQ: { ret1d: 1 } },
+      shortHistories: { SVA: { sessions: 1, through: '2026-11-20' } }, tradingHalts };
+    const filtered = tradableExtended(before);
+    expect(filtered?.tradingHalts).toEqual(tradingHalts);
+    expect(filtered?.shortHistories).toEqual({});
+    expect(Object.keys(filtered?.data ?? {})).toEqual(['SVAQ']);
+    expect(Object.keys(tradableExtended({ ...before, tradingHalts: null })?.data ?? {})).toHaveLength(2);
+  });
+});
+
 describe('buildScreenerSnapshots diff compatibility & range52 without price', () => {
   it('does not manufacture a previous session from returns and computes range52 algebraically', () => {
     const bundle = buildScreenerSnapshots({

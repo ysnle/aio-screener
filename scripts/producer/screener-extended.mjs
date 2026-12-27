@@ -1,6 +1,7 @@
 // Extended screener shard (screener-extended.json): same row schema as the core lane, its own job and freshness.
 // Split out of scripts/fetch-data.mjs (pipeline redesign, 2026-10-19); fetch-data.mjs keeps the run order and re-exports
 // every name it exported before.
+import { fetchTextWithDeadline } from '../lib/http-fetch.mjs';
 import { readFile } from 'node:fs/promises';
 import { atomicWriteFile } from '../lib/atomic-write.mjs';
 import { factorScopesByMarket } from '../../src/domain/market/session/session-time.js';
@@ -160,6 +161,38 @@ export function extendedPricePlan(syms, previous, session, nowMs) {
   return { held, targets, short };
 }
 
+// The quote vendor can publish flat daily bars during a multi-year halt. The
+// exchange feed is independent of the price history and never changes a price.
+const HALTS_URL = 'https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts';
+export function currentNasdaqHalts(xml, symbols, nowMs) {
+  const header = xml.split('<item>')[0];
+  const at = Date.parse(header.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1] || '');
+  const items = xml.split('<item>').slice(1);
+  const count = Number(header.match(/<ndaq:numItems>(\d+)<\/ndaq:numItems>/)?.[1]);
+  if (!Number.isFinite(at) || at > nowMs + 300000 || nowMs - at > 86400000 ||
+      count !== items.length || !xml.includes('</channel>')) throw new Error('Incomplete or old Nasdaq feed');
+  const rows = new Map();
+  for (const item of items) {
+    const body = item.split('<description>')[0];
+    const symbol = body.match(/<ndaq:IssueSymbol>([^<]+)<\/ndaq:IssueSymbol>/)?.[1].trim();
+    if (!symbol || !item.includes('</item>')) throw new Error('Malformed Nasdaq halt notice');
+    if (!symbols.has(symbol)) continue;
+    const date = body.match(/<ndaq:HaltDate>(\d{2})\/(\d{2})\/(\d{4})<\/ndaq:HaltDate>/);
+    if (!date || !/<ndaq:ResumptionDate(?:\s*\/>|>[^<]*<\/ndaq:ResumptionDate>)/.test(body)) throw new Error('Malformed Nasdaq halt date');
+    if (/<ndaq:ResumptionDate>\s*\S[^<]*<\/ndaq:ResumptionDate>/.test(body)) continue;
+    const since = [date[3], date[1], date[2]].join('-');
+    const day = Date.parse(since);
+    if (!Number.isFinite(day) || day > at || !new Date(day).toISOString().startsWith(since)) throw new Error('Invalid Nasdaq halt date');
+    rows.set(symbol, { symbol, since });
+  }
+  return { checkedAt: new Date(at).toISOString(), rows: [...rows.values()] };
+}
+
+export function retainNasdaqHalts(previous, symbols) {
+  if (!previous?.checkedAt || !Array.isArray(previous.rows)) return null;
+  return { checkedAt: previous.checkedAt, retained: true, rows: previous.rows.filter(row => symbols.has(row.symbol)) };
+}
+
 export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   let membership = null;
   try { membership = JSON.parse(await readFile(SCREENER_EXTENDED_UNIVERSE, 'utf8')); } catch { /* not produced yet */ }
@@ -209,6 +242,15 @@ export async function enrichScreenerExtended({ nowMs = Date.now() } = {}) {
   const exhausted = gaps >= 20 && payload.repairAttempts === repairDelays.length;
   console.log((exhausted ? '::warning::' : '') + '[extended] session=%s repairs=%d recovered=%d missing=%d short=%d',
     session, payload.repairAttempts || 0, recovered, gaps, payload.unfetchedSymbols.length - gaps);
+  try {
+    const xml = await fetchTextWithDeadline(HALTS_URL, { timeoutMs: 15000 });
+    payload.tradingHalts = currentNasdaqHalts(xml, new Set(syms), Date.now());
+    console.log('[extended] Nasdaq halt notices without a resumption date: ' + payload.tradingHalts.rows.length);
+  } catch {
+    // Never turn an unavailable exchange feed into a confirmed empty list.
+    payload.tradingHalts = retainNasdaqHalts(previous?.tradingHalts, new Set(syms));
+    console.warn('::warning::Nasdaq halt notices unavailable');
+  }
   await atomicWriteFile(SCREENER_EXTENDED_OUT, JSON.stringify(payload));
   console.log(`[fetch-data] extended shard ${ok}/${syms.length} rows · fundamentals ${payload.fundamentalCount} (${payload.fundamentalCoveragePct}%) · US session ${payload.factorSessionDateByMarket.US || '-'}`);
   return { count: ok, universe: syms.length, asOf: payload.asOf };

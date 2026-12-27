@@ -124,15 +124,27 @@ export function StockPage({
   }
 
   if (!published && !rowMatch) {
+    const notices = screenerResource.data?.core.tradingHalts;
+    const halted = notices?.rows.find(item => item.symbol === symbol);
     const short = screenerResource.data?.core.shortHistories?.find(item => item.symbol === symbol);
     return (
       <DataBoundary status={screenerResource.status} retry={screenerResource.retry} error={screenerResource.error}>
-        <section className="aio-card m-4 p-5">
-          {short ? <p>{symbol}은 {short.through}까지 종가가 {short.sessions}거래일분 확인됐습니다. 가격 지표를 계산하려면 최소 30거래일이 필요합니다.</p>
-            : symbol === 'BKH' ? <p>Black Hills는 <Link to="/stock/HZN">Bright Horizon Energy (HZN)</Link>로 변경됐습니다.</p>
-            : symbol === 'IRDM' || symbol === 'MKTX' ? <p>{symbol}은 인수 완료로 거래가 종료됐습니다. 기존 거래 내역은 유지됩니다.</p>
+        <section className="aio-card mx-auto mt-6 w-[calc(100%-2rem)] max-w-xl space-y-4 p-5 leading-relaxed">
+          <h2 className="text-xl font-semibold">{symbol}</h2>
+          {halted ? <>
+            <p className="font-medium text-[var(--status-warn)]">나스닥 거래정지 공시 · {halted.since}부터{notices?.retained ? ' (확인 지연)' : ''}</p>
+            <p>{notices?.checkedAt.slice(0, 10)} 확인 당시 거래 재개일이 없어 가격 지표에서 제외했습니다.</p>
+            <a href="https://www.nasdaqtrader.com/Trader.aspx?id=TradeHalts" target="_blank" rel="noopener noreferrer" className="inline-block underline">나스닥 공시 확인 ↗</a>
+          </> : short ? <>
+            <p>확인된 종가는 {short.sessions}거래일분입니다. 가격 지표를 계산하려면 최소 30거래일이 필요합니다.</p>
+            <p className="text-sm text-[var(--text-secondary)]">마지막 종가 기준일 · {short.through}</p>
+          </> : symbol === 'BKH' ? <p>Black Hills의 새 종목은 <Link className="underline" to="/stock/HZN">Bright Horizon Energy (HZN)</Link>입니다.</p>
+            : symbol === 'IRDM' || symbol === 'MKTX' ? <p>인수 완료로 거래가 종료됐습니다. 기존 거래 내역은 유지됩니다.</p>
             : <p>이번 자료에서 종목을 확인할 수 없습니다.</p>}
-          <Link to="/stock">종목 다시 찾기</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link className="rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm hover:underline" to="/stock">종목 다시 찾기</Link>
+            {short || halted ? <Link className="rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm hover:underline" to="/screener">스크리너 열기</Link> : null}
+          </div>
         </section>
       </DataBoundary>
     );
