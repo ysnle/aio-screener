@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-26T23:21:57.461Z",
-  "attemptedAt": "2026-12-26T23:21:57.461Z",
-  "lastSuccessfulAt": "2026-12-26T23:21:57.461Z",
+  "generatedAt": "2026-12-27T00:22:09.351Z",
+  "attemptedAt": "2026-12-27T00:22:09.351Z",
+  "lastSuccessfulAt": "2026-12-27T00:22:09.351Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-12T23:21:51.969Z",
-  "until": "2026-12-26T23:21:51.969Z",
+  "since": "2026-12-13T00:22:04.540Z",
+  "until": "2026-12-27T00:22:04.540Z",
   "current24hWindow": {
     "start": "2026-12-25T23:00:00.000Z",
     "end": "2026-12-26T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 835,
+      "count": 826,
       "freshCount": 40,
-      "eligibleTextCount": 813,
+      "eligibleTextCount": 804,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72484
+      "lastPostId": 72485
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 194,
+      "count": 193,
       "freshCount": 18,
-      "eligibleTextCount": 194,
+      "eligibleTextCount": 193,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 661,
-      "freshCount": 19,
-      "eligibleTextCount": 660,
+      "count": 662,
+      "freshCount": 39,
+      "eligibleTextCount": 661,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74641
+      "lastPostId": 74648
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,54 +137,56 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1690,
-  "retainedItemCount": 417,
+  "count": 1681,
+  "retainedItemCount": 429,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1690,
-    "eligibleTextCount": 1667,
+    "observedCount": 1681,
+    "eligibleTextCount": 1658,
     "mediaOnlyCount": 23,
-    "mediaAttachedCount": 639,
-    "photoPostCount": 537,
+    "mediaAttachedCount": 632,
+    "photoPostCount": 532,
     "documentPostCount": 2,
     "imageOnlyCount": 3,
-    "highSignalCount": 411,
+    "highSignalCount": 412,
     "broadSignalCount": 783,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
-    "selectedRawCoveragePct": 22,
-    "selectedOfObservedPct": 21.7,
+    "selectedRawCoveragePct": 22.1,
+    "selectedOfObservedPct": 21.8,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 605,
-    "geo": 201,
-    "semi": 536,
-    "japan": 61,
-    "macro": 269,
+    "semi": 538,
+    "power": 217,
+    "ai-policy": 228,
+    "japan": 62,
+    "optical": 14,
+    "market-note": 599,
+    "geo": 198,
+    "macro": 265,
     "kr-market": 67,
     "credit": 69,
     "flows": 40,
-    "earnings": 167,
-    "power": 214,
+    "earnings": 165,
     "healthcare": 87,
-    "ai-policy": 226,
     "media-only": 22,
     "equity": 76,
-    "optical": 13,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
-    "NVDA": 192,
-    "GOOG": 67,
+    "000660.KS": 39,
+    "TSM": 31,
+    "NVDA": 193,
+    "GOOG": 68,
     "005930.KS": 47,
-    "MSFT": 36,
-    "AMZN": 58,
-    "MU": 74,
+    "MSFT": 35,
+    "AMZN": 57,
+    "MU": 73,
     "SNDK": 5,
     "WDC": 2,
     "STX": 2,
@@ -193,20 +195,18 @@
     "BE": 1,
     "AMD": 22,
     "AVGO": 23,
-    "TSM": 31,
     "DASH": 1,
     "2454.TW": 5,
-    "TSLA": 28,
+    "TSLA": 27,
     "CRM": 1,
     "WULF": 1,
-    "AAPL": 16,
+    "AAPL": 15,
     "LLY": 3,
     "META": 11,
     "HOOD": 1,
     "BKNG": 1,
     "MTCH": 1,
     "009150.KS": 3,
-    "000660.KS": 38,
     "OKTA": 2,
     "RKLB": 2,
     "INTC": 2,
@@ -267,34 +267,34 @@
     "WDAY": 1
   },
   "themes": [
-    "Market Notes (605 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 25일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 50,539.15 (+0.86%) • S&P 500: 7,430.93 (+0.71%) • 나스닥:...",
-    "Semiconductors/Memory (536 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% • 파월 인더스트리스 +1,796.9% • 어플라이드 옵토일렉트로닉스 +1,363.2% • SK하이닉스...",
-    "Macro/Rates (269 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Policy/Export Controls (226 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "AI Power/Grid (214 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (201 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (167 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Market Notes (599 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 25일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 50,539.15 (+0.86%) • S&P 500: 7,430.93 (+0.71%) • 나스닥:...",
+    "Semiconductors/Memory (538 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정 증설, MediaTek 등 대만 IC 설계업체의 ASIC 출하 확대, HBM 고성장이 2027년 반도체 산업...",
+    "Macro/Rates (265 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
+    "AI Policy/Export Controls (228 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "AI Power/Grid (217 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Geopolitics (198 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Earnings/Corporate (165 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (87 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 192,
+      "count": 193,
       "text": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
       "key": "MU",
-      "count": 74,
+      "count": 73,
       "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망...."
     },
     {
       "key": "GOOG",
-      "count": 67,
+      "count": 68,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "AMZN",
-      "count": 58,
+      "count": 57,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -304,12 +304,12 @@
     },
     {
       "key": "000660.KS",
-      "count": 38,
+      "count": 39,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100:..."
     },
     {
       "key": "MSFT",
-      "count": 36,
+      "count": 35,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "key": "TSLA",
-      "count": 28,
+      "count": 27,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
     },
     {
@@ -345,7 +345,7 @@
       "topics": [
         "macro"
       ],
-      "count": 269,
+      "count": 265,
       "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
@@ -354,7 +354,7 @@
       "topics": [
         "geo"
       ],
-      "count": 201,
+      "count": 198,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -372,8 +372,8 @@
       "topics": [
         "semi"
       ],
-      "count": 536,
-      "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% • 파월 인더스트리스 +1,796.9% • 어플라이드 옵토일렉트로닉스 +1,363.2% • SK하이닉스..."
+      "count": 538,
+      "focus": ">>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정 증설, MediaTek 등 대만 IC 설계업체의 ASIC 출하 확대, HBM 고성장이 2027년 반도체 산업..."
     },
     {
       "id": "optical",
@@ -381,8 +381,8 @@
       "topics": [
         "optical"
       ],
-      "count": 13,
-      "focus": "No retained full-text sample; 13 observed posts in the 14-day research window."
+      "count": 14,
+      "focus": "No retained full-text sample; 14 observed posts in the 14-day research window."
     },
     {
       "id": "power",
@@ -390,7 +390,7 @@
       "topics": [
         "power"
       ],
-      "count": 214,
+      "count": 217,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -399,7 +399,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 226,
+      "count": 228,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -435,7 +435,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 167,
+      "count": 165,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -453,8 +453,8 @@
       "topics": [
         "japan"
       ],
-      "count": 61,
-      "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
+      "count": 62,
+      "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년 대비 48% 증가. 4년 연속 순매수로, 아베노믹스 초기 이후 최대 규모. 최근에는 AI 투자 지출에 대한..."
     },
     {
       "id": "flows",
@@ -480,7 +480,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 605,
+      "count": 599,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 25일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 50,539.15 (+0.86%) • S&P 500: 7,430.93 (+0.71%) • 나스닥:..."
     }
   ],
@@ -733,6 +733,36 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/74646",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74646",
+      "datetime": "2026-12-26T23:35:58.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "optical",
+        "power",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "relatedTickers": [
+        "AVGO"
+      ],
+      "listTickers": [
+        "NVDA",
+        "GOOG",
+        "MU",
+        "TSM",
+        "2454.TW",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정..."
+    },
     {
       "id": "insidertracking/72466",
       "channel": "insidertracking",
@@ -1618,33 +1648,112 @@
       "tickers": [
         "TSM"
       ]
-    },
-    {
-      "id": "HANAchina/74143",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74143",
-      "datetime": "2026-12-17T02:46:47.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "credit",
-        "semi",
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>연산 인프라 금융 조달 돌파구 열리나? 골드만삭스, 새로운 구조 설계로 ‘젠슨 황의 5,000억 달러 신용공여’ 활성화…Anthropic의 170억 달러 조달이 첫 사례 •NVIDIA의 보증 한도가 최대...",
-      "tickers": [
-        "NVDA"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/72485",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72485",
+      "datetime": "2026-12-27T00:18:47.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 64,
+      "hasText": true,
+      "tickers": [
+        "000660.KS"
+      ],
+      "summary": "SK하이닉스, 차세대 AI 메모리 HBM4E 조기 대량생산 돌입 SK하이닉스가 차세대 인공지능 메모리인 HBM4E 대량생산을 예정보다 앞당겨 시작함. 당초 생산 시점은 2027년으로 예상됐음. 이번에 생산을..."
+    },
+    {
+      "id": "HANAchina/74648",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74648",
+      "datetime": "2026-12-27T00:14:56.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "lead": 1,
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>머스크: GPU 실제 가동률은 MFU 지표보다 높으며, 학습 반복 속도는 소요 시간이 핵심 •머스크는 “우리 GPU의 실제 가동률은 MFU 지표에 나타나는 수준보다 훨씬 높다. 실제로 MFU 100%를..."
+    },
+    {
+      "id": "HANAchina/74647",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74647",
+      "datetime": "2026-12-27T00:03:38.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "power",
+        "ai-policy",
+        "japan"
+      ],
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "TSM"
+      ],
+      "summary": ">>2027년 대전망: AI 하드웨어 3년 연속 급등 이후 ‘버블 방어선’…차세대 주인공은 AI 안경 (대만공상시보) •AI 산업의 중심축 이동 : 2027년 AI 산업은 연산능력 경쟁에서 전력, 소프트웨어..."
+    },
+    {
+      "id": "HANAchina/74646",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74646",
+      "datetime": "2026-12-26T23:35:58.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "optical",
+        "power",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 100,
+      "hasText": true,
+      "tickers": [],
+      "relatedTickers": [
+        "AVGO"
+      ],
+      "listTickers": [
+        "NVDA",
+        "GOOG",
+        "MU",
+        "TSM",
+        "2454.TW",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정..."
+    },
+    {
+      "id": "HANAchina/74645",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74645",
+      "datetime": "2026-12-26T23:33:21.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "semi",
+        "power",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 98,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "GOOG"
+      ],
+      "summary": ">>(상세) NYT “백악관의 새로운 반도체 규제, 미국의 대중 AI 기술 격차 8개월로 확대될 전망” •NYT는 서방 측 추산을 인용해 최첨단 AI 기술 역량에서 미국의 주요 AI 기업인 Anthropic,..."
+    },
     {
       "id": "insidertracking/72480",
       "channel": "insidertracking",
@@ -1976,15 +2085,17 @@
       "localDateKst": "2026-12-26",
       "tags": [
         "power",
+        "semi",
+        "ai-policy",
         "equity"
       ],
+      "lead": 1,
       "score": 99,
       "hasText": true,
-      "summary": ">>글로벌 최대 데이터센터 사업에 제동! 소프트뱅크, SB Energy IPO 무기한 중단… ‘스타게이트’ 핵심 프로젝트의 자금 조달 차질 우려 •소프트뱅크 산하 SB Energy의 상장이 무기한 연기되면서...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>글로벌 최대 데이터센터 사업에 제동! 소프트뱅크, SB Energy IPO 무기한 중단… ‘스타게이트’ 핵심 프로젝트의 자금 조달 차질 우려 •소프트뱅크 산하 SB Energy의 상장이 무기한 연기되면서..."
     },
     {
       "id": "insidertracking/72452",
@@ -2011,13 +2122,14 @@
       "tags": [
         "japan",
         "kr-market",
-        "flows"
+        "flows",
+        "macro"
       ],
+      "lead": 3,
       "score": 60,
       "hasText": true,
-      "summary": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
       "id": "bornlupin/21763",
@@ -2043,12 +2155,12 @@
       "datetime": "2026-12-26T01:26:47.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>금값 고점 대비 34% 하락, 13년 만에 최악의 성적! 그러나 월가의 낙관론은 여전… 2027년 5,000달러 재돌파 가능성 •금값은 5,500달러 고점에서 34% 넘게 급락하며 13년 만에 최악의 한...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>금값 고점 대비 34% 하락, 13년 만에 최악의 성적! 그러나 월가의 낙관론은 여전… 2027년 5,000달러 재돌파 가능성 •금값은 5,500달러 고점에서 34% 넘게 급락하며 13년 만에 최악의 한..."
     },
     {
       "id": "HANAchina/74617",
@@ -2061,13 +2173,12 @@
       ],
       "score": 74,
       "hasText": true,
-      "summary": "•JPMorgan : 현재 글로벌 컴퓨팅 파워 협력 계약 규모는 약 43.86GW •NVIDIA GPU가 12.11GW로 28%를 차지해 1위 . Broadcom의 맞춤형 AI 칩이 10GW(23%)로 2위,...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "AVGO"
-      ]
+      ],
+      "summary": "•JPMorgan : 현재 글로벌 컴퓨팅 파워 협력 계약 규모는 약 43.86GW •NVIDIA GPU가 12.11GW로 28%를 차지해 1위 . Broadcom의 맞춤형 AI 칩이 10GW(23%)로 2위,..."
     },
     {
       "id": "HANAchina/74613",
@@ -2086,9 +2197,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "•한국 수출, 2026년 중국 수입 시장 1위를 7년만에 탈환 (대만 2위) •반도체 제외 대중국 교역 YoY+15% •대중국 수출중 중간재 비중 90%이상 (차트 : 국제금융센터)",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "•한국 수출, 2026년 중국 수입 시장 1위를 7년만에 탈환 (대만 2위) •반도체 제외 대중국 교역 YoY+15% •대중국 수출중 중간재 비중 90%이상 (차트 : 국제금융센터)"
     },
     {
       "id": "HANAchina/74612",
@@ -2097,15 +2207,17 @@
       "datetime": "2026-12-26T00:54:30.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "semi"
+        "semi",
+        "optical",
+        "power"
       ],
+      "lead": 1,
       "score": 59,
       "hasText": true,
-      "summary": ">>SEMI “향후 10년 반도체 성능 향상의 핵심 동력은 첨단 패키징” •향후 10년간 반도체 성능 향상의 핵심 동력이 미세공정에서 첨단 패키징과 이종집적으로 이동할 전망임. 연산 칩과 HBM, 광소자 등을...",
-      "lead": 1,
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": ">>SEMI “향후 10년 반도체 성능 향상의 핵심 동력은 첨단 패키징” •향후 10년간 반도체 성능 향상의 핵심 동력이 미세공정에서 첨단 패키징과 이종집적으로 이동할 전망임. 연산 칩과 HBM, 광소자 등을..."
     },
     {
       "id": "HANAchina/74609",
@@ -2114,13 +2226,16 @@
       "datetime": "2026-12-26T00:46:35.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "semi"
+        "semi",
+        "power",
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
-      "summary": ">>대만 ADATA 천리바이 “DRAM 공급 부족, 2030년까지 지속될 것” (대만공상시보) •대만 메모리 업체 ADATA의 천리바이 회장은 연말 결산 영향으로 유통채널 가격은 다소 약세를 보이고 있지만,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>대만 ADATA 천리바이 “DRAM 공급 부족, 2030년까지 지속될 것” (대만공상시보) •대만 메모리 업체 ADATA의 천리바이 회장은 연말 결산 영향으로 유통채널 가격은 다소 약세를 보이고 있지만,..."
     },
     {
       "id": "HANAchina/74607",
@@ -6074,61 +6189,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/74377",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74377",
-      "datetime": "2026-12-21T14:29:29.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을...",
-      "lead": 1,
-      "tickers": [
-        "NVDA",
-        "AMD",
-        "GOOG",
-        "AMZN",
-        "TSM"
-      ],
-      "relatedTickers": [
-        "AVGO"
-      ]
-    },
-    {
-      "id": "HANAchina/74372",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74372",
-      "datetime": "2026-12-21T14:04:37.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 82,
-      "hasText": true,
-      "summary": ">>OpenAI와 Anthropic, 비공개 최첨단 AI 모델 접근권을 기업에 판매 추진…일부 계약 규모 수억 달러에 달할 가능성 (중국언론 인용) •관계자들에 따르면 OpenAI와 Anthropic은 아직...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74370",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74370",
-      "datetime": "2026-12-21T13:03:14.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "japan",
-        "kr-market"
-      ],
-      "score": 53,
-      "hasText": true,
-      "summary": ">>CITI: 일본 보험사, 해외 투자 축소 가능성…달러/엔 환율 내년 말 145엔까지 하락 전망 •씨티는 일본 국내 채권 수익률이 지속적으로 상승해 기관투자자들이 기대하는 수준에 도달하면서 해외 자산의...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21717",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21717",
@@ -6147,21 +6207,6 @@
         "PLTR",
         "ZS"
       ]
-    },
-    {
-      "id": "HANAchina/74369",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74369",
-      "datetime": "2026-12-21T12:18:49.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "power"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>‘프로젝트 수주 경쟁’에서 ‘선별 수주’로…SMFG, 데이터센터 금융 축소하며 AI 열풍 둔화 경고 •미쓰이스미토모금융그룹 CEO는 은행이 데이터센터 프로젝트에 대한 금융 지원의 위험 선호도를 낮췄다고...",
-      "lead": 1,
-      "tickers": []
     },
     {
       "id": "insidertracking/72174",
@@ -7017,21 +7062,6 @@
         "documents": []
       },
       "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 20일 트럼프 발언 · 트럼프 대통령의 직접적인 발언 없음 JD 밴스·2028년 미국 대선 · JD 밴스 부통령, 애리조나주 피닉스에서 열린...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/72068",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72068",
-      "datetime": "2026-12-19T23:27:17.000Z",
-      "localDateKst": "2026-12-20",
-      "tags": [
-        "geo"
-      ],
-      "score": 58,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 20일 🇺🇸 아메리카 • 미국 재무부는 이란산 원유를 이라크산으로 위장해 밀매한 혐의와 관련된 기업 6곳과 유조선 9척에 대한 제재를 해제. 구체적인 제재 해제...",
-      "lead": 1,
       "tickers": []
     },
     {
@@ -8531,15 +8561,17 @@
       "localDateKst": "2026-12-26",
       "tags": [
         "power",
+        "semi",
+        "ai-policy",
         "equity"
       ],
+      "lead": 1,
       "score": 99,
       "hasText": true,
-      "summary": ">>글로벌 최대 데이터센터 사업에 제동! 소프트뱅크, SB Energy IPO 무기한 중단… ‘스타게이트’ 핵심 프로젝트의 자금 조달 차질 우려 •소프트뱅크 산하 SB Energy의 상장이 무기한 연기되면서...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>글로벌 최대 데이터센터 사업에 제동! 소프트뱅크, SB Energy IPO 무기한 중단… ‘스타게이트’ 핵심 프로젝트의 자금 조달 차질 우려 •소프트뱅크 산하 SB Energy의 상장이 무기한 연기되면서..."
     },
     {
       "id": "insidertracking/72452",
@@ -8566,13 +8598,14 @@
       "tags": [
         "japan",
         "kr-market",
-        "flows"
+        "flows",
+        "macro"
       ],
+      "lead": 3,
       "score": 60,
       "hasText": true,
-      "summary": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
       "id": "bornlupin/21763",
@@ -8598,12 +8631,12 @@
       "datetime": "2026-12-26T01:26:47.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>금값 고점 대비 34% 하락, 13년 만에 최악의 성적! 그러나 월가의 낙관론은 여전… 2027년 5,000달러 재돌파 가능성 •금값은 5,500달러 고점에서 34% 넘게 급락하며 13년 만에 최악의 한...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>금값 고점 대비 34% 하락, 13년 만에 최악의 성적! 그러나 월가의 낙관론은 여전… 2027년 5,000달러 재돌파 가능성 •금값은 5,500달러 고점에서 34% 넘게 급락하며 13년 만에 최악의 한..."
     },
     {
       "id": "HANAchina/74617",
@@ -8616,13 +8649,12 @@
       ],
       "score": 74,
       "hasText": true,
-      "summary": "•JPMorgan : 현재 글로벌 컴퓨팅 파워 협력 계약 규모는 약 43.86GW •NVIDIA GPU가 12.11GW로 28%를 차지해 1위 . Broadcom의 맞춤형 AI 칩이 10GW(23%)로 2위,...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
         "AVGO"
-      ]
+      ],
+      "summary": "•JPMorgan : 현재 글로벌 컴퓨팅 파워 협력 계약 규모는 약 43.86GW •NVIDIA GPU가 12.11GW로 28%를 차지해 1위 . Broadcom의 맞춤형 AI 칩이 10GW(23%)로 2위,..."
     },
     {
       "id": "HANAchina/74613",
@@ -8641,9 +8673,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "•한국 수출, 2026년 중국 수입 시장 1위를 7년만에 탈환 (대만 2위) •반도체 제외 대중국 교역 YoY+15% •대중국 수출중 중간재 비중 90%이상 (차트 : 국제금융센터)",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "•한국 수출, 2026년 중국 수입 시장 1위를 7년만에 탈환 (대만 2위) •반도체 제외 대중국 교역 YoY+15% •대중국 수출중 중간재 비중 90%이상 (차트 : 국제금융센터)"
     },
     {
       "id": "HANAchina/74612",
@@ -8652,15 +8683,17 @@
       "datetime": "2026-12-26T00:54:30.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "semi"
+        "semi",
+        "optical",
+        "power"
       ],
+      "lead": 1,
       "score": 59,
       "hasText": true,
-      "summary": ">>SEMI “향후 10년 반도체 성능 향상의 핵심 동력은 첨단 패키징” •향후 10년간 반도체 성능 향상의 핵심 동력이 미세공정에서 첨단 패키징과 이종집적으로 이동할 전망임. 연산 칩과 HBM, 광소자 등을...",
-      "lead": 1,
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": ">>SEMI “향후 10년 반도체 성능 향상의 핵심 동력은 첨단 패키징” •향후 10년간 반도체 성능 향상의 핵심 동력이 미세공정에서 첨단 패키징과 이종집적으로 이동할 전망임. 연산 칩과 HBM, 광소자 등을..."
     },
     {
       "id": "HANAchina/74609",
@@ -8669,13 +8702,16 @@
       "datetime": "2026-12-26T00:46:35.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "semi"
+        "semi",
+        "power",
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
-      "summary": ">>대만 ADATA 천리바이 “DRAM 공급 부족, 2030년까지 지속될 것” (대만공상시보) •대만 메모리 업체 ADATA의 천리바이 회장은 연말 결산 영향으로 유통채널 가격은 다소 약세를 보이고 있지만,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>대만 ADATA 천리바이 “DRAM 공급 부족, 2030년까지 지속될 것” (대만공상시보) •대만 메모리 업체 ADATA의 천리바이 회장은 연말 결산 영향으로 유통채널 가격은 다소 약세를 보이고 있지만,..."
     },
     {
       "id": "HANAchina/74607",
@@ -9082,6 +9118,45 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|GOOG|regulatory|China|2026-12-27",
+      "ticker": "GOOG",
+      "event": "regulatory",
+      "counterparty": "China",
+      "topic": "ai-chip",
+      "unconfirmed": false,
+      "date": "2026-12-27",
+      "at": "2026-12-26T23:33:21.000Z",
+      "post": "HANAchina/74645"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|regulatory|China|2026-12-27",
+      "ticker": "NVDA",
+      "event": "regulatory",
+      "counterparty": "China",
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-27",
+      "at": "2026-12-26T23:33:21.000Z",
+      "post": "HANAchina/74645"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|-|2026-12-27",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-27",
+      "at": "2026-12-26T23:35:58.000Z",
+      "post": "HANAchina/74646"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|CRS|deal|encryption|2026-12-26",
       "ticker": "CRS",
       "event": "deal",
@@ -9318,7 +9393,10 @@
       "unconfirmed": false,
       "date": "2026-12-26",
       "at": "2026-12-26T03:02:52.000Z",
-      "post": "HANAchina/74621"
+      "post": "HANAchina/74621",
+      "posts": [
+        "HANAchina/74621"
+      ]
     },
     {
       "kind": "event",
@@ -9331,7 +9409,10 @@
       "unconfirmed": false,
       "date": "2026-12-26",
       "at": "2026-12-26T03:02:52.000Z",
-      "post": "HANAchina/74621"
+      "post": "HANAchina/74621",
+      "posts": [
+        "HANAchina/74621"
+      ]
     },
     {
       "kind": "event",
@@ -11626,57 +11707,6 @@
       "post": "insidertracking/71941",
       "posts": [
         "insidertracking/71941"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|China|2026-12-18",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": "China",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-18",
-      "at": "2026-12-17T20:14:45.000Z",
-      "post": "insidertracking/71944",
-      "posts": [
-        "insidertracking/71944",
-        "HANAchina/74238"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|export|2026-12-18",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-18",
-      "at": "2026-12-17T20:14:45.000Z",
-      "post": "insidertracking/71944",
-      "posts": [
-        "insidertracking/71944",
-        "insidertracking/71973"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|-|2026-12-18",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-18",
-      "at": "2026-12-17T20:14:45.000Z",
-      "post": "insidertracking/71944",
-      "posts": [
-        "insidertracking/71944",
-        "insidertracking/71958"
       ]
     }
   ]
