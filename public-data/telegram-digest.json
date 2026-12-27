@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T05:21:51.706Z",
-  "attemptedAt": "2026-12-27T05:21:51.706Z",
-  "lastSuccessfulAt": "2026-12-27T05:21:51.706Z",
+  "generatedAt": "2026-12-27T06:21:49.628Z",
+  "attemptedAt": "2026-12-27T06:21:49.628Z",
+  "lastSuccessfulAt": "2026-12-27T06:21:49.628Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-13T05:21:46.226Z",
-  "until": "2026-12-27T05:21:46.226Z",
+  "since": "2026-12-13T06:21:45.507Z",
+  "until": "2026-12-27T06:21:45.507Z",
   "current24hWindow": {
     "start": "2026-12-25T23:00:00.000Z",
     "end": "2026-12-26T23:00:00.000Z",
@@ -82,25 +82,25 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 834,
-      "freshCount": 40,
-      "eligibleTextCount": 811,
+      "count": 831,
+      "freshCount": 20,
+      "eligibleTextCount": 808,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72497
+      "lastPostId": 72496
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 193,
+      "count": 192,
       "freshCount": 18,
-      "eligibleTextCount": 193,
+      "eligibleTextCount": 192,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 662,
-      "freshCount": 39,
-      "eligibleTextCount": 661,
+      "count": 667,
+      "freshCount": 37,
+      "eligibleTextCount": 666,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74663
+      "lastPostId": 74668
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1689,
-  "retainedItemCount": 420,
+  "count": 1690,
+  "retainedItemCount": 405,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1689,
-    "eligibleTextCount": 1665,
+    "observedCount": 1690,
+    "eligibleTextCount": 1666,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 639,
-    "photoPostCount": 537,
+    "mediaAttachedCount": 637,
+    "photoPostCount": 538,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 412,
-    "broadSignalCount": 788,
+    "highSignalCount": 413,
+    "broadSignalCount": 789,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
     "selectedRawCoveragePct": 22,
@@ -160,38 +160,39 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 599,
+    "equity": 78,
+    "earnings": 167,
+    "market-note": 597,
+    "japan": 63,
+    "macro": 268,
     "power": 221,
     "media-only": 23,
     "semi": 540,
     "kr-market": 68,
     "geo": 200,
-    "ai-policy": 231,
+    "ai-policy": 230,
     "credit": 69,
-    "japan": 61,
-    "macro": 267,
     "healthcare": 86,
-    "equity": 77,
-    "earnings": 165,
     "optical": 14,
     "flows": 39,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
+    "MSFT": 33,
+    "GOOG": 68,
+    "AMZN": 57,
+    "ORCL": 18,
+    "GOOGL": 1,
     "NVDA": 193,
     "005930.KS": 46,
     "000660.KS": 40,
     "TSLA": 28,
     "TSM": 31,
-    "GOOG": 67,
-    "MSFT": 32,
-    "AMZN": 56,
     "MU": 71,
     "SNDK": 5,
     "WDC": 2,
     "STX": 2,
-    "ORCL": 17,
     "DB": 2,
     "BE": 1,
     "AMD": 22,
@@ -264,13 +265,13 @@
     "BABA": 1
   },
   "themes": [
-    "Market Notes (599 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Market Notes (597 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
     "Semiconductors/Memory (540 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정 증설, MediaTek 등 대만 IC 설계업체의 ASIC 출하 확대, HBM 고성장이 2027년 반도체 산업...",
-    "Macro/Rates (267 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Policy/Export Controls (231 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "Macro/Rates (268 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
+    "AI Policy/Export Controls (230 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
     "AI Power/Grid (221 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (200 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (165 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (167 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (86 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
@@ -286,12 +287,12 @@
     },
     {
       "key": "GOOG",
-      "count": 67,
+      "count": 68,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "AMZN",
-      "count": 56,
+      "count": 57,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -306,7 +307,7 @@
     },
     {
       "key": "MSFT",
-      "count": 32,
+      "count": 33,
       "text": ">>BofA : AI 부채 차입 주체 변화…Microsoft 등 우량기업에서 연 10% 이자 부담하는 비트코인 채굴업체로 이동 •BofA에 따르면 올해 AI 관련 달러 부채 규모는 6,580억달러에 달함...."
     },
     {
@@ -331,7 +332,7 @@
     },
     {
       "key": "ORCL",
-      "count": 17,
+      "count": 18,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     }
   ],
@@ -342,7 +343,7 @@
       "topics": [
         "macro"
       ],
-      "count": 267,
+      "count": 268,
       "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
     },
     {
@@ -396,7 +397,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 231,
+      "count": 230,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -414,7 +415,7 @@
       "topics": [
         "equity"
       ],
-      "count": 77,
+      "count": 78,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -432,7 +433,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 165,
+      "count": 167,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -450,7 +451,7 @@
       "topics": [
         "japan"
       ],
-      "count": 61,
+      "count": 63,
       "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
@@ -460,7 +461,7 @@
         "flows"
       ],
       "count": 39,
-      "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N. (18.11%) 3위: PALO ALTO NETWORKS INC (6.89%) 4위: DIREX DAI..."
+      "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
       "id": "insider",
@@ -477,7 +478,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 599,
+      "count": 597,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -768,11 +769,9 @@
       "localDateKst": "2026-12-26",
       "tags": [
         "flows",
-        "macro",
         "semi",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
       "media": {
@@ -781,6 +780,8 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -797,8 +798,7 @@
         "APP",
         "QQQ",
         "IVZ"
-      ],
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
+      ]
     },
     {
       "id": "insidertracking/72447",
@@ -1648,6 +1648,34 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74668",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74668",
+      "datetime": "2026-12-27T06:20:10.000Z",
+      "localDateKst": "2026-12-27",
+      "tags": [
+        "equity",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 73,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 3,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "MSFT",
+        "GOOG",
+        "AMZN",
+        "ORCL",
+        "GOOGL"
+      ],
+      "summary": ">> JPMorgan, AI 빅테크 6곳의 향후 3년간 FCF 부족액 9,300억 달러 추산…적자 해소는 SpaceX에 달려 •JPMorgan은 Alphabet, Amazon, Meta, SpaceX,..."
+    },
+    {
       "id": "HANAchina/74660",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74660",
@@ -2096,10 +2124,10 @@
       ],
       "score": 56,
       "hasText": true,
+      "summary": "미국 나스닥 100 주간 상승·하락 종목 12월 21~25일 | 지수 +2.18% 소프트웨어와 인터넷 종목이 주간 상승률 상위권을 기록. 하드웨어, 반도체, 소프트웨어 종목은 주간 하락률 상위권에 포함. 주간...",
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 나스닥 100 주간 상승·하락 종목 12월 21~25일 | 지수 +2.18% 소프트웨어와 인터넷 종목이 주간 상승률 상위권을 기록. 하드웨어, 반도체, 소프트웨어 종목은 주간 하락률 상위권에 포함. 주간..."
+      ]
     },
     {
       "id": "insidertracking/72471",
@@ -2112,10 +2140,10 @@
       ],
       "score": 56,
       "hasText": true,
+      "summary": "미국 S&P 500 주간 상승·하락 종목 12월 21~25일 | 지수 +3.26% HP, 포티넷, 앱러빈이 주간 상승률 상위 종목을 기록. 하드웨어와 반도체 종목은 주간 하락률 상위권에 포함. 주간 상승률...",
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 S&P 500 주간 상승·하락 종목 12월 21~25일 | 지수 +3.26% HP, 포티넷, 앱러빈이 주간 상승률 상위 종목을 기록. 하드웨어와 반도체 종목은 주간 하락률 상위권에 포함. 주간 상승률..."
+      ]
     },
     {
       "id": "insidertracking/72470",
@@ -2129,8 +2157,8 @@
       ],
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 26일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 멕시코는 인공지능 산업 성장에 힘입어 반도체 산업 육성을 추진 중이라고 보도. • 마이크 허커비 주이스라엘..."
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 26일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 멕시코는 인공지능 산업 성장에 힘입어 반도체 산업 육성을 추진 중이라고 보도. • 마이크 허커비 주이스라엘...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74636",
@@ -2217,8 +2245,8 @@
       ],
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "바이낸스는 12월 26일 오후 일부 지역 사용자에게 플랫폼 운영 주체를 아랍에미리트에서 부탄으로 변경한다는 안내를 순차적으로 발송. 바이낸스는 올해 1월 글로벌 운영 주체를 아랍에미리트로 이전한 바 있음...."
+      "summary": "바이낸스는 12월 26일 오후 일부 지역 사용자에게 플랫폼 운영 주체를 아랍에미리트에서 부탄으로 변경한다는 안내를 순차적으로 발송. 바이낸스는 올해 1월 글로벌 운영 주체를 아랍에미리트로 이전한 바 있음....",
+      "tickers": []
     },
     {
       "id": "insidertracking/72466",
@@ -2228,11 +2256,9 @@
       "localDateKst": "2026-12-26",
       "tags": [
         "flows",
-        "macro",
         "semi",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
       "media": {
@@ -2241,6 +2267,8 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2257,8 +2285,7 @@
         "APP",
         "QQQ",
         "IVZ"
-      ],
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
+      ]
     },
     {
       "id": "HANAchina/74627",
@@ -2267,13 +2294,12 @@
       "datetime": "2026-12-26T06:43:50.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중신증권: AI 주도로 사이버보안 시장 확대, 선도 플랫폼 업체 수혜 전망 •중국 중신증권은 AI가 네트워크 공격과 방어 기술의 진화를 가속화할 뿐 아니라 기업의 네트워크 구조와 업무 방식까지 변화시키면서..."
+      "summary": ">>중신증권: AI 주도로 사이버보안 시장 확대, 선도 플랫폼 업체 수혜 전망 •중국 중신증권은 AI가 네트워크 공격과 방어 기술의 진화를 가속화할 뿐 아니라 기업의 네트워크 구조와 업무 방식까지 변화시키면서...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21764",
@@ -2299,13 +2325,13 @@
         "power",
         "equity"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
+      "summary": ">>내년 미국 전력 산업은 어떻게 될까? SpaceX만 주목하면 된다 (Jefferies) •Jefferies는 SpaceX가 내년에 약 10GW의 데이터센터 전력 부하를 추가할 것으로 전망. 이는 전체...",
+      "lead": 1,
       "tickers": [
         "BE"
-      ],
-      "summary": ">>내년 미국 전력 산업은 어떻게 될까? SpaceX만 주목하면 된다 (Jefferies) •Jefferies는 SpaceX가 내년에 약 10GW의 데이터센터 전력 부하를 추가할 것으로 전망. 이는 전체..."
+      ]
     },
     {
       "id": "HANAchina/74624",
@@ -2314,17 +2340,15 @@
       "datetime": "2026-12-26T03:56:12.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "ai-policy",
-        "semi",
-        "equity"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 86,
       "hasText": true,
+      "summary": ">>AI 역사에 기록될 2026년: Agent 원년, Anthropic의 역습, 젠슨 황을 둘러싼 파장과 기술의 비약적 발전 1. Agent 원년: 2026년 AI 산업의 가장 큰 변화는 AI가 대화형...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 역사에 기록될 2026년: Agent 원년, Anthropic의 역습, 젠슨 황을 둘러싼 파장과 기술의 비약적 발전 1. Agent 원년: 2026년 AI 산업의 가장 큰 변화는 AI가 대화형..."
+      ]
     },
     {
       "id": "HANAchina/74621",
@@ -5847,21 +5871,6 @@
       ]
     },
     {
-      "id": "HANAchina/74399",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74399",
-      "datetime": "2026-12-22T01:13:48.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>중국 CICC : 연준은 2018년의 실수를 반복할 것인가? •CICC는 2018년 연준이 경제 성장동력이 약화되는 상황에서도 관성적으로 금리를 인상하고 예정대로 양적긴축(QT)을 진행하면서 과도한 긴축을...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/72218",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72218",
@@ -8328,10 +8337,10 @@
       ],
       "score": 56,
       "hasText": true,
+      "summary": "미국 나스닥 100 주간 상승·하락 종목 12월 21~25일 | 지수 +2.18% 소프트웨어와 인터넷 종목이 주간 상승률 상위권을 기록. 하드웨어, 반도체, 소프트웨어 종목은 주간 하락률 상위권에 포함. 주간...",
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 나스닥 100 주간 상승·하락 종목 12월 21~25일 | 지수 +2.18% 소프트웨어와 인터넷 종목이 주간 상승률 상위권을 기록. 하드웨어, 반도체, 소프트웨어 종목은 주간 하락률 상위권에 포함. 주간..."
+      ]
     },
     {
       "id": "insidertracking/72471",
@@ -8344,10 +8353,10 @@
       ],
       "score": 56,
       "hasText": true,
+      "summary": "미국 S&P 500 주간 상승·하락 종목 12월 21~25일 | 지수 +3.26% HP, 포티넷, 앱러빈이 주간 상승률 상위 종목을 기록. 하드웨어와 반도체 종목은 주간 하락률 상위권에 포함. 주간 상승률...",
       "tickers": [
         "MU"
-      ],
-      "summary": "미국 S&P 500 주간 상승·하락 종목 12월 21~25일 | 지수 +3.26% HP, 포티넷, 앱러빈이 주간 상승률 상위 종목을 기록. 하드웨어와 반도체 종목은 주간 하락률 상위권에 포함. 주간 상승률..."
+      ]
     },
     {
       "id": "insidertracking/72470",
@@ -8361,8 +8370,8 @@
       ],
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 26일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 멕시코는 인공지능 산업 성장에 힘입어 반도체 산업 육성을 추진 중이라고 보도. • 마이크 허커비 주이스라엘..."
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 26일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 멕시코는 인공지능 산업 성장에 힘입어 반도체 산업 육성을 추진 중이라고 보도. • 마이크 허커비 주이스라엘...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74636",
@@ -8449,8 +8458,8 @@
       ],
       "score": 60,
       "hasText": true,
-      "tickers": [],
-      "summary": "바이낸스는 12월 26일 오후 일부 지역 사용자에게 플랫폼 운영 주체를 아랍에미리트에서 부탄으로 변경한다는 안내를 순차적으로 발송. 바이낸스는 올해 1월 글로벌 운영 주체를 아랍에미리트로 이전한 바 있음...."
+      "summary": "바이낸스는 12월 26일 오후 일부 지역 사용자에게 플랫폼 운영 주체를 아랍에미리트에서 부탄으로 변경한다는 안내를 순차적으로 발송. 바이낸스는 올해 1월 글로벌 운영 주체를 아랍에미리트로 이전한 바 있음....",
+      "tickers": []
     },
     {
       "id": "insidertracking/72466",
@@ -8460,11 +8469,9 @@
       "localDateKst": "2026-12-26",
       "tags": [
         "flows",
-        "macro",
         "semi",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
       "media": {
@@ -8473,6 +8480,8 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N....",
+      "lead": 1,
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8489,8 +8498,7 @@
         "APP",
         "QQQ",
         "IVZ"
-      ],
-      "summary": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
+      ]
     },
     {
       "id": "HANAchina/74627",
@@ -8499,13 +8507,12 @@
       "datetime": "2026-12-26T06:43:50.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>중신증권: AI 주도로 사이버보안 시장 확대, 선도 플랫폼 업체 수혜 전망 •중국 중신증권은 AI가 네트워크 공격과 방어 기술의 진화를 가속화할 뿐 아니라 기업의 네트워크 구조와 업무 방식까지 변화시키면서..."
+      "summary": ">>중신증권: AI 주도로 사이버보안 시장 확대, 선도 플랫폼 업체 수혜 전망 •중국 중신증권은 AI가 네트워크 공격과 방어 기술의 진화를 가속화할 뿐 아니라 기업의 네트워크 구조와 업무 방식까지 변화시키면서...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21764",
@@ -8531,13 +8538,13 @@
         "power",
         "equity"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
+      "summary": ">>내년 미국 전력 산업은 어떻게 될까? SpaceX만 주목하면 된다 (Jefferies) •Jefferies는 SpaceX가 내년에 약 10GW의 데이터센터 전력 부하를 추가할 것으로 전망. 이는 전체...",
+      "lead": 1,
       "tickers": [
         "BE"
-      ],
-      "summary": ">>내년 미국 전력 산업은 어떻게 될까? SpaceX만 주목하면 된다 (Jefferies) •Jefferies는 SpaceX가 내년에 약 10GW의 데이터센터 전력 부하를 추가할 것으로 전망. 이는 전체..."
+      ]
     },
     {
       "id": "HANAchina/74624",
@@ -8546,17 +8553,15 @@
       "datetime": "2026-12-26T03:56:12.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "ai-policy",
-        "semi",
-        "equity"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 86,
       "hasText": true,
+      "summary": ">>AI 역사에 기록될 2026년: Agent 원년, Anthropic의 역습, 젠슨 황을 둘러싼 파장과 기술의 비약적 발전 1. Agent 원년: 2026년 AI 산업의 가장 큰 변화는 AI가 대화형...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>AI 역사에 기록될 2026년: Agent 원년, Anthropic의 역습, 젠슨 황을 둘러싼 파장과 기술의 비약적 발전 1. Agent 원년: 2026년 AI 산업의 가장 큰 변화는 AI가 대화형..."
+      ]
     },
     {
       "id": "HANAchina/74621",
@@ -9204,7 +9209,10 @@
       "unconfirmed": true,
       "date": "2026-12-27",
       "at": "2026-12-27T04:24:45.000Z",
-      "post": "HANAchina/74660"
+      "post": "HANAchina/74660",
+      "posts": [
+        "HANAchina/74660"
+      ]
     },
     {
       "kind": "event",
