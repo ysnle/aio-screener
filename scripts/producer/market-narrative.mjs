@@ -1,7 +1,7 @@
 // Market reading lane: regime/scenario context for the prompt, headline translation and the verified market analysis.
 // Split out of scripts/fetch-data.mjs (pipeline redesign, 2026-10-19); fetch-data.mjs keeps the run order and re-exports
 // every name it exported before.
-import { eventHeadlines, insideWindow, marketReviewKey } from '../lib/ai-cadence.mjs';
+import { eventHeadlines, insideWindow, marketReviewKey, rebindSentences } from '../lib/ai-cadence.mjs';
 import { sessionNoticeText, sessionNotices } from '../../src/domain/market/session/session-notice.js';
 import { readFile } from 'node:fs/promises';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -732,10 +732,11 @@ export async function genMarketAnalysis(data, snapshot = null, { windowMs = 0, p
       && previous.status === 'verified' && previous.semanticStatus === 'verified' && !previous.semanticIssues?.length
       && !previous.retained && !previous.blockedAttemptKey && previous.full && insideWindow(previous, nowMs, windowMs)) {
       const checked = validate(previous.full);
-      if (checked.ok && !checked.issues?.length && (!checked.text || checked.text === previous.full)) {
+      const sentences = rebindSentences(previous, metricEvidence, newsEvidence, headlineContext);
+      if (sentences && checked.ok && !checked.issues?.length && (!checked.text || checked.text === previous.full)) {
         return { ...buildStructuredMarketAnalysis({ data, text: previous.full, model, status: 'verified',
           reason: null, metricEvidence, newsEvidence, semantic: checked }), generatedAt: previous.generatedAt,
-          reviewKey, narrativeSignature: inputSignature, narrativeThemes: previous.narrativeThemes };
+          sentences, reviewKey, narrativeSignature: inputSignature, narrativeThemes: previous.narrativeThemes };
       }
     }
     const result = await ask(prompt);

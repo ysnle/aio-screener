@@ -40,6 +40,28 @@ export function insideWindow(reading, nowMs, windowMs) {
   return age >= 0 && age < Math.min(windowMs, 6 * HOUR);
 }
 
+// The display text is stripped of citations. Carry the sentence links separately,
+// and fall through to a fresh analysis if the original source cannot be resolved.
+export function rebindSentences(previous, metrics, news, headlines) {
+  if (!Array.isArray(previous.sentences) || !previous.sentences.length) return null;
+  const ids = new Map([...news, ...headlines].map(row => [row.evidenceId, row.evidenceId]));
+  ids.set('regime-context', 'regime-context');
+  for (const row of previous.metricEvidence || []) {
+    const next = metrics.find(item => item.metricId === row.metricId && item.unit === row.unit);
+    if (!next) return null;
+    if (row.value !== next.value && /장중|속보|현재|프리마켓|시간외|\d{1,2}:\d{2}/.test(previous.full)) return null;
+    if (next.value === row.value) ids.set(row.evidenceId, next.evidenceId);
+  }
+  const result = [];
+  for (const sentence of previous.sentences) {
+    if (!Array.isArray(sentence.evidenceIds) || !sentence.text) return null;
+    const evidenceIds = sentence.evidenceIds.map(id => ids.get(id));
+    if (evidenceIds.some(id => !id)) return null;
+    result.push({ ...sentence, evidenceIds });
+  }
+  return result;
+}
+
 // Provisional feeds rotate on every poll. Alert on event reports immediately;
 // the full feed is still supplied when writing, and during major moves.
 export function eventHeadlines(rows) {

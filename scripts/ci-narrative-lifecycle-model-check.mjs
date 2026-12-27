@@ -319,8 +319,11 @@ async function scheduleScenario({ genMarketAnalysis, applyMarketAnalysis }) {
   if (first.published?.status !== 'verified') violations.set('N10-scenario-not-verified', { count: 1, example: { detail: first.published?.reason } });
   const same = await run(first.published, t1, 'good', calendarOn('2026-10-14'));
   if (same.calls !== 0) violations.set('N10-same-schedule-not-reused', { count: 1, example: { detail: same.calls } });
-  const updated = await run(first.published, t1, 'good', calendarOn('2026-10-14'), 1);
+  const cited = structuredClone(first.published);
+  cited.sentences[0].evidenceIds = ['market.index.spx:v0'];
+  const updated = await run(cited, t1, 'good', calendarOn('2026-10-14'), 1);
   if (updated.calls || updated.published?.generatedAt !== first.published?.generatedAt
+    || updated.published?.sentences?.[0]?.evidenceIds?.[0] !== 'market.index.spx:v1'
     || !updated.published?.metricEvidence?.some(row => row.evidenceId === 'market.index.spx:v1'))
     violations.set('N11-recheck', { count: 1, example: { detail: updated.calls } });
   const changed = await run(first.published, t1, 'good', calendarOn('2026-10-14'), 1, true);
