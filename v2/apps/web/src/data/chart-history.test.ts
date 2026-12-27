@@ -80,6 +80,15 @@ describe('multi-year chart history loader', () => {
     expect(parse('ABC', [10], '1mo')).toBeNull();
   });
 
+  it.each(['10y_1wk', 'max_1mo'] as const)('counts the trailing daily print once for %s', preset => {
+    const parsed = parseYahooChartResponse({ chart: { result: [{
+      meta: { symbol: 'ABC' }, timestamp: [1734964200, 1735050600],
+      indicators: { quote: [{ open: [101, 102], high: [108, 107], low: [100, 101], close: [105, 105], volume: [800, 150] }] },
+    }] } }, 'ABC', preset);
+    expect(parsed?.bars).toHaveLength(1);
+    expect(parsed?.bars[0]).toMatchObject({ open: 101, volume: 800, time: '2024-12-24' });
+  });
+
   it('fails closed on non-production origin unless explicit proxy is allowlisted', async () => {
     expect(await resolveChartProxyBase({ origin: 'http://localhost:5173' })).toBeNull();
     expect(

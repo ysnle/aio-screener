@@ -84,8 +84,13 @@ await section('packet', async () => {
   check('v60.31 the key is the first 16 hex of the lines\' sha1: the same facts give the same key, a changed figure another',
     /^[0-9a-f]{16}$/.test(packet.key) && buildScreenPacket('signal', FIXTURE).key === packet.key
       && buildScreenPacket('signal', { ...FIXTURE, regime: { ...FIXTURE.regime, axes: FIXTURE.regime.axes.map((a) => (a.id === 'volatility' ? { ...a, evidence: [['VIX', '25.10 (5일 +43%)']] } : a)) } }).key !== packet.key);
+  const constrained = buildScreenReadingPrompt({ screen: 'fxbond', axes: [{ title: '환율', stateLabel: '중립' }],
+    lines: ['검증용 자료'], breadth: { advancers: 0.43 } });
+  check('the final instructions match the states and participation checked by the validator',
+    constrained.includes('환율 중립') && constrained.includes('절반 미만') && !constrained.includes('절반 초과')
+      && buildScreenReadingRetryPrompt(constrained, { issues: ['too-long:580/520'] }).includes('총 230자'));
   const prompts = SCREEN_READING_IDS.map((screen) => buildScreenReadingPrompt(buildScreenPacket(screen, FIXTURE)));
-  check('v60.31 every screen\'s prompt opens with the same static rules (the cacheable prefix) and ends with its facts', prompts.every((prompt) => prompt.startsWith(SCREEN_READING_RULES) && prompt.includes('[사실 묶음]')));
+  check('v60.31 every screen\'s prompt opens with the same static rules (the cacheable prefix) and includes its facts', prompts.every((prompt) => prompt.startsWith(SCREEN_READING_RULES) && prompt.includes('[사실 묶음]')));
   check('v60.54 the registry holds the four market screens and 금리와 환율, 기술적 분석, 테마와 섹터 and 한국; 매크로 reads its own six-factor read and quadrant inputs',
     SCREEN_READING_IDS.join(',') === 'signal,breadth,macro,sentiment,fxbond,charts,themes,korea,news' && buildScreenPacket('macro', FIXTURE)?.lines.some((line) => line.includes('국면 판정 보류')) && buildScreenPacket('breadth', FIXTURE)?.axes.length === 1);
   const mood = buildScreenPacket('sentiment', FIXTURE);

@@ -1,3 +1,4 @@
+import { isoWeekBucketKey } from '@aio/domain';
 import { z } from 'zod';
 import { asIsoDay, type IsoDay, type OhlcvBar } from '@aio/contracts';
 
@@ -180,6 +181,17 @@ export function parseYahooChartResponse(
   }
 
   const bars = Array.from(deduped.values()).sort((a, b) => a.time.localeCompare(b.time));
+  // Yahoo can append the latest daily quote after the in-progress weekly or
+  // monthly candle. The period candle already includes that print and its volume.
+  if (preset !== '5y_1d' && bars.length > 1) {
+    const tail = bars.at(-1)!;
+    const period = bars.at(-2)!;
+    const key = (day: IsoDay) => preset === '10y_1wk' ? isoWeekBucketKey(day) : day.slice(0, 7);
+    if (key(period.time) === key(tail.time)) {
+      if (period.close !== tail.close || tail.high > period.high || tail.low < period.low) return null;
+      bars.splice(-2, 2, { ...period, time: tail.time });
+    }
+  }
   const last = bars.at(-1);
   if (!last) return null;
 

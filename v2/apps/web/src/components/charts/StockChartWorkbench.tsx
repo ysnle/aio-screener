@@ -275,12 +275,13 @@ export function StockChartWorkbench({
   const structureDiagnosis = useMemo(
     () =>
       buildStructureDiagnosis(activeBars, {
+        timeframe,
         rsiDivergences: rsiAnalysis.divergences,
         vcpStageLabel: tech?.vcp ? (VCP_STAGE_KO[tech.vcp.vcpStage] ?? tech.vcp.vcpStage) : null,
-        ma50Fallback: tech?.ma50 ?? null,
-        ma200Fallback: tech?.ma200 ?? null,
+        ma50Fallback: timeframe === '1D' ? tech?.ma50 ?? null : null,
+        ma200Fallback: timeframe === '1D' ? tech?.ma200 ?? null : null,
       }),
-    [activeBars, rsiAnalysis.divergences, tech?.ma200, tech?.ma50, tech?.vcp],
+    [activeBars, timeframe, rsiAnalysis.divergences, tech?.ma200, tech?.ma50, tech?.vcp],
   );
 
   // Default latest bar readout when not hovering
@@ -312,7 +313,7 @@ export function StockChartWorkbench({
   // Top 1-line headline + active tool diagnostics
   const topHeadline = useMemo(() => {
     const parts: string[] = [];
-    if (tech?.trend) parts.push(tech.trend.label);
+    if (tech?.trend) parts.push('일봉 ' + tech.trend.label);
     if (tech?.alignment) parts.push(`이평 ${MA_ORDER_LABEL[tech.alignment]}`);
     if (descendingLine?.broken) parts.push(descendingLine.summary);
     if (ichimoku?.latest) parts.push(ichimoku.latest.summary);
@@ -497,7 +498,7 @@ export function StockChartWorkbench({
                 {remoteMeta.source} · {activeBars.length}봉 ({formatFullDate(remoteMeta.asOf)})
               </StatusBadge>
             ) : remoteHistory.status === 'loading' ? (
-              <StatusBadge tone="muted">다년 일봉 불러오는 중</StatusBadge>
+              <StatusBadge tone="muted">과거 시세 불러오는 중</StatusBadge>
             ) : activeBars.length > 0 ? (
               <span>
                 <StatusBadge tone="muted">
@@ -642,7 +643,7 @@ export function StockChartWorkbench({
               if (v === undefined) return null;
               return (
                 <span key={p} className="inline-flex items-center gap-1 font-medium" style={{ color: MA_COLORS[p] }}>
-                  <span>{p}일</span>
+                  <span>{p}{timeframe === '1D' ? '일' : timeframe === '1W' ? '주' : '개월'}</span>
                   <span>{formatNumber(v, decimals)}</span>
                 </span>
               );
@@ -654,7 +655,7 @@ export function StockChartWorkbench({
         <div className="flex flex-col gap-3 lg:flex-row">
           <nav
             aria-label="원클릭 차트 도구"
-            className="flex shrink-0 flex-row flex-wrap gap-3 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-2.5 lg:w-[136px] lg:flex-col lg:gap-3"
+            className="order-last flex shrink-0 flex-row flex-wrap gap-3 lg:order-first rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-2.5 lg:w-[136px] lg:flex-col lg:gap-3"
           >
             {/* Group 1: Trend & Channel */}
             <div className="flex flex-wrap items-center gap-1 lg:flex-col lg:items-stretch">
@@ -1015,7 +1016,7 @@ export function StockChartWorkbench({
             <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-2 text-[12.5px]">
               {[
                 {
-                  label: '추세 분류',
+                  label: '일봉 추세',
                   val: tech.trend ? (
                     <StatusBadge tone={axisStateToTone(tech.trend.tone)}>{tech.trend.label}</StatusBadge>
                   ) : (
@@ -1023,7 +1024,7 @@ export function StockChartWorkbench({
                   ),
                 },
                 {
-                  label: '이동평균 배열',
+                  label: '일봉 이동평균 배열',
                   val: tech.alignment ? (
                     <StatusBadge
                       tone={tech.alignment === 'up' ? 'good' : tech.alignment === 'down' ? 'bad' : 'muted'}
@@ -1068,7 +1069,7 @@ export function StockChartWorkbench({
                     ),
                 },
                 {
-                  label: '거래량 (20일 평균 대비)',
+                  label: '거래량 (20봉 평균 대비)',
                   val:
                     volumeSpikes.latestMultiple !== null
                       ? `${volumeSpikes.latestMultiple.toFixed(2)}배`

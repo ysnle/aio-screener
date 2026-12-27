@@ -168,15 +168,13 @@ function shortMonthDay(iso: IsoDay): string {
   return `${iso.slice(5, 7)}/${iso.slice(8, 10)}`;
 }
 
-function isoWeekBucketKey(iso: IsoDay): string {
+export function isoWeekBucketKey(iso: IsoDay): string {
   const dt = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(dt.getTime())) return iso;
   // ISO 8601 week key using Thursday anchor
   const day = dt.getUTCDay() || 7;
   dt.setUTCDate(dt.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((dt.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
-  return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  return dt.toISOString().slice(0, 10);
 }
 
 /** Deduplicates, sorts ascending, and optionally aggregates daily OHLCV bars into weekly or monthly bars. */
@@ -964,12 +962,14 @@ export function buildStructureDiagnosis(
   bars: readonly OhlcvBar[],
   opts?: {
     readonly rsiDivergences?: readonly RsiDivergencePoint[];
+    readonly timeframe?: ChartTimeframe;
     readonly vcpStageLabel?: string | null;
     readonly ma50Fallback?: number | null;
     readonly ma200Fallback?: number | null;
   },
 ): StructureDiagnosisItem[] {
   if (bars.length < 10) return [];
+  const unit = opts?.timeframe === '1W' ? '주' : opts?.timeframe === '1M' ? '개월' : '일';
   const items: StructureDiagnosisItem[] = [];
   const last = bars[bars.length - 1]!;
   const closes = bars.map((b) => b.close);
@@ -1012,7 +1012,7 @@ export function buildStructureDiagnosis(
       id: 'breakout-volume',
       status: 'info',
       title: `${lookback}봉 고점 대비 위치`,
-      detail: `최근 ${lookback}봉 고점(${fmtPriceCompact(priorHigh)}) 대비 ${gapPct.toFixed(1)}% 위치입니다${mult !== null ? ` · 당일 거래량 평균 대비 ${mult.toFixed(2)}배` : ''}.`,
+      detail: `최근 ${lookback}봉 고점(${fmtPriceCompact(priorHigh)}) 대비 ${gapPct.toFixed(1)}% 위치입니다${mult !== null ? ` · 해당 봉 거래량 평균 대비 ${mult.toFixed(2)}배` : ''}.`,
     });
   }
 
@@ -1029,15 +1029,15 @@ export function buildStructureDiagnosis(
       items.push({
         id: 'ma-hold',
         status: above50 === false || above200 === false ? 'info' : 'pass',
-        title: '20일선 유지 여부',
-        detail: `20일선(${fmtPriceCompact(ma20)}) 위 +${vs20.toFixed(1)}% 유지 중 (이탈까지 ${toBreak20.toFixed(1)}%)${above50 !== null && above200 !== null ? ` · 50일 ${above50 ? '위' : '아래'} / 200일 ${above200 ? '위' : '아래'}` : ''}.`,
+        title: `20${unit}선 유지 여부`,
+        detail: `20${unit}선(${fmtPriceCompact(ma20)}) 위 +${vs20.toFixed(1)}% 유지 중 (이탈까지 ${toBreak20.toFixed(1)}%)${above50 !== null && above200 !== null ? ` · 50${unit} ${above50 ? '위' : '아래'} / 200${unit} ${above200 ? '위' : '아래'}` : ''}.`,
       });
     } else {
       items.push({
         id: 'ma-hold',
         status: 'warn',
-        title: '20일선 이탈 상태',
-        detail: `20일선(${fmtPriceCompact(ma20)}) 아래 ${vs20.toFixed(1)}% 구간 (회복까지 +${Math.abs(toBreak20).toFixed(1)}%)${above50 !== null && above200 !== null ? ` · 50일 ${above50 ? '위' : '아래'} / 200일 ${above200 ? '위' : '아래'}` : ''}.`,
+        title: `20${unit}선 이탈 상태`,
+        detail: `20${unit}선(${fmtPriceCompact(ma20)}) 아래 ${vs20.toFixed(1)}% 구간 (회복까지 +${Math.abs(toBreak20).toFixed(1)}%)${above50 !== null && above200 !== null ? ` · 50${unit} ${above50 ? '위' : '아래'} / 200${unit} ${above200 ? '위' : '아래'}` : ''}.`,
       });
     }
   }

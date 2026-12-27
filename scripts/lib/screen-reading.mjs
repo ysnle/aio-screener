@@ -467,9 +467,30 @@ export function buildScreenReadingPrompt(packet) {
   const tied = spec?.storyGuide && (packet?.lines || []).some((line) => line.startsWith('시장 이야기 ')) ? spec.storyGuide : '';
   const { blocks } = readingLimitsOf(packet?.screen);
   const format = `최종 원고는 공백 포함 총 ${blocks * 180}자 이내로 씁니다. 문단은 최대 ${blocks}개입니다. 첫 문단은 결론과 핵심 근거, 마지막 문단은 결론이 바뀔 조건을 담습니다. 항목별로 문단을 나누지 마세요.`;
-  return buildReadingPrompt({ name: spec?.name || '', guide: [spec?.guide, tied, format].filter(Boolean).join('\n'), lines: packet?.lines || [] });
+  const states = (packet?.axes || []).map(axis => axis.title + ' ' + axis.stateLabel).join(', ');
+  const share = packet?.breadth?.advancers;
+  const pct = Number.isFinite(share) ? (share <= 1 ? share * 100 : share) : null;
+  // Send the validator's own constraints after the long evidence packet. They are
+  // instructions, not extra numeric evidence or an invitation to quote new figures.
+  const checks = [
+    states && '지표별 판정은 다음 표현을 그대로 유지합니다. ' + states + '. 방향이 변해도 현재 판정과 바뀔 조건은 구별합니다.',
+    pct !== null && pct < 50 && '미국 상승 종목은 절반 미만입니다. 지수가 올라도 시장 전반이 상승했다고 쓰지 마세요.',
+    pct !== null && pct > 50 && '미국 상승 종목은 절반 초과입니다. 일부 약세를 시장 전반의 하락이라고 쓰지 마세요.',
+    format,
+  ].filter(Boolean);
+  return buildReadingPrompt({ name: spec?.name || '', guide: [spec?.guide, tied].filter(Boolean).join('\n'), lines: packet?.lines || [] })
+    + '\n\n' + checks.join('\n');
 }
-export const buildScreenReadingRetryPrompt = buildReadingRetryPrompt;
+export function buildScreenReadingRetryPrompt(prompt, verdict) {
+  const hints = [];
+  if (verdict?.issues?.some(code => /^too-long|^too-many-blocks/.test(code))) {
+    hints.push('이번에는 핵심 근거 두 가지만 선택하고 결론과 반증 조건을 합쳐 4~5문장으로 씁니다. 공백 포함 총 230자 이내에서 끝냅니다.');
+  }
+  if (verdict?.issues?.some(code => /^state-contradiction|^breadth-contradiction/.test(code))) {
+    hints.push('서로 다른 지표를 한 상태로 묶지 마세요. 한 문장에 지표 하나만 설명하고 시장 전체에 대한 단정은 생략하세요.');
+  }
+  return [buildReadingRetryPrompt(prompt, verdict), ...hints].join('\n');
+}
 
 // ---- state words -----------------------------------------------------------------------------------------------------------
 // The market-reading check (axisStateClaimIssues) reads "id: state" lines; the packet's axis states are handed to it in
