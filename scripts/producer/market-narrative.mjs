@@ -732,31 +732,24 @@ export async function genMarketAnalysis(data, snapshot = null, { previous = null
       rejected.push({ attempt, issues, text: body });
       console.warn(`[fetch-data] marketAnalysis ${attempt} blocked: ${issues.join(',').slice(0, 300)} :: ${String(body || '').replace(/\s+/g, ' ').slice(0, 400)}`);
     };
-    const firstText = text;
     let salvaged = null;
-    if (!semantic.ok) {
-      // One retry with the validator's reasons; a second block is final for this run.
-      logRejected('attempt-1', text, semantic.issues);
+    // Try the existing fully revalidated repair before re-sending the entire market packet.
+    for (let attempt = 1; !semantic.ok && attempt <= 2; attempt++) {
+      logRejected('attempt-' + attempt, text, semantic.issues);
+      const rescue = salvageMarketAnalysis(text, validate);
+      if (rescue.ok) {
+        salvaged = { removed: rescue.removed.length, issues: [...new Set(rescue.removed.flatMap(row => row.issues))] };
+        text = rescue.text;
+        semantic = rescue.semantic;
+        break;
+      }
+      if (attempt === 2) break;
       const retryPrompt = buildMarketAnalysisRetryPrompt(prompt, describeMarketAnalysisIssues(text, semantic.issues, metricEvidence, changeOf, { grades: sizeGrades }));
       const retry = await ask(retryPrompt).catch(() => ({ text: null }));
-      if (retry.text) {
-        ({ body: text, sentence: sentenceCandidate } = splitMarketSentence(retry.text));
-        noteSentence(sentenceCandidate);
-        semantic = validate(text);
-        if (!semantic.ok) logRejected('attempt-2', text, semantic.issues);
-      }
-      // A reading still blocked loses its offending lines (at most two) when the rest validates clean —
-      // the retry's text first, then the first attempt's. The sentence candidate is untouched.
-      if (!semantic.ok) {
-        const rescue = [...new Set([text, firstText].filter(Boolean))].map((candidate) => salvageMarketAnalysis(candidate, validate)).find((row) => row.ok);
-        if (rescue) {
-          const fixed = [...new Set(rescue.removed.flatMap((row) => row.issues))];
-          salvaged = { removed: rescue.removed.length, issues: fixed };
-          text = rescue.text;
-          semantic = rescue.semantic;
-          console.log(`[fetch-data] marketAnalysis salvaged: removed ${salvaged.removed} line(s) for ${fixed.join(',')}`);
-        }
-      }
+      if (!retry.text) break;
+      ({ body: text, sentence: sentenceCandidate } = splitMarketSentence(retry.text));
+      noteSentence(sentenceCandidate);
+      semantic = validate(text);
     }
     if (rejected.length && typeof recordRejections === 'function') recordRejections(rejected, { nowMs, inputKey: attemptKey, contextKey: createHash('sha1').update(String(regimeContext || '')).digest('hex').slice(0, 16) });
     if (!text || !semantic.ok) return { ...retainOrFallback(semantic.issues.join(',')), blockedAttemptKey: attemptKey };

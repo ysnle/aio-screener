@@ -22,7 +22,7 @@
 //   N1 verified   — a published reading marked verified passed the semantic gate and is at most 12 h old.
 //   N2 retained   — a retained reading names its own generation time, is older than this run, and never nests.
 //   N3 fresh      — a reading generated this run is verified only when this run's model answer passed the validator; a
-//                   salvaged answer (v60.02: blocked twice, one offending line removed) is verified only without that line.
+//                   salvaged answer (v60.02: one offending line removed before retry) is verified only without that line.
 //   N4 no repeat  — the same inputs as a blocked attempt, within its sentence day, make no model call (P2000).
 //   N5 new day    — the first run of a new 08:00 KST sentence day never reuses without a model call.
 //   N6 quarantine — a narrative restored by lane quarantine is null or a verified reading within 12 h (P1986).
@@ -78,7 +78,7 @@ const VARIANTS = [
   ] },
   // A salvage that publishes without the validator's zero-issue verdict must break N1 and N3.
   { label: '검증 없는 줄 빼기', expect: ['N1', 'N3'], chart: false, module: 'scripts/producer/market-narrative.mjs', replacements: [
-    ['.find((row) => row.ok);', '.find((row) => row.ok) || { ok: true, text, removed: [], semantic: { ...semantic, ok: true } };'],
+    ['const rescue = salvageMarketAnalysis(text, validate);', 'const rescue = { ok: true, text, removed: [], semantic: { ...semantic, ok: true } };'],
   ] },
   // Before, a thrown provider failure skipped the retain path.
   { label: 'v60.18 이전 코드(던진 실패는 바로 지표만)', expect: ['N7'], module: 'scripts/producer/market-narrative.mjs', replacements: [
@@ -200,6 +200,7 @@ async function explore({ genMarketAnalysis, applyMarketAnalysis, applyLaneQuaran
     if (reading?.lastVerified && (reading.lastVerified.lastVerified || reading.lastVerified.retained)) note('N2-last-verified-chain', trace, Object.keys(reading.lastVerified));
     if (freshThisRun && reading.status === 'verified' && !reading.retained && !PASSING.has(event.provider)) note('N3-verified-without-passing-answer', trace, event.provider);
     // A salvaged reading is verified only without its offending line, and only an answer that was blocked is salvaged.
+    if (freshThisRun && event.provider === 'salvage' && next.calls > 1) note('N3-unnecessary-retry', trace, next.calls);
     if (freshThisRun && reading.status === 'verified' && event.provider === 'salvage' && !(reading.salvaged?.removed >= 1 && !String(reading.full || '').includes('7,100'))) note('N3-salvaged-kept-bad-line', trace, reading.salvaged);
     if (freshThisRun && reading.salvaged && event.provider !== 'salvage') note('N3-salvaged-without-block', trace, event.provider);
     if (freshThisRun && reading.status === 'verified' && next.calls === 0) note('N3-fresh-verified-without-call', trace, reading.generatedAt);
