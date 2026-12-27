@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T23:22:46.576Z",
-  "attemptedAt": "2026-12-27T23:22:46.576Z",
-  "lastSuccessfulAt": "2026-12-27T23:22:46.576Z",
+  "generatedAt": "2026-12-27T23:52:28.504Z",
+  "attemptedAt": "2026-12-27T23:52:28.504Z",
+  "lastSuccessfulAt": "2026-12-27T23:52:28.504Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-13T23:22:40.802Z",
-  "until": "2026-12-27T23:22:40.802Z",
+  "since": "2026-12-13T23:52:24.260Z",
+  "until": "2026-12-27T23:52:24.260Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -82,11 +82,11 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 3,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 836,
-      "freshCount": 60,
+      "freshCount": 20,
       "eligibleTextCount": 813,
       "selectedCount": 120,
       "error": null,
@@ -98,26 +98,26 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 195,
+      "count": 194,
       "freshCount": 38,
-      "eligibleTextCount": 195,
+      "eligibleTextCount": 194,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21775
+      "lastPostId": 21776
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 671,
+      "count": 669,
       "freshCount": 38,
-      "eligibleTextCount": 670,
-      "selectedCount": 129,
+      "eligibleTextCount": 668,
+      "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74694
+      "lastPostId": 74697
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,48 +137,50 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1702,
-  "retainedItemCount": 458,
+  "count": 1699,
+  "retainedItemCount": 418,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1702,
-    "eligibleTextCount": 1678,
+    "observedCount": 1699,
+    "eligibleTextCount": 1675,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 648,
-    "photoPostCount": 550,
+    "mediaAttachedCount": 649,
+    "photoPostCount": 551,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 413,
-    "broadSignalCount": 790,
-    "selectedRawCount": 369,
-    "selectedEligibleCount": 369,
+    "highSignalCount": 414,
+    "broadSignalCount": 789,
+    "selectedRawCount": 368,
+    "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 22,
     "selectedOfObservedPct": 21.7,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 540,
-    "market-note": 607,
+    "earnings": 164,
+    "power": 222,
+    "macro": 274,
+    "semi": 539,
+    "credit": 68,
+    "market-note": 604,
     "geo": 206,
-    "ai-policy": 233,
-    "macro": 272,
-    "power": 220,
+    "ai-policy": 232,
     "kr-market": 68,
-    "flows": 39,
-    "earnings": 165,
-    "japan": 62,
+    "flows": 37,
+    "japan": 61,
     "healthcare": 81,
     "equity": 76,
     "media-only": 23,
-    "credit": 67,
     "optical": 14,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
+    "MU": 69,
+    "CRWV": 2,
     "NVDA": 191,
     "QCOM": 1,
     "TSLA": 30,
@@ -186,13 +188,12 @@
     "AMZN": 56,
     "BIDU": 1,
     "GOOG": 69,
-    "MU": 68,
     "005930.KS": 47,
     "000660.KS": 43,
     "ORCL": 17,
     "ADBE": 2,
     "GOOGL": 1,
-    "TSM": 30,
+    "TSM": 28,
     "SNDK": 5,
     "WDC": 2,
     "STX": 2,
@@ -238,7 +239,6 @@
     "V": 1,
     "MS": 4,
     "VST": 1,
-    "CRWV": 1,
     "267250.KS": 1,
     "003490.KS": 1,
     "NFLX": 1,
@@ -266,13 +266,13 @@
     "MRVL": 2
   },
   "themes": [
-    "Market Notes (607 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
-    "Semiconductors/Memory (540 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정...",
-    "Macro/Rates (272 posts in 14-day research window): >>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비...",
-    "AI Policy/Export Controls (233 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "AI Power/Grid (220 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Market Notes (604 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Semiconductors/Memory (539 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정...",
+    "Macro/Rates (274 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
+    "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "AI Power/Grid (222 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (165 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (164 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (81 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
@@ -282,14 +282,14 @@
       "text": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
+      "key": "MU",
+      "count": 69,
+      "text": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
+    },
+    {
       "key": "GOOG",
       "count": 69,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
-    },
-    {
-      "key": "MU",
-      "count": 68,
-      "text": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망. 현재는 펀더멘털과 주가의 괴리가 극단적으로 확대된 구간으로 판단. 1. AI가 바꾼 반도체 수요 구조 과거..."
     },
     {
       "key": "AMZN",
@@ -318,7 +318,7 @@
     },
     {
       "key": "TSM",
-      "count": 30,
+      "count": 28,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
@@ -344,8 +344,8 @@
       "topics": [
         "macro"
       ],
-      "count": 272,
-      "focus": ">>메모리 가격 고점론 반박…Omdia, 내년 DRAM 가격 상승률 전망 상향 (대만경제일보) •최근 DRAM 현물가격이 하락하고 있지만, 시장조사업체 Omdia는 2027년 DRAM ASP가전년 대비..."
+      "count": 274,
+      "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
     },
     {
       "id": "geo",
@@ -362,7 +362,7 @@
       "topics": [
         "credit"
       ],
-      "count": 67,
+      "count": 68,
       "focus": ">>AI 투자 회의론과 증시 급락, 대만 기업의 내년 해외 자금조달 난이도 상승 (대만경제일보) •대만 기업들은 올해 AI 투자 열풍에 힘입어 해외 자금조달 규모가 사상 최대치를 기록했으나, 최근 AI 투자..."
     },
     {
@@ -371,7 +371,7 @@
       "topics": [
         "semi"
       ],
-      "count": 540,
+      "count": 539,
       "focus": ">>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정..."
     },
     {
@@ -389,7 +389,7 @@
       "topics": [
         "power"
       ],
-      "count": 220,
+      "count": 222,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -398,7 +398,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 233,
+      "count": 232,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -434,7 +434,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 165,
+      "count": 164,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -452,7 +452,7 @@
       "topics": [
         "japan"
       ],
-      "count": 62,
+      "count": 61,
       "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
@@ -461,7 +461,7 @@
       "topics": [
         "flows"
       ],
-      "count": 39,
+      "count": 37,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -479,7 +479,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 607,
+      "count": 604,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -732,6 +732,27 @@
   },
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
+    {
+      "id": "HANAchina/74696",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74696",
+      "datetime": "2026-12-27T23:41:34.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "macro",
+        "semi",
+        "credit",
+        "power"
+      ],
+      "lead": 3,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MU",
+        "CRWV"
+      ],
+      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
+    },
     {
       "id": "HANAchina/74646",
       "channel": "HANAchina",
@@ -1066,21 +1087,17 @@
       "datetime": "2026-12-23T01:38:52.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "credit",
-        "macro",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망....",
       "tickers": [
         "NVDA",
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망...."
+      ]
     },
     {
       "id": "insidertracking/72258",
@@ -1629,26 +1646,62 @@
       "tickers": [
         "MU"
       ]
-    },
-    {
-      "id": "HANAchina/74186",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74186",
-      "datetime": "2026-12-17T13:02:10.000Z",
-      "localDateKst": "2026-12-17",
-      "tags": [
-        "semi"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>TSMC 한 종목이 대만 증시의 40% 이상 차지…학자, AI 호황 이면의 위험 경고 •대만 경제학자 리워창은 AI 투자 붐으로 수출과 경제성장, 증시가 호조를 보이고 있지만, 대외무역과 기술산업 의존도가...",
-      "lead": 1,
-      "tickers": [
-        "TSM"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/74697",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74697",
+      "datetime": "2026-12-27T23:47:37.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "earnings",
+        "power",
+        "macro"
+      ],
+      "lead": 2,
+      "score": 70,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>중국 CITIC : 초고압 송전 핵심 설비업체의 수주 및 실적 가시화에 주목 •CITIC 증권은 전력망 자산이 안정적인 수익성과 양호한 현금흐름을 바탕으로 대표적인 배당 투자 분야라고 평가. 전력망은 사업..."
+    },
+    {
+      "id": "HANAchina/74696",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74696",
+      "datetime": "2026-12-27T23:41:34.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "macro",
+        "semi",
+        "credit",
+        "power"
+      ],
+      "lead": 3,
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "MU",
+        "CRWV"
+      ],
+      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
+    },
+    {
+      "id": "HANAchina/74695",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74695",
+      "datetime": "2026-12-27T23:39:10.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "semi",
+        "power"
+      ],
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>대만 Foxconn·Wistron·GIGABYTE, AI 컴퓨팅 서비스 사업 진출 가속화 (대만공상시보) •글로벌 AI 인프라 경쟁이 확대되면서 대만 AI 서버 업체들이 기존 장비 판매에서 AI 연산력..."
+    },
     {
       "id": "HANAchina/74694",
       "channel": "HANAchina",
@@ -1829,15 +1882,12 @@
       "datetime": "2026-12-27T21:49:01.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 84,
       "hasText": true,
-      "tickers": [],
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·..."
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72516",
@@ -1846,20 +1896,17 @@
       "datetime": "2026-12-27T21:47:39.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 96,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은...",
       "tickers": [
         "GOOG",
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은..."
+      ]
     },
     {
       "id": "insidertracking/72515",
@@ -1868,8 +1915,6 @@
       "datetime": "2026-12-27T21:40:29.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi",
         "ai-policy"
       ],
       "score": 79,
@@ -1880,8 +1925,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기..."
+      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21774",
@@ -2018,17 +2064,14 @@
       "datetime": "2026-12-27T11:12:22.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "market-note"
       ],
       "score": 78,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을...",
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을..."
+      ]
     },
     {
       "id": "bornlupin/21771",
@@ -2155,7 +2198,6 @@
         "power",
         "geo"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
       "media": {
@@ -2164,8 +2206,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "받) 플로리다에서 군수 지원 전력이 증강되며 공중급유기 수가 두 배로 늘고 C-17 수송기도 잇따라 배치. 이란 및 베네수엘라 작전 전 사전 배치 양상과 유사하다는 분석이 나옴."
+      "summary": "받) 플로리다에서 군수 지원 전력이 증강되며 공중급유기 수가 두 배로 늘고 C-17 수송기도 잇따라 배치. 이란 및 베네수엘라 작전 전 사전 배치 양상과 유사하다는 분석이 나옴.",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21769",
@@ -2240,15 +2283,13 @@
       "datetime": "2026-12-27T02:55:24.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "power",
-        "ai-policy",
-        "healthcare"
+        "power"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>2027년, 미국 신규 데이터센터 건설이 가로막히면 누가 수혜를 볼 것인가? •TD Bank 산하 리서치 기관 TD Cowen은 미국 지방정부의 AI 데이터센터 건설 반대가 지속적으로 확대되는 가운데 전력..."
+      "summary": ">>2027년, 미국 신규 데이터센터 건설이 가로막히면 누가 수혜를 볼 것인가? •TD Bank 산하 리서치 기관 TD Cowen은 미국 지방정부의 AI 데이터센터 건설 반대가 지속적으로 확대되는 가운데 전력...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74655",
@@ -2257,17 +2298,15 @@
       "datetime": "2026-12-27T02:49:31.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "equity",
-        "semi",
-        "power"
+        "equity"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": ">>SpaceX 우주 AI 연산 확대…대만 PCB·방열 업체 수혜 기대 (대만공상시보) •SpaceX가 AI 인프라를 우주로 확장하면서 대만 PCB 및 방열 업체에 새로운 성장 기회가 열릴 전망임. 시장에서는...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>SpaceX 우주 AI 연산 확대…대만 PCB·방열 업체 수혜 기대 (대만공상시보) •SpaceX가 AI 인프라를 우주로 확장하면서 대만 PCB 및 방열 업체에 새로운 성장 기회가 열릴 전망임. 시장에서는..."
+      ]
     },
     {
       "id": "insidertracking/72489",
@@ -2280,10 +2319,10 @@
       ],
       "score": 64,
       "hasText": true,
+      "summary": "테슬라와 스페이스X의 합병 협상 재개 기대가 커지며, 애널리스트들은 신년 전후 관련 소식이 나올 가능성을 전망. 테슬라 주가는 이번 주 9% 상승해 양사 간 합병 협상 재개에 대한 시장 기대를 자극. 퓨처...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라와 스페이스X의 합병 협상 재개 기대가 커지며, 애널리스트들은 신년 전후 관련 소식이 나올 가능성을 전망. 테슬라 주가는 이번 주 9% 상승해 양사 간 합병 협상 재개에 대한 시장 기대를 자극. 퓨처..."
+      ]
     },
     {
       "id": "HANAchina/74653",
@@ -2312,9 +2351,7 @@
       "datetime": "2026-12-27T02:04:30.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo",
-        "earnings"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
@@ -2324,8 +2361,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국 기업들은 계속 가격을 올리고 소비자들은 계속 지갑을 연다 ― WSJ 산업용 윤활유 제조업체인 CSW인더스트리얼스(CSW)는 올해 일부 제품 가격을 네 차례나 올렸다. 생활가전 업체인 월풀은 이번 달..."
+      "summary": "미국 기업들은 계속 가격을 올리고 소비자들은 계속 지갑을 연다 ― WSJ 산업용 윤활유 제조업체인 CSW인더스트리얼스(CSW)는 올해 일부 제품 가격을 네 차례나 올렸다. 생활가전 업체인 월풀은 이번 달...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74652",
@@ -2381,16 +2418,15 @@
       "datetime": "2026-12-27T00:18:47.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "SK하이닉스, 차세대 AI 메모리 HBM4E 조기 대량생산 돌입 SK하이닉스가 차세대 인공지능 메모리인 HBM4E 대량생산을 예정보다 앞당겨 시작함. 당초 생산 시점은 2027년으로 예상됐음. 이번에 생산을...",
+      "lead": 1,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "SK하이닉스, 차세대 AI 메모리 HBM4E 조기 대량생산 돌입 SK하이닉스가 차세대 인공지능 메모리인 HBM4E 대량생산을 예정보다 앞당겨 시작함. 당초 생산 시점은 2027년으로 예상됐음. 이번에 생산을..."
+      ]
     },
     {
       "id": "HANAchina/74648",
@@ -2477,8 +2513,7 @@
       "datetime": "2026-12-26T22:28:55.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "geo",
-        "semi"
+        "market-note"
       ],
       "score": 70,
       "hasText": true,
@@ -2488,11 +2523,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 🇺🇸 아메리카 • 미 의회 의원들이 올해 약 6억 달러 규모의 주식 거래를 공시했다고 보도. 로 칸나 하원의원이 약 6,974만 달러로 가장 큰 거래 규모를...",
       "tickers": [
         "NVDA",
         "GOOG"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 🇺🇸 아메리카 • 미 의회 의원들이 올해 약 6억 달러 규모의 주식 거래를 공시했다고 보도. 로 칸나 하원의원이 약 6,974만 달러로 가장 큰 거래 규모를..."
+      ]
     },
     {
       "id": "bornlupin/21766",
@@ -5168,21 +5203,17 @@
       "datetime": "2026-12-23T01:38:52.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "credit",
-        "macro",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망....",
       "tickers": [
         "NVDA",
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "메리츠증권 – 2027년 반도체 산업 전망 Prolonged Upcycle – 메모리 상승 사이클의 연장 2026년 하반기 반도체 주가 급락에도 불구하고 2027년까지 강력한 업사이클이 지속될 것으로 전망...."
+      ]
     },
     {
       "id": "HANAchina/74458",
@@ -5740,57 +5771,6 @@
       "hasText": true,
       "summary": ">>일본, 해외 이용자의 자국 데이터센터 연산능력 사용 규제 추진 •일본 정부가 군사적 전용을 방지하기 위해 해외 이용자의 일본 내 데이터센터 첨단 연산능력 사용을 규제할 계획임. 내년 「외환 및...",
       "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74435",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74435",
-      "datetime": "2026-12-22T13:41:41.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "semi"
-      ],
-      "score": 79,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "** 협회의 직접적인 ‘보복’ 요청 •••••••••••••••••••••••••••••••• >>중국반도체산업협회: 정부의 모든 필요한 조치를 통한 중국 반도체 산업의 권익 수호 전폭 지지...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74434",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74434",
-      "datetime": "2026-12-22T13:17:02.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "macro",
-        "credit"
-      ],
-      "score": 74,
-      "hasText": true,
-      "summary": ">>골드만삭스 경고: AI 자본지출이 구리 가격·달러·미국 인플레이션까지 좌우 •골드만삭스는 AI 자본지출이 기술주에 국한된 투자 테마를 넘어 주식, 채권, 크레딧, 외환 및 원자재 시장에 영향을 미치는...",
-      "lead": 2,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74433",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74433",
-      "datetime": "2026-12-22T13:09:57.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": "•WTI 원유 84.13달러(+3.0%) •브렌크유 91.3달러(+3.0%) • 유가 상승폭 계속 확대 •현지시간 22일 예멘 후티 반군은 사우디 주도 연합군의 공격에 대응해 세 차례 군사작전을 실시했다고...",
-      "lead": 1,
       "tickers": []
     },
     {
@@ -8385,15 +8365,12 @@
       "datetime": "2026-12-27T21:49:01.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "geo"
       ],
       "score": 84,
       "hasText": true,
-      "tickers": [],
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·..."
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72516",
@@ -8402,20 +8379,17 @@
       "datetime": "2026-12-27T21:47:39.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo",
-        "semi",
-        "power",
-        "ai-policy"
+        "market-note"
       ],
       "score": 96,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은...",
       "tickers": [
         "GOOG",
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은..."
+      ]
     },
     {
       "id": "insidertracking/72515",
@@ -8424,8 +8398,6 @@
       "datetime": "2026-12-27T21:40:29.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi",
         "ai-policy"
       ],
       "score": 79,
@@ -8436,8 +8408,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기..."
+      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21774",
@@ -8574,17 +8547,14 @@
       "datetime": "2026-12-27T11:12:22.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "japan"
+        "market-note"
       ],
       "score": 78,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을...",
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을..."
+      ]
     },
     {
       "id": "bornlupin/21771",
@@ -8711,7 +8681,6 @@
         "power",
         "geo"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
       "media": {
@@ -8720,8 +8689,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "받) 플로리다에서 군수 지원 전력이 증강되며 공중급유기 수가 두 배로 늘고 C-17 수송기도 잇따라 배치. 이란 및 베네수엘라 작전 전 사전 배치 양상과 유사하다는 분석이 나옴."
+      "summary": "받) 플로리다에서 군수 지원 전력이 증강되며 공중급유기 수가 두 배로 늘고 C-17 수송기도 잇따라 배치. 이란 및 베네수엘라 작전 전 사전 배치 양상과 유사하다는 분석이 나옴.",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21769",
@@ -8796,15 +8766,13 @@
       "datetime": "2026-12-27T02:55:24.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "power",
-        "ai-policy",
-        "healthcare"
+        "power"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>2027년, 미국 신규 데이터센터 건설이 가로막히면 누가 수혜를 볼 것인가? •TD Bank 산하 리서치 기관 TD Cowen은 미국 지방정부의 AI 데이터센터 건설 반대가 지속적으로 확대되는 가운데 전력..."
+      "summary": ">>2027년, 미국 신규 데이터센터 건설이 가로막히면 누가 수혜를 볼 것인가? •TD Bank 산하 리서치 기관 TD Cowen은 미국 지방정부의 AI 데이터센터 건설 반대가 지속적으로 확대되는 가운데 전력...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74655",
@@ -8813,17 +8781,15 @@
       "datetime": "2026-12-27T02:49:31.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "equity",
-        "semi",
-        "power"
+        "equity"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": ">>SpaceX 우주 AI 연산 확대…대만 PCB·방열 업체 수혜 기대 (대만공상시보) •SpaceX가 AI 인프라를 우주로 확장하면서 대만 PCB 및 방열 업체에 새로운 성장 기회가 열릴 전망임. 시장에서는...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>SpaceX 우주 AI 연산 확대…대만 PCB·방열 업체 수혜 기대 (대만공상시보) •SpaceX가 AI 인프라를 우주로 확장하면서 대만 PCB 및 방열 업체에 새로운 성장 기회가 열릴 전망임. 시장에서는..."
+      ]
     },
     {
       "id": "insidertracking/72489",
@@ -8836,10 +8802,10 @@
       ],
       "score": 64,
       "hasText": true,
+      "summary": "테슬라와 스페이스X의 합병 협상 재개 기대가 커지며, 애널리스트들은 신년 전후 관련 소식이 나올 가능성을 전망. 테슬라 주가는 이번 주 9% 상승해 양사 간 합병 협상 재개에 대한 시장 기대를 자극. 퓨처...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라와 스페이스X의 합병 협상 재개 기대가 커지며, 애널리스트들은 신년 전후 관련 소식이 나올 가능성을 전망. 테슬라 주가는 이번 주 9% 상승해 양사 간 합병 협상 재개에 대한 시장 기대를 자극. 퓨처..."
+      ]
     },
     {
       "id": "HANAchina/74653",
@@ -8868,9 +8834,7 @@
       "datetime": "2026-12-27T02:04:30.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo",
-        "earnings"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
@@ -8880,8 +8844,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "미국 기업들은 계속 가격을 올리고 소비자들은 계속 지갑을 연다 ― WSJ 산업용 윤활유 제조업체인 CSW인더스트리얼스(CSW)는 올해 일부 제품 가격을 네 차례나 올렸다. 생활가전 업체인 월풀은 이번 달..."
+      "summary": "미국 기업들은 계속 가격을 올리고 소비자들은 계속 지갑을 연다 ― WSJ 산업용 윤활유 제조업체인 CSW인더스트리얼스(CSW)는 올해 일부 제품 가격을 네 차례나 올렸다. 생활가전 업체인 월풀은 이번 달...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74652",
@@ -8937,16 +8901,15 @@
       "datetime": "2026-12-27T00:18:47.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "SK하이닉스, 차세대 AI 메모리 HBM4E 조기 대량생산 돌입 SK하이닉스가 차세대 인공지능 메모리인 HBM4E 대량생산을 예정보다 앞당겨 시작함. 당초 생산 시점은 2027년으로 예상됐음. 이번에 생산을...",
+      "lead": 1,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "SK하이닉스, 차세대 AI 메모리 HBM4E 조기 대량생산 돌입 SK하이닉스가 차세대 인공지능 메모리인 HBM4E 대량생산을 예정보다 앞당겨 시작함. 당초 생산 시점은 2027년으로 예상됐음. 이번에 생산을..."
+      ]
     },
     {
       "id": "HANAchina/74648",
@@ -9322,7 +9285,10 @@
       "unconfirmed": false,
       "date": "2026-12-28",
       "at": "2026-12-27T22:03:46.000Z",
-      "post": "HANAchina/74688"
+      "post": "HANAchina/74688",
+      "posts": [
+        "HANAchina/74688"
+      ]
     },
     {
       "kind": "event",
@@ -9335,7 +9301,10 @@
       "unconfirmed": false,
       "date": "2026-12-28",
       "at": "2026-12-27T23:21:52.000Z",
-      "post": "HANAchina/74694"
+      "post": "HANAchina/74694",
+      "posts": [
+        "HANAchina/74694"
+      ]
     },
     {
       "kind": "event",
