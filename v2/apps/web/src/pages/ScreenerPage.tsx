@@ -108,6 +108,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const deferredSearchText = useDeferredValue(searchText);
   const [sectorFilter, setSectorFilter] = useState('ALL');
   const [themeFilter, setThemeFilter] = useState('ALL');
+  const [onlyProfitable, setOnlyProfitable] = useState(false);
   const diff = searchParams.get('diff');
   const requestedDiff: DiffFilter = diff === 'entered' || diff === 'left' || diff === 'unknown' || diff === 'pass' ? diff : 'all';
 
@@ -186,7 +187,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   );
 
   const diffFilter = !diffResult?.comparable && (requestedDiff === 'entered' || requestedDiff === 'left') ? 'all' : requestedDiff;
-  const joinedRows = useMemo<JoinedScreenerRow[]>(() => {
+  const baseJoinedRows = useMemo<JoinedScreenerRow[]>(() => {
     if (!runResult) return [];
     const stockMap = new Map<string, ScreenerStockRow>();
     for (const r of marketRows) stockMap.set(r.symbol.toUpperCase(), r);
@@ -236,7 +237,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       if (diffFilter === 'entered' && diffTag !== 'entered') continue;
       if (diffFilter === 'left' && diffTag !== 'left') continue;
       if (diffFilter === 'unknown' && ev.state !== 'unknown') continue;
-      if (diffFilter === 'pass' && ev.state !== 'pass') continue;
+      if (diffFilter === 'pass' && ev.state === 'pass' === false) continue;
       if (diffFilter === 'all' && ev.state === 'fail' && rules.length > 0) {
         continue;
       }
@@ -245,6 +246,50 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     }
     return out;
   }, [deferredSearchText, diffFilter, diffResult, marketRows, rules.length, runResult, sectorFilter, themeFilter]);
+
+  // RS / momentum breadth vs profitability quality breadth readout (opMargin with netMargin fallback)
+  const qualityBreadth = useMemo(() => {
+    let measured = 0;
+    let profitable = 0;
+    let lossMaking = 0;
+    let fcfMeasured = 0;
+    let fcfPositive = 0;
+    let usedOpMargin = 0;
+    for (const r of baseJoinedRows) {
+      if (r.evaluation.state !== 'pass' && rules.length > 0 && diffFilter === 'all') continue;
+      const margin =
+        typeof r.stock.opMargin === 'number' && Number.isFinite(r.stock.opMargin)
+          ? (usedOpMargin += 1, r.stock.opMargin)
+          : typeof r.stock.netMargin === 'number' && Number.isFinite(r.stock.netMargin)
+            ? r.stock.netMargin
+            : null;
+      if (margin !== null) {
+        measured += 1;
+        if (margin > 0) profitable += 1;
+        else lossMaking += 1;
+      }
+      const fcf = r.stock.fcfMargin;
+      if (typeof fcf === 'number' && Number.isFinite(fcf)) {
+        fcfMeasured += 1;
+        if (fcf > 0) fcfPositive += 1;
+      }
+    }
+    const profitablePct = measured > 0 ? Math.round((profitable / measured) * 1000) / 10 : null;
+    const lossPct = measured > 0 ? Math.round((lossMaking / measured) * 1000) / 10 : null;
+    const basisLabel = usedOpMargin >= measured / 2 && usedOpMargin > 0 ? '영업흑자' : '순이익 흑자';
+    return { measured, profitable, lossMaking, profitablePct, lossPct, fcfMeasured, fcfPositive, basisLabel };
+  }, [baseJoinedRows, diffFilter, rules.length]);
+
+  const joinedRows = useMemo(
+    () =>
+      onlyProfitable
+        ? baseJoinedRows.filter((r) => {
+            const m = r.stock.opMargin ?? r.stock.netMargin ?? null;
+            return typeof m === 'number' && m > 0;
+          })
+        : baseJoinedRows,
+    [baseJoinedRows, onlyProfitable],
+  );
 
   const selectedEntry = useMemo(
     () => (selectedSymbol ? joinedRows.find((r) => r.stock.symbol === selectedSymbol) ?? null : null),
@@ -574,7 +619,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         </div>
       </div>
 
-      {/* Active Preset Strategy Interpretation Strip */}
+      {/* Active Preset Strategy Interpretation + Momentum vs Profitability Quality Breadth Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1.5 text-[11.5px] text-[var(--text-secondary)]">
         <details className="min-w-0 flex-1 text-[13px]">
           <summary className="cursor-pointer font-semibold text-[var(--accent)]">{definition.name} · 선정 기준</summary>
@@ -582,16 +627,49 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           {PRESET_GUIDE_KO[activePresetId] ?? `${rules.length}개 조건을 모두 충족하는 종목을 평가합니다. 결측값은 추정하지 않고 '자료부족'으로 분리합니다.`}
           </p>
         </details>
-        {onAskAi ? (
-          <button
-            type="button"
-            onClick={() => onAskAi('signal', `현재 시장 상태에서 '${definition.name}' 스크리너 후보를 볼 때 주의할 리스크와 핵심 점검 지표를 정리해 줘`)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
-          >
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            AI 조건 해설
-          </button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {qualityBreadth.measured > 0 ? (
+            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-2 py-0.5 text-[11px] tabular">
+              <span className="text-[var(--text-secondary)]">
+                수익성 폭: {qualityBreadth.basisLabel}{' '}
+                <strong className="text-[var(--status-good)]">{qualityBreadth.profitable}</strong>
+                {qualityBreadth.profitablePct !== null ? ` (${qualityBreadth.profitablePct.toFixed(0)}%)` : ''}
+                {' · '}적자{' '}
+                <strong className={qualityBreadth.lossMaking > 0 ? 'text-[var(--status-warn)]' : 'text-[var(--text-primary)]'}>
+                  {qualityBreadth.lossMaking}
+                </strong>
+                {qualityBreadth.fcfMeasured > 0 ? ` · FCF+ ${qualityBreadth.fcfPositive}` : ''}
+              </span>
+              {qualityBreadth.lossPct !== null && qualityBreadth.lossPct >= 25 ? (
+                <StatusBadge tone="warn" className="px-1.5 py-0 text-[10px]">
+                  적자 비중 {qualityBreadth.lossPct.toFixed(0)}% · 수익성 병행 확인
+                </StatusBadge>
+              ) : null}
+              <button
+                type="button"
+                aria-pressed={onlyProfitable}
+                onClick={() => setOnlyProfitable((v) => !v)}
+                className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0 text-[10.5px] font-semibold ${
+                  onlyProfitable
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                흑자만 보기
+              </button>
+            </div>
+          ) : null}
+          {onAskAi ? (
+            <button
+              type="button"
+              onClick={() => onAskAi('signal', `현재 시장 상태에서 '${definition.name}' 스크리너 후보를 볼 때 주의할 리스크와 핵심 점검 지표를 정리해 줘`)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+            >
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              AI 조건 해설
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {/* Result-Set Trend Health, Multi-Horizon Medians & Breadth Chart (Collapsible) */}

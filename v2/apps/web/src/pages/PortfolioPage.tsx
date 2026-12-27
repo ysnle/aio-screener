@@ -545,6 +545,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
               <PortfolioJournalTab
                 trades={activeTrades}
                 closedLots={valuation.fifo.closed}
+                rowsBySymbol={rowsBySymbol}
                 examplePreview={examplePreview}
                 onDeleteTrade={deleteTrade}
               />

@@ -4,6 +4,7 @@ import {
   createChart,
   CrosshairMode,
   LineStyle,
+  PriceScaleMode,
   type IChartApi,
   type ISeriesApi,
   type Time,
@@ -585,6 +586,7 @@ interface SeriesLineChartProps {
   readonly ma200Points?: readonly LineSeriesPoint[];
   readonly supportPrice?: number | null;
   readonly resistancePrice?: number | null;
+  readonly logScale?: boolean;
 }
 
 /** TradingView Lightweight Charts line/area chart for index close series with optional MA & swing overlays. */
@@ -597,6 +599,7 @@ export function SeriesLineChart({
   ma200Points,
   supportPrice = null,
   resistancePrice = null,
+  logScale = false,
 }: SeriesLineChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const theme = useVaultStore((s) => s.theme);
@@ -644,6 +647,7 @@ export function SeriesLineChart({
       },
       rightPriceScale: {
         borderColor: border,
+        mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
         scaleMargins: { top: 0.12, bottom: 0.12 },
       },
       timeScale: {
@@ -750,7 +754,7 @@ export function SeriesLineChart({
       obs.disconnect();
       chart.remove();
     };
-  }, [decimals, dirPalette, height, ma200Points, ma20Points, ma50Points, resistancePrice, sortedPoints, supportPrice, theme]);
+  }, [decimals, dirPalette, height, logScale, ma200Points, ma20Points, ma50Points, resistancePrice, sortedPoints, supportPrice, theme]);
 
   if (sortedPoints.length < 2) {
     return (

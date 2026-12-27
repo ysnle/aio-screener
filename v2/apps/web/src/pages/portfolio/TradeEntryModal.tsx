@@ -44,6 +44,8 @@ export function TradeEntryModal({
   const [price, setPrice] = useState('');
   const [fee, setFee] = useState('0');
   const [reason, setReason] = useState<TradeReason>('trend');
+  const [stopPrice, setStopPrice] = useState('');
+  const [targetPrice, setTargetPrice] = useState('');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [symbolSuggestOpen, setSymbolSuggestOpen] = useState(false);
@@ -92,6 +94,8 @@ export function TradeEntryModal({
         fee,
         currency: tradeCurrency,
         reason,
+        stop: stopPrice.trim() ? stopPrice.trim() : null,
+        target: targetPrice.trim() ? targetPrice.trim() : null,
         note,
       },
       { strictEntry: true },
@@ -293,6 +297,43 @@ export function TradeEntryModal({
             />
           </div>
         </label>
+
+        <div className="grid grid-cols-2 gap-2.5 text-[12px]">
+          <label className="flex flex-col gap-1">
+            계획 손절 기준가 (선택)
+            <div className="relative">
+              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-[12px] text-[var(--text-muted)]">
+                {currencyPrefix}
+              </span>
+              <input
+                type="number"
+                min={0}
+                step="any"
+                value={stopPrice}
+                onChange={(e) => setStopPrice(e.target.value)}
+                placeholder="미입력 가능"
+                className="tabular h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-7 pr-2.5 text-[13px]"
+              />
+            </div>
+          </label>
+          <label className="flex flex-col gap-1">
+            계획 목표 기준가 (선택)
+            <div className="relative">
+              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-[12px] text-[var(--text-muted)]">
+                {currencyPrefix}
+              </span>
+              <input
+                type="number"
+                min={0}
+                step="any"
+                value={targetPrice}
+                onChange={(e) => setTargetPrice(e.target.value)}
+                placeholder="미입력 가능"
+                className="tabular h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-7 pr-2.5 text-[13px]"
+              />
+            </div>
+          </label>
+        </div>
 
         <label className="flex flex-col gap-1 text-[12px]">
           메모

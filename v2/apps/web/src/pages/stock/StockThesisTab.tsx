@@ -58,9 +58,24 @@ export function StockThesisTab({
         }}
         className="aio-card flex flex-col gap-3 p-4 sm:p-5"
       >
-        <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">새 투자 논지 기록</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">새 투자 논지 기록</h3>
+          <button
+            type="button"
+            onClick={() => {
+              if (!hypothesis.trim()) {
+                setHypothesis(
+                  '[단기 · 업황/실적] \n[중기 · 자본배분/FCF] \n[장기 · 산업 구조 변화] ',
+                );
+              }
+            }}
+            className="cursor-pointer rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
+          >
+            3단계 시계열 틀 채우기
+          </button>
+        </div>
         <p className="m-0 text-[12px] text-[var(--text-secondary)]">
-          저장 시점의 주가·영업이익률·P/E·시총·50일선 괴리가 함께 고정됩니다.
+          저장 시점의 주가·영업이익률·P/E·시총·50일선 괴리가 함께 고정되어 이후 변화와 비교할 수 있습니다.
         </p>
         <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--text-secondary)]">
           핵심 가설
@@ -159,13 +174,26 @@ export function StockThesisTab({
               typeof note.capturedMetrics['mcap'] === 'number' ? note.capturedMetrics['mcap'] : null;
             const snapVs50 =
               typeof note.capturedMetrics['vs50'] === 'number' ? note.capturedMetrics['vs50'] : null;
+            const snapOpMargin =
+              typeof note.capturedMetrics['opMargin'] === 'number'
+                ? note.capturedMetrics['opMargin']
+                : typeof note.capturedMetrics['netMargin'] === 'number'
+                  ? note.capturedMetrics['netMargin']
+                  : null;
             const curPrice = rowMatch?.price ?? dossier?.reverseDcfInputs.price ?? null;
+            const curVs50 = rowMatch?.vs50 ?? null;
+            const curOpMargin = rowMatch?.opMargin ?? rowMatch?.netMargin ?? null;
+            const marginLabel =
+              rowMatch?.opMargin !== null && rowMatch?.opMargin !== undefined ? '영업이익률' : '순이익률';
+            const curPe = rowMatch?.pe ?? rowMatch?.fpe ?? null;
             const priceDelta =
               snapPrice && curPrice && snapPrice > 0 ? ((curPrice - snapPrice) / snapPrice) * 100 : null;
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const isDue = note.status === 'active' && Boolean(note.nextCheckDate && note.nextCheckDate <= todayIso);
             return (
               <article key={note.id} className="aio-card space-y-3 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <select
                       value={note.status}
                       onChange={(e) => onUpdateThesisStatus(note.id, e.target.value as ThesisNote['status'])}
@@ -176,6 +204,7 @@ export function StockThesisTab({
                       <option value="invalidated">반증됨</option>
                       <option value="archived">보관</option>
                     </select>
+                    {isDue ? <StatusBadge tone="warn">점검일 도래</StatusBadge> : null}
                     <span className="tabular text-[11px] text-[var(--text-muted)]">
                       작성 {formatFullDate(note.createdAt.slice(0, 10))}
                       {note.nextCheckDate ? ` · 점검 ${formatFullDate(note.nextCheckDate)}` : ''}
@@ -191,7 +220,7 @@ export function StockThesisTab({
                   </button>
                 </div>
 
-                <p className="m-0 text-[14px] font-medium leading-relaxed text-[var(--text-primary)]">
+                <p className="m-0 whitespace-pre-line text-[14px] font-medium leading-relaxed text-[var(--text-primary)]">
                   {note.hypothesis}
                 </p>
                 {note.falsificationCriteria ? (
@@ -209,31 +238,36 @@ export function StockThesisTab({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[var(--text-muted)]">변동</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">스냅샷 대비 수익률</div>
                     <SignedPctText value={priceDelta} className="text-[13px]" />
                   </div>
                   <div>
-                    <div className="text-[11px] text-[var(--text-muted)]">당시 50일선 괴리</div>
-                    <SignedPctText value={snapVs50} decimals={1} className="text-[13px]" />
+                    <div className="text-[11px] text-[var(--text-muted)]">50일선 괴리 (당시 → 현재)</div>
+                    <div className="tabular flex flex-wrap items-center gap-1 font-semibold">
+                      <SignedPctText value={snapVs50} decimals={1} className="text-[12px]" />
+                      <span className="text-[var(--text-muted)]">→</span>
+                      <SignedPctText value={curVs50} decimals={1} className="text-[12px]" />
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[var(--text-muted)]">당시 영업이익률</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{marginLabel} (당시 → 현재)</div>
                     <div className="tabular font-semibold text-[var(--text-primary)]">
-                      {formatPct(
-                        typeof note.capturedMetrics['opMargin'] === 'number'
-                          ? note.capturedMetrics['opMargin']
-                          : null,
-                      )}
+                      {formatPct(snapOpMargin)} → {formatPct(curOpMargin)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[11px] text-[var(--text-muted)]">
-                      {typeof note.capturedMetrics['pe'] !== 'number' && snapPe !== null ? '당시 예상 P/E' : '당시 P/E'} · 시총
+                      {typeof note.capturedMetrics['pe'] !== 'number' && snapPe !== null ? '예상 P/E' : 'P/E'} (당시 → 현재)
                     </div>
                     <div className="tabular font-semibold text-[var(--text-primary)]">
                       {snapPe !== null ? `${formatNumber(snapPe, 1)}x` : '—'}
-                      {' · '}
-                      {snapMcap !== null ? formatCompactMoney(snapMcap, market === 'KR' ? 'KRW' : 'USD') : '—'}
+                      {' → '}
+                      {curPe !== null ? `${formatNumber(curPe, 1)}x` : '—'}
+                      {snapMcap !== null ? (
+                        <span className="ml-1 text-[11px] font-normal text-[var(--text-muted)]">
+                          ({formatCompactMoney(snapMcap, market === 'KR' ? 'KRW' : 'USD')})
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                 </div>

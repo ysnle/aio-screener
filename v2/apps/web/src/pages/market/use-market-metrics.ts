@@ -7,7 +7,7 @@ import {
   resolveMarketCalendarSession,
   type IndexBarForFtd,
 } from '@aio/domain';
-import { extractSeriesTail, latestValid, seriesDelta } from '@/lib/history';
+import { extractSeriesTail, latestValid, seriesDelta, seriesPercentile1Y } from '@/lib/history';
 
 export interface MetricPoint {
   readonly value: number;
@@ -42,6 +42,14 @@ function readFirstDelta(
   for (const k of keys) {
     const d = seriesDelta(history, k, lookback, mode);
     if (d !== null) return d;
+  }
+  return null;
+}
+
+function readFirstPercentile1Y(history: ColumnarHistory | null, keys: readonly string[]): number | null {
+  for (const k of keys) {
+    const p = seriesPercentile1Y(history, k);
+    if (p !== null) return p;
   }
   return null;
 }
@@ -115,6 +123,14 @@ export function useMarketMetrics(brief: DailyBrief | null, history: ColumnarHist
     const tltD20 = readFirstDelta(history, ['tlt', 'TLT'], 20, 'pct');
     const tnxTail = extractSeriesTail(history, 'tnx', 20).map((p) => p.value);
 
+    const hyOasPct1y = readFirstPercentile1Y(history, ['hyOas', 'hy_oas', 'hyOasBp', 'bamlh0a0hym2']);
+    const vixPct1y = readFirstPercentile1Y(history, ['vix', 'VIX']);
+    const movePct1y = readFirstPercentile1Y(history, ['move', 'MOVE']);
+    const us10yPct1y = readFirstPercentile1Y(history, ['dgs10', 'us10y', 'treasury10y', 'tnx']);
+    const dxyPct1y = readFirstPercentile1Y(history, ['dxy', 'DXY', 'dollar']);
+    const usdkrwPct1y = readFirstPercentile1Y(history, ['usdkrw', 'usdKrw', 'USDKRW', 'krw']);
+    const oilPct1y = readFirstPercentile1Y(history, ['wti', 'brent', 'oil', 'CL=F']);
+
     const quadrant = classifyMacroQuadrant({
       asOf: history?.asOf ?? null,
       sahmGapPp: sahm?.value ?? null,
@@ -176,6 +192,15 @@ export function useMarketMetrics(brief: DailyBrief | null, history: ColumnarHist
       cross,
       yieldPoints,
       hasYieldCurve,
+      percentiles1y: {
+        hyOas: hyOasPct1y,
+        vix: vixPct1y,
+        move: movePct1y,
+        us10y: us10yPct1y,
+        dxy: dxyPct1y,
+        usdkrw: usdkrwPct1y,
+        oil: oilPct1y,
+      },
     };
   }, [brief, history]);
 }

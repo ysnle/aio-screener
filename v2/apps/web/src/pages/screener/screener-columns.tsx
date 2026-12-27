@@ -18,6 +18,8 @@ export interface JoinedScreenerRow {
 export const PRESET_GUIDE_KO: Readonly<Record<string, string>> = {
   'preset-balanced-top': '추세·모멘텀·수익성·저변동을 종합한 팩터 상위권 종목을 고릅니다. 특정 지표 하나에 치우치지 않은 후보를 먼저 훑어볼 때 적합합니다.',
   'preset-trend-breakout': '50·200일선 위에서 52주 고점권(75%+)에 근접했고 과열(RSI 75)이 지나치지 않은 추세 강세 종목을 추립니다.',
+  'preset-tight-leader': '50·200일선 정배열 위에서 52주 범위 상단 90% 이상에 밀착하고 최근 1개월 상승 흐름을 유지하는 핵심 주도주를 추립니다.',
+  'preset-multi-rs-leader': '1개월(0%+)·3개월(10%+)·12개월(15%+) 다중 기간 상대강도가 모두 양호하면서 50·200일선 위에 있는 강세 리더군입니다. 수익성 폭(영업흑자 비중)과 함께 점검하세요.',
   'preset-quality-profit': '순이익률 15%+, 자기자본이익률(ROE) 15%+, 매출 성장 5%+를 모두 충족하는 수익성·자본효율 우수 기업군입니다.',
   'preset-value': 'P/E 1~18배·순이익률 10%+이면서 장기 추세(200일선 -15% 이상)에서 과도하게 이탈하지 않은 저평가 후보를 점검합니다.',
 };

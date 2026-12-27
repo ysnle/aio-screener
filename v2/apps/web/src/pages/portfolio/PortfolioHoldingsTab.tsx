@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CashBalance, CurrencyCode, DailyBrief, FxLeg, TradeRecord } from '@aio/contracts';
-import { kstWallClock, resolveFxRate, type valuePortfolio } from '@aio/domain';
+import {
+  computeTargetWeightRebalance,
+  kstWallClock,
+  resolveFxRate,
+  type valuePortfolio,
+} from '@aio/domain';
 
 type PortfolioValuation = ReturnType<typeof valuePortfolio>;
+import { DisclosureCard } from '@/components/DisclosureCard';
 import { DivergingBarChart } from '@/components/charts/DivergingBarChart';
-import { SignedPctText } from '@/components/StatusBadge';
+import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
   CAUTION_FLAG_KO,
   formatCurrencyAmount,
+  formatNumber,
   formatPrice,
   formatShortDate,
   sectorLabelKo,
@@ -50,9 +57,64 @@ export function PortfolioHoldingsTab({
   onUpsertCash,
 }: PortfolioHoldingsTabProps) {
   const { cashInput, setCashInput, cashCurrency, setCashCurrency } = draft;
+  const [targetWeightInputs, setTargetWeightInputs] = useState<Record<string, string>>({});
+  const [targetCashInput, setTargetCashInput] = useState<string | null>(null);
+
+  const rebalanceItems = useMemo(() => {
+    return valuation.holdings.map((pos) => {
+      const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, valuation.asOfMs);
+      const currentValue = pos.marketValue !== null && fx.ok ? pos.marketValue * fx.rate : 0;
+      const currentPriceDisplay = pos.currentPrice !== null && fx.ok ? pos.currentPrice * fx.rate : null;
+      return { symbol: pos.symbol, currentValue, currentPriceDisplay };
+    });
+  }, [activeFx, displayCurrency, valuation.asOfMs, valuation.holdings]);
+
+  const rebalanceCalc = useMemo(() => {
+    if (valuation.totalEquity === null || valuation.totalEquity <= 0 || rebalanceItems.length === 0) {
+      return null;
+    }
+    const targets: Record<string, number> = {};
+    for (const item of rebalanceItems) {
+      const raw = targetWeightInputs[item.symbol];
+      if (raw !== undefined && raw.trim() !== '') {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed >= 0) targets[item.symbol] = parsed;
+      }
+    }
+    const defaultCashPct = valuation.cashWeightPct ?? 0;
+    const parsedCash =
+      targetCashInput !== null && targetCashInput.trim() !== '' ? Number(targetCashInput) : defaultCashPct;
+    const targetCashPct = Number.isFinite(parsedCash) && parsedCash >= 0 ? parsedCash : defaultCashPct;
+
+    return computeTargetWeightRebalance({
+      totalEquity: valuation.totalEquity,
+      cashBase: valuation.cashBase ?? 0,
+      items: rebalanceItems,
+      targetWeightsPct: targets,
+      targetCashPct,
+    });
+  }, [rebalanceItems, targetCashInput, targetWeightInputs, valuation.cashBase, valuation.cashWeightPct, valuation.totalEquity]);
+
+  const applyEqualWeights = () => {
+    if (rebalanceItems.length === 0) return;
+    const per = Math.floor((1000 / rebalanceItems.length)) / 10;
+    const next: Record<string, string> = {};
+    rebalanceItems.forEach((it, idx) => {
+      const val = idx === 0 ? Math.round((100 - per * (rebalanceItems.length - 1)) * 10) / 10 : per;
+      next[it.symbol] = val.toFixed(1);
+    });
+    setTargetWeightInputs(next);
+    setTargetCashInput('0');
+  };
+
+  const resetTargetWeights = () => {
+    setTargetWeightInputs({});
+    setTargetCashInput(null);
+  };
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4">
       <section className="aio-card p-4 sm:p-5">
         <h3 className="mb-3 m-0 text-[16px] font-bold text-[var(--text-primary)]">보유 종목</h3>
         <div className="overflow-x-auto">
@@ -106,6 +168,136 @@ export function PortfolioHoldingsTab({
           </table>
         </div>
       </section>
+
+      {rebalanceCalc ? (
+        <DisclosureCard
+          title="목표 비중 리밸런싱 계산기 (사용자 입력 기준)"
+          summary={`총 평가액 ${formatCurrencyAmount(rebalanceCalc.totalEquity, displayCurrency)} 기준 목표 비중(%)을 입력하면 필요 증감 금액과 대략 수량을 계산합니다.`}
+          defaultOpen={false}
+        >
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge tone={rebalanceCalc.isValidSum ? 'good' : 'warn'}>
+                  목표 합계 {rebalanceCalc.targetSumPct.toFixed(1)}%
+                  {!rebalanceCalc.isValidSum
+                    ? ` (${rebalanceCalc.remainingPct > 0 ? `+${rebalanceCalc.remainingPct.toFixed(1)}%p 여유` : `${Math.abs(rebalanceCalc.remainingPct).toFixed(1)}%p 초과`})`
+                    : ' · 일치'}
+                </StatusBadge>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  사용자가 입력한 목표 비중의 단순 차액 계산 (매매 지시 아님)
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={applyEqualWeights}
+                  className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+                >
+                  종목 균등 배분
+                </button>
+                <button
+                  type="button"
+                  onClick={resetTargetWeights}
+                  className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  현재 비중으로
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[540px] border-collapse text-[12.5px] tabular">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] text-left text-[11.5px] text-[var(--text-secondary)]">
+                    <th className="py-1.5 pr-2 font-semibold">항목</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">현재 비중</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">목표 비중 (%)</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">격차</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">조정 금액 ({displayCurrency})</th>
+                    <th className="py-1.5 pl-2 text-right font-semibold">대략 수량</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {rebalanceCalc.rows.map((r) => (
+                    <tr key={r.symbol}>
+                      <td className="py-1.5 pr-2 font-mono font-bold text-[var(--text-primary)]">{r.symbol}</td>
+                      <td className="px-2 py-1.5 text-right text-[var(--text-secondary)]">
+                        {r.currentWeightPct.toFixed(1)}%
+                      </td>
+                      <td className="px-2 py-1.5 text-right">
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          aria-label={`${r.symbol} 목표 비중`}
+                          value={targetWeightInputs[r.symbol] ?? r.targetWeightPct.toFixed(1)}
+                          onChange={(e) =>
+                            setTargetWeightInputs((prev) => ({ ...prev, [r.symbol]: e.target.value }))
+                          }
+                          className="tabular h-7 w-20 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-right text-[12px]"
+                        />
+                      </td>
+                      <td className="px-2 py-1.5 text-right">
+                        <span
+                          className={
+                            r.deltaWeightPp > 0.05
+                              ? 'text-[var(--status-good)]'
+                              : r.deltaWeightPp < -0.05
+                                ? 'text-[var(--status-warn)]'
+                                : 'text-[var(--text-muted)]'
+                          }
+                        >
+                          {r.deltaWeightPp > 0 ? '+' : ''}
+                          {r.deltaWeightPp.toFixed(1)}%p
+                        </span>
+                      </td>
+                      <td className="px-2 py-1.5 text-right font-semibold text-[var(--text-primary)]">
+                        {r.deltaAmount > 0 ? '+' : ''}
+                        {formatCurrencyAmount(r.deltaAmount, displayCurrency)}
+                      </td>
+                      <td className="py-1.5 pl-2 text-right text-[var(--text-secondary)]">
+                        {r.estimatedShares !== null
+                          ? `${r.estimatedShares > 0 ? '+' : ''}${formatNumber(r.estimatedShares, 1)}주`
+                          : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className="bg-[var(--bg-subtle)]/45">
+                    <td className="py-1.5 pr-2 font-semibold text-[var(--text-secondary)]">현금</td>
+                    <td className="px-2 py-1.5 text-right text-[var(--text-secondary)]">
+                      {rebalanceCalc.cashCurrentPct.toFixed(1)}%
+                    </td>
+                    <td className="px-2 py-1.5 text-right">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        aria-label="현금 목표 비중"
+                        value={targetCashInput ?? rebalanceCalc.cashTargetPct.toFixed(1)}
+                        onChange={(e) => setTargetCashInput(e.target.value)}
+                        className="tabular h-7 w-20 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-right text-[12px]"
+                      />
+                    </td>
+                    <td className="px-2 py-1.5 text-right text-[var(--text-secondary)]">
+                      {rebalanceCalc.cashTargetPct - rebalanceCalc.cashCurrentPct > 0 ? '+' : ''}
+                      {(rebalanceCalc.cashTargetPct - rebalanceCalc.cashCurrentPct).toFixed(1)}%p
+                    </td>
+                    <td className="px-2 py-1.5 text-right font-semibold text-[var(--text-primary)]">
+                      {rebalanceCalc.cashDeltaAmount > 0 ? '+' : ''}
+                      {formatCurrencyAmount(rebalanceCalc.cashDeltaAmount, displayCurrency)}
+                    </td>
+                    <td className="py-1.5 pl-2 text-right text-[var(--text-muted)]">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </DisclosureCard>
+      ) : null}
+      </div>
 
       <div className="flex flex-col gap-4">
         <section className="aio-card p-4 sm:p-5">

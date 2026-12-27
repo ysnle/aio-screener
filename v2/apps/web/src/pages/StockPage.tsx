@@ -12,9 +12,12 @@ import type {
 } from '@aio/contracts';
 import { realizeFifoTrades, solveReverseDcf } from '@aio/domain';
 import { DataBoundary } from '@/components/DataBoundary';
+import { StockChartWorkbench } from '@/components/charts/StockChartWorkbench';
+import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import { StockTileExplorer } from '@/components/StockTileExplorer';
+import { isValidExactTicker } from '@/data/chart-history';
 import { useStockDossier, type DataResource } from '@/data/hooks';
 import { formatCompactMoney, formatFullDate, formatPrice, sectorLabelKo } from '@/lib/format';
 import { useVaultStore } from '@/store/vault';
@@ -35,7 +38,7 @@ interface StockPageProps {
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
   readonly calendarAhead?: readonly CalendarEvent[];
   readonly referenceSession?: IsoDay | null;
-  readonly onAskAi?: (section?: string, prompt?: string) => void;
+  readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
 }
 
 export function StockPage({
@@ -127,6 +130,49 @@ export function StockPage({
     const notices = screenerResource.data?.core.tradingHalts;
     const halted = notices?.rows.find(item => item.symbol === symbol);
     const short = screenerResource.data?.core.shortHistories?.find(item => item.symbol === symbol);
+    const isSpecialClosed = halted || short || symbol === 'BKH' || symbol === 'IRDM' || symbol === 'MKTX';
+    if (!isSpecialClosed && isValidExactTicker(symbol)) {
+      const inferredMarket = symbol.endsWith('.KS') || symbol.endsWith('.KQ') ? 'KR' : 'US';
+      return (
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 p-4 sm:p-5">
+          <div className="aio-card flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/stock'))}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                이전 화면
+              </button>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="m-0 font-mono text-[20px] font-bold text-[var(--text-primary)]">{symbol}</h2>
+                  <StatusBadge tone="muted">외부 차트 직접 조회 (참고)</StatusBadge>
+                </div>
+                <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-secondary)]">
+                  AIO 스크리너 원장에 없는 티커입니다. 입력한 정확한 티커로 다년 차트와 기술적 분석 도구만 참고용으로 조회합니다.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/stock"
+              className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+            >
+              종목 탐색으로 돌아가기
+            </Link>
+          </div>
+          <StockChartWorkbench
+            symbol={symbol}
+            market={inferredMarket}
+            decimals={inferredMarket === 'KR' ? 0 : 2}
+            fallbackBars={[]}
+            rowMatch={null}
+            onAskAi={onAskAi}
+          />
+        </div>
+      );
+    }
     return (
       <DataBoundary status={screenerResource.status} retry={screenerResource.retry} error={screenerResource.error}>
         <section className="aio-card mx-auto mt-6 w-[calc(100%-2rem)] max-w-xl space-y-4 p-5 leading-relaxed">
@@ -196,6 +242,7 @@ export function StockPage({
           capturedMetrics: {
             price: rowMatch?.price ?? dossier?.reverseDcfInputs.price ?? null,
             opMargin: rowMatch?.opMargin ?? null,
+            netMargin: rowMatch?.netMargin ?? null,
             pe: rowMatch?.pe ?? null,
             fpe: rowMatch?.fpe ?? null,
             mcap: rowMatch?.mcap ?? null,
@@ -238,7 +285,7 @@ interface StockDossierViewProps {
   ) => void;
   readonly onUpdateThesisStatus: (id: string, status: ThesisNote['status']) => void;
   readonly onDeleteThesis: (id: string) => void;
-  readonly onAskAi?: (section?: string, prompt?: string) => void;
+  readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
 }
 
 function StockDossierView(props: StockDossierViewProps) {

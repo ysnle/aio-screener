@@ -366,4 +366,27 @@ describe('ai-context-bridge', () => {
     });
     expect(screenerChips[0]).toContain('주의 표시');
   });
+
+  it('merges injected active chart tool facts and summary into the AI verification ledger', () => {
+    const packet = buildRichWorkspaceContext({
+      prompt: '차트 도구 기준 해석해 줘',
+      workspace: 'stock',
+      brief: sampleBrief,
+      stocks: [sampleStock],
+      activeStock: sampleStock,
+      extraFacts: [
+        {
+          id: 'chart:NVDA:asc-line',
+          label: 'NVDA 상승 추세선',
+          symbol: 'NVDA',
+          observation: ok(132.4, { asOf: session, unit: 'usd', source: 'yahoo-chart-ondemand' }),
+        },
+      ],
+      extraContext: '[차트 워크벤치 활성 상태]\n활성 도구: 상승선, 구름, 매물대',
+    });
+
+    expect(packet.connectedSources).toContain('차트 도구 수치');
+    expect(packet.contextSummary).toContain('활성 도구: 상승선, 구름, 매물대');
+    expect(packet.facts.some((f) => f.id === 'chart:NVDA:asc-line')).toBe(true);
+  });
 });

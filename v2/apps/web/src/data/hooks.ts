@@ -36,6 +36,11 @@ import {
   type BootstrapSnapshot,
   type MasterShard,
 } from './snapshot-client';
+import {
+  fetchMultiYearChartHistory,
+  type ChartHistoryPayload,
+  type ChartHistoryPreset,
+} from './chart-history';
 
 export type BoundaryState = 'loading' | 'ready' | 'partial' | 'stale' | 'error';
 
@@ -338,4 +343,64 @@ export function useSharedAiConnection(drawerOpen: boolean): {
   }, [drawerOpen, endpoint]);
 
   return { transport, health };
+}
+
+export interface ChartHistoryResource {
+  readonly status: 'idle' | 'loading' | 'ready' | 'unavailable';
+  readonly data: ChartHistoryPayload | null;
+  readonly retry: () => void;
+}
+
+/**
+ * Lazily fetches multi-year real OHLCV history via allowlisted `aio-proxy` (Yahoo Finance chart API).
+ * Returns `unavailable` cleanly in offline/local environments without proxy so UI falls back to snapshot bars.
+ */
+export function useChartHistory(
+  symbol: string | null,
+  preset: ChartHistoryPreset,
+  enabled = true,
+): ChartHistoryResource {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<{
+    readonly key: string | null;
+    readonly status: ChartHistoryResource['status'];
+    readonly data: ChartHistoryPayload | null;
+  }>({ key: null, status: 'idle', data: null });
+
+  const normalized = symbol ? symbol.trim().toUpperCase() : null;
+  const reqKey = enabled && normalized ? `${normalized}:${preset}:${attempt}` : null;
+
+  const retry = useCallback(() => {
+    setAttempt((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!reqKey || !normalized) {
+      setState({ key: null, status: 'idle', data: null });
+      return;
+    }
+    const controller = new AbortController();
+    setState((prev) => ({
+      key: reqKey,
+      status: 'loading',
+      data: prev.data?.meta.symbol === normalized ? prev.data : null,
+    }));
+
+    void fetchMultiYearChartHistory(normalized, preset, { signal: controller.signal }).then((payload) => {
+      if (controller.signal.aborted) return;
+      if (payload && payload.bars.length > 0) {
+        setState({ key: reqKey, status: 'ready', data: payload });
+      } else {
+        setState({ key: reqKey, status: 'unavailable', data: null });
+      }
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [normalized, preset, reqKey]);
+
+  if (!reqKey) return { status: 'idle', data: null, retry };
+  if (state.key !== reqKey) return { status: 'loading', data: state.data, retry };
+  return { status: state.status, data: state.data, retry };
 }
