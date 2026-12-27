@@ -385,6 +385,10 @@ const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 check(`gate ids are globally unique: ${[...new Set(duplicateIds)].join(', ')}`, duplicateIds.length === 0);
 
 const gateById = new Map(Object.values(manifest.groups || {}).flatMap((group) => group.gates || []).map((gate) => [gate.id, gate]));
+const stateInputs = gateById.get('generated-state')?.inputs ?? [];
+for (const path of ['v2/package.json', 'v2/apps/web/index.html', 'v2/apps/web/src/App.tsx', 'v2/apps/pipeline/src/convert-v1.ts', 'cloudflare-worker-proxy.js', 'worker/data-plane.js']) {
+  check(`workspace generation cache tracks ${path}`, stateInputs.includes(path));
+}
 const gateInputContracts = [
   {
     id: 'operations-alert-policy',

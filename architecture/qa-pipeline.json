@@ -314,6 +314,12 @@
             "--check"
           ],
           "inputs": [
+            "v2/package.json",
+            "v2/apps/web/index.html",
+            "v2/apps/web/src/App.tsx",
+            "v2/apps/pipeline/src/convert-v1.ts",
+            "cloudflare-worker-proxy.js",
+            "worker/data-plane.js",
             "scripts/**",
             "version.json",
             "content/registries/**",
