@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3134 - v61.22 - 이전 환율 종가가 과거 행의 마감 시각을 넘김 (2026-12-27)
+
+- symptom/reproduction: 12월 24일 원·달러 관측이 이미 마감한 행으로 옮겨져 검증을 통과하지 못했다.
+- root_cause: 관측을 옮기는 시점에 UTC 날짜 경계만 확인하고 과거 행의 수집 마감은 확인하지 않았다.
+- fix: 이전 종가를 옮길 때 대상 행의 수집 마감 이후 관측이면 이동을 보류한다. 24시간 자산의 별도 확정 규칙은 유지한다.
+- violated_rule: P1095 이전 종가 관측 시각
+- prevention: 마감 직전·정각·직후 및 3시간 뒤와 손상 변형을 상태 모델로 검사한다.
+- verification/residual: 12월 24일 20시 UTC 마감 이후 23시 관측의 잘못된 이동 재현
+- files: scripts/producer/history.mjs, scripts/ci-history-session-model-check.mjs
+
 ## P3133 - v61.22 - 장기 차트의 봉 주기와 기준일 불일치 (2026-12-27)
 
 - symptom/reproduction: 최대 기간에서 월봉으로 일간 변동성을 계산하고 선택 기간이 짧으면 전체 낙폭을 AI에 전달했다.

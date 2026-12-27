@@ -528,6 +528,14 @@ export function keepInSessionRow(rows, field, value, meta, fromDate) {
   const owned = rows.some((row) => row?.date !== fromDate && typeof row?.[field] === 'number' && row.fieldMeta?.[field]?.observationRelation !== 'carried-forward' && !isProvisionalClose(row.fieldMeta?.[field]) && readSession(row.fieldMeta?.[field], field) === session);
   if (owned) return null;
   let target = rows.find((row) => row?.date === session);
+  // P1095 (ci-artifact-semantics-check): an existing session row whose completed cycleEnd preceded this
+  // previous-completed-close observation (e.g. a 23:00Z FX cut filed back into an early-close day whose last run
+  // closed before 23:00Z) cannot hold a previous-close stamp after its own cut; today's row keeps the read and the
+  // daily backfill fills that session's own settled bar.
+  if (field !== 'btc' && field !== 'eth' && target?.cycleEnd && meta.observationRelation === 'previous-completed-close'
+      && meta.observedAtSource === 'provider-previous-close' && Date.parse(meta.observedAt) > Date.parse(target.cycleEnd)) {
+    return null;
+  }
   // A value carried forward from an earlier session is a placeholder, not this session's close — it is
   // replaced (the 11/4 row held the 11/3 WTI close, so the 11/4 close displaced from the 11/5 row was dropped).
   const targetMeta = target?.fieldMeta?.[field];

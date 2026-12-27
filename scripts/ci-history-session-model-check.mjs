@@ -33,6 +33,8 @@
 // dropSessionlessReads → keepDisplacedSessions → the updateHistory upsert, mirrored here → holdRepeatedSessions), from a
 // history with and without a row for the last session. After every run:
 //   T1 time        — no row holds a value observed after the end of the row's UTC day (the time contract's refusal).
+//                    For non-continuous provider previous closes, an earlier completed cycleEnd is also binding.
+//                    Check before, exactly at, and after the cut on the Christmas Eve FX session.
 //   T2 session day — no row names a sessionDate that is not a session day of its field.
 //   T3 no session  — a read stamped on a day without a session gains, loses or changes no session's owner value.
 //   T4 own rule    — a read stamped on a session day (every BTC day) is never held as one that names no session.
@@ -608,6 +610,22 @@ for (const variant of VARIANTS) {
   if (missed.length) fail(`variant "${variant.label}" should break ${missed.join(', ')} but the check passed it (broken: ${broken.join(', ') || 'none'}) — the model lost the power to fail`);
   variantResults.push({ variant: variant.label, broken });
 }
+
+function respectsTargetCut(module) {
+  const date = '2026-12-24';
+  for (const delta of [-1, 0, 1, 10800000]) {
+    const target = { date, cycleEnd: '2026-12-24T20:00:00.000Z' };
+    const meta = { sessionDate: date, observedAt: new Date(Date.parse(target.cycleEnd) + delta).toISOString(),
+      observationRelation: 'previous-completed-close', observedAtSource: 'provider-previous-close' };
+    const kept = module.keepInSessionRow([target], 'usdkrw', 1332.98, meta, '2026-12-25');
+    if (delta > 0 ? kept || 'usdkrw' in target || 'fieldMeta' in target : !kept || target.usdkrw !== 1332.98) return false;
+  }
+  return true;
+}
+if (!respectsTargetCut(history)) fail('T1 FX previous close crossed an existing row cut or a timely observation was lost');
+const lateFx = await importVariant(MODULE, [['&& Date.parse(meta.observedAt) > Date.parse(target.cycleEnd)', '&& false']], 'late previous close');
+if (respectsTargetCut(lateFx)) fail('T1 missed the previous-close cut mutant');
+variantResults.push({ variant: 'late previous close', broken: ['T1'] });
 
 const offSession = exploreOffSession(history);
 if (offSession.states < 1000) fail(`off-session state space collapsed: ${offSession.states} states`);
