@@ -17,6 +17,7 @@ import type {
   AiRequestContext,
   DailyBrief,
   NewsArchiveSnapshot,
+  ObservationFact,
   ScreenerStockRow,
   SnapshotManifest,
   ThemesSnapshot,
@@ -43,6 +44,8 @@ import { AiMessageBubble, type ChatMessage } from './ai/AiMessageBubble';
 export interface AiOpenRequest {
   readonly section?: string;
   readonly prompt?: string;
+  readonly extraFacts?: readonly ObservationFact[];
+  readonly extraContext?: string;
   readonly nonce: number;
 }
 
@@ -273,7 +276,15 @@ export function AiDrawer({
     }
   };
 
-  const handleSend = async (rawText: string, opts?: { readonly sectionHint?: string; readonly forceWebSearch?: boolean }) => {
+  const handleSend = async (
+    rawText: string,
+    opts?: {
+      readonly sectionHint?: string;
+      readonly forceWebSearch?: boolean;
+      readonly extraFacts?: readonly ObservationFact[];
+      readonly extraContext?: string;
+    },
+  ) => {
     const prompt = rawText.trim();
     if (!prompt || !brief || sending || pending.current) return;
     setQuestion('');
@@ -308,6 +319,8 @@ export function AiDrawer({
       stocks,
       activeStock: mentioned ?? activeStock,
       activeDossier,
+      extraFacts: opts?.extraFacts,
+      extraContext: opts?.extraContext,
       includePortfolioStructure,
       trades,
     });
@@ -381,7 +394,11 @@ export function AiDrawer({
   useEffect(() => {
     if (open && request && request.nonce > handledNonce && request.prompt) {
       setHandledNonce(request.nonce);
-      void handleSend(request.prompt, { sectionHint: request.section });
+      void handleSend(request.prompt, {
+        sectionHint: request.section,
+        extraFacts: request.extraFacts,
+        extraContext: request.extraContext,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, request]);

@@ -15,6 +15,7 @@ import {
 import { atReadTime } from '@aio/domain';
 import { AppShell } from '@/components/AppShell';
 import type { AiOpenRequest } from '@/components/AiDrawer';
+import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { TodayPage } from '@/pages/TodayPage';
 import { applyDocumentPreferences, useVaultStore } from '@/store/vault';
 
@@ -142,8 +143,14 @@ function WorkspaceRouter() {
   const aiConnection = useSharedAiConnection(aiOpen);
   const snapshotUpdater = useSnapshotFreshnessWatcher(snapshotId, bootstrap.retry);
 
-  const openAiWithContext = (section?: string, prompt?: string) => {
-    setAiRequest({ section, prompt, nonce: Date.now() });
+  const openAiWithContext = (section?: string, prompt?: string, extra?: ChartAiContextPayload) => {
+    setAiRequest({
+      section,
+      prompt,
+      extraFacts: extra?.extraFacts,
+      extraContext: extra?.extraContext,
+      nonce: Date.now(),
+    });
     setAiOpen(true);
   };
 
@@ -226,9 +233,11 @@ function WorkspaceRouter() {
               path="/market"
               element={
                 <MarketPage
+                  manifest={bootstrap.data?.manifest ?? null}
                   briefResource={briefResource}
                   historyResource={historyResource}
                   themesResource={themesResource}
+                  screenerResource={screenerResource}
                   onAskAi={openAiWithContext}
                 />
               }

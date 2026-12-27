@@ -65,6 +65,40 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
     ranking: { field: 'ret3m', direction: 'desc' },
   },
   {
+    screenId: 'preset-tight-leader',
+    version: 1,
+    name: '신고가 밀착 주도주',
+    nullPolicy: 'unknown',
+    filtersAST: {
+      type: 'and',
+      children: [
+        { type: 'range', field: 'vs50', min: 0 },
+        { type: 'range', field: 'vs200', min: 0 },
+        { type: 'range', field: 'range52', min: 90 },
+        { type: 'range', field: 'ret1m', min: 0 },
+      ],
+    },
+    ranking: { field: 'ret3m', direction: 'desc' },
+  },
+  {
+    screenId: 'preset-multi-rs-leader',
+    version: 1,
+    name: '다중기간 RS 리더',
+    nullPolicy: 'unknown',
+    filtersAST: {
+      type: 'and',
+      children: [
+        { type: 'range', field: 'vs50', min: 0 },
+        { type: 'range', field: 'vs200', min: 0 },
+        { type: 'range', field: 'ret1m', min: 0 },
+        { type: 'range', field: 'ret3m', min: 10 },
+        { type: 'range', field: 'ret12m', min: 15 },
+        { type: 'range', field: 'range52', min: 80 },
+      ],
+    },
+    ranking: { field: 'ret3m', direction: 'desc' },
+  },
+  {
     screenId: 'preset-quality-profit',
     version: 1,
     name: '고수익 · 탄탄한 실적',

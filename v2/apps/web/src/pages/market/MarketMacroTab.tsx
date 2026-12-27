@@ -106,6 +106,7 @@ export function MarketMacroTab({
                 v: macroMetrics.hyOas,
                 unit: 'bp' as const,
                 delta: formatDeltaTag(macroMetrics.hyD20, 'bp', '20D'),
+                pct1y: macroMetrics.percentiles1y.hyOas,
               },
               {
                 label: 'VIX 변동성',
@@ -113,6 +114,7 @@ export function MarketMacroTab({
                 v: macroMetrics.vix,
                 unit: 'index' as const,
                 delta: formatDeltaTag(macroMetrics.vixD5, 'pct', '5D'),
+                pct1y: macroMetrics.percentiles1y.vix,
               },
               {
                 label: macroMetrics.sofrSpread ? 'SOFR - IORB' : '채권 변동성 (MOVE)',
@@ -120,6 +122,7 @@ export function MarketMacroTab({
                 v: macroMetrics.sofrSpread ?? macroMetrics.move,
                 unit: macroMetrics.sofrSpread ? ('bp' as const) : ('index' as const),
                 delta: macroMetrics.sofrSpread ? null : formatDeltaTag(macroMetrics.moveD20, 'pct', '20D'),
+                pct1y: macroMetrics.sofrSpread ? null : macroMetrics.percentiles1y.move,
               },
             ],
           },
@@ -133,6 +136,7 @@ export function MarketMacroTab({
                 v: macroMetrics.us10y,
                 unit: 'yield_pct' as const,
                 delta: formatDeltaTag(macroMetrics.us10yD20, 'bp', '20D'),
+                pct1y: macroMetrics.percentiles1y.us10y,
               },
               {
                 label: '근원 PCE 전년비',
@@ -142,6 +146,7 @@ export function MarketMacroTab({
                 delta: macroMetrics.pceYoy
                   ? `목표 대비 ${macroMetrics.pceYoy.value - 2 > 0 ? '+' : ''}${(macroMetrics.pceYoy.value - 2).toFixed(1)}%p`
                   : null,
+                pct1y: null as number | null,
               },
               {
                 label: '근원 CPI 전년비',
@@ -151,6 +156,7 @@ export function MarketMacroTab({
                 delta: macroMetrics.cpiYoy
                   ? `목표 대비 ${macroMetrics.cpiYoy.value - 2 > 0 ? '+' : ''}${(macroMetrics.cpiYoy.value - 2).toFixed(1)}%p`
                   : null,
+                pct1y: null as number | null,
               },
             ],
           },
@@ -164,6 +170,7 @@ export function MarketMacroTab({
                 v: macroMetrics.dxy,
                 unit: 'index' as const,
                 delta: formatDeltaTag(macroMetrics.dxyD20, 'pct', '20D'),
+                pct1y: macroMetrics.percentiles1y.dxy,
               },
               {
                 label: '원/달러 환율',
@@ -171,6 +178,7 @@ export function MarketMacroTab({
                 v: macroMetrics.usdkrw,
                 unit: 'krw_fx' as const,
                 delta: formatDeltaTag(macroMetrics.krwD20, 'pct', '20D'),
+                pct1y: macroMetrics.percentiles1y.usdkrw,
               },
               {
                 label: 'WTI 유가',
@@ -178,6 +186,7 @@ export function MarketMacroTab({
                 v: macroMetrics.oil,
                 unit: 'price' as const,
                 delta: formatDeltaTag(macroMetrics.oilD20, 'pct', '20D'),
+                pct1y: macroMetrics.percentiles1y.oil,
               },
             ],
           },
@@ -210,6 +219,35 @@ export function MarketMacroTab({
                       ) : null}
                       {item.v ? <span className="text-[var(--text-muted)]">{formatShortDate(item.v.asOf)}</span> : null}
                     </div>
+                    {item.pct1y !== null ? (
+                      <div className="mt-1 flex items-center justify-end gap-1.5">
+                        <span
+                          className={`tabular text-[10px] font-medium ${
+                            item.pct1y >= 85
+                              ? 'text-[var(--status-warn)]'
+                              : item.pct1y <= 15
+                                ? 'text-[var(--status-good)]'
+                                : 'text-[var(--text-muted)]'
+                          }`}
+                        >
+                          1년 {Math.round(item.pct1y)}%위
+                        </span>
+                        <div className="h-1.5 w-12 overflow-hidden rounded-full bg-[var(--border-subtle)]" aria-hidden="true">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.max(4, Math.min(100, item.pct1y))}%`,
+                              backgroundColor:
+                                item.pct1y >= 85
+                                  ? 'var(--status-warn)'
+                                  : item.pct1y <= 15
+                                    ? 'var(--status-good)'
+                                    : 'var(--accent)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ))}

@@ -18,7 +18,7 @@ last_verified: 2026-12-27
 
 | Source | Lines | Bytes |
 |---|---:|---:|
-| `v2/apps/web/src/App.tsx` | 349 | 13,111 |
+| `v2/apps/web/src/App.tsx` | 358 | 13,447 |
 | `v2/apps/pipeline/src/convert-v1.ts` | 598 | 26,496 |
 | `cloudflare-worker-proxy.js` | 1,817 | 116,244 |
 | `worker/data-plane.js` | 572 | 40,463 |

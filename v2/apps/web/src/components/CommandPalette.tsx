@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import { isValidExactTicker } from '@/data/chart-history';
 import { sectorLabelKo } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
 import { useVaultStore } from '@/store/vault';
@@ -112,6 +113,24 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         ret1d: s.ret1d,
         onSelect: () => {
           navigate(`/stock/${encodeURIComponent(s.symbol)}`);
+          onClose();
+        },
+      });
+    }
+
+    const upperQ = query.trim().toUpperCase();
+    if (
+      upperQ.length >= 1 &&
+      isValidExactTicker(upperQ) &&
+      !stockMatches.some((s) => s.symbol.toUpperCase() === upperQ)
+    ) {
+      out.push({
+        id: `direct-ticker-${upperQ}`,
+        group: 'stock',
+        title: upperQ,
+        subtitle: '정확한 티커로 다년 차트 직접 열기 (참고용)',
+        onSelect: () => {
+          navigate(`/stock/${encodeURIComponent(upperQ)}?tab=chart`);
           onClose();
         },
       });

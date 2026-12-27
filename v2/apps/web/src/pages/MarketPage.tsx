@@ -1,6 +1,13 @@
 import { useSearchParams } from 'react-router-dom';
-import type { ColumnarHistory, DailyBrief, ThemesSnapshot } from '@aio/contracts';
+import type {
+  ColumnarHistory,
+  DailyBrief,
+  ScreenerSnapshot,
+  SnapshotManifest,
+  ThemesSnapshot,
+} from '@aio/contracts';
 import type { DataResource } from '@/data/hooks';
+import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { QuoteStrip } from '@/components/QuoteStrip';
 import { DataBoundary } from '@/components/DataBoundary';
@@ -16,13 +23,22 @@ import { MarketThemesTab, type ThemeSubTab } from './market/MarketThemesTab';
 type MarketTab = 'regime' | 'sentiment' | 'breadth' | 'macro' | 'themes' | 'indices';
 
 interface MarketPageProps {
+  readonly manifest?: SnapshotManifest | null;
   readonly briefResource: DataResource<DailyBrief>;
   readonly historyResource: DataResource<ColumnarHistory>;
   readonly themesResource: DataResource<ThemesSnapshot>;
-  readonly onAskAi?: (section?: string, prompt?: string) => void;
+  readonly screenerResource?: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null; readonly prevKr: ScreenerSnapshot | null }>;
+  readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
 }
 
-export function MarketPage({ briefResource, historyResource, themesResource, onAskAi }: MarketPageProps) {
+export function MarketPage({
+  manifest = null,
+  briefResource,
+  historyResource,
+  themesResource,
+  screenerResource,
+  onAskAi,
+}: MarketPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab: MarketTab =
@@ -211,10 +227,18 @@ export function MarketPage({ briefResource, historyResource, themesResource, onA
             {brief ? (
               <IndexChartsSection
                 selectedSymbol={searchParams.get('index')}
+                onSelectSymbol={(sym) => {
+                  const next = new URLSearchParams(searchParams);
+                  next.set('tab', 'indices');
+                  next.set('index', sym);
+                  setSearchParams(next, { replace: true });
+                }}
                 indexCards={brief.indexCards}
                 history={history}
+                manifest={manifest}
+                screenerRows={screenerResource?.data?.core.rows ?? []}
                 reading={brief.screenReadings?.charts}
-                onAskAi={onAskAi ? (p) => onAskAi('charts', p) : undefined}
+                onAskAi={onAskAi}
               />
             ) : null}
           </DataBoundary>

@@ -7,7 +7,7 @@ import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { TermTip, type TermKey } from '@/components/TermTip';
-import { axisStateToTone, StatusBadge, verdictToTone } from '@/components/StatusBadge';
+import { axisStateToTone, SignedPctText, StatusBadge, verdictToTone } from '@/components/StatusBadge';
 import {
   AXIS_DECIDED_BY_KO,
   AXIS_NAME_KO,
@@ -15,6 +15,8 @@ import {
   formatUnitDelta,
   formatUnitValue,
 } from '@/lib/format';
+import { computeSemiLeadershipCheck, computeSpx50Streak } from '@/lib/history';
+import { computeTrendMacroAlignment, DRAWDOWN_ARCHETYPES } from './market-alignment';
 import { useReboundInfo, type MacroMetrics } from './use-market-metrics';
 
 interface MarketRegimeTabProps {
@@ -35,6 +37,27 @@ export function MarketRegimeTab({
   const summary = briefSummary(brief, Date.now());
   const reboundInfo = useReboundInfo(brief.session, history, macroMetrics.breadth200?.value ?? null);
   const b200Rounded = macroMetrics.breadth200 ? Math.round(macroMetrics.breadth200.value) : null;
+  const spx50Streak = computeSpx50Streak(history, brief.session);
+  const trendMacroAlignment = computeTrendMacroAlignment(brief.marketRegime.axes);
+  const semiLeadership = computeSemiLeadershipCheck(history, brief.session);
+  const burdenAxes = brief.marketRegime.axes
+    .filter((a) => a.state === 'burden')
+    .map((a) => AXIS_NAME_KO[a.axis] ?? a.axis);
+  const neutralAxes = brief.marketRegime.axes
+    .filter((a) => a.state === 'neutral')
+    .map((a) => AXIS_NAME_KO[a.axis] ?? a.axis);
+  const totalEvaluatedAxes =
+    brief.marketRegime.counts.favorable +
+    brief.marketRegime.counts.neutral +
+    brief.marketRegime.counts.burden;
+  const bottleneckLine =
+    totalEvaluatedAxes > 0
+      ? burdenAxes.length > 0
+        ? `${totalEvaluatedAxes}개 근거 중 ${brief.marketRegime.counts.favorable}개 양호 · 핵심 부담은 ${burdenAxes.join('·')}`
+        : neutralAxes.length > 0
+          ? `${totalEvaluatedAxes}개 근거 중 ${brief.marketRegime.counts.favorable}개 양호 · ${neutralAxes.join('·')} 중립`
+          : `${totalEvaluatedAxes}개 근거 모두 양호`
+      : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,6 +82,11 @@ export function MarketRegimeTab({
               <StatusBadge tone={verdictToTone(brief.marketRegime.verdict)} className="px-2.5 py-0.5 font-semibold">
                 종합 판정 · {brief.marketRegime.verdict}
               </StatusBadge>
+              {spx50Streak ? (
+                <StatusBadge tone={spx50Streak.above50 ? 'good' : 'warn'} className="px-2 py-0.5 text-[11px]">
+                  S&P 500 50일선 {spx50Streak.above50 ? '상회' : '하회'} · {spx50Streak.days}거래일째
+                </StatusBadge>
+              ) : null}
               <span className="tabular text-[12px] text-[var(--text-muted)]">
                 {brief.marketRegime.asOf ? `${formatShortDate(brief.marketRegime.asOf)} 미국 종가 기준` : ''}
               </span>
@@ -72,6 +100,11 @@ export function MarketRegimeTab({
             </div>
           </div>
           <h2 className="m-0 text-[21px] font-semibold leading-snug">미국 시장은 {brief.marketRegime.verdict} {brief.marketRegime.verdict === '중립' ? '상태입니다' : '국면입니다'}</h2>
+          {bottleneckLine ? (
+            <div className="inline-flex w-fit items-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/80 px-2.5 py-1 text-[12.5px] font-semibold text-[var(--text-primary)]">
+              {bottleneckLine}
+            </div>
+          ) : null}
           <p className="m-0 max-w-[74ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {summary.draft
               ? summary.draft.regimeNarrative
@@ -122,6 +155,129 @@ export function MarketRegimeTab({
           }
         />
       ) : null}
+
+      {/* Trend (Price Path) x Macro (Causal Drivers) Alignment & Semi-Index Leadership Divergence */}
+      <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2" aria-label="추세·매크로 정합성과 주도력 괴리 점검">
+        <div className="aio-card flex flex-col gap-3 p-4 sm:p-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">추세(가격) × 매크로(원인) 정합성</h3>
+              <StatusBadge tone={trendMacroAlignment.tone}>{trendMacroAlignment.badge}</StatusBadge>
+            </div>
+            <div className="text-[14px] font-semibold text-[var(--text-primary)]">
+              {trendMacroAlignment.headline}
+            </div>
+            <p className="m-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+              {trendMacroAlignment.explanation}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {[trendMacroAlignment.priceGroup, trendMacroAlignment.macroGroup].map((grp) => (
+              <div
+                key={grp.label}
+                className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-3 py-2 text-[12px]"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[var(--text-primary)]">{grp.label}</div>
+                  <div className="tabular text-[11px] text-[var(--text-secondary)]">{grp.summaryText}</div>
+                </div>
+                <StatusBadge tone={grp.tone} className="shrink-0 px-1.5 py-0 text-[10.5px]">
+                  {grp.tone === 'good' ? '양호' : grp.tone === 'bad' ? '부담' : grp.tone === 'warn' ? '경계' : '보류'}
+                </StatusBadge>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {semiLeadership ? (
+          <div className="aio-card flex flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">주도주-지수 괴리 (반도체 vs 나스닥)</h3>
+                <StatusBadge
+                  tone={
+                    semiLeadership.state === 'semi_lagging_divergence'
+                      ? 'warn'
+                      : semiLeadership.state === 'semi_leading' || semiLeadership.state === 'broad_aligned'
+                        ? 'good'
+                        : semiLeadership.state === 'broad_weak'
+                          ? 'bad'
+                          : 'muted'
+                  }
+                >
+                  {semiLeadership.state === 'semi_lagging_divergence'
+                    ? '괴리 주의'
+                    : semiLeadership.state === 'semi_leading'
+                      ? '반도체 선행'
+                      : semiLeadership.state === 'broad_aligned'
+                        ? '동반 상회'
+                        : semiLeadership.state === 'broad_weak'
+                          ? '동반 약세'
+                          : '혼조'}
+                </StatusBadge>
+              </div>
+              <div className="text-[14px] font-semibold text-[var(--text-primary)]">{semiLeadership.headline}</div>
+              <p className="m-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">{semiLeadership.detail}</p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-[11.5px] tabular">
+                <span className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2 py-1 text-[var(--text-secondary)]">
+                  SOX-NDX 5일 격차{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    {semiLeadership.spread5dPp !== null
+                      ? `${semiLeadership.spread5dPp > 0 ? '+' : ''}${semiLeadership.spread5dPp.toFixed(1)}%p`
+                      : '—'}
+                  </strong>
+                </span>
+                <span className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-2 py-1 text-[var(--text-secondary)]">
+                  20일 격차{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    {semiLeadership.spread20dPp !== null
+                      ? `${semiLeadership.spread20dPp > 0 ? '+' : ''}${semiLeadership.spread20dPp.toFixed(1)}%p`
+                      : '—'}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+                {semiLeadership.indices.map((idx) => (
+                  <div
+                    key={idx.id}
+                    className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-2 py-1.5 text-[11px] tabular"
+                  >
+                    <div className="truncate font-semibold text-[var(--text-primary)]">{idx.label.split(' ')[0]}</div>
+                    <div className="mt-0.5 flex items-center justify-between text-[var(--text-secondary)]">
+                      <span>20일</span>
+                      <SignedPctText value={idx.vs20} decimals={1} className="text-[11px]" />
+                    </div>
+                    <div className="flex items-center justify-between text-[var(--text-secondary)]">
+                      <span>50일</span>
+                      <SignedPctText value={idx.vs50} decimals={1} className="text-[11px]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <details className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-3 py-2 text-[12px]">
+                <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">
+                  참고: 3대 조정·반등 유형별 선도 업종 회복 순서
+                </summary>
+                <div className="mt-2 grid grid-cols-1 gap-2 text-[11.5px]">
+                  {DRAWDOWN_ARCHETYPES.map((item) => (
+                    <div key={item.id} className="rounded-[var(--radius-control)] bg-[var(--bg-surface)] p-2.5">
+                      <div className="font-bold text-[var(--text-primary)]">{item.title}</div>
+                      <div className="mt-0.5 text-[var(--text-secondary)]">{item.trigger}</div>
+                      <div className="mt-1 text-[var(--text-primary)]">선도 흐름: {item.earlyLeaders}</div>
+                      <div className="mt-0.5 text-[var(--text-muted)]">확인 기준: {item.checkPoint}</div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            </div>
+          </div>
+        ) : null}
+      </section>
 
       {/* Full Daily Checkpoints + Rally/FTD/Distribution Days */}
       <MarketCheckpointsCard
@@ -427,6 +583,11 @@ export function MarketRegimeTab({
           {reboundInfo.hasHalfDayCaveat ? (
             <p className="m-0 text-[11px] text-[var(--status-warn)]">
               최근 구간에 NYSE 반일장(조기 마감)이 포함되어 거래량 증가 판단에 유의해야 합니다.
+            </p>
+          ) : null}
+          {brief.rallyTracking ? (
+            <p className="m-0 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              FTD 이후에는 휴장·반일장 저거래량 왜곡을 제외한 정규 거래량 회복과 주도주 50일선 방어 여부를 함께 확인합니다.
             </p>
           ) : null}
         </div>

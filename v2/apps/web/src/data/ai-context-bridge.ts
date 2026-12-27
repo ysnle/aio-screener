@@ -30,6 +30,8 @@ export interface BuildRichAiContextParams {
   readonly stocks: readonly ScreenerStockRow[];
   readonly activeStock: ScreenerStockRow | null;
   readonly activeDossier?: StockDossier | null;
+  readonly extraFacts?: readonly ObservationFact[];
+  readonly extraContext?: string;
   readonly includePortfolioStructure?: boolean;
   readonly trades?: readonly TradeRecord[];
 }
@@ -156,6 +158,8 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
     stocks,
     activeStock,
     activeDossier,
+    extraFacts: injectedFacts = [],
+    extraContext,
     includePortfolioStructure = false,
     trades = [],
   } = params;
@@ -321,6 +325,19 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
       connectedSources.push('포트폴리오 구조(비중만)');
       summaryParts.push(`[포트폴리오 구조] ${pfLine}`);
       for (const t of trades) allowedSymbols.add(t.symbol.toUpperCase());
+    }
+  }
+
+  // 9. Active Chart Workbench deterministic facts & summary (when launched from chart tools)
+  if (extraContext && extraContext.trim()) {
+    connectedSources.push('차트 도구 수치');
+    summaryParts.push(extraContext.trim());
+  }
+  if (injectedFacts.length > 0) {
+    extraFacts.push(...injectedFacts);
+    for (const f of injectedFacts) {
+      if (f.symbol) allowedSymbols.add(f.symbol.toUpperCase());
+      if (f.observation.kind === 'ok' && f.observation.asOf) allowedDates.add(f.observation.asOf);
     }
   }
 

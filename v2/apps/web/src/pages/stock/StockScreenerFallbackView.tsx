@@ -1,5 +1,7 @@
 import type { ScreenerStockRow } from '@aio/contracts';
 import { classifyTrend } from '@aio/domain';
+import { StockChartWorkbench } from '@/components/charts/StockChartWorkbench';
+import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import { formatFullDate, formatPct } from '@/lib/format';
 import type { StockTab } from './stock-metrics';
@@ -9,7 +11,7 @@ interface StockScreenerFallbackViewProps {
   readonly rowMatch: ScreenerStockRow;
   readonly activeTab: StockTab;
   readonly setTab: (tab: StockTab) => void;
-  readonly onAskAi?: (section?: string, prompt?: string) => void;
+  readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
 }
 
 export function StockScreenerFallbackView({
@@ -44,6 +46,17 @@ export function StockScreenerFallbackView({
           </button>
         ) : null}
       </div>
+
+      {activeTab === 'chart' ? (
+        <StockChartWorkbench
+          symbol={symbol}
+          market={rowMatch.market}
+          decimals={rowMatch.market === 'KR' ? 0 : 2}
+          fallbackBars={[]}
+          rowMatch={rowMatch}
+          onAskAi={onAskAi}
+        />
+      ) : null}
 
       <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="aio-card flex items-center justify-between gap-3 p-4">
@@ -123,7 +136,7 @@ export function StockScreenerFallbackView({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-muted)]">
           <span>
             {activeTab === 'chart'
-              ? '일봉 캔들 차트와 지지·저항선은 개별 상세 리포트가 생성된 종목에서 확인할 수 있습니다.'
+              ? '상단 워크벤치에서 Yahoo Finance 다년 일봉·주봉·월봉 차트와 원클릭 기술적 도구를 바로 사용할 수 있습니다.'
               : activeTab === 'financials'
                 ? '5개년 재무 표·SEC 공시·역 DCF 모델은 개별 상세 리포트가 생성된 종목에서 확인할 수 있습니다.'
                 : '내 논지 & 복기 탭에서는 리포트 생성 여부와 관계없이 바로 투자 가설을 기록할 수 있습니다.'}

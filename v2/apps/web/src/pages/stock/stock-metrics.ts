@@ -1,4 +1,4 @@
-import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
+import type { OhlcvBar, ScreenerStockRow, StockDossier } from '@aio/contracts';
 import {
   adrPctOf,
   classifyTrend,
@@ -37,7 +37,7 @@ export interface LiveDupontState {
 }
 
 export function computeStockTechnicals(
-  bars: StockDossier['recentBars'],
+  bars: readonly OhlcvBar[],
   rowMatch: ScreenerStockRow | null,
 ) {
   if (bars.length === 0) return null;

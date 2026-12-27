@@ -8,6 +8,8 @@ export * from './market/regime';
 export * from './market/macro';
 export * from './fundamental/valuation';
 export * from './technical/indicators';
+export * from './technical/chart-tools';
 export * from './portfolio/ledger';
 export * from './portfolio/valuation';
+export * from './portfolio/rebalance';
 export * from './ai/claim-verifier';
