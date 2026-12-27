@@ -114,7 +114,7 @@ function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal | undefined, 
 async function fetchValidatedJson<T>(
   cacheKey: string,
   relPath: string,
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  schema: z.ZodType<T, unknown>,
   options: { readonly signal?: AbortSignal; readonly allowMissing?: boolean; readonly bypassCache?: boolean } = {},
 ): Promise<T | null> {
   if (!options.bypassCache && cache.has(cacheKey)) {
