@@ -76,41 +76,6 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      # Stage the reviewed registry edition outside the checkout. No write token or auto-commit.
-      - name: Prepare December identity corrections for review
-        if: github.event_name == 'push'
-        run: |
-          edition="$RUNNER_TEMP/edition"
-          mkdir -p "$edition/public-data"
-          git archive HEAD scripts/sync-screener-universe.mjs scripts/lib/{classic-registries,repo-fs}.mjs content/registries/screener-db.json | tar -x -C "$edition"
-          cd "$edition"
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const file = 'content/registries/screener-db.json';
-          const db = JSON.parse(fs.readFileSync(file));
-          const find = sym => db.rows.find(row => row.sym === sym);
-          if (!find('BKH') && !find('IRDM') && !find('MKTX')) process.exit(0);
-          assert.equal(find('BKH')?.name, 'Black Hills');
-          assert.equal(find('IRDM')?.name, 'Iridium');
-          assert.equal(find('MKTX')?.name, 'MarketAxess');
-          assert.equal(find('HZN'), undefined);
-          // SEC 0001104659-26-127601, 0001753926-26-002444, 0001193125-26-502190.
-          Object.assign(find('BKH'), { sym: 'HZN', name: 'Bright Horizon Energy', index: 'NYSE' });
-          db.rows = db.rows.filter(row => !['IRDM', 'MKTX'].includes(row.sym));
-          fs.writeFileSync(file, JSON.stringify(db, null, 2) + '\n');
-          NODE
-          node scripts/sync-screener-universe.mjs
-          node scripts/sync-screener-universe.mjs --check
-      - name: Upload registry candidate for review
-        if: github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: registry-candidate
-          path: |
-            ${{ runner.temp }}/edition/content/registries/screener-db.json
-            ${{ runner.temp }}/edition/public-data/screener-universe.json
-          retention-days: 1
       # v59.78 (automation audit 2026-11-08): a red code merge used to refuse every refresh release on top of it, so the
       # live data froze until the code was fixed (11/07 09:26-12:03Z and 13:25-16:45Z, 11/08 from 07:12Z). Now the code
       # under the refresh commit is either green (direct), still in CI (wait), or red: then the data rides on the newest

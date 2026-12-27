@@ -196,18 +196,16 @@ await section('producer', async () => {
   const laterAsk = stub([answer(GOOD)]);
   const laterRun = await run({ request: laterAsk.request, previous: blocked.result, nowMs: Date.parse('2026-11-19T00:30:00Z') + SCREEN_READING_VALIDATION_HOLD_MS });
   check('v60.95 a key the validator blocked is asked again once the hold has passed', laterAsk.prompts.length === 1 && laterRun.result.readings.signal.status === 'verified');
-  // Four figures in one sentence: style. One rewrite is asked for; the reading is published either way.
+  // Four figures in one sentence: style. Drop it locally when the remainder validates.
   const DENSE = GOOD.replace('-4.25% 아래입니다. VIX는', '-4.25% 아래이고 VIX는');
   const denseVerdict = validateScreenReading(DENSE, buildScreenPacket('signal', FIXTURE));
   check('v60.95 a sentence with more than three figures is a style reason, not a blocking issue', DENSE !== GOOD && !denseVerdict.issues.length && denseVerdict.style[0]?.startsWith('sentence-numbers:') && denseVerdict.warnings.includes('sentence-numbers') && !validateScreenReading(GOOD, buildScreenPacket('signal', FIXTURE)).style.length, JSON.stringify(denseVerdict));
-  const rewrite = stub([answer(DENSE), answer(GOOD)]);
-  const rewritten = await run({ request: rewrite.request });
-  check('v60.95 a dense reading is rewritten once and the rewrite is published', rewrite.prompts.length === 2 && /한 문장에는 수치를 3개까지/.test(rewrite.prompts[1]) && rewritten.result.readings.signal.text === GOOD && !rewritten.result.readings.signal.warnings.includes('sentence-numbers'));
-  const worse = stub([answer(DENSE), answer(`${GOOD} 지금은 분할 매수하세요.`)]);
-  const kept = await run({ request: worse.request });
+  const denseRequest = stub([answer(DENSE)]);
+  const kept = await run({ request: denseRequest.request });
+  check('v61.21 a verified reading costs one request even with a density warning', denseRequest.prompts.length === 1 && kept.requests === 1);
   // v61.02: the face never prints a sentence over three figures, so the first reading is published without it.
   const denseLeft = kept.result.readings.signal.text || '';
-  check('v60.95 a rewrite that comes back blocked leaves the first, publishable reading in place', kept.result.readings.signal.status === 'verified' && denseLeft.length > 0 && denseVerdict.text === denseLeft && !denseLeft.includes('아래이고 VIX는') && kept.result.readings.signal.warnings.includes('sentence-numbers') && kept.result.readings.signal.warnings.includes('dense-sentence-dropped'), denseLeft);
+  check('v61.21 only the validated remainder of a dense reading is published', kept.result.readings.signal.status === 'verified' && denseLeft.length > 0 && denseVerdict.text === denseLeft && !denseLeft.includes('아래이고 VIX는') && kept.result.readings.signal.warnings.includes('sentence-numbers') && kept.result.readings.signal.warnings.includes('dense-sentence-dropped'), denseLeft);
   const down = stub([answer(null)]);
   let state = (await run({ request: down.request })).result;
   check('v60.31 a provider failure is blocked with its reason and an attempt count (no retry inside the run)', state.readings.signal.reason === 'provider-timeout' && state.readings.signal.attempts === 1 && down.prompts.length === 1);

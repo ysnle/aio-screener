@@ -5,6 +5,25 @@
 // those steps is wrapped here; meta.aiUsage publishes counts and short reason codes only (never prompt or model text).
 import { postSharedAi, requestSharedAnalysis, requestWorkersAiTranslation, resolveSharedAiConfig, sharedAiUsage } from '../lib/ai-shared-analysis.mjs';
 
+import { estimateAiCostUsd } from '../../src/domain/briefing/event-briefs.js';
+
+// Public pipeline receipts only. Screen, investigation and event calls have separate search-aware ledgers.
+// Recompute from cumulative tokens to avoid rounding a small translation on every refresh.
+export function monthlyPipelineUsage(receipt, prior, generatedAt) {
+  const month = generatedAt.slice(0, 7);
+  const carry = prior?.month === month ? prior : null;
+  const purposes = {};
+  for (const key of ['market-analysis', 'headline-translation', 'slot-summary']) {
+    const row = {};
+    for (const field of ['requests', 'inputTokens', 'outputTokens']) {
+      const old = carry?.purposes?.[key]?.[field];
+      row[field] = (Number.isSafeInteger(old) && old > 0 ? old : 0) + (receipt.purposes[key]?.[field] || 0);
+    }
+    purposes[key] = { ...row, estimatedUsd: estimateAiCostUsd(row) };
+  }
+  return { month, since: carry?.since || generatedAt, purposes };
+}
+
 export const AI_USAGE_SCHEMA = 'aio-pipeline-ai-usage.v1';
 const REASON = /^[a-z0-9:-]{1,64}$/;
 
@@ -13,11 +32,13 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
   const steps = {};
   // A billing refusal applies to this account, not an individual prompt.
   // Stop only this run's paid lane. A new receipt probes again after a top-up.
-  let creditRefusal = null;
-  const skipPaid = () => ({ text: null, payload: null, usage: null, skipped: true, reason: creditRefusal });
+  // A scheduled run can also encounter a paid batch whose publication failed.
+  // Only skip paid requests; data collection and Workers AI continue independently.
+  let paidHold = env.AIO_UNPUBLISHED_BATCH === 'true' ? 'unpublished-batch-cooldown' : null;
+  const skipPaid = () => ({ text: null, payload: null, usage: null, skipped: true, reason: paidHold });
   const step = (purpose) => (steps[purpose] ||= { requests: 0, ok: 0, failures: {} });
   const count = (purpose, ok, reason, usage = null) => {
-    if (reason === 'provider-http-400-credit-balance-exhausted') creditRefusal = reason;
+    if (reason === 'provider-http-400-credit-balance-exhausted') paidHold = reason;
     const row = step(purpose);
     row.requests += 1;
     // Token counts per step (the provider's usage block; counts only). Input tokens per request is the cost
@@ -31,14 +52,14 @@ export function createAiUsage({ env = process.env, fetchImpl = undefined } = {})
   };
   // Returns null when the Worker is not configured, so each step keeps its own "not configured" path.
   const shared = (purpose) => (configured ? async (prompt) => {
-    if (creditRefusal) return skipPaid();
+    if (paidHold) return skipPaid();
     const result = await requestSharedAnalysis(prompt, { env, purpose, ...(fetchImpl ? { fetchImpl } : {}) });
     count(purpose, !!result?.text, result?.reason, result?.usage || null);
     return result;
   } : null);
   // A whole Messages response (the investigation's tool rounds read tool calls and citations from it).
   const sharedResponse = (purpose) => (configured ? async (body) => {
-    if (creditRefusal) return skipPaid();
+    if (paidHold) return skipPaid();
     const result = await postSharedAi(body, { env, purpose, ...(fetchImpl ? { fetchImpl } : {}) });
     const usage = result.payload ? sharedAiUsage(result.payload) : null;
     count(purpose, !!result.payload, result.reason, usage);

@@ -86,7 +86,7 @@ export function parseNasdaqListed(text) {
     marketCategory: row['Market Category'] || null,
     financialStatus: row['Financial Status'] && row['Financial Status'] !== 'N' ? row['Financial Status'] : null
   }));
-  return { fileCreatedAt, listed: rows.length, rows: common };
+  return { fileCreatedAt, listed: rows.length, listedSymbols: new Set(rows.map(row => row.Symbol?.toUpperCase()).filter(Boolean)), rows: common };
 }
 
 // otherlisted.txt maps NYSE/NYSE American/Cboe listings; only used to resolve iShares' compact share-class tickers
@@ -175,20 +175,33 @@ export function buildExtendedUniverse({ iwm = null, iwmError = null, nasdaq = nu
   };
 
   // Russell 2000
+  // The fund can carry residual assets as Nasdaq equities long after delisting.
+  // Only reconcile against a healthy directory; preserve the original rows on source failure.
+  const reconciled = !nasdaqError && nasdaq?.rows?.length >= floors.nasdaq && nasdaq.listedSymbols instanceof Set
+    && nasdaq.fileCreatedAt?.slice(0, 10) >= iwm?.asOf && Array.isArray(other?.rows) && other.rows.length > 0;
+  const unlisted = [];
   let r2000 = new Map();
   let r2000Source;
   const iwmRows = Array.isArray(iwm?.rows) ? iwm.rows : [];
   if (!iwmError && iwmRows.length >= floors.r2000) {
+    // Apply the source floor to the reconciled list as well.
     for (const row of iwmRows) {
       const sym = resolveListedSymbol(row.ticker, listingBySym, listingByCompact);
       if (!sym || r2000.has(sym)) continue;
       const listing = listingBySym.get(sym);
+      if (reconciled && !listing && !nasdaq.listedSymbols.has(sym) && row.exchange?.toUpperCase() === 'NASDAQ') {
+        unlisted.push(sym);
+        continue;
+      }
       r2000.set(sym, { sym, name: row.name || listing?.name || sym, sector: row.sector || null, exchange: listing?.exchange || row.exchange || null });
     }
-    r2000Source = sourceEntry('CURRENT', { asOf: iwm.asOf || null, fetchedAt: now, rows: r2000.size, floor: floors.r2000 });
+  }
+  if (r2000.size >= floors.r2000) {
+    r2000Source = sourceEntry('CURRENT', { asOf: iwm.asOf || null, fetchedAt: now, rows: r2000.size, floor: floors.r2000, unlisted: unlisted.sort() });
   } else {
+    const accepted = r2000.size;
     r2000 = previousMembers(MEMBERSHIP_TAGS.R2000);
-    const reason = iwmError ? String(iwmError) : `parsed ${iwmRows.length} equity rows, below the ${floors.r2000} floor`;
+    const reason = iwmError ? String(iwmError) : `accepted ${accepted} of ${iwmRows.length} equity rows, below the ${floors.r2000} floor`;
     r2000Source = sourceEntry(r2000.size ? 'RETAINED' : 'UNAVAILABLE', { asOf: previousSources.r2000?.asOf || null, fetchedAt: previousSources.r2000?.fetchedAt || null, rows: r2000.size, floor: floors.r2000, reason });
   }
 

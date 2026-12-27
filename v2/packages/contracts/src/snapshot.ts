@@ -1014,6 +1014,9 @@ export const ScreenerSnapshotSchema = z.object({
   funnel: ScreenerFunnelSchema,
   retDatesByMarket: z.record(z.string(), z.array(IsoDaySchema)).optional(),
   rows: z.array(ScreenerStockRowSchema),
+  shortHistories: z.array(z.object({
+    symbol: z.string().min(1), through: IsoDaySchema, sessions: z.number().int().positive().max(29),
+  })).optional(),
 });
 export type ScreenerSnapshot = z.infer<typeof ScreenerSnapshotSchema>;
 

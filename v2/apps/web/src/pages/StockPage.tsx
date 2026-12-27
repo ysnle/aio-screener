@@ -124,10 +124,14 @@ export function StockPage({
   }
 
   if (!published && !rowMatch) {
+    const short = screenerResource.data?.core.shortHistories?.find(item => item.symbol === symbol);
     return (
       <DataBoundary status={screenerResource.status} retry={screenerResource.retry} error={screenerResource.error}>
         <section className="aio-card m-4 p-5">
-          <p>이번 자료에서 종목을 확인할 수 없습니다.</p>
+          {short ? <p>{symbol}은 {short.through}까지 종가가 {short.sessions}거래일분 확인됐습니다. 가격 지표를 계산하려면 최소 30거래일이 필요합니다.</p>
+            : symbol === 'BKH' ? <p>Black Hills는 <Link to="/stock/HZN">Bright Horizon Energy (HZN)</Link>로 변경됐습니다.</p>
+            : symbol === 'IRDM' || symbol === 'MKTX' ? <p>{symbol}은 인수 완료로 거래가 종료됐습니다. 기존 거래 내역은 유지됩니다.</p>
+            : <p>이번 자료에서 종목을 확인할 수 없습니다.</p>}
           <Link to="/stock">종목 다시 찾기</Link>
         </section>
       </DataBoundary>

@@ -208,6 +208,11 @@ describe('convertColumnarHistory & latestValid', () => {
 describe('buildScreenerSnapshots diff compatibility & range52 without price', () => {
   it('does not manufacture a previous session from returns and computes range52 algebraically', () => {
     const bundle = buildScreenerSnapshots({
+      shortHistories: {
+        SHORT: { through: '2026-12-18', sessions: 29 },
+        FUTURE: { through: '2026-12-21', sessions: 3 },
+        IBKR: { through: '2026-12-18', sessions: 2 },
+      },
       snapshotId: 'test-snap',
       fallbackAsOf: asIsoDay('2026-12-18')!,
       registries: {
@@ -231,6 +236,8 @@ describe('buildScreenerSnapshots diff compatibility & range52 without price', ()
         },
       },
     });
+    expect(bundle.core.shortHistories).toEqual([{ symbol: 'SHORT', through: '2026-12-18', sessions: 29 }]);
+    expect(bundle.core.rows.some(row => row.symbol === 'SHORT')).toBe(false);
     expect(bundle).not.toHaveProperty('prev');
     expect(bundle.core.previousAsOf).toBeNull();
     expect(bundle.core.freshness).toBe('fresh');

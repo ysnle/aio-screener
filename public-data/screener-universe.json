@@ -6,8 +6,8 @@
   "replaceAfterDays": 90,
   "source": "js/aio-data.js curated identity universe; public-data/screener.json runtime enrichment",
   "note": "정적 유니버스는 심볼·이름·섹터·지수만 보관하며 signal/memo/mcap/rsi는 런타임 산출물로만 채운다.",
-  "recordCount": 1155,
-  "uniqueSymbols": 1155,
+  "recordCount": 1153,
+  "uniqueSymbols": 1153,
   "duplicateSymbols": 0
  },
  "universe": [
@@ -1080,12 +1080,6 @@
    "name": "BlackSky",
    "sector": "Technology",
    "index": "RUSSELL2000"
-  },
-  {
-   "sym": "IRDM",
-   "name": "Iridium",
-   "sector": "Communication Services",
-   "index": "NASDAQ"
   },
   {
    "sym": "VSAT",
@@ -2646,12 +2640,6 @@
    "name": "Packaging Corp",
    "sector": "Materials",
    "index": "SP500"
-  },
-  {
-   "sym": "MKTX",
-   "name": "MarketAxess",
-   "sector": "Financials",
-   "index": "NASDAQ"
   },
   {
    "sym": "LYV",
@@ -6487,10 +6475,10 @@
    "index": "SP400"
   },
   {
-   "sym": "BKH",
-   "name": "Black Hills",
+   "sym": "HZN",
+   "name": "Bright Horizon Energy",
    "sector": "Utilities",
-   "index": "SP400"
+   "index": "NYSE"
   },
   {
    "sym": "NYT",
@@ -6997,6 +6985,6 @@
    "index": "KOSPI"
   }
  ],
- "generatedFrom": "js/aio-data.js:SCREENER_DB",
+ "generatedFrom": "content/registries/screener-db.json:SCREENER_DB",
  "generatedBy": "scripts/sync-screener-universe.mjs"
 }

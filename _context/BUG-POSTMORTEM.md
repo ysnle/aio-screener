@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-26
+last_verified: 2026-12-27
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3131 - v61.21 - 시장 분석 등 유료 자동화 일부가 월 비용 보고에서 누락 (2026-12-27)
+
+- symptom/reproduction: 화면 해설과 이벤트 비용만 합쳐 갱신 자동화 비용을 과소 표시했다.
+- root_cause: 시장 분석·번역·요약은 한 번의 실행 단위로만 남고 조사 원장은 합계에 연결되지 않았다.
+- fix: 세 항목의 월 누적 토큰과 집계 시작일을 보존하고 시장 조사·해설·이벤트를 각각 한 번씩 더한다. 검증된 문장은 유료 재작성을 생략한다.
+- violated_rule: R681 월 경고 예산과 지출 확인
+- prevention: 월 경계·중복 합산과 문장 정리 후 호출 횟수를 검사한다.
+- verification/residual: 2026-12-17 이후 실제 게시 영수증 대조. 합산·검증·거래일 회귀 검사.
+- files: scripts/producer/ai-usage.mjs, scripts/ai-ops-health.mjs, scripts/fetch-data.mjs
 
 ## P3130 - v61.20 - 선행 작업이 끝나기 전 스크리너와 시장 갱신이 서로의 대기를 취소 (2026-12-26)
 

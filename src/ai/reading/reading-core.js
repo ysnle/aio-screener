@@ -339,7 +339,7 @@ const ISSUE_TEXT = Object.freeze({
   'trade-instruction': () => '매수·매도 지시가 있습니다. 조건을 단 설명으로 바꾸세요.',
   'probability-claim': () => '% 확률을 썼습니다. 확률 수치 없이 쓰세요.',
   'too-long': (detail) => `너무 깁니다${String(detail || '').includes('/') ? `(지금 ${detail.split('/')[0]}자, 한도 ${detail.split('/')[1]}자)` : ''}. 블록마다 230자 안으로, 이 화면의 블록 수 안에서 줄이세요. 수치와 곁가지 사실을 덜어 내면 됩니다.`,
-  // A style reason (the producer asks for one rewrite on it and publishes either way): three figures a sentence at most.
+  // A style reason (the producer cleans it locally): three figures a sentence at most.
   'sentence-numbers': (detail) => `한 문장에 수치가 네 개 이상입니다${detail ? `(${detail}개)` : ''}. 한 문장에는 수치를 3개까지만 쓰고, 나머지는 빼거나 문장을 나누세요.`,
   'too-short': () => '너무 짧습니다. 3~5문장으로 쓰세요.',
   'too-many-blocks': () => '블록이 이 화면에 허용된 수보다 많습니다. 안내에 적힌 블록 수로 쓰세요.',

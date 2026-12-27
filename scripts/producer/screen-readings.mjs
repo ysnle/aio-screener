@@ -104,15 +104,12 @@ export async function genScreenReadings({ data = null, history = [], previous = 
     add(answer.usage);
     let verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
     let retried = false;
-    // One rewrite on a blocking issue or on a style reason. A rewrite of a publishable reading that comes back blocked or
-    // empty is dropped for the first answer.
-    if (answer.text && (verdict.issues.length || verdict.style?.length) && requests < maxRequests) {
+    // The validator already removes dense sentences. Retry only when the remaining text fails.
+    if (answer.text && verdict.issues.length && requests < maxRequests) {
       retried = true;
-      const first = verdict.issues.length ? null : { answer, verdict };
       answer = await ask(buildScreenReadingRetryPrompt(prompt, { issues: [...verdict.issues, ...(verdict.style || [])] }));
       add(answer.usage);
       verdict = answer.text ? validateScreenReading(answer.text, packet) : null;
-      if (first && (!answer.text || verdict.issues.length)) ({ answer, verdict } = first);
     }
     const estimatedUsd = estimateAiCostUsd(usage);
     if (answer.text && verdict && !verdict.issues.length) {

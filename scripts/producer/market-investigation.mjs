@@ -116,6 +116,11 @@ export async function genMarketInvestigation({ data = null, history = [], previo
   const linked = linkedHeadlines(ledgerDay, selection.leads);
   const message = buildLeadMessage({ session, leads: selection.leads, linked, sequence, clusters: headlineClusterLines(ledgerDay.facts, { max: INVESTIGATION_CLUSTERS }) });
   const run = await runInvestigation({ request, runTool: runner, message, corpus: [message], nowMs });
+  // A local cooldown does not consume a provider attempt or an investigation.
+  if (run.requests === 0 && !run.answer) {
+    const reason = reasonCode(run.reason, 'unpublished-batch-cooldown');
+    return { result: retainOr(reason, { attempts: heldAttempts }), outcome: reason, requests: 0 };
+  }
   const usage = { ...run.usage };
   let requests = run.requests;
   let verdict = run.answer ? validateInvestigation(run.answer, { corpus: run.corpus, session, cited: run.cited, nowMs }) : null;

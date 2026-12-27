@@ -22,7 +22,7 @@ import { atomicWriteFile } from './lib/atomic-write.mjs';
 import { deriveFedPolicyRate } from './lib/official-calendars.mjs';
 import { collectRotationHistory } from './lib/rotation-history.mjs';
 import { resolveSharedAiConfig } from './lib/ai-shared-analysis.mjs';
-import { createAiUsage, marketAnalysisOutcome } from './producer/ai-usage.mjs';
+import { createAiUsage, monthlyPipelineUsage, marketAnalysisOutcome } from './producer/ai-usage.mjs';
 import { genScreenReadings, screenReadingsOutcome } from './producer/screen-readings.mjs';
 import { genMarketInvestigation } from './producer/market-investigation.mjs';
 import { sealMarketTimeline, summarizeMarketTimeline } from './lib/market-timeline.mjs';
@@ -259,6 +259,7 @@ async function main() {
     .catch((error) => `summary-error:${String(error?.message || error).slice(0, 80)}`);
   aiUsage.note('slot-summary', data.meta.marketTimelineSummary || 'not-due');
   data.meta.aiUsage = aiUsage.receipt();
+  data.meta.aiUsage.monthly = monthlyPipelineUsage(data.meta.aiUsage, previous?.meta?.aiUsage?.monthly, data.meta.generatedAt);
   console.log(`[fetch-data] market timeline: sealed ${timelineRun.sealed.length ? timelineRun.sealed.join(',') : 'none'}; summary ${data.meta.marketTimelineSummary || 'not-due'}`);
   applySnapshotCycleMeta(data.meta, { marketSnapshotInfo, marketSnapshotForConsumers, quoteCount: quotes.length, requiredQuoteCount: CORE_SYMBOLS.length });
 

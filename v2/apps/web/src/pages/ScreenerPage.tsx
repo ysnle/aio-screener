@@ -934,6 +934,21 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         ) : null}
       </div>
 
+      {market === 'US' && core?.shortHistories?.length ? (
+        <details className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[13px] text-[var(--text-secondary)]">
+          <summary className="cursor-pointer py-3">미국 확장 종목 중 거래 이력이 짧은 {core.shortHistories.length}개</summary>
+          <p>가격 지표를 계산하려면 종가가 최소 30거래일분 필요합니다. 날짜는 마지막으로 확인한 종가 기준입니다.</p>
+          <ul className="my-3 grid max-h-48 gap-2 overflow-auto sm:grid-cols-2 lg:grid-cols-3">
+            {core.shortHistories.map(item => (
+              <li key={item.symbol} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--bg-base)] px-3 py-2 tabular-nums">
+                <strong className="text-[var(--text-primary)]">{item.symbol}</strong>
+                <span>{item.sessions}거래일 · {item.through}{item.through < core.asOf ? ' · 지연' : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
       {/* Multi-Stock Comparison Drawer (up to 5 stocks) */}
       {compareOpen ? (
         <ScreenerCompareModal

@@ -272,6 +272,7 @@ export function buildScreenerSnapshots(params: {
   readonly snapshotId: string;
   readonly screenerFile: V1ScreenerFile;
   readonly registries: ScreenerBuildRegistries;
+  readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
   readonly fallbackAsOf: IsoDay;
   readonly expectedSession?: IsoDay | null;
   readonly historyCloseFallback?: ReadonlyMap<string, number>;
@@ -500,7 +501,14 @@ export function buildScreenerSnapshots(params: {
     if (valid.length > 0) retDatesByMarket[mKey.toUpperCase()] = valid;
   }
 
+  // These dates explain why a listing has no rank. Never add them to the factor universe.
+  const shortHistories = Object.entries(params.shortHistories ?? {}).flatMap(([symbol, obs]) => {
+    const through = asIsoDay(obs?.through);
+    return through && through <= usSession && Number.isInteger(obs.sessions) && obs.sessions > 0 && obs.sessions < 30
+      && !screenerFile.data?.[symbol] ? [{ symbol, through, sessions: obs.sessions }] : [];
+  });
   const core = ScreenerSnapshotSchema.parse({
+    ...(shortHistories.length ? { shortHistories } : {}),
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     snapshotId,
     market: 'US',

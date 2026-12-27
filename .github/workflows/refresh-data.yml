@@ -148,6 +148,23 @@ jobs:
           node -e "const a=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!a||a.collectionMode==='SOURCE_TEMPLATE_ONLY'||!a.windows?.['7d']) process.exit(1)" "$RUNNER_TEMP/operations-slo-window.json"
           cp "$RUNNER_TEMP/operations-slo-window.json" public-data/operations-slo-window.json
 
+      # A rejected publication leaves the old data.json in place. Don't pay for the same batch
+      # every 30 minutes while the publisher is down. Cache a flag only, never AI output.
+      - name: Identify scheduled publication base
+        id: batch-base
+        if: github.event_name == 'schedule' || inputs.trigger == 'scheduler'
+        run: echo "key=aio-unpublished-v1-$(( $(date -u +%s) / 10800 ))-${{ hashFiles('public-data/data.json') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an unpublished paid batch
+        id: replay
+        if: steps.batch-base.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          lookup-only: true
+          path: .cache/aio-unpublished.flag
+          key: ${{ steps.batch-base.outputs.key }}
+
       - name: Fetch market data
         id: fetch-market
         env:
@@ -156,7 +173,19 @@ jobs:
           AIO_AUTOMATION_TOKEN: ${{ secrets.AIO_AUTOMATION_TOKEN }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
           AIO_OBSERVE_PROXY_HEALTH: '1'
+          AIO_UNPUBLISHED_BATCH: ${{ steps.replay.outputs.cache-hit }}
         run: node scripts/fetch-data.mjs
+
+      - name: Record whether this candidate consumed paid tokens
+        id: paid-candidate
+        if: steps.batch-base.outputs.key != '' && steps.fetch-market.outcome == 'success'
+        continue-on-error: true
+        run: |
+          if ! git diff --quiet HEAD -- public-data/data.json && jq -e '(.meta.aiUsage.inputTokens // 0) + (.meta.aiUsage.outputTokens // 0) > 0' public-data/data.json >/dev/null; then
+            mkdir -p .cache
+            echo 1 > .cache/aio-unpublished.flag
+            echo "remember=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # P1719: rejected AI market-reading attempts stay out of the repository and of Pages; the producer writes this run's
       # attempts to $RUNNER_TEMP and they are kept here for a few days (the job log carries the issue list and text too).
@@ -611,6 +640,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_RETRY: ${{ inputs.retry }}
         run: node scripts/publish-data-commit.mjs --set refresh-data --candidate "$RUNNER_TEMP/aio-refresh-data-candidate.json" --retry "${DISPATCH_RETRY:-}"
+
+      - name: Cool down duplicate paid work until the base or UTC window changes
+        if: always() && steps.paid-candidate.outputs.remember == 'true' && (steps.commit.outcome != 'success' || steps.commit.outputs.collision == 'true')
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/aio-unpublished.flag
+          key: ${{ steps.batch-base.outputs.key }}
+
+      - name: Report published automation usage band
+        if: steps.commit.outcome == 'success' && steps.commit.outputs.collision != 'true'
+        continue-on-error: true
+        run: node scripts/ai-ops-health.mjs --summary >> "$GITHUB_STEP_SUMMARY"
 
       # v57.92 (audit W03): the marker was restored above but never written or saved, so after a quiet SEC day the
       # artifact clock alone kept the daily lane "due" on every 30-minute cycle. It is written only after the daily

@@ -920,6 +920,17 @@ for (const group of Object.values(manifest.groups)) {
       && propertyIds.every((id) => allGates.get(id)?.inputClass === 'property' || allGates.get(id)?.propertySections === true), `status=${propertyListed.status} ids=${propertyIds.join(',')}`);
   const refreshWorkflow = load(readFileSync('.github/workflows/refresh-data.yml', 'utf8'));
   const refreshSteps = Object.values(refreshWorkflow.jobs || {}).flatMap((job) => job.steps || []);
+  const guard = refreshSteps.find(step => step.id === 'batch-base');
+  const lookup = refreshSteps.find(step => step.id === 'replay');
+  const remember = refreshSteps.find(step => step.with?.path === '.cache/aio-unpublished.flag' && step.uses?.startsWith('actions/cache/save@'));
+  const market = refreshSteps.find(step => step.id === 'fetch-market');
+  check('a failed publication suppresses only duplicate scheduled paid requests, with a bounded cache lookup and no model content',
+    guard?.if?.includes("inputs.trigger == 'scheduler'") && guard.run.includes("hashFiles('public-data/data.json')") && guard.run.includes('10800') &&
+    lookup?.with?.['lookup-only'] === true && lookup.with.key === remember?.with?.key && market?.env?.AIO_UNPUBLISHED_BATCH?.includes('steps.replay.outputs.cache-hit') &&
+    refreshSteps.indexOf(lookup) < refreshSteps.indexOf(market) &&
+    refreshSteps.findIndex(step => step.id === 'paid-candidate') > refreshSteps.indexOf(market) &&
+    refreshSteps.findIndex(step => step.id === 'paid-candidate') < refreshSteps.findIndex(step => step.id === 'commit') &&
+    refreshSteps.indexOf(remember) > refreshSteps.findIndex(step => step.id === 'commit'));
   const propertyStep = refreshSteps.find((step) => step.id === 'code-properties');
   const commitStep = refreshSteps.find((step) => step.id === 'commit');
   check('2026-12-03 refresh-data runs the property report in its own non-blocking step',

@@ -12,6 +12,7 @@ import { detectMarket, expandRowDefaults, type V1ScreenerFile } from './screener
 import type { V1Sp500WeightsFile } from './themes-builder';
 
 export interface V1ScreenerExtendedFile {
+  readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
   readonly identity?: readonly {
     readonly sym?: string;
     readonly membership?: readonly string[];

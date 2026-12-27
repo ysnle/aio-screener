@@ -112,6 +112,11 @@ check('v57.81 merge: Russell share-class ticker resolved through the listing dir
 check('v57.81 merge: a stock in both lists carries both tags, Russell first, with the fund sector',
   same(bySym.get('CRDO')?.membership, ['RUSSELL2000', 'NASDAQ']) && bySym.get('CRDO')?.index === 'RUSSELL2000' && bySym.get('CRDO')?.sector === 'Technology' && same(bySym.get('ADRX')?.membership, ['NASDAQ']) && bySym.get('ADRX')?.sector === null);
 check('v57.81 merge: both sources CURRENT with counts', first.usable && first.payload.meta.sources.r2000.status === 'CURRENT' && first.payload.meta.sources.nasdaq.status === 'CURRENT' && first.payload.meta.counts.extended === first.payload.universe.length);
+const residual = { ...iwm, asOf: '2026-10-14', rows: [...iwm.rows, { ticker: 'RESIDUAL', name: 'FORMER ISSUER', exchange: 'NASDAQ' }] };
+const reconcile = (nasdaqError) => buildExtendedUniverse({ iwm: residual, nasdaq, nasdaqError, other, floors: smallFloors }).payload;
+check('residual fund positions require a complete directory before exclusion',
+  reconcile(null).meta.sources.r2000.unlisted.includes('RESIDUAL') &&
+  !reconcile(null).universe.some(r => r.sym === 'RESIDUAL') && reconcile('down').universe.some(r => r.sym === 'RESIDUAL'));
 const iwmDown = buildExtendedUniverse({ iwm: null, iwmError: 'HTTP 403', nasdaq, other, previous: first.payload, coreSymbols: ['AAPL'], floors: smallFloors });
 const iwmDownR2000 = iwmDown.payload.universe.filter((row) => row.membership.includes('RUSSELL2000')).map((row) => row.sym).sort();
 check('v57.81 retain: a failed Russell fetch keeps the previous members (RETAINED, previous as-of, reason)',

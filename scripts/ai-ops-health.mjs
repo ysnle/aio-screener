@@ -75,7 +75,7 @@ export function evaluateAiOpsHealth({
     alerts.push(`screenReadings blocked ${blockedScreens.length}/${screenEntries.length} (${blockedScreens.map((s) => `${s.screen}:${s.reason || 'blocked'}`).join(', ')})`);
   } else if (blockedScreens.length > 0) {
     warnings.push(`screenReadings blocked ${blockedScreens.length}/${screenEntries.length} (${blockedScreens.map((s) => `${s.screen}:${s.issues.join('+') || s.reason || 'blocked'}`).join(', ')})`);
-    recommendations.push('차단된 screenReadings는 thinking: "disabled" + maxOutputTokens: 2000 적용 후 다음 refresh-data.yml 실행에서 자동 복구됩니다.');
+    recommendations.push('차단 사유를 확인하세요. 잔액 부족이면 유료 응답이 재개될 때까지 해설을 갱신할 수 없습니다.');
   }
 
   if (outputBloatScreens.length > 0) {
@@ -115,10 +115,14 @@ export function evaluateAiOpsHealth({
       : null;
 
   // 5. Combined monthly budget estimate (same active month when aligned)
-  const activeMonth = srMonth || ebMonth || null;
+  const activeMonth = new Date(nowMs).toISOString().slice(0, 7);
+  const investigationUsd = Number(dataJson?.marketInvestigation?.ledger?.[activeMonth]?.estimatedUsd) || 0;
+  const monthly = aiUsage?.monthly?.month === activeMonth ? aiUsage.monthly : null;
+  const additionalUsd = ['market-analysis', 'headline-translation', 'slot-summary']
+    .reduce((sum, key) => sum + (Number(monthly?.purposes?.[key]?.estimatedUsd) || 0), 0);
   const srUsd = srMonth === activeMonth ? (Number(srCurrent?.estimatedUsd || 0) || 0) : 0;
   const ebAlignedUsd = ebMonth === activeMonth ? ebUsd : 0;
-  const trackedBatchUsd = roundUsd(srUsd + ebAlignedUsd);
+  const trackedBatchUsd = roundUsd(srUsd + ebAlignedUsd + investigationUsd + additionalUsd);
   const targetPct = Math.round((trackedBatchUsd / AI_OPS_THRESHOLDS.monthlySoftTargetUsd) * 1000) / 10;
 
   if (targetPct >= 100) {
@@ -144,7 +148,7 @@ export function evaluateAiOpsHealth({
   const v2PickCount = Array.isArray(v2NewsArchive?.picks) ? v2NewsArchive.picks.length : 0;
   if (!v2SnapshotId) {
     warnings.push('v2 manifest.json missing or has no latest snapshot');
-    recommendations.push('npm --prefix v2 run pipeline:convert를 실행해 최신 v2 스냅샷을 동기화하세요.');
+    recommendations.push('Actions 배포의 스냅샷 변환 결과를 확인하세요.');
   }
 
   const status = alerts.length > 0 ? 'alert' : warnings.length > 0 ? 'warn' : 'ok';
@@ -208,6 +212,7 @@ export function evaluateAiOpsHealth({
     budgetSummary: {
       activeMonth,
       trackedBatchUsd,
+      investigationUsd, additionalUsd: roundUsd(additionalUsd), additionalSince: monthly?.since || null,
       softTargetUsd: AI_OPS_THRESHOLDS.monthlySoftTargetUsd,
       trackedBatchPercent: targetPct,
     },
@@ -249,6 +254,8 @@ export function formatAiOpsMarkdown(report, { publicSafe = false } = {}) {
     `- **Data Snapshot**: \`${report.dataGeneratedAt || 'unknown'}\` (age ${report.dataAgeHours ?? '?'}h) · **v2 Snapshot**: \`${report.v2Sync.latestSnapshot || 'missing'}\` (${report.v2Sync.newsArchiveItems} 7d news, ${report.v2Sync.aioPicks} AIO PICKs)`,
     `- **Shared Worker**: ${report.worker.configured ? `PUBLISHED (\`${report.worker.model || 'unknown'}\`)` : 'NOT PUBLISHED'}`,
     budgetLine,
+    '게시된 자동화 기록 기준 추정치입니다. 대화·미게시 실행·다른 서비스 이용료는 포함하지 않습니다.',
+    report.budgetSummary.additionalSince ? '시장 분석·번역·요약 집계 시작 ' + report.budgetSummary.additionalSince : '시장 분석·번역·요약 집계 전입니다.',
     `- **Screen Readings**: ${sr.verified}/${sr.total} verified, ${sr.blocked} blocked${sr.monthlyLedger ? ` (${sr.monthlyLedger.month}: ${sr.monthlyLedger.requests.toLocaleString()} reqs, avg ${sr.monthlyLedger.avgOutputTokens.toLocaleString()} out-tok/req${publicSafe ? '' : `, $${sr.monthlyLedger.estimatedUsd.toFixed(4)}`})` : ''}`,
     `- **Last Pipeline Run**: ${lr ? `${lr.sharedRequests} Claude reqs + ${lr.workersAiRequests} Workers AI reqs (${lr.inputTokens.toLocaleString()} in / ${lr.outputTokens.toLocaleString()} out, screen-reading avg ${lr.screenReadingAvgOutput.toLocaleString()} out-tok, market-analysis=${lr.marketAnalysisOutcome})` : 'unavailable'}`,
     `- **Event Briefs (${eb.month || 'n/a'})**: ${eb.briefCount} briefs, ${eb.requests} reqs${publicSafe ? '' : `, $${eb.estimatedUsd.toFixed(4)}`} (status=${eb.status || 'unknown'})`,
@@ -275,6 +282,17 @@ export function formatAiOpsMarkdown(report, { publicSafe = false } = {}) {
   return `${lines.join('\n')}\n`;
 }
 
+// Public Actions logs show only the warning band and whether the ledger covers the month.
+export function publicUsageSummary(report) {
+  const { trackedBatchPercent: pct, additionalSince } = report.budgetSummary;
+  const band = pct >= 100 ? '월 목표 도달' : pct >= AI_OPS_THRESHOLDS.monthlyWarnPercent ? '월 목표의 80% 이상' : '월 목표의 80% 미만';
+  const since = additionalSince?.slice(0, 10);
+  const coverage = /^\d{4}-\d{2}-\d{2}$/.test(since) ? since + '부터 시장 분석·번역·요약 포함' : '시장 분석·번역·요약 집계 전';
+  return ['### AI 자동화 비용 추정 (' + report.activeMonth + ' UTC)', band + ' · ' + coverage,
+    '게시된 자동화만 집계합니다. 대화와 미게시 실행은 빠져 있어 계정 총액은 더 클 수 있습니다.',
+    '화면 해설 ' + report.screenReadings.verified + '/' + report.screenReadings.total + '개 검증 완료'].join('\n\n');
+}
+
 function runSelfTest() {
   const sample = evaluateAiOpsHealth({
     dataJson: {
@@ -285,6 +303,7 @@ function runSelfTest() {
           workersAiRequests: 2,
           inputTokens: 12000,
           outputTokens: 3200,
+          monthly: { month: '2026-12', since: '2026-12-20T00:00:00Z', purposes: { 'market-analysis': { estimatedUsd: 0.6 }, 'screen-reading': { estimatedUsd: 1.8 } } },
           purposes: {
             'market-analysis': { requests: 1, outputTokens: 900, outcome: 'verified' },
             'screen-reading': { requests: 2, outputTokens: 2100, outcome: 'verified' },
@@ -292,6 +311,7 @@ function runSelfTest() {
           },
         },
       },
+      marketInvestigation: { ledger: { '2026-12': { estimatedUsd: 0.1 } } },
       screenReadings: {
         readings: {
           signal: { status: 'blocked', reason: 'validation-failed', issues: ['too-long'], usage: { inputTokens: 10000, outputTokens: 6100 }, blockedSince: '2026-12-24T20:00:00Z' },
@@ -313,11 +333,11 @@ function runSelfTest() {
   if (sample.screenReadings.blocked !== 1 || sample.screenReadings.outputBloatScreens.length !== 1) {
     throw new Error(`expected 1 blocked & 1 outputBloat screen, got ${JSON.stringify(sample.screenReadings)}`);
   }
-  if (sample.budgetSummary.trackedBatchUsd !== 2.2) {
-    throw new Error(`expected trackedBatchUsd=2.2, got ${sample.budgetSummary.trackedBatchUsd}`);
+  if (sample.budgetSummary.trackedBatchUsd !== 2.9) {
+    throw new Error(`expected trackedBatchUsd=2.9, got ${sample.budgetSummary.trackedBatchUsd}`);
   }
   const pubMd = formatAiOpsMarkdown(sample, { publicSafe: true });
-  if (pubMd.includes('$2.2') || pubMd.includes('$1.8') || pubMd.includes('$0.4')) {
+  if ([publicUsageSummary(sample), pubMd].some(line => /\$\d/.test(line))) {
     throw new Error('public-safe markdown must never expose raw USD amounts');
   }
   const clean = evaluateAiOpsHealth({
@@ -342,7 +362,9 @@ function main() {
     return 0;
   }
   const report = collectAiOpsHealth(root);
-  if (flags.has('--json')) {
+  if (flags.has('--summary')) {
+    console.log(publicUsageSummary(report));
+  } else if (flags.has('--json')) {
     console.log(JSON.stringify(report, null, 2));
   } else {
     process.stdout.write(formatAiOpsMarkdown(report, { publicSafe: flags.has('--public-safe') }));

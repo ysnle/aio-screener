@@ -514,7 +514,16 @@ check('P1421 refresh workflow fetches market data with official optional secrets
   }
   // v59.59 (AI lane refactor): one transport and one profile table; the run receipt carries token counts per step.
   const { SHARED_AI_PROFILES, sharedAiPurpose, buildSharedTextBody } = await import('./lib/ai-shared-analysis.mjs');
-  const { createAiUsage } = await import('./producer/ai-usage.mjs');
+  const costs = spawnSync(process.execPath, [join(root, 'scripts/ai-ops-health.mjs'), '--self-test'], { encoding: 'utf8' });
+  check('operations reports aggregate batch costs and keep dollar amounts out of public summaries', costs.status === 0, costs.stderr);
+  const { createAiUsage, monthlyPipelineUsage } = await import('./producer/ai-usage.mjs');
+  const batch = { purposes: { 'market-analysis': { requests: 2, inputTokens: 1000000 }, 'screen-reading': { outputTokens: 1000000 } } };
+  const dec = monthlyPipelineUsage(batch, null, '2026-12-30T00:00:00Z');
+  const twice = monthlyPipelineUsage(batch, dec, '2026-12-31T23:59:00Z');
+  const jan = monthlyPipelineUsage(batch, twice, '2027-01-01T00:00:00Z');
+  check('monthly market analysis accumulates once per receipt without duplicate screen costs and resets in UTC',
+    twice.purposes['market-analysis'].estimatedUsd === 0.2 && twice.since === dec.since && !twice.purposes['screen-reading']
+      && jan.purposes['market-analysis'].requests === 2 && jan.since !== dec.since);
   {
     let calls = 0;
     const fetchImpl = async (url) => {
@@ -522,6 +531,13 @@ check('P1421 refresh workflow fetches market data with official optional secrets
       if (++calls === 1) return Response.json({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low.' } }, { status: 400 });
       return Response.json(complete);
     };
+    const held = createAiUsage({ env: { ...env, AIO_UNPUBLISHED_BATCH: 'true' }, fetchImpl });
+    const skipped = await held.shared('market-analysis')('fixture');
+    const toolsHeld = await held.sharedResponse('market-investigation')({});
+    const translated = await held.workersTranslate('headline-translation')(['fixture']);
+    check('an unpublished batch does not replay paid calls or disable free translations',
+      skipped.skipped && toolsHeld.skipped && skipped.reason === 'unpublished-batch-cooldown'
+      && held.receipt().sharedRequests === 0 && translated.translations?.[0] === '제목' && !calls);
     const run = createAiUsage({ env, fetchImpl });
     const refusal = await run.shared('headline-translation')('fixture');
     const screen = await run.shared('screen-reading')('fixture');

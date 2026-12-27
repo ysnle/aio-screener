@@ -198,6 +198,7 @@ export async function runInvestigation({ request, runTool, message, corpus: seed
     requests += 1;
     let result = null;
     try { result = await request(body); } catch (_) { result = { payload: null, reason: 'provider-error' }; }
+    if (result?.skipped) requests -= 1;
     if (result?.payload) {
       const used = sharedAiUsage(result.payload);
       usage.inputTokens += used.inputTokens; usage.outputTokens += used.outputTokens; usage.searchCalls += used.searchCalls;

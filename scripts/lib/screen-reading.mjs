@@ -568,8 +568,7 @@ export function validateScreenReading(text, packet) {
   const reboundOthers = Object.values(REBOUND_WORDS).filter((word) => word !== packet?.rebound);
   if ((packet?.screen === 'signal' || packet?.screen === 'charts') && SENTENCES(body).some((sentence) => !READING_CONDITIONAL.test(sentence) && reboundOthers.some((word) => sentence.includes(word)))) warnings.push('rebound-word');
   if (/^[^.。]*(?:판정|시장 상태)[^.。]*(?:부담 우세|양호 우세|혼조|판정 보류)/.test(body)) warnings.push('tally-opening');
-  // The face's limit of three figures a sentence (the counter the screen gate uses): style, so it asks for one rewrite
-  // and never blocks.
+  // The face's limit of three figures a sentence (the counter the screen gate uses): a warning after local cleanup.
   const dense = SENTENCES(body.split(NEWLINES).join(' ')).map((sentence) => countNumbers(sentence)).filter((count) => count > LIMITS.sentenceNumbers);
   const style = dense.length ? [`sentence-numbers:${Math.max(...dense)}`] : [];
   // The face never prints a sentence over the limit (the screen gate's hard limit): the published text leaves such a

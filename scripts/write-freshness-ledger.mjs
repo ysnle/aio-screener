@@ -18,6 +18,8 @@ import {
   ARTIFACT_FRESHNESS, FRESHNESS_SCHEMA, freshnessLedgerPath, artifactProducedAt, artifactBasisSession, artifactContractDrift, sameExceptVolatile,
 } from '../src/data/contracts/artifact-freshness.js';
 
+import { krFlowsDue, KR_INVESTOR_FLOWS_SCHEMA } from './fetch-kr-investor-flows.mjs';
+
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
 
 function headBytes(path) {
@@ -46,6 +48,11 @@ export function buildLedger({ workflow, runStartedMs, nowIso = new Date().toISOS
         payload = head.payload;
         status = 'unchanged';
       }
+    } else if (file === 'kr-investor-flows.json' && payload?.schemaVersion === KR_INVESTOR_FLOWS_SCHEMA
+        && payload.status === 'ok' && !krFlowsDue(payload, Date.parse(nowIso))) {
+      // The ledger itself checked all six series against the final KRX session.
+      // The observation clock below stays on the original producer timestamp.
+      status = 'unchanged';
     }
     artifacts[file] = {
       ...base,

@@ -196,6 +196,9 @@ await section('producer', async () => {
   check(`v60.53 investigation: without a requester nothing is called`, none.outcome === 'not-configured' && none.result.status === 'blocked');
   const down = stub([null]);
   const failed = await gen({ day: SHOCK_DAY, request: down.request });
+  const cooled = await gen({ day: SHOCK_DAY, previous: failed.result, request: async () => ({ skipped: true, reason: 'unpublished-batch-cooldown' }) });
+  check('a skipped investigation preserves attempts and adds no paid usage', cooled.requests === 0 &&
+    cooled.result.attempts === 1 && JSON.stringify(cooled.result.ledger) === JSON.stringify(failed.result.ledger));
   check(`v60.53 investigation: a provider failure is blocked with an attempt count and retried on a later run`, failed.result.reason === 'provider-timeout' && failed.result.attempts === 1 && (await gen({ day: SHOCK_DAY, request: stub([null]).request, previous: failed.result })).result.attempts === 2);
   const loop = stub([callPayload([['ledger', { subject: null, topic: 'rates' }]])]);
   const capped = await gen({ day: RATES_DAY, request: loop.request });

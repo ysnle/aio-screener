@@ -358,6 +358,7 @@ function main(): void {
     }
   }
   const screenerBundle = buildScreenerSnapshots({
+    shortHistories: v1ScreenerExtended?.shortHistories,
     snapshotId,
     screenerFile: v1Screener,
     registries: { screenerDb, krStockDb, themeMap, krThemeMap, koreanNames },

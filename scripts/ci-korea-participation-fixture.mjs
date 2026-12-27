@@ -190,6 +190,15 @@ assert.deepEqual(payload.missingInvestors, [], 'v59.70 no investor type is missi
     }
   }
   assert.equal(krFlowsDue(through1203, Date.parse('2026-12-03T13:44:00Z')), null, '2026-12-03 once read, later cycles read nothing');
+  const { buildLedger } = await import('./write-freshness-ledger.mjs');
+  const flowCheck = (series, nowIso) => buildLedger({
+    workflow: 'refresh-data.yml', nowIso, wasWritten: () => false,
+    readArtifact: file => file === 'kr-investor-flows.json' ? { payload: { ...series, schemaVersion: 'kr-investor-flows.v1', status: 'ok', generatedAt: '2026-12-24T09:10:00Z' } } : null,
+  }).artifacts['kr-investor-flows.json'];
+  const holiday = flowCheck(complete('2026-12-24'), '2026-12-27T00:00:00Z');
+  assert.equal(holiday.checkedAt, '2026-12-27T00:00:00Z');
+  assert.equal(holiday.producedAt, '2026-12-24T09:10:00.000Z');
+  assert.equal(flowCheck(complete('2026-12-24'), '2026-12-28T09:01:00Z').lastAttempt.status, 'not-written');
   const through1204 = complete('2026-12-03', '2026-12-04');
   assert.equal(krFlowsDue(through1204, Date.parse('2026-12-05T03:00:00Z')), null, '2026-12-03 a weekend after a read Friday is not due');
   assert.equal(krFlowsDue(null, Date.parse('2026-12-03T13:44:00Z')), '2026-12-03', '2026-12-03 no artifact: due');
