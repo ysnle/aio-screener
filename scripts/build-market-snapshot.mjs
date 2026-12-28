@@ -92,6 +92,24 @@ const ASIA_VENUE_SESSIONS = Object.freeze({
   '^HSI': { zone: 'Asia/Hong_Kong', open: 9 * 60 + 30, close: 16 * 60 + 10 }
 });
 
+// A Thursday close before a Friday Christmas/New Year remains the last print
+// until Sunday 18:00 ET. Only the final 15 minutes of these CME sessions qualify.
+// CME holiday calendar https://www.cmegroup.com/trading-hours
+export function heldCmeHolidayClose(symbol, observedMs, nowMs) {
+  if (!['CL=F', 'GC=F'].includes(symbol) || !(nowMs - observedMs > CLOSED_VENUE_MAX_AGE_MS)
+    || nowMs - observedMs >= 78 * HOUR_MS) return false;
+  const zone = 'America/New_York';
+  const now = zoneParts(nowMs, zone), observed = zoneParts(observedMs, zone);
+  if (now?.weekday !== 'Sun' || minuteOfDay(now) >= 18 * 60 || observed?.weekday !== 'Thu') return false;
+  const day = dateInTimezone(observedMs, zone);
+  const holiday = new Date(Date.parse(day) + DAY_MS).toISOString().slice(0, 10);
+  if (!['12-25', '01-01'].includes(holiday.slice(5))
+    || resolveMarketCalendarSession({ market: 'US', date: holiday })?.reason !== 'holiday') return false;
+  const closeMinute = holiday.endsWith('12-25') ? 13 * 60 + 45 : 17 * 60;
+  const minute = minuteOfDay(observed);
+  return minute >= closeMinute - 15 && minute <= closeMinute;
+}
+
 function scheduledSession(symbol, observedMs, nowMs) {
   const isKorea = /^\^(KS11|KQ11)$/.test(symbol);
   const isUsSession = US_CASH_INDEX.test(symbol) || US_EXTENDED_INDEX.test(symbol) || US_SESSION_FUND.test(symbol);
@@ -172,6 +190,7 @@ export function deriveMarketSession({ instrumentId, observedAt, providerSession 
   if (!Number.isFinite(observedMs) || !Number.isFinite(nowMs) || observedMs - nowMs > MAX_CLOCK_SKEW_MS) return 'SOURCE_UNAVAILABLE';
   const ageMs = Math.max(0, nowMs - observedMs);
   const provider = String(providerSession || '').toUpperCase();
+  if (heldCmeHolidayClose(symbol, observedMs, nowMs)) return 'MARKET_CLOSED';
   if (isLatestUsRegularClose({ instrumentId: symbol, observedAt, now: nowMs })) return 'MARKET_CLOSED';
   // v59.49 (session sweep): once a session opens, a delayed cash-index feed still holds the previous session's final print
   // (^RUT, 15 minutes). After a weekend that print is 65 h old and the 24 h leash below called it STALE_UNEXPECTED on
@@ -319,6 +338,7 @@ export function buildMarketSnapshot({ quotes = [], attemptedAt = new Date().toIS
     // quality=STALE and the snapshot was still rejected.
     const quality = session === 'MARKET_CLOSED'
       && (isLatestUsRegularClose({ instrumentId: instrument.instrumentId, observedAt, now })
+        || heldCmeHolidayClose(instrument.instrumentId, Date.parse(observedAt), now)
         || observedAtOrAfterLastKrSessionClose(instrument.instrumentId, Date.parse(observedAt), now))
       ? 'CLOSED_CURRENT' : quoteQuality({ ...raw, observedAt }, now, session);
     // A provider field sent as null is missing, not zero (Number(null) === 0 published previousValue 0).

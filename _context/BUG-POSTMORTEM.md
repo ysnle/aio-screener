@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-27
+last_verified: 2026-12-28
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3135 - v61.22 - 금요일 휴장 뒤 일요일 재개장 직전 원유·금 종가가 지연으로 바뀜 (2026-12-28)
+
+- symptom/reproduction: 12월 27일 UTC 19시 20분부터 22시 50분까지 시장 갱신 9회가 거절됐다.
+- root_cause: 목요일 조기 종료부터 일요일 개장까지 72시간을 넘겨 시세 분류와 품질 판정이 정상 종가를 거절했다.
+- fix: 금요일 성탄절·신정에 한해 CL·GC 목요일 마지막 구간의 관측을 일요일 뉴욕 18시 전까지 휴장 종가로 보존한다.
+- violated_rule: R670 종가 기준과 휴장 구분
+- prevention: 9회에 대응하는 시각, 직전·정각·재개장 체결과 오래된 관측, 무관한 종목을 실제 분류 및 품질 계산으로 검사한다.
+- verification/residual: ea7493b1a의 12월 24일 실측 종가로 수정 전 지연과 수정 후 정상·개장 후 지연을 재현했다.
+- files: scripts/build-market-snapshot.mjs, scripts/ci-market-session-model-check.mjs
 
 ## P3134 - v61.22 - 이전 환율 종가가 과거 행의 마감 시각을 넘김 (2026-12-27)
 

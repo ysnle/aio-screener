@@ -15,6 +15,9 @@
 //   S2 completed — the latest registered completed close is MARKET_CLOSED or PREVIOUS_CLOSE_EXPECTED.
 //   S3 stuck     — during a session, a feed stuck on the previous open day's intraday print (same minute) is
 //                  STALE_UNEXPECTED, never accepted as a close (v59.60 review: a day-agnostic guard accepted it).
+//   S4 holiday   — replay the nine 12/27 failures and both sides of Sunday reopening
+//                  through the full CL/GC snapshot. No old stamp, unrelated market,
+//                  or post-reopen stale print may be promoted by this exception.
 // The history gate (ci-history-field-time-contract-check) compares a row with previousValue for S1 labels and with the
 // value for S2 labels, so a print in the wrong set blocks refresh-data or writes the wrong close.
 //
@@ -219,8 +222,33 @@ for (const variant of VARIANTS) {
   variants.push({ label: variant.label, broke: [...new Set(broke.map((row) => `${row.invariant}:${row.id}`))] });
 }
 
+function holidayReplay(mod) {
+  for (const [symbol, observedAt] of [['CL=F','2026-12-24T18:44:59Z'], ['GC=F','2026-12-24T18:44:57Z']]) {
+    for (const time of ['19:20', '19:50', '20:20', '20:50', '21:02', '21:20', '21:50', '22:20', '22:50', '22:59', '23:00']) {
+      const attemptedAt = '2026-12-27T' + time + ':00Z';
+      const { snapshot: sample } = mod.buildMarketSnapshot({ now: Date.parse(attemptedAt), attemptedAt,
+        quotes: [{ symbol, observedAt, value: 100, marketState: 'REGULAR' }] });
+      const row = sample.quotes.find(item => item.instrumentId === symbol);
+      if (!row || Date.parse(row.observedAt) !== Date.parse(observedAt)) return false;
+      if (time < '23:00' ? row.session !== 'MARKET_CLOSED' || row.quality !== 'CLOSED_CURRENT'
+        : row.session !== 'STALE_UNEXPECTED' || row.quality !== 'STALE') return false;
+    }
+    const at = (stamp, now) => mod.deriveMarketSession({ instrumentId: symbol, observedAt: stamp, now: Date.parse(now) });
+    if (at('2026-12-24T18:20:00Z', '2026-12-27T22:30:00Z') !== 'STALE_UNEXPECTED'
+      || at('2026-12-17T18:44:59Z', '2026-12-20T22:30:00Z') !== 'STALE_UNEXPECTED'
+      || at('2026-12-31T21:59:59Z', '2027-01-03T22:30:00Z') !== 'MARKET_CLOSED'
+      || at('2026-12-27T23:03:00Z', '2026-12-27T23:04:00Z') !== 'CURRENT_SESSION') return false;
+  }
+  return !mod.heldCmeHolidayClose('BTC-USD', Date.parse('2026-12-24T18:44:59Z'), Date.parse('2026-12-27T21:00:00Z'));
+}
+if (!holidayReplay(snapshot)) fail('S4: holiday close/reopening or snapshot quality mismatch');
+const missedClose = await importVariant(MODULE, [["if (heldCmeHolidayClose(symbol, observedMs, nowMs))", "if (false)"]], 'missed CME holiday close');
+if (holidayReplay(missedClose)) fail('S4: did not detect a holiday close lost to the weekend limit');
+variants.push({ label: 'missed CME holiday close', broke: ['S4:CME'] });
+
 const exposeScheduled = await importVariant(MODULE, [['function scheduledSession(', 'export function scheduledSession(']], 'coverage');
 const drift = verifyCoverage(GATE, [
+  { module: MODULE, name: 'heldCmeHolidayClose', fn: snapshot.heldCmeHolidayClose },
   { module: MODULE, name: 'deriveMarketSession', fn: snapshot.deriveMarketSession },
   { module: MODULE, name: 'scheduledSession', fn: exposeScheduled.scheduledSession },
   { module: 'src/domain/market/session/market-calendar.js', name: 'isLatestUsRegularClose', fn: calendar.isLatestUsRegularClose },
