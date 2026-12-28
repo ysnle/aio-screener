@@ -1,4 +1,4 @@
-import { upcomingHighlights } from './WeeklyCalendarBoard';
+import { calendarDay, upcomingHighlights } from '@/lib/brief-calendar';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronRight, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import { kstWallClock } from '@aio/domain';
@@ -87,7 +87,7 @@ export function BriefingLead({ brief, headline, reason, now, screen }: LeadProps
   const notes = useVaultStore(s => s.thesisNotes);
   const today = kstWallClock(now).date;
   const pending = notes.filter(n => n.status === 'active' && n.nextCheckDate && n.nextCheckDate <= today);
-  const upcoming = upcomingHighlights(brief.calendarAhead, today < brief.session ? brief.session : today)[0];
+  const upcoming = upcomingHighlights(brief.calendarAhead, calendarDay(brief, today))[0];
   const { verdict } = brief.marketRegime;
   return (
     <div className="aio-card briefing-lead">

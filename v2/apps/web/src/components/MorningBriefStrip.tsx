@@ -18,12 +18,15 @@ import type {
   TrendKeywordItem,
 } from '@aio/contracts';
 import { kstWallClock, realizeFifoTrades } from '@aio/domain';
-import { computeDDay, formatFullDate, formatShortDate } from '@/lib/format';
+import { calendarDay } from '@/lib/brief-calendar';
+import { buildShareBriefText } from '@/lib/share-brief';
+import { computeDDay } from '@/lib/format';
 import { useVaultStore } from '@/store/vault';
 import { SignedPctText, StatusBadge } from './StatusBadge';
 
 interface MorningBriefStripProps {
   readonly brief: DailyBrief;
+  readonly now: number;
   readonly newsArchive: NewsArchiveSnapshot | null;
   readonly rowsBySymbol: ReadonlyMap<string, ScreenerStockRow>;
   readonly onSelectTrendKeyword: (query: string) => void;
@@ -33,55 +36,9 @@ interface MorningBriefStripProps {
 const US_STARTER_PACK = ['NVDA', 'MSFT', 'AAPL', 'AVGO', 'AMZN'] as const;
 const KR_STARTER_PACK = ['005930.KS', '000660.KS', '005380.KS'] as const;
 
-function buildShareBriefText(brief: DailyBrief): string {
-  const spx = brief.indexCards.find((c) => c.symbol === '^GSPC');
-  const ndx = brief.indexCards.find((c) => c.symbol === '^NDX');
-  const kospi = brief.indexCards.find((c) => c.symbol === '^KS11');
-  const fmtMove = (c: typeof spx) => {
-    if (!c) return null;
-    const chg = c.change1dPct;
-    const sign = chg !== null && chg > 0 ? '+' : '';
-    return `${c.name} ${c.close.toLocaleString('en-US', { maximumFractionDigits: c.market === 'KR' ? 0 : 1 })} (${chg !== null ? `${sign}${chg.toFixed(2)}%` : '—'})`;
-  };
-
-  const lines: string[] = [];
-  lines.push(`[AIO 아침 브리핑 · ${formatFullDate(brief.session)}]`);
-  lines.push(
-    `■ 시장 상태: ${brief.marketRegime.verdict} (양호 ${brief.marketRegime.counts.favorable} · 중립 ${brief.marketRegime.counts.neutral} · 부담 ${brief.marketRegime.counts.burden})`,
-  );
-
-  const idxLine = [fmtMove(spx), fmtMove(ndx), fmtMove(kospi)].filter(Boolean).join(' | ');
-  if (idxLine) lines.push(`■ 주요 지수: ${idxLine}`);
-
-  const headline =
-    brief.marketCommentary?.oneLine ?? brief.batchAiSynthesis.headline ?? null;
-  if (headline) lines.push(`■ 한 줄 진단: ${headline}`);
-
-  const picks = (brief.aioPicks ?? []).slice(0, 3);
-  if (picks.length > 0) {
-    lines.push('■ 이번 주 핵심 소식 (AIO PICK)');
-    picks.forEach((p, idx) => {
-      lines.push(`  ${idx + 1}. ${p.headline}`);
-    });
-  }
-
-  const nextEv = brief.calendarAhead.find(
-    (e) => e.date > brief.session && (e.kind === 'central_bank' || e.kind === 'macro' || e.kind === 'holiday'),
-  );
-  if (nextEv) {
-    lines.push(`■ 다음 주요 일정: ${formatShortDate(nextEv.date)} ${nextEv.title}${nextEv.timeKst ? ` (${nextEv.timeKst})` : ''}`);
-  }
-
-  const shareUrl =
-    typeof window !== 'undefined' && window.location.origin.startsWith('http')
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://ysnle.github.io/aio-screener/';
-  lines.push(`자세히 보기: ${shareUrl}`);
-  return lines.join('\n');
-}
-
 export function MorningBriefStrip({
   brief,
+  now,
   newsArchive,
   rowsBySymbol,
   onSelectTrendKeyword,
@@ -111,6 +68,7 @@ export function MorningBriefStrip({
     return Array.from(set);
   }, [trades, watchlists]);
 
+  const floorDay = calendarDay(brief, kstWallClock(now).date);
   const myPulse = useMemo(() => {
     if (mySymbols.length === 0) return null;
     const rows = mySymbols
@@ -129,8 +87,6 @@ export function MorningBriefStrip({
     }
 
     const symSet = new Set(mySymbols);
-    const todayKst = kstWallClock(Date.now()).date;
-    const floorDay = todayKst >= brief.session ? todayKst : brief.session;
     const nextEarnings = brief.calendarAhead
       .filter((e) => e.kind === 'earnings' && e.symbol && symSet.has(e.symbol.toUpperCase()) && e.date >= floorDay)
       .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
@@ -149,7 +105,7 @@ export function MorningBriefStrip({
       nextEarningsDDay: nextEarnings ? computeDDay(nextEarnings.date, floorDay) : null,
       myNewsCount,
     };
-  }, [brief.calendarAhead, brief.session, mySymbols, newsArchive?.items, rowsBySymbol]);
+  }, [brief.calendarAhead, floorDay, mySymbols, newsArchive?.items, rowsBySymbol]);
 
   const handleCopyBrief = async () => {
     const text = buildShareBriefText(brief);

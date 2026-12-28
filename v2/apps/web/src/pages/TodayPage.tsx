@@ -11,6 +11,7 @@ import { BriefingLead } from '@/components/BriefingLead';
 import { MarketFlowMap } from '@/components/MarketFlowMap';
 import { MorningBriefStrip } from '@/components/MorningBriefStrip';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
+import { latestClose } from '@/lib/brief-calendar';
 import { WeeklyCalendarBoard } from '@/components/WeeklyCalendarBoard';
 
 const NewsArchiveSection = lazy(() =>
@@ -22,6 +23,7 @@ import {
   DIFF_WHY_KO,
   fxRangeLabel,
   formatFullDate,
+  formatMarketCloses,
   formatPrice,
   formatShortDate,
   isRealStockSymbol,
@@ -192,6 +194,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
               />
 
               <MorningBriefStrip
+                now={now}
                 brief={brief}
                 newsArchive={newsArchiveResource?.data ?? null}
                 rowsBySymbol={rowsBySymbol}
@@ -209,7 +212,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
               />
 
               <div id="brief-calendar" tabIndex={-1} aria-label="주간 일정" role="region">
-                <WeeklyCalendarBoard nowMs={now} events={brief.calendarAhead} referenceSession={brief.session} />
+                <WeeklyCalendarBoard nowMs={now} events={brief.calendarAhead} referenceSession={latestClose(brief)} />
               </div>
 
               {brief.scenarios?.items.length ? (
@@ -226,7 +229,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
 
               {brief.marketCommentary?.status === 'verified' && brief.marketCommentary.paragraphs.length > 0 ? (
                 <SectionReadingCard
-                  title={`시황 종합 분석 · 미국 ${formatShortDate(brief.session)} 마감 기준`}
+                  title={`시황 종합 · ${formatMarketCloses(brief, true)}`}
                   paragraphs={brief.marketCommentary.paragraphs}
                   diagnosis={brief.marketCommentary.diagnosis}
                   previewCount={2}

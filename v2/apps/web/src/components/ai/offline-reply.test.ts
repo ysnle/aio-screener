@@ -1,3 +1,4 @@
+import { buildShareBriefText } from '@/lib/share-brief';
 import { describe, expect, it } from 'vitest';
 import type { DailyBrief, IsoDay, ScreenerStockRow } from '@aio/contracts';
 import { buildVerifiedOfflineReply, findMentionedStock } from './offline-reply';
@@ -39,6 +40,36 @@ const BRIEF = {
   screenReadings: {},
   marketCommentary: null,
 } as unknown as DailyBrief;
+
+describe('cross-market brief', () => {
+  const brief: DailyBrief = {
+    ...BRIEF, krSession: '2026-12-28' as IsoDay,
+    calendarAhead: [
+      { ...BRIEF.calendarAhead[0]!, date: '2026-12-25' as IsoDay, market: 'US', title: '지난 휴장' },
+      ...BRIEF.calendarAhead,
+    ],
+    indexCards: [...BRIEF.indexCards, {
+      ...BRIEF.indexCards[0]!, market: 'KR', name: 'KOSPI', symbol: '^KS11', asOf: '2026-12-23' as IsoDay,
+    }],
+    marketCommentary: { status: 'verified', oneLine: '검증 문장', paragraphs: ['검증 문장'] },
+  };
+  it('keeps both closing dates and marks an older quote when copied', () => {
+    const text = buildShareBriefText(brief, Date.parse('2026-12-24T00:00Z'));
+    expect(text).toContain('12/31 한국 증시 휴장');
+    expect(buildShareBriefText(brief, Date.parse('2027-01-02T00:00Z'))).not.toContain('한국 증시 휴장');
+    expect(text).toContain('미국 2026-12-24 · 한국 2026-12-28');
+    expect(text).toContain('KOSPI (2026-12-23 관측)');
+    expect(text).not.toContain('지난 휴장');
+    expect(buildShareBriefText({ ...brief, krSession: null })).not.toContain('한국 2026-12-24');
+  });
+  it('keeps both closing dates on the offline market commentary', () => {
+    const answer = buildVerifiedOfflineReply({
+      prompt: '전체 정리', brief, stocks: STOCKS, workspace: 'today', sectionHint: undefined, activeSymbol: null,
+    });
+    expect(answer?.datedInText).toBe(true);
+    expect(answer?.text).toContain('미국 2026-12-24 · 한국 2026-12-28');
+  });
+});
 
 describe('offline-reply', () => {
   it('rechecks event deadlines even with the same cached brief', () => {

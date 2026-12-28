@@ -7,7 +7,7 @@ import type {
   StockDossier,
   ThemesSnapshot,
 } from '@aio/contracts';
-import { fxRangeLabel, CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
+import { formatMarketCloses, fxRangeLabel, CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
 
 export const WORKSPACE_LABEL_KO: Readonly<Record<AiRequestContext['workspace'], string>> = {
   today: '브리핑',
@@ -270,6 +270,7 @@ export function buildVerifiedOfflineReply(params: {
     const cb = brief.globalFxBoard.centralBankHeadlines.slice(0, 2).map((h) => `- **[${h.bank}]** ${h.headline}`).join('\n');
     return {
       text: `### 글로벌 환율 · 중앙은행 요약\n${brief.globalFxBoard.summary}\n\n${fxLines}${cb ? `\n\n### 관련 핵심 소식\n${cb}` : ''}`,
+      datedInText: true,
       verifiedLabel: '스냅샷 검증 해석 기반',
     };
   }
@@ -302,7 +303,8 @@ export function buildVerifiedOfflineReply(params: {
     const header = brief.marketCommentary.diagnosis ? `### 시황 종합 · ${brief.marketCommentary.diagnosis}` : '### 시황 종합 해설';
     const scenarioLine = brief.scenarios?.headline ? `\n\n### 시나리오 점검\n${brief.scenarios.headline}` : '';
     return {
-      text: `${header}\n${brief.marketCommentary.paragraphs.join('\n\n')}${scenarioLine}`,
+      text: `${header}\n${formatMarketCloses(brief)}\n\n${brief.marketCommentary.paragraphs.join('\n\n')}${scenarioLine}`,
+      datedInText: true,
       verifiedLabel: '스냅샷 검증 해석 기반',
     };
   }

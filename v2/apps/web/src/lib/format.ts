@@ -124,6 +124,16 @@ export function formatShortDate(isoDay: string | null | undefined): string {
   return `${m[2]}/${m[3]}`;
 }
 
+/** Use each market's completed close, never the time the commentary was generated. */
+export function formatMarketCloses(
+  { session, krSession }: { session: string; krSession?: string | null },
+  compact = false,
+): string {
+  const date = (day: string) => compact && (!krSession || krSession.slice(0, 4) === session.slice(0, 4))
+    ? formatShortDate(day) : day;
+  return '미국 ' + date(session) + (krSession ? ' · 한국 ' + date(krSession) : '') + ' 마감';
+}
+
 export function formatFullDate(isoDay: string | null | undefined): string {
   if (!isoDay) return '—';
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDay);

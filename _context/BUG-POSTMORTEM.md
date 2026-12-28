@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3140 - v61.22 - 시황·공유·오프라인 해설의 한미 마감일과 다음 일정 불일치 (2026-12-28)
+
+- symptom/reproduction: 한국 12/28 종가를 담은 시황이 미국 12/24 기준으로만 표시되고 지난 미국 휴장일이 다음 일정으로 복사됐다.
+- root_cause: 시장별 마감일과 분석 생성일을 구분하지 않고 공유 문구에서 달력과 별개로 미국 마감일 이후의 첫 일정을 골랐다.
+- fix: 두 시장의 마감일 표기를 통합하고 오래된 지수에 관측일을 붙였다. 달력과 브리핑, 공유 문구 및 관심 실적이 한국 오늘 날짜와 양국 마감일 중 늦은 날짜를 사용한다.
+- violated_rule: R670 마감 기준과 관측일 구분
+- prevention: 미국 휴장과 한국 거래일이 엇갈리는 사례, 지수 지연, 한국 마감 누락, 해가 바뀐 뒤의 일정과 중복 기준일을 테스트한다.
+- verification/residual: 미국 날짜만 보이는 공유·오프라인 해설과 지난 휴장 노출을 수정 전 재현했다. 동일 조건과 기존 브리핑 경로를 재검증했다.
+- files: v2/apps/web/src/lib/brief-calendar.ts, v2/apps/web/src/lib/share-brief.ts, v2/apps/web/src/components/BriefingLead.tsx, v2/apps/web/src/components/MorningBriefStrip.tsx, v2/apps/web/src/components/WeeklyCalendarBoard.tsx, v2/apps/web/src/components/ai/offline-reply.test.ts, v2/apps/web/src/components/ai/offline-reply.ts, v2/apps/web/src/lib/format.ts, v2/apps/web/src/pages/TodayPage.tsx
+
 ## P3139 - v61.22 - 브리핑의 중복 시나리오와 잘못된 환율·국채 관측 범위 (2026-12-28)
 
 - symptom/reproduction: 브리핑의 시나리오 버튼이 반응하지 않았다. 환율이 한 점이어도 중간으로 보이고, 범위를 모르면 undefined%가 노출됐다.
