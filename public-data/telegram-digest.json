@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T04:22:20.047Z",
-  "attemptedAt": "2026-12-28T04:22:20.047Z",
-  "lastSuccessfulAt": "2026-12-28T04:22:20.047Z",
+  "generatedAt": "2026-12-28T04:51:49.409Z",
+  "attemptedAt": "2026-12-28T04:51:49.409Z",
+  "lastSuccessfulAt": "2026-12-28T04:51:49.409Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T04:22:14.541Z",
-  "until": "2026-12-28T04:22:14.541Z",
+  "since": "2026-12-14T04:51:44.848Z",
+  "until": "2026-12-28T04:51:44.848Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -85,21 +85,21 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 847,
+      "count": 849,
       "freshCount": 40,
-      "eligibleTextCount": 824,
+      "eligibleTextCount": 826,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72553
+      "lastPostId": 72555
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 190,
-      "freshCount": 38,
+      "freshCount": 18,
       "eligibleTextCount": 190,
       "selectedCount": 120,
       "error": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 666,
-      "freshCount": 39,
-      "eligibleTextCount": 665,
+      "count": 662,
+      "freshCount": 19,
+      "eligibleTextCount": 661,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -137,21 +137,21 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1703,
-  "retainedItemCount": 434,
+  "count": 1701,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1703,
-    "eligibleTextCount": 1679,
+    "observedCount": 1701,
+    "eligibleTextCount": 1677,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 656,
-    "photoPostCount": 556,
+    "mediaAttachedCount": 657,
+    "photoPostCount": 557,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 410,
+    "highSignalCount": 411,
     "broadSignalCount": 783,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
@@ -160,15 +160,15 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "macro": 277,
+    "geo": 206,
+    "semi": 534,
+    "ai-policy": 233,
+    "market-note": 612,
     "earnings": 164,
-    "macro": 276,
-    "semi": 533,
     "power": 220,
-    "ai-policy": 232,
     "flows": 36,
-    "market-note": 615,
     "kr-market": 69,
-    "geo": 205,
     "healthcare": 82,
     "japan": 61,
     "credit": 66,
@@ -179,13 +179,13 @@
     "crypto": 1
   },
   "tickerCounts": {
+    "GOOG": 71,
     "AMD": 21,
     "AVGO": 22,
     "MU": 70,
     "MRVL": 2,
     "NVDA": 191,
     "MSFT": 33,
-    "GOOG": 70,
     "ORCL": 18,
     "LLY": 4,
     "CRWV": 2,
@@ -253,7 +253,7 @@
     "CAT": 2,
     "IT": 1,
     "COHR": 4,
-    "GS": 2,
+    "GS": 1,
     "DIS": 1,
     "AMC": 1,
     "ASX": 1,
@@ -266,12 +266,12 @@
     "WTRG": 1
   },
   "themes": [
-    "Market Notes (615 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
-    "Semiconductors/Memory (533 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
-    "Macro/Rates (276 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
-    "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "Market Notes (612 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Semiconductors/Memory (534 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
+    "Macro/Rates (277 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
+    "AI Policy/Export Controls (233 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
     "AI Power/Grid (220 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "Earnings/Corporate (164 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (82 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
@@ -282,14 +282,14 @@
       "text": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
+      "key": "GOOG",
+      "count": 71,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
+    },
+    {
       "key": "MU",
       "count": 70,
       "text": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
-    },
-    {
-      "key": "GOOG",
-      "count": 70,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "AMZN",
@@ -344,7 +344,7 @@
       "topics": [
         "macro"
       ],
-      "count": 276,
+      "count": 277,
       "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
     },
     {
@@ -353,7 +353,7 @@
       "topics": [
         "geo"
       ],
-      "count": 205,
+      "count": 206,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -371,7 +371,7 @@
       "topics": [
         "semi"
       ],
-      "count": 533,
+      "count": 534,
       "focus": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
@@ -398,7 +398,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 232,
+      "count": 233,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -479,7 +479,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 615,
+      "count": 612,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -1654,6 +1654,31 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72555",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72555",
+      "datetime": "2026-12-28T04:49:32.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
+      ],
+      "score": 93,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "GOOG"
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 중국의 첨단 반도체 접근을 제한하는 2026년 수출통제 현대화법이 불필요하고 미중 관계에..."
+    },
+    {
       "id": "HANAchina/74714",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74714",
@@ -1866,15 +1891,15 @@
       "datetime": "2026-12-27T23:21:52.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 85,
       "hasText": true,
+      "summary": ">>CES 2027 1월 6일 개막…피지컬 AI가 핵심 주목 분야 (대만공상시보) •CES 2027이 내년 1월 6일 개막하며 피지컬 AI가 최대 화두로 부상할 전망. Qualcomm의 크리스티아노 아몬...",
       "tickers": [
         "NVDA",
         "QCOM"
-      ],
-      "summary": ">>CES 2027 1월 6일 개막…피지컬 AI가 핵심 주목 분야 (대만공상시보) •CES 2027이 내년 1월 6일 개막하며 피지컬 AI가 최대 화두로 부상할 전망. Qualcomm의 크리스티아노 아몬..."
+      ]
     },
     {
       "id": "HANAchina/74693",
@@ -1883,15 +1908,13 @@
       "datetime": "2026-12-27T23:09:59.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "geo",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 72,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(상세) 백악관, “반도체 규제로 중국의 대만 공격 불가피해질 것” 경고…대만을 중국의 일부라고 두 차례 언급 (대만경제일보 인용) •Axios는 복수의 관계자를 인용해, 백악관이 크리스마스 연휴 기간..."
+      "summary": ">>(상세) 백악관, “반도체 규제로 중국의 대만 공격 불가피해질 것” 경고…대만을 중국의 일부라고 두 차례 언급 (대만경제일보 인용) •Axios는 복수의 관계자를 인용해, 백악관이 크리스마스 연휴 기간...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74689",
@@ -1904,11 +1927,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 3,
       "score": 74,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>트럼프 주요 발언: 연준 비판·쿠바 군사적 위협 언급·반도체 수출통제법 서명 거부 •“미국의 가장 크고 위험한 적은 연준” : 트럼프 대통령은 SNS를 통해 “연준은 미국의 가장 크고 위험한 적”이라고..."
+      "summary": ">>트럼프 주요 발언: 연준 비판·쿠바 군사적 위협 언급·반도체 수출통제법 서명 거부 •“미국의 가장 크고 위험한 적은 연준” : 트럼프 대통령은 SNS를 통해 “연준은 미국의 가장 크고 위험한 적”이라고...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "insidertracking/72526",
@@ -2005,15 +2028,15 @@
       "datetime": "2026-12-27T22:03:46.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": ">>중국 중신건투 증권 : “AI 공격 확산으로 보안 수요 급증” •중신건투 증권은 AI를 활용한 사이버 공격이 확산되면서 보안 수요가 급증하고 있다고 분석했음. 글로벌 양자내성암호(PQC) 전환도 빨라지고...",
       "tickers": [
         "MSFT",
         "AMZN"
-      ],
-      "summary": ">>중국 중신건투 증권 : “AI 공격 확산으로 보안 수요 급증” •중신건투 증권은 AI를 활용한 사이버 공격이 확산되면서 보안 수요가 급증하고 있다고 분석했음. 글로벌 양자내성암호(PQC) 전환도 빨라지고..."
+      ]
     },
     {
       "id": "HANAchina/74686",
@@ -2024,13 +2047,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>바이두 쿤룬 반도체, 우주 컴퓨팅 기업들과 반도체 내방사선 개조 공동 연구…2027년 하반기 검증 추진 •12월 26일 열린 ‘2026 제1회 미래 우주산업 컨퍼런스’에서 Baidu Intelligent...",
+      "lead": 1,
       "tickers": [
         "BIDU"
-      ],
-      "summary": ">>바이두 쿤룬 반도체, 우주 컴퓨팅 기업들과 반도체 내방사선 개조 공동 연구…2027년 하반기 검증 추진 •12월 26일 열린 ‘2026 제1회 미래 우주산업 컨퍼런스’에서 Baidu Intelligent..."
+      ]
     },
     {
       "id": "insidertracking/72517",
@@ -2117,17 +2140,15 @@
       "datetime": "2026-12-27T12:36:00.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "healthcare"
+        "semi"
       ],
       "score": 94,
       "hasText": true,
+      "summary": ">>젠슨 황 “DeepSeek가 Huawei 칩으로 먼저 출시된다면 미국에는 재앙” •NVIDIA젠슨 황은 DeepSeek가 Huawei 반도체 플랫폼에서 먼저 출시된다면 미국에는 재앙적인 결과가 될 것이라고...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황 “DeepSeek가 Huawei 칩으로 먼저 출시된다면 미국에는 재앙” •NVIDIA젠슨 황은 DeepSeek가 Huawei 반도체 플랫폼에서 먼저 출시된다면 미국에는 재앙적인 결과가 될 것이라고..."
+      ]
     },
     {
       "id": "HANAchina/74680",
@@ -2136,18 +2157,17 @@
       "datetime": "2026-12-27T12:33:14.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "kr-market"
+        "semi"
       ],
-      "lead": 1,
       "score": 97,
       "hasText": true,
+      "summary": ">>Omdia “HBM 수요의 NVIDIA 의존도 약화…내년 비중 43%로 하락” •Omdia는 NVIDIA가 전체 HBM 수요에서 차지하는 비중이 지난해 71%, 올해 57%, 내년 43%로 하락할 것으로...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>Omdia “HBM 수요의 NVIDIA 의존도 약화…내년 비중 43%로 하락” •Omdia는 NVIDIA가 전체 HBM 수요에서 차지하는 비중이 지난해 71%, 올해 57%, 내년 43%로 하락할 것으로..."
+      ]
     },
     {
       "id": "bornlupin/21773",
@@ -2175,15 +2195,13 @@
       "localDateKst": "2026-12-27",
       "tags": [
         "semi",
-        "macro",
-        "geo",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 84,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 반도체 규제가 강화될수록 중국의 대만 공격 가능성이 낮아지는 이유 (대만경제일보) •경제학자이자 금융 블로거인 노아 스미스는 미국의 반도체 수출통제 강화가 중국의 기술 추격을 지연시키고, 향후 대만..."
+      "summary": ">>미국의 반도체 규제가 강화될수록 중국의 대만 공격 가능성이 낮아지는 이유 (대만경제일보) •경제학자이자 금융 블로거인 노아 스미스는 미국의 반도체 수출통제 강화가 중국의 기술 추격을 지연시키고, 향후 대만...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74677",
@@ -2192,13 +2210,12 @@
       "datetime": "2026-12-27T11:15:40.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>A주, 연말연초 랠리가 나타나지 않았던 시기에는 무슨 일이 있었나? (중국 국신증권) •국신증권은 연말연초 랠리가 A주 시장에서 자주 나타나는 계절적 현상으로, 과거 평균 최대 상승률은 24.5%, 평균..."
+      "summary": ">>A주, 연말연초 랠리가 나타나지 않았던 시기에는 무슨 일이 있었나? (중국 국신증권) •국신증권은 연말연초 랠리가 A주 시장에서 자주 나타나는 계절적 현상으로, 과거 평균 최대 상승률은 24.5%, 평균...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21772",
@@ -2268,11 +2285,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI, AI 모델의 정답 뒤에 숨은 ‘부정행위’ 추적 위해 외부 연구진에 협력 요청 •OpenAI가 외부 연구기관과 협력해 AI 모델의 부정행위를 식별하고 추적하는 방안을 연구중. AI 해석 가능성..."
+      "summary": ">>OpenAI, AI 모델의 정답 뒤에 숨은 ‘부정행위’ 추적 위해 외부 연구진에 협력 요청 •OpenAI가 외부 연구기관과 협력해 AI 모델의 부정행위를 식별하고 추적하는 방안을 연구중. AI 해석 가능성...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74673",
@@ -4328,15 +4345,14 @@
       "datetime": "2026-12-24T04:12:31.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "power",
-        "healthcare"
+        "market-note"
       ],
       "score": 77,
       "hasText": true,
+      "summary": "테슬라 옵티머스 북미 공급망 조사 1. 2027년 생산량 전망 기본 시나리오 15만~20만 대 낙관적 시나리오 25만~30만 대 이상 다음 요소들이 설계 목표에 도달할 경우 생산량 전망을 상향할 수 있음....",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "테슬라 옵티머스 북미 공급망 조사 1. 2027년 생산량 전망 기본 시나리오 15만~20만 대 낙관적 시나리오 25만~30만 대 이상 다음 요소들이 설계 목표에 도달할 경우 생산량 전망을 상향할 수 있음...."
+      ]
     },
     {
       "id": "insidertracking/72369",
@@ -4433,18 +4449,15 @@
       "datetime": "2026-12-24T01:08:00.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "kr-market",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 68,
       "hasText": true,
+      "summary": "로이터) SK하이닉스, AI·반도체 산업에 100억 달러 투자 SK하이닉스는 2027년 AI 및 반도체 산업의 투자 기회를 확보하기 위해 외부 운용 펀드를 통해 100억 달러(약 13조4,000억원)를 투자...",
       "tickers": [
         "NVDA",
         "000660.KS"
-      ],
-      "summary": "로이터) SK하이닉스, AI·반도체 산업에 100억 달러 투자 SK하이닉스는 2027년 AI 및 반도체 산업의 투자 기회를 확보하기 위해 외부 운용 펀드를 통해 100억 달러(약 13조4,000억원)를 투자..."
+      ]
     },
     {
       "id": "HANAchina/74504",
@@ -4496,15 +4509,14 @@
       "datetime": "2026-12-24T00:36:19.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 69,
       "hasText": true,
+      "summary": "BofA, 2027년 사이버보안 산업 전망 사이버보안의 새로운 황금기 후속 보고서 1. 강력한 성장 전망, 그만큼 높은 기대치 대부분의 투자자는 AI가 사이버보안 지출을 의미 있게 가속화할 것이라는 데 동의....",
       "tickers": [
         "OKTA"
-      ],
-      "summary": "BofA, 2027년 사이버보안 산업 전망 사이버보안의 새로운 황금기 후속 보고서 1. 강력한 성장 전망, 그만큼 높은 기대치 대부분의 투자자는 AI가 사이버보안 지출을 의미 있게 가속화할 것이라는 데 동의...."
+      ]
     },
     {
       "id": "bornlupin/21752",
@@ -4513,14 +4525,14 @@
       "datetime": "2026-12-24T00:23:27.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi"
+        "market-note"
       ],
       "score": 76,
       "hasText": true,
+      "summary": "모건스탠리 – 2027년 로봇·우주산업 12가지 전망 AI 관련주가 높은 변동성을 보인 한 해였으며, 상장 및 비상장 시장 전반에서 로봇과 우주산업의 발전이 가속화되었습니다. 현재 상황을 점검하고 또 한 번의...",
       "tickers": [
         "TSLA"
-      ],
-      "summary": "모건스탠리 – 2027년 로봇·우주산업 12가지 전망 AI 관련주가 높은 변동성을 보인 한 해였으며, 상장 및 비상장 시장 전반에서 로봇과 우주산업의 발전이 가속화되었습니다. 현재 상황을 점검하고 또 한 번의..."
+      ]
     },
     {
       "id": "insidertracking/72363",
@@ -4550,14 +4562,12 @@
       "datetime": "2026-12-24T00:10:47.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "power",
-        "geo"
+        "power"
       ],
-      "lead": 1,
       "score": 58,
       "hasText": true,
-      "tickers": [],
-      "summary": "블룸버그) 미국, 일부 전력망 부품 수입 금지 규정 추진 미국 에너지부(DOE)는 트럼프 대통령의 긴급 행정명령을 이행하기 위해 외국산 변압기 및 기타 핵심 전력망 부품의 수입을 일부 금지하는 규정을..."
+      "summary": "블룸버그) 미국, 일부 전력망 부품 수입 금지 규정 추진 미국 에너지부(DOE)는 트럼프 대통령의 긴급 행정명령을 이행하기 위해 외국산 변압기 및 기타 핵심 전력망 부품의 수입을 일부 금지하는 규정을...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21747",
@@ -4566,14 +4576,13 @@
       "datetime": "2026-12-23T23:34:56.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "ai-policy",
-        "credit"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 72,
       "hasText": true,
-      "tickers": [],
-      "summary": "OpenAI, 캐나다 토론토 사무실 확장 및 대규모 채용 추진 OpenAI는 캐나다 최대 도시 토론토에 신규 사무실을 개설하고 현지 인력을 대폭 확대할 계획. 8,000평방피트 이상(약 743㎡·225평)의..."
+      "summary": "OpenAI, 캐나다 토론토 사무실 확장 및 대규모 채용 추진 OpenAI는 캐나다 최대 도시 토론토에 신규 사무실을 개설하고 현지 인력을 대폭 확대할 계획. 8,000평방피트 이상(약 743㎡·225평)의...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21746",
@@ -4582,13 +4591,12 @@
       "datetime": "2026-12-23T23:26:24.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "power",
         "ai-policy"
       ],
       "score": 78,
       "hasText": true,
-      "tickers": [],
-      "summary": "샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만,..."
+      "summary": "샘 올트먼 지금은 AI에 있어 매우 긴박한 시점입니다. AI 모델은 이미 몇몇 중요한 영역에서 인간보다 더 똑똑해졌으며, 이러한 질적 변화는 연방정부의 관심과 대응을 필요로 합니다. 분명히 말씀드리지만,...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72357",
@@ -4629,10 +4637,11 @@
       ],
       "score": 51,
       "hasText": true,
+      "summary": "2026.12.24 07:37:28 기업명: SK하이닉스(시가총액: 838조 9,705억) A000660 보고서명: 투자판단관련주요경영사항 제목 : AI/반도체 Fund 출자 결정 * 주요내용 1. 출자...",
+      "lead": 1,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "2026.12.24 07:37:28 기업명: SK하이닉스(시가총액: 838조 9,705억) A000660 보고서명: 투자판단관련주요경영사항 제목 : AI/반도체 Fund 출자 결정 * 주요내용 1. 출자..."
+      ]
     },
     {
       "id": "HANAchina/74497",
@@ -4882,13 +4891,12 @@
       "datetime": "2026-12-23T21:18:37.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "macro",
-        "geo"
+        "market-note"
       ],
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": "미국과 중국, 무역 휴전 6개월 연장 합의 미국과 중국은 트럼프 대통령과 시진핑 국가주석의 정상회담 이후 양국 간 무역 휴전을 6개월 연장하기로 합의 스콧 베선트 미국 재무장관은 기존 부산 합의를 2027년..."
+      "summary": "미국과 중국, 무역 휴전 6개월 연장 합의 미국과 중국은 트럼프 대통령과 시진핑 국가주석의 정상회담 이후 양국 간 무역 휴전을 6개월 연장하기로 합의 스콧 베선트 미국 재무장관은 기존 부산 합의를 2027년...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72328",
@@ -5037,15 +5045,13 @@
       "datetime": "2026-12-23T13:26:02.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
         "ai-policy",
-        "equity",
-        "earnings"
+        "equity"
       ],
       "score": 87,
       "hasText": true,
-      "tickers": [],
-      "summary": "제프리스, 앤트로픽 탑픽, 목표주가 165달러 제프리스는 앤트로픽(Anthropic)이 Opus 5.6과 Sonnet 5.6을 출시한 이후에도 최선호주(Top Pick)로 재확인하고, 매수(Buy) 의견과..."
+      "summary": "제프리스, 앤트로픽 탑픽, 목표주가 165달러 제프리스는 앤트로픽(Anthropic)이 Opus 5.6과 Sonnet 5.6을 출시한 이후에도 최선호주(Top Pick)로 재확인하고, 매수(Buy) 의견과...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74488",
@@ -5075,16 +5081,14 @@
       "datetime": "2026-12-23T12:22:39.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": "블룸버그) NYT “스페이스X, 내년 엔비디아 칩 2,500억 달러 규모 구매 전망” 스페이스X가 내년 약 2,500억 달러 규모의 엔비디아 칩을 구매할 전망 이라고 뉴욕타임스(NYT)가 양사의 관계에 정통한...",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "블룸버그) NYT “스페이스X, 내년 엔비디아 칩 2,500억 달러 규모 구매 전망” 스페이스X가 내년 약 2,500억 달러 규모의 엔비디아 칩을 구매할 전망 이라고 뉴욕타임스(NYT)가 양사의 관계에 정통한..."
+      ]
     },
     {
       "id": "HANAchina/74485",
@@ -5128,18 +5132,16 @@
       "datetime": "2026-12-23T08:55:40.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 84,
       "hasText": true,
+      "summary": "단독) 삼성·SK, 메모리 장기계약 7년으로 늘렸다…“빅테크 요청 수용” 美 마이크론도 LTA 7년 체결 확인 빅테크들 메모리 선제 확보 매달려 28년 신규팹 가동하지만 물량 선점 삼성전자와 SK하이닉스가...",
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "단독) 삼성·SK, 메모리 장기계약 7년으로 늘렸다…“빅테크 요청 수용” 美 마이크론도 LTA 7년 체결 확인 빅테크들 메모리 선제 확보 매달려 28년 신규팹 가동하지만 물량 선점 삼성전자와 SK하이닉스가..."
+      ]
     },
     {
       "id": "insidertracking/72304",
@@ -5199,13 +5201,12 @@
       "datetime": "2026-12-23T07:22:05.000Z",
       "localDateKst": "2026-12-23",
       "tags": [
-        "ai-policy",
-        "healthcare"
+        "ai-policy"
       ],
       "score": 50,
       "hasText": true,
-      "tickers": [],
-      "summary": "하버드 의대 데이비드 싱클레어 교수 “AI 덕분에 역노화 연구가 예상보다 40년 앞당겨졌다” “장수 산업에도 곧 ChatGPT의 순간이 찾아올 것이다.” 『노화의 종말(Lifespan)』의 저자이자 하버드..."
+      "summary": "하버드 의대 데이비드 싱클레어 교수 “AI 덕분에 역노화 연구가 예상보다 40년 앞당겨졌다” “장수 산업에도 곧 ChatGPT의 순간이 찾아올 것이다.” 『노화의 종말(Lifespan)』의 저자이자 하버드...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74476",
@@ -6960,26 +6961,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/72135",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72135",
-      "datetime": "2026-12-21T00:13:06.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "power"
-      ],
-      "score": 55,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "국장 히트맵 (09:10) 자동차·완성차 강세 자동차 부품 상승 우세 전기·전자 대체로 강세 전력기기·전선 강세 금융지주 상승 우세 은행 대체로 강세 보험 강세 IT 서비스 전반 강세 인터넷·플랫폼 강세...",
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21699",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21699",
@@ -8256,11 +8237,11 @@
         "semi",
         "ai-policy"
       ],
-      "lead": 3,
       "score": 74,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>트럼프 주요 발언: 연준 비판·쿠바 군사적 위협 언급·반도체 수출통제법 서명 거부 •“미국의 가장 크고 위험한 적은 연준” : 트럼프 대통령은 SNS를 통해 “연준은 미국의 가장 크고 위험한 적”이라고..."
+      "summary": ">>트럼프 주요 발언: 연준 비판·쿠바 군사적 위협 언급·반도체 수출통제법 서명 거부 •“미국의 가장 크고 위험한 적은 연준” : 트럼프 대통령은 SNS를 통해 “연준은 미국의 가장 크고 위험한 적”이라고...",
+      "lead": 3,
+      "tickers": []
     },
     {
       "id": "insidertracking/72526",
@@ -8357,15 +8338,15 @@
       "datetime": "2026-12-27T22:03:46.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "earnings"
+        "market-note"
       ],
       "score": 68,
       "hasText": true,
+      "summary": ">>중국 중신건투 증권 : “AI 공격 확산으로 보안 수요 급증” •중신건투 증권은 AI를 활용한 사이버 공격이 확산되면서 보안 수요가 급증하고 있다고 분석했음. 글로벌 양자내성암호(PQC) 전환도 빨라지고...",
       "tickers": [
         "MSFT",
         "AMZN"
-      ],
-      "summary": ">>중국 중신건투 증권 : “AI 공격 확산으로 보안 수요 급증” •중신건투 증권은 AI를 활용한 사이버 공격이 확산되면서 보안 수요가 급증하고 있다고 분석했음. 글로벌 양자내성암호(PQC) 전환도 빨라지고..."
+      ]
     },
     {
       "id": "HANAchina/74686",
@@ -8376,13 +8357,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 51,
       "hasText": true,
+      "summary": ">>바이두 쿤룬 반도체, 우주 컴퓨팅 기업들과 반도체 내방사선 개조 공동 연구…2027년 하반기 검증 추진 •12월 26일 열린 ‘2026 제1회 미래 우주산업 컨퍼런스’에서 Baidu Intelligent...",
+      "lead": 1,
       "tickers": [
         "BIDU"
-      ],
-      "summary": ">>바이두 쿤룬 반도체, 우주 컴퓨팅 기업들과 반도체 내방사선 개조 공동 연구…2027년 하반기 검증 추진 •12월 26일 열린 ‘2026 제1회 미래 우주산업 컨퍼런스’에서 Baidu Intelligent..."
+      ]
     },
     {
       "id": "insidertracking/72517",
@@ -8469,17 +8450,15 @@
       "datetime": "2026-12-27T12:36:00.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "healthcare"
+        "semi"
       ],
       "score": 94,
       "hasText": true,
+      "summary": ">>젠슨 황 “DeepSeek가 Huawei 칩으로 먼저 출시된다면 미국에는 재앙” •NVIDIA젠슨 황은 DeepSeek가 Huawei 반도체 플랫폼에서 먼저 출시된다면 미국에는 재앙적인 결과가 될 것이라고...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>젠슨 황 “DeepSeek가 Huawei 칩으로 먼저 출시된다면 미국에는 재앙” •NVIDIA젠슨 황은 DeepSeek가 Huawei 반도체 플랫폼에서 먼저 출시된다면 미국에는 재앙적인 결과가 될 것이라고..."
+      ]
     },
     {
       "id": "HANAchina/74680",
@@ -8488,18 +8467,17 @@
       "datetime": "2026-12-27T12:33:14.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "kr-market"
+        "semi"
       ],
-      "lead": 1,
       "score": 97,
       "hasText": true,
+      "summary": ">>Omdia “HBM 수요의 NVIDIA 의존도 약화…내년 비중 43%로 하락” •Omdia는 NVIDIA가 전체 HBM 수요에서 차지하는 비중이 지난해 71%, 올해 57%, 내년 43%로 하락할 것으로...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>Omdia “HBM 수요의 NVIDIA 의존도 약화…내년 비중 43%로 하락” •Omdia는 NVIDIA가 전체 HBM 수요에서 차지하는 비중이 지난해 71%, 올해 57%, 내년 43%로 하락할 것으로..."
+      ]
     },
     {
       "id": "bornlupin/21773",
@@ -8527,15 +8505,13 @@
       "localDateKst": "2026-12-27",
       "tags": [
         "semi",
-        "macro",
-        "geo",
         "ai-policy"
       ],
-      "lead": 1,
       "score": 84,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 반도체 규제가 강화될수록 중국의 대만 공격 가능성이 낮아지는 이유 (대만경제일보) •경제학자이자 금융 블로거인 노아 스미스는 미국의 반도체 수출통제 강화가 중국의 기술 추격을 지연시키고, 향후 대만..."
+      "summary": ">>미국의 반도체 규제가 강화될수록 중국의 대만 공격 가능성이 낮아지는 이유 (대만경제일보) •경제학자이자 금융 블로거인 노아 스미스는 미국의 반도체 수출통제 강화가 중국의 기술 추격을 지연시키고, 향후 대만...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74677",
@@ -8544,13 +8520,12 @@
       "datetime": "2026-12-27T11:15:40.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "macro",
-        "geo"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>A주, 연말연초 랠리가 나타나지 않았던 시기에는 무슨 일이 있었나? (중국 국신증권) •국신증권은 연말연초 랠리가 A주 시장에서 자주 나타나는 계절적 현상으로, 과거 평균 최대 상승률은 24.5%, 평균..."
+      "summary": ">>A주, 연말연초 랠리가 나타나지 않았던 시기에는 무슨 일이 있었나? (중국 국신증권) •국신증권은 연말연초 랠리가 A주 시장에서 자주 나타나는 계절적 현상으로, 과거 평균 최대 상승률은 24.5%, 평균...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21772",
@@ -8620,11 +8595,11 @@
       "tags": [
         "ai-policy"
       ],
-      "lead": 1,
       "score": 65,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>OpenAI, AI 모델의 정답 뒤에 숨은 ‘부정행위’ 추적 위해 외부 연구진에 협력 요청 •OpenAI가 외부 연구기관과 협력해 AI 모델의 부정행위를 식별하고 추적하는 방안을 연구중. AI 해석 가능성..."
+      "summary": ">>OpenAI, AI 모델의 정답 뒤에 숨은 ‘부정행위’ 추적 위해 외부 연구진에 협력 요청 •OpenAI가 외부 연구기관과 협력해 AI 모델의 부정행위를 식별하고 추적하는 방안을 연구중. AI 해석 가능성...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74673",
