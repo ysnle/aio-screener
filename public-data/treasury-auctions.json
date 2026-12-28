@@ -1,10 +1,50 @@
 {
  "schemaVersion": "treasury-auctions.v1",
- "generatedAt": "2026-12-25T07:05:35.479Z",
+ "generatedAt": "2026-12-28T22:27:16.883Z",
  "source": "TreasuryDirect TA_WS securities/auctioned",
  "method": "미 재무부 TreasuryDirect 경매 결과(명목 이표채, TIPS·변동금리채 제외). 응찰률 = 응찰 총액 ÷ 발행액. 간접 낙찰 = 경쟁 낙찰액 중 간접 응찰자(딜러를 거친 해외·국내 기관) 비중. 같은 만기의 직전 6회 평균과 비교하며(응찰률 ±0.1배, 간접 낙찰 ±5%p), 발행 직전 거래 금리(when-issued)가 없어 테일은 계산하지 않습니다.",
- "latestAuction": "2026-12-22",
+ "latestAuction": "2026-12-28",
  "rows": [
+  {
+   "date": "2026-12-28",
+   "tenor": 2,
+   "term": "2-Year",
+   "cusip": "91282CSC6",
+   "reopening": false,
+   "offeringBn": 69,
+   "highYield": 4.864,
+   "bidToCover": 2.47,
+   "allottedAtHighPct": 82,
+   "indirectPct": 56,
+   "directPct": 34.1,
+   "dealerPct": 9.9,
+   "prior": 6,
+   "btcMean": 2.63,
+   "indirectMean": 55.5,
+   "btcGap": -0.16,
+   "indirectGap": 0.5,
+   "read": "weak"
+  },
+  {
+   "date": "2026-12-28",
+   "tenor": 5,
+   "term": "5-Year",
+   "cusip": "91282CSD4",
+   "reopening": false,
+   "offeringBn": 70,
+   "highYield": 4.888,
+   "bidToCover": 2.26,
+   "allottedAtHighPct": 49.19,
+   "indirectPct": 61.4,
+   "directPct": 28.8,
+   "dealerPct": 9.8,
+   "prior": 6,
+   "btcMean": 2.32,
+   "indirectMean": 58.5,
+   "btcGap": -0.06,
+   "indirectGap": 2.9,
+   "read": "usual"
+  },
   {
    "date": "2026-12-22",
    "tenor": 20,
@@ -1742,5 +1782,5 @@
    "read": "thin"
   }
  ],
- "summary": "최근 3주 4건(20년·30년·10년·3년) 중 20년물·30년물·3년물이 같은 만기 최근 입찰 평균보다 강하게 팔렸습니다. 높은 금리에서 사려는 수요가 있다는 뜻입니다."
+ "summary": "최근 3주 6건(2년·5년·20년·30년·10년·3년): 2년물은 평소보다 약하게, 20년물·30년물·3년물은 강하게 팔려 만기마다 엇갈렸습니다. 입찰 수요가 약하면 재무부가 더 높은 금리를 줘야 팔려 장기 금리를 밀어 올립니다."
 }
