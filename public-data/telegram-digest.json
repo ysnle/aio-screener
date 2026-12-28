@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T13:52:21.327Z",
-  "attemptedAt": "2026-12-28T13:52:21.327Z",
-  "lastSuccessfulAt": "2026-12-28T13:52:21.327Z",
+  "generatedAt": "2026-12-28T14:22:23.640Z",
+  "attemptedAt": "2026-12-28T14:22:23.640Z",
+  "lastSuccessfulAt": "2026-12-28T14:22:23.640Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T13:52:16.806Z",
-  "until": "2026-12-28T13:52:16.806Z",
+  "since": "2026-12-14T14:22:18.164Z",
+  "until": "2026-12-28T14:22:18.164Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 873,
+      "count": 876,
       "freshCount": 36,
-      "eligibleTextCount": 848,
+      "eligibleTextCount": 850,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72617
+      "lastPostId": 72621
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 678,
-      "freshCount": 20,
-      "eligibleTextCount": 677,
+      "count": 680,
+      "freshCount": 39,
+      "eligibleTextCount": 679,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74736
+      "lastPostId": 74738
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,18 +137,18 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1742,
-  "retainedItemCount": 416,
+  "count": 1747,
+  "retainedItemCount": 431,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1742,
-    "eligibleTextCount": 1716,
-    "mediaOnlyCount": 26,
-    "mediaAttachedCount": 674,
-    "photoPostCount": 570,
+    "observedCount": 1747,
+    "eligibleTextCount": 1720,
+    "mediaOnlyCount": 27,
+    "mediaAttachedCount": 676,
+    "photoPostCount": 571,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
     "highSignalCount": 410,
@@ -160,7 +160,8 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 649,
+    "market-note": 653,
+    "media-only": 26,
     "macro": 279,
     "kr-market": 68,
     "japan": 62,
@@ -170,7 +171,6 @@
     "power": 222,
     "equity": 72,
     "ai-policy": 232,
-    "media-only": 25,
     "healthcare": 82,
     "earnings": 165,
     "flows": 36,
@@ -267,7 +267,7 @@
     "WTRG": 1
   },
   "themes": [
-    "Market Notes (649 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Market Notes (653 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
     "Semiconductors/Memory (538 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
     "Macro/Rates (279 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
     "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
@@ -480,7 +480,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 649,
+      "count": 653,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -2112,12 +2112,12 @@
       "datetime": "2026-12-28T04:16:05.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이..."
     },
     {
       "id": "bornlupin/21778",
@@ -2153,11 +2153,11 @@
         "kr-market",
         "flows"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>12월 중국 장기금리 급락, 2024년말 급락후 급등 상황 재현될까? •화타이증권은 2024년 말 ‘적절한 완화’ 정책 기조와 단기금리 하락이 맞물리면서 기관투자자들이 일제히 선제 매수에 나섰고, 10년물...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>12월 중국 장기금리 급락, 2024년말 급락후 급등 상황 재현될까? •화타이증권은 2024년 말 ‘적절한 완화’ 정책 기조와 단기금리 하락이 맞물리면서 기관투자자들이 일제히 선제 매수에 나섰고, 10년물..."
     },
     {
       "id": "insidertracking/72544",
@@ -2191,11 +2191,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>트럼프, 6일간 네 차례 입장 변경…반도체 규제법 서명은 거부하되 발효는 용인 (중국언론) •트럼프 대통령은 27일 SNS를 통해 「2026년 수출통제 현대화법안」에 서명하지 않겠다고 밝힘. 해당 법안이...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>트럼프, 6일간 네 차례 입장 변경…반도체 규제법 서명은 거부하되 발효는 용인 (중국언론) •트럼프 대통령은 27일 SNS를 통해 「2026년 수출통제 현대화법안」에 서명하지 않겠다고 밝힘. 해당 법안이..."
     },
     {
       "id": "insidertracking/72539",
@@ -2248,14 +2248,14 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "macro",
-        "japan",
-        "kr-market"
+        "kr-market",
+        "japan"
       ],
+      "lead": 1,
       "score": 60,
       "hasText": true,
-      "summary": ">>BOJ 12월 금정위, 엔저·물가 대응 놓고 추가 금리 인상 의견 엇갈려 •BOJ 위원들은 엔화 약세가 물가에 미치는 영향이 커진 만큼 환율을 통화정책의 주요 변수로 고려해야 한다고 강조. 일부는...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>BOJ 12월 금정위, 엔저·물가 대응 놓고 추가 금리 인상 의견 엇갈려 •BOJ 위원들은 엔화 약세가 물가에 미치는 영향이 커진 만큼 환율을 통화정책의 주요 변수로 고려해야 한다고 강조. 일부는..."
     },
     {
       "id": "HANAchina/74697",
