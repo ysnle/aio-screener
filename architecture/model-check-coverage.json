@@ -162,12 +162,17 @@
       ]
     },
     "market-session-model": {
-      "syncedAt": "3669720b6",
+      "syncedAt": "a60aa2a0b",
       "covers": [
         {
           "module": "scripts/build-market-snapshot.mjs",
+          "name": "heldCmeHolidayClose",
+          "fingerprint": "dc2a1c54ede95f22"
+        },
+        {
+          "module": "scripts/build-market-snapshot.mjs",
           "name": "deriveMarketSession",
-          "fingerprint": "82320f5ad3c09113"
+          "fingerprint": "24468fe6024727a5"
         },
         {
           "module": "scripts/build-market-snapshot.mjs",
