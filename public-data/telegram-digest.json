@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T22:22:05.966Z",
-  "attemptedAt": "2026-12-28T22:22:05.966Z",
-  "lastSuccessfulAt": "2026-12-28T22:22:05.966Z",
+  "generatedAt": "2026-12-28T22:53:02.801Z",
+  "attemptedAt": "2026-12-28T22:53:02.801Z",
+  "lastSuccessfulAt": "2026-12-28T22:53:02.801Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T22:21:59.928Z",
-  "until": "2026-12-28T22:21:59.928Z",
+  "since": "2026-12-14T22:52:58.013Z",
+  "until": "2026-12-28T22:52:58.013Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 865,
-      "freshCount": 20,
-      "eligibleTextCount": 839,
+      "count": 868,
+      "freshCount": 38,
+      "eligibleTextCount": 842,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72643
+      "lastPostId": 72649
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 682,
+      "count": 684,
       "freshCount": 40,
-      "eligibleTextCount": 681,
+      "eligibleTextCount": 683,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74749
+      "lastPostId": 74751
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,48 +137,50 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1734,
-  "retainedItemCount": 415,
+  "count": 1739,
+  "retainedItemCount": 426,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1734,
-    "eligibleTextCount": 1707,
+    "observedCount": 1739,
+    "eligibleTextCount": 1712,
     "mediaOnlyCount": 27,
     "mediaAttachedCount": 672,
     "photoPostCount": 568,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 402,
+    "highSignalCount": 403,
     "broadSignalCount": 782,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 21.6,
+    "selectedRawCoveragePct": 21.5,
     "selectedOfObservedPct": 21.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 661,
+    "power": 218,
+    "ai-policy": 232,
     "semi": 535,
     "flows": 37,
     "healthcare": 83,
-    "market-note": 655,
     "media-only": 26,
     "macro": 274,
     "geo": 204,
-    "power": 217,
-    "ai-policy": 231,
     "kr-market": 67,
     "japan": 63,
     "credit": 64,
-    "equity": 71,
-    "earnings": 158,
+    "equity": 70,
+    "earnings": 157,
     "optical": 11,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
+    "GOOG": 65,
+    "HUT": 1,
     "NVDA": 187,
     "TSM": 30,
     "AVGO": 23,
@@ -189,7 +191,6 @@
     "000660.KS": 42,
     "TTE": 1,
     "BE": 2,
-    "GOOG": 64,
     "AMD": 19,
     "MSFT": 27,
     "ORCL": 14,
@@ -263,13 +264,13 @@
     "018260.KS": 2
   },
   "themes": [
-    "Market Notes (655 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Market Notes (661 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
     "Semiconductors/Memory (535 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
     "Macro/Rates (274 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥: 25,090.63 (-0.38%) • 러셀 2000: 2,687.22 (-0.52%) • VIX:...",
-    "AI Policy/Export Controls (231 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "AI Power/Grid (217 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "AI Power/Grid (218 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (204 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. • 클라우드플레어 (NET) — 해커들의 자율형 AI 도구 활용이 확대되면서 12월 1일 이후 사이버 공격 대응팀에 접수된...",
-    "Earnings/Corporate (158 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (157 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (83 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
@@ -285,7 +286,7 @@
     },
     {
       "key": "GOOG",
-      "count": 64,
+      "count": 65,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -386,7 +387,7 @@
       "topics": [
         "power"
       ],
-      "count": 217,
+      "count": 218,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -395,7 +396,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 231,
+      "count": 232,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -413,7 +414,7 @@
       "topics": [
         "equity"
       ],
-      "count": 71,
+      "count": 70,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -431,7 +432,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 158,
+      "count": 157,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -476,7 +477,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 655,
+      "count": 661,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -1670,6 +1671,28 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74751",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74751",
+      "datetime": "2026-12-28T22:42:03.000Z",
+      "localDateKst": "2026-12-29",
+      "tags": [
+        "power",
+        "ai-policy"
+      ],
+      "lead": 2,
+      "score": 85,
+      "hasText": true,
+      "tickers": [
+        "GOOG",
+        "HUT"
+      ],
+      "relatedTickers": [
+        "AVGO"
+      ],
+      "summary": ">>Anthropic, 컴퓨팅 파워 중개업체 우회해 52억 달러 규모 10년 임대 계약 직접 체결 보도… Fluidstack은 데이터센터 자체 건설로 전환 •언론 보도에 따르면 Anthropic은..."
+    },
+    {
       "id": "HANAchina/74749",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74749",
@@ -1933,8 +1956,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다....",
-      "tickers": []
+      "tickers": [],
+      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
     },
     {
       "id": "HANAchina/74736",
@@ -2014,7 +2037,7 @@
       "datetime": "2026-12-28T12:13:54.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "geo"
       ],
       "score": 50,
       "hasText": true,
@@ -2024,8 +2047,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "쿠바 혁명정부 성명 > 미국 군용기들이 오늘 새벽 쿠바 아바나 레글라 지역 카사블랑카에 위치한 군 산하 기업체 시설 한 곳을 기습 공격해 기반시설에 피해를 입혔다. 이번 공격은 인구 밀집 지역이자 국제항이...",
-      "tickers": []
+      "tickers": [],
+      "summary": "쿠바 혁명정부 성명 > 미국 군용기들이 오늘 새벽 쿠바 아바나 레글라 지역 카사블랑카에 위치한 군 산하 기업체 시설 한 곳을 기습 공격해 기반시설에 피해를 입혔다. 이번 공격은 인구 밀집 지역이자 국제항이..."
     },
     {
       "id": "bornlupin/21786",
@@ -2048,12 +2071,13 @@
       "datetime": "2026-12-28T12:10:19.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "kr-market"
       ],
+      "lead": 1,
       "score": 53,
       "hasText": true,
-      "summary": "받으라슈) Lee's nuclear-sub posts stoke regional proliferation fears, the Global Times reported, citing China's Vienna...",
-      "tickers": []
+      "tickers": [],
+      "summary": "받으라슈) Lee's nuclear-sub posts stoke regional proliferation fears, the Global Times reported, citing China's Vienna..."
     },
     {
       "id": "insidertracking/72612",
@@ -2067,11 +2091,11 @@
       ],
       "score": 73,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 양사의 카이버 갤럭시(Kyber Galaxy) 컴퓨팅 플랫폼이 기존 베라 루빈 랙 수준의...",
       "tickers": [
         "NVDA",
         "TSM"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 양사의 카이버 갤럭시(Kyber Galaxy) 컴퓨팅 플랫폼이 기존 베라 루빈 랙 수준의..."
     },
     {
       "id": "insidertracking/72611",
@@ -2080,12 +2104,15 @@
       "datetime": "2026-12-28T12:01:47.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "power",
+        "japan"
       ],
       "score": 75,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미군이 쿠바 아바나의 군사시설과 해군 조선소를 정밀 타격했다고 발표. 미 국방장관은 쿠바가...",
-      "tickers": []
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미군이 쿠바 아바나의 군사시설과 해군 조선소를 정밀 타격했다고 발표. 미 국방장관은 쿠바가..."
     },
     {
       "id": "HANAchina/74734",
@@ -5766,25 +5793,6 @@
       ]
     },
     {
-      "id": "HANAchina/74485",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74485",
-      "datetime": "2026-12-23T11:41:25.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "semi",
-        "equity",
-        "earnings"
-      ],
-      "score": 76,
-      "hasText": true,
-      "summary": ">>내년 2,500억 달러 규모의 반도체 구매 계획! SpaceX, NVIDIA 최대 고객으로 부상…NVIDIA 예상 매출의 3분의 1 뒷받침 •SpaceX는 내년 2,500억 달러 규모의 NVIDIA...",
-      "lead": 1,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "insidertracking/72313",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72313",
@@ -9322,6 +9330,33 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|@Anthropic|deal|-|2026-12-29",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "deal",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-29",
+      "at": "2026-12-28T22:42:03.000Z",
+      "post": "HANAchina/74751"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|GOOG|deal|Anthropic|2026-12-29",
+      "ticker": "GOOG",
+      "event": "deal",
+      "counterparty": "Anthropic",
+      "topic": "ai-chip",
+      "unconfirmed": true,
+      "date": "2026-12-29",
+      "at": "2026-12-28T22:42:03.000Z",
+      "post": "HANAchina/74751"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|MSFT|statement|AMZN|2026-12-28",
       "ticker": "MSFT",
       "event": "statement",
@@ -11834,38 +11869,6 @@
       "post": "insidertracking/72019",
       "posts": [
         "insidertracking/72019"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|MU|deal|-|2026-12-19",
-      "ticker": "MU",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-19",
-      "at": "2026-12-18T22:05:22.000Z",
-      "post": "insidertracking/72024",
-      "posts": [
-        "insidertracking/72024"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|SPCX|capital|China|2026-12-19",
-      "ticker": "SPCX",
-      "event": "capital",
-      "counterparty": "China",
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-19",
-      "at": "2026-12-18T23:45:54.000Z",
-      "post": "bornlupin/21678",
-      "posts": [
-        "bornlupin/21678"
       ]
     }
   ]
