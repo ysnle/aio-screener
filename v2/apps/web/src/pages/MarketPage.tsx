@@ -124,6 +124,7 @@ export function MarketPage({
                 history={history}
                 macroMetrics={macroMetrics}
                 onOpenBreadth={() => setTab('breadth')}
+                onOpenSentiment={() => setTab('sentiment')}
                 onAskAi={onAskAi}
               />
             ) : null}

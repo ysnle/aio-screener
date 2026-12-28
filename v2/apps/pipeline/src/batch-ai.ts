@@ -7,7 +7,7 @@ import {
   type ObservationFact,
   type RegimeSummary,
 } from '@aio/contracts';
-import { verifyAiProse } from '@aio/domain';
+import { regimeMeasure, verifyAiProse } from '@aio/domain';
 import { roundTo } from './lib/fs-utils';
 
 export interface MacroSnapshotFactsInput {
@@ -96,7 +96,7 @@ export function buildDailyBriefFacts(params: {
     if (axis.value === null || axis.asOf === null) continue;
     facts.push({
       id: `regime:${axis.axis}`,
-      label: `시장 상태 축: ${axis.axis}`,
+      label: regimeMeasure(axis),
       observation: ok(roundTo(axis.value, 2), {
         asOf: axis.asOf,
         unit: axis.unit,
@@ -253,22 +253,15 @@ export function buildDeterministicSynthesis(params: {
     citedFactIds.push(`index:${cleanSymbol}:1d`);
   }
 
-  const breadthAxis = marketRegime.axes.find((a) => a.axis === 'breadth');
-  const vixAxis = marketRegime.axes.find((a) => a.axis === 'volatility');
-  const creditAxis = marketRegime.axes.find((a) => a.axis === 'credit');
-
   const regimeParts: string[] = [];
-  if (breadthAxis && breadthAxis.value !== null && breadthAxis.asOf !== null) {
-    regimeParts.push(`시장 폭 ${roundTo(breadthAxis.value, 1).toFixed(1)}%`);
-    citedFactIds.push('regime:breadth');
-  }
-  if (vixAxis && vixAxis.value !== null && vixAxis.asOf !== null) {
-    regimeParts.push(`VIX ${roundTo(vixAxis.value, 2).toFixed(2)}`);
-    citedFactIds.push('regime:volatility');
-  }
-  if (creditAxis && creditAxis.value !== null && creditAxis.asOf !== null) {
-    regimeParts.push(`신용 스프레드 ${roundTo(creditAxis.value, 0).toFixed(0)}bp`);
-    citedFactIds.push('regime:credit');
+  for (const axis of marketRegime.axes) {
+    if (!['breadth', 'volatility', 'credit'].includes(axis.axis) || axis.value === null || !axis.asOf) continue;
+    const suffix = axis.unit === 'pct' ? '%' : axis.unit === 'bp' ? 'bp' : '';
+    const measure = axis.axis === 'volatility' && axis.unit === 'ratio'
+      ? '3개월 변동성 지수 대비 VIX' : regimeMeasure(axis);
+    const stamp = axis.asOf === params.session ? '' : ' (' + axis.asOf + ' 관측)';
+    regimeParts.push(measure + ' ' + axis.value + suffix + stamp);
+    citedFactIds.push('regime:' + axis.axis);
   }
 
   const headlineBase = params.v1Headline?.trim() || `미국장 종가 기준 시장 상태는 ${marketRegime.verdict}입니다.`;
@@ -277,7 +270,7 @@ export function buildDeterministicSynthesis(params: {
       ? `${params.session} 기준 ${cardSnippets.join(', ')} 마감했습니다.`
       : `${params.session} 기준 주요 지수의 당일 등락률은 확인되지 않았습니다.`;
   const regimeNarrative =
-    `6개 축 판정 결과 양호 ${counts.favorable}개 지표, 중립 ${counts.neutral}개 지표, 부담 ${counts.burden}개 지표입니다.` +
+    `6개 축 판정 결과 양호 ${counts.favorable}개 지표, 중립 ${counts.neutral}개 지표, 부담 ${counts.burden}개${counts.unknown ? `, 미확인 ${counts.unknown}개` : ''}입니다.` +
     (regimeParts.length > 0 ? ` 주요 근거는 ${regimeParts.join(', ')} 수준입니다.` : '');
 
   const draft: BatchSynthesisDraft = {

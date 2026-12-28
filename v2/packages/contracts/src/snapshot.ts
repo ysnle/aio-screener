@@ -480,7 +480,7 @@ export const MarketCheckpointSchema = z.object({
   category: z.string(),
   currentValue: z.string(),
   threshold: z.string(),
-  status: z.enum(['pass', 'watch', 'alert']),
+  status: z.enum(['pass', 'watch', 'alert', 'missing']),
   detail: z.string(),
   linkTo: z.string(),
 });

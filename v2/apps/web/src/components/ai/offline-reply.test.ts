@@ -106,3 +106,18 @@ describe('offline-reply', () => {
     ).toBeNull();
   });
 });
+
+it('distinguishes absent checkpoint evidence and labels earlier Treasury observations', () => {
+  const common = { threshold: '기준', linkTo: '/market', category: '금리' };
+  const reply = buildVerifiedOfflineReply({
+    prompt: '오늘 핵심 체크포인트와 반등 지속 조건을 설명해 줘', sectionHint: 'checkpoints',
+    stocks: [], workspace: 'market', activeSymbol: null,
+    brief: { ...BRIEF, checkpoints: [
+      { ...common, id: 'cp-ftd', label: '반등 확인', currentValue: '—', status: 'missing', detail: '자료 부족' },
+      { ...common, id: 'cp-us10y', label: '금리', currentValue: '4.8%', status: 'watch', detail: '2026-12-23 관측' },
+    ] },
+  });
+  expect(reply?.text).toContain('[없음] 반등 확인');
+  expect(reply?.text).toContain('[경계] 금리');
+  expect(reply?.text).toContain('2026-12-23 관측');
+});

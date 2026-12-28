@@ -102,3 +102,23 @@ describe('history percentile and SPX 50-day streak helpers', () => {
     expect(lead!.soxAbove50).toBe(true);
   });
 });
+
+it('requires matching sessions and 50 observations for index comparisons', () => {
+  const make = (n: number) => buildHistory(n, i => 5000 + i, () => 14, { sox: i => 200 + i, ndx: i => 500 + i });
+  const h = make(65);
+  const gap = (i: number) => ({ ...h, series: { ...h.series, sox: h.series.sox!.map((x, j) => j === i ? null : x) } });
+  expect(computeSemiLeadershipCheck(gap(64), h.asOf)).toBeNull();
+  expect(computeSemiLeadershipCheck(gap(58), h.asOf)).toBeNull();
+  expect(computeSemiLeadershipCheck(make(30))).toBeNull();
+  expect(computeSemiLeadershipCheck({ ...h, series: { sox: h.series.sox!, nasdaq: h.series.ndx! } })).toBeNull();
+  expect(computeSpx50Streak(h, asIsoDay('2026-12-24')!)).toBeNull();
+});
+
+it('respects the exact 1.5pp leadership threshold and bounds truncated streaks', () => {
+  const make = (close: number) => buildHistory(50, () => 100, () => 14, {
+    sox: i => i === 49 ? close : 100, ndx: () => 100,
+  });
+  expect(computeSemiLeadershipCheck(make(101.5))?.state).toBe('semi_leading');
+  expect(computeSemiLeadershipCheck(make(101.49))?.state).not.toBe('semi_leading');
+  expect(computeSpx50Streak(make(101.5))).toMatchObject({ days: 1, lowerBound: true });
+});

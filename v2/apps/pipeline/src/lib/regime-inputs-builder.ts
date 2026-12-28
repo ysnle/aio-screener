@@ -1,5 +1,5 @@
 import { asIsoDay, type ColumnarHistory, type IsoDay, type RegimeSummary } from '@aio/contracts';
-import { classifyMarketRegime } from '@aio/domain';
+import { classifyMarketRegime, resolveMarketCalendarSession } from '@aio/domain';
 import {
   latestValid,
   pctChangeSessionsBack,
@@ -19,30 +19,20 @@ export interface MarketRegimeContext {
   readonly us10yLevelPct: number | null;
 }
 
-function latestObsPair(
-  macroHistory: V1MacroHistoryFile | null,
-  seriesKey: string,
-  lookbackOffset = 0,
-): { value: number; date: IsoDay } | null {
-  const obs = macroHistory?.series?.[seriesKey]?.observations;
-  if (!Array.isArray(obs)) return null;
-  const valid: Array<{ value: number; date: IsoDay }> = [];
-  for (const pair of obs) {
-    const date = asIsoDay(pair[0]);
-    const value = typeof pair[1] === 'number' && Number.isFinite(pair[1]) ? pair[1] : null;
-    if (date && value !== null) valid.push({ value, date });
+function observationsThrough(source: V1MacroHistoryFile | null, key: string, through: IsoDay) {
+  const values = new Map<IsoDay, number>();
+  for (const [stamp, raw] of source?.series?.[key]?.observations ?? []) {
+    const date = asIsoDay(stamp);
+    const value = finiteOrNull(raw);
+    if (date && date <= through && value !== null && resolveMarketCalendarSession('US', date).status === 'open') {
+      values.set(date, value);
+    }
   }
-  const idx = valid.length - 1 - lookbackOffset;
-  return idx >= 0 ? (valid[idx] ?? null) : null;
+  return [...values].sort(([a], [b]) => a.localeCompare(b)).map(([date, value]) => ({ date, value }));
 }
 
-function rangePosition252(macroHistory: V1MacroHistoryFile | null, seriesKey: string): number | null {
-  const obs = macroHistory?.series?.[seriesKey]?.observations;
-  if (!Array.isArray(obs)) return null;
-  const vals = obs
-    .map((p) => p[1])
-    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
-    .slice(-252);
+function rangePosition252(series: readonly { value: number }[]): number | null {
+  const vals = series.slice(-252).map(p => p.value);
   const curr = vals.at(-1);
   if (vals.length < 20 || curr === undefined) return null;
   const lo = Math.min(...vals);
@@ -61,8 +51,12 @@ export function buildMarketRegimeContext(params: {
 }): MarketRegimeContext {
   const { history, v1MacroHistory, macroObj, usSession } = params;
 
-  const vixLatest = latestValid(history, 'vix', usSession);
-  const vix3mLatest = latestValid(history, 'vix3m', usSession);
+  const atClose = (key: string) => {
+    const point = latestValid(history, key, usSession);
+    return point?.asOf === usSession ? point.value : null;
+  };
+  const change = (key: string, periods: number) => atClose(key) === null
+    ? null : pctChangeSessionsBack(history, key, periods, usSession);
   const spxAtSession = latestValid(history, 'spx', usSession);
   const sma50 = smaValid(history, 'spx', 50, usSession);
   const sma200 = smaValid(history, 'spx', 200, usSession);
@@ -72,32 +66,36 @@ export function buildMarketRegimeContext(params: {
       ? sma50 >= sma50Prev.slice(0, 50).reduce((s, p) => s + p.value, 0) / 50
       : null;
 
-  const hyLatest = latestObsPair(v1MacroHistory, 'hyOas', 0);
-  const hyPrev5 = latestObsPair(v1MacroHistory, 'hyOas', 5);
-  const hyPrev20 = latestObsPair(v1MacroHistory, 'hyOas', 20);
-  const cccLatest = latestObsPair(v1MacroHistory, 'cccOas', 0);
-  const cccPrev60 = latestObsPair(v1MacroHistory, 'cccOas', 60);
-  const hyPrev60 = latestObsPair(v1MacroHistory, 'hyOas', 60);
-  const dgs10Latest = latestObsPair(v1MacroHistory, 'dgs10', 0);
-  const dgs10Prev20 = latestObsPair(v1MacroHistory, 'dgs10', 20);
-
-  const hyOasBp =
-    hyLatest !== null
-      ? roundTo(hyLatest.value * 100, 1)
-      : finiteOrNull(macroObj.hyOAS) !== null
-        ? roundTo((macroObj.hyOAS as number) * 100, 1)
-        : null;
-  const hyOasAsOf = hyLatest?.date ?? asIsoDay(macroObj._asOf_hyOAS);
+  const hyObsAll = observationsThrough(v1MacroHistory, 'hyOas', usSession);
+  const ccc = observationsThrough(v1MacroHistory, 'cccOas', usSession);
+  const yields = observationsThrough(v1MacroHistory, 'dgs10', usSession);
+  const hyLatest = hyObsAll.at(-1) ?? null;
+  const hyPrev5 = hyObsAll.at(-6) ?? null;
+  const hyPrev20 = hyObsAll.at(-21) ?? null;
+  const cccLatest = ccc.at(-1) ?? null;
+  const cccPrev60 = ccc.at(-61) ?? null;
+  const hyPrev60 = hyObsAll.at(-61) ?? null;
+  const yieldDate = asIsoDay(macroObj._asOf_dgs10);
+  const yieldValue = finiteOrNull(macroObj.dgs10);
+  const dgs10Latest = yields.at(-1) ?? (yieldDate && yieldDate <= usSession && yieldValue !== null
+    ? { date: yieldDate, value: yieldValue } : null);
+  const dgs10Prev20 = yields.at(-21) ?? null;
+  const fallbackDate = asIsoDay(macroObj._asOf_hyOAS);
+  const hyOasAsOf = hyLatest?.date ?? (fallbackDate && fallbackDate <= usSession ? fallbackDate : null);
+  const fallbackHy = finiteOrNull(macroObj.hyOAS);
+  const hyOasBp = hyLatest ? roundTo(hyLatest.value * 100, 1)
+    : hyOasAsOf && fallbackHy !== null ? roundTo(fallbackHy * 100, 1) : null;
   const hyDelta5dBp =
     hyLatest !== null && hyPrev5 !== null
       ? roundTo((hyLatest.value - hyPrev5.value) * 100, 1)
-      : finiteOrNull(macroObj.hyOASDelta5) !== null
+      : hyOasAsOf && fallbackDate === hyOasAsOf && finiteOrNull(macroObj.hyOASDelta5) !== null
         ? roundTo((macroObj.hyOASDelta5 as number) * 100, 1)
         : null;
   const hyDelta20dBp =
     hyLatest !== null && hyPrev20 !== null ? roundTo((hyLatest.value - hyPrev20.value) * 100, 1) : null;
   const cccGap60dBp =
     cccLatest !== null && cccPrev60 !== null && hyLatest !== null && hyPrev60 !== null
+      && cccLatest.date === hyLatest.date && cccPrev60.date === hyPrev60.date
       ? roundTo(((cccLatest.value - cccPrev60.value) - (hyLatest.value - hyPrev60.value)) * 100, 1)
       : null;
 
@@ -106,14 +104,13 @@ export function buildMarketRegimeContext(params: {
       ? roundTo((dgs10Latest.value - dgs10Prev20.value) * 100, 1)
       : null;
 
-  const soxx5d = pctChangeSessionsBack(history, 'soxx', 5, usSession);
-  const rsp5d = pctChangeSessionsBack(history, 'rsp', 5, usSession);
-  const soxx1d = pctChangeSessionsBack(history, 'soxx', 1, usSession);
-  const soxFrom52wHighPct = pctFromRollingHigh(history, 'sox', 252, usSession);
-  const spx20d = pctChangeSessionsBack(history, 'spx', 20, usSession);
-  const vix5d = pctChangeSessionsBack(history, 'vix', 5, usSession);
-  const us10yLevelPct =
-    dgs10Latest?.value ?? finiteOrNull(macroObj.dgs10) ?? latestValid(history, 'tnx', usSession)?.value ?? null;
+  const soxx5d = change('soxx', 5);
+  const rsp5d = change('rsp', 5);
+  const soxx1d = change('soxx', 1);
+  const soxFrom52wHighPct = atClose('sox') === null ? null : pctFromRollingHigh(history, 'sox', 252, usSession);
+  const spx20d = change('spx', 20);
+  const vix5d = change('vix', 5);
+  const us10yLevelPct = dgs10Latest?.value ?? atClose('tnx');
 
   // Compute 60-session hysteresis latches from cleaned trading-session history.
   let breadthLatchedWeak = false;
@@ -127,9 +124,6 @@ export function buildMarketRegimeContext(params: {
     else if (pt.value < 19) volLatchedStress = false;
   }
   let hy20StressLatched = false;
-  const hyObsAll = (v1MacroHistory?.series?.hyOas?.observations ?? [])
-    .map((pair) => ({ date: asIsoDay(pair[0]), value: finiteOrNull(pair[1]) }))
-    .filter((p): p is { date: IsoDay; value: number } => p.date !== null && p.value !== null);
   const hyStart = Math.max(20, hyObsAll.length - 60);
   for (let i = hyStart; i < hyObsAll.length; i += 1) {
     const d20Bp = (hyObsAll[i]!.value - hyObsAll[i - 20]!.value) * 100;
@@ -140,18 +134,18 @@ export function buildMarketRegimeContext(params: {
   const marketRegime = classifyMarketRegime({
     asOf: usSession,
     trend: {
-      spxClose: spxAtSession?.value ?? null,
+      spxClose: atClose('spx'),
       sma50,
       sma200,
       sma50SlopePositive,
     },
     breadth: {
-      pctAbove50: latestValid(history, 'breadth50', usSession)?.value ?? null,
+      pctAbove50: atClose('breadth50'),
       latchedWeak: breadthLatchedWeak,
     },
     volatility: {
-      vix: vixLatest?.value ?? null,
-      vix3m: vix3mLatest?.value ?? null,
+      vix: atClose('vix'),
+      vix3m: atClose('vix3m'),
       vix5dChangePct: vix5d,
       latchedStress: volLatchedStress,
     },
@@ -164,15 +158,16 @@ export function buildMarketRegimeContext(params: {
       cccGap60dBp,
     },
     rates: {
+      asOf: dgs10Latest?.date ?? null,
       us10yDelta20dBp,
-      us10yRangePosition: rangePosition252(v1MacroHistory, 'dgs10'),
+      us10yRangePosition: rangePosition252(yields),
       us10yLevelPct,
       spx20dPct: spx20d,
     },
     leadership: {
       semisVsRsp5dPp: soxx5d !== null && rsp5d !== null ? roundTo(soxx5d - rsp5d, 2) : null,
-      advanceRatio: latestValid(history, 'advanceRatio', usSession)?.value ?? null,
-      distributionDays: latestValid(history, 'distributionDays', usSession)?.value ?? null,
+      advanceRatio: atClose('advanceRatio'),
+      distributionDays: atClose('distributionDays'),
       soxx1dPct: soxx1d,
       soxFrom52wHighPct: soxFrom52wHighPct !== null ? roundTo(soxFrom52wHighPct, 2) : null,
     },

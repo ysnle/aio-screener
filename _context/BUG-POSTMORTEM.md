@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3138 - v61.22 - 시장 판정에서 지표 단위·기준일·누락과 화면 표현 불일치 (2026-12-28)
+
+- symptom/reproduction: 모든 상태에 고정 폭 막대가 붙고 기간 변화와 지표 수준이 섞였다. 분배일이 없어도 반등 조건을 통과했다.
+- root_cause: 판정 사유별 단위를 구분하지 않고 날짜가 서로 다른 관측을 비교했다. 요약과 상세가 같은 판정을 따로 그렸다.
+- fix: 비교 기준과 단위를 통일하고 종가 이후와 휴장 관측을 제외했다. 검증 대상이 없는 지표는 미확인으로 표시하고 기준을 같은 카드에서 펼친다.
+- violated_rule: R670 직전 미국장 종가와 실제 관측 시각 구분
+- prevention: 관측일 역전·휴장·조건별 측정값·두 지수의 기간·분배일 누락·판정 근거 및 이동을 검사한다.
+- verification/residual: 수정 전 단위·날짜·기간·누락 테스트 실패 후 V2 189개 통과. 브라우저에서 고정 길이 막대를 제거하고 한 개의 판정판에서 기준을 펼친다.
+- files: scripts/verify-v2-browser.mjs, v2/apps/pipeline/src/batch-ai.ts, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/market-pulse-builder.ts, v2/apps/pipeline/src/lib/regime-inputs-builder.ts, v2/apps/web/src/components/MarketCheckpointsCard.tsx, v2/apps/web/src/components/ai/offline-reply.ts, v2/apps/web/src/lib/format.ts, v2/apps/web/src/lib/history.test.ts, v2/apps/web/src/lib/history.ts, v2/apps/web/src/pages/MarketPage.tsx, v2/apps/web/src/pages/market/MarketRegimeTab.tsx, v2/apps/web/src/pages/market/market-alignment.ts, v2/packages/contracts/src/snapshot.ts, v2/packages/domain/src/market/regime.ts, v2/apps/pipeline/src/lib/regime-inputs-builder.test.ts
+
 ## P3137 - v61.22 - 시각이 정정된 보도의 이전 만료 기한 재사용 (2026-12-28)
 
 - symptom/reproduction: 동일한 보도가 정정되면 해설이 일찍 사라지거나 늦게 남을 수 있다.

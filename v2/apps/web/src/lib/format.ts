@@ -153,6 +153,10 @@ export const FRESHNESS_LABEL: Readonly<Record<FreshnessStatus, string>> = {
   missing: '없음',
 };
 
+export const CHECKPOINT_LABEL = {
+  pass: '통과', watch: '경계', alert: '주의', missing: '없음',
+} as const;
+
 export const AXIS_NAME_KO: Readonly<Record<string, string>> = {
   trend: '추세',
   breadth: '시장 폭',
@@ -182,6 +186,7 @@ export const AXIS_DECIDED_BY_KO: Readonly<Record<string, string>> = {
   missing_vix: 'VIX 자료 부족',
   calm: '스프레드 안정',
   edge: '경계 구간',
+  edge5: '단기 확대',
   widen20: '20거래일 확대 주의',
   record20: '20거래일 급확대',
   held20: '20거래일 확대 경계 유지',

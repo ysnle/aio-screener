@@ -308,8 +308,8 @@ function main(): void {
     marketRegime,
     indexCards,
     macro: {
-      us10yPct: dgs10Latest?.value ?? finiteOrNull(macroObj.dgs10),
-      us10yAsOf: dgs10Latest?.date ?? asIsoDay(macroObj._asOf_dgs10),
+      us10yPct: dgs10Latest?.value ?? null,
+      us10yAsOf: dgs10Latest?.date ?? null,
       hyOasBp,
       hyOasAsOf,
       corePceYoyPct: finiteOrNull(macroObj.corePce),

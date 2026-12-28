@@ -131,6 +131,7 @@ export function seriesPercentile1Y(
 
 export interface IndexMaStreak {
   readonly above50: boolean;
+  readonly lowerBound: boolean;
   readonly days: number;
   readonly asOf: IsoDay;
 }
@@ -140,10 +141,10 @@ export function computeSpx50Streak(
   history: ColumnarHistory | null | undefined,
   through?: IsoDay,
 ): IndexMaStreak | null {
-  const key = history ? ['spx', 'SPX', '^GSPC', 'spy'].find((k) => Boolean(history.series[k])) : null;
+  const key = history ? ['spx', 'SPX', '^GSPC'].find((k) => Boolean(history.series[k])) : null;
   if (!history || !key) return null;
   const tail = extractSeriesTail(history, key, 260, through);
-  if (tail.length < 55) return null;
+  if (tail.length < 50 || (through && latestValid(history, key, through)?.asOf !== through)) return null;
   const states: Array<{ readonly date: IsoDay; readonly above: boolean }> = [];
   for (let i = 49; i < tail.length; i += 1) {
     let sum = 0;
@@ -158,7 +159,7 @@ export function computeSpx50Streak(
     if (states[i]!.above === latest.above) days += 1;
     else break;
   }
-  return { above50: latest.above, days, asOf: latest.date };
+  return { above50: latest.above, days, lowerBound: days === states.length, asOf: latest.date };
 }
 
 export interface IndexMaPosition {
@@ -202,40 +203,24 @@ function buildIndexPosition(
   label: string,
   candidates: readonly string[],
   through?: IsoDay,
-): IndexMaPosition | null {
+): (IndexMaPosition & { dates: IsoDay[] }) | null {
   const key = resolveKey(history, candidates);
   if (!key) return null;
-  const tail = extractSeriesTail(history, key, 65, through);
-  if (tail.length < 21) return null;
-  const last = tail[tail.length - 1]!;
-  const p5 = tail.length >= 6 ? tail[tail.length - 6]!.value : null;
-  const p20 = tail.length >= 21 ? tail[tail.length - 21]!.value : null;
-  const ret5d = p5 && p5 > 0 ? ((last.value - p5) / p5) * 100 : null;
-  const ret20d = p20 && p20 > 0 ? ((last.value - p20) / p20) * 100 : null;
-  const ma20 =
-    tail.length >= 20
-      ? tail.slice(-20).reduce((acc, pt) => acc + pt.value, 0) / 20
-      : null;
-  const ma50 =
-    tail.length >= 50
-      ? tail.slice(-50).reduce((acc, pt) => acc + pt.value, 0) / 50
-      : null;
+  const tail = extractSeriesTail(history, key, 50, through);
+  if (tail.length < 50 || tail.some(p => p.value <= 0)) return null;
+  const last = tail[49]!;
+  if ((through && last.date !== through) || latestValid(history, key, through)?.asOf !== last.date) return null;
+  const change = (n: number) => (last.value / tail[49 - n]!.value - 1) * 100;
+  const distance = (n: number) => {
+    const average = tail.slice(-n).reduce((sum, pt) => sum + pt.value, 0) / n;
+    return (last.value / average - 1) * 100;
+  };
   return {
-    id,
-    label,
-    value: last.value,
-    asOf: last.date,
-    ret5d: ret5d !== null ? Math.round(ret5d * 10) / 10 : null,
-    ret20d: ret20d !== null ? Math.round(ret20d * 10) / 10 : null,
-    vs20: ma20 && ma20 > 0 ? Math.round(((last.value - ma20) / ma20) * 1000) / 10 : null,
-    vs50: ma50 && ma50 > 0 ? Math.round(((last.value - ma50) / ma50) * 1000) / 10 : null,
+    id, label, value: last.value, asOf: last.date, dates: tail.map(p => p.date),
+    ret5d: change(5), ret20d: change(20), vs20: distance(20), vs50: distance(50),
   };
 }
 
-/**
- * Deterministic semiconductor (SOX) vs Nasdaq-100 (NDX) leadership & 20D/50D MA recovery order check.
- * Highlights factual leadership divergence without directive orders or invented probability claims.
- */
 export function computeSemiLeadershipCheck(
   history: ColumnarHistory | null | undefined,
   through?: IsoDay,
@@ -243,15 +228,19 @@ export function computeSemiLeadershipCheck(
   if (!history) return null;
   const specs: readonly (readonly [IndexMaPosition['id'], string, readonly string[]])[] = [
     ['sox', '반도체 (SOX)', ['sox', 'SOX', '^SOX']],
-    ['ndx', '나스닥 100 (NDX)', ['ndx', 'NDX', '^NDX', 'nasdaq']],
+    ['ndx', '나스닥 100 (NDX)', ['ndx', 'NDX', '^NDX']],
     ['spx', 'S&P 500', ['spx', 'SPX', '^GSPC']],
     ['rut', '러셀 2000', ['rut', 'RUT', '^RUT']],
     ['rsp', '동일가중 (RSP)', ['rsp', 'RSP']],
   ];
   const indices: IndexMaPosition[] = [];
+  let dates: IsoDay[] | undefined;
   for (const [id, label, keys] of specs) {
     const pos = buildIndexPosition(history, id, label, keys, through);
-    if (pos) indices.push(pos);
+    if (!pos) continue;
+    if (dates && !dates.every((d, i) => d === pos.dates[i])) continue;
+    dates ??= pos.dates;
+    indices.push(pos);
   }
   const sox = indices.find((p) => p.id === 'sox');
   const ndx = indices.find((p) => p.id === 'ndx');
@@ -263,7 +252,7 @@ export function computeSemiLeadershipCheck(
       : null;
   const spread20dPp =
     sox.ret20d !== null && ndx.ret20d !== null
-      ? Math.round((sox.ret20d - ndx.ret20d) * 10) / 10
+      ? Math.round((sox.ret20d - ndx.ret20d) * 1e10) / 1e10
       : null;
   const soxAbove20 = sox.vs20 !== null ? sox.vs20 >= 0 : null;
   const soxAbove50 = sox.vs50 !== null ? sox.vs50 >= 0 : null;
@@ -281,12 +270,12 @@ export function computeSemiLeadershipCheck(
     state = 'semi_lagging_divergence';
     headline = '주도주-지수 괴리 주의 · 나스닥 대비 반도체 상대 약세';
     detail =
-      '나스닥 100은 50일선 위를 유지하지만 선행 성격이 강한 반도체(SOX)가 50일선 아래이거나 20일 상대수익률이 크게 뒤처져 있습니다. 과거 주요 조정 직전에도 유사한 괴리가 나타난 사례가 있으나 예외 구간도 존재해 거래량·신용 지표와 함께 확인해야 합니다.';
-  } else if (soxAbove50 === true && soxAbove20 === true && (spread20dPp === null || spread20dPp >= 1.5)) {
+      '나스닥 100은 50일선 이상이지만 반도체 지수는 50일선을 밑돌거나, 20거래일 수익률이 나스닥 100보다 4%p 이상 낮습니다.';
+  } else if (soxAbove50 === true && soxAbove20 === true && spread20dPp !== null && spread20dPp >= 1.5) {
     state = 'semi_leading';
-    headline = '반도체(SOX) 선행 회복 · 주도력 우위 유지';
+    headline = '반도체가 나스닥 100보다 강합니다';
     detail =
-      '반도체 지수가 20·50일선 위에 자리 잡고 나스닥 100 대비 상대 강도를 유지하고 있습니다. 지수 반등의 질이 주도 업종 동반으로 뒷받침되는 흐름입니다.';
+      '반도체 지수는 20일선과 50일선 이상이고, 20거래일 수익률은 나스닥 100보다 1.5%p 이상 높습니다.';
   } else if (soxAbove50 === true && ndxAbove50 === true) {
     state = 'broad_aligned';
     headline = '반도체·나스닥 50일선 동반 상회';
@@ -300,12 +289,12 @@ export function computeSemiLeadershipCheck(
   }
 
   return {
-    asOf: sox.asOf >= ndx.asOf ? sox.asOf : ndx.asOf,
+    asOf: sox.asOf,
     state,
     headline,
     detail,
     spread5dPp,
-    spread20dPp,
+    spread20dPp: spread20dPp === null ? null : Math.round(spread20dPp * 10) / 10,
     soxAbove20,
     soxAbove50,
     ndxAbove50,

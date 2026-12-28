@@ -299,12 +299,17 @@ export function buildCheckpoints(params: {
   readonly calendarAhead: readonly CalendarEvent[];
 }): MarketCheckpoint[] {
   const { session, history, rallyTracking, breadth, crossAsset, calendarAhead } = params;
-  const spx = latestValid(history, 'spx', session)?.value ?? null;
+  const closeValue = (key: string) => {
+    const point = latestValid(history, key, session);
+    return point?.asOf === session ? point.value : null;
+  };
+  const spx = closeValue('spx');
   const spx200 = smaValid(history, 'spx', 200, session);
-  const vix = latestValid(history, 'vix', session)?.value ?? null;
-  const dgs10 = latestValid(history, 'dgs10', session)?.value ?? null;
-  const dxy = latestValid(history, 'dxy', session)?.value ?? null;
-  const wti = latestValid(history, 'wti', session)?.value ?? null;
+  const vix = closeValue('vix');
+  const yieldPoint = latestValid(history, 'dgs10', session);
+  const dgs10 = yieldPoint?.value ?? null;
+  const dxy = closeValue('dxy');
+  const wti = closeValue('wti');
   const sp500Card = breadth.indices.find((i) => i.id === 'sp500');
   const bothPct = sp500Card?.bothSma50And200Pct ?? null;
 
@@ -316,11 +321,12 @@ export function buildCheckpoints(params: {
       label: '반등 확인(FTD) · 분배일',
       category: '추세 전환',
       currentValue: `${rallyTracking.phaseLabel}${rallyTracking.distributionDays !== null ? ` · 분배 ${rallyTracking.distributionDays}일` : ''}`,
-      threshold: 'FTD 이후 분배일 4일 이하',
+      threshold: '반등 확인 및 최근 25거래일 중 분배일 4일 이하',
       status:
-        rallyTracking.distributionDays !== null && rallyTracking.distributionDays >= 6
+        rallyTracking.distributionDays === null || rallyTracking.asOf !== session ? 'missing'
+        : rallyTracking.distributionDays >= 6
           ? 'alert'
-          : rallyTracking.phase === 'confirmed' && (rallyTracking.distributionDays ?? 0) <= 4
+          : rallyTracking.phase === 'confirmed' && rallyTracking.distributionDays <= 4
             ? 'pass'
             : 'watch',
       detail:
@@ -342,7 +348,7 @@ export function buildCheckpoints(params: {
             : spx >= spx200 * 0.97
               ? 'watch'
               : 'alert'
-          : 'watch',
+          : 'missing',
       detail:
         spx !== null && spx200 !== null
           ? `200일선 대비 ${(((spx - spx200) / spx200) * 100).toFixed(1)}%`
@@ -354,9 +360,9 @@ export function buildCheckpoints(params: {
       label: '50·200일선 동시 상회 비율',
       category: '시장 폭',
       currentValue: bothPct !== null ? `${bothPct.toFixed(1)}%` : '—',
-      threshold: '50% 이상 건강한 확산',
+      threshold: '50% 이상 통과 · 30% 미만 주의',
       status:
-        bothPct === null ? 'watch' : bothPct >= 50 ? 'pass' : bothPct >= 30 ? 'watch' : 'alert',
+        bothPct === null ? 'missing' : bothPct >= 50 ? 'pass' : bothPct >= 30 ? 'watch' : 'alert',
       detail: `S&P 500 구성 종목 기준 (SMA50 ${sp500Card?.sma50Pct?.toFixed(1) ?? '—'}%)`,
       linkTo: '/market?tab=breadth',
     },
@@ -365,8 +371,8 @@ export function buildCheckpoints(params: {
       label: 'VIX 변동성 하향 안정',
       category: '심리·변동성',
       currentValue: vix !== null ? vix.toFixed(2) : '—',
-      threshold: '17pt 하회 시 안정',
-      status: vix === null ? 'watch' : vix < 17 ? 'pass' : vix < 22 ? 'watch' : 'alert',
+      threshold: '17 미만 통과 · 22 이상 주의',
+      status: vix === null ? 'missing' : vix < 17 ? 'pass' : vix < 22 ? 'watch' : 'alert',
       detail: vix !== null && vix < 17 ? '위험회피 해소 구간' : vix !== null && vix < 22 ? '17pt 지지선 하향 이탈 대기' : '고변동성 경계 구간',
       linkTo: '/market?tab=sentiment',
     },
@@ -375,8 +381,8 @@ export function buildCheckpoints(params: {
       label: '미국채 10년물 금리',
       category: '금리·할인율',
       currentValue: dgs10 !== null ? `${dgs10.toFixed(2)}%` : '—',
-      threshold: '5.00% 미만 유지',
-      status: dgs10 === null ? 'watch' : dgs10 < 4.75 ? 'pass' : dgs10 < 5.0 ? 'watch' : 'alert',
+      threshold: '4.75% 미만 통과 · 5% 이상 주의',
+      status: dgs10 === null ? 'missing' : dgs10 < 4.75 ? 'pass' : dgs10 < 5.0 ? 'watch' : 'alert',
       detail: crossAsset.oilToYieldChain?.us10yChg20dBp != null ? `20거래일 ${fmtSignedBp(crossAsset.oilToYieldChain.us10yChg20dBp)}` : '5% 돌파 시 고PER 압박',
       linkTo: '/market?tab=macro',
     },
@@ -385,8 +391,8 @@ export function buildCheckpoints(params: {
       label: '달러 인덱스(DXY)',
       category: '외환·유동성',
       currentValue: dxy !== null ? dxy.toFixed(2) : '—',
-      threshold: '105 이하 안정',
-      status: dxy === null ? 'watch' : dxy <= 104 ? 'pass' : dxy <= 105 ? 'watch' : 'alert',
+      threshold: '104 이하 통과 · 105 초과 주의',
+      status: dxy === null ? 'missing' : dxy <= 104 ? 'pass' : dxy <= 105 ? 'watch' : 'alert',
       detail: dxy !== null && dxy > 105 ? '강달러 저항선(105) 상회 상태' : '신흥국·미국 대형주 환율 부담 제한',
       linkTo: '/market?tab=macro',
     },
@@ -395,8 +401,8 @@ export function buildCheckpoints(params: {
       label: 'WTI 원유 · 물가 전이',
       category: '원자재',
       currentValue: wti !== null ? `$${wti.toFixed(1)}` : '—',
-      threshold: '$80 하회 시 부담 완화',
-      status: wti === null ? 'watch' : wti < 75 ? 'pass' : wti < 80 ? 'watch' : 'alert',
+      threshold: '75달러 미만 통과 · 80달러 이상 주의',
+      status: wti === null ? 'missing' : wti < 75 ? 'pass' : wti < 80 ? 'watch' : 'alert',
       detail: crossAsset.oilToYieldChain?.chainVerdict ?? '에너지발 인플레 압력 확인',
       linkTo: '/market?tab=macro',
     },
@@ -406,13 +412,20 @@ export function buildCheckpoints(params: {
       category: '이벤트',
       currentValue: nextMacro ? `${nextMacro.date.slice(5)} ${nextMacro.title}` : '임박한 고중요 일정 없음',
       threshold: nextMacro?.timeKst ?? '발표 전후 변동성 주의',
-      status: nextMacro ? 'watch' : 'pass',
+      status: nextMacro ? 'watch' : 'missing',
       detail: nextMacro?.consensus ? `컨센서스 ${nextMacro.consensus}` : nextMacro?.detail ?? '공식 발표 일정 확인',
       linkTo: '/today',
     },
   ];
 
-  return items;
+  return items.map(item => {
+    if (item.status === 'missing') return { ...item, currentValue: '—',
+      detail: item.id === 'cp-event' ? '확인된 주요 일정 없음' : '판정에 필요한 자료 부족' };
+    if (item.id === 'cp-us10y' && yieldPoint && yieldPoint.asOf !== session) {
+      return { ...item, detail: yieldPoint.asOf + ' 관측 · ' + item.detail };
+    }
+    return item;
+  });
 }
 
 const POSITIVE_WORDS = [

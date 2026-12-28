@@ -1,4 +1,4 @@
-import { currentBrief } from '@aio/domain';
+import { currentBrief, regimeMeasure } from '@aio/domain';
 import type {
   AiRequestContext,
   DailyBrief,
@@ -7,7 +7,7 @@ import type {
   StockDossier,
   ThemesSnapshot,
 } from '@aio/contracts';
-import { AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
+import { CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
 
 export const WORKSPACE_LABEL_KO: Readonly<Record<AiRequestContext['workspace'], string>> = {
   today: '브리핑',
@@ -199,13 +199,13 @@ export function buildVerifiedOfflineReply(params: {
   if (sectionHint === 'checkpoints' && (brief.checkpoints || brief.rallyTracking)) {
     const rt = brief.rallyTracking;
     const cps = (brief.checkpoints ?? [])
-      .map((c) => `- **[${c.status === 'pass' ? '통과' : c.status === 'alert' ? '주의' : '경계'}] ${c.label}:** ${c.currentValue} (기준 ${c.threshold})`)
+      .map((c) => `- **[${CHECKPOINT_LABEL[c.status]}] ${c.label}:** ${c.currentValue} (기준 ${c.threshold}) · ${c.detail}`)
       .join('\n');
     const div = brief.crossAssetDivergence
       ? `\n\n### 교차자산 판독\n**${brief.crossAssetDivergence.headline}**\n${brief.crossAssetDivergence.summary}`
       : '';
     return {
-      text: `### 핵심 분기 체크포인트 · ${rt?.phaseLabel ?? '진행 중'}\n${rt?.summary ?? ''}\n\n${cps}${div}`,
+      text: `### 주요 지표${rt ? ' · ' + rt.phaseLabel : ''}\n${rt?.summary ?? ''}\n\n${cps}${div}`,
       verifiedLabel: '스냅샷 검증 해석 기반',
     };
   }
@@ -308,7 +308,7 @@ export function buildVerifiedOfflineReply(params: {
   }
 
   const { verdict, counts, axes } = brief.marketRegime;
-  const lines = axes.map((a) => `- **${AXIS_NAME_KO[a.axis] ?? a.axis}:** ${a.label} (${formatUnitValue(a.value, a.unit)})`).join('\n');
+  const lines = axes.map((a) => `- **${AXIS_NAME_KO[a.axis] ?? a.axis}:** ${a.label} (${regimeMeasure(a)} ${formatUnitValue(a.value, a.unit)}${a.asOf && a.asOf !== brief.session ? ` · ${a.asOf} 관측` : ''})`).join('\n');
   return {
     text: `### 현재 시장 판정: ${verdict}\n양호 ${counts.favorable} · 중립 ${counts.neutral} · 부담 ${counts.burden} · 미확인 ${counts.unknown}\n\n${lines}`,
     verifiedLabel: '원장 사실 요약',

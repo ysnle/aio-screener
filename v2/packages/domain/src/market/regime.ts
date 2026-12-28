@@ -20,7 +20,7 @@ export interface CreditInputs {
 
 export interface CreditJudgement {
   readonly state: AxisState;
-  readonly decidedBy: 'missing' | 'level' | 'fast5' | 'record20' | 'held20' | 'widen20' | 'lower_rated' | 'calm' | 'edge';
+  readonly decidedBy: 'missing' | 'level' | 'fast5' | 'record20' | 'held20' | 'widen20' | 'lower_rated' | 'calm' | 'edge' | 'edge5';
   readonly value: number | null;
   readonly threshold: number | null;
   readonly distanceToFlip: number | null;
@@ -76,7 +76,7 @@ export function evaluateCreditState(input: CreditInputs): CreditJudgement {
     };
   }
   if (hyBp < C.tightBelowBp && d5 !== null && d5 > C.calm5dBp) {
-    return { state: 'neutral', decidedBy: 'edge', value: d5, threshold: C.calm5dBp, distanceToFlip: C.calm5dBp - d5 };
+    return { state: 'neutral', decidedBy: 'edge5', value: d5, threshold: C.calm5dBp, distanceToFlip: C.calm5dBp - d5 };
   }
   return { state: 'neutral', decidedBy: 'edge', value: hyBp, threshold: C.tightBelowBp, distanceToFlip: C.tightBelowBp - hyBp };
 }
@@ -101,6 +101,7 @@ export interface MarketRegimeInputs {
   };
   readonly credit: CreditInputs;
   readonly rates: {
+    readonly asOf?: IsoDay | null;
     readonly us10yDelta20dBp: number | null;
     readonly us10yRangePosition?: number | null;
     readonly us10yLevelPct?: number | null;
@@ -478,8 +479,9 @@ function assessLeadership(input: MarketRegimeInputs['leadership'], asOf: IsoDay 
       label: STATE_LABEL.neutral,
       decidedBy: lagging ? 'leadership_weak_unconfirmed' : 'breadth_or_distribution_watch',
       value: isFiniteNumber(gap) ? round2(gap) : adv,
-      threshold: lagging ? -L.semisLagRsp5dPp : L.advanceRatioWeakBelow,
-      distanceToFlip: isFiniteNumber(gap) ? round2(-L.semisLagRsp5dPp - gap) : null,
+      threshold: isFiniteNumber(gap) ? -L.semisLagRsp5dPp : L.advanceRatioWeakBelow,
+      distanceToFlip: isFiniteNumber(gap) ? round2(-L.semisLagRsp5dPp - gap)
+        : adv === null ? null : round2(L.advanceRatioWeakBelow - adv),
       unit: isFiniteNumber(gap) ? 'pp' : 'ratio',
       asOf,
     };
@@ -554,7 +556,7 @@ export function classifyMarketRegime(inputs: MarketRegimeInputs): RegimeSummary 
     assessBreadth(inputs.breadth, inputs.asOf),
     assessVolatility(inputs.volatility, inputs.asOf),
     assessCredit(inputs.credit, inputs.asOf),
-    assessRates(inputs.rates, inputs.asOf),
+    assessRates(inputs.rates, inputs.rates.asOf ?? inputs.asOf),
     assessLeadership(inputs.leadership, inputs.asOf),
   ];
 
@@ -700,4 +702,22 @@ function round1(v: number): number {
 
 function round2(v: number): number {
   return Math.round(v * 100) / 100;
+}
+
+/** Values are the deciding measurements, which can differ even within one axis. */
+export function regimeMeasure(axis: AxisAssessment): string {
+  switch (axis.axis) {
+    case 'trend': return axis.decidedBy === 'below_200d_trend' ? 'S&P 500과 200일선 차이' : 'S&P 500과 50일선 차이';
+    case 'breadth': return '50일선 위 종목 비율';
+    case 'volatility': return axis.unit === 'ratio' ? 'VIX / VIX3M' : axis.unit === 'pct' ? 'VIX 5거래일 등락률' : 'VIX';
+    case 'credit':
+      if (['fast5', 'edge5'].includes(axis.decidedBy)
+        || (axis.decidedBy === 'edge' && axis.threshold === THRESHOLDS.credit.calm5dBp)) return '하이일드 스프레드 5거래일 변화';
+      if (['record20', 'held20', 'widen20'].includes(axis.decidedBy)) return '하이일드 스프레드 20거래일 변화';
+      if (axis.decidedBy === 'lower_rated') return 'CCC와 하이일드 스프레드 격차의 60거래일 변화';
+      return '하이일드 스프레드';
+    case 'rates': return axis.unit === 'pct' ? '미국 10년물 금리의 범위 내 위치' : '미국 10년물 금리 20거래일 변화';
+    case 'leadership': return axis.unit === 'pp' ? 'SOXX와 RSP의 5거래일 수익률 차이'
+      : axis.unit === 'pct' ? '반도체 지수의 52주 고점 대비 등락률' : '상승 종목 비율';
+  }
 }

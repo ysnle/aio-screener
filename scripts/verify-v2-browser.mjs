@@ -184,6 +184,24 @@ try {
     await page.waitForSelector('[role="tablist"]', { timeout: 10000 });
     await page.waitForFunction(() => document.body.innerText.includes('종합 판정'), { timeout: 10000 });
     await shot(page, 'desktop-market-regime.png');
+    const evidence = page.getByRole('button', { name: /판정 기준과 근거/ });
+    assert.equal(await evidence.getAttribute('aria-expanded'), 'false');
+    await evidence.click();
+    assert.equal(await evidence.getAttribute('aria-expanded'), 'true');
+    const guidance = page.getByText(/일부 판정은 여러 조건을 함께 봅니다/);
+    await guidance.waitFor({ state: 'visible' });
+    const axes = page.locator('[aria-label="6축 판정판"]');
+    assert.equal(await axes.locator(':scope > div').count(), 6);
+    assert.ok((await axes.innerText()).includes('50일선 위 종목 비율'));
+    assert.equal(await axes.locator('[style*="width: 78%"],[style*="width: 24%"]').count(), 0);
+    await shot(page, 'desktop-market-evidence.png');
+    await evidence.click();
+    assert.equal(await evidence.getAttribute('aria-expanded'), 'false');
+    await guidance.waitFor({ state: 'hidden' });
+    await page.getByRole('link', { name: /반등 확인.*분배일/ }).first().click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'market-rally');
+    await page.getByRole('button', { name: '시장 폭 자세히' }).click();
+    await page.waitForURL(/tab=breadth/);
 
     for (const tabLabel of ['심리·내러티브', '시장 폭', '매크로', '테마·섹터', '지수 차트']) {
       await page.getByRole('tab', { name: tabLabel }).click();
@@ -255,6 +273,7 @@ try {
   await record('desktop: StockPage (/stock/NVDA, /stock/005930.KS, screener fallback & missing symbol)', async () => {
     await go(page, '/stock/NVDA');
     await page.waitForFunction(() => document.body.innerText.includes('NVDA') && document.body.innerText.includes('개요'), { timeout: 10000 });
+    await page.locator('main').getByText('재무 건전성', { exact: true }).first().waitFor({ timeout: 10000 });
     await shot(page, 'desktop-stock-nvda.png');
 
     for (const tabName of ['차트 & 기술적 분석', '재무·공시 & 밸류에이션', '내 논지 & 복기']) {

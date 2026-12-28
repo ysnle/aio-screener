@@ -1,152 +1,56 @@
-import type { AxisAssessment, AxisState } from '@aio/contracts';
+import type { AxisAssessment } from '@aio/contracts';
 
-export type AlignmentKind =
-  | 'aligned_favorable'
-  | 'aligned_caution'
-  | 'price_ahead_macro_burden'
-  | 'macro_calm_price_lagging'
-  | 'insufficient'
-  | 'mixed';
+const PRICE = new Set(['trend', 'breadth', 'leadership']);
+const RISK = new Set(['rates', 'credit', 'volatility']);
 
-export interface AxisGroupSummary {
-  readonly label: string;
-  readonly favorable: number;
-  readonly neutral: number;
-  readonly burden: number;
-  readonly unknown: number;
-  readonly tone: 'good' | 'warn' | 'bad' | 'muted';
-  readonly summaryText: string;
+function group(axes: readonly AxisAssessment[], ids: ReadonlySet<string>) {
+  const known = axes.filter(a => ids.has(a.axis) && a.state !== 'unknown');
+  const favorable = known.filter(a => a.state === 'favorable').length;
+  const burden = known.filter(a => a.state === 'burden').length;
+  return { count: known.length, strong: favorable >= 2 && !burden, burden, favorable };
 }
 
-export interface TrendMacroAlignment {
-  readonly kind: AlignmentKind;
-  readonly badge: string;
-  readonly tone: 'good' | 'warn' | 'bad' | 'muted';
-  readonly headline: string;
-  readonly explanation: string;
-  readonly priceGroup: AxisGroupSummary;
-  readonly macroGroup: AxisGroupSummary;
-}
-
-const PRICE_AXES = new Set(['trend', 'breadth', 'leadership']);
-const MACRO_AXES = new Set(['rates', 'credit', 'volatility']);
-
-function summarizeGroup(label: string, items: readonly AxisAssessment[]): AxisGroupSummary {
-  let favorable = 0;
-  let neutral = 0;
-  let burden = 0;
-  let unknown = 0;
-  for (const ax of items) {
-    const st: AxisState = ax.state;
-    if (st === 'favorable') favorable += 1;
-    else if (st === 'neutral') neutral += 1;
-    else if (st === 'burden') burden += 1;
-    else unknown += 1;
-  }
-  const evaluated = favorable + neutral + burden;
-  let tone: AxisGroupSummary['tone'] = 'muted';
-  if (evaluated > 0) {
-    if (burden >= 2 || (burden >= 1 && favorable === 0)) tone = 'bad';
-    else if (favorable >= 2 && burden === 0) tone = 'good';
-    else tone = 'warn';
-  }
-  const summaryText =
-    evaluated === 0
-      ? '확인 불가'
-      : `양호 ${favorable} · 중립 ${neutral} · 부담 ${burden}`;
-  return { label, favorable, neutral, burden, unknown, tone, summaryText };
-}
-
-/**
- * Compares AIO's 3 price/structure axes (추세·시장 폭·주도력) against its 3 macro/risk axes (금리·신용·변동성).
- * Surfaces factual alignment or inflection-point divergence (trend-following lag vs causal drivers) without orders.
- */
-export function computeTrendMacroAlignment(axes: readonly AxisAssessment[]): TrendMacroAlignment {
-  const priceGroup = summarizeGroup(
-    '가격 · 추세 축 (추세·시장 폭·주도력)',
-    axes.filter((a) => PRICE_AXES.has(a.axis)),
-  );
-  const macroGroup = summarizeGroup(
-    '매크로 · 위험 원인 축 (금리·신용·변동성)',
-    axes.filter((a) => MACRO_AXES.has(a.axis)),
-  );
-
-  const incomplete = [priceGroup, macroGroup].filter(group => group.favorable + group.neutral + group.burden < 2);
-  if (incomplete.length) {
-    const missing = incomplete.length === 2 ? '가격과 매크로' : incomplete[0] === priceGroup ? '가격' : '매크로';
+export function computeTrendMacroAlignment(axes: readonly AxisAssessment[]) {
+  const price = group(axes, PRICE);
+  const risk = group(axes, RISK);
+  const weak = price.burden >= 2 || (price.burden > 0 && !price.favorable);
+  if (price.count < 2 || risk.count < 2) {
     return {
-      kind: 'insufficient', badge: '자료 부족', tone: 'muted',
-      headline: missing + ' 지표가 부족해 두 흐름을 비교하기 어렵습니다',
-      explanation: '각 그룹의 세 지표 중 두 개 이상을 확인하면 두 흐름이 같은 방향인지 비교합니다.',
-      priceGroup, macroGroup,
+      kind: 'insufficient', tone: 'muted',
+      headline: '가격 흐름과 금융 여건을 비교할 자료가 부족합니다.',
+      explanation: '추세·시장 폭·주도력과 금리·신용·변동성에서 각각 두 가지 이상을 확인해야 비교할 수 있습니다.',
     };
   }
-  const priceStrong = priceGroup.favorable >= 2 && priceGroup.burden === 0;
-  const priceWeak = priceGroup.burden >= 2 || (priceGroup.burden >= 1 && priceGroup.favorable === 0);
-  const macroStrong = macroGroup.favorable >= 2 && macroGroup.burden === 0;
-  const macroWeak = macroGroup.burden >= 1;
-
-  if (priceStrong && macroStrong) {
+  if (price.strong && risk.strong) {
     return {
-      kind: 'aligned_favorable',
-      badge: '가격·매크로 동조',
-      tone: 'good',
-      headline: '가격 추세와 매크로 원인이 같은 방향을 가리킵니다',
-      explanation:
-        '지수·시장 폭·주도력이 양호하고 금리·신용·변동성 여건도 안정적이어서 추세 추종 신호의 신뢰도가 높은 구간입니다.',
-      priceGroup,
-      macroGroup,
+      kind: 'aligned_favorable', tone: 'good',
+      headline: '가격 흐름과 금융 여건이 모두 양호합니다.',
+      explanation: '두 그룹에서 각각 두 개 이상이 양호하고, 확인된 지표 중 부담으로 판정된 항목이 없습니다.',
     };
   }
-
-  if (priceWeak && macroWeak) {
-    return {
-      kind: 'aligned_caution',
-      badge: '가격·매크로 동반 부담',
-      tone: 'bad',
-      headline: '가격 추세 약화와 매크로 부담이 동시에 확인됩니다',
-      explanation:
-        '단순 기술적 반등만으로 추세 전환을 단정하기 어렵습니다. 금리·신용·변동성 완화 여부와 시장 폭 회복을 함께 확인해야 합니다.',
-      priceGroup,
-      macroGroup,
+  if (risk.burden > 0) {
+    return weak ? {
+      kind: 'aligned_caution', tone: 'bad',
+      headline: '가격 흐름이 약하고 금융 여건에도 부담이 있습니다.',
+      explanation: '추세·시장 폭·주도력에서 약세가 나타났고 금리·신용·변동성 중에도 부담 요인이 있습니다.',
+    } : {
+      kind: 'price_ahead_macro_burden', tone: 'warn',
+      headline: '가격 지표보다 금융 여건에 주의가 필요합니다.',
+      explanation: '가격 지표는 약세로 기울지 않았지만 금리·신용·변동성 중 하나 이상이 부담으로 나타났습니다.',
     };
   }
-
-  if (!priceWeak && macroWeak) {
+  if (weak && risk.strong) {
     return {
-      kind: 'price_ahead_macro_burden',
-      badge: '변곡 경계 · 원인 부담',
-      tone: 'warn',
-      headline: '가격 추세는 버티지만 매크로 원인 축에 부담이 쌓였습니다',
-      explanation:
-        '추세 지표는 과거 가격 경로를 반영해 변곡점에서 늦게 반응하는 특성이 있습니다. 금리·신용·변동성 부담이 풀리지 않으면 단기 돌파가 휩소로 끝날 수 있어 원인 지표 추이를 먼저 점검하세요.',
-      priceGroup,
-      macroGroup,
+      kind: 'macro_calm_price_lagging', tone: 'warn',
+      headline: '금융 여건은 안정적이지만 가격 흐름이 약합니다.',
+      explanation: '금리·신용·변동성 중 두 개 이상이 양호해도 주가와 상승 종목 비율이 함께 회복됐다는 뜻은 아닙니다.',
     };
   }
-
-  if (priceWeak && macroStrong) {
-    return {
-      kind: 'macro_calm_price_lagging',
-      badge: '가격 후행 · 여건 안정',
-      tone: 'warn',
-      headline: '매크로 위험 축은 안정적인데 가격 추세가 아직 뒤처져 있습니다',
-      explanation:
-        '신용·금리·변동성 지표에 뚜렷한 스트레스가 없는 상태에서 가격만 눌린 구간입니다. 20·50일선 회복과 거래량 동반 확인 상승일(FTD)이 가격 전환의 단서가 됩니다.',
-      priceGroup,
-      macroGroup,
-    };
-  }
-
   return {
-    kind: 'mixed',
-    badge: '혼조 · 횡보 유의',
-    tone: 'muted',
-    headline: '가격과 매크로 지표가 한 방향을 가리키지 않습니다',
-    explanation:
-      '명확한 단방향 추세가 나오기 전까지는 추세 지표가 잦은 신호 교차(휩소)를 낼 수 있습니다. 다가오는 공식 매크로 일정과 주도 업종 방향성을 함께 확인하세요.',
-    priceGroup,
-    macroGroup,
+    kind: 'mixed', tone: 'muted',
+    headline: weak ? '가격 흐름이 약하고 금융 여건은 뚜렷한 방향이 없습니다.'
+      : '가격 흐름과 금융 여건이 어느 한쪽으로 뚜렷하게 기울지 않았습니다.',
+    explanation: '추세·시장 폭·주도력은 가격 흐름을, 금리·신용·변동성은 금융 여건을 보여줍니다.',
   };
 }
 
