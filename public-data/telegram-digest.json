@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T12:57:04.895Z",
-  "attemptedAt": "2026-12-28T12:57:04.895Z",
-  "lastSuccessfulAt": "2026-12-28T12:57:04.895Z",
+  "generatedAt": "2026-12-28T13:22:06.354Z",
+  "attemptedAt": "2026-12-28T13:22:06.354Z",
+  "lastSuccessfulAt": "2026-12-28T13:22:06.354Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T12:56:59.798Z",
-  "until": "2026-12-28T12:56:59.798Z",
+  "since": "2026-12-14T13:22:01.343Z",
+  "until": "2026-12-28T13:22:01.343Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -98,9 +98,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 192,
+      "count": 191,
       "freshCount": 20,
-      "eligibleTextCount": 192,
+      "eligibleTextCount": 191,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 676,
-      "freshCount": 20,
-      "eligibleTextCount": 675,
+      "count": 678,
+      "freshCount": 39,
+      "eligibleTextCount": 677,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74734
+      "lastPostId": 74736
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,53 +137,55 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1739,
-  "retainedItemCount": 399,
+  "count": 1740,
+  "retainedItemCount": 412,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1739,
-    "eligibleTextCount": 1713,
+    "observedCount": 1740,
+    "eligibleTextCount": 1714,
     "mediaOnlyCount": 26,
     "mediaAttachedCount": 672,
     "photoPostCount": 568,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 408,
-    "broadSignalCount": 789,
+    "highSignalCount": 410,
+    "broadSignalCount": 790,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 21.5,
-    "selectedOfObservedPct": 21.2,
+    "selectedOfObservedPct": 21.1,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "macro": 279,
+    "kr-market": 68,
+    "japan": 62,
+    "credit": 68,
+    "geo": 206,
+    "semi": 538,
     "market-note": 647,
-    "power": 223,
-    "semi": 537,
+    "power": 222,
     "equity": 72,
-    "geo": 205,
-    "ai-policy": 233,
-    "kr-market": 67,
-    "macro": 277,
-    "japan": 61,
+    "ai-policy": 232,
     "media-only": 25,
     "healthcare": 82,
     "earnings": 165,
-    "credit": 67,
     "flows": 36,
     "optical": 12,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
+    "005930.KS": 46,
+    "000660.KS": 42,
+    "TTE": 1,
     "BE": 2,
     "NVDA": 190,
     "TSM": 29,
     "GOOG": 70,
-    "005930.KS": 45,
     "AVGO": 22,
     "AMD": 19,
     "MU": 70,
@@ -196,7 +198,6 @@
     "TSLA": 30,
     "AMZN": 55,
     "BIDU": 1,
-    "000660.KS": 41,
     "ADBE": 2,
     "GOOGL": 1,
     "SNDK": 5,
@@ -267,11 +268,11 @@
   },
   "themes": [
     "Market Notes (647 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
-    "Semiconductors/Memory (537 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
-    "Macro/Rates (277 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
-    "AI Policy/Export Controls (233 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "AI Power/Grid (223 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Semiconductors/Memory (538 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
+    "Macro/Rates (279 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
+    "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
+    "AI Power/Grid (222 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "Earnings/Corporate (165 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (82 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
@@ -298,13 +299,13 @@
     },
     {
       "key": "005930.KS",
-      "count": 45,
-      "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100:..."
+      "count": 46,
+      "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
     },
     {
       "key": "000660.KS",
-      "count": 41,
-      "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 선물 현황 다우: 50,278.00 (+0.34%) S&P500: 7,392.10 (+0.18%) 나스닥100:..."
+      "count": 42,
+      "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
     },
     {
       "key": "TSLA",
@@ -344,8 +345,8 @@
       "topics": [
         "macro"
       ],
-      "count": 277,
-      "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
+      "count": 279,
+      "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
     },
     {
       "id": "geo",
@@ -353,7 +354,7 @@
       "topics": [
         "geo"
       ],
-      "count": 205,
+      "count": 206,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -362,8 +363,8 @@
       "topics": [
         "credit"
       ],
-      "count": 67,
-      "focus": ">>AI 투자 회의론과 증시 급락, 대만 기업의 내년 해외 자금조달 난이도 상승 (대만경제일보) •대만 기업들은 올해 AI 투자 열풍에 힘입어 해외 자금조달 규모가 사상 최대치를 기록했으나, 최근 AI 투자..."
+      "count": 68,
+      "focus": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
     },
     {
       "id": "semi",
@@ -371,7 +372,7 @@
       "topics": [
         "semi"
       ],
-      "count": 537,
+      "count": 538,
       "focus": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
@@ -389,7 +390,7 @@
       "topics": [
         "power"
       ],
-      "count": 223,
+      "count": 222,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -398,7 +399,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 233,
+      "count": 232,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI..."
     },
     {
@@ -407,7 +408,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 67,
+      "count": 68,
       "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을..."
     },
     {
@@ -452,7 +453,7 @@
       "topics": [
         "japan"
       ],
-      "count": 61,
+      "count": 62,
       "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
@@ -733,6 +734,27 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "HANAchina/74735",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74735",
+      "datetime": "2026-12-28T13:05:44.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "005930.KS",
+        "000660.KS",
+        "TTE"
+      ],
+      "summary": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
+    },
+    {
       "id": "bornlupin/21778",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21778",
@@ -764,16 +786,17 @@
       "tags": [
         "macro",
         "semi",
-        "credit"
+        "credit",
+        "power"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
-      "lead": 3,
       "tickers": [
         "MU",
         "CRWV"
-      ]
+      ],
+      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
     },
     {
       "id": "HANAchina/74646",
@@ -1632,26 +1655,47 @@
         "005930.KS",
         "000660.KS"
       ]
-    },
-    {
-      "id": "bornlupin/21667",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21667",
-      "datetime": "2026-12-18T00:59:03.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "a16z 2027년 빅 아이디어 종합 (Part 1·2) a16z가 발표한 2027년 기술 트렌드 전망 2026년이 AI가 디지털 지식노동의 생산성을 혁신한 해였다면, 2027년은 AI가 물리적 세계와...",
-      "tickers": [
-        "TSLA",
-        "LLY"
-      ]
     }
   ],
   "broadItems": [
+    {
+      "id": "HANAchina/74736",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74736",
+      "datetime": "2026-12-28T13:09:14.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "macro",
+        "kr-market",
+        "japan"
+      ],
+      "lead": 1,
+      "score": 65,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>BOJ, 기준금리 1.5%로도 부족한가? 골드만삭스 “엔화 약세와 물가 상승 경계, 2027년 3월 추가 금리 인상 전망” •BOJ는 12월 금융정책회의에서 기준금리를 1.50%로 인상했지만, 회의 의견..."
+    },
+    {
+      "id": "HANAchina/74735",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74735",
+      "datetime": "2026-12-28T13:05:44.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "credit",
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "005930.KS",
+        "000660.KS",
+        "TTE"
+      ],
+      "summary": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
+    },
     {
       "id": "bornlupin/21788",
       "channel": "bornlupin",
@@ -2067,12 +2111,12 @@
       "datetime": "2026-12-28T04:16:05.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이..."
     },
     {
       "id": "bornlupin/21778",
@@ -2108,11 +2152,11 @@
         "kr-market",
         "flows"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>12월 중국 장기금리 급락, 2024년말 급락후 급등 상황 재현될까? •화타이증권은 2024년 말 ‘적절한 완화’ 정책 기조와 단기금리 하락이 맞물리면서 기관투자자들이 일제히 선제 매수에 나섰고, 10년물...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>12월 중국 장기금리 급락, 2024년말 급락후 급등 상황 재현될까? •화타이증권은 2024년 말 ‘적절한 완화’ 정책 기조와 단기금리 하락이 맞물리면서 기관투자자들이 일제히 선제 매수에 나섰고, 10년물..."
     },
     {
       "id": "insidertracking/72544",
@@ -2146,11 +2190,11 @@
         "semi",
         "ai-policy"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>트럼프, 6일간 네 차례 입장 변경…반도체 규제법 서명은 거부하되 발효는 용인 (중국언론) •트럼프 대통령은 27일 SNS를 통해 「2026년 수출통제 현대화법안」에 서명하지 않겠다고 밝힘. 해당 법안이...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>트럼프, 6일간 네 차례 입장 변경…반도체 규제법 서명은 거부하되 발효는 용인 (중국언론) •트럼프 대통령은 27일 SNS를 통해 「2026년 수출통제 현대화법안」에 서명하지 않겠다고 밝힘. 해당 법안이..."
     },
     {
       "id": "insidertracking/72539",
@@ -2203,14 +2247,14 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "macro",
-        "japan",
-        "kr-market"
+        "kr-market",
+        "japan"
       ],
+      "lead": 1,
       "score": 60,
       "hasText": true,
-      "summary": ">>BOJ 12월 금정위, 엔저·물가 대응 놓고 추가 금리 인상 의견 엇갈려 •BOJ 위원들은 엔화 약세가 물가에 미치는 영향이 커진 만큼 환율을 통화정책의 주요 변수로 고려해야 한다고 강조. 일부는...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>BOJ 12월 금정위, 엔저·물가 대응 놓고 추가 금리 인상 의견 엇갈려 •BOJ 위원들은 엔화 약세가 물가에 미치는 영향이 커진 만큼 환율을 통화정책의 주요 변수로 고려해야 한다고 강조. 일부는..."
     },
     {
       "id": "HANAchina/74697",
@@ -2220,13 +2264,14 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "earnings",
-        "power"
+        "power",
+        "macro"
       ],
+      "lead": 2,
       "score": 70,
       "hasText": true,
-      "summary": ">>중국 CITIC : 초고압 송전 핵심 설비업체의 수주 및 실적 가시화에 주목 •CITIC 증권은 전력망 자산이 안정적인 수익성과 양호한 현금흐름을 바탕으로 대표적인 배당 투자 분야라고 평가. 전력망은 사업...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>중국 CITIC : 초고압 송전 핵심 설비업체의 수주 및 실적 가시화에 주목 •CITIC 증권은 전력망 자산이 안정적인 수익성과 양호한 현금흐름을 바탕으로 대표적인 배당 투자 분야라고 평가. 전력망은 사업..."
     },
     {
       "id": "HANAchina/74696",
@@ -2237,16 +2282,17 @@
       "tags": [
         "macro",
         "semi",
-        "credit"
+        "credit",
+        "power"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
-      "lead": 3,
       "tickers": [
         "MU",
         "CRWV"
-      ]
+      ],
+      "summary": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
     },
     {
       "id": "HANAchina/74695",
@@ -5583,21 +5629,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/74474",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74474",
-      "datetime": "2026-12-23T05:13:55.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "ai-policy",
-        "japan"
-      ],
-      "score": 50,
-      "hasText": true,
-      "summary": "** 매우 공교로운 시점에 갈륨 등 수출 위반 지적 ••••••••••••••••••••••••••••••• >>중국 상무부: 중국 내 일본계 기업 2곳, 중국 수출통제 조치 회피 •중국 상무부 대변인은 두...",
-      "tickers": []
-    },
-    {
       "id": "insidertracking/72299",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72299",
@@ -5632,26 +5663,6 @@
       "tickers": [
         "005930.KS"
       ]
-    },
-    {
-      "id": "HANAchina/74473",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74473",
-      "datetime": "2026-12-23T05:02:15.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>금 강세론자들은 여전히 ‘2027년 말 5,000달러’를 전망. 전제는 연준이 먼저 두 차례 금리를 인상한 뒤 정책을 전환하는 것 •금값이 3,600달러 아래로 하락했지만, TD Cowen은 오히려 목표가...",
-      "tickers": []
     },
     {
       "id": "bornlupin/21737",
@@ -9313,6 +9324,33 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|SPCX|capital|-|2026-12-28",
+      "ticker": "SPCX",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-28",
+      "at": "2026-12-28T13:05:44.000Z",
+      "post": "HANAchina/74735"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|@Anthropic|capital|-|2026-12-28",
+      "ticker": null,
+      "entity": "@Anthropic",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-28",
+      "at": "2026-12-28T13:05:44.000Z",
+      "post": "HANAchina/74735"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|GOOG|regulatory|China|2026-12-27",
       "ticker": "GOOG",
       "event": "regulatory",
@@ -11789,38 +11827,6 @@
       "post": "bornlupin/21681",
       "posts": [
         "bornlupin/21681"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AMZN|deal|-|2026-12-19",
-      "ticker": "AMZN",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-19",
-      "at": "2026-12-19T01:00:45.000Z",
-      "post": "HANAchina/74264",
-      "posts": [
-        "HANAchina/74264"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|product|GOOGL|2026-12-19",
-      "ticker": "GOOG",
-      "event": "product",
-      "counterparty": "GOOGL",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-19",
-      "at": "2026-12-19T03:01:24.000Z",
-      "post": "HANAchina/74268",
-      "posts": [
-        "HANAchina/74268"
       ]
     }
   ]
