@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T09:52:13.008Z",
-  "attemptedAt": "2026-12-28T09:52:13.008Z",
-  "lastSuccessfulAt": "2026-12-28T09:52:13.008Z",
+  "generatedAt": "2026-12-28T10:21:58.517Z",
+  "attemptedAt": "2026-12-28T10:21:58.517Z",
+  "lastSuccessfulAt": "2026-12-28T10:21:58.517Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T09:52:09.032Z",
-  "until": "2026-12-28T09:52:09.032Z",
+  "since": "2026-12-14T10:21:53.968Z",
+  "until": "2026-12-28T10:21:53.968Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 869,
-      "freshCount": 20,
+      "count": 870,
+      "freshCount": 38,
       "eligibleTextCount": 846,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72594
+      "lastPostId": 72595
     },
     {
       "channel": "bornlupin",
@@ -137,16 +137,16 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1735,
-  "retainedItemCount": 406,
+  "count": 1736,
+  "retainedItemCount": 421,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1735,
+    "observedCount": 1736,
     "eligibleTextCount": 1711,
-    "mediaOnlyCount": 24,
+    "mediaOnlyCount": 25,
     "mediaAttachedCount": 670,
     "photoPostCount": 567,
     "documentPostCount": 3,
@@ -160,6 +160,7 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "media-only": 24,
     "semi": 539,
     "power": 222,
     "healthcare": 83,
@@ -173,7 +174,6 @@
     "credit": 68,
     "flows": 36,
     "japan": 60,
-    "media-only": 23,
     "optical": 14,
     "insider": 3,
     "crypto": 1
@@ -1843,11 +1843,11 @@
       "tags": [
         "earnings"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
-      "summary": "파이낸셜타임스에 따르면, 오픈AI 투자자들은 회사가 내년 기업가치 1조 달러를 웃도는 기업공개에 성공하려면 비용을 줄이고 대규모 이용자 기반을 실제 매출로 전환할 수 있음을 입증해야 한다고 봄. 소식통에...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "파이낸셜타임스에 따르면, 오픈AI 투자자들은 회사가 내년 기업가치 1조 달러를 웃도는 기업공개에 성공하려면 비용을 줄이고 대규모 이용자 기반을 실제 매출로 전환할 수 있음을 입증해야 한다고 봄. 소식통에..."
     },
     {
       "id": "bornlupin/21779",
@@ -1874,7 +1874,10 @@
       "datetime": "2026-12-28T04:57:56.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 89,
       "hasText": true,
@@ -1884,8 +1887,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 28일 (월요일) 1. 미국 증시 선물 현황 다우: 50,409.30 (-0.26%) S&P500: 7,405.70 (-0.34%) 나스닥100:...",
-      "tickers": []
+      "tickers": [],
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 28일 (월요일) 1. 미국 증시 선물 현황 다우: 50,409.30 (-0.26%) S&P500: 7,405.70 (-0.34%) 나스닥100:..."
     },
     {
       "id": "insidertracking/72555",
@@ -1894,6 +1897,8 @@
       "datetime": "2026-12-28T04:49:32.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
+        "macro",
+        "geo",
         "semi",
         "ai-policy"
       ],
@@ -1905,10 +1910,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 중국의 첨단 반도체 접근을 제한하는 2026년 수출통제 현대화법이 불필요하고 미중 관계에...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 트럼프 대통령은 중국의 첨단 반도체 접근을 제한하는 2026년 수출통제 현대화법이 불필요하고 미중 관계에..."
     },
     {
       "id": "HANAchina/74714",
