@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T23:52:28.504Z",
-  "attemptedAt": "2026-12-27T23:52:28.504Z",
-  "lastSuccessfulAt": "2026-12-27T23:52:28.504Z",
+  "generatedAt": "2026-12-28T00:22:06.131Z",
+  "attemptedAt": "2026-12-28T00:22:06.131Z",
+  "lastSuccessfulAt": "2026-12-28T00:22:06.131Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-13T23:52:24.260Z",
-  "until": "2026-12-27T23:52:24.260Z",
+  "since": "2026-12-14T00:22:02.060Z",
+  "until": "2026-12-28T00:22:02.060Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -82,29 +82,29 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 836,
-      "freshCount": 20,
-      "eligibleTextCount": 813,
+      "count": 835,
+      "freshCount": 40,
+      "eligibleTextCount": 812,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72538
+      "lastPostId": 72539
     },
     {
       "channel": "bornlupin",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 194,
+      "count": 195,
       "freshCount": 38,
-      "eligibleTextCount": 194,
+      "eligibleTextCount": 195,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21776
+      "lastPostId": 21777
     },
     {
       "channel": "HANAchina",
@@ -117,7 +117,7 @@
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74697
+      "lastPostId": 74699
     },
     {
       "channel": "aetherjapanresearch",
@@ -138,7 +138,7 @@
     }
   ],
   "count": 1699,
-  "retainedItemCount": 418,
+  "retainedItemCount": 432,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
@@ -147,12 +147,12 @@
     "observedCount": 1699,
     "eligibleTextCount": 1675,
     "mediaOnlyCount": 24,
-    "mediaAttachedCount": 649,
-    "photoPostCount": 551,
+    "mediaAttachedCount": 648,
+    "photoPostCount": 550,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
     "highSignalCount": 414,
-    "broadSignalCount": 789,
+    "broadSignalCount": 791,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 22,
@@ -160,18 +160,18 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "earnings": 164,
-    "power": 222,
-    "macro": 274,
-    "semi": 539,
+    "semi": 540,
+    "power": 223,
+    "healthcare": 82,
+    "ai-policy": 232,
+    "macro": 275,
+    "kr-market": 69,
+    "japan": 62,
+    "earnings": 163,
     "credit": 68,
     "market-note": 604,
     "geo": 206,
-    "ai-policy": 232,
-    "kr-market": 68,
     "flows": 37,
-    "japan": 61,
-    "healthcare": 81,
     "equity": 76,
     "media-only": 23,
     "optical": 14,
@@ -179,18 +179,19 @@
     "crypto": 1
   },
   "tickerCounts": {
+    "NVDA": 192,
+    "MSFT": 33,
+    "GOOG": 70,
+    "ORCL": 18,
+    "LLY": 4,
     "MU": 69,
     "CRWV": 2,
-    "NVDA": 191,
     "QCOM": 1,
     "TSLA": 30,
-    "MSFT": 33,
     "AMZN": 56,
     "BIDU": 1,
-    "GOOG": 69,
     "005930.KS": 47,
     "000660.KS": 43,
-    "ORCL": 17,
     "ADBE": 2,
     "GOOGL": 1,
     "TSM": 28,
@@ -206,7 +207,6 @@
     "CRM": 1,
     "WULF": 1,
     "AAPL": 15,
-    "LLY": 3,
     "META": 11,
     "HOOD": 1,
     "BKNG": 1,
@@ -267,29 +267,29 @@
   },
   "themes": [
     "Market Notes (604 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
-    "Semiconductors/Memory (539 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정...",
-    "Macro/Rates (274 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
+    "Semiconductors/Memory (540 posts in 14-day research window): >>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정...",
+    "Macro/Rates (275 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년...",
     "AI Policy/Export Controls (232 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
-    "AI Power/Grid (222 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "AI Power/Grid (223 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (164 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Healthcare/GLP-1 (81 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
+    "Earnings/Corporate (163 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Healthcare/GLP-1 (82 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 191,
+      "count": 192,
       "text": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
+    },
+    {
+      "key": "GOOG",
+      "count": 70,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "MU",
       "count": 69,
       "text": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
-    },
-    {
-      "key": "GOOG",
-      "count": 69,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "AMZN",
@@ -333,7 +333,7 @@
     },
     {
       "key": "ORCL",
-      "count": 17,
+      "count": 18,
       "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     }
   ],
@@ -344,7 +344,7 @@
       "topics": [
         "macro"
       ],
-      "count": 274,
+      "count": 275,
       "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC Bank 등 대만 3대 은행은 메모리 가격, Neocloud 업체의 자금조달, Fed 금리 경로를 2027년..."
     },
     {
@@ -371,7 +371,7 @@
       "topics": [
         "semi"
       ],
-      "count": 539,
+      "count": 540,
       "focus": ">>2027년 대만 반도체 산업 대전망: 메모리 가격 5배 급등 후 역풍 가능성…반도체 산업 재편, 다음 승자는? (대만공상시보) •대만 반도체 산업 생산액 11.8조 대만달러 도전 : TSMC 선단공정..."
     },
     {
@@ -389,7 +389,7 @@
       "topics": [
         "power"
       ],
-      "count": 222,
+      "count": 223,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -407,7 +407,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 68,
+      "count": 69,
       "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을 기록. 2027년 1월 증시 상승을 위한 두 가지 조건 ① 미국 투자등급(IG) 기술기업 신용스프레드 하락..."
     },
     {
@@ -434,7 +434,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 164,
+      "count": 163,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -443,7 +443,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 81,
+      "count": 82,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
     },
     {
@@ -452,7 +452,7 @@
       "topics": [
         "japan"
       ],
-      "count": 61,
+      "count": 62,
       "focus": ">>외국인의 일본 주식 순매수, 13년 만에 최대… 기관들 “AI 투자 열기 식은 뒤 일본 자체 성장 동력 주목” •외국인 투자자들은 올해 일본 주식 현물을 8조 150억 엔(약 495억 달러) 순매수, 전년..."
     },
     {
@@ -1650,6 +1650,67 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72539",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72539",
+      "datetime": "2026-12-28T00:18:30.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "semi",
+        "power",
+        "healthcare"
+      ],
+      "score": 55,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "국장 히트맵 (09:15) 금융지주 상승 우세 제약·바이오 상승 우세 은행 혼조 IT 서비스 혼조 화학·정유 혼조 보험 혼조 철강·금속 혼조 일반서비스 혼조 전기·가스 혼조 반도체 대형주 약세 전기·전자 하락..."
+    },
+    {
+      "id": "bornlupin/21777",
+      "channel": "bornlupin",
+      "url": "https://t.me/bornlupin/21777",
+      "datetime": "2026-12-28T00:11:13.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "semi",
+        "ai-policy",
+        "healthcare"
+      ],
+      "score": 87,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "MSFT",
+        "GOOG",
+        "ORCL",
+        "LLY"
+      ],
+      "summary": "[한투증권 위해주] AI 신약: 지향점은 임상 검증, 지금은 실험 검증 보고서: AI 신약개발 플레이어 다변화 • 신약개발 주체 AI 파운데이션 모델 개발사로 확장 중 • 2027년 초 글로벌 헬스케어..."
+    },
+    {
+      "id": "HANAchina/74699",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74699",
+      "datetime": "2026-12-28T00:02:59.000Z",
+      "localDateKst": "2026-12-28",
+      "tags": [
+        "macro",
+        "kr-market",
+        "japan"
+      ],
+      "lead": 1,
+      "score": 60,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>BOJ 12월 금정위, 엔저·물가 대응 놓고 추가 금리 인상 의견 엇갈려 •BOJ 위원들은 엔화 약세가 물가에 미치는 영향이 커진 만큼 환율을 통화정책의 주요 변수로 고려해야 한다고 강조. 일부는..."
+    },
+    {
       "id": "HANAchina/74697",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74697",
@@ -1882,12 +1943,15 @@
       "datetime": "2026-12-27T21:49:01.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 84,
       "hasText": true,
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·...",
-      "tickers": []
+      "tickers": [],
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·..."
     },
     {
       "id": "insidertracking/72516",
@@ -1896,17 +1960,20 @@
       "datetime": "2026-12-27T21:47:39.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 96,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은...",
       "tickers": [
         "GOOG",
         "MU",
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은..."
     },
     {
       "id": "insidertracking/72515",
@@ -1915,6 +1982,8 @@
       "datetime": "2026-12-27T21:40:29.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
+        "macro",
+        "semi",
         "ai-policy"
       ],
       "score": 79,
@@ -1925,9 +1994,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기..."
     },
     {
       "id": "bornlupin/21774",
@@ -2064,14 +2132,17 @@
       "datetime": "2026-12-27T11:12:22.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "japan"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을...",
       "tickers": [
         "000660.KS"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을..."
     },
     {
       "id": "bornlupin/21771",
@@ -2267,14 +2338,13 @@
       "localDateKst": "2026-12-27",
       "tags": [
         "macro",
-        "semi",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 2,
       "score": 79,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>주간 글로벌 이벤트 – 연준 의사록·중국 PMI·트럼프 반도체 수출규제 법안 서명 시한 주목 •미 통화정책 : 12월 31일 새벽 3시 미국 연준의 12월 FOMC 의사록 공개. 지난 회의에서 기준금리를..."
+      "summary": ">>주간 글로벌 이벤트 – 연준 의사록·중국 PMI·트럼프 반도체 수출규제 법안 서명 시한 주목 •미 통화정책 : 12월 31일 새벽 3시 미국 연준의 12월 FOMC 의사록 공개. 지난 회의에서 기준금리를...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74656",
@@ -5191,10 +5261,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "일론 머스크 “2027년에는 우리가 지금까지 상상하지 못했던 일들이 벌어질 것 (2027년에는 AI가 자체적으로 조직을 구성하고 협업하면서 기업과 경제가 작동하는 방식 자체가 바뀔 수 있을 듯) (앤트로픽...",
       "tickers": [
         "RDDT"
-      ],
-      "summary": "일론 머스크 “2027년에는 우리가 지금까지 상상하지 못했던 일들이 벌어질 것 (2027년에는 AI가 자체적으로 조직을 구성하고 협업하면서 기업과 경제가 작동하는 방식 자체가 바뀔 수 있을 듯) (앤트로픽..."
+      ]
     },
     {
       "id": "bornlupin/21736",
@@ -5756,22 +5826,6 @@
         "NVDA",
         "GOOG"
       ]
-    },
-    {
-      "id": "HANAchina/74439",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74439",
-      "datetime": "2026-12-22T14:09:55.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "power",
-        "japan"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": ">>일본, 해외 이용자의 자국 데이터센터 연산능력 사용 규제 추진 •일본 정부가 군사적 전용을 방지하기 위해 해외 이용자의 일본 내 데이터센터 첨단 연산능력 사용을 규제할 계획임. 내년 「외환 및...",
-      "lead": 2,
-      "tickers": []
     },
     {
       "id": "insidertracking/72247",
@@ -7050,27 +7104,6 @@
       ]
     },
     {
-      "id": "insidertracking/72118",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72118",
-      "datetime": "2026-12-20T21:30:29.000Z",
-      "localDateKst": "2026-12-21",
-      "tags": [
-        "geo"
-      ],
-      "score": 65,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "파이낸셜타임스(FT)에 따르면 영국 국방부가 우크라이나 전쟁에서 얻은 교훈을 분석하기 위해 인공지능(AI) 스타트업 발라리안과 협력 계약 체결. 이번 계약은 영국이 무력 충돌에 대비하는 동시에 해외 공급업체에...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21691",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21691",
@@ -8201,21 +8234,6 @@
       "tickers": [
         "GOOG"
       ]
-    },
-    {
-      "id": "bornlupin/21612",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21612",
-      "datetime": "2026-12-15T11:46:39.000Z",
-      "localDateKst": "2026-12-15",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 65,
-      "hasText": true,
-      "summary": "궈밍치) OpenAI의 첫 소비자용 AI 하드웨어 기기 관련 추가 소식 양산 시작 시점이 기존 2027년 1분기에서 2027년 2분기로 연기될 전망. 2027년 출하량은 600만~700만 대로 예상되며, 출시...",
-      "lead": 1,
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -8365,12 +8383,15 @@
       "datetime": "2026-12-27T21:49:01.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo"
+        "macro",
+        "geo",
+        "semi",
+        "ai-policy"
       ],
       "score": 84,
       "hasText": true,
-      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·...",
-      "tickers": []
+      "tickers": [],
+      "summary": "트럼프 발언 및 미국 정치 정리 - 2026년 12월 28일 트럼프·이란 · 트럼프, 이란의 군사 활동이 늘어난 것을 봤다고 발언 · 트럼프, 이란이 압박을 과도하게 하고 있다며 신중해야 한다고 경고 ·..."
     },
     {
       "id": "insidertracking/72516",
@@ -8379,17 +8400,20 @@
       "datetime": "2026-12-27T21:47:39.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "geo",
+        "semi",
+        "power",
+        "ai-policy"
       ],
       "score": 96,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은...",
       "tickers": [
         "GOOG",
         "MU",
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 🇺🇸 아메리카 • 트럼프 대통령은 미국의 대소말리아 송금 금지를 위한 행정명령을 추진한다고 밝혀. 복지 사기와 국가안보 우려를 이유로 들었으며, 시행 시점은..."
     },
     {
       "id": "insidertracking/72515",
@@ -8398,6 +8422,8 @@
       "datetime": "2026-12-27T21:40:29.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
+        "macro",
+        "semi",
         "ai-policy"
       ],
       "score": 79,
@@ -8408,9 +8434,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "나는 ‘2026년 수출통제 현대화법(Export Controls Modernization Act of 2026)’에 서명하지 않을 것이다. 이 법안은 불필요하며, 중국과의 관계에 심각한 타격을 입히기..."
     },
     {
       "id": "bornlupin/21774",
@@ -8547,14 +8572,17 @@
       "datetime": "2026-12-27T11:12:22.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "japan"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을...",
       "tickers": [
         "000660.KS"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 27일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 특이사항 없음. 🇪🇺 유럽 • 영국 총리는 동결된 러시아 국가자산 수익을 담보로 우크라이나에 추가 대출을..."
     },
     {
       "id": "bornlupin/21771",
@@ -8750,14 +8778,13 @@
       "localDateKst": "2026-12-27",
       "tags": [
         "macro",
-        "semi",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 2,
       "score": 79,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>주간 글로벌 이벤트 – 연준 의사록·중국 PMI·트럼프 반도체 수출규제 법안 서명 시한 주목 •미 통화정책 : 12월 31일 새벽 3시 미국 연준의 12월 FOMC 의사록 공개. 지난 회의에서 기준금리를..."
+      "summary": ">>주간 글로벌 이벤트 – 연준 의사록·중국 PMI·트럼프 반도체 수출규제 법안 서명 시한 주목 •미 통화정책 : 12월 31일 새벽 3시 미국 연준의 12월 FOMC 의사록 공개. 지난 회의에서 기준금리를...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74656",
