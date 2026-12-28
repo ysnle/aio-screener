@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T21:52:45.794Z",
-  "attemptedAt": "2026-12-28T21:52:45.794Z",
-  "lastSuccessfulAt": "2026-12-28T21:52:45.794Z",
+  "generatedAt": "2026-12-28T22:22:05.966Z",
+  "attemptedAt": "2026-12-28T22:22:05.966Z",
+  "lastSuccessfulAt": "2026-12-28T22:22:05.966Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-14T21:52:41.292Z",
-  "until": "2026-12-28T21:52:41.292Z",
+  "since": "2026-12-14T22:21:59.928Z",
+  "until": "2026-12-28T22:21:59.928Z",
   "current24hWindow": {
     "start": "2026-12-26T23:00:00.000Z",
     "end": "2026-12-27T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 868,
-      "freshCount": 37,
-      "eligibleTextCount": 842,
+      "count": 865,
+      "freshCount": 20,
+      "eligibleTextCount": 839,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 680,
-      "freshCount": 20,
-      "eligibleTextCount": 679,
+      "count": 682,
+      "freshCount": 40,
+      "eligibleTextCount": 681,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74747
+      "lastPostId": 74749
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,60 +137,60 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1735,
-  "retainedItemCount": 412,
+  "count": 1734,
+  "retainedItemCount": 415,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1735,
-    "eligibleTextCount": 1708,
+    "observedCount": 1734,
+    "eligibleTextCount": 1707,
     "mediaOnlyCount": 27,
     "mediaAttachedCount": 672,
     "photoPostCount": 568,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
     "highSignalCount": 402,
-    "broadSignalCount": 780,
+    "broadSignalCount": 782,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
-    "selectedRawCoveragePct": 21.5,
+    "selectedRawCoveragePct": 21.6,
     "selectedOfObservedPct": 21.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 657,
+    "semi": 535,
+    "flows": 37,
+    "healthcare": 83,
+    "market-note": 655,
     "media-only": 26,
     "macro": 274,
     "geo": 204,
-    "semi": 533,
-    "healthcare": 82,
     "power": 217,
     "ai-policy": 231,
     "kr-market": 67,
     "japan": 63,
     "credit": 64,
     "equity": 71,
-    "earnings": 159,
-    "flows": 36,
+    "earnings": 158,
     "optical": 11,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
-    "NVDA": 186,
+    "NVDA": 187,
+    "TSM": 30,
+    "AVGO": 23,
+    "MRVL": 2,
     "MU": 73,
     "SNDK": 6,
     "005930.KS": 47,
     "000660.KS": 42,
     "TTE": 1,
     "BE": 2,
-    "TSM": 29,
     "GOOG": 64,
-    "AVGO": 22,
     "AMD": 19,
-    "MRVL": 1,
     "MSFT": 27,
     "ORCL": 14,
     "LLY": 4,
@@ -263,19 +263,19 @@
     "018260.KS": 2
   },
   "themes": [
-    "Market Notes (657 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
-    "Semiconductors/Memory (533 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
+    "Market Notes (655 posts in 14-day research window): 챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •...",
+    "Semiconductors/Memory (535 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
     "Macro/Rates (274 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥: 25,090.63 (-0.38%) • 러셀 2000: 2,687.22 (-0.52%) • VIX:...",
     "AI Policy/Export Controls (231 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 앤트로픽 (ANT) — AI 모델의 자율적인 성능 개선을 제한하는 14일간의 안전장치 테스트에 성공. 신규 모델이 더 강력한 AI...",
     "AI Power/Grid (217 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (204 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. • 클라우드플레어 (NET) — 해커들의 자율형 AI 도구 활용이 확대되면서 12월 1일 이후 사이버 공격 대응팀에 접수된...",
-    "Earnings/Corporate (159 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
-    "Healthcare/GLP-1 (82 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
+    "Earnings/Corporate (158 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Healthcare/GLP-1 (83 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 186,
+      "count": 187,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥: 25,090.63 (-0.38%) • 러셀 2000: 2,687.22 (-0.52%) • VIX:..."
     },
     {
@@ -304,14 +304,14 @@
       "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
     },
     {
+      "key": "TSM",
+      "count": 30,
+      "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
+    },
+    {
       "key": "TSLA",
       "count": 30,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 사이버보안 • 팔로알토 네트웍스 (PANW) — 에이전틱 AI 기반 사이버보안 스타트업 테라 시큐리티(Terra Security) 인수를 발표...."
-    },
-    {
-      "key": "TSM",
-      "count": 29,
-      "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
       "key": "MSFT",
@@ -320,7 +320,7 @@
     },
     {
       "key": "AVGO",
-      "count": 22,
+      "count": 23,
       "text": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
@@ -368,7 +368,7 @@
       "topics": [
         "semi"
       ],
-      "count": 533,
+      "count": 535,
       "focus": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
@@ -431,7 +431,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 159,
+      "count": 158,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -440,7 +440,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 82,
+      "count": 83,
       "focus": "52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
     },
     {
@@ -458,7 +458,7 @@
       "topics": [
         "flows"
       ],
-      "count": 36,
+      "count": 37,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -476,7 +476,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 657,
+      "count": 655,
       "focus": "챗GPT 출시 이후 주식시장 상승·하락 종목 2022년 11월 30일, 오픈AI가 챗GPT를 출시. 상승 종목 • 앱러빈 +3,409.0% • 팔란티어 +2,675.5% • 셀레스티카 +1,951.9% •..."
     }
   ],
@@ -1670,6 +1670,43 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74749",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74749",
+      "datetime": "2026-12-28T22:06:01.000Z",
+      "localDateKst": "2026-12-29",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 60,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "TSM"
+      ],
+      "summary": ">>SMIC 공동창업자 “TSMC와 기술 격차 5~6년으로 확대…가장 복제하기 어려운 것은 기업문화와 납기 약속” (대만경제일보) •SMIC 공동창업자 셰즈펑은 최근 인터뷰에서 중국 반도체 제조업과 TSMC의..."
+    },
+    {
+      "id": "HANAchina/74748",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74748",
+      "datetime": "2026-12-28T21:53:40.000Z",
+      "localDateKst": "2026-12-29",
+      "tags": [
+        "semi",
+        "flows",
+        "healthcare"
+      ],
+      "score": 60,
+      "hasText": true,
+      "tickers": [
+        "AVGO",
+        "MRVL"
+      ],
+      "summary": ">>광모듈 가격 상승…고급 DSP 공급 부족이 핵심 병목 •광모듈 업계의 수급 불균형으로 현물 가격이 상승하고 있음. 800G 제품 가격이 오르고 있으며, 1.6T 제품은 25~30% 인상된 것으로 알려졌음..."
+    },
+    {
       "id": "insidertracking/72634",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72634",
@@ -1896,8 +1933,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "tickers": [],
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
+      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다....",
+      "tickers": []
     },
     {
       "id": "HANAchina/74736",
@@ -1977,7 +2014,7 @@
       "datetime": "2026-12-28T12:13:54.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 50,
       "hasText": true,
@@ -1987,8 +2024,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "쿠바 혁명정부 성명 > 미국 군용기들이 오늘 새벽 쿠바 아바나 레글라 지역 카사블랑카에 위치한 군 산하 기업체 시설 한 곳을 기습 공격해 기반시설에 피해를 입혔다. 이번 공격은 인구 밀집 지역이자 국제항이..."
+      "summary": "쿠바 혁명정부 성명 > 미국 군용기들이 오늘 새벽 쿠바 아바나 레글라 지역 카사블랑카에 위치한 군 산하 기업체 시설 한 곳을 기습 공격해 기반시설에 피해를 입혔다. 이번 공격은 인구 밀집 지역이자 국제항이...",
+      "tickers": []
     },
     {
       "id": "bornlupin/21786",
@@ -2011,13 +2048,12 @@
       "datetime": "2026-12-28T12:10:19.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "kr-market"
+        "market-note"
       ],
-      "lead": 1,
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "받으라슈) Lee's nuclear-sub posts stoke regional proliferation fears, the Global Times reported, citing China's Vienna..."
+      "summary": "받으라슈) Lee's nuclear-sub posts stoke regional proliferation fears, the Global Times reported, citing China's Vienna...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72612",
@@ -2031,11 +2067,11 @@
       ],
       "score": 73,
       "hasText": true,
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 양사의 카이버 갤럭시(Kyber Galaxy) 컴퓨팅 플랫폼이 기존 베라 루빈 랙 수준의...",
       "tickers": [
         "NVDA",
         "TSM"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · 스페이스X (SPCX) — 양사의 카이버 갤럭시(Kyber Galaxy) 컴퓨팅 플랫폼이 기존 베라 루빈 랙 수준의..."
+      ]
     },
     {
       "id": "insidertracking/72611",
@@ -2044,15 +2080,12 @@
       "datetime": "2026-12-28T12:01:47.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "geo",
-        "power",
-        "japan"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미군이 쿠바 아바나의 군사시설과 해군 조선소를 정밀 타격했다고 발표. 미 국방장관은 쿠바가..."
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 28일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 대통령은 미군이 쿠바 아바나의 군사시설과 해군 조선소를 정밀 타격했다고 발표. 미 국방장관은 쿠바가...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74734",
@@ -2188,11 +2221,11 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": "•중국 반도체 과창50지수 -1.83% 마감 •본토 거래액 1.14조위안, 7월 고점 대비1/3 수준 •희토, 군수, 광섬유, 농업, 풍력 상승",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "•중국 반도체 과창50지수 -1.83% 마감 •본토 거래액 1.14조위안, 7월 고점 대비1/3 수준 •희토, 군수, 광섬유, 농업, 풍력 상승"
     },
     {
       "id": "HANAchina/74724",
@@ -2201,7 +2234,8 @@
       "datetime": "2026-12-28T07:07:05.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro"
+        "macro",
+        "semi"
       ],
       "score": 63,
       "hasText": true,
@@ -2211,10 +2245,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "[2027년 1월 증시 이슈캘린더] 채널전략팀 임승미 연구위원 미국 120대 의회 출범(1/3) CES 2027(1/6~9) JP모건 헬스케어 컨퍼런스(1/11~14) 연준 베이지북 공개(1/13) 한국...",
       "tickers": [
         "005930.KS"
-      ]
+      ],
+      "summary": "[2027년 1월 증시 이슈캘린더] 채널전략팀 임승미 연구위원 미국 120대 의회 출범(1/3) CES 2027(1/6~9) JP모건 헬스케어 컨퍼런스(1/11~14) 연준 베이지북 공개(1/13) 한국..."
     },
     {
       "id": "HANAchina/74722",
@@ -2224,13 +2258,14 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "earnings"
       ],
+      "lead": 2,
       "score": 62,
       "hasText": true,
-      "summary": ">>반도체 수출통제 강화, A주는 언제 방어에서 투자 확대로 전환할 것인가? : 중국의 1차 보복 조치 이후 투자 기회 모색 (중국중타이증권) •중국 중타이증권은 중국의 대응 조치가 시장 예상보다 강할 것으로...",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>반도체 수출통제 강화, A주는 언제 방어에서 투자 확대로 전환할 것인가? : 중국의 1차 보복 조치 이후 투자 기회 모색 (중국중타이증권) •중국 중타이증권은 중국의 대응 조치가 시장 예상보다 강할 것으로..."
     },
     {
       "id": "HANAchina/74718",
@@ -2241,13 +2276,14 @@
       "tags": [
         "earnings",
         "ai-policy",
-        "equity"
+        "equity",
+        "credit"
       ],
+      "lead": 3,
       "score": 87,
       "hasText": true,
-      "summary": ">>OpenAI, 2027년 상반기 IPO 추진…매출 성장 둔화와 기업가치 고평가 논란 (FT) •12월 28일 영국 FT에 따르면, ChatGPT 개발사 OpenAI는 2027년 상반기 상장을 목표로 준비...",
-      "lead": 3,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>OpenAI, 2027년 상반기 IPO 추진…매출 성장 둔화와 기업가치 고평가 논란 (FT) •12월 28일 영국 FT에 따르면, ChatGPT 개발사 OpenAI는 2027년 상반기 상장을 목표로 준비..."
     },
     {
       "id": "bornlupin/21780",
@@ -2349,12 +2385,12 @@
       "datetime": "2026-12-28T04:16:05.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
-      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 증시 가치주, 성장주 압도…2000년 이후 최대 수익률 격차 •Russell 1000 가치지수는 연초 이후 21.8% 상승한 반면, 성장지수는 4.5% 하락. 이에 따라 성장주의 밸류에이션이..."
     },
     {
       "id": "bornlupin/21778",
@@ -5800,37 +5836,6 @@
         "documents": []
       },
       "summary": "오라클이 OpenAI에 기대는 AI 투자 구조와 자금 조달 문제를 정리했습니다.",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74481",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74481",
-      "datetime": "2026-12-23T08:09:29.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "semi",
-        "macro"
-      ],
-      "score": 59,
-      "hasText": true,
-      "summary": "•트럼프 대통령이 반도체 법안에 대한 거부권 행사 여부를 여전히 검토 중이라고 밝힌 가운데, 나스닥 선물은 빠르게 상승 전환했으며 달러는 소폭 강세를 보였음. 국제유가는 5거래일 연속 상승세를 마감 **국장...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74479",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74479",
-      "datetime": "2026-12-23T08:01:06.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "macro"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>중국 희토류 영구자석 업종 강세, 영뤄화 2거래일 연속 상한가 - 상장기업 피드백 •산화프라세오디뮴·네오디뮴 현물가격이 12월 21일부터 상승세를 이어가고 있으며, 12월 23일 기준가격은 톤당 73.5만...",
-      "lead": 1,
       "tickers": []
     },
     {
