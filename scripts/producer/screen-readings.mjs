@@ -92,7 +92,14 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
     // A screen read once per basis (뉴스: one closed bundle) keeps its verified reading while the basis stands.
     // …unless the prices beside it moved to another session (the ledger caught up after the reading was written).
     const sameRead = prior?.key === packet.key || (SCREEN_READING_SCREENS[screen]?.once && prior?.basis === packet.basis && (prior.session ?? null) === (packet.session ?? null) && (prior.eventKey || '') === packet.eventKey);
-    if (prior?.status === 'verified' && sameRead && prior.text) { readings[screen] = prior; outcomes[screen] = 'reused'; continue; }
+    if (prior?.status === 'verified' && sameRead && prior.text) {
+      // A publication time correction can move the deadline without changing the prompt.
+      readings[screen] = packet.eventKey && prior.eventKey === packet.eventKey && prior.validUntil !== packet.validUntil
+        ? { ...prior, validUntil: packet.validUntil, coreKey: prior.key === packet.key ? packet.coreKey : prior.coreKey }
+        : prior;
+      outcomes[screen] = 'reused';
+      continue;
+    }
     if (prior?.status === 'verified' && prior.text && prior.model === SHARED_AI_MODEL
       && prior.coreKey && prior.coreKey === packet.coreKey && insideWindow(prior, nowMs, windowMs)
       && (!prior.eventKey || prior.validUntil > nowMs)) {

@@ -75,6 +75,12 @@ await section('packet', async () => {
   check('news changes the relevant packet only after publication and expires even on the same close',
     current.eventKey && current.key !== macro(nowMs,['energy']).key && !macro(nowMs,['breadth']).eventKey &&
     !macro(nowMs-1,['inflation']).eventKey && !macro(current.validUntil,['inflation']).eventKey);
+  const published = { status: 'verified', text: 'held', key: current.key, eventKey: current.eventKey, validUntil: current.validUntil + 3600000 };
+  const corrected = await run({ nowMs, screens: ['macro'], day: { facts: [{ ...bulletin, topics: ['inflation'] }] },
+    telegram: null, briefs: null, request: stub([answer(GOOD)]).request,
+    previous: { schemaVersion: SCREEN_READING_SCHEMA, readings: { macro: published } } });
+  check('same event with corrected publication time inherits its new deadline without a paid call',
+    corrected.requests === 0 && corrected.result.readings.macro.validUntil === current.validUntil && published.validUntil !== current.validUntil);
   const packet = buildScreenPacket('signal', FIXTURE);
   check('v60.31 the 시장 상태 packet carries the basis, the overall verdict with its counts and the six US axes (the Korean axis is counted apart)',
     packet?.basis === '2026-11-18' && packet.lines.some((line) => line.includes('부담 우세') && line.includes('6개 지표 중 양호 0 · 중립 4 · 부담 2')) && Object.keys(packet.axisStates).length === 6 && !packet.axisStates.korea, JSON.stringify(packet));

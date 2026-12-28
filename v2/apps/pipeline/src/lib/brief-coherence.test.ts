@@ -108,6 +108,18 @@ describe('reconcileNotableMovers', () => {
 });
 
 describe('filterSessionAlignedScreenReadings', () => {
+  it('retains only live events with finite deadlines and keeps ordinary commentary', () => {
+    const item = { status: 'verified', text: 'event', eventKey: 'expiry' };
+    const result = filterSessionAlignedScreenReadings({
+      signal: { ...item, validUntil: 1001 },
+      themes: { ...item, validUntil: 1000 },
+      korea: item,
+      news: { ...item, validUntil: Infinity },
+      breadth: { status: 'verified', text: 'session' },
+    }, { usSession: asIsoDay('2026-12-24')!, krSession: null, nowMs: 1000 });
+    expect(Object.keys(result ?? {})).toEqual(['signal', 'breadth']);
+    expect(result?.signal).toMatchObject({ eventKey: 'expiry', validUntil: 1001 });
+  });
   it('drops stale-basis US readings while keeping current US and KR readings', () => {
     const filtered = filterSessionAlignedScreenReadings(
       {
@@ -116,7 +128,7 @@ describe('filterSessionAlignedScreenReadings', () => {
         korea: { status: 'verified', text: '12/24 한국 읽기', basis: '2026-12-24' },
         news: { status: 'verified', text: '12/25 뉴스 읽기', basis: '2026-12-25' },
       },
-      { usSession: asIsoDay('2026-12-24')!, krSession: asIsoDay('2026-12-24')! },
+      { usSession: asIsoDay('2026-12-24')!, krSession: asIsoDay('2026-12-24')!, nowMs: 1000 },
     );
     expect(filtered?.themes).toBeUndefined();
     expect(filtered?.signal?.basis).toBe('2026-12-24');

@@ -1,3 +1,4 @@
+import { currentBrief } from '@aio/domain';
 import type {
   AiRequestContext,
   DailyBrief,
@@ -91,8 +92,9 @@ export function buildVerifiedOfflineReply(params: {
   readonly sectionHint: string | undefined;
   readonly workspace: AiRequestContext['workspace'];
 }): { text: string; verifiedLabel: string; datedInText?: boolean } | null {
-  const { prompt, brief, newsArchive, themes, stocks, activeSymbol, activeDossier, sectionHint, workspace } = params;
-  if (!brief) return null;
+  const { prompt, newsArchive, themes, stocks, activeSymbol, activeDossier, sectionHint, workspace } = params;
+  if (!params.brief) return null;
+  const brief = currentBrief(params.brief, Date.now());
   const q = prompt.toLowerCase();
 
   if (/온도|과열|냉각|기저율/.test(q) && brief.marketTemperature && brief.marketTemperature.markets.length > 0) {
@@ -272,7 +274,7 @@ export function buildVerifiedOfflineReply(params: {
     };
   }
 
-  if (matchKey && readings[matchKey]?.status === 'verified') {
+  if (matchKey) {
     const labelMap: Record<string, string> = {
       signal: '시장 상태',
       breadth: '시장 폭',
@@ -284,7 +286,13 @@ export function buildVerifiedOfflineReply(params: {
       korea: '한국 시장',
       news: '뉴스',
     };
-    return {
+    if (readings[matchKey]?.status !== 'verified' && matchKey !== 'signal') {
+      return {
+        text: `지금은 최신 ${labelMap[matchKey] ?? '관련'} 해설을 확인할 수 없습니다. 다음 갱신 후 다시 확인해 주세요.`,
+        verifiedLabel: '해설 대기 중',
+      };
+    }
+    if (readings[matchKey]?.status === 'verified') return {
       text: `### ${labelMap[matchKey] ?? matchKey} 검증 해설\n${readings[matchKey]!.text}`,
       verifiedLabel: '스냅샷 검증 해석 기반',
     };

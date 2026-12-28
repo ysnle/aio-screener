@@ -232,7 +232,7 @@ function main(): void {
   const marketCommentary = matchesClose(commentary?.generatedAt) ? commentary : undefined;
   const screenReadings = Object.fromEntries(
     Object.entries(filterSessionAlignedScreenReadings(
-      v1Data.screenReadings?.readings, { usSession, krSession },
+      v1Data.screenReadings?.readings, { usSession, krSession, nowMs: Date.parse(generatedAt) },
     ) ?? {}).filter(([key, item]) => {
       if (!item.generatedAt || item.generatedAt > generatedAt || !item.basis) return false;
       if (key === 'korea') return item.basis === krSession &&

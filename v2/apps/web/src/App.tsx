@@ -12,7 +12,7 @@ import {
   useThemesData,
   type DataResource,
 } from '@/data/hooks';
-import { atReadTime } from '@aio/domain';
+import { atReadTime, currentBrief } from '@aio/domain';
 import { AppShell } from '@/components/AppShell';
 import type { AiOpenRequest } from '@/components/AiDrawer';
 import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
@@ -133,7 +133,16 @@ function WorkspaceRouter() {
   const themesRaw = useThemesData(market || aiOpen ? snapshotId : null);
   const libraryRaw = useLibraryData(paletteOpen || pathname === '/library' ? snapshotId : null);
 
-  const briefResource = mergeBootstrapError(bootstrap, briefRaw);
+  // A cached close can outlive an event. Wake at the earliest deadline as well
+  // as on the normal clock and visibility ticks, without fetching a new snapshot.
+  const liveBrief = briefRaw.data && currentBrief(briefRaw.data, Date.now());
+  const deadline = Math.min(...Object.values(liveBrief?.screenReadings ?? {}).map(item => item.validUntil ?? Infinity));
+  useEffect(() => {
+    if (!Number.isFinite(deadline)) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(2_147_483_647, Math.max(0, deadline - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [deadline]);
+  const briefResource = mergeBootstrapError(bootstrap, { ...briefRaw, data: liveBrief });
   const newsArchiveResource = mergeBootstrapError(bootstrap, newsArchiveRaw);
   const historyResource = mergeBootstrapError(bootstrap, historyRaw);
   const screenerResource = mergeBootstrapError(bootstrap, screenerRaw);

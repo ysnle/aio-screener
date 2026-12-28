@@ -5,6 +5,7 @@ import {
   type ScreenReading,
   type ScreenerStockRow,
 } from '@aio/contracts';
+import { readingIsCurrent } from '@aio/domain';
 import { finiteOrNull, nonEmptyStringOrNull, roundTo, toIsoTimestampOrFallback } from './fs-utils';
 
 export interface RawMarketDayForMovers {
@@ -13,6 +14,8 @@ export interface RawMarketDayForMovers {
 }
 
 export interface RawScreenReadingEntry {
+  readonly eventKey?: string;
+  readonly validUntil?: number;
   readonly status?: string;
   readonly text?: string;
   readonly basis?: string;
@@ -106,13 +109,13 @@ export function reconcileNotableMovers(params: {
  */
 export function filterSessionAlignedScreenReadings(
   rawReadings: Readonly<Record<string, RawScreenReadingEntry>> | undefined,
-  params: { readonly usSession: IsoDay; readonly krSession: IsoDay | null },
+  params: { readonly usSession: IsoDay; readonly krSession: IsoDay | null; readonly nowMs: number },
 ): Record<string, ScreenReading> | undefined {
   if (!rawReadings) return undefined;
   const out: Record<string, ScreenReading> = {};
   for (const [key, val] of Object.entries(rawReadings)) {
     const text = nonEmptyStringOrNull(val?.text);
-    if (!text || val?.status !== 'verified') continue;
+    if (!text || val?.status !== 'verified' || !readingIsCurrent(val, params.nowMs)) continue;
     const basis = nonEmptyStringOrNull(val?.basis);
     const basisDay = asIsoDay(basis);
     if (basis !== null && basisDay === null) continue;
@@ -121,6 +124,7 @@ export function filterSessionAlignedScreenReadings(
       if (requiredSession !== null && basisDay < requiredSession) continue;
     }
     out[key] = {
+      ...(val.eventKey ? { eventKey: val.eventKey, validUntil: val.validUntil } : {}),
       status: 'verified',
       text,
       basis,

@@ -60,6 +60,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3137 - v61.22 - 시각이 정정된 보도의 이전 만료 기한 재사용 (2026-12-28)
+
+- symptom/reproduction: 동일한 보도가 정정되면 해설이 일찍 사라지거나 늦게 남을 수 있다.
+- root_cause: 본문만 비교하는 재사용 분기에서 변경된 만료 시각을 전달하지 않았다.
+- fix: 같은 이벤트의 해설을 재사용할 때 변경된 표시 기한을 반영한다.
+- violated_rule: R670 기준 시각 보존
+- prevention: 보도 시각 정정을 모의하고 원본 불변과 호출 횟수 0을 함께 확인한다.
+- verification/residual: screen-reading 실패 후 같은 검사 통과
+- files: scripts/producer/screen-readings.mjs, scripts/ci-screen-reading-check.mjs
+
+## P3136 - v61.22 - V2 변환에서 이벤트 해설의 표시 기한이 사라짐 (2026-12-28)
+
+- symptom/reproduction: 시세 기준일이 같으면 기한을 넘긴 해설도 검증된 내용으로 표시된다.
+- root_cause: 생산자의 eventKey와 validUntil을 V2 스키마와 변환기가 보존하지 않았고 소비자는 생성 상태만 확인했다.
+- fix: 이벤트 키와 UTC 밀리초 기한을 함께 전달하고 변환 시각과 화면 표시 및 답변 시각에 검사한다.
+- violated_rule: R670 종가 기준과 이벤트 유효 시각 구분
+- prevention: 기한 직전·정각·누락·무한대와 일반 해설, 캐시된 해설의 오프라인 답변을 검사한다.
+- verification/residual: 수정 전 V2 회귀 테스트 2개가 실패하고 수정 후 30개 묶음 182개 테스트가 통과했다.
+- files: v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/brief-coherence.test.ts, v2/apps/pipeline/src/lib/brief-coherence.ts, v2/apps/pipeline/src/lib/brief-sections-builder.ts, v2/apps/web/src/App.tsx, v2/apps/web/src/components/ai/offline-reply.test.ts, v2/apps/web/src/components/ai/offline-reply.ts, v2/packages/contracts/src/snapshot.ts, v2/packages/domain/src/calendar/freshness.ts
+
 ## P3135 - v61.22 - 금요일 휴장 뒤 일요일 재개장 직전 원유·금 종가가 지연으로 바뀜 (2026-12-28)
 
 - symptom/reproduction: 12월 27일 UTC 19시 20분부터 22시 50분까지 시장 갱신 9회가 거절됐다.

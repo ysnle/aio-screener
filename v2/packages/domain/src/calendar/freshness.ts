@@ -1,4 +1,4 @@
-import type { FreshnessStatus, IsoDay, MarketCode } from '@aio/contracts';
+import type { DailyBrief, FreshnessStatus, IsoDay, MarketCode } from '@aio/contracts';
 import { latestCompletedSession, resolveMarketCalendarSession } from './sessions';
 
 /** A build time, a calendar day and a completed market session are different facts. */
@@ -18,4 +18,19 @@ export function atReadTime(
   const current = gradeClose(market, observed, latestCompletedSession(market, now)?.date ?? null);
   if (current === 'missing' || status === 'missing') return 'missing';
   return current === 'fresh' ? status : current;
+}
+
+/** The producer sets UTC epoch milliseconds only on time-sensitive commentary. */
+export function readingIsCurrent(
+  item: { readonly eventKey?: string; readonly validUntil?: number }, nowMs: number,
+): boolean {
+  if (item.eventKey === undefined && item.validUntil === undefined) return true;
+  return typeof item.eventKey === 'string' && item.eventKey.trim().length > 0
+    && typeof item.validUntil === 'number' && Number.isSafeInteger(item.validUntil) && item.validUntil > nowMs;
+}
+
+export function currentBrief(brief: DailyBrief, nowMs: number): DailyBrief {
+  const entries = Object.entries(brief.screenReadings ?? {});
+  const current = entries.filter(([, item]) => readingIsCurrent(item, nowMs));
+  return current.length === entries.length ? brief : { ...brief, screenReadings: Object.fromEntries(current) };
 }

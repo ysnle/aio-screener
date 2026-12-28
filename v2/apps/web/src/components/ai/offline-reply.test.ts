@@ -41,6 +41,15 @@ const BRIEF = {
 } as unknown as DailyBrief;
 
 describe('offline-reply', () => {
+  it('rechecks event deadlines even with the same cached brief', () => {
+    const answer = (validUntil: number) => buildVerifiedOfflineReply({
+      prompt: '최근 사건', stocks: STOCKS, workspace: 'market', sectionHint: 'news', activeSymbol: null,
+      brief: { ...BRIEF, screenReadings: { news: { status: 'verified', text: 'event-text', eventKey: 'evt', validUntil } } },
+    })?.text ?? '';
+    expect(answer(Date.now() + 60_000)).toContain('event-text');
+    expect(answer(1)).not.toContain('event-text');
+    expect(answer(1)).toContain('최신 뉴스 해설을 확인할 수 없습니다');
+  });
   it('uses the requested index, date and period, and never substitutes a missing change', () => {
     const reply = (prompt: string) => buildVerifiedOfflineReply({
       prompt, brief: BRIEF, stocks: STOCKS, workspace: 'today', sectionHint: undefined, activeSymbol: null,

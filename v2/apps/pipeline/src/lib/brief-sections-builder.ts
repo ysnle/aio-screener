@@ -1,3 +1,4 @@
+import type { RawScreenReadingEntry } from './brief-coherence';
 import {
   asIsoDay,
   type CatalystItem,
@@ -35,18 +36,7 @@ export interface V1DataFile {
     readonly summary?: string;
   };
   readonly screenReadings?: {
-    readonly readings?: Readonly<
-      Record<
-        string,
-        {
-          readonly status?: string;
-          readonly text?: string;
-          readonly basis?: string;
-          readonly generatedAt?: string;
-          readonly model?: string;
-        }
-      >
-    >;
+    readonly readings?: Readonly<Record<string, RawScreenReadingEntry>>;
   };
   readonly rotationHistory?: {
     readonly items?: Readonly<Record<string, V1RotationItem>>;

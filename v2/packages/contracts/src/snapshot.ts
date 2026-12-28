@@ -190,6 +190,8 @@ export const CalendarEventSchema = z.object({
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
 
 export const ScreenReadingSchema = z.object({
+  eventKey: z.string().min(1).optional(),
+  validUntil: z.number().int().positive().optional(),
   status: z.enum(['verified', 'unavailable']),
   text: z.string(),
   basis: z.string().nullable().optional(),
