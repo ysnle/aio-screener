@@ -318,7 +318,25 @@ try {
     await frames.getByRole('button', { name: '월봉', exact: true, pressed: true }).waitFor();
     await frames.getByRole('button', { name: '일봉', exact: true }).click();
     await periods.getByRole('button', { name: '5년', exact: true, pressed: true }).waitFor();
+    const tools = page.getByRole('navigation', { name: '원클릭 차트 도구' });
+    await tools.getByRole('button', { name: '기간 채널', exact: true }).click();
+    for (const [frame, first, middle] of [['일봉', '3개월', '6개월'], ['주봉', '6개월', '1년'], ['월봉', '18개월', '2년']]) {
+      await frames.getByRole('button', { name: frame, exact: true }).click();
+      await tools.getByRole('button', { name: middle, exact: true, pressed: true }).waitFor();
+      await tools.getByRole('button', { name: first, exact: true }).waitFor();
+      await checkNoOverflow(page, 'channel ' + frame);
+    }
+    await frames.getByRole('button', { name: '일봉', exact: true }).click();
+    for (const name of ['자동 채널', '상승선', '하락선', 'MACD', '볼린저', '구름', '매물대']) {
+      const tool = tools.getByRole('button', { name, exact: true });
+      await tool.click();
+      assert.equal(await tool.getAttribute('aria-pressed'), 'true', name);
+    }
+    await page.locator('[aria-label="기술적 분석 차트"] canvas').first().waitFor();
+    assert.doesNotMatch(await page.locator('main').innerText(), /NaN|undefined|Infinity/);
     await shot(page, 'desktop-workbench.png');
+    await tools.getByRole('button', { name: '선 지우기' }).click();
+    assert.equal(await tools.getByRole('button', { name: '자동 채널' }).getAttribute('aria-pressed'), 'false');
     await page.getByRole('tab', { name: /논지/ }).click();
     await fields.nth(2).waitFor();
     assert.deepEqual(await fields.evaluateAll((nodes) => nodes.map((n) => n.value)),

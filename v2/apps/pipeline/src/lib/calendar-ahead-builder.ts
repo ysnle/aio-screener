@@ -1,3 +1,4 @@
+import { scheduledReleases } from './release-calendar';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { asIsoDay, type CalendarEvent, type IsoDay } from '@aio/contracts';
@@ -131,6 +132,7 @@ export function buildCalendarAhead(params: {
 }): CalendarEvent[] {
   const events: CalendarEvent[] = [];
   const seen = new Set<string>();
+  const weekEnd = addDaysIso(params.session, 10);
   const cutoff14 = addDaysIso(params.session, 14);
   const cutoff45 = addDaysIso(params.session, 45);
 
@@ -150,6 +152,8 @@ export function buildCalendarAhead(params: {
     seen.add(key);
     events.push(evt);
   };
+
+  for (const release of scheduledReleases) pushEvent(release);
 
   // A pinned annual decision list is an allowlist, never a source of actual results.
   const policyDates = new Map<string, Set<string>>();
@@ -251,7 +255,7 @@ export function buildCalendarAhead(params: {
     }
   }
 
-  // Upcoming Earnings (core + extended + any with analyst estimates within 14d, prioritized by weight & revenue).
+  // Keep the complete near-term calendar. Unregistered symbols have no stock detail link.
   const earnCandidates = (params.earningsCalendar?.earnings ?? [])
     .flatMap((row) => {
       const date = asIsoDay(row.date);
@@ -262,13 +266,14 @@ export function buildCalendarAhead(params: {
       const epsEst = finiteOrNull(row.epsEstimate);
       const revEst = finiteOrNull(row.revenueEstimate);
       const weight = finiteOrNull(row.indexWeight);
-      if (!inCore && !(date <= cutoff14 && (inExt || epsEst !== null || revEst !== null))) return [];
+      if (!/^[A-Z0-9][A-Z0-9.-]{0,14}$/.test(symbol)) return [];
+      if (date > weekEnd && !inCore && !(date <= cutoff14 && (inExt || epsEst !== null || revEst !== null))) return [];
       const hourRaw = nonEmptyStringOrNull(row.hour)?.toLowerCase();
       const score = (weight ?? 0) * 100 + (inCore ? 40 : 0) + (revEst ? Math.log10(Math.max(1, revEst)) : 0);
-      return [{ date, symbol, epsEst, revEst, epsAct: finiteOrNull(row.epsActual), weight, hourRaw, score }];
+      return [{ date, symbol, linked: inCore || inExt, epsEst, revEst, epsAct: finiteOrNull(row.epsActual), weight, hourRaw, score }];
     })
     .sort((a, b) => b.score - a.score || a.date.localeCompare(b.date))
-    .slice(0, 30);
+    .filter((row, index) => row.date <= weekEnd || index < 30);
 
   for (const row of earnCandidates) {
     const timeKst = row.hourRaw === 'bmo' ? '장 시작 전(BMO)' : row.hourRaw === 'amc' ? '장 마감 후(AMC)' : null;
@@ -277,8 +282,8 @@ export function buildCalendarAhead(params: {
       date: row.date,
       market: 'US',
       kind: 'earnings',
-      title: `${row.symbol} 실적 발표`,
-      symbol: row.symbol,
+      title: `${row.symbol} 실적 발표 예정`,
+      ...(row.linked ? { symbol: row.symbol } : {}),
       importance: (row.weight !== null && row.weight >= 0.3) || (row.revEst !== null && row.revEst >= 1e9) ? 'high' : 'medium',
       consensus: row.epsEst !== null ? `EPS $${row.epsEst.toFixed(2)}` : null,
       actual: row.epsAct !== null ? `EPS $${row.epsAct.toFixed(2)}` : null,
@@ -340,6 +345,10 @@ export function buildCalendarAhead(params: {
   );
   // Reserve space for the next decision in each market even during earnings season.
   const next = new Set(['US', 'KR'].map((m) => ordered.find((e) => e.kind === 'central_bank' && e.market === m)).filter(Boolean));
-  const others = ordered.filter((e) => !next.has(e)).slice(0, 100 - next.size);
+  // Preserve dated macro releases and closures even when the earnings pool is full.
+  for (const event of ordered) {
+    if (event.date <= weekEnd || (event.kind !== 'earnings' && event.date <= cutoff14)) next.add(event);
+  }
+  const others = ordered.filter((e) => !next.has(e)).slice(0, Math.max(0, 100 - next.size));
   return ordered.filter((e) => next.has(e) || others.includes(e));
 }

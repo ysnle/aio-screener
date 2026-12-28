@@ -1009,3 +1009,16 @@ it('keeps flat FX ranges unscored and clips future long rates at the US session'
   expect(fx.summary).not.toMatch(/undefined|달러 독주/);
   expect(fx.summary).toContain('미국 2026-11 월평균, 일본 2026-11 월평균');
 });
+
+it('keeps year-end releases distinct from rate decisions, with sources and Korean publication times', () => {
+  const events = buildCalendarAhead({ session: asIsoDay('2026-12-24')!, macroCalendar: null, earningsCalendar: null, scenarioState: null,
+    marketDay: null, staticCalendarDir: '/absent', knownSymbols: new Set(), extendedSymbols: new Set(), macroObj: {} });
+  const minutes = events.find(e => e.title.includes('FOMC 의사록'));
+  expect(minutes?.date).toBe('2026-12-30');
+  expect(events.filter(e => e.id.startsWith('release:'))).toHaveLength(17);
+  expect(minutes?.timeKst).toBe('익일 04:00 KST');
+  expect(minutes?.url).toContain('federalreserve.gov');
+  expect(events.some(e => e.title.includes('산업활동동향') && e.date === '2026-12-30')).toBe(true);
+  expect(events.some(e => e.title.includes('소비자물가') && e.date === '2026-12-31')).toBe(true);
+  expect(events.some(e => e.kind === 'central_bank' && e.date === '2026-12-30')).toBe(false);
+});

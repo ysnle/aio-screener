@@ -233,9 +233,9 @@ export function computeChannel(
   lookbackBars: number,
   label: string,
 ): ChannelResult | null {
-  const minNeeded = Math.max(15, Math.min(20, Math.floor(lookbackBars * 0.4)));
-  if (bars.length < minNeeded) return null;
-  const slice = bars.slice(-Math.min(bars.length, lookbackBars));
+  // A selected horizon describes the entire regression sample, including in AI facts.
+  if (!Number.isSafeInteger(lookbackBars) || lookbackBars < 15 || bars.length < lookbackBars) return null;
+  const slice = bars.slice(-lookbackBars);
   const n = slice.length;
   const first = slice[0];
   const last = slice[n - 1];
@@ -321,7 +321,7 @@ export function selectAutoChannel(
       ? [
           [36, '3년'],
           [24, '2년'],
-          [12, '1년'],
+          [18, '18개월'],
         ]
       : timeframe === '1W'
         ? [
@@ -337,7 +337,7 @@ export function selectAutoChannel(
 
   let best: { readonly channel: ChannelResult; readonly score: number } | null = null;
   for (const [len, label] of specs) {
-    if (bars.length < Math.max(15, Math.floor(len * 0.65))) continue;
+    if (bars.length < len) continue;
     const ch = computeChannel(bars, len, label);
     if (!ch) continue;
     // Slight preference for wider horizon when R^2 is comparable

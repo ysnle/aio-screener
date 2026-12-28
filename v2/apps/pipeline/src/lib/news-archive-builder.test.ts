@@ -1,3 +1,4 @@
+import { buildCatalysts } from './brief-sections-builder';
 import { describe, expect, it } from 'vitest';
 import type { CatalystItem, IsoDay, IsoTimestamp } from '@aio/contracts';
 import { buildMarketTemperatureBoard, buildNewsArchiveSnapshot } from './news-archive-builder';
@@ -157,4 +158,23 @@ describe('news-archive-builder', () => {
     expect(board?.markets[0]?.outcomes?.cold63?.hitRate).toBe(69);
     expect(board?.markets[0]?.outcomes?.base63?.hitRate).toBe(70);
   });
+});
+
+it('ranks corroborated military news with market impact ahead of unrelated higher feed scores only while fresh', () => {
+  const base = { publishedAt: '2026-12-28T12:00:00Z', topic: 'market', source: 'WSJ', link: 'https://www.wsj.com/1' };
+  const general = { ...base, title: 'Technology stocks advance on investment outlook', score: 97, link: 'https://www.wsj.com/2' };
+  const move = { ...base, title: 'Dollar strengthens after U.S. announces attack on Cuba', titleKo: '미국의 쿠바 공격 발표 뒤 달러 강세', score: 62 };
+  const second = { ...base, source: 'Bloomberg.com', title: 'Cuba strike weighs on emerging markets', score: 57, link: 'https://www.bloomberg.com/a' };
+  const build = (row: typeof second, generatedAt = '2026-12-28T12:30:00Z') =>
+    buildCatalysts(null, { meta: { generatedAt }, news: [general], newsIntraday: [move, row] }, new Set());
+  const topCatalysts = build(second);
+  expect(topCatalysts[0]?.headline).toBe(move.titleKo);
+  const a = buildNewsArchiveSnapshot({ snapshotId: '2026-12-24-test', usSession: '2026-12-24' as IsoDay, krSession: '2026-12-28' as IsoDay, topCatalysts, knownSymbols: new Set() });
+  expect(a.picks[0]?.headline).toBe(move.titleKo);
+  expect(build({ ...second, source: 'Wall Street Journal' })[0]?.headline).toBe(general.title);
+  expect(build({ ...second, title: 'Cuba strike denied by officials' })[0]?.headline).toBe(general.title);
+  const policy = buildCatalysts(null, { meta: { generatedAt: '2026-12-28T12:30:00Z' },
+    news: [general, { ...move, titleKo: '대만 증시 수출 규제로 타격' }, { ...second, title: '대만 수출업계 환율 타격' }] }, new Set());
+  expect(policy[0]?.headline).toBe(general.title);
+  expect(build(second, '2026-12-31T12:00:00Z')[0]?.headline).toBe(general.title);
 });

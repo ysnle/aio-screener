@@ -45,6 +45,12 @@ function buildWeekdayBars(count: number, fn: (i: number) => { close: number; spr
 }
 
 describe('chart technical analysis tools', () => {
+  it('never labels a partial or undersized window as the selected channel', () => {
+    const bars = buildWeekdayBars(90, (i) => ({ close: 20 + i, volume: 1200 }));
+    expect(computeChannel(bars, 126, '6개월')).toBeNull();
+    expect(computeChannel(bars, 12, '1년')).toBeNull();
+    expect(selectAutoChannel(bars, '1D')?.lookbackBars).toBe(63);
+  });
   it('aggregates daily bars accurately into weekly and monthly OHLCV bars', () => {
     const bars = buildWeekdayBars(45, (i) => ({ close: 100 + i, volume: 1000 }));
     const weekly = aggregateOhlcvBars(bars, '1W');

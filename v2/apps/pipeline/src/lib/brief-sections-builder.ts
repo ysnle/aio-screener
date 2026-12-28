@@ -26,6 +26,7 @@ export interface V1DataFile {
   readonly policyRates?: V1PolicyRates;
   readonly fearGreed?: V1FearGreed;
   readonly marketSurveys?: V1MarketSurveys;
+  readonly marketTimeline?: { readonly current?: { readonly headlines?: readonly Record<string, unknown>[] } };
   readonly news?: readonly Record<string, unknown>[];
   readonly newsIntraday?: readonly Record<string, unknown>[];
   readonly marketAnalysis?: {
@@ -157,10 +158,43 @@ const KR_SINGLE_STOCK_HEADLINE_RE = /^\[특징주\]|코스닥|코스피|신규\s
 const COVERAGE_BONUS_RE = /해킹|사이버|보안|파로알토|팔로알토|cyber|hack|palo alto|crowdstrike|fortinet|\bboj\b|일본은행|엔화|달러\s*인덱스|dxy/i;
 const KR_DOMESTIC_HEADLINE_RE = /코스피|코스닥|한국은행|금통위|삼성전자|SK하이닉스|원\/달러|국내\s*증시/i;
 
+// Group only reports of actual military action, not labour strikes, threats or speculation.
+const CONFLICT_REGIONS = [
+  /쿠바|\bcuba(?:n)?\b/i, /이란|\biran(?:ian)?\b/i, /우크라이나|\bukrain(?:e|ian)\b/i,
+  /이스라엘|\bisrael(?:i)?\b/i, /대만|\btaiwan(?:ese)?\b/i, /베네수엘라|\bvenezuela(?:n)?\b/i,
+  /북한|\bnorth korea(?:n)?\b/i, /레바논|\blebanon\b/i, /예멘|\byemen\b/i,
+];
+function publisher(source: string) {
+  if (/wall street journal|\bwsj\b/i.test(source)) return 'wsj';
+  if (/연합뉴스|yonhap/i.test(source)) return 'yonhap';
+  return source.toLowerCase().replace(/\.com$/, '').trim();
+}
+
+function conflictLead(items: readonly CatalystItem[], generatedAt?: string) {
+  const now = Date.parse(generatedAt ?? '');
+  if (!Number.isFinite(now)) return;
+  const reports = items.filter(item => {
+    if (!item.verified || !item.sourceUrl || !item.publishedAt || item.timeBasis !== 'article') return false;
+    const age = now - Date.parse(item.publishedAt);
+    const title = item.headline;
+    return age >= 0 && age <= 24 * 3600000 &&
+      /공습|폭격|군사\s*타격|미사일\s*(?:발사|타격)|군사작전|(?:미국|美|군|무인기|드론).{0,18}공격|\b(?:airstrikes?|attacks?|attacked|strikes?|bombing|bombed)\b/i.test(title) &&
+      !/위협|가능성|우려|예고|검토|부인|계획|사이버|해킹|노조|파업|\b(?:may|could|plans?|threats?|denies|denied|cyber|workers?|union|labou?r|fears?|strike price|hacker|cyberattack)\b|[?？]/i.test(title);
+  });
+  const market = /달러|환율|주식|증시|유가|원유|국채|선물|금값|\b(?:dollar|stocks?|markets?|oil|gold|futures|yields?)\b/i;
+  return reports.filter(item => item.market === 'US' && market.test(item.headline) &&
+    CONFLICT_REGIONS.some(region => region.test(item.headline) && reports.some(other =>
+      other.sourceUrl !== item.sourceUrl && publisher(other.source) !== publisher(item.source) &&
+      region.test(other.headline) && other.headline !== item.headline)))
+    .sort((a,b) => Number(/[가-힣]/.test(b.headline)) - Number(/[가-힣]/.test(a.headline)) ||
+      b.publishedAt!.localeCompare(a.publishedAt!))[0];
+}
+
 export function buildCatalysts(
   marketDay: V1MarketDayFile | null,
   dataFile: V1DataFile,
   knownSymbols: ReadonlySet<string>,
+  asOf = dataFile.meta?.generatedAt,
 ): CatalystItem[] {
   const candidates: Array<{ item: CatalystItem; priority: number }> = [];
   const cleanSymbols = (raw: readonly string[]): string[] =>
@@ -215,7 +249,7 @@ export function buildCatalysts(
     });
   }
 
-  for (const row of [...(dataFile.news ?? []), ...(dataFile.newsIntraday ?? [])]) {
+  for (const row of [...(dataFile.news ?? []), ...(dataFile.newsIntraday ?? []), ...(dataFile.marketTimeline?.current?.headlines ?? [])]) {
     const titleKo = nonEmptyStringOrNull(row.titleKo);
     const titleEn = nonEmptyStringOrNull(row.title);
     const headline = titleKo ?? titleEn;
@@ -260,7 +294,15 @@ export function buildCatalysts(
     });
   }
 
+  const lead = conflictLead(candidates.map(c => c.item), asOf);
   const usCandidates = candidates.filter((c) => c.item.market !== 'KR').sort((a, b) => b.priority - a.priority);
+  if (lead) {
+    const position = usCandidates.findIndex(c => c.item === lead);
+    if (position >= 0) {
+      const [first] = usCandidates.splice(position, 1);
+      usCandidates.unshift({ priority: first!.priority, item: { ...lead, tier: 'lead', category: 'geo' } });
+    }
+  }
   // Sort KR catalysts with newest session first (recency day bucket + priority) so today's KR session
   // headlines always surface ahead of yesterday's KRX close headlines.
   const krCandidates = candidates

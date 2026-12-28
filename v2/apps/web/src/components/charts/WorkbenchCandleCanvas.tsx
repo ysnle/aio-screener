@@ -41,8 +41,6 @@ interface WorkbenchCandleCanvasProps {
   readonly logScale: boolean;
   readonly activeMas: readonly MaPeriod[];
   readonly maSeriesMap: Readonly<Record<MaPeriod, readonly (number | null)[]>>;
-  readonly ma50Ref?: number | null;
-  readonly ma200Ref?: number | null;
   readonly channel: ChannelResult | null;
   readonly ascendingLine: TrendlineResult | null;
   readonly descendingLine: TrendlineResult | null;
@@ -108,8 +106,6 @@ export function WorkbenchCandleCanvas({
   logScale,
   activeMas,
   maSeriesMap,
-  ma50Ref = null,
-  ma200Ref = null,
   channel,
   ascendingLine,
   descendingLine,
@@ -398,24 +394,6 @@ export function WorkbenchCandleCanvas({
           title: '',
         });
         s.setData(pts);
-      } else if (period === 50 && ma50Ref !== null && Number.isFinite(ma50Ref)) {
-        candleSeries.createPriceLine({
-          price: ma50Ref,
-          color,
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
-          title: 'MA50',
-        });
-      } else if (period === 200 && ma200Ref !== null && Number.isFinite(ma200Ref)) {
-        candleSeries.createPriceLine({
-          price: ma200Ref,
-          color,
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
-          title: 'MA200',
-        });
       }
     }
 
@@ -765,8 +743,6 @@ export function WorkbenchCandleCanvas({
     height,
     ichimoku,
     logScale,
-    ma200Ref,
-    ma50Ref,
     maSeriesMap,
     macd,
     priceLevels,

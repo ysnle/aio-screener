@@ -85,6 +85,12 @@ function formatCompactVolume(v: number): string {
   return String(Math.round(v));
 }
 
+const CHANNEL_WINDOWS = {
+  '1D': [[63, '3개월'], [126, '6개월'], [252, '1년']],
+  '1W': [[26, '6개월'], [52, '1년'], [104, '2년']],
+  '1M': [[18, '18개월'], [24, '2년'], [36, '3년']],
+} as const;
+
 export function StockChartWorkbench({
   symbol,
   market,
@@ -109,7 +115,7 @@ export function StockChartWorkbench({
   const [showAscending, setShowAscending] = useState(false);
   const [showDescending, setShowDescending] = useState(false);
   const [showLevels, setShowLevels] = useState(true);
-  const [activeMas, setActiveMas] = useState<readonly MaPeriod[]>(DEFAULT_MA_PERIODS);
+  const [requestedMas, setActiveMas] = useState<readonly MaPeriod[]>(DEFAULT_MA_PERIODS);
 
   // Phase 2 auxiliary overlays & sub-panes (default minimal so first view stays calm)
   const [showRsi, setShowRsi] = useState(true);
@@ -119,6 +125,7 @@ export function StockChartWorkbench({
   const [showVolumeProfile, setShowVolumeProfile] = useState(false);
 
   const [hoverReadout, setHoverReadout] = useState<ChartHoverReadout | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const screenshotRef = useRef<(() => HTMLCanvasElement | null) | null>(null);
 
   // Fetch 5Y daily by default; upgrade to 10Y weekly or MAX monthly when user picks MAX / long monthly
@@ -162,6 +169,9 @@ export function StockChartWorkbench({
   );
 
   // Compute all MA series once on activeBars
+  // A line needs two actual points at the displayed cadence. Retain preferences across frame changes.
+  const activeMas = useMemo(() => requestedMas.filter(period => activeBars.length > period),
+    [requestedMas, activeBars.length]);
   const maSeriesMap = useMemo(() => {
     const closes = activeBars.map((b) => b.close);
     return {
@@ -187,29 +197,13 @@ export function StockChartWorkbench({
 
   const tfLabel = TIMEFRAME_LABEL[timeframe];
 
+  const manualChannel = typeof channelMode === 'number';
+  const channelWindow = typeof channelMode === 'number' ? CHANNEL_WINDOWS[timeframe][channelMode] : null;
   // Auto channel calculation
   const channel = useMemo(() => {
     if (channelMode === 'none') return null;
     if (channelMode === 'auto') return selectAutoChannel(activeBars, timeframe);
-    const lookback =
-      timeframe === '1M'
-        ? channelMode === '3M'
-          ? 12
-          : channelMode === '6M'
-            ? 18
-            : 24
-        : timeframe === '1W'
-          ? channelMode === '3M'
-            ? 14
-            : channelMode === '6M'
-              ? 26
-              : 52
-          : channelMode === '3M'
-            ? 63
-            : channelMode === '6M'
-              ? 126
-              : 252;
-    const label = channelMode === '3M' ? '3개월' : channelMode === '6M' ? '6개월' : '1년';
+    const [lookback, label] = CHANNEL_WINDOWS[timeframe][channelMode];
     return computeChannel(activeBars, lookback, label);
   }, [activeBars, channelMode, timeframe]);
 
@@ -328,8 +322,11 @@ export function StockChartWorkbench({
   const activeDiagnosticNotes = useMemo(() => {
     const notes: Array<{ readonly text: string; readonly warn?: boolean }> = [];
     if (channel) {
-      notes.push({ text: channel.summary });
+      notes.push({ text: tfLabel + ' ' + channel.lookbackBars + '봉 · ' + channel.summary });
       if (channel.fitWarning) notes.push({ text: channel.fitWarning, warn: true });
+    }
+    if (channelMode !== 'none' && !channel) {
+      notes.push({ text: '채널 계산에 ' + (channelWindow?.[0] ?? 15) + '봉 이상 필요합니다 (현재 ' + activeBars.length + '봉)', warn: true });
     }
     if (ascendingLine) {
       notes.push({ text: ascendingLine.summary, warn: ascendingLine.broken });
@@ -366,7 +363,7 @@ export function StockChartWorkbench({
       notes.push({ text: `MACD는 35봉 이상 이력이 필요합니다 (현재 ${activeBars.length}봉)`, warn: true });
     }
     return notes;
-  }, [activeBars.length, ascendingLine, channel, descendingLine, ichimoku?.latest, linesCrossed, macd?.latest, market, showAscending, showDescending, showIchimoku, showMacd, showVolumeProfile, volumeProfile, volumeSpikes.peak]);
+  }, [activeBars.length, ascendingLine, channel, channelMode, channelWindow, tfLabel, descendingLine, ichimoku?.latest, linesCrossed, macd?.latest, market, showAscending, showDescending, showIchimoku, showMacd, showVolumeProfile, volumeProfile, volumeSpikes.peak]);
 
   const toggleMa = (period: MaPeriod) => {
     setActiveMas((prev) =>
@@ -400,7 +397,11 @@ export function StockChartWorkbench({
 
     const lastBar = activeBars.at(-1);
     if (lastBar) addFact('close', `${tfLabel} 종가`, lastBar.close, unit);
-    if (rsiAnalysis.latest !== null) addFact('rsi14', `${tfLabel} RSI(14)`, rsiAnalysis.latest, 'score');
+    if (showRsi && rsiAnalysis.latest !== null) addFact('rsi14', `${tfLabel} RSI(14)`, rsiAnalysis.latest, 'score');
+    for (const period of activeMas) {
+      const value = maSeriesMap[period].at(-1);
+      if (value != null) addFact('ma-' + period, tfLabel + ' MA' + period, value, unit);
+    }
     if (channel) {
       addFact('channel-low', `${channel.label} 채널 하단`, channel.lowerEnd, unit);
       addFact('channel-high', `${channel.label} 채널 상단`, channel.upperEnd, unit);
@@ -435,13 +436,13 @@ export function StockChartWorkbench({
       channel ? `채널(${channel.label})` : null,
       ascendingLine ? '상승선' : null,
       descendingLine ? '하락선' : null,
-      showLevels ? '지지·저항' : null,
+      showLevels && tech?.levels.length ? '일봉 지지·저항' : null,
       activeMas.length > 0 ? `이평(${activeMas.join('/')})` : null,
-      showRsi ? 'RSI(14)' : null,
-      showMacd ? 'MACD' : null,
-      showBollinger ? '볼린저' : null,
-      showIchimoku ? '일목구름' : null,
-      showVolumeProfile ? '매물대' : null,
+      showRsi && rsiAnalysis.latest !== null ? 'RSI(14)' : null,
+      showMacd && macd?.latest ? 'MACD' : null,
+      showBollinger && bollinger?.latest ? '볼린저' : null,
+      showIchimoku && ichimoku?.latest ? '일목구름' : null,
+      showVolumeProfile && volumeProfile ? '매물대' : null,
     ].filter(Boolean);
 
     const extraContext = [
@@ -676,24 +677,25 @@ export function StockChartWorkbench({
               </button>
               <button
                 type="button"
-                aria-pressed={channelMode === '3M' || channelMode === '6M' || channelMode === '1Y'}
+                aria-pressed={manualChannel}
                 onClick={() =>
-                  setChannelMode((m) => (m === '3M' || m === '6M' || m === '1Y' ? 'none' : '6M'))
+                  setChannelMode((m) => (typeof m === 'number' ? 'none' : 1))
                 }
                 className={`cursor-pointer rounded-[6px] border px-2 py-1 text-left text-[11.5px] font-medium ${
-                  channelMode === '3M' || channelMode === '6M' || channelMode === '1Y'
+                  manualChannel
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                 }`}
               >
                 기간 채널
               </button>
-              {channelMode === '3M' || channelMode === '6M' || channelMode === '1Y' ? (
-                <div className="grid grid-cols-3 gap-1">
-                  {(['3M', '6M', '1Y'] as const).map((horizon) => (
+              {manualChannel ? (
+                <div className="grid grid-cols-3 gap-1 lg:grid-cols-1">
+                  {([0, 1, 2] as const).map((horizon) => (
                     <button
                       key={horizon}
                       type="button"
+                      aria-pressed={channelMode === horizon}
                       onClick={() => setChannelMode(horizon)}
                       className={`cursor-pointer rounded-[5px] border px-1 py-0.5 text-center text-[10.5px] font-semibold ${
                         channelMode === horizon
@@ -701,7 +703,7 @@ export function StockChartWorkbench({
                           : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                       }`}
                     >
-                      {horizon === '3M' ? '3M' : horizon === '6M' ? '6M' : '1Y'}
+                      {CHANNEL_WINDOWS[timeframe][horizon][1]}
                     </button>
                   ))}
                 </div>
@@ -773,6 +775,9 @@ export function StockChartWorkbench({
                 </div>
               </div>
               <div className="flex flex-wrap gap-1 lg:grid lg:grid-cols-2">
+                {requestedMas.length > activeMas.length && (
+                  <span className="w-full text-[11px] text-[var(--text-muted)]">{activeBars.length}봉 기준 · 이력 부족 이평선 제외</span>
+                )}
                 {ALL_MA_PERIODS.map((period) => {
                   const on = activeMas.includes(period);
                   return (
@@ -780,8 +785,10 @@ export function StockChartWorkbench({
                       key={period}
                       type="button"
                       aria-pressed={on}
+                      disabled={activeBars.length <= period}
+                      title={activeBars.length <= period ? (period + 1) + '봉부터 표시' : undefined}
                       onClick={() => toggleMa(period)}
-                      className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] tabular ${
+                      className={`inline-flex cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 items-center justify-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] tabular ${
                         on
                           ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)]'
                           : 'border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)]'
@@ -828,9 +835,16 @@ export function StockChartWorkbench({
                 </button>
               ))}
             </div>
+            <button type="button" className="w-full rounded-md bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] lg:hidden"
+              onClick={() => {
+                chartRef.current?.focus({ preventScroll: true });
+                chartRef.current?.scrollIntoView({ block: 'start' });
+              }}>
+              적용한 차트 보기 ↑
+            </button>
           </nav>
 
-          <div className="min-w-0 flex-1">
+          <div ref={chartRef} tabIndex={-1} aria-label="기술적 분석 차트" className="min-w-0 flex-1 scroll-mt-56">
             <WorkbenchCandleCanvas
               bars={activeBars}
               decimals={decimals}
@@ -840,8 +854,6 @@ export function StockChartWorkbench({
               logScale={logScale}
               activeMas={activeMas}
               maSeriesMap={maSeriesMap}
-              ma50Ref={tech?.ma50 ?? null}
-              ma200Ref={tech?.ma200 ?? null}
               channel={channel}
               ascendingLine={ascendingLine}
               descendingLine={descendingLine}

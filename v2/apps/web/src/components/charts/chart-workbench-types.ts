@@ -14,7 +14,7 @@ export function visibleBarCount(bars: readonly { time: IsoDay }[], range: ChartR
   return first < 0 ? bars.length : bars.length - first;
 }
 
-export type ChannelToolMode = 'none' | 'auto' | '3M' | '6M' | '1Y';
+export type ChannelToolMode = 'none' | 'auto' | 0 | 1 | 2;
 export type MaPeriod = 5 | 10 | 20 | 50 | 100 | 150 | 200;
 
 export const ALL_MA_PERIODS: readonly MaPeriod[] = [5, 10, 20, 50, 100, 150, 200];

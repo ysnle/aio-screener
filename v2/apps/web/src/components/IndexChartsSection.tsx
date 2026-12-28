@@ -311,6 +311,8 @@ export function IndexChartsSection({
   // Also check if history.json carries a close-only series for ETF quick symbols (e.g. SOXX, TLT, RSP)
   const historyFallbackForNonIndex = useMemo<OhlcvBar[]>(() => {
     if (activeIndex || !history) return [];
+    // history.json also contains rates, spreads and sentiment, not a ticker registry.
+    if (activeQuick?.group !== 'etf' && !['RSP', 'SMH', 'XLP', 'XLU', 'XLV'].includes(activeSymbol)) return [];
     const key = activeSymbol.toLowerCase();
     const col = history.series[key];
     if (!col) return [];
@@ -324,7 +326,7 @@ export function IndexChartsSection({
       pts.push({ time: d, value: v });
     }
     return closePointsToFallbackBars(pts);
-  }, [activeIndex, activeSymbol, history]);
+  }, [activeIndex, activeQuick, activeSymbol, history]);
 
   const activeMarket: MarketCode = activeIndex
     ? activeIndex.card.market

@@ -24,6 +24,13 @@ const report = () => {
 await runSections('news-ranking', [
 ['ranking-rules', async () => {
 
+check('military action remains a topic alongside the market reaction', () => {
+  for (const title of ['Dollar rises after attack on Cuba', 'Cuba strike and chip curbs weigh on stocks', '미국 공습 소식에 달러 강세']) {
+    assert.match(scored({ title, source: 'WSJ', at: '2026-12-28T12:10:00Z' }).selectionReason, /geopolitics-energy/);
+  }
+  assert.doesNotMatch(scored({ title: 'Workers strike over wages', source: 'Reuters', at: '2026-12-28T12:10:00Z' }).selectionReason, /geopolitics-energy/);
+});
+
 // 1. A tier-3 page that names one subject and broad market words is not news (11/14 a3c588ace, 거시 floor seat).
 check('v60.18 a retail FX-rate page does not pass as a two-subject tier-3 headline', () => {
   const pakistan = scored({ title: 'Dollar rate in Pakistan today, Saturday 14 November: Rs277.00 (NBP), open market Rs279.50', link: 'https://e.test/pk', source: 'Investify', at: '2026-11-14T05:00:00Z', topic: 'fxbond', country: 'global', feedSource: 'Google News - FX/Bonds', scoringNowMs: at('2026-11-14T23:00:00Z') });

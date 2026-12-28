@@ -571,8 +571,7 @@ export function buildEventScenarioBranches(params: {
   const fedRate = finiteOrNull(macroObj.fedRate);
 
   const upcoming = calendarAhead
-    .filter((e) => (e.kind === 'macro' || e.kind === 'central_bank') && e.importance === 'high')
-    .slice(0, 3);
+    .filter((e) => (e.kind === 'macro' || e.kind === 'central_bank') && e.importance === 'high');
 
   const y10Up = dgs10 != null ? `${(dgs10 + 0.05).toFixed(2)}%+` : '직전 고점';
   const y10Band =
@@ -581,6 +580,7 @@ export function buildEventScenarioBranches(params: {
 
   const out: ScenarioEventBranch[] = [];
   for (const ev of upcoming) {
+    if (out.length === 3) break; // Only supported releases consume a scenario slot.
     const idLower = ev.id.toLowerCase();
     if (idLower.includes('us-pce')) {
       out.push({

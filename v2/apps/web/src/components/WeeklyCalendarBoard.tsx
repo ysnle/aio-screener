@@ -1,4 +1,4 @@
-import { KIND_META, addDays, sortEvents, upcomingHighlights } from '@/lib/brief-calendar';
+import { KIND_META, addDays, sortEvents, upcomingHighlights, releaseDayKst } from '@/lib/brief-calendar';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -180,8 +180,8 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
     return sortEvents(
       mergedEvents.filter(
         (e) =>
-          e.date >= todayKst &&
-          e.date <= cutoff30 &&
+          releaseDayKst(e) >= todayKst &&
+          releaseDayKst(e) <= cutoff30 &&
           (showMinorEarnings || isCoreEvent(e) || isWatchedEvent(e)),
       ),
     );
@@ -248,6 +248,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
           {minorCountThisWeek > 0 ? (
             <button
               type="button"
+              aria-pressed={showMinorEarnings}
               onClick={() => setShowMinorEarnings((v) => !v)}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 py-1 text-[11.5px] font-medium ${
                 showMinorEarnings
@@ -256,7 +257,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
               }`}
             >
               <ListFilter className="h-3 w-3" aria-hidden="true" />
-              {showMinorEarnings ? '소형 실적 숨기기' : `소형 실적 포함 (+${minorCountThisWeek})`}
+              {showMinorEarnings ? '추가 일정 숨기기' : `실적 등 전체 일정 (+${minorCountThisWeek})`}
             </button>
           ) : null}
 
@@ -338,7 +339,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
         <div className="mb-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           <h4 className="col-span-full m-0 text-[13px] font-semibold text-[var(--text-secondary)]">오늘부터 열흘 뒤까지 · 휴장과 경제 지표</h4>
           {keyHighlights.map((ev) => {
-            const badge = formatDayBadge(ev.date, todayKst);
+            const badge = formatDayBadge(releaseDayKst(ev), todayKst);
             const km = KIND_META[ev.kind] ?? KIND_META.other!;
             const isHoliday = ev.kind === 'holiday';
             return (
@@ -395,10 +396,11 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
           {weekDays.map((dayIso) => {
             const dow = weekdayOf(dayIso);
             const isToday = dayIso === todayKst;
-            const isPast = dayIso < todayKst;
             const dayItems = eventsByDay.get(dayIso) ?? [];
             const hasHoliday = dayItems.some((e) => e.kind === 'holiday');
-            const badge = formatDayBadge(dayIso, todayKst);
+            const overnight = dayIso < todayKst && dayItems.some(e => releaseDayKst(e) >= todayKst);
+            const isPast = dayIso < todayKst && !overnight;
+            const badge = overnight ? { text: '한국 오늘 발표 포함', tone: 'accent' as const } : formatDayBadge(dayIso, todayKst);
 
             return (
               <div
@@ -445,7 +447,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
                   </div>
                 ) : (
                   <ul className="m-0 flex flex-1 list-none flex-col gap-2 p-0">
-                    {dayItems.slice(0, showMinorEarnings ? 8 : 5).map((ev) => {
+                    {dayItems.map((ev) => {
                       const km = KIND_META[ev.kind] ?? KIND_META.other!;
                       return (
                         <li
@@ -485,6 +487,10 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
                               >
                                 {ev.title}
                               </Link>
+                            ) : ev.url && /^https:\/\//.test(ev.url) ? (
+                              <a href={ev.url} target="_blank" rel="noopener noreferrer" className="text-[var(--text-primary)] hover:underline">
+                                {ev.title} <ExternalLink aria-label="출처 새 창" className="inline h-3 w-3" />
+                              </a>
                             ) : (
                               ev.title
                             )}
@@ -499,11 +505,6 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
                         </li>
                       );
                     })}
-                    {dayItems.length > (showMinorEarnings ? 8 : 5) ? (
-                      <li className="text-center text-[10.5px] font-medium text-[var(--text-muted)]">
-                        +{dayItems.length - (showMinorEarnings ? 8 : 5)}건 더 있음
-                      </li>
-                    ) : null}
                   </ul>
                 )}
               </div>
@@ -674,7 +675,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
             <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
               {upcoming30d.map((ev) => {
                 const km = KIND_META[ev.kind] ?? KIND_META.other!;
-                const badge = formatDayBadge(ev.date, todayKst);
+                const badge = formatDayBadge(releaseDayKst(ev), todayKst);
                 return (
                   <li key={ev.id} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">

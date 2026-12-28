@@ -89,7 +89,7 @@ export const NEWS_FEEDS = [
   { query: '(stocks OR markets OR Fed OR Treasury OR oil OR earnings OR chips) (site:reuters.com OR site:apnews.com OR site:cnbc.com OR site:ft.com OR site:wsj.com OR site:bloomberg.com) when:2d', source: 'Google News - Wires', topic: 'macro', country: 'us', tier: 1 },
   { query: 'stock market OR S&P 500 OR Nasdaq OR Federal Reserve OR Treasury yield OR inflation when:2d', source: 'Google News - US markets', topic: 'macro', country: 'us', tier: 2 },
   { query: 'Nvidia OR Micron OR semiconductor OR AI stocks OR data center OR earnings guidance when:2d', source: 'Google News - AI/Semis', topic: 'semi', country: 'us', tier: 2 },
-  { query: 'Iran OR Hormuz OR Red Sea OR oil prices OR geopolitics OR sanctions when:2d', source: 'Google News - Geopolitics/Energy', topic: 'geo', country: 'global', tier: 1 },
+  { query: 'Iran OR Hormuz OR Red Sea OR oil prices OR geopolitics OR airstrikes OR "military strike" OR sanctions when:2d', source: 'Google News - Geopolitics/Energy', topic: 'geo', country: 'global', tier: 1 },
   { query: 'dollar OR yen OR Treasury yields OR bond market OR credit spreads OR gold when:2d', source: 'Google News - FX/Bonds', topic: 'fxbond', country: 'global', tier: 1 },
   // Unquoted multi-word terms are AND-ed across the ORs ("corporate (bonds OR credit) spreads ..."): on 2026-12-01 the
   // old query returned 3 items in 48 h and the watchdog reported the feed dead for 72 h; quoted phrases returned 54.
@@ -173,7 +173,7 @@ export const NEWS_FEEDS = [
 
 const SERVER_NEWS_PRIORITY_RULES = [
   { label: 'macro-rates', points: 14, re: /\b(fed|fomc|powell|rate cuts?|rate hikes?|(?:raises?|cuts?|holds?|lifts?|hikes?) (?:interest )?rates|interest rates?|central banks?|inflation|cpi|ppi|pce|gdp|(?:growth|economic) (?:outlook|forecast)|payrolls?|jobs report|recession|soft landing|treasury yield|bond yield)\b/i },
-  { label: 'geopolitics-energy', points: 14, re: /\b(iran|hormuz|red sea|israel|lebanon|ukraine|sanction|tariff|export control|oil prices?|wti|brent|lng|opec)\b/i },
+  { label: 'geopolitics-energy', points: 14, re: /\b(iran|hormuz|red sea|israel|lebanon|ukraine|sanction|tariff|export control|oil prices?|wti|brent|lng|opec|air\s?strikes?|military strikes?|missile attacks?|attacks? on (?:cuba|taiwan|venezuela)|cuba strike)\b|공습|폭격|군사\s*타격|미사일\s*공격/i },
   { label: 'ai-semis', points: 13, re: /\b(nvidia|nvda|semiconductor|chip|hbm|dram|sk hynix|samsung electronics|tsmc|asml|blackwell|rubin|data center|ai infrastructure)\b/i },
   { label: 'credit-funding', points: 12, re: /\b(lqd|hyg|oas|credit spreads?|corporate bonds?|investment grade|high yield|rating downgrade|debt financing|funding costs?|capex funding|project finance|data center financing|private credit|junk|defaults?)\b/i },
   // The narratives that moved the AI complex that week matched no rule, so a headline such as

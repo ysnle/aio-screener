@@ -48,10 +48,15 @@ export function sortEvents(list: readonly CalendarEvent[]): CalendarEvent[] {
   });
 }
 
+// Stored dates use the venue's calendar. A US afternoon release can fall on the next Korean day.
+export function releaseDayKst(event: CalendarEvent): IsoDay {
+  return event.timeKst?.startsWith('익일 ') ? addDays(event.date, 1) : event.date;
+}
+
 export function upcomingHighlights(events: readonly CalendarEvent[], today: IsoDay) {
   const end = addDays(today, 10);
   return sortEvents(events.filter(event =>
-    event.date >= today && event.date <= end &&
+    releaseDayKst(event) >= today && releaseDayKst(event) <= end &&
     (event.kind === 'central_bank' || event.kind === 'macro' || event.kind === 'holiday')
   )).slice(0, 4);
 }

@@ -204,6 +204,7 @@ export interface V1EventBriefsFileLike {
 }
 
 export interface BuildNewsArchiveParams {
+  readonly asOf?: string;
   readonly snapshotId: string;
   readonly usSession: IsoDay;
   readonly krSession: IsoDay | null;
@@ -239,6 +240,8 @@ export function buildNewsArchiveSnapshot(params: BuildNewsArchiveParams): NewsAr
     if (d && d > anchorEnd) anchorEnd = d;
   }
 
+  const asOf = isoToKstDay(params.asOf ?? null);
+  if (asOf) anchorEnd = asOf;
   const currentWeekStart = mondayOfWeek(anchorEnd);
   const currentWeekEnd = addDaysIso(currentWeekStart, 6);
   // Keep at least rolling 7 calendar days AND the entire current Mon–Sun week so users who miss a few days never lose context.
@@ -250,6 +253,7 @@ export function buildNewsArchiveSnapshot(params: BuildNewsArchiveParams): NewsAr
   const urlSeen = new Set<string>();
 
   const upsert = (candidate: NewsArchiveItem): void => {
+    if (params.asOf && candidate.publishedAt && Date.parse(candidate.publishedAt) > Date.parse(params.asOf)) return;
     if (candidate.localDateKst < windowStart || candidate.localDateKst > windowEnd) return;
     const hKey = normalizeHeadlineKey(candidate.headline);
     if (!hKey || hKey.length < 4) return;
@@ -274,7 +278,7 @@ export function buildNewsArchiveSnapshot(params: BuildNewsArchiveParams): NewsAr
 
   // 0. Carry forward previous snapshot's archive items still inside the rolling 7-day / Mon–Sun window
   for (const item of previousArchive?.items ?? []) {
-    upsert({ ...item, isPick: false, pickReason: null });
+    upsert({ ...item, importanceScore: Math.min(250, item.importanceScore), isPick: false, pickReason: null });
   }
 
   // 1. Primary curated catalysts already filtered & verified in convert-v1
@@ -588,9 +592,11 @@ export function buildNewsArchiveSnapshot(params: BuildNewsArchiveParams): NewsAr
       ? { ...it, isPick: true, pickReason: pickReasonMap.get(it.id) ?? '핵심 소식' }
       : it,
   );
+  // Keep the same recency-aware order used to choose the six headlines.
+  const pickOrder = new Map([...pickIds].map((id, i) => [id, i]));
   const picks = finalItems
     .filter((it) => it.isPick)
-    .sort((a, b) => b.importanceScore - a.importanceScore);
+    .sort((a, b) => pickOrder.get(a.id)! - pickOrder.get(b.id)!);
 
   // Build daily summary buckets for every day in [windowStart..windowEnd] (newest first).
   const dayBuckets = new Map<IsoDay, { count: number; pickCount: number }>();

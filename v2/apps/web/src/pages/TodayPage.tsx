@@ -140,6 +140,10 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
     return `${formatFullDate(brief.session)} 미국장 종가 기준 시장 상태는 '${verdict}' (양호 ${counts.favorable} · 중립 ${counts.neutral} · 부담 ${counts.burden}${counts.unknown > 0 ? ` · 미확인 ${counts.unknown}` : ''})입니다.`;
   }, [brief, summary?.draft]);
 
+  const topStory = brief?.topCatalysts[0];
+  const showMarketNews = topStory?.tier === 'lead' && topStory.verified && topStory.category === 'geo' &&
+    topStory.sourceUrl?.startsWith('https://') && topStory.publishedAt &&
+    now >= Date.parse(topStory.publishedAt) && now - Date.parse(topStory.publishedAt) < 24 * 3600000;
   const heroSub = useMemo(() => {
     if (!brief) return '';
     if (summary?.draft?.whySummary) return summary.draft.whySummary;
@@ -193,6 +197,14 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
                 }}
               />
 
+              {showMarketNews && topStory && summary?.draft?.whySummary && (
+                <a href={topStory.sourceUrl} target="_blank" rel="noopener noreferrer"
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[var(--radius-control)] bg-[var(--accent-soft)] px-4 py-3 text-[13px] no-underline hover:underline">
+                  <strong className="text-[var(--accent)]">주요 보도</strong>
+                  <span className="min-w-0 flex-auto font-semibold text-[var(--text-primary)]">{topStory.headline}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">{topStory.source} · {catalystLabel(topStory)} ↗</span>
+                </a>
+              )}
               <MorningBriefStrip
                 now={now}
                 brief={brief}

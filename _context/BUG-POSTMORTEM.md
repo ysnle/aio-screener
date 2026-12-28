@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3141 - v61.22 - 주요 장중 보도·연말 일정 누락과 차트 주기 혼용 (2026-12-28)
+
+- symptom/reproduction: 쿠바 관련 보도가 수집돼도 브리핑 상단에 없었고 연말 거시 일정과 실적이 누락됐다. 월봉 3개월 채널이 12봉을 사용하고 일봉 이동평균이 월봉에 표시됐다.
+- root_cause: 기사 개별 점수와 장중 목록을 따로 처리했다. 달력은 핵심 일정 일부와 전 기간 실적 30개에 제한됐고 차트 기간 이름과 실제 표본이 달랐다.
+- fix: 주요 매체와 시각, 시장 반응을 교차 확인하고 브리핑과 주간 보관함의 순서를 맞춘다. 출처가 있는 발표와 입찰, 근접 실적을 보존하고 익일 한국 발표를 구분한다. 차트 주기별 채널과 이동평균의 유효 표본을 검증한다.
+- violated_rule: R670 기준 시각, R669 화면 대응 및 중요도 원칙
+- prevention: 단독 보도와 부인·경제적 타격 제목, 확인된 복수 보도, 날짜별 발표와 시각, 채널 표본 부족 및 실제 브라우저 도구 전환을 검사한다.
+- verification/residual: 세 가지 회귀 테스트의 수정 전 실패와 수정 후 V2 198개 통과, 원본 자료에서 두 화면의 1위 및 주간 일정 수를 대조했다.
+- files: v2/apps/pipeline/src/lib/release-calendar.ts, v2/apps/web/src/lib/brief-calendar.test.ts, scripts/ci-news-ranking-check.mjs, scripts/lib/news-selection.mjs, scripts/verify-v2-browser.mjs, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/brief-sections-builder.ts, v2/apps/pipeline/src/lib/calendar-ahead-builder.ts, v2/apps/pipeline/src/lib/market-flow-builder.ts, v2/apps/pipeline/src/lib/news-archive-builder.test.ts, v2/apps/pipeline/src/lib/news-archive-builder.ts, v2/apps/pipeline/src/pipeline.test.ts, v2/apps/web/src/components/IndexChartsSection.tsx, v2/apps/web/src/components/WeeklyCalendarBoard.tsx, v2/apps/web/src/components/charts/StockChartWorkbench.tsx, v2/apps/web/src/components/charts/WorkbenchCandleCanvas.tsx, v2/apps/web/src/components/charts/chart-workbench-types.ts, v2/apps/web/src/lib/brief-calendar.ts, v2/apps/web/src/pages/TodayPage.tsx, v2/packages/domain/src/technical/chart-tools.test.ts, v2/packages/domain/src/technical/chart-tools.ts
+
 ## P3140 - v61.22 - 시황·공유·오프라인 해설의 한미 마감일과 다음 일정 불일치 (2026-12-28)
 
 - symptom/reproduction: 한국 12/28 종가를 담은 시황이 미국 12/24 기준으로만 표시되고 지난 미국 휴장일이 다음 일정으로 복사됐다.

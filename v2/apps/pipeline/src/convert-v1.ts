@@ -209,7 +209,7 @@ function main(): void {
   const extendedSymbols = new Set<string>(
     Object.keys(rawExtended?.data ?? {}).map((s) => s.toUpperCase()),
   );
-  const allCatalysts = buildCatalysts(v1MarketDay, v1Data, knownSymbols);
+  const allCatalysts = buildCatalysts(v1MarketDay, v1Data, knownSymbols, generatedAt);
   const allRawHeadlines = allCatalysts.flatMap((c) =>
     c.publishedAt ? [{ headline: c.headline, source: c.source, date: c.publishedAt.slice(0, 10), url: c.sourceUrl }] : [],
   );
@@ -422,7 +422,8 @@ function main(): void {
     topCatalysts,
     marketDayFacts: v1MarketDay?.facts as readonly Record<string, unknown>[] | undefined,
     dataNews: v1Data.news as readonly Record<string, unknown>[] | undefined,
-    dataNewsIntraday: v1Data.newsIntraday as readonly Record<string, unknown>[] | undefined,
+    dataNewsIntraday: [...(v1Data.newsIntraday ?? []), ...(v1Data.marketTimeline?.current?.headlines ?? [])],
+    asOf: generatedAt,
     telegramDigest: v1TelegramDigest,
     eventBriefs: v1EventBriefs as { readonly briefs?: readonly Record<string, unknown>[] } | null,
     previousArchive: previousNewsArchive,
