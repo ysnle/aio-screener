@@ -1,3 +1,4 @@
+import { fxRangeLabel } from '@/lib/format';
 import { ExternalLink, Globe2 } from 'lucide-react';
 import type { GlobalFxBoard as GlobalFxBoardData } from '@aio/contracts';
 import { SparklineSvg } from './charts/SparklineSvg';
@@ -16,7 +17,7 @@ const BANK_TONE = {
 } as const;
 
 export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
-  if (!data || data.currencies.length === 0) return null;
+  if (!data) return null;
 
   return (
     <section className="aio-card p-4 sm:p-5" aria-label="글로벌 환율 및 주요국 금리차">
@@ -25,10 +26,10 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Globe2 className="h-4 w-4 text-[var(--accent)]" />
             <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">
-              글로벌 환율 · 1년 레인지 &amp; 주요국 장기금리차
+              주요 환율과 장기금리 차이
             </h3>
           </div>
-          <p className="mt-0.5 mb-0 text-[12px] text-[var(--text-secondary)]">{data.summary}</p>
+          {!data.currencies.length && <p className="mt-1 mb-0 text-[12px] text-[var(--text-secondary)]">환율 관측 자료가 없습니다.</p>}
         </div>
         {(data.usJpSpreadBp !== null || data.usKrSpreadBp !== null) ? (
           <div className="flex flex-wrap gap-1.5 text-[11px] tabular">
@@ -46,7 +47,7 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
         ) : null}
       </div>
 
-      {/* 6-Currency Cards with 1Y Range Position Bars */}
+      {/* Currency positions within the available observation window */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {data.currencies.map((fx) => (
           <article
@@ -64,9 +65,9 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                 <div className="flex items-center gap-1.5">
                   <span className="text-[12.5px] font-bold text-[var(--text-primary)]">{fx.label}</span>
                   {fx.isNearExtreme === 'high' ? (
-                    <StatusBadge tone="bad" className="px-1.5 py-0 text-[9.5px]">1년 고점권</StatusBadge>
+                    <StatusBadge tone="bad" className="px-1.5 py-0 text-[9.5px]">고점권</StatusBadge>
                   ) : fx.isNearExtreme === 'low' ? (
-                    <StatusBadge tone="warn" className="px-1.5 py-0 text-[9.5px]">1년 저점권</StatusBadge>
+                    <StatusBadge tone="warn" className="px-1.5 py-0 text-[9.5px]">저점권</StatusBadge>
                   ) : null}
                 </div>
                 <div className="kpi-num mt-1 text-[20px] font-bold text-[var(--text-primary)]">
@@ -85,10 +86,10 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
             {/* 1-Year Range Bar */}
             {fx.range1yPct !== null && fx.range1yMin !== null && fx.range1yMax !== null ? (
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10.5px] text-[var(--text-muted)] tabular">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-[var(--text-muted)] tabular">
                   <span>저 {fx.range1yMin.toFixed(fx.decimals)}</span>
                   <span className="font-semibold text-[var(--text-secondary)]">
-                    1년 위치 {fx.range1yPct.toFixed(0)}%
+                    {fxRangeLabel(fx.range1yPct, fx.rangeObservations)}
                   </span>
                   <span>고 {fx.range1yMax.toFixed(fx.decimals)}</span>
                 </div>
@@ -96,7 +97,7 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                   <div
                     className="h-full rounded-full"
                     style={{
-                      width: `${Math.max(4, Math.min(100, fx.range1yPct))}%`,
+                      width: `${fx.range1yPct}%`,
                       backgroundColor:
                         fx.isNearExtreme === 'high'
                           ? 'var(--status-bad)'
@@ -137,7 +138,7 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                   <div>
                     <strong className="text-[var(--text-primary)]">{r.country}</strong>
                     <span className="ml-1.5 text-[10.5px] text-[var(--text-muted)]">
-                      {r.frequency === 'daily' ? `일간 ${r.asOf.slice(5)}` : `월간 공식 ${r.asOf.slice(0, 7)}`}
+                      {r.frequency === 'daily' ? `일간 ${r.asOf.slice(5)}` : `${r.asOf.slice(0, 7)} 월평균`}
                     </span>
                   </div>
                   <div className="text-right">

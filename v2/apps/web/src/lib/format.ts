@@ -153,6 +153,11 @@ export const FRESHNESS_LABEL: Readonly<Record<FreshnessStatus, string>> = {
   missing: '없음',
 };
 
+export function fxRangeLabel(position: number | null, count?: number): string {
+  if (position === null) return '범위 내 위치 미확인';
+  return (count ? '최근 ' + count + '개 관측' : '관측') + ' 범위 내 ' + position.toFixed(0) + '%';
+}
+
 export const CHECKPOINT_LABEL = {
   pass: '통과', watch: '경계', alert: '주의', missing: '없음',
 } as const;

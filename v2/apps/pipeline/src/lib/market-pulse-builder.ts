@@ -863,16 +863,18 @@ export function buildGlobalFxBoard(params: {
 
   const currencies: GlobalFxItem[] = [];
   for (const meta of FX_META) {
-    const pts = recentValidPoints(history, meta.id, 260, session);
+    const pts = recentValidPoints(history, meta.id, 252, session);
     if (pts.length === 0) continue;
     const last = pts[pts.length - 1]!;
     const min = Math.min(...pts.map((p) => p.value));
     const max = Math.max(...pts.map((p) => p.value));
     const span = max - min;
-    const rangePct = span > 0 ? roundTo(((last.value - min) / span) * 100, 1) : 50;
+    const rangePct = span > 0 ? roundTo(((last.value - min) / span) * 100, 1) : null;
     const isNearExtreme: GlobalFxItem['isNearExtreme'] =
-      rangePct >= 88 ? 'high' : rangePct <= 12 ? 'low' : 'mid';
-    const note = isNearExtreme === 'high' ? meta.highNote : isNearExtreme === 'low' ? meta.lowNote : meta.midNote;
+      rangePct === null || pts.length < 252 ? 'mid' : rangePct >= 88 ? 'high' : rangePct <= 12 ? 'low' : 'mid';
+    const note = rangePct === null ? '관측 범위가 없어 위치를 계산할 수 없습니다.'
+      : pts.length < 252 ? '관측 기간이 짧아 고점·저점 판정을 보류합니다.'
+      : isNearExtreme === 'high' ? meta.highNote : isNearExtreme === 'low' ? meta.lowNote : meta.midNote;
     const chg5dRaw = pctChangeSessionsBack(history, meta.id, 5, session);
     const chg20dRaw = pctChangeSessionsBack(history, meta.id, 20, session);
     const chg60dRaw = pctChangeSessionsBack(history, meta.id, 60, session);
@@ -887,7 +889,8 @@ export function buildGlobalFxBoard(params: {
       chg60dPct: chg60dRaw !== null ? roundTo(chg60dRaw, 2) : null,
       range1yMin: roundTo(min, meta.decimals),
       range1yMax: roundTo(max, meta.decimals),
-      range1yPct: Math.max(0, Math.min(100, rangePct)),
+      range1yPct: rangePct,
+      rangeObservations: pts.length,
       isNearExtreme,
       sparkline: pts.slice(-30).map((p) => roundTo(p.value, meta.decimals)),
       note,
@@ -904,7 +907,7 @@ export function buildGlobalFxBoard(params: {
         if (!Array.isArray(pair)) return null;
         const d = asIsoDay(pair[0]);
         const v = finiteOrNull(pair[1]);
-        return d && v !== null ? { d, v } : null;
+        return d && d <= session && v !== null ? { d, v } : null;
       })
       .filter((x): x is { d: IsoDay; v: number } => x !== null)
       .sort((a, b) => a.d.localeCompare(b.d));
@@ -925,7 +928,7 @@ export function buildGlobalFxBoard(params: {
     ? {
         value: roundTo(usDaily.value, 2),
         asOf: usDaily.asOf,
-        delta3mBp: usDailyDelta3m !== null ? Math.round(usDailyDelta3m * 100) : (usMonthly?.delta3mBp ?? null),
+        delta3mBp: usDailyDelta3m !== null ? Math.round(usDailyDelta3m * 100) : null,
         frequency: 'daily' as const,
       }
     : usMonthly
@@ -1001,10 +1004,14 @@ export function buildGlobalFxBoard(params: {
   const dxyItem = currencies.find((c) => c.id === 'dxy');
   const jpyItem = currencies.find((c) => c.id === 'usdjpy');
   const parts: string[] = [];
-  if (dxyItem) parts.push(`DXY ${dxyItem.value.toFixed(2)}(1년 범위 ${dxyItem.range1yPct?.toFixed(0)}%)`);
-  if (jpyItem) parts.push(`USD/JPY ${jpyItem.value.toFixed(2)}(1년 범위 ${jpyItem.range1yPct?.toFixed(0)}%)`);
-  if (usJpSpreadBp !== null) parts.push(`미·일 장기금리차 ${usJpSpreadBp}bp`);
-  const summary = parts.length > 0 ? `${parts.join(' · ')} — 주요국 금리차와 달러 독주가 글로벌 환율 흐름을 좌우하고 있습니다.` : '주요 통화 및 국채금리차 현황을 점검합니다.';
+  for (const item of [dxyItem, jpyItem]) {
+    if (item) parts.push(item.label + ' ' + item.value.toFixed(item.decimals) + ' (' + item.asOf + ')');
+  }
+  if (usJpSpreadBp !== null && usRate && jpRate) {
+    const usPeriod = usRate.frequency === 'daily' ? usRate.asOf : usRate.asOf.slice(0, 7) + ' 월평균';
+    parts.push(`미·일 장기금리차 ${usJpSpreadBp}bp (미국 ${usPeriod}, 일본 ${jpRate.asOf.slice(0, 7)} 월평균)`);
+  }
+  const summary = parts.length ? parts.join(' · ') : '주요 통화와 국채금리 자료가 부족합니다.';
 
   return {
     currencies,

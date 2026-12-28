@@ -57,6 +57,7 @@ export function MarketPage({
   const setTab = (tab: MarketTab) => {
     const next = new URLSearchParams(searchParams);
     next.set('tab', tab);
+    next.delete('focus');
     // Keep the user's subview and time window while comparing tabs.
     setSearchParams(next, { replace: true });
   };

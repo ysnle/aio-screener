@@ -10,20 +10,17 @@ import { DataBoundary } from '@/components/DataBoundary';
 import { BriefingLead } from '@/components/BriefingLead';
 import { MarketFlowMap } from '@/components/MarketFlowMap';
 import { MorningBriefStrip } from '@/components/MorningBriefStrip';
-import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { WeeklyCalendarBoard } from '@/components/WeeklyCalendarBoard';
 
 const NewsArchiveSection = lazy(() =>
   import('@/components/NewsArchiveSection').then((m) => ({ default: m.NewsArchiveSection })),
 );
-import {
-  SignedPctText,
-  StatusBadge,
-} from '@/components/StatusBadge';
+import { SignedPctText } from '@/components/StatusBadge';
 import {
   categoryLabelKo,
   DIFF_WHY_KO,
+  fxRangeLabel,
   formatFullDate,
   formatPrice,
   formatShortDate,
@@ -129,6 +126,10 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
   };
 
   const movers = (brief?.notableMovers ?? []).filter(m => m.asOf === brief?.session && m.source);
+  const fxHighlights = brief?.globalFxBoard?.currencies
+    .filter(c => c.isNearExtreme !== 'mid' && c.range1yPct !== null)
+    .sort((a, b) => Math.abs((b.range1yPct ?? 50) - 50) - Math.abs((a.range1yPct ?? 50) - 50))
+    .slice(0, 2);
   const summary = brief && briefSummary(brief, now);
   const heroHeadline = useMemo(() => {
     if (!brief) return '';
@@ -211,7 +212,17 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
                 <WeeklyCalendarBoard nowMs={now} events={brief.calendarAhead} referenceSession={brief.session} />
               </div>
 
-              <ScenarioBoard scenarios={brief.scenarios} compact />
+              {brief.scenarios?.items.length ? (
+                <Link to="/market?tab=regime&focus=scenarios"
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-3 text-[13px] no-underline hover:bg-[var(--accent-soft)]">
+                  <span className="min-w-0 flex-auto text-[var(--text-secondary)]">
+                    {brief.scenarios.nextEvent
+                      ? `${brief.scenarios.nextEvent.when ?? brief.scenarios.nextEvent.date} · ${brief.scenarios.nextEvent.name}`
+                      : '시장 흐름을 바꿀 조건'}
+                  </span>
+                  <span className="shrink-0 font-semibold text-[var(--accent)]">시나리오별 근거 보기 →</span>
+                </Link>
+              ) : null}
 
               {brief.marketCommentary?.status === 'verified' && brief.marketCommentary.paragraphs.length > 0 ? (
                 <SectionReadingCard
@@ -229,31 +240,17 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
                 />
               ) : null}
 
-              {brief.globalFxBoard && brief.globalFxBoard.currencies.some((c) => c.isNearExtreme !== 'mid') ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-[12px]">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <StatusBadge tone="warn" className="px-2 py-0 text-[10px]">환율·금리 시그널</StatusBadge>
-                    <span className="tabular font-medium text-[var(--text-primary)]">
-                      {brief.globalFxBoard.currencies
-                        .filter((c) => c.id === 'dxy' || c.id === 'usdjpy' || c.id === 'eurusd')
-                        .map((c) => `${c.label.split('(')[0]!.trim()} ${c.value.toFixed(c.decimals === 4 ? 3 : 2)} (1년 ${c.range1yPct?.toFixed(0)}%)`)
-                        .join(' · ')}
+              {fxHighlights?.length ? (
+                <Link to="/market?tab=macro"
+                  className="flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] no-underline hover:underline">
+                  {fxHighlights.map(c => (
+                    <span key={c.id} className="tabular text-[var(--text-secondary)]">
+                      <strong>{c.label} {c.value.toFixed(c.decimals)}</strong>
+                      {' · '}{fxRangeLabel(c.range1yPct, c.rangeObservations)} · {formatShortDate(c.asOf)} 관측
                     </span>
-                    {brief.globalFxBoard.usJpSpreadBp !== null ? (
-                      <span className="tabular text-[var(--text-secondary)]">
-                        미·일 금리차 +{brief.globalFxBoard.usJpSpreadBp}bp
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-3 text-[11.5px] font-semibold">
-                    <Link to="/market?tab=macro" className="text-[var(--accent)] no-underline hover:underline">
-                      환율·BOJ 상세 →
-                    </Link>
-                    <Link to="/market?tab=themes" className="text-[var(--accent)] no-underline hover:underline">
-                      주도 테마·종목 →
-                    </Link>
-                  </div>
-                </div>
+                  ))}
+                  <span className="font-semibold text-[var(--accent)]">환율과 금리 보기 →</span>
+                </Link>
               ) : null}
 
               {movers.length > 0 ? (

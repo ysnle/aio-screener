@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
@@ -17,11 +16,22 @@ import { StatusBadge } from './StatusBadge';
 
 interface ScenarioBoardProps {
   readonly scenarios: ScenarioStateSnapshot | undefined;
-  readonly compact?: boolean;
   readonly onAskAi?: () => void;
 }
 
-export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioBoardProps) {
+export function ScenarioBoard({ scenarios, onAskAi }: ScenarioBoardProps) {
+  const [search] = useSearchParams();
+  const board = useRef<HTMLElement>(null);
+  const navigation = useNavigationType();
+  // HashRouter also reports POP for the initial visit to a shared link.
+  const { key } = useLocation();
+  const focus = (navigation !== 'POP' || key === 'default') && search.get('focus') === 'scenarios' && Boolean(scenarios?.items.length);
+  useEffect(() => {
+    if (!focus) return;
+    board.current?.focus({ preventScroll: true });
+    board.current?.scrollIntoView({ block: 'start' });
+  }, [focus]);
+
   const defaultOpenIds = useMemo(() => {
     if (!scenarios) return new Set<string>();
     const ids = new Set<string>();
@@ -43,30 +53,26 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
 
   const eventBranches = scenarios.eventBranches ?? [];
   const activeEvent = eventBranches[activeEventIdx] ?? eventBranches[0] ?? null;
-  const visibleItems = compact
-    ? scenarios.items.slice(0, 2)
-    : showAllScenarios
-      ? scenarios.items
-      : scenarios.items.slice(0, 6);
+  const visibleItems = showAllScenarios ? scenarios.items : scenarios.items.slice(0, 6);
 
   return (
-    <section className="aio-card space-y-4 p-4 sm:p-5" aria-label="다가오는 미래 및 거시 시나리오 분기판">
+    <section ref={board} tabIndex={-1} className="aio-card scroll-mt-32 space-y-4 p-4 sm:p-5" aria-label="시장 시나리오와 근거">
       {/* Header & Robust Stance */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Compass className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">
-              {compact ? '다가오는 미래 · 핵심 시나리오 & 이벤트 분기' : '다가오는 미래 · 거시 시나리오 & 이벤트 분기 분석'}
+              시장 시나리오와 근거
             </h3>
             {scenarios.nextEvent ? (
               <StatusBadge tone="accent" className="gap-1">
                 <CalendarClock className="h-3 w-3" aria-hidden="true" />
-                다음 분기점: {scenarios.nextEvent.when ?? scenarios.nextEvent.date} {scenarios.nextEvent.name}
+                다음 일정　{scenarios.nextEvent.when ?? scenarios.nextEvent.date} {scenarios.nextEvent.name}
               </StatusBadge>
             ) : null}
             {scenarios.guide?.favoredActionLabel ? (
-              <StatusBadge tone="warn">일반 대응 우세: {scenarios.guide.favoredActionLabel}</StatusBadge>
+              <StatusBadge tone="warn">우세한 선택　{scenarios.guide.favoredActionLabel}</StatusBadge>
             ) : null}
           </div>
           <p className="m-0 max-w-[92ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
@@ -88,15 +94,7 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
               ))}
             </div>
           ) : null}
-          {compact ? (
-            <Link
-              to="/market?tab=regime"
-              className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent)] no-underline hover:underline"
-            >
-              전체 {scenarios.items.length}개 시나리오
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          ) : onAskAi ? (
+          {onAskAi ? (
             <button
               type="button"
               onClick={onAskAi}
@@ -126,8 +124,9 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
                     key={ev.eventId}
                     type="button"
                     onClick={() => setActiveEventIdx(idx)}
+                    aria-pressed={activeEvent === ev}
                     className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-[11px] font-semibold ${
-                      idx === activeEventIdx
+                      activeEvent === ev
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
                     }`}
@@ -201,7 +200,7 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
       {/* Scenario Cards (Lead & Alt expanded by default so reasons are visible immediately) */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {visibleItems.map((item) => {
-          const isOpen = compact ? true : isExpanded(item.id);
+          const isOpen = isExpanded(item.id);
           const pct = item.total > 0 ? Math.round((item.met / item.total) * 100) : 0;
           const isLead = scenarios.leadId === item.id;
           const isAlt = scenarios.altId === item.id;
@@ -218,8 +217,9 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
             >
               <button
                 type="button"
-                onClick={() => !compact && toggleOpen(item.id)}
-                className={`flex w-full items-center justify-between gap-2 border-0 bg-transparent p-0 text-left ${compact ? 'cursor-default' : 'cursor-pointer'}`}
+                aria-expanded={isOpen}
+                onClick={() => toggleOpen(item.id)}
+                className={`flex w-full items-center justify-between gap-2 border-0 bg-transparent p-0 text-left cursor-pointer`}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -251,13 +251,11 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
                     </span>
                   </div>
                 </div>
-                {!compact ? (
-                  isOpen ? (
-                    <ChevronUp className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                  )
-                ) : null}
+                {isOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                )}
               </button>
 
               {isOpen ? (
@@ -306,10 +304,11 @@ export function ScenarioBoard({ scenarios, compact = false, onAskAi }: ScenarioB
         })}
       </div>
 
-      {!compact && scenarios.items.length > 6 ? (
+      {scenarios.items.length > 6 ? (
         <div className="flex justify-center">
           <button
             type="button"
+            aria-expanded={showAllScenarios}
             onClick={() => setShowAllScenarios((v) => !v)}
             className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >

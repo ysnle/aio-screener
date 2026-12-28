@@ -995,3 +995,17 @@ describe('period and market boundaries', () => {
     expect(enriched?.eventBranches?.[0]?.branches).toHaveLength(3);
   });
 });
+
+it('keeps flat FX ranges unscored and clips future long rates at the US session', () => {
+  const session = asIsoDay('2026-12-24')!;
+  const fx = buildGlobalFxBoard({
+    session, v1Data: {}, v1MarketDay: null,
+    history: { schemaVersion: 'v2.0', asOf: session, meta: {}, dates: [session], series: { dxy: [100] } },
+    v1MacroHistory: { series: { usLongRate: { observations: [['2026-11-01', 4.97], ['2026-12-28', 5.8]] },
+      jpLongRate: { observations: [['2026-11-01', 2.64]] } } },
+  });
+  expect(fx.currencies[0]?.range1yPct).toBeNull();
+  expect(fx.usJpSpreadBp).toBe(233);
+  expect(fx.summary).not.toMatch(/undefined|달러 독주/);
+  expect(fx.summary).toContain('미국 2026-11 월평균, 일본 2026-11 월평균');
+});

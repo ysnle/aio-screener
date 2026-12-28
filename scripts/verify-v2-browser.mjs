@@ -135,6 +135,8 @@ try {
   await ctx.route('**/*', (r) => r.request().url().startsWith(baseUrl + '/') ? r.continue() : r.abort('blockedbyclient'));
   const page = await ctx.newPage();
   const trackers = attachTrackers(page, baseUrl);
+  const briefResponse = page.waitForResponse(r => r.url().startsWith(baseUrl + '/') && /\/brief\.json(?:\?|$)/.test(r.url()), { timeout: 30000 })
+    .then(r => r.json()).catch(() => null);
   page.setDefaultTimeout(10000);
   const go = (p, route) => p.goto(`${baseUrl}/#${route}`, { waitUntil: 'networkidle' });
 
@@ -177,6 +179,30 @@ try {
     await group.getByRole('button', { name: '20일', exact: true, pressed: true }).waitFor();
     assert.equal(await option.getAttribute('aria-pressed'), 'true');
     await shot(page, 'desktop-horizon.png');
+    const scenarios = page.getByRole('link', { name: /시나리오별 근거 보기/ });
+    const brief = await briefResponse;
+    assert.ok(brief, 'Expected the actual V2 briefing snapshot');
+    const hasScenarios = Boolean(brief.scenarios?.items?.length);
+    assert.equal(await scenarios.count(), hasScenarios ? 1 : 0);
+    if (hasScenarios) {
+      const direct = await ctx.newPage();
+      try {
+        await direct.goto(await scenarios.evaluate(link => link.href));
+        await direct.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '시장 시나리오와 근거');
+      } finally {
+        await direct.close();
+      }
+      await scenarios.click();
+      const board = page.getByRole('region', { name: '시장 시나리오와 근거' });
+      await board.waitFor();
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '시장 시나리오와 근거');
+      const fold = board.locator('button[aria-expanded]').first();
+      const prior = await fold.getAttribute('aria-expanded');
+      await fold.click();
+      assert.equal(await fold.getAttribute('aria-expanded'), prior === 'true' ? 'false' : 'true');
+      await page.goBack();
+      await group.getByRole('button', { name: '20일', exact: true, pressed: true }).waitFor();
+    }
   });
 
   await record('desktop: MarketPage (/market) all 6 tabs & theme subtabs', async () => {

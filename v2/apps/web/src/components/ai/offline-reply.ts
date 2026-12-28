@@ -7,7 +7,7 @@ import type {
   StockDossier,
   ThemesSnapshot,
 } from '@aio/contracts';
-import { CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
+import { fxRangeLabel, CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
 
 export const WORKSPACE_LABEL_KO: Readonly<Record<AiRequestContext['workspace'], string>> = {
   today: '브리핑',
@@ -264,7 +264,7 @@ export function buildVerifiedOfflineReply(params: {
       .slice(0, 4)
       .map(
         (c) =>
-          `- **${c.label}:** ${c.value.toFixed(c.decimals)} (1년 범위 ${c.range1yPct?.toFixed(0)}%, 20D ${c.chg20dPct !== null ? `${c.chg20dPct > 0 ? '+' : ''}${c.chg20dPct.toFixed(2)}%` : '—'})`,
+          `- **${c.label}:** ${c.value.toFixed(c.decimals)} (${c.asOf} 관측 · ${fxRangeLabel(c.range1yPct, c.rangeObservations)} · 20거래일 ${c.chg20dPct !== null ? `${c.chg20dPct > 0 ? '+' : ''}${c.chg20dPct.toFixed(2)}%` : '—'})`,
       )
       .join('\n');
     const cb = brief.globalFxBoard.centralBankHeadlines.slice(0, 2).map((h) => `- **[${h.bank}]** ${h.headline}`).join('\n');

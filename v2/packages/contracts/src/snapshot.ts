@@ -621,6 +621,7 @@ export const GlobalFxItemSchema = z.object({
   range1yMin: z.number().finite().nullable(),
   range1yMax: z.number().finite().nullable(),
   range1yPct: z.number().finite().min(0).max(100).nullable(),
+  rangeObservations: z.number().int().positive().optional(),
   isNearExtreme: z.enum(['high', 'low', 'mid']),
   sparkline: z.array(z.number().finite()),
   note: z.string(),

@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3139 - v61.22 - 브리핑의 중복 시나리오와 잘못된 환율·국채 관측 범위 (2026-12-28)
+
+- symptom/reproduction: 브리핑의 시나리오 버튼이 반응하지 않았다. 환율이 한 점이어도 중간으로 보이고, 범위를 모르면 undefined%가 노출됐다.
+- root_cause: 상세 패널을 브리핑에서 동작 없이 재사용했다. 환율 관측 개수와 월평균 기간을 보존하지 않고 고정 통화와 기간을 출력했다.
+- fix: 상세 패널로 이동하는 링크로 통합했다. 환율은 실제 해당 통화와 관측 수를 표시한다. 종가 이후 금리와 다른 빈도의 변화값을 제외하고 월평균을 명시했다.
+- violated_rule: R670 종가 기준과 화면별 정보 소유 원칙
+- prevention: 실제 스냅샷과 링크를 대조하고, 바로 가기와 접기 동작, 단일 관측, 미래 금리, 월평균과 오프라인 결측을 검사한다.
+- verification/residual: 단일 환율이 50%로 표시되고 오프라인에서 undefined%가 출력되는 오류, 월평균이 일자로 표시되는 오류를 수정 전 재현하고 같은 조건과 인접 경로를 재검사했다.
+- files: scripts/verify-v2-browser.mjs, v2/apps/pipeline/src/lib/market-pulse-builder.ts, v2/apps/pipeline/src/pipeline.test.ts, v2/apps/web/src/components/GlobalFxBoard.tsx, v2/apps/web/src/components/ScenarioBoard.tsx, v2/apps/web/src/components/ai/offline-reply.test.ts, v2/apps/web/src/components/ai/offline-reply.ts, v2/apps/web/src/lib/format.ts, v2/apps/web/src/pages/MarketPage.tsx, v2/apps/web/src/pages/TodayPage.tsx, v2/packages/contracts/src/snapshot.ts
+
 ## P3138 - v61.22 - 시장 판정에서 지표 단위·기준일·누락과 화면 표현 불일치 (2026-12-28)
 
 - symptom/reproduction: 모든 상태에 고정 폭 막대가 붙고 기간 변화와 지표 수준이 섞였다. 분배일이 없어도 반등 조건을 통과했다.

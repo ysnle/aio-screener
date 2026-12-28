@@ -121,3 +121,18 @@ it('distinguishes absent checkpoint evidence and labels earlier Treasury observa
   expect(reply?.text).toContain('[경계] 금리');
   expect(reply?.text).toContain('2026-12-23 관측');
 });
+
+it('uses the actual FX date and does not manufacture a one-year range', () => {
+  const reply = buildVerifiedOfflineReply({
+    prompt: '달러 환율', sectionHint: 'fxbond', stocks: [], workspace: 'market', activeSymbol: null,
+    brief: { ...BRIEF, globalFxBoard: {
+      currencies: [{ id: 'dxy', label: '달러 인덱스', asOf: '2026-12-23' as IsoDay, value: 103.1, decimals: 2,
+        range1yPct: null, range1yMin: null, range1yMax: null, isNearExtreme: 'mid',
+        chg5dPct: null, chg20dPct: 0, chg60dPct: null, sparkline: [], note: '' }],
+      sovereignRates: [], centralBankHeadlines: [], usJpSpreadBp: null, usKrSpreadBp: null, summary: '',
+    } },
+  });
+  expect(reply?.text).not.toContain('undefined');
+  expect(reply?.text).toContain('2026-12-23');
+  expect(reply?.text).toContain('0.00%');
+});
