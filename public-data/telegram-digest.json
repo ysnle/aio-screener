@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-29T21:23:16.966Z",
-  "attemptedAt": "2026-12-29T21:23:16.966Z",
-  "lastSuccessfulAt": "2026-12-29T21:23:16.966Z",
+  "generatedAt": "2026-12-29T21:52:21.983Z",
+  "attemptedAt": "2026-12-29T21:52:21.983Z",
+  "lastSuccessfulAt": "2026-12-29T21:52:21.983Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-15T21:23:11.720Z",
-  "until": "2026-12-29T21:23:11.720Z",
+  "since": "2026-12-15T21:52:17.169Z",
+  "until": "2026-12-29T21:52:17.169Z",
   "current24hWindow": {
     "start": "2026-12-27T23:00:00.000Z",
     "end": "2026-12-28T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 3,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 887,
-      "freshCount": 59,
-      "eligibleTextCount": 857,
+      "count": 881,
+      "freshCount": 40,
+      "eligibleTextCount": 851,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72723
+      "lastPostId": 72729
     },
     {
       "channel": "bornlupin",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1730,
-  "retainedItemCount": 439,
+  "count": 1724,
+  "retainedItemCount": 414,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1730,
-    "eligibleTextCount": 1699,
+    "observedCount": 1724,
+    "eligibleTextCount": 1693,
     "mediaOnlyCount": 31,
-    "mediaAttachedCount": 679,
-    "photoPostCount": 570,
+    "mediaAttachedCount": 675,
+    "photoPostCount": 568,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
     "highSignalCount": 385,
-    "broadSignalCount": 749,
+    "broadSignalCount": 748,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 21.7,
@@ -160,19 +160,19 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "power": 212,
-    "market-note": 684,
-    "geo": 209,
+    "geo": 206,
+    "power": 213,
+    "earnings": 147,
+    "market-note": 681,
+    "macro": 260,
     "media-only": 30,
     "semi": 521,
     "equity": 68,
     "healthcare": 79,
-    "macro": 260,
     "kr-market": 66,
     "japan": 61,
     "ai-policy": 217,
     "insider": 4,
-    "earnings": 146,
     "flows": 36,
     "credit": 55,
     "optical": 9,
@@ -261,13 +261,13 @@
     "GS": 1
   },
   "themes": [
-    "Market Notes (684 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:...",
+    "Market Notes (681 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:...",
     "Semiconductors/Memory (521 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터...",
     "Macro/Rates (260 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:...",
     "AI Policy/Export Controls (217 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. •...",
-    "AI Power/Grid (212 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (209 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (146 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "AI Power/Grid (213 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Earnings/Corporate (147 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (79 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
@@ -348,7 +348,7 @@
       "topics": [
         "geo"
       ],
-      "count": 209,
+      "count": 206,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -384,7 +384,7 @@
       "topics": [
         "power"
       ],
-      "count": 212,
+      "count": 213,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -429,7 +429,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 146,
+      "count": 147,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -474,7 +474,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 684,
+      "count": 681,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     }
   ],
@@ -1691,6 +1691,22 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72729",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72729",
+      "datetime": "2026-12-29T21:31:57.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "geo",
+        "power",
+        "earnings"
+      ],
+      "score": 53,
+      "hasText": true,
+      "tickers": [],
+      "summary": "뉴욕타임스에 따르면 마코 루비오 미국 국무장관은 라울 카스트로 전 쿠바 대통령의 손자인 라울 기예르모 로드리게스 카스트로와 직접 대화하며 정치적 양보를 대가로 경제 개방을 추진. 미국은 카스트로 일가에 미겔..."
+    },
+    {
       "id": "insidertracking/72714",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72714",
@@ -2296,10 +2312,7 @@
       "datetime": "2026-12-29T06:07:11.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "ai-policy"
+        "market-note"
       ],
       "score": 97,
       "hasText": true,
@@ -2309,11 +2322,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 선물 현황 다우: 50,435.00 (-0.09%) S&P500: 7,419.10 (0.00%) 나스닥100:...",
       "tickers": [
         "TSLA",
         "TSM"
-      ],
-      "summary": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 선물 현황 다우: 50,435.00 (-0.09%) S&P500: 7,419.10 (0.00%) 나스닥100:..."
+      ]
     },
     {
       "id": "insidertracking/72679",
@@ -2322,17 +2335,14 @@
       "datetime": "2026-12-29T05:43:40.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "geo",
-        "semi",
-        "ai-policy",
-        "japan"
+        "market-note"
       ],
       "score": 81,
       "hasText": true,
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 29일 > 오전 6시~오후 3시 기준 🇺🇸 아메리카 • 헤그세스 국방장관은 쿠바가 공격용 드론을 비밀리에 조달·조립·시험해 왔다며 미국 인근의 위협을 용인하지...",
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 29일 > 오전 6시~오후 3시 기준 🇺🇸 아메리카 • 헤그세스 국방장관은 쿠바가 공격용 드론을 비밀리에 조달·조립·시험해 왔다며 미국 인근의 위협을 용인하지..."
+      ]
     },
     {
       "id": "HANAchina/74774",
@@ -2473,10 +2483,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "엔비디아 오버나잇",
       "tickers": [
         "NVDA"
-      ],
-      "summary": "엔비디아 오버나잇"
+      ]
     },
     {
       "id": "HANAchina/74756",
@@ -7022,25 +7032,6 @@
       ]
     },
     {
-      "id": "insidertracking/72239",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72239",
-      "datetime": "2026-12-22T10:50:04.000Z",
-      "localDateKst": "2026-12-22",
-      "tags": [
-        "semi",
-        "japan"
-      ],
-      "score": 55,
-      "hasText": true,
-      "summary": "블룸버그에 따르면 일본 반도체 기판 제조업체 이비덴의 생산 물량이 2035년까지 사실상 예약 완료된 상태로, 신규 고객사의 주문을 수용할 수 있는 가장 빠른 시점이 2035년으로 예상. 이비덴은 서버 내부에서...",
-      "lead": 2,
-      "tickers": [
-        "NVDA",
-        "AMD"
-      ]
-    },
-    {
       "id": "bornlupin/21729",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21729",
@@ -9546,7 +9537,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T21:06:45.000Z",
-      "post": "insidertracking/72711"
+      "post": "insidertracking/72711",
+      "posts": [
+        "insidertracking/72711"
+      ]
     },
     {
       "kind": "event",
@@ -9559,7 +9553,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T21:08:10.000Z",
-      "post": "insidertracking/72712"
+      "post": "insidertracking/72712",
+      "posts": [
+        "insidertracking/72712"
+      ]
     },
     {
       "kind": "event",
@@ -9572,7 +9569,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T21:08:10.000Z",
-      "post": "insidertracking/72712"
+      "post": "insidertracking/72712",
+      "posts": [
+        "insidertracking/72712"
+      ]
     },
     {
       "kind": "event",
@@ -9585,7 +9585,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T21:08:10.000Z",
-      "post": "insidertracking/72712"
+      "post": "insidertracking/72712",
+      "posts": [
+        "insidertracking/72712"
+      ]
     },
     {
       "kind": "event",
@@ -9599,7 +9602,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T20:57:01.000Z",
-      "post": "insidertracking/72703"
+      "post": "insidertracking/72703",
+      "posts": [
+        "insidertracking/72703"
+      ]
     },
     {
       "kind": "event",
