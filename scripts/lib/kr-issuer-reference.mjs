@@ -56,12 +56,26 @@ export function parseComparisons(html, registry, year) {
   return { page: Number(pages[1]), total: Number(pages[2]), records };
 }
 
+// Always re-read page 1 to detect a changed page count. Finish the back half first
+// after a timeout so a slow overseas runner never starves issuers at the end of the list.
+export function comparisonQueue(total, previous, year, asOf) {
+  const progress = previous?.progress;
+  const resume = progress?.year === year && progress.total === total &&
+    Date.parse(asOf) - Date.parse(progress.started) >= 0 &&
+    Date.parse(asOf) - Date.parse(progress.started) < 7 * 86400000;
+  const completed = new Set(resume ? progress.pages : []);
+  const pending = Array.from({ length: total - 1 }, (_, i) => i + 2).filter(p => !completed.has(p));
+  return { started: resume ? progress.started : asOf, completed,
+    pending: previous?.complete === false ? pending.reverse() : pending };
+}
+
 // One public directory and a weekly, sequential comparison read. Keep the last dated
 // result on publisher/network failures. Never change screener ranks or call paid AI.
 export async function krIssuerReference(symbols, previous, now = new Date()) {
   const asOf = now.toISOString().slice(0, 10);
   if (previous?.complete && now - Date.parse(previous.checkedAt) < 7 * 86400000) return previous;
-  const deadline = Date.now() + 300000;
+  const deadline = Date.now() + 720000;
+  let freshDirectory = true;
   const request = (url, init, encoding = 'utf8') => withRetry(() => fetchWithDeadline(url, {
     init, timeoutMs: Math.max(1, Math.min(45000, deadline - Date.now())), read: async response => new TextDecoder(encoding).decode(await response.arrayBuffer())
   }), { tries: 2, deadlineAt: deadline });
@@ -71,34 +85,59 @@ export async function krIssuerReference(symbols, previous, now = new Date()) {
     if (registry.size < 1000) throw Error('KIND listing layout changed');
   } catch (error) {
     console.warn('[kr-reference] KIND unavailable:', error.message);
-    return previous ? { ...previous, complete: false } : null;
+    if (!previous) return null;
+    // A listing service outage need not prevent exact DART matches against a recent
+    // directory. Never advance listing dates or retain ambiguous names.
+    freshDirectory = false;
+    registry = new Map();
+    for (const entry of Object.values(previous.companies ?? {})) {
+      const age = Date.parse(asOf) - Date.parse(entry.asOf);
+      if (!(age >= 0 && age < 7 * 86400000) || !/^[0-9A-Z]{6}\.(KS|KQ)$/.test(entry.symbol)) continue;
+      const id = key(entry.symbol.slice(-2), entry.name);
+      registry.set(id, registry.has(id) ? null : entry);
+    }
+    if (!registry.size) return { ...previous, complete: false };
   }
   const companies = {};
   for (const entry of registry.values()) {
     if (!entry || !symbols.has(entry.symbol)) continue;
     const old = previous?.companies?.[entry.symbol];
-    companies[entry.symbol] = { ...entry, asOf, ...(old?.name === entry.name && old.statement ? { statement: old.statement } : {}) };
+    companies[entry.symbol] = { ...entry, asOf: freshDirectory ? asOf : entry.asOf, ...(old?.name === entry.name && old.statement ? { statement: old.statement } : {}) };
   }
   const previousRows = Object.values(previous?.companies ?? {}).filter(row => symbols.has(row.symbol));
   const retained = previousRows.filter(row => !companies[row.symbol] && ![...registry.values()].some(item => item?.symbol === row.symbol));
   for (const row of retained) companies[row.symbol] = row;
   const year = now.getUTCFullYear() - (now.getUTCMonth() < 3 ? 2 : 1);
-  let total = 1, complete = false;
+  let total = 1, complete = false, queue;
   const seen = new Set();
+  const pending = [1];
   try {
-    for (let page = 1; page <= total; page++) {
+    while (pending.length) {
+      const page = pending.shift();
       if (Date.now() >= deadline) throw Error('comparison time budget reached');
       await new Promise(resolve => setTimeout(resolve, 900));
       const body = new URLSearchParams({ pageIndex: String(page), recordCountPerPage: '100',
         selectYear: String(year), rptId: '11011', indCd: '0311', selectToc: '0', sortOrdr: 'asc' });
       for (const account of ['3', '6', '9', '10', '13', '11']) body.append('accountGubun', account);
       const started = Date.now();
-      const html = await request(dart + 'list.do', { method: 'POST', body,
-        headers: { Referer: dart + 'main.do', Accept: 'text/html', 'Accept-Language': 'ko-KR,ko;q=0.9', 'Accept-Encoding': 'gzip, deflate' } });
+      let result;
+      try {
+        const html = await request(dart + 'list.do', { method: 'POST', body,
+          headers: { Referer: dart + 'main.do', Accept: 'text/html', 'Accept-Language': 'ko-KR,ko;q=0.9', 'Accept-Encoding': 'gzip, deflate' } });
+        result = parseComparisons(html, registry, year);
+      } catch (error) {
+        // One slow page must not starve all later issuers. Respect provider denials.
+        if (page === 1 || Date.now() >= deadline || (error.status && error.status < 500) || error.retryAfterMs != null) throw error;
+        console.warn('[kr-reference] OpenDART pending page', page, error.name);
+        continue;
+      }
       if (page === 1) console.log('[kr-reference] OpenDART first page ms', Date.now() - started);
-      const result = parseComparisons(html, registry, year);
       if (result.page !== page || result.total < page || result.total > 60) throw Error('unexpected pagination');
-      total = result.total;
+      if (page === 1) {
+        total = result.total;
+        queue = comparisonQueue(total, previous, year, asOf);
+        pending.push(...queue.pending);
+      } else if (total !== result.total) throw Error('comparison pages changed during collection');
       for (const { symbol, ...statement } of result.records) {
         if (!companies[symbol]) continue;
         const old = companies[symbol].statement;
@@ -107,12 +146,17 @@ export async function krIssuerReference(symbols, previous, now = new Date()) {
         companies[symbol].statement = { ...(sameReport ? old : {}), ...statement, asOf };
         seen.add(symbol);
       }
+      queue.completed.add(page);
     }
     const priorCount = previousRows.filter(row => row.statement).length;
-    complete = !retained.length && seen.size >= Math.max(1, Math.floor(priorCount * 0.9), Math.floor(symbols.size * 0.04));
+    const checked = Object.values(companies).filter(row => row.statement?.periodEnd === year + '-12-31' &&
+      row.statement?.asOf >= queue.started).length;
+    complete = queue.completed.size === total && freshDirectory && !retained.length && checked >= Math.max(1, Math.floor(priorCount * 0.9), Math.floor(symbols.size * 0.04));
   } catch (error) {
     console.warn('[kr-reference] OpenDART partial:', error.message, error.cause?.code || error.name, 'matched', seen.size);
   }
   console.log('[kr-reference] KIND', Object.keys(companies).length, 'OpenDART', seen.size, 'FY', year);
-  return { checkedAt: now.toISOString(), complete, companies };
+  const progress = queue ? (queue.completed.size < total
+    ? { year, total, started: queue.started, pages: [...queue.completed] } : undefined) : previous?.progress;
+  return { checkedAt: now.toISOString(), complete, companies, ...(progress ? { progress } : {}) };
 }

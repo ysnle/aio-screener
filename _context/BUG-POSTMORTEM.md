@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3145 - v61.22 - 한국 공시 페이지 반복 중단과 해외 기업별 사업 설명 누락 (2026-12-29)
+
+- symptom/reproduction: 갱신이 비교표 앞부분만 반복하고 일부 해외주에 공시 링크와 사업 설명이 비었다.
+- root_cause: 이전 페이지의 진행 상태를 저장하지 않았고 해외 기업은 정식 프로필을 갖춰야 사업을 설명할 수 있었다.
+- fix: 동일 결산·페이지 수와 제한 기간 안에서 미완료 페이지부터 재개하고 거래소 응답 실패 시 최근 검증 목록을 활용한다. 공식 출처가 있는 해외주 요약을 동일 티커·이름에만 제공한다.
+- violated_rule: P3143 확장 종목의 출처와 범위, P3144 자료 연결
+- prevention: 회계연도·페이지 수·만료·이어받기와 종목 교체·조사 우선순위 검사
+- verification/residual: 영향 범위 QA와 v2 단위 및 브라우저 검사. 실수집 범위는 별도 Actions에서 확인
+- files: v2/apps/web/src/pages/stock/issuer-guide.test.ts, v2/apps/web/src/pages/stock/issuer-guide.ts, v2/apps/web/src/pages/stock/issuer-guides.json, scripts/fixtures/pipeline-semantics/producers.mjs, scripts/lib/kr-issuer-reference.mjs, v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/web/src/pages/stock/EvidenceLens.tsx, v2/apps/web/src/pages/stock/ValueChain.tsx, v2/apps/web/src/pages/stock/industry-lens.test.ts, v2/apps/web/src/pages/stock/industry-lens.ts
+
 ## P3144 - v61.22 - 확장 검색 배포 경로 누락과 기업 조사 공급망 해석 단절 (2026-12-29)
 
 - symptom/reproduction: CI가 screener-lookup.json을 거부해 배포가 중단되고 정성 조사 중 설계·생산·AI 관련 근거가 보이지 않았다.

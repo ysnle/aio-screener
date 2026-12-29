@@ -2,6 +2,7 @@ import { ArrowRight, Factory, UsersRound, Boxes } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { StockDossier } from '@aio/contracts';
 import { valueChainLayerKo } from '@/lib/format';
+import { issuerGuide } from './issuer-guide';
 import { industryLens } from './industry-lens';
 
 const terms = [
@@ -25,7 +26,9 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
   const insight = section?.insight;
   const sources = research?.sources.filter(s => section?.references.includes(s.id)) ?? [];
   const { upstream, downstream, layer } = d.valueChain;
-  const lens = industryLens(d.profile.sic, d.krIssuer?.industry);
+  const guide = issuerGuide(d);
+  const lens = guide ? [d.name, guide.supply, guide.demand, guide.ai, guide.check] as const
+    : industryLens(d.profile.sic, d.krIssuer?.industry);
   const specific = insight && sources.length > 0;
   if (!specific && !lens) return null;
 
@@ -35,7 +38,7 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
     [UsersRound, '고객과 수요', downstream],
   ] as const : [
     [Boxes, '공급 요인', [lens![1]]],
-    [Factory, '업종', [lens![0]]],
+    [Factory, guide?.name ?? '업종', [guide?.summary ?? lens![0]]],
     [UsersRound, '수요 요인', [lens![2]]],
   ] as const;
 
@@ -47,9 +50,9 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
   return (
     <section className="aio-card min-w-0 p-4 sm:p-5 [overflow-wrap:anywhere]" aria-label="가치사슬과 AI">
       <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="m-0 text-[17px] font-bold">{specific ? '사업 구조와 AI의 영향' : lens![0] + ' 업종을 읽는 기준'}</h3>
+        <h3 className="m-0 text-[17px] font-bold">{specific ? '사업 구조와 AI의 영향' : guide ? '사업 구조와 확인할 변수' : lens![0] + ' 업종을 읽는 기준'}</h3>
         <span className="text-[12px] text-[var(--text-secondary)]">
-          {specific ? research?.asOf + ' 기업 조사' : (d.krIssuer?.industry ? 'KRX ' + d.krIssuer.asOf : 'SEC 업종 ' + d.profile.sic) + ' · 업종 일반론'}
+          {specific ? research?.asOf + ' 기업 조사' : guide ? guide.asOf + ' 사업 요약' : (d.krIssuer?.industry ? 'KRX ' + d.krIssuer.asOf : 'SEC 업종 ' + d.profile.sic) + ' · 업종 일반론'}
         </span>
       </header>
       <div className={'grid gap-2 md:gap-6 ' + layout}>
@@ -72,7 +75,7 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
       </p>}
       <div className="mt-4 grid gap-4 border-t border-[var(--border-subtle)] pt-4 md:grid-cols-2 md:gap-6">
         {(specific ? [['성장으로 이어지는 조건', insight.upside], ['제약과 위험', insight.risk]]
-          : [['AI 도입과 수요 변화', lens![3]], ['실적에서 확인할 변화', lens![4]]]).map(([title, text]) => text && (
+          : [[guide ? 'AI와의 연결 가설' : 'AI 도입과 수요 변화', lens![3]], ['실적에서 확인할 변화', lens![4]]]).map(([title, text]) => text && (
           <div key={title}>
             <h4 className="m-0 text-sm font-bold">{title}</h4>
             <p className="m-0 mt-1 text-[14px] leading-relaxed text-[var(--text-secondary)]">{text}</p>
@@ -95,7 +98,10 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
             {sources.map(s => <li key={s.id}><a className={link} href={s.url} target="_blank" rel="noreferrer">{s.title} ↗</a></li>)}
           </ul>
           {research?.caveats.map((line, i) => <p key={i} className="my-1 leading-relaxed text-[var(--text-secondary)]">{line}</p>)}
-        </details> : <span className="text-[var(--text-muted)]">이 회사의 거래처와 AI 매출은 별도 확인이 필요합니다.</span>}
+        </details> : guide ? <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          <a className={link} href={guide.url} target="_blank" rel="noreferrer">{guide.source} ↗</a>
+          <span className="text-[var(--text-muted)]">AI 관련 해석은 사업 구조를 바탕으로 한 가설입니다.</span>
+        </div> : <span className="text-[var(--text-muted)]">이 회사의 거래처와 AI 매출은 별도 확인이 필요합니다.</span>}
         <button type="button" onClick={openFinancials} className={'cursor-pointer border-0 bg-transparent p-0 font-semibold ' + link}>실적과 공시로 확인 →</button>
       </footer>
     </section>

@@ -1,3 +1,4 @@
+import { issuerGuide } from './issuer-guide';
 import { isListedProduct } from './EvidenceLens';
 import type { FinancialPeriod, ScreenerStockRow, StockDossier } from '@aio/contracts';
 import type { FundamentalCard, StockTechnicals } from './stock-metrics';
@@ -112,6 +113,8 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
     }
   }
   const kr = dossier.market === 'KR';
+  const guide = issuerGuide(dossier);
+  const localListing = /\.(T|TW)$/.test(dossier.symbol);
   const source = kr ? 'https://dart.fss.or.kr/dsab002/main.do?autoSearch=true&textCrpNm=' + encodeURIComponent(dossier.symbol.split('.')[0]!)
     : 'https://www.sec.gov/edgar/browse/?CIK=' + encodeURIComponent(dossier.symbol);
   const noReport = !filing && !latest && !reported && !sales && !quarters.length;
@@ -153,7 +156,8 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
           <a className="text-[var(--accent)]" target="_blank" rel="noreferrer" href="https://investor.tsmc.com/english/quarterly-results/2026/q3">TSMC 2026년 3분기 실적 ↗</a>
           <a className="text-[var(--accent)]" target="_blank" rel="noreferrer" href="https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/0001628280-26-025362-index.htm">2025년 20-F 원문 ↗</a>
         </>}
-        {(!openFinancials || noReport) && <a className="font-medium text-[var(--accent)]" href={source} target="_blank" rel="noreferrer">{kr ? 'DART 공시 검색' : 'SEC 공시 검색'} ↗</a>}
+        {guide && !openFinancials && <a href={guide.url} className="text-[var(--accent)]" target="_blank" rel="noreferrer">{guide.source} ↗</a>}
+        {!localListing && (!openFinancials || noReport) && <a className="font-medium text-[var(--accent)]" href={source} target="_blank" rel="noreferrer">{kr ? 'DART 공시 검색' : 'SEC 공시 검색'} ↗</a>}
       </div>
     </section>
   );

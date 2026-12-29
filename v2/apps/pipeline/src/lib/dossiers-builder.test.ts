@@ -46,6 +46,20 @@ describe('registered issuer snapshots', () => {
     expect(result.get('TEST80')?.financials.monthlySales).toBeUndefined();
   });
 
+  it('labels converted prices separately from native listing currencies', () => {
+    const rows = [row('2454.TW'), row('8035.T'), row('TSM')];
+    const result = buildStockDossiers({
+      publicDataDir: '__no_profiles__', asOf, generatedAt: asOf + 'T12:00:00Z',
+      screenerRows: rows, expandedBySymbol: new Map([
+        ['2454.TW', { listingMarket: 'INTL', currency: 'TWD' }],
+        ['8035.T', { listingMarket: 'INTL', currency: 'JPY' }],
+      ]), eventBriefs: null, allCatalysts: [], secSummary: null, secFiscalHistory: null,
+    });
+    expect(result.get('2454.TW')?.profile.exchange).toBe('대만 · 달러 환산');
+    expect(result.get('8035.T')?.profile.exchange).toBe('일본 · 달러 환산');
+    expect(result.get('TSM')?.profile.exchange).toBe('US');
+  });
+
   it('attaches supply analysis only to matching dated profiles with usable citations', () => {
     const publicDataDir = mkdtempSync(join(tmpdir(), 'aio-chain-'));
     try {

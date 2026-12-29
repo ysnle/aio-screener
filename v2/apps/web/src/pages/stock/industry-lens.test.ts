@@ -9,7 +9,9 @@ it('uses specific disclosures ahead of broad groups and leaves unknowns unclassi
   expect(industryLens(null, '반도체 제조업')?.[0]).toBe('반도체');
   expect(industryLens('4832')?.[0]).toBe('방송');
   expect(industryLens('4932')).toBeUndefined();
-  expect(industryLens('3561')?.[0]).toBe('제조');
+  expect(industryLens('3561')?.[0]).toBe('산업 기계');
+  expect(industryLens('7830')?.[0]).toBe('영화관');
+  expect(industryLens('8734')?.[0]).toBe('시험·검사');
   expect(industryLens('60')).toBeUndefined();
   expect(industryLens('9999')).toBeUndefined();
   expect(industryLens(null, '미분류')).toBeUndefined();

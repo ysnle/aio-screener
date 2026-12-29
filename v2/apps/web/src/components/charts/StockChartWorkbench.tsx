@@ -107,8 +107,6 @@ export function StockChartWorkbench({
   const [logScale, setLogScale] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  const fmtVal = (v: number | null | undefined) =>
-    isIndex ? formatNumber(v, decimals) : formatPrice(v, market);
 
   // One-click ("딸깍") technical tool states — clean defaults, instant toggle
   const [channelMode, setChannelMode] = useState<ChannelToolMode>('none');
@@ -152,7 +150,14 @@ export function StockChartWorkbench({
       (remoteDaily.data && remoteDaily.data.bars.length > 0),
   );
   const isCloseOnly = !usingRemote && fallbackCloseOnly;
-  const remoteMeta = remoteHistory.data?.meta ?? remoteDaily.data?.meta ?? null;
+  const remoteMeta = remoteHistory.data?.bars.length ? remoteHistory.data.meta : remoteDaily.data?.meta ?? null;
+  const quoteCurrency = remoteMeta?.currency;
+  const localQuote = quoteCurrency && quoteCurrency !== 'USD' && quoteCurrency !== 'KRW';
+  const fmtVal = (v: number | null | undefined) => {
+    if (isIndex) return formatNumber(v, decimals);
+    if (localQuote) return v == null ? '—' : formatNumber(v, decimals) + ' ' + quoteCurrency;
+    return formatPrice(v, quoteCurrency === 'KRW' || quoteCurrency === 'USD' ? quoteCurrency : market);
+  };
 
   // Aggregate daily bars into weekly/monthly instantly when fetched at 1d resolution
   const activeBars = useMemo(() => {
@@ -317,7 +322,7 @@ export function StockChartWorkbench({
       parts.push(`${tfLabel} ${activeBars.length}개 봉 기준`);
     }
     return parts.join(' · ');
-  }, [activeBars.length, bollinger?.latest, decimals, descendingLine, ichimoku?.latest, isIndex, market, tech?.alignment, tech?.trend, tfLabel, volumeProfile]);
+  }, [activeBars.length, bollinger?.latest, decimals, descendingLine, ichimoku?.latest, isIndex, market, quoteCurrency, tech?.alignment, tech?.trend, tfLabel, volumeProfile]);
 
   const activeDiagnosticNotes = useMemo(() => {
     const notes: Array<{ readonly text: string; readonly warn?: boolean }> = [];
@@ -363,7 +368,7 @@ export function StockChartWorkbench({
       notes.push({ text: `MACD는 35봉 이상 이력이 필요합니다 (현재 ${activeBars.length}봉)`, warn: true });
     }
     return notes;
-  }, [activeBars.length, ascendingLine, channel, channelMode, channelWindow, tfLabel, descendingLine, ichimoku?.latest, linesCrossed, macd?.latest, market, showAscending, showDescending, showIchimoku, showMacd, showVolumeProfile, volumeProfile, volumeSpikes.peak]);
+  }, [activeBars.length, ascendingLine, channel, channelMode, channelWindow, tfLabel, descendingLine, ichimoku?.latest, linesCrossed, macd?.latest, market, quoteCurrency, showAscending, showDescending, showIchimoku, showMacd, showVolumeProfile, volumeProfile, volumeSpikes.peak]);
 
   const toggleMa = (period: MaPeriod) => {
     setActiveMas((prev) =>
@@ -383,13 +388,13 @@ export function StockChartWorkbench({
     if (!onAskAi) return;
     const asOf = activeBars.at(-1)?.time;
     if (!asOf) return;
-    const unit = isIndex ? 'price' : market === 'KR' ? 'krw' : 'usd';
+    const unit = isIndex || localQuote ? 'price' : quoteCurrency === 'KRW' || (!quoteCurrency && market === 'KR') ? 'krw' : 'usd';
     const extraFacts: ObservationFact[] = [];
     const addFact = (id: string, label: string, val: number | null | undefined, u: 'usd' | 'krw' | 'pct' | 'score' | 'price') => {
       if (val === null || val === undefined || !Number.isFinite(val)) return;
       extraFacts.push({
         id: `chart:${symbol}:${id}`,
-        label: `${symbol} ${label}`,
+        label: `${symbol} ${label}${localQuote && u === 'price' ? ' (' + quoteCurrency + ')' : ''}`,
         symbol,
         observation: ok(val, { asOf, unit: u, source: usingRemote ? 'yahoo-chart-ondemand' : 'stock-snapshot' }),
       });
@@ -496,7 +501,7 @@ export function StockChartWorkbench({
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {usingRemote && remoteMeta ? (
               <StatusBadge tone="good">
-                {remoteMeta.source} · {activeBars.length}봉 ({formatFullDate(remoteMeta.asOf)})
+                {remoteMeta.source}{localQuote ? ' · ' + quoteCurrency + ' 현지 통화' : ''} · {activeBars.length}봉 ({formatFullDate(remoteMeta.asOf)})
               </StatusBadge>
             ) : remoteHistory.status === 'loading' ? (
               <StatusBadge tone="muted">과거 시세 불러오는 중</StatusBadge>

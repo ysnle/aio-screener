@@ -9,7 +9,7 @@ const yieldsFor = async (load, quarters) => {
 
 export const cases = [
   { id: 'v61.22', name: 'KIND and OpenDART join only exact market and issuer with one receipt and won amounts', run: async ({ load }) => {
-    const { parseListings, parseComparisons } = await load('scripts/lib/kr-issuer-reference.mjs');
+    const { parseListings, parseComparisons, comparisonQueue } = await load('scripts/lib/kr-issuer-reference.mjs');
     const listing = '<tr><td>샘플</td><td>유가</td><td>000001</td><td>식품</td><td>음료</td></tr>';
     const registry = parseListings(listing);
     const page = '<th>회사명</th><th>매출액</th><th>자산총계</th><tr><td><span class="tagCom_kospi"></span><span onclick="openCorpInfo(\'12345678\')">샘플</span>(원,12월결산)</td>' +
@@ -21,6 +21,13 @@ export const cases = [
         page.replace('샘플', '샘플A'), page.replace('20260315000001', '20260315000002')]) assert.equal(records(variant).length, 0);
     assert.equal(records(page, parseListings(listing + listing)).length, 0);
     assert.throws(() => records('service error'));
+    const partial = { complete: false, progress: { year: 2025, total: 5, started: '2026-12-28', pages: [1, 5] } };
+    const pending = (previous, date = '2026-12-29') => comparisonQueue(5, previous, 2025, date).pending;
+    assert.deepEqual(pending(null), [2, 3, 4, 5]);
+    assert.deepEqual(pending(partial), [4, 3, 2]);
+    assert.deepEqual(pending(partial, '2027-01-10'), [5, 4, 3, 2]);
+    assert.deepEqual(comparisonQueue(4, partial, 2025, '2026-12-29').pending, [4, 3, 2]);
+    assert.deepEqual(comparisonQueue(5, partial, 2026, '2026-12-29').pending, [5, 4, 3, 2]);
   } },
   { id: 'v59.52', name: 'scenario transitions compare the complete leader set, including entering and leaving ties without an id swap', run: async ({ load }) => {
     const { diffSnapshots } = await load('scripts/build-scenario-state.mjs');

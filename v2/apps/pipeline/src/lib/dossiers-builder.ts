@@ -718,7 +718,9 @@ export function buildStockDossiers(params: {
       .slice(0, 8)
       .map((p) => p.symbol);
 
-    const rawExchange = row.market === 'KR' ? (symbol.endsWith('.KQ') ? 'KOSDAQ' : 'KRX') : 'US';
+    const rawExchange = expanded?.listingMarket === 'INTL' && expanded.currency === 'JPY' ? '일본 · 달러 환산'
+      : expanded?.listingMarket === 'INTL' && expanded.currency === 'TWD' ? '대만 · 달러 환산'
+      : row.market === 'KR' ? (symbol.endsWith('.KQ') ? 'KOSDAQ' : 'KRX') : 'US';
     const sicIndustry = sicRaw ? (nonEmptyStringOrNull(sicRaw.split('|')[1]) ?? null) : null;
     const summary =
       nonEmptyStringOrNull(profileData?.oneLine) ??

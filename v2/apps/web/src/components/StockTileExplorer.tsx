@@ -180,7 +180,7 @@ export function StockTileExplorer({
             <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5 text-[12px]">
               {(
                 [
-                  ['US', `미국 (${rows.filter((r) => r.market === 'US').length})`],
+                  ['US', `해외 (${rows.filter((r) => r.market === 'US').length})`],
                   ['KR', `한국 (${rows.filter((r) => r.market === 'KR').length})`],
                   ['WATCHED', `★ 관심 (${watchedSet.size})`],
                 ] as readonly (readonly [MarketFilter, string])[]
@@ -282,7 +282,7 @@ export function StockTileExplorer({
               ? `검색 결과 (${filtered.length}종목)`
               : marketFilter === 'WATCHED'
                 ? `관심 종목 (${filtered.length}종목)`
-                : `${marketFilter === 'US' ? '미국' : '한국'} 주요 종목 (${filtered.length}종목)`}
+                : `${marketFilter === 'US' ? '해외' : '한국'} 주요 종목 (${filtered.length}종목)`}
           </h3>
           <span className="text-[11px] text-[var(--text-muted)]">
             타일 색상은 직전 종가 1일 등락 방향(한국/미국 색상 설정 연동)을 반영합니다
@@ -292,7 +292,7 @@ export function StockTileExplorer({
         {visible.length === 0 ? (
           <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-10 text-center text-[13px] text-[var(--text-secondary)]">
             {marketFilter === 'WATCHED'
-              ? '관심 종목이 아직 없습니다. 미국 또는 한국 탭에서 별표(★)를 눌러 추가해 보세요.'
+              ? '관심 종목이 아직 없습니다. 해외 또는 한국 탭에서 별표(★)를 눌러 추가해 보세요.'
               : '조건에 일치하는 종목이 없습니다.'}
           </div>
         ) : (
@@ -335,9 +335,9 @@ export function StockTileExplorer({
                           <span className="font-mono text-[14px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                             {r.symbol}
                           </span>
-                          {r.market === 'KR' ? (
+                          {r.market === 'KR' || /\.(TW|T)$/.test(r.symbol) ? (
                             <span className="rounded bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-semibold text-[var(--accent)]">
-                              한국
+                              {r.market === 'KR' ? '한국' : r.symbol.endsWith('.TW') ? '대만 · 달러 환산' : '일본 · 달러 환산'}
                             </span>
                           ) : null}
                         </div>

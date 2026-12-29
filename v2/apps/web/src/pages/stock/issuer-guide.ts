@@ -1,0 +1,10 @@
+import type { StockDossier } from '@aio/contracts';
+import guides from './issuer-guides.json';
+
+// Short editorial notes, reviewed with quarterly releases. A full profile takes precedence.
+// Keep out of financial facts, scores and model inputs. A reused ticker must not inherit a note.
+export function issuerGuide(d: Pick<StockDossier, 'research' | 'name' | 'symbol'>) {
+  if (d.research) return;
+  const entry = guides.entries.find(e => e.symbol === d.symbol && e.name === d.name);
+  return entry && { ...entry, asOf: guides.asOf };
+}

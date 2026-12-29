@@ -1,3 +1,4 @@
+import { issuerGuide } from './issuer-guide';
 import { industryLens } from './industry-lens';
 import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
 
@@ -45,7 +46,7 @@ export function EvidenceLens({ dossier: d, row }: { dossier: StockDossier; row: 
     return days >= 350 && days <= 380;
   });
   const kr = d.krIssuer?.statement;
-  const industry = industryLens(d.profile.sic, d.krIssuer?.industry) ? null : industryQuestion(d);
+  const industry = issuerGuide(d) || industryLens(d.profile.sic, d.krIssuer?.industry) ? null : industryQuestion(d);
   let comparison = '';
   if (last?.revenue && last.revenue > 0 && prior?.revenue && prior.revenue > 0 && last.netIncome != null && prior.netIncome != null) {
     const growth = 100 * (last.revenue / prior.revenue - 1);
