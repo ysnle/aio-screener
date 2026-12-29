@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3147 - v61.22 - 아시아 현지 거래일을 미국 종가와 비교해 없음 표시 (2026-12-29)
+
+- symptom/reproduction: 대만·일본 종목의 현지 종가가 미국장보다 하루 앞서면 실제 수치가 있으나 상단에 없음으로 보였다.
+- root_cause: 해외주 조회 범위와 미국 거래소 달력을 같은 것으로 취급했다.
+- fix: 도쿄와 타이베이에서 확인 가능한 날짜의 양수 시세만 날짜와 참고 상태로 표시하고 미국과 한국은 기존 달력 검증을 유지한다.
+- violated_rule: R670 종가 기준과 검증 범위
+- prevention: 전일 미국장과 현재 아시아 거래일, 미래일과 결측, 미국 ADR 회귀 검사
+- verification/residual: 영향 QA와 단위 테스트, 실제 배포 종목별 상태 확인
+- files: v2/apps/web/src/lib/quote-status.test.ts, v2/apps/web/src/lib/quote-status.ts, v2/apps/web/src/App.tsx
+
 ## P3146 - v61.22 - 현지 통화 차트 출처 넘침과 해외 기업 한글 검색 누락 (2026-12-29)
 
 - symptom/reproduction: 320px 도쿄일렉트론 차트에서 출처가 5px 넘쳤고 키옥시아는 영문 이름 또는 티커로만 검색됐다.

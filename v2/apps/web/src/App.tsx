@@ -13,7 +13,8 @@ import {
   useThemesData,
   type DataResource,
 } from '@/data/hooks';
-import { atReadTime, currentBrief } from '@aio/domain';
+import { currentBrief } from '@aio/domain';
+import { quoteStatus } from '@/lib/quote-status';
 import { AppShell } from '@/components/AppShell';
 import type { AiOpenRequest } from '@/components/AiDrawer';
 import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
@@ -222,7 +223,7 @@ function WorkspaceRouter() {
       ? core?.freshness
       : brief?.freshness;
   const freshness = hasError ? 'missing' : resource.status === 'loading' ? 'reference'
-    : source && asOf ? atReadTime(source, asOf, now, kr ? 'KR' : 'US') : 'missing';
+    : source && asOf ? quoteStatus(source, asOf, now, kr ? 'KR' : 'US', row) : 'missing';
 
   return (
     <>
