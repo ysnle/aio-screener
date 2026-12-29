@@ -926,6 +926,7 @@ export const FactorScoresSchema = z.object({
 export type FactorScores = z.infer<typeof FactorScoresSchema>;
 
 export const ScreenerStockRowSchema = z.object({
+  referenceOnly: z.boolean().optional(),
   symbol: z.string().min(1),
   name: z.string().min(1),
   market: MarketCodeSchema,
@@ -1165,6 +1166,12 @@ export const StockDossierSchema = z.object({
       key: z.string(),
       text: z.string(),
       references: z.array(z.string()),
+      insight: z.object({
+        position: z.string().nullable(),
+        exposure: z.string().nullable(),
+        upside: z.string().nullable(),
+        risk: z.string().nullable(),
+      }).optional(),
     })),
     sources: z.array(z.object({
       id: z.string(), title: z.string(), url: z.string().url().regex(/^https?:\/\//),

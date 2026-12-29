@@ -447,6 +447,7 @@ export const VALUE_CHAIN_LAYER_KO: Readonly<Record<string, string>> = {
   devices: '단말기 · 엣지 기기',
   'software-applications': '소프트웨어 · 응용',
   'cloud-infrastructure': '클라우드 인프라',
+  'data-center-real-estate': '데이터센터 부동산',
   'models-platforms': 'AI 모델 · 플랫폼',
 };
 

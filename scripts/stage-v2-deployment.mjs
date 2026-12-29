@@ -1,3 +1,4 @@
+import { isSnapshotMember } from './lib/snapshot-member.mjs';
 // Attach the v2 entry, chunks and snapshot identity to the exact Pages release.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -38,7 +39,7 @@ const allowed = new Set([
 ]);
 const manifest = json('data/' + pointer.manifestPath);
 for (const [name, entry] of Object.entries(manifest.files)) {
-  if (!/^(?:(?:brief|news-archive|history|screener-core|screener-prev|themes|library)|(?:stocks|masters)\/[\w.^-]+)\.json$/.test(name) ||
+  if (!isSnapshotMember(name) ||
       entry.path !== 'snapshots/' + pointer.snapshotId + '/' + name) throw new Error('Unexpected snapshot member: ' + name);
   const file = 'data/' + entry.path;
   const bytes = readFileSync(join(out, file));

@@ -539,12 +539,19 @@ function researchNotes(profile: V1CompanyProfile | null): StockDossier['research
   });
   const ids = new Set(sources.map((s) => s.id));
   const sections = ['moneyFlow', 'moat', 'sell', 'competition', 'strategy', 'governance', 'bull', 'bear',
-    'earnings', 'useOfCash'].flatMap((key) => {
+    'earnings', 'useOfCash', 'design', 'make', 'aiChain'].flatMap((key) => {
     const item: unknown = key === 'bull' || key === 'bear' ? profile.debate?.[key] : profile[key];
     if (!isRecord(item)) return [];
     const text = nonEmptyStringOrNull(item.text ?? item.line);
     const references = toStringArray(item.src).filter((id) => ids.has(id));
-    return text && references.length ? [{ key, text, references }] : [];
+    if (!text || !references.length) return [];
+    const insight = key === 'aiChain' ? {
+      position: nonEmptyStringOrNull(item.position),
+      exposure: nonEmptyStringOrNull(item.aiRevenue),
+      upside: nonEmptyStringOrNull(item.upside),
+      risk: nonEmptyStringOrNull(item.risk),
+    } : undefined;
+    return [{ key, text, references, ...(insight ? { insight } : {}) }];
   });
   if (!sections.length) return;
   const question = isRecord(profile.debate) ? nonEmptyStringOrNull(profile.debate.question) : null;

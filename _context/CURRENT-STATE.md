@@ -29,7 +29,7 @@ last_verified: 2026-12-27
 - Context documents: 30; use the AGENTS.md routing table to select references.
 - Skills: 8; command wrappers: 10; agent profiles: 5.
 - Workflows: 16; CI scripts: 110.
-- Ledgers: latest rule R756; latest postmortem P3143; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
+- Ledgers: latest rule R756; latest postmortem P3144; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

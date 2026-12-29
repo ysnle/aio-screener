@@ -489,7 +489,7 @@ export function buildScreenerSnapshots(params: {
     });
   }
 
-  const rankedCoreRows = params.referenceOnly ? baseRows : applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
+  const rankedCoreRows = params.referenceOnly ? baseRows.map(row => ({ ...row, referenceOnly: true })) : applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
     const ar = a.rankPercentile ?? -1;
     const br = b.rankPercentile ?? -1;
     if (ar !== br) return br - ar;

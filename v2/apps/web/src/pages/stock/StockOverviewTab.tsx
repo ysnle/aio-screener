@@ -5,9 +5,10 @@ import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
 import { PriceLineChart } from '@/components/charts/CandleChart';
 import { SignedPctText } from '@/components/StatusBadge';
 import { CompanyResearch } from './CompanyResearch';
+import { ValueChain } from './ValueChain';
 import { CompanySnapshot } from './CompanySnapshot';
 import { catalystLabel } from '@/lib/catalyst-time';
-import { categoryLabelKo, isStrictTickerToken, valueChainLayerKo } from '@/lib/format';
+import { categoryLabelKo, isStrictTickerToken } from '@/lib/format';
 import type { FundamentalCard, StockTab, StockTechnicals } from './stock-metrics';
 
 interface StockOverviewTabProps {
@@ -64,6 +65,7 @@ export function StockOverviewTab({
     <div className="flex flex-col gap-4">
       <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} tech={tech} openFinancials={() => setTab('financials')} />
 
+      {!isListedProduct(dossier) && <ValueChain key={dossier.symbol} dossier={dossier} openFinancials={() => setTab('financials')} />}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           {barsCount <= 1 && <section className="aio-card p-4">
@@ -94,47 +96,12 @@ export function StockOverviewTab({
               ma200Ref={tech?.ma200 ?? null}
             />
           </section>}
-          {!isListedProduct(dossier) && (dossier.valueChain.peers.length > 0 || dossier.valueChain.layer || dossier.valueChain.upstream.length || dossier.valueChain.downstream.length) ? <section className="aio-card flex-1 space-y-3 p-4 sm:p-5">
-            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{dossier.valueChain.layer ? '사업과 공급망' : '기업 정보와 관련 종목'}</h3>
-            {!dossier.research && <p className="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{dossier.profile.summary}</p>}
-            <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
-              {dossier.valueChain.layer ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-16 shrink-0 font-medium text-[var(--text-muted)]">공급망 층</span>
-                  <Link
-                    to="/library?tab=atlas"
-                    className="rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)] no-underline hover:border-[var(--accent)]"
-                  >
-                    {valueChainLayerKo(dossier.valueChain.layer)}
-                  </Link>
-                </div>
-              ) : null}
-              {dossier.valueChain.upstream.length > 0 ? (
-                <div className="flex flex-wrap items-start gap-1.5">
-                  <span className="w-16 shrink-0 pt-0.5 font-medium text-[var(--text-muted)]">상류</span>
-                  <div className="flex flex-1 flex-wrap gap-1.5">
-                    {dossier.valueChain.upstream.map((item) => renderChainToken(item))}
-                  </div>
-                </div>
-              ) : null}
-              {dossier.valueChain.downstream.length > 0 ? (
-                <div className="flex flex-wrap items-start gap-1.5">
-                  <span className="w-16 shrink-0 pt-0.5 font-medium text-[var(--text-muted)]">하류</span>
-                  <div className="flex flex-1 flex-wrap gap-1.5">
-                    {dossier.valueChain.downstream.map((item) => renderChainToken(item))}
-                  </div>
-                </div>
-              ) : null}
-              {dossier.valueChain.peers.length > 0 ? (
-                <div className="flex flex-wrap items-start gap-1.5">
-                  <span className="w-16 shrink-0 pt-0.5 font-medium text-[var(--text-muted)]">동종</span>
-                  <div className="flex flex-1 flex-wrap gap-1.5">
-                    {dossier.valueChain.peers.map((item) => renderChainToken(item))}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </section> : null}
+          {!isListedProduct(dossier) && dossier.valueChain.peers.length > 0 && (
+            <section className="aio-card p-4">
+              <h3 className="m-0 mb-3 text-sm font-bold">같은 업종이나 테마로 연결된 종목</h3>
+              <div className="flex flex-wrap gap-2">{dossier.valueChain.peers.map(renderChainToken)}</div>
+            </section>
+          )}
           {/* Consensus Earnings & Surprise Card */}
           {dossier.consensus ? (
             <section className="aio-card space-y-3 p-4" aria-label="실적 컨센서스 및 서프라이즈">

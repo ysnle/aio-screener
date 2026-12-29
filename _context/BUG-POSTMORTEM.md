@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3144 - v61.22 - 확장 검색 배포 경로 누락과 기업 조사 공급망 해석 단절 (2026-12-29)
+
+- symptom/reproduction: CI가 screener-lookup.json을 거부해 배포가 중단되고 정성 조사 중 설계·생산·AI 관련 근거가 보이지 않았다.
+- root_cause: 번들 식별과 배포 준비가 독립된 목록을 썼고 변환기가 조사 항목을 일부만 전달했다. 해외 실행기에서 금감원 첫 응답이 12초 제한을 넘었다.
+- fix: 공용 허용 목록과 조회 무결성 검사를 적용한다. 조사 근거를 연결하고 업종 관점과 분리한다. 공시 응답 제한을 늘리고 전체 소요를 제한한다.
+- violated_rule: P3143 확장 종목 자료의 발행 경로 및 출처 일치
+- prevention: 조회 파일·미등록 경로·종목별 연결, 출처 없는 조사 제외 및 업종 분류 회귀 검사
+- verification/residual: 영향 검사와 v2 단위 및 브라우저 시나리오. 발행과 금감원 응답은 Actions와 라이브 별도 확인
+- files: scripts/lib/snapshot-member.mjs, v2/apps/web/src/pages/stock/ValueChain.tsx, v2/apps/web/src/pages/stock/industry-lens.test.ts, v2/apps/web/src/pages/stock/industry-lens.ts, scripts/ci-release-revision-check.mjs, scripts/lib/kr-issuer-reference.mjs, scripts/lib/verify-v2-pages.mjs, scripts/stage-v2-deployment.mjs, scripts/v2-site-id.mjs, v2/apps/pipeline/src/lib/dossiers-builder.test.ts, v2/apps/pipeline/src/lib/dossiers-builder.ts, v2/apps/pipeline/src/lib/screener-builder.ts, v2/apps/web/src/data/shared-ai.ts, v2/apps/web/src/lib/format.ts, v2/apps/web/src/pages/stock/CompanyResearch.tsx, v2/apps/web/src/pages/stock/EvidenceLens.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/packages/contracts/src/snapshot.ts
+
 ## P3143 - v61.22 - 확장 유니버스·한국 기업의 손익 누락 및 배포 인증 목록 불일치 (2026-12-29)
 
 - symptom/reproduction: 수집된 확장 종목이 차트 전용으로 열리고 한국 기업 자료가 비었다. 사전 검사와 인증에서 서로 다른 실행 목록을 받아 갱신을 거절했다.

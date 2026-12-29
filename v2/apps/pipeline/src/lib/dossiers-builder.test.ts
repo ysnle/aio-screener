@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IsoDaySchema, type ScreenerStockRow } from '@aio/contracts';
 import { buildStockDossiers } from './dossiers-builder';
@@ -41,6 +44,29 @@ describe('registered issuer snapshots', () => {
     expect(result.get('AEM')?.financials.reportingBasis).toBe('IFRS');
     expect(result.get('DOM')?.reverseDcfInputs).toMatchObject({ state: 'ready', fcf: 20e6, marketValue: 50e6 });
     expect(result.get('TEST80')?.financials.monthlySales).toBeUndefined();
+  });
+
+  it('attaches supply analysis only to matching dated profiles with usable citations', () => {
+    const publicDataDir = mkdtempSync(join(tmpdir(), 'aio-chain-'));
+    try {
+      mkdirSync(join(publicDataDir, 'company-profiles'));
+      for (const symbol of ['CHIP', 'BAD']) {
+        writeFileSync(join(publicDataDir, 'company-profiles', symbol + '.json'), JSON.stringify({
+          symbol, researchedAt: asOf, sources: [{ id: 'ir', url: 'https://example.org/', title: 'IR' }],
+          aiChain: { text: 'interpretation', position: 'foundry', aiRevenue: null,
+            src: symbol === 'CHIP' ? ['ir', 'missing'] : ['missing'] },
+        }));
+      }
+      const result = buildStockDossiers({ publicDataDir, asOf, generatedAt: asOf + 'T12:00:00Z',
+        screenerRows: [row('CHIP'), row('BAD')], expandedBySymbol: new Map(), eventBriefs: null,
+        allCatalysts: [], secFiscalHistory: null, secSummary: null });
+      expect(result.get('CHIP')?.research?.sections).toMatchObject([
+        { key: 'aiChain', references: ['ir'], insight: { position: 'foundry', exposure: null } },
+      ]);
+      expect(result.get('BAD')?.research).toBeUndefined();
+    } finally {
+      rmSync(publicDataDir, { recursive: true, force: true });
+    }
   });
 
   it('keeps a reference FY and dated quarterly history without manufacturing a cash flow', () => {

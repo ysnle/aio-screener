@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { StockDossier } from '@aio/contracts';
 
 const topics = [
-  ['moneyFlow', '수익 구조'], ['moat', '경쟁 우위'], ['sell', '고객 의존도'],
+  ['moneyFlow', '수익 구조'], ['moat', '경쟁 우위'], ['design', '설계와 개발'], ['make', '생산 방식'], ['sell', '고객과 판매'],
   ['competition', '경쟁 구도'], ['strategy', '성장 전략'], ['governance', '경영과 주주환원'],
   ['bull', '낙관론'], ['bear', '반론'],
 ] as const;

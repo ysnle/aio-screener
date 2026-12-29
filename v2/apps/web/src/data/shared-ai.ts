@@ -353,7 +353,7 @@ export function buildStockContextFacts(stock: ScreenerStockRow | null | undefine
       observation: ok(Number(val.toFixed(2)), {
         asOf: stock.asOf,
         unit,
-        source: 'screener-core',
+        source: stock.referenceOnly ? 'screener-lookup' : 'screener-core',
       }),
     });
   };

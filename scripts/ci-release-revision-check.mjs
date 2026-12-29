@@ -46,6 +46,14 @@ await runSections('release-revision', [
         && pagesWorkflow.includes('name: ${{ steps.release.outputs.site }}')
         && pagesWorkflow.includes('node scripts/v2-site-id.mjs') && !pagesWorkflow.includes('npm --prefix v2'));
 
+      const { isSnapshotMember } = await import('./lib/snapshot-member.mjs');
+      for (const file of ['screener-lookup.json', 'stocks/000660.KS.json', 'stocks/BRK-B.json']) {
+        check('expanded snapshot member ' + file, isSnapshotMember(file));
+      }
+      for (const file of ['manifest.json', 'screener-lookup.js', '../screener-lookup.json', 'stocks/../x.json', 'extra.json']) {
+        check('reject unexpected member ' + file, !isSnapshotMember(file));
+      }
+
       const release = {
         schemaVersion: 'local-release-revision-v2',
         appRevision: version.version,

@@ -61,9 +61,9 @@ export function parseComparisons(html, registry, year) {
 export async function krIssuerReference(symbols, previous, now = new Date()) {
   const asOf = now.toISOString().slice(0, 10);
   if (previous?.complete && now - Date.parse(previous.checkedAt) < 7 * 86400000) return previous;
-  const deadline = Date.now() + 145000;
+  const deadline = Date.now() + 300000;
   const request = (url, init, encoding = 'utf8') => withRetry(() => fetchWithDeadline(url, {
-    init, timeoutMs: 12000, read: async response => new TextDecoder(encoding).decode(await response.arrayBuffer())
+    init, timeoutMs: Math.max(1, Math.min(45000, deadline - Date.now())), read: async response => new TextDecoder(encoding).decode(await response.arrayBuffer())
   }), { tries: 2, deadlineAt: deadline });
   let registry;
   try {
@@ -92,7 +92,10 @@ export async function krIssuerReference(symbols, previous, now = new Date()) {
       const body = new URLSearchParams({ pageIndex: String(page), recordCountPerPage: '100',
         selectYear: String(year), rptId: '11011', indCd: '0311', selectToc: '0', sortOrdr: 'asc' });
       for (const account of ['3', '6', '9', '10', '13', '11']) body.append('accountGubun', account);
-      const html = await request(dart + 'list.do', { method: 'POST', body, headers: { Referer: dart + 'main.do' } });
+      const started = Date.now();
+      const html = await request(dart + 'list.do', { method: 'POST', body,
+        headers: { Referer: dart + 'main.do', Accept: 'text/html', 'Accept-Language': 'ko-KR,ko;q=0.9', 'Accept-Encoding': 'gzip, deflate' } });
+      if (page === 1) console.log('[kr-reference] OpenDART first page ms', Date.now() - started);
       const result = parseComparisons(html, registry, year);
       if (result.page !== page || result.total < page || result.total > 60) throw Error('unexpected pagination');
       total = result.total;
@@ -108,7 +111,7 @@ export async function krIssuerReference(symbols, previous, now = new Date()) {
     const priorCount = previousRows.filter(row => row.statement).length;
     complete = !retained.length && seen.size >= Math.max(1, Math.floor(priorCount * 0.9), Math.floor(symbols.size * 0.04));
   } catch (error) {
-    console.warn('[kr-reference] OpenDART partial:', error.message);
+    console.warn('[kr-reference] OpenDART partial:', error.message, error.cause?.code || error.name, 'matched', seen.size);
   }
   console.log('[kr-reference] KIND', Object.keys(companies).length, 'OpenDART', seen.size, 'FY', year);
   return { checkedAt: now.toISOString(), complete, companies };

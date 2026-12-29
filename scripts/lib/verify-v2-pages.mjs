@@ -87,15 +87,27 @@ export async function verifyV2Pages(deployment, fetchResponse, observeMarket) {
   }
   const required = ['brief.json', 'history.json', 'screener-core.json', 'themes.json', 'library.json'];
   const payloads = {};
+  const lookup = 'screener-lookup.json';
+  if (Object.hasOwn(snapshot.files ?? {}, lookup)) required.push(lookup);
   await Promise.all(required.map(async name => {
     const entry = snapshot.files?.[name];
-    if (entry?.required !== true || entry.path !== 'snapshots/' + id + '/' + name) throw new Error('Invalid snapshot path: ' + name);
+    if (entry?.required !== (name !== lookup) || entry.path !== 'snapshots/' + id + '/' + name) throw new Error('Invalid snapshot path: ' + name);
     const bytes = await read('data/' + entry.path, entry.sha256);
     const data = JSON.parse(bytes);
     if (observeMarket && ['brief.json', 'history.json', 'screener-core.json'].includes(name)) payloads[name] = data;
     // History and library have no snapshotId. History and screener dates may
     // legitimately differ from the market-day session (macro dates or a late feed).
-    const scoped = ['brief.json', 'screener-core.json', 'themes.json'].includes(name);
+    const scoped = ['brief.json', 'screener-core.json', 'themes.json', lookup].includes(name);
+    if (name === lookup) {
+      if (!Array.isArray(data.rows) || !data.rows.length) throw new Error('Empty stock lookup');
+      const seen = new Set();
+      for (const row of data.rows) {
+        const file = 'stocks/' + row?.symbol + '.json';
+        if (!/^[\w.^-]+$/.test(row?.symbol || '') || seen.has(row.symbol) ||
+            snapshot.files[file]?.path !== 'snapshots/' + id + '/' + file) throw new Error('Incomplete stock lookup: ' + file);
+        seen.add(row.symbol);
+      }
+    }
     if (bytes.length !== entry.bytes || data.schemaVersion !== pointer.schemaVersion ||
         ((scoped || 'snapshotId' in data) && data.snapshotId !== id) ||
         (name === 'brief.json' && (!data.marketRegime?.verdict || !record(data.batchAiSynthesis) ||
