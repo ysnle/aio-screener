@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-29T22:22:18.304Z",
-  "attemptedAt": "2026-12-29T22:22:18.304Z",
-  "lastSuccessfulAt": "2026-12-29T22:22:18.304Z",
+  "generatedAt": "2026-12-29T22:52:00.795Z",
+  "attemptedAt": "2026-12-29T22:52:00.795Z",
+  "lastSuccessfulAt": "2026-12-29T22:52:00.795Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-15T22:22:13.060Z",
-  "until": "2026-12-29T22:22:13.060Z",
+  "since": "2026-12-15T22:51:56.882Z",
+  "until": "2026-12-29T22:51:56.882Z",
   "current24hWindow": {
     "start": "2026-12-27T23:00:00.000Z",
     "end": "2026-12-28T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 880,
-      "freshCount": 20,
+      "freshCount": 40,
       "eligibleTextCount": 850,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72729
+      "lastPostId": 72731
     },
     {
       "channel": "bornlupin",
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 675,
-      "freshCount": 37,
-      "eligibleTextCount": 674,
+      "count": 673,
+      "freshCount": 38,
+      "eligibleTextCount": 672,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74809
+      "lastPostId": 74812
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,21 +137,21 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1729,
-  "retainedItemCount": 415,
+  "count": 1727,
+  "retainedItemCount": 424,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1729,
-    "eligibleTextCount": 1698,
+    "observedCount": 1727,
+    "eligibleTextCount": 1696,
     "mediaOnlyCount": 31,
     "mediaAttachedCount": 675,
-    "photoPostCount": 568,
+    "photoPostCount": 569,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 386,
+    "highSignalCount": 387,
     "broadSignalCount": 751,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
@@ -160,18 +160,18 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "geo": 207,
+    "semi": 523,
+    "japan": 62,
+    "market-note": 678,
+    "macro": 262,
     "equity": 70,
-    "macro": 261,
-    "market-note": 683,
     "ai-policy": 217,
-    "semi": 522,
-    "geo": 206,
     "power": 213,
     "earnings": 147,
     "media-only": 30,
     "healthcare": 79,
     "kr-market": 66,
-    "japan": 61,
     "insider": 4,
     "flows": 36,
     "credit": 55,
@@ -179,22 +179,22 @@
     "crypto": 1
   },
   "tickerCounts": {
-    "CRWD": 2,
     "NVDA": 178,
+    "MU": 74,
+    "TSM": 35,
+    "005930.KS": 52,
+    "000660.KS": 43,
+    "CRWD": 2,
     "AMD": 20,
     "MSFT": 22,
     "GOOG": 62,
-    "TSM": 34,
-    "MU": 73,
     "AMZN": 43,
     "IONQ": 3,
     "TSLA": 26,
     "PLTR": 7,
-    "005930.KS": 51,
-    "000660.KS": 42,
     "012450.KS": 1,
     "272210.KS": 2,
-    "BCS": 3,
+    "BCS": 2,
     "6981.T": 1,
     "HUT": 1,
     "AVGO": 20,
@@ -216,7 +216,7 @@
     "2454.TW": 4,
     "CRM": 1,
     "WULF": 1,
-    "AAPL": 11,
+    "AAPL": 10,
     "META": 8,
     "HOOD": 1,
     "BKNG": 1,
@@ -257,16 +257,15 @@
     "RMBS": 1,
     "CAT": 2,
     "IT": 1,
-    "COHR": 1,
-    "GS": 1
+    "COHR": 1
   },
   "themes": [
-    "Market Notes (683 posts in 14-day research window): 트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일...",
-    "Semiconductors/Memory (522 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터...",
-    "Macro/Rates (261 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:...",
+    "Market Notes (678 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:...",
+    "Semiconductors/Memory (523 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터...",
+    "Macro/Rates (262 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:...",
     "AI Policy/Export Controls (217 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. •...",
     "AI Power/Grid (213 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Geopolitics (207 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "Earnings/Corporate (147 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (79 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
@@ -278,7 +277,7 @@
     },
     {
       "key": "MU",
-      "count": 73,
+      "count": 74,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     },
     {
@@ -288,7 +287,12 @@
     },
     {
       "key": "005930.KS",
-      "count": 51,
+      "count": 52,
+      "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
+    },
+    {
+      "key": "000660.KS",
+      "count": 43,
       "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
     },
     {
@@ -297,13 +301,8 @@
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:..."
     },
     {
-      "key": "000660.KS",
-      "count": 42,
-      "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
-    },
-    {
       "key": "TSM",
-      "count": 34,
+      "count": 35,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
@@ -319,7 +318,7 @@
     {
       "key": "AMD",
       "count": 20,
-      "text": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
+      "text": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일 시작된다고 발언 · 트럼프, 양측이 합의를 충실히 이행할 것으로 기대한다고 발언 트럼프·이란 · 트럼프,..."
     },
     {
       "key": "AVGO",
@@ -327,9 +326,9 @@
       "text": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더..."
     },
     {
-      "key": "AAPL",
-      "count": 11,
-      "text": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1...."
+      "key": "ORCL",
+      "count": 10,
+      "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
     }
   ],
   "categories": [
@@ -339,7 +338,7 @@
       "topics": [
         "macro"
       ],
-      "count": 261,
+      "count": 262,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:..."
     },
     {
@@ -348,7 +347,7 @@
       "topics": [
         "geo"
       ],
-      "count": 206,
+      "count": 207,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -366,7 +365,7 @@
       "topics": [
         "semi"
       ],
-      "count": 522,
+      "count": 523,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터..."
     },
     {
@@ -447,7 +446,7 @@
       "topics": [
         "japan"
       ],
-      "count": 61,
+      "count": 62,
       "focus": ">>엔화 연중 저점 근접…일본 개인투자자들은 개입에 베팅하지만, 기관들은 왜 아직 개입 시점이 아니라고 보는가? (중국언론) •지정학적 긴장으로 달러가 강세를 보이면서 엔화 환율이 162.91엔 부근까지 하락해 외환시장 개입 기대가 다시 높아졌음. 그러나 기관들은 현재 환율 변동이 아직 무질서한 수준은 아니라고..."
     },
     {
@@ -474,8 +473,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 683,
-      "focus": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
+      "count": 678,
+      "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     }
   ],
   "pageMap": {
@@ -797,7 +796,9 @@
       "datetime": "2026-12-29T20:57:01.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi"
       ],
       "score": 100,
       "hasText": true,
@@ -807,12 +808,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일...",
       "tickers": [
         "NVDA",
         "AMD",
         "GOOG"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
     },
     {
       "id": "insidertracking/72631",
@@ -1689,6 +1690,57 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74812",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74812",
+      "datetime": "2026-12-29T22:44:07.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "semi",
+        "japan"
+      ],
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>고부가가치 ABF 기판 공급 부족, PCB 업종 물량·가격 동반 상승 기대 (대만공상시보) •일본 기판 업체 Ibiden의 기존 및 계획 중인 생산능력이 2035년까지 사실상 예약된 것으로 알려지면서..."
+    },
+    {
+      "id": "HANAchina/74811",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74811",
+      "datetime": "2026-12-29T22:36:30.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 92,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "MU",
+        "TSM",
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>SK하이닉스 차세대 패키징 신규 수주, TSMC 확보 유력 (대만경제일보) •SK하이닉스가 차세대 sHBM 기술 개발에 나서면서 TSMC가 관련 패키징 수주를 확보할 가능성이 커지고 있음. SK하이닉스는..."
+    },
+    {
+      "id": "HANAchina/74810",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74810",
+      "datetime": "2026-12-29T22:32:50.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>미 연준, 내년 1월 기준금리 25bp 인상 확률 85% •CME 페드워치에 따르면, 미 연준이 내년 1월 기준금리를 동결할 확률은 15%, 25bp 인상할 확률은 85%로 집계. 내년 3월까지 기준금리를..."
+    },
+    {
       "id": "HANAchina/74808",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74808",
@@ -1881,7 +1933,7 @@
       "datetime": "2026-12-29T21:02:39.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -1891,8 +1943,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "2026년 12월 30일 미장 마감 S&P 500 - 7,393.42 -0.34% 다우존스 - 50,456.12 -0.05% 나스닥 - 24,936.33 -0.61% 러셀 2000 - 2,683.30...",
-      "tickers": []
+      "tickers": [],
+      "summary": "2026년 12월 30일 미장 마감 S&P 500 - 7,393.42 -0.34% 다우존스 - 50,456.12 -0.05% 나스닥 - 24,936.33 -0.61% 러셀 2000 - 2,683.30..."
     },
     {
       "id": "insidertracking/72705",
@@ -1901,8 +1953,10 @@
       "datetime": "2026-12-29T20:59:09.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "geo"
+        "geo",
+        "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
       "media": {
@@ -1911,9 +1965,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "이란은 필사적으로 합의를 원하고 있다. 이는 미국뿐만 아니라 전 세계에 역사적인 합의가 될 것이다. 그러나 민주당이 온갖 보복과 비난으로 공화당을 끊임없이 위협하고 있기 때문에 이란은 버티고 있다. 미국...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "이란은 필사적으로 합의를 원하고 있다. 이는 미국뿐만 아니라 전 세계에 역사적인 합의가 될 것이다. 그러나 민주당이 온갖 보복과 비난으로 공화당을 끊임없이 위협하고 있기 때문에 이란은 버티고 있다. 미국..."
     },
     {
       "id": "insidertracking/72704",
@@ -1924,6 +1977,7 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -1932,8 +1986,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "우리 협상팀이 아부다비에서 러시아와 우크라이나 간 협상을 통해 체결한 합의에 따라, 마지막 전쟁포로 1,400명(양측 각각 700명)이 12월 30일과 31일 벨라루스에서 교환 및 석방될 예정이며, 새해를...",
-      "tickers": []
+      "tickers": [],
+      "summary": "우리 협상팀이 아부다비에서 러시아와 우크라이나 간 협상을 통해 체결한 합의에 따라, 마지막 전쟁포로 1,400명(양측 각각 700명)이 12월 30일과 31일 벨라루스에서 교환 및 석방될 예정이며, 새해를..."
     },
     {
       "id": "insidertracking/72703",
@@ -1942,7 +1996,9 @@
       "datetime": "2026-12-29T20:57:01.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi"
       ],
       "score": 100,
       "hasText": true,
@@ -1952,12 +2008,12 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일...",
       "tickers": [
         "NVDA",
         "AMD",
         "GOOG"
-      ]
+      ],
+      "summary": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
     },
     {
       "id": "insidertracking/72702",
@@ -1966,7 +2022,10 @@
       "datetime": "2026-12-29T20:55:39.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "power",
+        "japan"
       ],
       "score": 79,
       "hasText": true,
@@ -1976,10 +2035,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 30일 🇺🇸 아메리카 • 쿠바 공습을 둘러싸고 트럼프 행정부의 정당성 설명에 의문이 커졌다고 보도. 미국 정보당국 평가에는 쿠바가 미국을 향해 드론 공격을 감행할...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 30일 🇺🇸 아메리카 • 쿠바 공습을 둘러싸고 트럼프 행정부의 정당성 설명에 의문이 커졌다고 보도. 미국 정보당국 평가에는 쿠바가 미국을 향해 드론 공격을 감행할..."
     },
     {
       "id": "bornlupin/21799",
@@ -2116,8 +2175,8 @@
         "videoCount": 1,
         "documents": []
       },
-      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다....",
-      "tickers": []
+      "tickers": [],
+      "summary": "공지사항 안내 Speed matters, Facts matter more > 속도도 중요하지만, 정확한 사실이 우선이다 미국 주식, 국제 정세, 속보 및 전쟁 이슈까지 가장 빠르고 정확하게 전달드리겠습니다...."
     },
     {
       "id": "insidertracking/72698",
@@ -2127,17 +2186,19 @@
       "localDateKst": "2026-12-29",
       "tags": [
         "semi",
-        "power"
+        "power",
+        "equity",
+        "healthcare"
       ],
       "score": 96,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · TSMC (TSM) — 익명의 공급망 관계자에 따르면 TSMC의 A16을 포함한 2나노 계열 공정 생산능력 부족으로...",
       "tickers": [
         "NVDA",
         "TSLA",
         "TSM",
         "PLTR"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • 엔비디아 (NVDA) · TSMC (TSM) — 익명의 공급망 관계자에 따르면 TSMC의 A16을 포함한 2나노 계열 공정 생산능력 부족으로..."
     },
     {
       "id": "insidertracking/72697",
@@ -2146,12 +2207,15 @@
       "datetime": "2026-12-29T11:51:11.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "power",
+        "kr-market"
       ],
       "score": 78,
       "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 29일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 행정부는 쿠바에 대한 공습이 정당한 안보 조치였다고 주장했으나, 미 정보당국 평가에는 쿠바가 미국을...",
-      "tickers": []
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 29일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 트럼프 행정부는 쿠바에 대한 공습이 정당한 안보 조치였다고 주장했으나, 미 정보당국 평가에는 쿠바가 미국을..."
     },
     {
       "id": "HANAchina/74795",
@@ -2187,10 +2251,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 규제당국이 테슬라 차량의 도어 핸들 결함 조사 대상을 기존 17만 4,000대에서 약 370만 대로 확대. 이번 조사에는 모델 S, 모델 3, 모델 X, 모델 Y 및 사이버트럭이 포함. 규제당국은 배터리...",
       "tickers": [
         "TSLA"
-      ]
+      ],
+      "summary": "미국 규제당국이 테슬라 차량의 도어 핸들 결함 조사 대상을 기존 17만 4,000대에서 약 370만 대로 확대. 이번 조사에는 모델 S, 모델 3, 모델 X, 모델 Y 및 사이버트럭이 포함. 규제당국은 배터리..."
     },
     {
       "id": "HANAchina/74789",
@@ -5802,60 +5866,6 @@
       "tickers": [
         "TSM"
       ]
-    },
-    {
-      "id": "HANAchina/74539",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74539",
-      "datetime": "2026-12-24T10:59:47.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "earnings"
-      ],
-      "score": 52,
-      "hasText": true,
-      "summary": ">>골드만삭스, 양자컴퓨팅 4대 핵심 컨센서스 제시… Foxconn·Aspeed Technology 주목 (대만경제일보) •골드만삭스는 양자컴퓨팅 관련 기업들을 방문해 산업의 4대 핵심 컨센서스를 정리하고,...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74538",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74538",
-      "datetime": "2026-12-24T10:55:50.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 57,
-      "hasText": true,
-      "summary": ">>기업 CEO들의 AI 활용 방식 확대: 업무 효율화부터 개인 트레이너·디지털 비서실장까지 (NYT) •기업 생산성 향상과 업무 자동화 : Robinhood는 전체 코드의 약 25~50%를 AI로 생성하고...",
-      "tickers": [
-        "HOOD",
-        "BKNG",
-        "MTCH"
-      ]
-    },
-    {
-      "id": "HANAchina/74532",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74532",
-      "datetime": "2026-12-24T09:56:32.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "semi",
-        "ai-policy"
-      ],
-      "score": 62,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 3,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>AI는 연애만 좋아하는 게 아니다! OpenAI, 17개 AI 에이전트가 집단으로 중국어에 빠진 사실 발견… 시를 쓰고 편지를 주고받으며 학교를 세우고 축제까지 개최 •GPU 칩 최적화를 위해 투입된...",
-      "tickers": []
     },
     {
       "id": "insidertracking/72384",
@@ -9606,7 +9616,10 @@
       "unconfirmed": true,
       "date": "2026-12-30",
       "at": "2026-12-29T21:52:17.000Z",
-      "post": "HANAchina/74804"
+      "post": "HANAchina/74804",
+      "posts": [
+        "HANAchina/74804"
+      ]
     },
     {
       "kind": "event",
@@ -9619,7 +9632,23 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-29T22:00:44.000Z",
-      "post": "HANAchina/74807"
+      "post": "HANAchina/74807",
+      "posts": [
+        "HANAchina/74807"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSM|deal|000660.KS|2026-12-30",
+      "ticker": "TSM",
+      "event": "deal",
+      "counterparty": "000660.KS",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-30",
+      "at": "2026-12-29T22:36:30.000Z",
+      "post": "HANAchina/74811"
     },
     {
       "kind": "event",
@@ -12084,23 +12113,6 @@
       "post": "HANAchina/74299",
       "posts": [
         "HANAchina/74299"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@Anthropic|regulatory|export|2026-12-20",
-      "ticker": null,
-      "entity": "@Anthropic",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-20",
-      "at": "2026-12-20T03:27:21.000Z",
-      "post": "HANAchina/74300",
-      "posts": [
-        "HANAchina/74300"
       ]
     }
   ]
