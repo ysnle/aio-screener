@@ -1,20 +1,21 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import type { MarketCode, StockDossier } from '@aio/contracts';
+import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
 import { computeAccrualRatio, type ReverseDcfResult } from '@aio/domain';
 import { FinancialMetricChart } from '@/components/charts/MiniBarCharts';
-import { axisStateToTone, StatusBadge } from '@/components/StatusBadge';
+import { CompanyResearch } from './CompanyResearch';
+import { CompanySnapshot } from './CompanySnapshot';
+import { StatusBadge } from '@/components/StatusBadge';
 import { formatCompactMoney } from '@/lib/format';
 import {
   reverseDcfReasonKo,
   type FundamentalCard,
   type LiveDupontState,
-  type StockTab,
 } from './stock-metrics';
 
 interface StockFinancialsTabProps {
   readonly dossier: StockDossier;
-  readonly market: MarketCode;
+  readonly row: ScreenerStockRow | null;
   readonly fundamentalTrio: readonly [FundamentalCard, FundamentalCard, FundamentalCard];
   readonly reverseDcf: ReverseDcfResult | null;
   readonly dupontLive: LiveDupontState | null;
@@ -22,12 +23,11 @@ interface StockFinancialsTabProps {
   readonly setDiscountRatePct: (v: number) => void;
   readonly terminalGrowthPct: number;
   readonly setTerminalGrowthPct: (v: number) => void;
-  readonly setTab: (tab: StockTab) => void;
 }
 
 export function StockFinancialsTab({
   dossier,
-  market,
+  row,
   fundamentalTrio,
   reverseDcf,
   dupontLive,
@@ -35,7 +35,6 @@ export function StockFinancialsTab({
   setDiscountRatePct,
   terminalGrowthPct,
   setTerminalGrowthPct,
-  setTab,
 }: StockFinancialsTabProps) {
   const [showAnnualTable, setShowAnnualTable] = useState(false);
   const [showFilings, setShowFilings] = useState(false);
@@ -52,54 +51,16 @@ export function StockFinancialsTab({
     return computeAccrualRatio(latest, prior);
   }, [dossier.financials.annual]);
 
-  const finCurrency = dossier.financials.currency ?? (market === 'KR' ? 'KRW' : 'USD');
+  const finCurrency = dossier.financials.currency;
+  const hasAnnual = annualSorted.length > 0;
+  const hasDcf = dossier.reverseDcfInputs.state === 'ready';
+  const hasDupont = dupontLive?.state === 'ready' || !!accrual;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Full 3-Column Fundamental Verdict Trio */}
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {fundamentalTrio.map((card) => (
-          <div key={card.id} className="aio-card flex items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <div className="text-[12px] text-[var(--text-secondary)]">{card.title}</div>
-              <div className="tabular mt-0.5 truncate text-[18px] font-bold text-[var(--text-primary)]">
-                {card.value}
-              </div>
-            </div>
-            <StatusBadge tone={axisStateToTone(card.tone)}>{card.badge}</StatusBadge>
-          </div>
-        ))}
-      </section>
-
-      {/* 2×2 Financial Trend Charts (collapsed cleanly when annual disclosures are absent) */}
-      {annualSorted.length === 0 ? (
-        <section className="aio-card flex flex-wrap items-center justify-between gap-3 p-5">
-          <div className="space-y-1">
-            <div className="text-[14px] font-bold text-[var(--text-primary)]">
-              연간 재무제표 공시 ({market === 'KR' ? 'K-IFRS · DART' : 'US-GAAP'}) 적재 대기
-            </div>
-            <p className="m-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-              이 종목은 현재 스냅샷에 연간 손익·현금흐름 원자료가 연결되지 않아 매출·영업이익·FCF 추이와 역 DCF 산출을 보류했습니다. 개요 탭의 사업 밸류체인·쟁점과 차트 탭의 기술적 분석을 참고해 주세요.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTab('overview')}
-              className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            >
-              개요 &amp; 쟁점 보기
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('chart')}
-              className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent)] hover:opacity-90"
-            >
-              차트 분석 보기
-            </button>
-          </div>
-        </section>
-      ) : (
+    <div className="flex min-w-0 flex-col gap-4">
+      <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} />
+      <CompanyResearch key={dossier.symbol} dossier={dossier} financial />
+      {annualSorted.length > 1 && (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <FinancialMetricChart
             title={`매출 (${finCurrency})`}
@@ -134,8 +95,8 @@ export function StockFinancialsTab({
       )}
 
       {/* Reverse DCF + DuPont 3-Factor */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="aio-card space-y-3 p-4 sm:p-5">
+      {(hasDcf || hasDupont) && <section className={hasDcf && hasDupont ? 'grid grid-cols-1 gap-4 lg:grid-cols-2' : ''}>
+        {hasDcf && <div className="aio-card space-y-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">역 DCF 시장 기대 성장률</h3>
             <span className="tabular text-[11px] text-[var(--text-muted)]">
@@ -211,11 +172,11 @@ export function StockFinancialsTab({
               </span>
             )}
           </div>
-        </div>
+        </div>}
 
-        <div className="aio-card space-y-3 p-4 sm:p-5">
+        {hasDupont && <div className="aio-card space-y-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">듀폰 3요인 분해</h3>
+            <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">{dupontLive?.state === 'ready' ? '듀폰 3요인 분해' : '이익의 현금 전환'}</h3>
             {dupontLive?.periodEnd ? (
               <span className="tabular text-[11px] text-[var(--text-muted)]">기준 {dupontLive.periodEnd}</span>
             ) : null}
@@ -261,11 +222,7 @@ export function StockFinancialsTab({
                 })()}
               </p>
             </>
-          ) : (
-            <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-4 text-[12px] text-[var(--text-secondary)]">
-              자기자본·자산 자료가 부족하거나 자본잠식 상태입니다.
-            </p>
-          )}
+          ) : null}
           {accrual ? (
             <div className="flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
               <span>Sloan 발생액 비율</span>
@@ -274,18 +231,19 @@ export function StockFinancialsTab({
               </span>
             </div>
           ) : null}
-        </div>
-      </section>
+        </div>}
+      </section>}
 
       {/* Collapsible 5Y Annual Table */}
-      <section className="aio-card overflow-hidden">
+      {hasAnnual && <section className="aio-card overflow-hidden">
         <button
           type="button"
+          aria-expanded={showAnnualTable}
           onClick={() => setShowAnnualTable(!showAnnualTable)}
           className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-4 py-3 text-left text-[14px] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           <span>
-            연간 재무 원자료 표 ({annualSorted.length}개 기간 · {dossier.financials.reportingBasis})
+            연간 재무 원자료 표 ({annualSorted.length}개 기간{dossier.financials.reportingBasis === 'unknown' ? '' : ' · ' + dossier.financials.reportingBasis})
           </span>
           {showAnnualTable ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
@@ -310,9 +268,11 @@ export function StockFinancialsTab({
                   { label: '순이익', pick: (p: typeof annualSorted[number]) => p.netIncome },
                   { label: '영업현금흐름', pick: (p: typeof annualSorted[number]) => p.operatingCashFlow },
                   { label: 'CapEx', pick: (p: typeof annualSorted[number]) => p.capex },
+                  { label: '자기자본', pick: (p: typeof annualSorted[number]) => p.equity },
+                  { label: '총자산', pick: (p: typeof annualSorted[number]) => p.totalAssets },
                   { label: '현금성 자산', pick: (p: typeof annualSorted[number]) => p.cash },
                   { label: '장기부채', pick: (p: typeof annualSorted[number]) => p.longTermDebt },
-                ].map((row) => (
+                ].filter((metric) => annualSorted.some((p) => metric.pick(p) != null)).map((row) => (
                   <tr key={row.label}>
                     <td className="py-1.5 pr-3 font-medium text-[var(--text-secondary)]">{row.label}</td>
                     {annualSorted.map((p) => (
@@ -326,24 +286,19 @@ export function StockFinancialsTab({
             </table>
           </div>
         ) : null}
-      </section>
+      </section>}
 
-      {/* Collapsible SEC Filings */}
-      <section className="aio-card overflow-hidden">
+      {dossier.filings.length > 0 && <section className="aio-card overflow-hidden">
         <button
           type="button"
+          aria-expanded={showFilings}
           onClick={() => setShowFilings(!showFilings)}
           className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-4 py-3 text-left text-[14px] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
-          <span>최근 공시 ({dossier.filings.length}건)</span>
+          <span>연결된 공시 ({dossier.filings.length}건)</span>
           {showFilings ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
         {showFilings ? (
-          dossier.filings.length === 0 ? (
-            <p className="m-0 border-t border-[var(--border-subtle)] px-4 py-4 text-[12px] text-[var(--text-muted)]">
-              연결된 최근 공시 내역이 없습니다.
-            </p>
-          ) : (
             <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] p-0">
               {dossier.filings.map((f) => (
                 <li
@@ -372,9 +327,8 @@ export function StockFinancialsTab({
                 </li>
               ))}
             </ul>
-          )
         ) : null}
-      </section>
+      </section>}
     </div>
   );
 }

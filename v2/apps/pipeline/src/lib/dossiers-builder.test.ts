@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { IsoDaySchema, type ScreenerStockRow } from '@aio/contracts';
+import { buildStockDossiers } from './dossiers-builder';
+import { buildCalendarAhead } from './calendar-ahead-builder';
+
+const asOf = IsoDaySchema.parse('2026-12-29');
+const symbols = ['TSM', 'ARM', 'AEM', 'OLD', 'DOM', ...Array.from({length: 81}, (_, i) => 'TEST' + i)];
+const row = (symbol: string) => ({
+  symbol, asOf, name: symbol, market: 'US', price: 10, mcap: 1000, sector: null, themes: [],
+} as unknown as ScreenerStockRow);
+
+describe('registered issuer snapshots', () => {
+  it('separates native amounts, foreign shares, old statements and domestic FCF', () => {
+    const annual = '2025-12-31:100:25:100:30:10:8:5:150';
+    const result = buildStockDossiers({
+      publicDataDir: '__no_profiles__', asOf, generatedAt: asOf + 'T12:00:00Z',
+      screenerRows: symbols.map(row), expandedBySymbol: new Map(), eventBriefs: null, allCatalysts: [],
+      secSummary: {
+        recordDefaults: { form: '10-K', reportingCurrency: 'USD', accountingStandard: 'US-GAAP', fiscalPeriodEnd: '2025-12-31' },
+        data: {
+          TSM: { form: '20-F', accountingStandard: 'IFRS', reportingCurrency: 'TWD',
+            fiscalPeriodEnd: '2024-12-31', filedAt: '2025-04-17', accession: '0001193125-25-083423',
+            cik: '0001046179', reportedAmounts: { currency: 'TWD', revenue: 1000 } },
+          ARM: { form: '20-F/A' }, AEM: { form: '40-F/A', accountingStandard: 'IFRS' }, DOM: {}, OLD: {},
+        },
+      },
+      secFiscalHistory: { data: { ARM: annual, AEM: annual, DOM: annual, OLD: annual.replace('2025', '2023') } },
+      twMonthlyRevenue: { status: 'ok', unit: '천 대만달러(仟元)', companies: [
+        { code: '2330', month: '2026-11', tableDate: '2026-12-17', revenue: 250 },
+      ] },
+    });
+    expect(result.size).toBe(symbols.length);
+    expect(result.get('TSM')?.financials).toMatchObject({
+      reported: { currency: 'TWD', revenue: 1000, stale: true }, monthlySales: { revenueTwd: 250000 },
+      reportingBasis: 'IFRS', annual: [],
+    });
+    expect(result.get('TSM')?.filings[0]?.url).toContain('/1046179/000119312525083423/');
+    for (const sym of ['TSM', 'ARM', 'AEM', 'OLD']) {
+      expect(result.get(sym)?.reverseDcfInputs).toMatchObject({ shares: null, marketValue: null });
+    }
+    expect(result.get('AEM')?.financials.reportingBasis).toBe('IFRS');
+    expect(result.get('DOM')?.reverseDcfInputs).toMatchObject({ state: 'ready', fcf: 20e6, marketValue: 50e6 });
+    expect(result.get('TEST80')?.financials.monthlySales).toBeUndefined();
+  });
+
+  it('keeps Monday results on Tuesday without calling them upcoming', () => {
+    const events = buildCalendarAhead({
+      session: asOf, macroCalendar: null, scenarioState: null, marketDay: null, staticCalendarDir: '__no_calendar__',
+      knownSymbols: new Set(['DOM']), extendedSymbols: new Set(), macroObj: {},
+      earningsCalendar: { earnings: [{ date: '2026-12-28', symbol: 'DOM', epsActual: 0 }] },
+    });
+    expect(events.find((e) => e.symbol === 'DOM')).toMatchObject({ title: 'DOM 실적 발표', actual: 'EPS $0.00' });
+  });
+});

@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import type { StockDossier } from '@aio/contracts';
+import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
 import { PriceLineChart } from '@/components/charts/CandleChart';
-import { axisStateToTone, SignedPctText, StatusBadge } from '@/components/StatusBadge';
-import { TermTip } from '@/components/TermTip';
+import { SignedPctText } from '@/components/StatusBadge';
+import { CompanyResearch } from './CompanyResearch';
+import { CompanySnapshot } from './CompanySnapshot';
 import { catalystLabel } from '@/lib/catalyst-time';
 import { categoryLabelKo, isStrictTickerToken, valueChainLayerKo } from '@/lib/format';
 import type { FundamentalCard, StockTab, StockTechnicals } from './stock-metrics';
 
 interface StockOverviewTabProps {
+  readonly row: ScreenerStockRow | null;
   readonly dossier: StockDossier;
   readonly decimals: number;
   readonly tech: StockTechnicals | null;
@@ -19,6 +21,7 @@ interface StockOverviewTabProps {
 
 export function StockOverviewTab({
   dossier,
+  row,
   decimals,
   tech,
   fundamentalTrio,
@@ -33,6 +36,7 @@ export function StockOverviewTab({
     if (isStrictTickerToken(trimmed)) {
       const upper = trimmed.toUpperCase();
       const koName = nameBySymbol.get(upper);
+      if (!koName) return <span key={raw}>{trimmed}</span>;
       const isKrTicker = /\.(KS|KQ)$/i.test(upper);
       return (
         <Link
@@ -57,58 +61,11 @@ export function StockOverviewTab({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* 3-Column Executive Verdict Strip */}
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-3" aria-label="종목 핵심 요약">
-        <div className="aio-card flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-[var(--text-muted)]">재무 건전성</div>
-            <div className="mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
-              {fundamentalTrio[0].value}
-            </div>
-          </div>
-          <StatusBadge tone={axisStateToTone(fundamentalTrio[0].tone)}>
-            {fundamentalTrio[0].badge}
-          </StatusBadge>
-        </div>
+      <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} tech={tech} openFinancials={() => setTab('financials')} />
 
-        <div className="aio-card flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)]">
-              <span>주가에 반영된 성장 기대</span>
-              <TermTip term="reverseDcf" />
-            </div>
-            <div className="tabular mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
-              {fundamentalTrio[2].value}
-            </div>
-          </div>
-          <StatusBadge tone={axisStateToTone(fundamentalTrio[2].tone)}>
-            {fundamentalTrio[2].badge}
-          </StatusBadge>
-        </div>
-
-        <div className="aio-card flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)]">
-              <span>기술적 위치</span>
-              <TermTip term="vs50" align="right" />
-            </div>
-            <div className="mt-0.5 truncate text-[17px] font-bold text-[var(--text-primary)]">
-              {tech?.trend?.label ?? '데이터 대기'}
-            </div>
-          </div>
-          {tech?.trend ? (
-            <StatusBadge tone={axisStateToTone(tech.trend.tone)}>
-              {tech.vs50 !== null ? `50일선 ${tech.vs50 > 0 ? '+' : ''}${tech.vs50.toFixed(1)}%` : '참고'}
-            </StatusBadge>
-          ) : (
-            <StatusBadge tone="muted">없음</StatusBadge>
-          )}
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
-          <section className="aio-card p-4 sm:p-5">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          {barsCount > 1 && <section className="aio-card p-4 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{priceChartTitle}</h3>
               <button
@@ -126,13 +83,10 @@ export function StockOverviewTab({
               ma50Ref={tech?.ma50 ?? null}
               ma200Ref={tech?.ma200 ?? null}
             />
-          </section>
-
+          </section>}
           <section className="aio-card flex-1 space-y-3 p-4 sm:p-5">
-            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">사업과 공급망</h3>
-            <p className="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
-              {dossier.profile.summary || '등록된 사업 요약이 없습니다.'}
-            </p>
+            <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{dossier.valueChain.layer ? '사업과 공급망' : '기업 정보와 관련 종목'}</h3>
+            {!dossier.research && <p className="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{dossier.profile.summary}</p>}
             <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
               {dossier.valueChain.layer ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -171,48 +125,6 @@ export function StockOverviewTab({
               ) : null}
             </div>
           </section>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {/* Bull / Bear */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="aio-card border-t-[3px] border-t-[var(--status-good)] p-4">
-              <h3 className="mb-2.5 m-0 text-[15px] font-semibold text-[var(--status-good)]">긍정적인 근거</h3>
-              {dossier.thesisAngles.bull.length === 0 ? (
-                <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 강세 쟁점이 없습니다.</p>
-              ) : (
-                <ul className="m-0 list-disc space-y-2 pl-4 text-[13px] leading-relaxed text-[var(--text-primary)]">
-                  {dossier.thesisAngles.bull.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <div className="aio-card border-t-[3px] border-t-[var(--status-bad)] p-4">
-              <h3 className="mb-2.5 m-0 text-[15px] font-semibold text-[var(--status-bad)]">위험 요인</h3>
-              {dossier.thesisAngles.bear.length === 0 ? (
-                <p className="m-0 text-[12px] text-[var(--text-muted)]">등록된 약세 쟁점이 없습니다.</p>
-              ) : (
-                <ul className="m-0 list-disc space-y-2 pl-4 text-[13px] leading-relaxed text-[var(--text-primary)]">
-                  {dossier.thesisAngles.bear.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          {dossier.thesisAngles.issues.length > 0 ? (
-            <section className="aio-card p-4">
-              <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">다음에 확인할 사항</h3>
-              <ul className="m-0 list-disc space-y-1 pl-4 text-[13px] text-[var(--text-secondary)]">
-                {dossier.thesisAngles.issues.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
           {/* Consensus Earnings & Surprise Card */}
           {dossier.consensus ? (
             <section className="aio-card space-y-3 p-4" aria-label="실적 컨센서스 및 서프라이즈">
@@ -224,11 +136,11 @@ export function StockOverviewTab({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center tabular">
+              <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-3 tabular">
                 <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
                   <div className="text-[10.5px] text-[var(--text-muted)]">향후 4Q 예상 EPS</div>
                   <div className="mt-0.5 text-[16px] font-bold text-[var(--text-primary)]">
-                    {dossier.consensus.fwdEps !== null ? `$${dossier.consensus.fwdEps.toFixed(2)}` : '—'}
+                    {dossier.consensus.fwdEps !== null ? `${dossier.consensus.fwdEps.toFixed(2)}` : '—'}
                   </div>
                   {dossier.consensus.fwdLo !== null && dossier.consensus.fwdHi !== null ? (
                     <div className="text-[10px] text-[var(--text-muted)]">
@@ -242,15 +154,15 @@ export function StockOverviewTab({
                     <SignedPctText value={dossier.consensus.impliedGrowthPct} decimals={1} />
                   </div>
                   <div className="text-[10px] text-[var(--text-muted)]">
-                    직전 4Q {dossier.consensus.trailingEps !== null ? `$${dossier.consensus.trailingEps.toFixed(2)}` : '—'}
+                    직전 4Q {dossier.consensus.trailingEps !== null ? `${dossier.consensus.trailingEps.toFixed(2)}` : '—'}
                   </div>
                 </div>
                 <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
                   <div className="text-[10.5px] text-[var(--text-muted)]">4주 추정치 변동</div>
                   <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[13px] font-bold">
-                    <span className="text-[var(--status-good)]">↑{dossier.consensus.up4w ?? 0}</span>
+                    <span className="text-[var(--status-good)]">↑{dossier.consensus.up4w ?? '—'}</span>
                     <span className="text-[var(--text-muted)]">/</span>
-                    <span className="text-[var(--status-bad)]">↓{dossier.consensus.down4w ?? 0}</span>
+                    <span className="text-[var(--status-bad)]">↓{dossier.consensus.down4w ?? '—'}</span>
                   </div>
                   <div className="text-[10px] text-[var(--text-muted)]">상향 / 하향 건수</div>
                 </div>
@@ -267,9 +179,9 @@ export function StockOverviewTab({
                       >
                         <div className="text-[var(--text-muted)]">{h.period}</div>
                         <div className="font-bold text-[var(--text-primary)]">
-                          {h.actual !== null ? `$${h.actual.toFixed(2)}` : '—'}
+                          {h.actual !== null ? `${h.actual.toFixed(2)}` : '—'}
                           <span className="ml-1 font-normal text-[var(--text-muted)]">
-                            / {h.consensus !== null ? `$${h.consensus.toFixed(2)}` : '—'}
+                            / {h.consensus !== null ? `${h.consensus.toFixed(2)}` : '—'}
                           </span>
                         </div>
                         <SignedPctText value={h.surprisePct} decimals={1} className="text-[10.5px] font-semibold" />
@@ -281,14 +193,29 @@ export function StockOverviewTab({
             </section>
           ) : null}
 
-          {/* Primary Verified Catalysts */}
-          <section className="aio-card flex-1 p-4">
-            <h3 className="mb-2 m-0 text-[15px] font-bold text-[var(--text-primary)]">검증된 주요 사건 · 공시</h3>
-            {dossier.catalysts.length === 0 ? (
-              <p className="m-0 rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-3 py-6 text-center text-[12px] text-[var(--text-muted)]">
-                연결된 1차 사건·보도가 없습니다.
-              </p>
-            ) : (
+        </div>
+
+        <div className={dossier.research ? 'order-first flex min-w-0 flex-col gap-4 xl:order-last' : 'flex min-w-0 flex-col gap-4'}>
+          <CompanyResearch key={dossier.symbol} dossier={dossier} />
+          {([
+            ['성장에 유리한 조건', dossier.thesisAngles.bull],
+            ['위험이 커지는 조건', dossier.thesisAngles.bear],
+            ['다음에 확인할 사항', dossier.thesisAngles.issues],
+          ] as const).map(([title, items]) => items.length > 0 && (
+            <section className="aio-card p-4" key={title}>
+              <h3 className="m-0 mb-2 text-[15px] font-bold">{title}</h3>
+              <ul className="m-0 space-y-1.5 pl-4 text-[14px] leading-relaxed">
+                {items.slice(0, 2).map((item, i) => <li key={i}>{item}</li>)}
+              </ul>
+              {items.length > 2 && <details className="mt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                <summary className="cursor-pointer text-[var(--accent)]">{items.length - 2}개 더 보기</summary>
+                <ul className="mb-0 space-y-2 pl-4">{items.slice(2).map((item, i) => <li key={i}>{item}</li>)}</ul>
+              </details>}
+            </section>
+          ))}
+
+          {dossier.catalysts.length > 0 && <section className="aio-card flex-1 p-4">
+            <h3 className="mb-2 m-0 text-[15px] font-bold text-[var(--text-primary)]">주요 소식 · 공시</h3>
               <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">
                 {dossier.catalysts.slice(0, 5).map((cat) => (
                   <li key={cat.id} className="py-2.5 first:pt-1 last:pb-1">
@@ -319,8 +246,7 @@ export function StockOverviewTab({
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+          </section>}
         </div>
       </div>
     </div>

@@ -1147,6 +1147,19 @@ export const StockDossierSchema = z.object({
     peers: z.array(z.string()),
   }),
   catalysts: z.array(CatalystItemSchema),
+  research: z.object({
+    asOf: IsoDaySchema,
+    question: z.string().optional(),
+    sections: z.array(z.object({
+      key: z.string(),
+      text: z.string(),
+      references: z.array(z.string()),
+    })),
+    sources: z.array(z.object({
+      id: z.string(), title: z.string(), url: z.string().url().regex(/^https?:\/\//),
+    })),
+    caveats: z.array(z.string()),
+  }).optional(),
   thesisAngles: z.object({
     bull: z.array(z.string()),
     bear: z.array(z.string()),
@@ -1154,6 +1167,22 @@ export const StockDossierSchema = z.object({
   }),
   financials: z.object({
     currency: CurrencyCodeSchema,
+    reported: z.object({
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      periodEnd: IsoDaySchema,
+      revenue: z.number().finite().nullable(),
+      netIncome: z.number().finite().nullable(),
+      equity: z.number().finite().nullable(),
+      stale: z.boolean(),
+    }).optional(),
+    monthlySales: z.object({
+      month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+      tableDate: IsoDaySchema,
+      revenueTwd: z.number().positive(),
+      yoyPct: z.number().finite().nullable(),
+      momPct: z.number().finite().nullable(),
+      ytdYoyPct: z.number().finite().nullable(),
+    }).optional(),
     reportingBasis: z.enum(['US-GAAP', 'IFRS', 'K-IFRS', 'unknown']),
     ttm: FinancialPeriodSchema.nullable(),
     annual: z.array(FinancialPeriodSchema),

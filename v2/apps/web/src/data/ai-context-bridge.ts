@@ -1,5 +1,8 @@
+import { calendarDay, releaseDayKst } from '@/lib/brief-calendar';
+import { kstWallClock } from '@aio/domain';
 import {
   ok,
+  asIsoDay,
   type AiRequestContext,
   type DailyBrief,
   type NewsArchiveSnapshot,
@@ -24,6 +27,7 @@ export interface ActiveAiContextPacket {
 export interface BuildRichAiContextParams {
   readonly prompt: string;
   readonly workspace: AiRequestContext['workspace'];
+  readonly nowMs?: number;
   readonly brief: DailyBrief;
   readonly newsArchive?: NewsArchiveSnapshot | null;
   readonly themes?: ThemesSnapshot | null;
@@ -56,16 +60,17 @@ function buildDossierFacts(dossier: StockDossier | null | undefined): Observatio
     });
   };
   const dcf = dossier.reverseDcfInputs;
-  add('fcf', '잉여현금흐름(FCF)', dcf.fcf, dossier.market === 'KR' ? 'krw' : 'usd');
+  if (dcf.periodEnd) add('fcf', '잉여현금흐름(FCF)', dcf.fcf, dossier.market === 'KR' ? 'krw' : 'usd', dcf.periodEnd);
   add('mcap', '시가총액', dcf.marketValue, dossier.market === 'KR' ? 'krw' : 'usd');
-  if (dcf.revenueCagr !== null) add('revCagr', '매출 CAGR', dcf.revenueCagr * 100, 'pct');
+  if (dcf.periodEnd) add('revCagr', '매출 CAGR', dcf.revenueCagr, 'pct', dcf.periodEnd);
   if (dossier.dupont.state === 'ready' && dossier.dupont.roe !== null) {
-    add('roe', 'DuPont ROE', dossier.dupont.roe * 100, 'pct');
+    add('roe', 'DuPont ROE', dossier.dupont.roe * 100, 'pct', dossier.dupont.periodEnd ?? dossier.asOf);
   }
   if (dossier.consensus?.impliedGrowthPct !== null && dossier.consensus?.impliedGrowthPct !== undefined) {
-    add('epsGrowth', '컨센서스 EPS 성장률', dossier.consensus.impliedGrowthPct, 'pct');
+    const date = asIsoDay(dossier.consensus.asOf);
+    if (date) add('epsGrowth', '컨센서스 EPS 성장률', dossier.consensus.impliedGrowthPct, 'pct', date);
   }
-  const latestAnnual = dossier.financials.annual[0];
+  const latestAnnual = dossier.financials.annual.at(-1);
   if (latestAnnual) {
     const label = latestAnnual.fiscalLabel;
     add('rev', `연간 매출(${label})`, latestAnnual.revenue, dossier.market === 'KR' ? 'krw' : 'usd', latestAnnual.periodEnd);
@@ -208,6 +213,7 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
 
   // 4. Calendar Ahead
   const topEvents = (brief.calendarAhead ?? [])
+    .filter((e) => releaseDayKst(e) >= calendarDay(brief, kstWallClock(params.nowMs ?? Date.now()).date))
     .filter((e) => e.importance === 'high' || e.kind === 'macro' || e.kind === 'holiday' || e.kind === 'central_bank')
     .slice(0, 6);
   if (topEvents.length > 0) {
@@ -285,6 +291,12 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
     allowedSymbols.add(activeDossier.symbol.toUpperCase());
     extraFacts.push(...buildDossierFacts(activeDossier));
     const dossierNotes: string[] = [];
+    const research = activeDossier.research;
+    if (research) {
+      allowedDates.add(research.asOf);
+      dossierNotes.push('조사일 ' + research.asOf + ' 당시 해석과 가정. 현재 사실로 단정 금지.');
+      if (research.question) dossierNotes.push('쟁점 ' + research.question.slice(0, 110));
+    }
     if (activeDossier.profile.summary) {
       dossierNotes.push(`사업 요약: ${activeDossier.profile.summary.slice(0, 200)}`);
     }
@@ -300,19 +312,19 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
     if (activeDossier.thesisAngles.bull.length > 0 || activeDossier.thesisAngles.bear.length > 0) {
       const bull = activeDossier.thesisAngles.bull[0];
       const bear = activeDossier.thesisAngles.bear[0];
-      if (bull) dossierNotes.push(`긍정 포인트: ${bull.slice(0, 90)}`);
-      if (bear) dossierNotes.push(`반증·리스크: ${bear.slice(0, 90)}`);
+      if (bull) dossierNotes.push(`긍정 가정: ${bull.slice(0, 90)}`);
+      if (bear) dossierNotes.push(`반증 조건: ${bear.slice(0, 90)}`);
     }
     if (activeDossier.consensus && (activeDossier.consensus.up4w !== null || activeDossier.consensus.down4w !== null)) {
       dossierNotes.push(
-        `4주 EPS 추정치 상향 ${activeDossier.consensus.up4w ?? 0}건 / 하향 ${activeDossier.consensus.down4w ?? 0}건`,
+        `4주 EPS 추정치 상향 ${activeDossier.consensus.up4w ?? '미확인'}건 / 하향 ${activeDossier.consensus.down4w ?? '미확인'}건`,
       );
     }
     if (activeDossier.filings.length > 0) {
       const latestFiling = activeDossier.filings[0]!;
       allowedDates.add(latestFiling.filedAt);
       dossierNotes.push(
-        `최근 공시(${latestFiling.filedAt} ${latestFiling.form}): ${latestFiling.summary?.slice(0, 120) || latestFiling.accession}`,
+        `연결된 공시(${latestFiling.filedAt} ${latestFiling.form}): ${latestFiling.summary?.slice(0, 120) || latestFiling.accession}`,
       );
     }
     if (dossierNotes.length > 0) summaryParts.push(`[상세 보고서] ${dossierNotes.join(' | ')}`);

@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-28
+last_verified: 2026-12-29
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3142 - v61.22 - 기업 상세 80종목 제한과 해외 공시·조사 근거 누락 (2026-12-29)
+
+- symptom/reproduction: TSM에서 연간 자료 없음이 자본잠식으로 오인되며 해외 보통주 수와 ADR 가격이 결합됐다. AI는 과거 매출과 100배 CAGR을 받았다.
+- root_cause: 상위 종목만 발행하고 달러 연간 이력만 읽었다. 조사 문서의 객체형 본문과 출처가 버려졌고 연간 배열 정렬 및 단위 계약이 달랐다.
+- fix: 등록 종목별 지연 로드, 통화와 해외 서식 분리, 출처·조사일별 관점과 반론, 월간·분기·연간·추정 분리, AI 결산일과 성장률 교정. 이미 지난 주중 발표 및 차트 가격선 표시 정리.
+- violated_rule: R670 기준일·검증된 값만 사용, R669 반응형 동등성
+- prevention: 80건 초과·20-F/40-F 정정·원통화·오래된 연간·무자료·AI 시점과 단위·주중 월요일 실적 회귀 검증
+- verification/residual: 2026-12-28 운영 스크리너 1153행 대조, V2 200개 테스트, 8종목 4화면 2탭 브라우저 검사
+- files: v2/apps/pipeline/src/lib/dossiers-builder.test.ts, v2/apps/web/src/pages/stock/CompanyResearch.tsx, v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/calendar-ahead-builder.ts, v2/apps/pipeline/src/lib/dossiers-builder.ts, v2/apps/web/src/components/ai/offline-reply.test.ts, v2/apps/web/src/components/ai/offline-reply.ts, v2/apps/web/src/components/charts/MiniBarCharts.tsx, v2/apps/web/src/components/charts/WorkbenchCandleCanvas.tsx, v2/apps/web/src/data/ai-context-bridge.test.ts, v2/apps/web/src/data/ai-context-bridge.ts, v2/apps/web/src/data/hooks.ts, v2/apps/web/src/pages/StockPage.tsx, v2/apps/web/src/pages/stock/StockFinancialsTab.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/apps/web/src/pages/stock/stock-metrics.ts, v2/packages/contracts/src/snapshot.ts, v2/packages/domain/src/fundamental/valuation.ts
 
 ## P3141 - v61.22 - 주요 장중 보도·연말 일정 누락과 차트 주기 혼용 (2026-12-28)
 

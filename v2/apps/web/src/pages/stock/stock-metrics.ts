@@ -243,9 +243,7 @@ export function buildFundamentalTrio(params: {
             ? `하한 ${(reverseDcf.bound * 100).toFixed(0)}%-`
             : reverseDcf?.state === 'financial_excluded'
               ? '금융업 적용 제외'
-              : rowMatch?.pe !== null && rowMatch?.pe !== undefined
-                ? `P/E ${rowMatch.pe.toFixed(1)}x`
-                : '산출 불가',
+              : '산출 불가',
     tone:
       reverseDcf?.state === 'ready'
         ? reverseDcf.impliedGrowth > 0.25

@@ -117,6 +117,7 @@ describe('offline-reply', () => {
 
   it('returns calendar summary for schedule queries and null when brief is absent', () => {
     const calReply = buildVerifiedOfflineReply({
+      nowMs: Date.parse('2026-12-26T00:00Z'),
       prompt: '다음 주 휴장 일정 알려 줘',
       brief: BRIEF,
       stocks: STOCKS,

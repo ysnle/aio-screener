@@ -427,7 +427,7 @@ function StockDossierView(props: StockDossierViewProps) {
       </div>
 
       <div {...pagePanel(activeTab)} className="mx-auto w-full max-w-[1440px] p-4 sm:p-5">
-        {activeTab !== 'thesis' && (dossierResource.status === 'error' || !props.hasDossier) && rowMatch ? (
+        {activeTab !== 'thesis' && !props.hasDossier && rowMatch ? (
           <StockScreenerFallbackView
             symbol={symbol}
             rowMatch={rowMatch}
@@ -452,6 +452,7 @@ function StockDossierView(props: StockDossierViewProps) {
             {dossier && activeTab === 'overview' ? (
               <StockOverviewTab
                 dossier={dossier}
+                row={rowMatch}
                 decimals={decimals}
                 tech={tech}
                 fundamentalTrio={fundamentalTrio}
@@ -476,7 +477,7 @@ function StockDossierView(props: StockDossierViewProps) {
               <StockFinancialsTab
                 key={symbol}
                 dossier={dossier}
-                market={market}
+                row={rowMatch}
                 fundamentalTrio={fundamentalTrio}
                 reverseDcf={reverseDcf}
                 dupontLive={dupontLive}
@@ -484,7 +485,6 @@ function StockDossierView(props: StockDossierViewProps) {
                 setDiscountRatePct={setDiscountRatePct}
                 terminalGrowthPct={terminalGrowthPct}
                 setTerminalGrowthPct={setTerminalGrowthPct}
-                setTab={setTab}
               />
             ) : null}
           </DataBoundary>

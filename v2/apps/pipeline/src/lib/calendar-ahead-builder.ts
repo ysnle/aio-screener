@@ -132,6 +132,9 @@ export function buildCalendarAhead(params: {
 }): CalendarEvent[] {
   const events: CalendarEvent[] = [];
   const seen = new Set<string>();
+  // The weekly board keeps completed days visible through Sunday.
+  const elapsed = (new Date(params.session + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  const weekStart = addDaysIso(params.session, -elapsed);
   const weekEnd = addDaysIso(params.session, 10);
   const cutoff14 = addDaysIso(params.session, 14);
   const cutoff45 = addDaysIso(params.session, 45);
@@ -146,7 +149,7 @@ export function buildCalendarAhead(params: {
   };
 
   const pushEvent = (evt: CalendarEvent): void => {
-    if (evt.date < params.session || (evt.kind !== 'central_bank' && evt.date > cutoff45)) return;
+    if (evt.date < weekStart || (evt.kind !== 'central_bank' && evt.date > cutoff45)) return;
     const key = `${evt.kind}:${evt.date}:${evt.symbol ?? evt.title}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -206,7 +209,7 @@ export function buildCalendarAhead(params: {
   }
 
   // US & KR market holidays / half-days in the next 45 days.
-  for (let offset = 0; offset <= 45; offset += 1) {
+  for (let offset = -elapsed; offset <= 45; offset += 1) {
     const d = addDaysIso(params.session, offset);
     const usCal = resolveMarketCalendarSession('US', d);
     const dayOfWeek = new Date(`${d}T12:00:00Z`).getUTCDay();
@@ -260,7 +263,7 @@ export function buildCalendarAhead(params: {
     .flatMap((row) => {
       const date = asIsoDay(row.date);
       const symbol = nonEmptyStringOrNull(row.symbol)?.toUpperCase();
-      if (!date || !symbol || date < params.session || date > cutoff45) return [];
+      if (!date || !symbol || date < weekStart || date > cutoff45) return [];
       const inCore = params.knownSymbols.has(symbol);
       const inExt = params.extendedSymbols.has(symbol);
       const epsEst = finiteOrNull(row.epsEstimate);
@@ -282,7 +285,7 @@ export function buildCalendarAhead(params: {
       date: row.date,
       market: 'US',
       kind: 'earnings',
-      title: `${row.symbol} 실적 발표 예정`,
+      title: `${row.symbol} 실적 ${row.epsAct !== null ? '발표' : row.date < params.session ? '일정' : '발표 예정'}`,
       ...(row.linked ? { symbol: row.symbol } : {}),
       importance: (row.weight !== null && row.weight >= 0.3) || (row.revEst !== null && row.revEst >= 1e9) ? 'high' : 'medium',
       consensus: row.epsEst !== null ? `EPS $${row.epsEst.toFixed(2)}` : null,
@@ -344,7 +347,7 @@ export function buildCalendarAhead(params: {
     (a, b) => a.date.localeCompare(b.date) || kindRank(a.kind) - kindRank(b.kind) || impRank(a.importance) - impRank(b.importance),
   );
   // Reserve space for the next decision in each market even during earnings season.
-  const next = new Set(['US', 'KR'].map((m) => ordered.find((e) => e.kind === 'central_bank' && e.market === m)).filter(Boolean));
+  const next = new Set(['US', 'KR'].map((m) => ordered.find((e) => e.date >= params.session && e.kind === 'central_bank' && e.market === m)).filter(Boolean));
   // Preserve dated macro releases and closures even when the earnings pool is full.
   for (const event of ordered) {
     if (event.date <= weekEnd || (event.kind !== 'earnings' && event.date <= cutoff14)) next.add(event);

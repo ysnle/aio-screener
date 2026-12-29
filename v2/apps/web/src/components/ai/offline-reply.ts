@@ -1,3 +1,5 @@
+import { calendarDay, releaseDayKst } from '@/lib/brief-calendar';
+import { kstWallClock } from '@aio/domain';
 import { currentBrief, regimeMeasure } from '@aio/domain';
 import type {
   AiRequestContext,
@@ -83,6 +85,7 @@ function formatStockSnapshotReply(
 
 export function buildVerifiedOfflineReply(params: {
   readonly prompt: string;
+  readonly nowMs?: number;
   readonly brief: DailyBrief | null;
   readonly newsArchive?: NewsArchiveSnapshot | null;
   readonly themes?: ThemesSnapshot | null;
@@ -175,10 +178,12 @@ export function buildVerifiedOfflineReply(params: {
   }
 
   if (/일정|캘린더|휴장|반일장|조기\s*마감|크리스마스|성탄절|이번\s*주|다음\s*주/.test(q) && (brief.calendarAhead?.length ?? 0) > 0) {
-    const keyEvents = brief.calendarAhead
+    const upcoming = brief.calendarAhead.filter((e) => releaseDayKst(e) >= calendarDay(brief, kstWallClock(params.nowMs ?? Date.now()).date));
+    if (!upcoming.length) return { text: '현재 자료에서 남은 일정이 확인되지 않습니다.', verifiedLabel: '캘린더 확인 범위' };
+    const keyEvents = upcoming
       .filter((e) => e.importance === 'high' || e.kind === 'macro' || e.kind === 'holiday' || e.kind === 'central_bank')
       .slice(0, 8);
-    const list = (keyEvents.length > 0 ? keyEvents : brief.calendarAhead.slice(0, 6))
+    const list = (keyEvents.length > 0 ? keyEvents : upcoming.slice(0, 6))
       .map((e) => `- **${e.date} [${e.market}]** ${e.title}${e.timeKst ? ` · ${e.timeKst}` : ''}${e.detail ? ` — ${e.detail}` : ''}`)
       .join('\n');
     const macroReading =

@@ -205,7 +205,6 @@ export function useStockDossier(
     (signal) => loadStockDossier(snapshotId as string, symbol as string, signal),
     (dossier) => ({
       asOf: dossier.asOf,
-      partialNote: !dossier.financials.scaleVerified ? '공시 배율·통화 검증 주의 항목이 있습니다.' : undefined,
     }),
   );
 }

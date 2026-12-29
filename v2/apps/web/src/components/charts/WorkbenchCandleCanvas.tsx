@@ -60,6 +60,7 @@ interface WorkbenchCandleCanvasProps {
 }
 
 interface OverlayGeometry {
+  readonly plotWidth: number;
   readonly width: number;
   readonly height: number;
   readonly cloudSegments: ReadonlyArray<{
@@ -132,6 +133,7 @@ export function WorkbenchCandleCanvas({
   const theme = useVaultStore((s) => s.theme);
   const dirPalette = useVaultStore((s) => s.dirPalette);
   const [overlay, setOverlay] = useState<OverlayGeometry>({
+    plotWidth: 0,
     width: 0,
     height,
     cloudSegments: [],
@@ -218,7 +220,7 @@ export function WorkbenchCandleCanvas({
         }
       }
 
-      return { width, height: h, cloudSegments, vpBars };
+      return { width, plotWidth: chart.timeScale().width(), height: h, cloudSegments, vpBars };
     },
     [height, ichimoku, theme, volumeProfile],
   );
@@ -266,6 +268,8 @@ export function WorkbenchCandleCanvas({
 
     const mainChart = createChart(mainEl, {
       ...commonOpts,
+      localization: { ...commonOpts.localization, priceFormatter: (price: number) =>
+        price > 0 ? price.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : '' },
       width: mainEl.clientWidth || 640,
       height,
       rightPriceScale: { minimumWidth: 78,
@@ -399,7 +403,7 @@ export function WorkbenchCandleCanvas({
 
     // Channel overlay (upper, lower, midline)
     if (channel) {
-      const addSeg = (p1: number, p2: number, color: string, style: LineStyle, title: string) => {
+      const addSeg = (p1: number, p2: number, color: string, style: LineStyle) => {
         const line = mainChart.addLineSeries({
           color,
           lineWidth: style === LineStyle.Solid ? 2 : 1,
@@ -407,16 +411,15 @@ export function WorkbenchCandleCanvas({
           priceLineVisible: false,
           lastValueVisible: false,
           crosshairMarkerVisible: false,
-          title,
         });
         line.setData([
           { time: channel.startTime as Time, value: p1 },
           { time: channel.endTime as Time, value: p2 },
         ]);
       };
-      addSeg(channel.upperStart, channel.upperEnd, accentColor, LineStyle.Solid, `${channel.label} 상단`);
-      addSeg(channel.midStart, channel.midEnd, accentColor, LineStyle.Dotted, '');
-      addSeg(channel.lowerStart, channel.lowerEnd, supportColor, LineStyle.Solid, `${channel.label} 하단`);
+      addSeg(channel.upperStart, channel.upperEnd, accentColor, LineStyle.Solid);
+      addSeg(channel.midStart, channel.midEnd, accentColor, LineStyle.Dotted);
+      addSeg(channel.lowerStart, channel.lowerEnd, supportColor, LineStyle.Solid);
     }
 
     // Auto Ascending Support Trendline
@@ -426,9 +429,8 @@ export function WorkbenchCandleCanvas({
         lineWidth: 2,
         lineStyle: ascendingLine.broken ? LineStyle.Dashed : LineStyle.Solid,
         priceLineVisible: false,
-        lastValueVisible: true,
+        lastValueVisible: false,
         crosshairMarkerVisible: false,
-        title: '상승선',
       });
       line.setData([
         { time: ascendingLine.startTime as Time, value: ascendingLine.startPrice },
@@ -443,9 +445,8 @@ export function WorkbenchCandleCanvas({
         lineWidth: 2,
         lineStyle: descendingLine.broken ? LineStyle.Dashed : LineStyle.Solid,
         priceLineVisible: false,
-        lastValueVisible: true,
+        lastValueVisible: false,
         crosshairMarkerVisible: false,
-        title: '하락선',
       });
       line.setData([
         { time: descendingLine.startTime as Time, value: descendingLine.startPrice },
@@ -512,8 +513,7 @@ export function WorkbenchCandleCanvas({
         color: pivotColor,
         lineWidth: 1,
         lineStyle: LineStyle.Dotted,
-        axisLabelVisible: true,
-        title: '최대매물',
+        axisLabelVisible: false,
       });
     }
 
@@ -525,8 +525,7 @@ export function WorkbenchCandleCanvas({
           color: lvl.kind === 'support' ? supportColor : lvl.kind === 'resistance' ? resistanceColor : pivotColor,
           lineWidth: 1,
           lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
-          title: lvl.label,
+          axisLabelVisible: false,
         });
       }
     }
@@ -558,9 +557,9 @@ export function WorkbenchCandleCanvas({
           priceFormat: { type: 'price', precision: 1, minMove: 0.1 },
         });
         rsiSeries.setData(rsiClean.map((p) => ({ time: p.time as Time, value: p.value })));
-        rsiSeries.createPriceLine({ price: 70, color: resistanceColor, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '70' });
+        rsiSeries.createPriceLine({ price: 70, color: resistanceColor, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' });
         rsiSeries.createPriceLine({ price: 50, color: border, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: '' });
-        rsiSeries.createPriceLine({ price: 30, color: supportColor, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '30' });
+        rsiSeries.createPriceLine({ price: 30, color: supportColor, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' });
         if (rsi.divergences.length > 0) {
           rsiSeries.setMarkers(
             rsi.divergences.map((d) => ({
@@ -790,7 +789,7 @@ export function WorkbenchCandleCanvas({
             ))}
             {overlay.vpBars.map((b, i) => {
               // Anchor Volume Profile bars cleanly just inside the right price axis (~64px margin)
-              const rightEdge = Math.max(60, overlay.width - 66);
+              const rightEdge = overlay.plotWidth;
               return (
                 <rect
                   key={i}
@@ -812,6 +811,17 @@ export function WorkbenchCandleCanvas({
           </svg>
         ) : null}
       </div>
+
+      {(ascendingLine || descendingLine || volumeProfile || (showLevels && priceLevels.length > 0)) && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] tabular text-[var(--text-secondary)]" role="group" aria-label="차트 기준선">
+          {[
+            ...(ascendingLine ? [{ label: '상승선', price: ascendingLine.endPrice }] : []),
+            ...(descendingLine ? [{ label: '하락선', price: descendingLine.endPrice }] : []),
+            ...(volumeProfile ? [{ label: '최대 매물', price: volumeProfile.pocPrice }] : []),
+            ...(showLevels ? priceLevels : []),
+          ].map(({ label, price }, i) => <span key={i}>{label} <strong>{price.toLocaleString('en-US', { maximumFractionDigits: decimals })}</strong></span>)}
+        </div>
+      )}
 
       {showRsi && rsi && rsi.latest !== null ? (
         <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">

@@ -190,6 +190,12 @@ const sampleDossier: StockDossier = {
     ttm: null,
     annual: [
       {
+        periodEnd: IsoDaySchema.parse('2025-12-24'), periodType: 'FY', fiscalLabel: 'FY2025',
+        revenue: 1, grossProfit: null, operatingIncome: null, netIncome: null, equity: null,
+        totalAssets: null, operatingCashFlow: null, capex: null, longTermDebt: null, cash: null,
+        shortTermInvestments: null, shares: null, rd: null, buybacks: null, dividends: null, sbc: null,
+      },
+      {
         periodEnd: session,
         periodType: 'FY',
         fiscalLabel: 'FY2026',
@@ -284,6 +290,7 @@ const sampleTrades: TradeRecord[] = [
 describe('ai-context-bridge', () => {
   it('merges cross-screen facts (brief, temperature, breadth, 7d news, themes, stock, dossier)', () => {
     const packet = buildRichWorkspaceContext({
+      nowMs: Date.parse('2026-12-24T22:00:00Z'),
       prompt: '엔비디아 AI 공급망과 시장 온도 정리해 줘',
       workspace: 'stock',
       brief: sampleBrief,
@@ -317,6 +324,10 @@ describe('ai-context-bridge', () => {
     expect(packet.allowedSymbols).toContain('NVDA');
     expect(packet.facts.some((f) => f.id === 'temp:spx')).toBe(true);
     expect(packet.facts.some((f) => f.id === 'dossier:NVDA:fcf')).toBe(true);
+    expect(packet.facts.find((f) => f.id === 'dossier:NVDA:revCagr')?.observation)
+      .toMatchObject({ asOf: session, value: 0.45, unit: 'pct' });
+    expect(packet.facts.find((f) => f.id === 'dossier:NVDA:rev')?.observation)
+      .toMatchObject({ asOf: session, value: 130_000_000_000 });
     // Portfolio must NOT leak when opt-in toggle is OFF
     expect(packet.contextSummary).not.toContain('포트폴리오');
     expect(packet.contextSummary).not.toContain('SECRET-99999');

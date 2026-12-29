@@ -27,21 +27,8 @@ import {
 import { catalystTime } from './catalyst-time';
 import { filterAndDedupeCatalysts } from '../noise-filter';
 
-export const PRIORITY_DOSSIER_SYMBOLS: readonly string[] = [
-  'NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'TSM', 'AMD',
-  'MU', 'ARM', 'COHR', 'CRM', 'MRVL', 'ORCL', 'LLY', 'JPM', 'XOM', 'SPY',
-  'QQQ', 'SOXX', 'IWM', '005930.KS', '000660.KS',
-  // Additional high-interest US/KR leaders to reach ~70 rich dossiers.
-  'ASML', 'AMAT', 'LRCX', 'KLAC', 'INTC', 'QCOM', 'TXN', 'ANET', 'DELL', 'SMCI',
-  'VRT', 'ETN', 'GEV', 'CEG', 'VST', 'PLTR', 'NOW', 'SNOW', 'PANW', 'CRWD',
-  'NFLX', 'COST', 'WMT', 'UNH', 'BRK-B', 'V', 'MA', 'GS', 'BAC', 'HD',
-  'CAT', 'GE', 'RTX', 'LMT', 'BA', 'CVX', 'SLB', 'FCX', 'LIN',
-  'LITE', 'CIEN', 'CRDO', 'APH', 'SNPS', 'CDNS', 'ADBE', 'IBM',
-  '373220.KS', '207940.KS', '005380.KS', '000270.KS', '035420.KS', '042700.KS',
-  '267260.KS', '012450.KS',
-];
-
 export interface V1SecSummaryFile {
+  readonly recordDefaults?: Readonly<Record<string, unknown>>;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
 
@@ -126,7 +113,7 @@ function buildConsensusSnapshot(
   };
 }
 
-interface V1CompanyProfile {
+interface V1CompanyProfile extends Record<string, unknown> {
   readonly symbol?: string;
   readonly name?: string;
   readonly oneLine?: string;
@@ -136,9 +123,10 @@ interface V1CompanyProfile {
     readonly sellsTo?: readonly string[];
   };
   readonly debate?: {
+    readonly question?: string;
     readonly bull?: string | readonly string[];
     readonly bear?: string | readonly string[];
-    readonly decides?: string | readonly string[];
+    readonly decides?: unknown;
   };
   readonly watch?: {
     readonly confirms?: readonly string[];
@@ -472,13 +460,13 @@ function buildReverseDcfInputs(params: {
   const latest = annual.at(-1);
   const oldest = annual.length >= 2 ? annual[0] : undefined;
   const price = row.price;
-  const shares = latest?.shares ?? positiveOrNull(secSummary?.sharesOutstanding);
-  const sharesBasis: ReverseDcfInputsSnapshot['sharesBasis'] = latest?.shares
+  const shares = scaleVerified ? latest?.shares ?? positiveOrNull(secSummary?.sharesOutstanding) : null;
+  const sharesBasis: ReverseDcfInputsSnapshot['sharesBasis'] = !shares ? null : latest?.shares
     ? 'sec-cover'
     : positiveOrNull(secSummary?.sharesOutstanding)
       ? 'screener-row'
       : null;
-  const marketValue = price !== null && shares !== null ? price * shares : row.mcap;
+  const marketValue = !scaleVerified ? null : price !== null && shares !== null ? price * shares : row.mcap;
   const fcf =
     latest && latest.operatingCashFlow !== null && latest.capex !== null
       ? latest.operatingCashFlow - latest.capex
@@ -498,6 +486,9 @@ function buildReverseDcfInputs(params: {
   if (financialKind !== 'operating') {
     state = 'financial_excluded';
     reason = `금융/리츠 업종(${financialKind})은 일반 FCF 역 DCF 제외 대상입니다.`;
+  } else if (!latest) {
+    state = 'missing';
+    reason = '연간 현금흐름 자료가 없습니다.';
   } else if (!scaleVerified) {
     state = 'scale_mismatch';
     reason = '공시 통화·단위 또는 주식 수 정합성 검증을 통과하지 못했습니다.';
@@ -523,10 +514,45 @@ function buildReverseDcfInputs(params: {
   };
 }
 
-/**
- * Generates validated on-demand `stocks/<SYM>.json` dossiers for priority US/KR tickers
- * plus top liquid equities (minimum 60 dossiers).
- */
+// Preserve editorial research as dated, cited narrative. No profile number enters a model.
+function researchNotes(profile: V1CompanyProfile | null): StockDossier['research'] {
+  const asOf = asIsoDay(profile?.researchedAt);
+  if (!profile || !asOf || !Array.isArray(profile.sources)) return;
+  const sources = profile.sources.flatMap((source) => {
+    if (!isRecord(source)) return [];
+    const id = nonEmptyStringOrNull(source.id);
+    const url = validHttpUrlOrUndefined(source.url);
+    const title = nonEmptyStringOrNull(source.title) ?? nonEmptyStringOrNull(source.publisher);
+    return id && title && url ? [{ id, title, url }] : [];
+  });
+  const ids = new Set(sources.map((s) => s.id));
+  const sections = ['moneyFlow', 'moat', 'sell', 'competition', 'strategy', 'governance', 'bull', 'bear',
+    'earnings', 'useOfCash'].flatMap((key) => {
+    const item: unknown = key === 'bull' || key === 'bear' ? profile.debate?.[key] : profile[key];
+    if (!isRecord(item)) return [];
+    const text = nonEmptyStringOrNull(item.text ?? item.line);
+    const references = toStringArray(item.src).filter((id) => ids.has(id));
+    return text && references.length ? [{ key, text, references }] : [];
+  });
+  if (!sections.length) return;
+  const question = isRecord(profile.debate) ? nonEmptyStringOrNull(profile.debate.question) : null;
+  return { asOf, ...(question ? { question } : {}), sections, sources, caveats: toStringArray(profile.unverified) };
+}
+
+// The TWSE feed reports thousands of TWD. Keep native observations separate from USD ratios.
+function monthlySales(symbol: string, feed?: Record<string, unknown> | null) {
+  if (symbol !== 'TSM' || feed?.status !== 'ok' || feed.unit !== '천 대만달러(仟元)' || !Array.isArray(feed.companies)) return;
+  const row = feed.companies.find((item) => isRecord(item) && item.code === '2330');
+  if (!isRecord(row)) return;
+  const tableDate = asIsoDay(row.tableDate);
+  const revenue = positiveOrNull(row.revenue);
+  const month = nonEmptyStringOrNull(row.month);
+  if (!tableDate || !revenue || !month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month > tableDate.slice(0, 7)) return;
+  return { month, tableDate, revenueTwd: revenue * 1000, yoyPct: finiteOrNull(row.yoyPct),
+    momPct: finiteOrNull(row.momPct), ytdYoyPct: finiteOrNull(row.ytdYoyPct) };
+}
+
+/** One lazy file per registry entry, including issuers without US financial statements. */
 export function buildStockDossiers(params: {
   readonly publicDataDir: string;
   readonly asOf: IsoDay;
@@ -539,24 +565,8 @@ export function buildStockDossiers(params: {
   readonly consensusEstimates?: V1ConsensusEstimatesFile | null;
   readonly allCatalysts: readonly CatalystItem[];
   readonly retDatesByMarket?: Readonly<Record<string, readonly IsoDay[]>>;
-  readonly targetCount?: number;
+  readonly twMonthlyRevenue?: Record<string, unknown> | null;
 }): Map<string, StockDossier> {
-  const targetCount = Math.max(60, params.targetCount ?? 80);
-  const rowBySymbol = new Map<string, ScreenerStockRow>();
-  for (const r of params.screenerRows) rowBySymbol.set(r.symbol, r);
-
-  const selected = new Set<string>();
-  for (const sym of PRIORITY_DOSSIER_SYMBOLS) {
-    if (rowBySymbol.has(sym)) selected.add(sym);
-  }
-  const byDollarVol = params.screenerRows
-    .slice()
-    .sort((a, b) => (b.mcap ?? 0) - (a.mcap ?? 0));
-  for (const row of byDollarVol) {
-    if (selected.size >= targetCount) break;
-    selected.add(row.symbol);
-  }
-
   const briefsBySymbol = new Map<string, CatalystItem[]>();
   for (const brief of params.eventBriefs?.briefs ?? []) {
     const sym = nonEmptyStringOrNull(brief.symbol)?.toUpperCase();
@@ -581,14 +591,15 @@ export function buildStockDossiers(params: {
 
   const dossiers = new Map<string, StockDossier>();
 
-  for (const symbol of selected) {
-    const row = rowBySymbol.get(symbol);
-    if (!row) continue;
-
+  for (const row of params.screenerRows) {
+    const symbol = row.symbol;
+    if (!/^[A-Z0-9][A-Z0-9.-]*$/.test(symbol) || dossiers.has(symbol)) throw new Error('Invalid stock key: ' + symbol);
     const expanded = params.expandedBySymbol.get(symbol);
-    const secSum = params.secSummary?.data?.[symbol];
+    const raw = params.secSummary?.data?.[symbol];
+    const secSum = raw ? { ...params.secSummary?.recordDefaults, ...raw } : undefined;
     const profilePath = join(params.publicDataDir, 'company-profiles', `${symbol}.json`);
-    const profileData = readOptionalJsonFile<V1CompanyProfile>(profilePath);
+    const profile = readOptionalJsonFile<V1CompanyProfile>(profilePath);
+    const profileData = profile?.symbol === symbol ? profile : null;
     const sicRaw = params.secFiscalHistory?.issuerSic?.[symbol];
     const financialKind = inferFinancialKind(sicRaw, row.sector);
 
@@ -601,8 +612,20 @@ export function buildStockDossiers(params: {
     const latestAnnual = annual.at(-1) ?? null;
 
     const reportingCurrency = row.market === 'KR' ? 'KRW' : 'USD';
+    const form = nonEmptyStringOrNull(secSum?.form);
+    const currency = nonEmptyStringOrNull(secSum?.reportingCurrency);
+    const amounts = isRecord(secSum?.reportedAmounts) ? secSum.reportedAmounts : null;
+    const periodEnd = asIsoDay(secSum?.fiscalPeriodEnd);
+    const stale = (isRecord(secSum?.quality) && secSum.quality.stale === true) ||
+      (!!periodEnd && Date.parse(row.asOf) - Date.parse(periodEnd) > 550 * 86400000);
+    const reported = amounts && periodEnd && currency && amounts.currency === currency && /^[A-Z]{3}$/.test(currency)
+      ? { currency, periodEnd, stale, revenue: finiteOrNull(amounts.revenue),
+          netIncome: finiteOrNull(amounts.netIncome), equity: finiteOrNull(amounts.equity) }
+      : undefined;
     const scaleCheck = checkSecScale({
-      reportingCurrency,
+      reportingCurrency: currency ?? reportingCurrency,
+      form,
+      sharesCheckFlag: nonEmptyStringOrNull(secSum?.sharesCheck),
       revenue: latestAnnual?.revenue ?? finiteOrNull(secSum?.revenue),
       netIncome: latestAnnual?.netIncome ?? finiteOrNull(secSum?.netIncome),
       sharesOutstanding: latestAnnual?.shares ?? positiveOrNull(secSum?.sharesOutstanding),
@@ -614,6 +637,13 @@ export function buildStockDossiers(params: {
 
     const cikRaw = nonEmptyStringOrNull(secSum?.cik);
     const filings = parseFilings(secSum?.recentFilings, cikRaw, symbol);
+    const accession = nonEmptyStringOrNull(secSum?.accession);
+    const filedAt = asIsoDay(secSum?.filedAt);
+    if (form && filedAt && accession && /^\d{10}-\d{2}-\d{6}$/.test(accession)
+        && !filings.some((item) => item.accession === accession)) {
+      filings.push(...parseFilings([[filedAt, form, '', accession].join('|')], cikRaw, symbol));
+      filings.sort((a, b) => b.filedAt.localeCompare(a.filedAt));
+    }
     const directCatalysts = params.allCatalysts.filter((c) => c.symbols.includes(symbol));
     const filingCatalysts = briefsBySymbol.get(symbol) ?? [];
     const catalysts = filterAndDedupeCatalysts([...filingCatalysts, ...directCatalysts], 12);
@@ -670,14 +700,19 @@ export function buildStockDossiers(params: {
     ].slice(0, 6);
     const issuesAngles = [
       ...toStringArray(profileData?.debate?.decides),
+      ...(Array.isArray(profileData?.debate?.decides) ? profileData.debate.decides.flatMap((item) => {
+        if (!isRecord(item) || !nonEmptyStringOrNull(item.what)) return [];
+        return [[nonEmptyStringOrNull(item.when), item.what].filter(Boolean).join(' · ')];
+      }) : []),
       ...toStringArray(profileData?.trading?.conditions),
     ].slice(0, 6);
 
-    const anomalies: string[] = [...scaleCheck.issues];
-    if (profileData?.unverified?.length) {
-      anomalies.push(...profileData.unverified.slice(0, 3));
-    }
-
+    const anomalies = secSum ? [...scaleCheck.issues] : [];
+    const staleAnnual = latestAnnual && (latestAnnual.periodEnd > row.asOf ||
+      Date.parse(row.asOf) - Date.parse(latestAnnual.periodEnd) > 550 * 86400000 ||
+      (!!periodEnd && periodEnd > latestAnnual.periodEnd));
+    if (stale || staleAnnual) anomalies.push('stale_statement');
+    const verified = !!secSum && row.market === 'US' && !!latestAnnual && !stale && !staleAnnual && scaleCheck.scaleVerified;
     const dossier = StockDossierSchema.parse({
       schemaVersion: SNAPSHOT_SCHEMA_VERSION,
       symbol,
@@ -699,6 +734,7 @@ export function buildStockDossiers(params: {
         peers,
       },
       catalysts,
+      research: researchNotes(profileData),
       thesisAngles: {
         bull: bullAngles,
         bear: bearAngles,
@@ -706,18 +742,21 @@ export function buildStockDossiers(params: {
       },
       financials: {
         currency: reportingCurrency,
-        reportingBasis: row.market === 'KR' ? 'K-IFRS' : annual.length > 0 ? 'US-GAAP' : 'unknown',
+        reportingBasis: secSum?.accountingStandard === 'IFRS' ? 'IFRS'
+          : secSum?.accountingStandard === 'US-GAAP' ? 'US-GAAP' : 'unknown',
+        reported,
+        monthlySales: monthlySales(symbol, params.twMonthlyRevenue),
         ttm: null,
         annual,
         quarterly,
-        scaleVerified: row.market === 'US' && annual.length > 0 ? scaleCheck.scaleVerified : false,
+        scaleVerified: verified,
         anomalies,
       },
       reverseDcfInputs: buildReverseDcfInputs({
         row,
         annual,
         financialKind,
-        scaleVerified: scaleCheck.scaleVerified,
+        scaleVerified: verified,
         secSummary: secSum,
       }),
       dupont: buildDupontSnapshot(annual),

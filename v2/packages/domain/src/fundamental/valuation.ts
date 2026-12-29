@@ -1,7 +1,6 @@
 import {
   isFiniteNumber,
   isIsoDay,
-  type CurrencyCode,
   type FinancialPeriod,
   type IsoDay,
 } from '@aio/contracts';
@@ -10,7 +9,7 @@ import { THRESHOLDS } from '../rules/thresholds';
 const DAY_MS = 86_400_000;
 
 export interface SecScaleCheckInput {
-  readonly reportingCurrency: CurrencyCode;
+  readonly reportingCurrency: string;
   readonly form?: string | null;
   readonly revenue: number | null;
   readonly netIncome: number | null;
@@ -19,7 +18,7 @@ export interface SecScaleCheckInput {
   readonly fiscalPeriodEnd: IsoDay | null;
   readonly price?: number | null;
   readonly avgDailyDollarVolume?: number | null;
-  readonly sharesCheckFlag?: 'ok' | 'scale-mismatch' | 'unknown';
+  readonly sharesCheckFlag?: string | null;
 }
 
 export interface SecScaleCheckResult {
@@ -37,7 +36,7 @@ export function checkSecScale(input: SecScaleCheckInput): SecScaleCheckResult {
   const F = THRESHOLDS.fundamental;
   const issues: string[] = [];
 
-  if (input.sharesCheckFlag === 'scale-mismatch') {
+  if (input.sharesCheckFlag && !['consistent', 'ok'].includes(input.sharesCheckFlag)) {
     issues.push('shares_scale_mismatch');
   }
 
@@ -45,8 +44,8 @@ export function checkSecScale(input: SecScaleCheckInput): SecScaleCheckResult {
     issues.push('reporting_currency_non_usd');
   }
 
-  if (input.form && /^20-F(\/A)?$/i.test(input.form.trim())) {
-    issues.push('foreign_ordinary_share_form_20f');
+  if (input.form && /^(20|40)-F(\/A)?$/i.test(input.form.trim())) {
+    issues.push(input.form.startsWith('40') ? 'foreign_ordinary_share_form_40f' : 'foreign_ordinary_share_form_20f');
   }
 
   if (isFiniteNumber(input.revenue) && input.revenue > 0 && isFiniteNumber(input.netIncome)) {
@@ -92,6 +91,7 @@ export function checkSecScale(input: SecScaleCheckInput): SecScaleCheckResult {
     'shares_scale_mismatch',
     'reporting_currency_non_usd',
     'foreign_ordinary_share_form_20f',
+    'foreign_ordinary_share_form_40f',
     'shares_period_gap_exceeds_400d',
     'implied_daily_turnover_out_of_bounds',
     'non_positive_shares',

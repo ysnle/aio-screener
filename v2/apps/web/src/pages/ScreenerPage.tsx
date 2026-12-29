@@ -682,7 +682,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       ) : null}
 
       {/* Main Split Workbench */}
-      <div className="relative flex min-h-[min(18rem,55dvh)] flex-1 overflow-hidden">
+      <div className="relative flex min-h-[min(18rem,55dvh)] max-md:min-h-[max(22rem,62dvh)] flex-1 overflow-hidden">
         {builderOpen ? (
           <ScreenerFilterBuilderDrawer
             rules={rules}

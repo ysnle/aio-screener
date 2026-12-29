@@ -484,7 +484,7 @@ function main(): void {
     rawGlossary,
   });
 
-  // 8. On-demand stock dossiers (top 80 US/KR including all priority symbols).
+  // 8. On-demand stock dossiers (one file per registered symbol).
   const dossiers = buildStockDossiers({
     publicDataDir,
     asOf: usSession,
@@ -497,7 +497,7 @@ function main(): void {
     consensusEstimates: v1ConsensusEstimates,
     allCatalysts,
     retDatesByMarket: screenerBundle.core.retDatesByMarket,
-    targetCount: 80,
+    twMonthlyRevenue: v1TwMonthlyRevenue,
   });
 
   // 9. Write all validated snapshot files and compute exact SHA-256 + raw/gzip sizes.

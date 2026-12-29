@@ -76,16 +76,7 @@ export function FinancialMetricChart({
   points,
 }: FinancialMetricChartProps) {
   const validVals = points.map((p) => p.value).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
-  if (validVals.length === 0) {
-    return (
-      <div className="aio-card p-4">
-        <div className="text-[12px] font-semibold text-[var(--text-secondary)]">{title}</div>
-        <div className="flex h-[126px] items-center justify-center text-[12px] text-[var(--text-muted)]">
-          공시 자료 없음
-        </div>
-      </div>
-    );
-  }
+  if (validVals.length === 0) return null;
 
   const max = Math.max(0, ...validVals);
   const min = Math.min(0, ...validVals);
