@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-29T04:52:01.242Z",
-  "attemptedAt": "2026-12-29T04:52:01.242Z",
-  "lastSuccessfulAt": "2026-12-29T04:52:01.242Z",
+  "generatedAt": "2026-12-29T05:22:06.158Z",
+  "attemptedAt": "2026-12-29T05:22:06.158Z",
+  "lastSuccessfulAt": "2026-12-29T05:22:06.158Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-15T04:51:55.563Z",
-  "until": "2026-12-29T04:51:55.563Z",
+  "since": "2026-12-15T05:22:00.579Z",
+  "until": "2026-12-29T05:22:00.579Z",
   "current24hWindow": {
     "start": "2026-12-27T23:00:00.000Z",
     "end": "2026-12-28T23:00:00.000Z",
@@ -85,9 +85,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 877,
+      "count": 876,
       "freshCount": 19,
-      "eligibleTextCount": 850,
+      "eligibleTextCount": 849,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -104,20 +104,20 @@
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 21793
+      "lastPostId": 21794
     },
     {
       "channel": "HANAchina",
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 684,
-      "freshCount": 40,
-      "eligibleTextCount": 683,
+      "count": 681,
+      "freshCount": 39,
+      "eligibleTextCount": 680,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74771
+      "lastPostId": 74772
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,54 +137,56 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1743,
+  "count": 1739,
   "retainedItemCount": 425,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1743,
-    "eligibleTextCount": 1715,
+    "observedCount": 1739,
+    "eligibleTextCount": 1711,
     "mediaOnlyCount": 28,
-    "mediaAttachedCount": 671,
-    "photoPostCount": 566,
+    "mediaAttachedCount": 668,
+    "photoPostCount": 563,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 399,
-    "broadSignalCount": 766,
+    "highSignalCount": 396,
+    "broadSignalCount": 763,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 21.5,
-    "selectedOfObservedPct": 21.1,
+    "selectedOfObservedPct": 21.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 680,
-    "semi": 534,
-    "macro": 268,
-    "kr-market": 67,
-    "flows": 37,
-    "equity": 72,
+    "earnings": 154,
+    "ai-policy": 222,
+    "market-note": 679,
+    "semi": 532,
+    "macro": 267,
+    "kr-market": 65,
+    "flows": 36,
+    "equity": 71,
     "media-only": 27,
     "geo": 202,
     "japan": 61,
-    "earnings": 153,
-    "ai-policy": 223,
-    "power": 214,
+    "power": 213,
     "healthcare": 81,
-    "credit": 61,
+    "credit": 60,
     "optical": 11,
     "insider": 3,
     "crypto": 1
   },
   "tickerCounts": {
+    "BCS": 3,
+    "272210.KS": 1,
     "005930.KS": 49,
     "000660.KS": 42,
     "6981.T": 1,
-    "NVDA": 184,
+    "NVDA": 183,
     "TSM": 30,
-    "GOOG": 60,
+    "GOOG": 59,
     "MU": 74,
     "HUT": 1,
     "AVGO": 20,
@@ -192,14 +194,14 @@
     "SNDK": 6,
     "TTE": 1,
     "BE": 2,
-    "AMD": 19,
+    "AMD": 18,
     "MSFT": 26,
-    "ORCL": 12,
+    "ORCL": 11,
     "LLY": 4,
     "CRWV": 2,
     "QCOM": 1,
     "TSLA": 30,
-    "AMZN": 50,
+    "AMZN": 49,
     "BIDU": 1,
     "ADBE": 1,
     "GOOGL": 1,
@@ -211,7 +213,7 @@
     "CRM": 1,
     "WULF": 1,
     "AAPL": 12,
-    "META": 9,
+    "META": 8,
     "HOOD": 1,
     "BKNG": 1,
     "MTCH": 1,
@@ -234,7 +236,6 @@
     "PLTR": 7,
     "IONQ": 2,
     "042700.KS": 1,
-    "BCS": 2,
     "T": 2,
     "ZS": 1,
     "066570.KS": 1,
@@ -262,19 +263,19 @@
     "ASX": 1
   },
   "themes": [
-    "Market Notes (680 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:...",
-    "Semiconductors/Memory (534 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
-    "Macro/Rates (268 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
-    "AI Policy/Export Controls (223 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. •...",
-    "AI Power/Grid (214 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Market Notes (679 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:...",
+    "Semiconductors/Memory (532 posts in 14-day research window): UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의...",
+    "Macro/Rates (267 posts in 14-day research window): >>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC...",
+    "AI Policy/Export Controls (222 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. •...",
+    "AI Power/Grid (213 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (202 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (153 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (154 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (81 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 184,
+      "count": 183,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     },
     {
@@ -284,18 +285,18 @@
     },
     {
       "key": "GOOG",
-      "count": 60,
-      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
-    },
-    {
-      "key": "AMZN",
-      "count": 50,
+      "count": 59,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "005930.KS",
       "count": 49,
       "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
+    },
+    {
+      "key": "AMZN",
+      "count": 49,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
       "key": "000660.KS",
@@ -324,13 +325,13 @@
     },
     {
       "key": "AMD",
-      "count": 19,
+      "count": 18,
       "text": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
-      "key": "ORCL",
+      "key": "AAPL",
       "count": 12,
-      "text": "애널리스트 평가 투자의견 상향 • 이노베이티브 인더스트리얼 프로퍼티스 (IIPR) - 파이퍼 샌들러 | Underweight → Neutral - 목표주가: $46 - 상승여력: +6.7% - 최근 주가..."
+      "text": "댄 아이브스가 선정한 2027년 최선호 기술주 5개 “현재 주식시장은 AI 혁명의 인프라 구축에 핵심적인 역할을 하는 일부 기술 기업들의 향후 성장 궤적을 주가에 제대로 반영하지 못하고 있다.” 1...."
     }
   ],
   "categories": [
@@ -340,7 +341,7 @@
       "topics": [
         "macro"
       ],
-      "count": 268,
+      "count": 267,
       "focus": ">>대만 3대 은행 전망 : 메모리 가격·Neocloud 자금조달·Fed 금리, 2027년 금융시장 3대 변수 (대만공상시보) •Cathay United Bank, Taipei Fubon Bank, CTBC..."
     },
     {
@@ -358,7 +359,7 @@
       "topics": [
         "credit"
       ],
-      "count": 61,
+      "count": 60,
       "focus": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등 AI 관련주 투자로 상반기 439% 수익률을 기록했으나, 주요 종목 급락과 공매도 손실로 최대 낙폭이..."
     },
     {
@@ -367,7 +368,7 @@
       "topics": [
         "semi"
       ],
-      "count": 534,
+      "count": 532,
       "focus": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더 까다로워지지만, 단기 반등 여건은 형성 반도체 재고 사이클이 후반부에 진입하고, AI 투자자들의 관심도 공급 측면의..."
     },
     {
@@ -385,7 +386,7 @@
       "topics": [
         "power"
       ],
-      "count": 214,
+      "count": 213,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -394,7 +395,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 223,
+      "count": 222,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 제미나이(Gemini)에 암호 기술 해독 관련 악용을 방지하기 위한 안전장치를 도입 중. •..."
     },
     {
@@ -403,7 +404,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 67,
+      "count": 65,
       "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을 기록. 2027년 1월 증시 상승을 위한 두 가지 조건 ① 미국 투자등급(IG) 기술기업 신용스프레드 하락..."
     },
     {
@@ -412,7 +413,7 @@
       "topics": [
         "equity"
       ],
-      "count": 72,
+      "count": 71,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -430,7 +431,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 153,
+      "count": 154,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -457,7 +458,7 @@
       "topics": [
         "flows"
       ],
-      "count": 37,
+      "count": 36,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -475,7 +476,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 680,
+      "count": 679,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     }
   ],
@@ -1664,6 +1665,30 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74772",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74772",
+      "datetime": "2026-12-29T05:16:45.000Z",
+      "localDateKst": "2026-12-29",
+      "tags": [
+        "earnings",
+        "ai-policy"
+      ],
+      "lead": 1,
+      "score": 54,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 2,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [
+        "BCS"
+      ],
+      "summary": ">>매출 1달러 벌 때마다 컴퓨팅 비용으로 1.17달러 지출? Barclays, Anthropic의 현금 소진 우려 경고 •Barclays는 Anthropic의 2028년 매출이 2,753억 달러에 달할..."
+    },
+    {
       "id": "bornlupin/21793",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21793",
@@ -2392,14 +2417,13 @@
       "datetime": "2026-12-28T07:57:42.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi"
+        "macro"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(요약) 골드만삭스의 2027년 미국 경제 전망: AI발 물가 압력 완화, Fed 11월 금리 인하 전환, 경기침체 확률 20% •미국 경제 성장 : 골드만삭스는 2027년 미국 GDP 성장률을 약 2%로..."
+      "summary": ">>(요약) 골드만삭스의 2027년 미국 경제 전망: AI발 물가 압력 완화, Fed 11월 금리 인하 전환, 경기침체 확률 20% •미국 경제 성장 : 골드만삭스는 2027년 미국 GDP 성장률을 약 2%로...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74729",
@@ -5375,18 +5399,15 @@
       "datetime": "2026-12-24T01:08:00.000Z",
       "localDateKst": "2026-12-24",
       "tags": [
-        "semi",
-        "kr-market",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 68,
       "hasText": true,
+      "summary": "로이터) SK하이닉스, AI·반도체 산업에 100억 달러 투자 SK하이닉스는 2027년 AI 및 반도체 산업의 투자 기회를 확보하기 위해 외부 운용 펀드를 통해 100억 달러(약 13조4,000억원)를 투자...",
       "tickers": [
         "NVDA",
         "000660.KS"
-      ],
-      "summary": "로이터) SK하이닉스, AI·반도체 산업에 100억 달러 투자 SK하이닉스는 2027년 AI 및 반도체 산업의 투자 기회를 확보하기 위해 외부 운용 펀드를 통해 100억 달러(약 13조4,000억원)를 투자..."
+      ]
     },
     {
       "id": "HANAchina/74504",
@@ -5606,23 +5627,6 @@
       "summary": ">>미국 물가 상승 압력 확대에 물가연동채권(TIPS) 수요 강세 •미국 재무부는 수요일 240억 달러 규모의 5년 만기 물가연동국채(TIPS) 입찰을 실시, 낙찰 실질금리는 2.712%로 2008년 10월...",
       "lead": 1,
       "tickers": []
-    },
-    {
-      "id": "HANAchina/74493",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74493",
-      "datetime": "2026-12-23T22:45:29.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "semi"
-      ],
-      "score": 51,
-      "hasText": true,
-      "summary": ">>SK하이닉스, 신설 AI·반도체 투자펀드에 100억 달러 출자 •SK하이닉스는 AI 산업의 장기 성장에 따른 수혜를 확보하고 투자수익률을 높이기 위해 AI 및 반도체 투자펀드에 13.4조 원(100억...",
-      "lead": 1,
-      "tickers": [
-        "000660.KS"
-      ]
     },
     {
       "id": "insidertracking/72346",
@@ -8731,14 +8735,13 @@
       "datetime": "2026-12-28T07:57:42.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi"
+        "macro"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>(요약) 골드만삭스의 2027년 미국 경제 전망: AI발 물가 압력 완화, Fed 11월 금리 인하 전환, 경기침체 확률 20% •미국 경제 성장 : 골드만삭스는 2027년 미국 GDP 성장률을 약 2%로..."
+      "summary": ">>(요약) 골드만삭스의 2027년 미국 경제 전망: AI발 물가 압력 완화, Fed 11월 금리 인하 전환, 경기침체 확률 20% •미국 경제 성장 : 골드만삭스는 2027년 미국 GDP 성장률을 약 2%로...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74729",
