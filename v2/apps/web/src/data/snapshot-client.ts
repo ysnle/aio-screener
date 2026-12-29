@@ -295,6 +295,13 @@ export async function loadScreenerCore(snapshotId: string, signal?: AbortSignal)
   return res;
 }
 
+export async function loadStockLookup(snapshotId: string, signal?: AbortSignal): Promise<ScreenerSnapshot> {
+  const relPath = snapshotRelPath(snapshotId, 'screener-lookup.json');
+  const res = await fetchValidatedJson('lookup:' + snapshotId, relPath, ScreenerSnapshotSchema, { signal });
+  if (!res || res.snapshotId !== snapshotId) throw new SnapshotLoadError('schema', relPath, '확장 종목의 자료 시점이 일치하지 않습니다.');
+  return res;
+}
+
 export async function loadThemes(snapshotId: string, signal?: AbortSignal): Promise<ThemesSnapshot> {
   const relPath = snapshotRelPath(snapshotId, 'themes.json');
   const res = await fetchValidatedJson(`themes:${snapshotId}`, relPath, ThemesSnapshotSchema, { signal });

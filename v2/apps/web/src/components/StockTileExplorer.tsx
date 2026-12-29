@@ -37,7 +37,7 @@ export function StockTileExplorer({
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('US');
   const [sectorFilter, setSectorFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<TileSort>('mcap');
-  const [showAll, setShowAll] = useState(false);
+  const [limit, setLimit] = useState(36);
 
   const watchedSet = useMemo(() => {
     const s = new Set<string>();
@@ -67,18 +67,23 @@ export function StockTileExplorer({
     return map;
   }, [calendarAhead, todayKst]);
 
-  // Rank within each market by market cap
+  const sessions = useMemo(() => {
+    const latest = { US: '', KR: '' };
+    for (const r of rows) if (r.asOf > latest[r.market]) latest[r.market] = r.asOf;
+    return latest;
+  }, [rows]);
+  // Rank only rows from the same market session.
   const mcapRankBySymbol = useMemo(() => {
     const map = new Map<string, number>();
     for (const mkt of ['US', 'KR'] as const satisfies readonly MarketCode[]) {
       const ranked = rows
-        .filter((r) => r.market === mkt && r.mcap !== null)
+        .filter((r) => r.market === mkt && r.asOf === sessions[mkt] && r.mcap !== null)
         .slice()
         .sort((a, b) => (b.mcap ?? 0) - (a.mcap ?? 0));
       ranked.forEach((r, idx) => map.set(r.symbol.toUpperCase(), idx + 1));
     }
     return map;
-  }, [rows]);
+  }, [rows, sessions]);
 
   const marketScopedRows = useMemo(() => {
     if (marketFilter === 'WATCHED') {
@@ -108,13 +113,19 @@ export function StockTileExplorer({
       : marketScopedRows.filter((r) => sectorFilter === 'ALL' || r.sector === sectorFilter);
 
     return base.slice().sort((a, b) => {
+      if (q) {
+        const exact = (r: typeof a) => r.symbol.toLowerCase() === q || r.name.toLowerCase() === q;
+        if (exact(a) !== exact(b)) return exact(a) ? -1 : 1;
+      }
+      const delayedA = a.asOf < sessions[a.market], delayedB = b.asOf < sessions[b.market];
+      if (delayedA || delayedB) return delayedA === delayedB ? a.symbol.localeCompare(b.symbol) : delayedA ? 1 : -1;
       if (sortBy === 'ret1d') return (b.ret1d ?? -999) - (a.ret1d ?? -999);
       if (sortBy === 'factor') return (b.rankPercentile ?? -1) - (a.rankPercentile ?? -1);
       return (b.mcap ?? -1) - (a.mcap ?? -1);
     });
-  }, [deferredQuery, marketScopedRows, rows, sectorFilter, sortBy]);
+  }, [deferredQuery, marketScopedRows, rows, sectorFilter, sessions, sortBy]);
 
-  const visible = showAll ? filtered.slice(0, 150) : filtered.slice(0, 36);
+  const visible = filtered.slice(0, limit);
 
   return (
     <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-4 p-4 sm:p-5">
@@ -123,10 +134,10 @@ export function StockTileExplorer({
         <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
           <div>
             <h2 className="m-0 text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-              종목 분석 · 탐색 매트릭스
+              종목 분석
             </h2>
             <p className="mt-1 mb-0 text-[12.5px] text-[var(--text-secondary)]">
-              타일을 클릭하면 개요·차트·재무·역 DCF·투자 논지 워크스페이스로 바로 이동합니다.
+              {rows.length.toLocaleString('ko-KR')}종목에서 기업명이나 티커를 검색하세요. 종목별로 공시와 분석 범위가 다릅니다.
             </p>
           </div>
 
@@ -134,7 +145,12 @@ export function StockTileExplorer({
             onSubmit={(e) => {
               e.preventDefault();
               const clean = query.trim().toUpperCase();
-              if (clean) navigate(`/stock/${encodeURIComponent(clean)}`);
+              const matches = rows.filter(r => r.name.toUpperCase() === clean);
+              const exact = rows.find(r => r.symbol === clean) ?? (matches.length === 1 ? matches[0] : undefined);
+              if (exact) navigate('/stock/' + encodeURIComponent(exact.symbol));
+              else if (!matches.length && /^[A-Z][A-Z0-9.-]{0,14}$/.test(clean) && !rows.some(r => r.name.toUpperCase().includes(clean))) {
+                navigate('/stock/' + encodeURIComponent(clean) + '?tab=chart');
+              }
             }}
             className="flex w-full gap-2 lg:w-[420px]"
           >
@@ -175,7 +191,7 @@ export function StockTileExplorer({
                   onClick={() => {
                     setMarketFilter(id);
                     setSectorFilter('ALL');
-                    setShowAll(false);
+                    setLimit(36);
                   }}
                   className={`cursor-pointer rounded-[6px] border-0 px-2.5 py-1 font-semibold ${
                     marketFilter === id
@@ -356,6 +372,7 @@ export function StockTileExplorer({
 
                     <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--border-subtle)]/70 pt-2 text-[10.5px] text-[var(--text-muted)]">
                       <div className="flex flex-wrap items-center gap-1">
+                        <span>{r.asOf}{r.asOf < sessions[r.market] ? ' · 지연' : ''}</span>
                         {earn ? (
                           <StatusBadge tone="warn" className="px-1.5 py-0 text-[10px]">
                             <CalendarClock className="h-2.5 w-2.5" />
@@ -382,14 +399,14 @@ export function StockTileExplorer({
               })}
             </div>
 
-            {!showAll && filtered.length > 36 ? (
+            {filtered.length > limit ? (
               <div className="mt-4 text-center">
                 <button
                   type="button"
-                  onClick={() => setShowAll(true)}
+                  onClick={() => setLimit(n => n + 72)}
                   className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-[12.5px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
-                  더 보기 ({Math.min(150, filtered.length)}종목까지 펼치기)
+                  더 보기 ({Math.min(limit + 72, filtered.length)}종목까지 펼치기)
                 </button>
               </div>
             ) : null}

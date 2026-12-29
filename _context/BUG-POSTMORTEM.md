@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3143 - v61.22 - 확장 유니버스·한국 기업의 손익 누락 및 배포 인증 목록 불일치 (2026-12-29)
+
+- symptom/reproduction: 수집된 확장 종목이 차트 전용으로 열리고 한국 기업 자료가 비었다. 사전 검사와 인증에서 서로 다른 실행 목록을 받아 갱신을 거절했다.
+- root_cause: 분석과 순위의 범위를 구분하지 못했고 한국 기준 손익 생산이 없었다. CI 실행 목록을 재조회했고 원본 503 응답을 재시도하지 않았다.
+- fix: 검색용 분리 파일과 상세, 원화 사업보고서와 상장법인 목록을 연결한다. 검증된 push 실행 ID를 전달하고 첫 부모 계보와 직접 대조한다. 동일 커밋 원본 조회에만 제한 재시도한다.
+- violated_rule: R670 거래일과 자료 범위 구분, P1952 동일 코드 검증
+- prevention: 모의 인증 실행과 계보·출처 검증, 거래소와 법인명·원화·접수번호·변환 단위 검사
+- verification/residual: 확장 종목 변환 대조 및 영향 범위 QA, 실제 배포는 CI와 외부 검사에서 확인
+- files: scripts/lib/kr-issuer-reference.mjs, v2/apps/web/src/pages/stock/EvidenceLens.tsx, .github/workflows/ci.yml, scripts/ci-external-pipeline-check.mjs, scripts/ci-release-source-check.mjs, scripts/fixtures/pipeline-semantics/producers.mjs, scripts/producer/screener.mjs, scripts/resolve-release-source.mjs, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/breadth-builder.ts, v2/apps/pipeline/src/lib/dossiers-builder.test.ts, v2/apps/pipeline/src/lib/dossiers-builder.ts, v2/apps/pipeline/src/lib/screener-builder.ts, v2/apps/web/src/App.tsx, v2/apps/web/src/components/StockTileExplorer.tsx, v2/apps/web/src/data/hooks.ts, v2/apps/web/src/data/snapshot-client.ts, v2/apps/web/src/pages/StockPage.tsx, v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/web/src/pages/stock/StockFinancialsTab.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/packages/contracts/src/snapshot.ts
+
 ## P3142 - v61.22 - 기업 상세 80종목 제한과 해외 공시·조사 근거 누락 (2026-12-29)
 
 - symptom/reproduction: TSM에서 연간 자료 없음이 자본잠식으로 오인되며 해외 보통주 수와 ADR 가격이 결합됐다. AI는 과거 매출과 100배 CAGR을 받았다.

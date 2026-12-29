@@ -8,6 +8,20 @@ const yieldsFor = async (load, quarters) => {
 };
 
 export const cases = [
+  { id: 'v61.22', name: 'KIND and OpenDART join only exact market and issuer with one receipt and won amounts', run: async ({ load }) => {
+    const { parseListings, parseComparisons } = await load('scripts/lib/kr-issuer-reference.mjs');
+    const listing = '<tr><td>샘플</td><td>유가</td><td>000001</td><td>식품</td><td>음료</td></tr>';
+    const registry = parseListings(listing);
+    const page = '<th>회사명</th><th>매출액</th><th>자산총계</th><tr><td><span class="tagCom_kospi"></span><span onclick="openCorpInfo(\'12345678\')">샘플</span>(원,12월결산)</td>' +
+      ['1,000','0'].map(value => '<td><a onclick="openReportViewerDetail(\'20260315000001\')">' + value + '</a></td>').join('') +
+      '</tr><div class="page_info">[1/1]</div>';
+    const records = (html, map = registry) => parseComparisons(html, map, 2025).records;
+    assert.deepEqual(records(page), [{ symbol: '000001.KS', receipt: '20260315000001', periodEnd: '2025-12-31', revenue: 1000, assets: 0 }]);
+    for (const variant of [page.replace('kospi', 'kosdaq'), page.replace('원,', '백만원,'), page.replace('12월', '03월'),
+        page.replace('샘플', '샘플A'), page.replace('20260315000001', '20260315000002')]) assert.equal(records(variant).length, 0);
+    assert.equal(records(page, parseListings(listing + listing)).length, 0);
+    assert.throws(() => records('service error'));
+  } },
   { id: 'v59.52', name: 'scenario transitions compare the complete leader set, including entering and leaving ties without an id swap', run: async ({ load }) => {
     const { diffSnapshots } = await load('scripts/build-scenario-state.mjs');
     const items = ['a', 'b', 'c'].map((id) => ({ id, title: `Scenario ${id}`, met: 2, total: 4 }));

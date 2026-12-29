@@ -57,6 +57,7 @@ import { filterSessionAlignedScreenReadings, reconcileNotableMovers } from './li
 import { buildCalendarAhead } from './lib/calendar-ahead-builder';
 import {
   buildStockDossiers,
+  type KrIssuers,
   type V1ConsensusEstimatesFile,
   type V1EventBriefsFile,
   type V1SecFiscalHistoryFile,
@@ -126,7 +127,7 @@ function main(): void {
   // 1. Read v1 artifacts & canonical registries.
   const v1History = readJsonFile<V1HistoryInput>(join(publicDataDir, 'history.json'));
   const v1Data = readJsonFile<V1DataFile>(join(publicDataDir, 'data.json'));
-  const v1Screener = readJsonFile<V1ScreenerFile>(join(publicDataDir, 'screener.json'));
+  const v1Screener = readJsonFile<V1ScreenerFile & { krIssuers?: KrIssuers }>(join(publicDataDir, 'screener.json'));
   const v1MarketDay = readOptionalJsonFile<V1MarketDayFile>(join(publicDataDir, 'market-day.json'));
   const v1TodayVerdict = readOptionalJsonFile<V1TodayVerdictFile>(join(publicDataDir, 'today-verdict.json'));
   const v1MacroHistory = readOptionalJsonFile<V1MacroHistoryFile>(join(publicDataDir, 'macro-history.json'));
@@ -498,7 +499,32 @@ function main(): void {
     allCatalysts,
     retDatesByMarket: screenerBundle.core.retDatesByMarket,
     twMonthlyRevenue: v1TwMonthlyRevenue,
+    krIssuers: v1Screener.krIssuers,
   });
+
+  // Expanded listings are available to search and company pages only. Keep every ranking,
+  // benchmark and breadth denominator on its own original universe.
+  const reference = v1ScreenerExtended?.factorSessionDateByMarket?.US ? v1ScreenerExtended : null;
+  const identities = (reference?.identity ?? []).flatMap(item => {
+    const sym = item.sym;
+    if (!sym || !item.name || dossiers.has(sym) || !reference?.data?.[sym]) return [];
+    return [{ sym, name: item.name, ...(item.sector ? { sector: item.sector } : {}) }];
+  });
+  const lookup = reference && identities.length ? buildScreenerSnapshots({
+    snapshotId, fallbackAsOf: usSession, referenceOnly: true,
+    screenerFile: { ...reference, data: Object.fromEntries(identities.map(({ sym }) => [sym, reference.data![sym]!])) },
+    registries: { screenerDb: identities, krStockDb, themeMap, krThemeMap, koreanNames },
+    consensusRows: v1ConsensusEstimates?.rows,
+  }) : null;
+  if (lookup) {
+    const extra = buildStockDossiers({
+      publicDataDir, asOf: usSession, generatedAt, referenceOnly: true,
+      screenerRows: lookup.core.rows, expandedBySymbol: lookup.expandedBySymbol,
+      secSummary: readOptionalJsonFile<V1SecSummaryFile>(join(publicDataDir, 'sec-fundamentals-extended.json')),
+      secFiscalHistory: null, eventBriefs: v1EventBriefs, consensusEstimates: v1ConsensusEstimates, allCatalysts,
+    });
+    for (const [symbol, dossier] of extra) dossiers.set(symbol, dossier);
+  }
 
   // 9. Write all validated snapshot files and compute exact SHA-256 + raw/gzip sizes.
   const manifestFiles: Record<string, SnapshotFileEntry> = {};
@@ -520,6 +546,7 @@ function main(): void {
   const histStats = recordFile('history.json', history, true);
   const briefStats = recordFile('brief.json', brief, true);
   const newsArchiveStats = recordFile('news-archive.json', newsArchive, false);
+  if (lookup) recordFile('screener-lookup.json', lookup.core, false);
   const screenerStats = recordFile('screener-core.json', screenerBundle.core, true);
   const themesStats = recordFile('themes.json', themes, true);
   const libraryStats = recordFile('library.json', libraryBundle.library, true);

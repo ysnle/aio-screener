@@ -1,3 +1,4 @@
+import { krIssuerReference } from '../lib/kr-issuer-reference.mjs';
 // Core screener lane (refresh-screener.yml): universe, price factors, SEC/FMP fundamentals, ticker news, screener.json.
 // Split out of scripts/fetch-data.mjs (pipeline redesign, 2026-10-19); fetch-data.mjs keeps the run order and re-exports
 // every name it exported before.
@@ -834,7 +835,9 @@ export async function enrichScreener() {
     }
   } catch { /* weights not collected yet: the map falls back to shares x close */ }
 
+  const krIssuers = await krIssuerReference(new Set(Object.keys(data)), previousArtifact?.krIssuers);
   const payload = {
+    ...(krIssuers ? { krIssuers } : {}),
     asOf: new Date().toISOString(),
     factorObservedAt: breadth.segments.all.observedAt,
     // factorObservedAt은 그 세션 일봉의 **바 시작**이며 종가 기반 팩터의 관측시각이 아니다.

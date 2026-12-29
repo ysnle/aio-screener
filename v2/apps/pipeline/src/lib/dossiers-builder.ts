@@ -27,7 +27,16 @@ import {
 import { catalystTime } from './catalyst-time';
 import { filterAndDedupeCatalysts } from '../noise-filter';
 
+export interface KrIssuers {
+  readonly companies?: Record<string, {
+    symbol: string; name: string; industry?: string; products?: string; listed?: string; asOf: string;
+    statement?: { receipt: string; periodEnd: string; asOf: string; revenue?: number; operatingIncome?: number;
+      netIncome?: number; assets?: number; equity?: number; liabilities?: number };
+  }>;
+}
+
 export interface V1SecSummaryFile {
+  readonly issuerSic?: Record<string, { sic?: string; description?: string }>;
   readonly recordDefaults?: Readonly<Record<string, unknown>>;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
@@ -489,6 +498,9 @@ function buildReverseDcfInputs(params: {
   } else if (!latest) {
     state = 'missing';
     reason = '연간 현금흐름 자료가 없습니다.';
+  } else if (fcf === null) {
+    state = 'missing';
+    reason = '영업현금흐름과 설비투자가 함께 확인되지 않아 역DCF를 계산하지 않았습니다.';
   } else if (!scaleVerified) {
     state = 'scale_mismatch';
     reason = '공시 통화·단위 또는 주식 수 정합성 검증을 통과하지 못했습니다.';
@@ -565,6 +577,8 @@ export function buildStockDossiers(params: {
   readonly consensusEstimates?: V1ConsensusEstimatesFile | null;
   readonly allCatalysts: readonly CatalystItem[];
   readonly retDatesByMarket?: Readonly<Record<string, readonly IsoDay[]>>;
+  readonly krIssuers?: KrIssuers;
+  readonly referenceOnly?: boolean;
   readonly twMonthlyRevenue?: Record<string, unknown> | null;
 }): Map<string, StockDossier> {
   const briefsBySymbol = new Map<string, CatalystItem[]>();
@@ -595,12 +609,16 @@ export function buildStockDossiers(params: {
     const symbol = row.symbol;
     if (!/^[A-Z0-9][A-Z0-9.-]*$/.test(symbol) || dossiers.has(symbol)) throw new Error('Invalid stock key: ' + symbol);
     const expanded = params.expandedBySymbol.get(symbol);
+    const kr = params.krIssuers?.companies?.[symbol];
+    const krIssuer = row.market === 'KR' && kr?.symbol === symbol ? kr : undefined;
     const raw = params.secSummary?.data?.[symbol];
     const secSum = raw ? { ...params.secSummary?.recordDefaults, ...raw } : undefined;
     const profilePath = join(params.publicDataDir, 'company-profiles', `${symbol}.json`);
     const profile = readOptionalJsonFile<V1CompanyProfile>(profilePath);
     const profileData = profile?.symbol === symbol ? profile : null;
-    const sicRaw = params.secFiscalHistory?.issuerSic?.[symbol];
+    const sic = params.secSummary?.issuerSic?.[symbol];
+    const sicRaw = params.secFiscalHistory?.issuerSic?.[symbol] ??
+      (sic?.sic ? sic.sic + '|' + (sic.description ?? '') : undefined);
     const financialKind = inferFinancialKind(sicRaw, row.sector);
 
     const annual = parseAnnualHistory(
@@ -608,7 +626,16 @@ export function buildStockDossiers(params: {
       params.secFiscalHistory?.debtBasis?.[symbol],
       params.secFiscalHistory?.debtCurrent?.[symbol],
     );
-    const quarterly = parseQuarterlyHistory(params.secFiscalHistory?.quarters?.[symbol]);
+    // Extended SEC rows store one FY, with no cash-flow series. Never invent cash or shares.
+    const fy = asIsoDay(secSum?.fiscalPeriodEnd);
+    if (params.referenceOnly && fy && fy <= row.asOf && secSum?.reportingCurrency === 'USD'
+        && (finiteOrNull(secSum.revenue) !== null || finiteOrNull(secSum.netIncome) !== null)) {
+      const [period] = parseAnnualHistory(fy, undefined, undefined);
+      if (period) annual.push({ ...period, revenue: finiteOrNull(secSum.revenue), netIncome: finiteOrNull(secSum.netIncome),
+        equity: finiteOrNull(secSum.equity), filedAt: asIsoDay(secSum.filedAt) });
+    }
+    const quarterly = parseQuarterlyHistory(params.secFiscalHistory?.quarters?.[symbol] ??
+      (params.referenceOnly && secSum?.reportingCurrency === 'USD' ? nonEmptyStringOrNull(secSum.quarterHistory) ?? undefined : undefined));
     const latestAnnual = annual.at(-1) ?? null;
 
     const reportingCurrency = row.market === 'KR' ? 'KRW' : 'USD';
@@ -664,7 +691,7 @@ export function buildStockDossiers(params: {
       params.retDatesByMarket?.[row.market],
     );
     const myThemes = new Set(row.themes);
-    const peers = params.screenerRows
+    const peers = !myThemes.size && !row.sector ? [] : params.screenerRows
       .filter((p) => p.symbol !== symbol && p.market === row.market)
       .map((p) => {
         let sharedThemes = 0;
@@ -712,7 +739,7 @@ export function buildStockDossiers(params: {
       Date.parse(row.asOf) - Date.parse(latestAnnual.periodEnd) > 550 * 86400000 ||
       (!!periodEnd && periodEnd > latestAnnual.periodEnd));
     if (stale || staleAnnual) anomalies.push('stale_statement');
-    const verified = !!secSum && row.market === 'US' && !!latestAnnual && !stale && !staleAnnual && scaleCheck.scaleVerified;
+    const verified = !params.referenceOnly && !!secSum && row.market === 'US' && !!latestAnnual && !stale && !staleAnnual && scaleCheck.scaleVerified;
     const dossier = StockDossierSchema.parse({
       schemaVersion: SNAPSHOT_SCHEMA_VERSION,
       symbol,
@@ -734,6 +761,8 @@ export function buildStockDossiers(params: {
         peers,
       },
       catalysts,
+      krIssuer,
+      referenceOnly: params.referenceOnly,
       research: researchNotes(profileData),
       thesisAngles: {
         bull: bullAngles,

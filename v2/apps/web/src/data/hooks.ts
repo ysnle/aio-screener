@@ -31,6 +31,7 @@ import {
   loadNewsArchive,
   loadScreenerCore,
   loadStockDossier,
+  loadStockLookup,
   loadThemes,
   SnapshotLoadError,
   type BootstrapSnapshot,
@@ -178,6 +179,12 @@ export function useScreenerData(snapshotId: string | null): DataResource<Screene
       freshness: atReadTime(pair.core.freshness, pair.core.asOf, Date.now()),
     }),
   );
+}
+
+export function useStockLookup(snapshotId: string | null): DataResource<ScreenerSnapshot> {
+  return useAsyncSnapshot(snapshotId ? 'lookup:' + snapshotId : null,
+    (signal) => loadStockLookup(snapshotId as string, signal),
+    (result) => ({ asOf: result.asOf }));
 }
 
 export function useThemesData(snapshotId: string | null): DataResource<ThemesSnapshot> {

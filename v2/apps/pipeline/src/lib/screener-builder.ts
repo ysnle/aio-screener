@@ -271,6 +271,7 @@ function latestConsensusFwdEpsBySymbol(
 export function buildScreenerSnapshots(params: {
   readonly snapshotId: string;
   readonly screenerFile: V1ScreenerFile;
+  readonly referenceOnly?: boolean;
   readonly registries: ScreenerBuildRegistries;
   readonly tradingHalts?: ScreenerSnapshot['tradingHalts'];
   readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
@@ -488,7 +489,7 @@ export function buildScreenerSnapshots(params: {
     });
   }
 
-  const rankedCoreRows = applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
+  const rankedCoreRows = params.referenceOnly ? baseRows : applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
     const ar = a.rankPercentile ?? -1;
     const br = b.rankPercentile ?? -1;
     if (ar !== br) return br - ar;

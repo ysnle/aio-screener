@@ -1,3 +1,4 @@
+import { EvidenceLens, isListedProduct } from './EvidenceLens';
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
@@ -65,6 +66,15 @@ export function StockOverviewTab({
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
+          {barsCount <= 1 && <section className="aio-card p-4">
+            <h3 className="m-0 text-[15px] font-bold">주가 위치 · {dossier.asOf}</h3>
+            <div className="my-3 flex flex-wrap gap-3 text-[13px] tabular">
+              {row?.vs50 != null && <span>50일선 대비 {row.vs50.toFixed(1)}%</span>}
+              {row?.vs200 != null && <span>200일선 대비 {row.vs200.toFixed(1)}%</span>}
+              {row?.rsi != null && <span>RSI {row.rsi.toFixed(1)}</span>}
+            </div>
+            <button type="button" className="cursor-pointer border-0 bg-transparent text-sm font-semibold text-[var(--accent)]" onClick={() => setTab('chart')}>캔들 차트와 기술적 분석 열기 →</button>
+          </section>}
           {barsCount > 1 && <section className="aio-card p-4 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{priceChartTitle}</h3>
@@ -84,7 +94,7 @@ export function StockOverviewTab({
               ma200Ref={tech?.ma200 ?? null}
             />
           </section>}
-          <section className="aio-card flex-1 space-y-3 p-4 sm:p-5">
+          {!isListedProduct(dossier) && (dossier.valueChain.peers.length > 0 || dossier.valueChain.layer || dossier.valueChain.upstream.length || dossier.valueChain.downstream.length) ? <section className="aio-card flex-1 space-y-3 p-4 sm:p-5">
             <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{dossier.valueChain.layer ? '사업과 공급망' : '기업 정보와 관련 종목'}</h3>
             {!dossier.research && <p className="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{dossier.profile.summary}</p>}
             <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
@@ -124,7 +134,7 @@ export function StockOverviewTab({
                 </div>
               ) : null}
             </div>
-          </section>
+          </section> : null}
           {/* Consensus Earnings & Surprise Card */}
           {dossier.consensus ? (
             <section className="aio-card space-y-3 p-4" aria-label="실적 컨센서스 및 서프라이즈">
@@ -196,6 +206,7 @@ export function StockOverviewTab({
         </div>
 
         <div className={dossier.research ? 'order-first flex min-w-0 flex-col gap-4 xl:order-last' : 'flex min-w-0 flex-col gap-4'}>
+          {!dossier.research && !isListedProduct(dossier) && <EvidenceLens dossier={dossier} row={row} />}
           <CompanyResearch key={dossier.symbol} dossier={dossier} />
           {([
             ['성장에 유리한 조건', dossier.thesisAngles.bull],
@@ -214,6 +225,7 @@ export function StockOverviewTab({
             </section>
           ))}
 
+          {isListedProduct(dossier) && <EvidenceLens dossier={dossier} row={row} />}
           {dossier.catalysts.length > 0 && <section className="aio-card flex-1 p-4">
             <h3 className="mb-2 m-0 text-[15px] font-bold text-[var(--text-primary)]">주요 소식 · 공시</h3>
               <ul className="m-0 flex list-none flex-col divide-y divide-[var(--border-subtle)] p-0">

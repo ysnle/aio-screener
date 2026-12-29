@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ciReleaseTrust, isTrustedDeploymentRun, readZipEntry, resolveProvenanceRun } from './deployment-provenance.mjs';
+import { fetchJsonWithDeadline, withRetry } from './lib/http-fetch.mjs';
 import { telegramDigestBoundary } from './lib/telegram-channels.mjs';
 import { publishedCompleteness } from './lib/published-completeness.mjs';
 import { ARTIFACT_FRESHNESS, freshnessLedgerPath, freshnessState } from '../src/data/contracts/artifact-freshness.js';
@@ -72,7 +73,16 @@ async function observeOnce() {
     const { body } = await release;
     const sha = path === 'v2/package.json' && body?.releaseMode === 'data-overlay' ? body.codeSha : body?.sourceSha;
     if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('No exact release source for ' + path);
-    return fetchJson('https://raw.githubusercontent.com/ysnle/aio-screener/' + sha + '/' + path);
+    const url = 'https://raw.githubusercontent.com/ysnle/aio-screener/' + sha + '/' + path;
+    // Retry only this immutable public input, never an AI request or the entire check.
+    const deadlineAt = Date.now() + 40000;
+    const data = await withRetry(() => fetchJsonWithDeadline(url, {
+      timeoutMs: Math.max(1, Math.min(20000, deadlineAt - Date.now())),
+      init: { headers: { accept: 'application/json', 'cache-control': 'no-cache' } },
+      statusMessage: status => url + ' HTTP ' + status,
+    }), { tries: 3, deadlineAt, onRetry: (error, attempt) =>
+      console.warn('[external] retry ' + (attempt + 1) + ' for ' + path + ' (' + (error.status || error.name) + ')') });
+    return { body: data };
   };
   const pageNames = ['version', 'deployment', 'config', 'data', 'screener', 'telegram', 'snapshot', 'operations', 'reconciliation'];
   // One missing artifact must not hide every other plane's diagnostics.

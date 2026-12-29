@@ -42,6 +42,7 @@ jobs:
       contract_groups: ${{ steps.scope.outputs.contract_groups }}
       release_mode: ${{ steps.release-source.outputs.release_mode || 'direct' }}
       code_sha: ${{ steps.release-source.outputs.code_sha || '' }}
+      tested_run_id: ${{ steps.release-source.outputs.tested_run_id }}
     steps:
       - name: Resolve validation scope
         id: scope
@@ -205,6 +206,7 @@ jobs:
           EXPECTED_SHA: ${{ inputs.release_sha || github.sha }}
           CODE_SHA: ${{ needs.preflight.outputs.code_sha }}
           GH_TOKEN: ${{ github.token }}
+          AIO_TESTED_RUN_ID: ${{ needs.preflight.outputs.tested_run_id }}
         # v59.78: the P1952 treesame rule and the first-parent source lookup live in resolve-release-source.mjs. Preflight
         # chose direct (this commit's own code passed full push CI) or overlay (the data rides on CODE_SHA, the newest code
         # that did); this re-check, without waiting, refuses a choice that no longer verifies.

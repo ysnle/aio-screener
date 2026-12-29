@@ -15,7 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { PRODUCER_WRITTEN_PATHS } from './lib/data-publish-sets.mjs';
-import { fetchJsonWithDeadline } from './lib/http-fetch.mjs';
+import { fetchJsonWithDeadline, withRetry } from './lib/http-fetch.mjs';
 
 const ACTIVE = new Set(['queued', 'in_progress', 'waiting', 'pending', 'requested']);
 
@@ -68,14 +68,27 @@ export function decideReleaseSource({ chain, sourceSha, pushRuns, waitExpired = 
   return { mode: 'refuse', codeSha: null, testedOn: null, reason: `no successful full push CI in ${chain.length} first-parent commits` };
 }
 
+// Do not search a moving paginated list again at attestation time. Re-read the
+// exact push run and re-establish its relationship to the checked-out tree.
+export function confirmRun({ run, runId, repository, chain, sourceSha, codeSha }) {
+  const index = chain.indexOf(run?.head_sha);
+  return !!run && String(run.id) === String(runId) && run.event === 'push' && run.head_branch === 'main'
+    && run.repository?.full_name === repository && run.path === '.github/workflows/ci.yml'
+    && run.status === 'completed' && run.conclusion === 'success'
+    && index > 0 && chain.indexOf(sourceSha) > 0
+    && (codeSha === chain[0] ? index <= chain.indexOf(sourceSha) : run.head_sha === codeSha);
+}
+
+const githubJson = (url, token) => withRetry(() => fetchJsonWithDeadline(url, {
+  timeoutMs: 20000,
+  statusMessage: (status) => 'GitHub push CI HTTP ' + status,
+  init: { headers: { accept: 'application/vnd.github+json', authorization: 'Bearer ' + token, 'x-github-api-version': '2022-11-28' } }
+}), { tries: 3, deadlineAt: Date.now() + 45000 });
+
 async function listMainPushRuns(repository, token) {
   const runs = [];
   for (let page = 1; page <= 3; page += 1) {
-    const body = await fetchJsonWithDeadline(`https://api.github.com/repos/${repository}/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100&page=${page}`, {
-      timeoutMs: 30000,
-      statusMessage: (status) => `GitHub push CI listing HTTP ${status}`,
-      init: { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' } }
-    });
+    const body = await githubJson(`https://api.github.com/repos/${repository}/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100&page=${page}`, token);
     runs.push(...(body.workflow_runs || []));
     if ((body.workflow_runs || []).length < 100) break;
   }
@@ -98,28 +111,29 @@ async function main() {
   const repository = process.env.GITHUB_REPOSITORY;
   if (!token || !repository) throw new Error('GH_TOKEN and GITHUB_REPOSITORY are required');
   const verify = value('--verify-code-sha');
+  if (args.includes('--verify-code-sha') && !/^[a-f0-9]{40}$/.test(verify || '')) throw new Error('Missing or invalid code SHA');
   const deadline = Date.now() + (verify ? 0 : Number(value('--wait-min') ?? 15)) * 60000;
   if (!Number.isFinite(deadline)) throw new Error('Invalid release wait interval');
   const pollMs = Number(value('--poll-ms') || 30000);
   const sourceSha = sourceCommitOf(sha);
   const chain = firstParentChain(sha);
-  let decision;
+  if (verify) {
+    const runId = process.env.AIO_TESTED_RUN_ID;
+    if (!/^\d+$/.test(runId || '')) throw new Error('Missing preflight push CI run ID');
+    const run = await githubJson('https://api.github.com/repos/' + repository + '/actions/runs/' + runId, token);
+    if (!confirmRun({ run, runId, repository, chain, sourceSha, codeSha: verify })) {
+      throw new Error('Push CI run ' + runId + ' no longer verifies release ' + sha);
+    }
+    console.log('[release-source] verified push CI ' + runId + ' on ' + run.head_sha);
+    return;
+  }
+  let decision, pushRuns;
   for (;;) {
-    decision = decideReleaseSource({ chain, sourceSha, pushRuns: await listMainPushRuns(repository, token), waitExpired: Date.now() >= deadline });
+    pushRuns = await listMainPushRuns(repository, token);
+    decision = decideReleaseSource({ chain, sourceSha, pushRuns, waitExpired: Date.now() >= deadline });
     if (decision.mode !== 'wait') break;
     console.log(`[release-source] waiting: ${decision.reason}`);
     await new Promise((resolveSleep) => setTimeout(resolveSleep, pollMs));
-  }
-  if (verify) {
-    // Attest re-check: preflight's overlay choice stays valid when its code commit still has its successful push CI and
-    // sits on this release's first-parent line; a direct choice needs the direct rule to hold now.
-    const pushRuns = await listMainPushRuns(repository, token);
-    const ok = verify === sha
-      ? decision.mode === 'direct'
-      : chain.includes(verify) && pushRuns(verify).some((run) => run.status === 'completed' && run.conclusion === 'success');
-    if (!ok) throw new Error(`release source ${verify.slice(0, 12)} for ${sha.slice(0, 12)} no longer verifies (${decision.reason})`);
-    console.log(`[release-source] verified ${verify === sha ? 'direct' : 'overlay'} release ${sha.slice(0, 12)} on code ${verify.slice(0, 12)}`);
-    return;
   }
   const result = { schemaVersion: 'aio-release-source.v1', refreshSha: sha, sourceSha, ...decision };
   if (args.includes('--json')) console.log(JSON.stringify(result, null, 2));
@@ -130,7 +144,9 @@ async function main() {
   }
   if (decision.mode === 'overlay') console.log(`::warning::data overlay release: ${decision.reason}`);
   if (args.includes('--github-output') && process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `release_mode=${decision.mode}\ncode_sha=${decision.codeSha}\n`);
+    const testedRun = pushRuns(decision.testedOn).find(r => r.status === 'completed' && r.conclusion === 'success');
+    if (!Number.isSafeInteger(testedRun?.id)) throw new Error('Missing successful push CI identity');
+    appendFileSync(process.env.GITHUB_OUTPUT, `tested_run_id=${testedRun.id}\nrelease_mode=${decision.mode}\ncode_sha=${decision.codeSha}\n`);
   }
 }
 

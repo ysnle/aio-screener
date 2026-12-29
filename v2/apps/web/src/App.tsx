@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useLayoutEffect, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useLayoutEffect, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import {
   useBootstrapData,
@@ -7,6 +7,7 @@ import {
   useLibraryData,
   useNewsArchiveData,
   useScreenerData,
+  useStockLookup,
   useSharedAiConnection,
   useSnapshotFreshnessWatcher,
   useThemesData,
@@ -146,6 +147,18 @@ function WorkspaceRouter() {
   const newsArchiveResource = mergeBootstrapError(bootstrap, newsArchiveRaw);
   const historyResource = mergeBootstrapError(bootstrap, historyRaw);
   const screenerResource = mergeBootstrapError(bootstrap, screenerRaw);
+  // Search and company pages can inspect the wider universe without mixing it into core ranks.
+  const hasLookup = !!bootstrap.data?.manifest.files['screener-lookup.json'];
+  const wantLookup = hasLookup && (pathname.startsWith('/stock') || paletteOpen || aiOpen);
+  const lookup = useStockLookup(wantLookup ? snapshotId : null);
+  const combined = useMemo(() => {
+    const main = screenerResource.data?.core;
+    const extra = lookup.data;
+    return main && extra?.snapshotId === main.snapshotId ? [...main.rows, ...extra.rows] : main?.rows ?? [];
+  }, [screenerResource.data?.core, lookup.data]);
+  const companyResource = screenerResource.data ? {
+    ...screenerResource, data: { ...screenerResource.data, core: { ...screenerResource.data.core, rows: combined } },
+  } : screenerResource;
   const themesResource = mergeBootstrapError(bootstrap, themesRaw);
   const libraryResource = mergeBootstrapError(bootstrap, libraryRaw);
   const [aiRequest, setAiRequest] = useState<AiOpenRequest | null>(null);
@@ -183,7 +196,7 @@ function WorkspaceRouter() {
 
   const usePrices = ['/screener', '/portfolio', '/stock'].includes('/' + pathname.split('/')[1]);
   const selected = pathname.startsWith('/stock/') ? pathname.split('/')[2]?.toUpperCase() : null;
-  const row = selected ? screenerResource.data?.core.rows.find(r => r.symbol === selected) : null;
+  const row = selected ? combined.find(r => r.symbol === selected) : null;
   const kr = row?.market === 'KR' || (pathname === '/screener' && new URLSearchParams(search).get('market') === 'KR');
   const core = screenerResource.data?.core;
   const brief = briefResource.data;
@@ -269,7 +282,8 @@ function WorkspaceRouter() {
                 <StockPage
                   key={pathname}
                   manifest={bootstrap.data?.manifest ?? null}
-                  screenerResource={screenerResource}
+                  screenerResource={companyResource}
+                  lookup={wantLookup ? lookup : null}
                   calendarAhead={brief?.calendarAhead ?? []}
                   referenceSession={brief?.session ?? null}
                   onAskAi={openAiWithContext}
@@ -282,7 +296,8 @@ function WorkspaceRouter() {
                 <StockPage
                   key={pathname}
                   manifest={bootstrap.data?.manifest ?? null}
-                  screenerResource={screenerResource}
+                  screenerResource={companyResource}
+                  lookup={wantLookup ? lookup : null}
                   calendarAhead={brief?.calendarAhead ?? []}
                   referenceSession={brief?.session ?? null}
                   onAskAi={openAiWithContext}
@@ -320,7 +335,7 @@ function WorkspaceRouter() {
           <CommandPalette
             open={paletteOpen}
             onClose={() => setPaletteOpen(false)}
-            stocks={screenerResource.data?.core.rows ?? []}
+            stocks={combined}
             library={libraryResource.data}
           />
         </Suspense>
@@ -338,7 +353,7 @@ function WorkspaceRouter() {
             key={snapshotId ?? 'boot'}
             snapshotId={snapshotId}
             manifest={bootstrap.data?.manifest ?? null}
-            stocks={screenerResource.data?.core.rows ?? []}
+            stocks={combined}
             creditBlocked={creditBlocked}
             setCreditBlocked={setCreditBlocked}
             transport={aiConnection.transport}

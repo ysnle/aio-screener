@@ -1,3 +1,4 @@
+import { EvidenceLens, isListedProduct } from './EvidenceLens';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
@@ -59,7 +60,19 @@ export function StockFinancialsTab({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} />
+      {(isListedProduct(dossier) || dossier.research) && <EvidenceLens dossier={dossier} row={row} />}
       <CompanyResearch key={dossier.symbol} dossier={dossier} financial />
+      {dossier.financials.quarterly.length > 1 && (
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-label="분기별 손익">
+          <p className="m-0 text-xs leading-relaxed text-[var(--text-secondary)] md:col-span-2">분기 말 기준 · 4분기에는 연간 실적에서 앞 세 분기를 뺀 값이 포함될 수 있습니다.</p>
+          {(['revenue', 'netIncome'] as const).map(field => (
+            <FinancialMetricChart key={field} title={field === 'revenue' ? '분기 매출 (USD)' : '분기 순이익 (USD)'}
+              unit="money" currency="USD" points={dossier.financials.quarterly.slice(-6).map(p => ({
+                label: p.periodEnd.slice(2, 7).replace('-', '.'), value: p[field],
+              }))} />
+          ))}
+        </section>
+      )}
       {annualSorted.length > 1 && (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <FinancialMetricChart

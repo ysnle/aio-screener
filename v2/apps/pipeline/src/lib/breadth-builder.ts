@@ -12,11 +12,13 @@ import { finiteOrNull, roundTo } from './fs-utils';
 import { detectMarket, expandRowDefaults, type V1ScreenerFile } from './screener-builder';
 import type { V1Sp500WeightsFile } from './themes-builder';
 
-export interface V1ScreenerExtendedFile {
+export interface V1ScreenerExtendedFile extends V1ScreenerFile {
   readonly tradingHalts?: ScreenerSnapshot['tradingHalts'];
   readonly shortHistories?: Readonly<Record<string, { sessions: number; through: string }>>;
   readonly identity?: readonly {
     readonly sym?: string;
+    readonly name?: string;
+    readonly sector?: string | null;
     readonly membership?: readonly string[];
   }[];
   readonly coreMembership?: Readonly<Record<string, readonly string[] | { readonly membership?: readonly string[] }>>;

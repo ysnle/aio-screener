@@ -36,6 +36,7 @@ import {
 interface StockPageProps {
   readonly manifest: SnapshotManifest | null;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly lookup?: DataResource<import('@aio/contracts').ScreenerSnapshot> | null;
   readonly calendarAhead?: readonly CalendarEvent[];
   readonly referenceSession?: IsoDay | null;
   readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
@@ -45,6 +46,7 @@ export function StockPage({
   manifest,
   onAskAi,
   screenerResource,
+  lookup,
   calendarAhead = [],
   referenceSession = null,
 }: StockPageProps) {
@@ -118,11 +120,15 @@ export function StockPage({
 
   if (!symbol) {
     return (
+      <>
+      {lookup?.status === 'error' && <p className="m-4 text-sm" role="status">확장 종목을 불러오지 못했습니다. <button type="button" onClick={lookup.retry}>다시 시도</button></p>}
+      {lookup?.status === 'loading' && <p role="status" className="m-4 text-sm">확장 종목을 불러오는 중입니다.</p>}
       <StockTileExplorer
         rows={screenerRows}
         calendarAhead={calendarAhead}
         referenceSession={referenceSession}
       />
+      </>
     );
   }
 
@@ -211,6 +217,10 @@ export function StockPage({
   const symbolTheses = thesisNotes.filter((n) => n.symbol.toUpperCase() === symbol);
 
   return (
+    <>
+    {published && !rowMatch && lookup?.status === 'error' && (
+      <p role="status" className="m-4 text-sm">확장 시세 목록을 읽지 못해 기업 자료만 표시합니다. <button type="button" onClick={lookup.retry}>목록 다시 읽기</button></p>
+    )}
     <StockDossierView
       symbol={symbol}
       hasDossier={published}
@@ -259,6 +269,7 @@ export function StockPage({
       onDeleteThesis={deleteThesisNote}
       onAskAi={onAskAi}
     />
+    </>
   );
 }
 

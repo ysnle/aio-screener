@@ -43,6 +43,19 @@ describe('registered issuer snapshots', () => {
     expect(result.get('TEST80')?.financials.monthlySales).toBeUndefined();
   });
 
+  it('keeps a reference FY and dated quarterly history without manufacturing a cash flow', () => {
+    const d = buildStockDossiers({
+      publicDataDir: '__no_profiles__', asOf, generatedAt: asOf + 'T12:00:00Z',
+      screenerRows: [row('EXT')], expandedBySymbol: new Map(), eventBriefs: null, allCatalysts: [],
+      referenceOnly: true, secFiscalHistory: null,
+      secSummary: { data: { EXT: { fiscalPeriodEnd: '2025-12-31', reportingCurrency: 'USD',
+        accountingStandard: 'US-GAAP', revenue: 123456789, netIncome: -123, quarterHistory: '2026-03-31:4:-2:r' } } },
+    }).get('EXT')!;
+    expect(d.financials.annual[0]).toMatchObject({ revenue: 123456789, operatingCashFlow: null });
+    expect(d.financials.quarterly[0]).toMatchObject({ revenue: 4000000, netIncome: -2000000 });
+    expect(d.reverseDcfInputs).toMatchObject({ state: 'missing', marketValue: null, fcf: null });
+  });
+
   it('keeps Monday results on Tuesday without calling them upcoming', () => {
     const events = buildCalendarAhead({
       session: asOf, macroCalendar: null, scenarioState: null, marketDay: null, staticCalendarDir: '__no_calendar__',

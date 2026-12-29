@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { marketCoverage, readDeployment, verifyV2Pages } from './lib/verify-v2-pages.mjs';
-import { decideReleaseSource, firstParentChain, sourceCommitOf } from './resolve-release-source.mjs';
+import { confirmRun, decideReleaseSource, firstParentChain, sourceCommitOf } from './resolve-release-source.mjs';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -48,6 +48,18 @@ const table = (rows) => (commit) => rows[commit] || [];
 const green = [{ status: 'completed', conclusion: 'success' }];
 const red = [{ status: 'completed', conclusion: 'failure' }];
 const running = [{ status: 'in_progress', conclusion: null }];
+
+const proof = { id: 17, event: 'push', head_branch: 'main', repository: { full_name: 'owner/repo' },
+  path: '.github/workflows/ci.yml', head_sha: sha(3), status: 'completed', conclusion: 'success' };
+const attest = (override, codeSha = sha(1)) => confirmRun({ run: { ...proof, ...override },
+  runId: '17', repository: 'owner/repo', chain, sourceSha: sha(5), codeSha });
+assert.ok(attest({})); // the merge carries the same code even when a second list omits it
+assert.ok(attest({ head_sha: sha(8) }, sha(8)));
+for (const mismatch of [{ id: 18 }, { event: 'workflow_dispatch' }, { head_branch: 'other' }, { repository: null },
+  { path: 'another.yml' }, { head_sha: sha(8) }, { head_sha: sha(1) }, { conclusion: 'failure' }, { status: 'queued' }]) {
+  assert.equal(attest(mismatch), false);
+}
+assert.equal(attest({}, sha(8)), false);
 
 let decision = decideReleaseSource({ chain, sourceSha: sha(5), pushRuns: table({ [sha(5)]: green }) });
 assert.equal(decision.mode, 'direct', 'v59.78 green code under the refresh commit releases it directly');

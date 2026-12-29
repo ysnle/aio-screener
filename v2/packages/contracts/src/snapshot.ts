@@ -1147,6 +1147,17 @@ export const StockDossierSchema = z.object({
     peers: z.array(z.string()),
   }),
   catalysts: z.array(CatalystItemSchema),
+  referenceOnly: z.boolean().optional(),
+  krIssuer: z.object({
+    name: z.string(), symbol: z.string(), industry: z.string().optional(), products: z.string().optional(),
+    listed: z.string().optional(), asOf: IsoDaySchema,
+    statement: z.object({
+      receipt: z.string().regex(/^\d{14}$/), periodEnd: IsoDaySchema, asOf: IsoDaySchema,
+      revenue: z.number().finite().optional(), operatingIncome: z.number().finite().optional(),
+      netIncome: z.number().finite().optional(), assets: z.number().finite().optional(),
+      equity: z.number().finite().optional(), liabilities: z.number().finite().optional(),
+    }).optional(),
+  }).optional(),
   research: z.object({
     asOf: IsoDaySchema,
     question: z.string().optional(),
