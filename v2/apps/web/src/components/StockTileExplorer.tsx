@@ -1,3 +1,4 @@
+import { resolveStockName, stockNameMatches } from '@/lib/stock-names';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarClock, Search, Star } from 'lucide-react';
@@ -107,14 +108,14 @@ export function StockTileExplorer({
       ? rows.filter(
           (r) =>
             r.symbol.toLowerCase().includes(q) ||
-            r.name.toLowerCase().includes(q) ||
+            stockNameMatches(r, q) ||
             (r.sector ? sectorLabelKo(r.sector).toLowerCase().includes(q) : false),
         )
       : marketScopedRows.filter((r) => sectorFilter === 'ALL' || r.sector === sectorFilter);
 
     return base.slice().sort((a, b) => {
       if (q) {
-        const exact = (r: typeof a) => r.symbol.toLowerCase() === q || r.name.toLowerCase() === q;
+        const exact = (r: typeof a) => r.symbol.toLowerCase() === q || stockNameMatches(r, q, true);
         if (exact(a) !== exact(b)) return exact(a) ? -1 : 1;
       }
       const delayedA = a.asOf < sessions[a.market], delayedB = b.asOf < sessions[b.market];
@@ -145,10 +146,9 @@ export function StockTileExplorer({
             onSubmit={(e) => {
               e.preventDefault();
               const clean = query.trim().toUpperCase();
-              const matches = rows.filter(r => r.name.toUpperCase() === clean);
-              const exact = rows.find(r => r.symbol === clean) ?? (matches.length === 1 ? matches[0] : undefined);
+              const exact = resolveStockName(rows, clean);
               if (exact) navigate('/stock/' + encodeURIComponent(exact.symbol));
-              else if (!matches.length && /^[A-Z][A-Z0-9.-]{0,14}$/.test(clean) && !rows.some(r => r.name.toUpperCase().includes(clean))) {
+              else if (/^[A-Z][A-Z0-9.-]{0,14}$/.test(clean) && !rows.some(r => stockNameMatches(r, clean))) {
                 navigate('/stock/' + encodeURIComponent(clean) + '?tab=chart');
               }
             }}

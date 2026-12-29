@@ -498,11 +498,14 @@ export function StockChartWorkbench({
             ) : null}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
             {usingRemote && remoteMeta ? (
-              <StatusBadge tone="good">
-                {remoteMeta.source}{localQuote ? ' · ' + quoteCurrency + ' 현지 통화' : ''} · {activeBars.length}봉 ({formatFullDate(remoteMeta.asOf)})
-              </StatusBadge>
+              <>
+                <StatusBadge tone="good">{remoteMeta.source} · {activeBars.length}봉</StatusBadge>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {localQuote ? quoteCurrency + ' 현지 통화 · ' : ''}{formatFullDate(remoteMeta.asOf)}
+                </span>
+              </>
             ) : remoteHistory.status === 'loading' ? (
               <StatusBadge tone="muted">과거 시세 불러오는 중</StatusBadge>
             ) : activeBars.length > 0 ? (

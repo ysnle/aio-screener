@@ -1,3 +1,4 @@
+import { stockNameMatches } from '@/lib/stock-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -92,12 +93,12 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
     }
 
     const stockMatches = stocks
-      .filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))
+      .filter((s) => s.symbol.toLowerCase().includes(q) || stockNameMatches(s, q))
       .sort((a, b) => {
         const aSym = a.symbol.toLowerCase();
         const bSym = b.symbol.toLowerCase();
-        const aScore = aSym === q ? 0 : aSym.startsWith(q) ? 1 : a.name.toLowerCase().startsWith(q) ? 2 : 3;
-        const bScore = bSym === q ? 0 : bSym.startsWith(q) ? 1 : b.name.toLowerCase().startsWith(q) ? 2 : 3;
+        const aScore = aSym === q ? 0 : stockNameMatches(a, q, true) || aSym.startsWith(q) ? 1 : a.name.toLowerCase().startsWith(q) ? 2 : 3;
+        const bScore = bSym === q ? 0 : stockNameMatches(b, q, true) || bSym.startsWith(q) ? 1 : b.name.toLowerCase().startsWith(q) ? 2 : 3;
         return aScore - bScore;
       })
       .slice(0, 8);
@@ -122,7 +123,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
     if (
       upperQ.length >= 1 &&
       isValidExactTicker(upperQ) &&
-      !stockMatches.some((s) => s.symbol.toUpperCase() === upperQ)
+      !stocks.some(s => s.symbol === upperQ || stockNameMatches(s, upperQ))
     ) {
       out.push({
         id: `direct-ticker-${upperQ}`,
@@ -211,9 +212,15 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
     return out;
   }, [library, navigate, onClose, query, recentSymbols, savedScreens, stocks]);
 
+  // A company may have multiple listed share classes. Require a selection then.
+  const ambiguous = useMemo(() => {
+    const key = query.trim().toUpperCase();
+    return key !== '' && !stocks.some(s => s.symbol === key) &&
+      stocks.filter(s => stockNameMatches(s, key, true)).length > 1;
+  }, [stocks, query]);
   useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+    setActiveIndex(ambiguous ? -1 : 0);
+  }, [query, ambiguous]);
 
   useEffect(() => {
     if (!open) return;
@@ -226,7 +233,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         setActiveIndex((prev) => (items.length > 0 ? (prev + 1) % items.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setActiveIndex((prev) => (items.length > 0 ? (prev - 1 + items.length) % items.length : 0));
+        setActiveIndex((prev) => (items.length > 0 ? (Math.max(0, prev) - 1 + items.length) % items.length : 0));
       } else if (e.key === 'Enter') {
         if (e.isComposing || e.keyCode === 229) return;
         const current = items[activeIndex];
@@ -299,6 +306,9 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         </div>
 
         <div className="aio-scroll max-h-[60vh] overflow-y-auto p-2">
+          {ambiguous && <p className="m-0 px-3 py-2 text-sm text-[var(--text-secondary)]" role="status">
+            같은 이름의 종목이 여러 개입니다. 티커를 확인한 뒤 선택하세요.
+          </p>}
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center text-[13px] text-[var(--text-secondary)]">
               <p className="m-0 font-medium text-[var(--text-primary)]">일치하는 결과가 없습니다</p>

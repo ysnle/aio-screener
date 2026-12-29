@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3146 - v61.22 - 현지 통화 차트 출처 넘침과 해외 기업 한글 검색 누락 (2026-12-29)
+
+- symptom/reproduction: 320px 도쿄일렉트론 차트에서 출처가 5px 넘쳤고 키옥시아는 영문 이름 또는 티커로만 검색됐다.
+- root_cause: 통화와 기준일을 한 줄에 고정했고 검색은 등록 이름 한 가지에만 의존했다.
+- fix: 시세 출처와 통화·기준일을 나눠 줄바꿈하고 등록 티커와 기업명이 모두 맞는 경우에만 검색어를 추가한다.
+- violated_rule: R669 모바일 동일 경로, 티커 추측 금지
+- prevention: 별칭과 티커 재사용, 복수 클래스 검색 테스트 및 320px 실제 차트 검사
+- verification/residual: 영향 검사와 v2 테스트, 4개 종목 모바일 차트와 기업 검색 브라우저 재검증
+- files: v2/apps/web/src/lib/stock-names.test.ts, v2/apps/web/src/lib/stock-names.ts, v2/apps/web/src/components/CommandPalette.tsx, v2/apps/web/src/components/StockTileExplorer.tsx, v2/apps/web/src/components/charts/StockChartWorkbench.tsx
+
 ## P3145 - v61.22 - 한국 공시 페이지 반복 중단과 해외 기업별 사업 설명 누락 (2026-12-29)
 
 - symptom/reproduction: 갱신이 비교표 앞부분만 반복하고 일부 해외주에 공시 링크와 사업 설명이 비었다.
