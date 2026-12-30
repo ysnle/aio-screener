@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T03:22:25.082Z",
-  "attemptedAt": "2026-12-30T03:22:25.082Z",
-  "lastSuccessfulAt": "2026-12-30T03:22:25.082Z",
+  "generatedAt": "2026-12-30T03:52:24.955Z",
+  "attemptedAt": "2026-12-30T03:52:24.955Z",
+  "lastSuccessfulAt": "2026-12-30T03:52:24.955Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-16T03:22:18.293Z",
-  "until": "2026-12-30T03:22:18.293Z",
+  "since": "2026-12-16T03:52:20.271Z",
+  "until": "2026-12-30T03:52:20.271Z",
   "current24hWindow": {
     "start": "2026-12-28T23:00:00.000Z",
     "end": "2026-12-29T23:00:00.000Z",
@@ -82,12 +82,12 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 879,
-      "freshCount": 40,
-      "eligibleTextCount": 850,
+      "count": 878,
+      "freshCount": 20,
+      "eligibleTextCount": 849,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -95,11 +95,11 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 174,
-      "freshCount": 38,
+      "freshCount": 20,
       "eligibleTextCount": 174,
       "selectedCount": 120,
       "error": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 674,
-      "freshCount": 35,
-      "eligibleTextCount": 673,
+      "count": 671,
+      "freshCount": 15,
+      "eligibleTextCount": 670,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
@@ -137,40 +137,40 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1727,
-  "retainedItemCount": 430,
+  "count": 1723,
+  "retainedItemCount": 399,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1727,
-    "eligibleTextCount": 1697,
+    "observedCount": 1723,
+    "eligibleTextCount": 1693,
     "mediaOnlyCount": 30,
-    "mediaAttachedCount": 673,
-    "photoPostCount": 566,
+    "mediaAttachedCount": 670,
+    "photoPostCount": 563,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
     "highSignalCount": 386,
-    "broadSignalCount": 743,
+    "broadSignalCount": 742,
     "selectedRawCount": 368,
     "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 21.7,
-    "selectedOfObservedPct": 21.3,
+    "selectedOfObservedPct": 21.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 686,
+    "market-note": 684,
     "ai-policy": 220,
     "semi": 513,
     "power": 216,
     "equity": 71,
-    "macro": 266,
-    "geo": 206,
+    "macro": 265,
+    "geo": 205,
     "earnings": 144,
     "kr-market": 64,
     "credit": 58,
-    "flows": 35,
+    "flows": 34,
     "japan": 61,
     "media-only": 29,
     "healthcare": 78,
@@ -258,12 +258,12 @@
     "CAT": 2
   },
   "themes": [
-    "Market Notes (686 posts in 14-day research window): 트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일...",
-    "Semiconductors/Memory (513 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터...",
-    "Macro/Rates (266 posts in 14-day research window): 마이크로소프트 AI CEO 무스타파 술레이만의 2027년 AI 15가지 예측 “2027년 말이면 AI는 그 어떤 인간보다 훨씬 더 똑똑하고 능력이 뛰어난 존재가 될 것입니다.” “이것은 인류가 지금까지 직면한 가장 큰 도전입니다. 기업과 국가 간의 경쟁을 넘어 인류와 통제하기 어려운 AI 사이의 싸움이 될...",
+    "Market Notes (684 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
+    "Semiconductors/Memory (513 posts in 14-day research window): >>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등...",
+    "Macro/Rates (265 posts in 14-day research window): 마이크로소프트 AI CEO 무스타파 술레이만의 2027년 AI 15가지 예측 “2027년 말이면 AI는 그 어떤 인간보다 훨씬 더 똑똑하고 능력이 뛰어난 존재가 될 것입니다.” “이것은 인류가 지금까지 직면한 가장 큰 도전입니다. 기업과 국가 간의 경쟁을 넘어 인류와 통제하기 어려운 AI 사이의 싸움이 될...",
     "AI Policy/Export Controls (220 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
     "AI Power/Grid (216 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Geopolitics (206 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Geopolitics (205 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "Earnings/Corporate (144 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (78 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
@@ -296,7 +296,7 @@
     {
       "key": "AMZN",
       "count": 42,
-      "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥: 24,936.33 (-0.61%) • 러셀 2000: 2,683.30 (-0.33%) • VIX:..."
+      "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
     },
     {
       "key": "TSM",
@@ -336,7 +336,7 @@
       "topics": [
         "macro"
       ],
-      "count": 266,
+      "count": 265,
       "focus": "마이크로소프트 AI CEO 무스타파 술레이만의 2027년 AI 15가지 예측 “2027년 말이면 AI는 그 어떤 인간보다 훨씬 더 똑똑하고 능력이 뛰어난 존재가 될 것입니다.” “이것은 인류가 지금까지 직면한 가장 큰 도전입니다. 기업과 국가 간의 경쟁을 넘어 인류와 통제하기 어려운 AI 사이의 싸움이 될..."
     },
     {
@@ -345,7 +345,7 @@
       "topics": [
         "geo"
       ],
-      "count": 206,
+      "count": 205,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -364,7 +364,7 @@
         "semi"
       ],
       "count": 513,
-      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의 소스코드가 탈취됨. 구글은 이를 중대한 사이버 보안 사고로 SEC에 공시했으며, 고객·사용자·학습 데이터..."
+      "focus": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
     },
     {
       "id": "optical",
@@ -400,7 +400,7 @@
         "kr-market"
       ],
       "count": 64,
-      "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을 기록. 2027년 1월 증시 상승을 위한 두 가지 조건 ① 미국 투자등급(IG) 기술기업 신용스프레드 하락..."
+      "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을..."
     },
     {
       "id": "equity",
@@ -453,7 +453,7 @@
       "topics": [
         "flows"
       ],
-      "count": 35,
+      "count": 34,
       "focus": "서학개미 순매수 미국 주식 TOP 50 > 기간: 2026/12/01 ~ 2026/12/25 (12월 누적) 1위: NVIDIA CORP (21.08%) 2위: ANTHROPIC PBC CL. A O.N...."
     },
     {
@@ -471,8 +471,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 686,
-      "focus": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
+      "count": 684,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
     }
   ],
   "pageMap": {
@@ -771,10 +771,7 @@
       "datetime": "2026-12-29T21:08:10.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -784,6 +781,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -796,8 +794,7 @@
         "AMZN",
         "ORCL",
         "IONQ"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
+      ]
     },
     {
       "id": "insidertracking/72711",
@@ -806,10 +803,7 @@
       "datetime": "2026-12-29T21:06:45.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -819,13 +813,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "IONQ"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72703",
@@ -925,21 +919,18 @@
       "datetime": "2026-12-28T04:06:03.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더...",
+      "lead": 1,
       "tickers": [
         "AMD",
         "AVGO",
         "MU",
         "MRVL"
-      ],
-      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더..."
+      ]
     },
     {
       "id": "HANAchina/74696",
@@ -1920,15 +1911,14 @@
       "datetime": "2026-12-29T23:25:34.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "credit",
         "macro"
       ],
       "score": 78,
       "hasText": true,
+      "summary": ">>판다본드 연간 발행액 3,100억 위안 돌파…역대 최고치 경신 •Deutsche Bank Group이 중국 은행 간 채권시장에서 30억위안 규모의 판다본드 발행에 성공. 이번 발행은 고정금리에서 변동금리로...",
       "tickers": [
         "DB"
-      ],
-      "summary": ">>판다본드 연간 발행액 3,100억 위안 돌파…역대 최고치 경신 •Deutsche Bank Group이 중국 은행 간 채권시장에서 30억위안 규모의 판다본드 발행에 성공. 이번 발행은 고정금리에서 변동금리로..."
+      ]
     },
     {
       "id": "HANAchina/74812",
@@ -1937,13 +1927,13 @@
       "datetime": "2026-12-29T22:44:07.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
         "japan"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>고부가가치 ABF 기판 공급 부족, PCB 업종 물량·가격 동반 상승 기대 (대만공상시보) •일본 기판 업체 Ibiden의 기존 및 계획 중인 생산능력이 2035년까지 사실상 예약된 것으로 알려지면서..."
+      "summary": ">>고부가가치 ABF 기판 공급 부족, PCB 업종 물량·가격 동반 상승 기대 (대만공상시보) •일본 기판 업체 Ibiden의 기존 및 계획 중인 생산능력이 2035년까지 사실상 예약된 것으로 알려지면서...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74811",
@@ -1954,17 +1944,17 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": ">>SK하이닉스 차세대 패키징 신규 수주, TSMC 확보 유력 (대만경제일보) •SK하이닉스가 차세대 sHBM 기술 개발에 나서면서 TSMC가 관련 패키징 수주를 확보할 가능성이 커지고 있음. SK하이닉스는...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "MU",
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>SK하이닉스 차세대 패키징 신규 수주, TSMC 확보 유력 (대만경제일보) •SK하이닉스가 차세대 sHBM 기술 개발에 나서면서 TSMC가 관련 패키징 수주를 확보할 가능성이 커지고 있음. SK하이닉스는..."
+      ]
     },
     {
       "id": "HANAchina/74810",
@@ -1975,11 +1965,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미 연준, 내년 1월 기준금리 25bp 인상 확률 85% •CME 페드워치에 따르면, 미 연준이 내년 1월 기준금리를 동결할 확률은 15%, 25bp 인상할 확률은 85%로 집계. 내년 3월까지 기준금리를..."
+      "summary": ">>미 연준, 내년 1월 기준금리 25bp 인상 확률 85% •CME 페드워치에 따르면, 미 연준이 내년 1월 기준금리를 동결할 확률은 15%, 25bp 인상할 확률은 85%로 집계. 내년 3월까지 기준금리를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74808",
@@ -1990,11 +1980,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "•JPMorgan : 현재 브라질 경제가 둔화되고 있다는 점이 분명해졌으며, 하반기 기술적 경기침체에 진입할 가능성이 높다고 평가했음. 이는 JPMorgan의 기존 전망과 일치함. 다만 GDP 성장 모멘텀..."
+      "summary": "•JPMorgan : 현재 브라질 경제가 둔화되고 있다는 점이 분명해졌으며, 하반기 기술적 경기침체에 진입할 가능성이 높다고 평가했음. 이는 JPMorgan의 기존 전망과 일치함. 다만 GDP 성장 모멘텀...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74807",
@@ -2007,8 +1997,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>사상 최초! 미국 5대 AI 기업 CEO 한자리에…2월 9일 민주당 주도 의회 청문회에서 집중 질의 •미국 하원 에너지·상무위원회는 일론 머스크, 샘 올트먼, 다리오 아모데이, 순다르 피차이, 마크..."
+      "summary": ">>사상 최초! 미국 5대 AI 기업 CEO 한자리에…2월 9일 민주당 주도 의회 청문회에서 집중 질의 •미국 하원 에너지·상무위원회는 일론 머스크, 샘 올트먼, 다리오 아모데이, 순다르 피차이, 마크...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74804",
@@ -2017,12 +2007,12 @@
       "datetime": "2026-12-29T21:52:17.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": ">>엔비디아 AI 패권 동요 : Google, 내년 칩 생산량 엔비디아와 대등할 것으로 예상…고객사들은 Google과 AMD로 이동, 젠슨 황의 부담 지속 •언론 보도에 따르면 Google은 2027년...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
@@ -2032,8 +2022,7 @@
       ],
       "relatedTickers": [
         "AVGO"
-      ],
-      "summary": ">>엔비디아 AI 패권 동요 : Google, 내년 칩 생산량 엔비디아와 대등할 것으로 예상…고객사들은 Google과 AMD로 이동, 젠슨 황의 부담 지속 •언론 보도에 따르면 Google은 2027년..."
+      ]
     },
     {
       "id": "insidertracking/72729",
@@ -2042,14 +2031,12 @@
       "datetime": "2026-12-29T21:31:57.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "geo",
-        "power",
-        "earnings"
+        "market-note"
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "뉴욕타임스에 따르면 마코 루비오 미국 국무장관은 라울 카스트로 전 쿠바 대통령의 손자인 라울 기예르모 로드리게스 카스트로와 직접 대화하며 정치적 양보를 대가로 경제 개방을 추진. 미국은 카스트로 일가에 미겔..."
+      "summary": "뉴욕타임스에 따르면 마코 루비오 미국 국무장관은 라울 카스트로 전 쿠바 대통령의 손자인 라울 기예르모 로드리게스 카스트로와 직접 대화하며 정치적 양보를 대가로 경제 개방을 추진. 미국은 카스트로 일가에 미겔...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72714",
@@ -2060,7 +2047,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -2069,12 +2055,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→마이크론→엔비디아→구글",
       "tickers": [
         "NVDA",
         "GOOG",
         "MU"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→마이크론→엔비디아→구글"
+      ]
     },
     {
       "id": "insidertracking/72713",
@@ -2087,6 +2073,7 @@
       ],
       "score": 60,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · Arista Networks · Cisco Systems · Cloudflare · Commvault Systems · ePlus ·...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -2101,8 +2088,7 @@
         "GEN",
         "S",
         "COKE"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · Arista Networks · Cisco Systems · Cloudflare · Commvault Systems · ePlus ·..."
+      ]
     },
     {
       "id": "insidertracking/72712",
@@ -2111,10 +2097,7 @@
       "datetime": "2026-12-29T21:08:10.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2124,6 +2107,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2136,8 +2120,7 @@
         "AMZN",
         "ORCL",
         "IONQ"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
+      ]
     },
     {
       "id": "insidertracking/72711",
@@ -2146,10 +2129,7 @@
       "datetime": "2026-12-29T21:06:45.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -2159,13 +2139,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "IONQ"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72708",
@@ -2321,15 +2301,12 @@
       "datetime": "2026-12-29T13:23:59.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>2026년 중국 10대 비즈니스 사건 (중국언론) •CXMT, 시가총액 4조 위안 돌파: 2026년 7월 커촹반 상장 이후 시가총액이 4.13조 위안까지 상승하며 A주 시가총액 1위에 올랐음. 1분기..."
+      "summary": ">>2026년 중국 10대 비즈니스 사건 (중국언론) •CXMT, 시가총액 4조 위안 돌파: 2026년 7월 커촹반 상장 이후 시가총액이 4.13조 위안까지 상승하며 A주 시가총액 1위에 올랐음. 1분기...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74800",
@@ -2338,8 +2315,7 @@
       "datetime": "2026-12-29T13:09:23.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
       "score": 71,
       "hasText": true,
@@ -2349,10 +2325,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>AI 자본지출 둔화될까? Morgan Stanley의 TSMC 2027년 전망: EUV 주문 내년 두 배, 첨단 공정 가격 추가로 5~10% 인상 •모건스탠리는 AI 칩 수요가 지속적으로 강세를 보이면서...",
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>AI 자본지출 둔화될까? Morgan Stanley의 TSMC 2027년 전망: EUV 주문 내년 두 배, 첨단 공정 가격 추가로 5~10% 인상 •모건스탠리는 AI 칩 수요가 지속적으로 강세를 보이면서..."
+      ]
     },
     {
       "id": "HANAchina/74799",
@@ -2364,7 +2340,6 @@
         "macro",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
       "media": {
@@ -2373,8 +2348,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>“3년 안에 인류는 영구적으로 실업 상태에 놓일 것”…Anthropic 연구원 타오린의 가장 극단적인 경고 •AI가 고용시장에 미치는 충격은 대규모 해고보다 먼저 나타날수 있음. 기업들이 이미 초급 직무..."
+      "summary": ">>“3년 안에 인류는 영구적으로 실업 상태에 놓일 것”…Anthropic 연구원 타오린의 가장 극단적인 경고 •AI가 고용시장에 미치는 충격은 대규모 해고보다 먼저 나타날수 있음. 기업들이 이미 초급 직무...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74798",
@@ -2386,11 +2362,11 @@
         "macro",
         "geo"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 쿠바 공습 이후, 미 국채는 왜 안전자산 역할을 하지 못했나? 10년물 금리 5.10%로 상승 •미국의 쿠바 공습 이후 지정학적 위험이 지속적인 안전자산 수요로 이어지지 못했음. 오히려 시장은..."
+      "summary": ">>미국의 쿠바 공습 이후, 미 국채는 왜 안전자산 역할을 하지 못했나? 10년물 금리 5.10%로 상승 •미국의 쿠바 공습 이후 지정학적 위험이 지속적인 안전자산 수요로 이어지지 못했음. 오히려 시장은...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72700",
@@ -2455,13 +2431,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>NAND 가격 정점 통과 가능성…삼성전자와 SK 하이닉스 모두 증설 계획 축소설 (중국언론 인용) •보도에 따르면 삼성전자와 SK 하이닉스는 NAND 생산능력 확대 계획을 축소하고, 향후 대규모 웨이퍼...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": ">>NAND 가격 정점 통과 가능성…삼성전자와 SK 하이닉스 모두 증설 계획 축소설 (중국언론 인용) •보도에 따르면 삼성전자와 SK 하이닉스는 NAND 생산능력 확대 계획을 축소하고, 향후 대규모 웨이퍼..."
+      ]
     },
     {
       "id": "insidertracking/72692",
@@ -3574,14 +3550,12 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "credit",
-        "semi",
-        "power",
-        "earnings"
+        "power"
       ],
       "score": 87,
       "hasText": true,
-      "tickers": [],
-      "summary": "모건스탠리, 2027년에도 AI가 글로벌 시장의 핵심 성장 동력이 될 것으로 전망 다만 전력 부족·자금조달 부담·투자 대비 수익성이 다음 단계의 시장 흐름을 좌우할 세 가지 위험요인이라고 지적 했습니다...."
+      "summary": "모건스탠리, 2027년에도 AI가 글로벌 시장의 핵심 성장 동력이 될 것으로 전망 다만 전력 부족·자금조달 부담·투자 대비 수익성이 다음 단계의 시장 흐름을 좌우할 세 가지 위험요인이라고 지적 했습니다....",
+      "tickers": []
     },
     {
       "id": "insidertracking/72559",
@@ -3605,16 +3579,16 @@
       "datetime": "2026-12-28T05:10:33.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "equity",
-        "earnings"
+        "earnings",
+        "equity"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
+      "summary": "오픈AI의 험난한 IPO 여정 - FT 매출 둔화: 연환산 매출 500억 달러 달성 이후 성장세가 약해졌고, 4분기 내부 목표에도 미달했습니다. 상장 부담: 2027년 상반기 IPO 를 추진하지만, 투자자들은...",
+      "lead": 2,
       "tickers": [
         "AVGO"
-      ],
-      "summary": "오픈AI의 험난한 IPO 여정 - FT 매출 둔화: 연환산 매출 500억 달러 달성 이후 성장세가 약해졌고, 4분기 내부 목표에도 미달했습니다. 상장 부담: 2027년 상반기 IPO 를 추진하지만, 투자자들은..."
+      ]
     },
     {
       "id": "insidertracking/72556",
@@ -3680,21 +3654,18 @@
       "datetime": "2026-12-28T04:06:03.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더...",
+      "lead": 1,
       "tickers": [
         "AMD",
         "AVGO",
         "MU",
         "MRVL"
-      ],
-      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더..."
+      ]
     },
     {
       "id": "HANAchina/74706",
@@ -3779,20 +3750,18 @@
       "datetime": "2026-12-28T00:11:13.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "ai-policy",
-        "healthcare"
+        "market-note"
       ],
       "score": 87,
       "hasText": true,
+      "summary": "[한투증권 위해주] AI 신약: 지향점은 임상 검증, 지금은 실험 검증 보고서: AI 신약개발 플레이어 다변화 • 신약개발 주체 AI 파운데이션 모델 개발사로 확장 중 • 2027년 초 글로벌 헬스케어...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG",
         "ORCL",
         "LLY"
-      ],
-      "summary": "[한투증권 위해주] AI 신약: 지향점은 임상 검증, 지금은 실험 검증 보고서: AI 신약개발 플레이어 다변화 • 신약개발 주체 AI 파운데이션 모델 개발사로 확장 중 • 2027년 초 글로벌 헬스케어..."
+      ]
     },
     {
       "id": "HANAchina/74699",
@@ -4089,15 +4058,13 @@
       "datetime": "2026-12-27T21:35:40.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi",
-        "ai-policy",
-        "japan"
+        "ai-policy"
       ],
       "score": 79,
       "hasText": true,
-      "tickers": [],
-      "summary": "도널드 트럼프 - 트루스소셜 저는 2026년 수출통제현대화법(Export Controls Modernization Act of 2026)에 서명하지 않을 것입니다. 이 법안은 불필요하며, 중국과의 관계에..."
+      "summary": "도널드 트럼프 - 트루스소셜 저는 2026년 수출통제현대화법(Export Controls Modernization Act of 2026)에 서명하지 않을 것입니다. 이 법안은 불필요하며, 중국과의 관계에...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74681",
@@ -4142,16 +4109,16 @@
       "datetime": "2026-12-27T11:57:49.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 67,
       "hasText": true,
+      "summary": "웰스파고, 2027년 소프트웨어 최선호주 5개 선정 웰스파고는 AI가 소프트웨어 산업의 경쟁 구도를 재편하고 최첨단 AI 개발사들이 기업 IT 예산에서 차지하는 비중을 확대함에 따라, 2027년에도 소프트웨어...",
       "tickers": [
         "MSFT",
         "ORCL",
         "ADBE"
-      ],
-      "summary": "웰스파고, 2027년 소프트웨어 최선호주 5개 선정 웰스파고는 AI가 소프트웨어 산업의 경쟁 구도를 재편하고 최첨단 AI 개발사들이 기업 IT 예산에서 차지하는 비중을 확대함에 따라, 2027년에도 소프트웨어..."
+      ]
     },
     {
       "id": "HANAchina/74678",
@@ -4190,7 +4157,6 @@
       "datetime": "2026-12-27T11:14:41.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
         "earnings"
       ],
       "score": 52,
@@ -4201,8 +4167,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "모건스탠리, 2050년 글로벌 로봇 시장 25조 달러 전망 모건스탠리는 글로벌 로봇 하드웨어 연간 매출이 2030년 4,500억 달러에서 2040년 8조 6,000억 달러, 2050년 약 25조 달러까지..."
+      "summary": "모건스탠리, 2050년 글로벌 로봇 시장 25조 달러 전망 모건스탠리는 글로벌 로봇 하드웨어 연간 매출이 2030년 4,500억 달러에서 2040년 8조 6,000억 달러, 2050년 약 25조 달러까지...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72507",
@@ -4227,20 +4193,19 @@
       "datetime": "2026-12-27T11:01:27.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "ai-policy",
-        "semi"
+        "ai-policy"
       ],
-      "lead": 1,
       "score": 79,
       "hasText": true,
+      "summary": "휴머노이드의 ‘ChatGPT 모먼트’가 다가오고 있다 - Zheshang Securities 글로벌 AI 모델의 급격한 발전이 휴머노이드 로봇 상용화를 가속화 테슬라 옵티머스 $TSLA 테슬라 옵티머스가 이미...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "TSLA"
       ],
       "relatedTickers": [
         "GOOG"
-      ],
-      "summary": "휴머노이드의 ‘ChatGPT 모먼트’가 다가오고 있다 - Zheshang Securities 글로벌 AI 모델의 급격한 발전이 휴머노이드 로봇 상용화를 가속화 테슬라 옵티머스 $TSLA 테슬라 옵티머스가 이미..."
+      ]
     },
     {
       "id": "HANAchina/74675",
@@ -4362,16 +4327,15 @@
       "datetime": "2026-12-27T03:10:07.000Z",
       "localDateKst": "2026-12-27",
       "tags": [
-        "semi",
-        "power"
+        "semi"
       ],
-      "lead": 1,
       "score": 69,
       "hasText": true,
+      "summary": "공식) SK하이닉스, HBM4E 개발 완료 및 조기 양산 시작 1. 8단 32GB HBM4E 조기 양산 돌입 차세대 AI용 고성능 D램인 HBM4E 개발을 완료하고 양산 시작. 고객사 수요 변화에 선제적으로...",
+      "lead": 1,
       "tickers": [
         "000660.KS"
-      ],
-      "summary": "공식) SK하이닉스, HBM4E 개발 완료 및 조기 양산 시작 1. 8단 32GB HBM4E 조기 양산 돌입 차세대 AI용 고성능 D램인 HBM4E 개발을 완료하고 양산 시작. 고객사 수요 변화에 선제적으로..."
+      ]
     },
     {
       "id": "HANAchina/74659",
@@ -4677,12 +4641,8 @@
       "datetime": "2026-12-26T12:32:18.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "kr-market",
-        "credit",
-        "macro",
-        "semi"
+        "kr-market"
       ],
-      "lead": 1,
       "score": 94,
       "hasText": true,
       "media": {
@@ -4691,8 +4651,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을..."
+      "summary": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74641",
@@ -4717,16 +4677,14 @@
       "datetime": "2026-12-26T11:44:49.000Z",
       "localDateKst": "2026-12-26",
       "tags": [
-        "semi",
-        "flows"
+        "semi"
       ],
-      "lead": 1,
       "score": 76,
       "hasText": true,
+      "summary": "대만 ADATA 회장 “2027년 DRAM 가격·수요 폭발적 성장 전망, NAND는 하반기 재차 호황” 대만 메모리 모듈 업체 ADATA의 천리바이 회장은 2027년에도 메모리 산업의 호황이 지속될 것으로...",
       "tickers": [
         "005930.KS"
-      ],
-      "summary": "대만 ADATA 회장 “2027년 DRAM 가격·수요 폭발적 성장 전망, NAND는 하반기 재차 호황” 대만 메모리 모듈 업체 ADATA의 천리바이 회장은 2027년에도 메모리 산업의 호황이 지속될 것으로..."
+      ]
     },
     {
       "id": "insidertracking/72472",
@@ -8371,13 +8329,13 @@
       "datetime": "2026-12-29T22:44:07.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
         "japan"
       ],
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>고부가가치 ABF 기판 공급 부족, PCB 업종 물량·가격 동반 상승 기대 (대만공상시보) •일본 기판 업체 Ibiden의 기존 및 계획 중인 생산능력이 2035년까지 사실상 예약된 것으로 알려지면서..."
+      "summary": ">>고부가가치 ABF 기판 공급 부족, PCB 업종 물량·가격 동반 상승 기대 (대만공상시보) •일본 기판 업체 Ibiden의 기존 및 계획 중인 생산능력이 2035년까지 사실상 예약된 것으로 알려지면서...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74811",
@@ -8388,17 +8346,17 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": ">>SK하이닉스 차세대 패키징 신규 수주, TSMC 확보 유력 (대만경제일보) •SK하이닉스가 차세대 sHBM 기술 개발에 나서면서 TSMC가 관련 패키징 수주를 확보할 가능성이 커지고 있음. SK하이닉스는...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "MU",
         "TSM",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": ">>SK하이닉스 차세대 패키징 신규 수주, TSMC 확보 유력 (대만경제일보) •SK하이닉스가 차세대 sHBM 기술 개발에 나서면서 TSMC가 관련 패키징 수주를 확보할 가능성이 커지고 있음. SK하이닉스는..."
+      ]
     },
     {
       "id": "HANAchina/74810",
@@ -8409,11 +8367,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미 연준, 내년 1월 기준금리 25bp 인상 확률 85% •CME 페드워치에 따르면, 미 연준이 내년 1월 기준금리를 동결할 확률은 15%, 25bp 인상할 확률은 85%로 집계. 내년 3월까지 기준금리를..."
+      "summary": ">>미 연준, 내년 1월 기준금리 25bp 인상 확률 85% •CME 페드워치에 따르면, 미 연준이 내년 1월 기준금리를 동결할 확률은 15%, 25bp 인상할 확률은 85%로 집계. 내년 3월까지 기준금리를...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74808",
@@ -8424,11 +8382,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": "•JPMorgan : 현재 브라질 경제가 둔화되고 있다는 점이 분명해졌으며, 하반기 기술적 경기침체에 진입할 가능성이 높다고 평가했음. 이는 JPMorgan의 기존 전망과 일치함. 다만 GDP 성장 모멘텀..."
+      "summary": "•JPMorgan : 현재 브라질 경제가 둔화되고 있다는 점이 분명해졌으며, 하반기 기술적 경기침체에 진입할 가능성이 높다고 평가했음. 이는 JPMorgan의 기존 전망과 일치함. 다만 GDP 성장 모멘텀...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74807",
@@ -8441,8 +8399,8 @@
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>사상 최초! 미국 5대 AI 기업 CEO 한자리에…2월 9일 민주당 주도 의회 청문회에서 집중 질의 •미국 하원 에너지·상무위원회는 일론 머스크, 샘 올트먼, 다리오 아모데이, 순다르 피차이, 마크..."
+      "summary": ">>사상 최초! 미국 5대 AI 기업 CEO 한자리에…2월 9일 민주당 주도 의회 청문회에서 집중 질의 •미국 하원 에너지·상무위원회는 일론 머스크, 샘 올트먼, 다리오 아모데이, 순다르 피차이, 마크...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74804",
@@ -8451,12 +8409,12 @@
       "datetime": "2026-12-29T21:52:17.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "equity"
+        "semi"
       ],
-      "lead": 1,
       "score": 92,
       "hasText": true,
+      "summary": ">>엔비디아 AI 패권 동요 : Google, 내년 칩 생산량 엔비디아와 대등할 것으로 예상…고객사들은 Google과 AMD로 이동, 젠슨 황의 부담 지속 •언론 보도에 따르면 Google은 2027년...",
+      "lead": 1,
       "tickers": [
         "NVDA",
         "AMD",
@@ -8466,8 +8424,7 @@
       ],
       "relatedTickers": [
         "AVGO"
-      ],
-      "summary": ">>엔비디아 AI 패권 동요 : Google, 내년 칩 생산량 엔비디아와 대등할 것으로 예상…고객사들은 Google과 AMD로 이동, 젠슨 황의 부담 지속 •언론 보도에 따르면 Google은 2027년..."
+      ]
     },
     {
       "id": "insidertracking/72729",
@@ -8476,14 +8433,12 @@
       "datetime": "2026-12-29T21:31:57.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "geo",
-        "power",
-        "earnings"
+        "market-note"
       ],
       "score": 53,
       "hasText": true,
-      "tickers": [],
-      "summary": "뉴욕타임스에 따르면 마코 루비오 미국 국무장관은 라울 카스트로 전 쿠바 대통령의 손자인 라울 기예르모 로드리게스 카스트로와 직접 대화하며 정치적 양보를 대가로 경제 개방을 추진. 미국은 카스트로 일가에 미겔..."
+      "summary": "뉴욕타임스에 따르면 마코 루비오 미국 국무장관은 라울 카스트로 전 쿠바 대통령의 손자인 라울 기예르모 로드리게스 카스트로와 직접 대화하며 정치적 양보를 대가로 경제 개방을 추진. 미국은 카스트로 일가에 미겔...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72714",
@@ -8494,7 +8449,6 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
       "media": {
@@ -8503,12 +8457,12 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 레딧 관심도 앤트로픽→마이크론→엔비디아→구글",
       "tickers": [
         "NVDA",
         "GOOG",
         "MU"
-      ],
-      "summary": "미국 레딧 관심도 앤트로픽→마이크론→엔비디아→구글"
+      ]
     },
     {
       "id": "insidertracking/72713",
@@ -8521,6 +8475,7 @@
       ],
       "score": 60,
       "hasText": true,
+      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · Arista Networks · Cisco Systems · Cloudflare · Commvault Systems · ePlus ·...",
       "tickers": [],
       "listTickers": [
         "KO",
@@ -8535,8 +8490,7 @@
         "GEN",
         "S",
         "COKE"
-      ],
-      "summary": "52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · Arista Networks · Cisco Systems · Cloudflare · Commvault Systems · ePlus ·..."
+      ]
     },
     {
       "id": "insidertracking/72712",
@@ -8545,10 +8499,7 @@
       "datetime": "2026-12-29T21:08:10.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "power",
-        "equity",
-        "healthcare"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8558,6 +8509,7 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -8570,8 +8522,7 @@
         "AMZN",
         "ORCL",
         "IONQ"
-      ],
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
+      ]
     },
     {
       "id": "insidertracking/72711",
@@ -8580,10 +8531,7 @@
       "datetime": "2026-12-29T21:06:45.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "macro",
-        "geo",
-        "semi",
-        "power"
+        "market-note"
       ],
       "score": 100,
       "hasText": true,
@@ -8593,13 +8541,13 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AMZN",
         "IONQ"
-      ],
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
+      ]
     },
     {
       "id": "insidertracking/72708",
@@ -8755,15 +8703,12 @@
       "datetime": "2026-12-29T13:23:59.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "market-note"
       ],
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>2026년 중국 10대 비즈니스 사건 (중국언론) •CXMT, 시가총액 4조 위안 돌파: 2026년 7월 커촹반 상장 이후 시가총액이 4.13조 위안까지 상승하며 A주 시가총액 1위에 올랐음. 1분기..."
+      "summary": ">>2026년 중국 10대 비즈니스 사건 (중국언론) •CXMT, 시가총액 4조 위안 돌파: 2026년 7월 커촹반 상장 이후 시가총액이 4.13조 위안까지 상승하며 A주 시가총액 1위에 올랐음. 1분기...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74800",
@@ -8772,8 +8717,7 @@
       "datetime": "2026-12-29T13:09:23.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
       "score": 71,
       "hasText": true,
@@ -8783,10 +8727,10 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>AI 자본지출 둔화될까? Morgan Stanley의 TSMC 2027년 전망: EUV 주문 내년 두 배, 첨단 공정 가격 추가로 5~10% 인상 •모건스탠리는 AI 칩 수요가 지속적으로 강세를 보이면서...",
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>AI 자본지출 둔화될까? Morgan Stanley의 TSMC 2027년 전망: EUV 주문 내년 두 배, 첨단 공정 가격 추가로 5~10% 인상 •모건스탠리는 AI 칩 수요가 지속적으로 강세를 보이면서..."
+      ]
     },
     {
       "id": "HANAchina/74799",
@@ -8798,7 +8742,6 @@
         "macro",
         "ai-policy"
       ],
-      "lead": 2,
       "score": 62,
       "hasText": true,
       "media": {
@@ -8807,8 +8750,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>“3년 안에 인류는 영구적으로 실업 상태에 놓일 것”…Anthropic 연구원 타오린의 가장 극단적인 경고 •AI가 고용시장에 미치는 충격은 대규모 해고보다 먼저 나타날수 있음. 기업들이 이미 초급 직무..."
+      "summary": ">>“3년 안에 인류는 영구적으로 실업 상태에 놓일 것”…Anthropic 연구원 타오린의 가장 극단적인 경고 •AI가 고용시장에 미치는 충격은 대규모 해고보다 먼저 나타날수 있음. 기업들이 이미 초급 직무...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74798",
@@ -8820,11 +8764,11 @@
         "macro",
         "geo"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 쿠바 공습 이후, 미 국채는 왜 안전자산 역할을 하지 못했나? 10년물 금리 5.10%로 상승 •미국의 쿠바 공습 이후 지정학적 위험이 지속적인 안전자산 수요로 이어지지 못했음. 오히려 시장은..."
+      "summary": ">>미국의 쿠바 공습 이후, 미 국채는 왜 안전자산 역할을 하지 못했나? 10년물 금리 5.10%로 상승 •미국의 쿠바 공습 이후 지정학적 위험이 지속적인 안전자산 수요로 이어지지 못했음. 오히려 시장은...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72698",
@@ -8869,13 +8813,13 @@
       "tags": [
         "semi"
       ],
-      "lead": 1,
       "score": 56,
       "hasText": true,
+      "summary": ">>NAND 가격 정점 통과 가능성…삼성전자와 SK 하이닉스 모두 증설 계획 축소설 (중국언론 인용) •보도에 따르면 삼성전자와 SK 하이닉스는 NAND 생산능력 확대 계획을 축소하고, 향후 대규모 웨이퍼...",
+      "lead": 1,
       "tickers": [
         "005930.KS"
-      ],
-      "summary": ">>NAND 가격 정점 통과 가능성…삼성전자와 SK 하이닉스 모두 증설 계획 축소설 (중국언론 인용) •보도에 따르면 삼성전자와 SK 하이닉스는 NAND 생산능력 확대 계획을 축소하고, 향후 대규모 웨이퍼..."
+      ]
     },
     {
       "id": "insidertracking/72692",
@@ -9810,7 +9754,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-30T02:56:56.000Z",
-      "post": "bornlupin/21804"
+      "post": "bornlupin/21804",
+      "posts": [
+        "bornlupin/21804"
+      ]
     },
     {
       "kind": "event",
@@ -9823,7 +9770,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-30T02:56:56.000Z",
-      "post": "bornlupin/21804"
+      "post": "bornlupin/21804",
+      "posts": [
+        "bornlupin/21804"
+      ]
     },
     {
       "kind": "event",
@@ -9837,7 +9787,10 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-30T02:56:56.000Z",
-      "post": "bornlupin/21804"
+      "post": "bornlupin/21804",
+      "posts": [
+        "bornlupin/21804"
+      ]
     },
     {
       "kind": "event",
