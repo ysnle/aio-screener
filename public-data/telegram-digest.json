@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T14:52:44.459Z",
-  "attemptedAt": "2026-12-30T14:52:44.459Z",
-  "lastSuccessfulAt": "2026-12-30T14:52:44.459Z",
+  "generatedAt": "2026-12-30T15:22:36.653Z",
+  "attemptedAt": "2026-12-30T15:22:36.653Z",
+  "lastSuccessfulAt": "2026-12-30T15:22:36.653Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-16T14:52:38.165Z",
-  "until": "2026-12-30T14:52:38.165Z",
+  "since": "2026-12-16T15:22:30.458Z",
+  "until": "2026-12-30T15:22:30.458Z",
   "current24hWindow": {
     "start": "2026-12-28T23:00:00.000Z",
     "end": "2026-12-29T23:00:00.000Z",
@@ -95,11 +95,11 @@
     },
     {
       "channel": "bornlupin",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 175,
-      "freshCount": 40,
+      "freshCount": 20,
       "eligibleTextCount": 175,
       "selectedCount": 120,
       "error": null,
@@ -111,13 +111,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 680,
+      "count": 681,
       "freshCount": 36,
-      "eligibleTextCount": 679,
-      "selectedCount": 127,
+      "eligibleTextCount": 680,
+      "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74866
+      "lastPostId": 74868
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,58 +137,63 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1720,
-  "retainedItemCount": 414,
+  "count": 1721,
+  "retainedItemCount": 405,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1720,
-    "eligibleTextCount": 1693,
+    "observedCount": 1721,
+    "eligibleTextCount": 1694,
     "mediaOnlyCount": 27,
     "mediaAttachedCount": 663,
     "photoPostCount": 555,
     "documentPostCount": 3,
     "imageOnlyCount": 3,
-    "highSignalCount": 382,
-    "broadSignalCount": 737,
-    "selectedRawCount": 367,
-    "selectedEligibleCount": 367,
+    "highSignalCount": 383,
+    "broadSignalCount": 738,
+    "selectedRawCount": 368,
+    "selectedEligibleCount": 368,
     "selectedRawCoveragePct": 21.7,
-    "selectedOfObservedPct": 21.3,
+    "selectedOfObservedPct": 21.4,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 510,
+    "semi": 511,
+    "power": 219,
+    "optical": 8,
     "ai-policy": 220,
-    "power": 218,
+    "equity": 71,
+    "earnings": 147,
     "macro": 265,
-    "earnings": 146,
     "geo": 211,
     "market-note": 685,
     "japan": 60,
     "kr-market": 63,
     "flows": 33,
     "healthcare": 78,
-    "equity": 71,
     "credit": 59,
     "media-only": 26,
-    "insider": 2,
-    "optical": 7
+    "insider": 2
   },
   "tickerCounts": {
+    "NVDA": 174,
+    "AAPL": 12,
+    "MU": 73,
+    "BABA": 1,
+    "ACMR": 1,
+    "AMZN": 41,
+    "VZ": 1,
+    "T": 3,
     "TSM": 34,
     "PLTR": 7,
     "GOOG": 61,
     "000660.KS": 43,
-    "AAPL": 11,
     "005930.KS": 50,
     "MSFT": 24,
-    "AMZN": 40,
     "ORCL": 13,
     "GOOGL": 2,
-    "NVDA": 173,
     "AMD": 20,
     "JD": 1,
     "AVGO": 23,
@@ -196,7 +201,6 @@
     "TSLA": 27,
     "GS": 1,
     "DB": 2,
-    "MU": 72,
     "CRWD": 2,
     "IONQ": 2,
     "012450.KS": 1,
@@ -238,7 +242,6 @@
     "AHR": 1,
     "SMCI": 2,
     "042700.KS": 1,
-    "T": 2,
     "ZS": 1,
     "066570.KS": 1,
     "8035.T": 1,
@@ -260,23 +263,23 @@
   },
   "themes": [
     "Market Notes (685 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
-    "Semiconductors/Memory (510 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •...",
+    "Semiconductors/Memory (511 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •...",
     "Macro/Rates (265 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의 쿠바 드론 공급 가능성을 경고했다고 보도. 미국 정보당국은 해당 공급이나 이란의 미국 공격 계획을 확인하지...",
     "AI Policy/Export Controls (220 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
-    "AI Power/Grid (218 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "AI Power/Grid (219 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (211 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (146 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (147 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (78 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 173,
+      "count": 174,
       "text": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은..."
     },
     {
       "key": "MU",
-      "count": 72,
+      "count": 73,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 29일 (화요일) 1. 미국 증시 마감 현황 • 다우 30: 50,481.92 (-0.11%) • S&P 500: 7,418.97 (-0.16%) • 나스닥:..."
     },
     {
@@ -296,7 +299,7 @@
     },
     {
       "key": "AMZN",
-      "count": 40,
+      "count": 41,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
     },
     {
@@ -364,7 +367,7 @@
       "topics": [
         "semi"
       ],
-      "count": 510,
+      "count": 511,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •..."
     },
     {
@@ -373,8 +376,8 @@
       "topics": [
         "optical"
       ],
-      "count": 7,
-      "focus": "No retained full-text sample; 7 observed posts in the 14-day research window."
+      "count": 8,
+      "focus": "No retained full-text sample; 8 observed posts in the 14-day research window."
     },
     {
       "id": "power",
@@ -382,7 +385,7 @@
       "topics": [
         "power"
       ],
-      "count": 218,
+      "count": 219,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -427,7 +430,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 146,
+      "count": 147,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -1029,21 +1032,18 @@
       "datetime": "2026-12-28T04:06:03.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더...",
+      "lead": 1,
       "tickers": [
         "AMD",
         "AVGO",
         "MU",
         "MRVL"
-      ],
-      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더..."
+      ]
     },
     {
       "id": "HANAchina/74696",
@@ -1691,6 +1691,50 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74868",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74868",
+      "datetime": "2026-12-30T15:13:12.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "semi",
+        "power",
+        "optical",
+        "ai-policy"
+      ],
+      "lead": 2,
+      "score": 90,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AAPL",
+        "MU",
+        "BABA",
+        "ACMR"
+      ],
+      "summary": ">>2027년 중국 전자산업 10대 전망 – AI 연산능력 선순환과 첨단 아키텍처 혁신, 반도체·광통신·전력·소비전자 성장 주목 (동오증권) •중국산 AI 연산능력 : 2027년 중국산 AI 반도체 산업의..."
+    },
+    {
+      "id": "HANAchina/74867",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74867",
+      "datetime": "2026-12-30T14:52:22.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "equity",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 67,
+      "hasText": true,
+      "tickers": [
+        "AMZN",
+        "VZ",
+        "T"
+      ],
+      "summary": ">>Amazon, Verizon·AT&T 제치고 미국 기업 부채 1위… AI 투자 확대로 총부채 2,719억 달러 •AI 인프라 투자가 급증하면서 Amazon이 통신업체 Verizon과 AT&T를 제치고 미국..."
+    },
+    {
       "id": "HANAchina/74866",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74866",
@@ -2265,7 +2309,7 @@
       "datetime": "2026-12-30T02:15:50.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "macro"
+        "market-note"
       ],
       "score": 52,
       "hasText": true,
@@ -2275,8 +2319,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>연말 해외시장: 모든 자산을 팔고 달러만 사는가? (중국언론) •연말 해외 금융시장에서 여러 위험자산이 동시에 압박을 받는 가운데, 달러는 계절적 흐름과 달리 강세 시현. 올해 달러 상승률은 8.6%에..."
+      "summary": ">>연말 해외시장: 모든 자산을 팔고 달러만 사는가? (중국언론) •연말 해외 금융시장에서 여러 위험자산이 동시에 압박을 받는 가운데, 달러는 계절적 흐름과 달리 강세 시현. 올해 달러 상승률은 8.6%에...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74827",
@@ -2285,16 +2329,13 @@
       "datetime": "2026-12-30T02:14:28.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "earnings",
-        "semi",
-        "power",
-        "ai-policy"
+        "earnings"
       ],
-      "lead": 1,
       "score": 70,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>화웨이: 2026년 매출이 1조 위안을 넘어 역대 최고치를 기록할 것으로 예상 (*2025년 매출 8,809억위안) •화웨이는 전략적 사업 집중을 통해 안정적인 경영을 실현하고 있으며, 사업도 양호한..."
+      "summary": ">>화웨이: 2026년 매출이 1조 위안을 넘어 역대 최고치를 기록할 것으로 예상 (*2025년 매출 8,809억위안) •화웨이는 전략적 사업 집중을 통해 안정적인 경영을 실현하고 있으며, 사업도 양호한...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72751",
@@ -3237,10 +3278,9 @@
       "datetime": "2026-12-29T04:45:02.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "macro"
+        "macro",
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
       "media": {
@@ -3249,8 +3289,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "[메리츠증권 반도체/디스플레이 김선우] 서버 DRAM 현물가 하락세 안정화 - 12월 28일 서버용 DDR5 RDIMM 32GB 4800/5600평균가는 2.8% WoW 하락한 1,200달러 기록 -..."
+      "summary": "[메리츠증권 반도체/디스플레이 김선우] 서버 DRAM 현물가 하락세 안정화 - 12월 28일 서버용 DDR5 RDIMM 32GB 4800/5600평균가는 2.8% WoW 하락한 1,200달러 기록 -...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74768",
@@ -3380,17 +3420,16 @@
       "datetime": "2026-12-28T23:37:33.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "earnings",
-        "semi"
+        "earnings"
       ],
-      "lead": 1,
       "score": 85,
       "hasText": true,
+      "summary": "\"지금 예약해도 5달 기다려야\"…삼성 뛰어들더니 매출 터졌다 AI안경 대란에 젠몬 매출 터졌다 인텔리전트 아이웨어 프리오더 이후 젠틀몬스터 운영사 카드 결제액 상승세 \"오프라인 매장 재고 거의 없어\" 29일...",
+      "lead": 1,
       "tickers": [
         "GOOG",
         "005930.KS"
-      ],
-      "summary": "\"지금 예약해도 5달 기다려야\"…삼성 뛰어들더니 매출 터졌다 AI안경 대란에 젠몬 매출 터졌다 인텔리전트 아이웨어 프리오더 이후 젠틀몬스터 운영사 카드 결제액 상승세 \"오프라인 매장 재고 거의 없어\" 29일..."
+      ]
     },
     {
       "id": "HANAchina/74752",
@@ -3431,18 +3470,16 @@
       "datetime": "2026-12-28T23:23:47.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 83,
       "hasText": true,
+      "summary": "카운터포인트 “AI 서버용 ASIC의 HBM 수요, 4년 만에 35배 증가 전망” 시장조사업체 카운터포인트 리서치는 CES 2027을 앞두고 AI 반도체 산업의 주요 발전 방향을 발표했습니다. AI 추론...",
+      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "카운터포인트 “AI 서버용 ASIC의 HBM 수요, 4년 만에 35배 증가 전망” 시장조사업체 카운터포인트 리서치는 CES 2027을 앞두고 AI 반도체 산업의 주요 발전 방향을 발표했습니다. AI 추론..."
+      ]
     },
     {
       "id": "bornlupin/21789",
@@ -3451,18 +3488,16 @@
       "datetime": "2026-12-28T23:19:37.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "미국 국방부, 중국 최대 DRAM 업체 CXMT 블랙리스트에서 제외 대만 중앙통신사(CNA)·로이터 미국이 중국의 첨단 기술 접근에 대한 규제를 강화하는 가운데, 미국 국방부는 중국 DRAM 제조업체...",
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "미국 국방부, 중국 최대 DRAM 업체 CXMT 블랙리스트에서 제외 대만 중앙통신사(CNA)·로이터 미국이 중국의 첨단 기술 접근에 대한 규제를 강화하는 가운데, 미국 국방부는 중국 DRAM 제조업체..."
+      ]
     },
     {
       "id": "HANAchina/74751",
@@ -3765,16 +3800,14 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "power",
-        "semi",
         "equity"
       ],
-      "lead": 1,
       "score": 89,
       "hasText": true,
+      "summary": "제프리스 “2027년 전력·산업재 섹터에서 가장 중요한 기업은 스페이스X” 스페이스X , 투자의견 매수(Buy), 목표주가 210달러 제프리스는 대규모 데이터센터 확장 계획을 근거로 2027년을 앞두고 전력...",
       "tickers": [
         "BE"
-      ],
-      "summary": "제프리스 “2027년 전력·산업재 섹터에서 가장 중요한 기업은 스페이스X” 스페이스X , 투자의견 매수(Buy), 목표주가 210달러 제프리스는 대규모 데이터센터 확장 계획을 근거로 2027년을 앞두고 전력..."
+      ]
     },
     {
       "id": "bornlupin/21787",
@@ -3783,12 +3816,12 @@
       "datetime": "2026-12-28T12:19:12.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "geo"
+        "market-note"
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "독일 방산 수출 승인액 사상 최대 기록 dpa-AFX 독일 정부의 올해 방산 수출 승인액이 사상 처음으로 200억 유로를 돌파하며 기존 최고 기록을 크게 경신했다. 1. 방산 수출 승인액 사상 최대 독일..."
+      "summary": "독일 방산 수출 승인액 사상 최대 기록 dpa-AFX 독일 정부의 올해 방산 수출 승인액이 사상 처음으로 200억 유로를 돌파하며 기존 최고 기록을 크게 경신했다. 1. 방산 수출 승인액 사상 최대 독일...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72614",
@@ -3817,12 +3850,12 @@
       "datetime": "2026-12-28T12:11:31.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "ai-policy"
+        "market-note"
       ],
       "score": 55,
       "hasText": true,
-      "tickers": [],
-      "summary": "로이터 단독) 중국 대형은행, AI 해킹 위협에 2027년 사이버보안 지출 10~15% 확대 1. 중국 대형 국유은행, 사이버보안 투자 대폭 확대 중국의 주요 국유은행 3곳이 AI를 활용한 해킹 공격에..."
+      "summary": "로이터 단독) 중국 대형은행, AI 해킹 위협에 2027년 사이버보안 지출 10~15% 확대 1. 중국 대형 국유은행, 사이버보안 투자 대폭 확대 중국의 주요 국유은행 3곳이 AI를 활용한 해킹 공격에...",
+      "tickers": []
     },
     {
       "id": "insidertracking/72613",
@@ -4072,14 +4105,12 @@
       "localDateKst": "2026-12-28",
       "tags": [
         "credit",
-        "semi",
-        "power",
-        "earnings"
+        "power"
       ],
       "score": 87,
       "hasText": true,
-      "tickers": [],
-      "summary": "모건스탠리, 2027년에도 AI가 글로벌 시장의 핵심 성장 동력이 될 것으로 전망 다만 전력 부족·자금조달 부담·투자 대비 수익성이 다음 단계의 시장 흐름을 좌우할 세 가지 위험요인이라고 지적 했습니다...."
+      "summary": "모건스탠리, 2027년에도 AI가 글로벌 시장의 핵심 성장 동력이 될 것으로 전망 다만 전력 부족·자금조달 부담·투자 대비 수익성이 다음 단계의 시장 흐름을 좌우할 세 가지 위험요인이라고 지적 했습니다....",
+      "tickers": []
     },
     {
       "id": "insidertracking/72559",
@@ -4103,16 +4134,16 @@
       "datetime": "2026-12-28T05:10:33.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "equity",
-        "earnings"
+        "earnings",
+        "equity"
       ],
-      "lead": 1,
       "score": 59,
       "hasText": true,
+      "summary": "오픈AI의 험난한 IPO 여정 - FT 매출 둔화: 연환산 매출 500억 달러 달성 이후 성장세가 약해졌고, 4분기 내부 목표에도 미달했습니다. 상장 부담: 2027년 상반기 IPO 를 추진하지만, 투자자들은...",
+      "lead": 2,
       "tickers": [
         "AVGO"
-      ],
-      "summary": "오픈AI의 험난한 IPO 여정 - FT 매출 둔화: 연환산 매출 500억 달러 달성 이후 성장세가 약해졌고, 4분기 내부 목표에도 미달했습니다. 상장 부담: 2027년 상반기 IPO 를 추진하지만, 투자자들은..."
+      ]
     },
     {
       "id": "insidertracking/72556",
@@ -4178,21 +4209,18 @@
       "datetime": "2026-12-28T04:06:03.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 100,
       "hasText": true,
+      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더...",
+      "lead": 1,
       "tickers": [
         "AMD",
         "AVGO",
         "MU",
         "MRVL"
-      ],
-      "summary": "UBS 미국 반도체·반도체 장비 보고서 “2027년 반도체 업황은 올해보다 어려워지겠지만, 단기적으로는 반도체주에 긍정적이다. 수출규제 우려에 따른 장비주 하락은 과도하다” ① 2027년 업황은 더..."
+      ]
     },
     {
       "id": "HANAchina/74706",
@@ -4277,20 +4305,18 @@
       "datetime": "2026-12-28T00:11:13.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "semi",
-        "ai-policy",
-        "healthcare"
+        "market-note"
       ],
       "score": 87,
       "hasText": true,
+      "summary": "[한투증권 위해주] AI 신약: 지향점은 임상 검증, 지금은 실험 검증 보고서: AI 신약개발 플레이어 다변화 • 신약개발 주체 AI 파운데이션 모델 개발사로 확장 중 • 2027년 초 글로벌 헬스케어...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG",
         "ORCL",
         "LLY"
-      ],
-      "summary": "[한투증권 위해주] AI 신약: 지향점은 임상 검증, 지금은 실험 검증 보고서: AI 신약개발 플레이어 다변화 • 신약개발 주체 AI 파운데이션 모델 개발사로 확장 중 • 2027년 초 글로벌 헬스케어..."
+      ]
     },
     {
       "id": "HANAchina/74699",
@@ -4587,15 +4613,13 @@
       "datetime": "2026-12-27T21:35:40.000Z",
       "localDateKst": "2026-12-28",
       "tags": [
-        "macro",
-        "semi",
-        "ai-policy",
-        "japan"
+        "ai-policy"
       ],
       "score": 79,
       "hasText": true,
-      "tickers": [],
-      "summary": "도널드 트럼프 - 트루스소셜 저는 2026년 수출통제현대화법(Export Controls Modernization Act of 2026)에 서명하지 않을 것입니다. 이 법안은 불필요하며, 중국과의 관계에..."
+      "summary": "도널드 트럼프 - 트루스소셜 저는 2026년 수출통제현대화법(Export Controls Modernization Act of 2026)에 서명하지 않을 것입니다. 이 법안은 불필요하며, 중국과의 관계에...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74681",
@@ -5867,24 +5891,6 @@
       ]
     },
     {
-      "id": "HANAchina/74590",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74590",
-      "datetime": "2026-12-25T11:47:19.000Z",
-      "localDateKst": "2026-12-25",
-      "tags": [
-        "semi",
-        "ai-policy"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": ">>미국의 반도체 수출통제, 실효성 의문…동남아에서 실행하기 어려운 세 가지 이유 (대만경제일보 인용) •미국 의회가 새로운 반도체 수출통제 법안을 통과시키고 트럼프 대통령이 서명을 예고했지만, 동남아시아...",
-      "lead": 2,
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "insidertracking/72435",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72435",
@@ -5897,25 +5903,6 @@
       "hasText": true,
       "summary": "글로벌 뉴스 브리핑 - 2026년 12월 25일 > 오전 8시~오후 8시 30분 기준 🇺🇸 아메리카 • 트럼프 대통령은 무연탄 수입에 100% 관세를 부과하는 문서에 서명했다고 밝혀. 미국 석탄 산업을...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/74585",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74585",
-      "datetime": "2026-12-25T06:46:35.000Z",
-      "localDateKst": "2026-12-25",
-      "tags": [
-        "macro",
-        "ai-policy",
-        "equity"
-      ],
-      "score": 61,
-      "hasText": true,
-      "summary": ">>실리콘밸리에서 점술 열풍, OpenAI·Meta 일부 팀 점성술사 고용…AI 경쟁에 미신까지 등장 •OpenAI, Meta, Salesforce 등을 비롯해 AI 경쟁의 높은 압박에 놓인 실리콘밸리의 일부...",
-      "lead": 3,
-      "tickers": [
-        "CRM"
-      ]
     },
     {
       "id": "bornlupin/21759",
@@ -9128,10 +9115,9 @@
       "datetime": "2026-12-29T04:45:02.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "macro"
+        "macro",
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
       "media": {
@@ -9140,8 +9126,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": "[메리츠증권 반도체/디스플레이 김선우] 서버 DRAM 현물가 하락세 안정화 - 12월 28일 서버용 DDR5 RDIMM 32GB 4800/5600평균가는 2.8% WoW 하락한 1,200달러 기록 -..."
+      "summary": "[메리츠증권 반도체/디스플레이 김선우] 서버 DRAM 현물가 하락세 안정화 - 12월 28일 서버용 DDR5 RDIMM 32GB 4800/5600평균가는 2.8% WoW 하락한 1,200달러 기록 -...",
+      "tickers": []
     },
     {
       "id": "HANAchina/74768",
@@ -9271,17 +9257,16 @@
       "datetime": "2026-12-28T23:37:33.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "earnings",
-        "semi"
+        "earnings"
       ],
-      "lead": 1,
       "score": 85,
       "hasText": true,
+      "summary": "\"지금 예약해도 5달 기다려야\"…삼성 뛰어들더니 매출 터졌다 AI안경 대란에 젠몬 매출 터졌다 인텔리전트 아이웨어 프리오더 이후 젠틀몬스터 운영사 카드 결제액 상승세 \"오프라인 매장 재고 거의 없어\" 29일...",
+      "lead": 1,
       "tickers": [
         "GOOG",
         "005930.KS"
-      ],
-      "summary": "\"지금 예약해도 5달 기다려야\"…삼성 뛰어들더니 매출 터졌다 AI안경 대란에 젠몬 매출 터졌다 인텔리전트 아이웨어 프리오더 이후 젠틀몬스터 운영사 카드 결제액 상승세 \"오프라인 매장 재고 거의 없어\" 29일..."
+      ]
     },
     {
       "id": "HANAchina/74752",
@@ -9322,18 +9307,16 @@
       "datetime": "2026-12-28T23:23:47.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "power",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 83,
       "hasText": true,
+      "summary": "카운터포인트 “AI 서버용 ASIC의 HBM 수요, 4년 만에 35배 증가 전망” 시장조사업체 카운터포인트 리서치는 CES 2027을 앞두고 AI 반도체 산업의 주요 발전 방향을 발표했습니다. AI 추론...",
+      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "카운터포인트 “AI 서버용 ASIC의 HBM 수요, 4년 만에 35배 증가 전망” 시장조사업체 카운터포인트 리서치는 CES 2027을 앞두고 AI 반도체 산업의 주요 발전 방향을 발표했습니다. AI 추론..."
+      ]
     },
     {
       "id": "bornlupin/21789",
@@ -9342,25 +9325,21 @@
       "datetime": "2026-12-28T23:19:37.000Z",
       "localDateKst": "2026-12-29",
       "tags": [
-        "semi",
-        "earnings"
+        "semi"
       ],
-      "lead": 1,
       "score": 64,
       "hasText": true,
+      "summary": "미국 국방부, 중국 최대 DRAM 업체 CXMT 블랙리스트에서 제외 대만 중앙통신사(CNA)·로이터 미국이 중국의 첨단 기술 접근에 대한 규제를 강화하는 가운데, 미국 국방부는 중국 DRAM 제조업체...",
       "tickers": [
         "MU",
         "005930.KS",
         "000660.KS"
-      ],
-      "summary": "미국 국방부, 중국 최대 DRAM 업체 CXMT 블랙리스트에서 제외 대만 중앙통신사(CNA)·로이터 미국이 중국의 첨단 기술 접근에 대한 규제를 강화하는 가운데, 미국 국방부는 중국 DRAM 제조업체..."
+      ]
     }
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 18,
-    "earnings": 1,
-    "macro": 2,
+    "pt": 12,
     "event": 160
   },
   "signals": [
@@ -9531,128 +9510,6 @@
       "ratingAction": null,
       "date": "2026-12-18",
       "post": "bornlupin/21673"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|TSM|Goldman Sachs|2026-12-16",
-      "ticker": "TSM",
-      "broker": "Goldman Sachs",
-      "ptFrom": 660,
-      "ptTo": 700,
-      "currency": "USD",
-      "direction": "raise",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-16",
-      "post": "HANAchina/74090"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|CAT|Barclays|2026-12-16",
-      "ticker": "CAT",
-      "broker": "Barclays",
-      "ptFrom": 900,
-      "ptTo": 625,
-      "currency": "USD",
-      "direction": "cut",
-      "rating": "buy",
-      "ratingAction": "upgrade",
-      "date": "2026-12-16",
-      "post": "insidertracking/71858"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|APP|Mizuho|2026-12-16",
-      "ticker": "APP",
-      "broker": "Mizuho",
-      "ptFrom": null,
-      "ptTo": 550,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-16",
-      "post": "insidertracking/71858"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|CPAY|-|2026-12-16|->586",
-      "ticker": "CPAY",
-      "broker": null,
-      "ptFrom": null,
-      "ptTo": 586,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "buy",
-      "ratingAction": null,
-      "date": "2026-12-16",
-      "post": "insidertracking/71858"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|NVTS|Susquehanna|2026-12-16",
-      "ticker": "NVTS",
-      "broker": "Susquehanna",
-      "ptFrom": null,
-      "ptTo": 7,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "hold",
-      "ratingAction": null,
-      "date": "2026-12-16",
-      "post": "insidertracking/71858"
-    },
-    {
-      "kind": "pt",
-      "key": "pt|TTD|Mizuho|2026-12-16",
-      "ticker": "TTD",
-      "broker": "Mizuho",
-      "ptFrom": null,
-      "ptTo": 12,
-      "currency": "USD",
-      "direction": "set",
-      "rating": "sell",
-      "ratingAction": null,
-      "date": "2026-12-16",
-      "post": "insidertracking/71858"
-    },
-    {
-      "kind": "earnings",
-      "key": "earnings|JBL|2026-12-16",
-      "ticker": "JBL",
-      "name": "Jabil  2027 회계연도",
-      "quarter": null,
-      "revenue": "beat",
-      "eps": "beat",
-      "guidance": null,
-      "date": "2026-12-16",
-      "post": "insidertracking/71855"
-    },
-    {
-      "kind": "macro",
-      "key": "macro|Retail Sales MoM, 11월|2026-12-16",
-      "name": "미국 소매판매",
-      "nameEn": "Retail Sales MoM, 11월",
-      "actual": 0,
-      "forecast": 0,
-      "previous": null,
-      "unit": "%",
-      "surprise": 0,
-      "date": "2026-12-16",
-      "post": "insidertracking/71859"
-    },
-    {
-      "kind": "macro",
-      "key": "macro|Core Retail Sales MoM, 11월|2026-12-16",
-      "name": "미국 근원 소매판매",
-      "nameEn": "Core Retail Sales MoM, 11월",
-      "actual": 0,
-      "forecast": -0.1,
-      "previous": null,
-      "unit": "%",
-      "surprise": 0.1,
-      "date": "2026-12-16",
-      "post": "insidertracking/71859"
     },
     {
       "kind": "event",
@@ -10007,7 +9864,36 @@
       "unconfirmed": false,
       "date": "2026-12-30",
       "at": "2026-12-30T14:49:32.000Z",
-      "post": "HANAchina/74866"
+      "post": "HANAchina/74866",
+      "posts": [
+        "HANAchina/74866"
+      ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AMZN|capital|-|2026-12-30",
+      "ticker": "AMZN",
+      "event": "capital",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-30",
+      "at": "2026-12-30T14:52:22.000Z",
+      "post": "HANAchina/74867"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|AMZN|results|-|2026-12-30",
+      "ticker": "AMZN",
+      "event": "results",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-30",
+      "at": "2026-12-30T14:52:22.000Z",
+      "post": "HANAchina/74867"
     },
     {
       "kind": "event",
@@ -12208,40 +12094,6 @@
       "post": "insidertracking/72150",
       "posts": [
         "insidertracking/72150"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|AMZN|deal|-|2026-12-21",
-      "ticker": "AMZN",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": true,
-      "date": "2026-12-21",
-      "at": "2026-12-21T10:06:47.000Z",
-      "post": "insidertracking/72168",
-      "posts": [
-        "insidertracking/72168",
-        "HANAchina/74365",
-        "bornlupin/21717"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|deal|-|2026-12-21",
-      "ticker": "NVDA",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-21T12:11:38.000Z",
-      "post": "insidertracking/72172",
-      "posts": [
-        "insidertracking/72172"
       ]
     }
   ]
