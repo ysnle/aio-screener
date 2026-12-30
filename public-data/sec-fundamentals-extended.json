@@ -1,6 +1,6 @@
 {
  "schemaVersion": "2.0",
- "generatedAt": "2026-12-29T23:38:21.337Z",
+ "generatedAt": "2026-12-30T02:19:06.388Z",
  "source": "SEC EDGAR companyfacts",
  "sourceUrl": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
  "licenseClass": "US federal public disclosure; SEC fair-access policy applies",
@@ -8,8 +8,8 @@
  "model": "sec-fy-normalized-v2",
  "eligible": 3845,
  "stored": 3464,
- "attempted": 600,
- "updated": 588,
+ "attempted": 2,
+ "updated": 0,
  "failures": [
   {
    "symbol": "AACI",
@@ -3709,7 +3709,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0001548536.json",
-   "attemptedAt": "2026-12-28T22:34:06.383Z",
+   "attemptedAt": "2026-12-30T02:18:49.814Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4094,7 +4094,7 @@
    "status": "TRANSIENT_PROVIDER_FAILURE",
    "reasonCode": "provider-or-network-error",
    "reason": "404 https://data.sec.gov/api/xbrl/companyfacts/CIK0002088375.json",
-   "attemptedAt": "2026-12-28T22:34:06.383Z",
+   "attemptedAt": "2026-12-30T02:18:49.814Z",
    "retryAfterMs": 86400000
   },
   {
@@ -4597,6 +4597,7 @@
   "DSAC",
   "DSC",
   "DYOR",
+  "EIGQ",
   "EIKN",
   "ELBM",
   "ELMT",
@@ -4859,8 +4860,7 @@
   "YMAT",
   "YSS",
   "YSWY",
-  "ZKP",
-  "EIGQ"
+  "ZKP"
  ],
  "retryableFailures": [
   "AYA",
@@ -4886,27 +4886,27 @@
  "domainReceipt": {
   "schemaVersion": "domain-receipt.v1",
   "domain": "sec-fundamentals",
-  "runId": "gha:52636524761",
-  "attemptedAt": "2026-12-29T23:33:52.379Z",
+  "runId": "gha:52660563965",
+  "attemptedAt": "2026-12-30T02:18:49.814Z",
   "sourceRevision": "sec-company-tickers:e9e87a6f8a8a678a7072636fa0c0f67db8a77d603ccf74402ac339bbf151cf33",
   "inputWatermarks": {
-   "universe": "2026-12-29T23:33:50.239Z",
+   "universe": "2026-12-30T02:18:47.312Z",
    "screener": "2026-12-29T23:33:03.378Z",
-   "previousArtifact": "2026-12-29T10:29:19.377Z"
+   "previousArtifact": "2026-12-29T23:38:21.337Z"
   },
   "batchLimit": 600,
   "counts": {
    "eligible": 3845,
-   "attempted": 600,
-   "updated": 588,
-   "retained": 2876,
+   "attempted": 2,
+   "updated": 0,
+   "retained": 3464,
    "pendingEligible": 381
   },
   "thisBatch": {
-   "updated": 588,
-   "terminalUnsupported": 1,
-   "transientFailed": 11,
-   "recorded": 12
+   "updated": 0,
+   "terminalUnsupported": 0,
+   "transientFailed": 2,
+   "recorded": 2
   },
   "ledger": {
    "total": 391,
@@ -4916,8 +4916,8 @@
   },
   "lastSuccessfulObservation": "2026-12-29T23:33:52.379Z",
   "publication": {
-   "status": "PARTIAL",
-   "reason": "some attempted targets were not updated",
+   "status": "NO_REFRESH_RETAINED",
+   "reason": "every attempted target failed; previously stored rows stay published",
    "allowsPartial": true,
    "basis": "per-symbol independent collection; retained eligible rows stay published while rows that lose their period requirements are excluded from analysis",
    "terminalExcludedFromBatchFailures": true,
@@ -329761,7 +329761,7 @@
  "issuerSicCoverage": {
   "classified": 3802,
   "eligible": 3845,
-  "passAttempted": 31,
+  "passAttempted": 43,
   "passUpdated": 0,
   "passFailed": 0
  },
