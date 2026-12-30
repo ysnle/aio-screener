@@ -60,6 +60,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3155 - v61.22 - 시장조사 재작성 시 마지막 검색의 인용 주소 유실 (2026-12-30)
+
+- symptom/reproduction: 원인별 출처가 일치하지 않으면 검증에서 보류된다.
+- root_cause: 마지막 모델 응답을 텍스트 JSON으로만 재구성해 검색 도구를 쓸 수 없는 수정 요청에서 인용 주소를 참조하지 못했다.
+- fix: 실제 조회된 허용 출처의 주소만 한정해 재작성에 전달하고 출처가 없으면 미확인 사항으로 분리한다.
+- violated_rule: P3153 · 허용된 출처 대조
+- prevention: 교체한 미인용 주소가 거절되고 동일한 실패를 다시 호출하지 않는지 확인한다.
+- verification/residual: 시장조사 요청 본문과 검증 결과 회귀 검사
+- files: scripts/ci-market-investigation-check.mjs, scripts/lib/market-investigation.mjs, scripts/producer/market-investigation.mjs, scripts/verify-v2-browser.mjs, v2/apps/web/src/components/AiDrawer.tsx
+
+## P3154 - v61.22 - AI 대화를 다시 열 때 미완료 질문의 재전송 방지 (2026-12-30)
+
+- symptom/reproduction: 응답 전 닫은 질문도 다음 대화 기록에 들어갈 수 있고 새 대화 검사가 이전 질문에 따라 달라졌다.
+- root_cause: 전송 시점에 기록 자격을 부여하고 질문과 응답을 개별 필터링했다.
+- fix: 연속된 공개 질문과 완료 응답만 후속 요청에 포함한다. 대화를 재개하는 브라우저 검사에서 새 대화 시작 동작도 확인한다.
+- violated_rule: P3153 · 대화 맥락 격리
+- prevention: 중단·비공개·미완료 대화는 다음 맥락에서 제외한다.
+- verification/residual: 운영 Chromium 재개 시나리오와 모의 Worker 후속 요청 검증
+- files: scripts/verify-v2-browser.mjs, v2/apps/web/src/components/AiDrawer.tsx
+
 ## P3153 - v61.22 - 화면별 AI 질문의 종목 오인·개인 맥락 재전송과 검색 실패 처리 (2026-12-30)
 
 - symptom/reproduction: AI 약어가 TSM을 가리고, 인용 없는 웹 결과가 검증을 통과하거나 비중 요약이 대화에 남을 수 있었다.

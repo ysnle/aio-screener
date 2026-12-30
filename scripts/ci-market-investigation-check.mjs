@@ -189,9 +189,17 @@ await section('producer', async () => {
   const links = stub([crossCheck(), answerPayload({ ...GOOD, verdict: 'reuters.com 1.7조 달러입니다.' })]);
   const revisedAnswer = await gen({ day: RATES_DAY, request: links.request, previous: legacy });
   check('legacy domain failures retry once, enforce the same checks and then hold',
-    revisedAnswer.outcome === 'blocked' && revisedAnswer.result.sourceFormat === 2 &&
+    revisedAnswer.outcome === 'blocked' && revisedAnswer.result.sourceFormat === 3 &&
     JSON.stringify(links.bodies.at(-1)).includes('본문 재작성 순서') &&
     (await gen({ day: RATES_DAY, request: links.request, previous: revisedAnswer.result })).outcome === 'blocked-key-held');
+  const sourceFailure = { ...blocked.result, sourceFormat: 2, issues: ['cause-unsourced'] };
+  const uncited = { ...GOOD, causes: [{ ...GOOD.causes[0], url: 'https://www.reuters.com/never-retrieved' }] };
+  const missingSource = stub([answerPayload(uncited), answerPayload(uncited)]);
+  const unresolved = await gen({ day: RATES_DAY, request: missingSource.request, previous: sourceFailure });
+  const repair = JSON.stringify(missingSource.bodies.at(-1).messages.at(-1));
+  check('tool-free source repair receives actual citations, never accepts an uncited substitute, then holds',
+    repair.includes(CITED) && !repair.includes('never-retrieved') && unresolved.result.issues?.includes('cause-unsourced') &&
+    (await gen({ day: RATES_DAY, request: missingSource.request, previous: unresolved.result })).outcome === 'blocked-key-held');
   const spent = { ...result, key: 'other', ledger: { '2031-03': { investigations: 90, requests: 300, inputTokens: 1, outputTokens: 1, searchCalls: 1, estimatedUsd: RULES.investigation.monthlyBudgetUsd - 0.1 } } };
   const broke = stub([answerPayload(GOOD)]);
   const budget = await gen({ day: SHOCK_DAY, request: broke.request, previous: spent });

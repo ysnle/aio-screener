@@ -326,12 +326,17 @@ export function AiDrawer({
       liveTurn: Boolean(transport && !creditBlocked && !ephemeral),
     };
 
-    const recentHistory: AiHistoryTurn[] = messages
-      .filter((m): m is ChatMessage & { role: 'user' | 'assistant' } =>
-        (m.role === 'user' || m.role === 'assistant') && m.liveTurn === true,
-      )
-      .slice(-6)
-      .map((m) => ({ role: m.role, content: m.text }));
+    const recentHistory: AiHistoryTurn[] = [];
+    // A closed drawer, offline fallback or failed request can leave an unmatched question.
+    // Only replay complete, adjacent public exchanges, including when restoring an older session.
+    for (let i = 1; i < messages.length; i++) {
+      const q = messages[i - 1]!;
+      const answer = messages[i]!;
+      if (q.role === 'user' && answer.role === 'assistant' && q.liveTurn && answer.liveTurn &&
+          !q.ephemeral && !answer.ephemeral && !answer.truncated) {
+        recentHistory.push({ role: 'user', content: q.text }, { role: 'assistant', content: answer.text });
+      }
+    }
 
     setMessages((prev) => [...prev, userMsg]);
 
@@ -384,7 +389,7 @@ export function AiDrawer({
         richContext.facts,
         AbortSignal.any([controller.signal, AbortSignal.timeout(canSearch ? 125_000 : 65_000)]),
         {
-          history: ephemeral || (symbol && routeContext.symbol && symbol !== routeContext.symbol) ? [] : recentHistory,
+          history: ephemeral || (symbol && routeContext.symbol && symbol !== routeContext.symbol) ? [] : recentHistory.slice(-6),
           webSearch: canSearch,
           usePromptCaching,
           allowedDates: richContext.allowedDates,

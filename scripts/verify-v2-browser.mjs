@@ -583,6 +583,12 @@ try {
     await page.waitForSelector('[aria-label="AI 리서치 도우미"]', { timeout: 5000 });
 
     if (live) await page.getByText('Worker 연결 점검', { exact: true }).waitFor();
+    // Selection AI may have already started a briefing conversation in this same tab.
+    const newChat = page.getByRole('button', { name: '새 대화 시작' });
+    if (await newChat.isVisible()) {
+      await newChat.click();
+      await newChat.waitFor({ state: 'hidden' });
+    }
     await page.locator('[aria-label="AI 리서치 도우미"] button').filter({ hasText: /화두|온도|일정/ }).first().click();
     // The live app resolves a published transport. A blocked request offers the
     // user a local summary explicitly; localhost starts in local-only mode.
