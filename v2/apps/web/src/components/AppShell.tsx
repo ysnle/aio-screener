@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { FreshnessStatus, IsoDay, ScreenerStockRow } from '@aio/contracts';
 import { formatShortDate, FRESHNESS_LABEL } from '@/lib/format';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { SignedPctText, StatusBadge } from './StatusBadge';
 
@@ -110,12 +111,12 @@ export function AppShell({
   const theme = useVaultStore((s) => s.theme);
   const dirPalette = useVaultStore((s) => s.dirPalette);
   const sidebarCollapsed = useVaultStore((s) => s.sidebarCollapsed);
-  const watchlists = useVaultStore((s) => s.watchlists);
   const recentSymbols = useVaultStore((s) => s.recentSymbols);
   const scrapsCount = useVaultStore((s) => s.scraps.length);
   const toggleTheme = useVaultStore((s) => s.toggleTheme);
   const toggleDirPalette = useVaultStore((s) => s.toggleDirPalette);
   const toggleSidebar = useVaultStore((s) => s.toggleSidebar);
+  const universe = useUserUniverse();
   const [isMac, setIsMac] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
 
@@ -142,28 +143,35 @@ export function AppShell({
   }, [screenerRows]);
 
   const sidebarStocks = useMemo(() => {
-    const watched = Array.from(new Set(watchlists.flatMap((w) => w.symbols.map((s) => s.toUpperCase()))));
+    const held = universe.heldSymbols;
+    const watched = universe.watchedSymbols;
     const recent = recentSymbols.map((s) => s.toUpperCase());
-    const merged = Array.from(new Set([...watched, ...recent]));
+    const merged = Array.from(new Set([...held, ...watched, ...recent]));
     if (merged.length > 0) {
       return {
         isDefault: false,
-        items: merged.slice(0, 5).map((sym) => ({
+        hasHeld: held.length > 0,
+        items: merged.slice(0, 6).map((sym) => ({
           symbol: sym,
-          watched: watched.includes(sym),
+          held: universe.heldMap.has(sym),
+          watched: universe.watchedSet.has(sym),
+          due: universe.dueThesisSymbols.has(sym),
           row: rowsBySymbol.get(sym) ?? null,
         })),
       };
     }
     return {
       isDefault: true,
+      hasHeld: false,
       items: FLAGSHIP_SHORTCUTS.map((sym) => ({
         symbol: sym,
+        held: false,
         watched: false,
+        due: false,
         row: rowsBySymbol.get(sym) ?? null,
       })),
     };
-  }, [recentSymbols, rowsBySymbol, watchlists]);
+  }, [recentSymbols, rowsBySymbol, universe]);
 
   const effectiveFreshness: FreshnessStatus = hasError ? 'missing' : freshness;
   const freshnessTone =
@@ -240,7 +248,19 @@ export function AppShell({
                 } ${sidebarCollapsed ? 'justify-center' : ''}`}
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                {!sidebarCollapsed ? <span className="aio-sidebar-label truncate">{item.label}</span> : null}
+                {!sidebarCollapsed ? (
+                  <span className="aio-sidebar-label flex min-w-0 flex-1 items-center justify-between gap-1">
+                    <span className="truncate">{item.label}</span>
+                    {item.to === '/portfolio' && universe.dueThesisCount > 0 ? (
+                      <span
+                        className="tabular rounded-full bg-[var(--status-warn-bg)] px-1.5 py-0 font-mono text-[10px] font-bold text-[var(--status-warn)]"
+                        title={`점검일 도래 논지 ${universe.dueThesisCount}건`}
+                      >
+                        {universe.dueThesisCount}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
                 <span className="aio-sidebar-rail-label">{item.shortLabel}</span>
               </NavLink>
             );
@@ -250,7 +270,11 @@ export function AppShell({
             <div className="aio-sidebar-section mt-5 border-t border-[var(--border-subtle)] pt-4">
               <div className="mb-1.5 flex items-center justify-between px-2">
                 <span className="text-[11px] font-semibold tracking-wide text-[var(--text-muted)]">
-                  {sidebarStocks.isDefault ? '주요 바로가기' : '관심 · 최근 종목'}
+                  {sidebarStocks.isDefault
+                    ? '주요 바로가기'
+                    : sidebarStocks.hasHeld
+                      ? '보유 · 관심 · 최근'
+                      : '관심 · 최근 종목'}
                 </span>
                 {!sidebarStocks.isDefault ? (
                   <span className="tabular text-[10px] text-[var(--text-muted)]">
@@ -259,7 +283,7 @@ export function AppShell({
                 ) : null}
               </div>
               <div className="flex flex-col gap-0.5">
-                {sidebarStocks.items.map(({ symbol, watched, row }) => {
+                {sidebarStocks.items.map(({ symbol, held, watched, due, row }) => {
                   let activeRouteSym: string | null = null;
                   if (location.pathname.toUpperCase().startsWith('/STOCK/')) {
                     const seg = location.pathname.slice('/stock/'.length).split('/')[0] ?? '';
@@ -281,12 +305,23 @@ export function AppShell({
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-1.5">
-                        {watched ? (
+                        {held ? (
+                          <span className="shrink-0 rounded-[4px] bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-bold text-[var(--accent)]">
+                            보유
+                          </span>
+                        ) : watched ? (
                           <Star className="h-3 w-3 shrink-0 fill-[var(--status-warn)] text-[var(--status-warn)]" aria-hidden="true" />
                         ) : (
                           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
                         )}
                         <span className="truncate font-semibold text-[var(--text-primary)]">{symbol}</span>
+                        {due ? (
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]"
+                            title="논지 점검일 도래"
+                            aria-label="논지 점검일 도래"
+                          />
+                        ) : null}
                       </span>
                       {row?.ret1d !== null && row?.ret1d !== undefined ? (
                         <SignedPctText value={row.ret1d} decimals={1} className="shrink-0 text-[11px]" />

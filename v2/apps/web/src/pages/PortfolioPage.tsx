@@ -534,6 +534,8 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 draft={cashDraft}
                 valuation={valuation}
                 diagnostics={diagnostics}
+                rowsBySymbol={rowsBySymbol}
+                activeTheses={activeTheses}
                 activeFx={activeFx}
                 displayCurrency={displayCurrency}
                 examplePreview={examplePreview}

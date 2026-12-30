@@ -1,5 +1,5 @@
-import { AlertCircle, CheckCircle2, HelpCircle } from 'lucide-react';
-import type { ColumnarHistory, DailyBrief } from '@aio/contracts';
+import { AlertCircle, CheckCircle2, HelpCircle, LineChart } from 'lucide-react';
+import type { AxisAssessment, ColumnarHistory, DailyBrief } from '@aio/contracts';
 import { briefSummary } from '@/data/brief-summary';
 import { regimeMeasure } from '@aio/domain';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { TermTip, type TermKey } from '@/components/TermTip';
+import { RegimeAxisHistoryChart } from '@/components/charts/RegimeAxisHistoryChart';
 import { axisStateToTone, SignedPctText, StatusBadge, verdictToTone } from '@/components/StatusBadge';
 import {
   AXIS_DECIDED_BY_KO,
@@ -42,6 +43,10 @@ export function MarketRegimeTab({
   const trendMacroAlignment = computeTrendMacroAlignment(brief.marketRegime.axes);
   const semiLeadership = computeSemiLeadershipCheck(history, brief.session);
   const [expanded, setExpanded] = useState(false);
+  const [selectedAxisKey, setSelectedAxisKey] = useState<AxisAssessment['axis'] | null>(null);
+  const selectedAxis = selectedAxisKey
+    ? brief.marketRegime.axes.find((a) => a.axis === selectedAxisKey) ?? null
+    : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -56,7 +61,7 @@ export function MarketRegimeTab({
             </StatusBadge>
           </div>
           <span className="tabular text-xs text-[var(--text-secondary)]">
-            {formatShortDate(brief.session)} 미국 종가 기준
+            {formatShortDate(brief.session)} 미국 종가 기준 · 각 축 클릭 시 6개월 추이
           </span>
         </div>
         <p className="mt-2 mb-3 text-[14px] leading-relaxed text-[var(--text-secondary)]">
@@ -68,17 +73,46 @@ export function MarketRegimeTab({
               : ax.axis === 'credit' ? 'hyOas' : ax.axis === 'rates' ? 'us10y' : null;
             const prior = ax.asOf && ax.asOf !== brief.session;
             const absolute = ax.decidedBy === 'rates_stable';
+            const isSelected = selectedAxisKey === ax.axis;
             return (
-              <div key={ax.axis} className="min-w-0 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-2.5">
+              <div
+                key={ax.axis}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedAxisKey((prev) => (prev === ax.axis ? null : ax.axis))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedAxisKey((prev) => (prev === ax.axis ? null : ax.axis));
+                  }
+                }}
+                className={`group min-w-0 cursor-pointer rounded-[var(--radius-control)] border p-2.5 transition-colors ${
+                  isSelected
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]/55 ring-1 ring-[var(--accent)]/25'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-[13px] font-semibold">{AXIS_NAME_KO[ax.axis]}</span>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold">
+                    {AXIS_NAME_KO[ax.axis]}
+                    <LineChart
+                      className={`h-3 w-3 transition-opacity ${
+                        isSelected ? 'text-[var(--accent)] opacity-100' : 'text-[var(--text-muted)] opacity-45 group-hover:opacity-100'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
                   <StatusBadge tone={axisStateToTone(ax.state)}>{ax.label}</StatusBadge>
                 </div>
                 <div className="tabular mt-1 text-[17px] font-semibold">{formatUnitValue(ax.value, ax.unit)}</div>
                 <div className="text-[12px] leading-snug text-[var(--text-secondary)]">{regimeMeasure(ax)}</div>
                 {prior ? <div className="mt-1 text-[11px] text-[var(--text-muted)]">{formatShortDate(ax.asOf!)} 관측</div> : null}
                 {expanded ? (
-                  <div className="mt-2 space-y-1 border-t border-[var(--border-subtle)] pt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-2 space-y-1 border-t border-[var(--border-subtle)] pt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]"
+                  >
                     <div>{AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.label} {axisTip ? <TermTip term={axisTip} /> : null}</div>
                     {ax.value !== null && ax.threshold !== null ? (
                       <div className="tabular">{absolute ? '변동폭 기준 ±' : '비교 기준 '}{formatUnitValue(ax.threshold, ax.unit)}</div>
@@ -89,6 +123,14 @@ export function MarketRegimeTab({
             );
           })}
         </div>
+        {selectedAxis ? (
+          <RegimeAxisHistoryChart
+            axis={selectedAxis}
+            history={history}
+            through={brief.session}
+            onClose={() => setSelectedAxisKey(null)}
+          />
+        ) : null}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
           <span className="text-[var(--text-secondary)]">
             {spx50Streak ? 'S&P 500이 50일선 ' + (spx50Streak.above50 ? '이상' : '미만') + ' · ' + (spx50Streak.lowerBound ? '최소 ' : '') + spx50Streak.days + '거래일 연속' : null}

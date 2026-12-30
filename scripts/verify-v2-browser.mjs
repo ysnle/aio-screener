@@ -462,6 +462,93 @@ try {
     return 'MastersExplorer + ComparePanel + HoldingsTable verified';
   });
 
+  await record('desktop: v2 UX flows (6-axis history, cohort rail + J/K, quick trade, map highlight, compare, Ctrl+K & selection AI, URL filters)', async () => {
+    // 1. Market 6-axis interactive history chart
+    await go(page, '/market');
+    await page.locator('[aria-label="6축 판정판"] > div').nth(1).click();
+    await page.locator('[aria-label="시장 폭 최근 추이 차트"] svg path').first().waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: '축 추이 닫기' }).click();
+
+    // 2. S&P 500 Map held-stock highlight toggle (NVDA was recorded in the portfolio test above)
+    await go(page, '/market?tab=themes');
+    const highlightBtn = page.getByRole('button', { name: /내 종목 강조/ });
+    await highlightBtn.waitFor({ timeout: 5000 });
+    await highlightBtn.click();
+    assert.equal(await highlightBtn.getAttribute('aria-pressed'), 'true');
+    await highlightBtn.click();
+
+    // 3. Screener URL query params (?sector=xlk -> Technology, ?own=held -> NVDA)
+    await go(page, '/screener?market=US&sector=xlk');
+    await page.waitForSelector('[role="table"]', { timeout: 10000 });
+    assert.equal(await page.getByLabel('섹터 필터').inputValue(), 'Technology');
+    await go(page, '/screener?market=US&own=held');
+    assert.equal(await page.getByLabel('보유 여부 필터').inputValue(), 'held');
+
+    // 4. Compare modal -> Cohort walk -> J/K keyboard stepping -> Stock pre-filled TradeEntryModal
+    await go(page, '/screener');
+    await page.waitForFunction(() => document.querySelectorAll('[role="table"] [role="row"]').length > 3, { timeout: 10000 });
+    const row1 = page.locator('[role="table"] [role="row"]').nth(1);
+    const row2 = page.locator('[role="table"] [role="row"]').nth(2);
+    const cb1 = row1.locator('input[type="checkbox"]');
+    const cb2 = row2.locator('input[type="checkbox"]');
+    if (!(await cb1.isChecked())) await cb1.click();
+    if (!(await cb2.isChecked())) await cb2.click();
+    await page.getByRole('button', { name: /비교함 열기/ }).click();
+    const cmpDlg = page.getByRole('dialog', { name: '종목 비교함' });
+    await cmpDlg.waitFor({ timeout: 5000 });
+    await cmpDlg.getByRole('button', { name: 'AI 비교 분석' }).waitFor();
+    await cmpDlg.getByRole('button', { name: '연속 탐색' }).click();
+    const rail = page.locator('[aria-label="연속 탐색 목록"]');
+    await rail.waitFor({ timeout: 5000 });
+    assert.match(await rail.innerText(), /1 \/ \d+/);
+    await page.keyboard.press('j');
+    await page.waitForFunction(() => document.querySelector('[aria-label="연속 탐색 목록"]')?.textContent?.includes('2 / '), { timeout: 5000 });
+    await page.keyboard.press('k');
+    await page.waitForFunction(() => document.querySelector('[aria-label="연속 탐색 목록"]')?.textContent?.includes('1 / '), { timeout: 5000 });
+
+    const quickTradeBtn = page.getByRole('button', { name: /거래 기록 추가$/ });
+    await quickTradeBtn.click();
+    const stockTradeDlg = page.getByRole('dialog', { name: '거래 기록 추가' });
+    await stockTradeDlg.waitFor({ timeout: 5000 });
+    assert.ok((await stockTradeDlg.locator('input').first().inputValue()).length > 0);
+    await page.keyboard.press('Escape');
+    await stockTradeDlg.waitFor({ state: 'detached', timeout: 5000 });
+    await page.getByRole('button', { name: '연속 탐색 닫기' }).click();
+
+    // 5. CommandPalette held zero-query & AI query handoff
+    await page.keyboard.press('Control+k');
+    const pal = page.getByRole('dialog', { name: '통합 검색' });
+    await pal.waitFor({ timeout: 5000 });
+    assert.ok((await pal.innerText()).includes('내 보유 · 관심 종목'));
+    await pal.locator('input').fill('반도체 약세 원인');
+    await pal.getByText(/AI에게 "반도체 약세 원인" 묻기/).click();
+    await page.locator('[aria-label="AI 리서치 도우미"]').waitFor({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[aria-label="AI 리서치 도우미"]'), { timeout: 5000 });
+
+    // 6. Global SelectionAiPopover click -> opens AiDrawer
+    await go(page, '/today');
+    await page.evaluate(() => {
+      const p = document.querySelector('.briefing-story p');
+      if (!p || !p.firstChild) return;
+      const range = document.createRange();
+      range.setStart(p.firstChild, 0);
+      range.setEnd(p.firstChild, Math.min(28, (p.textContent || '').length));
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    });
+    const selBar = page.getByRole('toolbar', { name: '선택 텍스트 빠른 작업' });
+    await selBar.waitFor({ timeout: 5000 });
+    await selBar.getByRole('button', { name: 'AI에게 묻기' }).click();
+    await page.locator('[aria-label="AI 리서치 도우미"]').waitFor({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[aria-label="AI 리서치 도우미"]'), { timeout: 5000 });
+    await checkNoOverflow(page, 'desktop v2 UX flows');
+    return '6-axis chart + map highlight + URL filters + cohort J/K + quick trade + Ctrl+K/selection AI verified';
+  });
+
   await record('desktop: AiDrawer open, offline verified reply, wide-mode toggle, dark theme, Escape close', async () => {
     await go(page, '/');
     await page.getByRole('button', { name: /AI/i }).first().click();
@@ -485,6 +572,8 @@ try {
 
     await page.getByRole('button', { name: '다크 모드로 전환' }).click();
     await page.locator('html[data-theme="dark"]').waitFor();
+    const darkBtnBg = await page.getByRole('button', { name: 'AI 도우미 열기' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.notEqual(darkBtnBg, 'rgb(255, 255, 255)', 'Dark mode toggle left topbar button stuck in light white background');
     await shot(page, 'desktop-today-dark.png');
     return 'AiDrawer + offline reply + wide toggle + Escape + theme switch verified';
   });

@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState, useEffect, Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Star } from 'lucide-react';
 import type { BreakoutRadar, MarketCode, SectorMetric, ThemeSummary } from '@aio/contracts';
+import { useResearchCohortStore } from '@/lib/research-cohort';
+import { useUserUniverse } from '@/lib/user-universe';
 import { DivergingBarChart } from './charts/DivergingBarChart';
 import { RrgChartSvg } from './charts/RrgChartSvg';
 import { LeadingStocksBoard } from './LeadingStocksBoard';
@@ -28,6 +30,8 @@ export function ThemeExplorerSection({
   breakoutRadar,
 }: ThemeExplorerSectionProps) {
   const drilldownRef = useRef<HTMLElement | null>(null);
+  const universe = useUserUniverse();
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
   const rankedThemes = useMemo(() => {
     return themes
       .map((t) => ({
@@ -66,6 +70,17 @@ export function ThemeExplorerSection({
   const showMemberPe = useMemo(() => visibleMembers.some((m) => m.pe !== null), [visibleMembers]);
   const showMemberOpMargin = useMemo(() => visibleMembers.some((m) => m.opMargin !== null), [visibleMembers]);
   const showMemberMcap = useMemo(() => visibleMembers.some((m) => m.mcap !== null), [visibleMembers]);
+
+  const themeOverlap = useMemo(() => {
+    let held = 0;
+    let watched = 0;
+    for (const m of visibleMembers) {
+      const sym = m.symbol.toUpperCase();
+      if (universe.heldMap.has(sym)) held += 1;
+      else if (universe.watchedSet.has(sym)) watched += 1;
+    }
+    return { held, watched };
+  }, [universe.heldMap, universe.watchedSet, visibleMembers]);
 
   const divergingItems = useMemo(() => {
     return rankedThemes.slice(0, 14).map(({ theme, value }) => ({
@@ -216,6 +231,20 @@ export function ThemeExplorerSection({
                 >
                   {RRG_STATE_KO[activeTheme.strengthState] ?? '미확인'}
                 </StatusBadge>
+                {themeOverlap.held > 0 || themeOverlap.watched > 0 ? (
+                  <StatusBadge tone="accent" className="px-2 py-0 text-[10.5px]">
+                    내 종목 {themeOverlap.held > 0 ? `보유 ${themeOverlap.held}` : ''}
+                    {themeOverlap.held > 0 && themeOverlap.watched > 0 ? ' · ' : ''}
+                    {themeOverlap.watched > 0 ? `관심 ${themeOverlap.watched}` : ''}
+                  </StatusBadge>
+                ) : null}
+                <Link
+                  to={`/screener?market=${themeMarket}&theme=${encodeURIComponent(activeTheme.id)}`}
+                  className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] no-underline hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                >
+                  <span>스크리너에서 보기</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-secondary)] tabular">
                 <span>1D <SignedPctText value={activeTheme.ret1dMedian} /></span>
@@ -314,14 +343,33 @@ export function ThemeExplorerSection({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {visibleMembers.slice(0, 20).map((m) => (
+                  {visibleMembers.slice(0, 20).map((m) => {
+                    const symUp = m.symbol.toUpperCase();
+                    const isHeld = universe.heldMap.has(symUp);
+                    const isWatched = universe.watchedSet.has(symUp);
+                    return (
                     <tr key={m.symbol} className="hover:bg-[var(--bg-subtle)]">
                       <td className="py-2 pr-3">
                         <Link
                           to={`/stock/${encodeURIComponent(m.symbol)}`}
+                          onClick={() =>
+                            setCohort({
+                              label: `테마 · ${activeTheme.name}`,
+                              backTo: `/market?tab=themes${themeMarket === 'KR' ? '&sub=korea' : ''}`,
+                              symbols: visibleMembers.map((item) => item.symbol),
+                              focusSymbol: m.symbol,
+                            })
+                          }
                           className="flex items-center gap-2 no-underline"
                         >
                           <span className="font-mono font-bold text-[var(--accent)] hover:underline">{m.symbol}</span>
+                          {isHeld ? (
+                            <span className="rounded bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-bold text-[var(--accent)]">
+                              보유
+                            </span>
+                          ) : isWatched ? (
+                            <Star className="h-3 w-3 shrink-0 fill-[var(--status-warn)] text-[var(--status-warn)]" aria-label="관심 종목" />
+                          ) : null}
                           {m.name && m.name !== m.symbol ? (
                             <span className="max-w-[180px] truncate text-[var(--text-secondary)]">{m.name}</span>
                           ) : null}
@@ -347,7 +395,8 @@ export function ThemeExplorerSection({
                         </td>
                       ) : null}
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -434,14 +483,30 @@ export function ThemeExplorerSection({
                       {isExpanded && sec.topMembers ? (
                         <tr className="bg-[var(--bg-subtle)]/55">
                           <td colSpan={colSpan} className="px-4 py-3">
-                            <div className="mb-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
-                              {sec.name} 시총 상위 대표 종목 (S&amp;P 500 비중 기준)
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                                {sec.name} 시총 상위 대표 종목 (S&amp;P 500 비중 기준)
+                              </span>
+                              <Link
+                                to={`/screener?market=US&sector=${encodeURIComponent(sec.id)}`}
+                                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent)] no-underline hover:underline"
+                              >
+                                <span>이 섹터 스크리너에서 보기</span>
+                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                              </Link>
                             </div>
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                               {sec.topMembers.map((tm) => (
                                 <Link
                                   key={tm.symbol}
                                   to={`/stock/${encodeURIComponent(tm.symbol)}`}
+                                  onClick={() =>
+                                    setCohort({
+                                      label: `섹터 · ${sec.name}`,
+                                      backTo: '/market?tab=themes',
+                                      symbols: sec.topMembers!.map((item) => item.symbol),
+                                    })
+                                  }
                                   className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[12px] no-underline hover:border-[var(--accent)]"
                                 >
                                   <div className="min-w-0">

@@ -125,8 +125,24 @@ function makeDefaultWatchlist(): Watchlist {
 
 export function applyDocumentPreferences(theme: ThemeMode, dirPalette: DirPalette): void {
   if (typeof document === 'undefined') return;
-  document.documentElement.dataset['theme'] = theme;
-  document.documentElement.dataset['dirPalette'] = dirPalette;
+  const root = document.documentElement;
+  const themeChanged = root.dataset['theme'] !== undefined && root.dataset['theme'] !== theme;
+  if (themeChanged) {
+    root.dataset['themeSwitching'] = 'true';
+  }
+  root.dataset['theme'] = theme;
+  root.dataset['dirPalette'] = dirPalette;
+  if (themeChanged) {
+    // Force synchronous style flush so buttons/links snap directly to the new palette with zero flash.
+    void root.offsetHeight;
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        delete root.dataset['themeSwitching'];
+      });
+    } else {
+      delete root.dataset['themeSwitching'];
+    }
+  }
 }
 
 export const useVaultStore = create<VaultState>()(

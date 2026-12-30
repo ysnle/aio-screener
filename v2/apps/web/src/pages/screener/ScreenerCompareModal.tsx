@@ -1,14 +1,43 @@
-import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Sparkles, X } from 'lucide-react';
 import type { ScreenerStockRow } from '@aio/contracts';
+import { Range52Bar } from '@/components/charts/MiniBarCharts';
 import { SignedPctText } from '@/components/StatusBadge';
 import { formatPct, formatPrice } from '@/lib/format';
+import { useResearchCohortStore } from '@/lib/research-cohort';
 
 interface ScreenerCompareModalProps {
   readonly stocks: readonly ScreenerStockRow[];
   readonly onRemove: (symbol: string) => void;
   readonly onClear: () => void;
   readonly onClose: () => void;
+  readonly onAskAi?: (prompt: string) => void;
+}
+
+function bestSymbolsFor(
+  stocks: readonly ScreenerStockRow[],
+  pick: (s: ScreenerStockRow) => number | null,
+  mode: 'max' | 'min_positive',
+): ReadonlySet<string> {
+  if (stocks.length < 2) return new Set();
+  let bestVal: number | null = null;
+  let winners: string[] = [];
+  let validCount = 0;
+  for (const s of stocks) {
+    const v = pick(s);
+    if (v === null || !Number.isFinite(v)) continue;
+    if (mode === 'min_positive' && v <= 0) continue;
+    validCount += 1;
+    if (bestVal === null || (mode === 'max' ? v > bestVal : v < bestVal)) {
+      bestVal = v;
+      winners = [s.symbol];
+    } else if (Math.abs(v - bestVal) < 1e-9) {
+      winners.push(s.symbol);
+    }
+  }
+  // If every valid stock is tied for the same value, highlight none so ties aren't misleading.
+  if (winners.length === 0 || winners.length === validCount) return new Set();
+  return new Set(winners);
 }
 
 export function ScreenerCompareModal({
@@ -16,7 +45,73 @@ export function ScreenerCompareModal({
   onRemove,
   onClear,
   onClose,
+  onAskAi,
 }: ScreenerCompareModalProps) {
+  const navigate = useNavigate();
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
+
+  const launchCohortWalk = (startSymbol: string) => {
+    setCohort({
+      label: `비교함 (${stocks.length}종목)`,
+      backTo: '/screener',
+      symbols: stocks.map((s) => s.symbol),
+    });
+    onClose();
+    navigate(`/stock/${encodeURIComponent(startSymbol)}`);
+  };
+
+  const handleAskCompareAi = () => {
+    if (!onAskAi || stocks.length === 0) return;
+    const summary = stocks
+      .map((s) => {
+        const pe = s.pe ?? s.fpe;
+        return `${s.symbol}(종가 ${formatPrice(s.price, s.market)}, 1M ${s.ret1m !== null ? `${s.ret1m.toFixed(1)}%` : '—'}, 50일선 ${s.vs50 !== null ? `${s.vs50.toFixed(1)}%` : '—'}, P/E ${pe !== null ? `${pe.toFixed(1)}x` : '—'}, 영업이익률 ${s.opMargin !== null ? `${s.opMargin.toFixed(1)}%` : '—'}, 백분위 ${s.rankPercentile !== null ? Math.round(s.rankPercentile) : '—'})`;
+      })
+      .join(', ');
+    onClose();
+    onAskAi(
+      `다음 비교 종목들의 추세·수익성·밸류에이션 상대 강점과 각 종목별 핵심 반증 조건을 나란히 비교해 줘: ${summary}`,
+    );
+  };
+
+  const metrics: Array<{
+    readonly label: string;
+    readonly winners: ReadonlySet<string>;
+    readonly render: (s: ScreenerStockRow) => React.ReactNode;
+  }> = [
+    { label: '종가', winners: new Set(), render: (s) => formatPrice(s.price, s.market) },
+    { label: '1D', winners: bestSymbolsFor(stocks, (s) => s.ret1d, 'max'), render: (s) => <SignedPctText value={s.ret1d} /> },
+    { label: '1M', winners: bestSymbolsFor(stocks, (s) => s.ret1m, 'max'), render: (s) => <SignedPctText value={s.ret1m} decimals={1} /> },
+    { label: '3M', winners: bestSymbolsFor(stocks, (s) => s.ret3m, 'max'), render: (s) => <SignedPctText value={s.ret3m} decimals={1} /> },
+    { label: '50일선 괴리', winners: bestSymbolsFor(stocks, (s) => s.vs50, 'max'), render: (s) => <SignedPctText value={s.vs50} decimals={1} /> },
+    {
+      label: '52주 위치',
+      winners: bestSymbolsFor(stocks, (s) => s.range52, 'max'),
+      render: (s) => (
+        <div className="flex justify-end">
+          <Range52Bar value={s.range52} />
+        </div>
+      ),
+    },
+    { label: 'RSI(14)', winners: new Set(), render: (s) => (s.rsi !== null ? Math.round(s.rsi) : '—') },
+    {
+      label: 'P/E',
+      winners: bestSymbolsFor(stocks, (s) => s.pe ?? s.fpe, 'min_positive'),
+      render: (s) => {
+        const v = s.pe ?? s.fpe;
+        return v !== null ? `${v.toFixed(1)}x` : '—';
+      },
+    },
+    { label: '영업이익률', winners: bestSymbolsFor(stocks, (s) => s.opMargin, 'max'), render: (s) => formatPct(s.opMargin, 1) },
+    { label: 'FCF 마진', winners: bestSymbolsFor(stocks, (s) => s.fcfMargin, 'max'), render: (s) => formatPct(s.fcfMargin, 1) },
+    { label: '매출 성장률', winners: bestSymbolsFor(stocks, (s) => s.revGrowth, 'max'), render: (s) => formatPct(s.revGrowth, 1) },
+    {
+      label: '팩터 백분위',
+      winners: bestSymbolsFor(stocks, (s) => s.rankPercentile, 'max'),
+      render: (s) => (s.rankPercentile !== null ? `${Math.round(s.rankPercentile)}%` : '—'),
+    },
+  ];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center"
@@ -27,12 +122,37 @@ export function ScreenerCompareModal({
       aria-modal="true"
       aria-label="종목 비교함"
     >
-      <div className="w-full max-w-[820px] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]">
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-          <h2 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-            종목 비교함 ({stocks.length} / 5)
-          </h2>
+      <div className="w-full max-w-[860px] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
+            <h2 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+              종목 비교함 ({stocks.length} / 5)
+            </h2>
+            {stocks.length >= 2 ? (
+              <span className="text-[11px] text-[var(--text-muted)]">항목별 우위 강조 표시</span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {stocks.length >= 2 ? (
+              <button
+                type="button"
+                onClick={() => launchCohortWalk(stocks[0]!.symbol)}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+              >
+                <span>연속 탐색</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ) : null}
+            {stocks.length >= 2 && onAskAi ? (
+              <button
+                type="button"
+                onClick={handleAskCompareAi}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[11.5px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Sparkles className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+                <span>AI 비교 분석</span>
+              </button>
+            ) : null}
             {stocks.length > 0 ? (
               <button
                 type="button"
@@ -64,11 +184,20 @@ export function ScreenerCompareModal({
                 <tr className="border-b border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)]">
                   <th className="whitespace-nowrap py-2 pr-3 text-left font-semibold">지표</th>
                   {stocks.map((s) => (
-                    <th key={s.symbol} className="min-w-[120px] px-2 py-2 text-right font-semibold">
+                    <th key={s.symbol} className="min-w-[126px] px-2 py-2 text-right font-semibold">
                       <div className="flex items-center justify-end gap-1">
                         <Link
                           to={`/stock/${encodeURIComponent(s.symbol)}`}
-                          onClick={onClose}
+                          onClick={() => {
+                            if (stocks.length >= 2) {
+                              setCohort({
+                                label: `비교함 (${stocks.length}종목)`,
+                                backTo: '/screener',
+                                symbols: stocks.map((x) => x.symbol),
+                              });
+                            }
+                            onClose();
+                          }}
                           className="font-mono text-[var(--accent)] no-underline hover:underline"
                         >
                           {s.symbol}
@@ -88,32 +217,24 @@ export function ScreenerCompareModal({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)] tabular">
-                {[
-                  { label: '종가', render: (s: ScreenerStockRow) => formatPrice(s.price, s.market) },
-                  { label: '1D', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1d} /> },
-                  { label: '1M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret1m} decimals={1} /> },
-                  { label: '3M', render: (s: ScreenerStockRow) => <SignedPctText value={s.ret3m} decimals={1} /> },
-                  { label: '50일선 괴리', render: (s: ScreenerStockRow) => <SignedPctText value={s.vs50} decimals={1} /> },
-                  { label: 'RSI(14)', render: (s: ScreenerStockRow) => (s.rsi !== null ? Math.round(s.rsi) : '—') },
-                  {
-                    label: 'P/E',
-                    render: (s: ScreenerStockRow) => {
-                      const v = s.pe ?? s.fpe;
-                      return v !== null ? `${v.toFixed(1)}x` : '—';
-                    },
-                  },
-                  { label: '영업이익률', render: (s: ScreenerStockRow) => formatPct(s.opMargin, 1) },
-                  { label: 'FCF 마진', render: (s: ScreenerStockRow) => formatPct(s.fcfMargin, 1) },
-                  { label: '매출 성장률', render: (s: ScreenerStockRow) => formatPct(s.revGrowth, 1) },
-                  { label: '팩터 백분위', render: (s: ScreenerStockRow) => (s.rankPercentile !== null ? `${Math.round(s.rankPercentile)}%` : '—') },
-                ].map((metric) => (
+                {metrics.map((metric) => (
                   <tr key={metric.label}>
                     <td className="whitespace-nowrap py-2 pr-3 font-medium text-[var(--text-secondary)]">{metric.label}</td>
-                    {stocks.map((s) => (
-                      <td key={s.symbol} className="px-2 py-2 text-right text-[var(--text-primary)]">
-                        {metric.render(s)}
-                      </td>
-                    ))}
+                    {stocks.map((s) => {
+                      const isWinner = metric.winners.has(s.symbol);
+                      return (
+                        <td
+                          key={s.symbol}
+                          className={`px-2 py-2 text-right ${
+                            isWinner
+                              ? 'bg-[var(--accent-soft)]/50 font-bold text-[var(--accent)]'
+                              : 'text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {metric.render(s)}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

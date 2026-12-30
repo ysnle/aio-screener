@@ -480,6 +480,13 @@ html { scroll-padding-block: calc(var(--topbar-h) + 12px) 16px; }
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
 
+/* Suppress 140ms button/link color transitions during light↔dark theme flips to eliminate white strobe flash */
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition-duration: 0s !important;
+}
+
 .aio-content:has(.aio-screener) { padding-bottom: 0; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .aio-sidebar nav { padding-inline: 4px; }

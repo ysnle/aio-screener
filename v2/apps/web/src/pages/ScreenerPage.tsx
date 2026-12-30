@@ -49,6 +49,14 @@ import {
   extractRangeRules,
   type EditableRangeRule,
 } from '@/lib/screener-presets';
+import { useResearchCohortStore } from '@/lib/research-cohort';
+import {
+  parseOwnershipFilter,
+  resolveSectorQueryParam,
+  resolveThemeQueryParam,
+  type OwnershipFilter,
+} from '@/lib/screener-url-filters';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import {
   buildScreenerColumns,
@@ -75,13 +83,14 @@ interface ScreenerPageProps {
 export function ScreenerPage({ krSession, onAskAi, screenerResource, historyResource, briefResource }: ScreenerPageProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const watchlists = useVaultStore((s) => s.watchlists);
   const toggleWatchSymbol = useVaultStore((s) => s.toggleWatchSymbol);
   const compareSymbols = useVaultStore((s) => s.compareSymbols);
   const toggleCompareSymbol = useVaultStore((s) => s.toggleCompareSymbol);
   const removeCompareSymbol = useVaultStore((s) => s.removeCompareSymbol);
   const clearCompareSymbols = useVaultStore((s) => s.clearCompareSymbols);
   const saveScreen = useVaultStore((s) => s.saveScreen);
+  const universe = useUserUniverse();
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
 
   const market: MarketCode = searchParams.get('market') === 'KR' ? 'KR' : 'US';
   const saved = useVaultStore(s => s.savedScreens);
@@ -106,31 +115,23 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
   const deferredSearchText = useDeferredValue(searchText);
-  const [sectorFilter, setSectorFilter] = useState('ALL');
-  const [themeFilter, setThemeFilter] = useState('ALL');
   const [onlyProfitable, setOnlyProfitable] = useState(false);
   const diff = searchParams.get('diff');
   const requestedDiff: DiffFilter = diff === 'entered' || diff === 'left' || diff === 'unknown' || diff === 'pass' ? diff : 'all';
+  const ownershipFilter: OwnershipFilter = parseOwnershipFilter(searchParams.get('own'));
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [trendCollapsed, setTrendCollapsed] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.innerWidth < 1024,
-  );
+  const [trendCollapsed, setTrendCollapsed] = useState<boolean>(true);
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingState>([{ id: 'rankPercentile', desc: true }]);
 
   const parentRef = useRef<HTMLDivElement | null>(null);
   const mobileParentRef = useRef<HTMLDivElement | null>(null);
 
-  const watchedSet = useMemo(() => {
-    const s = new Set<string>();
-    for (const w of watchlists) {
-      for (const sym of w.symbols) s.add(sym.toUpperCase());
-    }
-    return s;
-  }, [watchlists]);
+  const watchedSet = universe.watchedSet;
+  const heldSet = useMemo(() => new Set(universe.heldSymbols), [universe.heldSymbols]);
 
   const definition = useMemo<ScreenDefinition>(() => edit ? {
     ...activePreset, screenId: activePresetId, name: '직접 설정', market, nullPolicy,
@@ -182,6 +183,34 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     [marketRows],
   );
 
+  const sectorFilter = useMemo(
+    () => resolveSectorQueryParam(searchParams.get('sector'), availableSectors),
+    [availableSectors, searchParams],
+  );
+  const themeFilter = useMemo(
+    () => resolveThemeQueryParam(searchParams.get('theme'), availableThemes),
+    [availableThemes, searchParams],
+  );
+
+  const setSectorFilter = (nextSector: string) => {
+    const sp = new URLSearchParams(searchParams);
+    if (nextSector === 'ALL') sp.delete('sector');
+    else sp.set('sector', nextSector);
+    setSearchParams(sp, { replace: true });
+  };
+  const setThemeFilter = (nextTheme: string) => {
+    const sp = new URLSearchParams(searchParams);
+    if (nextTheme === 'ALL') sp.delete('theme');
+    else sp.set('theme', nextTheme);
+    setSearchParams(sp, { replace: true });
+  };
+  const setOwnershipFilter = (nextOwn: OwnershipFilter) => {
+    const sp = new URLSearchParams(searchParams);
+    if (nextOwn === 'all') sp.delete('own');
+    else sp.set('own', nextOwn);
+    setSearchParams(sp, { replace: true });
+  };
+
   const { run: runResult, diff: diffResult } = useMemo(
     () => assessScreen(definition, current, previous), [current, definition, previous],
   );
@@ -210,6 +239,10 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       if (!stock) continue;
       if (sectorFilter !== 'ALL' && stock.sector !== sectorFilter) continue;
       if (themeFilter !== 'ALL' && !stock.themes.includes(themeFilter)) continue;
+      const symUp = stock.symbol.toUpperCase();
+      if (ownershipFilter === 'held' && !heldSet.has(symUp)) continue;
+      if (ownershipFilter === 'watched' && !watchedSet.has(symUp)) continue;
+      if (ownershipFilter === 'unowned' && (heldSet.has(symUp) || watchedSet.has(symUp))) continue;
       if (
         q &&
         !stock.symbol.toLowerCase().includes(q) &&
@@ -245,7 +278,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       out.push({ stock, evaluation: ev, diffTag, diffReason });
     }
     return out;
-  }, [deferredSearchText, diffFilter, diffResult, marketRows, rules.length, runResult, sectorFilter, themeFilter]);
+  }, [deferredSearchText, diffFilter, diffResult, heldSet, marketRows, ownershipFilter, rules.length, runResult, sectorFilter, themeFilter, watchedSet]);
 
   // RS / momentum breadth vs profitability quality breadth readout (opMargin with netMargin fallback)
   const qualityBreadth = useMemo(() => {
@@ -336,12 +369,13 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     () =>
       buildScreenerColumns({
         watchedSet,
+        heldSet,
         compareSymbols,
         comparable: Boolean(diffResult?.comparable),
         onToggleWatch: toggleWatchSymbol,
         onToggleCompare: toggleCompareSymbol,
       }),
-    [compareSymbols, diffResult?.comparable, toggleCompareSymbol, toggleWatchSymbol, watchedSet],
+    [compareSymbols, diffResult?.comparable, heldSet, toggleCompareSymbol, toggleWatchSymbol, watchedSet],
   );
 
   const table = useReactTable({
@@ -515,6 +549,24 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             {availableThemes.slice(0, 40).map((th) => (
               <option key={th} value={th}>{themeLabelKo(th)}</option>
             ))}
+          </select>
+        ) : null}
+
+        {(heldSet.size > 0 || watchedSet.size > 0 || ownershipFilter !== 'all') ? (
+          <select
+            value={ownershipFilter}
+            onChange={(e) => setOwnershipFilter(e.target.value as OwnershipFilter)}
+            aria-label="보유 여부 필터"
+            className={`${mobileFiltersOpen ? 'block' : 'hidden'} h-7 shrink-0 rounded-[var(--radius-control)] border px-2 text-[11.5px] md:block ${
+              ownershipFilter !== 'all'
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+            }`}
+          >
+            <option value="all">보유·관심 전체</option>
+            {heldSet.size > 0 ? <option value="held">내 보유 ({heldSet.size})</option> : null}
+            {watchedSet.size > 0 ? <option value="watched">관심 종목 ({watchedSet.size})</option> : null}
+            <option value="unowned">미보유 종목만</option>
           </select>
         ) : null}
 
@@ -795,6 +847,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                                       <span className="font-mono text-[14px] font-bold text-[var(--text-primary)]">
                                         {st.symbol}
                                       </span>
+                                      {heldSet.has(st.symbol.toUpperCase()) ? (
+                                        <span className="rounded bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-bold text-[var(--accent)]">
+                                          보유
+                                        </span>
+                                      ) : null}
                                       <StatusBadge tone={axisStateToTone(ev.state)} className="px-1.5 py-0 text-[9.5px]">
                                         {ev.state === 'pass' ? '통과' : ev.state === 'fail' ? '제외' : '부족'}
                                       </StatusBadge>
@@ -1002,8 +1059,21 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           <ScreenerEvidenceInspector
             entry={selectedEntry}
             stockTrend={selectedStockTrend}
-            isWatched={watchedSet.has(selectedEntry.stock.symbol)}
+            isWatched={watchedSet.has(selectedEntry.stock.symbol.toUpperCase())}
+            heldQty={universe.heldMap.get(selectedEntry.stock.symbol.toUpperCase())?.qty ?? 0}
             onToggleWatch={toggleWatchSymbol}
+            onOpenWorkspace={(sym) => {
+              const cohortSymbols = tableRows.map((r) => r.original.stock.symbol);
+              if (cohortSymbols.length >= 2) {
+                const qs = searchParams.toString();
+                setCohort({
+                  label: `스크리너 · ${definition.name}`,
+                  backTo: qs ? `/screener?${qs}` : '/screener',
+                  symbols: cohortSymbols,
+                  focusSymbol: sym,
+                });
+              }
+            }}
             onOpenCompare={(sym) => {
               if (!compareSymbols.includes(sym)) toggleCompareSymbol(sym);
               setCompareOpen(true);
@@ -1056,6 +1126,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
           onRemove={removeCompareSymbol}
           onClear={clearCompareSymbols}
           onClose={() => setCompareOpen(false)}
+          onAskAi={onAskAi ? (prompt) => onAskAi(undefined, prompt) : undefined}
         />
       ) : null}
     </div>

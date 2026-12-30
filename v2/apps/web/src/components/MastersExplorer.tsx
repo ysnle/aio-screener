@@ -16,6 +16,8 @@ import {
   formatCompactMoney,
   formatFullDate,
 } from '@/lib/format';
+import { useResearchCohortStore } from '@/lib/research-cohort';
+import { useUserUniverse } from '@/lib/user-universe';
 import {
   actionBadgeTone,
   ConcentrationDonutSvg,
@@ -50,6 +52,8 @@ export function MastersExplorer({
   const [managerSort, setManagerSort] = useState<ManagerSort>('aum');
   const [compareMode, setCompareMode] = useState(false);
   const [compareManagerId, setCompareManagerId] = useState<string>('');
+  const universe = useUserUniverse();
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
 
   const styleCounts = useMemo(() => {
     const counts: Record<StyleGroupId, number> = {
@@ -145,6 +149,10 @@ export function MastersExplorer({
     const concentrationLabel =
       top5Pct >= 60 ? '초집중 베팅형' : top5Pct >= 35 ? '핵심 집중형' : '광범위 분산형';
     const maxTopWeight = Math.max(...top10.map((r) => r.weightPct ?? 0), 1);
+    const myOverlapCount = top10.filter((r) => {
+      const sym = r.symbol?.toUpperCase();
+      return Boolean(sym && (universe.heldMap.has(sym) || universe.watchedSet.has(sym)));
+    }).length;
 
     return {
       top10,
@@ -153,13 +161,14 @@ export function MastersExplorer({
       restPct,
       concentrationLabel,
       maxTopWeight,
+      myOverlapCount,
       newCount,
       incCount,
       heldCount,
       redCount,
       trackedActionTotal: newCount + incCount + heldCount + redCount,
     };
-  }, [primaryRows]);
+  }, [primaryRows, universe.heldMap, universe.watchedSet]);
 
   const selectedStyle = selectedManager ? getStyleMeta(getStyleGroup(selectedManager.id)) : STYLE_GROUPS[1]!;
 
@@ -390,9 +399,16 @@ export function MastersExplorer({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <section className="aio-card flex flex-col gap-3 p-4 sm:p-5 lg:col-span-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                    핵심 상위 10종목 비중 차트
-                  </h4>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
+                      핵심 상위 10종목 비중 차트
+                    </h4>
+                    {portfolioStats.myOverlapCount > 0 ? (
+                      <StatusBadge tone="accent" className="px-2 py-0 text-[10.5px]">
+                        내 종목과 {portfolioStats.myOverlapCount}건 일치
+                      </StatusBadge>
+                    ) : null}
+                  </div>
                   <span className="tabular text-[11.5px] text-[var(--text-muted)]">
                     상위 10종목 합계 {(portfolioStats.top5Pct + portfolioStats.top6to10Pct).toFixed(1)}%
                   </span>
@@ -417,6 +433,18 @@ export function MastersExplorer({
                               {h.symbol ? (
                                 <Link
                                   to={`/stock/${encodeURIComponent(h.symbol)}`}
+                                  onClick={() => {
+                                    const syms = portfolioStats.top10
+                                      .map((item) => item.symbol)
+                                      .filter((s): s is string => Boolean(s));
+                                    if (syms.length >= 2) {
+                                      setCohort({
+                                        label: `13F · ${decodeHtmlEntities(selectedManager.firm)}`,
+                                        backTo: `/library?tab=masters&manager=${encodeURIComponent(selectedManager.id)}`,
+                                        symbols: syms,
+                                      });
+                                    }
+                                  }}
                                   className="shrink-0 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[11.5px] font-bold text-[var(--accent)] no-underline hover:border-[var(--accent)]"
                                 >
                                   {h.symbol}
@@ -426,6 +454,15 @@ export function MastersExplorer({
                                   CUSIP
                                 </span>
                               )}
+                              {h.symbol && universe.heldMap.has(h.symbol.toUpperCase()) ? (
+                                <span className="shrink-0 rounded bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-bold text-[var(--accent)]">
+                                  보유
+                                </span>
+                              ) : h.symbol && universe.watchedSet.has(h.symbol.toUpperCase()) ? (
+                                <span className="shrink-0 rounded bg-[var(--status-warn-bg)] px-1 py-0 text-[9.5px] font-bold text-[var(--status-warn)]">
+                                  관심
+                                </span>
+                              ) : null}
                               <span className="truncate font-medium text-[var(--text-primary)]">
                                 {h.name}
                               </span>

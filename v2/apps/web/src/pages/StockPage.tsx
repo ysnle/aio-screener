@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Star } from 'lucide-react';
+import { ArrowLeft, Plus, Star } from 'lucide-react';
 import type {
   CalendarEvent,
   IsoDay,
@@ -9,9 +9,11 @@ import type {
   SnapshotManifest,
   StockDossier,
   ThesisNote,
+  TradeRecord,
 } from '@aio/contracts';
 import { realizeFifoTrades, solveReverseDcf } from '@aio/domain';
 import { DataBoundary } from '@/components/DataBoundary';
+import { ResearchCohortRail } from '@/components/ResearchCohortRail';
 import { StockChartWorkbench } from '@/components/charts/StockChartWorkbench';
 import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { pagePanel, pageTab } from '@/components/page-tabs';
@@ -21,6 +23,7 @@ import { isValidExactTicker } from '@/data/chart-history';
 import { useStockDossier, type DataResource } from '@/data/hooks';
 import { formatCompactMoney, formatFullDate, formatPrice, sectorLabelKo } from '@/lib/format';
 import { useVaultStore } from '@/store/vault';
+import { TradeEntryModal } from './portfolio/TradeEntryModal';
 import { StockChartTab } from './stock/StockChartTab';
 import { StockFinancialsTab } from './stock/StockFinancialsTab';
 import { StockOverviewTab } from './stock/StockOverviewTab';
@@ -67,6 +70,7 @@ export function StockPage({
   const toggleWatchSymbol = useVaultStore((s) => s.toggleWatchSymbol);
   const watchlists = useVaultStore((s) => s.watchlists);
   const trades = useVaultStore((s) => s.trades);
+  const addTrade = useVaultStore((s) => s.addTrade);
   const thesisNotes = useVaultStore((s) => s.thesisNotes);
   const addThesisNote = useVaultStore((s) => s.addThesisNote);
   const updateThesisStatus = useVaultStore((s) => s.updateThesisStatus);
@@ -74,6 +78,7 @@ export function StockPage({
 
   const [discountRatePct, setDiscountRatePct] = useState(9.0);
   const [terminalGrowthPct, setTerminalGrowthPct] = useState(2.5);
+  const [tradeModalOpen, setTradeModalOpen] = useState(false);
 
   const dossierResource = useStockDossier(published ? snapshotId : null, symbol);
 
@@ -88,6 +93,12 @@ export function StockPage({
     for (const r of screenerRows) {
       if (r.name && r.name !== r.symbol) map.set(r.symbol.toUpperCase(), r.name);
     }
+    return map;
+  }, [screenerRows]);
+
+  const rowsBySymbol = useMemo(() => {
+    const map = new Map<string, ScreenerStockRow>();
+    for (const r of screenerRows) map.set(r.symbol.toUpperCase(), r);
     return map;
   }, [screenerRows]);
 
@@ -267,8 +278,23 @@ export function StockPage({
       }}
       onUpdateThesisStatus={updateThesisStatus}
       onDeleteThesis={deleteThesisNote}
+      onOpenTradeModal={() => setTradeModalOpen(true)}
       onAskAi={onAskAi}
     />
+    {tradeModalOpen ? (
+      <TradeEntryModal
+        open={tradeModalOpen}
+        onDiscard={() => setTradeModalOpen(false)}
+        onClose={() => setTradeModalOpen(false)}
+        storeTrades={trades}
+        rowsBySymbol={rowsBySymbol}
+        allRows={screenerRows}
+        onAddTrade={(t: TradeRecord) => addTrade(t)}
+        initialSymbol={symbol}
+        initialPrice={rowMatch?.price ?? dossierResource.data?.reverseDcfInputs.price ?? null}
+        initialCurrency={(dossierResource.data?.market ?? rowMatch?.market ?? 'US') === 'KR' ? 'KRW' : 'USD'}
+      />
+    ) : null}
     </>
   );
 }
@@ -296,6 +322,7 @@ interface StockDossierViewProps {
   ) => void;
   readonly onUpdateThesisStatus: (id: string, status: ThesisNote['status']) => void;
   readonly onDeleteThesis: (id: string) => void;
+  readonly onOpenTradeModal?: () => void;
   readonly onAskAi?: (section?: string, prompt?: string, extra?: ChartAiContextPayload) => void;
 }
 
@@ -345,6 +372,7 @@ function StockDossierView(props: StockDossierViewProps) {
     <div className="flex flex-col">
       {/* Sticky 64px Unified Symbol Header */}
       <div className="aio-stock-head sticky top-[var(--topbar-h)] z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <ResearchCohortRail currentSymbol={symbol} activeTab={activeTab} nameBySymbol={nameBySymbol} />
         <div className="mx-auto flex min-h-[64px] w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -395,6 +423,19 @@ function StockDossierView(props: StockDossierViewProps) {
 
             {props.heldQty > 0 ? (
               <StatusBadge tone="accent">보유 {props.heldQty.toLocaleString('en-US')}주</StatusBadge>
+            ) : null}
+
+            {props.onOpenTradeModal ? (
+              <button
+                type="button"
+                onClick={props.onOpenTradeModal}
+                title="이 종목 거래 기록 추가"
+                aria-label={`${symbol} 거래 기록 추가`}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="max-sm:sr-only">거래 기록</span>
+              </button>
             ) : null}
 
             <button

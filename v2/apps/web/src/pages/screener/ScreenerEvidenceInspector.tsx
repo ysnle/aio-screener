@@ -31,7 +31,9 @@ interface ScreenerEvidenceInspectorProps {
   readonly entry: JoinedScreenerRow;
   readonly stockTrend: StockTrendRead | null;
   readonly isWatched: boolean;
+  readonly heldQty?: number;
   readonly onToggleWatch: (symbol: string) => void;
+  readonly onOpenWorkspace?: (symbol: string) => void;
   readonly onOpenCompare: (symbol: string) => void;
   readonly onOpenThesis: (symbol: string) => void;
   readonly onClose: () => void;
@@ -48,7 +50,9 @@ export function ScreenerEvidenceInspector({
   entry,
   stockTrend,
   isWatched,
+  heldQty = 0,
   onToggleWatch,
+  onOpenWorkspace,
   onOpenCompare,
   onOpenThesis,
   onClose,
@@ -77,7 +81,7 @@ export function ScreenerEvidenceInspector({
         <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[18px] font-bold text-[var(--text-primary)]">
                   {stock.symbol}
                 </span>
@@ -88,6 +92,11 @@ export function ScreenerEvidenceInspector({
                       ? '제외'
                       : '자료부족'}
                 </StatusBadge>
+                {heldQty > 0 ? (
+                  <StatusBadge tone="accent" className="px-1.5 py-0 text-[10.5px]">
+                    보유 {heldQty.toLocaleString('en-US')}주
+                  </StatusBadge>
+                ) : null}
               </div>
               <p className="m-0 truncate text-[12px] text-[var(--text-secondary)]">
                 {stock.name !== stock.symbol ? stock.name : ''}
@@ -121,6 +130,7 @@ export function ScreenerEvidenceInspector({
           <Link
             to={`/stock/${encodeURIComponent(stock.symbol)}`}
             state={{ from: '/screener' }}
+            onClick={() => onOpenWorkspace?.(stock.symbol)}
             className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-3 text-[13px] font-semibold text-[var(--accent-ink)] no-underline hover:bg-[var(--accent-hover)]"
           >
             종목 워크스페이스 열기

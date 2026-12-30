@@ -7,9 +7,11 @@ import type {
   KrInvestorFlowSummary,
   MarketBreadthSnapshot,
   ScreenReading,
+  ScreenerStockRow,
 } from '@aio/contracts';
 import { THRESHOLDS } from '@aio/domain';
 import { formatShortDate } from '@/lib/format';
+import { useUserUniverse } from '@/lib/user-universe';
 import { SectionReadingCard } from './SectionReadingCard';
 import { axisStateToTone, StatusBadge } from './StatusBadge';
 
@@ -19,6 +21,7 @@ interface MarketBreadthSectionProps {
   readonly reading: ScreenReading | undefined;
   readonly breadthAxis?: AxisAssessment;
   readonly krFlows?: KrInvestorFlowSummary;
+  readonly screenerRows?: readonly ScreenerStockRow[];
   readonly onAskAi?: (prompt: string) => void;
 }
 
@@ -358,10 +361,36 @@ export function MarketBreadthSection({
   reading,
   breadthAxis,
   krFlows,
+  screenerRows = [],
   onAskAi,
 }: MarketBreadthSectionProps) {
   const [windowLen, setWindowLen] = useState<'6m' | '12m'>('6m');
   const sliceCount = windowLen === '6m' ? 126 : 252;
+  const universe = useUserUniverse();
+
+  const myBreadth = useMemo(() => {
+    if (universe.heldSymbols.length === 0 || screenerRows.length === 0) return null;
+    const bySym = new Map<string, ScreenerStockRow>();
+    for (const r of screenerRows) bySym.set(r.symbol.toUpperCase(), r);
+    let total50 = 0;
+    let above50 = 0;
+    let total200 = 0;
+    let above200 = 0;
+    for (const sym of universe.heldSymbols) {
+      const row = bySym.get(sym);
+      if (!row) continue;
+      if (row.vs50 !== null) {
+        total50 += 1;
+        if (row.vs50 > 0) above50 += 1;
+      }
+      if (row.vs200 !== null) {
+        total200 += 1;
+        if (row.vs200 > 0) above200 += 1;
+      }
+    }
+    if (total50 === 0 && total200 === 0) return null;
+    return { total50, above50, total200, above200 };
+  }, [screenerRows, universe.heldSymbols]);
 
   const sp500Points = useMemo<ChartPoint[]>(() => {
     if (!history) return [];
@@ -752,10 +781,29 @@ export function MarketBreadthSection({
                 {breadth.leaderTraction.summary}
               </p>
             </div>
-            <Link to="/screener" className="text-[12px] font-semibold text-[var(--accent)] no-underline hover:underline">
+            <Link to="/screener?preset=preset-trend-breakout" className="text-[12px] font-semibold text-[var(--accent)] no-underline hover:underline">
               스크리너에서 확인 →
             </Link>
           </div>
+          {myBreadth ? (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 px-3 py-2 text-[12px]">
+              <span className="tabular text-[var(--text-primary)]">
+                <strong>내 보유 종목 추세:</strong>{' '}
+                50일선 위 <strong>{myBreadth.above50}/{myBreadth.total50}</strong>
+                {myBreadth.total200 > 0 ? (
+                  <>
+                    {' · '}200일선 위 <strong>{myBreadth.above200}/{myBreadth.total200}</strong>
+                  </>
+                ) : null}
+              </span>
+              <Link
+                to="/screener?own=held"
+                className="font-semibold text-[var(--accent)] no-underline hover:underline"
+              >
+                보유 종목 스크리너 보기 →
+              </Link>
+            </div>
+          ) : null}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 tabular">
             <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
               <div className="text-[11px] text-[var(--text-muted)]">50·200일선 동시 상회</div>

@@ -24,6 +24,9 @@ interface TradeEntryModalProps {
   readonly allRows: readonly ScreenerStockRow[];
   readonly onAddTrade: (trade: TradeRecord) => void;
   readonly onClose: () => void;
+  readonly initialSymbol?: string;
+  readonly initialPrice?: number | null;
+  readonly initialCurrency?: CurrencyCode;
 }
 
 export function TradeEntryModal({
@@ -34,14 +37,23 @@ export function TradeEntryModal({
   allRows,
   onAddTrade,
   onClose,
+  initialSymbol,
+  initialPrice,
+  initialCurrency,
 }: TradeEntryModalProps) {
-  const [symbol, setSymbol] = useState('');
+  const [symbol, setSymbol] = useState(() => initialSymbol?.trim().toUpperCase() ?? '');
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
-  const [tradeCurrency, setTradeCurrency] = useState<CurrencyCode>('USD');
+  const [tradeCurrency, setTradeCurrency] = useState<CurrencyCode>(() => {
+    if (initialCurrency) return initialCurrency;
+    const inferred = initialSymbol ? inferListingCurrency(initialSymbol.trim().toUpperCase()) : null;
+    return inferred === 'KRW' ? 'KRW' : 'USD';
+  });
   const [tradeCurrencyManual, setTradeCurrencyManual] = useState(false);
   const [date, setDate] = useState<string>(() => kstWallClock(Date.now()).date);
   const [qty, setQty] = useState('');
-  const [price, setPrice] = useState('');
+  const [price, setPrice] = useState(() =>
+    typeof initialPrice === 'number' && Number.isFinite(initialPrice) && initialPrice > 0 ? String(initialPrice) : '',
+  );
   const [fee, setFee] = useState('0');
   const [reason, setReason] = useState<TradeReason>('trend');
   const [stopPrice, setStopPrice] = useState('');

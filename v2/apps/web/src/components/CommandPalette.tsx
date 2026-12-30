@@ -1,17 +1,31 @@
 import { stockNameMatches } from '@/lib/stock-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Building2, Clock, LineChart, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  Clock,
+  LineChart,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import type { DailyBrief, LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import { kstWallClock } from '@aio/domain';
 import { isValidExactTicker } from '@/data/chart-history';
-import { sectorLabelKo } from '@/lib/format';
+import { computeDDay, formatShortDate, sectorLabelKo } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { SignedPctText } from './StatusBadge';
 
 interface PaletteItem {
   readonly id: string;
-  readonly group: 'recent' | 'jump' | 'stock' | 'screen' | 'principle' | 'glossary' | 'manager';
+  readonly group: 'my' | 'catalyst' | 'recent' | 'jump' | 'stock' | 'screen' | 'principle' | 'glossary' | 'manager' | 'ai';
   readonly title: string;
   readonly subtitle: string;
   readonly ret1d?: number | null;
@@ -19,6 +33,8 @@ interface PaletteItem {
 }
 
 const GROUP_LABEL: Readonly<Record<PaletteItem['group'], string>> = {
+  my: '내 보유 · 관심 종목',
+  catalyst: '다가오는 핵심 일정',
   recent: '최근 본 종목',
   jump: '빠른 이동',
   stock: '종목',
@@ -26,6 +42,7 @@ const GROUP_LABEL: Readonly<Record<PaletteItem['group'], string>> = {
   principle: '투자 원리 글',
   glossary: '용어 사전',
   manager: '13F 운용사',
+  ai: 'AI 리서치 질문',
 };
 
 interface CommandPaletteProps {
@@ -33,12 +50,15 @@ interface CommandPaletteProps {
   readonly onClose: () => void;
   readonly stocks: readonly ScreenerStockRow[];
   readonly library: LibrarySnapshot | null;
+  readonly brief?: DailyBrief | null;
+  readonly onAskAi?: (prompt: string) => void;
 }
 
-export function CommandPalette({ open, onClose, stocks, library }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, stocks, library, brief = null, onAskAi }: CommandPaletteProps) {
   const navigate = useNavigate();
   const recentSymbols = useVaultStore((s) => s.recentSymbols);
   const savedScreens = useVaultStore((s) => s.savedScreens);
+  const universe = useUserUniverse();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -56,7 +76,51 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
     const out: PaletteItem[] = [];
 
     if (!q) {
-      for (const sym of recentSymbols.slice(0, 5)) {
+      const myOrdered = Array.from(new Set([...universe.heldSymbols, ...universe.watchedSymbols])).slice(0, 5);
+      const mySet = new Set(myOrdered);
+      for (const sym of myOrdered) {
+        const match = stocks.find((s) => s.symbol === sym);
+        const held = universe.heldMap.get(sym);
+        const tag = held ? `보유 ${held.qty.toLocaleString('en-US')}주` : '관심 종목';
+        const nm = match?.name && match.name !== sym ? `${match.name} · ${tag}` : tag;
+        out.push({
+          id: `my-${sym}`,
+          group: 'my',
+          title: sym,
+          subtitle: nm,
+          ret1d: match?.ret1d,
+          onSelect: () => {
+            navigate(`/stock/${encodeURIComponent(sym)}`);
+            onClose();
+          },
+        });
+      }
+
+      if (brief?.calendarAhead && brief.calendarAhead.length > 0) {
+        const todayIso = kstWallClock(Date.now()).date;
+        const floor = brief.session > todayIso ? brief.session : todayIso;
+        const nextMajor = brief.calendarAhead
+          .filter(
+            (ev) =>
+              ev.date >= floor &&
+              (ev.kind === 'central_bank' || ev.kind === 'macro' || ev.importance === 'high'),
+          )
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+        if (nextMajor) {
+          out.push({
+            id: `cat-${nextMajor.id}`,
+            group: 'catalyst',
+            title: `${nextMajor.title} (${computeDDay(nextMajor.date, floor)})`,
+            subtitle: `${formatShortDate(nextMajor.date)} · ${nextMajor.timeKst ?? nextMajor.market} · 브리핑 일정으로 이동`,
+            onSelect: () => {
+              navigate('/today');
+              onClose();
+            },
+          });
+        }
+      }
+
+      for (const sym of recentSymbols.filter((s) => !mySet.has(s.toUpperCase())).slice(0, 4)) {
         const match = stocks.find((s) => s.symbol === sym);
         out.push({
           id: `recent-${sym}`,
@@ -209,8 +273,22 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
       }
     }
 
+    if (onAskAi && query.trim().length >= 2) {
+      const promptText = query.trim();
+      out.push({
+        id: 'ask-ai-query',
+        group: 'ai',
+        title: `AI에게 "${promptText}" 묻기`,
+        subtitle: '현재 화면 데이터와 스냅샷 원장을 바탕으로 AI 리서치 도우미에 질문합니다',
+        onSelect: () => {
+          onClose();
+          onAskAi(promptText);
+        },
+      });
+    }
+
     return out;
-  }, [library, navigate, onClose, query, recentSymbols, savedScreens, stocks]);
+  }, [brief, library, navigate, onAskAi, onClose, query, recentSymbols, savedScreens, stocks, universe]);
 
   // A company may have multiple listed share classes. Require a selection then.
   const ambiguous = useMemo(() => {
@@ -258,6 +336,10 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
 
   const iconFor = (group: PaletteItem['group']) => {
     switch (group) {
+      case 'my':
+        return <Briefcase className="h-4 w-4 text-[var(--accent)]" />;
+      case 'catalyst':
+        return <CalendarClock className="h-4 w-4 text-[var(--status-warn)]" />;
       case 'recent':
         return <Clock className="h-4 w-4 text-[var(--text-muted)]" />;
       case 'jump':
@@ -271,6 +353,8 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
         return <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />;
       case 'manager':
         return <Building2 className="h-4 w-4 text-[var(--text-muted)]" />;
+      case 'ai':
+        return <Sparkles className="h-4 w-4 text-[var(--accent)]" />;
     }
   };
 
@@ -292,7 +376,7 @@ export function CommandPalette({ open, onClose, stocks, library }: CommandPalett
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="종목 티커·회사명, 프리셋, 용어, 13F 운용사 검색"
+            placeholder="종목 티커·회사명, 프리셋, 용어, 13F 운용사 검색 또는 AI 질문"
             className="w-full border-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button

@@ -40,61 +40,87 @@ export function MarketMacroTab({
       ? brief?.screenReadings?.macro?.text ?? ''
       : brief?.screenReadings?.fxbond?.text ?? '';
 
+  const jumpTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="flex flex-col gap-4">
-      {/* Macro / FX-Bond AI Reading Toggle Card */}
-      {hasMacroReading || hasFxBondReading ? (
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5">
-            {hasMacroReading ? (
-              <button
-                type="button"
-                aria-pressed={effectiveView === 'macro'}
-                onClick={() => setMacroReadingView('macro')}
-                className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
-                  effectiveView === 'macro'
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                }`}
-              >
-                거시·물가 해석
-              </button>
-            ) : null}
-            {hasFxBondReading ? (
-              <button
-                type="button"
-                aria-pressed={effectiveView === 'fxbond'}
-                onClick={() => setMacroReadingView('fxbond')}
-                className={`cursor-pointer rounded-[var(--radius-pill)] border px-2.5 py-1 text-[11.5px] font-semibold ${
-                  effectiveView === 'fxbond'
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                }`}
-              >
-                금리·환율 해석
-              </button>
-            ) : null}
+      {/* Compact Quick-Jump Strip + Macro / FX-Bond AI Reading Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="매크로 빠른 이동" className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+          {(
+            [
+              ['macro-3axes', '핵심 3축'],
+              ['macro-fx', '환율·금리차'],
+              ['macro-board', '국채·기대치'],
+              ['macro-quadrant', '사분면·수익률곡선'],
+              ['macro-cross', '교차자산 20일'],
+            ] as const
+          ).map(([targetId, label]) => (
+            <button
+              key={targetId}
+              type="button"
+              onClick={() => jumpTo(targetId)}
+              className="cursor-pointer rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {hasMacroReading && hasFxBondReading ? (
+          <div className="inline-flex overflow-hidden rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5">
+            <button
+              type="button"
+              aria-pressed={effectiveView === 'macro'}
+              onClick={() => setMacroReadingView('macro')}
+              className={`cursor-pointer rounded-[var(--radius-pill)] border-0 px-2.5 py-1 text-[11.5px] font-semibold ${
+                effectiveView === 'macro'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              매크로·물가 해석
+            </button>
+            <button
+              type="button"
+              aria-pressed={effectiveView === 'fxbond'}
+              onClick={() => setMacroReadingView('fxbond')}
+              className={`cursor-pointer rounded-[var(--radius-pill)] border-0 px-2.5 py-1 text-[11.5px] font-semibold ${
+                effectiveView === 'fxbond'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              금리·환율 해석
+            </button>
           </div>
-          <SectionReadingCard
-            title={effectiveView === 'macro' ? '매크로 AI 종합 해석' : '금리 · 채권 · 환율 AI 해석'}
-            paragraphs={readingText.split(/\n+/).filter(Boolean)}
-            onAskAi={
-              onAskAi
-                ? () =>
-                    onAskAi(
-                      effectiveView,
-                      effectiveView === 'macro'
-                        ? '현재 물가·고용·금리 기대치 조합이 주식 밸류에이션에 주는 영향과 다음 발표 시나리오를 분석해 줘'
-                        : '현재 국채 수익률 곡선과 달러·엔·원 환율 흐름이 위험자산에 주는 신호를 설명해 줘',
-                    )
-                : undefined
-            }
-          />
-        </div>
+        ) : null}
+      </div>
+
+      {hasMacroReading || hasFxBondReading ? (
+        <SectionReadingCard
+          title={effectiveView === 'macro' ? '매크로 AI 종합 해석' : '금리 · 채권 · 환율 AI 해석'}
+          paragraphs={readingText.split(/\n+/).filter(Boolean)}
+          onAskAi={
+            onAskAi
+              ? () =>
+                  onAskAi(
+                    effectiveView,
+                    effectiveView === 'macro'
+                      ? '현재 물가·고용·금리 기대치 조합이 주식 밸류에이션에 주는 영향과 다음 발표 시나리오를 분석해 줘'
+                      : '현재 국채 수익률 곡선과 달러·엔·원 환율 흐름이 위험자산에 주는 신호를 설명해 줘',
+                  )
+              : undefined
+          }
+        />
       ) : null}
 
       {/* 3 Question Groups WITH Change Rates (5D/20D) & Context */}
-      <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <section id="macro-3axes" className="grid grid-cols-1 gap-3 scroll-mt-20 lg:grid-cols-3">
         {[
           {
             q: '금융시장 긴장도',
@@ -257,18 +283,22 @@ export function MarketMacroTab({
       </section>
 
       {/* Global FX 1Y Range + Sovereign Rates (US/JP/KR) + BOJ/Fed/ECB Headlines */}
-      <GlobalFxBoard data={brief?.globalFxBoard} />
+      <div id="macro-fx" className="scroll-mt-20">
+        <GlobalFxBoard data={brief?.globalFxBoard} />
+      </div>
 
       {/* Cross-Asset Divergence + 4-Tenor Yields + Expectations + 4 Groups + Auctions + Research Reference */}
-      <MacroIndicatorsBoard
-        board={brief?.macroBoard}
-        history={history}
-        crossAssetDivergence={brief?.crossAssetDivergence}
-        researchReference={brief?.researchReference}
-      />
+      <div id="macro-board" className="scroll-mt-20">
+        <MacroIndicatorsBoard
+          board={brief?.macroBoard}
+          history={history}
+          crossAssetDivergence={brief?.crossAssetDivergence}
+          researchReference={brief?.researchReference}
+        />
+      </div>
 
       {/* Growth × Inflation Quadrant + Treasury Yield Curve / Benchmark */}
-      <section className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+      <section id="macro-quadrant" className="grid grid-cols-1 items-stretch gap-4 scroll-mt-20 lg:grid-cols-2">
         <div className="aio-card flex flex-col justify-between p-4 sm:p-5">
           <div>
             <div className="mb-3 flex items-start justify-between gap-2">
@@ -428,7 +458,7 @@ export function MarketMacroTab({
       </section>
 
       {/* Cross-asset 20D Signals */}
-      <section className="aio-card p-4 sm:p-5">
+      <section id="macro-cross" className="aio-card scroll-mt-20 p-4 sm:p-5">
         <h3 className="mb-3 m-0 text-[15px] font-bold text-[var(--text-primary)]">교차 자산 20거래일 신호</h3>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {macroMetrics.cross.signals.map((sig) => (
