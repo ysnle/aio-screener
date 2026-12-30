@@ -51,7 +51,16 @@ function axisStub(axis: AxisAssessment['axis'], unit: AxisAssessment['unit']): A
 }
 
 describe('extractRegimeAxisSeries', () => {
-  const history = makeHistory(260);
+  const history = makeHistory(285);
+
+  it('only plots SOX when each point has a complete 252-session window', () => {
+    const axis = axisStub('leadership', 'pp');
+    expect(extractRegimeAxisSeries(makeHistory(251), axis)).toBeNull();
+    const series = extractRegimeAxisSeries(history, axis)!;
+    expect(series.points).toHaveLength(34);
+    expect(series.points[0]).toEqual({ date: history.dates[251], value: -0.3 });
+    expect(extractRegimeAxisSeries(makeHistory(378), axis)?.points).toHaveLength(126);
+  });
 
   it('extracts valid historical series with canonical thresholds and fixed series units for all 6 axes', () => {
     const cases: Array<[AxisAssessment['axis'], AxisAssessment['unit'], AxisAssessment['unit']]> = [

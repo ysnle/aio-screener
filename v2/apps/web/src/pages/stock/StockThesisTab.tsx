@@ -1,3 +1,4 @@
+import { kstWallClock } from '@aio/domain';
 import { useState } from 'react';
 import { CalendarClock, ShieldAlert, Target, Trash2 } from 'lucide-react';
 import type { MarketCode, ScreenerStockRow, StockDossier, ThesisNote } from '@aio/contracts';
@@ -182,13 +183,14 @@ export function StockThesisTab({
                   : null;
             const curPrice = rowMatch?.price ?? dossier?.reverseDcfInputs.price ?? null;
             const curVs50 = rowMatch?.vs50 ?? null;
-            const curOpMargin = rowMatch?.opMargin ?? rowMatch?.netMargin ?? null;
-            const marginLabel =
-              rowMatch?.opMargin !== null && rowMatch?.opMargin !== undefined ? '영업이익률' : '순이익률';
-            const curPe = rowMatch?.pe ?? rowMatch?.fpe ?? null;
+            const useOperating = typeof note.capturedMetrics['opMargin'] === 'number';
+            const curOpMargin = (useOperating ? rowMatch?.opMargin : rowMatch?.netMargin) ?? null;
+            const marginLabel = useOperating ? '영업이익률' : '순이익률';
+            const useTrailing = typeof note.capturedMetrics['pe'] === 'number';
+            const curPe = (useTrailing ? rowMatch?.pe : rowMatch?.fpe) ?? null;
             const priceDelta =
               snapPrice && curPrice && snapPrice > 0 ? ((curPrice - snapPrice) / snapPrice) * 100 : null;
-            const todayIso = new Date().toISOString().slice(0, 10);
+            const todayIso = kstWallClock(Date.now()).date;
             const isDue = note.status === 'active' && Boolean(note.nextCheckDate && note.nextCheckDate <= todayIso);
             return (
               <article key={note.id} className="aio-card space-y-3 p-4 sm:p-5">
@@ -257,7 +259,7 @@ export function StockThesisTab({
                   </div>
                   <div>
                     <div className="text-[11px] text-[var(--text-muted)]">
-                      {typeof note.capturedMetrics['pe'] !== 'number' && snapPe !== null ? '예상 P/E' : 'P/E'} (당시 → 현재)
+                      {useTrailing ? '후행 P/E' : '선행 P/E'} (당시 → 현재)
                     </div>
                     <div className="tabular font-semibold text-[var(--text-primary)]">
                       {snapPe !== null ? `${formatNumber(snapPe, 1)}x` : '—'}

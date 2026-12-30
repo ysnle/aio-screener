@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, ChevronRight, List, X } from 'lucide-react';
 import { resolveCohortPosition, useResearchCohortStore } from '@/lib/research-cohort';
@@ -36,11 +36,11 @@ export function ResearchCohortRail({
     navigate(`/stock/${encodeURIComponent(sym)}${suffix}`);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pos) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
-      if (isEditableTarget(e.target)) return;
+      if (document.querySelector('[role="dialog"], dialog[open]') || isEditableTarget(e.target)) return;
       const key = e.key.toLowerCase();
       if (key === 'j' && pos.nextSymbol) {
         e.preventDefault();

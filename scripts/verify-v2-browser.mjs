@@ -83,7 +83,7 @@ async function record(name, fn) {
   } catch (err) {
     hasFailure = true;
     results.push({ name, status: 'FAIL', ms: Date.now() - t0, error: String(err.message || err) });
-    console.error(`[FAIL] ${name} (${Date.now() - t0}ms): ${err.message || err}`);
+    console.error(`[FAIL] ${name} (${Date.now() - t0}ms): ${err.stack || err.message || err}`);
   }
 }
 
@@ -510,6 +510,17 @@ try {
     await quickTradeBtn.click();
     const stockTradeDlg = page.getByRole('dialog', { name: '거래 기록 추가' });
     await stockTradeDlg.waitFor({ timeout: 5000 });
+    const tradeUrl = page.url();
+    await stockTradeDlg.getByRole('heading').click();
+    await page.keyboard.press('j');
+    assert.equal(page.url(), tradeUrl, 'cohort hotkey must stop inside the trade dialog');
+    const unitPrice = stockTradeDlg.getByLabel('거래 단가', { exact: true });
+    await unitPrice.fill('123');
+    await stockTradeDlg.locator('input').first().fill('005930.KS');
+    assert.equal(await unitPrice.inputValue(), '');
+    await unitPrice.fill('456');
+    await stockTradeDlg.getByRole('button', { name: /USD/ }).click();
+    assert.equal(await unitPrice.inputValue(), '');
     assert.ok((await stockTradeDlg.locator('input').first().inputValue()).length > 0);
     await page.keyboard.press('Escape');
     await stockTradeDlg.waitFor({ state: 'detached', timeout: 5000 });
@@ -540,6 +551,10 @@ try {
       document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
     });
     const selBar = page.getByRole('toolbar', { name: '선택 텍스트 빠른 작업' });
+    await selBar.waitFor({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await selBar.waitFor({ state: 'detached', timeout: 2000 });
+    await page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })));
     await selBar.waitFor({ timeout: 5000 });
     await selBar.getByRole('button', { name: 'AI에게 묻기' }).click();
     await page.locator('[aria-label="AI 리서치 도우미"]').waitFor({ timeout: 5000 });

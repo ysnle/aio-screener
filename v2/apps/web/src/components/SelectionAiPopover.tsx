@@ -14,7 +14,7 @@ interface SelectionState {
 function isIgnoredSelectionContainer(node: Node | null): boolean {
   const el = node instanceof HTMLElement ? node : node?.parentElement ?? null;
   if (!el) return true;
-  if (!el.closest('main')) return true;
+  if (!el.closest('main [data-public-analysis]')) return true;
   if (el.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [aria-label="AI 리서치 도우미"]')) {
     return true;
   }
@@ -37,7 +37,7 @@ export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
     const syncSelection = () => {
       clearCopyTimer();
       const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+      if (!sel || sel.isCollapsed || sel.rangeCount !== 1) {
         setSelection(null);
         return;
       }
@@ -66,16 +66,19 @@ export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
     const clearOnEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelection(null);
     };
+    const syncKeyboardSelection = (e: KeyboardEvent) => {
+      if (e.shiftKey && /^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(e.key)) syncSelection();
+    };
     const clearOnScroll = () => setSelection(null);
 
     document.addEventListener('mouseup', syncSelection);
-    document.addEventListener('keyup', syncSelection);
+    document.addEventListener('keyup', syncKeyboardSelection);
     window.addEventListener('scroll', clearOnScroll, true);
     window.addEventListener('keydown', clearOnEscape);
     return () => {
       clearCopyTimer();
       document.removeEventListener('mouseup', syncSelection);
-      document.removeEventListener('keyup', syncSelection);
+      document.removeEventListener('keyup', syncKeyboardSelection);
       window.removeEventListener('scroll', clearOnScroll, true);
       window.removeEventListener('keydown', clearOnEscape);
     };

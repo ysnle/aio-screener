@@ -590,7 +590,7 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
                 const isWatched = universe.watchedSet.has(symUpper);
                 const isMine = isHeld || isWatched;
                 const isMatch = q.length > 0 && (symUpper.includes(q) || t.item.name.toUpperCase().includes(q));
-                const isDimmed = (q.length > 0 && !isMatch) || (highlightMyOnly && !isMine);
+                const isDimmed = (q.length > 0 && !isMatch) || (highlightMyOnly && myMapOverlap.total > 0 && !isMine);
                 const localLeft = ((t.x - box.x) / box.w) * 100;
                 const localTop = ((t.y - box.y) / box.h) * 100;
                 const localW = (t.w / box.w) * 100;

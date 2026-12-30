@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3152 - v61.22 - 통합 검색·기업 비교·거래 기록의 데이터 기준 불일치 (2026-12-30)
+
+- symptom/reproduction: 종목을 바꾸면 이전 단가가 남고, 개인 메모도 선택 AI 대상이 되며 비교 지표와 일정 시점이 섞였다.
+- root_cause: 모달 초기값을 종목 전환 후에도 재사용하고 비교 기준과 선택 범위를 분리하지 않았다.
+- fix: 거래 단가를 재설정하고 확장 종목 평가를 연결했다. 공개 본문만 AI에 전달하고 후행·선행 지표, SOX 252거래일과 한국 날짜를 구분했다.
+- violated_rule: P3140 · P3143 · 개인 기록 보호 및 지표 기준 일치
+- prevention: 거래 전환·모달 키·선택 해제 회귀 검사를 브라우저 시나리오에 포함한다.
+- verification/residual: v2 타입·테스트·빌드 및 verify:browser의 통합 UX 시나리오
+- files: scripts/verify-v2-browser.mjs, v2/apps/web/src/App.tsx, v2/apps/web/src/components/BriefingLead.tsx, v2/apps/web/src/components/CommandPalette.tsx, v2/apps/web/src/components/ResearchCohortRail.tsx, v2/apps/web/src/components/SelectionAiPopover.tsx, v2/apps/web/src/components/charts/RegimeAxisHistoryChart.tsx, v2/apps/web/src/components/charts/Sp500Treemap.tsx, v2/apps/web/src/pages/ScreenerPage.tsx, v2/apps/web/src/pages/TodayPage.tsx, v2/apps/web/src/pages/portfolio/TradeEntryModal.tsx, v2/apps/web/src/pages/screener/ScreenerCompareModal.tsx, v2/apps/web/src/pages/stock/StockFinancialsTab.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/apps/web/src/pages/stock/StockThesisTab.tsx
+
 ## P3151 - v61.22 - TSM의 최신 연결 연차보고서와 기계 수집본 시차 (2026-12-30)
 
 - symptom/reproduction: 대만달러 자동 수집본이 2024년으로 끝나 2025년 결산은 공시 링크만 있었다.

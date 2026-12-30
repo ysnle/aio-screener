@@ -19,7 +19,7 @@ function bestSymbolsFor(
   pick: (s: ScreenerStockRow) => number | null,
   mode: 'max' | 'min_positive',
 ): ReadonlySet<string> {
-  if (stocks.length < 2) return new Set();
+  if (stocks.length < 2 || stocks.some(s => !s.asOf || s.asOf !== stocks[0]?.asOf || s.market !== stocks[0]?.market)) return new Set();
   let bestVal: number | null = null;
   let winners: string[] = [];
   let validCount = 0;
@@ -60,12 +60,12 @@ export function ScreenerCompareModal({
     navigate(`/stock/${encodeURIComponent(startSymbol)}`);
   };
 
+  const peText = (value: number | null) => value !== null ? `${value.toFixed(1)}x` : '—';
   const handleAskCompareAi = () => {
     if (!onAskAi || stocks.length === 0) return;
     const summary = stocks
       .map((s) => {
-        const pe = s.pe ?? s.fpe;
-        return `${s.symbol}(종가 ${formatPrice(s.price, s.market)}, 1M ${s.ret1m !== null ? `${s.ret1m.toFixed(1)}%` : '—'}, 50일선 ${s.vs50 !== null ? `${s.vs50.toFixed(1)}%` : '—'}, P/E ${pe !== null ? `${pe.toFixed(1)}x` : '—'}, 영업이익률 ${s.opMargin !== null ? `${s.opMargin.toFixed(1)}%` : '—'}, 백분위 ${s.rankPercentile !== null ? Math.round(s.rankPercentile) : '—'})`;
+        return `${s.symbol}(${s.asOf} 종가 ${formatPrice(s.price, s.market)}, 1M ${s.ret1m !== null ? `${s.ret1m.toFixed(1)}%` : '—'}, 50일선 ${s.vs50 !== null ? `${s.vs50.toFixed(1)}%` : '—'}, 후행 P/E ${peText(s.pe)}, 선행 P/E ${peText(s.fpe)}, 영업이익률 ${s.opMargin !== null ? `${s.opMargin.toFixed(1)}%` : '—'}, 백분위 ${s.rankPercentile !== null ? Math.round(s.rankPercentile) : '—'})`;
       })
       .join(', ');
     onClose();
@@ -79,6 +79,7 @@ export function ScreenerCompareModal({
     readonly winners: ReadonlySet<string>;
     readonly render: (s: ScreenerStockRow) => React.ReactNode;
   }> = [
+    { label: '기준일', winners: new Set(), render: (s) => s.asOf },
     { label: '종가', winners: new Set(), render: (s) => formatPrice(s.price, s.market) },
     { label: '1D', winners: bestSymbolsFor(stocks, (s) => s.ret1d, 'max'), render: (s) => <SignedPctText value={s.ret1d} /> },
     { label: '1M', winners: bestSymbolsFor(stocks, (s) => s.ret1m, 'max'), render: (s) => <SignedPctText value={s.ret1m} decimals={1} /> },
@@ -94,14 +95,8 @@ export function ScreenerCompareModal({
       ),
     },
     { label: 'RSI(14)', winners: new Set(), render: (s) => (s.rsi !== null ? Math.round(s.rsi) : '—') },
-    {
-      label: 'P/E',
-      winners: bestSymbolsFor(stocks, (s) => s.pe ?? s.fpe, 'min_positive'),
-      render: (s) => {
-        const v = s.pe ?? s.fpe;
-        return v !== null ? `${v.toFixed(1)}x` : '—';
-      },
-    },
+    { label: '후행 P/E', winners: bestSymbolsFor(stocks, (s) => s.pe, 'min_positive'), render: (s) => peText(s.pe) },
+    { label: '선행 P/E', winners: bestSymbolsFor(stocks, (s) => s.fpe, 'min_positive'), render: (s) => peText(s.fpe) },
     { label: '영업이익률', winners: bestSymbolsFor(stocks, (s) => s.opMargin, 'max'), render: (s) => formatPct(s.opMargin, 1) },
     { label: 'FCF 마진', winners: bestSymbolsFor(stocks, (s) => s.fcfMargin, 'max'), render: (s) => formatPct(s.fcfMargin, 1) },
     { label: '매출 성장률', winners: bestSymbolsFor(stocks, (s) => s.revGrowth, 'max'), render: (s) => formatPct(s.revGrowth, 1) },

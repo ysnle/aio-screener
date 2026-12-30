@@ -59,7 +59,7 @@ export function StockFinancialsTab({
   const hasDupont = dupontLive?.state === 'ready' || !!accrual;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4" data-public-analysis="">
       <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} />
       {(isListedProduct(dossier) || dossier.research) && <EvidenceLens dossier={dossier} row={row} />}
       {!isListedProduct(dossier) && <EarningsQuality dossier={dossier} />}

@@ -85,6 +85,22 @@ export function TradeEntryModal({
   }, [allRows, symbol]);
 
   const matchedTradeStock = rowsBySymbol.get(symbol.trim().toUpperCase()) ?? null;
+  // Rows from Japan and Taiwan already carry USD-converted closes.
+  const quoteCurrency = matchedTradeStock?.market === 'KR' ? 'KRW' : 'USD';
+  const clearAmounts = () => {
+    setPrice('');
+    setFee('0');
+    setStopPrice('');
+    setTargetPrice('');
+    setFormError(null);
+  };
+  const changeSymbol = (next: string) => {
+    if (next.trim().toUpperCase() !== symbol.trim().toUpperCase()) {
+      clearAmounts();
+      setQty('');
+    }
+    setSymbol(next);
+  };
   const currencyPrefix = tradeCurrency === 'KRW' ? '₩' : '$';
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -144,6 +160,7 @@ export function TradeEntryModal({
                 key={curr}
                 type="button"
                 onClick={() => {
+                  if (tradeCurrency !== curr) clearAmounts();
                   setTradeCurrency(curr);
                   setTradeCurrencyManual(true);
                 }}
@@ -170,16 +187,19 @@ export function TradeEntryModal({
             종목 티커·이름
             <input
               required
+              autoFocus={!initialSymbol}
               value={symbol}
               onFocus={() => setSymbolSuggestOpen(true)}
               onBlur={() => window.setTimeout(() => setSymbolSuggestOpen(false), 140)}
               onChange={(e) => {
                 const next = e.target.value;
-                setSymbol(next);
+                changeSymbol(next);
                 setSymbolSuggestOpen(true);
                 if (!tradeCurrencyManual) {
                   const inferred = inferListingCurrency(next.trim().toUpperCase());
-                  if (inferred === 'KRW' || inferred === 'USD') setTradeCurrency(inferred);
+                  const row = rowsBySymbol.get(next.trim().toUpperCase());
+                  if (row) setTradeCurrency(row.market === 'KR' ? 'KRW' : 'USD');
+                  else if (inferred === 'KRW' || inferred === 'USD') setTradeCurrency(inferred);
                 }
               }}
               placeholder="NVDA, 삼성전자, 005930.KS"
@@ -193,7 +213,7 @@ export function TradeEntryModal({
                     type="button"
                     onMouseDown={(ev) => {
                       ev.preventDefault();
-                      setSymbol(s.symbol);
+                      changeSymbol(s.symbol);
                       setTradeCurrency(s.market === 'KR' ? 'KRW' : 'USD');
                       setTradeCurrencyManual(false);
                       setSymbolSuggestOpen(false);
@@ -258,7 +278,8 @@ export function TradeEntryModal({
               required
               min={0}
               step="any"
-              value={qty}
+              autoFocus={Boolean(initialSymbol)}
+                value={qty}
               onChange={(e) => setQty(e.target.value)}
               className="tabular h-9 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[13px]"
             />
@@ -266,7 +287,7 @@ export function TradeEntryModal({
           <label className="flex flex-col gap-1">
             <span className="flex items-center justify-between gap-1">
               <span>단가 ({tradeCurrency})</span>
-              {matchedTradeStock?.price != null ? (
+              {matchedTradeStock?.price != null && tradeCurrency === quoteCurrency ? (
                 <button
                   type="button"
                   onClick={() => setPrice(String(matchedTradeStock.price))}
@@ -285,6 +306,7 @@ export function TradeEntryModal({
                 required
                 min={0}
                 step="any"
+                aria-label="거래 단가"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 className="tabular h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-7 pr-2.5 text-[13px]"

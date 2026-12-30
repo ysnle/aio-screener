@@ -145,10 +145,10 @@ export function extractRegimeAxisSeries(
     const key = firstSeriesKey(history, ['sox', 'SOX', '^SOX']);
     if (!key) return null;
     const raw = extractSeriesTail(history, key, 378, through);
-    if (raw.length < 30) return null;
+    if (raw.length < 253) return null;
     const pts: RegimeAxisPoint[] = [];
-    for (let i = 0; i < raw.length; i += 1) {
-      const start = Math.max(0, i - 251);
+    for (let i = 251; i < raw.length; i += 1) {
+      const start = i - 251;
       let peak = 0;
       for (let k = start; k <= i; k += 1) {
         if (raw[k]!.value > peak) peak = raw[k]!.value;
@@ -248,7 +248,7 @@ export function RegimeAxisHistoryChart({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="m-0 text-[13.5px] font-bold text-[var(--text-primary)]">{spec.title}</h3>
             <StatusBadge tone={axisStateToTone(axis.state)} className="px-2 py-0 text-[10.5px]">
-              현재 {formatUnitValue(axis.value, axis.unit)} · {axis.label}
+              {pts[pts.length - 1]!.date} · {formatUnitValue(pts[pts.length - 1]!.value, spec.unit)} · {axis.label}
             </StatusBadge>
           </div>
           <p className="mt-0.5 mb-0 text-[11.5px] text-[var(--text-secondary)]">{spec.subtitle}</p>

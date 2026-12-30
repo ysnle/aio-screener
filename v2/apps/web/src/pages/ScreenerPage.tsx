@@ -242,7 +242,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       const symUp = stock.symbol.toUpperCase();
       if (ownershipFilter === 'held' && !heldSet.has(symUp)) continue;
       if (ownershipFilter === 'watched' && !watchedSet.has(symUp)) continue;
-      if (ownershipFilter === 'unowned' && (heldSet.has(symUp) || watchedSet.has(symUp))) continue;
+      if (ownershipFilter === 'unowned' && heldSet.has(symUp)) continue;
       if (
         q &&
         !stock.symbol.toLowerCase().includes(q) &&
@@ -564,8 +564,8 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             }`}
           >
             <option value="all">보유·관심 전체</option>
-            {heldSet.size > 0 ? <option value="held">내 보유 ({heldSet.size})</option> : null}
-            {watchedSet.size > 0 ? <option value="watched">관심 종목 ({watchedSet.size})</option> : null}
+            {heldSet.size > 0 || ownershipFilter === 'held' ? <option value="held">내 보유 ({heldSet.size})</option> : null}
+            {watchedSet.size > 0 || ownershipFilter === 'watched' ? <option value="watched">관심 종목 ({watchedSet.size})</option> : null}
             <option value="unowned">미보유 종목만</option>
           </select>
         ) : null}

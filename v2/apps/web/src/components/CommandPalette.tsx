@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DailyBrief, LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
+import { calendarDay, releaseDayKst } from '@/lib/brief-calendar';
 import { kstWallClock } from '@aio/domain';
 import { isValidExactTicker } from '@/data/chart-history';
 import { computeDDay, formatShortDate, sectorLabelKo } from '@/lib/format';
@@ -98,22 +99,22 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
 
       if (brief?.calendarAhead && brief.calendarAhead.length > 0) {
         const todayIso = kstWallClock(Date.now()).date;
-        const floor = brief.session > todayIso ? brief.session : todayIso;
+        const floor = calendarDay(brief, todayIso);
         const nextMajor = brief.calendarAhead
           .filter(
             (ev) =>
-              ev.date >= floor &&
+              releaseDayKst(ev) >= floor &&
               (ev.kind === 'central_bank' || ev.kind === 'macro' || ev.importance === 'high'),
           )
-          .sort((a, b) => a.date.localeCompare(b.date))[0];
+          .sort((a, b) => releaseDayKst(a).localeCompare(releaseDayKst(b)))[0];
         if (nextMajor) {
           out.push({
             id: `cat-${nextMajor.id}`,
             group: 'catalyst',
-            title: `${nextMajor.title} (${computeDDay(nextMajor.date, floor)})`,
-            subtitle: `${formatShortDate(nextMajor.date)} · ${nextMajor.timeKst ?? nextMajor.market} · 브리핑 일정으로 이동`,
+            title: `${nextMajor.title} (${computeDDay(releaseDayKst(nextMajor), floor)})`,
+            subtitle: `${formatShortDate(releaseDayKst(nextMajor))} · ${nextMajor.timeKst?.replace(/^익일 /, '') ?? nextMajor.market} · 브리핑 일정으로 이동`,
             onSelect: () => {
-              navigate('/today');
+              navigate('/today?focus=calendar');
               onClose();
             },
           });

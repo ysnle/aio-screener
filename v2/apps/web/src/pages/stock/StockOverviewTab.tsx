@@ -63,7 +63,7 @@ export function StockOverviewTab({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-public-analysis="">
       <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} tech={tech} openFinancials={() => setTab('financials')} />
 
       {!isListedProduct(dossier) && <ValueChain key={dossier.symbol} dossier={dossier} openFinancials={() => setTab('financials')} />}

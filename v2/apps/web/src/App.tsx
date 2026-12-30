@@ -151,7 +151,7 @@ function WorkspaceRouter() {
   const screenerResource = mergeBootstrapError(bootstrap, screenerRaw);
   // Search and company pages can inspect the wider universe without mixing it into core ranks.
   const hasLookup = !!bootstrap.data?.manifest.files['screener-lookup.json'];
-  const wantLookup = hasLookup && (pathname.startsWith('/stock') || paletteOpen || aiOpen);
+  const wantLookup = hasLookup && (pathname.startsWith('/stock') || pathname === '/portfolio' || paletteOpen || aiOpen);
   const lookup = useStockLookup(wantLookup ? snapshotId : null);
   const combined = useMemo(() => {
     const main = screenerResource.data?.core;
@@ -310,7 +310,7 @@ function WorkspaceRouter() {
               path="/portfolio"
               element={
                 <PortfolioPage now={now}
-                  screenerResource={screenerResource}
+                  screenerResource={companyResource}
                   briefResource={briefResource}
                   historyResource={historyResource}
                 />

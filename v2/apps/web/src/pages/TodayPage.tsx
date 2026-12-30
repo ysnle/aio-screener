@@ -1,7 +1,7 @@
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { briefSummary } from '../data/brief-summary';
-import { Suspense, lazy, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ExternalLink, Plus, Star } from 'lucide-react';
 import type { DailyBrief, NewsArchiveSnapshot, ScreenerSnapshot } from '@aio/contracts';
 import { screenSession, assessScreen, screenLink } from '@/lib/screen-session';
@@ -82,6 +82,16 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
   }, [activeScreenDef, screenerResource.data]);
 
   const brief = briefResource.data;
+  const location = useLocation();
+  useEffect(() => {
+    if (!brief || activeView !== 'summary' || searchParams.get('focus') !== 'calendar') return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById('brief-calendar');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeView, brief, location.key, searchParams]);
   const rowsBySymbol = useMemo(() => {
     const map = new Map<string, ScreenerSnapshot['rows'][number]>();
     for (const r of screenerResource.data?.core.rows ?? []) {
@@ -111,6 +121,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
 
   const setView = (view: 'summary' | 'news', opts?: { readonly q?: string; readonly filter?: string }) => {
     const next = new URLSearchParams(searchParams);
+    next.delete('focus');
     if (view === 'summary') {
       next.delete('view');
       next.delete('q');

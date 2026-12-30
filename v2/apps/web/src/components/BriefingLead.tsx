@@ -92,7 +92,7 @@ export function BriefingLead({ brief, headline, reason, now, screen }: LeadProps
   return (
     <div className="aio-card briefing-lead">
       <div className="briefing-overview">
-        <section className="briefing-story">
+        <section className="briefing-story" data-public-analysis="">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge tone={verdictToTone(verdict)}>시장 상태 · {verdict}</StatusBadge>
             <span className="text-xs text-[var(--text-muted)]">미국 {formatShortDate(brief.session)} 마감</span>
