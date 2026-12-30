@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3153 - v61.22 - 화면별 AI 질문의 종목 오인·개인 맥락 재전송과 검색 실패 처리 (2026-12-30)
+
+- symptom/reproduction: AI 약어가 TSM을 가리고, 인용 없는 웹 결과가 검증을 통과하거나 비중 요약이 대화에 남을 수 있었다.
+- root_cause: 문자열 부분 일치와 공용 기록, 검색 도구 호출 여부를 근거로 간주했다. 생성 원고는 길이와 출처의 재작성 지시가 모호했다.
+- fix: 화면별 질문과 공개 근거를 연결하고 비중 공유 기록을 분리했다. 인용 검증과 예산 경고를 바로잡고 자동 생성 재시도 지시를 구체화했다.
+- violated_rule: R681 · R752 · 개인 기록 보호
+- prevention: 종목·화면·거래·비용 경계와 출처·길이 재시도를 각각 회귀 검사한다.
+- verification/residual: v2 단위 테스트와 빌드, Chromium 화면 검사, affected 및 격리 Worker 요청 검증
+- files: v2/apps/web/src/data/ai-screen.test.ts, v2/apps/web/src/data/ai-screen.ts, scripts/ci-market-investigation-check.mjs, scripts/ci-screen-reading-check.mjs, scripts/lib/market-investigation.mjs, scripts/lib/screen-reading.mjs, scripts/producer/market-investigation.mjs, scripts/producer/screen-readings.mjs, scripts/verify-v2-browser.mjs, v2/apps/web/src/App.tsx, v2/apps/web/src/components/AiDrawer.tsx, v2/apps/web/src/components/ai/AiMessageBubble.tsx, v2/apps/web/src/components/ai/offline-reply.test.ts, v2/apps/web/src/components/ai/offline-reply.ts, v2/apps/web/src/data/ai-context-bridge.test.ts, v2/apps/web/src/data/ai-context-bridge.ts, v2/apps/web/src/data/hooks.ts, v2/apps/web/src/data/shared-ai.ts, v2/apps/web/src/data/worker-bridge.test.ts, v2/apps/web/src/lib/stock-names.ts
+
 ## P3152 - v61.22 - 통합 검색·기업 비교·거래 기록의 데이터 기준 불일치 (2026-12-30)
 
 - symptom/reproduction: 종목을 바꾸면 이전 단가가 남고, 개인 메모도 선택 AI 대상이 되며 비교 지표와 일정 시점이 섞였다.

@@ -318,9 +318,11 @@ export function useSnapshotFreshnessWatcher(
  * and probes non-billable `/health` lazily when the AI drawer is opened.
  */
 export function useSharedAiConnection(drawerOpen: boolean): {
+  readonly resolving: boolean;
   readonly transport: SharedTransport | undefined;
   readonly health: SharedAiHealth | null;
 } {
+  const [resolving, setResolving] = useState(true);
   const [endpoint, setEndpoint] = useState<ResolvedSharedAiEndpoint | null>(null);
   const [transport, setTransport] = useState<SharedTransport | undefined>(undefined);
   const [health, setHealth] = useState<SharedAiHealth | null>(null);
@@ -328,10 +330,12 @@ export function useSharedAiConnection(drawerOpen: boolean): {
   useEffect(() => {
     let active = true;
     void resolveSharedAiEndpoint().then((resolved) => {
-      if (!active || !resolved) return;
+      if (!active) return;
+      setResolving(false);
+      if (!resolved) return;
       setEndpoint(resolved);
       setTransport(() => createSharedAiTransport(resolved.workerUrl));
-    });
+    }).catch(() => { if (active) setResolving(false); });
     return () => {
       active = false;
     };
@@ -348,7 +352,7 @@ export function useSharedAiConnection(drawerOpen: boolean): {
     };
   }, [drawerOpen, endpoint]);
 
-  return { transport, health };
+  return { transport, health, resolving };
 }
 
 export interface ChartHistoryResource {

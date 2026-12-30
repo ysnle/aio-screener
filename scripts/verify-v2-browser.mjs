@@ -344,6 +344,19 @@ try {
     await page.getByRole('button', { name: /논지 저장/ }).click();
     await page.waitForFunction(() => document.body.innerText.includes('테스트 투자 가설'), { timeout: 5000 });
 
+    // Private text must not appear in the global selection-to-AI action.
+    await page.evaluate(() => {
+      const note = [...document.querySelectorAll('main article')].find(n => n.textContent?.includes('테스트 투자 가설'));
+      if (!note) throw new Error('missing saved thesis');
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      const range = document.createRange();
+      range.selectNodeContents(note);
+      selection.addRange(range);
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    assert.equal(await page.getByRole('toolbar', { name: '선택 텍스트 빠른 작업' }).count(), 0);
     await go(page, '/stock/005930.KS');
     await page.waitForFunction(() => document.body.innerText.includes('005930.KS'), { timeout: 10000 });
 

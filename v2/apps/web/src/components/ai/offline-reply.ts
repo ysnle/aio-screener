@@ -1,3 +1,4 @@
+import { mentionedListings } from '@/lib/stock-names';
 import { calendarDay, releaseDayKst } from '@/lib/brief-calendar';
 import { kstWallClock } from '@aio/domain';
 import { currentBrief, regimeMeasure } from '@aio/domain';
@@ -25,20 +26,9 @@ export function findMentionedStock(
   stocks: readonly ScreenerStockRow[],
   activeSymbol: string | null,
 ): ScreenerStockRow | null {
-  const upper = prompt.toUpperCase();
-  for (const s of stocks) {
-    const sym = s.symbol.toUpperCase();
-    if (sym.length >= 2 && new RegExp(`(?:^|[^A-Z0-9.])${sym.replace('.', '\\.')}(?:$|[^A-Z0-9.])`).test(upper)) {
-      return s;
-    }
-  }
-  const lower = prompt.toLowerCase();
-  for (const s of stocks) {
-    const name = s.name.trim();
-    if (name.length >= 2 && name !== s.symbol && lower.includes(name.toLowerCase())) {
-      return s;
-    }
-  }
+  const mentions = mentionedListings(prompt, stocks);
+  if (mentions.length === 1) return mentions[0]!;
+  if (mentions.length > 1) return mentions.find(s => s.symbol === activeSymbol) ?? mentions[0]!;
   if (activeSymbol) {
     return stocks.find((s) => s.symbol.toUpperCase() === activeSymbol.toUpperCase()) ?? null;
   }
@@ -198,7 +188,7 @@ export function buildVerifiedOfflineReply(params: {
 
   const mentionedStock = findMentionedStock(prompt, stocks, workspace === 'stock' ? activeSymbol : null);
   if (mentionedStock && (workspace === 'stock' || /주가|추세|이평|종가|재무|반증|요약|분석|어때|어떻/.test(q))) {
-    return formatStockSnapshotReply(mentionedStock, activeDossier);
+    return formatStockSnapshotReply(mentionedStock, activeDossier?.symbol === mentionedStock.symbol ? activeDossier : null);
   }
 
   if (sectionHint === 'checkpoints' && (brief.checkpoints || brief.rallyTracking)) {

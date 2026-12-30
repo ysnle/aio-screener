@@ -356,7 +356,7 @@ function WorkspaceRouter() {
       {aiOpen ? (
         <Suspense fallback={null}>
           <AiDrawer
-            key={snapshotId ?? 'boot'}
+            key={[snapshotId, pathname, search].join('|')}
             snapshotId={snapshotId}
             manifest={bootstrap.data?.manifest ?? null}
             stocks={combined}
@@ -370,6 +370,11 @@ function WorkspaceRouter() {
             newsArchive={newsArchiveResource.data}
             themes={themesResource.data}
             request={aiRequest}
+            library={libraryResource.data}
+            onConsumed={() => setAiRequest(null)}
+            preparing={aiConnection.resolving || screenerResource.status === 'loading' ||
+              (wantLookup && lookup.status === 'loading') || themesResource.status === 'loading' ||
+              newsArchiveResource.status === 'loading' || (pathname === '/library' && libraryResource.status === 'loading')}
           />
         </Suspense>
       ) : null}

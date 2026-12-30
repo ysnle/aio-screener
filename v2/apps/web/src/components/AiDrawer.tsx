@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type {
   AiRequestContext,
+  LibrarySnapshot,
   DailyBrief,
   NewsArchiveSnapshot,
   ObservationFact,
@@ -22,6 +23,9 @@ import type {
   SnapshotManifest,
   ThemesSnapshot,
 } from '@aio/contracts';
+import { aiScreen } from '@/data/ai-screen';
+import { mentionedListings } from '@/lib/stock-names';
+import { loadStockDossier } from '@/data/snapshot-client';
 import { useStockDossier } from '@/data/hooks';
 import { buildRichWorkspaceContext, buildSmartFollowUpChips } from '@/data/ai-context-bridge';
 import {
@@ -36,8 +40,6 @@ import { useVaultStore } from '@/store/vault';
 import { StatusBadge } from './StatusBadge';
 import {
   buildVerifiedOfflineReply,
-  findMentionedStock,
-  WORKSPACE_LABEL_KO,
 } from './ai/offline-reply';
 import { AiMessageBubble, type ChatMessage } from './ai/AiMessageBubble';
 
@@ -50,6 +52,9 @@ export interface AiOpenRequest {
 }
 
 interface AiDrawerProps {
+  readonly preparing: boolean;
+  readonly onConsumed: () => void;
+  readonly library?: LibrarySnapshot | null;
   readonly snapshotId?: string | null;
   readonly manifest?: SnapshotManifest | null;
   readonly stocks: readonly ScreenerStockRow[];
@@ -65,11 +70,11 @@ interface AiDrawerProps {
   readonly request?: AiOpenRequest | null;
 }
 
-const SESSION_STORAGE_KEY = 'aio-v2-ai-chat-history';
+const SESSION_STORAGE_KEY = 'aio-v2-ai-scoped';
 
-function loadPersistedMessages(): ChatMessage[] {
+function loadPersistedMessages(scope: string): ChatMessage[] {
   try {
-    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY + scope);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as ChatMessage[]).slice(-20) : [];
@@ -79,6 +84,7 @@ function loadPersistedMessages(): ChatMessage[] {
 }
 
 export function AiDrawer({
+  preparing, onConsumed, library,
   snapshotId = null,
   manifest = null,
   stocks,
@@ -106,16 +112,45 @@ export function AiDrawer({
   const [budgetMeta, setBudgetMeta] = useState<AiBudgetMeta | null>(null);
   const [webSearchOptIn, setWebSearchOptIn] = useState(false);
   const [includePortfolioStructure, setIncludePortfolioStructure] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => loadPersistedMessages());
-  const [handledNonce, setHandledNonce] = useState<number>(0);
+  const routeContext = useMemo<{ workspace: AiRequestContext['workspace']; symbol: string | null }>(() => {
+    const p = location.pathname;
+    if (p.startsWith('/market')) return { workspace: 'market', symbol: null };
+    if (p.startsWith('/screener')) return { workspace: 'screener', symbol: null };
+    if (p === '/stock') return { workspace: 'stock', symbol: null };
+    if (p.startsWith('/stock/')) {
+      const candidate = (p.split('/')[2] ?? '').toUpperCase();
+      return { workspace: 'stock', symbol: stocks.find((row) => row.symbol.toUpperCase() === candidate)?.symbol ?? null };
+    }
+    if (p.startsWith('/portfolio')) return { workspace: 'portfolio', symbol: null };
+    if (p.startsWith('/library')) return { workspace: 'library', symbol: null };
+    return { workspace: 'today', symbol: null };
+  }, [location.pathname, stocks]);
+
+  const screen = useMemo(() => aiScreen(routeContext.workspace, location.search, stocks, library),
+    [routeContext.workspace, location.search, stocks, library]);
+  const scope = JSON.stringify([snapshotId, location.pathname, screen.description]);
+  const [loadedScope, setLoadedScope] = useState(scope);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => loadPersistedMessages(scope));
+  // Registry data can arrive after the drawer opens. Restore only this validated screen's history.
+  if (loadedScope !== scope) {
+    setLoadedScope(scope);
+    setMessages(loadPersistedMessages(scope));
+  }
+  const handledNonce = useRef(0);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+      sessionStorage.removeItem('aio-v2-ai-chat-history');
+      const key = SESSION_STORAGE_KEY + scope;
+      const visible = messages.filter(m => !m.ephemeral).slice(-20);
+      if (visible.length) sessionStorage.setItem(key, JSON.stringify(visible));
+      else sessionStorage.removeItem(key);
+      const old = Object.keys(sessionStorage).filter(k => k.startsWith(SESSION_STORAGE_KEY) && k !== key);
+      for (const stale of old.slice(0, Math.max(0, old.length - 9))) sessionStorage.removeItem(stale);
     } catch {
       // ignore sessionStorage quota failures
     }
-  }, [messages]);
+  }, [messages, scope]);
 
   useEffect(() => {
     if (!sending) {
@@ -128,19 +163,6 @@ export function AiDrawer({
     }, 200);
     return () => window.clearInterval(t);
   }, [sending]);
-
-  const routeContext = useMemo<{ workspace: AiRequestContext['workspace']; symbol: string | null }>(() => {
-    const p = location.pathname;
-    if (p.startsWith('/market')) return { workspace: 'market', symbol: null };
-    if (p.startsWith('/screener')) return { workspace: 'screener', symbol: null };
-    if (p.startsWith('/stock/')) {
-      const candidate = decodeURIComponent(p.split('/')[2] ?? '').toUpperCase();
-      return { workspace: 'stock', symbol: stocks.find((row) => row.symbol.toUpperCase() === candidate)?.symbol ?? null };
-    }
-    if (p.startsWith('/portfolio')) return { workspace: 'portfolio', symbol: null };
-    if (p.startsWith('/library')) return { workspace: 'library', symbol: null };
-    return { workspace: 'today', symbol: null };
-  }, [location.pathname, stocks]);
 
   const knownSymbolSet = useMemo(() => {
     const s = new Set<string>();
@@ -164,16 +186,20 @@ export function AiDrawer({
   );
   const activeDossier = activeDossierResource.data;
 
+  const loading = preparing || (activeDossierPublished && activeDossierResource.status === 'loading');
   const connectedSourceBadges = useMemo(() => {
-    if (!brief) return [];
-    const list: string[] = ['브리핑 원장'];
-    if (brief.marketTemperature) list.push('시장온도 5지수');
-    if (newsArchive && newsArchive.totalCount > 0) list.push(`7일 뉴스 ${newsArchive.totalCount}건`);
-    if (themes) list.push('테마·AI공급망');
-    if (activeStock) list.push(activeDossier ? `${activeStock.symbol} 상세보고서` : `${activeStock.symbol} 지표`);
-    if (includePortfolioStructure && trades.length > 0) list.push('포트폴리오 비중(금액 제외)');
-    return list;
-  }, [activeDossier, activeStock, brief, includePortfolioStructure, newsArchive, themes, trades.length]);
+    if (!brief || loading) return [];
+    return buildRichWorkspaceContext({
+      prompt: '', workspace: routeContext.workspace, brief, newsArchive, themes, stocks,
+      activeStock, activeDossier, includePortfolioStructure, trades,
+    }).connectedSources;
+  }, [brief, loading, routeContext.workspace, newsArchive, themes, stocks, activeStock, activeDossier, includePortfolioStructure, trades]);
+
+  const focusQuestion = screen.label === '재무·공시' && !activeDossier?.financials.trailing
+    ? activeDossier?.financials.monthlySales
+      ? '최근 월매출의 전년·전월 변화가 다른 이유를 공시에서 어디까지 확인할 수 있어?'
+      : '최근 공시의 수익성 근거와 추가 확인이 필요한 부분을 구분해 줘'
+    : screen.question;
 
   const promptChips = useMemo<string[]>(() => {
     if (routeContext.workspace === 'stock' && routeContext.symbol) {
@@ -200,7 +226,7 @@ export function AiDrawer({
     }
     if (routeContext.workspace === 'portfolio') {
       return [
-        '집중도 점검 기준(10/15/25%)과 현재 시장 국면 연결 해석',
+        '시장 국면이 바뀔 때 포트폴리오 집중도에 어떤 위험이 생길까?',
         'FIFO 실현손익과 평가손익을 함께 점검하는 핵심 원칙',
         '내 논지 기록에서 반증 조건을 명확히 쓰는 팁',
       ];
@@ -269,6 +295,7 @@ export function AiDrawer({
           role: 'assistant',
           text: offline.text,
           promptText: prompt,
+          ephemeral: includePortfolioStructure,
           sourceTag: offline.datedInText ? offline.verifiedLabel : `${offline.verifiedLabel} · ${brief.session} 기준`,
           liveTurn: false,
         },
@@ -286,13 +313,17 @@ export function AiDrawer({
     },
   ) => {
     const prompt = rawText.trim();
-    if (!prompt || !brief || sending || pending.current) return;
+    if (!prompt || sending || pending.current) return;
+    if (!brief) { setQuestion(prompt); return; }
+    if (loading) { setQuestion(prompt); return; }
+    const ephemeral = includePortfolioStructure || Boolean(opts?.extraContext || opts?.extraFacts?.length);
     setQuestion('');
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}-${Math.random()}`,
       role: 'user',
       text: prompt,
-      liveTurn: Boolean(transport && !creditBlocked),
+      ephemeral,
+      liveTurn: Boolean(transport && !creditBlocked && !ephemeral),
     };
 
     const recentHistory: AiHistoryTurn[] = messages
@@ -309,40 +340,51 @@ export function AiDrawer({
       return;
     }
 
-    const mentioned = findMentionedStock(prompt, stocks, routeContext.symbol);
-    const richContext = buildRichWorkspaceContext({
-      prompt,
-      workspace: routeContext.workspace,
-      brief,
-      newsArchive,
-      themes,
-      stocks,
-      activeStock: mentioned ?? activeStock,
-      activeDossier,
-      extraFacts: opts?.extraFacts,
-      extraContext: opts?.extraContext,
-      includePortfolioStructure,
-      trades,
-    });
-
-    const canSearch =
-      (opts?.forceWebSearch || webSearchOptIn) &&
-      health?.webSearchAvailable !== false &&
-      !budgetMeta?.webSearchRemoved;
-    const usePromptCaching = health?.promptCaching === true;
-
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
     try {
+      const mentions = mentionedListings(prompt, stocks);
+      const mentioned = opts?.extraFacts?.length ? activeStock :
+        (mentions.find(s => s.symbol === routeContext.symbol) ?? mentions[0] ?? activeStock);
+      const symbol = mentioned?.symbol ?? null;
+      let dossier = activeDossier?.symbol === symbol ? activeDossier : null;
+      if (!dossier && symbol && snapshotId && manifest?.files['stocks/' + symbol + '.json']?.path ===
+        'snapshots/' + snapshotId + '/stocks/' + symbol + '.json') {
+        dossier = await loadStockDossier(snapshotId, symbol, controller.signal).catch(() => null);
+      }
+      if (controller.signal.aborted) return;
+      const richContext = buildRichWorkspaceContext({
+        prompt,
+        workspace: routeContext.workspace,
+        brief,
+        newsArchive,
+        themes,
+        stocks,
+        screen: [screen.description, opts?.sectionHint].filter(Boolean).join(' · '),
+        comparisons: mentions,
+        activeStock: mentioned,
+        activeDossier: dossier,
+        extraFacts: opts?.extraFacts,
+        extraContext: opts?.extraContext,
+        includePortfolioStructure,
+        trades,
+      });
+
+      const canSearch =
+        (opts?.forceWebSearch || webSearchOptIn) &&
+        health?.webSearchAvailable !== false &&
+        !budgetMeta?.webSearchRemoved;
+      const usePromptCaching = health?.promptCaching === true;
+
       const reply = await askSharedAi(
         transport,
         prompt,
-        { ...routeContext, sessionDate: brief.session },
+        { ...routeContext, symbol, sessionDate: brief.session },
         richContext.facts,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(45_000)]),
+        AbortSignal.any([controller.signal, AbortSignal.timeout(canSearch ? 125_000 : 65_000)]),
         {
-          history: recentHistory,
+          history: ephemeral || (symbol && routeContext.symbol && symbol !== routeContext.symbol) ? [] : recentHistory,
           webSearch: canSearch,
           usePromptCaching,
           allowedDates: richContext.allowedDates,
@@ -359,13 +401,14 @@ export function AiDrawer({
           id: `a-${Date.now()}`,
           role: 'assistant',
           text: reply.text,
-          promptText: prompt,
-          sourceTag: `${brief.session} 원장 검증 AI${reply.usedWebSearch ? ' · 웹검색 포함' : ''}${reply.cacheReadTokens ? ' · 캐시 절감' : ''}`,
+          promptText: ephemeral ? undefined : prompt,
+          ephemeral,
+          sourceTag: `${symbol ?? screen.label} · ${mentioned?.asOf ?? brief.session} ${reply.usedWebSearch ? '웹 인용 포함' : '원장 대조'}${reply.cacheReadTokens ? ' · 캐시 절감' : ''}`,
           citations: reply.citations,
           usedWebSearch: reply.usedWebSearch,
           cacheReadTokens: reply.cacheReadTokens,
           truncated: reply.truncated,
-          liveTurn: true,
+          liveTurn: !ephemeral,
         },
       ]);
     } catch (err) {
@@ -381,19 +424,21 @@ export function AiDrawer({
           id: `e-${Date.now()}`,
           role: 'system',
           text: errMsg,
+          ephemeral,
           fallbackPrompt: prompt,
           fallbackSection: opts?.sectionHint,
         },
       ]);
     } finally {
-      pending.current = null;
+      if (pending.current === controller) pending.current = null;
       if (!controller.signal.aborted) setSending(false);
     }
   };
 
   useEffect(() => {
-    if (open && request && request.nonce > handledNonce && request.prompt) {
-      setHandledNonce(request.nonce);
+    if (open && brief && !loading && !sending && request?.prompt && request.nonce !== handledNonce.current) {
+      handledNonce.current = request.nonce;
+      onConsumed();
       void handleSend(request.prompt, {
         sectionHint: request.section,
         extraFacts: request.extraFacts,
@@ -401,7 +446,7 @@ export function AiDrawer({
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, request]);
+  }, [open, request, brief, loading, sending]);
 
   if (!open) return null;
 
@@ -419,7 +464,7 @@ export function AiDrawer({
 
   const statusPillLabel = creditBlocked ? '원장 요약' : !transport
     ? '스냅샷 검증 모드'
-    : health?.reachable === false
+    : health?.reachable === false || health?.configured === false
       ? 'Worker 연결 점검'
       : effectiveBudgetState === 'exhausted'
         ? '월 예산 경고'
@@ -507,13 +552,13 @@ export function AiDrawer({
             <span className="inline-flex items-center gap-1">
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
               {includePortfolioStructure
-                ? '비중·섹터 구조만 익명 참조 (금액·매입가 절대 미전송)'
-                : '개인 포트폴리오·거래 기록은 절대 전송하지 않습니다.'}
+                ? '보유 종목·비중 요약 공유 중 · 금액과 거래 기록 제외'
+                : '보유·거래 기록은 공유하지 않아요. 직접 입력한 질문은 AI로 전송됩니다.'}
             </span>
             <span className="tabular font-semibold text-[var(--text-primary)]">
-              {WORKSPACE_LABEL_KO[routeContext.workspace]}
+              {screen.label}
               {routeContext.symbol ? ` · ${routeContext.symbol}` : ''}
-              {brief?.session ? ` · ${brief.session}` : ''}
+              {activeStock?.asOf || brief?.session ? ` · ${activeStock?.asOf ?? brief?.session}` : ''}
             </span>
           </div>
 
@@ -560,27 +605,29 @@ export function AiDrawer({
             <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-3 text-[12px] text-[var(--text-secondary)]">
               <p className="m-0 font-semibold text-[var(--text-primary)]">원장 통합 검증 모드 (로컬/미리보기)</p>
               <p className="mt-1 mb-0 leading-relaxed">
-                불필요한 API 과금을 막기 위해 로컬에서는 브리핑·시장온도·7일 뉴스·종목 보고서 원장으로 즉시 응답합니다. 배포 사이트에서는 공용 Claude Worker(월 $20 목표 · 경고만, 차단 없음)에 자동 연결됩니다.
+                저장된 브리핑과 종목 자료에서 근거를 찾아 요약합니다.
               </p>
             </div>
           ) : effectiveBudgetState === 'exhausted' || effectiveBudgetState === 'low' ? (
             <div className="rounded-[var(--radius-control)] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-[11.5px] text-[var(--status-warn)]">
               <strong>
-                {effectiveBudgetState === 'exhausted' ? '월 목표 예산($20) 도달 안내' : '월 목표 예산($20) 80% 도달 안내'}
+                {effectiveBudgetState === 'exhausted' ? '월 목표 $20 · 예산 잔여액 확인 필요' : '월 목표 예산($20) 80% 도달 안내'}
               </strong>
-              {budgetSpendDetail ? ` (${budgetSpendDetail})` : ''} — 정책상 경고만 표시하며 질의는 차단하지 않습니다.
+              {budgetSpendDetail ? ` (${budgetSpendDetail})` : ''} · 자동화와 채팅이 공유하는 목표입니다. 질문은 계속할 수 있습니다.
             </div>
           ) : null}
 
+          {!brief && <p role="status" className="text-[13px]">브리핑 자료가 연결되면 질문을 보낼 수 있습니다.</p>}
           {messages.length === 0 ? (
             <div className="space-y-2">
               <p className="m-0 text-[12px] font-semibold text-[var(--text-secondary)]">
-                현재 화면({WORKSPACE_LABEL_KO[routeContext.workspace]}) 맞춤 질문
+                {loading ? '화면 자료를 연결하고 있어요' : screen.label + '에서 이어서 살펴보기'}
               </p>
-              {promptChips.map((chip) => (
+              {[focusQuestion, ...promptChips.slice(0, 2)].map((chip) => (
                 <button
                   key={chip}
                   type="button"
+                  disabled={loading || !brief}
                   onClick={() => void handleSend(chip)}
                   className="block w-full cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-[13px] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)]"
                 >
@@ -695,7 +742,7 @@ export function AiDrawer({
             />
             <button
               type="submit"
-              disabled={!brief || sending || !question.trim()}
+              disabled={!brief || loading || sending || !question.trim()}
               aria-label="질문 전송"
               className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border-0 bg-[var(--accent)] text-[var(--accent-ink)] disabled:cursor-not-allowed disabled:opacity-45"
             >
@@ -704,7 +751,7 @@ export function AiDrawer({
           </div>
           <p className="mt-1.5 mb-0 text-[11px] text-[var(--text-muted)]">
             {transport && !creditBlocked
-              ? '현재 화면의 검증 원장만 전송하며 매매 지시·근거 없는 확률을 자동 차단합니다.'
+              ? '이 화면의 공개 자료와 최근 대화를 함께 보냅니다. 질문에 개인정보를 적지 마세요.'
               : '질문은 기기 안에서만 처리하며 저장된 원장·7일 뉴스·종목 보고서를 요약합니다.'}
           </p>
         </form>

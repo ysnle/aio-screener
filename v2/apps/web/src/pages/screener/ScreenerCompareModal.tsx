@@ -65,7 +65,7 @@ export function ScreenerCompareModal({
     if (!onAskAi || stocks.length === 0) return;
     const summary = stocks
       .map((s) => {
-        return `${s.symbol}(${s.asOf} 종가 ${formatPrice(s.price, s.market)}, 1M ${s.ret1m !== null ? `${s.ret1m.toFixed(1)}%` : '—'}, 50일선 ${s.vs50 !== null ? `${s.vs50.toFixed(1)}%` : '—'}, 후행 P/E ${peText(s.pe)}, 선행 P/E ${peText(s.fpe)}, 영업이익률 ${s.opMargin !== null ? `${s.opMargin.toFixed(1)}%` : '—'}, 백분위 ${s.rankPercentile !== null ? Math.round(s.rankPercentile) : '—'})`;
+        return `$${s.symbol}(${s.asOf} 종가 ${formatPrice(s.price, s.market)}, 1M ${s.ret1m !== null ? `${s.ret1m.toFixed(1)}%` : '—'}, 50일선 ${s.vs50 !== null ? `${s.vs50.toFixed(1)}%` : '—'}, 후행 P/E ${peText(s.pe)}, 선행 P/E ${peText(s.fpe)}, 영업이익률 ${s.opMargin !== null ? `${s.opMargin.toFixed(1)}%` : '—'}, 백분위 ${s.rankPercentile !== null ? Math.round(s.rankPercentile) : '—'})`;
       })
       .join(', ');
     onClose();

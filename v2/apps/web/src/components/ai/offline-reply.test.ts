@@ -98,6 +98,15 @@ describe('offline-reply', () => {
   it('matches stocks by exact ticker word boundary or Korean name', () => {
     expect(findMentionedStock('NVDA 추세 어때?', STOCKS, null)?.symbol).toBe('NVDA');
     expect(findMentionedStock('엔비디아 최근 실적 요약해 줘', STOCKS, null)?.symbol).toBe('NVDA');
+    const rows = [['AI', 'C3.ai'], ['RSI','Rush Street'], ['041510.KQ','SM'], ['TSM','TSMC']].map(
+      ([symbol, name]) => ({ ...STOCKS[0]!, symbol: symbol!, name: name! }),
+    );
+    expect(findMentionedStock('TSM의 AI 가치사슬', rows, null)?.symbol).toBe('TSM');
+    expect(findMentionedStock('TSMC의 RSI는?', rows, null)?.symbol).toBe('TSM');
+    expect(findMentionedStock('대만반도체 실적', rows, null)?.symbol).toBe('TSM');
+    expect(findMentionedStock('AI 공급망과 RSI', rows, null)).toBeNull();
+    expect(findMentionedStock('비교 $AI(종가)', rows, null)?.symbol).toBe('AI');
+    expect(findMentionedStock('$AI 실적', rows, null)?.symbol).toBe('AI');
     expect(findMentionedStock('코스피 흐름 요약', STOCKS, null)).toBeNull();
   });
 

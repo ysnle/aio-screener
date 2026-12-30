@@ -109,7 +109,8 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
       }
     }
     const holdMs = prior?.reason === 'validation-failed' ? SCREEN_READING_VALIDATION_HOLD_MS : SCREEN_READING_PROVIDER_HOLD_MS;
-    if (prior?.status === 'blocked' && (prior.reason !== 'validation-failed' || prior.formatVersion === 3) && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
+    const formatVersion = prior?.issues?.some(code => code === 'too-long' || code === 'too-many-blocks') ? 4 : 3;
+    if (prior?.status === 'blocked' && (prior.reason !== 'validation-failed' || prior.formatVersion >= formatVersion) && prior.key === packet.key && (prior.reason === 'validation-failed' || (Number(prior.attempts) || 0) >= SCREEN_READING_PROVIDER_ATTEMPTS) && nowMs - Date.parse(prior.generatedAt) < holdMs) {
       readings[screen] = prior; outcomes[screen] = 'blocked-key-held'; continue;
     }
     if (requests + 1 > maxRequests) { readings[screen] = prior || { status: 'blocked', reason: 'run-request-cap', text: null, basis: packet.basis, key: null, generatedAt, blockedSince }; outcomes[screen] = 'run-request-cap'; continue; }
@@ -139,7 +140,7 @@ export async function genScreenReadings({ windowMs = 0, data = null, history = [
     const attempts = provider ? (prior?.key === packet.key ? Number(prior.attempts) || 0 : 0) + (answer.skipped ? 0 : 1) : undefined;
     readings[screen] = { status: 'blocked', text: null, basis: packet.basis, key: packet.key, generatedAt, blockedSince, model: SHARED_AI_MODEL,
       reason: provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'validation-failed',
-      ...(provider ? { attempts } : { formatVersion: 3, issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),
+      ...(provider ? { attempts } : { formatVersion: 4, issues: (verdict?.issues || []).map((issue) => issue.split(':')[0]).filter((code, index, all) => all.indexOf(code) === index) }),
       usage, estimatedUsd };
     outcomes[screen] = provider ? reasonCode(answer.reason, 'provider-response-incomplete') : 'blocked';
   }

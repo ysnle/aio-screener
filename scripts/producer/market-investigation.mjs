@@ -106,7 +106,10 @@ export async function genMarketInvestigation({ data = null, history = [], previo
   const heldKey = prior?.status === 'blocked' ? prior.key : prior?.blockedKey || null;
   const heldReason = prior?.status === 'blocked' ? prior.reason : prior?.blockedReason || null;
   const heldAttempts = heldKey === key ? Number(prior?.attempts) || 0 : 0;
-  if (heldKey === key && (heldReason === 'validation-failed' || heldAttempts >= LIMIT.providerAttempts)) return { result: { ...prior, state, ledger }, outcome: 'blocked-key-held', requests: 0 };
+  // Permit one repair under the new source-separation instructions, only for the affected failures.
+  const revised = prior?.status === 'blocked' && heldReason === 'validation-failed' &&
+    prior.sourceFormat !== 2 && prior.issues?.includes('url-in-body');
+  if (heldKey === key && !revised && (heldReason === 'validation-failed' || heldAttempts >= LIMIT.providerAttempts)) return { result: { ...prior, state, ledger }, outcome: 'blocked-key-held', requests: 0 };
   if (typeof request !== 'function') return { result: retainOr('not-configured'), outcome: 'not-configured', requests: 0 };
   const spent = Number(ledger[month]?.estimatedUsd) || 0;
   if (spent + LIMIT.runReserveUsd > LIMIT.monthlyBudgetUsd) return { result: retainOr('monthly-budget'), outcome: 'monthly-budget', requests: 0 };
@@ -144,6 +147,6 @@ export async function genMarketInvestigation({ data = null, history = [], previo
   const attempts = provider ? heldAttempts + 1 : undefined;
   const reason = provider ? reasonCode(run.reason, 'provider-response-incomplete') : 'validation-failed';
   const issues = provider ? undefined : [...new Set((verdict?.issues || []).map((issue) => issue.split(':')[0]))];
-  const blocked = retainOr(reason, { ...(attempts ? { attempts } : {}), ...(issues ? { issues } : {}), ...spend });
+  const blocked = retainOr(reason, { ...(attempts ? { attempts } : {}), ...(issues ? { issues, sourceFormat: 2 } : {}), ...spend });
   return { result: blocked.status === 'blocked' ? blocked : { ...blocked, key: prior.key, blockedKey: key, blockedReason: reason, ...(attempts ? { attempts } : {}) }, outcome: provider ? reason : 'blocked', requests };
 }

@@ -16,6 +16,7 @@ export interface ChatMessage {
   readonly fallbackPrompt?: string;
   readonly fallbackSection?: string;
   readonly liveTurn?: boolean;
+  readonly ephemeral?: boolean;
 }
 
 interface AiMessageBubbleProps {

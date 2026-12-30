@@ -318,9 +318,25 @@ it('parses v2 Worker budget headers, error.code, multi-turn history, web search 
   );
   const cachedBody = JSON.parse(String(cachedMock.mock.calls[0]![1].body));
   expect(Array.isArray(cachedBody.system)).toBe(true);
-  expect(cachedBody.system).toHaveLength(2);
+  expect(cachedBody.system).toHaveLength(1);
   expect(cachedBody.system[0].cache_control).toEqual({ type: 'ephemeral' });
-  expect(cachedBody.system[1].cache_control).toBeUndefined();
+  expect(JSON.stringify(cachedBody.system)).not.toContain('[시장 상태]');
+  expect(JSON.parse(cachedBody.messages[0].content).contextSummary).toBe('[시장 상태] 중립');
+  const unavailable = await probeSharedAiHealth('https://aio-proxy.zmfhd007.workers.dev/health', {
+    force: true,
+    fetcher: async () => Response.json({ ok: true, ai: { ready: false, budgetState: 'warn_80',
+      paidWebSearchEnabled: true, webSearchAvailable: false } }),
+  });
+  expect(unavailable).toMatchObject({ configured: false, budgetState: 'low', webSearchAvailable: false });
+  for (const prefix of [
+    { type: 'web_search_tool_result', content: [] },
+    { type: 'text', text: '검색 결과', citations: [{ url: 'https://example.com/report' }] },
+  ]) {
+    const mixed = async () => Response.json({ type: 'message', role: 'assistant', stop_reason: 'end_turn',
+      content: [prefix, { type: 'text', text: 'NVDA 매출 증가율은 98765.43%입니다.' }] });
+    await expect(askSharedAi(mixed, '요약', context, facts, new AbortController().signal, { webSearch: true }))
+      .rejects.toMatchObject({ kind: 'verification' });
+  }
   expect(JSON.parse(cachedBody.messages[0].content).facts).toBeUndefined();
   expect(cachedAns.cacheReadTokens).toBe(1850);
 

@@ -95,6 +95,10 @@ await section('packet', async () => {
   check('the final instructions match the states and participation checked by the validator',
     constrained.includes('환율 중립') && constrained.includes('절반 미만') && !constrained.includes('절반 초과')
       && buildScreenReadingRetryPrompt(constrained, { issues: ['too-long:580/520'] }).includes('총 230자'));
+  const shortened = buildScreenReadingRetryPrompt(constrained, { issues: ['too-many-blocks:4/2'] });
+  check('the compact repair keeps evidence and axis labels with one consistent length target',
+    shortened.includes('총 230자') && shortened.includes('한 문단만') && !shortened.includes('두 문단으로 한정') && !shortened.includes('총 360자')
+      && shortened.includes('검증용 자료') && shortened.includes('환율 중립'));
   const prompts = SCREEN_READING_IDS.map((screen) => buildScreenReadingPrompt(buildScreenPacket(screen, FIXTURE)));
   check('v60.31 every screen\'s prompt opens with the same static rules (the cacheable prefix) and includes its facts', prompts.every((prompt) => prompt.startsWith(SCREEN_READING_RULES) && prompt.includes('[사실 묶음]')));
   check('v60.54 the registry holds the four market screens and 금리와 환율, 기술적 분석, 테마와 섹터 and 한국; 매크로 reads its own six-factor read and quadrant inputs',

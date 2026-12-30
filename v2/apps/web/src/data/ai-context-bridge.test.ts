@@ -288,6 +288,13 @@ const sampleTrades: TradeRecord[] = [
 ];
 
 describe('ai-context-bridge', () => {
+  it('keeps Korean themes separate from US leadership', () => {
+    const packet = buildRichWorkspaceContext({ prompt: '주도 테마', screen: '한국 테마', workspace: 'market',
+      brief: sampleBrief, stocks: [], activeStock: null,
+      themes: { ...sampleThemes, krThemes: [{ ...sampleThemes.usThemes[0]!, name: '국내 장비' }] } });
+    expect(packet.contextSummary).toContain('[주도 한국 테마] 국내 장비');
+    expect(packet.contextSummary).not.toContain('[주도 미국 테마]');
+  });
   it('merges cross-screen facts (brief, temperature, breadth, 7d news, themes, stock, dossier)', () => {
     const packet = buildRichWorkspaceContext({
       nowMs: Date.parse('2026-12-24T22:00:00Z'),
@@ -306,7 +313,7 @@ describe('ai-context-bridge', () => {
     expect(packet.connectedSources).toEqual(
       expect.arrayContaining([
         '브리핑 원장',
-        '시장온도 5지수',
+        '시장온도 ' + sampleBrief.marketTemperature!.markets.length + '지수',
         '시장 폭',
         '7일 뉴스 2건',
         '테마·AI공급망',
@@ -346,6 +353,13 @@ describe('ai-context-bridge', () => {
 
     expect(packet.connectedSources).toContain('포트폴리오 구조(비중만)');
     expect(packet.contextSummary).toContain('NVDA 100.0%');
+    const second = { ...sampleTrades[0]!, id: 'second', symbol: '005930.KS', currency: 'KRW' as const };
+    for (const stocks of [[sampleStock], [sampleStock, { ...sampleStock, symbol: second.symbol, market: 'KR' as const }]]) {
+      const partial = buildRichWorkspaceContext({ prompt: '비중', workspace: 'portfolio', brief: sampleBrief,
+        stocks, activeStock: null, includePortfolioStructure: true, trades: [...sampleTrades, second] });
+      expect(partial.contextSummary).toContain('비중 산출 보류');
+      expect(partial.contextSummary).not.toContain('NVDA 100.0%');
+    }
     expect(packet.contextSummary).toContain('50일선 상회 비율: 1/1');
     // Strict privacy assertions: no quantity, no buy price, no dollar value, no trade note
     expect(packet.contextSummary).not.toContain('1234');

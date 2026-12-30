@@ -50,6 +50,7 @@ export const INVESTIGATION_INSTRUCTIONS = [
   '- [반복 보도 묶음]은 단서 기간에 여러 매체가 되풀이한 이야기(제목만)다. 원인 후보로 먼저 확인한다. 묶음의 이야기를 원인으로 쓰지 않으면 그 이유(날짜가 맞지 않음, 가격과 맞지 않음 등)를 쓴다.',
   '- 확인하지 못한 것은 확인하지 못했다고 쓴다. 원인을 지어내지 않는다.',
   '쓰기 (JSON 하나로 답한다):',
+  '- 최종 JSON을 쓰기 전 출처를 분리한다. causes[].url에만 주소를 넣는다. 본문에서는 reuters.com 같은 도메인도 로이터처럼 매체명으로 쓴다. 확인한 문서에만 있는 수치와 연도는 causes[].claim에만 쓰고 본문은 방향과 이유를 설명한다.',
   '- verdict: 그날 무슨 일이 있었고 가장 근거가 많은 원인이 무엇인지 한 문장, 80자 안팎.',
   '- paragraphs: 2~4개 문단, 문단마다 3~5문장(130~230자). 너의 말로 자유롭게 이어 쓰되 다음을 담는다: 무슨 일이 있었는지(날짜와 수치), 가장 근거가 많은 원인과 그 근거가 가격·공식 발표·보도·추론 중 무엇인지, 그 원인과 맞지 않는 사실, 다음에 무엇이 나오면 맞고 무엇이 나오면 틀린지, 확인하지 못한 것.',
   '- 본문(verdict, paragraphs)의 수치와 날짜는 [단서]와 함수 결과에 있는 것만 그대로 옮긴다. 날짜는 12/10처럼 월/일로 쓴다. 차이·합계·배율을 새로 계산하지 않는다. 보도에서 본 수치는 본문에 쓰지 말고 그 보도의 cause claim에 쓴다.',
@@ -240,8 +241,10 @@ export async function runInvestigation({ request, runTool, message, corpus: seed
 export async function repairInvestigation({ request, messages, system = investigationSystem(), rawText, issues, cited, allowedDomains = INVESTIGATION_DOMAINS }) {
   const reasons = [...new Set(issues.map((issue) => String(issue).split(':')[0]))].map((code) => `- ${REPAIR_TEXT[code] || `규칙 위반(${code})`}`);
   const figures = issues.filter((issue) => issue.startsWith('figure-unsupported:')).map((issue) => issue.split(':').slice(1).join(':'));
+  const bodyRepair = issues.some(issue => /^(?:url-in-body|figure-unsupported)/.test(issue))
+    ? '\n본문 재작성 순서: verdict와 paragraphs에서 링크·도메인·각주 표기를 모두 빼고, 보도에는 한글 매체명과 causes의 발행일만 붙이세요. 자료 밖 수치는 단위까지 빼고 방향만 설명하세요. 확인된 원문의 주소와 보도 수치는 각각 causes[].url과 causes[].claim에 보존하세요.' : '';
   const repairMessages = [...messages, { role: 'assistant', content: [{ type: 'text', text: String(rawText || '{}') }] },
-    { role: 'user', content: `${SECTION.retry}\n직전 답은 다음 이유로 게시하지 않았습니다. 같은 규칙으로 JSON을 다시 쓰세요.\n${reasons.join('\n')}${figures.length ? `\n자료에 없는 수치·날짜: ${figures.join(', ')}` : ''}` }];
+    { role: 'user', content: `${SECTION.retry}\n직전 답은 다음 이유로 게시하지 않았습니다. 같은 규칙으로 JSON을 다시 쓰세요.\n${reasons.join('\n')}${bodyRepair}${figures.length ? `\n자료에 없는 수치·날짜: ${figures.join(', ')}` : ''}` }];
   let result = null;
   try {
     result = await request(buildSharedInvestigationBody({ system, messages: repairMessages, functions: INVESTIGATION_FUNCTIONS, allowedDomains, schema: INVESTIGATION_ANSWER_SCHEMA, final: true }));

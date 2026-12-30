@@ -45,3 +45,38 @@ export function resolveStockName(rows: readonly Listing[], query: string) {
   const matches = rows.filter(r => stockNameMatches(r, key, true));
   return matches.length === 1 ? matches[0] : undefined;
 }
+
+// Resolve complete mentions in reading order, never arbitrary substrings of a company name.
+const ambiguous = new Set('AI MA RSI EPS GDP FCF ROE ETF GDP PER PEG DCF IPO CPI USD KRW VIX CEO GPU CPU IT US KR FOMC SEC SOX SMA EMA MACD RSI TTM EV PE DXY ETF ALL ON NOW FOR AN ARE BE CAN AT OR GO IS IT BY IN OF TO AND THE'.split(' '));
+
+export function mentionedListings<T extends Listing>(text: string, rows: readonly T[]): T[] {
+  const index = new Map<string, T | null>();
+  const add = (term: string, row: T) => {
+    const key = term.trim().toUpperCase();
+    if (key.length < 2 || ambiguous.has(key)) return;
+    if (!index.has(key)) index.set(key, row);
+    else if (index.get(key) !== row) index.set(key, null);
+  };
+  for (const row of rows) {
+    add(row.symbol, row);
+    add(row.name, row);
+    const aliases = names.get(row.symbol);
+    if (aliases?.[0] === row.name) for (const name of aliases) add(name, row);
+    index.set('$' + row.symbol.toUpperCase(), row);
+  }
+  const hits = new Set<T>();
+  const tokens = text.toUpperCase().match(/\$?[A-Z0-9가-힣]+(?:[.-][A-Z0-9]+)*/g) ?? [];
+  for (let i = 0; i < tokens.length; i++) {
+    for (let size = Math.min(5, tokens.length - i); size > 0; size--) {
+      const token = tokens.slice(i, i + size).join(' ');
+      const key = token.replace(/(에서|이랑|하고|으로|이란|에는|에도|보다|의|을|를|과|와|은|는|이|가|도|에|랑)$/, '');
+      const row = index.has(token) ? index.get(token) : index.get(key);
+      if (row) {
+        hits.add(row);
+        i += size - 1;
+        break;
+      }
+    }
+  }
+  return [...hits];
+}

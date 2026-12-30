@@ -185,6 +185,13 @@ await section('producer', async () => {
   const fixed = stub([crossCheck(), answerPayload({ ...GOOD, verdict: '3/12 증시는 시가총액 1.7조 달러를 잃었습니다.' }), answerPayload(GOOD)]);
   const repaired = await gen({ day: RATES_DAY, request: fixed.request });
   check(`v60.53 investigation: one repair request that fixes the figure publishes`, repaired.outcome === 'verified-after-repair' && repaired.result.status === 'verified');
+  const legacy = { ...blocked.result, sourceFormat: undefined, issues: ['url-in-body', 'figure-unsupported'] };
+  const links = stub([crossCheck(), answerPayload({ ...GOOD, verdict: 'reuters.com 1.7조 달러입니다.' })]);
+  const revisedAnswer = await gen({ day: RATES_DAY, request: links.request, previous: legacy });
+  check('legacy domain failures retry once, enforce the same checks and then hold',
+    revisedAnswer.outcome === 'blocked' && revisedAnswer.result.sourceFormat === 2 &&
+    JSON.stringify(links.bodies.at(-1)).includes('본문 재작성 순서') &&
+    (await gen({ day: RATES_DAY, request: links.request, previous: revisedAnswer.result })).outcome === 'blocked-key-held');
   const spent = { ...result, key: 'other', ledger: { '2031-03': { investigations: 90, requests: 300, inputTokens: 1, outputTokens: 1, searchCalls: 1, estimatedUsd: RULES.investigation.monthlyBudgetUsd - 0.1 } } };
   const broke = stub([answerPayload(GOOD)]);
   const budget = await gen({ day: SHOCK_DAY, request: broke.request, previous: spent });
