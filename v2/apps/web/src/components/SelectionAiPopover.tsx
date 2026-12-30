@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Sparkles } from 'lucide-react';
 
 interface SelectionAiPopoverProps {
@@ -24,9 +24,18 @@ function isIgnoredSelectionContainer(node: Node | null): boolean {
 export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
   const [selection, setSelection] = useState<SelectionState | null>(null);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     const syncSelection = () => {
+      clearCopyTimer();
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
         setSelection(null);
@@ -64,6 +73,7 @@ export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
     window.addEventListener('scroll', clearOnScroll, true);
     window.addEventListener('keydown', clearOnEscape);
     return () => {
+      clearCopyTimer();
       document.removeEventListener('mouseup', syncSelection);
       document.removeEventListener('keyup', syncSelection);
       window.removeEventListener('scroll', clearOnScroll, true);
@@ -74,6 +84,7 @@ export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
   if (!selection) return null;
 
   const handleAsk = () => {
+    clearCopyTimer();
     const snippet = selection.text;
     window.getSelection()?.removeAllRanges();
     setSelection(null);
@@ -83,10 +94,14 @@ export function SelectionAiPopover({ onAskAi }: SelectionAiPopoverProps) {
   };
 
   const handleCopy = async () => {
+    clearCopyTimer();
     try {
       await navigator.clipboard.writeText(selection.text);
       setCopied(true);
-      window.setTimeout(() => setSelection(null), 700);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setSelection(null);
+      }, 700);
     } catch {
       setSelection(null);
     }

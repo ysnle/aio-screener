@@ -6,12 +6,18 @@ import {
 } from './research-cohort';
 
 describe('research-cohort', () => {
-  it('deduplicates, uppercases, and caps symbols cleanly', () => {
+  it('deduplicates, uppercases, caps cleanly, and keeps a deep-ranked focusSymbol inside the window', () => {
     expect(normalizeCohortSymbols([' nvda ', 'MSFT', 'nvda', '', 'avgo'], 3)).toEqual([
       'NVDA',
       'MSFT',
       'AVGO',
     ]);
+    const big = Array.from({ length: 100 }, (_, i) => `SYM${i + 1}`);
+    const windowed = normalizeCohortSymbols(big, 10, 'SYM75');
+    expect(windowed).toHaveLength(10);
+    expect(windowed).toContain('SYM75');
+    expect(windowed[0]).toBe('SYM70');
+    expect(windowed.at(-1)).toBe('SYM79');
   });
 
   it('resolves prev/next neighbors and returns null outside cohort or for singleton lists', () => {

@@ -1062,14 +1062,15 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             isWatched={watchedSet.has(selectedEntry.stock.symbol.toUpperCase())}
             heldQty={universe.heldMap.get(selectedEntry.stock.symbol.toUpperCase())?.qty ?? 0}
             onToggleWatch={toggleWatchSymbol}
-            onOpenWorkspace={() => {
-              const cohortSymbols = tableRows.slice(0, 40).map((r) => r.original.stock.symbol);
+            onOpenWorkspace={(sym) => {
+              const cohortSymbols = tableRows.map((r) => r.original.stock.symbol);
               if (cohortSymbols.length >= 2) {
                 const qs = searchParams.toString();
                 setCohort({
                   label: `스크리너 · ${definition.name}`,
                   backTo: qs ? `/screener?${qs}` : '/screener',
                   symbols: cohortSymbols,
+                  focusSymbol: sym,
                 });
               }
             }}

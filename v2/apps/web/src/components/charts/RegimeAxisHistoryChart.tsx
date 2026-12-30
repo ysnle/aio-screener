@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { AxisAssessment, ColumnarHistory, IsoDay } from '@aio/contracts';
+import { THRESHOLDS } from '@aio/domain';
 import { extractSeriesTail } from '@/lib/history';
 import { AXIS_NAME_KO, formatShortDate, formatUnitValue } from '@/lib/format';
 import { axisStateToTone, StatusBadge } from '@/components/StatusBadge';
@@ -13,6 +14,8 @@ export interface RegimeAxisPoint {
 export interface RegimeAxisSeriesSpec {
   readonly title: string;
   readonly subtitle: string;
+  /** Fixed unit of the plotted series (independent of axis.unit which varies by decidedBy). */
+  readonly unit: AxisAssessment['unit'];
   readonly points: readonly RegimeAxisPoint[];
   readonly referenceLines: readonly { readonly value: number; readonly label: string; readonly tone: 'good' | 'warn' | 'bad' | 'muted' }[];
 }
@@ -54,9 +57,10 @@ export function extractRegimeAxisSeries(
     }
     return {
       title: '추세 · S&P 500 200일선 이격률 추이',
-      subtitle: '0% 선 위는 장기 상승 추세, 아래는 장기 추세 부담 구간입니다.',
+      subtitle: `${THRESHOLDS.trend.holdAbovePct}% 선 위는 장기 상승 추세, 아래는 장기 추세 부담 구간입니다.`,
+      unit: 'pct',
       points: pts.slice(-126),
-      referenceLines: [{ value: 0, label: '200일선 (0%)', tone: 'warn' }],
+      referenceLines: [{ value: THRESHOLDS.trend.holdAbovePct, label: `200일선 (${THRESHOLDS.trend.holdAbovePct}%)`, tone: 'warn' }],
     };
   }
 
@@ -67,11 +71,12 @@ export function extractRegimeAxisSeries(
     if (pts.length < 5) return null;
     return {
       title: '시장 폭 · 50일선 위 종목 비율 추이',
-      subtitle: '60% 이상은 광범위한 참여(양호), 40% 미만은 종목 편중·위축(부담) 구간입니다.',
+      subtitle: `${THRESHOLDS.breadth.broadAtLeast}% 이상은 광범위한 참여(양호), ${THRESHOLDS.breadth.weakBelow}% 미만은 종목 편중·위축(부담) 구간입니다.`,
+      unit: 'pct',
       points: pts,
       referenceLines: [
-        { value: 60, label: '양호 기준 60%', tone: 'good' },
-        { value: 40, label: '부담 기준 40%', tone: 'bad' },
+        { value: THRESHOLDS.breadth.broadAtLeast, label: `양호 기준 ${THRESHOLDS.breadth.broadAtLeast}%`, tone: 'good' },
+        { value: THRESHOLDS.breadth.weakBelow, label: `부담 기준 ${THRESHOLDS.breadth.weakBelow}%`, tone: 'bad' },
       ],
     };
   }
@@ -83,11 +88,12 @@ export function extractRegimeAxisSeries(
     if (pts.length < 5) return null;
     return {
       title: '변동성 · VIX 내재 변동성 추이',
-      subtitle: '18 미만은 안정권, 25 이상은 위험회피 경계 구간으로 분류합니다.',
+      subtitle: `${THRESHOLDS.volatility.calmBelow} 미만은 안정권, ${THRESHOLDS.volatility.stressAt} 이상은 위험회피 경계 구간으로 분류합니다.`,
+      unit: 'index',
       points: pts,
       referenceLines: [
-        { value: 18, label: '안정 기준 18', tone: 'good' },
-        { value: 25, label: '경계 기준 25', tone: 'bad' },
+        { value: THRESHOLDS.volatility.calmBelow, label: `안정 기준 ${THRESHOLDS.volatility.calmBelow}`, tone: 'good' },
+        { value: THRESHOLDS.volatility.stressAt, label: `경계 기준 ${THRESHOLDS.volatility.stressAt}`, tone: 'bad' },
       ],
     };
   }
@@ -99,11 +105,12 @@ export function extractRegimeAxisSeries(
     if (pts.length < 5) return null;
     return {
       title: '신용 · 미국 하이일드 스프레드(OAS) 추이',
-      subtitle: '350bp 미만은 신용 완화, 500bp 이상은 유동성 긴장 구간입니다.',
+      subtitle: `${THRESHOLDS.credit.tightBelowBp}bp 미만은 신용 완화, ${THRESHOLDS.credit.stressAtBp}bp 이상은 유동성 부담 구간입니다.`,
+      unit: 'bp',
       points: pts,
       referenceLines: [
-        { value: 350, label: '기준 350bp', tone: 'warn' },
-        { value: 500, label: '긴장 500bp', tone: 'bad' },
+        { value: THRESHOLDS.credit.tightBelowBp, label: `기준 ${THRESHOLDS.credit.tightBelowBp}bp`, tone: 'warn' },
+        { value: THRESHOLDS.credit.stressAtBp, label: `부담 ${THRESHOLDS.credit.stressAtBp}bp`, tone: 'bad' },
       ],
     };
   }
@@ -120,14 +127,16 @@ export function extractRegimeAxisSeries(
       const bp = unit === 'bp' ? diff : diff * 100;
       pts.push({ date: raw[i]!.date, value: Math.round(bp) });
     }
+    const moveBp = THRESHOLDS.rates.move20dBp;
     return {
       title: '금리 · 미국 10년물 20거래일 변동폭(bp) 추이',
-      subtitle: '±25bp 이내 안정권 대비 단기 금리 급등락 압력을 확인합니다.',
+      subtitle: `±${moveBp}bp 이내 안정권 대비 단기 금리 급등락 압력을 확인합니다.`,
+      unit: 'bp',
       points: pts.slice(-126),
       referenceLines: [
-        { value: 25, label: '+25bp 상한', tone: 'bad' },
+        { value: moveBp, label: `+${moveBp}bp 상한`, tone: 'bad' },
         { value: 0, label: '0bp', tone: 'muted' },
-        { value: -25, label: '-25bp 하한', tone: 'good' },
+        { value: -moveBp, label: `-${moveBp}bp 하한`, tone: 'good' },
       ],
     };
   }
@@ -154,6 +163,7 @@ export function extractRegimeAxisSeries(
     return {
       title: '주도력 · 반도체 지수(SOX) 52주 고점 대비 낙폭 추이',
       subtitle: '고점 대비 -20% 이하 하락 시 주도주 약세 부담으로 점검합니다.',
+      unit: 'pct',
       points: pts.slice(-126),
       referenceLines: [{ value: -20, label: '주의 기준 -20%', tone: 'bad' }],
     };
@@ -245,7 +255,7 @@ export function RegimeAxisHistoryChart({
         </div>
         <div className="flex items-center gap-2">
           <span className="tabular text-[11px] text-[var(--text-muted)]">
-            {pts.length}거래일 범위 {formatUnitValue(seriesMin, axis.unit)} ~ {formatUnitValue(seriesMax, axis.unit)}
+            {pts.length}거래일 범위 {formatUnitValue(seriesMin, spec.unit)} ~ {formatUnitValue(seriesMax, spec.unit)}
           </span>
           <button
             type="button"
@@ -284,7 +294,7 @@ export function RegimeAxisHistoryChart({
           <g key={idx}>
             <line x1={PAD.l} x2={W - PAD.r} y1={yOf(lvl)} y2={yOf(lvl)} stroke="var(--chart-grid)" />
             <text x={PAD.l - 6} y={yOf(lvl) + 3.5} textAnchor="end" className="fill-[var(--text-muted)] text-[9.5px] tabular">
-              {formatUnitValue(lvl, axis.unit)}
+              {formatUnitValue(lvl, spec.unit)}
             </text>
           </g>
         ))}
@@ -345,7 +355,7 @@ export function RegimeAxisHistoryChart({
           {formatShortDate(pts[0]!.date)}
         </text>
         <text x={PAD.l + pw / 2} y={H - 5} textAnchor="middle" className="fill-[var(--text-secondary)] text-[10px] font-semibold tabular">
-          {activePt.date} · {formatUnitValue(activePt.value, axis.unit)}
+          {activePt.date} · {formatUnitValue(activePt.value, spec.unit)}
         </text>
         <text x={W - PAD.r} y={H - 5} textAnchor="end" className="fill-[var(--text-muted)] text-[9.5px] tabular">
           {formatShortDate(pts.at(-1)!.date)}

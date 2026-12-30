@@ -30,9 +30,11 @@ describe('screener-url-filters', () => {
     expect(resolveSectorQueryParam('unknown_xyz', US_SECTORS)).toBe('ALL');
   });
 
-  it('resolves theme query params case-insensitively', () => {
+  it('resolves theme query params case-insensitively and strips kr- prefix', () => {
     expect(resolveThemeQueryParam('semiconductor', ['semiconductor', 'energy'])).toBe('semiconductor');
     expect(resolveThemeQueryParam('ENERGY', ['semiconductor', 'energy'])).toBe('energy');
+    expect(resolveThemeQueryParam('kr-defense', ['defense', 'semi'])).toBe('defense');
+    expect(resolveThemeQueryParam('KR-SEMI', ['defense', 'semi'])).toBe('semi');
     expect(resolveThemeQueryParam('missing', ['semiconductor'])).toBe('ALL');
   });
 

@@ -13,17 +13,33 @@ export interface CohortPosition {
   readonly nextSymbol: string | null;
 }
 
-export function normalizeCohortSymbols(symbols: readonly string[], limit = 60): string[] {
+export function normalizeCohortSymbols(
+  symbols: readonly string[],
+  limit = 60,
+  focusSymbol?: string | null,
+): string[] {
   const seen = new Set<string>();
-  const out: string[] = [];
+  const deduped: string[] = [];
   for (const raw of symbols) {
     const sym = raw.trim().toUpperCase();
     if (!sym || seen.has(sym)) continue;
     seen.add(sym);
-    out.push(sym);
-    if (out.length >= limit) break;
+    deduped.push(sym);
   }
-  return out;
+  if (deduped.length <= limit) return deduped;
+
+  const focus = focusSymbol?.trim().toUpperCase();
+  if (!focus) return deduped.slice(0, limit);
+  const focusIdx = deduped.indexOf(focus);
+  if (focusIdx < 0 || focusIdx < limit) return deduped.slice(0, limit);
+
+  // Center a window of size `limit` around `focusSymbol` so deep-ranked selections stay navigable.
+  const half = Math.floor(limit / 2);
+  let start = Math.max(0, focusIdx - half);
+  if (start + limit > deduped.length) {
+    start = Math.max(0, deduped.length - limit);
+  }
+  return deduped.slice(start, start + limit);
 }
 
 export function resolveCohortPosition(
@@ -44,14 +60,19 @@ export function resolveCohortPosition(
 
 interface ResearchCohortState {
   cohort: ResearchCohort | null;
-  setCohort: (input: { readonly label: string; readonly backTo: string; readonly symbols: readonly string[] }) => void;
+  setCohort: (input: {
+    readonly label: string;
+    readonly backTo: string;
+    readonly symbols: readonly string[];
+    readonly focusSymbol?: string | null;
+  }) => void;
   clearCohort: () => void;
 }
 
 export const useResearchCohortStore = create<ResearchCohortState>((set) => ({
   cohort: null,
-  setCohort: ({ label, backTo, symbols }) => {
-    const normalized = normalizeCohortSymbols(symbols);
+  setCohort: ({ label, backTo, symbols, focusSymbol }) => {
+    const normalized = normalizeCohortSymbols(symbols, 60, focusSymbol);
     if (normalized.length < 2) {
       set({ cohort: null });
       return;

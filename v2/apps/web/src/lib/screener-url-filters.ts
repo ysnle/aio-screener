@@ -55,7 +55,14 @@ export function resolveThemeQueryParam(
   if (availableThemes.includes(trimmed)) return trimmed;
   const lower = trimmed.toLowerCase();
   const ciMatch = availableThemes.find((t) => t.toLowerCase() === lower);
-  return ciMatch ?? 'ALL';
+  if (ciMatch) return ciMatch;
+  // themes.json uses "kr-<id>" for Korean themes while screener-core stores raw "<id>".
+  if (lower.startsWith('kr-')) {
+    const stripped = lower.slice(3);
+    const krMatch = availableThemes.find((t) => t.toLowerCase() === stripped);
+    if (krMatch) return krMatch;
+  }
+  return 'ALL';
 }
 
 export function parseOwnershipFilter(raw: string | null | undefined): OwnershipFilter {

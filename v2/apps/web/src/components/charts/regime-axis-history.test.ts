@@ -53,20 +53,23 @@ function axisStub(axis: AxisAssessment['axis'], unit: AxisAssessment['unit']): A
 describe('extractRegimeAxisSeries', () => {
   const history = makeHistory(260);
 
-  it('extracts valid historical series for all 6 regime axes', () => {
-    const cases: Array<[AxisAssessment['axis'], AxisAssessment['unit']]> = [
-      ['trend', 'pct'],
-      ['breadth', 'pct'],
-      ['volatility', 'index'],
-      ['credit', 'bp'],
-      ['rates', 'bp'],
-      ['leadership', 'pct'],
+  it('extracts valid historical series with canonical thresholds and fixed series units for all 6 axes', () => {
+    const cases: Array<[AxisAssessment['axis'], AxisAssessment['unit'], AxisAssessment['unit']]> = [
+      ['trend', 'pct', 'pct'],
+      ['breadth', 'pct', 'pct'],
+      ['volatility', 'ratio', 'index'],
+      ['credit', 'bp', 'bp'],
+      ['rates', 'pct', 'bp'],
+      ['leadership', 'pp', 'pct'],
     ];
-    for (const [axis, unit] of cases) {
-      const spec = extractRegimeAxisSeries(history, axisStub(axis, unit));
+    for (const [axis, axisUnit, expectedSeriesUnit] of cases) {
+      const spec = extractRegimeAxisSeries(history, axisStub(axis, axisUnit));
       expect(spec, `missing series for ${axis}`).not.toBeNull();
+      expect(spec!.unit).toBe(expectedSeriesUnit);
       expect(spec!.points.length).toBeGreaterThan(10);
       expect(spec!.referenceLines.length).toBeGreaterThan(0);
     }
+    const creditSpec = extractRegimeAxisSeries(history, axisStub('credit', 'bp'))!;
+    expect(creditSpec.referenceLines.map((r) => r.value)).toEqual([350, 450]);
   });
 });

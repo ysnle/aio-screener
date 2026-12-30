@@ -351,7 +351,8 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
     setCohort({
       label: `S&P 500 · ${item.sectorKo}`,
       backTo: '/market?tab=themes',
-      symbols: sectorPeers.slice(0, 30).map((p) => p.symbol),
+      symbols: sectorPeers.map((p) => p.symbol),
+      focusSymbol: item.symbol,
     });
     navigate(`/stock/${encodeURIComponent(item.symbol)}`);
   };

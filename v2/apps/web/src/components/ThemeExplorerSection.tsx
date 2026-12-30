@@ -356,7 +356,8 @@ export function ThemeExplorerSection({
                             setCohort({
                               label: `테마 · ${activeTheme.name}`,
                               backTo: `/market?tab=themes${themeMarket === 'KR' ? '&sub=korea' : ''}`,
-                              symbols: visibleMembers.slice(0, 30).map((item) => item.symbol),
+                              symbols: visibleMembers.map((item) => item.symbol),
+                              focusSymbol: m.symbol,
                             })
                           }
                           className="flex items-center gap-2 no-underline"
