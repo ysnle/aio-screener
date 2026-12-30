@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T10:21:53.776Z",
-  "attemptedAt": "2026-12-30T10:21:53.776Z",
-  "lastSuccessfulAt": "2026-12-30T10:21:53.776Z",
+  "generatedAt": "2026-12-30T10:52:09.351Z",
+  "attemptedAt": "2026-12-30T10:52:09.351Z",
+  "lastSuccessfulAt": "2026-12-30T10:52:09.351Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-16T10:21:49.497Z",
-  "until": "2026-12-30T10:21:49.497Z",
+  "since": "2026-12-16T10:52:04.412Z",
+  "until": "2026-12-30T10:52:04.412Z",
   "current24hWindow": {
     "start": "2026-12-28T23:00:00.000Z",
     "end": "2026-12-29T23:00:00.000Z",
@@ -85,13 +85,13 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 881,
+      "count": 882,
       "freshCount": 39,
-      "eligibleTextCount": 853,
+      "eligibleTextCount": 854,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72771
+      "lastPostId": 72772
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 666,
-      "freshCount": 18,
-      "eligibleTextCount": 665,
+      "count": 669,
+      "freshCount": 34,
+      "eligibleTextCount": 668,
       "selectedCount": 127,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74851
+      "lastPostId": 74854
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,36 +137,36 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1722,
-  "retainedItemCount": 412,
+  "count": 1726,
+  "retainedItemCount": 425,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1722,
-    "eligibleTextCount": 1693,
+    "observedCount": 1726,
+    "eligibleTextCount": 1697,
     "mediaOnlyCount": 29,
     "mediaAttachedCount": 666,
     "photoPostCount": 557,
     "documentPostCount": 3,
     "imageOnlyCount": 4,
-    "highSignalCount": 384,
-    "broadSignalCount": 737,
+    "highSignalCount": 385,
+    "broadSignalCount": 739,
     "selectedRawCount": 367,
     "selectedEligibleCount": 367,
-    "selectedRawCoveragePct": 21.7,
+    "selectedRawCoveragePct": 21.6,
     "selectedOfObservedPct": 21.3,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 692,
+    "semi": 510,
+    "earnings": 145,
+    "market-note": 695,
     "geo": 209,
-    "semi": 509,
     "power": 218,
     "healthcare": 77,
     "macro": 263,
-    "earnings": 144,
     "ai-policy": 219,
     "equity": 71,
     "credit": 59,
@@ -179,8 +179,12 @@
     "crypto": 1
   },
   "tickerCounts": {
+    "AMD": 21,
+    "AAPL": 11,
+    "TSM": 33,
+    "005930.KS": 51,
+    "PLTR": 7,
     "JD": 1,
-    "TSM": 32,
     "NVDA": 175,
     "AVGO": 23,
     "ORCL": 12,
@@ -191,13 +195,10 @@
     "GS": 1,
     "DB": 2,
     "MU": 74,
-    "005930.KS": 50,
     "000660.KS": 43,
     "CRWD": 2,
-    "AMD": 20,
     "AMZN": 40,
     "IONQ": 3,
-    "PLTR": 6,
     "012450.KS": 1,
     "272210.KS": 2,
     "BCS": 2,
@@ -219,7 +220,6 @@
     "2454.TW": 4,
     "CRM": 1,
     "WULF": 1,
-    "AAPL": 10,
     "META": 8,
     "HOOD": 1,
     "BKNG": 1,
@@ -260,13 +260,13 @@
     "CAT": 2
   },
   "themes": [
-    "Market Notes (692 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
-    "Semiconductors/Memory (509 posts in 14-day research window): >>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은...",
+    "Market Notes (695 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
+    "Semiconductors/Memory (510 posts in 14-day research window): >>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은...",
     "Macro/Rates (263 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
     "AI Policy/Export Controls (219 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
     "AI Power/Grid (218 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "Geopolitics (209 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-    "Earnings/Corporate (144 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (145 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (77 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 헬스케어 · Amphastar Pharmaceuticals · Concentra Holdings Parent · Glaukos · Haemonetics · Hinge..."
   ],
   "catalysts": [
@@ -287,7 +287,7 @@
     },
     {
       "key": "005930.KS",
-      "count": 50,
+      "count": 51,
       "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
     },
     {
@@ -302,7 +302,7 @@
     },
     {
       "key": "TSM",
-      "count": 32,
+      "count": 33,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
@@ -322,7 +322,7 @@
     },
     {
       "key": "AMD",
-      "count": 20,
+      "count": 21,
       "text": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
     },
     {
@@ -365,7 +365,7 @@
       "topics": [
         "semi"
       ],
-      "count": 509,
+      "count": 510,
       "focus": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 144,
+      "count": 145,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -473,7 +473,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 692,
+      "count": 695,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
     }
   ],
@@ -1690,6 +1690,43 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74854",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74854",
+      "datetime": "2026-12-30T10:48:04.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "semi",
+        "earnings"
+      ],
+      "lead": 1,
+      "score": 93,
+      "hasText": true,
+      "tickers": [
+        "AMD",
+        "AAPL",
+        "TSM",
+        "005930.KS"
+      ],
+      "summary": ">>TSMC, 모건스탠리 목표주가 3,088대만달러 유지…낙관적 시나리오에서는 3,720대만달러 (대만공상시보) •모건스탠리는 AI 칩 수요 강세와 TSMC의 첨단 공정 경쟁력을 근거로 투자의견 ‘비중..."
+    },
+    {
+      "id": "insidertracking/72772",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72772",
+      "datetime": "2026-12-30T10:39:58.000Z",
+      "localDateKst": "2026-12-30",
+      "tags": [
+        "market-note"
+      ],
+      "score": 59,
+      "hasText": true,
+      "tickers": [
+        "PLTR"
+      ],
+      "summary": "억만장자 투자자 빌 애크먼은 AI가 “방 안에 있는 모든 악의적 공격자에게 국가 차원의 사이버 해킹 역량을 부여했으며, 수천 개의 AI 에이전트를 통해 그 능력을 증폭시켰습니다”라고 경고. 이어 “지금 당장..."
+    },
+    {
       "id": "insidertracking/72768",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72768",
@@ -2006,7 +2043,7 @@
       "datetime": "2026-12-30T02:15:50.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2016,8 +2053,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>연말 해외시장: 모든 자산을 팔고 달러만 사는가? (중국언론) •연말 해외 금융시장에서 여러 위험자산이 동시에 압박을 받는 가운데, 달러는 계절적 흐름과 달리 강세 시현. 올해 달러 상승률은 8.6%에...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>연말 해외시장: 모든 자산을 팔고 달러만 사는가? (중국언론) •연말 해외 금융시장에서 여러 위험자산이 동시에 압박을 받는 가운데, 달러는 계절적 흐름과 달리 강세 시현. 올해 달러 상승률은 8.6%에..."
     },
     {
       "id": "HANAchina/74827",
@@ -2026,13 +2063,16 @@
       "datetime": "2026-12-30T02:14:28.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "earnings"
+        "earnings",
+        "semi",
+        "power",
+        "ai-policy"
       ],
+      "lead": 1,
       "score": 70,
       "hasText": true,
-      "summary": ">>화웨이: 2026년 매출이 1조 위안을 넘어 역대 최고치를 기록할 것으로 예상 (*2025년 매출 8,809억위안) •화웨이는 전략적 사업 집중을 통해 안정적인 경영을 실현하고 있으며, 사업도 양호한...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>화웨이: 2026년 매출이 1조 위안을 넘어 역대 최고치를 기록할 것으로 예상 (*2025년 매출 8,809억위안) •화웨이는 전략적 사업 집중을 통해 안정적인 경영을 실현하고 있으며, 사업도 양호한..."
     },
     {
       "id": "insidertracking/72751",
@@ -2078,7 +2118,7 @@
       "datetime": "2026-12-30T01:32:07.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "ai-policy"
       ],
       "score": 54,
       "hasText": true,
@@ -2088,10 +2128,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>AI 보안 지출 증가율 50%에 달할 전망…골드만삭스 “사이버 보안은 이미 필수 지출” •골드만삭스는 기업의 클라우드 환경에서 직원보다 기계 신원(Machine Identity)이 50배 이상 많으며,...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>AI 보안 지출 증가율 50%에 달할 전망…골드만삭스 “사이버 보안은 이미 필수 지출” •골드만삭스는 기업의 클라우드 환경에서 직원보다 기계 신원(Machine Identity)이 50배 이상 많으며,..."
     },
     {
       "id": "bornlupin/21801",
@@ -5770,27 +5810,6 @@
       "tickers": []
     },
     {
-      "id": "HANAchina/74565",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74565",
-      "datetime": "2026-12-25T02:17:46.000Z",
-      "localDateKst": "2026-12-25",
-      "tags": [
-        "semi"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "•중국 개장 트럼프 서명 발언에 희비 •희토류 초강세, 북방희토•중국희토 +6% •반도체 밸류체인 전반 약세 출발",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "bornlupin/21759",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21759",
@@ -7115,26 +7134,6 @@
       "tickers": [
         "NVDA"
       ]
-    },
-    {
-      "id": "insidertracking/72252",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72252",
-      "datetime": "2026-12-22T21:29:40.000Z",
-      "localDateKst": "2026-12-23",
-      "tags": [
-        "market-note"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "2026년 12월 23일 미장 마감 S&P 500 - 7,318.07 -0.42% 다우 30 - 49,781.23 -0.04% 나스닥 - 24,745.98 -1.08% 러셀 2000 - 2,676.87...",
-      "tickers": []
     },
     {
       "id": "bornlupin/21730",
@@ -9892,6 +9891,32 @@
     {
       "kind": "event",
       "rule": 1,
+      "key": "event|PLTR|statement|-|2026-12-30",
+      "ticker": "PLTR",
+      "event": "statement",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-30",
+      "at": "2026-12-30T10:39:58.000Z",
+      "post": "insidertracking/72772"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|TSM|regulatory|export|2026-12-30",
+      "ticker": "TSM",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-30",
+      "at": "2026-12-30T10:48:04.000Z",
+      "post": "HANAchina/74854"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
       "key": "event|NVDA|regulatory|China|2026-12-29",
       "ticker": "NVDA",
       "event": "regulatory",
@@ -12154,38 +12179,6 @@
       "post": "insidertracking/72173",
       "posts": [
         "insidertracking/72173"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|LITE|deal|ai-device|2026-12-21",
-      "ticker": "LITE",
-      "event": "deal",
-      "counterparty": null,
-      "topic": "ai-device",
-      "unconfirmed": true,
-      "date": "2026-12-21",
-      "at": "2026-12-21T12:13:05.000Z",
-      "post": "insidertracking/72173",
-      "posts": [
-        "insidertracking/72173"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|GOOG|capital|AMZN|2026-12-21",
-      "ticker": "GOOG",
-      "event": "capital",
-      "counterparty": "AMZN",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-21T12:13:47.000Z",
-      "post": "insidertracking/72174",
-      "posts": [
-        "insidertracking/72174"
       ]
     }
   ]
