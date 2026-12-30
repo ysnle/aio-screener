@@ -3,7 +3,7 @@
 // stock beyond the core). Runs without the network: canned IWM/nasdaqlisted/otherlisted samples, the membership floor
 // and retain-on-failure rule, the lossless row encoding, schema parity with core rows, the provider's lazy shard read
 // (the default view never requests it), the ranking contract label, the workflow job shape and every registration.
-import { historyWindow } from './producer/quotes.mjs';
+import { historyWindow, extendedHistoryGate } from './producer/quotes.mjs';
 import { currentNasdaqHalts, extendedPricePlan, retainNasdaqHalts } from './producer/screener-extended.mjs';
 import { publishSetPaths } from './lib/data-publish-sets.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,6 +31,18 @@ const failures = [];
 let passed = 0;
 const check = (label, ok, detail = '') => { if (ok) passed += 1; else failures.push(`${label}${detail ? `: ${detail}` : ''}`); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+{
+  let clock = 1000;
+  const gate = extendedHistoryGate(200000, () => clock, async delay => { clock += delay; });
+  check('first request starts without delay', await gate.enter());
+  check('history launches are spaced', await gate.enter() && clock === 1160);
+  gate.limited(90000);
+  gate.limited(2000);
+  check('workers share a cooldown and respect Retry-After', await gate.enter() && clock === 91160);
+  gate.limited();
+  check('backoff cannot exceed the job budget', !(await gate.enter()) && clock === 91160);
+}
 
 // ── 1. Membership parsers on canned samples ─────────────────────────────────────────────────────────────
 const IWM_SAMPLE = [

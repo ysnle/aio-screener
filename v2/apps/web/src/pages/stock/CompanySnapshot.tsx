@@ -60,8 +60,9 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
   if (consensus?.impliedGrowthPct != null) market.push(['예상 EPS 성장률', pct(consensus.impliedGrowthPct)]);
   if (dossier.financials.scaleVerified && row?.pe != null && row.pe > 0) market.push(['후행 PER', row.pe.toFixed(1) + '배']);
   if (dossier.financials.scaleVerified && row?.pb != null && row.pb > 0) market.push(['PBR', row.pb.toFixed(2) + '배']);
+  const heldRevenue = anomalies.includes('revenue_subtotal') || anomalies.includes('revenue_scale');
   const secondary: Metric[] = [];
-  if (!latest && !reported && row?.fundamentalPeriodEnd) {
+  if (!heldRevenue && !latest && !reported && row?.fundamentalPeriodEnd) {
     for (const [label, value] of [['매출 성장률', row.revGrowth], ['순이익률', row.netMargin], ['ROE', row.roe],
       ['영업이익률', row.opMargin], ['잉여현금흐름률', row.fcfMargin]] as const) {
       if (value != null) secondary.push([label, value.toFixed(1) + '%']);
@@ -73,7 +74,7 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
   if (reported?.equity != null) native.push(['자기자본', money(reported.equity)]);
   if (latest && dossier.referenceOnly && row?.fundamentalPeriodEnd === latest.periodEnd) {
     if (row.roe != null) secondary.push(['ROE', row.roe.toFixed(1) + '%']);
-    if (row.revGrowth != null) secondary.push(['매출 성장률', pct(row.revGrowth)]);
+    if (!heldRevenue && row.revGrowth != null) secondary.push(['매출 성장률', pct(row.revGrowth)]);
   }
   const monthly: Metric[] = [];
   if (sales) {
@@ -124,6 +125,9 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
         <h2 className="m-0 text-[16px] font-bold">{dossier.name} · 기업 개요</h2>
         <button type="button" onClick={openFinancials} className="cursor-pointer border-0 bg-transparent text-[13px] font-semibold text-[var(--accent)]">재무·공시 보기 →</button>
       </div>}
+      {guide?.report && guide.period === latest?.periodEnd && <p className="m-0 px-4 pt-3 text-[14px] leading-relaxed sm:px-5">
+        <a className="mr-2 font-semibold text-[var(--accent)]" href={guide.url} target="_blank" rel="noreferrer">{guide.source} ↗</a>{guide.report}
+      </p>}
       {openFinancials && dossier.research && <p className="m-0 max-w-[90ch] px-4 pt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:px-5">
         {dossier.profile.summary} <small>({dossier.research.asOf} 조사)</small>
       </p>}
@@ -132,6 +136,9 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
       )}
       {dossier.referenceOnly && <p className="m-0 px-4 pt-2 text-[13px] text-[var(--text-secondary)] sm:px-5">
         확장 종목 · {dossier.profile.industry || dossier.name} · 기본 스크리너 순위에서 제외
+      </p>}
+      {!openFinancials && <p className="m-0 px-4 pt-3 text-[13px] leading-relaxed text-[var(--text-secondary)] sm:px-5">
+        공시와 조사 자료는 각 항목의 날짜 기준입니다. {dossier.reverseDcfInputs.state === 'ready' && '아래 역 DCF는 가정을 바꿀 때마다 다시 계산합니다.'}
       </p>}
       {lines.map(([title, items], i) => (
         <div key={title} className={'space-y-3 p-4 sm:px-5 ' + (i ? 'border-t border-[var(--border-subtle)]' : openFinancials ? '' : 'bg-[var(--accent-soft)]')}>
@@ -142,6 +149,8 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
       <div className="flex flex-wrap items-center empty:hidden gap-x-5 gap-y-2 bg-[var(--bg-subtle)] px-4 py-3 text-[13px] leading-relaxed text-[var(--text-secondary)] sm:px-5">
         {filing && <a className="text-[var(--accent)]" href={'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + filing.receipt} target="_blank" rel="noreferrer">DART 사업보고서 ↗ · {filing.asOf} 확인</a>}
         {dossier.krIssuer && <a className="text-[var(--accent)]" href="https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage" target="_blank" rel="noreferrer">KRX 상장법인 목록 ↗</a>}
+        {anomalies.includes('revenue_scale') && <span>공시 데이터에서 연간·분기 단위가 맞지 않아 검증되지 않은 매출과 관련 비율을 보류했습니다.</span>}
+        {anomalies.includes('revenue_subtotal') && <span>공시에서 매출과 순이익의 범위가 다를 수 있어 자동 집계한 매출과 관련 비율을 보류했습니다.</span>}
         {noReport && <span>{fund ? '상장지수상품은 기업 손익과 역DCF 대신 기초자산과 운용 구조를 확인합니다.' : kr ? '한국 상장 종목의 재무제표는 아직 연결되지 않았습니다.' : '연결된 기업 재무제표가 없습니다.'}</span>}
         {latest && !dossier.referenceOnly && !anomalies.includes('stale_statement') && cards.filter((c) =>
           c.id === 'health' ? c.value !== '확인 대기' : c.id === 'profitability' ? c.value !== '자료 없음' : dossier.reverseDcfInputs.state === 'ready'
@@ -156,7 +165,7 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
           <a className="text-[var(--accent)]" target="_blank" rel="noreferrer" href="https://investor.tsmc.com/english/quarterly-results/2026/q3">TSMC 2026년 3분기 실적 ↗</a>
           <a className="text-[var(--accent)]" target="_blank" rel="noreferrer" href="https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/0001628280-26-025362-index.htm">2025년 20-F 원문 ↗</a>
         </>}
-        {guide && !openFinancials && <a href={guide.url} className="text-[var(--accent)]" target="_blank" rel="noreferrer">{guide.source} ↗</a>}
+        {guide && !openFinancials && !(guide.report && guide.period === latest?.periodEnd) && <a href={guide.url} className="text-[var(--accent)]" target="_blank" rel="noreferrer">{guide.source} ↗</a>}
         {!localListing && (!openFinancials || noReport) && <a className="font-medium text-[var(--accent)]" href={source} target="_blank" rel="noreferrer">{kr ? 'DART 공시 검색' : 'SEC 공시 검색'} ↗</a>}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { connectCompanies, lookupIssuers } from './lib/company-context';
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -505,14 +506,10 @@ function main(): void {
   // Expanded listings are available to search and company pages only. Keep every ranking,
   // benchmark and breadth denominator on its own original universe.
   const reference = v1ScreenerExtended?.factorSessionDateByMarket?.US ? v1ScreenerExtended : null;
-  const identities = (reference?.identity ?? []).flatMap(item => {
-    const sym = item.sym;
-    if (!sym || !item.name || dossiers.has(sym) || !reference?.data?.[sym]) return [];
-    return [{ sym, name: item.name, ...(item.sector ? { sector: item.sector } : {}) }];
-  });
+  const identities = lookupIssuers(reference, dossiers);
   const lookup = reference && identities.length ? buildScreenerSnapshots({
     snapshotId, fallbackAsOf: usSession, referenceOnly: true,
-    screenerFile: { ...reference, data: Object.fromEntries(identities.map(({ sym }) => [sym, reference.data![sym]!])) },
+    screenerFile: { ...reference, data: Object.fromEntries(identities.map(({ sym }) => [sym, reference.data?.[sym] ?? {}])) },
     registries: { screenerDb: identities, krStockDb, themeMap, krThemeMap, koreanNames },
     consensusRows: v1ConsensusEstimates?.rows,
   }) : null;
@@ -524,6 +521,15 @@ function main(): void {
       secFiscalHistory: null, eventBriefs: v1EventBriefs, consensusEstimates: v1ConsensusEstimates, allCatalysts,
     });
     for (const [symbol, dossier] of extra) dossiers.set(symbol, dossier);
+  }
+
+  connectCompanies(dossiers, readOptionalJsonFile<unknown>(join(publicDataDir, 'company-profiles', 'graph.json')));
+
+  for (const row of [...screenerBundle.core.rows, ...(lookup?.core.rows ?? [])]) {
+    const flags = dossiers.get(row.symbol)?.financials.anomalies;
+    if (flags?.includes('revenue_scale') || flags?.includes('revenue_subtotal')) {
+      row.revGrowth = row.netMargin = row.opMargin = row.fcfMargin = null;
+    }
   }
 
   // 9. Write all validated snapshot files and compute exact SHA-256 + raw/gzip sizes.

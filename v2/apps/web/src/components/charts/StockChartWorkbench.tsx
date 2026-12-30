@@ -519,6 +519,7 @@ export function StockChartWorkbench({
             ) : (
               <StatusBadge tone="warn">다년 시세 미연결</StatusBadge>
             )}
+            {activeBars.length > 0 && <span className="text-xs text-[var(--text-secondary)]">조회된 봉으로 지표 계산 · 실시간 체결 제외</span>}
             {remoteHistory.status === 'unavailable' && !usingRemote ? (
               <button
                 type="button"

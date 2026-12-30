@@ -1,3 +1,4 @@
+import { BusinessLinks } from './BusinessLinks';
 import { EvidenceLens, isListedProduct } from './EvidenceLens';
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
@@ -69,7 +70,7 @@ export function StockOverviewTab({
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           {barsCount <= 1 && <section className="aio-card p-4">
-            <h3 className="m-0 text-[15px] font-bold">주가 위치 · {dossier.asOf}</h3>
+            <h3 className="m-0 text-[15px] font-bold">{row?.vs50 != null || row?.vs200 != null || row?.rsi != null ? '주가 위치 · ' + dossier.asOf : '기간별 주가 조회'}</h3>
             <div className="my-3 flex flex-wrap gap-3 text-[13px] tabular">
               {row?.vs50 != null && <span>50일선 대비 {row.vs50.toFixed(1)}%</span>}
               {row?.vs200 != null && <span>200일선 대비 {row.vs200.toFixed(1)}%</span>}
@@ -96,7 +97,8 @@ export function StockOverviewTab({
               ma200Ref={tech?.ma200 ?? null}
             />
           </section>}
-          {!isListedProduct(dossier) && dossier.valueChain.peers.length > 0 && (
+          {dossier.research?.links?.length ? <BusinessLinks key={dossier.symbol} notes={dossier.research} /> : null}
+          {!isListedProduct(dossier) && !dossier.research?.links?.length && dossier.valueChain.peers.length > 0 && (
             <section className="aio-card p-4">
               <h3 className="m-0 mb-3 text-sm font-bold">같은 업종이나 테마로 연결된 종목</h3>
               <div className="flex flex-wrap gap-2">{dossier.valueChain.peers.map(renderChainToken)}</div>

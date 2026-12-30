@@ -480,11 +480,40 @@ export function historyWindow(range, through) {
   return 'period1=' + start.getTime() / 1000 + '&period2=' + end.getTime() / 1000;
 }
 
-export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2, through = null } = {}) {
+// One launch clock for all extended-history workers and both passes. A rate limit
+// pauses the whole batch, including workers that were already waiting for a slot.
+export function extendedHistoryGate(stopAt, now = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  let next = 0;
+  let resume = 0;
+  let strikes = 0;
+  return {
+    async enter() {
+      for (;;) {
+        const at = Math.max(next, resume);
+        const current = now();
+        if (current >= stopAt || at >= stopAt) return false;
+        if (current >= at) {
+          next = current + (strikes ? 300 : 160);
+          return true;
+        }
+        await sleep(at - current);
+      }
+    },
+    limited(retryAfterMs) {
+      const current = now();
+      if (current >= resume) strikes++;
+      const delay = Math.max(retryAfterMs || 0, Math.min(240000, 60000 * 2 ** Math.min(2, strikes - 1)));
+      resume = Math.max(resume, current + delay);
+    },
+  };
+}
+
+export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2, through = null, gate = null } = {}) {
   const failures = [];
   let latest = [];
   for (const host of YAHOO_HOSTS) {
     try {
+      if (gate && !(await gate.enter())) break;
       const url = host + '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&' + historyWindow(range, through) + '&events=split,div';
       const j = await fetchJSON(url, {}, triesPerHost);
       const res = j?.chart?.result?.[0];
@@ -507,7 +536,10 @@ export async function fetchHistory(symbol, range = '6mo', { triesPerHost = 2, th
       const rows = dailyRowsFromYahooChart(res, { fetchedAt, closeDigits: FOUR_PLACE_QUOTES.has(symbol) ? 4 : 2, dividendEvents: true });
       if (!through || rows.at(-1)?.date === through) return rows;
       if (rows.length && (!latest.length || rows.at(-1).date > latest.at(-1).date)) latest = rows;
-    } catch (e) { failures.push(e.status || e.name || 'unknown'); }
+    } catch (e) {
+      if (gate && e.status === 429) gate.limited(e.retryAfterMs);
+      failures.push(e.status || e.name || 'unknown');
+    }
   }
   if (latest.length) return latest;
   if (through) console.log('[extended] no history %s through %s (%s)', symbol, through, failures.join('/'));

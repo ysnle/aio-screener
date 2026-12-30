@@ -1,3 +1,6 @@
+import { supplementClinicalAI } from './clinical-ai';
+import { researchDetails } from './research-details';
+import { inconsistentRevenue, quarterEvidence } from './quarter-evidence';
 import { join } from 'node:path';
 import {
   SNAPSHOT_SCHEMA_VERSION,
@@ -138,6 +141,7 @@ interface V1CompanyProfile extends Record<string, unknown> {
     readonly decides?: unknown;
   };
   readonly watch?: {
+    readonly keyNumbers?: readonly unknown[];
     readonly confirms?: readonly string[];
     readonly breaks?: readonly string[];
   };
@@ -555,7 +559,14 @@ function researchNotes(profile: V1CompanyProfile | null): StockDossier['research
   });
   if (!sections.length) return;
   const question = isRecord(profile.debate) ? nonEmptyStringOrNull(profile.debate.question) : null;
-  return { asOf, ...(question ? { question } : {}), sections, sources, caveats: toStringArray(profile.unverified) };
+  const watch = isRecord(profile.watch) && Array.isArray(profile.watch.keyNumbers)
+    ? profile.watch.keyNumbers.flatMap(item => {
+        if (!isRecord(item)) return [];
+        const name = nonEmptyStringOrNull(item.name);
+        const why = nonEmptyStringOrNull(item.why);
+        return name && why ? [{ name, why }] : [];
+      }) : [];
+  return { asOf, watch, ...(question ? { question } : {}), details: researchDetails(profile, ids), sections, sources, caveats: toStringArray(profile.unverified) };
 }
 
 // The TWSE feed reports thousands of TWD. Keep native observations separate from USD ratios.
@@ -622,7 +633,8 @@ export function buildStockDossiers(params: {
     const secSum = raw ? { ...params.secSummary?.recordDefaults, ...raw } : undefined;
     const profilePath = join(params.publicDataDir, 'company-profiles', `${symbol}.json`);
     const profile = readOptionalJsonFile<V1CompanyProfile>(profilePath);
-    const profileData = profile?.symbol === symbol ? profile : null;
+    const researchDay = asIsoDay(profile?.researchedAt);
+    const profileData = profile?.symbol === symbol && researchDay && researchDay <= row.asOf ? profile : null;
     const sic = params.secSummary?.issuerSic?.[symbol];
     const sicRaw = params.secFiscalHistory?.issuerSic?.[symbol] ??
       (sic?.sic ? sic.sic + '|' + (sic.description ?? '') : undefined);
@@ -641,8 +653,22 @@ export function buildStockDossiers(params: {
       if (period) annual.push({ ...period, revenue: finiteOrNull(secSum.revenue), netIncome: finiteOrNull(secSum.netIncome),
         equity: finiteOrNull(secSum.equity), filedAt: asIsoDay(secSum.filedAt) });
     }
-    const quarterly = parseQuarterlyHistory(params.secFiscalHistory?.quarters?.[symbol] ??
-      (params.referenceOnly && secSum?.reportingCurrency === 'USD' ? nonEmptyStringOrNull(secSum.quarterHistory) ?? undefined : undefined));
+    const history = params.secFiscalHistory?.quarters?.[symbol] ??
+      (params.referenceOnly && secSum?.reportingCurrency === 'USD' ? nonEmptyStringOrNull(secSum.quarterHistory) ?? undefined : undefined);
+    const unitsSuspect = inconsistentRevenue(history);
+    const held = unitsSuspect || !!secSum?.marginHeld || (isRecord(secSum?.revGrowthHeld) && secSum.revGrowthHeld.reason === 'revenue-subtotal');
+    const quarterly = parseQuarterlyHistory(history);
+    if (held) {
+      for (const period of quarterly) period.revenue = null;
+      for (const period of annual) {
+        // Only keep a machine-sourced annual field independently reconciled to the
+        // issuer release. A subsequent filing, amendment or changed amount must requalify.
+        const reconciled = symbol === 'PLXS' && secSum?.cik === '0000785786' &&
+          secSum.accession === '0000785786-26-000067' && period.periodEnd === '2026-10-03' &&
+          period.revenue === 4_964_957_000 && secSum.reportingCurrency === 'USD' && !secSum.marginHeld;
+        if (!reconciled) period.revenue = null;
+      }
+    }
     const latestAnnual = annual.at(-1) ?? null;
 
     const reportingCurrency = row.market === 'KR' ? 'KRW' : 'USD';
@@ -653,7 +679,7 @@ export function buildStockDossiers(params: {
     const stale = (isRecord(secSum?.quality) && secSum.quality.stale === true) ||
       (!!periodEnd && Date.parse(row.asOf) - Date.parse(periodEnd) > 550 * 86400000);
     const reported = amounts && periodEnd && currency && amounts.currency === currency && /^[A-Z]{3}$/.test(currency)
-      ? { currency, periodEnd, stale, revenue: finiteOrNull(amounts.revenue),
+      ? { currency, periodEnd, stale, revenue: held ? null : finiteOrNull(amounts.revenue),
           netIncome: finiteOrNull(amounts.netIncome), equity: finiteOrNull(amounts.equity) }
       : undefined;
     const scaleCheck = checkSecScale({
@@ -747,8 +773,9 @@ export function buildStockDossiers(params: {
     const staleAnnual = latestAnnual && (latestAnnual.periodEnd > row.asOf ||
       Date.parse(row.asOf) - Date.parse(latestAnnual.periodEnd) > 550 * 86400000 ||
       (!!periodEnd && periodEnd > latestAnnual.periodEnd));
+    if (held) anomalies.push(unitsSuspect ? 'revenue_scale' : 'revenue_subtotal');
     if (stale || staleAnnual) anomalies.push('stale_statement');
-    const verified = !params.referenceOnly && !!secSum && row.market === 'US' && !!latestAnnual && !stale && !staleAnnual && scaleCheck.scaleVerified;
+    const verified = !held && !params.referenceOnly && !!secSum && row.market === 'US' && !!latestAnnual && !stale && !staleAnnual && scaleCheck.scaleVerified;
     const dossier = StockDossierSchema.parse({
       schemaVersion: SNAPSHOT_SCHEMA_VERSION,
       symbol,
@@ -761,6 +788,7 @@ export function buildStockDossiers(params: {
         exchange: rawExchange,
         summary,
         financialKind,
+        secCik: cikRaw && /^\d{1,10}$/.test(cikRaw) ? cikRaw.padStart(10, '0') : undefined,
         sic: sicRaw ? (nonEmptyStringOrNull(sicRaw.split('|')[0]) ?? null) : null,
       },
       valueChain: {
@@ -785,6 +813,8 @@ export function buildStockDossiers(params: {
         reported,
         monthlySales: monthlySales(symbol, params.twMonthlyRevenue),
         ttm: null,
+        trailing: !held && row.market === 'US' && (!currency || currency === 'USD')
+          ? quarterEvidence(history, symbol, row.asOf, latestAnnual?.periodEnd ?? periodEnd) : undefined,
         annual,
         quarterly,
         scaleVerified: verified,
@@ -805,6 +835,7 @@ export function buildStockDossiers(params: {
         : {}),
     });
 
+    supplementClinicalAI(dossier);
     dossiers.set(symbol, dossier);
   }
 

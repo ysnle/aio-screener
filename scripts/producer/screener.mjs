@@ -25,7 +25,7 @@ import { fetchJSON } from '../lib/producer-http.mjs';
 import { TICKER_NEWS_MAX_AGE_MS, deriveTickerNewsLineage, fetchTickerNewsItems, planTickerNewsTargets, selectTickerNewsMemo } from '../lib/news-selection.mjs';
 import { notableStockMove } from '../../src/domain/market/day/facts.js';
 import { REPO_ROOT, SEC_FUNDAMENTALS_OUT } from './paths.mjs';
-import { mapLimit, fetchHistory } from './quotes.mjs';
+import { mapLimit, fetchHistory, extendedHistoryGate } from './quotes.mjs';
 import { reconcileKrExchangeCloses, summarizeKrCloseReconciliation, fetchKrExchangeDaily } from './kr-exchange.mjs';
 import { computeScreenerBreadthHistory, writeBreadthContributors, updateScreenerBreadthHistory } from './screener-breadth.mjs';
 import { writeThemeStageBackfill } from './theme-stage-backfill.mjs';
@@ -319,6 +319,7 @@ export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns
   }
   if (extended && through && through > (target.us || '')) target.us = through;
   const stopAt = extended ? Date.now() + 25 * 60000 : Infinity;
+  const gate = extended ? extendedHistoryGate(stopAt) : null;
   let skipped = 0;
   const fetchOne = async (sym, retry = false) => {
     if (Date.now() >= stopAt) { skipped++; return null; }
@@ -326,7 +327,7 @@ export async function _enrichPriceFactors(syms, { concurrency = 5, recentReturns
     // US open used the in-progress daily bar for returns, volume, ranges and VCP. Only bars whose session
     // has closed (isSessionComplete, the same guard the breadth path uses) enter any factor.
     const market = sessionSegmentOfSymbol(sym);
-    const options = { triesPerHost: extended ? 1 : 2, through: retry ? target[market] : null };
+    const options = { gate, triesPerHost: extended ? 1 : 2, through: retry ? target[market] : null };
     let fetched = await fetchHistory(_yhSym(sym), FACTOR_HISTORY_RANGE, options);
     const providerMeta = fetched?.meta || null;
     let providerNullCloseDates = fetched?.nullCloseDates || [];

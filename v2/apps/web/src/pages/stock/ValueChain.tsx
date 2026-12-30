@@ -6,6 +6,10 @@ import { issuerGuide } from './issuer-guide';
 import { industryLens } from './industry-lens';
 
 const terms = [
+  ['파운드리', '반도체 설계 회사의 주문을 받아 칩을 대신 생산하는 사업입니다.'],
+  ['웨이퍼', '반도체 회로를 새기는 얇은 원판입니다. 한 장에서 여러 개의 칩이 나옵니다.'],
+  ['패키징', '칩을 보호하고 서로 전기적으로 연결해 하나의 제품으로 만드는 과정입니다.'],
+  ['데이터센터', '서버와 저장장치, 전력·냉각 시설을 모아 연산을 제공하는 곳입니다.'],
   ['HPC', '고성능 컴퓨팅. AI 외에도 과학 계산 등 대규모 연산이 포함됩니다.'],
   ['HBM', '여러 층으로 쌓아 데이터를 빠르게 주고받는 메모리입니다.'],
   ['ASIC', '특정 작업을 위해 맞춤 설계한 칩입니다.'],
@@ -35,15 +39,18 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
   const nodes = specific ? [
     [Boxes, '공급과 선행 조건', upstream],
     [Factory, d.name, [insight.position || section!.text]],
-    [UsersRound, '고객과 수요', downstream],
+    [UsersRound, layer === 'ai-adopter' ? '활용처와 효과' : '고객과 수요', downstream],
   ] as const : [
     [Boxes, '공급 요인', [lens![1]]],
     [Factory, guide?.name ?? '업종', [guide?.summary ?? lens![0]]],
     [UsersRound, '수요 요인', [lens![2]]],
   ] as const;
 
+  const market = research?.details?.find(r => r.group === 'rivals');
+  const business = research?.sections.find(s => s.key === 'moneyFlow');
+  const basis = new Set([...(market?.references ?? []), ...(business?.references ?? [])]);
   const visible = nodes.map(([Icon, title, lines], index) => ({ Icon, title, lines, index })).filter(n => n.lines.length);
-  const content = [...visible.flatMap(n => n.lines), ...(specific ? [insight.exposure, insight.upside, insight.risk] : lens!)].join(' ').toUpperCase();
+  const content = [business?.text, market?.label, ...visible.flatMap(n => n.lines), ...(specific ? [insight.exposure, insight.upside, insight.risk] : lens!)].join(' ').toUpperCase();
   const concepts = terms.filter(([term]) => content.includes(term));
   const layout = visible.length === 3 ? 'md:grid-cols-[1fr_1.16fr_1fr]' : visible.length === 2 ? 'md:grid-cols-2' : '';
 
@@ -55,6 +62,17 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
           {specific ? research?.asOf + ' 기업 조사' : guide ? guide.asOf + ' 사업 요약' : (d.krIssuer?.industry ? 'KRX ' + d.krIssuer.asOf : 'SEC 업종 ' + d.profile.sic) + ' · 업종 일반론'}
         </span>
       </header>
+      {specific && (market || business) && <div className="mb-4 grid grid-cols-1 gap-4 text-[14px] leading-relaxed md:grid-cols-2 md:gap-6">
+        {business && <div><h4 className="m-0 font-semibold text-[var(--accent)]">돈을 버는 방식</h4><p className="m-0 mt-1">{business.text}</p></div>}
+        <div>{market && <><h4 className="m-0 font-semibold text-[var(--accent)]">시장 내 위치 · {market.label}</h4>
+          <p className="m-0 mt-1">{market.body}</p></>}
+          <details className="mt-2 text-[12px] text-[var(--text-secondary)]">
+            <summary className="cursor-pointer">사업·시장 근거와 해석 기준</summary>
+            시장 내 위치는 조사 당시의 해석입니다. 시장점유율은 표시된 기간과 시장 범위에 한정됩니다.
+            {research?.sources.filter(s => basis.has(s.id)).map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" className={'mt-1 block ' + link}>{s.title} ↗</a>)}
+          </details>
+        </div>
+      </div>}
       <div className={'grid gap-2 md:gap-6 ' + layout}>
         {visible.map(({ Icon, title, lines, index: i }, step) => (
           <div key={i} className={'relative rounded-xl px-4 py-3 ' + (i === 1 ? 'bg-[var(--accent-soft)]' : 'bg-[var(--bg-subtle)]')}>
@@ -82,6 +100,14 @@ export function ValueChain({ dossier: d, openFinancials }: { dossier: StockDossi
           </div>
         ))}
       </div>
+      {specific && research?.watch?.[0] && <details className="mt-4 rounded-xl bg-[var(--bg-subtle)] px-4 py-3 text-[14px] leading-relaxed">
+        <summary className="cursor-pointer font-semibold">실적에서 추적할 지표 · {research.watch[0].name} 등 {research.watch.length}개</summary>
+        <dl className="mb-0 space-y-2">{research.watch.map(({ name, why }, i) => (
+          <div className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" key={i}>
+            <dt className="font-semibold">{name}</dt><dd className="m-0 text-[var(--text-secondary)]">{why}</dd>
+          </div>
+        ))}</dl>
+      </details>}
       {concepts.length > 0 && <details className="mt-4 text-[13px]">
         <summary className={'cursor-pointer ' + link}>핵심 용어 · {concepts.map(([term]) => term).join(' · ')}</summary>
         <dl className="mb-0 grid gap-2 rounded-lg bg-[var(--bg-subtle)] p-3 leading-relaxed sm:grid-cols-2">

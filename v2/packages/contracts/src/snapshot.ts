@@ -1140,6 +1140,7 @@ export const StockDossierSchema = z.object({
     summary: z.string(),
     financialKind: z.enum(['operating', 'lending', 'insurer', 'reit']),
     sic: z.string().nullable().optional(),
+    secCik: z.string().optional(),
   }),
   valueChain: z.object({
     layer: z.string().nullable(),
@@ -1162,6 +1163,18 @@ export const StockDossierSchema = z.object({
   research: z.object({
     asOf: IsoDaySchema,
     question: z.string().optional(),
+    watch: z.array(z.object({ name: z.string(), why: z.string() })).optional(),
+    links: z.array(z.object({
+      kind: z.enum(['buyers', 'suppliers', 'partners', 'rivals']),
+      symbol: z.string(), name: z.string(), by: z.string(), asOf: IsoDaySchema,
+      context: z.string(), sources: z.array(z.object({ title: z.string(), url: z.string().url().regex(/^https?:\/\//) })).min(1),
+    })).optional(),
+    details: z.array(z.object({
+      group: z.enum(['partners', 'customers', 'payments', 'pricing', 'rivals', 'roadmap', 'drivers', 'metrics', 'guidance', 'segments']),
+      label: z.string().min(1),
+      body: z.string().min(1),
+      references: z.array(z.string()).min(1),
+    })).optional(),
     sections: z.array(z.object({
       key: z.string(),
       text: z.string(),
@@ -1203,6 +1216,20 @@ export const StockDossierSchema = z.object({
     }).optional(),
     reportingBasis: z.enum(['US-GAAP', 'IFRS', 'K-IFRS', 'unknown']),
     ttm: FinancialPeriodSchema.nullable(),
+    trailing: z.object({
+      comparison: z.object({
+        count: z.number().int().min(5), margin: z.number().finite(),
+        growth: z.number().finite(), examples: z.array(z.string()),
+      }).optional(),
+      through: IsoDaySchema, revenue: z.number().finite(), netIncome: z.number().finite(),
+      revenueYoy: z.number().finite().nullable(), margin: z.number().finite().nullable(),
+      priorMargin: z.number().finite().nullable(), hasDerived: z.boolean(),
+      unusual: z.array(IsoDaySchema),
+      workingCapital: z.object({
+        revenue: z.number().finite(), inventory: z.number().finite().nullable(),
+        receivables: z.number().finite().nullable(),
+      }).optional(),
+    }).optional(),
     annual: z.array(FinancialPeriodSchema),
     quarterly: z.array(FinancialPeriodSchema),
     scaleVerified: z.boolean(),

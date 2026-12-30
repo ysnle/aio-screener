@@ -370,9 +370,9 @@ function StockDossierView(props: StockDossierViewProps) {
               <div className="tabular text-[11px] text-[var(--text-muted)]">
                 {rowMatch?.price != null
                   ? `${formatFullDate(rowMatch.asOf)} 종가 기준`
-                  : dossier
-                    ? `${formatFullDate(dossier.asOf)} 종가 기준`
-                    : '기준일 확인 중'}
+                  : dossier?.reverseDcfInputs.price != null
+                    ? `${formatFullDate(dossier.reverseDcfInputs.priceDate ?? dossier.asOf)} 종가 기준`
+                    : dossier ? `${formatFullDate(dossier.asOf)} 자료 기준 · 종가 없음` : '기준일 확인 중'}
                 {dossier?.profile.exchange ? ` · ${dossier.profile.exchange}` : ''}
               </div>
             </div>

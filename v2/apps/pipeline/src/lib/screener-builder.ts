@@ -304,7 +304,8 @@ export function buildScreenerSnapshots(params: {
     const symbol = rawSym.trim().toUpperCase();
     if (!symbol || !isRecord(rawRow)) continue;
 
-    const expanded = expandRowDefaults(rawRow, screenerFile);
+    // Identity-only rows have no quote, no factor defaults and no signal.
+    const expanded = params.referenceOnly && !Object.keys(rawRow).length ? {} : expandRowDefaults(rawRow, screenerFile);
     expandedBySymbol.set(symbol, expanded);
 
     const market = detectMarket(symbol, expanded);

@@ -1,3 +1,4 @@
+import { EarningsQuality } from './EarningsQuality';
 import { EvidenceLens, isListedProduct } from './EvidenceLens';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -61,6 +62,7 @@ export function StockFinancialsTab({
     <div className="flex min-w-0 flex-col gap-4">
       <CompanySnapshot dossier={dossier} row={row} cards={fundamentalTrio} />
       {(isListedProduct(dossier) || dossier.research) && <EvidenceLens dossier={dossier} row={row} />}
+      {!isListedProduct(dossier) && <EarningsQuality dossier={dossier} />}
       <CompanyResearch key={dossier.symbol} dossier={dossier} financial />
       {dossier.financials.quarterly.length > 1 && (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-label="분기별 손익">

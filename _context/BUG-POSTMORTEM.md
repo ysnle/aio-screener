@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-29
+last_verified: 2026-12-30
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,26 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3149 - v61.22 - 확장 종목 시세 제한 시 공시 조회까지 중단 (2026-12-30)
+
+- symptom/reproduction: 2026-12-29 확장 시세 요청에서 429가 이어지고 종목 등록과 별도로 존재하는 공시도 보이지 않았다.
+- root_cause: 같은 제공자를 조회하는 병렬 작업에 공통 대기 시간이 없고 조회 목록이 시세 수집 성공 여부에 종속됐다.
+- fix: 확장 배치에 공통 요청 간격과 Retry-After 대기를 적용하고 같은 세션 복구 경로를 유지한다. 거래정지와 단기 이력 종목을 분리하고 나머지 등록 기업의 공시는 시세가 없어도 연결한다. 자본 거래를 공급망에서 분리하고 복수 근거를 유지한다.
+- violated_rule: P3144 기업별 조사 연결과 부정확한 자료 노출 방지
+- prevention: 가상 시계로 429 및 기한을 검증하고 무시세 등록 기업, 거래정지와 상장 초기 회귀 검사
+- verification/residual: 영향 QA와 종목 전수 검사, 확장 시세 갱신 결과 확인
+- files: v2/apps/pipeline/src/lib/clinical-ai.ts, v2/apps/pipeline/src/lib/company-context.test.ts, v2/apps/pipeline/src/lib/company-context.ts, v2/apps/pipeline/src/lib/quarter-evidence.ts, v2/apps/pipeline/src/lib/research-details.ts, v2/apps/pipeline/src/types/fundamental.d.ts, v2/apps/web/src/pages/stock/BusinessLinks.tsx, v2/apps/web/src/pages/stock/EarningsQuality.tsx, scripts/ci-screener-extended-contract-check.mjs, scripts/producer/quotes.mjs, scripts/producer/screener.mjs, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/dossiers-builder.ts, v2/apps/pipeline/src/lib/screener-builder.ts, v2/apps/web/src/components/charts/StockChartWorkbench.tsx, v2/apps/web/src/pages/StockPage.tsx, v2/apps/web/src/pages/stock/CompanyResearch.tsx, v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/web/src/pages/stock/StockFinancialsTab.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/apps/web/src/pages/stock/ValueChain.tsx, v2/apps/web/src/pages/stock/issuer-guide.test.ts, v2/apps/web/src/pages/stock/issuer-guide.ts, v2/apps/web/src/pages/stock/issuer-guides.json, v2/packages/contracts/src/snapshot.ts
+
+## P3148 - v61.22 - 기업별 근거·거래 관계 유실 및 부분 매출의 재계산 (2026-12-30)
+
+- symptom/reproduction: 개별 회사 조사에서 거래 경로와 경쟁 구도, 실적을 해석할 근거가 사라졌다. 수수료 등 부분매출을 분모로 이익률이 왜곡됐다.
+- root_cause: 텍스트 위주의 변환으로 구조화된 근거가 빠졌고 분기 변환이 원본의 매출 보류와 단위 이상을 무시했다.
+- fix: 날짜와 근거가 확인된 사업 구조·조달·판매·경쟁·경영진 전망을 복원하고, 공시의 연속 4개 분기와 운전자본을 확인한다. 부분 매출·단위 이상은 분리하고 비교는 동일 업종과 기간에 맞는 고유 발행사로 한정한다.
+- violated_rule: R670 기준일 및 P3144 공급망 근거 연결
+- prevention: 연속 분기와 결측, 부분매출·단위 이상, 이중상장 제거, 공급 방향과 조사일을 테스트한다.
+- verification/residual: V2 타입·단위·빌드, 영향 QA, 실제 종목별 화면과 배포 자료 검사
+- files: v2/apps/pipeline/src/lib/clinical-ai.ts, v2/apps/pipeline/src/lib/company-context.test.ts, v2/apps/pipeline/src/lib/company-context.ts, v2/apps/pipeline/src/lib/quarter-evidence.ts, v2/apps/pipeline/src/lib/research-details.ts, v2/apps/pipeline/src/types/fundamental.d.ts, v2/apps/web/src/pages/stock/BusinessLinks.tsx, v2/apps/web/src/pages/stock/EarningsQuality.tsx, v2/apps/pipeline/src/convert-v1.ts, v2/apps/pipeline/src/lib/dossiers-builder.ts, v2/apps/web/src/components/charts/StockChartWorkbench.tsx, v2/apps/web/src/pages/StockPage.tsx, v2/apps/web/src/pages/stock/CompanyResearch.tsx, v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/web/src/pages/stock/StockFinancialsTab.tsx, v2/apps/web/src/pages/stock/StockOverviewTab.tsx, v2/apps/web/src/pages/stock/ValueChain.tsx, v2/apps/web/src/pages/stock/issuer-guide.test.ts, v2/apps/web/src/pages/stock/issuer-guide.ts, v2/apps/web/src/pages/stock/issuer-guides.json, v2/packages/contracts/src/snapshot.ts
 
 ## P3147 - v61.22 - 아시아 현지 거래일을 미국 종가와 비교해 없음 표시 (2026-12-29)
 
