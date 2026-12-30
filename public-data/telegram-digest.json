@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T21:52:24.884Z",
-  "attemptedAt": "2026-12-30T21:52:24.884Z",
-  "lastSuccessfulAt": "2026-12-30T21:52:24.884Z",
+  "generatedAt": "2026-12-30T22:22:06.831Z",
+  "attemptedAt": "2026-12-30T22:22:06.831Z",
+  "lastSuccessfulAt": "2026-12-30T22:22:06.831Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-16T21:52:21.325Z",
-  "until": "2026-12-30T21:52:21.325Z",
+  "since": "2026-12-16T22:22:01.021Z",
+  "until": "2026-12-30T22:22:01.021Z",
   "current24hWindow": {
     "start": "2026-12-28T23:00:00.000Z",
     "end": "2026-12-29T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 858,
+      "count": 859,
       "freshCount": 40,
-      "eligibleTextCount": 833,
+      "eligibleTextCount": 834,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72799
+      "lastPostId": 72801
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 173,
+      "count": 172,
       "freshCount": 20,
-      "eligibleTextCount": 173,
+      "eligibleTextCount": 172,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 683,
-      "freshCount": 20,
-      "eligibleTextCount": 682,
+      "count": 687,
+      "freshCount": 39,
+      "eligibleTextCount": 686,
       "selectedCount": 129,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74871
+      "lastPostId": 74875
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,34 +137,34 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1714,
-  "retainedItemCount": 408,
+  "count": 1718,
+  "retainedItemCount": 416,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1714,
-    "eligibleTextCount": 1688,
+    "observedCount": 1718,
+    "eligibleTextCount": 1692,
     "mediaOnlyCount": 26,
-    "mediaAttachedCount": 664,
-    "photoPostCount": 557,
+    "mediaAttachedCount": 665,
+    "photoPostCount": 558,
     "documentPostCount": 3,
     "imageOnlyCount": 3,
-    "highSignalCount": 379,
-    "broadSignalCount": 736,
+    "highSignalCount": 378,
+    "broadSignalCount": 737,
     "selectedRawCount": 369,
     "selectedEligibleCount": 369,
-    "selectedRawCoveragePct": 21.9,
+    "selectedRawCoveragePct": 21.8,
     "selectedOfObservedPct": 21.5,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "geo": 212,
-    "market-note": 686,
+    "macro": 269,
+    "geo": 213,
+    "market-note": 689,
     "media-only": 25,
-    "macro": 267,
-    "semi": 503,
+    "semi": 502,
     "healthcare": 78,
     "credit": 59,
     "power": 220,
@@ -178,18 +178,18 @@
     "insider": 2
   },
   "tickerCounts": {
-    "NVDA": 172,
+    "NVDA": 171,
     "MU": 71,
-    "GOOG": 63,
+    "GOOG": 62,
     "META": 8,
-    "TSLA": 30,
+    "TSLA": 29,
     "AAPL": 11,
     "BABA": 1,
     "ACMR": 1,
     "AMZN": 41,
     "VZ": 1,
     "T": 3,
-    "TSM": 33,
+    "TSM": 32,
     "PLTR": 7,
     "000660.KS": 43,
     "005930.KS": 49,
@@ -198,7 +198,7 @@
     "GOOGL": 2,
     "AMD": 20,
     "JD": 1,
-    "AVGO": 22,
+    "AVGO": 21,
     "FTNT": 2,
     "GS": 1,
     "DB": 2,
@@ -261,19 +261,19 @@
     "RMBS": 1
   },
   "themes": [
-    "Market Notes (686 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
-    "Semiconductors/Memory (503 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •...",
-    "Macro/Rates (267 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥: 24,729.82 (-0.83%) • 러셀 2000: 2,645.18 (-1.53%) • VIX:...",
+    "Market Notes (689 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의...",
+    "Semiconductors/Memory (502 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •...",
+    "Macro/Rates (269 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥: 24,729.82 (-0.83%) • 러셀 2000: 2,645.18 (-1.53%) • VIX:...",
     "AI Power/Grid (220 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "AI Policy/Export Controls (218 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
-    "Geopolitics (212 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
+    "Geopolitics (213 posts in 14-day research window): 트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
     "Earnings/Corporate (146 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (78 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 정보기술 · A10 Networks · Appian · Arista Networks · AvePoint · BlackBerry · Check Point Software Technologies · Cisco Systems · Cloudflare · Commvault Systems..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 172,
+      "count": 171,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥: 24,729.82 (-0.83%) • 러셀 2000: 2,645.18 (-1.53%) • VIX:..."
     },
     {
@@ -283,7 +283,7 @@
     },
     {
       "key": "GOOG",
-      "count": 63,
+      "count": 62,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥: 24,729.82 (-0.83%) • 러셀 2000: 2,645.18 (-1.53%) • VIX:..."
     },
     {
@@ -303,12 +303,12 @@
     },
     {
       "key": "TSM",
-      "count": 33,
+      "count": 32,
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
       "key": "TSLA",
-      "count": 30,
+      "count": 29,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 31일 🇺🇸 아메리카 • 쿠바 공습 논란이 이어지는 가운데 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 제시하지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀. 쿠바 대통령은 주권을 포기하지 않겠다고 강조했으며, 미국 정보당국은 쿠바 정권이 견고하게 유지되고..."
     },
     {
@@ -318,8 +318,8 @@
     },
     {
       "key": "AVGO",
-      "count": 22,
-      "text": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해..."
+      "count": 21,
+      "text": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은..."
     },
     {
       "key": "AMD",
@@ -329,7 +329,7 @@
     {
       "key": "ORCL",
       "count": 12,
-      "text": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해..."
+      "text": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해 Broadcom으로부터 최대 157억 달러 규모의 공급업체 대출을 받기로 했음. 대출 금리는 5.5%이며, 자금은..."
     }
   ],
   "categories": [
@@ -339,7 +339,7 @@
       "topics": [
         "macro"
       ],
-      "count": 267,
+      "count": 269,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥: 24,729.82 (-0.83%) • 러셀 2000: 2,645.18 (-1.53%) • VIX:..."
     },
     {
@@ -348,7 +348,7 @@
       "topics": [
         "geo"
       ],
-      "count": 212,
+      "count": 213,
       "focus": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한..."
     },
     {
@@ -366,7 +366,7 @@
       "topics": [
         "semi"
       ],
-      "count": 503,
+      "count": 502,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) 반도체 · 데이터센터 • ASML (ASML) — SK하이닉스에 65억 3,000만 유로(약 70억 달러) 규모의 DUV 노광장비를 공급할 예정. 지난 3월 80억 달러 규모의 주문을 포함해 SK하이닉스의 2026년 ASML 장비 발주 규모는 약 150억 달러에 달함. •..."
     },
     {
@@ -474,7 +474,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 686,
+      "count": 689,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알파벳 (GOOGL) — 12월 24~25일 클라우드 테스트 환경에서 사이버 공격이 발생해 제미나이 4 하이드로젠 및 카본 모델의..."
     }
   ],
@@ -860,17 +860,19 @@
       "localDateKst": "2026-12-30",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "macro",
+        "equity"
       ],
+      "lead": 2,
       "score": 100,
       "hasText": true,
-      "summary": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO",
         "ORCL"
-      ]
+      ],
+      "summary": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해..."
     },
     {
       "id": "insidertracking/72764",
@@ -1712,6 +1714,37 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74875",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74875",
+      "datetime": "2026-12-30T22:18:54.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "macro",
+        "geo"
+      ],
+      "lead": 1,
+      "score": 62,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,..."
+    },
+    {
+      "id": "HANAchina/74874",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74874",
+      "datetime": "2026-12-30T22:17:46.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "macro"
+      ],
+      "lead": 1,
+      "score": 52,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상..."
+    },
+    {
       "id": "insidertracking/72796",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72796",
@@ -2357,8 +2390,10 @@
       "datetime": "2026-12-30T08:54:14.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi"
+        "semi",
+        "earnings"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
       "media": {
@@ -2367,11 +2402,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>(요약) 골드만삭스가 분석한 향후 5년 반도체 산업: 무어의 법칙 한계 접근, TSMC의 기술적 진입장벽은 오히려 강화 •무어의 법칙이 둔화되고 단일 칩의 미세화 여력이 축소되면서 반도체 산업은 첨단...",
-      "lead": 1,
       "tickers": [
         "TSM"
-      ]
+      ],
+      "summary": ">>(요약) 골드만삭스가 분석한 향후 5년 반도체 산업: 무어의 법칙 한계 접근, TSMC의 기술적 진입장벽은 오히려 강화 •무어의 법칙이 둔화되고 단일 칩의 미세화 여력이 축소되면서 반도체 산업은 첨단..."
     },
     {
       "id": "HANAchina/74845",
@@ -2380,15 +2414,16 @@
       "datetime": "2026-12-30T08:06:02.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "power"
+        "power",
+        "semi"
       ],
+      "lead": 1,
       "score": 59,
       "hasText": true,
-      "summary": ">>미국의 AI 컴퓨팅 수출 규제 강화로 동남아 데이터센터 헐값 매각 확산 •미국이 AI 컴퓨팅 자원 수출 규제를 강화하면서 동남아시아에서 데이터센터 매각 움직임이 확산되고 있음. 태국의 한 데이터센터...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>미국의 AI 컴퓨팅 수출 규제 강화로 동남아 데이터센터 헐값 매각 확산 •미국이 AI 컴퓨팅 자원 수출 규제를 강화하면서 동남아시아에서 데이터센터 매각 움직임이 확산되고 있음. 태국의 한 데이터센터..."
     },
     {
       "id": "HANAchina/74844",
@@ -2399,13 +2434,13 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 56,
       "hasText": true,
-      "summary": ">>Horizon Robotics, 처음으로 NVIDIA 추월하며 고급 자율주행 칩 시장 1위 등극 •시장 집계에 따르면 Horizon Robotics의 고급 자율주행 도메인 컨트롤러 칩은 11월 28.2만...",
-      "lead": 1,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>Horizon Robotics, 처음으로 NVIDIA 추월하며 고급 자율주행 칩 시장 1위 등극 •시장 집계에 따르면 Horizon Robotics의 고급 자율주행 도메인 컨트롤러 칩은 11월 28.2만..."
     },
     {
       "id": "HANAchina/74843",
@@ -2415,17 +2450,19 @@
       "localDateKst": "2026-12-30",
       "tags": [
         "semi",
-        "ai-policy"
+        "ai-policy",
+        "macro",
+        "equity"
       ],
+      "lead": 2,
       "score": 100,
       "hasText": true,
-      "summary": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해...",
-      "lead": 2,
       "tickers": [
         "NVDA",
         "AVGO",
         "ORCL"
-      ]
+      ],
+      "summary": ">>Oracle, OpenAI 자체 개발 칩 구매에 최대 160억 달러 차입 추진…Broadcom이 자금 지원 •Oracle은 OpenAI가 자체 개발한 AI 칩 ‘Jalapeño’를 구매하기 위해..."
     },
     {
       "id": "insidertracking/72764",
@@ -2474,13 +2511,14 @@
       "datetime": "2026-12-30T06:04:58.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "macro"
+        "macro",
+        "semi"
       ],
+      "lead": 1,
       "score": 64,
       "hasText": true,
-      "summary": ">>MLCC 계약가격 책정에 이견 발생, 소비자용 현물가격에서 이미 경고 신호 •TrendForce의 최신 MLCC 산업 보고서에 따르면, 2026년 미국 블랙프라이데이 온라인 쇼핑 지출은 전년비 10% 이상...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>MLCC 계약가격 책정에 이견 발생, 소비자용 현물가격에서 이미 경고 신호 •TrendForce의 최신 MLCC 산업 보고서에 따르면, 2026년 미국 블랙프라이데이 온라인 쇼핑 지출은 전년비 10% 이상..."
     },
     {
       "id": "HANAchina/74840",
@@ -2489,12 +2527,15 @@
       "datetime": "2026-12-30T05:24:43.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "market-note"
+        "macro",
+        "semi",
+        "power",
+        "healthcare"
       ],
       "score": 72,
       "hasText": true,
-      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [1/4분기 중국 주식시장 전망과 전략] 중국, 극복할 수 있을까? 자료: [다시 원점] 2027년 모범 답안 :...",
-      "tickers": []
+      "tickers": [],
+      "summary": "하나증권 중국/신흥국전략 김경환(T.02-3771-7616) *텔레그램 채널 : [1/4분기 중국 주식시장 전망과 전략] 중국, 극복할 수 있을까? 자료: [다시 원점] 2027년 모범 답안 :..."
     },
     {
       "id": "HANAchina/74839",
@@ -2503,13 +2544,14 @@
       "datetime": "2026-12-30T05:24:09.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi"
+        "semi",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": ">>화웨이: 2027년 첨단 반도체 공정·장비·소재 공급 장기적으로 타이트할 전망 •화웨이 회장은 신년사를 통해 2027년은 발전을 향한 중요한 전환점이 될 것이라며, 공급이 산업의 판도를 결정하는 만큼...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>화웨이: 2027년 첨단 반도체 공정·장비·소재 공급 장기적으로 타이트할 전망 •화웨이 회장은 신년사를 통해 2027년은 발전을 향한 중요한 전환점이 될 것이라며, 공급이 산업의 판도를 결정하는 만큼..."
     },
     {
       "id": "bornlupin/21808",
@@ -6121,39 +6163,6 @@
       ]
     },
     {
-      "id": "HANAchina/74598",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74598",
-      "datetime": "2026-12-25T22:10:40.000Z",
-      "localDateKst": "2026-12-26",
-      "tags": [
-        "market-note"
-      ],
-      "score": 59,
-      "hasText": true,
-      "summary": ">>일론 머스크, 로봇 제조 핵심 정밀장비 기업의 주요 자산 확보 •독일 규제당국이 Tesla의 독일 정밀 공작기계 전문기업 EMAG 일부 자산 인수를 승인했음. 인수 대상에는 고정밀 공작기계, 레이저...",
-      "tickers": [
-        "TSLA"
-      ]
-    },
-    {
-      "id": "HANAchina/74597",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74597",
-      "datetime": "2026-12-25T22:08:16.000Z",
-      "localDateKst": "2026-12-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 56,
-      "hasText": true,
-      "summary": ">>AI 추론이 반도체 판도 재편! 미즈호 “내년 ASIC 출하량 GPU 추월”, Broadcom 최대 수혜 •미즈호는 업계 전문가 전망을 인용해 AI 가속기 출하량에서 ASIC 비중이 2026년 약...",
-      "lead": 1,
-      "tickers": [
-        "AVGO"
-      ]
-    },
-    {
       "id": "insidertracking/72435",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72435",
@@ -9636,7 +9645,10 @@
       "unconfirmed": false,
       "date": "2026-12-31",
       "at": "2026-12-30T21:42:58.000Z",
-      "post": "insidertracking/72796"
+      "post": "insidertracking/72796",
+      "posts": [
+        "insidertracking/72796"
+      ]
     },
     {
       "kind": "event",
