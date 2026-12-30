@@ -51,6 +51,24 @@ describe('chart technical analysis tools', () => {
     expect(computeChannel(bars, 12, '1년')).toBeNull();
     expect(selectAutoChannel(bars, '1D')?.lookbackBars).toBe(63);
   });
+  it('refits a fast decline in log prices instead of drawing a fictitious zero boundary', () => {
+    const bars = buildWeekdayBars(126, () => ({ close: 10, volume: 1000 })).map((bar,i) => {
+      const close = 10 * 0.96 ** i;
+      return { ...bar, open: close, close, high: close * 1.08, low: close * 0.9 };
+    });
+    for (const sample of [bars, bars.map((b, i) => ({ ...bars[125-i]!, time: b.time }))]) {
+      const c = computeChannel(sample, 126, '6개월')!;
+      expect(c.logarithmic).toBe(true);
+      expect(c.summary).toContain('로그');
+      expect(c.lowerEnd).toBeCloseTo(sample.at(-1)!.low, 7);
+      expect(c.distanceToLowerPct).toBeCloseTo(-10);
+      for (const i of [0, 30, 62, 90, 125]) {
+        expect(c.upperStart * (c.upperEnd / c.upperStart) ** (i / 125)).toBeCloseTo(sample[i]!.high, 7);
+      }
+    }
+    expect(computeChannel([{ ...bars[0]!, low: 0 }, ...bars.slice(1)],126,'6개월')).toBeNull();
+  });
+
   it('aggregates daily bars accurately into weekly and monthly OHLCV bars', () => {
     const bars = buildWeekdayBars(45, (i) => ({ close: 100 + i, volume: 1000 }));
     const weekly = aggregateOhlcvBars(bars, '1W');

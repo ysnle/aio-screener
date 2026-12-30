@@ -412,10 +412,15 @@ export function WorkbenchCandleCanvas({
           lastValueVisible: false,
           crosshairMarkerVisible: false,
         });
-        line.setData([
-          { time: channel.startTime as Time, value: p1 },
-          { time: channel.endTime as Time, value: p2 },
-        ]);
+        // Sample the fitted curve at each bar: a straight segment on a log axis
+        // would imply geometric interpolation even for a linear price fit.
+        line.setData(bars.slice(-channel.lookbackBars).map((bar, i) => {
+          const t = i / (channel.lookbackBars - 1);
+          const value = channel.logarithmic
+            ? Math.exp((1 - t) * Math.log(p1) + t * Math.log(p2))
+            : p1 + (p2 - p1) * t;
+          return { time: bar.time as Time, value };
+        }));
       };
       addSeg(channel.upperStart, channel.upperEnd, accentColor, LineStyle.Solid);
       addSeg(channel.midStart, channel.midEnd, accentColor, LineStyle.Dotted);

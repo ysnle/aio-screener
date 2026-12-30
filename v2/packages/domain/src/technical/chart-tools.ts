@@ -10,6 +10,7 @@ export interface ChartLinePoint {
 
 export interface ChannelResult {
   readonly kind: 'channel';
+  readonly logarithmic: boolean;
   readonly label: string;
   readonly lookbackBars: number;
   readonly startTime: IsoDay;
@@ -236,6 +237,15 @@ export function computeChannel(
   // A selected horizon describes the entire regression sample, including in AI facts.
   if (!Number.isSafeInteger(lookbackBars) || lookbackBars < 15 || bars.length < lookbackBars) return null;
   const slice = bars.slice(-lookbackBars);
+  if (slice.some(b => ![b.low, b.high, b.close].every(x => Number.isFinite(x) && x > 0)
+      || b.low > b.close || b.close > b.high)) return null;
+  return fitChannel(slice, label, false);
+}
+
+function fitChannel(slice: readonly OhlcvBar[], horizon: string, logarithmic: boolean): ChannelResult | null {
+  const label = logarithmic ? horizon + ' 로그' : horizon;
+  const transform = logarithmic ? Math.log : (value: number) => value;
+  const price = logarithmic ? Math.exp : (value: number) => value;
   const n = slice.length;
   const first = slice[0];
   const last = slice[n - 1];
@@ -246,7 +256,7 @@ export function computeChannel(
   let sumXY = 0;
   let sumXX = 0;
   for (let i = 0; i < n; i += 1) {
-    const y = slice[i]!.close;
+    const y = transform(slice[i]!.close);
     sumX += i;
     sumY += y;
     sumXY += i * y;
@@ -256,7 +266,8 @@ export function computeChannel(
   if (denom === 0) return null;
   const slope = (n * sumXY - sumX * sumY) / denom;
   const intercept = (sumY - slope * sumX) / n;
-  const meanY = sumY / n;
+  // Score both models in price space so the auto selector compares like with like.
+  const meanY = logarithmic ? slice.reduce((total, b) => total + b.close, 0) / n : sumY / n;
 
   let ssTot = 0;
   let ssRes = 0;
@@ -266,20 +277,26 @@ export function computeChannel(
     const bar = slice[i]!;
     const mid = intercept + slope * i;
     ssTot += (bar.close - meanY) ** 2;
-    ssRes += (bar.close - mid) ** 2;
-    const upDiff = bar.high - mid;
-    const lowDiff = bar.low - mid;
+    ssRes += (bar.close - price(mid)) ** 2;
+    const upDiff = transform(bar.high) - mid;
+    const lowDiff = transform(bar.low) - mid;
     if (upDiff > maxUpper) maxUpper = upDiff;
     if (lowDiff < maxLower) maxLower = lowDiff;
   }
 
   const rSquared = ssTot > 0 ? Math.max(0, Math.min(1, 1 - ssRes / ssTot)) : 0;
-  const midStart = intercept;
-  const midEnd = intercept + slope * (n - 1);
-  const upperStart = Math.max(0.0001, midStart + maxUpper);
-  const upperEnd = Math.max(0.0001, midEnd + maxUpper);
-  const lowerStart = Math.max(0.0001, midStart + maxLower);
-  const lowerEnd = Math.max(0.0001, midEnd + maxLower);
+  const end = intercept + slope * (n - 1);
+  const midStart = price(intercept);
+  const midEnd = price(end);
+  const upperStart = price(intercept + maxUpper);
+  const upperEnd = price(end + maxUpper);
+  const lowerStart = price(intercept + maxLower);
+  const lowerEnd = price(end + maxLower);
+  // Clamping one endpoint changes the slope and can put the line inside the candles.
+  // Refit the same sample in log prices, with multiplicative high/low offsets.
+  if (![lowerStart, lowerEnd, upperStart, upperEnd, midStart, midEnd].every(x => x > 0 && Number.isFinite(x))) {
+    return logarithmic ? null : fitChannel(slice, horizon, true);
+  }
 
   const changePct = midStart > 0 ? ((midEnd - midStart) / midStart) * 100 : 0;
   const direction: ChannelResult['direction'] =
@@ -288,20 +305,22 @@ export function computeChannel(
   const distanceToLowerPct = ((lowerEnd - last.close) / last.close) * 100;
   const distanceToUpperPct = ((upperEnd - last.close) / last.close) * 100;
   const fitWarning = rSquared < 0.28 ? '추세선 적합도가 낮아 참고용으로만 확인하세요' : null;
-  const summary = `${label} ${dirKo} ${fmtPriceCompact(lowerEnd)} — ${fmtPriceCompact(upperEnd)} · 하단 이탈까지 ${distanceToLowerPct.toFixed(1)}%`;
+  const display = (x: number) => x < 1 ? Number(x.toPrecision(4)).toString() : fmtPriceCompact(x);
+  const summary = `${label} ${dirKo} ${display(lowerEnd)} — ${display(upperEnd)} · 하단 이탈까지 ${distanceToLowerPct.toFixed(1)}%`;
 
   return {
     kind: 'channel',
+    logarithmic,
     label,
     lookbackBars: n,
     startTime: first.time,
     endTime: last.time,
-    upperStart: roundPrice(upperStart),
-    upperEnd: roundPrice(upperEnd),
-    lowerStart: roundPrice(lowerStart),
-    lowerEnd: roundPrice(lowerEnd),
-    midStart: roundPrice(midStart),
-    midEnd: roundPrice(midEnd),
+    upperStart,
+    upperEnd,
+    lowerStart,
+    lowerEnd,
+    midStart,
+    midEnd,
     direction,
     rSquared: Math.round(rSquared * 100) / 100,
     distanceToLowerPct: Math.round(distanceToLowerPct * 10) / 10,

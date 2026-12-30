@@ -328,10 +328,14 @@ export function StockChartWorkbench({
     const notes: Array<{ readonly text: string; readonly warn?: boolean }> = [];
     if (channel) {
       notes.push({ text: tfLabel + ' ' + channel.lookbackBars + '봉 · ' + channel.summary });
+      if (channel.logarithmic) notes.push({ text: '직선 채널의 하단이 0 이하가 되어 같은 기간의 가격 변동률을 반영하는 로그 채널로 계산했습니다.' });
       if (channel.fitWarning) notes.push({ text: channel.fitWarning, warn: true });
     }
     if (channelMode !== 'none' && !channel) {
-      notes.push({ text: '채널 계산에 ' + (channelWindow?.[0] ?? 15) + '봉 이상 필요합니다 (현재 ' + activeBars.length + '봉)', warn: true });
+      const required = channelWindow?.[0] ?? 15;
+      notes.push({ text: activeBars.length < required
+        ? '채널 계산에 ' + required + '봉 이상 필요합니다 (현재 ' + activeBars.length + '봉)'
+        : '고가·저가·종가의 범위를 확인할 수 없어 채널 계산을 보류했습니다.', warn: true });
     }
     if (ascendingLine) {
       notes.push({ text: ascendingLine.summary, warn: ascendingLine.broken });

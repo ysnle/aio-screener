@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3150 - v61.22 - 급락 종목의 회귀 채널이 0과 -100%를 가짜 경계로 표시 (2026-12-30)
+
+- symptom/reproduction: TYGO 126봉 하단이 0.00, 이탈 거리가 -100.0%로 표시됐다.
+- root_cause: 회귀 채널의 음수 끝점을 임의의 양수로 잘라 기울기와 경계를 왜곡했다. 로그 축의 직선도 양 끝점만 보간했다.
+- fix: 가격 기준 회귀가 양의 범위를 벗어나면 동일 기간 로그 가격으로 재적합하고, 선택 시 가격 단위 적합도를 비교한다. 봉마다 모형에 맞는 위치를 그리고 화면과 AI 근거에서 로그 채널임을 밝힌다.
+- violated_rule: P3141 차트 기간과 계산 기준 일치
+- prevention: 급등·급락, 유효하지 않은 저가, 양의 경계와 중간점 회귀 테스트
+- verification/residual: 실시세 TYGO 재현과 재계산, 타입 검사, 단위 테스트와 브라우저 검증
+- files: v2/apps/web/src/components/charts/StockChartWorkbench.tsx, v2/apps/web/src/components/charts/WorkbenchCandleCanvas.tsx, v2/packages/domain/src/technical/chart-tools.test.ts, v2/packages/domain/src/technical/chart-tools.ts
+
 ## P3149 - v61.22 - 확장 종목 시세 제한 시 공시 조회까지 중단 (2026-12-30)
 
 - symptom/reproduction: 2026-12-29 확장 시세 요청에서 429가 이어지고 종목 등록과 별도로 존재하는 공시도 보이지 않았다.
