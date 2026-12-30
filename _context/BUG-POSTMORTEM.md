@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3151 - v61.22 - TSM의 최신 연결 연차보고서와 기계 수집본 시차 (2026-12-30)
+
+- symptom/reproduction: 대만달러 자동 수집본이 2024년으로 끝나 2025년 결산은 공시 링크만 있었다.
+- root_cause: 자동 집계의 연간 계정이 늦을 때 이후 연차보고서의 검증된 해설을 구분해 연결하지 못했다.
+- fix: TSMC의 연차보고서와 SEC에 제출한 연결재무제표를 대조했다. 확인한 결산 해설을 재무 탭에서 분리하고 종목·법인·통화가 일치하며 자동 결산이 더 오래된 경우만 표시한다.
+- violated_rule: P3142 해외 기업의 공시 근거 연결
+- prevention: 연간 자동 자료가 따라잡거나 법인·통화가 다르면 해설을 표시하지 않는 회귀 검사
+- verification/residual: 타입 검사와 단위 테스트, 브라우저 원문 링크와 실적 확인
+- files: v2/apps/web/src/pages/stock/CompanySnapshot.tsx, v2/apps/web/src/pages/stock/issuer-guide.test.ts, v2/apps/web/src/pages/stock/issuer-guide.ts, v2/apps/web/src/pages/stock/issuer-guides.json
+
 ## P3150 - v61.22 - 급락 종목의 회귀 채널이 0과 -100%를 가짜 경계로 표시 (2026-12-30)
 
 - symptom/reproduction: TYGO 126봉 하단이 0.00, 이탈 거리가 -100.0%로 표시됐다.

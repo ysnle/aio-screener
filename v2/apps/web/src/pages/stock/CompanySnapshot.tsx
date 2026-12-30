@@ -1,4 +1,4 @@
-import { issuerGuide } from './issuer-guide';
+import { issuerGuide, newerAnnualNote } from './issuer-guide';
 import { isListedProduct } from './EvidenceLens';
 import type { FinancialPeriod, ScreenerStockRow, StockDossier } from '@aio/contracts';
 import type { FundamentalCard, StockTechnicals } from './stock-metrics';
@@ -115,6 +115,8 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
   }
   const kr = dossier.market === 'KR';
   const guide = issuerGuide(dossier);
+  const annualNote = !openFinancials && reported && newerAnnualNote(dossier.symbol, dossier.profile.secCik,
+    reported.currency, [reported.periodEnd, latest?.periodEnd ?? ''].sort().at(-1)!);
   const localListing = /\.(T|TW)$/.test(dossier.symbol);
   const source = kr ? 'https://dart.fss.or.kr/dsab002/main.do?autoSearch=true&textCrpNm=' + encodeURIComponent(dossier.symbol.split('.')[0]!)
     : 'https://www.sec.gov/edgar/browse/?CIK=' + encodeURIComponent(dossier.symbol);
@@ -140,6 +142,15 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
       {!openFinancials && <p className="m-0 px-4 pt-3 text-[13px] leading-relaxed text-[var(--text-secondary)] sm:px-5">
         공시와 조사 자료는 각 항목의 날짜 기준입니다. {dossier.reverseDcfInputs.state === 'ready' && '아래 역 DCF는 가정을 바꿀 때마다 다시 계산합니다.'}
       </p>}
+      {annualNote && <aside className="space-y-2 px-4 py-4 text-[14px] leading-relaxed sm:px-5" aria-label="연차보고서 대조">
+        <h3 className="m-0 text-[15px] font-bold">{annualNote.end} 연간 실적 · {annualNote.currency}</h3>
+        <p className="m-0 max-w-[90ch]">{annualNote.text}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--text-secondary)]">
+          <a className="text-[var(--accent)]" href={annualNote.issuer} target="_blank" rel="noreferrer">회사 연차보고서 ↗</a>
+          <a className="text-[var(--accent)]" href={annualNote.filing} target="_blank" rel="noreferrer">SEC 제출 연결재무제표 ↗</a>
+          <span>{annualNote.checked} 원문 대조 · 가치평가 계산에서 제외</span>
+        </div>
+      </aside>}
       {lines.map(([title, items], i) => (
         <div key={title} className={'space-y-3 p-4 sm:px-5 ' + (i ? 'border-t border-[var(--border-subtle)]' : openFinancials ? '' : 'bg-[var(--accent-soft)]')}>
           <h3 className="m-0 text-[13px] font-semibold text-[var(--accent)]">{title}</h3>
