@@ -1,4 +1,5 @@
 import { directionClass, formatSignedPct } from '@/lib/format';
+import { computeDivergingScale, divergingBarGeometry } from './diverging-scale';
 
 export interface DivergingBarItem {
   readonly id: string;
@@ -24,12 +25,12 @@ export function DivergingBarChart({ items, unit = '%', emptyText = '표시할 �
     );
   }
 
-  const maxAbs = Math.max(0.5, ...validItems.map((item) => Math.abs(item.value)));
+  const scale = computeDivergingScale(validItems.map((item) => item.value));
 
   return (
     <div className="flex flex-col gap-2">
       {validItems.map((item) => {
-        const pctWidth = item.value === 0 ? 0 : Math.min(100, (Math.abs(item.value) / maxAbs) * 100);
+        const geom = divergingBarGeometry(item.value, scale);
         const positive = item.value >= 0;
         const barColor = item.value > 0 ? 'var(--dir-up)' : item.value < 0 ? 'var(--dir-down)' : 'var(--dir-flat)';
         const safeVal = Math.abs(item.value) < 1e-9 ? 0 : item.value;
@@ -42,23 +43,28 @@ export function DivergingBarChart({ items, unit = '%', emptyText = '표시할 �
               {item.subLabel ? <div className="truncate text-[11px] text-[var(--text-muted)]">{item.subLabel}</div> : null}
             </div>
             <div className="relative flex h-6 items-center">
-              <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[var(--border-strong)]" aria-hidden="true" />
-              <div className="flex w-1/2 justify-end pr-0.5">
-                {!positive ? (
-                  <div
-                    className="h-3.5 rounded-l-[3px] transition-all"
-                    style={{ width: `${pctWidth}%`, backgroundColor: barColor, opacity: 0.85 }}
-                  />
-                ) : null}
-              </div>
-              <div className="flex w-1/2 justify-start pl-0.5">
-                {positive ? (
-                  <div
-                    className="h-3.5 rounded-r-[3px] transition-all"
-                    style={{ width: `${pctWidth}%`, backgroundColor: barColor, opacity: 0.85 }}
-                  />
-                ) : null}
-              </div>
+              <div
+                className="pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-[var(--bg-subtle)]/75"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute top-0 bottom-0 z-10 w-px bg-[var(--border-strong)]"
+                style={{ left: `${scale.zeroPct}%` }}
+                aria-hidden="true"
+              />
+              {geom.widthPct > 0 ? (
+                <div
+                  className={`absolute top-1/2 h-3.5 -translate-y-1/2 transition-all ${
+                    positive ? 'rounded-r-[3px]' : 'rounded-l-[3px]'
+                  }`}
+                  style={{
+                    left: `${geom.leftPct}%`,
+                    width: `${Math.max(1.5, geom.widthPct)}%`,
+                    backgroundColor: barColor,
+                    opacity: 0.88,
+                  }}
+                />
+              ) : null}
             </div>
             <div className={`tabular pl-2 text-right text-[12px] font-semibold ${directionClass(item.value)}`}>
               {formatted}

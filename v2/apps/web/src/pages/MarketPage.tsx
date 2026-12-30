@@ -169,6 +169,7 @@ export function MarketPage({
               reading={brief?.screenReadings?.breadth}
               breadthAxis={brief?.marketRegime.axes.find((a) => a.axis === 'breadth')}
               krFlows={brief?.krInvestorFlows}
+              screenerRows={screenerResource?.data?.core.rows ?? []}
               onAskAi={onAskAi ? (p) => onAskAi('breadth', p) : undefined}
             />
           </DataBoundary>

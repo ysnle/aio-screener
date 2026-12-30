@@ -17,6 +17,7 @@ import { currentBrief } from '@aio/domain';
 import { quoteStatus } from '@/lib/quote-status';
 import { AppShell } from '@/components/AppShell';
 import type { AiOpenRequest } from '@/components/AiDrawer';
+import { SelectionAiPopover } from '@/components/SelectionAiPopover';
 import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { TodayPage } from '@/pages/TodayPage';
 import { applyDocumentPreferences, useVaultStore } from '@/store/vault';
@@ -331,6 +332,8 @@ function WorkspaceRouter() {
         </Suspense>
       </AppShell>
 
+      <SelectionAiPopover onAskAi={(prompt) => openAiWithContext(undefined, prompt)} />
+
       {paletteOpen ? (
         <Suspense fallback={null}>
           <CommandPalette
@@ -338,6 +341,8 @@ function WorkspaceRouter() {
             onClose={() => setPaletteOpen(false)}
             stocks={combined}
             library={libraryResource.data}
+            brief={briefResource.data}
+            onAskAi={(prompt) => openAiWithContext(undefined, prompt)}
           />
         </Suspense>
       ) : null}

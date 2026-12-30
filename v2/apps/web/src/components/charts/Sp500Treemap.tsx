@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, X, ZoomIn } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Search, X, ZoomIn } from 'lucide-react';
 import type { Sp500MapItem } from '@aio/contracts';
+import { useResearchCohortStore } from '@/lib/research-cohort';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { formatPrice, formatSignedPct } from '@/lib/format';
 import { SignedPctText } from '../StatusBadge';
@@ -161,10 +163,13 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
   const navigate = useNavigate();
   const dirPalette = useVaultStore((s) => s.dirPalette);
   const theme = useVaultStore((s) => s.theme);
+  const universe = useUserUniverse();
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
 
   const [horizon, setHorizon] = useState<MapHorizon>('1d');
   const [selectedSector, setSelectedSector] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [highlightMyOnly, setHighlightMyOnly] = useState(false);
   const [hovered, setHovered] = useState<Sp500MapItem | null>(null);
 
   const spec = HORIZON_SPECS[horizon];
@@ -331,6 +336,26 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
     ).length;
   }, [activeRows, q]);
 
+  const myMapOverlap = useMemo(() => {
+    let heldCount = 0;
+    let watchedCount = 0;
+    for (const r of activeRows) {
+      const sym = r.symbol.toUpperCase();
+      if (universe.heldMap.has(sym)) heldCount += 1;
+      else if (universe.watchedSet.has(sym)) watchedCount += 1;
+    }
+    return { heldCount, watchedCount, total: heldCount + watchedCount };
+  }, [activeRows, universe.heldMap, universe.watchedSet]);
+
+  const openStockFromMap = (item: Sp500MapItem, sectorPeers: readonly Sp500MapItem[]) => {
+    setCohort({
+      label: `S&P 500 · ${item.sectorKo}`,
+      backTo: '/market?tab=themes',
+      symbols: sectorPeers.slice(0, 30).map((p) => p.symbol),
+    });
+    navigate(`/stock/${encodeURIComponent(item.symbol)}`);
+  };
+
   if (items.length === 0) return null;
 
   return (
@@ -411,6 +436,31 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
               </option>
             ))}
           </select>
+
+          {selectedSector !== 'ALL' ? (
+            <Link
+              to={`/screener?market=US&sector=${encodeURIComponent(selectedSector)}`}
+              className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+            >
+              <span>스크리너에서 보기</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          ) : null}
+
+          {myMapOverlap.total > 0 ? (
+            <button
+              type="button"
+              aria-pressed={highlightMyOnly}
+              onClick={() => setHighlightMyOnly((v) => !v)}
+              className={`h-8 cursor-pointer rounded-[var(--radius-control)] border px-2.5 text-[11.5px] font-semibold ${
+                highlightMyOnly
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)]'
+              }`}
+            >
+              내 종목 강조 ({myMapOverlap.total})
+            </button>
+          ) : null}
 
           <div className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5">
             {(['1d', '5d', '20d', '3m'] as const).map((h) => {
@@ -534,8 +584,12 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
               {tiles.map((t) => {
                 const ret = valueOf(t.item);
                 const col = tilePaletteColor(ret, spec.steps, dirPalette, theme);
-                const isMatch = q.length > 0 && (t.item.symbol.toUpperCase().includes(q) || t.item.name.toUpperCase().includes(q));
-                const isDimmed = q.length > 0 && !isMatch;
+                const symUpper = t.item.symbol.toUpperCase();
+                const isHeld = universe.heldMap.has(symUpper);
+                const isWatched = universe.watchedSet.has(symUpper);
+                const isMine = isHeld || isWatched;
+                const isMatch = q.length > 0 && (symUpper.includes(q) || t.item.name.toUpperCase().includes(q));
+                const isDimmed = (q.length > 0 && !isMatch) || (highlightMyOnly && !isMine);
                 const localLeft = ((t.x - box.x) / box.w) * 100;
                 const localTop = ((t.y - box.y) / box.h) * 100;
                 const localW = (t.w / box.w) * 100;
@@ -553,7 +607,7 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
                     type="button"
                     onMouseEnter={() => setHovered(t.item)}
                     onFocus={() => setHovered(t.item)}
-                    onClick={() => navigate(`/stock/${encodeURIComponent(t.item.symbol)}`)}
+                    onClick={() => openStockFromMap(t.item, box.item.rows)}
                     style={{
                       left: `${localLeft}%`,
                       top: `${localTop}%`,
@@ -561,15 +615,28 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
                       height: `${localH}%`,
                       backgroundColor: col.bg,
                       color: col.text,
-                      opacity: isDimmed ? 0.22 : 1,
+                      opacity: isDimmed ? 0.16 : 1,
+                      filter: isDimmed ? 'grayscale(45%)' : undefined,
                     }}
-                    className={`absolute box-border flex cursor-pointer flex-col items-center justify-center overflow-hidden border p-0 text-center transition-opacity hover:z-20 hover:brightness-110 ${
+                    className={`absolute box-border flex cursor-pointer flex-col items-center justify-center overflow-hidden border p-0 text-center duration-75 hover:z-20 hover:brightness-110 ${
                       isMatch
                         ? 'z-30 border-2 border-amber-300 ring-2 ring-amber-400/70'
-                        : 'border-black/25'
+                        : isHeld
+                          ? 'z-10 border-[1.5px] border-cyan-200 ring-1 ring-inset ring-white/80'
+                          : isWatched && highlightMyOnly
+                            ? 'z-10 border-[1.5px] border-amber-200'
+                            : 'border-black/25'
                     }`}
-                    title={`${t.item.symbol} (${t.item.name}) · ${t.item.sectorKo} · 비중 ${t.item.weightPct.toFixed(2)}% · ${spec.label} ${ret !== null ? formatSignedPct(ret) : '—'}`}
+                    title={`${t.item.symbol} (${t.item.name})${isHeld ? ' · 보유중' : isWatched ? ' · 관심종목' : ''} · ${t.item.sectorKo} · 비중 ${t.item.weightPct.toFixed(2)}% · ${spec.label} ${ret !== null ? formatSignedPct(ret) : '—'}`}
                   >
+                    {isMine && t.w >= 20 && t.h >= 16 ? (
+                      <span
+                        className={`pointer-events-none absolute right-1 top-1 h-1.5 w-1.5 rounded-full shadow-xs ${
+                          isHeld ? 'bg-cyan-200 ring-1 ring-black/40' : 'bg-amber-300 ring-1 ring-black/40'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     {showTicker ? (
                       <span
                         className="max-w-full truncate px-0.5 font-mono font-bold leading-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
@@ -605,6 +672,15 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
           <>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono font-bold text-[var(--text-primary)]">{hovered.symbol}</span>
+              {universe.heldMap.has(hovered.symbol.toUpperCase()) ? (
+                <span className="rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent-ink)]">
+                  보유 {universe.heldMap.get(hovered.symbol.toUpperCase())!.qty.toLocaleString('en-US')}주
+                </span>
+              ) : universe.watchedSet.has(hovered.symbol.toUpperCase()) ? (
+                <span className="rounded bg-[var(--status-warn-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-warn)]">
+                  관심
+                </span>
+              ) : null}
               <span className="font-medium text-[var(--text-secondary)]">{hovered.name}</span>
               <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-muted)]">
                 {hovered.sectorKo}

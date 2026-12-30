@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { CashBalance, CurrencyCode, DailyBrief, FxLeg, TradeRecord } from '@aio/contracts';
+import type { CashBalance, CurrencyCode, DailyBrief, FxLeg, ScreenerStockRow, ThesisNote, TradeRecord } from '@aio/contracts';
 import {
   computeTargetWeightRebalance,
   kstWallClock,
@@ -20,6 +20,7 @@ import {
   formatShortDate,
   sectorLabelKo,
 } from '@/lib/format';
+import { useResearchCohortStore } from '@/lib/research-cohort';
 
 export interface PortfolioDiagnostics {
   readonly above50: number;
@@ -41,6 +42,8 @@ interface PortfolioHoldingsTabProps {
   readonly draft: ReturnType<typeof useCashDraft>;
   readonly valuation: PortfolioValuation;
   readonly diagnostics: PortfolioDiagnostics;
+  readonly rowsBySymbol?: ReadonlyMap<string, ScreenerStockRow>;
+  readonly activeTheses?: readonly ThesisNote[];
   readonly activeFx: readonly FxLeg[];
   readonly displayCurrency: 'USD' | 'KRW';
   readonly examplePreview: boolean;
@@ -51,14 +54,39 @@ export function PortfolioHoldingsTab({
   draft,
   valuation,
   diagnostics,
+  rowsBySymbol,
+  activeTheses = [],
   activeFx,
   displayCurrency,
   examplePreview,
   onUpsertCash,
 }: PortfolioHoldingsTabProps) {
   const { cashInput, setCashInput, cashCurrency, setCashCurrency } = draft;
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
   const [targetWeightInputs, setTargetWeightInputs] = useState<Record<string, string>>({});
   const [targetCashInput, setTargetCashInput] = useState<string | null>(null);
+
+  const thesisInfoBySymbol = useMemo(() => {
+    const today = kstWallClock(Date.now()).date;
+    const map = new Map<string, { count: number; due: boolean }>();
+    for (const note of activeTheses) {
+      if (note.status !== 'active') continue;
+      const sym = note.symbol.trim().toUpperCase();
+      const cur = map.get(sym) ?? { count: 0, due: false };
+      cur.count += 1;
+      if (note.nextCheckDate && note.nextCheckDate <= today) cur.due = true;
+      map.set(sym, cur);
+    }
+    return map;
+  }, [activeTheses]);
+
+  const earningDateBySymbol = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const ev of diagnostics.upcomingEarnings) {
+      if (ev.symbol) map.set(ev.symbol.toUpperCase(), ev.date);
+    }
+    return map;
+  }, [diagnostics.upcomingEarnings]);
 
   const rebalanceItems = useMemo(() => {
     return valuation.holdings.map((pos) => {
@@ -137,15 +165,59 @@ export function PortfolioHoldingsTab({
                 const w = valuation.showConcentration ? valuation.concentration.weights[pos.symbol] : null;
                 const fx = resolveFxRate(activeFx, pos.currency, displayCurrency, valuation.asOfMs);
                 const mvDisplay = pos.marketValue !== null && fx.ok ? pos.marketValue * fx.rate : null;
+                const symUp = pos.symbol.toUpperCase();
+                const marketRow = rowsBySymbol?.get(symUp) ?? null;
+                const thesisInfo = thesisInfoBySymbol.get(symUp);
+                const earnDate = earningDateBySymbol.get(symUp);
+                const trendBadge =
+                  marketRow && marketRow.vs50 !== null && marketRow.vs200 !== null
+                    ? marketRow.vs50 > 0 && marketRow.vs200 > 0
+                      ? { label: '50·200↑', tone: 'good' as const }
+                      : marketRow.vs200 < 0
+                        ? { label: '200일↓', tone: 'bad' as const }
+                        : { label: '50일↓', tone: 'warn' as const }
+                    : null;
                 return (
                   <tr key={`${pos.symbol}-${pos.currency}`} className="hover:bg-[var(--bg-subtle)]">
                     <td className="py-2 pr-3">
-                      <Link
-                        to={`/stock/${encodeURIComponent(pos.symbol)}`}
-                        className="font-mono font-bold text-[var(--accent)] no-underline hover:underline"
-                      >
-                        {pos.symbol}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link
+                          to={`/stock/${encodeURIComponent(pos.symbol)}`}
+                          onClick={() =>
+                            setCohort({
+                              label: examplePreview ? '예시 포트폴리오' : '보유 포트폴리오',
+                              backTo: '/portfolio',
+                              symbols: valuation.holdings.map((h) => h.symbol),
+                            })
+                          }
+                          className="font-mono font-bold text-[var(--accent)] no-underline hover:underline"
+                        >
+                          {pos.symbol}
+                        </Link>
+                        {trendBadge ? (
+                          <StatusBadge tone={trendBadge.tone} className="px-1.5 py-0 text-[9.5px]">
+                            {trendBadge.label}
+                          </StatusBadge>
+                        ) : null}
+                        {marketRow && marketRow.cautionFlags.length > 0 ? (
+                          <StatusBadge
+                            tone="warn"
+                            className="px-1.5 py-0 text-[9.5px]"
+                          >
+                            주의 {marketRow.cautionFlags.length}
+                          </StatusBadge>
+                        ) : null}
+                        {earnDate ? (
+                          <StatusBadge tone="warn" className="px-1.5 py-0 text-[9.5px]">
+                            실적 {formatShortDate(earnDate)}
+                          </StatusBadge>
+                        ) : null}
+                        {thesisInfo ? (
+                          <StatusBadge tone={thesisInfo.due ? 'warn' : 'muted'} className="px-1.5 py-0 text-[9.5px]">
+                            {thesisInfo.due ? '점검 도래' : '논지'}
+                          </StatusBadge>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-2 py-2 text-right">{pos.qty.toLocaleString('en-US')}</td>
                     <td className="px-2 py-2 text-right text-[var(--text-secondary)]">

@@ -35,6 +35,7 @@ export const SECONDARY_COL_IDS = new Set(['ret1m', 'ret3m', 'rsi', 'pe', 'opMarg
 
 interface BuildColumnsOptions {
   readonly watchedSet: ReadonlySet<string>;
+  readonly heldSet?: ReadonlySet<string>;
   readonly compareSymbols: readonly string[];
   readonly comparable: boolean;
   readonly onToggleWatch: (symbol: string) => void;
@@ -43,6 +44,7 @@ interface BuildColumnsOptions {
 
 export function buildScreenerColumns({
   watchedSet,
+  heldSet,
   compareSymbols,
   comparable,
   onToggleWatch,
@@ -94,21 +96,29 @@ export function buildScreenerColumns({
       id: 'symbol',
       accessorFn: (r) => r.stock.symbol,
       header: '종목',
-      cell: ({ row }) => (
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
-              {row.original.stock.symbol}
-            </span>
-            {row.original.stock.cautionFlags.length > 0 ? (
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]" title="주의 표시 있음" />
+      cell: ({ row }) => {
+        const isHeld = heldSet?.has(row.original.stock.symbol.toUpperCase()) ?? false;
+        return (
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono text-[12.5px] font-bold text-[var(--text-primary)]">
+                {row.original.stock.symbol}
+              </span>
+              {isHeld ? (
+                <span className="shrink-0 rounded-[4px] bg-[var(--accent-soft)] px-1 py-0 text-[9.5px] font-bold text-[var(--accent)]">
+                  보유
+                </span>
+              ) : null}
+              {row.original.stock.cautionFlags.length > 0 ? (
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]" title="주의 표시 있음" />
+              ) : null}
+            </div>
+            {row.original.stock.name && row.original.stock.name !== row.original.stock.symbol ? (
+              <div className="truncate text-[11px] text-[var(--text-secondary)]">{row.original.stock.name}</div>
             ) : null}
           </div>
-          {row.original.stock.name && row.original.stock.name !== row.original.stock.symbol ? (
-            <div className="truncate text-[11px] text-[var(--text-secondary)]">{row.original.stock.name}</div>
-          ) : null}
-        </div>
-      ),
+        );
+      },
     },
     {
       id: 'price',
