@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-31T11:51:50.021Z",
-  "attemptedAt": "2026-12-31T11:51:50.021Z",
-  "lastSuccessfulAt": "2026-12-31T11:51:50.021Z",
+  "generatedAt": "2026-12-31T12:22:09.619Z",
+  "attemptedAt": "2026-12-31T12:22:09.619Z",
+  "lastSuccessfulAt": "2026-12-31T12:22:09.619Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-17T11:51:44.026Z",
-  "until": "2026-12-31T11:51:44.026Z",
+  "since": "2026-12-17T12:22:03.882Z",
+  "until": "2026-12-31T12:22:03.882Z",
   "current24hWindow": {
     "start": "2026-12-29T23:00:00.000Z",
     "end": "2026-12-30T23:00:00.000Z",
@@ -85,22 +85,22 @@
       "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 854,
+      "count": 853,
       "freshCount": 40,
-      "eligibleTextCount": 832,
+      "eligibleTextCount": 831,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72840
+      "lastPostId": 72843
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 162,
+      "count": 161,
       "freshCount": 20,
-      "eligibleTextCount": 162,
+      "eligibleTextCount": 161,
       "selectedCount": 116,
       "error": null,
       "failingSince": null,
@@ -108,12 +108,12 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 2,
+      "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 666,
-      "freshCount": 40,
-      "eligibleTextCount": 665,
+      "count": 665,
+      "freshCount": 20,
+      "eligibleTextCount": 664,
       "selectedCount": 129,
       "error": null,
       "failingSince": null,
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1682,
-  "retainedItemCount": 421,
+  "count": 1679,
+  "retainedItemCount": 413,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1682,
-    "eligibleTextCount": 1659,
+    "observedCount": 1679,
+    "eligibleTextCount": 1656,
     "mediaOnlyCount": 23,
     "mediaAttachedCount": 649,
     "photoPostCount": 541,
     "documentPostCount": 3,
     "imageOnlyCount": 2,
-    "highSignalCount": 361,
-    "broadSignalCount": 706,
+    "highSignalCount": 360,
+    "broadSignalCount": 704,
     "selectedRawCount": 365,
     "selectedEligibleCount": 365,
     "selectedRawCoveragePct": 22,
@@ -160,37 +160,39 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "semi": 471,
-    "market-note": 689,
-    "equity": 71,
-    "geo": 218,
-    "japan": 63,
-    "macro": 269,
+    "market-note": 688,
+    "semi": 469,
+    "optical": 9,
     "power": 213,
+    "ai-policy": 212,
+    "macro": 268,
+    "geo": 218,
+    "equity": 70,
+    "japan": 63,
     "healthcare": 74,
-    "ai-policy": 213,
-    "earnings": 144,
+    "earnings": 142,
     "kr-market": 59,
     "flows": 35,
     "media-only": 22,
     "credit": 55,
-    "optical": 8,
     "insider": 1
   },
   "tickerCounts": {
-    "005930.KS": 46,
+    "NVDA": 160,
+    "TSLA": 32,
+    "COHR": 1,
+    "005930.KS": 47,
+    "009150.KS": 4,
     "AMD": 22,
     "PLTR": 9,
     "AMAT": 2,
-    "TSLA": 31,
     "GOOG": 61,
     "AMZN": 33,
     "PANW": 1,
     "FTNT": 3,
     "NET": 1,
-    "NVDA": 160,
     "AAPL": 8,
-    "MU": 67,
+    "MU": 65,
     "RBRK": 2,
     "ADBE": 2,
     "CRM": 2,
@@ -205,7 +207,7 @@
     "VZ": 1,
     "T": 3,
     "TSM": 30,
-    "000660.KS": 40,
+    "000660.KS": 39,
     "GOOGL": 2,
     "JD": 1,
     "DB": 2,
@@ -232,7 +234,6 @@
     "HOOD": 1,
     "BKNG": 1,
     "MTCH": 1,
-    "009150.KS": 3,
     "RKLB": 2,
     "INTC": 2,
     "WMT": 1,
@@ -262,24 +263,24 @@
     "LSCC": 1
   },
   "themes": [
-    "Market Notes (689 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:...",
-    "Semiconductors/Memory (471 posts in 14-day research window): >>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체...",
-    "Macro/Rates (269 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀. 쿠바는 미국과의 공식 대화가 없다고 강조했으며, 미국 정보당국은 쿠바 정권이 견고하게 유지되고 있다고...",
+    "Market Notes (688 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:...",
+    "Semiconductors/Memory (469 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서...",
+    "Macro/Rates (268 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀. 쿠바는 미국과의 공식 대화가 없다고 강조했으며, 미국 정보당국은 쿠바 정권이 견고하게 유지되고 있다고...",
     "Geopolitics (218 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의...",
     "AI Power/Grid (213 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "AI Policy/Export Controls (213 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
-    "Earnings/Corporate (144 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "AI Policy/Export Controls (212 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
+    "Earnings/Corporate (142 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (74 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 부동산 · American Healthcare REIT · American Tower · Janus Living · National Healthcare Properties..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
       "count": 160,
-      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
       "key": "MU",
-      "count": 67,
+      "count": 65,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     },
     {
@@ -289,12 +290,12 @@
     },
     {
       "key": "005930.KS",
-      "count": 46,
-      "text": ">>2026년 글로벌 시장의 가장 극적인 12대 거래 (중국언론) • AI 투자 천재의 몰락: 25세 독일 출신 투자자 레오폴트 아셴브레너의 Situational Awareness LP는 SK hynix 등..."
+      "count": 47,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
       "key": "000660.KS",
-      "count": 40,
+      "count": 39,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의..."
     },
     {
@@ -304,8 +305,8 @@
     },
     {
       "key": "TSLA",
-      "count": 31,
-      "text": "글로벌 뉴스 브리핑 - 2026년 12월 31일 🇺🇸 아메리카 • 쿠바 공습 논란이 이어지는 가운데 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 제시하지 않았다며, 압박 아래서는 협상하지 않겠다고..."
+      "count": 32,
+      "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
       "key": "TSM",
@@ -325,12 +326,12 @@
     {
       "key": "AVGO",
       "count": 16,
-      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
+      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
     },
     {
       "key": "ORCL",
       "count": 12,
-      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
+      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
     }
   ],
   "categories": [
@@ -340,7 +341,7 @@
       "topics": [
         "macro"
       ],
-      "count": 269,
+      "count": 268,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀. 쿠바는 미국과의 공식 대화가 없다고 강조했으며, 미국 정보당국은 쿠바 정권이 견고하게 유지되고 있다고..."
     },
     {
@@ -367,8 +368,8 @@
       "topics": [
         "semi"
       ],
-      "count": 471,
-      "focus": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
+      "count": 469,
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
       "id": "optical",
@@ -376,8 +377,8 @@
       "topics": [
         "optical"
       ],
-      "count": 8,
-      "focus": "No retained full-text sample; 8 observed posts in the 14-day research window."
+      "count": 9,
+      "focus": "No retained full-text sample; 9 observed posts in the 14-day research window."
     },
     {
       "id": "power",
@@ -394,7 +395,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 213,
+      "count": 212,
       "focus": "오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과..."
     },
     {
@@ -412,7 +413,7 @@
       "topics": [
         "equity"
       ],
-      "count": 71,
+      "count": 70,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
     },
     {
@@ -430,7 +431,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 144,
+      "count": 142,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -475,7 +476,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 689,
+      "count": 688,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     }
   ],
@@ -729,6 +730,29 @@
   "pipelineNote": "Automated Telegram public-mirror digest. Counts describe lightweight observed whole-window posts; item payloads carry short summaries only (full source text is not redistributed - P715).",
   "topItems": [
     {
+      "id": "insidertracking/72842",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72842",
+      "datetime": "2026-12-31T12:03:41.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "semi",
+        "optical",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "TSLA",
+        "COHR",
+        "005930.KS",
+        "009150.KS"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오..."
+    },
+    {
       "id": "insidertracking/72827",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72827",
@@ -760,13 +784,13 @@
       ],
       "score": 100,
       "hasText": true,
+      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AVGO",
         "ORCL"
-      ],
-      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
+      ]
     },
     {
       "id": "insidertracking/72787",
@@ -1392,28 +1416,6 @@
       ]
     },
     {
-      "id": "insidertracking/72334",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72334",
-      "datetime": "2026-12-23T21:26:15.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 24일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 50,106.46 (+0.65%) • S&P 500: 7,378.44 (+0.82%) • 나스닥:...",
-      "tickers": [
-        "NVDA"
-      ]
-    },
-    {
       "id": "bornlupin/21736",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21736",
@@ -1695,6 +1697,45 @@
     }
   ],
   "broadItems": [
+    {
+      "id": "insidertracking/72842",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72842",
+      "datetime": "2026-12-31T12:03:41.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "semi",
+        "optical",
+        "power",
+        "ai-policy"
+      ],
+      "score": 100,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "TSLA",
+        "COHR",
+        "005930.KS",
+        "009150.KS"
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오..."
+    },
+    {
+      "id": "insidertracking/72841",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72841",
+      "datetime": "2026-12-31T12:01:06.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "macro",
+        "geo",
+        "semi"
+      ],
+      "score": 79,
+      "hasText": true,
+      "tickers": [],
+      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오후 2시~오후 9시 기준 🇺🇸 아메리카 • 미국은 2027년 1월 1일부터 정제 구리 수입에 15% 관세를 부과하고, 2028년부터 30%로 인상할..."
+    },
     {
       "id": "HANAchina/74902",
       "channel": "HANAchina",
@@ -2194,13 +2235,13 @@
       ],
       "score": 100,
       "hasText": true,
+      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AVGO",
         "ORCL"
-      ],
-      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
+      ]
     },
     {
       "id": "HANAchina/74878",
@@ -2211,10 +2252,8 @@
       "tags": [
         "semi",
         "power",
-        "ai-policy",
         "equity"
       ],
-      "lead": 1,
       "score": 74,
       "hasText": true,
       "media": {
@@ -2223,10 +2262,11 @@
         "videoCount": 0,
         "documents": []
       },
+      "summary": ">>머스크, NVIDIA Blackwell 120만 개 이상 가동…이 중 100만 개는 GB300 •Epoch AI에 따르면 SpaceX가 운영하는 미국 멤피스 데이터센터 Colossus 2가 전 세계...",
+      "lead": 3,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>머스크, NVIDIA Blackwell 120만 개 이상 가동…이 중 100만 개는 GB300 •Epoch AI에 따르면 SpaceX가 운영하는 미국 멤피스 데이터센터 Colossus 2가 전 세계..."
+      ]
     },
     {
       "id": "HANAchina/74877",
@@ -2237,11 +2277,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음...."
+      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74875",
@@ -2250,14 +2290,13 @@
       "datetime": "2026-12-30T22:18:54.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "macro",
-        "geo"
+        "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,..."
+      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74874",
@@ -2268,11 +2307,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상..."
+      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72796",
@@ -2516,11 +2555,11 @@
         "macro",
         "semi"
       ],
-      "lead": 2,
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>반도체 호황에도 소비 회복은 제한적…노무라, 한국 4분기 GDP 성장률 0% 전망 •한국 반도체 산업의 호황이 가계 소비로 충분히 이어지지 않으면서 수출과 내수 간 경기 양극화가 심화되고 있음. 11월..."
+      "summary": ">>반도체 호황에도 소비 회복은 제한적…노무라, 한국 4분기 GDP 성장률 0% 전망 •한국 반도체 산업의 호황이 가계 소비로 충분히 이어지지 않으면서 수출과 내수 간 경기 양극화가 심화되고 있음. 11월...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74870",
@@ -2529,18 +2568,15 @@
       "datetime": "2026-12-30T15:39:27.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "power",
-        "macro",
-        "semi",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
+      "summary": ">>(요약) 2027년 중국 전력설비·신에너지 산업 전망 – 상용차 전동화와 해외 ESS가 수요 견인, AI 데이터센터 전력 인프라 및 전력망 투자 확대 주목 (중국 국해증권) •리튬배터리 : 2027년...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>(요약) 2027년 중국 전력설비·신에너지 산업 전망 – 상용차 전동화와 해외 ESS가 수요 견인, AI 데이터센터 전력 인프라 및 전력망 투자 확대 주목 (중국 국해증권) •리튬배터리 : 2027년..."
+      ]
     },
     {
       "id": "HANAchina/74869",
@@ -2552,13 +2588,13 @@
         "ai-policy",
         "equity"
       ],
-      "lead": 2,
       "score": 54,
       "hasText": true,
+      "summary": "•뉴욕타임스에 따르면 SpaceX와 Tesla가 Anthropic의 AI 모델에 대한 접근을 차단당했음. •SpaceX와 Tesla는 업무 및 프로그래밍 지원을 위해 Claude를 활용해 왔음....",
+      "lead": 2,
       "tickers": [
         "TSLA"
-      ],
-      "summary": "•뉴욕타임스에 따르면 SpaceX와 Tesla가 Anthropic의 AI 모델에 대한 접근을 차단당했음. •SpaceX와 Tesla는 업무 및 프로그래밍 지원을 위해 Claude를 활용해 왔음...."
+      ]
     },
     {
       "id": "HANAchina/74868",
@@ -2568,21 +2604,19 @@
       "localDateKst": "2026-12-31",
       "tags": [
         "semi",
-        "power",
-        "optical",
-        "ai-policy"
+        "power"
       ],
-      "lead": 2,
       "score": 90,
       "hasText": true,
+      "summary": ">>2027년 중국 전자산업 10대 전망 – AI 연산능력 선순환과 첨단 아키텍처 혁신, 반도체·광통신·전력·소비전자 성장 주목 (동오증권) •중국산 AI 연산능력 : 2027년 중국산 AI 반도체 산업의...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AAPL",
         "MU",
         "BABA",
         "ACMR"
-      ],
-      "summary": ">>2027년 중국 전자산업 10대 전망 – AI 연산능력 선순환과 첨단 아키텍처 혁신, 반도체·광통신·전력·소비전자 성장 주목 (동오증권) •중국산 AI 연산능력 : 2027년 중국산 AI 반도체 산업의..."
+      ]
     },
     {
       "id": "HANAchina/74867",
@@ -2591,18 +2625,17 @@
       "datetime": "2026-12-30T14:52:22.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "equity",
-        "earnings"
+        "equity"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
+      "summary": ">>Amazon, Verizon·AT&T 제치고 미국 기업 부채 1위… AI 투자 확대로 총부채 2,719억 달러 •AI 인프라 투자가 급증하면서 Amazon이 통신업체 Verizon과 AT&T를 제치고 미국...",
+      "lead": 1,
       "tickers": [
         "AMZN",
         "VZ",
         "T"
-      ],
-      "summary": ">>Amazon, Verizon·AT&T 제치고 미국 기업 부채 1위… AI 투자 확대로 총부채 2,719억 달러 •AI 인프라 투자가 급증하면서 Amazon이 통신업체 Verizon과 AT&T를 제치고 미국..."
+      ]
     },
     {
       "id": "HANAchina/74866",
@@ -2611,16 +2644,15 @@
       "datetime": "2026-12-30T14:49:32.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 86,
       "hasText": true,
+      "summary": ">>중국의 미국 반도체 규제 보복 카드로 TSMC 거론… 역효과 우려도 (대만경제일보) •미국의 반도체 규제 법안 시행이 임박하면서 중국의 대응 카드로 희토류가 주목받는 가운데, TSMC를 겨냥해 미국에...",
+      "lead": 1,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>중국의 미국 반도체 규제 보복 카드로 TSMC 거론… 역효과 우려도 (대만경제일보) •미국의 반도체 규제 법안 시행이 임박하면서 중국의 대응 카드로 희토류가 주목받는 가운데, TSMC를 겨냥해 미국에..."
+      ]
     },
     {
       "id": "HANAchina/74865",
@@ -2630,14 +2662,13 @@
       "localDateKst": "2026-12-30",
       "tags": [
         "semi",
-        "ai-policy",
-        "power"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 대중국 반도체 규제가 중국 AI 모델의 국산 칩 전환을 촉진… Zhipu 등 적응 성과 확보 (대만공상시보) •미국이 중국의 첨단 AI 연산 자원 확보를 지속적으로 제한하는 가운데, 중국 AI 모델..."
+      "summary": ">>미국의 대중국 반도체 규제가 중국 AI 모델의 국산 칩 전환을 촉진… Zhipu 등 적응 성과 확보 (대만공상시보) •미국이 중국의 첨단 AI 연산 자원 확보를 지속적으로 제한하는 가운데, 중국 AI 모델...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74864",
@@ -2648,7 +2679,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -2657,8 +2687,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>중국 은행 보유 채권 116조 위안 돌파… 저금리 환경에서 재투자 부담 확대 •2026년 11월 말 중국 은행권의 채권 보유액은 116.58조 위안으로 연초 대비 12.2조 위안 증가. 대출 수요 둔화와..."
+      "summary": ">>중국 은행 보유 채권 116조 위안 돌파… 저금리 환경에서 재투자 부담 확대 •2026년 11월 말 중국 은행권의 채권 보유액은 116.58조 위안으로 연초 대비 12.2조 위안 증가. 대출 수요 둔화와...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21810",
@@ -7133,49 +7164,6 @@
       ]
     },
     {
-      "id": "insidertracking/72330",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72330",
-      "datetime": "2026-12-23T21:22:57.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 52,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "2026년 12월 24일 미장 마감 S&P 500 - 7,378.44 +0.82% 다우 30 - 50,106.46 +0.65% 나스닥 - 25,028.96 +1.14% 러셀 2000 - 2,688.78...",
-      "tickers": []
-    },
-    {
-      "id": "insidertracking/72329",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72329",
-      "datetime": "2026-12-23T21:19:03.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "geo"
-      ],
-      "score": 100,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 1,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": "트럼프 발언 및 미국 정치 관련 정리 - 2026년 12월 24일 트럼프·이란 관련 발언 · 트럼프, 아이젠코트 이스라엘 총리의 대이란 정책이 네타냐후 전 총리와 동일하다고 발언 · 트럼프, 이란에 대한...",
-      "tickers": [
-        "NVDA",
-        "GOOG"
-      ]
-    },
-    {
       "id": "bornlupin/21743",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21743",
@@ -8312,11 +8300,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음...."
+      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음....",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74875",
@@ -8325,14 +8313,13 @@
       "datetime": "2026-12-30T22:18:54.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "macro",
-        "geo"
+        "macro"
       ],
-      "lead": 1,
       "score": 62,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,..."
+      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "HANAchina/74874",
@@ -8343,11 +8330,11 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 52,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상..."
+      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "insidertracking/72796",
@@ -8591,11 +8578,11 @@
         "macro",
         "semi"
       ],
-      "lead": 2,
       "score": 64,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>반도체 호황에도 소비 회복은 제한적…노무라, 한국 4분기 GDP 성장률 0% 전망 •한국 반도체 산업의 호황이 가계 소비로 충분히 이어지지 않으면서 수출과 내수 간 경기 양극화가 심화되고 있음. 11월..."
+      "summary": ">>반도체 호황에도 소비 회복은 제한적…노무라, 한국 4분기 GDP 성장률 0% 전망 •한국 반도체 산업의 호황이 가계 소비로 충분히 이어지지 않으면서 수출과 내수 간 경기 양극화가 심화되고 있음. 11월...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74870",
@@ -8604,18 +8591,15 @@
       "datetime": "2026-12-30T15:39:27.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "power",
-        "macro",
-        "semi",
-        "earnings"
+        "power"
       ],
-      "lead": 1,
       "score": 81,
       "hasText": true,
+      "summary": ">>(요약) 2027년 중국 전력설비·신에너지 산업 전망 – 상용차 전동화와 해외 ESS가 수요 견인, AI 데이터센터 전력 인프라 및 전력망 투자 확대 주목 (중국 국해증권) •리튬배터리 : 2027년...",
+      "lead": 1,
       "tickers": [
         "NVDA"
-      ],
-      "summary": ">>(요약) 2027년 중국 전력설비·신에너지 산업 전망 – 상용차 전동화와 해외 ESS가 수요 견인, AI 데이터센터 전력 인프라 및 전력망 투자 확대 주목 (중국 국해증권) •리튬배터리 : 2027년..."
+      ]
     },
     {
       "id": "HANAchina/74869",
@@ -8627,13 +8611,13 @@
         "ai-policy",
         "equity"
       ],
-      "lead": 2,
       "score": 54,
       "hasText": true,
+      "summary": "•뉴욕타임스에 따르면 SpaceX와 Tesla가 Anthropic의 AI 모델에 대한 접근을 차단당했음. •SpaceX와 Tesla는 업무 및 프로그래밍 지원을 위해 Claude를 활용해 왔음....",
+      "lead": 2,
       "tickers": [
         "TSLA"
-      ],
-      "summary": "•뉴욕타임스에 따르면 SpaceX와 Tesla가 Anthropic의 AI 모델에 대한 접근을 차단당했음. •SpaceX와 Tesla는 업무 및 프로그래밍 지원을 위해 Claude를 활용해 왔음...."
+      ]
     },
     {
       "id": "HANAchina/74868",
@@ -8643,21 +8627,19 @@
       "localDateKst": "2026-12-31",
       "tags": [
         "semi",
-        "power",
-        "optical",
-        "ai-policy"
+        "power"
       ],
-      "lead": 2,
       "score": 90,
       "hasText": true,
+      "summary": ">>2027년 중국 전자산업 10대 전망 – AI 연산능력 선순환과 첨단 아키텍처 혁신, 반도체·광통신·전력·소비전자 성장 주목 (동오증권) •중국산 AI 연산능력 : 2027년 중국산 AI 반도체 산업의...",
+      "lead": 2,
       "tickers": [
         "NVDA",
         "AAPL",
         "MU",
         "BABA",
         "ACMR"
-      ],
-      "summary": ">>2027년 중국 전자산업 10대 전망 – AI 연산능력 선순환과 첨단 아키텍처 혁신, 반도체·광통신·전력·소비전자 성장 주목 (동오증권) •중국산 AI 연산능력 : 2027년 중국산 AI 반도체 산업의..."
+      ]
     },
     {
       "id": "HANAchina/74867",
@@ -8666,18 +8648,17 @@
       "datetime": "2026-12-30T14:52:22.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "equity",
-        "earnings"
+        "equity"
       ],
-      "lead": 1,
       "score": 67,
       "hasText": true,
+      "summary": ">>Amazon, Verizon·AT&T 제치고 미국 기업 부채 1위… AI 투자 확대로 총부채 2,719억 달러 •AI 인프라 투자가 급증하면서 Amazon이 통신업체 Verizon과 AT&T를 제치고 미국...",
+      "lead": 1,
       "tickers": [
         "AMZN",
         "VZ",
         "T"
-      ],
-      "summary": ">>Amazon, Verizon·AT&T 제치고 미국 기업 부채 1위… AI 투자 확대로 총부채 2,719억 달러 •AI 인프라 투자가 급증하면서 Amazon이 통신업체 Verizon과 AT&T를 제치고 미국..."
+      ]
     },
     {
       "id": "HANAchina/74866",
@@ -8686,16 +8667,15 @@
       "datetime": "2026-12-30T14:49:32.000Z",
       "localDateKst": "2026-12-30",
       "tags": [
-        "semi",
-        "ai-policy"
+        "semi"
       ],
-      "lead": 1,
       "score": 86,
       "hasText": true,
+      "summary": ">>중국의 미국 반도체 규제 보복 카드로 TSMC 거론… 역효과 우려도 (대만경제일보) •미국의 반도체 규제 법안 시행이 임박하면서 중국의 대응 카드로 희토류가 주목받는 가운데, TSMC를 겨냥해 미국에...",
+      "lead": 1,
       "tickers": [
         "TSM"
-      ],
-      "summary": ">>중국의 미국 반도체 규제 보복 카드로 TSMC 거론… 역효과 우려도 (대만경제일보) •미국의 반도체 규제 법안 시행이 임박하면서 중국의 대응 카드로 희토류가 주목받는 가운데, TSMC를 겨냥해 미국에..."
+      ]
     },
     {
       "id": "HANAchina/74865",
@@ -8705,14 +8685,13 @@
       "localDateKst": "2026-12-30",
       "tags": [
         "semi",
-        "ai-policy",
-        "power"
+        "ai-policy"
       ],
-      "lead": 2,
       "score": 75,
       "hasText": true,
-      "tickers": [],
-      "summary": ">>미국의 대중국 반도체 규제가 중국 AI 모델의 국산 칩 전환을 촉진… Zhipu 등 적응 성과 확보 (대만공상시보) •미국이 중국의 첨단 AI 연산 자원 확보를 지속적으로 제한하는 가운데, 중국 AI 모델..."
+      "summary": ">>미국의 대중국 반도체 규제가 중국 AI 모델의 국산 칩 전환을 촉진… Zhipu 등 적응 성과 확보 (대만공상시보) •미국이 중국의 첨단 AI 연산 자원 확보를 지속적으로 제한하는 가운데, 중국 AI 모델...",
+      "lead": 2,
+      "tickers": []
     },
     {
       "id": "HANAchina/74864",
@@ -8723,7 +8702,6 @@
       "tags": [
         "macro"
       ],
-      "lead": 1,
       "score": 57,
       "hasText": true,
       "media": {
@@ -8732,8 +8710,9 @@
         "videoCount": 0,
         "documents": []
       },
-      "tickers": [],
-      "summary": ">>중국 은행 보유 채권 116조 위안 돌파… 저금리 환경에서 재투자 부담 확대 •2026년 11월 말 중국 은행권의 채권 보유액은 116.58조 위안으로 연초 대비 12.2조 위안 증가. 대출 수요 둔화와..."
+      "summary": ">>중국 은행 보유 채권 116조 위안 돌파… 저금리 환경에서 재투자 부담 확대 •2026년 11월 말 중국 은행권의 채권 보유액은 116.58조 위안으로 연초 대비 12.2조 위안 증가. 대출 수요 둔화와...",
+      "lead": 1,
+      "tickers": []
     },
     {
       "id": "bornlupin/21810",
@@ -9401,10 +9380,66 @@
   ],
   "signalsNote": "Numbers the channels reported (analyst target-price and rating actions, quarters against estimates, economic releases against forecasts, retail net-buy lists). Secondary observations for context and screener conditions; never a measurement of this app.",
   "signalCounts": {
-    "pt": 12,
+    "pt": 16,
     "event": 160
   },
   "signals": [
+    {
+      "kind": "pt",
+      "key": "pt|HOOD|KeyBanc|2026-12-31",
+      "ticker": "HOOD",
+      "broker": "KeyBanc",
+      "ptFrom": null,
+      "ptTo": 135,
+      "currency": "USD",
+      "direction": "hold",
+      "rating": "buy",
+      "ratingAction": null,
+      "date": "2026-12-31",
+      "post": "insidertracking/72842"
+    },
+    {
+      "kind": "pt",
+      "key": "pt|UAL|TD Cowen|2026-12-31",
+      "ticker": "UAL",
+      "broker": "TD Cowen",
+      "ptFrom": null,
+      "ptTo": 167,
+      "currency": "USD",
+      "direction": "hold",
+      "rating": "buy",
+      "ratingAction": null,
+      "date": "2026-12-31",
+      "post": "insidertracking/72842"
+    },
+    {
+      "kind": "pt",
+      "key": "pt|SNAP|-|2026-12-31|->8",
+      "ticker": "SNAP",
+      "broker": null,
+      "ptFrom": null,
+      "ptTo": 8,
+      "currency": "USD",
+      "direction": "hold",
+      "rating": "buy",
+      "ratingAction": null,
+      "date": "2026-12-31",
+      "post": "insidertracking/72842"
+    },
+    {
+      "kind": "pt",
+      "key": "pt|NKE|-|2026-12-31|->36",
+      "ticker": "NKE",
+      "broker": null,
+      "ptFrom": null,
+      "ptTo": 36,
+      "currency": "USD",
+      "direction": "hold",
+      "rating": "hold",
+      "ratingAction": null,
+      "date": "2026-12-31",
+      "post": "insidertracking/72842"
+    },
     {
       "kind": "pt",
       "key": "pt|PANW|-|2026-12-30|->400",
@@ -9734,6 +9769,45 @@
       "posts": [
         "insidertracking/72837"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|BABA|product|ai-model|2026-12-31",
+      "ticker": "BABA",
+      "event": "product",
+      "counterparty": null,
+      "topic": "ai-model",
+      "unconfirmed": false,
+      "date": "2026-12-31",
+      "at": "2026-12-31T12:03:41.000Z",
+      "post": "insidertracking/72842"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|009150.KS|2026-12-31",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": "009150.KS",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2026-12-31",
+      "at": "2026-12-31T12:03:41.000Z",
+      "post": "insidertracking/72842"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|COHR|regulatory|China|2026-12-31",
+      "ticker": "COHR",
+      "event": "regulatory",
+      "counterparty": "China",
+      "topic": "export",
+      "unconfirmed": false,
+      "date": "2026-12-31",
+      "at": "2026-12-31T12:03:41.000Z",
+      "post": "insidertracking/72842"
     },
     {
       "kind": "event",
@@ -12113,54 +12187,6 @@
       "posts": [
         "insidertracking/72126",
         "insidertracking/72151"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|MU|deal|005930.KS|2026-12-21",
-      "ticker": "MU",
-      "event": "deal",
-      "counterparty": "005930.KS",
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-20T22:46:44.000Z",
-      "post": "HANAchina/74324",
-      "posts": [
-        "HANAchina/74324"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|MU|deal|-|2026-12-21",
-      "ticker": "MU",
-      "event": "deal",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-20T23:24:59.000Z",
-      "post": "bornlupin/21693",
-      "posts": [
-        "bornlupin/21693"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|MU|regulatory|export|2026-12-21",
-      "ticker": "MU",
-      "event": "regulatory",
-      "counterparty": null,
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-20T23:24:59.000Z",
-      "post": "bornlupin/21693",
-      "posts": [
-        "bornlupin/21693"
       ]
     }
   ]
