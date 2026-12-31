@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-31T10:21:55.157Z",
-  "attemptedAt": "2026-12-31T10:21:55.157Z",
-  "lastSuccessfulAt": "2026-12-31T10:21:55.157Z",
+  "generatedAt": "2026-12-31T10:51:56.959Z",
+  "attemptedAt": "2026-12-31T10:51:56.959Z",
+  "lastSuccessfulAt": "2026-12-31T10:51:56.959Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-17T10:21:49.921Z",
-  "until": "2026-12-31T10:21:49.921Z",
+  "since": "2026-12-17T10:51:49.072Z",
+  "until": "2026-12-31T10:51:49.072Z",
   "current24hWindow": {
     "start": "2026-12-29T23:00:00.000Z",
     "end": "2026-12-30T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 859,
-      "freshCount": 20,
-      "eligibleTextCount": 837,
+      "count": 858,
+      "freshCount": 40,
+      "eligibleTextCount": 836,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72834
+      "lastPostId": 72837
     },
     {
       "channel": "bornlupin",
@@ -137,15 +137,15 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1691,
-  "retainedItemCount": 395,
+  "count": 1690,
+  "retainedItemCount": 413,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1691,
-    "eligibleTextCount": 1668,
+    "observedCount": 1690,
+    "eligibleTextCount": 1667,
     "mediaOnlyCount": 23,
     "mediaAttachedCount": 653,
     "photoPostCount": 545,
@@ -160,15 +160,15 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "geo": 219,
+    "japan": 63,
     "macro": 271,
-    "market-note": 693,
-    "semi": 476,
+    "market-note": 691,
+    "semi": 475,
     "power": 213,
     "healthcare": 74,
     "ai-policy": 213,
     "earnings": 145,
-    "geo": 218,
-    "japan": 62,
     "equity": 70,
     "kr-market": 60,
     "flows": 35,
@@ -183,11 +183,11 @@
     "AMAT": 2,
     "TSLA": 31,
     "GOOG": 61,
-    "AMZN": 34,
+    "AMZN": 33,
     "PANW": 1,
     "FTNT": 3,
     "NET": 1,
-    "NVDA": 165,
+    "NVDA": 164,
     "AAPL": 8,
     "MU": 68,
     "005930.KS": 45,
@@ -262,10 +262,10 @@
     "LSCC": 1
   },
   "themes": [
-    "Market Notes (693 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:...",
-    "Semiconductors/Memory (476 posts in 14-day research window): >>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체...",
+    "Market Notes (691 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:...",
+    "Semiconductors/Memory (475 posts in 14-day research window): >>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체...",
     "Macro/Rates (271 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀. 쿠바는 미국과의 공식 대화가 없다고 강조했으며, 미국 정보당국은 쿠바 정권이 견고하게 유지되고 있다고...",
-    "Geopolitics (218 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의...",
+    "Geopolitics (219 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의...",
     "AI Power/Grid (213 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
     "AI Policy/Export Controls (213 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
     "Earnings/Corporate (145 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
@@ -274,7 +274,7 @@
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 165,
+      "count": 164,
       "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
     },
     {
@@ -299,7 +299,7 @@
     },
     {
       "key": "AMZN",
-      "count": 34,
+      "count": 33,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
     },
     {
@@ -349,7 +349,7 @@
       "topics": [
         "geo"
       ],
-      "count": 218,
+      "count": 219,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의..."
     },
     {
@@ -367,7 +367,7 @@
       "topics": [
         "semi"
       ],
-      "count": 476,
+      "count": 475,
       "focus": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
     },
     {
@@ -448,7 +448,7 @@
       "topics": [
         "japan"
       ],
-      "count": 62,
+      "count": 63,
       "focus": ">>엔화 연중 저점 근접…일본 개인투자자들은 개입에 베팅하지만, 기관들은 왜 아직 개입 시점이 아니라고 보는가? (중국언론) •지정학적 긴장으로 달러가 강세를 보이면서 엔화 환율이 162.91엔 부근까지..."
     },
     {
@@ -475,7 +475,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 693,
+      "count": 691,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     }
   ],
@@ -1696,6 +1696,27 @@
   ],
   "broadItems": [
     {
+      "id": "insidertracking/72837",
+      "channel": "insidertracking",
+      "url": "https://t.me/insidertracking/72837",
+      "datetime": "2026-12-31T10:34:02.000Z",
+      "localDateKst": "2026-12-31",
+      "tags": [
+        "geo"
+      ],
+      "lead": 1,
+      "score": 70,
+      "hasText": true,
+      "media": {
+        "kind": "photo",
+        "photoCount": 1,
+        "videoCount": 0,
+        "documents": []
+      },
+      "tickers": [],
+      "summary": "로이터에 따르면 유럽연합(EU)의 대러시아 제재 정책에도 불구하고 유럽 국가들은 2026년 러시아산 액화천연가스(LNG) 1,410만 톤을 수입하며 전년 대비 2.2% 증가세를 기록. 러시아의 전체 LNG..."
+    },
+    {
       "id": "insidertracking/72834",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72834",
@@ -2069,6 +2090,7 @@
         "macro",
         "power"
       ],
+      "lead": 2,
       "score": 60,
       "hasText": true,
       "media": {
@@ -2077,8 +2099,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "FOMC에서 나온 데이터센터 산업 관련 발언 · 데이터센터 투입재 수요가 물가 끌어올리는 거 대체로(generally) 공감 · AI 투자 수요가 여전히 강하고 신규 관세와 에너지 시장 미정상화가 맞물려 단기...",
-      "tickers": []
+      "tickers": [],
+      "summary": "FOMC에서 나온 데이터센터 산업 관련 발언 · 데이터센터 투입재 수요가 물가 끌어올리는 거 대체로(generally) 공감 · AI 투자 수요가 여전히 강하고 신규 관세와 에너지 시장 미정상화가 맞물려 단기..."
     },
     {
       "id": "bornlupin/21816",
@@ -2251,8 +2273,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미 해군 남부사령부(USNAVSOUTH) 산하 제4함대 해군협력 및 선박운항지원부(NCAGS)는 쿠바로 인한 선박 운항 위협 수준을 ‘낮음(LOW)’으로 평가. 쿠바와 플로리다 남부 주변 해역에서 상업용...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미 해군 남부사령부(USNAVSOUTH) 산하 제4함대 해군협력 및 선박운항지원부(NCAGS)는 쿠바로 인한 선박 운항 위협 수준을 ‘낮음(LOW)’으로 평가. 쿠바와 플로리다 남부 주변 해역에서 상업용..."
     },
     {
       "id": "insidertracking/72790",
@@ -7159,23 +7181,6 @@
       "tickers": []
     },
     {
-      "id": "insidertracking/72328",
-      "channel": "insidertracking",
-      "url": "https://t.me/insidertracking/72328",
-      "datetime": "2026-12-23T21:17:53.000Z",
-      "localDateKst": "2026-12-24",
-      "tags": [
-        "market-note"
-      ],
-      "score": 100,
-      "hasText": true,
-      "summary": "글로벌 뉴스 브리핑 - 2026년 12월 24일 🇺🇸 아메리카 • 미국 베센트 재무장관은 미국과 중국이 부산 합의의 유효기간을 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표. 국가안보를...",
-      "tickers": [
-        "NVDA",
-        "GOOG"
-      ]
-    },
-    {
       "id": "bornlupin/21742",
       "channel": "bornlupin",
       "url": "https://t.me/bornlupin/21742",
@@ -8351,8 +8356,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미 해군 남부사령부(USNAVSOUTH) 산하 제4함대 해군협력 및 선박운항지원부(NCAGS)는 쿠바로 인한 선박 운항 위협 수준을 ‘낮음(LOW)’으로 평가. 쿠바와 플로리다 남부 주변 해역에서 상업용...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미 해군 남부사령부(USNAVSOUTH) 산하 제4함대 해군협력 및 선박운항지원부(NCAGS)는 쿠바로 인한 선박 운항 위협 수준을 ‘낮음(LOW)’으로 평가. 쿠바와 플로리다 남부 주변 해역에서 상업용..."
     },
     {
       "id": "insidertracking/72790",
@@ -9695,6 +9700,19 @@
       "posts": [
         "bornlupin/21822"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|LNG|regulatory|-|2026-12-31",
+      "ticker": "LNG",
+      "event": "regulatory",
+      "counterparty": null,
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2026-12-31",
+      "at": "2026-12-31T10:34:02.000Z",
+      "post": "insidertracking/72837"
     },
     {
       "kind": "event",
@@ -12122,22 +12140,6 @@
       "post": "bornlupin/21693",
       "posts": [
         "bornlupin/21693"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|SPCX|capital|space|2026-12-21",
-      "ticker": "SPCX",
-      "event": "capital",
-      "counterparty": null,
-      "topic": "space",
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-20T23:41:33.000Z",
-      "post": "bornlupin/21695",
-      "posts": [
-        "bornlupin/21695"
       ]
     }
   ]
