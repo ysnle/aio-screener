@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-31T22:22:08.524Z",
-  "attemptedAt": "2026-12-31T22:22:08.524Z",
-  "lastSuccessfulAt": "2026-12-31T22:22:08.524Z",
+  "generatedAt": "2026-12-31T22:52:33.995Z",
+  "attemptedAt": "2026-12-31T22:52:33.995Z",
+  "lastSuccessfulAt": "2026-12-31T22:52:33.995Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-17T22:22:03.972Z",
-  "until": "2026-12-31T22:22:03.972Z",
+  "since": "2026-12-17T22:52:30.167Z",
+  "until": "2026-12-31T22:52:30.167Z",
   "current24hWindow": {
     "start": "2026-12-29T23:00:00.000Z",
     "end": "2026-12-30T23:00:00.000Z",
@@ -85,9 +85,9 @@
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 824,
+      "count": 822,
       "freshCount": 20,
-      "eligibleTextCount": 799,
+      "eligibleTextCount": 797,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 656,
-      "freshCount": 20,
+      "freshCount": 40,
       "eligibleTextCount": 655,
       "selectedCount": 129,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74909
+      "lastPostId": 74913
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,22 +137,22 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1636,
-  "retainedItemCount": 389,
+  "count": 1634,
+  "retainedItemCount": 401,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1636,
-    "eligibleTextCount": 1610,
+    "observedCount": 1634,
+    "eligibleTextCount": 1608,
     "mediaOnlyCount": 26,
-    "mediaAttachedCount": 628,
-    "photoPostCount": 522,
+    "mediaAttachedCount": 627,
+    "photoPostCount": 521,
     "documentPostCount": 3,
     "imageOnlyCount": 3,
     "highSignalCount": 345,
-    "broadSignalCount": 676,
+    "broadSignalCount": 678,
     "selectedRawCount": 360,
     "selectedEligibleCount": 360,
     "selectedRawCoveragePct": 22.4,
@@ -160,30 +160,31 @@
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "market-note": 677,
-    "earnings": 132,
+    "semi": 447,
+    "kr-market": 55,
+    "japan": 61,
+    "macro": 260,
+    "geo": 214,
+    "market-note": 673,
+    "earnings": 130,
     "media-only": 25,
-    "power": 202,
+    "power": 201,
     "credit": 55,
-    "macro": 258,
-    "geo": 213,
-    "semi": 446,
     "ai-policy": 209,
     "equity": 69,
     "optical": 9,
-    "japan": 60,
     "healthcare": 71,
-    "kr-market": 54,
     "flows": 32,
     "insider": 1
   },
   "tickerCounts": {
+    "005930.KS": 45,
+    "000660.KS": 37,
+    "NVDA": 155,
+    "009150.KS": 5,
     "TSLA": 33,
     "DB": 3,
-    "NVDA": 154,
     "COHR": 1,
-    "005930.KS": 44,
-    "009150.KS": 4,
     "AMD": 20,
     "PLTR": 9,
     "AMAT": 2,
@@ -193,7 +194,7 @@
     "FTNT": 3,
     "NET": 1,
     "AAPL": 8,
-    "MU": 55,
+    "MU": 54,
     "RBRK": 2,
     "ADBE": 2,
     "CRM": 2,
@@ -208,7 +209,6 @@
     "VZ": 1,
     "T": 3,
     "TSM": 29,
-    "000660.KS": 36,
     "GOOGL": 2,
     "JD": 1,
     "CRWD": 2,
@@ -260,19 +260,19 @@
     "NVO": 1
   },
   "themes": [
-    "Market Notes (677 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀....",
-    "Semiconductors/Memory (446 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서...",
-    "Macro/Rates (258 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
-    "Geopolitics (213 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의...",
+    "Market Notes (673 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀....",
+    "Semiconductors/Memory (447 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서...",
+    "Macro/Rates (260 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
+    "Geopolitics (214 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의...",
     "AI Policy/Export Controls (209 posts in 14-day research window): 오라클, OpenAI 자체 AI 칩 구매 위해 브로드컴에서 최대 160억 달러 차입- The Information 1. 브로드컴, 오라클에 최대 160억 달러 대출 오라클은 OpenAI가 자체 설계한 데이터센터용 AI 칩을 구매하기 위해 약 160억 달러의 자금 조달을 마련. OpenAI 자체 설계 AI 칩과...",
-    "AI Power/Grid (202 posts in 14-day research window): >>Deutsche Bank : 2027년 글로벌 투자 10대 테마 – AI 투자 확산과 전력 인프라의 구조적 성장, 금의 안전자산 역할 회복 및 자산배분 다변화 주목 •지정학적 불확실성 : 2027년 글로벌 시장의 핵심 위험은 지정학적 갈등, AI 기술 변화, 인플레이션이 될 전망. 이란 등 중동 지역의 긴장과...",
-    "Earnings/Corporate (132 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "AI Power/Grid (201 posts in 14-day research window): >>Deutsche Bank : 2027년 글로벌 투자 10대 테마 – AI 투자 확산과 전력 인프라의 구조적 성장, 금의 안전자산 역할 회복 및 자산배분 다변화 주목 •지정학적 불확실성 : 2027년 글로벌 시장의 핵심 위험은 지정학적 갈등, AI 기술 변화, 인플레이션이 될 전망. 이란 등 중동 지역의 긴장과...",
+    "Earnings/Corporate (130 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (71 posts in 14-day research window): 52주 신고가 (시총 $1B 이상) 부동산 · American Healthcare REIT · American Tower · Janus Living · National Healthcare Properties..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 154,
+      "count": 155,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
@@ -282,17 +282,17 @@
     },
     {
       "key": "MU",
-      "count": 55,
+      "count": 54,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     },
     {
       "key": "005930.KS",
-      "count": 44,
+      "count": 45,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
       "key": "000660.KS",
-      "count": 36,
+      "count": 37,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의..."
     },
     {
@@ -323,12 +323,12 @@
     {
       "key": "AVGO",
       "count": 16,
-      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
+      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
     },
     {
       "key": "ORCL",
       "count": 12,
-      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
+      "text": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체 파운드리 구축도 가능성이 열리고 있다고 Semafor가 보도했음. OpenAI 하드웨어 부사장은 자체 반도체..."
     }
   ],
   "categories": [
@@ -338,7 +338,7 @@
       "topics": [
         "macro"
       ],
-      "count": 258,
+      "count": 260,
       "focus": "골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가..."
     },
     {
@@ -347,7 +347,7 @@
       "topics": [
         "geo"
       ],
-      "count": 213,
+      "count": 214,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의..."
     },
     {
@@ -365,7 +365,7 @@
       "topics": [
         "semi"
       ],
-      "count": 446,
+      "count": 447,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오 4(Qwen-Audio-4)를 출시. 음성 인식 모델은 153개 언어를 지원하며, 단어 오류율을 기존 3.94%에서..."
     },
     {
@@ -383,7 +383,7 @@
       "topics": [
         "power"
       ],
-      "count": 202,
+      "count": 201,
       "focus": ">>Deutsche Bank : 2027년 글로벌 투자 10대 테마 – AI 투자 확산과 전력 인프라의 구조적 성장, 금의 안전자산 역할 회복 및 자산배분 다변화 주목 •지정학적 불확실성 : 2027년 글로벌 시장의 핵심 위험은 지정학적 갈등, AI 기술 변화, 인플레이션이 될 전망. 이란 등 중동 지역의 긴장과..."
     },
     {
@@ -401,7 +401,7 @@
       "topics": [
         "kr-market"
       ],
-      "count": 54,
+      "count": 55,
       "focus": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 132,
+      "count": 130,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -446,7 +446,7 @@
       "topics": [
         "japan"
       ],
-      "count": 60,
+      "count": 61,
       "focus": ">>엔화 연중 저점 근접…일본 개인투자자들은 개입에 베팅하지만, 기관들은 왜 아직 개입 시점이 아니라고 보는가? (중국언론) •지정학적 긴장으로 달러가 강세를 보이면서 엔화 환율이 162.91엔 부근까지..."
     },
     {
@@ -473,7 +473,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 677,
+      "count": 673,
       "focus": "글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀...."
     }
   ],
@@ -798,13 +798,13 @@
       ],
       "score": 100,
       "hasText": true,
-      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AVGO",
         "ORCL"
-      ]
+      ],
+      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
     },
     {
       "id": "insidertracking/72787",
@@ -1695,6 +1695,74 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74913",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74913",
+      "datetime": "2026-12-31T22:50:15.000Z",
+      "localDateKst": "2027-01-01",
+      "tags": [
+        "semi",
+        "kr-market"
+      ],
+      "lead": 1,
+      "score": 63,
+      "hasText": true,
+      "tickers": [
+        "005930.KS",
+        "000660.KS"
+      ],
+      "summary": ">>차세대 노광장비에 베팅하는 삼성전자…2027년 High-NA EUV 검증, 2028년 세계 최초 DRAM 양산 적용 목표 •보도에 따르면 삼성전자는 향후 2년간 High-NA EUV 노광장비를 2~3대..."
+    },
+    {
+      "id": "HANAchina/74912",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74912",
+      "datetime": "2026-12-31T22:48:11.000Z",
+      "localDateKst": "2027-01-01",
+      "tags": [
+        "semi",
+        "japan"
+      ],
+      "lead": 1,
+      "score": 75,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "009150.KS"
+      ],
+      "summary": ">>(요약) NVIDIA, 삼성전기 신공장 건설에 68억 달러 투자 추진…AI 칩 첨단 패키징 기판 생산능력 확대 (중국언론 인용) •보도에 따르면 NVIDIA는 차세대 GPU 공급망 확보를 위해 약 9조..."
+    },
+    {
+      "id": "HANAchina/74911",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74911",
+      "datetime": "2026-12-31T22:45:35.000Z",
+      "localDateKst": "2027-01-01",
+      "tags": [
+        "macro"
+      ],
+      "score": 57,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>비트코인, 연중 42% 급락…2027년에도 반등 어려울까? Fed 금리 인상과 양자컴퓨팅 위협 지속, Standard Chartered 목표가 절반으로 하향 •비트코인은 트럼프 당선 이후 상승분을 모두..."
+    },
+    {
+      "id": "HANAchina/74910",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74910",
+      "datetime": "2026-12-31T22:43:09.000Z",
+      "localDateKst": "2027-01-01",
+      "tags": [
+        "geo",
+        "macro"
+      ],
+      "lead": 1,
+      "score": 62,
+      "hasText": true,
+      "tickers": [],
+      "summary": ">>브렌트유 장중 7% 이상 급등…트럼프, 이란에 대한 대규모 추가 공격 검토 보도 후 “아직 결정하지 않았다” •보도에 따르면 트럼프 대통령이 이란에 대한 새로운 대규모 공격을 검토 중이며, 미 정부..."
+    },
+    {
       "id": "HANAchina/74907",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74907",
@@ -2146,9 +2214,8 @@
       ],
       "score": 52,
       "hasText": true,
-      "summary": "**LME 구리 +5% >>트럼프, 정제 구리 수입 관세 단계적 인상 •트럼프 대통령이 미국의 구리 수입 정책을 조정하는 포고령에 서명했음. 미국은 2027년 1월 1일부터 정제 구리에 15%의 관세를...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "**LME 구리 +5% >>트럼프, 정제 구리 수입 관세 단계적 인상 •트럼프 대통령이 미국의 구리 수입 정책을 조정하는 포고령에 서명했음. 미국은 2027년 1월 1일부터 정제 구리에 15%의 관세를..."
     },
     {
       "id": "HANAchina/74884",
@@ -2159,15 +2226,15 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 89,
       "hasText": true,
-      "summary": ">>Apple, 모바일 DRAM 가격 30% 인상 수용하고 재고 확대…2018년 메모리 가격 고점 재현될까? (중국언론 인용) •보도에 따르면 Apple은 삼성전자의 모바일 DRAM 가격 30% 인상을 수용,...",
-      "lead": 1,
       "tickers": [
         "AAPL",
         "MU",
         "005930.KS"
-      ]
+      ],
+      "summary": ">>Apple, 모바일 DRAM 가격 30% 인상 수용하고 재고 확대…2018년 메모리 가격 고점 재현될까? (중국언론 인용) •보도에 따르면 Apple은 삼성전자의 모바일 DRAM 가격 30% 인상을 수용,..."
     },
     {
       "id": "HANAchina/74881",
@@ -2176,7 +2243,8 @@
       "datetime": "2026-12-31T00:41:55.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "market-note"
+        "equity",
+        "earnings"
       ],
       "score": 61,
       "hasText": true,
@@ -2186,13 +2254,13 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>미국 증시 이례적 현상…사이버보안 양대 기업 시가총액, SaaS 소프트웨어 업종 전체 추월 •Palo Alto Networks와 CrowdStrike의 합산 시가총액은 약 6,650억 달러로,...",
       "tickers": [
         "PLTR",
         "ADBE",
         "CRM",
         "GS"
-      ]
+      ],
+      "summary": ">>미국 증시 이례적 현상…사이버보안 양대 기업 시가총액, SaaS 소프트웨어 업종 전체 추월 •Palo Alto Networks와 CrowdStrike의 합산 시가총액은 약 6,650억 달러로,..."
     },
     {
       "id": "insidertracking/72807",
@@ -2291,13 +2359,13 @@
       ],
       "score": 100,
       "hasText": true,
-      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체...",
       "tickers": [
         "NVDA",
         "GOOG",
         "AVGO",
         "ORCL"
-      ]
+      ],
+      "summary": ">>자체 칩 개발 넘어 파운드리 직접 구축까지? OpenAI 하드웨어 부사장, 수직계열화 가능성 시사 •AI의 반도체 설계 및 데이터센터 최적화 역량이 발전하면서 과거 기술적·재무적으로 실현이 어려웠던 자체..."
     },
     {
       "id": "HANAchina/74878",
@@ -2308,8 +2376,10 @@
       "tags": [
         "semi",
         "power",
+        "ai-policy",
         "equity"
       ],
+      "lead": 1,
       "score": 74,
       "hasText": true,
       "media": {
@@ -2318,11 +2388,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>머스크, NVIDIA Blackwell 120만 개 이상 가동…이 중 100만 개는 GB300 •Epoch AI에 따르면 SpaceX가 운영하는 미국 멤피스 데이터센터 Colossus 2가 전 세계...",
-      "lead": 3,
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": ">>머스크, NVIDIA Blackwell 120만 개 이상 가동…이 중 100만 개는 GB300 •Epoch AI에 따르면 SpaceX가 운영하는 미국 멤피스 데이터센터 Colossus 2가 전 세계..."
     },
     {
       "id": "HANAchina/74877",
@@ -2333,11 +2402,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음....",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음...."
     },
     {
       "id": "HANAchina/74875",
@@ -2346,13 +2415,14 @@
       "datetime": "2026-12-30T22:18:54.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,..."
     },
     {
       "id": "HANAchina/74874",
@@ -2363,11 +2433,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상..."
     },
     {
       "id": "insidertracking/72796",
@@ -6072,25 +6142,6 @@
       ]
     },
     {
-      "id": "HANAchina/74645",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74645",
-      "datetime": "2026-12-26T23:33:21.000Z",
-      "localDateKst": "2026-12-27",
-      "tags": [
-        "semi",
-        "ai-policy"
-      ],
-      "score": 98,
-      "hasText": true,
-      "summary": ">>(상세) NYT “백악관의 새로운 반도체 규제, 미국의 대중 AI 기술 격차 8개월로 확대될 전망” •NYT는 서방 측 추산을 인용해 최첨단 AI 기술 역량에서 미국의 주요 AI 기업인 Anthropic,...",
-      "lead": 2,
-      "tickers": [
-        "NVDA",
-        "GOOG"
-      ]
-    },
-    {
       "id": "insidertracking/72480",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72480",
@@ -6131,22 +6182,6 @@
         "documents": []
       },
       "summary": "코스피 1월 효과, 1월 증시 반등의 핵심 조건 1월 수익률 상위 업종이 상반기 주도주 2007~2026년 과거 20년간 분석 결과, 매년 1월 수익률 상위 2개 업종은 2~6월에도 코스피 대비 높은 수익률을...",
-      "tickers": []
-    },
-    {
-      "id": "HANAchina/74641",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74641",
-      "datetime": "2026-12-26T12:29:52.000Z",
-      "localDateKst": "2026-12-26",
-      "tags": [
-        "semi",
-        "macro"
-      ],
-      "score": 69,
-      "hasText": true,
-      "summary": ">>메모리 가격 급락 조짐? DDR5 한 달 새 16% 하락…DRAM 매도 압력 확대, NAND 는 바닥 탐색 (대만공상시보) •메모리 시장의 연말 흐름에 변화. 최근 DRAM 현물가격이 뚜렷한 약세를 보이며...",
-      "lead": 1,
       "tickers": []
     },
     {
@@ -6211,48 +6246,6 @@
       "hasText": true,
       "summary": "글로벌 뉴스 브리핑 - 2026년 12월 26일 > 오전 8시~오후 8시 기준 🇺🇸 아메리카 • 멕시코는 인공지능 산업 성장에 힘입어 반도체 산업 육성을 추진 중이라고 보도. • 마이크 허커비 주이스라엘...",
       "tickers": []
-    },
-    {
-      "id": "HANAchina/74636",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74636",
-      "datetime": "2026-12-26T10:30:38.000Z",
-      "localDateKst": "2026-12-26",
-      "tags": [
-        "semi"
-      ],
-      "score": 88,
-      "hasText": true,
-      "media": {
-        "kind": "photo",
-        "photoCount": 2,
-        "videoCount": 0,
-        "documents": []
-      },
-      "summary": ">>(정정) 메모리 업황 경고 : BNP Paribas: NAND 가격 약세 확산, 향후 4-6개 분기 최대 60-70% 하락 가능성… Micron·SanDisk 추가 하락 위험 •BNP Paribas는...",
-      "lead": 1,
-      "tickers": [
-        "MU",
-        "SNDK",
-        "WDC",
-        "STX"
-      ]
-    },
-    {
-      "id": "HANAchina/74634",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74634",
-      "datetime": "2026-12-26T09:49:13.000Z",
-      "localDateKst": "2026-12-26",
-      "tags": [
-        "market-note"
-      ],
-      "score": 96,
-      "hasText": true,
-      "summary": ">>누가 먼저 AI 투자 예산을 삭감할까? BofA 조사: 펀드매니저 56%, 향후 6개월 내 주요 기업의 AI 자본지출 축소 예상 •BofA의 12월 설문조사에서 응답자의 56%가 향후 6개월 내 주요 AI...",
-      "tickers": [
-        "ORCL"
-      ]
     },
     {
       "id": "insidertracking/72468",
@@ -8209,11 +8202,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 57,
       "hasText": true,
-      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음....",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>연준 의사록, 추가 금리 인상 가능성 재확인…대다수 인플레이션 둔화 정체 우려 (중국언론) •최근 두 차례 FOMC 회의 의사록에서 연준 위원들은 향후 추가 금리 인상이 필요할 수 있다는 입장을 나타냈음...."
     },
     {
       "id": "HANAchina/74875",
@@ -8222,13 +8215,14 @@
       "datetime": "2026-12-30T22:18:54.000Z",
       "localDateKst": "2026-12-31",
       "tags": [
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>HSBC 조사, 신흥국 투자심리 2년 만에 최저…미국 고금리 장기화와 AI 열풍 둔화 우려 •HSBC 조사, 향후 3개월간 신흥국 자산에 대해 강세를 전망하는 투자자 비중은 9월 50%에서 43%로 하락,..."
     },
     {
       "id": "HANAchina/74874",
@@ -8239,11 +8233,11 @@
       "tags": [
         "macro"
       ],
+      "lead": 1,
       "score": 52,
       "hasText": true,
-      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국의 대캐나다 관세 인상 시 북미 자동차 공장 수주 내 생산 중단 가능성, 부품 재고 하루치도 안 돼 •미국 자동차 제조사 대부분은 부품 재고를 최소화하는 적시생산(JIT) 방식을 채택하고 있어, 통상..."
     },
     {
       "id": "insidertracking/72796",
@@ -9516,6 +9510,19 @@
       "ratingAction": null,
       "date": "2026-12-18",
       "post": "bornlupin/21673"
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|deal|009150.KS|2027-01-01",
+      "ticker": "NVDA",
+      "event": "deal",
+      "counterparty": "009150.KS",
+      "topic": null,
+      "unconfirmed": true,
+      "date": "2027-01-01",
+      "at": "2026-12-31T22:48:11.000Z",
+      "post": "HANAchina/74912"
     },
     {
       "kind": "event",
@@ -12088,23 +12095,6 @@
       "post": "insidertracking/72118",
       "posts": [
         "insidertracking/72118"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|NVDA|regulatory|China|2026-12-21",
-      "ticker": "NVDA",
-      "event": "regulatory",
-      "counterparty": "China",
-      "topic": "export",
-      "unconfirmed": false,
-      "date": "2026-12-21",
-      "at": "2026-12-20T22:41:03.000Z",
-      "post": "insidertracking/72126",
-      "posts": [
-        "insidertracking/72126",
-        "insidertracking/72151"
       ]
     }
   ]
