@@ -168,6 +168,19 @@ export function fxRangeLabel(position: number | null, count?: number): string {
   return (count ? '최근 ' + count + '개 관측' : '관측') + ' 범위 내 ' + position.toFixed(0) + '%';
 }
 
+/**
+ * Reorders inverted machine-translated wire headlines ("A하고 있다. B으로") into natural Korean
+ * without inventing or dropping any factual words.
+ */
+export function polishTranslatedHeadline(raw: string): string {
+  const s = raw.replace(/\s+/g, ' ').trim();
+  const inverted = s.match(/^(.+?)\.\s+([^.]+?(?:으로|로|에|에서|따라|가운데|속))$/);
+  if (inverted) {
+    return `${inverted[2]!.trim()} ${inverted[1]!.trim()}.`;
+  }
+  return s;
+}
+
 export const CHECKPOINT_LABEL = {
   pass: '통과', watch: '경계', alert: '주의', missing: '없음',
 } as const;
@@ -507,29 +520,6 @@ export function decodeHtmlEntities(input: string): string {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'");
-}
-
-export function formatUnitDelta(value: number | null | undefined, unit: UnitKind): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-  const sign = value > 0 ? '+' : '';
-  switch (unit) {
-    case 'pct':
-      return `${sign}${value.toFixed(1)}%`;
-    case 'pp':
-      return `${sign}${value.toFixed(1)}%p`;
-    case 'bp':
-      return `${sign}${Math.round(value)}bp`;
-    case 'index':
-      return `${sign}${value.toFixed(1)}pt`;
-    case 'price':
-      return `${sign}${value.toFixed(2)}`;
-    case 'ratio':
-      return `${sign}${value.toFixed(2)}`;
-    case 'multiple':
-      return `${sign}${value.toFixed(1)}x`;
-    default:
-      return `${sign}${value.toFixed(1)}`;
-  }
 }
 
 export const CAUTION_FLAG_DESC_KO: Readonly<Record<string, string>> = {

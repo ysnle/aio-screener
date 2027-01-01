@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CashBalance, CurrencyCode, DailyBrief, FxLeg, ScreenerStockRow, ThesisNote, TradeRecord } from '@aio/contracts';
 import {
@@ -11,6 +11,7 @@ import {
 type PortfolioValuation = ReturnType<typeof valuePortfolio>;
 import { DisclosureCard } from '@/components/DisclosureCard';
 import { DivergingBarChart } from '@/components/charts/DivergingBarChart';
+import { PortfolioXRayCard } from '@/components/portfolio/PortfolioXRayCard';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import {
   CAUTION_FLAG_KO,
@@ -43,6 +44,9 @@ interface PortfolioHoldingsTabProps {
   readonly valuation: PortfolioValuation;
   readonly diagnostics: PortfolioDiagnostics;
   readonly rowsBySymbol?: ReadonlyMap<string, ScreenerStockRow>;
+  readonly coreRows?: readonly ScreenerStockRow[];
+  readonly allRows?: readonly ScreenerStockRow[];
+  readonly activeCash?: readonly CashBalance[];
   readonly activeTheses?: readonly ThesisNote[];
   readonly activeFx: readonly FxLeg[];
   readonly displayCurrency: 'USD' | 'KRW';
@@ -55,6 +59,9 @@ export function PortfolioHoldingsTab({
   valuation,
   diagnostics,
   rowsBySymbol,
+  coreRows,
+  allRows = [],
+  activeCash = [],
   activeTheses = [],
   activeFx,
   displayCurrency,
@@ -65,6 +72,11 @@ export function PortfolioHoldingsTab({
   const setCohort = useResearchCohortStore((s) => s.setCohort);
   const [targetWeightInputs, setTargetWeightInputs] = useState<Record<string, string>>({});
   const [targetCashInput, setTargetCashInput] = useState<string | null>(null);
+
+  useEffect(() => {
+    setTargetWeightInputs({});
+    setTargetCashInput(null);
+  }, [examplePreview]);
 
   const thesisInfoBySymbol = useMemo(() => {
     const today = kstWallClock(Date.now()).date;
@@ -143,6 +155,7 @@ export function PortfolioHoldingsTab({
   };
 
   return (
+    <div className="flex flex-col gap-4">
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
       <section className="aio-card p-4 sm:p-5">
@@ -503,6 +516,20 @@ export function PortfolioHoldingsTab({
           </section>
         ) : null}
       </div>
+    </div>
+
+    {rowsBySymbol ? (
+      <PortfolioXRayCard
+        valuation={valuation}
+        rowsBySymbol={rowsBySymbol}
+        benchmarkRows={coreRows}
+        allRows={allRows}
+        cashBalances={activeCash}
+        activeFx={activeFx}
+        displayCurrency={displayCurrency}
+        examplePreview={examplePreview}
+      />
+    ) : null}
     </div>
   );
 }

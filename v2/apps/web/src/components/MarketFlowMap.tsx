@@ -8,11 +8,21 @@ interface MarketFlowMapProps {
   readonly onAskAi?: () => void;
 }
 
+function formatFlowHeadline(raw: string): string {
+  // Normalize pre-fix snapshot headlines that spliced 20D cross-asset prose directly after 1D closes.
+  const legacy = raw.match(/^(.+?)\s*—\s*(?:한국장은\s+(.+?)로 반응 중이며,\s*)?(.+?)입니다\.?$/);
+  if (legacy) {
+    const [, usPart, krPart, crossPart] = legacy;
+    return `${usPart!.trim()}${krPart ? ` · 한국장 ${krPart.trim()}` : ''} · 20일 거시 흐름은 '${crossPart!.trim()}' 국면입니다.`;
+  }
+  return raw;
+}
+
 export function MarketFlowMap({ flowMap, onAskAi }: MarketFlowMapProps) {
   if (!flowMap || flowMap.nodes.length === 0) return null;
 
   return (
-    <section className="aio-card space-y-3.5 p-4 sm:p-5" aria-label="글로벌 시장 흐름 연쇄 지도">
+    <section className="aio-card space-y-3.5 p-4 sm:p-5" aria-label="글로벌 시장 흐름 연쇄 지도" data-public-analysis="">
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -30,7 +40,7 @@ export function MarketFlowMap({ flowMap, onAskAi }: MarketFlowMapProps) {
             </span>
           </div>
           <p className="m-0 max-w-[96ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-            {flowMap.headline}
+            {formatFlowHeadline(flowMap.headline)}
           </p>
         </div>
 

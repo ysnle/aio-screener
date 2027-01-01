@@ -13,9 +13,9 @@ type MapHorizon = '1d' | '5d' | '20d' | '3m';
 
 const HORIZON_SPECS: Readonly<Record<MapHorizon, { readonly label: string; readonly steps: readonly [number, number, number] }>> = {
   '1d': { label: '1일', steps: [0.5, 1.5, 3] },
-  '5d': { label: '1주(5D)', steps: [1, 3, 6] },
+  '5d': { label: '5일', steps: [1, 3, 6] },
   '20d': { label: '1개월', steps: [2, 6, 12] },
-  '3m': { label: '3개월(3M)', steps: [4, 12, 25] },
+  '3m': { label: '3개월', steps: [4, 12, 25] },
 };
 
 const ISSUER_ALIAS: Readonly<Record<string, string>> = {
@@ -571,18 +571,22 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
                   onClick={() => setSelectedSector((prev) => (prev === box.item.sector ? 'ALL' : box.item.sector))}
                   className="absolute left-0 right-0 top-0 z-10 flex cursor-pointer items-center justify-between gap-1 overflow-hidden border-0 bg-[var(--bg-surface)]/95 px-1.5 text-left text-[10.5px] font-bold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                   style={{ height: `${(headerH / box.h) * 100}%` }}
-                  title={`${box.item.sectorKo} (${box.item.rows.length}종목) — 클릭하여 확대/해제`}
+                  title={`${box.item.sectorKo} (${box.item.rows.length}종목 · 비중 ${box.item.weight.toFixed(1)}%) — 클릭하여 확대/해제`}
                 >
                   <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                    <ZoomIn className="h-3 w-3 shrink-0 opacity-60" />
+                    {box.w >= 175 ? <ZoomIn className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" /> : null}
                     <span className="truncate">{box.item.sectorKo}</span>
-                    <span className="tabular font-normal text-[var(--text-muted)]">
-                      {secRet !== null ? formatSignedPct(secRet, 1) : ''}
+                    {box.w >= 115 ? (
+                      <span className="tabular shrink-0 font-normal text-[var(--text-muted)]">
+                        {secRet !== null ? formatSignedPct(secRet, 1) : ''}
+                      </span>
+                    ) : null}
+                  </span>
+                  {box.w >= 175 ? (
+                    <span className="hidden shrink-0 font-normal text-[var(--text-muted)] sm:inline tabular">
+                      {box.item.weight.toFixed(1)}%
                     </span>
-                  </span>
-                  <span className="hidden shrink-0 font-normal text-[var(--text-muted)] sm:inline tabular">
-                    {box.item.weight.toFixed(1)}%
-                  </span>
+                  ) : null}
                 </button>
               ) : null}
 

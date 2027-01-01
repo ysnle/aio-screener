@@ -27,9 +27,12 @@ import {
   formatPrice,
   formatShortDate,
   isRealStockSymbol,
+  polishTranslatedHeadline,
 } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
 import { catalystLabel } from '@/lib/catalyst-time';
+import { useResearchCohortStore } from '@/lib/research-cohort';
+import { useRowsBySymbol } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 
 interface TodayPageProps {
@@ -92,13 +95,8 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
     });
     return () => cancelAnimationFrame(frame);
   }, [activeView, brief, location.key, searchParams]);
-  const rowsBySymbol = useMemo(() => {
-    const map = new Map<string, ScreenerSnapshot['rows'][number]>();
-    for (const r of screenerResource.data?.core.rows ?? []) {
-      map.set(r.symbol.toUpperCase(), r);
-    }
-    return map;
-  }, [screenerResource.data?.core.rows]);
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
+  const rowsBySymbol = useRowsBySymbol(screenerResource.data?.core.rows ?? []);
 
   const summaryNewsList = useMemo(() => {
     if (!brief) return [];
@@ -159,7 +157,9 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
     if (!brief) return '';
     if (summary?.draft?.whySummary) return summary.draft.whySummary;
     const lead = brief.topCatalysts[0];
-    return lead ? `${catalystLabel(lead)} · ${lead.headline}` : '주요 보도와 지표 판정을 아래에서 확인할 수 있습니다.';
+    return lead
+      ? `${catalystLabel(lead)} · ${polishTranslatedHeadline(lead.headline)}`
+      : '주요 보도와 지표 판정을 아래에서 확인할 수 있습니다.';
   }, [brief, summary?.draft]);
 
   return (
@@ -294,6 +294,13 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
                       <Link
                         key={m.symbol}
                         to={`/stock/${encodeURIComponent(m.symbol)}`}
+                        onClick={() =>
+                          setCohort({
+                            label: '오늘 주요 변동 종목',
+                            backTo: '/today',
+                            symbols: movers.slice(0, 8).map((x) => x.symbol),
+                          })
+                        }
                         className="flex shrink-0 items-center gap-3 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 px-3 py-2 no-underline transition-colors hover:border-[var(--accent)]"
                       >
                         <div>

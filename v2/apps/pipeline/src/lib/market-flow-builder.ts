@@ -463,7 +463,12 @@ export function buildMarketFlowMap(params: {
     },
   ];
 
-  const headline = `${usHeadline} — ${krIsNewer && liveKospi ? `한국장은 ${liveKospi.asOf.slice(5)} ${liveKospi.statusLabel} 코스피 ${fmtPctSigned(liveKospi.changePct)}로 반응 중이며, ` : ''}${crossAsset.headline}입니다.`;
+  const krClause =
+    krIsNewer && liveKospi
+      ? ` · 한국장 ${liveKospi.asOf.slice(5)} ${liveKospi.statusLabel} 코스피 ${fmtPctSigned(liveKospi.changePct)}`
+      : '';
+  const crossClean = crossAsset.headline.replace(/입니다\.?$/, '').trim();
+  const headline = `${usHeadline}${krClause} · 20일 거시 흐름은 '${crossClean}' 국면입니다.`;
 
   return {
     usSession,

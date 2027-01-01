@@ -2,6 +2,7 @@ import { stockNameMatches } from '@/lib/stock-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Briefcase,
@@ -12,6 +13,7 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 import type { DailyBrief, LibrarySnapshot, ScreenerStockRow } from '@aio/contracts';
@@ -22,7 +24,9 @@ import { computeDDay, formatShortDate, sectorLabelKo } from '@/lib/format';
 import { DEFAULT_PRESETS } from '@/lib/screener-presets';
 import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
-import { SignedPctText } from './StatusBadge';
+import { SignedPctText, StatusBadge } from './StatusBadge';
+
+type GlossaryEntry = LibrarySnapshot['glossary'][number];
 
 interface PaletteItem {
   readonly id: string;
@@ -62,12 +66,14 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
   const universe = useUserUniverse();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [peekGlossary, setPeekGlossary] = useState<GlossaryEntry | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setActiveIndex(0);
+      setPeekGlossary(null);
       window.setTimeout(() => inputRef.current?.focus(), 10);
     }
   }, [open]);
@@ -239,6 +245,14 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
           },
         });
       }
+      const glossaryRank = (x: GlossaryEntry) => {
+        const term = x.term.toLowerCase();
+        const aliases = x.aliases.map((a) => a.toLowerCase());
+        if (term === q || aliases.some((a) => a === q)) return 0;
+        if (term.startsWith(q) || aliases.some((a) => a.startsWith(q))) return 1;
+        if (term.includes(q) || aliases.some((a) => a.includes(q))) return 2;
+        return 3;
+      };
       for (const g of library.glossary
         .filter(
           (x) =>
@@ -246,15 +260,15 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
             x.definition.toLowerCase().includes(q) ||
             x.aliases.some((a) => a.toLowerCase().includes(q)),
         )
+        .sort((a, b) => glossaryRank(a) - glossaryRank(b))
         .slice(0, 5)) {
         out.push({
           id: `gloss-${g.term}`,
           group: 'glossary',
           title: g.term,
-          subtitle: g.definition.slice(0, 72),
+          subtitle: `${g.category} · ${g.definition.slice(0, 68)}`,
           onSelect: () => {
-            navigate(`/library?tab=glossary&q=${encodeURIComponent(g.term)}`);
-            onClose();
+            setPeekGlossary(g);
           },
         });
       }
@@ -307,6 +321,8 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
+      } else if (peekGlossary) {
+        return;
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         setActiveIndex((prev) => (items.length > 0 ? (prev + 1) % items.length : 0));
@@ -315,6 +331,9 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
         setActiveIndex((prev) => (items.length > 0 ? (Math.max(0, prev) - 1 + items.length) % items.length : 0));
       } else if (e.key === 'Enter') {
         if (e.isComposing || e.keyCode === 229) return;
+        if (document.activeElement && document.activeElement !== inputRef.current && document.activeElement.tagName === 'BUTTON') {
+          return;
+        }
         const current = items[activeIndex];
         if (current) {
           e.preventDefault();
@@ -324,7 +343,7 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeIndex, items, onClose, open]);
+  }, [activeIndex, items, onClose, open, peekGlossary]);
 
   if (!open) return null;
 
@@ -376,7 +395,10 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setPeekGlossary(null);
+              setQuery(e.target.value);
+            }}
             placeholder="종목 티커·회사명, 프리셋, 용어, 13F 운용사 검색 또는 AI 질문"
             className="w-full border-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
@@ -391,6 +413,92 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
         </div>
 
         <div className="aio-scroll max-h-[60vh] overflow-y-auto p-2">
+          {peekGlossary ? (
+            <div className="space-y-3 p-2.5" aria-label="용어 빠른 보기">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPeekGlossary(null);
+                    inputRef.current?.focus();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  검색 결과로
+                </button>
+                <StatusBadge tone="muted" className="px-2 py-0 text-[11px]">
+                  {peekGlossary.category}
+                </StatusBadge>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">
+                  {peekGlossary.term}
+                </h3>
+                <p className="m-0 text-[13.5px] leading-[1.7] text-[var(--text-primary)]">
+                  {peekGlossary.definition}
+                </p>
+                {peekGlossary.example ? (
+                  <div className="rounded-[var(--radius-control)] border-l-2 border-[var(--accent)]/60 bg-[var(--bg-subtle)] px-3 py-2 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <strong className="mr-1.5 text-[var(--text-primary)]">실전 예시</strong>
+                    {peekGlossary.example}
+                  </div>
+                ) : null}
+              </div>
+
+              {peekGlossary.aliases.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Tag className="h-3 w-3 text-[var(--text-muted)]" aria-hidden="true" />
+                  {peekGlossary.aliases.slice(0, 6).map((alias) => (
+                    <button
+                      key={alias}
+                      type="button"
+                      onClick={() => {
+                        setPeekGlossary(null);
+                        setQuery(alias);
+                        inputRef.current?.focus();
+                      }}
+                      className="cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      {alias}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+                {onAskAi ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const term = peekGlossary.term;
+                      onClose();
+                      onAskAi(
+                        `투자 용어 '${term}'을(를) 현재 미국·한국 증시 흐름에 빗대어 초보자도 바로 이해할 수 있게 예시로 설명해 줘.`,
+                      );
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border-0 bg-[var(--accent)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    AI에게 현재 시장 예시 묻기
+                  </button>
+                ) : <span />}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(`/library?tab=glossary&q=${encodeURIComponent(peekGlossary.term)}`);
+                    onClose();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]"
+                >
+                  용어 사전 전체 보기
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
           {ambiguous && <p className="m-0 px-3 py-2 text-sm text-[var(--text-secondary)]" role="status">
             같은 이름의 종목이 여러 개입니다. 티커를 확인한 뒤 선택하세요.
           </p>}
@@ -430,12 +538,20 @@ export function CommandPalette({ open, onClose, stocks, library, brief = null, o
                           </div>
                         </div>
                       </div>
-                      {item.ret1d !== undefined ? <SignedPctText value={item.ret1d} className="shrink-0 text-[12px]" /> : null}
+                      {item.ret1d !== undefined ? (
+                        <SignedPctText value={item.ret1d} className="shrink-0 text-[12px]" />
+                      ) : item.group === 'glossary' ? (
+                        <span className="shrink-0 rounded-[4px] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
+                          바로 보기
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
               </div>
             ))
+          )}
+            </>
           )}
         </div>
 

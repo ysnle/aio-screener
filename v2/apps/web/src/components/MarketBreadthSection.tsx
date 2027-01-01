@@ -12,7 +12,7 @@ import type {
 } from '@aio/contracts';
 import { THRESHOLDS } from '@aio/domain';
 import { formatShortDate } from '@/lib/format';
-import { useUserUniverse } from '@/lib/user-universe';
+import { indexRowsBySymbol, useUserUniverse } from '@/lib/user-universe';
 import { SectionReadingCard } from './SectionReadingCard';
 import { axisStateToTone, StatusBadge } from './StatusBadge';
 
@@ -373,8 +373,7 @@ export function MarketBreadthSection({
 
   const myBreadth = useMemo(() => {
     if (universe.heldSymbols.length === 0 || screenerRows.length === 0) return null;
-    const bySym = new Map<string, ScreenerStockRow>();
-    for (const r of screenerRows) bySym.set(r.symbol.toUpperCase(), r);
+    const bySym = indexRowsBySymbol(screenerRows);
     let total50 = 0;
     let above50 = 0;
     let total200 = 0;

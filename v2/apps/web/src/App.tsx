@@ -113,6 +113,10 @@ function WorkspaceRouter() {
     }
   }, [pathname, navigation]);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [libraryLoadedOnce, setLibraryLoadedOnce] = useState(false);
+  useEffect(() => {
+    if (paletteOpen || pathname === '/library') setLibraryLoadedOnce(true);
+  }, [paletteOpen, pathname]);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const tick = () => { if (!document.hidden) setNow(Date.now()); };
@@ -134,7 +138,7 @@ function WorkspaceRouter() {
   const historyRaw = useHistoryData(market || pathname === '/portfolio' || pathname === '/screener' ? snapshotId : null);
   const screenerRaw = useScreenerData(snapshotId);
   const themesRaw = useThemesData(market || aiOpen ? snapshotId : null);
-  const libraryRaw = useLibraryData(paletteOpen || pathname === '/library' ? snapshotId : null);
+  const libraryRaw = useLibraryData(libraryLoadedOnce || paletteOpen || pathname === '/library' ? snapshotId : null);
 
   // A cached close can outlive an event. Wake at the earliest deadline as well
   // as on the normal clock and visibility ticks, without fetching a new snapshot.
@@ -311,6 +315,7 @@ function WorkspaceRouter() {
               element={
                 <PortfolioPage now={now}
                   screenerResource={companyResource}
+                  coreRows={screenerResource.data?.core.rows ?? []}
                   briefResource={briefResource}
                   historyResource={historyResource}
                 />
@@ -332,7 +337,11 @@ function WorkspaceRouter() {
         </Suspense>
       </AppShell>
 
-      <SelectionAiPopover onAskAi={(prompt) => openAiWithContext(undefined, prompt)} />
+      <SelectionAiPopover
+        glossary={libraryResource.data?.glossary ?? null}
+        onNeedGlossary={() => setLibraryLoadedOnce(true)}
+        onAskAi={(prompt) => openAiWithContext(undefined, prompt)}
+      />
 
       {paletteOpen ? (
         <Suspense fallback={null}>

@@ -12,15 +12,6 @@ import type {
 } from '@aio/contracts';
 import { formatMarketCloses, fxRangeLabel, CHECKPOINT_LABEL, AXIS_NAME_KO, formatNumber, formatUnitValue, CAUTION_FLAG_KO, formatPrice, sectorLabelKo } from '@/lib/format';
 
-export const WORKSPACE_LABEL_KO: Readonly<Record<AiRequestContext['workspace'], string>> = {
-  today: '브리핑',
-  market: '시장·테마',
-  screener: '스크리너',
-  stock: '종목 분석',
-  portfolio: '포트폴리오',
-  library: '리서치',
-};
-
 export function findMentionedStock(
   prompt: string,
   stocks: readonly ScreenerStockRow[],

@@ -11,7 +11,7 @@ import type {
   ThesisNote,
   TradeRecord,
 } from '@aio/contracts';
-import { useUserUniverse } from '@/lib/user-universe';
+import { useRowsBySymbol, useUserUniverse } from '@/lib/user-universe';
 import { solveReverseDcf } from '@aio/domain';
 import { DataBoundary } from '@/components/DataBoundary';
 import { ResearchCohortRail } from '@/components/ResearchCohortRail';
@@ -97,11 +97,7 @@ export function StockPage({
     return map;
   }, [screenerRows]);
 
-  const rowsBySymbol = useMemo(() => {
-    const map = new Map<string, ScreenerStockRow>();
-    for (const r of screenerRows) map.set(r.symbol.toUpperCase(), r);
-    return map;
-  }, [screenerRows]);
+  const rowsBySymbol = useRowsBySymbol(screenerRows);
 
   useEffect(() => {
     setDiscountRatePct(9.0);

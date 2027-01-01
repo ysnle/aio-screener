@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import type { FreshnessStatus, IsoDay, ScreenerStockRow } from '@aio/contracts';
 import { formatShortDate, FRESHNESS_LABEL } from '@/lib/format';
-import { useUserUniverse } from '@/lib/user-universe';
+import { useRowsBySymbol, useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { SignedPctText, StatusBadge } from './StatusBadge';
 
@@ -136,11 +136,7 @@ export function AppShell({
     document.title = `${title} · AIO Screener`;
   }, [title]);
 
-  const rowsBySymbol = useMemo(() => {
-    const map = new Map<string, ScreenerStockRow>();
-    for (const r of screenerRows) map.set(r.symbol.toUpperCase(), r);
-    return map;
-  }, [screenerRows]);
+  const rowsBySymbol = useRowsBySymbol(screenerRows);
 
   const sidebarStocks = useMemo(() => {
     const held = universe.heldSymbols;

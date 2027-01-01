@@ -468,6 +468,17 @@ try {
     await page.getByRole('tab', { name: '보유 현황' }).click();
     await page.getByRole('button', { name: '예시 포트폴리오 미리보기' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('보유 종목'), { timeout: 5000 });
+    const xraySec = page.locator('[aria-label="포트폴리오 팩터 DNA 및 스트레스 X-Ray"]');
+    await xraySec.waitFor({ timeout: 5000 });
+    await xraySec.locator('[aria-label="포트폴리오 5축 팩터 DNA 레이더 차트"]').waitFor({ timeout: 5000 });
+    const xrayText = await xraySec.innerText();
+    assert.ok(xrayText.includes('핵심 시장 중앙값 대비'), 'PortfolioXRay must benchmark volatility against core universe');
+    assert.ok(xrayText.includes('종목 간 분산 미반영'), 'PortfolioXRay must disclose undiversified weighted volatility');
+    const ratioMatch = xrayText.match(/핵심 시장 중앙값 대비\s+(\d+\.\d+)x/);
+    assert.ok(ratioMatch && Number(ratioMatch[1]) >= 1.3, `expected core-universe vol ratio >= 1.3x for high-beta preview portfolio, got: ${ratioMatch?.[0]}`);
+    await xraySec.scrollIntoViewIfNeeded();
+    await shot(page, 'desktop-portfolio-xray.png');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, 'desktop-portfolio.png');
 
     await page.getByRole('button', { name: 'KRW', exact: true }).click();
@@ -533,16 +544,54 @@ try {
 
     await page.getByLabel('보유 종목 검색').fill('AAPL');
     await page.waitForTimeout(150);
+    for (const [tabRe, shotName] of [
+      [/원리/, 'desktop-library-principles.png'],
+      [/생태계/, 'desktop-library-ecosystem.png'],
+      [/전망/, 'desktop-library-outlooks.png'],
+      [/용어/, 'desktop-library-glossary.png'],
+    ]) {
+      await page.getByRole('tab', { name: tabRe }).click();
+      await page.waitForTimeout(200);
+      await checkNoOverflow(page, `desktop LibraryPage ${shotName}`);
+      await shot(page, shotName);
+    }
     await checkNoOverflow(page, 'desktop LibraryPage');
     return 'MastersExplorer + ComparePanel + HoldingsTable verified';
   });
 
   await record('desktop: v2 UX flows (6-axis history, cohort rail + J/K, quick trade, map highlight, compare, Ctrl+K & selection AI, URL filters)', async () => {
-    // 1. Market 6-axis interactive history chart
+    // 1. Market 6-axis interactive history chart & What-If Regime Simulator
     await go(page, '/market');
     await page.locator('[aria-label="6축 판정판"] > div').nth(1).click();
     await page.locator('[aria-label="시장 폭 최근 추이 차트"] svg path').first().waitFor({ timeout: 5000 });
     await page.getByRole('button', { name: '축 추이 닫기' }).click();
+
+    await page.getByRole('button', { name: /전환 조건 시뮬레이터 열기/ }).click();
+    const simSec = page.locator('[aria-label="6축 시장 판정 전환 시뮬레이터"]');
+    await simSec.waitFor({ timeout: 5000 });
+    await simSec.getByRole('button', { name: '신용·변동성 충격' }).click();
+    assert.ok((await simSec.innerText()).includes('부담'), 'credit-stress preset must produce 부담 verdict');
+    await shot(page, 'desktop-regime-simulator.png');
+    await simSec.getByRole('button', { name: '원래 종가로' }).click();
+    await simSec.getByRole('button', { name: '접기' }).click();
+
+    // 1b. Macro Cross-Asset 60D vs 1Y Correlation Matrix + Rolling Sparkline + US->KR Lag-1 Transmission
+    await go(page, '/market?tab=macro');
+    const corrSec = page.locator('[aria-label="교차자산 60일 vs 1년 상관관계 매트릭스"]');
+    await corrSec.waitFor({ timeout: 8000 });
+    await corrSec.scrollIntoViewIfNeeded();
+    assert.ok((await corrSec.locator('tbody tr').count()) >= 6, 'correlation matrix must render asset rows');
+    await corrSec.locator('[aria-label="60일 이동 상관계수 추이"]').waitFor({ timeout: 5000 });
+    const lagStrip = corrSec.locator('[aria-label="미국장 전일 → 한국장 익일 전이 상관계수"]');
+    await lagStrip.waitFor({ timeout: 5000 });
+    assert.ok((await lagStrip.innerText()).includes('S&P 500 (전일)'), 'lag-1 US->KR transmission cards must render');
+    await lagStrip.getByRole('button', { name: /반도체 SOX \(전일\)/ }).first().click();
+    await corrSec.getByText('1거래일 시차 전이', { exact: true }).waitFor({ timeout: 3000 });
+    await shot(page, 'desktop-macro-corr-lag.png');
+    await lagStrip.getByRole('button', { name: /반도체 SOX \(전일\)/ }).first().click();
+    await corrSec.getByRole('button', { name: '구조 변화 (Δ)' }).click();
+    await corrSec.getByRole('button', { name: '최근 60일' }).click();
+    await shot(page, 'desktop-macro-corr.png');
 
     // 2. S&P 500 Map held-stock highlight toggle (NVDA was recorded in the portfolio test above)
     await go(page, '/market?tab=themes');
@@ -601,18 +650,29 @@ try {
     await stockTradeDlg.waitFor({ state: 'detached', timeout: 5000 });
     await page.getByRole('button', { name: '연속 탐색 닫기' }).click();
 
-    // 5. CommandPalette held zero-query & AI query handoff
+    // 5. CommandPalette held zero-query, in-place glossary peek, & AI query handoff
     await page.keyboard.press('Control+k');
     const pal = page.getByRole('dialog', { name: '통합 검색' });
     await pal.waitFor({ timeout: 5000 });
     assert.ok((await pal.innerText()).includes('내 보유 · 관심 종목'));
+    const beforeGlossaryUrl = page.url();
+    await pal.locator('input').fill('PCE');
+    const glossHit = pal.getByRole('button', { name: /바로 보기/ }).first();
+    await glossHit.waitFor({ timeout: 5000 });
+    await glossHit.click();
+    const peekCard = pal.locator('[aria-label="용어 빠른 보기"]');
+    await peekCard.waitFor({ timeout: 5000 });
+    assert.ok((await peekCard.innerText()).includes('PCE'), 'exact glossary term PCE must rank first');
+    assert.equal(page.url(), beforeGlossaryUrl, 'in-place glossary peek must not navigate away from current screen');
+    await shot(page, 'desktop-palette-glossary.png');
+    await peekCard.getByRole('button', { name: '검색 결과로' }).click();
     await pal.locator('input').fill('반도체 약세 원인');
     await pal.getByText(/AI에게 "반도체 약세 원인" 묻기/).click();
     await page.locator('[aria-label="AI 리서치 도우미"]').waitFor({ timeout: 5000 });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[aria-label="AI 리서치 도우미"]'), { timeout: 5000 });
 
-    // 6. Global SelectionAiPopover click -> opens AiDrawer
+    // 6. Global SelectionAiPopover (sentence + short glossary term) & held-stock news filter
     await go(page, '/today');
     await page.evaluate(() => {
       const p = document.querySelector('.briefing-story p');
@@ -635,8 +695,82 @@ try {
     await page.locator('[aria-label="AI 리서치 도우미"]').waitFor({ timeout: 5000 });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[aria-label="AI 리서치 도우미"]'), { timeout: 5000 });
+
+    // Short glossary term selection inside public analysis shows instant definition & stays inside viewport
+    const termSelected = await page.evaluate(async () => {
+      const roots = Array.from(document.querySelectorAll('main [data-public-analysis]'));
+      const targets = ['SOX', 'PCE', 'VIX', '50일선', '200일선', '하이일드', 'FTD'];
+      for (const root of roots) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node) {
+          const text = node.textContent || '';
+          for (const term of targets) {
+            const idx = text.indexOf(term);
+            if (idx >= 0) {
+              node.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const range = document.createRange();
+              range.setStart(node, idx);
+              range.setEnd(node, idx + term.length);
+              const rect = range.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight) {
+                const sel = window.getSelection();
+                sel?.removeAllRanges();
+                sel?.addRange(range);
+                document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+                return term;
+              }
+            }
+          }
+          node = walker.nextNode();
+        }
+      }
+      return null;
+    });
+    assert.ok(termSelected, 'expected a visible glossary term inside main [data-public-analysis]');
+    await selBar.waitFor({ timeout: 5000 });
+    assert.ok((await selBar.innerText()).length > 20, `expected instant glossary summary for ${termSelected}`);
+    const selBox = await selBar.boundingBox();
+    const vp = page.viewportSize();
+    assert.ok(selBox && vp && selBox.y >= 0 && selBox.y + selBox.height <= vp.height, 'glossary popover must remain inside viewport');
+    await shot(page, 'desktop-selection-glossary.png');
+    await page.keyboard.press('Escape');
+    await selBar.waitFor({ state: 'detached', timeout: 2000 });
+
+    // Held-only stock (NVDA) must be recognized by NewsArchive '★ 내 종목' filter
+    await page.getByRole('tab', { name: /주간 뉴스/ }).click();
+    await page.getByRole('button', { name: '★ 내 종목' }).waitFor({ timeout: 8000 });
+    await shot(page, 'desktop-today-news.png');
+    await page.getByRole('button', { name: '★ 내 종목' }).click();
+    await page.waitForTimeout(150);
+    assert.ok(!(await page.locator('main').innerText()).includes('보유하거나 등록한 관심 종목이 아직 없습니다.'), 'held NVDA must count as my stock in news filter');
+
+    // Inline thesis review on /portfolio?tab=theses + private text stays blocked from SelectionAiPopover
+    await go(page, '/portfolio?tab=theses');
+    const validateBtn = page.getByRole('button', { name: '검증 완료로 표시' }).first();
+    await validateBtn.waitFor({ timeout: 5000 });
+    await page.evaluate(() => {
+      const p = document.querySelector('main p');
+      if (!p || !p.firstChild) return;
+      const range = document.createRange();
+      range.setStart(p.firstChild, 0);
+      range.setEnd(p.firstChild, Math.min(24, (p.textContent || '').length));
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    });
+    await page.waitForTimeout(150);
+    assert.equal(await selBar.count(), 0, 'private thesis text must never trigger SelectionAiPopover');
+    await validateBtn.click();
+    const reactivateBtn = page.getByRole('button', { name: '다시 점검 중으로 전환' }).first();
+    await reactivateBtn.waitFor({ timeout: 5000 });
+    await reactivateBtn.click();
+    await validateBtn.waitFor({ timeout: 5000 });
+
     await checkNoOverflow(page, 'desktop v2 UX flows');
-    return '6-axis chart + map highlight + URL filters + cohort J/K + quick trade + Ctrl+K/selection AI verified';
+    return '6-axis chart + map highlight + URL filters + cohort J/K + quick trade + in-place Ctrl+K/selection glossary + held news + inline thesis review verified';
   });
 
   await record('desktop: AiDrawer open, offline verified reply, wide-mode toggle, dark theme, Escape close', async () => {
@@ -671,7 +805,30 @@ try {
     const darkBtnBg = await page.getByRole('button', { name: 'AI 도우미 열기' }).evaluate((el) => getComputedStyle(el).backgroundColor);
     assert.notEqual(darkBtnBg, 'rgb(255, 255, 255)', 'Dark mode toggle left topbar button stuck in light white background');
     await shot(page, 'desktop-today-dark.png');
-    return 'AiDrawer + offline reply + wide toggle + Escape + theme switch verified';
+
+    // Dark-mode visual coverage for Regime Simulator, Correlation Matrix, and Portfolio X-Ray
+    await go(page, '/market');
+    await page.getByRole('button', { name: /전환 조건 시뮬레이터 열기/ }).click();
+    await page.locator('[aria-label="6축 시장 판정 전환 시뮬레이터"]').waitFor({ timeout: 5000 });
+    await checkNoOverflow(page, 'dark regime simulator');
+    await shot(page, 'desktop-regime-simulator-dark.png');
+
+    await go(page, '/market?tab=macro');
+    const darkCorr = page.locator('[aria-label="교차자산 60일 vs 1년 상관관계 매트릭스"]');
+    await darkCorr.waitFor({ timeout: 8000 });
+    await darkCorr.scrollIntoViewIfNeeded();
+    await checkNoOverflow(page, 'dark macro correlation');
+    await shot(page, 'desktop-macro-corr-dark.png');
+
+    await go(page, '/portfolio');
+    const previewBtn = page.getByRole('button', { name: '예시 포트폴리오 미리보기' });
+    if (await previewBtn.isVisible()) await previewBtn.click();
+    const darkXray = page.locator('[aria-label="포트폴리오 팩터 DNA 및 스트레스 X-Ray"]');
+    await darkXray.waitFor({ timeout: 5000 });
+    await darkXray.scrollIntoViewIfNeeded();
+    await checkNoOverflow(page, 'dark portfolio xray');
+    await shot(page, 'desktop-portfolio-xray-dark.png');
+    return 'AiDrawer + offline reply + wide toggle + Escape + dark mode engines verified';
   });
 
   await record('desktop: zero pageErrors, consoleErrors, localHttpErrors', async () => {
@@ -724,6 +881,28 @@ try {
     await mobPage.locator('[aria-label="모바일 스크리너 종목 목록"] [role="listitem"]').first().click();
     await mobPage.waitForSelector('[aria-label="종목 근거 인스펙터"]', { timeout: 5000 });
     await shot(mobPage, 'phone-screener-inspector.png');
+
+    // Phone visual & overflow coverage for Regime Simulator, Correlation Matrix, and Portfolio X-Ray
+    await mobPage.goto(`${baseUrl}/#/market`, { waitUntil: 'networkidle' });
+    await mobPage.getByRole('button', { name: /전환 조건 시뮬레이터 열기/ }).click();
+    await mobPage.locator('[aria-label="6축 시장 판정 전환 시뮬레이터"]').waitFor({ timeout: 5000 });
+    await checkNoOverflow(mobPage, 'phone regime simulator');
+    await shot(mobPage, 'phone-regime-simulator.png');
+
+    await mobPage.goto(`${baseUrl}/#/market?tab=macro`, { waitUntil: 'networkidle' });
+    const mobCorr = mobPage.locator('[aria-label="교차자산 60일 vs 1년 상관관계 매트릭스"]');
+    await mobCorr.waitFor({ timeout: 8000 });
+    await mobCorr.scrollIntoViewIfNeeded();
+    await checkNoOverflow(mobPage, 'phone macro correlation');
+    await shot(mobPage, 'phone-macro-corr.png');
+
+    await mobPage.goto(`${baseUrl}/#/portfolio`, { waitUntil: 'networkidle' });
+    await mobPage.getByRole('button', { name: '예시 포트폴리오 미리보기' }).click();
+    const mobXray = mobPage.locator('[aria-label="포트폴리오 팩터 DNA 및 스트레스 X-Ray"]');
+    await mobXray.waitFor({ timeout: 5000 });
+    await mobXray.scrollIntoViewIfNeeded();
+    await checkNoOverflow(mobPage, 'phone portfolio xray');
+    await shot(mobPage, 'phone-portfolio-xray.png');
 
     if (mobTrackers.pageErrors.length || mobTrackers.consoleErrors.length || mobTrackers.localHttpErrors.length) {
       throw new Error(JSON.stringify(mobTrackers));

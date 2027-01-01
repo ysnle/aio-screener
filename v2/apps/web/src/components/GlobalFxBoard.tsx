@@ -1,4 +1,4 @@
-import { fxRangeLabel } from '@/lib/format';
+import { formatNumber, fxRangeLabel } from '@/lib/format';
 import { ExternalLink, Globe2 } from 'lucide-react';
 import type { GlobalFxBoard as GlobalFxBoardData } from '@aio/contracts';
 import { SparklineSvg } from './charts/SparklineSvg';
@@ -72,7 +72,7 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                   ) : null}
                 </div>
                 <div className="kpi-num mt-1 text-[20px] font-bold text-[var(--text-primary)]">
-                  {fx.value.toFixed(fx.decimals)}
+                  {formatNumber(fx.value, fx.decimals)}
                 </div>
               </div>
               <SparklineSvg
@@ -88,11 +88,11 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
             {fx.range1yPct !== null && fx.range1yMin !== null && fx.range1yMax !== null ? (
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-[var(--text-muted)] tabular">
-                  <span>저 {fx.range1yMin.toFixed(fx.decimals)}</span>
+                  <span>저 {formatNumber(fx.range1yMin, fx.decimals)}</span>
                   <span className="font-semibold text-[var(--text-secondary)]">
                     {fxRangeLabel(fx.range1yPct, fx.rangeObservations)}
                   </span>
-                  <span>고 {fx.range1yMax.toFixed(fx.decimals)}</span>
+                  <span>고 {formatNumber(fx.range1yMax, fx.decimals)}</span>
                 </div>
                 <div className="relative h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
                   <div

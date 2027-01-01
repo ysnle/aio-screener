@@ -1,9 +1,10 @@
-import { AlertCircle, CheckCircle2, HelpCircle, LineChart } from 'lucide-react';
+import { AlertCircle, CheckCircle2, HelpCircle, LineChart, SlidersHorizontal } from 'lucide-react';
 import type { AxisAssessment, ColumnarHistory, DailyBrief } from '@aio/contracts';
 import { briefSummary } from '@/data/brief-summary';
 import { regimeMeasure } from '@aio/domain';
 import { useState } from 'react';
 import { MarketCheckpointsCard } from '@/components/MarketCheckpointsCard';
+import { RegimeSimulatorCard } from '@/components/market/RegimeSimulatorCard';
 import { ScenarioBoard } from '@/components/ScenarioBoard';
 import { SectionReadingCard } from '@/components/SectionReadingCard';
 import { TermTip, type TermKey } from '@/components/TermTip';
@@ -43,6 +44,7 @@ export function MarketRegimeTab({
   const trendMacroAlignment = computeTrendMacroAlignment(brief.marketRegime.axes);
   const semiLeadership = computeSemiLeadershipCheck(history, brief.session);
   const [expanded, setExpanded] = useState(false);
+  const [simOpen, setSimOpen] = useState(false);
   const [selectedAxisKey, setSelectedAxisKey] = useState<AxisAssessment['axis'] | null>(null);
   const selectedAxis = selectedAxisKey
     ? brief.marketRegime.axes.find((a) => a.axis === selectedAxisKey) ?? null
@@ -69,8 +71,20 @@ export function MarketRegimeTab({
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6" aria-label="6축 판정판">
           {brief.marketRegime.axes.map((ax) => {
-            const axisTip: TermKey | null = ax.axis === 'breadth' ? 'breadth'
-              : ax.axis === 'credit' ? 'hyOas' : ax.axis === 'rates' ? 'us10y' : null;
+            const axisTip: TermKey | null =
+              ax.axis === 'trend'
+                ? 'vs200'
+                : ax.axis === 'breadth'
+                  ? 'breadth'
+                  : ax.axis === 'volatility'
+                    ? 'vix'
+                    : ax.axis === 'credit'
+                      ? 'hyOas'
+                      : ax.axis === 'rates'
+                        ? 'us10y'
+                        : ax.axis === 'leadership'
+                          ? 'sox'
+                          : null;
             const prior = ax.asOf && ax.asOf !== brief.session;
             const absolute = ax.decidedBy === 'rates_stable';
             const isSelected = selectedAxisKey === ax.axis;
@@ -82,6 +96,7 @@ export function MarketRegimeTab({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedAxisKey((prev) => (prev === ax.axis ? null : ax.axis))}
                 onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     setSelectedAxisKey((prev) => (prev === ax.axis ? null : ax.axis));
@@ -111,9 +126,18 @@ export function MarketRegimeTab({
                 {expanded ? (
                   <div
                     onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                     className="mt-2 space-y-1 border-t border-[var(--border-subtle)] pt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]"
                   >
-                    <div>{AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.label} {axisTip ? <TermTip term={axisTip} /> : null}</div>
+                    <div>
+                      {AXIS_DECIDED_BY_KO[ax.decidedBy] ?? ax.label}{' '}
+                      {axisTip ? (
+                        <TermTip
+                          term={axisTip}
+                          align={ax.axis === 'credit' || ax.axis === 'rates' || ax.axis === 'leadership' ? 'right' : 'left'}
+                        />
+                      ) : null}
+                    </div>
                     {ax.value !== null && ax.threshold !== null ? (
                       <div className="tabular">{absolute ? '변동폭 기준 ±' : '비교 기준 '}{formatUnitValue(ax.threshold, ax.unit)}</div>
                     ) : null}
@@ -135,11 +159,30 @@ export function MarketRegimeTab({
           <span className="text-[var(--text-secondary)]">
             {spx50Streak ? 'S&P 500이 50일선 ' + (spx50Streak.above50 ? '이상' : '미만') + ' · ' + (spx50Streak.lowerBound ? '최소 ' : '') + spx50Streak.days + '거래일 연속' : null}
           </span>
-          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-            className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]">
-            판정 기준과 근거 {expanded ? '접기' : '펼치기'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-expanded={simOpen}
+              aria-controls="regime-simulator-panel"
+              onClick={() => setSimOpen((v) => !v)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-2 font-semibold transition-colors ${
+                simOpen
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)] hover:bg-[var(--accent-soft)]'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              전환 조건 시뮬레이터 {simOpen ? '접기' : '열기'}
+            </button>
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+              className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]">
+              판정 기준과 근거 {expanded ? '접기' : '펼치기'}
+            </button>
+          </div>
         </div>
+        {simOpen ? (
+          <RegimeSimulatorCard brief={brief} history={history} onClose={() => setSimOpen(false)} />
+        ) : null}
         {expanded ? (
           <div className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
             <p className="m-0">{trendMacroAlignment.explanation}</p>

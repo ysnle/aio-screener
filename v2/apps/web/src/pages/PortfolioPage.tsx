@@ -13,6 +13,7 @@ import type {
   DailyBrief,
   FxLeg,
   ScreenerSnapshot,
+  ScreenerStockRow,
 } from '@aio/contracts';
 import { kstWallClock, resolveFxRate, valuePortfolio } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
@@ -24,6 +25,7 @@ import {
   sectorLabelKo,
 } from '@/lib/format';
 import { latestValid } from '@/lib/history';
+import { useRowsBySymbol } from '@/lib/user-universe';
 import {
   EXAMPLE_CASH,
   EXAMPLE_FX_LEGS,
@@ -42,6 +44,7 @@ type PortfolioTab = 'holdings' | 'journal' | 'theses';
 interface PortfolioPageProps {
   readonly now: number;
   readonly screenerResource: DataResource<{ readonly core: ScreenerSnapshot; readonly prev: ScreenerSnapshot | null }>;
+  readonly coreRows?: readonly ScreenerStockRow[];
   readonly briefResource?: DataResource<DailyBrief>;
   readonly historyResource?: DataResource<ColumnarHistory>;
 }
@@ -56,7 +59,7 @@ function hasRecoveryCopy() {
   try { return !!localStorage.getItem('aio-v2-before-import'); } catch { return false; }
 }
 
-export function PortfolioPage({ now, screenerResource, briefResource, historyResource }: PortfolioPageProps) {
+export function PortfolioPage({ now, screenerResource, coreRows, briefResource, historyResource }: PortfolioPageProps) {
   const examplePreview = useVaultStore((s) => s.examplePreview);
   const setExamplePreview = useVaultStore((s) => s.setExamplePreview);
   const baseCurrency = useVaultStore((s) => s.baseCurrency);
@@ -68,6 +71,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const watchlists = useVaultStore((s) => s.watchlists);
   const addTrade = useVaultStore((s) => s.addTrade);
   const deleteTrade = useVaultStore((s) => s.deleteTrade);
+  const updateThesisStatus = useVaultStore((s) => s.updateThesisStatus);
   const upsertCashBalance = useVaultStore((s) => s.upsertCashBalance);
   const importVaultJson = useVaultStore((s) => s.importVaultJson);
   const exportVaultV2Json = useVaultStore((s) => s.exportVaultV2Json);
@@ -126,13 +130,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   const isEmpty = !examplePreview && storeTrades.length === 0 && storeCash.length === 0;
   const allRows = screenerResource.data?.core.rows ?? [];
 
-  const rowsBySymbol = useMemo(() => {
-    const map = new Map<string, ScreenerSnapshot['rows'][number]>();
-    for (const r of allRows) {
-      map.set(r.symbol.toUpperCase(), r);
-    }
-    return map;
-  }, [allRows]);
+  const rowsBySymbol = useRowsBySymbol(allRows);
 
   const portfolioCalc = useMemo(() => {
     const valuation = valuePortfolio(activeTrades, activeCash, rowsBySymbol, activeFx, displayCurrency, now);
@@ -229,6 +227,12 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
   };
 
   const { valuation, fifoAnomalies, diagnostics } = portfolioCalc;
+  const allHeldHaveSnapshotQuote =
+    valuation.concentration.heldSymbols.length > 0 &&
+    valuation.concentration.heldSymbols.every((sym) => {
+      const r = rowsBySymbol.get(sym.toUpperCase());
+      return Boolean(r && typeof r.price === 'number' && r.price > 0);
+    });
   const topWeight = valuation.concentration.topWeightPct;
   const topConcentrationAlert =
     valuation.concentration.alerts.find((a) => a.severity === 'over') ??
@@ -489,7 +493,9 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                     </div>
                     <div className="mt-1">
                       {!valuation.showConcentration || valuation.concentration.status === 'unavailable' ? (
-                        <StatusBadge tone="muted">집중도 확인 불가 (환율·시세 누락)</StatusBadge>
+                        <StatusBadge tone="muted">
+                          {allHeldHaveSnapshotQuote ? '확정 집중도 대기 (직전 종가 지연)' : '집중도 확인 불가 (환율·시세 누락)'}
+                        </StatusBadge>
                       ) : topConcentrationAlert ? (
                         <StatusBadge tone={topConcentrationAlert.severity === 'over' ? 'bad' : 'warn'}>
                           {topConcentrationAlert.severity === 'over' ? <AlertTriangle className="h-3 w-3" /> : null}
@@ -527,7 +533,11 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                     ) : null}
                     {valuation.concentration.heldSymbols.length > 0 ? (
                       <div>
-                        <strong>평가 비중 보류 종목(시세·환율 누락): </strong>
+                        <strong>
+                          {allHeldHaveSnapshotQuote
+                            ? '확정 종가 대기 종목(직전 스냅샷 지연 · 하단 X-Ray는 직전 종가 참고): '
+                            : '평가 비중 보류 종목(시세·환율 누락): '}
+                        </strong>
                         {valuation.concentration.heldSymbols.join(', ')}
                       </div>
                     ) : null}
@@ -542,6 +552,9 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 valuation={valuation}
                 diagnostics={diagnostics}
                 rowsBySymbol={rowsBySymbol}
+                coreRows={coreRows}
+                allRows={allRows}
+                activeCash={activeCash}
                 activeTheses={activeTheses}
                 activeFx={activeFx}
                 displayCurrency={displayCurrency}
@@ -567,6 +580,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                 watchlists={activeWatchlists}
                 rowsBySymbol={rowsBySymbol}
                 examplePreview={examplePreview}
+                onUpdateThesisStatus={updateThesisStatus}
               />
             ) : null}
           </>

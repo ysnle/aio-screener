@@ -97,6 +97,16 @@ function normalizeHeadlineKey(text: string): string {
     .slice(0, 80);
 }
 
+/** Reorders inverted machine-translated wire headlines ("A하고 있다. B으로") into natural Korean. */
+export function polishTranslatedHeadline(raw: string): string {
+  const s = raw.replace(/\s+/g, ' ').trim();
+  const inverted = s.match(/^(.+?)\.\s+([^.]+?(?:으로|로|에|에서|따라|가운데|속))$/);
+  if (inverted) {
+    return `${inverted[2]!.trim()} ${inverted[1]!.trim()}.`;
+  }
+  return s;
+}
+
 /** Removes noise and near-duplicate catalyst headlines, preserving highest-rank items and re-numbering ranks. */
 export function filterAndDedupeCatalysts(
   items: readonly CatalystItem[],
@@ -110,7 +120,7 @@ export function filterAndDedupeCatalysts(
     const key = normalizeHeadlineKey(item.headline);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    kept.push(item);
+    kept.push({ ...item, headline: polishTranslatedHeadline(item.headline) });
     if (kept.length >= limit) break;
   }
 

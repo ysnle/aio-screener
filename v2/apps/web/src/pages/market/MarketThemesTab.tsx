@@ -74,22 +74,25 @@ export function MarketThemesTab({
           ))}
         </div>
         {themeSub !== 'ai-chain' ? (
-          <div role="group" aria-label="테마 수익률 기간" className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            {([['5d', '1주(5일)'], ['20d', '1개월']] as const).map(([h, label]) => (
-              <button
-                key={h}
-                type="button"
-                aria-pressed={themeHorizon === h}
-                onClick={() => setThemeHorizon(h)}
-                className={`cursor-pointer border-0 px-3 py-1.5 text-[12px] font-medium ${
-                  themeHorizon === h
-                    ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
-                    : 'bg-transparent text-[var(--text-secondary)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <span className="hidden text-[11.5px] font-medium text-[var(--text-muted)] sm:inline">테마 수익률</span>
+            <div role="group" aria-label="테마 수익률 기간" className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              {([['5d', '5일'], ['20d', '1개월']] as const).map(([h, label]) => (
+                <button
+                  key={h}
+                  type="button"
+                  aria-pressed={themeHorizon === h}
+                  onClick={() => setThemeHorizon(h)}
+                  className={`cursor-pointer border-0 px-3 py-1.5 text-[12px] font-medium ${
+                    themeHorizon === h
+                      ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                      : 'bg-transparent text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
       </div>

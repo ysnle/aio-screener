@@ -56,7 +56,7 @@ export function ScenarioBoard({ scenarios, onAskAi }: ScenarioBoardProps) {
   const visibleItems = showAllScenarios ? scenarios.items : scenarios.items.slice(0, 6);
 
   return (
-    <section ref={board} tabIndex={-1} className="aio-card scroll-mt-32 space-y-4 p-4 sm:p-5" aria-label="시장 시나리오와 근거">
+    <section ref={board} tabIndex={-1} data-public-analysis="" className="aio-card scroll-mt-32 space-y-4 p-4 sm:p-5" aria-label="시장 시나리오와 근거">
       {/* Header & Robust Stance */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">

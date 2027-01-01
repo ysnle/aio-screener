@@ -1,7 +1,21 @@
 import { useMemo } from 'react';
-import type { CurrencyCode, IsoDay, ThesisNote, TradeRecord, Watchlist } from '@aio/contracts';
+import type { CurrencyCode, IsoDay, ScreenerStockRow, ThesisNote, TradeRecord, Watchlist } from '@aio/contracts';
 import { kstWallClock, tradesThrough, realizeFifoTrades } from '@aio/domain';
 import { useVaultStore } from '@/store/vault';
+
+export function indexRowsBySymbol(
+  rows: readonly ScreenerStockRow[],
+): ReadonlyMap<string, ScreenerStockRow> {
+  const map = new Map<string, ScreenerStockRow>();
+  for (const row of rows) map.set(row.symbol.trim().toUpperCase(), row);
+  return map;
+}
+
+export function useRowsBySymbol(
+  rows: readonly ScreenerStockRow[],
+): ReadonlyMap<string, ScreenerStockRow> {
+  return useMemo(() => indexRowsBySymbol(rows), [rows]);
+}
 
 export interface HeldSummary {
   readonly symbol: string;
@@ -15,6 +29,9 @@ export interface UserUniverse {
   readonly heldSymbols: readonly string[];
   readonly watchedSet: ReadonlySet<string>;
   readonly watchedSymbols: readonly string[];
+  /** Canonical union of held + watched symbols (held first, deduplicated). */
+  readonly mySymbols: readonly string[];
+  readonly mySymbolSet: ReadonlySet<string>;
   readonly activeThesesBySymbol: ReadonlyMap<string, readonly ThesisNote[]>;
   readonly dueThesisSymbols: ReadonlySet<string>;
   readonly dueThesisCount: number;
@@ -77,11 +94,17 @@ export function deriveUserUniverse(
     }
   }
 
+  const heldSymbols = Array.from(heldMap.keys());
+  const mySymbols = Array.from(new Set([...heldSymbols, ...watchedSymbols]));
+  const mySymbolSet = new Set(mySymbols);
+
   return {
     heldMap,
-    heldSymbols: Array.from(heldMap.keys()),
+    heldSymbols,
     watchedSet,
     watchedSymbols,
+    mySymbols,
+    mySymbolSet,
     activeThesesBySymbol,
     dueThesisSymbols,
     dueThesisCount,

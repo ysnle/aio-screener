@@ -17,10 +17,11 @@ import type {
   ScreenerStockRow,
   TrendKeywordItem,
 } from '@aio/contracts';
-import { kstWallClock, tradesThrough, realizeFifoTrades } from '@aio/domain';
+import { kstWallClock } from '@aio/domain';
 import { calendarDay } from '@/lib/brief-calendar';
 import { buildShareBriefText } from '@/lib/share-brief';
 import { computeDDay } from '@/lib/format';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { SignedPctText, StatusBadge } from './StatusBadge';
 
@@ -44,8 +45,6 @@ export function MorningBriefStrip({
   onSelectTrendKeyword,
   onOpenMyNews,
 }: MorningBriefStripProps) {
-  const watchlists = useVaultStore((s) => s.watchlists);
-  const trades = useVaultStore((s) => s.trades);
   const toggleWatchSymbol = useVaultStore((s) => s.toggleWatchSymbol);
 
   const [trendsExpanded, setTrendsExpanded] = useState(false);
@@ -57,17 +56,7 @@ export function MorningBriefStrip({
       : (newsArchive?.trendKeywords ?? []);
 
   const today = kstWallClock(now).date;
-  const mySymbols = useMemo(() => {
-    const set = new Set<string>();
-    for (const w of watchlists) {
-      for (const sym of w.symbols) set.add(sym.trim().toUpperCase());
-    }
-    if (trades.length > 0) {
-      const fifo = realizeFifoTrades(tradesThrough(trades, today));
-      for (const lot of fifo.open) set.add(lot.symbol.trim().toUpperCase());
-    }
-    return Array.from(set);
-  }, [trades, watchlists, today]);
+  const { mySymbols } = useUserUniverse(today);
 
   const floorDay = calendarDay(brief, kstWallClock(now).date);
   const myPulse = useMemo(() => {

@@ -1,11 +1,12 @@
 import { issuerGuide, newerAnnualNote } from './issuer-guide';
 import { isListedProduct } from './EvidenceLens';
-import type { FinancialPeriod, ScreenerStockRow, StockDossier } from '@aio/contracts';
+import type { CurrencyCode, FinancialPeriod, ScreenerStockRow, StockDossier } from '@aio/contracts';
+import { formatCompactMoney } from '@/lib/format';
 import type { FundamentalCard, StockTechnicals } from './stock-metrics';
 
 type Metric = readonly [string, string, string?];
 const pct = (n: number) => (n > 0 ? '+' : '') + n.toFixed(1) + '%';
-const money = (n: number) => new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+const money = (n: number, currency: CurrencyCode = 'USD') => formatCompactMoney(n, currency);
 const fcf = (p?: FinancialPeriod) => p?.operatingCashFlow != null && p.capex != null ? p.operatingCashFlow - p.capex : null;
 
 function Figures({ items }: { items: Metric[] }) {
@@ -69,21 +70,22 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
     }
   }
   const native: Metric[] = [];
-  if (reported?.revenue != null) native.push(['매출', money(reported.revenue)]);
-  if (reported?.netIncome != null) native.push(['순이익', money(reported.netIncome)]);
-  if (reported?.equity != null) native.push(['자기자본', money(reported.equity)]);
+  const nativeCurr = (reported?.currency ?? 'USD') as CurrencyCode;
+  if (reported?.revenue != null) native.push(['매출', money(reported.revenue, nativeCurr)]);
+  if (reported?.netIncome != null) native.push(['순이익', money(reported.netIncome, nativeCurr)]);
+  if (reported?.equity != null) native.push(['자기자본', money(reported.equity, nativeCurr)]);
   if (latest && dossier.referenceOnly && row?.fundamentalPeriodEnd === latest.periodEnd) {
     if (row.roe != null) secondary.push(['ROE', row.roe.toFixed(1) + '%']);
     if (!heldRevenue && row.revGrowth != null) secondary.push(['매출 성장률', pct(row.revGrowth)]);
   }
   const monthly: Metric[] = [];
   if (sales) {
-    monthly.push(['월매출', money(sales.revenueTwd)]);
+    monthly.push(['월매출', money(sales.revenueTwd, 'TWD')]);
     if (sales.yoyPct != null) monthly.push(['전년 동월 대비', pct(sales.yoyPct)]);
     if (sales.momPct != null) monthly.push(['전월 대비', pct(sales.momPct)]);
     if (sales.ytdYoyPct != null) monthly.push(['연초 누적 전년 대비', pct(sales.ytdYoyPct)]);
   }
-  if (latest?.equity != null && dossier.referenceOnly) secondary.push(['자기자본', money(latest.equity)]);
+  if (latest?.equity != null && dossier.referenceOnly) secondary.push(['자기자본', money(latest.equity, 'USD')]);
   const quarters = q ? periodFigures(q, quarterly.at(-5)) : [];
   const facts = latest ? periodFigures(latest, annual.at(-2)) : [];
   const lines: [string, Metric[]][] = [];
@@ -91,7 +93,7 @@ export function CompanySnapshot({ dossier, row, cards, tech, openFinancials }: {
     const values: Metric[] = [];
     for (const [label, value] of [['매출', filing.revenue], ['영업이익', filing.operatingIncome], ['순이익', filing.netIncome],
       ['총자산', filing.assets], ['부채총계', filing.liabilities], ['자기자본', filing.equity]] as const) {
-      if (value != null) values.push([label, money(value)]);
+      if (value != null) values.push([label, money(value, 'KRW')]);
     }
     lines.push([filing.periodEnd + ' 연간 연결 실적 · 원화 (KRW) · DART', openFinancials ? values.slice(0, 3) : values]);
   }

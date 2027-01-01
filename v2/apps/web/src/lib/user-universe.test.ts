@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { IsoDay, ThesisNote, TradeRecord, Watchlist } from '@aio/contracts';
-import { deriveUserUniverse } from './user-universe';
+import type { IsoDay, ScreenerStockRow, ThesisNote, TradeRecord, Watchlist } from '@aio/contracts';
+import { deriveUserUniverse, indexRowsBySymbol } from './user-universe';
 
 describe('deriveUserUniverse', () => {
   it('computes open FIFO holdings, watched set, and due theses cleanly', () => {
@@ -115,8 +115,23 @@ describe('deriveUserUniverse', () => {
     expect(u.heldMap.get('NVDA')?.qty).toBe(6);
     expect(u.heldMap.has('MSFT')).toBe(false);
     expect(u.watchedSymbols).toEqual(['AVGO', 'NVDA']);
+    expect(u.mySymbols).toEqual(['NVDA', 'AVGO']);
+    expect(u.mySymbolSet.has('NVDA')).toBe(true);
+    expect(u.mySymbolSet.has('AVGO')).toBe(true);
+    expect(u.mySymbolSet.has('MSFT')).toBe(false);
     expect(u.dueThesisCount).toBe(1);
     expect(u.dueThesisSymbols.has('NVDA')).toBe(true);
     expect(u.dueThesisSymbols.has('AVGO')).toBe(false);
+  });
+
+  it('indexes screener rows by normalized uppercase symbol', () => {
+    const rows = [
+      { symbol: ' nvda ', name: 'NVIDIA' },
+      { symbol: '005930.ks', name: '삼성전자' },
+    ] as unknown as ScreenerStockRow[];
+    const map = indexRowsBySymbol(rows);
+    expect(map.get('NVDA')?.name).toBe('NVIDIA');
+    expect(map.get('005930.KS')?.name).toBe('삼성전자');
+    expect(map.size).toBe(2);
   });
 });

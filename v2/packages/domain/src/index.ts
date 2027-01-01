@@ -5,6 +5,8 @@ export * from './screener/engine';
 export * from './screener/factors';
 export * from './screener/trend-read';
 export * from './market/regime';
+export * from './market/regime-simulator';
+export * from './market/correlation';
 export * from './market/macro';
 export * from './fundamental/valuation';
 export * from './technical/indicators';
@@ -12,6 +14,7 @@ export * from './technical/chart-tools';
 export * from './portfolio/ledger';
 export * from './portfolio/valuation';
 export * from './portfolio/rebalance';
+export * from './portfolio/diagnostics';
 export * from './ai/claim-verifier';
 
 export * from './news-topics';

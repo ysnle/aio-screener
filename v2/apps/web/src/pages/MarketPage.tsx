@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type {
   ColumnarHistory,
@@ -11,14 +12,25 @@ import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { QuoteStrip } from '@/components/QuoteStrip';
 import { DataBoundary } from '@/components/DataBoundary';
-import { IndexChartsSection } from '@/components/IndexChartsSection';
-import { MarketBreadthSection } from '@/components/MarketBreadthSection';
-import { MarketTemperatureCard } from '@/components/MarketTemperatureCard';
-import { PsychologyNarrativeSection } from '@/components/PsychologyNarrativeSection';
 import { useMarketMetrics } from './market/use-market-metrics';
 import { MarketRegimeTab } from './market/MarketRegimeTab';
-import { MarketMacroTab } from './market/MarketMacroTab';
-import { MarketThemesTab, type ThemeSubTab } from './market/MarketThemesTab';
+import type { ThemeSubTab } from './market/MarketThemesTab';
+
+const MarketMacroTab = lazy(() => import('./market/MarketMacroTab').then((m) => ({ default: m.MarketMacroTab })));
+const MarketThemesTab = lazy(() => import('./market/MarketThemesTab').then((m) => ({ default: m.MarketThemesTab })));
+const MarketBreadthSection = lazy(() => import('@/components/MarketBreadthSection').then((m) => ({ default: m.MarketBreadthSection })));
+const IndexChartsSection = lazy(() => import('@/components/IndexChartsSection').then((m) => ({ default: m.IndexChartsSection })));
+const MarketTemperatureCard = lazy(() => import('@/components/MarketTemperatureCard').then((m) => ({ default: m.MarketTemperatureCard })));
+const PsychologyNarrativeSection = lazy(() => import('@/components/PsychologyNarrativeSection').then((m) => ({ default: m.PsychologyNarrativeSection })));
+
+function MarketTabFallback() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="aio-skeleton h-40" />
+      <div className="aio-skeleton h-56" />
+    </div>
+  );
+}
 
 type MarketTab = 'regime' | 'sentiment' | 'breadth' | 'macro' | 'themes' | 'indices';
 
@@ -141,16 +153,18 @@ export function MarketPage({
             skeletonCards={3}
             skeletonHeight={220}
           >
-            <div className="flex flex-col gap-4">
-              {brief?.marketTemperature ? (
-                <MarketTemperatureCard board={brief.marketTemperature} />
-              ) : null}
-              <PsychologyNarrativeSection
-                pulse={brief?.psychologyPulse}
-                reading={brief?.screenReadings?.sentiment}
-                onAskAi={onAskAi ? (p) => onAskAi('sentiment', p) : undefined}
-              />
-            </div>
+            <Suspense fallback={<MarketTabFallback />}>
+              <div className="flex flex-col gap-4">
+                {brief?.marketTemperature ? (
+                  <MarketTemperatureCard board={brief.marketTemperature} />
+                ) : null}
+                <PsychologyNarrativeSection
+                  pulse={brief?.psychologyPulse}
+                  reading={brief?.screenReadings?.sentiment}
+                  onAskAi={onAskAi ? (p) => onAskAi('sentiment', p) : undefined}
+                />
+              </div>
+            </Suspense>
           </DataBoundary>
         ) : null}
 
@@ -163,16 +177,18 @@ export function MarketPage({
             skeletonCards={3}
             skeletonHeight={220}
           >
-            <MarketBreadthSection
-              breadth={brief?.marketBreadth}
-              krSession={brief?.krSession}
-              history={history}
-              reading={brief?.screenReadings?.breadth}
-              breadthAxis={brief?.marketRegime.axes.find((a) => a.axis === 'breadth')}
-              krFlows={brief?.krInvestorFlows}
-              screenerRows={screenerResource?.data?.core.rows ?? []}
-              onAskAi={onAskAi ? (p) => onAskAi('breadth', p) : undefined}
-            />
+            <Suspense fallback={<MarketTabFallback />}>
+              <MarketBreadthSection
+                breadth={brief?.marketBreadth}
+                krSession={brief?.krSession}
+                history={history}
+                reading={brief?.screenReadings?.breadth}
+                breadthAxis={brief?.marketRegime.axes.find((a) => a.axis === 'breadth')}
+                krFlows={brief?.krInvestorFlows}
+                screenerRows={screenerResource?.data?.core.rows ?? []}
+                onAskAi={onAskAi ? (p) => onAskAi('breadth', p) : undefined}
+              />
+            </Suspense>
           </DataBoundary>
         ) : null}
 
@@ -185,14 +201,16 @@ export function MarketPage({
             skeletonCards={2}
             skeletonHeight={220}
           >
-            <MarketMacroTab
-              macroReadingView={searchParams.get('reading') === 'fxbond' ? 'fxbond' : 'macro'}
-              setMacroReadingView={(reading) => selectView('reading', reading)}
-              brief={brief}
-              history={history}
-              macroMetrics={macroMetrics}
-              onAskAi={onAskAi}
-            />
+            <Suspense fallback={<MarketTabFallback />}>
+              <MarketMacroTab
+                macroReadingView={searchParams.get('reading') === 'fxbond' ? 'fxbond' : 'macro'}
+                setMacroReadingView={(reading) => selectView('reading', reading)}
+                brief={brief}
+                history={history}
+                macroMetrics={macroMetrics}
+                onAskAi={onAskAi}
+              />
+            </Suspense>
           </DataBoundary>
         ) : null}
 
@@ -206,15 +224,17 @@ export function MarketPage({
             skeletonHeight={260}
           >
             {themes ? (
-              <MarketThemesTab
-                themeHorizon={searchParams.get('period') === '20d' ? '20d' : '5d'}
-                setThemeHorizon={(period) => selectView('period', period)}
-                brief={brief}
-                themes={themes}
-                themeSub={themeSub}
-                onSelectThemeSub={selectThemeSub}
-                onAskAi={onAskAi}
-              />
+              <Suspense fallback={<MarketTabFallback />}>
+                <MarketThemesTab
+                  themeHorizon={searchParams.get('period') === '20d' ? '20d' : '5d'}
+                  setThemeHorizon={(period) => selectView('period', period)}
+                  brief={brief}
+                  themes={themes}
+                  themeSub={themeSub}
+                  onSelectThemeSub={selectThemeSub}
+                  onAskAi={onAskAi}
+                />
+              </Suspense>
             ) : null}
           </DataBoundary>
         ) : null}
@@ -229,21 +249,23 @@ export function MarketPage({
             skeletonHeight={180}
           >
             {brief ? (
-              <IndexChartsSection
-                selectedSymbol={searchParams.get('index')}
-                onSelectSymbol={(sym) => {
-                  const next = new URLSearchParams(searchParams);
-                  next.set('tab', 'indices');
-                  next.set('index', sym);
-                  setSearchParams(next, { replace: true });
-                }}
-                indexCards={brief.indexCards}
-                history={history}
-                manifest={manifest}
-                screenerRows={screenerResource?.data?.core.rows ?? []}
-                reading={brief.screenReadings?.charts}
-                onAskAi={onAskAi}
-              />
+              <Suspense fallback={<MarketTabFallback />}>
+                <IndexChartsSection
+                  selectedSymbol={searchParams.get('index')}
+                  onSelectSymbol={(sym) => {
+                    const next = new URLSearchParams(searchParams);
+                    next.set('tab', 'indices');
+                    next.set('index', sym);
+                    setSearchParams(next, { replace: true });
+                  }}
+                  indexCards={brief.indexCards}
+                  history={history}
+                  manifest={manifest}
+                  screenerRows={screenerResource?.data?.core.rows ?? []}
+                  reading={brief.screenReadings?.charts}
+                  onAskAi={onAskAi}
+                />
+              </Suspense>
             ) : null}
           </DataBoundary>
         ) : null}

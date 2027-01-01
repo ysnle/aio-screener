@@ -44,6 +44,7 @@ export function SectionReadingCard({
     <section
       className={`aio-card border-l-[3px] border-l-[var(--accent)] p-4 sm:px-5 sm:py-4 ${className}`}
       aria-label={title}
+      data-public-analysis=""
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">

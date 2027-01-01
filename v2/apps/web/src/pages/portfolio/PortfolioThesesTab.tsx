@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { ScreenerStockRow, ThesisNote, Watchlist } from '@aio/contracts';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import { formatFullDate, formatPrice } from '@/lib/format';
+import { useResearchCohortStore } from '@/lib/research-cohort';
 
 interface PortfolioThesesTabProps {
   readonly today: string;
@@ -9,6 +10,7 @@ interface PortfolioThesesTabProps {
   readonly watchlists: readonly Watchlist[];
   readonly rowsBySymbol: ReadonlyMap<string, ScreenerStockRow>;
   readonly examplePreview: boolean;
+  readonly onUpdateThesisStatus?: (id: string, status: ThesisNote['status']) => void;
 }
 
 export function PortfolioThesesTab({
@@ -17,7 +19,9 @@ export function PortfolioThesesTab({
   watchlists,
   rowsBySymbol,
   examplePreview,
+  onUpdateThesisStatus,
 }: PortfolioThesesTabProps) {
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
   const due = (n: ThesisNote) => n.status === 'active' && n.nextCheckDate && n.nextCheckDate <= today;
   const ordered = [...theses].sort((a, b) => Number(Boolean(due(b))) - Number(Boolean(due(a))));
   const uniqueSymbols = Array.from(new Set(watchlists.flatMap((w) => w.symbols)));
@@ -65,7 +69,7 @@ export function PortfolioThesesTab({
                   </div>
                   <p className="m-0 whitespace-pre-line text-[13.5px] leading-relaxed text-[var(--text-primary)]">{th.hypothesis}</p>
 
-                  {snapPrice !== null || row ? (
+                  {snapPrice !== null || row?.vs50 != null ? (
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-control)] bg-[var(--bg-subtle)]/75 px-2.5 py-1.5 text-[11.5px] tabular">
                       {snapPrice !== null ? (
                         <span className="text-[var(--text-secondary)]">
@@ -89,6 +93,42 @@ export function PortfolioThesesTab({
                   {th.falsificationCriteria && (
                     <p className="mb-0 mt-1.5 text-[12px] text-[var(--text-secondary)]">판단을 바꿀 조건 · {th.falsificationCriteria}</p>
                   )}
+                  {!examplePreview && onUpdateThesisStatus ? (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+                      {th.status === 'active' ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateThesisStatus(th.id, 'validated')}
+                            className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--status-good)] hover:border-[var(--status-good)] hover:bg-[var(--status-good-bg)]"
+                          >
+                            검증 완료로 표시
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateThesisStatus(th.id, 'invalidated')}
+                            className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--status-bad)] hover:border-[var(--status-bad)] hover:bg-[var(--status-bad-bg)]"
+                          >
+                            반증됨으로 표시
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateThesisStatus(th.id, 'active')}
+                          className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                        >
+                          다시 점검 중으로 전환
+                        </button>
+                      )}
+                      <Link
+                        to={`/stock/${encodeURIComponent(th.symbol)}?tab=thesis`}
+                        className="ml-auto text-[11.5px] font-medium text-[var(--accent)] no-underline hover:underline"
+                      >
+                        종목 복기 열기 →
+                      </Link>
+                    </div>
+                  ) : null}
                 </div>
               );
             })}
@@ -110,6 +150,13 @@ export function PortfolioThesesTab({
                 <Link
                   key={sym}
                   to={`/stock/${encodeURIComponent(sym)}`}
+                  onClick={() =>
+                    setCohort({
+                      label: examplePreview ? '예시 관심 목록' : '내 관심 목록',
+                      backTo: '/portfolio?tab=theses',
+                      symbols: uniqueSymbols,
+                    })
+                  }
                   className="inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
                 >
                   <span>{sym}</span>

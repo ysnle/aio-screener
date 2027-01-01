@@ -20,6 +20,7 @@ import type { LineSeriesPoint } from './charts/CandleChart';
 import { SectionReadingCard } from './SectionReadingCard';
 import { axisStateToTone, SignedPctText, StatusBadge } from './StatusBadge';
 import { formatNumber, formatPrice, formatShortDate } from '@/lib/format';
+import { useRowsBySymbol } from '@/lib/user-universe';
 
 interface IndexChartsSectionProps {
   readonly selectedSymbol?: string | null;
@@ -245,13 +246,7 @@ export function IndexChartsSection({
     });
   }, [history, indexCards]);
 
-  const rowsBySymbol = useMemo(() => {
-    const map = new Map<string, ScreenerStockRow>();
-    for (const r of screenerRows) {
-      map.set(r.symbol.toUpperCase(), r);
-    }
-    return map;
-  }, [screenerRows]);
+  const rowsBySymbol = useRowsBySymbol(screenerRows);
 
   const activeSymbol = useMemo(() => {
     const raw = (selectedSymbol ?? localSymbol ?? '').trim().toUpperCase();

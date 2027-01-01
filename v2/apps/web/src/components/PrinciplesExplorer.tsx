@@ -378,7 +378,7 @@ export function PrinciplesExplorer({
           </div>
         </aside>
 
-        <article ref={reader} tabIndex={-1} className="aio-card aio-scroll flex min-h-0 flex-col justify-between overflow-y-auto p-5 sm:p-7">
+        <article ref={reader} tabIndex={-1} data-public-analysis="" className="aio-card aio-scroll flex min-h-0 flex-col justify-between overflow-y-auto p-5 sm:p-7">
           {activeArticle ? (
             <div className="max-w-[70ch] space-y-5">
               <header className="space-y-3 border-b border-[var(--border-subtle)] pb-4">

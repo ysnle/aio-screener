@@ -24,7 +24,9 @@ import {
   categoryLabelKo,
   formatShortDate,
   isRealStockSymbol,
+  polishTranslatedHeadline,
 } from '@/lib/format';
+import { useUserUniverse } from '@/lib/user-universe';
 import { useVaultStore } from '@/store/vault';
 import { SectionReadingCard } from './SectionReadingCard';
 import { StatusBadge } from './StatusBadge';
@@ -93,9 +95,9 @@ export function NewsArchiveSection({
   initialOnlyMyStocks = false,
   onAskAi,
 }: NewsArchiveSectionProps) {
-  const watchlists = useVaultStore((s) => s.watchlists);
   const scraps = useVaultStore((s) => s.scraps);
   const toggleScrap = useVaultStore((s) => s.toggleScrap);
+  const universe = useUserUniverse();
 
   const [selectedDay, setSelectedDay] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>(initialOnlyMyStocks ? 'my_stocks' : 'all');
@@ -142,13 +144,7 @@ export function NewsArchiveSection({
 
   const trendKeywords = archive?.trendKeywords ?? brief.trendKeywords ?? [];
 
-  const watchedSet = useMemo(() => {
-    const s = new Set<string>();
-    for (const w of watchlists) {
-      for (const sym of w.symbols) s.add(sym.trim().toUpperCase());
-    }
-    return s;
-  }, [watchlists]);
+  const mySymbolSet = universe.mySymbolSet;
 
   const scrapIdSet = useMemo(() => new Set(scraps.map((x) => x.id)), [scraps]);
 
@@ -163,7 +159,7 @@ export function NewsArchiveSection({
     return allItems.filter((item) => {
       if (selectedDay !== 'ALL' && item.localDateKst !== selectedDay) return false;
       if (sourceFilter === 'my_stocks') {
-        if (!item.symbols.some((s) => watchedSet.has(s.toUpperCase()))) return false;
+        if (!item.symbols.some((s) => mySymbolSet.has(s.toUpperCase()))) return false;
       } else if (sourceFilter === 'scrapped') {
         if (!scrapIdSet.has(item.id)) return false;
       } else if (sourceFilter !== 'all' && item.sourceKind !== sourceFilter) {
@@ -180,7 +176,7 @@ export function NewsArchiveSection({
         (item.summaryLines ?? []).some((line) => line.toLowerCase().includes(q))
       );
     });
-  }, [allItems, categoryFilter, deferredQuery, topicQuery, scrapIdSet, selectedDay, sourceFilter, watchedSet]);
+  }, [allItems, categoryFilter, deferredQuery, mySymbolSet, topicQuery, scrapIdSet, selectedDay, sourceFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -355,7 +351,7 @@ export function NewsArchiveSection({
                   key={item.id}
                   className="flex flex-col justify-between gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 p-3.5 transition-colors hover:border-[var(--border-strong)]"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5" data-public-analysis="">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--accent)] px-2 py-0 text-[10px] font-bold text-[var(--accent-ink)]">
@@ -387,7 +383,7 @@ export function NewsArchiveSection({
                     </div>
 
                     <h4 className="m-0 text-[13.5px] font-bold leading-snug text-[var(--text-primary)]">
-                      {item.headline}
+                      {polishTranslatedHeadline(item.headline)}
                     </h4>
 
                     {hasBullets ? (
@@ -565,11 +561,11 @@ export function NewsArchiveSection({
         {/* Date-Grouped News List */}
         {filteredItems.length === 0 ? (
           <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] px-4 py-10 text-center text-[13px] text-[var(--text-secondary)]">
-            {sourceFilter === 'my_stocks' && watchedSet.size === 0 ? (
+            {sourceFilter === 'my_stocks' && mySymbolSet.size === 0 ? (
               <div className="space-y-2">
-                <p className="m-0">등록된 관심 종목이 아직 없습니다.</p>
+                <p className="m-0">보유하거나 등록한 관심 종목이 아직 없습니다.</p>
                 <p className="m-0 text-[12px] text-[var(--text-muted)]">
-                  스크리너나 종목 화면에서 별표(<Star className="inline h-3 w-3" />)를 누르면 해당 종목 관련 소식만 모아 볼 수 있습니다.
+                  포트폴리오에 거래를 기록하거나 종목 화면에서 별표(<Star className="inline h-3 w-3" />)를 누르면 해당 종목 소식만 모아 볼 수 있습니다.
                 </p>
               </div>
             ) : (
@@ -642,9 +638,9 @@ export function NewsArchiveSection({
                           </div>
 
                           <div className="flex items-start justify-between gap-2.5">
-                            <div className="min-w-0 flex-1 space-y-1.5">
+                            <div className="min-w-0 flex-1 space-y-1.5" data-public-analysis="">
                               <div className="text-[13.5px] font-medium leading-snug text-[var(--text-primary)]">
-                                {item.headline}
+                                {polishTranslatedHeadline(item.headline)}
                               </div>
 
                               {hasBullets ? (

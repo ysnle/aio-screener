@@ -1,5 +1,6 @@
 import type { ColumnarHistory, DailyBrief } from '@aio/contracts';
 import { MacroQuadrantSvg } from '@/components/charts/MacroQuadrantSvg';
+import { CrossAssetCorrelationMatrix } from '@/components/charts/CrossAssetCorrelationMatrix';
 import { YieldCurveSvg } from '@/components/charts/MiniBarCharts';
 import { SparklineSvg } from '@/components/charts/SparklineSvg';
 import { GlobalFxBoard } from '@/components/GlobalFxBoard';
@@ -58,6 +59,7 @@ export function MarketMacroTab({
               ['macro-board', '국채·기대치'],
               ['macro-quadrant', '사분면·수익률곡선'],
               ['macro-cross', '교차자산 20일'],
+              ['macro-corr', '상관관계 매트릭스'],
             ] as const
           ).map(([targetId, label]) => (
             <button
@@ -256,7 +258,7 @@ export function MarketMacroTab({
                                 : 'text-[var(--text-muted)]'
                           }`}
                         >
-                          1년 {Math.round(item.pct1y)}%위
+                          1년 범위 {Math.round(item.pct1y)}%
                         </span>
                         <div className="h-1.5 w-12 overflow-hidden rounded-full bg-[var(--border-subtle)]" aria-hidden="true">
                           <div
@@ -493,6 +495,8 @@ export function MarketMacroTab({
           ))}
         </div>
       </section>
+
+      {brief ? <CrossAssetCorrelationMatrix history={history} through={brief.session} /> : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import type { TradeRecord } from '@aio/contracts';
 import type { valuePortfolio } from '@aio/domain';
@@ -5,6 +6,7 @@ import type { valuePortfolio } from '@aio/domain';
 type PortfolioValuation = ReturnType<typeof valuePortfolio>;
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
 import { formatCurrencyAmount, formatPrice, TRADE_REASON_KO } from '@/lib/format';
+import { useResearchCohortStore } from '@/lib/research-cohort';
 
 interface PortfolioJournalTabProps {
   readonly trades: readonly TradeRecord[];
@@ -59,11 +61,12 @@ function renderPlanProximity(tr: TradeRecord, currentPrice: number | null) {
       </StatusBadge>
     );
   }
+  const fmtGap = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
   return (
     <span className="text-[11px] text-[var(--text-secondary)]">
-      {stopGap !== null ? `손절 ${stopGap.toFixed(1)}%` : ''}
+      {stopGap !== null ? `손절 ${fmtGap(stopGap)}` : ''}
       {stopGap !== null && targetGap !== null ? ' · ' : ''}
-      {targetGap !== null ? `목표 +${targetGap.toFixed(1)}%` : ''}
+      {targetGap !== null ? `목표 ${fmtGap(targetGap)}` : ''}
     </span>
   );
 }
@@ -75,6 +78,8 @@ export function PortfolioJournalTab({
   examplePreview,
   onDeleteTrade,
 }: PortfolioJournalTabProps) {
+  const setCohort = useResearchCohortStore((s) => s.setCohort);
+  const journalSymbols = Array.from(new Set(trades.map((t) => t.symbol.trim().toUpperCase()).filter(Boolean)));
   return (
     <div className="flex flex-col gap-4">
       <section className="aio-card p-4 sm:p-5">
@@ -105,7 +110,21 @@ export function PortfolioJournalTab({
                   return (
                     <tr key={tr.id}>
                       <td className="py-2 pr-3 text-[var(--text-secondary)]">{tr.date}</td>
-                      <td className="px-2 py-2 font-mono font-bold text-[var(--accent)]">{tr.symbol}</td>
+                      <td className="px-2 py-2">
+                        <Link
+                          to={`/stock/${encodeURIComponent(tr.symbol)}`}
+                          onClick={() =>
+                            setCohort({
+                              label: examplePreview ? '예시 매매일지' : '매매일지 종목',
+                              backTo: '/portfolio?tab=journal',
+                              symbols: journalSymbols,
+                            })
+                          }
+                          className="font-mono font-bold text-[var(--accent)] no-underline hover:underline"
+                        >
+                          {tr.symbol}
+                        </Link>
+                      </td>
                       <td className="px-2 py-2">
                         <StatusBadge tone={tr.side === 'buy' ? 'good' : 'warn'}>
                           {tr.side === 'buy' ? '매수' : '매도'}
