@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3158 - v61.24 - 높이가 낮은 화면에서 AI 입력칸이 잘리고 일부 작은 글자의 대비가 부족함 (2027-01-01)
+
+- symptom/reproduction: 운영 320×205에서 입력칸 상단이 223px였다. 밝은 화면에서 뉴스 건수와 이동평균 단추의 대비가 낮았다.
+- root_cause: 안내와 입력 영역의 최소 높이 합이 화면을 넘었다. 일부 작은 글자에 투명도를 적용했다.
+- fix: 낮은 화면에서는 안내와 대화를 함께 스크롤한다. 건수의 투명도를 제거하고 비활성 이동평균은 점선 테두리로 구분한다.
+- violated_rule: 확대해도 핵심 입력과 닫기를 화면 안에 유지한다.
+- prevention: 브라우저 검증에 320×205와 640×410에서 초점을 받은 입력칸과 닫기의 경계를 추가했다.
+- verification/residual: 수정 전 운영 재현 및 같은 크기에서 브라우저 회귀 검사가 실패했다. 두 테마 세 너비로 대비를 재검사한다.
+- files: v2/apps/web/src/components/AiDrawer.tsx, v2/apps/web/src/components/NewsArchiveSection.tsx, v2/apps/web/src/components/charts/StockChartWorkbench.tsx, scripts/verify-v2-browser.mjs
+
 ## P3157 - v61.24 - 월별·일별 관측 공백을 넘어 수익률과 지표를 계산 (2027-01-01)
 
 - symptom/reproduction: 실업률 공백이 있으면 화면의 이동평균과 브리핑의 기준 월이 달랐다. 한쪽 금리만 있는 날에도 스프레드가 표시됐다.

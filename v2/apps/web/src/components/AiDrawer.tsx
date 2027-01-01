@@ -551,6 +551,8 @@ export function AiDrawer({
           </div>
         </div>
 
+        {/* On short displays, context and conversation share the space between the fixed controls. */}
+        <div className="contents [@media(max-height:480px)]:block [@media(max-height:480px)]:min-h-0 [@media(max-height:480px)]:flex-1 [@media(max-height:480px)]:overflow-y-auto">
         {/* Connected Live Context & Privacy Bar */}
         <div className="space-y-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/80 px-4 py-2 text-[11px] text-[var(--text-secondary)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -699,13 +701,15 @@ export function AiDrawer({
           <div ref={messagesEndRef} />
         </div>
 
+        </div>
+
         {/* Input */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleSend(question);
           }}
-          className="border-t border-[var(--border-subtle)] p-3"
+          className="shrink-0 border-t border-[var(--border-subtle)] p-3 [@media(max-height:480px)]:py-1"
         >
           {webSearchEligible ? (
             <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px]">
@@ -743,7 +747,7 @@ export function AiDrawer({
               }}
               rows={2}
               placeholder="질문 입력 (예: 최근 7일 화두 요약, NVDA 실적·반증 조건, 시장 온도 해석)"
-              className="flex-1 resize-none rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="min-w-0 flex-1 resize-none [@media(max-height:480px)]:h-10 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
             <button
               type="submit"

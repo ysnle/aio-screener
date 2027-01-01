@@ -749,6 +749,23 @@ try {
     await mobPage.waitForSelector('[aria-label="종목 근거 인스펙터"]', { timeout: 5000 });
     if (Object.values(mobTrackers).some(errors => errors.length)) throw new Error(JSON.stringify(mobTrackers));
   });
+  await record('compact AI drawer keeps close and focused input visible', async () => {
+    await go(mobPage, '/');
+    for (const [width, height] of [[320, 205], [640, 410]]) {
+      await mobPage.setViewportSize({ width, height });
+      await mobPage.getByRole('button', { name: 'AI 도우미 열기' }).click();
+      const input = mobPage.getByRole('textbox', { name: '분석 질문' });
+      const close = mobPage.getByRole('button', { name: 'AI 도우미 닫기' });
+      await input.focus();
+      await mobPage.evaluate(() => document.fonts.ready);
+      for (const control of [input, close]) {
+        const box = await control.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width,
+          `AI drawer clipped a control at ${width}x${height}: ${JSON.stringify(box)}`);
+      }
+      await close.click();
+    }
+  });
   await mobCtx.close();
 } finally {
   await browser.close();

@@ -803,7 +803,7 @@ export function StockChartWorkbench({
                       disabled={activeBars.length <= period}
                       title={activeBars.length <= period ? (period + 1) + '봉부터 표시' : undefined}
                       onClick={() => toggleMa(period)}
-                      className={`inline-flex cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 items-center justify-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] tabular ${
+                      className={`inline-flex cursor-pointer disabled:cursor-not-allowed disabled:border-dashed disabled:border-[var(--border-strong)] items-center justify-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] tabular ${
                         on
                           ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)]'
                           : 'border-transparent bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)]'

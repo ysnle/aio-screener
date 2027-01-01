@@ -479,7 +479,7 @@ export function NewsArchiveSection({
               >
                 <span className="tabular">{formatShortDate(d.date)}</span>
                 <span className="ml-0.5">({d.weekdayKo})</span>
-                <span className="tabular ml-1 text-[11px] opacity-75">{d.count}</span>
+                <span className="tabular ml-1 text-[11px]">{d.count}</span>
               </button>
             ))}
           </div>
