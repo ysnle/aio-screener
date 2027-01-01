@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T09:05:34.947Z",
-  "attemptedAt": "2027-01-01T09:05:34.947Z",
-  "lastSuccessfulAt": "2027-01-01T09:05:34.947Z",
+  "generatedAt": "2027-01-01T09:48:52.690Z",
+  "attemptedAt": "2027-01-01T09:48:52.690Z",
+  "lastSuccessfulAt": "2027-01-01T09:48:52.690Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-18T09:05:30.563Z",
-  "until": "2027-01-01T09:05:30.563Z",
+  "since": "2026-12-18T09:48:47.583Z",
+  "until": "2027-01-01T09:48:47.583Z",
   "current24hWindow": {
     "start": "2026-12-30T23:00:00.000Z",
     "end": "2026-12-31T23:00:00.000Z",
@@ -82,16 +82,16 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 841,
-      "freshCount": 20,
-      "eligibleTextCount": 816,
+      "count": 840,
+      "freshCount": 39,
+      "eligibleTextCount": 815,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72894
+      "lastPostId": 72896
     },
     {
       "channel": "bornlupin",
@@ -108,16 +108,16 @@
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 659,
-      "freshCount": 16,
-      "eligibleTextCount": 658,
+      "count": 658,
+      "freshCount": 34,
+      "eligibleTextCount": 657,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74949
+      "lastPostId": 74950
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,40 +137,40 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1648,
-  "retainedItemCount": 382,
+  "count": 1646,
+  "retainedItemCount": 401,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1648,
-    "eligibleTextCount": 1622,
+    "observedCount": 1646,
+    "eligibleTextCount": 1620,
     "mediaOnlyCount": 26,
-    "mediaAttachedCount": 646,
-    "photoPostCount": 535,
+    "mediaAttachedCount": 644,
+    "photoPostCount": 533,
     "documentPostCount": 3,
     "imageOnlyCount": 3,
     "highSignalCount": 340,
-    "broadSignalCount": 668,
+    "broadSignalCount": 666,
     "selectedRawCount": 351,
     "selectedEligibleCount": 351,
-    "selectedRawCoveragePct": 21.6,
+    "selectedRawCoveragePct": 21.7,
     "selectedOfObservedPct": 21.3,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
+    "market-note": 683,
+    "geo": 225,
     "ai-policy": 210,
-    "market-note": 685,
-    "semi": 439,
+    "semi": 438,
     "credit": 52,
     "power": 199,
-    "earnings": 125,
+    "earnings": 124,
     "equity": 67,
     "macro": 259,
     "kr-market": 53,
     "flows": 30,
-    "geo": 224,
     "healthcare": 70,
     "japan": 59,
     "media-only": 25,
@@ -182,14 +182,14 @@
     "NVDA": 155,
     "GOOG": 62,
     "TSLA": 34,
-    "000660.KS": 37,
-    "MU": 45,
+    "000660.KS": 36,
+    "MU": 44,
     "RBRK": 3,
     "MSFT": 21,
     "AMD": 21,
     "BE": 3,
     "AMZN": 33,
-    "005930.KS": 43,
+    "005930.KS": 42,
     "009150.KS": 5,
     "DB": 3,
     "COHR": 1,
@@ -260,13 +260,13 @@
     "NVO": 1
   },
   "themes": [
-    "Market Notes (685 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:...",
-    "Semiconductors/Memory (439 posts in 14-day research window): >>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를...",
-    "Macro/Rates (259 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
-    "Geopolitics (224 posts in 14-day research window): >>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
+    "Market Notes (683 posts in 14-day research window): 글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀....",
+    "Semiconductors/Memory (438 posts in 14-day research window): >>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를...",
+    "Macro/Rates (259 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥: 24,493.17 (-0.96%) • 러셀 2000: 2,621.44 (-0.90%) • VIX: 17.69...",
+    "Geopolitics (225 posts in 14-day research window): >>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면 중동 긴장이 완전히 해소되지 않더라도 물가 상승률은 둔화할 전망임. AI 열풍 역시 전반적인 물가 상승을...",
     "AI Policy/Export Controls (210 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오...",
     "AI Power/Grid (199 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Earnings/Corporate (125 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
+    "Earnings/Corporate (124 posts in 14-day research window): 캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러...",
     "Healthcare/GLP-1 (70 posts in 14-day research window): 미장 히트맵 (18:28) 사이버보안 강세 에너지·정유 강세 석유·가스 탐사 및 생산 강세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 응용 소프트웨어 혼조 바이오테크 혼조 의료기기 혼조..."
   ],
   "catalysts": [
@@ -282,17 +282,17 @@
     },
     {
       "key": "MU",
-      "count": 45,
+      "count": 44,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     },
     {
       "key": "005930.KS",
-      "count": 43,
+      "count": 42,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오..."
     },
     {
       "key": "000660.KS",
-      "count": 37,
+      "count": 36,
       "text": "글로벌 뉴스 브리핑 - 2026년 12월 30일 > 오후 3시~오후 9시 기준 🇺🇸 아메리카 • 쿠바 공습의 근거를 둘러싼 의문이 계속되는 가운데, 로이터는 이스라엘이 2025년 트럼프 대통령에게 이란의..."
     },
     {
@@ -339,7 +339,7 @@
         "macro"
       ],
       "count": 259,
-      "focus": "골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가..."
+      "focus": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥: 24,493.17 (-0.96%) • 러셀 2000: 2,621.44 (-0.90%) • VIX: 17.69..."
     },
     {
       "id": "geo",
@@ -347,8 +347,8 @@
       "topics": [
         "geo"
       ],
-      "count": 224,
-      "focus": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
+      "count": 225,
+      "focus": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면 중동 긴장이 완전히 해소되지 않더라도 물가 상승률은 둔화할 전망임. AI 열풍 역시 전반적인 물가 상승을..."
     },
     {
       "id": "credit",
@@ -357,7 +357,7 @@
         "credit"
       ],
       "count": 52,
-      "focus": "모건스탠리, 2027년에도 AI가 글로벌 시장의 핵심 성장 동력이 될 것으로 전망 다만 전력 부족·자금조달 부담·투자 대비 수익성이 다음 단계의 시장 흐름을 좌우할 세 가지 위험요인이라고 지적 했습니다...."
+      "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 스페이스X (SPCX) — 엔비디아 AI 칩 22만 개를 활용해 11일 만에 학습한 신규 AI 모델 그록 5(Grok 5)의 베타 버전을 출시. 1조 8,000억 개의 파라미터와 100조 토큰의 학습 데이터를 기반으로 개발됐으며,..."
     },
     {
       "id": "semi",
@@ -365,7 +365,7 @@
       "topics": [
         "semi"
       ],
-      "count": 439,
+      "count": 438,
       "focus": ">>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 125,
+      "count": 124,
       "focus": "캔터 피츠제럴드, 마이크론( $MU ) 비중확대(Overweight) , 목표주가 1,500달러 , 탑픽 마이크론은 시장 예상치를 상회하는 견조한 실적과 가이던스를 발표했다. 11월 분기 매출 636억 달러..."
     },
     {
@@ -473,8 +473,8 @@
       "topics": [
         "market-note"
       ],
-      "count": 685,
-      "focus": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:..."
+      "count": 683,
+      "focus": "글로벌 뉴스 브리핑 - 2026년 12월 31일 > 오전 6시~오후 2시 기준 🇺🇸 아메리카 • 쿠바 유엔대사는 미국이 쿠바의 위협을 입증할 증거를 내놓지 않았다며, 압박 아래서는 협상하지 않겠다고 밝혀...."
     }
   ],
   "pageMap": {
@@ -822,12 +822,13 @@
       "datetime": "2026-12-31T23:31:16.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
+        "credit",
         "semi",
+        "power",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 스페이스X (SPCX) — 엔비디아 AI 칩 22만 개를 활용해 11일 만에 학습한 신규 AI 모델 그록 5(Grok 5)의 베타...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -836,7 +837,8 @@
         "MSFT",
         "AMZN",
         "PLTR"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 스페이스X (SPCX) — 엔비디아 AI 칩 22만 개를 활용해 11일 만에 학습한 신규 AI 모델 그록 5(Grok 5)의 베타..."
     },
     {
       "id": "insidertracking/72858",
@@ -845,7 +847,10 @@
       "datetime": "2026-12-31T23:29:47.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
@@ -855,10 +860,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:..."
     },
     {
       "id": "HANAchina/74915",
@@ -869,15 +874,16 @@
       "tags": [
         "geo",
         "macro",
-        "japan"
+        "japan",
+        "credit"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
-      "lead": 3,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
     },
     {
       "id": "HANAchina/74907",
@@ -1988,9 +1994,10 @@
       "datetime": "2027-01-01T01:51:24.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "geo",
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
       "media": {
@@ -1999,9 +2006,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>미국 국채 연말 대규모 매도세, 10년물 금리 5.2% 근접…1999년 이후 최고 연말 수준 •미국의 구리 관세와 이란 정세가 인플레이션 우려를 키우면서 2026년 마지막 거래일 미국 국채 금리가 급등....",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 국채 연말 대규모 매도세, 10년물 금리 5.2% 근접…1999년 이후 최고 연말 수준 •미국의 구리 관세와 이란 정세가 인플레이션 우려를 키우면서 2026년 마지막 거래일 미국 국채 금리가 급등...."
     },
     {
       "id": "HANAchina/74921",
@@ -2012,11 +2018,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>ChatGPT 데스크톱 버전, 로컬 코드 무단 전송 논란…OpenAI 사과 및 긴급 수정 •보안 연구기관 Mooth는 12월 31일, 모델 학습과 로컬 분석 기능을 꺼놓은 상태에서도 ChatGPT 데스크톱...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>ChatGPT 데스크톱 버전, 로컬 코드 무단 전송 논란…OpenAI 사과 및 긴급 수정 •보안 연구기관 Mooth는 12월 31일, 모델 학습과 로컬 분석 기능을 꺼놓은 상태에서도 ChatGPT 데스크톱..."
     },
     {
       "id": "insidertracking/72874",
@@ -2027,6 +2033,7 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -2035,9 +2042,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "이란 당국이 알리 샴카니 전 국가안보보좌관 겸 최고국가방위위원회 사무총장의 외국 정보기관 협력 여부에 대한 비밀 조사에 착수. 조사당국은 샴카니와 측근들의 통신 기록을 조사 중. 이란 다큐멘터리 ‘전쟁의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "이란 당국이 알리 샴카니 전 국가안보보좌관 겸 최고국가방위위원회 사무총장의 외국 정보기관 협력 여부에 대한 비밀 조사에 착수. 조사당국은 샴카니와 측근들의 통신 기록을 조사 중. 이란 다큐멘터리 ‘전쟁의..."
     },
     {
       "id": "insidertracking/72870",
@@ -2046,7 +2052,7 @@
       "datetime": "2026-12-31T23:46:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2056,8 +2062,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "차주 한국시간 (KST) 기준 경제지표 및 주요 일정 2027년 1월 4일 월요일 23:45 – 미국 제조업 구매관리자지수 (12월) 2027년 1월 6일 수요일 00:00 – 미국 노동부 JOLTS (구인,...",
-      "tickers": []
+      "tickers": [],
+      "summary": "차주 한국시간 (KST) 기준 경제지표 및 주요 일정 2027년 1월 4일 월요일 23:45 – 미국 제조업 구매관리자지수 (12월) 2027년 1월 6일 수요일 00:00 – 미국 노동부 JOLTS (구인,..."
     },
     {
       "id": "insidertracking/72867",
@@ -2067,6 +2073,7 @@
       "localDateKst": "2027-01-01",
       "tags": [
         "semi",
+        "power",
         "healthcare"
       ],
       "score": 60,
@@ -2077,8 +2084,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미장 히트맵 에너지·정유 강세 석유·가스 탐사 및 생산 상승 우세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 자동차·전기차 혼조 통신 혼조 바이오테크 혼조 헬스케어 서비스 혼조 반도체 대형주 약세...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미장 히트맵 에너지·정유 강세 석유·가스 탐사 및 생산 상승 우세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 자동차·전기차 혼조 통신 혼조 바이오테크 혼조 헬스케어 서비스 혼조 반도체 대형주 약세..."
     },
     {
       "id": "insidertracking/72866",
@@ -2089,6 +2096,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2097,11 +2105,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론",
       "tickers": [
         "NVDA",
         "MU"
-      ]
+      ],
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론"
     },
     {
       "id": "insidertracking/72862",
@@ -2110,16 +2118,16 @@
       "datetime": "2026-12-31T23:33:37.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "2026년 다우존스 연간 수익률: +3.95% 연간 상승률 상위 10개 종목 • 시스코 시스템즈 +76.22% • 암젠 +44.23% • 셰브론 +40.87% • 코카콜라 +33.97% • 트래블러스 컴퍼니즈...",
       "tickers": [
         "NVDA",
         "MSFT",
         "GOOG"
-      ]
+      ],
+      "summary": "2026년 다우존스 연간 수익률: +3.95% 연간 상승률 상위 10개 종목 • 시스코 시스템즈 +76.22% • 암젠 +44.23% • 셰브론 +40.87% • 코카콜라 +33.97% • 트래블러스 컴퍼니즈..."
     },
     {
       "id": "insidertracking/72861",
@@ -2128,16 +2136,16 @@
       "datetime": "2026-12-31T23:33:16.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 64,
       "hasText": true,
-      "summary": "2026년 나스닥 100 연간 수익률: +9.13% 연간 상승률 상위 10개 종목 • 모더나 +772.72% • 샌디스크 +189.73% • 팔로알토 네트웍스 +184.67% • 포티넷 +170.69% •...",
       "tickers": [
         "NVDA",
         "AMD",
         "MU"
-      ]
+      ],
+      "summary": "2026년 나스닥 100 연간 수익률: +9.13% 연간 상승률 상위 10개 종목 • 모더나 +772.72% • 샌디스크 +189.73% • 팔로알토 네트웍스 +184.67% • 포티넷 +170.69% •..."
     },
     {
       "id": "insidertracking/72860",
@@ -2146,15 +2154,15 @@
       "datetime": "2026-12-31T23:32:58.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 60,
       "hasText": true,
-      "summary": "2026년 S&P 500 연간 수익률: +7.10% 연간 상승률 상위 10개 종목 • 모더나 +772.72% • 옥타 +193.76% • 샌디스크 +189.73% • 델 테크놀로지스 +187.81% •...",
       "tickers": [
         "MU",
         "BE"
-      ]
+      ],
+      "summary": "2026년 S&P 500 연간 수익률: +7.10% 연간 상승률 상위 10개 종목 • 모더나 +772.72% • 옥타 +193.76% • 샌디스크 +189.73% • 델 테크놀로지스 +187.81% •..."
     },
     {
       "id": "insidertracking/72859",
@@ -2163,12 +2171,13 @@
       "datetime": "2026-12-31T23:31:16.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
+        "credit",
         "semi",
+        "power",
         "ai-policy"
       ],
       "score": 100,
       "hasText": true,
-      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 스페이스X (SPCX) — 엔비디아 AI 칩 22만 개를 활용해 11일 만에 학습한 신규 AI 모델 그록 5(Grok 5)의 베타...",
       "tickers": [],
       "listTickers": [
         "NVDA",
@@ -2177,7 +2186,8 @@
         "MSFT",
         "AMZN",
         "PLTR"
-      ]
+      ],
+      "summary": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 스페이스X (SPCX) — 엔비디아 AI 칩 22만 개를 활용해 11일 만에 학습한 신규 AI 모델 그록 5(Grok 5)의 베타..."
     },
     {
       "id": "insidertracking/72858",
@@ -2186,7 +2196,10 @@
       "datetime": "2026-12-31T23:29:47.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "macro",
+        "geo",
+        "semi",
+        "power"
       ],
       "score": 100,
       "hasText": true,
@@ -2196,10 +2209,10 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:...",
       "tickers": [
         "NVDA"
-      ]
+      ],
+      "summary": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:..."
     },
     {
       "id": "insidertracking/72855",
@@ -2271,12 +2284,13 @@
       "datetime": "2026-12-31T23:11:12.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "macro"
+        "macro",
+        "kr-market"
       ],
       "score": 60,
       "hasText": true,
-      "summary": "**당초 위협했던 50%는 아니군요 •••••••••••••••••••••••••••••••• >>트럼프, 캐나다산 자동차 관세 35%로 인상…미국 내 생산 확대 기업에는 10% 우대 관세 적용 •트럼프...",
-      "tickers": []
+      "tickers": [],
+      "summary": "**당초 위협했던 50%는 아니군요 •••••••••••••••••••••••••••••••• >>트럼프, 캐나다산 자동차 관세 35%로 인상…미국 내 생산 확대 기업에는 10% 우대 관세 적용 •트럼프..."
     },
     {
       "id": "HANAchina/74916",
@@ -2285,14 +2299,14 @@
       "datetime": "2026-12-31T23:05:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 61,
       "hasText": true,
-      "summary": ">>미국 증시 마감 : 2026년 승자와 패자 대격변…에너지주 40% 급등하며 선두, AI 투자 열기 둔화 속 가치주 반등 (중국언론) •에너지 업종은 연간 약 40% 상승하며 S&P 500 지수 상승률의...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>미국 증시 마감 : 2026년 승자와 패자 대격변…에너지주 40% 급등하며 선두, AI 투자 열기 둔화 속 가치주 반등 (중국언론) •에너지 업종은 연간 약 40% 상승하며 S&P 500 지수 상승률의..."
     },
     {
       "id": "HANAchina/74915",
@@ -2303,15 +2317,16 @@
       "tags": [
         "geo",
         "macro",
-        "japan"
+        "japan",
+        "credit"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
-      "lead": 3,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
     },
     {
       "id": "HANAchina/74913",
@@ -2320,16 +2335,17 @@
       "datetime": "2026-12-31T22:50:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "semi"
+        "semi",
+        "kr-market"
       ],
+      "lead": 1,
       "score": 63,
       "hasText": true,
-      "summary": ">>차세대 노광장비에 베팅하는 삼성전자…2027년 High-NA EUV 검증, 2028년 세계 최초 DRAM 양산 적용 목표 (중국언론 인용) •보도에 따르면 삼성전자는 향후 2년간 High-NA EUV...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": ">>차세대 노광장비에 베팅하는 삼성전자…2027년 High-NA EUV 검증, 2028년 세계 최초 DRAM 양산 적용 목표 (중국언론 인용) •보도에 따르면 삼성전자는 향후 2년간 High-NA EUV..."
     },
     {
       "id": "HANAchina/74912",
@@ -2338,16 +2354,17 @@
       "datetime": "2026-12-31T22:48:11.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "semi"
+        "semi",
+        "japan"
       ],
+      "lead": 1,
       "score": 75,
       "hasText": true,
-      "summary": ">>(요약) NVIDIA, 삼성전기 신공장 건설에 68억 달러 투자 추진…AI 칩 첨단 패키징 기판 생산능력 확대 (중국언론 인용) •보도에 따르면 NVIDIA는 차세대 GPU 공급망 확보를 위해 약 9조...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "009150.KS"
-      ]
+      ],
+      "summary": ">>(요약) NVIDIA, 삼성전기 신공장 건설에 68억 달러 투자 추진…AI 칩 첨단 패키징 기판 생산능력 확대 (중국언론 인용) •보도에 따르면 NVIDIA는 차세대 GPU 공급망 확보를 위해 약 9조..."
     },
     {
       "id": "HANAchina/74911",
@@ -2360,8 +2377,8 @@
       ],
       "score": 57,
       "hasText": true,
-      "summary": ">>비트코인, 연중 42% 급락…2027년에도 반등 어려울까? Fed 금리 인상과 양자컴퓨팅 위협 지속, Standard Chartered 목표가 절반으로 하향 •비트코인은 트럼프 당선 이후 상승분을 모두...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>비트코인, 연중 42% 급락…2027년에도 반등 어려울까? Fed 금리 인상과 양자컴퓨팅 위협 지속, Standard Chartered 목표가 절반으로 하향 •비트코인은 트럼프 당선 이후 상승분을 모두..."
     },
     {
       "id": "HANAchina/74910",
@@ -2370,13 +2387,14 @@
       "datetime": "2026-12-31T22:43:09.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "geo"
+        "geo",
+        "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": ">>브렌트유 장중 7% 이상 급등…트럼프, 이란에 대한 대규모 추가 공격 검토 보도 후 “아직 결정하지 않았다” •보도에 따르면 트럼프 대통령이 이란에 대한 새로운 대규모 공격을 검토 중이며, 미 정부...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>브렌트유 장중 7% 이상 급등…트럼프, 이란에 대한 대규모 추가 공격 검토 보도 후 “아직 결정하지 않았다” •보도에 따르면 트럼프 대통령이 이란에 대한 새로운 대규모 공격을 검토 중이며, 미 정부..."
     },
     {
       "id": "HANAchina/74907",
@@ -8121,16 +8139,17 @@
       "datetime": "2026-12-31T22:50:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "semi"
+        "semi",
+        "kr-market"
       ],
+      "lead": 1,
       "score": 63,
       "hasText": true,
-      "summary": ">>차세대 노광장비에 베팅하는 삼성전자…2027년 High-NA EUV 검증, 2028년 세계 최초 DRAM 양산 적용 목표 (중국언론 인용) •보도에 따르면 삼성전자는 향후 2년간 High-NA EUV...",
-      "lead": 1,
       "tickers": [
         "005930.KS",
         "000660.KS"
-      ]
+      ],
+      "summary": ">>차세대 노광장비에 베팅하는 삼성전자…2027년 High-NA EUV 검증, 2028년 세계 최초 DRAM 양산 적용 목표 (중국언론 인용) •보도에 따르면 삼성전자는 향후 2년간 High-NA EUV..."
     },
     {
       "id": "HANAchina/74912",
@@ -8139,16 +8158,17 @@
       "datetime": "2026-12-31T22:48:11.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "semi"
+        "semi",
+        "japan"
       ],
+      "lead": 1,
       "score": 75,
       "hasText": true,
-      "summary": ">>(요약) NVIDIA, 삼성전기 신공장 건설에 68억 달러 투자 추진…AI 칩 첨단 패키징 기판 생산능력 확대 (중국언론 인용) •보도에 따르면 NVIDIA는 차세대 GPU 공급망 확보를 위해 약 9조...",
-      "lead": 1,
       "tickers": [
         "NVDA",
         "009150.KS"
-      ]
+      ],
+      "summary": ">>(요약) NVIDIA, 삼성전기 신공장 건설에 68억 달러 투자 추진…AI 칩 첨단 패키징 기판 생산능력 확대 (중국언론 인용) •보도에 따르면 NVIDIA는 차세대 GPU 공급망 확보를 위해 약 9조..."
     },
     {
       "id": "HANAchina/74911",
@@ -8161,8 +8181,8 @@
       ],
       "score": 57,
       "hasText": true,
-      "summary": ">>비트코인, 연중 42% 급락…2027년에도 반등 어려울까? Fed 금리 인상과 양자컴퓨팅 위협 지속, Standard Chartered 목표가 절반으로 하향 •비트코인은 트럼프 당선 이후 상승분을 모두...",
-      "tickers": []
+      "tickers": [],
+      "summary": ">>비트코인, 연중 42% 급락…2027년에도 반등 어려울까? Fed 금리 인상과 양자컴퓨팅 위협 지속, Standard Chartered 목표가 절반으로 하향 •비트코인은 트럼프 당선 이후 상승분을 모두..."
     },
     {
       "id": "HANAchina/74910",
@@ -8171,13 +8191,14 @@
       "datetime": "2026-12-31T22:43:09.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "geo"
+        "geo",
+        "macro"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
-      "summary": ">>브렌트유 장중 7% 이상 급등…트럼프, 이란에 대한 대규모 추가 공격 검토 보도 후 “아직 결정하지 않았다” •보도에 따르면 트럼프 대통령이 이란에 대한 새로운 대규모 공격을 검토 중이며, 미 정부...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>브렌트유 장중 7% 이상 급등…트럼프, 이란에 대한 대규모 추가 공격 검토 보도 후 “아직 결정하지 않았다” •보도에 따르면 트럼프 대통령이 이란에 대한 새로운 대규모 공격을 검토 중이며, 미 정부..."
     },
     {
       "id": "HANAchina/74907",
