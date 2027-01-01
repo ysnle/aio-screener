@@ -1,3 +1,4 @@
+import { sahmGap } from '../../../../src/domain/macro/macro-read.js';
 import {
   ColumnarHistorySchema,
   SNAPSHOT_SCHEMA_VERSION,
@@ -297,23 +298,12 @@ function alignCarryForward(
 }
 
 function computeSahmGapObs(unemp: readonly ObsPoint[]): ObsPoint[] {
-  if (unemp.length < 15) return [];
-  const ma3: Array<number | null> = new Array<number | null>(unemp.length).fill(null);
-  for (let i = 2; i < unemp.length; i += 1) {
-    ma3[i] = (unemp[i]!.value + unemp[i - 1]!.value + unemp[i - 2]!.value) / 3;
-  }
+  // Share the briefing's calendar windows, including the one-missing-month
+  // policy. A prefix ends on the observation date, never a future release.
   const out: ObsPoint[] = [];
   for (let i = 14; i < unemp.length; i += 1) {
-    const curr = ma3[i];
-    if (curr === null || curr === undefined) continue;
-    let minPrev12 = Infinity;
-    for (let k = i - 12; k < i; k += 1) {
-      const v = ma3[k];
-      if (v !== null && v !== undefined && v < minPrev12) minPrev12 = v;
-    }
-    if (Number.isFinite(minPrev12)) {
-      out.push({ date: unemp[i]!.date, value: curr - minPrev12 });
-    }
+    const point = sahmGap(unemp.slice(i - 14, i + 1));
+    if (point) out.push({ date: point.date, value: point.value });
   }
   return out;
 }
@@ -336,32 +326,23 @@ function computeIndexRateObs(indexObs: readonly ObsPoint[], lagMonths: number, a
 
 function computePayroll3mAvgObs(payrolls: readonly ObsPoint[], endOffset: number): ObsPoint[] {
   const out: ObsPoint[] = [];
-  const start = 3 + endOffset;
-  for (let i = start; i < payrolls.length; i += 1) {
-    const curr = payrolls[i - endOffset]!.value;
-    const prev = payrolls[i - endOffset - 3]!.value;
-    out.push({ date: payrolls[i]!.date, value: (curr - prev) / 3 });
+  const month = (d: IsoDay) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
+  const values = new Map(payrolls.map(p => [month(p.date), p.value]));
+  for (const { date } of payrolls) {
+    const end = month(date) - endOffset;
+    const curr = values.get(end);
+    const prev = values.get(end - 3);
+    if (curr !== undefined && prev !== undefined) out.push({ date, value: (curr - prev) / 3 });
   }
   return out;
 }
 
 function computeSpreadBpObs(a: readonly ObsPoint[], b: readonly ObsPoint[]): ObsPoint[] {
-  const lastA = a.at(-1)?.date;
-  const lastB = b.at(-1)?.date;
-  if (!lastA || !lastB) return [];
-  const capDate = lastA < lastB ? lastA : lastB;
-  const dates = Array.from(new Set<IsoDay>([...a.map((p) => p.date), ...b.map((p) => p.date)]))
-    .filter((d) => d <= capDate)
-    .sort((x, y) => x.localeCompare(y));
-  let pa = -1;
-  let pb = -1;
+  const right = new Map(b.map(p => [p.date, p.value]));
   const out: ObsPoint[] = [];
-  for (const d of dates) {
-    while (pa + 1 < a.length && a[pa + 1]!.date <= d) pa += 1;
-    while (pb + 1 < b.length && b[pb + 1]!.date <= d) pb += 1;
-    if (pa >= 0 && pb >= 0) {
-      out.push({ date: d, value: (a[pa]!.value - b[pb]!.value) * 100 });
-    }
+  for (const { date, value } of a) {
+    const other = right.get(date);
+    if (other !== undefined) out.push({ date, value: (value - other) * 100 });
   }
   return out;
 }

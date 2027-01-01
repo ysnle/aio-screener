@@ -1359,7 +1359,7 @@ export interface PerformanceRiskMatrix {
 
 /**
  * Computes deterministic risk statistics (MDD, recovery bars, annualized vol, Sharpe/Sortino at 0% baseline,
- * empirical 95% daily VaR) and a Year x Month return heatmap matrix from OHLCV bars.
+ * signed daily 5th percentile) and a Year x Month return heatmap matrix from OHLCV bars.
  */
 export function computePerformanceRiskMatrix(
   bars: readonly OhlcvBar[],
@@ -1369,7 +1369,8 @@ export function computePerformanceRiskMatrix(
   if (bars.length < 30) return null;
   const first = bars[0]!;
   const last = bars[bars.length - 1]!;
-  if (!(first.close > 0) || !(last.close > 0)) return null;
+  if (bars.some((b, i) => !Number.isFinite(b.close) || b.close <= 0 ||
+      (i > 0 && bars[i - 1]!.time >= b.time))) return null;
 
   const totalReturnPct = Math.round(((last.close - first.close) / first.close) * 1000) / 10;
 
@@ -1397,8 +1398,8 @@ export function computePerformanceRiskMatrix(
     }
     const sd = Math.sqrt(varSum / (rets.length - 1));
     const downSd = Math.sqrt(downSum / rets.length);
-    if (sd > 0) {
-      annVolPct = Math.round(sd * Math.sqrt(periodsPerYear) * 1000) / 10;
+    annVolPct = Math.round(sd * Math.sqrt(periodsPerYear) * 1000) / 10;
+    if (sd > Number.EPSILON) {
       sharpe = Math.round(((mean * periodsPerYear) / (sd * Math.sqrt(periodsPerYear))) * 100) / 100;
     }
     if (downSd > 0) {
@@ -1406,7 +1407,8 @@ export function computePerformanceRiskMatrix(
     }
     if (timeframe === '1D') {
       const sorted = [...rets].sort((a, b) => a - b);
-      const idx = Math.max(0, Math.floor(sorted.length * 0.05));
+      // Nearest-rank empirical quantile. Keep the signed return, not a loss magnitude.
+      const idx = Math.ceil(sorted.length / 20) - 1;
       var95DailyPct = Math.round(sorted[idx]! * 1000) / 10;
     }
   }

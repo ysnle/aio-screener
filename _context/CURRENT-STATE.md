@@ -1,6 +1,6 @@
 ---
 generated_by: scripts/generate-workspace-state.mjs
-generated_from_build: 2027-01-01T13:17:00+09:00
+generated_from_build: 2027-01-01T18:03:00+09:00
 auto_refresh: true
 last_verified: 2027-01-01
 ---
@@ -11,7 +11,7 @@ last_verified: 2027-01-01
 
 ## Application
 
-- Version: `v61.23`
+- Version: `v61.24`
 - Architecture: `v2-react-ts-monorepo-plus-actions-producers`
 - Active routes: 6 (source: `v2/apps/web/src/App.tsx`)
 - App shell: 23 lines / 1,245 bytes
@@ -29,7 +29,7 @@ last_verified: 2027-01-01
 - Context documents: 30; use the AGENTS.md routing table to select references.
 - Skills: 8; command wrappers: 10; agent profiles: 5.
 - Workflows: 16; CI scripts: 110.
-- Ledgers: latest rule R756; latest postmortem P3156; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
+- Ledgers: latest rule R756; latest postmortem P3157; open QA 106 unique IDs (106 rows, 0 explicitly superseded).
 - Canonical skills: `.claude/skills`; Codex mirror: `.agents/skills`.
 
 ## Knowledge Boundary

@@ -1045,3 +1045,23 @@ it('pairs long yields by month, independently of the latest daily quote', () => 
   expect(fx.usJpSpreadBp).toBe(222);
   expect(fx.usKrSpreadBp).toBeNull();
 });
+
+it('pairs overnight rates only on a common observation day', () => {
+  const dates = ['2026-12-15','2026-12-16','2026-12-17'].map(d=>asIsoDay(d)!);
+  const merged = mergeMacroHistorySeries({schemaVersion:'v2.0',asOf:dates[2]!,dates,series:{},meta:{}},
+    {series:{
+      sofr:{observations:[['2026-12-15',4.2],['2026-12-17',4.12]]},
+      iorb:{observations:[['2026-12-15',4.15],['2026-12-16',4.05],['2026-12-17',4.05]]}
+    }});
+  expect(merged.series.sofrIorb).toEqual([5,null,7]);
+});
+
+it('does not stretch labor windows across absent months', () => {
+  const dates = Array.from({length:18},(_,i)=>asIsoDay(new Date(Date.UTC(2025,i,1)).toISOString().slice(0,10))!);
+  const obs = dates.slice(0,16).map((date,i):[string,number]=>[date,i===15?6:i===14?4:i===12?12:3]);
+  const merged = mergeMacroHistorySeries({schemaVersion:'v2.0',asOf:dates.at(-1)!,dates,series:{},meta:{}},
+    {series:{unemployment:{observations:obs.filter((_,i)=>i!==13)},
+      payrolls:{observations:[[dates[0]!,100],[dates[1]!,110],[dates[2]!,120],[dates[6]!,150]]}}});
+  expect(merged.series.sahmGap?.[15]).toBe(2);
+  expect(merged.series.payroll3m?.[6] ?? null).toBeNull();
+});

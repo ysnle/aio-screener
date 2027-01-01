@@ -60,6 +60,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 
 ---
 
+## P3157 - v61.24 - 월별·일별 관측 공백을 넘어 수익률과 지표를 계산 (2027-01-01)
+
+- symptom/reproduction: 실업률 공백이 있으면 화면의 이동평균과 브리핑의 기준 월이 달랐다. 한쪽 금리만 있는 날에도 스프레드가 표시됐다.
+- root_cause: 달력 월 대신 행 위치를 사용하고 금리를 독립적으로 이월한 뒤 차감했다.
+- fix: 샴 지표의 달력 계산을 공유하고 고용은 같은 종료월로 비교하며 금리는 공통 관측일에서 차감한다.
+- violated_rule: R670 관측일 일치와 결측 보류
+- prevention: 금리 한쪽 누락과 고용 기준월 공백, 가격 결측과 동일 가격, 하위 5% 경계의 회귀 입력을 검사한다.
+- verification/residual: 기존 4개 실패 사례를 재현한 뒤 같은 입력으로 통과를 확인했다.
+- files: v2/apps/pipeline/src/history-converter.ts, v2/apps/web/src/pages/market/use-market-metrics.ts, v2/packages/domain/src/technical/chart-tools.ts
+
 ## P3156 - v61.23 - 시장 폭 카드와 판정의 분모 불일치 및 휴장 직후 이전 시세에 새 일봉 연결 (2027-01-01)
 
 - symptom/reproduction: 12월 31일 S&P 500 50일선 위 비율이 카드 35.8%, 이력 37.6%로 달랐다. 신정 직전 시세가 지연으로 분류되면서 이전 리비전과 새 BTC 일봉의 대조도 실패했다.

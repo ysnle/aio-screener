@@ -22,6 +22,17 @@ function readFirstValid(history: ColumnarHistory | null, keys: readonly string[]
   return null;
 }
 
+export function payrollWindows(history: ColumnarHistory | null) {
+  const current = readFirstValid(history, ['payroll3m', 'payrolls3m']);
+  const prior = readFirstValid(history, ['payrollPrior3m', 'payrollsPrior3m']);
+  // The monthly columns can carry an older observation independently.
+  // Never compare non-adjacent windows, or use an older current than prior.
+  return {
+    payroll3mAvgK: current && (!prior || current.asOf >= prior.asOf) ? current.value : null,
+    payrollPrior3mAvgK: current && prior && current.asOf === prior.asOf ? prior.value : null,
+  };
+}
+
 function readBriefFact(brief: DailyBrief | null, factIds: readonly string[]): MetricPoint | null {
   if (!brief) return null;
   for (const id of factIds) {
@@ -109,8 +120,6 @@ export function useMarketMetrics(brief: DailyBrief | null, history: ColumnarHist
       readBriefFact(brief, ['macro:core_cpi']) ??
       readFirstValid(history, ['coreCpiYoy', 'core_cpi_yoy']);
     const cpi3m = readFirstValid(history, ['coreCpi3m', 'core_cpi_3m']);
-    const payroll3m = readFirstValid(history, ['payroll3m', 'payrolls3m']);
-    const payrollPrev = readFirstValid(history, ['payrollPrior3m', 'payrollsPrior3m']);
 
     const us10yD20 = readFirstDelta(history, ['dgs10', 'us10y', 'treasury10y', 'tnx'], 20, 'bp');
     const hyD20 = readFirstDelta(history, ['hyOas', 'hy_oas', 'hyOasBp', 'bamlh0a0hym2'], 20, 'abs');
@@ -134,8 +143,7 @@ export function useMarketMetrics(brief: DailyBrief | null, history: ColumnarHist
     const quadrant = classifyMacroQuadrant({
       asOf: history?.asOf ?? null,
       sahmGapPp: sahm?.value ?? null,
-      payroll3mAvgK: payroll3m?.value ?? null,
-      payrollPrior3mAvgK: payrollPrev?.value ?? null,
+      ...payrollWindows(history),
       corePceYoyPct: pceYoy?.value ?? null,
       corePce3mAnnPct: pce3m?.value ?? null,
       coreCpiYoyPct: cpiYoy?.value ?? null,

@@ -225,3 +225,16 @@ it('does not infer price resistance or repeat the 20-bar mean from close-only ba
   expect(diag.some(d=>d.id==='cost-anchor')).toBe(false);
   expect(diag.map(d=>d.detail).join(' ')).not.toContain('매물대');
 });
+
+it('reports zero volatility on flat closes and holds a window with a broken price', () => {
+  const flat = buildWeekdayBars(41, () => ({close:100}));
+  const matrix = computePerformanceRiskMatrix(flat);
+  expect(matrix?.annVolPct).toBe(0);
+  expect(matrix?.sharpe).toBeNull();
+  expect(computePerformanceRiskMatrix(flat.map((b,i)=>i===10?{...b,close:0}:b))).toBeNull();
+});
+
+it('uses nearest rank for the signed daily lower fifth percentile', () => {
+  const bars = buildWeekdayBars(41,i=>({close:i===0?100:i===1?90:85.5}));
+  expect(computePerformanceRiskMatrix(bars)?.var95DailyPct).toBe(-5);
+});

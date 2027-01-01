@@ -933,7 +933,7 @@ export function StockChartWorkbench({
                       {riskMatrix.annVolPct !== null ? `${riskMatrix.annVolPct.toFixed(1)}%` : '—'}
                     </div>
                     <div className="text-[10.5px] text-[var(--text-muted)]">
-                      일간 95% VaR {riskMatrix.var95DailyPct !== null ? `${riskMatrix.var95DailyPct.toFixed(1)}%` : '—'}
+                      일간 수익률 하위 5% 경계 {riskMatrix.var95DailyPct !== null ? `${riskMatrix.var95DailyPct.toFixed(1)}%` : '—'}
                     </div>
                   </div>
                   <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
