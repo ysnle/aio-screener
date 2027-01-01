@@ -893,6 +893,13 @@ export function hasRecordedCoreClose(hist, nowMs, quotes) {
   });
 }
 
+// A retained revision belongs to an earlier observation window. Never append
+// a new UTC bar under it even when a failed attempt includes its own quotes.
+export async function recordPublishedHistory(data, publication, officialFx, writer = updateHistory) {
+  if (publication?.published !== true || !publication.snapshot) return null;
+  return writer(data, publication.snapshot, officialFx);
+}
+
 export async function updateHistory(data, marketSnapshot = null, officialFx = null) {
   try {
     const snapshotBySym = new Map((marketSnapshot?.quotes || []).map((row) => [row.instrumentId, row]));

@@ -255,6 +255,7 @@ function main(): void {
   const liveSessionPulse = buildLiveSessionPulse(v1MarketSnapshot, history);
   const krInvestorFlows = buildKrInvestorFlows(v1KrInvestorFlows);
   const marketBreadth = buildMarketBreadthSnapshot({
+    sessionMetadata: v1History.rows?.find(row => row.date === usSession)?.fieldMeta,
     krSession,
     asOf: usSession,
     history,
@@ -370,6 +371,8 @@ function main(): void {
     fallbackAsOf: usSession,
     expectedSession,
     historyCloseFallback,
+    secQuality: v1SecSummary?.data,
+    secQuarters: v1SecFiscalHistory?.quarters,
     secFiscalHistoryData: v1SecFiscalHistory?.data,
     consensusRows: v1ConsensusEstimates?.rows,
   });
@@ -402,6 +405,20 @@ function main(): void {
     screenerExtended: v1ScreenerExtended,
     headlines: allRawHeadlines,
   });
+
+  // Include computed themes (e.g. cybersecurity) in the same navigation index as registry themes.
+  const memberships = new Map<string, Set<string>>();
+  for (const theme of themes.usThemes) {
+    for (const member of theme.members ?? []) {
+      const ids = memberships.get(member.symbol) ?? new Set<string>();
+      ids.add(theme.id);
+      memberships.set(member.symbol, ids);
+    }
+  }
+  for (const row of screenerBundle.core.rows) {
+    const ids = memberships.get(row.symbol);
+    if (ids && row.market === 'US') row.themes = [...new Set([...row.themes, ...ids])];
+  }
 
   const marketFlowMap = buildMarketFlowMap({
     usSession,

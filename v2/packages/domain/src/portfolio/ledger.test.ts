@@ -214,3 +214,45 @@ describe('FIFO multi-currency portfolio ledger', () => {
     expect(hhmm.realizedPnlByCurrency.USD).toBe(40);
   });
 });
+
+it('rejects marker-only, unsupported and empty legacy backups', () => {
+  for (const input of [{version:1}, {format:'aio-backup'}, {contents:{}}, {trades:[]}, {trades:[{}]}, {schemaVersion:'v3',watchlist:['NVDA']}]) {
+    expect(migrateV1VaultBackup(input).ok).toBe(false);
+  }
+});
+
+it('uses the complete sequence for partly timed same-day lots', () => {
+  const base = {symbol: 'MSFT', date: '2026-12-10', qty: 1};
+  const book = realizeFifoTrades([
+    trade({...base,id:'b',side:'buy',seq:2,time:'11:00',price:300}),
+    trade({...base,id:'a',side:'buy',seq:1,price:100}),
+    trade({...base,id:'s',side:'sell',seq:3,time:'12:00',price:400}),
+  ]);
+  expect(book.realizedPnlByCurrency.USD).toBe(300);
+});
+
+it('never lets an untimed third trade reverse two known clocks', () => {
+  const base = {symbol:'MSFT', date:'2026-12-10', qty:1};
+  const book = realizeFifoTrades([
+    trade({...base,id:'a',side:'buy',seq:1,time:'15:00',price:100}),
+    trade({...base,id:'s',side:'sell',seq:2,time:'10:00',price:200}),
+    trade({...base,id:'b',side:'buy',seq:3,price:300}),
+  ]);
+  expect(book.sells[0]?.matchedQty).toBe(0);
+});
+
+it('refuses partial cash or FX restores and duplicate balances', () => {
+  const usd = {currency:'USD',amount:100};
+  for (const invalid of [{cashBalances:[usd,usd]}, {cashBalances:[usd,{...usd,amount:'invalid'}]},
+    {cashBalances:[usd],fxLegs:[{from:'USD',to:'KRW',rate:0}]}]) {
+    expect(migrateV1VaultBackup(invalid).ok).toBe(false);
+  }
+});
+
+it('rejects unknown backup versions and counts every omitted opening lot', () => {
+  expect(migrateV1VaultBackup({version:3,cash:100}).ok).toBe(false);
+  const partial = migrateV1VaultBackup({version:1,positions:[
+    {ticker:'MSFT',cost:1,qty:1,currency:'USD'},{qty:2,cost:3}
+  ],cash:100});
+  expect(partial.droppedTrades).toBe(1);
+});

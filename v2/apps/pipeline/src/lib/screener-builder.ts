@@ -1,3 +1,5 @@
+import { inconsistentRevenue } from './quarter-evidence';
+import { parseAnnualHistory } from './annual-history';
 import {
   SNAPSHOT_SCHEMA_VERSION,
   ScreenerSnapshotSchema,
@@ -122,7 +124,9 @@ function buildThemeMembershipMaps(registries: ScreenerBuildRegistries): {
   };
 }
 
-export function detectMarket(symbol: string, expanded: Record<string, unknown>): MarketCode {
+export function detectMarket(symbol: string, expanded: Record<string, unknown>): MarketCode | null {
+  if (expanded.listingMarket && !['US', 'KR'].includes(String(expanded.listingMarket))) return null;
+  if (/\.(T|TW)$/i.test(symbol) || ['JPY', 'TWD'].includes(String(expanded.currency))) return null;
   if (/\.(KS|KQ)$/i.test(symbol)) return 'KR';
   if (expanded.listingMarket === 'KR' || expanded.currency === 'KRW') return 'KR';
   return 'US';
@@ -195,7 +199,7 @@ function applyRanks(
   rows: readonly ScreenerStockRow[],
   expandedBySymbol: ReadonlyMap<string, Record<string, unknown>>,
   dates: Record<MarketCode, IsoDay | null>,
-): ScreenerStockRow[] {
+) {
   const usInputs: FactorInputRow[] = [];
   const krInputs: FactorInputRow[] = [];
 
@@ -214,7 +218,7 @@ function applyRanks(
   for (const r of usRankResult.rows) rankedMap.set(r.symbol, r);
   for (const r of krRankResult.rows) rankedMap.set(r.symbol, r);
 
-  return rows.map((row) => {
+  const rankedRows = rows.map((row) => {
     const ranked = rankedMap.get(row.symbol);
     if (!ranked) return row;
     return {
@@ -224,35 +228,27 @@ function applyRanks(
       cautionFlags: [...ranked.cautionFlags],
     };
   });
+  return {
+    rows: rankedRows,
+    activeFactors: { US: usRankResult.activeFactors, KR: krRankResult.activeFactors },
+  };
 }
 
-function latestSecFcfMarginBySymbol(
-  rawData: Readonly<Record<string, string>> | undefined,
-): ReadonlyMap<string, number> {
-  const out = new Map<string, number>();
-  if (!rawData) return out;
-  for (const [sym, raw] of Object.entries(rawData)) {
-    if (typeof raw !== 'string' || !raw.trim()) continue;
-    let latestEnd = '';
-    let bestMargin: number | null = null;
-    for (const chunk of raw.split(';')) {
-      const parts = chunk.split(':');
-      const periodEnd = parts[0]?.trim() ?? '';
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd) || periodEnd < latestEnd) continue;
-      const rev = Number(parts[1]);
-      const ocf = Number(parts[4]);
-      const capex = Number(parts[5]);
-      if (Number.isFinite(rev) && rev > 0 && Number.isFinite(ocf) && Number.isFinite(capex)) {
-        const margin = ((ocf - capex) / rev) * 100;
-        if (Number.isFinite(margin) && margin >= -200 && margin <= 100) {
-          latestEnd = periodEnd;
-          bestMargin = roundTo(margin, 1);
-        }
-      }
-    }
-    if (bestMargin !== null) out.set(sym.trim().toUpperCase(), bestMargin);
-  }
-  return out;
+export function fiscalMargins(raw: string | undefined, asOf: string, summary?: Readonly<Record<string, unknown>>, quarters?: string) {
+  const fy = parseAnnualHistory(raw, undefined, undefined).at(-1);
+  const empty = { operating: null, fcf: null };
+  const end = asIsoDay(summary?.fiscalPeriodEnd);
+  if (summary?.marginHeld || (isRecord(summary?.quality) && summary.quality.stale === true) ||
+      (isRecord(summary?.revGrowthHeld) && summary.revGrowthHeld.reason === 'revenue-subtotal') ||
+      inconsistentRevenue(quarters) || (end && fy && end > fy.periodEnd)) return empty;
+  if (!fy || fy.periodEnd > asOf || Date.parse(asOf) - Date.parse(fy.periodEnd) > 550 * 86400000 ||
+      !fy.revenue || fy.revenue <= 0) return empty;
+  const { revenue, operatingCashFlow, capex, operatingIncome } = fy;
+  const fcf = operatingCashFlow === null || capex === null ? null : (operatingCashFlow - capex) / revenue * 100;
+  return {
+    operating: operatingIncome == null ? null : roundTo(operatingIncome / revenue * 100, 1),
+    fcf: fcf !== null && fcf >= -200 && fcf <= 100 ? roundTo(fcf, 1) : null,
+  };
 }
 
 function latestConsensusFwdEpsBySymbol(
@@ -278,11 +274,12 @@ export function buildScreenerSnapshots(params: {
   readonly fallbackAsOf: IsoDay;
   readonly expectedSession?: IsoDay | null;
   readonly historyCloseFallback?: ReadonlyMap<string, number>;
+  readonly secQuality?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly secQuarters?: Readonly<Record<string, string>>;
   readonly secFiscalHistoryData?: Readonly<Record<string, string>>;
   readonly consensusRows?: Readonly<Record<string, { readonly fwd?: { readonly eps?: number } }>>;
 }): BuiltScreenerBundle {
   const { snapshotId, screenerFile, registries, fallbackAsOf } = params;
-  const secFcfMarginBySymbol = latestSecFcfMarginBySymbol(params.secFiscalHistoryData);
   const fwdEpsBySymbol = latestConsensusFwdEpsBySymbol(params.consensusRows);
   const data = screenerFile.data ?? {};
   const usDbMap = new Map<string, ClassicScreenerDbRow>();
@@ -309,6 +306,7 @@ export function buildScreenerSnapshots(params: {
     expandedBySymbol.set(symbol, expanded);
 
     const market = detectMarket(symbol, expanded);
+    if (!market) continue;
     const code = market === 'KR' ? symbol.replace(/\.(KS|KQ)$/i, '') : symbol;
     const krEntry = market === 'KR' ? registries.krStockDb[code] : undefined;
     const usEntry = market === 'US' ? usDbMap.get(symbol) : undefined;
@@ -333,12 +331,14 @@ export function buildScreenerSnapshots(params: {
     if (!rowAsOf) throw new Error('Missing market observation date for ' + symbol);
 
     const derivedSessionClose = (() => {
+      // Turnover is normalized to USD. Dividing by volume cannot recover KRW.
+      if (market !== 'US' || (expanded.currency && expanded.currency !== 'USD')) return null;
       const dv = positiveOrNull(expanded.dollarVolume);
       const lv = positiveOrNull(expanded.lastVolume);
       if (dv === null || lv === null || lv < 100) return null;
       const ratio = dv / lv;
       if (!Number.isFinite(ratio) || ratio <= 0) return null;
-      return roundTo(ratio, market === 'KR' ? 0 : 2);
+      return roundTo(ratio, 2);
     })();
     const price =
       positiveOrNull(expanded.valuationPrice) ??
@@ -398,8 +398,9 @@ export function buildScreenerSnapshots(params: {
     const adrPct = nonNegativeOrNull(expanded.adrPct);
     const volatility = nonNegativeOrNull(expanded.vol);
     const rvol20 = nonNegativeOrNull(expanded.rvol20);
-    const mcap = computeMarketCap(expanded);
-    const pe = finiteOrNull(expanded.pe);
+    const heldShares = expanded.valuationHeldReason === 'share-class-or-unit-mismatch';
+    const mcap = heldShares ? null : computeMarketCap(expanded);
+    const pe = heldShares ? null : finiteOrNull(expanded.pe);
     const directFpe = finiteOrNull(expanded.fpe) ?? finiteOrNull(expanded.fwdPe) ?? finiteOrNull(expanded.forwardPe);
     const fwdEps = fwdEpsBySymbol.get(symbol) ?? null;
     const derivedFpe =
@@ -407,12 +408,14 @@ export function buildScreenerSnapshots(params: {
         ? roundTo(price / fwdEps, 2)
         : null;
     const fpe = directFpe ?? (derivedFpe !== null && derivedFpe > 0 && derivedFpe <= 500 ? derivedFpe : null);
-    const pb = finiteOrNull(expanded.pb);
+    const pb = heldShares ? null : finiteOrNull(expanded.pb);
     const roe = finiteOrNull(expanded.roe);
     const margin = finiteOrNull(expanded.margin);
-    const opMargin = finiteOrNull(expanded.opMargin);
+    const fiscal = fiscalMargins(market === 'US' ? params.secFiscalHistoryData?.[symbol] : undefined,
+      rowAsOf, params.secQuality?.[symbol], params.secQuarters?.[symbol]);
+    const opMargin = finiteOrNull(expanded.opMargin) ?? fiscal.operating;
     const revGrowth = finiteOrNull(expanded.revGrowth);
-    const fcfMargin = finiteOrNull(expanded.fcfMargin) ?? secFcfMarginBySymbol.get(symbol) ?? null;
+    const fcfMargin = finiteOrNull(expanded.fcfMargin) ?? fiscal.fcf;
     const vcpScore = clampOrNull(expanded.vcpScore, 0, 100);
     const vcpStage = nonEmptyStringOrNull(expanded.vcpStage);
     const rawBreakout = finiteOrNull(expanded.breakoutAgo);
@@ -490,7 +493,8 @@ export function buildScreenerSnapshots(params: {
     });
   }
 
-  const rankedCoreRows = params.referenceOnly ? baseRows.map(row => ({ ...row, referenceOnly: true })) : applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession }).sort((a, b) => {
+  const ranks = params.referenceOnly ? null : applyRanks(baseRows, expandedBySymbol, { US: observed, KR: krSession });
+  const rankedCoreRows = !ranks ? baseRows.map(row => ({ ...row, referenceOnly: true })) : ranks.rows.sort((a, b) => {
     const ar = a.rankPercentile ?? -1;
     const br = b.rankPercentile ?? -1;
     if (ar !== br) return br - ar;
@@ -519,6 +523,7 @@ export function buildScreenerSnapshots(params: {
     asOf: usSession,
     previousAsOf: null,
     modelVersion: FACTOR_RANKS_MODEL_VERSION,
+    activeFactors: ranks?.activeFactors,
     freshness: gradeClose('US', observed, params.expectedSession === undefined ? fallbackAsOf : params.expectedSession),
     funnel: buildFunnel(rankedCoreRows),
     ...(Object.keys(retDatesByMarket).length > 0 ? { retDatesByMarket } : {}),

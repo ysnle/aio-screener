@@ -90,9 +90,9 @@ export function secFundamentalRowFields(row, { price = null, dollarVolume30d = n
   // P/E under 2 or P/B under 0.1 is a share-class/unit mismatch (BRK-B, IBKR), not a valuation — and the
   // same share basis cannot size a reference market cap either.
   const shareBasisMismatch = (rec.pe != null && !(rec.pe >= 2)) || (rec.pb != null && !(rec.pb >= 0.1));
-  if (rec.pe != null && !(rec.pe >= 2)) ['pe', 'pePrice', 'pePriceBasis', 'peEarningsBasis', 'peEarningsThrough', 'peEarningsConcept', 'peOneOff', 'peEarningsLaterQuarter'].forEach((key) => delete rec[key]);
-  if (rec.pb != null && !(rec.pb >= 0.1)) ['pb', 'pbPrice', 'pbPriceBasis', 'pbEquityThrough', 'pbEquityBasis'].forEach((key) => delete rec[key]);
   if (shareBasisMismatch) {
+    ['pe', 'pePrice', 'pePriceBasis', 'peEarningsBasis', 'peEarningsThrough', 'peEarningsConcept', 'peOneOff', 'peEarningsLaterQuarter',
+      'pb', 'pbPrice', 'pbPriceBasis', 'pbEquityThrough', 'pbEquityBasis', 'valuationSplitRatio', 'valuationSplitDate'].forEach((key) => delete rec[key]);
     ['valuationPrice', 'valuationPriceBasis', 'valuationSharesOutstanding', 'valuationSharesObservedAt', 'valuationSharesCheck', 'valuationSharesBasis'].forEach((key) => delete rec[key]);
     rec.valuationHeldReason = 'share-class-or-unit-mismatch';
   }
@@ -104,7 +104,7 @@ export function secFundamentalRowFields(row, { price = null, dollarVolume30d = n
   if (peNumerator != null && peNumerator <= 0) rec.peLoss = true;
   const pbDenominator = finiteFact(row.pbEquity?.value) ?? finiteFact(row.equity);
   if (pbDenominator != null && pbDenominator <= 0) rec.pbDeficit = true;
-  if (!['pe', 'pb', 'roe', 'margin', 'revGrowth', 'valuationSharesOutstanding'].some((key) => rec[key] != null)) return null;
+  if (!shareBasisMismatch && !['pe', 'pb', 'roe', 'margin', 'revGrowth', 'valuationSharesOutstanding'].some((key) => rec[key] != null)) return null;
   // v59.45 (pipeline review P19 future rows): a fiscal year ending after the session, or a filing time after now, is not a
   // current observation (2099/2100 read CURRENT); the report freshness gate (sec-report) already refuses them.
   const availableMs = Date.parse(row.availableAt || row.acceptedAt || row.filedAt || '');

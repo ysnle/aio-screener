@@ -53,3 +53,17 @@ it('holds contribution when current quantities or returns do not support the pre
     expect(result.dailyContrib).toEqual([]);
   }
 });
+
+it('keeps a future sale out of current equity and realized P&L', () => {
+  const later = {...trade, id:'future',date:IsoDaySchema.parse('2027-01-10'),side:'sell' as const,price:400};
+  const result = valuePortfolio([trade,later],[],marks,[],'USD',cut);
+  expect(result.totalEquity).toBe(110);
+  expect(result.totalRealizedBase).toBe(0);
+  expect(result.missing).toContain('미래 거래 제외');
+});
+
+it('holds the total for duplicated balances or a future balance', () => {
+  for (const balances of [[cash,cash],[{...cash,asOf:IsoDaySchema.parse('2028-01-01')}]]) {
+    expect(valuePortfolio([trade], balances, marks, [], 'USD', cut).dailyDeltaPct).toBeNull();
+  }
+});

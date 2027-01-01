@@ -18,9 +18,9 @@ export const TERM_GLOSSARY_KO: Readonly<Record<string, TermExplanation>> = {
       '전일보다 거래량이 늘면서 지수가 0.2% 이상 하락한 날입니다. 25거래일 중 6회 이상 쌓이면 매도 압력 경계 구간으로 봅니다.',
   },
   reverseDcf: {
-    title: '시장 기대치 (Reverse DCF)',
+    title: '내재 성장률 (역 DCF)',
     summary:
-      '현재 주가가 정당화되려면 앞으로 10년간 현금흐름이 매년 몇 %씩 성장해야 하는지 역산한 시장의 눈높이입니다.',
+      '현재 시가총액과 현금흐름의 할인 가치가 같아지는 성장률을 역산합니다. 할인율과 영구성장률에 따라 달라지는 가정값입니다.',
   },
   rvol: {
     title: '상대거래량 (RVOL)',

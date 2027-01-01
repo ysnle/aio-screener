@@ -207,3 +207,21 @@ describe('chart technical analysis tools', () => {
     expect(matrix!.sharpe).not.toBeNull();
   });
 });
+
+it('compares adjacent completed months from the same daily history across views', () => {
+  const bars = buildWeekdayBars(180, i => ({close:100+i}));
+  const short = computePerformanceRiskMatrix(bars.slice(-40), '1D', bars)!;
+  const weekly = computePerformanceRiskMatrix(aggregateOhlcvBars(bars, '1W'), '1W', bars)!;
+  expect(short.years).toEqual(weekly.years);
+  expect(short.years[0]?.annualPct).toBeNull();
+  expect(short.years[0]?.months[0]).toBeNull();
+  expect(short.totalMonths).toBeGreaterThan(0);
+  expect(short.totalMonths).toBe(short.years[0]?.months.filter(m => m !== null).length);
+});
+
+it('does not infer price resistance or repeat the 20-bar mean from close-only bars', () => {
+  const rows = buildWeekdayBars(20, i => ({close:100+i,volume:0}));
+  const diag = buildStructureDiagnosis(rows);
+  expect(diag.some(d=>d.id==='cost-anchor')).toBe(false);
+  expect(diag.map(d=>d.detail).join(' ')).not.toContain('매물대');
+});

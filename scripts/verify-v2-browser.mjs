@@ -140,6 +140,68 @@ try {
   page.setDefaultTimeout(10000);
   const go = (p, route) => p.goto(`${baseUrl}/#${route}`, { waitUntil: 'networkidle' });
 
+  await record('isolated: backup validation, cancellation, persisted recovery and currency filters', async () => {
+    const isolated = await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+    try {
+      await isolated.route('**/*', r => r.request().url().startsWith(baseUrl + '/') ? r.continue() : r.abort());
+      const p = await isolated.newPage();
+      p.setDefaultTimeout(9000);
+      await go(p, '/portfolio');
+      let confirmed = 0;
+      p.on('dialog', async dialog => {
+        if (++confirmed === 1) await dialog.accept();
+        else await dialog.dismiss();
+      });
+      const importFile = raw => p.locator('input[type=file]').first().setInputFiles({
+        name: 'audit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(raw)),
+      });
+      const sample = {version:1, trades:[{id:'audit',date:'2026-01-20',symbol:'MSFT',qty:2,price:100,currency:'USD',side:'buy'}]};
+      await importFile(sample);
+      await p.getByText(/백업을 복원했습니다/).first().waitFor();
+      await p.getByText('복원 전 사본 내려받기').waitFor();
+      await importFile({version:1});
+      await p.getByText(/변환할 수 없는 백업/).waitFor();
+      await importFile({version:1,watchlist:['NVDA']});
+      await p.getByText(/복원을 취소했습니다/).waitFor();
+      assert.equal(confirmed, 2);
+      await p.reload({waitUntil:'networkidle'});
+      await p.getByText(/매매일지.*1/).first().waitFor();
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('aio-v2-vault')).state.trades[0].symbol),'MSFT');
+      const download = async label => {
+        const ready = p.waitForEvent('download');
+        await p.getByRole('button',{name:label,exact:true}).click();
+        const file = await ready;
+        return JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+      };
+      const exported = await download('백업 내보내기');
+      assert.equal(exported.trades.length,1);
+      assert.equal((await download('복원 전 사본 내려받기')).trades.length,0);
+      const savedAt = '2026-12-18T12:00:00.000Z';
+      exported.scraps = [{id:'test',kind:'news',headline:'기록 검증',source:'test',date:'2026-12-18',symbols:[],savedAt}];
+      exported.personalEvents = [{id:'test',date:'2026-12-18',title:'일정 검증',createdAt:savedAt}];
+      p.removeAllListeners('dialog');
+      p.once('dialog', d => d.accept());
+      await importFile(exported);
+      await p.getByText(/백업을 복원했습니다/).first().waitFor();
+      await p.reload({waitUntil:'networkidle'});
+      const roundTrip = await download('백업 내보내기');
+      assert.deepEqual(roundTrip.scraps,exported.scraps);
+      assert.deepEqual(roundTrip.personalEvents,exported.personalEvents);
+      assert.equal((await download('복원 전 사본 내려받기')).trades.length,1);
+      await go(p, '/screener');
+      const box = p.getByLabel('자연어 조건 입력');
+      await box.fill('RSI 30 이하');
+      await box.press('Enter');
+      await p.getByText('RSI ≤ 30',{exact:true}).first().waitFor();
+      await box.fill('시총 1조원 이상');
+      await box.press('Enter');
+      await p.getByText(/미국 시총은 억 달러/).waitFor();
+      assert.ok(await p.getByText('RSI ≤ 30',{exact:true}).first().isVisible());
+      assert.equal(await p.getByRole('button',{name:'통과',exact:true}).getAttribute('aria-pressed'),'true');
+      await shot(p, 'currency-protection.png');
+    } finally { await isolated.close(); }
+  });
+
   await record('desktop: TodayPage (/) loads with real snapshot data', async () => {
     await go(page, '/');
     await page.waitForSelector('main', { timeout: 10000 });

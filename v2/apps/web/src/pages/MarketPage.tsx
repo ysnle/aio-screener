@@ -165,6 +165,7 @@ export function MarketPage({
           >
             <MarketBreadthSection
               breadth={brief?.marketBreadth}
+              krSession={brief?.krSession}
               history={history}
               reading={brief?.screenReadings?.breadth}
               breadthAxis={brief?.marketRegime.axes.find((a) => a.axis === 'breadth')}

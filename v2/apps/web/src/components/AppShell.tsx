@@ -355,7 +355,7 @@ export function AppShell({
             <span className="aio-sidebar-rail-label">리서치</span>
           </NavLink>
           {!sidebarCollapsed ? (
-            <p className="aio-sidebar-footer-text mt-2 mb-0 px-2.5 text-[11px] leading-snug text-[var(--text-secondary)] opacity-80">
+            <p className="aio-sidebar-footer-text mt-2 mb-0 px-2.5 text-[11px] leading-snug text-[var(--text-secondary)]">
               투자 판단을 위한 참고 자료
               <a className="mt-1 block w-fit text-[var(--text-muted)] underline-offset-4 hover:underline"
                 href={'data:text/plain;charset=utf-8,' + encodeURIComponent(fontLicense)}

@@ -75,7 +75,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
     if (!run) return null;
     return {
       name: (market === 'KR' ? '한국 ' : '미국 ') + activeScreenDef.name + ' · ' + formatShortDate(current.date),
-      passed: run.funnel.passed,
+      passed: run.status === 'blocked' ? null : run.funnel.passed,
       unknown: run.funnel.unknown,
       diff: diff ?? { comparable: false as const, why: 'missing' as const },
     };
@@ -457,7 +457,7 @@ export function TodayPage({ now, briefResource, newsArchiveResource, screenerRes
                             기준 조건: <strong className="text-[var(--text-primary)]">{screenDiffSummary.name}</strong>
                           </span>
                           <span className="tabular">
-                            통과 <strong className="text-[var(--text-primary)]">{screenDiffSummary.passed}</strong>
+                            {screenDiffSummary.passed === null ? '평가 가능 비율 미달 · 판정 보류' : <strong className="text-[var(--text-primary)]">통과 {screenDiffSummary.passed}</strong>}
                             {' · '}자료부족 {screenDiffSummary.unknown}
                           </span>
                         </div>

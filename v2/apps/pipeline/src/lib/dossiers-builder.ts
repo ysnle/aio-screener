@@ -1,3 +1,4 @@
+import { parseMillions, parseAnnualHistory } from './annual-history';
 import { supplementClinicalAI } from './clinical-ai';
 import { researchDetails } from './research-details';
 import { inconsistentRevenue, quarterEvidence } from './quarter-evidence';
@@ -17,7 +18,7 @@ import {
   type ScreenerStockRow,
   type StockDossier,
 } from '@aio/contracts';
-import { checkSecScale, computeDupont, resolveMarketCalendarSession } from '@aio/domain';
+import { checkSecScale, computeDupont } from '@aio/domain';
 import {
   finiteOrNull,
   isRecord,
@@ -155,66 +156,6 @@ interface V1CompanyProfile extends Record<string, unknown> {
   readonly unverified?: readonly string[];
 }
 
-function parseMillions(token: string | undefined): number | null {
-  if (!token || token.trim() === '') return null;
-  const n = Number(token);
-  return Number.isFinite(n) ? n * 1_000_000 : null;
-}
-
-function parseAnnualHistory(
-  raw: string | undefined,
-  debtBasisRaw: string | undefined,
-  debtCurrentRaw: string | undefined,
-): FinancialPeriod[] {
-  if (!raw) return [];
-  const debtBasis =
-    debtBasisRaw === 'lease-inclusive'
-      ? ('lease-inclusive' as const)
-      : debtBasisRaw === 'long-term'
-        ? ('long-term' as const)
-        : null;
-  const debtCurrent =
-    debtCurrentRaw === 'excluded'
-      ? ('excluded' as const)
-      : debtCurrentRaw === 'included'
-        ? ('included' as const)
-        : null;
-
-  const periods: FinancialPeriod[] = [];
-  for (const chunk of raw.split(';')) {
-    const parts = chunk.split(':');
-    const periodEnd = asIsoDay(parts[0]);
-    if (!periodEnd) continue;
-    const rawShares = parseMillions(parts[7]);
-    const shares = rawShares !== null && rawShares > 0 ? rawShares : null;
-    periods.push({
-      periodEnd,
-      periodType: 'FY',
-      fiscalLabel: `FY${periodEnd.slice(0, 4)}`,
-      filedAt: null,
-      revenue: parseMillions(parts[1]),
-      netIncome: parseMillions(parts[2]),
-      equity: parseMillions(parts[3]),
-      operatingCashFlow: parseMillions(parts[4]),
-      capex: parseMillions(parts[5]),
-      longTermDebt: parseMillions(parts[6]),
-      shares,
-      totalAssets: parseMillions(parts[8]),
-      rd: parseMillions(parts[9]),
-      grossProfit: parseMillions(parts[10]),
-      operatingIncome: parseMillions(parts[11]),
-      cash: parseMillions(parts[12]),
-      shortTermInvestments: parseMillions(parts[13]),
-      sbc: parseMillions(parts[14]),
-      buybacks: parseMillions(parts[15]),
-      dividends: parseMillions(parts[16]),
-      debtBasis,
-      debtCurrent,
-    });
-  }
-  return periods.sort((a, b) => a.periodEnd.localeCompare(b.periodEnd));
-}
-
 function parseQuarterlyHistory(raw: string | undefined): FinancialPeriod[] {
   if (!raw) return [];
   const periods: FinancialPeriod[] = [];
@@ -222,12 +163,10 @@ function parseQuarterlyHistory(raw: string | undefined): FinancialPeriod[] {
     const parts = chunk.split(':');
     const periodEnd = asIsoDay(parts[0]);
     if (!periodEnd) continue;
-    const month = Number(periodEnd.slice(5, 7));
-    const quarter = Math.min(4, Math.max(1, Math.ceil(month / 3)));
     periods.push({
       periodEnd,
       periodType: 'Q',
-      fiscalLabel: `${periodEnd.slice(0, 4)} Q${quarter}`,
+      fiscalLabel: periodEnd,
       filedAt: null,
       revenue: parseMillions(parts[1]),
       grossProfit: null,
@@ -313,33 +252,8 @@ function toStringArray(value: unknown): string[] {
   return [];
 }
 
-function recentTradingDates(asOf: IsoDay, count: number, market: 'US' | 'KR' = 'US'): IsoDay[] {
-  const dates: IsoDay[] = [];
-  const dt = new Date(`${asOf}T12:00:00Z`);
-  let guard = 0;
-  while (dates.length < count && guard < count * 4 + 30) {
-    guard += 1;
-    const iso = asIsoDay(dt.toISOString().slice(0, 10));
-    if (iso) {
-      const res = resolveMarketCalendarSession(market, iso);
-      if (res.status === 'open') {
-        dates.push(iso);
-      } else if (res.status === 'unknown') {
-        const day = dt.getUTCDay();
-        if (day !== 0 && day !== 6) dates.push(iso);
-      }
-    }
-    dt.setUTCDate(dt.getUTCDate() - 1);
-  }
-  return dates.reverse();
-}
-
-/**
- * Reconstructs recent OHLCV bars from screener `rets[]` (20 daily percentage returns)
- * anchored strictly to the latest verified close price (`valuationPrice` or `dollarVolume / lastVolume`).
- * Returns `[]` if no verified anchor price exists.
- */
-function buildRecentBarsFromReturns(
+// Only closes can be inferred from a return series. Never synthesize candles.
+export function buildRecentBarsFromReturns(
   expanded: Record<string, unknown> | undefined,
   anchorPrice: number | null,
   asOf: IsoDay,
@@ -350,7 +264,7 @@ function buildRecentBarsFromReturns(
   const rawRets = Array.isArray(expanded.rets)
     ? expanded.rets.filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > -99)
     : [];
-  if (rawRets.length === 0) return [];
+  if (!Array.isArray(expanded.rets) || rawRets.length !== expanded.rets.length || rawRets.length === 0) return [];
 
   const closes: number[] = new Array<number>(rawRets.length);
   closes[rawRets.length - 1] = anchorPrice;
@@ -361,42 +275,14 @@ function buildRecentBarsFromReturns(
     closes[i] = Number.isFinite(prev) && prev > 0 ? prev : nextClose;
   }
 
-  const dates =
-    retDates && retDates.length >= closes.length
-      ? retDates.slice(-closes.length)
-      : recentTradingDates(asOf, closes.length, market);
-  const adrPct = positiveOrNull(expanded.adrPct) ?? 2.0;
-  const halfWickRatio = Math.min(0.04, (adrPct / 100) * 0.25);
-  const lastVolume = positiveOrNull(expanded.lastVolume) ?? 0;
-
-  const bars: OhlcvBar[] = [];
-  for (let i = 0; i < closes.length; i += 1) {
-    const date = dates[i];
-    const close = closes[i];
-    if (!date || close === undefined || !(close > 0)) continue;
-    const ret = rawRets[i] ?? 0;
-    const rawOpen = i > 0 ? (closes[i - 1] ?? close) : close / (1 + ret / 100);
-    const open = Number.isFinite(rawOpen) && rawOpen > 0 ? rawOpen : close;
-    const high = Math.max(open, close) * (1 + halfWickRatio);
-    const low = Math.max(0.0001, Math.min(open, close) * (1 - halfWickRatio));
-    const isLast = i === closes.length - 1;
-    const decimals = anchorPrice >= 1000 ? 0 : 2;
-    const rOpen = roundTo(open, decimals);
-    const rClose = roundTo(close, decimals);
-    const rHigh = Math.max(roundTo(high, decimals), rOpen, rClose);
-    const rLow = Math.max(0.0001, Math.min(roundTo(low, decimals), rOpen, rClose));
-    // Never fabricate constant historical volume on rets[]-reconstructed bars.
-    // OhlcvBarSchema currently requires a finite nonnegative number (non-nullable).
-    bars.push({
-      time: date,
-      open: rOpen > 0 ? rOpen : rClose,
-      high: rHigh > 0 ? rHigh : rClose,
-      low: rLow,
-      close: rClose,
-      volume: isLast && lastVolume > 0 ? Math.round(lastVolume) : 0,
-    });
-  }
-  return bars;
+  const dates = retDates?.filter(day => day <= asOf).slice(-closes.length);
+  if (!dates || dates.at(-1) !== asOf || dates.some((day,i) => i > 0 && day <= dates[i-1]!)) return [];
+  // The oldest close may precede the available trading calendar. Align from the verified end.
+  const aligned = closes.slice(-dates.length);
+  return dates.map((time, i) => {
+    const close = i === aligned.length - 1 ? anchorPrice : roundTo(aligned[i]!, market === 'KR' ? 0 : 4);
+    return { time, close, open: close, high: close, low: close, volume: 0 };
+  }).filter(b => b.close > 0);
 }
 
 function buildDupontSnapshot(annual: readonly FinancialPeriod[]): DupontSnapshot {
@@ -439,17 +325,6 @@ function buildDupontSnapshot(annual: readonly FinancialPeriod[]): DupontSnapshot
       driver: null,
     };
   }
-  // Identify dominant driver relative to neutral operating benchmarks.
-  const marginScore = Math.abs((result.netMargin ?? 0) - 0.1) * 5;
-  const turnoverScore = Math.abs((result.assetTurnover ?? 0) - 0.8);
-  const leverageScore = Math.abs((result.equityMultiplier ?? 1) - 2.0) * 0.5;
-  const driver: DupontSnapshot['driver'] =
-    marginScore >= turnoverScore && marginScore >= leverageScore
-      ? 'margin'
-      : turnoverScore >= leverageScore
-        ? 'turnover'
-        : 'leverage';
-
   return {
     state: 'ready',
     periodEnd: latest.periodEnd,
@@ -458,7 +333,7 @@ function buildDupontSnapshot(annual: readonly FinancialPeriod[]): DupontSnapshot
     assetTurnover: result.assetTurnover !== null ? roundTo(result.assetTurnover, 4) : null,
     equityMultiplier: result.equityMultiplier !== null ? roundTo(result.equityMultiplier, 4) : null,
     roe: roundTo(result.roe, 4),
-    driver,
+    driver: result.driver ?? null,
   };
 }
 
@@ -467,19 +342,15 @@ function buildReverseDcfInputs(params: {
   readonly annual: readonly FinancialPeriod[];
   readonly financialKind: StockDossier['profile']['financialKind'];
   readonly scaleVerified: boolean;
-  readonly secSummary: Readonly<Record<string, unknown>> | undefined;
+  readonly currentShares: number | null;
 }): ReverseDcfInputsSnapshot {
-  const { row, annual, financialKind, scaleVerified, secSummary } = params;
+  const { row, annual, financialKind, scaleVerified, currentShares } = params;
   const latest = annual.at(-1);
   const oldest = annual.length >= 2 ? annual[0] : undefined;
   const price = row.price;
-  const shares = scaleVerified ? latest?.shares ?? positiveOrNull(secSummary?.sharesOutstanding) : null;
-  const sharesBasis: ReverseDcfInputsSnapshot['sharesBasis'] = !shares ? null : latest?.shares
-    ? 'sec-cover'
-    : positiveOrNull(secSummary?.sharesOutstanding)
-      ? 'screener-row'
-      : null;
-  const marketValue = !scaleVerified ? null : price !== null && shares !== null ? price * shares : row.mcap;
+  const shares = scaleVerified ? currentShares : null;
+  const sharesBasis = shares ? 'screener-row' : null;
+  const marketValue = scaleVerified ? row.mcap : null;
   const fcf =
     latest && latest.operatingCashFlow !== null && latest.capex !== null
       ? latest.operatingCashFlow - latest.capex
@@ -682,14 +553,22 @@ export function buildStockDossiers(params: {
       ? { currency, periodEnd, stale, revenue: held ? null : finiteOrNull(amounts.revenue),
           netIncome: finiteOrNull(amounts.netIncome), equity: finiteOrNull(amounts.equity) }
       : undefined;
+    const valuationShares = positiveOrNull(expanded?.valuationSharesOutstanding);
+    const currentShares = valuationShares ?? positiveOrNull(secSum?.sharesOutstanding);
+    const sharesDate = asIsoDay(valuationShares ? expanded?.valuationSharesObservedAt : secSum?.sharesObservedAt);
     const scaleCheck = checkSecScale({
       reportingCurrency: currency ?? reportingCurrency,
       form,
-      sharesCheckFlag: nonEmptyStringOrNull(secSum?.sharesCheck),
+      // sec-report.js emits "eps-consistent" only for a "consistent" SEC record.
+      // A turnover-only estimate still cannot certify the share basis.
+      sharesCheckFlag: valuationShares && expanded?.valuationSharesCheck &&
+        expanded.valuationSharesCheck !== 'eps-consistent'
+        ? nonEmptyStringOrNull(expanded.valuationSharesCheck)
+        : nonEmptyStringOrNull(secSum?.sharesCheck),
       revenue: latestAnnual?.revenue ?? finiteOrNull(secSum?.revenue),
       netIncome: latestAnnual?.netIncome ?? finiteOrNull(secSum?.netIncome),
-      sharesOutstanding: latestAnnual?.shares ?? positiveOrNull(secSum?.sharesOutstanding),
-      sharesObservedAt: asIsoDay(secSum?.sharesObservedAt),
+      sharesOutstanding: currentShares,
+      sharesObservedAt: sharesDate,
       fiscalPeriodEnd: latestAnnual?.periodEnd ?? asIsoDay(secSum?.fiscalPeriodEnd),
       price: row.price,
       avgDailyDollarVolume: positiveOrNull(expanded?.dollarVolume30d),
@@ -708,13 +587,7 @@ export function buildStockDossiers(params: {
     const filingCatalysts = briefsBySymbol.get(symbol) ?? [];
     const catalysts = filterAndDedupeCatalysts([...filingCatalysts, ...directCatalysts], 12);
 
-    const anchorPrice =
-      row.price ??
-      (() => {
-        const dv = positiveOrNull(expanded?.dollarVolume);
-        const lv = positiveOrNull(expanded?.lastVolume);
-        return dv !== null && lv !== null ? roundTo(dv / lv, row.market === 'KR' ? 0 : 2) : null;
-      })();
+    const anchorPrice = row.price;
 
     const recentBars = buildRecentBarsFromReturns(
       expanded,
@@ -825,7 +698,7 @@ export function buildStockDossiers(params: {
         annual,
         financialKind,
         scaleVerified: verified,
-        secSummary: secSum,
+        currentShares,
       }),
       dupont: buildDupontSnapshot(annual),
       filings,

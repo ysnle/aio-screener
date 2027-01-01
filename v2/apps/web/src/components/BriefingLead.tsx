@@ -79,7 +79,7 @@ interface LeadProps {
   headline: string;
   reason: string;
   now: number;
-  screen: { name: string; count: number; path: string } | null;
+  screen: { name: string; count: number | null; path: string } | null;
 }
 
 export function BriefingLead({ brief, headline, reason, now, screen }: LeadProps) {
@@ -115,7 +115,7 @@ export function BriefingLead({ brief, headline, reason, now, screen }: LeadProps
         </button>
         <Link to={screen?.path ?? '/screener'}>
           <SlidersHorizontal aria-hidden="true" />
-          <span>스크리너<strong>{screen ? screen.name + ' · ' + screen.count + '종목 통과' : '조건별 종목 찾기'}</strong></span>
+          <span>스크리너<strong>{screen ? screen.name + ' · ' + (screen.count === null ? '판정 보류' : screen.count + '종목 통과') : '조건별 종목 찾기'}</strong></span>
           <ChevronRight aria-hidden="true" />
         </Link>
         <Link to="/portfolio?tab=theses" onClick={() => setPreview(false)}>

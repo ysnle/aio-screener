@@ -1,3 +1,4 @@
+import { comparableQuarter } from '@/lib/comparable-quarter';
 import { issuerGuide } from './issuer-guide';
 import { industryLens } from './industry-lens';
 import type { ScreenerStockRow, StockDossier } from '@aio/contracts';
@@ -41,10 +42,7 @@ export function EvidenceLens({ dossier: d, row }: { dossier: StockDossier; row: 
   const [heading, mechanism, risk] = productLens(d.symbol);
   const series = d.financials.quarterly;
   const last = series.at(-1);
-  const prior = last && series.find(p => {
-    const days = (Date.parse(last.periodEnd) - Date.parse(p.periodEnd)) / 86400000;
-    return days >= 350 && days <= 380;
-  });
+  const prior = last && comparableQuarter(series, last);
   const kr = d.krIssuer?.statement;
   const industry = issuerGuide(d) || industryLens(d.profile.sic, d.krIssuer?.industry) ? null : industryQuestion(d);
   let comparison = '';

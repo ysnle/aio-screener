@@ -258,6 +258,10 @@ function tidy(value: number): number {
   return Number.isFinite(value) ? Math.round(value * 1e9) / 1e9 : value;
 }
 
+export function tradesThrough(trades: readonly TradeRecord[], day: IsoDay) {
+  return trades.filter(t => t.date <= day);
+}
+
 /**
  * Pure FIFO multi-currency realized P&L matcher.
  * - Isolated strictly per `symbol|currency` book (never mixes USD and KRW lots).
@@ -293,7 +297,16 @@ export function realizeFifoTrades(trades: readonly TradeRecord[]): FifoLedgerRes
     const sortedDates = [...days.keys()].sort();
 
     for (const date of sortedDates) {
-      const dayRows = (days.get(date) ?? []).slice().sort((a, b) => {
+      const entries = days.get(date) ?? [];
+      // A partial clock cannot put undated lots after every timed purchase.
+      const timed = entries.filter(r => clockToSeconds(r.trade.time) !== null)
+        .sort((a, b) => (a.trade.seq ?? 0) - (b.trade.seq ?? 0));
+      const consistent = timed.every((r, i) => !i ||
+        clockToSeconds(timed[i - 1]!.trade.time)! <= clockToSeconds(r.trade.time)!);
+      const useSequence = consistent && entries.some(r => clockToSeconds(r.trade.time) === null) &&
+        entries.every(r => r.trade.seq != null) && new Set(entries.map(r => r.trade.seq)).size === entries.length;
+      const dayRows = entries.slice().sort((a, b) => {
+        if (useSequence) return a.trade.seq! - b.trade.seq!;
         const at = clockToSeconds(a.trade.time) ?? Number.POSITIVE_INFINITY;
         const bt = clockToSeconds(b.trade.time) ?? Number.POSITIVE_INFINITY;
         if (at !== bt) return at - bt;
@@ -311,7 +324,7 @@ export function realizeFifoTrades(trades: readonly TradeRecord[]): FifoLedgerRes
         // Admit only same-day buys known to precede this sell.
         for (let i = 0; i < pendingBuys.length; ) {
           const buyRow = pendingBuys[i];
-          if (buyRow && sameDayBefore(buyRow.trade, sell)) {
+          if (buyRow && (useSequence ? buyRow.trade.seq! < sell.seq! : sameDayBefore(buyRow.trade, sell))) {
             queue.push({ trade: buyRow.trade, left: buyRow.trade.qty });
             pendingBuys.splice(i, 1);
           } else {
@@ -365,7 +378,7 @@ export function realizeFifoTrades(trades: readonly TradeRecord[]): FifoLedgerRes
         let ambiguousQtyRaw = 0;
         for (const row of pendingBuys) {
           if (ambRemaining <= 0) break;
-          if (sameDayAfter(row.trade, sell) || row.ambiguousLeft <= 0) continue;
+          if ((useSequence ? row.trade.seq! > sell.seq! : sameDayAfter(row.trade, sell)) || row.ambiguousLeft <= 0) continue;
           const take = Math.min(ambRemaining, row.ambiguousLeft);
           row.ambiguousLeft = tidy(row.ambiguousLeft - take);
           ambRemaining = tidy(ambRemaining - take);
@@ -674,22 +687,12 @@ export function migrateV1VaultBackup(
     };
   }
   const root = parsed.data;
-  const hasV1Marker =
-    root.format === 'aio-backup' ||
-    root.version === 1 ||
-    root.version === '1' ||
-    root.contents !== undefined ||
-    root.trades !== undefined ||
-    root.journal !== undefined ||
-    root.positions !== undefined ||
-    root.cash !== undefined ||
-    root.cashBalances !== undefined ||
-    root.fxLegs !== undefined ||
-    root.watchlist !== undefined ||
-    root.watchlists !== undefined ||
-    root.rules !== undefined ||
-    root.notes !== undefined;
-  if (!hasV1Marker) {
+  const sections = root.contents ? { ...root, ...root.contents } : root;
+  if (rawRecord['schemaVersion'] !== undefined ||
+      (root.version !== undefined && ![1, '1', 'v1'].includes(root.version)) ||
+      (root.format !== undefined && root.format !== 'aio-backup') ||
+      ![sections.journal, sections.trades, sections.positions, sections.cash, sections.cashBalances,
+        sections.fxLegs, sections.watchlist, sections.watchlists].some(value => value != null)) {
     return {
       ok: false,
       backup: null,
@@ -748,10 +751,12 @@ export function migrateV1VaultBackup(
     if (amt !== null && amt >= 0) cashBalances.push({ currency: 'USD', amount: amt, asOf: null });
   } else if (Array.isArray(cashInput)) {
     for (const entry of cashInput) {
+      const asOf = entry['asOf'] == null ? null : asIsoDay(String(entry['asOf']));
+      if (entry['asOf'] != null && !asOf) continue;
       const curr = typeof entry['currency'] === 'string' ? entry['currency'].toUpperCase() : '';
       const amt = parseFiniteNumber(entry['amount']);
       if (VALID_CURRENCIES.has(curr) && amt !== null && amt >= 0) {
-        cashBalances.push({ currency: curr as CurrencyCode, amount: amt, asOf: null });
+        cashBalances.push({ currency: curr as CurrencyCode, amount: amt, asOf });
       }
     }
   } else if (cashInput && typeof cashInput === 'object') {
@@ -786,6 +791,13 @@ export function migrateV1VaultBackup(
         source: typeof rawLeg['source'] === 'string' && rawLeg['source'].trim() ? rawLeg['source'].slice(0, 64) : 'v1-import',
       });
     }
+  }
+
+  const expectedCash = cashInput == null ? 0 : typeof cashInput === 'object' ? Object.keys(cashInput).length : 1;
+  if (cashBalances.length !== expectedCash || new Set(cashBalances.map(c => c.currency)).size !== cashBalances.length
+      || fxLegs.length !== (data.fxLegs?.length ?? 0)) {
+    return { ok:false, backup:null, droppedTrades, duplicateIds,
+      warnings:[...warnings, '통화별 현금이 중복되거나 현금·환율 기록이 유효하지 않아 복원을 보류했습니다.'] };
   }
 
   const watchlists: UserVaultBackupV2['watchlists'][number][] = [];
@@ -846,10 +858,13 @@ export function migrateV1VaultBackup(
           },
           { fallbackId: `v1-pos-${idx + 1}` },
         );
-        if (norm.ok) trades.push(norm.trade);
-      } else if (sym) {
-        warnings.push(`Position ${sym} skipped: missing positive qty or cost`);
+        if (norm.ok) {
+          trades.push(norm.trade);
+          return;
+        }
       }
+      droppedTrades += 1;
+      warnings.push(`보유 기록 ${idx+1}의 종목·수량·원가·통화를 확인하세요.`);
     });
     if (trades.length > 0) {
       warnings.push('Migrated v1 snapshot positions without trade history into opening-lot buy records.');
@@ -868,6 +883,9 @@ export function migrateV1VaultBackup(
     rules: normalizeRules(journalObj?.rules ?? tradesObj?.rules ?? data.rules),
   };
 
+  if (!trades.length && !cashBalances.length && !fxLegs.length && !watchlists.some(w => w.symbols.length)) {
+    return { ok: false, backup: null, droppedTrades, duplicateIds, warnings: [...warnings, '복원할 기록이 없습니다.'] };
+  }
   return { ok: true, backup, droppedTrades, duplicateIds, warnings };
 }
 

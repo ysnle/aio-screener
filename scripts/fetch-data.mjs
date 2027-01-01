@@ -36,7 +36,7 @@ import { REPO_ROOT, OUT, HIST, MARKET_SNAPSHOT_OUT, EARNINGS_CALENDAR_OUT, ROTAT
 import { splitRotationHistory, mergeRotationDetail } from '../src/domain/themes/rotation-detail.js';
 import { SYMBOLS, CORE_SYMBOLS, AUX_SYMBOLS, fetchHistory, collectVerifiedQuotes } from './producer/quotes.mjs';
 import { deriveFredPlane } from './producer/fred.mjs';
-import { updateHistory } from './producer/history.mjs';
+import { recordPublishedHistory } from './producer/history.mjs';
 import { SCREENER_OUT, enrichScreener } from './producer/screener.mjs';
 import { enrichScreenerExtended } from './producer/screener-extended.mjs';
 import { writeMacroHistory, MACRO_CALENDAR_OUT, MACRO_HISTORY_OUT, writeMacroCalendar } from './producer/macro-history.mjs';
@@ -186,7 +186,9 @@ async function main() {
   // rather than from `data.quotes`, which toPublicPayload strips before publishing.
   // M01: append this cycle's completed close first, so the narrative's regime context reads the same session the
   // published history (and therefore the screen) will show.
-  const histInfo = await updateHistory(data, marketSnapshotForConsumers, fredDexkous);
+  // A retained snapshot is read-only. Appending this attempt's UTC crypto bar
+  // under yesterday's revision mixes two daily closes and corrupts reconciliation.
+  const histInfo = await recordPublishedHistory(data, marketSnapshotInfo, fredDexkous);
   const cyclePublication = deriveCyclePublication({
     marketSnapshotPublished: !!marketSnapshotInfo.published,
     quoteCount: quotes.length,

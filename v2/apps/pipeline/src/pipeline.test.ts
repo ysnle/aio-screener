@@ -565,8 +565,14 @@ describe('3-index SMA breadth & S&P 500 map builder', () => {
     expect(sp.sma20Pct).toBe(50);
     expect(sp.sma50Pct).toBe(50);
     expect(sp.sma200Pct).toBe(100);
-    expect(sp.sma50Delta1dPp).toBe(6.8);
-    expect(sp.hasHistorySeries).toBe(true);
+    expect(sp.sma50Delta1dPp).toBeNull();
+    expect(sp.hasHistorySeries).toBe(false);
+    const aligned = buildMarketBreadthSnapshot({
+      asOf: asIsoDay('2026-12-18')!, krSession:null, history,
+      sessionMetadata:{breadth50:{eligible:500, universeScope:'sp500-members-not-official-index-breadth'}},
+      screenerFile:{data:{}}, screenerExtended:null, sp500Weights:null, breadthContributors:null,
+    }).indices[0]!;
+    expect(aligned).toMatchObject({sma50Pct:41.7, eligible50:500, sma50Delta1dPp:6.8, hasHistorySeries:true});
 
     expect(nq.memberCount).toBe(3); // AAPL, MSFT, SMALLB
     expect(nq.sma20Pct).toBe(66.7);
@@ -1021,4 +1027,21 @@ it('keeps year-end releases distinct from rate decisions, with sources and Korea
   expect(events.some(e => e.title.includes('산업활동동향') && e.date === '2026-12-30')).toBe(true);
   expect(events.some(e => e.title.includes('소비자물가') && e.date === '2026-12-31')).toBe(true);
   expect(events.some(e => e.kind === 'central_bank' && e.date === '2026-12-30')).toBe(false);
+});
+
+it('pairs long yields by month, independently of the latest daily quote', () => {
+  const session = asIsoDay('2026-12-31')!;
+  const fx = buildGlobalFxBoard({
+    session, v1Data:{}, v1MarketDay:null,
+    history:{schemaVersion:'v2.0',asOf:session,meta:{},dates:[session],series:{dgs10:[5.2]}},
+    v1MacroHistory:{series:{
+      usLongRate:{observations:[['2026-11-01',4.97]]},
+      jpLongRate:{observations:[['2026-11-01',2.755]]},
+      krLongRate:{observations:[['2026-10-01',3.902]]},
+    }},
+  });
+  expect(fx.sovereignRates.find(x=>x.id==='us')?.valuePct).toBe(5.2);
+  expect(fx.spreadMonth).toBe('2026-11-01');
+  expect(fx.usJpSpreadBp).toBe(222);
+  expect(fx.usKrSpreadBp).toBeNull();
 });

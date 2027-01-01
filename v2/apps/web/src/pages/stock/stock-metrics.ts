@@ -39,6 +39,7 @@ export interface LiveDupontState {
 export function computeStockTechnicals(
   bars: readonly OhlcvBar[],
   rowMatch: ScreenerStockRow | null,
+  closeOnly = false,
 ) {
   if (bars.length === 0) return null;
   const closes = bars.map((b) => b.close);
@@ -62,7 +63,7 @@ export function computeStockTechnicals(
   const vs50 = rawMa50 !== null && rawMa50 > 0 ? ((last.close - rawMa50) / rawMa50) * 100 : (rowMatch?.vs50 ?? null);
   const vs200 =
     rawMa200 !== null && rawMa200 > 0 ? ((last.close - rawMa200) / rawMa200) * 100 : (rowMatch?.vs200 ?? null);
-  const adr = (bars.length >= 45 ? adrPctOf(bars) : null) ?? rowMatch?.adrPct ?? adrPctOf(bars) ?? null;
+  const adr = closeOnly ? rowMatch?.adrPct ?? null : (bars.length >= 45 ? adrPctOf(bars) : null) ?? rowMatch?.adrPct ?? adrPctOf(bars) ?? null;
   // Only compute Wilder RSI from bars when sufficient warmup history exists (>=45 bars);
   // otherwise use the full-history screener RSI so chart & screener never disagree.
   const rsi = (bars.length >= 45 ? rsiWilder(closes, 14) : null) ?? rowMatch?.rsi ?? rsiWilder(closes, 14) ?? null;
@@ -71,7 +72,7 @@ export function computeStockTechnicals(
 
   // Never label a 20-day bar slice as 52-week high/low. Use full-year screener fields unless >=200 bars exist.
   const range52 = (() => {
-    if (bars.length >= 200) return range52Position(bars);
+    if (!closeOnly && bars.length >= 200) return range52Position(bars);
     const pctFromHigh = rowMatch?.pctFrom52wHigh ?? null;
     const derivedHigh =
       rowMatch?.high52w ??
@@ -95,8 +96,8 @@ export function computeStockTechnicals(
     ret5d: rowMatch?.ret1w ?? null,
     positionOnly: rowMatch?.ret1w === null || rowMatch?.ret1w === undefined,
   });
-  const vcp = detectVcp(bars);
-  const swings = findSwingLevels(bars.slice(-180));
+  const vcp = closeOnly ? null : detectVcp(bars);
+  const swings = closeOnly ? { lows: [], highs: [] } : findSwingLevels(bars.slice(-180));
 
   const levels: PriceLevelLine[] = [];
   const nearSupport = swings.lows
@@ -147,7 +148,7 @@ export function computeLiveDupont(dossier: StockDossier | null): LiveDupontState
     assetTurnover: computed.assetTurnover,
     equityMultiplier: computed.equityMultiplier,
     roe: computed.roe,
-    driver: null,
+    driver: computed.driver ?? null,
   };
 }
 
@@ -233,7 +234,7 @@ export function buildFundamentalTrio(params: {
 
   const expectationCard: FundamentalCard = {
     id: 'expectation',
-    title: '시장 기대치 · Reverse DCF',
+    title: '내재 FCF 성장률 · 역 DCF',
     value:
       reverseDcf?.state === 'ready'
         ? `연 ${(reverseDcf.impliedGrowth * 100).toFixed(1)}% 성장`
@@ -244,34 +245,10 @@ export function buildFundamentalTrio(params: {
             : reverseDcf?.state === 'financial_excluded'
               ? '금융업 적용 제외'
               : '산출 불가',
-    tone:
-      reverseDcf?.state === 'ready'
-        ? reverseDcf.impliedGrowth > 0.25
-          ? 'burden'
-          : reverseDcf.impliedGrowth < 0.08
-            ? 'favorable'
-            : 'neutral'
-        : reverseDcf?.state === 'above_range'
-          ? 'burden'
-          : reverseDcf?.state === 'below_range'
-            ? 'favorable'
-            : reverseDcf?.state === 'financial_excluded'
-              ? 'unknown'
-              : 'neutral',
-    badge:
-      reverseDcf?.state === 'ready'
-        ? reverseDcf.impliedGrowth > 0.25
-          ? '높은 기대'
-          : reverseDcf.impliedGrowth < 0.08
-            ? '보수적 기대'
-            : '중간 기대'
-        : reverseDcf?.state === 'above_range'
-          ? '매우 높은 기대'
-          : reverseDcf?.state === 'below_range'
-            ? '하한 미만'
-            : reverseDcf?.state === 'financial_excluded'
-              ? '적용 제외'
-              : '참고',
+    tone: reverseDcf?.state === 'ready' ? 'neutral' : 'unknown',
+    badge: reverseDcf?.state === 'ready'
+      ? `할인율 ${(reverseDcf.discountRate * 100).toFixed(1)}%`
+      : reverseDcf?.state === 'financial_excluded' ? '적용 제외' : '참고',
   };
 
   return [healthCard, profitabilityCard, expectationCard];

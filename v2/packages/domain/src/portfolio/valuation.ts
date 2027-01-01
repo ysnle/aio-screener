@@ -1,6 +1,6 @@
 import type { CashBalance, CurrencyCode, FxLeg, ScreenerStockRow, TradeRecord } from '@aio/contracts';
-import { latestCompletedSession } from '../calendar/sessions';
-import { computeConcentration, computeHoldings, realizeFifoTrades, resolveFxRate, type PriceQuoteInput } from './ledger';
+import { kstWallClock, latestCompletedSession } from '../calendar/sessions';
+import { computeConcentration, computeHoldings, tradesThrough, realizeFifoTrades, resolveFxRate, type PriceQuoteInput } from './ledger';
 
 type Mark = Pick<ScreenerStockRow, 'price' | 'asOf' | 'market' | 'sector' | 'ret1d'>;
 
@@ -10,10 +10,13 @@ export function valuePortfolio(
   fxLegs: readonly FxLeg[], baseCurrency: CurrencyCode, asOfMs: number,
 ) {
   const sessions = { US: latestCompletedSession('US', asOfMs), KR: latestCompletedSession('KR', asOfMs) };
-  const fifo = realizeFifoTrades(trades);
+  const today = kstWallClock(asOfMs).date;
+  const observed = tradesThrough(trades, today);
+  const fifo = realizeFifoTrades(observed);
   const prices: Record<string, PriceQuoteInput> = Object.create(null);
   const sectors: Record<string, string | null> = Object.create(null);
   const missing = new Set<string>();
+  if (observed.length !== trades.length) missing.add('미래 거래 제외');
   for (const { symbol } of fifo.open) {
     const row = marks.get(symbol);
     if (!row || !row.price || row.price < 0 || !Number.isFinite(row.price)) {
@@ -33,7 +36,14 @@ export function valuePortfolio(
   const unmatched = fifo.sells.some(s => s.status !== 'full');
   if (unmatched) missing.add('매도 원가 확인 필요');
   let cashBase: number | null = 0;
+  const currencies = new Set<CurrencyCode>();
   for (const item of cash) {
+    if (currencies.has(item.currency) || (item.asOf && item.asOf > today)) {
+      missing.add(item.currency + ' 현금 기준일 또는 중복 확인 필요');
+      cashBase = null;
+      continue;
+    }
+    currencies.add(item.currency);
     if (!item.amount) continue;
     const fx = rate(item.currency);
     if (!fx.ok) {
@@ -63,7 +73,7 @@ export function valuePortfolio(
   const valued = !unmatched && (holdings.length === 0 || concentration.status === 'ok');
   const totalEquity = valued && cashBase !== null ? concentration.totalValue + cashBase : null;
   const close = holdings[0]?.asOf;
-  const hasFlow = !close || trades.some(t => t.date >= close) ||
+  const hasFlow = !close || observed.some(t => t.date >= close) ||
     cash.some(c => c.amount !== 0 && (!c.asOf || c.asOf >= close));
   const opening = totalEquity === null ? 0 : totalEquity - daily;
   const comparable = !hasFlow && days.size === 1 && effects.length === holdings.length && opening > 0;

@@ -31,10 +31,11 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
           </div>
           {!data.currencies.length && <p className="mt-1 mb-0 text-[12px] text-[var(--text-secondary)]">환율 관측 자료가 없습니다.</p>}
         </div>
-        {(data.usJpSpreadBp !== null || data.usKrSpreadBp !== null) ? (
+        {data.spreadMonth && (data.usJpSpreadBp !== null || data.usKrSpreadBp !== null) ? (
           <div className="flex flex-wrap gap-1.5 text-[11px] tabular">
+            <span>{data.spreadMonth.slice(0,7)} 월평균 기준</span>
             {data.usJpSpreadBp !== null ? (
-              <StatusBadge tone={data.usJpSpreadBp >= 200 ? 'bad' : 'warn'}>
+              <StatusBadge tone="muted">
                 미·일 금리차 {data.usJpSpreadBp > 0 ? '+' : ''}{data.usJpSpreadBp}bp
               </StatusBadge>
             ) : null}
@@ -182,7 +183,7 @@ export function GlobalFxBoard({ data }: GlobalFxBoardProps) {
                     </div>
                   </div>
                   {h.url ? (
-                    <a href={h.url} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[var(--accent)]">
+                    <a aria-label="관련 기사 원문 열기 (새 창)" href={h.url} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[var(--accent)]">
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   ) : null}

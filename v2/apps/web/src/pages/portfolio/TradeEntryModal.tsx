@@ -107,6 +107,10 @@ export function TradeEntryModal({
     e.preventDefault();
     setFormError(null);
     const sym = symbol.trim().toUpperCase();
+    if (date > kstWallClock(Date.now()).date) {
+      setFormError('미래 날짜의 거래는 기록할 수 없습니다.');
+      return;
+    }
     const sameDayMaxSeq = storeTrades
       .filter((t) => t.symbol.toUpperCase() === sym && t.date === date)
       .reduce((max, t) => Math.max(max, typeof t.seq === 'number' ? t.seq : 0), 0);
@@ -250,7 +254,7 @@ export function TradeEntryModal({
           <label className="flex flex-col gap-1">
             거래일
             <input
-              type="date"
+              type="date" max={kstWallClock(Date.now()).date}
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}

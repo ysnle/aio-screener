@@ -899,7 +899,7 @@ export function buildGlobalFxBoard(params: {
 
   // Sovereign 10Y / long-term rates comparison (US vs Japan vs Korea)
   const mhSeries = isRecord(v1MacroHistory?.series) ? v1MacroHistory.series : {};
-  const extractLastObs = (key: string): { value: number; asOf: IsoDay; delta3mBp: number | null } | null => {
+  const extractLastObs = (key: string): { rawValue:number; value: number; asOf: IsoDay; delta3mBp: number | null } | null => {
     const entry = isRecord(mhSeries[key]) ? mhSeries[key] : null;
     const raw = Array.isArray(entry?.observations) ? entry.observations : [];
     const valid = raw
@@ -915,6 +915,7 @@ export function buildGlobalFxBoard(params: {
     const last = valid[valid.length - 1]!;
     const prev = valid.length >= 4 ? valid[valid.length - 4]! : null;
     return {
+      rawValue: last.v,
       value: roundTo(last.v, 2),
       asOf: last.d,
       delta3mBp: prev ? Math.round((last.v - prev.v) * 100) : null,
@@ -942,8 +943,12 @@ export function buildGlobalFxBoard(params: {
   if (jpRate) sovereignRates.push({ id: 'jp', country: '일본', label: '일본 장기금리(JGB)', valuePct: jpRate.value, asOf: jpRate.asOf, delta3mBp: jpRate.delta3mBp, frequency: 'monthly' });
   if (krRate) sovereignRates.push({ id: 'kr', country: '한국', label: '한국 장기금리(KTB)', valuePct: krRate.value, asOf: krRate.asOf, delta3mBp: krRate.delta3mBp, frequency: 'monthly' });
 
-  const usJpSpreadBp = usRate && jpRate ? Math.round((usRate.value - jpRate.value) * 100) : null;
-  const usKrSpreadBp = usRate && krRate ? Math.round((usRate.value - krRate.value) * 100) : null;
+  // A daily US yield and a foreign monthly average have different observation windows.
+  const monthlySpread = (other: typeof jpRate) =>
+    usMonthly && other && usMonthly.asOf.slice(0, 7) === other.asOf.slice(0, 7)
+      ? Math.round((usMonthly.rawValue - other.rawValue) * 100) : null;
+  const usJpSpreadBp = monthlySpread(jpRate);
+  const usKrSpreadBp = monthlySpread(krRate);
 
   // Central bank & FX headlines (BOJ, Fed, ECB, BOK, DXY)
   const seen = new Set<string>();
@@ -1007,8 +1012,8 @@ export function buildGlobalFxBoard(params: {
   for (const item of [dxyItem, jpyItem]) {
     if (item) parts.push(item.label + ' ' + item.value.toFixed(item.decimals) + ' (' + item.asOf + ')');
   }
-  if (usJpSpreadBp !== null && usRate && jpRate) {
-    const usPeriod = usRate.frequency === 'daily' ? usRate.asOf : usRate.asOf.slice(0, 7) + ' 월평균';
+  if (usJpSpreadBp !== null && usMonthly && jpRate) {
+    const usPeriod = usMonthly.asOf.slice(0, 7) + ' 월평균';
     parts.push(`미·일 장기금리차 ${usJpSpreadBp}bp (미국 ${usPeriod}, 일본 ${jpRate.asOf.slice(0, 7)} 월평균)`);
   }
   const summary = parts.length ? parts.join(' · ') : '주요 통화와 국채금리 자료가 부족합니다.';
@@ -1016,6 +1021,7 @@ export function buildGlobalFxBoard(params: {
   return {
     currencies,
     sovereignRates,
+    spreadMonth: usMonthly?.asOf,
     usJpSpreadBp,
     usKrSpreadBp,
     centralBankHeadlines: cbHeadlines.slice(0, 8),

@@ -305,7 +305,7 @@ export function PsychologyNarrativeSection({
                   <div className="flex items-start justify-between gap-2">
                     <span>{s.headline}</span>
                     {s.url ? (
-                      <a href={s.url} target="_blank" rel="noreferrer" className="shrink-0 text-[var(--accent)]">
+                      <a aria-label="근거 기사 원문 열기 (새 창)" href={s.url} target="_blank" rel="noreferrer" className="shrink-0 text-[var(--accent)]">
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : null}
@@ -329,7 +329,7 @@ export function PsychologyNarrativeSection({
                   <div className="flex items-start justify-between gap-2">
                     <span>{s.headline}</span>
                     {s.url ? (
-                      <a href={s.url} target="_blank" rel="noreferrer" className="shrink-0 text-[var(--accent)]">
+                      <a aria-label="근거 기사 원문 열기 (새 창)" href={s.url} target="_blank" rel="noreferrer" className="shrink-0 text-[var(--accent)]">
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : null}

@@ -13,3 +13,5 @@ export * from './portfolio/ledger';
 export * from './portfolio/valuation';
 export * from './portfolio/rebalance';
 export * from './ai/claim-verifier';
+
+export * from './news-topics';

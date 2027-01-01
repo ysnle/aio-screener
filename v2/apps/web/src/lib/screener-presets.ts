@@ -40,7 +40,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-balanced-top',
     version: 1,
-    name: '꾸준한 우량 추세',
+    name: '팩터 백분위 60 이상',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -67,7 +67,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-tight-leader',
     version: 1,
-    name: '신고가 밀착 주도주',
+    name: '52주 범위 상단 10%',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -83,7 +83,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-multi-rs-leader',
     version: 1,
-    name: '다중기간 RS 리더',
+    name: '여러 기간에 걸친 상승',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -116,7 +116,7 @@ export const DEFAULT_PRESETS: readonly ScreenDefinition[] = [
   {
     screenId: 'preset-value',
     version: 1,
-    name: '저평가 · 가치 점검',
+    name: 'P/E 1~18배 · 흑자',
     nullPolicy: 'unknown',
     filtersAST: {
       type: 'and',
@@ -206,10 +206,14 @@ export interface NaturalQueryCompilation {
  * Translates common investment filter phrases into exact RangeConditionNode rules
  * and returns transparent chips so users see every rule applied.
  */
-export function compileKoreanQueryToRules(rawQuery: string): NaturalQueryCompilation {
+export function compileKoreanQueryToRules(rawQuery: string, market?: 'US' | 'KR'): NaturalQueryCompilation {
   const q = rawQuery.trim();
   if (!q) return { rules: [], chips: [], unmatched: [] };
 
+  if ((market === 'US' && /시총\s*[\d.]+\s*조원?/.test(q)) ||
+      (market === 'KR' && /시총\s*[\d.]+\s*억\s*달러/.test(q))) {
+    return { rules: [], chips: [], unmatched: [market === 'US' ? '미국 시총은 억 달러 단위로 입력하세요.' : '한국 시총은 조원 단위로 입력하세요.'] };
+  }
   const rules: EditableRangeRule[] = [];
   const chips: string[] = [];
   let residual = q;
@@ -276,7 +280,7 @@ export function compileKoreanQueryToRules(rawQuery: string): NaturalQueryCompila
   consume(/저평가(?!\s*(?:아닌|아님|제외))/g, () => pushRule('pe', 1, 18, 'P/E 1~18x'));
   consume(/신고가\s*근접(?!\s*(?:아닌|아님|제외))/g, () => pushRule('range52', 85, null, '52주 위치 ≥ 85%'));
   consume(/과매도(?!\s*(?:아닌|아님|제외))/g, () => pushRule('rsi', null, 30, 'RSI ≤ 30'));
-  consume(/(?:정배열|강한\s*추세)(?!\s*(?:아닌|아님|제외))/g, () => {
+  consume(/(?:강한\s*추세)(?!\s*(?:아닌|아님|제외))/g, () => {
     pushRule('vs50', 0, null, '50일선 ≥ 0%');
     pushRule('vs200', 0, null, '200일선 ≥ 0%');
   });

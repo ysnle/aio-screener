@@ -113,9 +113,9 @@ export function StockFinancialsTab({
       {(hasDcf || hasDupont) && <section className={hasDcf && hasDupont ? 'grid grid-cols-1 gap-4 lg:grid-cols-2' : ''}>
         {hasDcf && <div className="aio-card space-y-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">역 DCF 시장 기대 성장률</h3>
+            <h3 className="m-0 text-[16px] font-bold text-[var(--text-primary)]">역 DCF · 시가총액에 내재된 성장률</h3>
             <span className="tabular text-[11px] text-[var(--text-muted)]">
-              {dossier.reverseDcfInputs.periodEnd ? `기준 ${dossier.reverseDcfInputs.periodEnd}` : ''}
+              {dossier.reverseDcfInputs.periodEnd ? `결산 ${dossier.reverseDcfInputs.periodEnd}` : ''}
             </span>
           </div>
           {reverseDcf?.state === 'ready' ||
@@ -159,19 +159,23 @@ export function StockFinancialsTab({
             {reverseDcf?.state === 'ready' ? (
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[12px] text-[var(--text-secondary)]">향후 10년 내재 FCF 연평균 성장률</span>
+                  <span className="text-[12px] text-[var(--text-secondary)]">향후 {reverseDcf.years}년 잉여현금흐름 연평균 성장률</span>
                   <span className="kpi-num text-[24px] font-bold text-[var(--accent)]">
                     {(reverseDcf.impliedGrowth * 100).toFixed(1)}%
                   </span>
                 </div>
-                {dossier.reverseDcfInputs.revenueCagr !== null ? (
-                  <p className="m-0 text-[11.5px] text-[var(--text-secondary)] tabular">
-                    과거 매출 CAGR {dossier.reverseDcfInputs.revenueCagr.toFixed(1)}% 대비{' '}
-                    {reverseDcf.impliedGrowth * 100 > dossier.reverseDcfInputs.revenueCagr
-                      ? '시장이 더 높은 성장을 선반영하고 있습니다.'
-                      : '과거 성장 속도보다 보수적인 기대가 반영되어 있습니다.'}
+                <p className="m-0 text-xs leading-relaxed text-[var(--text-secondary)] tabular">
+                  {dossier.reverseDcfInputs.priceDate} 시가총액 {formatCompactMoney(dossier.reverseDcfInputs.marketValue, 'USD')}과
+                  연간 잉여현금흐름 {formatCompactMoney(dossier.reverseDcfInputs.fcf, 'USD')}을 사용했습니다.
+                  영업현금흐름에서 설비투자액을 뺀 값이 매년 같은 비율로 증가한다고 가정합니다.
+                  할인율과 영구성장률을 바꾸면 결과가 달라집니다.
+                </p>
+                {dossier.reverseDcfInputs.revenueCagr !== null && (
+                  <p className="m-0 text-xs text-[var(--text-secondary)]">
+                    참고로 과거 매출의 연평균 성장률은 {dossier.reverseDcfInputs.revenueCagr.toFixed(1)}%입니다.
+                    마진과 투자 규모에 따라 현금흐름은 매출과 다르게 움직입니다.
                   </p>
-                ) : null}
+                )}
               </div>
             ) : reverseDcf?.state === 'above_range' ? (
               <span className="text-[13px] font-medium text-[var(--status-warn)]">
@@ -220,21 +224,15 @@ export function StockFinancialsTab({
               </div>
               <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-[13px]">
                 <span className="text-[var(--text-secondary)]">
-                  합산 ROE ({dupontLive.basis === 'average' ? '평균 자산' : '기말 자산'})
+                  자기자본이익률 ({dupontLive.basis === 'average' ? '평균 자기자본' : '기말 자기자본'})
                 </span>
                 <span className="kpi-num text-[16px] font-bold text-[var(--accent)]">
                   {dupontLive.roe !== null ? `${(dupontLive.roe * 100).toFixed(1)}%` : '—'}
                 </span>
               </div>
               <p className="m-0 text-[11.5px] text-[var(--text-muted)]">
-                {(() => {
-                  const nm = dupontLive.netMargin ?? 0;
-                  const em = dupontLive.equityMultiplier ?? 0;
-                  if (nm < 0) return '순이익률이 적자 구간이므로 본업 수익성 회복과 현금흐름 방어를 우선 점검하세요.';
-                  if (nm >= 0.2) return '핵심 동력: 높은 순이익률(마진) 중심의 수익 구조입니다.';
-                  if (em >= 3.0) return '핵심 동력: 재무 레버리지 기여도가 높으므로 부채 부담을 함께 점검하세요.';
-                  return '마진·자산회전율·레버리지의 균형 여부를 전년 대비 추세와 비교하세요.';
-                })()}
+                순이익률 × 총자산회전율 × 자기자본승수로 계산합니다.
+                자기자본승수가 크면 같은 자산수익률에서도 자기자본이익률의 변동 폭이 커집니다.
               </p>
             </>
           ) : null}

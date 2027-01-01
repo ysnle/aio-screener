@@ -1,3 +1,4 @@
+import { readableInk } from '@/lib/contrast';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Search, X, ZoomIn } from 'lucide-react';
@@ -131,7 +132,7 @@ function tilePaletteColor(
   const upIsRed = dirPalette === 'kr';
   const isUp = value > 0;
   if (abs < steps[0] * 0.25) {
-    return { bg: theme === 'dark' ? '#2c3544' : '#7b8794', text: '#ffffff' };
+    return { bg: theme === 'dark' ? '#2c3544' : '#7b8794', text: theme === 'dark' ? '#ffffff' : '#000000' };
   }
 
   const level = abs >= steps[2] ? 3 : abs >= steps[1] ? 2 : abs >= steps[0] ? 1 : 0;
@@ -141,17 +142,20 @@ function tilePaletteColor(
   if (useRed) {
     const dark = ['#6e2b31', '#992b33', '#bf2833', '#dc2626'];
     const light = ['#e18d93', '#d45f67', '#be3640', '#9f1239'];
-    return { bg: (theme === 'dark' ? dark : light)[level]!, text: '#ffffff' };
+    const bg = (theme === 'dark' ? dark : light)[level]!;
+    return { bg, text: readableInk(bg) };
   }
   if (useGreen) {
     const dark = ['#1f593b', '#1b7a48', '#158f4d', '#16a34a'];
     const light = ['#6fba8f', '#3ea168', '#1f7a4a', '#166534'];
-    return { bg: (theme === 'dark' ? dark : light)[level]!, text: '#ffffff' };
+    const bg = (theme === 'dark' ? dark : light)[level]!;
+    return { bg, text: readableInk(bg) };
   }
   // Blue down (KR convention)
   const dark = ['#1e437a', '#1d56a8', '#1d66cc', '#2563eb'];
   const light = ['#76a2dc', '#4a7fd1', '#275eb8', '#1e40af'];
-  return { bg: (theme === 'dark' ? dark : light)[level]!, text: '#ffffff' };
+  const bg = (theme === 'dark' ? dark : light)[level]!;
+    return { bg, text: readableInk(bg) };
 }
 
 interface Sp500TreemapProps {
@@ -640,20 +644,20 @@ export function Sp500Treemap({ items, asOf }: Sp500TreemapProps) {
                     ) : null}
                     {showTicker ? (
                       <span
-                        className="max-w-full truncate px-0.5 font-mono font-bold leading-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
+                        className="max-w-full truncate px-0.5 font-mono font-bold leading-tight"
                         style={{ fontSize: `${fontSize}px` }}
                       >
                         {t.item.symbol}
                       </span>
                     ) : null}
                     {showName ? (
-                      <span className="max-w-full truncate px-1 text-[10px] leading-tight opacity-90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
+                      <span className="max-w-full truncate px-1 text-[10px] leading-tight">
                         {t.item.name}
                       </span>
                     ) : null}
                     {showPct && ret !== null ? (
                       <span
-                        className="tabular max-w-full truncate px-0.5 font-semibold leading-tight opacity-95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]"
+                        className="tabular max-w-full truncate px-0.5 font-semibold leading-tight"
                         style={{ fontSize: `${Math.max(9, fontSize - 2)}px` }}
                       >
                         {formatSignedPct(ret, 1)}

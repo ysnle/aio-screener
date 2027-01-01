@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import type { CurrencyCode, IsoDay, ThesisNote, TradeRecord, Watchlist } from '@aio/contracts';
-import { kstWallClock, realizeFifoTrades } from '@aio/domain';
+import { kstWallClock, tradesThrough, realizeFifoTrades } from '@aio/domain';
 import { useVaultStore } from '@/store/vault';
 
 export interface HeldSummary {
   readonly symbol: string;
   readonly qty: number;
-  readonly avgCost: number;
-  readonly currency: CurrencyCode;
+  readonly avgCost: number | null;
+  readonly currency: CurrencyCode | null;
 }
 
 export interface UserUniverse {
@@ -28,14 +28,15 @@ export function deriveUserUniverse(
 ): UserUniverse {
   const heldMap = new Map<string, HeldSummary>();
   if (trades.length > 0) {
-    const fifo = realizeFifoTrades(trades);
-    const agg = new Map<string, { qty: number; costTotal: number; currency: CurrencyCode }>();
+    const fifo = realizeFifoTrades(tradesThrough(trades, todayIso));
+    const agg = new Map<string, { qty: number; costTotal: number; currency: CurrencyCode | null }>();
     for (const lot of fifo.open) {
       const sym = lot.symbol.trim().toUpperCase();
       if (!sym || lot.qty <= 0) continue;
       const cur = agg.get(sym) ?? { qty: 0, costTotal: 0, currency: lot.currency };
       cur.qty += lot.qty;
-      cur.costTotal += lot.qty * lot.unitCost;
+      if (cur.currency !== lot.currency) cur.currency = null;
+      else cur.costTotal += lot.qty * lot.unitCost;
       agg.set(sym, cur);
     }
     for (const [symbol, v] of agg.entries()) {
@@ -43,7 +44,7 @@ export function deriveUserUniverse(
         heldMap.set(symbol, {
           symbol,
           qty: v.qty,
-          avgCost: v.costTotal / v.qty,
+          avgCost: v.currency ? v.costTotal / v.qty : null,
           currency: v.currency,
         });
       }

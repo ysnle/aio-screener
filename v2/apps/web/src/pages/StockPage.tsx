@@ -11,7 +11,8 @@ import type {
   ThesisNote,
   TradeRecord,
 } from '@aio/contracts';
-import { realizeFifoTrades, solveReverseDcf } from '@aio/domain';
+import { useUserUniverse } from '@/lib/user-universe';
+import { solveReverseDcf } from '@aio/domain';
 import { DataBoundary } from '@/components/DataBoundary';
 import { ResearchCohortRail } from '@/components/ResearchCohortRail';
 import { StockChartWorkbench } from '@/components/charts/StockChartWorkbench';
@@ -116,12 +117,8 @@ export function StockPage({
     [symbol, watchlists],
   );
 
-  const heldQty = useMemo(() => {
-    if (!symbol) return 0;
-    const symTrades = trades.filter((t) => t.symbol.toUpperCase() === symbol);
-    if (symTrades.length === 0) return 0;
-    return realizeFifoTrades(symTrades).open.reduce((sum, lot) => sum + lot.qty, 0);
-  }, [symbol, trades]);
+  const { heldMap } = useUserUniverse();
+  const heldQty = symbol ? heldMap.get(symbol)?.qty ?? 0 : 0;
 
   const setTab = (tab: StockTab) => {
     const next = new URLSearchParams(searchParams);
@@ -345,7 +342,7 @@ function StockDossierView(props: StockDossierViewProps) {
   const decimals = market === 'KR' ? 0 : 2;
 
   const tech = useMemo(
-    () => computeStockTechnicals(dossier?.recentBars ?? [], rowMatch),
+    () => computeStockTechnicals(dossier?.recentBars ?? [], rowMatch, true),
     [dossier?.recentBars, rowMatch],
   );
 

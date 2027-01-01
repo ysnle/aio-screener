@@ -359,7 +359,9 @@ const fetchData = readProducerSource();
       eight?.[0]?.date === '2026-11-20' && eight[0].ratio === 8
         && adjusted?.valuationSharesOutstanding === 1171352008 && adjusted?.valuationSharesBasis === 'dei-cover-split-adjusted' && adjusted?.valuationSplitRatio === 8
         && Math.abs(adjusted?.pe - 14.43) < 0.05 && Math.abs(adjusted?.pb - 10.48) < 0.05
-        && unadjusted?.pe == null && unadjusted?.pb < 2 && notYet?.valuationSplitRatio == null && before?.valuationSplitRatio == null,
+        && [unadjusted, notYet, before].every(rec => rec?.valuationHeldReason === 'share-class-or-unit-mismatch'
+          && rec.pe == null && rec.pb == null && rec.pePrice == null && rec.pbPrice == null
+          && rec.valuationSharesOutstanding == null && rec.valuationSplitRatio == null),
       JSON.stringify({ eight, adjusted: adjusted && { s: adjusted.valuationSharesOutstanding, pe: adjusted.pe, pb: adjusted.pb }, unadjusted: unadjusted && { pe: unadjusted.pe, pb: unadjusted.pb } }));
     // A filer with no reported share count (class-dimensioned dei) is priced on net income / diluted EPS;
     // utility revenue concepts count as annual revenue.
@@ -734,6 +736,17 @@ check('P1373 fetch-data queries the Korean edition in Korean and gives fxbond/cr
 check('fetch-data enforces KST 08:00 completed 24h news cycle', /NEWS_CYCLE_POLICY\s*=\s*'kst-0800-completed-24h'/.test(fetchData) && /getKst0800NewsCycle/.test(fetchData) && /newsCycleStart/.test(fetchData) && /newsCycleEnd/.test(fetchData) && /newsCycleLabel/.test(fetchData));
 check('BEA PCE adapter is keyless official-primary evidence with observation/release/fetch separation', /parseBeaPceHtml/.test(fetchData) && /fetchBeaPce/.test(fetchData) && /www\.bea\.gov\/news\/current-releases/.test(fetchData) && /bea-official-primary/.test(fetchData) && /nextReleaseAt/.test(fetchData));
 check('history stores completed closes and carries the shared market-cut revision', /completed-market-cut/.test(fetchData) && /previous-completed-close/.test(fetchData) && /deriveMarketSession/.test(fetchData) && /marketSnapshotRevision/.test(fetchData));
+{
+  const { recordPublishedHistory } = await import('./producer/history.mjs');
+  const calls = [];
+  const attempt = { revision: 'new' };
+  const write = async (_, snapshot) => { calls.push(snapshot); return 'written'; };
+  const held = await recordPublishedHistory({}, {published:false, retainedRevision:'old', snapshot:attempt}, null, write);
+  const missing = await recordPublishedHistory({}, {published:true, snapshot:null}, null, write);
+  const success = await recordPublishedHistory({}, {published:true, snapshot:attempt}, null, write);
+  check('only a published revision can receive the new daily bar',
+    held === null && missing === null && success === 'written' && calls.length === 1 && calls[0] === attempt);
+}
 check('failed market publication keeps attempt and LKG snapshot lineage separate', /marketSnapshotAttemptRevision/.test(fetchData) && /marketSnapshotPublishedAt/.test(fetchData) && /marketSnapshotLastSuccessfulAt/.test(fetchData) && /MARKET_SNAPSHOT_OUT/.test(fetchData) && /marketSnapshotInfo\.retainedRevision/.test(fetchData) && /marketSnapshotForConsumers/.test(fetchData));
 check('screener Kalman factor uses comparable log percent scale', /Math\.log\(v\)/.test(fetchData) && /Math\.expm1\(s1\)\s*\*\s*100/.test(fetchData) && /scale:\s*'log_pct_day'/.test(fetchData) && /kalmanScale/.test(fetchData) && /kalmanScale:\s*'log_pct_day'/.test(fetchData));
 check('screener pipeline emits timestamped universe breadth and a research-only ranking contract', /computeScreenerBreadth/.test(fetchData) && /factorObservedAt/.test(fetchData) && /coveragePct/.test(fetchData) && /rankingContract/.test(fetchData) && /research-relative-ranking-only/.test(fetchData));

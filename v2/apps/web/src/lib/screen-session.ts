@@ -12,12 +12,18 @@ export function screenSession(snapshot: ScreenerSnapshot | null, market: MarketC
 
 type Session = ReturnType<typeof screenSession>;
 
+export function rankingIdentity(snapshot: Pick<ScreenerSnapshot, 'activeFactors' | 'modelVersion' | 'snapshotId'>, market: MarketCode) {
+  const factors = snapshot.activeFactors?.[market];
+  // An older snapshot cannot attest which factors were active.
+  return JSON.stringify([snapshot.modelVersion, market, factors ? [...factors].sort() : snapshot.snapshotId]);
+}
+
 export function assessScreen(definition: ScreenDefinition, current: Session, previous: Session) {
   function evaluate({ snapshot, market, date, rows }: Session) {
     if (!date || !snapshot || !rows.length) return null;
     return runScreen({
       definition, rows, market, asOf: date,
-      snapshotId: snapshot.snapshotId, rankingIdentity: snapshot.modelVersion,
+      snapshotId: snapshot.snapshotId, rankingIdentity: rankingIdentity(snapshot, market),
     });
   }
   const run = evaluate(current);

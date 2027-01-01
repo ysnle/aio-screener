@@ -1,3 +1,4 @@
+import { consistentBreadth, supportsBreadthReading } from '@/lib/breadth-evidence';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type {
@@ -16,6 +17,7 @@ import { SectionReadingCard } from './SectionReadingCard';
 import { axisStateToTone, StatusBadge } from './StatusBadge';
 
 interface MarketBreadthSectionProps {
+  readonly krSession?: string | null;
   readonly breadth: MarketBreadthSnapshot | undefined;
   readonly history: ColumnarHistory | null;
   readonly reading: ScreenReading | undefined;
@@ -253,14 +255,14 @@ function SmaHistoryLineChart({
               {hoverIdx !== null ? activePt.date : `최근 ${activePt.date}`}
             </span>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[#2563eb]">
-                SMA20 <strong>{activePt.sma20 !== null ? `${activePt.sma20.toFixed(1)}%` : '—'}</strong>
+              <span className="text-[var(--text-primary)]">
+                <span aria-hidden="true" style={{ color: '#2563eb' }}>● </span>SMA20 <strong>{activePt.sma20 !== null ? `${activePt.sma20.toFixed(1)}%` : '—'}</strong>
               </span>
-              <span className="text-[#d97706]">
-                SMA50 <strong>{activePt.sma50 !== null ? `${activePt.sma50.toFixed(1)}%` : '—'}</strong>
+              <span className="text-[var(--text-primary)]">
+                <span aria-hidden="true" style={{ color: '#d97706' }}>● </span>SMA50 <strong>{activePt.sma50 !== null ? `${activePt.sma50.toFixed(1)}%` : '—'}</strong>
               </span>
-              <span className="text-[#7c3aed]">
-                SMA200 <strong>{activePt.sma200 !== null ? `${activePt.sma200.toFixed(1)}%` : '—'}</strong>
+              <span className="text-[var(--text-primary)]">
+                <span aria-hidden="true" style={{ color: '#7c3aed' }}>● </span>SMA200 <strong>{activePt.sma200 !== null ? `${activePt.sma200.toFixed(1)}%` : '—'}</strong>
               </span>
             </div>
           </div>
@@ -303,7 +305,7 @@ function BreadthGaugeCard({ card }: { readonly card: BreadthIndexCard }) {
         <div className="space-y-3">
           {rows.map((r) => (
             <div key={r.label} className="grid grid-cols-[58px_minmax(0,1fr)_52px_52px] items-center gap-2.5">
-              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">{r.label}</span>
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">{r.label}{r.eligible > 0 && <small className="block font-normal">{r.eligible}종목</small>}</span>
               <div className="relative h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                 {/* 50% midpoint marker */}
                 <span
@@ -348,7 +350,7 @@ function BreadthGaugeCard({ card }: { readonly card: BreadthIndexCard }) {
             {card.sma50Range12m.max.toFixed(1)}% ({formatShortDate(card.sma50Range12m.maxDate)})
           </div>
         ) : (
-          <div>최신 데이터 전수 계산 기준 (일별 누적 시계열은 S&amp;P 500 우선 적재)</div>
+          <div>이동평균선별로 계산 가능한 종목 수가 다릅니다.</div>
         )}
       </div>
     </article>
@@ -357,6 +359,7 @@ function BreadthGaugeCard({ card }: { readonly card: BreadthIndexCard }) {
 
 export function MarketBreadthSection({
   breadth,
+  krSession,
   history,
   reading,
   breadthAxis,
@@ -378,7 +381,7 @@ export function MarketBreadthSection({
     let above200 = 0;
     for (const sym of universe.heldSymbols) {
       const row = bySym.get(sym);
-      if (!row) continue;
+      if (!row || row.asOf !== (row.market === 'KR' ? krSession : breadth?.asOf)) continue;
       if (row.vs50 !== null) {
         total50 += 1;
         if (row.vs50 > 0) above50 += 1;
@@ -390,7 +393,7 @@ export function MarketBreadthSection({
     }
     if (total50 === 0 && total200 === 0) return null;
     return { total50, above50, total200, above200 };
-  }, [screenerRows, universe.heldSymbols]);
+  }, [screenerRows, universe.heldSymbols, krSession, breadth?.asOf]);
 
   const sp500Points = useMemo<ChartPoint[]>(() => {
     if (!history) return [];
@@ -452,25 +455,25 @@ export function MarketBreadthSection({
           </span>
           {breadthAxis ? (
             <StatusBadge tone={axisStateToTone(breadthAxis.state)}>
-              6축 공식 판정: {breadthAxis.label}
+              시장 폭 판정 · 50일선 기준 {breadthAxis.label}
               {breadthAxis.value !== null ? ` (${breadthAxis.value.toFixed(1)}%)` : ''}
             </StatusBadge>
           ) : null}
           {breadth ? (
             <span className="tabular text-[11.5px] text-[var(--text-muted)]">
-              {breadth.asOf} 종가 기준 전수 계산
+              미국 {breadth.asOf} · 한국 {krSession ?? '기준일 확인 중'}
             </span>
           ) : null}
         </div>
         <h2 className="m-0 text-[19px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-          이동평균선 위 종목 비율 — 미국 3대 지수 · 한국 핵심 유니버스 (SMA 20 · 50 · 200)
+          이동평균선 위 종목 비율
         </h2>
         <p className="m-0 max-w-[92ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-          각 지수 구성 종목 중 종가가 단순이동평균(SMA) 위에 있는 종목의 비율입니다. 20일선은 단기 반등 확산, 50일선은 중기 참여도, 200일선은 장기 추세 체력을 보여 줍니다. 6축 판정 기준은 60% 이상 양호 · 40~60% 중립 · 40% 미만 부담입니다.
+          각 시장에서 종가가 단순이동평균(SMA) 위에 있는 종목의 비율입니다. 20일선은 단기 반등 확산, 50일선은 중기 참여도, 200일선은 장기 추세 체력을 보여 줍니다. 시장 폭 판정은 50일선 위 비율이 {THRESHOLDS.breadth.broadAtLeast}% 이상이면 양호, {THRESHOLDS.breadth.weakBelow}% 미만이면 부담입니다. 부담 판정 후에는 {THRESHOLDS.breadth.holdExitAt}% 이상으로 회복해야 해제됩니다.
         </p>
       </section>
 
-      {reading?.status === 'verified' ? (
+      {reading && supportsBreadthReading(reading) ? (
         <SectionReadingCard
           title="시장 폭 AI 종합 해석"
           paragraphs={reading.text.split(/\n+/).filter(Boolean)}
@@ -481,7 +484,14 @@ export function MarketBreadthSection({
       {breadth && breadth.indices.length > 0 ? (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4" aria-label="미국·한국 시장 폭 카드">
           {breadth.indices.map((idxCard) => (
-            <BreadthGaugeCard key={idxCard.id} card={idxCard} />
+            consistentBreadth(idxCard, breadthAxis?.value) ? (
+              <BreadthGaugeCard key={idxCard.id} card={idxCard} />
+            ) : (
+              <div key={idxCard.id} className="aio-card p-4 text-sm">
+                <strong>S&amp;P 500 · {breadth.asOf}</strong>
+                <p>종목별 집계와 판정 자료의 기준을 확인 중입니다. 아래 추이에서 판정에 쓰인 비율을 확인하세요.</p>
+              </div>
+            )
           ))}
         </section>
       ) : (
@@ -602,7 +612,7 @@ export function MarketBreadthSection({
         <SmaHistoryLineChart
           points={sp500Points}
           title="S&P 500 이동평균선 위 종목 비율 추이"
-          subtitle="50% 점선 기준선 위/아래로 중·장기 참여도 회복을 점검합니다. (시계열은 AIO 핵심 유니버스 누적 기준, 상단 3대 지수 카드는 전체 구성 종목 전수 계산 기준)"
+          subtitle="점선은 계산 대상 종목의 절반이 이동평균선을 넘는 지점입니다. 시장 폭 판정에는 50일선 위 비율을 사용합니다."
         />
       </section>
 
@@ -642,7 +652,7 @@ export function MarketBreadthSection({
               </div>
 
               {breadthExtremes.recentRows.length > 0 ? (
-                <div className="overflow-x-auto">
+                <div tabIndex={0} className="overflow-x-auto">
                   <table className="w-full border-collapse text-[12px] tabular">
                     <thead>
                       <tr className="border-b border-[var(--border-subtle)] text-left text-[11px] text-[var(--text-muted)]">

@@ -1,3 +1,4 @@
+import { readableInk } from '@/lib/contrast';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -284,7 +285,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
                 <span className="text-[12.5px] font-bold text-[var(--text-primary)]">{g.step}</span>
                 <span
                   className="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold text-white"
-                  style={{ backgroundColor: g.color }}
+                  style={{ backgroundColor: g.color, color: readableInk(g.color) }}
                 >
                   {g.layers}
                 </span>
@@ -351,7 +352,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
               ) : null}
             </div>
 
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <svg
                 viewBox="0 0 620 434"
                 className="h-auto w-full min-w-[460px]"
@@ -477,7 +478,7 @@ export function AiEcosystemAtlas({ eco, onAskAi }: AiEcosystemAtlasProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="rounded px-2 py-0.5 font-mono text-[12px] font-bold text-white"
-                    style={{ backgroundColor: LAYER_COLORS[selectedLayerObj.layer] ?? '#2563eb' }}
+                    style={{ color: readableInk(LAYER_COLORS[selectedLayerObj.layer] ?? '#2563eb'), backgroundColor: LAYER_COLORS[selectedLayerObj.layer] ?? '#2563eb' }}
                   >
                     L{selectedLayerObj.layer}
                   </span>

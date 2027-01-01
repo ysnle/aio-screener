@@ -301,7 +301,7 @@ export function IndexChartsSection({
     [activeIndex, activeSymbol, rowsBySymbol],
   );
 
-  // Load published stock shard (real recentBars OHLCV) when a non-index bellwether stock is chosen
+  // Load published stock shard (reconstructed closes) when a non-index bellwether stock is chosen
   const snapshotId = manifest?.snapshotId ?? null;
   const stockShardEntry = !activeIndex ? manifest?.files[`stocks/${activeSymbol.toUpperCase()}.json`] : null;
   const hasPublishedShard =
@@ -350,9 +350,7 @@ export function IndexChartsSection({
       ? stockDossier.data.recentBars
       : historyFallbackForNonIndex;
 
-  const fallbackCloseOnly = Boolean(
-    activeIndex || (!stockDossier.data?.recentBars.length && historyFallbackForNonIndex.length > 0),
-  );
+  const fallbackCloseOnly = true;
 
   const etfProxy = activeIndex ? resolveEtfProxySymbol(activeIndex.card.symbol) : null;
 
@@ -400,7 +398,7 @@ export function IndexChartsSection({
         ) : null}
 
         {/* 9 Benchmark Index Quick Cards */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9" role="list" aria-label="시장 대표 지수 목록">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9" role="group" aria-label="시장 대표 지수 목록">
           {analyzedCards.map((item) => {
             const selected = activeIndex?.card.symbol === item.card.symbol;
             const above50 = item.vs50 !== null ? item.vs50 >= 0 : null;
@@ -615,7 +613,7 @@ export function IndexChartsSection({
             행을 클릭하면 위 차트 워크벤치에서 해당 지수를 바로 분석합니다.
           </span>
         </div>
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-[12.5px] tabular">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] text-left text-[11.5px] text-[var(--text-secondary)]">

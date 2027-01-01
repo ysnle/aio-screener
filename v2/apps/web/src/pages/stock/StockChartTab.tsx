@@ -1,9 +1,10 @@
+import { comparableQuarter } from '@/lib/comparable-quarter';
 import { useMemo } from 'react';
 import type { MarketCode, ScreenerStockRow, StockDossier } from '@aio/contracts';
 import { StockChartWorkbench } from '@/components/charts/StockChartWorkbench';
 import type { ChartAiContextPayload } from '@/components/charts/chart-workbench-types';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
-import { formatCompactMoney, formatNumber, formatPct } from '@/lib/format';
+import { formatCompactMoney, formatNumber } from '@/lib/format';
 import type { StockTechnicals } from './stock-metrics';
 
 interface StockChartTabProps {
@@ -33,8 +34,7 @@ export function StockChartTab({
     if (sorted.length === 0) return [];
     const recent = sorted.slice(-4);
     return recent.map((q) => {
-      const idx = sorted.indexOf(q);
-      const yoyPrior = idx >= 4 ? sorted[idx - 4]! : null;
+      const yoyPrior = comparableQuarter(sorted, q);
       const revYoy =
         q.revenue !== null && yoyPrior?.revenue && yoyPrior.revenue > 0
           ? ((q.revenue - yoyPrior.revenue) / Math.abs(yoyPrior.revenue)) * 100
@@ -43,21 +43,10 @@ export function StockChartTab({
         q.netIncome !== null && yoyPrior?.netIncome && yoyPrior.netIncome > 0
           ? ((q.netIncome - yoyPrior.netIncome) / Math.abs(yoyPrior.netIncome)) * 100
           : null;
-      const grossMargin =
-        q.revenue && q.revenue > 0 && q.grossProfit !== null
-          ? (q.grossProfit / q.revenue) * 100
-          : null;
-      const opMargin =
-        q.revenue && q.revenue > 0 && q.operatingIncome !== null
-          ? (q.operatingIncome / q.revenue) * 100
-          : null;
       return {
-        label: q.fiscalLabel,
         periodEnd: q.periodEnd,
         revenue: q.revenue,
         revYoy,
-        grossMargin,
-        opMargin,
         netIncome: q.netIncome,
         niYoy,
       };
@@ -76,19 +65,20 @@ export function StockChartTab({
         market={market}
         decimals={decimals}
         fallbackBars={dossier.recentBars}
+        fallbackCloseOnly
         rowMatch={rowMatch}
         onAskAi={onAskAi}
       />
 
       {quarterlyRows.length > 0 || consensusHistory.length > 0 ? (
-        <section className="aio-card p-4 sm:p-5" aria-label="최근 4분기 실적 및 서프라이즈 요약">
+        <section className="aio-card p-4 sm:p-5" aria-label="최근 분기 실적">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">
-                최근 4분기 실적 · 수익성 흐름
+                최근 분기 매출과 순이익
               </h3>
               <p className="mt-0.5 mb-0 text-[11.5px] text-[var(--text-muted)]">
-                차트 추세와 최근 분기 매출·이익률 변화를 한 화면에서 대조합니다 ({dossier.financials.reportingBasis} · {finCurrency}).
+                결산일 기준 최근 최대 4개 분기입니다. 전년 동기 값이 없거나 0 이하면 증감률을 표시하지 않습니다 ({dossier.financials.reportingBasis} · {finCurrency}).
               </p>
             </div>
             {consensusHistory.length > 0 ? (
@@ -117,37 +107,44 @@ export function StockChartTab({
           </div>
 
           {quarterlyRows.length > 0 ? (
-            <div className="overflow-x-auto">
+            <>
+            <dl className="m-0 divide-y divide-[var(--border-subtle)] sm:hidden">
+              {quarterlyRows.map(q => (
+                <div key={q.periodEnd} className="py-2 tabular text-[12px]">
+                  <dt className="font-semibold">{q.periodEnd} 결산</dt>
+                  <dd className="m-0 mt-1 grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 text-right">
+                    <span className="text-left">매출</span>
+                    <strong>{formatCompactMoney(q.revenue, finCurrency)}</strong>
+                    <span>전년 대비 <SignedPctText value={q.revYoy} decimals={1} /></span>
+                    <span className="text-left">순이익</span>
+                    <strong>{formatCompactMoney(q.netIncome, finCurrency)}</strong>
+                    <span>전년 대비 <SignedPctText value={q.niYoy} decimals={1} /></span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div tabIndex={0} className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[560px] border-collapse text-[12.5px] tabular">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] text-left text-[11.5px] text-[var(--text-secondary)]">
-                    <th className="whitespace-nowrap py-2 pr-3 font-semibold">분기</th>
+                    <th className="whitespace-nowrap py-2 pr-3 font-semibold">결산일</th>
                     <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">매출</th>
                     <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">매출 YoY</th>
-                    <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">매출총이익률</th>
-                    <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">영업이익률</th>
                     <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">순이익</th>
                     <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">순이익 YoY</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {quarterlyRows.map((q) => (
-                    <tr key={`${q.label}-${q.periodEnd}`} className="hover:bg-[var(--bg-subtle)]/60">
+                    <tr key={q.periodEnd} className="hover:bg-[var(--bg-subtle)]/60">
                       <td className="py-2 pr-3 font-semibold text-[var(--text-primary)]">
-                        {q.label}{' '}
-                        <span className="text-[11px] font-normal text-[var(--text-muted)]">({q.periodEnd})</span>
+                        {q.periodEnd}
                       </td>
                       <td className="px-2 py-2 text-right font-medium text-[var(--text-primary)]">
                         {formatCompactMoney(q.revenue, finCurrency)}
                       </td>
                       <td className="px-2 py-2 text-right">
                         <SignedPctText value={q.revYoy} decimals={1} />
-                      </td>
-                      <td className="px-2 py-2 text-right text-[var(--text-secondary)]">
-                        {formatPct(q.grossMargin, 1)}
-                      </td>
-                      <td className="px-2 py-2 text-right font-semibold text-[var(--text-primary)]">
-                        {formatPct(q.opMargin, 1)}
                       </td>
                       <td className="px-2 py-2 text-right text-[var(--text-primary)]">
                         {formatCompactMoney(q.netIncome, finCurrency)}
@@ -160,6 +157,7 @@ export function StockChartTab({
                 </tbody>
               </table>
             </div>
+            </>
           ) : null}
         </section>
       ) : null}

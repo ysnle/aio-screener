@@ -227,7 +227,7 @@ export function MastersExplorer({
                     />
                   ) : null}
                   <span>{g.label}</span>
-                  <span className="tabular text-[11px] opacity-80">{styleCounts[g.id]}</span>
+                  <span className="tabular text-[11px]">{styleCounts[g.id]}</span>
                 </button>
               );
             })}

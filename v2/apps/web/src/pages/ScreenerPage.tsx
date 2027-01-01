@@ -1,3 +1,4 @@
+import { resultPopulation } from './screener/result-population';
 import { useDeferredValue, type SetStateAction, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -46,6 +47,7 @@ import {
   buildAstFromRangeRules,
   compileKoreanQueryToRules,
   DEFAULT_PRESETS,
+  describeConditionNode,
   extractRangeRules,
   type EditableRangeRule,
 } from '@/lib/screener-presets';
@@ -100,16 +102,16 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   ], [saved, market]);
   const requested = searchParams.get('preset');
   const activePreset = presets.find(p => p.screenId === requested) ?? DEFAULT_PRESETS[0]!;
-  const [edits, setEdits] = useState<{ preset: ScreenDefinition; rules: EditableRangeRule[]; policy: 'unknown' | 'reject' } | null>(null);
-  const edit = edits?.preset === activePreset ? edits : null;
+  const [edits, setEdits] = useState<{ market: MarketCode; preset: ScreenDefinition; rules: EditableRangeRule[]; policy: 'unknown' | 'reject' } | null>(null);
+  const edit = edits?.market === market && edits.preset === activePreset ? edits : null;
   const activePresetId = edit ? 'custom' : activePreset.screenId;
   const rules = useMemo(() => edit?.rules ?? extractRangeRules(activePreset.filtersAST), [edit, activePreset]);
   const nullPolicy = edit?.policy ?? (activePreset.nullPolicy === 'reject' ? 'reject' : 'unknown');
   const setRules = (change: SetStateAction<EditableRangeRule[]>) => setEdits(previous => {
-    const current = previous?.preset === activePreset ? previous.rules : rules;
-    return { preset: activePreset, rules: typeof change === 'function' ? change(current) : change, policy: nullPolicy };
+    const current = previous?.market === market && previous.preset === activePreset ? previous.rules : rules;
+    return { market, preset: activePreset, rules: typeof change === 'function' ? change(current) : change, policy: nullPolicy };
   });
-  const setNullPolicy = (policy: 'unknown' | 'reject') => setEdits({ preset: activePreset, rules, policy });
+  const setNullPolicy = (policy: 'unknown' | 'reject') => setEdits({ market, preset: activePreset, rules, policy });
   const [nlQuery, setNlQuery] = useState('');
   const [nlChips, setNlChips] = useState<string[]>([]);
   const [nlUnmatched, setNlUnmatched] = useState<string[]>([]);
@@ -117,7 +119,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   const deferredSearchText = useDeferredValue(searchText);
   const [onlyProfitable, setOnlyProfitable] = useState(false);
   const diff = searchParams.get('diff');
-  const requestedDiff: DiffFilter = diff === 'entered' || diff === 'left' || diff === 'unknown' || diff === 'pass' ? diff : 'all';
+  const requestedDiff: DiffFilter = diff === 'entered' || diff === 'left' || diff === 'unknown' || diff === 'all' ? diff : 'pass';
   const ownershipFilter: OwnershipFilter = parseOwnershipFilter(searchParams.get('own'));
 
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -140,6 +142,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
   const applyPreset = (preset: ScreenDefinition) => {
     setEdits(null);
+    setOnlyProfitable(false);
     setNlChips([]);
     setNlUnmatched([]);
     const next = new URLSearchParams(searchParams);
@@ -149,12 +152,16 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
   };
 
   const applyNaturalQuery = () => {
-    const compiled = compileKoreanQueryToRules(nlQuery);
-    setNlChips(compiled.chips);
-    setNlUnmatched(compiled.unmatched);
-    if (compiled.rules.length > 0) {
-      setRules(compiled.rules);
+    const compiled = compileKoreanQueryToRules(nlQuery, market);
+    if (compiled.unmatched.length || !compiled.rules.length) {
+      setNlUnmatched(compiled.unmatched.length ? compiled.unmatched : ['조건을 입력하세요.']);
+      return;
     }
+    setNlUnmatched([]);
+    setOnlyProfitable(false);
+    setNlChips(compiled.chips);
+    setRules(compiled.rules);
+    updateDiffFilter('pass');
   };
 
   const core = screenerResource.data?.core ?? null;
@@ -215,9 +222,9 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
     () => assessScreen(definition, current, previous), [current, definition, previous],
   );
 
-  const diffFilter = !diffResult?.comparable && (requestedDiff === 'entered' || requestedDiff === 'left') ? 'all' : requestedDiff;
+  const diffFilter = !diffResult?.comparable && (requestedDiff === 'entered' || requestedDiff === 'left') ? 'pass' : requestedDiff;
   const baseJoinedRows = useMemo<JoinedScreenerRow[]>(() => {
-    if (!runResult) return [];
+    if (!runResult || runResult.status === 'blocked') return [];
     const stockMap = new Map<string, ScreenerStockRow>();
     for (const r of marketRows) stockMap.set(r.symbol.toUpperCase(), r);
 
@@ -270,58 +277,16 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
       if (diffFilter === 'entered' && diffTag !== 'entered') continue;
       if (diffFilter === 'left' && diffTag !== 'left') continue;
       if (diffFilter === 'unknown' && ev.state !== 'unknown') continue;
-      if (diffFilter === 'pass' && ev.state === 'pass' === false) continue;
-      if (diffFilter === 'all' && ev.state === 'fail' && rules.length > 0) {
-        continue;
-      }
+      if (diffFilter === 'pass' && ev.state !== 'pass') continue;
 
       out.push({ stock, evaluation: ev, diffTag, diffReason });
     }
     return out;
   }, [deferredSearchText, diffFilter, diffResult, heldSet, marketRows, ownershipFilter, rules.length, runResult, sectorFilter, themeFilter, watchedSet]);
 
-  // RS / momentum breadth vs profitability quality breadth readout (opMargin with netMargin fallback)
-  const qualityBreadth = useMemo(() => {
-    let measured = 0;
-    let profitable = 0;
-    let lossMaking = 0;
-    let fcfMeasured = 0;
-    let fcfPositive = 0;
-    let usedOpMargin = 0;
-    for (const r of baseJoinedRows) {
-      if (r.evaluation.state !== 'pass' && rules.length > 0 && diffFilter === 'all') continue;
-      const margin =
-        typeof r.stock.opMargin === 'number' && Number.isFinite(r.stock.opMargin)
-          ? (usedOpMargin += 1, r.stock.opMargin)
-          : typeof r.stock.netMargin === 'number' && Number.isFinite(r.stock.netMargin)
-            ? r.stock.netMargin
-            : null;
-      if (margin !== null) {
-        measured += 1;
-        if (margin > 0) profitable += 1;
-        else if (margin < 0) lossMaking += 1;
-      }
-      const fcf = r.stock.fcfMargin;
-      if (typeof fcf === 'number' && Number.isFinite(fcf)) {
-        fcfMeasured += 1;
-        if (fcf > 0) fcfPositive += 1;
-      }
-    }
-    const profitablePct = measured > 0 ? Math.round((profitable / measured) * 1000) / 10 : null;
-    const lossPct = measured > 0 ? Math.round((lossMaking / measured) * 1000) / 10 : null;
-    const basisLabel = usedOpMargin === measured ? '영업흑자' : usedOpMargin === 0 ? '순이익 흑자' : '흑자(영업이익률 우선, 없으면 순이익률)';
-    return { measured, profitable, lossMaking, profitablePct, lossPct, fcfMeasured, fcfPositive, basisLabel };
-  }, [baseJoinedRows, diffFilter, rules.length]);
-
-  const joinedRows = useMemo(
-    () =>
-      onlyProfitable && qualityBreadth.measured > 0
-        ? baseJoinedRows.filter((r) => {
-            const m = Number.isFinite(r.stock.opMargin) ? r.stock.opMargin : r.stock.netMargin;
-            return typeof m === 'number' && Number.isFinite(m) && m > 0;
-          })
-        : baseJoinedRows,
-    [baseJoinedRows, onlyProfitable, qualityBreadth.measured],
+  const { joinedRows, qualityBreadth } = useMemo(
+    () => resultPopulation(baseJoinedRows, onlyProfitable),
+    [baseJoinedRows, onlyProfitable],
   );
 
   const selectedEntry = useMemo(
@@ -360,7 +325,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
 
   const updateDiffFilter = (next: DiffFilter) => {
     const sp = new URLSearchParams(searchParams);
-    if (next === 'all') sp.delete('diff');
+    if (next === 'pass') sp.delete('diff');
     else sp.set('diff', next);
     setSearchParams(sp, { replace: true });
   };
@@ -437,6 +402,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               type="button"
               onClick={() => {
                 const sp = new URLSearchParams(searchParams);
+                setOnlyProfitable(false);
+                setEdits(null);
+                setNlChips([]);
+                setNlUnmatched([]);
+                setNlQuery('');
                 sp.set('market', m);
                 if (activePreset.market && activePreset.market !== m) sp.delete('preset');
                 sp.delete('diff');
@@ -607,6 +577,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                 </StatusBadge>
               ) : null}
               <span>
+                {marketDate && <span>{market === 'US' ? '미국' : '한국'} {formatShortDate(marketDate)} 기준 · </span>}
                 {held > 0 && <span>기준일 불일치 {held}종목 보류 · </span>}
                 전체 <strong className="text-[var(--text-primary)]">{runResult.funnel.totalUniverse}</strong>
               </span>
@@ -615,11 +586,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                 평가 가능 <strong className="text-[var(--text-primary)]">{runResult.funnel.evaluable}</strong>
               </span>
               <span aria-hidden="true">→</span>
-              <span>
+              {runResult.status === 'blocked' ? <span>평가 가능 비율 미달 · 판정 보류</span> : <span>
                 통과 <strong className="text-[var(--status-good)]">{runResult.funnel.passed}</strong>
                 {' · '}제외 <strong className="text-[var(--text-primary)]">{runResult.funnel.rejected}</strong>
                 {' · '}자료부족 <strong className="text-[var(--text-secondary)]">{runResult.funnel.unknown}</strong>
-              </span>
+              </span>}
             </>
           ) : (
             <span>종목을 확인하고 있습니다…</span>
@@ -630,14 +601,14 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             </StatusBadge>
           ))}
           {nlUnmatched.length > 0 ? (
-            <span className="text-[11px] text-[var(--status-warn)]">미인식: {nlUnmatched.join(', ')}</span>
+            <span role="status" className="text-[12px] text-[var(--status-warn)]">적용하지 않았습니다. 기존 조건 유지 · {nlUnmatched.join(', ')}</span>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
           {(
             [
-              ['all', '전체'],
+              ['all', '전체(제외 포함)'],
               ['pass', '통과'],
               ['entered', `신규 통과${diffResult && diffResult.comparable ? ` ${diffResult.entered.length}` : ''}`],
               ['left', `이탈${diffResult && diffResult.comparable ? ` ${diffResult.left.length}` : ''}`],
@@ -659,7 +630,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
               {label}
             </button>
           ))}
-          {!diffResult && core && <span className="text-xs text-[var(--text-secondary)]">직전 거래일 자료가 없어 비교를 보류합니다.</span>}
+          {!diffResult && core && <span className="text-xs text-[var(--text-secondary)]">이 기기에 직전 거래일 비교 자료가 없습니다.</span>}
           {diffResult && !diffResult.comparable ? (
             <span
               className="ml-1 text-[11px] font-medium text-[var(--text-secondary)]"
@@ -676,25 +647,29 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
         <details className="min-w-0 flex-1 text-[13px]">
           <summary className="cursor-pointer font-semibold text-[var(--accent)]">{definition.name} · 선정 기준</summary>
           <p className="mt-1 max-w-[68ch] pb-1">
-          {PRESET_GUIDE_KO[activePresetId] ?? `${rules.length}개 조건을 모두 충족하는 종목을 평가합니다. 결측값은 추정하지 않고 '자료부족'으로 분리합니다.`}
+            {PRESET_GUIDE_KO[activePresetId] ?? (rules.length ? '아래 조건을 모두 만족한 종목을 표시합니다.' : '추가 조건이 없습니다.')}
+          </p>
+          <ul className="my-1 list-disc pl-5 text-[12px]">
+            {rules.map(rule => <li key={rule.id}>{describeConditionNode({ ...rule, type: 'range' })}
+              {rule.field === 'mcap' && (market === 'US' ? ' 달러' : ' 원')}</li>)}
+          </ul>
+          <p className="my-1 text-[12px]">
+            {nullPolicy === 'reject' ? '조건에 필요한 값이 없으면 제외합니다.' : '조건에 필요한 값이 부족하면 자료부족으로 구분합니다.'}
+            {' '}통계는 현재 표시한 종목 중 지표별로 값이 있는 종목을 기준으로 계산합니다.
           </p>
         </details>
         <div className="flex flex-wrap items-center gap-1.5">
-          {qualityBreadth.measured > 0 || onlyProfitable ? (
+          {qualityBreadth.measured > 0 || qualityBreadth.operatingMeasured > 0 || qualityBreadth.fcfMeasured > 0 || onlyProfitable ? (
             <div className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-2 py-0.5 text-[11px] tabular">
               <span className="text-[var(--text-secondary)]">
-                수익성 확인 {qualityBreadth.measured}개 · {qualityBreadth.basisLabel}{' '}
-                <strong className="text-[var(--status-good)]">{qualityBreadth.profitable}</strong>
-                {qualityBreadth.profitablePct !== null ? ` (${qualityBreadth.profitablePct.toFixed(0)}%)` : ''}
-                {' · '}적자{' '}
-                <strong className={qualityBreadth.lossMaking > 0 ? 'text-[var(--status-warn)]' : 'text-[var(--text-primary)]'}>
-                  {qualityBreadth.lossMaking}
-                </strong>
-                {qualityBreadth.fcfMeasured > 0 ? ` · FCF+ ${qualityBreadth.fcfPositive}` : ''}
+                <span className="font-semibold">표시 {joinedRows.length}개</span>
+                {qualityBreadth.measured > 0 && <span> · 순이익 흑자 {qualityBreadth.profitable}/{qualityBreadth.measured}</span>}
+                {qualityBreadth.operatingMeasured > 0 && <span> · 영업 흑자 {qualityBreadth.operatingPositive}/{qualityBreadth.operatingMeasured}</span>}
+                {qualityBreadth.fcfMeasured > 0 && <span> · FCF 양수 {qualityBreadth.fcfPositive}/{qualityBreadth.fcfMeasured}</span>}
               </span>
               {qualityBreadth.lossPct !== null && qualityBreadth.lossPct >= 25 ? (
                 <StatusBadge tone="warn" className="px-1.5 py-0 text-[10px]">
-                  적자 비중 {qualityBreadth.lossPct.toFixed(0)}% · 수익성 병행 확인
+                  순손실 비중 {qualityBreadth.lossPct.toFixed(0)}% · 수익성 병행 확인
                 </StatusBadge>
               ) : null}
               <button
@@ -707,7 +682,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                     : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
-                {onlyProfitable ? '흑자 필터 해제' : '흑자만 보기'}
+                {onlyProfitable ? '순이익 필터 해제' : '순이익 흑자만'}
               </button>
             </div>
           ) : null}
@@ -740,7 +715,7 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             rules={rules}
             nullPolicy={nullPolicy}
             onChangeNullPolicy={setNullPolicy}
-            onChangeRules={setRules}
+            onChangeRules={next => { setNlChips([]); setNlUnmatched([]); setRules(next); }}
             onSave={() => {
               saveScreen({
                 ...definition,
@@ -762,7 +737,11 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
             retry={screenerResource.retry}
             skeletonHeight={420}
           >
-            {marketRows.length === 0 ? (
+            {runResult?.status === 'blocked' ? (
+              <div role="status" className="p-8 text-center text-sm text-[var(--text-secondary)]">
+                평가 가능한 종목이 {runResult.funnel.evaluable}개로 최소 기준 {((definition.minCoverage ?? 0) * 100).toFixed(1)}%에 미달해 결과를 보류합니다.
+              </div>
+            ) : marketRows.length === 0 ? (
               <div className="p-8 text-center text-[13px] text-[var(--text-secondary)]">
                 선택한 시장({market === 'US' ? '미국' : '한국'})의 종목 스냅샷이 현재 파일에 없습니다.
               </div>
@@ -987,9 +966,14 @@ export function ScreenerPage({ krSession, onAskAi, screenerResource, historyReso
                                 type="button"
                                 onClick={() => {
                                   setRules([]);
-                                  setSectorFilter('ALL');
-                                  setThemeFilter('ALL');
-                                  updateDiffFilter('all');
+                                  setOnlyProfitable(false);
+                                  setNlChips([]);
+                                  setNlUnmatched([]);
+                                  setNlQuery('');
+                                  const next = new URLSearchParams(searchParams);
+                                  for (const key of ['sector', 'theme', 'own']) next.delete(key);
+                                  next.set('diff', 'all');
+                                  setSearchParams(next, {replace:true});
                                 }}
                                 className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                               >

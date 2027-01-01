@@ -80,7 +80,7 @@ export function StockOverviewTab({
           </section>}
           {barsCount > 1 && <section className="aio-card p-4 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{priceChartTitle}</h3>
+              <h3 className="m-0 text-[15px] font-bold text-[var(--text-primary)]">{priceChartTitle} · 수익률로 역산한 종가</h3>
               <button
                 type="button"
                 onClick={() => setTab('chart')}
@@ -216,6 +216,7 @@ export function StockOverviewTab({
                       {cat.sourceUrl ? (
                         <a
                           href={cat.sourceUrl}
+                          aria-label="관련 자료 원문 열기 (새 창)"
                           target="_blank"
                           rel="noreferrer"
                           className="shrink-0 text-[var(--text-muted)] hover:text-[var(--accent)]"

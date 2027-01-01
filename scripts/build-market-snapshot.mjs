@@ -110,6 +110,29 @@ export function heldCmeHolidayClose(symbol, observedMs, nowMs) {
   return minute >= closeMinute - 15 && minute <= closeMinute;
 }
 
+// A Friday New Year closure begins on Thursday evening in New York.
+// Only bridge the final timestamp window of the holiday eve. A later print
+// goes through normal classification. FX and DXY history still use
+// requiresPreviousClose for evening prints, never a synthetic settlement.
+function heldNewYearObservation(symbol, observedMs, nowMs) {
+  const age = nowMs - observedMs;
+  if (!(age > 2 * HOUR_MS && age < 78 * HOUR_MS)) return false;
+  const isFuture = symbol === 'CL=F' || symbol === 'GC=F';
+  if (!isFuture && symbol !== 'DX-Y.NYB' && symbol !== 'KRW=X') return false;
+  const zone = 'America/New_York';
+  const day = dateInTimezone(observedMs, zone);
+  if (!day.endsWith('-12-31') || zoneParts(observedMs, zone)?.weekday !== 'Thu') return false;
+  const holiday = new Date(Date.parse(day) + DAY_MS).toISOString().slice(0, 10);
+  if (resolveMarketCalendarSession({ market: 'US', date: holiday })?.reason !== 'holiday') return false;
+  const minute = minuteOfDay(zoneParts(observedMs, zone));
+  if (isFuture ? minute < 16 * 60 + 45 || minute > 17 * 60
+    : minute < 17 * 60 || minute >= 19 * 60) return false;
+  const now = zoneParts(nowMs, zone);
+  // The age limit can extend into Monday for a late FX observation.
+  return ['Thu', 'Fri', 'Sat'].includes(now.weekday)
+    || (now.weekday === 'Sun' && minuteOfDay(now) < (symbol === 'KRW=X' ? 17 : 18) * 60);
+}
+
 function scheduledSession(symbol, observedMs, nowMs) {
   const isKorea = /^\^(KS11|KQ11)$/.test(symbol);
   const isUsSession = US_CASH_INDEX.test(symbol) || US_EXTENDED_INDEX.test(symbol) || US_SESSION_FUND.test(symbol);
@@ -122,6 +145,9 @@ function scheduledSession(symbol, observedMs, nowMs) {
     // print taken after 17:00 ET is the new week's session; the provider timestamp, not a fixed hour, says it reopened.
     const observedNy = zoneParts(observedMs, 'America/New_York');
     const reopened = observedNy?.weekday === 'Sun' && minuteOfDay(observedNy) >= 17 * 60 && nowMs - observedMs <= 24 * 3600000;
+    const sunday = zoneParts(nowMs, 'America/New_York');
+    const openMinute = symbol.endsWith('=X') ? 17 * 60 : 18 * 60;
+    if (sunday?.weekday === 'Sun' && minuteOfDay(sunday) >= openMinute && !reopened) return null;
     if (nowUtc && !isWeekday(nowUtc.weekday) && !reopened) return 'MARKET_CLOSED';
     // v58.74 (refresh-data 10/23 23:50Z): FX and CME futures close for the week at 17:00 ET Friday. A Friday-evening
     // read (still a UTC weekday) was labelled DELAYED_IN_SESSION, so the history check compared the completed close
@@ -191,6 +217,7 @@ export function deriveMarketSession({ instrumentId, observedAt, providerSession 
   const ageMs = Math.max(0, nowMs - observedMs);
   const provider = String(providerSession || '').toUpperCase();
   if (heldCmeHolidayClose(symbol, observedMs, nowMs)) return 'MARKET_CLOSED';
+  if (heldNewYearObservation(symbol, observedMs, nowMs)) return 'MARKET_CLOSED';
   if (isLatestUsRegularClose({ instrumentId: symbol, observedAt, now: nowMs })) return 'MARKET_CLOSED';
   // v59.49 (session sweep): once a session opens, a delayed cash-index feed still holds the previous session's final print
   // (^RUT, 15 minutes). After a weekend that print is 65 h old and the 24 h leash below called it STALE_UNEXPECTED on
@@ -338,6 +365,7 @@ export function buildMarketSnapshot({ quotes = [], attemptedAt = new Date().toIS
     // quality=STALE and the snapshot was still rejected.
     const quality = session === 'MARKET_CLOSED'
       && (isLatestUsRegularClose({ instrumentId: instrument.instrumentId, observedAt, now })
+        || heldNewYearObservation(instrument.instrumentId, Date.parse(observedAt), now)
         || heldCmeHolidayClose(instrument.instrumentId, Date.parse(observedAt), now)
         || observedAtOrAfterLastKrSessionClose(instrument.instrumentId, Date.parse(observedAt), now))
       ? 'CLOSED_CURRENT' : quoteQuality({ ...raw, observedAt }, now, session);

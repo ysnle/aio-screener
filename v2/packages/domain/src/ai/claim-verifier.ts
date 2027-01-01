@@ -261,7 +261,14 @@ export function verifyAiProse(
     let signMismatchFact: (typeof okNumericFacts)[number] | undefined;
     let unitMismatchFact: (typeof okNumericFacts)[number] | undefined;
 
+    // Keep a comparison's two prices bound to their own explicit listing.
+    const clause = prose.slice(Math.max(0, start - 100), start).split(/[\n;，,。]|\.\s/).at(-1) ?? '';
+    const subject = Array.from(clause.matchAll(/\b(?:\d{6}\.(?:KS|KQ)|[A-Z]{1,5}\.[A-Z]|[A-Z]{2,5})\b/g))
+      .map(m => m[0]).filter(symbol => allowedSymbols.has(symbol)).at(-1);
+    const stockPrice = subject && ['any','usd','krw'].includes(claimedUnit) && /(?:종가|주가|현재가)\s*(?:는|가|은|이|:)?\s*$/.test(clause);
     for (const fact of okNumericFacts) {
+      if (subject && fact.symbol && fact.symbol.toUpperCase() !== subject) continue;
+      if (stockPrice && (!fact.symbol || !(/종가|주가|현재가/.test(fact.label) || fact.id.endsWith(':price')))) continue;
       const fVal = fact.observation.value;
       const fUnit = fact.observation.unit;
       const tol = toleranceFor(decimals, Math.abs(fVal), relTol) * scale;

@@ -132,7 +132,7 @@ export function LeadingStocksBoard({
       </div>
 
       {/* Leading Stocks Table */}
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto">
         <table className="w-full min-w-[740px] border-collapse text-[12px] tabular">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] text-left text-[11px] text-[var(--text-secondary)]">
@@ -242,7 +242,7 @@ export function LeadingStocksBoard({
                   </div>
                 </div>
                 {c.url ? (
-                  <a href={c.url} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[var(--accent)]">
+                  <a aria-label="관련 기사 원문 열기 (새 창)" href={c.url} target="_blank" rel="noreferrer" className="shrink-0 pt-0.5 text-[var(--accent)]">
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 ) : null}

@@ -162,8 +162,13 @@
       ]
     },
     "market-session-model": {
-      "syncedAt": "a60aa2a0b",
+      "syncedAt": "0973f7e6a",
       "covers": [
+        {
+          "module": "scripts/build-market-snapshot.mjs",
+          "name": "heldNewYearObservation",
+          "fingerprint": "7f73d0174335e195"
+        },
         {
           "module": "scripts/build-market-snapshot.mjs",
           "name": "heldCmeHolidayClose",
@@ -172,12 +177,12 @@
         {
           "module": "scripts/build-market-snapshot.mjs",
           "name": "deriveMarketSession",
-          "fingerprint": "24468fe6024727a5"
+          "fingerprint": "73bfeb2328a07f31"
         },
         {
           "module": "scripts/build-market-snapshot.mjs",
           "name": "scheduledSession",
-          "fingerprint": "fd4fb8124388e57d"
+          "fingerprint": "29189a2d7df9e870"
         },
         {
           "module": "src/domain/market/session/market-calendar.js",

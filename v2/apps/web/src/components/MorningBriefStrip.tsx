@@ -17,7 +17,7 @@ import type {
   ScreenerStockRow,
   TrendKeywordItem,
 } from '@aio/contracts';
-import { kstWallClock, realizeFifoTrades } from '@aio/domain';
+import { kstWallClock, tradesThrough, realizeFifoTrades } from '@aio/domain';
 import { calendarDay } from '@/lib/brief-calendar';
 import { buildShareBriefText } from '@/lib/share-brief';
 import { computeDDay } from '@/lib/format';
@@ -56,17 +56,18 @@ export function MorningBriefStrip({
       ? brief.trendKeywords
       : (newsArchive?.trendKeywords ?? []);
 
+  const today = kstWallClock(now).date;
   const mySymbols = useMemo(() => {
     const set = new Set<string>();
     for (const w of watchlists) {
       for (const sym of w.symbols) set.add(sym.trim().toUpperCase());
     }
     if (trades.length > 0) {
-      const fifo = realizeFifoTrades(trades);
+      const fifo = realizeFifoTrades(tradesThrough(trades, today));
       for (const lot of fifo.open) set.add(lot.symbol.trim().toUpperCase());
     }
     return Array.from(set);
-  }, [trades, watchlists]);
+  }, [trades, watchlists, today]);
 
   const floorDay = calendarDay(brief, kstWallClock(now).date);
   const myPulse = useMemo(() => {

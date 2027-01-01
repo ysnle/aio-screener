@@ -14,7 +14,7 @@ import {
   type UserVaultBackupV2,
   type Watchlist,
 } from '@aio/contracts';
-import { migrateV1VaultBackup } from '@aio/domain';
+import { kstWallClock, migrateV1VaultBackup } from '@aio/domain';
 
 export type ThemeMode = 'light' | 'dark';
 export type DirPalette = 'kr' | 'us';
@@ -364,14 +364,37 @@ export const useVaultStore = create<VaultState>()(
         set((s) => ({ personalEvents: s.personalEvents.filter((x) => x.id !== id) })),
 
       importVaultJson: (raw) => {
-        const isDeclaredV2 =
-          typeof raw === 'object' &&
-          raw !== null &&
-          !Array.isArray(raw) &&
-          (raw as Record<string, unknown>)['schemaVersion'] === 'aio-vault.v2';
-        const v2 = UserVaultBackupV2Schema.safeParse(raw);
-        if (v2.success) {
-          const data = v2.data;
+        const invalid = (message: string): VaultImportResult => ({ ok: false, source: 'invalid', message, warnings: [] });
+        const legacy = UserVaultBackupV2Schema.safeParse(raw).success ? null : migrateV1VaultBackup(raw);
+        if (legacy && (!legacy.ok || legacy.droppedTrades || legacy.duplicateIds)) {
+          return invalid('변환할 수 없는 백업이거나 누락·중복 거래가 있습니다. 기존 기록을 유지했습니다.');
+        }
+        const parsed = UserVaultBackupV2Schema.safeParse(legacy ? legacy.backup : raw);
+        if (!parsed.success) return invalid('백업 형식을 확인할 수 없습니다. 기존 기록을 유지했습니다.');
+        const data = parsed.data;
+        const today = kstWallClock(Date.now()).date;
+        const invalidTrades = (trades: TradeRecord[]) => new Set(trades.map(t => t.id)).size !== trades.length ||
+          trades.some(t => t.date > today);
+        if (invalidTrades(data.trades)) {
+          return invalid('중복된 거래 번호 또는 미래 거래일이 있습니다. 기존 기록을 유지했습니다.');
+        }
+        const previous = get();
+        const before = previous.exportVaultV2Json();
+        if (invalidTrades(before.trades)) return invalid('현재 거래에 중복 번호나 미래 날짜가 있어 복원 전 사본을 만들 수 없습니다.');
+        const summary = (b: UserVaultBackupV2) =>
+          `거래 ${b.trades.length}건, 현금 ${b.cashBalances.length}건, 관심 종목 ${b.watchlists.reduce((n,w) => n+w.symbols.length,0)}개, 논지 ${b.thesisNotes.length}건, 조건 ${b.savedScreens.length}개, 스크랩 ${b.scraps?.length ?? previous.scraps.length}건, 일정 ${b.personalEvents?.length ?? previous.personalEvents.length}건`;
+        const warning = legacy?.warnings.length ? '\n변환 주의 사항\n' + legacy.warnings.join('\n') : '';
+        if (!window.confirm(`현재 기록과 설정을 교체합니다.\n현재  ${summary(before)}\n복원 후  ${summary(data)}${warning}\n복원 전 사본을 이 브라우저에 보관합니다. 계속할까요?`)) {
+          return invalid('복원을 취소했습니다. 기존 기록을 유지했습니다.');
+        }
+        try {
+          const copy = JSON.stringify(UserVaultBackupV2Schema.parse(before));
+          localStorage.setItem('aio-v2-before-import', copy);
+          if (localStorage.getItem('aio-v2-before-import') !== copy) throw Error();
+        } catch {
+          return invalid('복구 사본을 저장할 수 없어 복원을 중단했습니다.');
+        }
+        try {
           const nextTheme: ThemeMode =
             data.preferences?.theme === 'dark' || data.preferences?.theme === 'light'
               ? data.preferences.theme
@@ -389,6 +412,8 @@ export const useVaultStore = create<VaultState>()(
               : [makeDefaultWatchlist()];
           set({
             examplePreview: false,
+            scraps: data.scraps ?? get().scraps,
+            personalEvents: data.personalEvents ?? get().personalEvents,
             trades: normalizedTrades,
             cashBalances: data.cashBalances,
             fxLegs: data.fxLegs,
@@ -400,48 +425,14 @@ export const useVaultStore = create<VaultState>()(
             dirPalette: nextDir,
             baseCurrency: data.preferences?.baseCurrency ?? get().baseCurrency,
           });
-          return {
-            ok: true,
-            source: 'v2',
-            message: `v2 백업을 복원했습니다 (거래 ${normalizedTrades.length}건, 관심목록 ${normalizedWatchlists.length}개, 논지 ${normalizedTheses.length}건).`,
-            warnings: [],
-          };
+          const stored = JSON.parse(localStorage.getItem('aio-v2-vault') ?? 'null');
+          if (JSON.stringify(stored?.state) !== JSON.stringify(get())) throw Error();
+          return { ok: true, source: legacy ? 'v1' : 'v2', message: '백업을 복원했습니다. ' + summary(data), warnings: legacy?.warnings ?? [] };
+        } catch {
+          try { set(previous); } catch { /* The independent recovery copy is still available. */ }
+          applyDocumentPreferences(previous.theme, previous.dirPalette);
+          return invalid('저장 확인에 실패했습니다. 복원 전 사본을 확인해 주세요.');
         }
-        if (isDeclaredV2) {
-          return {
-            ok: false,
-            source: 'invalid',
-            message: '손상된 v2 백업 파일입니다. 기존 데이터를 보호하기 위해 복원을 중단했습니다.',
-            warnings: v2.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'root'}: ${i.message}`),
-          };
-        }
-
-        const migrated = migrateV1VaultBackup(raw);
-        if (!migrated.ok || !migrated.backup) {
-          return {
-            ok: false,
-            source: 'invalid',
-            message: '지원되는 v1 또는 v2 백업 JSON 형식이 아닙니다.',
-            warnings: migrated.warnings,
-          };
-        }
-        const b = migrated.backup;
-        set({
-          examplePreview: false,
-          trades: b.trades,
-          cashBalances: b.cashBalances,
-          fxLegs: b.fxLegs,
-          thesisNotes: [],
-          savedScreens: [],
-          watchlists: b.watchlists.length > 0 ? b.watchlists : [makeDefaultWatchlist()],
-          rules: b.rules,
-        });
-        return {
-          ok: true,
-          source: 'v1',
-          message: `v1 백업을 변환·복원했습니다 (거래 ${b.trades.length}건${migrated.droppedTrades > 0 ? `, 제외 ${migrated.droppedTrades}건` : ''}).`,
-          warnings: migrated.warnings,
-        };
       },
 
       exportVaultV2Json: () => {
@@ -449,6 +440,13 @@ export const useVaultStore = create<VaultState>()(
         return {
           schemaVersion: 'aio-vault.v2',
           exportedAt: new Date().toISOString() as UserVaultBackupV2['exportedAt'],
+          scraps: s.scraps.map(({ summaryLines, ...item }) => ({
+            ...item, symbols: [...item.symbols], savedAt: item.savedAt as UserVaultBackupV2['exportedAt'],
+            ...(summaryLines ? { summaryLines: [...summaryLines] } : {}),
+          })),
+          personalEvents: s.personalEvents.map(event => ({
+            ...event, createdAt: event.createdAt as UserVaultBackupV2['exportedAt'],
+          })),
           trades: s.trades,
           cashBalances: s.cashBalances,
           fxLegs: s.fxLegs,
@@ -475,6 +473,7 @@ export const useVaultStore = create<VaultState>()(
           savedScreens: [],
           rules: DEFAULT_RULES,
           compareSymbols: [],
+          recentSymbols: [],
           scraps: [],
           personalEvents: [],
         }),

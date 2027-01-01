@@ -1,3 +1,4 @@
+import { readableInk } from '@/lib/contrast';
 import { useMemo, useState } from 'react';
 import { BarChart3, ExternalLink, LayoutGrid, Scale, Search, Sparkles, Table2 } from 'lucide-react';
 import type { InstitutionalOutlooks2027 as OutlooksData } from '@aio/contracts';
@@ -265,9 +266,9 @@ export function InstitutionalOutlooks2027({ data, spxClose, onAskAi }: Instituti
                         <span
                           key={cm.id}
                           title={`${cm.label}: ${has ? '포함' : '미강조'}`}
-                          style={{ backgroundColor: has ? cm.color : 'var(--bg-surface)' }}
+                          style={{ color: has ? readableInk(cm.color) : undefined, backgroundColor: has ? cm.color : 'var(--bg-surface)' }}
                           className={`inline-flex h-5 w-8 items-center justify-center rounded text-[9.5px] font-bold ${
-                            has ? 'text-white' : 'border border-[var(--border-subtle)] text-[var(--text-muted)] opacity-45'
+                            has ? 'text-white' : 'border border-[var(--border-subtle)] text-[var(--text-muted)]'
                           }`}
                         >
                           {cm.short}
@@ -472,7 +473,7 @@ export function InstitutionalOutlooks2027({ data, spxClose, onAskAi }: Instituti
                         {CAT_META.filter((cm) => r.categories.includes(cm.id)).map((cm) => (
                           <span
                             key={cm.id}
-                            style={{ backgroundColor: cm.color }}
+                            style={{ backgroundColor: cm.color, color: readableInk(cm.color) }}
                             className="rounded px-1.5 py-0.5 text-[9.5px] font-bold text-white"
                           >
                             {cm.short}
@@ -519,7 +520,7 @@ export function InstitutionalOutlooks2027({ data, spxClose, onAskAi }: Instituti
                           {CAT_META.filter((cm) => r.categories.includes(cm.id)).map((cm) => (
                             <span
                               key={cm.id}
-                              style={{ backgroundColor: cm.color }}
+                              style={{ backgroundColor: cm.color, color: readableInk(cm.color) }}
                               className="rounded px-1.5 py-0 text-[9.5px] font-bold text-white"
                             >
                               {cm.short}

@@ -9,15 +9,17 @@ import { buildCalendarAhead } from './calendar-ahead-builder';
 const asOf = IsoDaySchema.parse('2026-12-29');
 const symbols = ['TSM', 'ARM', 'AEM', 'OLD', 'DOM', ...Array.from({length: 81}, (_, i) => 'TEST' + i)];
 const row = (symbol: string) => ({
-  symbol, asOf, name: symbol, market: 'US', price: 10, mcap: 1000, sector: null, themes: [],
+  symbol, asOf, name: symbol, market: 'US', price: 10, mcap: symbol === 'DOM' ? 50e6 : 1000, sector: null, themes: [],
 } as unknown as ScreenerStockRow);
 
 describe('registered issuer snapshots', () => {
   it('separates native amounts, foreign shares, old statements and domestic FCF', () => {
-    const annual = '2025-12-31:100:25:100:30:10:8:5:150';
+    const annual = '2025-12-31:100:25:100:30:10:8:2.5:150';
     const result = buildStockDossiers({
       publicDataDir: '__no_profiles__', asOf, generatedAt: asOf + 'T12:00:00Z',
-      screenerRows: symbols.map(row), expandedBySymbol: new Map(), eventBriefs: null, allCatalysts: [],
+      screenerRows: symbols.map(row), expandedBySymbol: new Map([['DOM', {
+        valuationSharesOutstanding: 5e6, valuationSharesCheck: 'eps-consistent', valuationSharesObservedAt: '2026-11-30',
+      }]]), eventBriefs: null, allCatalysts: [],
       secSummary: {
         recordDefaults: { form: '10-K', reportingCurrency: 'USD', accountingStandard: 'US-GAAP', fiscalPeriodEnd: '2025-12-31' },
         data: {
@@ -42,7 +44,7 @@ describe('registered issuer snapshots', () => {
       expect(result.get(sym)?.reverseDcfInputs).toMatchObject({ shares: null, marketValue: null });
     }
     expect(result.get('AEM')?.financials.reportingBasis).toBe('IFRS');
-    expect(result.get('DOM')?.reverseDcfInputs).toMatchObject({ state: 'ready', fcf: 20e6, marketValue: 50e6 });
+    expect(result.get('DOM')?.reverseDcfInputs).toMatchObject({ state: 'ready', fcf: 20e6, marketValue: 50e6, shares: 5e6 });
     expect(result.get('TEST80')?.financials.monthlySales).toBeUndefined();
   });
 

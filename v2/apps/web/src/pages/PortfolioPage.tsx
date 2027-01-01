@@ -14,7 +14,7 @@ import type {
   FxLeg,
   ScreenerSnapshot,
 } from '@aio/contracts';
-import { kstWallClock, valuePortfolio } from '@aio/domain';
+import { kstWallClock, resolveFxRate, valuePortfolio } from '@aio/domain';
 import type { DataResource } from '@/data/hooks';
 import { pagePanel, pageTab } from '@/components/page-tabs';
 import { SignedPctText, StatusBadge } from '@/components/StatusBadge';
@@ -51,6 +51,10 @@ const CONCENTRATION_KIND_KO: Readonly<Record<string, string>> = {
   top3: '상위 3종목',
   sector: '단일 섹터',
 };
+
+function hasRecoveryCopy() {
+  try { return !!localStorage.getItem('aio-v2-before-import'); } catch { return false; }
+}
 
 export function PortfolioPage({ now, screenerResource, briefResource, historyResource }: PortfolioPageProps) {
   const examplePreview = useVaultStore((s) => s.examplePreview);
@@ -118,6 +122,7 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
     ];
   }, [examplePreview, liveUsdKrw, storeFx]);
 
+  const appliedFx = resolveFxRate(activeFx, 'USD', 'KRW', now);
   const isEmpty = !examplePreview && storeTrades.length === 0 && storeCash.length === 0;
   const allRows = screenerResource.data?.core.rows ?? [];
 
@@ -211,13 +216,14 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
     }
   };
 
-  const handleExport = () => {
-    const payload = exportVaultV2Json();
+  const handleExport = (recovery = false) => {
+    const payload = recovery ? JSON.parse(localStorage.getItem('aio-v2-before-import') ?? 'null') : exportVaultV2Json();
+    if (!payload) return;
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aio-vault-v2-${kstWallClock(Date.now()).date}.json`;
+    a.download = `aio-vault-v2-${recovery ? 'before-import-' : ''}${kstWallClock(Date.now()).date}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -254,9 +260,9 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
 
         {/* USD / KRW Display Currency Toggle */}
         <div className="ml-auto flex min-h-[var(--tabbar-h)] shrink-0 items-center gap-2 pl-2">
-          {liveUsdKrw ? (
+          {appliedFx.ok && appliedFx.leg ? (
             <span className="hidden tabular text-[11px] text-[var(--text-muted)] md:inline">
-              환율 {formatNumber(liveUsdKrw.rate, 1)}원/$ · {liveUsdKrw.asOf}
+              환율 {formatNumber(appliedFx.rate, 1)}원/$ · {appliedFx.leg.observedAt.slice(0, 10)}
             </span>
           ) : null}
           <div
@@ -326,6 +332,15 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
             {importNotice.message}
           </div>
         ) : null}
+
+        {!examplePreview && (
+          <div className="flex flex-wrap gap-4 text-[13px]">
+            <button type="button" className="inline-flex items-center gap-1" onClick={() => handleExport()}>
+              <Download className="h-4 w-4" />백업 내보내기
+            </button>
+            {hasRecoveryCopy() && <button type="button" onClick={() => handleExport(true)}>복원 전 사본 내려받기</button>}
+          </div>
+        )}
 
         {/* Empty State with 3 Clear Actions + Value Preview */}
         {isEmpty && tab !== 'theses' ? (
@@ -404,25 +419,17 @@ export function PortfolioPage({ now, screenerResource, briefResource, historyRes
                   <Upload className="h-3.5 w-3.5" />
                   백업 가져오기
                 </button>
-                {!examplePreview ? (
-                  <button
-                    type="button"
-                    onClick={handleExport}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    백업 내보내기
-                  </button>
-                ) : null}
+
               </div>
 
               {!examplePreview ? (
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm('저장된 거래·현금·논지·관심목록을 모두 삭제할까요?')) {
+                    if (window.confirm('거래·현금·환율·논지·관심목록·저장 조건·스크랩·개인 일정·최근 조회·비교 목록과 복원 전 사본을 모두 삭제할까요?')) {
                       cashDraft.setCashInput('');
                       resetTrade();
+                      localStorage.removeItem('aio-v2-before-import');
                       clearAllUserData();
                     }
                   }}

@@ -69,11 +69,14 @@ function getSeriesDelta(
 ): number | null {
   const col = history.series[key];
   if (!col) return null;
+  const end = history.dates.indexOf(through);
+  if (end < 0 || !Number.isFinite(col[end])) return null;
   const pts: number[] = [];
   for (let i = history.dates.length - 1; i >= 0 && pts.length < sessionsBack + 1; i -= 1) {
     const d = history.dates[i];
     if (!d || d > through) continue;
     const v = col[i];
+    if (Number.isFinite(history.series.spx?.[i]) && !Number.isFinite(v)) return null;
     if (typeof v === 'number' && Number.isFinite(v)) pts.push(v);
   }
   if (pts.length < sessionsBack + 1) return null;
@@ -116,6 +119,7 @@ function computeIndexBreadth(params: {
   readonly symbols: ReadonlySet<string>;
   readonly allRows: ReadonlyMap<string, RawRowLike>;
   readonly hasHistorySeries: boolean;
+  readonly sessionMetadata?: unknown;
   readonly history?: ColumnarHistory;
   readonly asOf?: IsoDay;
 }): BreadthIndexCard {
@@ -166,24 +170,39 @@ function computeIndexBreadth(params: {
   }
 
   const advDenom = advances + declines;
+  // History owns both the percentage and its window-specific denominator.
+  // A watchlist fallback cannot be presented as S&P constituents.
+  const windowAtClose = (key: string, above: number, count: number) => {
+    const local = { pct: count ? roundTo(100 * above / count, 1) : null, eligible: count, series: false };
+    if (!params.hasHistorySeries || !params.history || !params.asOf) return local;
+    const meta = (params.sessionMetadata as Record<string, {universeScope?:string; eligible?:number}> | undefined)?.[key];
+    const value = params.history.series[key]?.[params.history.dates.indexOf(params.asOf)];
+    if (meta?.universeScope !== 'sp500-members-not-official-index-breadth'
+      || !Number.isInteger(meta.eligible) || !(meta.eligible! > 0)
+      || typeof value !== 'number' || !(value >= 0 && value <= 100)) return local;
+    return { pct: value, eligible: meta.eligible!, series: true };
+  };
+  const short = windowAtClose('breadth20', a20, e20);
+  const medium = windowAtClose('breadth50', a50, e50);
+  const long = windowAtClose('breadth200', a200, e200);
   const sma20Delta1dPp =
-    params.hasHistorySeries && params.history && params.asOf
+    short.series && params.history && params.asOf
       ? getSeriesDelta(params.history, 'breadth20', 1, params.asOf)
       : null;
   const sma50Delta1dPp =
-    params.hasHistorySeries && params.history && params.asOf
+    medium.series && params.history && params.asOf
       ? getSeriesDelta(params.history, 'breadth50', 1, params.asOf)
       : null;
   const sma200Delta1dPp =
-    params.hasHistorySeries && params.history && params.asOf
+    long.series && params.history && params.asOf
       ? getSeriesDelta(params.history, 'breadth200', 1, params.asOf)
       : null;
   const sma50Delta5dPp =
-    params.hasHistorySeries && params.history && params.asOf
+    medium.series && params.history && params.asOf
       ? getSeriesDelta(params.history, 'breadth50', 5, params.asOf)
       : null;
   const sma50Range12m =
-    params.hasHistorySeries && params.history && params.asOf
+    medium.series && params.history && params.asOf
       ? getSeriesRange12m(params.history, 'breadth50', params.asOf)
       : null;
 
@@ -192,9 +211,9 @@ function computeIndexBreadth(params: {
     name: params.name,
     universeLabel: params.universeLabel,
     memberCount: params.symbols.size,
-    sma20Pct: e20 > 0 ? roundTo((a20 / e20) * 100, 1) : null,
-    sma50Pct: e50 > 0 ? roundTo((a50 / e50) * 100, 1) : null,
-    sma200Pct: e200 > 0 ? roundTo((a200 / e200) * 100, 1) : null,
+    sma20Pct: short.pct,
+    sma50Pct: medium.pct,
+    sma200Pct: long.pct,
     sma20Delta1dPp,
     sma50Delta1dPp,
     sma200Delta1dPp,
@@ -205,10 +224,10 @@ function computeIndexBreadth(params: {
     declines: hasRet ? declines : null,
     up4Count: hasRet ? up4Count : null,
     down4Count: hasRet ? down4Count : null,
-    eligible20: e20,
-    eligible50: e50,
-    eligible200: e200,
-    hasHistorySeries: params.hasHistorySeries,
+    eligible20: short.eligible,
+    eligible50: medium.eligible,
+    eligible200: long.eligible,
+    hasHistorySeries: medium.series,
     bothSma50And200Pct: eBoth > 0 ? roundTo((aBoth / eBoth) * 100, 1) : null,
     eligibleBoth50And200: eBoth,
   };
@@ -237,6 +256,7 @@ function mapContributors(
 export function buildMarketBreadthSnapshot(params: {
   readonly asOf: IsoDay;
   readonly krSession: IsoDay | null;
+  readonly sessionMetadata?: unknown;
   readonly history: ColumnarHistory;
   readonly screenerFile: V1ScreenerFile;
   readonly screenerExtended: V1ScreenerExtendedFile | null;
@@ -254,6 +274,7 @@ export function buildMarketBreadthSnapshot(params: {
     if (!upper || !raw || typeof raw !== 'object') continue;
     const row = expandRowDefaults(raw, params.screenerFile);
     const market = detectMarket(upper, row);
+    if (!market) { allRows.delete(upper); continue; }
     const session = market === 'KR' ? params.krSession : params.asOf;
     const day = (market === 'KR' ? asIsoDay(row.observedAt) : null) ??
       asIsoDay(row.factorSessionDate) ?? asIsoDay(params.screenerFile.factorSessionDateByMarket?.[market]);
@@ -300,6 +321,7 @@ export function buildMarketBreadthSnapshot(params: {
       symbols: sp500Syms,
       allRows,
       hasHistorySeries: true,
+      sessionMetadata: params.sessionMetadata,
       history: params.history,
       asOf: params.asOf,
     }),

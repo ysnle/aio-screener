@@ -584,6 +584,7 @@ export function checkTrendlinesCrossed(
 export function analyzeRsiWithDivergences(
   bars: readonly OhlcvBar[],
   period = 14,
+  useHighLow = true,
 ): RsiAnalysisResult {
   if (bars.length === 0) return { series: [], latest: null, divergences: [] };
   const closes = bars.map((b) => b.close);
@@ -602,7 +603,7 @@ export function analyzeRsiWithDivergences(
   }
 
   const divergences: RsiDivergencePoint[] = [];
-  if (bars.length >= period + 14) {
+  if (useHighLow && bars.length >= period + 14) {
     const span = bars.length >= 100 ? 4 : 3;
     const { highs, lows } = findSwingLevels(bars, span);
 
@@ -1072,18 +1073,19 @@ export function buildStructureDiagnosis(
       vSum += b.volume;
     }
   }
+  const weighted = vSum > 0 && anchorSlice.every(b => b.volume > 0);
   const avgAnchor =
-    vSum > 0
+    weighted
       ? pvSum / vSum
       : anchorSlice.reduce((s, b) => s + b.close, 0) / anchorSlice.length;
-  if (avgAnchor > 0) {
+  if (avgAnchor > 0 && (weighted || anchorSlice.length !== 20)) {
     const gapPct = ((last.close - avgAnchor) / avgAnchor) * 100;
-    const anchorName = vSum > 0 ? `${anchorSlice.length}봉 거래량가중 평균가` : `${anchorSlice.length}봉 단순 평균가`;
+    const anchorName = weighted ? `${anchorSlice.length}봉 거래량가중 평균가` : `${anchorSlice.length}봉 단순 평균가`;
     items.push({
       id: 'cost-anchor',
-      status: gapPct >= 0 ? 'pass' : 'warn',
-      title: `${anchorSlice.length}봉 평균단가 대비`,
-      detail: `${anchorName}(${fmtPriceCompact(avgAnchor)}) 대비 ${gapPct >= 0 ? '+' : ''}${gapPct.toFixed(1)}% — ${gapPct >= 0 ? '단기 매물대 부담 완화 구간' : '상단 매물대 저항 구간'}.`,
+      status: 'info',
+      title: anchorName + ' 대비',
+      detail: `종가가 평균가(${fmtPriceCompact(avgAnchor)})보다 ${Math.abs(gapPct).toFixed(1)}% ${gapPct >= 0 ? '높습니다' : '낮습니다'}.`,
     });
   }
 
@@ -1350,6 +1352,7 @@ export interface PerformanceRiskMatrix {
   readonly mddTroughDate: IsoDay;
   readonly mddRecoveryBars: number | null;
   readonly var95DailyPct: number | null;
+  readonly totalMonths: number;
   readonly monthlyWinRatePct: number | null;
   readonly years: readonly MonthlyReturnYearRow[];
 }
@@ -1361,6 +1364,7 @@ export interface PerformanceRiskMatrix {
 export function computePerformanceRiskMatrix(
   bars: readonly OhlcvBar[],
   timeframe: ChartTimeframe = '1D',
+  dailyHistory: readonly OhlcvBar[] = timeframe === '1D' ? bars : [],
 ): PerformanceRiskMatrix | null {
   if (bars.length < 30) return null;
   const first = bars[0]!;
@@ -1448,24 +1452,27 @@ export function computePerformanceRiskMatrix(
   }
 
   // Calendar month-end closes -> Year x Month return matrix
-  const monthEnds: Array<{ year: number; month: number; close: number; firstOpen: number }> = [];
-  for (const bar of bars) {
+  const monthEnds: Array<{ year: number; month: number; close: number }> = [];
+  for (const bar of dailyHistory) {
     const y = Number(bar.time.slice(0, 4));
     const m = Number(bar.time.slice(5, 7));
     const prev = monthEnds[monthEnds.length - 1];
     if (prev && prev.year === y && prev.month === m) {
       prev.close = bar.close;
     } else {
-      monthEnds.push({ year: y, month: m, close: bar.close, firstOpen: bar.open });
+      monthEnds.push({ year: y, month: m, close: bar.close });
     }
   }
 
   const byYear = new Map<number, Array<number | null>>();
   let winMonths = 0;
   let totalMonths = 0;
-  for (let i = 0; i < monthEnds.length; i += 1) {
+  // A later observation confirms the month ended. Never annualize a partial year.
+  for (let i = 1; i + 1 < monthEnds.length; i += 1) {
     const cur = monthEnds[i]!;
-    const base = i > 0 ? monthEnds[i - 1]!.close : cur.firstOpen;
+    const prev = monthEnds[i - 1]!;
+    if ((cur.year - prev.year) * 12 + cur.month - prev.month !== 1) continue;
+    const base = prev.close;
     if (!(base > 0)) continue;
     const pct = ((cur.close - base) / base) * 100;
     let row = byYear.get(cur.year);
@@ -1493,7 +1500,7 @@ export function computePerformanceRiskMatrix(
       return {
         year,
         months: months.map(value => value === null ? null : Math.round(value * 10) / 10),
-        annualPct: count > 0 ? Math.round((compound - 1) * 1000) / 10 : null,
+        annualPct: count === 12 ? Math.round((compound - 1) * 1000) / 10 : null,
       };
     });
 
@@ -1511,6 +1518,7 @@ export function computePerformanceRiskMatrix(
     mddTroughDate: bars[worstTroughIdx]!.time,
     mddRecoveryBars,
     var95DailyPct,
+    totalMonths,
     monthlyWinRatePct: totalMonths > 0 ? Math.round((winMonths / totalMonths) * 1000) / 10 : null,
     years,
   };

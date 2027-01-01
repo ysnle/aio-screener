@@ -63,7 +63,7 @@ const SECTOR_ETF_TO_SCREENER_SECTOR: Readonly<Record<string, readonly string[]>>
   XLE: ['Energy'],
   XLV: ['Health Care', 'Healthcare'],
   XLI: ['Industrials'],
-  XLY: ['Consumer Discretionary', 'Consumer Cyclical'],
+  XLY: ['Consumer Discretionary', 'Consumer Cyclical', 'Consumer'],
   XLP: ['Consumer Staples', 'Consumer Defensive'],
   XLRE: ['Real Estate'],
   XLB: ['Materials', 'Basic Materials'],

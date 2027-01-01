@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-30
+last_verified: 2027-01-01
 confidence: medium
 derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/version
 ---
@@ -59,6 +59,16 @@ derived_facts: see _context/CURRENT-STATE.md (generated) for latest P/R/QA/versi
 | 자기평가 오류 ("이미 됐다" 무검증 주장) | P631 P687 P688 | "기존 확인 기록 재검증 없이 신뢰 금지" (memory/feedback) |
 
 ---
+
+## P3156 - v61.23 - 시장 폭 카드와 판정의 분모 불일치 및 휴장 직후 이전 시세에 새 일봉 연결 (2027-01-01)
+
+- symptom/reproduction: 12월 31일 S&P 500 50일선 위 비율이 카드 35.8%, 이력 37.6%로 달랐다. 신정 직전 시세가 지연으로 분류되면서 이전 리비전과 새 BTC 일봉의 대조도 실패했다.
+- root_cause: 개별 종목 재집계에 다른 모집단의 변화량을 사용했다. 시세 발행 실패 시에도 이전 스냅샷으로 새 이력을 썼다.
+- fix: 거래일과 모집단을 확인한 이력에서 분모와 비율을 함께 가져온다. 휴장 직전과 일요일 재개장을 분리하고 새 시세 발행이 성공한 경우에만 일봉을 추가한다.
+- violated_rule: R670 종가 기준과 관측 시점 일치
+- prevention: 시장 세션 모델에서 휴장 전후 네 시세와 오래된 자료를 재생하고 시장 폭의 분모와 변화량을 회귀 검사한다.
+- verification/residual: 시장 세션 모형 311780건, v2 248개 테스트, 17개 브라우저 시나리오를 통과했다. 운영 복구는 배포 후 별도 확인한다.
+- files: scripts/build-market-snapshot.mjs, scripts/fetch-data.mjs, v2/apps/pipeline/src/lib/breadth-builder.ts
 
 ## P3155 - v61.22 - 시장조사 재작성 시 마지막 검색의 인용 주소 유실 (2026-12-30)
 

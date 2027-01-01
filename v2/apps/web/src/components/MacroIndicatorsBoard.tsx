@@ -82,10 +82,10 @@ function TreasuryFourTenorChart({ history }: { readonly history: ColumnarHistory
           </p>
         </div>
         <div className="flex flex-wrap gap-3 text-[11.5px] tabular">
-          <span className="text-[#16a34a]">● 30Y {active.y30?.toFixed(2) ?? '—'}%</span>
-          <span className="text-[#2563eb]">● 10Y {active.y10?.toFixed(2) ?? '—'}%</span>
-          <span className="text-[#d97706]">● 2Y {active.y2?.toFixed(2) ?? '—'}%</span>
-          <span className="text-[#7c3aed]">● 3M {active.m3?.toFixed(2) ?? '—'}%</span>
+          <span className="text-[var(--text-primary)]"><span aria-hidden="true" style={{ color: '#16a34a' }}>●</span> 30Y {active.y30?.toFixed(2) ?? '—'}%</span>
+          <span className="text-[var(--text-primary)]"><span aria-hidden="true" style={{ color: '#2563eb' }}>●</span> 10Y {active.y10?.toFixed(2) ?? '—'}%</span>
+          <span className="text-[var(--text-primary)]"><span aria-hidden="true" style={{ color: '#d97706' }}>●</span> 2Y {active.y2?.toFixed(2) ?? '—'}%</span>
+          <span className="text-[var(--text-primary)]"><span aria-hidden="true" style={{ color: '#7c3aed' }}>●</span> 3M {active.m3?.toFixed(2) ?? '—'}%</span>
         </div>
       </div>
       <svg
@@ -403,7 +403,7 @@ export function MacroIndicatorsBoard({
               </p>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full min-w-[540px] border-collapse text-[12.5px] tabular">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] text-left text-[11.5px] text-[var(--text-secondary)]">

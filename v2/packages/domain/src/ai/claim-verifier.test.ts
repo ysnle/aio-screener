@@ -125,3 +125,12 @@ describe('verifyAiProse (Invariants 1, 3, 4, 5)', () => {
     expect(missingBaseRate.rejectedIssues.some((i) => i.issue === 'invented_odds')).toBe(true);
   });
 });
+
+it('binds each quoted close to the issuer in the clause', () => {
+  const facts = [...SAMPLE_FACTS, { id: 'stock:MSFT:price', symbol: 'MSFT', label: 'MSFT 종가',
+    observation: ok(461.84, { asOf: d, unit: 'usd' }) }];
+  const daily = { id:'stock:NVDA:ret1d', symbol:'NVDA', label:'등락률', observation:ok(-1.23,{asOf:d,unit:'pct'}) };
+  expect(verifyAiProse('NVDA 종가 $185.50 (-1.23%)', [...facts,daily]).verified).toBe(true);
+  expect(verifyAiProse('NVDA 종가 $461.84, MSFT 종가 $185.50', facts).verified).toBe(false);
+  expect(verifyAiProse('NVDA 종가 $185.50, MSFT 종가 $461.84', facts).verified).toBe(true);
+});

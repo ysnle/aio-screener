@@ -193,11 +193,11 @@ export function StockChartWorkbench({
   // A weekly or monthly series cannot stand in for a daily moving average.
   const tech = useMemo(
     () => {
-      const daily = fetchPreset === '5y_1d' ? rawBars : remoteDaily.data?.bars ?? fallbackBars;
+      const daily = fetchPreset === '5y_1d' ? rawBars : remoteDaily.data?.bars ?? (fallbackCloseOnly ? [] : fallbackBars);
       return daily.length && !isCloseOnly && daily.at(-1)?.time === activeBars.at(-1)?.time
         ? computeStockTechnicals(daily, rowMatch) : null;
     },
-    [activeBars, fallbackBars, fetchPreset, isCloseOnly, rawBars, remoteDaily.data, rowMatch],
+    [activeBars, fallbackBars, fallbackCloseOnly, fetchPreset, isCloseOnly, rawBars, remoteDaily.data, rowMatch],
   );
 
   const tfLabel = TIMEFRAME_LABEL[timeframe];
@@ -206,16 +206,16 @@ export function StockChartWorkbench({
   const channelWindow = typeof channelMode === 'number' ? CHANNEL_WINDOWS[timeframe][channelMode] : null;
   // Auto channel calculation
   const channel = useMemo(() => {
-    if (channelMode === 'none') return null;
+    if (isCloseOnly || channelMode === 'none') return null;
     if (channelMode === 'auto') return selectAutoChannel(activeBars, timeframe);
     const [lookback, label] = CHANNEL_WINDOWS[timeframe][channelMode];
     return computeChannel(activeBars, lookback, label);
-  }, [activeBars, channelMode, timeframe]);
+  }, [activeBars, channelMode, isCloseOnly, timeframe]);
 
   // Auto trendlines on visible horizon (bounded to recent ~1Y for responsiveness & relevance)
   const trendWindow = useMemo(
-    () => activeBars.slice(-Math.min(activeBars.length, timeframe === '1D' ? 252 : timeframe === '1W' ? 104 : 60)),
-    [activeBars, timeframe],
+    () => isCloseOnly ? [] : activeBars.slice(-Math.min(activeBars.length, timeframe === '1D' ? 252 : timeframe === '1W' ? 104 : 60)),
+    [activeBars, isCloseOnly, timeframe],
   );
   const ascendingLine = useMemo(
     () => (showAscending ? detectAscendingTrendline(trendWindow, tfLabel) : null),
@@ -231,8 +231,8 @@ export function StockChartWorkbench({
   );
 
   // Indicators & overlays
-  const rsiAnalysis = useMemo(() => analyzeRsiWithDivergences(activeBars, 14), [activeBars]);
-  const volumeSpikes = useMemo(() => detectVolumeSpikes(activeBars, 20), [activeBars]);
+  const rsiAnalysis = useMemo(() => analyzeRsiWithDivergences(activeBars, 14, !isCloseOnly), [activeBars, isCloseOnly]);
+  const volumeSpikes = useMemo(() => detectVolumeSpikes(isCloseOnly ? [] : activeBars, 20), [activeBars, isCloseOnly]);
   const bollinger = useMemo(
     () => (showBollinger ? computeBollingerBands(activeBars, 20, 2) : null),
     [activeBars, showBollinger],
@@ -253,8 +253,9 @@ export function StockChartWorkbench({
   const squeezeResult = useMemo(() => isCloseOnly ? null : computeVolatilitySqueeze(activeBars, 20), [activeBars, isCloseOnly]);
   const obvResult = useMemo(() => isCloseOnly ? null : computeObv(activeBars, 20), [activeBars, isCloseOnly]);
   const riskMatrix = useMemo(() => {
-    return computePerformanceRiskMatrix(visibleSliceForTools, timeframe);
-  }, [timeframe, visibleSliceForTools]);
+    const daily = fetchPreset === '5y_1d' ? rawBars : remoteDaily.data?.bars ?? [];
+    return computePerformanceRiskMatrix(visibleSliceForTools, timeframe, daily);
+  }, [timeframe, visibleSliceForTools, fetchPreset, rawBars, remoteDaily.data]);
 
   const handleSaveChartPng = () => {
     const canvas = screenshotRef.current?.();
@@ -516,7 +517,7 @@ export function StockChartWorkbench({
               <span>
                 <StatusBadge tone="muted">
                   {isCloseOnly
-                    ? `종가만 확인 · ${activeBars.length}봉`
+                    ? `종가 기준 · 일중 가격·거래량 미제공 · ${activeBars.length}봉`
                     : `스냅샷 ${activeBars.length}봉 참고`}
                 </StatusBadge>
               </span>
@@ -649,14 +650,15 @@ export function StockChartWorkbench({
             ) : null}
             {shownReadout.rsi !== null ? (
               <span className="text-[var(--text-secondary)]">
-                RSI <strong className="text-[#8b5cf6]">{shownReadout.rsi.toFixed(1)}</strong>
+                RSI <strong className="text-[var(--text-primary)]">{shownReadout.rsi.toFixed(1)}</strong>
               </span>
             ) : null}
             {activeMas.map((p) => {
               const v = shownReadout.maValues[p];
               if (v === undefined) return null;
               return (
-                <span key={p} className="inline-flex items-center gap-1 font-medium" style={{ color: MA_COLORS[p] }}>
+                <span key={p} className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)]">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: MA_COLORS[p] }} />
                   <span>{p}{timeframe === '1D' ? '일' : timeframe === '1W' ? '주' : '개월'}</span>
                   <span>{formatNumber(v, decimals)}</span>
                 </span>
@@ -891,11 +893,12 @@ export function StockChartWorkbench({
         {riskMatrix ? (
           <div className="border-t border-[var(--border-subtle)] pt-3">
             <DisclosureCard
-              title="리스크 요약 · 연도별 월간 수익률 히트맵"
-              summary={`MDD ${riskMatrix.mddPct.toFixed(1)}% · 연율화 변동성 ${riskMatrix.annVolPct !== null ? `${riskMatrix.annVolPct.toFixed(1)}%` : '—'} · 월간 승률 ${riskMatrix.monthlyWinRatePct !== null ? `${riskMatrix.monthlyWinRatePct.toFixed(0)}%` : '—'} (${riskMatrix.startDate} ~ ${riskMatrix.endDate})`}
+              title="선택 구간 리스크 · 일봉 이력의 월별 수익률"
+              summary={`${riskMatrix.startDate} ~ ${riskMatrix.endDate} MDD ${riskMatrix.mddPct.toFixed(1)}% · 연율화 변동성 ${riskMatrix.annVolPct !== null ? `${riskMatrix.annVolPct.toFixed(1)}%` : '—'} · 전체 일봉 완료월 승률 ${riskMatrix.monthlyWinRatePct !== null ? `${riskMatrix.monthlyWinRatePct.toFixed(0)}%` : '—'} (${riskMatrix.totalMonths}개월)`}
               defaultOpen={false}
             >
               <div className="space-y-3">
+                <p>월별 수익률은 보유한 일봉 이력에서 전월 말과 해당 월 말 종가를 비교합니다. 마지막 관측 월은 제외하고 12개월이 모두 있을 때만 연간 수익률을 표시합니다.</p>
                 <div className="grid grid-cols-2 gap-2 tabular sm:grid-cols-5">
                   <div className="rounded-[var(--radius-control)] bg-[var(--bg-subtle)] p-2.5">
                     <div className="text-[11px] text-[var(--text-muted)]">최대낙폭 (MDD)</div>
@@ -938,12 +941,12 @@ export function StockChartWorkbench({
                     <div className="mt-0.5 text-[15px] font-bold text-[var(--text-primary)]">
                       {riskMatrix.monthlyWinRatePct !== null ? `${riskMatrix.monthlyWinRatePct.toFixed(1)}%` : '—'}
                     </div>
-                    <div className="text-[10.5px] text-[var(--text-muted)]">{riskMatrix.barCount}개 봉 기준</div>
+                    <div className="text-[10.5px] text-[var(--text-muted)]">완료월 {riskMatrix.totalMonths}개월 기준</div>
                   </div>
                 </div>
 
                 {riskMatrix.years.length > 0 ? (
-                  <div className="overflow-x-auto">
+                  <div tabIndex={0} className="overflow-x-auto">
                     <table className="w-full min-w-[620px] border-collapse text-[11.5px] tabular">
                       <thead>
                         <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
@@ -1187,11 +1190,11 @@ export function StockChartWorkbench({
                 </div>
               ))}
             </div>
-          ) : (
+          ) : structureDiagnosis.length === 0 ? (
             <p className="m-0 text-[12px] text-[var(--text-muted)]">
-              차트 봉 데이터가 쌓이면 기술적 위치 요약이 표시됩니다.
+              기술적 위치를 계산할 가격 이력이 부족합니다.
             </p>
-          )}
+          ) : null}
         </aside>
       ) : null}
     </div>

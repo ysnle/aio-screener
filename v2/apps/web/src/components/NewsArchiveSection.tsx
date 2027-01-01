@@ -1,3 +1,4 @@
+import { matchesNewsTopic, TREND_TOPICS } from '@aio/domain';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -99,6 +100,7 @@ export function NewsArchiveSection({
   const [selectedDay, setSelectedDay] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>(initialOnlyMyStocks ? 'my_stocks' : 'all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [topicQuery, setTopicQuery] = useState(initialQuery);
   const [query, setQuery] = useState<string>(initialQuery);
   const deferredQuery = useDeferredValue(query);
   const [page, setPage] = useState<number>(1);
@@ -106,7 +108,10 @@ export function NewsArchiveSection({
 
   useEffect(() => {
     if (initialQuery) {
+      setTopicQuery(initialQuery);
       setQuery(initialQuery);
+      setCategoryFilter('all');
+      setSourceFilter('all');
       setSelectedDay('ALL');
       setPage(1);
     }
@@ -154,6 +159,7 @@ export function NewsArchiveSection({
 
   const filteredItems = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
+    const topic = topicQuery && topicQuery === deferredQuery && TREND_TOPICS.find(t => t.query === topicQuery);
     return allItems.filter((item) => {
       if (selectedDay !== 'ALL' && item.localDateKst !== selectedDay) return false;
       if (sourceFilter === 'my_stocks') {
@@ -164,6 +170,7 @@ export function NewsArchiveSection({
         return false;
       }
       if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+      if (topic) return matchesNewsTopic(topic, item);
       if (!q) return true;
       return (
         item.headline.toLowerCase().includes(q) ||
@@ -173,7 +180,7 @@ export function NewsArchiveSection({
         (item.summaryLines ?? []).some((line) => line.toLowerCase().includes(q))
       );
     });
-  }, [allItems, categoryFilter, deferredQuery, scrapIdSet, selectedDay, sourceFilter, watchedSet]);
+  }, [allItems, categoryFilter, deferredQuery, topicQuery, scrapIdSet, selectedDay, sourceFilter, watchedSet]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -293,9 +300,13 @@ export function NewsArchiveSection({
               <button
                 key={tk.keyword}
                 type="button"
-                onClick={() => setQuery((prev) => (prev === tk.query ? '' : tk.query))}
+                onClick={() => {
+                  const next = topicQuery === tk.query ? '' : tk.query;
+                  setTopicQuery(next); setQuery(next); setSelectedDay('ALL');
+                  setSourceFilter('all'); setCategoryFilter('all'); setPage(1);
+                }}
                 className={`cursor-pointer rounded-[var(--radius-pill)] border px-2 py-0.5 text-[11px] font-medium ${
-                  query.toLowerCase() === tk.query.toLowerCase()
+                  topicQuery === tk.query
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                 }`}
@@ -482,7 +493,7 @@ export function NewsArchiveSection({
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setTopicQuery(''); setQuery(e.target.value); }}
                 placeholder="헤드라인, 요약 내용, 티커, 출처 검색"
                 aria-label="주간 뉴스 검색"
                 className="h-9 w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-[13px] text-[var(--text-primary)]"

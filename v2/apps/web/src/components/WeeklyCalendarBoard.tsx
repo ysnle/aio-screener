@@ -411,7 +411,7 @@ export function WeeklyCalendarBoard({ events, referenceSession, nowMs }: WeeklyC
                     : hasHoliday
                       ? 'border-[var(--status-bad-border)]/75 bg-[var(--bg-surface)]'
                       : isPast
-                        ? 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 opacity-80'
+                        ? 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                 }`}
               >

@@ -832,7 +832,7 @@ export function WorkbenchCandleCanvas({
         <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
           <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
             <span className="font-semibold text-[var(--text-primary)]">
-              RSI (14) <span className="tabular font-bold text-[#8b5cf6]">{rsi.latest.toFixed(1)}</span>
+              RSI (14) <span className="tabular font-bold text-[var(--text-primary)]">{rsi.latest.toFixed(1)}</span>
             </span>
             <span className="text-[var(--text-muted)]">
               {rsi.divergences.length > 0

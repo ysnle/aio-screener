@@ -215,7 +215,7 @@ export function GlossaryExplorer({
         <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
           <div
             className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
-            role="img"
+            role="group"
             aria-label="분야별 용어 분포 막대"
           >
             {categoryStats.map((cat) => (
@@ -274,7 +274,7 @@ export function GlossaryExplorer({
                     aria-hidden="true"
                   />
                   <span>{cat.name}</span>
-                  <span className="tabular text-[10.5px] opacity-75">{cat.count}</span>
+                  <span className="tabular text-[10.5px]">{cat.count}</span>
                 </button>
               );
             })}

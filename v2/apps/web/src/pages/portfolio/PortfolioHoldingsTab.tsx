@@ -157,7 +157,7 @@ export function PortfolioHoldingsTab({
                 <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">종가</th>
                 <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">평가금액 ({displayCurrency})</th>
                 <th className="whitespace-nowrap px-2 py-2 text-right font-semibold">수익률</th>
-                <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">비중</th>
+                <th className="whitespace-nowrap py-2 pl-2 text-right font-semibold">주식 내 비중</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">

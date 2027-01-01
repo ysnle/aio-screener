@@ -38,6 +38,7 @@ const sampleBrief: DailyBrief = {
     },
   ],
   marketRegime: {
+    axes: [{axis:'breadth',value:62.5}],
     verdict: '완만한 위험선호',
     counts: { favorable: 4, neutral: 2, burden: 1 },
     summary: '대형 기술주 중심 상승',
@@ -67,7 +68,7 @@ const sampleBrief: DailyBrief = {
   },
   marketBreadth: {
     asOf: session,
-    indices: [{ id: 'spx', name: 'S&P 500', sma50Pct: 62.5, sma200Pct: 71.0 }],
+    indices: [{ id: 'sp500', name: 'S&P 500', sma50Pct: 62.5, sma200Pct: 71.0 }],
   },
   calendarAhead: [
     {
@@ -288,6 +289,15 @@ const sampleTrades: TradeRecord[] = [
 ];
 
 describe('ai-context-bridge', () => {
+  it('holds inconsistent breadth levels from legacy cards', () => {
+    const summary = (sma50Pct:number) => buildRichWorkspaceContext({
+      prompt: '시장 폭', screen: '시장 폭', workspace: 'market', stocks: [], activeStock:null,
+      brief:{...sampleBrief, marketBreadth:{...sampleBrief.marketBreadth!,
+        indices:[{...sampleBrief.marketBreadth!.indices[0]!,sma50Pct}]}},
+    }).contextSummary;
+    expect(summary(62.5)).toContain('50일↑ 62.5%');
+    expect(summary(35.8)).not.toContain('50일↑ 35.8%');
+  });
   it('keeps Korean themes separate from US leadership', () => {
     const packet = buildRichWorkspaceContext({ prompt: '주도 테마', screen: '한국 테마', workspace: 'market',
       brief: sampleBrief, stocks: [], activeStock: null,
@@ -342,6 +352,7 @@ describe('ai-context-bridge', () => {
 
   it('opt-in portfolio structure shares ONLY % weights and never leaks trade amounts, share counts, cost basis, or notes', () => {
     const packet = buildRichWorkspaceContext({
+      nowMs: Date.parse('2026-12-25T12:00:00Z'),
       prompt: '내 비중 구조 진단',
       workspace: 'portfolio',
       brief: sampleBrief,
@@ -353,6 +364,11 @@ describe('ai-context-bridge', () => {
 
     expect(packet.connectedSources).toContain('포트폴리오 구조(비중만)');
     expect(packet.contextSummary).toContain('NVDA 100.0%');
+    const stale = buildRichWorkspaceContext({ prompt: '비중', workspace: 'portfolio', brief: sampleBrief,
+      stocks: [sampleStock], activeStock: null, includePortfolioStructure: true, trades: sampleTrades,
+      nowMs: Date.parse('2026-12-30T18:53:00Z') });
+    expect(stale.contextSummary).toContain('비중 산출 보류');
+    expect(stale.contextSummary).not.toContain('NVDA 100.0%');
     const second = { ...sampleTrades[0]!, id: 'second', symbol: '005930.KS', currency: 'KRW' as const };
     for (const stocks of [[sampleStock], [sampleStock, { ...sampleStock, symbol: second.symbol, market: 'KR' as const }]]) {
       const partial = buildRichWorkspaceContext({ prompt: '비중', workspace: 'portfolio', brief: sampleBrief,

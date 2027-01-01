@@ -651,6 +651,7 @@ export type CentralBankHeadline = z.infer<typeof CentralBankHeadlineSchema>;
 export const GlobalFxBoardSchema = z.object({
   currencies: z.array(GlobalFxItemSchema),
   sovereignRates: z.array(SovereignRateItemSchema),
+  spreadMonth: IsoDaySchema.optional(),
   usJpSpreadBp: z.number().finite().nullable(),
   usKrSpreadBp: z.number().finite().nullable(),
   centralBankHeadlines: z.array(CentralBankHeadlineSchema),
@@ -1014,6 +1015,10 @@ export const ScreenerSnapshotSchema = z.object({
   asOf: IsoDaySchema,
   previousAsOf: IsoDaySchema.nullable(),
   modelVersion: z.string().min(1),
+  activeFactors: z.object({
+    US: z.array(FactorScoresSchema.keyof()),
+    KR: z.array(FactorScoresSchema.keyof()),
+  }).optional(),
   freshness: FreshnessStatusSchema,
   funnel: ScreenerFunnelSchema,
   retDatesByMarket: z.record(z.string(), z.array(IsoDaySchema)).optional(),

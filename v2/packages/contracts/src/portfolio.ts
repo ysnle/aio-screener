@@ -113,12 +113,23 @@ export const UserVaultBackupV2Schema = z.object({
   schemaVersion: z.literal('aio-vault.v2'),
   exportedAt: IsoTimestampSchema,
   trades: z.array(TradeRecordSchema),
-  cashBalances: z.array(CashBalanceSchema),
+  cashBalances: z.array(CashBalanceSchema).refine(items =>
+    new Set(items.map(item => item.currency)).size === items.length, '통화별 잔액은 하나만 허용됩니다.'),
   fxLegs: z.array(FxLegSchema),
   thesisNotes: z.array(ThesisNoteSchema),
   watchlists: z.array(WatchlistSchema),
   savedScreens: z.array(SavedScreenSchema),
   rules: PortfolioRulesSchema,
+  scraps: z.array(z.object({
+    id: z.string().min(1), kind: z.enum(['news', 'research', 'filing', 'principle']),
+    headline: z.string(), summaryLines: z.array(z.string()).optional(), source: z.string(),
+    sourceUrl: z.string().regex(/^https?:\/\//i).optional(), date: z.string(),
+    symbols: z.array(z.string()), savedAt: IsoTimestampSchema,
+  })).max(120).optional(),
+  personalEvents: z.array(z.object({
+    id: z.string().min(1), date: IsoDaySchema, title: z.string().trim().min(1),
+    symbol: z.string().optional(), memo: z.string().optional(), createdAt: IsoTimestampSchema,
+  })).max(100).optional(),
   preferences: z
     .object({
       theme: z.enum(['light', 'dark', 'system']).optional(),

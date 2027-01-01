@@ -1,3 +1,4 @@
+import { consistentBreadth, supportsBreadthReading } from '@/lib/breadth-evidence';
 import { calendarDay, releaseDayKst } from '@/lib/brief-calendar';
 import { kstWallClock } from '@aio/domain';
 import {
@@ -12,7 +13,7 @@ import {
   type ThemesSnapshot,
   type TradeRecord,
 } from '@aio/contracts';
-import { realizeFifoTrades } from '@aio/domain';
+import { latestCompletedSession, realizeFifoTrades } from '@aio/domain';
 import { sectorLabelKo } from '../lib/format';
 import { buildStockContextFacts } from './shared-ai';
 
@@ -114,9 +115,13 @@ function buildTemperatureFacts(brief: DailyBrief): ObservationFact[] {
 function buildPortfolioStructureSummary(
   trades: readonly TradeRecord[],
   stocks: readonly ScreenerStockRow[],
+  now: number,
 ): string | null {
   if (trades.length === 0) return null;
   const fifo = realizeFifoTrades(trades);
+  if (fifo.sells.some(s => s.status !== 'full') || trades.some(t => t.date > kstWallClock(now).date)) {
+    return '거래일 또는 매도 원가 확인 필요 · 비중 산출 보류';
+  }
   if (fifo.open.length === 0) return null;
   const rowMap = new Map<string, ScreenerStockRow>();
   for (const r of stocks) rowMap.set(r.symbol.toUpperCase(), r);
@@ -132,6 +137,8 @@ function buildPortfolioStructureSummary(
   for (const [sym, qty] of qtyBySym.entries()) {
     const row = rowMap.get(sym);
     if (!row || row.price === null || row.price <= 0) continue;
+    const session = latestCompletedSession(row.market, now);
+    if (!session?.eodConfirmed || session.date !== row.asOf) continue;
     const v = qty * row.price;
     vals.push({ sym, val: v, row });
     total += v;
@@ -202,7 +209,7 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
   ];
   const section = sectionKeys.find(([pattern]) => pattern.test(params.screen ?? ''))?.[1];
   const reading = section ? brief.screenReadings?.[section] : undefined;
-  if (reading?.status === 'verified' && (!reading.validUntil || reading.validUntil > (params.nowMs ?? Date.now()))) {
+  if (reading?.status === 'verified' && (section !== 'breadth' || supportsBreadthReading(reading)) && (!reading.validUntil || reading.validUntil > (params.nowMs ?? Date.now()))) {
     focus.push('[검증된 화면 해설] ' + reading.text.slice(0, 520));
   }
 
@@ -231,7 +238,9 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
   // 3. Breadth summary (if available)
   if (brief.marketBreadth && brief.marketBreadth.indices.length > 0) {
     connectedSources.push('시장 폭');
+    const axisValue = brief.marketRegime.axes.find(a => a.axis === 'breadth')?.value;
     const bLine = brief.marketBreadth.indices
+      .filter(idx => consistentBreadth(idx, axisValue))
       .map((idx) => `${idx.name} 50일↑ ${idx.sma50Pct !== null ? `${idx.sma50Pct.toFixed(1)}%` : '—'}`)
       .join(' · ');
     summaryParts.push(`[시장 폭] ${bLine}`);
@@ -377,7 +386,7 @@ export function buildRichWorkspaceContext(params: BuildRichAiContextParams): Act
 
   // 8. Opt-in Privacy-Safe Portfolio Structure (weights & sector ratio ONLY, never dollar/won amounts!)
   if (includePortfolioStructure) {
-    const pfLine = buildPortfolioStructureSummary(trades, stocks);
+    const pfLine = buildPortfolioStructureSummary(trades, stocks, params.nowMs ?? Date.now());
     if (pfLine) {
       connectedSources.push('포트폴리오 구조(비중만)');
       focus.unshift(`[포트폴리오 구조] ${pfLine}`);
